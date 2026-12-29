@@ -116,6 +116,7 @@ that is not in these pages, is an error.
 | The answer as the server wrote it, beside the typed one, in TTLV, JSON or XML | `kmipkit send` with `--as` and `--show` or `--out` |
 | An item read from TTLV, JSON or XML within limits of the program's own: the most bytes and the deepest nesting | Not for a command line: what it reads is a file of yours or the answer of the server, with the limits of the library |
 | The same with no limit given: TTLV of any size, JSON and XML up to 16 MiB; a limit of 0 is its default | `kmipkit message show`, `kmipkit message convert` |
+| A function or a return code of PKCS#11 read by its name in JSON and XML (`C_Initialize`, `OK`), and written as its number | `kmipkit message convert`, `kmipkit send` |
 | A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters | `kmipkit send`, `kmipkit message convert` |
 | Finding an item in another by its tag, at any depth | Not for a command line: a function to read an answer in a program; a script has `--json` |
 | An item whose text has a zero character, read and written again in TTLV and JSON | `kmipkit message convert` |
@@ -242,6 +243,7 @@ that is not in these pages, is an error.
 | Signing JWT and JWS, and the public keys as a JWK Set | To come: `kmipkit jwt sign`, `kmipkit jwt jwks` |
 | Wrapping a key for AWS, Azure or Google (BYOK) | `kmipkit key byok` |
 | Those (envelope, tokens, keys of the platform, BYOK) and *retire* with the identifier the server gave, a *Reference* of KMIP 3.0 too | Every command: an identifier of the server is a text |
+| The attributes of the key of a tape, as the *Tape Library Client* profile asks (from 1.6.0 on) | To come: `kmipkit tape attributes` |
 | Moving keys from a server to another | `kmipkit transfer` |
 | Retiring an object: *Revoke*, *Deactivate* and *Destroy*, as its version wants | To come: `kmipkit key retire` |
 | A key of the KMS that signs as a private key of the platform: RSA and EC | Not for a command line: it is an object of a program. The [PKCS#11 module](../pkcs11.md) gives it to the programs of others |

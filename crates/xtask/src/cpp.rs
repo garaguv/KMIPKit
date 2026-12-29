@@ -626,7 +626,7 @@ fn generate_constants_hpp(root: &Path, spec: &Spec, names: &Names) -> Result<Str
         );
         let mut seen = BTreeSet::new();
         for (value, entry) in &table.entries {
-            let member = cpp_pascal(&entry.name)?;
+            let member = ident::member(spec_name, &entry.name, cpp_pascal)?;
             if !seen.insert(member.clone()) {
                 return Err(format!("duplicate C++ enum member {cpp}::{member}"));
             }
@@ -850,7 +850,7 @@ fn generate_constants_cpp(spec: &Spec) -> Result<String, String> {
             "\nstd::string to_string({cpp} value) {{\n    switch (value) {{"
         );
         for entry in table.entries.values() {
-            let member = cpp_pascal(&entry.name)?;
+            let member = ident::member(spec_name, &entry.name, cpp_pascal)?;
             let _ = writeln!(out, "    case {cpp}::{member}: return {:?};", entry.name);
         }
         out.push_str("    default: return hex32(to_raw(value));\n    }\n}\n");
@@ -1498,6 +1498,15 @@ fn generate_c_names_cpp(
         ("kmip_signing_key_decrypt", "KmipKey::decrypt"),
         ("kmip_signing_key_free", "~KmipKey"),
         ("kmip_byok_wrap", "Byok::wrap"),
+        ("kmip_tape_key_identifier", "Tape::key_identifier"),
+        (
+            "kmip_tape_attributes_to_create",
+            "Tape::attributes_to_create",
+        ),
+        (
+            "kmip_tape_attributes_to_locate",
+            "Tape::attributes_to_locate",
+        ),
         ("kmip_transfer", "Transfer::run"),
         ("kmip_transfer_options", "TransferOptions"),
         ("kmip_transfer_report", "TransferReport"),
@@ -1798,6 +1807,11 @@ fn generate_c_names_cpp(
         ("KMIP_CLOUD_AWS", "Cloud::Aws"),
         ("KMIP_CLOUD_AZURE", "Cloud::Azure"),
         ("KMIP_CLOUD_GOOGLE", "Cloud::Google"),
+        ("KMIP_TAPE_FORMAT_LTO", "TapeFormat::Lto"),
+        ("KMIP_TAPE_FORMAT_LTO4", "TapeFormat::Lto4"),
+        ("KMIP_TAPE_FORMAT_LTO5", "TapeFormat::Lto5"),
+        ("KMIP_TAPE_FORMAT_LTO6", "TapeFormat::Lto6"),
+        ("KMIP_TAPE_FORMAT_LTO7", "TapeFormat::Lto7"),
     ];
     for &(c, cpp) in core_entries {
         map.insert(c.into(), cpp.into());
@@ -1824,7 +1838,7 @@ fn generate_c_names_cpp(
             let enum_pascal = cpp_pascal(spec_name)?;
             for entry in table.entries.values() {
                 let val_scream = c_upper(&entry.name);
-                let val_pascal = cpp_pascal(&entry.name)?;
+                let val_pascal = ident::member(spec_name, &entry.name, cpp_pascal)?;
                 spec_const_map.insert(
                     format!("KMIP_{enum_scream}_{val_scream}"),
                     format!("spec::{enum_pascal}::{val_pascal}"),

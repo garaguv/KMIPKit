@@ -437,6 +437,7 @@ of it is needed to start.
 | Sign JSON Web Tokens with a key of the KMS, and publish its JWK Set (from 1.3.0 on) | [Signing JSON Web Tokens](c/jwt.md) | [`jwt.c`](../crates/kmipkit-ffi/examples/jwt.c) |
 | Give a TLS library a private key that stays in the KMS (from 1.3.0 on) | [A key of the KMS as a private key](c/platform-keys.md) | [`signing_key.c`](../crates/kmipkit-ffi/examples/signing_key.c), [`tls_key.c`](../crates/kmipkit-ffi/examples/tls_key.c) |
 | Take a key of the KMS to AWS, Azure or Google, wrapped for their import (from 1.3.0 on) | [Taking a key to a cloud](c/byok.md) | [`byok.c`](../crates/kmipkit-ffi/examples/byok.c) |
+| Name the key of a tape, and find it by what the tape says, as the *Tape Library Client* profile asks (from 1.6.0 on) | [The keys of tapes](c/tape.md) | [`tape.c`](../crates/kmipkit-ffi/examples/tape.c) |
 | Move the keys of a server to another (from 1.3.0 on) | [Moving keys to another server](c/transfer.md) | [`transfer.c`](../crates/kmipkit-ffi/examples/transfer.c) |
 | Know which certificates of the KMS end soon, and have them issued again (from 1.2.0 of `kmipkit_agility_c` on) | [Certificates that expire, and their renewal](c/agility.md#certificates-that-expire-and-their-renewal) | [`certificate_expiry.c`](../crates/kmipkit-agility-ffi/examples/certificate_expiry.c) |
 | Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.3.0 of `kmipkit_agility_c` on) | [What is in the KMS, without policies](c/agility.md#what-is-in-the-kms-without-policies) | [`kms_cbom.c`](../crates/kmipkit-agility-ffi/examples/kms_cbom.c) |
@@ -494,6 +495,7 @@ one file of the library ([where it is](evaluating/security.md#unsafe-and-the-bou
 | `src/envelope.rs`, `src/blind_index.rs` | Envelope encryption and the blind index. |
 | `src/signing.rs`, `src/jws.rs` | A private key of the KMS that signs for other libraries; tokens. |
 | `src/byok.rs`, `src/transfer.rs` | A key wrapped for a cloud; moving keys to another server. |
+| `src/tape.rs` | The attributes of the keys of tapes. |
 | `src/detect.rs`, `src/probe.rs` | Which profile a server needs; the profile probe. |
 | `src/logs.rs` | The logger behind `kmip_log_set` and `KMIPKIT_LOG`. |
 | `src/stack.rs` | The stack of the caller's thread, made ready on Windows ([decision 0034](decisions/0034-the-stack-of-the-callers-thread.md)). |

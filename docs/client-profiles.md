@@ -10,6 +10,12 @@ project has checked it, and OASIS certifies no product. Only what a test shows
 is claimed. The clauses are quoted by the numbers they have in the three
 documents, which are the same unless a row says otherwise.
 
+The documents are *KMIP Profiles* 2.0 and 2.1, which are OASIS Standards, and
+*KMIP Profiles* 3.0, **which is not a standard**: it is the Committee
+Specification Draft 02, of 21 May 2026. The specification of KMIP 3.0 is a draft
+too. A later one may change what is claimed for 3.0. [The table of the
+documents](README.md#the-documents-that-define-kmip) has the rest.
+
 ## What is claimed
 
 With the [TLS settings below](#the-tls-settings). **With the default settings
@@ -32,10 +38,10 @@ not list.
 | RNG Cryptographic Client | yes | yes | yes | `CS-RNG-M-*` | [`rng_cryptographic`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
 | Opaque Managed Object Store Client | yes | yes | yes | `OMOS-M-*` | [`opaque_managed_object_store`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
 | Storage Array with Self-Encrypting Drives Client | yes | yes | yes | `SASED-M-*` | [`storage_array_with_self_encrypting_drives`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
-| Tape Library Client | [in part](#what-is-not-claimed) | [in part](#what-is-not-claimed) | [in part](#what-is-not-claimed) | `TL-M-*` | [`tape_library`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| Tape Library Client | yes, [with the attributes of tapes](#tape-library-client) | yes, [with the attributes of tapes](#tape-library-client) | yes, [with the attributes of tapes](#tape-library-client) | `TL-M-*` | [`tape_library`](../crates/kmipkit-oasis-player/tests/client_profiles.rs), [`tape_library_attributes`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
 | AES XTS Client | yes | yes | yes | `AX-M-*` | [`aes_xts`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
 | Quantum Safe Client | yes | yes | yes, with OpenSSL 3.5 or later | `QS-M-*` | [`quantum_safe_cases`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
-| PKCS#11 Client | [in part](#what-is-not-claimed) | [in part](#what-is-not-claimed) | [in part](#what-is-not-claimed) | none of `PKCS11-M-1` | [`every_case_is_read_or_is_listed_with_its_reason`](../crates/kmipkit-oasis-player/tests/replay.rs) |
+| PKCS#11 Client | [in part](#what-is-not-claimed) | [in part](#what-is-not-claimed) | [in part](#what-is-not-claimed) | `PKCS11-M-1` | [`pkcs11`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
 
 *Yes* is a claim: the clauses of the profile are met, and **all** its mandatory test cases pass.
 *In part* is none: [what is missing](#what-is-not-claimed). The table of the
@@ -47,6 +53,11 @@ library through its C interface, with the same settings.
 
 A program that uses the library can break a clause that the library keeps: by
 other TLS settings, or by what it stores. The claim is of the library.
+
+**Tape Library Client is claimed only for a program that gives the key of each
+tape [the attributes that the library makes for it](tape.md)** when it creates
+the key, and looks for the key by the ones to locate it. The library cannot do
+it alone: only the program knows its tapes.
 
 ## The TLS settings
 
@@ -209,21 +220,35 @@ mandatory test cases of each, in the three versions.
 | RNG Cryptographic (54) | *RNG Retrieve* or *RNG Seed* (43:2): the case uses the first | `CS-RNG-M-1` | [`rng_cryptographic`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
 | Opaque Managed Object Store (58) | none (53) | `OMOS-M-1` | [`opaque_managed_object_store`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
 | Storage Array with Self-Encrypting Drives (68) | SHOULD NOT repeat in an attribute of a vendor what a standard one says (60:2): the library adds none by itself | `SASED-M-*` | [`storage_array_with_self_encrypting_drives`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| Tape Library (103) | [Below](#tape-library-client): what the key of each tape has (85) | `TL-M-1`, `TL-M-2`, `TL-M-3` | [`tape_library`](../crates/kmipkit-oasis-player/tests/client_profiles.rs), [`tape_library_attributes`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
 | AES XTS (135) | none (128) | `AX-M-1`, `AX-M-2` | [`aes_xts`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
 | Quantum Safe (149) | TLS 1.3 (138:2). In KMIP 3.0 the Quantum Safe Authentication Suite takes the place of the Basic one (149:2) | `QS-M-1`, `QS-M-2` | [`quantum_safe_cases`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
 
+### Tape Library Client
+
+Its clause of conformance, 103, has the five points and two more: the
+conditions of 5.12.2 (103:4) and those of 5.12.3 (103:5), beside those of 5.12.4
+(103:3). What they ask that a Baseline Client does not do:
+
+| Clause | What it asks | What the library does | Shown by |
+|---|---|---|---|
+| 85:5, 85:6 | The attribute *Alternative Name*, with the type *Uninterpreted Text String* | It has both. | [`tape_library`](../crates/kmipkit-oasis-player/tests/client_profiles.rs) |
+| 85:7, 5.12.3 | The barcode of the tape in an *Alternative Name*, from the first use of the key to encrypt, normally when it is created | It makes the attribute, **which the program adds to the *Create* or the *Register***: [the keys of tapes](tape.md). | [`tape_library_attributes`](../crates/kmipkit-oasis-player/tests/client_profiles.rs): it is the one of the *Create* of `TL-M-2` |
+| 5.12.3 | SHALL NOT locate the key by the *Alternative Name* | The attributes to locate a key do not have it. | [`tape_library_attributes`](../crates/kmipkit-oasis-player/tests/client_profiles.rs): they are the ones of the *Locate* of `TL-M-3`, but for its *Object Type* |
+| 85:2, 5.12.2 | SHOULD support *Application Specific Information* with the *Application Data* made from the KAD of the tape | It makes it, with the algorithm, the five namespaces and the limits of the profile. | [`tape_library_attributes`](../crates/kmipkit-oasis-player/tests/client_profiles.rs), [`common_tape_key_attributes`](../crates/kmipkit/tests/common_cases.rs), [`common_tape_key_refused`](../crates/kmipkit/tests/common_cases.rs) |
+| 5.12.2 | Each identifier is unique in its namespace | **For the program**, which chooses the KAD. | nothing to show |
+| 85:3, 85:4 | SHOULD NOT repeat in an attribute of a vendor what a standard one says; MAY have `x-Barcode` | It adds none. | [`common_tape_key_attributes`](../crates/kmipkit/tests/common_cases.rs) |
+
+The last two tests are [common tests](testing.md#the-common-tests): the other
+seven languages have the same, with the same data.
+
 ## What is not claimed
 
-- **Tape Library Client.** It asks the client to store the barcode of each
-  tape in an *Alternative Name* (85:7), written as its section 5.12.3 says.
-  The library has that attribute, but only the program knows its tapes: the
-  claim is the program's to make. The client does its cases, `TL-M-*`
-  ([`tape_library`](../crates/kmipkit-oasis-player/tests/client_profiles.rs)).
-- **PKCS#11 Client.** Its only case, `PKCS11-M-1`, names the functions of
-  PKCS#11 in words that KMIP does not define, and the library
-  [does not read them](testing.md#known-deviations)
-  ([`every_case_is_read_or_is_listed_with_its_reason`](../crates/kmipkit-oasis-player/tests/replay.rs)).
-  The *PKCS#11* operation exists, but no case shows it.
+- **PKCS#11 Client.** It asks that the parameters of each function be encoded
+  as its section *PKCS#11 Encoding* (5.18.1) says. The library carries those
+  bytes, but the program makes them: the claim is the program's to make. The
+  client does its only case, `PKCS11-M-1`
+  ([`pkcs11`](../crates/kmipkit-oasis-player/tests/client_profiles.rs)).
 - **Any server profile.** The library is a client.
 - **The optional test cases** (`SKLC-O-1`, `AKLC-O-1`): no clause asks a
   client for them.

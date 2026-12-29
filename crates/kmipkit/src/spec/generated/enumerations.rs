@@ -2354,6 +2354,337 @@ impl Enumeration for Pkcs11Function {
     }
 }
 
+/// The KMIP *PKCS#11 Return Code* enumeration.
+///
+/// Defined in KMIP 2.0, 2.1, 3.0.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum Pkcs11ReturnCode {
+    /// `OK` (KMIP 2.0, 2.1, 3.0).
+    Ok,
+    /// `CANCEL` (KMIP 2.0, 2.1, 3.0).
+    Cancel,
+    /// `HOST_MEMORY` (KMIP 2.0, 2.1, 3.0).
+    HostMemory,
+    /// `SLOT_ID_INVALID` (KMIP 2.0, 2.1, 3.0).
+    SlotIdInvalid,
+    /// `GENERAL_ERROR` (KMIP 2.0, 2.1, 3.0).
+    GeneralError,
+    /// `FUNCTION_FAILED` (KMIP 2.0, 2.1, 3.0).
+    FunctionFailed,
+    /// `ARGUMENTS_BAD` (KMIP 2.0, 2.1, 3.0).
+    ArgumentsBad,
+    /// `NO_EVENT` (KMIP 2.0, 2.1, 3.0).
+    NoEvent,
+    /// `NEED_TO_CREATE_THREADS` (KMIP 2.0, 2.1, 3.0).
+    NeedToCreateThreads,
+    /// `CANT_LOCK` (KMIP 2.0, 2.1, 3.0).
+    CantLock,
+    /// `ATTRIBUTE_READ_ONLY` (KMIP 2.0, 2.1, 3.0).
+    AttributeReadOnly,
+    /// `ATTRIBUTE_SENSITIVE` (KMIP 2.0, 2.1, 3.0).
+    AttributeSensitive,
+    /// `ATTRIBUTE_TYPE_INVALID` (KMIP 2.0, 2.1, 3.0).
+    AttributeTypeInvalid,
+    /// `ATTRIBUTE_VALUE_INVALID` (KMIP 2.0, 2.1, 3.0).
+    AttributeValueInvalid,
+    /// `ACTION_PROHIBITED` (KMIP 2.0, 2.1, 3.0).
+    ActionProhibited,
+    /// `DATA_INVALID` (KMIP 2.0, 2.1, 3.0).
+    DataInvalid,
+    /// `DATA_LEN_RANGE` (KMIP 2.0, 2.1, 3.0).
+    DataLenRange,
+    /// `DEVICE_ERROR` (KMIP 2.0, 2.1, 3.0).
+    DeviceError,
+    /// `DEVICE_MEMORY` (KMIP 2.0, 2.1, 3.0).
+    DeviceMemory,
+    /// `DEVICE_REMOVED` (KMIP 2.0, 2.1, 3.0).
+    DeviceRemoved,
+    /// `ENCRYPTED_DATA_INVALID` (KMIP 2.0, 2.1, 3.0).
+    EncryptedDataInvalid,
+    /// `ENCRYPTED_DATA_LEN_RANGE` (KMIP 2.0, 2.1, 3.0).
+    EncryptedDataLenRange,
+    /// `AEAD_DECRYPT_FAILED` (KMIP 2.0, 2.1, 3.0).
+    AeadDecryptFailed,
+    /// `FUNCTION_CANCELED` (KMIP 2.0, 2.1, 3.0).
+    FunctionCanceled,
+    /// `FUNCTION_NOT_PARALLEL` (KMIP 2.0, 2.1, 3.0).
+    FunctionNotParallel,
+    /// `FUNCTION_NOT_SUPPORTED` (KMIP 2.0, 2.1, 3.0).
+    FunctionNotSupported,
+    /// `KEY_HANDLE_INVALID` (KMIP 2.0, 2.1, 3.0).
+    KeyHandleInvalid,
+    /// `KEY_SIZE_RANGE` (KMIP 2.0, 2.1, 3.0).
+    KeySizeRange,
+    /// `KEY_TYPE_INCONSISTENT` (KMIP 2.0, 2.1, 3.0).
+    KeyTypeInconsistent,
+    /// `KEY_NOT_NEEDED` (KMIP 2.0, 2.1, 3.0).
+    KeyNotNeeded,
+    /// `KEY_CHANGED` (KMIP 2.0, 2.1, 3.0).
+    KeyChanged,
+    /// `KEY_NEEDED` (KMIP 2.0, 2.1, 3.0).
+    KeyNeeded,
+    /// `KEY_INDIGESTIBLE` (KMIP 2.0, 2.1, 3.0).
+    KeyIndigestible,
+    /// `KEY_FUNCTION_NOT_PERMITTED` (KMIP 2.0, 2.1, 3.0).
+    KeyFunctionNotPermitted,
+    /// `KEY_NOT_WRAPPABLE` (KMIP 2.0, 2.1, 3.0).
+    KeyNotWrappable,
+    /// `KEY_UNEXTRACTABLE` (KMIP 2.0, 2.1, 3.0).
+    KeyUnextractable,
+    /// `MECHANISM_INVALID` (KMIP 2.0, 2.1, 3.0).
+    MechanismInvalid,
+    /// `MECHANISM_PARAM_INVALID` (KMIP 2.0, 2.1, 3.0).
+    MechanismParamInvalid,
+    /// `OBJECT_HANDLE_INVALID` (KMIP 2.0, 2.1, 3.0).
+    ObjectHandleInvalid,
+    /// `OPERATION_ACTIVE` (KMIP 2.0, 2.1, 3.0).
+    OperationActive,
+    /// `OPERATION_NOT_INITIALIZED` (KMIP 2.0, 2.1, 3.0).
+    OperationNotInitialized,
+    /// `PIN_INCORRECT` (KMIP 2.0, 2.1, 3.0).
+    PinIncorrect,
+    /// `PIN_INVALID` (KMIP 2.0, 2.1, 3.0).
+    PinInvalid,
+    /// `PIN_LEN_RANGE` (KMIP 2.0, 2.1, 3.0).
+    PinLenRange,
+    /// `PIN_EXPIRED` (KMIP 2.0, 2.1, 3.0).
+    PinExpired,
+    /// `PIN_LOCKED` (KMIP 2.0, 2.1, 3.0).
+    PinLocked,
+    /// `SESSION_CLOSED` (KMIP 2.0, 2.1, 3.0).
+    SessionClosed,
+    /// `SESSION_COUNT` (KMIP 2.0, 2.1, 3.0).
+    SessionCount,
+    /// `SESSION_HANDLE_INVALID` (KMIP 2.0, 2.1, 3.0).
+    SessionHandleInvalid,
+    /// `SESSION_PARALLEL_NOT_SUPPORTED` (KMIP 2.0, 2.1, 3.0).
+    SessionParallelNotSupported,
+    /// `SESSION_READ_ONLY` (KMIP 2.0, 2.1, 3.0).
+    SessionReadOnly,
+    /// `SESSION_EXISTS` (KMIP 2.0, 2.1, 3.0).
+    SessionExists,
+    /// `SESSION_READ_ONLY_EXISTS` (KMIP 2.0, 2.1, 3.0).
+    SessionReadOnlyExists,
+    /// `SESSION_READ_WRITE_SO_EXISTS` (KMIP 2.0, 2.1, 3.0).
+    SessionReadWriteSoExists,
+    /// `SIGNATURE_INVALID` (KMIP 2.0, 2.1, 3.0).
+    SignatureInvalid,
+    /// `SIGNATURE_LEN_RANGE` (KMIP 2.0, 2.1, 3.0).
+    SignatureLenRange,
+    /// `TEMPLATE_INCOMPLETE` (KMIP 2.0, 2.1, 3.0).
+    TemplateIncomplete,
+    /// `TEMPLATE_INCONSISTENT` (KMIP 2.0, 2.1, 3.0).
+    TemplateInconsistent,
+    /// `TOKEN_NOT_PRESENT` (KMIP 2.0, 2.1, 3.0).
+    TokenNotPresent,
+    /// `TOKEN_NOT_RECOGNIZED` (KMIP 2.0, 2.1, 3.0).
+    TokenNotRecognized,
+    /// `TOKEN_WRITE_PROTECTED` (KMIP 2.0, 2.1, 3.0).
+    TokenWriteProtected,
+    /// `UNWRAPPING_KEY_HANDLE_INVALID` (KMIP 2.0, 2.1, 3.0).
+    UnwrappingKeyHandleInvalid,
+    /// `UNWRAPPING_KEY_SIZE_RANGE` (KMIP 2.0, 2.1, 3.0).
+    UnwrappingKeySizeRange,
+    /// `UNWRAPPING_KEY_TYPE_INCONSISTENT` (KMIP 2.0, 2.1, 3.0).
+    UnwrappingKeyTypeInconsistent,
+    /// `USER_ALREADY_LOGGED_IN` (KMIP 2.0, 2.1, 3.0).
+    UserAlreadyLoggedIn,
+    /// `USER_NOT_LOGGED_IN` (KMIP 2.0, 2.1, 3.0).
+    UserNotLoggedIn,
+    /// `USER_PIN_NOT_INITIALIZED` (KMIP 2.0, 2.1, 3.0).
+    UserPinNotInitialized,
+    /// `USER_TYPE_INVALID` (KMIP 2.0, 2.1, 3.0).
+    UserTypeInvalid,
+    /// `USER_ANOTHER_ALREADY_LOGGED_IN` (KMIP 2.0, 2.1, 3.0).
+    UserAnotherAlreadyLoggedIn,
+    /// `USER_TOO_MANY_TYPES` (KMIP 2.0, 2.1, 3.0).
+    UserTooManyTypes,
+    /// `WRAPPED_KEY_INVALID` (KMIP 2.0, 2.1, 3.0).
+    WrappedKeyInvalid,
+    /// `WRAPPED_KEY_LEN_RANGE` (KMIP 2.0, 2.1, 3.0).
+    WrappedKeyLenRange,
+    /// `WRAPPING_KEY_HANDLE_INVALID` (KMIP 2.0, 2.1, 3.0).
+    WrappingKeyHandleInvalid,
+    /// `WRAPPING_KEY_SIZE_RANGE` (KMIP 2.0, 2.1, 3.0).
+    WrappingKeySizeRange,
+    /// `WRAPPING_KEY_TYPE_INCONSISTENT` (KMIP 2.0, 2.1, 3.0).
+    WrappingKeyTypeInconsistent,
+    /// `RANDOM_SEED_NOT_SUPPORTED` (KMIP 2.0, 2.1, 3.0).
+    RandomSeedNotSupported,
+    /// `RANDOM_NO_RNG` (KMIP 2.0, 2.1, 3.0).
+    RandomNoRng,
+    /// `DOMAIN_PARAMS_INVALID` (KMIP 2.0, 2.1, 3.0).
+    DomainParamsInvalid,
+    /// `CURVE_NOT_SUPPORTED` (KMIP 2.0, 2.1, 3.0).
+    CurveNotSupported,
+    /// `BUFFER_TOO_SMALL` (KMIP 2.0, 2.1, 3.0).
+    BufferTooSmall,
+    /// `SAVED_STATE_INVALID` (KMIP 2.0, 2.1, 3.0).
+    SavedStateInvalid,
+    /// `INFORMATION_SENSITIVE` (KMIP 2.0, 2.1, 3.0).
+    InformationSensitive,
+    /// `STATE_UNSAVEABLE` (KMIP 2.0, 2.1, 3.0).
+    StateUnsaveable,
+    /// `CRYPTOKI_NOT_INITIALIZED` (KMIP 2.0, 2.1, 3.0).
+    CryptokiNotInitialized,
+    /// `CRYPTOKI_ALREADY_INITIALIZED` (KMIP 2.0, 2.1, 3.0).
+    CryptokiAlreadyInitialized,
+    /// `MUTEX_BAD` (KMIP 2.0, 2.1, 3.0).
+    MutexBad,
+    /// `MUTEX_NOT_LOCKED` (KMIP 2.0, 2.1, 3.0).
+    MutexNotLocked,
+    /// `NEW_PIN_MODE` (KMIP 2.0, 2.1, 3.0).
+    NewPinMode,
+    /// `NEXT_OTP` (KMIP 2.0, 2.1, 3.0).
+    NextOtp,
+    /// `EXCEEDED_MAX_ITERATIONS` (KMIP 2.0, 2.1, 3.0).
+    ExceededMaxIterations,
+    /// `FIPS_SELF_TEST_FAILED` (KMIP 2.0, 2.1, 3.0).
+    FipsSelfTestFailed,
+    /// `LIBRARY_LOAD_FAILED` (KMIP 2.0, 2.1, 3.0).
+    LibraryLoadFailed,
+    /// `PIN_TOO_WEAK` (KMIP 2.0, 2.1, 3.0).
+    PinTooWeak,
+    /// `PUBLIC_KEY_INVALID` (KMIP 2.0, 2.1, 3.0).
+    PublicKeyInvalid,
+    /// `FUNCTION_REJECTED` (KMIP 2.0, 2.1, 3.0).
+    FunctionRejected,
+    /// `TOKEN_RESOURCE_EXCEEDED` (KMIP 2.0, 2.1, 3.0).
+    TokenResourceExceeded,
+    /// `OPERATION_CANCEL_FAILED` (KMIP 2.0, 2.1, 3.0).
+    OperationCancelFailed,
+    /// `KEY_EXHAUSTED` (KMIP 2.0, 2.1, 3.0).
+    KeyExhausted,
+    /// `PENDING` (KMIP 2.0, 2.1, 3.0).
+    Pending,
+    /// `SESSION_ASYNC_NOT_SUPPORTED` (KMIP 2.0, 2.1, 3.0).
+    SessionAsyncNotSupported,
+    /// `SEED_RANDOM_REQUIRED` (KMIP 2.0, 2.1, 3.0).
+    SeedRandomRequired,
+    /// `OPERATION_NOT_VALIDATED` (KMIP 2.0, 2.1, 3.0).
+    OperationNotValidated,
+    /// `TOKEN_NOT_INITIALIZED` (KMIP 2.0, 2.1, 3.0).
+    TokenNotInitialized,
+    /// `PARAMETER_SET_NOT_SUPPORTED` (KMIP 2.0, 2.1, 3.0).
+    ParameterSetNotSupported,
+}
+
+impl Enumeration for Pkcs11ReturnCode {
+    const SPEC_NAME: &'static str = "PKCS#11 Return Code";
+    #[rustfmt::skip] // one line per specification row
+    const ENTRIES: &'static [Entry<Self>] = &[
+        Entry { item: Self::Ok, value: 0x0000_0000, name: "OK", wire_name: "OK", versions: VersionSet::ALL },
+        Entry { item: Self::Cancel, value: 0x0000_0001, name: "CANCEL", wire_name: "CANCEL", versions: VersionSet::ALL },
+        Entry { item: Self::HostMemory, value: 0x0000_0002, name: "HOST_MEMORY", wire_name: "HOST_MEMORY", versions: VersionSet::ALL },
+        Entry { item: Self::SlotIdInvalid, value: 0x0000_0003, name: "SLOT_ID_INVALID", wire_name: "SLOT_ID_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::GeneralError, value: 0x0000_0005, name: "GENERAL_ERROR", wire_name: "GENERAL_ERROR", versions: VersionSet::ALL },
+        Entry { item: Self::FunctionFailed, value: 0x0000_0006, name: "FUNCTION_FAILED", wire_name: "FUNCTION_FAILED", versions: VersionSet::ALL },
+        Entry { item: Self::ArgumentsBad, value: 0x0000_0007, name: "ARGUMENTS_BAD", wire_name: "ARGUMENTS_BAD", versions: VersionSet::ALL },
+        Entry { item: Self::NoEvent, value: 0x0000_0008, name: "NO_EVENT", wire_name: "NO_EVENT", versions: VersionSet::ALL },
+        Entry { item: Self::NeedToCreateThreads, value: 0x0000_0009, name: "NEED_TO_CREATE_THREADS", wire_name: "NEED_TO_CREATE_THREADS", versions: VersionSet::ALL },
+        Entry { item: Self::CantLock, value: 0x0000_000A, name: "CANT_LOCK", wire_name: "CANT_LOCK", versions: VersionSet::ALL },
+        Entry { item: Self::AttributeReadOnly, value: 0x0000_0010, name: "ATTRIBUTE_READ_ONLY", wire_name: "ATTRIBUTE_READ_ONLY", versions: VersionSet::ALL },
+        Entry { item: Self::AttributeSensitive, value: 0x0000_0011, name: "ATTRIBUTE_SENSITIVE", wire_name: "ATTRIBUTE_SENSITIVE", versions: VersionSet::ALL },
+        Entry { item: Self::AttributeTypeInvalid, value: 0x0000_0012, name: "ATTRIBUTE_TYPE_INVALID", wire_name: "ATTRIBUTE_TYPE_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::AttributeValueInvalid, value: 0x0000_0013, name: "ATTRIBUTE_VALUE_INVALID", wire_name: "ATTRIBUTE_VALUE_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::ActionProhibited, value: 0x0000_001B, name: "ACTION_PROHIBITED", wire_name: "ACTION_PROHIBITED", versions: VersionSet::ALL },
+        Entry { item: Self::DataInvalid, value: 0x0000_0020, name: "DATA_INVALID", wire_name: "DATA_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::DataLenRange, value: 0x0000_0021, name: "DATA_LEN_RANGE", wire_name: "DATA_LEN_RANGE", versions: VersionSet::ALL },
+        Entry { item: Self::DeviceError, value: 0x0000_0030, name: "DEVICE_ERROR", wire_name: "DEVICE_ERROR", versions: VersionSet::ALL },
+        Entry { item: Self::DeviceMemory, value: 0x0000_0031, name: "DEVICE_MEMORY", wire_name: "DEVICE_MEMORY", versions: VersionSet::ALL },
+        Entry { item: Self::DeviceRemoved, value: 0x0000_0032, name: "DEVICE_REMOVED", wire_name: "DEVICE_REMOVED", versions: VersionSet::ALL },
+        Entry { item: Self::EncryptedDataInvalid, value: 0x0000_0040, name: "ENCRYPTED_DATA_INVALID", wire_name: "ENCRYPTED_DATA_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::EncryptedDataLenRange, value: 0x0000_0041, name: "ENCRYPTED_DATA_LEN_RANGE", wire_name: "ENCRYPTED_DATA_LEN_RANGE", versions: VersionSet::ALL },
+        Entry { item: Self::AeadDecryptFailed, value: 0x0000_0042, name: "AEAD_DECRYPT_FAILED", wire_name: "AEAD_DECRYPT_FAILED", versions: VersionSet::ALL },
+        Entry { item: Self::FunctionCanceled, value: 0x0000_0050, name: "FUNCTION_CANCELED", wire_name: "FUNCTION_CANCELED", versions: VersionSet::ALL },
+        Entry { item: Self::FunctionNotParallel, value: 0x0000_0051, name: "FUNCTION_NOT_PARALLEL", wire_name: "FUNCTION_NOT_PARALLEL", versions: VersionSet::ALL },
+        Entry { item: Self::FunctionNotSupported, value: 0x0000_0054, name: "FUNCTION_NOT_SUPPORTED", wire_name: "FUNCTION_NOT_SUPPORTED", versions: VersionSet::ALL },
+        Entry { item: Self::KeyHandleInvalid, value: 0x0000_0060, name: "KEY_HANDLE_INVALID", wire_name: "KEY_HANDLE_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::KeySizeRange, value: 0x0000_0062, name: "KEY_SIZE_RANGE", wire_name: "KEY_SIZE_RANGE", versions: VersionSet::ALL },
+        Entry { item: Self::KeyTypeInconsistent, value: 0x0000_0063, name: "KEY_TYPE_INCONSISTENT", wire_name: "KEY_TYPE_INCONSISTENT", versions: VersionSet::ALL },
+        Entry { item: Self::KeyNotNeeded, value: 0x0000_0064, name: "KEY_NOT_NEEDED", wire_name: "KEY_NOT_NEEDED", versions: VersionSet::ALL },
+        Entry { item: Self::KeyChanged, value: 0x0000_0065, name: "KEY_CHANGED", wire_name: "KEY_CHANGED", versions: VersionSet::ALL },
+        Entry { item: Self::KeyNeeded, value: 0x0000_0066, name: "KEY_NEEDED", wire_name: "KEY_NEEDED", versions: VersionSet::ALL },
+        Entry { item: Self::KeyIndigestible, value: 0x0000_0067, name: "KEY_INDIGESTIBLE", wire_name: "KEY_INDIGESTIBLE", versions: VersionSet::ALL },
+        Entry { item: Self::KeyFunctionNotPermitted, value: 0x0000_0068, name: "KEY_FUNCTION_NOT_PERMITTED", wire_name: "KEY_FUNCTION_NOT_PERMITTED", versions: VersionSet::ALL },
+        Entry { item: Self::KeyNotWrappable, value: 0x0000_0069, name: "KEY_NOT_WRAPPABLE", wire_name: "KEY_NOT_WRAPPABLE", versions: VersionSet::ALL },
+        Entry { item: Self::KeyUnextractable, value: 0x0000_006A, name: "KEY_UNEXTRACTABLE", wire_name: "KEY_UNEXTRACTABLE", versions: VersionSet::ALL },
+        Entry { item: Self::MechanismInvalid, value: 0x0000_0070, name: "MECHANISM_INVALID", wire_name: "MECHANISM_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::MechanismParamInvalid, value: 0x0000_0071, name: "MECHANISM_PARAM_INVALID", wire_name: "MECHANISM_PARAM_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::ObjectHandleInvalid, value: 0x0000_0082, name: "OBJECT_HANDLE_INVALID", wire_name: "OBJECT_HANDLE_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::OperationActive, value: 0x0000_0090, name: "OPERATION_ACTIVE", wire_name: "OPERATION_ACTIVE", versions: VersionSet::ALL },
+        Entry { item: Self::OperationNotInitialized, value: 0x0000_0091, name: "OPERATION_NOT_INITIALIZED", wire_name: "OPERATION_NOT_INITIALIZED", versions: VersionSet::ALL },
+        Entry { item: Self::PinIncorrect, value: 0x0000_00A0, name: "PIN_INCORRECT", wire_name: "PIN_INCORRECT", versions: VersionSet::ALL },
+        Entry { item: Self::PinInvalid, value: 0x0000_00A1, name: "PIN_INVALID", wire_name: "PIN_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::PinLenRange, value: 0x0000_00A2, name: "PIN_LEN_RANGE", wire_name: "PIN_LEN_RANGE", versions: VersionSet::ALL },
+        Entry { item: Self::PinExpired, value: 0x0000_00A3, name: "PIN_EXPIRED", wire_name: "PIN_EXPIRED", versions: VersionSet::ALL },
+        Entry { item: Self::PinLocked, value: 0x0000_00A4, name: "PIN_LOCKED", wire_name: "PIN_LOCKED", versions: VersionSet::ALL },
+        Entry { item: Self::SessionClosed, value: 0x0000_00B0, name: "SESSION_CLOSED", wire_name: "SESSION_CLOSED", versions: VersionSet::ALL },
+        Entry { item: Self::SessionCount, value: 0x0000_00B1, name: "SESSION_COUNT", wire_name: "SESSION_COUNT", versions: VersionSet::ALL },
+        Entry { item: Self::SessionHandleInvalid, value: 0x0000_00B3, name: "SESSION_HANDLE_INVALID", wire_name: "SESSION_HANDLE_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::SessionParallelNotSupported, value: 0x0000_00B4, name: "SESSION_PARALLEL_NOT_SUPPORTED", wire_name: "SESSION_PARALLEL_NOT_SUPPORTED", versions: VersionSet::ALL },
+        Entry { item: Self::SessionReadOnly, value: 0x0000_00B5, name: "SESSION_READ_ONLY", wire_name: "SESSION_READ_ONLY", versions: VersionSet::ALL },
+        Entry { item: Self::SessionExists, value: 0x0000_00B6, name: "SESSION_EXISTS", wire_name: "SESSION_EXISTS", versions: VersionSet::ALL },
+        Entry { item: Self::SessionReadOnlyExists, value: 0x0000_00B7, name: "SESSION_READ_ONLY_EXISTS", wire_name: "SESSION_READ_ONLY_EXISTS", versions: VersionSet::ALL },
+        Entry { item: Self::SessionReadWriteSoExists, value: 0x0000_00B8, name: "SESSION_READ_WRITE_SO_EXISTS", wire_name: "SESSION_READ_WRITE_SO_EXISTS", versions: VersionSet::ALL },
+        Entry { item: Self::SignatureInvalid, value: 0x0000_00C0, name: "SIGNATURE_INVALID", wire_name: "SIGNATURE_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::SignatureLenRange, value: 0x0000_00C1, name: "SIGNATURE_LEN_RANGE", wire_name: "SIGNATURE_LEN_RANGE", versions: VersionSet::ALL },
+        Entry { item: Self::TemplateIncomplete, value: 0x0000_00D0, name: "TEMPLATE_INCOMPLETE", wire_name: "TEMPLATE_INCOMPLETE", versions: VersionSet::ALL },
+        Entry { item: Self::TemplateInconsistent, value: 0x0000_00D1, name: "TEMPLATE_INCONSISTENT", wire_name: "TEMPLATE_INCONSISTENT", versions: VersionSet::ALL },
+        Entry { item: Self::TokenNotPresent, value: 0x0000_00E0, name: "TOKEN_NOT_PRESENT", wire_name: "TOKEN_NOT_PRESENT", versions: VersionSet::ALL },
+        Entry { item: Self::TokenNotRecognized, value: 0x0000_00E1, name: "TOKEN_NOT_RECOGNIZED", wire_name: "TOKEN_NOT_RECOGNIZED", versions: VersionSet::ALL },
+        Entry { item: Self::TokenWriteProtected, value: 0x0000_00E2, name: "TOKEN_WRITE_PROTECTED", wire_name: "TOKEN_WRITE_PROTECTED", versions: VersionSet::ALL },
+        Entry { item: Self::UnwrappingKeyHandleInvalid, value: 0x0000_00F0, name: "UNWRAPPING_KEY_HANDLE_INVALID", wire_name: "UNWRAPPING_KEY_HANDLE_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::UnwrappingKeySizeRange, value: 0x0000_00F1, name: "UNWRAPPING_KEY_SIZE_RANGE", wire_name: "UNWRAPPING_KEY_SIZE_RANGE", versions: VersionSet::ALL },
+        Entry { item: Self::UnwrappingKeyTypeInconsistent, value: 0x0000_00F2, name: "UNWRAPPING_KEY_TYPE_INCONSISTENT", wire_name: "UNWRAPPING_KEY_TYPE_INCONSISTENT", versions: VersionSet::ALL },
+        Entry { item: Self::UserAlreadyLoggedIn, value: 0x0000_0100, name: "USER_ALREADY_LOGGED_IN", wire_name: "USER_ALREADY_LOGGED_IN", versions: VersionSet::ALL },
+        Entry { item: Self::UserNotLoggedIn, value: 0x0000_0101, name: "USER_NOT_LOGGED_IN", wire_name: "USER_NOT_LOGGED_IN", versions: VersionSet::ALL },
+        Entry { item: Self::UserPinNotInitialized, value: 0x0000_0102, name: "USER_PIN_NOT_INITIALIZED", wire_name: "USER_PIN_NOT_INITIALIZED", versions: VersionSet::ALL },
+        Entry { item: Self::UserTypeInvalid, value: 0x0000_0103, name: "USER_TYPE_INVALID", wire_name: "USER_TYPE_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::UserAnotherAlreadyLoggedIn, value: 0x0000_0104, name: "USER_ANOTHER_ALREADY_LOGGED_IN", wire_name: "USER_ANOTHER_ALREADY_LOGGED_IN", versions: VersionSet::ALL },
+        Entry { item: Self::UserTooManyTypes, value: 0x0000_0105, name: "USER_TOO_MANY_TYPES", wire_name: "USER_TOO_MANY_TYPES", versions: VersionSet::ALL },
+        Entry { item: Self::WrappedKeyInvalid, value: 0x0000_0110, name: "WRAPPED_KEY_INVALID", wire_name: "WRAPPED_KEY_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::WrappedKeyLenRange, value: 0x0000_0112, name: "WRAPPED_KEY_LEN_RANGE", wire_name: "WRAPPED_KEY_LEN_RANGE", versions: VersionSet::ALL },
+        Entry { item: Self::WrappingKeyHandleInvalid, value: 0x0000_0113, name: "WRAPPING_KEY_HANDLE_INVALID", wire_name: "WRAPPING_KEY_HANDLE_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::WrappingKeySizeRange, value: 0x0000_0114, name: "WRAPPING_KEY_SIZE_RANGE", wire_name: "WRAPPING_KEY_SIZE_RANGE", versions: VersionSet::ALL },
+        Entry { item: Self::WrappingKeyTypeInconsistent, value: 0x0000_0115, name: "WRAPPING_KEY_TYPE_INCONSISTENT", wire_name: "WRAPPING_KEY_TYPE_INCONSISTENT", versions: VersionSet::ALL },
+        Entry { item: Self::RandomSeedNotSupported, value: 0x0000_0120, name: "RANDOM_SEED_NOT_SUPPORTED", wire_name: "RANDOM_SEED_NOT_SUPPORTED", versions: VersionSet::ALL },
+        Entry { item: Self::RandomNoRng, value: 0x0000_0121, name: "RANDOM_NO_RNG", wire_name: "RANDOM_NO_RNG", versions: VersionSet::ALL },
+        Entry { item: Self::DomainParamsInvalid, value: 0x0000_0130, name: "DOMAIN_PARAMS_INVALID", wire_name: "DOMAIN_PARAMS_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::CurveNotSupported, value: 0x0000_0140, name: "CURVE_NOT_SUPPORTED", wire_name: "CURVE_NOT_SUPPORTED", versions: VersionSet::ALL },
+        Entry { item: Self::BufferTooSmall, value: 0x0000_0150, name: "BUFFER_TOO_SMALL", wire_name: "BUFFER_TOO_SMALL", versions: VersionSet::ALL },
+        Entry { item: Self::SavedStateInvalid, value: 0x0000_0160, name: "SAVED_STATE_INVALID", wire_name: "SAVED_STATE_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::InformationSensitive, value: 0x0000_0170, name: "INFORMATION_SENSITIVE", wire_name: "INFORMATION_SENSITIVE", versions: VersionSet::ALL },
+        Entry { item: Self::StateUnsaveable, value: 0x0000_0180, name: "STATE_UNSAVEABLE", wire_name: "STATE_UNSAVEABLE", versions: VersionSet::ALL },
+        Entry { item: Self::CryptokiNotInitialized, value: 0x0000_0190, name: "CRYPTOKI_NOT_INITIALIZED", wire_name: "CRYPTOKI_NOT_INITIALIZED", versions: VersionSet::ALL },
+        Entry { item: Self::CryptokiAlreadyInitialized, value: 0x0000_0191, name: "CRYPTOKI_ALREADY_INITIALIZED", wire_name: "CRYPTOKI_ALREADY_INITIALIZED", versions: VersionSet::ALL },
+        Entry { item: Self::MutexBad, value: 0x0000_01A0, name: "MUTEX_BAD", wire_name: "MUTEX_BAD", versions: VersionSet::ALL },
+        Entry { item: Self::MutexNotLocked, value: 0x0000_01A1, name: "MUTEX_NOT_LOCKED", wire_name: "MUTEX_NOT_LOCKED", versions: VersionSet::ALL },
+        Entry { item: Self::NewPinMode, value: 0x0000_01B0, name: "NEW_PIN_MODE", wire_name: "NEW_PIN_MODE", versions: VersionSet::ALL },
+        Entry { item: Self::NextOtp, value: 0x0000_01B1, name: "NEXT_OTP", wire_name: "NEXT_OTP", versions: VersionSet::ALL },
+        Entry { item: Self::ExceededMaxIterations, value: 0x0000_01B5, name: "EXCEEDED_MAX_ITERATIONS", wire_name: "EXCEEDED_MAX_ITERATIONS", versions: VersionSet::ALL },
+        Entry { item: Self::FipsSelfTestFailed, value: 0x0000_01B6, name: "FIPS_SELF_TEST_FAILED", wire_name: "FIPS_SELF_TEST_FAILED", versions: VersionSet::ALL },
+        Entry { item: Self::LibraryLoadFailed, value: 0x0000_01B7, name: "LIBRARY_LOAD_FAILED", wire_name: "LIBRARY_LOAD_FAILED", versions: VersionSet::ALL },
+        Entry { item: Self::PinTooWeak, value: 0x0000_01B8, name: "PIN_TOO_WEAK", wire_name: "PIN_TOO_WEAK", versions: VersionSet::ALL },
+        Entry { item: Self::PublicKeyInvalid, value: 0x0000_01B9, name: "PUBLIC_KEY_INVALID", wire_name: "PUBLIC_KEY_INVALID", versions: VersionSet::ALL },
+        Entry { item: Self::FunctionRejected, value: 0x0000_0200, name: "FUNCTION_REJECTED", wire_name: "FUNCTION_REJECTED", versions: VersionSet::ALL },
+        Entry { item: Self::TokenResourceExceeded, value: 0x0000_0201, name: "TOKEN_RESOURCE_EXCEEDED", wire_name: "TOKEN_RESOURCE_EXCEEDED", versions: VersionSet::ALL },
+        Entry { item: Self::OperationCancelFailed, value: 0x0000_0202, name: "OPERATION_CANCEL_FAILED", wire_name: "OPERATION_CANCEL_FAILED", versions: VersionSet::ALL },
+        Entry { item: Self::KeyExhausted, value: 0x0000_0203, name: "KEY_EXHAUSTED", wire_name: "KEY_EXHAUSTED", versions: VersionSet::ALL },
+        Entry { item: Self::Pending, value: 0x0000_0204, name: "PENDING", wire_name: "PENDING", versions: VersionSet::ALL },
+        Entry { item: Self::SessionAsyncNotSupported, value: 0x0000_0205, name: "SESSION_ASYNC_NOT_SUPPORTED", wire_name: "SESSION_ASYNC_NOT_SUPPORTED", versions: VersionSet::ALL },
+        Entry { item: Self::SeedRandomRequired, value: 0x0000_0206, name: "SEED_RANDOM_REQUIRED", wire_name: "SEED_RANDOM_REQUIRED", versions: VersionSet::ALL },
+        Entry { item: Self::OperationNotValidated, value: 0x0000_0207, name: "OPERATION_NOT_VALIDATED", wire_name: "OPERATION_NOT_VALIDATED", versions: VersionSet::ALL },
+        Entry { item: Self::TokenNotInitialized, value: 0x0000_0208, name: "TOKEN_NOT_INITIALIZED", wire_name: "TOKEN_NOT_INITIALIZED", versions: VersionSet::ALL },
+        Entry { item: Self::ParameterSetNotSupported, value: 0x0000_0209, name: "PARAMETER_SET_NOT_SUPPORTED", wire_name: "PARAMETER_SET_NOT_SUPPORTED", versions: VersionSet::ALL },
+    ];
+
+    fn entry(self) -> &'static Entry<Self> {
+        &Self::ENTRIES[self as usize]
+    }
+}
+
 /// The KMIP *Padding Method* enumeration.
 ///
 /// Defined in KMIP 2.0, 2.1, 3.0.
@@ -3808,6 +4139,7 @@ mod tests {
         crate::spec::tests::check_enumeration::<super::ObjectType>();
         crate::spec::tests::check_enumeration::<super::Operation>();
         crate::spec::tests::check_enumeration::<super::Pkcs11Function>();
+        crate::spec::tests::check_enumeration::<super::Pkcs11ReturnCode>();
         crate::spec::tests::check_enumeration::<super::PaddingMethod>();
         crate::spec::tests::check_enumeration::<super::ProcessingStage>();
         crate::spec::tests::check_enumeration::<super::ProfileName>();

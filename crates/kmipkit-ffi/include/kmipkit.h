@@ -6541,6 +6541,92 @@ kmip_status kmip_byok_wrap(
     kmip_buffer *wrapped,
     kmip_error **error);
 
+/* ---- tape ---- */
+
+/**
+ * `LIBRARY-LTO`: any format. The profile gives it no limits.
+ */
+#define KMIP_TAPE_FORMAT_LTO 1u
+
+/**
+ * `LIBRARY-LTO4`: at most 32 unauthenticated and 12 authenticated bytes.
+ */
+#define KMIP_TAPE_FORMAT_LTO4 2u
+
+/**
+ * `LIBRARY-LTO5`: at most 32 unauthenticated and 60 authenticated bytes.
+ */
+#define KMIP_TAPE_FORMAT_LTO5 3u
+
+/**
+ * `LIBRARY-LTO6`: at most 32 unauthenticated and 60 authenticated bytes.
+ */
+#define KMIP_TAPE_FORMAT_LTO6 4u
+
+/**
+ * `LIBRARY-LTO7`. The profile gives it no limits.
+ */
+#define KMIP_TAPE_FORMAT_LTO7 5u
+
+/**
+ * The key identifier of a tape: its KAD as a text, two hexadecimal digits in
+ * upper case for each byte, first those of the unauthenticated KAD and then
+ * those of the authenticated one. It is the *Application Data* of the key.
+ * `identifier` receives it, to free with `kmip_string_free`. The KMS is not
+ * asked.
+ *
+ * `format` is one of `KMIP_TAPE_FORMAT_*`. Give each KAD with the length it has
+ * on the tape, not filled up to its maximum: other bytes are another key. One
+ * of the two can be empty. A KAD longer than the format allows, and both
+ * empty, fail with `KMIP_STATUS_INVALID_ARGUMENT`.
+ */
+kmip_status kmip_tape_key_identifier(
+    uint32_t format,
+    const uint8_t *unauthenticated_kad,
+    size_t unauthenticated_kad_len,
+    const uint8_t *authenticated_kad,
+    size_t authenticated_kad_len,
+    char **identifier,
+    kmip_error **error);
+
+/**
+ * Adds to `attributes`, the list of the *Create* or the *Register* of the key
+ * of a tape, those that the profile asks for: the *Alternative Name* with the
+ * `barcode`, and the *Application Specific Information* with the namespace of
+ * `format` and the key identifier (`kmip_tape_key_identifier`, which says what
+ * is refused; an empty `barcode` is too). The algorithm, the length, the usage
+ * and a name are for the program to add.
+ *
+ * If it fails, the list stays as it was: do not make the key without them.
+ */
+kmip_status kmip_tape_attributes_to_create(
+    uint32_t format,
+    const uint8_t *unauthenticated_kad,
+    size_t unauthenticated_kad_len,
+    const uint8_t *authenticated_kad,
+    size_t authenticated_kad_len,
+    const char *barcode,
+    kmip_attributes *attributes,
+    kmip_error **error);
+
+/**
+ * Adds to `attributes`, the list of the *Locate* that finds the key of a tape,
+ * the *Application Specific Information* with the namespace of `format` and the
+ * key identifier (`kmip_tape_key_identifier`, which says what is refused).
+ * There is no barcode in it: the profile forbids to look for the key by it,
+ * since two keys can have the same.
+ *
+ * If it fails, the list stays as it was: a *Locate* without it finds other keys.
+ */
+kmip_status kmip_tape_attributes_to_locate(
+    uint32_t format,
+    const uint8_t *unauthenticated_kad,
+    size_t unauthenticated_kad_len,
+    const uint8_t *authenticated_kad,
+    size_t authenticated_kad_len,
+    kmip_attributes *attributes,
+    kmip_error **error);
+
 /* ---- transfer ---- */
 
 /**

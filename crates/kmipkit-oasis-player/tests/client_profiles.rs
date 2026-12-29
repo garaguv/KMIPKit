@@ -15,10 +15,12 @@ use std::sync::{Arc, LazyLock, Mutex};
 use std::thread;
 
 use kmipkit::client::HeaderFields;
+use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::message::{RequestBatchItem, RequestMessage, ResponseMessage};
 use kmipkit::protocol::operations::{self, Payload, ProfileInformation, QueryRequest};
 use kmipkit::s2c::{self, Handler, Refusal};
 use kmipkit::spec::{self, ProfileName, QueryFunction, ResultReason};
+use kmipkit::tape::{self, TapeFormat};
 use kmipkit::transport::https::HttpsTransport;
 use kmipkit::transport::listener::{Listener, ListenerConfig};
 use kmipkit::transport::tls::{TlsConfig, TlsTransport, TlsVersion};
@@ -173,6 +175,7 @@ typed! {
     MacVerify => MacVerifyRequest,
     ModifyAttribute => ModifyAttributeRequest,
     Obliterate => ObliterateRequest,
+    Pkcs11 => Pkcs11Request,
     Query => QueryRequest,
     Register => RegisterRequest,
     Revoke => RevokeRequest,
@@ -326,9 +329,70 @@ fn tape_library() {
     plays_over_tls("TL-M-", 9);
 }
 
+/// A program that gives the key of each tape the attributes of
+/// `kmipkit::tape` does what 5.12.2, 5.12.3 and 5.12.4 ask of a client: they
+/// are, for the barcode and the KAD of `TL-M-2`, the *Alternative Name* and the
+/// *Application Specific Information* of its *Create*, and those to locate the
+/// key are the ones by which the *Locate* of `TL-M-3` finds it.
+#[test]
+fn tape_library_attributes() {
+    /// Keeps the first request of a case, and answers nothing.
+    struct First(Vec<u8>);
+    impl Transport for First {
+        fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, TransportError> {
+            self.0 = request.to_vec();
+            Err(TransportError::ListenerClosed)
+        }
+    }
+    let first = |file: &PathBuf| {
+        let mut kept = First(Vec::new());
+        assert!(play(&Case::load(file).unwrap(), &mut kept).is_err());
+        let mut message = RequestMessage::decode(&ttlv::decode(&kept.0).unwrap()).unwrap();
+        (message.batch_items.remove(0), message.header.version)
+    };
+    let kad: Vec<u8> = "123456789ABCDEF123456789123456789ABCDEF123456789ABCDEF1234000000"
+        .as_bytes()
+        .chunks(2)
+        .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
+        .collect();
+
+    let mut versions = Vec::new();
+    for file in cases("TL-M-2-") {
+        let (item, version) = first(&file);
+        let mut create = operations::CreateRequest::decode(&item.payload, version).unwrap();
+        create.attributes.retain(|attribute| {
+            matches!(
+                attribute,
+                Attribute::AlternativeName(_) | Attribute::ApplicationSpecificInformation(_)
+            )
+        });
+        let made = tape::attributes_to_create(TapeFormat::Lto, &kad, &[], "XXA012A1").unwrap();
+        assert_eq!(made, create.attributes, "{version}");
+        versions.push(version);
+    }
+    assert_eq!(versions.len(), 3);
+    for file in cases("TL-M-3-") {
+        let (item, version) = first(&file);
+        let mut locate = operations::LocateRequest::decode(&item.payload, version).unwrap();
+        locate
+            .attributes
+            .retain(|attribute| !matches!(attribute, Attribute::ObjectType(_)));
+        let made = tape::attributes_to_locate(TapeFormat::Lto, &kad, &[]).unwrap();
+        assert_eq!(made, locate.attributes, "{version}");
+        versions.push(version);
+    }
+    let all = [Version::V2_0, Version::V2_1, Version::V3_0];
+    assert_eq!(versions, [all, all].concat());
+}
+
 #[test]
 fn aes_xts() {
     plays_over_tls("AX-M-", 6);
+}
+
+#[test]
+fn pkcs11() {
+    plays_over_tls("PKCS11-M-", 3);
 }
 
 /// The cases of the three encodings, each in its own: TTLV and JSON and

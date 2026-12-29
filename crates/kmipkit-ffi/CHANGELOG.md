@@ -21,6 +21,17 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- `KMIP_PKCS_11_RETURN_CODE_*`: the return codes of PKCS#11
+  (`KMIP_PKCS_11_RETURN_CODE_OK` is 0), for the return code of a *PKCS#11* answer.
+- A function and a return code of PKCS#11 are read by their names too in JSON and XML
+  (`C_Initialize`, `OK`), as the *PKCS#11 Profiles* of KMIP write them. They are still
+  written as their number, in hexadecimal.
+- `kmip_tape_attributes_to_create`, `kmip_tape_attributes_to_locate` and
+  `kmip_tape_key_identifier`, with `KMIP_TAPE_FORMAT_*`: the attributes of the key of a
+  tape, as the *Tape Library Client* profile of KMIP asks. The barcode goes in an
+  *Alternative Name*, and the KAD of the tape, as a text, in the
+  *Application Specific Information* by which the key is found
+  ([docs/c/tape.md](../../docs/c/tape.md)).
 - The profile probe: a server with nothing but JSON or XML over HTTPS gets a profile. Without a channel in TTLV to compare
   with, each request is compared with the same one without what the setting changes; before, the profile had only
   the forms without which the server answered nothing, and every setting was *not probed*. What it
