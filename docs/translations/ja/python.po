@@ -2366,10 +2366,8 @@ msgid "The request hook (`Options.request_hook`) refused the request, or gave ba
 msgstr "リクエストフック（`Options.request_hook`）が、リクエストを拒否したか、プログラムが書いたものを変えるリクエストを返しました。理由はメッセージにあります（[リクエストの検査](1)）。"
 
 #: docs/python/errors.md
-#, fuzzy
-#| msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
-msgstr "いいえ。ただし、複数のリクエストを送り（`retire`、`rewrap`、移送）、最初のものの後に拒否された呼び出しは別です。`nothing_was_sent` が示します（1.6.0 以降）"
+msgstr "いいえ。ただし、複数のリクエストを送り（`retire`、`rewrap`、移送、[クリプトアジリティ](1)のタスク）、最初のものの後に拒否された呼び出しは別です。`nothing_was_sent` が示します（1.6.0 以降）"
 
 #: docs/python/errors.md
 msgid "*Decrypt* of the data key, perhaps, which changes nothing"
@@ -2424,10 +2422,8 @@ msgid "For `Pending`, the *Asynchronous Correlation Value*; `b\"\"` otherwise."
 msgstr "`Pending` では *Asynchronous Correlation Value*。ほかの場合は `b\"\"`。"
 
 #: docs/python/errors.md
-#, fuzzy
-#| msgid "Whether it is certain that the server received nothing, so that the request can be sent again safely. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
 msgid "Whether it is certain that the server received nothing, so that the request can be sent again safely. False once a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr "サーバーが何も受け取っておらず、リクエストを安全に再送できることが確実かどうか。複数のリクエストを送る呼び出し（`retire`、`rewrap`、移送）が 1 つでも送った後は、何によって止まっても false です（1.6.0 以降）。"
+msgstr "サーバーが何も受け取っておらず、リクエストを安全に再送できることが確実かどうか。複数のリクエストを送る呼び出し（`retire`、`rewrap`、移送、[クリプトアジリティ](1)のタスク）が 1 つでも送った後は、何によって止まっても false です（1.6.0 以降）。"
 
 #: docs/python/errors.md
 msgid "Whether the request uses what the KMIP version of the connection does not have."
@@ -5610,10 +5606,8 @@ msgid "Classifier"
 msgstr "分類子（classifier）"
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
 msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
-msgstr "[`bindings/python/CHANGELOG.md`](1): リリースごとに 1 つの節。まだリリースされていないものは *Unreleased* の下にあります。"
+msgstr "[`bindings/python/CHANGELOG.md`](1): リリースごとに 1 つの節。まだリリースされていないものは *Unreleased* の下と [`docs/changes`](2) にあります。"
 
 #: docs/python/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."

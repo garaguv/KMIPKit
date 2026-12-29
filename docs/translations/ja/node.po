@@ -1942,10 +1942,8 @@ msgid "The [request hook](1) refused the request; its reason is in the message"
 msgstr "[リクエストフック](1)がリクエストを拒否した。理由はメッセージにある"
 
 #: docs/node/errors.md
-#, fuzzy
-#| msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothingWasSent` says (from 1.6.0 on)"
-msgstr "いいえ。ただし、複数のリクエストを送り（`retire`、`rewrap`、移送）、最初のものの後に拒否された呼び出しは別です。`nothing_was_sent` が示します（1.6.0 以降）"
+msgstr "いいえ。ただし、複数のリクエストを送り（`retire`、`rewrap`、移送、[クリプトアジリティ](1)のタスク）、最初のものの後に拒否された呼び出しは別です。`nothingWasSent` が示します（1.6.0 以降）"
 
 #: docs/node/errors.md
 msgid "Sealed data of the [envelope](1) does not open: it was changed, or the context or the key is another. One message for all, which does not say which."
@@ -1992,10 +1990,8 @@ msgid "Of a `Pending`, what to give to *Poll*; empty otherwise"
 msgstr "`Pending` の場合の、*Poll* に渡すもの。ほかの場合は空"
 
 #: docs/node/errors.md
-#, fuzzy
-#| msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
 msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr "サーバーが何も受け取らなかったことが確実かどうか。複数のリクエストを送る呼び出し（`retire`、`rewrap`、移送）が 1 つでも送った後は、何によって止まっても false です（1.6.0 以降）。"
+msgstr "サーバーが何も受け取らなかったことが確実かどうか。複数のリクエストを送る呼び出し（`retire`、`rewrap`、移送、[クリプトアジリティ](1)のタスク）が 1 つでも送った後は、何によって止まっても false です（1.6.0 以降）。"
 
 #: docs/node/errors.md
 msgid "Whether the connection is what failed"
