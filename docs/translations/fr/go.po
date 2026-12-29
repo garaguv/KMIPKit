@@ -1035,11 +1035,11 @@ msgstr "« Les autorités du système » ci-dessous sont celles qu'OpenSSL tro
 
 #: docs/go/connecting.md
 msgid "The connection is opened by the library, not by `net`: `HTTP_PROXY`, `HTTPS_PROXY` and a `net.Dialer` do not apply. For a connection of your own (a tunnel, a proxy), [custom transports](1)."
-msgstr ""
+msgstr "La connexion est ouverte par la bibliothèque, pas par `net` : `HTTP_PROXY`, `HTTPS_PROXY` et un `net.Dialer` ne s'appliquent pas. Pour une connexion à vous (un tunnel, un proxy), [transports à vous](1)."
 
 #: docs/go/connecting.md
 msgid "A `crypto.Signer` (a key in an HSM or a cloud KMS) cannot be the client's key: the private key must be readable as PEM or PKCS #12."
-msgstr ""
+msgstr "Un `crypto.Signer` (une clé dans un HSM ou un KMS du cloud) ne peut pas être la clé du client : la clé privée doit pouvoir se lire en PEM ou en PKCS #12."
 
 #: docs/go/connecting.md
 msgid "`CAFile: \"ca.pem\"`. Then only that authority is trusted, not the system's."
@@ -1051,23 +1051,23 @@ msgstr "`InsecureSkipVerification: true` accepte n'importe quel certificat. La c
 
 #: docs/go/connecting.md
 msgid "A KMIP server identifies the user by the certificate the client presents: the profiles of KMIP 2.0 and 2.1 require it, and those of 3.0 recommend it. The certificate and its private key are given in one of three forms:"
-msgstr ""
+msgstr "Un serveur KMIP identifie l'utilisateur par le certificat que présente le client : les profils de KMIP 2.0 et 2.1 l'exigent, et ceux de 3.0 le recommandent. Le certificat et sa clé privée se donnent sous l'une de trois formes :"
 
 #: docs/go/connecting.md
 msgid "`KeyPEM` and `PKCS12` are a `kmipkit.Secret` and `PKCS12Password` a `kmipkit.SecretText`: printing the options with `fmt` shows `<redacted>` for them ([secrets](1)). The options hold what they were given for as long as they are reachable; the C copy the library reads is erased when `Connect` returns."
-msgstr ""
+msgstr "`KeyPEM` et `PKCS12` sont un `kmipkit.Secret` et `PKCS12Password` un `kmipkit.SecretText` : afficher les options avec `fmt` montre `<redacted>` pour eux ([secrets](1)). Les options contiennent ce qu'on leur a donné aussi longtemps qu'elles sont accessibles ; la copie en C que lit la bibliothèque est effacée quand `Connect` se termine."
 
 #: docs/go/connecting.md
 msgid "A PEM private key that is encrypted (`BEGIN ENCRYPTED PRIVATE KEY`) needs its passphrase in `KeyPassphrase`, a `kmipkit.SecretText` too:"
-msgstr ""
+msgstr "Une clé privée PEM chiffrée (`BEGIN ENCRYPTED PRIVATE KEY`) a besoin de sa phrase secrète dans `KeyPassphrase`, aussi un `kmipkit.SecretText` :"
 
 #: docs/go/connecting.md
 msgid "Without it, an encrypted key is an error of kind `StatusConfiguration` at once, with a hint that names the field: nothing asks for the passphrase on the terminal. A key that is not encrypted ignores it."
-msgstr ""
+msgstr "Sans elle, une clé chiffrée est immédiatement une erreur du type `StatusConfiguration`, avec une indication qui nomme le champ : rien ne demande la phrase secrète dans le terminal. Une clé qui n'est pas chiffrée l'ignore."
 
 #: docs/go/connecting.md
 msgid "Files are read when connecting, not when the options are built, so a file that is missing or not PEM is an error of `Connect`, of the kind `StatusConfiguration` ([troubleshooting](1))."
-msgstr ""
+msgstr "Les fichiers sont lus à la connexion, pas à la construction des options : un fichier absent ou qui n'est pas du PEM est donc une erreur de `Connect`, du type `StatusConfiguration` ([dépannage](1))."
 
 #: docs/go/connecting.md
 msgid "A client reads the files of the authorities and of its certificate and key once, when it opens its first connection, and makes OpenSSL's context from them; the connections it opens after (again after one is lost, one for each request, the others of a pool) use that context, without reading the files or the system's authorities again ([performance](1)). A certificate renewed on disk is used by the clients and pools connected after. With [`CRLFile`](2) they are read for each connection."
@@ -1075,7 +1075,7 @@ msgstr "Un client lit les fichiers des autorités, de son certificat et de sa cl
 
 #: docs/go/connecting.md
 msgid "Both lists are in OpenSSL's format, not `crypto/tls`'s constants. The library leaves the default choice to OpenSSL ([decision 0008](1))."
-msgstr ""
+msgstr "Les deux listes sont au format d'OpenSSL, pas avec les constantes de `crypto/tls`. La bibliothèque laisse le choix par défaut à OpenSSL ([décision 0008](1))."
 
 #: docs/go/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `StatusConfiguration` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`MinimumTLSVersion: kmipkit.TLS13`), and check the group agreed on (`client.TLSDetails()`)."
@@ -1107,63 +1107,63 @@ msgstr "`Options.CheckTLS` lit les fichiers et donne tout à OpenSSL, comme le f
 
 #: docs/go/connecting.md
 msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one field, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
-msgstr ""
+msgstr "Un serveur peut recevoir les messages en requêtes HTTPS, et en JSON ou en XML au lieu de TTLV. Chaque choix est un seul champ, et rien d'autre ne change dans le programme. Le port est 5696 s'il n'est pas indiqué, comme sur TLS ; Cosmian KMS a HTTPS sur le 9998, comme ici :"
 
 #: docs/go/connecting.md
 msgid "The HTTPS requests are made by the native library, not by `net/http`."
-msgstr ""
+msgstr "C'est la bibliothèque native qui fait les requêtes HTTPS, pas `net/http`."
 
 #: docs/go/connecting.md
 msgid "A server that reads JSON or XML but not every form KMIP allows is talked to with its profile, or with the setting it needs, below."
-msgstr ""
+msgstr "À un serveur qui lit du JSON ou du XML mais pas toutes les formes que permet KMIP, on parle avec son profil, ou avec le paramètre dont il a besoin, ci-dessous."
 
 #: docs/go/connecting.md
 msgid "The library writes what KMIP says unless it is told otherwise. Where a server reads only some of the forms KMIP allows, or does not follow KMIP, the library keeps what that product, at that version, needs: its **profile** ([profiles.md](1)). It is chosen once, for the connection:"
-msgstr ""
+msgstr "La bibliothèque écrit ce que dit KMIP sauf si on lui dit autre chose. Là où un serveur ne lit que certaines des formes que permet KMIP, ou ne suit pas KMIP, la bibliothèque garde ce dont a besoin ce produit, à cette version : son **profil** ([profiles.md](1)). Il se choisit une seule fois, pour la connexion :"
 
 #: docs/go/connecting.md
 msgid "**A profile knows only the versions it was prepared for.** Any other is an error of kind `StatusInvalidArgument` that names the ones it knows, and, if there is an older one, says to ask for it: a newer server may have fixed what the profile works around, or broken something else, and only the program can decide."
-msgstr ""
+msgstr "**Un profil ne connaît que les versions pour lesquelles il a été préparé.** Toute autre est une erreur du type `StatusInvalidArgument` qui nomme celles qu'il connaît et, s'il y en a une plus ancienne, dit de la demander : un serveur plus récent a peut-être corrigé ce que contourne le profil, ou cassé autre chose, et seul le programme peut décider."
 
 #: docs/go/connecting.md
 msgid "What the options say comes before the profile, and what a call says comes before the options ([three levels](1)): a field of `Options` such as `MaskNames` overrides the profile for that connection, a field of `CallOptions` overrides both for one request ([requests](2)). Every setting is in [settings](3)."
-msgstr ""
+msgstr "Ce que disent les options passe avant le profil, et ce que dit un appel passe avant les options ([trois niveaux](1)) : un champ d'`Options` comme `MaskNames` l'emporte sur le profil pour cette connexion, un champ de `CallOptions` l'emporte sur les deux pour une seule requête ([requêtes](2)). Tous les paramètres sont dans [paramètres](3)."
 
 #: docs/go/connecting.md
 msgid "A program that talks to several servers makes one client for each, each with its server's profile (or none, for one that reads every form), and sends the same calls to all of them: it never asks which server it is talking to."
-msgstr ""
+msgstr "Un programme qui parle à plusieurs serveurs construit un client pour chacun, chacun avec le profil de son serveur (ou aucun, pour celui qui lit toutes les formes), et envoie les mêmes appels à tous : il ne demande jamais à quel serveur il parle."
 
 #: docs/go/connecting.md
 msgid "The same as a whole program, against two servers, is [`examples/profiles`](1): one as KMIP says, one with the profile of Cosmian KMS 5.30.0, and one request with a setting of its own. It also asks each server which product it is ([below](2)), and loads the profile in `KMIP_PROFILE_FILE` first if it is set:"
-msgstr ""
+msgstr "La même chose comme un programme complet, avec deux serveurs, est [`examples/profiles`](1) : l'un comme le dit KMIP, l'autre avec le profil de Cosmian KMS 5.30.0, et une requête avec un paramètre à elle. Il demande aussi à chaque serveur quel produit il est ([ci-dessous](2)), et charge d'abord le profil de `KMIP_PROFILE_FILE` si elle est définie :"
 
 #: docs/go/connecting.md
 msgid "Against the test server of the repository, with the variables of [the first request](1), its HTTPS port as the second server (`KMIP_PROFILE_PORT=<https port> KMIP_PROFILE_HTTPS=1`) and `go run ./examples/profiles`, it prints:"
-msgstr ""
+msgstr "Avec le serveur de test du dépôt, les variables de [la première requête](1), son port HTTPS comme second serveur (`KMIP_PROFILE_PORT=<https port> KMIP_PROFILE_HTTPS=1`) et `go run ./examples/profiles`, il affiche :"
 
 #: docs/go/connecting.md
 msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Cosmian KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0`."
-msgstr ""
+msgstr "C'est ce que dit le serveur de test (`kmipkit-test-server`), qui n'indique pas quel produit il est. Cosmian KMS 5.30.0 l'indique, et la ligne est `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0`."
 
 #: docs/go/connecting.md
 msgid "A client already connected can be given other settings later (`client.SetSettings`), and `kmipkit.Profiles()` lists the profiles with what each sets and why ([settings](1))."
-msgstr ""
+msgstr "À un client déjà connecté, on peut donner d'autres paramètres plus tard (`client.SetSettings`), et `kmipkit.Profiles()` liste les profils avec ce que fixe chacun et pourquoi ([paramètres](1))."
 
 #: docs/go/connecting.md
 msgid "Without a profile, the settings are the fields of `Options` themselves: `EnumerationNames: kmipkit.EnumerationNamesHexadecimal` for a server that does not read every name KMIP gives its values, `MaskNames: kmipkit.MaskNamesNumber` for one that reads masks only as numbers ([standard first, flexible on request](1))."
-msgstr ""
+msgstr "Sans profil, les paramètres sont les champs d'`Options` eux-mêmes : `EnumerationNames: kmipkit.EnumerationNamesHexadecimal` pour un serveur qui ne lit pas tous les noms que KMIP donne à ses valeurs, `MaskNames: kmipkit.MaskNamesNumber` pour celui qui ne lit les masques que comme des nombres ([le standard d'abord, flexible sur demande](1))."
 
 #: docs/go/connecting.md
 msgid "A program that does not know which server it talks to can ask it. `client.DetectProfile()` sends one *Query* (*Query Server Information*): the server says who it is in its *Vendor Identification* and its *Server Information*, and each profile says how its product names itself (`profile.Identifies()`). **It only suggests**: the connection goes on exactly as it was, no setting changes and no profile is applied; the program decides whether to connect again with the profile. No connection ever asks the server what it is by itself ([profiles.md](1))."
-msgstr ""
+msgstr "Un programme qui ne sait pas à quel serveur il parle peut le lui demander. `client.DetectProfile()` envoie un seul *Query* (*Query Server Information*) : le serveur dit qui il est dans sa *Vendor Identification* et ses *Server Information*, et chaque profil dit comment se nomme son produit (`profile.Identifies()`). **Elle ne fait que suggérer** : la connexion continue exactement comme elle était, aucun paramètre ne change et aucun profil n'est appliqué ; c'est le programme qui décide s'il se connecte de nouveau avec le profil. Aucune connexion ne demande d'elle-même au serveur ce qu'il est ([profiles.md](1))."
 
 #: docs/go/connecting.md
 msgid "What it gives is a `DetectedProfile`:"
-msgstr ""
+msgstr "Ce qu'elle donne est un `DetectedProfile` :"
 
 #: docs/go/connecting.md
 msgid "What the server wrote, without the spaces around it; `\"\"` for what it did not give."
-msgstr ""
+msgstr "Ce qu'a écrit le serveur, sans les espaces autour ; `\"\"` pour ce qu'il n'a pas dit."
 
 #: docs/go/connecting.md
 msgid "The product a profile recognises in the answer (`\"Cosmian KMS\"`), or `\"\"`."
@@ -1171,67 +1171,67 @@ msgstr "Le produit que reconnaît un profil dans la réponse (`\"Cosmian KMS\"`)
 
 #: docs/go/connecting.md
 msgid "The profiles prepared for that product at that version: those loaded first, then the built-in one. Mostly one. `Profile()` is the first, or `nil`."
-msgstr ""
+msgstr "Les profils préparés pour ce produit à cette version : ceux qui ont été chargés d'abord, puis celui qui est intégré. En général, un seul. `Profile()` est le premier, ou `nil`."
 
 #: docs/go/connecting.md
 msgid "When there is none for that version, the profile of the nearest **older** version known, or `nil`. Never a profile for this server: a newer server may have fixed what it works around, or broken something else. Only the program can decide to try it."
-msgstr ""
+msgstr "Quand il n'y en a pas pour cette version, le profil de la version **antérieure** connue la plus proche, ou `nil`. Jamais un profil pour ce serveur : un serveur plus récent a peut-être corrigé ce qu'il contourne, ou cassé autre chose. Seul le programme peut décider de l'essayer."
 
 #: docs/go/connecting.md
 msgid "The sentence for a server of a known product at a version no profile was prepared for, and for one no profile recognises:"
-msgstr ""
+msgstr "La phrase pour un serveur d'un produit connu à une version pour laquelle aucun profil n'a été préparé, et pour celui que ne reconnaît aucun profil :"
 
 #: docs/go/connecting.md
 msgid "Texts are compared whole, without regard to ASCII case. A refusal of *Query*, or an answer that cannot be read, is the error of that call. An `AsyncPool` has `DetectProfile(ctx)` too, which waits for the answer as its other methods do (a `Pool` lends a `Client`, which has it):"
-msgstr ""
+msgstr "Les textes se comparent en entier, sans tenir compte de la casse ASCII. Un refus de *Query*, ou une réponse qui ne peut pas être lue, est l'erreur de cet appel. Un `AsyncPool` a aussi `DetectProfile(ctx)`, qui attend la réponse comme le font ses autres méthodes (un `Pool` prête un `Client`, qui l'a) :"
 
 #: docs/go/connecting.md
 msgid "`kmipkit.IdentifyProfile(answer)` does the same with an answer to *Query* the program already has, from a *Query* of its own:"
-msgstr ""
+msgstr "`kmipkit.IdentifyProfile(answer)` fait la même chose avec une réponse à *Query* que le programme a déjà, d'un *Query* à lui :"
 
 #: docs/go/connecting.md
 msgid "Loads the profile in the file for the rest of the program and gives it at `version`, a `*Profile` for `Options.Profile`."
-msgstr ""
+msgstr "Charge le profil du fichier pour le reste du programme et le donne à `version`, un `*Profile` pour `Options.Profile`."
 
 #: docs/go/connecting.md
 msgid "The same from the text of a file: for a program that keeps its profiles elsewhere."
-msgstr ""
+msgstr "De même à partir du texte d'un fichier : pour un programme qui garde ses profils ailleurs."
 
 #: docs/go/connecting.md
 msgid "Only load it: `FindProfile` finds it afterwards, at each version it was prepared for."
-msgstr ""
+msgstr "Le charge seulement : `FindProfile` le trouve ensuite, à chaque version pour laquelle il a été préparé."
 
 #: docs/go/connecting.md
 msgid "**A loaded profile belongs to the library** for as long as the program runs: `FindProfile`, `Profiles()` (after the built-in ones), `Options.Profile`, `DetectProfile` and the hints know it as they know the built-in ones, and it is never freed nor changed. `BuiltIn()` is `false` for it. Loading is safe from any goroutine."
-msgstr ""
+msgstr "**Un profil chargé appartient à la bibliothèque** aussi longtemps que s'exécute le programme : `FindProfile`, `Profiles()` (après ceux qui sont intégrés), `Options.Profile`, `DetectProfile` et les indications le connaissent comme elles connaissent ceux qui sont intégrés, et il n'est jamais libéré ni changé. `BuiltIn()` est `false` pour lui. Charger est sûr depuis n'importe quelle goroutine."
 
 #: docs/go/connecting.md
 msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one."
-msgstr ""
+msgstr "**Charger deux fois le même profil donne le premier**, et le fichier d'un profil intégré donne celui qui est intégré. Un profil d'un produit et d'une version que la bibliothèque a déjà est refusé sauf s'il dit exactement la même chose : un profil chargé n'en remplace jamais un autre."
 
 #: docs/go/connecting.md
 msgid "**The file is checked as strictly as a built-in one**: a file may come from anyone. It is refused with an error of kind `StatusInvalidArgument` if it is not in the format, if it sets what a profile never sets (TLS, credentials, the server's address, `IdentifierCheck`, `KeepUnreadAnswer`), or after the 256th file; the message says where (for a file, after its name):"
-msgstr ""
+msgstr "**Le fichier est vérifié avec la même rigueur qu'un profil intégré** : un fichier peut venir de n'importe qui. Il est refusé avec une erreur du type `StatusInvalidArgument` s'il n'est pas dans le format, s'il fixe ce que ne fixe jamais un profil (TLS, les informations d'identification, l'adresse du serveur, `IdentifierCheck`, `KeepUnreadAnswer`), ou après le 256e fichier ; le message dit où (pour un fichier, après son nom) :"
 
 #: docs/go/connecting.md
 msgid "`LoadProfile` with a version the file does not have fails with the same kind, and leaves the profile loaded at the versions it has."
-msgstr ""
+msgstr "`LoadProfile` avec une version que n'a pas le fichier échoue avec le même type, et laisse le profil chargé aux versions qu'il a."
 
 #: docs/go/connecting.md
 msgid "The other kinds KMIP defines (device, attestation, one-time password, hashed password, ticket and, in KMIP 3.0, password and certificate) are built as the *Credential* structure they are, and given in `Credentials` (from 1.4.0 on):"
-msgstr ""
+msgstr "Les autres sortes que définit KMIP (appareil, attestation, mot de passe à usage unique, mot de passe haché, ticket et, en KMIP 3.0, mot de passe et certificat) se construisent comme la structure *Credential* qu'elles sont, et se donnent dans `Credentials` (à partir de la 1.4.0) :"
 
 #: docs/go/connecting.md
 msgid "A credential the program gets later is given to `AddCredential` of a client that is connected, which sends it with every request from then on. A ticket comes from the server:"
-msgstr ""
+msgstr "Les informations d'identification que le programme obtient plus tard se donnent à l'`AddCredential` d'un client connecté, qui les envoie avec chaque requête à partir de ce moment. Un ticket vient du serveur :"
 
 #: docs/go/connecting.md
 msgid "`client.RemoveCredential(credential)` stops sending it: it removes every credential equal to the one given, added this way or given in the options, and says whether there was one. A program does this with the ticket of a *Login* after its *Logout*. An `AsyncPool` has both methods too, for every goroutine that shares it ([changing the pool](1)). With a `Pool`, add it to each client it lends, where it lasts until the client is given back."
-msgstr ""
+msgstr "`client.RemoveCredential(credential)` cesse de les envoyer : elle supprime toutes les informations d'identification égales à celles données, qu'elles aient été ajoutées ainsi ou données dans les options, et dit s'il y en avait. Un programme le fait avec le ticket d'un *Login* après son *Logout*. Un `AsyncPool` a aussi les deux méthodes, pour toutes les goroutines qui le partagent ([changer le pool](1)). Avec un `Pool`, ajoutez-les à chaque client qu'il prête, où elles durent jusqu'à ce que le client soit rendu."
 
 #: docs/go/connecting.md
 msgid "`Password` prints as `<redacted>`, and no preview or trace shows a *Password*."
-msgstr ""
+msgstr "`Password` s'affiche comme `<redacted>`, et aucun aperçu ni aucune trace n'affiche jamais un *Password*."
 
 #: docs/go/connecting.md
 msgid "By default `Connect` asks the server which versions it speaks (*Discover Versions*) and uses the first of its list that the client has too. The program can narrow that:"
@@ -1239,47 +1239,47 @@ msgstr "Par défaut, `Connect` demande au serveur quelles versions il parle (*Di
 
 #: docs/go/connecting.md
 msgid "`client.Version()` says which one the connection speaks (`Version30`, `Version21`, `Version20`; it prints as `2.1`). The methods are the same in every version. What a version does not have is refused before it is sent, with an `*Error` whose `NotInVersion` is true ([versioning.md](1))."
-msgstr ""
+msgstr "`client.Version()` dit laquelle parle la connexion (`Version30`, `Version21`, `Version20` ; elle s'affiche comme `2.1`). Les méthodes sont les mêmes dans toutes les versions. Ce que n'a pas une version est refusé avant l'envoi, avec une `*Error` dont le `NotInVersion` est vrai ([versioning.md](1))."
 
 #: docs/go/connecting.md
 msgid "`examples/connect` prints this and the versions. A server answers an operation it does not have with an `*Error` of the kind `StatusServer`, whose `ResultReason` is `ResultReasonOperationNotSupported`."
-msgstr ""
+msgstr "`examples/connect` affiche cela et les versions. À une opération qu'il n'a pas, un serveur répond par une `*Error` du type `StatusServer`, dont le `ResultReason` est `ResultReasonOperationNotSupported`."
 
 #: docs/go/connecting.md
 msgid "A client waits 30 seconds for each read and write unless told otherwise (`Timeout`, `ConnectTimeout`; `ExchangeTimeout` bounds a whole exchange), opens its connection again when it is lost, and by default sends again only the requests that only read. The rules are in [connections.md](1); the fields in [settings](2)."
-msgstr ""
+msgstr "Un client attend 30 secondes pour chaque lecture et chaque écriture sauf indication contraire (`Timeout`, `ConnectTimeout` ; `ExchangeTimeout` borne un échange entier), rouvre sa connexion quand elle est perdue, et par défaut ne renvoie que les requêtes qui ne font que lire. Les règles sont dans [connections.md](1) ; les champs dans [paramètres](2)."
 
 #: docs/go/connecting.md
 msgid "Connecting is tried once: a server that is not listening yet, or whose TLS is not ready, is an error of `Connect` at once. A program that may start before its server says how long to keep trying, with the same `Retry`; each attempt is an `EventRetrying` of the trace ([connecting to a server that is not ready](1)):"
-msgstr ""
+msgstr "La connexion est tentée une fois : un serveur qui n'écoute pas encore, ou dont le TLS n'est pas prêt, est immédiatement une erreur de `Connect`. Un programme qui peut démarrer avant son serveur dit pendant combien de temps continuer d'essayer, avec le même `Retry` ; chaque tentative est un `EventRetrying` de la trace ([se connecter à un serveur qui n'est pas prêt](1)) :"
 
 #: docs/go/connecting.md
 msgid "A goroutine waiting in a request of a `Client` is waiting in C: cancelling its context does not wake it, as it does with an `AsyncPool`. The timeouts are what bound the wait: `Timeout` each read and write, `ExchangeTimeout` a whole exchange ([what a context does](1))."
-msgstr ""
+msgstr "Une goroutine qui attend dans une requête d'un `Client` attend dans C : annuler son contexte ne la réveille pas, à la différence d'un `AsyncPool`. Ce sont les délais d'attente qui bornent l'attente : `Timeout` chaque lecture et chaque écriture, `ExchangeTimeout` un échange entier ([ce que fait un contexte](1))."
 
 #: docs/go/connecting.md
 msgid "`Close` closes the connection, telling the server first as TLS asks ([connections.md](1)), and frees what the client holds in C. Defer it where the client is made. What `Close` waits for, and what happens to a client that is never closed, is in [safety](2)."
-msgstr ""
+msgstr "`Close` ferme la connexion, en le disant d'abord au serveur comme le demande TLS ([connections.md](1)), et libère ce que détient le client en C. Différez-le avec defer là où est construit le client. Ce qu'attend `Close`, et ce qui arrive à un client qui n'est jamais fermé, est dans [sûreté](2)."
 
 #: docs/go/connecting.md
 msgid "`Connect` covers TLS and HTTPS. For anything else (a tunnel, a test double, a transport the library does not have) implement `kmipkit.Transport`, one method that takes a request message in TTLV and returns the response message, and give it to `kmipkit.ClientOver`:"
-msgstr ""
+msgstr "`Connect` couvre TLS et HTTPS. Pour toute autre chose (un tunnel, une doublure de test, un transport que la bibliothèque n'a pas), implémentez `kmipkit.Transport`, une seule méthode qui prend un message de requête en TTLV et renvoie le message de réponse, et donnez-le à `kmipkit.ClientOver` :"
 
 #: docs/go/connecting.md
 msgid "The version is the one to speak; `0` asks the other end with *Discover Versions*. An error `Exchange` returns fails the request, with its text as the message; a panic in it does the same, with `the transport panicked:` before it. The `request` slice holds the whole message, key material included, and the binding fills it with zeros as soon as `Exchange` returns or panics: copy what must outlive the call ([secrets](1)). A client made this way was given its connection and cannot open another: it does not reconnect and repeats nothing. Once an exchange fails (`Exchange` returns an error or panics), the transport is closed, since a late answer must not be read as the answer to the next request, and every later call fails with an error of kind `StatusConnection` without sending anything: make a new client over a new transport then. A response that comes back keeps the transport, even one that cannot be read (the call fails with `StatusInvalidResponse`). If the transport is also an `io.Closer`, its `Close` is called once: then, or when the client is closed. It may use the client, which no longer has the transport."
-msgstr ""
+msgstr "La version est celle à parler ; `0` la demande à l'autre extrémité avec *Discover Versions*. Une erreur que renvoie `Exchange` fait échouer la requête, avec son texte comme message ; un panic dans celle-ci fait la même chose, précédé de `the transport panicked:`. La slice `request` contient le message entier, matériel de clé compris, et le binding la remplit de zéros dès qu'`Exchange` se termine ou fait un panic : copiez ce qui doit survivre à l'appel ([secrets](1)). Un client construit ainsi a reçu sa connexion et ne peut pas en ouvrir une autre : il ne se reconnecte pas et ne répète rien. Une fois qu'un échange échoue (`Exchange` renvoie une erreur ou fait un panic), le transport est fermé, puisqu'une réponse tardive ne doit pas être lue comme la réponse à la requête suivante, et tout appel ultérieur échoue avec une erreur du type `StatusConnection` sans rien envoyer : construisez alors un nouveau client sur un nouveau transport. Une réponse qui revient garde le transport, même une qui ne peut pas être lue (l'appel échoue avec `StatusInvalidResponse`). Si le transport est aussi un `io.Closer`, son `Close` est appelé une seule fois : à ce moment, ou à la fermeture du client. Il peut utiliser le client, qui n'a plus le transport."
 
 #: docs/go/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `&kmipkit.Error{Kind: kmipkit.StatusConfiguration, Message: why}`, alone or wrapped in another error. The call fails with that kind and its `NothingWasSent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
-msgstr ""
+msgstr "Un transport qui découvre, avant d'écrire quoi que ce soit, qu'il ne peut pas envoyer (un message trop grand pour le tunnel, un tunnel qui n'est pas encore établi) le dit avec `&kmipkit.Error{Kind: kmipkit.StatusConfiguration, Message: why}`, seule ou enveloppée dans une autre erreur. L'appel échoue avec ce type et son `NothingWasSent` est vrai. Le transport n'est pas fermé : l'appel suivant l'utilise. À partir de la 1.5.0."
 
 #: docs/go/connecting.md
 msgid "`Exchange` runs on the goroutine that called the client, inside the call: [what such a function may do](1)."
-msgstr ""
+msgstr "`Exchange` s'exécute sur la goroutine qui a appelé le client, à l'intérieur de l'appel : [ce que peut faire une telle fonction](1)."
 
 #: docs/go/connecting.md
 msgid "A transport may have more methods. From 1.4.0 on."
-msgstr ""
+msgstr "Un transport peut avoir plus de méthodes. À partir de la 1.4.0."
 
 #: docs/go/connecting.md
 msgid "`EncodingJSON` or `EncodingXML`: `Exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client."
@@ -1299,11 +1299,11 @@ msgstr "Un tel appel échoue avec `StatusConfiguration`, sans rien envoyer"
 
 #: docs/go/connecting.md
 msgid "`Receive() ([]byte, error)` and `Reply(response []byte) error`, the interface `Responder`"
-msgstr ""
+msgstr "`Receive() ([]byte, error)` et `Reply(response []byte) error`, l'interface `Responder`"
 
 #: docs/go/connecting.md
 msgid "The next request of the server (nil: it closed the connection) and the response to it, for [`client.Serve`](1)."
-msgstr ""
+msgstr "La requête suivante du serveur (nil : il a fermé la connexion) et la réponse à celle-ci, pour [`client.Serve`](1)."
 
 #: docs/go/connecting.md
 msgid "`Serve` fails with `StatusConfiguration`, nothing sent"
@@ -1311,7 +1311,7 @@ msgstr "`Serve` échoue avec `StatusConfiguration`, sans rien envoyer"
 
 #: docs/go/connecting.md
 msgid "`MaxMessageSize() int` and `MaxDepth() int`, beside `Receive`"
-msgstr ""
+msgstr "`MaxMessageSize() int` et `MaxDepth() int`, à côté de `Receive`"
 
 #: docs/go/connecting.md
 msgid "The largest request `Receive` may give, and its deepest nesting. A larger one ends `Serve`. Asked once, by `ClientOver`. From 1.5.0 on."
@@ -1323,299 +1323,299 @@ msgstr "Un transport sur un flux lit les 8 premiers octets de la réponse, deman
 
 #: docs/go/connecting.md
 msgid "The same `Transport` serves an `AsyncPool`, with `kmipkit.AsyncPoolOver`. The pool keeps the time of each call itself, and tells it to `LimitNextExchange`, whose result does not matter there: [over a transport of your own](1)."
-msgstr ""
+msgstr "Le même `Transport` sert un `AsyncPool`, avec `kmipkit.AsyncPoolOver`. Le pool tient lui-même le temps de chaque appel, et le dit à `LimitNextExchange`, dont le résultat n'a pas d'importance là : [sur un transport à vous](1)."
 
 #: docs/go/requests.md
 msgid "Part of the [Go guide](1). How a request is built and a response read, for every operation alike; how the attributes of an object are written; and how any structure of KMIP is built when a request needs one. The requests programs send most also have a shorter way to write them, the [shortcuts](2); this page is the request form underneath, which reaches every field of every operation."
-msgstr ""
+msgstr "Fait partie du [guide de Go](1). Comment se construit une requête et se lit une réponse, de la même façon pour toutes les opérations ; comment s'écrivent les attributs d'un objet ; et comment se construit n'importe quelle structure de KMIP quand une requête en a besoin. Les requêtes que les programmes envoient le plus ont aussi une façon plus courte de s'écrire, les [raccourcis](2) ; cette page est la forme avec requête, qui est dessous et qui atteint tous les champs de toutes les opérations."
 
 #: docs/go/requests.md
 msgid "Ended with"
-msgstr ""
+msgstr "Se termine avec"
 
 #: docs/go/requests.md
 msgid "A connection to a server. Goroutines may share it; they take turns."
-msgstr ""
+msgstr "Une connexion à un serveur. Des goroutines peuvent la partager ; elles passent à tour de rôle."
 
 #: docs/go/requests.md
 msgid "Connections shared by goroutines that send at the same time."
-msgstr ""
+msgstr "Des connexions que partagent des goroutines qui envoient en même temps."
 
 #: docs/go/requests.md
 msgid "Connections for requests that do not hold a thread each."
-msgstr ""
+msgstr "Des connexions pour des requêtes qui ne retiennent pas chacune un thread."
 
 #: docs/go/requests.md
 msgid "The request of an operation: a struct with its fields, written whole or built by a [shortcut](1) (`kmipkit.NewGetRequest(id)`)."
-msgstr ""
+msgstr "La requête d'une opération : une structure avec ses champs, écrite en entier ou construite par un [raccourci](1) (`kmipkit.NewGetRequest(id)`)."
 
 #: docs/go/requests.md
 msgid "nothing: Go memory"
-msgstr ""
+msgstr "rien : mémoire de Go"
 
 #: docs/go/requests.md
 msgid "The response of an operation."
-msgstr ""
+msgstr "La réponse d'une opération."
 
 #: docs/go/requests.md
 msgid "nothing (`Wipe` to erase secrets)"
-msgstr ""
+msgstr "rien (`Wipe` pour effacer les secrets)"
 
 #: docs/go/requests.md
 msgid "Several operations in one message, and their results ([batches](1))."
-msgstr ""
+msgstr "Plusieurs opérations dans un seul message, et leurs résultats ([lots](1))."
 
 #: docs/go/requests.md
 msgid "Where servers connect to, and one that did, before and after its TLS handshake ([answering the server](1))."
-msgstr ""
+msgstr "L'endroit où se connectent des serveurs, et l'un d'eux qui l'a fait, avant et après sa négociation TLS ([répondre au serveur](1))."
 
 #: docs/go/requests.md
 msgid "The details of a failure ([errors](1))."
-msgstr ""
+msgstr "Les détails d'un échec ([erreurs](1))."
 
 #: docs/go/requests.md
 msgid "Everything that is not a connection or a thread is Go memory: requests, responses, items, attributes and batches are converted to C for the length of a call, and the C copies are erased and freed before it returns."
-msgstr ""
+msgstr "Tout ce qui n'est pas une connexion ou un thread est de la mémoire de Go : les requêtes, les réponses, les items, les attributs et les lots sont convertis en C pour la durée d'un appel, et les copies en C sont effacées et libérées avant qu'il se termine."
 
 #: docs/go/requests.md
 msgid "The same request, written two ways:"
-msgstr ""
+msgstr "La même requête, écrite de deux façons :"
 
 #: docs/go/requests.md
 msgid "The shortcuts are the 24 requests programs write most, with Rust's names ([shortcuts](1)): the guides use them. The request form is for the rest:"
-msgstr ""
+msgstr "Les raccourcis sont les 24 requêtes que les programmes écrivent le plus, avec les noms de Rust ([raccourcis](1)) : les guides les utilisent. La forme avec requête est pour le reste :"
 
 #: docs/go/requests.md
 msgid "**A field no shortcut covers**: `ProtectionStorageMasks` of *Create*, `StorageStatusMask` and `ObjectGroupMember` of *Locate*, `Offset` of *Re-key*, a *Certificate Request* for *Certify*, data an earlier item of a batch produced. Either set it on the request a shortcut returned, or write the request whole."
-msgstr ""
+msgstr "**Un champ que ne couvre aucun raccourci** : `ProtectionStorageMasks` de *Create*, `StorageStatusMask` et `ObjectGroupMember` de *Locate*, `Offset` de *Re-key*, une *Certificate Request* pour *Certify*, des données qu'a produites un item antérieur d'un lot. Fixez-le sur la requête qu'a renvoyée un raccourci, ou écrivez la requête en entier."
 
 #: docs/go/requests.md
 msgid "**An operation without a shortcut**: *Export*, *Check*, *Derive Key*, *Query*, *Hash*, *RNG Retrieve* and every other operation that is not among the 24 ([which have one](1))."
-msgstr ""
+msgstr "**Une opération sans raccourci** : *Export*, *Check*, *Derive Key*, *Query*, *Hash*, *RNG Retrieve* et toute autre opération qui n'est pas parmi les 24 ([lesquelles en ont un](1))."
 
 #: docs/go/requests.md
 msgid "**A request built from data**, or by code that handles requests of any operation ([Send](1))."
-msgstr ""
+msgstr "**Une requête construite à partir de données**, ou par du code qui traite des requêtes de n'importe quelle opération ([Send](1))."
 
 #: docs/go/requests.md
 msgid "One request struct and one response struct per operation, named after it: `CreateRequest` and `CreateResponse`, `ReKeyKeyPairRequest` and `ReKeyKeyPairResponse`. Their fields are the fields the specification gives the operation, in its order, with its names in Go's case, and `go doc` shows the documentation of each:"
-msgstr ""
+msgstr "Une structure de requête et une structure de réponse par opération, nommées d'après elle : `CreateRequest` et `CreateResponse`, `ReKeyKeyPairRequest` et `ReKeyKeyPairResponse`. Leurs champs sont ceux que la spécification donne à l'opération, dans son ordre, avec ses noms à la façon de Go, et `go doc` montre la documentation de chacun :"
 
 #: docs/go/requests.md
 msgid "What each kind of field of KMIP is in Go:"
-msgstr ""
+msgstr "Ce qu'est en Go chaque sorte de champ de KMIP :"
 
 #: docs/go/requests.md
 msgid "In Go"
-msgstr ""
+msgstr "En Go"
 
 #: docs/go/requests.md
 msgid "Absent"
-msgstr ""
+msgstr "Absent"
 
 #: docs/go/requests.md
 msgid "Unique Identifier"
-msgstr ""
+msgstr "Unique Identifier"
 
 #: docs/go/requests.md
 msgid "`kmipkit.ID`: `TextID(\"...\")`; in a batch `IndexID(n)`, `PlaceholderID(...)`; in KMIP 3.0 `NameID(...)`, `ReferenceID(...)`"
-msgstr ""
+msgstr "`kmipkit.ID` : `TextID(\"...\")` ; dans un lot, `IndexID(n)`, `PlaceholderID(...)` ; en KMIP 3.0, `NameID(...)`, `ReferenceID(...)`"
 
 #: docs/go/requests.md
 msgid "the zero `ID` ([in a shortcut, an error](1))"
-msgstr ""
+msgstr "l'`ID` zéro ([dans un raccourci, une erreur](1))"
 
 #: docs/go/requests.md
 msgid "Data of a cryptographic operation"
-msgstr ""
+msgstr "Les données d'une opération cryptographique"
 
 #: docs/go/requests.md
 msgid "`kmipkit.OperationData`: `DataBytes(b)`; in a batch `DataIndex(n)`, `DataOutputOf(...)`"
-msgstr ""
+msgstr "`kmipkit.OperationData` : `DataBytes(b)` ; dans un lot, `DataIndex(n)`, `DataOutputOf(...)`"
 
 #: docs/go/requests.md
 msgid "the zero value"
-msgstr ""
+msgstr "la valeur zéro"
 
 #: docs/go/requests.md
 msgid "`[]byte`; `kmipkit.Secret` if it may be secret"
-msgstr ""
+msgstr "`[]byte` ; `kmipkit.Secret` si elle peut être secrète"
 
 #: docs/go/requests.md
 msgid "`string`; `*string` if optional"
-msgstr ""
+msgstr "`string` ; `*string` si elle est facultative"
 
 #: docs/go/requests.md
 msgid "Integer, Long Integer, Interval, Boolean"
-msgstr ""
+msgstr "Integer, Long Integer, Interval, Boolean"
 
 #: docs/go/requests.md
 msgid "`int32`, `int64`, `uint32`, `bool`; a pointer if optional"
-msgstr ""
+msgstr "`int32`, `int64`, `uint32`, `bool` ; un pointeur si elle est facultative"
 
 #: docs/go/requests.md
 msgid "`int64`, seconds since 1970; a pointer if optional"
-msgstr ""
+msgstr "`int64`, en secondes depuis 1970 ; un pointeur si elle est facultative"
 
 #: docs/go/requests.md
 msgid "its type (`kmipkit.ObjectType`)"
-msgstr ""
+msgstr "son type (`kmipkit.ObjectType`)"
 
 #: docs/go/requests.md
 msgid "Mask"
-msgstr ""
+msgstr "Masque"
 
 #: docs/go/requests.md
 msgid "its type (`kmipkit.CryptographicUsageMask`); a pointer if optional"
-msgstr ""
+msgstr "son type (`kmipkit.CryptographicUsageMask`) ; un pointeur si elle est facultative"
 
 #: docs/go/requests.md
 msgid "Any other structure (Cryptographic Parameters, a managed object, a credential...)"
-msgstr ""
+msgstr "Toute autre structure (Cryptographic Parameters, un objet géré, des informations d'identification...)"
 
 #: docs/go/requests.md
 msgid "`*kmipkit.Item`, of the tag the field's documentation names: the `ToItem` of [its struct](1)"
-msgstr ""
+msgstr "`*kmipkit.Item`, du tag que nomme la documentation du champ : le `ToItem` de [sa structure](1)"
 
 #: docs/go/requests.md
 msgid "A list of any of these"
-msgstr ""
+msgstr "Une liste de n'importe lesquels de ceux-ci"
 
 #: docs/go/requests.md
 msgid "a slice"
-msgstr ""
+msgstr "une slice"
 
 #: docs/go/requests.md
 msgid "The zero value of a field is \"not sent\": a request has only the fields it sets. A field the specification requires and the program left out is refused before anything is sent, with `StatusInvalidArgument` (`KMIPKit: ObjectType: is required`)."
-msgstr ""
+msgstr "La valeur zéro d'un champ est « non envoyé » : une requête n'a que les champs qu'elle fixe. Un champ qu'exige la spécification et qu'a omis le programme est refusé avant que rien ne soit envoyé, avec `StatusInvalidArgument` (`KMIPKit: ObjectType: is required`)."
 
 #: docs/go/requests.md
 msgid "What a request holds is read when it is sent; the request can be changed and sent again, and the library keeps nothing of it. What a response holds is Go memory: it stays valid after the client is closed, and is the caller's to keep, change or erase. A zero byte in a text of the server is U+FFFD here; an `Item` gives the text whole."
-msgstr ""
+msgstr "Ce que contient une requête est lu à son envoi ; la requête peut être changée et envoyée de nouveau, et la bibliothèque n'en garde rien. Ce que contient une réponse est de la mémoire de Go : elle reste valide après la fermeture du client, et c'est à qui a fait l'appel de la garder, de la changer ou de l'effacer. Un octet zéro dans un texte du serveur est U+FFFD ici ; un `Item` donne le texte entier."
 
 #: docs/go/requests.md
 msgid "An optional value is given through a pointer. The package has no helper for it; a function of your own of one line does it:"
-msgstr ""
+msgstr "Une valeur facultative se donne par un pointeur. Le paquet n'a pas de fonction d'aide pour cela ; une fonction à vous d'une ligne le fait :"
 
 #: docs/go/requests.md
 msgid "A *Unique Identifier* is almost always the text the server returned: `created.UniqueIdentifier` is a `kmipkit.ID` whose `Text` is that text, and which prints as it. It is given back as it is, or built from a string kept elsewhere:"
-msgstr ""
+msgstr "Un *Unique Identifier* est presque toujours le texte qu'a renvoyé le serveur : `created.UniqueIdentifier` est un `kmipkit.ID` dont le `Text` est ce texte, et qui s'affiche comme lui. On le rend tel quel, ou on le construit à partir d'une chaîne gardée ailleurs :"
 
 #: docs/go/requests.md
 msgid "The other forms:"
-msgstr ""
+msgstr "Les autres formes :"
 
 #: docs/go/requests.md
 msgid "An object by a *Reference*."
-msgstr ""
+msgstr "Un objet par une *Reference*."
 
 #: docs/go/requests.md
 msgid "A form the connection's version does not have is refused before anything is sent. `ID.Kind` says which form an `ID` is (`IDText`, `IDReference`, `IDName`, `IDPlaceholder`, `IDIndex`, of the type `IDKind`), and `ID.IsZero` whether there is one at all."
-msgstr ""
+msgstr "Une forme que n'a pas la version de la connexion est refusée avant que rien ne soit envoyé. `ID.Kind` dit quelle forme est un `ID` (`IDText`, `IDReference`, `IDName`, `IDPlaceholder`, `IDIndex`, du type `IDKind`), et `ID.IsZero` s'il y en a un."
 
 #: docs/go/requests.md
 msgid "A request left without its identifier is about the ID Placeholder: in a batch, the object an earlier request made, and a *Destroy* destroys it. A [shortcut](1) that is given none, `ID{}`, is a `StatusInvalidArgument` when the request is sent, validated, previewed or added to a batch: write `PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)` when it is what you mean. An empty text, `TextID(\"\")`, is an identifier: it is sent as it is, and the server says that there is no such object (from 1.4.0 on; before, it was none, the ID Placeholder). Make an `ID` with `TextID`: Go cannot tell the literal `ID{Text: \"\"}` from `ID{}`. The identifier may still be put in the request before it is sent, and `NewCertifyRequest` needs none with a `CertificateRequestValue`. A request written with its fields (`&kmipkit.DestroyRequest{}`) is sent as written."
-msgstr ""
+msgstr "Une requête laissée sans son identifiant porte sur l'ID Placeholder : dans un lot, l'objet qu'a créé une requête antérieure, et un *Destroy* le détruit. Un [raccourci](1) auquel on n'en donne aucun, `ID{}`, est un `StatusInvalidArgument` quand la requête est envoyée, validée, affichée en aperçu ou ajoutée à un lot : écrivez `PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)` quand c'est ce que vous voulez dire. Un texte vide, `TextID(\"\")`, est un identifiant : il est envoyé tel quel, et le serveur dit qu'il n'y a pas un tel objet (à partir de la 1.4.0 ; avant, c'était l'absence d'identifiant, l'ID Placeholder). Construisez un `ID` avec `TextID` : Go ne peut pas distinguer le littéral `ID{Text: \"\"}` de `ID{}`. L'identifiant peut encore être mis dans la requête avant son envoi, et `NewCertifyRequest` n'en a pas besoin avec une `CertificateRequestValue`. Une requête écrite avec ses champs (`&kmipkit.DestroyRequest{}`) est envoyée telle qu'elle est écrite."
 
 #: docs/go/requests.md
 msgid "The *Data* of a cryptographic operation has the same shape: `kmipkit.DataBytes(b)` is the bytes (a `nil` is no data, and the request is sent without its *Data*; an empty slice that is not `nil` is sent), and `DataIndex` and `DataOutputOf` (whose `Kind`, a `DataKind`, is `DataKindIndex` and `DataKindOutputOf`; `DataKindBytes` otherwise) take what an earlier request of the batch produced."
-msgstr ""
+msgstr "Les *Data* d'une opération cryptographique ont la même forme : `kmipkit.DataBytes(b)` est les octets (un `nil` est l'absence de données, et la requête est envoyée sans ses *Data* ; une slice vide qui n'est pas `nil` est envoyée), et `DataIndex` et `DataOutputOf` (dont le `Kind`, un `DataKind`, est `DataKindIndex` et `DataKindOutputOf` ; `DataKindBytes` sinon) prennent ce qu'a produit une requête antérieure du lot."
 
 #: docs/go/requests.md
 msgid "Every response embeds `kmipkit.ResponseInfo`:"
-msgstr ""
+msgstr "Chaque réponse incorpore `kmipkit.ResponseInfo` :"
 
 #: docs/go/requests.md
 msgid "The whole response message as it arrived: one of the three, in the encoding of the connection; the other two `nil`. A `Secret`: it may hold a key."
-msgstr ""
+msgstr "Le message de réponse entier tel qu'il est arrivé : l'un des trois, dans l'encodage de la connexion ; les deux autres à `nil`. Un `Secret` : il peut contenir une clé."
 
 #: docs/go/requests.md
 msgid "The fields of the response with a vendor's tag ([vendors](1))."
-msgstr ""
+msgstr "Les champs de la réponse avec le tag d'un fournisseur ([fournisseurs](1))."
 
 #: docs/go/requests.md
 msgid "The attributes the library could not read, when told to keep them (`Options.UnreadableAttributes`)."
-msgstr ""
+msgstr "Les attributs que la bibliothèque n'a pas pu lire, quand on lui dit de les garder (`Options.UnreadableAttributes`)."
 
 #: docs/go/requests.md
 msgid "`Wipe`, which every request and response has, overwrites with zeros the secrets the value holds, `ResponseInfo` included."
-msgstr ""
+msgstr "`Wipe`, qu'ont toutes les requêtes et toutes les réponses, recouvre de zéros les secrets que contient la valeur, `ResponseInfo` compris."
 
 #: docs/go/requests.md
 msgid "`NewAttributes` is an empty list; each method adds one attribute and returns the list, so that the calls chain. The tag says which attribute, the method (or the function that builds the item) which type its value has:"
-msgstr ""
+msgstr "`NewAttributes` est une liste vide ; chaque méthode ajoute un attribut et renvoie la liste, pour que les appels s'enchaînent. Le tag dit quel attribut, la méthode (ou la fonction qui construit l'item) quel type a sa valeur :"
 
 #: docs/go/requests.md
 msgid "any item: `Enumeration(...)`, `Mask(...)`, a `Structure(...)`"
-msgstr ""
+msgstr "n'importe quel item : `Enumeration(...)`, `Mask(...)`, une `Structure(...)`"
 
 #: docs/go/requests.md
 msgid "everything, typed constants included"
-msgstr ""
+msgstr "tout, constantes typées comprises"
 
 #: docs/go/requests.md
 msgid "an Integer, a Long Integer"
-msgstr ""
+msgstr "un Integer, un Long Integer"
 
 #: docs/go/requests.md
 msgid "*Cryptographic Length*"
-msgstr ""
+msgstr "*Cryptographic Length*"
 
 #: docs/go/requests.md
 msgid "an Enumeration from a `uint32`"
-msgstr ""
+msgstr "une Enumeration à partir d'un `uint32`"
 
 #: docs/go/requests.md
 msgid "values without a typed constant"
-msgstr ""
+msgstr "les valeurs sans constante typée"
 
 #: docs/go/requests.md
 msgid "a mask from a `uint32`"
-msgstr ""
+msgstr "un masque à partir d'un `uint32`"
 
 #: docs/go/requests.md
 msgid "the same, for masks"
-msgstr ""
+msgstr "de même, pour les masques"
 
 #: docs/go/requests.md
 msgid "the *Cryptographic Usage Mask*, from its typed bits"
-msgstr ""
+msgstr "le *Cryptographic Usage Mask*, à partir de ses bits typés"
 
 #: docs/go/requests.md
 msgid "what `WithUsage` of a shortcut adds; from 1.3.0 on"
-msgstr ""
+msgstr "ce qu'ajoute le `WithUsage` d'un raccourci ; à partir de la 1.3.0"
 
 #: docs/go/requests.md
 msgid "a Boolean"
-msgstr ""
+msgstr "un Boolean"
 
 #: docs/go/requests.md
 msgid "*Sensitive*, *Extractable*"
-msgstr ""
+msgstr "*Sensitive*, *Extractable*"
 
 #: docs/go/requests.md
 msgid "a Text String"
-msgstr ""
+msgstr "un Text String"
 
 #: docs/go/requests.md
 msgid "*Object Group*, *Contact Information*"
-msgstr ""
+msgstr "*Object Group*, *Contact Information*"
 
 #: docs/go/requests.md
 msgid "a Date Time, an Interval in seconds"
-msgstr ""
+msgstr "un Date Time, un Interval en secondes"
 
 #: docs/go/requests.md
 msgid "*Activation Date*, *Lease Time*"
-msgstr ""
+msgstr "*Activation Date*, *Lease Time*"
 
 #: docs/go/requests.md
 msgid "the *Name* attribute"
-msgstr ""
+msgstr "l'attribut *Name*"
 
 #: docs/go/requests.md
 msgid "written as the connection's version writes a Name: a structure in 2.x, a text in 3.0; a type of 0 is `NameTypeUninterpretedTextString`, what `WithName` adds"
-msgstr ""
+msgstr "écrit comme la version de la connexion écrit un Name : une structure en 2.x, un texte en 3.0 ; un type de 0 est `NameTypeUninterpretedTextString`, ce qu'ajoute `WithName`"
 
 #: docs/go/requests.md
 msgid "any item, sent unchecked"
