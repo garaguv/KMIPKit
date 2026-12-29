@@ -167,7 +167,12 @@ fn days(date: &str) -> Option<u64> {
     ];
     let [day, month, year] = date.split(' ').collect::<Vec<_>>().try_into().ok()?;
     let (day, year): (u64, u64) = (day.parse().ok()?, year.parse().ok()?);
-    let month = MONTHS.iter().position(|name| *name == month)? as u64;
+    let month = MONTHS.iter().position(|name| *name == month)?;
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let february = if leap { 29 } else { 28 };
+    let last = [31, 30, 31, 30, 31, 31, 30, 31, 30, 31, 31, february][month];
+    (1..=last).contains(&day).then_some(())?;
+    let month = month as u64;
     // A year that begins in March has its leap day at the end.
     let year = if month >= 10 {
         year.checked_sub(1)?
@@ -175,12 +180,11 @@ fn days(date: &str) -> Option<u64> {
         year
     };
     let before = 365 * year + year / 4 - year / 100 + year / 400 + (153 * month + 2) / 5;
-    (1..=31).contains(&day).then_some(())?;
     (before + day - 1).checked_sub(719_468)
 }
 
-/// The rows of the table of releases. A link to an archive anywhere else is none,
-/// and a row with one that is not as they are today is an error.
+/// The rows of the table of releases: those with an archive or with dates. A link to
+/// an archive anywhere else is none, and a row that is not as they are today is an error.
 fn releases(page: &str) -> Result<Vec<Release>, String> {
     let changed = || format!("{RELEASES} is not as it was: read it, and correct this check");
     let mut found = Vec::new();
@@ -188,22 +192,23 @@ fn releases(page: &str) -> Result<Vec<Release>, String> {
         let row = row.split("</tr>").next().unwrap_or_default();
         let archives = row.split("/openssl-").skip(1);
         let mut archives = archives.filter_map(|link| link.split_once(".tar.gz\""));
-        let Some((archive, _)) = archives.next() else {
-            continue;
-        };
+        let archive = archives.next();
         let cells = row.split("<td").skip(1);
         let cells = cells.filter_map(|cell| cell.split_once('>')?.1.split_once("</td>"));
         let dates: Vec<_> = cells
             .filter_map(|(cell, _)| Some((cell.trim(), days(cell.trim())?)))
             .collect();
+        if archive.is_none() && dates.is_empty() {
+            continue;
+        }
         // When it came, and until when it has support.
-        let [_, (end, last_day)] = dates[..] else {
+        let (Some((archive, _)), [_, (end, last_day)]) = (archive, &dates[..]) else {
             return Err(changed());
         };
         found.push(Release {
             version: version(archive).ok_or_else(changed)?,
             end: end.to_string(),
-            last_day,
+            last_day: *last_day,
         });
     }
     if found.is_empty() {
@@ -215,11 +220,16 @@ fn releases(page: &str) -> Result<Vec<Release>, String> {
 /// What `openssl` says of the lock file `locked` and the text of `RELEASES`, `today`
 /// days after 1970. The day OpenSSL gives as the end is the last with support.
 fn supported(locked: &[Locked], page: &str, today: u64) -> Result<String, String> {
-    let ours = locked
+    let mut inside = locked
         .iter()
-        .find(|package| package.name == "openssl-src")
-        .and_then(|package| version(package.version.split_once('+')?.1))
-        .ok_or("Cargo.lock: no openssl-src with the version of its OpenSSL")?;
+        .filter(|package| package.name == "openssl-src");
+    let (Some(package), None) = (inside.next(), inside.next()) else {
+        return Err("Cargo.lock: it must have one openssl-src, and no more".into());
+    };
+    let ours = package.version.split_once('+');
+    let ours = ours
+        .and_then(|(_, carried)| version(carried))
+        .ok_or("Cargo.lock: openssl-src does not say the version of its OpenSSL")?;
     let releases = releases(page)?;
     let text = |[major, minor, patch]: [u32; 3]| format!("{major}.{minor}.{patch}");
     let newest = releases
@@ -259,8 +269,12 @@ fn supported(locked: &[Locked], page: &str, today: u64) -> Result<String, String
 /// and does not.
 fn apart(locked: &[Locked], nested: &[Locked]) -> Vec<String> {
     let version = |all: &[Locked], name: &str| {
-        let found = all.iter().find(|package| package.name == name);
-        found.map_or("none".to_string(), |package| package.version.clone())
+        let found = all.iter().filter(|package| package.name == name);
+        let found: Vec<&str> = found.map(|package| package.version.as_str()).collect();
+        if found.is_empty() {
+            return "none".to_string();
+        }
+        found.join(" and ")
     };
     ["kmipkit", "openssl-src"]
         .into_iter()
@@ -525,6 +539,16 @@ mod tests {
         let found = apart(&locked, &older);
         assert_eq!(found.len(), 1, "{found:?}");
         assert!(found[0].contains("openssl-src 400.0.2+4.0.3, and Cargo.lock has 400.0.3+4.0.4"));
+        // The same, and another besides: which one is inside is not known.
+        let second = "\n[[package]]\nname = \"openssl-src\"\nversion = \"300.6.3+3.6.3\"\n";
+        let both = lock(&format!("{LOCK}{second}")).unwrap();
+        let found = apart(&locked, &both);
+        assert!(
+            found[0].contains("openssl-src 400.0.3+4.0.4 and 300.6.3+3.6.3, and"),
+            "{found:?}"
+        );
+        let refused = supported(&both, "", 0).unwrap_err();
+        assert!(refused.contains("one openssl-src"), "{refused}");
     }
 
     /// A row as OpenSSL writes them.
@@ -586,6 +610,9 @@ mod tests {
             "<p>openssl-4.0.4.zip</p>",
             &ours.replace("14 May 2027", "spring"),
             &ours.replace("4.0.4", "4.0"),
+            // One row that changed, beside one that did not.
+            &format!("{ours}{}", newer.replace(".tar.gz\"", ".tar.gz'")),
+            &format!("{ours}{}", newer.replace(".tar.gz", ".tar.xz")),
         ] {
             let changed = said(page, today).unwrap_err();
             assert!(changed.contains("is not as it was"), "{changed}");
@@ -600,6 +627,10 @@ mod tests {
             ("29 Feb 2028", Some(21_243)),
             ("01 Mar 2028", Some(21_244)),
             ("14 May 2027", Some(20_952)),
+            ("29 Feb 2027", None),
+            ("29 Feb 2100", None),
+            ("31 Apr 2027", None),
+            ("00 May 2027", None),
             ("31 Dec 1969", None),
             ("14 May", None),
             ("52.7MiB", None),

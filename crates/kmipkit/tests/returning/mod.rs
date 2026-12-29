@@ -57,7 +57,7 @@ pub fn come_back(certificates: &Certificates, port: u16, session: &str) -> Strin
     let mut went = Vec::new();
     // Said in the answers, and the listener is gone to all the same: the test fails there,
     // and what runs this goes on for the tests that come after.
-    if let Err(error) = given_by_another(&client, certificates, its) {
+    if let Err(error) = given_by_another(&client, certificates, its, session) {
         went.push(format!("[no {session} to offer: {error}]"));
     }
     for _ in ["first", "second"] {
@@ -75,18 +75,25 @@ pub fn come_back(certificates: &Certificates, port: u16, session: &str) -> Strin
     went.join(" ")
 }
 
-/// Has `client` given a session by a server that keeps them and gives tickets, which
-/// ends here. It is taken up again once, to know that `client` offers what it has: if
-/// it does not, or a connection fails, the error says it.
+/// Has `client` given a session, of the kind `session`, by a server that ends here: one
+/// that gives tickets or, for an id, keeps the sessions. It is taken up again once, to
+/// know that `client` offers what it has: if it does not, or a connection fails, the
+/// error says it.
 fn given_by_another(
     client: &Arc<ClientConfig>,
     certificates: &Certificates,
     version: SslVersion,
+    session: &str,
 ) -> io::Result<()> {
     let mut keeps = certificates.acceptor(version);
     keeps.clear_options(SslOptions::NO_TICKET);
     keeps.set_num_tickets(2)?;
-    keeps.set_session_cache_mode(SslSessionCacheMode::SERVER);
+    // An id needs what the server keeps. A ticket does not, and TLS 1.2 would hide with
+    // the id that there was none.
+    keeps.set_session_cache_mode(match session {
+        "id-1.2" => SslSessionCacheMode::SERVER,
+        _ => SslSessionCacheMode::OFF,
+    });
     keeps.set_session_id_context(b"another")?;
     let keeps = keeps.build();
     let listener = TcpListener::bind("127.0.0.1:0")?;
