@@ -5855,1367 +5855,1367 @@ msgstr "**Span.** Ogni chiamata è uno span di tipo *client* con nome `KMIP` e l
 
 #: docs/telemetry.md
 msgid "**The parent of the span is the span that was current where the call was made**, in every language, from 1.4.0 on:"
-msgstr ""
+msgstr "**Il genitore dello span è lo span che era corrente dove si è fatta la chiamata**, in ogni linguaggio, dalla 1.4.0:"
 
 #: docs/telemetry.md
 msgid "A call of a client, of a pool of clients, a batch, and what makes calls through them (the envelope, moving keys, a signing key, a crypto-agility task): the trace function is called by the thread that makes the call, and the adapter finds the span of the program there. In Go it is the span of the `ctx` the call was given, or that of `WithContext` ([Go](1))."
-msgstr ""
+msgstr "Una chiamata di un client, di un pool di client, un batch, e ciò che fa chiamate attraverso di essi (l'envelope, il trasferimento di chiavi, una chiave di firma, un'attività dell'agilità crittografica): la funzione di traccia la chiama il thread che fa la chiamata, e l'adattatore vi trova lo span del programma. In Go è lo span del `ctx` passato alla chiamata, o quello di `WithContext` ([Go](1))."
 
 #: docs/telemetry.md
 msgid "A request of an asynchronous pool: its events are told on a thread of the library, so each binding takes the context where the request is made, keeps it with the request until its answer is delivered, and runs the trace function in it. Nothing is kept after the answer, and nothing is taken when no trace is set. In C, `kmip_otel_call` does it, which the program calls for each request ([C](1)). In Rust the trace is called in the task that made the call."
-msgstr ""
+msgstr "Una richiesta di un pool asincrono: i suoi eventi si comunicano su un thread della libreria, quindi ogni binding prende il contesto dove si crea la richiesta, lo conserva con la richiesta finché non se ne consegna la risposta, e vi esegue la funzione di traccia. Dopo la risposta non si conserva nulla, e non si prende nulla quando non è impostata nessuna traccia. In C lo fa `kmip_otel_call`, che il programma chiama per ogni richiesta ([C](1)). In Rust la traccia si chiama nel task che ha fatto la chiamata."
 
 #: docs/telemetry.md
 msgid "How each language takes the context, and what a program that wraps the adapter in its own trace function does to keep it, is on its page."
-msgstr ""
+msgstr "Come ogni linguaggio prende il contesto, e cosa fa per mantenerlo un programma che racchiude l'adattatore nella propria funzione di traccia, è nella sua pagina."
 
 #: docs/telemetry.md
 msgid "**Known differences from the conventions of OpenTelemetry** for the spans of an RPC client, kept because the names were released in 1.2.0:"
-msgstr ""
+msgstr "**Differenze note rispetto alle convenzioni di OpenTelemetry** per gli span di un client RPC, mantenute perché i nomi sono stati pubblicati nella 1.2.0:"
 
 #: docs/telemetry.md
 msgid "The name of the span is `KMIP` and the operation. The conventions ask for the method alone (`Create`), which `rpc.method` has."
-msgstr ""
+msgstr "Il nome dello span è `KMIP` e l'operazione. Le convenzioni chiedono solo il metodo (`Create`), che è in `rpc.method`."
 
 #: docs/telemetry.md
 msgid "The spans and the measures have no `server.address` nor `server.port`, which the conventions ask for when they are available: the events do not say which server the call went to."
-msgstr ""
+msgstr "Gli span e le misure non hanno `server.address` né `server.port`, che le convenzioni chiedono quando sono disponibili: gli eventi non dicono a quale server è andata la chiamata."
 
 #: docs/telemetry.md
 msgid "The pool's gauges are given the name the program gives the pool, so that several pools can be told apart: give each its own, since a backend adds up those of one name. What `observePool` returns stops them, to put another pool under a name; in Rust, `stop_observing_pool` or dropping the pool does. In C and C++ it must be stopped before the pool goes. A pool is reported once: observed again, under its last name. Nothing is reported of a pool that is closed; in C, once its observation is freed. They do not keep the pool open, except in Go, which holds it until it is closed or the function `ObservePool` returned is called."
-msgstr ""
+msgstr "I gauge del pool prendono il nome che il programma dà al pool, perché si possano distinguere più pool: dai a ognuno il proprio, dato che un backend somma quelli con lo stesso nome. Li ferma ciò che restituisce `observePool`, per mettere un altro pool sotto un nome; in Rust lo fanno `stop_observing_pool` o il rilascio del pool. In C e C++ si deve fermare prima che il pool sparisca. Un pool si riporta una volta sola: se lo si osserva di nuovo, con il suo ultimo nome. Di un pool chiuso non si riporta nulla; in C, dopo che se ne è liberata l'osservazione. Non tengono aperto il pool, tranne in Go, che lo trattiene finché non lo si chiude o non si chiama la funzione restituita da `ObservePool`."
 
 #: docs/telemetry.md
 msgid "The calls an envelope makes"
-msgstr ""
+msgstr "Le chiamate che fa un envelope"
 
 #: docs/telemetry.md
 msgid "[Envelope encryption](1) has no metric of its own. Sealing is one *Encrypt* and opening one *Decrypt*, counted as any call. With [data keys kept](2), a message that used one makes no call and is not counted: the calls that remain are the times there was none to use."
-msgstr ""
+msgstr "La [cifratura envelope](1) non ha una metrica propria. Sigillare è un *Encrypt* e aprire è un *Decrypt*, contati come qualsiasi chiamata. Con le [chiavi dati conservate](2), un messaggio che ne ha usata una non fa nessuna chiamata e non si conta: le chiamate che restano sono le volte in cui non ce n'era nessuna da usare."
 
 #: docs/telemetry.md
 msgid "What it costs"
-msgstr ""
+msgstr "Quanto costa"
 
 #: docs/telemetry.md
 msgid "**Without a trace**: nothing that can be measured. A call reads the clock once more; no event is made."
-msgstr ""
+msgstr "**Senza una traccia**: nulla che si possa misurare. Una chiamata legge l'orologio una volta in più; non si crea nessun evento."
 
 #: docs/telemetry.md
 msgid "**With the adapter**: the events of the trace are made, the request and the response as text too (a few microseconds a call), and passed to the adapter (across the C ABI, in the bindings). A histogram measure and a span are cheap next to a round trip to the server; with no OpenTelemetry provider installed they are thrown away."
-msgstr ""
+msgstr "**Con l'adattatore**: si creano gli eventi della traccia, compresi la richiesta e la risposta come testo (pochi microsecondi per chiamata), e si passano all'adattatore (attraverso l'ABI C, nei binding). Una misura di un istogramma e uno span costano poco rispetto a un round trip verso il server; se non è installato nessun provider di OpenTelemetry si scartano."
 
 #: docs/post-quantum.md
 msgid "Post-quantum keys: ML-DSA and ML-KEM"
-msgstr ""
+msgstr "Chiavi post-quantum: ML-DSA e ML-KEM"
 
 #: docs/post-quantum.md
 msgid "Two kinds of keys that a quantum computer is not known to break, made and used in the server:"
-msgstr ""
+msgstr "Due tipi di chiavi che non si sa che un computer quantistico possa rompere, create e usate nel server:"
 
 #: docs/post-quantum.md
 msgid "**ML-DSA** (FIPS 204) signs and verifies, as RSA and ECDSA do."
-msgstr ""
+msgstr "**ML-DSA** (FIPS 204) firma e verifica, come fanno RSA ed ECDSA."
 
 #: docs/post-quantum.md
 msgid "**ML-KEM** (FIPS 203) gives two parties the same secret. The sender uses the receiver's public key and gets a secret and some bytes to send; the receiver gets the same secret from those bytes with the private key."
-msgstr ""
+msgstr "**ML-KEM** (FIPS 203) dà a due parti lo stesso segreto. Il mittente usa la chiave pubblica del destinatario e ottiene un segreto e dei byte da inviare; il destinatario ottiene lo stesso segreto da quei byte con la chiave privata."
 
 #: docs/post-quantum.md
 msgid "The private keys and the secrets stay in the server. What a program sees is the signature and the bytes to send. The connection itself is another matter: a post-quantum key exchange in TLS is a setting of the connection (in [Rust](1), and in the page *Connecting* of each language)."
-msgstr ""
+msgstr "Le chiavi private e i segreti restano nel server. Ciò che vede un programma è la firma e i byte da inviare. La connessione stessa è un'altra questione: uno scambio di chiavi post-quantum in TLS è un'impostazione della connessione (in [Rust](1), e nella pagina *Connecting* di ogni linguaggio)."
 
 #: docs/post-quantum.md
 msgid "Every language does it with the ordinary operations, and has an example that does everything on this page:"
-msgstr ""
+msgstr "Ogni linguaggio lo fa con le operazioni ordinarie, e ha un esempio che fa tutto ciò che c'è in questa pagina:"
 
 #: docs/post-quantum.md
 msgid "[rust/post-quantum.md](1)"
-msgstr ""
+msgstr "[rust/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[c/post-quantum.md](1)"
-msgstr ""
+msgstr "[c/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[java/post-quantum.md](1)"
-msgstr ""
+msgstr "[java/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[csharp/post-quantum.md](1)"
-msgstr ""
+msgstr "[csharp/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[cpp/post-quantum.md](1)"
-msgstr ""
+msgstr "[cpp/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[python/post-quantum.md](1)"
-msgstr ""
+msgstr "[python/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[go/post-quantum.md](1)"
-msgstr ""
+msgstr "[go/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[node/post-quantum.md](1)"
-msgstr ""
+msgstr "[node/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "All of them print this:"
-msgstr ""
+msgstr "Tutti stampano questo:"
 
 #: docs/post-quantum.md
 msgid "It needs KMIP 3.0"
-msgstr ""
+msgstr "Serve KMIP 3.0"
 
 #: docs/post-quantum.md
 msgid "KMIP 2.0 and 2.1"
-msgstr ""
+msgstr "KMIP 2.0 e 2.1"
 
 #: docs/post-quantum.md
 msgid "The algorithms ML-DSA and ML-KEM"
-msgstr ""
+msgstr "Gli algoritmi ML-DSA e ML-KEM"
 
 #: docs/post-quantum.md
 msgid "*Encapsulate* and *Decapsulate*"
-msgstr ""
+msgstr "*Encapsulate* e *Decapsulate*"
 
 #: docs/post-quantum.md
 msgid "*Create Key Pair*, *Sign*, *Signature Verify*, *Derive Key*"
-msgstr ""
+msgstr "*Create Key Pair*, *Sign*, *Signature Verify*, *Derive Key*"
 
 #: docs/post-quantum.md
 msgid "Yes, with other algorithms"
-msgstr ""
+msgstr "Sì, con altri algoritmi"
 
 #: docs/post-quantum.md
 msgid "With a server that only speaks 2.0 or 2.1, the library refuses the request and sends nothing. The error says why: `Cryptographic Algorithm ML-DSA-65 does not exist in KMIP 2.1`."
-msgstr ""
+msgstr "Con un server che parla solo 2.0 o 2.1, la libreria rifiuta la richiesta e non invia nulla. L'errore dice perché: `Cryptographic Algorithm ML-DSA-65 does not exist in KMIP 2.1`."
 
 #: docs/post-quantum.md
 msgid "INTEROP: Cosmian KMS 5.30.0 speaks KMIP 2.1 and takes the numbers that KMIP 3.0 gives these algorithms, as an extension of its own (D22 of [its report](1)). The library lets a program send an algorithm as a bare number. That server has no *Encapsulate*. It is not KMIP 2.1, and another server may refuse it."
-msgstr ""
+msgstr "INTEROP: Cosmian KMS 5.30.0 parla KMIP 2.1 e accetta i numeri che KMIP 3.0 dà a questi algoritmi, come estensione propria (D22 del [suo rapporto](1)). La libreria permette a un programma di inviare un algoritmo come semplice numero. Quel server non ha *Encapsulate*. Non è KMIP 2.1, e un altro server può rifiutarlo."
 
 #: docs/post-quantum.md
 msgid "Making the keys"
-msgstr ""
+msgstr "Creare le chiavi"
 
 #: docs/post-quantum.md
 msgid "**No length.** `ML-DSA-65` and `ML-KEM-768` name a parameter set, which fixes the sizes. KMIP 3.0 asks for a *Cryptographic Length* only when the algorithm has more than one. So the request is written with its fields, and the shortcut that takes an algorithm and a length is not used. That is the only difference from an RSA pair, and why the library has no function of its own for these keys."
-msgstr ""
+msgstr "**Nessuna lunghezza.** `ML-DSA-65` e `ML-KEM-768` indicano un insieme di parametri, che fissa le dimensioni. KMIP 3.0 chiede una *Cryptographic Length* solo quando l'algoritmo ne ha più di una. Quindi la richiesta si scrive con i suoi campi, e non si usa la scorciatoia che accetta un algoritmo e una lunghezza. È l'unica differenza rispetto a una coppia RSA, e il motivo per cui la libreria non ha una funzione propria per queste chiavi."
 
 #: docs/post-quantum.md
 msgid "**Usage.** ML-DSA: *Sign* on the private key, *Verify* on the public one. ML-KEM: KMIP has no usage for encapsulation; the examples give *Key Agreement* to both keys."
-msgstr ""
+msgstr "**Uso.** ML-DSA: *Sign* sulla chiave privata, *Verify* su quella pubblica. ML-KEM: KMIP non ha un uso per l'incapsulamento; gli esempi danno *Key Agreement* a entrambe le chiavi."
 
 #: docs/post-quantum.md
 msgid "**Both keys start Pre-Active** and each is activated on its own."
-msgstr ""
+msgstr "**Entrambe le chiavi nascono Pre-Active** e ognuna si attiva per conto suo."
 
 #: docs/post-quantum.md
 msgid "INTEROP: Utimaco ESKM 8.54.9 does not have these algorithms. Without a *Cryptographic Length*, which KMIP 3.0 does not ask for, it says that the length is missing; with one, tried on 2026-12-22, it says *Feature Not Supported* (E11 of [its report](1))."
-msgstr ""
+msgstr "INTEROP: Utimaco ESKM 8.54.9 non ha questi algoritmi. Senza una *Cryptographic Length*, che KMIP 3.0 non chiede, dice che manca la lunghezza; con una, provato il 2026-12-22, dice *Feature Not Supported* (E11 del [suo rapporto](1))."
 
 #: docs/post-quantum.md
 msgid "Signing"
-msgstr ""
+msgstr "Firmare"
 
 #: docs/post-quantum.md
 msgid "*Sign* with the private key and *Signature Verify* with the public key, with no cryptographic parameters: the key says the algorithm. An altered document is not an error; the answer says *Invalid*. Compare the *Validity Indicator* with *Valid*, and take anything else as a refusal."
-msgstr ""
+msgstr "*Sign* con la chiave privata e *Signature Verify* con la chiave pubblica, senza parametri crittografici: l'algoritmo lo dice la chiave. Un documento alterato non è un errore; la risposta dice *Invalid*. Confronta il *Validity Indicator* con *Valid*, e prendi qualsiasi altra cosa come un rifiuto."
 
 #: docs/post-quantum.md
 msgid "Agreeing on a key"
-msgstr ""
+msgstr "Concordare una chiave"
 
 #: docs/post-quantum.md
 msgid "The sender calls *Encapsulate* with the public key. The server keeps the secret as a *Secret Data* object and returns its identifier and the bytes to send."
-msgstr ""
+msgstr "Il mittente chiama *Encapsulate* con la chiave pubblica. Il server conserva il segreto come oggetto *Secret Data* e ne restituisce l'identificatore e i byte da inviare."
 
 #: docs/post-quantum.md
 msgid "The receiver calls *Decapsulate* with the private key and those bytes. The server keeps the same secret as another object. The two sides may use two servers."
-msgstr ""
+msgstr "Il destinatario chiama *Decapsulate* con la chiave privata e quei byte. Il server conserva lo stesso segreto come un altro oggetto. Le due parti possono usare due server."
 
 #: docs/post-quantum.md
 msgid "Each side derives a key from its secret with *Derive Key*. The same method and the same *Derivation Data* give the same key."
-msgstr ""
+msgstr "Ogni parte deriva una chiave dal suo segreto con *Derive Key*. Lo stesso metodo e gli stessi *Derivation Data* danno la stessa chiave."
 
 #: docs/post-quantum.md
 msgid "Give the secret the usage *Derive Key* and an *Activation Date*, in the attributes of steps 1 and 2; without the date it cannot be used until it is activated."
-msgstr ""
+msgstr "Dai al segreto l'uso *Derive Key* e una *Activation Date*, negli attributi dei passi 1 e 2; senza la data non si può usare finché non lo si attiva."
 
 #: docs/post-quantum.md
 msgid "**Altered bytes give no error.** ML-KEM answers with another secret. The two sides find out when the key does not work, so use it with something that notices: AES-GCM, as the example does, or a MAC."
-msgstr ""
+msgstr "**I byte alterati non danno nessun errore.** ML-KEM risponde con un altro segreto. Le due parti lo scoprono quando la chiave non funziona, quindi usala con qualcosa che se ne accorga: AES-GCM, come fa l'esempio, o un MAC."
 
 #: docs/post-quantum.md
 msgid "**ML-KEM does not say who sent it.** Anyone with the public key can encapsulate. If it matters, sign the bytes, with ML-DSA for instance."
-msgstr ""
+msgstr "**ML-KEM non dice chi ha inviato.** Chiunque abbia la chiave pubblica può incapsulare. Se è importante, firma i byte, per esempio con ML-DSA."
 
 #: docs/post-quantum.md
 msgid "The examples derive with HMAC (SHA-256), which the three servers of [the reports](1) take; HKDF, only Cosmian KMS 5.30.0."
-msgstr ""
+msgstr "Gli esempi derivano con HMAC (SHA-256), che accettano i tre server dei [rapporti](1); HKDF, solo Cosmian KMS 5.30.0."
 
 #: docs/post-quantum.md
 msgid "Running the example"
-msgstr ""
+msgstr "Eseguire l'esempio"
 
 #: docs/post-quantum.md
 msgid "`KMIP_CONNECTION=per-request` opens a connection for each request, for a server that closes it after each answer."
-msgstr ""
+msgstr "`KMIP_CONNECTION=per-request` apre una connessione per ogni richiesta, per un server che la chiude dopo ogni risposta."
 
 #: docs/post-quantum.md
 msgid "Without a KMIP 3.0 server, the one of the tests does ML-DSA-65 and ML-KEM-768 with the program `openssl`, 3.5 or later: start it with `cargo run -p kmipkit-test-server -- /tmp/kmipkit-certs`, type `post-quantum`, and it answers with the port ([testing](1)). It is for tests only."
-msgstr ""
+msgstr "Senza un server KMIP 3.0, quello dei test fa ML-DSA-65 e ML-KEM-768 con il programma `openssl`, 3.5 o successivo: avvialo con `cargo run -p kmipkit-test-server -- /tmp/kmipkit-certs`, scrivi `post-quantum`, e risponde con la porta ([test](1)). È solo per i test."
 
 #: docs/post-quantum.md
 msgid "On 2026-12-22 the examples, but that of Node.js, which came later, printed the lines above against PQCToday KMIP 0.17.0 over KMIP 3.0, with `KMIP_CONNECTION=per-request`. That server is a laboratory one."
-msgstr ""
+msgstr "Il 2026-12-22 gli esempi, tranne quello di Node.js, arrivato dopo, hanno stampato le righe qui sopra contro PQCToday KMIP 0.17.0 su KMIP 3.0, con `KMIP_CONNECTION=per-request`. Quel server è di laboratorio."
 
 #: docs/jwt.md
 msgid "Signing JSON Web Tokens"
-msgstr ""
+msgstr "Firmare JSON Web Token"
 
 #: docs/jwt.md
 msgid "From 1.3.0 on. A program signs its tokens (JWT, compact JWS) with a private key that never leaves the KMS, and publishes the public keys as a JWK Set (JWKS), so that whoever receives a token can verify it."
-msgstr ""
+msgstr "Dalla 1.3.0. Un programma firma i suoi token (JWT, JWS compatto) con una chiave privata che non lascia mai il KMS, e pubblica le chiavi pubbliche come un JWK Set (JWKS), perché chi riceve un token possa verificarlo."
 
 #: docs/jwt.md
 msgid "KMIPKit does the two things a JWT library cannot do when the key is in a KMS, with one type, `JwsKey`:"
-msgstr ""
+msgstr "KMIPKit fa le due cose che una libreria JWT non può fare quando la chiave è in un KMS, con un solo tipo, `JwsKey`:"
 
 #: docs/jwt.md
 msgid "**sign**: the signature of a token, as JWS writes it;"
-msgstr ""
+msgstr "**firmare**: la firma di un token, come la scrive JWS;"
 
 #: docs/jwt.md
 msgid "**the public key**: as a JSON Web Key with `kid`, `alg` and `use`, and several as a JWK Set."
-msgstr ""
+msgstr "**la chiave pubblica**: come JSON Web Key con `kid`, `alg` e `use`, e più d'una come JWK Set."
 
 #: docs/jwt.md
 msgid "**It is not a JWT library.** It does not write or read tokens, and it does not check an expiry date or an audience. The library a program already has does that, and KMIPKit is its signer:"
-msgstr ""
+msgstr "**Non è una libreria JWT.** Non scrive né legge token, e non controlla una data di scadenza né un destinatario. Lo fa la libreria che il programma ha già, e KMIPKit ne è il firmatario:"
 
 #: docs/jwt.md
 msgid "The example, and the library in it"
-msgstr ""
+msgstr "L'esempio, e la libreria che contiene"
 
 #: docs/jwt.md
 msgid "[rust/jwt.md](1)"
-msgstr ""
+msgstr "[rust/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt.rs`](1): the token by hand, verified with josekit"
-msgstr ""
+msgstr "[`jwt.rs`](1): il token a mano, verificato con josekit"
 
 #: docs/jwt.md
 msgid "[c/jwt.md](1)"
-msgstr ""
+msgstr "[c/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt.c`](1): the token by hand"
-msgstr ""
+msgstr "[`jwt.c`](1): il token a mano"
 
 #: docs/jwt.md
 msgid "[java/jwt.md](1)"
-msgstr ""
+msgstr "[java/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`JwtExample.java`](1): Nimbus JOSE + JWT"
-msgstr ""
+msgstr "[`JwtExample.java`](1): Nimbus JOSE + JWT"
 
 #: docs/jwt.md
 msgid "[csharp/jwt.md](1)"
-msgstr ""
+msgstr "[csharp/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`JwtExample.cs`](1): Microsoft.IdentityModel"
-msgstr ""
+msgstr "[`JwtExample.cs`](1): Microsoft.IdentityModel"
 
 #: docs/jwt.md
 msgid "[cpp/jwt.md](1)"
-msgstr ""
+msgstr "[cpp/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt.cpp`](1): the token by hand"
-msgstr ""
+msgstr "[`jwt.cpp`](1): il token a mano"
 
 #: docs/jwt.md
 msgid "[python/jwt.md](1)"
-msgstr ""
+msgstr "[python/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt_tokens.py`](1): PyJWT"
-msgstr ""
+msgstr "[`jwt_tokens.py`](1): PyJWT"
 
 #: docs/jwt.md
 msgid "[go/jwt.md](1)"
-msgstr ""
+msgstr "[go/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt`](1): go-jose"
-msgstr ""
+msgstr "[`jwt`](1): go-jose"
 
 #: docs/jwt.md
 msgid "[node/jwt.md](1)"
-msgstr ""
+msgstr "[node/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt.ts`](1): the token by hand, verified with `node:crypto`"
-msgstr ""
+msgstr "[`jwt.ts`](1): il token a mano, verificato con `node:crypto`"
 
 #: docs/jwt.md
 msgid "[java/spring-boot.md](1)"
-msgstr ""
+msgstr "[java/spring-boot.md](1)"
 
 #: docs/jwt.md
 msgid "[`TokensExample.java`](1): Nimbus, and the address of the JWKS"
-msgstr ""
+msgstr "[`TokensExample.java`](1): Nimbus, e l'indirizzo del JWKS"
 
 #: docs/jwt.md
 msgid "[csharp/aspnetcore.md](1)"
-msgstr ""
+msgstr "[csharp/aspnetcore.md](1)"
 
 #: docs/jwt.md
 msgid "[`Tokens`](1): Microsoft.IdentityModel, and the address of the JWKS"
-msgstr ""
+msgstr "[`Tokens`](1): Microsoft.IdentityModel, e l'indirizzo del JWKS"
 
 #: docs/jwt.md
 msgid "The signer is some twenty lines in each example, to copy. The examples in Rust, Java, C#, Python, Go and Node.js print this; those in C and C++ print the sets and the tokens, for another library to verify:"
-msgstr ""
+msgstr "Il firmatario sono una ventina di righe in ogni esempio, da copiare. Gli esempi in Rust, Java, C#, Python, Go e Node.js stampano questo; quelli in C e C++ stampano gli insiemi e i token, perché li verifichi un'altra libreria:"
 
 #: docs/jwt.md
 msgid "Why it is made so: [decision 0058](1)."
-msgstr ""
+msgstr "Perché è fatto così: [decisione 0058](1)."
 
 #: docs/jwt.md
 msgid "Which algorithm"
-msgstr ""
+msgstr "Quale algoritmo"
 
 #: docs/jwt.md
 msgid "**The key says it, never a token.** The names are those of JOSE:"
-msgstr ""
+msgstr "**Lo dice la chiave, mai un token.** I nomi sono quelli di JOSE:"
 
 #: docs/jwt.md
 msgid "Defined in"
-msgstr ""
+msgstr "Definito in"
 
 #: docs/jwt.md
 msgid "EC P-256, P-384, P-521"
-msgstr ""
+msgstr "EC P-256, P-384, P-521"
 
 #: docs/jwt.md
 msgid "RFC 7518"
-msgstr ""
+msgstr "RFC 7518"
 
 #: docs/jwt.md
 msgid "`RS256`; `RS384`, `RS512`, `PS256`, `PS384`, `PS512` if the program asks"
-msgstr ""
+msgstr "`RS256`; `RS384`, `RS512`, `PS256`, `PS384`, `PS512` se lo chiede il programma"
 
 #: docs/jwt.md
 msgid "Ed25519, Ed448"
-msgstr ""
+msgstr "Ed25519, Ed448"
 
 #: docs/jwt.md
 msgid "`EdDSA`; `Ed25519`, `Ed448` if the program asks"
-msgstr ""
+msgstr "`EdDSA`; `Ed25519`, `Ed448` se lo chiede il programma"
 
 #: docs/jwt.md
 msgid "RFC 8037, RFC 9864"
-msgstr ""
+msgstr "RFC 8037, RFC 9864"
 
 #: docs/jwt.md
 msgid "ML-DSA-44, ML-DSA-65, ML-DSA-87"
-msgstr ""
+msgstr "ML-DSA-44, ML-DSA-65, ML-DSA-87"
 
 #: docs/jwt.md
 msgid "The same name"
-msgstr ""
+msgstr "Lo stesso nome"
 
 #: docs/jwt.md
 msgid "RFC 9964"
-msgstr ""
+msgstr "RFC 9964"
 
 #: docs/jwt.md
 msgid "RSA and the Edwards curves have more than one name, and the program chooses in its settings, when it reads the key. **If you have no reason for another, use P-256 (`ES256`)**: every library verifies it and its signatures are small. RFC 9864 replaces `EdDSA` by the name of the curve, but a library written before it knows only the old name, so that is what an unset name means."
-msgstr ""
+msgstr "RSA e le curve di Edwards hanno più di un nome, e il programma lo sceglie nelle sue impostazioni, quando legge la chiave. **Se non hai un motivo per un altro, usa P-256 (`ES256`)**: ogni libreria lo verifica e le sue firme sono piccole. La RFC 9864 sostituisce `EdDSA` con il nome della curva, ma una libreria scritta prima conosce solo il vecchio nome, quindi è quello che significa un nome non impostato."
 
 #: docs/jwt.md
 msgid "**An RSA key of less than 2048 bits is refused**, as RFC 7518 says."
-msgstr ""
+msgstr "**Una chiave RSA di meno di 2048 bit si rifiuta**, come dice la RFC 7518."
 
 #: docs/jwt.md
 msgid "Any other key is refused too, such as secp256k1, which has a name in JOSE but is not meant for this."
-msgstr ""
+msgstr "Si rifiuta anche qualsiasi altra chiave, come secp256k1, che ha un nome in JOSE ma non è pensata per questo."
 
 #: docs/jwt.md
 msgid "**Use an RSA key with one algorithm.** The `kid` is of the key, so a set with the same key under two algorithms has two entries with one `kid`."
-msgstr ""
+msgstr "**Usa una chiave RSA con un solo algoritmo.** Il `kid` è della chiave, quindi un insieme con la stessa chiave sotto due algoritmi ha due voci con un solo `kid`."
 
 #: docs/jwt.md
 msgid "ML-DSA needs a [KMIP 3.0 server](1), OpenSSL 3.5 or later in the program (to verify each signature), and a receiver that knows RFC 9964, of 2026: see that its library does. A token of ML-DSA-65 has 4,412 characters of signature."
-msgstr ""
+msgstr "ML-DSA richiede un [server KMIP 3.0](1), OpenSSL 3.5 o successivo nel programma (per verificare ogni firma), e un destinatario che conosca la RFC 9964, del 2026: controlla che la sua libreria la conosca. Un token di ML-DSA-65 ha 4,412 caratteri di firma."
 
 #: docs/jwt.md
 msgid "**`HS256` is not here.** It is a MAC: who verifies a token has the key that signs it, so there is nothing to publish, and the key would have to leave the KMS or the KMS be asked for each verification. A set is made only of `JwsKey`, which only a public key gives: **a symmetric or a private key cannot get into it**."
-msgstr ""
+msgstr "**`HS256` qui non c'è.** È un MAC: chi verifica un token ha la chiave che lo firma, quindi non c'è nulla da pubblicare, e la chiave dovrebbe lasciare il KMS o il KMS essere interrogato per ogni verifica. Un insieme si crea solo con `JwsKey`, che si ottiene solo da una chiave pubblica: **una chiave simmetrica o privata non può entrarci**."
 
 #: docs/jwt.md
 msgid "It is the thumbprint of the public key (RFC 7638, SHA-256): 43 characters that anybody can compute from the key itself, always the same. It is not the *Unique Identifier*, because a JWKS is public and that would tell strangers how the KMS names its objects."
-msgstr ""
+msgstr "È l'impronta della chiave pubblica (RFC 7638, SHA-256): 43 caratteri che chiunque può calcolare dalla chiave stessa, sempre gli stessi. Non è l'*Unique Identifier*, perché un JWKS è pubblico e quello direbbe a estranei come il KMS chiama i suoi oggetti."
 
 #: docs/jwt.md
 msgid "Publishing the JWKS"
-msgstr ""
+msgstr "Pubblicare il JWKS"
 
 #: docs/jwt.md
 msgid "The program answers `{\"keys\":[...]}` at an address its receivers know, `/.well-known/jwks.json` by custom, over HTTPS, as `application/jwk-set+json` (RFC 7517). The text is made once, when the program starts: publishing asks nothing of the KMS."
-msgstr ""
+msgstr "Il programma risponde `{\"keys\":[...]}` a un indirizzo che i suoi destinatari conoscono, per consuetudine `/.well-known/jwks.json`, su HTTPS, come `application/jwk-set+json` (RFC 7517). Il testo si crea una volta, all'avvio del programma: pubblicare non chiede nulla al KMS."
 
 #: docs/jwt.md
 msgid "**Who can change what that address answers can sign tokens.** The set has no secret, but protect it as you would the key."
-msgstr ""
+msgstr "**Chi può cambiare ciò che risponde quell'indirizzo può firmare token.** L'insieme non contiene segreti, ma proteggilo come proteggeresti la chiave."
 
 #: docs/jwt.md
 msgid "**Give it a `Cache-Control: public, max-age=...`** of minutes, not of days: 10 minutes is a good start. It is a balance:"
-msgstr ""
+msgstr "**Dagli un `Cache-Control: public, max-age=...`** di minuti, non di giorni: 10 minuti sono un buon inizio. È un equilibrio:"
 
 #: docs/jwt.md
 msgid "longer, and a new key takes longer to be in use;"
-msgstr ""
+msgstr "più lungo, e una nuova chiave impiega di più a entrare in uso;"
 
 #: docs/jwt.md
 msgid "shorter, and a receiver notices sooner that the address is down, and asks more."
-msgstr ""
+msgstr "più corto, e un destinatario si accorge prima che l'indirizzo non è disponibile, e chiede più spesso."
 
 #: docs/jwt.md
 msgid "`max-age` is only what you ask. A receiver may keep the set longer: a library may read it again on a calendar of its own, or only when it sees a `kid` it does not know. Find out what yours do, and **count a day if you cannot**."
-msgstr ""
+msgstr "`max-age` è solo ciò che chiedi tu. Un destinatario può conservare l'insieme più a lungo: una libreria può rileggerlo secondo un proprio calendario, o solo quando vede un `kid` che non conosce. Scopri cosa fanno i tuoi, e **conta un giorno se non puoi**."
 
 #: docs/jwt.md
 msgid "Changing the key"
-msgstr ""
+msgstr "Cambiare la chiave"
 
 #: docs/jwt.md
 msgid "The new public key is published **before** it signs, and the old one stays **until its last token expires**. Four steps, and a wait between them:"
-msgstr ""
+msgstr "La nuova chiave pubblica si pubblica **prima** che firmi, e quella vecchia resta **finché non scade il suo ultimo token**. Quattro passi, e un'attesa tra l'uno e l'altro:"
 
 #: docs/jwt.md
 msgid "Then wait"
-msgstr ""
+msgstr "Poi aspetta"
 
 #: docs/jwt.md
 msgid "Make the new pair. Publish both public keys; sign with the old one."
-msgstr ""
+msgstr "Crea la nuova coppia. Pubblica entrambe le chiavi pubbliche; firma con quella vecchia."
 
 #: docs/jwt.md
 msgid "What the receivers keep the set for: `max-age`, or a day if you do not know"
-msgstr ""
+msgstr "Il tempo per cui i destinatari conservano l'insieme: `max-age`, o un giorno se non lo sai"
 
 #: docs/jwt.md
 msgid "Sign with the new key. Publish both."
-msgstr ""
+msgstr "Firma con la nuova chiave. Pubblicale entrambe."
 
 #: docs/jwt.md
 msgid "The life of a token, and five minutes for the clocks"
-msgstr ""
+msgstr "La vita di un token, e cinque minuti per gli orologi"
 
 #: docs/jwt.md
 msgid "Publish only the new key."
-msgstr ""
+msgstr "Pubblica solo la nuova chiave."
 
 #: docs/jwt.md
 msgid "*Revoke* and *Destroy* the old pair."
-msgstr ""
+msgstr "*Revoke* e *Destroy* della vecchia coppia."
 
 #: docs/jwt.md
 msgid "Skipping the first wait has tokens refused for some minutes: a receiver does not have the key yet. Skipping the second refuses those still in use."
-msgstr ""
+msgstr "Saltare la prima attesa fa rifiutare dei token per alcuni minuti: un destinatario non ha ancora la chiave. Saltare la seconda fa rifiutare quelli ancora in uso."
 
 #: docs/jwt.md
 msgid "With several copies of the program, each step ends when all of them have done it: one that signs with the new key while another still publishes only the old one is the first mistake again. In the settings, it is two values that change one at a time: the private key that signs, and the list of public keys that are published. A `JwsKey` does not change and has nothing to close, so a program that reads its settings again makes new ones, and the calls in progress end with the old."
-msgstr ""
+msgstr "Con più copie del programma, ogni passo finisce quando l'hanno fatto tutte: una che firma con la nuova chiave mentre un'altra pubblica ancora solo quella vecchia è di nuovo il primo sbaglio. Nelle impostazioni, sono due valori che cambiano uno alla volta: la chiave privata che firma, e l'elenco delle chiavi pubbliche che si pubblicano. Un `JwsKey` non cambia e non ha nulla da chiudere, quindi un programma che rilegge le sue impostazioni ne crea di nuovi, e le chiamate in corso finiscono con i vecchi."
 
 #: docs/jwt.md
 msgid "**If a key was stolen or misused**, there is no wait: publish without it and revoke it at once. Its tokens stop being good when each receiver reads the set again, which is one more reason for a short `max-age`."
-msgstr ""
+msgstr "**Se una chiave è stata rubata o usata male**, non c'è attesa: pubblica senza di essa e revocala subito. I suoi token smettono di valere quando ogni destinatario rilegge l'insieme, un motivo in più per un `max-age` breve."
 
 #: docs/jwt.md
 msgid "With the rotation of crypto-agility"
-msgstr ""
+msgstr "Con la rotazione dell'agilità crittografica"
 
 #: docs/jwt.md
 msgid "[Rotation by name](1) is made for keys that encrypt: the name moves to the new key **at once**, and here the new key must be published first. So:"
-msgstr ""
+msgstr "La [rotazione per nome](1) è fatta per le chiavi che cifrano: il nome passa alla nuova chiave **subito**, e qui la nuova chiave si deve pubblicare prima. Quindi:"
 
 #: docs/jwt.md
 msgid "have the program use **identifiers**, not a name, for the key that signs;"
-msgstr ""
+msgstr "fai usare al programma degli **identificatori**, non un nome, per la chiave che firma;"
 
 #: docs/jwt.md
 msgid "make the new pair with the recipe (*create key* of the package), as in step 1, and change the identifier in step 2. The policy still says which algorithm and which length, and `rotate_every` still says when it is due;"
-msgstr ""
+msgstr "crea la nuova coppia con la ricetta (*create key* del pacchetto), come nel passo 1, e cambia l'identificatore nel passo 2. La policy dice comunque quale algoritmo e quale lunghezza, e `rotate_every` dice comunque quando è ora;"
 
 #: docs/jwt.md
 msgid "do not count on `rotate` with an *Offset* for the wait. The new key is not *Active* until it passes, which is right for this, but the name has moved already, and a server may stop the old key at once, as Cosmian KMS 5.30.0 does ([interop](1))."
-msgstr ""
+msgstr "non contare su `rotate` con un *Offset* per l'attesa. La nuova chiave non è *Active* finché non passa, il che qui va bene, ma il nome si è già spostato, e un server può fermare subito la vecchia chiave, come fa Cosmian KMS 5.30.0 ([interoperabilità](1))."
 
 #: docs/jwt.md
 msgid "**One *Sign* for each token**, and nothing to publish or to verify. Each is a round trip to the KMS, which can make only so many signatures each second. Reading the public key is one *Get* when the program starts."
-msgstr ""
+msgstr "**Un *Sign* per ogni token**, e nulla per pubblicare o per verificare. Ognuno è un round trip verso il KMS, che può fare solo un certo numero di firme al secondo. Leggere la chiave pubblica è un solo *Get* all'avvio del programma."
 
 #: docs/jwt.md
 msgid "That is fine for a sign-in, and often not for a token for each request between services. Then, in this order:"
-msgstr ""
+msgstr "Va bene per un accesso, e spesso no per un token per ogni richiesta tra servizi. Allora, in quest'ordine:"
 
 #: docs/jwt.md
 msgid "**Use a token more than once.** A token for a service is good until it expires: keep it and ask for another shortly before. It is what most need."
-msgstr ""
+msgstr "**Usa un token più di una volta.** Un token per un servizio vale finché non scade: conservalo e chiedine un altro poco prima. È ciò che serve alla maggior parte dei programmi."
 
 #: docs/jwt.md
 msgid "**Make it last longer**, minutes and not seconds, knowing that a stolen one lasts as long."
-msgstr ""
+msgstr "**Fallo durare di più**, minuti e non secondi, sapendo che uno rubato dura altrettanto."
 
 #: docs/jwt.md
 msgid "**A key of the program's own**, made in memory, that lives hours, whose public half goes into the JWKS as in any change of key. It costs no call, and it **gives up what this page is for**: that key is in the memory of the program, and whoever takes it signs until it is removed from the set. KMIPKit does not do it."
-msgstr ""
+msgstr "**Una chiave del programma stesso**, creata in memoria, che vive alcune ore, la cui metà pubblica entra nel JWKS come in ogni cambio di chiave. Non costa nessuna chiamata, e **rinuncia a ciò per cui esiste questa pagina**: quella chiave è nella memoria del programma, e chi la prende firma finché non la si toglie dall'insieme. KMIPKit non lo fa."
 
 #: docs/jwt.md
 msgid "If the KMS cannot be reached, no token is signed. Those already given go on being verified."
-msgstr ""
+msgstr "Se il KMS non si può raggiungere, non si firma nessun token. Quelli già rilasciati si continuano a verificare."
 
 #: docs/jwt.md
 msgid "What the KMS is asked, and what is checked"
-msgstr ""
+msgstr "Cosa si chiede al KMS, e cosa si controlla"
 
 #: docs/jwt.md
 msgid "A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing else back: give the identifier as the server gave it, which every language takes from 1.5.0 on."
-msgstr ""
+msgstr "Un server KMIP 3.0 può indicare le sue chiavi con una *Reference*, e non accettare in cambio nient'altro: passa l'identificatore come l'ha dato il server, cosa che ogni linguaggio accetta dalla 1.5.0."
 
 #: docs/jwt.md
 msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
-msgstr ""
+msgstr "**Il KMS riceve tutto il testo che si firma**, non il suo digest, e ne calcola l'hash. I *Digested Data* esistono in KMIP, ma dei tre server dei [rapporti](1) uno calcola di nuovo l'hash del digest (E5 di Utimaco ESKM) e nemmeno la firma di un altro (PQCToday) è quella del messaggio. Quindi il KMS vede i claim di ogni token."
 
 #: docs/jwt.md
 msgid "**ECDSA is given as JWS wants it**: R and S, each of the size of the curve. A server may answer in DER, with integers that are shorter or longer, or with R and S already: both are taken."
-msgstr ""
+msgstr "**ECDSA si dà come lo vuole JWS**: R e S, ognuno della dimensione della curva. Un server può rispondere in DER, con interi più corti o più lunghi, o già con R e S: si accettano entrambi."
 
 #: docs/jwt.md
 msgid "**Each signature is verified in the program before it is given**, with the public key it has already read. It costs no call. What fails: a private key that is not of that public key (a mistake in the settings), or a server that hashed twice or used another salt. The program gets an error, and not a token that everybody else refuses. If OpenSSL cannot check it here, the error says so (`Configuration`), and there is no token either."
-msgstr ""
+msgstr "**Ogni firma si verifica nel programma prima di darla**, con la chiave pubblica che ha già letto. Non costa nessuna chiamata. Cosa non la supera: una chiave privata che non è di quella chiave pubblica (uno sbaglio nelle impostazioni), o un server che ha calcolato l'hash due volte o ha usato un altro sale. Il programma riceve un errore, e non un token che tutti gli altri rifiutano. Se qui OpenSSL non può controllarla, lo dice l'errore (`Configuration`), e anche allora non c'è nessun token."
 
 #: docs/jwt.md
 msgid "INTEROP: servers disagree on how the algorithm of a *Sign* is said. For RSA PKCS#1 v1.5 and ECDSA the request has both the *Digital Signature Algorithm* (the only one Cosmian KMS 5.30.0 takes for some) and the *Cryptographic Algorithm*, *Hashing Algorithm* and *Padding Method* (what PQCToday 0.17.0 reads); they say the same thing. PSS has the second form only, with its salt and its mask, since Utimaco ESKM 8.54.9 refuses the first. EdDSA and ML-DSA have none. Every algorithm of the table above but Ed448 and ML-DSA was tried on Cosmian KMS 5.30.0 on 2026-12-23, RSA with keys of 2048, 3072 and 4096 bits, and so was it on Utimaco ESKM 8.54.9, but for EdDSA. **On PQCToday these requests have not been measured**: they come from its report. The four rows `JWS:` of [the verifications](1) measure them on yours."
-msgstr ""
+msgstr "INTEROP: i server non concordano su come si dice l'algoritmo di un *Sign*. Per RSA PKCS#1 v1.5 ed ECDSA la richiesta ha sia il *Digital Signature Algorithm* (l'unico che Cosmian KMS 5.30.0 accetta per alcuni) sia il *Cryptographic Algorithm*, lo *Hashing Algorithm* e il *Padding Method* (ciò che legge PQCToday 0.17.0); dicono la stessa cosa. PSS ha solo la seconda forma, con il suo sale e la sua maschera, perché Utimaco ESKM 8.54.9 rifiuta la prima. EdDSA e ML-DSA non ne hanno nessuna. Ogni algoritmo della tabella qui sopra tranne Ed448 e ML-DSA si è provato su Cosmian KMS 5.30.0 il 2026-12-23, RSA con chiavi di 2048, 3072 e 4096 bit, e così pure su Utimaco ESKM 8.54.9, tranne EdDSA. **Su PQCToday queste richieste non si sono misurate**: vengono dal suo rapporto. Le quattro righe `JWS:` delle [verifiche](1) le misurano sul tuo."
 
 #: docs/jwt.md
 msgid "What those servers can sign with: Cosmian KMS, every key of the table above; Utimaco ESKM, RS256, RS384 and RS512, and ES256, ES384 and ES512 with an EC key that was registered, since it makes no EC pair. Not PS256, PS384 nor PS512: it signs with a salt of another size than RFC 7518 fixes ([E29](1)), and the library says that the signature is not one of the key. By its report, PQCToday, RSA and ML-DSA, and neither EC nor EdDSA."
-msgstr ""
+msgstr "Con cosa possono firmare quei server: Cosmian KMS, ogni chiave della tabella qui sopra; Utimaco ESKM, RS256, RS384 e RS512, ed ES256, ES384 ed ES512 con una chiave EC registrata, dato che non crea coppie EC. Non PS256, PS384 né PS512: firma con un sale di dimensione diversa da quella che fissa la RFC 7518 ([E29](1)), e la libreria dice che la firma non è della chiave. Secondo il suo rapporto, PQCToday, RSA e ML-DSA, e né EC né EdDSA."
 
 #: docs/jwt.md
 msgid "Not a public key, one JOSE has no algorithm for, not of the algorithm asked for, or an RSA key that is too short"
-msgstr ""
+msgstr "Non è una chiave pubblica, è una per cui JOSE non ha un algoritmo, non è dell'algoritmo richiesto, o è una chiave RSA troppo corta"
 
 #: docs/jwt.md
 msgid "The signature is not of the public key"
-msgstr ""
+msgstr "La firma non è della chiave pubblica"
 
 #: docs/jwt.md
 msgid "The KMS refused (the key is not *Active*, or may not sign), or cannot be reached"
-msgstr ""
+msgstr "Il KMS ha rifiutato (la chiave non è *Active*, o non può firmare), o non si può raggiungere"
 
 #: docs/jwt.md
 msgid "Its own, as for [any call](1)"
-msgstr ""
+msgstr "Il suo, come per [qualsiasi chiamata](1)"
 
 #: docs/jwt.md
 msgid "What there is not"
-msgstr ""
+msgstr "Cosa non c'è"
 
 #: docs/jwt.md
 msgid "Encrypted tokens (JWE), and verifying a token: the JWT libraries verify with the JWKS alone."
-msgstr ""
+msgstr "Token cifrati (JWE), e la verifica di un token: le librerie JWT verificano con il solo JWKS."
 
 #: docs/jwt.md
 msgid "Certificates in the set (`x5c`)."
-msgstr ""
+msgstr "Certificati nell'insieme (`x5c`)."
 
 #: docs/jwt.md
 msgid "An asynchronous version, but in Node.js, where every call gives a promise. Signing is on the synchronous client of each other language, as the [envelope](1) is: run it where the program runs its other blocking calls."
-msgstr ""
+msgstr "Una versione asincrona, tranne in Node.js, dove ogni chiamata restituisce una promise. La firma è sul client sincrono di ogni altro linguaggio, come lo è l'[envelope](1): eseguila dove il programma esegue le altre sue chiamate bloccanti."
 
 #: docs/platform-keys.md
 msgid "A key of the KMS as a private key of the platform"
-msgstr ""
+msgstr "Una chiave del KMS come chiave privata della piattaforma"
 
 #: docs/platform-keys.md
 msgid "From 1.3.0 on. Most languages have an interface for private keys, and its TLS stack and its certificate library sign through it. KMIPKit gives a key of that interface whose private half stays in the KMS: the library that uses it does not know that KMIP is there, and **each signature is one *Sign***."
-msgstr ""
+msgstr "Dalla 1.3.0. La maggior parte dei linguaggi ha un'interfaccia per le chiavi private, e il suo stack TLS e la sua libreria di certificati firmano attraverso di essa. KMIPKit dà una chiave di quell'interfaccia la cui metà privata resta nel KMS: la libreria che la usa non sa che lì c'è KMIP, e **ogni firma è un *Sign***."
 
 #: docs/platform-keys.md
 msgid "What you get"
-msgstr ""
+msgstr "Cosa ottieni"
 
 #: docs/platform-keys.md
 msgid "TLS with it"
-msgstr ""
+msgstr "TLS con essa"
 
 #: docs/platform-keys.md
 msgid "`SigningKey`, and an example with the traits of rustls to copy"
-msgstr ""
+msgstr "`SigningKey`, e un esempio con i trait di rustls da copiare"
 
 #: docs/platform-keys.md
 msgid "Yes: rustls"
-msgstr ""
+msgstr "Sì: rustls"
 
 #: docs/platform-keys.md
 msgid "`kmip_signing_key`, for the libraries that sign with a callback"
-msgstr ""
+msgstr "`kmip_signing_key`, per le librerie che firmano con una callback"
 
 #: docs/platform-keys.md
 msgid "Yes: BoringSSL, AWS-LC, and others that sign through a callback; OpenSSL on Linux, with [PKCS#11](1)"
-msgstr ""
+msgstr "Sì: BoringSSL, AWS-LC e altre che firmano tramite una callback; OpenSSL su Linux, con [PKCS#11](1)"
 
 #: docs/platform-keys.md
 msgid "A `PrivateKey`, a JCA provider and a `KeyManager`"
-msgstr ""
+msgstr "Una `PrivateKey`, un provider JCA e un `KeyManager`"
 
 #: docs/platform-keys.md
 msgid "Yes: `SSLContext`"
-msgstr ""
+msgstr "Sì: `SSLContext`"
 
 #: docs/platform-keys.md
 msgid "`KmipRsa` and `KmipECDsa`, which are an `RSA` and an `ECDsa`; and `KmipEd25519`, a type of its own: .NET has no class for such a key"
-msgstr ""
+msgstr "`KmipRsa` e `KmipECDsa`, che sono un `RSA` e un `ECDsa`; e `KmipEd25519`, un tipo a sé: .NET non ha una classe per una chiave di questo tipo"
 
 #: docs/platform-keys.md
 msgid "Yes: the TLS of Bouncy Castle. `SslStream` does not take these classes; on Linux it signs with [PKCS#11](1)"
-msgstr ""
+msgstr "Sì: il TLS di Bouncy Castle. `SslStream` non accetta queste classi; su Linux firma con [PKCS#11](1)"
 
 #: docs/platform-keys.md
 msgid "`KmipKey`, as in C"
-msgstr ""
+msgstr "`KmipKey`, come in C"
 
 #: docs/platform-keys.md
 msgid "As in C"
-msgstr ""
+msgstr "Come in C"
 
 #: docs/platform-keys.md
 msgid "The private keys of `cryptography`, with `kmipkit[cryptography]`"
-msgstr ""
+msgstr "Le chiavi private di `cryptography`, con `kmipkit[cryptography]`"
 
 #: docs/platform-keys.md
 msgid "On Linux, with [PKCS#11](1): `ssl` does not take these objects"
-msgstr ""
+msgstr "Su Linux, con [PKCS#11](1): `ssl` non accetta questi oggetti"
 
 #: docs/platform-keys.md
 msgid "A `crypto.Signer` and `crypto.MessageSigner`, and of RSA a `crypto.Decrypter`"
-msgstr ""
+msgstr "Un `crypto.Signer` e `crypto.MessageSigner`, e per RSA un `crypto.Decrypter`"
 
 #: docs/platform-keys.md
 msgid "Yes: `crypto/tls`"
-msgstr ""
+msgstr "Sì: `crypto/tls`"
 
 #: docs/platform-keys.md
 msgid "`KmipKey`, a type of its own with a function that signs: Node.js has no interface for such a key"
-msgstr ""
+msgstr "`KmipKey`, un tipo a sé con una funzione che firma: Node.js non ha un'interfaccia per una chiave di questo tipo"
 
 #: docs/platform-keys.md
 msgid "On Linux, with [PKCS#11](1): `node:tls` does not take it"
-msgstr ""
+msgstr "Su Linux, con [PKCS#11](1): `node:tls` non la accetta"
 
 #: docs/platform-keys.md
 msgid "In all of them certificates, certificate requests and revocation lists can be signed, if there is a library that makes them. The examples of Rust, C, C++, C#, Java and Go called `tls_key` (`TlsKeyExample` in C# and Java) are a TLS server, and print this:"
-msgstr ""
+msgstr "In tutti si possono firmare certificati, richieste di certificato e liste di revoca, se c'è una libreria che li crea. Gli esempi di Rust, C, C++, C#, Java e Go chiamati `tls_key` (`TlsKeyExample` in C# e Java) sono un server TLS, e stampano questo:"
 
 #: docs/platform-keys.md
 msgid "For JSON Web Tokens there is [another type](1), which also writes the public key as a JWK. Why it is made so: [decision 0060](2)."
-msgstr ""
+msgstr "Per i JSON Web Token c'è [un altro tipo](1), che scrive anche la chiave pubblica come JWK. Perché è fatto così: [decisione 0060](2)."
 
 #: docs/platform-keys.md
 msgid "What it signs with"
-msgstr ""
+msgstr "Con cosa firma"
 
 #: docs/platform-keys.md
 msgid "The same in every language:"
-msgstr ""
+msgstr "Lo stesso in ogni linguaggio:"
 
 #: docs/platform-keys.md
 msgid "Hash"
-msgstr ""
+msgstr "Hash"
 
 #: docs/platform-keys.md
 msgid "Signature"
-msgstr ""
+msgstr "Firma"
 
 #: docs/platform-keys.md
 msgid "RSA, 2048 bits or more, PKCS#1 v1.5"
-msgstr ""
+msgstr "RSA, 2048 bit o più, PKCS#1 v1.5"
 
 #: docs/platform-keys.md
 msgid "SHA-256, SHA-384, SHA-512"
-msgstr ""
+msgstr "SHA-256, SHA-384, SHA-512"
 
 #: docs/platform-keys.md
 msgid "As RFC 8017 says"
-msgstr ""
+msgstr "Come dice la RFC 8017"
 
 #: docs/platform-keys.md
 msgid "RSA, 2048 bits or more, PSS"
-msgstr ""
+msgstr "RSA, 2048 bit o più, PSS"
 
 #: docs/platform-keys.md
 msgid "The same, also for the mask (MGF1), and the salt as long as the hash"
-msgstr ""
+msgstr "Gli stessi, anche per la maschera (MGF1), e il sale lungo quanto l'hash"
 
 #: docs/platform-keys.md
 msgid "DER; in C#, R and S, which is what `ECDsa` has; in Java, either"
-msgstr ""
+msgstr "DER; in C#, R e S, che è ciò che ha `ECDsa`; in Java, uno dei due"
 
 #: docs/platform-keys.md
 msgid "Ed25519 (in C#, from 1.4.0 on)"
-msgstr ""
+msgstr "Ed25519 (in C#, dalla 1.4.0)"
 
 #: docs/platform-keys.md
 msgid "64 bytes"
-msgstr ""
+msgstr "64 byte"
 
 #: docs/platform-keys.md
 msgid "That is what TLS 1.2 and 1.3 and today's certificates use. Anything else is refused before it is sent: SHA-1, another salt, secp256k1, Ed448, ML-DSA. For those, use *Sign* itself, which has all that KMIP has."
-msgstr ""
+msgstr "È ciò che usano TLS 1.2 e 1.3 e i certificati di oggi. Qualsiasi altra cosa si rifiuta prima dell'invio: SHA-1, un altro sale, secp256k1, Ed448, ML-DSA. Per quelli, usa *Sign* direttamente, che ha tutto ciò che ha KMIP."
 
 #: docs/platform-keys.md
 msgid "Who hashes"
-msgstr ""
+msgstr "Chi calcola l'hash"
 
 #: docs/platform-keys.md
 msgid "**The KMS, whenever the library gives the message**: TLS in every language above (in Go, from Go 1.26 on), and the certificates of Java, C#, Python and Go (from Go 1.25 on). A message of more than 1 MiB is hashed in the program: a server may limit the size of a request."
-msgstr ""
+msgstr "**Il KMS, ogni volta che la libreria dà il messaggio**: TLS in ogni linguaggio qui sopra (in Go, da Go 1.26), e i certificati di Java, C#, Python e Go (da Go 1.25). L'hash di un messaggio di più di 1 MiB si calcola nel programma: un server può limitare la dimensione di una richiesta."
 
 #: docs/platform-keys.md
 msgid "**The program, when the library gives only the digest**: `SignHash` in C#, `NONEwithECDSA` and the like in Java, `Prehashed` in Python, `Sign` in Go, `digested` in Node.js. It is sent as *Digested Data*, which means \"do not hash this again\". Not every server heeds it: Utimaco ESKM 8.54.9 hashes it again ([E5](1)). So with it neither those work nor a message of more than 1 MiB. Nor does PSS, whose salt it makes of another size ([E29](2)): for TLS, whose version 1.3 signs with PSS if the key is RSA, give it an EC key, which has to be registered. Tried on 2026-12-23 in Rust, Python and Go. Cosmian KMS 5.30.0 heeds it, with RSA, P-256, P-384 and P-521 and the three hashes."
-msgstr ""
+msgstr "**Il programma, quando la libreria dà solo il digest**: `SignHash` in C#, `NONEwithECDSA` e simili in Java, `Prehashed` in Python, `Sign` in Go, `digested` in Node.js. Si invia come *Digested Data*, che significa \"non calcolarne di nuovo l'hash\". Non tutti i server ne tengono conto: Utimaco ESKM 8.54.9 lo calcola di nuovo ([E5](1)). Quindi con esso non funzionano né quelli né un messaggio di più di 1 MiB. Non funziona nemmeno PSS, il cui sale lo fa di un'altra dimensione ([E29](2)): per TLS, la cui versione 1.3 firma con PSS se la chiave è RSA, dagli una chiave EC, che va registrata. Provato il 2026-12-23 in Rust, Python e Go. Cosmian KMS 5.30.0 ne tiene conto, con RSA, P-256, P-384 e P-521 e i tre hash."
 
 #: docs/platform-keys.md
 msgid "**Every signature is checked in the program with the public key before it is given.** So a digest hashed twice, a private key of another pair or another salt are an error where they happen, and never a wrong signature. It costs no call."
-msgstr ""
+msgstr "**Ogni firma si controlla nel programma con la chiave pubblica prima di darla.** Quindi un digest di cui si è calcolato di nuovo l'hash, una chiave privata di un'altra coppia o un altro sale sono un errore dove succedono, e mai una firma sbagliata. Non costa nessuna chiamata."
 
 #: docs/platform-keys.md
 msgid "It is made of two identifiers, that of the private key and that of the public one, which is read once with one *Get*. The private key has to be *Active*, with *Sign* in its *Cryptographic Usage Mask*. Nothing asks for its material, so it can be, and should be, *Sensitive* and not *Extractable*."
-msgstr ""
+msgstr "Si crea da due identificatori, quello della chiave privata e quello della chiave pubblica, che si legge una volta con un solo *Get*. La chiave privata deve essere *Active*, con *Sign* nella sua *Cryptographic Usage Mask*. Nulla ne chiede il materiale, quindi può essere, e dovrebbe essere, *Sensitive* e non *Extractable*."
 
 #: docs/platform-keys.md
 msgid "A certificate is not needed to make the key. To have one, sign a request (PKCS#10) with it and send that to your authority, or have [the KMS issue it](1)."
-msgstr ""
+msgstr "Per creare la chiave non serve un certificato. Per averne uno, firma con essa una richiesta (PKCS#10) e inviala alla tua autorità, o fallo [emettere dal KMS](1)."
 
 #: docs/platform-keys.md
 msgid "Threads, pools and time"
-msgstr ""
+msgstr "Thread, pool e tempo"
 
 #: docs/platform-keys.md
 msgid "In Java, C#, Python, Go and Node.js the key has a pool, and each signature takes a client of it: any number of threads, or of calls in Node.js, sign at once, and wait if every connection is in use. In Rust, C and C++ the call takes a client. The key does not change and has nothing to close (in C it is freed; in C# it is an `RSA` or an `ECDsa`, to dispose of as any other, which does not close the pool); **the pool is yours, and has to outlive it**."
-msgstr ""
+msgstr "In Java, C#, Python, Go e Node.js la chiave ha un pool, e ogni firma ne prende un client: qualsiasi numero di thread, o di chiamate in Node.js, firma insieme, e aspetta se tutte le connessioni sono in uso. In Rust, C e C++ la chiamata accetta un client. La chiave non cambia e non ha nulla da chiudere (in C si libera; in C# è un `RSA` o un `ECDsa`, da rilasciare con Dispose come qualsiasi altro, il che non chiude il pool); **il pool è tuo, e deve vivere più a lungo di essa**."
 
 #: docs/platform-keys.md
 msgid "A TLS server makes **one *Sign* for each full handshake**, not for each request nor for a resumed session. So:"
-msgstr ""
+msgstr "Un server TLS fa **un *Sign* per ogni handshake completo**, non per ogni richiesta né per una sessione ripresa. Quindi:"
 
 #: docs/platform-keys.md
 msgid "the size of the pool is how many handshakes are signed at once: a few are enough for hundreds a second if the KMS answers in milliseconds;"
-msgstr ""
+msgstr "la dimensione del pool è quanti handshake si firmano insieme: ne bastano pochi per centinaia al secondo se il KMS risponde in millisecondi;"
 
 #: docs/platform-keys.md
 msgid "[the timeouts](1) of the pool should be shorter than what a client of the server waits for;"
-msgstr ""
+msgstr "[i timeout](1) del pool dovrebbero essere più brevi di ciò che aspetta un client del server;"
 
 #: docs/platform-keys.md
 msgid "while the KMS does not answer there are no new handshakes. The connections that are open go on."
-msgstr ""
+msgstr "mentre il KMS non risponde non ci sono nuovi handshake. Le connessioni aperte continuano."
 
 #: docs/platform-keys.md
 msgid "A *Sign* whose answer was lost is not sent again by itself, as any operation that is not only a read. It changes nothing in the server, so a program may allow it: [the policy of retries](1), with *Sign* in it."
-msgstr ""
+msgstr "Un *Sign* la cui risposta è andata persa non si invia di nuovo da sé, come ogni operazione che non è solo una lettura. Non cambia nulla nel server, quindi un programma può permetterlo: [la policy dei nuovi tentativi](1), con *Sign* al suo interno."
 
 #: docs/platform-keys.md
 msgid "It is synchronous, but in Node.js, where `sign` gives a promise."
-msgstr ""
+msgstr "È sincrona, tranne in Node.js, dove `sign` restituisce una promise."
 
 #: docs/platform-keys.md
 msgid "An RSA key also decrypts, **with OAEP only**, with one *Decrypt* of the KMS. The private key needs *Decrypt* in its *Cryptographic Usage Mask*, and whoever encrypts needs only the public key."
-msgstr ""
+msgstr "Una chiave RSA decifra anche, **solo con OAEP**, con un solo *Decrypt* del KMS. La chiave privata ha bisogno di *Decrypt* nella sua *Cryptographic Usage Mask*, e chi cifra ha bisogno solo della chiave pubblica."
 
 #: docs/platform-keys.md
 msgid "[`SigningKey::decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`SigningKey::decrypt`](1), dalla 1.4.0"
 
 #: docs/platform-keys.md
 msgid "[`kmip_signing_key_decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`kmip_signing_key_decrypt`](1), dalla 1.4.0"
 
 #: docs/platform-keys.md
 msgid "[A `Cipher`, or `KmipKey.decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[Un `Cipher`, o `KmipKey.decrypt`](1), dalla 1.4.0"
 
 #: docs/platform-keys.md
 msgid "[`Decrypt` of `KmipRsa`](1)"
-msgstr ""
+msgstr "[`Decrypt` di `KmipRsa`](1)"
 
 #: docs/platform-keys.md
 msgid "[`KmipKey::decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`KmipKey::decrypt`](1), dalla 1.4.0"
 
 #: docs/platform-keys.md
 msgid "[`decrypt` of the key](1)"
-msgstr ""
+msgstr "[`decrypt` della chiave](1)"
 
 #: docs/platform-keys.md
 msgid "[`KmipKey.decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`KmipKey.decrypt`](1), dalla 1.4.0"
 
 #: docs/platform-keys.md
 msgid "The hash is SHA-1, SHA-256, SHA-384 or SHA-512, and so is that of the mask (MGF1), which can be another: in C#, whose `RSAEncryptionPadding` has one hash for both, with `DecryptOaep` of `KmipRsa` (from 1.4.0 on). Both sides have to say the same: what was encrypted with other hashes is an error of the KMS."
-msgstr ""
+msgstr "L'hash è SHA-1, SHA-256, SHA-384 o SHA-512, e così quello della maschera (MGF1), che può essere un altro: in C#, il cui `RSAEncryptionPadding` ha un solo hash per entrambi, con `DecryptOaep` di `KmipRsa` (dalla 1.4.0). Le due parti devono dire lo stesso: ciò che è stato cifrato con altri hash è un errore del KMS."
 
 #: docs/platform-keys.md
 msgid "PKCS#1 v1.5 is refused: whoever can see whether it failed can decrypt what others encrypted, one question at a time, and a KMS says whether it failed. TLS only needs it for the RSA key exchange of TLS 1.2, which you should have turned off. OAEP with a label is refused too."
-msgstr ""
+msgstr "PKCS#1 v1.5 si rifiuta: chi può vedere se non è riuscito può decifrare ciò che hanno cifrato altri, una domanda alla volta, e un KMS dice se non è riuscito. A TLS serve solo per lo scambio di chiavi RSA di TLS 1.2, che dovresti aver disattivato. Si rifiuta anche OAEP con un'etichetta."
 
 #: docs/platform-keys.md
 msgid "OpenSSL, and what uses it"
-msgstr ""
+msgstr "OpenSSL, e ciò che lo usa"
 
 #: docs/platform-keys.md
 msgid "OpenSSL takes no key from a program: its keys come from a *provider*. Everything over it is the same: the module `ssl` of Python and pyOpenSSL, `SslStream` of .NET on Linux, nginx, Node.js, a server in C with `SSL_CTX_use_PrivateKey`."
-msgstr ""
+msgstr "OpenSSL non accetta nessuna chiave da un programma: le sue chiavi vengono da un *provider*. Per tutto ciò che vi si appoggia è lo stesso: il modulo `ssl` di Python e pyOpenSSL, `SslStream` di .NET su Linux, nginx, Node.js, un server in C con `SSL_CTX_use_PrivateKey`."
 
 #: docs/platform-keys.md
 msgid "The way is **the PKCS#11 module of KMIPKit** (`kmipkit-pkcs11`). From 1.4.0 on it is itself a [provider of OpenSSL](1), on Linux, macOS and Windows. The key is then a PEM file that has an address, `pkcs11:token=default;object=web;type=private`, which any program that reads its key from a file takes without knowing. It has RSA and EC keys, and not Ed25519. It is all configuration."
-msgstr ""
+msgstr "La via è **il modulo PKCS#11 di KMIPKit** (`kmipkit-pkcs11`). Dalla 1.4.0 è esso stesso un [provider di OpenSSL](1), su Linux, macOS e Windows. La chiave è allora un file PEM che contiene un indirizzo, `pkcs11:token=default;object=web;type=private`, che qualsiasi programma che legge la sua chiave da un file accetta senza saperlo. Ha chiavi RSA ed EC, e non Ed25519. È tutta configurazione."
 
 #: docs/platform-keys.md
 msgid ".NET and the command `openssl` want the address and not the file. They need [pkcs11-provider](1) between OpenSSL and the module, on Linux, where it is a package of the distribution. [Which one takes each program](2)."
-msgstr ""
+msgstr ".NET e il comando `openssl` vogliono l'indirizzo e non il file. Hanno bisogno di [pkcs11-provider](1) tra OpenSSL e il modulo, su Linux, dove è un pacchetto della distribuzione. [Quale accetta ogni programma](2)."
 
 #: docs/platform-keys.md
 msgid "Each guide says how: [Python](1), [Node.js](2), [C#](3) and [nginx](4)."
-msgstr ""
+msgstr "Ogni guida dice come: [Python](1), [Node.js](2), [C#](3) e [nginx](4)."
 
 #: docs/platform-keys.md
 msgid "What needs the key itself"
-msgstr ""
+msgstr "Ciò che ha bisogno della chiave stessa"
 
 #: docs/platform-keys.md
 msgid "**Exporting it**, in any form: PEM, PKCS#8, PKCS#12, a `KeyStore` file, `pickle`."
-msgstr ""
+msgstr "**Esportarla**, in qualsiasi forma: PEM, PKCS#8, PKCS#12, un file `KeyStore`, `pickle`."
 
 #: docs/platform-keys.md
 msgid "**.NET, to join it to a certificate** (`CopyWithPrivateKey`): it copies the parameters of the private key. [What to do](1)."
-msgstr ""
+msgstr "**.NET, per unirla a un certificato** (`CopyWithPrivateKey`): copia i parametri della chiave privata. [Cosa fare](1)."
 
 #: docs/platform-keys.md
 msgid "**ECDH and the RSA key exchange of TLS 1.2**: these keys sign, and decrypt OAEP."
-msgstr ""
+msgstr "**ECDH e lo scambio di chiavi RSA di TLS 1.2**: queste chiavi firmano, e decifrano OAEP."
 
 #: docs/platform-keys.md
 msgid "If TLS has no way in your language, end it in front of the program, in a proxy that takes the key by PKCS#11, such as nginx."
-msgstr ""
+msgstr "Se nel tuo linguaggio non c'è modo per TLS, terminalo davanti al programma, in un proxy che prende la chiave tramite PKCS#11, come nginx."
 
 #: docs/platform-keys.md
 msgid "Not a public key, or one that is not in the table above; a hash, a padding or a salt that is not either; the material of the key"
-msgstr ""
+msgstr "Non è una chiave pubblica, o è una che non è nella tabella qui sopra; un hash, un padding o un sale che non lo è nemmeno; il materiale della chiave"
 
 #: docs/platform-keys.md
 msgid "`Configuration`: nothing was sent"
-msgstr ""
+msgstr "`Configuration`: non si è inviato nulla"
 
 #: docs/platform-keys.md
 msgid "The signature is not of the public key: the private key is of another pair, or the server signs in another way"
-msgstr ""
+msgstr "La firma non è della chiave pubblica: la chiave privata è di un'altra coppia, o il server firma in un altro modo"
 
 #: docs/platform-keys.md
 msgid "The signature could not be checked here, because OpenSSL failed: it says nothing of the server, and the signature is not given"
-msgstr ""
+msgstr "La firma non si è potuta controllare qui, perché OpenSSL ha dato un errore: non dice nulla del server, e la firma non si dà"
 
 #: docs/platform-keys.md
 msgid "Each platform wraps them in its own way: Java, in a `SignatureException` whose cause is the `KmipException`; TLS stacks, in the error of the handshake, and the other side sees only that it failed. In C#, asking for the material is a `CryptographicException`, as with any key that cannot be exported."
-msgstr ""
+msgstr "Ogni piattaforma li racchiude a suo modo: Java, in una `SignatureException` la cui causa è la `KmipException`; gli stack TLS, nell'errore dell'handshake, e l'altra parte vede solo che non è riuscito. In C#, chiedere il materiale è una `CryptographicException`, come con qualsiasi chiave che non si può esportare."
 
 #: docs/platform-keys.md
 msgid "Your server"
-msgstr ""
+msgstr "Il tuo server"
 
 #: docs/platform-keys.md
 msgid "[The verifications](1) say whether yours works: the rows `JWS:` for a message, and the rows `Digested Data` for a digest."
-msgstr ""
+msgstr "[Le verifiche](1) dicono se il tuo funziona: le righe `JWS:` per un messaggio, e le righe `Digested Data` per un digest."
 
 #: docs/byok.md
 msgid "Taking a key of the KMS to AWS, Azure or Google"
-msgstr ""
+msgstr "Portare una chiave del KMS in AWS, Azure o Google"
 
 #: docs/byok.md
 msgid "From 1.3.0 on. AWS KMS, Azure Key Vault and Google Cloud KMS let you *bring your own key* (BYOK): the key is made in your KMS, and a copy of it is imported in the cloud. The cloud gives a public key, your key is wrapped (encrypted) with it, and the cloud imports that. KMIPKit asks **the KMS** to wrap it and writes the file the cloud's own command line takes. The key is never in clear outside the KMS, nor in the memory of your program."
-msgstr ""
+msgstr "Dalla 1.3.0. AWS KMS, Azure Key Vault e Google Cloud KMS permettono di *portare la propria chiave* (BYOK): la chiave si crea nel tuo KMS, e una sua copia si importa nel cloud. Il cloud dà una chiave pubblica, con essa si fa il wrapping della tua chiave (la si cifra), e il cloud importa il risultato. KMIPKit chiede **al KMS** di fare il wrapping e scrive il file che accetta la riga di comando del cloud stesso. La chiave non è mai in chiaro fuori dal KMS, né nella memoria del tuo programma."
 
 #: docs/byok.md
 msgid "The same in a program: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). If the key must not leave your KMS at all, AWS KMS can call it there instead: [an external key store](9). KMIPKit calls no cloud: the commands before and after are [below](10)."
-msgstr ""
+msgstr "Lo stesso in un programma: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). Se la chiave non deve lasciare affatto il tuo KMS, AWS KMS può invece chiamarla lì: [un archivio di chiavi esterno](9). KMIPKit non chiama nessun cloud: i comandi prima e dopo sono [qui sotto](10)."
 
 #: docs/byok.md
 msgid "**The import itself has not been tried in any cloud.** The project has no account in them. What is tested is that each file opens with OpenSSL as each provider's documentation says it opens it, and gives the key back. Try yours first with a key that protects nothing."
-msgstr ""
+msgstr "**L'importazione stessa non si è provata in nessun cloud.** Il progetto non vi ha nessun account. Ciò che si è provato è che ogni file si apre con OpenSSL come la documentazione di ogni fornitore dice di aprirlo, e restituisce la chiave. Prova prima il tuo con una chiave che non protegge nulla."
 
 #: docs/byok.md
 msgid "Why it is made so, and which pages of each provider it was read from: [decision 0061](1)."
-msgstr ""
+msgstr "Perché è fatto così, e da quali pagine di ogni fornitore si è ricavato: [decisione 0061](1)."
 
 #: docs/byok.md
 msgid "What each cloud takes"
-msgstr ""
+msgstr "Cosa accetta ogni cloud"
 
 #: docs/byok.md
 msgid "You choose the cloud; the kind of key decides how it is wrapped, and you have to tell the cloud the same thing:"
-msgstr ""
+msgstr "Tu scegli il cloud; il tipo di chiave decide come se ne fa il wrapping, e al cloud devi dire la stessa cosa:"
 
 #: docs/byok.md
 msgid "Key in the KMS"
-msgstr ""
+msgstr "Chiave nel KMS"
 
 #: docs/byok.md
 msgid "AWS KMS"
-msgstr ""
+msgstr "AWS KMS"
 
 #: docs/byok.md
 msgid "Azure Key Vault"
-msgstr ""
+msgstr "Azure Key Vault"
 
 #: docs/byok.md
 msgid "Google Cloud KMS"
-msgstr ""
+msgstr "Google Cloud KMS"
 
 #: docs/byok.md
 msgid "AES"
-msgstr ""
+msgstr "AES"
 
 #: docs/byok.md
 msgid "256 bits. `RSAES_OAEP_SHA_256`"
-msgstr ""
+msgstr "256 bit. `RSAES_OAEP_SHA_256`"
 
 #: docs/byok.md
 msgid "128, 192 or 256 bits, only in a Managed HSM"
-msgstr ""
+msgstr "128, 192 o 256 bit, solo in un Managed HSM"
 
 #: docs/byok.md
 msgid "128 or 256 bits. `rsa-oaep-3072-sha256`"
-msgstr ""
+msgstr "128 o 256 bit. `rsa-oaep-3072-sha256`"
 
 #: docs/byok.md
 msgid "HMAC"
-msgstr ""
+msgstr "HMAC"
 
 #: docs/byok.md
 msgid "SHA-224 to SHA-512, from the length of the hash to 1024 bits. `RSAES_OAEP_SHA_256`"
-msgstr ""
+msgstr "Da SHA-224 a SHA-512, dalla lunghezza dell'hash a 1024 bit. `RSAES_OAEP_SHA_256`"
 
 #: docs/byok.md
 msgid "SHA-1 to SHA-512, exactly as long as the hash. `rsa-oaep-3072-sha256`"
-msgstr ""
+msgstr "Da SHA-1 a SHA-512, lunga esattamente quanto l'hash. `rsa-oaep-3072-sha256`"
 
 #: docs/byok.md
 msgid "RSA private key, 2048, 3072 or 4096 bits"
-msgstr ""
+msgstr "Chiave privata RSA, 2048, 3072 o 4096 bit"
 
 #: docs/byok.md
 msgid "EC private key"
-msgstr ""
+msgstr "Chiave privata EC"
 
 #: docs/byok.md
 msgid "P-256, P-384, P-521, secp256k1. `RSA_AES_KEY_WRAP_SHA_256`"
-msgstr ""
+msgstr "P-256, P-384, P-521, secp256k1. `RSA_AES_KEY_WRAP_SHA_256`"
 
 #: docs/byok.md
 msgid "P-256, P-384, P-521, secp256k1"
-msgstr ""
+msgstr "P-256, P-384, P-521, secp256k1"
 
 #: docs/byok.md
 msgid "P-256, P-384, secp256k1. `rsa-oaep-3072-sha256-aes-256`"
-msgstr ""
+msgstr "P-256, P-384, secp256k1. `rsa-oaep-3072-sha256-aes-256`"
 
 #: docs/byok.md
 msgid "Ed25519 private key"
-msgstr ""
+msgstr "Chiave privata Ed25519"
 
 #: docs/byok.md
 msgid "Its public key to wrap with"
-msgstr ""
+msgstr "La sua chiave pubblica con cui fare il wrapping"
 
 #: docs/byok.md
 msgid "RSA 2048, 3072 or 4096"
-msgstr ""
+msgstr "RSA 2048, 3072 o 4096"
 
 #: docs/byok.md
 msgid "RSA 3072 or 4096 (`-4096-` in the names above)"
-msgstr ""
+msgstr "RSA 3072 o 4096 (`-4096-` nei nomi qui sopra)"
 
 #: docs/byok.md
 msgid "Azure has one way for all of them, and takes no name for it. Any other key is refused after asking the KMS what it is, and before anything is made there."
-msgstr ""
+msgstr "Azure ha un solo modo per tutte, e non ne accetta un nome. Qualsiasi altra chiave si rifiuta dopo aver chiesto al KMS qual è, e prima di crearvi qualcosa."
 
 #: docs/byok.md
 msgid "There are two ways of wrapping:"
-msgstr ""
+msgstr "Ci sono due modi di fare il wrapping:"
 
 #: docs/byok.md
 msgid "**RSA-OAEP** encrypts the key itself with the public key of the cloud. A private key does not fit in it."
-msgstr ""
+msgstr "**RSA-OAEP** cifra la chiave stessa con la chiave pubblica del cloud. Una chiave privata non ci sta."
 
 #: docs/byok.md
 msgid "**RSA AES key wrap** (`CKM_RSA_AES_KEY_WRAP` in PKCS#11) makes an AES key that is used once, wraps it with RSA-OAEP, wraps your key with it (AES Key Wrap with Padding, RFC 5649), and puts one after the other."
-msgstr ""
+msgstr "**RSA AES key wrap** (`CKM_RSA_AES_KEY_WRAP` in PKCS#11) crea una chiave AES che si usa una volta sola, ne fa il wrapping con RSA-OAEP, con essa fa il wrapping della tua chiave (AES Key Wrap with Padding, RFC 5649), e mette l'una dopo l'altra."
 
 #: docs/byok.md
 msgid "The hash is SHA-256, also in the mask. For Azure it is **SHA-1**, because its specification says so and offers no other. SHA-1 is broken for signatures, and not known to be weak inside OAEP."
-msgstr ""
+msgstr "L'hash è SHA-256, anche nella maschera. Per Azure è **SHA-1**, perché lo dice la sua specifica e non ne offre altri. SHA-1 è rotto per le firme, e non si sa che sia debole dentro OAEP."
 
 #: docs/byok.md
 msgid "For a private key the wrapping algorithm is `RSA_AES_KEY_WRAP_SHA_256`. The regions of China do not have it."
-msgstr ""
+msgstr "Per una chiave privata l'algoritmo di wrapping è `RSA_AES_KEY_WRAP_SHA_256`. Le regioni della Cina non ce l'hanno."
 
 #: docs/byok.md
 msgid "Azure Key Vault and Managed HSM"
-msgstr ""
+msgstr "Azure Key Vault e Managed HSM"
 
 #: docs/byok.md
 msgid "`--kek-id` is that `kid`, with its version: Azure finds the KEK with it. For an EC key add `--kty EC --curve P-256` to the import. For a Managed HSM every command takes `--hsm-name` in place of `--vault-name`; an AES key also `--kty oct`. A vault needs the Premium tier."
-msgstr ""
+msgstr "`--kek-id` è quel `kid`, con la sua versione: Azure trova con esso la KEK. Per una chiave EC aggiungi `--kty EC --curve P-256` all'importazione. Per un Managed HSM ogni comando prende `--hsm-name` al posto di `--vault-name`; una chiave AES anche `--kty oct`. Un vault richiede il livello Premium."
 
 #: docs/byok.md
 msgid "Azure's pages say that this import is \"available only for supported HSMs\", and list their vendors. The file has the format they publish, and says in `generator` that KMIPKit made it. Whether Azure refuses it for that has not been tried."
-msgstr ""
+msgstr "Le pagine di Azure dicono che questa importazione è \"available only for supported HSMs\", e ne elencano i produttori. Il file ha il formato che pubblicano, e dice in `generator` che lo ha creato KMIPKit. Se Azure lo rifiuta per questo non si è provato."
 
 #: docs/byok.md
 msgid "For a private key the import method is `rsa-oaep-3072-sha256-aes-256`, and `--algorithm` that of the key. After importing a symmetric key, make it the primary version with `gcloud kms keys set-primary-version`."
-msgstr ""
+msgstr "Per una chiave privata il metodo di importazione è `rsa-oaep-3072-sha256-aes-256`, e `--algorithm` quello della chiave. Dopo aver importato una chiave simmetrica, rendila la versione primaria con `gcloud kms keys set-primary-version`."
 
 #: docs/byok.md
 msgid "What happens in the KMS"
-msgstr ""
+msgstr "Cosa succede nel KMS"
 
 #: docs/byok.md
 msgid "*Get Attributes*: what the key is. If the cloud does not import it, it ends here."
-msgstr ""
+msgstr "*Get Attributes*: che chiave è. Se il cloud non la importa, finisce qui."
 
 #: docs/byok.md
 msgid "*Register* of the public key of the cloud, to wrap with it, and *Activate*."
-msgstr ""
+msgstr "*Register* della chiave pubblica del cloud, per fare con essa il wrapping, e *Activate*."
 
 #: docs/byok.md
 msgid "For RSA AES key wrap, *Create* of an AES key of 256 bits that can only leave wrapped (*Sensitive*), and *Activate*. A KMS that makes its keys *Active* may refuse this one: with the reason *Wrong Key Lifecycle State*, as KMIP has it, that is no obstacle; with any other the function stops there, says so, and takes away what it made. Cosmian KMS 5.30.0 leaves the keys it makes *Pre-Active*."
-msgstr ""
+msgstr "Per RSA AES key wrap, *Create* di una chiave AES di 256 bit che può uscire solo con wrapping (*Sensitive*), e *Activate*. Un KMS che crea le sue chiavi *Active* può rifiutare quest'ultimo: con il motivo *Wrong Key Lifecycle State*, come lo ha KMIP, non è un ostacolo; con qualsiasi altro la funzione si ferma lì, lo dice, e toglie ciò che ha creato. Cosmian KMS 5.30.0 lascia *Pre-Active* le chiavi che crea."
 
 #: docs/byok.md
 msgid "One *Get* of your key wrapped, or two: the AES key wrapped by the public key, and your key by the AES key."
-msgstr ""
+msgstr "Un *Get* della tua chiave con wrapping, o due: la chiave AES con il wrapping della chiave pubblica, e la tua chiave con quello della chiave AES."
 
 #: docs/byok.md
 msgid "*Revoke* and *Destroy* of what was made, **also after an error**."
-msgstr ""
+msgstr "*Revoke* e *Destroy* di ciò che si è creato, **anche dopo un errore**."
 
 #: docs/byok.md
 msgid "Your key is not changed. The other two are named `kmipkit-byok-` and a random number, so that they can be found if the program is killed halfway."
-msgstr ""
+msgstr "La tua chiave non si modifica. Le altre due si chiamano `kmipkit-byok-` e un numero casuale, perché si possano trovare se il programma viene terminato a metà."
 
 #: docs/byok.md
 msgid "What the KMS has to support"
-msgstr ""
+msgstr "Cosa deve supportare il KMS"
 
 #: docs/byok.md
 msgid "*Get* with a *Key Wrapping Specification*: *Encrypt*, *No Encoding*, with an RSA public key and RSA-OAEP. For RSA AES key wrap, also with an AES key and `AESKeyWrapPadding`, and private keys in PKCS#8."
-msgstr ""
+msgstr "*Get* con una *Key Wrapping Specification*: *Encrypt*, *No Encoding*, con una chiave pubblica RSA e RSA-OAEP. Per RSA AES key wrap, anche con una chiave AES e `AESKeyWrapPadding`, e chiavi private in PKCS#8."
 
 #: docs/byok.md
 msgid "*Register* of a public key in X.509, with *Wrap Key* as its usage."
-msgstr ""
+msgstr "*Register* di una chiave pubblica in X.509, con *Wrap Key* come uso."
 
 #: docs/byok.md
 msgid "That your user may register, create, activate, revoke and destroy keys."
-msgstr ""
+msgstr "Che il tuo utente possa registrare, creare, attivare, revocare e distruggere chiavi."
 
 #: docs/byok.md
 msgid "**Of your key: that it is *Extractable*.** One made with *Extractable* false cannot be taken anywhere, wrapped or not, and that cannot be changed later: make another. *Sensitive* is no obstacle in KMIP, which only asks that it leaves wrapped."
-msgstr ""
+msgstr "**Della tua chiave: che sia *Extractable*.** Una creata con *Extractable* a false non si può portare da nessuna parte, con wrapping o senza, e non si può cambiare dopo: creane un'altra. *Sensitive* non è un ostacolo in KMIP, che chiede solo che esca con wrapping."
 
 #: docs/byok.md
 msgid "Of the servers with [a report](1). This function was run on Cosmian KMS and Utimaco ESKM; of PQCToday, it is read from what it answered there:"
-msgstr ""
+msgstr "Dei server con [un rapporto](1). Questa funzione si è eseguita su Cosmian KMS e Utimaco ESKM; per PQCToday, si ricava da ciò che ha risposto lì:"
 
 #: docs/byok.md
 msgid "Able?"
-msgstr ""
+msgstr "Può?"
 
 #: docs/byok.md
 msgid "**Yes**, tried on 2026-12-23 for the three clouds with registered keys of AES, HMAC, RSA, P-256, P-384, P-521, secp256k1 and Ed25519, and for AWS with pairs the server made. Each file was opened here with the private key of the \"cloud\" and had the same key. It refuses a *Deactivated* key (*Permission Denied*)."
-msgstr ""
+msgstr "**Sì**, provato il 2026-12-23 per i tre cloud con chiavi registrate AES, HMAC, RSA, P-256, P-384, P-521, secp256k1 ed Ed25519, e per AWS con coppie create dal server. Ogni file si è aperto qui con la chiave privata del \"cloud\" e conteneva la stessa chiave. Rifiuta una chiave *Deactivated* (*Permission Denied*)."
 
 #: docs/byok.md
 msgid "**No**, tried on 2026-12-23 for the three clouds with AES, P-256 and RSA keys: it refuses to wrap with an RSA public key (*Cryptographic Failure*, `CRYPTO`). Over KMIP 3.0 it also refuses *Deactivate*, so what was made to wrap stays there: the error names it, and over KMIP 2.1 `kmipkit key revoke` and `kmipkit key destroy` remove it."
-msgstr ""
+msgstr "**No**, provato il 2026-12-23 per i tre cloud con chiavi AES, P-256 e RSA: rifiuta di fare il wrapping con una chiave pubblica RSA (*Cryptographic Failure*, `CRYPTO`). Su KMIP 3.0 rifiuta anche *Deactivate*, quindi ciò che si è creato per il wrapping resta lì: l'errore lo indica, e su KMIP 2.1 lo rimuovono `kmipkit key revoke` e `kmipkit key destroy`."
 
 #: docs/byok.md
 msgid "PQCToday KMIP 0.17.0"
-msgstr ""
+msgstr "PQCToday KMIP 0.17.0"
 
 #: docs/byok.md
 msgid "**No**: it refuses to wrap with an RSA public key."
-msgstr ""
+msgstr "**No**: rifiuta di fare il wrapping con una chiave pubblica RSA."
 
 #: docs/byok.md
 msgid "**The KMS does not wrap with an RSA public key.** The error says so. There is no fallback, because every other way has the key, or one that opens it, in clear in this program."
-msgstr ""
+msgstr "**Il KMS non fa il wrapping con una chiave pubblica RSA.** Lo dice l'errore. Non c'è un'alternativa automatica, perché in ogni altro modo la chiave, o una che la apre, sta in chiaro in questo programma."
 
 #: docs/byok.md
 msgid "Ask the maker of the KMS for its own tool for that cloud. Or use the cloud's service for external keys ([AWS XKS](1), Google EKM), where the key does not leave the KMS."
-msgstr ""
+msgstr "Chiedi al produttore del KMS il suo strumento per quel cloud. Oppure usa il servizio del cloud per le chiavi esterne ([AWS XKS](1), Google EKM), in cui la chiave non lascia il KMS."
 
 #: docs/byok.md
 msgid "**The key is not *Extractable*.**"
-msgstr ""
+msgstr "**La chiave non è *Extractable*.**"
 
 #: docs/byok.md
 msgid "Make a new key that is, and use it for the cloud."
-msgstr ""
+msgstr "Crea una nuova chiave che lo sia, e usala per il cloud."
 
 #: docs/byok.md
 msgid "ML-DSA and ML-KEM keys. AWS and Azure import none; Google does it in another way (HPKE)."
-msgstr ""
+msgstr "Chiavi ML-DSA e ML-KEM. AWS e Azure non ne importano nessuna; Google lo fa in un altro modo (HPKE)."
 
 #: docs/byok.md
 msgid "Google's own procedure."
-msgstr ""
+msgstr "La procedura di Google."
 
 #: docs/byok.md
 msgid "Google and P-521; Azure and HMAC or Ed25519; AWS and AES of 128 bits."
-msgstr ""
+msgstr "Google e P-521; Azure e HMAC o Ed25519; AWS e AES di 128 bit."
 
 #: docs/byok.md
 msgid "The cloud does not import them, whoever wraps them."
-msgstr ""
+msgstr "Il cloud non le importa, chiunque ne faccia il wrapping."
 
 #: docs/byok.md
 msgid "Other algorithms of AWS and Google, such as those with SHA-1."
-msgstr ""
+msgstr "Altri algoritmi di AWS e Google, come quelli con SHA-1."
 
 #: docs/byok.md
 msgid "Ask the cloud for those of the table: it is chosen there."
-msgstr ""
+msgstr "Chiedi al cloud quelli della tabella: si sceglie lì."
 
 #: docs/byok.md
 msgid "Asynchronous calls, but in Node.js, where it gives a promise."
-msgstr ""
+msgstr "Chiamate asincrone, tranne in Node.js, dove restituisce una promise."
 
 #: docs/byok.md
 msgid "It is done once for each key: call it from a thread."
-msgstr ""
+msgstr "Si fa una volta per ogni chiave: chiamala da un thread."
 
 #: docs/byok.md
 msgid "Keeping both copies the same. A key rotated in the KMS is not rotated in the cloud, and one destroyed in the KMS is still in the cloud."
-msgstr ""
+msgstr "Mantenere uguali le due copie. Una chiave ruotata nel KMS non è ruotata nel cloud, e una distrutta nel KMS è ancora nel cloud."
 
 #: docs/byok.md
 msgid "Import each new version, and delete the old one in the cloud."
-msgstr ""
+msgstr "Importa ogni nuova versione, ed elimina quella vecchia nel cloud."
 
 #: docs/byok.md
 msgid "The kind, the length or the curve is not one of [the table](1). Nothing was made."
-msgstr ""
+msgstr "Il tipo, la lunghezza o la curva non è tra quelli della [tabella](1). Non si è creato nulla."
 
 #: docs/byok.md
 msgid "The file is not the public key of that cloud. That of AWS is in base64 inside JSON, and is decoded first."
-msgstr ""
+msgstr "Il file non è la chiave pubblica di quel cloud. Quella di AWS è in base64 dentro JSON, e prima si decodifica."
 
 #: docs/byok.md
 msgid "The KMS's error, and `(while wrapping ...)`"
-msgstr ""
+msgstr "L'errore del KMS, e `(while wrapping ...)`"
 
 #: docs/byok.md
 msgid "The step that failed. The hint says what the KMS lacks."
-msgstr ""
+msgstr "Il passo che non è riuscito. Il suggerimento dice cosa manca al KMS."
 
 #: docs/byok.md
 msgid "The KMS did not heed the wrapping. The key was erased from memory and not given to you, but **it travelled in clear inside TLS**: decide whether it is still good."
-msgstr ""
+msgstr "Il KMS non ha tenuto conto del wrapping. La chiave si è cancellata dalla memoria e non ti è stata data, ma **ha viaggiato in chiaro dentro TLS**: decidi se è ancora buona."
 
 #: docs/byok.md
 msgid "What was made could not be destroyed. Destroy the objects it names."
-msgstr ""
+msgstr "Ciò che si è creato non si è potuto distruggere. Distruggi gli oggetti che indica."
 
 #: docs/tape.md
 msgid "The keys of tapes"
-msgstr ""
+msgstr "Le chiavi dei nastri"
 
 #: docs/tape.md
 msgid "From 1.6.0 on. An encrypted tape says which key it was written with in a few bytes of its own format, its *Key Associated Data* (KAD). KMIP has a profile for the program that makes those keys and finds them again, the *Tape Library Client* (KMIP Profiles, section 5.12, the same in KMIP 2.0, 2.1 and 3.0). Each key has to have the first of these attributes, and should have the second. KMIPKit writes both:"
-msgstr ""
+msgstr "Dalla 1.6.0. Un nastro cifrato dice con quale chiave è stato scritto in pochi byte del proprio formato, i suoi *Key Associated Data* (KAD). KMIP ha un profilo per il programma che crea quelle chiavi e le ritrova, il *Tape Library Client* (KMIP Profiles, sezione 5.12, uguale in KMIP 2.0, 2.1 e 3.0). Ogni chiave deve avere il primo di questi attributi, e dovrebbe avere il secondo. KMIPKit li scrive entrambi:"
 
 #: docs/tape.md
 msgid "Attribute of the key"
-msgstr ""
+msgstr "Attributo della chiave"
 
 #: docs/tape.md
 msgid "What it is for"
-msgstr ""
+msgstr "A cosa serve"
 
 #: docs/tape.md
 msgid "*Alternative Name*, of the type *Uninterpreted Text String*"
-msgstr ""
+msgstr "*Alternative Name*, del tipo *Uninterpreted Text String*"
 
 #: docs/tape.md
 msgid "The barcode of the cartridge, as a person reads it"
-msgstr ""
+msgstr "Il codice a barre della cartuccia, come lo legge una persona"
 
 #: docs/tape.md
 msgid "The people who administer the KMS: which keys are of the cartridge that was lost"
-msgstr ""
+msgstr "Le persone che amministrano il KMS: quali chiavi sono della cartuccia che si è persa"
 
 #: docs/tape.md
 msgid "*Application Specific Information*"
-msgstr ""
+msgstr "*Application Specific Information*"
 
 #: docs/tape.md
 msgid "A namespace, such as `LIBRARY-LTO6`, and the **key identifier**: the KAD as a text"
-msgstr ""
+msgstr "Un namespace, come `LIBRARY-LTO6`, e l'**identificatore della chiave**: il KAD come testo"
 
 #: docs/tape.md
 msgid "The program: which key is of the tape in the drive"
-msgstr ""
+msgstr "Il programma: quale chiave è del nastro nell'unità"
 
 #: docs/tape.md
 msgid "There are three functions. None asks the KMS: they give attributes, which the program adds to the *Create* (or the *Register*) and to the *Locate* that it sends."
-msgstr ""
+msgstr "Ci sono tre funzioni. Nessuna interroga il KMS: danno degli attributi, che il programma aggiunge al *Create* (o al *Register*) e al *Locate* che invia."
 
 #: docs/tape.md
 msgid "The key identifier"
-msgstr ""
+msgstr "L'identificatore della chiave"
 
 #: docs/tape.md
 msgid "To create the key"
-msgstr ""
+msgstr "Per creare la chiave"
 
 #: docs/tape.md
 msgid "To locate it"
-msgstr ""
+msgstr "Per trovarla"
 
 #: docs/tape.md
 msgid "KMIPKit does not speak to the tape drive. Your program writes the KAD on the tape and reads it back."
-msgstr ""
+msgstr "KMIPKit non parla con l'unità a nastro. È il tuo programma a scrivere il KAD sul nastro e a rileggerlo."
 
 #: docs/tape.md
 msgid "The KAD has two fields, one that the drive authenticates and one that it does not. The identifier is each byte as two hexadecimal digits in upper case, first those of the unauthenticated KAD and then those of the authenticated one:"
-msgstr ""
+msgstr "Il KAD ha due campi, uno che l'unità autentica e uno che non autentica. L'identificatore è ogni byte come due cifre esadecimali maiuscole, prima quelle del KAD non autenticato e poi quelle di quello autenticato:"
 
 #: docs/tape.md
 msgid "Unauthenticated KAD"
-msgstr ""
+msgstr "KAD non autenticato"
 
 #: docs/tape.md
 msgid "Authenticated KAD"
-msgstr ""
+msgstr "KAD autenticato"
 
 #: docs/tape.md
 msgid "Key identifier"
-msgstr ""
+msgstr "Identificatore della chiave"
 
 #: docs/tape.md
 msgid "**Give each field with the length it has on the tape**, not filled with zeros up to its maximum: those are other bytes, so another identifier, and the key is not found."
-msgstr ""
+msgstr "**Dai ogni campo con la lunghezza che ha sul nastro**, non riempito di zeri fino al suo massimo: quelli sono altri byte, quindi un altro identificatore, e la chiave non si trova."
 
 #: docs/tape.md
 msgid "One of the two can be empty."
-msgstr ""
+msgstr "Uno dei due può essere vuoto."
 
 #: docs/tape.md
 msgid "The same bytes in the other field give the same identifier if the other is empty. Which field they are in is not in the text."
-msgstr ""
+msgstr "Gli stessi byte nell'altro campo danno lo stesso identificatore se l'altro è vuoto. Il testo non dice in quale campo sono."
 
 #: docs/tape.md
 msgid "The formats"
-msgstr ""
+msgstr "I formati"
 
 #: docs/tape.md
 msgid "Namespace"
-msgstr ""
+msgstr "Namespace"
 
 #: docs/tape.md
 msgid "LTO-4"
-msgstr ""
+msgstr "LTO-4"
 
 #: docs/tape.md
 msgid "32 bytes at most"
-msgstr ""
+msgstr "32 byte al massimo"
 
 #: docs/tape.md
 msgid "12 bytes at most"
-msgstr ""
+msgstr "12 byte al massimo"
 
 #: docs/tape.md
 msgid "LTO-5"
-msgstr ""
+msgstr "LTO-5"
 
 #: docs/tape.md
 msgid "60 bytes at most"
-msgstr ""
+msgstr "60 byte al massimo"
 
 #: docs/tape.md
 msgid "LTO-6"
-msgstr ""
+msgstr "LTO-6"
 
 #: docs/tape.md
 msgid "LTO-7"
-msgstr ""
+msgstr "LTO-7"
 
 #: docs/tape.md
 msgid "the profile gives no limit"
-msgstr ""
+msgstr "il profilo non dà un limite"
 
 #: docs/tape.md
 msgid "Any other, or any LTO"
-msgstr ""
+msgstr "Qualsiasi altro, o qualsiasi LTO"
 
 #: docs/tape.md
 msgid "KMIPKit checks the limits that the profile gives, and only those. In the last two **what the drive takes is for the program to know**. Look for a key in the namespace it was made in. In another one it is not found, and that is no error."
-msgstr ""
+msgstr "KMIPKit controlla i limiti che dà il profilo, e solo quelli. Negli ultimi due **cosa accetta l'unità deve saperlo il programma**. Cerca una chiave nel namespace in cui è stata creata. In un altro non si trova, e non è un errore."
 
 #: docs/tape.md
 msgid "Before anything is sent, and as each language says that an argument is wrong:"
-msgstr ""
+msgstr "Prima di inviare qualsiasi cosa, e nel modo in cui ogni linguaggio dice che un argomento è sbagliato:"
 
 #: docs/tape.md
 msgid "a KAD longer than its format allows;"
-msgstr ""
+msgstr "un KAD più lungo di quanto ammette il suo formato;"
 
 #: docs/tape.md
 msgid "two empty KADs, which identify nothing;"
-msgstr ""
+msgstr "due KAD vuoti, che non identificano nulla;"
 
 #: docs/tape.md
 msgid "an empty barcode."
-msgstr ""
+msgstr "un codice a barre vuoto."
 
 #: docs/tape.md
 msgid "What is left to the program"
-msgstr ""
+msgstr "Cosa resta al programma"
 
 #: docs/tape.md
 msgid "**A KAD that is not repeated.** The profile asks that an identifier be unique in its namespace. If two keys have the same, *Locate* gives both and nothing says which one is of the tape: take more than one as an error."
-msgstr ""
+msgstr "**Un KAD che non si ripeta.** Il profilo chiede che un identificatore sia unico nel suo namespace. Se due chiavi hanno lo stesso, *Locate* le dà entrambe e nulla dice quale sia del nastro: prendi più di una come un errore."
 
 #: docs/tape.md
 msgid "**The attributes from the beginning.** The barcode has to be in the key the first time that it encrypts, so give both when you create it. The algorithm (AES, 256 bits), the usage and a *Name*, if you want one, are yours to add."
-msgstr ""
+msgstr "**Gli attributi fin dall'inizio.** Il codice a barre deve essere nella chiave la prima volta che cifra, quindi dai entrambi quando la crei. L'algoritmo (AES, 256 bit), l'uso e un *Name*, se ne vuoi uno, li aggiungi tu."
 
 #: docs/tape.md
 msgid "**Never look for a key by its barcode.** The profile forbids it: a cartridge that is written again has the same barcode and another key."
-msgstr ""
+msgstr "**Non cercare mai una chiave per il suo codice a barre.** Il profilo lo vieta: una cartuccia che si scrive di nuovo ha lo stesso codice a barre e un'altra chiave."
 
 #: docs/tape.md
 msgid "**Do not *Re-key* the key of a tape.** The new key takes the attributes of the old one, which keeps them too, and *Locate* finds both. What is written again has a new KAD, and so a new key, made with *Create*."
