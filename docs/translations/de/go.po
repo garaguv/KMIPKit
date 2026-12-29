@@ -5231,55 +5231,55 @@ msgstr "Teil der [Go-Anleitung](1). Ab 1.1.0. Daten werden im Programm mit einem
 
 #: docs/go/envelope.md
 msgid "It is synchronous only: it takes no `context.Context`, and a call cannot be cancelled. The example is [`envelope`](1)."
-msgstr ""
+msgstr "Es ist nur synchron: Es nimmt keinen `context.Context`, und ein Aufruf lässt sich nicht abbrechen. Das Beispiel ist [`envelope`](1)."
 
 #: docs/go/envelope.md
 msgid "`kmipkit.NewEnvelope(id)` makes an envelope for the KMS key (its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*). `Seal` seals bytes with one *Encrypt* of the client, bound to a *context*: bytes of yours, not stored, that must be the same to open. `Open` opens them with one *Decrypt*, into a `Secret` (`Wipe` erases it). `Close` frees the envelope and the data keys it kept; `Closed` (from 1.3.0 on) is whether it is closed."
-msgstr ""
+msgstr "`kmipkit.NewEnvelope(id)` erzeugt einen Envelope für den KMS-Schlüssel (seinen *Unique Identifier*: ein AES-Schlüssel, *Active*, der *Encrypt* und *Decrypt* ausführen darf). `Seal` versiegelt Bytes mit einem *Encrypt* des Clients, gebunden an einen *Kontext*: eigene Bytes von Ihnen, nicht gespeichert, die zum Öffnen dieselben sein müssen. `Open` öffnet sie mit einem *Decrypt*, in ein `Secret` (`Wipe` löscht es). `Close` gibt den Envelope und die Datenschlüssel frei, die er behalten hat; `Closed` (ab 1.3.0) ist, ob er geschlossen ist."
 
 #: docs/go/envelope.md
 msgid "Data that was changed, or a context or a KMS key that is not the one it was sealed with, fail with an `*Error` of kind `StatusIntegrity`, with one message that does not say which. Data sealed with a KMS key the envelope does not accept fails with `StatusConfiguration` before anything is sent."
-msgstr ""
+msgstr "Daten, die verändert wurden, oder ein Kontext oder ein KMS-Schlüssel, der nicht der ist, mit dem sie versiegelt wurden, schlagen mit einem `*Error` der Art `StatusIntegrity` fehl, mit einer einzigen Meldung, die nicht sagt, was davon. Daten, die mit einem KMS-Schlüssel versiegelt sind, den der Envelope nicht akzeptiert, schlagen mit `StatusConfiguration` fehl, bevor etwas gesendet wird."
 
 #: docs/go/envelope.md
 msgid "An envelope is used by many goroutines at once, each with its own client: `pool.Acquire` gives them ([concurrency](1))."
-msgstr ""
+msgstr "Ein Envelope wird von vielen Goroutinen gleichzeitig verwendet, jede mit ihrem eigenen Client: `pool.Acquire` liefert sie ([Nebenläufigkeit](1))."
 
 #: docs/go/envelope.md
 msgid "It is of one column, serves many goroutines at once, and asks the KMS only when it is opened. `Close` erases its key. The fingerprint of `nil` is that of an empty value: for a column that can be `NULL`, use [`sqlfield`](1), whose `NullString` and `Bytes` keep `NULL` in both columns, or do not ask for one."
-msgstr ""
+msgstr "Er gehört zu einer Spalte, dient vielen Goroutinen zugleich und fragt das KMS nur, wenn er geöffnet wird. `Close` löscht seinen Schlüssel. Der Fingerabdruck von `nil` ist der eines leeren Werts: Verwenden Sie für eine Spalte, die `NULL` sein kann, [`sqlfield`](1), dessen `NullString` und `Bytes` `NULL` in beiden Spalten erhalten, oder verlangen Sie keinen."
 
 #: docs/go/envelope.md
 msgid "Each waits for the calls running."
-msgstr ""
+msgstr "Jede wartet auf die laufenden Aufrufe."
 
 #: docs/go/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `time.Duration`."
-msgstr ""
+msgstr "Ein Datenschlüssel für bis zu `messages` Nachrichten (höchstens 2^32) und eine `time.Duration`."
 
 #: docs/go/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for a `time.Duration`."
-msgstr ""
+msgstr "Behält bis zu `entries` geöffnete Datenschlüssel, jeden für eine `time.Duration`."
 
 #: docs/go/envelope.md
 msgid "Zero for the number or the time of `ReuseDataKey` or `CacheDataKeys` turns it off. A time above zero and under a millisecond counts as one, and a negative one is an error of kind `StatusInvalidArgument`: here it is not \"for ever\", as in [`Options`](1). Up to 1.3.0 both turned it off."
-msgstr ""
+msgstr "0 bei der Zahl oder der Zeit von `ReuseDataKey` oder `CacheDataKeys` schaltet es aus. Eine Zeit über 0 und unter einer Millisekunde zählt als eine, und eine negative ist ein Fehler der Art `StatusInvalidArgument`: Hier ist sie nicht „ewig“ wie in [`Options`](1). Bis 1.3.0 schalteten beide es aus."
 
 #: docs/go/envelope.md
 msgid "The numbers of the table are constants: `EnvelopeSegmentSize`, `EnvelopeMinSegmentSize` and `EnvelopeMaxSegmentSize` (the default size of a segment and its two ends), `EnvelopeReuseBytes`, `EnvelopeMaxReuseMessages` and `EnvelopeMaxReuseBytes`. `envelope.Key()` is the identifier of the KMS key it seals with, an `ID`. All are from 1.4.0 on."
-msgstr ""
+msgstr "Die Zahlen der Tabelle sind Konstanten: `EnvelopeSegmentSize`, `EnvelopeMinSegmentSize` und `EnvelopeMaxSegmentSize` (die Standardgröße eines Segments und ihre beiden Enden), `EnvelopeReuseBytes`, `EnvelopeMaxReuseMessages` und `EnvelopeMaxReuseBytes`. `envelope.Key()` ist die Kennung des KMS-Schlüssels, mit dem er versiegelt, eine `ID`. Alle gibt es ab 1.4.0."
 
 #: docs/go/envelope.md
 msgid "`Seal` seals `nil` as empty data, as any empty slice: look at the error of what read the data before sealing it."
-msgstr ""
+msgstr "`Seal` versiegelt `nil` als leere Daten, wie jeden leeren Slice: Sehen Sie sich den Fehler dessen an, was die Daten gelesen hat, bevor Sie sie versiegeln."
 
 #: docs/go/envelope.md
 msgid "`SealStream` and `OpenStream` read an `io.Reader` to its end and write an `io.Writer`, a segment at a time. What a stream fails with, the call fails with; what it panics with, the call panics with (from 1.1.1 on). A stream can use neither the client of the call nor `Close` and the settings of the envelope: an error of kind `StatusInvalidArgument` (up to 1.3.0, those two of the envelope waited for the call for ever). So it is in a trace or a request hook of that client."
-msgstr ""
+msgstr "`SealStream` und `OpenStream` lesen einen `io.Reader` bis zu seinem Ende und schreiben einen `io.Writer`, ein Segment nach dem anderen. Womit ein Stream fehlschlägt, damit schlägt der Aufruf fehl; womit er eine Panic auslöst, damit löst der Aufruf eine aus (ab 1.1.1). Ein Stream kann weder den Client des Aufrufs verwenden noch `Close` und die Einstellungen des Envelope: ein Fehler der Art `StatusInvalidArgument` (bis 1.3.0 warteten diese beiden des Envelope ewig auf den Aufruf). Ebenso ist es in einem Trace oder einem Anfrage-Hook dieses Clients."
 
 #: docs/go/envelope.md
 msgid "A writer that takes fewer bytes than it was given and says no error breaks the rule of `io.Writer`: the call fails with `io.ErrShortWrite`. A reader ends with `io.EOF` only: its `io.ErrUnexpectedEOF`, that of the body of an HTTP answer cut short, is a failure (up to 1.3.0 what had come was sealed as if it were whole)."
-msgstr ""
+msgstr "Ein Writer, der weniger Bytes nimmt, als er bekommen hat, und keinen Fehler meldet, bricht die Regel von `io.Writer`: Der Aufruf schlägt mit `io.ErrShortWrite` fehl. Ein Reader endet nur mit `io.EOF`: Sein `io.ErrUnexpectedEOF`, das des Körpers einer abgeschnittenen HTTP-Antwort, ist ein Fehlschlag (bis 1.3.0 wurde, was gekommen war, versiegelt, als wäre es vollständig)."
 
 #: docs/go/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `OpenStream` fails, discard everything it wrote."
@@ -5287,7 +5287,7 @@ msgstr "**Einen Stream zu öffnen schreibt Daten, bevor ihr Ende verifiziert ist
 
 #: docs/go/envelope.md
 msgid "`RewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report (a `RewrapReport`) under `Failed`, a `RewrapFailure` with the file and its error, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
-msgstr ""
+msgstr "`RewrapFiles` (ab 1.2.0) stellt viele versiegelte Dateien an Ort und Stelle auf den eigenen Schlüssel des Envelope um. Eine Datei, die schon unter ihm liegt, wird in Ruhe gelassen; die anderen müssen unter einem Schlüssel liegen, den der Envelope akzeptiert. Der Header jeder Datei wird jedes Mal gelesen, nach einem Halt führen Sie es also noch einmal aus, und es macht dort weiter, wo es war. Eine Datei, die fehlschlägt, steht im Bericht (einem `RewrapReport`) unter `Failed`, als `RewrapFailure` mit der Datei und ihrem Fehler, und die anderen Dateien werden trotzdem umgestellt. Was die Datei behält und was zu prüfen ist, bevor Sie den alten Schlüssel vernichten: [envelope.md](1)."
 
 #: docs/go/envelope.md
 msgid "`kmipkit.EnvelopeInfo` (bytes) and `kmipkit.EnvelopeInfoFile` (a path) read the header without the KMS: a `SealedInfo` with the KMS `Key` it names, `SegmentSize`, `HeaderSize`, `SealedSize` and `PlaintextSize`. Nothing of it is authenticated until the data is opened."
@@ -5295,59 +5295,59 @@ msgstr "`kmipkit.EnvelopeInfo` (Bytes) und `kmipkit.EnvelopeInfoFile` (ein Pfad)
 
 #: docs/go/field-encryption.md
 msgid "Encrypted columns with database/sql"
-msgstr ""
+msgstr "Verschlüsselte Spalten mit database/sql"
 
 #: docs/go/field-encryption.md
 msgid "From 1.2.0 on. A value that is sealed when it is an argument of a statement and opened when a row is scanned, with the program's envelope and whatever driver it uses. What is stored, what cannot be done with a sealed column and how the context works are on the [page for every language](1): read it first."
-msgstr ""
+msgstr "Ab 1.2.0. Ein Wert, der als Argument einer Anweisung versiegelt und beim Lesen einer Zeile geöffnet wird, mit dem Envelope des Programms und dem Treiber, den es verwendet, welcher das auch ist. Was gespeichert wird, was mit einer versiegelten Spalte nicht geht und wie der Kontext funktioniert, steht auf der [Seite für jede Sprache](1): Lesen Sie sie zuerst."
 
 #: docs/go/field-encryption.md
 msgid "It is the package `github.com/garaguv/KMIPKit/bindings/go/sqlfield` of the module, which needs only the standard library."
-msgstr ""
+msgstr "Es ist das Paket `github.com/garaguv/KMIPKit/bindings/go/sqlfield` des Moduls, das nur die Standardbibliothek braucht."
 
 #: docs/go/field-encryption.md
 msgid "Sealing and opening a column"
-msgstr ""
+msgstr "Eine Spalte versiegeln und öffnen"
 
 #: docs/go/field-encryption.md
 msgid "A `sqlfield.Column` holds the envelope, the pool each value takes a client from, and the context. Its methods take a pointer to a variable and give a value for both `Exec` and `Scan`:"
-msgstr ""
+msgstr "Eine `sqlfield.Column` enthält den Envelope, den Pool, aus dem jeder Wert einen Client nimmt, und den Kontext. Ihre Methoden nehmen einen Zeiger auf eine Variable und liefern einen Wert sowohl für `Exec` als auch für `Scan`:"
 
 #: docs/go/field-encryption.md
 msgid "The variable"
-msgstr ""
+msgstr "Die Variable"
 
 #: docs/go/field-encryption.md
 msgid "The column"
-msgstr ""
+msgstr "Die Spalte"
 
 #: docs/go/field-encryption.md
 msgid "A text; a `NULL` does not scan into it"
-msgstr ""
+msgstr "Ein Text; ein `NULL` lässt sich nicht hineinlesen"
 
 #: docs/go/field-encryption.md
 msgid "Text, in base64"
-msgstr ""
+msgstr "Text, in Base64"
 
 #: docs/go/field-encryption.md
 msgid "A text or `NULL`"
-msgstr ""
+msgstr "Ein Text oder `NULL`"
 
 #: docs/go/field-encryption.md
 msgid "Bytes; a nil slice is `NULL`"
-msgstr ""
+msgstr "Bytes; ein Slice, der nil ist, ist `NULL`"
 
 #: docs/go/field-encryption.md
 msgid "Binary"
-msgstr ""
+msgstr "Binär"
 
 #: docs/go/field-encryption.md
 msgid "A `Column` is three fields and costs nothing to make, so it can name the row too: a value copied to another row then does not open there."
-msgstr ""
+msgstr "Eine `Column` sind drei Felder, und sie zu erzeugen kostet nichts, sie kann also auch die Zeile nennen: Ein in eine andere Zeile kopierter Wert lässt sich dann dort nicht öffnen."
 
 #: docs/go/field-encryption.md
 msgid "`database/sql` gives no `context.Context` to a conversion: `ExecContext` does not cut short the wait for the KMS, which `Options.Timeout` and `Options.PoolWait` limit."
-msgstr ""
+msgstr "`database/sql` gibt einer Umwandlung keinen `context.Context`: `ExecContext` verkürzt das Warten auf das KMS nicht, das `Options.Timeout` und `Options.PoolWait` begrenzen."
 
 #: docs/go/field-encryption.md
 msgid "The example is [`field_encryption`](1)."
@@ -5355,307 +5355,307 @@ msgstr "Das Beispiel ist [`field_encryption`](1)."
 
 #: docs/go/field-encryption.md
 msgid "`Fingerprint(index)` of a value gives the argument for the second column, and for the query: the 64 digits, or `NULL` for a `NULL`."
-msgstr ""
+msgstr "`Fingerprint(index)` eines Werts liefert das Argument für die zweite Spalte und für die Abfrage: die 64 Ziffern, oder `NULL` für ein `NULL`."
 
 #: docs/go/field-encryption.md
 msgid "The index is opened once, when the program starts, with a key that is made once (`NewBlindIndexKey`, or [the command line](1)) and kept with the settings of the program:"
-msgstr ""
+msgstr "Der Index wird einmal geöffnet, wenn das Programm startet, mit einem Schlüssel, der einmal erzeugt (`NewBlindIndexKey` oder [die Befehlszeile](1)) und bei den Einstellungen des Programms aufbewahrt wird:"
 
 #: docs/go/field-encryption.md
 msgid "`defer index.Close()` where the program uses it: it erases the key."
-msgstr ""
+msgstr "`defer index.Close()`, wo das Programm ihn verwendet: Es löscht den Schlüssel."
 
 #: docs/go/field-encryption.md
 msgid "The context of the index is that of the column, without the row: with `customers.iban.42` nothing would be found."
-msgstr ""
+msgstr "Der Kontext des Index ist der der Spalte, ohne die Zeile: Mit `customers.iban.42` würde nichts gefunden."
 
 #: docs/go/field-encryption.md
 msgid "[The steps](1) are the same for both. The walk, for each row:"
-msgstr ""
+msgstr "[Die Schritte](1) sind für beide dieselben. Der Durchlauf, für jede Zeile:"
 
 #: docs/go/field-encryption.md
 msgid "Make the envelope with the new key and `Accept` the old one, then move the stored values, read and written as they are, without `sqlfield` ([why it is safe while the program runs](1)). For each row:"
-msgstr ""
+msgstr "Erzeugen Sie den Envelope mit dem neuen Schlüssel, lassen Sie ihn mit `Accept` den alten akzeptieren, und stellen Sie dann die gespeicherten Werte um, gelesen und geschrieben, wie sie sind, ohne `sqlfield` ([warum das bei laufendem Programm sicher ist](1)). Für jede Zeile:"
 
 #: docs/go/field-encryption.md
 msgid "An error says which column it is about (`encrypted column customers.iban: ...`) and wraps the `*kmipkit.Error`, which `errors.As` finds: its `Kind` is `StatusIntegrity` when the value was changed or belongs to another column. It never has the clear value, also when the KMS or the pool fails."
-msgstr ""
+msgstr "Ein Fehler sagt, um welche Spalte es geht (`encrypted column customers.iban: ...`), und umhüllt den `*kmipkit.Error`, den `errors.As` findet: Dessen `Kind` ist `StatusIntegrity`, wenn der Wert verändert wurde oder zu einer anderen Spalte gehört. Er enthält nie den Klartextwert, auch nicht, wenn das KMS oder der Pool fehlschlägt."
 
 #: docs/go/field-encryption.md
 msgid "A `String` or `NullString` that is not valid UTF-8 is refused, when it is written and when it is read: `the text is not valid UTF-8`. For any bytes, use `Bytes` and a binary column."
-msgstr ""
+msgstr "Ein `String` oder `NullString`, der kein gültiges UTF-8 ist, wird abgelehnt, beim Schreiben und beim Lesen: `the text is not valid UTF-8`. Verwenden Sie für beliebige Bytes `Bytes` und eine Binärspalte."
 
 #: docs/go/safety.md
 msgid "What is safe: closing, callbacks, C code, secrets"
-msgstr ""
+msgstr "Was sicher ist: Schließen, Callbacks, C-Code, Geheimnisse"
 
 #: docs/go/safety.md
 msgid "Part of the [Go guide](1). What a reviewer asks of a cgo dependency: what the C side holds and when it is freed, what runs where, what happens when C fails, and where secrets end up."
-msgstr ""
+msgstr "Teil der [Go-Anleitung](1). Was ein Prüfer von einer cgo-Abhängigkeit wissen will: was die C-Seite hält und wann es freigegeben wird, was wo läuft, was geschieht, wenn C fehlschlägt, und wo Geheimnisse landen."
 
 #: docs/go/safety.md
 msgid "C code in a Go program"
-msgstr ""
+msgstr "C-Code in einem Go-Programm"
 
 #: docs/go/safety.md
 msgid "The client is the Rust library behind its C ABI; the package is a thin layer of cgo over it. So:"
-msgstr ""
+msgstr "Der Client ist die Rust-Bibliothek hinter ihrer C-ABI; das Paket ist eine dünne cgo-Schicht darüber. Also:"
 
 #: docs/go/safety.md
 msgid "**Every call that reaches the server runs in C**, on the calling goroutine's OS thread, for as long as it waits ([what blocks in C](1))."
-msgstr ""
+msgstr "**Jeder Aufruf, der den Server erreicht, läuft in C**, im Betriebssystem-Thread der aufrufenden Goroutine, solange er wartet ([was in C blockiert](1))."
 
 #: docs/go/safety.md
 msgid "**No Go pointer is kept by C.** Requests are copied into C memory for the length of a call (an arena the binding frees, and overwrites with zeros, before the call returns: in C, through a volatile pointer, so that no compiler leaves the zeros out); responses are copied into Go memory and the C copy freed. The Go values given to the library to call back (a trace, a transport, a handler, a pending request) are passed as `runtime/cgo.Handle` numbers, never as pointers. The binding follows cgo's pointer rules, which Go checks at run time by default (`GODEBUG=cgocheck=1`); the tests run so."
-msgstr ""
+msgstr "**C behält keinen Go-Zeiger.** Anfragen werden für die Dauer eines Aufrufs in C-Speicher kopiert (eine Arena, die das Binding freigibt und mit Nullen überschreibt, bevor der Aufruf zurückkehrt: in C, über einen volatile-Zeiger, damit kein Compiler die Nullen weglässt); Antworten werden in Speicher von Go kopiert, und die C-Kopie wird freigegeben. Die Go-Werte, die der Bibliothek zum Zurückrufen gegeben werden (ein Trace, ein Transport, ein Handler, eine ausstehende Anfrage), werden als `runtime/cgo.Handle`-Nummern übergeben, nie als Zeiger. Das Binding folgt den Zeigerregeln von cgo, die Go standardmäßig zur Laufzeit prüft (`GODEBUG=cgocheck=1`); die Tests laufen so."
 
 #: docs/go/safety.md
 msgid "**The library has its own threads** only in an `AsyncPool` (one tokio runtime per pool). A `Client`, a `Pool` and a `Listener` start none."
-msgstr ""
+msgstr "**Eigene Threads hat die Bibliothek** nur in einem `AsyncPool` (eine tokio-Laufzeit je Pool). Ein `Client`, ein `Pool` und ein `Listener` starten keine."
 
 #: docs/go/safety.md
 msgid "**A crash in C ends the process.** A panic of the Rust library is caught at the C boundary: a function that returns a status gives a `StatusInternal` error, one that returns a value gives an empty one (nil, 0, `false`), and one that returns nothing just returns ([the C table](1)). A fault that is not a panic (a segmentation fault in C, in OpenSSL) is a signal Go cannot recover from: the runtime prints the signal and a trace of the goroutines, and the program exits. `recover` does not catch it. None has been seen in the tests; what to send if one happens is in [troubleshooting](2)."
-msgstr ""
+msgstr "**Ein Absturz in C beendet den Prozess.** Eine Panic der Rust-Bibliothek wird an der C-Grenze gefangen: Eine Funktion, die einen Status zurückgibt, liefert einen Fehler `StatusInternal`, eine, die einen Wert zurückgibt, einen leeren (nil, 0, `false`), und eine, die nichts zurückgibt, kehrt einfach zurück ([die C-Tabelle](1)). Ein Fehler, der keine Panic ist (ein Speicherzugriffsfehler in C, in OpenSSL), ist ein Signal, das Go nicht auffangen kann: Die Laufzeit gibt das Signal und einen Trace der Goroutinen aus, und das Programm endet. `recover` fängt es nicht. In den Tests wurde keiner beobachtet; was zu senden ist, wenn einer vorkommt, steht unter [Fehlerbehebung](2)."
 
 #: docs/go/safety.md
 msgid "**The library must be of the package's binary interface.** The package is compiled against the C headers of one ABI (`kmipkit.ABI`); when the program starts, a shared library of another ABI stops it with a panic that names the file and both numbers ([troubleshooting](1)), since it would misread the structures the package gives it. A library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source) is not detected."
-msgstr ""
+msgstr "**Die Bibliothek muss die Binärschnittstelle des Pakets haben.** Das Paket ist gegen die C-Header einer ABI kompiliert (`kmipkit.ABI`); wenn das Programm startet, hält eine dynamische Bibliothek mit einer anderen ABI es mit einer Panic an, die die Datei und beide Nummern nennt ([Fehlerbehebung](1)), da sie die Strukturen, die das Paket ihr gibt, falsch lesen würde. Eine Bibliothek, die die ABI des Pakets angibt und eine Struktur anders anordnet (eine getrennt aus geändertem Quelltext gebaute), wird nicht erkannt."
 
 #: docs/go/safety.md
 msgid "`kmipkit.LibraryVersion()` is the version of the native library the program was linked with, and `kmipkit.ABIVersion()` its ABI, for a start-up check or a log line."
-msgstr ""
+msgstr "`kmipkit.LibraryVersion()` ist die Version der nativen Bibliothek, gegen die das Programm gelinkt wurde, und `kmipkit.ABIVersion()` ihre ABI, für eine Prüfung beim Start oder eine Log-Zeile."
 
 #: docs/go/safety.md
 msgid "Holds in C"
-msgstr ""
+msgstr "Hält in C"
 
 #: docs/go/safety.md
 msgid "a connection"
-msgstr ""
+msgstr "eine Verbindung"
 
 #: docs/go/safety.md
 msgid "Closes it (TLS close, then the socket). A client of a `Pool` goes back to the pool instead."
-msgstr ""
+msgstr "Schließt sie (das Schließen von TLS, dann der Socket). Ein Client eines `Pool` geht stattdessen in den Pool zurück."
 
 #: docs/go/safety.md
 msgid "connections, opened as needed"
-msgstr ""
+msgstr "Verbindungen, nach Bedarf geöffnet"
 
 #: docs/go/safety.md
 msgid "Closes the pool and the clients it lent, each after the call it is in."
-msgstr ""
+msgstr "Schließt den Pool und die Clients, die er ausgeliehen hat, jeden nach dem Aufruf, in dem er ist."
 
 #: docs/go/safety.md
 msgid "one connection of an `AsyncPool`"
-msgstr ""
+msgstr "eine Verbindung eines `AsyncPool`"
 
 #: docs/go/safety.md
 msgid "Gives it back once its requests in flight end, without waiting for them."
-msgstr ""
+msgstr "Gibt sie zurück, sobald ihre laufenden Anfragen enden, ohne auf sie zu warten."
 
 #: docs/go/safety.md
 msgid "connections and a thread"
-msgstr ""
+msgstr "Verbindungen und einen Thread"
 
 #: docs/go/safety.md
 msgid "Closes the clients it lent, waits for every request in flight to be answered, then closes the connections and stops the thread."
-msgstr ""
+msgstr "Schließt die Clients, die er ausgeliehen hat, wartet, bis jede laufende Anfrage beantwortet ist, schließt dann die Verbindungen und beendet den Thread."
 
 #: docs/go/safety.md
 msgid "a listening socket"
-msgstr ""
+msgstr "einen lauschenden Socket"
 
 #: docs/go/safety.md
 msgid "Interrupts an `Accept` or `Incoming` in progress (it fails with `StatusListenerClosed` within a few milliseconds), waits for it to return, and stops listening ([stopping](1))."
-msgstr ""
+msgstr "Unterbricht ein laufendes `Accept` oder `Incoming` (es schlägt innerhalb weniger Millisekunden mit `StatusListenerClosed` fehl), wartet, bis es zurückkehrt, und hört auf zu lauschen ([beenden](1))."
 
 #: docs/go/safety.md
 msgid "a connection a server opened, before its TLS handshake"
-msgstr ""
+msgstr "eine Verbindung, die ein Server geöffnet hat, vor ihrem TLS-Handshake"
 
 #: docs/go/safety.md
 msgid "Closes the connection, if its handshake was not made."
-msgstr ""
+msgstr "Schließt die Verbindung, wenn ihr Handshake nicht gemacht wurde."
 
 #: docs/go/safety.md
 msgid "a connection a server opened"
-msgstr ""
+msgstr "eine Verbindung, die ein Server geöffnet hat"
 
 #: docs/go/safety.md
 msgid "Ends a `Serve` in progress (it fails with `StatusConnection`), waits for it to return, and closes the connection ([stopping](1))."
-msgstr ""
+msgstr "Beendet ein laufendes `Serve` (es schlägt mit `StatusConnection` fehl), wartet, bis es zurückkehrt, und schließt die Verbindung ([beenden](1))."
 
 #: docs/go/safety.md
 msgid "the settings, and the data keys it reuses or caches"
-msgstr ""
+msgstr "die Einstellungen und die Datenschlüssel, die er wiederverwendet oder zwischenspeichert"
 
 #: docs/go/safety.md
 msgid "Waits for the calls running, erases those keys and frees the envelope."
-msgstr ""
+msgstr "Wartet auf die laufenden Aufrufe, löscht diese Schlüssel und gibt den Envelope frei."
 
 #: docs/go/safety.md
 msgid "the key of the fingerprints of a column"
-msgstr ""
+msgstr "den Schlüssel der Fingerabdrücke einer Spalte"
 
 #: docs/go/safety.md
 msgid "Waits for the calls running, erases the key and frees the index."
-msgstr ""
+msgstr "Wartet auf die laufenden Aufrufe, löscht den Schlüssel und gibt den Index frei."
 
 #: docs/go/safety.md
 msgid "Each is closed with `defer x.Close()` where it is made. `Close` returns an `error` to satisfy `io.Closer`; it is `nil`, unless a `Client`, an `Envelope` or an `AsyncPool` is closed from inside one of [its own functions](1), or an `AsyncPool` from a handler of the [library's logs](2): the error is then of kind `StatusInvalidArgument`, and nothing is closed. A function of a handler can close its `Connection`, which ends when the function returns. Closing twice does nothing, and `Closed()`, from 1.3.0 on, says whether it is closed (a `BlindIndex` has no such method); using an object after `Close` fails with `StatusInvalidArgument` (`the client is closed`, `the pool is closed`, `the asynchronous pool is closed`...), except `Accept` or `Incoming` on a closed listener, which fails with `StatusListenerClosed`, the end of accepting. The `Closed()` of an `Incoming`, from 1.4.0 on, is true also once its handshake was made."
-msgstr ""
+msgstr "Jedes wird mit `defer x.Close()` dort geschlossen, wo es erzeugt wird. `Close` gibt einen `error` zurück, um `io.Closer` zu erfüllen; er ist `nil`, es sei denn, ein `Client`, ein `Envelope` oder ein `AsyncPool` wird aus einer [seiner eigenen Funktionen](1) heraus geschlossen oder ein `AsyncPool` aus einem Handler der [Logs der Bibliothek](2): Dann ist der Fehler von der Art `StatusInvalidArgument`, und nichts wird geschlossen. Eine Funktion eines Handlers kann ihre `Connection` schließen, die endet, wenn die Funktion zurückkehrt. Zweimal zu schließen tut nichts, und `Closed()`, ab 1.3.0, sagt, ob es geschlossen ist (ein `BlindIndex` hat keine solche Methode); ein Objekt nach `Close` zu verwenden schlägt mit `StatusInvalidArgument` fehl (`the client is closed`, `the pool is closed`, `the asynchronous pool is closed` …), außer `Accept` oder `Incoming` an einem geschlossenen Listener, das mit `StatusListenerClosed` fehlschlägt, dem Ende des Annehmens. Das `Closed()` eines `Incoming`, ab 1.4.0, ist auch true, sobald sein Handshake gemacht wurde."
 
 #: docs/go/safety.md
 msgid "**A value that is never closed** is closed when the garbage collector finds it unreachable (`runtime.AddCleanup`, the reason Go 1.24 is the oldest supported), **unless a function it calls uses it**: a trace, a request hook or a transport that captures its own `Client`, `Pool` or `AsyncPool` keeps it reachable for ever, with its connections and its thread, so such an object must be closed. That is a safety net, not a plan: the collector may run much later, or not before the program ends, and until then the connection stays open on the server, and a client of a pool is a connection the pool cannot lend. The tests check that the net works, and that what the C side holds for handlers does not grow during a long `Serve`."
-msgstr ""
+msgstr "**Ein Wert, der nie geschlossen wird**, wird geschlossen, wenn die Garbage Collection ihn nicht mehr erreichbar findet (`runtime.AddCleanup`, der Grund, warum Go 1.24 das älteste unterstützte ist), **es sei denn, eine Funktion, die er aufruft, verwendet ihn**: Ein Trace, ein Anfrage-Hook oder ein Transport, der seinen eigenen `Client`, `Pool` oder `AsyncPool` einfängt, hält ihn ewig erreichbar, mit seinen Verbindungen und seinem Thread, ein solches Objekt muss also geschlossen werden. Das ist ein Sicherheitsnetz, kein Plan: Die Garbage Collection läuft vielleicht viel später oder nicht vor dem Ende des Programms, und bis dahin bleibt die Verbindung auf dem Server offen, und ein Client eines Pools ist eine Verbindung, die der Pool nicht ausleihen kann. Die Tests prüfen, dass das Netz funktioniert und dass, was die C-Seite für Handler hält, während eines langen `Serve` nicht wächst."
 
 #: docs/go/safety.md
 msgid "**A copy of one of these structs** (`other := *client`, which `go vet` reports) is the same object: closing either closes both, once. Pass pointers."
-msgstr ""
+msgstr "**Eine Kopie eines dieser Structs** (`other := *client`, was `go vet` meldet) ist dasselbe Objekt: Eines von beiden zu schließen schließt beide, einmal. Übergeben Sie Zeiger."
 
 #: docs/go/safety.md
 msgid "Nothing else needs closing: requests, responses, items, attributes and batches are Go memory. A `JWSKey` and a `SigningKey` hold a public key in C: they have no `Close`, and the garbage collector frees it."
-msgstr ""
+msgstr "Sonst muss nichts geschlossen werden: Anfragen, Antworten, Items, Attribute und Batches sind Speicher von Go. Ein `JWSKey` und ein `SigningKey` halten einen öffentlichen Schlüssel in C: Sie haben kein `Close`, und die Garbage Collection gibt ihn frei."
 
 #: docs/go/safety.md
 msgid "The library calls these functions of the program, on the goroutine (or, for an `AsyncPool`'s trace and request hook, the thread) described in [goroutines](1):"
-msgstr ""
+msgstr "Die Bibliothek ruft diese Funktionen des Programms auf, in der Goroutine (oder, bei Trace und Anfrage-Hook eines `AsyncPool`, dem Thread), die unter [Goroutinen](1) beschrieben ist:"
 
 #: docs/go/safety.md
 msgid "A panic in it"
-msgstr ""
+msgstr "Eine Panic darin"
 
 #: docs/go/safety.md
 msgid "It must not"
-msgstr ""
+msgstr "Sie darf nicht"
 
 #: docs/go/safety.md
 msgid "is recovered and logged (`a trace failed; the call goes on`): the request goes on."
-msgstr ""
+msgstr "wird aufgefangen und geloggt (`a trace failed; the call goes on`): Die Anfrage läuft weiter."
 
 #: docs/go/safety.md
 msgid "use the client it is the trace of: each of its methods, `Close` too, is an error of kind `StatusInvalidArgument` there (in another goroutine that the trace waits for, it would wait for ever). Nor wait in `Acquire` for a connection of the pool of its client: it may be the one in use."
-msgstr ""
+msgstr "den Client verwenden, dessen Trace sie ist: Jede seiner Methoden, auch `Close`, ist dort ein Fehler der Art `StatusInvalidArgument` (in einer anderen Goroutine, auf die der Trace wartet, würde sie ewig warten). Auch nicht in `Acquire` auf eine Verbindung des Pools ihres Clients warten: Es kann die gerade verwendete sein."
 
 #: docs/go/safety.md
 msgid "The trace of an `AsyncPool`"
-msgstr ""
+msgstr "Der Trace eines `AsyncPool`"
 
 #: docs/go/safety.md
 msgid "wait for a request of the pool, whose answer needs its thread, or close the pool (`Close` returns an error). It may [change the pool](1)."
-msgstr ""
+msgstr "auf eine Anfrage des Pools warten, deren Antwort seinen Thread braucht, oder den Pool schließen (`Close` gibt einen Fehler zurück). Sie darf [den Pool ändern](1)."
 
 #: docs/go/safety.md
 msgid "refuses the request, with `the request hook panicked: ` and the value ([checking requests](1))."
-msgstr ""
+msgstr "lehnt die Anfrage ab, mit `the request hook panicked: ` und dem Wert ([Anfragen prüfen](1))."
 
 #: docs/go/safety.md
 msgid "use the client or pool it is the hook of, in the same way."
-msgstr ""
+msgstr "den Client oder Pool verwenden, dessen Hook sie ist, ebenso."
 
 #: docs/go/safety.md
 msgid "The request hook of an `AsyncPool`"
-msgstr ""
+msgstr "Der Anfrage-Hook eines `AsyncPool`"
 
 #: docs/go/safety.md
 msgid "refuses the request, in the same way."
-msgstr ""
+msgstr "lehnt die Anfrage ab, ebenso."
 
 #: docs/go/safety.md
 msgid "use the pool: `ValidateRequest` and `PreviewRequest` ask the hook too, and a change of the pool from there would wait for itself. `Close` returns an error."
-msgstr ""
+msgstr "den Pool verwenden: Auch `ValidateRequest` und `PreviewRequest` befragen den Hook, und eine Änderung des Pools von dort aus würde auf sich selbst warten. `Close` gibt einen Fehler zurück."
 
 #: docs/go/safety.md
 msgid "fails the request, with `the transport panicked: ` and the value."
-msgstr ""
+msgstr "lässt die Anfrage fehlschlagen, mit `the transport panicked: ` und dem Wert."
 
 #: docs/go/safety.md
 msgid "use the client it is the transport of (an error, as in a trace), or wait for a request of the `AsyncPool` it is the transport of, or close that pool (`Close` returns an error)."
-msgstr ""
+msgstr "den Client verwenden, dessen Transport sie ist (ein Fehler, wie in einem Trace), oder auf eine Anfrage des `AsyncPool` warten, dessen Transport sie ist, oder diesen Pool schließen (`Close` gibt einen Fehler zurück)."
 
 #: docs/go/safety.md
 msgid "`Close` of the transport of a `Client`"
-msgstr ""
+msgstr "`Close` des Transports eines `Client`"
 
 #: docs/go/safety.md
 msgid "is recovered and dropped."
-msgstr ""
+msgstr "wird aufgefangen und verworfen."
 
 #: docs/go/safety.md
 msgid "(It may use the client and close it: it is called once the call that ended the transport no longer holds it.)"
-msgstr ""
+msgstr "(Es darf den Client verwenden und schließen: Es wird aufgerufen, sobald der Aufruf, der den Transport beendet hat, ihn nicht mehr hält.)"
 
 #: docs/go/safety.md
 msgid "`Close` of the transport of an `AsyncPool`"
-msgstr ""
+msgstr "`Close` des Transports eines `AsyncPool`"
 
 #: docs/go/safety.md
 msgid "wait for long, or close the pool (`Close` returns an error)."
-msgstr ""
+msgstr "lange warten oder den Pool schließen (`Close` gibt einen Fehler zurück)."
 
 #: docs/go/safety.md
 msgid "A `Handler`'s `OnMessage`"
-msgstr ""
+msgstr "`OnMessage` eines `Handler`"
 
 #: docs/go/safety.md
 msgid "goes to the `slog` log, with its stack: the requests of the message are then handled as always."
-msgstr ""
+msgstr "geht mit ihrem Stack in das `slog`-Log: Die Anfragen der Nachricht werden dann behandelt wie immer."
 
 #: docs/go/safety.md
 msgid "use the `Connection` or `Client` that is serving: an error, as in a trace."
-msgstr ""
+msgstr "die `Connection` oder den `Client` verwenden, der gerade bedient: ein Fehler, wie in einem Trace."
 
 #: docs/go/safety.md
 msgid "A `Handler`'s `OnPut`, `OnNotify`, `OnQuery`"
-msgstr ""
+msgstr "`OnPut`, `OnNotify`, `OnQuery` eines `Handler`"
 
 #: docs/go/safety.md
 msgid "refuses the request with *General Failure* and the fixed message `the client failed to handle the request`; the value and the stack go to the `slog` log ([what a handler's function does](1))."
-msgstr ""
+msgstr "lehnt die Anfrage mit *General Failure* und der festen Meldung `the client failed to handle the request` ab; der Wert und der Stack gehen in das `slog`-Log ([was eine Funktion eines Handlers tut](1))."
 
 #: docs/go/safety.md
 msgid "use the `Connection` or `Client` that is serving, except to [close the connection](1)."
-msgstr ""
+msgstr "die `Connection` oder den `Client` verwenden, der gerade bedient, außer um [die Verbindung zu schließen](1)."
 
 #: docs/go/safety.md
 msgid "The `io.Reader` and the `io.Writer` of `SealStream` and `OpenStream`"
-msgstr ""
+msgstr "Der `io.Reader` und der `io.Writer` von `SealStream` und `OpenStream`"
 
 #: docs/go/safety.md
 msgid "ends the call, which panics with the same value."
-msgstr ""
+msgstr "beendet den Aufruf, der mit demselben Wert eine Panic auslöst."
 
 #: docs/go/safety.md
 msgid "use the client of the call, close the envelope or change its settings: an error, as in a trace (up to 1.3.0, the last two waited for ever)."
-msgstr ""
+msgstr "den Client des Aufrufs verwenden, den Envelope schließen oder dessen Einstellungen ändern: ein Fehler, wie in einem Trace (bis 1.3.0 warteten die letzten beiden ewig)."
 
 #: docs/go/safety.md
 msgid "is recovered and dropped: the run goes on."
-msgstr ""
+msgstr "wird aufgefangen und verworfen: Der Lauf geht weiter."
 
 #: docs/go/safety.md
 msgid "take long: the run waits for it. It may [end the context](1)."
-msgstr ""
+msgstr "lange dauern: Der Lauf wartet auf sie. Sie darf [den Kontext beenden](1)."
 
 #: docs/go/safety.md
 msgid "The `slog.Handler` of the [library's logs](1)"
-msgstr ""
+msgstr "Der `slog.Handler` der [Logs der Bibliothek](1)"
 
 #: docs/go/safety.md
 msgid "is recovered and dropped, and the line with it."
-msgstr ""
+msgstr "wird aufgefangen und verworfen, und mit ihr die Zeile."
 
 #: docs/go/safety.md
 msgid "close an `AsyncPool` (`Close` returns an error)."
-msgstr ""
+msgstr "einen `AsyncPool` schließen (`Close` gibt einen Fehler zurück)."
 
 #: docs/go/safety.md
 msgid "While one of them runs, the call that called it waits, and with it the client's turn; a function that takes long makes every goroutine that uses that client wait. A trace should hand the event to a channel or a logger and return."
-msgstr ""
+msgstr "Während eine davon läuft, wartet der Aufruf, der sie aufgerufen hat, und mit ihm alle, die sich an dem Client anstellen; eine Funktion, die lange dauert, lässt jede Goroutine warten, die diesen Client verwendet. Ein Trace sollte das Ereignis einem Channel oder einem Logger übergeben und zurückkehren."
 
 #: docs/go/safety.md
 msgid "The values these functions receive are Go memory and remain valid after they return: an `Event`, the request message (a `[]byte` the binding erases once `Exchange` returns or panics, so copy what is to be kept), a `*PutRequest`."
-msgstr ""
+msgstr "Die Werte, die diese Funktionen bekommen, sind Speicher von Go und bleiben gültig, nachdem sie zurückgekehrt sind: ein `Event`, die Anfragenachricht (ein `[]byte`, das das Binding löscht, sobald `Exchange` zurückkehrt oder eine Panic auslöst, kopieren Sie also, was zu behalten ist), ein `*PutRequest`."
 
 #: docs/go/safety.md
 msgid "Everything read from the network is read by the Rust library, not by Go, and is bounded and parsed into errors:"
