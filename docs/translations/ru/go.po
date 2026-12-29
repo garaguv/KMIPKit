@@ -855,7 +855,7 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.RequestHook`, [the guide](1))."
-msgstr ""
+msgstr "Правило для ключей, которые программа просит сервер создать, в одном месте: функция, которая видит каждый запрос до отправки, отклоняет *Create* не для AES и любой *Create Key Pair* и помещает ключ из *Create* в группу. *Register*, *Import*, *Derive Key* и остальные операции, которые создают ключи, проходят (`Options.RequestHook`, [руководство](1))."
 
 #: bindings/go/examples/README.md
 msgid "Metrics of every call from the events of the trace, and the connections a pool has lent; the module `bindings/go/otel` makes OpenTelemetry metrics and spans of them ([the guide](1)). From 1.2.0 on."
@@ -1043,7 +1043,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "`CAFile: \"ca.pem\"`. Then only that authority is trusted, not the system's."
-msgstr ""
+msgstr "`CAFile: \"ca.pem\"`. Тогда доверяют только этому центру, а не центрам системы."
 
 #: docs/go/connecting.md
 msgid "`InsecureSkipVerification: true` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
@@ -1287,15 +1287,15 @@ msgstr "`EncodingJSON` или `EncodingXML`: `Exchange` получает это�
 
 #: docs/go/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.TLSDetails()`. Asked each time that is."
-msgstr ""
+msgstr "О чём договорился TLS для соединения, которое открыл транспорт, для `client.TLSDetails()`. Спрашивается каждый раз вместе с ним."
 
 #: docs/go/connecting.md
 msgid "Called before `Exchange` for a call with `CallOptions.ExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true."
-msgstr ""
+msgstr "Вызывается перед `Exchange` для вызова с `CallOptions.ExchangeTimeout`, с тем, сколько может занять этот обмен (отрицательное — без ограничения). Соблюдает это транспорт, потому что прервать `Exchange` библиотека не может, и возвращает true."
 
 #: docs/go/connecting.md
 msgid "Such a call fails with `StatusConfiguration`, nothing sent"
-msgstr ""
+msgstr "Такой вызов завершается с `StatusConfiguration`, ничего не отправив"
 
 #: docs/go/connecting.md
 msgid "`Receive() ([]byte, error)` and `Reply(response []byte) error`, the interface `Responder`"
@@ -1307,7 +1307,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "`Serve` fails with `StatusConfiguration`, nothing sent"
-msgstr ""
+msgstr "`Serve` завершается с `StatusConfiguration`, ничего не отправив"
 
 #: docs/go/connecting.md
 msgid "`MaxMessageSize() int` and `MaxDepth() int`, beside `Receive`"
@@ -1763,7 +1763,7 @@ msgstr "**У двух из них есть `Tag`**, потому что у их 
 
 #: docs/go/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `Options.Credentials` or `Client.AddCredential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OTPCredential` and `HashedPasswordCredential`."
-msgstr ""
+msgstr "**Учётные данные для заголовка запроса** — это `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` или, только в KMIP 3.0, `CredentialPassword` и `CredentialCertificate`: их элемент передаётся в `Options.Credentials` или `Client.AddCredential`. Учётные данные, которые KMIP 3.0 хранит как объекты, — это `PasswordCredential`, `DeviceCredential`, `OTPCredential` и `HashedPasswordCredential`."
 
 #: docs/go/requests.md
 msgid "***Name* is `ObjectName`**, since `Name` is the function above."
@@ -1955,7 +1955,7 @@ msgstr ""
 
 #: docs/go/shortcuts.md
 msgid "`kmipkit.WithVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
-msgstr ""
+msgstr "`kmipkit.WithVendorAttribute(name, value)`: имя [атрибута производителя](1) и его значение"
 
 #: docs/go/shortcuts.md
 msgid "create, symmetric and AES key, register"
