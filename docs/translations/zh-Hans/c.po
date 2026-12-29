@@ -6595,25 +6595,23 @@ msgstr "发送请求，并按服务器所写的样子给出响应的载荷，不
 
 #: docs/c/vendors.md
 msgid "Seeing what a server that does not follow KMIP answered ([diagnostics](1))."
-msgstr ""
+msgstr "查看不遵循 KMIP 的服务器响应了什么（[诊断](1)）。"
 
 #: docs/c/vendors.md
 msgid "On a KMIP 2.1 connection, without `values_as_given`, that request is refused before it is sent:"
-msgstr ""
+msgstr "在 KMIP 2.1 的连接上，没有 `values_as_given` 时，该请求会在发送之前遭到拒绝："
 
 #: docs/c/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `kmip_vendor_load_file` reads for the rest of the program (`kmip_vendor_load_text`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "库所没有的产品在文件中描述，即采用[库自身的表的格式](1)的 `vendor.yaml`，由 `kmip_vendor_load_file` 为程序的其余部分读取（`kmip_vendor_load_text` 读取其文本）。从那时起，凡是接受产品名称的地方，库都接受该产品的名称："
 
 #: docs/c/vendors.md
-#, fuzzy
-#| msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be, in the text of one error (`kmipkit vendor check` says the same [before a program does](1)); one that says something else than the tables the library has of that product is refused too: `KMIP_STATUS_INVALID_ARGUMENT`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
-msgstr "之后，JSON 和 XML 中的名称、供人阅读的文本以及对产品版本的检查，都与其他任何产品相同。再次加载同一个文件不会改变任何内容。如果文件不符合格式，或者其内容与库已有的该产品的表不一致，就会遭到拒绝，并给出原因以及不符合格式之处的行号：`InvalidArgument`。文件中的厂商属性会接受检查，但不会保留：它们不需要表（[按厂商和名称](1)）。自 1.5.0 起。要让库为所有人提供该产品的常量，参见[添加厂商](2)。"
+msgstr "之后，JSON 和 XML 中的名称、供人阅读的文本以及对产品版本的检查，都与其他任何产品相同。再次加载同一个文件不会改变任何内容。如果文件不符合格式，就会遭到拒绝，并在一个错误的文本中给出全部有误之处，每一处都带有行号以及应为什么内容（`kmipkit vendor check` 会[在程序运行之前](1)说明同样的内容）；如果其内容与库已有的该产品的表不一致，也会遭到拒绝：`KMIP_STATUS_INVALID_ARGUMENT`。文件中的厂商属性会接受检查，但不会保留：它们不需要表（[按厂商和名称](2)）。自 1.5.0 起；当时没有 `format` 的文件仍可加载。"
 
 #: docs/c/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `kmip_vendor_value(acme, kmip_vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
-msgstr ""
+msgstr "产品自有的枚举使用其标签的名称，它的值通过该标签取得，就像 KMIP 的值通过 KMIP 的标签取得一样：`kmip_vendor_value(acme, kmip_vendor_tag(acme, \"RackColor\"), \"DarkRed\")`。自 1.6.0 起。"
 
 #: docs/c/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `kmip_send_operation` (or `kmip_async_send_operation`). What comes back is the *Response Payload* as the server sent it:"
@@ -6621,111 +6619,111 @@ msgstr "对于 KMIP 没有定义的操作（编号为 `0x80000000` 到 `0x8FFFFF
 
 #: docs/c/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `kmip_batch_add_operation`, whose answer `kmip_batch_get_payload` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([messages](1))."
-msgstr ""
+msgstr "它与其他任何调用一样：使用连接的版本、凭据和头部，具有它的错误和跟踪。库无法知道该操作做什么，因此只有在完全没有发送过请求的任何内容时，才会再次发送请求。在批处理中为 `kmip_batch_add_operation`，其响应由 `kmip_batch_get_payload` 给出。自 1.4.0 起。这三个函数也接受 KMIP 操作的编号，用于程序自己的载荷（[消息](1)）。"
 
 #: docs/c/vendors.md
 msgid "The extensions of the answer that are not critical come in `message_extensions` of the response, each an item that `kmip_message_extension_from_item` reads, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `kmip_batch_set_message_extensions` gives them to one request. `kmip_send_raw` and `kmip_send_operation` send them and give only the payload of the answer. From 1.5.0 on."
-msgstr ""
+msgstr "响应中不是关键的扩展位于响应的 `message_extensions` 中，每个都是由 `kmip_message_extension_from_item` 读取的条目，供程序查看。库不认识任何扩展，因此按 KMIP 的规定，带有关键扩展的响应是错误。在批处理中，`kmip_batch_set_message_extensions` 把它们交给一个请求。`kmip_send_raw` 和 `kmip_send_operation` 会发送它们，并且只给出响应的载荷。自 1.5.0 起。"
 
 #: docs/c/vendors.md
 msgid "They are those of the library ([limits](1)), and one more that is the header's:"
-msgstr ""
+msgstr "它们就是库的限制（[限制](1)），头文件自己还有一项："
 
 #: docs/c/vendors.md
 msgid "**No typed readers.** Rust has a method per tag of a vendor; in C a vendor's item is read like any other item, by its tag."
-msgstr ""
+msgstr "**没有类型化的读取函数。** Rust 为厂商的每个标签提供一个方法；在 C 中，厂商的条目与其他任何条目一样按标签读取。"
 
 #: docs/c/diagnostics.md
 msgid "Diagnostics: seeing what happens"
-msgstr ""
+msgstr "诊断：查看发生了什么"
 
 #: docs/c/diagnostics.md
 msgid "Part of the [C guide](1). The tools are the same in every language and are explained once in [diagnostics.md](2); this page is how each is used from C."
-msgstr ""
+msgstr "[C 指南](1)的一部分。这些工具在每种语言中都相同，在 [diagnostics.md](2) 中统一说明；本页说明每个工具在 C 中如何使用。"
 
 #: docs/c/diagnostics.md
 msgid "What sort of failure it is"
-msgstr ""
+msgstr "属于哪种失败"
 
 #: docs/c/diagnostics.md
 msgid "The status ([errors](1))"
-msgstr ""
+msgstr "状态（[错误](1)）"
 
 #: docs/c/diagnostics.md
 msgid "`kmip_error_hint` ([errors](1))"
-msgstr ""
+msgstr "`kmip_error_hint`（[错误](1)）"
 
 #: docs/c/diagnostics.md
 msgid "Whether a request is valid, and what would be sent, without a server answering"
-msgstr ""
+msgstr "请求是否有效，以及会发送什么，不需要服务器响应"
 
 #: docs/c/diagnostics.md
 msgid "What a server answered that the library does not read"
-msgstr ""
+msgstr "服务器的响应中库没有读取的内容"
 
 #: docs/c/diagnostics.md
 msgid "What a server answered that cannot be read at all (not TTLV, JSON or XML that is not KMIP)"
-msgstr ""
+msgstr "服务器给出的完全无法读取的响应（不是 TTLV，不是 KMIP 的 JSON 或 XML）"
 
 #: docs/c/diagnostics.md
 msgid "What a number of KMIP means"
-msgstr ""
+msgstr "KMIP 的某个数字表示什么"
 
 #: docs/c/diagnostics.md
 msgid "[`kmip_value_name` and the like](1)"
-msgstr ""
+msgstr "[`kmip_value_name` 等](1)"
 
 #: docs/c/diagnostics.md
 msgid "What the library itself did: connections, pools, profiles, each request in short"
-msgstr ""
+msgstr "库自身做了什么：连接、连接池、profile，以及每个请求的概要"
 
 #: docs/c/diagnostics.md
 msgid "[Its logs](1): `kmip_log_set`, or `KMIPKIT_LOG` without touching the program"
-msgstr ""
+msgstr "[它的日志](1)：`kmip_log_set`，或不改动程序而使用 `KMIPKIT_LOG`"
 
 #: docs/c/diagnostics.md
 msgid "The errors met first when starting, with what each looks like and its cure, are in [troubleshooting](1). [`diagnostics.c`](2) uses these tools against a server."
-msgstr ""
+msgstr "开始使用时最先遇到的错误、每个显示的样子及其解决办法，见[故障排查](1)。[`diagnostics.c`](2) 针对服务器使用这些工具。"
 
 #: docs/c/diagnostics.md
 msgid "Both take what `kmip_send_with` takes: the client, the number of the operation, the request and a `kmip_call` or null."
-msgstr ""
+msgstr "两者都接受 `kmip_send_with` 所接受的内容：客户端、操作的编号、请求，以及一个 `kmip_call` 或空指针。"
 
 #: docs/c/diagnostics.md
 msgid "`kmip_request_validate` makes, without sending anything, every check that needs no server: the request can be written in the KMIP version of the connection, uses nothing of a vendor that the declared product lacks, and fits in a message. Sending makes the same checks, so validating first is never required. It does not know what a particular server supports ([what it checks and what it does not](1))."
-msgstr ""
+msgstr "`kmip_request_validate` 进行不需要服务器的每项检查，而不发送任何内容：请求可以用连接的 KMIP 版本书写，没有使用厂商的某项内容而所声明的产品没有它，并且一条消息容纳得下。发送时会进行同样的检查，因此从不要求先进行检查。它不知道某台特定的服务器支持什么（[它检查什么、不检查什么](1)）。"
 
 #: docs/c/diagnostics.md
 msgid "`kmip_request_preview` gives the whole message as text, credentials included, without its secrets. The text is the caller's, to free with `kmip_string_free`."
-msgstr ""
+msgstr "`kmip_request_preview` 以文本形式给出整条消息，包括凭据，但不含其机密信息。该文本归调用方所有，用 `kmip_string_free` 释放。"
 
 #: docs/c/diagnostics.md
 msgid "Both need a client, and so a connection, because the checks depend on the KMIP version agreed with the server. A pool for threads has both too (from 1.4.0 on, [pools](1)) and opens no connection: before the first one, the request is checked for the newest version the options allow."
-msgstr ""
+msgstr "两者都需要客户端，因此也需要连接，因为检查取决于与服务器协商的 KMIP 版本。用于线程的连接池也具有两者（自 1.4.0 起，[连接池](1)），并且不打开连接：在第一个连接之前，按选项所允许的最新版本检查请求。"
 
 #: docs/c/diagnostics.md
 msgid "A function of the program that the client calls as each thing happens:"
-msgstr ""
+msgstr "程序的一个函数，每当发生某件事时由客户端调用："
 
 #: docs/c/diagnostics.md
 msgid "It is set where the client is made:"
-msgstr ""
+msgstr "在创建客户端的地方设置它："
 
 #: docs/c/diagnostics.md
 msgid "or on a client that already exists, with `kmip_client_set_trace(client, on_event, log, &error)`; a null function there removes the trace. `kmip_async_pool_set_trace` does it on an asynchronous pool ([changing the pool](1))."
-msgstr ""
+msgstr "或对已存在的客户端使用 `kmip_client_set_trace(client, on_event, log, &error)`；在那里给出空函数会移除跟踪。对于异步连接池使用 `kmip_async_pool_set_trace`（[更改连接池](1)）。"
 
 #: docs/c/diagnostics.md
 msgid "The text of a request, as `event->text` has it, and the message of its response, as `event->message` has it (against the test server, a *Get* of a key):"
-msgstr ""
+msgstr "请求的文本，按 `event->text` 所含的样子，以及其响应的消息，按 `event->message` 所含的样子（针对测试服务器，对密钥的 *Get*）："
 
 #: docs/c/diagnostics.md
 msgid "The `text` of a response is its first line, `kmip: response after` and how long the server took, followed by that message. The key material is shown as its size only."
-msgstr ""
+msgstr "响应的 `text` 是它的第一行，即 `kmip: response after` 和服务器所用的时间，之后是该消息。密钥材料只显示其大小。"
 
 #: docs/c/diagnostics.md
 msgid "What an event has"
-msgstr ""
+msgstr "事件具有什么"
 
 #: docs/c/diagnostics.md
 msgid "Field of `kmip_event`"
@@ -6733,355 +6731,355 @@ msgstr "`kmip_event` 的字段"
 
 #: docs/c/diagnostics.md
 msgid "Set for"
-msgstr ""
+msgstr "用于"
 
 #: docs/c/diagnostics.md
 msgid "`sizeof(kmip_event)` of the library that made it: a field added in a later release is there only if `size` reaches it."
-msgstr ""
+msgstr "创建它的库的 `sizeof(kmip_event)`：以后的发布版本所增加的字段，只有当 `size` 包括它时才存在。"
 
 #: docs/c/diagnostics.md
 msgid "All."
-msgstr ""
+msgstr "全部。"
 
 #: docs/c/diagnostics.md
 msgid "Which event it is: the table below."
-msgstr ""
+msgstr "是哪个事件：见下表。"
 
 #: docs/c/diagnostics.md
 msgid "The whole event as text for a log. Its first line says what happened; a message follows on the next lines, and a hint on a line of its own."
-msgstr ""
+msgstr "用于日志的整个事件的文本。它的第一行说明发生了什么；消息在接下来的各行中，提示单独占一行。"
 
 #: docs/c/diagnostics.md
 msgid "How long the server took, in microseconds."
-msgstr ""
+msgstr "服务器用了多久，以微秒为单位。"
 
 #: docs/c/diagnostics.md
 msgid "How long the whole call took, or how long it waited for a connection, in microseconds. From 1.2.0 on."
-msgstr ""
+msgstr "整个调用用了多久，或等待连接多久，以微秒为单位。自 1.2.0 起。"
 
 #: docs/c/diagnostics.md
 msgid "The kind of error (`KMIP_STATUS_*`) the call failed with; 0 if it succeeded. From 1.2.0 on."
-msgstr ""
+msgstr "调用失败时的错误类别（`KMIP_STATUS_*`）；成功时为 0。自 1.2.0 起。"
 
 #: docs/c/diagnostics.md
 msgid "The server's *Result Reason* as KMIP names it (`Item Not Found`), or null. From 1.2.0 on."
-msgstr ""
+msgstr "服务器的 *Result Reason*，采用 KMIP 的名称（`Item Not Found`），或空指针。自 1.2.0 起。"
 
 #: docs/c/diagnostics.md
 msgid "The request of an asynchronous pool the event is of: the `user` given with its completion function. Null in the events of a client. From 1.4.0 on."
-msgstr ""
+msgstr "该事件所属的异步连接池请求：随其完成函数给出的 `user`。在客户端的事件中为空指针。自 1.4.0 起。"
 
 #: docs/c/diagnostics.md
 msgid "All, in an asynchronous pool."
-msgstr ""
+msgstr "全部，在异步连接池中。"
 
 #: docs/c/diagnostics.md
 msgid "A field that is not set for an event is null or 0."
-msgstr ""
+msgstr "没有为某个事件设置的字段为空指针或 0。"
 
 #: docs/c/diagnostics.md
 msgid "A request message is about to be sent."
-msgstr ""
+msgstr "即将发送请求消息。"
 
 #: docs/c/diagnostics.md
 msgid "A response message arrived, before it is interpreted. Only one that is KMIP in its encoding: for JSON or XML that is not KMIP, or TTLV that is not valid, there is only `KMIP_EVENT_FAILED`."
-msgstr ""
+msgstr "响应消息已到达，在对其解释之前。只有当它是其编码中的 KMIP 时才有：对于不是 KMIP 的 JSON 或 XML，或无效的 TTLV，只有 `KMIP_EVENT_FAILED`。"
 
 #: docs/c/diagnostics.md
 msgid "The connection was lost and is being opened again."
-msgstr ""
+msgstr "连接丢失，正在重新打开。"
 
 #: docs/c/diagnostics.md
 msgid "A request is being sent again, or connecting is being tried again (`connect_retry`)."
-msgstr ""
+msgstr "正在再次发送请求，或正在再次尝试连接（`connect_retry`）。"
 
 #: docs/c/diagnostics.md
 msgid "A call ended, once per call, after its `KMIP_EVENT_FAILED` if it failed: what metrics are made of ([metrics and traces](1)). From 1.2.0 on. From 1.4.0 on, also a request of an asynchronous pool that was cancelled under way (`kmip_async_pool_cancel`), with `error_kind` `KMIP_STATUS_CANCELLED`."
-msgstr ""
+msgstr "调用已结束，每次调用一次，如果失败则在其 `KMIP_EVENT_FAILED` 之后：指标就由它构成（[指标和跟踪](1)）。自 1.2.0 起。自 1.4.0 起，还包括在进行中取消的异步连接池请求（`kmip_async_pool_cancel`），其 `error_kind` 为 `KMIP_STATUS_CANCELLED`。"
 
 #: docs/c/diagnostics.md
 msgid "A program built for an older library ignores a `kind` it does not know."
-msgstr ""
+msgstr "针对较旧的库构建的程序会忽略它所不认识的 `kind`。"
 
 #: docs/c/diagnostics.md
 msgid "The rules of a trace function"
-msgstr ""
+msgstr "跟踪函数的规则"
 
 #: docs/c/diagnostics.md
 msgid "**The event is lent.** It and its texts live only during the call: copy what is to be kept."
-msgstr ""
+msgstr "**事件是借出的。** 它及其文本只在该次调用期间存在：请复制要保留的内容。"
 
 #: docs/c/diagnostics.md
 msgid "**It runs on the thread that made the request**, inside that request. With a pool, that is any of the threads that use the pool, perhaps several at once; with an asynchronous pool, the pool's own thread. A function that writes to something shared protects it."
-msgstr ""
+msgstr "**它在发出请求的线程上运行**，处于该请求内部。使用连接池时，为使用该连接池的任何线程，可能同时有多个；使用异步连接池时，为连接池自己的线程。写入共用内容的函数要对其加以保护。"
 
 #: docs/c/diagnostics.md
 msgid "**It must not use the client it traces.** The client is in the middle of a request."
-msgstr ""
+msgstr "**它不得使用所跟踪的客户端。** 该客户端正处于请求之中。"
 
 #: docs/c/diagnostics.md
 msgid "**`trace_user` must stay valid** for as long as the client, or the pool, that was given it; one replaced on an asynchronous pool, until the requests sent before have completed."
-msgstr ""
+msgstr "**`trace_user` 必须一直有效**，直到得到它的客户端或连接池不再存在；在异步连接池上被替换的，则要持续到之前发送的请求都已完成。"
 
 #: docs/c/diagnostics.md
 msgid "A trace is the program's, for one client: it sees every exchange of that client and nothing else. The library's own lines, for every client at once, are [its logs](1)."
-msgstr ""
+msgstr "跟踪属于程序，针对一个客户端：它看到该客户端的每次交互，而看不到其他内容。库自己的各行涵盖所有客户端，即[它的日志](1)。"
 
 #: docs/c/diagnostics.md
 msgid "Every Byte String and Big Integer is replaced by its size (`(32 bytes, hidden)`): keys, plaintext, ciphertext, IVs, signatures and digests are all hidden. A password, or another secret that is a text or a number, is replaced by `(hidden)`, without its size. Names and identifiers are shown ([what a trace never shows](1))."
-msgstr ""
+msgstr "每个 Byte String 和 Big Integer 都以其大小代替（`(32 bytes, hidden)`）：密钥、明文、密文、IV、签名和摘要全部隐藏。密码，或其他为文本或数字的机密，以 `(hidden)` 代替，不含其大小。名称和标识符会显示（[跟踪绝不显示什么](1)）。"
 
 #: docs/c/diagnostics.md
 msgid "Every response has three fields more than those of KMIP: `raw_ttlv`, `raw_json` and `raw_xml`. The one of the encoding the connection uses has the message the response was read from, byte for byte; the other two are empty. This one does have the secrets in it. It is the response's, and is erased and freed by `kmip_response_free`."
-msgstr ""
+msgstr "每个响应都比 KMIP 的字段多三个：`raw_ttlv`、`raw_json` 和 `raw_xml`。与连接所用编码相应的那个含有读取响应时所依据的消息，逐字节相同；另外两个为空。它确实含有其中的机密信息。它归响应所有，由 `kmip_response_free` 擦除并释放。"
 
 #: docs/c/diagnostics.md
 msgid "The payload as the server wrote it"
-msgstr ""
+msgstr "服务器所写的载荷"
 
 #: docs/c/diagnostics.md
 msgid "`kmip_send_raw` sends a request like `kmip_send_with` does and gives the payload of the response as an item, without the library reading it into a structure. It is for a server that answers something the library refuses (`KMIP_STATUS_INVALID_RESPONSE`), to see what it was. Nothing is set apart or rewritten: with `KMIP_UNREADABLE_ATTRIBUTES_KEEP` in the call, the connection or its profile, the attributes a typed response would put in `unread_attributes` are still where the server put them ([profiles](1)). It reads the message as `kmip_send_with` does until the payload: JSON or XML that is not KMIP (`the server's answer is not KMIP in JSON: ...`) fails here too, and over TTLV (`encoding` left at 0) the same request may be read ([diagnostics](2)), or `keep_unread_answer` keeps the answer in the error ([below](3)). The identifier check runs on a raw send too: a payload about another object than the request named is `KMIP_STATUS_INVALID_RESPONSE`, unless `identifier_check` is `KMIP_IDENTIFIER_CHECK_OFF` in the call or the connection ([options](4))."
-msgstr ""
+msgstr "`kmip_send_raw` 像 `kmip_send_with` 那样发送请求，并以条目形式给出响应的载荷，而库不会将其读取为结构。它用于服务器的响应遭到库拒绝时（`KMIP_STATUS_INVALID_RESPONSE`），以查看响应是什么。不会分离或改写任何内容：即使在调用、连接或其 profile 中使用了 `KMIP_UNREADABLE_ATTRIBUTES_KEEP`，类型化的响应会放入 `unread_attributes` 的那些属性，仍在服务器放置它们的位置（[profile](1)）。在载荷之前，它读取消息的方式与 `kmip_send_with` 相同：不是 KMIP 的 JSON 或 XML（`the server's answer is not KMIP in JSON: ...`）在这里也会失败；使用 TTLV 时（`encoding` 保持为 0），可能可以读取同一个请求的响应（[诊断](2)），或由 `keep_unread_answer` 在错误中保留响应（[见下文](3)）。原始发送也会进行标识符检查：如果载荷涉及的对象与请求所指明的不同，则为 `KMIP_STATUS_INVALID_RESPONSE`，除非调用或连接中的 `identifier_check` 为 `KMIP_IDENTIFIER_CHECK_OFF`（[选项](4)）。"
 
 #: docs/c/diagnostics.md
 msgid "`kmip_item_describe` gives any item as the same text a trace has, secrets hidden, one item per line (a line break in a text is written `\\n`, [diagnostics](1)); `kmip_item_encode` gives it in TTLV, JSON or XML with everything in it ([items and the three encodings](2)). The item is the caller's, to free with `kmip_item_free`; it is a *Response Payload* with no fields if the server sent no payload."
-msgstr ""
+msgstr "`kmip_item_describe` 以与跟踪相同的文本给出任何条目，隐藏机密信息，每行一个条目（文本中的换行写为 `\\n`，[诊断](1)）；`kmip_item_encode` 以 TTLV、JSON 或 XML 给出它，包括其中的一切（[条目和三种编码](2)）。该条目归调用方所有，用 `kmip_item_free` 释放；如果服务器没有发送载荷，它是没有字段的 *Response Payload*。"
 
 #: docs/c/diagnostics.md
 msgid "Through an asynchronous pool, `kmip_async_send_raw` does the same without waiting, with the same guarantee: the completion's `response` is the payload, a `const kmip_item *` lent for the call, with nothing set apart whatever `unreadable_attributes` says; `kmip_item_clone` keeps it."
-msgstr ""
+msgstr "通过异步连接池时，`kmip_async_send_raw` 不等待地做同样的事，并具有同样的保证：完成函数的 `response` 就是载荷，即在该次调用期间借出的 `const kmip_item *`，无论 `unreadable_attributes` 如何设置都不会分离任何内容；用 `kmip_item_clone` 保留它。"
 
 #: docs/c/diagnostics.md
 msgid "An answer that cannot be read at all"
-msgstr ""
+msgstr "完全无法读取的响应"
 
 #: docs/c/diagnostics.md
 msgid "TTLV that is not valid, or JSON or XML that is not KMIP, gives no item: the trace has only the failure, and a raw send fails the same way. Tell the connection (`kmip_options.keep_unread_answer`) or the call (`kmip_call.keep_unread_answer`) how many bytes to keep, and read them from the error: `kmip_error_unread_answer` (the bytes as they arrived), `kmip_error_unread_answer_length` (the whole answer), `kmip_error_unread_answer_encoding`, and `kmip_error_unread_answer_text` (text, TTLV in hexadecimal, with a last line `[truncated: 12 of 93 bytes kept]` when only the start was kept). The example and the values are in [errors](1) and [options](2)."
-msgstr ""
+msgstr "无效的 TTLV，或不是 KMIP 的 JSON 或 XML，不会给出条目：跟踪中只有该失败，原始发送也以同样的方式失败。请告知连接（`kmip_options.keep_unread_answer`）或调用（`kmip_call.keep_unread_answer`）要保留多少字节，并从错误中读取：`kmip_error_unread_answer`（到达时的字节）、`kmip_error_unread_answer_length`（整个响应的长度）、`kmip_error_unread_answer_encoding`，以及 `kmip_error_unread_answer_text`（文本，TTLV 为十六进制；只保留了开头时，最后还有一行 `[truncated: 12 of 93 bytes kept]`）。示例和各值见[错误](1)和[选项](2)。"
 
 #: docs/c/diagnostics.md
 msgid "It is off by default: the answer can hold keys and passwords, and neither the message, the hint nor the trace shows it. Keep it while diagnosing, and do not write it to a log others read."
-msgstr ""
+msgstr "它默认关闭：响应可能含有密钥和密码，而消息、提示和跟踪都不会显示它。请在诊断期间保留它，不要把它写入其他人会阅读的日志。"
 
 #: docs/c/diagnostics.md
 msgid "Names for numbers"
-msgstr ""
+msgstr "数字的名称"
 
 #: docs/c/diagnostics.md
 msgid "A field of a response is a number. These functions give the text KMIP has for it; each returns text that is the library's and lasts as long as the program, or null for a number it does not know (a vendor's, or one of a newer KMIP)."
-msgstr ""
+msgstr "响应的字段是一个数字。以下函数给出 KMIP 为它规定的文本；每个都返回归库所有、与程序存在时间相同的文本，对于不认识的数字（厂商的，或更新的 KMIP 的）则返回空指针。"
 
 #: docs/c/diagnostics.md
 msgid "The name of a value of the enumeration that the field with that tag holds."
-msgstr ""
+msgstr "带有该标签的字段所含枚举的某个值的名称。"
 
 #: docs/c/diagnostics.md
 msgid "`kmip_value_name(KMIP_TAG_STATE, 2)` is `\"Active\"`"
-msgstr ""
+msgstr "`kmip_value_name(KMIP_TAG_STATE, 2)` 为 `\"Active\"`"
 
 #: docs/c/diagnostics.md
 msgid "The name of an operation: the tag says which enumeration."
-msgstr ""
+msgstr "操作的名称：由标签说明是哪个枚举。"
 
 #: docs/c/diagnostics.md
 msgid "The name of a tag."
-msgstr ""
+msgstr "标签的名称。"
 
 #: docs/c/diagnostics.md
 msgid "The name of a status of the library."
-msgstr ""
+msgstr "库的状态的名称。"
 
 #: docs/c/diagnostics.md
 msgid "A KMIP version (`kmip_client_version`, `KMIP_VERSION_*`, `kmip_item_get_protocol_version`) as people write it; also one the library does not speak."
-msgstr ""
+msgstr "KMIP 版本（`kmip_client_version`、`KMIP_VERSION_*`、`kmip_item_get_protocol_version`），按人们的写法；也包括库不支持的版本。"
 
 #: docs/c/diagnostics.md
 msgid "The bits of a mask, by name; a bit KMIP does not define is written as its number. The text is the caller's, to free with `kmip_string_free`."
-msgstr ""
+msgstr "掩码的各个位，按名称；KMIP 没有定义的位写成其数字。该文本归调用方所有，用 `kmip_string_free` 释放。"
 
 #: docs/c/diagnostics.md
 msgid "Whether a KMIP version defines a tag."
-msgstr ""
+msgstr "某个 KMIP 版本是否定义了某个标签。"
 
 #: docs/c/diagnostics.md
 msgid "`false` for `KMIP_TAG_PROTECTION_STORAGE_MASK` and `KMIP_VERSION_2_0`"
-msgstr ""
+msgstr "对于 `KMIP_TAG_PROTECTION_STORAGE_MASK` 和 `KMIP_VERSION_2_0` 为 `false`"
 
 #: docs/c/diagnostics.md
 msgid "The library can say what it does, as lines of text: connections opened and closed, pools, profiles, listeners, each request and response in short, each message without its secrets. They are off by default, and cost nothing then. Two ways turn them on."
-msgstr ""
+msgstr "库可以用文本行说明它所做的事：打开和关闭的连接、连接池、profile、监听器、每个请求和响应的概要，以及不含机密信息的每条消息。它们默认关闭，这时没有任何开销。有两种开启方式。"
 
 #: docs/c/diagnostics.md
 msgid "**Without touching the program**, from the environment, which the library reads once, when it is first used:"
-msgstr ""
+msgstr "**不改动程序**，通过环境，库在首次使用时读取一次："
 
 #: docs/c/diagnostics.md
 msgid "The level is `off`, `error`, `warn`, `info`, `debug` or `trace`, in any case. A value that is not one leaves the logs off and says so in one line on the standard error. The file is appended to, never truncated, and made readable by its owner only (mode 0600 on Unix); if it cannot be opened, the lines go to the standard error, and one line says why. `kmip_abi_version` and `kmip_library_version` do not read the environment; every other function does, the first time."
-msgstr ""
+msgstr "级别为 `off`、`error`、`warn`、`info`、`debug` 或 `trace`，不区分大小写。如果值不是其中之一，日志保持关闭，并在标准错误上用一行说明这一点。文件以追加方式写入，绝不截断，并设为只有其所有者可以读取（在 Unix 上为 0600 模式）；如果无法打开，各行写到标准错误，并用一行说明原因。`kmip_abi_version` 和 `kmip_library_version` 不读取环境；其他每个函数在第一次使用时都会读取。"
 
 #: docs/c/diagnostics.md
 msgid "**From the program**, with `kmip_log_set`: the level (`KMIP_LOG_OFF` to `KMIP_LOG_TRACE`), and a `kmip_log_function` that receives each line, or null for the standard error. What the program says wins over the environment, and if `kmip_log_set` is called before anything else the environment is not read: its file is not opened. `kmip_log_level` says the level in force."
-msgstr ""
+msgstr "**在程序中**，使用 `kmip_log_set`：给出级别（`KMIP_LOG_OFF` 到 `KMIP_LOG_TRACE`），以及得到每一行的 `kmip_log_function`，或表示标准错误的空指针。程序所指定的内容优先于环境；如果在其他一切之前调用 `kmip_log_set`，则不会读取环境：不会打开其文件。`kmip_log_level` 说明当前有效的级别。"
 
 #: docs/c/diagnostics.md
 msgid "The rules of the function: it is called from any thread, also from several at once, so what it writes to is protected; it must return; its texts are lent for the call only. A line the function itself makes the library write is dropped, not sent back to it. `kmip_log_set` does not call it: its first line is of what the library does next."
-msgstr ""
+msgstr "该函数的规则：它可能从任何线程调用，也可能同时从多个线程调用，因此要保护它所写入的内容；它必须返回；它的文本只在该次调用期间借出。由该函数自身引起库写出的行会丢弃，不会送回给它。`kmip_log_set` 不会调用它：它的第一行涉及库接下来所做的事。"
 
 #: docs/c/diagnostics.md
 msgid "**When `context` can be freed:**"
-msgstr ""
+msgstr "**何时可以释放 `context`：**"
 
 #: docs/c/diagnostics.md
 msgid "`kmip_log_set` is called"
-msgstr ""
+msgstr "调用 `kmip_log_set`"
 
 #: docs/c/diagnostics.md
 msgid "What it waits for"
-msgstr ""
+msgstr "它等待什么"
 
 #: docs/c/diagnostics.md
 msgid "The `context` given before"
-msgstr ""
+msgstr "之前给出的 `context`"
 
 #: docs/c/diagnostics.md
 msgid "From outside the function"
-msgstr ""
+msgstr "从该函数外部"
 
 #: docs/c/diagnostics.md
 msgid "The calls of the functions it replaces, and of those replaced from inside. Never those of the function it sets."
-msgstr ""
+msgstr "它所替换的函数的各次调用，以及从内部被替换的函数的各次调用。绝不等待它所设置的函数的调用。"
 
 #: docs/c/diagnostics.md
 msgid "Can be freed when it returns."
-msgstr ""
+msgstr "可以在它返回时释放。"
 
 #: docs/c/diagnostics.md
 msgid "From inside the function, by one thread or by several at once"
-msgstr ""
+msgstr "从该函数内部，由一个线程或同时由多个线程"
 
 #: docs/c/diagnostics.md
 msgid "Is not given to a new call, but calls of other threads, and this one, may still be using it: it can be freed once a later `kmip_log_set`, called from outside, returns."
-msgstr ""
+msgstr "不会交给新的调用，但其他线程的调用以及这次调用可能仍在使用它：之后从外部调用的 `kmip_log_set` 返回后，才可以释放它。"
 
 #: docs/c/diagnostics.md
 msgid "As it waits for calls of the function, do not call it holding a lock the function takes."
-msgstr ""
+msgstr "由于它会等待该函数的调用，请不要在持有该函数所要取得的锁时调用它。"
 
 #: docs/c/diagnostics.md
 msgid "Nothing: the default."
-msgstr ""
+msgstr "没有：默认值。"
 
 #: docs/c/diagnostics.md
 msgid "The targets, and what each level writes, are the same in every language ([the library's logs](1)). Every line starts with `conn=N call=M`: the connection and the call it is about, so that the lines of one request can be told from those of another on a pool. A line never carries a secret: keys, passwords, plaintext and ciphertext are left out, as in a trace. It does carry host names, identifiers of objects and names: the logs are for developing and diagnosing a program, and one in production leaves them off or at `KMIP_LOG_ERROR`."
-msgstr ""
+msgstr "各目标以及每个级别所写的内容，在每种语言中都相同（[库的日志](1)）。每一行都以 `conn=N call=M` 开头：即它所涉及的连接和调用，这样在连接池上可以把一个请求的各行与另一个的区分开。任何一行都绝不带有机密信息：与跟踪一样，会略去密钥、密码、明文和密文。它确实带有主机名、对象的标识符和名称：日志用于开发和诊断程序，生产环境中的程序应使其保持关闭或为 `KMIP_LOG_ERROR`。"
 
 #: docs/c/diagnostics.md
 msgid "A trace and the logs are two things. A trace is the program's, for one client, as events it can read field by field; the logs are the library's, for all of it, as lines for a person. `tests/c/logs.c` checks the logs from C, from the environment and from code, from several threads, at each level, and that no secret reaches them; `tests/logs.rs`, the rules above."
-msgstr ""
+msgstr "跟踪和日志是两回事。跟踪属于程序，针对一个客户端，是程序可以逐个字段读取的事件；日志属于库，针对库的全部内容，是供人阅读的行。`tests/c/logs.c` 从 C 检查日志，包括通过环境和代码开启、从多个线程、在每个级别上，以及没有任何机密信息进入日志；`tests/logs.rs` 检查上述规则。"
 
 #: docs/c/diagnostics.md
 msgid "Which library is loaded"
-msgstr ""
+msgstr "加载的是哪个库"
 
 #: docs/c/diagnostics.md
 msgid "`kmip_library_version()` is the version of the library the program runs with (`\"1.5.1\"`), and `kmip_abi_version()` the number of its binary interface (`2`). The header has no version of its own; it has the ABI it describes, `KMIP_ABI_VERSION`. A program that compares the two at start finds a library it cannot use before its first call ([the ABI](1), [stability](2)). `kmip_openssl_version()` (from 1.1.0 on) is the OpenSSL it runs with, as OpenSSL names itself (`\"OpenSSL 3.5.5 27 Jan 2026\"`): the system's or the one built in, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](3))."
-msgstr ""
+msgstr "`kmip_library_version()` 是程序运行时所用的库的版本（`\"1.5.1\"`），`kmip_abi_version()` 是其二进制接口的编号（`2`）。头文件没有自己的版本；它具有自己所描述的 ABI，即 `KMIP_ABI_VERSION`。在启动时比较两者的程序，可以在第一次调用之前发现无法使用的库（[ABI](1)、[稳定性](2)）。`kmip_openssl_version()`（自 1.1.0 起）是它运行时所用的 OpenSSL，使用 OpenSSL 自己的名称（`\"OpenSSL 3.5.5 27 Jan 2026\"`）：系统的或内置的，用于得知 OpenSSL 的某个安全公告是否涉及该程序（[OpenSSL](3)）。"
 
 #: docs/c/diagnostics.md
 msgid "From 1.5.0 on, `kmip_copy_fips_state()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module. Each place may be null; the two texts are freed with `kmip_string_free`."
-msgstr ""
+msgstr "自 1.5.0 起，`kmip_copy_fips_state()` 会询问库运行时所用的 OpenSSL：用于程序启动时的日志，或在没有该模块时拒绝启动。每个位置都可以为空指针；两个文本用 `kmip_string_free` 释放。"
 
 #: docs/c/telemetry.md
 msgid "Metrics and traces in C"
-msgstr ""
+msgstr "C 中的指标和跟踪"
 
 #: docs/c/telemetry.md
 msgid "The library gives the events of the trace. From 1.4.0 on, an optional [adapter](1) turns them into OpenTelemetry metrics and spans. A program that uses another metrics library (Prometheus' client, its own counters) hands them to it."
-msgstr ""
+msgstr "库给出跟踪的各事件。自 1.4.0 起，可选的[适配器](1)把它们转换为 OpenTelemetry 的指标和 span。使用其他指标库（Prometheus 的客户端、自己的计数器）的程序自行把它们交给该库。"
 
 #: docs/c/telemetry.md
 msgid "The trace function ([diagnostics](1)) is told, besides the exchanges:"
-msgstr ""
+msgstr "除各次交互之外，跟踪函数（[诊断](1)）还会得知："
 
 #: docs/c/telemetry.md
 msgid "`KMIP_EVENT_CALL`, once per call when it ends: `operation` (`Create`, `Get`, `Batch`), `duration_us` (the whole call, retries and waits included), `error_kind` (a `KMIP_STATUS_*`, 0 if it succeeded) and `result_reason` (the server's *Result Reason* as text, or null);"
-msgstr ""
+msgstr "`KMIP_EVENT_CALL`，每次调用在结束时一次：`operation`（`Create`、`Get`、`Batch`）、`duration_us`（整个调用，包括重试和等待）、`error_kind`（一个 `KMIP_STATUS_*`，成功时为 0）和 `result_reason`（文本形式的服务器 *Result Reason*，或空指针）；"
 
 #: docs/c/telemetry.md
 msgid "`KMIP_EVENT_POOL_WAITED`, when a call waited for a connection of a pool that had all of them in use: `duration_us` is how long."
-msgstr ""
+msgstr "`KMIP_EVENT_POOL_WAITED`，当调用因连接池的全部连接都在使用中而等待连接时：`duration_us` 为等待的时间。"
 
 #: docs/c/telemetry.md
 msgid "The texts live only during the call of the trace function: a program that keeps one as a label copies it. The function is called by every thread that uses a client of the pool, perhaps at once: what it counts is guarded by a lock."
-msgstr ""
+msgstr "各文本只在跟踪函数的调用期间存在：要把文本保留为标签的程序需复制它。使用该连接池的客户端的每个线程都会调用该函数，可能同时调用：它所计数的内容要用锁保护。"
 
 #: docs/c/telemetry.md
 msgid "`kmip_pool_in_use(pool)` says how many connections the pool has lent and not had back, `kmip_pool_idle(pool)` how many are open and unused, and `kmip_pool_size(pool)` the most it opens. `kmip_async_pool_in_use`, `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an asynchronous pool. A program reads them when its metrics are collected."
-msgstr ""
+msgstr "`kmip_pool_in_use(pool)` 说明连接池借出而尚未收回的连接数，`kmip_pool_idle(pool)` 说明已打开而没有使用的连接数，`kmip_pool_size(pool)` 说明它最多打开的连接数。对于异步连接池，同样的函数为 `kmip_async_pool_in_use`、`kmip_async_pool_idle` 和 `kmip_async_pool_size`。程序在收集其指标时读取它们。"
 
 #: docs/c/telemetry.md
 msgid "OpenTelemetry has no library for C, so the adapter uses the one for C++, [opentelemetry-cpp](1), 1.12 or later. It is a header that has its own source, `kmipkit_otel.h`, beside `kmipkit.h`. The library does not depend on it: a program that does not include it needs nothing."
-msgstr ""
+msgstr "OpenTelemetry 没有用于 C 的库，因此该适配器使用用于 C++ 的库，即 [opentelemetry-cpp](1)，1.12 或更高版本。它是一个自带源代码的头文件 `kmipkit_otel.h`，位于 `kmipkit.h` 旁边。库不依赖它：不包含它的程序不需要任何额外内容。"
 
 #: docs/c/telemetry.md
 msgid "A program in C includes the header as any other, and has one file of C++ (C++17 or later) that compiles the source and is linked with opentelemetry-cpp:"
-msgstr ""
+msgstr "C 程序像包含其他头文件一样包含它，并有一个 C++ 文件（C++17 或更高版本）来编译该源代码，并与 opentelemetry-cpp 链接："
 
 #: docs/c/telemetry.md
 msgid "Then, in C:"
-msgstr ""
+msgstr "然后，在 C 中："
 
 #: docs/c/telemetry.md
 msgid "`kmip_otel_new` uses the global meter and tracer providers. Free what it returns with `kmip_otel_free`, after the clients and pools that have it. Its meter and its tracer are named `kmipkit`, with the version of the library."
-msgstr ""
+msgstr "`kmip_otel_new` 使用全局的 meter provider 和 tracer provider。请在具有它的各客户端和连接池之后，用 `kmip_otel_free` 释放它所返回的内容。它的 meter 和 tracer 名为 `kmipkit`，带有库的版本。"
 
 #: docs/c/telemetry.md
 msgid "`kmip_otel_new_with(meters, tracers)` uses the providers given, for a program that does not install them for everybody. They are objects of C++: the file of C++ that makes them gives the address of its `nostd::shared_ptr<metrics::MeterProvider>` and of its `nostd::shared_ptr<trace::TracerProvider>`, which are read during the call only. `NULL` is the global one. From 1.5.0 on."
-msgstr ""
+msgstr "`kmip_otel_new_with(meters, tracers)` 使用所给的 provider，用于没有把它们设为全局的程序。它们是 C++ 的对象：创建它们的 C++ 文件给出其 `nostd::shared_ptr<metrics::MeterProvider>` 和 `nostd::shared_ptr<trace::TracerProvider>` 的地址，只在该次调用期间读取。`NULL` 表示全局的。自 1.5.0 起。"
 
 #: docs/c/telemetry.md
 msgid "To log the trace as well, call `kmip_otel_trace(telemetry, event)` from a trace function of your own."
-msgstr ""
+msgstr "如果还要把跟踪记入日志，请在你自己的跟踪函数中调用 `kmip_otel_trace(telemetry, event)`。"
 
 #: docs/c/telemetry.md
 msgid "`kmip_otel_observe_pool` and `kmip_otel_observe_async_pool` report the connections of a pool until what they return is freed with `kmip_otel_observation_free`. Free it before the pool. A pool is reported once: observed again, under its last name. The SDK of opentelemetry-cpp goes on exporting the last numbers of a pool that is not observed any more."
-msgstr ""
+msgstr "`kmip_otel_observe_pool` 和 `kmip_otel_observe_async_pool` 报告连接池的连接，直到用 `kmip_otel_observation_free` 释放它们所返回的内容。请在释放连接池之前释放它。每个连接池只报告一次：再次观察时，使用最后给出的名称。对于不再观察的连接池，opentelemetry-cpp 的 SDK 会继续导出其最后的数字。"
 
 #: docs/c/telemetry.md
 msgid "opentelemetry-cpp has no way for a library to ask for the buckets of a histogram, and its own are for milliseconds. Give the two histograms buckets in seconds with a view, as [`sdk.cpp`](1) does."
-msgstr ""
+msgstr "opentelemetry-cpp 没有提供让库指定直方图分桶的方式，而它自己的分桶针对毫秒。请像 [`sdk.cpp`](1) 那样，用 view 为两个直方图给出以秒为单位的分桶。"
 
 #: docs/c/telemetry.md
 msgid "The span of a call has as its parent the span that is active where the call is made. A call of a client, also one of a pool, has it with nothing more to do."
-msgstr ""
+msgstr "调用的 span 以进行调用之处的活动 span 作为其父 span。客户端的调用，包括连接池的客户端，不需要再做任何事就具有它。"
 
 #: docs/c/telemetry.md
 msgid "A request of an asynchronous pool is told in the thread of the pool. For its span to have a parent, send it with `kmip_otel_call`, which takes the active context along (from 1.4.0 on):"
-msgstr ""
+msgstr "异步连接池的请求在连接池的线程中得到报告。要使其 span 具有父 span，请用 `kmip_otel_call` 发送它，它会一并带上活动的上下文（自 1.4.0 起）："
 
 #: docs/c/telemetry.md
 msgid "`on_answer` is called with `work->answer` as the library would call it, with that context active, so a request made there has the same parent. For a batch, use `kmip_otel_batch_call` and `kmip_otel_batch_completion`. What `kmip_otel_call` returns is also the `user` for `kmip_async_pool_cancel`. A request cancelled under way is measured too, with `error.type` `CANCELLED`."
-msgstr ""
+msgstr "与库的调用方式相同，会以 `work->answer` 调用 `on_answer`，并且该上下文处于活动状态，因此在那里发出的请求具有相同的父 span。对于批处理，请使用 `kmip_otel_batch_call` 和 `kmip_otel_batch_completion`。`kmip_otel_call` 所返回的内容也是用于 `kmip_async_pool_cancel` 的 `user`。在进行中取消的请求也会计量，其 `error.type` 为 `CANCELLED`。"
 
 #: docs/c/telemetry.md
 msgid "A program with a tracing library of its own does the same with `call_user`, the last field of `kmip_event`: it is the `user` given with the completion function of the request the event is of."
-msgstr ""
+msgstr "有自己的跟踪库的程序，用 `kmip_event` 的最后一个字段 `call_user` 做同样的事：它就是随该事件所属请求的完成函数给出的 `user`。"
 
 #: docs/c/telemetry.md
 msgid "[`examples/otel`](1) has it all, with exporters that print."
-msgstr ""
+msgstr "[`examples/otel`](1) 含有全部内容，使用进行输出的导出器。"
 
 #: docs/c/telemetry.md
 msgid "Without OpenTelemetry, [`telemetry.c`](1) counts the calls, the failures and the time from the events of a pool, and prints the connections in use:"
-msgstr ""
+msgstr "没有 OpenTelemetry 时，[`telemetry.c`](1) 根据连接池的事件统计调用次数、失败次数和时间，并输出使用中的连接："
 
 #: docs/c/telemetry.md
 msgid "Each call is a line such as `Get took 812 us, failed (status 7, Item Not Found)`; the numbers depend on the server."
-msgstr ""
+msgstr "每次调用都是类似 `Get took 812 us, failed (status 7, Item Not Found)` 的一行；数字取决于服务器。"
 
 #: docs/c/post-quantum.md
 msgid "Post-quantum keys in C"
-msgstr ""
+msgstr "C 中的后量子密钥"
 
 #: docs/c/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `kmip_create_key_pair_request_set_algorithm` is not used:"
@@ -7093,15 +7091,15 @@ msgstr "[`post_quantum.c`](1) 完成全部内容，直到由一方加密、另�
 
 #: docs/c/jwt.md
 msgid "Signing JSON Web Tokens in C"
-msgstr ""
+msgstr "在 C 中为 JSON Web Token 签名"
 
 #: docs/c/jwt.md
 msgid "A `kmip_jws_key` is the public key, read once with one *Get* by `kmip_jws_key_read`. `kmip_jws_key_algorithm`, `kmip_jws_key_kid` and `kmip_jws_key_jwk` give the texts of the header and of the JWK, which live as long as the key:"
-msgstr ""
+msgstr "`kmip_jws_key` 是公钥，由 `kmip_jws_key_read` 用一次 *Get* 读取一次。`kmip_jws_key_algorithm`、`kmip_jws_key_kid` 和 `kmip_jws_key_jwk` 给出头部和 JWK 的文本，它们与该密钥对象存在的时间相同："
 
 #: docs/c/jwt.md
 msgid "A key does not change, and many threads use one at once, each with its own client. `kmip_jws_key_free` is called once, when nobody uses it."
-msgstr ""
+msgstr "密钥对象不会改变，多个线程可以同时使用同一个，各使用自己的客户端。在没有任何内容使用它时，调用一次 `kmip_jws_key_free`。"
 
 #: docs/c/jwt.md
 msgid "`kmip_jws_key_sign` takes what JWS signs, `base64url(header) + \".\" + base64url(claims)`, and the *Unique Identifier* of the private key. The answer is the third part of the token, before base64url:"
@@ -7109,119 +7107,119 @@ msgstr "`kmip_jws_key_sign` 接收 JWS 所签名的内容 `base64url(header) + \
 
 #: docs/c/jwt.md
 msgid "Free the signature with `kmip_buffer_free`."
-msgstr ""
+msgstr "用 `kmip_buffer_free` 释放签名。"
 
 #: docs/c/jwt.md
 msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published. `kmip_jws_jwk_set` takes them as an array:"
-msgstr ""
+msgstr "程序在 `/.well-known/jwks.json` 上给出的响应：用来签名的密钥，以及仍在公布或已经公布的其他密钥。`kmip_jws_jwk_set` 以数组形式接受它们："
 
 #: docs/c/jwt.md
 msgid "What can fail"
-msgstr ""
+msgstr "什么可能失败"
 
 #: docs/c/jwt.md
 msgid "An argument is missing, or one of the keys of the set is null. Nothing was sent"
-msgstr ""
+msgstr "缺少某个参数，或集合中的某个密钥为空指针。没有发送任何内容"
 
 #: docs/c/jwt.md
 msgid "`kmip_jws_key_read`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. `kmip_jws_key_sign`: OpenSSL could not check the signature here, and it is not given"
-msgstr ""
+msgstr "`kmip_jws_key_read`：它不是公钥，JOSE 没有适用于它的算法，它不属于所要求的算法，或它是不足 2048 位的 RSA 密钥。`kmip_jws_key_sign`：OpenSSL 无法在此处检查签名，因此不会给出签名"
 
 #: docs/c/jwt.md
 msgid "`kmip_jws_key_sign`: the signature is not right for this public key. The private key is of another pair, or the server signs in another way. It is not given"
-msgstr ""
+msgstr "`kmip_jws_key_sign`：签名与该公钥不符。私钥属于另一个密钥对，或服务器以另一种方式签名。不会给出签名"
 
 #: docs/c/jwt.md
 msgid "The *Get* or the *Sign* failed ([errors](1))"
-msgstr ""
+msgstr "*Get* 或 *Sign* 失败（[错误](1)）"
 
 #: docs/c/jwt.md
 msgid "[`jwt.c`](1) writes the tokens, with their base64url, and changes the key."
-msgstr ""
+msgstr "[`jwt.c`](1) 写出令牌，包括其 base64url，并更换密钥。"
 
 #: docs/c/platform-keys.md
 msgid "A key of the KMS for a TLS library, in C"
-msgstr ""
+msgstr "用于 TLS 库的 KMS 密钥（C）"
 
 #: docs/c/platform-keys.md
 msgid "With OpenSSL"
-msgstr ""
+msgstr "使用 OpenSSL"
 
 #: docs/c/platform-keys.md
 msgid "**Do not write code for it.** OpenSSL takes no callback for a key: it wants a *provider*, and there is one that uses the PKCS#11 module of KMIPKit. Then `SSL_CTX_use_PrivateKey` gets a key from an address: [OpenSSL, and what uses it](1)."
-msgstr ""
+msgstr "**不要为它编写代码。** OpenSSL 不接受用于密钥的回调：它需要 *provider*，并且已有一个使用 KMIPKit 的 PKCS#11 模块的 provider。这样 `SSL_CTX_use_PrivateKey` 就从一个地址取得密钥：[OpenSSL，以及使用它的程序](1)。"
 
 #: docs/c/platform-keys.md
 msgid "Library"
-msgstr ""
+msgstr "库"
 
 #: docs/c/platform-keys.md
 msgid "Where the callback goes"
-msgstr ""
+msgstr "回调放在哪里"
 
 #: docs/c/platform-keys.md
 msgid "GnuTLS"
-msgstr ""
+msgstr "GnuTLS"
 
 #: docs/c/platform-keys.md
 msgid "The message or the digest, as its flags say"
-msgstr ""
+msgstr "消息或摘要，由其标志说明"
 
 #: docs/c/platform-keys.md
 msgid "Mbed TLS 3"
-msgstr ""
+msgstr "Mbed TLS 3"
 
 #: docs/c/platform-keys.md
 msgid "`mbedtls_pk_setup_rsa_alt`, or the asynchronous private key of the TLS module"
-msgstr ""
+msgstr "`mbedtls_pk_setup_rsa_alt`，或 TLS 模块的异步私钥"
 
 #: docs/c/platform-keys.md
 msgid "The digest"
-msgstr ""
+msgstr "摘要"
 
 #: docs/c/platform-keys.md
 msgid "BoringSSL, AWS-LC"
-msgstr ""
+msgstr "BoringSSL、AWS-LC"
 
 #: docs/c/platform-keys.md
 msgid "The message"
-msgstr ""
+msgstr "消息"
 
 #: docs/c/platform-keys.md
 msgid "s2n-tls"
-msgstr ""
+msgstr "s2n-tls"
 
 #: docs/c/platform-keys.md
 msgid "The callback is `kmip_signing_key_sign`, with a client of the pool. The key is read once, when the program starts:"
-msgstr ""
+msgstr "回调就是 `kmip_signing_key_sign`，使用连接池的一个客户端。密钥在程序启动时读取一次："
 
 #: docs/c/platform-keys.md
 msgid "And for each signature:"
-msgstr ""
+msgstr "对于每个签名："
 
 #: docs/c/platform-keys.md
 msgid "Give `true` in place of `false` if the library gives the digest. Free the signature with `kmip_buffer_free`. Many threads use one `kmip_signing_key` at once, each with its own client; it is freed once, when nobody uses it."
-msgstr ""
+msgstr "如果该库给出的是摘要，请用 `true` 代替 `false`。用 `kmip_buffer_free` 释放签名。多个线程可以同时使用同一个 `kmip_signing_key`，各使用自己的客户端；在没有任何内容使用它时释放一次。"
 
 #: docs/c/platform-keys.md
 msgid "Besides the errors of any call, there are [two](1): `KMIP_STATUS_CONFIGURATION` for a key, a hash or a padding that cannot be used (nothing was sent) or a signature that OpenSSL could not check here, and `KMIP_STATUS_INVALID_RESPONSE` for one that is not of the public key. Neither signature is given."
-msgstr ""
+msgstr "除任何调用的错误之外，还有[两个](1)：`KMIP_STATUS_CONFIGURATION`，表示无法使用的密钥、哈希或填充（没有发送任何内容），或 OpenSSL 无法在此处检查的签名；以及 `KMIP_STATUS_INVALID_RESPONSE`，表示不属于该公钥的签名。两种情况都不会给出签名。"
 
 #: docs/c/platform-keys.md
 msgid "`kmip_buffer_free` erases the plaintext and frees it."
-msgstr ""
+msgstr "`kmip_buffer_free` 会擦除明文并释放它。"
 
 #: docs/c/platform-keys.md
 msgid "[`signing_key.c`](1) has the callback with its pool, whole, and joined to no library: it prints a signature."
-msgstr ""
+msgstr "[`signing_key.c`](1) 含有完整的回调及其连接池，没有与任何库连接：它输出一个签名。"
 
 #: docs/c/platform-keys.md
 msgid "[`tls_key.c`](1), from 1.4.0 on, is a TLS 1.3 and 1.2 server on it, with the `SSL_PRIVATE_KEY_METHOD` of BoringSSL and AWS-LC, for an EC or an RSA key. It prints the line of [the page for every language](2), and it is run with BoringSSL on Windows and macOS in every change. The others of the table are not in the tests of the project. How to build it is in the [README of the examples](3)."
-msgstr ""
+msgstr "[`tls_key.c`](1)（自 1.4.0 起）是基于它的 TLS 1.3 和 1.2 服务器，使用 BoringSSL 和 AWS-LC 的 `SSL_PRIVATE_KEY_METHOD`，适用于 EC 或 RSA 密钥。它输出[适用于每种语言的页面](2)中的那一行，并在每次更改时使用 BoringSSL 在 Windows 和 macOS 上运行。表中的其他库不在项目的测试中。如何构建它，见[示例的 README](3)。"
 
 #: docs/c/byok.md
 msgid "Taking a key of the KMS to a cloud, in C"
-msgstr ""
+msgstr "把 KMS 的密钥带到云中（C）"
 
 #: docs/c/byok.md
 msgid "`kmip_byok_wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
@@ -7229,15 +7227,15 @@ msgstr "`kmip_byok_wrap` 接收密钥在 KMS 中的标识符以及云平台所�
 
 #: docs/c/byok.md
 msgid "The `kid` of the key exchange key, with its version"
-msgstr ""
+msgstr "密钥交换密钥的 `kid`，包括其版本"
 
 #: docs/c/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`"
-msgstr ""
+msgstr "密钥传输数据块，用于 `az keyvault key import --byok-file`"
 
 #: docs/c/byok.md
 msgid "An argument is missing, or `kek_id` does not go with the cloud. Nothing was sent"
-msgstr ""
+msgstr "缺少某个参数，或 `kek_id` 与该云不相符。没有发送任何内容"
 
 #: docs/c/byok.md
 msgid "The KMS refused a step, which the message names. `kmip_error_hint` says what it lacks"
@@ -7245,51 +7243,51 @@ msgstr "KMS 拒绝了某个步骤，消息会指明是哪一步。`kmip_error_hi
 
 #: docs/c/byok.md
 msgid "After an error, read its message: the KMS makes one or two objects to wrap with, and if they could not be destroyed it names them ([errors](1))."
-msgstr ""
+msgstr "发生错误之后，请阅读它的消息：KMS 会创建一个或两个用于包装的对象，如果无法销毁它们，消息会指明它们（[错误](1)）。"
 
 #: docs/c/byok.md
 msgid "[`byok.c`](1) makes a key in the KMS and writes the file for AWS:"
-msgstr ""
+msgstr "[`byok.c`](1) 在 KMS 中创建一个密钥，并为 AWS 写出文件："
 
 #: docs/c/tape.md
 msgid "The keys of tapes, in C"
-msgstr ""
+msgstr "磁带的密钥（C）"
 
 #: docs/c/tape.md
 msgid "There are three functions. They ask nothing of the KMS: two of them add attributes to a list of yours, that of the request you send. To make the key:"
-msgstr ""
+msgstr "有三个函数。它们不向 KMS 请求任何内容：其中两个把属性加入你的列表，即你所发送的请求的列表。创建密钥："
 
 #: docs/c/tape.md
 msgid "**Look at the status before you send.** If one of the two functions fails, the list stays as it was: a key made with it would have no barcode, and a *Locate* with no attributes finds every key."
-msgstr ""
+msgstr "**请在发送之前查看状态。** 如果两个函数之一失败，列表会保持原样：用它创建的密钥会没有条形码，而没有属性的 *Locate* 会找到每个密钥。"
 
 #: docs/c/tape.md
 msgid "Adds the *Alternative Name* and the *Application Specific Information*"
-msgstr ""
+msgstr "加入 *Alternative Name* 和 *Application Specific Information*"
 
 #: docs/c/tape.md
 msgid "Adds only the second"
-msgstr ""
+msgstr "只加入第二个"
 
 #: docs/c/tape.md
 msgid "The text that the second has, to free with `kmip_string_free`: for a log, or for the table of tapes of the program"
-msgstr ""
+msgstr "第二个属性所含的文本，用 `kmip_string_free` 释放：用于日志或程序的磁带表"
 
 #: docs/c/tape.md
 msgid "`format` is one of `KMIP_TAPE_FORMAT_LTO`, `KMIP_TAPE_FORMAT_LTO4`, `KMIP_TAPE_FORMAT_LTO5`, `KMIP_TAPE_FORMAT_LTO6` and `KMIP_TAPE_FORMAT_LTO7` ([the formats](1)). There is no default: 0 is refused."
-msgstr ""
+msgstr "`format` 为 `KMIP_TAPE_FORMAT_LTO`、`KMIP_TAPE_FORMAT_LTO4`、`KMIP_TAPE_FORMAT_LTO5`、`KMIP_TAPE_FORMAT_LTO6` 和 `KMIP_TAPE_FORMAT_LTO7` 之一（[各格式](1)）。没有默认值：0 会遭到拒绝。"
 
 #: docs/c/tape.md
 msgid "A KAD is longer than its format allows, both are empty, the barcode is empty or null, or an argument is missing. The message says which. Nothing was sent"
-msgstr ""
+msgstr "某个 KAD 超过其格式所允许的长度，两者都为空，条形码为空或为空指针，或缺少某个参数。消息会说明是哪一种。没有发送任何内容"
 
 #: docs/c/tape.md
 msgid "[`tape.c`](1) makes the key of a tape and finds it:"
-msgstr ""
+msgstr "[`tape.c`](1) 创建磁带的密钥并查找它："
 
 #: docs/c/transfer.md
 msgid "Moving the keys of a server to another, in C"
-msgstr ""
+msgstr "把一台服务器的密钥转移到另一台（C）"
 
 #: docs/c/transfer.md
 msgid "`kmip_transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
@@ -7297,79 +7295,79 @@ msgstr "`kmip_transfer` 接受每台服务器的一个客户端、你为源选�
 
 #: docs/c/transfer.md
 msgid "`NULL` items: all the client can see"
-msgstr ""
+msgstr "`NULL` 条目：客户端能看到的全部对象"
 
 #: docs/c/transfer.md
 msgid "Only these objects, by their identifier in the source. A list of none moves none"
-msgstr ""
+msgstr "只转移这些对象，按其在源服务器中的标识符。没有任何条目的列表不转移任何对象"
 
 #: docs/c/transfer.md
 msgid "Of the report"
-msgstr ""
+msgstr "关于报告"
 
 #: docs/c/transfer.md
 msgid "Why it stopped before the end, or `NULL`. After a connection that was lost or a journal that could not be written, run it again. A source that gave in clear a key it was asked for wrapped, or that does not list all of its objects, stops it too"
-msgstr ""
+msgstr "它为什么在完成之前停止，或 `NULL`。在连接丢失或无法写入转移记录之后，请再次运行。如果源服务器对要求以包装形式给出的密钥给出了明文，或没有列出其全部对象，也会使它停止"
 
 #: docs/c/transfer.md
 msgid "Each object: `source_id`, `target_id`, `outcome`, `reason`, `way`, `material`, `lost`..."
-msgstr ""
+msgstr "每个对象：`source_id`、`target_id`、`outcome`、`reason`、`way`、`material`、`lost`……"
 
 #: docs/c/transfer.md
 msgid "`kmip_transfer_report_source` and `kmip_transfer_report_dry_run` give what the run was told."
-msgstr ""
+msgstr "`kmip_transfer_report_source` 和 `kmip_transfer_report_dry_run` 给出运行时所指定的内容。"
 
 #: docs/c/transfer.md
 msgid "Of each object, a `kmip_transferred_object`:"
-msgstr ""
+msgstr "每个对象为一个 `kmip_transferred_object`："
 
 #: docs/c/transfer.md
 msgid "The old identifier and the new one, `NULL` if it is not in the target"
-msgstr ""
+msgstr "旧的标识符和新的标识符，如果它不在目标服务器中则为 `NULL`"
 
 #: docs/c/transfer.md
 msgid "What it is, `NULL` if it is not known"
-msgstr ""
+msgstr "它是什么，不知道时为 `NULL`"
 
 #: docs/c/transfer.md
 msgid "`KMIP_TRANSFER_OUTCOME_MOVED`, `KMIP_TRANSFER_OUTCOME_ALREADY_THERE`, `KMIP_TRANSFER_OUTCOME_WOULD_MOVE` in a rehearsal, `KMIP_TRANSFER_OUTCOME_DIFFERS` or `KMIP_TRANSFER_OUTCOME_NOT_MOVED`"
-msgstr ""
+msgstr "`KMIP_TRANSFER_OUTCOME_MOVED`、`KMIP_TRANSFER_OUTCOME_ALREADY_THERE`、演练中的 `KMIP_TRANSFER_OUTCOME_WOULD_MOVE`、`KMIP_TRANSFER_OUTCOME_DIFFERS` 或 `KMIP_TRANSFER_OUTCOME_NOT_MOVED`"
 
 #: docs/c/transfer.md
 msgid "`KMIP_TRANSFER_WAY_IMPORT` or `KMIP_TRANSFER_WAY_REGISTER`; 0 if it did not get there"
-msgstr ""
+msgstr "`KMIP_TRANSFER_WAY_IMPORT` 或 `KMIP_TRANSFER_WAY_REGISTER`；没有到达那里时为 0"
 
 #: docs/c/transfer.md
 msgid "`KMIP_TRANSFER_MATERIAL_WRAPPED`, `KMIP_TRANSFER_MATERIAL_AS_STORED`, `KMIP_TRANSFER_MATERIAL_PUBLIC` or `KMIP_TRANSFER_MATERIAL_CLEAR`; 0 if it did not get there"
-msgstr ""
+msgstr "`KMIP_TRANSFER_MATERIAL_WRAPPED`、`KMIP_TRANSFER_MATERIAL_AS_STORED`、`KMIP_TRANSFER_MATERIAL_PUBLIC` 或 `KMIP_TRANSFER_MATERIAL_CLEAR`；没有到达那里时为 0"
 
 #: docs/c/transfer.md
 msgid "What they give is of the report: copy what you keep before `kmip_transfer_report_free`."
-msgstr ""
+msgstr "它们给出的内容归报告所有：请在 `kmip_transfer_report_free` 之前复制要保留的内容。"
 
 #: docs/c/transfer.md
 msgid "There is a report. Look at it: some object may not have been moved"
-msgstr ""
+msgstr "有一份报告。请查看它：可能有对象没有转移"
 
 #: docs/c/transfer.md
 msgid "An argument is missing, or both clients are the same one. Nothing was sent"
-msgstr ""
+msgstr "缺少某个参数，或两个客户端是同一个。没有发送任何内容"
 
 #: docs/c/transfer.md
 msgid "Neither client may be used by another thread meanwhile."
-msgstr ""
+msgstr "在此期间，任何其他线程都不得使用这两个客户端中的任何一个。"
 
 #: docs/c/transfer.md
 msgid "[`transfer.c`](1) rehearses and moves a key:"
-msgstr ""
+msgstr "[`transfer.c`](1) 演练并转移一个密钥："
 
 #: docs/c/request-hook.md
 msgid "Part of the [C guide](1). What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](2); this page is how it is written and given from C."
-msgstr ""
+msgstr "[C 指南](1)的一部分。请求钩子是什么、它看到什么以及它的规则，在每种语言中都相同，在 [request-hook.md](2) 中统一说明；本页说明在 C 中如何编写和给出它。"
 
 #: docs/c/request-hook.md
 msgid "**A building block, not where policies are written.** To allow only some algorithms, or to say how every key is made, write a policy file for [`kmipkit-agility`](1) ([in C](2)): it reads the file and gives the client its hook, `kmip_agility_hook`, with no code of yours. Write a hook yourself for what a policy does not cover: a rule of your own program, or a log of what it sends."
-msgstr ""
+msgstr "**它是一个构件，而不是编写策略的地方。** 如果只想允许某些算法，或规定如何创建每个密钥，请为 [`kmipkit-agility`](1) 编写策略文件（[在 C 中](2)）：它读取该文件，并为客户端给出其钩子 `kmip_agility_hook`，不需要你的任何代码。对于策略没有涵盖的内容，请自行编写钩子：你自己程序的规则，或它所发送内容的日志。"
 
 #: docs/c/request-hook.md
 msgid "A request hook is a `kmip_request_hook`:"

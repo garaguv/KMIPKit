@@ -3683,7 +3683,7 @@ msgstr "与已连接的服务器进行的整个 TLS 握手最多可以持续多�
 
 #: docs/go/settings.md
 msgid "0: 120 seconds, or `Timeout` if that is longer; none if that is off"
-msgstr ""
+msgstr "0：120 秒，如果 `Timeout` 更长则为它；如果它已关闭，则没有限制"
 
 #: docs/go/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `StatusTimeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond `Timeout` for each read and write. From 1.2.0 on."
@@ -4635,7 +4635,7 @@ msgstr "`ProbeObservation` 是[它查看的其他事项](1)：`Subject` 是该�
 
 #: docs/go/probe.md
 msgid "`ProbeObject` has the `UniqueIdentifier`, the `Name` and the `Kind` of the object, what the server answered to *Destroy* (`Destroyed`), and what `Remains` of it, in words in `RemainsText`:"
-msgstr ""
+msgstr "`ProbeObject` 含有对象的 `UniqueIdentifier`、`Name` 和 `Kind`，服务器对 *Destroy* 的响应（`Destroyed`），以及它还留下什么（`Remains`），`RemainsText` 中为相应的文字："
 
 #: docs/go/probe.md
 msgid "Whatever ends the run, its objects are destroyed before `Probe` returns. It can be asked at any moment: [the rule is that of every language](1)."
