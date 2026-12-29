@@ -178,7 +178,7 @@
 | padding | дополнение |
 | passphrase, password | парольная фраза, пароль |
 | payload | полезная нагрузка |
-| placeholder | заместитель |
+| placeholder (the *ID Placeholder*) | плейсхолдер |
 | plugin | плагин |
 | pod | под |
 | policy | политика |
