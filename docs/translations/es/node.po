@@ -1942,10 +1942,8 @@ msgid "The [request hook](1) refused the request; its reason is in the message"
 msgstr "El [hook de peticiones](1) rechazó la petición; su motivo está en el mensaje"
 
 #: docs/node/errors.md
-#, fuzzy
-#| msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothingWasSent` says (from 1.6.0 on)"
-msgstr "No, salvo en una llamada que envía varias peticiones (`retire`, `rewrap`, una transferencia) y se rechaza después de la primera: lo dice `nothing_was_sent` (desde la 1.6.0)"
+msgstr "No, salvo en una llamada que envía varias peticiones (`retire`, `rewrap`, una transferencia, una tarea de [criptoagilidad](1)) y se rechaza después de la primera: lo dice `nothingWasSent` (desde la 1.6.0)"
 
 #: docs/node/errors.md
 msgid "Sealed data of the [envelope](1) does not open: it was changed, or the context or the key is another. One message for all, which does not say which."
@@ -1992,10 +1990,8 @@ msgid "Of a `Pending`, what to give to *Poll*; empty otherwise"
 msgstr "De un `Pending`, lo que hay que dar a *Poll*; en los demás, vacío"
 
 #: docs/node/errors.md
-#, fuzzy
-#| msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
 msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr "Si es seguro que el servidor no recibió nada. Falso en cuanto una llamada que envía varias peticiones (`retire`, `rewrap`, una transferencia) ha enviado una, la detenga lo que la detenga (desde la 1.6.0)."
+msgstr "Si es seguro que el servidor no recibió nada. Falso en cuanto una llamada que envía varias peticiones (`retire`, `rewrap`, una transferencia, una tarea de [criptoagilidad](1)) ha enviado una, la detenga lo que la detenga (desde la 1.6.0)."
 
 #: docs/node/errors.md
 msgid "Whether the connection is what failed"
