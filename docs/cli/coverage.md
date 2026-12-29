@@ -299,7 +299,7 @@ that is not in these pages, is an error.
 | The inventory of keys, with policies or without; CSV and CBOM, with the certificates | `kmipkit inventory`, `kmipkit policy inventory` |
 | The CSV and the CBOM of an inventory that the program filtered or changed | Not for a command line: a script filters the JSON or the CSV itself |
 | The certificates that end soon, and renewing them | `kmipkit certificate expiring`, `kmipkit certificate renew` |
-| These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
+| These tasks, the certificates included, and whether a server can make the keys of a policy, over the asynchronous pool, without a thread that waits | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | The same tasks a request at a time, which the program sends its own way: in a queue of its own, or the next one later (how) | Not for a command line: a command does the task to its end |
 | A task that is cancelled once the server made the key says which | `kmipkit policy rotate`, `kmipkit policy migrate` |
 | A task over the asynchronous pool that makes nothing: to cancel it ends the request under way | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |

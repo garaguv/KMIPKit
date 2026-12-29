@@ -906,7 +906,9 @@ msgid "An `AsyncPool` has it too (`pool.tls_details`, from 1.4.0 on): what was a
 msgstr "`AsyncPool`에도 있습니다(`pool.tls_details`, 1.4.0부터): 마지막에 사용한 연결에서 합의한 것이며, 풀을 만든 순간부터 알 수 있습니다. `tls_details`를 말하지 않는, 프로그램 자체의 전송 계층 위의 풀이면 `None`입니다([사용자 지정 전송 계층](1))."
 
 #: docs/python/connecting.md
-msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
+#, fuzzy
+#| msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
+msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration. The host may be left out, from 1.6.0 on:"
 msgstr "`Options.check_tls`는 연결할 때처럼 파일을 읽고 모두 OpenSSL에 넘기며 아무것도 보관하지 않습니다. 아무것도 보내지 않고 이름도 조회하지 않으므로, 프로그램은 시작할 때 구성에서 잘못된 것을 알릴 수 있습니다:"
 
 #: docs/python/connecting.md
@@ -1116,6 +1118,10 @@ msgstr "`exchange`는 자신을 호출한 클라이언트를 사용할 수 없�
 #: docs/python/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `raise kmipkit.ConfigurationError(why)`. The call raises one too, whose `nothing_was_sent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
 msgstr "무언가를 쓰기 전에 보낼 수 없음을 알게 된 전송 계층(터널에 너무 큰 메시지, 아직 열리지 않은 터널)은 `raise kmipkit.ConfigurationError(why)`로 그렇다고 알립니다. 호출도 `nothing_was_sent`가 참인 것을 일으킵니다. 전송 계층은 닫지 않으며 다음 호출이 이를 사용합니다. 1.5.0부터."
+
+#: docs/python/connecting.md
+msgid "Whatever else `exchange` raises is a `ConnectionFailure` in the call, and the transport is closed. An error of the library of another kind that a connection fails with is that of the call too, from 1.6.0 on: `TimeoutFailure`, `TlsError` (the handshake failed, so that nothing was sent), `HttpError` and `InvalidResponse`. A `TimeoutError`, `socket.timeout` too, is a `TimeoutFailure`."
+msgstr ""
 
 #: docs/python/connecting.md
 msgid "Attribute or method"
@@ -1666,6 +1672,22 @@ msgid "Whether the specification of that version defines the tag."
 msgstr "그 버전의 명세가 태그를 정의하는지."
 
 #: docs/python/requests.md
+msgid "The tag with that name, of the specification (`\"Unique Identifier\"`) or of JSON and XML (`\"UniqueIdentifier\"`), as it is written there, or `None`: for a name read from a configuration. From 1.6.0 on."
+msgstr ""
+
+#: docs/python/requests.md
+msgid "The same of a value: `value_from_name(Tag.HASHING_ALGORITHM, \"SHA-256\")`, or `\"SHA_256\"`. From 1.6.0 on."
+msgstr ""
+
+#: docs/python/requests.md
+msgid "The names of `tag_name` and `value_name` as JSON and XML have them (`\"UniqueIdentifier\"`, `\"SymmetricKey\"`), or `None`. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11. From 1.6.0 on."
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Every value of the enumeration the tag holds, or every bit of its mask; none if it holds neither. From 1.6.0 on."
+msgstr ""
+
+#: docs/python/requests.md
 msgid "The name of a `Status` (`\"TIMEOUT\"`)."
 msgstr "`Status`의 이름(`\"TIMEOUT\"`)."
 
@@ -2078,6 +2100,14 @@ msgid "A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Ty
 msgstr "다른 객체로 가는 링크는 KMIP 2.0과 2.1에서는 *Link Type*이 있는 *Link*이고, 3.0에서는 링크 종류마다 속성 하나입니다(*Replacement Object Link*...). `Item.link_tag(link_type, version)`은 한 버전에서 링크의 태그이고, `Item.link(link_type, id, version)`은 속성을 만들며, `item.as_link()`는 어느 형식이든 `(link_type, id)`로 읽습니다:"
 
 #: docs/python/keys.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too (`Id.name(\"new-key\")`), and `item.linked_id()` tells one from the other. From 1.6.0 on."
+msgstr ""
+
+#: docs/python/keys.md
+msgid "`item.object_type()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
+msgstr ""
+
+#: docs/python/keys.md
 msgid "`maximum_items` and `offset_items` page through many results; `located_items` says how many there are, if the server tells."
 msgstr "`maximum_items`와 `offset_items`는 많은 결과를 페이지로 나눕니다. 서버가 알려 주면 `located_items`는 몇 개인지 말합니다."
 
@@ -2432,6 +2462,14 @@ msgstr "요청이 연결의 KMIP 버전에 없는 것을 사용하는지."
 #: docs/python/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `\"1.4\"`), `waited_ms` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `None`, empty or 0. `None` if the failure has none of them."
 msgstr "프로그램이 텍스트에서 찾지 않아도 되도록 오류가 아는 것을 값으로 담은 `ErrorValues`: `requested_identifier`와 `answered_identifier`(다른 객체에 관한 응답. 값은 전체이고, 메시지에는 각각의 처음 128자가 있음), `unreadable_attributes`(읽지 못한 속성의 태그), `server_versions`(공통된 것이 없을 때 서버가 제공한 버전. `\"1.4\"`처럼), `waited_ms`(모든 연결이 사용 중인 풀에서. 밀리초 단위의 정수이며 1보다 작은 부분은 버림), `kmip_version`과 함께, 또는 `product`와 `product_version`과 함께 `item_name`(그 KMIP 버전이나 벤더 제품의 버전에 없는 것), `product_versions`(다른 것을 요청했을 때 프로필이 아는 버전), `tag`, `parent_tag`, `expected_tag`, `expected_type`, `found_type`(KMIP가 정의한 대로가 아닌 메시지의 항목, 그것이 든 구조체, 기대한 것), `missing`과 `unexpected`(그 구조체에 항목이 없는지, 또는 있어서는 안 되는데 있거나 KMIP가 허용하는 것보다 많이 있는지), `ttlv_problem`(`TtlvProblem`), `ttlv_offset`과 `ttlv_value`(TTLV에서 잘못된 것, 몇 번째 바이트인지, 관련된 숫자), `item_path`(JSON이나 XML 문서에서 잘못된 곳), `problem`(값, 문서, 프로필에서 잘못된 것. 위치는 없음), `step`(클라우드를 위한 키 래핑이 하고 있던 일), `profile_file`, `profile_line`, `profile_column`, `profile_key`(프로필에서 잘못된 곳). `setting`은 사용할 수 없는 TLS 설정이며, [모든 언어에서 같은 단어](1)로 나타냅니다(1.5.0부터). 그 실패와 관련 없는 것은 `None`, 빈 값, 0입니다. 실패에 이 중 하나도 없으면 `None`."
+
+#: docs/python/errors.md
+msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A tuple of `LoadProblem`."
+msgstr ""
+
+#: docs/python/errors.md
+msgid "A `Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `None` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr ""
 
 #: docs/python/errors.md
 msgid "For an `InvalidResponse` whose answer arrived whole but could not be read, its start as an [`UnreadAnswer`](1), if the client was told to keep it (`keep_unread_answer`); `None` otherwise. It can hold secrets."
@@ -2998,6 +3036,10 @@ msgid "`None`: nothing is checked"
 msgstr "`None`: 아무것도 확인하지 않음"
 
 #: docs/python/settings.md
+msgid "A list of more such files, each read again for each connection: the lists of all of them count. From 1.6.0 on."
+msgstr ""
+
+#: docs/python/settings.md
 msgid "How to use them: [connecting](1)."
 msgstr "사용하는 방법: [연결](1)."
 
@@ -3482,6 +3524,10 @@ msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` wit
 msgstr "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, 또는 `time_stamp_at`과 함께 쓰는 `TimeStamp.AT`."
 
 #: docs/python/settings.md
+msgid "`fields.or_(others)` gives these fields, and those of `others` for what these do not say. From 1.6.0 on."
+msgstr ""
+
+#: docs/python/settings.md
 msgid "The same choices as flags, as the C library's `kmip_naming` has them: for a listener (`ListenerOptions.naming`, [answering the server](1)) and for `Item.encode` and `Item.decode` ([vendors](2)). A frozen dataclass; every flag is `False` by default, the standard's form."
 msgstr "C 라이브러리의 `kmip_naming`에 있는 대로, 플래그로 된 같은 선택입니다. 리스너(`ListenerOptions.naming`, [서버에 응답하기](1))와 `Item.encode`, `Item.decode`([벤더](2))를 위한 것입니다. 고정된(frozen) 데이터 클래스이며, 모든 플래그는 기본적으로 표준의 형식인 `False`입니다."
 
@@ -3520,6 +3566,10 @@ msgstr "JSON만: Date-Time 값을 16진수로 씁니다."
 #: docs/python/settings.md
 msgid "Only the forms the KMIP Profiles define are read."
 msgstr "KMIP Profiles가 정의하는 형식만 읽습니다."
+
+#: docs/python/settings.md
+msgid "`client.settings().naming([\"Cosmian KMS\"])` gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr ""
 
 #: docs/python/settings.md
 msgid "The package reads one: `KMIPKIT_LIBRARY`, the path of the native library ([install](1)). The native library reads two, once, when it is first used: `KMIPKIT_LOG`, the level of its logs, and `KMIPKIT_LOG_FILE`, the file they go to instead of the standard error ([the library's logs](2)). The command `kmipkit-probe` reads its options from `KMIPKIT_PROBE_...` too ([the probe](3)). The examples read their own (`KMIP_HOST`, `KMIP_PORT`, `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY`, ...; [examples](4)), and the tests read `KMIPKIT_TEST_SERVER` ([internals](5)). OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) when no authority is given."
@@ -3854,6 +3904,10 @@ msgid "Closes the clients it lent, each after the call it is in, waits for a `ge
 msgstr "빌려준 클라이언트를 각각 하고 있는 호출 뒤에 닫고, 진행 중인 `get`을 기다리고, 연결을 닫습니다."
 
 #: docs/python/concurrency.md
+msgid "The same without waiting, from 1.6.0 on: the calls in progress end as they would, and what the pool has is freed then, on another thread. Every other call of the pool and of its clients raises `ClosedError`."
+msgstr ""
+
+#: docs/python/concurrency.md
 msgid "A client whose connection failed is not thrown away: it reconnects when next used."
 msgstr "연결이 실패한 클라이언트는 버리지 않습니다. 다음에 사용할 때 다시 연결합니다."
 
@@ -3882,7 +3936,9 @@ msgid "How it works: the pool has a thread of its own, started by the native lib
 msgstr "동작하는 방식: 풀에는 네이티브 라이브러리가 시작한 자체 스레드가 있으며, 처리 중인 모든 요청이 거기서 진행됩니다(요청 백 개는 스레드 백 개가 아니라 하나입니다). 코루틴은 요청을 그 스레드에 넘기고 바로 이벤트 루프로 돌아갑니다. 응답이 도착하면 풀의 스레드에서 읽어 Python으로 바꾸고, 이를 기다리는 이벤트 루프에 넘깁니다(`loop.call_soon_threadsafe`). 그동안 이벤트 루프는 전혀 블록되지 않습니다."
 
 #: docs/python/concurrency.md
-msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking."
+#, fuzzy
+#| msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking."
+msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking. If the task that awaits `connect` is cancelled, the opening ends, from 1.6.0 on."
 msgstr "풀을 만들고 다른 스레드에서 첫 연결을 엽니다(버전을 협상함). `AsyncPool(options, size)`는 블록하면서 같은 일을 합니다."
 
 #: docs/python/concurrency.md
@@ -3932,6 +3988,10 @@ msgstr "`await pool.aclose()`, 또는 `async with`의 끝"
 #: docs/python/concurrency.md
 msgid "Closes the clients taken with `acquire`, waits for every request in flight (on another thread), closes the connections and stops the pool's thread. `close()` is the same, blocking."
 msgstr "`acquire`로 가져간 클라이언트를 닫고, 처리 중인 모든 요청을 (다른 스레드에서) 기다리고, 연결을 닫고, 풀의 스레드를 멈춥니다. `close()`는 블록하면서 같은 일을 합니다."
+
+#: docs/python/concurrency.md
+msgid "Closes it without waiting, in a coroutine or not, from 1.6.0 on. The requests under way end as they would; those that wait for a connection raise `ConfigurationError` and are not sent; those made later raise `ClosedError`."
+msgstr ""
 
 #: docs/python/concurrency.md
 msgid "A pool can be used from several threads and several event loops at once."
@@ -4006,7 +4066,9 @@ msgid "A `ConfigurationError` that `exchange` raises says that nothing was sent:
 msgstr "`exchange`가 일으킨 `ConfigurationError`는 아무것도 보내지 않았다는 뜻입니다. 요청도 같은 것을 일으키고, 그 `nothing_was_sent`는 참이며, 전송 계층은 다음 요청을 위해 남습니다."
 
 #: docs/python/concurrency.md
-msgid "An exchange that is not answered in 120 seconds, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
+#, fuzzy
+#| msgid "An exchange that is not answered in 120 seconds, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
+msgid "An exchange that is not answered in the time that `exchange_timeout_ms` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit) says, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
 msgstr "120초 안에, 또는 `Call`의 `exchange_timeout_ms` 안에 응답받지 못한 교환은 `TimeoutFailure`를 일으키고 코루틴은 취소됩니다. 호출의 제한을 전달하는 전송 계층은 `exchange` 전에 풀의 스레드에서 호출되는 `limit_next_exchange(timeout_ms)`를 정의합니다."
 
 #: docs/python/concurrency.md
@@ -4322,6 +4384,10 @@ msgid "empty: every certificate of the authorities"
 msgstr "비어 있음: 인증 기관의 모든 인증서"
 
 #: docs/python/server-requests.md
+msgid "`crl_file`, `crl_files` (a list), `crl_pem`"
+msgstr ""
+
+#: docs/python/server-requests.md
 msgid "`0`: 64 and 16"
 msgstr "`0`: 64와 16"
 
@@ -4446,6 +4512,10 @@ msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `
 msgstr "`incoming`은 핸드셰이크를 제외하고 `accept`처럼 실패합니다. 핸드셰이크를 하지 않은 `Incoming`의 `close`는 그 연결을 닫습니다."
 
 #: docs/python/server-requests.md
+msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=os.dup(incoming.fileno()))` has the methods. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgstr ""
+
+#: docs/python/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshake_timeout_ms`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
 msgstr "이 읽기 중 첫 번째가 핸드셰이크의 시간(`handshake_timeout_ms`)을 시작하며, 이 시간은 읽기 전부와 핸드셰이크를 합친 것입니다. 이를 넘으면 읽기는 `TimeoutFailure`로, 그 전에 상대방이 연결을 닫으면 `ConnectionFailure`로 실패합니다. 어느 쪽이든 그 뒤에는 연결을 쓸 수 없으므로 닫으세요."
 
@@ -4474,7 +4544,9 @@ msgid "`respond(handler, message)` answers one request message (TTLV bytes) of a
 msgstr "`respond(handler, message)`는 서버의 요청 메시지 하나(TTLV 바이트)에 응답하고, 응답 메시지와 그 뒤에 클라이언트가 가지는 역할(`EndpointRole`)을 반환합니다. 메시지를 자체 방식으로 받는 프로그램을 위한 것입니다. 여기서는 [전송 계층](1)이 전달하듯이, 같은 프로세스에 있는 클라이언트의 메시지에 응답합니다:"
 
 #: docs/python/server-requests.md
-msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+#, fuzzy
+#| msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more. `max_message_items`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
 msgstr "`respond`는 다음도 받습니다. `time_stamp`는 응답의 *Time Stamp*(1970년부터의 초. `None`이면 지금)이고, `max_message_size`와 `max_depth`는 요청을 읽을 때의 한도(0: 16 MiB와 64단계)입니다. 이를 넘는 요청에는 *Invalid Message*로 응답합니다. 요청에는 항목이 262,144개까지, 또는 `max_message_size`의 64바이트마다 하나씩 센 값이 더 크면 그만큼까지 있을 수 있으며, 이 호출은 이를 바꾸지 않습니다. 1.6.0부터 응답은 요청의 *Maximum Response Size*가 말하는 바이트를 넘지 않고, `max_message_size`(64 KiB가 더 크면 64 KiB)도 넘지 않습니다. 들어가지 않는 것은 *Response Too Large*로 거부합니다."
 
 #: docs/python/server-requests.md
@@ -4530,7 +4602,9 @@ msgid "**What is an exception.** Only options that cannot be: `InvalidArgument` 
 msgstr "**예외인 것.** 있을 수 없는 옵션뿐입니다: 무언가를 보내기 전의 `InvalidArgument`, 다른 타입의 값이면 `TypeError`나 `ValueError`. 서버가 거부하는 설정, 응답하지 않는 서버, 멈춘 실행은 결과입니다. 어떻게 끝났는지는 `result.exit`이, 이유는 `result.problems`가 말합니다."
 
 #: docs/python/probe.md
-msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
+#, fuzzy
+#| msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
+msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, `connection` (`Connection.PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
 msgstr "`host`, TLS의 필드, 대기 시간(`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password`, `credentials`, `https_path`, 그리고 `versions`에 측정할 버전이 있는 `Options`. 나머지는 모두 프로브가 스스로 정합니다. 설정한 다른 필드는 그 이름을 말하며 거부합니다."
 
 #: docs/python/probe.md
@@ -4730,6 +4804,10 @@ msgid "A product the library does not have is described in a file, a `vendor.yam
 msgstr "라이브러리에 없는 제품은 [라이브러리 자체 표의 형식](1)으로 된 `vendor.yaml` 파일에 기술하며, `load_vendor`가 프로그램이 끝날 때까지 쓰도록 이를 읽습니다(`load_vendor_text`는 그 텍스트를 읽음). 그때부터 라이브러리는 제품의 이름을 받는 곳이면 어디서든 이 제품의 이름을 받습니다:"
 
 #: docs/python/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `problems` of the error. And `validate_vendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr ""
+
+#: docs/python/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `vendor_value(acme, vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
 msgstr "제품 자체의 열거형은 이름이 그 태그의 이름이며, KMIP의 값을 KMIP의 태그로 요청하는 것처럼 값은 그 태그로 요청합니다: `vendor_value(acme, vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. 1.6.0부터."
 
@@ -4802,7 +4880,9 @@ msgid "A call ended, after its `FAILED` if it failed: what metrics are made of (
 msgstr "호출이 끝났습니다. 실패했으면 그 `FAILED` 뒤입니다. 메트릭은 이것으로 만듭니다([메트릭과 트레이스](1)). 1.2.0부터."
 
 #: docs/python/diagnostics.md
-msgid "`operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number)"
+#, fuzzy
+#| msgid "`operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number)"
+msgid "`operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number); `nothing_was_sent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent"
 msgstr "`operation`, `duration_us`, `error_kind`, `result_reason`(텍스트인 `Item Not Found`. `KmipError`의 것은 숫자)"
 
 #: docs/python/diagnostics.md

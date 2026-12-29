@@ -74,7 +74,9 @@ msgid "**What it is.** A KMIP client for KMIP 2.0, 2.1 and 3.0: every operation,
 msgstr "**它是什么。** 一个用于 KMIP 2.0、2.1 和 3.0 的 KMIP 客户端：每个操作，TTLV、JSON 和 XML，基于 TLS 和 HTTPS，可用于 Rust、C、Java、C#、C++、Python、Go 和 Node.js。它不是服务器，不支持 KMIP 1.x，也不是密码库（[范围](1)）。"
 
 #: docs/evaluating/README.md
-msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.6.0 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](2) ([stability](3))."
+#, fuzzy
+#| msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.6.0 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](2) ([stability](3))."
+msgid "**Maturity.** The 66 operations of KMIP 2.0, 2.1 and 3.0 are tested in the eight languages, with every field, against a server of the tests ([how](1)), and the 609 OASIS test cases are read and written in Rust. Real servers do not have them all, and were tried with fewer. Young in every other way. Version 1.6.0 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](2)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](3) ([stability](4))."
 msgstr "**成熟度。** 对照规范及其 609 个 OASIS 测试用例是完整的；在其他各方面都还年轻。版本 1.6.0（第一个稳定版本是 1.0.0）；历史始于 2026-12-07，测试过三台真实的服务器（[互操作](1)）。接口已经稳定：自 1.0.0 起，只有 MAJOR 版本才会使程序不兼容，不过 [MINOR 版本可能更严格](2)（[稳定性](3)）。"
 
 #: docs/evaluating/README.md
@@ -2064,10 +2066,6 @@ msgstr "[`crates/kmipkit-bench/cloud/run.sh`](1) 可以从你的机器上，在�
 #: docs/performance.md
 msgid "The reports"
 msgstr "各份报告"
-
-#: docs/performance.md
-msgid "Report"
-msgstr "报告"
 
 #: docs/performance.md
 msgid "Measured against"

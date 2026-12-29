@@ -147,7 +147,7 @@ DEBUG kms kmip: call Get took 1.608295ms: SERVER (Item Not Found)
 | `EventKind.RECONNECTING` | The connection is opened again. | `host`, `port` |
 | `EventKind.RETRYING` | A request is sent again after the connection failed, or connecting is tried again (`connect_retry`). | `attempt`, `attempts`, `error` |
 | `EventKind.FAILED` | A call failed. | `error`, `hint` |
-| `EventKind.CALL` | A call ended, after its `FAILED` if it failed: what metrics are made of ([metrics and traces](telemetry.md)). From 1.2.0 on. | `operation`, `duration_us`, `error_kind`, `result_reason`; `nothing_was_sent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent (a text, `Item Not Found`; that of a `KmipError` is a number) |
+| `EventKind.CALL` | A call ended, after its `FAILED` if it failed: what metrics are made of ([metrics and traces](telemetry.md)). From 1.2.0 on. | `operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number); `nothing_was_sent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent |
 | `EventKind.POOL_WAITED` | A call waited for a connection of a pool that had every one in use. From 1.2.0 on. | `duration_us` |
 
 `event.text` is the event in one line, then the message if there is one:

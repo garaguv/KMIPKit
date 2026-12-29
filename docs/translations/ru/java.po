@@ -1078,6 +1078,10 @@ msgid "A transport that finds, before it writes anything, that it cannot send (a
 msgstr "Транспорт, который до записи чего бы то ни было обнаруживает, что отправить не может (сообщение слишком велико для туннеля, туннель ещё не поднят), говорит об этом через `new KmipException(ErrorKind.CONFIGURATION, why)`. Вызов завершается с этим видом, и `nothingWasSent()` равно true. Транспорт не закрывается: им пользуется следующий вызов. Начиная с 1.5.0."
 
 #: docs/java/connecting.md
+msgid "Whatever else `exchange` throws is the kind `CONNECTION` in the call, and the transport is closed. `new KmipException(kind, why)` of another kind that a connection fails with is that of the call too, from 1.6.0 on: `TIMEOUT`, `TLS` (the handshake failed, so that nothing was sent), `HTTP` and `INVALID_RESPONSE`. A `SocketTimeoutException`, a `TimeoutException` or an `HttpTimeoutException` is `TIMEOUT`."
+msgstr ""
+
+#: docs/java/connecting.md
 msgid "The method runs on the thread that called the client, inside the call: [what such a function may do](1)."
 msgstr "Метод выполняется в потоке, который вызвал клиента, внутри вызова: [что можно делать такой функции](1)."
 
@@ -1278,8 +1282,8 @@ msgid "A request is a plain object. It can be built first and sent later, sent t
 msgstr "Запрос — это простой объект. Его можно построить заранее и отправить позже, отправить дважды или изменить между двумя отправками: то, что в нём есть, копируется при отправке. Ответ — это record, значения которого скопированы в Java, когда он пришёл: ничто в нём не указывает внутрь библиотеки, и он остаётся действительным после закрытия клиента."
 
 #: docs/java/requests.md
-msgid "Enumerations are `int`, not Java `enum`s, so that a value the binding does not know (a vendor's, a later KMIP's) can be sent and received as it is. `Kmip.valueName(Tag.STATE, value)` gives the name of a value, and `Kmip.tagName(tag)` of a tag; both return null for a number they do not know."
-msgstr "Перечисления — это `int`, а не `enum` из Java, чтобы значение, которого биндинг не знает (от производителя, из более позднего KMIP), можно было отправить и получить как есть. Имя значения даёт `Kmip.valueName(Tag.STATE, value)`, а тега — `Kmip.tagName(tag)`; для числа, которого не знают, оба возвращают null."
+msgid "Enumerations are `int`, not Java `enum`s, so that a value the binding does not know (a vendor's, a later KMIP's) can be sent and received as it is. `Kmip.valueName(Tag.STATE, value)` gives the name of a value, and `Kmip.tagName(tag)` of a tag; both return null for a number they do not know. The other way round, for a name that a program reads from its configuration, `Kmip.valueFromName(Tag.HASHING_ALGORITHM, \"SHA-256\")` and `Kmip.tagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `Kmip.valueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `Kmip.tagInVersion` does of a tag. `Kmip.tagWireName(tag)` and `Kmip.valueWireName(tag, value)` give the name of JSON and XML; `Kmip.allTags()` is every tag, and `Kmip.valuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on."
+msgstr ""
 
 #: docs/java/requests.md
 msgid "An identifier is a text the server chose. Where KMIP allows other forms, an `Id` says which:"
@@ -1518,6 +1522,10 @@ msgid "**The credentials of the client are not added**: the message has to have 
 msgstr "**Учётные данные клиента не добавляются**: в сообщении должны быть собственные, или сервер должен узнавать клиента по сертификату. Сообщение отправляется как есть, и ответ не оценивается: отказ сервера — такой же ответ, как любой другой, а не исключение. То, что относится к соединению, действует: ограничения размера, ограничения по времени (для этого сообщения — `Call.exchangeTimeout`), кодировка (соединение в JSON или XML переводит оба сообщения), повторное открытие после потери и трассировка. Сообщение, которое могло дойти до сервера, никогда не отправляется снова. [Хуку запросов](1) его показывают, и он пропускает его или отклоняет. `AsyncPool.exchange` делает это без ожидания."
 
 #: docs/java/requests.md
+msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `INVALID_REQUEST`, and an item that is not the payload of that operation an `INVALID_ARGUMENT`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
+msgstr ""
+
+#: docs/java/requests.md
 msgid "The names are the specification's, in Java's case."
 msgstr "Имена — из спецификации, в регистре Java."
 
@@ -1550,7 +1558,9 @@ msgid "The shortcut builds that same `CreateRequest`, and what is sent is the sa
 msgstr "Краткий вызов строит тот же самый `CreateRequest`, и отправляется то же самое, байт в байт. Что подставляет в запрос каждый краткий вызов, кроме своих аргументов (здесь — тип объекта, алгоритм и длину, в начале списка), одинаково на каждом языке и перечислено один раз в [shortcuts.md](1)."
 
 #: docs/java/shortcuts.md
-msgid "The [request form](1) stays: it has every field of every operation, and it is what to use for an operation or a field no shortcut covers ([below](2))."
+#, fuzzy
+#| msgid "The [request form](1) stays: it has every field of every operation, and it is what to use for an operation or a field no shortcut covers ([below](2))."
+msgid "The [request form](1) stays: it has every field of every operation, and it is what to use for a field no shortcut covers ([below](2))."
 msgstr "[Форма с запросом](1) остаётся: в ней есть каждое поле каждой операции, и её используют для операции или поля, которых нет ни в одном кратком вызове ([ниже](2))."
 
 #: docs/java/shortcuts.md
@@ -1620,6 +1630,14 @@ msgstr "**сам *Attribute Reference***, `Item`, который отправл�
 #: docs/java/shortcuts.md
 msgid "The other operations of KMIP (*Query*, *Export*, *Derive Key*...) have no shortcut in Java: Rust's calls for them, and for the starts above, are in [rust/operations.md](1); in Java they are the request form, `client.query(new QueryRequest()...)`, as [operations](2) lists."
 msgstr "У остальных операций KMIP (*Query*, *Export*, *Derive Key*...) в Java кратких вызовов нет: вызовы Rust для них и для начал выше перечислены в [rust/operations.md](1); в Java это форма с запросом, `client.query(new QueryRequest()...)`, как перечислено в разделе [операции](2)."
+
+#: docs/java/shortcuts.md
+msgid "From 1.6.0 on there is one for each other operation too, which takes what Rust's takes. It gives an `OperationCall`, which has what every shortcut has: any other field is set with `.with(request -> ...)`."
+msgstr ""
+
+#: docs/java/shortcuts.md
+msgid "The *Object Type* of `import_` is read from the object, that of `createSplitKey` is *Split Key*, and the *Put Function* of `put` is *New*."
+msgstr ""
 
 #: docs/java/shortcuts.md
 msgid "What adds to a request. Each is on the classes of the Rust calls that have it, and nowhere else."
@@ -1778,8 +1796,8 @@ msgid "**Any field** of the request is `.with(request -> ...)`, which gets the r
 msgstr "**Любое поле** запроса — это `.with(request -> ...)`, который получает сам запрос: там есть каждый метод [формы с запросом](1)."
 
 #: docs/java/shortcuts.md
-msgid "**An operation with no shortcut** is the request form."
-msgstr "**Операция без краткого вызова** — это форма с запросом."
+msgid "**An operation of a vendor** is [`sendOperation`](1)."
+msgstr ""
 
 #: docs/java/shortcuts.md
 msgid "Is"
@@ -1892,6 +1910,10 @@ msgstr "Как строят и читают `Attributes` и `Item`, сказан
 #: docs/java/keys.md
 msgid "**Links.** A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Type*, and in 3.0 an attribute for each kind of link (*Replacement Object Link*...). `Item.linkTag(linkType, version)` is the tag of the link in a version, `Item.link(linkType, id, version)` makes the attribute, and `item.asLink()` reads one in either form, as an `Item.Link`:"
 msgstr "**Связи.** Связь с другим объектом в KMIP 2.0 и 2.1 — это *Link* с *Link Type*, а в 3.0 — отдельный атрибут для каждого вида связи (*Replacement Object Link*...). `Item.linkTag(linkType, version)` — это тег связи в данной версии, `Item.link(linkType, id, version)` создаёт атрибут, а `item.asLink()` читает связь в любой форме, как `Item.Link`:"
+
+#: docs/java/keys.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too (`Id.name(\"new-key\")`), and `item.linkedId()` gives the `Id`, with its kind. From 1.6.0 on."
+msgstr ""
 
 #: docs/java/keys.md
 msgid "**Changing them.** The attribute is an item with the attribute's own tag:"
@@ -2104,6 +2126,10 @@ msgstr "Точно ли сервер ничего не получил. False, к
 #: docs/java/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`; `UNKNOWN` is one of a newer kmipkit_c), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is null, empty or 0 (`ttlvOffset` is then -1). Empty if the failure has none of them."
 msgstr "То, что ошибка знает в виде значений, `ErrorValues`, чтобы программа не искала этого в тексте: `requestedIdentifier` и `answeredIdentifier` (ответ о другом объекте; здесь они целиком, а в сообщении — первые 128 символов каждого), `unreadableAttributes` (теги непрочитанных атрибутов), `serverVersions` (версии, которые предложил сервер, если общей нет, как `\"1.4\"`), `waited` (для пула, у которого были заняты все соединения; в целых миллисекундах, меньшее отбрасывается), `itemName` с `kmipVersion` или с `product` и `productVersion` (чего нет в этой версии KMIP или продукта производителя), `productVersions` (версии, которые знает профиль, если запрошена другая), `tag`, `parentTag`, `expectedTag`, `expectedType` и `foundType` (элемент сообщения, который не таков, каким его определяет KMIP, структура, в которой он находится, и что ожидалось), `missing` и `unexpected` (не хватает ли этого элемента в структуре или он там есть, хотя быть его не должно, или встречается больше раз, чем допускает KMIP), `ttlvProblem` (`TtlvProblem`; `UNKNOWN` — это проблема из более новой kmipkit_c), `ttlvOffset` и `ttlvValue` (что не так с TTLV, на каком байте и к какому числу это относится), `itemPath` (где неверен документ JSON или XML), `problem` (что неверно в значении, документе или профиле, без указания места), `step` (что выполнялось при обёртывании ключа для облака), а также `profileFile`, `profileLine`, `profileColumn` и `profileKey` (где неверен профиль). `setting` — это настройка TLS, которую использовать нельзя, названная [словом, одинаковым на каждом языке](1) (начиная с 1.5.0). То, что к сбою не относится, — это null, пусто или 0 (`ttlvOffset` тогда -1). Пусто, если у сбоя ничего из этого нет."
+
+#: docs/java/errors.md
+msgid "A `Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. Empty if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr ""
 
 #: docs/java/errors.md
 msgid "For the kind `INVALID_RESPONSE`, the start of the answer that could not be read, if the call was told to keep it ([below](1)); empty otherwise. It can hold secrets."
@@ -3302,6 +3328,10 @@ msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `timeStampAt(Insta
 msgstr "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW` или `timeStampAt(Instant)`."
 
 #: docs/java/settings.md
+msgid "`fields.or(others)` gives these fields, and those of `others` for what these do not say. What was said is read with the same names without a value (`maximumResponseSize()`). From 1.6.0 on."
+msgstr ""
+
+#: docs/java/settings.md
 msgid "`ListenerOptions` is for a program that receives what a server sends ([answering the server](1)). Its constructor takes the address to listen on: `new ListenerOptions(\"0.0.0.0:5696\")`; port 0 lets the system choose one, which `listener.port()` then says."
 msgstr "`ListenerOptions` — для программы, которая получает то, что отправляет сервер ([ответы серверу](1)). Его конструктор принимает адрес, на котором нужно слушать: `new ListenerOptions(\"0.0.0.0:5696\")`; с портом 0 его выбирает система, и какой выбран, говорит `listener.port()`."
 
@@ -3412,6 +3442,10 @@ msgstr "Только XML: помещает корневой элемент в п
 #: docs/java/settings.md
 msgid "Reads only the forms the KMIP Profiles define."
 msgstr "Читает только формы, которые определяют KMIP Profiles."
+
+#: docs/java/settings.md
+msgid "`client.settings().naming(\"Cosmian KMS\")` gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr ""
 
 #: docs/java/settings.md
 msgid "What `toString()` shows"
@@ -3698,6 +3732,10 @@ msgid "Closing the pool closes the clients it lent first, waiting for a request 
 msgstr "При закрытии пула сначала закрываются выданные им клиенты, и он ждёт запроса, который выполняет один из них. Использование такого клиента после этого выбрасывает `IllegalStateException`, как и `pool.get()`, который ждёт в другом потоке в момент закрытия пула."
 
 #: docs/java/concurrency.md
+msgid "`pool.closeNow()`, from 1.6.0 on, closes it without waiting: the calls under way end as they would, and what the pool has is freed then, on another thread. Every other call of the pool and of its clients throws `IllegalStateException`. A `close()` after it waits."
+msgstr ""
+
+#: docs/java/concurrency.md
 msgid "How many connections: as many as requests should be in flight at once. More threads than connections is fine with platform threads; the others wait in `pool.get()`."
 msgstr "Сколько соединений: столько, сколько запросов должно выполняться одновременно. С платформенными потоками их может быть больше, чем соединений; остальные ждут в `pool.get()`."
 
@@ -3786,8 +3824,16 @@ msgid "**Counters.** `pool.inFlight()` is how many requests have not been answer
 msgstr "**Счётчики.** `pool.inFlight()` — это сколько запросов ещё без ответа; `pool.size()`, `pool.idle()` и `pool.inUse()` — как у `Pool`."
 
 #: docs/java/concurrency.md
+msgid "**Opening without waiting**: `AsyncPool.openAsync(options, size)`, from 1.6.0 on, gives a future of the pool, opened on a thread of its own. Cancelling the future ends the opening."
+msgstr ""
+
+#: docs/java/concurrency.md
 msgid "**Closing waits** for every answer, then stops the library's thread. The clients taken with [`pool.get()`](1) are closed. From the moment closing starts, a request sent through the pool (also from what is chained to its futures) fails with `IllegalStateException` instead of waiting. Closing it on the library's thread (in a function chained with `Runnable::run`, a trace, a request hook or a transport of this or of another `AsyncPool`), or in the request hook its own `validateRequest` or `previewRequest` asks, throws `IllegalStateException`, since it would wait for itself. Any other function, such as a trace of a `Client`, may close it."
 msgstr "**При закрытии он ждёт** всех ответов, а затем останавливает поток библиотеки. Клиенты, взятые через [`pool.get()`](1), закрываются. С начала закрытия запрос, отправляемый через пул (в том числе из того, что присоединено к его future), завершается с `IllegalStateException`, а не ждёт. Закрытие в потоке библиотеки (в функции, присоединённой с `Runnable::run`, в трассировке, хуке запросов или транспорте этого или другого `AsyncPool`) или в хуке запросов, который спрашивают его собственные `validateRequest` или `previewRequest`, выбрасывает `IllegalStateException`, потому что ждало бы само себя. Из любой другой функции, например из трассировки `Client`, закрывать его можно."
+
+#: docs/java/concurrency.md
+msgid "**`pool.closeNow()`**, from 1.6.0 on, does not wait, and may be called on the library's thread. The requests under way end as they would; those that wait for a connection fail with the kind `CONFIGURATION` and are not sent; those sent later fail with `IllegalStateException`."
+msgstr ""
 
 #: docs/java/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.get()` gives an `AsyncClient`. Close it to give the connection back. From 1.5.0 on."
@@ -3834,7 +3880,9 @@ msgid "If that failure is a `KmipException` of the kind `CONFIGURATION`, it says
 msgstr "Если этот сбой — `KmipException` вида `CONFIGURATION`, он говорит, что ничего не отправлено: запрос завершается с этим видом, `nothingWasSent()` равно true, а транспорт остаётся для следующего."
 
 #: docs/java/concurrency.md
-msgid "An exchange that is not answered in 120 seconds, or in the `exchangeTimeout` of its `Call`, fails with the kind `TIMEOUT`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `limitNextExchange(timeout)`, which is called before `exchange`."
+#, fuzzy
+#| msgid "An exchange that is not answered in 120 seconds, or in the `exchangeTimeout` of its `Call`, fails with the kind `TIMEOUT`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `limitNextExchange(timeout)`, which is called before `exchange`."
+msgid "An exchange that is not answered in the time that `exchangeTimeout()` of the transport (from 1.6.0 on; null: 120 seconds; negative: no limit) says, or in the `exchangeTimeout` of its `Call`, fails with the kind `TIMEOUT`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `limitNextExchange(timeout)`, which is called before `exchange`."
 msgstr "Обмен, на который нет ответа за 120 секунд или за `exchangeTimeout` из его `Call`, завершается с видом `TIMEOUT`. Более поздний ответ отбрасывается. Транспорт, который передаёт ограничение вызова дальше, реализует `limitNextExchange(timeout)`, который вызывается перед `exchange`."
 
 #: docs/java/concurrency.md
@@ -4090,6 +4138,10 @@ msgid "`incoming()` fails as `accept()` does, but for the handshake. Closing an 
 msgstr "`incoming()` завершается ошибкой так же, как `accept()`, кроме рукопожатия. Закрытие `Incoming`, рукопожатие для которого не выполнено, закрывает его соединение, а нельзя ли уже выполнить рукопожатие, говорит `isClosed()`."
 
 #: docs/java/server-requests.md
+msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. Java has no socket made from a number: the system's `setsockopt` is called with `java.lang.foreign`. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgstr ""
+
+#: docs/java/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeout`), which is for all of them and the handshake together. Past it, the read fails with a `KmipException` of kind `TIMEOUT`; if the other end closes the connection before, with one of kind `CONNECTION`. After either the connection is of no use: close it."
 msgstr "Первое из этих чтений начинает отсчёт времени рукопожатия (`handshakeTimeout`), общего для них всех и самого рукопожатия. По истечении чтение завершается с `KmipException` вида `TIMEOUT`; если другая сторона закроет соединение раньше — вида `CONNECTION`. После любого из них соединение бесполезно: закройте его."
 
@@ -4118,7 +4170,9 @@ msgid "For a program that carries the messages itself, `Kmip.respond(handler, re
 msgstr "Для программы, которая передаёт сообщения сама, `Kmip.respond(handler, requestBytes)` превращает одно сообщение с запросом, в TTLV, в сообщение с ответом, не касаясь соединения:"
 
 #: docs/java/server-requests.md
-msgid "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` says the *Time Stamp* of the response (null: now) and the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+#, fuzzy
+#| msgid "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` says the *Time Stamp* of the response (null: now) and the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgid "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` says the *Time Stamp* of the response (null: now) and the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more. `respond` with `maxMessageItems` too, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
 msgstr "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` задаёт *Time Stamp* ответа (null: сейчас) и пределы, в которых читается запрос (0: 16 MiB и 64 уровня). На запрос сверх этих пределов отвечает *Invalid Message*. В запросе может быть 262,144 элемента или по одному на каждые 64 байта `maxMessageSize`, если это больше; этот вызов такого предела не меняет. Начиная с 1.6.0, в ответе не больше байтов, чем говорит *Maximum Response Size* запроса, и не больше `maxMessageSize` или 64 KiB, если это больше: то, что не помещается, отклоняется с *Response Too Large*."
 
 #: docs/java/server-requests.md
@@ -4178,7 +4232,9 @@ msgid "Setter"
 msgstr "Setter"
 
 #: docs/java/probe.md
-msgid "`ClientOptions` with `host`, the setters of TLS, the waiting (`timeout`, `connectTimeout`, `exchangeTimeout`), the limits of an answer (`maxMessageSize`, `maxDepth`), `credential` (once for each), `httpsPath`, and in `versions` the versions to measure. The probe decides everything else itself: any other that is set is refused, by its name."
+#, fuzzy
+#| msgid "`ClientOptions` with `host`, the setters of TLS, the waiting (`timeout`, `connectTimeout`, `exchangeTimeout`), the limits of an answer (`maxMessageSize`, `maxDepth`), `credential` (once for each), `httpsPath`, and in `versions` the versions to measure. The probe decides everything else itself: any other that is set is refused, by its name."
+msgid "`ClientOptions` with `host`, the setters of TLS, the waiting (`timeout`, `connectTimeout`, `exchangeTimeout`), the limits of an answer (`maxMessageSize`, `maxDepth`), `credential` (once for each), `httpsPath`, `connection` (`ConnectionMode.PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` the versions to measure. The probe decides everything else itself: any other that is set is refused, by its name."
 msgstr "`ClientOptions` с `host`, методами TLS, ожиданиями (`timeout`, `connectTimeout`, `exchangeTimeout`), пределами ответа (`maxMessageSize`, `maxDepth`), `credential` (по разу на каждые), `httpsPath`, а в `versions` — измеряемыми версиями. Остальное зонд решает сам: любой другой заданный параметр отклоняется, с указанием имени."
 
 #: docs/java/probe.md
@@ -4334,6 +4390,10 @@ msgid "The names in JSON and XML, the text for a person and the check of the pro
 msgstr "Имена в JSON и XML, текст для человека и проверка версии продукта тогда такие же, как у любого другого продукта. Повторная загрузка того же файла ничего не меняет. Файл, который не соответствует формату, отклоняется со всем, что в нём неверно: о каждой ошибке сказано, в какой она строке и как должно быть, и всё это — в тексте одной ошибки (`kmipkit vendor check` говорит то же [раньше, чем это сделает программа](1)); отклоняется и файл, который говорит не то, что таблицы этого продукта, которые есть в библиотеке: `KmipException` вида `INVALID_ARGUMENT`. Атрибуты производителя из файла проверяются, но не сохраняются: таблица им не нужна ([по производителю и имени](2)). Начиная с 1.5.0; файл того времени, без `format`, по-прежнему загружается."
 
 #: docs/java/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `KmipException.problems()`. And `Kmip.validateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr ""
+
+#: docs/java/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
 msgstr "У собственного перечисления продукта — имя его тега, и его значения запрашивают с этим тегом, как значения KMIP — с тегом KMIP: `Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`. Начиная с 1.6.0."
 
@@ -4428,6 +4488,10 @@ msgstr "`message()`; `elapsedMicros()` — сколько времени пот�
 #: docs/java/diagnostics.md
 msgid "A request is sent again ([what is](1)), or connecting is tried again (`connectRetry`)."
 msgstr "Запрос отправляется снова ([что именно](1)), или снова пробуется подключение (`connectRetry`)."
+
+#: docs/java/diagnostics.md
+msgid "`operation()`, `durationMicros()`, `errorKind()`, `resultReason()`; `nothingWasSent()` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent."
+msgstr ""
 
 #: docs/java/diagnostics.md
 msgid "An event of a newer native library that this jar does not know."

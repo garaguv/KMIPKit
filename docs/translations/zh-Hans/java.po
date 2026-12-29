@@ -1078,6 +1078,10 @@ msgid "A transport that finds, before it writes anything, that it cannot send (a
 msgstr "如果传输在写入任何内容之前发现无法发送（消息对隧道来说过大、隧道尚未建立），则用 `new KmipException(ErrorKind.CONFIGURATION, why)` 说明。调用以该类别失败，`nothingWasSent()` 为 true。不关闭该传输：下一个调用会使用它。自 1.5.0 起。"
 
 #: docs/java/connecting.md
+msgid "Whatever else `exchange` throws is the kind `CONNECTION` in the call, and the transport is closed. `new KmipException(kind, why)` of another kind that a connection fails with is that of the call too, from 1.6.0 on: `TIMEOUT`, `TLS` (the handshake failed, so that nothing was sent), `HTTP` and `INVALID_RESPONSE`. A `SocketTimeoutException`, a `TimeoutException` or an `HttpTimeoutException` is `TIMEOUT`."
+msgstr ""
+
+#: docs/java/connecting.md
 msgid "The method runs on the thread that called the client, inside the call: [what such a function may do](1)."
 msgstr "该方法在调用客户端的线程上运行，处于该调用内部：[这样的函数可以做什么](1)。"
 
@@ -1278,8 +1282,8 @@ msgid "A request is a plain object. It can be built first and sent later, sent t
 msgstr "请求是普通的对象。可以先构造而之后发送，可以发送两次，也可以在两次发送之间更改：它所含的内容在发送时复制。响应是一个 record，其各值在到达时就已复制到 Java 中：其中没有任何内容指向库，在客户端关闭之后仍然有效。"
 
 #: docs/java/requests.md
-msgid "Enumerations are `int`, not Java `enum`s, so that a value the binding does not know (a vendor's, a later KMIP's) can be sent and received as it is. `Kmip.valueName(Tag.STATE, value)` gives the name of a value, and `Kmip.tagName(tag)` of a tag; both return null for a number they do not know."
-msgstr "枚举是 `int`，而不是 Java 的 `enum`，这样绑定所不认识的值（厂商的，或以后的 KMIP 的）可以按原样发送和接收。`Kmip.valueName(Tag.STATE, value)` 给出值的名称，`Kmip.tagName(tag)` 给出标签的名称；对于不认识的数字，两者都返回 null。"
+msgid "Enumerations are `int`, not Java `enum`s, so that a value the binding does not know (a vendor's, a later KMIP's) can be sent and received as it is. `Kmip.valueName(Tag.STATE, value)` gives the name of a value, and `Kmip.tagName(tag)` of a tag; both return null for a number they do not know. The other way round, for a name that a program reads from its configuration, `Kmip.valueFromName(Tag.HASHING_ALGORITHM, \"SHA-256\")` and `Kmip.tagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `Kmip.valueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `Kmip.tagInVersion` does of a tag. `Kmip.tagWireName(tag)` and `Kmip.valueWireName(tag, value)` give the name of JSON and XML; `Kmip.allTags()` is every tag, and `Kmip.valuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on."
+msgstr ""
 
 #: docs/java/requests.md
 msgid "An identifier is a text the server chose. Where KMIP allows other forms, an `Id` says which:"
@@ -1518,6 +1522,10 @@ msgid "**The credentials of the client are not added**: the message has to have 
 msgstr "**不会加上客户端的凭据**：消息必须带有自己的凭据，或服务器必须能通过证书识别客户端。消息按原样发送，对响应不作判断：服务器的拒绝与其他任何响应一样是响应，而不是异常。属于连接的内容仍然有效：它的大小限制、时间限制（针对该消息为 `Call.exchangeTimeout`）、编码（使用 JSON 或 XML 的连接会转换两者）、丢失时重新打开，以及跟踪。可能已到达服务器的消息绝不会再次发送。[请求钩子](1)会看到它，并放行或拒绝它。`AsyncPool.exchange` 不等待地做这件事。"
 
 #: docs/java/requests.md
+msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `INVALID_REQUEST`, and an item that is not the payload of that operation an `INVALID_ARGUMENT`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
+msgstr ""
+
+#: docs/java/requests.md
 msgid "The names are the specification's, in Java's case."
 msgstr "名称就是规范的名称，采用 Java 的大小写形式。"
 
@@ -1550,7 +1558,9 @@ msgid "The shortcut builds that same `CreateRequest`, and what is sent is the sa
 msgstr "快捷方法构造的正是同一个 `CreateRequest`，所发送的内容逐字节相同。每个快捷方法在其参数之外放入请求的内容（这里为对象类型、算法和长度，位于列表最前），在每种语言中都相同，统一列在 [shortcuts.md](1) 中。"
 
 #: docs/java/shortcuts.md
-msgid "The [request form](1) stays: it has every field of every operation, and it is what to use for an operation or a field no shortcut covers ([below](2))."
+#, fuzzy
+#| msgid "The [request form](1) stays: it has every field of every operation, and it is what to use for an operation or a field no shortcut covers ([below](2))."
+msgid "The [request form](1) stays: it has every field of every operation, and it is what to use for a field no shortcut covers ([below](2))."
 msgstr "[请求形式](1)仍然保留：它具有每个操作的每个字段，对于没有快捷方法涵盖的操作或字段，应使用它（[见下文](2)）。"
 
 #: docs/java/shortcuts.md
@@ -1620,6 +1630,14 @@ msgstr "***Attribute Reference* 本身**，为 `Item`，按原样发送。"
 #: docs/java/shortcuts.md
 msgid "The other operations of KMIP (*Query*, *Export*, *Derive Key*...) have no shortcut in Java: Rust's calls for them, and for the starts above, are in [rust/operations.md](1); in Java they are the request form, `client.query(new QueryRequest()...)`, as [operations](2) lists."
 msgstr "KMIP 的其他操作（*Query*、*Export*、*Derive Key*……）在 Java 中没有快捷方法：Rust 对它们以及对上述起始方法的调用见 [rust/operations.md](1)；在 Java 中使用请求形式，即 `client.query(new QueryRequest()...)`，如[操作](2)所列。"
+
+#: docs/java/shortcuts.md
+msgid "From 1.6.0 on there is one for each other operation too, which takes what Rust's takes. It gives an `OperationCall`, which has what every shortcut has: any other field is set with `.with(request -> ...)`."
+msgstr ""
+
+#: docs/java/shortcuts.md
+msgid "The *Object Type* of `import_` is read from the object, that of `createSplitKey` is *Split Key*, and the *Put Function* of `put` is *New*."
+msgstr ""
 
 #: docs/java/shortcuts.md
 msgid "What adds to a request. Each is on the classes of the Rust calls that have it, and nowhere else."
@@ -1778,8 +1796,8 @@ msgid "**Any field** of the request is `.with(request -> ...)`, which gets the r
 msgstr "请求的**任何字段**都是 `.with(request -> ...)`，它得到请求本身：[请求形式](1)的每个设置方法都在那里。"
 
 #: docs/java/shortcuts.md
-msgid "**An operation with no shortcut** is the request form."
-msgstr "**没有快捷方法的操作**使用请求形式。"
+msgid "**An operation of a vendor** is [`sendOperation`](1)."
+msgstr ""
 
 #: docs/java/shortcuts.md
 msgid "Is"
@@ -1892,6 +1910,10 @@ msgstr "如何构造和读取 `Attributes` 和 `Item`，见[请求、响应、�
 #: docs/java/keys.md
 msgid "**Links.** A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Type*, and in 3.0 an attribute for each kind of link (*Replacement Object Link*...). `Item.linkTag(linkType, version)` is the tag of the link in a version, `Item.link(linkType, id, version)` makes the attribute, and `item.asLink()` reads one in either form, as an `Item.Link`:"
 msgstr "**链接。** 指向另一个对象的链接，在 KMIP 2.0 和 2.1 中是带有 *Link Type* 的 *Link*，在 3.0 中则为每种链接各有一个属性（*Replacement Object Link*……）。`Item.linkTag(linkType, version)` 是该链接在某个版本中的标签，`Item.link(linkType, id, version)` 创建该属性，`item.asLink()` 以 `Item.Link` 形式读取任何一种形式的链接："
+
+#: docs/java/keys.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too (`Id.name(\"new-key\")`), and `item.linkedId()` gives the `Id`, with its kind. From 1.6.0 on."
+msgstr ""
 
 #: docs/java/keys.md
 msgid "**Changing them.** The attribute is an item with the attribute's own tag:"
@@ -2104,6 +2126,10 @@ msgstr "是否可以确定服务器没有收到任何内容。发送多个请求
 #: docs/java/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`; `UNKNOWN` is one of a newer kmipkit_c), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is null, empty or 0 (`ttlvOffset` is then -1). Empty if the failure has none of them."
 msgstr "错误以值的形式所知道的内容，即 `ErrorValues`，使程序不必在文本中查找：`requestedIdentifier` 和 `answeredIdentifier`（涉及另一个对象的响应；两者都是完整的，消息中有每个标识符的前 128 个字符）；`unreadableAttributes`（没有读取的属性的标签）；`serverVersions`（没有共同版本时服务器所提供的版本，例如 `\"1.4\"`）；`waited`（用于全部连接都在使用中的连接池；以整毫秒计，不足一毫秒的部分略去）；`itemName` 及 `kmipVersion`，或及 `product` 和 `productVersion`（该 KMIP 版本或厂商产品的该版本缺少什么）；`productVersions`（要求 profile 的另一个版本时，它所知道的版本）；`tag`、`parentTag`、`expectedTag`、`expectedType` 和 `foundType`（消息中不符合 KMIP 定义的条目、它所在的结构以及所期望的内容）；`missing` 和 `unexpected`（该结构是否缺少该条目，或是否不应有却有，或出现次数超过 KMIP 所允许的）；`ttlvProblem`（一个 `TtlvProblem`；`UNKNOWN` 是更新的 kmipkit_c 中的问题）、`ttlvOffset` 和 `ttlvValue`（TTLV 有什么错误、在哪个字节以及所涉及的数字）；`itemPath`（JSON 或 XML 文档有误的位置）；`problem`（值、文档或 profile 有什么错误，不含位置）；`step`（为云包装密钥时正在做什么）；以及 `profileFile`、`profileLine`、`profileColumn` 和 `profileKey`（profile 有误的位置）。`setting` 是无法使用的 TLS 设置，用[在每种语言中都相同的词](1)表示（自 1.5.0 起）。不属于该失败的内容为 null、空或 0（这时 `ttlvOffset` 为 -1）。如果该失败没有其中任何内容，则为空。"
+
+#: docs/java/errors.md
+msgid "A `Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. Empty if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr ""
 
 #: docs/java/errors.md
 msgid "For the kind `INVALID_RESPONSE`, the start of the answer that could not be read, if the call was told to keep it ([below](1)); empty otherwise. It can hold secrets."
@@ -3302,6 +3328,10 @@ msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `timeStampAt(Insta
 msgstr "*Time Stamp*：`TimeStamp.OMITTED`、`TimeStamp.NOW` 或 `timeStampAt(Instant)`。"
 
 #: docs/java/settings.md
+msgid "`fields.or(others)` gives these fields, and those of `others` for what these do not say. What was said is read with the same names without a value (`maximumResponseSize()`). From 1.6.0 on."
+msgstr ""
+
+#: docs/java/settings.md
 msgid "`ListenerOptions` is for a program that receives what a server sends ([answering the server](1)). Its constructor takes the address to listen on: `new ListenerOptions(\"0.0.0.0:5696\")`; port 0 lets the system choose one, which `listener.port()` then says."
 msgstr "`ListenerOptions` 用于接收服务器所发送内容的程序（[响应服务器](1)）。它的构造函数接受要监听的地址：`new ListenerOptions(\"0.0.0.0:5696\")`；端口 0 表示由系统选择，之后由 `listener.port()` 说明所选的端口。"
 
@@ -3412,6 +3442,10 @@ msgstr "只用于 XML：把根元素放在 KMIP 的命名空间中。"
 #: docs/java/settings.md
 msgid "Reads only the forms the KMIP Profiles define."
 msgstr "只读取 KMIP Profiles 所定义的各形式。"
+
+#: docs/java/settings.md
+msgid "`client.settings().naming(\"Cosmian KMS\")` gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr ""
 
 #: docs/java/settings.md
 msgid "What `toString()` shows"
@@ -3698,6 +3732,10 @@ msgid "Closing the pool closes the clients it lent first, waiting for a request 
 msgstr "关闭连接池时，会先关闭它借出的客户端，并等待其中某个正在进行的请求。之后使用这样的客户端会抛出 `IllegalStateException`；关闭连接池时在另一个线程中等待的 `pool.get()` 也是如此。"
 
 #: docs/java/concurrency.md
+msgid "`pool.closeNow()`, from 1.6.0 on, closes it without waiting: the calls under way end as they would, and what the pool has is freed then, on another thread. Every other call of the pool and of its clients throws `IllegalStateException`. A `close()` after it waits."
+msgstr ""
+
+#: docs/java/concurrency.md
 msgid "How many connections: as many as requests should be in flight at once. More threads than connections is fine with platform threads; the others wait in `pool.get()`."
 msgstr "需要多少个连接：与应该同时进行的请求数相同。使用平台线程时，线程可以多于连接；其他线程在 `pool.get()` 中等待。"
 
@@ -3786,8 +3824,16 @@ msgid "**Counters.** `pool.inFlight()` is how many requests have not been answer
 msgstr "**计数。** `pool.inFlight()` 是尚未得到响应的请求数；`pool.size()`、`pool.idle()` 和 `pool.inUse()` 与 `Pool` 中的相同。"
 
 #: docs/java/concurrency.md
+msgid "**Opening without waiting**: `AsyncPool.openAsync(options, size)`, from 1.6.0 on, gives a future of the pool, opened on a thread of its own. Cancelling the future ends the opening."
+msgstr ""
+
+#: docs/java/concurrency.md
 msgid "**Closing waits** for every answer, then stops the library's thread. The clients taken with [`pool.get()`](1) are closed. From the moment closing starts, a request sent through the pool (also from what is chained to its futures) fails with `IllegalStateException` instead of waiting. Closing it on the library's thread (in a function chained with `Runnable::run`, a trace, a request hook or a transport of this or of another `AsyncPool`), or in the request hook its own `validateRequest` or `previewRequest` asks, throws `IllegalStateException`, since it would wait for itself. Any other function, such as a trace of a `Client`, may close it."
 msgstr "**关闭时会等待**每个响应，然后停止库的线程。用 [`pool.get()`](1) 取得的客户端会关闭。从开始关闭的那一刻起，通过连接池发送的请求（包括从接在其 future 之后的内容中发送的）会以 `IllegalStateException` 失败，而不是等待。在库的线程上（在用 `Runnable::run` 接在其后的函数中，在它自己或另一个 `AsyncPool` 的跟踪、请求钩子或传输中），或在它自己的 `validateRequest` 或 `previewRequest` 所询问的请求钩子中关闭它，会抛出 `IllegalStateException`，因为它会等待自己。其他任何函数，例如 `Client` 的跟踪，都可以关闭它。"
+
+#: docs/java/concurrency.md
+msgid "**`pool.closeNow()`**, from 1.6.0 on, does not wait, and may be called on the library's thread. The requests under way end as they would; those that wait for a connection fail with the kind `CONFIGURATION` and are not sent; those sent later fail with `IllegalStateException`."
+msgstr ""
 
 #: docs/java/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.get()` gives an `AsyncClient`. Close it to give the connection back. From 1.5.0 on."
@@ -3834,7 +3880,9 @@ msgid "If that failure is a `KmipException` of the kind `CONFIGURATION`, it says
 msgstr "如果该失败是类别为 `CONFIGURATION` 的 `KmipException`，则表示没有发送任何内容：请求以该类别失败，`nothingWasSent()` 为 true，并为下一个请求保留该传输。"
 
 #: docs/java/concurrency.md
-msgid "An exchange that is not answered in 120 seconds, or in the `exchangeTimeout` of its `Call`, fails with the kind `TIMEOUT`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `limitNextExchange(timeout)`, which is called before `exchange`."
+#, fuzzy
+#| msgid "An exchange that is not answered in 120 seconds, or in the `exchangeTimeout` of its `Call`, fails with the kind `TIMEOUT`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `limitNextExchange(timeout)`, which is called before `exchange`."
+msgid "An exchange that is not answered in the time that `exchangeTimeout()` of the transport (from 1.6.0 on; null: 120 seconds; negative: no limit) says, or in the `exchangeTimeout` of its `Call`, fails with the kind `TIMEOUT`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `limitNextExchange(timeout)`, which is called before `exchange`."
 msgstr "在 120 秒之内，或在其 `Call` 的 `exchangeTimeout` 之内没有得到响应的交互，以类别 `TIMEOUT` 失败。之后到达的响应会丢弃。继续传递调用限制的传输要实现 `limitNextExchange(timeout)`，它在 `exchange` 之前调用。"
 
 #: docs/java/concurrency.md
@@ -4090,6 +4138,10 @@ msgid "`incoming()` fails as `accept()` does, but for the handshake. Closing an 
 msgstr "除握手之外，`incoming()` 的失败方式与 `accept()` 相同。关闭没有进行握手的 `Incoming` 会关闭其连接，`isClosed()` 说明是否已不能再进行握手。"
 
 #: docs/java/server-requests.md
+msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. Java has no socket made from a number: the system's `setsockopt` is called with `java.lang.foreign`. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgstr ""
+
+#: docs/java/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeout`), which is for all of them and the handshake together. Past it, the read fails with a `KmipException` of kind `TIMEOUT`; if the other end closes the connection before, with one of kind `CONNECTION`. After either the connection is of no use: close it."
 msgstr "其中第一次读取会开始计算握手的时间（`handshakeTimeout`），该时间由所有这些读取和握手共用。超过之后，读取以类别为 `TIMEOUT` 的 `KmipException` 失败；如果对端在此之前关闭了连接，则类别为 `CONNECTION`。发生其中任何一种之后，该连接都不再有用：请关闭它。"
 
@@ -4118,7 +4170,9 @@ msgid "For a program that carries the messages itself, `Kmip.respond(handler, re
 msgstr "对于自行传送消息的程序，`Kmip.respond(handler, requestBytes)` 把一条采用 TTLV 的请求消息转换为它的响应消息，而不涉及连接："
 
 #: docs/java/server-requests.md
-msgid "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` says the *Time Stamp* of the response (null: now) and the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+#, fuzzy
+#| msgid "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` says the *Time Stamp* of the response (null: now) and the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgid "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` says the *Time Stamp* of the response (null: now) and the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more. `respond` with `maxMessageItems` too, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
 msgstr "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` 指定响应的 *Time Stamp*（null：当前时间）以及读取请求时的限制（0：16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。请求可以有 262,144 个条目，如果按 `maxMessageSize` 每 64 字节一个计算得出的数更大，则为该数；此调用不会更改它。自 1.6.0 起，响应的字节数最多为请求的 *Maximum Response Size* 所说的数，并且最多为 `maxMessageSize`，如果 64 KiB 更大则为 64 KiB：放不下的内容会以 *Response Too Large* 拒绝。"
 
 #: docs/java/server-requests.md
@@ -4178,7 +4232,9 @@ msgid "Setter"
 msgstr "设置方法"
 
 #: docs/java/probe.md
-msgid "`ClientOptions` with `host`, the setters of TLS, the waiting (`timeout`, `connectTimeout`, `exchangeTimeout`), the limits of an answer (`maxMessageSize`, `maxDepth`), `credential` (once for each), `httpsPath`, and in `versions` the versions to measure. The probe decides everything else itself: any other that is set is refused, by its name."
+#, fuzzy
+#| msgid "`ClientOptions` with `host`, the setters of TLS, the waiting (`timeout`, `connectTimeout`, `exchangeTimeout`), the limits of an answer (`maxMessageSize`, `maxDepth`), `credential` (once for each), `httpsPath`, and in `versions` the versions to measure. The probe decides everything else itself: any other that is set is refused, by its name."
+msgid "`ClientOptions` with `host`, the setters of TLS, the waiting (`timeout`, `connectTimeout`, `exchangeTimeout`), the limits of an answer (`maxMessageSize`, `maxDepth`), `credential` (once for each), `httpsPath`, `connection` (`ConnectionMode.PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` the versions to measure. The probe decides everything else itself: any other that is set is refused, by its name."
 msgstr "一个 `ClientOptions`，含有 `host`、TLS 的各设置方法、各等待时间（`timeout`、`connectTimeout`、`exchangeTimeout`）、对响应的限制（`maxMessageSize`、`maxDepth`）、`credential`（每个凭据一次）、`httpsPath`，并在 `versions` 中含有要实测的版本。其他一切由探测工具自行决定：设置了其他任何一项都会遭到拒绝，并指明其名称。"
 
 #: docs/java/probe.md
@@ -4334,6 +4390,10 @@ msgid "The names in JSON and XML, the text for a person and the check of the pro
 msgstr "之后，JSON 和 XML 中的名称、供人阅读的文本以及对产品版本的检查，都与其他任何产品相同。再次加载同一个文件不会改变任何内容。如果文件不符合格式，就会遭到拒绝，并在一个错误的文本中给出全部有误之处，每一处都带有行号以及应为什么内容（`kmipkit vendor check` 会[在程序运行之前](1)说明同样的内容）；如果其内容与库已有的该产品的表不一致，也会遭到拒绝：类别为 `INVALID_ARGUMENT` 的 `KmipException`。文件中的厂商属性会接受检查，但不会保留：它们不需要表（[按厂商和名称](2)）。自 1.5.0 起；当时没有 `format` 的文件仍可加载。"
 
 #: docs/java/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `KmipException.problems()`. And `Kmip.validateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr ""
+
+#: docs/java/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
 msgstr "产品自有的枚举使用其标签的名称，它的值通过该标签取得，就像 KMIP 的值通过 KMIP 的标签取得一样：`Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`。自 1.6.0 起。"
 
@@ -4428,6 +4488,10 @@ msgstr "`message()`；`elapsedMicros()`，服务器用了多久。"
 #: docs/java/diagnostics.md
 msgid "A request is sent again ([what is](1)), or connecting is tried again (`connectRetry`)."
 msgstr "再次发送请求（[哪些会再次发送](1)），或再次尝试连接（`connectRetry`）。"
+
+#: docs/java/diagnostics.md
+msgid "`operation()`, `durationMicros()`, `errorKind()`, `resultReason()`; `nothingWasSent()` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent."
+msgstr ""
 
 #: docs/java/diagnostics.md
 msgid "An event of a newer native library that this jar does not know."

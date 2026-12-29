@@ -906,7 +906,9 @@ msgid "An `AsyncPool` has it too (`pool.tls_details`, from 1.4.0 on): what was a
 msgstr "`AsyncPool` 也有它（`pool.tls_details`，自 1.4.0 起）：为其最近使用的连接所协商的内容，从创建连接池的那一刻起就已知。对于基于程序自己的传输、而该传输没有说明其 `tls_details` 的连接池，为 `None`（[自定义传输](1)）。"
 
 #: docs/python/connecting.md
-msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
+#, fuzzy
+#| msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
+msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration. The host may be left out, from 1.6.0 on:"
 msgstr "`Options.check_tls` 会像连接时那样读取文件并把一切交给 OpenSSL，但不保留任何内容。不发送任何内容，也不查询任何名称，因此程序可以在启动时说明其配置中哪里有误："
 
 #: docs/python/connecting.md
@@ -1116,6 +1118,10 @@ msgstr "`exchange` 不能使用调用它的客户端（`RuntimeError`）。"
 #: docs/python/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `raise kmipkit.ConfigurationError(why)`. The call raises one too, whose `nothing_was_sent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
 msgstr "如果传输在写入任何内容之前发现无法发送（消息对隧道来说过大、隧道尚未建立），则用 `raise kmipkit.ConfigurationError(why)` 说明。该调用也会引发它，其 `nothing_was_sent` 为 true。不关闭该传输：下一个调用会使用它。自 1.5.0 起。"
+
+#: docs/python/connecting.md
+msgid "Whatever else `exchange` raises is a `ConnectionFailure` in the call, and the transport is closed. An error of the library of another kind that a connection fails with is that of the call too, from 1.6.0 on: `TimeoutFailure`, `TlsError` (the handshake failed, so that nothing was sent), `HttpError` and `InvalidResponse`. A `TimeoutError`, `socket.timeout` too, is a `TimeoutFailure`."
+msgstr ""
 
 #: docs/python/connecting.md
 msgid "Attribute or method"
@@ -1666,6 +1672,22 @@ msgid "Whether the specification of that version defines the tag."
 msgstr "该版本的规范是否定义了该标签。"
 
 #: docs/python/requests.md
+msgid "The tag with that name, of the specification (`\"Unique Identifier\"`) or of JSON and XML (`\"UniqueIdentifier\"`), as it is written there, or `None`: for a name read from a configuration. From 1.6.0 on."
+msgstr ""
+
+#: docs/python/requests.md
+msgid "The same of a value: `value_from_name(Tag.HASHING_ALGORITHM, \"SHA-256\")`, or `\"SHA_256\"`. From 1.6.0 on."
+msgstr ""
+
+#: docs/python/requests.md
+msgid "The names of `tag_name` and `value_name` as JSON and XML have them (`\"UniqueIdentifier\"`, `\"SymmetricKey\"`), or `None`. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11. From 1.6.0 on."
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Every value of the enumeration the tag holds, or every bit of its mask; none if it holds neither. From 1.6.0 on."
+msgstr ""
+
+#: docs/python/requests.md
 msgid "The name of a `Status` (`\"TIMEOUT\"`)."
 msgstr "`Status` 的名称（`\"TIMEOUT\"`）。"
 
@@ -2078,6 +2100,14 @@ msgid "A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Ty
 msgstr "到另一个对象的链接在 KMIP 2.0 和 2.1 中为 *Link*，带有 *Link Type*；在 3.0 中则每种链接有一个属性（*Replacement Object Link*……）。`Item.link_tag(link_type, version)` 是链接在某个版本中的标签，`Item.link(link_type, id, version)` 创建该属性，`item.as_link()` 以 `(link_type, id)` 形式读取两种形式中的任何一种："
 
 #: docs/python/keys.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too (`Id.name(\"new-key\")`), and `item.linked_id()` tells one from the other. From 1.6.0 on."
+msgstr ""
+
+#: docs/python/keys.md
+msgid "`item.object_type()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
+msgstr ""
+
+#: docs/python/keys.md
 msgid "`maximum_items` and `offset_items` page through many results; `located_items` says how many there are, if the server tells."
 msgstr "`maximum_items` 和 `offset_items` 对大量结果分页；`located_items` 说明有多少个，如果服务器给出。"
 
@@ -2432,6 +2462,14 @@ msgstr "请求是否使用了连接的 KMIP 版本所没有的内容。"
 #: docs/python/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `\"1.4\"`), `waited_ms` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `None`, empty or 0. `None` if the failure has none of them."
 msgstr "错误以值的形式所知道的内容，即 `ErrorValues`，使程序不必在文本中查找：`requested_identifier` 和 `answered_identifier`（涉及另一个对象的响应；两者都是完整的，消息中有每个标识符的前 128 个字符）；`unreadable_attributes`（没有读取的属性的标签）；`server_versions`（没有共同版本时服务器所提供的版本，例如 `\"1.4\"`）；`waited_ms`（用于全部连接都在使用中的连接池；以整毫秒计，不足一毫秒的部分略去）；`item_name` 及 `kmip_version`，或及 `product` 和 `product_version`（该 KMIP 版本或厂商产品的该版本缺少什么）；`product_versions`（要求 profile 的另一个版本时，它所知道的版本）；`tag`、`parent_tag`、`expected_tag`、`expected_type` 和 `found_type`（消息中不符合 KMIP 定义的条目、它所在的结构以及所期望的内容）；`missing` 和 `unexpected`（该结构是否缺少该条目，或是否不应有却有，或出现次数超过 KMIP 所允许的）；`ttlv_problem`（一个 `TtlvProblem`）、`ttlv_offset` 和 `ttlv_value`（TTLV 有什么错误、在哪个字节以及所涉及的数字）；`item_path`（JSON 或 XML 文档有误的位置）；`problem`（值、文档或 profile 有什么错误，不含位置）；`step`（为云包装密钥时正在做什么）；以及 `profile_file`、`profile_line`、`profile_column` 和 `profile_key`（profile 有误的位置）。`setting` 是无法使用的 TLS 设置，用[在每种语言中都相同的词](1)表示（自 1.5.0 起）。不属于该失败的内容为 `None`、空或 0。如果该失败没有其中任何内容，则为 `None`。"
+
+#: docs/python/errors.md
+msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A tuple of `LoadProblem`."
+msgstr ""
+
+#: docs/python/errors.md
+msgid "A `Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `None` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr ""
 
 #: docs/python/errors.md
 msgid "For an `InvalidResponse` whose answer arrived whole but could not be read, its start as an [`UnreadAnswer`](1), if the client was told to keep it (`keep_unread_answer`); `None` otherwise. It can hold secrets."
@@ -2998,6 +3036,10 @@ msgid "`None`: nothing is checked"
 msgstr "`None`：不作任何检查"
 
 #: docs/python/settings.md
+msgid "A list of more such files, each read again for each connection: the lists of all of them count. From 1.6.0 on."
+msgstr ""
+
+#: docs/python/settings.md
 msgid "How to use them: [connecting](1)."
 msgstr "如何使用它们：[连接](1)。"
 
@@ -3482,6 +3524,10 @@ msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` wit
 msgstr "*Time Stamp*：`TimeStamp.OMITTED`、`TimeStamp.NOW`，或使用 `time_stamp_at` 的 `TimeStamp.AT`。"
 
 #: docs/python/settings.md
+msgid "`fields.or_(others)` gives these fields, and those of `others` for what these do not say. From 1.6.0 on."
+msgstr ""
+
+#: docs/python/settings.md
 msgid "The same choices as flags, as the C library's `kmip_naming` has them: for a listener (`ListenerOptions.naming`, [answering the server](1)) and for `Item.encode` and `Item.decode` ([vendors](2)). A frozen dataclass; every flag is `False` by default, the standard's form."
 msgstr "以标志表示的同样选择，与 C 库的 `kmip_naming` 相同：用于监听器（`ListenerOptions.naming`，[响应服务器](1)）以及 `Item.encode` 和 `Item.decode`（[厂商](2)）。为冻结的 dataclass；每个标志默认都为 `False`，即标准的形式。"
 
@@ -3520,6 +3566,10 @@ msgstr "只用于 JSON：Date-Time 值以十六进制书写。"
 #: docs/python/settings.md
 msgid "Only the forms the KMIP Profiles define are read."
 msgstr "只读取 KMIP Profiles 所定义的各形式。"
+
+#: docs/python/settings.md
+msgid "`client.settings().naming([\"Cosmian KMS\"])` gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr ""
 
 #: docs/python/settings.md
 msgid "The package reads one: `KMIPKIT_LIBRARY`, the path of the native library ([install](1)). The native library reads two, once, when it is first used: `KMIPKIT_LOG`, the level of its logs, and `KMIPKIT_LOG_FILE`, the file they go to instead of the standard error ([the library's logs](2)). The command `kmipkit-probe` reads its options from `KMIPKIT_PROBE_...` too ([the probe](3)). The examples read their own (`KMIP_HOST`, `KMIP_PORT`, `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY`, ...; [examples](4)), and the tests read `KMIPKIT_TEST_SERVER` ([internals](5)). OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) when no authority is given."
@@ -3854,6 +3904,10 @@ msgid "Closes the clients it lent, each after the call it is in, waits for a `ge
 msgstr "关闭它所借出的客户端，每个都在其所处的调用之后关闭，等待正在进行的 `get`，并关闭各连接。"
 
 #: docs/python/concurrency.md
+msgid "The same without waiting, from 1.6.0 on: the calls in progress end as they would, and what the pool has is freed then, on another thread. Every other call of the pool and of its clients raises `ClosedError`."
+msgstr ""
+
+#: docs/python/concurrency.md
 msgid "A client whose connection failed is not thrown away: it reconnects when next used."
 msgstr "连接失败的客户端不会丢弃：它在下次使用时重新连接。"
 
@@ -3882,7 +3936,9 @@ msgid "How it works: the pool has a thread of its own, started by the native lib
 msgstr "工作方式：连接池有一个自己的线程，由本机库启动，所有进行中的请求都在其中推进（一百个请求使用一个线程，而不是一百个）。协程把其请求交给该线程，并立即返回到事件循环；响应到达时，在连接池的线程上读取它并转换到 Python 中，然后交给等待它的事件循环（`loop.call_soon_threadsafe`）。在此期间，不会阻塞事件循环的任何内容。"
 
 #: docs/python/concurrency.md
-msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking."
+#, fuzzy
+#| msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking."
+msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking. If the task that awaits `connect` is cancelled, the opening ends, from 1.6.0 on."
 msgstr "在另一个线程上创建连接池并打开其第一个连接（协商版本）。`AsyncPool(options, size)` 做同样的事，但会阻塞。"
 
 #: docs/python/concurrency.md
@@ -3932,6 +3988,10 @@ msgstr "`await pool.aclose()`，或 `async with` 结束"
 #: docs/python/concurrency.md
 msgid "Closes the clients taken with `acquire`, waits for every request in flight (on another thread), closes the connections and stops the pool's thread. `close()` is the same, blocking."
 msgstr "关闭用 `acquire` 取得的客户端，等待每个进行中的请求（在另一个线程上），关闭各连接，并停止连接池的线程。`close()` 与此相同，但会阻塞。"
+
+#: docs/python/concurrency.md
+msgid "Closes it without waiting, in a coroutine or not, from 1.6.0 on. The requests under way end as they would; those that wait for a connection raise `ConfigurationError` and are not sent; those made later raise `ClosedError`."
+msgstr ""
 
 #: docs/python/concurrency.md
 msgid "A pool can be used from several threads and several event loops at once."
@@ -4006,7 +4066,9 @@ msgid "A `ConfigurationError` that `exchange` raises says that nothing was sent:
 msgstr "`exchange` 所引发的 `ConfigurationError` 表示没有发送任何内容：请求也会引发它，其 `nothing_was_sent` 为 true，并为下一个请求保留该传输。"
 
 #: docs/python/concurrency.md
-msgid "An exchange that is not answered in 120 seconds, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
+#, fuzzy
+#| msgid "An exchange that is not answered in 120 seconds, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
+msgid "An exchange that is not answered in the time that `exchange_timeout_ms` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit) says, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
 msgstr "在 120 秒之内，或在其 `Call` 的 `exchange_timeout_ms` 之内没有得到响应的交互，会引发 `TimeoutFailure`，并取消协程。继续传递调用限制的传输要定义 `limit_next_exchange(timeout_ms)`，它在 `exchange` 之前、在连接池的线程上调用。"
 
 #: docs/python/concurrency.md
@@ -4322,6 +4384,10 @@ msgid "empty: every certificate of the authorities"
 msgstr "空：接受这些 CA 签发的每个证书"
 
 #: docs/python/server-requests.md
+msgid "`crl_file`, `crl_files` (a list), `crl_pem`"
+msgstr ""
+
+#: docs/python/server-requests.md
 msgid "`0`: 64 and 16"
 msgstr "`0`：64 和 16"
 
@@ -4446,6 +4512,10 @@ msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `
 msgstr "除握手之外，`incoming` 的失败方式与 `accept` 相同。对没有进行握手的 `Incoming` 调用 `close` 会关闭其连接。"
 
 #: docs/python/server-requests.md
+msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=os.dup(incoming.fileno()))` has the methods. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgstr ""
+
+#: docs/python/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshake_timeout_ms`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
 msgstr "其中第一次读取会开始计算握手的时间（`handshake_timeout_ms`），该时间由所有这些读取和握手共用。超过之后，读取以 `TimeoutFailure` 失败；如果对端在此之前关闭了连接，则为 `ConnectionFailure`。发生其中任何一种之后，该连接都不再有用：请将其关闭。"
 
@@ -4474,7 +4544,9 @@ msgid "`respond(handler, message)` answers one request message (TTLV bytes) of a
 msgstr "`respond(handler, message)` 对服务器的一条请求消息（TTLV 字节）作出响应，并返回响应消息以及客户端在其后所具有的角色（`EndpointRole`）：用于以自己的方式接收消息的程序。这里它对同一进程中的客户端的消息作出响应，就像由[传输](1)传送它们一样："
 
 #: docs/python/server-requests.md
-msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+#, fuzzy
+#| msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more. `max_message_items`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
 msgstr "`respond` 还接受 `time_stamp`，即响应的 *Time Stamp*，为自 1970 年起的秒数（`None`：当前时间），以及 `max_message_size` 和 `max_depth`，即读取请求时的限制（0：16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。请求可以有 262,144 个条目，如果按 `max_message_size` 每 64 字节一个计算得出的数更大，则为该数；此调用不会更改它。自 1.6.0 起，响应的字节数最多为请求的 *Maximum Response Size* 所说的数，并且最多为 `max_message_size`，如果 64 KiB 更大则为 64 KiB：放不下的内容会以 *Response Too Large* 拒绝。"
 
 #: docs/python/server-requests.md
@@ -4530,7 +4602,9 @@ msgid "**What is an exception.** Only options that cannot be: `InvalidArgument` 
 msgstr "**什么是异常。** 只有不可能成立的选项：在发送任何内容之前为 `InvalidArgument`，对于其他类型的值为 `TypeError` 或 `ValueError`。服务器拒绝的设置、不响应的服务器和已停止的运行都是结果：`result.exit` 说明它如何结束，`result.problems` 说明原因。"
 
 #: docs/python/probe.md
-msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
+#, fuzzy
+#| msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
+msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, `connection` (`Connection.PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
 msgstr "`Options`，含有 `host`、TLS 的各字段、各等待时间（`timeout_ms`、`connect_timeout_ms`、`exchange_timeout_ms`）、`max_message_size`、`max_depth`、`username`、`password` 和 `credentials`、`https_path`，并在 `versions` 中含有要实测的版本。其他一切由探测工具自行决定：设置了其他任何字段都会遭到拒绝，并指明其名称。"
 
 #: docs/python/probe.md
@@ -4730,6 +4804,10 @@ msgid "A product the library does not have is described in a file, a `vendor.yam
 msgstr "库所没有的产品在文件中描述，即采用[库自身的表的格式](1)的 `vendor.yaml`，由 `load_vendor` 为程序的其余部分读取（`load_vendor_text` 读取其文本）。从那时起，凡是接受产品名称的地方，库都接受该产品的名称："
 
 #: docs/python/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `problems` of the error. And `validate_vendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr ""
+
+#: docs/python/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `vendor_value(acme, vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
 msgstr "产品自有的枚举使用其标签的名称，它的值通过该标签取得，就像 KMIP 的值通过 KMIP 的标签取得一样：`vendor_value(acme, vendor_tag(acme, \"RackColor\"), \"DarkRed\")`。自 1.6.0 起。"
 
@@ -4802,7 +4880,9 @@ msgid "A call ended, after its `FAILED` if it failed: what metrics are made of (
 msgstr "某个调用结束，失败时在其 `FAILED` 之后：各指标由它构成（[指标和跟踪](1)）。自 1.2.0 起。"
 
 #: docs/python/diagnostics.md
-msgid "`operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number)"
+#, fuzzy
+#| msgid "`operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number)"
+msgid "`operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number); `nothing_was_sent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent"
 msgstr "`operation`、`duration_us`、`error_kind`、`result_reason`（文本，`Item Not Found`；`KmipError` 的则为数字）"
 
 #: docs/python/diagnostics.md

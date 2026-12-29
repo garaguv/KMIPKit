@@ -2830,6 +2830,10 @@ msgid "A payload you write yourself"
 msgstr "직접 작성하는 페이로드"
 
 #: docs/rust/requests.md
+msgid "The names of the specification"
+msgstr "명세의 이름"
+
+#: docs/rust/requests.md
 msgid "A message already encoded"
 msgstr "이미 인코딩된 메시지"
 
@@ -3982,7 +3986,9 @@ msgid "All the client can see"
 msgstr "클라이언트가 볼 수 있는 모든 객체"
 
 #: docs/rust/transfer.md
-msgid "Only these objects, by their identifier in the source. An empty list moves none"
+#, fuzzy
+#| msgid "Only these objects, by their identifier in the source. An empty list moves none"
+msgid "Only these objects, by their identifier in the source. An empty list moves none, and a note of the report says so"
 msgstr "원본 서버의 식별자로 지정한 객체만 이전합니다. 빈 목록이면 아무것도 이전하지 않습니다"
 
 #: docs/rust/transfer.md
@@ -4446,6 +4452,14 @@ msgid "Tag"
 msgstr "태그"
 
 #: docs/c/messages.md
+msgid "Every tag of KMIP 2.0, 2.1 and 3.0, in the order of their numbers. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/messages.md
+msgid "The same of a value of the enumeration, or of one bit of the mask. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/messages.md
 msgid "Every attribute by its name"
 msgstr "모든 속성을 이름으로"
 
@@ -4472,6 +4486,10 @@ msgstr "알아 둘 점([결정 0065](1)):"
 #: docs/c/messages.md
 msgid "**The version is not asked for.** An item is written as KMIP 2.1 writes it, or as 3.0 if it has something only 3.0 has, and a request sends it as its connection's version does, or fails if that version cannot say it. One of a response is read whatever its version."
 msgstr "**버전을 묻지 않습니다.** 항목은 KMIP 2.1 방식으로 쓰고, 3.0에만 있는 것이 들어 있으면 3.0 방식으로 씁니다. 요청은 항목을 연결의 버전에 맞게 보내며, 그 버전으로 표현할 수 없으면 실패합니다. 응답의 항목은 버전과 상관없이 읽습니다."
+
+#: docs/c/messages.md
+msgid "The payload as an item"
+msgstr ""
 
 #: docs/c/memory.md
 msgid "What you give"
@@ -4886,8 +4904,10 @@ msgid "null: nothing is checked"
 msgstr "null: 아무것도 확인하지 않음"
 
 #: docs/c/server-requests.md
-msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on."
-msgstr "연결하는 쪽의 인증서와 그 체인을 찾아볼 폐기 목록. 둘 다 있으면 모든 목록이 적용됩니다. 1.6.0부터."
+#, fuzzy
+#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on"
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on."
+msgstr "연결하는 쪽의 인증서와 그 체인을 찾아볼 폐기 목록. 둘 다 있으면 모든 목록이 적용됩니다. 1.6.0부터"
 
 #: docs/c/server-requests.md
 msgid "0: 64 and 16"
@@ -5658,6 +5678,10 @@ msgid "`client.exchange` sends a whole request message that the program encoded,
 msgstr "`client.exchange`는 프로그램이 TTLV로 인코딩한 요청 메시지 전체를 클라이언트의 연결로 보내고, 응답을 TTLV로 돌려줍니다. 보관해 둔 메시지를 다시 보내거나, 유효하지 않은 메시지에 서버가 어떻게 반응하는지 볼 때 사용합니다. 1.5.0부터."
 
 #: docs/java/requests.md
+msgid "The payload that goes in such a message is made from the typed request, and the one of an answer is read as the typed response, both in the version of the message. From 1.6.0 on."
+msgstr ""
+
+#: docs/java/requests.md
 msgid "The operation *Re-key Key Pair*"
 msgstr "작업 *Re-key Key Pair*"
 
@@ -5680,6 +5704,10 @@ msgstr "*Cryptographic Usage Mask*의 비트 *Encrypt*"
 #: docs/java/shortcuts.md
 msgid "How a shortcut is shaped"
 msgstr "단축 호출의 구조"
+
+#: docs/java/shortcuts.md
+msgid "The other operations"
+msgstr ""
 
 #: docs/java/shortcuts.md
 msgid "The refinements"
@@ -5725,6 +5753,10 @@ msgstr "클래스"
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.deactivate(...)`), which 2.0 and 2.1 do not have. `client.retire(...)` sends the one that is due in the version of the connection."
 msgstr "**KMIP 3.0에서 *Revoke*는 객체를 항상 Compromised로 만듭니다.** 사유와는 상관없습니다(§6.1.51). 침해되지 않은 키의 사용을 끝내려면 *Deactivate*(`client.deactivate(...)`)를 사용합니다. 2.0과 2.1에는 이 작업이 없습니다. `client.retire(...)`는 연결의 버전에 맞는 작업을 보냅니다."
 
+#: docs/java/keys.md
+msgid "`item.objectType()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
+msgstr ""
+
 #: docs/java/errors.md
 msgid "Exceptions"
 msgstr "예외"
@@ -5740,6 +5772,10 @@ msgstr "실패한 것이 연결인지 여부."
 #: docs/java/errors.md
 msgid "Whether the request uses what the connection's KMIP version lacks."
 msgstr "요청이 연결의 KMIP 버전에 없는 것을 사용하는지 여부."
+
+#: docs/java/errors.md
+msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A list of `LoadProblem`."
+msgstr ""
 
 #: docs/java/errors.md
 msgid "The answer that could not be read"
@@ -6034,6 +6070,10 @@ msgid "A PEM file with the revocation lists of every authority of the server's c
 msgstr "서버 인증서 체인에 있는 모든 인증 기관의 폐기 목록이 담긴 PEM 파일. 폐기되었거나 확인할 수 없는 인증서로는 연결되지 않습니다([폐기된 인증서](1)). 1.5.0부터."
 
 #: docs/java/settings.md
+msgid "More such files, each read again for each connection: the lists of all of them count. From 1.6.0 on."
+msgstr ""
+
+#: docs/java/settings.md
 msgid "The same lists, in memory. With `crlFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
 msgstr "같은 목록을 메모리에서 받습니다. `crlFile`도 지정하면 양쪽 목록이 모두 적용됩니다. 클라이언트나 풀이 살아 있는 동안 목록은 바뀌지 않습니다. 1.5.0부터."
 
@@ -6134,7 +6174,9 @@ msgid "The names of the servers accepted: host names or IP addresses ([who gets 
 msgstr "받아들이는 서버의 이름: 호스트 이름이나 IP 주소([누가 들어올 수 있는지](1)). 1.6.0부터."
 
 #: docs/java/settings.md
-msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in: a PEM file, read again for each connection, and the same in memory. From 1.6.0 on."
+#, fuzzy
+#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in: a PEM file, read again for each connection, and the same in memory. From 1.6.0 on."
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in: a PEM file and more of them, read again for each connection, and the same in memory. From 1.6.0 on."
 msgstr "연결하는 쪽의 인증서와 그 체인을 찾아볼 폐기 목록: 연결마다 다시 읽는 PEM 파일, 그리고 메모리에 있는 같은 내용. 1.6.0부터."
 
 #: docs/java/settings.md
@@ -6977,6 +7019,10 @@ msgstr "응답 하나에 있을 수 있는 항목의 최대 수. 구조체와 �
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch.MessageExtensions` gives them to one request. From 1.5.0 on."
 msgstr "벤더가 클라이언트에게 요청의 페이로드와 별도로 전달할 수 있게 한 정보([vendors.md](1)). 배치에서는 거부합니다. `Batch.MessageExtensions`로 요청 하나에 지정합니다. 1.5.0부터."
 
+#: docs/csharp/settings.md
+msgid "`fields.Or(others)` gives these fields, and those of `others` for what these do not say. From 1.6.0 on."
+msgstr ""
+
 #: docs/csharp/concurrency.md
 msgid "The old trace may still be called by the requests sent before `SetTrace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
 msgstr "`SetTrace`가 반환되기 전에 보낸 요청은 응답을 받을 때까지 이전 트레이스를 계속 호출할 수 있습니다. 그다음 이전 트레이스를 놓아줍니다. 이전 요청 훅도 마찬가지입니다. 변경 때문에 훅의 판단을 받지 않고 전송되는 요청은 없습니다."
@@ -7613,6 +7659,10 @@ msgstr "`Client`의 메서드"
 msgid "Other fields of the request header, such as the *Maximum Response Size* ([settings](1))."
 msgstr "*Maximum Response Size* 같은 요청 헤더의 다른 필드([설정](1))."
 
+#: docs/python/requests.md
+msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `InvalidRequest`, and an item that is not the payload of that operation an `InvalidArgument`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
+msgstr ""
+
 #: docs/python/shortcuts.md
 msgid "*Create* of a *Symmetric Key*"
 msgstr "*Symmetric Key*의 *Create*"
@@ -8228,6 +8278,10 @@ msgstr "쓰는 형식"
 #: docs/agility.md
 msgid "Answer"
 msgstr "응답"
+
+#: docs/agility.md
+msgid "Report"
+msgstr "보고서"
 
 #: docs/agility.md
 msgid "In each language"

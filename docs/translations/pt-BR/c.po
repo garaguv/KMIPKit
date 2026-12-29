@@ -142,6 +142,10 @@ msgid "Connections for requests that do not block."
 msgstr "Conexões para requisições que não bloqueiam."
 
 #: docs/c-abi.md
+msgid "What ends the opening of one from another thread."
+msgstr ""
+
+#: docs/c-abi.md
 msgid "Several operations in one message, and their results."
 msgstr "Várias operações em uma mensagem, e seus resultados."
 
@@ -340,6 +344,10 @@ msgstr "`kmip_type_to_item`, `kmip_type_from_item` e `kmip_type_free`; os tipos 
 #: docs/c-abi.md
 msgid "A value of every type, and the bytes Rust writes for it: what the tests of each binding compare theirs with."
 msgstr "Um valor de cada tipo, e os bytes que Rust escreve para ele: aquilo com que os testes de cada binding comparam os seus."
+
+#: docs/c-abi.md
+msgid "A request and a response of every operation in each version, with every field, and the bytes Rust writes for them: what the tests of each binding send to a server that compares them, and read ([testing](1))."
+msgstr ""
 
 #: docs/c-abi.md
 msgid "Envelope encryption and the blind index."
@@ -1522,7 +1530,9 @@ msgid "An answer that does not fit in `response` has to fail (`tunnel_exchange` 
 msgstr "Uma resposta que não cabe em `response` tem que falhar (`tunnel_exchange` retorna outro número), nunca ser cortada."
 
 #: docs/c/connecting.md
-msgid "Called by the thread that uses the client, once for each message. It calls `kmip_reply_set`, `kmip_reply_fail` or `kmip_reply_fail_unsent` before returning."
+#, fuzzy
+#| msgid "Called by the thread that uses the client, once for each message. It calls `kmip_reply_set`, `kmip_reply_fail` or `kmip_reply_fail_unsent` before returning."
+msgid "Called by the thread that uses the client, once for each message. It calls `kmip_reply_set`, `kmip_reply_fail`, `kmip_reply_fail_with` or `kmip_reply_fail_unsent` before returning."
 msgstr "Chamada pela thread que usa o cliente, uma vez para cada mensagem. Chama `kmip_reply_set`, `kmip_reply_fail` ou `kmip_reply_fail_unsent` antes de retornar."
 
 #: docs/c/connecting.md
@@ -1572,6 +1582,10 @@ msgstr "Parte de `KMIP_TRANSPORT_INIT`, que define seu `size`. É lida durante `
 #: docs/c/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `kmip_reply_fail_unsent(reply, why)`. The call fails with `KMIP_STATUS_CONFIGURATION`, `kmip_error_nothing_was_sent` is true, and the transport is not closed: the next call uses it. From 1.5.0 on."
 msgstr "Um transporte que descobre, antes de escrever qualquer coisa, que não pode enviar (uma mensagem grande demais para o túnel, um túnel que ainda não está de pé) o diz com `kmip_reply_fail_unsent(reply, why)`. A chamada falha com `KMIP_STATUS_CONFIGURATION`, `kmip_error_nothing_was_sent` é verdadeiro, e o transporte não é fechado: a próxima chamada o usa. A partir da 1.5.0."
+
+#: docs/c/connecting.md
+msgid "After any other failure the transport is closed. The call fails with `KMIP_STATUS_CONNECTION`, or with the kind that `kmip_reply_fail_with(reply, status, why)` says, from 1.6.0 on, as a connection of the library's own does: `KMIP_STATUS_TIMEOUT` (the time of `limit_next_exchange` was over), `KMIP_STATUS_TLS` (the handshake failed, so that nothing was sent), `KMIP_STATUS_HTTP` or `KMIP_STATUS_INVALID_RESPONSE`."
+msgstr ""
 
 #: docs/c/connecting.md
 msgid "Such a client is not a TLS connection, so the settings of `kmip_options` do not apply to it; the transport does its own waiting. The client cannot open the transport again and repeats nothing: once an exchange has failed and `close` has been called, every later call fails with `KMIP_STATUS_CONNECTION` without sending anything. Free it and make a new client over a new transport. A reply given with `kmip_reply_set` keeps the transport even when it cannot be read: the call fails with `KMIP_STATUS_INVALID_RESPONSE`, and the next one uses the same transport."
@@ -1898,6 +1912,14 @@ msgid "The name of a value of the enumeration the tag holds: `kmip_value_name(KM
 msgstr "O nome de um valor da enumeração que a tag contém: `kmip_value_name(KMIP_TAG_STATE, KMIP_STATE_ACTIVE)` é `\"Active\"`. A enumeração de uma operação é `KMIP_TAG_OPERATION`; a de um *Result Reason*, `KMIP_TAG_RESULT_REASON`. Null para um valor que o padrão KMIP não define."
 
 #: docs/c/messages.md
+msgid "The same names as JSON and XML have them: `\"UniqueIdentifier\"`, `\"SymmetricKey\"`. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/messages.md
+msgid "Every value of the enumeration the tag holds, or every bit of its mask. False beyond the last. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/messages.md
 msgid "Every bit of a mask by name: `\"Encrypt \\| Decrypt\"`. To free with `kmip_string_free`."
 msgstr "Cada bit de uma máscara por nome: `\"Encrypt \\| Decrypt\"`. A liberar com `kmip_string_free`."
 
@@ -1906,7 +1928,25 @@ msgid "Whether a KMIP version (`KMIP_VERSION_*`) has the tag."
 msgstr "Se uma versão do KMIP (`KMIP_VERSION_*`) tem a tag."
 
 #: docs/c/messages.md
-msgid "Those are the names of the specification, with spaces. A trace, a preview and `kmip_item_describe` write the names of the JSON and XML encodings instead, without spaces: `SymmetricKey`."
+msgid "The tag with that name, of the specification (`\"Unique Identifier\"`) or of JSON and XML (`\"UniqueIdentifier\"`), as it is written there; 0 if there is none. For a name read from a configuration. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/messages.md
+msgid "The same of a value: `kmip_value_from_name(KMIP_TAG_HASHING_ALGORITHM, \"SHA-256\", &value)`, or `\"SHA_256\"`. False if there is none: 0 is a value, that of `Success`. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/messages.md
+msgid "A program that offers a list to a person goes through one and names each:"
+msgstr ""
+
+#: docs/c/messages.md
+msgid "A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`\"C_Initialize\"`, `\"OK\"`), from 1.6.0 on: a message has their number, which is how the library writes them."
+msgstr ""
+
+#: docs/c/messages.md
+#, fuzzy
+#| msgid "Those are the names of the specification, with spaces. A trace, a preview and `kmip_item_describe` write the names of the JSON and XML encodings instead, without spaces: `SymmetricKey`."
+msgid "The names of `kmip_tag_name` and `kmip_value_name` are those of the specification, with spaces. A trace, a preview and `kmip_item_describe` write the names of the JSON and XML encodings instead, without spaces: `SymmetricKey`."
 msgstr "Esses são os nomes da especificação, com espaços. Um trace, a requisição vista antes de enviar e `kmip_item_describe` escrevem em vez disso os nomes das codificações JSON e XML, sem espaços: `SymmetricKey`."
 
 #: docs/c/messages.md
@@ -2385,6 +2425,30 @@ msgstr "`kmip_client_exchange` envia uma mensagem de requisição inteira que o 
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an error. What is of the connection holds: its limits of size, its time limits (`kmip_call.exchange_timeout_ms` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `kmip_async_exchange` does it without waiting: the `response` of its completion function is a `const kmip_bytes *`, lent for the call."
 msgstr "**As credenciais do cliente não são acrescentadas**: a mensagem tem que ter as suas, ou o servidor tem que conhecer o cliente por seu certificado. A mensagem é enviada como está, e a resposta não é julgada: uma recusa do servidor é uma resposta como qualquer outra, não um erro. O que é da conexão vale: seus limites de tamanho, seus limites de tempo (`kmip_call.exchange_timeout_ms` para esta mensagem), sua codificação (uma conexão em JSON ou XML traduz as duas), abri-la de novo quando se perdeu, e o trace. Uma mensagem que pode ter chegado ao servidor nunca é enviada de novo. O [hook de requisições](1) a vê, e a deixa ir ou a recusa. `kmip_async_exchange` o faz sem esperar: o `response` de sua função de conclusão é um `const kmip_bytes *`, emprestado durante a chamada."
 
+#: docs/c/messages.md
+msgid "The payload that goes in such a message is made from the structure of the request, and the one of an answer is read into the structure of the response, both in the version of the message. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/messages.md
+msgid "The *Request Payload* of a request, to free with `kmip_item_free`. What the version cannot say is a `KMIP_STATUS_INVALID_REQUEST`."
+msgstr ""
+
+#: docs/c/messages.md
+msgid "Fills a request with what an item says: what a transport of the program gets, or a [request hook](1) sees. What its fields point to is of `owner`, to free with `kmip_owner_free`."
+msgstr ""
+
+#: docs/c/messages.md
+msgid "Fills a response with what an item says, to free with `kmip_response_free`."
+msgstr ""
+
+#: docs/c/messages.md
+msgid "The *Response Payload* of a response, with its `extensions`, for a transport that answers by itself."
+msgstr ""
+
+#: docs/c/messages.md
+msgid "They are for every operation (`KMIP_OPERATION_*`). An item that is not the payload of that operation is a `KMIP_STATUS_INVALID_ARGUMENT` that names the field. The rest of the message, its header and its batch items, is reached [by its tags](1)."
+msgstr ""
+
 #: docs/c/memory.md
 msgid "Memory: who frees what"
 msgstr "Memória: quem libera o quê"
@@ -2430,7 +2494,9 @@ msgid "**Rule 2: what belongs to the library is never freed.** It lives as long 
 msgstr "**Regra 2: o que pertence à biblioteca nunca é liberado.** Vive tanto quanto o programa:"
 
 #: docs/c/memory.md
-msgid "the text that `kmip_status_name`, `kmip_tag_name`, `kmip_value_name`, `kmip_version_name`, `kmip_library_version`, `kmip_openssl_version`, `kmip_vendor_product` and `kmip_vendor_product_at` return;"
+#, fuzzy
+#| msgid "the text that `kmip_status_name`, `kmip_tag_name`, `kmip_value_name`, `kmip_version_name`, `kmip_library_version`, `kmip_openssl_version`, `kmip_vendor_product` and `kmip_vendor_product_at` return;"
+msgid "the text that `kmip_status_name`, `kmip_tag_name`, `kmip_tag_wire_name`, `kmip_value_name`, `kmip_value_wire_name`, `kmip_version_name`, `kmip_library_version`, `kmip_openssl_version`, `kmip_vendor_product` and `kmip_vendor_product_at` return;"
 msgstr "o texto que `kmip_status_name`, `kmip_tag_name`, `kmip_value_name`, `kmip_version_name`, `kmip_library_version`, `kmip_openssl_version`, `kmip_vendor_product` e `kmip_vendor_product_at` retornam;"
 
 #: docs/c/memory.md
@@ -2674,6 +2740,10 @@ msgid "**A `char *` is text.** It is freed with `kmip_string_free`. These functi
 msgstr "**Um `char *` é texto.** É liberado com `kmip_string_free`. Estas funções retornam um:"
 
 #: docs/c/memory.md
+msgid "`kmip_item_describe`, `kmip_item_describe_naming`, `kmip_item_copy_text`, `kmip_item_copy_linked_object`, the text of `kmip_item_copy_linked_id`, `kmip_attributes_copy_name`, `kmip_mask_describe`"
+msgstr ""
+
+#: docs/c/memory.md
 msgid "`kmip_buffer_free` overwrites the bytes with zeros before releasing them, because a buffer may hold a key. `kmip_string_free` does too, from 1.6.0 on: most of the texts returned this way are names, descriptions and previews, in which the library has already masked what may be secret, but `kmip_item_copy_text` copies whatever text the item holds, and that may be the *Password* of a credential. With an older library, overwrite that copy yourself before freeing it."
 msgstr "`kmip_buffer_free` sobrescreve os bytes com zeros antes de liberá-los, porque um buffer pode conter uma chave. `kmip_string_free` também, a partir da 1.6.0: a maioria dos textos retornados assim são nomes, descrições e requisições vistas antes de enviar, em que a biblioteca já ocultou o que pode ser secreto, mas `kmip_item_copy_text` copia o texto que o item contenha, seja qual for, e esse pode ser o *Password* de uma credencial. Com uma biblioteca mais antiga, sobrescreva você mesmo essa cópia antes de liberá-la."
 
@@ -2790,15 +2860,23 @@ msgid "`kmip_async_pool_free`, which waits for what is in flight"
 msgstr "`kmip_async_pool_free`, que espera pelo que está em andamento"
 
 #: docs/c/memory.md
+msgid "`kmip_async_opening_free`, once the `kmip_async_pool_open` it was given to has returned"
+msgstr ""
+
+#: docs/c/memory.md
 msgid "The library, for each `exchange` of a `kmip_async_transport`"
 msgstr "A biblioteca, para cada `exchange` de um `kmip_async_transport`"
 
 #: docs/c/memory.md
-msgid "`kmip_async_reply_set`, `kmip_async_reply_fail` or `kmip_async_reply_fail_unsent`, also when the pool is gone"
+#, fuzzy
+#| msgid "`kmip_async_reply_set`, `kmip_async_reply_fail` or `kmip_async_reply_fail_unsent`, also when the pool is gone"
+msgid "`kmip_async_reply_set`, `kmip_async_reply_fail`, `kmip_async_reply_fail_with` or `kmip_async_reply_fail_unsent`, also when the pool is gone"
 msgstr "`kmip_async_reply_set`, `kmip_async_reply_fail` ou `kmip_async_reply_fail_unsent`, também quando o pool já não existe"
 
 #: docs/c/memory.md
-msgid "`kmip_item_structure` and the other makers, `kmip_item_clone`, `kmip_item_decode`, `kmip_item_decode_naming`, `kmip_item_decode_with`, `kmip_send_raw`"
+#, fuzzy
+#| msgid "`kmip_item_structure` and the other makers, `kmip_item_clone`, `kmip_item_decode`, `kmip_item_decode_naming`, `kmip_item_decode_with`, `kmip_send_raw`"
+msgid "`kmip_item_structure` and the other makers, `kmip_item_clone`, `kmip_item_decode`, `kmip_item_decode_naming`, `kmip_item_decode_with`, `kmip_send_raw`, `kmip_request_to_item`, `kmip_response_to_item`"
 msgstr "`kmip_item_structure` e as outras que criam, `kmip_item_clone`, `kmip_item_decode`, `kmip_item_decode_naming`, `kmip_item_decode_with`, `kmip_send_raw`"
 
 #: docs/c/memory.md
@@ -2810,8 +2888,14 @@ msgid "A response (`kmip_*_response`)"
 msgstr "Uma resposta (`kmip_*_response`)"
 
 #: docs/c/memory.md
-msgid "Any `kmip_<operation>`, `kmip_send`, `kmip_send_with`, `kmip_batch_get`"
+#, fuzzy
+#| msgid "Any `kmip_<operation>`, `kmip_send`, `kmip_send_with`, `kmip_batch_get`"
+msgid "Any `kmip_<operation>`, `kmip_send`, `kmip_send_with`, `kmip_batch_get`, `kmip_response_from_item`"
 msgstr "Qualquer `kmip_<operation>`, `kmip_send`, `kmip_send_with`, `kmip_batch_get`"
+
+#: docs/c/memory.md
+msgid "What a request read from an item points to (`kmip_owner`)"
+msgstr ""
 
 #: docs/c/memory.md
 msgid "A call that fails; `kmip_error_clone`"
@@ -3218,12 +3302,20 @@ msgid "the type has no attribute in 3.0, or the version is not known (0)"
 msgstr "o tipo não tem atributo em 3.0, ou a versão não é conhecida (0)"
 
 #: docs/c/shortcuts.md
-msgid "the attribute of a link for a version"
-msgstr "o atributo de um link para uma versão"
+msgid "the attribute of a link for a version, to an identifier or to one of any kind"
+msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "as above (null)"
 msgstr "como acima (null)"
+
+#: docs/c/shortcuts.md
+msgid "the linked object with the kind of its identifier"
+msgstr ""
+
+#: docs/c/shortcuts.md
+msgid "as below (false)"
+msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "the *Link Type* and the linked object of a link attribute, in either form"
@@ -3352,6 +3444,10 @@ msgstr "**Links.** Um link para outro objeto é um atributo *Link* no KMIP 2.0 e
 #: docs/c/keys.md
 msgid "To add a link, `kmip_attributes_add_item(attributes, kmip_item_link(type, id, version))`."
 msgstr "Para acrescentar um link, `kmip_attributes_add_item(attributes, kmip_item_link(type, id, version))`."
+
+#: docs/c/keys.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `kmip_item_link_to` takes a `kmip_id` (`{.text = \"new-key\", .kind = KMIP_ID_NAME}`), and `kmip_item_copy_linked_id` gives one, with its kind. From 1.6.0 on."
+msgstr ""
 
 #: docs/c/keys.md
 msgid "**Change.** Each of these takes the attribute as one item:"
@@ -3804,6 +3900,18 @@ msgstr "A mesma resposta como texto para uma pessoa: JSON e XML como estão, TTL
 #: docs/c/errors.md
 msgid "What the error knows as values, a `kmip_error_values` ([below](1)). From 1.4.0 on."
 msgstr "O que o erro sabe como valores, uns `kmip_error_values` ([abaixo](1)). A partir da 1.4.0."
+
+#: docs/c/errors.md
+msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. Each is a `kmip_load_problem`."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "0, and null."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "A `kmip_sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. Null if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr ""
 
 #: docs/c/errors.md
 msgid "A copy, to keep an error that is only lent."
@@ -4786,6 +4894,10 @@ msgid "`TlsConfig::minimum_version`. The other is `KMIP_TLS_1_3`."
 msgstr "`TlsConfig::minimum_version`. O outro é `KMIP_TLS_1_3`."
 
 #: docs/c/options.md
+msgid "`crl_file`, `crl_files` (a list of more files; from 1.6.0 on)"
+msgstr ""
+
+#: docs/c/options.md
 msgid "`false`: a later connection offers the TLS session of an earlier one"
 msgstr "`false`: uma conexão posterior oferece a sessão TLS de uma anterior"
 
@@ -5234,6 +5346,10 @@ msgid "Whether only the forms of the Profiles are read ([profiles.md](1))."
 msgstr "Se só se leem as formas dos Profiles ([profiles.md](1))."
 
 #: docs/c/options.md
+msgid "`kmip_settings_naming(&settings, &naming, &error)` fills all of them but `vendors` from the settings of a client (`kmip_client_settings`), for an item or a listener that should do as the client does. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/options.md
 msgid "A listener: `kmip_listener_options`"
 msgstr "Um listener: `kmip_listener_options`"
 
@@ -5598,8 +5714,18 @@ msgid "Check and describe a request as a client of the pool would send it ([diag
 msgstr "Verificam e descrevem uma requisição como um cliente do pool a enviaria ([diagnóstico](1)), sem uma conexão: não se abre nem se espera nenhuma. A versão do KMIP é a que a primeira conexão combinou; antes dela, a mais nova de `versions`. A partir da 1.4.0."
 
 #: docs/c/pools.md
-msgid "Closes the pool and the clients it lent, each after the call it is in, from any thread. From then on `kmip_pool_get`, one that waits too, and every call of those clients fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. The clients, and then the pool, are still to be freed. From 1.5.0 on."
+#, fuzzy
+#| msgid "Closes the pool and the clients it lent, each after the call it is in, from any thread. From then on `kmip_pool_get`, one that waits too, and every call of those clients fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. The clients, and then the pool, are still to be freed. From 1.5.0 on."
+msgid "Closes the pool and the clients it lent, each after the call it is in, from any thread. From then on `kmip_pool_get`, one that waits too, and every call of those clients fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. The clients, and then the pool, are still to be freed. It does not wait for the calls under way. From 1.5.0 on."
 msgstr "Fecha o pool e os clientes que ele emprestou, cada um depois da chamada em que está, a partir de qualquer thread. A partir de então `kmip_pool_get`, também um que espera, e cada chamada desses clientes falham com `KMIP_STATUS_CONFIGURATION`, e nada é enviado. Os clientes, e depois o pool, ainda têm que ser liberados. A partir da 1.5.0."
+
+#: docs/c/pools.md
+msgid "The same, and returns once no request of the clients it lent is under way. Not from a function that a request waits for (a trace, a request hook, a transport). From 1.6.0 on."
+msgstr ""
+
+#: docs/c/pools.md
+msgid "Whether it was closed. From 1.6.0 on."
+msgstr ""
 
 #: docs/c/pools.md
 msgid "Closes the pool, as `kmip_pool_close` does, and frees it: no other call may be using the pool. A client it lent may be freed before or after; until then its calls fail with `KMIP_STATUS_CONFIGURATION`."
@@ -5710,8 +5836,14 @@ msgid "It waits for the pool, which is waiting for the function. `kmip_async_req
 msgstr "Essa espera pelo pool, que está esperando pela função. `kmip_async_request_validate`, `kmip_async_request_preview` e as funções que [mudam o pool](1) são permitidas: não precisam de uma conexão."
 
 #: docs/c/pools.md
-msgid "Makes the pool and starts its thread. It opens the first connection now, to agree the KMIP version: if the server cannot be reached, this is what fails."
+#, fuzzy
+#| msgid "Makes the pool and starts its thread. It opens the first connection now, to agree the KMIP version: if the server cannot be reached, this is what fails."
+msgid "Makes the pool and starts its thread. It opens the first connection now, to agree the KMIP version: if the server cannot be reached, this is what fails. It holds the thread that calls it until then: a program that must not wait calls it in another."
 msgstr "Cria o pool e inicia sua thread. Abre agora a primeira conexão, para combinar a versão do KMIP: se não se consegue chegar ao servidor, é isto que falha."
+
+#: docs/c/pools.md
+msgid "The same, and another thread can end it: it takes a `kmip_async_opening`, from `kmip_async_opening_new`. After `kmip_async_opening_cancel` it fails with `KMIP_STATUS_CANCELLED`, also if it is called later. While the system looks for the address of the host it returns once the system has answered. `kmip_async_opening_free` frees the opening, once `kmip_async_pool_open` has returned. From 1.6.0 on."
+msgstr ""
 
 #: docs/c/pools.md
 msgid "The same over [a transport of yours](1)."
@@ -5720,6 +5852,14 @@ msgstr "O mesmo sobre [um transporte seu](1)."
 #: docs/c/pools.md
 msgid "Waits until every request given has been answered and its function has returned, closes the connections and stops the thread. This is how a program waits for everything it sent."
 msgstr "Espera até que se tenha respondido a todas as requisições dadas e sua função tenha retornado, fecha as conexões e interrompe a thread. É assim que um programa espera por tudo o que enviou."
+
+#: docs/c/pools.md
+msgid "Closes the pool and does not wait, from any thread, a completion function too. The requests under way end as they would. Those that wait for a connection, and every one given later, fail with `KMIP_STATUS_CONFIGURATION` and are not sent. The pool is still to be freed, and `kmip_async_pool_free` waits for the requests under way. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/pools.md
+msgid "Whether `kmip_async_pool_close` was called. From 1.6.0 on."
+msgstr ""
 
 #: docs/c/pools.md
 msgid "Cancels the requests in flight given with a `user` ([below](1)). From 1.4.0 on."
@@ -5898,12 +6038,22 @@ msgid "Live only until `exchange` returns. Copy what is needed later, and erase 
 msgstr "Só vivem até `exchange` retornar. Copie o que for necessário depois, e apague a cópia: ela pode levar uma chave ou uma senha."
 
 #: docs/c/pools.md
-msgid "Yours from the moment `exchange` is called. Give it back **exactly once**, with `kmip_async_reply_set`, `kmip_async_reply_fail` or `kmip_async_reply_fail_unsent`, inside `exchange` or later, from any thread. They free it."
+#, fuzzy
+#| msgid "Yours from the moment `exchange` is called. Give it back **exactly once**, with `kmip_async_reply_set`, `kmip_async_reply_fail` or `kmip_async_reply_fail_unsent`, inside `exchange` or later, from any thread. They free it."
+msgid "Yours from the moment `exchange` is called. Give it back **exactly once**, with `kmip_async_reply_set`, `kmip_async_reply_fail`, `kmip_async_reply_fail_with` or `kmip_async_reply_fail_unsent`, inside `exchange` or later, from any thread. They free it."
 msgstr "É sua desde o momento em que `exchange` é chamada. Devolva-a **exatamente uma vez**, com `kmip_async_reply_set`, `kmip_async_reply_fail` ou `kmip_async_reply_fail_unsent`, dentro de `exchange` ou depois, a partir de qualquer thread. Elas a liberam."
 
 #: docs/c/pools.md
 msgid "`kmip_async_reply_fail_unsent` says it, for what the transport finds before it writes: the call fails with `KMIP_STATUS_CONFIGURATION`, and the pool keeps the transport for the next one. From 1.5.0 on."
 msgstr "`kmip_async_reply_fail_unsent` o diz, para o que o transporte descobre antes de escrever: a chamada falha com `KMIP_STATUS_CONFIGURATION`, e o pool mantém o transporte para a próxima. A partir da 1.5.0."
+
+#: docs/c/pools.md
+msgid "Another kind of failure"
+msgstr ""
+
+#: docs/c/pools.md
+msgid "`kmip_async_reply_fail` is `KMIP_STATUS_CONNECTION`. `kmip_async_reply_fail_with` says another, as [`kmip_reply_fail_with`](1) does for a client. The pool closes the transport after either. From 1.6.0 on."
+msgstr ""
 
 #: docs/c/pools.md
 msgid "An answer that comes late"
@@ -5918,7 +6068,9 @@ msgid "An answer that never comes"
 msgstr "Uma resposta que nunca chega"
 
 #: docs/c/pools.md
-msgid "The call fails with `KMIP_STATUS_TIMEOUT` after 120 seconds, or after the `exchange_timeout_ms` of its `kmip_call`. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free."
+#, fuzzy
+#| msgid "The call fails with `KMIP_STATUS_TIMEOUT` after 120 seconds, or after the `exchange_timeout_ms` of its `kmip_call`. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free."
+msgid "The call fails with `KMIP_STATUS_TIMEOUT` after 120 seconds, or after the `exchange_timeout_ms` of the transport (from 1.6.0 on) or of its `kmip_call`, which comes first. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free."
 msgstr "A chamada falha com `KMIP_STATUS_TIMEOUT` depois de 120 segundos, ou depois do `exchange_timeout_ms` de seu `kmip_call`. Até então `kmip_async_pool_free` espera por ela. Uma chamada sem limite (negativo) espera até a resposta ser dada, e também a liberação do pool."
 
 #: docs/c/pools.md
@@ -5940,6 +6092,10 @@ msgstr "Como em `kmip_transport`: chamada cada vez que `kmip_async_pool_copy_tls
 #: docs/c/pools.md
 msgid "Told, before the `exchange` of a call with an `exchange_timeout_ms` of its own, the milliseconds that exchange may take (negative: no limit). For a transport that passes it on: the pool ends the exchange by itself. On the pool's thread; it must not block. May be null. From 1.5.0 on."
 msgstr "A ela se dizem, antes do `exchange` de uma chamada com um `exchange_timeout_ms` próprio, os milissegundos que essa troca pode durar (negativo: nenhum limite). Para um transporte que o passa adiante: o pool termina a troca por conta própria. Na thread do pool; não deve bloquear. Pode ser null. A partir da 1.5.0."
+
+#: docs/c/pools.md
+msgid "How long an exchange may take if its call does not say. 0: 120 seconds; negative: no limit. From 1.6.0 on."
+msgstr ""
 
 #: docs/c/pools.md
 msgid "With 0, `kmip_async_pool_over` asks the server and waits for the answer: it must not depend on the thread that made the call (an event loop of yours, for one)."
@@ -6058,6 +6214,10 @@ msgid "The authorities whose servers are accepted: those of all of them. A revoc
 msgstr "As autoridades cujos servidores se aceitam: as de todos eles. Uma lista de revogação neles é recusada por `kmip_listener_bind`: ninguém a olharia."
 
 #: docs/c/server-requests.md
+msgid "`crl_file`, `crl_files` (a list of more files), `crl_pem`"
+msgstr ""
+
+#: docs/c/server-requests.md
 msgid "The encoding of the messages, straight over TLS: a `KMIP_ENCODING_*`."
 msgstr "A codificação das mensagens, diretamente sobre TLS: um `KMIP_ENCODING_*`."
 
@@ -6152,6 +6312,10 @@ msgstr "O endereço a partir do qual esse servidor se conectou, a liberar com `k
 #: docs/c/server-requests.md
 msgid "The next bytes of what comes before the TLS handshake, as many as asked for ([behind a balancer](1)). From 1.5.0 on."
 msgstr "Os próximos bytes do que vem antes do handshake TLS, tantos quantos se pedem ([atrás de um balanceador](1)). A partir da 1.5.0."
+
+#: docs/c/server-requests.md
+msgid "The number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake. From 1.6.0 on."
+msgstr ""
 
 #: docs/c/server-requests.md
 msgid "The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread."
@@ -6254,7 +6418,9 @@ msgid "A request the library cannot read is still answered: the reply is then a 
 msgstr "A uma requisição que a biblioteca não consegue ler se responde do mesmo modo: a resposta é então uma resposta de erro do KMIP para o servidor, e a chamada tem sucesso."
 
 #: docs/c/server-requests.md
-msgid "`kmip_respond_with` also takes the *Time Stamp* of the response, in seconds since 1970 (null: now), and the largest size and the deepest nesting of the request (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+#, fuzzy
+#| msgid "`kmip_respond_with` also takes the *Time Stamp* of the response, in seconds since 1970 (null: now), and the largest size and the deepest nesting of the request (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgid "`kmip_respond_with` also takes the *Time Stamp* of the response, in seconds since 1970 (null: now), and the largest size and the deepest nesting of the request (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more. `kmip_respond_within`, from 1.6.0 on, takes the most items too, in `max_message_items` (0: those). From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
 msgstr "`kmip_respond_with` também recebe o *Time Stamp* da resposta, em segundos desde 1970 (null: agora), e o maior tamanho e o aninhamento mais profundo da requisição (0: 16 MiB e 64 níveis). A uma requisição que passa deles se responde com *Invalid Message*. A requisição pode ter 262,144 itens, ou um para cada 64 bytes de `max_message_size` se isso for mais, o que esta chamada não muda. A partir da 1.6.0 a resposta tem no máximo os bytes que diz o *Maximum Response Size* da requisição, e no máximo `max_message_size`, ou 64 KiB se isso for mais: o que não cabe é recusado com *Response Too Large*."
 
 #: docs/c/server-requests.md
@@ -6322,8 +6488,10 @@ msgid "`kmip_probe_options`, from `KMIP_PROBE_OPTIONS_INIT`:"
 msgstr "`kmip_probe_options`, a partir de `KMIP_PROBE_OPTIONS_INIT`:"
 
 #: docs/c/probe.md
-msgid "A `kmip_options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr "Umas `kmip_options` com `host`, os campos do TLS, as esperas (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` e `credentials`, `https_path`, e em `versions` as versões a medir. Todo o resto a própria sonda decide: qualquer outro campo que se define é recusado, por seu nome."
+#, fuzzy
+#| msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
+msgid "A `kmip_options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, `connection` (`KMIP_CONNECTION_PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
+msgstr "`Options` com `host`, os campos do TLS, as esperas (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` e `credentials`, `https_path`, e em `versions` as versões a medir. Todo o resto a própria sonda decide: qualquer outro campo que se define é recusado, por seu nome."
 
 #: docs/c/probe.md
 msgid "Which ways of talking to the server to measure: `KMIP_PROBE_TRANSPORT_TTLV_TLS`, `KMIP_PROBE_TRANSPORT_TTLV_HTTPS`, `KMIP_PROBE_TRANSPORT_JSON_HTTPS`, `KMIP_PROBE_TRANSPORT_XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -6682,6 +6850,10 @@ msgid "The names in JSON and XML, the text for a person and the check of the pro
 msgstr "Os nomes em JSON e XML, o texto para uma pessoa e a verificação da versão do produto são então os de qualquer outro produto. O mesmo arquivo carregado de novo não muda nada. Um que não está no formato é recusado com tudo o que está errado, cada coisa com sua linha e o que ela tem que ser, no texto de um só erro (`kmipkit vendor check` diz o mesmo [antes que um programa o faça](1)); também se recusa um que diz algo diferente das tabelas que a biblioteca tem desse produto: `KMIP_STATUS_INVALID_ARGUMENT`. Os atributos de fabricante do arquivo são verificados e não guardados: não precisam de nenhuma tabela ([por fabricante e nome](2)). A partir da 1.5.0; um arquivo daquela época, sem `format`, continua sendo carregado."
 
 #: docs/c/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `kmip_error_problem_at(error, index)` (a `kmip_load_problem`; `kmip_error_problem_count` says how many). And `kmip_vendor_validate(text, &error)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr ""
+
+#: docs/c/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `kmip_vendor_value(acme, kmip_vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
 msgstr "Uma enumeração própria do produto tem o nome de sua tag, e seus valores são pedidos com essa tag, como os do KMIP com a tag do KMIP: `kmip_vendor_value(acme, kmip_vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. A partir da 1.6.0."
 
@@ -6848,6 +7020,10 @@ msgstr "A requisição de um pool assíncrono de que é o evento: o `user` dado 
 #: docs/c/diagnostics.md
 msgid "All, in an asynchronous pool."
 msgstr "Todos, em um pool assíncrono."
+
+#: docs/c/diagnostics.md
+msgid "Of a call that was cancelled (`error_kind` is `KMIP_STATUS_CANCELLED`), whether it is certain that nothing of it was sent. False: the server may have done it. In every other event it is false, and says nothing. From 1.6.0 on."
+msgstr ""
 
 #: docs/c/diagnostics.md
 msgid "A field that is not set for an event is null or 0."
@@ -7374,7 +7550,9 @@ msgid "`NULL` items: all the client can see"
 msgstr "`NULL` itens: tudo o que o cliente pode ver"
 
 #: docs/c/transfer.md
-msgid "Only these objects, by their identifier in the source. A list of none moves none"
+#, fuzzy
+#| msgid "Only these objects, by their identifier in the source. A list of none moves none"
+msgid "Only these objects, by their identifier in the source. A list of none moves none, and a note of the report says so"
 msgstr "Só estes objetos, por seu identificador na origem. Uma lista de nenhum não move nenhum"
 
 #: docs/c/transfer.md
@@ -8342,7 +8520,9 @@ msgid "Initialisation"
 msgstr "Inicialização"
 
 #: docs/c/bindings.md
-msgid "None: nothing to call first, nothing to call at exit. Two parts of a process share only the logs (`kmip_log_set`) and the server profiles it loads (`kmip_profile_load_file`)."
+#, fuzzy
+#| msgid "None: nothing to call first, nothing to call at exit. Two parts of a process share only the logs (`kmip_log_set`) and the server profiles it loads (`kmip_profile_load_file`)."
+msgid "None: nothing to call first, nothing to call at exit. Two parts of a process share only the logs (`kmip_log_set`) and the server profiles and the vendors it loads (`kmip_profile_load_file`, `kmip_vendor_load_file`)."
 msgstr "Nenhuma: nada a chamar primeiro, nada a chamar ao sair. Duas partes de um processo só compartilham os logs (`kmip_log_set`) e os perfis de servidor que ele carrega (`kmip_profile_load_file`)."
 
 #: docs/c/bindings.md
@@ -8610,7 +8790,9 @@ msgid "`on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions` 
 msgstr "`on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions` de um `kmip_handler`"
 
 #: docs/c/bindings.md
-msgid "The thread inside `kmip_connection_serve`, `kmip_client_serve`, `kmip_respond` or `kmip_respond_with`."
+#, fuzzy
+#| msgid "The thread inside `kmip_connection_serve`, `kmip_client_serve`, `kmip_respond` or `kmip_respond_with`."
+msgid "The thread inside `kmip_connection_serve`, `kmip_client_serve`, `kmip_respond`, `kmip_respond_with` or `kmip_respond_within`."
 msgstr "A thread que está dentro de `kmip_connection_serve`, `kmip_client_serve`, `kmip_respond` ou `kmip_respond_with`."
 
 #: docs/c/bindings.md

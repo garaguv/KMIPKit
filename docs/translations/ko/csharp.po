@@ -990,6 +990,10 @@ msgid "A transport that finds, before it writes anything, that it cannot send (a
 msgstr "무언가를 쓰기 전에 보낼 수 없음을 알게 된 전송 계층은(터널에 너무 큰 메시지, 아직 열리지 않은 터널) `new KmipException(ErrorKind.Configuration, why)`로 그렇다고 말합니다. 호출은 그 종류로 실패하고 `NothingWasSent`는 참입니다. 전송 계층은 닫히지 않고 다음 호출이 사용합니다. 1.5.0부터."
 
 #: docs/csharp/connecting.md
+msgid "Whatever else `exchange` throws is `ErrorKind.Connection` in the call, and the transport is closed. `new KmipException(kind, why)` of another kind that a connection fails with is that of the call too, from 1.6.0 on: `Timeout`, `Tls` (the handshake failed, so that nothing was sent), `Http` and `InvalidResponse`. A `TimeoutException`, or a `SocketException` of `SocketError.TimedOut`, alone or inside what a stream or an `HttpClient` throws for it, is `Timeout`."
+msgstr ""
+
+#: docs/csharp/connecting.md
 msgid "A client created with `Client.Over` cannot reconnect or retry on its own. `Exchange` runs synchronously on the calling thread inside the native call ([what such a callback may do](1))."
 msgstr "`Client.Over`로 만든 클라이언트는 스스로 다시 연결하거나 다시 시도할 수 없습니다. `Exchange`는 네이티브 호출 안에서, 호출한 스레드에서 동기적으로 실행됩니다([이런 콜백이 할 수 있는 것](1))."
 
@@ -1186,7 +1190,9 @@ msgid "Requests are plain mutable C# objects: you can build one once and send it
 msgstr "요청은 평범한 가변 C# 객체입니다. 한 번 만들어 여러 번 보내거나 호출 사이에 고칠 수 있습니다. 응답은 완전히 관리되는 사본입니다. 응답 안의 어떤 것도 네이티브 메모리를 가리키지 않으며, 클라이언트를 해제한 뒤에도 유효합니다."
 
 #: docs/csharp/requests.md
-msgid "Enumerations and masks are `uint` constants rather than C# `enum`s so that values the binding does not know yet (vendor extensions or newer KMIP editions) pass through unchanged. `Kmip.ValueName(Tag.State, value)` returns the specification name of a value, `Kmip.TagName(tag)` returns the name of a tag, and `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` formats mask bits joined by `\" | \"`."
+#, fuzzy
+#| msgid "Enumerations and masks are `uint` constants rather than C# `enum`s so that values the binding does not know yet (vendor extensions or newer KMIP editions) pass through unchanged. `Kmip.ValueName(Tag.State, value)` returns the specification name of a value, `Kmip.TagName(tag)` returns the name of a tag, and `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` formats mask bits joined by `\" | \"`."
+msgid "Enumerations and masks are `uint` constants rather than C# `enum`s so that values the binding does not know yet (vendor extensions or newer KMIP editions) pass through unchanged. `Kmip.ValueName(Tag.State, value)` returns the specification name of a value, `Kmip.TagName(tag)` returns the name of a tag, and `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` formats mask bits joined by `\" | \"`. The other way round, for a name that a program reads from its configuration, `Kmip.ValueFromName(Tag.HashingAlgorithm, \"SHA-256\")` and `Kmip.TagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `Kmip.ValueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `Kmip.TagInVersion` does of a tag. `Kmip.TagWireName(tag)` and `Kmip.ValueWireName(tag, value)` give the name of JSON and XML; `Kmip.AllTags()` is every tag, and `Kmip.ValuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on."
 msgstr "열거형과 마스크는 C#의 `enum`이 아니라 `uint` 상수이므로, 바인딩이 아직 모르는 값(벤더 확장이나 더 새로운 KMIP 판)도 바뀌지 않고 통과합니다. `Kmip.ValueName(Tag.State, value)`는 값의 명세 이름을, `Kmip.TagName(tag)`는 태그의 이름을 반환하고, `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)`는 마스크 비트를 `\" | \"`로 이어 나타냅니다."
 
 #: docs/csharp/requests.md
@@ -1346,6 +1352,10 @@ msgid "*Attribute Reference*"
 msgstr "*Attribute Reference*"
 
 #: docs/csharp/requests.md
+msgid "`Structures.AttributeReference(attributeTag)`; for a vendor attribute, `Structures.AttributeReference((\"example\", \"tier\"))`, from 1.6.0 on"
+msgstr ""
+
+#: docs/csharp/requests.md
 msgid "`Structures.CryptographicDomainParameters(recommendedCurve, qlength)` (`qlength` defaults to `0`)"
 msgstr "`Structures.CryptographicDomainParameters(recommendedCurve, qlength)`(`qlength`의 기본값은 `0`)"
 
@@ -1450,6 +1460,10 @@ msgid "**The credentials of the client are not added**: the message has to have 
 msgstr "**클라이언트의 자격 증명은 추가하지 않습니다.** 메시지에 자체 자격 증명이 있거나, 서버가 인증서로 클라이언트를 알아야 합니다. 메시지는 그대로 보내고 응답은 판단하지 않습니다. 서버의 거부는 예외가 아니라 다른 것과 같은 응답입니다. 연결에 속한 것은 그대로 적용됩니다: 크기 한도, 시간 제한(이 메시지에는 `Call.WithExchangeTimeout`), 인코딩(JSON이나 XML인 연결은 둘 다 변환함), 끊겼을 때 다시 열기, 트레이스. 서버에 도달했을 수 있는 메시지는 절대 다시 보내지 않습니다. [요청 훅](1)은 이를 보고 통과시키거나 거부합니다. `AsyncPool.ExchangeAsync`는 기다리지 않고 이를 합니다."
 
 #: docs/csharp/requests.md
+msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `Extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `InvalidRequest`, and an item that is not the payload of that operation an `InvalidArgument`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
+msgstr ""
+
+#: docs/csharp/requests.md
 msgid "All identifiers follow C# PascalCase derived from the KMIP specification:"
 msgstr "모든 식별자는 KMIP 명세에서 가져온 이름을 C#의 PascalCase로 씁니다:"
 
@@ -1540,6 +1554,14 @@ msgstr "받은 그대로 보내는 ***Attribute Reference* `Item`**."
 #: docs/csharp/shortcuts.md
 msgid "Operations without shortcuts (*Query*, *Export*, *Import*, *Derive Key*...) use the request form (`client.Query(new QueryRequest()...)`), listed in [operations](1)."
 msgstr "단축 호출이 없는 작업(*Query*, *Export*, *Import*, *Derive Key*...)은 요청 형식(`client.Query(new QueryRequest()...)`)을 사용하며, [작업](1)에 나열되어 있습니다."
+
+#: docs/csharp/shortcuts.md
+msgid "From 1.6.0 on there is one for each other operation too, which takes what Rust's takes. They are extension methods of `Client` and `AsyncPool`, in `OperationShortcuts`, and give an `OperationCall`: any other field is set with `.With(request => ...)`."
+msgstr ""
+
+#: docs/csharp/shortcuts.md
+msgid "The *Object Type* of `Import` is read from the object, that of `CreateSplitKey` is *Split Key*, and the *Put Function* of `Put` is *New*."
+msgstr ""
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithName(text)` (*Uninterpreted Text String* *Name*)"
@@ -1650,8 +1672,8 @@ msgid "**Any field on the request**: `.With(req => req.WithStorageStatusMask(...
 msgstr "**요청의 아무 필드**: `.With(req => req.WithStorageStatusMask(...))`."
 
 #: docs/csharp/shortcuts.md
-msgid "**An operation without a shortcut**: use the request form directly."
-msgstr "**단축 호출이 없는 작업**: 요청 형식을 바로 사용하세요."
+msgid "**The whole request**: the request form."
+msgstr ""
 
 #: docs/csharp/shortcuts.md
 msgid "Role"
@@ -1764,6 +1786,14 @@ msgstr "`Attributes`와 `Item`을 만들고 읽는 것은 [요청, 응답, 속�
 #: docs/csharp/keys.md
 msgid "**Links.** A link to another object is a *Link* structure in KMIP 2.0 and 2.1 (carrying a *Link Type*), and a dedicated attribute per link type in KMIP 3.0 (*Replacement Object Link*...). `Item.LinkTag(linkType, version)` returns the tag for that version, `Item.Link(linkType, linkedObject, version)` builds the attribute, and `item.AsLink()` decodes either form as an `ItemLink?` (`LinkType`, `LinkedObject`):"
 msgstr "**링크.** 다른 객체로 가는 링크는 KMIP 2.0과 2.1에서는 *Link* 구조체(*Link Type*이 있음)이고, KMIP 3.0에서는 링크 타입마다 전용 속성입니다(*Replacement Object Link*...). `Item.LinkTag(linkType, version)`은 그 버전의 태그를 반환하고, `Item.Link(linkType, linkedObject, version)`은 속성을 만들며, `item.AsLink()`는 어느 형식이든 `ItemLink?`(`LinkType`, `LinkedObject`)로 디코딩합니다:"
+
+#: docs/csharp/keys.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.Link` takes an `Id` too (`Id.Name(\"new-key\")`), and `item.LinkedId()` gives the `Id`, with its kind. From 1.6.0 on."
+msgstr ""
+
+#: docs/csharp/keys.md
+msgid "`item.ObjectType()` says the Object Type of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
+msgstr ""
 
 #: docs/csharp/keys.md
 msgid "Read-only attributes (algorithm, length) are rejected by the server with `ResultReason.AttributeReadOnly` or `ResultReason.PermissionDenied`."
@@ -2004,6 +2034,10 @@ msgstr "기능이 협상한 KMIP 버전에 없으면 `true`."
 #: docs/csharp/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `\"1.4\"`), `Waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `ItemName` with `KmipVersion`, or with `Product` and `ProductVersion` (what that version of KMIP or of a vendor's product lacks), `ProductVersions` (those a profile knows, when it is asked for another), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `Missing` and `Unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `TtlvProblem` (a `TtlvProblem`; a number without a name is one of a newer kmipkit_c), `TtlvOffset` and `TtlvValue` (what is wrong with the TTLV, at which byte, and the number it is about), `ItemPath` (where a JSON or XML document is wrong), `Problem` (what is wrong with a value, a document or a profile, without where), `Step` (what the wrapping of a key for a cloud was doing), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). `Setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is null, empty or 0 (`TtlvOffset` is then -1). `null` if the failure has none of them."
 msgstr "프로그램이 텍스트에서 찾지 않아도 되도록 오류가 아는 것을 값으로 담은 `ErrorValues`: `RequestedIdentifier`와 `AnsweredIdentifier`(다른 객체에 관한 응답. 값은 전체이고, 메시지에는 각각의 처음 128자가 있음), `UnreadableAttributes`(읽지 못한 속성의 태그), `ServerVersions`(공통된 것이 없을 때 서버가 제공한 버전. `\"1.4\"`처럼), `Waited`(모든 연결이 사용 중인 풀에서. 밀리초 단위의 정수이며 1보다 작은 부분은 버림), `KmipVersion`과 함께, 또는 `Product`와 `ProductVersion`과 함께 `ItemName`(그 KMIP 버전이나 벤더 제품의 버전에 없는 것), `ProductVersions`(다른 것을 요청했을 때 프로필이 아는 버전), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType`, `FoundType`(KMIP가 정의한 대로가 아닌 메시지의 항목, 그것이 든 구조체, 기대한 것), `Missing`과 `Unexpected`(그 구조체에 항목이 없는지, 또는 있어서는 안 되는데 있거나 KMIP가 허용하는 것보다 많이 있는지), `TtlvProblem`(`TtlvProblem`. 이름이 없는 숫자는 더 새로운 kmipkit_c의 것), `TtlvOffset`과 `TtlvValue`(TTLV에서 잘못된 것, 몇 번째 바이트인지, 관련된 숫자), `ItemPath`(JSON이나 XML 문서에서 잘못된 곳), `Problem`(값, 문서, 프로필에서 잘못된 것. 위치는 없음), `Step`(클라우드를 위한 키 래핑이 하고 있던 일), `ProfileFile`, `ProfileLine`, `ProfileColumn`, `ProfileKey`(프로필에서 잘못된 곳). `Setting`은 사용할 수 없는 TLS 설정이며, [모든 언어에서 같은 단어](1)로 나타냅니다(1.5.0부터). 그 실패와 관련 없는 것은 null, 빈 값, 0입니다(이때 `TtlvOffset`은 -1). 실패에 이 중 하나도 없으면 `null`."
+
+#: docs/csharp/errors.md
+msgid "A `Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `null` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr ""
 
 #: docs/csharp/errors.md
 msgid "`UnreadAnswer?` for `ErrorKind.InvalidResponse` when `KeepUnreadAnswer` was enabled; `null` otherwise."
@@ -3210,6 +3244,10 @@ msgid "Enforce strict JSON/XML reading."
 msgstr "JSON/XML을 엄격하게 읽습니다."
 
 #: docs/csharp/settings.md
+msgid "`client.Settings().ToNaming(\"Cosmian KMS\")` gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr ""
+
+#: docs/csharp/settings.md
 msgid "What `ToString()` shows"
 msgstr "`ToString()`이 보여 주는 것"
 
@@ -3526,6 +3564,10 @@ msgid "`pool.Dispose()` closes the clients it lent, waiting for a call one of th
 msgstr "`pool.Dispose()`는 빌려준 클라이언트를, 그중 하나가 하고 있는 호출을 기다리며 닫은 다음 풀을 닫습니다. 그 뒤에 그런 클라이언트를 사용하면 `ObjectDisposedException`을 던지며, 해제하면 아무 일도 하지 않습니다. 다른 스레드에서 기다리는 `pool.Get()`도 `ObjectDisposedException`을 던집니다."
 
 #: docs/csharp/concurrency.md
+msgid "`pool.CloseNow()`, from 1.6.0 on, closes it without waiting: the calls under way end as they would, and what the pool has is freed then, on the thread pool. Every other call of the pool and of its clients throws `ObjectDisposedException`. A `Dispose()` after it waits."
+msgstr ""
+
+#: docs/csharp/concurrency.md
 msgid "Program: [`AsyncPoolExample.cs`](1)."
 msgstr "프로그램: [`AsyncPoolExample.cs`](1)."
 
@@ -3564,6 +3606,14 @@ msgstr "**카운터.** `pool.Version`, `pool.Size`, `pool.Idle`, `pool.InUse`(1.
 #: docs/csharp/concurrency.md
 msgid "**Closing safely (`Dispose` / `DisposeAsync`).** `Dispose()` gives back the clients taken with `GetAsync()`, waits for all in-flight operations to finish, closes every connection, and stops the native worker thread. Use `await using` (`DisposeAsync()`) in async methods so shutdown does not block the caller's thread."
 msgstr "**안전하게 닫기(`Dispose` / `DisposeAsync`).** `Dispose()`는 `GetAsync()`로 가져간 클라이언트를 돌려주고, 처리 중인 모든 작업이 끝나기를 기다리고, 모든 연결을 닫고, 네이티브 작업 스레드를 멈춥니다. 비동기 메서드에서는 종료가 호출한 스레드를 블록하지 않도록 `await using`(`DisposeAsync()`)을 사용하세요."
+
+#: docs/csharp/concurrency.md
+msgid "**Closing without waiting (`CloseNow`).** From 1.6.0 on, and from any function. The requests under way end as they would; those that wait for a connection fail with `ErrorKind.Configuration` and are not sent; those sent later fault with `ObjectDisposedException`."
+msgstr ""
+
+#: docs/csharp/concurrency.md
+msgid "**Ending an opening.** Cancelling the token of `OpenAsync` ends the opening of the first connection too, from 1.6.0 on, and the task is cancelled."
+msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "**Avoiding deadlocks on the pool thread.** `AsyncPool.Dispose()` and `DisposeAsync()` throw `InvalidOperationException` if called from a function that an `AsyncPool` calls, this or another: its trace, its request hook (also when `ValidateRequest` or `PreviewRequest` asks it) or its transport; or from a `LogSink`, which may run on the pool's native thread. So they do in what the transport of the pool does after an `await`, or in a task it started, while its exchange is not answered. It could wait for itself. Any other function, such as a trace of a `Client`, may close it."
@@ -3610,7 +3660,9 @@ msgid "If that is a `KmipException` with `ErrorKind.Configuration`, it says that
 msgstr "그것이 `ErrorKind.Configuration`인 `KmipException`이면 아무것도 보내지 않았다는 뜻입니다. 요청은 그 종류로 실패하고, `NothingWasSent`는 참이며, 전송 계층은 다음 요청을 위해 남습니다."
 
 #: docs/csharp/concurrency.md
-msgid "An exchange that is not answered in 120 seconds, or in the `WithExchangeTimeout` of its `Call`, fails with `ErrorKind.Timeout`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `LimitNextExchange(timeout)`, which is called before `ExchangeAsync`."
+#, fuzzy
+#| msgid "An exchange that is not answered in 120 seconds, or in the `WithExchangeTimeout` of its `Call`, fails with `ErrorKind.Timeout`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `LimitNextExchange(timeout)`, which is called before `ExchangeAsync`."
+msgid "An exchange that is not answered in the time that `ExchangeTimeout` of the transport (from 1.6.0 on; null: 120 seconds; negative: no limit) says, or in the `WithExchangeTimeout` of its `Call`, fails with `ErrorKind.Timeout`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `LimitNextExchange(timeout)`, which is called before `ExchangeAsync`."
 msgstr "120초 안에, 또는 `Call`의 `WithExchangeTimeout` 안에 응답받지 못한 교환은 `ErrorKind.Timeout`으로 실패합니다. 나중에 온 응답은 버립니다. 호출의 제한을 전달하는 전송 계층은 `ExchangeAsync` 전에 호출되는 `LimitNextExchange(timeout)`을 구현합니다."
 
 #: docs/csharp/concurrency.md
@@ -3842,6 +3894,10 @@ msgid "`Incoming()` fails as `Accept()` does, but for the handshake. Disposing a
 msgstr "`Incoming()`은 핸드셰이크를 제외하고 `Accept()`처럼 실패합니다. 핸드셰이크를 하지 않은 `Incoming`을 해제하면 그 연결을 닫으며, `IsClosed`는 더 이상 핸드셰이크를 할 수 없는지 말합니다."
 
 #: docs/csharp/server-requests.md
+msgid "`incoming.SocketHandle`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `new Socket(new SafeSocketHandle(incoming.SocketHandle, ownsHandle: false))` has the methods. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgstr ""
+
+#: docs/csharp/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.ReadExactly(length)` gives the program the next bytes of the connection, as many as it asks for and none beyond."
 msgstr "TLS를 그대로 전달하는 로드 밸런서는 TLS 핸드셰이크 전에 보내는 헤더로 누가 연결했는지 알려 줄 수 있습니다(PROXY 프로토콜). 라이브러리는 이 헤더를 읽지 않습니다. 1.5.0부터 `incoming.ReadExactly(length)`가 연결의 다음 바이트를 프로그램에 돌려줍니다. 요청한 만큼만 읽고 그 뒤는 읽지 않습니다."
 
@@ -3874,7 +3930,9 @@ msgid "`Kmip.Respond(handler, requestBytes)` handles a single raw TTLV server-to
 msgstr "`Kmip.Respond(handler, requestBytes)`는 소켓 없이 서버에서 클라이언트로 가는 원시 TTLV 요청 메시지 하나를 처리하고, `Bytes`와 결과인 `Role`(`KmipKit.Spec.EndpointRole`)이 있는 `Reply`를 반환합니다:"
 
 #: docs/csharp/server-requests.md
-msgid "It also takes `timeStamp`, the *Time Stamp* of the response (null: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+#, fuzzy
+#| msgid "It also takes `timeStamp`, the *Time Stamp* of the response (null: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgid "It also takes `timeStamp`, the *Time Stamp* of the response (null: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more. The overload with `maxMessageItems`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
 msgstr "다음도 받습니다. `timeStamp`는 응답의 *Time Stamp*(null이면 지금)이고, `maxMessageSize`와 `maxDepth`는 요청을 읽을 때의 한도(0: 16 MiB와 64단계)입니다. 이를 넘는 요청에는 *Invalid Message*로 응답합니다. 요청에는 항목이 262,144개까지, 또는 `maxMessageSize`의 64바이트마다 하나씩 센 값이 더 크면 그만큼까지 있을 수 있으며, 이 호출은 이를 바꾸지 않습니다. 1.6.0부터 응답은 요청의 *Maximum Response Size*가 말하는 바이트를 넘지 않고, `maxMessageSize`(64 KiB가 더 크면 64 KiB)도 넘지 않습니다. 들어가지 않는 것은 *Response Too Large*로 거부합니다."
 
 #: docs/csharp/server-requests.md
@@ -4434,7 +4492,9 @@ msgid "Property / fluent setter"
 msgstr "속성 / 플루언트 setter"
 
 #: docs/csharp/probe.md
-msgid "Connection options (`Host`, TLS, timeouts, `MaxMessageSize`, `MaxDepth`, `WithCredential` (once for each), `HttpsPath`, `Versions`). Any other setting on `Connection` is refused because the probe controls it."
+#, fuzzy
+#| msgid "Connection options (`Host`, TLS, timeouts, `MaxMessageSize`, `MaxDepth`, `WithCredential` (once for each), `HttpsPath`, `Versions`). Any other setting on `Connection` is refused because the probe controls it."
+msgid "Connection options (`Host`, TLS, timeouts, `MaxMessageSize`, `MaxDepth`, `WithCredential` (once for each), `HttpsPath`, `Versions` and, from 1.6.0 on, `Connection`: `ConnectionMode.PerRequest` is for a server that closes the connection after its answer). Any other setting on `Connection` is refused because the probe controls it."
 msgstr "연결 옵션(`Host`, TLS, 타임아웃, `MaxMessageSize`, `MaxDepth`, `WithCredential`(각각 한 번씩), `HttpsPath`, `Versions`). `Connection`의 다른 설정은 프로브가 제어하므로 거부합니다."
 
 #: docs/csharp/probe.md
@@ -4682,6 +4742,10 @@ msgid "The names in JSON and XML, the text for a person and the check of the pro
 msgstr "그다음에는 JSON과 XML의 이름, 사람이 읽는 텍스트, 제품 버전 검사가 다른 제품과 똑같이 동작합니다. 같은 파일을 다시 불러와도 바뀌는 것은 없습니다. 형식에 맞지 않는 파일은 잘못된 것을 모두, 각각 줄과 무엇이어야 하는지와 함께 오류 하나의 텍스트에서 말하며 거부합니다(`kmipkit vendor check`는 [프로그램보다 먼저](1) 같은 것을 알려 줌). 라이브러리에 있는 그 제품의 표와 다른 것을 말하는 파일도 거부합니다: 종류가 `InvalidArgument`인 `KmipException`. 파일의 벤더 속성은 확인하지만 보관하지 않습니다. 표가 필요 없기 때문입니다([벤더와 이름으로](2)). 1.5.0부터. `format`이 없는 그때의 파일도 여전히 불러옵니다."
 
 #: docs/csharp/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `KmipException.Problems`. And `Kmip.ValidateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr ""
+
+#: docs/csharp/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.VendorValue(acme, Kmip.VendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
 msgstr "제품 자체의 열거형은 이름이 그 태그의 이름이며, KMIP의 값을 KMIP의 태그로 요청하는 것처럼 값은 그 태그로 요청합니다: `Kmip.VendorValue(acme, Kmip.VendorTag(acme, \"RackColor\"), \"DarkRed\")`. 1.6.0부터."
 
@@ -4828,6 +4892,10 @@ msgstr "교환이 실패할 때."
 #: docs/csharp/diagnostics.md
 msgid "When a call ends, once, retries included ([metrics and traces](1)). From 1.2.0 on."
 msgstr "호출이 끝날 때, 재시도를 포함해 한 번([메트릭과 트레이스](1)). 1.2.0부터."
+
+#: docs/csharp/diagnostics.md
+msgid "`Operation`, `DurationUs`, `ErrorKind`, `ResultReason`; `NothingWasSent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent."
+msgstr ""
 
 #: docs/csharp/diagnostics.md
 msgid "When a call had to wait for a connection of a full pool. From 1.2.0 on."

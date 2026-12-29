@@ -27,12 +27,15 @@ reading; nothing is a plan.
   operation, TTLV, JSON and XML, over TLS and HTTPS, from Rust, C, Java,
   C#, C++, Python, Go and Node.js. Not a server, not KMIP 1.x, not a cryptographic library
   ([scope](adoption.md#what-it-is-and-what-it-is-not)).
-- **Maturity.** Complete against the specification and its 609 OASIS test
-  cases; young in every other way. Version 1.6.0 (the first stable
-  release was 1.0.0); history since 2026-12-07, three real servers tested
-  ([interop](../interop/README.md)). The interface is settled: from 1.0.0 on,
-  only a MAJOR release breaks a program, though
-  [a MINOR may be stricter](../releases.md#where-a-minor-may-be-stricter)
+- **Maturity.** The 66 operations of KMIP 2.0, 2.1 and 3.0 are tested in the
+  eight languages, with every field, against a server of the tests
+  ([how](../testing.md#every-operation-with-every-field)), and the 609 OASIS
+  test cases are read and written in Rust. Real servers do not have them all,
+  and were tried with fewer. Young in every other way. Version 1.6.0 (the
+  first stable release was 1.0.0); history since 2026-12-07, three real
+  servers tested ([interop](../interop/README.md)). The interface is settled:
+  from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be
+  stricter](../releases.md#where-a-minor-may-be-stricter)
   ([stability](governance.md#stability)).
 - **Cost to learn.** One call shape for every operation, a guide per
   language that starts from a program that runs, a program per task

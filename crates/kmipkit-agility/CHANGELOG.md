@@ -12,7 +12,7 @@ and a release gathers those files here, under its version and its date
 
 ## [Unreleased]
 
-## [1.6.0] - 2026-12-29
+## [1.6.0] - 2026-12-30
 
 ### Added
 
@@ -31,6 +31,11 @@ and a release gathers those files here, under its version and its date
 - `OldKey` and `ReencryptOptions::old_keys` (`old_key`): the old keys whose data is encrypted
   again, each with the *Cryptographic Parameters* of its data. The key and the parameters that the
   data says have to be those of one of them.
+- `--client-name` and `--max-message-items` in `kmipkit-agility-server`: the names, one of which the
+  certificate of a client has to be for, and the largest number of items a message of a client may
+  have ([its options](../../docs/agility/central-server.md#running-it)).
+- `Inventory::to_json` and `CertificateInventory::to_json`: what the C library gives its callers
+  ([its format](../../docs/agility.md#the-reports-as-json)).
 
 ### Changed
 
@@ -63,8 +68,9 @@ and a release gathers those files here, under its version and its date
   program that share a certificate are one client: with more than some 200, raise
   `max_connections_per_client`.
 - Breaking: a central server reads messages of 64 KiB at most, and of 16,384 items. Only the answer to a
-  check may be larger: as the `limits` of its `ListenerConfig` say, and 2 MiB in
-  `kmipkit-agility-server`. The largest that the library sends has 1 MiB.
+  check may be larger: as the `limits` of its `ListenerConfig` say, and 2 MiB without them
+  (`DEFAULT_MAX_MESSAGE_SIZE`), as in `kmipkit-agility-server` and in the other languages. It was 16
+  MiB. The largest that the library sends has 1 MiB.
 - Breaking: `Status::has_trouble`, and the command `status`, say that there is trouble if the server
   has not written the status for 60 seconds: it does not run, or cannot write its state folder.
 - Breaking: `deprecate` and `restore` refuse a file older than the version published last, as the
@@ -86,6 +92,9 @@ and a release gathers those files here, under its version and its date
   does not say how many there are (*Located Items*), it is asked for the next ones, with one *Locate* more; if
   it says that there are more and does not give them, or gives the same ones again, that is an error, and nothing is
   rotated ([docs/agility.md](../../docs/agility.md#the-key-in-use-by-its-name)).
+- Breaking: a policy with a recipe whose `rotate_every` is over 106,751 days, some 292 years, is not
+  valid ([recipes](../../docs/agility/policy-format.md#recipes)). It is the longest that every language
+  can hold: with a longer one, Go read the policy and then could not give the recipe.
 - A `timeout`, a `message_timeout` or an `accept_timeout` of zero in the `ListenerConfig` of a
   central server is the default, as every other setting of it at zero and as in the other
   languages. The first two were refused, and with the third a thread was always busy.

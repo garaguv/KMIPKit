@@ -902,7 +902,9 @@ msgid "`Client::builder` covers TLS and HTTPS. For anything else (a tunnel, a te
 msgstr "`Client::builder` は、TLS と HTTPS に対応しています。ほかのもの（トンネル、テスト用の代役、ライブラリにないトランスポート）には、エンコードされたリクエストを受け取ってエンコードされたレスポンスを返す 1 つのメソッドを持つ `kmipkit::transport::Transport` を実装し、`Client::over`（KMIP バージョンを指定する）または `Client::negotiate`（尋ねる）に渡してください。"
 
 #: docs/rust/connecting.md
-msgid "A client made this way was given its connection and cannot open another: it does not reconnect and repeats nothing. After a failure that leaves the connection in an unknown state (a timeout, a lost connection, an answer that could not be framed), or an asynchronous call cancelled half way, it drops the transport, and every later call fails at once with kind `Connection` and nothing sent: make a new client. A refusal of the server, a request that could not be written, or a JSON or XML answer that arrived whole but is not KMIP leaves the connection as it was, and the client keeps it. So does an `Error::Configuration` of the transport itself, which says that it sent nothing (a message too large for the tunnel, a tunnel that is not up yet). The asynchronous counterpart is `kmipkit::aio::AsyncTransport`, given to `aio::Client::over` or, for several tasks, to [`aio::Pool::over`](1)."
+#, fuzzy
+#| msgid "A client made this way was given its connection and cannot open another: it does not reconnect and repeats nothing. After a failure that leaves the connection in an unknown state (a timeout, a lost connection, an answer that could not be framed), or an asynchronous call cancelled half way, it drops the transport, and every later call fails at once with kind `Connection` and nothing sent: make a new client. A refusal of the server, a request that could not be written, or a JSON or XML answer that arrived whole but is not KMIP leaves the connection as it was, and the client keeps it. So does an `Error::Configuration` of the transport itself, which says that it sent nothing (a message too large for the tunnel, a tunnel that is not up yet). The asynchronous counterpart is `kmipkit::aio::AsyncTransport`, given to `aio::Client::over` or, for several tasks, to [`aio::Pool::over`](1)."
+msgid "A client made this way was given its connection and cannot open another: it does not reconnect and repeats nothing. After a failure that leaves the connection in an unknown state (a timeout, a lost connection, an answer that could not be framed), or an asynchronous call cancelled half way, it drops the transport, and every later call fails at once with kind `Connection` and nothing sent: make a new client. A refusal of the server, a request that could not be written, or a JSON or XML answer that arrived whole but is not KMIP leaves the connection as it was, and the client keeps it. So does an `Error::Configuration` of the transport itself, which says that it sent nothing (a message too large for the tunnel, a tunnel that is not up yet). The error of the transport says the kind of the call's: an `Error::Io` of kind `TimedOut` is `Timeout`, and any other `Connection`; `Error::Handshake` is `Tls`, `Error::Http` is `Http`, and `Error::Framing(DecodeError::other(why))`, from 1.6.0 on, is `InvalidResponse`. The asynchronous counterpart is `kmipkit::aio::AsyncTransport`, given to `aio::Client::over` or, for several tasks, to [`aio::Pool::over`](1)."
 msgstr "この方法で作ったクライアントは、接続を渡されたもので、別の接続を開けません。再接続せず、何も繰り返しません。接続の状態が分からなくなる失敗（タイムアウト、失われた接続、区切りの分からないレスポンス）の後、または非同期の呼び出しが途中で取り消された後は、トランスポートを捨て、以後のすべての呼び出しは、何も送信せずに、すぐに種類 `Connection` で失敗します。新しいクライアントを作ってください。サーバーの拒否、書き出せなかったリクエスト、全体が届いたが KMIP ではない JSON または XML のレスポンスでは、接続は以前のままで、クライアントはそれを保持します。何も送信しなかったことを示す、トランスポート自身の `Error::Configuration`（トンネルには大きすぎるメッセージ、まだ確立していないトンネル）でも同じです。非同期で対応するものは `kmipkit::aio::AsyncTransport` で、`aio::Client::over`、または複数のタスクでは [`aio::Pool::over`](1) に渡します。"
 
 #: docs/rust/connecting.md
@@ -1070,6 +1072,10 @@ msgid "It is also the way to send a text with a zero byte. In the fields of a re
 msgstr "ゼロバイトを含むテキストを送る方法でもあります。リクエストのフィールド（識別子、リンク、名前）、認証情報、*Client Correlation Value* では、それは `Error::InvalidRequest` になり、ほかの言語と同じく、何も送信されません。C で書かれたものではテキストがそこで終わり、別のオブジェクトを指すことになるためです。1.6.0 以降。"
 
 #: docs/rust/requests.md
+msgid "Each tag and each value of an enumeration has its two names: `name()`, that of the specification (`\"Symmetric Key\"`), and `wire_name()`, that of JSON and XML (`\"SymmetricKey\"`); `Enumeration::ENTRIES` and `Mask::FLAGS` are the lists of all. For a tag that is known only when the program runs, `kmipkit::spec` has the same by the tag: `value_name`, `value_wire_name`, `value_from_name`, `value_in_version` and `values_of`. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. The last four, and those names, from 1.6.0 on."
+msgstr ""
+
+#: docs/rust/requests.md
 msgid "`Client::exchange_message` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
 msgstr "`Client::exchange_message` は、プログラムが TTLV でエンコードしたリクエストメッセージ全体を、クライアントの接続で送り、レスポンスを TTLV で返します。保存しておいたメッセージをもう一度送るときや、正しくないメッセージをサーバーがどう扱うかを調べるときに使います。1.5.0 以降。"
 
@@ -1086,7 +1092,9 @@ msgid "A shortcut builds the same request the request form builds ([requests](1)
 msgstr "ショートカットは、リクエスト形式（[リクエスト](1)）と同じリクエストを組み立てます。引数のほかに何を補うかは、すべての言語で同じで、[shortcuts.md](2) にあります。C、Java、C#、C++、Python、Go、Node.js での書き方は、[shortcuts.md](3) にあります。"
 
 #: docs/rust/shortcuts.md
-msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have the 24 starts below, the ones programs write most (marked \"all\"); for the other operations, and for any field a shortcut does not cover, they use the request form, which has everything. Every call, with the arguments it always needs, is in [operations](1), and in the rustdoc of `kmipkit::Client`."
+#, fuzzy
+#| msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have the 24 starts below, the ones programs write most (marked \"all\"); for the other operations, and for any field a shortcut does not cover, they use the request form, which has everything. Every call, with the arguments it always needs, is in [operations](1), and in the rustdoc of `kmipkit::Client`."
+msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have the 24 starts below, the ones programs write most (marked \"all\"), with their refinements. Java, C#, C++ and Go have the other calls too, from 1.6.0 on, with the same arguments; in Python and Node.js the method of each operation takes every field. Every call, with the arguments it always needs, is in [operations](1), and in the rustdoc of `kmipkit::Client`."
 msgstr "Rust のクライアントには、クライアントが送る 64 の操作のそれぞれに呼び出しがあります。バインディングには、下の 24 の始め方があります。プログラムが最もよく書くものです（「すべて」と記載）。ほかの操作と、ショートカットにないフィールドには、すべてを持つリクエスト形式を使います。すべての呼び出しと、常に必要な引数は、[操作](1)と、`kmipkit::Client` の rustdoc にあります。"
 
 #: docs/rust/shortcuts.md
@@ -2422,6 +2430,10 @@ msgid "`pool.close()` closes the pool, for all its clones, and the clients it le
 msgstr "`pool.close()` は、すべてのクローンについてプールを閉じ、貸し出したクライアントも、それぞれ実行中の呼び出しの後に閉じます（1.5.0 以降）。以後、待っているものも含めて `get` と、それらのクライアントのすべての呼び出しは `Error::PoolClosed` で失敗し、何も送信されません。貸し出したクライアントの接続は、クライアントがドロップされるときに閉じられます。閉じているかどうかは `pool.is_closed()` で分かります。すべてのクローンをドロップしてもプールは閉じますが、貸し出したクライアントは、ドロップされるまで動作し続けます。"
 
 #: docs/rust/concurrency.md
+msgid "`pool.close()` does not wait for the calls under way. `pool.close_and_wait()`, from 1.6.0 on, does, and not for the clients to be dropped. In `aio` it is awaited, and the requests of `send` that wait for a connection are sent too."
+msgstr ""
+
+#: docs/rust/concurrency.md
 msgid "What holds for every pool, in every language (the first connection agrees the version, a broken connection is opened again, a client is held for one unit of work) is in [connections.md](1)."
 msgstr "すべての言語のすべてのプールに共通のこと（最初の接続がバージョンに合意する、壊れた接続は開き直される、クライアントは 1 つの作業単位の間だけ保持する）は、[connections.md](1) にあります。"
 
@@ -3040,6 +3052,10 @@ msgstr "または、機能 `profile-files` を使って、[ライブラリ自身
 #: docs/rust/vendors.md
 msgid "The file is loaded for the rest of the program, and `vendors::find` and `vendors::all` have it too. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be: a `vendors::LoadError`, whose text has them all, and whose `others` are those after the first (`kmipkit vendor check` says the same [before a program does](1)). One that says something else than the tables the library has of that product is refused too. Its vendor attributes are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
 msgstr "ファイルは、プログラムの残りの間、読み込まれたままになり、`vendors::find` と `vendors::all` にも現れます。同じファイルをもう一度読み込んでも、何も変わりません。形式に合わないファイルは、すべての誤りについて、それぞれの行と、どうでなければならないかを示して拒否されます。`vendors::LoadError` で、そのテキストにすべてがあり、`others` は最初のものより後のものです（`kmipkit vendor check` が、[プログラムより先に](1)同じことを示します）。ライブラリが持つその製品のテーブルと異なることを述べるファイルも拒否されます。ベンダー属性は、検査されますが保持されません。テーブルが必要ないためです（[ベンダーと名前で](2)）。1.5.0 以降。当時の、`format` のないファイルも、まだ読み込めます。"
+
+#: docs/rust/vendors.md
+msgid "`vendors::check(text)` checks the text of a file without loading it, as `kmipkit vendor check` does, and gives the same `LoadError`: there, a file without `format` is refused. From 1.6.0 on."
+msgstr ""
 
 #: docs/rust/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag: `acme.value_named(tag.id(), \"DarkRed\")`, `tag` being the one that `acme.tag_named(\"RackColor\")` gives. From 1.6.0 on."

@@ -1278,6 +1278,10 @@ msgid "A transport that finds, before it writes anything, that it cannot send (a
 msgstr "如果传输在写入任何内容之前发现无法发送（消息对隧道来说过大、隧道尚未建立），则用 `&kmipkit.Error{Kind: kmipkit.StatusConfiguration, Message: why}` 说明，可以单独使用，也可以包装在另一个错误中。调用以该类别失败，其 `NothingWasSent` 为 true。不关闭该传输：下一个调用会使用它。自 1.5.0 起。"
 
 #: docs/go/connecting.md
+msgid "Whatever else `exchange` returns as its error is the kind `StatusConnection` in the call, and the transport is closed. A `*kmipkit.Error` of another kind that a connection fails with is that of the call too, from 1.6.0 on: `StatusTimeout`, `StatusTLS` (the handshake failed, so that nothing was sent), `StatusHTTP` and `StatusInvalidResponse`. A time-out of Go (a `net.Error` whose `Timeout` is true, as `context.DeadlineExceeded`), alone or wrapped, is `StatusTimeout`."
+msgstr ""
+
+#: docs/go/connecting.md
 msgid "`Exchange` runs on the goroutine that called the client, inside the call: [what such a function may do](1)."
 msgstr "`Exchange` 在调用客户端的 goroutine 上运行，处于该调用内部：[这样的函数可以做什么](1)。"
 
@@ -1734,6 +1738,14 @@ msgid "A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Ty
 msgstr "到另一个对象的链接在 KMIP 2.0 和 2.1 中为 *Link*，带有 *Link Type*；在 3.0 中则每种链接有一个属性（*Replacement Object Link*……）。`kmipkit.LinkTag(linkType, version)` 是链接在某个版本中的标签，`kmipkit.LinkAttribute(linkType, id, version)` 创建该属性，`item.Link()` 读取两种形式中的任何一种："
 
 #: docs/go/requests.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `LinkAttributeTo` takes an `ID` (`kmipkit.NameID(\"new-key\")`), and `item.LinkedID()` gives the `ID`, with its kind. From 1.6.0 on."
+msgstr ""
+
+#: docs/go/requests.md
+msgid "`item.ObjectType()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
+msgstr ""
+
+#: docs/go/requests.md
 msgid "Reading one: `Child(tag)` is the first item with the tag directly inside, `Children(tag)` all of them, `Find(tag)` searches the whole tree; each is `nil` (or empty) when there is none, and a method of a `nil` item returns nothing. `Equal(other)` is whether two items are the same, with all that is inside; a *Big Integer* is its bytes, so `01` is not `00 01` (from 1.6.0 on). A path reads in one line:"
 msgstr "读取条目：`Child(tag)` 是直接位于内部的、带有该标签的第一个条目，`Children(tag)` 是全部，`Find(tag)` 搜索整个树；没有时各为 `nil`（或空），`nil` 条目的方法不返回任何内容。`Equal(other)` 说明两个条目及其内部的所有内容是否相同；*Big Integer* 按其字节比较，因此 `01` 不等于 `00 01`（自 1.6.0 起）。因此可以用一行读取一条路径："
 
@@ -1862,6 +1874,10 @@ msgid "**The credentials of the client are not added**: the message has to have 
 msgstr "**不会加入客户端的凭据**：消息必须带有自己的凭据，或服务器必须通过客户端的证书识别它。消息按原样发送，也不判断响应：服务器的拒绝与其他任何响应一样是响应，而不是错误。属于连接的内容仍然有效：它的大小限制、时间限制（对该消息为 `CallOptions.ExchangeTimeout`）、编码（采用 JSON 或 XML 的连接会对两者进行转换）、在丢失时重新打开，以及跟踪。可能已到达服务器的消息绝不会再次发送。会向[请求钩子](1)显示它，由后者放行或拒绝。`AsyncPool.GoExchange` 以不等待的方式进行。"
 
 #: docs/go/requests.md
+msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `Extensions` of a response go with it, and nothing else of its `ResponseInfo`. A request that the version cannot say is a `StatusInvalidRequest`, and an item that is not the payload of that operation a `StatusInvalidArgument`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
+msgstr ""
+
+#: docs/go/requests.md
 msgid "A server that does not follow KMIP may answer something the response struct cannot hold, and the call fails with `StatusInvalidResponse`. `SendRaw` sends the request as always and returns the *Response Payload* as an item, unread. Nothing is set apart or rewritten: with `UnreadableAttributesKeep` in the call or the connection, the attributes a typed response would put in `UnreadAttributes` are still where the server put them ([profiles](1)):"
 msgstr "不遵循 KMIP 的服务器可能会以响应结构无法容纳的内容响应，这时调用以 `StatusInvalidResponse` 失败。`SendRaw` 像平常一样发送请求，并以条目形式返回 *Response Payload*，而不读取它。不会分出或改写任何内容：在调用或连接中使用 `UnreadableAttributesKeep` 时，类型化的响应会放入 `UnreadAttributes` 的属性，仍位于服务器所放置的位置（[profile](1)）："
 
@@ -1890,7 +1906,13 @@ msgid "Every mask is a type whose bits combine with `|`: `CryptographicUsageMask
 msgstr "每个掩码都是一个类型，其各个位用 `|` 组合：`CryptographicUsageMaskEncrypt | CryptographicUsageMaskDecrypt`，输出为 `Encrypt | Decrypt`。"
 
 #: docs/go/requests.md
-msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. `LibraryVersion()` is the version of the native library (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
+msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. The other way round, for a name that a program reads from its configuration, `ValueFromName(TagHashingAlgorithm, \"SHA-256\")` and `TagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `ValueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `tag.InVersion(version)` does of a tag. `tag.WireName()` and `ValueWireName(tag, value)` give the name of JSON and XML; `AllTags()` is every tag, and `ValuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on."
+msgstr ""
+
+#: docs/go/requests.md
+#, fuzzy
+#| msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. `LibraryVersion()` is the version of the native library (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
+msgid "`LibraryVersion()` is the version of the native library (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
 msgstr "在运行时，`ValueName(tag, value)` 给出标签所含枚举的某个值（或掩码的一个位）的名称，`DescribeMask(tag, bits)` 给出每个位的名称，两者都根据数字。`LibraryVersion()` 是本机库的版本（`1.6.0`），`LibraryPath()`（自 1.3.0 起）是它的文件，`ABIVersion()` 是它的二进制接口（`2`，必须为 `ABI`），`ModuleVersion` 是该模块的版本。"
 
 #: docs/go/shortcuts.md
@@ -1942,8 +1964,8 @@ msgid "Every starting call"
 msgstr "每个起始调用"
 
 #: docs/go/shortcuts.md
-msgid "The 24 calls every binding has ([the list](1)). The other operations have no shortcut in Go: their request is written with its fields ([every operation](2))."
-msgstr "每个绑定都有的 24 个调用（[列表](1)）。其他操作在 Go 中没有快捷方法：它们的请求用各字段书写（[每个操作](2)）。"
+msgid "The 24 calls every binding has ([the list](1)). Those of the other operations have no options ([below](2))."
+msgstr ""
 
 #: docs/go/shortcuts.md
 msgid "`kmipkit.NewSymmetricKeyRequest(algorithm, length, ...)`; sent at once: `client.CreateSymmetricKey(ctx, algorithm, length, ...)`"
@@ -1960,6 +1982,14 @@ msgstr "`kmipkit.NewDeleteAttributeRequest(id, attribute)`：一个 `Tag` 或 *A
 #: docs/go/shortcuts.md
 msgid "The arguments have the types of the fields they fill: an `ID`, data and signatures as `[]byte`, an attribute, a reason, an object or a wrapping specification as an `*Item` (built with the typed structures: `RevocationReason{...}.Item()`, `SymmetricKey{...}.Item()`, `CryptographicParameters{...}.Item()`; [items](1)), an algorithm as a `CryptographicAlgorithm`, a tag as a `Tag`."
 msgstr "各参数的类型就是它们所填写字段的类型：标识符为 `ID`，数据和签名为 `[]byte`，属性、原因、对象或包装规范为 `*Item`（用类型化的结构构造：`RevocationReason{...}.Item()`、`SymmetricKey{...}.Item()`、`CryptographicParameters{...}.Item()`；[条目](1)），算法为 `CryptographicAlgorithm`，标签为 `Tag`。"
+
+#: docs/go/shortcuts.md
+msgid "From 1.6.0 on there is one for each other operation too, which takes what Rust's takes. It has no options: the other fields are set in the request it returns."
+msgstr ""
+
+#: docs/go/shortcuts.md
+msgid "The *Object Type* of `NewImportRequest` is read from the object, that of `NewCreateSplitKeyRequest` is *Split Key*, and the *Put Function* of `NewPutRequest` is *New*."
+msgstr ""
 
 #: docs/go/shortcuts.md
 msgid "Every refinement"
@@ -2336,6 +2366,14 @@ msgstr "是否可以确定服务器没有收到任何内容。发送多个请求
 #: docs/go/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `\"1.4\"`), `Waited` (for a pool whose connections were all in use; in whole milliseconds: 0 if it was less than one, and negative for any other failure), `ItemName` with `KMIPVersion`, or with `Product` and `ProductVersion` (what that version of KMIP or of a vendor's product lacks), `ProductVersions` (those a profile knows, when it is asked for another), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `Missing` and `Unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `TTLVProblem` (a `TTLVProblem`), `TTLVOffset` and `TTLVValue` (what is wrong with the TTLV, at which byte, and the number it is about), `ItemPath` (where a JSON or XML document is wrong), `Problem` (what is wrong with a value, a document or a profile, without where), `Step` (what the wrapping of a key for a cloud was doing), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). `Setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is empty or 0 (`TTLVOffset` is then -1). Nil if the failure has none of them."
 msgstr "错误以值的形式所知道的内容，即 `ErrorValues`，使程序不必在文本中查找：`RequestedIdentifier` 和 `AnsweredIdentifier`（涉及另一个对象的响应；两者都是完整的，消息中有每个标识符的前 128 个字符）；`UnreadableAttributes`（没有读取的属性的标签）；`ServerVersions`（没有共同版本时服务器所提供的版本，例如 `\"1.4\"`）；`Waited`（用于全部连接都在使用中的连接池；以整毫秒计：不足一毫秒时为 0，对于其他任何失败为负数）；`ItemName` 及 `KMIPVersion`，或及 `Product` 和 `ProductVersion`（该 KMIP 版本或厂商产品的该版本缺少什么）；`ProductVersions`（要求 profile 的另一个版本时，它所知道的版本）；`Tag`、`ParentTag`、`ExpectedTag`、`ExpectedType` 和 `FoundType`（消息中不符合 KMIP 定义的条目、它所在的结构以及所期望的内容）；`Missing` 和 `Unexpected`（该结构是否缺少该条目，或是否不应有却有，或出现次数超过 KMIP 所允许的）；`TTLVProblem`（一个 `TTLVProblem`）、`TTLVOffset` 和 `TTLVValue`（TTLV 有什么错误、在哪个字节以及所涉及的数字）；`ItemPath`（JSON 或 XML 文档有误的位置）；`Problem`（值、文档或 profile 有什么错误，不含位置）；`Step`（为云包装密钥时正在做什么）；以及 `ProfileFile`、`ProfileLine`、`ProfileColumn` 和 `ProfileKey`（profile 有误的位置）。`Setting` 是无法使用的 TLS 设置，用[在每种语言中都相同的词](1)表示（自 1.5.0 起）。不属于该失败的内容为空或 0（这时 `TTLVOffset` 为 -1）。如果该失败没有其中任何内容，则为 nil。"
+
+#: docs/go/errors.md
+msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A slice of `LoadProblem`."
+msgstr ""
+
+#: docs/go/errors.md
+msgid "A `*Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `nil` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr ""
 
 #: docs/go/errors.md
 msgid "The message is larger than MaxMessageSize, or an item to send than 4 GiB."
@@ -3826,6 +3864,10 @@ msgid "Reads only the forms the KMIP Profiles define (`TextReadingStrict`)."
 msgstr "只读取 KMIP Profiles 所定义的各形式（`TextReadingStrict`）。"
 
 #: docs/go/settings.md
+msgid "`settings.Naming(\"Cosmian KMS\")`, of the `Settings` that `client.Settings()` gives, gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr ""
+
+#: docs/go/settings.md
 msgid "What printing shows"
 msgstr "输出时显示什么"
 
@@ -4246,6 +4288,10 @@ msgid "**`Pool.Close`** closes the pool and the clients it lent, each after the 
 msgstr "**`Pool.Close`** 关闭连接池及其借出的客户端，每个客户端都在其所处的调用之后关闭，并会等待该调用。这些客户端之后的每个调用都以 `kmipkit.ErrClosed` 失败，正在等待的 `Acquire` 也是如此，不发送任何内容。"
 
 #: docs/go/concurrency.md
+msgid "**`Pool.CloseNow`**, from 1.6.0 on, does not wait: the calls under way end as they would, and what the pool has is freed then, in another goroutine. Every other call fails with `kmipkit.ErrClosed`. A `Close` after it waits."
+msgstr ""
+
+#: docs/go/concurrency.md
 msgid "**What is changed on a lent client** (`SetSettings`, `SetTrace`, `SetRequestHook`, `AddCredential`...) is that borrower's until `Close`: the next one gets the connection as the pool's `Options` say. The pool itself, which all its goroutines share, has no settings to change once made; a request that needs others says so in its `CallOptions` ([settings](1))."
 msgstr "**在借出的客户端上更改的内容**（`SetSettings`、`SetTrace`、`SetRequestHook`、`AddCredential`……）在 `Close` 之前属于该借用者：下一个借用者所得到的连接符合连接池的 `Options` 的指定。连接池自身由其所有 goroutine 共用，创建之后没有可以更改的设置；需要其他设置的请求在自己的 `CallOptions` 中指定（[设置](1)）。"
 
@@ -4302,6 +4348,14 @@ msgid "**`Close`** closes the clients taken with `Acquire`, and waits for the re
 msgstr "**`Close`** 关闭用 `Acquire` 取得的客户端，并等待进行中的请求得到响应或失败：这可能比限制每次读取和写入的 `Options.Timeout` 更久，因为请求可能会等待连接，用时可达其 `ExchangeTimeout`，并可能[再次发送](1)。然后它关闭各连接并停止线程。在 `Close` 之后给出的请求以 `the asynchronous pool is closed` 失败。"
 
 #: docs/go/concurrency.md
+msgid "**`CloseNow`**, from 1.6.0 on, does not wait, and may be called from anywhere. The requests under way end as they would; those that wait for a connection fail with the kind `StatusConfiguration` and are not sent; those given later, with `kmipkit.ErrClosed`."
+msgstr ""
+
+#: docs/go/concurrency.md
+msgid "**`kmipkit.NewAsyncPoolContext(ctx, options, size)`**, from 1.6.0 on, is `NewAsyncPool` until `ctx` ends: then the opening ends too, with an error of kind `StatusCancelled` in which `errors.Is` finds that of `ctx`."
+msgstr ""
+
+#: docs/go/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.Acquire(ctx)` gives an `AsyncClient`. `Close` it to give the connection back. From 1.5.0 on."
 msgstr "每个请求使用任意空闲的连接。对于必须通过同一个连接的多个请求，例如服务器与其连接绑定的会话，`pool.Acquire(ctx)` 给出 `AsyncClient`。请用 `Close` 将其关闭来归还连接。自 1.5.0 起。"
 
@@ -4334,7 +4388,9 @@ msgid "The pool has one connection. `Exchange` is called for one request at a ti
 msgstr "该连接池只有一个连接。一次为一个请求在自己的 goroutine 中调用 `Exchange`，因此它可以阻塞：其他 goroutine 会继续。它不能关闭会等待它的连接池：在那里 `Close` 为错误。交给它的切片在它返回时擦除。"
 
 #: docs/go/concurrency.md
-msgid "An exchange that is not answered in 120 seconds, or in the `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`. `Exchange` is not interrupted: the transport's `Close` should make it return. What it returns then is dropped. `LimitNextExchange`, if the transport has it, is told that limit before `Exchange`, on the pool's thread."
+#, fuzzy
+#| msgid "An exchange that is not answered in 120 seconds, or in the `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`. `Exchange` is not interrupted: the transport's `Close` should make it return. What it returns then is dropped. `LimitNextExchange`, if the transport has it, is told that limit before `Exchange`, on the pool's thread."
+msgid "An exchange that is not answered in the time that `ExchangeTimeout() time.Duration` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit) says, or in the `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`. `Exchange` is not interrupted: the transport's `Close` should make it return. What it returns then is dropped. `LimitNextExchange`, if the transport has it, is told that limit before `Exchange`, on the pool's thread."
 msgstr "在 120 秒之内，或在其 `CallOptions` 的 `ExchangeTimeout` 之内没有得到响应的交互，以 `StatusTimeout` 失败。不会中断 `Exchange`：应由传输的 `Close` 使其返回。它在那时返回的内容会丢弃。如果传输有 `LimitNextExchange`，会在 `Exchange` 之前、在连接池的线程上将该限制告知它。"
 
 #: docs/go/concurrency.md
@@ -4550,6 +4606,10 @@ msgid "`Incoming` fails as `Accept` does, but for the handshake. `Close` of an `
 msgstr "除握手之外，`Incoming` 的失败方式与 `Accept` 相同。对没有进行握手的 `*Incoming` 调用 `Close` 会关闭其连接，`Closed()` 说明是否已不能再进行握手。"
 
 #: docs/go/server-requests.md
+msgid "`incoming.Fd()`, from 1.6.0 on, is the number of its socket, for `syscall.SetsockoptInt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgstr ""
+
+#: docs/go/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.ReadExactly(n)` gives the program the next bytes of the connection, as many as it asks for and none beyond."
 msgstr "透传 TLS 的负载均衡器可以在 TLS 握手之前发送一个头部，说明是谁发起了连接（PROXY 协议）。库不读取该头部。自 1.5.0 起，`incoming.ReadExactly(n)` 会把连接上接下来的字节交给程序：要多少给多少，绝不多读。"
 
@@ -4582,7 +4642,9 @@ msgid "For a program that carries the messages itself, `kmipkit.Respond(handler,
 msgstr "对于自行传送消息的程序，`kmipkit.Respond(handler, request)` 把一条采用 TTLV 的请求消息转换为它的响应消息，而不涉及连接："
 
 #: docs/go/server-requests.md
-msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `MaxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `MaxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+#, fuzzy
+#| msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `MaxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `MaxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `MaxMessageSize` if that is more. `MaxMessageItems`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `MaxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
 msgstr "`kmipkit.RespondWith` 还接受 `*kmipkit.RespondOptions`：`TimeStamp`，即响应的 *Time Stamp*（零：当前时间），以及 `MaxMessageSize` 和 `MaxDepth`，即读取请求时的限制（0：16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。请求可以有 262,144 个条目，如果按 `MaxMessageSize` 每 64 字节一个计算得出的数更大，则为该数；此调用不会更改它。自 1.6.0 起，响应的字节数最多为请求的 *Maximum Response Size* 所说的数，并且最多为 `MaxMessageSize`，如果 64 KiB 更大则为 64 KiB：放不下的内容会以 *Response Too Large* 拒绝。"
 
 #: docs/go/server-requests.md
@@ -4646,7 +4708,9 @@ msgid "Zero value"
 msgstr "零值"
 
 #: docs/go/probe.md
-msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
+#, fuzzy
+#| msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
+msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, `Connection` (`ConnectionPerRequest`, from 1.6.0 on, for a server that closes the connection after its answer), and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
 msgstr "`Options`，含有 `Host`、TLS 的各字段、各等待时间（`Timeout`、`ConnectTimeout`、`ExchangeTimeout`）、`MaxMessageSize`、`MaxDepth`、`Username`、`Password` 和 `Credentials`、`HTTPSPath`，并在 `Versions` 中含有要实测的版本。其他一切由探测工具自行决定：设置了其他任何字段都会遭到拒绝，并指明其名称。"
 
 #: docs/go/probe.md
@@ -4846,6 +4910,10 @@ msgid "The names in JSON and XML, the text for a person and the check of the pro
 msgstr "之后，JSON 和 XML 中的名称、供人阅读的文本以及对产品版本的检查，都与其他任何产品相同。再次加载同一个文件不会改变任何内容。如果文件不符合格式，就会遭到拒绝，并在一个错误的文本中给出全部有误之处，每一处都带有行号以及应为什么内容（`kmipkit vendor check` 会[在程序运行之前](1)说明同样的内容）；如果其内容与库已有的该产品的表不一致，也会遭到拒绝：为类别为 `StatusInvalidArgument` 的错误。文件中的厂商属性会接受检查，但不会保留：它们不需要表（[按厂商和名称](2)）。自 1.5.0 起；当时没有 `format` 的文件仍可加载。"
 
 #: docs/go/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `Problems` of the error. And `ValidateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr ""
+
+#: docs/go/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperation` and `AsyncPool.GoOperation`). What comes back is the *Response Payload* as the server sent it:"
 msgstr "对于 KMIP 没有定义的操作，其编号为 `0x80000000` 到 `0x8FFFFFFF`，用其编号和 *Request Payload* 的各字段，通过 `Client.SendOperation`（或 `AsyncPool.SendOperation` 和 `AsyncPool.GoOperation`）请求。返回的是服务器所发送的 *Response Payload*："
 
@@ -4936,6 +5004,10 @@ msgstr "`Message`；`Elapsed`，服务器用了多久。"
 #: docs/go/diagnostics.md
 msgid "A request is sent again ([what is](1)), or connecting is tried again (`ConnectRetry`)."
 msgstr "再次发送请求（[哪些会再次发送](1)），或再次尝试连接（`ConnectRetry`）。"
+
+#: docs/go/diagnostics.md
+msgid "`Operation`, `Duration`, `ErrorKind`, `ResultReason`; `NothingWasSent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent."
+msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "An event of a newer native library that this package does not know has a `Kind` of its own number; its `Text` still says what."
@@ -5234,12 +5306,12 @@ msgid "`Transfer` takes a client of each server, a name for the source that you 
 msgstr "`Transfer` 接受每台服务器的一个客户端、你为源选择并保留的名称、转移记录的文件以及选项，并给出报告："
 
 #: docs/go/transfer.md
-msgid "All the client can see. An error with `Only`"
-msgstr "客户端能够看到的全部对象。与 `Only` 一起使用时为错误"
+msgid "All the client can see, which in the other languages is what a transfer does if nothing says what. An error with `Only`"
+msgstr ""
 
 #: docs/go/transfer.md
-msgid "Only these objects, by their identifier in the source"
-msgstr "只有这些对象，按它们在源服务器中的标识符"
+msgid "Only these objects, by their identifier in the source. With neither of the two nothing is moved, and a note of the report says so (from 1.6.0 on)"
+msgstr ""
 
 #: docs/go/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way: a `TextID`. An empty text is refused, and is not \"no key\""

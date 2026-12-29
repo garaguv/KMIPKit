@@ -1,7 +1,9 @@
 # Upgrading from 1.5 to 1.6.0
 
 1.6.0 brings [most of what the library does](cli/coverage.md) to the command line `kmipkit`, TLS sessions that are used again,
-more control of a listener, the keys of tapes, and one format for the file of a vendor. It also puts limits on what a program takes
+more control of a listener, the keys of tapes, and one format for the file of a vendor. What only some of the eight languages had
+is now in [all of them](languages.md): a shortcut for each operation, the payload of a message as an item, pools that open and
+close without waiting, and the tasks of crypto-agility a request at a time. It also puts limits on what a program takes
 from a server, a file or the environment, and refuses what it cannot trust or check: **most programs change nothing** for it.
 
 This page has what a program may meet, and what to do then. Each row is in the changelog of its package, under *Changed*, first
@@ -31,8 +33,9 @@ apart: the C++ and the Go of 1.6.0 do not compile with the headers of an earlier
 | The journal of a transfer | Not read if it is a link or, on Unix, if it is of another user or others can write it. On a disk without permissions, as `/mnt/c` in WSL, others can always write it | `chmod 600`, or keep it on another disk ([stopping and going on](transfer.md#stopping-and-going-on)) |
 | A transfer without its journal | Says that an object `differs` when neither its *Digest* nor its use shows that it is the same key | Keep the journal, or set `check_use` |
 | A request that the program's own hook refuses, or the library, when the call had sent others before: `retire`, `rewrap`, `transfer`, wrapping a key for a cloud, and the tasks of crypto-agility | `nothing_was_sent` is false, where it was true, and the text of what the library itself refuses ends in `(the call had sent others before)`. In a task of crypto-agility, the languages other than Rust add those words only to what the task itself refuses, and not to the error of a request that the hook or the client refuses. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before. It is *Breaking* in the changelogs of Rust; in those of the other languages it is under *Fixed* | Before the call is made again, look at what the first one did. In Rust, a `match` on the variant looks at `error.cause()`, or decides by `error.kind()` |
-| A transport of the program that throws a `KmipException` of the kind `TIMEOUT`, `TLS`, `HTTP` or `INVALID_RESPONSE`, or that error in its language, or the time-out of its platform (`TimeoutError`, `SocketTimeoutException`...) (not Rust nor C) | The call fails with that kind. It was a lost connection, as any other error still is | Where the program looks for a lost connection of that transport, look for that kind too |
+| A transport of the program that throws an error of the library of the kind `TIMEOUT`, `TLS`, `HTTP` or `INVALID_RESPONSE`, or the time-out of its platform, such as `TimeoutError` or `SocketTimeoutException` (not Rust, nor C) | The call fails with that kind. It was a lost connection, as any other error still is | Where the program looks for a lost connection of that transport, look for that kind too |
 | A message that the program encoded itself, sent with an option of the call for an answer that the library reads: `Match`, which compares its identifier, or `Keep`, which keeps the attributes that cannot be read | Is refused, and not sent. The option was ignored | Leave the option out, and look at the answer in the program; or send the request with the library, which does what the option says |
+| `header_fields` in the connection of a [probe](probe.md) (not Rust) | Is refused, as every other setting that is not for it. It was ignored | Leave it out: it did nothing |
 | A TLS handshake with a listener | Has 30 seconds, whatever its `timeout` is; 64 may be under way at once, and 16 from one address | `handshake_timeout`, `max_handshakes`, `max_handshakes_per_address`. Behind a balancer every server may come from one address ([listeners](configuration.md#listeners)) |
 
 The names are those of Rust, C, C++ and Python; each language has them in its own form.
@@ -59,7 +62,7 @@ The names are those of Rust, C, C++ and Python; each language has them in its ow
 | Signing with two keys, and `reencrypt`, with a guard that enforces | Are refused also if a rule requires a field of the *Cryptographic Parameters* that neither the parameters nor the key say, or refuses the algorithm, the length or the curve of the key in use | Say the field in the parameters, or [migrate the key](agility.md#another-algorithm-migration) |
 | Verifying two signatures that do not say their *Cryptographic Parameters* | Looks at those of the private key too: those of the public key do not stand for them | Give each signature its parameters ([two signatures](agility.md#two-signatures)) |
 | What a program writes where the mark of the policies goes, and is not a mark | Is the program's: the rules see it, and the object is not marked, which the guard reports | Write it in another attribute ([the mark](agility.md#which-policies-each-object-was-made-under)) |
-| A recipe with a `rotate_every` of more than 106,751 days, some 292 years | The policy is not valid. It was read, and Go could not give the recipe | Leave `rotate_every` out: the key is never due ([recipes](agility/policy-format.md#recipes)) |
+| A recipe with a `rotate_every` of more than 106,751 days, some 292 years | The policy is not valid. It was read, though Go could not give the recipe | Leave `rotate_every` out: the key is never due ([recipes](agility/policy-format.md#recipes)) |
 | Very large sources | 1,024 policies and 16 MiB for each source, which a server has ten minutes to give; 65,536 recipes times rules, and a name of 1,024 bytes, for a policy; 256 MiB of text in an inventory; 64 names on a certificate that is renewed | Divide them |
 
 Of a central server, inside a program or `kmipkit-agility-server`:
@@ -67,8 +70,7 @@ Of a central server, inside a program or `kmipkit-agility-server`:
 | What | In 1.6.0 | What to do |
 |---|---|---|
 | Many copies of a program with one certificate | 256 connections are open at once with one Common Name | With more than some 200 copies, raise `max_connections_per_client` |
-| The answer to a check, in Rust, with a listener that says no `limits` | 2 MiB at most, as in every language, where it was 16 MiB | Nothing: it is twice the largest there is. To read more, `ListenerConfig::limits` |
-| What a client sends | 64 KiB and 16,384 items at most; the answer to a check, 2 MiB, or what `max_message_size` says | Nothing: the library sends less |
+| What a client sends | 64 KiB and 16,384 items at most; the answer to a check, 2 MiB, or what `max_message_size` says (in Rust, the `limits` of the `ListenerConfig`, which were 16 MiB if it did not say them) | Nothing: the library sends less |
 | `has_trouble`, and the command `status` | True also when the status was written over 60 seconds ago | Check that the server runs, and that it can write its state folder |
 | `deprecate` and `restore` | Refuse a file older than the version published last | Start from the version in force |
 

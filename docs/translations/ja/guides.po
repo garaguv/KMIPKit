@@ -2,10 +2,6 @@ msgid ""
 msgstr "Language: ja\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
 
 #: README.md
-msgid "The documentation in **English** · [Español](1) · [Français](2) · [Italiano](3) · [Deutsch](4) · [Português (Brasil)](5) · [Русский](6) · [简体中文](7) · [日本語](8) · [한국어](9)"
-msgstr "ドキュメントの言語: **English** · [Español](1) · [Français](2) · [Italiano](3) · [Deutsch](4) · [Português (Brasil)](5) · [Русский](6) · [简体中文](7) · [日本語](8) · [한국어](9)"
-
-#: README.md
 msgid "A client library for **KMIP**, the OASIS Key Management Interoperability Protocol: the protocol key managers and HSMs speak, so that an application can create, find, use and retire keys that never leave the server ([what KMIP is, in one page](1))."
 msgstr "**KMIP**（OASIS の Key Management Interoperability Protocol）のクライアントライブラリです。KMIP は、鍵管理システムと HSM が使うプロトコルです。アプリケーションは、サーバーの外に決して出ない鍵を作成し、検索し、使用し、廃止できます（[KMIP とは何かを 1 ページで](1)）。"
 
@@ -2598,8 +2594,8 @@ msgid "A Message Extension of a request, and those of its answer"
 msgstr "リクエストの Message Extension と、そのレスポンスの Message Extension"
 
 #: docs/languages.md
-msgid "An operation of a vendor (`8XXXXXXX`), or a header field that only the program can say, such as *Maximum Response Size*"
-msgstr "ベンダーの操作（`8XXXXXXX`）、または *Maximum Response Size* のようにプログラムだけが決められるヘッダーのフィールド"
+msgid "An operation of a vendor (`8XXXXXXX`), or a header field that only the program can say, such as *Maximum Response Size* [(32)](1)"
+msgstr ""
 
 #: docs/languages.md
 msgid "The answer as the server wrote it, beside the typed one, in TTLV, JSON or XML"
@@ -2624,6 +2620,14 @@ msgstr "*Key Block* の長さとドメインパラメーターの *Qlength* で�
 #: docs/languages.md
 msgid "Finding an item in another by its tag, at any depth"
 msgstr "あるアイテムの中から、任意の深さにある別のアイテムをタグで探す"
+
+#: docs/languages.md
+msgid "The payload of any request or response as an item, and an item as a request or a response"
+msgstr ""
+
+#: docs/languages.md
+msgid "A whole message, with its header, written and read by the program ([how in each](1))"
+msgstr ""
 
 #: docs/languages.md
 msgid "An item whose text has a zero character, read and written again in TTLV and JSON"
@@ -2656,6 +2660,26 @@ msgstr "専用の型がないものは、すべてアイテムです。アイテ
 #: docs/languages.md
 msgid "The 414 tags and the 771 values of the 70 enumerations and masks of KMIP 2.0, 2.1 and 3.0"
 msgstr "KMIP 2.0、2.1、3.0 の 414 個のタグと、70 個の列挙型とマスクの 771 個の値"
+
+#: docs/languages.md
+msgid "A tag of KMIP, and a value of an enumeration or a bit of a mask, from its name"
+msgstr ""
+
+#: docs/languages.md
+msgid "Whether a version of KMIP has a value of an enumeration or a bit of a mask"
+msgstr ""
+
+#: docs/languages.md
+msgid "The name in JSON and XML of a tag, and of a value of an enumeration or a bit of a mask"
+msgstr ""
+
+#: docs/languages.md
+msgid "All the tags of KMIP, and all the values of an enumeration or the bits of a mask, as a list"
+msgstr ""
+
+#: docs/languages.md
+msgid "The names of the functions and of the return codes of PKCS#11, asked for by their tag, as those of an enumeration of KMIP"
+msgstr ""
 
 #: docs/languages.md
 msgid "A number KMIP does not define, sent and read"
@@ -2838,6 +2862,14 @@ msgid "Closing a pool closes the clients it lent, each after its call [(10)](1)"
 msgstr "プールを閉じると、貸し出したクライアントも、それぞれの呼び出しの後に閉じられる [(10)](1)"
 
 #: docs/languages.md
+msgid "Closing a pool without waiting, or waiting, for the calls under way [(28)](1)"
+msgstr ""
+
+#: docs/languages.md
+msgid "Opening an asynchronous pool without holding the thread, and ending it [(29)](1)"
+msgstr ""
+
+#: docs/languages.md
 msgid "The attempts of a retry, without a wait between them [(11)](1)"
 msgstr "間に待ち時間のない、再試行の各試み [(11)](1)"
 
@@ -2848,6 +2880,10 @@ msgstr "処理中のリクエストの取り消し [(12)](1)"
 #: docs/languages.md
 msgid "What was cancelled says whether it had been sent [(13)](1)"
 msgstr "取り消したものが、送信済みだったかどうかを示す [(13)](1)"
+
+#: docs/languages.md
+msgid "Whether a cancelled call was sent, in the trace"
+msgstr ""
 
 #: docs/languages.md
 msgid "One client of an asynchronous pool kept for several calls"
@@ -2866,6 +2902,14 @@ msgid "A transport of the program that says that nothing was sent, and is kept"
 msgstr "何も送信されなかったことを伝え、そのまま使い続けられる、プログラムのトランスポート"
 
 #: docs/languages.md
+msgid "The kind of error of a transport of the program: out of time, of TLS, of HTTP, or an answer that is not KMIP"
+msgstr ""
+
+#: docs/languages.md
+msgid "The time of an exchange of an asynchronous transport of the program, if its call does not say"
+msgstr ""
+
+#: docs/languages.md
 msgid "The size of the TTLV message that starts with a header, for a transport over a stream"
 msgstr "ヘッダーから始まる TTLV メッセージのサイズ。ストリーム上のトランスポートのため"
 
@@ -2876,6 +2920,10 @@ msgstr "標準と異なるサーバー"
 #: docs/languages.md
 msgid "The settings of [server compatibility](1), for a connection, a batch or one call"
 msgstr "[サーバー互換性](1)の設定。接続、バッチ、1 回の呼び出しのいずれにも"
+
+#: docs/languages.md
+msgid "How a client writes and reads JSON and XML, for an item or a listener, from its settings"
+msgstr ""
 
 #: docs/languages.md
 msgid "The profiles of the servers known, one from a file or a text, and finding which fits"
@@ -2892,6 +2940,14 @@ msgstr "ライブラリが知らないベンダーを、そのファイルから
 #: docs/languages.md
 msgid "All that is wrong in the file of a vendor, in one error"
 msgstr "ベンダーのファイルの誤りすべてを、1 つのエラーで"
+
+#: docs/languages.md
+msgid "All that is wrong in the file of a vendor, one by one, as values"
+msgstr ""
+
+#: docs/languages.md
+msgid "Checking the file of a vendor without loading it"
+msgstr ""
 
 #: docs/languages.md
 msgid "The values of an enumeration of a vendor's own, by name"
@@ -2936,6 +2992,10 @@ msgstr "TLS ハンドシェイクとは別に接続を受け入れる。リス�
 #: docs/languages.md
 msgid "Reading what comes before the TLS handshake, for the header of a balancer"
 msgstr "TLS ハンドシェイクの前に届くものを読み取る。ロードバランサーのヘッダーのため"
+
+#: docs/languages.md
+msgid "The socket of a connection that came in, before its TLS handshake [(30)](1)"
+msgstr ""
 
 #: docs/languages.md
 msgid "A client that comes back to a listener and offers it a TLS session, let in by a whole handshake"
@@ -2996,6 +3056,10 @@ msgstr "すべての詳細をフィールドとして: 提示されたバージ�
 #: docs/languages.md
 msgid "Whether a field of a structure is missing or not expected, as values"
 msgstr "構造体のフィールドが不足しているのか、想定外なのかを、値として"
+
+#: docs/languages.md
+msgid "The operation, the encoding, the settings and the profile of a request that the server refused, as values"
+msgstr ""
 
 #: docs/languages.md
 msgid "A cancelled call told from one that ran out of time [(12)](1)"
@@ -3122,6 +3186,14 @@ msgid "A function of the program for each connection of a store, or of a check t
 msgstr "ストアの各接続、または中央サーバーが依頼する検査の各接続のための、プログラムの関数: 毎回、別のパスワード、証明書、ホストを使える"
 
 #: docs/languages.md
+msgid "A store with a client of the program: its trace, its request hook, its credentials, its transport [(31)](1)"
+msgstr ""
+
+#: docs/languages.md
+msgid "A vendor or a server profile that the program loaded, in the connection of a store: a file is loaded once, for the core and for crypto-agility"
+msgstr ""
+
+#: docs/languages.md
 msgid "Refusing or reporting what the policy does not allow; tagging what is made [(14)](1)"
 msgstr "ポリシーが許可しないものの拒否または報告。作られるものへのタグ付け [(14)](1)"
 
@@ -3146,8 +3218,14 @@ msgid "The certificates that end soon, and renewing them"
 msgstr "期限が近い証明書と、その更新"
 
 #: docs/languages.md
-msgid "These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits [(21)](1)"
-msgstr "証明書と次の行のものを含むこれらのタスクを、待つスレッドなしに、非同期プールで [(21)](1)"
+#, fuzzy
+#| msgid "These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits"
+msgid "These tasks, the certificates included, and whether a server can make the keys of a policy, over the asynchronous pool, without a thread that waits [(21)](1)"
+msgstr "証明書と次の行のものを含むこれらのタスクを、待つスレッドなしに、非同期プールで"
+
+#: docs/languages.md
+msgid "The same tasks a request at a time, which the program sends its own way: in a queue of its own, or the next one later ([how](1))"
+msgstr ""
 
 #: docs/languages.md
 msgid "A task that is cancelled once the server made the key says which [(22)](1)"
@@ -3178,12 +3256,20 @@ msgid "Whether a server can make the keys of a policy"
 msgstr "サーバーがポリシーの鍵を作れるかどうか"
 
 #: docs/languages.md
+msgid "The report of a KMS, the answers of the programs, what a central server knows of a connection, and the keys and the certificates of a server, each as [the same JSON](1)"
+msgstr ""
+
+#: docs/languages.md
 msgid "The central server of policies, its commands and its state"
 msgstr "ポリシーの中央サーバー、そのコマンドと状態"
 
 #: docs/languages.md
 msgid "How many connections one client may have with a central server, and when the server wrote its status"
 msgstr "1 つのクライアントが中央サーバーと持てる接続の数と、サーバーが状態を書いた時刻"
+
+#: docs/languages.md
+msgid "Whom a central server lets in: the revocation lists, the names of the certificates; and the most items of a message"
+msgstr ""
 
 #: docs/languages.md
 msgid "Its certificate in PKCS#12 or from memory"
@@ -3200,6 +3286,14 @@ msgstr "そのステータスをフィールドごとに。また、人の対応
 #: docs/languages.md
 msgid "A time, a number or a size of zero is the default, as if it were not given, in the options of a store, of a central server (those of its listener too) and of an inventory"
 msgstr "ストア、中央サーバー（そのリスナーのものも）、インベントリのオプションでは、ゼロの時間、個数、サイズは、指定しなかった場合と同じくデフォルトになる"
+
+#: docs/languages.md
+msgid "The defaults of a store and of a central server, by name"
+msgstr ""
+
+#: docs/languages.md
+msgid "The log of crypto-agility, where that of the library goes"
+msgstr ""
 
 #: docs/languages.md
 msgid "How long an inventory, or the list of the certificates, may take in all"
@@ -3242,7 +3336,9 @@ msgid "A mistake of the program: a value that cannot be, or an object that is cl
 msgstr "プログラムの誤り: ありえない値、または閉じたオブジェクト"
 
 #: docs/languages.md
-msgid "Python and Node.js use the exceptions of the platform, which are no `KmipError`, for nearly all. Java and C# use them for an object that is closed and for a value out of its range, and a `KmipException` of the kind `InvalidArgument` for a field left out or a text that C cannot hold. In C, C++ and Go it is an error of the library, of the kind `InvalidArgument`; in C a pool that is closed, and the clients it lent, give `Configuration`. In Rust most do not compile."
+#, fuzzy
+#| msgid "Python and Node.js use the exceptions of the platform, which are no `KmipError`, for nearly all. Java and C# use them for an object that is closed and for a value out of its range, and a `KmipException` of the kind `InvalidArgument` for a field left out or a text that C cannot hold. In C, C++ and Go it is an error of the library, of the kind `InvalidArgument`; in C a pool that is closed, and the clients it lent, give `Configuration`. In Rust most do not compile."
+msgid "Python and Node.js use the exceptions of the platform, which are no `KmipError`, for nearly all. Java and C# use them for an object that is closed and for a value out of its range, and a `KmipException` of the kind `InvalidArgument` for a field left out or a text that C cannot hold. In C, C++ and Go it is an error of the library, of the kind `InvalidArgument`; in C a pool that is closed, and the clients it lent, give `Configuration`. In Rust most do not compile, and what it sees only when it runs, as a KAD longer than its tape allows, is `InvalidRequest`."
 msgstr "Python と Node.js は、ほぼすべてに、`KmipError` ではないプラットフォームの例外を使います。Java と C# は、閉じたオブジェクトと範囲外の値にプラットフォームの例外を使い、省略されたフィールドや C が保持できないテキストには、種類が `InvalidArgument` の `KmipException` を使います。C、C++、Go では、種類が `InvalidArgument` のライブラリのエラーになります。C では、閉じたプールと、それが貸し出したクライアントは `Configuration` になります。Rust では、ほとんどがコンパイルできません。"
 
 #: docs/languages.md
@@ -3274,6 +3370,18 @@ msgid "Read it before closing"
 msgstr "閉じる前に読み取る"
 
 #: docs/languages.md
+msgid "What `close` of a pool waits for"
+msgstr ""
+
+#: docs/languages.md
+msgid "Rust and C (`kmip_pool_close`, `kmip_async_pool_close`): nothing. The others: the calls under way and, in an asynchronous pool, those that wait for a connection."
+msgstr ""
+
+#: docs/languages.md
+msgid "Each has the other way too [(28)](1)"
+msgstr ""
+
+#: docs/languages.md
 msgid "The hash of the mask of RSA-OAEP, if nothing says it"
 msgstr "何も指定しない場合の、RSA-OAEP のマスクのハッシュ"
 
@@ -3286,6 +3394,30 @@ msgid "Say it: [Java](1)"
 msgstr "指定する: [Java](1)"
 
 #: docs/languages.md
+msgid "The type of a whole message"
+msgstr ""
+
+#: docs/languages.md
+msgid "Rust: `RequestMessage` and `ResponseMessage`, with their header and its batch items, which refuse a message that is not well formed. The rest: the message is an item. Its parts have a type: the payload ([`to_item` and `from_item`](1), or as each language names them), the credentials of *Authentication*, the *Nonce* and the *Message Extension*; the other fields of the header are a number, a text or a date each, added and read by its tag."
+msgstr ""
+
+#: docs/languages.md
+msgid "To write one: a *Request Header* with the *Protocol Version* and the fields it needs, in the order of the specification, with the *Batch Count* (KMIP 2.x) last, and a *Batch Item* for each request, with its *Operation* and its payload. To read one: `child` with the tag of each field; a field that is not there is null, and it is the program that says whether it was needed. The common test `message_with_its_header` of each language does both with every field"
+msgstr ""
+
+#: docs/languages.md
+msgid "A request hook that waits for something else"
+msgstr ""
+
+#: docs/languages.md
+msgid "Node.js: the hook may be `async`, and the request waits for it without holding the event loop. The rest: the hook answers before it returns, on the thread of the request or, in an asynchronous pool, on the one of the pool."
+msgstr ""
+
+#: docs/languages.md
+msgid "Get what has to be waited for before the request: a hook that waits in an asynchronous pool stops the others"
+msgstr ""
+
+#: docs/languages.md
 msgid "When a guard or a store calls its listener"
 msgstr "ガードまたはストアがリスナーを呼び出すとき"
 
@@ -3296,6 +3428,54 @@ msgstr "Node.js: 原因となった呼び出しの少し後。ほかの言語: �
 #: docs/languages.md
 msgid "Do not count on having been told when the call returns"
 msgstr "呼び出しが戻った時点で、すでに通知されているとは考えない"
+
+#: docs/languages.md
+msgid "What a transfer moves, if nothing says it"
+msgstr ""
+
+#: docs/languages.md
+msgid "Go: nothing, and a note of the report says that no object was chosen. The rest: all that the client of the source can see. An empty list moves nothing in any language, with the same note"
+msgstr ""
+
+#: docs/languages.md
+msgid "In Go say `Everything: true`, or `Only`: [the options in Go](1)"
+msgstr ""
+
+#: docs/languages.md
+msgid "A mistake in what begins a task [a request at a time](1), such as a guard that is closed"
+msgstr ""
+
+#: docs/languages.md
+msgid "Go and Rust: the function that begins the task gives no error. In Go the first `Next` gives no request, and `Result` has the error; in Rust `next` gives it. The rest: the function that begins the task fails."
+msgstr ""
+
+#: docs/languages.md
+msgid "In Go look at `Result` as soon as `Next` gives no request"
+msgstr ""
+
+#: docs/languages.md
+msgid "The vendor tables (`vendor`) of a cleanup of the [probe](1)"
+msgstr ""
+
+#: docs/languages.md
+msgid "Rust, and the command, read the answers with them. The rest do not look at the field: a C program may have freed what it points at."
+msgstr ""
+
+#: docs/languages.md
+msgid "Nothing: a cleanup only asks for objects of the probe's own, which have none of a vendor's items but the attributes that a server adds. If a server that speaks only JSON or XML adds one and its answer is not read, use `kmipkit-probe --cleanup --vendor`"
+msgstr ""
+
+#: docs/languages.md
+msgid "The whole command `kmipkit-probe`, inside a program"
+msgstr ""
+
+#: docs/languages.md
+msgid "Rust (`kmipkit_probe::command::run`) and C (`kmip_probe_command`), for a program that has a command of its own. The rest have the functions that measure and clean up, with their options."
+msgstr ""
+
+#: docs/languages.md
+msgid "Run the command `kmipkit-probe`, which every system can have"
+msgstr ""
 
 #: docs/languages.md
 msgid "Where the native library is looked for, if the program names none"
@@ -3318,11 +3498,25 @@ msgid "The [common tests](1) are the same in the eight languages, under the same
 msgstr "[共通テスト](1)は、8 つの言語で、同じ名前の同じものです。どのサーバーでもよいものは、8 つの[検証プログラム](2)の検査になっています。次の行には、これらの共通テストがあります。ほかの行の内容は、各言語がそれぞれの方法でテストします。"
 
 #: docs/languages.md
+msgid "*RNG Retrieve*: `operations_in_every_form`."
+msgstr ""
+
+#: docs/languages.md
+msgid "*RNG Seed*: `operations_in_every_form`."
+msgstr ""
+
+#: docs/languages.md
 msgid "*Re-Provision*: `request_of_re_provision`."
 msgstr "*Re-Provision*: `request_of_re_provision`。"
 
 #: docs/languages.md
-msgid "One call for each operation, with the client and with the asynchronous pool: `async_pool_with_many_at_once`."
+msgid "*Ping*: `operations_in_every_form`."
+msgstr ""
+
+#: docs/languages.md
+#, fuzzy
+#| msgid "One call for each operation, with the client and with the asynchronous pool: `async_pool_with_many_at_once`."
+msgid "One call for each operation, with the client and with the asynchronous pool: `operations_in_every_form`, `operations_refused_by_a_version`, `operations_in_json_and_xml`, `operations_polled`, `async_pool_with_many_at_once`."
 msgstr "操作ごとに 1 つの呼び出し。クライアントでも非同期プールでも: `async_pool_with_many_at_once`。"
 
 #: docs/languages.md
@@ -3330,7 +3524,13 @@ msgid "A request sent by the blocking pool itself: `pool_sends_by_itself`."
 msgstr "ブロッキングプール自身が送るリクエスト: `pool_sends_by_itself`。"
 
 #: docs/languages.md
-msgid "Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_is_empty`."
+msgid "Each common request from the few values it needs: `shortcut_of_each_operation`."
+msgstr ""
+
+#: docs/languages.md
+#, fuzzy
+#| msgid "Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_is_empty`."
+msgid "Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_names_by_index`, `batch_that_is_empty`."
 msgstr "1 つのメッセージに複数のリクエスト: `batch_each_request_has_its_answer`、`batch_that_is_empty`。"
 
 #: docs/languages.md
@@ -3350,7 +3550,9 @@ msgid "A batch is sent once: `batch_is_sent_once`."
 msgstr "バッチは 1 回だけ送信される: `batch_is_sent_once`。"
 
 #: docs/languages.md
-msgid "The settings of a batch taken back: `batch_setting_taken_back`."
+#, fuzzy
+#| msgid "The settings of a batch taken back: `batch_setting_taken_back`."
+msgid "The settings of a batch taken back: `batch_setting_taken_back`, `batch_that_may_be_answered_later`."
 msgstr "バッチの設定の取り消し: `batch_setting_taken_back`。"
 
 #: docs/languages.md
@@ -3374,6 +3576,10 @@ msgid "A Message Extension of a request, and those of its answer: `message_exten
 msgstr "リクエストの Message Extension と、そのレスポンスの Message Extension: `message_extensions`。"
 
 #: docs/languages.md
+msgid "An operation of a vendor: `header_fields_over_others`."
+msgstr ""
+
+#: docs/languages.md
 msgid "An item read from TTLV, JSON or XML within limits: `item_read_within_limits`."
 msgstr "TTLV、JSON、XML から、制限の範囲でアイテムを読み取る: `item_read_within_limits`。"
 
@@ -3388,6 +3594,14 @@ msgstr "名前で読み取る PKCS#11 の関数または戻り値: `item_of_pkcs
 #: docs/languages.md
 msgid "A 0 told from a value that is not there, in the length of a *Key Block*: `structure_with_a_zero`."
 msgstr "*Key Block* の長さで、0 を、値がないことと区別する: `structure_with_a_zero`。"
+
+#: docs/languages.md
+msgid "The payload of any request or response as an item, and an item as a request or a response: `operations_as_items`, `payload_as_an_item`."
+msgstr ""
+
+#: docs/languages.md
+msgid "A whole message, with its header, written and read by the program: `message_with_its_header`."
+msgstr ""
 
 #: docs/languages.md
 msgid "An item whose text has a zero character: `item_written_and_read`, `request_with_a_zero_in_a_text`."
@@ -3410,6 +3624,22 @@ msgid "The same with a pool for threads, without a connection: `pool_checks_with
 msgstr "同じことを、スレッド用のプールで、接続なしに: `pool_checks_without_a_connection`。"
 
 #: docs/languages.md
+msgid "A tag of KMIP, and a value of an enumeration or a bit of a mask, from its name: `names_of_the_standard`."
+msgstr ""
+
+#: docs/languages.md
+msgid "Whether a version of KMIP has a value of an enumeration or a bit of a mask: `names_of_the_standard`."
+msgstr ""
+
+#: docs/languages.md
+msgid "The name in JSON and XML of a tag, and of a value of an enumeration or a bit of a mask: `names_in_json_and_xml`."
+msgstr ""
+
+#: docs/languages.md
+msgid "All the tags of KMIP, and all the values of an enumeration or the bits of a mask: `names_in_json_and_xml`."
+msgstr ""
+
+#: docs/languages.md
 msgid "A number KMIP does not define: `item_written_and_read`."
 msgstr "KMIP が定義していない番号: `item_written_and_read`。"
 
@@ -3422,12 +3652,24 @@ msgid "Any object or structure, as items: `item_text_that_is_no_text`."
 msgstr "任意のオブジェクトまたは構造体を、アイテムとして: `item_text_that_is_no_text`。"
 
 #: docs/languages.md
+msgid "The same: *Name*, *Link*: `link_to_a_name`, `object_type_of_an_item`."
+msgstr ""
+
+#: docs/languages.md
 msgid "The same: *Attribute Reference*: `attribute_reference_of_a_tag`."
 msgstr "同上: *Attribute Reference*: `attribute_reference_of_a_tag`。"
 
 #: docs/languages.md
 msgid "A user name goes before: `credentials_in_their_order`."
 msgstr "ユーザー名は前に置かれる: `credentials_in_their_order`。"
+
+#: docs/languages.md
+msgid "Any, added to an open client or asynchronous pool, and taken away: `client_changed_while_open`."
+msgstr ""
+
+#: docs/languages.md
+msgid "TTLV, JSON and XML: `naming_of_an_item`."
+msgstr ""
 
 #: docs/languages.md
 msgid "Lowest and highest version of TLS, ciphers, groups: `tls_suite_that_openssl_does_not_have`."
@@ -3454,7 +3696,13 @@ msgid "The version, the cipher and the group, the three of one connection: `tls_
 msgstr "1 つの接続のバージョン、暗号、グループの 3 つ: `tls_details_of_one_connection`。"
 
 #: docs/languages.md
-msgid "Limits of the size, the depth and the items of a message: `message_of_too_many_items`, `listener_that_takes_so_many_items`."
+msgid "Opening the connection again, and retrying what is safe to send again: `retry_as_it_was_said`."
+msgstr ""
+
+#: docs/languages.md
+#, fuzzy
+#| msgid "Limits of the size, the depth and the items of a message: `message_of_too_many_items`, `listener_that_takes_so_many_items`."
+msgid "Limits of the size, the depth and the items of a message: `message_of_too_many_items`, `respond_to_so_many_items`, `listener_that_takes_so_many_items`."
 msgstr "メッセージのサイズ、深さ、アイテムの数の制限: `message_of_too_many_items`、`listener_that_takes_so_many_items`。"
 
 #: docs/languages.md
@@ -3478,6 +3726,14 @@ msgid "Closing a pool closes the clients it lent: `pool_closed_with_a_client_len
 msgstr "プールを閉じると、貸し出したクライアントも閉じられる: `pool_closed_with_a_client_lent`。"
 
 #: docs/languages.md
+msgid "Closing a pool without waiting, or waiting: `pool_closed_at_once`, `async_pool_closed_at_once`."
+msgstr ""
+
+#: docs/languages.md
+msgid "Opening an asynchronous pool without holding the thread, and ending it: `async_pool_opening_that_is_ended`."
+msgstr ""
+
+#: docs/languages.md
 msgid "The attempts of a retry, without a wait between them: `retry_without_a_wait`."
 msgstr "間に待ち時間のない、再試行の各試み: `retry_without_a_wait`。"
 
@@ -3486,8 +3742,28 @@ msgid "Cancelling a request that is under way: `async_pool_after_a_cancel`."
 msgstr "処理中のリクエストの取り消し: `async_pool_after_a_cancel`。"
 
 #: docs/languages.md
+msgid "Whether a cancelled call was sent, in the trace: `trace_of_a_cancelled_call`."
+msgstr ""
+
+#: docs/languages.md
 msgid "A transport of the program's own: `transport_that_throws`."
 msgstr "プログラム独自のトランスポート: `transport_that_throws`。"
+
+#: docs/languages.md
+msgid "The kind of error of a transport of the program: `transport_that_says_its_error`."
+msgstr ""
+
+#: docs/languages.md
+msgid "The time of an exchange of an asynchronous transport of the program: `async_transport_with_a_time_of_its_own`."
+msgstr ""
+
+#: docs/languages.md
+msgid "The settings of [server compatibility]: `settings_in_each_place`."
+msgstr ""
+
+#: docs/languages.md
+msgid "How a client writes and reads JSON and XML, for an item or a listener: `settings_as_a_naming`."
+msgstr ""
 
 #: docs/languages.md
 msgid "The profiles of the servers known, one from a file or a text: `profile_that_is_refused`."
@@ -3502,6 +3778,14 @@ msgid "All that is wrong in the file of a vendor, in one error: `vendor_of_the_p
 msgstr "ベンダーのファイルの誤りすべてを、1 つのエラーで: `vendor_of_the_program`。"
 
 #: docs/languages.md
+msgid "All that is wrong in the file of a vendor, one by one: `vendor_file_that_is_checked`."
+msgstr ""
+
+#: docs/languages.md
+msgid "Checking the file of a vendor without loading it: `vendor_file_that_is_checked`."
+msgstr ""
+
+#: docs/languages.md
 msgid "The values of an enumeration of a vendor's own, by name: `vendor_of_the_program`."
 msgstr "ベンダー独自の列挙型の値を、名前で: `vendor_of_the_program`。"
 
@@ -3510,7 +3794,9 @@ msgid "An item as text for a person: `item_shown_to_a_person`."
 msgstr "人のためのテキストとしてのアイテム: `item_shown_to_a_person`。"
 
 #: docs/languages.md
-msgid "Measuring what a server needs: `probe_scenarios`."
+#, fuzzy
+#| msgid "Measuring what a server needs: `probe_scenarios`."
+msgid "Measuring what a server needs: `probe_scenarios`, `probe_with_a_connection_for_each_request`."
 msgstr "サーバーに必要なものの測定: `probe_scenarios`。"
 
 #: docs/languages.md
@@ -3546,7 +3832,9 @@ msgid "The encoding of an answer that cannot be read: `unread_answer_says_its_en
 msgstr "読み取れないレスポンスのエンコーディング: `unread_answer_says_its_encoding`。"
 
 #: docs/languages.md
-msgid "An error of what the server gave: `key_error_after_the_server_was_asked`."
+#, fuzzy
+#| msgid "An error of what the server gave: `key_error_after_the_server_was_asked`."
+msgid "An error of what the server gave: `key_error_after_the_server_was_asked`, `transfer_that_cannot_begin`."
 msgstr "サーバーが渡したもののエラー: `key_error_after_the_server_was_asked`。"
 
 #: docs/languages.md
@@ -3556,6 +3844,10 @@ msgstr "すべての詳細をフィールドとして: `error_of_the_server`。"
 #: docs/languages.md
 msgid "Whether a field of a structure is missing or not expected: `structure_missing_or_unexpected`."
 msgstr "構造体のフィールドが不足しているのか、想定外なのか: `structure_missing_or_unexpected`。"
+
+#: docs/languages.md
+msgid "The operation, the encoding, the settings and the profile of a request that the server refused: `refusal_says_how_it_was_sent`."
+msgstr ""
 
 #: docs/languages.md
 msgid "A cancelled call told from one that ran out of time: `async_pool_after_a_cancel`."
@@ -3570,7 +3862,9 @@ msgid "A log, and an event for each call and each wait: `trace_that_throws`."
 msgstr "ログと、各呼び出しおよび各待機のイベント: `trace_that_throws`。"
 
 #: docs/languages.md
-msgid "Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`."
+#, fuzzy
+#| msgid "Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`."
+msgid "Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`, `envelope_rewrapped_alone`."
 msgstr "エンベロープ暗号化: 値: `envelope_vectors`、`envelope_streams_in_pieces`、`envelope_written_in_parts`、`envelope_writer_that_fails`、`envelope_reader_that_fails`、`envelope_of_a_large_file`、`envelope_same_file_twice`、`envelope_cleared_from_a_stream`、`envelope_cleared_while_calls_run`、`envelope_time_under_a_millisecond`、`envelope_time_that_is_negative`。"
 
 #: docs/languages.md
@@ -3610,6 +3904,18 @@ msgid "A store that remembers the serials of its policies: `agility_serials_of_e
 msgstr "ポリシーのシリアル番号を記憶するストア: `agility_serials_of_each_key`。"
 
 #: docs/languages.md
+msgid "Reading them from a KMS over any connection: `agility_settings_of_a_connection`."
+msgstr ""
+
+#: docs/languages.md
+msgid "A store with a client of the program: `agility_store_with_a_client_of_the_program`."
+msgstr ""
+
+#: docs/languages.md
+msgid "A vendor or a server profile that the program loaded, in the connection of a store: a file is loaded once, for the core and for crypto-agility: `agility_vendor_of_the_program`."
+msgstr ""
+
+#: docs/languages.md
 msgid "Refusing or reporting what the policy does not allow: `agility_listener_that_throws`."
 msgstr "ポリシーが許可しないものの拒否または報告: `agility_listener_that_throws`。"
 
@@ -3626,6 +3932,10 @@ msgid "The CSV and the CBOM of an inventory that the program filtered: `agility_
 msgstr "プログラムが絞り込んだインベントリの CSV と CBOM: `agility_inventory_as_it_is_now`。"
 
 #: docs/languages.md
+msgid "The same tasks a request at a time: `agility_task_a_request_at_a_time`."
+msgstr ""
+
+#: docs/languages.md
 msgid "A task that is cancelled once the server made the key: `agility_cancelled_rotation_keeps_the_new_key`."
 msgstr "サーバーが鍵を作った後に取り消されたタスク: `agility_cancelled_rotation_keeps_the_new_key`。"
 
@@ -3634,12 +3944,26 @@ msgid "A task over the asynchronous pool that makes nothing: `agility_cancelled_
 msgstr "何も作らない、非同期プールでのタスク: `agility_cancelled_check_ends_its_request`。"
 
 #: docs/languages.md
-msgid "The key to verify, decrypt or renew with: `agility_reference_stays_one`."
+#, fuzzy
+#| msgid "The key to verify, decrypt or renew with: `agility_reference_stays_one`."
+msgid "The key to verify, decrypt or renew with: `agility_reference_stays_one`, `agility_renewal_of_a_reference`."
 msgstr "検証、復号、更新に使う鍵: `agility_reference_stays_one`。"
 
 #: docs/languages.md
 msgid "The certificate, the key or the pair that a link of KMIP 3.0 leads to by a *Name Reference*: `agility_link_by_name`."
 msgstr "KMIP 3.0 のリンクが *Name Reference* で指す証明書、鍵、鍵ペア: `agility_link_by_name`。"
+
+#: docs/languages.md
+msgid "The report of a KMS, the answers of the programs: `agility_reports_as_json`."
+msgstr ""
+
+#: docs/languages.md
+msgid "Whom a central server lets in: `agility_central_that_looks_at_who_comes`."
+msgstr ""
+
+#: docs/languages.md
+msgid "Its limits: the time to read or write: `agility_central_server_with_a_depth`."
+msgstr ""
 
 #: docs/languages.md
 msgid "Its status, field by field: `agility_status_that_needs_a_person`."
@@ -3648,6 +3972,14 @@ msgstr "そのステータスをフィールドごとに: `agility_status_that_n
 #: docs/languages.md
 msgid "A time, a number or a size of zero is the default: `agility_page_of_size_zero`, `agility_listener_with_times_of_zero`."
 msgstr "ゼロの時間、個数、サイズはデフォルトになる: `agility_page_of_size_zero`、`agility_listener_with_times_of_zero`。"
+
+#: docs/languages.md
+msgid "The defaults of a store and of a central server, by name: `agility_defaults_by_name`."
+msgstr ""
+
+#: docs/languages.md
+msgid "The log of crypto-agility: `agility_log_of_the_program`."
+msgstr ""
 
 #: docs/languages.md
 msgid "How long an inventory: `agility_inventory_ends_in_time`."
@@ -3662,7 +3994,9 @@ msgid "**(1)** It takes a client, sends, and gives it back, also after an error.
 msgstr "**(1)** クライアントを取り出し、送信し、エラーの後でも返却します。C では `kmip_pool_send_with` で、`kmip_send_with` と同じように操作の番号を指定します。Go では、プールにも操作ごとのメソッドがあります。複数のリクエストを続けて送る場合は、クライアントを取り出してください。"
 
 #: docs/languages.md
-msgid "**(2)** In the others there is a method for each, on the client. In Go there is a function for each that makes the request, as `NewEncryptRequest`, and the method of its operation sends it ([shortcuts](1)). In C the program fills the structure of the request. There is a function for each one that fills more than its arguments ([shortcuts](2))."
+#, fuzzy
+#| msgid "**(2)** In the others there is a method for each, on the client. In Go there is a function for each that makes the request, as `NewEncryptRequest`, and the method of its operation sends it ([shortcuts](1)). In C the program fills the structure of the request. There is a function for each one that fills more than its arguments ([shortcuts](2))."
+msgid "**(2)** In the others there is a method for each, on the client. In Go there is a function for each that makes the request, as `NewEncryptRequest`, and the method of its operation sends it ([shortcuts](1)). In C the program fills the structure of the request, for every operation, which is as short. There is a function only for each one that fills more than its arguments ([shortcuts](2))."
 msgstr "**(2)** ほかの言語では、クライアントに操作ごとのメソッドがあります。Go には `NewEncryptRequest` のように、リクエストを作る関数がそれぞれにあり、その操作のメソッドが送信します（[ショートカット](1)）。C では、プログラムがリクエストの構造体に値を入れます。引数のほかにも値を入れるものには、それぞれ関数があります（[ショートカット](2)）。"
 
 #: docs/languages.md
@@ -3738,8 +4072,8 @@ msgid "**(20)** In C an inventory is its JSON, which the program filters: `kmip_
 msgstr "**(20)** C では、インベントリはその JSON で、プログラムが絞り込みます。`kmip_agility_inventory_export` は、渡された JSON を書き出します。ほかの言語では、値に含まれる鍵を書き出します。"
 
 #: docs/languages.md
-msgid "**(21)** In C the program sends each request of the task with the pool, and gives its answer: `kmip_agility_steps_next` and `kmip_agility_steps_answer`. In the others one call does it."
-msgstr "**(21)** C では、プログラムがタスクの各リクエストをプールで送信し、そのレスポンスを渡します: `kmip_agility_steps_next` と `kmip_agility_steps_answer`。ほかの言語では、1 回の呼び出しで行います。"
+msgid "**(21)** In C the end comes to a function of the program: `kmip_agility_run_async` does those of a guard, and the inventory, the certificates and the renewal of one have their own."
+msgstr ""
 
 #: docs/languages.md
 msgid "**(22)** In a task that makes a key or a certificate the request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust a future that is dropped waits for nothing: the function given to `Guard::on_new_key` has the new key of a rotation or a migration once the server has answered it, and does not say what was left to do. Dropped before that answer, [nobody knows](1), and the key is looked for by its name."
@@ -3766,6 +4100,26 @@ msgid "**(27)** A *Big Integer* is its bytes: `01` is not `00 01`, though TTLV m
 msgstr "**(27)** *Big Integer* は、そのバイト列です。TTLV ではどちらも同じように書くことがありますが、`01` は `00 01` ではありません。"
 
 #: docs/languages.md
+msgid "**(28)** In Rust, `Pool::close` does not wait and `Pool::close_and_wait` does, and the same in `aio`. In C, `kmip_pool_close` and `kmip_pool_close_and_wait`; of an asynchronous pool, `kmip_async_pool_close` does not wait and `kmip_async_pool_free` does. In the others `close` (`Dispose` in C#) waits, and `closeNow`, as each language writes it, does not. Without waiting, the calls under way end as they would, and those that wait for a connection are not sent."
+msgstr ""
+
+#: docs/languages.md
+msgid "**(29)** In Rust the opening is a future, and dropping it ends it. In C the program calls `kmip_async_pool_open` in a thread of its own, and `kmip_async_opening_cancel` ends it. In Java it is `AsyncPool.openAsync`, whose future is cancelled; in C#, `OpenAsync` with its token; in C++, `open_async` with a `std::stop_token`; in Python, `AsyncPool.connect`, whose task is cancelled; in Go, `NewAsyncPoolContext`, in a goroutine; in Node.js, `AsyncPool.connect` with a `signal`. While the system looks for the address of the host, the thread that opens it goes on until the system answers."
+msgstr ""
+
+#: docs/languages.md
+msgid "**(30)** In Rust it is the `TcpStream`. In the others it is its number, for what sets an option of a socket: Python, Go, C# and C++ have it (`socket.socket(fileno=...)`, `syscall.SetsockoptInt`, `Socket`, `setsockopt`). Java and Node.js have none for a socket they did not open: in Java, `setsockopt` is called with `java.lang.foreign`; in Node.js, from a native module."
+msgstr ""
+
+#: docs/languages.md
+msgid "**(31)** The function that gives each connection gives a client. In C, with `kmip_agility_connecting_client`; in the other languages a trace and a request hook may also be in the options of the store, which makes such a client of them each time. The client may be used, and closed, a moment after the store is closed. In Rust it is a client like any other, since there is only one library."
+msgstr ""
+
+#: docs/languages.md
+msgid "**(32)** In C and Node.js the fields of a header are a structure and a plain object, and the program joins two of them by itself: field by field in C, and `{ ...others, ...fields }` in Node.js."
+msgstr ""
+
+#: docs/languages.md
 msgid "How it is known"
 msgstr "確認の方法"
 
@@ -3778,8 +4132,8 @@ msgid "**The operations, their fields, the tags and the values**: a script took 
 msgstr "**操作、そのフィールド、タグ、値**: スクリプトで [`spec/`](1) の表と Rust の型から取り出し、8 つの言語の公開ソースでそれぞれを探しました。欠けているものはありません。"
 
 #: docs/languages.md
-msgid "**That they go out**: the 66 requests were made with the Python binding and sent through the C library, which the seven languages share, to a transport that kept the bytes. Each had the number of its operation. The other languages were not run for this."
-msgstr "**送信されること**: 66 個のリクエストを Python のバインディングで作り、7 つの言語が共有する C ライブラリを通して、バイト列を記録するトランスポートに送りました。どれにも、その操作の番号がありました。ほかの言語では、これを実行していません。"
+msgid "**That they go out, and are read**: each of the eight languages sends every request, with every field that each version of KMIP has, to a server of the tests that answers only to the bytes that are expected, and looks at every field of the answer ([every operation, with every field](1)). The bytes are those that the Rust library writes: it is not a real server, nor another implementation of KMIP."
+msgstr ""
 
 #: docs/languages.md
 msgid "**The behaviour of the rows [above](1)**: tests of the same name in the eight languages, or the same check in the eight verification programs ([the common tests](2))."
@@ -3958,7 +4312,9 @@ msgid "A request should fail instead of queueing behind the others."
 msgstr "リクエストを、ほかのリクエストの後ろに並ばせずに失敗させたい。"
 
 #: docs/configuration.md
-msgid "One call can have its own `exchange_timeout`, instead of the connection's: `Call::timeout` and `Batch::timeout` in Rust, `exchange_timeout_ms` of `kmip_call` in C, `Call.exchangeTimeout` in Java, `Call.WithExchangeTimeout` in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Python, `CallOptions.ExchangeTimeout` in Go and `exchangeTimeoutMs` of the `call` in Node.js. For a health check that must end in two seconds on a client whose other calls may take minutes, or for one slow operation. A transport of the program's own limits one exchange only if it can (`limit_next_exchange`, with the case of each language): over another, a call that asks for it fails before it is sent. An asynchronous transport needs nothing: the client ends an exchange over it after the time of the call, or after 120 seconds."
+#, fuzzy
+#| msgid "One call can have its own `exchange_timeout`, instead of the connection's: `Call::timeout` and `Batch::timeout` in Rust, `exchange_timeout_ms` of `kmip_call` in C, `Call.exchangeTimeout` in Java, `Call.WithExchangeTimeout` in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Python, `CallOptions.ExchangeTimeout` in Go and `exchangeTimeoutMs` of the `call` in Node.js. For a health check that must end in two seconds on a client whose other calls may take minutes, or for one slow operation. A transport of the program's own limits one exchange only if it can (`limit_next_exchange`, with the case of each language): over another, a call that asks for it fails before it is sent. An asynchronous transport needs nothing: the client ends an exchange over it after the time of the call, or after 120 seconds."
+msgid "One call can have its own `exchange_timeout`, instead of the connection's: `Call::timeout` and `Batch::timeout` in Rust, `exchange_timeout_ms` of `kmip_call` in C, `Call.exchangeTimeout` in Java, `Call.WithExchangeTimeout` in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Python, `CallOptions.ExchangeTimeout` in Go and `exchangeTimeoutMs` of the `call` in Node.js. For a health check that must end in two seconds on a client whose other calls may take minutes, or for one slow operation. A transport of the program's own limits one exchange only if it can (`limit_next_exchange`, with the case of each language): over another, a call that asks for it fails before it is sent. An asynchronous transport needs nothing: the client ends an exchange over it after the time of the call, or after the time that the transport says, 120 seconds unless told otherwise: `AsyncTransport::exchange_timeout` in Rust and, from 1.6.0 on, `exchange_timeout_ms` of `kmip_async_transport` in C, `AsyncTransport.exchangeTimeout` in Java, `IAsyncTransport.ExchangeTimeout` in C#, `AsyncTransport::exchange_timeout` in C++, `exchange_timeout_ms` of the transport in Python, its `ExchangeTimeout` in Go and its `exchangeTimeoutMs` in Node.js."
 msgstr "1 回の呼び出しに、接続の値の代わりに独自の `exchange_timeout` を指定できます。Rust では `Call::timeout` と `Batch::timeout`、C では `kmip_call` の `exchange_timeout_ms`、Java では `Call.exchangeTimeout`、C# では `Call.WithExchangeTimeout`、C++ では `CallOptions::exchange_timeout`、Python では `Call.exchange_timeout_ms`、Go では `CallOptions.ExchangeTimeout`、Node.js では `call` の `exchangeTimeoutMs` です。ほかの呼び出しに何分もかかりうるクライアントで、2 秒以内に終わらなければならないヘルスチェックや、1 つの遅い操作のために使います。プログラム独自のトランスポートは、それができる場合に限り、1 回のやり取りを制限します（`limit_next_exchange`。大文字と小文字は各言語に合わせます）。できないトランスポートでは、これを求める呼び出しは送信前に失敗します。非同期のトランスポートには何も必要ありません。クライアントが、呼び出しの時間の後、または 120 秒後に、やり取りを終わらせます。"
 
 #: docs/configuration.md
@@ -4246,7 +4602,9 @@ msgid "A policy names them ([settings for CNSA 2.0, ACM, BSI and ANSSI](1))."
 msgstr "ポリシーがそれらを指定している（[CNSA 2.0、ACM、BSI、ANSSI のための設定](1)）。"
 
 #: docs/configuration.md
-msgid "A PEM file with the revocation lists that the certificate of the server and its chain are looked for in. It is read for each connection. From 1.5.0 on."
+#, fuzzy
+#| msgid "A PEM file with the revocation lists that the certificate of the server and its chain are looked for in. It is read for each connection. From 1.5.0 on."
+msgid "A PEM file with the revocation lists that the certificate of the server and its chain are looked for in. It is read for each connection. For several files it is called once for each; the other languages have a list, `crl_files` (`crlFiles`, `CrlFiles`, `CRLFiles`), from 1.6.0 on. From 1.5.0 on."
 msgstr "失効リストを含む PEM ファイル。サーバーの証明書とそのチェーンを、この中で探します。接続のたびに読み取られます。1.5.0 以降。"
 
 #: docs/configuration.md
@@ -4654,7 +5012,9 @@ msgid "Always, unless the authority signs nothing but the certificates of those 
 msgstr "常に。ただし、認証局がそれらのサーバーの証明書のほかに何も署名していなければ別です。同じ認証局の証明書を持つ KMS の別のクライアントが、プログラムに鍵を送り込める可能性があります。"
 
 #: docs/configuration.md
-msgid "nothing is checked; C, C++ and Python `crl_file` / `crl_pem`, Java and Node.js `crlFile` / `crlPem`, C# `CrlFile` / `CrlPem`, Go `CRLFile` / `CRLPEM`"
+#, fuzzy
+#| msgid "nothing is checked; C, C++ and Python `crl_file` / `crl_pem`, Java and Node.js `crlFile` / `crlPem`, C# `CrlFile` / `CrlPem`, Go `CRLFile` / `CRLPEM`"
+msgid "nothing is checked; C, C++ and Python `crl_file` / `crl_files` / `crl_pem`, Java and Node.js `crlFile` / `crlFiles` / `crlPem`, C# `CrlFile` / `CrlFiles` / `CrlPem`, Go `CRLFile` / `CRLFiles` / `CRLPEM`"
 msgstr "何も確認しない。C、C++、Python `crl_file` / `crl_pem`、Java と Node.js `crlFile` / `crlPem`、C# `CrlFile` / `CrlPem`、Go `CRLFile` / `CRLPEM`"
 
 #: docs/configuration.md
@@ -5130,8 +5490,34 @@ msgid "Many programs share one central server."
 msgstr "多くのプログラムが 1 つの中央サーバーを共有する。"
 
 #: docs/configuration.md
-msgid "The settings of the central server, the program `kmipkit-agility-server`, are on [its page](1). A central server inside a program also chooses its minimum TLS version, its cipher list, its cipher suites, how long it waits for each read and write and for a connection, how long a whole message may take, and the largest message and the deepest nesting it accepts, with the names and the defaults of [a listener](2): in Rust, in the `ListenerConfig` it is given; in the other languages, in its own options. From 1.6.0 on, what a client sends has 64 KiB at most, and the largest message is that of its answer to a [check](3): 2 MiB by default in the program and in the languages but Rust, where the listener is given it (`limits`, with `max_message_size` at `DEFAULT_MAX_MESSAGE_SIZE`). How many connections one client may have open is `max_connections_per_client`, 256 by default, and `--max-connections-per-client` in the program: the copies of a program that share a certificate are one client."
+#, fuzzy
+#| msgid "The settings of the central server, the program `kmipkit-agility-server`, are on [its page](1). A central server inside a program also chooses its minimum TLS version, its cipher list, its cipher suites, how long it waits for each read and write and for a connection, how long a whole message may take, and the largest message and the deepest nesting it accepts, with the names and the defaults of [a listener](2): in Rust, in the `ListenerConfig` it is given; in the other languages, in its own options. From 1.6.0 on, what a client sends has 64 KiB at most, and the largest message is that of its answer to a [check](3): 2 MiB by default in the program and in the languages but Rust, where the listener is given it (`limits`, with `max_message_size` at `DEFAULT_MAX_MESSAGE_SIZE`). How many connections one client may have open is `max_connections_per_client`, 256 by default, and `--max-connections-per-client` in the program: the copies of a program that share a certificate are one client."
+msgid "The settings of the central server, the program `kmipkit-agility-server`, are on [its page](1). A central server inside a program also chooses its minimum TLS version, its cipher list, its cipher suites, how long it waits for each read and write and for a connection, how long a whole message may take, and the largest message and the deepest nesting it accepts, with the names and the defaults of [a listener](2): in Rust, in the `ListenerConfig` it is given; in the other languages, in its own options. From 1.6.0 on, in every language, also:"
 msgstr "中央サーバーのプログラム `kmipkit-agility-server` の設定は、[そのページ](1)にあります。プログラムの中の中央サーバーでは、最低の TLS バージョン、暗号リスト、暗号スイート、1 回ごとの読み取りと書き込みおよび接続を待つ時間、メッセージ全体にかけてよい時間、受け入れる最大のメッセージと最も深いネストも選べます。名前とデフォルトは[リスナー](2)のものです。Rust では渡す `ListenerConfig` で、ほかの言語ではそれ自身のオプションで指定します。1.6.0 以降、クライアントが送るものは最大 64 KiB で、最大のメッセージは[検査](3)へのレスポンスのものです。プログラムと、Rust 以外の言語では、デフォルトで 2 MiB です。Rust では、渡すリスナーで指定します（`limits` の `max_message_size` を `DEFAULT_MAX_MESSAGE_SIZE` に）。1 つのクライアントが開いておける接続の数は `max_connections_per_client` で、デフォルトは 256、プログラムでは `--max-connections-per-client` です。同じ証明書を共有するプログラムのコピーは、1 つのクライアントとして数えます。"
+
+#: docs/configuration.md
+msgid "more files of the authorities of its clients (`ca_files`);"
+msgstr ""
+
+#: docs/configuration.md
+msgid "the revocation lists in which its clients are looked for (`crl_file`, `crl_files`, `crl_pem`): without them, a program whose certificate was revoked is let in. With one that cannot be used, or whose *Next Update* has passed, nobody is;"
+msgstr ""
+
+#: docs/configuration.md
+msgid "the names that the certificate of a client may be for (`server_names`): without them, any certificate of the authorities is let in;"
+msgstr ""
+
+#: docs/configuration.md
+msgid "the most items of a message of a client (`max_message_items`), 16,384 by default."
+msgstr ""
+
+#: docs/configuration.md
+msgid "It speaks TTLV over TLS and asks every client for its certificate, so the rest of a listener (another encoding, HTTPS, accepting anyone) is not for it. What a client sends has 64 KiB at most, and the largest message is that of its answer to a [check](1): 2 MiB by default, in the program and in every language (in Rust, unless the listener is given its `limits`). How many connections one client may have open is `max_connections_per_client`, 256 by default, and `--max-connections-per-client` in the program: the copies of a program that share a certificate are one client."
+msgstr ""
+
+#: docs/configuration.md
+msgid "These defaults, those of the waits of a store and the shortest interval are constants in every language: `DEFAULT_EVERY`, `DEFAULT_MAX_CONNECTIONS`, `SHORTEST_INTERVAL`... in Rust, and the same in the form of each of the others from 1.6.0 on."
+msgstr ""
 
 #: docs/configuration.md
 msgid "**Zero, and not given**, are the same in these settings, in every language: a time, a number or a size of zero is the default (in Rust too for the times of the `ListenerConfig` of a central server, from 1.6.0 on), and an interval of zero for `StoreBuilder::every` is no periodic refresh. An interval above zero and under 10 ms is 10 ms."
@@ -6010,12 +6396,16 @@ msgid "The programs [`kmipkit-probe`](1) and [`kmipkit-verify`](2)"
 msgstr "プログラム [`kmipkit-probe`](1) と [`kmipkit-verify`](2)"
 
 #: docs/diagnostics.md
-msgid "The C library of [crypto-agility](1), `kmipkit_agility_c`"
-msgstr "[クリプトアジリティ](1)の C ライブラリ `kmipkit_agility_c`"
+msgid "[Crypto-agility](1) (from 1.6.0 on)"
+msgstr ""
 
 #: docs/diagnostics.md
-msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when it is first used. The core's `kmip_log_set` does not reach it."
-msgstr "`KMIPKIT_LOG=debug`、`KMIPKIT_LOG_FILE`。最初に使うときに読み取ります。コアの `kmip_log_set` は、これには影響しません。"
+msgid "Rust: the same logger. C: `kmip_agility_log_set`, as `kmip_log_set`, which does not reach it: a program calls both. The other languages: the call above, whose lines are then those of both. The target is `kmipkit::agility` (in Java `io.github.kmipkit.agility`, in C# `KmipKit.agility`, in Python `kmipkit.agility`)."
+msgstr ""
+
+#: docs/diagnostics.md
+msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when its library is first used."
+msgstr ""
 
 #: docs/diagnostics.md
 msgid "The [PKCS#11 module](1)"
@@ -13022,6 +13412,10 @@ msgid "The [revocation lists](1) of `--ca`: a program whose certificate is in on
 msgstr "`--ca` の[失効リスト](1): 証明書がリストにあるプログラムは受け入れられない。接続のたびに読み直す。リストが使えない間は、誰も受け入れられない"
 
 #: docs/cli/central.md
+msgid "A name, a host or an address, that the certificate of a program has to be for, among its *Subject Alternative Names*: another is not let in. Given several times, one of them is enough. Default: any certificate of `--ca` is let in, and `clients.yaml` says what it gets"
+msgstr ""
+
+#: docs/cli/central.md
 msgid "The longest wait for a read, a write or the next request of a program. Default here: 10"
 msgstr "読み取り、書き込み、またはプログラムの次のリクエストを待つ最長の時間。ここでのデフォルト: 10"
 
@@ -13080,6 +13474,10 @@ msgstr "そのうち、1 つの Common Name のものの最大数。同じ証明
 #: docs/cli/central.md
 msgid "The largest answer to a [`check`](1) that is read. Default: 2097152, 2 MiB. Any other message has 64 KiB at most"
 msgstr "読み取る、[`check`](1) への最大のレスポンス。デフォルト: 2097152、2 MiB。ほかのメッセージは最大 64 KiB"
+
+#: docs/cli/central.md
+msgid "The most items of a message of a program. Default: 16384"
+msgstr ""
 
 #: docs/cli/central.md
 msgid "The default of an option is what it is without it: a zero is refused."
@@ -13454,6 +13852,10 @@ msgid "`kmipkit async poll` with `--out` or `--show`"
 msgstr "`--out` または `--show` を指定した `kmipkit async poll`"
 
 #: docs/cli/coverage.md
+msgid "An operation of a vendor (`8XXXXXXX`), or a header field that only the program can say, such as *Maximum Response Size*"
+msgstr "ベンダーの操作（`8XXXXXXX`）、または *Maximum Response Size* のようにプログラムだけが決められるヘッダーのフィールド"
+
+#: docs/cli/coverage.md
 msgid "`kmipkit send` with `--as` and `--show` or `--out`"
 msgstr "`--as` と、`--show` または `--out` を指定した `kmipkit send`"
 
@@ -13464,6 +13866,18 @@ msgstr "コマンドラインには不要: 読み取るのは自分のファイ�
 #: docs/cli/coverage.md
 msgid "Not for a command line: a function to read an answer in a program; a script has `--json`"
 msgstr "コマンドラインには不要: プログラムの中でレスポンスを読み取る関数で、スクリプトには `--json` がある"
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: for a program that writes or carries the messages itself. `kmipkit send` takes the fields and `--json` gives them"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "A whole message, with its header, written and read by the program (how in each)"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: for a program that writes or carries the messages itself"
+msgstr ""
 
 #: docs/cli/coverage.md
 msgid "The same text as an identifier, in a link or in an option is refused, and nothing is sent"
@@ -13484,6 +13898,26 @@ msgstr "コマンドラインには不要: プログラムの中で 2 つのア�
 #: docs/cli/coverage.md
 msgid "Every command takes them by name; `kmipkit send` takes all of them"
 msgstr "どのコマンドも名前で受け付け、`kmipkit send` はそのすべてを受け付ける"
+
+#: docs/cli/coverage.md
+msgid "Every command takes them by name"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Every command, which does not send what the version does not have, and says so"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: for a program that writes those names or offers a list of them. `--json` gives the names of the specification"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line, as the row above"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`--json` gives them in an answer"
+msgstr ""
 
 #: docs/cli/coverage.md
 msgid "`kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute delete` with `VENDOR:NAME`"
@@ -13558,6 +13992,14 @@ msgid "Closing a pool closes the clients it lent, each after its call"
 msgstr "プールを閉じると、貸し出したクライアントも、それぞれの呼び出しの後に閉じられる"
 
 #: docs/cli/coverage.md
+msgid "Closing a pool without waiting, or waiting, for the calls under way"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Opening an asynchronous pool without holding the thread, and ending it"
+msgstr ""
+
+#: docs/cli/coverage.md
 msgid "The attempts of a retry, without a wait between them"
 msgstr "間に待ち時間のない、再試行の各試み"
 
@@ -13584,6 +14026,10 @@ msgstr "コマンドラインには不要: プログラムのコードである"
 #: docs/cli/coverage.md
 msgid "The settings of server compatibility, for a connection, a batch or one call"
 msgstr "サーバー互換性の設定。接続、バッチ、1 回の呼び出しのいずれにも"
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: for a program that encodes an item or listens"
+msgstr ""
 
 #: docs/cli/coverage.md
 msgid "`--profile`, `--profile-file`; `kmipkit info` finds which fits; `kmipkit profile list`, `kmipkit profile show`, `kmipkit profile check`"
@@ -13616,6 +14062,14 @@ msgstr "コマンドラインには不要: 多くの接続と、そのスレッ�
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is for a server behind a balancer, which lives"
 msgstr "コマンドラインには不要: ロードバランサーの背後で動き続けるサーバーのもの"
+
+#: docs/cli/coverage.md
+msgid "The socket of a connection that came in, before its TLS handshake"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: it is for a program that sets an option of the socket"
+msgstr ""
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is what a listener that lives does by itself"
@@ -13734,6 +14188,14 @@ msgid "Not for a command line: it is code of the program; a command connects onc
 msgstr "コマンドラインには不要: プログラムのコードで、コマンドは 1 回しか接続しない"
 
 #: docs/cli/coverage.md
+msgid "A store with a client of the program: its trace, its request hook, its credentials, its transport"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: it is code of the program; `--trace` shows the requests of any command"
+msgstr ""
+
+#: docs/cli/coverage.md
 msgid "Refusing or reporting what the policy does not allow; tagging what is made"
 msgstr "ポリシーが許可しないものの拒否または報告。作られるものへのタグ付け"
 
@@ -13758,8 +14220,18 @@ msgid "Not for a command line: a script filters the JSON or the CSV itself"
 msgstr "コマンドラインには不要: スクリプトが JSON または CSV を自分で絞り込む"
 
 #: docs/cli/coverage.md
-msgid "These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits"
+#, fuzzy
+#| msgid "These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits"
+msgid "These tasks, the certificates included, and whether a server can make the keys of a policy, over the asynchronous pool, without a thread that waits"
 msgstr "証明書と次の行のものを含むこれらのタスクを、待つスレッドなしに、非同期プールで"
+
+#: docs/cli/coverage.md
+msgid "The same tasks a request at a time, which the program sends its own way: in a queue of its own, or the next one later (how)"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: a command does the task to its end"
+msgstr ""
 
 #: docs/cli/coverage.md
 msgid "A task that is cancelled once the server made the key says which"
@@ -13774,12 +14246,24 @@ msgid "`kmipkit certificate renew` with `--public-key`"
 msgstr "`--public-key` を指定した `kmipkit certificate renew`"
 
 #: docs/cli/coverage.md
+msgid "The report of a KMS, the answers of the programs, what a central server knows of a connection, and the keys and the certificates of a server, each as the same JSON"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`--json` of `kmipkit policy check`, `kmipkit policy server check`, `kmipkit policy inventory` and `kmipkit certificate expiring`; what a central server knows of a connection is for a program, and a command gives its status"
+msgstr ""
+
+#: docs/cli/coverage.md
 msgid "`kmipkit policy server`; `kmipkit-agility-server`, a [program of its own](1)"
 msgstr "`kmipkit policy server`。[独立したプログラム](1)の `kmipkit-agility-server`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit policy server` with `--max-connections-per-client`, and `kmipkit policy server status`"
 msgstr "`--max-connections-per-client` を指定した `kmipkit policy server` と、`kmipkit policy server status`"
+
+#: docs/cli/coverage.md
+msgid "`kmipkit policy server` with `--crl-file`, `--client-name` and `--max-message-items`"
+msgstr ""
 
 #: docs/cli/coverage.md
 msgid "`kmipkit policy server` with `--pkcs12`; from memory is for a program"
@@ -13796,6 +14280,14 @@ msgstr "そのステータスをフィールドごとに。また、人の対応
 #: docs/cli/coverage.md
 msgid "`kmipkit policy server`: an option that is not given is the default, and a zero is refused"
 msgstr "`kmipkit policy server`: 指定しないオプションはデフォルトになり、ゼロは拒否される"
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: the page of [`kmipkit policy server`](1) says the default of each option"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, for both"
+msgstr ""
 
 #: docs/cli/coverage.md
 msgid "`--time-limit`, in every command that lists them"
@@ -16254,8 +16746,8 @@ msgid "Shortcuts in each language"
 msgstr "各言語のショートカット"
 
 #: docs/shortcuts.md
-msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have 24 of them, the starts programs write most, with the refinements of each; for the other operations, and for any field a shortcut does not cover, they use the request form, which has everything. [rust/shortcuts.md](1) lists every call and refinement of the Rust client and says which the bindings have."
-msgstr "Rust のクライアントには、クライアントが送信する 64 個の操作のそれぞれに、呼び出しがあります。バインディングには、そのうち 24 個があります。プログラムが最もよく使う書き始めと、それぞれの追加の指定です。ほかの操作と、ショートカットが扱わないフィールドには、すべてに対応するリクエスト形式を使います。[rust/shortcuts.md](1) は、Rust のクライアントのすべての呼び出しと追加の指定を列挙し、バインディングにどれがあるかを示します。"
+msgid "The Rust client has a call for each operation, and from 1.6.0 on so do Java, C#, C++ and Go. The 24 that programs write most have refinements of their own; the others take what Rust's take, and any other field is set with `with` (in Go, in the request that the function gives). In Python and Node.js the method of each operation takes every field. C has functions for four requests, and the program fills the structure of the rest. [rust/shortcuts.md](1) lists every call and refinement of the Rust client and says which the bindings have."
+msgstr ""
 
 #: docs/shortcuts.md
 msgid "A batch in every language"
@@ -17852,6 +18344,10 @@ msgstr "Rust、C、C++、Python"
 #: docs/tls-recipes.md
 msgid "Java, Node.js"
 msgstr "Java、Node.js"
+
+#: docs/tls-recipes.md
+msgid "`crl_files`, a list of more files, from 1.6.0 on. In Rust, `crl_file` again"
+msgstr ""
 
 #: docs/tls-recipes.md
 msgid "The name of the server"
@@ -19490,7 +19986,9 @@ msgid "Upgrading from 1.5 to 1.6.0"
 msgstr "1.5 から 1.6.0 へのアップグレード"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "1.6.0 brings [most of what the library does](1) to the command line `kmipkit`, TLS sessions that are used again, more control of a listener, the keys of tapes, and one format for the file of a vendor. It also puts limits on what a program takes from a server, a file or the environment, and refuses what it cannot trust or check: **most programs change nothing** for it."
+#, fuzzy
+#| msgid "1.6.0 brings [most of what the library does](1) to the command line `kmipkit`, TLS sessions that are used again, more control of a listener, the keys of tapes, and one format for the file of a vendor. It also puts limits on what a program takes from a server, a file or the environment, and refuses what it cannot trust or check: **most programs change nothing** for it."
+msgid "1.6.0 brings [most of what the library does](1) to the command line `kmipkit`, TLS sessions that are used again, more control of a listener, the keys of tapes, and one format for the file of a vendor. What only some of the eight languages had is now in [all of them](2): a shortcut for each operation, the payload of a message as an item, pools that open and close without waiting, and the tasks of crypto-agility a request at a time. It also puts limits on what a program takes from a server, a file or the environment, and refuses what it cannot trust or check: **most programs change nothing** for it."
 msgstr "1.6.0 では、コマンドライン `kmipkit` で[ライブラリが行うことのほとんど](1)ができるようになり、TLS セッションの再利用、リスナーのより細かい制御、テープの鍵、ベンダーのファイルのための 1 つの形式が加わります。また、プログラムがサーバー、ファイル、環境から受け取るものに制限を設け、信頼または検査できないものを拒否します。**ほとんどのプログラムでは、そのために変更するものはありません**。"
 
 #: docs/upgrading-to-1.6.0.md
@@ -19618,6 +20116,18 @@ msgid "Before the call is made again, look at what the first one did. In Rust, a
 msgstr "もう一度呼び出す前に、最初の呼び出しが何をしたかを確認する。Rust では、バリアントに対する `match` は `error.cause()` を見るか、`error.kind()` で判断する"
 
 #: docs/upgrading-to-1.6.0.md
+msgid "A transport of the program that throws an error of the library of the kind `TIMEOUT`, `TLS`, `HTTP` or `INVALID_RESPONSE`, or the time-out of its platform, such as `TimeoutError` or `SocketTimeoutException` (not Rust, nor C)"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "The call fails with that kind. It was a lost connection, as any other error still is"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Where the program looks for a lost connection of that transport, look for that kind too"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
 msgid "A message that the program encoded itself, sent with an option of the call for an answer that the library reads: `Match`, which compares its identifier, or `Keep`, which keeps the attributes that cannot be read"
 msgstr "プログラムが自分でエンコードし、ライブラリが読み取るレスポンスのための呼び出しのオプションを付けて送るメッセージ: 識別子を比較する `Match`、または読み取れない属性を保持する `Keep`"
 
@@ -19628,6 +20138,18 @@ msgstr "拒否され、送信されない。以前は、オプションが無視
 #: docs/upgrading-to-1.6.0.md
 msgid "Leave the option out, and look at the answer in the program; or send the request with the library, which does what the option says"
 msgstr "オプションを指定せず、レスポンスをプログラムの中で確認する。または、オプションが示すことを行うライブラリでリクエストを送る"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "`header_fields` in the connection of a [probe](1) (not Rust)"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Is refused, as every other setting that is not for it. It was ignored"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Leave it out: it did nothing"
+msgstr ""
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A TLS handshake with a listener"
@@ -19802,6 +20324,18 @@ msgid "Write it in another attribute ([the mark](1))"
 msgstr "それを別の属性に書く（[マーク](1)）"
 
 #: docs/upgrading-to-1.6.0.md
+msgid "A recipe with a `rotate_every` of more than 106,751 days, some 292 years"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "The policy is not valid. It was read, though Go could not give the recipe"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Leave `rotate_every` out: the key is never due ([recipes](1))"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
 msgid "Very large sources"
 msgstr "非常に大きな取得元"
 
@@ -19834,7 +20368,9 @@ msgid "What a client sends"
 msgstr "クライアントが送るもの"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "64 KiB and 16,384 items at most; the answer to a check, 2 MiB, or what `max_message_size` says"
+#, fuzzy
+#| msgid "64 KiB and 16,384 items at most; the answer to a check, 2 MiB, or what `max_message_size` says"
+msgid "64 KiB and 16,384 items at most; the answer to a check, 2 MiB, or what `max_message_size` says (in Rust, the `limits` of the `ListenerConfig`, which were 16 MiB if it did not say them)"
 msgstr "最大 64 KiB、アイテム 16,384 個。検査へのレスポンスは 2 MiB、または `max_message_size` が示す値"
 
 #: docs/upgrading-to-1.6.0.md

@@ -902,7 +902,9 @@ msgid "`Client::builder` covers TLS and HTTPS. For anything else (a tunnel, a te
 msgstr "`Client::builder`는 TLS와 HTTPS를 다룹니다. 다른 것(터널, 테스트 대역, 라이브러리에 없는 전송 계층)에는 `kmipkit::transport::Transport`를 구현하세요. 인코딩된 요청을 받아 인코딩된 응답을 반환하는 메서드 하나입니다. 이를 `Client::over`(KMIP 버전을 지정함)나 `Client::negotiate`(버전을 물음)에 주세요:"
 
 #: docs/rust/connecting.md
-msgid "A client made this way was given its connection and cannot open another: it does not reconnect and repeats nothing. After a failure that leaves the connection in an unknown state (a timeout, a lost connection, an answer that could not be framed), or an asynchronous call cancelled half way, it drops the transport, and every later call fails at once with kind `Connection` and nothing sent: make a new client. A refusal of the server, a request that could not be written, or a JSON or XML answer that arrived whole but is not KMIP leaves the connection as it was, and the client keeps it. So does an `Error::Configuration` of the transport itself, which says that it sent nothing (a message too large for the tunnel, a tunnel that is not up yet). The asynchronous counterpart is `kmipkit::aio::AsyncTransport`, given to `aio::Client::over` or, for several tasks, to [`aio::Pool::over`](1)."
+#, fuzzy
+#| msgid "A client made this way was given its connection and cannot open another: it does not reconnect and repeats nothing. After a failure that leaves the connection in an unknown state (a timeout, a lost connection, an answer that could not be framed), or an asynchronous call cancelled half way, it drops the transport, and every later call fails at once with kind `Connection` and nothing sent: make a new client. A refusal of the server, a request that could not be written, or a JSON or XML answer that arrived whole but is not KMIP leaves the connection as it was, and the client keeps it. So does an `Error::Configuration` of the transport itself, which says that it sent nothing (a message too large for the tunnel, a tunnel that is not up yet). The asynchronous counterpart is `kmipkit::aio::AsyncTransport`, given to `aio::Client::over` or, for several tasks, to [`aio::Pool::over`](1)."
+msgid "A client made this way was given its connection and cannot open another: it does not reconnect and repeats nothing. After a failure that leaves the connection in an unknown state (a timeout, a lost connection, an answer that could not be framed), or an asynchronous call cancelled half way, it drops the transport, and every later call fails at once with kind `Connection` and nothing sent: make a new client. A refusal of the server, a request that could not be written, or a JSON or XML answer that arrived whole but is not KMIP leaves the connection as it was, and the client keeps it. So does an `Error::Configuration` of the transport itself, which says that it sent nothing (a message too large for the tunnel, a tunnel that is not up yet). The error of the transport says the kind of the call's: an `Error::Io` of kind `TimedOut` is `Timeout`, and any other `Connection`; `Error::Handshake` is `Tls`, `Error::Http` is `Http`, and `Error::Framing(DecodeError::other(why))`, from 1.6.0 on, is `InvalidResponse`. The asynchronous counterpart is `kmipkit::aio::AsyncTransport`, given to `aio::Client::over` or, for several tasks, to [`aio::Pool::over`](1)."
 msgstr "이렇게 만든 클라이언트는 연결을 받은 것이므로 다른 연결을 열 수 없습니다. 다시 연결하지 않고 아무것도 되풀이하지 않습니다. 연결의 상태를 알 수 없게 되는 실패(타임아웃, 끊긴 연결, 경계를 알 수 없는 응답) 뒤나 비동기 호출이 도중에 취소된 뒤에는 전송 계층을 버리며, 이후의 모든 호출은 아무것도 보내지 않고 바로 종류 `Connection`으로 실패합니다. 새 클라이언트를 만드세요. 서버의 거부, 쓸 수 없었던 요청, 온전히 도착했지만 KMIP가 아닌 JSON이나 XML 응답은 연결을 그대로 두며, 클라이언트는 이를 유지합니다. 아무것도 보내지 않았다고 말하는 전송 계층 자체의 `Error::Configuration`(터널에 너무 큰 메시지, 아직 열리지 않은 터널)도 그렇습니다. 비동기 쪽에서 이에 해당하는 것은 `kmipkit::aio::AsyncTransport`이며, `aio::Client::over`에, 또는 여러 태스크를 위해 [`aio::Pool::over`](1)에 줍니다."
 
 #: docs/rust/connecting.md
@@ -1070,6 +1072,10 @@ msgid "It is also the way to send a text with a zero byte. In the fields of a re
 msgstr "0 바이트가 있는 텍스트를 보내는 방법이기도 합니다. 요청의 필드(식별자, 링크, 이름), 자격 증명, *Client Correlation Value*에 그런 텍스트가 있으면 다른 언어에서처럼 `Error::InvalidRequest`이며 아무것도 보내지 않습니다. C로 작성된 것은 거기에서 텍스트를 끝내므로 다른 객체를 가리키게 되기 때문입니다. 1.6.0부터."
 
 #: docs/rust/requests.md
+msgid "Each tag and each value of an enumeration has its two names: `name()`, that of the specification (`\"Symmetric Key\"`), and `wire_name()`, that of JSON and XML (`\"SymmetricKey\"`); `Enumeration::ENTRIES` and `Mask::FLAGS` are the lists of all. For a tag that is known only when the program runs, `kmipkit::spec` has the same by the tag: `value_name`, `value_wire_name`, `value_from_name`, `value_in_version` and `values_of`. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. The last four, and those names, from 1.6.0 on."
+msgstr ""
+
+#: docs/rust/requests.md
 msgid "`Client::exchange_message` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
 msgstr "`Client::exchange_message`는 프로그램이 TTLV로 인코딩한 요청 메시지 전체를 클라이언트의 연결로 보내고, 응답을 TTLV로 돌려줍니다. 보관해 둔 메시지를 다시 보내거나, 유효하지 않은 메시지에 서버가 어떻게 반응하는지 볼 때 사용합니다. 1.5.0부터."
 
@@ -1086,7 +1092,9 @@ msgid "A shortcut builds the same request the request form builds ([requests](1)
 msgstr "단축 호출은 요청 형식이 만드는 것과 같은 요청을 만듭니다([요청](1)). 인수 외에 각각 채우는 것은 모든 언어에서 같으며 [shortcuts.md](2)에 있습니다. 각각 C, Java, C#, C++, Python, Go, Node.js에서 쓰는 방법은 [shortcuts.md](3)에 있습니다."
 
 #: docs/rust/shortcuts.md
-msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have the 24 starts below, the ones programs write most (marked \"all\"); for the other operations, and for any field a shortcut does not cover, they use the request form, which has everything. Every call, with the arguments it always needs, is in [operations](1), and in the rustdoc of `kmipkit::Client`."
+#, fuzzy
+#| msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have the 24 starts below, the ones programs write most (marked \"all\"); for the other operations, and for any field a shortcut does not cover, they use the request form, which has everything. Every call, with the arguments it always needs, is in [operations](1), and in the rustdoc of `kmipkit::Client`."
+msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have the 24 starts below, the ones programs write most (marked \"all\"), with their refinements. Java, C#, C++ and Go have the other calls too, from 1.6.0 on, with the same arguments; in Python and Node.js the method of each operation takes every field. Every call, with the arguments it always needs, is in [operations](1), and in the rustdoc of `kmipkit::Client`."
 msgstr "Rust 클라이언트에는 클라이언트가 보내는 64개 작업마다 호출이 있습니다. 바인딩에는 프로그램이 가장 많이 쓰는 아래의 시작 호출 24개가 있습니다(\"모두\"로 표시). 다른 작업과 단축 호출이 다루지 않는 필드에는 모든 것이 있는 요청 형식을 사용합니다. 모든 호출은 항상 필요한 인수와 함께 [작업](1)에, 그리고 `kmipkit::Client`의 rustdoc에 있습니다."
 
 #: docs/rust/shortcuts.md
@@ -2422,6 +2430,10 @@ msgid "`pool.close()` closes the pool, for all its clones, and the clients it le
 msgstr "`pool.close()`는 모든 클론에 대해 풀을 닫고, 빌려준 클라이언트도 각각 진행 중인 호출이 끝난 뒤에 닫습니다(1.5.0부터). 그때부터 `get`(기다리고 있던 것도)과 그 클라이언트들의 모든 호출이 `Error::PoolClosed`로 실패하며 아무것도 보내지 않습니다. 빌려준 클라이언트의 연결은 클라이언트를 드롭할 때 닫힙니다. `pool.is_closed()`가 닫혔는지 말합니다. 모든 클론을 드롭해도 풀이 닫히지만, 빌려준 클라이언트는 드롭할 때까지 계속 동작합니다."
 
 #: docs/rust/concurrency.md
+msgid "`pool.close()` does not wait for the calls under way. `pool.close_and_wait()`, from 1.6.0 on, does, and not for the clients to be dropped. In `aio` it is awaited, and the requests of `send` that wait for a connection are sent too."
+msgstr ""
+
+#: docs/rust/concurrency.md
 msgid "What holds for every pool, in every language (the first connection agrees the version, a broken connection is opened again, a client is held for one unit of work) is in [connections.md](1)."
 msgstr "모든 언어의 모든 풀에 적용되는 것(첫 연결이 버전을 협상함, 끊긴 연결은 다시 엶, 클라이언트는 작업 단위 하나 동안 가지고 있음)은 [connections.md](1)에 있습니다."
 
@@ -3040,6 +3052,10 @@ msgstr "또는 `profile-files` feature로, [라이브러리 자체 표의 형식
 #: docs/rust/vendors.md
 msgid "The file is loaded for the rest of the program, and `vendors::find` and `vendors::all` have it too. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be: a `vendors::LoadError`, whose text has them all, and whose `others` are those after the first (`kmipkit vendor check` says the same [before a program does](1)). One that says something else than the tables the library has of that product is refused too. Its vendor attributes are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
 msgstr "파일은 프로그램이 끝날 때까지 불러온 상태로 있으며, `vendors::find`와 `vendors::all`에도 있습니다. 같은 파일을 다시 불러와도 바뀌는 것은 없습니다. 형식에 맞지 않는 파일은 잘못된 것을 모두, 각각 줄과 무엇이어야 하는지와 함께 말하며 거부합니다. `vendors::LoadError`이며, 텍스트에 모두 있고 `others`는 첫 번째 뒤의 것들입니다(`kmipkit vendor check`는 [프로그램보다 먼저](1) 같은 것을 알려 줌). 라이브러리에 있는 그 제품의 표와 다른 것을 말하는 파일도 거부합니다. 벤더 속성은 확인하지만 보관하지 않습니다. 표가 필요 없기 때문입니다([벤더와 이름으로](2)). 1.5.0부터. `format`이 없는 그때의 파일도 여전히 불러옵니다."
+
+#: docs/rust/vendors.md
+msgid "`vendors::check(text)` checks the text of a file without loading it, as `kmipkit vendor check` does, and gives the same `LoadError`: there, a file without `format` is refused. From 1.6.0 on."
+msgstr ""
 
 #: docs/rust/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag: `acme.value_named(tag.id(), \"DarkRed\")`, `tag` being the one that `acme.tag_named(\"RackColor\")` gives. From 1.6.0 on."

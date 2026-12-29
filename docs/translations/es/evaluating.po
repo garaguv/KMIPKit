@@ -74,7 +74,9 @@ msgid "**What it is.** A KMIP client for KMIP 2.0, 2.1 and 3.0: every operation,
 msgstr "**Qué es.** Un cliente KMIP para KMIP 2.0, 2.1 y 3.0: todas las operaciones, TTLV, JSON y XML, sobre TLS y HTTPS, desde Rust, C, Java, C#, C++, Python, Go y Node.js. No es un servidor, ni KMIP 1.x, ni una biblioteca criptográfica ([alcance](1))."
 
 #: docs/evaluating/README.md
-msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.6.0 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](2) ([stability](3))."
+#, fuzzy
+#| msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.6.0 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](2) ([stability](3))."
+msgid "**Maturity.** The 66 operations of KMIP 2.0, 2.1 and 3.0 are tested in the eight languages, with every field, against a server of the tests ([how](1)), and the 609 OASIS test cases are read and written in Rust. Real servers do not have them all, and were tried with fewer. Young in every other way. Version 1.6.0 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](2)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](3) ([stability](4))."
 msgstr "**Madurez.** Completa respecto a la especificación y sus 609 casos de prueba de OASIS; joven en todo lo demás. Versión 1.6.0 (la primera versión estable fue la 1.0.0); historia desde el 2026-12-07, tres servidores reales probados ([interoperabilidad](1)). La interfaz está asentada: desde la 1.0.0, solo una versión MAJOR rompe un programa, aunque [una MINOR puede ser más estricta](2) ([estabilidad](3))."
 
 #: docs/evaluating/README.md
@@ -2064,10 +2066,6 @@ msgstr "[`crates/kmipkit-bench/cloud/run.sh`](1) hace todo eso en dos máquinas 
 #: docs/performance.md
 msgid "The reports"
 msgstr "Los informes"
-
-#: docs/performance.md
-msgid "Report"
-msgstr "Informe"
 
 #: docs/performance.md
 msgid "Measured against"

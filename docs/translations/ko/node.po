@@ -842,8 +842,10 @@ msgid "The file needs the list of **every** authority of the chain, the root's i
 msgstr "이 파일에는 루트를 포함해 체인에 있는 **모든** 인증 기관의 목록이 있어야 합니다. 폐기된 인증서로는 연결되지 않습니다(`TlsError`). 인증 기관의 목록이 파일에 없거나, 목록이 기한이 지났거나, 다른 곳이 서명한 목록이어도 연결되지 않습니다. 이때 TLS 파일은 연결을 열 때마다 모두 다시 읽으므로, 새 목록을 적용할 때 다시 시작할 필요가 없습니다. 이미 열려 있는 연결은 다시 확인하지 않습니다. 라이브러리가 목록을 내려받는 일은 절대 없으며, `insecureSkipVerification`을 사용하면 아무것도 확인하지 않습니다: [파일을 관리하는 방법](1). 1.5.0부터."
 
 #: docs/node/connecting.md
-msgid "`checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr "`checkTls`는 연결할 때처럼 파일을 읽고 모두 OpenSSL에 넘기며 아무것도 보관하지 않습니다. 아무것도 보내지 않고 이름도 조회하지 않으므로, 프로그램은 시작할 때 구성에서 잘못된 것을 알릴 수 있습니다:"
+#, fuzzy
+#| msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
+msgid "`checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration. The host may be left out, from 1.6.0 on:"
+msgstr "`Options.check_tls`는 연결할 때처럼 파일을 읽고 모두 OpenSSL에 넘기며 아무것도 보관하지 않습니다. 아무것도 보내지 않고 이름도 조회하지 않으므로, 프로그램은 시작할 때 구성에서 잘못된 것을 알릴 수 있습니다:"
 
 #: docs/node/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may take KMIP in HTTPS requests too, perhaps on another port, and in JSON or XML:"
@@ -1060,6 +1062,10 @@ msgstr "아무것도 두 번 보내지 않고 아무것도 다시 열지 않습�
 #: docs/node/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `throw new ConfigurationError(why)`. The call fails with one too, whose `nothingWasSent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
 msgstr "무언가를 쓰기 전에 보낼 수 없음을 알게 된 전송 계층(터널에 너무 큰 메시지, 아직 열리지 않은 터널)은 `throw new ConfigurationError(why)`로 그렇다고 알립니다. 호출도 `nothingWasSent`가 참인 이 오류로 실패합니다. 전송 계층은 닫지 않으며 다음 호출이 이를 사용합니다. 1.5.0부터."
+
+#: docs/node/connecting.md
+msgid "Whatever else `exchange` throws is a `ConnectionFailure` in the call, and the transport is closed. An error of the library of another kind that a connection fails with is that of the call too, from 1.6.0 on: `TimeoutFailure`, `TlsError` (the handshake failed, so that nothing was sent), `HttpError` and `InvalidResponse`. An error with the code `ETIMEDOUT`, and that of `AbortSignal.timeout`, is a `TimeoutFailure`."
+msgstr ""
 
 #: docs/node/connecting.md
 msgid "`exchange` cannot use the client that called it: a `StateError`."
@@ -1446,6 +1452,30 @@ msgid "Whether that version has the tag"
 msgstr "그 버전에 태그가 있는지"
 
 #: docs/node/requests.md
+msgid "The same of a value of the enumeration, or of one bit of the mask. From 1.6.0 on"
+msgstr ""
+
+#: docs/node/requests.md
+msgid "The tag with that name, of the specification (`'Unique Identifier'`) or of JSON and XML (`'UniqueIdentifier'`), as it is written there, or `null`: for a name read from a configuration. From 1.6.0 on"
+msgstr ""
+
+#: docs/node/requests.md
+msgid "The same of a value: `valueFromName(Tag.HASHING_ALGORITHM, 'SHA-256')`, or `'SHA_256'`. From 1.6.0 on"
+msgstr ""
+
+#: docs/node/requests.md
+msgid "The names of `tagName` and `valueName` as JSON and XML have them (`'UniqueIdentifier'`, `'SymmetricKey'`), or `null`. From 1.6.0 on"
+msgstr ""
+
+#: docs/node/requests.md
+msgid "Every tag of KMIP 2.0, 2.1 and 3.0, in the order of their numbers. From 1.6.0 on"
+msgstr ""
+
+#: docs/node/requests.md
+msgid "Every value of the enumeration that the tag holds, or every bit of its mask; none if it holds neither. From 1.6.0 on"
+msgstr ""
+
+#: docs/node/requests.md
 msgid "`'2.1'` for `Version.V2_1`; of a version the library does not speak too"
 msgstr "`Version.V2_1`이면 `'2.1'`. 라이브러리가 쓰지 않는 버전에도 됨"
 
@@ -1456,6 +1486,10 @@ msgstr "`Status`의 이름(`'TIMEOUT'`)"
 #: docs/node/requests.md
 msgid "The name of a member in any table of this page: `enumName(State, 2)` is `'ACTIVE'`"
 msgstr "이 페이지의 아무 표에서나 멤버의 이름: `enumName(State, 2)`는 `'ACTIVE'`"
+
+#: docs/node/requests.md
+msgid "A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), from 1.6.0 on: a message has their number."
+msgstr ""
 
 #: docs/node/requests.md
 msgid "`libraryVersion()`, `abiVersion()`, `opensslVersion()` and `libraryPath()` say which library is loaded ([installation](1)). A vendor's tags and values are in [vendors](2)."
@@ -1734,6 +1768,10 @@ msgid "A link to another object is a *Link* with a *Link Type* in KMIP 2.0 and 2
 msgstr "다른 객체로 가는 링크는 KMIP 2.0과 2.1에서는 *Link Type*이 있는 *Link*이고, 3.0에서는 링크 종류마다 속성 하나입니다. `Item.linkTag`와 `asLink`가 차이를 숨깁니다:"
 
 #: docs/node/keys.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too (`Id.byName('new-key')`), and `item.linkedId()` tells one from the other. From 1.6.0 on."
+msgstr ""
+
+#: docs/node/keys.md
 msgid "`maximumItems` and `offsetItems` page through many results; `locatedItems` says how many there are, if the server tells. Nothing found is not an error: `uniqueIdentifiers` is `null` or empty."
 msgstr "`maximumItems`와 `offsetItems`는 많은 결과를 페이지로 나눕니다. 서버가 알려 주면 `locatedItems`는 몇 개인지 말합니다. 찾은 것이 없는 것은 오류가 아닙니다. `uniqueIdentifiers`가 `null`이거나 비어 있습니다."
 
@@ -2008,6 +2046,14 @@ msgstr "`AcceptedConnection`이 끊긴 것이 아니라 이 프로그램이 닫�
 #: docs/node/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waitedMs` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about, a `bigint` that `JSON.stringify` writes as a text), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `null`, empty or 0. `null` if the failure has none of them."
 msgstr "프로그램이 텍스트에서 찾지 않아도 되도록 오류가 아는 것을 값으로 담은 `ErrorValues`: `requestedIdentifier`와 `answeredIdentifier`(다른 객체에 관한 응답. 값은 전체이고, 메시지에는 각각의 처음 128자가 있음), `unreadableAttributes`(읽지 못한 속성의 태그), `serverVersions`(공통된 것이 없을 때 서버가 제공한 버전. `\"1.4\"`처럼), `waitedMs`(모든 연결이 사용 중인 풀에서. 밀리초 단위의 정수이며 1보다 작은 부분은 버림), `kmipVersion`과 함께, 또는 `product`와 `productVersion`과 함께 `itemName`(그 KMIP 버전이나 벤더 제품의 버전에 없는 것), `productVersions`(다른 것을 요청했을 때 프로필이 아는 버전), `tag`, `parentTag`, `expectedTag`, `expectedType`, `foundType`(KMIP가 정의한 대로가 아닌 메시지의 항목, 그것이 든 구조체, 기대한 것), `missing`과 `unexpected`(그 구조체에 항목이 없는지, 또는 있어서는 안 되는데 있거나 KMIP가 허용하는 것보다 많이 있는지), `ttlvProblem`(`TtlvProblem`), `ttlvOffset`과 `ttlvValue`(TTLV에서 잘못된 것, 몇 번째 바이트인지, 관련된 숫자. `JSON.stringify`가 텍스트로 쓰는 `bigint`), `itemPath`(JSON이나 XML 문서에서 잘못된 곳), `problem`(값, 문서, 프로필에서 잘못된 것. 위치는 없음), `step`(클라우드를 위한 키 래핑이 하고 있던 일), `profileFile`, `profileLine`, `profileColumn`, `profileKey`(프로필에서 잘못된 곳). `setting`은 사용할 수 없는 TLS 설정이며, [모든 언어에서 같은 단어](1)로 나타냅니다(1.5.0부터). 그 실패와 관련 없는 것은 `null`이거나, 비어 있거나, 0입니다. 실패에 이 중 하나도 없으면 `null`입니다."
+
+#: docs/node/errors.md
+msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. An array of `LoadProblem`."
+msgstr ""
+
+#: docs/node/errors.md
+msgid "A `SentRequest`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `null` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr ""
 
 #: docs/node/errors.md
 msgid "[Below](1); or `null`"
@@ -2406,6 +2452,10 @@ msgid "The key exchange groups to offer ([post-quantum TLS](1))"
 msgstr "제안할 키 교환 그룹([양자 내성 TLS](1))"
 
 #: docs/node/settings.md
+msgid "A list of more such files, each read again for each connection: the lists of all of them count. From 1.6.0 on"
+msgstr ""
+
+#: docs/node/settings.md
 msgid "Send the messages in HTTPS POST requests, not straight over TLS"
 msgstr "바로 TLS로가 아니라 HTTPS POST 요청으로 메시지를 보냄"
 
@@ -2722,6 +2772,10 @@ msgid "Only the forms the KMIP Profiles define are read"
 msgstr "KMIP Profiles가 정의하는 형식만 읽음"
 
 #: docs/node/settings.md
+msgid "`settingsNaming(settings, ['Cosmian KMS'])`, with the `Settings` of a client, gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr ""
+
+#: docs/node/settings.md
 msgid "the package, when it loads the library"
 msgstr "라이브러리를 불러올 때, 패키지"
 
@@ -2946,7 +3000,9 @@ msgid "[`async-pool.ts`](1) is a whole program."
 msgstr "[`async-pool.ts`](1)는 완전한 프로그램입니다."
 
 #: docs/node/concurrency.md
-msgid "`AsyncPool.connect` opens the first connection and agrees on the version; the others are opened when they are needed, and opened again when they are lost."
+#, fuzzy
+#| msgid "`AsyncPool.connect` opens the first connection and agrees on the version; the others are opened when they are needed, and opened again when they are lost."
+msgid "`AsyncPool.connect` opens the first connection and agrees on the version; the others are opened when they are needed, and opened again when they are lost. `AsyncPool.connect(options, 8, { signal })`, from 1.6.0 on, ends with a `CancelledError` when the `AbortSignal` is aborted."
 msgstr "`AsyncPool.connect`는 첫 연결을 열고 버전을 협상합니다. 다른 연결은 필요할 때 열고, 끊기면 다시 엽니다."
 
 #: docs/node/concurrency.md
@@ -2974,6 +3030,10 @@ msgid "`close()` closes the clients taken with `acquire`, and waits for every re
 msgstr "`close()`는 `acquire`로 가져간 클라이언트를 닫고, 처리 중인 모든 요청을 기다립니다."
 
 #: docs/node/concurrency.md
+msgid "`closeNow()`, from 1.6.0 on, does not wait. The requests under way end as they would; those that wait for a connection reject with a `ConfigurationError` and are not sent; those made later, with a `StateError`."
+msgstr ""
+
+#: docs/node/concurrency.md
 msgid "In `Promise.all`, the first request that fails rejects, and the others go on: `Promise.allSettled` tells the outcome of each."
 msgstr "`Promise.all`에서는 처음 실패한 요청이 거부(reject)되고 다른 것은 계속됩니다. `Promise.allSettled`는 각각의 결과를 알려 줍니다."
 
@@ -2998,7 +3058,9 @@ msgid "`setSettings`, `setUnreadableAttributes`, `addCredential`, `removeCredent
 msgstr "`setSettings`, `setUnreadableAttributes`, `addCredential`, `removeCredential`, `addVendor`, `setTrace`, `setRequestHook`은 Promise 없이 바로, 그 뒤에 연결을 가져가는 요청에 적용됩니다. `settings()`도 Promise 없이 설정을 줍니다."
 
 #: docs/node/concurrency.md
-msgid "`AsyncPool.over(transport, version)`, with the same `Transport` as a client ([connecting](1)). It has one connection. The `signal` that `exchange` receives is aborted when nobody waits for the answer any more. An exchange may take 120 seconds, or the `exchangeTimeoutMs` of its call, which `limitNextExchange` is told before it. A `ConfigurationError` that `exchange` throws says that nothing was sent, and the transport stays for the next request."
+#, fuzzy
+#| msgid "`AsyncPool.over(transport, version)`, with the same `Transport` as a client ([connecting](1)). It has one connection. The `signal` that `exchange` receives is aborted when nobody waits for the answer any more. An exchange may take 120 seconds, or the `exchangeTimeoutMs` of its call, which `limitNextExchange` is told before it. A `ConfigurationError` that `exchange` throws says that nothing was sent, and the transport stays for the next request."
+msgid "`AsyncPool.over(transport, version)`, with the same `Transport` as a client ([connecting](1)). It has one connection. The `signal` that `exchange` receives is aborted when nobody waits for the answer any more. An exchange may take what `exchangeTimeoutMs` of the transport (from 1.6.0 on; not given, or 0, 120 seconds; negative, no limit) says, or the `exchangeTimeoutMs` of its call, which `limitNextExchange` is told before it. A `ConfigurationError` that `exchange` throws says that nothing was sent, and the transport stays for the next request."
 msgstr "클라이언트에서와 같은 `Transport`를 쓰는 `AsyncPool.over(transport, version)`([연결](1)). 연결이 하나 있습니다. `exchange`가 받는 `signal`은 더 이상 아무도 응답을 기다리지 않을 때 중단(abort)됩니다. 교환에는 120초, 또는 그 호출의 `exchangeTimeoutMs`까지 걸릴 수 있으며, `limitNextExchange`가 그 전에 이를 통지받습니다. `exchange`가 던지는 `ConfigurationError`는 아무것도 보내지 않았다는 뜻이며, 전송 계층은 다음 요청을 위해 남습니다."
 
 #: docs/node/concurrency.md
@@ -3022,7 +3084,9 @@ msgid "`await pool.validateRequest(request)` and `await pool.previewRequest(requ
 msgstr "`await pool.validateRequest(request)`와 `await pool.previewRequest(request)`(1.4.0부터)는 풀의 클라이언트 없이 요청을 확인하고 보여 줍니다. 연결이 필요 없으며 아무것도 보내지 않습니다. 첫 연결이 협상한 KMIP 버전으로, 아직 연결이 없으면 `Options.versions` 중 최신으로 요청을 확인합니다([진단](1))."
 
 #: docs/node/concurrency.md
-msgid "`pool.close()` closes the clients it lent, each after the call it is in, and waits for them. On a closed pool `size`, `idle` and `inUse` throw a `StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is waiting for (a request hook): it is a `StateError`."
+#, fuzzy
+#| msgid "`pool.close()` closes the clients it lent, each after the call it is in, and waits for them. On a closed pool `size`, `idle` and `inUse` throw a `StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is waiting for (a request hook): it is a `StateError`."
+msgid "`pool.close()` closes the clients it lent, each after the call it is in, and waits for them. On a closed pool `size`, `idle` and `inUse` throw a `StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is waiting for (a request hook): it is a `StateError`. `pool.closeNow()`, from 1.6.0 on, does not wait: the calls under way end as they would, and every other rejects with a `StateError`."
 msgstr "`pool.close()`는 빌려준 클라이언트를 각각 하고 있는 호출이 끝난 뒤에 닫으며 이를 기다립니다. 닫힌 풀에서 `size`, `idle`, `inUse`는 `StateError`를 던지고, 클라이언트를 기다리는 `get`은 `StateError`로 거부(reject)됩니다. 호출이 기다리는 함수(요청 훅) 안에서 이것이나 `get`을 호출하지 마세요: `StateError`입니다."
 
 #: docs/node/concurrency.md
@@ -3124,6 +3188,10 @@ msgstr "`serve(handler)`는 `ServeEnd`를 줍니다: 서버가 연결을 닫았�
 #: docs/node/server-requests.md
 msgid "`listener.close()` ends the `accept` that waits, and releases the port. The connections accepted before go on: `connection.close()` ends each. Its `serve` fails with a `ConnectionFailure` whose `closedHere` is true: the program closed the connection, it was not lost. A function of the handler may call it for its own connection: it does not wait, and `serve` fails when that function has ended. `listener.closed` and `connection.closed` say whether `close` was called."
 msgstr "`listener.close()`는 기다리는 `accept`를 끝내고 포트를 놓습니다. 이미 수락한 연결은 계속되며, `connection.close()`가 각각을 끝냅니다. 그 `serve`는 `closedHere`가 참인 `ConnectionFailure`로 실패합니다. 연결이 끊긴 것이 아니라 프로그램이 닫았습니다. 핸들러의 함수가 자신의 연결에 대해 호출할 수도 있습니다. 기다리지 않으며, 그 함수가 끝났을 때 `serve`가 실패합니다. `listener.closed`와 `connection.closed`는 `close`가 호출되었는지 말합니다."
+
+#: docs/node/server-requests.md
+msgid "`incoming.socket`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. It is for a native module: Node.js sets no option of a socket it did not open. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgstr ""
 
 #: docs/node/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeoutMs`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
@@ -3234,7 +3302,13 @@ msgid "The names of the servers accepted: host names or IP addresses. From 1.6.0
 msgstr "받아들이는 서버의 이름: 호스트 이름이나 IP 주소. 1.6.0부터"
 
 #: docs/node/server-requests.md
-msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on"
+msgid "`crlFile`, `crlFiles` (a list), `crlPem`"
+msgstr ""
+
+#: docs/node/server-requests.md
+#, fuzzy
+#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on"
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on"
 msgstr "연결하는 쪽의 인증서와 그 체인을 찾아볼 폐기 목록. 둘 다 있으면 모든 목록이 적용됩니다. 1.6.0부터"
 
 #: docs/node/server-requests.md
@@ -3326,7 +3400,9 @@ msgid "A server may ask a client for the roles to be exchanged (*Set Endpoint Ro
 msgstr "서버는 클라이언트에 역할을 바꾸자고 요청하고(*Set Endpoint Role*) 같은 연결로 자신의 요청을 보낼 수 있습니다. `client.serve(handler)`가 이를 하고 `ServeEnd`를 줍니다. 바로 TLS로 하는, 열려 있는 연결이 필요합니다. HTTPS이거나, `Connection.PER_REQUEST`이거나, `receive`와 `reply`가 없는 [프로그램의 전송 계층](1) 위이면, 무언가를 보내기 전에 `ConfigurationError`입니다. 요청마다의 대기에는 클라이언트의 타임아웃(30초)이 적용되므로, 얼마가 걸리든 기다리려면 음의 `timeoutMs`로 연결하세요."
 
 #: docs/node/server-requests.md
-msgid "`respond(handler, message)` answers one request message (TTLV) and gives `response`, the message to send back, and `role`, the `EndpointRole` that the client has after it: for a program that receives the messages in its own way. A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the response in seconds since 1970 (not given: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (not given: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+#, fuzzy
+#| msgid "`respond(handler, message)` answers one request message (TTLV) and gives `response`, the message to send back, and `role`, the `EndpointRole` that the client has after it: for a program that receives the messages in its own way. A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the response in seconds since 1970 (not given: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (not given: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgid "`respond(handler, message)` answers one request message (TTLV) and gives `response`, the message to send back, and `role`, the `EndpointRole` that the client has after it: for a program that receives the messages in its own way. A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the response in seconds since 1970 (not given: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (not given: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more. `maxMessageItems`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
 msgstr "`respond(handler, message)`는 요청 메시지(TTLV) 하나에 응답하고, 돌려보낼 메시지인 `response`와, 그 뒤에 클라이언트가 맡는 `EndpointRole`인 `role`을 줍니다. 메시지를 자체 방식으로 받는 프로그램을 위한 것입니다. 세 번째 인수인 `RespondOptions`에서 `timeStamp`는 응답의 *Time Stamp*(1970년부터의 초. 주지 않으면 지금)이고, `maxMessageSize`와 `maxDepth`는 요청을 읽을 때의 한도(주지 않으면 16 MiB와 64단계)입니다. 이를 넘는 요청에는 *Invalid Message*로 응답합니다. 요청에는 항목이 262,144개까지, 또는 `maxMessageSize`의 64바이트마다 하나씩 센 값이 더 크면 그만큼까지 있을 수 있으며, 이 호출은 이를 바꾸지 않습니다. 1.6.0부터 응답은 요청의 *Maximum Response Size*가 말하는 바이트를 넘지 않고, `maxMessageSize`(64 KiB가 더 크면 64 KiB)도 넘지 않습니다. 들어가지 않는 것은 *Response Too Large*로 거부합니다."
 
 #: docs/node/server-requests.md
@@ -3386,7 +3462,9 @@ msgid "**What is an error**: only options that cannot be, before anything is sen
 msgstr "**무엇이 오류인지**: 무언가를 보내기 전의, 있을 수 없는 옵션뿐입니다. 응답하지 않는 서버와 멈춘 실행은 결과입니다. `exit`은 어떻게 끝났는지, `problems`는 이유를 말합니다."
 
 #: docs/node/probe.md
-msgid "`Options` with the host, TLS, the times, `maxMessageSize`, `maxDepth`, the credentials, `httpsPath`, and in `versions` those to measure. Any other field is refused, by its name: the probe decides it."
+#, fuzzy
+#| msgid "`Options` with the host, TLS, the times, `maxMessageSize`, `maxDepth`, the credentials, `httpsPath`, and in `versions` those to measure. Any other field is refused, by its name: the probe decides it."
+msgid "`Options` with the host, TLS, the times, `maxMessageSize`, `maxDepth`, the credentials, `httpsPath`, `connection` (`Connection.PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` those to measure. Any other field is refused, by its name: the probe decides it."
 msgstr "호스트, TLS, 시간, `maxMessageSize`, `maxDepth`, 자격 증명, `httpsPath`가 있고 `versions`에 측정할 버전이 있는 `Options`. 다른 필드는 그 이름을 말하며 거부합니다. 프로브가 정하는 것입니다."
 
 #: docs/node/probe.md
@@ -3574,6 +3652,10 @@ msgid "A product the library does not have is described in a file, a `vendor.yam
 msgstr "라이브러리에 없는 제품은 [라이브러리 자체 표의 형식](1)으로 된 `vendor.yaml` 파일에 기술하며, `loadVendor`가 프로그램이 끝날 때까지 쓰도록 이를 읽습니다(`loadVendorText`는 그 텍스트를 읽음). 그때부터 라이브러리는 제품의 이름을 받는 곳이면 어디서든 이 제품의 이름을 받습니다:"
 
 #: docs/node/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `problems` of the error. And `validateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr ""
+
+#: docs/node/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `vendorValue(acme, vendorTag(acme, 'RackColor'), 'DarkRed')`. From 1.6.0 on."
 msgstr "제품 자체의 열거형은 이름이 그 태그의 이름이며, KMIP의 값을 KMIP의 태그로 요청하는 것처럼 값은 그 태그로 요청합니다: `vendorValue(acme, vendorTag(acme, 'RackColor'), 'DarkRed')`. 1.6.0부터."
 
@@ -3636,6 +3718,10 @@ msgstr "호출이 실패함"
 #: docs/node/diagnostics.md
 msgid "A call ended, well or not: what [metrics](1) are made of"
 msgstr "잘되었든 아니든 호출이 끝남: [메트릭](1)을 만드는 것"
+
+#: docs/node/diagnostics.md
+msgid "`operation`, `durationUs`, `errorKind`, `resultReason`; `nothingWasSent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent"
+msgstr ""
 
 #: docs/node/diagnostics.md
 msgid "A call waited for a connection of a pool"
@@ -4182,7 +4268,9 @@ msgid "Option (`TransferOptions`)"
 msgstr "옵션(`TransferOptions`)"
 
 #: docs/node/transfer.md
-msgid "Only these objects, by their identifier in the source. An empty array moves none"
+#, fuzzy
+#| msgid "Only these objects, by their identifier in the source. An empty array moves none"
+msgid "Only these objects, by their identifier in the source. An empty array moves none, and a note of the report says so"
 msgstr "원본의 식별자로 지정한 이 객체들만. 빈 배열은 아무것도 이전하지 않음"
 
 #: docs/node/transfer.md

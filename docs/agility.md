@@ -517,7 +517,7 @@ gives its answer, until there are no more. The requests and the result are those
    began.
 3. Give the answer, or why there is none. **Give every failure**: some requests have to be
    refused (a tag that is not right, to know that the server looks at it), and once the server made a new
-   key a failure does not end the task: the new key is told, with what was left to do.
+   key a failure does not end the task: the result has the new key, with what was left to do.
 4. When there is nothing more, ask for the result.
 
 A task that is not run to its end is closed. If the server had already made a new key, the result
@@ -963,7 +963,7 @@ whoever shows them has to do it again.
 | `CertificateInventory` | [Its certificates](certificates.md) |
 
 It is `to_json()` in Rust, `json()` in Java, `Json` in C#, `json` in C++, Python and Node.js, and
-`JSON` in Go, where the first one is a `KMSReport`. In Rust, and in the three first of Java, it is
+`JSON` in Go, where the first one is a `KMSReport`. In Rust, and in the first three of Java, it is
 written from the fields that the value has; elsewhere it is what the library gave, and in a value that
 the program made it is empty or null. For the keys that a program left, the
 [CSV and the CBOM](#the-inventory) are written from the fields in every language.

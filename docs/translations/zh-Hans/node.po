@@ -842,8 +842,10 @@ msgid "The file needs the list of **every** authority of the chain, the root's i
 msgstr "该文件需要证书链中**每个** CA 的列表，包括根 CA 的。证书已被吊销时，不会建立连接（`TlsError`）；如果其 CA 在文件中没有列表，或者列表已过期或由他人签名，同样不会建立连接。此时每打开一个连接都会读取全部 TLS 文件，因此更新列表无需重启；已经打开的连接不会再次检查。库绝不会下载列表；使用 `insecureSkipVerification` 时，不检查任何内容：[如何维护该文件](1)。自 1.5.0 起。"
 
 #: docs/node/connecting.md
-msgid "`checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr "`checkTls` 会像连接时那样读取文件并把一切交给 OpenSSL，但不保留任何内容。不发送任何内容，也不查询任何名称，因此程序可以在启动时说明其配置中哪里有误："
+#, fuzzy
+#| msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
+msgid "`checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration. The host may be left out, from 1.6.0 on:"
+msgstr "`Options.check_tls` 会像连接时那样读取文件并把一切交给 OpenSSL，但不保留任何内容。不发送任何内容，也不查询任何名称，因此程序可以在启动时说明其配置中哪里有误："
 
 #: docs/node/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may take KMIP in HTTPS requests too, perhaps on another port, and in JSON or XML:"
@@ -1060,6 +1062,10 @@ msgstr "不会发送任何内容两次，也不会重新打开任何内容。一
 #: docs/node/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `throw new ConfigurationError(why)`. The call fails with one too, whose `nothingWasSent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
 msgstr "如果传输在写入任何内容之前发现无法发送（消息对隧道来说过大、隧道尚未建立），则用 `throw new ConfigurationError(why)` 说明。该调用也会以它失败，其 `nothingWasSent` 为 true。不关闭该传输：下一个调用会使用它。自 1.5.0 起。"
+
+#: docs/node/connecting.md
+msgid "Whatever else `exchange` throws is a `ConnectionFailure` in the call, and the transport is closed. An error of the library of another kind that a connection fails with is that of the call too, from 1.6.0 on: `TimeoutFailure`, `TlsError` (the handshake failed, so that nothing was sent), `HttpError` and `InvalidResponse`. An error with the code `ETIMEDOUT`, and that of `AbortSignal.timeout`, is a `TimeoutFailure`."
+msgstr ""
 
 #: docs/node/connecting.md
 msgid "`exchange` cannot use the client that called it: a `StateError`."
@@ -1446,6 +1452,30 @@ msgid "Whether that version has the tag"
 msgstr "该版本是否具有该标签"
 
 #: docs/node/requests.md
+msgid "The same of a value of the enumeration, or of one bit of the mask. From 1.6.0 on"
+msgstr ""
+
+#: docs/node/requests.md
+msgid "The tag with that name, of the specification (`'Unique Identifier'`) or of JSON and XML (`'UniqueIdentifier'`), as it is written there, or `null`: for a name read from a configuration. From 1.6.0 on"
+msgstr ""
+
+#: docs/node/requests.md
+msgid "The same of a value: `valueFromName(Tag.HASHING_ALGORITHM, 'SHA-256')`, or `'SHA_256'`. From 1.6.0 on"
+msgstr ""
+
+#: docs/node/requests.md
+msgid "The names of `tagName` and `valueName` as JSON and XML have them (`'UniqueIdentifier'`, `'SymmetricKey'`), or `null`. From 1.6.0 on"
+msgstr ""
+
+#: docs/node/requests.md
+msgid "Every tag of KMIP 2.0, 2.1 and 3.0, in the order of their numbers. From 1.6.0 on"
+msgstr ""
+
+#: docs/node/requests.md
+msgid "Every value of the enumeration that the tag holds, or every bit of its mask; none if it holds neither. From 1.6.0 on"
+msgstr ""
+
+#: docs/node/requests.md
 msgid "`'2.1'` for `Version.V2_1`; of a version the library does not speak too"
 msgstr "`Version.V2_1` 为 `'2.1'`；也适用于库不支持的版本"
 
@@ -1456,6 +1486,10 @@ msgstr "`Status` 的名称（`'TIMEOUT'`）"
 #: docs/node/requests.md
 msgid "The name of a member in any table of this page: `enumName(State, 2)` is `'ACTIVE'`"
 msgstr "本页任何表中某个成员的名称：`enumName(State, 2)` 为 `'ACTIVE'`"
+
+#: docs/node/requests.md
+msgid "A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), from 1.6.0 on: a message has their number."
+msgstr ""
 
 #: docs/node/requests.md
 msgid "`libraryVersion()`, `abiVersion()`, `opensslVersion()` and `libraryPath()` say which library is loaded ([installation](1)). A vendor's tags and values are in [vendors](2)."
@@ -1734,6 +1768,10 @@ msgid "A link to another object is a *Link* with a *Link Type* in KMIP 2.0 and 2
 msgstr "到另一个对象的链接在 KMIP 2.0 和 2.1 中为带有 *Link Type* 的 *Link*，在 3.0 中则每种链接有一个属性。`Item.linkTag` 和 `asLink` 隐藏了这一差异："
 
 #: docs/node/keys.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too (`Id.byName('new-key')`), and `item.linkedId()` tells one from the other. From 1.6.0 on."
+msgstr ""
+
+#: docs/node/keys.md
 msgid "`maximumItems` and `offsetItems` page through many results; `locatedItems` says how many there are, if the server tells. Nothing found is not an error: `uniqueIdentifiers` is `null` or empty."
 msgstr "`maximumItems` 和 `offsetItems` 对大量结果分页；`locatedItems` 说明有多少个，如果服务器给出。没有找到任何内容不是错误：`uniqueIdentifiers` 为 `null` 或空。"
 
@@ -2008,6 +2046,14 @@ msgstr "`AcceptedConnection` 是否因该程序关闭它而结束，而不是丢
 #: docs/node/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waitedMs` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about, a `bigint` that `JSON.stringify` writes as a text), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `null`, empty or 0. `null` if the failure has none of them."
 msgstr "错误以值的形式所知道的内容，即 `ErrorValues`，使程序不必在文本中查找：`requestedIdentifier` 和 `answeredIdentifier`（涉及另一个对象的响应；两者都是完整的，消息中有每个标识符的前 128 个字符）；`unreadableAttributes`（没有读取的属性的标签）；`serverVersions`（没有共同版本时服务器所提供的版本，例如 `\"1.4\"`）；`waitedMs`（用于全部连接都在使用中的连接池；以整毫秒计，不足一毫秒的部分略去）；`itemName` 及 `kmipVersion`，或及 `product` 和 `productVersion`（该 KMIP 版本或厂商产品的该版本缺少什么）；`productVersions`（要求 profile 的另一个版本时，它所知道的版本）；`tag`、`parentTag`、`expectedTag`、`expectedType` 和 `foundType`（消息中不符合 KMIP 定义的条目、它所在的结构以及所期望的内容）；`missing` 和 `unexpected`（该结构是否缺少该条目，或是否不应有却有，或出现次数超过 KMIP 所允许的）；`ttlvProblem`（一个 `TtlvProblem`）、`ttlvOffset` 和 `ttlvValue`（TTLV 有什么错误、在哪个字节以及所涉及的数字，后者为 `bigint`，由 `JSON.stringify` 写成文本）；`itemPath`（JSON 或 XML 文档有误的位置）；`problem`（值、文档或 profile 有什么错误，不含位置）；`step`（为云包装密钥时正在做什么）；以及 `profileFile`、`profileLine`、`profileColumn` 和 `profileKey`（profile 有误的位置）。`setting` 是无法使用的 TLS 设置，用[在每种语言中都相同的词](1)表示（自 1.5.0 起）。不属于该失败的内容为 `null`、空或 0。如果该失败没有其中任何内容，则为 `null`。"
+
+#: docs/node/errors.md
+msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. An array of `LoadProblem`."
+msgstr ""
+
+#: docs/node/errors.md
+msgid "A `SentRequest`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `null` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr ""
 
 #: docs/node/errors.md
 msgid "[Below](1); or `null`"
@@ -2406,6 +2452,10 @@ msgid "The key exchange groups to offer ([post-quantum TLS](1))"
 msgstr "要提供的密钥交换组（[后量子 TLS](1)）"
 
 #: docs/node/settings.md
+msgid "A list of more such files, each read again for each connection: the lists of all of them count. From 1.6.0 on"
+msgstr ""
+
+#: docs/node/settings.md
 msgid "Send the messages in HTTPS POST requests, not straight over TLS"
 msgstr "在 HTTPS POST 请求中发送消息，而不是直接基于 TLS"
 
@@ -2722,6 +2772,10 @@ msgid "Only the forms the KMIP Profiles define are read"
 msgstr "只读取 KMIP Profiles 所定义的各形式"
 
 #: docs/node/settings.md
+msgid "`settingsNaming(settings, ['Cosmian KMS'])`, with the `Settings` of a client, gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr ""
+
+#: docs/node/settings.md
 msgid "the package, when it loads the library"
 msgstr "软件包，在加载库时"
 
@@ -2946,7 +3000,9 @@ msgid "[`async-pool.ts`](1) is a whole program."
 msgstr "[`async-pool.ts`](1) 是完整的程序。"
 
 #: docs/node/concurrency.md
-msgid "`AsyncPool.connect` opens the first connection and agrees on the version; the others are opened when they are needed, and opened again when they are lost."
+#, fuzzy
+#| msgid "`AsyncPool.connect` opens the first connection and agrees on the version; the others are opened when they are needed, and opened again when they are lost."
+msgid "`AsyncPool.connect` opens the first connection and agrees on the version; the others are opened when they are needed, and opened again when they are lost. `AsyncPool.connect(options, 8, { signal })`, from 1.6.0 on, ends with a `CancelledError` when the `AbortSignal` is aborted."
 msgstr "`AsyncPool.connect` 打开第一个连接并协商版本；其他连接在需要时打开，并在丢失时重新打开。"
 
 #: docs/node/concurrency.md
@@ -2974,6 +3030,10 @@ msgid "`close()` closes the clients taken with `acquire`, and waits for every re
 msgstr "`close()` 关闭用 `acquire` 取得的客户端，并等待每个进行中的请求。"
 
 #: docs/node/concurrency.md
+msgid "`closeNow()`, from 1.6.0 on, does not wait. The requests under way end as they would; those that wait for a connection reject with a `ConfigurationError` and are not sent; those made later, with a `StateError`."
+msgstr ""
+
+#: docs/node/concurrency.md
 msgid "In `Promise.all`, the first request that fails rejects, and the others go on: `Promise.allSettled` tells the outcome of each."
 msgstr "在 `Promise.all` 中，第一个失败的请求会拒绝 promise，其他请求则会继续：`Promise.allSettled` 给出每个请求的结果。"
 
@@ -2998,7 +3058,9 @@ msgid "`setSettings`, `setUnreadableAttributes`, `addCredential`, `removeCredent
 msgstr "`setSettings`、`setUnreadableAttributes`、`addCredential`、`removeCredential`、`addVendor`、`setTrace` 和 `setRequestHook` 立即起作用，不给出 promise，适用于在它们之后取得连接的请求。`settings()` 给出各设置，同样不给出 promise。"
 
 #: docs/node/concurrency.md
-msgid "`AsyncPool.over(transport, version)`, with the same `Transport` as a client ([connecting](1)). It has one connection. The `signal` that `exchange` receives is aborted when nobody waits for the answer any more. An exchange may take 120 seconds, or the `exchangeTimeoutMs` of its call, which `limitNextExchange` is told before it. A `ConfigurationError` that `exchange` throws says that nothing was sent, and the transport stays for the next request."
+#, fuzzy
+#| msgid "`AsyncPool.over(transport, version)`, with the same `Transport` as a client ([connecting](1)). It has one connection. The `signal` that `exchange` receives is aborted when nobody waits for the answer any more. An exchange may take 120 seconds, or the `exchangeTimeoutMs` of its call, which `limitNextExchange` is told before it. A `ConfigurationError` that `exchange` throws says that nothing was sent, and the transport stays for the next request."
+msgid "`AsyncPool.over(transport, version)`, with the same `Transport` as a client ([connecting](1)). It has one connection. The `signal` that `exchange` receives is aborted when nobody waits for the answer any more. An exchange may take what `exchangeTimeoutMs` of the transport (from 1.6.0 on; not given, or 0, 120 seconds; negative, no limit) says, or the `exchangeTimeoutMs` of its call, which `limitNextExchange` is told before it. A `ConfigurationError` that `exchange` throws says that nothing was sent, and the transport stays for the next request."
 msgstr "`AsyncPool.over(transport, version)`，使用与客户端相同的 `Transport`（[连接](1)）。它只有一个连接。当不再有人等待响应时，`exchange` 所得到的 `signal` 会中止。交互可以用 120 秒，或其调用的 `exchangeTimeoutMs`，后者会在交互之前告知 `limitNextExchange`。`exchange` 所抛出的 `ConfigurationError` 表示没有发送任何内容，并为下一个请求保留该传输。"
 
 #: docs/node/concurrency.md
@@ -3022,7 +3084,9 @@ msgid "`await pool.validateRequest(request)` and `await pool.previewRequest(requ
 msgstr "`await pool.validateRequest(request)` 和 `await pool.previewRequest(request)`（自 1.4.0 起）检查和显示请求，不使用连接池的客户端：它们不需要连接，也不发送任何内容。按第一个连接所协商的 KMIP 版本检查请求；在有连接之前，则按 `Options.versions` 中最新的版本（[诊断](1)）。"
 
 #: docs/node/concurrency.md
-msgid "`pool.close()` closes the clients it lent, each after the call it is in, and waits for them. On a closed pool `size`, `idle` and `inUse` throw a `StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is waiting for (a request hook): it is a `StateError`."
+#, fuzzy
+#| msgid "`pool.close()` closes the clients it lent, each after the call it is in, and waits for them. On a closed pool `size`, `idle` and `inUse` throw a `StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is waiting for (a request hook): it is a `StateError`."
+msgid "`pool.close()` closes the clients it lent, each after the call it is in, and waits for them. On a closed pool `size`, `idle` and `inUse` throw a `StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is waiting for (a request hook): it is a `StateError`. `pool.closeNow()`, from 1.6.0 on, does not wait: the calls under way end as they would, and every other rejects with a `StateError`."
 msgstr "`pool.close()` 关闭它所借出的客户端，每个都在其所处的调用之后关闭，并等待它们。在已关闭的连接池上，`size`、`idle` 和 `inUse` 抛出 `StateError`；正在等待客户端的 `get` 以 `StateError` 拒绝。不要在某个调用所等待的函数（请求钩子）内部调用它或 `get`：为 `StateError`。"
 
 #: docs/node/concurrency.md
@@ -3124,6 +3188,10 @@ msgstr "`serve(handler)` 给出 `ServeEnd`：服务器关闭了连接（`CLOSED`
 #: docs/node/server-requests.md
 msgid "`listener.close()` ends the `accept` that waits, and releases the port. The connections accepted before go on: `connection.close()` ends each. Its `serve` fails with a `ConnectionFailure` whose `closedHere` is true: the program closed the connection, it was not lost. A function of the handler may call it for its own connection: it does not wait, and `serve` fails when that function has ended. `listener.closed` and `connection.closed` say whether `close` was called."
 msgstr "`listener.close()` 结束正在等待的 `accept`，并释放端口。之前接受的连接会继续：由 `connection.close()` 结束每一个。其 `serve` 以 `closedHere` 为 true 的 `ConnectionFailure` 失败：连接是由程序关闭的，而不是丢失的。处理程序的函数可以对自己的连接调用它：它不等待，`serve` 在该函数结束之后失败。`listener.closed` 和 `connection.closed` 说明是否已调用 `close`。"
+
+#: docs/node/server-requests.md
+msgid "`incoming.socket`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. It is for a native module: Node.js sets no option of a socket it did not open. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgstr ""
 
 #: docs/node/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeoutMs`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
@@ -3234,7 +3302,13 @@ msgid "The names of the servers accepted: host names or IP addresses. From 1.6.0
 msgstr "所接受的服务器的名称：主机名或 IP 地址。自 1.6.0 起"
 
 #: docs/node/server-requests.md
-msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on"
+msgid "`crlFile`, `crlFiles` (a list), `crlPem`"
+msgstr ""
+
+#: docs/node/server-requests.md
+#, fuzzy
+#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on"
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on"
 msgstr "吊销列表，会在其中查找连接方的证书及其证书链。两者都给出时，每个列表都算数。自 1.6.0 起"
 
 #: docs/node/server-requests.md
@@ -3326,7 +3400,9 @@ msgid "A server may ask a client for the roles to be exchanged (*Set Endpoint Ro
 msgstr "服务器可以要求客户端交换角色（*Set Endpoint Role*），然后通过同一个连接发送其请求。`client.serve(handler)` 会这样做，并给出 `ServeEnd`。它需要直接基于 TLS 的、保持打开的连接：使用 HTTPS、`Connection.PER_REQUEST`，或基于没有 `receive` 和 `reply` 的[程序的传输](1)时，它会在发送任何内容之前为 `ConfigurationError`。对每个请求的等待受客户端超时（30 秒）的限制：要需要多久就等多久，请以负的 `timeoutMs` 连接。"
 
 #: docs/node/server-requests.md
-msgid "`respond(handler, message)` answers one request message (TTLV) and gives `response`, the message to send back, and `role`, the `EndpointRole` that the client has after it: for a program that receives the messages in its own way. A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the response in seconds since 1970 (not given: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (not given: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+#, fuzzy
+#| msgid "`respond(handler, message)` answers one request message (TTLV) and gives `response`, the message to send back, and `role`, the `EndpointRole` that the client has after it: for a program that receives the messages in its own way. A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the response in seconds since 1970 (not given: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (not given: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgid "`respond(handler, message)` answers one request message (TTLV) and gives `response`, the message to send back, and `role`, the `EndpointRole` that the client has after it: for a program that receives the messages in its own way. A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the response in seconds since 1970 (not given: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (not given: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more. `maxMessageItems`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
 msgstr "`respond(handler, message)` 对一条请求消息（TTLV）作出响应，并给出 `response`，即要发回的消息，以及 `role`，即客户端在其后所具有的 `EndpointRole`：用于以自己的方式接收消息的程序。第三个参数 `RespondOptions` 含有 `timeStamp`，即响应的 *Time Stamp*，为自 1970 年起的秒数（没有给出时为当前时间），以及 `maxMessageSize` 和 `maxDepth`，即读取请求时的限制（没有给出时为 16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。请求可以有 262,144 个条目，如果按 `maxMessageSize` 每 64 字节一个计算得出的数更大，则为该数；此调用不会更改它。自 1.6.0 起，响应的字节数最多为请求的 *Maximum Response Size* 所说的数，并且最多为 `maxMessageSize`，如果 64 KiB 更大则为 64 KiB：放不下的内容会以 *Response Too Large* 拒绝。"
 
 #: docs/node/server-requests.md
@@ -3386,7 +3462,9 @@ msgid "**What is an error**: only options that cannot be, before anything is sen
 msgstr "**什么是错误**：只有不可能成立的选项，在发送任何内容之前。不响应的服务器和已停止的运行都是结果：`exit` 说明它如何结束，`problems` 说明原因。"
 
 #: docs/node/probe.md
-msgid "`Options` with the host, TLS, the times, `maxMessageSize`, `maxDepth`, the credentials, `httpsPath`, and in `versions` those to measure. Any other field is refused, by its name: the probe decides it."
+#, fuzzy
+#| msgid "`Options` with the host, TLS, the times, `maxMessageSize`, `maxDepth`, the credentials, `httpsPath`, and in `versions` those to measure. Any other field is refused, by its name: the probe decides it."
+msgid "`Options` with the host, TLS, the times, `maxMessageSize`, `maxDepth`, the credentials, `httpsPath`, `connection` (`Connection.PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` those to measure. Any other field is refused, by its name: the probe decides it."
 msgstr "`Options`，含有主机、TLS、各时间、`maxMessageSize`、`maxDepth`、各凭据、`httpsPath`，并在 `versions` 中含有要实测的版本。其他任何字段都会遭到拒绝，并指明其名称：由探测工具决定它。"
 
 #: docs/node/probe.md
@@ -3574,6 +3652,10 @@ msgid "A product the library does not have is described in a file, a `vendor.yam
 msgstr "库所没有的产品在文件中描述，即采用[库自身的表的格式](1)的 `vendor.yaml`，由 `loadVendor` 为程序的其余部分读取（`loadVendorText` 读取其文本）。从那时起，凡是接受产品名称的地方，库都接受该产品的名称："
 
 #: docs/node/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `problems` of the error. And `validateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr ""
+
+#: docs/node/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `vendorValue(acme, vendorTag(acme, 'RackColor'), 'DarkRed')`. From 1.6.0 on."
 msgstr "产品自有的枚举使用其标签的名称，它的值通过该标签取得，就像 KMIP 的值通过 KMIP 的标签取得一样：`vendorValue(acme, vendorTag(acme, 'RackColor'), 'DarkRed')`。自 1.6.0 起。"
 
@@ -3636,6 +3718,10 @@ msgstr "某个调用失败"
 #: docs/node/diagnostics.md
 msgid "A call ended, well or not: what [metrics](1) are made of"
 msgstr "某个调用结束，无论是否成功：各[指标](1)由它构成"
+
+#: docs/node/diagnostics.md
+msgid "`operation`, `durationUs`, `errorKind`, `resultReason`; `nothingWasSent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent"
+msgstr ""
 
 #: docs/node/diagnostics.md
 msgid "A call waited for a connection of a pool"
@@ -4182,7 +4268,9 @@ msgid "Option (`TransferOptions`)"
 msgstr "选项（`TransferOptions`）"
 
 #: docs/node/transfer.md
-msgid "Only these objects, by their identifier in the source. An empty array moves none"
+#, fuzzy
+#| msgid "Only these objects, by their identifier in the source. An empty array moves none"
+msgid "Only these objects, by their identifier in the source. An empty array moves none, and a note of the report says so"
 msgstr "只有这些对象，按它们在源服务器中的标识符。空的数组不转移任何对象"
 
 #: docs/node/transfer.md

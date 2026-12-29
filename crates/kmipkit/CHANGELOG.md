@@ -13,7 +13,7 @@ and a release gathers those files here, under its version and its date
 
 ## [Unreleased]
 
-## [1.6.0] - 2026-12-29
+## [1.6.0] - 2026-12-30
 
 ### Added
 
@@ -67,6 +67,18 @@ and a release gathers those files here, under its version and its date
 - An enumeration of a vendor's own: its values, under the name of its tag, are read and written by name in
   JSON and XML. `Vendor::value_of` and `Vendor::value_of_named` take the tag of the vendor, as
   `Vendor::value` and `Vendor::value_named` take one of KMIP.
+- A value of an enumeration or a bit of a mask from its name, as a program reads it from its configuration
+  (`"SHA-256"`, or `"SHA_256"`), and whether a version of KMIP has it; in the languages other than Rust, also
+  a tag from its name. In C, `kmip_value_from_name`, `kmip_value_in_version` and `kmip_tag_from_name`.
+- `vendors::check` is documented: it checks the text of the file of a vendor without loading it, as
+  `kmipkit vendor check` does.
+- `spec::value_wire_name` and `spec::values_of`: the name in JSON and XML of a value of the enumeration or the
+  mask that a tag holds, and all of its values, for a tag that is known only when the program runs.
+- `Pool::close_and_wait`, of the synchronous pool and of the one of `aio`: it closes
+  the pool and waits for the calls under way
+  ([concurrency](../../docs/rust/concurrency.md)).
+- `DecodeError::other`: what a transport of the program found wrong in an answer, for
+  the `Error::Framing` it fails with.
 
 ### Changed
 
@@ -138,6 +150,11 @@ and a release gathers those files here, under its version and its date
   shows the byte strings of a vendor's items as how many bytes they have, and hides their passwords, as
   that of a response does ([docs/rust/safety.md](../../docs/rust/safety.md#secrets)).
 - The feature `tokio` needs version 1.47 of the crate `tokio`, or a later 1.x.
+- The name of a value of *PKCS#11 Function* and of *PKCS#11 Return Code*, asked for by its tag, is that of
+  PKCS#11 (`"C_Initialize"`, `"OK"`), and its number is found from it; until now they had none. A message
+  has their number as before ([the values of PKCS#11](../../docs/codegen.md#the-values-of-pkcs11)).
+- A transfer with no object chosen (an empty list, and in Go neither `Everything` nor `Only`) says
+  so in the notes of its report ([moving keys](../../docs/transfer.md)). It moves nothing, as before.
 
 ### Fixed
 

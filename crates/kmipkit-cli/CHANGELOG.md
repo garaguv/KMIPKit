@@ -13,7 +13,7 @@ and a release gathers those files here, under its version and its date
 
 ## [Unreleased]
 
-## [1.6.0] - 2026-12-29
+## [1.6.0] - 2026-12-30
 
 ### Added
 
@@ -168,6 +168,8 @@ and a release gathers those files here, under its version and its date
   `kmipkit policy rotate`, `kmipkit policy migrate` and `kmipkit certificate expiring`) takes an hour at most, or what
   `--time-limit SECONDS` says ([docs/cli/policy.md](../../docs/cli/policy.md#kmipkit-inventory)). If the server has not ended
   its list by then, it is an error; what was listed and not read yet has its error in its line.
+- A transfer with no object chosen (an empty list, and in Go neither `Everything` nor `Only`) says
+  so in the notes of its report ([moving keys](../../docs/transfer.md)). It moves nothing, as before.
 
 ### Fixed
 

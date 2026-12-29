@@ -498,7 +498,9 @@ msgid "The trait with one reading method per tag, named `<short name>_<tag>`."
 msgstr "每个标签有一个读取方法的 trait，方法名为 `<short name>_<tag>`。"
 
 #: docs/vendors.md
-msgid "A program can use a product that KMIPKit does not have, or that may not be published, without waiting for anybody: it reads the same `vendor.yaml`, with the same checks, when it runs. A file that is refused says all that is wrong, each with its line, in the text of one error. The file goes with the program, or the program has its text inside."
+#, fuzzy
+#| msgid "A program can use a product that KMIPKit does not have, or that may not be published, without waiting for anybody: it reads the same `vendor.yaml`, with the same checks, when it runs. A file that is refused says all that is wrong, each with its line, in the text of one error. The file goes with the program, or the program has its text inside."
+msgid "A program can use a product that KMIPKit does not have, or that may not be published, without waiting for anybody: it reads the same `vendor.yaml`, with the same checks, when it runs. A file that is refused says all that is wrong, each with its line, in the text of one error and as values. The file goes with the program, or the program has its text inside."
 msgstr "程序可以使用 KMIPKit 没有的或不能公开的产品，而不必等待任何人：它在运行时读取同样的 `vendor.yaml`，进行同样的检查。遭到拒绝的文件会在一个错误的文本中指出所有错误，每个都带有所在行。文件可以随程序一起提供，也可以把其文本放在程序内部。"
 
 #: docs/vendors.md
@@ -510,11 +512,17 @@ msgid "From its text"
 msgstr "从文本"
 
 #: docs/vendors.md
+msgid "Checked without loading it"
+msgstr ""
+
+#: docs/vendors.md
 msgid "[Rust](1) (feature `profile-files`)"
 msgstr "[Rust](1)（feature `profile-files`）"
 
 #: docs/vendors.md
-msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded ([the versions of the format](1))."
+#, fuzzy
+#| msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded ([the versions of the format](1))."
+msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded ([the versions of the format](1)). Loaded once, it also serves [crypto-agility](2), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`)."
 msgstr "它给出产品的名称，从此库就用该名称识别这个产品，与识别 Cosmian KMS 一样：它在 JSON 和 XML 中的名称、供人阅读的消息文本、版本检查。程序得不到的是常量：它按名称请求编号（`vendor_tag`、`vendor_value`），或自己书写。Rust 程序也可以在自己的代码中用库的类型描述该产品。为 KMIPKit 1.5.0 编写的文件仍可加载（[格式的各个版本](1)）。"
 
 #: docs/vendors.md
@@ -1898,7 +1906,9 @@ msgid "the same, with `version` null"
 msgstr "同上，`version` 为空指针"
 
 #: docs/profiles/format.md
-msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. [docs/profiles.md](1) says more."
+#, fuzzy
+#| msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. [docs/profiles.md](1) says more."
+msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. Loaded once, it also serves [crypto-agility](1), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) says more."
 msgstr "在程序运行期间，已加载的 profile 一直属于库：`find` 和检测能像看到内置 profile 一样看到它。两次加载同一个 profile，得到的是第一个；如果库已有某个产品和版本的 profile，则会拒绝同一产品和版本的另一个，除非两者内容完全相同（加载内置 profile 的文件，得到的是内置的）；一个程序最多加载 256 个 profile 文件。详见 [docs/profiles.md](1)。"
 
 #: docs/probe.md

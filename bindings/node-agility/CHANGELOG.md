@@ -12,7 +12,7 @@ and a release gathers those files here, under its version and its date
 
 ## [Unreleased]
 
-## [1.6.0] - 2026-12-29
+## [1.6.0] - 2026-12-30
 
 ### Added
 
@@ -26,6 +26,32 @@ and a release gathers those files here, under its version and its date
 - `OldKey`, and `oldKeys` in the options of `Guard.reencrypt`: the old keys whose data is
   encrypted again, each with the *Cryptographic Parameters* of its data. The key and the
   parameters that the data says have to be those of one of them.
+- The function that gives each connection of a store, or of a check, may give a client of the program,
+  with its trace, its request hook, its credentials and its transport, as in Rust. In C it is
+  `kmip_agility_connecting_client`. In the other languages the options of a store may also have a
+  trace and a request hook, which were refused.
+- The defaults of a store and of a central server as constants, as in Rust.
+- The logs of crypto-agility go where those of the library go, by the same call of the program, with the
+  target `kmipkit::agility`. Only the environment turned them on before
+  ([the library's logs](../../docs/diagnostics.md#the-librarys-logs)).
+- The file of a vendor or of a server profile that a program loads serves crypto-agility too, in the
+  connection of a store ([your own vendor](../../docs/vendors.md#defining-your-own-vendor)) and where a policy is
+  compared with what a server says it is, whichever of the two is used first. The library of
+  crypto-agility did not know what was loaded into the other. In C the program says it once,
+  `kmip_loaded_also(kmip_agility_loaded)`; and `kmip_agility_vendor_load_file` and `_text` load a vendor
+  into that library alone.
+- A central server inside a program looks for the certificates of its clients in revocation lists
+  (`crl_file`, `crl_files`, `crl_pem`, in the form of each language), takes its authorities from several
+  files (`ca_files`), lets in only those for the names it is given (`server_names`), and limits how many
+  items a message of theirs may have (`max_message_items`). So do Rust and the program
+  `kmipkit-agility-server`
+  ([configuration](../../docs/configuration.md#crypto-agility-a-package-of-its-own)).
+- The report of a KMS, the answer of a program to a check, and what a central server knows of a
+  connection have their JSON: the same document in every language
+  ([its format](../../docs/agility.md#the-reports-as-json)).
+- `Steps`: the tasks of crypto-agility a request at a time, for a program that sends the requests its
+  own way ([a task a request at a time](../../docs/agility.md#a-task-a-request-at-a-time)). Each
+  task has its own, such as the one that rotates a key by its name. It was only in Rust and C.
 
 ### Changed
 
@@ -80,6 +106,9 @@ and a release gathers those files here, under its version and its date
   does not say how many there are (*Located Items*), it is asked for the next ones, with one *Locate* more; if
   it says that there are more and does not give them, or gives the same ones again, that is an error, and nothing is
   rotated ([docs/agility.md](../../docs/agility.md#the-key-in-use-by-its-name)).
+- Breaking: a policy with a recipe whose `rotate_every` is over 106,751 days, some 292 years, is not
+  valid ([recipes](../../docs/agility/policy-format.md#recipes)). It is the longest that every language
+  can hold: with a longer one, Go read the policy and then could not give the recipe.
 - The file of serials of a store and the journal of a central server have the highest serial of
   each key that signed a policy, and only those of the keys trusted now count: once a key is not
   trusted, its serials do not decide which versions of the others are taken, and they count again

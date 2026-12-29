@@ -498,7 +498,9 @@ msgid "The trait with one reading method per tag, named `<short name>_<tag>`."
 msgstr "O trait com um método de leitura por tag, chamado `<short name>_<tag>`."
 
 #: docs/vendors.md
-msgid "A program can use a product that KMIPKit does not have, or that may not be published, without waiting for anybody: it reads the same `vendor.yaml`, with the same checks, when it runs. A file that is refused says all that is wrong, each with its line, in the text of one error. The file goes with the program, or the program has its text inside."
+#, fuzzy
+#| msgid "A program can use a product that KMIPKit does not have, or that may not be published, without waiting for anybody: it reads the same `vendor.yaml`, with the same checks, when it runs. A file that is refused says all that is wrong, each with its line, in the text of one error. The file goes with the program, or the program has its text inside."
+msgid "A program can use a product that KMIPKit does not have, or that may not be published, without waiting for anybody: it reads the same `vendor.yaml`, with the same checks, when it runs. A file that is refused says all that is wrong, each with its line, in the text of one error and as values. The file goes with the program, or the program has its text inside."
 msgstr "Um programa pode usar um produto que o KMIPKit não tem, ou que não pode ser publicado, sem esperar por ninguém: lê o mesmo `vendor.yaml`, com as mesmas verificações, quando é executado. Um arquivo que é recusado diz tudo o que está errado, cada coisa com sua linha, no texto de um só erro. O arquivo acompanha o programa, ou o programa tem seu texto dentro."
 
 #: docs/vendors.md
@@ -510,11 +512,17 @@ msgid "From its text"
 msgstr "De seu texto"
 
 #: docs/vendors.md
+msgid "Checked without loading it"
+msgstr ""
+
+#: docs/vendors.md
 msgid "[Rust](1) (feature `profile-files`)"
 msgstr "[Rust](1) (feature `profile-files`)"
 
 #: docs/vendors.md
-msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded ([the versions of the format](1))."
+#, fuzzy
+#| msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded ([the versions of the format](1))."
+msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded ([the versions of the format](1)). Loaded once, it also serves [crypto-agility](2), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`)."
 msgstr "Dá o nome do produto, e a partir de então a biblioteca conhece o produto por esse nome como conhece o Cosmian KMS: seus nomes em JSON e XML, o texto de uma mensagem para uma pessoa, a verificação da versão. O que o programa não recebe são constantes: pede um número por seu nome (`vendor_tag`, `vendor_value`), ou escreve as suas. Um programa Rust também pode descrever o produto com os tipos da biblioteca, em seu próprio código. Um arquivo escrito para o KMIPKit 1.5.0 continua sendo carregado ([as versões do formato](1))."
 
 #: docs/vendors.md
@@ -1898,7 +1906,9 @@ msgid "the same, with `version` null"
 msgstr "o mesmo, com `version` null"
 
 #: docs/profiles/format.md
-msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. [docs/profiles.md](1) says more."
+#, fuzzy
+#| msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. [docs/profiles.md](1) says more."
+msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. Loaded once, it also serves [crypto-agility](1), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) says more."
 msgstr "Um perfil carregado pertence à biblioteca enquanto o programa está em execução: `find` e a detecção o veem como veem os incorporados. Carregar o mesmo perfil duas vezes dá o primeiro; um perfil de um produto e de uma versão que a biblioteca já tem é recusado a menos que diga exatamente o mesmo (o arquivo de um perfil incorporado, carregado, dá o incorporado); um programa carrega no máximo 256 arquivos de perfis. [docs/profiles.md](1) diz mais."
 
 #: docs/probe.md

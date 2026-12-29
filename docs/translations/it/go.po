@@ -1278,6 +1278,10 @@ msgid "A transport that finds, before it writes anything, that it cannot send (a
 msgstr "Un trasporto che scopre, prima di scrivere qualsiasi cosa, che non può inviare (un messaggio troppo grande per il tunnel, un tunnel che non è ancora attivo) lo dice con `&kmipkit.Error{Kind: kmipkit.StatusConfiguration, Message: why}`, da solo o avvolto in un altro errore. La chiamata dà un errore di quel tipo e il suo `NothingWasSent` è true. Il trasporto non si chiude: lo usa la chiamata successiva. Dalla 1.5.0."
 
 #: docs/go/connecting.md
+msgid "Whatever else `exchange` returns as its error is the kind `StatusConnection` in the call, and the transport is closed. A `*kmipkit.Error` of another kind that a connection fails with is that of the call too, from 1.6.0 on: `StatusTimeout`, `StatusTLS` (the handshake failed, so that nothing was sent), `StatusHTTP` and `StatusInvalidResponse`. A time-out of Go (a `net.Error` whose `Timeout` is true, as `context.DeadlineExceeded`), alone or wrapped, is `StatusTimeout`."
+msgstr ""
+
+#: docs/go/connecting.md
 msgid "`Exchange` runs on the goroutine that called the client, inside the call: [what such a function may do](1)."
 msgstr "`Exchange` si esegue nella goroutine che ha chiamato il client, dentro la chiamata: [cosa può fare una funzione simile](1)."
 
@@ -1734,6 +1738,14 @@ msgid "A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Ty
 msgstr "Un link a un altro oggetto è un *Link* in KMIP 2.0 e 2.1, con un *Link Type*, e nella 3.0 un attributo per ogni tipo di link (*Replacement Object Link*...). `kmipkit.LinkTag(linkType, version)` è il tag del link in una versione, `kmipkit.LinkAttribute(linkType, id, version)` crea l'attributo, e `item.Link()` ne legge uno in entrambe le forme:"
 
 #: docs/go/requests.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `LinkAttributeTo` takes an `ID` (`kmipkit.NameID(\"new-key\")`), and `item.LinkedID()` gives the `ID`, with its kind. From 1.6.0 on."
+msgstr ""
+
+#: docs/go/requests.md
+msgid "`item.ObjectType()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
+msgstr ""
+
+#: docs/go/requests.md
 msgid "Reading one: `Child(tag)` is the first item with the tag directly inside, `Children(tag)` all of them, `Find(tag)` searches the whole tree; each is `nil` (or empty) when there is none, and a method of a `nil` item returns nothing. `Equal(other)` is whether two items are the same, with all that is inside; a *Big Integer* is its bytes, so `01` is not `00 01` (from 1.6.0 on). A path reads in one line:"
 msgstr "Per leggerne uno: `Child(tag)` è il primo item con il tag direttamente dentro, `Children(tag)` tutti, `Find(tag)` cerca nell'intero albero; ognuno è `nil` (o vuoto) quando non ce n'è nessuno, e un metodo di un item `nil` non restituisce nulla. `Equal(other)` è se due item sono uguali, con tutto ciò che contengono; un *Big Integer* sono i suoi byte, quindi `01` non è `00 01` (dalla 1.6.0). Un percorso si legge in una riga:"
 
@@ -1862,6 +1874,10 @@ msgid "**The credentials of the client are not added**: the message has to have 
 msgstr "**Le credenziali del client non si aggiungono**: il messaggio deve avere le proprie, o il server deve conoscere il client dal suo certificato. Il messaggio si invia così com'è, e la risposta non si giudica: un rifiuto del server è una risposta come qualsiasi altra, non un errore. Ciò che è della connessione vale: i suoi limiti di dimensione, i suoi limiti di tempo (`CallOptions.ExchangeTimeout` per questo messaggio), la sua codifica (una connessione in JSON o XML traduce entrambi), aprirla di nuovo quando si è persa, e la traccia. Un messaggio che può essere arrivato al server non si invia mai di nuovo. All'[hook delle richieste](1) lo si mostra, e questo lo lascia andare o lo rifiuta. `AsyncPool.GoExchange` lo fa senza aspettare."
 
 #: docs/go/requests.md
+msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `Extensions` of a response go with it, and nothing else of its `ResponseInfo`. A request that the version cannot say is a `StatusInvalidRequest`, and an item that is not the payload of that operation a `StatusInvalidArgument`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
+msgstr ""
+
+#: docs/go/requests.md
 msgid "A server that does not follow KMIP may answer something the response struct cannot hold, and the call fails with `StatusInvalidResponse`. `SendRaw` sends the request as always and returns the *Response Payload* as an item, unread. Nothing is set apart or rewritten: with `UnreadableAttributesKeep` in the call or the connection, the attributes a typed response would put in `UnreadAttributes` are still where the server put them ([profiles](1)):"
 msgstr "Un server che non segue KMIP può rispondere qualcosa che la struct di risposta non può contenere, e la chiamata dà l'errore `StatusInvalidResponse`. `SendRaw` invia la richiesta come sempre e restituisce il *Response Payload* come un item, senza leggerlo. Nulla si mette da parte né si riscrive: con `UnreadableAttributesKeep` nella chiamata o nella connessione, gli attributi che una risposta tipizzata metterebbe in `UnreadAttributes` sono ancora dove li ha messi il server ([profili](1)):"
 
@@ -1890,7 +1906,13 @@ msgid "Every mask is a type whose bits combine with `|`: `CryptographicUsageMask
 msgstr "Ogni maschera è un tipo i cui bit si combinano con `|`: `CryptographicUsageMaskEncrypt | CryptographicUsageMaskDecrypt`, che si stampa come `Encrypt | Decrypt`."
 
 #: docs/go/requests.md
-msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. `LibraryVersion()` is the version of the native library (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
+msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. The other way round, for a name that a program reads from its configuration, `ValueFromName(TagHashingAlgorithm, \"SHA-256\")` and `TagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `ValueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `tag.InVersion(version)` does of a tag. `tag.WireName()` and `ValueWireName(tag, value)` give the name of JSON and XML; `AllTags()` is every tag, and `ValuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on."
+msgstr ""
+
+#: docs/go/requests.md
+#, fuzzy
+#| msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. `LibraryVersion()` is the version of the native library (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
+msgid "`LibraryVersion()` is the version of the native library (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
 msgstr "A runtime, `ValueName(tag, value)` dà il nome di un valore dell'enumerazione (o di un bit della maschera) che contiene un tag, e `DescribeMask(tag, bits)` quello di ogni bit, entrambi da un numero. `LibraryVersion()` è la versione della libreria nativa (`1.6.0`), `LibraryPath()` (dalla 1.3.0) il suo file, `ABIVersion()` la sua interfaccia binaria (`2`, che deve essere `ABI`), e `ModuleVersion` la versione di questo modulo."
 
 #: docs/go/shortcuts.md
@@ -1942,8 +1964,8 @@ msgid "Every starting call"
 msgstr "Ogni chiamata iniziale"
 
 #: docs/go/shortcuts.md
-msgid "The 24 calls every binding has ([the list](1)). The other operations have no shortcut in Go: their request is written with its fields ([every operation](2))."
-msgstr "Le 24 chiamate che ha ogni binding ([l'elenco](1)). Le altre operazioni in Go non hanno una scorciatoia: la loro richiesta si scrive con i suoi campi ([ogni operazione](2))."
+msgid "The 24 calls every binding has ([the list](1)). Those of the other operations have no options ([below](2))."
+msgstr ""
 
 #: docs/go/shortcuts.md
 msgid "`kmipkit.NewSymmetricKeyRequest(algorithm, length, ...)`; sent at once: `client.CreateSymmetricKey(ctx, algorithm, length, ...)`"
@@ -1960,6 +1982,14 @@ msgstr "`kmipkit.NewDeleteAttributeRequest(id, attribute)`: un `Tag` o un item *
 #: docs/go/shortcuts.md
 msgid "The arguments have the types of the fields they fill: an `ID`, data and signatures as `[]byte`, an attribute, a reason, an object or a wrapping specification as an `*Item` (built with the typed structures: `RevocationReason{...}.Item()`, `SymmetricKey{...}.Item()`, `CryptographicParameters{...}.Item()`; [items](1)), an algorithm as a `CryptographicAlgorithm`, a tag as a `Tag`."
 msgstr "Gli argomenti hanno i tipi dei campi che riempiono: un `ID`, i dati e le firme come `[]byte`, un attributo, un motivo, un oggetto o una specifica di wrapping come un `*Item` (costruito con le strutture tipizzate: `RevocationReason{...}.Item()`, `SymmetricKey{...}.Item()`, `CryptographicParameters{...}.Item()`; [item](1)), un algoritmo come un `CryptographicAlgorithm`, un tag come un `Tag`."
+
+#: docs/go/shortcuts.md
+msgid "From 1.6.0 on there is one for each other operation too, which takes what Rust's takes. It has no options: the other fields are set in the request it returns."
+msgstr ""
+
+#: docs/go/shortcuts.md
+msgid "The *Object Type* of `NewImportRequest` is read from the object, that of `NewCreateSplitKeyRequest` is *Split Key*, and the *Put Function* of `NewPutRequest` is *New*."
+msgstr ""
 
 #: docs/go/shortcuts.md
 msgid "Every refinement"
@@ -2336,6 +2366,14 @@ msgstr "Se è certo che il server non ha ricevuto nulla. False una volta che una
 #: docs/go/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `\"1.4\"`), `Waited` (for a pool whose connections were all in use; in whole milliseconds: 0 if it was less than one, and negative for any other failure), `ItemName` with `KMIPVersion`, or with `Product` and `ProductVersion` (what that version of KMIP or of a vendor's product lacks), `ProductVersions` (those a profile knows, when it is asked for another), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `Missing` and `Unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `TTLVProblem` (a `TTLVProblem`), `TTLVOffset` and `TTLVValue` (what is wrong with the TTLV, at which byte, and the number it is about), `ItemPath` (where a JSON or XML document is wrong), `Problem` (what is wrong with a value, a document or a profile, without where), `Step` (what the wrapping of a key for a cloud was doing), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). `Setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is empty or 0 (`TTLVOffset` is then -1). Nil if the failure has none of them."
 msgstr "Ciò che l'errore sa come valori, un `ErrorValues`, perché un programma non li cerchi nel testo: `RequestedIdentifier` e `AnsweredIdentifier` (una risposta su un altro oggetto; sono interi, e il messaggio ha i primi 128 caratteri di ognuno), `UnreadableAttributes` (i tag degli attributi non letti), `ServerVersions` (quelle che ha offerto il server quando non ce n'è nessuna in comune, come `\"1.4\"`), `Waited` (per un pool le cui connessioni erano tutte in uso; in millisecondi interi: 0 se era meno di uno, e negativo per qualsiasi altro errore), `ItemName` con `KMIPVersion`, o con `Product` e `ProductVersion` (cosa manca a quella versione di KMIP o del prodotto di un produttore), `ProductVersions` (quelle che conosce un profilo, quando gliene si chiede un'altra), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` e `FoundType` (l'item di un messaggio che non è come lo definisce KMIP, la struttura in cui è, e cosa ci si aspettava), `Missing` e `Unexpected` (se a quella struttura manca l'item, o se ce l'ha e non dovrebbe, o più volte di quante ne permette KMIP), `TTLVProblem` (un `TTLVProblem`), `TTLVOffset` e `TTLVValue` (cosa non va nel TTLV, a quale byte, e il numero che riguarda), `ItemPath` (dove un documento JSON o XML non va bene), `Problem` (cosa non va in un valore, un documento o un profilo, senza dove), `Step` (cosa stava facendo il wrapping di una chiave per un cloud), e `ProfileFile`, `ProfileLine`, `ProfileColumn` e `ProfileKey` (dove un profilo non va bene). `Setting` è l'impostazione di TLS che non si può usare, con [una parola uguale in ogni linguaggio](1) (dalla 1.5.0). Ciò che non è dell'errore è vuoto o 0 (`TTLVOffset` è allora -1). Nil se l'errore non ne ha nessuno."
+
+#: docs/go/errors.md
+msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A slice of `LoadProblem`."
+msgstr ""
+
+#: docs/go/errors.md
+msgid "A `*Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `nil` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr ""
 
 #: docs/go/errors.md
 msgid "The message is larger than MaxMessageSize, or an item to send than 4 GiB."
@@ -3826,6 +3864,10 @@ msgid "Reads only the forms the KMIP Profiles define (`TextReadingStrict`)."
 msgstr "Legge solo le forme che definiscono i KMIP Profiles (`TextReadingStrict`)."
 
 #: docs/go/settings.md
+msgid "`settings.Naming(\"Cosmian KMS\")`, of the `Settings` that `client.Settings()` gives, gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr ""
+
+#: docs/go/settings.md
 msgid "What printing shows"
 msgstr "Cosa si mostra quando si stampa"
 
@@ -4246,6 +4288,10 @@ msgid "**`Pool.Close`** closes the pool and the clients it lent, each after the 
 msgstr "**`Pool.Close`** chiude il pool e i client che ha prestato, ognuno dopo la chiamata in cui si trova, che aspetta. Ogni loro chiamata successiva dà l'errore `kmipkit.ErrClosed`, come lo dà un `Acquire` che aspettava, e non si invia nulla."
 
 #: docs/go/concurrency.md
+msgid "**`Pool.CloseNow`**, from 1.6.0 on, does not wait: the calls under way end as they would, and what the pool has is freed then, in another goroutine. Every other call fails with `kmipkit.ErrClosed`. A `Close` after it waits."
+msgstr ""
+
+#: docs/go/concurrency.md
 msgid "**What is changed on a lent client** (`SetSettings`, `SetTrace`, `SetRequestHook`, `AddCredential`...) is that borrower's until `Close`: the next one gets the connection as the pool's `Options` say. The pool itself, which all its goroutines share, has no settings to change once made; a request that needs others says so in its `CallOptions` ([settings](1))."
 msgstr "**Ciò che si cambia in un client prestato** (`SetSettings`, `SetTrace`, `SetRequestHook`, `AddCredential`...) è di chi lo ha in prestito fino a `Close`: il successivo riceve la connessione come dicono le `Options` del pool. Il pool stesso, che condividono tutte le sue goroutine, non ha impostazioni da cambiare una volta creato; una richiesta che ha bisogno di altre lo dice nelle sue `CallOptions` ([impostazioni](1))."
 
@@ -4302,6 +4348,14 @@ msgid "**`Close`** closes the clients taken with `Acquire`, and waits for the re
 msgstr "**`Close`** chiude i client presi con `Acquire`, e aspetta che alle richieste in viaggio si risponda o che diano un errore: più di `Options.Timeout`, che limita ogni lettura e scrittura, dato che una richiesta può aspettare una connessione, impiegare fino al suo `ExchangeTimeout`, ed essere [inviata di nuovo](1). Poi chiude le connessioni e ferma il thread. Una richiesta data dopo `Close` dà l'errore `the asynchronous pool is closed`."
 
 #: docs/go/concurrency.md
+msgid "**`CloseNow`**, from 1.6.0 on, does not wait, and may be called from anywhere. The requests under way end as they would; those that wait for a connection fail with the kind `StatusConfiguration` and are not sent; those given later, with `kmipkit.ErrClosed`."
+msgstr ""
+
+#: docs/go/concurrency.md
+msgid "**`kmipkit.NewAsyncPoolContext(ctx, options, size)`**, from 1.6.0 on, is `NewAsyncPool` until `ctx` ends: then the opening ends too, with an error of kind `StatusCancelled` in which `errors.Is` finds that of `ctx`."
+msgstr ""
+
+#: docs/go/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.Acquire(ctx)` gives an `AsyncClient`. `Close` it to give the connection back. From 1.5.0 on."
 msgstr "Ogni richiesta prende una connessione libera qualsiasi. Per più richieste che devono andare sulla stessa, come una sessione che il server lega alla sua connessione, `pool.Acquire(ctx)` dà un `AsyncClient`. Chiamane il `Close` per restituire la connessione. Dalla 1.5.0."
 
@@ -4334,7 +4388,9 @@ msgid "The pool has one connection. `Exchange` is called for one request at a ti
 msgstr "Il pool ha una sola connessione. `Exchange` si chiama per una richiesta alla volta, in una goroutine propria, quindi può bloccare: le altre goroutine continuano. Non può chiudere il pool, che lo aspetta: lì `Close` è un errore. La slice che riceve si cancella quando ritorna."
 
 #: docs/go/concurrency.md
-msgid "An exchange that is not answered in 120 seconds, or in the `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`. `Exchange` is not interrupted: the transport's `Close` should make it return. What it returns then is dropped. `LimitNextExchange`, if the transport has it, is told that limit before `Exchange`, on the pool's thread."
+#, fuzzy
+#| msgid "An exchange that is not answered in 120 seconds, or in the `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`. `Exchange` is not interrupted: the transport's `Close` should make it return. What it returns then is dropped. `LimitNextExchange`, if the transport has it, is told that limit before `Exchange`, on the pool's thread."
+msgid "An exchange that is not answered in the time that `ExchangeTimeout() time.Duration` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit) says, or in the `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`. `Exchange` is not interrupted: the transport's `Close` should make it return. What it returns then is dropped. `LimitNextExchange`, if the transport has it, is told that limit before `Exchange`, on the pool's thread."
 msgstr "Uno scambio che non riceve risposta in 120 secondi, o nell'`ExchangeTimeout` delle sue `CallOptions`, dà l'errore `StatusTimeout`. `Exchange` non si interrompe: il `Close` del trasporto dovrebbe farlo ritornare. Ciò che restituisce allora si scarta. A `LimitNextExchange`, se il trasporto lo ha, si comunica quel limite prima di `Exchange`, nel thread del pool."
 
 #: docs/go/concurrency.md
@@ -4550,6 +4606,10 @@ msgid "`Incoming` fails as `Accept` does, but for the handshake. `Close` of an `
 msgstr "`Incoming` dà gli stessi errori di `Accept`, tranne quelli dell'handshake. Il `Close` di un `*Incoming` di cui non si è fatto l'handshake ne chiude la connessione, e `Closed()` dice se l'handshake non si può più fare."
 
 #: docs/go/server-requests.md
+msgid "`incoming.Fd()`, from 1.6.0 on, is the number of its socket, for `syscall.SetsockoptInt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgstr ""
+
+#: docs/go/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.ReadExactly(n)` gives the program the next bytes of the connection, as many as it asks for and none beyond."
 msgstr "Un bilanciatore che lascia passare il TLS può dire chi si è connesso, in un header che invia prima dell'handshake TLS (il protocollo PROXY). La libreria non legge quell'header. Dalla 1.5.0, `incoming.ReadExactly(n)` dà al programma i byte successivi della connessione, tanti quanti ne chiede e nessuno oltre."
 
@@ -4582,7 +4642,9 @@ msgid "For a program that carries the messages itself, `kmipkit.Respond(handler,
 msgstr "Per un programma che trasporta da sé i messaggi, `kmipkit.Respond(handler, request)` trasforma un messaggio di richiesta, in TTLV, nel suo messaggio di risposta, senza toccare una connessione:"
 
 #: docs/go/server-requests.md
-msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `MaxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `MaxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+#, fuzzy
+#| msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `MaxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `MaxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `MaxMessageSize` if that is more. `MaxMessageItems`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `MaxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
 msgstr "`kmipkit.RespondWith` prende anche delle `*kmipkit.RespondOptions`: `TimeStamp`, il *Time Stamp* della risposta (zero: adesso), e `MaxMessageSize` e `MaxDepth`, i limiti con cui si legge la richiesta (0: 16 MiB e 64 livelli). A una richiesta che li supera si risponde *Invalid Message*. La richiesta può avere 262,144 item, o uno per ogni 64 byte di `MaxMessageSize` se sono di più, il che questa chiamata non cambia. Dalla 1.6.0 la risposta ha al massimo i byte che dice la *Maximum Response Size* della richiesta, e al massimo `MaxMessageSize`, o 64 KiB se sono di più: ciò che non ci sta si rifiuta con *Response Too Large*."
 
 #: docs/go/server-requests.md
@@ -4646,7 +4708,9 @@ msgid "Zero value"
 msgstr "Valore zero"
 
 #: docs/go/probe.md
-msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
+#, fuzzy
+#| msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
+msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, `Connection` (`ConnectionPerRequest`, from 1.6.0 on, for a server that closes the connection after its answer), and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
 msgstr "`Options` con `Host`, i campi di TLS, le attese (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` e `Credentials`, `HTTPSPath`, e in `Versions` le versioni da misurare. Tutto il resto lo decide la sonda stessa: qualsiasi altro campo impostato si rifiuta, con il suo nome."
 
 #: docs/go/probe.md
@@ -4846,6 +4910,10 @@ msgid "The names in JSON and XML, the text for a person and the check of the pro
 msgstr "I nomi in JSON e XML, il testo per una persona e il controllo della versione del prodotto sono allora quelli di qualsiasi altro prodotto. Lo stesso file caricato di nuovo non cambia nulla. Uno che non è nel formato si rifiuta con tutto ciò che non va, ogni cosa con la sua riga e cosa deve essere, nel testo di un solo errore (`kmipkit vendor check` dice lo stesso [prima che lo faccia un programma](1)); si rifiuta anche uno che dice qualcosa di diverso dalle tabelle che la libreria ha di quel prodotto: un errore di tipo `StatusInvalidArgument`. Gli attributi del produttore del file si controllano e non si conservano: non hanno bisogno di una tabella ([per produttore e nome](2)). Dalla 1.5.0; un file di allora, senza `format`, si carica ancora."
 
 #: docs/go/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `Problems` of the error. And `ValidateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr ""
+
+#: docs/go/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperation` and `AsyncPool.GoOperation`). What comes back is the *Response Payload* as the server sent it:"
 msgstr "Un'operazione che KMIP non definisce, il cui numero va da `0x80000000` a `0x8FFFFFFF`, si chiede con il suo numero e i campi del suo *Request Payload*, con `Client.SendOperation` (o `AsyncPool.SendOperation` e `AsyncPool.GoOperation`). Ciò che torna è il *Response Payload* come l'ha inviato il server:"
 
@@ -4936,6 +5004,10 @@ msgstr "`Message`; `Elapsed`, quanto ha impiegato il server."
 #: docs/go/diagnostics.md
 msgid "A request is sent again ([what is](1)), or connecting is tried again (`ConnectRetry`)."
 msgstr "Si invia di nuovo una richiesta ([quali](1)), o si prova di nuovo a connettersi (`ConnectRetry`)."
+
+#: docs/go/diagnostics.md
+msgid "`Operation`, `Duration`, `ErrorKind`, `ResultReason`; `NothingWasSent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent."
+msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "An event of a newer native library that this package does not know has a `Kind` of its own number; its `Text` still says what."
@@ -5234,12 +5306,12 @@ msgid "`Transfer` takes a client of each server, a name for the source that you 
 msgstr "`Transfer` prende un client di ogni server, un nome per l'origine che scegli e conservi, il file del journal e le opzioni, e dà un rapporto:"
 
 #: docs/go/transfer.md
-msgid "All the client can see. An error with `Only`"
-msgstr "Tutto ciò che può vedere il client. Un errore con `Only`"
+msgid "All the client can see, which in the other languages is what a transfer does if nothing says what. An error with `Only`"
+msgstr ""
 
 #: docs/go/transfer.md
-msgid "Only these objects, by their identifier in the source"
-msgstr "Solo questi oggetti, con il loro identificatore nell'origine"
+msgid "Only these objects, by their identifier in the source. With neither of the two nothing is moved, and a note of the report says so (from 1.6.0 on)"
+msgstr ""
 
 #: docs/go/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way: a `TextID`. An empty text is refused, and is not \"no key\""

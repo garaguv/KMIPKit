@@ -120,7 +120,7 @@ core's `kmip_log_set`, which does not reach them. `kmip_agility_log_level()` is 
 level they are at.
 
 The files of vendors and of server profiles that a program loads into the core serve a store too, once the
-program has joined the two, from 1.6.0 on. The other languages do it alone:
+program has joined the two, from 1.6.0 on. The other languages do it by themselves:
 
 ```c
 kmip_loaded_also(kmip_agility_loaded);

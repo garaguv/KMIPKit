@@ -11,7 +11,7 @@ and a release gathers those files here, under its version and its date
 
 ## [Unreleased]
 
-## [1.6.0] - 2026-12-29
+## [1.6.0] - 2026-12-30
 
 ### Added
 
@@ -65,9 +65,62 @@ and a release gathers those files here, under its version and its date
   *Subject Alternative Name* of its certificate, as RFC 9525 asks, and a certificate without a host name there
   is a `TlsError` that says so. Without it, as before, the *Common Name* of such a certificate counts
   ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
+- The logs of crypto-agility go where those of the library go, by the same call of the program, with the
+  target `kmipkit::agility`. Only the environment turned them on before
+  ([the library's logs](../../docs/diagnostics.md#the-librarys-logs)).
+- A value of an enumeration or a bit of a mask from its name, as a program reads it from its configuration
+  (`"SHA-256"`, or `"SHA_256"`), and whether a version of KMIP has it; in the languages other than Rust, also
+  a tag from its name. In C, `kmip_value_from_name`, `kmip_value_in_version` and `kmip_tag_from_name`.
+- The payload of any request or response as an item, and an item as the typed request or response, in the
+  version of KMIP of the message: for a message that the program writes itself, what a request hook
+  sees, and a transport of the program that answers
+  ([Java](../../docs/java/requests.md#the-payload-as-an-item), and the same page of each language). In C,
+  `kmip_request_to_item`, `kmip_request_from_item` with `kmip_owner_free`, `kmip_response_to_item` and
+  `kmip_response_from_item`.
+- An error of the server says how the request it refused was written, as values: the operation, the encoding,
+  the settings in use and the profile. In C, `kmip_error_sent`.
+- The naming of JSON and XML that a client uses, from its settings, for an item or a listener that should do the
+  same. In C, `kmip_settings_naming`.
+- All that is wrong in the file of a vendor that is refused, one by one, as values: the line, the column,
+  the key and what it is. And checking the text of such a file without loading it, as
+  `kmipkit vendor check` does ([your own vendor](../../docs/vendors.md#defining-your-own-vendor)). In C,
+  `kmip_error_problem_count`, `kmip_error_problem_at` and `kmip_vendor_validate`.
+- The name in JSON and XML of a tag, and of a value of an enumeration or a bit of a mask (`"SymmetricKey"`);
+  and all the tags of KMIP, and all the values that a tag may have, as a list
+  ([Java](../../docs/java/requests.md), and the same page of each language). In C, `kmip_tag_wire_name`,
+  `kmip_value_wire_name`, `kmip_tag_count`, `kmip_tag_at`, `kmip_value_count` and `kmip_value_at`.
+- A pool, asynchronous or not, can also be closed without waiting for the calls under
+  way: `closeNow`, as each language writes it. They end as they would, and those that
+  wait for a connection are not sent ([what each language
+  has](../../docs/languages.md#notes)).
+- The opening of an asynchronous pool can be ended: with the token of `OpenAsync` in C#,
+  by cancelling the task of `AsyncPool.connect` in Python, with the context of
+  `NewAsyncPoolContext` in Go and with a `signal` in Node.js.
+- The options of the connection of a probe may ask for a connection for each request,
+  for a server that closes it after its answer ([probe](../../docs/probe.md)).
+- `respond` takes the largest number of items that the request may have, as a
+  listener does. In C it is `kmip_respond_within`.
+- The socket of a connection that came in to a listener, before its TLS handshake, for
+  an option that the listener has no setting for
+  ([what each language has](../../docs/languages.md#notes)).
+- The trace says of a cancelled call whether it is certain that nothing of it was sent
+  ([diagnostics](../../docs/diagnostics.md)).
+- An asynchronous transport of the program can say how long an exchange may take
+  when its call does not. It was always 120 seconds, which is still the default
+  ([time limits](../../docs/configuration.md#timeouts)).
+- Revocation lists from several files, each read again for each connection: `crl_files`, in the form of each
+  language, beside `crl_file`, in the options of a client, of a pool and of a listener. Rust had it
+  ([revoked certificates](../../docs/tls-recipes.md#revoked-certificates)).
+- A link of KMIP 3.0 to the *Name* of an object: it is made from an identifier of any kind, and read with
+  its kind. Before, one to a name was read as if it were to an identifier
+  ([what each language has](../../docs/languages.md)).
+- The *Object Type* of an item that is a managed object, read from its tag, as Rust, C and C++
+  have it: `objectType`, as each language writes it.
 
 ### Changed
 
+- Breaking: the probe refuses fields for the header (`header_fields`, in the form of each language)
+  in its connection, as it does every other setting that is not for it. They were ignored.
 - Breaking: `item.equals` compares the tag, the type and the value of each item, as the other languages
   do, and not what TTLV writes. A *Big Integer* is its bytes: one made of `01` is not equal to the one
   read, `00 00 00 00 00 00 00 01`. To compare as before, compare `encode()`.
@@ -110,6 +163,12 @@ and a release gathers those files here, under its version and its date
 - Breaking: a message that the program encoded itself is refused, and not sent, if the call has an option for an
   answer that the library reads: `Match`, which compares its identifier, or `Keep`, which keeps the attributes that
   cannot be read. They were ignored. `Off` and `Fail` are taken, since that is what happens anyway.
+- Breaking: a call over a transport of the program fails with the kind of the library's error
+  that the transport throws, if it is one that a connection fails with: a time-out, TLS, HTTP,
+  or an answer that is not KMIP. If it throws the time-out of the platform (`TimeoutError`,
+  `SocketTimeoutException`...), the kind is a time-out, as in Rust. It was a lost connection
+  whatever the transport threw, and any other error still is
+  ([upgrading](../../docs/upgrading-to-1.6.0.md#in-every-language)).
 - A file of a vendor that is refused says all that is wrong, and not only the first thing, each with its
   line, what it must be and an example.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as
@@ -126,6 +185,12 @@ and a release gathers those files here, under its version and its date
 - The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, since
   the server chooses its number: a backend keeps a series for each value. The span still has the
   number ([docs/telemetry.md](../../docs/telemetry.md#names)).
+- The name of a value of *PKCS#11 Function* and of *PKCS#11 Return Code*, asked for by its tag, is that of
+  PKCS#11 (`"C_Initialize"`, `"OK"`), and its number is found from it; until now they had none. A message
+  has their number as before ([the values of PKCS#11](../../docs/codegen.md#the-values-of-pkcs11)).
+- A transfer with no object chosen (an empty list, and in Go neither `Everything` nor `Only`) says
+  so in the notes of its report ([moving keys](../../docs/transfer.md)). It moves nothing, as before.
+- The settings of TLS can be checked without a host, as in the other languages.
 
 ### Fixed
 
@@ -231,6 +296,12 @@ and a release gathers those files here, under its version and its date
   itself with *Operation Not Supported*, and the others of its batch are answered as they went. The whole
   message was answered with one *General Failure*, even if some had been performed. The same happened if the
   answer to one could not be written.
+- The settings of a client that was told to keep nothing of an answer that cannot be read say
+  `keepUnreadAnswer: 0`, and can be given back. They said -1, which was refused.
+- A `Retry` of no attempts whose other fields are given with their defaults is accepted, as in the other
+  languages. It was refused.
+- An empty list of extensions given to a request of a batch that was sent already is refused, as one that
+  is not empty is.
 
 ## [1.5.1] - 2026-12-28
 
