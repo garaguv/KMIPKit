@@ -2923,7 +2923,7 @@ msgstr "Este ticket dura dez minutos ou 100 requisições, o que vier primeiro. 
 
 #: docs/rust/operations/login.md
 msgid "*Lease Time*: how long the ticket should last."
-msgstr "*Lease Time*: quanto o ticket deve durar."
+msgstr "*Lease Time*: quanto o ticket deveria durar."
 
 #: docs/rust/operations/login.md
 msgid "*Request Count*: how many requests may be made with the ticket."
@@ -3043,7 +3043,7 @@ msgstr "`client.set_endpoint_role(EndpointRole::Server)` envia só a requisiçã
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "**Required.** *Endpoint Role* the receiver should take."
-msgstr "**Obrigatório.** O *Endpoint Role* que quem recebe deve assumir."
+msgstr "**Obrigatório.** O *Endpoint Role* que quem recebe deveria assumir."
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "*Endpoint Role* the receiver took."
@@ -3267,7 +3267,7 @@ msgstr "**Obrigatório.** *Interop Identifier*: o nome do caso de teste."
 
 #: docs/rust/operations/interop.md
 msgid "**The server refuses it**: that is how it should be outside a test."
-msgstr "**O servidor a recusa**: é como deve ser fora de um teste."
+msgstr "**O servidor a recusa**: é como deveria ser fora de um teste."
 
 #: docs/rust/operations/interop.md
 msgid "[Query](1), [Log](2)."
@@ -4891,7 +4891,7 @@ msgstr "`session` continua sem o ticket: pode ser usada de novo, ou fazer login 
 
 #: docs/c/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `KMIP_TAG_LEASE_TIME`."
-msgstr "*Lease Time*: quanto o ticket deve durar. Um item com a tag `KMIP_TAG_LEASE_TIME`."
+msgstr "*Lease Time*: quanto o ticket deveria durar. Um item com a tag `KMIP_TAG_LEASE_TIME`."
 
 #: docs/c/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `KMIP_TAG_USAGE_LIMITS`."
@@ -4959,7 +4959,7 @@ msgstr "Dá ao servidor uma conexão própria para enviar suas novidades, para q
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "**Required.** *Endpoint Role* the receiver should take. Values of `EndpointRole`."
-msgstr "**Obrigatório.** O *Endpoint Role* que quem recebe deve assumir. Valores de `EndpointRole`."
+msgstr "**Obrigatório.** O *Endpoint Role* que quem recebe deveria assumir. Valores de `EndpointRole`."
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "*Endpoint Role* the receiver took. Values of `EndpointRole`."
@@ -6327,7 +6327,7 @@ msgstr "`worker` deixa de enviar o ticket antes que ele termine: o cliente pode 
 
 #: docs/java/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `Tag.LEASE_TIME`."
-msgstr "*Lease Time*: quanto o ticket deve durar. Um item com a tag `Tag.LEASE_TIME`."
+msgstr "*Lease Time*: quanto o ticket deveria durar. Um item com a tag `Tag.LEASE_TIME`."
 
 #: docs/java/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `Tag.USAGE_LIMITS`."
@@ -7159,7 +7159,7 @@ msgstr "Login (C#)"
 
 #: docs/csharp/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `Tag.LeaseTime`."
-msgstr "*Lease Time*: quanto o ticket deve durar. Um item com a tag `Tag.LeaseTime`."
+msgstr "*Lease Time*: quanto o ticket deveria durar. Um item com a tag `Tag.LeaseTime`."
 
 #: docs/csharp/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `Tag.UsageLimits`."
@@ -8119,7 +8119,7 @@ msgstr "Pedir um ticket de sessão limitado (300 segundos, 100 requisições) e 
 
 #: docs/cpp/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `Tag::LeaseTime`."
-msgstr "*Lease Time*: quanto o ticket deve durar. Um item com a tag `Tag::LeaseTime`."
+msgstr "*Lease Time*: quanto o ticket deveria durar. Um item com a tag `Tag::LeaseTime`."
 
 #: docs/cpp/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `Tag::UsageLimits`."
@@ -10571,7 +10571,7 @@ msgstr "`worker` pode ser usado de novo depois disso, sem o ticket."
 
 #: docs/go/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `TagLeaseTime`."
-msgstr "*Lease Time*: quanto o ticket deve durar. Um item com a tag `TagLeaseTime`."
+msgstr "*Lease Time*: quanto o ticket deveria durar. Um item com a tag `TagLeaseTime`."
 
 #: docs/go/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `TagUsageLimits`."

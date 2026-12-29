@@ -3803,7 +3803,7 @@ msgstr "Quanto `pool.get()` espera quando todas as conexões estão em uso, ante
 
 #: docs/configuration.md
 msgid "A request should fail instead of queueing behind the others."
-msgstr "Uma requisição deve falhar em vez de entrar na fila atrás das outras."
+msgstr "Uma requisição deveria falhar em vez de entrar na fila atrás das outras."
 
 #: docs/configuration.md
 msgid "One call can have its own `exchange_timeout`, instead of the connection's: `Call::timeout` and `Batch::timeout` in Rust, `exchange_timeout_ms` of `kmip_call` in C, `Call.exchangeTimeout` in Java, `Call.WithExchangeTimeout` in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Python, `CallOptions.ExchangeTimeout` in Go and `exchangeTimeoutMs` of the `call` in Node.js. For a health check that must end in two seconds on a client whose other calls may take minutes, or for one slow operation. A transport of the program's own limits one exchange only if it can (`limit_next_exchange`, with the case of each language): over another, a call that asks for it fails before it is sent. An asynchronous transport needs nothing: the client ends an exchange over it after the time of the call, or after 120 seconds."
@@ -4819,7 +4819,7 @@ msgstr "Com que frequência o armazenamento lê de novo sua fonte."
 
 #: docs/configuration.md
 msgid "Policies should come into force by themselves."
-msgstr "As políticas devem entrar em vigor sozinhas."
+msgstr "As políticas deveriam entrar em vigor sozinhas."
 
 #: docs/configuration.md
 msgid "Rules no policy from outside can lower."
@@ -7379,7 +7379,7 @@ msgstr "A chave que empacota as outras"
 
 #: docs/transfer.md
 msgid "No key has to be in clear between the two servers if both have the same AES key to wrap with: the source wraps each object with it (AES Key Wrap with Padding, RFC 5649) and the target unwraps it."
-msgstr "Nenhuma chave tem que estar em claro entre os dois servidores se ambos têm a mesma chave AES para empacotar: a origem empacota cada objeto com ela (AES Key Wrap with Padding, RFC 5649) e o destino o desempacota."
+msgstr "Nenhuma chave precisa estar em claro entre os dois servidores se ambos têm a mesma chave AES para empacotar: a origem empacota cada objeto com ela (AES Key Wrap with Padding, RFC 5649) e o destino o desempacota."
 
 #: docs/transfer.md
 msgid "In the source"
@@ -7955,7 +7955,7 @@ msgstr "Lê o novo, e o compara: o mesmo sujeito, pelo menos os mesmos nomes alt
 
 #: docs/certificates.md
 msgid "It activates it if the server did not, and it does not have to wait (`offset`)."
-msgstr "Ativa-o se o servidor não o fez, e se não tem que esperar (`offset`)."
+msgstr "Ativa-o se o servidor não o fez, e se ele não precisa esperar (`offset`)."
 
 #: docs/certificates.md
 msgid "It writes the links KMIP gives a replacement (*Replacement Object Link*, *Replaced Object Link*) if the server did not, and moves the names of the old one to it, so that a program that looks for the certificate by name finds the new one."
@@ -11923,7 +11923,7 @@ msgstr "Olhe o plano de uma importação antes de aplicá-lo: se a configuraçã
 
 #: docs/terraform.md
 msgid "Destroying a resource, or replacing it, revokes the object if it is *Active* (Deactivate in KMIP 3.0) and destroys it on the server. KMIP has no way back. A server may deny it over KMIP 3.0 and allow it over 2.1, as Utimaco ESKM 8.54.9 does: the object and the state stay as they were, and with `kmip_version = \"2.1\"` in the provider it is destroyed. The plan warns with the identifier of each object, and there are three ways not to:"
-msgstr "Destruir um recurso, ou substituí-lo, revoga o objeto se está *Active* (Deactivate no KMIP 3.0) e o destrói no servidor. O KMIP não tem volta. Um servidor pode negá-lo sobre KMIP 3.0 e permiti-lo sobre 2.1, como faz o Utimaco ESKM 8.54.9: o objeto e o estado ficam como estavam, e com `kmip_version = \"2.1\"` no provider ele é destruído. O plano avisa com o identificador de cada objeto, e há três maneiras de não fazê-lo:"
+msgstr "Destruir um recurso, ou substituí-lo, revoga o objeto se está *Active* (Deactivate no KMIP 3.0) e o destrói no servidor. O KMIP não tem volta. Um servidor pode negá-lo sobre KMIP 3.0 e permiti-lo sobre 2.1, como faz o Utimaco ESKM 8.54.9: o objeto e o estado ficam como estavam, e com `kmip_version = \"2.1\"` no provider ele é destruído. O plano avisa com o identificador de cada objeto, e há três maneiras de não destruí-lo:"
 
 #: docs/terraform.md
 msgid "Terraform refuses the whole plan."
