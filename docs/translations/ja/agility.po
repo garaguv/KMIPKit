@@ -4727,7 +4727,7 @@ msgstr "古い鍵から名前を外し、新しい鍵に与えます。"
 
 #: docs/agility.md
 msgid "**The old key has the data: do not destroy it** while anything is under it. The migration does not touch the data, nor destroys, revokes or deactivates the old key."
-msgstr "**データは古い鍵の下にあります**。何かがその下にある間は、**古い鍵を破棄しないでください**。移行はデータに触れず、古い鍵を破棄も、失効も、非アクティブ化もしません。"
+msgstr "**データは古い鍵の下にあります。** 何かがその下にある間は、古い鍵を破棄しないでください。移行はデータに触れず、古い鍵を破棄も、失効も、非アクティブ化もしません。"
 
 #: docs/agility.md
 msgid "If the key is what the recipe says already, nothing is done. Of a pair, both keys are looked at, and both are replaced: each has to lead to the other by its link. An object of another type, or a key whose mark names another recipe in force, is refused."
@@ -4791,7 +4791,7 @@ msgstr "**名前を削除しないサーバー。** *Delete Attribute* で古い
 
 #: docs/agility.md
 msgid "**The old key is left *Active***, without the name. What it encrypted needs it. Nothing is destroyed, revoked or deactivated."
-msgstr "**古い鍵は**、名前なしで ***Active* のまま残ります**。暗号化したものには、その鍵が必要です。何も破棄、失効、非アクティブ化されません。"
+msgstr "**古い鍵は、名前なしで *Active* のまま残ります。** 暗号化したものには、その鍵が必要です。何も破棄、失効、非アクティブ化されません。"
 
 #: docs/agility.md
 msgid "**Migrate from one place**, as with a rotation. Two programs at once do not lose the key, but one of them is told to stop, or both: then the old key is still in use, and the next call says which keys there are."
@@ -5599,7 +5599,7 @@ msgstr "規則は、**リクエストのペイロードのどこでも** フィ�
 
 #: docs/agility/policy-format.md
 msgid "**The algorithm of the key that wraps another is not that of the key.** A *Register* or an *Import* of a wrapped key may say, in its *Key Wrapping Data*, the *Cryptographic Algorithm* of the key that wraps it. A rule with `operations` or `object_types` judges the key itself and does not look at that one, and neither does any rule's `when`, nor a `fill`. A rule with neither is about all that the request says, and does look at it: to refuse what is wrapped with 3DES, deny 3DES in a rule without `operations`. Up to 1.1.0 of the crate, the C library and the Go module, and up to 1.2.0 of the other packages, every rule looked at it. The rest of the *Key Wrapping Data* (its *Block Cipher Mode*, its *Padding Method*) is looked at by every rule, as any field."
-msgstr ""
+msgstr "**別の鍵をラップする鍵のアルゴリズムは、鍵自体のアルゴリズムではありません。** ラップされた鍵の *Register* または *Import* の *Key Wrapping Data* には、ラップする鍵の *Cryptographic Algorithm* が書かれていることがあります。`operations` または `object_types` を持つ規則は、鍵自体を判定し、それは見ません。どの規則の `when` も、`fill` も同じです。どちらも持たない規則は、リクエストが示すすべてについてのもので、それも見ます。3DES でラップされたものを拒否するには、`operations` のない規則で 3DES を拒否してください。クレート、C ライブラリ、Go モジュールの 1.1.0 までと、ほかのパッケージの 1.2.0 までは、すべての規則がこれを見ていました。*Key Wrapping Data* の残り（*Block Cipher Mode*、*Padding Method*）は、ほかのフィールドと同じように、すべての規則が見ます。"
 
 #: docs/agility/policy-format.md
 msgid "A value that may be a secret (a *Password*, any bytes) is compared all the same, and what a rule says of it has `(hidden)` in its place."
@@ -5663,1727 +5663,1727 @@ msgstr "**`deny`: どの値も、これらのどれかであってはなりま�
 
 #: docs/agility/policy-format.md
 msgid "**`warn`: a value that is one of these is reported, and sent.** For what is being retired and still has to work."
-msgstr ""
+msgstr "**`warn`: これらのどれかである値は、報告され、送信されます。** 廃止する途中で、まだ機能しなければならないもののためです。"
 
 #: docs/agility/policy-format.md
 msgid "**`require: true`: the field must be in the request.**"
-msgstr ""
+msgstr "**`require: true`: フィールドがリクエストになければなりません。**"
 
 #: docs/agility/policy-format.md
 msgid "*Re-key*, *Re-key Key Pair* and *Re-certify* copy the attributes of what they replace, and the request does not repeat them. So `require` on an attribute does not refuse those three, unless the rule names them in its `operations`. `allow` and `deny` do look at what they ask for."
-msgstr ""
+msgstr "*Re-key*、*Re-key Key Pair*、*Re-certify* は、置き換えるものの属性をコピーし、リクエストでは繰り返しません。そのため、属性についての `require` は、規則が `operations` でその 3 つを挙げていない限り、それらを拒否しません。`allow` と `deny` は、それらが求めるものを見ます。"
 
 #: docs/agility/policy-format.md
 msgid "**`fill`: if the request does not have the field, it is added**, with the value given, written as in a recipe. It is added only to requests that make an object (*Create*, *Create Key Pair*, *Register*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Import*), to their attributes (*Attributes*, or the *Common Attributes* of a key pair; a rule whose `object_types` names only `Private Key` or only `Public Key` fills that key's own attributes in, if the request has them); a request without attributes gets nothing. A *Locate* has attributes too, but they are what it searches for: a field added there would narrow the search without the program knowing. A value the request's KMIP version does not have (`ML-KEM-768` is of 3.0) is not added to a request of another version. A rule never changes a value the program wrote: it only adds what the program left out, and the program is told (in the log, and to the function it gives, [`on_finding`](1)). A *Name* cannot be filled in: names are unique. Nor can what the server sets (*State*, *Initial Date*, *Digest*...), nor an empty list. If the mark of the policies goes in the *Description*, a key made by recipe has one already, and a `fill` of it adds nothing."
-msgstr ""
+msgstr "**`fill`: リクエストにそのフィールドがなければ、追加されます**。値はレシピと同じように書きます。追加するのは、オブジェクトを作るリクエスト（*Create*、*Create Key Pair*、*Register*、*Derive Key*、*Re-key*、*Re-key Key Pair*、*Import*）の属性だけです（*Attributes*、または鍵ペアの *Common Attributes*。`object_types` に `Private Key` だけ、または `Public Key` だけを挙げた規則は、リクエストにあれば、その鍵自身の属性を補います）。属性のないリクエストには何も加えません。*Locate* にも属性がありますが、それは検索条件です。そこにフィールドを追加すると、プログラムが知らないうちに検索範囲が狭まってしまいます。リクエストの KMIP バージョンにない値（`ML-KEM-768` は 3.0 のもの）は、別のバージョンのリクエストには追加されません。規則が、プログラムの書いた値を変えることは決してありません。プログラムが省いたものを追加するだけで、プログラムにはそれが伝えられます（ログと、渡した関数 [`on_finding`](1) で）。名前は一意なので、*Name* は補えません。サーバーが設定するもの（*State*、*Initial Date*、*Digest* など）と、空の一覧も補えません。ポリシーのマークを *Description* に入れる場合、レシピで作られた鍵にはすでにそれがあるので、その `fill` は何も加えません。"
 
 #: docs/agility/policy-format.md
 msgid "The values"
-msgstr ""
+msgstr "値"
 
 #: docs/agility/policy-format.md
 msgid "`allow`, `deny` and `warn` take values of the field's type:"
-msgstr ""
+msgstr "`allow`、`deny`、`warn` は、フィールドの型の値を受け取ります。"
 
 #: docs/agility/policy-format.md
 msgid "The field holds"
-msgstr ""
+msgstr "フィールドが保持するもの"
 
 #: docs/agility/policy-format.md
 msgid "one name, or a list"
-msgstr ""
+msgstr "1 つの名前、または一覧"
 
 #: docs/agility/policy-format.md
 msgid "one number, a list, or a range"
-msgstr ""
+msgstr "1 つの数値、一覧、または範囲"
 
 #: docs/agility/policy-format.md
 msgid "one text, or a list; `*` stands for any text"
-msgstr ""
+msgstr "1 つのテキスト、または一覧。`*` は任意のテキストを表す"
 
 #: docs/agility/policy-format.md
 msgid "the identifier of an object (*Unique Identifier*, *Public Key Link*)"
-msgstr ""
+msgstr "オブジェクトの識別子（*Unique Identifier*、*Public Key Link*）"
 
 #: docs/agility/policy-format.md
 msgid "a text, as above, or the name of a value of the *Unique Identifier* enumeration"
-msgstr ""
+msgstr "上と同じテキスト、または *Unique Identifier* の列挙型の値の名前"
 
 #: docs/agility/policy-format.md
 msgid "an attribute (*Attribute Reference*)"
-msgstr ""
+msgstr "属性（*Attribute Reference*）"
 
 #: docs/agility/policy-format.md
 msgid "its name, as a value of an enumeration"
-msgstr ""
+msgstr "列挙型の値と同じように、その名前"
 
 #: docs/agility/policy-format.md
 msgid "The type is the field's: the one the library reads the attribute with (`Object Group: \"2019\"` is a text, `Cryptographic Length: abc` is a mistake), or, for a field inside one, the one it reads it with there (*Tag Length*, inside *Cryptographic Parameters*, is a number). For a field whose type the library cannot tell (*Application Data*, which it does not read alone), the values say it, and must all be of one type: `[4, abc]` is a mistake; a number or `true` so written also matches a text that is written the same, so `\"007\"` matches the text `007` and not `7`. A range takes `at_least`, `at_most` or both, is for numbers only (not for a field whose type the library cannot tell), and may not be empty."
-msgstr ""
+msgstr "型はフィールドのものです。ライブラリがその属性を読み取るときの型（`Object Group: \"2019\"` はテキスト、`Cryptographic Length: abc` は誤り）、または、別の属性の中のフィールドでは、そこで読み取るときの型（*Cryptographic Parameters* の中の *Tag Length* は数値）です。ライブラリに型が分からないフィールド（単独では読み取らない *Application Data*）では、値が型を示し、すべて同じ型でなければなりません。`[4, abc]` は誤りです。そのように書かれた数値または `true` は、同じように書かれたテキストにも一致します。`\"007\"` は、テキスト `007` に一致し、`7` には一致しません。範囲は、`at_least`、`at_most`、またはその両方を取り、数値専用で（ライブラリに型が分からないフィールドには使えません）、空にはできません。"
 
 #: docs/agility/policy-format.md
 msgid "The order"
-msgstr ""
+msgstr "順序"
 
 #: docs/agility/policy-format.md
 msgid "The rules are applied to a request in two passes:"
-msgstr ""
+msgstr "規則は、2 段階でリクエストに適用されます。"
 
 #: docs/agility/policy-format.md
 msgid "**What fills in**, in order: each `fill` rule in scope adds its field if the request does not have it."
-msgstr ""
+msgstr "**補うもの**（順に）: 適用範囲にあるそれぞれの `fill` 規則が、リクエストになければ、そのフィールドを追加します。"
 
 #: docs/agility/policy-format.md
 msgid "**What allows, denies, requires and warns**, in order, on the request as it will be sent (with what the first pass added). The first refusal wins: the request is refused with its rule's name and message, and no rule after it is looked at. A batch is one message: if any request in it is refused, none is sent. In warn mode every rule is looked at, past a refusal, so that everything the policy would do is reported."
-msgstr ""
+msgstr "**許可し、拒否し、必須とし、警告するもの**（順に）: 送信されるとおりのリクエスト（最初の段階で追加したものを含む）に適用されます。最初の拒否が優先されます。リクエストは、その規則の名前とメッセージで拒否され、後の規則は見ません。バッチは 1 つのメッセージです。中のどれかのリクエストが拒否されると、1 つも送信されません。警告モードでは、ポリシーが行うはずのすべてが報告されるように、拒否の後も、すべての規則を見ます。"
 
 #: docs/agility/policy-format.md
 msgid "A refusal says the policy, the rule, what it found and its reason:"
-msgstr ""
+msgstr "拒否は、ポリシー、規則、見つかったもの、その理由を示します。"
 
 #: docs/agility/policy-format.md
 msgid "What is checked when a policy is read"
-msgstr ""
+msgstr "ポリシーを読み取るときに検査するもの"
 
 #: docs/agility/policy-format.md
 msgid "A policy is checked whole before it is used, and is not read at all if anything is wrong; the message says the line, the column, the key and why. For a first rule on *Block Cipher Mode* whose line 6 is `    deny: [ECB, ECD]`:"
-msgstr ""
+msgstr "ポリシーは、使う前に全体を検査します。どこかに誤りがあれば、まったく読み込みません。メッセージが、行、列、キー、理由を示します。*Block Cipher Mode* についての最初の規則で、6 行目が `    deny: [ECB, ECD]` の場合:"
 
 #: docs/agility/policy-format.md
 msgid "the YAML is read strictly: anchors and aliases (`&a`, `*a`), tags (`!x`), a key given twice, a second document, more than 256 KiB, a nesting deeper than five levels and more than 1024 items in one list are refused. A policy may come from a server, and nothing in it is trusted;"
-msgstr ""
+msgstr "YAML を厳密に読み取ります。アンカーとエイリアス（`&a`、`*a`）、タグ（`!x`）、2 回書かれたキー、2 つ目の文書、256 KiB を超えるもの、5 階層を超えるネスト、1 つの一覧の 1024 を超える項目は拒否します。ポリシーはサーバーから来ることがあるので、中のものは何も信頼しません。"
 
 #: docs/agility/policy-format.md
 msgid "every key is one the format has, and every required key is there;"
-msgstr ""
+msgstr "すべてのキーが形式にあるもので、すべての必須のキーがある"
 
 #: docs/agility/policy-format.md
 msgid "every name is one of the specification, and every value is of its field's type;"
-msgstr ""
+msgstr "すべての名前が仕様のもので、すべての値がフィールドの型のものである"
 
 #: docs/agility/policy-format.md
 msgid "every rule has exactly one effect, and no two rules share a name;"
-msgstr ""
+msgstr "すべての規則がちょうど 1 つの効果を持ち、2 つの規則が同じ名前を持たない"
 
 #: docs/agility/policy-format.md
 msgid "**every recipe passes the policy's own rules**: the request that makes it (the *Create* or *Create Key Pair*, with a name) is put through the policy as any request is, fills included, in each version of KMIP that has all its attributes, and a recipe its own rules would refuse makes the policy invalid. Rules that depend on the key's name (with `names`, on the field *Name*, or with *Name* in `when`) are left to the request itself, since the program names the key when it makes it. A recipe no version of KMIP can make is a mistake too."
-msgstr ""
+msgstr "**すべてのレシピが、ポリシー自身の規則に合格する**: それを作るリクエスト（名前付きの *Create* または *Create Key Pair*）を、ほかのリクエストと同じように、補うものも含めて、すべての属性がある KMIP の各バージョンでポリシーに通します。自身の規則が拒否するレシピがあると、ポリシーは無効です。鍵の名前に依存する規則（`names` を持つもの、フィールド *Name* についてのもの、`when` に *Name* があるもの）は、プログラムが鍵を作るときに名前を付けるので、リクエスト自体に任せます。KMIP のどのバージョンでも作れないレシピも、誤りです。"
 
 #: docs/agility/policy-format.md
 msgid "A program can accept only policies signed by whoever administers them ([the store](1) given a public key). Signing is optional, and off by default. A signed policy is the policy, then one last line with the signature:"
-msgstr ""
+msgstr "プログラムは、ポリシーの管理者が署名したものだけを受け入れるようにできます（公開鍵を渡した[ストア](1)）。署名は任意で、デフォルトでは無効です。署名付きのポリシーは、ポリシーの後に、署名を持つ最後の 1 行を加えたものです。"
 
 #: docs/agility/policy-format.md
 msgid "The second form is for keys that sign a digest of the text: the line names the digest first, by the name OpenSSL knows it by: `sha256`, `sha384`, `sha512`, `sha3-256`, `sha3-384`, `sha3-512` or `sm3`. Any other (`sha1`, `md5`) is refused, whoever signed. A line that names none means SHA-256 for those keys."
-msgstr ""
+msgstr "2 つ目の形は、テキストのダイジェストに署名する鍵のためのものです。行の先頭に、OpenSSL での名前でダイジェストを書きます: `sha256`、`sha384`、`sha512`、`sha3-256`、`sha3-384`、`sha3-512`、`sm3`。ほかのもの（`sha1`、`md5`）は、誰が署名したかにかかわらず拒否されます。名前のない行は、それらの鍵では SHA-256 を意味します。"
 
 #: docs/agility/policy-format.md
 msgid "The signature is over the exact bytes before that line, the last newline included; nothing may follow the line but its own line ending. The YAML reader takes the line for a comment, so a signed policy is still a valid policy, and the file or the object holds the policy and its signature together. The whole file, signature included, must fit in 256 KiB: an SLH-DSA signature takes up to about 66 KiB of it."
-msgstr ""
+msgstr "署名の対象は、最後の改行も含めた、その行より前のバイト列そのものです。その行の後には、行自身の改行のほかに何もあってはなりません。YAML のリーダーはその行をコメントとみなすので、署名付きのポリシーもそのまま有効なポリシーで、ファイルまたはオブジェクトは、ポリシーと署名をいっしょに保持します。署名を含むファイル全体が、256 KiB に収まらなければなりません。SLH-DSA の署名は、そのうち約 66 KiB まで使います。"
 
 #: docs/agility/policy-format.md
 msgid "**An older version cannot come back.** A store that asks for signatures takes a new version only if its [`serial`](1) is higher than the serial of the version in force, so a version signed in the past, which an attacker who controls the folder or the server could put back, is refused. Raise `serial` with every version. The store remembers the serial in force while it runs. A program that starts again takes the signed version it finds, unless it keeps its serials in a file of its own (`remember_serials` in Rust; a version is put in force once its serial is written there, and while it cannot be, the policies count as unavailable): then it takes only the version it had, or a later one, and a policy it applied is not dropped because its file or its object is gone: the source counts as unavailable until it is given again, unless its last version taken was a deprecation. Off by default, since the library writes no file it was not asked for: a store that asks for signatures says at `warn` that it has none. Without it the [local floor](2) stays the defence of what must never be allowed. A deprecation is a version like any other: with the file, an older version cannot undo it after a restart either."
-msgstr ""
+msgstr "**古いバージョンは戻せません。** 署名を求めるストアは、[`serial`](1) が有効なバージョンのものより大きい場合だけ、新しいバージョンを受け入れます。そのため、フォルダーまたはサーバーを支配する攻撃者が、過去に署名されたバージョンに戻そうとしても、拒否されます。バージョンごとに `serial` を上げてください。ストアは、動作している間、有効なシリアル番号を記憶します。再起動したプログラムは、シリアル番号を専用のファイルに保存していない限り（Rust では `remember_serials`。バージョンは、シリアル番号がそこに書かれてから有効になり、書き込めない間、ポリシーは得られないものとみなされます）、見つけた署名付きのバージョンを受け入れます。保存していれば、持っていたバージョン、またはそれより後のものだけを受け入れます。また、適用していたポリシーは、ファイルまたはオブジェクトがなくなっても失われません。最後に受け入れたバージョンが非推奨にするものだった場合を除き、再び渡されるまで、ソースは得られないものとみなされます。ライブラリは求められていないファイルを書かないので、デフォルトでは無効です。署名を求めるストアは、そのファイルがないことを `warn` で示します。それがない場合、決して許してはならないものに対する守りは、[手元の下限のポリシー](2)です。非推奨にすることも、ほかと同じ 1 つのバージョンです。ファイルがあれば、再起動の後も、古いバージョンでそれを取り消すことはできません。"
 
 #: docs/agility/policy-format.md
 msgid "**The key** is any key OpenSSL verifies with ([decision 0037](1)):"
-msgstr ""
+msgstr "**鍵** は、OpenSSL が検証に使えるどの鍵でもかまいません（[決定 0037](1)）。"
 
 #: docs/agility/policy-format.md
 msgid "Signs"
-msgstr ""
+msgstr "署名の対象"
 
 #: docs/agility/policy-format.md
 msgid "The line"
-msgstr ""
+msgstr "行"
 
 #: docs/agility/policy-format.md
 msgid "Ed25519, Ed448, ML-DSA, SLH-DSA (the last two with OpenSSL 3.5 or later)"
-msgstr ""
+msgstr "Ed25519、Ed448、ML-DSA、SLH-DSA（最後の 2 つは OpenSSL 3.5 以降）"
 
 #: docs/agility/policy-format.md
 msgid "the text itself"
-msgstr ""
+msgstr "テキスト自体"
 
 #: docs/agility/policy-format.md
 msgid "the signature alone"
-msgstr ""
+msgstr "署名だけ"
 
 #: docs/agility/policy-format.md
 msgid "RSA (PKCS #1 v1.5), RSA-PSS (PSS, as its key says), ECDSA, DSA, SM2"
-msgstr ""
+msgstr "RSA（PKCS #1 v1.5）、RSA-PSS（鍵が示すとおりの PSS）、ECDSA、DSA、SM2"
 
 #: docs/agility/policy-format.md
 msgid "a digest of the text"
-msgstr ""
+msgstr "テキストのダイジェスト"
 
 #: docs/agility/policy-format.md
 msgid "`<digest>:` and the signature; SHA-256 unless another is named"
-msgstr ""
+msgstr "`<digest>:` と署名。別のものを指定しなければ SHA-256"
 
 #: docs/agility/policy-format.md
 msgid "A key that cannot verify (X25519, ML-KEM...) is refused when it is read; an RSA-PSS key bound to another digest (SHA-384) is taken, and verifies signatures whose line names that digest. A signing key must not be encrypted: one that is is refused, and no password is asked for. The library signs in every language (`sign`, or `sign_with` to name the digest), and so does the `openssl` command line. A key pair:"
-msgstr ""
+msgstr "検証できない鍵（X25519、ML-KEM など）は、読み取るときに拒否されます。別のダイジェスト（SHA-384）に結び付けられた RSA-PSS の鍵は受け入れられ、行でそのダイジェストを指定した署名を検証します。署名鍵は暗号化されていてはなりません。暗号化されたものは、パスワードを尋ねずに拒否します。ライブラリは、すべての言語で署名でき（`sign`、またはダイジェストを指定する `sign_with`）、`openssl` のコマンドラインでも署名できます。鍵ペア:"
 
 #: docs/agility/policy-format.md
 msgid "`-algorithm ML-DSA-65` makes a post-quantum key the same way, and `-algorithm EC -pkeyopt ec_paramgen_curve:P-256` or `-algorithm RSA` a key that signs a digest. The program is given `trusted.pem`; only whoever signs has `signing.pem`."
-msgstr ""
+msgstr "`-algorithm ML-DSA-65` で、耐量子の鍵を同じように作れます。`-algorithm EC -pkeyopt ec_paramgen_curve:P-256` または `-algorithm RSA` では、ダイジェストに署名する鍵を作れます。プログラムには `trusted.pem` を渡します。`signing.pem` を持つのは、署名する人だけです。"
 
 #: docs/agility/policy-format.md
 msgid "To sign `payments.yaml`: remove the signature it has, if any; end it with a newline, if it lacks one; then add the signature line. The three commands can be run again on a file already signed. With an Ed25519, Ed448, ML-DSA or SLH-DSA key:"
-msgstr ""
+msgstr "`payments.yaml` に署名するには、署名があれば取り除き、最後に改行がなければ加え、署名の行を追加します。3 つのコマンドは、すでに署名したファイルに対してもう一度実行できます。Ed25519、Ed448、ML-DSA、SLH-DSA の鍵の場合:"
 
 #: docs/agility/policy-format.md
 msgid "With an RSA, ECDSA, DSA or SM2 key the last command is instead (`-sha384` and `sha384:` for SHA-384, and so on):"
-msgstr ""
+msgstr "RSA、ECDSA、DSA、SM2 の鍵では、最後のコマンドは代わりに次のものです（SHA-384 には `-sha384` と `sha384:` など）。"
 
 #: docs/agility/policy-format.md
 msgid "To check a signed file as the store will:"
-msgstr ""
+msgstr "ストアと同じように、署名付きのファイルを検査するには:"
 
 #: docs/agility/policy-format.md
 msgid "or, for a key that signs a digest:"
-msgstr ""
+msgstr "または、ダイジェストに署名する鍵の場合:"
 
 #: docs/agility/policy-format.md
 msgid "Every byte counts: a signed file whose line endings are changed (Git on Windows, an editor) no longer verifies. Keep policies with their line endings as they are, for example with a `.gitattributes` line `*.yaml -text`."
-msgstr ""
+msgstr "すべてのバイトが対象です。行末が変わった署名付きのファイル（Windows の Git、エディター）は、もう検証に合格しません。たとえば `.gitattributes` の行 `*.yaml -text` を使って、ポリシーの行末をそのまま保ってください。"
 
 #: docs/agility/policy-format.md
 msgid "What a signature does not cover: a policy the program reads itself (`Policy::from_yaml` or `from_file`, rather than `from_signed_yaml`), and one it puts in force by hand in a guard of a store (`set_policy`), which holds until the store's next change. Both are the program's own doing."
-msgstr ""
+msgstr "署名の対象にならないもの: プログラムが自分で読み取るポリシー（`from_signed_yaml` ではなく `Policy::from_yaml` または `from_file`）と、ストアのガードで、手で有効にしたポリシー（`set_policy`）。後者は、ストアの次の変更まで有効です。どちらも、プログラム自身が行うことです。"
 
 #: docs/agility/policy-format.md
 msgid "What a policy is not"
-msgstr ""
+msgstr "ポリシーではないもの"
 
 #: docs/agility/policy-format.md
 msgid "A policy in the client is a guard rail for the program, not a security boundary: a program can leave it out or turn it off, and only the server can enforce anything. Where the server has them, KMIP's *Set Constraints* and *Set Defaults* do part of this on the server ([decision 0036](1))."
-msgstr ""
+msgstr "クライアントの中のポリシーは、プログラムのためのガードレールで、セキュリティの境界ではありません。プログラムはそれを省くことも無効にすることもでき、何かを強制できるのはサーバーだけです。サーバーが対応していれば、KMIP の *Set Constraints* と *Set Defaults* が、この一部をサーバーで行います（[決定 0036](1)）。"
 
 #: docs/agility/samples.md
 msgid "Sample policies, from the first to a company's baseline"
-msgstr ""
+msgstr "サンプルのポリシー: 最初の 1 つから企業の基準まで"
 
 #: docs/agility/samples.md
 msgid "Policies to read, copy and change, from the smallest to one that uses almost everything [the format](1) has. Each file says in its first lines what it refuses, what it reports, what it fills in and what it lets pass, and each line that is not obvious has its comment."
-msgstr ""
+msgstr "読み、コピーし、変更するためのポリシーです。最も小さいものから、[形式](1)にあるほとんどすべてを使うものまであります。それぞれのファイルの最初の数行に、何を拒否し、報告し、補い、通すかが書かれ、分かりにくい行にはそれぞれコメントが付いています。"
 
 #: docs/agility/samples.md
 msgid "What the comments say is tested: a test reads every file of the folder and puts to it the requests its comments name ([`tests/samples.rs`](1)). A rule no request proves, or a comment that names no rule, fails the test."
-msgstr ""
+msgstr "コメントの内容はテストしています。テストが、フォルダーのすべてのファイルを読み取り、コメントが挙げるリクエストを当てはめます（[`tests/samples.rs`](1)）。どのリクエストも確かめていない規則、または規則を挙げていないコメントがあると、テストは失敗します。"
 
 #: docs/agility/samples.md
 msgid "To start from a standard (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS), see the [policies for standards](1)."
-msgstr ""
+msgstr "規格（PCI DSS、NIST SP 800-57、CNSA 2.0、ENS）から始めるには、[規格のためのポリシー](1)を参照してください。"
 
 #: docs/agility/samples.md
 msgid "To try one, give it to a guard ([in Rust](1), and the same section of each language's page), or check it without a program:"
-msgstr ""
+msgstr "試すには、ガードに渡すか（[Rust の場合](1)。各言語のページの同じ節にもあります）、プログラムなしで検査してください。"
 
 #: docs/agility/samples.md
 msgid "The samples"
-msgstr ""
+msgstr "サンプル"
 
 #: docs/agility/samples.md
 msgid "Read them in this order: each uses what the ones before it explained."
-msgstr ""
+msgstr "この順に読んでください。それぞれが、前のもので説明したことを使います。"
 
 #: docs/agility/samples.md
 msgid "Sample"
-msgstr ""
+msgstr "サンプル"
 
 #: docs/agility/samples.md
 msgid "What it uses of the format"
-msgstr ""
+msgstr "形式の何を使うか"
 
 #: docs/agility/samples.md
 msgid "The smallest useful policy: no DES, anywhere"
-msgstr ""
+msgstr "役に立つ最も小さいポリシー: どこでも DES を使わない"
 
 #: docs/agility/samples.md
 msgid "`format`, `name`, `rules`; `rule`, `field`, `deny` with a list of an enumeration; a rule without `operations`"
-msgstr ""
+msgstr "`format`、`name`、`rules`。`rule`、`field`、列挙型の一覧を持つ `deny`。`operations` のない規則"
 
 #: docs/agility/samples.md
 msgid "Minimum key sizes, by kind of key"
-msgstr ""
+msgstr "鍵の種類ごとの、最小の鍵のサイズ"
 
 #: docs/agility/samples.md
 msgid "`operations`, `object_types`, `when` (one value, a list), `reason`; `allow` and `deny` with a number: `{at_least}`, `{at_most}`, both, a list; `require`"
-msgstr ""
+msgstr "`operations`、`object_types`、`when`（1 つの値、一覧）、`reason`。数値を持つ `allow` と `deny`: `{at_least}`、`{at_most}`、両方、一覧。`require`"
 
 #: docs/agility/samples.md
 msgid "One key, one job: what each key may be used for"
-msgstr ""
+msgstr "1 つの鍵に 1 つの役割: それぞれの鍵を何に使ってよいか"
 
 #: docs/agility/samples.md
 msgid "`recipes` of a `Symmetric Key` and of a `Key Pair`, with `attributes`, `private_key_attributes` and `public_key_attributes`; the bits of a mask in `allow`, `deny` and `when`; a rule for one key of a pair"
-msgstr ""
+msgstr "`attributes`、`private_key_attributes`、`public_key_attributes` を持つ、`Symmetric Key` と `Key Pair` の `recipes`。`allow`、`deny`、`when` でのマスクのビット。鍵ペアの一方の鍵のための規則"
 
 #: docs/agility/samples.md
 msgid "Key material stays in the KMS"
-msgstr ""
+msgstr "鍵マテリアルを KMS に留める"
 
 #: docs/agility/samples.md
 msgid "`fill`; a boolean in `fill`, `allow` and `deny`; `names`; `require` on a field of a *Get*"
-msgstr ""
+msgstr "`fill`。`fill`、`allow`、`deny` での真偽値。`names`。*Get* のフィールドについての `require`"
 
 #: docs/agility/samples.md
 msgid "Naming conventions, and each key in its group"
-msgstr ""
+msgstr "名前の付け方の規約と、グループに入れるそれぞれの鍵"
 
 #: docs/agility/samples.md
 msgid "texts with `*` in `allow`, `deny` and `names`; `require` on *Name*; `fill` with a text; a field KMIP 3.0 does not have"
-msgstr ""
+msgstr "`allow`、`deny`、`names` での、`*` を使ったテキスト。*Name* についての `require`。テキストを持つ `fill`。KMIP 3.0 にないフィールド"
 
 #: docs/agility/samples.md
 msgid "Rules on *Encrypt*, *Sign*, *Destroy* and *Delete Attribute*"
-msgstr ""
+msgstr "*Encrypt*、*Sign*、*Destroy*、*Delete Attribute* についての規則"
 
 #: docs/agility/samples.md
 msgid "fields inside *Cryptographic Parameters*; `warn`; a range of a number that is not a length; an identifier and the name of its enumeration (`ID Placeholder`); an *Attribute Reference*"
-msgstr ""
+msgstr "*Cryptographic Parameters* の中のフィールド。`warn`。長さではない数値の範囲。識別子と、その列挙型の名前（`ID Placeholder`）。*Attribute Reference*"
 
 #: docs/agility/samples.md
 msgid "A migration with a calendar: AES-128 replaced by AES-256"
-msgstr ""
+msgstr "予定のある移行: AES-128 を AES-256 に置き換える"
 
 #: docs/agility/samples.md
 msgid "`serial`; `rotate_every` in days and in hours; `warn` with a date in its `reason`; the names a migration needs"
-msgstr ""
+msgstr "`serial`。日数と時間数での `rotate_every`。`reason` に日付を書いた `warn`。移行に必要な名前"
 
 #: docs/agility/samples.md
 msgid "Warn first, enforce later, then retire: three versions of one policy ([1](1), [2](2), [3](3))"
-msgstr ""
+msgstr "まず警告し、後で強制し、最後に廃止する: 1 つのポリシーの 3 つのバージョン（[1](1)、[2](2)、[3](3)）"
 
 #: docs/agility/samples.md
 msgid "`warn` that becomes `deny`; `serial` raised; `deprecated: true`"
-msgstr ""
+msgstr "`deny` になる `warn`。上げた `serial`。`deprecated: true`"
 
 #: docs/agility/samples.md
 msgid "Two signatures, one classical and one post-quantum"
-msgstr ""
+msgstr "従来のものと耐量子のものによる、二重の署名"
 
 #: docs/agility/samples.md
 msgid "two recipes for `sign_dual`; a value only KMIP 3.0 has (`ML-DSA-65`); `allow` and `warn` on the same field"
-msgstr ""
+msgstr "`sign_dual` のための 2 つのレシピ。KMIP 3.0 だけにある値（`ML-DSA-65`）。同じフィールドについての `allow` と `warn`"
 
 #: docs/agility/samples.md
 msgid "The few rules a program keeps whatever its policies say"
-msgstr ""
+msgstr "ポリシーが何を述べていても、プログラムが守る少数の規則"
 
 #: docs/agility/samples.md
 msgid "a policy used as the floor of a store"
-msgstr ""
+msgstr "ストアの下限として使うポリシー"
 
 #: docs/agility/samples.md
 msgid "Several policies, each program its own: a folder a central server serves as it is ([`clients.yaml`](1), [`base.yaml`](2), [`cards.yaml`](3), [`cards-pqc.yaml`](4))"
-msgstr ""
+msgstr "複数のポリシーがあり、プログラムごとに異なる: 中央サーバーがそのまま提供するフォルダー（[`clients.yaml`](1)、[`base.yaml`](2)、[`cards.yaml`](3)、[`cards-pqc.yaml`](4)）"
 
 #: docs/agility/samples.md
 msgid "[the clients file](1): `cn` (one name, a list, patterns, `\"*\"`), `policies` (a list, one, `[]`); two policies applied together; the same recipe names in two policies"
-msgstr ""
+msgstr "[クライアントのファイル](1): `cn`（1 つの名前、一覧、パターン、`\"*\"`）、`policies`（一覧、1 つ、`[]`）。いっしょに適用される 2 つのポリシー。2 つのポリシーでの同じレシピの名前"
 
 #: docs/agility/samples.md
 msgid "A whole baseline: algorithms, sizes, usage, key material, names and use"
-msgstr ""
+msgstr "基準の全体: アルゴリズム、サイズ、用途、鍵マテリアル、名前、使い方"
 
 #: docs/agility/samples.md
 msgid "almost everything above in one file; a recipe of `Secret Data`; a boolean and a text in a recipe"
-msgstr ""
+msgstr "1 つのファイルに、上のほとんどすべて。`Secret Data` のレシピ。レシピの中の真偽値とテキスト"
 
 #: docs/agility/samples.md
 msgid "Two more are the ones the examples of every language use: [`payments.yaml`](1), a service's policy with all five effects, and [`post-quantum.yaml`](2), signatures moved to ML-DSA."
-msgstr ""
+msgstr "ほかに 2 つ、すべての言語のサンプルが使うものがあります。5 つの効果すべてを持つ、サービスのポリシー [`payments.yaml`](1) と、署名を ML-DSA に移す [`post-quantum.yaml`](2) です。"
 
 #: docs/agility/samples.md
 msgid "Where each option is"
-msgstr ""
+msgstr "それぞれのオプションがどこにあるか"
 
 #: docs/agility/samples.md
 msgid "Every key and every form of value of the two formats, and a sample that uses it. The test checks that each is in at least one sample."
-msgstr ""
+msgstr "2 つの形式のすべてのキーと、値のすべての形と、それを使うサンプルです。それぞれが少なくとも 1 つのサンプルにあることを、テストが検査します。"
 
 #: docs/agility/samples.md
 msgid "A sample that uses it"
-msgstr ""
+msgstr "それを使うサンプル"
 
 #: docs/agility/samples.md
 msgid "the document"
-msgstr ""
+msgstr "文書"
 
 #: docs/agility/samples.md
 msgid "every one"
-msgstr ""
+msgstr "すべて"
 
 #: docs/agility/samples.md
 msgid "a recipe"
-msgstr ""
+msgstr "レシピ"
 
 #: docs/agility/samples.md
 msgid "`rotate_every`, in `days` and in `hours`"
-msgstr ""
+msgstr "`days` と `hours` での `rotate_every`"
 
 #: docs/agility/samples.md
 msgid "an attribute that is an enumeration, a mask, a number"
-msgstr ""
+msgstr "列挙型、マスク、数値の属性"
 
 #: docs/agility/samples.md
 msgid "an attribute that is a boolean, a text"
-msgstr ""
+msgstr "真偽値、テキストの属性"
 
 #: docs/agility/samples.md
 msgid "a rule"
-msgstr ""
+msgstr "規則"
 
 #: docs/agility/samples.md
 msgid "a rule's scope"
-msgstr ""
+msgstr "規則の適用範囲"
 
 #: docs/agility/samples.md
 msgid "`02-key-sizes`; one key of a pair, `03-usage-separation`"
-msgstr ""
+msgstr "`02-key-sizes`。鍵ペアの一方の鍵は `03-usage-separation`"
 
 #: docs/agility/samples.md
 msgid "`02-key-sizes`; with a mask, `03-usage-separation`"
-msgstr ""
+msgstr "`02-key-sizes`。マスクを使うものは `03-usage-separation`"
 
 #: docs/agility/samples.md
 msgid "an effect"
-msgstr ""
+msgstr "効果"
 
 #: docs/agility/samples.md
 msgid "`02-key-sizes`; of a field that is not an attribute, `04-extractable-sensitive`"
-msgstr ""
+msgstr "`02-key-sizes`。属性ではないフィールドのものは `04-extractable-sensitive`"
 
 #: docs/agility/samples.md
 msgid "`04-extractable-sensitive` (a boolean), `05-names-and-groups` (a text)"
-msgstr ""
+msgstr "`04-extractable-sensitive`（真偽値）、`05-names-and-groups`（テキスト）"
 
 #: docs/agility/samples.md
 msgid "a value of an enumeration, one or a list"
-msgstr ""
+msgstr "列挙型の値（1 つ、または一覧）"
 
 #: docs/agility/samples.md
 msgid "a value"
-msgstr ""
+msgstr "値"
 
 #: docs/agility/samples.md
 msgid "a number, a list of numbers"
-msgstr ""
+msgstr "数値、数値の一覧"
 
 #: docs/agility/samples.md
 msgid "`{at_least: }`, `{at_most: }`, both"
-msgstr ""
+msgstr "`{at_least: }`、`{at_most: }`、両方"
 
 #: docs/agility/samples.md
 msgid "a text with `*`"
-msgstr ""
+msgstr "`*` を使ったテキスト"
 
 #: docs/agility/samples.md
 msgid "an identifier: `ID Placeholder`"
-msgstr ""
+msgstr "識別子: `ID Placeholder`"
 
 #: docs/agility/samples.md
 msgid "an *Attribute Reference*"
-msgstr ""
+msgstr "an *Attribute Reference*"
 
 #: docs/agility/samples.md
 msgid "[the clients file](1)"
-msgstr ""
+msgstr "[クライアントのファイル](1)"
 
 #: docs/agility/samples.md
 msgid "`cn` with `*`, a list of `cn`, `\"*\"` alone"
-msgstr ""
+msgstr "`*` を使った `cn`、`cn` の一覧、`\"*\"` だけ"
 
 #: docs/agility/samples.md
 msgid "the clients file"
-msgstr ""
+msgstr "クライアントのファイル"
 
 #: docs/agility/samples.md
 msgid "`policies: []`, one policy without a list"
-msgstr ""
+msgstr "`policies: []`、一覧ではない 1 つのポリシー"
 
 #: docs/agility/samples.md
 msgid "What is not in a policy file"
-msgstr ""
+msgstr "ポリシーのファイルにないもの"
 
 #: docs/agility/samples.md
 msgid "Some of what decides how a policy is applied is not written in it: it is the program's, or the administrator's."
-msgstr ""
+msgstr "ポリシーの適用方法を決めるもののうち、一部はポリシーに書かれていません。プログラム、または管理者が決めます。"
 
 #: docs/agility/samples.md
 msgid "Where it is set"
-msgstr ""
+msgstr "どこで設定するか"
 
 #: docs/agility/samples.md
 msgid "Enforce, Warn or Off"
-msgstr ""
+msgstr "Enforce、Warn、Off"
 
 #: docs/agility/samples.md
 msgid "The guard's mode, in the program ([how it is applied](1)). A rule's `warn` is the policy's; the Warn mode is the program's"
-msgstr ""
+msgstr "プログラムの中の、ガードのモード（[適用方法](1)）。規則の `warn` はポリシーのもので、Warn モードはプログラムのもの"
 
 #: docs/agility/samples.md
 msgid "A deadline"
-msgstr ""
+msgstr "期限"
 
 #: docs/agility/samples.md
 msgid "Nothing reads a date: a deadline is a new version of the policy, published on its day ([`07-migration.yaml`](1), [`rollout/`](2))"
-msgstr ""
+msgstr "日付を読み取るものはない。期限は、その日に公開する、ポリシーの新しいバージョン（[`07-migration.yaml`](1)、[`rollout/`](2)）"
 
 #: docs/agility/samples.md
 msgid "Which program gets which policy"
-msgstr ""
+msgstr "どのプログラムがどのポリシーを受け取るか"
 
 #: docs/agility/samples.md
 msgid "[`clients.yaml`](1), on the central server; from a folder or a KMS, the program takes what its source has"
-msgstr ""
+msgstr "中央サーバーの [`clients.yaml`](1)。フォルダーまたは KMS では、プログラムは、ソースにあるものを使う"
 
 #: docs/agility/samples.md
 msgid "The floor"
-msgstr ""
+msgstr "下限のポリシー"
 
 #: docs/agility/samples.md
 msgid "A policy the program gives its store, from a file of its own ([`09-local-floor.yaml`](1))"
-msgstr ""
+msgstr "プログラムが、自身のファイルからストアに渡すポリシー（[`09-local-floor.yaml`](1)）"
 
 #: docs/agility/samples.md
 msgid "One last line, added by whoever signs ([signed policies](1)); the keys trusted are the program's"
-msgstr ""
+msgstr "署名する人が加える最後の 1 行（[署名付きのポリシー](1)）。信頼する鍵はプログラムのもの"
 
 #: docs/agility/samples.md
 msgid "Where the mark of the policies goes in each key"
-msgstr ""
+msgstr "ポリシーのマークを、それぞれの鍵のどこに入れるか"
 
 #: docs/agility/samples.md
 msgid "The guard's tag, in the program ([the mark](1))"
-msgstr ""
+msgstr "プログラムの中の、ガードのタグ（[マーク](1)）"
 
 #: docs/agility/samples.md
 msgid "What to do when the policies cannot be had"
-msgstr ""
+msgstr "ポリシーを得られないときにどうするか"
 
 #: docs/agility/samples.md
 msgid "The store, in the program: keep the last, or refuse ([the store](1))"
-msgstr ""
+msgstr "プログラムの中のストア: 最後のものを使い続けるか、拒否するか（[ストア](1)）"
 
 #: docs/agility/samples.md
 msgid "The parameters of an *Encrypt* or a *Sign*"
-msgstr ""
+msgstr "*Encrypt* または *Sign* のパラメーター"
 
 #: docs/agility/samples.md
 msgid "The request, or the key's own on the server: a recipe cannot hold *Cryptographic Parameters*"
-msgstr ""
+msgstr "リクエスト、またはサーバーにある鍵自身のもの。レシピに *Cryptographic Parameters* は書けない"
 
 #: docs/agility/packs.md
 msgid "Policies for standards: PCI DSS, NIST SP 800-57, CNSA 2.0 and ENS"
-msgstr ""
+msgstr "規格のためのポリシー: PCI DSS、NIST SP 800-57、CNSA 2.0、ENS"
 
 #: docs/agility/packs.md
 msgid "Four [policies](1) written against known standards, to start from a file and not from a blank page. Each rule says in a comment which clause, table or section it comes from, and whether that was checked in the standard's own text."
-msgstr ""
+msgstr "白紙からではなくファイルから始められるように、既知の規格に合わせて書いた 4 つの[ポリシー](1)です。それぞれの規則に、どの条項、表、節から来たかと、それを規格の本文で確認したかどうかを、コメントで示しています。"
 
 #: docs/agility/packs.md
 msgid "**A starting point, not a certification.** A program that passes one of these does not comply with the standard by that. Most of each standard is about procedures, people and systems, which a KMS client cannot see: each page says what is left out. Have whoever answers for compliance read the file before you rely on it."
-msgstr ""
+msgstr "**出発点で、認証ではありません。** これらのどれかに合格するプログラムが、それによって規格に準拠するわけではありません。各規格の大部分は、手順、人、システムについてのもので、KMS クライアントには見えません。何が含まれないかは、それぞれのページにあります。頼りにする前に、コンプライアンスの責任者にファイルを読んでもらってください。"
 
 #: docs/agility/packs.md
 msgid "Pack"
-msgstr ""
+msgstr "パック"
 
 #: docs/agility/packs.md
 msgid "Written against"
-msgstr ""
+msgstr "対象の版"
 
 #: docs/agility/packs.md
 msgid "How it was checked (last on 2026-12-26)"
-msgstr ""
+msgstr "確認方法（最後は 2026-12-26）"
 
 #: docs/agility/packs.md
 msgid "[PCI DSS](1): [`pci-dss.yaml`](2)"
-msgstr ""
+msgstr "[PCI DSS](1): [`pci-dss.yaml`](2)"
 
 #: docs/agility/packs.md
 msgid "PCI DSS v4.0.1, June 2024 (v4.0 with corrections; v4.0 was retired on 31 December 2024)"
-msgstr ""
+msgstr "PCI DSS v4.0.1、2024 年 6 月（v4.0 を訂正したもの。v4.0 は 2024 年 12 月 31 日に廃止）"
 
 #: docs/agility/packs.md
 msgid "In the text, on 2026-12-22. No later version was found"
-msgstr ""
+msgstr "2026-12-22 に本文で。より新しいバージョンは見つからなかった"
 
 #: docs/agility/packs.md
 msgid "[NIST SP 800-57](1): [`nist-sp-800-57.yaml`](2)"
-msgstr ""
+msgstr "[NIST SP 800-57](1): [`nist-sp-800-57.yaml`](2)"
 
 #: docs/agility/packs.md
 msgid "SP 800-57 Part 1 Revision 5, May 2020, with SP 800-131A Revision 2"
-msgstr ""
+msgstr "SP 800-57 Part 1 Revision 5、2020 年 5 月と、SP 800-131A Revision 2"
 
 #: docs/agility/packs.md
 msgid "In the text, on 2026-12-22. Both are still in force; their next revisions are drafts"
-msgstr ""
+msgstr "2026-12-22 に本文で。どちらもまだ有効で、次の改訂版はドラフト"
 
 #: docs/agility/packs.md
 msgid "[CNSA 2.0](1): [`cnsa-2.0.yaml`](2)"
-msgstr ""
+msgstr "[CNSA 2.0](1): [`cnsa-2.0.yaml`](2)"
 
 #: docs/agility/packs.md
 msgid "The suite as two drafts of the NSA list it, of December 2026"
-msgstr ""
+msgstr "2026 年 12 月の NSA の 2 つのドラフトが挙げるとおりのスイート"
 
 #: docs/agility/packs.md
 msgid "The algorithms, in those drafts. **The dates, not in the NSA's text**: the FAQ could not be read, [nor its edition confirmed](1)"
-msgstr ""
+msgstr "アルゴリズムは、それらのドラフトで。**日付は、NSA の文書では確認していない**: FAQ を読めず、[その版も確認できなかった](1)"
 
 #: docs/agility/packs.md
 msgid "[ENS](1): [`ens.yaml`](2)"
-msgstr ""
+msgstr "[ENS](1): [`ens.yaml`](2)"
 
 #: docs/agility/packs.md
 msgid "Real Decreto 311/2022, and guide CCN-STIC 807, November 2026"
-msgstr ""
+msgstr "Real Decreto 311/2022 と、ガイド CCN-STIC 807、2026 年 11 月"
 
 #: docs/agility/packs.md
 msgid "The decree, in the text, on 2026-12-22. **The guide, only in passages** a search engine shows"
-msgstr ""
+msgstr "法令は、2026-12-22 に本文で。**ガイドは、検索エンジンが示す一部だけ**"
 
 #: docs/agility/packs.md
 msgid "Using one"
-msgstr ""
+msgstr "使い方"
 
 #: docs/agility/packs.md
 msgid "A pack is a policy like any other: a file. Copy it, make it yours, and give it to the program, the central server or the command line."
-msgstr ""
+msgstr "パックは、ほかと同じポリシーで、1 つのファイルです。コピーし、自分のものにし、プログラム、中央サーバー、またはコマンドラインに渡してください。"
 
 #: docs/agility/packs.md
 msgid "**Get the file.** It is in `policies/`, next to the program, in each [release of the command line](1) from 1.3.0 on, or here:"
-msgstr ""
+msgstr "**ファイルを取得します。** 1.3.0 以降の[コマンドラインの各リリース](1)では、プログラムの隣の `policies/` にあります。ここにもあります:"
 
 #: docs/agility/packs.md
 msgid "**Read it and change what is yours**: the cryptoperiods (`rotate_every`), which keys it applies to ([`names`](1)), and the names of the recipes. Raise `serial` with each change."
-msgstr ""
+msgstr "**読んで、自分で決めるべきところを変更します**: 暗号期間（`rotate_every`）、適用する鍵（[`names`](1)）、レシピの名前。変更するたびに `serial` を上げてください。"
 
 #: docs/agility/packs.md
 msgid "**See what it would say of the keys you have.** Nothing is changed:"
-msgstr ""
+msgstr "**今ある鍵について何を示すかを確認します。** 何も変更されません。"
 
 #: docs/agility/packs.md
 msgid "**Give it to the programs**, first in Warn, then in Enforce ([how it is applied](1))."
-msgstr ""
+msgstr "**プログラムに渡します**。最初は Warn、次に Enforce です（[適用方法](1)）。"
 
 #: docs/agility/packs.md
 msgid "In a program it is read as any policy file:"
-msgstr ""
+msgstr "プログラムでは、ほかのポリシーのファイルと同じように読み取ります。"
 
 #: docs/agility/packs.md
 msgid "There is no call that gives a pack by its name, on purpose: an upgrade of the library would then change your policy without you ([decision 0052](1))."
-msgstr ""
+msgstr "名前でパックを渡す呼び出しは、意図的に設けていません。設けると、ライブラリのアップグレードで、ポリシーが知らないうちに変わってしまうためです（[決定 0052](1)）。"
 
 #: docs/agility/packs.md
 msgid "What to know before using one"
-msgstr ""
+msgstr "使う前に知っておくこと"
 
 #: docs/agility/packs.md
 msgid "**Cryptoperiods are in the recipes only.** A key made by a recipe of the pack is due after its `rotate_every` ([rotating a key](1)). A key made in any other way has no age for the policy, and no rule can refuse it for being old."
-msgstr ""
+msgstr "**暗号期間は、レシピだけにあります。** パックのレシピで作った鍵は、その `rotate_every` の後に時期が来ます（[鍵のローテーション](1)）。ほかの方法で作った鍵には、ポリシーから見た経過時間はなく、古いことを理由に拒否できる規則はありません。"
 
 #: docs/agility/packs.md
 msgid "**\"Reports\" is not \"refuses\".** What a standard only recommends, or allows until a date, is a `warn`: the request is sent, and the program is told. Nothing reads a date: when it comes, you change the `warn` to a `deny`."
-msgstr ""
+msgstr "**「報告する」は「拒否する」ではありません。** 規格が推奨するだけのもの、またはある日付まで許すものは、`warn` です。リクエストは送信され、プログラムに伝えられます。日付を読み取るものはありません。その日が来たら、自分で `warn` を `deny` に変えてください。"
 
 #: docs/agility/packs.md
 msgid "**What a request does not say is not seen.** An *Encrypt* names a key, not its algorithm; a *Sign* with no hash is not refused for its hash ([what a rule cannot see](1))."
-msgstr ""
+msgstr "**リクエストが示さないものは見えません。** *Encrypt* が示すのは鍵で、そのアルゴリズムではありません。ハッシュのない *Sign* は、ハッシュを理由に拒否されません（[規則に見えないもの](1)）。"
 
 #: docs/agility/packs.md
 msgid "**A key that comes wrapped is judged by its own algorithm**, not by that of the key that wraps it, which no rule of these looks at ([where a field is looked for](1))."
-msgstr ""
+msgstr "**ラップされて届く鍵は、自身のアルゴリズムで判定されます**。ラップする鍵のアルゴリズムではありません。これらのどの規則も、それを見ません（[フィールドを探す場所](1)）。"
 
 #: docs/agility/packs.md
 msgid "**In the inventory, a key can be \"unknown\"**: an elliptic curve key whose curve the server does not say, for instance."
-msgstr ""
+msgstr "**インベントリで、鍵が「不明」になることがあります**。たとえば、サーバーが曲線を示さない楕円曲線の鍵です。"
 
 #: docs/agility/packs.md
 msgid "**Do not put the four in one folder.** They would be applied together, and they do not agree: CNSA 2.0 refuses the RSA pairs the others make. One pack and your own policy go well together."
-msgstr ""
+msgstr "**4 つを 1 つのフォルダーに入れないでください。** いっしょに適用されますが、互いに両立しません。CNSA 2.0 は、ほかが作る RSA の鍵ペアを拒否します。1 つのパックと自分のポリシーなら、いっしょに使えます。"
 
 #: docs/agility/packs.md
 msgid "**They do not follow the standards by themselves.** Each says the version it was written against. A new version of a standard is a new version of the file, which you look at and publish."
-msgstr ""
+msgstr "**自動的に規格に追従することはありません。** それぞれに、対象としたバージョンが書かれています。規格の新しいバージョンは、ファイルの新しいバージョンになり、それを確認して公開するのは利用者です。"
 
 #: docs/agility/packs.md
 msgid "What each file says is tested: every rule is put to a request it decides, and every pack lets a few keys pass ([`tests/samples.rs`](1)). That proves the file does what it says, not that the standard says so."
-msgstr ""
+msgstr "各ファイルが述べていることはテストしています。すべての規則に、それが判定するリクエストを当てはめ、どのパックもいくつかの鍵を通すことを確かめます（[`tests/samples.rs`](1)）。これが証明するのは、ファイルが述べるとおりに動作することで、規格がそう述べていることではありません。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "The policy for PCI DSS"
-msgstr ""
+msgstr "PCI DSS のためのポリシー"
 
 #: docs/agility/packs/pci-dss.md
 msgid "[`pci-dss.yaml`](1): what a KMS client can see of PCI DSS, which is strong cryptography and part of key management."
-msgstr ""
+msgstr "[`pci-dss.yaml`](1): PCI DSS のうち、KMS クライアントから見えるもの。強力な暗号と、鍵管理の一部です。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "**A starting point, not an assessment.** Passing it is not complying with PCI DSS. [What it does not cover](1) is most of the standard."
-msgstr ""
+msgstr "**出発点で、評価ではありません。** 合格しても、PCI DSS に準拠したことにはなりません。[対象に含まれないもの](1)が、規格の大部分です。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "**Written against** PCI DSS v4.0.1, *Requirements and Testing Procedures*, June 2024. No later version was found on 2026-12-26, in a search nor on the PCI SSC's [page of the standard](1), which says \"v4.x\". It is v4.0 (March 2022) with corrections; v4.0 was retired on 31 December 2024. It was read in [a copy a university publishes](2); the official one is at the [PCI SSC](3)."
-msgstr ""
+msgstr "**対象の版:** PCI DSS v4.0.1、*Requirements and Testing Procedures*、2024 年 6 月。2026-12-26 の時点で、検索でも、「v4.x」と書かれた PCI SSC の[規格のページ](1)でも、より新しいバージョンは見つかりませんでした。v4.0（2022 年 3 月）を訂正したもので、v4.0 は 2024 年 12 月 31 日に廃止されました。[ある大学が公開しているコピー](2)で読みました。公式のものは [PCI SSC](3) にあります。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Why NIST is in it"
-msgstr ""
+msgstr "NIST が入っている理由"
 
 #: docs/agility/packs/pci-dss.md
 msgid "PCI DSS names no algorithm. Appendix G defines strong cryptography as \"industry-tested and accepted algorithms along with key lengths that provide a minimum of 112-bits of effective key strength\", and lists examples of references: NIST SP 800-57 Part 1, BSI TR-02102-1, ECRYPT-CSA, ISO/IEC 18033. **This pack takes NIST: that is its choice, not a requirement.** The one place where it shows is 3DES: with three keys it reaches 112 bits, but [SP 800-131A](1) disallows it to encrypt after 2023, so the pack refuses new 3DES keys."
-msgstr ""
+msgstr "PCI DSS は、アルゴリズムを名指ししません。付録 G は、強力な暗号を「industry-tested and accepted algorithms along with key lengths that provide a minimum of 112-bits of effective key strength」と定義し、参照先の例として NIST SP 800-57 Part 1、BSI TR-02102-1、ECRYPT-CSA、ISO/IEC 18033 を挙げています。**このパックは NIST を採用しています。これはパックの選択で、要件ではありません。** 違いが現れるのは 3DES だけです。3 つの鍵では 112 ビットに達しますが、[SP 800-131A](1) は 2023 年より後の暗号化での使用を認めていないので、パックは新しい 3DES の鍵を拒否します。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "The recipes"
-msgstr ""
+msgstr "レシピ"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Recipe"
-msgstr ""
+msgstr "レシピ"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Cryptoperiod"
-msgstr ""
+msgstr "暗号期間"
 
 #: docs/agility/packs/pci-dss.md
 msgid "AES 256, encrypts data"
-msgstr ""
+msgstr "AES 256、データを暗号化する"
 
 #: docs/agility/packs/pci-dss.md
 msgid "365 days, **yours to set**"
-msgstr ""
+msgstr "365 日、**自分で決めること**"
 
 #: docs/agility/packs/pci-dss.md
 msgid "AES 256, wraps keys"
-msgstr ""
+msgstr "AES 256、鍵をラップする"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Requirement 3.7.4 asks for \"a defined cryptoperiod for each key type in use\" and for changing the keys at its end. It gives no number: the application vendor or the key owner defines it, and the guidance sends to table 1 of SP 800-57, which suggests up to two years for both. 365 days is this pack's."
-msgstr ""
+msgstr "要件 3.7.4 は、「a defined cryptoperiod for each key type in use」と、その終わりに鍵を変えることを求めています。数値は示していません。決めるのは、アプリケーションのベンダーまたは鍵の所有者で、ガイダンスは SP 800-57 の表 1 を参照しています。そこでは、どちらについても最長 2 年が提案されています。365 日は、このパックのものです。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "\"Checked\" is in the text of PCI DSS v4.0.1, and of SP 800-57 and SP 800-131A where they are named."
-msgstr ""
+msgstr "「確認済み」とは、PCI DSS v4.0.1 の本文と、名前を挙げているところでは SP 800-57 と SP 800-131A の本文で確認したことを意味します。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Checked"
-msgstr ""
+msgstr "確認済み"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new key names its algorithm"
-msgstr ""
+msgstr "新しい鍵は、アルゴリズムを示す"
 
 #: docs/agility/packs/pci-dss.md
 msgid "None: the other rules need it"
-msgstr ""
+msgstr "なし: ほかの規則に必要"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new symmetric key names its length"
-msgstr ""
+msgstr "新しい共通鍵は、長さを示す"
 
 #: docs/agility/packs/pci-dss.md
 msgid "None: as above"
-msgstr ""
+msgstr "なし: 上と同じ"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new RSA, DSA or DH pair names its length"
-msgstr ""
+msgstr "新しい RSA、DSA、DH の鍵ペアは、長さを示す"
 
 #: docs/agility/packs/pci-dss.md
 msgid "AES and HMAC only"
-msgstr ""
+msgstr "AES と HMAC だけ"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; the list, SP 800-57 section 4.2 and SP 800-131A tables 1 and 9"
-msgstr ""
+msgstr "付録 G。一覧は SP 800-57 の 4.2 節と、SP 800-131A の表 1 と表 9"
 
 #: docs/agility/packs/pci-dss.md
 msgid "RSA, DH, elliptic curves, ML-KEM, ML-DSA, SLH-DSA only; not DSA"
-msgstr ""
+msgstr "RSA、DH、楕円曲線、ML-KEM、ML-DSA、SLH-DSA だけ。DSA は不可"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; the list, SP 800-57 table 2, FIPS 186-5 section 4 and FIPS 203 to 205"
-msgstr ""
+msgstr "付録 G。一覧は SP 800-57 の表 2、FIPS 186-5 の第 4 節、FIPS 203 から 205"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Refuses under 112 bits"
-msgstr ""
+msgstr "112 ビット未満を拒否する"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G, 3.7.1"
-msgstr ""
+msgstr "付録 G、3.7.1"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Refuses RSA, DSA and DH under 2048"
-msgstr ""
+msgstr "2048 未満の RSA、DSA、DH を拒否する"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; SP 800-57 table 2"
-msgstr ""
+msgstr "付録 G、SP 800-57 の表 2"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Refuses elliptic curves under 224"
-msgstr ""
+msgstr "224 未満の楕円曲線を拒否する"
 
 #: docs/agility/packs/pci-dss.md
 msgid "The same, by the curve's name"
-msgstr ""
+msgstr "同じことを、曲線の名前で"
 
 #: docs/agility/packs/pci-dss.md
 msgid "As `ec-224`; the names are the pack's"
-msgstr ""
+msgstr "`ec-224` と同じ。名前はパックのもの"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new signature uses SHA-2 or SHA-3"
-msgstr ""
+msgstr "新しい署名は SHA-2 または SHA-3 を使う"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; SP 800-57 table 3"
-msgstr ""
+msgstr "付録 G、SP 800-57 の表 3"
 
 #: docs/agility/packs/pci-dss.md
 msgid "The same, by the signature's name"
-msgstr ""
+msgstr "同じことを、署名の名前で"
 
 #: docs/agility/packs/pci-dss.md
 msgid "As `signature-hashes`"
-msgstr ""
+msgstr "`signature-hashes` と同じ"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Reports 112 to 127 bits"
-msgstr ""
+msgstr "112 から 127 ビットを報告する"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G, **a recommendation**"
-msgstr ""
+msgstr "付録 G、**推奨**"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Reports 2048 to 3071"
-msgstr ""
+msgstr "2048 から 3071 を報告する"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G, **a recommendation**; SP 800-57 table 2"
-msgstr ""
+msgstr "付録 G、**推奨**。SP 800-57 の表 2"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Reports 224 to 255"
-msgstr ""
+msgstr "224 から 255 を報告する"
 
 #: docs/agility/packs/pci-dss.md
 msgid "As `ec-256-recommended`; the names are the pack's"
-msgstr ""
+msgstr "`ec-256-recommended` と同じ。名前はパックのもの"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A key that wraps keys has 256 bits"
-msgstr ""
+msgstr "鍵をラップする鍵は 256 ビット"
 
 #: docs/agility/packs/pci-dss.md
 msgid "3.6.1, 3.6.1.2: \"at least as strong as the data-encrypting keys they protect\""
-msgstr ""
+msgstr "3.6.1、3.6.1.2:「at least as strong as the data-encrypting keys they protect」"
 
 #: docs/agility/packs/pci-dss.md
 msgid "DSA is out, as in NIST's: [FIPS 186-5](1) (February 2023, section 4) approves it only to verify what was signed before. To bring in an old DSA public key, put `DSA` back in the list of `key-pair-algorithms`."
-msgstr ""
+msgstr "NIST のものと同じように、DSA は除かれています。[FIPS 186-5](1)（2023 年 2 月、第 4 節）が認めているのは、以前に署名されたものの検証だけです。古い DSA の公開鍵を取り込むには、`key-pair-algorithms` の一覧に `DSA` を戻してください。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "An elliptic curve pair that names neither its length nor its curve passes: no rule can ask for one or the other."
-msgstr ""
+msgstr "長さも曲線も示さない楕円曲線の鍵ペアは通ります。どちらか一方を求める規則は書けません。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A rule sees one key at a time and cannot compare two, so `wrapping-keys-256` asks for the most: if all your data keys have 128 bits, 128 is enough for PCI DSS. A pair that wraps keys is not looked at: RSA 3072 has 128 bits of strength, less than an AES-256 key."
-msgstr ""
+msgstr "規則は一度に 1 つの鍵を見るので、2 つを比較できません。そのため、`wrapping-keys-256` は最大のものを求めます。データ鍵がすべて 128 ビットなら、PCI DSS では 128 で十分です。鍵をラップする鍵ペアは見ません。RSA 3072 の強度は 128 ビットで、AES-256 の鍵より低くなります。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "What is yours to decide"
-msgstr ""
+msgstr "自分で決めること"
 
 #: docs/agility/packs/pci-dss.md
 msgid "**The cryptoperiods**, with the reasons written down (3.7.4)."
-msgstr ""
+msgstr "**暗号期間**。理由を書き残してください（3.7.4）。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "**The reference** for algorithms, if it is not NIST."
-msgstr ""
+msgstr "アルゴリズムの **参照先**（NIST ではない場合）。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "**Which keys it applies to.** PCI DSS asks for this of keys that protect account data; the pack looks at every key the program makes. If yours have a name of their own, add `names: [cards-*]` to the rules."
-msgstr ""
+msgstr "**どの鍵に適用するか。** PCI DSS がこれを求めているのは、アカウントデータを保護する鍵です。パックは、プログラムが作るすべての鍵を見ます。自分の鍵に専用の名前があれば、規則に `names: [cards-*]` を加えてください。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "**When 128 bits stops being a recommendation** for you."
-msgstr ""
+msgstr "自分にとって、**128 ビットがいつ推奨ではなくなるか**。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "What it does not cover"
-msgstr ""
+msgstr "対象に含まれないもの"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Who has access to keys, and how many custodians (3.6.1, 3.6.1.3)."
-msgstr ""
+msgstr "誰が鍵にアクセスできるか、管理者が何人いるか（3.6.1、3.6.1.3）。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Where keys are, and that wrapping keys are kept apart (3.6.1, 3.6.1.2, 3.6.1.4)."
-msgstr ""
+msgstr "鍵がどこにあるか、ラッピング鍵が別に保管されているか（3.6.1、3.6.1.2、3.6.1.4）。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Secure distribution and storage (3.7.2, 3.7.3)."
-msgstr ""
+msgstr "安全な配布と保管（3.7.2、3.7.3）。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Retiring and replacing compromised keys (3.7.5), split knowledge, substitution and acknowledgements (3.7.6 to 3.7.8)."
-msgstr ""
+msgstr "危殆化した鍵の廃止と置き換え（3.7.5）、知識分割、すり替えの防止、確認書（3.7.6 から 3.7.8）。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Documentation and the review every 12 months (12.3.3). The [inventory](1) of the keys may help with it; it is not the inventory of cipher suites and protocols asked for."
-msgstr ""
+msgstr "文書化と 12 か月ごとの見直し（12.3.3）。鍵の[インベントリ](1)が役立つことがありますが、求められている暗号スイートとプロトコルのインベントリではありません。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Keyed hashes of PAN (3.5.1.1), TLS (4.2.1), and all that is not cryptography."
-msgstr ""
+msgstr "PAN の鍵付きハッシュ（3.5.1.1）、TLS（4.2.1）、暗号ではないすべて。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "How to get the file and use it: [policies for standards](1)."
-msgstr ""
+msgstr "ファイルの入手方法と使い方: [規格のためのポリシー](1)。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "The policy for NIST SP 800-57"
-msgstr ""
+msgstr "NIST SP 800-57 のためのポリシー"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[`nist-sp-800-57.yaml`](1): the security strengths, the single purpose of each key and the cryptoperiods of NIST SP 800-57 Part 1."
-msgstr ""
+msgstr "[`nist-sp-800-57.yaml`](1): NIST SP 800-57 Part 1 のセキュリティ強度、鍵ごとの単一の目的、暗号期間。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**A starting point, not an audit.** Passing it is not complying with SP 800-57. See [what it does not cover](1)."
-msgstr ""
+msgstr "**出発点で、監査ではありません。** 合格しても、SP 800-57 に準拠したことにはなりません。[対象に含まれないもの](1)を参照してください。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Written against**"
-msgstr ""
+msgstr "**対象の版**"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[SP 800-57 Part 1 Revision 5](1), May 2020, the version in force on 2026-12-26. The [draft of Revision 6](2) (December 2025) is not final, and is not used."
-msgstr ""
+msgstr "[SP 800-57 Part 1 Revision 5](1)、2020 年 5 月。2026-12-26 の時点で有効なバージョンです。[Revision 6 のドラフト](2)（2025 年 12 月）は最終版ではなく、使っていません。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[SP 800-131A Revision 2](1), March 2019, which SP 800-57 names for the approval status of each algorithm. In force on 2026-12-26; its [Revision 3](2) is a draft of October 2024, and is not used."
-msgstr ""
+msgstr "[SP 800-131A Revision 2](1)、2019 年 3 月。SP 800-57 が、各アルゴリズムの承認状況について参照しています。2026-12-26 の時点で有効です。[Revision 3](2) は 2024 年 10 月のドラフトで、使っていません。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[FIPS 203, 204 and 205](1), August 2024: ML-KEM, ML-DSA and SLH-DSA came after Revision 5."
-msgstr ""
+msgstr "[FIPS 203、204、205](1)、2024 年 8 月: ML-KEM、ML-DSA、SLH-DSA は、Revision 5 より後のものです。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Strengths"
-msgstr ""
+msgstr "強度"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Table 4 (section 5.6.3) says what may protect new data. Reading and verifying old data is \"legacy use\", and the pack lets it pass."
-msgstr ""
+msgstr "表 4（5.6.3 節）が、新しいデータを何で保護してよいかを示しています。古いデータの読み取りと検証は「legacy use」で、パックは通します。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Strength"
-msgstr ""
+msgstr "強度"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Through 2030"
-msgstr ""
+msgstr "2030 年まで"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "From 2031"
-msgstr ""
+msgstr "2031 年から"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "The pack"
-msgstr ""
+msgstr "パック"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "RSA, DSA, DH"
-msgstr ""
+msgstr "RSA、DSA、DH"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Curves"
-msgstr ""
+msgstr "曲線"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Under 112 bits"
-msgstr ""
+msgstr "112 ビット未満"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Disallowed"
-msgstr ""
+msgstr "不可（Disallowed）"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses"
-msgstr ""
+msgstr "拒否する"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Under 2048"
-msgstr ""
+msgstr "2048 未満"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Under 224"
-msgstr ""
+msgstr "224 未満"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Acceptable"
-msgstr ""
+msgstr "可（Acceptable）"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Reports"
-msgstr ""
+msgstr "報告する"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "2048 to 3071"
-msgstr ""
+msgstr "2048 から 3071"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "224 to 255"
-msgstr ""
+msgstr "224 から 255"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "128 or more"
-msgstr ""
+msgstr "128 以上"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Lets pass"
-msgstr ""
+msgstr "通す"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "3072 or more"
-msgstr ""
+msgstr "3072 以上"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "256 or more"
-msgstr ""
+msgstr "256 以上"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Nothing reads a date: before 2031, change the six `...-until-2030` rules from `warn` to `deny`."
-msgstr ""
+msgstr "日付を読み取るものはありません。2031 年になる前に、6 つの `...-until-2030` 規則を `warn` から `deny` に変えてください。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Suggested by table 1"
-msgstr ""
+msgstr "表 1 の提案"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Up to 2 years; a day or a week for large volumes"
-msgstr ""
+msgstr "最長 2 年。大量のデータでは 1 日または 1 週間"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Up to 2 years"
-msgstr ""
+msgstr "最長 2 年"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "HMAC-SHA256, 256 bits"
-msgstr ""
+msgstr "HMAC-SHA256、256 ビット"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "RSA 3072, signs"
-msgstr ""
+msgstr "RSA 3072、署名する"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "1 to 3 years, the private key"
-msgstr ""
+msgstr "秘密鍵は 1 年から 3 年"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "RSA 3072, wraps keys"
-msgstr ""
+msgstr "RSA 3072、鍵をラップする"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Up to 2 years the private key, 1 to 2 the public one"
-msgstr ""
+msgstr "秘密鍵は最長 2 年、公開鍵は 1 年から 2 年"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "The periods of table 1 are for protecting (the originator-usage period), and section 5.3.6 calls them \"rough order-of-magnitude guidelines\". For reading, it suggests up to three years more. 365 days is this pack's, at or under every one of them."
-msgstr ""
+msgstr "表 1 の期間は保護するためのもの（originator-usage period）で、5.3.6 節は「rough order-of-magnitude guidelines」と呼んでいます。読み取りについては、さらに最長 3 年を提案しています。365 日はこのパックのもので、そのどれと比べても同じか短くなっています。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "\"Checked\" is in the text of the documents above."
-msgstr ""
+msgstr "「確認済み」とは、上の文書の本文で確認したことを意味します。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "AES and HMAC only; not 3DES"
-msgstr ""
+msgstr "AES と HMAC だけ。3DES は不可"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 section 4.2; SP 800-131A tables 1, 6 and 9"
-msgstr ""
+msgstr "SP 800-57 の 4.2 節、SP 800-131A の表 1、6、9"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 table 2; FIPS 186-5 section 4; FIPS 203 to 205"
-msgstr ""
+msgstr "SP 800-57 の表 2、FIPS 186-5 の第 4 節、FIPS 203 から 205"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4; SP 800-131A table 9"
-msgstr ""
+msgstr "SP 800-57 の表 2 と 4、SP 800-131A の表 9"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Reports 112 to 127"
-msgstr ""
+msgstr "112 から 127 を報告する"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 table 4"
-msgstr ""
+msgstr "SP 800-57 の表 4"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses under 2048"
-msgstr ""
+msgstr "2048 未満を拒否する"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4; SP 800-131A tables 2, 4 and 5"
-msgstr ""
+msgstr "SP 800-57 の表 2 と 4、SP 800-131A の表 2、4、5"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4"
-msgstr ""
+msgstr "SP 800-57 の表 2 と 4"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses under 224"
-msgstr ""
+msgstr "224 未満を拒否する"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4; SP 800-131A table 2"
-msgstr ""
+msgstr "SP 800-57 の表 2 と 4、SP 800-131A の表 2"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "`ec-224`, by the curve's name"
-msgstr ""
+msgstr "`ec-224` を、曲線の名前で"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "`ec-until-2030`, by the curve's name"
-msgstr ""
+msgstr "`ec-until-2030` を、曲線の名前で"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "As `ec-until-2030`; the names are the pack's"
-msgstr ""
+msgstr "`ec-until-2030` と同じ。名前はパックのもの"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 table 3; SP 800-131A table 8"
-msgstr ""
+msgstr "SP 800-57 の表 3、SP 800-131A の表 8"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Reports a signature with a hash of 224 bits"
-msgstr ""
+msgstr "224 ビットのハッシュを使う署名を報告する"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 3 and 4"
-msgstr ""
+msgstr "SP 800-57 の表 3 と 4"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "As `hashes-until-2030`"
-msgstr ""
+msgstr "`hashes-until-2030` と同じ"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses RSA encryption with PKCS #1 v1.5"
-msgstr ""
+msgstr "PKCS #1 v1.5 の RSA 暗号化を拒否する"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-131A section 6, table 5"
-msgstr ""
+msgstr "SP 800-131A の第 6 節、表 5"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "A key that wraps does nothing else"
-msgstr ""
+msgstr "ラップする鍵は、ほかのことをしない"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 section 5.2"
-msgstr ""
+msgstr "SP 800-57 の 5.2 節"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "A key that authenticates does nothing else"
-msgstr ""
+msgstr "認証する鍵は、ほかのことをしない"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "A key that signs does nothing else"
-msgstr ""
+msgstr "署名する鍵は、ほかのことをしない"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "DSA is out although Revision 5 of SP 800-57 has it: [FIPS 186-5](1) (February 2023, section 4) no longer approves it to sign, only to verify what was signed before. The rule looks at keys that are registered too: to bring in an old DSA public key, put `DSA` back in its list."
-msgstr ""
+msgstr "SP 800-57 の Revision 5 にはありますが、DSA は除かれています。[FIPS 186-5](1)（2023 年 2 月、第 4 節）は、署名への使用をもう認めておらず、以前に署名されたものの検証だけを認めています。この規則は、登録される鍵も見ます。古い DSA の公開鍵を取り込むには、その一覧に `DSA` を戻してください。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Not checked**, and said in the file: which curves SP 800-186 approves, so a curve that passes for its size may not be a NIST one. X25519 and X448 are refused because SP 800-57 does not name them."
-msgstr ""
+msgstr "ファイルにも書いてある、**確認していないこと**: SP 800-186 がどの曲線を承認しているか。サイズで通る曲線が、NIST のものではない可能性があります。SP 800-57 が挙げていないので、X25519 と X448 は拒否します。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Every cryptoperiod.** They depend on how much data, how exposed the key is and what it protects (sections 5.3.1 to 5.3.3)."
-msgstr ""
+msgstr "**すべての暗号期間。** データの量、鍵がどれだけさらされているか、何を保護しているかによって変わります（5.3.1 節から 5.3.3 節）。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**When to stop at 112 bits**: any day before 2031. Data that must stay secret beyond 2030 needs 128 bits now (section 5.6.3)."
-msgstr ""
+msgstr "**112 ビットをいつやめるか**: 2031 年より前のいつでもかまいません。2030 年より後も秘密でなければならないデータには、今から 128 ビットが必要です（5.6.3 節）。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Old 3DES keys**: to register one only to decrypt, take *Register* and *Import* out of `symmetric-algorithms`."
-msgstr ""
+msgstr "**古い 3DES の鍵**: 復号だけのために登録するには、`symmetric-algorithms` から *Register* と *Import* を外してください。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 is written for US federal agencies; anybody else may follow it, and nobody else has to."
-msgstr ""
+msgstr "SP 800-57 は、米国の連邦機関のために書かれています。ほかの誰でも従ってかまいませんが、ほかの誰にも従う義務はありません。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "How keys are generated, and the strength of the random bit generator; storage, backup, archive and destruction; validated modules (FIPS 140); how much data a key has protected; the age of keys not made by a recipe; people, roles, audit and recovery from a compromise. Parts 2 and 3 of SP 800-57 are not in it."
-msgstr ""
+msgstr "鍵の生成方法と、乱数ビット生成器の強度。保管、バックアップ、アーカイブ、破棄。検証済みのモジュール（FIPS 140）。1 つの鍵が保護したデータの量。レシピで作られていない鍵の経過時間。人、役割、監査、危殆化からの復旧。SP 800-57 の Part 2 と 3 は含まれていません。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The policy for CNSA 2.0"
-msgstr ""
+msgstr "CNSA 2.0 のためのポリシー"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[`cnsa-2.0.yaml`](1): the quantum-resistant suite the NSA asks of US National Security Systems (NSS)."
-msgstr ""
+msgstr "[`cnsa-2.0.yaml`](1): NSA が米国の National Security Systems（NSS）に求める、量子耐性のあるスイート。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**A starting point, not a certification.** Passing it is not being CNSA 2.0 compliant. See [what it does not cover](1)."
-msgstr ""
+msgstr "**出発点で、認証ではありません。** 合格しても、CNSA 2.0 に準拠していることにはなりません。[対象に含まれないもの](1)を参照してください。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The FAQ of the NSA was not read, and which edition is in force was not confirmed.** The sites of the NSA and of the Department of Defense refuse automated reading. The algorithms were checked in two other texts of the NSA; the dates were not. Read the FAQ before relying on the file."
-msgstr ""
+msgstr "**NSA の FAQ は読んでおらず、どの版が有効かも確認していません。** NSA と国防総省のサイトは、自動での読み取りを拒否します。アルゴリズムは、NSA の別の 2 つの文書で確認しました。日付は確認していません。ファイルを頼りにする前に、FAQ を読んでください。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**Checked on 2026-12-26 against**, for the algorithms, two Internet-Drafts by the NSA's Center for Cybersecurity Standards. They are drafts, not standards of the IETF:"
-msgstr ""
+msgstr "アルゴリズムは、**2026-12-26 に**、NSA の Center for Cybersecurity Standards による 2 つの Internet-Draft **と照合しました**。これらはドラフトで、IETF の標準ではありません。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[the profile for certificates](1), version 08, 2 December 2026, whose list of the suite is ML-DSA-87, ML-KEM-1024, SHA-384 (or SHA-512), AES-256 and LMS/XMSS;"
-msgstr ""
+msgstr "[証明書のプロファイル](1)、バージョン 08、2026 年 12 月 2 日。スイートの一覧は ML-DSA-87、ML-KEM-1024、SHA-384（または SHA-512）、AES-256、LMS/XMSS です。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[the profile for TLS](1), version 07, 6 December 2026."
-msgstr ""
+msgstr "[TLS のプロファイル](1)、バージョン 07、2026 年 12 月 6 日。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The FAQ**, *The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ*, is at [media.defense.gov](1). The edition is in doubt:"
-msgstr ""
+msgstr "**FAQ** の *The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ* は、[media.defense.gov](1) にあります。版がはっきりしません。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "the two drafts of the NSA cite the one of **December 2024** (2.1, say other pages);"
-msgstr ""
+msgstr "NSA の 2 つのドラフトは、**2024 年 12 月** のもの（ほかのページによれば 2.1）を引用しています"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[Brandefense](1) and [KavachQ](2) cite a **version 2.2, October 2026**. Nothing of the NSA that says so was found."
-msgstr ""
+msgstr "[Brandefense](1) と [KavachQ](2) は、**バージョン 2.2、2026 年 10 月** を引用しています。そう述べる NSA のものは見つかりませんでした。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The dates below are as those two pages give them. If the FAQ you read says another thing, it is right and the pack is not."
-msgstr ""
+msgstr "下の日付は、その 2 つのページが示すものです。読んだ FAQ が別のことを述べていれば、正しいのは FAQ で、パックではありません。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The suite"
-msgstr ""
+msgstr "スイート"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Algorithm"
-msgstr ""
+msgstr "アルゴリズム"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "In the pack"
-msgstr ""
+msgstr "パックにあるか"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Encryption"
-msgstr ""
+msgstr "暗号化"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "AES with 256-bit keys"
-msgstr ""
+msgstr "256 ビットの鍵を使う AES"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Establishing keys"
-msgstr ""
+msgstr "鍵の確立"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-KEM-1024"
-msgstr ""
+msgstr "ML-KEM-1024"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Yes, KMIP 3.0"
-msgstr ""
+msgstr "はい、KMIP 3.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Signatures"
-msgstr ""
+msgstr "署名"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-DSA-87"
-msgstr ""
+msgstr "ML-DSA-87"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Hashes"
-msgstr ""
+msgstr "ハッシュ"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "SHA-384 or SHA-512"
-msgstr ""
+msgstr "SHA-384 または SHA-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Signing software and firmware"
-msgstr ""
+msgstr "ソフトウェアとファームウェアの署名"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "LMS or XMSS (ML-DSA-87 too)"
-msgstr ""
+msgstr "LMS または XMSS（ML-DSA-87 も）"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Only ML-DSA-87: KMIP has no name for LMS, and does not say the parameters of XMSS"
-msgstr ""
+msgstr "ML-DSA-87 だけ: KMIP には LMS の名前がなく、XMSS のパラメーターも示されない"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Hashes inside hardware"
-msgstr ""
+msgstr "ハードウェア内部のハッシュ"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "SHA3-384 or SHA3-512"
-msgstr ""
+msgstr "SHA3-384 または SHA3-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "No: a KMS client does not do it"
-msgstr ""
+msgstr "いいえ: KMS クライアントは行わない"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Larger RSA or elliptic curve keys do not take their place. SLH-DSA, HashML-DSA and the smaller ML-KEM and ML-DSA are not in the suite."
-msgstr ""
+msgstr "より大きい RSA や楕円曲線の鍵は、これらの代わりになりません。SLH-DSA、HashML-DSA、より小さい ML-KEM と ML-DSA は、スイートに含まれていません。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The timeline"
-msgstr ""
+msgstr "予定"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "For NSS, \"unless otherwise noted\" (CNSSP 15, as those two pages say the FAQ gives it):"
-msgstr ""
+msgstr "NSS について、「unless otherwise noted」（FAQ が示しているとその 2 つのページが述べる CNSSP 15）:"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "1 January 2027"
-msgstr ""
+msgstr "2027 年 1 月 1 日"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "New acquisitions are CNSA 2.0 compliant"
-msgstr ""
+msgstr "新しい調達は CNSA 2.0 に準拠する"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "31 December 2030"
-msgstr ""
+msgstr "2030 年 12 月 31 日"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "What cannot support CNSA 2.0 is phased out"
-msgstr ""
+msgstr "CNSA 2.0 に対応できないものを段階的に廃止する"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "31 December 2031"
-msgstr ""
+msgstr "2031 年 12 月 31 日"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "CNSA 2.0 is mandatory"
-msgstr ""
+msgstr "CNSA 2.0 が必須になる"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The pack is the end of that road**: no new key outside the suite, from the first day. Using the classical keys you have is reported, not refused. Nothing reads a date, so to go step by step:"
-msgstr ""
+msgstr "**パックは、その道のりの終点です**。最初の日から、スイートの外の新しい鍵を認めません。今ある従来の鍵の使用は、拒否せずに報告します。日付を読み取るものはないので、段階的に進めるには:"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "put the guard in Warn, and see what would be refused; or"
-msgstr ""
+msgstr "ガードを Warn にして、何が拒否されるかを確認する。または"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "take the algorithms you still need into `allow` of `key-pair-algorithms`, and add a `warn` for them; and"
-msgstr ""
+msgstr "まだ必要なアルゴリズムを `key-pair-algorithms` の `allow` に入れ、それらのための `warn` を加える。そして"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "by the end of 2031, make `classical-until-2031` and `classical-signatures-until-2031` a `deny`."
-msgstr ""
+msgstr "2031 年の終わりまでに、`classical-until-2031` と `classical-signatures-until-2031` を `deny` にしてください。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-DSA-87, signs; KMIP 3.0"
-msgstr ""
+msgstr "ML-DSA-87、署名する。KMIP 3.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-KEM-1024; KMIP 3.0"
-msgstr ""
+msgstr "ML-KEM-1024。KMIP 3.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "No source was found that says CNSA 2.0 gives any cryptoperiod: 365 days is this pack's. [Post-quantum keys](1) says what servers can make them."
-msgstr ""
+msgstr "CNSA 2.0 が暗号期間を定めていると述べる情報源は見つかりませんでした。365 日はこのパックのものです。どのサーバーがこれらを作れるかは、[耐量子の鍵](1)にあります。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "AES, and HMAC with SHA-384 or SHA-512, only"
-msgstr ""
+msgstr "AES と、SHA-384 または SHA-512 を使う HMAC だけ"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The suite. HMAC is the pack's reading: the list names no MAC"
-msgstr ""
+msgstr "スイート。HMAC はパックの解釈: 一覧は MAC を挙げていない"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "In the profile for certificates, but for HMAC"
-msgstr ""
+msgstr "HMAC を除き、証明書のプロファイルで"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "AES with 256 bits"
-msgstr ""
+msgstr "256 ビットの AES"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "In the profile for certificates"
-msgstr ""
+msgstr "証明書のプロファイルで"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-KEM-1024 and ML-DSA-87 only"
-msgstr ""
+msgstr "ML-KEM-1024 と ML-DSA-87 だけ"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "A *Sign*, a *Hash* or a *MAC* names SHA-384 or SHA-512"
-msgstr ""
+msgstr "*Sign*、*Hash*、*MAC* は SHA-384 または SHA-512 を示す"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Reports using a classical public key"
-msgstr ""
+msgstr "従来の公開鍵の使用を報告する"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The timeline of the FAQ"
-msgstr ""
+msgstr "FAQ の予定"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**No**"
-msgstr ""
+msgstr "**いいえ**"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The length of an HMAC key is not looked at, however short: no source was found that gives one for CNSA 2.0. If you make them, add a rule with yours."
-msgstr ""
+msgstr "HMAC の鍵の長さは、どれだけ短くても見ません。CNSA 2.0 について長さを示す情報源は見つかりませんでした。作る場合は、自分の規則を加えてください。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "`key-pair-algorithms` also refuses registering somebody else's classical public key. To verify old signatures with one, take *Register* and *Import* out of it."
-msgstr ""
+msgstr "`key-pair-algorithms` は、ほかの人の従来の公開鍵の登録も拒否します。それを使って古い署名を検証するには、*Register* と *Import* を外してください。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**Whether it applies to you at all**: it is asked of NSS. Others follow it by choice."
-msgstr ""
+msgstr "**そもそも自分に適用されるか**: 求められているのは NSS です。ほかは、自分の選択で従います。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**How to go through the timeline**, and any waiver."
-msgstr ""
+msgstr "**予定をどう進めるか** と、免除の有無。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The cryptoperiods.**"
-msgstr ""
+msgstr "**暗号期間。**"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "TLS, IPsec and SSH. For the connection to the KMS there are [settings, tried](1). Nor does it cover validated products (NIAP, FIPS 140, CSfC); hybrids; LMS and XMSS; the age of keys not made by a recipe; people and procedures."
-msgstr ""
+msgstr "TLS、IPsec、SSH。KMS への接続には、[試した設定](1)があります。検証済みの製品（NIAP、FIPS 140、CSfC）、ハイブリッド、LMS と XMSS、レシピで作られていない鍵の経過時間、人と手順も含まれません。"
 
 #: docs/agility/packs/ens.md
 msgid "The policy for the ENS (Spain)"
-msgstr ""
+msgstr "ENS（スペイン）のためのポリシー"
 
 #: docs/agility/packs/ens.md
 msgid "[`ens.yaml`](1): the algorithms and parameters the CCN authorises for the *Esquema Nacional de Seguridad*."
-msgstr ""
+msgstr "[`ens.yaml`](1): CCN が *Esquema Nacional de Seguridad* のために認めるアルゴリズムとパラメーター。"
 
 #: docs/agility/packs/ens.md
 msgid "**A starting point, not an audit.** Passing it is not complying with the ENS. See [what it does not cover](1)."
-msgstr ""
+msgstr "**出発点で、監査ではありません。** 合格しても、ENS に準拠したことにはなりません。[対象に含まれないもの](1)を参照してください。"
 
 #: docs/agility/packs/ens.md
 msgid "**The guide was not read whole.** The site of the CCN refused to be read by the tool this pack was written with. What comes from the guide comes from passages of its text that a search engine shows; the table of rules says which. It refused again on 2026-12-26, and nothing here has changed since 2026-12-22. Read the guide before relying on the file."
-msgstr ""
+msgstr "**ガイドの全体は読んでいません。** CCN のサイトは、このパックを書くのに使ったツールによる読み取りを拒否しました。ガイドから来ているものは、検索エンジンが示す本文の一部によるものです。どれがそうかは、規則の表に示しています。2026-12-26 にも再び拒否され、2026-12-22 以降、ここでは何も変わっていません。ファイルを頼りにする前に、ガイドを読んでください。"
 
 #: docs/agility/packs/ens.md
 msgid "[Real Decreto 311/2022](1), of 3 May, annex II. Read at the BOE on 2026-12-22."
-msgstr ""
+msgstr "5 月 3 日の [Real Decreto 311/2022](1)、附属書 II。2026-12-22 に BOE で読みました。"
 
 #: docs/agility/packs/ens.md
 msgid "Guide [CCN-STIC 807](1), *Criptologia de empleo en el Esquema Nacional de Seguridad*, edition of November 2026, [announced on 14 December 2026](2). It is still the guide that applies."
-msgstr ""
+msgstr "ガイド [CCN-STIC 807](1)、*Criptologia de empleo en el Esquema Nacional de Seguridad*、2026 年 11 月の版、[2026 年 12 月 14 日に発表](2)。引き続き適用されるガイドです。"
 
 #: docs/agility/packs/ens.md
 msgid "Where the new edition was not seen, summaries of the one of May 2022: [GRCreal](1) and [Inza](2)."
-msgstr ""
+msgstr "新しい版を確認できなかったところでは、2022 年 5 月の版の要約: [GRCreal](1) と [Inza](2)。"
 
 #: docs/agility/packs/ens.md
 msgid "What the decree asks for"
-msgstr ""
+msgstr "法令が求めること"
 
 #: docs/agility/packs/ens.md
 msgid "The decree names no algorithm. It asks for \"algoritmos y parametros autorizados por el CCN\", and the guide says which:"
-msgstr ""
+msgstr "法令は、アルゴリズムを名指ししません。「algoritmos y parametros autorizados por el CCN」を求め、どれであるかはガイドが示しています。"
 
 #: docs/agility/packs/ens.md
 msgid "Where it asks for them"
-msgstr ""
+msgstr "どこで求めているか"
 
 #: docs/agility/packs/ens.md
 msgid "op.exp.10, protection of keys"
-msgstr ""
+msgstr "op.exp.10、鍵の保護"
 
 #: docs/agility/packs/ens.md
 msgid "Reinforcement R1: categories MEDIA and ALTA"
-msgstr ""
+msgstr "強化策 R1: カテゴリ MEDIA と ALTA"
 
 #: docs/agility/packs/ens.md
 msgid "mp.com.2, confidentiality of communications"
-msgstr ""
+msgstr "mp.com.2、通信の機密性"
 
 #: docs/agility/packs/ens.md
 msgid "R1: MEDIA and ALTA"
-msgstr ""
+msgstr "R1: MEDIA と ALTA"
 
 #: docs/agility/packs/ens.md
 msgid "mp.com.3, integrity and authenticity of communications"
-msgstr ""
+msgstr "mp.com.3、通信の完全性と真正性"
 
 #: docs/agility/packs/ens.md
 msgid "R2: levels MEDIO and ALTO"
-msgstr ""
+msgstr "R2: レベル MEDIO と ALTO"
 
 #: docs/agility/packs/ens.md
 msgid "mp.si.2, media"
-msgstr ""
+msgstr "mp.si.2、媒体"
 
 #: docs/agility/packs/ens.md
 msgid "Levels MEDIO and ALTO; backups, R2, ALTO"
-msgstr ""
+msgstr "レベル MEDIO と ALTO。バックアップは R2、ALTO"
 
 #: docs/agility/packs/ens.md
 msgid "R2, or a national or European scheme: levels MEDIO and ALTO"
-msgstr ""
+msgstr "R2、または国や欧州の制度: レベル MEDIO と ALTO"
 
 #: docs/agility/packs/ens.md
 msgid "**Not checked**: whether R1 of mp.com.2 is asked for by the category of the system, as this table says, or by a level (MEDIO, ALTO), as the measures below it. No rule of the pack depends on it."
-msgstr ""
+msgstr "**確認していないこと**: mp.com.2 の R1 を求めるのが、この表のとおりシステムのカテゴリなのか、その下の対策のようにレベル（MEDIO、ALTO）なのか。パックのどの規則も、これに依存しません。"
 
 #: docs/agility/packs/ens.md
 msgid "So in category BASICA this pack asks for more than op.exp.10 does."
-msgstr ""
+msgstr "したがって、カテゴリ BASICA では、このパックは op.exp.10 より多くを求めます。"
 
 #: docs/agility/packs/ens.md
 msgid "Recommended and Legacy"
-msgstr ""
+msgstr "Recommended と Legacy"
 
 #: docs/agility/packs/ens.md
 msgid "The guide marks each mechanism *Recomendado* (R) or *Heredado*, Legacy (L). **The edition of November 2026 changed what they mean**: it calls Recommended only what resists a quantum computer. RSA and elliptic curves, Recommended in May 2022, are Legacy now."
-msgstr ""
+msgstr "ガイドは、それぞれのメカニズムに *Recomendado*（R）または *Heredado*、つまり Legacy（L）の印を付けています。**2026 年 11 月の版で、その意味が変わりました**。量子コンピューターに耐えるものだけを Recommended と呼びます。2022 年 5 月には Recommended だった RSA と楕円曲線は、今は Legacy です。"
 
 #: docs/agility/packs/ens.md
 msgid "Legacy is authorised; Recommended is advised."
-msgstr ""
+msgstr "Legacy は認められていて、Recommended は推奨されています。"
 
 #: docs/agility/packs/ens.md
 msgid "In systems of category ALTA, Legacy public-key mechanisms are authorised only **until 31 December 2027** (section 6 of the guide)."
-msgstr ""
+msgstr "カテゴリ ALTA のシステムで Legacy の公開鍵メカニズムが認められるのは、**2027 年 12 月 31 日まで** です（ガイドの第 6 節）。"
 
 #: docs/agility/packs/ens.md
 msgid "So the pack **reports** a new RSA or elliptic curve pair and does not refuse it. Nothing reads a date. For category ALTA, from 1 January 2028, change `legacy-public-key` and `legacy-signatures` from `warn` to `deny`, and take the recipe `ens-signing-pair-legacy` out, which the policy would then refuse."
-msgstr ""
+msgstr "そのため、パックは、新しい RSA または楕円曲線の鍵ペアを **報告し**、拒否しません。日付を読み取るものはありません。カテゴリ ALTA では、2028 年 1 月 1 日から、`legacy-public-key` と `legacy-signatures` を `warn` から `deny` に変え、レシピ `ens-signing-pair-legacy` を取り除いてください。残しておくと、ポリシーがそれを拒否します。"
 
 #: docs/agility/packs/ens.md
 msgid "ML-DSA-65, signs: Recommended; KMIP 3.0"
-msgstr ""
+msgstr "ML-DSA-65、署名する: Recommended。KMIP 3.0"
 
 #: docs/agility/packs/ens.md
 msgid "RSA 3072, signs: Legacy, made and reported"
-msgstr ""
+msgstr "RSA 3072、署名する: Legacy。作られ、報告される"
 
 #: docs/agility/packs/ens.md
 msgid "The decree gives no cryptoperiod, and none was seen in the guide: 365 days is this pack's."
-msgstr ""
+msgstr "法令は暗号期間を定めておらず、ガイドにも見つかりませんでした。365 日はこのパックのものです。"
 
 #: docs/agility/packs/ens.md
 msgid "\"Seen\" is seen in a passage of the edition of November 2026. \"No\" is not seen there, or only in a summary of the edition of May 2022."
-msgstr ""
+msgstr "「確認」は、2026 年 11 月の版の一部で見たことを意味します。「いいえ」は、そこで見なかったか、2022 年 5 月の版の要約だけで見たことを意味します。"
 
 #: docs/agility/packs/ens.md
 msgid "A new RSA or DH pair names its length"
-msgstr ""
+msgstr "新しい RSA、DH の鍵ペアは、長さを示す"
 
 #: docs/agility/packs/ens.md
 msgid "AES, ChaCha20-Poly1305 and HMAC with SHA-2 only"
-msgstr ""
+msgstr "AES、ChaCha20-Poly1305、SHA-2 を使う HMAC だけ"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, sections 3.2 and 3.8, and the MAC"
-msgstr ""
+msgstr "ガイドの 3.2 節と 3.8 節、MAC"
 
 #: docs/agility/packs/ens.md
 msgid "Seen; that 3DES is out follows from the list, and refusing HMAC with SHA-1 (Legacy in May 2022) is the pack's choice"
-msgstr ""
+msgstr "確認。3DES が除かれることは一覧から分かり、SHA-1 を使う HMAC（2022 年 5 月には Legacy）の拒否はパックの選択"
 
 #: docs/agility/packs/ens.md
 msgid "RSA, DH, elliptic curves; ML-KEM-768 and 1024; ML-DSA-65 and 87; SLH-DSA of 192 and 256 bits"
-msgstr ""
+msgstr "RSA、DH、楕円曲線、ML-KEM-768 と 1024、ML-DSA-65 と 87、192 ビットと 256 ビットの SLH-DSA"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, section 3"
-msgstr ""
+msgstr "ガイドの第 3 節"
 
 #: docs/agility/packs/ens.md
 msgid "Seen; that ML-KEM-512, ML-DSA-44, SLH-DSA of 128 bits and DSA are out was not"
-msgstr ""
+msgstr "確認。ML-KEM-512、ML-DSA-44、128 ビットの SLH-DSA、DSA が除かれることは確認していない"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a new classical pair"
-msgstr ""
+msgstr "新しい従来の鍵ペアを報告する"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, definition of R, and section 6"
-msgstr ""
+msgstr "ガイドの R の定義と、第 6 節"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses RSA and DH under 3072"
-msgstr ""
+msgstr "3072 未満の RSA と DH を拒否する"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, encryption with RSA and Diffie-Hellman groups"
-msgstr ""
+msgstr "ガイドの、RSA による暗号化と Diffie-Hellman グループ"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses curves under 256"
-msgstr ""
+msgstr "256 未満の曲線を拒否する"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, May 2022"
-msgstr ""
+msgstr "ガイド、2022 年 5 月"
 
 #: docs/agility/packs/ens.md
 msgid "The same, by the curve's name. That a curve passes does not mean the guide authorises it"
-msgstr ""
+msgstr "同じことを、曲線の名前で。曲線が通ることは、ガイドが認めていることを意味しない"
 
 #: docs/agility/packs/ens.md
 msgid "As `ec-256`; the names are the pack's"
-msgstr ""
+msgstr "`ec-256` と同じ。名前はパックのもの"
 
 #: docs/agility/packs/ens.md
 msgid "A *Sign*, a *Hash* or a *MAC* names SHA-2 or SHA-3"
-msgstr ""
+msgstr "*Sign*、*Hash*、*MAC* は SHA-2 または SHA-3 を示す"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, hash functions"
-msgstr ""
+msgstr "ガイドの、ハッシュ関数"
 
 #: docs/agility/packs/ens.md
 msgid "As `hashes`"
-msgstr ""
+msgstr "`hashes` と同じ"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a hash of under 128 bits of strength"
-msgstr ""
+msgstr "強度が 128 ビット未満のハッシュを報告する"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, hash functions; which they are, NIST SP 800-57 table 3"
-msgstr ""
+msgstr "ガイドの、ハッシュ関数。どれであるかは NIST SP 800-57 の表 3"
 
 #: docs/agility/packs/ens.md
 msgid "Reports RSA with PKCS #1 v1.5"
-msgstr ""
+msgstr "PKCS #1 v1.5 の RSA を報告する"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, encryption with RSA"
-msgstr ""
+msgstr "ガイドの、RSA による暗号化"
 
 #: docs/agility/packs/ens.md
 msgid "Seen; for signatures, two passages do not agree"
-msgstr ""
+msgstr "確認。署名については、2 つの箇所が一致しない"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a classical signature, by its name"
-msgstr ""
+msgstr "従来の署名を、その名前で報告する"
 
 #: docs/agility/packs/ens.md
 msgid "As `legacy-public-key`"
-msgstr ""
+msgstr "`legacy-public-key` と同じ"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses *Encrypt* in ECB"
-msgstr ""
+msgstr "ECB での *Encrypt* を拒否する"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, section 3.2; the modes, May 2022"
-msgstr ""
+msgstr "ガイドの 3.2 節。モードは 2022 年 5 月"
 
 #: docs/agility/packs/ens.md
 msgid "Reports CBC, CTR, CFB and OFB"
-msgstr ""
+msgstr "CBC、CTR、CFB、OFB を報告する"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, sections 3.2, 3.7.1 and 3.8"
-msgstr ""
+msgstr "ガイドの 3.2 節、3.7.1 節、3.8 節"
 
 #: docs/agility/packs/ens.md
 msgid "An elliptic curve pair that names neither its length nor its curve is reported by `legacy-public-key` and passes: no rule can ask for one or the other."
-msgstr ""
+msgstr "長さも曲線も示さない楕円曲線の鍵ペアは、`legacy-public-key` が報告し、通ります。どちらか一方を求める規則は書けません。"
 
 #: docs/agility/packs/ens.md
 msgid "Trust service providers have annex 1 of the guide, which lets them sign with RSA of 1900 to 3000 bits until 31 December 2026: `modulus-3072` refuses those pairs."
-msgstr ""
+msgstr "トラストサービスプロバイダーには、ガイドの附属書 1 があり、2026 年 12 月 31 日まで、1900 から 3000 ビットの RSA での署名を認めています。`modulus-3072` は、それらの鍵ペアを拒否します。"
 
 #: docs/agility/packs/ens.md
 msgid "**The category of the system**, and with it whether Legacy is refused from 2028."
-msgstr ""
+msgstr "**システムのカテゴリ** と、それによって 2028 年から Legacy を拒否するかどうか。"
 
 #: docs/agility/packs/ens.md
 msgid "**Whether to refuse what is only advised against** (Legacy) before you must."
-msgstr ""
+msgstr "義務になる前に、**推奨されていないだけのもの**（Legacy）**を拒否するかどうか**。"
 
 #: docs/agility/packs/ens.md
 msgid "The life of the keys, with their generation and archive apart from operation (op.exp.10.1 to 10.3); products of the CPSTIC catalogue (op.pl.5); VPN and TLS (mp.com); media and backups (mp.si); certificates and time stamps (mp.info.3, mp.info.4); the age of keys not made by a recipe; people and procedures."
-msgstr ""
+msgstr "鍵のライフサイクルと、運用から分離した生成とアーカイブ（op.exp.10.1 から 10.3）。CPSTIC カタログの製品（op.pl.5）。VPN と TLS（mp.com）。媒体とバックアップ（mp.si）。証明書とタイムスタンプ（mp.info.3、mp.info.4）。レシピで作られていない鍵の経過時間。人と手順。"
 
 #: docs/agility/central-server.md
 msgid "The central server of policies"
-msgstr ""
+msgstr "ポリシーの中央サーバー"
 
 #: docs/agility/central-server.md
 msgid "A small server that holds the policies of many programs and pushes each new version to them as soon as it is written, over standard KMIP ([decision 0036](1), point 5, as [decision 0037](2) amends it). Each program is given the policies its line of [`clients.yaml`](3) says, by the Common Name of its certificate, and applies them all. Each program answers whether it put each version in force, and the server keeps the answer. It is optional: a program can read its policies from a folder, or from its KMS, without it ([the store](4))."
-msgstr ""
+msgstr "多くのプログラムのポリシーを保持し、書かれるとすぐに、標準の KMIP で新しいバージョンをプッシュする、小さなサーバーです（[決定 0036](1) の第 5 点、[決定 0037](2) により修正）。各プログラムには、証明書の Common Name によって、[`clients.yaml`](3) の行が示すポリシーが渡され、そのすべてを適用します。各プログラムは、それぞれのバージョンを有効にしたかどうかを答え、サーバーはその応答を保存します。これは任意です。プログラムは、これなしで、フォルダーまたは KMS からポリシーを読み取れます（[ストア](4)）。"
 
 #: docs/agility/central-server.md
 msgid "What happens, in KMIP"
-msgstr ""
+msgstr "KMIP で何が起こるか"
 
 #: docs/agility/central-server.md
 msgid "The program's store opens a connection, with mutual TLS"
-msgstr ""
+msgstr "プログラムのストアが、相互 TLS で接続を開く"
 
 #: docs/agility/central-server.md
 msgid "as any client"
-msgstr ""
+msgstr "ほかのクライアントと同じ"
 
 #: docs/agility/central-server.md
 msgid "It reads every policy the server gives it: only those its line of `clients.yaml` names"
-msgstr ""
+msgstr "サーバーが渡すすべてのポリシーを読み取る: `clients.yaml` の行が指定するものだけ"
 
 #: docs/agility/central-server.md
 msgid "*Locate* (the *Opaque Objects*), *Get Attributes* (*Name*, *Digest*), *Get*"
-msgstr ""
+msgstr "*Locate*（*Opaque Object*）、*Get Attributes*（*Name*、*Digest*）、*Get*"
 
 #: docs/agility/central-server.md
 msgid "A program whose Common Name has no line is refused, and its connection closed"
-msgstr ""
+msgstr "Common Name に対応する行がないプログラムは拒否され、接続が閉じられる"
 
 #: docs/agility/central-server.md
 msgid "*Permission Denied*, with the reason"
-msgstr ""
+msgstr "*Permission Denied* と、その理由"
 
 #: docs/agility/central-server.md
 msgid "Then, on a connection of its own, it hands the server its turn"
-msgstr ""
+msgstr "次に、独自の接続で、サーバーに順番を譲る"
 
 #: docs/agility/central-server.md
 msgid "*Set Endpoint Role*: the roles swap, and the connection stays open"
-msgstr ""
+msgstr "*Set Endpoint Role*: 役割が入れ替わり、接続は開いたまま"
 
 #: docs/agility/central-server.md
 msgid "The server sends every version in force of what it gives the program, then each new one, and each policy given to it later"
-msgstr ""
+msgstr "サーバーが、プログラムに渡すもののすべての有効なバージョンを、次に新しいバージョンを、また後から渡すことになったポリシーを送る"
 
 #: docs/agility/central-server.md
 msgid "*Put*, the policy as an *Opaque Object* with its *Name*, *Digest* and *Last Change Date*; *Put Function* `New` the first time, `Replace` after"
-msgstr ""
+msgstr "*Put*。*Name*、*Digest*、*Last Change Date* を持つ *Opaque Object* としてのポリシー。*Put Function* は、最初は `New`、以後は `Replace`"
 
 #: docs/agility/central-server.md
 msgid "A policy no longer given to the program"
