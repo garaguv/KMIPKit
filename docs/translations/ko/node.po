@@ -1863,7 +1863,7 @@ msgstr ""
 
 #: docs/node/errors.md
 msgid "`nothingWasSent` says"
-msgstr ""
+msgstr "`nothingWasSent`가 말함"
 
 #: docs/node/errors.md
 msgid "The server did not answer in time. From `listener.accept()`: no server connected in time; accept again."
@@ -2055,7 +2055,7 @@ msgstr ""
 
 #: docs/node/errors.md
 msgid "These are not a `KmipError` and have no `nothingWasSent`: nothing was sent."
-msgstr ""
+msgstr "이들은 `KmipError`가 아니며 `nothingWasSent`가 없습니다. 아무것도 보내지 않았습니다."
 
 #: docs/node/errors.md
 msgid "What a function of a handler throws refuses the request of the server ([answering the server](1)). What a trace or a log function throws has nobody waiting for it: it is a warning of the process (`process.on('warning')`), named `KmipkitWarning`, and the call goes on. That of a trace says `a trace failed; the call goes on`, with what it threw."
