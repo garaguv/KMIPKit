@@ -5751,23 +5751,23 @@ msgstr "오류와 함께 만든 Go 사본. 라이브러리 자체의 것은 호�
 
 #: docs/go/safety.md
 msgid "So a key the program reads with *Get* is on the Go heap until it is wiped or collected, and a core dump of the process contains it until then. That is true of any Go program that holds a key. The way not to have it there is not to take it out: [use the key on the server](1)."
-msgstr ""
+msgstr "따라서 프로그램이 *Get*으로 읽은 키는 지우거나 수거될 때까지 Go 힙에 있으며, 그때까지 프로세스의 코어 덤프에도 들어 있습니다. 키를 가진 모든 Go 프로그램이 그렇습니다. 거기에 두지 않는 방법은 키를 내보내지 않는 것입니다: [서버에서 키 사용하기](1)."
 
 #: docs/go/safety.md
 msgid "`fmt` of a request or a response (`%v`, `%+v`)"
-msgstr ""
+msgstr "요청이나 응답의 `fmt`(`%v`, `%+v`)"
 
 #: docs/go/safety.md
 msgid "Every `Secret` field as `<redacted>`, every `*Item` as its description, the attributes as theirs. Plain `[]byte` fields, which KMIP does not count as secret (an IV, a signature, additional authenticated data), print as numbers: `IVCounterNonce:[1 2]`."
-msgstr ""
+msgstr "모든 `Secret` 필드는 `<redacted>`로, 모든 `*Item`은 그 설명으로, 속성은 속성의 설명으로 나옵니다. KMIP가 비밀로 보지 않는 평범한 `[]byte` 필드(IV, 서명, 추가 인증 데이터)는 숫자로 출력됩니다: `IVCounterNonce:[1 2]`."
 
 #: docs/go/safety.md
 msgid "`fmt` and `json.Marshal` of an `*Item`"
-msgstr ""
+msgstr "`*Item`의 `fmt`와 `json.Marshal`"
 
 #: docs/go/safety.md
 msgid "Its description (`Item.String`, `GoString`, `Format`, `MarshalJSON`), for every verb: every Byte String and Big Integer as its size, `KeyMaterial: (32 bytes, hidden)`; a *Password* as `Password: (hidden)`. A text stays on its line: a line break or another control character is written escaped (`\\n`)."
-msgstr ""
+msgstr "모든 동사에서 그 설명(`Item.String`, `GoString`, `Format`, `MarshalJSON`): 모든 Byte String과 Big Integer는 `KeyMaterial: (32 bytes, hidden)`처럼 크기로, *Password*는 `Password: (hidden)`으로. 텍스트는 한 줄에 머뭅니다. 줄 바꿈이나 다른 제어 문자는 이스케이프해 씁니다(`\\n`)."
 
 #: docs/go/safety.md
 msgid "`fmt` of `Options`, `ListenerOptions`"
@@ -5775,51 +5775,51 @@ msgstr "`Options`, `ListenerOptions`의 `fmt`"
 
 #: docs/go/safety.md
 msgid "`KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase`, `Password` as `<redacted>`. The user name, the host and the paths of files are shown. `json.Marshal` of an `Options` fails (its `Trace` is a function)."
-msgstr ""
+msgstr "`KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase`, `Password`는 `<redacted>`로. 사용자 이름, 호스트, 파일의 경로는 보입니다. `Options`의 `json.Marshal`은 실패합니다(`Trace`가 함수임)."
 
 #: docs/go/safety.md
 msgid "`fmt` of a `Batch`, `BatchResults`, `Pending`"
-msgstr ""
+msgstr "`Batch`, `BatchResults`, `Pending`의 `fmt`"
 
 #: docs/go/safety.md
 msgid "The operations and how many failed; nothing they hold. Each has `String`, `GoString` and `Format` for every verb, and `BatchResults` a `MarshalJSON` that writes the same."
-msgstr ""
+msgstr "작업과 실패한 개수. 거기에 있는 것은 아무것도 나오지 않습니다. 각각 모든 동사를 위한 `String`, `GoString`, `Format`이 있고, `BatchResults`에는 같은 것을 쓰는 `MarshalJSON`이 있습니다."
 
 #: docs/go/safety.md
 msgid "A trace `Event`, `client.PreviewRequest(...)`"
-msgstr ""
+msgstr "트레이스의 `Event`, `client.PreviewRequest(...)`"
 
 #: docs/go/safety.md
 msgid "What was wrong and what the server said (its *Result Message*). Not the values of a request or a response."
-msgstr ""
+msgstr "무엇이 잘못되었고 서버가 무엇이라고 했는지(그 *Result Message*). 요청이나 응답의 값은 나오지 않습니다."
 
 #: docs/go/safety.md
 msgid "`fmt` and `json.Marshal` of an `*Error`, of an `*UnreadAnswer`"
-msgstr ""
+msgstr "`*Error`와 `*UnreadAnswer`의 `fmt`와 `json.Marshal`"
 
 #: docs/go/safety.md
 msgid "The error's fields; the answer it kept, never: an `UnreadAnswer` prints, with every verb, as its encoding and sizes (`UnreadAnswer{encoding: JSON, length: 93, kept: 9, bytes: <redacted>}`)."
-msgstr ""
+msgstr "오류의 필드. 보관한 응답은 절대 나오지 않습니다. `UnreadAnswer`는 모든 동사에서 인코딩과 크기로 출력됩니다(`UnreadAnswer{encoding: JSON, length: 93, kept: 9, bytes: <redacted>}`)."
 
 #: docs/go/safety.md
 msgid "`failure.UnreadAnswer().Bytes()` turned into `[]byte`, `.Text()`"
-msgstr ""
+msgstr "`[]byte`로 바꾼 `failure.UnreadAnswer().Bytes()`, `.Text()`"
 
 #: docs/go/safety.md
 msgid "**Everything** the error kept of an answer that could not be read: turned on by `KeepUnreadAnswer`, for diagnosing only."
-msgstr ""
+msgstr "읽을 수 없었던 응답에서 오류가 보관한 **모든 것**: 진단만을 위한 `KeepUnreadAnswer`로 켭니다."
 
 #: docs/go/safety.md
 msgid "`[]byte(response.RawTTLV)`, `results.Raw(...)` turned into `[]byte`"
-msgstr ""
+msgstr "`[]byte(response.RawTTLV)`, `[]byte`로 바꾼 `results.Raw(...)`"
 
 #: docs/go/safety.md
 msgid "So: log errors, events, requests, responses and items freely; never log a conversion of a `Secret` or an encoded item. The examples of the package (`go doc kmipkit.Secret`, `ExampleSecret`) show what printing gives, and a test of the binding goes over every request and response type by reflection and fails if `fmt` shows the bytes of a `Secret` it was given."
-msgstr ""
+msgstr "따라서 오류, 이벤트, 요청, 응답, 항목은 자유롭게 로그에 남기고, `Secret`을 변환한 것이나 인코딩한 항목은 절대 로그에 남기지 마세요. 패키지의 예제(`go doc kmipkit.Secret`, `ExampleSecret`)가 출력하면 무엇이 나오는지 보여 주며, 바인딩의 테스트는 리플렉션으로 모든 요청과 응답 타입을 살펴보고 `fmt`가 받은 `Secret`의 바이트를 보여 주면 실패합니다."
 
 #: docs/go/safety.md
 msgid "A tree cannot tell a key from a certificate, so the sizes replace all bytes in an item's description: ciphertexts, IVs, signatures and certificates too."
-msgstr ""
+msgstr "트리만으로는 키와 인증서를 구별할 수 없으므로, 항목의 설명에서는 암호문, IV, 서명, 인증서까지 모든 바이트를 크기로 대신합니다."
 
 #: docs/go/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`InsecureSkipVerification: true`) has encryption without knowing who is at the other end."
@@ -5827,19 +5827,19 @@ msgstr "**전송 중에.** 모든 것이 TLS 안에서 오갑니다. 검증을 �
 
 #: docs/go/stability.md
 msgid "Stability of the Go interface"
-msgstr ""
+msgstr "Go 인터페이스의 안정성"
 
 #: docs/go/stability.md
 msgid "Part of the [Go guide](1). What can be relied on today, what can change, and how to live with that. The project's releases, versions and promises that hold for every language are in [releases](2) and [governance](3); this page is what they mean for a Go program."
-msgstr ""
+msgstr "[Go 가이드](1)의 일부입니다. 오늘 무엇에 기댈 수 있는지, 무엇이 바뀔 수 있는지, 그에 어떻게 대비하는지 설명합니다. 모든 언어에 적용되는 프로젝트의 릴리스, 버전, 약속은 [릴리스](2)와 [거버넌스](3)에 있으며, 이 페이지는 그것이 Go 프로그램에 무엇을 뜻하는지입니다."
 
 #: docs/go/stability.md
 msgid "`1.5.1`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.5.1` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.5.1` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
-msgstr ""
+msgstr "모듈 자체의 것인 `1.5.1`: `bindings/go/version.go`의 `ModuleVersion`이며, 태그 `bindings/go/v1.5.1`로 릴리스했습니다(`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [설치](1)). 네이티브 라이브러리에는 자체 버전(`kmipkit.LibraryVersion()`, 현재 `1.5.1`)과 ABI(`kmipkit.ABIVersion()`, `2`)가 있습니다."
 
 #: docs/go/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
-msgstr ""
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1. 릴리스 워크플로는 모듈에 `bindings/go/vX.Y.Z` 태그(하위 디렉터리에 있는 모듈에 Go가 요구하는 형식)를 붙이고, 어떤 `kmipkit_c`와 어떤 ABI가 필요한지 노트에 쓴 GitHub 릴리스를 만듭니다. `go get ...@vX.Y.Z`가 이를 가져오며, 레지스트리는 관여하지 않습니다. 태그 뒤에 워크플로는 proxy.golang.org에 새 버전을 요청해, 프록시가 이를 보관하고 pkg.go.dev가 알게 합니다([릴리스](1))."
 
 #: docs/go/stability.md
 msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
@@ -5847,67 +5847,67 @@ msgstr "[`bindings/go/CHANGELOG.md`](1): 릴리스마다 절 하나. 아직 릴�
 
 #: docs/go/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). It is Go's own rule too: a MAJOR after this one has `/v2` at the end of its path, so `go get -u` never brings it. Between two releases, the interface can change from one commit to the next: a commit that is not tagged promises nothing."
-msgstr ""
+msgstr "호환성에 따른 Semantic Versioning. 1.0.0부터 MAJOR 버전만 프로그램의 호환성을 깹니다. MINOR는 추가하고 PATCH는 고치며, 사용 중단 예정인 것은 제거하기 한 MINOR 전에 알립니다([버전 번호가 말하는 것](1)). 1.5.0은 유일한 예외입니다([이유](2), [바꿀 것](3)). 이는 Go 자체의 규칙이기도 합니다. 이 버전 뒤의 MAJOR는 경로 끝에 `/v2`가 있으므로 `go get -u`가 이를 가져오는 일은 절대 없습니다. 두 릴리스 사이에는 커밋마다 인터페이스가 바뀔 수 있으며, 태그가 없는 커밋은 아무것도 약속하지 않습니다."
 
 #: docs/go/stability.md
 msgid "The package and the native library"
-msgstr ""
+msgstr "패키지와 네이티브 라이브러리"
 
 #: docs/go/stability.md
 msgid "Compiled against the C headers, for their ABI (`kmipkit.ABI`, `2`). When the program starts, a library of another ABI stops it ([troubleshooting](1)). They work together when they have the same ABI and the library is the release of the headers or newer."
-msgstr ""
+msgstr "C 헤더를 상대로, 그 ABI(`kmipkit.ABI`, `2`)를 위해 컴파일됩니다. 프로그램이 시작할 때 ABI가 다른 라이브러리이면 멈춥니다([문제 해결](1)). ABI가 같고 라이브러리가 헤더의 릴리스이거나 더 새로운 것이면 함께 동작합니다."
 
 #: docs/go/stability.md
 msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.5.1`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.5.1` for 1.5.1), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
-msgstr ""
+msgstr "릴리스를 사용하는 프로그램은 `go.mod`에 그 버전이 있고(`github.com/garaguv/KMIPKit/bindings/go v1.5.1`), 그 ABI의 `kmipkit_c`와 함께 실행됩니다: 노트에 나온 C 릴리스(1.5.1이면 `c-v1.5.1`)나 그 ABI의 더 새로운 것. 릴리스되지 않은 커밋을 사용하는 프로그램은 대신 `go.mod`에 의사 버전이 있으며, 바로 그 커밋에서 빌드한 네이티브 라이브러리가 필요합니다:"
 
 #: docs/go/stability.md
 msgid "Keep the two the same, and write the commit down where a reviewer reads it (the project's README, the image's labels)."
-msgstr ""
+msgstr "둘을 같게 유지하고, 검토하는 사람이 읽는 곳(프로젝트의 README, 이미지의 레이블)에 커밋을 적어 두세요."
 
 #: docs/go/stability.md
 msgid "The number of each `Status`"
-msgstr ""
+msgstr "`Status`마다의 번호"
 
 #: docs/go/stability.md
 msgid "A number is never changed or used again; a new kind gets the next one ([decision 0018](1)). A test of the library holds the list, and the Go constants take their values from the C header."
-msgstr ""
+msgstr "번호는 절대 바뀌거나 다시 쓰이지 않으며, 새 종류는 다음 번호를 받습니다([결정 0018](1)). 라이브러리의 테스트에 목록이 있고, Go 상수는 C 헤더에서 값을 가져옵니다."
 
 #: docs/go/stability.md
 msgid "Which kind comes from where (`Origin()`, `ErrServer`, `ErrLibrary`)"
-msgstr ""
+msgstr "어느 종류가 어디에서 오는지(`Origin()`, `ErrServer`, `ErrLibrary`)"
 
 #: docs/go/stability.md
 msgid "The constants of the specification"
-msgstr ""
+msgstr "명세의 상수"
 
 #: docs/go/stability.md
 msgid "`Tag...`, every enumeration and every mask are generated from the tables of the specification, named as it names them ([codegen.md](1)). A value never changes: it is the specification's number."
-msgstr ""
+msgstr "`Tag...`, 모든 열거형과 모든 마스크는 명세의 표에서 생성하며 명세가 붙인 이름을 씁니다([codegen.md](1)). 값은 절대 바뀌지 않습니다. 명세의 숫자입니다."
 
 #: docs/go/stability.md
 msgid "The oldest Go"
-msgstr ""
+msgstr "가장 오래된 Go"
 
 #: docs/go/stability.md
 msgid "1.24: `go.mod` says `go 1.24`, and CI runs every test on 1.24 and on the newest Go ([where it is tested](1))."
-msgstr ""
+msgstr "1.24: `go.mod`에 `go 1.24`라고 되어 있고, CI가 1.24와 최신 Go에서 모든 테스트를 실행합니다([테스트하는 곳](1))."
 
 #: docs/go/stability.md
 msgid "No dependency"
-msgstr ""
+msgstr "의존성 없음"
 
 #: docs/go/stability.md
 msgid "The package imports the standard library and nothing else; `go.mod` has no `require`. A dependency added would be a change of `go.mod` that a reviewer sees."
-msgstr ""
+msgstr "패키지는 표준 라이브러리만 import합니다. `go.mod`에는 `require`가 없습니다. 의존성을 추가하면 검토하는 사람이 보는 `go.mod`의 변경이 됩니다."
 
 #: docs/go/stability.md
 msgid "Everything exported by the module stays as it is until a MAJOR release: the names of types and functions, the fields of a request or a response, what a function returns. A MINOR release adds to it, in the ways below."
-msgstr ""
+msgstr "모듈이 내보내는 모든 것은 MAJOR 릴리스까지 그대로입니다: 타입과 함수의 이름, 요청이나 응답의 필드, 함수가 반환하는 것. MINOR 릴리스는 다음 방식으로 추가합니다."
 
 #: docs/go/stability.md
 msgid "The generated structs follow the C header. A field added to an operation there is one more field of its request and response structs. That breaks nothing written with field names (`kmipkit.GetRequest{UniqueIdentifier: id}`), which is how every example writes them; a struct literal without field names (`kmipkit.GetRequest{id, 0, 0, 0, nil}`) stops compiling, and `go vet` already warns about those for types of another package."
-msgstr ""
+msgstr "생성된 구조체는 C 헤더를 따릅니다. 거기서 작업에 추가된 필드는 그 요청과 응답 구조체의 필드 하나가 됩니다. 모든 예제처럼 필드 이름으로 쓴 것(`kmipkit.GetRequest{UniqueIdentifier: id}`)은 깨지지 않습니다. 필드 이름 없는 구조체 리터럴(`kmipkit.GetRequest{id, 0, 0, 0, nil}`)은 컴파일되지 않게 되며, `go vet`은 다른 패키지의 타입에 대해 이미 이를 경고합니다."
 
 #: docs/go/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `Setting` and `Value`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
@@ -5915,516 +5915,516 @@ msgstr "[프로브](1)가 주는 것 중 `ProbeOutcome`, `ProbeRemains`, `ProbeE
 
 #: docs/go/stability.md
 msgid "Nothing: an enumeration is a `uint32` type, so a value the package has no constant for is sent and received as it is, and prints as its number."
-msgstr ""
+msgstr "없습니다. 열거형은 `uint32` 타입이므로, 패키지에 상수가 없는 값은 그대로 보내고 받으며 숫자로 출력됩니다."
 
 #: docs/go/stability.md
 msgid "`Status` is a number. A kind of a newer native library keeps its number and prints as `STATUS 99`. A `switch` over `failure.Kind` with a `default` handles it."
-msgstr ""
+msgstr "`Status`는 숫자입니다. 더 새로운 네이티브 라이브러리의 종류는 번호를 유지하며 `STATUS 99`로 출력됩니다. `failure.Kind`에 대한, `default`가 있는 `switch`가 이를 처리합니다."
 
 #: docs/go/stability.md
 msgid "`Message`, `Hint`, `Detail()` and the lines of the logs are for people, and change between versions: decide by `Kind`, `Origin()` and `ResultReason`."
-msgstr ""
+msgstr "`Message`, `Hint`, `Detail()`과 로그의 줄은 사람을 위한 것이며 버전에 따라 바뀝니다. `Kind`, `Origin()`, `ResultReason`으로 판단하세요."
 
 #: docs/go/stability.md
 msgid "An `EventKind` of its own number, with its `Text`."
-msgstr ""
+msgstr "`Text`가 있는, 자체 번호의 `EventKind`."
 
 #: docs/go/stability.md
 msgid "A new field of `Options`, whose zero value is the library's default: code that does not set it is unchanged."
-msgstr ""
+msgstr "제로 값이 라이브러리의 기본값인 `Options`의 새 필드: 이를 설정하지 않는 코드는 바뀌지 않습니다."
 
 #: docs/go/stability.md
 msgid "Go itself"
-msgstr ""
+msgstr "Go 자체"
 
 #: docs/go/stability.md
 msgid "The package is cgo and will stay cgo: the client is the native library ([decision 0020](1)). A pure-Go KMIP client is not planned."
-msgstr ""
+msgstr "패키지는 cgo이며 계속 cgo일 것입니다. 클라이언트는 네이티브 라이브러리입니다([결정 0020](1)). 순수한 Go KMIP 클라이언트는 계획에 없습니다."
 
 #: docs/go/stability.md
 msgid "What the package relies on beyond cgo itself; both are in Go 1.24."
-msgstr ""
+msgstr "cgo 자체 외에 패키지가 기대는 것. 둘 다 Go 1.24에 있습니다."
 
 #: docs/go/stability.md
 msgid "Not decided: there is no policy, such as \"the two newest Go releases\" (the ones the Go project supports). Raising it changes the `go` line of `go.mod`, and with `GOTOOLCHAIN=local` an older Go then says so."
-msgstr ""
+msgstr "정해지지 않았습니다. \"최신 Go 릴리스 두 개\"(Go 프로젝트가 지원하는 것) 같은 정책은 없습니다. 이를 올리면 `go.mod`의 `go` 줄이 바뀌며, `GOTOOLCHAIN=local`이면 더 오래된 Go가 그렇다고 말합니다."
 
 #: docs/go/stability.md
 msgid "The changelog of each release says what it changed or removed, under *Changed* and *Removed*. To move:"
-msgstr ""
+msgstr "릴리스마다의 변경 이력은 *Changed*와 *Removed*에서 무엇을 바꾸거나 제거했는지 말합니다. 옮기려면:"
 
 #: docs/go/stability.md
 msgid "Read the changelog's sections between the two versions; to follow commits that are not released, `git log <old>..<new> -- bindings/go crates/kmipkit-ffi crates/kmipkit` in a clone."
-msgstr ""
+msgstr "두 버전 사이의 변경 이력 절을 읽으세요. 릴리스되지 않은 커밋을 따라가려면 복제본에서 `git log <old>..<new> -- bindings/go crates/kmipkit-ffi crates/kmipkit`."
 
 #: docs/go/stability.md
 msgid "`go get github.com/garaguv/KMIPKit/bindings/go@vX.Y.Z` (or `@<commit>`), and take the native library of the same release (the C release its notes name) or build it from the same commit. The compiler finds what was renamed. What it cannot find is a change of behaviour: a default, what is retried, what is validated. Those are what to read for in the changelog (and in the commits)."
-msgstr ""
+msgstr "`go get github.com/garaguv/KMIPKit/bindings/go@vX.Y.Z`(또는 `@<commit>`)를 하고, 같은 릴리스의 네이티브 라이브러리(노트에 나온 C 릴리스)를 가져오거나 같은 커밋에서 빌드하세요. 이름이 바뀐 것은 컴파일러가 찾습니다. 찾을 수 없는 것은 동작의 변경입니다: 기본값, 다시 시도하는 것, 검증하는 것. 변경 이력(과 커밋)에서 이것들을 찾아 읽으세요."
 
 #: docs/go/stability.md
 msgid "Build the program with `go build -a` once, if the library is found through pkg-config ([why](1)), and deploy it with the new native library, never one of them alone."
-msgstr ""
+msgstr "pkg-config로 라이브러리를 찾으면 `go build -a`로 프로그램을 한 번 빌드하고([이유](1)), 새 네이티브 라이브러리와 함께 배포하세요. 절대 둘 중 하나만 배포하지 마세요."
 
 #: docs/go/stability.md
 msgid "Anything signed with a key of the project: the tag of the module is not signed; Go's checksum database (sum.golang.org) records the module's hash the first time it is fetched. The C archives have GitHub's attestations, not a signature of the project ([checking a download](1))."
-msgstr ""
+msgstr "프로젝트의 키로 서명한 것: 모듈의 태그는 서명하지 않습니다. Go의 체크섬 데이터베이스(sum.golang.org)가 처음 가져올 때 모듈의 해시를 기록합니다. C 아카이브에는 프로젝트의 서명이 아니라 GitHub의 증명(attestation)이 있습니다([내려받은 것 확인하기](1))."
 
 #: docs/go/stability.md
 msgid "A check, when the program starts, that the native library is the very build the package was compiled against: the package checks the ABI, not the release."
-msgstr ""
+msgstr "프로그램이 시작할 때, 네이티브 라이브러리가 패키지를 컴파일한 바로 그 빌드인지 하는 확인: 패키지는 릴리스가 아니라 ABI를 확인합니다."
 
 #: docs/go/stability.md
 msgid "No tool in CI (`apidiff`, `gorelease`) compares the Go interface between commits."
-msgstr ""
+msgstr "CI에는 커밋 사이의 Go 인터페이스를 비교하는 도구(`apidiff`, `gorelease`)가 없습니다."
 
 #: docs/go/stability.md
 msgid "A policy for raising the minimum Go."
-msgstr ""
+msgstr "최소 Go를 올리는 정책."
 
 #: docs/go/stability.md
 msgid "Tested cross-compiling, fully static binaries, musl, or Linux on arm64 ([what cgo costs](1))."
-msgstr ""
+msgstr "테스트한 크로스 컴파일, 완전히 정적인 바이너리, musl, arm64의 Linux([cgo의 대가](1))."
 
 #: bindings/go-terraform/README.md
 msgid "terraform-provider-kmip"
-msgstr ""
+msgstr "terraform-provider-kmip"
 
 #: bindings/go-terraform/README.md
 msgid "The Terraform and OpenTofu provider of [KMIPKit](1): the keys of any KMIP 2.0, 2.1 or 3.0 server as resources. `terraform apply` creates them, `plan` shows what changed outside Terraform, `import` adopts those that exist, and `destroy` retires them, **for ever** unless you say otherwise."
-msgstr ""
+msgstr "[KMIPKit](1)의 Terraform과 OpenTofu 프로바이더: 모든 KMIP 2.0, 2.1, 3.0 서버의 키를 리소스로 다룹니다. `terraform apply`는 키를 만들고, `plan`은 Terraform 밖에서 바뀐 것을 보여 주고, `import`는 이미 있는 것을 받아들이며, `destroy`는 달리 지정하지 않으면 키를 **영원히** 사용 종료합니다."
 
 #: bindings/go-terraform/README.md
 msgid "The guide, with how to install it: [docs/terraform.md](1). The arguments: [docs/index.md](2)."
-msgstr ""
+msgstr "설치 방법이 있는 가이드: [docs/terraform.md](1). 인수: [docs/index.md](2)."
 
 #: bindings/go-terraform/README.md
 msgid "The source is [`bindings/go-terraform`](1) of the repository of KMIPKit, where issues and changes go. What the registries read goes to a repository of its own, with no source in it. From a clone, with Go, Rust and OpenSSL 3:"
-msgstr ""
+msgstr "소스는 KMIPKit 저장소의 [`bindings/go-terraform`](1)이며, 이슈와 변경은 거기로 보냅니다. 레지스트리가 읽는 것은 소스가 없는 자체 저장소로 갑니다. Go, Rust, OpenSSL 3이 있으면 복제본에서:"
 
 #: bindings/go-terraform/README.md
 msgid "The changes: [CHANGELOG.md](1). Licence: Apache-2.0."
-msgstr ""
+msgstr "변경: [CHANGELOG.md](1). 라이선스: Apache-2.0."
 
 #: bindings/go-terraform/docs/index.md
 msgid "page_title: \"KMIP Provider\" description: |- Manages the keys and secrets of any KMIP 2.0, 2.1 or 3.0 server."
-msgstr ""
+msgstr "page_title: \"KMIP 프로바이더\" description: |- 모든 KMIP 2.0, 2.1, 3.0 서버의 키와 시크릿을 관리합니다."
 
 #: bindings/go-terraform/docs/index.md
 msgid "KMIP Provider"
-msgstr ""
+msgstr "KMIP 프로바이더"
 
 #: bindings/go-terraform/docs/index.md
 msgid "Manages the keys and secrets of a key manager (KMS, HSM, key server) that speaks KMIP 2.0, 2.1 or 3.0, of any vendor: `terraform apply` creates them, `plan` shows what changed outside Terraform, `import` adopts those that exist, and `destroy` retires them. It is built on [KMIPKit](1), and needs Terraform or OpenTofu 1.11.1 or later."
-msgstr ""
+msgstr "벤더와 관계없이 KMIP 2.0, 2.1, 3.0을 쓰는 키 관리자(KMS, HSM, 키 서버)의 키와 시크릿을 관리합니다. `terraform apply`는 이들을 만들고, `plan`은 Terraform 밖에서 바뀐 것을 보여 주고, `import`는 이미 있는 것을 받아들이며, `destroy`는 사용 종료합니다. [KMIPKit](1) 위에 만들었으며 Terraform이나 OpenTofu 1.11.1 이상이 필요합니다."
 
 #: bindings/go-terraform/docs/index.md
 msgid "~> **`terraform destroy` destroys the keys on the server, for ever.** What they encrypted can never be opened again, and KMIP has no undo. So does a change that replaces a key: the plan says so (`must be replaced`), with a warning. Read [Destroying](1) before using this provider with keys that matter."
-msgstr ""
+msgstr "~> **`terraform destroy`는 서버의 키를 영원히 파기합니다.** 그 키로 암호화한 것은 다시는 절대 열 수 없으며, KMIP에는 실행 취소가 없습니다. 키를 대체하는 변경도 마찬가지입니다. 계획이 경고와 함께 그렇다고 말합니다(`must be replaced`). 중요한 키에 이 프로바이더를 사용하기 전에 [파기하기](1)를 읽으세요."
 
 #: bindings/go-terraform/docs/index.md
 msgid "A resource that is destroyed, or replaced, is revoked if it is *Active* and then destroyed on the server. To avoid it:"
-msgstr ""
+msgstr "파기되거나 대체되는 리소스는 서버에서 *Active*이면 폐기된 다음 파기됩니다. 이를 피하려면:"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`lifecycle { prevent_destroy = true }` makes Terraform refuse every plan that would destroy or replace the resource. Use it for each key that protects data."
-msgstr ""
+msgstr "`lifecycle { prevent_destroy = true }`는 리소스를 파기하거나 대체할 모든 계획을 Terraform이 거부하게 합니다. 데이터를 보호하는 키마다 사용하세요."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`skip_destroy = true` makes Terraform forget the object and leave it on the server as it is. Apply it **before** the destroy: what counts is the value in the state."
-msgstr ""
+msgstr "`skip_destroy = true`는 Terraform이 객체를 잊고 서버에 그대로 두게 합니다. 파기하기 **전에** apply하세요. 중요한 것은 상태(state)에 있는 값입니다."
 
 #: bindings/go-terraform/docs/index.md
 msgid "A `removed` block takes a resource out of the state without touching the server, as does `terraform state rm`:"
-msgstr ""
+msgstr "`removed` 블록은 `terraform state rm`처럼 서버를 건드리지 않고 리소스를 상태(state)에서 뺍니다:"
 
 #: bindings/go-terraform/docs/index.md
 msgid "A key to be replaced by another while both are needed (what one encrypted is still to be read) is not a change of its resource: write a second resource, and take the first away when nothing needs it."
-msgstr ""
+msgstr "둘 다 필요한 동안(하나로 암호화한 것을 아직 읽어야 함) 다른 것으로 대체할 키는 그 리소스를 바꾸는 것이 아닙니다. 두 번째 리소스를 쓰고, 첫 번째 것이 필요한 것이 없어지면 빼세요."
 
 #: bindings/go-terraform/docs/index.md
 msgid "What is in the state"
-msgstr ""
+msgstr "상태(state)에 들어 있는 것"
 
 #: bindings/go-terraform/docs/index.md
 msgid "The identifiers, names, states and attributes of the objects: never a key, which does not leave the server, nor the value of a `kmip_secret_data`, which is a write-only argument. The settings of the provider are not in the state either. A saved plan has those the configuration gives: give `password`, `key_passphrase` and the PEM text of `key` in the environment or as ephemeral variables, and they are not in it. `key` as the path of a file puts only the path there."
-msgstr ""
+msgstr "객체의 식별자, 이름, 객체의 상태, 속성입니다. 서버를 벗어나지 않는 키는 절대 없고, 쓰기 전용(write-only) 인수인 `kmip_secret_data`의 값도 없습니다. 프로바이더의 설정도 상태(state)에 없습니다. 저장한 계획에는 구성이 주는 설정이 있습니다. `password`, `key_passphrase`, `key`의 PEM 텍스트를 환경 변수나 임시(ephemeral) 변수로 주면 거기에 들어가지 않습니다. 파일의 경로로 준 `key`이면 경로만 들어갑니다."
 
 #: bindings/go-terraform/docs/index.md
 msgid "What changes in place"
-msgstr ""
+msgstr "제자리에서 바뀌는 것"
 
 #: bindings/go-terraform/docs/index.md
 msgid "The name, the custom attributes and the activation. KMIP has no way to change the algorithm, the length, the curve, the usage or the value of an object, so changing one of them replaces it."
-msgstr ""
+msgstr "이름, 사용자 지정 속성, 활성화입니다. KMIP에는 객체의 알고리즘, 길이, 곡선, 용도, 값을 바꾸는 방법이 없으므로 그중 하나를 바꾸면 객체를 대체합니다."
 
 #: bindings/go-terraform/docs/index.md
 msgid "Names of KMIP"
-msgstr ""
+msgstr "KMIP의 이름"
 
 #: bindings/go-terraform/docs/index.md
 msgid "Algorithms, curves, usages, types and states are written as the KMIP specification names them: `AES`, `ML-KEM-768`, `P-256`, `Wrap Key`. A wrong name is an error of `terraform validate` that lists the right ones. The names a vendor gives to values of its own are known too."
-msgstr ""
+msgstr "알고리즘, 곡선, 용도, 종류, 상태는 KMIP 명세가 붙인 이름으로 씁니다: `AES`, `ML-KEM-768`, `P-256`, `Wrap Key`. 잘못된 이름은 올바른 이름을 나열하는 `terraform validate`의 오류입니다. 벤더가 자체 값에 붙인 이름도 압니다."
 
 #: bindings/go-terraform/docs/index.md
 msgid "One whose description names an environment variable can come from it; the configuration wins. They are those of the [command line `kmipkit`](1), and `KMIP_KEY_PASSPHRASE`, but not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor `KMIP_SERVER`, which the provider does not read: the password comes from `password` or `KMIP_PASSWORD`. `insecure` and `vendors` have none. All must be known when Terraform plans: a server made by the same configuration needs an apply of its own first."
-msgstr ""
+msgstr "설명에 환경 변수가 나온 인수는 거기에서 올 수 있으며, 구성이 우선합니다. 변수는 [명령줄 `kmipkit`](1)의 것과 `KMIP_KEY_PASSPHRASE`입니다. 프로바이더가 읽지 않는 `KMIP_PASSWORD_FILE`, `KMIP_CONFIG`, `KMIP_SERVER`는 제외합니다. 비밀번호는 `password`나 `KMIP_PASSWORD`에서 옵니다. `insecure`와 `vendors`에는 변수가 없습니다. Terraform이 계획할 때 모두 알려져 있어야 합니다. 같은 구성이 만드는 서버에는 먼저 별도의 apply가 필요합니다."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`ca` (text) The CA certificates the server is verified with: a PEM file, or the PEM text itself. `KMIP_CA`. Without it, those `SSL_CERT_FILE` and `SSL_CERT_DIR` name: the provider has its own OpenSSL, which does not know where the system keeps its."
-msgstr ""
+msgstr "`ca` (텍스트) 서버를 검증할 CA 인증서: PEM 파일, 또는 PEM 텍스트 자체. `KMIP_CA`. 없으면 `SSL_CERT_FILE`과 `SSL_CERT_DIR`이 지정하는 것: 프로바이더에는 자체 OpenSSL이 있으며, 시스템이 자신의 것을 어디에 두는지 모릅니다."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`cert` (text) The client certificate, with `key`: a PEM file, or the PEM text itself. `KMIP_CERT`."
-msgstr ""
+msgstr "`cert` (텍스트) `key`와 함께 쓰는 클라이언트 인증서: PEM 파일, 또는 PEM 텍스트 자체. `KMIP_CERT`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`cipher_list` (text) The cipher suites of TLS 1.2, as OpenSSL names them, separated by colons. `KMIP_CIPHER_LIST`. Default: OpenSSL's."
-msgstr ""
+msgstr "`cipher_list` (텍스트) TLS 1.2의 암호 스위트. OpenSSL의 이름으로 쓰고 콜론으로 구분합니다. `KMIP_CIPHER_LIST`. 기본값: OpenSSL의 것."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`cipher_suites` (text) The cipher suites of TLS 1.3, separated by colons: `TLS_AES_256_GCM_SHA384`. `KMIP_CIPHER_SUITES`. Default: OpenSSL's."
-msgstr ""
+msgstr "`cipher_suites` (텍스트) TLS 1.3의 암호 스위트. 콜론으로 구분합니다: `TLS_AES_256_GCM_SHA384`. `KMIP_CIPHER_SUITES`. 기본값: OpenSSL의 것."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`connect_timeout` (text) The longest that connecting may take. `KMIP_CONNECT_TIMEOUT`, in seconds. Default: that of `timeout`."
-msgstr ""
+msgstr "`connect_timeout` (텍스트) 연결에 걸릴 수 있는 최대 시간. `KMIP_CONNECT_TIMEOUT`, 초 단위. 기본값: `timeout`의 것."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`connection` (text) `persistent`, or `per-request` for a server that closes the connection after its answer. `KMIP_CONNECTION`. Default: `persistent`."
-msgstr ""
+msgstr "`connection` (텍스트) `persistent`, 또는 응답한 뒤 연결을 닫는 서버에는 `per-request`. `KMIP_CONNECTION`. 기본값: `persistent`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`crl_file` (text) A PEM file with the revocation lists that the server's certificate and its chain are looked for in: that of every authority of the chain. `KMIP_CRL_FILE`. Default: nothing is checked."
-msgstr ""
+msgstr "`crl_file` (텍스트) 서버의 인증서와 그 체인을 찾아볼 폐기 목록이 있는 PEM 파일: 체인에 있는 모든 인증 기관의 것. `KMIP_CRL_FILE`. 기본값: 아무것도 확인하지 않음."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`device_identifier` (text) The device identifier. `KMIP_DEVICE_IDENTIFIER`."
-msgstr ""
+msgstr "`device_identifier` (텍스트) 장치 식별자. `KMIP_DEVICE_IDENTIFIER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`device_password` (text, sensitive) The password of the device. `KMIP_DEVICE_PASSWORD`."
-msgstr ""
+msgstr "`device_password` (텍스트, 민감(sensitive)) 장치의 비밀번호. `KMIP_DEVICE_PASSWORD`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`device_serial_number` (text) The serial number of a Device credential, sent with every request to a server that knows its clients by it. Any attribute of the device sends it. `KMIP_DEVICE_SERIAL_NUMBER`."
-msgstr ""
+msgstr "`device_serial_number` (텍스트) 이것으로 클라이언트를 아는 서버에 모든 요청과 함께 보내는, Device 자격 증명의 일련번호. 장치의 어떤 속성이든 있으면 자격 증명을 보냅니다. `KMIP_DEVICE_SERIAL_NUMBER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`exchange_timeout` (text) The longest that a request and its whole answer may take. `KMIP_EXCHANGE_TIMEOUT`, in seconds. Default: 2 minutes."
-msgstr ""
+msgstr "`exchange_timeout` (텍스트) 요청과 그 응답 전체에 걸릴 수 있는 최대 시간. `KMIP_EXCHANGE_TIMEOUT`, 초 단위. 기본값: 2분."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`groups` (text) The key exchange groups of TLS, separated by colons, the first preferred: `X25519MLKEM768:x25519`. `KMIP_GROUPS`. Default: OpenSSL's."
-msgstr ""
+msgstr "`groups` (텍스트) TLS의 키 교환 그룹. 콜론으로 구분하며 앞에 있는 것을 먼저 선호합니다: `X25519MLKEM768:x25519`. `KMIP_GROUPS`. 기본값: OpenSSL의 것."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`host` (text) The server. Required, here or in `KMIP_HOST`."
-msgstr ""
+msgstr "`host` (텍스트) 서버. 여기에서나 `KMIP_HOST`에서 필수입니다."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`https_path` (text) The path of the requests over HTTPS. `KMIP_HTTPS_PATH`. Default: `/kmip`."
-msgstr ""
+msgstr "`https_path` (텍스트) HTTPS 요청의 경로. `KMIP_HTTPS_PATH`. 기본값: `/kmip`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`insecure` (true or false) Do not verify the server's certificate: whoever answers gets your credentials and your secrets. For tests only. Default: `false`."
-msgstr ""
+msgstr "`insecure` (true 또는 false) 서버의 인증서를 검증하지 않습니다. 응답하는 누구나 자격 증명과 시크릿을 얻습니다. 테스트에만 사용하세요. 기본값: `false`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`key` (text, sensitive) The private key of the client certificate: a PEM file, or the PEM text itself. `KMIP_KEY`."
-msgstr ""
+msgstr "`key` (텍스트, 민감(sensitive)) 클라이언트 인증서의 개인 키: PEM 파일, 또는 PEM 텍스트 자체. `KMIP_KEY`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`key_passphrase` (text, sensitive) The passphrase of `key`, if it is encrypted. `KMIP_KEY_PASSPHRASE`."
-msgstr ""
+msgstr "`key_passphrase` (텍스트, 민감(sensitive)) 암호화되어 있으면 `key`의 패스프레이즈. `KMIP_KEY_PASSPHRASE`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`kmip_version` (text) `2.0`, `2.1` or `3.0`. `KMIP_VERSION`. Default: agreed with the server."
-msgstr ""
+msgstr "`kmip_version` (텍스트) `2.0`, `2.1`, `3.0`. `KMIP_VERSION`. 기본값: 서버와 협상함."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`machine_identifier` (text) The machine identifier of the device. `KMIP_MACHINE_IDENTIFIER`."
-msgstr ""
+msgstr "`machine_identifier` (텍스트) 장치의 머신 식별자. `KMIP_MACHINE_IDENTIFIER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`maximum_tls_version` (text) The newest TLS offered: `1.2` or `1.3`. `KMIP_MAXIMUM_TLS_VERSION`. Default: `1.3`."
-msgstr ""
+msgstr "`maximum_tls_version` (텍스트) 제안하는 가장 새로운 TLS: `1.2`나 `1.3`. `KMIP_MAXIMUM_TLS_VERSION`. 기본값: `1.3`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`media_identifier` (text) The media identifier of the device. `KMIP_MEDIA_IDENTIFIER`."
-msgstr ""
+msgstr "`media_identifier` (텍스트) 장치의 미디어 식별자. `KMIP_MEDIA_IDENTIFIER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`minimum_tls_version` (text) The oldest TLS accepted: `1.2` or `1.3`. `KMIP_MINIMUM_TLS_VERSION`. Default: `1.2`."
-msgstr ""
+msgstr "`minimum_tls_version` (텍스트) 받아들이는 가장 오래된 TLS: `1.2`나 `1.3`. `KMIP_MINIMUM_TLS_VERSION`. 기본값: `1.2`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`network_identifier` (text) The network identifier of the device. `KMIP_NETWORK_IDENTIFIER`."
-msgstr ""
+msgstr "`network_identifier` (텍스트) 장치의 네트워크 식별자. `KMIP_NETWORK_IDENTIFIER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`password` (text, sensitive) Its password. `KMIP_PASSWORD`."
-msgstr ""
+msgstr "`password` (텍스트, 민감(sensitive)) 그 비밀번호. `KMIP_PASSWORD`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`pkcs12` (text) A PKCS#12 file with the client certificate and its key, instead of `cert` and `key`. `KMIP_PKCS12`."
-msgstr ""
+msgstr "`pkcs12` (텍스트) `cert`와 `key` 대신 쓰는, 클라이언트 인증서와 그 키가 있는 PKCS#12 파일. `KMIP_PKCS12`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`pkcs12_password` (text, sensitive) The password of the archive. `KMIP_PKCS12_PASSWORD`."
-msgstr ""
+msgstr "`pkcs12_password` (텍스트, 민감(sensitive)) 아카이브의 비밀번호. `KMIP_PKCS12_PASSWORD`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`port` (number) Its port. `KMIP_PORT`. Default: 5696, also over HTTPS, which Cosmian KMS has on 9998."
-msgstr ""
+msgstr "`port` (숫자) 서버의 포트. `KMIP_PORT`. 기본값: HTTPS에서도 5696. Cosmian KMS의 HTTPS는 9998에 있습니다."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`profile` (text) The server's profile, product and version: `Cosmian KMS 5.30.0`. `KMIP_PROFILE`. Default: standard KMIP."
-msgstr ""
+msgstr "`profile` (텍스트) 서버의 프로필. 제품과 버전: `Cosmian KMS 5.30.0`. `KMIP_PROFILE`. 기본값: 표준 KMIP."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`profile_file` (text) A profile file to load first; `profile` then names it. `KMIP_PROFILE_FILE`."
-msgstr ""
+msgstr "`profile_file` (텍스트) 먼저 불러올 프로필 파일. 그다음 `profile`이 이를 지정합니다. `KMIP_PROFILE_FILE`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`server_name` (text) The name the server's certificate is checked against, when it is not the host. `KMIP_SERVER_NAME`."
-msgstr ""
+msgstr "`server_name` (텍스트) 호스트가 아닐 때, 서버의 인증서와 대조하는 이름. `KMIP_SERVER_NAME`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`signature_algorithms` (text) The signature algorithms of the TLS handshake, separated by colons: `ecdsa_secp384r1_sha384`. `KMIP_SIGNATURE_ALGORITHMS`. Default: OpenSSL's."
-msgstr ""
+msgstr "`signature_algorithms` (텍스트) TLS 핸드셰이크의 서명 알고리즘. 콜론으로 구분합니다: `ecdsa_secp384r1_sha384`. `KMIP_SIGNATURE_ALGORITHMS`. 기본값: OpenSSL의 것."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`timeout` (text) The longest that connecting, a read or a write may take, as `10s` or `2m`. `KMIP_TIMEOUT`, in seconds. Default: 30 seconds."
-msgstr ""
+msgstr "`timeout` (텍스트) 연결, 읽기, 쓰기에 각각 걸릴 수 있는 최대 시간. `10s`나 `2m`처럼 씁니다. `KMIP_TIMEOUT`, 초 단위. 기본값: 30초."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`transport` (text) `ttlv-tls`, `ttlv-https`, `json-https` or `xml-https`. `KMIP_TRANSPORT`. Default: `ttlv-tls`."
-msgstr ""
+msgstr "`transport` (텍스트) `ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`. `KMIP_TRANSPORT`. 기본값: `ttlv-tls`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`username` (text) A user name sent with every request. `KMIP_USERNAME`."
-msgstr ""
+msgstr "`username` (텍스트) 모든 요청과 함께 보내는 사용자 이름. `KMIP_USERNAME`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`vendors` (list of texts) The products the server is, whose names KMIPKit then knows, each with its version or without it: `Cosmian KMS 5.30.0`. A profile already says its own."
-msgstr ""
+msgstr "`vendors` (텍스트 목록) 서버의 제품. 그러면 KMIPKit이 그 이름을 압니다. 각각 버전과 함께, 또는 버전 없이 씁니다: `Cosmian KMS 5.30.0`. 프로필은 이미 자신의 것을 말합니다."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "page_title: \"kmip_symmetric_key Resource - KMIP\" description: |- A symmetric key the server makes."
-msgstr ""
+msgstr "page_title: \"kmip_symmetric_key 리소스 - KMIP\" description: |- 서버가 만드는 대칭 키."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "kmip_symmetric_key (Resource)"
-msgstr ""
+msgstr "kmip_symmetric_key (리소스)"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "A symmetric key the server makes. The key itself never leaves the server, and is not in the state."
-msgstr ""
+msgstr "서버가 만드는 대칭 키입니다. 키 자체는 서버를 절대 벗어나지 않으며 상태(state)에 없습니다."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "~> Destroying this resource, or changing its algorithm, length or usage, destroys the key on the server **for ever**. See [Destroying](1)."
-msgstr ""
+msgstr "~> 이 리소스를 파기하거나, 그 알고리즘, 길이, 용도를 바꾸면 서버의 키를 **영원히** 파기합니다. [파기하기](1)를 참고하세요."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "Arguments and attributes"
-msgstr ""
+msgstr "인수와 속성"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`algorithm` (text) Its *Cryptographic Algorithm* as KMIP names it, such as `AES`. Changing it replaces the key."
-msgstr ""
+msgstr "`algorithm` (텍스트) `AES`처럼 KMIP가 부르는 이름으로 쓴 *Cryptographic Algorithm*. 바꾸면 키를 대체합니다."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`length` (number) Its length in bits, such as `256`. Changing it replaces the key."
-msgstr ""
+msgstr "`length` (숫자) `256`처럼 비트로 된 길이. 바꾸면 키를 대체합니다."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`name` (text) Its *Name*. Changed in place."
-msgstr ""
+msgstr "`name` (텍스트) 그 *Name*. 제자리에서 바뀝니다."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`usage` (set of texts) What the key may do, its *Cryptographic Usage Mask*: names as KMIP writes them, such as `Encrypt`, `Decrypt`, `Wrap Key`, `Unwrap Key`. Changing it replaces the key: KMIP does not let a client change it."
-msgstr ""
+msgstr "`usage` (텍스트 집합) 키가 할 수 있는 것인 *Cryptographic Usage Mask*: `Encrypt`, `Decrypt`, `Wrap Key`, `Unwrap Key`처럼 KMIP가 쓰는 이름. 바꾸면 키를 대체합니다. KMIP는 클라이언트가 이를 바꾸는 것을 허용하지 않습니다."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`activate` (true or false) Make the object *Active*, so that it can be used. With `false` Terraform leaves its state alone: a new object is *Pre-Active* unless the server says otherwise. An object that is Active stays so when this changes to `false`: KMIP has no way back. Default: `true`."
-msgstr ""
+msgstr "`activate` (true 또는 false) 사용할 수 있도록 객체를 *Active*로 만듭니다. `false`이면 Terraform은 객체의 상태를 그대로 둡니다. 새 객체는 서버가 달리 정하지 않으면 *Pre-Active*입니다. Active인 객체는 이것이 `false`로 바뀌어도 그대로입니다. KMIP에는 되돌릴 방법이 없습니다. 기본값: `true`."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`custom_attributes` (map of texts) Attributes of your own, text by name. The key `name` is the attribute of the client's vendor `x`, as KMIP keeps for custom attributes; `vendor:name` is that of another vendor. Those the object has and this does not name are left alone."
-msgstr ""
+msgstr "`custom_attributes` (텍스트 맵) 이름마다 텍스트인 사용자의 속성. 키 `name`은 KMIP가 사용자 지정 속성용으로 둔, 클라이언트의 벤더 `x`의 속성이고, `vendor:name`은 다른 벤더의 것입니다. 객체에 있지만 여기에 나오지 않은 것은 그대로 둡니다."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`skip_destroy` (true or false) Leave the object on the server when Terraform destroys or replaces the resource, and only forget it. Apply it before the destroy: what counts is the value in the state. Default: `false`: the object is revoked and destroyed, **which cannot be undone**."
-msgstr ""
+msgstr "`skip_destroy` (true 또는 false) Terraform이 리소스를 파기하거나 대체할 때 객체를 서버에 남기고 잊기만 합니다. 파기하기 전에 apply하세요. 중요한 것은 상태(state)에 있는 값입니다. 기본값: `false`: 객체를 폐기하고 파기하며, **이는 되돌릴 수 없습니다**."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "Read-only"
-msgstr ""
+msgstr "읽기 전용"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`id` (text) The *Unique Identifier* of the key."
-msgstr ""
+msgstr "`id` (텍스트) 키의 *Unique Identifier*."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`state` (text) The *State* of the object as KMIP names it: `Active`, `Pre-Active`, `Deactivated`, `Compromised`."
-msgstr ""
+msgstr "`state` (텍스트) KMIP가 부르는 이름으로 쓴 객체의 *State*: `Active`, `Pre-Active`, `Deactivated`, `Compromised`."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "The custom attributes the key has are not brought by the import: the plan after it shows those of the configuration as new, and applying it writes them."
-msgstr ""
+msgstr "키에 있는 사용자 지정 속성은 가져오기(import)로 가져오지 않습니다. 그 뒤의 계획은 구성의 것을 새것으로 보여 주며, apply하면 이를 씁니다."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "page_title: \"kmip_key_pair Resource - KMIP\" description: |- A private key and its public key, made by the server."
-msgstr ""
+msgstr "page_title: \"kmip_key_pair 리소스 - KMIP\" description: |- 서버가 만드는 개인 키와 그 공개 키."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "kmip_key_pair (Resource)"
-msgstr ""
+msgstr "kmip_key_pair (리소스)"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "A private key and its public key, made by the server. The private key never leaves it, and neither key is in the state."
-msgstr ""
+msgstr "서버가 만드는 개인 키와 그 공개 키입니다. 개인 키는 서버를 절대 벗어나지 않으며, 두 키 모두 상태(state)에 없습니다."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`id` and `state` are those of the private key; `activate`, `custom_attributes` and `skip_destroy` are for both keys."
-msgstr ""
+msgstr "`id`와 `state`는 개인 키의 것이고, `activate`, `custom_attributes`, `skip_destroy`는 두 키 모두를 위한 것입니다."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "~> Destroying this resource, or changing its algorithm, length, curve or usages, destroys both keys on the server **for ever**. See [Destroying](1)."
-msgstr ""
+msgstr "~> 이 리소스를 파기하거나, 그 알고리즘, 길이, 곡선, 용도를 바꾸면 서버의 두 키를 모두 **영원히** 파기합니다. [파기하기](1)를 참고하세요."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`algorithm` (text) The *Cryptographic Algorithm* as KMIP names it, such as `RSA`, `EC`, `ML-DSA-65`. Changing it replaces the pair."
-msgstr ""
+msgstr "`algorithm` (텍스트) `RSA`, `EC`, `ML-DSA-65`처럼 KMIP가 부르는 이름으로 쓴 *Cryptographic Algorithm*. 바꾸면 쌍을 대체합니다."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`private_key_name` (text) The *Name* of the private key. Changed in place."
-msgstr ""
+msgstr "`private_key_name` (텍스트) 개인 키의 *Name*. 제자리에서 바뀝니다."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`private_key_usage` (set of texts) What the private key may do, its *Cryptographic Usage Mask*, such as `Sign`. Changing it replaces the pair."
-msgstr ""
+msgstr "`private_key_usage` (텍스트 집합) `Sign`처럼 개인 키가 할 수 있는 것인 *Cryptographic Usage Mask*. 바꾸면 쌍을 대체합니다."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_name` (text) The *Name* of the public key: another one, since KMIP wants names to be unique. Changed in place."
-msgstr ""
+msgstr "`public_key_name` (텍스트) 공개 키의 *Name*. KMIP는 이름이 고유하기를 요구하므로 다른 이름입니다. 제자리에서 바뀝니다."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_usage` (set of texts) What the public key may do, such as `Verify`. Changing it replaces the pair."
-msgstr ""
+msgstr "`public_key_usage` (텍스트 집합) `Verify`처럼 공개 키가 할 수 있는 것. 바꾸면 쌍을 대체합니다."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`length` (number) The length in bits, such as `3072`. Leave it out where the algorithm or the curve already says it. Changing it replaces the pair."
-msgstr ""
+msgstr "`length` (숫자) `3072`처럼 비트로 된 길이. 알고리즘이나 곡선이 이미 말하면 빼세요. 바꾸면 쌍을 대체합니다."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`recommended_curve` (text) The *Recommended Curve* of an elliptic curve pair as KMIP names it, such as `P-256`. Changing it replaces the pair."
-msgstr ""
+msgstr "`recommended_curve` (텍스트) `P-256`처럼 KMIP가 부르는 이름으로 쓴, 타원 곡선 키 쌍의 *Recommended Curve*. 바꾸면 쌍을 대체합니다."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`id` (text) The *Unique Identifier* of the private key."
-msgstr ""
+msgstr "`id` (텍스트) 개인 키의 *Unique Identifier*."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_id` (text) The *Unique Identifier* of the public key."
-msgstr ""
+msgstr "`public_key_id` (텍스트) 공개 키의 *Unique Identifier*."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_state` (text) The *State* of the public key."
-msgstr ""
+msgstr "`public_key_state` (텍스트) 공개 키의 *State*."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "When one of the two is gone"
-msgstr ""
+msgstr "둘 중 하나가 없어졌을 때"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "If the private key is destroyed outside Terraform, the pair leaves the state, with a warning that names the public key left on the server. If only the public key is, the pair stays, with `public_key_state` as `Destroyed`: the private key still works, and Terraform does not replace it by itself."
-msgstr ""
+msgstr "Terraform 밖에서 개인 키가 파기되면, 서버에 남은 공개 키를 말하는 경고와 함께 쌍이 상태(state)에서 빠집니다. 공개 키만 파기되면 쌍은 `public_key_state`가 `Destroyed`인 채로 남습니다. 개인 키는 여전히 동작하며, Terraform이 스스로 이를 대체하지 않습니다."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "page_title: \"kmip_secret_data Resource - KMIP\" description: |- A secret of yours kept on the server, such as a password."
-msgstr ""
+msgstr "page_title: \"kmip_secret_data 리소스 - KMIP\" description: |- 비밀번호처럼 서버에 보관하는 사용자의 시크릿."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "kmip_secret_data (Resource)"
-msgstr ""
+msgstr "kmip_secret_data (리소스)"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "A secret of yours kept on the server, such as a password: *Secret Data* in KMIP. The value goes to the server and nowhere else: `value_wo` is a write-only argument, which Terraform writes neither in the plan nor in the state."
-msgstr ""
+msgstr "비밀번호처럼 서버에 보관하는 사용자의 시크릿이며, KMIP에서는 *Secret Data*입니다. 값은 서버로만 가고 다른 곳에는 가지 않습니다. `value_wo`는 Terraform이 계획에도 상태(state)에도 쓰지 않는 쓰기 전용(write-only) 인수입니다."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "Terraform therefore cannot see that the value changed. Change `value_wo_version` with it: the secret is then replaced by one with the new value and **another identifier**. Programs that find it by its name see the new one."
-msgstr ""
+msgstr "그래서 Terraform은 값이 바뀐 것을 알 수 없습니다. 값과 함께 `value_wo_version`을 바꾸세요. 그러면 시크릿이 새 값과 **다른 식별자**를 가진 것으로 대체됩니다. 이름으로 찾는 프로그램은 새것을 봅니다."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "~> Destroying this resource, or changing its version, type or usage, destroys the secret on the server **for ever**. See [Destroying](1)."
-msgstr ""
+msgstr "~> 이 리소스를 파기하거나, 그 버전, 종류, 용도를 바꾸면 서버의 시크릿을 **영원히** 파기합니다. [파기하기](1)를 참고하세요."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "A value written in the `.tf` file itself is in the repository of the configuration for ever: use an ephemeral variable, as here, or an ephemeral resource of another provider."
-msgstr ""
+msgstr "`.tf` 파일 자체에 쓴 값은 구성의 저장소에 영원히 남습니다. 여기처럼 임시(ephemeral) 변수나 다른 프로바이더의 임시 리소스를 사용하세요."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`value_wo` (text, sensitive, write-only) The secret, as text. Write-only: Terraform keeps it nowhere, and so cannot see that it changed: say it with `value_wo_version`."
-msgstr ""
+msgstr "`value_wo` (텍스트, 민감(sensitive), 쓰기 전용(write-only)) 텍스트로 된 시크릿. 쓰기 전용이므로 Terraform은 어디에도 보관하지 않으며, 따라서 바뀐 것을 알 수 없습니다. `value_wo_version`으로 알려 주세요."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`value_wo_version` (number) A number of yours for the value: change it when `value_wo` changes, and the object is replaced by one with the new value."
-msgstr ""
+msgstr "`value_wo_version` (숫자) 값에 붙이는 사용자의 숫자. `value_wo`가 바뀔 때 바꾸면, 객체가 새 값을 가진 것으로 대체됩니다."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`type` (text) Its *Secret Data Type*: `Password` or `Seed`. Default: `Password`. The server does not say it when it is asked for the attributes, so a change outside Terraform is not seen. Changing it replaces the object."
-msgstr ""
+msgstr "`type` (텍스트) 그 *Secret Data Type*: `Password`나 `Seed`. 기본값: `Password`. 서버는 속성을 물을 때 이를 말하지 않으므로 Terraform 밖에서 바뀐 것은 보이지 않습니다. 바꾸면 객체를 대체합니다."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`usage` (set of texts) What the secret may do, its *Cryptographic Usage Mask*, such as `Derive Key`. Default: what the server gives it. Changing it replaces the object."
-msgstr ""
+msgstr "`usage` (텍스트 집합) `Derive Key`처럼 시크릿이 할 수 있는 것인 *Cryptographic Usage Mask*. 기본값: 서버가 주는 것. 바꾸면 객체를 대체합니다."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`id` (text) The *Unique Identifier* of the object."
-msgstr ""
+msgstr "`id` (텍스트) 객체의 *Unique Identifier*."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "After it, the first `value_wo_version` of the configuration is taken as that of the value the server has: the secret is not replaced."
-msgstr ""
+msgstr "그 뒤에 구성의 첫 `value_wo_version`은 서버에 있는 값의 것으로 봅니다. 시크릿은 대체되지 않습니다."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "page_title: \"kmip_object Data Source - KMIP\" description: |- An object the server already has, found by its identifier or by its name."
-msgstr ""
+msgstr "page_title: \"kmip_object 데이터 소스 - KMIP\" description: |- 식별자나 이름으로 찾은, 서버에 이미 있는 객체."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "kmip_object (Data Source)"
-msgstr ""
+msgstr "kmip_object (데이터 소스)"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "An object the server already has, found by its identifier or by its name: its attributes, never the key. It is for what another team or another configuration manages; to manage it from here, import it."
-msgstr ""
+msgstr "식별자나 이름으로 찾은, 서버에 이미 있는 객체입니다. 그 속성을 주며, 키는 절대 주지 않습니다. 다른 팀이나 다른 구성이 관리하는 것을 위한 것입니다. 여기에서 관리하려면 가져오세요(import)."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`id` (text) Its *Unique Identifier*. Give this or `name`."
-msgstr ""
+msgstr "`id` (텍스트) 그 *Unique Identifier*. 이것이나 `name`을 주세요."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`name` (text) Its *Name*. Exactly one object must have it: none, or more than one, is an error."
-msgstr ""
+msgstr "`name` (텍스트) 그 *Name*. 정확히 한 객체에만 이 이름이 있어야 합니다. 없거나 둘 이상이면 오류입니다."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`object_type` (text) Its *Object Type* as KMIP names it, such as `Symmetric Key` or `Public Key`. Given, only an object of that type is found."
-msgstr ""
+msgstr "`object_type` (텍스트) `Symmetric Key`나 `Public Key`처럼 KMIP가 부르는 이름으로 쓴 *Object Type*. 주면 그 종류의 객체만 찾습니다."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`algorithm` (text) Its *Cryptographic Algorithm*, if it has one."
-msgstr ""
+msgstr "`algorithm` (텍스트) 있으면 그 *Cryptographic Algorithm*."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`length` (number) Its length in bits, if it has one."
-msgstr ""
+msgstr "`length` (숫자) 있으면 비트로 된 그 길이."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`state` (text) Its *State*: `Active`, `Pre-Active`, `Deactivated`, `Compromised`. A destroyed object is not found."
-msgstr ""
+msgstr "`state` (텍스트) 그 *State*: `Active`, `Pre-Active`, `Deactivated`, `Compromised`. 파기된 객체는 찾지 못합니다."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`usage` (set of texts) What it may do, its *Cryptographic Usage Mask*."
-msgstr ""
+msgstr "`usage` (텍스트 집합) 할 수 있는 것인 *Cryptographic Usage Mask*."
