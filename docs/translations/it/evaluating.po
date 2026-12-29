@@ -6779,64 +6779,64 @@ msgstr "Il software libero e open source rientra quando si mette a disposizione 
 
 #: docs/evaluating/audits.md
 msgid "Charging for the software makes one its manufacturer (51), and so do donations that work as a price (62). Plain donations do not (61)."
-msgstr ""
+msgstr "Farsi pagare per il software rende chi lo fa il suo fabbricante (51), e lo stesso vale per le donazioni che funzionano come un prezzo (62). Le semplici donazioni no (61)."
 
 #: docs/evaluating/audits.md
 msgid "A manufacturer that puts free software in its product answers for that product, and owes due diligence on the component (88, on article 13(5))."
-msgstr ""
+msgstr "Un fabbricante che mette software libero nel suo prodotto risponde di quel prodotto, e deve la dovuta diligenza sul componente (88, sull'articolo 13(5))."
 
 #: docs/evaluating/audits.md
 msgid "**What this project understands of itself**, as it is today: it is neither a manufacturer nor a steward under the regulation, and so it gives no declaration of conformity and no CE marking. The reasons:"
-msgstr ""
+msgstr "**Cosa intende di sé questo progetto**, com'è oggi: secondo il regolamento non è né un fabbricante né uno steward, e quindi non dà nessuna dichiarazione di conformità e nessuna marcatura CE. I motivi:"
 
 #: docs/evaluating/audits.md
 msgid "Software under the Apache License 2.0, published by an individual, at no charge ([governance](1), [licensing](2))."
-msgstr ""
+msgstr "Software sotto la Apache License 2.0, pubblicato da una persona fisica, senza farsi pagare ([governance](1), [licenze](2))."
 
 #: docs/evaluating/audits.md
 msgid "With no support contract, paid version or company behind it ([support](1))."
-msgstr ""
+msgstr "Senza un contratto di supporto, una versione a pagamento o un'azienda alle spalle ([supporto](1))."
 
 #: docs/evaluating/audits.md
 msgid "Nobody outside the project has confirmed that reading. It would have to be looked at again if the project charged for anything, or if a company or a foundation took it over."
-msgstr ""
+msgstr "Nessuno fuori dal progetto ha confermato quella lettura. Si dovrebbe riesaminare se il progetto si facesse pagare per qualcosa, o se lo prendesse in mano un'azienda o una fondazione."
 
 #: docs/evaluating/audits.md
 msgid "If you put it in a product of yours, the due diligence is yours. These are what your own file may ask for:"
-msgstr ""
+msgstr "Se la metti in un tuo prodotto, la dovuta diligenza è tua. Questo è ciò che può chiedere il tuo fascicolo:"
 
 #: docs/evaluating/audits.md
 msgid "Asked"
-msgstr ""
+msgstr "Cosa si chiede"
 
 #: docs/evaluating/audits.md
 msgid "The components"
-msgstr ""
+msgstr "I componenti"
 
 #: docs/evaluating/audits.md
 msgid "The [SBOM](1) of each release, in CycloneDX"
-msgstr ""
+msgstr "L'[SBOM](1) di ogni release, in CycloneDX"
 
 #: docs/evaluating/audits.md
 msgid "Where the files come from"
-msgstr ""
+msgstr "Da dove vengono i file"
 
 #: docs/evaluating/audits.md
 msgid "Checksums and a provenance attestation of each ([how to check](1))"
-msgstr ""
+msgstr "I checksum e un'attestazione di provenienza di ognuno ([come controllarli](1))"
 
 #: docs/evaluating/audits.md
 msgid "How a vulnerability is reported, and which versions get fixes"
-msgstr ""
+msgstr "Come si segnala una vulnerabilità, e quali versioni ricevono correzioni"
 
 #: docs/evaluating/audits.md
 msgid "[`SECURITY.md`](1). It promises no time of answer"
-msgstr ""
+msgstr "[`SECURITY.md`](1). Non promette nessun tempo di risposta"
 
 #: docs/evaluating/audits.md
 msgid "What is known to be missing"
-msgstr ""
+msgstr "Cosa si sa che manca"
 
 #: docs/evaluating/audits.md
 msgid "[Known gaps](1)"
-msgstr ""
+msgstr "[Lacune note](1)"
