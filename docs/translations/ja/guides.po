@@ -3583,7 +3583,7 @@ msgstr "**(12)** 8 つの言語の非同期プール（Rust では非同期ク�
 
 #: docs/languages.md
 msgid "**(13)** Rust: the program that cancels drops the future, and the trace is told: `sent` of `Event::Cancelled`. Java: `AsyncPool.wasSent(future)` says it soon after `cancel`, which answers before the library knows. In Go it is `NothingWasSent` of the error: that of the `Pending` that `Cancel` ended, or that of a context that ended. In Python it is the `__cause__` of the `CancelledError`."
-msgstr ""
+msgstr "**(13)** Rust: 取り消すプログラムは future をドロップし、トレースに `Event::Cancelled` の `sent` で伝わります。Java: `AsyncPool.wasSent(future)` が、`cancel` の少し後に伝えます。そのメソッドは、ライブラリが知る前に戻るためです。Go では、エラーの `NothingWasSent` です。これは、`Cancel` が終わらせた `Pending` のエラー、または終了したコンテキストのエラーです。Python では、`CancelledError` の `__cause__` です。"
 
 #: docs/languages.md
 msgid "**(14)** In C a function of the program does not throw: the hook refuses with `kmip_verdict_refuse`, a transport fails with `kmip_reply_fail`, and the trace and the listener of findings return nothing. In the others, what a hook throws refuses the request, and what a trace or a listener throws does not touch the call."
@@ -4103,1111 +4103,1111 @@ msgstr "証明書が失効した KMS を拒否しなければならない（[フ
 
 #: docs/configuration.md
 msgid "The same lists, as text. With both, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
-msgstr ""
+msgstr "同じリストをテキストで渡します。両方を指定すると、両方のリストが有効です。クライアントまたはプールが存続する間、リストは変わりません。1.5.0 以降。"
 
 #: docs/configuration.md
 msgid "The program has no disk to keep the file in, as in a container with its *Secrets* in memory."
-msgstr ""
+msgstr "コンテナで *Secrets* をメモリに置く場合のように、プログラムにファイルを置くディスクがない。"
 
 #: docs/configuration.md
 msgid "the system's authorities; the host; verify"
-msgstr ""
+msgstr "システムの認証局。ホスト。検証する"
 
 #: docs/configuration.md
 msgid "How the server's certificate is verified."
-msgstr ""
+msgstr "サーバーの証明書をどう検証するか。"
 
 #: docs/configuration.md
 msgid "See [the first table](1)."
-msgstr ""
+msgstr "[最初の表](1)を参照してください。"
 
 #: docs/configuration.md
 msgid "How a version is agreed and what differs between them is in [versioning.md](1)."
-msgstr ""
+msgstr "バージョンの合意の仕方と、バージョン間の違いは、[versioning.md](1) にあります。"
 
 #: docs/configuration.md
 msgid "`.header_fields(HeaderFields)` says, for every request of the connection, the fields of KMIP's *Request Header* that only the program knows. Every one is left out unless it is said, and a call or a batch says its own over them, field by field (from 1.4.0 on)."
-msgstr ""
+msgstr "`.header_fields(HeaderFields)` は、KMIP の *Request Header* のフィールドのうちプログラムだけが知っているものを、接続のすべてのリクエストに指定します。指定しないものは、すべて省かれます。呼び出しやバッチが独自の値を指定すると、フィールドごとにそちらが優先されます（1.4.0 以降）。"
 
 #: docs/configuration.md
 msgid "Say it when"
-msgstr ""
+msgstr "指定するとき"
 
 #: docs/configuration.md
 msgid "not sent"
-msgstr ""
+msgstr "送信しない"
 
 #: docs/configuration.md
 msgid "The most bytes of TTLV the program can receive."
-msgstr ""
+msgstr "プログラムが受信できる TTLV の最大バイト数。"
 
 #: docs/configuration.md
 msgid "A response larger than that must not be sent at all, rather than refused once here."
-msgstr ""
+msgstr "これより大きいレスポンスを、ここに届いてから拒否するのではなく、そもそも送らせてはならない。"
 
 #: docs/configuration.md
 msgid "Whether the client can produce an attestation, and of which kinds."
-msgstr ""
+msgstr "クライアントがアテステーションを作れるかどうかと、その種類。"
 
 #: docs/configuration.md
 msgid "The server asks for one."
-msgstr ""
+msgstr "サーバーがそれを求める。"
 
 #: docs/configuration.md
 msgid "The text a server gave for its logs."
-msgstr ""
+msgstr "サーバーが、自身のログのために渡したテキスト。"
 
 #: docs/configuration.md
 msgid "A request goes with an earlier answer."
-msgstr ""
+msgstr "リクエストが、前のレスポンスに関連する。"
 
 #: docs/configuration.md
 msgid "only in a *Put* and a *Notify*"
-msgstr ""
+msgstr "*Put* と *Notify* の場合だけ"
 
 #: docs/configuration.md
 msgid "The time of the request."
-msgstr ""
+msgstr "リクエストの時刻。"
 
 #: docs/configuration.md
 msgid "The server wants it, or its clock and the program's are to be compared."
-msgstr ""
+msgstr "サーバーがそれを求める、またはサーバーとプログラムの時計を比べる必要がある。"
 
 #: docs/configuration.md
 msgid "A *Maximum Response Size* of 0 is refused before anything is sent. In C and Go, where a field left at 0 is one not given, it is not sent."
-msgstr ""
+msgstr "0 の *Maximum Response Size* は、何かを送信する前に拒否されます。0 のままのフィールドが未指定を意味する C と Go では、送信されません。"
 
 #: docs/configuration.md
 msgid "*Maximum Response Size* is not taken from `.limits(...)`: `max_message_size` is what the library reads, a guard against a broken server, in the encoding of the connection; the field is a promise about the server's answer, counted in TTLV, that some servers do not honour. A program that wants both says both. The order of a batch is the batch's: `Batch::any_order`. In the bindings, but C, a batch has `keep_payloads` too, off by default: its results then give the payload of every answer as an item, those that were read too, which reads each twice ([languages](1)). From 1.5.0 on."
-msgstr ""
+msgstr "*Maximum Response Size* は `.limits(...)` からは取られません。`max_message_size` はライブラリが読み取る量で、壊れたサーバーに対する防御であり、接続のエンコーディングで数えます。このフィールドは、サーバーのレスポンスについての取り決めで、TTLV で数え、守らないサーバーもあります。両方が必要なプログラムは、両方を指定します。バッチの順序は、バッチの設定です: `Batch::any_order`。C を除くバインディングのバッチには `keep_payloads` もあり、デフォルトでは無効です。有効にすると、読み取れたものも含めて、すべてのレスポンスのペイロードを結果からアイテムとして取得できますが、それぞれを 2 回読み取ることになります（[言語](1)）。1.5.0 以降。"
 
 #: docs/configuration.md
 msgid "Where KMIP servers differ, the default is what KMIP says ([interop.md](1)). What a known server needs is its **profile**, `.profile(profiles::cosmian_kms(\"5.30.0\")?)`; what the builder says comes before the profile, and what a call or a batch says comes before the builder (`client.get(id).mask_names(MaskNames::Number)`, `client.batch().mask_names(..)`, `CallOptions` for `send_with`). The full inventory, with what each profile sets, is in [profiles.md](2)."
-msgstr ""
+msgstr "KMIP サーバーによって異なるところでは、デフォルトは KMIP が定めるとおりです（[interop.md](1)）。既知のサーバーに必要なものは、その**プロファイル**です: `.profile(profiles::cosmian_kms(\"5.30.0\")?)`。ビルダーで指定したものはプロファイルより優先され、呼び出しやバッチで指定したものはビルダーより優先されます（`client.get(id).mask_names(MaskNames::Number)`、`client.batch().mask_names(..)`、`send_with` では `CallOptions`）。各プロファイルが何を設定するかを含む全体の一覧は、[profiles.md](2) にあります。"
 
 #: docs/configuration.md
 msgid "The settings below that a product at a version needs, with why (`profiles::cosmian_kms(version)`, `profiles::find(product, version)`). A version the profile was not prepared for is an error."
-msgstr ""
+msgstr "あるバージョンの製品に必要な下の設定と、その理由（`profiles::cosmian_kms(version)`、`profiles::find(product, version)`）。プロファイルが想定していないバージョンは、エラーになります。"
 
 #: docs/configuration.md
 msgid "The server is a product the library has a profile for."
-msgstr ""
+msgstr "サーバーが、ライブラリにプロファイルのある製品である。"
 
 #: docs/configuration.md
 msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read."
-msgstr ""
+msgstr "JSON と XML で、列挙型の値を名前（`\"SymmetricKey\"`）で書くか、16 進数（`\"0x00000002\"`）で書くか。どちらも KMIP の書き方で、読み取りでは常に両方を受け付けます。"
 
 #: docs/configuration.md
 msgid "A server does not read every name."
-msgstr ""
+msgstr "サーバーが、一部の名前を読み取れない。"
 
 #: docs/configuration.md
 msgid "In JSON and XML, whether a mask is written by the names of its bits (`\"Encrypt\\|Decrypt\"`) or as its number (`12`). Both are KMIP's; both are always read."
-msgstr ""
+msgstr "JSON と XML で、マスクをビットの名前（`\"Encrypt\\|Decrypt\"`）で書くか、数値（`12`）で書くか。どちらも KMIP の書き方で、読み取りでは常に両方を受け付けます。"
 
 #: docs/configuration.md
 msgid "A server reads masks only as numbers."
-msgstr ""
+msgstr "サーバーが、マスクを数値でしか読み取れない。"
 
 #: docs/configuration.md
 msgid "In JSON and XML, whether KMIP's tags are written by name or in hexadecimal (`\"0x420001\"`)."
-msgstr ""
+msgstr "JSON と XML で、KMIP のタグを名前で書くか、16 進数（`\"0x420001\"`）で書くか。"
 
 #: docs/configuration.md
 msgid "A server does not know every name."
-msgstr ""
+msgstr "サーバーが、一部の名前を知らない。"
 
 #: docs/configuration.md
 msgid "In JSON, whether Integer, Long Integer, Interval, Date-Time Extended and Boolean values are JSON numbers or hexadecimal strings."
-msgstr ""
+msgstr "JSON で、Integer、Long Integer、Interval、Date-Time Extended、Boolean の値を、JSON の数値などで書くか、16 進数の文字列で書くか。"
 
 #: docs/configuration.md
 msgid "A server reads only the strings."
-msgstr ""
+msgstr "サーバーが、文字列しか読み取れない。"
 
 #: docs/configuration.md
 msgid "In JSON, whether Date-Time values are ISO 8601 text or hexadecimal."
-msgstr ""
+msgstr "JSON で、Date-Time の値を ISO 8601 のテキストで書くか、16 進数で書くか。"
 
 #: docs/configuration.md
 msgid "A server reads only the number."
-msgstr ""
+msgstr "サーバーが、数値しか読み取れない。"
 
 #: docs/configuration.md
 msgid "In JSON and XML, whether a structure says its type."
-msgstr ""
+msgstr "JSON と XML で、構造体が自身の型を示すかどうか。"
 
 #: docs/configuration.md
 msgid "A server wants every item to say it."
-msgstr ""
+msgstr "サーバーが、すべてのアイテムに型を求める。"
 
 #: docs/configuration.md
 msgid "In XML, whether the message is in `urn:oasis:tc:kmip:xmlns`."
-msgstr ""
+msgstr "XML で、メッセージを `urn:oasis:tc:kmip:xmlns` に入れるかどうか。"
 
 #: docs/configuration.md
 msgid "A server requires the namespace."
-msgstr ""
+msgstr "サーバーが、名前空間を必須とする。"
 
 #: docs/configuration.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number."
-msgstr ""
+msgstr "JSON または XML のレスポンスで、KMIP の名前とアンダースコアまたは大文字と小文字だけが異なる名前や、短い 16 進数も認めるかどうか。"
 
 #: docs/configuration.md
 msgid "Testing that a server writes only the Profiles' forms (`Strict`)."
-msgstr ""
+msgstr "サーバーが *Profiles* の形式だけで書くことをテストする（`Strict`）。"
 
 #: docs/configuration.md
 msgid "What happens to a response with an attribute that is not as KMIP defines it: the response fails, or (`Keep`) is read without it and the attribute is kept as it arrived in `unread_attributes`. A raw send gives the payload whole either way ([profiles](1))."
-msgstr ""
+msgstr "KMIP の定義どおりでない属性を含むレスポンスをどう扱うか: レスポンスを失敗とするか、（`Keep` では）その属性を除いて読み取り、届いたままの属性を `unread_attributes` に保持します。生のリクエストの送信では、どちらの場合もペイロードがそのまま得られます（[プロファイル](1)）。"
 
 #: docs/configuration.md
 msgid "A server sends such attributes and the rest of the response is needed."
-msgstr ""
+msgstr "サーバーがそのような属性を送り、レスポンスの残りが必要である。"
 
 #: docs/configuration.md
 msgid "Whether the response to an operation on one object (Get, Activate, Destroy, Encrypt...) must name the object its request named, as KMIP says: one about another object fails with `Error::IdentifierMismatch` (kind `InvalidResponse`). In a batch, a request by the *ID Placeholder* or an earlier request's index must be answered about an object an earlier request was answered with; one with no identifier that goes on with a multi-part operation (a *Correlation Value*) is not compared. In a batch of KMIP 2.x, an answer without the *Unique Batch Item ID* of its request, other than a failure, fails the batch. Nothing changes on the wire. `Off` stops the comparison and takes the answers of a batch in the order of the requests, unless it let the server choose the order. No profile sets it."
-msgstr ""
+msgstr "1 つのオブジェクトに対する操作（Get、Activate、Destroy、Encrypt など）のレスポンスが、KMIP が定めるとおり、リクエストで指定したオブジェクトを示さなければならないかどうか。別のオブジェクトについてのレスポンスは、`Error::IdentifierMismatch`（種類は `InvalidResponse`）で失敗します。バッチでは、*ID Placeholder* または前のリクエストの番号で指定したリクエストには、前のリクエストのレスポンスにあったオブジェクトについて応答しなければなりません。複数回に分けた操作の続き（*Correlation Value*）で識別子がないものは、比較しません。KMIP 2.x のバッチでは、リクエストの *Unique Batch Item ID* がないレスポンスがあると、それが失敗でない限り、バッチが失敗します。通信の内容は何も変わりません。`Off` は比較をやめ、順序をサーバーに任せた場合を除いて、バッチのレスポンスをリクエストの順に対応付けます。これを設定するプロファイルはありません。"
 
 #: docs/configuration.md
 msgid "A server known to write identifiers in a form of its own, or not to return the *Unique Batch Item ID* (`Off`)."
-msgstr ""
+msgstr "識別子を独自の形式で書くこと、または *Unique Batch Item ID* を返さないことがわかっているサーバー（`Off`）。"
 
 #: docs/configuration.md
 msgid "Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or ends the agreement."
-msgstr ""
+msgstr "*Discover Versions* に対する読み取れないレスポンスを、そのバージョンの拒否とみなす（次を試す）か、合意を終わらせるか。"
 
 #: docs/configuration.md
 msgid "no: the version is the connection's"
-msgstr ""
+msgstr "不可: バージョンは接続のもの"
 
 #: docs/configuration.md
 msgid "To see the error of such an answer (`OnlyRefusals`)."
-msgstr ""
+msgstr "そのようなレスポンスのエラーを確認する（`OnlyRefusals`）。"
 
 #: docs/configuration.md
 msgid "nothing said"
-msgstr ""
+msgstr "指定なし"
 
 #: docs/configuration.md
 msgid "Any of the above, as values: for a program that reads them from its configuration."
-msgstr ""
+msgstr "上のどれでも、値として指定します。設定ファイルなどから読み取るプログラムのためのものです。"
 
 #: docs/configuration.md
 msgid "Which product the server is ([vendors.md](1)). A request that uses something the product's version lacks fails before it is sent; in JSON and XML the product's own names are read. `Client::add_vendor` says it after connecting, with the same effect from then on, JSON and XML names included."
-msgstr ""
+msgstr "サーバーがどの製品か（[vendors.md](1)）。製品のそのバージョンにないものを使うリクエストは、送信前に失敗します。JSON と XML では、製品独自の名前を読み取れるようになります。接続後に指定するには `Client::add_vendor` を使います。JSON と XML の名前も含めて、その時点から同じ効果があります。"
 
 #: docs/configuration.md
 msgid "The server is a product the library has tables for and its extensions are used."
-msgstr ""
+msgstr "サーバーが、ライブラリにテーブルのある製品で、その拡張を使う。"
 
 #: docs/configuration.md
 msgid "In JSON and XML, whether a vendor's items are written in hexadecimal or by the product's names."
-msgstr ""
+msgstr "JSON と XML で、ベンダーのアイテムを 16 進数で書くか、製品の名前で書くか。"
 
 #: docs/configuration.md
 msgid "The product only reads its own names."
-msgstr ""
+msgstr "製品が、独自の名前しか読み取れない。"
 
 #: docs/configuration.md
 msgid "`Lenient` and `UnreadableIsRefusal` are on by default although KMIP does not ask for them, because they only accept more than KMIP and no server that follows it is harmed ([decision 0022](1)). Masks were written as numbers in JSON before profiles existed: a program that relied on it sets `MaskNames::Number` or its server's profile."
-msgstr ""
+msgstr "`Lenient` と `UnreadableIsRefusal` は、KMIP が求めていないにもかかわらず、デフォルトで有効です。KMIP より広く受け入れるだけで、KMIP に従うサーバーには害がないためです（[決定記録 0022](1)）。プロファイルができる前は、JSON のマスクは数値で書かれていました。それに依存していたプログラムは、`MaskNames::Number` またはサーバーのプロファイルを設定します。"
 
 #: docs/configuration.md
 msgid "`identifier_check` is on by default because a response about another object is what a server that mixed up two requests sends, and the program would go on with the wrong key; a server that follows KMIP never trips it ([decision 0029](1))."
-msgstr ""
+msgstr "`identifier_check` は、デフォルトで有効です。別のオブジェクトについてのレスポンスは、2 つのリクエストを取り違えたサーバーが送るもので、プログラムが間違った鍵で処理を続けてしまうためです。KMIP に従うサーバーが、この検査に引っかかることは決してありません（[決定記録 0029](1)）。"
 
 #: docs/configuration.md
 msgid "Who is told about every exchange, reconnection and retry ([diagnostics.md](1))."
-msgstr ""
+msgstr "すべてのやり取り、再接続、再試行の通知先（[diagnostics.md](1)）。"
 
 #: docs/configuration.md
 msgid "Finding out why something fails, or logging every exchange."
-msgstr ""
+msgstr "何かが失敗する理由を調べる、またはすべてのやり取りをログに記録する。"
 
 #: docs/configuration.md
 msgid "nothing: every request is sent as the program wrote it"
-msgstr ""
+msgstr "なし: すべてのリクエストが、プログラムが書いたとおりに送信される"
 
 #: docs/configuration.md
 msgid "A function asked about every request before it leaves: send it, refuse it (kind `Refused`, nothing sent), or send it with fields added ([request-hook.md](1)). Every client of a pool made with it asks it; `set_request_hook` and `clear_request_hook` change it on a client or an asynchronous pool."
-msgstr ""
+msgstr "すべてのリクエストについて、送信前に判断を求められる関数。そのまま送信する、拒否する（種類は `Refused`、何も送信されない）、フィールドを追加して送信する、のいずれかを選びます（[request-hook.md](1)）。これを指定して作ったプールのすべてのクライアントが、この関数を呼び出します。クライアントまたは非同期プールでは、`set_request_hook` と `clear_request_hook` で変更できます。"
 
 #: docs/configuration.md
 msgid "One rule for every request of the program in one place: an algorithm not allowed, a field every new key must have."
-msgstr ""
+msgstr "プログラムのすべてのリクエストに対する規則を 1 か所に置く: 許可しないアルゴリズム、すべての新しい鍵に必要なフィールド。"
 
 #: docs/configuration.md
 msgid "How many bytes of an answer that arrived whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP) are kept in the error, for `Error::unread_answer` ([diagnostics.md](1)). At most `UnreadAnswer::MAX`, 1 MiB; a longer answer is kept truncated, and says so. Also per call and per batch, before the connection; in `Settings`. No profile sets it."
-msgstr ""
+msgstr "全体が届いたものの読み取れないレスポンス（正しくない TTLV、KMIP でない JSON や XML）のうち、何バイトをエラーに保持して `Error::unread_answer` で取得できるようにするか（[diagnostics.md](1)）。最大は `UnreadAnswer::MAX` の 1 MiB です。それより長いレスポンスは切り詰めて保持され、そのことが示されます。呼び出しごと、バッチごとにも指定でき、接続の設定より優先されます。`Settings` にもあります。これを設定するプロファイルはありません。"
 
 #: docs/configuration.md
 msgid "Diagnosing a server whose answers are not read, and only then: the answer can hold secrets."
-msgstr ""
+msgstr "レスポンスを読み取れないサーバーを診断するとき。そのときに限ります。レスポンスにはシークレットが含まれることがあります。"
 
 #: docs/configuration.md
 msgid "`keep_unread_answer` is off by default because what it keeps is the server's message as it arrived, keys and passwords included, and nothing hides them: a program that turns it on everywhere would hold secrets in its errors that its logs could reach. It is never shown by the error's `Display` or `Debug`, its hint or the trace; only `Error::unread_answer` gives it, and it is erased from memory with the error ([secrets.md](1)). A call turns it on for itself (`client.get(id).keep_unread_answer(4096)`), or off over the connection (`.keep_unread_answer(0)`). In C and Go 0 leaves it unset and a negative number keeps nothing ([decision 0024](2))."
-msgstr ""
+msgstr "`keep_unread_answer` は、デフォルトで無効です。保持されるのはサーバーのメッセージを届いたままにしたもので、鍵やパスワードも含まれ、それらを隠すものは何もないためです。どこでも有効にするプログラムは、エラーの中にシークレットを保持することになり、それがログに達する可能性があります。エラーの `Display` や `Debug`、ヒント、トレースに表示されることは決してありません。取得できるのは `Error::unread_answer` だけで、エラーとともにメモリから消去されます（[secrets.md](1)）。呼び出しは、自身について有効にすることも（`client.get(id).keep_unread_answer(4096)`）、接続の設定に対して無効にすることも（`.keep_unread_answer(0)`）できます。C と Go では、0 は未指定で、負の数は何も保持しません（[決定記録 0024](2)）。"
 
 #: docs/configuration.md
 msgid "They are of the whole process, not of a connection: every client, pool and listener writes to the same place ([the library's logs](1))."
-msgstr ""
+msgstr "接続ではなく、プロセス全体の設定です。すべてのクライアント、プール、リスナーが同じ場所に書き込みます（[ライブラリのログ](1)）。"
 
 #: docs/configuration.md
 msgid "C `kmip_log_set`, Python `enable_logging`, Go `EnableLogging`, Node.js `enableLogging`, Java `Kmip.enableLogging`, C# `Kmip.EnableLogging`, C++ `set_logger`; in Rust, the logger the program installs for the `log` facade"
-msgstr ""
+msgstr "C `kmip_log_set`、Python `enable_logging`、Go `EnableLogging`、Node.js `enableLogging`、Java `Kmip.enableLogging`、C# `Kmip.EnableLogging`、C++ `set_logger`。Rust では、プログラムが `log` ファサードのために組み込むロガー"
 
 #: docs/configuration.md
 msgid "The level of the lines (`error`, `warn`, `info`, `debug`, `trace`) and where they go: a function of the program, or its language's own logging. It wins over the two variables below; called before anything else, they are not read."
-msgstr ""
+msgstr "行のレベル（`error`、`warn`、`info`、`debug`、`trace`）と出力先: プログラムの関数、またはその言語自身のロギング。下の 2 つの変数より優先されます。ほかの何よりも先に呼び出すと、変数は読み取られません。"
 
 #: docs/configuration.md
 msgid "`KMIPKIT_LOG`, in the environment"
-msgstr ""
+msgstr "環境変数 `KMIPKIT_LOG`"
 
 #: docs/configuration.md
 msgid "The same level, for a program in any language but Rust that says nothing of it, and for `kmipkit-probe`, `kmipkit-verify`, the PKCS#11 module and the image for Kubernetes: the lines go to the standard error. `kmipkit-agility-server` reads it too, and without it logs at `info`. Read once, when the C library is first used. A value that is not a level leaves the logs off and says so on the standard error."
-msgstr ""
+msgstr "同じレベルです。Rust 以外の言語で、レベルを何も指定していないプログラムと、`kmipkit-probe`、`kmipkit-verify`、PKCS#11 モジュール、Kubernetes 用のイメージで使われます。行は標準エラー出力に書かれます。`kmipkit-agility-server` もこれを読み取り、指定がなければ `info` で記録します。C ライブラリを最初に使うときに、1 回だけ読み取ります。レベルでない値を指定すると、ログは無効のままになり、そのことが標準エラー出力に示されます。"
 
 #: docs/configuration.md
 msgid "`KMIPKIT_LOG_FILE`, in the environment"
-msgstr ""
+msgstr "環境変数 `KMIPKIT_LOG_FILE`"
 
 #: docs/configuration.md
 msgid "the standard error"
-msgstr ""
+msgstr "標準エラー出力"
 
 #: docs/configuration.md
 msgid "The file the lines of `KMIPKIT_LOG` are appended to; it is created readable by its owner only."
-msgstr ""
+msgstr "`KMIPKIT_LOG` の行を追記するファイル。所有者だけが読み取れるように作成されます。"
 
 #: docs/configuration.md
 msgid "`-Dkmipkit.log`, in Java"
-msgstr ""
+msgstr "Java の `-Dkmipkit.log`"
 
 #: docs/configuration.md
 msgid "As `KMIPKIT_LOG`, for one JVM, always to the standard error: it wins over both variables, `KMIPKIT_LOG_FILE` included."
-msgstr ""
+msgstr "`KMIPKIT_LOG` と同じですが、1 つの JVM に対するもので、出力先は常に標準エラー出力です。`KMIPKIT_LOG_FILE` も含めて、両方の変数より優先されます。"
 
 #: docs/configuration.md
 msgid "What the program sets wins over the environment. They are off by default because they are for developing and diagnosing: they carry no secret, but they do carry host names and the identifiers and names of objects ([decision 0032](1))."
-msgstr ""
+msgstr "プログラムが設定したものは、環境変数より優先されます。開発と診断のためのものなので、デフォルトで無効です。シークレットは含みませんが、ホスト名と、オブジェクトの識別子と名前は含みます（[決定記録 0032](1)）。"
 
 #: docs/configuration.md
 msgid "Unless its logs are turned on, the library writes nothing anywhere by itself: no standard output, no standard error, no file. The one exception is the message of a panic (a defect), which Rust's panic hook prints on standard error. (The [probe](1) writes its ledger where the program says, and its command its files and what it prints.) The library reads the certificate and profile files it is given and, in the C library, the two environment variables above; no other but, in the command of the probe, `KMIPKIT_PROBE_*`: the examples read `KMIP_HOST` and its like, the library does not. OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the system's authorities."
-msgstr ""
+msgstr "ログを有効にしない限り、ライブラリが自分からどこかに書き込むことはありません。標準出力にも、標準エラー出力にも、ファイルにも書きません。唯一の例外はパニック（欠陥）のメッセージで、Rust のパニックフックが標準エラー出力に表示します。（[プローブ](1)は、プログラムが指定した場所に台帳を書き、そのコマンドは、ファイルと画面への表示を書き出します。）ライブラリが読み取るのは、渡された証明書とプロファイルのファイルと、C ライブラリでは上の 2 つの環境変数です。ほかの環境変数は、プローブのコマンドの `KMIPKIT_PROBE_*` を除いて読み取りません。`KMIP_HOST` などを読み取るのはサンプルであり、ライブラリではありません。OpenSSL は、システムの認証局を見つけるために、自身の環境変数（`SSL_CERT_FILE`、`SSL_CERT_DIR`）を読み取ります。"
 
 #: docs/configuration.md
 msgid "Listeners"
-msgstr ""
+msgstr "リスナー"
 
 #: docs/configuration.md
 msgid "The settings of a listener (`ListenerConfig`), for a program that receives what a server sends, are in [Answering the server](1). These are decisions with a default like those above:"
-msgstr ""
+msgstr "サーバーが送るものを受信するプログラムのための、リスナーの設定（`ListenerConfig`）は、[サーバーに応答する](1)にあります。次のものは、上のものと同じように、デフォルトのある決定です。"
 
 #: docs/configuration.md
 msgid "5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`); C `accept_timeout_ms` 0, Java `acceptTimeout` null, C# `AcceptTimeout` null, C++ `accept_timeout` empty, Python `accept_timeout_ms` `None`, Go `AcceptTimeout` 0, Node.js `acceptTimeoutMs` left out"
-msgstr ""
+msgstr "5 分（`listener::DEFAULT_ACCEPT_TIMEOUT`）。C `accept_timeout_ms` が 0、Java `acceptTimeout` が null、C# `AcceptTimeout` が null、C++ `accept_timeout` が空、Python `accept_timeout_ms` が `None`、Go `AcceptTimeout` が 0、Node.js `acceptTimeoutMs` を省略"
 
 #: docs/configuration.md
 msgid "How long `Listener::accept` waits for a server to connect before it fails with a timeout (`listener::is_accept_timeout`). The listener stays usable: a loop that serves accepts again. `None` (a negative value in C, Python, Go and Node.js, a negative duration in Java, C# and C++) waits for as long as it takes. Zero (`KMIP_NO_WAIT` in C, `NoWait` in Go) does not wait: it takes a server that has already connected."
-msgstr ""
+msgstr "`Listener::accept` が、サーバーの接続をどれだけ待ってからタイムアウトで失敗するか（`listener::is_accept_timeout`）。リスナーはそのまま使えるので、処理のループは再び受け入れを待ちます。`None`（C、Python、Go、Node.js では負の値、Java、C#、C++ では負の期間）は、必要なだけ待ちます。ゼロ（C では `KMIP_NO_WAIT`、Go では `NoWait`）は待ちません。すでに接続しているサーバーを受け入れます。"
 
 #: docs/configuration.md
 msgid "The thread that accepts must do something else between connections more often, or a server connects rarely and the timeouts are noise. To stop a listener, close it instead: that does not wait for the timeout."
-msgstr ""
+msgstr "受け入れるスレッドが、接続の合間に別のことをもっと頻繁に行う必要がある、またはサーバーがまれにしか接続せず、タイムアウトが邪魔になる。リスナーを止めるには、代わりにリスナーを閉じてください。その場合、タイムアウトを待ちません。"
 
 #: docs/configuration.md
 msgid "the listener's `timeout` (30 seconds); C `handshake_timeout_ms`, Java `handshakeTimeout`, C# `HandshakeTimeout`, C++ `handshake_timeout`, Python `handshake_timeout_ms`, Go `HandshakeTimeout`, Node.js `handshakeTimeoutMs` (unset: the timeout)"
-msgstr ""
+msgstr "リスナーの `timeout`（30 秒）。C `handshake_timeout_ms`、Java `handshakeTimeout`、C# `HandshakeTimeout`、C++ `handshake_timeout`、Python `handshake_timeout_ms`、Go `HandshakeTimeout`、Node.js `handshakeTimeoutMs`（未設定ならそのタイムアウト）"
 
 #: docs/configuration.md
 msgid "How long the whole TLS handshake with a server may take, however its bytes are spread, with what the program reads before it."
-msgstr ""
+msgstr "サーバーとの TLS ハンドシェイク全体にかけてよい時間。バイトがどのように分かれて届いても変わりません。プログラムがその前に読み取るものも含みます。"
 
 #: docs/configuration.md
 msgid "Others can reach the port: shorter, so that nobody holds a connection by sending a byte now and then."
-msgstr ""
+msgstr "他者がこのポートに到達できる: 短くして、ときどき 1 バイトを送るだけで接続を占有することを誰にもさせないようにします。"
 
 #: docs/configuration.md
 msgid "120 seconds (`listener::DEFAULT_MESSAGE_TIMEOUT`), as the client's `exchange_timeout`, or `timeout` if that is longer, and none if `timeout` is off: a program that lets the other end be silent for longer is not cut before; C `message_timeout_ms` 0, Java `messageTimeout` null, C# `MessageTimeout` null, C++ `message_timeout` empty, Python `message_timeout_ms` `None`, Go `MessageTimeout` 0, Node.js `messageTimeoutMs` left out"
-msgstr ""
+msgstr "120 秒（`listener::DEFAULT_MESSAGE_TIMEOUT`）。クライアントの `exchange_timeout` と同じです。`timeout` のほうが長ければその値、`timeout` が無効なら制限なしになるので、相手がそれより長く沈黙することを許すプログラムが、先に切断されることはありません。C `message_timeout_ms` が 0、Java `messageTimeout` が null、C# `MessageTimeout` が null、C++ `message_timeout` が空、Python `message_timeout_ms` が `None`、Go `MessageTimeout` が 0、Node.js `messageTimeoutMs` を省略"
 
 #: docs/configuration.md
 msgid "How long a whole message may take on a connection, from its first byte to its last: what is received, and the answer sent. `timeout` is for each read and write, so without this a peer that sends a byte now and then holds a connection for ever. The wait for the next message is not in it. `None` (a negative value in C, Python, Go and Node.js, a negative duration in Java, C# and C++): no bound beyond `timeout`. The central server of crypto-agility has the same setting and default, and it can be off too in every language (C from 1.3.0 on, the others from 1.4.0 on); its command has no way to say it."
-msgstr ""
+msgstr "接続上で 1 つのメッセージ全体に、最初のバイトから最後のバイトまでにかけてよい時間。受信するものと、送信するレスポンスが対象です。`timeout` は 1 回ごとの読み取りと書き込みに対するものなので、これがなければ、ときどき 1 バイトを送る相手が接続をいつまでも占有します。次のメッセージを待つ時間は含みません。`None`（C、Python、Go、Node.js では負の値、Java、C#、C++ では負の期間）は、`timeout` のほかに上限がないことを表します。クリプトアジリティの中央サーバーにも同じ設定とデフォルトがあり、そこでもすべての言語で無効にできます（C は 1.3.0 以降、ほかは 1.4.0 以降）。そのコマンドには、これを指定する方法がありません。"
 
 #: docs/configuration.md
 msgid "Others can reach the port: shorter, a few seconds more than an honest message takes. Very large messages over a slow line: longer."
-msgstr ""
+msgstr "他者がこのポートに到達できる: 短くして、正当なメッセージにかかる時間より数秒長い程度にします。遅い回線で非常に大きなメッセージを送る: 長くします。"
 
 #: docs/configuration.md
 msgid "TLS 1.2; C `minimum_tls_version` 0, Java `minimumTlsVersion` null, C# `MinimumTlsVersion` null, C++ `minimum_tls_version` empty, Python `minimum_tls_version` 0, Go `MinimumTLSVersion` 0, Node.js `minimumTlsVersion` left out"
-msgstr ""
+msgstr "TLS 1.2。C `minimum_tls_version` が 0、Java `minimumTlsVersion` が null、C# `MinimumTlsVersion` が null、C++ `minimum_tls_version` が空、Python `minimum_tls_version` が 0、Go `MinimumTLSVersion` が 0、Node.js `minimumTlsVersion` を省略"
 
 #: docs/configuration.md
 msgid "The oldest TLS the listener accepts from whoever connects. KMIP allows none older than 1.2, so none is offered."
-msgstr ""
+msgstr "リスナーが、接続してくる側から受け入れる最も古い TLS。KMIP は 1.2 より古いものを許可しないので、選択肢にはありません。"
 
 #: docs/configuration.md
 msgid "the list of Mozilla's \"intermediate\" configuration for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305) and the three suites of TLS 1.3 of OpenSSL; C, C++ and Python `cipher_list` / `cipher_suites`, Java and Node.js `cipherList` / `cipherSuites`, C# and Go `CipherList` / `CipherSuites` (unset: the default)"
-msgstr ""
+msgstr "サーバー向けの Mozilla の「intermediate」構成のリスト（ECDHE と DHE、AES-GCM または ChaCha20-Poly1305）と、OpenSSL の TLS 1.3 の 3 つのスイート。C、C++、Python `cipher_list` / `cipher_suites`、Java と Node.js `cipherList` / `cipherSuites`、C# と Go `CipherList` / `CipherSuites`（未設定ならデフォルト）"
 
 #: docs/configuration.md
 msgid "The TLS 1.2 cipher suites the listener accepts and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as for the client. Whoever connects and shares none fails the handshake."
-msgstr ""
+msgstr "リスナーが受け入れる TLS 1.2 の暗号スイートと、TLS 1.3 の暗号スイート。それぞれ OpenSSL の構文で書きます。クライアントと同じく、2 つの設定です。共通のスイートがない相手は、ハンドシェイクに失敗します。"
 
 #: docs/configuration.md
 msgid "A policy or a profile names the suites: KMIP Profiles 2.1 (3.1.2) requires `AES256-SHA256` and `AES128-SHA256` for TLS 1.2, which the default leaves out."
-msgstr ""
+msgstr "ポリシーまたはプロファイルがスイートを指定している。KMIP Profiles 2.1（3.1.2）は、TLS 1.2 で `AES256-SHA256` と `AES128-SHA256` を必須としていますが、デフォルトには含まれていません。"
 
 #: docs/configuration.md
 msgid "The passphrase of the listener's encrypted PEM key."
-msgstr ""
+msgstr "リスナーの、暗号化された PEM の鍵のパスフレーズ。"
 
 #: docs/configuration.md
 msgid "As for the client."
-msgstr ""
+msgstr "クライアントと同じです。"
 
 #: docs/configuration.md
 msgid "How the answers are written in JSON and XML, how strictly the requests are read, and which vendors' names are understood ([profiles.md](1)). `Settings::naming` makes one from a client's settings."
-msgstr ""
+msgstr "JSON と XML でレスポンスをどう書くか、リクエストをどれだけ厳密に読み取るか、どのベンダーの名前を理解するか（[profiles.md](1)）。`Settings::naming` は、クライアントの設定からこれを作ります。"
 
 #: docs/configuration.md
 msgid "The server reads only some forms, as for the client."
-msgstr ""
+msgstr "クライアントと同じく、サーバーが一部の形式しか読み取れない。"
 
 #: docs/configuration.md
 msgid "`false`; C, C++ and Python `hand_over_unreadable`, Java and Node.js `handOverUnreadable`, C# and Go `HandOverUnreadable`"
-msgstr ""
+msgstr "`false`。C、C++、Python `hand_over_unreadable`、Java と Node.js `handOverUnreadable`、C# と Go `HandOverUnreadable`"
 
 #: docs/configuration.md
 msgid "Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read (`Error::DecodeText`, and an error of the kind of an invalid response in the others), to answer it itself, or it is answered `400 Bad Request` and nothing else."
-msgstr ""
+msgstr "HTTPS で、JSON または XML を読み取れないリクエストを、プログラムが自分で応答できるように知らせる（`Error::DecodeText`、ほかの言語では不正なレスポンスの種類のエラー）か、`400 Bad Request` で応答するだけにするか。"
 
 #: docs/configuration.md
 msgid "The program is a server of KMIP: it answers a failure of KMIP, and counts it."
-msgstr ""
+msgstr "プログラムが KMIP のサーバーである。KMIP の失敗として応答し、それを数えます。"
 
 #: docs/configuration.md
 msgid "Closing a listener (`Listener::close`, `kmip_listener_close`, `close()` / `Close()` in the bindings) is not a setting: it interrupts an `accept` that waits, in any thread, within about 10 ms (the listener looks that often), and that `accept` and every later one fail with the kind `ListenerClosed` (13). A loop that serves ends there ([decision 0023](1)). Neither is ending a connection that another thread serves, from 1.2.0 on: `Connection::closer` in Rust, `kmip_connection_close` in C, and the `close()` / `Close()` / `Dispose()` of the connection in the bindings. What the connection was doing fails with the kind `Connection`, at once or, on Windows, within a second."
-msgstr ""
+msgstr "リスナーを閉じること（`Listener::close`、`kmip_listener_close`、バインディングでは `close()` / `Close()`）は、設定ではありません。どのスレッドで待っている `accept` も、約 10 ms 以内に中断します（リスナーはその間隔で確認します）。その `accept` と以後のすべての呼び出しは、種類 `ListenerClosed`（13）で失敗します。処理のループは、そこで終わります（[決定記録 0023](1)）。別のスレッドが処理している接続を終わらせることも、設定ではありません（1.2.0 以降）。Rust では `Connection::closer`、C では `kmip_connection_close`、バインディングでは接続の `close()` / `Close()` / `Dispose()` です。接続が行っていたことは、種類 `Connection` で失敗します。すぐに、Windows では 1 秒以内に失敗します。"
 
 #: docs/configuration.md
 msgid "Loading the library (bindings)"
-msgstr ""
+msgstr "ライブラリの読み込み（バインディング）"
 
 #: docs/configuration.md
 msgid "A binding that loads the C library at run time checks that it has the binary interface the binding was generated for (`kmip_abi_version()` against `KMIP_ABI_VERSION` of the header, [releases](1)), and refuses it otherwise, saying which file it loaded, its ABI and the one needed. The version of the library is not compared: the binding and the library are released apart, and any release of the library of the same ABI, as new as the binding's or newer, will do."
-msgstr ""
+msgstr "実行時に C ライブラリを読み込むバインディングは、ライブラリのバイナリインターフェイスが、バインディングの生成元と同じであることを検査します（`kmip_abi_version()` をヘッダーの `KMIP_ABI_VERSION` と比べます。[リリース](1)）。違えば拒否し、どのファイルを読み込んだか、その ABI、必要な ABI を示します。ライブラリのバージョンは比べません。バインディングとライブラリは別々にリリースされるので、ABI が同じで、バインディングの版と同じかそれより新しいライブラリであれば、どのリリースでも使えます。"
 
 #: docs/configuration.md
 msgid "Java: system property `kmipkit.library.checkAbi=false`"
-msgstr ""
+msgstr "Java: システムプロパティ `kmipkit.library.checkAbi=false`"
 
 #: docs/configuration.md
 msgid "Whether a library of another ABI is refused when it is loaded ([Java troubleshooting](1))."
-msgstr ""
+msgstr "別の ABI のライブラリを、読み込むときに拒否するかどうか（[Java のトラブルシューティング](1)）。"
 
 #: docs/configuration.md
 msgid "Testing a library built apart on purpose, knowing that its structures may not be the jar's."
-msgstr ""
+msgstr "意図して別にビルドしたライブラリをテストする。その構造体が jar のものと異なるかもしれないとわかっている場合です。"
 
 #: docs/configuration.md
 msgid "Python: `load_library(path, check_abi=False)`"
-msgstr ""
+msgstr "Python: `load_library(path, check_abi=False)`"
 
 #: docs/configuration.md
 msgid "The same, for Python ([Python install](1))."
-msgstr ""
+msgstr "Python について同じ（[Python のインストール](1)）。"
 
 #: docs/configuration.md
 msgid "Node.js: `loadLibrary(path, { checkAbi: false })`"
-msgstr ""
+msgstr "Node.js: `loadLibrary(path, { checkAbi: false })`"
 
 #: docs/configuration.md
 msgid "The same, for Node.js ([Node.js install](1))."
-msgstr ""
+msgstr "Node.js について同じ（[Node.js のインストール](1)）。"
 
 #: docs/configuration.md
 msgid "C# and C++ have no such setting: a library of another ABI is always refused ([what each does](1)). Neither has Go: it is compiled against the header, and a program started with a library of another ABI stops at once ([Go troubleshooting](2)); the remedy is to build it against the library's headers."
-msgstr ""
+msgstr "C# と C++ には、このような設定はありません。別の ABI のライブラリは常に拒否されます（[それぞれの動作](1)）。Go にもありません。Go はヘッダーに対してコンパイルされ、別の ABI のライブラリで起動したプログラムはすぐに停止します（[Go のトラブルシューティング](2)）。対処は、ライブラリのヘッダーに対してビルドすることです。"
 
 #: docs/configuration.md
 msgid "The library inside the packages"
-msgstr ""
+msgstr "パッケージに含まれるライブラリ"
 
 #: docs/configuration.md
 msgid "From 1.1.0 on the jars and the NuGet packages carry the C library (core and crypto-agility), and are the last place it is looked for: a file named (`KMIPKIT_LIBRARY`, `-Dkmipkit.library.path`, `Kmip.LoadLibrary`) or one the system finds comes first, and one found of another ABI gives way to the package's ([Java](1), [C#](2)). Go and C++ fetch the release's archive instead, by a command or an option."
-msgstr ""
+msgstr "1.1.0 以降、jar と NuGet パッケージは C ライブラリ（コアとクリプトアジリティ）を含んでいます。これは最後に探す場所です。指定したファイル（`KMIPKIT_LIBRARY`、`-Dkmipkit.library.path`、`Kmip.LoadLibrary`）またはシステムが見つけるものが優先され、見つかったものの ABI が違えば、パッケージのものを使います（[Java](1)、[C#](2)）。Go と C++ では、代わりに、コマンドまたはオプションでリリースのアーカイブを取得します。"
 
 #: docs/configuration.md
 msgid "`KMIPKIT_OPENSSL=system` or `bundled`; Java also `-Dkmipkit.openssl=`, which comes first"
-msgstr ""
+msgstr "`KMIPKIT_OPENSSL=system` または `bundled`。Java では `-Dkmipkit.openssl=` もあり、こちらが優先される"
 
 #: docs/configuration.md
 msgid "Linux: `system` if it loads, else `bundled`; macOS, Windows: `bundled`"
-msgstr ""
+msgstr "Linux: 読み込めれば `system`、そうでなければ `bundled`。macOS、Windows: `bundled`"
 
 #: docs/configuration.md
 msgid "Which of the package's libraries is used: the one linked to the system's OpenSSL 3 (`libssl.so.3`, Linux only) or the one with OpenSSL built in. Core and crypto-agility take the same. Another value is an error, and `system` on macOS or Windows too, which says to name a library of your own instead."
-msgstr ""
+msgstr "パッケージのライブラリのうち、どちらを使うか: システムの OpenSSL 3 にリンクしたもの（`libssl.so.3`、Linux だけ）か、OpenSSL を内蔵したものか。コアとクリプトアジリティは同じものを使います。ほかの値はエラーです。macOS と Windows では `system` もエラーで、代わりに自分のライブラリを指定するよう示されます。"
 
 #: docs/configuration.md
 msgid "`bundled`: the system's OpenSSL is older than the package's and you want the newer one, or the same behaviour on every machine. `system`: to fail rather than run without the system's OpenSSL (its FIPS provider, its updates)."
-msgstr ""
+msgstr "`bundled`: システムの OpenSSL がパッケージのものより古く、新しいほうを使いたい。または、どのマシンでも同じ動作にしたい。`system`: システムの OpenSSL（その FIPS プロバイダー、その更新）なしで動くよりも、失敗させたい。"
 
 #: docs/configuration.md
 msgid "Java: `-Dkmipkit.library.extractDir=<directory>`"
-msgstr ""
+msgstr "Java: `-Dkmipkit.library.extractDir=<directory>`"
 
 #: docs/configuration.md
 msgid "Where the jar's library is copied before it is loaded (a new directory of a random name, owner-only, removed at the end; on Windows at a later start)."
-msgstr ""
+msgstr "jar のライブラリを、読み込む前にどこへコピーするか（名前がランダムな新しいディレクトリで、所有者だけがアクセスでき、終了時に削除されます。Windows では、後の起動時に削除されます）。"
 
 #: docs/configuration.md
 msgid "`/tmp` is mounted `noexec`, or is not writable."
-msgstr ""
+msgstr "`/tmp` が `noexec` でマウントされている、または書き込めない。"
 
 #: docs/configuration.md
 msgid "Go: `kmipkit-library -dir <directory>`"
-msgstr ""
+msgstr "Go: `kmipkit-library -dir <directory>`"
 
 #: docs/configuration.md
 msgid "`kmipkit` under the user's cache directory"
-msgstr ""
+msgstr "ユーザーのキャッシュディレクトリの下の `kmipkit`"
 
 #: docs/configuration.md
 msgid "Where [the command](1) unpacks the release archive; `-version`, `-agility-version` another release of the same ABI."
-msgstr ""
+msgstr "[コマンド](1)が、リリースのアーカイブをどこに展開するか。`-version`、`-agility-version` では、同じ ABI の別のリリースを指定できます。"
 
 #: docs/configuration.md
 msgid "A build machine with its own cache or a shared directory."
-msgstr ""
+msgstr "ビルドマシンに、独自のキャッシュまたは共有ディレクトリがある。"
 
 #: docs/configuration.md
 msgid "C++: `-DKMIPKIT_CPP_FETCH_C=ON`, `-DKMIPKIT_AGILITY_CPP_FETCH_C=ON`"
-msgstr ""
+msgstr "C++: `-DKMIPKIT_CPP_FETCH_C=ON`、`-DKMIPKIT_AGILITY_CPP_FETCH_C=ON`"
 
 #: docs/configuration.md
 msgid "Whether CMake downloads the release archive of the C library when it does not find it ([C++ install](1))."
-msgstr ""
+msgstr "CMake が、C ライブラリを見つけられないときに、そのリリースのアーカイブをダウンロードするかどうか（[C++ のインストール](1)）。"
 
 #: docs/configuration.md
 msgid "A build with no C library installed and network access to GitHub."
-msgstr ""
+msgstr "C ライブラリがインストールされておらず、ネットワークで GitHub にアクセスできるビルド。"
 
 #: docs/configuration.md
 msgid "`KMIPKIT_LIBRARY` still decides over all of these, and is how a library built with a newer OpenSSL than the package's is used. Python leaves its loading as it was: its wheels carry the library with OpenSSL inside (the `manylinux` rules do not let them link the system's); to use the system's OpenSSL, point `KMIPKIT_LIBRARY` at a library that links it (a Linux archive of a C release, or one built from source; [Python install](1)). The packages of Node.js carry the same libraries as the jars and obey `KMIPKIT_OPENSSL`, before the system's loader is asked ([Node.js install](2)). Every language says which OpenSSL is in use: `openssl_version()` and its like ([releases](3)), and, from 1.5.0 on, whether its FIPS module is in use ([FIPS 140](4))."
-msgstr ""
+msgstr "それでも `KMIPKIT_LIBRARY` は、これらすべてに優先します。パッケージのものより新しい OpenSSL でビルドしたライブラリを使う方法でもあります。Python の読み込み方は以前のままです。wheel は、OpenSSL を内蔵したライブラリを含みます（`manylinux` の規則により、システムの OpenSSL にはリンクできません）。システムの OpenSSL を使うには、それにリンクしたライブラリ（C のリリースの Linux 用アーカイブ、またはソースからビルドしたもの。[Python のインストール](1)）を `KMIPKIT_LIBRARY` で指定してください。Node.js のパッケージは、jar と同じライブラリを含み、システムのローダーに問い合わせる前に `KMIPKIT_OPENSSL` に従います（[Node.js のインストール](2)）。どの言語でも、どの OpenSSL が使われているかを `openssl_version()` などで確認できます（[リリース](3)）。1.5.0 以降は、その FIPS モジュールが使用中かどうかも確認できます（[FIPS 140](4)）。"
 
 #: docs/configuration.md
 msgid "The settings of an [envelope](1) (from 1.1.0 on), with the Rust names; each language's page has its own spelling."
-msgstr ""
+msgstr "[エンベロープ](1)の設定（1.1.0 以降）。Rust の名前で示します。書き方は、各言語のページにあります。"
 
 #: docs/configuration.md
 msgid "The KMS key it seals with, and opens with."
-msgstr ""
+msgstr "シールと開封に使う KMS の鍵。"
 
 #: docs/configuration.md
 msgid "only the envelope's key"
-msgstr ""
+msgstr "エンベロープの鍵だけ"
 
 #: docs/configuration.md
 msgid "Other KMS keys whose data it opens and rewraps."
-msgstr ""
+msgstr "シールしたデータの開封と再ラップができる、ほかの KMS の鍵。"
 
 #: docs/configuration.md
 msgid "The KMS key was rotated and data sealed with the old one remains."
-msgstr ""
+msgstr "KMS の鍵がローテーションされ、古い鍵でシールしたデータが残っている。"
 
 #: docs/configuration.md
 msgid "Whether it opens with whatever key the data names."
-msgstr ""
+msgstr "データが示す鍵なら、どれでも開封に使うかどうか。"
 
 #: docs/configuration.md
 msgid "Every key the client may use is for this, and the program does not know them in advance."
-msgstr ""
+msgstr "クライアントが使えるすべての鍵がこの用途のもので、プログラムがそれらを前もって知らない。"
 
 #: docs/configuration.md
 msgid "64 KiB (16 bytes to 16 MiB)"
-msgstr ""
+msgstr "64 KiB（16 バイトから 16 MiB）"
 
 #: docs/configuration.md
 msgid "The size of the segments it seals: memory per stream, and how much is written before a failure is found."
-msgstr ""
+msgstr "シールするセグメントのサイズ。ストリームごとのメモリの量と、失敗が見つかるまでにどれだけ書き込まれるかが決まります。"
 
 #: docs/configuration.md
 msgid "Very large files on a machine with memory to spare, or tiny values where 16 bytes per segment matter."
-msgstr ""
+msgstr "メモリに余裕のあるマシンで扱う非常に大きなファイル、またはセグメントごとの 16 バイトが問題になる小さな値。"
 
 #: docs/configuration.md
 msgid "`suite(number)` (from 1.5.0 on)"
-msgstr ""
+msgstr "`suite(number)`（1.5.0 以降）"
 
 #: docs/configuration.md
 msgid "1 (1 or 2)"
-msgstr ""
+msgstr "1（1 または 2）"
 
 #: docs/configuration.md
 msgid "How it encrypts what it seals: with nonces made by KMIPKit (1) or inside the cryptographic module (2). It reads both."
-msgstr ""
+msgstr "シールするものをどう暗号化するか: KMIPKit が作る nonce を使う（1）か、暗号モジュールの内部で作る nonce を使う（2）か。読み取りは両方に対応します。"
 
 #: docs/configuration.md
 msgid "A validated module (FIPS 140) is asked for, and every program that reads has 1.5.0. [The two suites](1)."
-msgstr ""
+msgstr "検証済みのモジュール（FIPS 140）が求められていて、読み取るすべてのプログラムが 1.5.0 以降である。[2 つのスイート](1)。"
 
 #: docs/configuration.md
 msgid "Whether one data key seals several messages, up to so many (2^32 at most) and so long. A revoked KMS key still seals for that time."
-msgstr ""
+msgstr "1 つのデータ鍵で複数のメッセージをシールするかどうかと、その最大数（2^32 まで）と期間。失効させた KMS の鍵でも、その期間はまだシールされます。"
 
 #: docs/configuration.md
 msgid "The KMS cannot take one *Encrypt* per message. [What it costs](1)."
-msgstr ""
+msgstr "KMS が、メッセージごとに 1 回の *Encrypt* を処理できない。[その代償](1)。"
 
 #: docs/configuration.md
 msgid "`reuse_data_key_bytes(bytes)` (from 1.3.0 on)"
-msgstr ""
+msgstr "`reuse_data_key_bytes(bytes)`（1.3.0 以降）"
 
 #: docs/configuration.md
 msgid "1 GiB (`REUSE_BYTES`; 1 TiB at most)"
-msgstr ""
+msgstr "1 GiB（`REUSE_BYTES`、最大 1 TiB）"
 
 #: docs/configuration.md
 msgid "How many bytes a reused data key seals."
-msgstr ""
+msgstr "再利用するデータ鍵で、何バイトまでシールするか。"
 
 #: docs/configuration.md
 msgid "One leaked data key must open less, or large files share one."
-msgstr ""
+msgstr "1 つのデータ鍵が漏えいしたときに開封されうる量を減らしたい、または大きなファイルで 1 つを共有する。"
 
 #: docs/configuration.md
 msgid "Whether opened data keys are kept, up to so many and so long. A revoked KMS key still opens for that time."
-msgstr ""
+msgstr "開封したデータ鍵を保持するかどうかと、その最大数と期間。失効させた KMS の鍵でも、その期間はまだ開封できます。"
 
 #: docs/configuration.md
 msgid "The same data, or data sealed with a reused key, is opened again and again. [What it costs](1)."
-msgstr ""
+msgstr "同じデータ、または再利用した鍵でシールしたデータを、何度も開封する。[その代償](1)。"
 
 #: docs/configuration.md
 msgid "Crypto-agility (a package of its own)"
-msgstr ""
+msgstr "クリプトアジリティ（独立したパッケージ）"
 
 #: docs/configuration.md
 msgid "The settings of [`kmipkit-agility`](1), for a program that installs it; without it, nothing here exists. The Rust names, as in [the Rust page](2)."
-msgstr ""
+msgstr "[`kmipkit-agility`](1) の設定です。インストールしたプログラムのためのもので、インストールしていなければ、ここにあるものは何も存在しません。名前は、[Rust のページ](2)と同じく Rust のものです。"
 
 #: docs/configuration.md
 msgid "none: the mode is asked for (`Mode::default()` is `Off`)"
-msgstr ""
+msgstr "なし: モードの指定が必要（`Mode::default()` は `Off`）"
 
 #: docs/configuration.md
 msgid "Whether the policies refuse and fill in (`Enforce`), only report (`Warn`), or do nothing (`Off`)."
-msgstr ""
+msgstr "ポリシーが、拒否と補完を行う（`Enforce`）か、報告だけを行う（`Warn`）か、何もしない（`Off`）か。"
 
 #: docs/configuration.md
 msgid "Trying a policy before enforcing it: `Warn`."
-msgstr ""
+msgstr "ポリシーを強制する前に試す: `Warn`。"
 
 #: docs/configuration.md
 msgid "Where the guard writes, in each object made under its policies, which policies and versions they were ([the mark](1)): *Application Specific Information*, a *Vendor Attribute*, the *Description*, or nowhere (`Off`)."
-msgstr ""
+msgstr "ガードが、そのポリシーに従って作られた各オブジェクトの中のどこに、どのポリシーのどのバージョンだったかを書くか（[マーク](1)）: *Application Specific Information*、*Vendor Attribute*、*Description*、またはどこにも書かない（`Off`）。"
 
 #: docs/configuration.md
 msgid "The server refuses the attribute."
-msgstr ""
+msgstr "サーバーが、その属性を拒否する。"
 
 #: docs/configuration.md
 msgid "`RotateOptions::offset(seconds)`, given to `rotate` and `rotate_if_due`; `offset` in the other languages"
-msgstr ""
+msgstr "`rotate` と `rotate_if_due` に渡す `RotateOptions::offset(seconds)`。ほかの言語では `offset`"
 
 #: docs/configuration.md
 msgid "none: the new key is *Active* at once"
-msgstr ""
+msgstr "なし: 新しい鍵は、すぐに *Active* になる"
 
 #: docs/configuration.md
 msgid "How long after a rotation the new key becomes *Active* ([an overlap](1))."
-msgstr ""
+msgstr "ローテーションからどれだけ後に、新しい鍵が *Active* になるか（[重複期間](1)）。"
 
 #: docs/configuration.md
 msgid "Programs need time to learn of the new key, on a server that leaves the old one *Active*."
-msgstr ""
+msgstr "古い鍵を *Active* のままにするサーバーで、プログラムが新しい鍵を知るまでに時間が必要である。"
 
 #: docs/configuration.md
 msgid "`InventoryOptions::page_size(keys)`, given to `inventory`; the page size in the other languages"
-msgstr ""
+msgstr "`inventory` に渡す `InventoryOptions::page_size(keys)`。ほかの言語ではページサイズ"
 
 #: docs/configuration.md
 msgid "How many keys each *Locate* of the inventory asks for."
-msgstr ""
+msgstr "インベントリの各 *Locate* が、いくつの鍵を求めるか。"
 
 #: docs/configuration.md
 msgid "The server is slow with long answers, or has a limit on their size."
-msgstr ""
+msgstr "サーバーが長いレスポンスに時間がかかる、またはそのサイズに制限がある。"
 
 #: docs/configuration.md
 msgid "`ReencryptOptions::through_the_client(allowed)`, given to `reencrypt`; an option of the same name in the other languages, as those that follow"
-msgstr ""
+msgstr "`reencrypt` に渡す `ReencryptOptions::through_the_client(allowed)`。ほかの言語でも、以下のものと同じく、同じ名前のオプション"
 
 #: docs/configuration.md
 msgid "`false`: the plaintext does not leave the server"
-msgstr ""
+msgstr "`false`: 平文はサーバーの外に出ない"
 
 #: docs/configuration.md
 msgid "Whether the plaintext may come to the program and go back ([why](1))."
-msgstr ""
+msgstr "平文がプログラムに渡り、サーバーに戻ってもよいかどうか（[理由](1)）。"
 
 #: docs/configuration.md
 msgid "The server cannot re-encrypt without it, as Cosmian KMS 5.30.0, and the program may see the data."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 のように、サーバーがそれなしでは再暗号化できず、プログラムがデータを見てもよい。"
 
 #: docs/configuration.md
 msgid "`ReencryptOptions::parameters(parameters)`, given to `reencrypt`"
-msgstr ""
+msgstr "`reencrypt` に渡す `ReencryptOptions::parameters(parameters)`"
 
 #: docs/configuration.md
 msgid "none: the key's own"
-msgstr ""
+msgstr "なし: 鍵自身のもの"
 
 #: docs/configuration.md
 msgid "The *Cryptographic Parameters* of the new data."
-msgstr ""
+msgstr "新しいデータの *Cryptographic Parameters*。"
 
 #: docs/configuration.md
 msgid "The key has none, or the mode needs *Random IV*."
-msgstr ""
+msgstr "鍵にそれがない、またはモードに *Random IV* が必要である。"
 
 #: docs/configuration.md
 msgid "`VerifyOptions::one_is_enough(enough)`, given to `verify_dual`"
-msgstr ""
+msgstr "`verify_dual` に渡す `VerifyOptions::one_is_enough(enough)`"
 
 #: docs/configuration.md
 msgid "`false`: both signatures"
-msgstr ""
+msgstr "`false`: 両方の署名"
 
 #: docs/configuration.md
 msgid "Whether one valid signature is enough ([two signatures](1))."
-msgstr ""
+msgstr "有効な署名が 1 つあれば十分かどうか（[二重の署名](1)）。"
 
 #: docs/configuration.md
 msgid "The verifier does not know one of the algorithms yet."
-msgstr ""
+msgstr "検証する側が、一方のアルゴリズムをまだ知らない。"
 
 #: docs/configuration.md
 msgid "Whether a signature counts although the policies refuse its key or its parameters, or none is in force."
-msgstr ""
+msgstr "ポリシーが鍵またはパラメーターを拒否する場合や、有効なポリシーがない場合でも、署名を認めるかどうか。"
 
 #: docs/configuration.md
 msgid "Verifying what was signed before the policy changed."
-msgstr ""
+msgstr "ポリシーが変わる前に署名されたものを検証する。"
 
 #: docs/configuration.md
 msgid "Whether a signature counts although the server does not say the private key."
-msgstr ""
+msgstr "サーバーが秘密鍵を示さない場合でも、署名を認めるかどうか。"
 
 #: docs/configuration.md
 msgid "The public keys were imported alone, and the program knows by other means that the private ones are safe."
-msgstr ""
+msgstr "公開鍵だけがインポートされていて、秘密鍵が安全であることを、プログラムが別の方法で知っている。"
 
 #: docs/configuration.md
 msgid "none: no thread; the program calls `refresh`"
-msgstr ""
+msgstr "なし: スレッドはない。プログラムが `refresh` を呼び出す"
 
 #: docs/configuration.md
 msgid "How often the store reads its source again."
-msgstr ""
+msgstr "ストアが、ソースをどのくらいの間隔で読み直すか。"
 
 #: docs/configuration.md
 msgid "Policies should come into force by themselves."
-msgstr ""
+msgstr "ポリシーが自動的に有効になってほしい。"
 
 #: docs/configuration.md
 msgid "Rules no policy from outside can lower."
-msgstr ""
+msgstr "外部のどのポリシーも緩められない規則。"
 
 #: docs/configuration.md
 msgid "Something must never be allowed, whatever a server says."
-msgstr ""
+msgstr "サーバーが何と言おうと、決して許可してはならないものがある。"
 
 #: docs/configuration.md
 msgid "Which keys a policy must be signed with."
-msgstr ""
+msgstr "ポリシーが、どの鍵で署名されていなければならないか。"
 
 #: docs/configuration.md
 msgid "The source of the policies is not fully trusted."
-msgstr ""
+msgstr "ポリシーのソースを完全には信頼できない。"
 
 #: docs/configuration.md
 msgid "none: no file is written"
-msgstr ""
+msgstr "なし: ファイルは書かれない"
 
 #: docs/configuration.md
 msgid "Where the highest serial of each signed policy is kept, so that a restart takes no older version."
-msgstr ""
+msgstr "署名された各ポリシーの最大のシリアル番号の保存先。再起動しても、古いバージョンを受け入れないようにします。"
 
 #: docs/configuration.md
 msgid "With signatures, on a program that restarts."
-msgstr ""
+msgstr "署名を使い、再起動することのあるプログラムで。"
 
 #: docs/configuration.md
 msgid "What the guards do when the source cannot be read: keep the last valid policies, or refuse every request of the guards that enforce."
-msgstr ""
+msgstr "ソースを読み取れないときに、ガードが何をするか: 最後の有効なポリシーを使い続けるか、強制するガードのすべてのリクエストを拒否するか。"
 
 #: docs/configuration.md
 msgid "A program must not run on policies it cannot check."
-msgstr ""
+msgstr "プログラムが、確認できないポリシーで動作してはならない。"
 
 #: docs/configuration.md
 msgid "1 second to 5 minutes"
-msgstr ""
+msgstr "1 秒から 5 分"
 
 #: docs/configuration.md
 msgid "The waits before a lost connection to a central server is opened again."
-msgstr ""
+msgstr "中央サーバーへの失われた接続を、再び開くまでの待ち時間。"
 
 #: docs/configuration.md
 msgid "Many programs share one central server."
-msgstr ""
+msgstr "多くのプログラムが 1 つの中央サーバーを共有する。"
 
 #: docs/configuration.md
 msgid "The settings of the central server, the program `kmipkit-agility-server`, are on [its page](1). A central server inside a program also chooses its minimum TLS version, its cipher list, its cipher suites, how long it waits for each read and write and for a connection, how long a whole message may take, and the largest message and the deepest nesting it accepts, with the names and the defaults of [a listener](2): in Rust, in the `ListenerConfig` it is given; in the other languages, in its own options."
-msgstr ""
+msgstr "中央サーバーのプログラム `kmipkit-agility-server` の設定は、[そのページ](1)にあります。プログラムの中の中央サーバーでは、最低の TLS バージョン、暗号リスト、暗号スイート、1 回ごとの読み取りと書き込みおよび接続を待つ時間、メッセージ全体にかけてよい時間、受け入れる最大のメッセージと最も深いネストも選べます。名前とデフォルトは[リスナー](2)のものです。Rust では渡す `ListenerConfig` で、ほかの言語ではそれ自身のオプションで指定します。"
 
 #: docs/configuration.md
 msgid "**Zero, and not given**, are the same in these settings, in every language: a time, a number or a size of zero is the default (in Rust, not the times of the `ListenerConfig` of a central server: a `timeout` or a `message_timeout` of zero is refused, and an `accept_timeout` of zero does not wait, which keeps a thread busy: do not give it), and an interval of zero for `StoreBuilder::every` is no periodic refresh. An interval above zero and under 10 ms is 10 ms."
-msgstr ""
+msgstr "**ゼロと、未指定** は、これらの設定では、どの言語でも同じです。ゼロの時間、個数、サイズはデフォルトになります（Rust では、中央サーバーの `ListenerConfig` の時間は除きます。ゼロの `timeout` と `message_timeout` は拒否され、ゼロの `accept_timeout` は待たないため、スレッドが動き続けます。指定しないでください）。`StoreBuilder::every` のゼロの間隔は、定期的な更新をしないことを表します。ゼロより大きく 10 ms 未満の間隔は、10 ms になります。"
 
 #: docs/configuration.md
 msgid "In C++ the settings are the fields of `StoreOptions`, `ReencryptOptions`, `VerifyOptions` and `CentralOptions` ([the page](1))."
-msgstr ""
+msgstr "C++ では、設定は `StoreOptions`、`ReencryptOptions`、`VerifyOptions`、`CentralOptions` のフィールドです（[そのページ](1)）。"
 
 #: docs/configuration.md
 msgid "Not everything fixed is a decision of the client's:"
-msgstr ""
+msgstr "固定されているものが、すべてクライアントの決定というわけではありません。"
 
 #: docs/configuration.md
 msgid "**What KMIP fixes.** The headers of an HTTPS request, the layout of a message, that TLS is 1.2 or later."
-msgstr ""
+msgstr "**KMIP が定めるもの。** HTTPS リクエストのヘッダー、メッセージの構成、TLS が 1.2 以降であること。"
 
 #: docs/configuration.md
 msgid "**Forms that are not a choice.** A Long Integer beyond ±2^52 or a Big Integer is a hexadecimal string in JSON (a JSON number cannot hold it); hexadecimal digits are upper case; the optional `name` beside a tag in hexadecimal is left out ([profiles.md](1))."
-msgstr ""
+msgstr "**選択の余地がない形式。** ±2^52 を超える Long Integer と Big Integer は、JSON では 16 進数の文字列になります（JSON の数値では表せません）。16 進数の英字は大文字です。16 進数で書いたタグに添える任意の `name` は省かれます（[profiles.md](1)）。"
 
 #: docs/configuration.md
 msgid "**What protects the client from a broken server and no program needs to tune.** A line of an HTTP response longer than 8 KiB, or more than 100 headers, is refused."
-msgstr ""
+msgstr "**壊れたサーバーからクライアントを守るもので、どのプログラムも調整する必要がないもの。** 8 KiB より長い HTTP レスポンスの行と、100 個を超えるヘッダーは拒否されます。"
 
 #: docs/configuration.md
 msgid "**`TCP_NODELAY`**, always on: a KMIP request is one small write that must leave at once."
-msgstr ""
+msgstr "**`TCP_NODELAY`** は常に有効です。KMIP のリクエストは、すぐに送り出さなければならない 1 回の小さな書き込みです。"
 
 #: docs/configuration.md
 msgid "**How often a listener looks for a connection or a close**: every 10 ms. It bounds how long `close` takes to interrupt an `accept`, and keeps the library without `unsafe` code for it."
-msgstr ""
+msgstr "**リスナーが接続または終了を確認する間隔**: 10 ms ごと。`close` が `accept` を中断するまでの時間の上限になり、そのための `unsafe` コードをライブラリに持ち込まずに済みます。"
 
 #: docs/configuration.md
 msgid "**The `size` at the start of every C structure** a program gives or the library writes into (requests, options, `kmip_retry`, `kmip_vendor`, `kmip_transport`, `kmip_async_transport`, `kmip_handler`, responses, `kmip_buffer`): it is how the ABI grows without breaking, not a choice. Start each from its `_INIT` macro ([C memory](1))."
-msgstr ""
+msgstr "**すべての C の構造体の先頭にある `size`**。プログラムが渡す構造体と、ライブラリが書き込む構造体（リクエスト、オプション、`kmip_retry`、`kmip_vendor`、`kmip_transport`、`kmip_async_transport`、`kmip_handler`、レスポンス、`kmip_buffer`）が対象です。ABI を壊さずに拡張するための仕組みで、選択肢ではありません。それぞれを、その `_INIT` マクロで初期化してください（[C のメモリ](1)）。"
 
 #: docs/configuration.md
 msgid "If you need one of these changed, that is a reason to open an issue, not to fork: the rule is that a decision of the client's is a setting ([decision 0017](1))."
-msgstr ""
+msgstr "これらのどれかを変更する必要があるなら、フォークせずに issue を作成してください。クライアントが決めることは設定にする、というのが規則です（[決定記録 0017](1)）。"
 
 #: docs/configuration.md
 msgid "Tests"
-msgstr ""
+msgstr "テスト"
 
 #: docs/configuration.md
 msgid "`crates/kmipkit/tests/settings.rs` checks every default listed here that can be observed, and that each setting changes what it says, for both clients; `crates/kmipkit/tests/s2c.rs` does it for the listener (the 5 minutes of `accept_timeout`, a timeout that is accepted again, closing); `crates/kmipkit/tests/profiles.rs` checks what reaches the wire for each setting of [server compatibility](1), for the connection and for a call, and which level wins."
-msgstr ""
+msgstr "`crates/kmipkit/tests/settings.rs` は、ここに挙げたデフォルトのうち観測できるすべてと、各設定が述べられているとおりのものを変えることを、両方のクライアントについて検査します。`crates/kmipkit/tests/s2c.rs` は、リスナーについて同じことをします（`accept_timeout` の 5 分、タイムアウトの後の再度の受け入れ、終了）。`crates/kmipkit/tests/profiles.rs` は、[サーバー互換性](1)の各設定について、接続と呼び出しで通信に何が現れるか、どの階層が優先されるかを検査します。"
 
 #: docs/configuration.md
 msgid "In Terraform"
-msgstr ""
+msgstr "Terraform で"
 
 #: docs/configuration.md
 msgid "From 1.3.0 on, the [Terraform provider](1) has the settings a connection needs, with the names and the environment variables of the [command line](2), but for `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` and `KMIP_SERVER`, which it does not read ([its arguments](3)). It decides four itself: a pool of 10 connections, Terraform's own parallelism; an attribute it cannot read is left out rather than an error; nothing connects until an object needs it; and its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and `SSL_CERT_DIR` name and not the system's authorities."
-msgstr ""
+msgstr "1.3.0 以降、[Terraform プロバイダー](1)には、接続に必要な設定があります。名前と環境変数は[コマンドライン](2)のものです。ただし、`KMIP_PASSWORD_FILE`、`KMIP_CONFIG`、`KMIP_SERVER` は読み取りません（[その引数](3)）。4 つのことは、プロバイダー自身が決めます。プールは Terraform 自身の並列数と同じ 10 接続です。読み取れない属性は、エラーにせずに除きます。オブジェクトが必要とするまで、何も接続しません。OpenSSL は自身のものなので、`ca` がなければ、システムの認証局ではなく、`SSL_CERT_FILE` と `SSL_CERT_DIR` が指すものを信頼します。"
 
 #: docs/configuration.md
 msgid "In Kubernetes"
-msgstr ""
+msgstr "Kubernetes で"
 
 #: docs/configuration.md
 msgid "From 1.3.0 on, a [`KmipConnection`](1) has the settings of a connection, with the names of the command line in the form of Kubernetes (`serverName`, `kmipVersion`). It decides three itself: a client for each look, without a pool; no way to skip the verification of the server; and no authority but the one given."
-msgstr ""
+msgstr "1.3.0 以降、[`KmipConnection`](1) には接続の設定があります。名前は、コマンドラインのものを Kubernetes の形式にしたものです（`serverName`、`kmipVersion`）。3 つのことは、それ自身が決めます。確認のたびに 1 つのクライアントを使い、プールはありません。サーバーの検証を省く方法はありません。指定した認証局のほかは使いません。"
 
 #: docs/configuration.md
 msgid "In the PKCS#11 module"
-msgstr ""
+msgstr "PKCS#11 モジュールで"
 
 #: docs/configuration.md
 msgid "From 1.3.0 on, the [PKCS#11 module](1) reads the configuration file of the command line, and three settings of its own in it, `pool`, `pool-wait` and `remember-labels` (from 1.6.0 on). It decides three itself: a request that was lost is sent once more, also to sign, to encrypt and to decrypt; an attribute it cannot read is left out; and, in the released files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and `SSL_CERT_DIR` name and not the system's authorities."
-msgstr ""
+msgstr "1.3.0 以降、[PKCS#11 モジュール](1)は、コマンドラインの設定ファイルを読み取ります。その中に、自身の 3 つの設定 `pool`、`pool-wait`、`remember-labels`（1.6.0 以降）があります。3 つのことは、モジュール自身が決めます。失われたリクエストは、署名、暗号化、復号でも、もう 1 回送信します。読み取れない属性は除きます。リリースされたファイルでは OpenSSL が自身のものなので、`ca` がなければ、システムの認証局ではなく、`SSL_CERT_FILE` と `SSL_CERT_DIR` が指すものを信頼します。"
 
 #: docs/configuration.md
 msgid "In Spring Boot and ASP.NET Core"
-msgstr ""
+msgstr "Spring Boot と ASP.NET Core で"
 
 #: docs/configuration.md
 msgid "From 1.1.0 on, the [Spring Boot starter](1) and [`KmipKit.AspNetCore`](2) make these settings from the framework's configuration, with the names of the [command line](3). Skipping the verification of the server is only in code there. The few they decide themselves, each with its setting:"
-msgstr ""
+msgstr "1.1.0 以降、[Spring Boot スターター](1)と [`KmipKit.AspNetCore`](2) は、フレームワークの設定からこれらの設定を作ります。名前は[コマンドライン](3)のものです。サーバーの検証を省くことは、コードでしか指定できません。それ自身が決めるわずかなものと、その設定を次に示します。"
 
 #: docs/configuration.md
 msgid "A service uses the server from several threads; the library's own default is no pool."
-msgstr ""
+msgstr "サービスは、複数のスレッドからサーバーを使います。ライブラリ自身のデフォルトは、プールなしです。"
 
 #: docs/configuration.md
 msgid "off: connect at the first use"
-msgstr ""
+msgstr "無効: 最初に使うときに接続する"
 
 #: docs/configuration.md
 msgid "An application starts when its KMS is down, and its health says so."
-msgstr ""
+msgstr "アプリケーションは、KMS が停止していても起動し、ヘルスチェックがそのことを示します。"
 
 #: docs/configuration.md
 msgid "`kmipkit.health.timeout`, the `timeout` of `AddKmip`"
-msgstr ""
+msgstr "`kmipkit.health.timeout`、`AddKmip` の `timeout`"
 
 #: docs/configuration.md
 msgid "5 seconds"
-msgstr ""
+msgstr "5 秒"
 
 #: docs/configuration.md
 msgid "A health endpoint must answer soon, whatever the request timeout."
-msgstr ""
+msgstr "ヘルスチェックのエンドポイントは、リクエストのタイムアウトにかかわらず、すぐに応答しなければなりません。"
 
 #: docs/connections.md
 msgid "Connections: reconnecting, retries, pools and threads"
-msgstr ""
+msgstr "接続: 再接続、再試行、プール、スレッド"
 
 #: docs/connections.md
 msgid "What the client does about the connection, so that programs do not have to: it opens it again when it is lost, sends again what is safe to send again and nothing else, and shares a few connections among many threads. It works the same in every language. The settings are named as in Rust, as in [configuration.md](1); each language's connecting page shows them in its own code ([Rust](2), [C](3), [Java](4), [C#](5), [C++](6), [Python](7), [Go](8), [Node.js](9)). The reasons are in [decision 0014](10)."
-msgstr ""
+msgstr "プログラムが行わなくて済むように、クライアントが接続について行うことです。失われた接続を開き直し、再送しても安全なものだけを再送し、少数の接続を多くのスレッドで共有します。動作は、どの言語でも同じです。設定の名前は、[configuration.md](1) と同じく Rust のものです。各言語のコードは、その言語の接続のページにあります（[Rust](2)、[C](3)、[Java](4)、[C#](5)、[C++](6)、[Python](7)、[Go](8)、[Node.js](9)）。理由は[決定記録 0014](10)にあります。"
 
 #: docs/connections.md
 msgid "[One client, one connection](1), [A pool for several threads](2)"
-msgstr ""
+msgstr "[1 つのクライアントに 1 つの接続](1)、[複数のスレッドのためのプール](2)"
 
 #: docs/connections.md
 msgid "What happens when the server closes an idle connection"
-msgstr ""
+msgstr "サーバーが、使われていない接続を閉じると何が起こるか"
 
 #: docs/connections.md
 msgid "[A lost connection is opened again](1)"
-msgstr ""
+msgstr "[失われた接続は開き直される](1)"
 
 #: docs/connections.md
 msgid "Whether a request can be performed twice by a retry"
-msgstr ""
+msgstr "再試行によって、リクエストが 2 回実行されることがあるか"
 
 #: docs/connections.md
 msgid "[What is sent again, and what is not](1)"
-msgstr ""
+msgstr "[再送されるものと、されないもの](1)"
 
 #: docs/connections.md
 msgid "How long a call can wait"
-msgstr ""
+msgstr "呼び出しがどれだけ待つことがあるか"
 
 #: docs/connections.md
 msgid "[Timeouts](1)"
-msgstr ""
+msgstr "[タイムアウト](1)"
 
 #: docs/connections.md
 msgid "How to use it from asynchronous code"
-msgstr ""
+msgstr "非同期コードから使う方法"
 
 #: docs/connections.md
 msgid "[From asynchronous code](1)"
-msgstr ""
+msgstr "[非同期コードから](1)"
 
 #: docs/connections.md
 msgid "A client is one connection and serves one request at a time. It can be handed from one thread to another, but two threads cannot use it at once; to use the server from several threads at once, use a [pool](1). How each language holds this is in its concurrency page ([Rust](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)); in C, the caller keeps the rule."
-msgstr ""
+msgstr "クライアントは 1 つの接続で、一度に 1 つのリクエストを処理します。あるスレッドから別のスレッドに渡すことはできますが、2 つのスレッドが同時に使うことはできません。複数のスレッドから同時にサーバーを使うには、[プール](1)を使ってください。各言語がこれをどう守るかは、並行処理のページにあります（[Rust](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)）。C では、呼び出し元が規則を守ります。"
 
 #: docs/connections.md
 msgid "Everything on this page is a setting of the client, said once where the client is made and the same for every request:"
-msgstr ""
+msgstr "このページのものは、すべてクライアントの設定です。クライアントを作るところで 1 回だけ指定し、すべてのリクエストで同じになります。"
 
 #: docs/connections.md
 msgid "Whether the connection stays open between requests (`Persistent`) or one is opened and closed for each (`PerRequest`)."
-msgstr ""
+msgstr "リクエストの間も接続を開いたままにする（`Persistent`）か、リクエストごとに開いて閉じる（`PerRequest`）か。"
 
 #: docs/connections.md
 msgid "Whether, how many times and how far apart a request is sent again when the connection fails."
-msgstr ""
+msgstr "接続が失敗したときに、リクエストを再送するかどうか、何回、どのくらいの間隔で再送するか。"
 
 #: docs/connections.md
 msgid "once, at once"
-msgstr ""
+msgstr "1 回、すぐに"
 
 #: docs/connections.md
 msgid "How many connections (and so how many requests at once) the threads of the program share."
-msgstr ""
+msgstr "プログラムのスレッドが共有する接続の数（したがって、同時に送れるリクエストの数）。"
 
 #: docs/connections.md
 msgid "no pool: one client"
-msgstr ""
+msgstr "プールなし: 1 つのクライアント"
 
 #: docs/connections.md
 msgid "How long to wait for the server: each read and write, opening the connection, and a whole exchange ([timeouts](1))."
-msgstr ""
+msgstr "サーバーをどれだけ待つか: 1 回ごとの読み取りと書き込み、接続を開くこと、やり取り全体（[タイムアウト](1)）。"
 
 #: docs/connections.md
 msgid "30 seconds; opening, the same; a whole exchange, 120 seconds"
-msgstr ""
+msgstr "30 秒。接続を開くことも同じ。やり取り全体は 120 秒"
 
 #: docs/connections.md
 msgid "Persistent, or one connection per request"
-msgstr ""
+msgstr "開いたままの接続、またはリクエストごとの接続"
 
 #: docs/connections.md
 msgid "By default a client keeps its connection open: one TLS handshake serves every request. With `.connection(Connection::PerRequest)` it opens a connection for each message and closes it when the response arrives, so nothing stays open while the program is idle. That costs a handshake per request (about 2.4 ms between two machines of one cloud zone, against 120 µs for a request on an open connection: [performance](1)); it is for servers or networks that do not keep idle connections, and for programs that talk to the server rarely. The certificates are read once either way: a client makes OpenSSL's context on its first connection and keeps it."
-msgstr ""
+msgstr "デフォルトでは、クライアントは接続を開いたままにします。1 回の TLS ハンドシェイクで、すべてのリクエストを処理します。`.connection(Connection::PerRequest)` を指定すると、メッセージごとに接続を開き、レスポンスが届くと閉じるので、プログラムが何もしていない間は何も開いたままになりません。その代わり、リクエストごとにハンドシェイクが必要です（1 つのクラウドゾーンの 2 台のマシンの間で約 2.4 ms。開いている接続でのリクエストは 120 µs。[性能](1)）。使われていない接続を保持しないサーバーやネットワークと、サーバーとまれにしか通信しないプログラムのためのものです。どちらの場合も、証明書の読み取りは 1 回だけです。クライアントは、最初の接続で OpenSSL のコンテキストを作り、それを保持します。"
 
 #: docs/connections.md
 msgid "Retries work the same either way. A pool of per-request clients keeps nothing open and still limits how many requests are in flight. `Client::serve`, which answers the server's own requests, needs a persistent connection."
-msgstr ""
+msgstr "再試行の動作は、どちらでも同じです。リクエストごとに接続するクライアントのプールは、何も開いたままにせず、それでも処理中のリクエストの数を制限します。サーバー自身のリクエストに応答する `Client::serve` には、開いたままの接続が必要です。"
 
 #: docs/connections.md
 msgid "A lost connection is opened again"
-msgstr ""
+msgstr "失われた接続は開き直される"
 
 #: docs/connections.md
 msgid "A server may close a connection that stays idle, and a network may drop it. A client made by `Client::builder(...).connect()` remembers how it connected, and opens a new connection, speaking the KMIP version agreed the first time, in two cases. A client is never left unusable."
-msgstr ""
+msgstr "サーバーは、使われていない接続を閉じることがあり、ネットワークが切断することもあります。`Client::builder(...).connect()` で作ったクライアントは、どのように接続したかを覚えていて、次の 2 つの場合に、最初に合意した KMIP バージョンを使って新しい接続を開きます。クライアントが使えないまま残ることは決してありません。"
 
 #: docs/connections.md
 msgid "**The server closed the connection while it was idle.** Before it writes a request, the client looks, without waiting, at whether the connection was closed, or holds bytes nobody asked for (an answer in them could be taken for the answer to the request). If so, it opens another and sends the request there, **whatever the request is**: nothing had been sent. It is not a repetition, so it does not depend on `retry`."
-msgstr ""
+msgstr "**使われていない間に、サーバーが接続を閉じた。** クライアントは、リクエストを書き込む前に、接続が閉じられていないか、または誰も求めていないバイト（その中のレスポンスが、このリクエストのレスポンスと取り違えられる可能性があります）が残っていないかを、待たずに確認します。該当する場合は、別の接続を開き、**どんなリクエストであっても**そこで送信します。まだ何も送信していなかったためです。これは繰り返しではないので、`retry` には左右されません。"
 
 #: docs/connections.md
 msgid "**An exchange fails.** The client discards the connection, and the next request opens another. Whether the request that failed is sent again is [below](1)."
-msgstr ""
+msgstr "**やり取りが失敗した。** クライアントは接続を破棄し、次のリクエストが別の接続を開きます。失敗したリクエストが再送されるかどうかは、[下](1)にあります。"
 
 #: docs/connections.md
 msgid "**What the look cannot see**: a server that closes the connection just after it, while the request is on its way, and a network that dropped the connection without telling anyone (a firewall that forgets idle connections). The request then fails during the exchange. One that only reads is sent again; a *Create* or an *Encrypt* returns the error, because nobody can tell whether the server did it. Where that happens often, open a connection per request, or use the client more often than the idle time of the server or the firewall."
-msgstr ""
+msgstr "**この確認ではわからないもの**: 確認の直後、リクエストが送られている途中で接続を閉じるサーバーと、誰にも知らせずに接続を切断したネットワーク（使われていない接続を忘れるファイアウォール）です。その場合、リクエストはやり取りの途中で失敗します。読み取るだけのリクエストは再送されます。*Create* や *Encrypt* はエラーを返します。サーバーが実行したかどうかは、誰にもわからないためです。それが頻繁に起こる場合は、リクエストごとに接続を開くか、サーバーまたはファイアウォールのアイドル時間より短い間隔でクライアントを使ってください。"
 
 #: docs/connections.md
 msgid "A client made with `Client::over(transport, version)` was given its transport and cannot open another: it does not look at it before a request, reconnects nothing and repeats nothing. When an exchange fails in a way that leaves the connection in an unknown state (a timeout, a broken connection, an answer that could not be framed), it drops the transport, which closes it, so that a late answer is never read as the answer to the next request; every call after that fails with a connection error, without sending anything. Make a new client over a new transport then. An answer that came back whole keeps the transport, even one that cannot be read: the error says what is wrong with it, and the next request goes over the same transport. The same holds for a transport of your own in every binding (C `kmip_client_over` and `kmip_async_pool_over`, whose `close` is called then; Java and Python `Client.over` and `AsyncPool.over`; C# `Client.Over` and `AsyncPool.Over`; C++ `Client::over` and `AsyncPool::over`; Go `kmipkit.ClientOver` and `kmipkit.AsyncPoolOver`; Node.js `Client.over` and `AsyncPool.over`)."
-msgstr ""
+msgstr "`Client::over(transport, version)` で作ったクライアントは、渡されたトランスポートを使い、別のものを開くことはできません。リクエストの前に確認せず、再接続も繰り返しも行いません。やり取りの失敗で接続の状態がわからなくなった場合（タイムアウト、切れた接続、区切りを判別できなかったレスポンス）は、トランスポートを手放し、トランスポートは閉じられます。これにより、遅れて届いたレスポンスが次のリクエストのレスポンスとして読み取られることは決してありません。その後の呼び出しは、すべて、何も送信せずに接続エラーで失敗します。その場合は、新しいトランスポートで新しいクライアントを作ってください。全体が届いたレスポンスなら、読み取れないものであってもトランスポートは保持されます。エラーが何が問題かを示し、次のリクエストは同じトランスポートで送られます。どのバインディングでも、独自のトランスポートについて同じです（C の `kmip_client_over` と `kmip_async_pool_over` では、そのときに `close` が呼び出されます。Java と Python の `Client.over` と `AsyncPool.over`、C# の `Client.Over` と `AsyncPool.Over`、C++ の `Client::over` と `AsyncPool::over`、Go の `kmipkit.ClientOver` と `kmipkit.AsyncPoolOver`、Node.js の `Client.over` と `AsyncPool.over`）。"
 
 #: docs/connections.md
 msgid "Connecting to a server that is not ready"
-msgstr ""
+msgstr "準備ができていないサーバーへの接続"
 
 #: docs/connections.md
 msgid "`retry` covers the requests of a client that is connected. Connecting itself (`connect()`, and a pool when it opens a connection) tries once by default: if nothing listens yet, or the TLS handshake fails, the error is returned at once. A server that has just started may accept TCP connections before its TLS is ready, and a program started with its server, or one that connects while the server restarts, says how long to keep trying with `connect_retry`: for example five more attempts, the first after half a second and each wait twice the one before (0.5, 1, 2, 4 and 8 seconds)."
-msgstr ""
+msgstr "`retry` は、接続済みのクライアントのリクエストを対象とします。接続そのもの（`connect()` と、プールが接続を開くとき）は、デフォルトでは 1 回だけ試みます。まだ何も待ち受けていない場合や、TLS ハンドシェイクが失敗した場合は、すぐにエラーが返ります。起動したばかりのサーバーは、TLS の準備ができる前に TCP 接続を受け入れることがあります。サーバーと同時に起動するプログラムや、サーバーの再起動中に接続するプログラムは、`connect_retry` でどれだけ試み続けるかを指定します。たとえば、あと 5 回試み、最初は 0.5 秒後、その後は毎回前の 2 倍待ちます（0.5、1、2、4、8 秒）。"
 
 #: docs/connections.md
 msgid "What is tried again: a failure to open the TCP connection, a failed TLS handshake, and a connection lost while the version of KMIP is agreed. What is not: an answer of the server, a setting that cannot be used, a file that cannot be read. Each attempt is an `Event::Retrying` of the trace. A handshake refused for a certificate fails the same way every time, so a long `connect_retry` only delays that error: that is why it is not on by default. Every binding has it: `kmip_options.connect_retry` in C, `ClientOptions.connectRetry` in Java, `ClientOptions.ConnectRetry` in C#, `ClientOptions::connect_retry` in C++, `Options.connect_retry` in Python, `Options.ConnectRetry` in Go, `connectRetry` of the `Options` in Node.js."
-msgstr ""
+msgstr "再び試みるもの: TCP 接続を開くことの失敗、TLS ハンドシェイクの失敗、KMIP のバージョンの合意中に失われた接続。試みないもの: サーバーのレスポンス、使えない設定、読み取れないファイル。それぞれの試みは、トレースの `Event::Retrying` になります。証明書のために拒否されたハンドシェイクは、毎回同じように失敗するので、長い `connect_retry` はそのエラーを遅らせるだけです。デフォルトで有効でないのは、そのためです。すべてのバインディングにあります: C の `kmip_options.connect_retry`、Java の `ClientOptions.connectRetry`、C# の `ClientOptions.ConnectRetry`、C++ の `ClientOptions::connect_retry`、Python の `Options.connect_retry`、Go の `Options.ConnectRetry`、Node.js の `Options` の `connectRetry`。"
 
 #: docs/connections.md
 msgid "A client closes its connection when the program lets go of it: in Rust, when it is dropped; each other language's guide says what its `close` is."
-msgstr ""
+msgstr "クライアントは、プログラムが手放すと接続を閉じます。Rust では、ドロップされたときです。ほかの言語でその `close` が何かは、それぞれのガイドにあります。"
 
 #: docs/connections.md
 msgid "A connection the client closes (a client dropped, a connection per request, an HTTPS response that says `Connection: close`) is closed as TLS asks: the client says so first (`close_notify`), without waiting for the server's answer. A server that closes without saying so is understood all the same: it is the end of the connection, not an error of its own, whichever version of OpenSSL the program is built with."
-msgstr ""
+msgstr "クライアントが閉じる接続（ドロップされたクライアント、リクエストごとの接続、`Connection: close` と示す HTTPS レスポンス）は、TLS が求めるとおりに閉じられます。クライアントが先にそのことを伝え（`close_notify`）、サーバーの応答は待ちません。サーバーが何も伝えずに閉じた場合も、同じように理解されます。それ自体がエラーではなく、接続の終わりです。プログラムがどのバージョンの OpenSSL でビルドされていても同じです。"
 
 #: docs/connections.md
 msgid "One exception: Rust's asynchronous client, dropped, closes its socket without the TLS notice, because a drop cannot wait for a write ([Rust: closing](1)). A server sees the connection end either way."
-msgstr ""
+msgstr "例外が 1 つあります。Rust の非同期クライアントは、ドロップされると、TLS の通知なしにソケットを閉じます。ドロップの処理は、書き込みを待てないためです（[Rust: 閉じる](1)）。どちらの場合も、サーバーからは接続が終わったことがわかります。"
 
 #: docs/connections.md
 msgid "What is sent again, and what is not"
-msgstr ""
+msgstr "再送されるものと、されないもの"
 
 #: docs/connections.md
 msgid "When the connection fails or times out during an exchange, the request may or may not have reached the server. Whether the client sends it again depends on whether doing it twice could differ from doing it once:"
-msgstr ""
+msgstr "やり取りの途中で接続が失敗またはタイムアウトした場合、リクエストはサーバーに届いたかもしれず、届いていないかもしれません。クライアントが再送するかどうかは、2 回行うことが 1 回行うことと異なる結果になりうるかどうかで決まります。"
 
 #: docs/connections.md
 msgid "After a lost connection"
-msgstr ""
+msgstr "接続が失われた後"
 
 #: docs/connections.md
 msgid "*Get*, *Get Attributes*, *Get Attribute List*, *Locate*, *Check*, *Validate*, *Query*, *Discover Versions* (and a batch of only these)"
-msgstr ""
+msgstr "*Get*、*Get Attributes*、*Get Attribute List*、*Locate*、*Check*、*Validate*、*Query*、*Discover Versions*（およびこれらだけのバッチ）"
 
 #: docs/connections.md
 msgid "Sent again, as many times as `Retry` says."
-msgstr ""
+msgstr "`Retry` が指定する回数だけ再送されます。"
 
 #: docs/connections.md
 msgid "Any request, when the failure was in **opening** the connection"
-msgstr ""
+msgstr "接続を**開く**ときに失敗した、任意のリクエスト"
 
 #: docs/connections.md
 msgid "Sent again: nothing had been sent. Not after a TLS handshake that was refused, which would be refused again."
-msgstr ""
+msgstr "再送されます。まだ何も送信していなかったためです。拒否された TLS ハンドシェイクの後は再送されません。また拒否されるためです。"
 
 #: docs/connections.md
 msgid "Any request, when the server had closed the connection **before** it"
-msgstr ""
+msgstr "リクエストの**前に**サーバーが接続を閉じていた、任意のリクエスト"
 
 #: docs/connections.md
 msgid "Sent on a new connection, once, whatever `Retry` says ([above](1))."
-msgstr ""
+msgstr "`Retry` の指定にかかわらず、新しい接続で 1 回送信されます（[上](1)）。"
 
 #: docs/connections.md
 msgid "Everything else (*Create*, *Register*, *Activate*, *Destroy*, *Encrypt*, *Sign*...)"
-msgstr ""
+msgstr "ほかのすべて（*Create*、*Register*、*Activate*、*Destroy*、*Encrypt*、*Sign* など）"
 
 #: docs/connections.md
 msgid "**Not sent again.** The call returns the error."
-msgstr ""
+msgstr "**再送されません。** 呼び出しはエラーを返します。"
 
 #: docs/connections.md
 msgid "The last row is deliberate: a *Create* whose answer was lost may have made a key, and a second one would make another. The cryptographic operations change no object, but each use counts against the *Usage Limits* of the key, and one that is part of a stream cannot be repeated. The program knows what is safe; the library does not guess. After a *Create* whose answer was lost, for example, a program that gave the key a name finds out with a *Locate* of that name whether it was made."
-msgstr ""
+msgstr "最後の行は、意図したものです。レスポンスが失われた *Create* は鍵を作ったかもしれず、2 回目は別の鍵を作ることになります。暗号の操作はオブジェクトを変更しませんが、使うたびに鍵の *Usage Limits* に数えられ、ストリームの一部であるものは繰り返せません。何が安全かを知っているのはプログラムで、ライブラリは推測しません。たとえば、レスポンスが失われた *Create* の後、鍵に名前を付けていたプログラムは、その名前の *Locate* で、鍵が作られたかどうかを確認できます。"
 
 #: docs/connections.md
 msgid "Only a failed connection is ever retried, never an answer of the server."
-msgstr ""
+msgstr "再試行されるのは失敗した接続だけで、サーバーのレスポンスは決して再試行されません。"
 
 #: docs/connections.md
 msgid "The `retry` setting sets the policy; the default is one repetition, at once. The wait before each repetition doubles each time up to 30 seconds (`backoff` and `max_delay` change both). A program for which repeating some other operation is harmless says so (`also`), and the last row no longer applies to it. Each language's connecting page shows it in code."
-msgstr ""
+msgstr "`retry` の設定がこの方針を決めます。デフォルトは、すぐに 1 回だけ繰り返すことです。繰り返しの前の待ち時間は、毎回 2 倍になり、最長で 30 秒です（`backoff` と `max_delay` で両方を変更できます）。ほかの操作を繰り返しても害がないプログラムは、そのことを指定します（`also`）。その操作には、最後の行は適用されなくなります。コードは、各言語の接続のページにあります。"
 
 #: docs/connections.md
 msgid "There are three. The first two bound one wait each, not a whole call; the third bounds a whole exchange:"
-msgstr ""
+msgstr "3 つあります。最初の 2 つは、呼び出し全体ではなく、1 回ごとの待ち時間を制限します。3 つ目は、やり取り全体を制限します。"
 
 #: docs/connections.md
 msgid "Bounds"
-msgstr ""
+msgstr "制限するもの"
 
 #: docs/connections.md
 msgid "Each read and each write on the connection: writing a request, each part of reading its response (over HTTPS too). The whole TLS handshake, however its bytes are spread. Opening the connection as well, unless `connect_timeout` is set."
-msgstr ""
+msgstr "接続での 1 回ごとの読み取りと書き込み: リクエストの書き込み、レスポンスの各部分の読み取り（HTTPS でも同じ）。TLS ハンドシェイク全体。バイトがどのように分かれて届いても変わりません。`connect_timeout` を設定していない場合は、接続を開くことも含みます。"
 
 #: docs/connections.md
 msgid "30 seconds; `None` waits forever"
-msgstr ""
+msgstr "30 秒。`None` はいつまでも待つ"
 
 #: docs/connections.md
 msgid "Opening the TCP connection: each address the host resolves to is given this long. Then `timeout` applies."
-msgstr ""
+msgstr "TCP 接続を開くこと: ホストから解決された各アドレスに、この時間が与えられます。その後は `timeout` が適用されます。"
 
 #: docs/connections.md
 msgid "The `timeout`"
-msgstr ""
+msgstr "`timeout` の値"
 
 #: docs/connections.md
 msgid "One exchange in all: writing a request and reading its whole response. A server that answers a few bytes at a time keeps each read within `timeout`, and could stretch a call as long as it liked without this. Opening the connection is not part of it."
-msgstr ""
+msgstr "1 回のやり取り全体: リクエストの書き込みと、レスポンス全体の読み取り。数バイトずつ応答するサーバーは、1 回ごとの読み取りを `timeout` 以内に収めるので、これがなければ、呼び出しをいくらでも引き延ばせます。接続を開く時間は含みません。"
 
 #: docs/connections.md
 msgid "120 seconds (four times `timeout`'s default); `None`: no bound beyond `timeout`"
-msgstr ""
+msgstr "120 秒（`timeout` のデフォルトの 4 倍）。`None`: `timeout` のほかに上限なし"
 
 #: docs/connections.md
 msgid "**Which counts.** In Rust all three are settings of `ClientBuilder` and also of `TlsConfig`, and the builder's count ([Rust settings](1)). In the bindings they are one setting each: C `timeout_ms`, `connect_timeout_ms` and `exchange_timeout_ms` of `kmip_options`, Java `ClientOptions.timeout`, `connectTimeout` and `exchangeTimeout`, C# `ClientOptions.Timeout`, `ConnectTimeout` and `ExchangeTimeout`, C++ `ClientOptions::timeout`, `connect_timeout` and `exchange_timeout`, Python `Options.timeout_ms`, `connect_timeout_ms` and `exchange_timeout_ms`, Go `Options.Timeout`, `ConnectTimeout` and `ExchangeTimeout`, Node.js `timeoutMs`, `connectTimeoutMs` and `exchangeTimeoutMs`. In C and Go, 0 is the default and a negative value is no bound; in Python, `None`, and in Node.js, a field left out, is the default and a negative number no bound; in Java and C#, null (in C++, an empty `std::optional`) is the default and a negative duration no bound."
-msgstr ""
+msgstr "**どれが有効になるか。** Rust では、3 つとも `ClientBuilder` の設定で、`TlsConfig` の設定でもあり、ビルダーのものが有効になります（[Rust の設定](1)）。バインディングでは、それぞれ 1 つの設定です: C の `kmip_options` の `timeout_ms`、`connect_timeout_ms`、`exchange_timeout_ms`、Java の `ClientOptions.timeout`、`connectTimeout`、`exchangeTimeout`、C# の `ClientOptions.Timeout`、`ConnectTimeout`、`ExchangeTimeout`、C++ の `ClientOptions::timeout`、`connect_timeout`、`exchange_timeout`、Python の `Options.timeout_ms`、`connect_timeout_ms`、`exchange_timeout_ms`、Go の `Options.Timeout`、`ConnectTimeout`、`ExchangeTimeout`、Node.js の `timeoutMs`、`connectTimeoutMs`、`exchangeTimeoutMs`。C と Go では、0 がデフォルトで、負の値は上限なしです。Python では `None`、Node.js では省略したフィールドがデフォルトで、負の数は上限なしです。Java と C# では null（C++ では空の `std::optional`）がデフォルトで、負の期間は上限なしです。"
 
 #: docs/connections.md
 msgid "A request that times out, `exchange_timeout` included, is a connection failure like any other (kind `Timeout`): the connection is discarded, and the request is sent again only if [the table above](1) says so. A call can therefore take longer than one timeout: opening the connection, writing and reading are separate waits, and a repetition starts again. `pool_wait`, how long `pool.get()` waits for a free connection, is another wait, before any of these."
