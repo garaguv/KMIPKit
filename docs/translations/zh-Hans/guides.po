@@ -12787,815 +12787,815 @@ msgstr "该模块不创建、不更改、也不销毁任何内容：有这种要
 
 #: docs/pkcs11.md
 msgid "These are the ones that are [tried](1), as they are written here, with the versions of Debian 13. The module speaks to any other that uses the [functions](2) below, but nobody has checked it."
-msgstr ""
+msgstr "以下是[试过](1)的程序，写法与试用时相同，使用 Debian 13 中的版本。该模块可以与使用下列[函数](2)的其他任何程序配合，但没有人检查过。"
 
 #: docs/pkcs11.md
 msgid "Each program must see `KMIP_CONFIG` if the file is not in its home folder."
-msgstr ""
+msgstr "如果文件不在程序的主文件夹中，每个程序都必须能看到 `KMIP_CONFIG`。"
 
 #: docs/pkcs11.md
 msgid "pkcs11-tool"
-msgstr ""
+msgstr "pkcs11-tool"
 
 #: docs/pkcs11.md
 msgid "The `ID` of each key is in the list. Give that one: the tool takes the first key it finds if it has only a `--label`. It is part of OpenSC, and the way to see whether the module works before you give it to another program."
-msgstr ""
+msgstr "列表中有每个密钥的 `ID`。请给出它：如果只有 `--label`，该工具会使用找到的第一个密钥。它是 OpenSC 的一部分，在把模块交给其他程序之前，可以用它来查看模块是否工作。"
 
 #: docs/pkcs11.md
 msgid "Give `--encrypt` and `--decrypt` a file of less than 1 KiB. The tool sends a longer one in parts and, as far as we know, has a buffer of 1 KiB for the last of the result. The module gives the whole result there ([why](1)), so it answers `CKR_BUFFER_TOO_SMALL`. With OpenSC 0.26.1, a file of 1000 bytes works and one of 1500 does not."
-msgstr ""
+msgstr "传给 `--encrypt` 和 `--decrypt` 的文件要小于 1 KiB。更长的文件，该工具会分成几部分发送，而据我们所知，它为结果的最后部分准备的缓冲区是 1 KiB。模块在那里给出整个结果（[原因](1)），因此会返回 `CKR_BUFFER_TOO_SMALL`。使用 OpenSC 0.26.1 时，1000 字节的文件可以，1500 字节的不行。"
 
 #: docs/pkcs11.md
 msgid "With OpenSSL 3 and its [provider for PKCS#11](1) (`pkcs11-provider` in Debian, Ubuntu and Fedora), this file says where both are:"
-msgstr ""
+msgstr "使用 OpenSSL 3 及其 [PKCS#11 provider](1)（在 Debian、Ubuntu 和 Fedora 中为 `pkcs11-provider`）时，这个文件说明两者在哪里："
 
 #: docs/pkcs11.md
 msgid "`openssl version -m` says the directory of `pkcs11.so`. A key is then an address:"
-msgstr ""
+msgstr "`openssl version -m` 会给出 `pkcs11.so` 所在的目录。这时密钥就是一个地址："
 
 #: docs/pkcs11.md
 msgid "The module does not read `OPENSSL_CONF`: its own OpenSSL would look for the key of its connection in itself. The one [with the OpenSSL of the system](1) does read it, and so is not for this use."
-msgstr ""
+msgstr "该模块不读取 `OPENSSL_CONF`：否则它自己的 OpenSSL 会到模块自身中查找其连接的密钥。[使用系统 OpenSSL](1) 的那个会读取它，因此不适合这种用法。"
 
 #: docs/pkcs11.md
 msgid "As a provider of OpenSSL"
-msgstr ""
+msgstr "作为 OpenSSL 的 provider"
 
 #: docs/pkcs11.md
 msgid "From 1.4.0 on. OpenSSL 3 and 4 can load the module itself, with nothing between them. It is for a program that reads the key of its TLS from a file: that file has then the address of the key."
-msgstr ""
+msgstr "从 1.4.0 起。OpenSSL 3 和 4 可以直接加载该模块，中间不需要其他组件。它适用于从文件读取 TLS 密钥的程序：这时该文件中是密钥的地址。"
 
 #: docs/pkcs11.md
 msgid "**`default` goes first.** OpenSSL takes the first provider that has what it looks for, and this one only signs with keys of the KMS."
-msgstr ""
+msgstr "**`default` 要放在最前面。** OpenSSL 会采用第一个具有所需功能的 provider，而这一个只用 KMS 的密钥签名。"
 
 #: docs/pkcs11.md
 msgid "`nodejs_conf` is the name that Node.js looks for, and the others look for `openssl_conf`."
-msgstr ""
+msgstr "`nodejs_conf` 是 Node.js 查找的名称，其他程序查找 `openssl_conf`。"
 
 #: docs/pkcs11.md
 msgid "On Windows, write the path with `/`: `C:/kmipkit/kmipkit_pkcs11.dll`."
-msgstr ""
+msgstr "在 Windows 上，路径要用 `/` 书写：`C:/kmipkit/kmipkit_pkcs11.dll`。"
 
 #: docs/pkcs11.md
 msgid "On macOS, a file that a browser downloaded is not loaded until you say so: `xattr -d com.apple.quarantine libkmipkit_pkcs11.dylib`."
-msgstr ""
+msgstr "在 macOS 上，由浏览器下载的文件要经你允许才会加载：`xattr -d com.apple.quarantine libkmipkit_pkcs11.dylib`。"
 
 #: docs/pkcs11.md
 msgid "The program needs two variables, `KMIP_CONFIG` and `OPENSSL_CONF`, with the paths of the two files. The file of the key is that of [nginx](1). This makes it without `openssl`:"
-msgstr ""
+msgstr "程序需要两个变量 `KMIP_CONFIG` 和 `OPENSSL_CONF`，值为这两个文件的路径。密钥文件与 [nginx](1) 的相同。以下命令不用 `openssl` 就能生成它："
 
 #: docs/pkcs11.md
 msgid "It is for an address of up to 98 characters. The address has `token` (without it, the first slot: the server that `default` names), `object` or `id`, and `type=private`, and nothing else. It has to be of one key alone. If the KMS wants a PIN, it goes in the configuration, as `password-file`."
-msgstr ""
+msgstr "它适用于最长 98 个字符的地址。地址中有 `token`（没有时为第一个槽位：`default` 指定的服务器）、`object` 或 `id`，以及 `type=private`，没有其他内容。它必须只对应一个密钥。如果 KMS 要求 PIN，则以 `password-file` 写在配置中。"
 
 #: docs/pkcs11.md
 msgid "It has RSA keys (PKCS#1 v1.5 and PSS) and EC keys on P-256, P-384 and P-521, for signing. A hash, a padding or a salt that it does not sign with, or that a program gives in a type it does not read, is an error: nothing is signed in another way than asked."
-msgstr ""
+msgstr "它支持 RSA 密钥（PKCS#1 v1.5 和 PSS）以及 P-256、P-384 和 P-521 上的 EC 密钥，用于签名。如果哈希、填充或盐值不是它用来签名的，或程序以它不读取的类型给出，就是错误：绝不会以与要求不同的方式签名。"
 
 #: docs/pkcs11.md
 msgid "Which provider"
-msgstr ""
+msgstr "使用哪个 provider"
 
 #: docs/pkcs11.md
 msgid "The module itself"
-msgstr ""
+msgstr "该模块本身"
 
 #: docs/pkcs11.md
 msgid "[`pkcs11-provider`](1) and the module"
-msgstr ""
+msgstr "[`pkcs11-provider`](1) 加该模块"
 
 #: docs/pkcs11.md
 msgid "Python, module `ssl`"
-msgstr ""
+msgstr "Python，模块 `ssl`"
 
 #: docs/pkcs11.md
 msgid "Yes, on Linux, macOS and Windows"
-msgstr ""
+msgstr "可以，在 Linux、macOS 和 Windows 上"
 
 #: docs/pkcs11.md
 msgid "On Linux"
-msgstr ""
+msgstr "在 Linux 上"
 
 #: docs/pkcs11.md
 msgid "nginx"
-msgstr ""
+msgstr "nginx"
 
 #: docs/pkcs11.md
 msgid "The command `openssl`, with a `pkcs11:` address"
-msgstr ""
+msgstr "`openssl` 命令，使用 `pkcs11:` 地址"
 
 #: docs/pkcs11.md
 msgid ".NET (`OpenKeyFromProvider`)"
-msgstr ""
+msgstr ".NET（`OpenKeyFromProvider`）"
 
 #: docs/pkcs11.md
 msgid "The command `openssl` does not read the file with the address through the module either (`-key web.key`)."
-msgstr ""
+msgstr "`openssl` 命令也不能通过该模块读取含有地址的文件（`-key web.key`）。"
 
 #: docs/pkcs11.md
 msgid "One is enough: do not put both in the same `openssl.cnf`, since both read the same file."
-msgstr ""
+msgstr "用一个就够了：不要把两者放在同一个 `openssl.cnf` 中，因为它们读取的是同一个文件。"
 
 #: docs/pkcs11.md
 msgid "nginx takes the key of a file. The provider of OpenSSL, [either](1), reads one that has an address instead of a key. Make it once, with the configuration of [OpenSSL](2):"
-msgstr ""
+msgstr "nginx 从文件取得密钥。OpenSSL 的 provider（[两者均可](1)）可以读取含有地址而不是密钥的文件。使用 [OpenSSL](2) 的配置，只需生成一次："
 
 #: docs/pkcs11.md
 msgid "nginx must start with the two variables: with systemd, in `systemctl edit nginx`, `[Service]` and `Environment=KMIP_CONFIG=/etc/kmipkit/config.yaml OPENSSL_CONF=/etc/kmipkit/openssl.cnf`. The configuration and its certificates are read when nginx starts, as root, and the workers go on with what was read: they do not need to be able to read them. After a change, restart nginx."
-msgstr ""
+msgstr "nginx 启动时必须有这两个变量：使用 systemd 时，在 `systemctl edit nginx` 中写上 `[Service]` 和 `Environment=KMIP_CONFIG=/etc/kmipkit/config.yaml OPENSSL_CONF=/etc/kmipkit/openssl.cnf`。配置及其证书在 nginx 启动时以 root 读取，worker 继续使用已读取的内容：它们不需要能够读取这些文件。更改之后，请重启 nginx。"
 
 #: docs/pkcs11.md
 msgid "With an RSA key, TLS 1.3 signs with PSS, and so does TLS 1.2 if the client can. A server that cannot make the PSS of TLS, such as Utimaco ESKM 8.54.9 ([E29](1)), fails every such handshake. Use an EC key there. If it must be RSA, let nginx sign only as TLS 1.2 did before:"
-msgstr ""
+msgstr "使用 RSA 密钥时，TLS 1.3 用 PSS 签名，如果客户端支持，TLS 1.2 也是如此。如果服务器不能生成 TLS 所需的 PSS，例如 Utimaco ESKM 8.54.9（[E29](1)），所有这样的握手都会失败。在那里请使用 EC 密钥。如果必须用 RSA，请让 nginx 只以 TLS 1.2 以前的方式签名："
 
 #: docs/pkcs11.md
 msgid "Each handshake that is not resumed is a signature of the KMS, and the worker of nginx that asks for it waits and does nothing else meanwhile: not even for the connections it already has. If the KMS does not answer, that is up to twice the `timeout` (which is 30 seconds by default) for each handshake. Give the server of the KMS a short one:"
-msgstr ""
+msgstr "每个不是恢复的握手都是 KMS 的一次签名，而发出请求的 nginx worker 会一直等待，其间不做其他任何事：连已有的连接也不处理。如果 KMS 没有响应，每次握手最多等待 `timeout` 的两倍（默认为 30 秒）。请为 KMS 服务器设置较短的值："
 
 #: docs/pkcs11.md
 msgid "Python, Node.js and .NET"
-msgstr ""
+msgstr "Python、Node.js 和 .NET"
 
 #: docs/pkcs11.md
 msgid "The TLS of Python and Node.js is OpenSSL, on any system, and that of .NET on Linux. So they take a key of the KMS as nginx does. What each needs is in its guide: [Python](1), [Node.js](2), [.NET 9 or later](3)."
-msgstr ""
+msgstr "Python 和 Node.js 的 TLS 在任何系统上都是 OpenSSL，.NET 的 TLS 在 Linux 上也是。因此它们像 nginx 一样使用 KMS 的密钥。各自需要什么，见各自的指南：[Python](1)、[Node.js](2)、[.NET 9 或更高版本](3)。"
 
 #: docs/pkcs11.md
 msgid "SSH"
-msgstr ""
+msgstr "SSH"
 
 #: docs/pkcs11.md
 msgid "Or in `~/.ssh/config`, `PKCS11Provider /usr/local/lib/libkmipkit_pkcs11.so`. SSH takes the RSA and EC keys and offers all of them, so a server that allows few attempts may refuse before the right one: give the client a certificate of the KMS that sees only its keys."
-msgstr ""
+msgstr "或在 `~/.ssh/config` 中写上 `PKCS11Provider /usr/local/lib/libkmipkit_pkcs11.so`。SSH 会取得 RSA 和 EC 密钥并逐一尝试，因此允许尝试次数较少的服务器可能在轮到正确的密钥之前就拒绝：请给客户端一个只能看到自己密钥的 KMS 证书。"
 
 #: docs/pkcs11.md
 msgid "With the agent, which also signs files:"
-msgstr ""
+msgstr "使用 agent，它也可以为文件签名："
 
 #: docs/pkcs11.md
 msgid "If the token asks for a [PIN](1), use the agent: `ssh-add` gives the PIN before it looks for the keys. `ssh-keygen -D` finds none until it has asked for the PIN, and it asks only on a terminal or through `SSH_ASKPASS` (tried with OpenSSH 10.2). `ssh` without the agent has not been tried with such a token."
-msgstr ""
+msgstr "如果令牌要求 [PIN](1)，请使用 agent：`ssh-add` 会在查找密钥之前给出 PIN。`ssh-keygen -D` 在询问 PIN 之前找不到任何密钥，而它只在终端上或通过 `SSH_ASKPASS` 询问（用 OpenSSH 10.2 试过）。没有试过不用 agent 而用 `ssh` 访问这样的令牌。"
 
 #: docs/pkcs11.md
 msgid "SSH makes the hash itself and has it signed. A server that hashes it again cannot serve it: Utimaco ESKM 8.54.9 ([E5](1)). The module notices, and fails instead of giving a wrong signature. The programs that send the whole message, such as Java, work with such a server. PSS works on that one only for a program that asks for the longest salt, which Java does not ([E29](2))."
-msgstr ""
+msgstr "SSH 自己计算哈希，再请求对它签名。会再次计算哈希的服务器无法用于它：Utimaco ESKM 8.54.9（[E5](1)）。该模块会发现这一点并失败，而不是给出错误的签名。发送整条消息的程序（例如 Java）可以与这样的服务器配合。在该服务器上，PSS 只适用于请求最长盐值的程序，而 Java 不是这样（[E29](2)）。"
 
 #: docs/pkcs11.md
 msgid "The JDK has a provider for PKCS#11. With this file:"
-msgstr ""
+msgstr "JDK 有 PKCS#11 的 provider。使用这个文件："
 
 #: docs/pkcs11.md
 msgid "An RSA or EC key is in the `KeyStore` only if its certificate is in the KMS, and its alias there is the *Name* of the certificate. [`Token.java`](1) is a whole program: it signs with RSA (PKCS#1 v1.5 and PSS) and encrypts with AES (CBC and GCM). And `jarsigner` signs code:"
-msgstr ""
+msgstr "只有当 RSA 或 EC 密钥的证书在 KMS 中时，它才会出现在 `KeyStore` 中，其别名是证书的 *Name*。[`Token.java`](1) 是一个完整的程序：用 RSA 签名（PKCS#1 v1.5 和 PSS），用 AES 加密（CBC 和 GCM）。`jarsigner` 可以为代码签名："
 
 #: docs/pkcs11.md
 msgid "AWS KMS can use a key that stays outside AWS, through a proxy that you run. The sample proxy that AWS publishes speaks PKCS#11, and with this module the key is that of a KMIP server: [an external key store of AWS KMS](1)."
-msgstr ""
+msgstr "AWS KMS 可以通过由你运行的代理，使用留在 AWS 之外的密钥。AWS 发布的示例代理使用 PKCS#11，配合该模块，密钥就是 KMIP 服务器的密钥：[AWS KMS 的外部密钥存储](1)。"
 
 #: docs/pkcs11.md
 msgid "Functions and mechanisms"
-msgstr ""
+msgstr "函数和机制"
 
 #: docs/pkcs11.md
 msgid "PKCS#11 2.40, which programs of version 3 use too. The module exports `C_GetFunctionList` (and `OSSL_provider_init`, for [OpenSSL](1)), and the list has:"
-msgstr ""
+msgstr "PKCS#11 2.40，使用版本 3 的程序也会使用它。该模块导出 `C_GetFunctionList`（以及用于 [OpenSSL](1) 的 `OSSL_provider_init`），列表中有："
 
 #: docs/pkcs11.md
 msgid "General"
-msgstr ""
+msgstr "通用"
 
 #: docs/pkcs11.md
 msgid "Slots and tokens"
-msgstr ""
+msgstr "槽位和令牌"
 
 #: docs/pkcs11.md
 msgid "Sessions"
-msgstr ""
+msgstr "会话"
 
 #: docs/pkcs11.md
 msgid "`C_Sign*`, `C_Verify*`, `C_Encrypt*`, `C_Decrypt*`, `C_Digest*`, whole or in parts"
-msgstr ""
+msgstr "`C_Sign*`、`C_Verify*`、`C_Encrypt*`、`C_Decrypt*`、`C_Digest*`，整体或分部分"
 
 #: docs/pkcs11.md
 msgid "Random numbers"
-msgstr ""
+msgstr "随机数"
 
 #: docs/pkcs11.md
 msgid "`C_GenerateRandom`, from 1.5.0 on. `C_SeedRandom` is `CKR_RANDOM_SEED_NOT_SUPPORTED`"
-msgstr ""
+msgstr "`C_GenerateRandom`，从 1.5.0 起。`C_SeedRandom` 返回 `CKR_RANDOM_SEED_NOT_SUPPORTED`"
 
 #: docs/pkcs11.md
 msgid "Any other, `C_DigestKey` and the ones with `Recover` among them, answers `CKR_FUNCTION_NOT_SUPPORTED`. (`C_GetFunctionStatus` and `C_CancelFunction`, `CKR_FUNCTION_NOT_PARALLEL`, as the standard says.)"
-msgstr ""
+msgstr "其他任何函数，包括 `C_DigestKey` 和名称中带有 `Recover` 的函数，都返回 `CKR_FUNCTION_NOT_SUPPORTED`。（`C_GetFunctionStatus` 和 `C_CancelFunction` 按标准的规定返回 `CKR_FUNCTION_NOT_PARALLEL`。）"
 
 #: docs/pkcs11.md
 msgid "Mechanism"
-msgstr ""
+msgstr "机制"
 
 #: docs/pkcs11.md
 msgid "Sign, verify"
-msgstr ""
+msgstr "签名、验证"
 
 #: docs/pkcs11.md
 msgid "Signed in the KMS; verified in the module"
-msgstr ""
+msgstr "在 KMS 中签名；在模块中验证"
 
 #: docs/pkcs11.md
 msgid "Encrypt, decrypt"
-msgstr ""
+msgstr "加密、解密"
 
 #: docs/pkcs11.md
 msgid "Digest"
-msgstr ""
+msgstr "摘要"
 
 #: docs/pkcs11.md
 msgid "In the module"
-msgstr ""
+msgstr "在模块中"
 
 #: docs/pkcs11.md
 msgid "Any other is `CKR_MECHANISM_INVALID`. `CKM_RSA_PKCS` signs the *DigestInfo* of SHA-1, SHA-224, SHA-256, SHA-384 or SHA-512 and nothing else, since KMIP signs a hash that it knows. That is what TLS 1.2, SSH and OpenSSL give it; anything else is `CKR_DATA_INVALID`. For the same reason `CKM_ECDSA` takes only what is as long as one of those hashes (20, 28, 32, 48 or 64 bytes), and `CKM_RSA_PKCS_PSS` only the length of the hash in its parameters; another length is `CKR_DATA_LEN_RANGE`."
-msgstr ""
+msgstr "其他任何机制都返回 `CKR_MECHANISM_INVALID`。`CKM_RSA_PKCS` 只对 SHA-1、SHA-224、SHA-256、SHA-384 或 SHA-512 的 *DigestInfo* 签名，因为 KMIP 只对它认识的哈希签名。TLS 1.2、SSH 和 OpenSSL 提供的就是这个；其他任何内容都返回 `CKR_DATA_INVALID`。出于同样的原因，`CKM_ECDSA` 只接受长度与这些哈希之一相同的内容（20、28、32、48 或 64 字节），`CKM_RSA_PKCS_PSS` 只接受其参数中哈希的长度；其他长度返回 `CKR_DATA_LEN_RANGE`。"
 
 #: docs/pkcs11.md
 msgid "A key or parameters of PSS that OpenSSL refuses to verify with are an error when the operation begins, from 1.5.0 on, and the KMS is not asked: `CKR_KEY_SIZE_RANGE` or `CKR_MECHANISM_PARAM_INVALID`. What it refuses only later (a salt longer than the hash, or the hash of a *DigestInfo*) has the second code when the operation ends. Without its FIPS provider, OpenSSL refuses none of the table. With it, version 3.6.3, it refused RSA keys of less than 1024 bits and, installed with `-pedantic`, a salt longer than the hash. The provider of a distribution may refuse more: the least RSA key that `C_GetMechanismInfo` gives, 1024 or 2048 bits, is the least that the OpenSSL in use verifies."
-msgstr ""
+msgstr "从 1.5.0 起，如果 OpenSSL 拒绝用某个密钥或 PSS 参数来验证，在操作开始时就会报错，不询问 KMS：`CKR_KEY_SIZE_RANGE` 或 `CKR_MECHANISM_PARAM_INVALID`。它到后面才拒绝的内容（比哈希更长的盐值，或 *DigestInfo* 的哈希），在操作结束时返回第二个代码。没有 FIPS provider 时，OpenSSL 不会拒绝表中的任何内容。使用 3.6.3 版本的 FIPS provider 时，它拒绝了少于 1024 位的 RSA 密钥，以及在用 `-pedantic` 安装时拒绝了比哈希更长的盐值。发行版的 provider 可能拒绝得更多：`C_GetMechanismInfo` 给出的最小 RSA 密钥（1024 或 2048 位），就是正在使用的 OpenSSL 能验证的最小密钥。"
 
 #: docs/pkcs11.md
 msgid "**The random bytes of `C_GenerateRandom` are not of the KMS**: the OpenSSL that the module uses makes them, in the program's machine. KMIP has an operation for it, *RNG Retrieve*, but not every server has the operation, and it would be one more request for each IV. A program that has to use the generator of the KMS asks for it with [the library](1)."
-msgstr ""
+msgstr "**`C_GenerateRandom` 的随机字节不来自 KMS**：由该模块使用的 OpenSSL 在程序所在的机器上生成。KMIP 有用于此的操作 *RNG Retrieve*，但并非每个服务器都有该操作，而且每个 IV 都会多一个请求。必须使用 KMS 生成器的程序，请用[库](1)来请求。"
 
 #: docs/pkcs11.md
 msgid "An operation takes up to 15 MiB of data. What is encrypted or decrypted in parts is kept until the last one, and comes out then."
-msgstr ""
+msgstr "一次操作最多接受 15 MiB 的数据。分部分加密或解密的内容会一直保留到最后一部分，到那时才输出。"
 
 #: docs/pkcs11.md
 msgid "**Each signature is verified** with the public key before a program gets it. One that is not right, from a server that understood something else, is `CKR_FUNCTION_FAILED`. So is what the KMS says it encrypted with an IV that is not the one of the program. If OpenSSL cannot check a signature here, that is `CKR_FUNCTION_FAILED` too, or the code of [what it refuses](1), and the log says so: it is not a fault of the KMS."
-msgstr ""
+msgstr "**每个签名在交给程序之前，都会用公钥验证**。如果服务器有不同的理解而给出不正确的签名，会返回 `CKR_FUNCTION_FAILED`。如果 KMS 说它加密时用的 IV 不是程序的 IV，也是如此。如果 OpenSSL 无法在本机检查签名，同样返回 `CKR_FUNCTION_FAILED`，或[它所拒绝的内容](1)的代码，日志会说明这一点：这不是 KMS 的故障。"
 
 #: docs/pkcs11.md
 msgid "**No secret in a log.** `KMIPKIT_LOG=info` says what fails and why, in the standard error or in the file of `KMIPKIT_LOG_FILE` ([logs](1)). PKCS#11 has only numbers for errors, so look there first. When it starts it also says which OpenSSL it has and [whether its FIPS module is in use](2), from 1.5.0 on."
-msgstr ""
+msgstr "**日志中没有机密信息。** `KMIPKIT_LOG=info` 会说明什么失败了以及原因，写到标准错误或 `KMIPKIT_LOG_FILE` 的文件中（[日志](1)）。PKCS#11 的错误只有编号，所以请先查看日志。从 1.5.0 起，它在启动时还会说明使用的是哪个 OpenSSL，以及[是否在使用其 FIPS 模块](2)。"
 
 #: docs/pkcs11.md
 msgid "**In a program with more rights than who runs it** (setuid) the module does not start: that person wrote `KMIP_CONFIG`."
-msgstr ""
+msgstr "**在权限高于运行者的程序中**（setuid），该模块不会启动：因为 `KMIP_CONFIG` 是由运行者写的。"
 
 #: docs/pkcs11.md
 msgid "**A child of a process** starts again, with connections of its own, as PKCS#11 says. When it calls `C_Initialize`, the module erases from the child's memory the configuration that the parent had read (the client's key and the password in it) and the data of the parent's unfinished operations, but for what another thread of the parent was using at the `fork`. It does **not** erase what the parent's connections keep, if it had made any: the client's key, and the password or the PIN. To close them in the child would close them for the parent. They stay there until the child ends or runs another program (`exec`); a child that must not have them has to do one of the two."
-msgstr ""
+msgstr "**子进程**会重新开始，使用自己的连接，这是 PKCS#11 的规定。当它调用 `C_Initialize` 时，该模块会从子进程的内存中擦除父进程已读取的配置（其中的客户端密钥和密码），以及父进程未完成操作的数据，但父进程的其他线程在 `fork` 时正在使用的内容除外。它**不会**擦除父进程的连接（如果已建立）所保留的内容：客户端的密钥，以及密码或 PIN。在子进程中关闭这些连接，也会为父进程关闭它们。它们会留在那里，直到子进程结束或运行另一个程序（`exec`）；不得持有它们的子进程，必须执行这两者之一。"
 
 #: docs/pkcs11.md
 msgid "**A request that was lost** with its connection is sent once more. A signature may then count twice for a key with a *Usage Limits*."
-msgstr ""
+msgstr "**随连接一起丢失的请求**会再发送一次。因此，对于有 *Usage Limits* 的密钥，一次签名可能会计为两次。"
 
 #: docs/pkcs11.md
 msgid "**Who can read the client's key** of the configuration can use the keys the KMS gives that client. Protect it as you would the key itself, and give each program a client of its own."
-msgstr ""
+msgstr "**谁能读取**配置中**客户端的密钥，谁就能使用** KMS 给该客户端的密钥。请像保护密钥本身一样保护它，并让每个程序使用自己的客户端。"
 
 #: docs/pkcs11.md
 msgid "When something fails"
-msgstr ""
+msgstr "出现失败时"
 
 #: docs/pkcs11.md
 msgid "Look at"
-msgstr ""
+msgstr "查看"
 
 #: docs/pkcs11.md
 msgid "`CKR_GENERAL_ERROR` when it starts"
-msgstr ""
+msgstr "启动时返回 `CKR_GENERAL_ERROR`"
 
 #: docs/pkcs11.md
 msgid "The configuration: `KMIPKIT_LOG=error` says the file and the line"
-msgstr ""
+msgstr "配置：`KMIPKIT_LOG=error` 会说明文件和行"
 
 #: docs/pkcs11.md
 msgid "The connection: [`kmipkit config check`](1) with the same file"
-msgstr ""
+msgstr "连接：用同一个文件运行 [`kmipkit config check`](1)"
 
 #: docs/pkcs11.md
 msgid "No objects"
-msgstr ""
+msgstr "没有对象"
 
 #: docs/pkcs11.md
 msgid "`KMIPKIT_LOG=debug` says each one that is left out. Most often: no public key linked to the private one, a key that is not *Active*, a PIN that was not given"
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug` 会说明每个被略过的对象。最常见的原因：私钥没有链接公钥、密钥不是 *Active*、没有给出 PIN"
 
 #: docs/pkcs11.md
 msgid "The *Cryptographic Usage Mask* or the *State* of the key, or what the KMS lets that client do"
-msgstr ""
+msgstr "密钥的 *Cryptographic Usage Mask* 或 *State*，或 KMS 允许该客户端做什么"
 
 #: docs/pkcs11.md
 msgid "What OpenSSL [refuses to verify](1), its FIPS provider above all"
-msgstr ""
+msgstr "OpenSSL [拒绝验证的内容](1)，首先是它的 FIPS provider"
 
 #: docs/pkcs11.md
 msgid "The log: the answer of the KMS, or that a signature could not be checked here. A server with habits of its own may need its [profile](1)"
-msgstr ""
+msgstr "日志：KMS 的响应，或说明无法在本机检查签名。有自己习惯的服务器可能需要它的 [profile](1)"
 
 #: docs/pkcs11.md
 msgid "The program prints the errors of the provider with those of its OpenSSL, as far as it prints them:"
-msgstr ""
+msgstr "程序会把 provider 的错误与其 OpenSSL 的错误一起输出，输出到什么程度取决于程序："
 
 #: docs/pkcs11.md
 msgid "`DECODER routines::unsupported`, or `PEM lib` in Python"
-msgstr ""
+msgstr "`DECODER routines::unsupported`，在 Python 中为 `PEM lib`"
 
 #: docs/pkcs11.md
 msgid "The module was not loaded, or the file is not one with an address: `OPENSSL_CONF`, the path in it, and `nodejs_conf` for Node.js"
-msgstr ""
+msgstr "没有加载该模块，或文件不是含有地址的文件：检查 `OPENSSL_CONF`、其中的路径，对于 Node.js 还有 `nodejs_conf`"
 
 #: docs/pkcs11.md
 msgid "What follows it, if the program prints it; if not, `KMIPKIT_LOG=error` says why"
-msgstr ""
+msgstr "如果程序输出了其后的内容，请查看它；如果没有，`KMIPKIT_LOG=error` 会说明原因"
 
 #: docs/pkcs11.md
 msgid "Decryption with RSA, Ed25519, post-quantum signatures, other modes of AES, HMAC, wrapping and deriving keys, making and destroying objects, the interfaces of PKCS#11 3, and authentication for each use of a key. If a program needs one, open an [issue](1)."
-msgstr ""
+msgstr "用 RSA 解密、Ed25519、后量子签名、AES 的其他模式、HMAC、包装和派生密钥、创建和销毁对象、PKCS#11 3 的接口，以及每次使用密钥时的认证。如果有程序需要其中某一项，请提交 [issue](1)。"
 
 #: docs/pkcs11.md
 msgid "Against the fake KMIP server of the repository, which signs and encrypts: every mechanism, wrong and hostile arguments, threads and `fork`, through the functions that a program in C calls. `tests/provider.rs` makes handshakes with the module as a provider, in the Python, the Node.js and the OpenSSL that are there. `tests/programs.rs` runs the programs of this page with these configurations; one that is not installed is skipped, and says so. [`pkcs11-build.yml`](1) builds the files as they are released and tries them, on Linux with every program of this page, from the packages of Debian 13, but for Node.js, which is that of nodejs.org, and .NET 10. The one with [the OpenSSL of the system](2) is tried there too, through its functions and with `pkcs11-tool`, SSH and Java, as Debian is and with OpenSSL's FIPS provider alone."
-msgstr ""
+msgstr "针对仓库的模拟 KMIP 服务器（它能签名和加密）：每种机制、错误和恶意的参数、线程和 `fork`，都通过 C 程序调用的函数来测试。`tests/provider.rs` 把该模块作为 provider，在现有的 Python、Node.js 和 OpenSSL 中进行握手。`tests/programs.rs` 用这些配置运行本页的程序；没有安装的程序会跳过，并说明这一点。[`pkcs11-build.yml`](1) 按发布的方式构建文件并试用：在 Linux 上使用本页的每个程序，来自 Debian 13 的软件包，但 Node.js 来自 nodejs.org，.NET 为 10。[使用系统 OpenSSL](2) 的文件也在那里试用，通过其函数以及 `pkcs11-tool`、SSH 和 Java，分别在 Debian 的原有状态下和只有 OpenSSL FIPS provider 的情况下。"
 
 #: docs/pkcs11.md
 msgid "[`tests/aws-xks/run.sh`](1) runs the tests of AWS's client for [external key stores](2) through its sample proxy, in [`pkcs11.yml`](3) too."
-msgstr ""
+msgstr "[`tests/aws-xks/run.sh`](1) 通过 AWS 的示例代理，运行 AWS 客户端针对[外部密钥存储](2)的测试，在 [`pkcs11.yml`](3) 中也会运行。"
 
 #: docs/pkcs11.md
 msgid "On 2026-12-26 a module linked to the system's OpenSSL 3.5.5 was tried on Linux x86-64 against the fake server, without the FIPS provider and with that of OpenSSL 3.6.3, installed as usual and with `-pedantic`: its functions, SSH (`ssh-keygen -D`, the agent), the `KeyStore` of Java and `jarsigner` work in the three. So do its functions with OpenSSL 3.0.13, in Ubuntu 24.04."
-msgstr ""
+msgstr "2026-12-26，在 Linux x86-64 上针对模拟服务器试过一个链接到系统 OpenSSL 3.5.5 的模块，分别为没有 FIPS provider，以及使用 OpenSSL 3.6.3 的 FIPS provider（按通常方式安装和用 `-pedantic` 安装）：它的函数、SSH（`ssh-keygen -D`、agent）、Java 的 `KeyStore` 和 `jarsigner` 在三种情况下都有效。在 Ubuntu 24.04 中使用 OpenSSL 3.0.13 时，它的函数也有效。"
 
 #: docs/pkcs11.md
 msgid "On 2026-12-23 it was tried against Cosmian KMS 5.30.0: every mechanism of signing and of AES, with pairs made there and pairs registered with `register.rs`, and SSH and Java as this page says (`ssh-keygen -D`, the agent, the `KeyStore`, `jarsigner`). The same day, against Utimaco ESKM 8.54.9, over KMIP 2.1 and 3.0: what hashes the message (RSA PKCS#1 v1.5, ECDSA), AES, `ssh-keygen -D`, the `KeyStore` and `jarsigner` work; what is given a hash does not, the agent of SSH among them, nor PSS but with the longest salt."
-msgstr ""
+msgstr "2026-12-23 针对 Cosmian KMS 5.30.0 试过：每种签名机制和 AES 机制，使用在那里创建的密钥对和用 `register.rs` 注册的密钥对，以及本页所说的 SSH 和 Java（`ssh-keygen -D`、agent、`KeyStore`、`jarsigner`）。同一天针对 Utimaco ESKM 8.54.9，在 KMIP 2.1 和 3.0 上试过：由服务器对消息计算哈希的机制（RSA PKCS#1 v1.5、ECDSA）、AES、`ssh-keygen -D`、`KeyStore` 和 `jarsigner` 有效；直接给出哈希的机制无效，其中包括 SSH 的 agent；PSS 也无效，除非使用最长的盐值。"
 
 #: docs/pkcs11.md
 msgid "On 2026-12-24 the released file of 1.3.0 for `linux-x86_64` was tried against Cosmian KMS 5.30.0 with a token that asks for a PIN: `C_Login`, the agent of SSH and its signatures, `ssh-keygen -D`, `keytool -list` and AES-GCM from Java work with it. A wrong PIN could not be tried, since that server takes [any](1)."
-msgstr ""
+msgstr "2026-12-24，用 1.3.0 发布的 `linux-x86_64` 文件，针对 Cosmian KMS 5.30.0，使用要求 PIN 的令牌试过：`C_Login`、SSH 的 agent 及其签名、`ssh-keygen -D`、`keytool -list` 和 Java 的 AES-GCM 都有效。无法试用错误的 PIN，因为该服务器[任何 PIN](1) 都接受。"
 
 #: docs/pkcs11.md
 msgid "The same day and with the same file, `pkcs11-tool`, OpenSSL (`dgst`, `s_server`, and `req -x509` to make a certificate) and nginx were tried against both servers as this page says, with the packages of Debian 13 (OpenSC 0.26.1, OpenSSL 3.5, `pkcs11-provider` 1.0) and nginx 1.31.11, without a PIN:"
-msgstr ""
+msgstr "同一天，用同一个文件，按本页所说针对两台服务器试过 `pkcs11-tool`、OpenSSL（`dgst`、`s_server`，以及用来生成证书的 `req -x509`）和 nginx，使用 Debian 13 的软件包（OpenSC 0.26.1、OpenSSL 3.5、`pkcs11-provider` 1.0）和 nginx 1.31.11，没有 PIN："
 
 #: docs/pkcs11.md
 msgid "Works but for PSS, which it asks for with the salt of the size of the hash"
-msgstr ""
+msgstr "有效，但 PSS 除外，它请求的盐值与哈希等长"
 
 #: docs/pkcs11.md
 msgid "Work, RSA and EC"
-msgstr ""
+msgstr "有效，RSA 和 EC"
 
 #: docs/pkcs11.md
 msgid "TLS 1.2 and 1.3 with an EC key, in `s_server` and nginx"
-msgstr ""
+msgstr "TLS 1.2 和 1.3，使用 EC 密钥，在 `s_server` 和 nginx 中"
 
 #: docs/pkcs11.md
 msgid "Work"
-msgstr ""
+msgstr "有效"
 
 #: docs/pkcs11.md
 msgid "TLS 1.2 and 1.3 with an RSA key"
-msgstr ""
+msgstr "TLS 1.2 和 1.3，使用 RSA 密钥"
 
 #: docs/pkcs11.md
 msgid "Fail, for PSS. In nginx, TLS 1.2 with the two lines [above](1) works"
-msgstr ""
+msgstr "失败，因为 PSS。在 nginx 中，加上[上面的两行](1)后，TLS 1.2 有效"
 
 #: docs/pkcs11.md
 msgid "On ESKM the EC keys were registered, since it makes none. No PIN has been tried there, nor has any server refused one."
-msgstr ""
+msgstr "在 ESKM 上，EC 密钥是注册进去的，因为它不能创建。在那里没有试过 PIN，也没有任何服务器拒绝过 PIN。"
 
 #: docs/pkcs11.md
 msgid "On 2026-12-24 too, TLS servers in Python 3.14, Node.js 26 and .NET 10, in Debian 13, were tried against Cosmian KMS 5.30.0 with an EC key and an RSA one, in TLS 1.2 and 1.3: all work, .NET with an EC key only from 1.4.0 on. They have not been tried against ESKM."
-msgstr ""
+msgstr "同样在 2026-12-24，在 Debian 13 中，针对 Cosmian KMS 5.30.0，用 EC 密钥和 RSA 密钥，在 TLS 1.2 和 1.3 上试过 Python 3.14、Node.js 26 和 .NET 10 的 TLS 服务器：全部有效，其中 .NET 使用 EC 密钥要从 1.4.0 起。它们没有针对 ESKM 试过。"
 
 #: docs/pkcs11.md
 msgid "On 2026-12-26 the module as a [provider of OpenSSL](1) was tried against Cosmian KMS 5.30.0, on Linux: Python 3.14 and Node.js 26 make handshakes of TLS 1.2 and 1.3 with an RSA key and with keys on P-256, P-384 and P-521. Python makes them from several threads at once and in a child of the process too. This has not been tried against ESKM either."
-msgstr ""
+msgstr "2026-12-26，在 Linux 上针对 Cosmian KMS 5.30.0，试过把该模块作为 [OpenSSL 的 provider](1)：Python 3.14 和 Node.js 26 使用 RSA 密钥以及 P-256、P-384 和 P-521 上的密钥，完成了 TLS 1.2 和 1.3 的握手。Python 还同时从多个线程以及在子进程中完成握手。这也没有针对 ESKM 试过。"
 
 #: docs/pkcs11.md
 msgid "On 2026-12-27 the module with OpenSSL 4.0.4 inside, which is that of 1.5.1, was tried against the fake server on Linux x86-64: its functions and, as a provider, handshakes of TLS 1.2 and 1.3 in Python 3.14 and in OpenSSL 3.5.5, and in Node.js 26, whose OpenSSL is 3.5.9."
-msgstr ""
+msgstr "2026-12-27，在 Linux x86-64 上针对模拟服务器，试过内置 OpenSSL 4.0.4 的模块，即 1.5.1 的模块：它的函数，以及作为 provider 在 Python 3.14 和 OpenSSL 3.5.5 中、在 Node.js 26（其 OpenSSL 为 3.5.9）中进行 TLS 1.2 和 1.3 的握手。"
 
 #: docs/aws-external-key-store.md
 msgid "An external key store of AWS KMS"
-msgstr ""
+msgstr "AWS KMS 的外部密钥存储"
 
 #: docs/aws-external-key-store.md
 msgid "From 1.5.0 on. The services of AWS encrypt your data with keys of AWS KMS. With an *external key store* (AWS calls it XKS), the root key is not in AWS: it is in your KMIP server, and AWS KMS asks for each operation through a proxy that you run. If you stop answering, AWS KMS can open nothing more that was encrypted with it."
-msgstr ""
+msgstr "从 1.5.0 起。AWS 的各项服务用 AWS KMS 的密钥加密你的数据。使用*外部密钥存储*（AWS 称为 XKS）时，根密钥不在 AWS 中：它在你的 KMIP 服务器中，AWS KMS 通过由你运行的代理请求每次操作。如果你停止响应，AWS KMS 就再也打不开用它加密的任何内容。"
 
 #: docs/aws-external-key-store.md
 msgid "AWS publishes [a sample of that proxy](1), which speaks PKCS#11. With [the PKCS#11 module](2) of KMIPKit, it uses the keys of any KMIP server."
-msgstr ""
+msgstr "AWS 发布了[该代理的示例](1)，它使用 PKCS#11。配合 KMIPKit 的 [PKCS#11 模块](2)，它可以使用任何 KMIP 服务器的密钥。"
 
 #: docs/aws-external-key-store.md
 msgid "AWS KMS encrypts first with a key of its own, and then asks you to encrypt the result. So the proxy and your KMS never see your data, and AWS never sees your key."
-msgstr ""
+msgstr "AWS KMS 先用自己的密钥加密，再请求你加密其结果。因此代理和你的 KMS 从不会看到你的数据，AWS 也从不会看到你的密钥。"
 
 #: docs/aws-external-key-store.md
 msgid "If you want AWS to have a copy of a key that you made, and to depend on nobody after that, you want [BYOK](1) and not this."
-msgstr ""
+msgstr "如果你希望 AWS 拥有你所创建密钥的副本，并且此后不依赖任何人，那么你需要的是 [BYOK](1)，而不是这个。"
 
 #: docs/aws-external-key-store.md
 msgid "**A destroyed key is the data lost for ever.** Nobody can get it back, AWS included. Before you use a key, have a backup of the KMIP server that you have restored once."
-msgstr ""
+msgstr "**密钥一旦销毁，数据就永远丢失。** 没有人能恢复它，包括 AWS。在使用密钥之前，请先有 KMIP 服务器的备份，并且曾经成功恢复过一次。"
 
 #: docs/aws-external-key-store.md
 msgid "**While the proxy or the KMIP server is down, AWS cannot decrypt.** What needs the key stops with them. Your KMS becomes part of whatever you run in AWS."
-msgstr ""
+msgstr "**代理或 KMIP 服务器停机期间，AWS 无法解密。** 需要该密钥的一切都会随之停止。你的 KMS 会成为你在 AWS 中运行的所有内容的一部分。"
 
 #: docs/aws-external-key-store.md
 msgid "**The proxy is a door from outside to your key server.** Whoever has its SigV4 credential can encrypt and decrypt with the keys it lists. Put it in a machine of its own, let only AWS in, and let it reach nothing but the KMIP server."
-msgstr ""
+msgstr "**该代理是从外部通往你的密钥服务器的一扇门。** 谁拥有它的 SigV4 凭据，谁就可以用它所列的密钥加密和解密。请把它放在单独的机器上，只允许 AWS 访问，并让它只能访问 KMIP 服务器。"
 
 #: docs/aws-external-key-store.md
 msgid "**What was tried.** The proxy with AWS's [test client](1): its 49 tests pass with the test server of this repository, with Cosmian KMS 5.31.0 and with the PQCToday laboratory server (KMIP 3.0). **It was not tried with AWS itself**: the project has no account there. AWS calls its proxy a sample. Whoever runs it answers for it: read it, keep its dependencies up to date, and watch it."
-msgstr ""
+msgstr "**试过的内容。** 用 AWS 的[测试客户端](1)测试该代理：它的 49 项测试在本仓库的测试服务器、Cosmian KMS 5.31.0 和 PQCToday 实验室服务器（KMIP 3.0）上都通过。**没有在 AWS 本身上试过**：本项目在那里没有账户。AWS 把它的代理称为示例。由运行它的人对它负责：请阅读它，让其依赖保持最新，并对它进行监控。"
 
 #: docs/aws-external-key-store.md
 msgid "What AWS takes"
-msgstr ""
+msgstr "AWS 接受什么"
 
 #: docs/aws-external-key-store.md
 msgid "From [the pages of AWS](1), read on 2026-12-27."
-msgstr ""
+msgstr "来自 [AWS 的页面](1)，于 2026-12-27 查阅。"
 
 #: docs/aws-external-key-store.md
 msgid "AES of 256 bits, *Active*, that may encrypt and decrypt"
-msgstr ""
+msgstr "256 位 AES，*Active*，可以加密和解密"
 
 #: docs/aws-external-key-store.md
 msgid "Its identifier"
-msgstr ""
+msgstr "它的标识符"
 
 #: docs/aws-external-key-store.md
 msgid "Up to 128 letters, digits, `-`, `_` and `.`. It cannot be changed afterwards"
-msgstr ""
+msgstr "最多 128 个字母、数字、`-`、`_` 和 `.`。之后无法更改"
 
 #: docs/aws-external-key-store.md
 msgid "Keys of AWS"
-msgstr ""
+msgstr "AWS 的密钥"
 
 #: docs/aws-external-key-store.md
 msgid "One key of yours for each KMS key"
-msgstr ""
+msgstr "每个 KMS 密钥对应你的一个密钥"
 
 #: docs/aws-external-key-store.md
 msgid "Not available"
-msgstr ""
+msgstr "不可用"
 
 #: docs/aws-external-key-store.md
 msgid "Asymmetric keys, HMAC keys, imported material, automatic rotation, multi-Region keys"
-msgstr ""
+msgstr "非对称密钥、HMAC 密钥、导入的材料、自动轮换、多区域密钥"
 
 #: docs/aws-external-key-store.md
 msgid "250 ms for each answer. AWS recommends 35 ms or less of network there and back"
-msgstr ""
+msgstr "每次响应 250 ms。AWS 建议网络往返为 35 ms 或更短"
 
 #: docs/aws-external-key-store.md
 msgid "AWS recommends that a proxy can take up to 1800 requests a second"
-msgstr ""
+msgstr "AWS 建议代理每秒能处理最多 1800 个请求"
 
 #: docs/aws-external-key-store.md
 msgid "Set it up"
-msgstr ""
+msgstr "设置"
 
 #: docs/aws-external-key-store.md
 msgid "1. The key"
-msgstr ""
+msgstr "1. 密钥"
 
 #: docs/aws-external-key-store.md
 msgid "The proxy finds a key by its label, which is the *Name* in KMIP. AWS knows it by the same text."
-msgstr ""
+msgstr "代理按标签查找密钥，标签就是 KMIP 中的 *Name*。AWS 用同样的文本来识别它。"
 
 #: docs/aws-external-key-store.md
 msgid "**Use a name that only one key has.** If two have it, the proxy uses the one that the server gives first, and says nothing. That order may change, and what one key encrypted, the other does not decrypt. Not every server refuses a second key with the name of another."
-msgstr ""
+msgstr "**请使用只有一个密钥拥有的名称。** 如果有两个，代理会使用服务器先给出的那个，并且不作任何提示。该顺序可能会改变，而用一个密钥加密的内容，另一个无法解密。并非每台服务器都会拒绝与其他密钥同名的第二个密钥。"
 
 #: docs/aws-external-key-store.md
 msgid "**Never rotate this key in the KMIP server.** *Re-key* gives the name to the new key, and what the old one encrypted no longer opens. Turn off any automatic rotation. To change it, make another key with another name, and a new KMS key in AWS with it."
-msgstr ""
+msgstr "**绝不要在 KMIP 服务器中轮换此密钥。** *Re-key* 会把名称转给新密钥，旧密钥加密过的内容就再也打不开。请关闭任何自动轮换。要更换它，请用另一个名称创建另一个密钥，并在 AWS 中用它创建新的 KMS 密钥。"
 
 #: docs/aws-external-key-store.md
 msgid "2. The user of the KMIP server"
-msgstr ""
+msgstr "2. KMIP 服务器的用户"
 
 #: docs/aws-external-key-store.md
 msgid "Give the proxy a user, or a certificate, of its own, and only what it needs:"
-msgstr ""
+msgstr "请给代理一个专用的用户或证书，并且只给它需要的权限："
 
 #: docs/aws-external-key-store.md
 msgid "It must not have"
-msgstr ""
+msgstr "它不得有"
 
 #: docs/aws-external-key-store.md
 msgid "*Locate*, *Get Attributes*, *Encrypt*, *Decrypt*, on these keys, *Discover Versions*, and *Query* if [the check below](1) is made as this user"
-msgstr ""
+msgstr "对这些密钥的 *Locate*、*Get Attributes*、*Encrypt*、*Decrypt*；*Discover Versions*；如果以该用户进行[下面的检查](1)，还有 *Query*"
 
 #: docs/aws-external-key-store.md
 msgid "*Get*, *Export*, *Revoke*, *Destroy*, *Create*, *Re-key*, or anything on other keys"
-msgstr ""
+msgstr "*Get*、*Export*、*Revoke*、*Destroy*、*Create*、*Re-key*，或对其他密钥的任何操作"
 
 #: docs/aws-external-key-store.md
 msgid "3. The module"
-msgstr ""
+msgstr "3. 模块"
 
 #: docs/aws-external-key-store.md
 msgid "[Install it](1), and write its configuration:"
-msgstr ""
+msgstr "[安装它](1)，并编写其配置："
 
 #: docs/aws-external-key-store.md
 msgid "**The time limits.** AWS waits 250 ms, and the module 30 seconds if nothing is said. The short ones do not make an answer arrive in time: they free the proxy from a server that does not answer."
-msgstr ""
+msgstr "**时间限制。** AWS 等待 250 ms，而模块在没有指定时等待 30 秒。较短的限制不会让响应按时到达：它们让代理摆脱没有响应的服务器。"
 
 #: docs/aws-external-key-store.md
 msgid "**`pool`** is how many requests the KMIP server gets at once. The proxy works on as many as the machine has processors: the variable `TOKIO_WORKER_THREADS` of the proxy changes that. Give both about the same."
-msgstr ""
+msgstr "**`pool`** 是 KMIP 服务器同时收到的请求数量。代理同时处理的数量等于机器的处理器数量：代理的变量 `TOKIO_WORKER_THREADS` 可以更改它。请让两者大致相同。"
 
 #: docs/aws-external-key-store.md
 msgid "**`remember-labels: 5`**, from 1.6.0 on, if the KMIP server is slow for what AWS asks. The proxy looks for the key by its name in every request; with this the module asks the server for it once every five seconds, which is [half the work](1). It is not above because it has a price: for those seconds, a key that was destroyed, or whose name was given to another, is still the one that is used ([read this first](2))."
-msgstr ""
+msgstr "**`remember-labels: 5`**，从 1.6.0 起，用于 KMIP 服务器相对于 AWS 的要求过慢时。代理在每个请求中都按名称查找密钥；有了它，模块每五秒才向服务器询问一次，工作量[减半](1)。上面没有写它，是因为它有代价：在这几秒内，已销毁的密钥，或名称已转给另一个密钥的密钥，仍然是正在使用的那个（[请先阅读这里](2)）。"
 
 #: docs/aws-external-key-store.md
 msgid "4. The proxy"
-msgstr ""
+msgstr "4. 代理"
 
 #: docs/aws-external-key-store.md
 msgid "From its repository, at the commit above and with Rust installed:"
-msgstr ""
+msgstr "从它的仓库，使用上面所说的提交，并且已安装 Rust："
 
 #: docs/aws-external-key-store.md
 msgid "The repository has no `Cargo.lock`, so each build may take other versions of its dependencies. Keep the one that your first build makes, and give `--locked` from then on. [The one of our tests](1) is that of 2026-12-27."
-msgstr ""
+msgstr "该仓库没有 `Cargo.lock`，因此每次构建都可能采用不同版本的依赖。请保留第一次构建生成的文件，之后都加上 `--locked`。[我们测试所用的](1)是 2026-12-27 的。"
 
 #: docs/aws-external-key-store.md
 msgid "Its configuration is a TOML file, which the variable `XKS_PROXY_SETTINGS_TOML` names. Start from [AWS's](1), and change these:"
-msgstr ""
+msgstr "它的配置是一个 TOML 文件，由变量 `XKS_PROXY_SETTINGS_TOML` 指定。请从 [AWS 的文件](1)开始，更改以下内容："
 
 #: docs/aws-external-key-store.md
 msgid "443, or that of your load balancer"
-msgstr ""
+msgstr "443，或你的负载均衡器的端口"
 
 #: docs/aws-external-key-store.md
 msgid "A port for a health check without TLS, 80 if nothing is said. The same as `port` for not having it"
-msgstr ""
+msgstr "用于健康检查、不使用 TLS 的端口，没有指定时为 80。与 `port` 相同则表示不使用它"
 
 #: docs/aws-external-key-store.md
 msgid "The region of AWS that will call"
-msgstr ""
+msgstr "将要发出调用的 AWS 区域"
 
 #: docs/aws-external-key-store.md
 msgid "`true`, with `[tls]` `tls_cert_pem` and `tls_key_pem`"
-msgstr ""
+msgstr "`true`，并在 `[tls]` 中给出 `tls_cert_pem` 和 `tls_key_pem`"
 
 #: docs/aws-external-key-store.md
 msgid "`true`, always: it is all that tells AWS from anybody else"
-msgstr ""
+msgstr "始终为 `true`：只有它能把 AWS 与其他任何人区分开"
 
 #: docs/aws-external-key-store.md
 msgid "One, without the two examples: `uri_path_prefix`, such as `/a-long-random-text`; `sigv4_access_key_id`, 20 to 30 characters of `A-Z2-7`; `sigv4_secret_access_key`, 43 to 64 characters; `xks_key_id_set = [\"aws-root-1\"]`"
-msgstr ""
+msgstr "只保留一个，去掉两个示例：`uri_path_prefix`，例如 `/a-long-random-text`；`sigv4_access_key_id`，20 到 30 个 `A-Z2-7` 字符；`sigv4_secret_access_key`，43 到 64 个字符；`xks_key_id_set = [\"aws-root-1\"]`"
 
 #: docs/aws-external-key-store.md
 msgid "Any text, if the certificate is enough for the KMIP server. If not, see [the PIN](1)"
-msgstr ""
+msgstr "如果证书对 KMIP 服务器已经足够，可以是任何文本。否则见 [PIN](1)"
 
 #: docs/aws-external-key-store.md
 msgid "Both `false`"
-msgstr ""
+msgstr "两者都为 `false`"
 
 #: docs/aws-external-key-store.md
 msgid "`INFO`. The reason of an error is only shown with `DEBUG`"
-msgstr ""
+msgstr "`INFO`。只有使用 `DEBUG` 才会显示错误的原因"
 
 #: docs/aws-external-key-store.md
 msgid "Make the credential at random, for this only, and let only the user of the proxy read the file:"
-msgstr ""
+msgstr "请随机生成该凭据，只用于此目的，并且只允许代理的用户读取该文件："
 
 #: docs/aws-external-key-store.md
 msgid "And start it:"
-msgstr ""
+msgstr "然后启动它："
 
 #: docs/aws-external-key-store.md
 msgid "It answers `/ping` even if the module is not well configured: an error there ends the program at the first request. Do the next step before you call it done."
-msgstr ""
+msgstr "即使模块配置有误，它也会响应 `/ping`：配置错误会在第一个请求时使程序结束。请先完成下一步，再认为已经设置好。"
 
 #: docs/aws-external-key-store.md
 msgid "5. Try it without AWS"
-msgstr ""
+msgstr "5. 不使用 AWS 进行试用"
 
 #: docs/aws-external-key-store.md
 msgid "AWS's test client sends the same requests that AWS KMS sends, signed the same way. It needs `curl` 7.75 or later, `jq`, `xxd` and `uuidgen`:"
-msgstr ""
+msgstr "AWS 的测试客户端发送与 AWS KMS 相同的请求，签名方式也相同。它需要 `curl` 7.75 或更高版本、`jq`、`xxd` 和 `uuidgen`："
 
 #: docs/aws-external-key-store.md
 msgid "Read its last line: it ends with status 0 even when a test fails."
-msgstr ""
+msgstr "请阅读它的最后一行：即使有测试失败，它也以状态 0 结束。"
 
 #: docs/aws-external-key-store.md
 msgid "To try everything on one machine with nothing of yours, a script of this repository starts a KMIP server for tests, the proxy and the client, all on 127.0.0.1. It needs a clone of KMIPKit and those two of AWS:"
-msgstr ""
+msgstr "要在一台机器上试用全部内容而不涉及你的任何东西，本仓库的一个脚本会启动一台测试用的 KMIP 服务器、代理和客户端，全部在 127.0.0.1 上。它需要 KMIPKit 的一个克隆，以及 AWS 的那两个仓库："
 
 #: docs/aws-external-key-store.md
 msgid "With `KMIP_CONFIG` it uses your KMIP server instead. It makes four keys there, whose names begin with `xks-test-`, and destroys them at the end."
-msgstr ""
+msgstr "使用 `KMIP_CONFIG` 时，它改用你的 KMIP 服务器。它会在那里创建四个名称以 `xks-test-` 开头的密钥，并在最后销毁它们。"
 
 #: docs/aws-external-key-store.md
 msgid "6. With AWS"
-msgstr ""
+msgstr "6. 使用 AWS"
 
 #: docs/aws-external-key-store.md
 msgid "Not tried by us. By the pages of AWS ([requirements](1), [steps](2), read on 2026-12-27) you need:"
-msgstr ""
+msgstr "我们没有试过。根据 AWS 的页面（[要求](1)、[步骤](2)，于 2026-12-27 查阅），你需要："
 
 #: docs/aws-external-key-store.md
 msgid "a public name for the proxy, or a VPC endpoint service, which does not go through the Internet;"
-msgstr ""
+msgstr "代理的公开域名，或不经过互联网的 VPC 终端节点服务；"
 
 #: docs/aws-external-key-store.md
 msgid "a certificate for that name from [an authority that AWS takes](1). One of your own authority does not work;"
-msgstr ""
+msgstr "由 [AWS 接受的 CA](1) 为该域名签发的证书。你自己的 CA 签发的证书不行；"
 
 #: docs/aws-external-key-store.md
 msgid "port 443, with IPv4, and TLS 1.2 or 1.3;"
-msgstr ""
+msgstr "端口 443，使用 IPv4，以及 TLS 1.2 或 1.3；"
 
 #: docs/aws-external-key-store.md
 msgid "in AWS, the right to `kms:CreateCustomKeyStore`, `kms:ConnectCustomKeyStore`, `kms:DescribeCustomKeyStores` and `kms:CreateKey`."
-msgstr ""
+msgstr "在 AWS 中，有权使用 `kms:CreateCustomKeyStore`、`kms:ConnectCustomKeyStore`、`kms:DescribeCustomKeyStores` 和 `kms:CreateKey`。"
 
 #: docs/aws-external-key-store.md
 msgid "[AWS's prices](1), read the same day: 1 USD a month for each KMS key, also those of an external key store, and the requests. It lists no other charge for the store."
-msgstr ""
+msgstr "[AWS 的价格](1)，同一天查阅：每个 KMS 密钥每月 1 美元，外部密钥存储的密钥也是如此，另加请求费用。其中没有列出针对该存储的其他费用。"
 
 #: docs/aws-external-key-store.md
 msgid "Two credentials to rotate"
-msgstr ""
+msgstr "要轮换的两个凭据"
 
 #: docs/aws-external-key-store.md
 msgid "The SigV4 credential, between AWS and the proxy"
-msgstr ""
+msgstr "AWS 与代理之间的 SigV4 凭据"
 
 #: docs/aws-external-key-store.md
 msgid "The proxy knows one for each path. Add a second `[[external_key_stores]]` with another path, another credential and the same keys, restart it, and give AWS both with `update-custom-key-store`. Then remove the first. Not tried with AWS"
-msgstr ""
+msgstr "代理对每个路径只认识一个凭据。请增加第二个 `[[external_key_stores]]`，使用另一个路径、另一个凭据和相同的密钥，重启代理，再用 `update-custom-key-store` 把两者告诉 AWS。然后去掉第一个。没有在 AWS 上试过"
 
 #: docs/aws-external-key-store.md
 msgid "The certificate or the password, between the proxy and the KMIP server"
-msgstr ""
+msgstr "代理与 KMIP 服务器之间的证书或密码"
 
 #: docs/aws-external-key-store.md
 msgid "Change the files and restart the proxy: the module reads them when it starts"
-msgstr ""
+msgstr "更换文件并重启代理：模块在启动时读取它们"
 
 #: docs/aws-external-key-store.md
 msgid "A new key also needs a line in the configuration of the proxy, and a restart. To go on answering meanwhile, have two proxies behind a balancer and restart one at a time."
-msgstr ""
+msgstr "新密钥也需要在代理的配置中加一行，并重启。要在此期间继续响应，请在负载均衡器后面放两个代理，每次只重启一个。"
 
 #: docs/aws-external-key-store.md
 msgid "Watch the KMIP server apart"
-msgstr ""
+msgstr "单独监控 KMIP 服务器"
 
 #: docs/aws-external-key-store.md
 msgid "**The proxy's health check says `ACTIVE` with the KMIP server down**: it asks the module, and the module does not ask the server for that. AWS sees a healthy proxy that fails every request. Watch the server from the machine of the proxy, with its configuration:"
-msgstr ""
+msgstr "**KMIP 服务器停机时，代理的健康检查仍显示 `ACTIVE`**：它询问的是模块，而模块不会为此询问服务器。AWS 看到的是一个健康的代理，但它的每个请求都失败。请从代理所在的机器，用它的配置监控服务器："
 
 #: docs/aws-external-key-store.md
 msgid "The first ends with an error if the server does not answer. In the second, count the keys: one."
-msgstr ""
+msgstr "如果服务器没有响应，第一条命令会以错误结束。对于第二条，请数一下密钥：应为一个。"
 
 #: docs/aws-external-key-store.md
 msgid "What happens when something fails"
-msgstr ""
+msgstr "出现故障时会怎样"
 
 #: docs/aws-external-key-store.md
 msgid "Tried with the test server of this repository and `timeout: 2`:"
-msgstr ""
+msgstr "用本仓库的测试服务器和 `timeout: 2` 试过："
 
 #: docs/aws-external-key-store.md
 msgid "The proxy answers"
-msgstr ""
+msgstr "代理的响应"
 
 #: docs/aws-external-key-store.md
 msgid "The KMIP server is not there when the proxy starts"
-msgstr ""
+msgstr "代理启动时 KMIP 服务器不存在"
 
 #: docs/aws-external-key-store.md
 msgid "`InternalException` to each request"
-msgstr ""
+msgstr "对每个请求返回 `InternalException`"
 
 #: docs/aws-external-key-store.md
 msgid "Works by itself once the server is there"
-msgstr ""
+msgstr "服务器出现后会自行恢复工作"
 
 #: docs/aws-external-key-store.md
 msgid "It stops"
-msgstr ""
+msgstr "它停止"
 
 #: docs/aws-external-key-store.md
 msgid "`InternalException`, in milliseconds. With many requests at once, a few say `KeyNotFoundException`, which is not true"
-msgstr ""
+msgstr "`InternalException`，在几毫秒内。同时有很多请求时，少数会返回 `KeyNotFoundException`，而这并不属实"
 
 #: docs/aws-external-key-store.md
 msgid "Works at the first request after it is back"
-msgstr ""
+msgstr "它恢复后的第一个请求就能工作"
 
 #: docs/aws-external-key-store.md
 msgid "It takes connections and does not answer"
-msgstr ""
+msgstr "它接受连接但不响应"
 
 #: docs/aws-external-key-store.md
 msgid "`InternalException` after 4 seconds, twice the `timeout`: the module tries again once"
-msgstr ""
+msgstr "4 秒后返回 `InternalException`，即 `timeout` 的两倍：模块会再试一次"
 
 #: docs/aws-external-key-store.md
 msgid "The key is revoked"
-msgstr ""
+msgstr "密钥已吊销"
 
 #: docs/aws-external-key-store.md
 msgid "`InvalidKeyUsageException`, also to decrypt; the key's metadata still says `ENABLED`"
-msgstr ""
+msgstr "`InvalidKeyUsageException`，解密时也是如此；密钥的元数据仍显示 `ENABLED`"
 
 #: docs/aws-external-key-store.md
 msgid "A server may still let a revoked key decrypt"
-msgstr ""
+msgstr "服务器可能仍允许已吊销的密钥解密"
 
 #: docs/aws-external-key-store.md
 msgid "The key is destroyed"
-msgstr ""
+msgstr "密钥已销毁"
 
 #: docs/aws-external-key-store.md
 msgid "**The data is lost**"
-msgstr ""
+msgstr "**数据丢失**"
 
 #: docs/aws-external-key-store.md
 msgid "In the last two the health check says `ACTIVE` as well. The log of the module ([`KMIPKIT_LOG=warn`](1)) says what the KMIP server answered; that of the proxy does not."
-msgstr ""
+msgstr "在最后两种情况下，健康检查同样显示 `ACTIVE`。模块的日志（[`KMIPKIT_LOG=warn`](1)）会说明 KMIP 服务器的响应；代理的日志不会。"
 
 #: docs/aws-external-key-store.md
 msgid "How fast it was"
-msgstr ""
+msgstr "速度如何"
 
 #: docs/aws-external-key-store.md
 msgid "On one laptop, with other work on it, and with the proxy, the KMIP server and the clients all inside. **It promises nothing of yours**: the network is missing, and it may be the greater part."
-msgstr ""
+msgstr "在一台笔记本电脑上，同时还有其他工作，代理、KMIP 服务器和客户端都在其中。**它不能保证你的情况**：这里没有网络，而网络可能占大部分时间。"
 
 #: docs/aws-external-key-store.md
 msgid "With the test server of this repository, which only answers"
-msgstr ""
+msgstr "使用本仓库的测试服务器，它只作出响应"
 
 #: docs/aws-external-key-store.md
 msgid "One at a time, a hundred: typical, slowest"
-msgstr ""
+msgstr "逐个执行，一百次：典型值，最慢值"
 
 #: docs/aws-external-key-store.md
 msgid "1.3 ms, 1.7 ms"
-msgstr ""
+msgstr "1.3 ms，1.7 ms"
 
 #: docs/aws-external-key-store.md
 msgid "1.6 ms, 2.0 ms"
-msgstr ""
+msgstr "1.6 ms，2.0 ms"
 
 #: docs/aws-external-key-store.md
 msgid "20 clients at once, for four seconds"
-msgstr ""
+msgstr "20 个客户端同时执行，持续四秒"
 
 #: docs/aws-external-key-store.md
 msgid "4344 a second"
-msgstr ""
+msgstr "每秒 4344 次"
 
 #: docs/aws-external-key-store.md
 msgid "6551 a second"
-msgstr ""
+msgstr "每秒 6551 次"
 
 #: docs/aws-external-key-store.md
 msgid "So the proxy and the module are not the limit: they went beyond the 1800 requests a second that AWS recommends."
-msgstr ""
+msgstr "因此代理和模块不是瓶颈：它们超过了 AWS 建议的每秒 1800 个请求。"
 
 #: docs/aws-external-key-store.md
 msgid "**The KMIP server is.** Two others, on that same laptop and with the settings they come with, took about 20 ms for one request, and 35 at worst: far from the 250 ms of AWS. With 20 clients they gave some hundreds a second, and some answer was over the 250 ms."
-msgstr ""
+msgstr "**瓶颈是 KMIP 服务器。** 在同一台笔记本电脑上，另外两台服务器使用自带的默认设置，一个请求约需 20 ms，最差 35 ms：离 AWS 的 250 ms 还很远。使用 20 个客户端时，它们每秒处理几百个，并且有响应超过了 250 ms。"
 
 #: docs/aws-external-key-store.md
 msgid "Each request of AWS is two of KMIP: one *Locate*, to find the key by its name, and one *Encrypt* or *Decrypt*. If the server does not say how many objects it found (*Located Items*), there is one *Locate* more. An encrypt that AWS asks to be checked, as those of the 20 clients were, has one more *Decrypt*."
-msgstr ""
+msgstr "AWS 的每个请求是两个 KMIP 请求：一次 *Locate*，按名称查找密钥；以及一次 *Encrypt* 或 *Decrypt*。如果服务器没有说明找到了多少个对象（*Located Items*），会多一次 *Locate*。AWS 要求检查的加密（20 个客户端的加密就是如此）会多一次 *Decrypt*。"
 
 #: docs/aws-external-key-store.md
 msgid "With `remember-labels: 5` that *Locate* is almost gone: one in a run of 3641 requests of KMIP, where without it 2009 of 4696 were. With the test server behind a delay of 8 ms for each answer, one encrypt at a time went from 21 ms to 10, and 20 clients decrypting from 998 a second to 1948. Without the delay the difference is small: that server answers a *Locate* at once. AWS's 49 tests pass with it as well."
-msgstr ""
+msgstr "使用 `remember-labels: 5` 时，这个 *Locate* 几乎不再出现：在一次有 3641 个 KMIP 请求的运行中只有一次，而不使用它时，4696 个中有 2009 个。让测试服务器的每个响应延迟 8 ms 时，逐个加密从 21 ms 降到 10 ms，20 个客户端解密从每秒 998 次升到 1948 次。没有延迟时差别很小：该服务器会立即响应 *Locate*。AWS 的 49 项测试使用它时也能通过。"
 
 #: docs/aws-external-key-store.md
 msgid "Measure your own before you count on it, above all if many services use one key."
-msgstr ""
+msgstr "在依赖它之前，请先实测你自己的环境，尤其是有很多服务使用同一个密钥时。"
 
 #: docs/aws-external-key-store.md
 msgid "Who makes the random bytes"
-msgstr ""
+msgstr "随机字节由谁生成"
 
 #: docs/aws-external-key-store.md
 msgid "The proxy asks the module for the IV of each encryption: [the module's OpenSSL makes it](1), and not the KMIP server."
-msgstr ""
+msgstr "代理向模块请求每次加密的 IV：由[模块的 OpenSSL 生成](1)，而不是 KMIP 服务器。"
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "kmipkit-pkcs11"
