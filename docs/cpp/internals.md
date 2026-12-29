@@ -22,6 +22,7 @@ bindings ([decision 0020](../decisions/0020-the-bindings.md)):
    - `include/kmipkit/generated/types.hpp`
    - `src/generated/types.cpp`
    - `tests/types_fields.hpp`
+   - `tests/operations_fields.hpp`
    - `src/generated/c_names.cpp`
 2. **Hand-written C++20 runtime** (`include/kmipkit/*.hpp`, `src/*.cpp`,
    `src/detail/{arena,convert,state}.hpp`): RAII handles, `Secret`, typed exceptions,

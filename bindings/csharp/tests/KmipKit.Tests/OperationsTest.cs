@@ -101,10 +101,21 @@ public sealed class OperationsTest
         foreach (Line line in lines)
         {
             PropertyInfo property = TypesTest.Property(type, line.Field);
-            property.SetValue(request, Value(line, property.PropertyType));
+            object value = Value(line, property.PropertyType);
+            property.SetValue(request, value);
+            // The method of its name does the same, and gives the request.
+            if (type.GetMethod($"With{property.Name}", [property.PropertyType]) is { } with)
+            {
+                property.SetValue(request, Other(property.PropertyType, value));
+                Assert.Same(request, with.Invoke(request, [value]));
+            }
         }
         return request;
     }
+
+    /// <summary>A value that is not the one given.</summary>
+    private static object? Other(Type type, object value) =>
+        !type.IsValueType ? null : value is bool said && type == typeof(bool) ? !said : Activator.CreateInstance(type);
 
     private static object Invoke(MethodInfo method, object on, params object?[] with) =>
         method.Invoke(on, BindingFlags.DoNotWrapExceptions, null, with, CultureInfo.InvariantCulture)!;
@@ -139,7 +150,13 @@ public sealed class OperationsTest
         {
             PropertyInfo property = TypesTest.Property(type, line.Field);
             object? read = property.GetValue(response);
-            Assert.True(Show.Same(Value(line, property.PropertyType), read), $"{operation}.{line.Field}: {read}");
+            object value = Value(line, property.PropertyType);
+            Assert.True(Show.Same(value, read), $"{operation}.{line.Field}: {read}");
+            // With another value in it a response is not equal, and with the first one is again.
+            MethodInfo with = type.GetMethod($"With{property.Name}", [property.PropertyType])!;
+            object changed = with.Invoke(response, [Other(property.PropertyType, value)])!;
+            Assert.False(response.Equals(changed), $"{operation}.{line.Field}");
+            Assert.Equal(response, with.Invoke(changed, [value]));
         }
         foreach ((Line line, _) in sample.Without)
         {

@@ -1,6 +1,7 @@
 package kmipkit_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/hex"
 	"errors"
@@ -166,6 +167,62 @@ func checkResponse(t *testing.T, sample *operationSample, response kmipkit.Respo
 	}
 }
 
+// checkGetters looks at the method of each field that may not be there.
+func checkGetters(t *testing.T, made any) {
+	t.Helper()
+	value := reflect.ValueOf(made)
+	for at := range value.Elem().NumField() {
+		getter := value.MethodByName("Get" + value.Elem().Type().Field(at).Name)
+		if !getter.IsValid() {
+			continue
+		}
+		field := value.Elem().Field(at)
+		if got := getter.Call(nil)[0]; field.IsNil() && !got.IsZero() || !field.IsNil() && !got.Equal(field.Elem()) {
+			t.Errorf("%T: the getter of field %d gives %v", made, at, got)
+		}
+	}
+}
+
+// checkWiped wipes a request or a response, and looks at what may be secret.
+func checkWiped(t *testing.T, made interface{ Wipe() }) {
+	t.Helper()
+	made.Wipe()
+	var wiped func(item *kmipkit.Item) bool
+	wiped = func(item *kmipkit.Item) bool {
+		return item == nil || item.Text == "" && len(bytes.Trim(item.Bytes, "\x00")) == 0 &&
+			!slices.ContainsFunc(item.Items, func(each *kmipkit.Item) bool { return !wiped(each) })
+	}
+	var look func(name string, field reflect.Value)
+	look = func(name string, field reflect.Value) {
+		is := true
+		switch value := field.Interface().(type) {
+		case kmipkit.Secret:
+			is = len(bytes.Trim(value, "\x00")) == 0
+		case kmipkit.OperationData:
+			is = len(bytes.Trim(value.Bytes, "\x00")) == 0
+		case *kmipkit.Item:
+			is = wiped(value)
+		case []*kmipkit.Item:
+			is = wiped(&kmipkit.Item{Items: value})
+		case *kmipkit.Attributes:
+			for at := range value.Len() {
+				is = is && wiped(value.At(at))
+			}
+		case kmipkit.ResponseInfo:
+			for at := range field.NumField() {
+				look(name+"."+field.Type().Field(at).Name, field.Field(at))
+			}
+		}
+		if !is {
+			t.Errorf("%T: %s is not wiped", made, name)
+		}
+	}
+	value := reflect.ValueOf(made).Elem()
+	for at := range value.NumField() {
+		look(value.Type().Field(at).Name, value.Field(at))
+	}
+}
+
 func operationsOptions(t *testing.T, version kmipkit.Version) *kmipkit.Options {
 	t.Helper()
 	server := needServer(t)
@@ -222,12 +279,16 @@ func TestCommonOperationsInEveryForm(t *testing.T) {
 				}
 			}
 			results, err := client.SendBatch(t.Context(), batch)
+			checkGetters(t, request)
+			checkWiped(t, request.(interface{ Wipe() }))
 			if err != nil {
 				t.Errorf("%s in a batch: %v", sample.name, err)
 				continue
 			}
 			for at, answer := range answers {
 				checkResponse(t, sample, answer, results.Err(receipts[at]))
+				checkGetters(t, answer)
+				checkWiped(t, answer.(interface{ Wipe() }))
 			}
 		}
 	})

@@ -1,6 +1,7 @@
 package io.github.kmipkit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -111,12 +112,33 @@ class OperationsTest {
             Object read = part.getAccessor().invoke(response);
             assertTrue(Show.same(value(line, part.getType()), read), operation + "." + line.field() + ": " + read);
         }
+        for (TypesTest.Line line : sample.lines()) {
+            RecordComponent part = parts.get(line.field().replace("_", ""));
+            changesAlone(response, part, value(line, part.getType()));
+        }
         for (TypesTest.Line line : sample.without().keySet()) {
             Object read = parts.get(line.field().replace("_", "")).getAccessor().invoke(response);
             assertTrue(read == null || read.equals(0) || read instanceof List<?> list && list.isEmpty(),
                 operation + "." + line.field() + ": " + read);
         }
         assertEquals(List.of(Item.integer(0x540001, 7)), ((Response) response).extensions(), operation);
+    }
+
+    /** A response with another value in one field is not equal, and with the first one is again. */
+    private static void changesAlone(Object response, RecordComponent part, Object value)
+            throws ReflectiveOperationException {
+        String name = part.getName();
+        Method with = response.getClass().getMethod(
+            "with" + Character.toUpperCase(name.charAt(0)) + name.substring(1), part.getType());
+        Object other = switch (part.getType().getSimpleName()) {
+            case "int" -> 0;
+            case "long" -> 0L;
+            case "boolean" -> !(Boolean) value;
+            default -> null;
+        };
+        Object changed = with.invoke(response, other);
+        assertNotEquals(response, changed, with.toString());
+        assertEquals(response, with.invoke(changed, value), with.toString());
     }
 
     private static ClientOptions options(KmipVersion version) {

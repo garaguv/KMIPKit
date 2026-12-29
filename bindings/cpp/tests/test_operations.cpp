@@ -91,6 +91,45 @@ void fill(Request& request, const std::vector<Line>& lines) {
     KMIP_CHECK_EQ(set, lines.size());
 }
 
+/// Whether what may be secret in a field is gone.
+template <typename T>
+bool is_wiped(const T& value) {
+    if constexpr (Inside<T>::optional) {
+        return !value.has_value() || is_wiped(*value);
+    } else if constexpr (Inside<T>::list) {
+        return std::ranges::all_of(value, [](const auto& each) { return is_wiped(each); });
+    } else if constexpr (std::is_same_v<T, Secret>) {
+        return value.span().empty();
+    } else if constexpr (std::is_same_v<T, OperationData>) {
+        return is_wiped(value.bytes);
+    } else if constexpr (std::is_same_v<T, Attributes>) {
+        bool all = true;
+        for (std::size_t at = 0; at < value.size(); ++at) {
+            all = all && is_wiped(value.at(at));
+        }
+        return all;
+    } else if constexpr (std::is_same_v<T, Item>) {
+        // Its text and its bytes; a number is not taken for a secret.
+        const auto bytes = value.as_bytes();
+        const auto text = value.as_text();
+        return (!bytes || bytes->empty()) && (!text || text->empty()) &&
+            std::ranges::all_of(value.children(), [](const Item& each) { return is_wiped(each); });
+    } else {
+        return true;
+    }
+}
+
+/// Wipes a request or an answer, and looks at every field.
+template <typename T>
+void wipes(T value) {
+    value.wipe();
+    each_field(value, [](std::string_view field, const auto& left) {
+        if (!is_wiped(left)) {
+            throw AssertionFailed("not wiped: " + std::string(field));
+        }
+    });
+}
+
 /// Looks at every field of an answer.
 template <typename Response>
 void check(const Payload& sample, Response response) {
@@ -110,6 +149,10 @@ void check(const Payload& sample, Response response) {
     KMIP_CHECK_EQ(fields, sample.lines.size() + sample.without.size());
     KMIP_CHECK_EQ(response.info.extensions.size(), 1u);
     KMIP_CHECK(response.info.extensions[0] == Item::integer(static_cast<Tag>(0x540001), 7));
+    KMIP_CHECK(response.info.raw_ttlv.size() + response.info.raw_json.size() + response.info.raw_xml.size() > 0);
+    wipes(response);
+    response.wipe();
+    KMIP_CHECK(is_wiped(response.info.raw_ttlv) && is_wiped(response.info.raw_json) && is_wiped(response.info.raw_xml));
 }
 
 ClientOptions options_of(TestServer& server, Version version) {
@@ -154,6 +197,7 @@ void operations_in_every_form() {
             const auto results = batch.send();
             check(sample, results.get(one));
             check(sample, results.get(other));
+            wipes(request);
         });
     }
 }
