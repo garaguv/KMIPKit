@@ -8631,11 +8631,11 @@ msgstr "用 `os.urandom(16)` 生成一次盐值，并保留它。它不是机密
 
 #: docs/python/operations/derive-key.md
 msgid "One key for each customer, all from one master key, with HKDF. The server keeps the keys, and the program has nothing to store: the name of the customer is enough to find the key or to make it."
-msgstr ""
+msgstr "用 HKDF 由一个主密钥为每个客户得到一个密钥。密钥由服务器保存，程序不必存储任何内容：客户的名称就足以找到或创建密钥。"
 
 #: docs/python/operations/derive-key.md
 msgid "The master key needs the usage *Derive Key* and has to be Active. If the key of a customer is lost, the same call makes it again, with the same bytes."
-msgstr ""
+msgstr "主密钥需要用途 *Derive Key*，并且必须是 Active。如果某个客户的密钥丢失，同样的调用会重新创建它，字节相同。"
 
 #: docs/python/operations/create-split-key.md
 msgid "Create Split Key (Python)"
@@ -8643,19 +8643,19 @@ msgstr "Create Split Key（Python）"
 
 #: docs/python/operations/create-split-key.md
 msgid "Makes a new AES key in three parts. With XOR, all three are needed to rebuild it."
-msgstr ""
+msgstr "创建一个分为三个份额的新 AES 密钥。使用 XOR 时，重建它需要全部三个。"
 
 #: docs/python/operations/create-split-key.md
 msgid "The answer has the parts only. The whole key is not an object of the server until the parts are joined ([Join Split Key](1))."
-msgstr ""
+msgstr "响应中只有各份额。在合并份额之前，完整的密钥不是服务器的对象（[Join Split Key](1)）。"
 
 #: docs/python/operations/create-split-key.md
 msgid "Splits a key the server already has, so that any two of three people can recover it. One of them can be away, and none of them can do it alone."
-msgstr ""
+msgstr "拆分服务器已有的一个密钥，使三个人中的任意两个就能恢复它。其中一个人可以不在场，而任何一个人都不能单独完成。"
 
 #: docs/python/operations/create-split-key.md
 msgid "The algorithm and the length are those of the key that is split. The server still has that key: take it out of use when the parts have been handed out, if nobody should have it whole."
-msgstr ""
+msgstr "算法和长度就是被拆分密钥的算法和长度。服务器仍有该密钥：如果任何人都不应拥有完整的密钥，请在分发份额之后将其停用。"
 
 #: docs/python/operations/join-split-key.md
 msgid "Join Split Key (Python)"
@@ -8663,19 +8663,19 @@ msgstr "Join Split Key（Python）"
 
 #: docs/python/operations/join-split-key.md
 msgid "Rebuilds an AES key from its parts. `parts` are the identifiers that *Create Split Key* returned."
-msgstr ""
+msgstr "由各份额重建一个 AES 密钥。`parts` 是 *Create Split Key* 返回的标识符。"
 
 #: docs/python/operations/join-split-key.md
 msgid "The result is a new object, with an identifier of its own. The parts stay on the server."
-msgstr ""
+msgstr "结果是一个新对象，有自己的标识符。各份额仍留在服务器上。"
 
 #: docs/python/operations/join-split-key.md
 msgid "Recovers a seed that was split, stores it as a *Secret Data* with a name, and then destroys the parts. The order matters: the parts are destroyed only when the new object is on the server and can be found."
-msgstr ""
+msgstr "恢复一个已拆分的种子，将其存储为带名称的 *Secret Data*，然后销毁各份额。顺序很重要：只有当新对象已在服务器上并且可以找到时，才销毁份额。"
 
 #: docs/python/operations/join-split-key.md
 msgid "Keep the parts instead if the seed will be taken out of the server again after its use."
-msgstr ""
+msgstr "如果种子在使用之后会再次从服务器中取出，请改为保留各份额。"
 
 #: docs/python/operations/get.md
 msgid "Get (Python)"
@@ -8683,15 +8683,15 @@ msgstr "Get（Python）"
 
 #: docs/python/operations/get.md
 msgid "For a certificate, the bytes are in `got.object.child(Tag.CERTIFICATE_VALUE)`, as [Certify](1) shows."
-msgstr ""
+msgstr "对于证书，字节在 `got.object.child(Tag.CERTIFICATE_VALUE)` 中，如 [Certify](1) 所示。"
 
 #: docs/python/operations/get.md
 msgid "Reads the key wrapped (encrypted) by another key of the server, with AES Key Wrap. The key never crosses the network in the clear, and whoever has the wrapping key can open it. A *Sensitive* key is given only like this."
-msgstr ""
+msgstr "读取用服务器的另一个密钥以 AES Key Wrap 包装（加密）的密钥。密钥绝不会以明文形式经过网络，而拥有包装密钥的一方可以打开它。*Sensitive* 密钥只能以这种方式给出。"
 
 #: docs/python/operations/get.md
 msgid "The wrapping key needs the usage *Wrap Key* and has to be Active."
-msgstr ""
+msgstr "包装密钥需要用途 *Wrap Key*，并且必须是 Active。"
 
 #: docs/python/operations/export.md
 msgid "Export (Python)"
@@ -8699,19 +8699,19 @@ msgstr "Export（Python）"
 
 #: docs/python/operations/export.md
 msgid "Reads an object with all its attributes, and prints some of them."
-msgstr ""
+msgstr "读取一个对象及其全部属性，并输出其中一些。"
 
 #: docs/python/operations/export.md
 msgid "`exported.object` has the key in the clear. `key_bytes` reads it, as after [*Get*](1)."
-msgstr ""
+msgstr "`exported.object` 中有明文形式的密钥。`key_bytes` 可以读取它，与 [*Get*](1) 之后相同。"
 
 #: docs/python/operations/export.md
 msgid "Moves a key to another server without showing it to the program: it travels wrapped by a key that both servers have, with the same identifier in both."
-msgstr ""
+msgstr "把一个密钥转移到另一台服务器，而不让程序看到它：它在传输时由两台服务器都有的密钥包装，该密钥在两者中的标识符相同。"
 
 #: docs/python/operations/export.md
 msgid "With `KeyWrapType.AS_REGISTERED`, the target stores the key as it arrives, still wrapped."
-msgstr ""
+msgstr "使用 `KeyWrapType.AS_REGISTERED` 时，目标按到达时的样子存储密钥，仍为包装形式。"
 
 #: docs/python/operations/locate.md
 msgid "Locate (Python)"
@@ -8719,15 +8719,15 @@ msgstr "Locate（Python）"
 
 #: docs/python/operations/locate.md
 msgid "Finds the objects that have a name."
-msgstr ""
+msgstr "查找具有某个名称的对象。"
 
 #: docs/python/operations/locate.md
 msgid "Lists the Active AES keys that were created between two dates, for example to know which ones are due for a change. There may be thousands, so they are read in pages."
-msgstr ""
+msgstr "列出在两个日期之间创建的 Active AES 密钥，例如用来了解哪些到了该更换的时候。可能有数千个，因此分页读取。"
 
 #: docs/python/operations/locate.md
 msgid "It goes on until a page is empty, because a server may return fewer than it was asked for. Do not change the objects while you read the pages (revoke them, for example): those that are left move to other pages. Make a list first."
-msgstr ""
+msgstr "它会一直继续，直到某一页为空，因为服务器返回的数量可能比请求的少。读取各页期间不要更改对象（例如吊销它们）：剩下的对象会移到其他页。请先生成一个列表。"
 
 #: docs/python/operations/check.md
 msgid "Check (Python)"
@@ -8735,15 +8735,15 @@ msgstr "Check（Python）"
 
 #: docs/python/operations/check.md
 msgid "Asks whether a key may encrypt, without encrypting anything."
-msgstr ""
+msgstr "询问某个密钥能否加密，而不加密任何内容。"
 
 #: docs/python/operations/check.md
 msgid "What *Check* was made for: find a key by its name, check it and read it, in one message. Each request works on the object of the one before (`Id.placeholder()`). The batch stops at the first failure, so a key that may not be used is not sent: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
-msgstr ""
+msgstr "这是 *Check* 的设计用途：在一条消息中按名称查找密钥、检查它并读取它。每个请求都处理前一个请求的对象（`Id.placeholder()`）。批处理在第一次失败时停止，因此不会发送不可使用的密钥：Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9 和 PQCToday KMIP 0.17.0 会拒绝 *Check*。对于不允许的用途，KMIP 还有另一种响应：结果为成功，带有不允许的值而没有标识符，之后 *Get* 就没有可以读取的对象：请在使用密钥之前查看 *Check* 的响应。"
 
 #: docs/python/operations/check.md
 msgid "The last line raises an error if the server did not return the key: `NotPerformed`, if it stopped before it."
-msgstr ""
+msgstr "如果服务器没有返回密钥，最后一行会引发错误：如果在它之前就已停止，则为 `NotPerformed`。"
 
 #: docs/python/operations/activate.md
 msgid "Activate (Python)"
@@ -8751,15 +8751,15 @@ msgstr "Activate（Python）"
 
 #: docs/python/operations/activate.md
 msgid "Makes a new key usable."
-msgstr ""
+msgstr "使新密钥可以使用。"
 
 #: docs/python/operations/activate.md
 msgid "Creates a key and activates it in one message instead of two. `Id.placeholder()` is the object of the request before, whose identifier the program does not know yet. Each request of the batch has its own result."
-msgstr ""
+msgstr "用一条消息而不是两条来创建并激活一个密钥。`Id.placeholder()` 就是前一个请求的对象，程序还不知道它的标识符。批处理中的每个请求都有自己的结果。"
 
 #: docs/python/operations/activate.md
 msgid "Another way, without a batch, is to give the *Activation Date* when the key is made ([Create](1))."
-msgstr ""
+msgstr "不使用批处理的另一种方式，是在创建密钥时给出 *Activation Date*（[Create](1)）。"
 
 #: docs/python/operations/revoke.md
 msgid "Revoke (Python)"
@@ -8767,19 +8767,19 @@ msgstr "Revoke（Python）"
 
 #: docs/python/operations/revoke.md
 msgid "Takes out of use a key that is no longer needed, and says why."
-msgstr ""
+msgstr "停用一个不再需要的密钥，并说明原因。"
 
 #: docs/python/operations/revoke.md
 msgid "In KMIP 3.0 use [*Deactivate*](1) for this: there, *Revoke* says that the key is compromised, whatever the reason."
-msgstr ""
+msgstr "在 KMIP 3.0 中，请改用 [*Deactivate*](1)：在那里，无论原因是什么，*Revoke* 都表示密钥已泄露。"
 
 #: docs/python/operations/revoke.md
 msgid "A laptop with a copy of the key was stolen. The request says since when the key is not to be trusted (*Compromise Occurrence Date*), so that what was protected after that moment can be looked at again."
-msgstr ""
+msgstr "一台存有密钥副本的笔记本电脑被盗。请求说明从何时起不得再信任该密钥（*Compromise Occurrence Date*），这样就可以重新检查在那之后保护的内容。"
 
 #: docs/python/operations/revoke.md
 msgid "The *Compromise Occurrence Date* goes only with a reason that is a compromise."
-msgstr ""
+msgstr "*Compromise Occurrence Date* 只能与表示泄露的原因一起使用。"
 
 #: docs/python/operations/deactivate.md
 msgid "Deactivate (Python)"
@@ -8787,11 +8787,11 @@ msgstr "Deactivate（Python）"
 
 #: docs/python/operations/deactivate.md
 msgid "Ends the use of a key that is not compromised."
-msgstr ""
+msgstr "结束使用一个没有泄露的密钥。"
 
 #: docs/python/operations/deactivate.md
 msgid "Says why the key is taken out of use, and checks the result. The message stays with the key, for whoever asks later."
-msgstr ""
+msgstr "说明为什么停用密钥，并检查结果。该消息与密钥一起保存，供以后询问的人参考。"
 
 #: docs/python/operations/destroy.md
 msgid "Destroy (Python)"
@@ -8799,15 +8799,15 @@ msgstr "Destroy（Python）"
 
 #: docs/python/operations/destroy.md
 msgid "Destroys a key that is already out of use (Deactivated)."
-msgstr ""
+msgstr "销毁一个已经停用（Deactivated）的密钥。"
 
 #: docs/python/operations/destroy.md
 msgid "Destroys the two keys of a pair, whatever their state. `client.retire` is not an operation of KMIP: it reads the *State*, takes the key out of use if it is Active (*Revoke*, or *Deactivate* in KMIP 3.0) and sends *Destroy*."
-msgstr ""
+msgstr "销毁密钥对的两个密钥，无论其状态如何。`client.retire` 不是 KMIP 的操作：它读取 *State*，如果密钥是 Active 则将其停用（*Revoke*，在 KMIP 3.0 中为 *Deactivate*），然后发送 *Destroy*。"
 
 #: docs/python/operations/destroy.md
 msgid "It sends up to three messages. If one fails, what was done before it stays done, and calling it again goes on from there. If the program knows the state, `state=State.ACTIVE` saves the first message."
-msgstr ""
+msgstr "它最多发送三条消息。如果其中一条失败，之前完成的部分保持完成，再次调用会从那里继续。如果程序知道状态，`state=State.ACTIVE` 可以省去第一条消息。"
 
 #: docs/python/operations/obliterate.md
 msgid "Obliterate (Python)"
@@ -8815,11 +8815,11 @@ msgstr "Obliterate（Python）"
 
 #: docs/python/operations/obliterate.md
 msgid "Removes everything the server still keeps of an object that was destroyed: its attributes too."
-msgstr ""
+msgstr "移除服务器仍保存的关于已销毁对象的一切：包括它的属性。"
 
 #: docs/python/operations/obliterate.md
 msgid "Removes the data of a customer for good: the key is destroyed, then obliterated, and then the server is asked for it, to be sure that it is not known any more."
-msgstr ""
+msgstr "彻底移除一个客户的数据：先销毁密钥，然后彻底清除，再向服务器查询它，以确认服务器已不再知道它。"
 
 #: docs/python/operations/archive.md
 msgid "Archive (Python)"
@@ -8827,11 +8827,11 @@ msgstr "Archive（Python）"
 
 #: docs/python/operations/archive.md
 msgid "Moves to the archive a key that is seldom needed."
-msgstr ""
+msgstr "把很少需要的密钥移到归档中。"
 
 #: docs/python/operations/archive.md
 msgid "Lists what is in the archive. *Locate* looks only at the objects that are on line unless the request says otherwise, with *Storage Status Mask*."
-msgstr ""
+msgstr "列出归档中的内容。除非请求用 *Storage Status Mask* 另行说明，否则 *Locate* 只查找在线的对象。"
 
 #: docs/python/operations/recover.md
 msgid "Recover (Python)"
@@ -8839,11 +8839,11 @@ msgstr "Recover（Python）"
 
 #: docs/python/operations/recover.md
 msgid "Brings a key back from the archive and then reads it."
-msgstr ""
+msgstr "从归档中取回一个密钥，然后读取它。"
 
 #: docs/python/operations/recover.md
 msgid "If the server has no asynchronous operations, give this call a longer limit of its own: `Call(exchange_timeout_ms=...)` ([call](1)). Each read still waits `timeout_ms` of `Options` at most ([timeouts](2))."
-msgstr ""
+msgstr "如果服务器没有异步操作，请给该调用一个更长的专用限制：`Call(exchange_timeout_ms=...)`（[调用](1)）。每次读取仍最多等待 `Options` 的 `timeout_ms`（[超时](2)）。"
 
 #: docs/python/operations/re-key.md
 msgid "Re-key (Python)"
@@ -8851,19 +8851,19 @@ msgstr "Re-key（Python）"
 
 #: docs/python/operations/re-key.md
 msgid "Replaces a key with a new one that has the same attributes."
-msgstr ""
+msgstr "用具有相同属性的新密钥替换一个密钥。"
 
 #: docs/python/operations/re-key.md
 msgid "The *Name* moves to the new key, so a program that finds the key by its name gets the new one. Keep the old key to decrypt what it encrypted."
-msgstr ""
+msgstr "*Name* 会转到新密钥，因此按名称查找密钥的程序得到的是新的。请保留旧密钥，用来解密它加密过的内容。"
 
 #: docs/python/operations/re-key.md
 msgid "Prepares the change of a key one week before. With *Offset*, the new key becomes Active by itself after that time, and the program follows the *Link* of the old key to find its replacement."
-msgstr ""
+msgstr "提前一周准备更换密钥。使用 *Offset* 时，过了该时间后新密钥自行成为 Active，程序通过旧密钥的 *Link* 找到替换它的密钥。"
 
 #: docs/python/operations/re-key.md
 msgid "*Offset* counts from the moment the new key is made (its *Initial Date*). Until the week passes the new key is Pre-Active, and the old one is the one to encrypt with. Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the *Offset* passes."
-msgstr ""
+msgstr "*Offset* 从创建新密钥的时刻（它的 *Initial Date*）开始计算。在这一周过去之前，新密钥是 Pre-Active，应使用旧密钥加密。有些服务器在 Re-key 之后会让旧密钥成为 Deactivated，使用 *Offset* 时也是如此（Cosmian KMS 5.30.0 就是这样）：在这些服务器上，在 *Offset* 过去之前没有任何密钥是 Active。"
 
 #: docs/python/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (Python)"
@@ -8871,15 +8871,15 @@ msgstr "Re-key Key Pair（Python）"
 
 #: docs/python/operations/re-key-key-pair.md
 msgid "Replaces a pair with a new one that has the same attributes. The request names the private key only."
-msgstr ""
+msgstr "用具有相同属性的新密钥对替换一个密钥对。请求只指明私钥。"
 
 #: docs/python/operations/re-key-key-pair.md
 msgid "Replaces a pair with a longer one and asks for the certificate of the new public key, because the old certificate is for the old key."
-msgstr ""
+msgstr "用更长的密钥对替换一个密钥对，并为新公钥申请证书，因为旧证书对应的是旧密钥。"
 
 #: docs/python/operations/re-key-key-pair.md
 msgid "If the old pair was Active and its dates were copied, the new one may be Active already; a server can then refuse `activate`. Read the *State* first if you do not know which one it is."
-msgstr ""
+msgstr "如果旧密钥对是 Active 并且其日期被照搬，新的可能已经是 Active；这时服务器可能会拒绝 `activate`。如果不知道是哪种情况，请先读取 *State*。"
 
 #: docs/python/operations/obtain-lease.md
 msgid "Obtain Lease (Python)"
@@ -8887,15 +8887,15 @@ msgstr "Obtain Lease（Python）"
 
 #: docs/python/operations/obtain-lease.md
 msgid "Asks how long the program may go on using a key it has read."
-msgstr ""
+msgstr "询问程序可以继续使用已读取的密钥多久。"
 
 #: docs/python/operations/obtain-lease.md
 msgid "A copy of the key in memory that respects the lease. While the lease lasts, nothing is sent. When it ends, the program asks for another, and reads the key again only if it changed in the meantime."
-msgstr ""
+msgstr "内存中遵守租约的密钥副本。租约有效期间，不发送任何内容。租约结束时，程序请求另一个，只有当密钥在此期间已改变时才再次读取。"
 
 #: docs/python/operations/obtain-lease.md
 msgid "If the server refuses the lease, the error goes out of `material` and the old copy is not used, which is what a lease is for."
-msgstr ""
+msgstr "如果服务器拒绝租约，错误会从 `material` 抛出，旧副本不会使用，而这正是租约的用意。"
 
 #: docs/python/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (Python)"
@@ -8903,19 +8903,19 @@ msgstr "Get Usage Allocation（Python）"
 
 #: docs/python/operations/get-usage-allocation.md
 msgid "Reserves 1000 units of the use that the key has left."
-msgstr ""
+msgstr "预留密钥剩余用量中的 1000 个单位。"
 
 #: docs/python/operations/get-usage-allocation.md
 msgid "The unit (objects or bytes) is the one in the *Usage Limits* of the key."
-msgstr ""
+msgstr "单位（对象或字节）就是密钥的 *Usage Limits* 中的单位。"
 
 #: docs/python/operations/get-usage-allocation.md
 msgid "A key that may protect 10 000 files, and a program that encrypts them itself. It reserves the use in blocks, so that it does not ask the server for each file, and it stops when nothing is left."
-msgstr ""
+msgstr "一个可以保护 10 000 个文件的密钥，以及一个自行加密这些文件的程序。它分块预留用量，这样不必为每个文件询问服务器，并在没有剩余时停止。"
 
 #: docs/python/operations/get-usage-allocation.md
 msgid "What was reserved and not used is lost if the program stops. A smaller block loses less and asks more often."
-msgstr ""
+msgstr "如果程序停止，已预留而没有使用的部分会丢失。块越小，丢失越少，询问也越频繁。"
 
 #: docs/python/operations/get-attributes.md
 msgid "Get Attributes (Python)"
@@ -8923,15 +8923,15 @@ msgstr "Get Attributes（Python）"
 
 #: docs/python/operations/get-attributes.md
 msgid "Reads some attributes of a key, each by its tag."
-msgstr ""
+msgstr "读取密钥的某些属性，各按其标签。"
 
 #: docs/python/operations/get-attributes.md
 msgid "An attribute that the object does not have is absent from the answer: `get` returns `None`. `client.get_attributes` takes tags and items; a `GetAttributesRequest` made by the program takes items only (*Attribute Reference*, as in the advanced example)."
-msgstr ""
+msgstr "对象没有的属性不会出现在响应中：`get` 返回 `None`。`client.get_attributes` 接受标签和条目；由程序创建的 `GetAttributesRequest` 只接受条目（*Attribute Reference*，如进阶示例所示）。"
 
 #: docs/python/operations/get-attributes.md
 msgid "Reads all of them, for an inventory, and then one attribute of your own (a vendor attribute), which is asked for by its vendor and its name."
-msgstr ""
+msgstr "读取全部属性，用于清单，然后读取你自己的一个属性（厂商属性），它按厂商和名称来请求。"
 
 #: docs/python/operations/get-attribute-list.md
 msgid "Get Attribute List (Python)"
@@ -8939,11 +8939,11 @@ msgstr "Get Attribute List（Python）"
 
 #: docs/python/operations/get-attribute-list.md
 msgid "Prints which attributes a key has, without their values."
-msgstr ""
+msgstr "输出一个密钥有哪些属性，不包括其值。"
 
 #: docs/python/operations/get-attribute-list.md
 msgid "Gives a contact to the keys that have none, and does not touch those that have one. The list is enough to decide: the values are not read."
-msgstr ""
+msgstr "为没有联系人的密钥设置联系人，不改动已有联系人的密钥。有列表就足以判断：不读取值。"
 
 #: docs/python/operations/add-attribute.md
 msgid "Add Attribute (Python)"
@@ -8951,15 +8951,15 @@ msgstr "Add Attribute（Python）"
 
 #: docs/python/operations/add-attribute.md
 msgid "Gives a key a second name. The first one stays."
-msgstr ""
+msgstr "为密钥设置第二个名称。第一个会保留。"
 
 #: docs/python/operations/add-attribute.md
 msgid "Adds an attribute of your own, that KMIP does not define: to which cost center the key belongs. It has a vendor (your organization), a name and a value, and *Locate* can find keys by it."
-msgstr ""
+msgstr "增加你自己的、KMIP 没有定义的一个属性：密钥属于哪个成本中心。它有厂商名（你的组织）、名称和值，*Locate* 可以用它查找密钥。"
 
 #: docs/python/operations/add-attribute.md
 msgid "Use the same vendor and the same spelling in every program: they are what tells one attribute from another."
-msgstr ""
+msgstr "请在每个程序中使用相同的厂商名和相同的拼写：属性之间就是靠它们来区分的。"
 
 #: docs/python/operations/set-attribute.md
 msgid "Set Attribute (Python)"
@@ -8967,15 +8967,15 @@ msgstr "Set Attribute（Python）"
 
 #: docs/python/operations/set-attribute.md
 msgid "Writes who to ask about a key. It does not matter whether the attribute had a value before."
-msgstr ""
+msgstr "写明关于某个密钥应该询问谁。该属性之前有没有值都没有关系。"
 
 #: docs/python/operations/set-attribute.md
 msgid "Makes an Active key expire in a year: it stops encrypting a month before (*Protect Stop Date*), and is Deactivated on the last day. The server changes the state by itself when the date comes."
-msgstr ""
+msgstr "使一个 Active 的密钥在一年后到期：它在到期前一个月停止加密（*Protect Stop Date*），并在最后一天成为 Deactivated。到了日期，服务器会自行改变状态。"
 
 #: docs/python/operations/set-attribute.md
 msgid "Make the new key before that day: [Re-key](1)."
-msgstr ""
+msgstr "请在那一天之前创建新密钥：[Re-key](1)。"
 
 #: docs/python/operations/modify-attribute.md
 msgid "Modify Attribute (Python)"
@@ -8983,19 +8983,19 @@ msgstr "Modify Attribute（Python）"
 
 #: docs/python/operations/modify-attribute.md
 msgid "Changes the contact of a key, which has one value."
-msgstr ""
+msgstr "更改密钥的联系人，它只有一个值。"
 
 #: docs/python/operations/modify-attribute.md
 msgid "The attribute has to exist. To write it whether it exists or not, use [*Set Attribute*](1)."
-msgstr ""
+msgstr "该属性必须已存在。无论它是否存在都要写入时，请使用 [*Set Attribute*](1)。"
 
 #: docs/python/operations/modify-attribute.md
 msgid "Renames a key that has several names. The request says which of the names is replaced, and the others stay."
-msgstr ""
+msgstr "重命名一个有多个名称的密钥。请求说明替换其中哪个名称，其他的保留。"
 
 #: docs/python/operations/modify-attribute.md
 msgid "If another program renamed the key first, nothing is changed and the function returns `False`."
-msgstr ""
+msgstr "如果另一个程序先重命名了密钥，则不更改任何内容，函数返回 `False`。"
 
 #: docs/python/operations/delete-attribute.md
 msgid "Delete Attribute (Python)"
@@ -9003,15 +9003,15 @@ msgstr "Delete Attribute（Python）"
 
 #: docs/python/operations/delete-attribute.md
 msgid "Removes the contact of a key. The attribute is named by its tag."
-msgstr ""
+msgstr "移除密钥的联系人。属性用标签来指明。"
 
 #: docs/python/operations/delete-attribute.md
 msgid "For an attribute with several values, this removes all of them. `client.delete_attribute` takes a tag or an item; a `DeleteAttributeRequest` made by the program takes an item only (*Attribute Reference*)."
-msgstr ""
+msgstr "对于有多个值的属性，这会移除全部的值。`client.delete_attribute` 接受标签或条目；由程序创建的 `DeleteAttributeRequest` 只接受条目（*Attribute Reference*）。"
 
 #: docs/python/operations/delete-attribute.md
 msgid "Removes one of the names of a key and keeps the others. `None` is in the place of the tag, because the value already says which attribute it is."
-msgstr ""
+msgstr "移除密钥的一个名称并保留其他的。标签的位置上是 `None`，因为值已经说明了是哪个属性。"
 
 #: docs/python/operations/adjust-attribute.md
 msgid "Adjust Attribute (Python)"
@@ -9019,15 +9019,15 @@ msgstr "Adjust Attribute（Python）"
 
 #: docs/python/operations/adjust-attribute.md
 msgid "The server does the sum, so two programs that do this at the same time do not undo each other's change. Without `adjustment_value` it adds one."
-msgstr ""
+msgstr "由服务器进行计算，因此两个程序同时这样做时，不会抵消彼此的更改。没有 `adjustment_value` 时加一。"
 
 #: docs/python/operations/adjust-attribute.md
 msgid "Changes a *Boolean* to its opposite: the key could leave the server, and now it cannot. The answer does not have the new value, so it is read after."
-msgstr ""
+msgstr "把一个 *Boolean* 改为相反的值：密钥原来可以离开服务器，现在不能了。响应中没有新值，因此之后再读取它。"
 
 #: docs/python/operations/adjust-attribute.md
 msgid "When the program knows the value it wants, [*Set Attribute*](1) says it better: doing it twice gives the same result."
-msgstr ""
+msgstr "当程序知道自己想要的值时，用 [*Set Attribute*](1) 表达更好：执行两次得到的结果相同。"
 
 #: docs/python/operations/encrypt.md
 msgid "Encrypt (Python)"
@@ -9035,15 +9035,15 @@ msgstr "Encrypt（Python）"
 
 #: docs/python/operations/encrypt.md
 msgid "Encrypts with AES-GCM. The server makes the IV, and the answer has the three things to keep."
-msgstr ""
+msgstr "用 AES-GCM 加密。IV 由服务器生成，响应中有需要保存的三项内容。"
 
 #: docs/python/operations/encrypt.md
 msgid "Encrypts a large file in parts, so that it is never whole in memory. The first request says how to encrypt, each answer gives the *Correlation Value* for the next, and the last one gives the tag."
-msgstr ""
+msgstr "分部分加密一个大文件，使内存中从不会有整个文件。第一个请求说明如何加密，每个响应给出供下一个请求使用的 *Correlation Value*，最后一个给出标签。"
 
 #: docs/python/operations/encrypt.md
 msgid "A server may keep some bytes until the next part or the last one, so a ciphertext can be shorter than its part: write what arrives, in order."
-msgstr ""
+msgstr "服务器可能会把一些字节保留到下一部分或最后一部分，因此密文可能比对应的部分短：请按顺序写出收到的内容。"
 
 #: docs/python/operations/decrypt.md
 msgid "Decrypt (Python)"
@@ -9051,15 +9051,15 @@ msgstr "Decrypt（Python）"
 
 #: docs/python/operations/decrypt.md
 msgid "Decrypts what *Encrypt* returned ([its basic example](1)), with the same parameters."
-msgstr ""
+msgstr "用相同的参数解密 *Encrypt* 返回的内容（[其基本示例](1)）。"
 
 #: docs/python/operations/decrypt.md
 msgid "Ties a ciphertext to its row of a database. The number of the row is given as additional data, which is checked but not encrypted: if someone copies the ciphertext to another row, it does not decrypt."
-msgstr ""
+msgstr "把密文与它在数据库中的行绑定。行号作为附加认证数据给出，它会受到检查，但不加密：如果有人把密文复制到另一行，就无法解密。"
 
 #: docs/python/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* a wrong tag gets, of those it gives *Decrypt* (*Cryptographic Failure* is one). See which one your server gives before relying on it: with another, `decrypt_row` raises. Whatever the reason, an error means that there is no data: never use a part of it."
-msgstr ""
+msgstr "KMIP 没有说明在它为 *Decrypt* 规定的 *Result Reason* 中（*Cryptographic Failure* 是其中之一），错误的标签会得到哪一个。在依赖它之前，请先查看你的服务器给出的是哪一个：如果是其他的，`decrypt_row` 会引发异常。无论原因是什么，错误都表示没有数据：绝不要使用其中的一部分。"
 
 #: docs/python/operations/sign.md
 msgid "Sign (Python)"
@@ -9067,19 +9067,19 @@ msgstr "Sign（Python）"
 
 #: docs/python/operations/sign.md
 msgid "Signs some data with an RSA private key and SHA-256. The server computes the digest."
-msgstr ""
+msgstr "用 RSA 私钥和 SHA-256 为一些数据签名。摘要由服务器计算。"
 
 #: docs/python/operations/sign.md
 msgid "For an elliptic curve key, the algorithm is `ECDSA_WITH_SHA256`."
-msgstr ""
+msgstr "对于椭圆曲线密钥，算法为 `ECDSA_WITH_SHA256`。"
 
 #: docs/python/operations/sign.md
 msgid "Signs a large file with RSA-PSS. Only its digest goes to the server, 32 bytes, and not the file."
-msgstr ""
+msgstr "用 RSA-PSS 为大文件签名。只有 32 字节的摘要会发送给服务器，而不是文件。"
 
 #: docs/python/operations/sign.md
 msgid "Who verifies needs the same parameters. Without them, KMIP takes SHA-1 for the mask generator and the length of its block for the salt."
-msgstr ""
+msgstr "验证方需要相同的参数。没有给出时，KMIP 对掩码生成器使用 SHA-1，盐值采用其块的长度。"
 
 #: docs/python/operations/signature-verify.md
 msgid "Signature Verify (Python)"
@@ -9087,11 +9087,11 @@ msgstr "Signature Verify（Python）"
 
 #: docs/python/operations/signature-verify.md
 msgid "Checks a signature made with the basic example of [*Sign*](1). The answer to read is the *Validity Indicator*: a wrong signature is not an error."
-msgstr ""
+msgstr "检查用 [*Sign*](1) 的基本示例生成的签名。要读取的答案是 *Validity Indicator*：签名错误不会产生错误。"
 
 #: docs/python/operations/signature-verify.md
 msgid "Checks the RSA-PSS signature of a file from its digest, before installing it. Four things can happen, and only one of them lets the file through."
-msgstr ""
+msgstr "在安装文件之前，由摘要检查它的 RSA-PSS 签名。可能出现四种情况，只有其中一种会放行该文件。"
 
 #: docs/python/operations/mac.md
 msgid "MAC (Python)"
@@ -9099,19 +9099,19 @@ msgstr "MAC（Python）"
 
 #: docs/python/operations/mac.md
 msgid "Computes an HMAC with SHA-256."
-msgstr ""
+msgstr "用 SHA-256 计算 HMAC。"
 
 #: docs/python/operations/mac.md
 msgid "The key needs the usage *MAC Generate* and has to be Active."
-msgstr ""
+msgstr "密钥需要用途 *MAC Generate*，并且必须是 Active。"
 
 #: docs/python/operations/mac.md
 msgid "Authenticates data that arrives little by little (a log, an export), without keeping it in memory. The first request has the parameters, and each answer gives the *Correlation Value* for the next."
-msgstr ""
+msgstr "对逐步到达的数据（日志、导出数据）进行认证，而不把它保留在内存中。第一个请求带有参数，每个响应给出供下一个请求使用的 *Correlation Value*。"
 
 #: docs/python/operations/mac.md
 msgid "The result is the same as with all the data in one request."
-msgstr ""
+msgstr "结果与把全部数据放在一个请求中相同。"
 
 #: docs/python/operations/mac-verify.md
 msgid "MAC Verify (Python)"
@@ -9119,15 +9119,15 @@ msgstr "MAC Verify（Python）"
 
 #: docs/python/operations/mac-verify.md
 msgid "Checks a code made with [*MAC*](1). A wrong code is not an error: it is in the *Validity Indicator*."
-msgstr ""
+msgstr "检查用 [*MAC*](1) 生成的认证码。认证码错误不会产生错误：它反映在 *Validity Indicator* 中。"
 
 #: docs/python/operations/mac-verify.md
 msgid "Checks a token that arrives from outside: the data and its code in base64, joined by a point. Whatever goes wrong (a token cut short, another code, a server that does not answer), the token is not accepted."
-msgstr ""
+msgstr "检查来自外部的令牌：数据及其认证码，使用 base64，用一个点连接。无论哪里出错（令牌被截断、认证码不同、服务器没有响应），都不接受该令牌。"
 
 #: docs/python/operations/mac-verify.md
 msgid "The data is returned only after the check, so the rest of the program cannot use it by mistake before."
-msgstr ""
+msgstr "只有在检查之后才返回数据，因此程序的其余部分不会在此之前误用它。"
 
 #: docs/python/operations/hash.md
 msgid "Hash (Python)"
@@ -9135,11 +9135,11 @@ msgstr "Hash（Python）"
 
 #: docs/python/operations/hash.md
 msgid "Computes a SHA-256 digest on the server."
-msgstr ""
+msgstr "在服务器上计算 SHA-256 摘要。"
 
 #: docs/python/operations/hash.md
 msgid "Computes the digest of a file in parts. It is for a program that has to use the cryptography of the server (a certified module, for example); if not, `hashlib` does the same without sending the file."
-msgstr ""
+msgstr "分部分计算文件的摘要。适用于必须使用服务器密码功能的程序（例如经过认证的模块）；否则，`hashlib` 不必发送文件就能做到。"
 
 #: docs/python/operations/encapsulate.md
 msgid "Encapsulate (Python)"
@@ -9147,19 +9147,19 @@ msgstr "Encapsulate（Python）"
 
 #: docs/python/operations/encapsulate.md
 msgid "Makes a secret for the owner of an ML-KEM key. `public_key` is the public key of the other side, registered on this server."
-msgstr ""
+msgstr "为 ML-KEM 密钥的所有者生成一个秘密。`public_key` 是对方的公钥，已注册在这台服务器上。"
 
 #: docs/python/operations/encapsulate.md
 msgid "What is sent is not a secret: only who has the private key can open it."
-msgstr ""
+msgstr "发送的内容不是机密：只有拥有私钥的一方才能打开它。"
 
 #: docs/python/operations/encapsulate.md
 msgid "The whole exchange between two sides, each with its own server. At the end both have the same secret, and they prove it with an HMAC before they use it."
-msgstr ""
+msgstr "双方之间的完整交换，各用自己的服务器。最后双方拥有同一个秘密，并在使用之前用 HMAC 来证明。"
 
 #: docs/python/operations/encapsulate.md
 msgid "The check is needed because a wrong message does not give an error: ML-KEM returns another secret. In a real program each side runs its half, and the message and the codes go from one to the other."
-msgstr ""
+msgstr "需要这项检查，是因为错误的消息不会产生错误：ML-KEM 会返回另一个秘密。在真实的程序中，双方各运行自己的一半，消息和认证码在两者之间传递。"
 
 #: docs/python/operations/decapsulate.md
 msgid "Decapsulate (Python)"
@@ -9167,15 +9167,15 @@ msgstr "Decapsulate（Python）"
 
 #: docs/python/operations/decapsulate.md
 msgid "Recovers the secret that the other side made with [*Encapsulate*](1). `data` is the message it sent."
-msgstr ""
+msgstr "恢复对方用 [*Encapsulate*](1) 生成的秘密。`data` 是对方发送的消息。"
 
 #: docs/python/operations/decapsulate.md
 msgid "The secret stays on the server as an object: the answer has its identifier and not its bytes."
-msgstr ""
+msgstr "秘密作为一个对象留在服务器上：响应中有它的标识符，而没有它的字节。"
 
 #: docs/python/operations/decapsulate.md
 msgid "Uses the secret to get an AES key for the messages of a session. The secret is made with the usage *Derive Key* from the start, and it is not needed after that."
-msgstr ""
+msgstr "用该秘密得到一个用于会话消息的 AES 密钥。秘密从一开始就带有用途 *Derive Key*，此后就不再需要它。"
 
 #: docs/python/operations/rng-retrieve.md
 msgid "RNG Retrieve (Python)"
@@ -9183,7 +9183,7 @@ msgstr "RNG Retrieve（Python）"
 
 #: docs/python/operations/rng-retrieve.md
 msgid "Asks for many bytes, in blocks, because a server has a limit for one answer. A server may also return fewer than it was asked for."
-msgstr ""
+msgstr "分块请求大量字节，因为服务器对一次响应有限制。服务器返回的也可能比请求的少。"
 
 #: docs/python/operations/rng-seed.md
 msgid "RNG Seed (Python)"
@@ -9191,15 +9191,15 @@ msgstr "RNG Seed（Python）"
 
 #: docs/python/operations/rng-seed.md
 msgid "Gives the server random bytes to mix into its generator, and reads how many it used."
-msgstr ""
+msgstr "向服务器提供要混入其生成器的随机字节，并读取它使用了多少。"
 
 #: docs/python/operations/rng-seed.md
 msgid "Adds randomness from a source of your own before asking for random bytes. A server may use only a part of it, or nothing: that is a correct answer, and its random bytes are as good as before."
-msgstr ""
+msgstr "在请求随机字节之前，加入来自你自己来源的随机性。服务器可能只使用其中一部分，或完全不用：这是正确的响应，它的随机字节与之前一样好。"
 
 #: docs/python/operations/rng-seed.md
 msgid "The same seed does not give the same bytes again, and it is not meant to: for that, [derive a key](1)."
-msgstr ""
+msgstr "相同的种子不会再次得到相同的字节，它的用途也不在于此：要做到这一点，请[派生密钥](1)。"
 
 #: docs/python/operations/certify.md
 msgid "Certify (Python)"
@@ -9207,15 +9207,15 @@ msgstr "Certify（Python）"
 
 #: docs/python/operations/certify.md
 msgid "Asks for a certificate for a public key of the server, and reads it. The subject goes in the attributes."
-msgstr ""
+msgstr "为服务器的一个公钥申请证书，并读取它。主体写在属性中。"
 
 #: docs/python/operations/certify.md
 msgid "Issues a certificate for a key that is not on the server, from a PKCS#10 request (DER) made by another program. It is signed by the authority whose private key is `authority`, and it starts tomorrow and lasts 90 days."
-msgstr ""
+msgstr "根据另一个程序创建的 PKCS#10 请求（DER），为不在服务器上的密钥签发证书。它由私钥为 `authority` 的 CA 签名，从明天开始生效，有效期 90 天。"
 
 #: docs/python/operations/certify.md
 msgid "Servers differ in how they choose the issuer and the dates of the certificate. Read it after issuing it, and look in the documentation of the server ([vendors](1))."
-msgstr ""
+msgstr "各服务器选择证书签发者和日期的方式不同。请在签发之后读取它，并查阅服务器的文档（[厂商](1)）。"
 
 #: docs/python/operations/re-certify.md
 msgid "Re-certify (Python)"
@@ -9223,19 +9223,19 @@ msgstr "Re-certify（Python）"
 
 #: docs/python/operations/re-certify.md
 msgid "Renews a certificate: same key, same subject, new dates. `certificate_id` is the identifier of the one that is going to expire."
-msgstr ""
+msgstr "续期一个证书：密钥相同，主体相同，日期是新的。`certificate_id` 是即将过期的证书的标识符。"
 
 #: docs/python/operations/re-certify.md
 msgid "The *Name* moves to the new certificate, and the server links the two."
-msgstr ""
+msgstr "*Name* 会转到新证书，并且服务器会把两者链接起来。"
 
 #: docs/python/operations/re-certify.md
 msgid "Renews a certificate with a new PKCS#10 request, to be used from next week, and finds which one is the current one by following the links to the last."
-msgstr ""
+msgstr "用新的 PKCS#10 请求续期一个证书，从下周起使用，并沿着链接一直找到最后一个，以确定哪一个是当前的。"
 
 #: docs/python/operations/re-certify.md
 msgid "KMIP says to renew a certificate only once, because its *Name* goes to the new one: that is why `newest` is called first. Until the *Offset* passes, go on presenting the old one."
-msgstr ""
+msgstr "KMIP 规定一个证书只能续期一次，因为它的 *Name* 会转到新的：这就是先调用 `newest` 的原因。在 *Offset* 过去之前，请继续出示旧证书。"
 
 #: docs/python/operations/validate.md
 msgid "Validate (Python)"
@@ -9243,11 +9243,11 @@ msgstr "Validate（Python）"
 
 #: docs/python/operations/validate.md
 msgid "Asks whether a certificate of the server is valid now."
-msgstr ""
+msgstr "询问服务器的某个证书现在是否有效。"
 
 #: docs/python/operations/validate.md
 msgid "Checks a chain that the server does not have, as it was on the day a document was signed. The certificates are given as bytes (DER)."
-msgstr ""
+msgstr "检查服务器中没有的证书链在某份文档签名当天的状态。证书以字节（DER）给出。"
 
 #: docs/python/operations/re-provision.md
 msgid "Re-Provision (Python)"
@@ -9255,19 +9255,19 @@ msgstr "Re-Provision（Python）"
 
 #: docs/python/operations/re-provision.md
 msgid "Asks the server for a new certificate for this client, from a PKCS#10 request (`certificate_request`, in DER)."
-msgstr ""
+msgstr "用 PKCS#10 请求（`certificate_request`，DER 格式）为该客户端向服务器申请新证书。"
 
 #: docs/python/operations/re-provision.md
 msgid "From this moment the old certificate is not valid for the server. Read the new one with [*Get*](1) on this same connection, before closing it. If the server refuses that too, somebody else has to read it, or use the way below."
-msgstr ""
+msgstr "从此刻起，旧证书对服务器不再有效。请在关闭连接之前，通过同一个连接用 [*Get*](1) 读取新证书。如果服务器连这也拒绝，就必须由其他人来读取，或使用下面的方式。"
 
 #: docs/python/operations/re-provision.md
 msgid "Changes the certificate of a client for one that an authority of yours has already issued. The program has the new file before it starts, so it does not have to read it from the server, and it closes the old connection only when another one works with the new certificate: the old certificate stops working once the server has answered, so that connection is the only way back in until the new one works."
-msgstr ""
+msgstr "把客户端的证书换成由你的某个 CA 已签发的证书。程序在开始之前就有新文件，因此不必从服务器读取；只有当另一个连接用新证书可以工作时，它才关闭旧连接：服务器响应之后旧证书就不再有效，因此在新证书可用之前，那个连接是唯一的退路。"
 
 #: docs/python/operations/re-provision.md
 msgid "Save the names of the new files where the program reads them, so that the next start uses them."
-msgstr ""
+msgstr "请把新文件的名称保存在程序读取它们的地方，这样下次启动时就会使用它们。"
 
 #: docs/python/operations/discover-versions.md
 msgid "Discover Versions (Python)"
@@ -9275,15 +9275,15 @@ msgstr "Discover Versions（Python）"
 
 #: docs/python/operations/discover-versions.md
 msgid "Prints the KMIP versions of the server, the preferred one first."
-msgstr ""
+msgstr "输出服务器支持的 KMIP 版本，优先的在前。"
 
 #: docs/python/operations/discover-versions.md
 msgid "Chooses the version to work with. The program says which ones it accepts, the preferred one first, and the server answers with those it has too. Then the program connects with the one that was chosen."
-msgstr ""
+msgstr "选择要使用的版本。程序说明自己接受哪些版本，优先的在前，服务器返回其中它也支持的版本。然后程序用所选的版本连接。"
 
 #: docs/python/operations/discover-versions.md
 msgid "A client does this by itself when its `Options` have no `version` ([the KMIP version](1)). Write it only to choose in another way."
-msgstr ""
+msgstr "当客户端的 `Options` 中没有 `version` 时，它会自行这样做（[KMIP 版本](1)）。只有在需要用其他方式选择时，才自己编写。"
 
 #: docs/python/operations/query.md
 msgid "Query (Python)"
@@ -9291,15 +9291,15 @@ msgstr "Query（Python）"
 
 #: docs/python/operations/query.md
 msgid "Asks which operations the server has and who made it."
-msgstr ""
+msgstr "询问服务器有哪些操作，以及它由谁制造。"
 
 #: docs/python/operations/query.md
 msgid "Checks at the start that the server has what the program needs, so that it does not fail in the middle of its work."
-msgstr ""
+msgstr "在开始时检查服务器是否具备程序所需的内容，这样就不会在工作中途失败。"
 
 #: docs/python/operations/query.md
 msgid "Some servers do not say their profiles (Cosmian KMS 5.30.0 gives none), and a server may list an operation and refuse it to this client (Utimaco ESKM 8.54.9 does with *Obliterate*, in KMIP 3.0). Treat the answer as a help, and the error of the operation as what counts."
-msgstr ""
+msgstr "有些服务器不说明自己的 profile（Cosmian KMS 5.30.0 一个也不给出），服务器也可能列出某个操作却拒绝该客户端使用它（Utimaco ESKM 8.54.9 在 KMIP 3.0 中对 *Obliterate* 就是这样）。请把该响应当作参考，以操作的错误为准。"
 
 #: docs/python/operations/ping.md
 msgid "Ping (Python)"
@@ -9307,15 +9307,15 @@ msgstr "Ping（Python）"
 
 #: docs/python/operations/ping.md
 msgid "If it does not answer, the call raises an error."
-msgstr ""
+msgstr "如果没有响应，调用会引发错误。"
 
 #: docs/python/operations/ping.md
 msgid "A health check for a monitor. It does not wait more than two seconds, and it tells a server that does not answer from one that answers with an error: the first is a problem of the network or the machine, and the second is not."
-msgstr ""
+msgstr "供监控使用的健康检查。它最多等待两秒，并能区分没有响应的服务器和以错误响应的服务器：前者是网络或机器的问题，后者不是。"
 
 #: docs/python/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. Opening a lost connection again has the limits of the connection (`connect_timeout_ms`). A client over a transport of the program's own (`Client.over`) limits one exchange only if it has `limit_next_exchange`: without it the call fails before anything is sent."
-msgstr ""
+msgstr "该限制涵盖发送请求和读取响应。重新打开已断开的连接时，使用连接的限制（`connect_timeout_ms`）。使用程序自己的传输的客户端（`Client.over`），只有在具有 `limit_next_exchange` 时才能限制单次交互：没有它，调用会在发送任何内容之前失败。"
 
 #: docs/python/operations/log.md
 msgid "Log (Python)"
@@ -9323,11 +9323,11 @@ msgstr "Log（Python）"
 
 #: docs/python/operations/log.md
 msgid "Leaves a trace of a job in the log of the server, next to the operations it did. Each message has the identifier of the run. The job does not fail if the server cannot write the message."
-msgstr ""
+msgstr "在服务器的日志中留下任务的痕迹，与它执行的操作放在一起。每条消息都带有本次运行的标识符。如果服务器无法写入消息，任务不会失败。"
 
 #: docs/python/operations/log.md
 msgid "Never put a key or a password in a message: other people read that log."
-msgstr ""
+msgstr "绝不要把密钥或密码放在消息中：其他人会阅读该日志。"
 
 #: docs/python/operations/login.md
 msgid "Login (Python)"
@@ -9335,19 +9335,19 @@ msgstr "Login（Python）"
 
 #: docs/python/operations/login.md
 msgid "Gets a ticket and uses it, in place of the user and the password, in the requests of another connection. `ticket_options` are the options of that connection, without `username` and `password`."
-msgstr ""
+msgstr "取得一个票据，并在另一个连接的请求中用它代替用户名和密码。`ticket_options` 是那个连接的选项，没有 `username` 和 `password`。"
 
 #: docs/python/operations/login.md
 msgid "From then on, every request of the new client has the ticket. Treat the ticket as a password."
-msgstr ""
+msgstr "从此新客户端的每个请求都带有该票据。请像对待密码一样对待票据。"
 
 #: docs/python/operations/login.md
 msgid "A session that ends by itself: the ticket is good for ten minutes and a hundred requests, and it is closed at the end of the `with` block, whatever happens inside."
-msgstr ""
+msgstr "会自行结束的会话：票据可用于十分钟和一百个请求，并在 `with` 块结束时关闭，无论其中发生什么。"
 
 #: docs/python/operations/login.md
 msgid "*Logout* is sent by the client that logged in, so it does not spend a request of the ticket."
-msgstr ""
+msgstr "*Logout* 由登录的那个客户端发送，因此不会用掉票据的一个请求。"
 
 #: docs/python/operations/delegated-login.md
 msgid "Delegated Login (Python)"
@@ -9355,19 +9355,19 @@ msgstr "Delegated Login（Python）"
 
 #: docs/python/operations/delegated-login.md
 msgid "Gets a ticket that can only encrypt with one key, to give it to another program."
-msgstr ""
+msgstr "取得一个只能用一个密钥加密的票据，交给另一个程序。"
 
 #: docs/python/operations/delegated-login.md
 msgid "A field that is missing from a right does not limit it: without *Objects*, the ticket could encrypt with any key."
-msgstr ""
+msgstr "权利中没有写的字段不会加以限制：没有 *Objects* 时，该票据可以用任何密钥加密。"
 
 #: docs/python/operations/delegated-login.md
 msgid "A ticket for a job that runs on another machine: for one hour, it may decrypt with one key a thousand times at most, and read the attributes of two. The job uses the ticket from its own client."
-msgstr ""
+msgstr "给在另一台机器上运行的任务的票据：在一小时内，它最多可以用一个密钥解密一千次，并读取两个密钥的属性。任务从自己的客户端使用该票据。"
 
 #: docs/python/operations/delegated-login.md
 msgid "The order of the fields in a right counts: limits, operations, objects. To send the ticket to the other machine use a protected channel, as for a password."
-msgstr ""
+msgstr "权利中字段的顺序有意义：限制、操作、对象。把票据发送到另一台机器时，请使用受保护的渠道，与发送密码相同。"
 
 #: docs/python/operations/logout.md
 msgid "Logout (Python)"
@@ -9375,15 +9375,15 @@ msgstr "Logout（Python）"
 
 #: docs/python/operations/logout.md
 msgid "Ends a ticket before its time."
-msgstr ""
+msgstr "使一个票据提前失效。"
 
 #: docs/python/operations/logout.md
 msgid "Ends the ticket whatever happens in the work. If the ticket has already expired, that is what was wanted, so it is not an error."
-msgstr ""
+msgstr "无论工作中发生什么，都使票据失效。如果票据已经过期，这正是想要的结果，因此不是错误。"
 
 #: docs/python/operations/logout.md
 msgid "*Logout* itself is sent with the credentials of `client`, not with the ticket. How another client uses the ticket is in [Login](1)."
-msgstr ""
+msgstr "*Logout* 本身用 `client` 的凭据发送，而不是用票据。其他客户端如何使用票据，见 [Login](1)。"
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (Python)"
@@ -9391,19 +9391,19 @@ msgstr "Set Endpoint Role（Python）"
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "Lets the server send its requests over the connection of the client. `client.serve` sends *Set Endpoint Role* and then answers with the [handler](1) until the server ends."
-msgstr ""
+msgstr "允许服务器通过客户端的连接发送请求。`client.serve` 发送 *Set Endpoint Role*，然后用[处理程序](1)响应，直到服务器结束。"
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "`client.set_endpoint_role(...)` sends the request alone. Use `serve`: it also does what comes after it."
-msgstr ""
+msgstr "`client.set_endpoint_role(...)` 只发送该请求。请使用 `serve`：它还会完成之后的工作。"
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "A program that receives the changes of the server on a thread, while its other client goes on working. It tells a server that cannot do this from the two ways in which serving ends."
-msgstr ""
+msgstr "一个在某个线程上接收服务器更改通知、同时其另一个客户端继续工作的程序。它能区分不支持此功能的服务器，以及提供服务的两种结束方式。"
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "This needs a connection over TLS that stays open: over HTTPS, `serve` raises `ConfigurationError`."
-msgstr ""
+msgstr "这需要一个保持打开的 TLS 连接：使用 HTTPS 时，`serve` 会引发 `ConfigurationError`。"
 
 #: docs/python/operations/get-constraints.md
 msgid "Get Constraints (Python)"
@@ -9411,15 +9411,15 @@ msgstr "Get Constraints（Python）"
 
 #: docs/python/operations/get-constraints.md
 msgid "Prints the rules that the server applies to new objects."
-msgstr ""
+msgstr "输出服务器对新对象应用的规则。"
 
 #: docs/python/operations/get-constraints.md
 msgid "Looks at the rules before creating a key, to say what is wrong instead of waiting for the refusal."
-msgstr ""
+msgstr "在创建密钥之前查看规则，以便说明哪里有问题，而不是等待遭到拒绝。"
 
 #: docs/python/operations/get-constraints.md
 msgid "This takes the length of a rule as the minimum. KMIP does not say if it is the minimum or the only length allowed: see what your server does."
-msgstr ""
+msgstr "这里把规则中的长度当作最小值。KMIP 没有说明它是最小值还是唯一允许的长度：请查看你的服务器的实际做法。"
 
 #: docs/python/operations/set-constraints.md
 msgid "Set Constraints (Python)"
@@ -9427,15 +9427,15 @@ msgstr "Set Constraints（Python）"
 
 #: docs/python/operations/set-constraints.md
 msgid "The rules in the request replace all the ones the server had. KMIP does not say if the length is the minimum or the only one allowed: see what your server does."
-msgstr ""
+msgstr "请求中的规则会替换服务器原有的全部规则。KMIP 没有说明长度是最小值还是唯一允许的值：请查看你的服务器的实际做法。"
 
 #: docs/python/operations/set-constraints.md
 msgid "Changes one rule and keeps the rest: it reads them all, replaces the one for symmetric keys and writes them back. The second function removes them."
-msgstr ""
+msgstr "更改一条规则并保留其余的：读取全部规则，替换针对对称密钥的那条，然后写回。第二个函数会移除它们。"
 
 #: docs/python/operations/set-constraints.md
 msgid "Nobody else should change the rules between the reading and the writing: what they wrote would be lost, because KMIP has no way to lock them."
-msgstr ""
+msgstr "在读取与写入之间，其他任何人都不应更改规则：他们写入的内容会丢失，因为 KMIP 没有锁定规则的办法。"
 
 #: docs/python/operations/set-defaults.md
 msgid "Set Defaults (Python)"
@@ -9443,15 +9443,15 @@ msgstr "Set Defaults（Python）"
 
 #: docs/python/operations/set-defaults.md
 msgid "From now on, a symmetric key that is asked for without a length has 256 bits. This is for an administrator: it is for all the clients of the server."
-msgstr ""
+msgstr "从现在起，请求时没有给出长度的对称密钥为 256 位。这是供管理员使用的：它适用于服务器的所有客户端。"
 
 #: docs/python/operations/set-defaults.md
 msgid "It replaces all the defaults there were. Without `defaults_information`, it removes them."
-msgstr ""
+msgstr "它会替换原有的全部默认值。没有 `defaults_information` 时，会移除它们。"
 
 #: docs/python/operations/set-defaults.md
 msgid "Adds the defaults of one type of object and keeps those of the others. *Query* reads the current ones; there is no other operation that does."
-msgstr ""
+msgstr "增加一种对象类型的默认值，并保留其他类型的。用 *Query* 读取当前的默认值；没有其他操作可以读取。"
 
 #: docs/python/operations/pkcs11.md
 msgid "PKCS#11 (Python)"
@@ -9459,19 +9459,19 @@ msgstr "PKCS#11（Python）"
 
 #: docs/python/operations/pkcs11.md
 msgid "Calls `C_Initialize`, the first function of PKCS#11, and reads its return code. A function is given by its number, which is its place in the list of functions of PKCS#11: `Pkcs11Function` has them all."
-msgstr ""
+msgstr "调用 PKCS#11 的第一个函数 `C_Initialize`，并读取其返回码。函数用编号给出，即它在 PKCS#11 函数列表中的位置：`Pkcs11Function` 中有全部函数。"
 
 #: docs/python/operations/pkcs11.md
 msgid "An error of PKCS#11 is in `return_code`; it does not raise an exception."
-msgstr ""
+msgstr "PKCS#11 的错误在 `return_code` 中；它不会引发异常。"
 
 #: docs/python/operations/pkcs11.md
 msgid "Three calls in a row: initialize, ask who made the module, and finalize. Each sends the *Correlation Value* the server last gave, which is how the server knows that they belong together. The module is finalized at the end, also when the call in between fails."
-msgstr ""
+msgstr "连续三次调用：初始化，询问模块由谁制造，然后结束。每次都发送服务器上次给出的 *Correlation Value*，服务器就是靠它知道这些调用属于一组。最后会结束该模块，中间的调用失败时也是如此。"
 
 #: docs/python/operations/pkcs11.md
 msgid "How the parameters of each function are encoded is in the PKCS#11 profile of KMIP."
-msgstr ""
+msgstr "每个函数的参数如何编码，见 KMIP 的 PKCS#11 profile。"
 
 #: docs/python/operations/interop.md
 msgid "Interop (Python)"
@@ -9479,11 +9479,11 @@ msgstr "Interop（Python）"
 
 #: docs/python/operations/interop.md
 msgid "A small program that runs several cases. Before each one it puts the server back as it was, and it sends the end of the case even if the case fails."
-msgstr ""
+msgstr "一个运行多个用例的小程序。它在每个用例之前使服务器恢复原状，即使用例失败也会发送用例的结束。"
 
 #: docs/python/operations/interop.md
 msgid "*Reset* puts the server as it was at the start of the test session, so it may delete what the server has. Never send it to a server that is used for anything but tests."
-msgstr ""
+msgstr "*Reset* 使服务器回到测试会话开始时的状态，因此可能会删除服务器中的内容。绝不要向用于测试以外任何用途的服务器发送它。"
 
 #: docs/python/operations/poll.md
 msgid "Poll (Python)"
@@ -9491,7 +9491,7 @@ msgstr "Poll（Python）"
 
 #: docs/python/operations/poll.md
 msgid "Asks for a key pair without waiting for it, and then asks until it is ready."
-msgstr ""
+msgstr "请求一个密钥对而不等待它，然后一直询问，直到准备好。"
 
 #: docs/python/operations/poll.md
 msgid "`from_poll`, which every response has, reads the answer as that of the operation polled. `done.fields` has the same, as items."
@@ -9499,11 +9499,11 @@ msgstr "每个响应都有 `from_poll`，它把该响应作为所查询操作的
 
 #: docs/python/operations/poll.md
 msgid "Waits with a limit. The pause grows, so that a long operation does not fill the server with questions, and when the time is up the request is cancelled."
-msgstr ""
+msgstr "有限度地等待。暂停时间逐渐增加，这样长时间的操作不会使服务器充满查询；时间到了之后，取消请求。"
 
 #: docs/python/operations/poll.md
 msgid "If the operation failed, *Poll* raises its `ServerError`. The server may finish before it reads the *Cancel*: [Cancel](1) says what to do then."
-msgstr ""
+msgstr "如果操作失败，*Poll* 会引发它的 `ServerError`。服务器可能在读取 *Cancel* 之前就已完成：[Cancel](1) 说明了这时应该怎么做。"
 
 #: docs/python/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `client.version`, or `pool.version` of an asynchronous pool. The fields of a vendor that came with it are in the response (`extensions`)."
@@ -9515,11 +9515,11 @@ msgstr "Cancel（Python）"
 
 #: docs/python/operations/cancel.md
 msgid "Stops a request that the server has not finished. `correlation_value` came with the [`Pending`](1) of that request."
-msgstr ""
+msgstr "停止服务器尚未完成的请求。`correlation_value` 随该请求的 [`Pending`](1) 而来。"
 
 #: docs/python/operations/cancel.md
 msgid "Cancels the creation of a key and does not leave a key behind. If the cancellation came too late, the answer of the request is read with *Poll* and the key is destroyed."
-msgstr ""
+msgstr "取消密钥的创建，并且不留下密钥。如果取消得太晚，则用 *Poll* 读取该请求的响应，并销毁密钥。"
 
 #: docs/python/operations/process.md
 msgid "Process (Python)"
@@ -9527,19 +9527,19 @@ msgstr "Process（Python）"
 
 #: docs/python/operations/process.md
 msgid "Asks the server to finish now a request that it left for later, and reads its answer. After *Process*, the next *Poll* does not say \"pending\"."
-msgstr ""
+msgstr "要求服务器立即完成一个留待稍后处理的请求，并读取其响应。在 *Process* 之后，下一次 *Poll* 不会再说“待处理”。"
 
 #: docs/python/operations/process.md
 msgid "`correlation_value` came with the [`Pending`](1) of the request."
-msgstr ""
+msgstr "`correlation_value` 随该请求的 [`Pending`](1) 而来。"
 
 #: docs/python/operations/process.md
 msgid "Finishes everything that is waiting, before a maintenance stop for example. *Query Asynchronous Requests* says what there is, so the program does not need to have kept anything."
-msgstr ""
+msgstr "完成所有等待中的内容，例如在停机维护之前。*Query Asynchronous Requests* 说明有哪些，因此程序不需要保留任何内容。"
 
 #: docs/python/operations/process.md
 msgid "After a *Process* the server finishes the request before it answers the *Poll*, so the whole list can take a long time: use a client with longer [time limits](1)."
-msgstr ""
+msgstr "在 *Process* 之后，服务器会先完成请求再响应 *Poll*，因此整个列表可能需要很长时间：请使用[时间限制](1)更长的客户端。"
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Python)"
@@ -9547,15 +9547,15 @@ msgstr "Query Asynchronous Requests（Python）"
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "Lists the requests that the server has not delivered yet."
-msgstr ""
+msgstr "列出服务器尚未交付的请求。"
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "After a restart, the program goes on with the keys it had asked for. It asks only for the *Create* requests, and it keeps those that have finished and those that are still running apart."
-msgstr ""
+msgstr "重启之后，程序继续处理它之前请求的密钥。它只询问 *Create* 请求，并把已完成的与仍在运行的分开。"
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "If the program saved its correlation values, it can ask for those only, with `asynchronous_correlation_values=`."
-msgstr ""
+msgstr "如果程序保存了关联值，可以用 `asynchronous_correlation_values=` 只询问那些请求。"
 
 #: docs/python/operations/create-user.md
 msgid "Create User (Python)"
@@ -9563,11 +9563,11 @@ msgstr "Create User（Python）"
 
 #: docs/python/operations/create-user.md
 msgid "Creates a user with a name, who enters with a credential the server already has ([Create Credential](1))."
-msgstr ""
+msgstr "创建一个带名称的用户，它用服务器已有的凭据登录（[Create Credential](1)）。"
 
 #: docs/python/operations/create-user.md
 msgid "Registers a new service: its password, its user and its group, in the order in which each one needs the one before. If a step fails, what was made is removed, so that no credential is left without an owner."
-msgstr ""
+msgstr "注册一个新服务：它的密码、用户和组，按各项依赖前一项的顺序。如果某一步失败，会移除已创建的内容，这样就不会留下没有所有者的凭据。"
 
 #: docs/python/operations/create-group.md
 msgid "Create Group (Python)"
@@ -9743,7 +9743,7 @@ msgstr ""
 
 #: docs/go/operations.md
 msgid "`client.Send(ctx, request, response)` ([requests](1))"
-msgstr ""
+msgstr "`client.Send(ctx, request, response)`（[请求](1)）"
 
 #: docs/go/operations.md
 msgid "Any request with `CallOptions` (asynchronous indicator, vendor fields)"
@@ -10947,7 +10947,7 @@ msgstr "`client.retire(uniqueIdentifier, reason)`：*Get Attributes*，如果是
 
 #: docs/node/operations.md
 msgid "`client.send(request, call)` ([requests](1))"
-msgstr ""
+msgstr "`client.send(request, call)`（[请求](1)）"
 
 #: docs/node/operations.md
 msgid "`client.sendRaw(request)`, `pool.sendRaw(request)` ([diagnostics](1))"
@@ -10971,11 +10971,11 @@ msgstr ""
 
 #: docs/node/operations/create.md
 msgid "Makes an AES key of 256 bits that encrypts and decrypts. `createAesKey` is a [shortcut](1) of *Create*."
-msgstr ""
+msgstr "创建一个用于加密和解密的 256 位 AES 密钥。`createAesKey` 是 *Create* 的一个[快捷方法](1)。"
 
 #: docs/node/operations/create.md
 msgid "Keep the identifier, or the name: *Locate* finds the key by it. For another algorithm there is `client.createSymmetricKey(algorithm, length)`."
-msgstr ""
+msgstr "请保留标识符或名称：*Locate* 可以用名称找到密钥。其他算法使用 `client.createSymmetricKey(algorithm, length)`。"
 
 #: docs/node/operations/create-key-pair.md
 msgid "Create Key Pair (Node.js)"
@@ -10983,7 +10983,7 @@ msgstr "Create Key Pair（Node.js）"
 
 #: docs/node/operations/create-key-pair.md
 msgid "`usage` has two masks: the one of the private key, then the one of the public key."
-msgstr ""
+msgstr "`usage` 有两个掩码：先是私钥的，然后是公钥的。"
 
 #: docs/node/operations/register.md
 msgid "Register (Node.js)"
@@ -11003,7 +11003,7 @@ msgstr ""
 
 #: docs/node/operations/import.md
 msgid "With `restore(backup, true)` the key that was there is lost. Read it with *Export* first if something may still need it."
-msgstr ""
+msgstr "使用 `restore(backup, true)` 时，原有的密钥会丢失。如果可能还有内容需要它，请先用 *Export* 读取它。"
 
 #: docs/node/operations/derive-key.md
 msgid "Derive Key (Node.js)"
