@@ -207,7 +207,7 @@ Lo que hubo que corregir más veces al comparar con el inglés:
 | placeholder (the *ID Placeholder*) | *placeholder*, en cursiva |
 | to take a key out of use | sacarla de uso |
 | tape, cartridge, tape drive, barcode | cinta, cartucho, unidad de cinta, código de barras |
-| namespace | espacio de nombres |
+| namespace (of XML, of a language; of Kubernetes) | espacio de nombres; namespace |
 | release (on GitHub) | versión publicada |
 | to accept (a listener) | aceptar conexiones |
 | ledger (of the probe) | registro de lo creado |
@@ -262,3 +262,25 @@ Lo que hubo que corregir más veces al comparar con el inglés:
 | seed (of a secret; of a generator) | semilla |
 | attestation | atestación |
 | vault; keystore | almacén de secretos; almacén de claves |
+| more rights than who started it (setuid) | más permisos que quien lo arrancó |
+| to bind (a key to its column) | atar |
+| whole handshake (of TLS) | negociación entera |
+| serials of a policy, the highest | números de serie, el más alto |
+| wrong usage | uso incorrecto |
+
+Los del Reglamento (UE) 2024/2847, como los dice su texto oficial en español:
+
+| Inglés | Español |
+|---|---|
+| Cyber Resilience Act | Reglamento de Ciberresiliencia |
+| manufacturer | fabricante |
+| open-source software steward | administrador de comunidad de programas informáticos de código abierto; después, administrador de comunidad |
+| free and open-source software | programas informáticos libres y de código abierto. Fuera de ese apartado, «software libre» |
+| product with digital elements | producto con elementos digitales |
+| (actively) exploited vulnerability | vulnerabilidad aprovechada (activamente) |
+| severe incident | incidente grave |
+| to make available on the market | comercializar |
+| support period | período de soporte |
+| essential cybersecurity requirements | requisitos esenciales de ciberseguridad |
+| due diligence | diligencia debida |
+| declaration of conformity; CE marking | declaración de conformidad; marcado CE |

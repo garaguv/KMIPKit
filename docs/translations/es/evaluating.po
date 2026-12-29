@@ -6815,11 +6815,11 @@ msgstr "Qué dicen las páginas de la Comisión y su guía, leídas el 2026-12-2
 
 #: docs/evaluating/audits.md
 msgid "Manufacturers of products with digital elements report exploited vulnerabilities and severe incidents since 11 September 2026; the stewards of open-source software, from 11 December 2027 ([reporting](1))."
-msgstr "Los fabricantes de productos con elementos digitales notifican las vulnerabilidades explotadas y los incidentes graves desde el 11 de septiembre de 2026; los administradores de software de código abierto, desde el 11 de diciembre de 2027 ([notificación](1))."
+msgstr "Los fabricantes de productos con elementos digitales notifican las vulnerabilidades aprovechadas y los incidentes graves desde el 11 de septiembre de 2026; los administradores de comunidad de programas informáticos de código abierto, desde el 11 de diciembre de 2027 ([notificación](1))."
 
 #: docs/evaluating/audits.md
 msgid "Free and open-source software is covered when it is made available on the market, in a commercial activity; one that its maker does not monetise is not considered commercial (42, 43). A steward is a legal person (70, 71; [open source](1))."
-msgstr "El software libre y de código abierto está cubierto cuando se pone a disposición en el mercado, en una actividad comercial; el que no monetiza quien lo hace no se considera comercial (42, 43). Un administrador es una persona jurídica (70, 71; [código abierto](1))."
+msgstr "Los programas informáticos libres y de código abierto están cubiertos cuando se comercializan, en una actividad comercial; uno que no monetiza quien lo hace no se considera comercial (42, 43). Un administrador de comunidad es una persona jurídica (70, 71; [código abierto](1))."
 
 #: docs/evaluating/audits.md
 msgid "Charging for the software makes one its manufacturer (51), and so do donations that work as a price (62). Plain donations do not (61)."
@@ -6831,7 +6831,7 @@ msgstr "Un fabricante que pone software libre en su producto responde de ese pro
 
 #: docs/evaluating/audits.md
 msgid "**What this project understands of itself**, as it is today: it is neither a manufacturer nor a steward under the regulation, and so it gives no declaration of conformity and no CE marking. The reasons:"
-msgstr "**Lo que este proyecto entiende de sí mismo**, tal como es hoy: no es ni fabricante ni administrador según el reglamento, y por eso no da ninguna declaración de conformidad ni ningún marcado CE. Los motivos:"
+msgstr "**Lo que este proyecto entiende de sí mismo**, tal como es hoy: no es ni fabricante ni administrador de comunidad según el reglamento, y por eso no da ninguna declaración de conformidad ni ningún marcado CE. Los motivos:"
 
 #: docs/evaluating/audits.md
 msgid "Software under the Apache License 2.0, published by an individual, at no charge ([governance](1), [licensing](2))."

@@ -5215,7 +5215,7 @@ msgstr "En Kubernetes"
 
 #: docs/configuration.md
 msgid "From 1.3.0 on, a [`KmipConnection`](1) has the settings of a connection, with the names of the command line in the form of Kubernetes (`serverName`, `kmipVersion`). It decides three itself: a client for each look, without a pool; no way to skip the verification of the server; and no authority but the one given. From 1.6.0 on, whoever runs the program also sets [what one namespace may take](2) of it, in its environment: `KMIPKIT_LOOK_SECONDS` (120), `KMIPKIT_LOOK_BYTES` (1048576), `KMIPKIT_LOOKS` (8) and `KMIPKIT_LOOKS_PER_NAMESPACE` (2)."
-msgstr "Desde la 1.3.0, un [`KmipConnection`](1) tiene los ajustes de una conexión, con los nombres de la línea de comandos en la forma de Kubernetes (`serverName`, `kmipVersion`). Decide tres cosas él mismo: un cliente para cada consulta, sin pool; ninguna forma de saltarse la comprobación del servidor; y ninguna autoridad más que la que se le da. Desde la 1.6.0, quien ejecuta el programa pone además [cuánto puede ocupar de él un espacio de nombres](2), en su entorno: `KMIPKIT_LOOK_SECONDS` (120), `KMIPKIT_LOOK_BYTES` (1048576), `KMIPKIT_LOOKS` (8) y `KMIPKIT_LOOKS_PER_NAMESPACE` (2)."
+msgstr "Desde la 1.3.0, un [`KmipConnection`](1) tiene los ajustes de una conexión, con los nombres de la línea de comandos en la forma de Kubernetes (`serverName`, `kmipVersion`). Decide tres cosas él mismo: un cliente para cada consulta, sin pool; ninguna forma de saltarse la comprobación del servidor; y ninguna autoridad más que la que se le da. Desde la 1.6.0, quien ejecuta el programa pone además [cuánto puede ocupar de él un namespace](2), en su entorno: `KMIPKIT_LOOK_SECONDS` (120), `KMIPKIT_LOOK_BYTES` (1048576), `KMIPKIT_LOOKS` (8) y `KMIPKIT_LOOKS_PER_NAMESPACE` (2)."
 
 #: docs/configuration.md
 msgid "In the PKCS#11 module"
@@ -14411,15 +14411,15 @@ msgstr "[un Secret además de los ficheros](1) (`syncSecret.enabled=true`, y `se
 
 #: docs/kubernetes.md
 msgid "A pod that cannot mount says why in its events: `kubectl describe pod web`. `Busy` says that other volumes of the namespace wait for the KMS: the kubelet asks again."
-msgstr "Un pod que no puede montar dice por qué en sus eventos: `kubectl describe pod web`. `Busy` dice que otros volúmenes del espacio de nombres esperan al KMS: el kubelet lo vuelve a pedir."
+msgstr "Un pod que no puede montar dice por qué en sus eventos: `kubectl describe pod web`. `Busy` dice que otros volúmenes del namespace esperan al KMS: el kubelet lo vuelve a pedir."
 
 #: docs/kubernetes.md
 msgid "What one namespace may take"
-msgstr "Lo que puede ocupar un espacio de nombres"
+msgstr "Lo que puede ocupar un namespace"
 
 #: docs/kubernetes.md
 msgid "From 1.6.0 on. One operator, and one provider in each node, serve every namespace, and each namespace names its own KMS. So that one that is slow, or gives too much, costs the others nothing, each look at a KMS has a limit. Whoever runs the program sets them, in its environment; nothing in a namespace changes them:"
-msgstr "Desde la 1.6.0. Un solo operador, y un solo proveedor en cada nodo, atienden a todos los espacios de nombres, y cada espacio de nombres nombra su propio KMS. Para que uno que es lento, o que da demasiado, no cueste nada a los demás, cada consulta a un KMS tiene un límite. Los pone quien ejecuta el programa, en su entorno; nada de lo que hay en un espacio de nombres los cambia:"
+msgstr "Desde la 1.6.0. Un solo operador, y un solo proveedor en cada nodo, atienden a todos los namespaces, y cada namespace nombra su propio KMS. Para que uno que es lento, o que da demasiado, no cueste nada a los demás, cada consulta a un KMS tiene un límite. Los pone quien ejecuta el programa, en su entorno; nada de lo que hay en un namespace los cambia:"
 
 #: docs/kubernetes.md
 msgid "The longest a look at a KMS may take: all the requests for one resource, or for one volume. After it nothing more is asked, and the reason is `KmipTimeout`. The request that is under way ends by the limits of [its connection](1), none of which is longer than this"
@@ -14435,11 +14435,11 @@ msgstr "Cuántas consultas puede haber a la vez: en el operador, de cada uno de 
 
 #: docs/kubernetes.md
 msgid "How many of those may be of one namespace. The rest of its resources wait, and those of another namespace do not wait for them"
-msgstr "Cuántas de esas pueden ser de un mismo espacio de nombres. El resto de sus recursos esperan, y los de otro espacio de nombres no los esperan a ellos"
+msgstr "Cuántas de esas pueden ser de un mismo namespace. El resto de sus recursos esperan, y los de otro namespace no los esperan a ellos"
 
 #: docs/kubernetes.md
 msgid "A value that is not a number from 1 on ends the program, which says which. The defaults fit in the 128 MiB of memory that the manifests give: with more bytes or more looks, give more memory too. In the provider, 16 volumes of a namespace may wait for their turn, and another is told `Busy`."
-msgstr "Un valor que no es un número del 1 en adelante termina el programa, que dice cuál es. Los valores por defecto caben en los 128 MiB de memoria que dan los manifiestos: con más bytes o más consultas, da también más memoria. En el proveedor, 16 volúmenes de un espacio de nombres pueden esperar su turno, y a otro más se le dice `Busy`."
+msgstr "Un valor que no es un número del 1 en adelante termina el programa, que dice cuál es. Los valores por defecto caben en los 128 MiB de memoria que dan los manifiestos: con más bytes o más consultas, da también más memoria. En el proveedor, 16 volúmenes de un namespace pueden esperar su turno, y a otro más se le dice `Busy`."
 
 #: docs/kubernetes.md
 msgid "What it may do"
@@ -18319,7 +18319,7 @@ msgstr "P3 Quien suministra datos, texto cifrado o políticas en los que no se c
 
 #: THREAT-MODEL.md
 msgid "P4 Kubernetes workload / cluster actor with limited RBAC: pod or namespace user creating `KmipConnection`/`KmipObject`/`KmipSyncedSecret` CRs or CSI mount requests. Controls: CRD specs, CSI volume attributes/object specs, namespace references. Trusted for: only resources permitted by cluster RBAC, not cross-namespace secret access or host path traversal."
-msgstr "P4 Carga de trabajo de Kubernetes o actor del clúster con RBAC limitado: un pod o un usuario de un espacio de nombres que crea CR `KmipConnection`/`KmipObject`/`KmipSyncedSecret` o peticiones de montaje de CSI. Controla: las especificaciones de los CRD, los atributos de volumen y las especificaciones de objetos de CSI, las referencias a espacios de nombres. Se confía en él para: solo los recursos que permite el RBAC del clúster, no el acceso a secretos de otro espacio de nombres ni salirse de su ruta en el host."
+msgstr "P4 Carga de trabajo de Kubernetes o actor del clúster con RBAC limitado: un pod o un usuario de un namespace que crea CR `KmipConnection`/`KmipObject`/`KmipSyncedSecret` o peticiones de montaje de CSI. Controla: las especificaciones de los CRD, los atributos de volumen y las especificaciones de objetos de CSI, las referencias a namespaces. Se confía en él para: solo los recursos que permite el RBAC del clúster, no el acceso a secretos de otro namespace ni salirse de su ruta en el host."
 
 #: THREAT-MODEL.md
 msgid "P5 Local process caller (C ABI / PKCS#11 / Rust application): host application linking KMIPKit or loading `kmipkit-pkcs11`. Controls: API arguments, pointers, buffers, config options. Trusted for: following the C header contract in `kmipkit-ffi` / `kmipkit-agility-ffi`; PKCS#11 callers may pass null/malformed pointers or out-of-order calls."
@@ -18375,7 +18375,7 @@ msgstr "W6 Fallos de seguridad de la memoria (UAF, OOB, doble liberación, páni
 
 #: THREAT-MODEL.md
 msgid "W7 Non-idempotent KMIP operations retried silently after bytes were sent, or Kubernetes cross-namespace secret leakage / path traversal / credential exposure. Where: S1, S7. Why: violates A2, A3."
-msgstr "W7 Operaciones KMIP no idempotentes que se reintentan en silencio después de haber enviado bytes, o, en Kubernetes, fugas de secretos entre espacios de nombres, salirse de la ruta o exponer credenciales. Dónde: S1, S7. Por qué: viola A2 y A3."
+msgstr "W7 Operaciones KMIP no idempotentes que se reintentan en silencio después de haber enviado bytes, o, en Kubernetes, fugas de secretos entre namespaces, salirse de la ruta o exponer credenciales. Dónde: S1, S7. Por qué: viola A2 y A3."
 
 #: THREAT-MODEL.md
 msgid "Not wanted"
@@ -18639,7 +18639,7 @@ msgstr "I20 El proveedor de CSI valida las entradas de los objetos que se piden 
 
 #: THREAT-MODEL.md
 msgid "sinks: Kubernetes API secret reads/writes, cross-namespace Secret/CR lookups, CSI mount responses, KMIP key creation/destruction."
-msgstr "destinos: lecturas y escrituras de secretos en la API de Kubernetes, consultas de Secret y CR de otros espacios de nombres, respuestas de montaje de CSI, creación y destrucción de claves KMIP."
+msgstr "destinos: lecturas y escrituras de secretos en la API de Kubernetes, consultas de Secret y CR de otros namespaces, respuestas de montaje de CSI, creación y destrucción de claves KMIP."
 
 #: THREAT-MODEL.md
 msgid "Global invariants"
@@ -19859,7 +19859,7 @@ msgstr "Los objetos de un volumen tienen 1 MiB, todos juntos"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`KMIPKIT_LOOK_BYTES` in the provider ([what one namespace may take](1))"
-msgstr "`KMIPKIT_LOOK_BYTES` en el proveedor ([lo que puede ocupar un espacio de nombres](1))"
+msgstr "`KMIPKIT_LOOK_BYTES` en el proveedor ([lo que puede ocupar un namespace](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A `secretData` that was in the KMS already must have the type and the value of its Secret, or the reason is `Mismatch`"
