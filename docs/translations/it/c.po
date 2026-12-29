@@ -1315,7 +1315,7 @@ msgstr "**Un gruppo ibrido ha bisogno di OpenSSL 3.5 o successivo**, da questa p
 
 #: docs/c/connecting.md
 msgid "The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5 or later). A name it does not have is `KMIP_STATUS_CONFIGURATION` when connecting, and the message says which. A server whose certificate has a key of another kind is refused. TLS announces the list for the signatures of the certificates too, so list those of the whole chain. The TLS details do not say which one was used. From 1.5.0 on."
-msgstr "I nomi sono quelli di OpenSSL, separati da due punti, il preferito per primo (`mldsa87` richiede OpenSSL 3.5 o successiva). Un nome che OpenSSL non ha è un `KMIP_STATUS_CONFIGURATION` alla connessione, e il messaggio dice quale. Un server il cui certificato ha una chiave di un altro tipo viene rifiutato. TLS annuncia l'elenco anche per le firme dei certificati, quindi elenca quelle dell'intera catena. I dettagli di TLS non dicono quale è stato usato. Dalla 1.5.0."
+msgstr "I nomi sono quelli di OpenSSL, separati da due punti, il preferito per primo (`mldsa87` richiede OpenSSL 3.5 o successivo). Un nome che OpenSSL non ha è un `KMIP_STATUS_CONFIGURATION` alla connessione, e il messaggio dice quale. Un server il cui certificato ha una chiave di un altro tipo viene rifiutato. TLS annuncia l'elenco anche per le firme dei certificati, quindi elenca quelle dell'intera catena. I dettagli di TLS non dicono quale è stato usato. Dalla 1.5.0."
 
 #: docs/c/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`KMIP_STATUS_TLS`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecure_skip_verification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
@@ -4831,7 +4831,7 @@ msgstr "Non conserva nulla: perché una chiamata, o `kmip_client_set_settings`, 
 
 #: docs/c/options.md
 msgid "Keeps up to that many bytes; an answer longer is kept truncated, and says so. Never more than `KMIP_UNREAD_ANSWER_MAX` (1048576, 1 MiB): a larger number keeps that many."
-msgstr "Conserva fino a quel numero di byte; una risposta più lunga si conserva troncata, e lo dice. Mai più di `KMIP_UNREAD_ANSWER_MAX` (1048576, 1 MiB): un numero più grande ne conserva altrettanti."
+msgstr "Conserva fino a quel numero di byte; una risposta più lunga si conserva troncata, e lo dice. Mai più di `KMIP_UNREAD_ANSWER_MAX` (1048576, 1 MiB): con un numero più grande si conserva quel massimo."
 
 #: docs/c/options.md
 msgid "It is off by default because the answer can hold secrets (keys, passwords): turn it on to diagnose a server whose answers are not read, not in production. [configuration.md](1) says the same for every language."
