@@ -8139,7 +8139,7 @@ msgstr "두 가지에는 위의 구조체에 있는 것이 없습니다:"
 
 #: docs/c/stability.md
 msgid "**The values inside a structure** (`kmip_bytes`, `kmip_id`, `kmip_data`, `kmip_u32_list` and the other lists) have no `size`. They are held by value inside a structure that has one, so a field added to one would move every field after it: a size of their own would not help. They are fixed; a change to one is a change of the ABI number."
-msgstr ""
+msgstr "**구조체 안의 값**(`kmip_bytes`, `kmip_id`, `kmip_data`, `kmip_u32_list`와 다른 목록)에는 `size`가 없습니다. 크기가 있는 구조체 안에 값으로 들어 있으므로, 하나에 필드를 추가하면 그 뒤의 모든 필드가 옮겨집니다. 자체 크기가 있어도 도움이 되지 않습니다. 이들은 고정되어 있으며, 하나를 바꾸는 것은 ABI 번호의 변경입니다."
 
 #: docs/c/stability.md
 msgid "**The `static inline` functions of `kmipkit_operations.h`** are compiled into the program. They only call `kmip_send`, `kmip_batch_add`, `kmip_batch_get` and `kmip_async_send` with the number of the operation, so they do not add to what can break."
@@ -8555,152 +8555,152 @@ msgstr "비동기 풀의 스레드 이름은 `kmipkit-async`이며, 풀마다 �
 
 #: docs/c/bindings.md
 msgid "What that asks of a binding:"
-msgstr ""
+msgstr "이것이 바인딩에 요구하는 것:"
 
 #: docs/c/bindings.md
 msgid "**A thread the language did not start.** The completions of an asynchronous pool arrive on `kmipkit-async`, which is neither the language's nor the program's. The language must accept a call from such a thread:"
-msgstr ""
+msgstr "**언어가 시작하지 않은 스레드.** 비동기 풀의 완료는 언어의 것도 프로그램의 것도 아닌 `kmipkit-async`에 도착합니다. 언어는 그런 스레드의 호출을 받아들여야 합니다:"
 
 #: docs/c/bindings.md
 msgid "What C calls"
-msgstr ""
+msgstr "C가 호출하는 것"
 
 #: docs/c/bindings.md
 msgid "An upcall stub"
-msgstr ""
+msgstr "업콜 스텁"
 
 #: docs/c/bindings.md
 msgid "An `[UnmanagedCallersOnly]` method"
-msgstr ""
+msgstr "`[UnmanagedCallersOnly]` 메서드"
 
 #: docs/c/bindings.md
 msgid "A plain function"
-msgstr ""
+msgstr "평범한 함수"
 
 #: docs/c/bindings.md
 msgid "A `CFUNCTYPE`, which takes the interpreter lock"
-msgstr ""
+msgstr "인터프리터 잠금을 얻는 `CFUNCTYPE`"
 
 #: docs/c/bindings.md
 msgid "An exported function"
-msgstr ""
+msgstr "내보낸 함수"
 
 #: docs/c/bindings.md
 msgid "A function of the addon, which passes it to the thread of JavaScript through a thread-safe function of Node-API"
-msgstr ""
+msgstr "애드온의 함수. Node-API의 스레드 안전 함수를 통해 JavaScript의 스레드로 넘김"
 
 #: docs/c/bindings.md
 msgid "**Keep the function and its `user` alive.** A function pointer made for a closure, and the object `user` names, must not be collected while the library may call them:"
-msgstr ""
+msgstr "**함수와 그 `user`를 살아 있게 하세요.** 클로저를 위해 만든 함수 포인터와 `user`가 가리키는 객체는 라이브러리가 호출할 수 있는 동안 수집되어서는 안 됩니다:"
 
 #: docs/c/bindings.md
 msgid "Makes its stubs in a global arena"
-msgstr ""
+msgstr "전역 아레나에 스텁을 만듦"
 
 #: docs/c/bindings.md
 msgid "The methods are static, and `user` is a number, the key of a table"
-msgstr ""
+msgstr "메서드가 정적이고, `user`는 표의 키인 숫자임"
 
 #: docs/c/bindings.md
 msgid "Keeps the object on the heap until the last call"
-msgstr ""
+msgstr "마지막 호출까지 객체를 힙에 둠"
 
 #: docs/c/bindings.md
 msgid "Gives C a `cgo.Handle`, a small integer, instead of a Go pointer"
-msgstr ""
+msgstr "Go 포인터 대신 작은 정수인 `cgo.Handle`을 C에 줌"
 
 #: docs/c/bindings.md
 msgid "Keeps the `CFUNCTYPE` object of each function referenced for as long as C may call it"
-msgstr ""
+msgstr "C가 호출할 수 있는 동안 함수마다 `CFUNCTYPE` 객체의 참조를 유지함"
 
 #: docs/c/bindings.md
 msgid "The addon gives C a small structure with a number, the key of a table in JavaScript, and frees it when C calls it no more"
-msgstr ""
+msgstr "애드온이 JavaScript에 있는 표의 키인 숫자가 든 작은 구조체를 C에 주고, C가 더 이상 호출하지 않으면 해제함"
 
 #: docs/c/bindings.md
 msgid "**Nothing may unwind into the library.** An exception, a panic or a `longjmp` that leaves a callback crosses frames of Rust, which is undefined behaviour. Catch everything inside the callback and carry it to the caller's side."
-msgstr ""
+msgstr "**라이브러리 안으로 되감기(unwind)해서는 안 됩니다.** 콜백을 벗어나는 예외, 패닉, `longjmp`는 Rust의 프레임을 지나며, 이는 정의되지 않은 동작입니다. 콜백 안에서 모두 잡아 호출자 쪽으로 전달하세요."
 
 #: docs/c/bindings.md
 msgid "**Return soon from a completion.** The pool's one thread delivers every answer: hand the response to the language's own machinery (`CompletableFuture`, `Task`, `std::future`, an `asyncio` future, a channel, a promise) and return."
-msgstr ""
+msgstr "**완료 함수에서 빨리 반환하세요.** 풀의 스레드 하나가 모든 응답을 전달합니다. 응답을 언어 자체의 장치(`CompletableFuture`, `Task`, `std::future`, `asyncio` future, 채널, Promise)에 넘기고 반환하세요."
 
 #: docs/c/bindings.md
 msgid "**What a callback is called with is lent.** Copy what is kept before returning ([what is lent](1))."
-msgstr ""
+msgstr "**콜백이 호출될 때 받는 것은 빌려준 것입니다.** 보관할 것은 반환하기 전에 복사하세요([빌려주는 것](1))."
 
 #: docs/c/bindings.md
 msgid "The rules a C program follows are the same ([callbacks and how long they must live](1))."
-msgstr ""
+msgstr "C 프로그램이 따르는 규칙도 같습니다([콜백과, 살아 있어야 하는 기간](1))."
 
 #: docs/c/bindings.md
 msgid "Mapping statuses to errors"
-msgstr ""
+msgstr "상태를 오류에 대응시키기"
 
 #: docs/c/bindings.md
 msgid "A status is a number that does not change meaning: 1 to 15 are the kinds of error of every language, 100, 101 and 102 the ABI's own ([every status](1)). A binding maps them to its language's errors and keeps the number, the message, the hint, whether nothing was sent, and the server's *Result Reason*, all of which the `kmip_error_*` functions give."
-msgstr ""
+msgstr "상태는 의미가 바뀌지 않는 숫자입니다. 1부터 15까지는 모든 언어의 오류 종류이고, 100, 101, 102는 ABI 자체의 것입니다([모든 상태](1)). 바인딩은 이를 자기 언어의 오류에 대응시키고, 번호, 메시지, 힌트, 아무것도 보내지 않았는지, 서버의 *Result Reason*을 유지합니다. 모두 `kmip_error_*` 함수가 줍니다."
 
 #: docs/c/bindings.md
 msgid "The library writes its messages and hints with the names of the C ABI (`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). A binding replaces them with its own names, from a table of C names to its own that its generator writes, so the hints stay right when the ABI changes:"
-msgstr ""
+msgstr "라이브러리는 메시지와 힌트를 C ABI의 이름으로 씁니다(`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). 바인딩은 생성기가 쓰는, C 이름을 자체 이름에 대응시킨 표로 이를 자체 이름으로 바꾸므로, ABI가 바뀌어도 힌트가 계속 맞습니다:"
 
 #: docs/c/bindings.md
 msgid "The table"
-msgstr ""
+msgstr "표"
 
 #: docs/c/bindings.md
 msgid "Java, C#"
-msgstr ""
+msgstr "Java, C#"
 
 #: docs/c/bindings.md
 msgid "`c-names.txt`, read by `CNames.java` and `CNames.cs`"
-msgstr ""
+msgstr "`CNames.java`와 `CNames.cs`가 읽는 `c-names.txt`"
 
 #: docs/c/bindings.md
 msgid "What is generated, and what is written by hand"
-msgstr ""
+msgstr "생성하는 것과 직접 작성하는 것"
 
 #: docs/c/bindings.md
 msgid "Generated from the headers and `spec/`"
-msgstr ""
+msgstr "헤더와 `spec/`에서 생성"
 
 #: docs/c/bindings.md
 msgid "Written by hand"
-msgstr ""
+msgstr "직접 작성"
 
 #: docs/c/bindings.md
 msgid "The request and response of every operation, the tags, enumerations, masks and vendors' constants, the layout of every C structure, the table of names for the hints."
-msgstr ""
+msgstr "모든 작업의 요청과 응답, 태그, 열거형, 마스크, 벤더의 상수, 모든 C 구조체의 레이아웃, 힌트를 위한 이름의 표."
 
 #: docs/c/bindings.md
 msgid "Loading the library; clients and pools that close in the language's way; errors; the asynchronous pool in the language's idiom; copying values in and out; the shortcuts of the Rust client ([shortcuts.md](1))."
-msgstr ""
+msgstr "라이브러리 로드하기. 언어의 방식으로 닫는 클라이언트와 풀. 오류. 언어의 관용구로 된 비동기 풀. 값을 안팎으로 복사하기. Rust 클라이언트의 단축 호출([shortcuts.md](1))."
 
 #: docs/c/bindings.md
 msgid "`cargo xtask java`, `csharp`, `cpp`, `python`, `go` and `node` write the generated part, and `cargo xtask generate` runs them all; each has `--check`, which CI runs, so an operation added to the library reaches every binding by running one command, and cannot be forgotten. A new binding is best made the same way: a generator in `crates/xtask` that reads the headers, and a small runtime."
-msgstr ""
+msgstr "`cargo xtask java`, `csharp`, `cpp`, `python`, `go`, `node`가 생성되는 부분을 쓰고, `cargo xtask generate`가 모두 실행합니다. 각각 CI가 실행하는 `--check`가 있으므로, 라이브러리에 추가한 작업은 명령 하나로 모든 바인딩에 도달하며 잊힐 수 없습니다. 새 바인딩도 같은 방식으로 만드는 것이 가장 좋습니다: 헤더를 읽는 `crates/xtask`의 생성기와 작은 런타임."
 
 #: docs/c/bindings.md
 msgid "The shortcuts ([decision 0028](1)) are the same set in every binding, written in its idiom over the requests it already has. A binding builds its own request objects, so it does not call the C functions that fill a C request (`kmip_create_request_set_*`); it uses `kmip_item_object_type` for the object type of *Register* and `kmip_item_attribute_reference` for an *Attribute Reference*, so that those are decided once, by the library."
-msgstr ""
+msgstr "단축 호출([결정 0028](1))은 모든 바인딩에서 같은 집합이며, 이미 있는 요청 위에 그 언어의 관용구로 작성합니다. 바인딩은 자체 요청 객체를 만들므로 C 요청을 채우는 C 함수(`kmip_create_request_set_*`)를 호출하지 않습니다. *Register*의 객체 타입에는 `kmip_item_object_type`을, *Attribute Reference*에는 `kmip_item_attribute_reference`를 사용하므로, 이들은 라이브러리가 한 번만 정합니다."
 
 #: docs/c/bindings.md
 msgid "Testing a binding"
-msgstr ""
+msgstr "바인딩 테스트하기"
 
 #: docs/c/bindings.md
 msgid "**The test server.** `crates/kmipkit-test-server` is the fake server of the Rust tests as a program ([no KMIP server at hand](1)). It prints its ports, and on each line of its standard input says how many objects it holds, so a test can check that it left none."
-msgstr ""
+msgstr "**테스트 서버.** `crates/kmipkit-test-server`는 프로그램으로 된 Rust 테스트의 테스트 서버입니다([쓸 수 있는 KMIP 서버가 없을 때](1)). 포트를 출력하고, 표준 입력의 줄마다 객체를 몇 개 가지고 있는지 말하므로, 테스트는 아무것도 남기지 않았는지 확인할 수 있습니다."
 
 #: docs/c/bindings.md
 msgid "**The battery.** Each binding has the verification of a server in `verifications/<language>`, with the same checks as the Rust one: its report against a server must have the same numbers as the Rust report against the same server ([`verifications/c`](1) is the one in C)."
-msgstr ""
+msgstr "**검증 묶음.** 바인딩마다 `verifications/<language>`에 Rust의 것과 같은 확인 항목이 있는 서버 검증이 있습니다. 한 서버에 대한 보고서의 숫자는 같은 서버에 대한 Rust 보고서와 같아야 합니다(C로 된 것은 [`verifications/c`](1))."
 
 #: docs/c/bindings.md
 msgid "**The documentation.** A binding checks the code of its guide: `GuideTest` and `ExamplesTest` in Java and C#, the test `guide` of C++, `docs_test.go` in Go, the docs test of Python, `docs.test.ts` in Node.js ([testing.md](1))."
-msgstr ""
+msgstr "**문서.** 바인딩은 가이드의 코드를 확인합니다: Java와 C#의 `GuideTest`와 `ExamplesTest`, C++의 테스트 `guide`, Go의 `docs_test.go`, Python의 문서 테스트, Node.js의 `docs.test.ts`([testing.md](1))."
 
 #: docs/c/bindings.md
 msgid "**Everything Rust can do.** A binding is complete or it is not done: every operation, setting, pool, batch, trace, vendor extension, the listener and the asynchronous pool."
-msgstr ""
+msgstr "**Rust가 할 수 있는 모든 것.** 바인딩은 완전하거나, 아니면 끝나지 않은 것입니다: 모든 작업, 설정, 풀, 배치, 추적, 벤더 확장, 리스너, 비동기 풀."
