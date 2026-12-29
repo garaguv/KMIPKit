@@ -1471,7 +1471,7 @@ msgstr "Каждый тег KMIP 2.0, 2.1 и 3.0, в порядке их ном�
 
 #: docs/node/requests.md
 msgid "Every value of the enumeration that the tag holds, or every bit of its mask; none if it holds neither. From 1.6.0 on"
-msgstr "Каждое значение перечисления, которое содержит тег, или каждый бит его маски; ни одного, если в нём нет ни того, ни другого. Начиная с 1.6.0"
+msgstr "Каждое значение перечисления, содержащегося в теге, или каждый бит его маски; ни одного, если в нём нет ни того, ни другого. Начиная с 1.6.0"
 
 #: docs/node/requests.md
 msgid "`'2.1'` for `Version.V2_1`; of a version the library does not speak too"
@@ -3055,7 +3055,7 @@ msgstr "`setSettings`, `setUnreadableAttributes`, `addCredential`, `removeCreden
 
 #: docs/node/concurrency.md
 msgid "`AsyncPool.over(transport, version)`, with the same `Transport` as a client ([connecting](1)). It has one connection. The `signal` that `exchange` receives is aborted when nobody waits for the answer any more. An exchange may take what `exchangeTimeoutMs` of the transport (from 1.6.0 on; not given, or 0, 120 seconds; negative, no limit) says, or the `exchangeTimeoutMs` of its call, which `limitNextExchange` is told before it. A `ConfigurationError` that `exchange` throws says that nothing was sent, and the transport stays for the next request."
-msgstr "`AsyncPool.over(transport, version)`, с таким же `Transport`, как у клиента ([подключение](1)). Соединение у него одно. `signal`, который получает `exchange`, срабатывает, когда ответа больше никто не ждёт. Обмен может длиться столько, сколько говорит `exchangeTimeoutMs` транспорта (начиная с 1.6.0; если не указан или 0 — 120 секунд; отрицательное — без ограничения), или `exchangeTimeoutMs` своего вызова, который до него сообщают `limitNextExchange`. `ConfigurationError`, которую выбрасывает `exchange`, говорит, что ничего не отправлено, и транспорт остаётся для следующего запроса."
+msgstr "`AsyncPool.over(transport, version)`, с таким же `Transport`, как у клиента ([подключение](1)). Соединение у него одно. `signal`, который передаётся в `exchange`, срабатывает, когда ответа больше никто не ждёт. Обмен может длиться столько, сколько говорит `exchangeTimeoutMs` транспорта (начиная с 1.6.0; если не указан или 0 — 120 секунд; отрицательное — без ограничения), или `exchangeTimeoutMs` своего вызова, который до него сообщают `limitNextExchange`. `ConfigurationError`, которую выбрасывает `exchange`, говорит, что ничего не отправлено, и транспорт остаётся для следующего запроса."
 
 #: docs/node/concurrency.md
 msgid "A pool that lends clients"
@@ -3183,7 +3183,7 @@ msgstr "`listener.close()` завершает ожидающий `accept` и о�
 
 #: docs/node/server-requests.md
 msgid "`incoming.socket`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. It is for a native module: Node.js sets no option of a socket it did not open. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
-msgstr "`incoming.socket`, начиная с 1.6.0, — это номер его сокета (файловый дескриптор или, в Windows, `SOCKET`), для параметра, для которого у слушателя нет настройки. Он нужен нативному модулю: Node.js не задаёт параметров сокета, который открыл не он сам. Сокет остаётся у библиотеки: его нельзя закрывать, читать из него или писать в него, а также использовать после рукопожатия."
+msgstr "`incoming.socket`, начиная с 1.6.0, — это номер его сокета (файловый дескриптор или, в Windows, `SOCKET`), для параметра, для которого у слушателя нет настройки. Он нужен нативному модулю: Node.js не задаёт параметров сокета, открытого не им. Сокет остаётся у библиотеки: его нельзя закрывать, читать из него или писать в него, а также использовать после рукопожатия."
 
 #: docs/node/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeoutMs`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
