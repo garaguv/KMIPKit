@@ -4127,7 +4127,7 @@ msgstr ""
 
 #: docs/node/transfer.md
 msgid "`WRAPPED`, `AS_STORED`, `PUBLIC` or `CLEAR`"
-msgstr ""
+msgstr "`WRAPPED`, `AS_STORED`, `PUBLIC` o `CLEAR`"
 
 #: docs/node/transfer.md
 msgid "What the target does not have of it, what both servers say the same of, and what could not be compared"
