@@ -2209,7 +2209,7 @@ msgstr "Seules les formes des Profiles sont lues."
 
 #: docs/cpp/settings.md
 msgid "`client.settings().naming({\"Cosmian KMS\"})` gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
-msgstr ""
+msgstr "`client.settings().naming({\"Cosmian KMS\"})` donne celui qui écrit et lit comme le fait un client, d'après ses paramètres, avec les produits dont les noms sont compris. À partir de la 1.6.0."
 
 #: docs/cpp/settings.md
 msgid "The binding reads none. `kmipkit_c` reads two, once, when it is first used: `KMIPKIT_LOG`, the level of its logs, and `KMIPKIT_LOG_FILE`, the file they go to instead of the standard error ([the library's logs](1)). `Probe::command` reads the options of the command from `KMIPKIT_PROBE_...` too ([the probe](2)). OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the authorities of the system. The examples read `KMIP_HOST` and its like ([examples](3))."

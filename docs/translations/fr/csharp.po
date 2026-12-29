@@ -1561,7 +1561,7 @@ msgstr ""
 
 #: docs/csharp/shortcuts.md
 msgid "The *Object Type* of `Import` is read from the object, that of `CreateSplitKey` is *Split Key*, and the *Put Function* of `Put` is *New*."
-msgstr ""
+msgstr "L'*Object Type* d'`Import` se lit dans l'objet, celui de `CreateSplitKey` est *Split Key*, et la *Put Function* de `Put` est *New*."
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithName(text)` (*Uninterpreted Text String* *Name*)"
@@ -1789,7 +1789,7 @@ msgstr "**Liens.** Un lien vers un autre objet est une structure *Link* en KMIP 
 
 #: docs/csharp/keys.md
 msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.Link` takes an `Id` too (`Id.Name(\"new-key\")`), and `item.LinkedId()` gives the `Id`, with its kind. From 1.6.0 on."
-msgstr ""
+msgstr "En KMIP 3.0, un lien peut dire le *Name* de l'objet au lieu de son identifiant : `Item.Link` prend aussi un `Id` (`Id.Name(\"new-key\")`), et `item.LinkedId()` donne l'`Id`, avec son type. À partir de la 1.6.0."
 
 #: docs/csharp/keys.md
 msgid "`item.ObjectType()` says the Object Type of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
@@ -3245,7 +3245,7 @@ msgstr "Impose une lecture stricte de JSON et de XML."
 
 #: docs/csharp/settings.md
 msgid "`client.Settings().ToNaming(\"Cosmian KMS\")` gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
-msgstr ""
+msgstr "`client.Settings().ToNaming(\"Cosmian KMS\")` donne celui qui écrit et lit comme le fait un client, d'après ses paramètres, avec les produits dont les noms sont compris. À partir de la 1.6.0."
 
 #: docs/csharp/settings.md
 msgid "What `ToString()` shows"
@@ -4743,7 +4743,7 @@ msgstr "Les noms en JSON et en XML, le texte pour une personne et la vérificati
 
 #: docs/csharp/vendors.md
 msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `KmipException.Problems`. And `Kmip.ValidateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
-msgstr ""
+msgstr "Chacune des choses qui ne vont pas est aussi une valeur, avec sa ligne, sa colonne, sa clé et ce que c'est : `KmipException.Problems`. Et `Kmip.ValidateVendor(text)` vérifie le texte d'un fichier sans le charger, comme le fait `kmipkit vendor check` : là, un fichier sans `format` est refusé. Les deux à partir de la 1.6.0."
 
 #: docs/csharp/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.VendorValue(acme, Kmip.VendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
@@ -4895,7 +4895,7 @@ msgstr "Quand un appel finit, une seule fois, nouvelles tentatives comprises ([m
 
 #: docs/csharp/diagnostics.md
 msgid "`Operation`, `DurationUs`, `ErrorKind`, `ResultReason`; `NothingWasSent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent."
-msgstr ""
+msgstr "`Operation`, `DurationUs`, `ErrorKind`, `ResultReason` ; `NothingWasSent` (à partir de la 1.6.0), d'un appel annulé, s'il est certain que rien n'en a été envoyé."
 
 #: docs/csharp/diagnostics.md
 msgid "When a call had to wait for a connection of a full pool. From 1.2.0 on."

@@ -1989,7 +1989,7 @@ msgstr ""
 
 #: docs/go/shortcuts.md
 msgid "The *Object Type* of `NewImportRequest` is read from the object, that of `NewCreateSplitKeyRequest` is *Split Key*, and the *Put Function* of `NewPutRequest` is *New*."
-msgstr ""
+msgstr "L'*Object Type* d'`NewImportRequest` se lit dans l'objet, celui de `NewCreateSplitKeyRequest` est *Split Key*, et la *Put Function* de `NewPutRequest` est *New*."
 
 #: docs/go/shortcuts.md
 msgid "Every refinement"
@@ -5007,7 +5007,7 @@ msgstr "Une requête est renvoyée ([ce qui l'est](1)), ou la connexion est tent
 
 #: docs/go/diagnostics.md
 msgid "`Operation`, `Duration`, `ErrorKind`, `ResultReason`; `NothingWasSent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent."
-msgstr ""
+msgstr "`Operation`, `Duration`, `ErrorKind`, `ResultReason` ; `NothingWasSent` (à partir de la 1.6.0), d'un appel annulé, s'il est certain que rien n'en a été envoyé."
 
 #: docs/go/diagnostics.md
 msgid "An event of a newer native library that this package does not know has a `Kind` of its own number; its `Text` still says what."
