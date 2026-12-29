@@ -14043,87 +14043,87 @@ msgstr "*Object Type* *Symmetric Key*; атрибуты *Cryptographic Algorithm
 
 #: docs/shortcuts.md
 msgid "as `create_symmetric_key`, with the algorithm *AES*"
-msgstr ""
+msgstr "как `create_symmetric_key`, с алгоритмом *AES*"
 
 #: docs/shortcuts.md
 msgid "*Cryptographic Algorithm* and *Cryptographic Length* in the *Common Attributes* (both keys)"
-msgstr ""
+msgstr "*Cryptographic Algorithm* и *Cryptographic Length* в *Common Attributes* (для обоих ключей)"
 
 #: docs/shortcuts.md
 msgid "*Object Type*, read from the object (a *Symmetric Key* object is of type *Symmetric Key*)"
-msgstr ""
+msgstr "*Object Type*, который читается из объекта (у объекта *Symmetric Key* тип — *Symmetric Key*)"
 
 #: docs/shortcuts.md
 msgid "the attribute *Name*, of type *Uninterpreted Text String*. Not of a key pair, which is two objects: in KMIP a name is of one object only. A *Name* added to a list of attributes without its type (type 0 in C, Java, C#, Python, Go and Node.js; the argument left out in C++) is the same"
-msgstr ""
+msgstr "атрибут *Name* типа *Uninterpreted Text String*. Не у пары ключей, потому что это два объекта: в KMIP имя принадлежит только одному объекту. *Name*, добавленный в список атрибутов без типа (тип 0 в C, Java, C#, Python, Go и Node.js; пропущенный аргумент в C++), — это то же самое"
 
 #: docs/shortcuts.md
 msgid "a *Name* in the *Private Key Attributes* and one in the *Public Key Attributes*"
-msgstr ""
+msgstr "один *Name* в *Private Key Attributes* и один в *Public Key Attributes*"
 
 #: docs/shortcuts.md
 msgid "*Create*, *Register*"
-msgstr ""
+msgstr "*Create*, *Register*"
 
 #: docs/shortcuts.md
 msgid "a *Cryptographic Usage Mask* in the *Private Key Attributes* and one in the *Public Key Attributes*"
-msgstr ""
+msgstr "одна *Cryptographic Usage Mask* в *Private Key Attributes* и одна в *Public Key Attributes*"
 
 #: docs/shortcuts.md
 msgid "an *Attribute Reference* to the attribute of that tag; an *Attribute Reference* given instead of the tag is sent as it is ([a tag or an Attribute Reference](1))"
-msgstr ""
+msgstr "*Attribute Reference* на атрибут с этим тегом; *Attribute Reference*, указанный вместо тега, отправляется как есть ([тег или Attribute Reference](1))"
 
 #: docs/shortcuts.md
 msgid "the same, for the attribute to delete"
-msgstr ""
+msgstr "то же для атрибута, который нужно удалить"
 
 #: docs/shortcuts.md
 msgid "the cryptographic operations"
-msgstr ""
+msgstr "криптографические операции"
 
 #: docs/shortcuts.md
 msgid "*Init Indicator* true, *Final Indicator* true"
-msgstr ""
+msgstr "*Init Indicator* true, *Final Indicator* true"
 
 #: docs/shortcuts.md
 msgid "Every other shortcut copies its arguments into the fields of the same meaning (`encrypt(id, data)` is the *Unique Identifier* and the *Data* of *Encrypt*; `.iv(bytes)` is its *IV/Counter/Nonce*)."
-msgstr ""
+msgstr "Каждый другой краткий вызов копирует свои аргументы в поля с тем же смыслом (`encrypt(id, data)` — это *Unique Identifier* и *Data* операции *Encrypt*; `.iv(bytes)` — её *IV/Counter/Nonce*)."
 
 #: docs/shortcuts.md
 msgid "No shortcut fills the *Cryptographic Parameters*. If the key has none of its own, the request needs them: KMIP has no default for the *Block Cipher Mode*, and AES-GCM needs a *Tag Length* too (§4.16). Some servers assume both, and others refuse the request."
-msgstr ""
+msgstr "Ни один краткий вызов не заполняет *Cryptographic Parameters*. Если у самого ключа их нет, они нужны в запросе: в KMIP нет значения по умолчанию для *Block Cipher Mode*, а AES-GCM нужен ещё и *Tag Length* (§4.16). Одни серверы подразумевают и то и другое, другие отклоняют запрос."
 
 #: docs/shortcuts.md
 msgid "Shortcuts in each language"
-msgstr ""
+msgstr "Краткие вызовы на каждом языке"
 
 #: docs/shortcuts.md
 msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have 24 of them, the starts programs write most, with the refinements of each; for the other operations, and for any field a shortcut does not cover, they use the request form, which has everything. [rust/shortcuts.md](1) lists every call and refinement of the Rust client and says which the bindings have."
-msgstr ""
+msgstr "У клиента Rust есть вызов для каждой из 64 операций, которые отправляет клиент. В биндингах их 24, те, с которых программы начинают чаще всего, с уточнениями каждого; для остальных операций и для любого поля, которого краткий вызов не охватывает, используется форма с запросом, где есть всё. В [rust/shortcuts.md](1) перечислены все вызовы и уточнения клиента Rust и сказано, какие из них есть в биндингах."
 
 #: docs/shortcuts.md
 msgid "A batch in every language"
-msgstr ""
+msgstr "Батч на каждом языке"
 
 #: docs/shortcuts.md
 msgid "A batch is the same thing everywhere: requests added one by one, each giving a receipt; one message; each result asked for with its receipt. It starts from the client, or the asynchronous pool, that sends it."
-msgstr ""
+msgstr "Батч везде одно и то же: запросы, которые добавляются по одному и каждый даёт квитанцию; одно сообщение; каждый результат запрашивается по квитанции. Он начинается с клиента или асинхронного пула, который его отправляет."
 
 #: docs/shortcuts.md
 msgid "Start"
-msgstr ""
+msgstr "Начать"
 
 #: docs/shortcuts.md
 msgid "Add"
-msgstr ""
+msgstr "Добавить"
 
 #: docs/shortcuts.md
 msgid "Send"
-msgstr ""
+msgstr "Отправить"
 
 #: docs/shortcuts.md
 msgid "A result"
-msgstr ""
+msgstr "Результат"
 
 #: docs/shortcuts.md
 msgid "`batch.add(request)`, or `batch.add_<operation>(request)`"
@@ -14131,155 +14131,155 @@ msgstr "`batch.add(request)` или `batch.add_<operation>(request)`"
 
 #: docs/shortcuts.md
 msgid "`batch.create_aes_key(...)`, one method per operation"
-msgstr ""
+msgstr "`batch.create_aes_key(...)`, по одному методу на операцию"
 
 #: docs/shortcuts.md
 msgid "`results.Err(receipt)`, the response already filled"
-msgstr ""
+msgstr "`results.Err(receipt)`, ответ уже заполнен"
 
 #: docs/shortcuts.md
 msgid "`batch.createAesKey(...)`, one method per operation"
-msgstr ""
+msgstr "`batch.createAesKey(...)`, по одному методу на операцию"
 
 #: docs/shortcuts.md
 msgid "Each guide's batches page has the whole of it: [Rust](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7), [C](8)."
-msgstr ""
+msgstr "Всё целиком — на странице о батчах каждого руководства: [Rust](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7), [C](8)."
 
 #: docs/shortcuts.md
 msgid "Taking an object out of use takes one or two operations, depending on its state: KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active object is revoked first; and a server may refuse to revoke an object that is not Active (Cosmian KMS 5.30.0 refuses it for a Pre-Active one, unless the reason is a compromise). So every language has *retire*, a convenience of this library over standard operations, not an operation of KMIP. It sends, each in a message of its own:"
-msgstr ""
+msgstr "Чтобы вывести объект из использования, нужна одна или две операции, в зависимости от его состояния: KMIP уничтожает объект только в состоянии Pre-Active или Deactivated (KMIP 2.1 §6.1.15), а Compromised становится Destroyed Compromised (модель состояний, §4.57), поэтому объект Active сначала отзывают; а сервер может отказаться отзывать объект, который не Active (Cosmian KMS 5.30.0 отказывает для Pre-Active, если только причина — не компрометация). Поэтому на каждом языке есть *retire* — удобство этой библиотеки поверх стандартных операций, а не операция KMIP. Он отправляет, каждую в отдельном сообщении:"
 
 #: docs/shortcuts.md
 msgid "*Get Attributes* of the object's *State*, unless the program gives the state it knows. Only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say;"
-msgstr ""
+msgstr "*Get Attributes* для *State* объекта, если программа не указала состояние, которое ей известно. Читается только состояние: атрибут ответа, который библиотека не может прочитать, откладывается в сторону, что бы ни говорили параметры;"
 
 #: docs/shortcuts.md
 msgid "only if the state is *Active*, *Revoke* with the reason given. In KMIP 3.0 *Revoke* always makes the object Compromised (§6.1.51), so there it is *Deactivate*, unless the reason is a compromise (*Key Compromise*, *CA Compromise*, *AA Compromise*). KMIP has fewer reasons to deactivate than to revoke: the code sent is *Unspecified*, and the message, that of the reason or the name of its code (`Superseded`);"
-msgstr ""
+msgstr "только если состояние — *Active*, *Revoke* с указанной причиной. В KMIP 3.0 *Revoke* всегда делает объект Compromised (§6.1.51), поэтому там это *Deactivate*, если только причина — не компрометация (*Key Compromise*, *CA Compromise*, *AA Compromise*). Причин деактивировать в KMIP меньше, чем причин отозвать: отправляется код *Unspecified*, а сообщение — то, что в причине, или имя её кода (`Superseded`);"
 
 #: docs/shortcuts.md
 msgid "*Destroy*, whose response it returns."
-msgstr ""
+msgstr "*Destroy*, ответ которого он и возвращает."
 
 #: docs/shortcuts.md
 msgid "**The object is destroyed, and that cannot be undone**: what only that key opens is lost."
-msgstr ""
+msgstr "**Объект уничтожается, и отменить это нельзя**: то, что открывает только этот ключ, потеряно."
 
 #: docs/shortcuts.md
 msgid "An object whose state the server does not give is destroyed without revoking it. The first request that fails ends the call with its error, and what was done stays done."
-msgstr ""
+msgstr "Объект, состояния которого сервер не сообщает, уничтожается без отзыва. Первый запрос, который не удался, завершает вызов своей ошибкой, а то, что уже сделано, остаётся сделанным."
 
 #: docs/shortcuts.md
 msgid "The identifier is the one the server gave, as it gave it: a server of KMIP 3.0 may name its objects by a *Reference*, and take nothing else back. The *ID Placeholder* and a place in a batch are refused, and nothing is sent: each request goes in a message of its own, and there is no earlier one that they could name."
-msgstr ""
+msgstr "Идентификатор — тот, что дал сервер, в том виде, в каком он его дал: сервер KMIP 3.0 может называть свои объекты с помощью *Reference* и ничего другого обратно не принимать. *ID Placeholder* и место в батче отклоняются, и ничего не отправляется: каждый запрос идёт в отдельном сообщении, и более раннего, который они могли бы назвать, нет."
 
 #: docs/shortcuts.md
 msgid "Retire"
-msgstr ""
+msgstr "Вывод из эксплуатации"
 
 #: docs/shortcuts.md
 msgid "The state already known"
-msgstr ""
+msgstr "Состояние уже известно"
 
 #: docs/shortcuts.md
 msgid "`spec::State::Active` as the third argument"
-msgstr ""
+msgstr "`spec::State::Active` третьим аргументом"
 
 #: docs/shortcuts.md
 msgid "`State.ACTIVE` as the third argument"
-msgstr ""
+msgstr "`State.ACTIVE` третьим аргументом"
 
 #: docs/shortcuts.md
 msgid "`KMIP_STATE_ACTIVE` instead of 0"
-msgstr ""
+msgstr "`KMIP_STATE_ACTIVE` вместо 0"
 
 #: docs/shortcuts.md
 msgid "The reason is a *Revocation Reason*: `RevocationReason::new(code)` in Rust; in the bindings an item of that structure, as each makes one: Java `Structures.revocationReason(code)`, C# `Structures.RevocationReason(code)`, C++ `Structures::revocation_reason(code)`, Python `RevocationReason(...).to_item()`, Go `kmipkit.RevocationReason{...}.Item()`, Node.js `revocationReason(code)`, C `kmip_item_revocation_reason`."
-msgstr ""
+msgstr "Причина — это *Revocation Reason*: `RevocationReason::new(code)` в Rust; в биндингах — элемент этой структуры, который каждый создаёт по-своему: Java `Structures.revocationReason(code)`, C# `Structures.RevocationReason(code)`, C++ `Structures::revocation_reason(code)`, Python `RevocationReason(...).to_item()`, Go `kmipkit.RevocationReason{...}.Item()`, Node.js `revocationReason(code)`, C `kmip_item_revocation_reason`."
 
 #: docs/shortcuts.md
 msgid "Where retire is"
-msgstr ""
+msgstr "Где есть retire"
 
 #: docs/shortcuts.md
 msgid "Retire is wherever the shortcuts send something: on every client, on a client a pool lends, and on every asynchronous pool, where it returns as the other shortcuts return there (a future, a coroutine, a callback). The asynchronous pool sends its requests one after the other on one of its connections, without blocking the caller."
-msgstr ""
+msgstr "Retire есть везде, где краткие вызовы что-то отправляют: у каждого клиента, у клиента, выданного пулом, и у каждого асинхронного пула, где он возвращает то же, что и другие краткие вызовы (future, корутину, колбэк). Асинхронный пул отправляет его запросы один за другим по одному из своих соединений, не блокируя вызывающий код."
 
 #: docs/shortcuts.md
 msgid "A client (and one a pool lends)"
-msgstr ""
+msgstr "Клиент (и выданный пулом)"
 
 #: docs/shortcuts.md
 msgid "A synchronous pool itself"
-msgstr ""
+msgstr "Сам синхронный пул"
 
 #: docs/shortcuts.md
 msgid "`pool.get()?.retire(..)`: a pool lends clients and has no calls of its own"
-msgstr ""
+msgstr "`pool.get()?.retire(..)`: пул выдаёт клиентов, а собственных вызовов у него нет"
 
 #: docs/shortcuts.md
 msgid "`pool.get().await?.retire(..).send().await` (`aio::Pool` lends `aio::Client`s)"
-msgstr ""
+msgstr "`pool.get().await?.retire(..).send().await` (`aio::Pool` выдаёт `aio::Client`)"
 
 #: docs/shortcuts.md
 msgid "`pool.get().retire(..)`: as in Rust"
-msgstr ""
+msgstr "`pool.get().retire(..)`: как в Rust"
 
 #: docs/shortcuts.md
 msgid "`pool.Get().Retire(..)`: as in Rust"
-msgstr ""
+msgstr "`pool.Get().Retire(..)`: как в Rust"
 
 #: docs/shortcuts.md
 msgid "`client.retire(..)`, which sends at once"
-msgstr ""
+msgstr "`client.retire(..)`, который отправляет сразу"
 
 #: docs/shortcuts.md
 msgid "`pool.retire(..)`, a `std::future<DestroyResponse>`"
-msgstr ""
+msgstr "`pool.retire(..)`, возвращает `std::future<DestroyResponse>`"
 
 #: docs/shortcuts.md
 msgid "`pool.Retire(..)`: a Go pool has the methods of a client"
-msgstr ""
+msgstr "`pool.Retire(..)`: у пула в Go есть методы клиента"
 
 #: docs/shortcuts.md
 msgid "`pool.Retire(..)`, which waits for the answer as the pool's other methods do"
-msgstr ""
+msgstr "`pool.Retire(..)`, который ждёт ответа, как и другие методы пула"
 
 #: docs/shortcuts.md
 msgid "`await pool.use((client) => client.retire(..))`: as in Rust"
-msgstr ""
+msgstr "`await pool.use((client) => client.retire(..))`: как в Rust"
 
 #: docs/shortcuts.md
 msgid "`kmip_pool_get`, then `kmip_retire`: as in Rust"
-msgstr ""
+msgstr "`kmip_pool_get`, затем `kmip_retire`: как в Rust"
 
 #: docs/shortcuts.md
 msgid "`kmip_async_retire`, whose completion receives a `kmip_destroy_response`"
-msgstr ""
+msgstr "`kmip_async_retire`, функция завершения которого получает `kmip_destroy_response`"
 
 #: docs/shortcuts.md
 msgid "**Not in a batch.** A batch is one message whose requests the server carries out in one go, and retire is up to three messages, the second and third depending on the answer to the first. So it has no request of its own: Python's `Batch`, which has a method for each shortcut, has no `retire`, and no `retire` gives anything to `batch.add` in any language. In a batch, write what retire would send, *Revoke* and then *Destroy* (of an object you know to be Active), with the requests of their shortcuts."
-msgstr ""
+msgstr "**Не в батче.** Батч — это одно сообщение, запросы которого сервер выполняет за один раз, а retire — это до трёх сообщений, причём второе и третье зависят от ответа на первое. Поэтому собственного запроса у него нет: в `Batch` из Python, где есть метод для каждого краткого вызова, нет `retire`, и ни на одном языке никакой `retire` не даёт ничего, что можно передать в `batch.add`. В батче пишите то, что отправил бы retire, *Revoke*, а затем *Destroy* (для объекта, о котором вы знаете, что он Active), запросами их кратких вызовов."
 
 #: docs/shortcuts.md
 msgid "A tag or an Attribute Reference"
-msgstr ""
+msgstr "Тег или Attribute Reference"
 
 #: docs/shortcuts.md
 msgid "Rust's `delete_attribute(id, ...)` and `.attribute(...)` of `get_attributes` take an `impl Into<AttributeReference>`, and every binding takes the same three forms:"
-msgstr ""
+msgstr "`delete_attribute(id, ...)` и `.attribute(...)` у `get_attributes` в Rust принимают `impl Into<AttributeReference>`, а каждый биндинг принимает те же три формы:"
 
 #: docs/shortcuts.md
 msgid "**a tag**: the *Attribute Reference* to the attribute of that tag, a standard one (*State*) or one with a tag of a vendor;"
-msgstr ""
+msgstr "**тег**: *Attribute Reference* на атрибут с этим тегом, стандартный (*State*) или с тегом производителя;"
 
 #: docs/shortcuts.md
 msgid "**the name of a vendor attribute**, its *Vendor Identification* and its *Attribute Name* ([vendors.md](1));"
-msgstr ""
+msgstr "**имя атрибута производителя**, его *Vendor Identification* и *Attribute Name* ([vendors.md](1));"
 
 #: docs/shortcuts.md
 msgid "**an *Attribute Reference* item**, sent as it is."
-msgstr ""
+msgstr "**элемент *Attribute Reference***, который отправляется как есть."
 
 #: docs/shortcuts.md
 msgid "A tag"
@@ -14287,1295 +14287,1295 @@ msgstr "Тег"
 
 #: docs/shortcuts.md
 msgid "The name of a vendor attribute"
-msgstr ""
+msgstr "Имя атрибута производителя"
 
 #: docs/shortcuts.md
 msgid "An item"
-msgstr ""
+msgstr "Элемент"
 
 #: docs/shortcuts.md
 msgid "built with `kmip_item_structure`"
-msgstr ""
+msgstr "собранный через `kmip_item_structure`"
 
 #: docs/shortcuts.md
 msgid "Where the shortcuts are tested"
-msgstr ""
+msgstr "Где проверяются краткие вызовы"
 
 #: docs/shortcuts.md
 msgid "Each binding but that of Node.js checks that the request every shortcut builds is the one the request form builds: `ShortcutsTest` in Java and C#, `tests/test_shortcuts.cpp` in C++ (some of them), `tests/test_shortcuts.py` in Python, `shortcuts_test.go` in Go, and the C tests of `crates/kmipkit-ffi` (`tests/c/abi.c`). Then it sends to the test server of the repository those of the operations that server carries out ([testing](1)). A shortcut of an operation it does not carry out (*Certify*, *Sign*, *MAC*...) is compared with the request form only, or sent and refused as not supported, which shows that the message went through. The tests of Node.js send some of them to that server, and compare none."
-msgstr ""
+msgstr "Каждый биндинг, кроме Node.js, проверяет, что запрос, который собирает каждый краткий вызов, совпадает с тем, который собирает форма с запросом: `ShortcutsTest` в Java и C#, `tests/test_shortcuts.cpp` в C++ (некоторые из них), `tests/test_shortcuts.py` в Python, `shortcuts_test.go` в Go и тесты C в `crates/kmipkit-ffi` (`tests/c/abi.c`). Затем он отправляет на тестовый сервер из репозитория те операции, которые этот сервер выполняет ([тестирование](1)). Краткий вызов операции, которую он не выполняет (*Certify*, *Sign*, *MAC*...), только сравнивается с формой с запросом или отправляется и отклоняется как неподдерживаемый, что показывает, что сообщение дошло. Тесты Node.js отправляют некоторые из них на этот сервер и ничего не сравнивают."
 
 #: docs/shortcuts.md
 msgid "A shortcut is the same in every binding: it takes the arguments the Rust call takes, all of them required, and fills the same defaults. Where a language adds something, it is a convenience over the same request (an identifier as a string or an `Id` in Java and C#; `object_type=` for an object the library does not know, in Python); each binding's page says so. In one thing Go has less: the data of its cryptographic shortcuts is bytes. The output of an earlier request of a batch, which the other languages take there too, is given in the request the shortcut builds ([go/shortcuts.md](1))."
-msgstr ""
+msgstr "Краткий вызов одинаков во всех биндингах: он принимает те же аргументы, что и вызов в Rust, все обязательные, и заполняет те же значения по умолчанию. Если язык что-то добавляет, это удобство поверх того же запроса (идентификатор в виде строки или `Id` в Java и C#; `object_type=` для объекта, которого библиотека не знает, в Python); об этом сказано на странице каждого биндинга. В одном у Go меньше: данные его криптографических кратких вызовов — это байты. Результат более раннего запроса батча, который остальные языки принимают и там, указывается в запросе, собранном кратким вызовом ([go/shortcuts.md](1))."
 
 #: docs/oasis-player.md
 msgid "The OASIS case player: `kmipkit-oasis-player`"
-msgstr ""
+msgstr "Проигрыватель тестов OASIS: `kmipkit-oasis-player`"
 
 #: docs/oasis-player.md
 msgid "OASIS publishes 609 test cases with KMIP 2.0, 2.1 and 3.0: files of requests, each followed by the response a conformant server gives. They are in [`tests/vectors/oasis/`](1), unchanged. `kmipkit-oasis-player` sends the requests of a case to a running server and compares what comes back with the case. It says, case by case, whether the server passed, and where the first difference is."
-msgstr ""
+msgstr "OASIS публикует вместе с KMIP 2.0, 2.1 и 3.0 609 тестов: файлы с запросами, за каждым из которых следует ответ, который даёт сервер, соответствующий стандарту. Они лежат в [`tests/vectors/oasis/`](1), без изменений. `kmipkit-oasis-player` отправляет запросы теста работающему серверу и сравнивает то, что возвращается, с тестом. Он говорит для каждого теста, прошёл ли его сервер и где первое отличие."
 
 #: docs/oasis-player.md
 msgid "It measures a **server**. The other tests that read these files ([testing.md](1)) measure the library: that it reads and writes every message of them."
-msgstr ""
+msgstr "Он измеряет **сервер**. Другие тесты, которые читают эти файлы ([testing.md](1)), измеряют библиотеку: что она читает и записывает каждое сообщение из них."
 
 #: docs/oasis-player.md
 msgid "The crate is in the repository and is not published ([decision 0051](1))."
-msgstr ""
+msgstr "Крейт находится в репозитории и не публикуется ([решение 0051](1))."
 
 #: docs/oasis-player.md
 msgid "[The report and the status](1)"
-msgstr ""
+msgstr "[Отчёт и код завершения](1)"
 
 #: docs/oasis-player.md
 msgid "[Cases that are known to fail](1)"
-msgstr ""
+msgstr "[Тесты, о которых известно, что они не проходят](1)"
 
 #: docs/oasis-player.md
 msgid "[How a case is played](1)"
-msgstr ""
+msgstr "[Как проигрывается тест](1)"
 
 #: docs/oasis-player.md
 msgid "[How a response is compared](1)"
-msgstr ""
+msgstr "[Как сравнивается ответ](1)"
 
 #: docs/oasis-player.md
 msgid "[What it cannot do](1)"
-msgstr ""
+msgstr "[Чего он не умеет](1)"
 
 #: docs/oasis-player.md
 msgid "[How it is tested](1)"
-msgstr ""
+msgstr "[Как он проверяется](1)"
 
 #: docs/oasis-player.md
 msgid "That plays the 49 mandatory cases of KMIP 2.1 of four server profiles: Baseline, Symmetric Key Lifecycle, Symmetric Key Foundry and Basic Cryptographic."
-msgstr ""
+msgstr "Так проигрываются 49 обязательных тестов KMIP 2.1 для четырёх профилей сервера: Baseline, Symmetric Key Lifecycle, Symmetric Key Foundry и Basic Cryptographic."
 
 #: docs/oasis-player.md
 msgid "The server. Required. Its certificate must be for this name."
-msgstr ""
+msgstr "Сервер. Обязательно. Его сертификат должен быть на это имя."
 
 #: docs/oasis-player.md
 msgid "Its port, for TTLV over TLS or, with `--https`, for HTTPS. 5696 if not given."
-msgstr ""
+msgstr "Его порт, для TTLV поверх TLS или, с `--https`, для HTTPS. 5696, если не указан."
 
 #: docs/oasis-player.md
 msgid "Over HTTPS, and not straight over TLS."
-msgstr ""
+msgstr "Через HTTPS, а не прямо поверх TLS."
 
 #: docs/oasis-player.md
 msgid "The same, on this path. `/kmip` if not given."
-msgstr ""
+msgstr "То же, по этому пути. `/kmip`, если не указан."
 
 #: docs/oasis-player.md
 msgid "`ttlv` (if not given), `json` or `xml`. The last two are over HTTPS. The answers in them are read only in the forms the Profiles define."
-msgstr ""
+msgstr "`ttlv` (если не указано), `json` или `xml`. Последние две — через HTTPS. Ответы в них читаются только в тех формах, которые определены в Profiles."
 
 #: docs/oasis-player.md
 msgid "The authority of the server's certificate, in PEM."
-msgstr ""
+msgstr "Центр сертификации для сертификата сервера, в PEM."
 
 #: docs/oasis-player.md
 msgid "The client certificate and its key, in PEM. They go together."
-msgstr ""
+msgstr "Клиентский сертификат и его ключ, в PEM. Указываются вместе."
 
 #: docs/oasis-player.md
 msgid "The cases: every `*.txt` in the folder and in the folders in it. Required."
-msgstr ""
+msgstr "Тесты: каждый `*.txt` в папке и во вложенных папках. Обязательно."
 
 #: docs/oasis-player.md
 msgid "Only the cases of this name. `*` is any text. Given several times, the cases of any of the patterns."
-msgstr ""
+msgstr "Только тесты с этим именем. `*` — это любой текст. Если указать несколько раз, берутся тесты, подходящие под любой из шаблонов."
 
 #: docs/oasis-player.md
 msgid "The cases that are known to fail ([below](1))."
-msgstr ""
+msgstr "Тесты, о которых известно, что они не проходят ([ниже](1))."
 
 #: docs/oasis-player.md
 msgid "Write the report there too."
-msgstr ""
+msgstr "Записать отчёт ещё и туда."
 
 #: docs/oasis-player.md
 msgid "The name of a case is the name of its file without `.txt`: `BL-M-1-21`. The cases are played in the order of their paths."
-msgstr ""
+msgstr "Имя теста — это имя его файла без `.txt`: `BL-M-1-21`. Тесты проигрываются в порядке их путей."
 
 #: docs/oasis-player.md
 msgid "The report and the status"
-msgstr ""
+msgstr "Отчёт и код завершения"
 
 #: docs/oasis-player.md
 msgid "One line for each case, then the counts. The same lines go to the standard output and to the file of `--report`."
-msgstr ""
+msgstr "По одной строке на каждый тест, затем итоги. Те же строки идут в стандартный вывод и в файл из `--report`."
 
 #: docs/oasis-player.md
 msgid "Line"
-msgstr ""
+msgstr "Строка"
 
 #: docs/oasis-player.md
 msgid "Every response was the case's."
-msgstr ""
+msgstr "Все ответы были такими, как в тесте."
 
 #: docs/oasis-player.md
 msgid "One was not. The line says the first: the step (the first request is step 1), the item, what the case expects and what the server sent. When the result of an operation differs, the server's reason and message follow."
-msgstr ""
+msgstr "Один был не таким. Строка говорит о первом: шаг (первый запрос — это шаг 1), элемент, чего ожидает тест и что отправил сервер. Если отличается результат операции, дальше идут причина и сообщение от сервера."
 
 #: docs/oasis-player.md
 msgid "It failed, and `--expect-fail` has it. The reason of the file is at the end. A case for which no connection could be opened was not played: it is a `FAIL`, whatever the file says."
-msgstr ""
+msgstr "Не прошёл, и он есть в `--expect-fail`. В конце — причина из файла. Тест, для которого не удалось открыть соединение, не проигрывался: это `FAIL`, что бы ни говорил файл."
 
 #: docs/oasis-player.md
 msgid "It passed, and `--expect-fail` has it."
-msgstr ""
+msgstr "Прошёл, а он есть в `--expect-fail`."
 
 #: docs/oasis-player.md
 msgid "A value is written as the library writes a tree: its type, then the value, with the names of KMIP. A report may hold what the server sent, key material too: the cases use test keys only."
-msgstr ""
+msgstr "Значение записывается так, как библиотека пишет дерево: тип, затем значение, с именами KMIP. В отчёте может оказаться то, что отправил сервер, в том числе ключевой материал: в тестах используются только тестовые ключи."
 
 #: docs/oasis-player.md
 msgid "The status of the program:"
-msgstr ""
+msgstr "Код завершения программы:"
 
 #: docs/oasis-player.md
 msgid "Every case chosen passed, or failed and is in `--expect-fail`."
-msgstr ""
+msgstr "Каждый выбранный тест прошёл либо не прошёл и есть в `--expect-fail`."
 
 #: docs/oasis-player.md
 msgid "A case failed. Or a case of `--expect-fail` passed: its line must be taken out of the file, so the file cannot go stale."
-msgstr ""
+msgstr "Тест не прошёл. Или прошёл тест из `--expect-fail`: его строку нужно убрать из файла, чтобы файл не устаревал."
 
 #: docs/oasis-player.md
 msgid "Nothing was played: a wrong option, a file that cannot be read, or no case with those names."
-msgstr ""
+msgstr "Ничего не проигрывалось: неверный параметр, файл, который не удалось прочитать, или нет тестов с такими именами."
 
 #: docs/oasis-player.md
 msgid "Cases that are known to fail"
-msgstr ""
+msgstr "Тесты, о которых известно, что они не проходят"
 
 #: docs/oasis-player.md
 msgid "`--expect-fail` takes a text file. Each line is the name of a case, a space, and why it fails. The reason is required. Empty lines and lines that start with `#` say nothing."
-msgstr ""
+msgstr "`--expect-fail` принимает текстовый файл. Каждая строка — это имя теста, пробел и почему он не проходит. Причина обязательна. Пустые строки и строки, которые начинаются с `#`, ничего не значат."
 
 #: docs/oasis-player.md
 msgid "A case of the file that is not among those chosen is ignored, so one file serves runs with different `--only`."
-msgstr ""
+msgstr "Тест из файла, которого нет среди выбранных, не учитывается, поэтому один файл годится для прогонов с разными `--only`."
 
 #: docs/oasis-player.md
 msgid "How a case is played"
-msgstr ""
+msgstr "Как проигрывается тест"
 
 #: docs/oasis-player.md
 msgid "**One connection for each case**, opened before its first request and closed after its last."
-msgstr ""
+msgstr "**Одно соединение на каждый тест**, которое открывается перед первым запросом и закрывается после последнего."
 
 #: docs/oasis-player.md
 msgid "Each request is sent as the case has it, as a raw tree. The player does not use the typed requests of the library, so it can send what they would not write, and read an answer they would refuse."
-msgstr ""
+msgstr "Каждый запрос отправляется таким, как в тесте, в виде необработанного дерева. Проигрыватель не использует типизированные запросы библиотеки, поэтому может отправить то, чего они не записали бы, и прочитать ответ, который они отклонили бы."
 
 #: docs/oasis-player.md
 msgid "**Symbols.** The cases write `$UNIQUE_IDENTIFIER_0`, `$DATA_1` and such where a value differs from run to run. The first response that has a symbol gives it its value; a later request carries that value. A symbol in a request that no response has given yet (`$UNIQUE_IDENTIFIER_RANDOM_0`, the identifier a client chooses in *Import*) gets a value made for the run."
-msgstr ""
+msgstr "**Символы.** В тестах пишется `$UNIQUE_IDENTIFIER_0`, `$DATA_1` и подобное там, где значение в каждом прогоне разное. Значение символу даёт первый ответ, в котором он есть; более поздний запрос несёт это значение. Символ в запросе, которого ещё не дал ни один ответ (`$UNIQUE_IDENTIFIER_RANDOM_0`, идентификатор, который клиент выбирает в *Import*), получает значение, созданное для прогона."
 
 #: docs/oasis-player.md
 msgid "**Time.** `$NOW` is the second the case starts. `$NOW-3600` is an hour before it."
-msgstr ""
+msgstr "**Время.** `$NOW` — это секунда, в которую начинается тест. `$NOW-3600` — на час раньше."
 
 #: docs/oasis-player.md
 msgid "**After a difference the rest of the case is still sent.** The last requests of a case revoke and destroy what it created; what is left on a server would be found by the *Locate* of the next case. The report has the first difference only, and the identifiers of that response are used as those of any other. If the connection fails, the case ends there."
-msgstr ""
+msgstr "**После отличия остальная часть теста всё равно отправляется.** Последние запросы теста отзывают и уничтожают то, что он создал; то, что осталось бы на сервере, нашёл бы *Locate* следующего теста. В отчёте есть только первое отличие, а идентификаторы из этого ответа используются, как из любого другого. Если происходит сбой соединения, тест на этом заканчивается."
 
 #: docs/oasis-player.md
 msgid "How a response is compared"
-msgstr ""
+msgstr "Как сравнивается ответ"
 
 #: docs/oasis-player.md
 msgid "Item by item, in order: the same tag, the same type, the same value. KMIP Profiles 2.1, section 4.1 (*Permitted Test Case Variations*), lists what may differ and says that any other difference is not conformant. These are the rules, each with its words in the Profiles. They are the constants at the top of [`compare.rs`](1)."
-msgstr ""
+msgstr "Элемент за элементом, по порядку: тот же тег, тот же тип, то же значение. KMIP Profiles 2.1, раздел 4.1 (*Permitted Test Case Variations*), перечисляет, что может отличаться, и говорит, что любое другое отличие не соответствует стандарту. Вот эти правила, каждое со словами из Profiles. Это константы в начале [`compare.rs`](1)."
 
 #: docs/oasis-player.md
 msgid "What may differ"
-msgstr ""
+msgstr "Что может отличаться"
 
 #: docs/oasis-player.md
 msgid "The value of a symbol that names an object (`$UNIQUE_IDENTIFIER_0`, `$SHORT_UNIQUE_IDENTIFIER_0`)"
-msgstr ""
+msgstr "Значение символа, который называет объект (`$UNIQUE_IDENTIFIER_0`, `$SHORT_UNIQUE_IDENTIFIER_0`)"
 
 #: docs/oasis-player.md
 msgid "The first response gives it. Every later one must have the same value."
-msgstr ""
+msgstr "Его даёт первый ответ. В каждом следующем должно быть то же значение."
 
 #: docs/oasis-player.md
 msgid "4.1.1, *Unique Identifier*"
-msgstr ""
+msgstr "4.1.1, *Unique Identifier*"
 
 #: docs/oasis-player.md
 msgid "The value of any other symbol (`$DATA_0`, `$KEY_MATERIAL`, `$TICKET_VALUE`...)"
-msgstr ""
+msgstr "Значение любого другого символа (`$DATA_0`, `$KEY_MATERIAL`, `$TICKET_VALUE`...)"
 
 #: docs/oasis-player.md
 msgid "Any value of the type. The last one is what the next request carries: the cases use one name for several values."
-msgstr ""
+msgstr "Любое значение этого типа. Следующий запрос несёт последнее: в тестах одно имя используется для нескольких значений."
 
 #: docs/oasis-player.md
 msgid "`$NOW` in a response"
-msgstr ""
+msgstr "`$NOW` в ответе"
 
 #: docs/oasis-player.md
 msgid "Any date."
-msgstr ""
+msgstr "Любая дата."
 
 #: docs/oasis-player.md
 msgid "4.1.1, *Time Stamp*, and the dates \"not specified in the request\""
-msgstr ""
+msgstr "4.1.1, *Time Stamp* и даты, \"not specified in the request\""
 
 #: docs/oasis-player.md
 msgid "`$NOW-3600` and the like in a response"
-msgstr ""
+msgstr "`$NOW-3600` и подобное в ответе"
 
 #: docs/oasis-player.md
 msgid "The second the request gave, if a request of the case carried the same symbol."
-msgstr ""
+msgstr "Секунда, которую дал запрос, если тот же символ был в запросе теста."
 
 #: docs/oasis-player.md
 msgid "4.1.1: a date the request fixes does not vary"
-msgstr ""
+msgstr "4.1.1: дата, которую задаёт запрос, не меняется"
 
 #: docs/oasis-player.md
 msgid "*Time Stamp*, *Server Correlation Value*"
-msgstr ""
+msgstr "*Time Stamp*, *Server Correlation Value*"
 
 #: docs/oasis-player.md
 msgid "Any value. The item must be there."
-msgstr ""
+msgstr "Любое значение. Элемент должен быть."
 
 #: docs/oasis-player.md
 msgid "*Result Message*, *Message Extension*"
-msgstr ""
+msgstr "*Result Message*, *Message Extension*"
 
 #: docs/oasis-player.md
 msgid "May be there or not, with any content."
-msgstr ""
+msgstr "Может быть, а может не быть, с любым содержимым."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"may or may not be included\""
-msgstr ""
+msgstr "4.1.1, \"may or may not be included\""
 
 #: docs/oasis-player.md
 msgid "*Located Items*"
-msgstr ""
+msgstr "*Located Items*"
 
 #: docs/oasis-player.md
 msgid "May be there where the case has none."
-msgstr ""
+msgstr "Может быть там, где в тесте его нет."
 
 #: docs/oasis-player.md
 msgid "*Server Information*, *Random Number Generator*"
-msgstr ""
+msgstr "*Server Information*, *Random Number Generator*"
 
 #: docs/oasis-player.md
 msgid "Any content. The item must be there."
-msgstr ""
+msgstr "Любое содержимое. Элемент должен быть."
 
 #: docs/oasis-player.md
 msgid "*Vendor Identification* in the answer to *Query*"
-msgstr ""
+msgstr "*Vendor Identification* в ответе на *Query*"
 
 #: docs/oasis-player.md
 msgid "Any value."
-msgstr ""
+msgstr "Любое значение."
 
 #: docs/oasis-player.md
 msgid "The attributes inside *Attributes*"
-msgstr ""
+msgstr "Атрибуты внутри *Attributes*"
 
 #: docs/oasis-player.md
 msgid "In any order, and with others than the case's. Each one of the case must be there."
-msgstr ""
+msgstr "В любом порядке и вместе с другими, которых в тесте нет. Каждый из теста должен быть."
 
 #: docs/oasis-player.md
 msgid "4.1.2, \"any permutation\", and 4.1.1, \"additional attributes\""
-msgstr ""
+msgstr "4.1.2, \"any permutation\", и 4.1.1, \"additional attributes\""
 
 #: docs/oasis-player.md
 msgid "The answer to *Query*"
-msgstr ""
+msgstr "Ответ на *Query*"
 
 #: docs/oasis-player.md
 msgid "The items of the case, in any order, with others than the case's."
-msgstr ""
+msgstr "Элементы из теста, в любом порядке, вместе с другими, которых в тесте нет."
 
 #: docs/oasis-player.md
 msgid "4.1.1: a server reports its own operations and object types. **The Profiles do not say that the order may vary: the cases do**, because they contradict each other. `SASED-M-1` has *Query*, *Locate* and *Destroy* in that order, and `QS-M-1` has the same ones by their names"
-msgstr ""
+msgstr "4.1.1: сервер сообщает собственные операции и типы объектов. **Что порядок может меняться, говорят не Profiles, а сами тесты**, потому что противоречат друг другу. В `SASED-M-1` идут *Query*, *Locate* и *Destroy* в этом порядке, а в `QS-M-1` — те же, но по алфавиту"
 
 #: docs/oasis-player.md
 msgid "The operations and object types in the answer to *Query*, in `MSGENC-HTTPS-M-1`, `MSGENC-XML-M-1` and `MSGENC-JSON-M-1` of the three versions"
-msgstr ""
+msgstr "Операции и типы объектов в ответе на *Query*, в `MSGENC-HTTPS-M-1`, `MSGENC-XML-M-1` и `MSGENC-JSON-M-1` всех трёх версий"
 
 #: docs/oasis-player.md
 msgid "Any, but at least one of each."
-msgstr ""
+msgstr "Любые, но хотя бы одно каждого вида."
 
 #: docs/oasis-player.md
 msgid "5.3.3, 5.4.4 and 5.5.4, in those cases and no other: \"The specific list of operations and object types returned in the response MAY vary\""
-msgstr ""
+msgstr "5.3.3, 5.4.4 и 5.5.4, в этих тестах и ни в каких других: \"The specific list of operations and object types returned in the response MAY vary\""
 
 #: docs/oasis-player.md
 msgid "The answer to *Discover Versions*"
-msgstr ""
+msgstr "Ответ на *Discover Versions*"
 
 #: docs/oasis-player.md
 msgid "The versions of the case, in its order, with others between them."
-msgstr ""
+msgstr "Версии из теста, в его порядке, вместе с другими между ними."
 
 #: docs/oasis-player.md
 msgid "The answer to *Get Attribute List*"
-msgstr ""
+msgstr "Ответ на *Get Attribute List*"
 
 #: docs/oasis-player.md
 msgid "The names of the case, in any order, with others than the case's."
-msgstr ""
+msgstr "Имена из теста, в любом порядке, вместе с другими, которых в тесте нет."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"additional attributes\". The cases give no order to keep: SKFF-M-9-30 has the same 26 names in one order, and SKFF-M-10-30, 11 and 12 in another"
-msgstr ""
+msgstr "4.1.1, \"additional attributes\". Порядка, которого нужно держаться, тесты не дают: в SKFF-M-9-30 одни и те же 26 имён идут в одном порядке, а в SKFF-M-10-30, 11 и 12 — в другом"
 
 #: docs/oasis-player.md
 msgid "A text that has the name of the case (the *Name* of an object)"
-msgstr ""
+msgstr "Текст, в котором есть имя теста (*Name* объекта)"
 
 #: docs/oasis-player.md
 msgid "May have something before it: `tenant7/BL-M-1-21`."
-msgstr ""
+msgstr "Перед ним может что-то стоять: `tenant7/BL-M-1-21`."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"additional vendor or application prefixes\""
-msgstr ""
+msgstr "4.1.1, \"additional vendor or application prefixes\""
 
 #: docs/oasis-player.md
 msgid "*Key Material*, *Digest Value*, *Data*, *Signature Data*, *MAC Data*, *IV/Counter/Nonce*, the authentication tag and a wrapped *Key Value*, **of a key the server generated**"
-msgstr ""
+msgstr "*Key Material*, *Digest Value*, *Data*, *Signature Data*, *MAC Data*, *IV/Counter/Nonce*, тег аутентификации и обёрнутый *Key Value* **ключа, который создал сервер**"
 
 #: docs/oasis-player.md
 msgid "Any value ([below](1))."
-msgstr ""
+msgstr "Любое значение ([ниже](1))."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"generated by the server\""
-msgstr ""
+msgstr "4.1.1, \"generated by the server\""
 
 #: docs/oasis-player.md
 msgid "*Data* in the answer to *RNG Retrieve*"
-msgstr ""
+msgstr "*Data* в ответе на *RNG Retrieve*"
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"inherently contains variable output\""
-msgstr ""
+msgstr "4.1.1, \"inherently contains variable output\""
 
 #: docs/oasis-player.md
 msgid "What *Encrypt* and *Sign* give when they draw a random number: RSA encryption, RSASSA-PSS, ECDSA, DSA, an IV of the server. The parameters may be those of the request or those the key was registered with."
-msgstr ""
+msgstr "То, что дают *Encrypt* и *Sign*, когда берут случайное число: шифрование RSA, RSASSA-PSS, ECDSA, DSA, IV, созданный сервером. Параметры могут быть из запроса или те, с которыми зарегистрирован ключ."
 
 #: docs/oasis-player.md
 msgid "Any value: that it opens or is valid is for a later request of the case, if it has one."
-msgstr ""
+msgstr "Любое значение: открывается ли оно и действительно ли, проверяет более поздний запрос теста, если он есть."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"the operation inherently contains variable output\""
-msgstr ""
+msgstr "4.1.1, \"the operation inherently contains variable output\""
 
 #: docs/oasis-player.md
 msgid "A *Big Integer*"
-msgstr ""
+msgstr "*Big Integer*"
 
 #: docs/oasis-player.md
 msgid "Compared as a number: TTLV pads it to eight bytes."
-msgstr ""
+msgstr "Сравнивается как число: TTLV дополняет его до восьми байт."
 
 #: docs/oasis-player.md
 msgid "not a variation"
-msgstr ""
+msgstr "не вариация"
 
 #: docs/oasis-player.md
 msgid "A server that adds a *Client Correlation Value* or a *Server Correlation Value* to the header of its responses, or leaves one out, has that difference in the first step of every case. `play_with_any_correlation` plays a case without looking at those two, to see what comes after: it is not the conformance of the Profiles."
-msgstr ""
+msgstr "У сервера, который добавляет в заголовок своих ответов *Client Correlation Value* или *Server Correlation Value* или пропускает их, это отличие есть в первом шаге каждого теста. `play_with_any_correlation` проигрывает тест, не глядя на эти два, чтобы увидеть, что идёт дальше: это не то соответствие, о котором говорят Profiles."
 
 #: docs/oasis-player.md
 msgid "Read strictly, where the Profiles leave room:"
-msgstr ""
+msgstr "Там, где Profiles оставляют свободу, читается строго:"
 
 #: docs/oasis-player.md
 msgid "an item whose value may vary must still be there (*Server Correlation Value* in the header of every response whose case has one);"
-msgstr ""
+msgstr "элемент, значение которого может отличаться, всё равно должен быть (*Server Correlation Value* в заголовке каждого ответа, в котором он есть в тесте);"
 
 #: docs/oasis-player.md
 msgid "an attribute of the case must be in the response, also *Object Group* and the attributes of a vendor;"
-msgstr ""
+msgstr "атрибут из теста должен быть в ответе, в том числе *Object Group* и атрибуты производителя;"
 
 #: docs/oasis-player.md
 msgid "*Key Format Type* and the *Hashing Algorithm* of a digest are compared."
-msgstr ""
+msgstr "*Key Format Type* и *Hashing Algorithm* хеша сравниваются."
 
 #: docs/oasis-player.md
 msgid "Keys the server generated"
-msgstr ""
+msgstr "Ключи, которые создал сервер"
 
 #: docs/oasis-player.md
 msgid "A case that creates a key on the server and then reads it has the key of the server the case was written with: SKFF-M-5-21 expects `ff52f70583d7321722c6d4e5e4605071`. No other server draws that key, and the Profiles let it vary. So does everything that comes of that key: its digest, and what *Encrypt*, *Sign* or *MAC* give with it."
-msgstr ""
+msgstr "В тесте, который создаёт ключ на сервере и затем его читает, записан ключ того сервера, с которым тест писали: SKFF-M-5-21 ожидает `ff52f70583d7321722c6d4e5e4605071`. Никакой другой сервер такого ключа не создаст, и Profiles разрешают ему отличаться. А с ним и всему, что из него получается: его хешу и тому, что дают с ним *Encrypt*, *Sign* или *MAC*."
 
 #: docs/oasis-player.md
 msgid "The player follows which objects the server generated: those that *Create*, *Create Key Pair*, *Re-key*, *Re-key Key Pair* and *Create Split Key* make, and a key that *Derive Key* makes from one of them. In a batch item that is about such an object (it names it, or its request does), the values of the row above are not compared. For an object the case registers, they are: its key is the case's, and so is its ciphertext."
-msgstr ""
+msgstr "Проигрыватель следит, какие объекты создал сервер: те, что создают *Create*, *Create Key Pair*, *Re-key*, *Re-key Key Pair* и *Create Split Key*, и ключ, который *Derive Key* получает из одного из них. В элементе батча, который относится к такому объекту (он его называет или это делает его запрос), значения из строки выше не сравниваются. Для объекта, который регистрирует сам тест, — сравниваются: его ключ задан в тесте, а значит, и его шифртекст."
 
 #: docs/oasis-player.md
 msgid "Fourteen of the 49 cases above need this rule: SKFF-M-5 to 12, SKLC-M-1 to 3 and CS-BC-M-1 to 3."
-msgstr ""
+msgstr "Это правило нужно четырнадцати из 49 тестов, перечисленных выше: SKFF-M-5 – 12, SKLC-M-1 – 3 и CS-BC-M-1 – 3."
 
 #: docs/oasis-player.md
 msgid "What it cannot do"
-msgstr ""
+msgstr "Чего он не умеет"
 
 #: docs/oasis-player.md
 msgid "**14 of the 609 cases are not read.** They use two names KMIP does not define, which the library's XML decoder refuses ([the known deviations](1)): `TC-CERTATTR-1` and `TC-PKCS12-1` in the three versions, `TC-PKCS12-3-30`, and seven `TC-DLOGIN` cases. None is a mandatory case. The player reports such a case as failed, with the reason."
-msgstr ""
+msgstr "**14 из 609 тестов не читаются.** В них есть два имени, которых KMIP не определяет, и декодер XML библиотеки их отклоняет ([известные отклонения](1)): `TC-CERTATTR-1` и `TC-PKCS12-1` в трёх версиях, `TC-PKCS12-3-30` и семь тестов `TC-DLOGIN`. Ни один не является обязательным. О таком тесте проигрыватель сообщает, что он не прошёл, и называет причину."
 
 #: docs/oasis-player.md
 msgid "**It does not choose the encoding of a case.** Those of the HTTPS, JSON and XML profiles (`MSGENC-*`) are played as `--encoding` says, like the others: one run for each, with `--only`."
-msgstr ""
+msgstr "**Кодировку теста он не выбирает.** Тесты профилей HTTPS, JSON и XML (`MSGENC-*`) проигрываются так, как говорит `--encoding`, как и остальные: по одному прогону на каждую, с `--only`."
 
 #: docs/oasis-player.md
 msgid "**It does not prepare the server.** Some cases need objects, users or settings that exist before the first request."
-msgstr ""
+msgstr "**Он не подготавливает сервер.** Некоторым тестам нужны объекты, пользователи или настройки, которые существуют до первого запроса."
 
 #: docs/oasis-player.md
 msgid "**It sends the values of the case.** When a case encrypts with a generated key and then sends the ciphertext back in *Decrypt*, the player sends the ciphertext written in the case, not the one the server gave. With a mode that checks the ciphertext (padding, an authentication tag), such a case fails. None of the 49 above is one."
-msgstr ""
+msgstr "**Он отправляет значения из теста.** Когда тест шифрует созданным ключом, а затем отправляет шифртекст обратно в *Decrypt*, проигрыватель отправляет шифртекст, записанный в тесте, а не тот, что дал сервер. В режиме, который проверяет шифртекст (дополнение, тег аутентификации), такой тест не проходит. Среди 49, перечисленных выше, таких нет."
 
 #: docs/oasis-player.md
 msgid "**No user name and password.** The cases that need them carry them in their requests."
-msgstr ""
+msgstr "**Без имени пользователя и пароля.** Тесты, которым они нужны, содержат их в своих запросах."
 
 #: docs/oasis-player.md
 msgid "In `crates/kmipkit-oasis-player`, with no server but the player's own:"
-msgstr ""
+msgstr "В `crates/kmipkit-oasis-player`, без какого-либо сервера, кроме собственного:"
 
 #: docs/oasis-player.md
 msgid "**The replay double** (`replay`, in the library) answers a client what the case says, with a value of its own for each symbol. `tests/replay.rs` plays every case against it over TLS: the 595 that are read pass, the 49 above among them, and the double checks that each request was the case's too. The 14 that are not read are listed there with their reason, and a case that is read again fails the test until it is taken off the list."
-msgstr ""
+msgstr "**Двойник, который повторяет тест** (`replay`, в библиотеке), отвечает клиенту то, что говорит тест, со своим значением для каждого символа. `tests/replay.rs` проигрывает с ним каждый тест через TLS: 595 читаемых проходят, в том числе 49, перечисленных выше, а двойник проверяет, что и каждый запрос был таким, как в тесте. Там же перечислены 14 нечитаемых, с причинами, и если какой-то из них снова читается, проверка не проходит, пока его не уберут из списка."
 
 #: docs/oasis-player.md
 msgid "**A double that answers something else**: a result that is a failure, another identifier, another key, an item less, an item more. The case fails, and the test checks the step and the item the player names."
-msgstr ""
+msgstr "**Двойник, который отвечает другое**: результат с ошибкой, другой идентификатор, другой ключ, одним элементом меньше, одним больше. Тест не проходит, а проверяется, какие шаг и элемент называет проигрыватель."
 
 #: docs/oasis-player.md
 msgid "**Every item of every response**, changed and then left out, one at a time (`compare.rs`): some 78,000 answers that are not the case's are told apart, and the 6,600 the rules permit pass."
-msgstr ""
+msgstr "**Каждый элемент каждого ответа** изменяется, а затем убирается, по одному (`compare.rs`): распознаются около 78,000 ответов, не совпадающих с тестом, а 6,600, которые правила разрешают, проходят."
 
 #: docs/oasis-player.md
 msgid "**The library's client in the player's place**: `tests/client_profiles.rs` sends the mandatory cases of each client profile with typed requests ([the KMIP client profiles](1))."
-msgstr ""
+msgstr "**Клиент библиотеки вместо проигрывателя**: `tests/client_profiles.rs` отправляет обязательные тесты каждого профиля клиента типизированными запросами ([профили клиента KMIP](1))."
 
 #: docs/oasis-player.md
 msgid "**The program**: its report, its status, `--expect-fail` in both directions, a run that plays nothing, and the cases of the HTTPS, JSON and XML profiles, each in its encoding."
-msgstr ""
+msgstr "**Программа**: её отчёт, код завершения, `--expect-fail` в обе стороны, прогон, который ничего не проигрывает, и тесты профилей HTTPS, JSON и XML, каждый в своей кодировке."
 
 #: docs/oasis-player.md
 msgid "The example is not built with those of the other pages, which are tests of the library: this crate is not one of its dependencies."
-msgstr ""
+msgstr "Пример не собирается вместе с примерами с других страниц, которые являются тестами библиотеки: этот крейт не входит в её зависимости."
 
 #: docs/oasis-player.md
 msgid "`play` takes any `kmipkit::transport::Transport`. `replay` is the replay double: it takes a `kmipkit::transport::Responder`, such as a connection a `kmipkit::transport::listener::Listener` accepted. `case_files` lists the cases of a folder."
-msgstr ""
+msgstr "`play` принимает любой `kmipkit::transport::Transport`. `replay` — это двойник, который повторяет тест: он принимает `kmipkit::transport::Responder`, например соединение, которое принял `kmipkit::transport::listener::Listener`. `case_files` перечисляет тесты в папке."
 
 #: docs/secrets.md
 msgid "Freeing memory does not clear it. A key that the library held in a `Vec<u8>` stays in the process until something else overwrites it, and can end up in a core dump, in swap, or in the answer to a bug that reads memory it should not. KMIPKit overwrites with zeros the memory it controls that may hold a secret, using the [`zeroize`](1) crate so that the compiler cannot optimize the write away. The reasons are in [decision 0011](2)."
-msgstr ""
+msgstr "Освобождение памяти её не очищает. Ключ, который библиотека хранила в `Vec<u8>`, остаётся в процессе, пока его не перезапишет что-то другое, и может попасть в дамп памяти, в файл подкачки или в ответ, полученный через ошибку, которая читает чужую память. KMIPKit затирает нулями ту память под своим управлением, где может быть секрет, с помощью крейта [`zeroize`](1), чтобы компилятор не мог убрать эту запись при оптимизации. Причины изложены в [решении 0011](2)."
 
 #: docs/secrets.md
 msgid "This reduces how long a secret lives in memory. It does not make the process safe to inspect while it runs: see [What is not erased](1)."
-msgstr ""
+msgstr "Это сокращает время, в течение которого секрет находится в памяти. Но это не делает процесс безопасным для просмотра, пока он работает: см. [что не стирается](1)."
 
 #: docs/secrets.md
 msgid "It is the same in every language, because the memory is the library's. A binding copies a secret into its own language's memory when the program asks for it (a `byte[]`, a `bytes`), and that copy is the program's: each language's guide says what it offers for it."
-msgstr ""
+msgstr "На всех языках это одинаково, потому что память принадлежит библиотеке. Когда программа запрашивает секрет, биндинг копирует его в память своего языка (`byte[]`, `bytes`), и эта копия принадлежит программе: что для неё предлагается, сказано в руководстве каждого языка."
 
 #: docs/secrets.md
 msgid "What a program needs to know is short:"
-msgstr ""
+msgstr "Программе нужно знать немного:"
 
 #: docs/secrets.md
 msgid "Nothing has to be called. A key, a plaintext or a password held by the library is overwritten when the value that holds it is let go."
-msgstr ""
+msgstr "Ничего вызывать не нужно. Ключ, открытый текст или пароль, которые хранит библиотека, затираются, когда отпускают содержащее их значение."
 
 #: docs/secrets.md
 msgid "A copy the program makes is the program's to erase."
-msgstr ""
+msgstr "Копию, которую сделала программа, стирает сама программа."
 
 #: docs/secrets.md
 msgid "Secrets do not show in what the library prints: a `Secret` prints as `<redacted>`, and traces, previews and the library's own logs, at any level, leave out every byte string ([diagnostics.md](1)). Two things do show everything and are not for a log: the message as it arrived (`raw_ttlv`, `raw_json`, `raw_xml`) and, in Rust, the debug form of a raw tree ([what shows in logs](2)). A third does when a program asks for it: the answer that could not be read, kept in the error by `keep_unread_answer` (off by default) and given only by `unread_answer` ([below](3))."
-msgstr ""
+msgstr "Секретов не видно в том, что печатает библиотека: `Secret` печатается как `<redacted>`, а трассировки, просмотр запросов и собственные логи библиотеки, на любом уровне, пропускают каждую байтовую строку ([diagnostics.md](1)). Всё целиком показывают две вещи, и для лога они не предназначены: сообщение, каким оно пришло (`raw_ttlv`, `raw_json`, `raw_xml`), а в Rust — отладочная форма необработанного дерева ([что видно в логах](2)). Третья — когда программа об этом просит: ответ, который не удалось прочитать, сохранённый в ошибке настройкой `keep_unread_answer` (по умолчанию выключена); его отдаёт только `unread_answer` ([ниже](3))."
 
 #: docs/secrets.md
 msgid "An error never quotes a value that can be a key. When a JSON or XML message cannot be read, the error says where and why: for a Byte String or a Big Integer, its type, its length and the first character that is wrong, never the value; for any other value, the value only if it has at most 24 characters (twelve bytes in hexadecimal), and otherwise its length; text found where none belongs, only its length."
-msgstr ""
+msgstr "Ошибка никогда не приводит значение, которое может быть ключом. Когда сообщение JSON или XML не удаётся прочитать, ошибка говорит где и почему: для Byte String или Big Integer — тип, длину и первый неверный символ, но никогда не само значение; для любого другого — значение, только если в нём не больше 24 символов (двенадцать байт в шестнадцатеричном виде), а иначе его длину; для текста там, где его быть не должно, — только длину."
 
 #: docs/secrets.md
 msgid "TTLV keeps fewer copies than JSON or XML ([below](1))."
-msgstr ""
+msgstr "TTLV оставляет меньше копий, чем JSON или XML ([ниже](1))."
 
 #: docs/secrets.md
 msgid "What is erased, and when"
-msgstr ""
+msgstr "Что и когда стирается"
 
 #: docs/secrets.md
 msgid "`protocol` types"
-msgstr ""
+msgstr "Типы `protocol`"
 
 #: docs/secrets.md
 msgid "The fields listed below"
-msgstr ""
+msgstr "Поля, перечисленные ниже"
 
 #: docs/secrets.md
 msgid "They are `Secret<Vec<u8>>` or `Secret<String>` (`src/secret.rs`), erased when dropped."
-msgstr ""
+msgstr "Это `Secret<Vec<u8>>` или `Secret<String>` (`src/secret.rs`), которые стираются при уничтожении."
 
 #: docs/secrets.md
 msgid "Every Byte String, Big Integer and string of every tree"
-msgstr ""
+msgstr "Каждый Byte String, Big Integer и строка каждого дерева"
 
 #: docs/secrets.md
 msgid "`impl Drop for Value`. A tree cannot tell a key from a certificate, so it erases them all."
-msgstr ""
+msgstr "`impl Drop for Value`. По дереву нельзя отличить ключ от сертификата, поэтому стирается всё."
 
 #: docs/secrets.md
 msgid "Allocates the buffer once, at its final size: a buffer that grows leaves copies behind."
-msgstr ""
+msgstr "Выделяет буфер один раз, сразу окончательного размера: буфер, который растёт, оставляет после себя копии."
 
 #: docs/secrets.md
 msgid "The encoded request"
-msgstr ""
+msgstr "Закодированный запрос"
 
 #: docs/secrets.md
 msgid "`Zeroizing<Vec<u8>>` in `Client::round_trip`."
-msgstr ""
+msgstr "`Zeroizing<Vec<u8>>` в `Client::round_trip`."
 
 #: docs/secrets.md
 msgid "The text of a trace or a preview ([diagnostics.md](1))"
-msgstr ""
+msgstr "Текст трассировки или просмотра запроса ([diagnostics.md](1))"
 
 #: docs/secrets.md
 msgid "Not erased, because no secret is in it: `codec::describe` leaves out every Byte String and Big Integer, and what a credential holds."
-msgstr ""
+msgstr "Не стирается, потому что секретов в нём нет: `codec::describe` пропускает каждый Byte String и Big Integer, а также то, что содержат учётные данные."
 
 #: docs/secrets.md
 msgid "The response message as the server sent it, which every response keeps in `raw_ttlv`, `raw_json` or `raw_xml`"
-msgstr ""
+msgstr "Сообщение с ответом, каким его отправил сервер, которое каждый ответ хранит в `raw_ttlv`, `raw_json` или `raw_xml`"
 
 #: docs/secrets.md
 msgid "`Raw` (`protocol/operations/raw.rs`) holds it in a shared `Secret`: erased when the last response read from that message is dropped. The copies made on the way (the TTLV a JSON or XML message is converted to, the HTTP body) are erased as soon as they are read."
-msgstr ""
+msgstr "`Raw` (`protocol/operations/raw.rs`) хранит его в общем `Secret`: стирается, когда уничтожен последний ответ, прочитанный из этого сообщения. Копии, сделанные по дороге (TTLV, в который преобразуется сообщение JSON или XML, тело HTTP), стираются сразу после чтения."
 
 #: docs/secrets.md
 msgid "The start of an answer that could not be read, kept in the error when the call was told to (`keep_unread_answer`)"
-msgstr ""
+msgstr "Начало ответа, который не удалось прочитать, сохранённое в ошибке, если вызову это велели (`keep_unread_answer`)"
 
 #: docs/secrets.md
 msgid "`UnreadAnswer` holds it in a `Secret<Vec<u8>>`, and `text()` returns a `Secret<String>` written once at its final size: erased when the error is dropped. Its `Debug` shows its encoding and sizes, and the bytes as redacted. In C, the `kmip_error` keeps the bytes and the text in `Secret`s, erased by `kmip_error_free`."
-msgstr ""
+msgstr "`UnreadAnswer` хранит его в `Secret<Vec<u8>>`, а `text()` возвращает `Secret<String>`, записанный один раз сразу окончательного размера: стирается, когда уничтожается ошибка. Его `Debug` показывает кодировку и размеры, а байты — как redacted. В C `kmip_error` хранит байты и текст в `Secret`, которые стирает `kmip_error_free`."
 
 #: docs/secrets.md
 msgid "The encoded request received from the server"
-msgstr ""
+msgstr "Закодированный запрос, полученный от сервера"
 
 #: docs/secrets.md
 msgid "`Zeroizing<Vec<u8>>` in `s2c::serve`."
-msgstr ""
+msgstr "`Zeroizing<Vec<u8>>` в `s2c::serve`."
 
 #: docs/secrets.md
 msgid "What is read from the connection: a TTLV message, a JSON or XML document read from TLS, the body of an HTTP response or request"
-msgstr ""
+msgstr "То, что читается из соединения: сообщение TTLV, документ JSON или XML, прочитанный из TLS, тело ответа или запроса HTTP"
 
 #: docs/secrets.md
 msgid "`Zeroizing<Vec<u8>>` from the first byte, also when reading fails or an asynchronous call is cancelled. A buffer that grows (a document, a chunked body) moves to a larger one through `transport::reserve_erasing`, which erases the old one, so it leaves no copy behind; a body whose length is known is allocated once."
-msgstr ""
+msgstr "`Zeroizing<Vec<u8>>` с первого же байта, в том числе когда чтение не удалось или асинхронный вызов отменён. Буфер, который растёт (документ, тело по частям), переходит в больший через `transport::reserve_erasing`, который стирает старый, поэтому копии не остаётся; для тела известной длины буфер выделяется один раз."
 
 #: docs/secrets.md
 msgid "What is written to the connection; the JSON or XML text received"
-msgstr ""
+msgstr "То, что записывается в соединение; полученный текст JSON или XML"
 
 #: docs/secrets.md
 msgid "`Encoding::write` returns `Zeroizing`; `Encoding::read` erases the text. A text that cannot be read is erased too; its start, up to 1 MiB, goes in `transport::Error::DecodeText` as an `UnreadAnswer`, which the client erases at once unless its setting keeps it (a listener and `Client::serve` never keep it)."
-msgstr ""
+msgstr "`Encoding::write` возвращает `Zeroizing`; `Encoding::read` стирает текст. Текст, который не удалось прочитать, тоже стирается; его начало, до 1 MiB, попадает в `transport::Error::DecodeText` как `UnreadAnswer`, который клиент сразу стирает, если только его настройка не велит сохранить (слушатель и `Client::serve` не сохраняют его никогда)."
 
 #: docs/secrets.md
 msgid "The PEM data and PKCS#12 archive of the TLS identity, its password, and the passphrase of an encrypted PEM key"
-msgstr ""
+msgstr "Данные PEM и архив PKCS#12 клиента TLS, пароль архива и парольная фраза зашифрованного ключа PEM"
 
 #: docs/secrets.md
 msgid "`Zeroizing` in `TlsConfig` and `ListenerConfig`, and in every copy read from them. `Debug` says only whether they are set."
-msgstr ""
+msgstr "`Zeroizing` в `TlsConfig` и `ListenerConfig` и в каждой прочитанной из них копии. `Debug` говорит только, заданы ли они."
 
 #: docs/secrets.md
 msgid "The secret fields"
-msgstr ""
+msgstr "Секретные поля"
 
 #: docs/secrets.md
 msgid "A field is a `Secret` if its **tag** can hold a secret, whoever sends it:"
-msgstr ""
+msgstr "Поле — это `Secret`, если секрет может содержать его **тег**, кто бы его ни отправлял:"
 
 #: docs/secrets.md
 msgid "`Bytes`; the private numbers of the transparent keys (`key`, `x`, `d`, `private_exponent`, `p` and `q` of RSA, `prime_exponent_p`, `prime_exponent_q`, `crt_coefficient`); `seed` and `key` of *Seed Private Key*. Public numbers and domain parameters are plain `Vec<u8>`."
-msgstr ""
+msgstr "`Bytes`; закрытые числа прозрачных ключей (`key`, `x`, `d`, `private_exponent`, `p` и `q` для RSA, `prime_exponent_p`, `prime_exponent_q`, `crt_coefficient`); `seed` и `key` в *Seed Private Key*. Открытые числа и параметры домена — обычные `Vec<u8>`."
 
 #: docs/secrets.md
 msgid "`password`, `salted_password`, `otp_seed`, both hashes"
-msgstr ""
+msgstr "`password`, `salted_password`, `otp_seed`, оба хеша"
 
 #: docs/secrets.md
 msgid "every `password`, `one_time_password`, `hashed_password`, `ticket_value`"
-msgstr ""
+msgstr "каждый `password`, `one_time_password`, `hashed_password`, `ticket_value`"
 
 #: docs/secrets.md
 msgid "`Data` and every *Data* field of a payload"
-msgstr ""
+msgstr "`Data` и каждое поле *Data* полезной нагрузки"
 
 #: docs/secrets.md
 msgid "the data of *Encrypt*, *Decrypt*, *Sign*, *MAC*, *Hash*, *RNG Retrieve*, *RNG Seed*, *Encapsulate*, *Decapsulate*... in both directions. A ciphertext is erased too: the tag does not say which it is."
-msgstr ""
+msgstr "данные *Encrypt*, *Decrypt*, *Sign*, *MAC*, *Hash*, *RNG Retrieve*, *RNG Seed*, *Encapsulate*, *Decapsulate*... в обе стороны. Шифртекст тоже стирается: по тегу не видно, что это."
 
 #: docs/secrets.md
 msgid "the bytes of a wrapped key: with the *Wrapping Method* *MAC/sign* they are not encrypted"
-msgstr ""
+msgstr "байты обёрнутого ключа: с *Wrapping Method* *MAC/sign* они не зашифрованы"
 
 #: docs/secrets.md
 msgid "the input and output parameters (they can carry a PIN)"
-msgstr ""
+msgstr "входные и выходные параметры (в них может быть PIN)"
 
 #: docs/secrets.md
 msgid "Initialization vectors, signatures, MACs, salts, certificates and correlation values are not secrets and stay `Vec<u8>`."
-msgstr ""
+msgstr "Векторы инициализации, подписи, MAC, соли, сертификаты и *Correlation Value* не секретны и остаются `Vec<u8>`."
 
 #: docs/secrets.md
 msgid "An answer kept because it could not be read"
-msgstr ""
+msgstr "Ответ, сохранённый, потому что его не удалось прочитать"
 
 #: docs/secrets.md
 msgid "A program diagnosing a server can ask for the answer it cannot read to be kept in the error (`keep_unread_answer`, [configuration](1)). That answer is the server's message as it arrived: whatever keys, passwords or plaintext it carries are in it, and nothing tells them apart. So:"
-msgstr ""
+msgstr "Программа, которая диагностирует сервер, может попросить сохранить в ошибке ответ, который ей не удалось прочитать (`keep_unread_answer`, [настройка](1)). Этот ответ — сообщение сервера, каким оно пришло: в нём есть все ключи, пароли и открытый текст, которые оно несёт, и ничто их не отличает. Поэтому:"
 
 #: docs/secrets.md
 msgid "It is **off by default**, and no profile turns it on."
-msgstr ""
+msgstr "Это **по умолчанию выключено**, и ни один профиль этого не включает."
 
 #: docs/secrets.md
 msgid "It is **never printed** by the library: not in the error's message, `Display`, `Debug` or `repr`, not in its hint or detail, not in a trace or a log. Only the accessor gives it: `Error::unread_answer` in Rust, `kmip_error_unread_answer` and `kmip_error_unread_answer_text` in C, the exception's or error's own in each binding."
-msgstr ""
+msgstr "Библиотека **никогда его не печатает**: ни в сообщении об ошибке, ни в `Display`, `Debug` или `repr`, ни в подсказке или подробностях, ни в трассировке или логе. Его отдаёт только метод доступа: `Error::unread_answer` в Rust, `kmip_error_unread_answer` и `kmip_error_unread_answer_text` в C, собственный метод исключения или ошибки в каждом биндинге."
 
 #: docs/secrets.md
 msgid "The library's copy is **erased** with the error, as a `Secret` is."
-msgstr ""
+msgstr "Копия библиотеки **стирается** вместе с ошибкой, как и `Secret`."
 
 #: docs/secrets.md
 msgid "What a binding copies into its language is the program's, like any other secret it reads: Java, C#, C++ and Go offer to erase their copy (`UnreadAnswer.erase()`, `Erase()`, `erase()`, `Wipe()`), in Node.js its `data` is a `Buffer` the program can erase (`fill(0)`), and a `String` or `str` made from it (Java, C#, Python, Go, Node.js) cannot be erased; Python's `bytes` cannot either. Each language's safety page says what it has."
-msgstr ""
+msgstr "То, что биндинг копирует в свой язык, принадлежит программе, как любой другой секрет, который она читает: Java, C#, C++ и Go предлагают стереть свою копию (`UnreadAnswer.erase()`, `Erase()`, `erase()`, `Wipe()`), в Node.js его `data` — это `Buffer`, который программа может стереть (`fill(0)`), а созданный из него `String` или `str` (Java, C#, Python, Go, Node.js) стереть нельзя; `bytes` в Python — тоже нельзя. Что есть в каждом языке, сказано на его странице о безопасности."
 
 #: docs/secrets.md
 msgid "It is **capped**: the limit the program gives, and never more than 1 MiB."
-msgstr ""
+msgstr "Он **ограничен**: пределом, который задаёт программа, и никогда не больше 1 MiB."
 
 #: docs/secrets.md
 msgid "Keep it while finding out why a server's answers are not read, and do not send it to a log that others read."
-msgstr ""
+msgstr "Храните его, пока выясняете, почему не читаются ответы сервера, и не отправляйте в лог, который читают другие."
 
 #: docs/secrets.md
 msgid "Using a `Secret`"
-msgstr ""
+msgstr "Использование `Secret`"
 
 #: docs/secrets.md
 msgid "A `Secret` dereferences to the value inside for reading only, prints as `<redacted>` and compares in constant time. It cannot be changed in place (there is no `DerefMut`): a value that could be changed could be moved out (`std::mem::take`) or grown, and a buffer that grows leaves its old copy in freed memory, unerased. To change a secret, make a new one."
-msgstr ""
+msgstr "`Secret` разыменовывается в значение внутри только для чтения, печатается как `<redacted>` и сравнивается за постоянное время. Изменить его на месте нельзя (`DerefMut` нет): значение, которое можно изменить, можно было бы и вынести (`std::mem::take`) или увеличить, а буфер, который растёт, оставляет старую копию в освобождённой памяти нестёртой. Чтобы изменить секрет, создайте новый."
 
 #: docs/secrets.md
 msgid "Anything that takes `impl Into<Secret<Vec<u8>>>` accepts a `Vec<u8>` (which it takes over and erases), a slice (which it copies: the original is the caller's) or an array. An array is taken by value and erased once copied, but arrays are `Copy`: the array the caller still holds, or the bytes a move left behind on its stack, are the caller's to erase."
-msgstr ""
+msgstr "Всё, что принимает `impl Into<Secret<Vec<u8>>>`, принимает `Vec<u8>` (который забирает себе и стирает), срез (который копирует: оригинал принадлежит вызывающему коду) или массив. Массив принимается по значению и после копирования стирается, но массивы — это `Copy`: массив, который остаётся у вызывающего кода, или байты, которые перемещение оставило в его стеке, стирает он сам."
 
 #: docs/secrets.md
 msgid "What is not erased"
-msgstr ""
+msgstr "Что не стирается"
 
 #: docs/secrets.md
 msgid "**Copies the application makes**: `to_vec()`, `clone()` of the inner value, the slice a `Secret` was built from, and the caller's own copy of an array (the array passed by value is erased)."
-msgstr ""
+msgstr "**Копии, которые делает приложение**: `to_vec()`, `clone()` внутреннего значения, срез, из которого создан `Secret`, и собственная копия массива у вызывающего кода (массив, переданный по значению, стирается)."
 
 #: docs/secrets.md
 msgid "**OpenSSL's memory**: TLS records and the parsed private key. OpenSSL cleanses its own buffers when it frees them."
-msgstr ""
+msgstr "**Память OpenSSL**: записи TLS и разобранный закрытый ключ. OpenSSL очищает собственные буферы, когда их освобождает."
 
 #: docs/secrets.md
 msgid "**The copy the `openssl` crate makes of a PKCS#12 password**: it turns it into a `CString` to give it to OpenSSL, and frees it without erasing it. Avoiding it would need `unsafe` code that handles a password, which the library does not have ([security](1)). The passphrase of a PEM key has no such copy: the library writes it straight into OpenSSL's buffer, which OpenSSL cleanses."
-msgstr ""
+msgstr "**Копия пароля PKCS#12, которую делает крейт `openssl`**: чтобы передать пароль в OpenSSL, он превращает его в `CString` и освобождает, не стирая. Чтобы этого избежать, понадобился бы код с `unsafe`, который работает с паролем, а такого в библиотеке нет ([безопасность](1)). У парольной фразы ключа PEM такой копии нет: библиотека записывает её прямо в буфер OpenSSL, который OpenSSL очищает."
 
 #: docs/secrets.md
 msgid "**JSON and XML**: the text is built in strings that grow, and parsed by `serde_json`, which copies a text that has escapes, and `roxmltree`, which keeps copies of its own. The final text is erased; those intermediate copies are not. Use TTLV where this matters."
-msgstr ""
+msgstr "**JSON и XML**: текст собирается в строках, которые растут, и разбирается в `serde_json`, который копирует текст с экранированием, и `roxmltree`, который хранит собственные копии. Итоговый текст стирается, а эти промежуточные копии — нет. Там, где это важно, используйте TTLV."
 
 #: docs/secrets.md
 msgid "**HTTPS**: the buffer of the HTTP reader (`BufReader`, up to 8 KiB of the last message read). The body itself is erased."
-msgstr ""
+msgstr "**HTTPS**: буфер чтения HTTP (`BufReader`, до 8 KiB последнего прочитанного сообщения). Само тело стирается."
 
 #: docs/secrets.md
 msgid "**Strings that are not secrets by type** but could be by content, outside a TTLV tree: for example a *Name* attribute. Inside a tree they are erased."
-msgstr ""
+msgstr "**Строки, которые не секретны по типу**, но могли бы быть по содержанию, вне дерева TTLV: например, атрибут *Name*. Внутри дерева они стираются."
 
 #: docs/secrets.md
 msgid "**What a transport of the program's own is handed** (`Client::over`, a binding's `Transport` or `AsyncTransport`): the request message, key material included. The library erases its own buffer; the copy a binding makes in its language is erased by Java and C# (the `byte[]`) and Go (the `[]byte`) when `exchange` returns, throws or panics (in Java's `AsyncTransport` and C#'s `IAsyncTransport`, when its stage or task ends or the transport is closed), and cannot be by Python, whose `bytes` are immutable. Node.js does not erase the `Buffer` it gives to `exchange`: the transport can, with `request.fill(0)`, when it is done. C++ makes none: its transports read the library's own buffer, during `exchange` only. What the transport keeps, and the response it builds, are the program's."
-msgstr ""
+msgstr "**То, что передаётся собственному транспорту программы** (`Client::over`, `Transport` или `AsyncTransport` в биндинге): сообщение с запросом, вместе с ключевым материалом. Библиотека стирает собственный буфер; копию, которую биндинг создаёт в своём языке, стирают Java и C# (`byte[]`) и Go (`[]byte`), когда `exchange` возвращается, бросает исключение или паникует (в `AsyncTransport` в Java и `IAsyncTransport` в C# — когда завершается его stage или task либо закрывается транспорт), а Python этого сделать не может, потому что его `bytes` неизменяемы. Node.js не стирает `Buffer`, который передаёт в `exchange`: это может сделать сам транспорт, через `request.fill(0)`, когда закончит. В C++ копии нет: транспорты читают собственный буфер библиотеки, только во время `exchange`. То, что сохраняет транспорт, и ответ, который он собирает, принадлежат программе."
 
 #: docs/secrets.md
 msgid "**The stack and registers**, and anything the operating system copied (swap, hibernation). Lock memory or disable swap and core dumps at the deployment level if the threat model needs it."
-msgstr ""
+msgstr "**Стек и регистры**, а также всё, что скопировала операционная система (подкачка, гибернация). Если этого требует модель угроз, заблокируйте память или отключите подкачку и дампы памяти при развёртывании."
 
 #: docs/secrets.md
 msgid "When you add a field, use `SecretByteString` instead of `ByteString` in the layout (or `Secret<...>` as the field type in hand-written code; `fields::bytes` and `fields::text` return whichever the field is) if its tag is in the table of [the secret fields](1) or belongs in it, and add it there."
-msgstr ""
+msgstr "Добавляя поле, используйте в описании `SecretByteString` вместо `ByteString` (или `Secret<...>` как тип поля в коде, написанном вручную; `fields::bytes` и `fields::text` возвращают то, чем является поле), если его тег есть в таблице [секретных полей](1) или должен там быть, и добавьте его туда."
 
 #: docs/fips.md
 msgid "FIPS 140 and KMIPKit"
-msgstr ""
+msgstr "FIPS 140 и KMIPKit"
 
 #: docs/fips.md
 msgid "What to do when a program has to use cryptography validated under FIPS 140, and what of KMIPKit fits in that and what does not."
-msgstr ""
+msgstr "Что делать, когда программа обязана использовать криптографию, прошедшую валидацию по FIPS 140, и что из KMIPKit этому соответствует, а что нет."
 
 #: docs/fips.md
 msgid "**KMIPKit has no FIPS 140 certificate, and this page does not say that a program with it complies.** FIPS 140 certifies a cryptographic *module*, in one version and on the platforms it was tested on. KMIPKit has no cryptography of its own: OpenSSL does it, and the module that can be validated is OpenSSL's *FIPS provider*. Whether a system complies is for its auditor to say."
-msgstr ""
+msgstr "**У KMIPKit нет сертификата FIPS 140, и эта страница не говорит, что программа с ним соответствует требованиям.** FIPS 140 сертифицирует криптографический *модуль*, одной версии и на тех платформах, на которых его проверяли. Собственной криптографии у KMIPKit нет: её выполняет OpenSSL, а модуль, который может пройти валидацию, — это *провайдер FIPS* из OpenSSL. Соответствует ли система требованиям, говорит её аудитор."
 
 #: docs/fips.md
 msgid "Which OpenSSL is validated"
-msgstr ""
+msgstr "Какая OpenSSL прошла валидацию"
 
 #: docs/fips.md
 msgid "Version of the FIPS provider"
-msgstr ""
+msgstr "Версия провайдера FIPS"
 
 #: docs/fips.md
 msgid "NIST's page of its certificate"
-msgstr ""
+msgstr "Страница NIST о его сертификате"
 
 #: docs/fips.md
 msgid "Ends"
-msgstr ""
+msgstr "Действует до"
 
 #: docs/fips.md
 msgid "3.5.9, with ML-KEM and ML-DSA"
-msgstr ""
+msgstr "3.5.9, с ML-KEM и ML-DSA"
 
 #: docs/fips.md
 msgid "FIPS 140-3, level 1"
-msgstr ""
+msgstr "FIPS 140-3, уровень 1"
 
 #: docs/fips.md
 msgid "12 November 2031"
-msgstr ""
+msgstr "12 ноября 2031"
 
 #: docs/fips.md
 msgid "10 March 2030"
-msgstr ""
+msgstr "10 марта 2030"
 
 #: docs/fips.md
 msgid "Seen on 26 December 2026; NIST's pages are what counts. The version of each is what [OpenSSL](1) [says](2): NIST's page of 5586 does not write it. Certificates of FIPS 140-2 went to NIST's [historical list](3) in September 2026. Some Linux distributions have certificates for their own OpenSSL: ask yours."
-msgstr ""
+msgstr "Просмотрено 26 декабря 2026; считаются страницы NIST. Версия каждого — та, о которой [говорит](2) [OpenSSL](1): на странице NIST о 5586 она не указана. Сертификаты FIPS 140-2 перешли в [исторический список](3) NIST в сентябре 2026. У некоторых дистрибутивов Linux есть сертификаты на собственную OpenSSL: спросите у своего."
 
 #: docs/fips.md
 msgid "A provider compiled from the same source, by you or by this project's continuous integration, **is not a validated module**. The certificate's security policy says how it has to be built, installed and run."
-msgstr ""
+msgstr "Провайдер, собранный из того же исходного кода вами или системой непрерывной интеграции этого проекта, — **это не модуль, прошедший валидацию**. Как его нужно собирать, устанавливать и запускать, говорит политика безопасности (security policy) сертификата."
 
 #: docs/fips.md
 msgid "Running a program with it"
-msgstr ""
+msgstr "Запуск программы с ним"
 
 #: docs/fips.md
 msgid "Install the validated provider as its security policy says, and configure OpenSSL to use it and no other:"
-msgstr ""
+msgstr "Установите провайдер, прошедший валидацию, так, как говорит его политика безопасности, и настройте OpenSSL использовать его и никакой другой:"
 
 #: docs/fips.md
 msgid "`fipsmodule.cnf` is the file `openssl fipsinstall` writes. If the file is not the system's own, `OPENSSL_CONF` names it, and `OPENSSL_MODULES` the folder of `fips.so`."
-msgstr ""
+msgstr "`fipsmodule.cnf` — это файл, который записывает `openssl fipsinstall`. Если это не собственный файл системы, его называет `OPENSSL_CONF`, а папку с `fips.so` — `OPENSSL_MODULES`."
 
 #: docs/fips.md
 msgid "Check that it is on: `openssl list -providers` names `fips` and `base` only, and `openssl md5 /dev/null` fails."
-msgstr ""
+msgstr "Убедитесь, что он включён: `openssl list -providers` называет только `fips` и `base`, а `openssl md5 /dev/null` завершается ошибкой."
 
 #: docs/fips.md
 msgid "In Java, C# and Node.js on Linux, set `KMIPKIT_OPENSSL=system`: the package's library that links the system's OpenSSL, and an error if there is none, not the other one in silence ([configuration](1))."
-msgstr ""
+msgstr "В Java, C# и Node.js в Linux задайте `KMIPKIT_OPENSSL=system`: это библиотека из пакета, слинкованная с OpenSSL системы, а если её нет — ошибка, а не молчаливая замена другой ([настройка](1))."
 
 #: docs/fips.md
 msgid "Give the client's identity in PEM, or in a PKCS#12 archive [with PBMAC1](1)."
-msgstr ""
+msgstr "Передавайте сертификат и ключ клиента в PEM или в архиве PKCS#12 [с PBMAC1](1)."
 
 #: docs/fips.md
 msgid "Leave the TLS suites and groups as they are, or name approved ones. With the provider, OpenSSL offers no ChaCha20 and no `x25519` alone; the hybrid group `X25519MLKEM768` stays. A suite of TLS 1.3 named that it does not have is refused by its name, from 1.5.0 on. For a list such as CNSA 2.0 there are [settings, tried](1)."
-msgstr ""
+msgstr "Оставьте наборы и группы TLS как есть или назовите одобренные. С этим провайдером OpenSSL не предлагает ChaCha20 и отдельную `x25519`; гибридная группа `X25519MLKEM768` остаётся. Названный набор TLS 1.3, которого в ней нет, начиная с 1.5.0 отклоняется с указанием имени. Для списка, такого как CNSA 2.0, есть [проверенные настройки](1)."
 
 #: docs/fips.md
 msgid "The program itself can check it, and write it in its log: [below](1)."
-msgstr ""
+msgstr "Проверить это и записать в свой лог может и сама программа: [ниже](1)."
 
 #: docs/fips.md
 msgid "Asking the library"
-msgstr ""
+msgstr "Как спросить библиотеку"
 
 #: docs/fips.md
 msgid "From 1.5.0 on, a function says what the library runs with. It is the same, with the same answer, in every language and in the [command line](1):"
-msgstr ""
+msgstr "Начиная с 1.5.0 есть функция, которая говорит, с чем работает библиотека. Она одна и та же, с одинаковым ответом, на всех языках и в [командной строке](1):"
 
 #: docs/fips.md
 msgid "Command line"
-msgstr ""
+msgstr "Командная строка"
 
 #: docs/fips.md
 msgid "Field, by its Rust name"
-msgstr ""
+msgstr "Поле, по имени в Rust"
 
 #: docs/fips.md
 msgid "Both `fips_by_default` and `provider_loaded`: what KMIPKit asks of OpenSSL goes to the module"
-msgstr ""
+msgstr "И `fips_by_default`, и `provider_loaded`: то, что KMIPKit запрашивает у OpenSSL, идёт в модуль"
 
 #: docs/fips.md
 msgid "The OpenSSL that the answer is about. In C, `kmip_openssl_version()`"
-msgstr ""
+msgstr "OpenSSL, к которой относится ответ. В C — `kmip_openssl_version()`"
 
 #: docs/fips.md
 msgid "Whether the default properties of OpenSSL ask for `fips=yes`. A preference, `?fips=yes`, does not count"
-msgstr ""
+msgstr "Требуют ли свойства OpenSSL по умолчанию `fips=yes`. Предпочтение, `?fips=yes`, не считается"
 
 #: docs/fips.md
 msgid "Whether a provider with the name `fips` is loaded and active"
-msgstr ""
+msgstr "Загружен ли и активен ли провайдер с именем `fips`"
 
 #: docs/fips.md
 msgid "What that provider says of itself. Its version, not that of OpenSSL, is the one a certificate names"
-msgstr ""
+msgstr "Что этот провайдер говорит о себе. В сертификате указана его версия, а не версия OpenSSL"
 
 #: docs/fips.md
 msgid "The [PKCS#11 module](1) writes it in its log when it starts, and the health of [Spring Boot](2) and [ASP.NET Core](3) has `openssl` and `fips`, the first two."
-msgstr ""
+msgstr "[Модуль PKCS#11](1) пишет это в свой лог при запуске, а в проверке состояния [Spring Boot](2) и [ASP.NET Core](3) есть `openssl` и `fips`, первые два."
 
 #: docs/fips.md
 msgid "It gives facts of OpenSSL, and **it does not say that the module is validated nor that the program complies**: no program can know it. A provider that you compiled gives the same name and version as the one of a certificate. Compare the version with [the certificate](1), and show how the module was built and installed."
-msgstr ""
+msgstr "Функция сообщает факты об OpenSSL и **не говорит, что модуль прошёл валидацию или что программа соответствует требованиям**: этого не может знать ни одна программа. Провайдер, который вы собрали сами, сообщает те же имя и версию, что и провайдер из сертификата. Сравните версию с [сертификатом](1) и покажите, как модуль собран и установлен."
 
 #: docs/fips.md
 msgid "How to read it:"
-msgstr ""
+msgstr "Как это читать:"
 
 #: docs/fips.md
 msgid "The module is in use, also if the default provider is loaded too: OpenSSL takes nothing from it"
-msgstr ""
+msgstr "Модуль используется, даже если загружен и провайдер по умолчанию: OpenSSL ничего из него не берёт"
 
 #: docs/fips.md
 msgid "Nothing works: no provider gives what is asked for. The file of the module is not where OpenSSL looks (`OPENSSL_MODULES`), or `fipsmodule.cnf` is not of that file"
-msgstr ""
+msgstr "Ничего не работает: ни один провайдер не даёт того, что запрашивается. Файл модуля не там, где его ищет OpenSSL (`OPENSSL_MODULES`), или `fipsmodule.cnf` не от этого файла"
 
 #: docs/fips.md
 msgid "The module is there and nothing makes OpenSSL use it, or only it. Reported as not in use. Add `default_properties = fips=yes`"
-msgstr ""
+msgstr "Модуль есть, но ничто не заставляет OpenSSL использовать его или только его. Сообщается, что он не используется. Добавьте `default_properties = fips=yes`"
 
 #: docs/fips.md
 msgid "OpenSSL as it comes. Or a configuration that OpenSSL did not read, or not whole: OpenSSL 4, which the packages have inside from 1.5.1 on, [stops at a line `engines`](1)"
-msgstr ""
+msgstr "OpenSSL как она поставляется. Или конфигурация, которую OpenSSL не прочитала либо прочитала не целиком: OpenSSL 4, которая начиная с 1.5.1 находится внутри пакетов, [останавливается на строке `engines`](1)"
 
 #: docs/fips.md
 msgid "**Which OpenSSL it is about.** The one of the library, always:"
-msgstr ""
+msgstr "**О какой OpenSSL речь.** Всегда о той, что у библиотеки:"
 
 #: docs/fips.md
 msgid "*The library links the system's OpenSSL*: the system's configuration, or that of `OPENSSL_CONF`, as this process read it. Another program of the same machine, with other variables, may get another answer. So `kmipkit fips-state` speaks of the command line, not of your program: ask from inside your program."
-msgstr ""
+msgstr "*Библиотека слинкована с OpenSSL системы*: конфигурация системы или из `OPENSSL_CONF`, такая, какой её прочитал этот процесс. Другая программа на той же машине, с другими переменными, может получить другой ответ. Поэтому `kmipkit fips-state` говорит о командной строке, а не о вашей программе: спрашивайте изнутри своей программы."
 
 #: docs/fips.md
 msgid "*The library has OpenSSL inside* (Python wheels, and the packages of Java, C# and Node.js where the system's is not used): that copy. It does not read the configuration of the system's OpenSSL, and so a system in FIPS mode does not turn the module on in it. `OPENSSL_CONF` and `OPENSSL_MODULES` do."
-msgstr ""
+msgstr "*В библиотеке есть OpenSSL внутри* (wheel для Python, а также пакеты Java, C# и Node.js, когда системная не используется): об этой копии. Она не читает конфигурацию OpenSSL системы, поэтому система в режиме FIPS не включает в ней модуль. Его включают `OPENSSL_CONF` и `OPENSSL_MODULES`."
 
 #: docs/fips.md
 msgid "*The language has an OpenSSL of its own* (the `ssl` module of Python, the `crypto` of Node.js, that of .NET on Linux), or its own cryptography (Java, Go): the answer says nothing of it. Ask it apart: `crypto.getFips()` in Node.js, for example."
-msgstr ""
+msgstr "*У языка есть собственная OpenSSL* (модуль `ssl` в Python, `crypto` в Node.js, OpenSSL в .NET в Linux) или собственная криптография (Java, Go): о ней ответ ничего не говорит. Спрашивайте её отдельно: например, `crypto.getFips()` в Node.js."
 
 #: docs/fips.md
 msgid "*Crypto-agility* (`kmipkit-agility`) is a library of its own. With the system's OpenSSL both use the same one; with OpenSSL inside, each has its copy, and both read the same configuration."
-msgstr ""
+msgstr "*Криптогибкость* (`kmipkit-agility`) — отдельная библиотека. С OpenSSL системы обе используют одну и ту же; с OpenSSL внутри у каждой своя копия, и обе читают одну и ту же конфигурацию."
 
 #: docs/fips.md
 msgid "*The [PKCS#11 module](1) of a release* has OpenSSL inside and reads no configuration: the module is never in use there."
-msgstr ""
+msgstr "*[Модуль PKCS#11](1) из релиза* содержит OpenSSL внутри и не читает никакой конфигурации: там модуль FIPS не используется никогда."
 
 #: docs/fips.md
 msgid "OpenSSL reads its configuration once, when a process first uses it."
-msgstr ""
+msgstr "OpenSSL читает свою конфигурацию один раз, когда процесс впервые её использует."
 
 #: docs/fips.md
 msgid "Tried on 26 December 2026, on Linux, with the provider of OpenSSL 3.6.3: the eight languages and the command line with the system's OpenSSL 3.5.5; Python and Node.js also with a library that has OpenSSL 3.6.3 inside. Both have another OpenSSL of their own, and the answer was that of the library. The day after, the C library with OpenSSL 4.0.4 inside, which is that of 1.5.1, and the same provider: in use. On macOS and Windows, only the tests without the module."
-msgstr ""
+msgstr "Проверено 26 декабря 2026, в Linux, с провайдером из OpenSSL 3.6.3: все восемь языков и командная строка с системной OpenSSL 3.5.5; Python и Node.js — ещё и с библиотекой, у которой OpenSSL 3.6.3 внутри. У обоих есть и другая, собственная OpenSSL, а ответ был о той, что у библиотеки. На следующий день — библиотека C с OpenSSL 4.0.4 внутри, как в 1.5.1, и тот же провайдер: используется. В macOS и Windows — только тесты без модуля."
 
 #: docs/fips.md
 msgid "What each package can use"
-msgstr ""
+msgstr "Что может использовать каждый пакет"
 
 #: docs/fips.md
 msgid "\"Tried\" is what was run for this page, on 26 December 2026, with the provider of OpenSSL 3.6.3 compiled from its source: the code of a provider, not a validated module. On 27 December, with that provider alone and OpenSSL 4.0.4 inside: the tests of the Rust crates `kmipkit` and `kmipkit-agility`, and those of the C library `kmipkit_c`."
-msgstr ""
+msgstr "«Проверено» — это то, что запускалось для этой страницы 26 декабря 2026 с провайдером из OpenSSL 3.6.3, собранным из исходного кода: это код провайдера, а не модуль, прошедший валидацию. 27 декабря, с одним только этим провайдером и OpenSSL 4.0.4 внутри, — тесты крейтов Rust `kmipkit` и `kmipkit-agility` и библиотеки C `kmipkit_c`."
 
 #: docs/fips.md
 msgid "Package"
-msgstr ""
+msgstr "Пакет"
 
 #: docs/fips.md
 msgid "On macOS and Windows"
-msgstr ""
+msgstr "В macOS и Windows"
 
 #: docs/fips.md
 msgid "The Rust crate; C and C++ from source"
-msgstr ""
+msgstr "Крейт Rust; C и C++ из исходного кода"
 
 #: docs/fips.md
 msgid "The system's OpenSSL and its provider. Tried: the tests of the crates, with OpenSSL 3.5.5"
-msgstr ""
+msgstr "OpenSSL системы и её провайдер. Проверено: тесты крейтов, с OpenSSL 3.5.5"
 
 #: docs/fips.md
 msgid "The OpenSSL it is built with. Not tried"
-msgstr ""
+msgstr "Та OpenSSL, с которой он собран. Не проверялось"
 
 #: docs/fips.md
 msgid "Archives of the C libraries, the command line, the probe"
-msgstr ""
+msgstr "Архивы библиотек C, командная строка, зонд"
 
 #: docs/fips.md
 msgid "The system's"
-msgstr ""
+msgstr "Системная"
 
 #: docs/fips.md
 msgid "OpenSSL inside. Not tried"
-msgstr ""
+msgstr "OpenSSL внутри. Не проверялось"
 
 #: docs/fips.md
 msgid "Java, C#, Node.js"
-msgstr ""
+msgstr "Java, C#, Node.js"
 
 #: docs/fips.md
 msgid "The system's, with `KMIPKIT_OPENSSL=system`. The one with OpenSSL inside also took the provider that `OPENSSL_CONF` and `OPENSSL_MODULES` name. Tried: both, in npm 1.3.0 only"
-msgstr ""
+msgstr "Системная, с `KMIPKIT_OPENSSL=system`. Библиотека с OpenSSL внутри тоже приняла провайдер, который называют `OPENSSL_CONF` и `OPENSSL_MODULES`. Проверено: оба варианта, только в npm 1.3.0"
 
 #: docs/fips.md
 msgid "Python wheel"
-msgstr ""
+msgstr "Wheel для Python"
 
 #: docs/fips.md
 msgid "OpenSSL inside. Not tried. Or `KMIPKIT_LIBRARY`, with a library that links the system's"
-msgstr ""
+msgstr "OpenSSL внутри. Не проверялось. Или `KMIPKIT_LIBRARY` с библиотекой, слинкованной с системной"
 
 #: docs/fips.md
 msgid "What the C library it is given uses"
-msgstr ""
+msgstr "То, что использует переданная ему библиотека C"
 
 #: docs/fips.md
 msgid "PKCS#11 module, the archives `-system-openssl` of a release, from 1.5.0 on, or built without `vendored-openssl`"
-msgstr ""
+msgstr "Модуль PKCS#11, архивы `-system-openssl` из релиза, начиная с 1.5.0, или собранный без `vendored-openssl`"
 
 #: docs/fips.md
 msgid "The system's ([which file to take](1)). Tried, as a PKCS#11 module, with OpenSSL 3.5.5 and 3.0.13. [As a provider of OpenSSL](2), **no**: with `fips=yes` OpenSSL does not take its keys. Tried"
-msgstr ""
+msgstr "Системная ([какой файл брать](1)). Проверено, как модуль PKCS#11, с OpenSSL 3.5.5 и 3.0.13. [Как провайдер OpenSSL](2) — **нет**: с `fips=yes` OpenSSL не принимает его ключи. Проверено"
 
 #: docs/fips.md
 msgid "There is no archive. Not tried"
-msgstr ""
+msgstr "Архива нет. Не проверялось"
 
 #: docs/fips.md
 msgid "PKCS#11 module, the other archives"
-msgstr ""
+msgstr "Модуль PKCS#11, остальные архивы"
 
 #: docs/fips.md
 msgid "**No.** They have OpenSSL inside and read no configuration of OpenSSL, on purpose ([decision 0055](1)). Tried"
-msgstr ""
+msgstr "**Нет.** В них OpenSSL внутри, и они намеренно не читают никакой конфигурации OpenSSL ([решение 0055](1)). Проверено"
 
 #: docs/fips.md
 msgid "**No**, for the same reason"
-msgstr ""
+msgstr "**Нет**, по той же причине"
 
 #: docs/fips.md
 msgid "Terraform provider, image for Kubernetes"
-msgstr ""
+msgstr "Провайдер Terraform, образ для Kubernetes"
 
 #: docs/fips.md
 msgid "No: on Linux they are static programs, which load no provider. Not tried"
-msgstr ""
+msgstr "Нет: в Linux это статические программы, которые не загружают провайдеров. Не проверялось"
 
 #: docs/fips.md
 msgid "An OpenSSL of one version with the provider of another is something OpenSSL allows and the auditor has to accept. What OpenSSL [says](1) of 4.0, which the packages have inside from 1.5.1 on: a provider built from any validated version may be used with the library of any supported release from 3.0 on, future major ones too. The provider in the source of 4.0 itself has no certificate, and no package brings it."
-msgstr ""
+msgstr "OpenSSL одной версии с провайдером другой — это то, что OpenSSL разрешает и что должен принять аудитор. Что OpenSSL [говорит](1) о 4.0, которая начиная с 1.5.1 находится внутри пакетов: провайдер, собранный из любой версии, прошедшей валидацию, можно использовать с библиотекой любого поддерживаемого релиза начиная с 3.0, в том числе будущих мажорных. У провайдера из исходного кода самой 4.0 сертификата нет, и ни в одном пакете его нет."
 
 #: docs/fips.md
 msgid "**One OpenSSL for each process.** A library with OpenSSL inside, in a program that also uses the system's OpenSSL, makes two of them, and a `fips.so` serves only the first that loads it. The other gets no algorithm, and its configuration loads without an error (tried, with two copies of OpenSSL 3.5.5). So it is with `kmipkit_c` and `kmipkit_agility_c` in one program, both with OpenSSL inside: the second that starts says `cannot initialise OpenSSL` (tried with 4.0.4). It is a limit of [OpenSSL's provider](1). Where a program uses FIPS, take the libraries that link the system's OpenSSL."
-msgstr ""
+msgstr "**Одна OpenSSL на процесс.** Библиотека с OpenSSL внутри в программе, которая использует ещё и OpenSSL системы, — это уже две, а `fips.so` обслуживает только первую, которая его загрузила. Вторая не получает ни одного алгоритма, а её конфигурация загружается без ошибки (проверено с двумя копиями OpenSSL 3.5.5). Так и с `kmipkit_c` и `kmipkit_agility_c` в одной программе, если у обеих OpenSSL внутри: та, что запускается второй, говорит `cannot initialise OpenSSL` (проверено с 4.0.4). Это ограничение [провайдера OpenSSL](1). Там, где программа использует FIPS, берите библиотеки, слинкованные с OpenSSL системы."
 
 #: docs/fips.md
 msgid "What is not an approved service"
-msgstr ""
+msgstr "Что не является одобренной функцией"
 
 #: docs/fips.md
 msgid "With the provider on, everything KMIPKit asks of OpenSSL goes through it. That an algorithm works there does not make each use of it *approved*."
-msgstr ""
+msgstr "Когда провайдер включён, всё, что KMIPKit запрашивает у OpenSSL, идёт через него. То, что алгоритм там работает, ещё не делает каждое его применение *одобренным* (approved)."
 
 #: docs/fips.md
 msgid "**Sealing an [envelope](1) with suite 1**, which is the default. It works, and the nonces are made outside the module. From 1.5.0 on there is [suite 2](2), which makes them inside."
-msgstr ""
+msgstr "**Запечатывание [конвертом](1) с набором 1**, который используется по умолчанию. Оно работает, но nonce создаются вне модуля. Начиная с 1.5.0 есть [набор 2](2), который создаёт их внутри."
 
 #: docs/fips.md
 msgid "**Checking an ECDSA signature, in 1.3.0 and before.** It used a function of OpenSSL that computes outside the provider. From 1.4.0 on it does not."
-msgstr ""
+msgstr "**Проверка подписи ECDSA в 1.3.0 и раньше.** Для неё использовалась функция OpenSSL, которая вычисляет вне провайдера. Начиная с 1.4.0 — нет."
 
 #: docs/fips.md
 msgid "**A policy signed with SM2 or SM3** ([crypto-agility](1)): the provider does not have them, and the policy is refused."
-msgstr ""
+msgstr "**Политика, подписанная с SM2 или SM3** ([криптогибкость](1)): в провайдере их нет, и политика отклоняется."
 
 #: docs/fips.md
 msgid "**A long message signed through Java or .NET** ([platform keys](1)): over 1 MiB, the hash is made by Java or .NET, which need a module of their own."
-msgstr ""
+msgstr "**Длинное сообщение, подписанное через Java или .NET** ([ключи платформы](1)): если оно больше 1 MiB, хеш вычисляют Java или .NET, которым нужен собственный модуль."
 
 #: docs/fips.md
 msgid "What the KMS does with its keys is the module of the KMS, and its certificate."
-msgstr ""
+msgstr "То, что KMS делает со своими ключами, — это модуль KMS и его сертификат."
 
 #: docs/fips.md
 msgid "Sealing an envelope"
-msgstr ""
+msgstr "Запечатывание конвертом"
 
 #: docs/fips.md
 msgid "An envelope encrypts the data with AES-256-GCM, and [NIST SP 800-38D](1) (section 8.2) has the module itself make the nonce. The [two suites](2) differ in that:"
-msgstr ""
+msgstr "Конверт шифрует данные с AES-256-GCM, а [NIST SP 800-38D](1) (раздел 8.2) требует, чтобы nonce создавал сам модуль. [Два набора](2) отличаются именно этим:"
 
 #: docs/fips.md
 msgid "**Suite 1** makes it outside, from the data key and the number of the segment. It never repeats ([the arithmetic](1)): what is missing is the approval, not the safety. OpenSSL [counts it as not approved](2)."
-msgstr ""
+msgstr "**Набор 1** создаёт его снаружи, из ключа данных и номера сегмента. Он никогда не повторяется ([арифметика](1)): не хватает одобрения, а не безопасности. OpenSSL [считает это неодобренным](2)."
 
 #: docs/fips.md
 msgid "**Suite 2** (from 1.5.0 on) gives no nonce: OpenSSL makes it at random inside the provider, and KMIPKit reads which one it was. It derives its keys with KBKDF ([NIST SP 800-108](1)), the function for deriving keys from a key. It is chosen with one setting, or with `kmipkit encrypt --suite 2`."
-msgstr ""
+msgstr "**Набор 2** (начиная с 1.5.0) nonce не передаёт: OpenSSL создаёт случайный внутри провайдера, а KMIPKit считывает, каким он получился. Его ключи вырабатываются с помощью KBKDF ([NIST SP 800-108](1)), функции для выработки ключей из ключа. Он выбирается одной настройкой или через `kmipkit encrypt --suite 2`."
 
 #: docs/fips.md
 msgid "`fips_state()` says whether [the module is in use](1), not which suite an envelope writes. What the FIPS provider of OpenSSL 3.6.3 answers, asked on 2026-12-26 from OpenSSL 3.5.5, with the provider as `openssl fipsinstall` configures it and with `-pedantic`:"
-msgstr ""
+msgstr "`fips_state()` говорит, [используется ли модуль](1), а не какой набор записывает конверт. Что отвечает провайдер FIPS из OpenSSL 3.6.3, если спросить его 2026-12-26 из OpenSSL 3.5.5, с провайдером, настроенным через `openssl fipsinstall` обычным образом и с `-pedantic`:"
 
 #: docs/fips.md
 msgid "What was asked"
-msgstr ""
+msgstr "О чём спросили"
 
 #: docs/fips.md
 msgid "What it said"
-msgstr ""
+msgstr "Что он ответил"
 
 #: docs/fips.md
 msgid "AES-256-GCM without giving a nonce, as suite 2 does: was the nonce made inside? (`iv-generated`)"
-msgstr ""
+msgstr "AES-256-GCM без передачи nonce, как в наборе 2: создан ли nonce внутри? (`iv-generated`)"
 
 #: docs/fips.md
 msgid "Yes, 1"
-msgstr ""
+msgstr "Да, 1"
 
 #: docs/fips.md
 msgid "The same giving the nonce, as suite 1 does"
-msgstr ""
+msgstr "То же с передачей nonce, как в наборе 1"
 
 #: docs/fips.md
 msgid "No, 0"
-msgstr ""
+msgstr "Нет, 0"
 
 #: docs/fips.md
 msgid "KBKDF, counter mode, HMAC-SHA-256, a key of 32 bytes: approved? (`fips-indicator`)"
-msgstr ""
+msgstr "KBKDF, режим счётчика, HMAC-SHA-256, ключ в 32 байта: одобрено? (`fips-indicator`)"
 
 #: docs/fips.md
 msgid "AES-256-GCM: approved? (`fips-indicator`)"
-msgstr ""
+msgstr "AES-256-GCM: одобрено? (`fips-indicator`)"
 
 #: docs/fips.md
 msgid "It has no such answer for GCM: `iv-generated` is all it says"
-msgstr ""
+msgstr "Для GCM такого ответа у него нет: он сообщает только `iv-generated`"
 
 #: docs/fips.md
 msgid "The tests of the envelope in Rust, both suites and the test vectors of suite 2 among them, passed with that provider, in both configurations; those of C, with the first. That is all that was measured. The provider of 3.6.3 is not a validated module, and whether a system with suite 2 is approved is for its laboratory to say."
-msgstr ""
+msgstr "Тесты конверта на Rust, в том числе оба набора и тестовые векторы набора 2, прошли с этим провайдером в обеих конфигурациях; тесты на C — в первой. Это всё, что измерено. Провайдер 3.6.3 — не модуль, прошедший валидацию, а одобрена ли система с набором 2, говорит её лаборатория."
 
 #: docs/fips.md
 msgid "What suite 2 does not change:"
-msgstr ""
+msgstr "Чего набор 2 не меняет:"
 
 #: docs/fips.md
 msgid "**The nonce that encrypts the data key.** The client makes it, with OpenSSL's random generator, and sends it to the KMS, in both suites: some servers refuse the request without one. That encryption is made by the module of the KMS."
-msgstr ""
+msgstr "**Nonce, с которым шифруется ключ данных.** Его создаёт клиент, генератором случайных чисел OpenSSL, и отправляет в KMS, в обоих наборах: некоторые серверы без него отклоняют запрос. Само это шифрование выполняет модуль KMS."
 
 #: docs/fips.md
 msgid "**Opening** either suite is a decryption, which the rule of the nonce does not reach."
-msgstr ""
+msgstr "**Открытие** с любым из наборов — это расшифрование, на которое правило о nonce не распространяется."
 
 #: docs/fips.md
 msgid "**The [encrypted columns](1)** and the files of the [command line](2) use the envelope, with the suite it is told."
-msgstr ""
+msgstr "**[Зашифрованные столбцы](1)** и файлы [командной строки](2) используют конверт с тем набором, который ему указан."
 
 #: docs/fips.md
 msgid "**What is already sealed** stays in its suite. To change it, open it and seal it again."
-msgstr ""
+msgstr "**То, что уже запечатано**, остаётся в своём наборе. Чтобы сменить его, откройте данные и запечатайте снова."
 
 #: docs/fips.md
 msgid "**Without an envelope**: *Encrypt* in the KMS (`client.encrypt(...)`), whose own module can make the nonce. The data travels to the server, and the KMS has to have the certificate."
-msgstr ""
+msgstr "**Без конверта**: *Encrypt* в KMS (`client.encrypt(...)`), где nonce может создать его собственный модуль. Данные при этом передаются на сервер, и сертификат должен быть у KMS."
 
 #: docs/fips.md
 msgid "Keys and archives that cannot be read"
-msgstr ""
+msgstr "Ключи и архивы, которые не удаётся прочитать"
 
 #: docs/fips.md
 msgid "The client's identity"
-msgstr ""
+msgstr "Сертификат и ключ клиента"
 
 #: docs/fips.md
 msgid "With the FIPS provider"
-msgstr ""
+msgstr "С провайдером FIPS"
 
 #: docs/fips.md
 msgid "A PEM key without encryption, or `BEGIN ENCRYPTED PRIVATE KEY`"
-msgstr ""
+msgstr "Незашифрованный ключ PEM или `BEGIN ENCRYPTED PRIVATE KEY`"
 
 #: docs/fips.md
 msgid "A PEM key with `Proc-Type: 4,ENCRYPTED`"
-msgstr ""
+msgstr "Ключ PEM с `Proc-Type: 4,ENCRYPTED`"
 
 #: docs/fips.md
 msgid "Refused: it needs MD5"
-msgstr ""
+msgstr "Отклоняется: ему нужен MD5"
 
 #: docs/fips.md
 msgid "A PKCS#12 archive as most programs write it"
-msgstr ""
+msgstr "Архив PKCS#12, каким его записывает большинство программ"
 
 #: docs/fips.md
 msgid "Refused: its integrity check uses a key derivation the provider does not have"
-msgstr ""
+msgstr "Отклоняется: для проверки целостности в нём используется выработка ключа, которой в провайдере нет"
 
 #: docs/fips.md
 msgid "A PKCS#12 archive with PBMAC1 ([RFC 9579](1))"
-msgstr ""
+msgstr "Архив PKCS#12 с PBMAC1 ([RFC 9579](1))"
 
 #: docs/fips.md
 msgid "All tried, with the versions above. The error is `the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does not have` (or `the encrypted private key`), and its detail names the algorithm. Up to 1.3.0 it said that the password could be wrong. To write them again, on a machine without the FIPS provider:"
-msgstr ""
+msgstr "Всё проверено, с версиями, указанными выше. Ошибка — `the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does not have` (или `the encrypted private key`), а алгоритм назван в её подробностях. До 1.3.0 включительно она говорила, что, возможно, неверен пароль. Чтобы записать их заново, на машине без провайдера FIPS:"
 
 #: docs/fips.md
 msgid "`-pbmac1_pbkdf2` needs OpenSSL 3.4 or later. The same error comes without the FIPS provider for an archive of an old program, protected with RC2: the default provider does not have it either. Export it again."
-msgstr ""
+msgstr "Для `-pbmac1_pbkdf2` нужна OpenSSL 3.4 или новее. Такая же ошибка бывает и без провайдера FIPS, для архива старой программы, защищённого с RC2: в провайдере по умолчанию его тоже нет. Экспортируйте его заново."
 
 #: docs/fips.md
 msgid "Two clauses that cannot both be met"
-msgstr ""
+msgstr "Два требования, которые нельзя выполнить вместе"
 
 #: docs/fips.md
 msgid "The profiles of KMIP 2.1 (section 3.1.2) make two suites of TLS 1.2 mandatory: `AES256-SHA256` and `AES128-SHA256`, in OpenSSL's names. In both the client sends the secret encrypted with RSA and PKCS #1 v1.5, which [NIST SP 800-131A](1) disallows after 2023."
-msgstr ""
+msgstr "Профили KMIP 2.1 (раздел 3.1.2) делают обязательными два набора TLS 1.2: `AES256-SHA256` и `AES128-SHA256`, в именах OpenSSL. В обоих клиент отправляет секрет, зашифрованный с RSA и PKCS #1 v1.5, что [NIST SP 800-131A](1) запрещает после 2023 года."
 
 #: docs/fips.md
 msgid "Tried with OpenSSL: they work with the provider as `openssl fipsinstall` configures it, and **fail** with `openssl fipsinstall -pedantic`, which refuses what is not approved. A program cannot follow that clause and be strict with FIPS. TLS 1.3, or `ECDHE` with `AES-GCM` in TLS 1.2, works in both."
-msgstr ""
+msgstr "Проверено с OpenSSL: они работают с провайдером, настроенным через `openssl fipsinstall`, и **завершаются ошибкой** с `openssl fipsinstall -pedantic`, который отклоняет неодобренное. Программа не может выполнить это требование и одновременно строго соблюдать FIPS. TLS 1.3 или `ECDHE` с `AES-GCM` в TLS 1.2 работают в обоих случаях."
 
 #: docs/fips.md
 msgid "The clause is only for who offers TLS 1.2. A client set to TLS 1.3 and its two suites meets the profiles without them: [the KMIP client profiles](1)."
-msgstr ""
+msgstr "Это требование относится только к тем, кто предлагает TLS 1.2. Клиент, настроенный на TLS 1.3 и два его набора, соответствует профилям и без них: [профили клиента KMIP](1)."
 
 #: docs/fips.md
 msgid "The job `fips` of [`ci.yml`](1) compiles OpenSSL 3.5.9 with its FIPS provider, turns it on, and runs with it the tests of the Rust crates, of the C libraries and of the PKCS#11 module. It fails if the provider is not really on. The tests that need a refused algorithm say that they were not tried: among them the stores of policies and the central server from C, whose test gives its identity in a PKCS#12 archive without PBMAC1 (those of Rust are tried). It proves that the library works with that code; the provider compiled there is not a validated module. The bindings of the other languages are not tested with it."
-msgstr ""
+msgstr "Задание `fips` из [`ci.yml`](1) собирает OpenSSL 3.5.9 с её провайдером FIPS, включает его и запускает с ним тесты крейтов Rust, библиотек C и модуля PKCS#11. Если провайдер на самом деле не включён, задание завершается ошибкой. Тесты, которым нужен отклоняемый алгоритм, сообщают, что не выполнялись: среди них хранилища политик и центральный сервер из C, тест которого передаёт сертификат и ключ в архиве PKCS#12 без PBMAC1 (тесты на Rust выполняются). Это доказывает, что библиотека работает с этим кодом; собранный там провайдер — не модуль, прошедший валидацию. Биндинги остальных языков с ним не проверяются."
 
 #: docs/fips.md
 msgid "The archive of the PKCS#11 module for Linux x86-64 linked to the system's OpenSSL is tried before it is released ([`pkcs11-build.yml`](1)), in Debian 13, with a provider compiled the same way: through its functions, and by `pkcs11-tool`, SSH and Java. That for arm64 is tried without the provider."
-msgstr ""
+msgstr "Архив модуля PKCS#11 для Linux x86-64, слинкованного с OpenSSL системы, перед выпуском проверяется ([`pkcs11-build.yml`](1)) в Debian 13, с провайдером, собранным таким же образом: через его функции и с `pkcs11-tool`, SSH и Java. Архив для arm64 проверяется без провайдера."
 
 #: docs/tls-recipes.md
 msgid "TLS settings for lists of algorithms"
-msgstr ""
+msgstr "Настройки TLS для списков алгоритмов"
 
 #: docs/tls-recipes.md
 msgid "Some buyers and auditors name a list of algorithms: CNSA 2.0 of the NSA, the *Agreed Cryptographic Mechanisms* of the European ECCG, TR-02102 of the BSI, the guides of ANSSI. This page gives, for each, the settings of the connection to the KMS, and a test connects with them."
-msgstr ""
+msgstr "Некоторые заказчики и аудиторы называют список алгоритмов: CNSA 2.0 от NSA, *Agreed Cryptographic Mechanisms* от европейской ECCG, TR-02102 от BSI, руководства ANSSI. Для каждого на этой странице даны настройки соединения с KMS, и с ними подключается тест."
 
 #: docs/tls-recipes.md
 msgid "**None of these lists certifies a library, and a connection with these settings is not a certificate.** They say what TLS agrees on. The keys, the certificates, the KMS and the rest of the system are for whoever runs it. For FIPS 140 see [its page](1); for the keys in the KMS, the [policies for standards](2)."
-msgstr ""
+msgstr "**Ни один из этих списков не сертифицирует библиотеку, а соединение с такими настройками — это не сертификат.** Они говорят, о чём договаривается TLS. За ключи, сертификаты, KMS и остальную систему отвечает тот, кто её эксплуатирует. О FIPS 140 сказано на [его странице](1); для ключей в KMS есть [политики для стандартов](2)."
 
 #: docs/tls-recipes.md
 msgid "**They do not agree with each other.** CNSA 2.0 wants ML-KEM alone, and the three European ones want it together with a classical curve. No setting serves both, so the library has no preset."
-msgstr ""
+msgstr "**Между собой они не согласованы.** CNSA 2.0 требует ML-KEM отдельно, а три европейских — вместе с классической кривой. Ни одна настройка не подходит обоим, поэтому готового набора в библиотеке нет."
 
 #: docs/tls-recipes.md
 msgid "The settings"
-msgstr ""
+msgstr "Настройки"
 
 #: docs/tls-recipes.md
 msgid "All with **TLS 1.3 as the oldest TLS**. The names of the five settings in each of the eight languages are in [one table](1)."
-msgstr ""
+msgstr "Во всех случаях **самая старая версия TLS — TLS 1.3**. Имена этих пяти настроек на каждом из восьми языков собраны в [одной таблице](1)."
 
 #: docs/tls-recipes.md
 msgid "Signature algorithms, and certificates of both sides"
-msgstr ""
+msgstr "Алгоритмы подписи и сертификаты обеих сторон"
 
 #: docs/tls-recipes.md
 msgid "CNSA 2.0"
-msgstr ""
+msgstr "CNSA 2.0"
 
 #: docs/tls-recipes.md
 msgid "ECCG ACM 3.0, what it recommends"
-msgstr ""
+msgstr "ECCG ACM 3.0, что рекомендуется"
 
 #: docs/tls-recipes.md
 msgid "BSI TR-02102-2, 2026-01"
-msgstr ""
+msgstr "BSI TR-02102-2, 2026-01"
 
 #: docs/tls-recipes.md
 msgid "ANSSI"
-msgstr ""
+msgstr "ANSSI"
 
 #: docs/tls-recipes.md
 msgid "**Every group with `MLKEM` in its name, and `mldsa87`, need OpenSSL 3.5 or later**, and a KMS whose TLS has them. With an older OpenSSL, connecting is an error of the kind `Configuration`."
-msgstr ""
+msgstr "**Каждой группе, в имени которой есть `MLKEM`, и `mldsa87` нужны OpenSSL 3.5 или новее** и KMS, TLS которого их поддерживает. С более старой OpenSSL подключение даёт ошибку вида `Configuration`."
 
 #: docs/tls-recipes.md
 msgid "**One for the three European ones**: the suite `TLS_AES_256_GCM_SHA384` and the group `SecP384r1MLKEM1024`."
-msgstr ""
+msgstr "**Одна настройка для трёх европейских**: набор `TLS_AES_256_GCM_SHA384` и группа `SecP384r1MLKEM1024`."
 
 #: docs/tls-recipes.md
 msgid "**Without OpenSSL 3.5**: the groups `secp384r1:secp521r1`. The three European ones still take them, BSI until the end of 2031, and none counts them as safe from a quantum computer. CNSA 2.0 has nothing for that case."
-msgstr ""
+msgstr "**Без OpenSSL 3.5**: группы `secp384r1:secp521r1`. Три европейских списка их пока принимают, BSI — до конца 2031, и ни один не считает их стойкими против квантового компьютера. Для CNSA 2.0 на этот случай нет ничего."
 
 #: docs/tls-recipes.md
 msgid "In Rust, for the three European ones:"
-msgstr ""
+msgstr "На Rust, для трёх европейских:"
 
 #: docs/tls-recipes.md
 msgid "Without code"
-msgstr ""
+msgstr "Без кода"
 
 #: docs/tls-recipes.md
 msgid "The programs around the library have these settings and `crl_file` too, from 1.5.0 on:"
-msgstr ""
+msgstr "У программ вокруг библиотеки эти настройки и `crl_file` тоже есть, начиная с 1.5.0:"
 
 #: docs/tls-recipes.md
 msgid "How they are written"
-msgstr ""
+msgstr "Как они пишутся"
 
 #: docs/tls-recipes.md
 msgid "[Command line](1), [PKCS#11 module](2)"
-msgstr ""
+msgstr "[Командная строка](1), [модуль PKCS#11](2)"
 
 #: docs/tls-recipes.md
 msgid "`minimum-tls-version`, `cipher-suites`, `cipher-list`, `groups`, `signature-algorithms`, `crl-file` in the configuration file; flags and variables of the command line too"
@@ -16595,7 +16595,7 @@ msgstr ""
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`envelope.key()`, a `&str`"
-msgstr ""
+msgstr "`envelope.key()`, возвращает `&str`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`match` on `transport::Error::Configuration`"
@@ -16727,7 +16727,7 @@ msgstr ""
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`key, err := guard.Key(ctx, client, name)`, a `string`"
-msgstr ""
+msgstr "`key, err := guard.Key(ctx, client, name)`, возвращает `string`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The same, an `ID`: `key.Text` for the text, `key.IsZero()` for none"
