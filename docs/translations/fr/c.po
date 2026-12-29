@@ -8631,76 +8631,76 @@ msgstr "**Ce avec quoi est appelé un callback est prêté.** Copiez ce que vous
 
 #: docs/c/bindings.md
 msgid "The rules a C program follows are the same ([callbacks and how long they must live](1))."
-msgstr ""
+msgstr "Les règles que suit un programme en C sont les mêmes ([les callbacks et combien de temps ils doivent vivre](1))."
 
 #: docs/c/bindings.md
 msgid "Mapping statuses to errors"
-msgstr ""
+msgstr "Des statuts aux erreurs"
 
 #: docs/c/bindings.md
 msgid "A status is a number that does not change meaning: 1 to 15 are the kinds of error of every language, 100, 101 and 102 the ABI's own ([every status](1)). A binding maps them to its language's errors and keeps the number, the message, the hint, whether nothing was sent, and the server's *Result Reason*, all of which the `kmip_error_*` functions give."
-msgstr ""
+msgstr "Un statut est un nombre dont le sens ne change pas : de 1 à 15, ce sont les types d'erreur de tous les langages ; 100, 101 et 102 sont propres à l'ABI ([tous les statuts](1)). Un binding en fait les erreurs de son langage et garde le nombre, le message, l'indication, si rien n'a été envoyé, et la *Result Reason* du serveur, ce que donnent toutes les fonctions `kmip_error_*`."
 
 #: docs/c/bindings.md
 msgid "The library writes its messages and hints with the names of the C ABI (`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). A binding replaces them with its own names, from a table of C names to its own that its generator writes, so the hints stay right when the ABI changes:"
-msgstr ""
+msgstr "La bibliothèque écrit ses messages et ses indications avec les noms de l'ABI C (`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). Un binding les remplace par ses propres noms, à partir d'une table des noms de C vers les siens qu'écrit son générateur : les indications restent donc exactes quand l'ABI change :"
 
 #: docs/c/bindings.md
 msgid "The table"
-msgstr ""
+msgstr "La table"
 
 #: docs/c/bindings.md
 msgid "Java, C#"
-msgstr ""
+msgstr "Java, C#"
 
 #: docs/c/bindings.md
 msgid "`c-names.txt`, read by `CNames.java` and `CNames.cs`"
-msgstr ""
+msgstr "`c-names.txt`, lue par `CNames.java` et `CNames.cs`"
 
 #: docs/c/bindings.md
 msgid "What is generated, and what is written by hand"
-msgstr ""
+msgstr "Ce qui est généré, et ce qui est écrit à la main"
 
 #: docs/c/bindings.md
 msgid "Generated from the headers and `spec/`"
-msgstr ""
+msgstr "Généré à partir des headers et de `spec/`"
 
 #: docs/c/bindings.md
 msgid "Written by hand"
-msgstr ""
+msgstr "Écrit à la main"
 
 #: docs/c/bindings.md
 msgid "The request and response of every operation, the tags, enumerations, masks and vendors' constants, the layout of every C structure, the table of names for the hints."
-msgstr ""
+msgstr "La requête et la réponse de chaque opération, les tags, les énumérations, les masques et les constantes des fournisseurs, la disposition de chaque structure C, la table des noms pour les indications."
 
 #: docs/c/bindings.md
 msgid "Loading the library; clients and pools that close in the language's way; errors; the asynchronous pool in the language's idiom; copying values in and out; the shortcuts of the Rust client ([shortcuts.md](1))."
-msgstr ""
+msgstr "Le chargement de la bibliothèque ; des clients et des pools qui se ferment à la façon du langage ; les erreurs ; le pool asynchrone à la manière du langage ; la copie des valeurs dans un sens et dans l'autre ; les raccourcis du client Rust ([shortcuts.md](1))."
 
 #: docs/c/bindings.md
 msgid "`cargo xtask java`, `csharp`, `cpp`, `python`, `go` and `node` write the generated part, and `cargo xtask generate` runs them all; each has `--check`, which CI runs, so an operation added to the library reaches every binding by running one command, and cannot be forgotten. A new binding is best made the same way: a generator in `crates/xtask` that reads the headers, and a small runtime."
-msgstr ""
+msgstr "`cargo xtask java`, `csharp`, `cpp`, `python`, `go` et `node` écrivent la partie générée, et `cargo xtask generate` les exécute tous ; chacun a `--check`, que la CI exécute : une opération ajoutée à la bibliothèque arrive donc à tous les bindings par une seule commande, et ne peut pas être oubliée. Le mieux est de faire un nouveau binding de la même façon : un générateur dans `crates/xtask` qui lit les headers, et un petit runtime."
 
 #: docs/c/bindings.md
 msgid "The shortcuts ([decision 0028](1)) are the same set in every binding, written in its idiom over the requests it already has. A binding builds its own request objects, so it does not call the C functions that fill a C request (`kmip_create_request_set_*`); it uses `kmip_item_object_type` for the object type of *Register* and `kmip_item_attribute_reference` for an *Attribute Reference*, so that those are decided once, by the library."
-msgstr ""
+msgstr "Les raccourcis ([décision 0028](1)) sont le même ensemble dans tous les bindings, écrits à la manière de chacun sur les requêtes qu'il a déjà. Un binding construit ses propres objets de requête : il n'appelle donc pas les fonctions C qui remplissent une requête C (`kmip_create_request_set_*`) ; il utilise `kmip_item_object_type` pour le type d'objet de *Register* et `kmip_item_attribute_reference` pour une *Attribute Reference*, pour que cela se décide une seule fois, dans la bibliothèque."
 
 #: docs/c/bindings.md
 msgid "Testing a binding"
-msgstr ""
+msgstr "Tester un binding"
 
 #: docs/c/bindings.md
 msgid "**The test server.** `crates/kmipkit-test-server` is the fake server of the Rust tests as a program ([no KMIP server at hand](1)). It prints its ports, and on each line of its standard input says how many objects it holds, so a test can check that it left none."
-msgstr ""
+msgstr "**Le serveur de test.** `crates/kmipkit-test-server` est le serveur factice des tests de Rust comme un programme ([pas de serveur KMIP sous la main](1)). Il affiche ses ports et, à chaque ligne de son entrée standard, dit combien d'objets il détient : un test peut ainsi vérifier qu'il n'en a laissé aucun."
 
 #: docs/c/bindings.md
 msgid "**The battery.** Each binding has the verification of a server in `verifications/<language>`, with the same checks as the Rust one: its report against a server must have the same numbers as the Rust report against the same server ([`verifications/c`](1) is the one in C)."
-msgstr ""
+msgstr "**La batterie de tests.** Chaque binding a la vérification d'un serveur dans `verifications/<language>`, avec les mêmes vérifications que celle de Rust : son rapport avec un serveur doit avoir les mêmes nombres que le rapport de Rust avec le même serveur ([`verifications/c`](1) est celle en C)."
 
 #: docs/c/bindings.md
 msgid "**The documentation.** A binding checks the code of its guide: `GuideTest` and `ExamplesTest` in Java and C#, the test `guide` of C++, `docs_test.go` in Go, the docs test of Python, `docs.test.ts` in Node.js ([testing.md](1))."
-msgstr ""
+msgstr "**La documentation.** Un binding vérifie le code de son guide : `GuideTest` et `ExamplesTest` en Java et en C#, le test `guide` de C++, `docs_test.go` en Go, le test de la documentation de Python, `docs.test.ts` en Node.js ([testing.md](1))."
 
 #: docs/c/bindings.md
 msgid "**Everything Rust can do.** A binding is complete or it is not done: every operation, setting, pool, batch, trace, vendor extension, the listener and the asynchronous pool."
-msgstr ""
+msgstr "**Tout ce que peut faire Rust.** Un binding est complet ou il n'est pas fini : chaque opération, paramètre, pool, lot, trace, extension de fournisseur, le listener et le pool asynchrone."
