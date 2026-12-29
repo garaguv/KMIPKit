@@ -833,6 +833,7 @@ fn run_quietly<T>(body: impl FnOnce() -> T) -> std::thread::Result<T> {
         catch_unwind(AssertUnwindSafe(body))
     }
     crate::stack::ready();
+    crate::loaded::stay();
     within(body)
 }
 

@@ -132,6 +132,7 @@ const PACKAGES: &[Package] = &[
             path.starts_with("crates/kmipkit-pkcs11/src/")
                 || path.starts_with("crates/kmipkit-probe/src/logs/")
                 || path == "crates/kmipkit-ffi/src/stack.rs"
+                || path == "crates/kmipkit-ffi/src/loaded.rs"
                 || path == "crates/kmipkit-cli/src/server.rs"
         },
     },

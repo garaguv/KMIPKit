@@ -10,6 +10,11 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Fixed
+
+- A program may unload the library (`dlclose`) while a thread that called it is alive: the library stays in
+  memory once it was used, on Linux and macOS. With OpenSSL inside, the program ended when that thread did.
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed

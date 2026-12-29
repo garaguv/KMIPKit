@@ -58,6 +58,8 @@ says so, and the heading of the release gives the new number.
   attribute with that name that has one, and not that of the first.
 - An item that refused what was added to it can never be written as part of a message: the
   encoders refuse its mark too, which the functions that take an item already did.
+- A program may unload the library (`dlclose`) while a thread that called it is alive: the library stays in
+  memory once it was used, on Linux and macOS. With OpenSSL inside, the program ended when that thread did.
 
 ## [1.5.1] - 2026-12-28
 

@@ -22,6 +22,11 @@ A change to the module adds a line under **Unreleased** in the same commit.
 - `credential-file`, `setting` and `retry` of a server of the configuration file, as the command line `kmipkit` reads
   them. Without `retry`, a lost connection is opened again once, as before.
 
+### Fixed
+
+- On macOS too, the module stays in memory once it was used, if a program closes it while a thread that
+  called it is alive.
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed
