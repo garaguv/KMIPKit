@@ -4183,7 +4183,7 @@ msgstr "接続が切れたときに、どのリクエストが再送されるか
 
 #: docs/go/concurrency.md
 msgid "Its methods are those of a `Client`, the [shortcuts](1) `CreateAESKey` and `CreateSymmetricKey` among them, and `Retire`, whose requests the pool sends one after the other on one of its connections; `Go` takes the request a shortcut builds as any other."
-msgstr ""
+msgstr "メソッドは `Client` のもので、[ショートカット](1)の `CreateAESKey` と `CreateSymmetricKey`、`Retire` も含みます。最後のもののリクエストは、プールが 1 つの接続で順に送信します。`Go` は、ショートカットが組み立てたリクエストも、ほかと同じように受け取ります。"
 
 #: docs/go/concurrency.md
 msgid "The `AsyncPool` hands each request to the library, which advances all of them over its connections on one thread of its own (a tokio runtime in the native library); the answer is handed back to Go when it arrives. In Go a waiting goroutine is cheap, so the pool is used as any other sender: its methods wait, on a channel, and honour the context while they do."
@@ -4475,7 +4475,7 @@ msgstr "これらの最初の読み取りで、ハンドシェイクの時間（
 
 #: docs/go/server-requests.md
 msgid "`listener.Close()`, from any goroutine, stops a loop that accepts: an `Accept` that waits is interrupted within a few milliseconds (the library looks every 10 ms), whatever the `AcceptTimeout`, and fails with `StatusListenerClosed`; so does every `Accept` after it. `Close` waits for that `Accept` to return, then releases the port, and `listener.Closed()` is true from then on. The connections already accepted are not touched: `connection.Close()`, from another goroutine, ends its `Serve`, which fails with `StatusConnection` at once (or when the function of the handler it is in returns), and waits for that. A function of the handler may call it for its own connection: it returns at once, and `Serve` fails when that function has returned. `ClosedHere` of the error is true in both cases: the program closed the connection, it was not lost. A context does not interrupt `Accept` or `Serve`, which wait in C; `Close` is the way, and a context can say when:"
-msgstr ""
+msgstr "どの goroutine からでも、`listener.Close()` は受け入れているループを止めます。`AcceptTimeout` にかかわらず、待っている `Accept` は数ミリ秒以内に中断され（ライブラリは 10 ms ごとに確認します）、`StatusListenerClosed` で失敗します。以後のすべての `Accept` も同じです。`Close` は、その `Accept` が戻るのを待ち、その後にポートを解放します。以後、`listener.Closed()` は true です。すでに受け入れた接続には影響しません。別の goroutine からの `connection.Close()` は、その `Serve` を終わらせ、それを待ちます。それは、すぐに（または、実行中のハンドラーの関数が戻ったときに）`StatusConnection` で失敗します。ハンドラーの関数が、自身の接続について呼び出してもかまいません。その場合はすぐに戻り、`Serve` は、その関数が戻ったときに失敗します。どちらの場合も、エラーの `ClosedHere` は true です。接続は失われたのではなく、プログラムが閉じました。C の中で待つ `Accept` と `Serve` は、context では中断されません。方法は `Close` で、いつ閉じるかは context で示せます。"
 
 #: docs/go/server-requests.md
 msgid "A handshake under way when the listener is closed is finished first, within `ListenerOptions.HandshakeTimeout` (the `Timeout`, if not set). `Timeout` also bounds how long `Serve` waits for a server's next request (30 seconds unless said otherwise; negative: for ever): past it, `Serve` fails with `StatusTimeout`. So it does when a whole message takes longer than `ListenerOptions.MessageTimeout` (120 seconds, or `Timeout` if that is longer; no limit if that is off), however its bytes are spread."
@@ -4503,7 +4503,7 @@ msgstr "`kmipkit.RespondWith` は `*kmipkit.RespondOptions` も受け取りま�
 
 #: docs/go/server-requests.md
 msgid "On a connection of a listener, `Receive()` and `Reply(response)` do what `Serve` does, one message at a time: for a program that does something between two of them. `Receive` returns nil when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "リスナーの接続では、`Receive()` と `Reply(response)` が、`Serve` の行うことを、一度に 1 つのメッセージについて行います。2 つのメッセージの間に何かを行うプログラムのためのものです。サーバーが接続を閉じた場合、`Receive` は nil を返します。時間と上限は、リスナーのものです。"
 
 #: docs/go/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `ListenerOptions.HandOverUnreadable`, `Receive` gives an error of kind `StatusInvalidResponse`, as it does without HTTPS, and the connection goes on: answer with `Reply`, and receive again. `Serve` ends with that error, unanswered; after `Reply` it can be called again. The answer to give is that of `Respond` to what is not KMIP, *Invalid Message*."
@@ -4827,7 +4827,7 @@ msgstr "何を検査し、何を検査しないか（特定のサーバーが何
 
 #: docs/go/diagnostics.md
 msgid "Both take `*CallOptions` as a second argument (`nil` for none), and a `Pool` and an `AsyncPool` have both too: those of a `Pool` and of an `AsyncPool` take no connection and send nothing. The preview is the whole message as text, credentials included, without its secrets ([what a trace never shows](1))."
-msgstr ""
+msgstr "どちらも、2 つ目の引数に `*CallOptions` を受け取ります（なしなら `nil`）。`Pool` と `AsyncPool` にも両方があります。`Pool` と `AsyncPool` のものは、接続を取り出さず、何も送信しません。プレビューは、認証情報も含めたメッセージ全体のテキストで、シークレットは除かれています（[トレースが決して示さないもの](1)）。"
 
 #: docs/go/diagnostics.md
 msgid "The function is given an `Event` each time something happens. `event.Text` is what to log: its first line says what happened, and the message sent or received follows on the next lines. From `examples/diagnostics`, which writes every `Text` to standard error:"
@@ -5175,35 +5175,35 @@ msgstr "リクエストフックが何か、何を見るか、その規則は、
 
 #: docs/go/request-hook.md
 msgid "**A building block, not where policies are written.** To allow only some algorithms, or to say how every key is made, write a policy file for [`kmipkit-agility`](1) ([in Go](2)): it reads the file and gives the client its hook, `guard.Hook()`, with no code of yours. Write a hook yourself for what a policy does not cover: a rule of your own program, or a log of what it sends."
-msgstr ""
+msgstr "**部品であって、ポリシーを書く場所ではありません。** 一部のアルゴリズムだけを許可する、またはすべての鍵をどう作るかを定めるには、[`kmipkit-agility`](1)（[Go では](2)）のためのポリシーのファイルを書いてください。それがファイルを読み取り、コードを書かなくても、クライアントにフック `guard.Hook()` を渡します。フックを自分で書くのは、ポリシーの対象にならないもの、つまりプログラム独自の規則や、送信するもののログのためです。"
 
 #: docs/go/request-hook.md
 msgid "A request hook is a `kmipkit.RequestHook`, `func(message *kmipkit.Item) kmipkit.Verdict`. It is given the request message as an `Item`, without the credentials of its header, and returns a `Verdict`:"
-msgstr ""
+msgstr "リクエストフックは `kmipkit.RequestHook`、つまり `func(message *kmipkit.Item) kmipkit.Verdict` です。ヘッダーの認証情報を除いたリクエストメッセージを `Item` として受け取り、`Verdict` を返す関数です。"
 
 #: docs/go/request-hook.md
 msgid "The call fails with an `*Error` of `StatusRefused`, whose message carries `reason`; nothing is sent."
-msgstr ""
+msgstr "呼び出しは、メッセージに `reason` を含む、種類 `StatusRefused` の `*Error` で失敗します。何も送信されません。"
 
 #: docs/go/request-hook.md
 msgid "The same, and `message` is wiped once it is written: for one made for this request, which may carry a key. An item in it that the program uses elsewhere is wiped too."
-msgstr ""
+msgstr "同じもので、`message` は書き出されると消去されます。このリクエストのために作った、鍵を含むことのあるもののためです。その中の、プログラムがほかで使っているアイテムも消去されます。"
 
 #: docs/go/request-hook.md
 msgid "Anything else refuses the request too, with what went wrong as its reason: a panic in the hook, the zero `Verdict` (a hook that says nothing) and `Fill(nil)`. A request the rule could not judge is not sent."
-msgstr ""
+msgstr "ほかのものも、問題を理由としてリクエストを拒否します: フックの中の panic、ゼロの `Verdict`（何も示さないフック）、`Fill(nil)`。規則が判定できなかったリクエストは送信されません。"
 
 #: docs/go/request-hook.md
 msgid "The call fails with `StatusRefused` (`OriginLibrary`, `NothingWasSent` true), and nothing is sent:"
-msgstr ""
+msgstr "呼び出しは `StatusRefused` で失敗し（`OriginLibrary` で、`NothingWasSent` は true）、何も送信されません。"
 
 #: docs/go/request-hook.md
 msgid "The `Item` the hook is given is its own, decoded for it: the hook can change it and return it in `Fill`, or build another. This one puts the key of every *Create* in a group, unless the program named one (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "フックに渡される `Item` は、フックのためにデコードされた、フック自身のものです。フックは、それを変えて `Fill` で返すことも、別のものを組み立てることもできます。次のものは、プログラムがグループを指定していない限り、すべての *Create* の鍵をグループに入れます（*Object Group*。KMIP 3.0 にはありません: [それを含むリクエストは失敗します](1)）。"
 
 #: docs/go/request-hook.md
 msgid "A message that changes or takes away what the program wrote makes the call fail with `StatusRefused` ([the rules](1))."
-msgstr ""
+msgstr "プログラムが書いたものを変える、または取り除くメッセージでは、呼び出しは `StatusRefused` で失敗します（[規則](1)）。"
 
 #: docs/go/request-hook.md
 msgid "On a client that exists, `client.SetRequestHook(hook)` sets another from its next request, and `client.SetRequestHook(nil)` stops asking. A client lent by a pool gets the pool's back when it is given back. `pool.SetRequestHook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPoolOver`, without `Options`, gets a hook."
@@ -5211,75 +5211,75 @@ msgstr "すでにあるクライアントでは、`client.SetRequestHook(hook)` 
 
 #: docs/go/request-hook.md
 msgid "The rules in Go"
-msgstr ""
+msgstr "Go での規則"
 
 #: docs/go/request-hook.md
 msgid "**It runs on the goroutine that makes the call**, inside it: every goroutine using a `Pool`, perhaps several at once, so what it shares must be safe for them. The client that asks it cannot be used in it: an error of kind `StatusInvalidArgument`. Another client can."
-msgstr ""
+msgstr "**呼び出しを行う goroutine で**、その中で実行されます。`Pool` を使うすべての goroutine で、場合によっては同時に複数で実行されるので、フックが共有するものは、それらに対して安全でなければなりません。問い合わせるクライアントを、その中で使うことはできません: 種類 `StatusInvalidArgument` のエラーになります。別のクライアントは使えます。"
 
 #: docs/go/request-hook.md
 msgid "**With an `AsyncPool` it runs on the pool's thread**: it must not block, nor wait for a `Pending` of the pool. `ValidateRequest` and `PreviewRequest` ask it on the goroutine that calls them, so it does not use the pool at all."
-msgstr ""
+msgstr "**`AsyncPool` では、プールのスレッドで実行されます**: ブロックしてはならず、プールの `Pending` を待ってもなりません。`ValidateRequest` と `PreviewRequest` は、それを呼び出す goroutine でフックに問い合わせるので、プールをまったく使わないようにします。"
 
 #: docs/go/request-hook.md
 msgid "**The message holds the request's values**, key material included for a *Register*: the bytes it was decoded from are erased when the hook returns, but the `Item` stays in memory until it is collected (`item.Wipe()` erases it before; the hook of a `Guard` does)."
-msgstr ""
+msgstr "**メッセージはリクエストの値を保持しています**。*Register* の場合は鍵マテリアルも含みます。デコード元のバイト列はフックが戻るときに消去されますが、`Item` は回収されるまでメモリに残ります（その前に消去するのは `item.Wipe()` で、`Guard` のフックはそうします）。"
 
 #: docs/go/envelope.md
 msgid "Part of the [Go guide](1). From 1.1.0 on. Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key with one of its keys. What it is, when to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). This page is the Go of it."
-msgstr ""
+msgstr "[Go のガイド](1)の一部です。1.1.0 以降。データは、1 回だけ使う専用の鍵でプログラムの中でシールし、KMS は、自身の鍵の 1 つで、その鍵だけを暗号化します。何であるか、いつ使い、いつ使わないか、それぞれの設定の代償は [envelope.md](2) に、バイト列は[形式](3)にあります。このページは、その Go での使い方です。"
 
 #: docs/go/envelope.md
 msgid "It is synchronous only: it takes no `context.Context`, and a call cannot be cancelled. The example is [`envelope`](1)."
-msgstr ""
+msgstr "同期だけです。`context.Context` を受け取らず、呼び出しは取り消せません。サンプルは [`envelope`](1) です。"
 
 #: docs/go/envelope.md
 msgid "`kmipkit.NewEnvelope(id)` makes an envelope for the KMS key (its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*). `Seal` seals bytes with one *Encrypt* of the client, bound to a *context*: bytes of yours, not stored, that must be the same to open. `Open` opens them with one *Decrypt*, into a `Secret` (`Wipe` erases it). `Close` frees the envelope and the data keys it kept; `Closed` (from 1.3.0 on) is whether it is closed."
-msgstr ""
+msgstr "`kmipkit.NewEnvelope(id)` は、KMS の鍵（その *Unique Identifier*: *Encrypt* と *Decrypt* を行える、*Active* の AES の鍵）のためのエンベロープを作ります。`Seal` は、クライアントの 1 つの *Encrypt* で、*コンテキスト* に結び付けてバイト列をシールします。コンテキストは自分のバイト列で、保存されず、開くときに同じでなければなりません。`Open` は 1 つの *Decrypt* で開き、`Secret` に入れます（`Wipe` が消去します）。`Close` は、エンベロープと、保持していたデータ鍵を解放します。`Closed`（1.3.0 以降）は、閉じられているかどうかです。"
 
 #: docs/go/envelope.md
 msgid "Data that was changed, or a context or a KMS key that is not the one it was sealed with, fail with an `*Error` of kind `StatusIntegrity`, with one message that does not say which. Data sealed with a KMS key the envelope does not accept fails with `StatusConfiguration` before anything is sent."
-msgstr ""
+msgstr "変更されたデータ、またはシールしたときのものと違うコンテキストか KMS の鍵では、種類 `StatusIntegrity` の `*Error` で失敗します。メッセージは 1 つで、どれかは示しません。エンベロープが受け入れない KMS の鍵でシールしたデータでは、何かを送信する前に `StatusConfiguration` で失敗します。"
 
 #: docs/go/envelope.md
 msgid "An envelope is used by many goroutines at once, each with its own client: `pool.Acquire` gives them ([concurrency](1))."
-msgstr ""
+msgstr "エンベロープは、それぞれが自分のクライアントを使えば、多数の goroutine から同時に使えます。クライアントは `pool.Acquire` が渡します（[並行性](1)）。"
 
 #: docs/go/envelope.md
 msgid "It is of one column, serves many goroutines at once, and asks the KMS only when it is opened. `Close` erases its key. The fingerprint of `nil` is that of an empty value: for a column that can be `NULL`, use [`sqlfield`](1), whose `NullString` and `Bytes` keep `NULL` in both columns, or do not ask for one."
-msgstr ""
+msgstr "1 つの列のもので、同時に多数の goroutine で使え、KMS に問い合わせるのは開くときだけです。`Close` がその鍵を消去します。`nil` のフィンガープリントは、空の値のものです。`NULL` になりうる列では、`NullString` と `Bytes` が両方の列で `NULL` を保つ [`sqlfield`](1) を使うか、フィンガープリントを求めないでください。"
 
 #: docs/go/envelope.md
 msgid "Each waits for the calls running."
-msgstr ""
+msgstr "それぞれ、実行中の呼び出しを待ちます。"
 
 #: docs/go/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `time.Duration`."
-msgstr ""
+msgstr "`time.Duration` の間、最大 `messages` 個（最大 2^32）のメッセージに 1 つのデータ鍵を使います。"
 
 #: docs/go/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for a `time.Duration`."
-msgstr ""
+msgstr "開いたデータ鍵を最大 `entries` 個、それぞれ `time.Duration` の間保持します。"
 
 #: docs/go/envelope.md
 msgid "Zero for the number or the time of `ReuseDataKey` or `CacheDataKeys` turns it off. A time above zero and under a millisecond counts as one, and a negative one is an error of kind `StatusInvalidArgument`: here it is not \"for ever\", as in [`Options`](1). Up to 1.3.0 both turned it off."
-msgstr ""
+msgstr "`ReuseDataKey` または `CacheDataKeys` の数か時間をゼロにすると無効になります。ゼロより大きく 1 ミリ秒未満の時間は 1 ミリ秒とみなされ、負の時間は種類 `StatusInvalidArgument` のエラーです。ここでは、[`Options`](1) と違い「無制限」ではありません。1.3.0 までは、どちらも無効にしていました。"
 
 #: docs/go/envelope.md
 msgid "The numbers of the table are constants: `EnvelopeSegmentSize`, `EnvelopeMinSegmentSize` and `EnvelopeMaxSegmentSize` (the default size of a segment and its two ends), `EnvelopeReuseBytes`, `EnvelopeMaxReuseMessages` and `EnvelopeMaxReuseBytes`. `envelope.Key()` is the identifier of the KMS key it seals with, an `ID`. All are from 1.4.0 on."
-msgstr ""
+msgstr "表の数値は定数です: `EnvelopeSegmentSize`、`EnvelopeMinSegmentSize`、`EnvelopeMaxSegmentSize`（セグメントのデフォルトのサイズと、その両端）、`EnvelopeReuseBytes`、`EnvelopeMaxReuseMessages`、`EnvelopeMaxReuseBytes`。`envelope.Key()` は、シールに使う KMS の鍵の識別子 `ID` です。すべて 1.4.0 以降です。"
 
 #: docs/go/envelope.md
 msgid "`Seal` seals `nil` as empty data, as any empty slice: look at the error of what read the data before sealing it."
-msgstr ""
+msgstr "`Seal` は、`nil` を、ほかの空のスライスと同じく、空のデータとしてシールします。シールする前に、データを読み取ったもののエラーを確認してください。"
 
 #: docs/go/envelope.md
 msgid "`SealStream` and `OpenStream` read an `io.Reader` to its end and write an `io.Writer`, a segment at a time. What a stream fails with, the call fails with; what it panics with, the call panics with (from 1.1.1 on). A stream can use neither the client of the call nor `Close` and the settings of the envelope: an error of kind `StatusInvalidArgument` (up to 1.3.0, those two of the envelope waited for the call for ever). So it is in a trace or a request hook of that client."
-msgstr ""
+msgstr "`SealStream` と `OpenStream` は、`io.Reader` を終わりまで読み取り、`io.Writer` に、セグメントごとに書き出します。呼び出しは、ストリームが失敗したときのもので失敗し、ストリームが panic したもので panic します（1.1.1 以降）。ストリームは、呼び出しのクライアントも、エンベロープの `Close` と設定も使えません。種類 `StatusInvalidArgument` のエラーになります（1.3.0 までは、エンベロープのその 2 つは呼び出しを無制限に待ちました）。そのクライアントのトレースとリクエストフックでも同じです。"
 
 #: docs/go/envelope.md
 msgid "A writer that takes fewer bytes than it was given and says no error breaks the rule of `io.Writer`: the call fails with `io.ErrShortWrite`. A reader ends with `io.EOF` only: its `io.ErrUnexpectedEOF`, that of the body of an HTTP answer cut short, is a failure (up to 1.3.0 what had come was sealed as if it were whole)."
-msgstr ""
+msgstr "渡されたより少ないバイト数しか受け取らず、エラーも返さないライターは、`io.Writer` の規則に反しています。呼び出しは `io.ErrShortWrite` で失敗します。リーダーの終わりは `io.EOF` だけです。途中で切れた HTTP レスポンスの本文などの `io.ErrUnexpectedEOF` は失敗です（1.3.0 までは、届いた分が、全体であるかのようにシールされていました）。"
 
 #: docs/go/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `OpenStream` fails, discard everything it wrote."
@@ -5287,7 +5287,7 @@ msgstr "**ストリームを開くと、終わりを検証する前にデータ�
 
 #: docs/go/envelope.md
 msgid "`RewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report (a `RewrapReport`) under `Failed`, a `RewrapFailure` with the file and its error, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
-msgstr ""
+msgstr "`RewrapFiles`（1.2.0 以降）は、シールした多数のファイルを、その場で、エンベロープ自身の鍵に移します。すでにその鍵の下にあるファイルはそのままにします。ほかは、エンベロープが受け入れる鍵の下になければなりません。毎回、それぞれのファイルのヘッダーを読み取るので、止まった後にもう一度実行すると、続きから進みます。失敗したファイルは、レポート（`RewrapReport`）の `Failed` に、ファイルとそのエラーを持つ `RewrapFailure` としてあり、ほかのファイルは移されます。ファイルが何を保つかと、古い鍵を破棄する前に何を確認するべきか: [envelope.md](1)。"
 
 #: docs/go/envelope.md
 msgid "`kmipkit.EnvelopeInfo` (bytes) and `kmipkit.EnvelopeInfoFile` (a path) read the header without the KMS: a `SealedInfo` with the KMS `Key` it names, `SegmentSize`, `HeaderSize`, `SealedSize` and `PlaintextSize`. Nothing of it is authenticated until the data is opened."
@@ -5295,59 +5295,59 @@ msgstr "`kmipkit.EnvelopeInfo`（バイト列）と `kmipkit.EnvelopeInfoFile`�
 
 #: docs/go/field-encryption.md
 msgid "Encrypted columns with database/sql"
-msgstr ""
+msgstr "database/sql での暗号化列"
 
 #: docs/go/field-encryption.md
 msgid "From 1.2.0 on. A value that is sealed when it is an argument of a statement and opened when a row is scanned, with the program's envelope and whatever driver it uses. What is stored, what cannot be done with a sealed column and how the context works are on the [page for every language](1): read it first."
-msgstr ""
+msgstr "1.2.0 以降。プログラムのエンベロープと、使っている任意のドライバーで、ステートメントの引数であるときにシールし、行をスキャンするときに開く値です。何が保存され、シールした列では何ができず、コンテキストがどう働くかは、[すべての言語に共通のページ](1)にあります。先にそれを読んでください。"
 
 #: docs/go/field-encryption.md
 msgid "It is the package `github.com/garaguv/KMIPKit/bindings/go/sqlfield` of the module, which needs only the standard library."
-msgstr ""
+msgstr "モジュールのパッケージ `github.com/garaguv/KMIPKit/bindings/go/sqlfield` で、必要なのは標準ライブラリだけです。"
 
 #: docs/go/field-encryption.md
 msgid "Sealing and opening a column"
-msgstr ""
+msgstr "列のシールと開封"
 
 #: docs/go/field-encryption.md
 msgid "A `sqlfield.Column` holds the envelope, the pool each value takes a client from, and the context. Its methods take a pointer to a variable and give a value for both `Exec` and `Scan`:"
-msgstr ""
+msgstr "`sqlfield.Column` は、エンベロープ、値ごとにクライアントを取り出すプール、コンテキストを持ちます。そのメソッドは、変数へのポインターを受け取り、`Exec` と `Scan` の両方で使える値を返します。"
 
 #: docs/go/field-encryption.md
 msgid "The variable"
-msgstr ""
+msgstr "変数"
 
 #: docs/go/field-encryption.md
 msgid "The column"
-msgstr ""
+msgstr "列"
 
 #: docs/go/field-encryption.md
 msgid "A text; a `NULL` does not scan into it"
-msgstr ""
+msgstr "テキスト。`NULL` はスキャンできない"
 
 #: docs/go/field-encryption.md
 msgid "Text, in base64"
-msgstr ""
+msgstr "base64 のテキスト"
 
 #: docs/go/field-encryption.md
 msgid "A text or `NULL`"
-msgstr ""
+msgstr "テキストまたは `NULL`"
 
 #: docs/go/field-encryption.md
 msgid "Bytes; a nil slice is `NULL`"
-msgstr ""
+msgstr "バイト列。nil のスライスは `NULL`"
 
 #: docs/go/field-encryption.md
 msgid "Binary"
-msgstr ""
+msgstr "バイナリ"
 
 #: docs/go/field-encryption.md
 msgid "A `Column` is three fields and costs nothing to make, so it can name the row too: a value copied to another row then does not open there."
-msgstr ""
+msgstr "`Column` は 3 つのフィールドだけで、作る代償はないので、行を示すこともできます。その場合、別の行にコピーされた値は、そこで開けません。"
 
 #: docs/go/field-encryption.md
 msgid "`database/sql` gives no `context.Context` to a conversion: `ExecContext` does not cut short the wait for the KMS, which `Options.Timeout` and `Options.PoolWait` limit."
-msgstr ""
+msgstr "`database/sql` は、変換に `context.Context` を渡しません。`ExecContext` は KMS を待つ時間を短くせず、それを制限するのは `Options.Timeout` と `Options.PoolWait` です。"
 
 #: docs/go/field-encryption.md
 msgid "The example is [`field_encryption`](1)."
@@ -5355,375 +5355,375 @@ msgstr "サンプルは [`field_encryption`](1) です。"
 
 #: docs/go/field-encryption.md
 msgid "`Fingerprint(index)` of a value gives the argument for the second column, and for the query: the 64 digits, or `NULL` for a `NULL`."
-msgstr ""
+msgstr "値の `Fingerprint(index)` は、2 つ目の列とクエリのための引数を返します: 64 桁、または `NULL` では `NULL`。"
 
 #: docs/go/field-encryption.md
 msgid "The index is opened once, when the program starts, with a key that is made once (`NewBlindIndexKey`, or [the command line](1)) and kept with the settings of the program:"
-msgstr ""
+msgstr "インデックスは、プログラムの起動時に 1 回だけ開きます。1 回だけ作り（`NewBlindIndexKey`、または[コマンドライン](1)）、プログラムの設定とともに保管する鍵を使います。"
 
 #: docs/go/field-encryption.md
 msgid "`defer index.Close()` where the program uses it: it erases the key."
-msgstr ""
+msgstr "プログラムがそれを使うところで `defer index.Close()` してください。鍵を消去します。"
 
 #: docs/go/field-encryption.md
 msgid "The context of the index is that of the column, without the row: with `customers.iban.42` nothing would be found."
-msgstr ""
+msgstr "インデックスのコンテキストは、行を除いた、列のものです。`customers.iban.42` では何も見つかりません。"
 
 #: docs/go/field-encryption.md
 msgid "[The steps](1) are the same for both. The walk, for each row:"
-msgstr ""
+msgstr "[手順](1)は、どちらでも同じです。それぞれの行の処理:"
 
 #: docs/go/field-encryption.md
 msgid "Make the envelope with the new key and `Accept` the old one, then move the stored values, read and written as they are, without `sqlfield` ([why it is safe while the program runs](1)). For each row:"
-msgstr ""
+msgstr "新しい鍵のエンベロープを作り、`Accept` に古い鍵を指定した後、`sqlfield` を使わずに、保存された値をそのまま読み書きして移します（[プログラムの実行中も安全な理由](1)）。それぞれの行について:"
 
 #: docs/go/field-encryption.md
 msgid "An error says which column it is about (`encrypted column customers.iban: ...`) and wraps the `*kmipkit.Error`, which `errors.As` finds: its `Kind` is `StatusIntegrity` when the value was changed or belongs to another column. It never has the clear value, also when the KMS or the pool fails."
-msgstr ""
+msgstr "エラーは、どの列のものかを示し（`encrypted column customers.iban: ...`）、`errors.As` で見つかる `*kmipkit.Error` を包みます。値が変更されたか、別の列のものである場合、その `Kind` は `StatusIntegrity` です。KMS またはプールが失敗した場合も、平文の値を持つことは決してありません。"
 
 #: docs/go/field-encryption.md
 msgid "A `String` or `NullString` that is not valid UTF-8 is refused, when it is written and when it is read: `the text is not valid UTF-8`. For any bytes, use `Bytes` and a binary column."
-msgstr ""
+msgstr "有効な UTF-8 ではない `String` または `NullString` は、書き込むときも読み取るときも拒否されます: `the text is not valid UTF-8`。任意のバイト列には `Bytes` とバイナリの列を使ってください。"
 
 #: docs/go/safety.md
 msgid "What is safe: closing, callbacks, C code, secrets"
-msgstr ""
+msgstr "安全なもの: 閉じること、コールバック、C のコード、シークレット"
 
 #: docs/go/safety.md
 msgid "Part of the [Go guide](1). What a reviewer asks of a cgo dependency: what the C side holds and when it is freed, what runs where, what happens when C fails, and where secrets end up."
-msgstr ""
+msgstr "[Go のガイド](1)の一部です。cgo の依存関係についてレビューする人が尋ねること: C の側が何を持ち、いつ解放されるか、何がどこで動作するか、C が失敗すると何が起こるか、シークレットがどこに行くか。"
 
 #: docs/go/safety.md
 msgid "C code in a Go program"
-msgstr ""
+msgstr "Go のプログラムの中の C のコード"
 
 #: docs/go/safety.md
 msgid "The client is the Rust library behind its C ABI; the package is a thin layer of cgo over it. So:"
-msgstr ""
+msgstr "クライアントは C ABI の後ろの Rust ライブラリで、パッケージはその上の薄い cgo の層です。そのため:"
 
 #: docs/go/safety.md
 msgid "**Every call that reaches the server runs in C**, on the calling goroutine's OS thread, for as long as it waits ([what blocks in C](1))."
-msgstr ""
+msgstr "**サーバーに届くすべての呼び出しは C の中で実行され**、待っている間ずっと、呼び出した goroutine の OS スレッドを使います（[C でブロックするもの](1)）。"
 
 #: docs/go/safety.md
 msgid "**No Go pointer is kept by C.** Requests are copied into C memory for the length of a call (an arena the binding frees, and overwrites with zeros, before the call returns: in C, through a volatile pointer, so that no compiler leaves the zeros out); responses are copied into Go memory and the C copy freed. The Go values given to the library to call back (a trace, a transport, a handler, a pending request) are passed as `runtime/cgo.Handle` numbers, never as pointers. The binding follows cgo's pointer rules, which Go checks at run time by default (`GODEBUG=cgocheck=1`); the tests run so."
-msgstr ""
+msgstr "**C が Go のポインターを保持することはありません。** リクエストは、呼び出しの間だけ C のメモリにコピーされます（呼び出しが戻る前に、バインディングがゼロで上書きして解放する領域です。どのコンパイラーもゼロの書き込みを省かないように、C の中で volatile ポインターを通して行います）。レスポンスは Go のメモリにコピーされ、C のコピーは解放されます。呼び返すためにライブラリに渡す Go の値（トレース、トランスポート、ハンドラー、保留中のリクエスト）は、ポインターではなく `runtime/cgo.Handle` の番号として渡されます。バインディングは、Go がデフォルトで実行時に検査する（`GODEBUG=cgocheck=1`）cgo のポインターの規則に従い、テストもそのように実行されます。"
 
 #: docs/go/safety.md
 msgid "**The library has its own threads** only in an `AsyncPool` (one tokio runtime per pool). A `Client`, a `Pool` and a `Listener` start none."
-msgstr ""
+msgstr "**ライブラリに専用のスレッドがあるのは** `AsyncPool` だけです（プールごとに 1 つの tokio ランタイム）。`Client`、`Pool`、`Listener` は、スレッドを起動しません。"
 
 #: docs/go/safety.md
 msgid "**A crash in C ends the process.** A panic of the Rust library is caught at the C boundary: a function that returns a status gives a `StatusInternal` error, one that returns a value gives an empty one (nil, 0, `false`), and one that returns nothing just returns ([the C table](1)). A fault that is not a panic (a segmentation fault in C, in OpenSSL) is a signal Go cannot recover from: the runtime prints the signal and a trace of the goroutines, and the program exits. `recover` does not catch it. None has been seen in the tests; what to send if one happens is in [troubleshooting](2)."
-msgstr ""
+msgstr "**C でのクラッシュは、プロセスを終わらせます。** Rust ライブラリのパニックは C の境界で捕捉されます。ステータスを返す関数は `StatusInternal` のエラーを、値を返す関数は空のもの（nil、0、`false`）を返し、何も返さない関数はただ戻ります（[C の表](1)）。パニックではない違反（C、または OpenSSL でのセグメンテーション違反）は、Go が回復できないシグナルです。ランタイムは、シグナルと goroutine のトレースを表示し、プログラムは終了します。`recover` では捕捉できません。テストで見られたことはありません。起こった場合に何を送ればよいかは、[トラブルシューティング](2)にあります。"
 
 #: docs/go/safety.md
 msgid "**The library must be of the package's binary interface.** The package is compiled against the C headers of one ABI (`kmipkit.ABI`); when the program starts, a shared library of another ABI stops it with a panic that names the file and both numbers ([troubleshooting](1)), since it would misread the structures the package gives it. A library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source) is not detected."
-msgstr ""
+msgstr "**ライブラリは、パッケージのバイナリインターフェイスのものでなければなりません。** パッケージは、1 つの ABI（`kmipkit.ABI`）の C のヘッダーに対してコンパイルされます。プログラムの起動時に、別の ABI の共有ライブラリは、パッケージが渡す構造体を誤って読み取るので、ファイルと両方の番号を示す panic でプログラムを止めます（[トラブルシューティング](1)）。パッケージの ABI だと示しながら構造体の配置が異なるライブラリ（変更したソースから別にビルドしたもの）は、検出されません。"
 
 #: docs/go/safety.md
 msgid "`kmipkit.LibraryVersion()` is the version of the native library the program was linked with, and `kmipkit.ABIVersion()` its ABI, for a start-up check or a log line."
-msgstr ""
+msgstr "起動時の確認やログの行のために、`kmipkit.LibraryVersion()` はプログラムがリンクされたネイティブライブラリのバージョン、`kmipkit.ABIVersion()` はその ABI を返します。"
 
 #: docs/go/safety.md
 msgid "Holds in C"
-msgstr ""
+msgstr "C で持つもの"
 
 #: docs/go/safety.md
 msgid "a connection"
-msgstr ""
+msgstr "接続"
 
 #: docs/go/safety.md
 msgid "Closes it (TLS close, then the socket). A client of a `Pool` goes back to the pool instead."
-msgstr ""
+msgstr "接続を閉じます（TLS の終了、次にソケット）。`Pool` のクライアントは、代わりにプールに戻ります。"
 
 #: docs/go/safety.md
 msgid "connections, opened as needed"
-msgstr ""
+msgstr "必要に応じて開いた接続"
 
 #: docs/go/safety.md
 msgid "Closes the pool and the clients it lent, each after the call it is in."
-msgstr ""
+msgstr "プールと、貸し出したクライアントを、それぞれ実行中の呼び出しの後に閉じます。"
 
 #: docs/go/safety.md
 msgid "one connection of an `AsyncPool`"
-msgstr ""
+msgstr "`AsyncPool` の 1 つの接続"
 
 #: docs/go/safety.md
 msgid "Gives it back once its requests in flight end, without waiting for them."
-msgstr ""
+msgstr "処理中のリクエストが終わると接続を戻します。それを待つことはありません。"
 
 #: docs/go/safety.md
 msgid "connections and a thread"
-msgstr ""
+msgstr "接続とスレッド"
 
 #: docs/go/safety.md
 msgid "Closes the clients it lent, waits for every request in flight to be answered, then closes the connections and stops the thread."
-msgstr ""
+msgstr "貸し出したクライアントを閉じ、処理中のすべてのリクエストに応答があるのを待ち、その後に接続を閉じ、スレッドを止めます。"
 
 #: docs/go/safety.md
 msgid "a listening socket"
-msgstr ""
+msgstr "待ち受けのソケット"
 
 #: docs/go/safety.md
 msgid "Interrupts an `Accept` or `Incoming` in progress (it fails with `StatusListenerClosed` within a few milliseconds), waits for it to return, and stops listening ([stopping](1))."
-msgstr ""
+msgstr "進行中の `Accept` または `Incoming` を中断し（数ミリ秒以内に `StatusListenerClosed` で失敗します）、それが戻るのを待ち、待ち受けをやめます（[停止](1)）。"
 
 #: docs/go/safety.md
 msgid "a connection a server opened, before its TLS handshake"
-msgstr ""
+msgstr "TLS ハンドシェイクの前の、サーバーが開いた接続"
 
 #: docs/go/safety.md
 msgid "Closes the connection, if its handshake was not made."
-msgstr ""
+msgstr "ハンドシェイクを行っていなければ、接続を閉じます。"
 
 #: docs/go/safety.md
 msgid "a connection a server opened"
-msgstr ""
+msgstr "サーバーが開いた接続"
 
 #: docs/go/safety.md
 msgid "Ends a `Serve` in progress (it fails with `StatusConnection`), waits for it to return, and closes the connection ([stopping](1))."
-msgstr ""
+msgstr "進行中の `Serve` を終わらせ（`StatusConnection` で失敗します）、それが戻るのを待ち、接続を閉じます（[停止](1)）。"
 
 #: docs/go/safety.md
 msgid "the settings, and the data keys it reuses or caches"
-msgstr ""
+msgstr "設定と、再利用またはキャッシュしているデータ鍵"
 
 #: docs/go/safety.md
 msgid "Waits for the calls running, erases those keys and frees the envelope."
-msgstr ""
+msgstr "実行中の呼び出しを待ち、それらの鍵を消去し、エンベロープを解放します。"
 
 #: docs/go/safety.md
 msgid "the key of the fingerprints of a column"
-msgstr ""
+msgstr "列のフィンガープリントの鍵"
 
 #: docs/go/safety.md
 msgid "Waits for the calls running, erases the key and frees the index."
-msgstr ""
+msgstr "実行中の呼び出しを待ち、鍵を消去し、インデックスを解放します。"
 
 #: docs/go/safety.md
 msgid "Each is closed with `defer x.Close()` where it is made. `Close` returns an `error` to satisfy `io.Closer`; it is `nil`, unless a `Client`, an `Envelope` or an `AsyncPool` is closed from inside one of [its own functions](1), or an `AsyncPool` from a handler of the [library's logs](2): the error is then of kind `StatusInvalidArgument`, and nothing is closed. A function of a handler can close its `Connection`, which ends when the function returns. Closing twice does nothing, and `Closed()`, from 1.3.0 on, says whether it is closed (a `BlindIndex` has no such method); using an object after `Close` fails with `StatusInvalidArgument` (`the client is closed`, `the pool is closed`, `the asynchronous pool is closed`...), except `Accept` or `Incoming` on a closed listener, which fails with `StatusListenerClosed`, the end of accepting. The `Closed()` of an `Incoming`, from 1.4.0 on, is true also once its handshake was made."
-msgstr ""
+msgstr "それぞれ、作るところで `defer x.Close()` で閉じます。`Close` は `io.Closer` を満たすために `error` を返します。`Client`、`Envelope`、`AsyncPool` を[自身の関数](1)の中から、または `AsyncPool` を[ライブラリのログ](2)のハンドラーから閉じる場合を除き、`nil` です。その場合、エラーの種類は `StatusInvalidArgument` で、何も閉じられません。ハンドラーの関数は自身の `Connection` を閉じられ、それは関数が戻ると終わります。2 回閉じても何も起こりません。1.3.0 以降の `Closed()` は、閉じられているかどうかを示します（`BlindIndex` にこのメソッドはありません）。`Close` の後にオブジェクトを使うと、`StatusInvalidArgument` で失敗します（`the client is closed`、`the pool is closed`、`the asynchronous pool is closed` など）。ただし、閉じたリスナーの `Accept` または `Incoming` は、受け入れの終わりを意味する `StatusListenerClosed` で失敗します。1.4.0 以降の `Incoming` の `Closed()` は、ハンドシェイクを行った後も true です。"
 
 #: docs/go/safety.md
 msgid "**A value that is never closed** is closed when the garbage collector finds it unreachable (`runtime.AddCleanup`, the reason Go 1.24 is the oldest supported), **unless a function it calls uses it**: a trace, a request hook or a transport that captures its own `Client`, `Pool` or `AsyncPool` keeps it reachable for ever, with its connections and its thread, so such an object must be closed. That is a safety net, not a plan: the collector may run much later, or not before the program ends, and until then the connection stays open on the server, and a client of a pool is a connection the pool cannot lend. The tests check that the net works, and that what the C side holds for handlers does not grow during a long `Serve`."
-msgstr ""
+msgstr "**決して閉じられない値** は、ガベージコレクターが到達不能だと見つけたときに閉じられます（`runtime.AddCleanup`。対応する最も古いものが Go 1.24 である理由です）。**ただし、それが呼び出す関数がそれを使っている場合は除きます**。自身の `Client`、`Pool`、`AsyncPool` をキャプチャーするトレース、リクエストフック、トランスポートは、それを接続とスレッドとともにいつまでも到達可能に保つので、そのようなオブジェクトは閉じなければなりません。これは安全網であり、計画ではありません。コレクターが動作するのはずっと後か、プログラムが終わるまで動作しないことがあり、それまで接続はサーバーで開いたままで、プールのクライアントは、プールが貸し出せない接続になります。テストは、この安全網が働くことと、長い `Serve` の間に、C の側がハンドラーのために持つものが増えないことを検査します。"
 
 #: docs/go/safety.md
 msgid "**A copy of one of these structs** (`other := *client`, which `go vet` reports) is the same object: closing either closes both, once. Pass pointers."
-msgstr ""
+msgstr "**これらの構造体のコピー**（`other := *client`。`go vet` が報告します）は、同じオブジェクトです。どちらを閉じても、両方が 1 回だけ閉じられます。ポインターを渡してください。"
 
 #: docs/go/safety.md
 msgid "Nothing else needs closing: requests, responses, items, attributes and batches are Go memory. A `JWSKey` and a `SigningKey` hold a public key in C: they have no `Close`, and the garbage collector frees it."
-msgstr ""
+msgstr "ほかに閉じる必要のあるものはありません。リクエスト、レスポンス、アイテム、属性、バッチは Go のメモリです。`JWSKey` と `SigningKey` は C で公開鍵を持ちます。`Close` はなく、ガベージコレクターが解放します。"
 
 #: docs/go/safety.md
 msgid "The library calls these functions of the program, on the goroutine (or, for an `AsyncPool`'s trace and request hook, the thread) described in [goroutines](1):"
-msgstr ""
+msgstr "ライブラリは、[goroutine](1) に示す goroutine（`AsyncPool` のトレースとリクエストフックではスレッド）で、プログラムの次の関数を呼び出します。"
 
 #: docs/go/safety.md
 msgid "A panic in it"
-msgstr ""
+msgstr "その中の panic"
 
 #: docs/go/safety.md
 msgid "It must not"
-msgstr ""
+msgstr "行ってはならないこと"
 
 #: docs/go/safety.md
 msgid "is recovered and logged (`a trace failed; the call goes on`): the request goes on."
-msgstr ""
+msgstr "recover されてログに記録され（`a trace failed; the call goes on`）、リクエストは続きます。"
 
 #: docs/go/safety.md
 msgid "use the client it is the trace of: each of its methods, `Close` too, is an error of kind `StatusInvalidArgument` there (in another goroutine that the trace waits for, it would wait for ever). Nor wait in `Acquire` for a connection of the pool of its client: it may be the one in use."
-msgstr ""
+msgstr "トレースしているクライアントを使うこと。そこでは、`Close` も含むすべてのメソッドが種類 `StatusInvalidArgument` のエラーになります（トレースが待つ別の goroutine では、いつまでも待つことになります）。クライアントのプールの接続を `Acquire` で待つことも同じです。使用中のものがそれかもしれません。"
 
 #: docs/go/safety.md
 msgid "The trace of an `AsyncPool`"
-msgstr ""
+msgstr "`AsyncPool` のトレース"
 
 #: docs/go/safety.md
 msgid "wait for a request of the pool, whose answer needs its thread, or close the pool (`Close` returns an error). It may [change the pool](1)."
-msgstr ""
+msgstr "レスポンスに自身のスレッドが必要な、プールのリクエストを待つこと、またはプールを閉じること（`Close` はエラーを返します）。[プールの変更](1)は行えます。"
 
 #: docs/go/safety.md
 msgid "refuses the request, with `the request hook panicked: ` and the value ([checking requests](1))."
-msgstr ""
+msgstr "`the request hook panicked: ` と値とともに、リクエストを拒否します（[リクエストの検査](1)）。"
 
 #: docs/go/safety.md
 msgid "use the client or pool it is the hook of, in the same way."
-msgstr ""
+msgstr "同じように、フックの対象のクライアントまたはプールを使うこと。"
 
 #: docs/go/safety.md
 msgid "The request hook of an `AsyncPool`"
-msgstr ""
+msgstr "`AsyncPool` のリクエストフック"
 
 #: docs/go/safety.md
 msgid "refuses the request, in the same way."
-msgstr ""
+msgstr "同じように、リクエストを拒否します。"
 
 #: docs/go/safety.md
 msgid "use the pool: `ValidateRequest` and `PreviewRequest` ask the hook too, and a change of the pool from there would wait for itself. `Close` returns an error."
-msgstr ""
+msgstr "プールを使うこと。`ValidateRequest` と `PreviewRequest` もフックに問い合わせ、そこからのプールの変更は自分自身を待つことになります。`Close` はエラーを返します。"
 
 #: docs/go/safety.md
 msgid "fails the request, with `the transport panicked: ` and the value."
-msgstr ""
+msgstr "`the transport panicked: ` と値とともに、リクエストを失敗させます。"
 
 #: docs/go/safety.md
 msgid "use the client it is the transport of (an error, as in a trace), or wait for a request of the `AsyncPool` it is the transport of, or close that pool (`Close` returns an error)."
-msgstr ""
+msgstr "トランスポートの対象のクライアントを使うこと（トレースと同じくエラー）、トランスポートの対象の `AsyncPool` のリクエストを待つこと、そのプールを閉じること（`Close` はエラーを返します）。"
 
 #: docs/go/safety.md
 msgid "`Close` of the transport of a `Client`"
-msgstr ""
+msgstr "`Client` のトランスポートの `Close`"
 
 #: docs/go/safety.md
 msgid "is recovered and dropped."
-msgstr ""
+msgstr "recover されて捨てられます。"
 
 #: docs/go/safety.md
 msgid "(It may use the client and close it: it is called once the call that ended the transport no longer holds it.)"
-msgstr ""
+msgstr "（クライアントを使うことも閉じることもできます。トランスポートを終わらせた呼び出しが、もうそれを保持しなくなってから呼び出されます。）"
 
 #: docs/go/safety.md
 msgid "`Close` of the transport of an `AsyncPool`"
-msgstr ""
+msgstr "`AsyncPool` のトランスポートの `Close`"
 
 #: docs/go/safety.md
 msgid "wait for long, or close the pool (`Close` returns an error)."
-msgstr ""
+msgstr "長く待つこと、またはプールを閉じること（`Close` はエラーを返します）。"
 
 #: docs/go/safety.md
 msgid "A `Handler`'s `OnMessage`"
-msgstr ""
+msgstr "`Handler` の `OnMessage`"
 
 #: docs/go/safety.md
 msgid "goes to the `slog` log, with its stack: the requests of the message are then handled as always."
-msgstr ""
+msgstr "スタックとともに `slog` のログに記録されます。その後、メッセージのリクエストはいつもどおり処理されます。"
 
 #: docs/go/safety.md
 msgid "use the `Connection` or `Client` that is serving: an error, as in a trace."
-msgstr ""
+msgstr "応答している `Connection` または `Client` を使うこと。トレースと同じくエラーになります。"
 
 #: docs/go/safety.md
 msgid "A `Handler`'s `OnPut`, `OnNotify`, `OnQuery`"
-msgstr ""
+msgstr "`Handler` の `OnPut`、`OnNotify`、`OnQuery`"
 
 #: docs/go/safety.md
 msgid "refuses the request with *General Failure* and the fixed message `the client failed to handle the request`; the value and the stack go to the `slog` log ([what a handler's function does](1))."
-msgstr ""
+msgstr "*General Failure* と固定のメッセージ `the client failed to handle the request` でリクエストを拒否します。値とスタックは `slog` のログに記録されます（[ハンドラーの関数が行うこと](1)）。"
 
 #: docs/go/safety.md
 msgid "use the `Connection` or `Client` that is serving, except to [close the connection](1)."
-msgstr ""
+msgstr "応答している `Connection` または `Client` を使うこと。ただし、[接続を閉じること](1)はできます。"
 
 #: docs/go/safety.md
 msgid "The `io.Reader` and the `io.Writer` of `SealStream` and `OpenStream`"
-msgstr ""
+msgstr "`SealStream` と `OpenStream` の `io.Reader` と `io.Writer`"
 
 #: docs/go/safety.md
 msgid "ends the call, which panics with the same value."
-msgstr ""
+msgstr "呼び出しを終わらせ、呼び出しは同じ値で panic します。"
 
 #: docs/go/safety.md
 msgid "use the client of the call, close the envelope or change its settings: an error, as in a trace (up to 1.3.0, the last two waited for ever)."
-msgstr ""
+msgstr "呼び出しのクライアントを使うこと、エンベロープを閉じること、その設定を変えること。トレースと同じくエラーになります（1.3.0 までは、最後の 2 つはいつまでも待ちました）。"
 
 #: docs/go/safety.md
 msgid "is recovered and dropped: the run goes on."
-msgstr ""
+msgstr "recover されて捨てられ、実行は続きます。"
 
 #: docs/go/safety.md
 msgid "take long: the run waits for it. It may [end the context](1)."
-msgstr ""
+msgstr "時間をかけること。実行がそれを待ちます。[context を終わらせること](1)はできます。"
 
 #: docs/go/safety.md
 msgid "The `slog.Handler` of the [library's logs](1)"
-msgstr ""
+msgstr "[ライブラリのログ](1)の `slog.Handler`"
 
 #: docs/go/safety.md
 msgid "is recovered and dropped, and the line with it."
-msgstr ""
+msgstr "recover され、その行とともに捨てられます。"
 
 #: docs/go/safety.md
 msgid "close an `AsyncPool` (`Close` returns an error)."
-msgstr ""
+msgstr "`AsyncPool` を閉じること（`Close` はエラーを返します）。"
 
 #: docs/go/safety.md
 msgid "While one of them runs, the call that called it waits, and with it the client's turn; a function that takes long makes every goroutine that uses that client wait. A trace should hand the event to a channel or a logger and return."
-msgstr ""
+msgstr "どれかが実行されている間、それを呼び出した呼び出しが待ち、クライアントの順番も待たされます。時間のかかる関数は、そのクライアントを使うすべての goroutine を待たせます。トレースは、イベントをチャネルまたはロガーに渡して戻るべきです。"
 
 #: docs/go/safety.md
 msgid "The values these functions receive are Go memory and remain valid after they return: an `Event`, the request message (a `[]byte` the binding erases once `Exchange` returns or panics, so copy what is to be kept), a `*PutRequest`."
-msgstr ""
+msgstr "これらの関数が受け取る値は Go のメモリで、関数が戻った後も有効です: `Event`、リクエストメッセージ（`Exchange` が戻るか panic すると、バインディングが消去する `[]byte`。残すものはコピーしてください）、`*PutRequest`。"
 
 #: docs/go/safety.md
 msgid "Everything read from the network is read by the Rust library, not by Go, and is bounded and parsed into errors:"
-msgstr ""
+msgstr "ネットワークから読み取るすべてのものは、Go ではなく Rust ライブラリが読み取ります。上限があり、誤りはエラーになります。"
 
 #: docs/go/safety.md
 msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`Options.MaxMessageSize` and `Options.MaxDepth` change both; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
-msgstr ""
+msgstr "16 MiB を超える、または 64 階層より深くネストしたレスポンスは、そのためのメモリを確保する前に拒否されます（どちらも `Options.MaxMessageSize` と `Options.MaxDepth` で変えられます。メッセージが、それを読み取るスタックをあふれさせることがないように、128 を超える深さは受け付けません）。"
 
 #: docs/go/safety.md
 msgid "A response that is not valid KMIP is an error of the kind `StatusInvalidResponse`, never skipped over in silence."
-msgstr ""
+msgstr "有効な KMIP ではないレスポンスは、種類 `StatusInvalidResponse` の エラーになり、黙って読み飛ばされることは決してありません。"
 
 #: docs/go/safety.md
 msgid "A server that answers a few bytes at a time keeps each read within `Options.Timeout`, but cannot stretch an exchange beyond `Options.ExchangeTimeout` (120 seconds by default) ([timeouts](1))."
-msgstr ""
+msgstr "少しずつ応答するサーバーは、それぞれの読み取りを `Options.Timeout` の中に収められますが、やり取りを `Options.ExchangeTimeout`（デフォルトは 120 秒）を超えて引き延ばすことはできません（[タイムアウト](1)）。"
 
 #: docs/go/safety.md
 msgid "The parsers are fuzzed; what that covers and what it does not is in [security.md](1). Nothing received is decoded into Go values by reflection or by name, and nothing is loaded or run: a response becomes the structs of the package, `*Item`s, numbers, texts and byte slices."
-msgstr ""
+msgstr "パーサーにはファジングを行っています。その範囲と、含まれないものは、[security.md](1) にあります。受け取ったものが、リフレクションまたは名前によって Go の値にデコードされることはなく、何も読み込まれず、実行されません。レスポンスは、パッケージの構造体、`*Item`、数値、テキスト、バイトのスライスになります。"
 
 #: docs/go/safety.md
 msgid "The full account for the library, with what is **not** erased, is [secrets.md](1). Go adds its own part: the garbage collector frees memory without overwriting it, and a `string` cannot be overwritten at all."
-msgstr ""
+msgstr "**消去されない** ものも含めた、ライブラリについての完全な説明は [secrets.md](1) にあります。Go には独自の事情が加わります。ガベージコレクターは、上書きせずにメモリを解放し、`string` はまったく上書きできません。"
 
 #: docs/go/safety.md
 msgid "**Two types mark what may be secret:**"
-msgstr ""
+msgstr "**2 つの型が、シークレットである可能性のあるものを示します。**"
 
 #: docs/go/safety.md
 msgid "**`kmipkit.Secret`** is a `[]byte` (a key, a decrypted plaintext, random bytes, a raw message, a private key in PEM). It prints as `<redacted>` whatever the verb (`%v`, `%s`, `%x`, `%d`, `%#v`), encodes in `encoding/json` and as text as `\"<redacted>\"`, and `Wipe` overwrites it with zeros. It is read, sliced and given as any `[]byte`; `[]byte(secret)` is the plain slice, which prints. (Its methods `String`, `GoString`, `Format`, `MarshalJSON` and `MarshalText` are what make it so.)"
-msgstr ""
+msgstr "**`kmipkit.Secret`** は `[]byte` です（鍵、復号した平文、ランダムなバイト列、生のメッセージ、PEM の秘密鍵）。どの動詞（`%v`、`%s`、`%x`、`%d`、`%#v`）でも `<redacted>` と表示され、`encoding/json` でもテキストとしても `\"<redacted>\"` とエンコードされ、`Wipe` がゼロで上書きします。ほかの `[]byte` と同じように読み取り、スライスし、渡せます。`[]byte(secret)` は普通のスライスで、表示されてしまいます。（これを実現しているのは、メソッド `String`、`GoString`、`Format`、`MarshalJSON`、`MarshalText` です。）"
 
 #: docs/go/safety.md
 msgid "**`kmipkit.SecretText`** is a `string` (a password) that prints and encodes the same way, through the same five methods. `string(text)` is the text. It cannot be erased."
-msgstr ""
+msgstr "**`kmipkit.SecretText`** は `string`（パスワード）で、同じ 5 つのメソッドにより、同じように表示され、エンコードされます。`string(text)` はそのテキストです。消去はできません。"
 
 #: docs/go/safety.md
 msgid "C memory the binding uses to pass a request or read a response"
-msgstr ""
+msgstr "リクエストを渡し、レスポンスを読み取るためにバインディングが使う C のメモリ"
 
 #: docs/go/safety.md
 msgid "Lives for one call. Every byte of it is overwritten with zeros when the call ends, then freed."
-msgstr ""
+msgstr "1 つの呼び出しの間だけあります。呼び出しが終わると、すべてのバイトがゼロで上書きされ、その後に解放されます。"
 
 #: docs/go/safety.md
 msgid "A `[]byte` the program gave (`DataBytes(b)`, `Bytes(tag, b)`, `Options.KeyPEM`)"
-msgstr ""
+msgstr "プログラムが渡した `[]byte`（`DataBytes(b)`、`Bytes(tag, b)`、`Options.KeyPEM`）"
 
 #: docs/go/safety.md
 msgid "The program's: the binding copies it into C and keeps nothing."
-msgstr ""
+msgstr "プログラムのものです。バインディングは C にコピーし、何も保持しません。"
 
 #: docs/go/safety.md
 msgid "A response nobody asked for (`Send` with a nil response, `Batch.Add` with one)"
-msgstr ""
+msgstr "誰も求めなかったレスポンス（nil のレスポンスを渡した `Send`、同じく `Batch.Add`）"
 
 #: docs/go/safety.md
 msgid "Not copied into Go; of a batch, `results.Raw` still has the message, and `results.Payload` what an operation of a vendor gave, or could not be read: `results.Wipe` erases both."
-msgstr ""
+msgstr "Go にはコピーされません。バッチでは、`results.Raw` にはメッセージがあり、`results.Payload` には、ベンダーの操作が返したもの、または読み取れなかったものがあります。`results.Wipe` が両方を消去します。"
 
 #: docs/go/safety.md
 msgid "A `Secret` in a response (`Data`, `ObjectKeyBytes(...)`, `RawTTLV`...)"
-msgstr ""
+msgstr "レスポンスの `Secret`（`Data`、`ObjectKeyBytes(...)`、`RawTTLV` など）"
 
 #: docs/go/safety.md
 msgid "A fresh slice on the Go heap. `Wipe` on the response erases every secret it holds, its raw message included; `Wipe` on the slice erases that one."
-msgstr ""
+msgstr "Go のヒープの新しいスライスです。レスポンスの `Wipe` は、生のメッセージも含めて、持っているすべてのシークレットを消去し、スライスの `Wipe` はそれだけを消去します。"
 
 #: docs/go/safety.md
 msgid "An `*Item` (the object of a *Get*, a credential built by hand)"
@@ -5731,35 +5731,35 @@ msgstr "`*Item`（*Get* のオブジェクト、手で組み立てた認証情�
 
 #: docs/go/safety.md
 msgid "Its `Bytes` are a plain slice: `item.Wipe()` overwrites them, and those of every item inside."
-msgstr ""
+msgstr "その `Bytes` は普通のスライスです。`item.Wipe()` は、それと、中のすべてのアイテムのものを上書きします。"
 
 #: docs/go/safety.md
 msgid "A `string` (`SecretText`, a password in an item, an identifier)"
-msgstr ""
+msgstr "`string`（`SecretText`、アイテムの中のパスワード、識別子）"
 
 #: docs/go/safety.md
 msgid "Cannot be erased in Go."
-msgstr ""
+msgstr "Go では消去できません。"
 
 #: docs/go/safety.md
 msgid "The answer an error kept (`failure.UnreadAnswer()`, only with `KeepUnreadAnswer`)"
-msgstr ""
+msgstr "エラーが保持したレスポンス（`KeepUnreadAnswer` を指定した場合だけの `failure.UnreadAnswer()`）"
 
 #: docs/go/safety.md
 msgid "A Go copy made with the error; the library's own is erased when it frees the error, before the call returns. `answer.Wipe()` erases the bytes and the text the `*UnreadAnswer` holds; a string `Text()` returned cannot be erased."
-msgstr ""
+msgstr "エラーとともに作られる Go のコピーです。ライブラリ自身のものは、呼び出しが戻る前、エラーを解放するときに消去されます。`answer.Wipe()` は、`*UnreadAnswer` が持つバイト列とテキストを消去します。`Text()` が返した文字列は消去できません。"
 
 #: docs/go/safety.md
 msgid "So a key the program reads with *Get* is on the Go heap until it is wiped or collected, and a core dump of the process contains it until then. That is true of any Go program that holds a key. The way not to have it there is not to take it out: [use the key on the server](1)."
-msgstr ""
+msgstr "つまり、プログラムが *Get* で読み取った鍵は、消去されるか回収されるまで Go のヒープにあり、それまでは、プロセスのコアダンプにも含まれます。これは、鍵を持つどの Go のプログラムにも当てはまります。そこに置かない方法は、取り出さないことです: [サーバーで鍵を使ってください](1)。"
 
 #: docs/go/safety.md
 msgid "`fmt` of a request or a response (`%v`, `%+v`)"
-msgstr ""
+msgstr "リクエストまたはレスポンスの `fmt`（`%v`、`%+v`）"
 
 #: docs/go/safety.md
 msgid "Every `Secret` field as `<redacted>`, every `*Item` as its description, the attributes as theirs. Plain `[]byte` fields, which KMIP does not count as secret (an IV, a signature, additional authenticated data), print as numbers: `IVCounterNonce:[1 2]`."
-msgstr ""
+msgstr "すべての `Secret` フィールドは `<redacted>`、すべての `*Item` はその説明、属性もその説明になります。KMIP がシークレットとみなさない普通の `[]byte` フィールド（IV、署名、追加認証データ）は、数値で表示されます: `IVCounterNonce:[1 2]`。"
 
 #: docs/go/safety.md
 msgid "`fmt` and `json.Marshal` of an `*Item`"
@@ -5767,7 +5767,7 @@ msgstr "`*Item` の `fmt` と `json.Marshal`"
 
 #: docs/go/safety.md
 msgid "Its description (`Item.String`, `GoString`, `Format`, `MarshalJSON`), for every verb: every Byte String and Big Integer as its size, `KeyMaterial: (32 bytes, hidden)`; a *Password* as `Password: (hidden)`. A text stays on its line: a line break or another control character is written escaped (`\\n`)."
-msgstr ""
+msgstr "どの動詞でも、その説明（`Item.String`、`GoString`、`Format`、`MarshalJSON`）になります: すべての Byte String と Big Integer はサイズ `KeyMaterial: (32 bytes, hidden)`、*Password* は `Password: (hidden)`。テキストは 1 行に収まります。改行やほかの制御文字はエスケープして書かれます（`\\n`）。"
 
 #: docs/go/safety.md
 msgid "`fmt` of `Options`, `ListenerOptions`"
@@ -5775,51 +5775,51 @@ msgstr "`Options`、`ListenerOptions` の `fmt`"
 
 #: docs/go/safety.md
 msgid "`KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase`, `Password` as `<redacted>`. The user name, the host and the paths of files are shown. `json.Marshal` of an `Options` fails (its `Trace` is a function)."
-msgstr ""
+msgstr "`KeyPEM`、`PKCS12`、`PKCS12Password`、`KeyPassphrase`、`Password` は `<redacted>` です。ユーザー名、ホスト、ファイルのパスは示されます。`Options` の `json.Marshal` は失敗します（`Trace` が関数だからです）。"
 
 #: docs/go/safety.md
 msgid "`fmt` of a `Batch`, `BatchResults`, `Pending`"
-msgstr ""
+msgstr "`Batch`、`BatchResults`、`Pending` の `fmt`"
 
 #: docs/go/safety.md
 msgid "The operations and how many failed; nothing they hold. Each has `String`, `GoString` and `Format` for every verb, and `BatchResults` a `MarshalJSON` that writes the same."
-msgstr ""
+msgstr "操作と、いくつ失敗したか。中身は何も示しません。それぞれに、すべての動詞のための `String`、`GoString`、`Format` があり、`BatchResults` には、同じものを書く `MarshalJSON` があります。"
 
 #: docs/go/safety.md
 msgid "A trace `Event`, `client.PreviewRequest(...)`"
-msgstr ""
+msgstr "トレースの `Event`、`client.PreviewRequest(...)`"
 
 #: docs/go/safety.md
 msgid "What was wrong and what the server said (its *Result Message*). Not the values of a request or a response."
-msgstr ""
+msgstr "何が誤っていたかと、サーバーが述べたこと（*Result Message*）。リクエストやレスポンスの値は示しません。"
 
 #: docs/go/safety.md
 msgid "`fmt` and `json.Marshal` of an `*Error`, of an `*UnreadAnswer`"
-msgstr ""
+msgstr "`*Error`、`*UnreadAnswer` の `fmt` と `json.Marshal`"
 
 #: docs/go/safety.md
 msgid "The error's fields; the answer it kept, never: an `UnreadAnswer` prints, with every verb, as its encoding and sizes (`UnreadAnswer{encoding: JSON, length: 93, kept: 9, bytes: <redacted>}`)."
-msgstr ""
+msgstr "エラーのフィールド。保持したレスポンスは決して示しません。`UnreadAnswer` は、どの動詞でも、エンコーディングとサイズで表示されます（`UnreadAnswer{encoding: JSON, length: 93, kept: 9, bytes: <redacted>}`）。"
 
 #: docs/go/safety.md
 msgid "`failure.UnreadAnswer().Bytes()` turned into `[]byte`, `.Text()`"
-msgstr ""
+msgstr "`[]byte` に変えた `failure.UnreadAnswer().Bytes()`、`.Text()`"
 
 #: docs/go/safety.md
 msgid "**Everything** the error kept of an answer that could not be read: turned on by `KeepUnreadAnswer`, for diagnosing only."
-msgstr ""
+msgstr "読み取れなかったレスポンスのうち、エラーが保持した **すべて**。`KeepUnreadAnswer` で有効にするもので、診断のためだけに使います。"
 
 #: docs/go/safety.md
 msgid "`[]byte(response.RawTTLV)`, `results.Raw(...)` turned into `[]byte`"
-msgstr ""
+msgstr "`[]byte(response.RawTTLV)`、`[]byte` に変えた `results.Raw(...)`"
 
 #: docs/go/safety.md
 msgid "So: log errors, events, requests, responses and items freely; never log a conversion of a `Secret` or an encoded item. The examples of the package (`go doc kmipkit.Secret`, `ExampleSecret`) show what printing gives, and a test of the binding goes over every request and response type by reflection and fails if `fmt` shows the bytes of a `Secret` it was given."
-msgstr ""
+msgstr "つまり、エラー、イベント、リクエスト、レスポンス、アイテムは自由にログに記録できます。`Secret` を変換したものや、エンコードしたアイテムは、決してログに記録しないでください。パッケージの例（`go doc kmipkit.Secret`、`ExampleSecret`）は、表示すると何になるかを示します。バインディングのテストは、リフレクションですべてのリクエストとレスポンスの型を調べ、渡した `Secret` のバイト列を `fmt` が示すと失敗します。"
 
 #: docs/go/safety.md
 msgid "A tree cannot tell a key from a certificate, so the sizes replace all bytes in an item's description: ciphertexts, IVs, signatures and certificates too."
-msgstr ""
+msgstr "ツリーは鍵と証明書を区別できないので、アイテムの説明では、すべてのバイト列がサイズに置き換えられます: 暗号文、IV、署名、証明書も同じです。"
 
 #: docs/go/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`InsecureSkipVerification: true`) has encryption without knowing who is at the other end."
@@ -5827,19 +5827,19 @@ msgstr "**通信中。** すべてが TLS の中で運ばれます。検証を�
 
 #: docs/go/stability.md
 msgid "Stability of the Go interface"
-msgstr ""
+msgstr "Go のインターフェイスの安定性"
 
 #: docs/go/stability.md
 msgid "Part of the [Go guide](1). What can be relied on today, what can change, and how to live with that. The project's releases, versions and promises that hold for every language are in [releases](2) and [governance](3); this page is what they mean for a Go program."
-msgstr ""
+msgstr "[Go のガイド](1)の一部です。今日頼れるもの、変わる可能性のあるもの、それにどう対応するかを説明します。すべての言語に共通の、プロジェクトのリリース、バージョン、約束は、[リリース](2)と[ガバナンス](3)にあります。このページは、それらが Go のプログラムにとって何を意味するかです。"
 
 #: docs/go/stability.md
 msgid "`1.5.1`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.5.1` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.5.1` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
-msgstr ""
+msgstr "モジュール自身の `1.5.1`: `bindings/go/version.go` の `ModuleVersion` で、タグ `bindings/go/v1.5.1` としてリリースされます（`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [インストール](1)）。ネイティブライブラリには、独自のバージョン（`kmipkit.LibraryVersion()`、今日は `1.5.1`）と ABI（`kmipkit.ABIVersion()`、`2`）があります。"
 
 #: docs/go/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
-msgstr ""
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1。リリースのワークフローは、モジュールにタグ `bindings/go/vX.Y.Z`（サブディレクトリにあるモジュールに Go が求める形）を付け、GitHub のリリースを作ります。そのノートが、どの `kmipkit_c` とどの ABI が必要かを示します。`go get ...@vX.Y.Z` が取得し、レジストリは関係しません。タグの後、ワークフローは proxy.golang.org に新しいバージョンを求めるので、プロキシがそれを保持し、pkg.go.dev がそこから知ります（[リリース](1)）。"
 
 #: docs/go/stability.md
 msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
@@ -5847,67 +5847,67 @@ msgstr "[`bindings/go/CHANGELOG.md`](1): リリースごとに 1 つの節。ま
 
 #: docs/go/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). It is Go's own rule too: a MAJOR after this one has `/v2` at the end of its path, so `go get -u` never brings it. Between two releases, the interface can change from one commit to the next: a commit that is not tagged promises nothing."
-msgstr ""
+msgstr "互換性に基づくセマンティックバージョニングです。1.0.0 以降、プログラムを壊すのは MAJOR バージョンだけです。MINOR は追加し、PATCH は修正し、非推奨になったものは、取り除く 1 つ前の MINOR で知らせます（[バージョン番号の意味](1)）。唯一の例外は 1.5.0 です（[理由](2)、[変更するもの](3)）。これは Go 自身の規則でもあります。この後の MAJOR はパスの終わりに `/v2` が付くので、`go get -u` で入ることは決してありません。2 つのリリースの間では、インターフェイスがコミットごとに変わることがあります。タグのないコミットは、何も約束しません。"
 
 #: docs/go/stability.md
 msgid "The package and the native library"
-msgstr ""
+msgstr "パッケージとネイティブライブラリ"
 
 #: docs/go/stability.md
 msgid "Compiled against the C headers, for their ABI (`kmipkit.ABI`, `2`). When the program starts, a library of another ABI stops it ([troubleshooting](1)). They work together when they have the same ABI and the library is the release of the headers or newer."
-msgstr ""
+msgstr "C のヘッダーに対し、その ABI（`kmipkit.ABI`、`2`）のためにコンパイルされます。プログラムの起動時に、別の ABI のライブラリはプログラムを止めます（[トラブルシューティング](1)）。ABI が同じで、ライブラリがヘッダーのリリースか、より新しいものであれば、一緒に動作します。"
 
 #: docs/go/stability.md
 msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.5.1`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.5.1` for 1.5.1), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
-msgstr ""
+msgstr "リリースを使うプログラムは、`go.mod` にそのバージョンを持ち（`github.com/garaguv/KMIPKit/bindings/go v1.5.1`）、その ABI の `kmipkit_c` で動作します: ノートが示す C のリリース（1.5.1 では `c-v1.5.1`）、またはその ABI のより新しいもの。リリースされていないコミットを使うプログラムは、代わりに `go.mod` に擬似バージョンを持ち、同じコミットからビルドしたネイティブライブラリが必要です。"
 
 #: docs/go/stability.md
 msgid "Keep the two the same, and write the commit down where a reviewer reads it (the project's README, the image's labels)."
-msgstr ""
+msgstr "2 つを同じに保ち、レビューする人が読むところ（プロジェクトの README、イメージのラベル）にコミットを書いてください。"
 
 #: docs/go/stability.md
 msgid "The number of each `Status`"
-msgstr ""
+msgstr "それぞれの `Status` の番号"
 
 #: docs/go/stability.md
 msgid "A number is never changed or used again; a new kind gets the next one ([decision 0018](1)). A test of the library holds the list, and the Go constants take their values from the C header."
-msgstr ""
+msgstr "番号は、決して変わらず、再利用もされません。新しい種類には、次の番号を付けます（[決定 0018](1)）。ライブラリのテストが一覧を保持し、Go の定数は値を C のヘッダーから得ます。"
 
 #: docs/go/stability.md
 msgid "Which kind comes from where (`Origin()`, `ErrServer`, `ErrLibrary`)"
-msgstr ""
+msgstr "どの種類がどこから来るか（`Origin()`、`ErrServer`、`ErrLibrary`）"
 
 #: docs/go/stability.md
 msgid "The constants of the specification"
-msgstr ""
+msgstr "仕様の定数"
 
 #: docs/go/stability.md
 msgid "`Tag...`, every enumeration and every mask are generated from the tables of the specification, named as it names them ([codegen.md](1)). A value never changes: it is the specification's number."
-msgstr ""
+msgstr "`Tag...`、すべての列挙型、すべてのマスクは、仕様の表から生成され、仕様と同じ名前です（[codegen.md](1)）。値は決して変わりません。仕様の番号だからです。"
 
 #: docs/go/stability.md
 msgid "The oldest Go"
-msgstr ""
+msgstr "最も古い Go"
 
 #: docs/go/stability.md
 msgid "1.24: `go.mod` says `go 1.24`, and CI runs every test on 1.24 and on the newest Go ([where it is tested](1))."
-msgstr ""
+msgstr "1.24: `go.mod` に `go 1.24` とあり、CI は、1.24 と最新の Go ですべてのテストを実行します（[テストしている環境](1)）。"
 
 #: docs/go/stability.md
 msgid "No dependency"
-msgstr ""
+msgstr "依存関係なし"
 
 #: docs/go/stability.md
 msgid "The package imports the standard library and nothing else; `go.mod` has no `require`. A dependency added would be a change of `go.mod` that a reviewer sees."
-msgstr ""
+msgstr "パッケージがインポートするのは標準ライブラリだけで、`go.mod` に `require` はありません。依存関係が加われば、レビューする人に見える `go.mod` の変更になります。"
 
 #: docs/go/stability.md
 msgid "Everything exported by the module stays as it is until a MAJOR release: the names of types and functions, the fields of a request or a response, what a function returns. A MINOR release adds to it, in the ways below."
-msgstr ""
+msgstr "モジュールがエクスポートするすべてのものは、MAJOR リリースまでそのままです: 型と関数の名前、リクエストまたはレスポンスのフィールド、関数が返すもの。MINOR リリースは、下の方法で追加します。"
 
 #: docs/go/stability.md
 msgid "The generated structs follow the C header. A field added to an operation there is one more field of its request and response structs. That breaks nothing written with field names (`kmipkit.GetRequest{UniqueIdentifier: id}`), which is how every example writes them; a struct literal without field names (`kmipkit.GetRequest{id, 0, 0, 0, nil}`) stops compiling, and `go vet` already warns about those for types of another package."
-msgstr ""
+msgstr "生成された構造体は、C のヘッダーに従います。そこで操作に加わったフィールドは、リクエストとレスポンスの構造体のフィールドが 1 つ増えることになります。すべての例のようにフィールドの名前を付けて書いたもの（`kmipkit.GetRequest{UniqueIdentifier: id}`）は、何も壊れません。フィールドの名前のない構造体リテラル（`kmipkit.GetRequest{id, 0, 0, 0, nil}`）はコンパイルできなくなります。`go vet` は、別のパッケージの型でのそのような書き方を、すでに警告しています。"
 
 #: docs/go/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `Setting` and `Value`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
@@ -5915,335 +5915,335 @@ msgstr "[プローブ](1)が返すもののうち、`ProbeOutcome`、`ProbeRemai
 
 #: docs/go/stability.md
 msgid "Nothing: an enumeration is a `uint32` type, so a value the package has no constant for is sent and received as it is, and prints as its number."
-msgstr ""
+msgstr "ありません。列挙型は `uint32` の型なので、パッケージに定数がない値も、そのまま送受信され、番号で表示されます。"
 
 #: docs/go/stability.md
 msgid "`Status` is a number. A kind of a newer native library keeps its number and prints as `STATUS 99`. A `switch` over `failure.Kind` with a `default` handles it."
-msgstr ""
+msgstr "`Status` は番号です。より新しいネイティブライブラリの種類は、番号のまま `STATUS 99` と表示されます。`default` のある `failure.Kind` の `switch` で扱えます。"
 
 #: docs/go/stability.md
 msgid "`Message`, `Hint`, `Detail()` and the lines of the logs are for people, and change between versions: decide by `Kind`, `Origin()` and `ResultReason`."
-msgstr ""
+msgstr "`Message`、`Hint`、`Detail()` とログの行は人のためのもので、バージョンによって変わります。`Kind`、`Origin()`、`ResultReason` で判断してください。"
 
 #: docs/go/stability.md
 msgid "An `EventKind` of its own number, with its `Text`."
-msgstr ""
+msgstr "独自の番号の `EventKind` と、その `Text`。"
 
 #: docs/go/stability.md
 msgid "A new field of `Options`, whose zero value is the library's default: code that does not set it is unchanged."
-msgstr ""
+msgstr "`Options` の新しいフィールド。そのゼロ値はライブラリのデフォルトなので、設定しないコードは変わりません。"
 
 #: docs/go/stability.md
 msgid "Go itself"
-msgstr ""
+msgstr "Go 自体"
 
 #: docs/go/stability.md
 msgid "The package is cgo and will stay cgo: the client is the native library ([decision 0020](1)). A pure-Go KMIP client is not planned."
-msgstr ""
+msgstr "パッケージは cgo で、これからも cgo のままです。クライアントの本体はネイティブライブラリだからです（[決定 0020](1)）。純粋な Go の KMIP クライアントの予定はありません。"
 
 #: docs/go/stability.md
 msgid "What the package relies on beyond cgo itself; both are in Go 1.24."
-msgstr ""
+msgstr "cgo 自体のほかに、パッケージが頼っているもの。どちらも Go 1.24 にあります。"
 
 #: docs/go/stability.md
 msgid "Not decided: there is no policy, such as \"the two newest Go releases\" (the ones the Go project supports). Raising it changes the `go` line of `go.mod`, and with `GOTOOLCHAIN=local` an older Go then says so."
-msgstr ""
+msgstr "決まっていません。「最新の 2 つの Go のリリース」（Go プロジェクトがサポートするもの）のような方針はありません。引き上げると `go.mod` の `go` の行が変わり、`GOTOOLCHAIN=local` では、より古い Go がそのことを示します。"
 
 #: docs/go/stability.md
 msgid "The changelog of each release says what it changed or removed, under *Changed* and *Removed*. To move:"
-msgstr ""
+msgstr "各リリースが何を変え、何を取り除いたかは、変更履歴の *Changed* と *Removed* にあります。移るには:"
 
 #: docs/go/stability.md
 msgid "Read the changelog's sections between the two versions; to follow commits that are not released, `git log <old>..<new> -- bindings/go crates/kmipkit-ffi crates/kmipkit` in a clone."
-msgstr ""
+msgstr "2 つのバージョンの間の、変更履歴の節を読んでください。リリースされていないコミットに従う場合は、クローンで `git log <old>..<new> -- bindings/go crates/kmipkit-ffi crates/kmipkit` を実行します。"
 
 #: docs/go/stability.md
 msgid "`go get github.com/garaguv/KMIPKit/bindings/go@vX.Y.Z` (or `@<commit>`), and take the native library of the same release (the C release its notes name) or build it from the same commit. The compiler finds what was renamed. What it cannot find is a change of behaviour: a default, what is retried, what is validated. Those are what to read for in the changelog (and in the commits)."
-msgstr ""
+msgstr "`go get github.com/garaguv/KMIPKit/bindings/go@vX.Y.Z`（または `@<commit>`）を実行し、同じリリースのネイティブライブラリ（ノートが示す C のリリース）を使うか、同じコミットからビルドしてください。名前が変わったものは、コンパイラーが見つけます。見つけられないのは動作の変更です: デフォルト、何が再試行されるか、何が検査されるか。変更履歴（とコミット）で読むべきなのは、それらです。"
 
 #: docs/go/stability.md
 msgid "Build the program with `go build -a` once, if the library is found through pkg-config ([why](1)), and deploy it with the new native library, never one of them alone."
-msgstr ""
+msgstr "ライブラリを pkg-config で見つける場合は、`go build -a` で 1 回プログラムをビルドし（[理由](1)）、新しいネイティブライブラリと一緒にデプロイしてください。決して一方だけにしないでください。"
 
 #: docs/go/stability.md
 msgid "Anything signed with a key of the project: the tag of the module is not signed; Go's checksum database (sum.golang.org) records the module's hash the first time it is fetched. The C archives have GitHub's attestations, not a signature of the project ([checking a download](1))."
-msgstr ""
+msgstr "プロジェクトの鍵で署名されたもの: モジュールのタグは署名されていません。Go のチェックサムデータベース（sum.golang.org）が、最初に取得されたときにモジュールのハッシュを記録します。C のアーカイブには、プロジェクトの署名ではなく、GitHub の証明（attestation）があります（[ダウンロードの照合](1)）。"
 
 #: docs/go/stability.md
 msgid "A check, when the program starts, that the native library is the very build the package was compiled against: the package checks the ABI, not the release."
-msgstr ""
+msgstr "ネイティブライブラリが、パッケージをコンパイルしたときのビルドそのものであるかどうかの、プログラムの起動時の検査: パッケージが検査するのは、リリースではなく ABI です。"
 
 #: docs/go/stability.md
 msgid "No tool in CI (`apidiff`, `gorelease`) compares the Go interface between commits."
-msgstr ""
+msgstr "コミットの間で Go のインターフェイスを比較する CI のツール（`apidiff`、`gorelease`）はありません。"
 
 #: docs/go/stability.md
 msgid "A policy for raising the minimum Go."
-msgstr ""
+msgstr "最低限の Go を引き上げる方針。"
 
 #: docs/go/stability.md
 msgid "Tested cross-compiling, fully static binaries, musl, or Linux on arm64 ([what cgo costs](1))."
-msgstr ""
+msgstr "テスト済みのクロスコンパイル、完全な静的バイナリ、musl、arm64 の Linux（[cgo の代償](1)）。"
 
 #: bindings/go-terraform/README.md
 msgid "terraform-provider-kmip"
-msgstr ""
+msgstr "terraform-provider-kmip"
 
 #: bindings/go-terraform/README.md
 msgid "The Terraform and OpenTofu provider of [KMIPKit](1): the keys of any KMIP 2.0, 2.1 or 3.0 server as resources. `terraform apply` creates them, `plan` shows what changed outside Terraform, `import` adopts those that exist, and `destroy` retires them, **for ever** unless you say otherwise."
-msgstr ""
+msgstr "[KMIPKit](1) の Terraform と OpenTofu のプロバイダー: 任意の KMIP 2.0、2.1、3.0 サーバーの鍵をリソースとして扱います。`terraform apply` は鍵を作り、`plan` は Terraform の外で変わったものを示し、`import` は既存のものを取り込み、`destroy` は、別の指定をしない限り、鍵を **永久に** 廃止します。"
 
 #: bindings/go-terraform/README.md
 msgid "The guide, with how to install it: [docs/terraform.md](1). The arguments: [docs/index.md](2)."
-msgstr ""
+msgstr "インストール方法も含むガイド: [docs/terraform.md](1)。引数: [docs/index.md](2)。"
 
 #: bindings/go-terraform/README.md
 msgid "The source is [`bindings/go-terraform`](1) of the repository of KMIPKit, where issues and changes go. What the registries read goes to a repository of its own, with no source in it. From a clone, with Go, Rust and OpenSSL 3:"
-msgstr ""
+msgstr "ソースは、KMIPKit のリポジトリの [`bindings/go-terraform`](1) で、イシューと変更はそこで扱います。レジストリが読み取るものは、ソースを含まない専用のリポジトリに置かれます。クローンから、Go、Rust、OpenSSL 3 を使って:"
 
 #: bindings/go-terraform/README.md
 msgid "The changes: [CHANGELOG.md](1). Licence: Apache-2.0."
-msgstr ""
+msgstr "変更: [CHANGELOG.md](1)。ライセンス: Apache-2.0。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "page_title: \"KMIP Provider\" description: |- Manages the keys and secrets of any KMIP 2.0, 2.1 or 3.0 server."
-msgstr ""
+msgstr "page_title: \"KMIP プロバイダー\" description: |- 任意の KMIP 2.0、2.1、3.0 サーバーの鍵とシークレットを管理します。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "KMIP Provider"
-msgstr ""
+msgstr "KMIP プロバイダー"
 
 #: bindings/go-terraform/docs/index.md
 msgid "Manages the keys and secrets of a key manager (KMS, HSM, key server) that speaks KMIP 2.0, 2.1 or 3.0, of any vendor: `terraform apply` creates them, `plan` shows what changed outside Terraform, `import` adopts those that exist, and `destroy` retires them. It is built on [KMIPKit](1), and needs Terraform or OpenTofu 1.11.1 or later."
-msgstr ""
+msgstr "KMIP 2.0、2.1、3.0 に対応する、任意のベンダーの鍵管理システム（KMS、HSM、鍵サーバー）の鍵とシークレットを管理します。`terraform apply` はそれらを作り、`plan` は Terraform の外で変わったものを示し、`import` は既存のものを取り込み、`destroy` は廃止します。[KMIPKit](1) を使って作られていて、Terraform または OpenTofu 1.11.1 以降が必要です。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "~> **`terraform destroy` destroys the keys on the server, for ever.** What they encrypted can never be opened again, and KMIP has no undo. So does a change that replaces a key: the plan says so (`must be replaced`), with a warning. Read [Destroying](1) before using this provider with keys that matter."
-msgstr ""
+msgstr "~> **`terraform destroy` は、サーバーの鍵を永久に破棄します。** それで暗号化したものは、二度と開けず、KMIP に元に戻す方法はありません。鍵を置き換える変更でも同じです。計画がそのことを（`must be replaced`）警告とともに示します。重要な鍵でこのプロバイダーを使う前に、[破棄](1)を読んでください。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "A resource that is destroyed, or replaced, is revoked if it is *Active* and then destroyed on the server. To avoid it:"
-msgstr ""
+msgstr "破棄される、または置き換えられるリソースは、*Active* であれば失効され、その後サーバーで破棄されます。それを避けるには:"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`lifecycle { prevent_destroy = true }` makes Terraform refuse every plan that would destroy or replace the resource. Use it for each key that protects data."
-msgstr ""
+msgstr "`lifecycle { prevent_destroy = true }` を指定すると、Terraform は、リソースを破棄または置き換えるすべての計画を拒否します。データを保護するそれぞれの鍵に使ってください。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`skip_destroy = true` makes Terraform forget the object and leave it on the server as it is. Apply it **before** the destroy: what counts is the value in the state."
-msgstr ""
+msgstr "`skip_destroy = true` を指定すると、Terraform はオブジェクトを管理対象から外し、サーバーにそのまま残します。破棄の **前に** 適用してください。有効なのは、state にある値です。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "A `removed` block takes a resource out of the state without touching the server, as does `terraform state rm`:"
-msgstr ""
+msgstr "`removed` ブロックは、`terraform state rm` と同じく、サーバーに触れずに、リソースを state から取り除きます。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "A key to be replaced by another while both are needed (what one encrypted is still to be read) is not a change of its resource: write a second resource, and take the first away when nothing needs it."
-msgstr ""
+msgstr "両方が必要な間に別のものに置き換える鍵（一方で暗号化したものを、まだ読み取る必要がある場合）は、リソースの変更ではありません。2 つ目のリソースを書き、必要とするものがなくなったら、最初のものを取り除いてください。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "What is in the state"
-msgstr ""
+msgstr "state にあるもの"
 
 #: bindings/go-terraform/docs/index.md
 msgid "The identifiers, names, states and attributes of the objects: never a key, which does not leave the server, nor the value of a `kmip_secret_data`, which is a write-only argument. The settings of the provider are not in the state either. A saved plan has those the configuration gives: give `password`, `key_passphrase` and the PEM text of `key` in the environment or as ephemeral variables, and they are not in it. `key` as the path of a file puts only the path there."
-msgstr ""
+msgstr "オブジェクトの識別子、名前、状態、属性です。サーバーの外に出ない鍵も、書き込み専用の引数である `kmip_secret_data` の値も、決して含まれません。プロバイダーの設定も state にはありません。保存した計画には、構成が指定するものが含まれます。`password`、`key_passphrase`、`key` の PEM のテキストを、環境変数または一時的な（ephemeral）変数で渡せば、計画には含まれません。`key` にファイルのパスを指定すると、入るのはパスだけです。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "What changes in place"
-msgstr ""
+msgstr "その場で変わるもの"
 
 #: bindings/go-terraform/docs/index.md
 msgid "The name, the custom attributes and the activation. KMIP has no way to change the algorithm, the length, the curve, the usage or the value of an object, so changing one of them replaces it."
-msgstr ""
+msgstr "名前、カスタム属性、アクティブ化です。KMIP には、オブジェクトのアルゴリズム、長さ、曲線、用途、値を変える方法がないので、どれかを変えるとオブジェクトが置き換えられます。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "Names of KMIP"
-msgstr ""
+msgstr "KMIP の名前"
 
 #: bindings/go-terraform/docs/index.md
 msgid "Algorithms, curves, usages, types and states are written as the KMIP specification names them: `AES`, `ML-KEM-768`, `P-256`, `Wrap Key`. A wrong name is an error of `terraform validate` that lists the right ones. The names a vendor gives to values of its own are known too."
-msgstr ""
+msgstr "アルゴリズム、曲線、用途、型、状態は、KMIP の仕様の名前で書きます: `AES`、`ML-KEM-768`、`P-256`、`Wrap Key`。誤った名前は `terraform validate` のエラーになり、正しいものの一覧が示されます。ベンダーが独自の値に付けた名前も使えます。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "One whose description names an environment variable can come from it; the configuration wins. They are those of the [command line `kmipkit`](1), and `KMIP_KEY_PASSPHRASE`, but not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor `KMIP_SERVER`, which the provider does not read: the password comes from `password` or `KMIP_PASSWORD`. `insecure` and `vendors` have none. All must be known when Terraform plans: a server made by the same configuration needs an apply of its own first."
-msgstr ""
+msgstr "説明に環境変数の名前があるものは、そこから取得でき、構成のほうが優先されます。変数は、[コマンドライン `kmipkit`](1) のものと `KMIP_KEY_PASSPHRASE` です。ただし、プロバイダーが読み取らない `KMIP_PASSWORD_FILE`、`KMIP_CONFIG`、`KMIP_SERVER` は除きます。パスワードは `password` または `KMIP_PASSWORD` から取得します。`insecure` と `vendors` に環境変数はありません。Terraform が計画するときに、すべてが分かっていなければなりません。同じ構成で作るサーバーは、先に単独で適用する必要があります。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`ca` (text) The CA certificates the server is verified with: a PEM file, or the PEM text itself. `KMIP_CA`. Without it, those `SSL_CERT_FILE` and `SSL_CERT_DIR` name: the provider has its own OpenSSL, which does not know where the system keeps its."
-msgstr ""
+msgstr "`ca`（テキスト） サーバーを検証する CA 証明書。PEM ファイル、または PEM のテキスト自体。`KMIP_CA`。なければ、`SSL_CERT_FILE` と `SSL_CERT_DIR` が示すもの。プロバイダーは独自の OpenSSL を持っていて、システムがどこに置いているかを知りません。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`cert` (text) The client certificate, with `key`: a PEM file, or the PEM text itself. `KMIP_CERT`."
-msgstr ""
+msgstr "`cert`（テキスト） クライアント証明書。`key` と一緒に指定します。PEM ファイル、または PEM のテキスト自体。`KMIP_CERT`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`cipher_list` (text) The cipher suites of TLS 1.2, as OpenSSL names them, separated by colons. `KMIP_CIPHER_LIST`. Default: OpenSSL's."
-msgstr ""
+msgstr "`cipher_list`（テキスト） TLS 1.2 の暗号スイート。OpenSSL の名前を、コロンで区切ります。`KMIP_CIPHER_LIST`。デフォルト: OpenSSL のもの。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`cipher_suites` (text) The cipher suites of TLS 1.3, separated by colons: `TLS_AES_256_GCM_SHA384`. `KMIP_CIPHER_SUITES`. Default: OpenSSL's."
-msgstr ""
+msgstr "`cipher_suites`（テキスト） TLS 1.3 の暗号スイートを、コロンで区切ったもの: `TLS_AES_256_GCM_SHA384`。`KMIP_CIPHER_SUITES`。デフォルト: OpenSSL のもの。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`connect_timeout` (text) The longest that connecting may take. `KMIP_CONNECT_TIMEOUT`, in seconds. Default: that of `timeout`."
-msgstr ""
+msgstr "`connect_timeout`（テキスト） 接続にかけてよい最長の時間。`KMIP_CONNECT_TIMEOUT`（秒単位）。デフォルト: `timeout` のもの。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`connection` (text) `persistent`, or `per-request` for a server that closes the connection after its answer. `KMIP_CONNECTION`. Default: `persistent`."
-msgstr ""
+msgstr "`connection`（テキスト） `persistent`、またはレスポンスの後に接続を閉じるサーバーのための `per-request`。`KMIP_CONNECTION`。デフォルト: `persistent`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`crl_file` (text) A PEM file with the revocation lists that the server's certificate and its chain are looked for in: that of every authority of the chain. `KMIP_CRL_FILE`. Default: nothing is checked."
-msgstr ""
+msgstr "`crl_file`（テキスト） サーバーの証明書とそのチェーンを照合する失効リストの PEM ファイル。チェーンのすべての認証局のものが必要です。`KMIP_CRL_FILE`。デフォルト: 何も確認しません。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`device_identifier` (text) The device identifier. `KMIP_DEVICE_IDENTIFIER`."
-msgstr ""
+msgstr "`device_identifier`（テキスト） デバイスの識別子。`KMIP_DEVICE_IDENTIFIER`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`device_password` (text, sensitive) The password of the device. `KMIP_DEVICE_PASSWORD`."
-msgstr ""
+msgstr "`device_password`（テキスト、機密） デバイスのパスワード。`KMIP_DEVICE_PASSWORD`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`device_serial_number` (text) The serial number of a Device credential, sent with every request to a server that knows its clients by it. Any attribute of the device sends it. `KMIP_DEVICE_SERIAL_NUMBER`."
-msgstr ""
+msgstr "`device_serial_number`（テキスト） Device の認証情報のシリアル番号。それでクライアントを識別するサーバーに、すべてのリクエストと一緒に送ります。デバイスの属性をどれか指定すると、認証情報が送られます。`KMIP_DEVICE_SERIAL_NUMBER`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`exchange_timeout` (text) The longest that a request and its whole answer may take. `KMIP_EXCHANGE_TIMEOUT`, in seconds. Default: 2 minutes."
-msgstr ""
+msgstr "`exchange_timeout`（テキスト） リクエストと、そのレスポンス全体にかけてよい最長の時間。`KMIP_EXCHANGE_TIMEOUT`（秒単位）。デフォルト: 2 分。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`groups` (text) The key exchange groups of TLS, separated by colons, the first preferred: `X25519MLKEM768:x25519`. `KMIP_GROUPS`. Default: OpenSSL's."
-msgstr ""
+msgstr "`groups`（テキスト） TLS の鍵交換グループを、優先するものから順にコロンで区切ったもの: `X25519MLKEM768:x25519`。`KMIP_GROUPS`。デフォルト: OpenSSL のもの。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`host` (text) The server. Required, here or in `KMIP_HOST`."
-msgstr ""
+msgstr "`host`（テキスト） サーバー。ここまたは `KMIP_HOST` での指定が必須です。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`https_path` (text) The path of the requests over HTTPS. `KMIP_HTTPS_PATH`. Default: `/kmip`."
-msgstr ""
+msgstr "`https_path`（テキスト） HTTPS でのリクエストのパス。`KMIP_HTTPS_PATH`。デフォルト: `/kmip`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`insecure` (true or false) Do not verify the server's certificate: whoever answers gets your credentials and your secrets. For tests only. Default: `false`."
-msgstr ""
+msgstr "`insecure`（true または false） サーバーの証明書を検証しません。応答した相手が誰でも、認証情報とシークレットを受け取ってしまいます。テスト専用です。デフォルト: `false`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`key` (text, sensitive) The private key of the client certificate: a PEM file, or the PEM text itself. `KMIP_KEY`."
-msgstr ""
+msgstr "`key`（テキスト、機密） クライアント証明書の秘密鍵。PEM ファイル、または PEM のテキスト自体。`KMIP_KEY`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`key_passphrase` (text, sensitive) The passphrase of `key`, if it is encrypted. `KMIP_KEY_PASSPHRASE`."
-msgstr ""
+msgstr "`key_passphrase`（テキスト、機密） 暗号化されている場合の、`key` のパスフレーズ。`KMIP_KEY_PASSPHRASE`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`kmip_version` (text) `2.0`, `2.1` or `3.0`. `KMIP_VERSION`. Default: agreed with the server."
-msgstr ""
+msgstr "`kmip_version`（テキスト） `2.0`、`2.1`、`3.0`。`KMIP_VERSION`。デフォルト: サーバーと合意したもの。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`machine_identifier` (text) The machine identifier of the device. `KMIP_MACHINE_IDENTIFIER`."
-msgstr ""
+msgstr "`machine_identifier`（テキスト） デバイスのマシン識別子。`KMIP_MACHINE_IDENTIFIER`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`maximum_tls_version` (text) The newest TLS offered: `1.2` or `1.3`. `KMIP_MAXIMUM_TLS_VERSION`. Default: `1.3`."
-msgstr ""
+msgstr "`maximum_tls_version`（テキスト） 提示する最も新しい TLS: `1.2` または `1.3`。`KMIP_MAXIMUM_TLS_VERSION`。デフォルト: `1.3`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`media_identifier` (text) The media identifier of the device. `KMIP_MEDIA_IDENTIFIER`."
-msgstr ""
+msgstr "`media_identifier`（テキスト） デバイスのメディア識別子。`KMIP_MEDIA_IDENTIFIER`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`minimum_tls_version` (text) The oldest TLS accepted: `1.2` or `1.3`. `KMIP_MINIMUM_TLS_VERSION`. Default: `1.2`."
-msgstr ""
+msgstr "`minimum_tls_version`（テキスト） 受け入れる最も古い TLS: `1.2` または `1.3`。`KMIP_MINIMUM_TLS_VERSION`。デフォルト: `1.2`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`network_identifier` (text) The network identifier of the device. `KMIP_NETWORK_IDENTIFIER`."
-msgstr ""
+msgstr "`network_identifier`（テキスト） デバイスのネットワーク識別子。`KMIP_NETWORK_IDENTIFIER`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`password` (text, sensitive) Its password. `KMIP_PASSWORD`."
-msgstr ""
+msgstr "`password`（テキスト、機密） そのパスワード。`KMIP_PASSWORD`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`pkcs12` (text) A PKCS#12 file with the client certificate and its key, instead of `cert` and `key`. `KMIP_PKCS12`."
-msgstr ""
+msgstr "`pkcs12`（テキスト） `cert` と `key` の代わりに使う、クライアント証明書とその鍵の PKCS#12 ファイル。`KMIP_PKCS12`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`pkcs12_password` (text, sensitive) The password of the archive. `KMIP_PKCS12_PASSWORD`."
-msgstr ""
+msgstr "`pkcs12_password`（テキスト、機密） アーカイブのパスワード。`KMIP_PKCS12_PASSWORD`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`port` (number) Its port. `KMIP_PORT`. Default: 5696, also over HTTPS, which Cosmian KMS has on 9998."
-msgstr ""
+msgstr "`port`（数値） そのポート。`KMIP_PORT`。デフォルト: 5696。HTTPS でも同じです。Cosmian KMS の HTTPS は 9998 です。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`profile` (text) The server's profile, product and version: `Cosmian KMS 5.30.0`. `KMIP_PROFILE`. Default: standard KMIP."
-msgstr ""
+msgstr "`profile`（テキスト） サーバーのプロファイル。製品とバージョン: `Cosmian KMS 5.30.0`。`KMIP_PROFILE`。デフォルト: 標準の KMIP。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`profile_file` (text) A profile file to load first; `profile` then names it. `KMIP_PROFILE_FILE`."
-msgstr ""
+msgstr "`profile_file`（テキスト） 先に読み込むプロファイルのファイル。その後、`profile` でそれを指定します。`KMIP_PROFILE_FILE`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`server_name` (text) The name the server's certificate is checked against, when it is not the host. `KMIP_SERVER_NAME`."
-msgstr ""
+msgstr "`server_name`（テキスト） サーバーの証明書を照合する名前。ホストと異なる場合に指定します。`KMIP_SERVER_NAME`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`signature_algorithms` (text) The signature algorithms of the TLS handshake, separated by colons: `ecdsa_secp384r1_sha384`. `KMIP_SIGNATURE_ALGORITHMS`. Default: OpenSSL's."
-msgstr ""
+msgstr "`signature_algorithms`（テキスト） TLS ハンドシェイクの署名アルゴリズムを、コロンで区切ったもの: `ecdsa_secp384r1_sha384`。`KMIP_SIGNATURE_ALGORITHMS`。デフォルト: OpenSSL のもの。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`timeout` (text) The longest that connecting, a read or a write may take, as `10s` or `2m`. `KMIP_TIMEOUT`, in seconds. Default: 30 seconds."
-msgstr ""
+msgstr "`timeout`（テキスト） 接続、読み取り、書き込みのそれぞれにかけてよい最長の時間。`10s` または `2m` のように書きます。`KMIP_TIMEOUT`（秒単位）。デフォルト: 30 秒。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`transport` (text) `ttlv-tls`, `ttlv-https`, `json-https` or `xml-https`. `KMIP_TRANSPORT`. Default: `ttlv-tls`."
-msgstr ""
+msgstr "`transport`（テキスト） `ttlv-tls`、`ttlv-https`、`json-https`、`xml-https`。`KMIP_TRANSPORT`。デフォルト: `ttlv-tls`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`username` (text) A user name sent with every request. `KMIP_USERNAME`."
-msgstr ""
+msgstr "`username`（テキスト） すべてのリクエストと一緒に送るユーザー名。`KMIP_USERNAME`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`vendors` (list of texts) The products the server is, whose names KMIPKit then knows, each with its version or without it: `Cosmian KMS 5.30.0`. A profile already says its own."
-msgstr ""
+msgstr "`vendors`（テキストのリスト） サーバーがどの製品か。KMIPKit がその名前を使えるようになります。それぞれ、バージョンを付けても付けなくてもかまいません: `Cosmian KMS 5.30.0`。プロファイルは、すでに自身の製品を示しています。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "page_title: \"kmip_symmetric_key Resource - KMIP\" description: |- A symmetric key the server makes."
-msgstr ""
+msgstr "page_title: \"kmip_symmetric_key リソース - KMIP\" description: |- サーバーが作る対称鍵。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "kmip_symmetric_key (Resource)"
-msgstr ""
+msgstr "kmip_symmetric_key（リソース）"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "A symmetric key the server makes. The key itself never leaves the server, and is not in the state."
-msgstr ""
+msgstr "サーバーが作る対称鍵。鍵自体がサーバーの外に出ることは決してなく、state にもありません。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "~> Destroying this resource, or changing its algorithm, length or usage, destroys the key on the server **for ever**. See [Destroying](1)."
-msgstr ""
+msgstr "~> このリソースを破棄するか、アルゴリズム、長さ、用途を変えると、サーバーの鍵が **永久に** 破棄されます。[破棄](1)を参照してください。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "Arguments and attributes"
-msgstr ""
+msgstr "引数と属性"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`algorithm` (text) Its *Cryptographic Algorithm* as KMIP names it, such as `AES`. Changing it replaces the key."
-msgstr ""
+msgstr "`algorithm`（テキスト） KMIP での名前で書く *Cryptographic Algorithm*。`AES` など。変えると鍵が置き換えられます。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`length` (number) Its length in bits, such as `256`. Changing it replaces the key."
-msgstr ""
+msgstr "`length`（数値） ビット単位の長さ。`256` など。変えると鍵が置き換えられます。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`name` (text) Its *Name*. Changed in place."
-msgstr ""
+msgstr "`name`（テキスト） その *Name*。その場で変わります。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`usage` (set of texts) What the key may do, its *Cryptographic Usage Mask*: names as KMIP writes them, such as `Encrypt`, `Decrypt`, `Wrap Key`, `Unwrap Key`. Changing it replaces the key: KMIP does not let a client change it."
-msgstr ""
+msgstr "`usage`（テキストの集合） 鍵が行えること、つまり *Cryptographic Usage Mask*。KMIP での書き方の名前: `Encrypt`、`Decrypt`、`Wrap Key`、`Unwrap Key` など。変えると鍵が置き換えられます。KMIP では、クライアントはこれを変えられません。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`activate` (true or false) Make the object *Active*, so that it can be used. With `false` Terraform leaves its state alone: a new object is *Pre-Active* unless the server says otherwise. An object that is Active stays so when this changes to `false`: KMIP has no way back. Default: `true`."
