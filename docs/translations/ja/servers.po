@@ -3895,1511 +3895,1511 @@ msgstr "**TLS 1.3 だけを使う Basic（3.1）と HTTPS（3.2）。** 最も�
 
 #: docs/client-profiles.md
 msgid "Oldest TLS"
-msgstr ""
+msgstr "最も古い TLS"
 
 #: docs/client-profiles.md
 msgid "TLS 1.3"
-msgstr ""
+msgstr "TLS 1.3"
 
 #: docs/client-profiles.md
 msgid "Client certificate"
-msgstr ""
+msgstr "クライアントの証明書"
 
 #: docs/client-profiles.md
 msgid "yours"
-msgstr ""
+msgstr "自分のもの"
 
 #: docs/client-profiles.md
 msgid "**The same with TLS 1.2 too**, for a server without TLS 1.3. If a client offers TLS 1.2, two suites with RSA key transport are mandatory. They have no forward secrecy, and they need a server with an RSA certificate:"
-msgstr ""
+msgstr "TLS 1.3 のないサーバーのために、**TLS 1.2 も使う同じもの**。クライアントが TLS 1.2 を提示する場合、RSA の鍵転送を使う 2 つのスイートが必須です。前方秘匿性がなく、RSA の証明書を持つサーバーが必要です。"
 
 #: docs/client-profiles.md
 msgid "TLS 1.2, the default"
-msgstr ""
+msgstr "TLS 1.2、デフォルト"
 
 #: docs/client-profiles.md
 msgid "Cipher suites of TLS 1.2"
-msgstr ""
+msgstr "TLS 1.2 の暗号スイート"
 
 #: docs/client-profiles.md
 msgid "The profiles allow other suites of TLS 1.2 beside those two. `ECDHE` with RSA certificates and `AES-GCM`, which most servers prefer, is not one of them."
-msgstr ""
+msgstr "プロファイルは、この 2 つのほかにも TLS 1.2 のスイートを許しています。ほとんどのサーバーが優先する、RSA の証明書と `AES-GCM` を使う `ECDHE` は、それに含まれません。"
 
 #: docs/client-profiles.md
 msgid "**Quantum Safe (3.3), of KMIP 3.0 only.** It needs OpenSSL 3.5 or later, and meets the Basic suite too:"
-msgstr ""
+msgstr "**Quantum Safe（3.3）、KMIP 3.0 だけ。** OpenSSL 3.5 以降が必要で、Basic のスイートも満たします。"
 
 #: docs/client-profiles.md
 msgid "In Rust:"
-msgstr ""
+msgstr "Rust では:"
 
 #: docs/client-profiles.md
 msgid "With [OpenSSL's FIPS provider](1), which has no ChaCha20, give only the first suite: one that OpenSSL does not have is refused."
-msgstr ""
+msgstr "ChaCha20 のない [OpenSSL の FIPS プロバイダー](1)では、最初のスイートだけを指定してください。OpenSSL にないものは拒否されます。"
 
 #: docs/client-profiles.md
 msgid "Their names in each language"
-msgstr ""
+msgstr "各言語での名前"
 
 #: docs/client-profiles.md
 msgid "Suites of TLS 1.3"
-msgstr ""
+msgstr "TLS 1.3 のスイート"
 
 #: docs/client-profiles.md
 msgid "Suites of TLS 1.2"
-msgstr ""
+msgstr "TLS 1.2 のスイート"
 
 #: docs/client-profiles.md
 msgid "Groups"
-msgstr ""
+msgstr "グループ"
 
 #: docs/client-profiles.md
 msgid "After connecting, the TLS details of the client say the version, the suite and the group that were agreed on."
-msgstr ""
+msgstr "接続した後、クライアントの TLS の詳細で、合意したバージョン、スイート、グループが分かります。"
 
 #: docs/client-profiles.md
 msgid "The authentication suites"
-msgstr ""
+msgstr "Authentication Suite"
 
 #: docs/client-profiles.md
 msgid "Clause"
-msgstr ""
+msgstr "条項"
 
 #: docs/client-profiles.md
 msgid "What it asks of a client"
-msgstr ""
+msgstr "クライアントに求めること"
 
 #: docs/client-profiles.md
 msgid "SHOULD support TLS 1.3, MAY support TLS 1.2"
-msgstr ""
+msgstr "TLS 1.3 に対応すべき（SHOULD）、TLS 1.2 に対応してもよい（MAY）"
 
 #: docs/client-profiles.md
 msgid "Both."
-msgstr ""
+msgstr "両方。"
 
 #: docs/client-profiles.md
 msgid "SHALL NOT support TLS 1.1, TLS 1.0 or SSL"
-msgstr ""
+msgstr "TLS 1.1、TLS 1.0、SSL に対応してはならない（SHALL NOT）"
 
 #: docs/client-profiles.md
 msgid "No setting allows them."
-msgstr ""
+msgstr "それらを許可する設定はありません。"
 
 #: docs/client-profiles.md
 msgid "TLS 1.3: at least one of its two suites"
-msgstr ""
+msgstr "TLS 1.3: 2 つのスイートのうち少なくとも 1 つ"
 
 #: docs/client-profiles.md
 msgid "Both, with the settings above. With the FIPS provider, only AES-256-GCM."
-msgstr ""
+msgstr "上の設定で、両方。FIPS プロバイダーでは AES-256-GCM だけ。"
 
 #: docs/client-profiles.md
 msgid "TLS 1.2, if supported: the two suites with RSA"
-msgstr ""
+msgstr "TLS 1.2 に対応する場合: RSA を使う 2 つのスイート"
 
 #: docs/client-profiles.md
 msgid "Both, with the settings above."
-msgstr ""
+msgstr "上の設定で、両方。"
 
 #: docs/client-profiles.md
 msgid "SHALL NOT support any other suite"
-msgstr ""
+msgstr "ほかのスイートに対応してはならない（SHALL NOT）"
 
 #: docs/client-profiles.md
 msgid "**Only with the settings above.** The test reads the first message of the handshake. By default the client offers others, such as `TLS_AES_128_GCM_SHA256`."
-msgstr ""
+msgstr "**上の設定を使った場合だけ。** テストは、ハンドシェイクの最初のメッセージを読み取ります。デフォルトでは、クライアントは `TLS_AES_128_GCM_SHA256` など、ほかのものも提示します。"
 
 #: docs/client-profiles.md
 msgid "The client proves who it is with its certificate. In KMIP 3.0, a client of a server that asks for no certificate SHALL send credentials"
-msgstr ""
+msgstr "クライアントは、証明書で自身を証明する。KMIP 3.0 では、証明書を求めないサーバーのクライアントは、認証情報を送らなければならない（SHALL）"
 
 #: docs/client-profiles.md
 msgid "It presents the certificate it is given, and sends the credentials it is given with every request. To give them is for the program."
-msgstr ""
+msgstr "渡された証明書を提示し、渡された認証情報をすべてのリクエストで送信します。それらを渡すのはプログラムです。"
 
 #: docs/client-profiles.md
 msgid "3.2.1 to 3.2.3"
-msgstr ""
+msgstr "3.2.1 から 3.2.3"
 
 #: docs/client-profiles.md
 msgid "HTTPS: as 3.1.1 to 3.1.3"
-msgstr ""
+msgstr "HTTPS: 3.1.1 から 3.1.3 と同じ"
 
 #: docs/client-profiles.md
 msgid "The same TLS and the same settings."
-msgstr ""
+msgstr "同じ TLS と同じ設定。"
 
 #: docs/client-profiles.md
 msgid "HTTPS: the port can be configured"
-msgstr ""
+msgstr "HTTPS: ポートを設定できる"
 
 #: docs/client-profiles.md
 msgid "It is a setting."
-msgstr ""
+msgstr "設定です。"
 
 #: docs/client-profiles.md
 msgid "3.3.1, KMIP 3.0"
-msgstr ""
+msgstr "3.3.1、KMIP 3.0"
 
 #: docs/client-profiles.md
 msgid "TLS 1.3, and nothing older"
-msgstr ""
+msgstr "TLS 1.3 で、それより古いものはなし"
 
 #: docs/client-profiles.md
 msgid "With the settings above."
-msgstr ""
+msgstr "上の設定で。"
 
 #: docs/client-profiles.md
 msgid "3.3.2, KMIP 3.0"
-msgstr ""
+msgstr "3.3.2、KMIP 3.0"
 
 #: docs/client-profiles.md
 msgid "At least one of the two suites, and no other"
-msgstr ""
+msgstr "2 つのスイートのうち少なくとも 1 つで、ほかはなし"
 
 #: docs/client-profiles.md
 msgid "3.3.3, KMIP 3.0"
-msgstr ""
+msgstr "3.3.3、KMIP 3.0"
 
 #: docs/client-profiles.md
 msgid "At least one of the three hybrid groups, and no other"
-msgstr ""
+msgstr "3 つのハイブリッドグループのうち少なくとも 1 つで、ほかはなし"
 
 #: docs/client-profiles.md
 msgid "With the settings above: the three are offered. The test agrees on `X25519MLKEM768`."
-msgstr ""
+msgstr "上の設定で、3 つを提示します。テストは `X25519MLKEM768` で合意します。"
 
 #: docs/client-profiles.md
 msgid "3.3.4, KMIP 3.0"
-msgstr ""
+msgstr "3.3.4、KMIP 3.0"
 
 #: docs/client-profiles.md
 msgid "As 3.1.3"
-msgstr ""
+msgstr "3.1.3 と同じ"
 
 #: docs/client-profiles.md
 msgid "As 3.1.3."
-msgstr ""
+msgstr "3.1.3 と同じ。"
 
 #: docs/client-profiles.md
 msgid "the tests of 3.1.3"
-msgstr ""
+msgstr "3.1.3 のテスト"
 
 #: docs/client-profiles.md
 msgid "Clause 6.1, *Baseline Client Basic Profile Conformance*:"
-msgstr ""
+msgstr "条項 6.1、*Baseline Client Basic Profile Conformance*:"
 
 #: docs/client-profiles.md
 msgid "What it asks"
-msgstr ""
+msgstr "求めること"
 
 #: docs/client-profiles.md
 msgid "Support the KMIP specification"
-msgstr ""
+msgstr "KMIP の仕様に対応する"
 
 #: docs/client-profiles.md
 msgid "Its chapter on conformance asks a client to meet one client profile: this one."
-msgstr ""
+msgstr "仕様の適合の章は、クライアントに、クライアントプロファイルを 1 つ満たすことを求めます。それがこれです。"
 
 #: docs/client-profiles.md
 msgid "the rows below"
-msgstr ""
+msgstr "下の行"
 
 #: docs/client-profiles.md
 msgid "The Basic Authentication Suite"
-msgstr ""
+msgstr "Basic Authentication Suite"
 
 #: docs/client-profiles.md
 msgid "[Above](1)."
-msgstr ""
+msgstr "[上記](1)。"
 
 #: docs/client-profiles.md
 msgid "the tests of 3.1"
-msgstr ""
+msgstr "3.1 のテスト"
 
 #: docs/client-profiles.md
 msgid "The conditions of 5.1.1"
-msgstr ""
+msgstr "5.1.1 の条件"
 
 #: docs/client-profiles.md
 msgid "The next table."
-msgstr ""
+msgstr "次の表。"
 
 #: docs/client-profiles.md
 msgid "the next table"
-msgstr ""
+msgstr "次の表"
 
 #: docs/client-profiles.md
 msgid "One or more of the mandatory test cases"
-msgstr ""
+msgstr "必須のテストケースの 1 つ以上"
 
 #: docs/client-profiles.md
 msgid "All of them: `BL-M-*`, 13 in KMIP 2.0 and in 2.1, and 21 in 3.0."
-msgstr ""
+msgstr "すべて: `BL-M-*`。KMIP 2.0 と 2.1 では 13、3.0 では 21。"
 
 #: docs/client-profiles.md
 msgid "Section 5.1.1, *Baseline Client*:"
-msgstr ""
+msgstr "5.1.1 節、*Baseline Client*:"
 
 #: docs/client-profiles.md
 msgid "The conformance clause of the specification"
-msgstr ""
+msgstr "仕様の適合条項"
 
 #: docs/client-profiles.md
 msgid "as 10:1"
-msgstr ""
+msgstr "10:1 と同じ"
 
 #: docs/client-profiles.md
 msgid "The attributes *Activation Date*, *Deactivation Date*, *Digest*, *Initial Date*, *Last Change Date*, *Object Type*, *State*, *Unique Identifier*"
-msgstr ""
+msgstr "属性 *Activation Date*、*Deactivation Date*、*Digest*、*Initial Date*、*Last Change Date*、*Object Type*、*State*、*Unique Identifier*"
 
 #: docs/client-profiles.md
 msgid "[`oasis_attributes`](1): the test cases of each version have the eight"
-msgstr ""
+msgstr "[`oasis_attributes`](1): 各バージョンのテストケースに 8 つすべてがある"
 
 #: docs/client-profiles.md
 msgid "*Get*, *Get Attributes*, *Locate*"
-msgstr ""
+msgstr "*Get*、*Get Attributes*、*Locate*"
 
 #: docs/client-profiles.md
 msgid "*Asynchronous Indicator*"
-msgstr ""
+msgstr "*Asynchronous Indicator*"
 
 #: docs/client-profiles.md
 msgid "*Batch Item*, *Operation*, *Protocol Version*, *Result Status*, *Result Reason*; in 2.x *Batch Count*"
-msgstr ""
+msgstr "*Batch Item*、*Operation*、*Protocol Version*、*Result Status*、*Result Reason*。2.x では *Batch Count*"
 
 #: docs/client-profiles.md
 msgid "*Batch Error Continuation Option*"
-msgstr ""
+msgstr "*Batch Error Continuation Option*"
 
 #: docs/client-profiles.md
 msgid "[`a_failed_request_stops_the_batch_unless_told_to_continue`](1), [`aes_xts`](2) (*Undo*)"
-msgstr ""
+msgstr "[`a_failed_request_stops_the_batch_unless_told_to_continue`](1)、[`aes_xts`](2)（*Undo*）"
 
 #: docs/client-profiles.md
 msgid "17:5, KMIP 2.x"
-msgstr ""
+msgstr "17:5、KMIP 2.x"
 
 #: docs/client-profiles.md
 msgid "*Batch Order Option*"
-msgstr ""
+msgstr "*Batch Order Option*"
 
 #: docs/client-profiles.md
 msgid "[`a_batch_in_any_order_says_so_where_kmip_can`](1): false is written, and true, which is what its absence means, is left out"
-msgstr ""
+msgstr "[`a_batch_in_any_order_says_so_where_kmip_can`](1): false は書き、省略が意味する true は書かない"
 
 #: docs/client-profiles.md
 msgid "*Unique Batch Item ID*"
-msgstr ""
+msgstr "*Unique Batch Item ID*"
 
 #: docs/client-profiles.md
 msgid "*Maximum Response Size*, *Server Correlation Value*, *Time Stamp*"
-msgstr ""
+msgstr "*Maximum Response Size*、*Server Correlation Value*、*Time Stamp*"
 
 #: docs/client-profiles.md
 msgid "*Message Extension*"
-msgstr ""
+msgstr "*Message Extension*"
 
 #: docs/client-profiles.md
 msgid "*Authentication*"
-msgstr ""
+msgstr "*Authentication*"
 
 #: docs/client-profiles.md
 msgid "*Transport*"
-msgstr ""
+msgstr "*Transport*"
 
 #: docs/client-profiles.md
 msgid "*TTLV*"
-msgstr ""
+msgstr "*TTLV*"
 
 #: docs/client-profiles.md
 msgid "MAY support more"
-msgstr ""
+msgstr "さらに多くに対応してもよい（MAY）"
 
 #: docs/client-profiles.md
 msgid "nothing to show"
-msgstr ""
+msgstr "示すものはない"
 
 #: docs/client-profiles.md
 msgid "HTTPS, XML and JSON"
-msgstr ""
+msgstr "HTTPS、XML、JSON"
 
 #: docs/client-profiles.md
 msgid "HTTPS Client: the specification and the Baseline Client"
-msgstr ""
+msgstr "HTTPS Client: 仕様と Baseline Client"
 
 #: docs/client-profiles.md
 msgid "the tests of the Baseline Client"
-msgstr ""
+msgstr "Baseline Client のテスト"
 
 #: docs/client-profiles.md
 msgid "The HTTPS Authentication Suite"
-msgstr ""
+msgstr "HTTPS Authentication Suite"
 
 #: docs/client-profiles.md
 msgid "the tests of 3.2"
-msgstr ""
+msgstr "3.2 のテスト"
 
 #: docs/client-profiles.md
 msgid "HTTP/1.0 or HTTP/1.1 over TLS, with `POST`"
-msgstr ""
+msgstr "TLS での HTTP/1.0 または HTTP/1.1 で、`POST` を使う"
 
 #: docs/client-profiles.md
 msgid "HTTP/1.1 with `POST`."
-msgstr ""
+msgstr "HTTP/1.1 で `POST` を使います。"
 
 #: docs/client-profiles.md
 msgid "[`create_get_destroy_over_https_in_every_encoding`](1): its server refuses anything else"
-msgstr ""
+msgstr "[`create_get_destroy_over_https_in_every_encoding`](1): サーバーは、ほかのものを拒否する"
 
 #: docs/client-profiles.md
 msgid "The path `/kmip`, and one the user can configure"
-msgstr ""
+msgstr "パス `/kmip` と、ユーザーが設定できるパス"
 
 #: docs/client-profiles.md
 msgid "`/kmip` by default, and a setting."
-msgstr ""
+msgstr "デフォルトは `/kmip` で、設定できます。"
 
 #: docs/client-profiles.md
 msgid "25:5 to 25:7"
-msgstr ""
+msgstr "25:5 から 25:7"
 
 #: docs/client-profiles.md
 msgid "The *Content-Type* of TTLV, XML and JSON"
-msgstr ""
+msgstr "TTLV、XML、JSON の *Content-Type*"
 
 #: docs/client-profiles.md
 msgid "The three."
-msgstr ""
+msgstr "3 つとも。"
 
 #: docs/client-profiles.md
 msgid "25:8 to 25:10"
-msgstr ""
+msgstr "25:8 から 25:10"
 
 #: docs/client-profiles.md
 msgid "*Content-Length*, *Cache-Control: no-cache*, the message in the body"
-msgstr ""
+msgstr "*Content-Length*、*Cache-Control: no-cache*、本文の中のメッセージ"
 
 #: docs/client-profiles.md
 msgid "25, last"
-msgstr ""
+msgstr "25、最後"
 
 #: docs/client-profiles.md
 msgid "A client that answers requests of the server behaves as an HTTPS server"
-msgstr ""
+msgstr "サーバーのリクエストに応答するクライアントは、HTTPS サーバーとして動作する"
 
 #: docs/client-profiles.md
 msgid "The listener for them can speak HTTPS."
-msgstr ""
+msgstr "そのためのリスナーは、HTTPS を使えます。"
 
 #: docs/client-profiles.md
 msgid "**All** the mandatory test cases"
-msgstr ""
+msgstr "必須のテストケースの **すべて**"
 
 #: docs/client-profiles.md
 msgid "`MSGENC-HTTPS-M-1`, the only one."
-msgstr ""
+msgstr "唯一のものである `MSGENC-HTTPS-M-1`。"
 
 #: docs/client-profiles.md
 msgid "XML Client: the specification, the Basic Authentication Suite and the Baseline Client"
-msgstr ""
+msgstr "XML Client: 仕様、Basic Authentication Suite、Baseline Client"
 
 #: docs/client-profiles.md
 msgid "The XML encoding of 5.4.1"
-msgstr ""
+msgstr "5.4.1 の XML エンコーディング"
 
 #: docs/client-profiles.md
 msgid "It reads and writes the messages of the 609 test cases, with [the deviations listed](1)."
-msgstr ""
+msgstr "[挙げている相違](1)を除き、609 のテストケースのメッセージを読み書きします。"
 
 #: docs/client-profiles.md
 msgid "`MSGENC-XML-M-1`, the only one, in XML, over HTTPS and straight over TLS."
-msgstr ""
+msgstr "唯一のものである `MSGENC-XML-M-1`。XML で、HTTPS と、TLS で直接。"
 
 #: docs/client-profiles.md
 msgid "JSON Client: as the XML Client"
-msgstr ""
+msgstr "JSON Client: XML Client と同じ"
 
 #: docs/client-profiles.md
 msgid "The JSON encoding of 5.5.1"
-msgstr ""
+msgstr "5.5.1 の JSON エンコーディング"
 
 #: docs/client-profiles.md
 msgid "The same messages go to JSON and back without a change."
-msgstr ""
+msgstr "同じメッセージが、変わることなく JSON に変換され、元に戻ります。"
 
 #: docs/client-profiles.md
 msgid "`MSGENC-JSON-M-1`, the only one, in JSON, over HTTPS and straight over TLS."
-msgstr ""
+msgstr "唯一のものである `MSGENC-JSON-M-1`。JSON で、HTTPS と、TLS で直接。"
 
 #: docs/client-profiles.md
 msgid "The other profiles"
-msgstr ""
+msgstr "ほかのプロファイル"
 
 #: docs/client-profiles.md
 msgid "The conformance clause of each has the same five points: the specification, the Basic Authentication Suite, the conditions of the profile, one or more of its mandatory test cases, and the Baseline Client. The first, the second and the fifth are [above](1). The conditions of the profile are to be a Baseline Client and what the table says. The library does **all** the mandatory test cases of each, in the three versions."
-msgstr ""
+msgstr "それぞれの適合条項には、同じ 5 つの項目があります。仕様、Basic Authentication Suite、プロファイルの条件、必須のテストケースの 1 つ以上、Baseline Client です。1 つ目、2 つ目、5 つ目は[上記](1)のとおりです。プロファイルの条件は、Baseline Client であることと、表にあるものです。ライブラリは、3 つのバージョンで、それぞれの必須のテストケースの **すべて** を実行します。"
 
 #: docs/client-profiles.md
 msgid "Conditions of its own"
-msgstr ""
+msgstr "独自の条件"
 
 #: docs/client-profiles.md
 msgid "Mandatory test cases"
-msgstr ""
+msgstr "必須のテストケース"
 
 #: docs/client-profiles.md
 msgid "Symmetric Key Lifecycle (107)"
-msgstr ""
+msgstr "Symmetric Key Lifecycle（107）"
 
 #: docs/client-profiles.md
 msgid "none (111)"
-msgstr ""
+msgstr "なし（111）"
 
 #: docs/client-profiles.md
 msgid "Basic Symmetric Key Foundry (81)"
-msgstr ""
+msgstr "Basic Symmetric Key Foundry（81）"
 
 #: docs/client-profiles.md
 msgid "none (71)"
-msgstr ""
+msgstr "なし（71）"
 
 #: docs/client-profiles.md
 msgid "Intermediate Symmetric Key Foundry (82)"
-msgstr ""
+msgstr "Intermediate Symmetric Key Foundry（82）"
 
 #: docs/client-profiles.md
 msgid "none (73)"
-msgstr ""
+msgstr "なし（73）"
 
 #: docs/client-profiles.md
 msgid "Advanced Symmetric Key Foundry (83)"
-msgstr ""
+msgstr "Advanced Symmetric Key Foundry（83）"
 
 #: docs/client-profiles.md
 msgid "none (74)"
-msgstr ""
+msgstr "なし（74）"
 
 #: docs/client-profiles.md
 msgid "Asymmetric Key Lifecycle (40)"
-msgstr ""
+msgstr "Asymmetric Key Lifecycle（40）"
 
 #: docs/client-profiles.md
 msgid "none (35)"
-msgstr ""
+msgstr "なし（35）"
 
 #: docs/client-profiles.md
 msgid "Basic Cryptographic (47)"
-msgstr ""
+msgstr "Basic Cryptographic（47）"
 
 #: docs/client-profiles.md
 msgid "*Encrypt* or *Decrypt* (41:2): both"
-msgstr ""
+msgstr "*Encrypt* または *Decrypt*（41:2）: 両方"
 
 #: docs/client-profiles.md
 msgid "Advanced Cryptographic (48)"
-msgstr ""
+msgstr "Advanced Cryptographic（48）"
 
 #: docs/client-profiles.md
 msgid "One of nine operations (42:2): the cases use *Encrypt*, *Decrypt*, *Hash*, *MAC*, *MAC Verify*, *Sign* and *Signature Verify*"
-msgstr ""
+msgstr "9 つの操作の 1 つ（42:2）: ケースは *Encrypt*、*Decrypt*、*Hash*、*MAC*、*MAC Verify*、*Sign*、*Signature Verify* を使う"
 
 #: docs/client-profiles.md
 msgid "RNG Cryptographic (54)"
-msgstr ""
+msgstr "RNG Cryptographic（54）"
 
 #: docs/client-profiles.md
 msgid "*RNG Retrieve* or *RNG Seed* (43:2): the case uses the first"
-msgstr ""
+msgstr "*RNG Retrieve* または *RNG Seed*（43:2）: ケースは前者を使う"
 
 #: docs/client-profiles.md
 msgid "Opaque Managed Object Store (58)"
-msgstr ""
+msgstr "Opaque Managed Object Store（58）"
 
 #: docs/client-profiles.md
 msgid "none (53)"
-msgstr ""
+msgstr "なし（53）"
 
 #: docs/client-profiles.md
 msgid "Storage Array with Self-Encrypting Drives (68)"
-msgstr ""
+msgstr "Storage Array with Self-Encrypting Drives（68）"
 
 #: docs/client-profiles.md
 msgid "SHOULD NOT repeat in an attribute of a vendor what a standard one says (60:2): the library adds none by itself"
-msgstr ""
+msgstr "標準の属性が示すことを、ベンダーの属性で繰り返すべきではない（SHOULD NOT、60:2）: ライブラリが自分で加えるものはない"
 
 #: docs/client-profiles.md
 msgid "Tape Library (103)"
-msgstr ""
+msgstr "Tape Library（103）"
 
 #: docs/client-profiles.md
 msgid "[Below](1): what the key of each tape has (85)"
-msgstr ""
+msgstr "[下記](1): 各テープの鍵が持つもの（85）"
 
 #: docs/client-profiles.md
 msgid "AES XTS (135)"
-msgstr ""
+msgstr "AES XTS（135）"
 
 #: docs/client-profiles.md
 msgid "none (128)"
-msgstr ""
+msgstr "なし（128）"
 
 #: docs/client-profiles.md
 msgid "Quantum Safe (149)"
-msgstr ""
+msgstr "Quantum Safe（149）"
 
 #: docs/client-profiles.md
 msgid "TLS 1.3 (138:2). In KMIP 3.0 the Quantum Safe Authentication Suite takes the place of the Basic one (149:2)"
-msgstr ""
+msgstr "TLS 1.3（138:2）。KMIP 3.0 では、Basic の代わりに Quantum Safe Authentication Suite を使う（149:2）"
 
 #: docs/client-profiles.md
 msgid "Its clause of conformance, 103, has the five points and two more: the conditions of 5.12.2 (103:4) and those of 5.12.3 (103:5), beside those of 5.12.4 (103:3). What they ask that a Baseline Client does not do:"
-msgstr ""
+msgstr "適合条項 103 には、5 つの項目のほかに 2 つあります。5.12.4 の条件（103:3）に加えて、5.12.2 の条件（103:4）と 5.12.3 の条件（103:5）です。Baseline Client が行わず、それらが求めること:"
 
 #: docs/client-profiles.md
 msgid "The attribute *Alternative Name*, with the type *Uninterpreted Text String*"
-msgstr ""
+msgstr "型 *Uninterpreted Text String* の属性 *Alternative Name*"
 
 #: docs/client-profiles.md
 msgid "It has both."
-msgstr ""
+msgstr "両方があります。"
 
 #: docs/client-profiles.md
 msgid "The barcode of the tape in an *Alternative Name*, from the first use of the key to encrypt, normally when it is created"
-msgstr ""
+msgstr "鍵を最初に暗号化に使うときから、普通は作るときから、*Alternative Name* にテープのバーコードがある"
 
 #: docs/client-profiles.md
 msgid "It makes the attribute, **which the program adds to the *Create* or the *Register***: [the keys of tapes](1)."
-msgstr ""
+msgstr "ライブラリが属性を作り、**プログラムがそれを *Create* または *Register* に加えます**: [テープの鍵](1)。"
 
 #: docs/client-profiles.md
 msgid "[`tape_library_attributes`](1): it is the one of the *Create* of `TL-M-2`"
-msgstr ""
+msgstr "[`tape_library_attributes`](1): `TL-M-2` の *Create* のもの"
 
 #: docs/client-profiles.md
 msgid "SHALL NOT locate the key by the *Alternative Name*"
-msgstr ""
+msgstr "*Alternative Name* で鍵を探してはならない（SHALL NOT）"
 
 #: docs/client-profiles.md
 msgid "The attributes to locate a key do not have it."
-msgstr ""
+msgstr "鍵を探すための属性に、それは入っていません。"
 
 #: docs/client-profiles.md
 msgid "[`tape_library_attributes`](1): they are the ones of the *Locate* of `TL-M-3`, but for its *Object Type*"
-msgstr ""
+msgstr "[`tape_library_attributes`](1): *Object Type* を除き、`TL-M-3` の *Locate* のもの"
 
 #: docs/client-profiles.md
 msgid "SHOULD support *Application Specific Information* with the *Application Data* made from the KAD of the tape"
-msgstr ""
+msgstr "テープの KAD から作った *Application Data* を持つ *Application Specific Information* に対応すべき（SHOULD）"
 
 #: docs/client-profiles.md
 msgid "It makes it, with the algorithm, the five namespaces and the limits of the profile."
-msgstr ""
+msgstr "プロファイルのアルゴリズム、5 つの名前空間、制限を使って、それを作ります。"
 
 #: docs/client-profiles.md
 msgid "Each identifier is unique in its namespace"
-msgstr ""
+msgstr "各識別子は、その名前空間の中で一意である"
 
 #: docs/client-profiles.md
 msgid "**For the program**, which chooses the KAD."
-msgstr ""
+msgstr "KAD を選ぶ **プログラムの責任** です。"
 
 #: docs/client-profiles.md
 msgid "SHOULD NOT repeat in an attribute of a vendor what a standard one says; MAY have `x-Barcode`"
-msgstr ""
+msgstr "標準の属性が示すことを、ベンダーの属性で繰り返すべきではない（SHOULD NOT）。`x-Barcode` はあってもよい（MAY）"
 
 #: docs/client-profiles.md
 msgid "It adds none."
-msgstr ""
+msgstr "何も加えません。"
 
 #: docs/client-profiles.md
 msgid "The last two tests are [common tests](1): the other seven languages have the same, with the same data."
-msgstr ""
+msgstr "最後の 2 つのテストは[共通のテスト](1)です。ほかの 7 つの言語にも、同じデータを使う同じものがあります。"
 
 #: docs/client-profiles.md
 msgid "What is not claimed"
-msgstr ""
+msgstr "主張しないもの"
 
 #: docs/client-profiles.md
 msgid "**PKCS#11 Client.** It asks that the parameters of each function be encoded as its section *PKCS#11 Encoding* (5.18.1) says. The library carries those bytes, but the program makes them: the claim is the program's to make. The client does its only case, `PKCS11-M-1` ([`pkcs11`](1))."
-msgstr ""
+msgstr "**PKCS#11 Client。** 各関数のパラメーターを、*PKCS#11 Encoding* の節（5.18.1）のとおりにエンコードすることを求めます。ライブラリはそのバイト列を運びますが、作るのはプログラムです。主張できるのは、プログラムのほうです。クライアントは、唯一のケース `PKCS11-M-1` を実行します（[`pkcs11`](1)）。"
 
 #: docs/client-profiles.md
 msgid "**Any server profile.** The library is a client."
-msgstr ""
+msgstr "**サーバーのプロファイル。** ライブラリはクライアントです。"
 
 #: docs/client-profiles.md
 msgid "**The optional test cases** (`SKLC-O-1`, `AKLC-O-1`): no clause asks a client for them."
-msgstr ""
+msgstr "**任意のテストケース**（`SKLC-O-1`、`AKLC-O-1`）: クライアントにそれらを求める条項はありません。"
 
 #: docs/client-profiles.md
 msgid "**That a server passes.** The tests use a double that answers what the case says. What real servers do with the cases is in [the OASIS case player](1)."
-msgstr ""
+msgstr "**サーバーが合格すること。** テストは、ケースのとおりに応答する代役を使います。実際のサーバーがケースに対して何をするかは、[OASIS のケースのプレーヤー](1)にあります。"
 
 #: docs/client-profiles.md
 msgid "**Anything about FIPS 140.** The Foundry profiles have it in their name; it is about the algorithms of the keys, not about a validated module ([FIPS 140](1))."
-msgstr ""
+msgstr "**FIPS 140 についてのすべて。** Foundry プロファイルの名前に入っていますが、それは鍵のアルゴリズムについてのもので、検証済みのモジュールについてのものではありません（[FIPS 140](1)）。"
 
 #: docs/client-profiles.md
 msgid "How a client says its profiles"
-msgstr ""
+msgstr "クライアントがプロファイルを示す方法"
 
 #: docs/client-profiles.md
 msgid "The standard has one place: the answer to a *Query* that **the server** sends to the client, with the function *Query Profiles*. The client answers with *Profile Information*, once for each profile. *Profile Name* has a value for each client profile, such as *Baseline Client*."
-msgstr ""
+msgstr "標準で示せる場所は 1 つです。機能 *Query Profiles* を指定して **サーバー** がクライアントに送る *Query* への、レスポンスです。クライアントは、プロファイルごとに 1 つの *Profile Information* で応答します。*Profile Name* には、*Baseline Client* のように、クライアントプロファイルごとの値があります。"
 
 #: docs/client-profiles.md
 msgid "A client has no place to say it in a request of its own: the *Profile Information* that a client receives says the profiles of the server."
-msgstr ""
+msgstr "クライアントが、自身のリクエストでそれを示す場所はありません。クライアントが受け取る *Profile Information* は、サーバーのプロファイルを示します。"
 
 #: docs/client-profiles.md
 msgid "By itself the library says none, because it depends on the settings and on the program. A program says them in its answer to that *Query*, in the eight languages: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). In Rust, shown by [`a_client_says_its_profiles_when_the_server_asks`](9):"
-msgstr ""
+msgstr "設定とプログラムによって変わるので、ライブラリが自分でプロファイルを示すことはありません。プログラムは、8 つの言語で、その *Query* へのレスポンスで示します: [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。Rust では、[`a_client_says_its_profiles_when_the_server_asks`](9) が示しています。"
 
 #: docs/client-profiles.md
 msgid "`crates/kmipkit-oasis-player/tests/client_profiles.rs` takes each request of each mandatory case, reads it into the typed request of its operation and sends it with the client, over TLS with the settings above. The message the client writes must be the one of the case. Two things may differ: the value of *Unique Batch Item ID*, which section 4.1.2 leaves to the client, and a *Batch Order Option* of true, which the client leaves out. The other end answers what the case says, and the client must read that answer."
-msgstr ""
+msgstr "`crates/kmipkit-oasis-player/tests/client_profiles.rs` は、必須の各ケースの各リクエストを、その操作の型付きのリクエストに読み込み、上の設定の TLS を使って、クライアントで送信します。クライアントが書くメッセージは、ケースのものと同じでなければなりません。異なってよいものは 2 つです。4.1.2 節がクライアントに任せている *Unique Batch Item ID* の値と、クライアントが省く、値が true の *Batch Order Option* です。相手はケースのとおりに応答し、クライアントは、そのレスポンスを読み取らなければなりません。"
 
 #: docs/client-profiles.md
 msgid "`cargo xtask check` fails if this page names a test or a test case that does not exist, or if the table of the README is not the one of this page."
-msgstr ""
+msgstr "このページが、存在しないテストまたはテストケースを挙げているか、README の表がこのページのものと異なる場合、`cargo xtask check` が失敗します。"
 
 #: verifications/README.md
 msgid "Verifications"
-msgstr ""
+msgstr "検証"
 
 #: verifications/README.md
 msgid "Programs that verify what a KMIP server does: they try everything KMIP defines against it, check by check, and write what they found as a document. With [`--suite`](1), also what KMIPKit does with it. The same checks for every server, so that the documents can be compared."
-msgstr ""
+msgstr "KMIP サーバーが何をするかを検証するプログラムです。KMIP が定めるすべてを、サーバーに対して検査ごとに試し、見つけたことを文書にします。[`--suite`](1) を指定すると、KMIPKit がサーバーを使って行うことも試します。文書を比較できるように、検査はすべてのサーバーで同じです。"
 
 #: verifications/README.md
 msgid "Use one before you depend on a server: to know which operations, object types, algorithms and attributes it really has, in which KMIP versions and encodings, and where it departs from the standard. A report looks like [the one of Cosmian KMS 5.31.0](1)."
-msgstr ""
+msgstr "サーバーに依存する前に使ってください。どの操作、オブジェクトの種類、アルゴリズム、属性を、どの KMIP バージョンとエンコーディングで実際に持っているか、どこで標準から外れるかが分かります。レポートは、[Cosmian KMS 5.31.0 のもの](1)のようになります。"
 
 #: verifications/README.md
 msgid "`kmipkit-verify`, built on the Rust library ([`rust/README.md`](1))."
-msgstr ""
+msgstr "Rust のライブラリを使った `kmipkit-verify`（[`rust/README.md`](1)）。"
 
 #: verifications/README.md
 msgid "`kmipkit-verify-c`, built on the C ABI ([`c/README.md`](1)): the same checks, options and report."
-msgstr ""
+msgstr "C ABI を使った `kmipkit-verify-c`（[`c/README.md`](1)）。検査、オプション、レポートは同じです。"
 
 #: verifications/README.md
 msgid "`kmipkit-verify-java`, built on the Java binding ([`java/README.md`](1))."
-msgstr ""
+msgstr "Java バインディングを使った `kmipkit-verify-java`（[`java/README.md`](1)）。"
 
 #: verifications/README.md
 msgid "`KmipKit.Verify`, built on the C# binding ([`csharp/README.md`](1))."
-msgstr ""
+msgstr "C# バインディングを使った `KmipKit.Verify`（[`csharp/README.md`](1)）。"
 
 #: verifications/README.md
 msgid "`kmipkit-verify-cpp`, built on the C++20 binding ([`cpp/README.md`](1)). It compiles the files of `c/` that make no request."
-msgstr ""
+msgstr "C++20 バインディングを使った `kmipkit-verify-cpp`（[`cpp/README.md`](1)）。`c/` の、リクエストを作らないファイルもコンパイルします。"
 
 #: verifications/README.md
 msgid "`kmipkit-verify-python`, built on the Python binding ([`python/README.md`](1))."
-msgstr ""
+msgstr "Python バインディングを使った `kmipkit-verify-python`（[`python/README.md`](1)）。"
 
 #: verifications/README.md
 msgid "`kmipkit-verify-go`, built on the Go binding ([`go/README.md`](1))."
-msgstr ""
+msgstr "Go バインディングを使った `kmipkit-verify-go`（[`go/README.md`](1)）。"
 
 #: verifications/README.md
 msgid "`kmipkit-verify-node`, built on the Node.js binding ([`node/README.md`](1))."
-msgstr ""
+msgstr "Node.js バインディングを使った `kmipkit-verify-node`（[`node/README.md`](1)）。"
 
 #: verifications/README.md
 msgid "What each server's documentation says it supports, as data, to compare with what is measured. Shared by every language."
-msgstr ""
+msgstr "各サーバーのドキュメントが対応していると述べているものを、測定結果と比較するためにデータにしたもの。すべての言語が共有します。"
 
 #: verifications/README.md
 msgid "One project per language: when the library exists in another one, its verification goes in a folder next to `rust/`, with the same checks, the same options and the same report. Two reports of the same server made with two languages must say the same: a difference is a defect of one of the libraries, or something one of them cannot do."
-msgstr ""
+msgstr "言語ごとに 1 つのプロジェクトです。ライブラリが別の言語でできると、その検証は `rust/` の隣のフォルダーに入り、検査、オプション、レポートは同じです。2 つの言語で作った同じサーバーの 2 つのレポートは、同じことを示さなければなりません。違いは、どちらかのライブラリの不具合か、どちらかにできないことです。"
 
 #: verifications/README.md
 msgid "What has passed so far, check by check, in which language and against which server, is in [one table](1)."
-msgstr ""
+msgstr "これまでに何が、どの言語で、どのサーバーに対して合格したかは、検査ごとに [1 つの表](1)にあります。"
 
 #: verifications/README.md
 msgid "One language is enough to know a server. There are two ways, and the report is the same:"
-msgstr ""
+msgstr "サーバーを知るには、1 つの言語で十分です。方法は 2 つあり、レポートは同じです。"
 
 #: verifications/README.md
 msgid "For whom"
-msgstr ""
+msgstr "誰のためのものか"
 
 #: verifications/README.md
 msgid "[The published packages](1)"
-msgstr ""
+msgstr "[公開されたパッケージ](1)"
 
 #: verifications/README.md
 msgid "The library as the registries serve it"
-msgstr ""
+msgstr "レジストリが提供しているままのライブラリ"
 
 #: verifications/README.md
 msgid "Who has a server to try. Only the program of Rust needs Rust"
-msgstr ""
+msgstr "試すサーバーを持つ人。Rust が必要なのは、Rust のプログラムだけ"
 
 #: verifications/README.md
 msgid "[The sources](1)"
-msgstr ""
+msgstr "[ソース](1)"
 
 #: verifications/README.md
 msgid "The library built from this repository"
-msgstr ""
+msgstr "このリポジトリからビルドしたライブラリ"
 
 #: verifications/README.md
 msgid "Who changes KMIPKit, or needs a function that is not published yet"
-msgstr ""
+msgstr "KMIPKit を変更する人、またはまだ公開されていない関数を必要とする人"
 
 #: verifications/README.md
 msgid "With the published packages"
-msgstr ""
+msgstr "公開されたパッケージを使う"
 
 #: verifications/README.md
 msgid "Take the programs of a release, and give them the packages of that release. A program uses the functions of its own version of the library: one of another version may not build ([decision 0083](1))."
-msgstr ""
+msgstr "あるリリースのプログラムを取り、そのリリースのパッケージを使ってください。プログラムは、自身のバージョンのライブラリの関数を使います。別のバージョンでは、ビルドできないことがあります（[決定 0083](1)）。"
 
 #: verifications/README.md
 msgid "`$V` is also the version of each package, unless the table *Packages* of [its release](1) says another one. Then, in one language, from that folder. The options are [below](2); here `OPTIONS` stands for them, and the least are `--host kms.example.com --ca ca.pem --cert client-cert.pem --key client-key.pem`."
-msgstr ""
+msgstr "`$V` は、[そのリリース](1)の表 *Packages* に別のものがない限り、各パッケージのバージョンでもあります。次に、そのフォルダーから、1 つの言語で実行します。オプションは[下記](2)にあります。ここでは `OPTIONS` がその代わりで、最低限は `--host kms.example.com --ca ca.pem --cert client-cert.pem --key client-key.pem` です。"
 
 #: verifications/README.md
 msgid "**Rust**, with [Rust](1) and OpenSSL 3 with its headers:"
-msgstr ""
+msgstr "**Rust**。[Rust](1) と、ヘッダー付きの OpenSSL 3 を使います。"
 
 #: verifications/README.md
 msgid "**C**, with `make`, a C compiler and OpenSSL 3 with its headers. The archives are for each platform ([which](1), and [how to check them](2)):"
-msgstr ""
+msgstr "**C**。`make`、C コンパイラー、ヘッダー付きの OpenSSL 3 を使います。アーカイブはプラットフォームごとのものです（[どれか](1)、[確認方法](2)）。"
 
 #: verifications/README.md
 msgid "**Java**, with JDK 22 or later and Maven. The version is in its `pom.xml`:"
-msgstr ""
+msgstr "**Java**。JDK 22 以降と Maven を使います。バージョンは `pom.xml` にあります。"
 
 #: verifications/README.md
 msgid "**C#**, with the .NET 8 SDK:"
-msgstr ""
+msgstr "**C#**。.NET 8 SDK を使います。"
 
 #: verifications/README.md
 msgid "**C++**, with CMake, a C++20 compiler with `std::format` and OpenSSL 3 with its headers. The binding is published as sources, which are those of this folder; CMake downloads the C libraries:"
-msgstr ""
+msgstr "**C++**。CMake、`std::format` のある C++20 コンパイラー、ヘッダー付きの OpenSSL 3 を使います。バインディングはソースとして公開され、それはこのフォルダーのものです。C ライブラリは CMake がダウンロードします。"
 
 #: verifications/README.md
 msgid "**Python**, 3.10 or later:"
-msgstr ""
+msgstr "**Python**。3.10 以降です。"
 
 #: verifications/README.md
 msgid "**Go**, 1.24 or later, with a C compiler, `pkg-config` and OpenSSL 3 with its headers. A command of the module downloads the C libraries, which a Go module cannot carry:"
-msgstr ""
+msgstr "**Go**。1.24 以降で、C コンパイラー、`pkg-config`、ヘッダー付きの OpenSSL 3 を使います。Go モジュールに入れられない C ライブラリは、モジュールのコマンドがダウンロードします。"
 
 #: verifications/README.md
 msgid "**Node.js**, 22.18 or later:"
-msgstr ""
+msgstr "**Node.js**。22.18 以降です。"
 
 #: verifications/README.md
 msgid "With the sources"
-msgstr ""
+msgstr "ソースを使う"
 
 #: verifications/README.md
 msgid "The same in C, with the same options:"
-msgstr ""
+msgstr "C での同じもの。オプションも同じです。"
 
 #: verifications/README.md
 msgid "In Java, C#, C++, Python, Go and Node.js the options are the same too; the README of each says how it is built and run. For a server nobody has tried yet, start with [adding-a-server.md](1)."
-msgstr ""
+msgstr "Java、C#、C++、Python、Go、Node.js でも、オプションは同じです。ビルドと実行の方法は、それぞれの README にあります。まだ誰も試したことのないサーバーでは、[adding-a-server.md](1) から始めてください。"
 
 #: verifications/README.md
 msgid "With only the server and who the client is, it verifies every KMIP version the server offers (of 2.0, 2.1 and 3.0) over TTLV on TLS, port 5696, and writes `<server name and version>-results.md` in the current directory. The options, which `--help` lists:"
-msgstr ""
+msgstr "サーバーと、クライアントが誰かだけを指定すると、サーバーが提供するすべての KMIP バージョン（2.0、2.1、3.0 のうち）を、TLS での TTLV、ポート 5696 で検証し、現在のディレクトリに `<server name and version>-results.md` を書きます。`--help` が一覧にするオプションは、次のとおりです。"
 
 #: verifications/README.md
 msgid "[The suites](1) to run, separated by commas; `suite:part` runs a part. Default: `kmip`, and `vendor` too with `--vendor`."
-msgstr ""
+msgstr "実行する[スイート](1)をコンマで区切ったもの。`suite:part` は一部だけを実行します。デフォルト: `kmip`。`--vendor` を指定した場合は `vendor` も。"
 
 #: verifications/README.md
 msgid "What each suite tries, its parts, what it needs of the server and its own options. Nothing is sent."
-msgstr ""
+msgstr "各スイートが試すもの、その部分、サーバーに必要なもの、独自のオプション。何も送信しません。"
 
 #: verifications/README.md
 msgid "`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separated by commas. Every check runs once over each. Default: `ttlv-tls`."
-msgstr ""
+msgstr "`ttlv-tls`、`ttlv-https`、`json-https`、`xml-https` をコンマで区切ったもの。すべての検査を、それぞれで 1 回ずつ実行します。デフォルト: `ttlv-tls`。"
 
 #: verifications/README.md
 msgid "`2.0`, `2.1`, `3.0`. Default: those of them the server lists in *Discover Versions*."
-msgstr ""
+msgstr "`2.0`、`2.1`、`3.0`。デフォルト: そのうち、サーバーが *Discover Versions* で一覧にするもの。"
 
 #: verifications/README.md
 msgid "Default: 5696, 5696 too and `/kmip`: many servers have HTTPS on a port of its own."
-msgstr ""
+msgstr "デフォルト: 5696、同じく 5696、`/kmip`。多くのサーバーでは、HTTPS は独自のポートにあります。"
 
 #: verifications/README.md
 msgid "An IPv6 address of the server, for the IPv6 check. Default: one `--host` has (it is one, or its name has one); with none, that check is not tried."
-msgstr ""
+msgstr "IPv6 の検査に使う、サーバーの IPv6 アドレス。デフォルト: `--host` が持つもの（それ自体、またはその名前が持つアドレス）。なければ、その検査は試しません。"
 
 #: verifications/README.md
 msgid "`persistent` (one connection kept open, the default) or `per-request` (a new connection for each request, for a server that closes it after each answer)."
-msgstr ""
+msgstr "`persistent`（1 つの接続を開いたままにする。デフォルト）、または `per-request`（リクエストごとに新しい接続。レスポンスごとに接続を閉じるサーバー向け）。"
 
 #: verifications/README.md
 msgid "How long to wait for the server in each read and write. Default: 30."
-msgstr ""
+msgstr "それぞれの読み取りと書き込みで、サーバーを待つ時間。デフォルト: 30。"
 
 #: verifications/README.md
 msgid "The product, if KMIPKit has its tables (`cosmian`). Its own items are written by name in the flexible way, and the suite `vendor`, what it adds to KMIP, runs too."
-msgstr ""
+msgstr "KMIPKit にテーブルがある場合の製品（`cosmian`）。柔軟な方法で、その独自のものを名前で書き、それが KMIP に加えるものであるスイート `vendor` も実行します。"
 
 #: verifications/README.md
 msgid "Only in Rust. A folder with [cases of your own](1), requests and right answers in files, of the suite `vendor`."
-msgstr ""
+msgstr "Rust だけ。スイート `vendor` で使う、リクエストと正しいレスポンスをファイルにした[自分のケース](1)のフォルダー。"
 
 #: verifications/README.md
 msgid "A server profile, as [`kmipkit-probe`](1) writes it: the flexible way is then its settings."
-msgstr ""
+msgstr "[`kmipkit-probe`](1) が書いたサーバープロファイル。柔軟な方法は、その設定になります。"
 
 #: verifications/README.md
 msgid "What the server's documentation says, to compare with what is measured."
-msgstr ""
+msgstr "測定結果と比較する、サーバーのドキュメントが述べていること。"
 
 #: verifications/README.md
 msgid "The name of the report and where it is written."
-msgstr ""
+msgstr "レポートの名前と、書く場所。"
 
 #: verifications/README.md
 msgid "Also try what [changes the whole server](1) for a moment: *Set Constraints* and *Set Defaults*."
-msgstr ""
+msgstr "[サーバー全体を一時的に変更する](1)ものも試します: *Set Constraints* と *Set Defaults*。"
 
 #: verifications/README.md
 msgid "Only the checks of the rows whose name contains the text; no report is written. A check that is the evidence for other rows too is counted in them, and one that belongs to another row is not run though it is evidence for this one."
-msgstr ""
+msgstr "名前にそのテキストを含む行の検査だけ。レポートは書きません。ほかの行の根拠でもある検査は、それらでも数えます。別の行に属する検査は、この行の根拠であっても実行しません。"
 
 #: verifications/README.md
 msgid "Print the checks that pass too."
-msgstr ""
+msgstr "合格した検査も表示します。"
 
 #: verifications/README.md
 msgid "Every option can be given in the environment instead: `--tls-port` is `KMIPKIT_INTEROP_TLS_PORT`. That is the place for a password. A switch (`--insecure`, `--verbose`, `--help`) is there `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`; with anything else the program stops before it does anything (`check-options.sh` holds it in every language)."
-msgstr ""
+msgstr "すべてのオプションは、代わりに環境変数で指定できます。`--tls-port` は `KMIPKIT_INTEROP_TLS_PORT` です。パスワードはそこで指定してください。スイッチ（`--insecure`、`--verbose`、`--help`）は、`1`、`true`、`yes`、`on`、または `0`、`false`、`no`、`off` とします。ほかの値では、プログラムは何もしないうちに止まります（すべての言語で `check-options.sh` が確かめています）。"
 
 #: verifications/README.md
 msgid "The program ends with 0 when the verification was done, whatever the server supports, and with 1 when it could not be done (the server cannot be reached, an option is wrong) or it left objects on the server."
-msgstr ""
+msgstr "サーバーが何に対応していても、検証を行えれば、プログラムは 0 で終わります。行えなかった場合（サーバーに到達できない、オプションが誤っている）と、サーバーにオブジェクトを残した場合は、1 で終わります。"
 
 #: verifications/README.md
 msgid "The options of a suite are [below](1), and one of a suite that was not asked for is an error, before anything is sent."
-msgstr ""
+msgstr "スイートのオプションは[下記](1)にあります。求めていないスイートのオプションは、何も送信しないうちにエラーになります。"
 
 #: verifications/README.md
 msgid "The suites"
-msgstr ""
+msgstr "スイート"
 
 #: verifications/README.md
 msgid "What it tries"
-msgstr ""
+msgstr "試すもの"
 
 #: verifications/README.md
 msgid "Its options"
-msgstr ""
+msgstr "オプション"
 
 #: verifications/README.md
 msgid "What KMIP defines, whatever the server is"
-msgstr ""
+msgstr "どのサーバーでも、KMIP が定めるもの"
 
 #: verifications/README.md
 msgid "What of it resists a quantum computer. Its rows are of other suites: they run once and count in both"
-msgstr ""
+msgstr "そのうち、量子コンピューターに耐えるもの。行はほかのスイートのもので、1 回だけ実行し、両方で数える"
 
 #: verifications/README.md
 msgid "[Data that the program encrypts](1) with keys that a key of the KMS protects"
-msgstr ""
+msgstr "KMS の鍵が保護する鍵で[プログラムが暗号化するデータ](1)"
 
 #: verifications/README.md
 msgid "[Signing with a key that does not leave the KMS](1)"
-msgstr ""
+msgstr "[KMS から出ない鍵による署名](1)"
 
 #: verifications/README.md
 msgid "[Taking keys to a cloud, or to another server](1)"
-msgstr ""
+msgstr "[クラウド、または別のサーバーへの鍵の持ち込み](1)"
 
 #: verifications/README.md
 msgid "`--cloud-key`, `--to-host` and the rest of `--to-`"
-msgstr ""
+msgstr "`--cloud-key`、`--to-host` と、残りの `--to-`"
 
 #: verifications/README.md
 msgid "What the library does between the program and the server: pools, retries, what is cancelled, errors"
-msgstr ""
+msgstr "プログラムとサーバーの間でライブラリが行うこと: プール、再試行、取り消されるもの、エラー"
 
 #: verifications/README.md
 msgid "What one product adds to KMIP"
-msgstr ""
+msgstr "1 つの製品が KMIP に加えるもの"
 
 #: verifications/README.md
 msgid "`--vendor-cases`, only in Rust"
-msgstr ""
+msgstr "`--vendor-cases`、Rust だけ"
 
 #: verifications/README.md
 msgid "[The test cases of OASIS](1). Only in Rust"
-msgstr ""
+msgstr "[OASIS のテストケース](1)。Rust だけ"
 
 #: verifications/README.md
 msgid "[What a server must refuse](1). Only in Rust"
-msgstr ""
+msgstr "[サーバーが拒否しなければならないもの](1)。Rust だけ"
 
 #: verifications/README.md
 msgid "[How many operations a second](1). Only in Rust"
-msgstr ""
+msgstr "[毎秒の操作数](1)。Rust だけ"
 
 #: verifications/README.md
 msgid "[The programs of KMIPKit](1). Only in Rust"
-msgstr ""
+msgstr "[KMIPKit のプログラム](1)。Rust だけ"
 
 #: verifications/README.md
 msgid "`--suite all` is every one but `load`, which has to be named; `vendor` is in it only with `--vendor`. Each suite has its own result, and they are not added. Why it is so: [decision 0082](1). Which one to choose, for the maker of a KMS: [Trying your KMS](2)."
-msgstr ""
+msgstr "`--suite all` は、名前で指定しなければならない `load` を除くすべてです。`vendor` は、`--vendor` を指定した場合だけ含まれます。各スイートには独自の結果があり、合算しません。その理由は、[決定 0082](1) にあります。KMS を作っている人がどれを選ぶべきかは、[自分の KMS を試す](2)にあります。"
 
 #: verifications/README.md
 msgid "[`suites.txt`](1) has the parts of each one and what it needs of the server; it is what `--list-suites` prints. A check that needs an option or an operation that is not there is *not run*, which is no failure."
-msgstr ""
+msgstr "[`suites.txt`](1) に、それぞれの部分と、サーバーに必要なものがあります。`--list-suites` が表示するものです。必要なオプションまたは操作がない検査は *not run* で、失敗ではありません。"
 
 #: verifications/README.md
 msgid "Suites"
-msgstr ""
+msgstr "スイート"
 
 #: verifications/README.md
 msgid "All, with those that measure the server or a program made in Rust: `oasis`, `security`, `load` and `tools` ([`suites-rust.txt`](1))"
-msgstr ""
+msgstr "すべて。サーバーまたはプログラムを測定する、Rust で作ったものを含む: `oasis`、`security`、`load`、`tools`（[`suites-rust.txt`](1)）"
 
 #: verifications/README.md
 msgid "C, C++, C#, Go, Java, Node.js, Python"
-msgstr ""
+msgstr "C、C++、C#、Go、Java、Node.js、Python"
 
 #: verifications/README.md
 msgid "`kmip`, `post-quantum`, `agility`, `data`, `signing`, `transfer`, `client` and `vendor`. Asked for one of the four of Rust, they end with 1 and say so"
-msgstr ""
+msgstr "`kmip`、`post-quantum`、`agility`、`data`、`signing`、`transfer`、`client`、`vendor`。Rust の 4 つのどれかを求めると、そのことを示して 1 で終わる"
 
 #: verifications/README.md
 msgid "They have the same rows, and say the same of a server. These are the exceptions; a language that is not named does as Rust:"
-msgstr ""
+msgstr "行は同じで、サーバーについて同じことを示します。例外は次のとおりです。名前のない言語は、Rust と同じです。"
 
 #: verifications/README.md
 msgid "Row"
-msgstr ""
+msgstr "行"
 
 #: verifications/README.md
 msgid "In the others"
-msgstr ""
+msgstr "ほかの言語では"
 
 #: verifications/README.md
 msgid "*Those of the product* and *Those of --vendor-cases* (`vendor:cases`)"
-msgstr ""
+msgstr "*Those of the product* と *Those of --vendor-cases*（`vendor:cases`）"
 
 #: verifications/README.md
 msgid "**The seven**: not run, only the program in Rust plays files"
-msgstr ""
+msgstr "**7 つの言語**: not run。ファイルを再生するのは Rust のプログラムだけ"
 
 #: verifications/README.md
 msgid "*Error: what was closed*"
-msgstr ""
+msgstr "*Error: what was closed*"
 
 #: verifications/README.md
 msgid "Not run: using what is closed does not compile"
-msgstr ""
+msgstr "not run: 閉じたものを使うコードはコンパイルできない"
 
 #: verifications/README.md
 msgid "**C**: not run, what was freed is not to be used. **The other six**: run"
-msgstr ""
+msgstr "**C**: not run。解放したものを使ってはならない。**ほかの 6 つ**: 実行する"
 
 #: verifications/README.md
 msgid "*Envelope: a writer that takes a part each time*"
-msgstr ""
+msgstr "*Envelope: a writer that takes a part each time*"
 
 #: verifications/README.md
 msgid "The rest is written"
-msgstr ""
+msgstr "残りが書かれる"
 
 #: verifications/README.md
 msgid "**C, C#, Java, Node.js**: not run, a writer takes all or fails. **C++, Go**: a writer that takes less than it is given has failed, and the check is that the error says so"
-msgstr ""
+msgstr "**C、C#、Java、Node.js**: not run。ライターはすべてを受け取るか、失敗する。**C++、Go**: 渡されたものより少なく受け取るライターは失敗とみなし、エラーがそれを示すかを検査する"
 
 #: verifications/README.md
 msgid "*Platform key: a TLS server*"
-msgstr ""
+msgstr "*Platform key: a TLS server*"
 
 #: verifications/README.md
 msgid "**C, C++, Node.js, Python**: run with `--pkcs11-module`, through the PKCS#11 module. **C#**: not run, `SslStream` takes no such key in .NET 8"
-msgstr ""
+msgstr "**C、C++、Node.js、Python**: `--pkcs11-module` を指定すると、PKCS#11 モジュールを通して実行する。**C#**: not run。.NET 8 の `SslStream` は、そのような鍵を受け取らない"
 
 #: verifications/README.md
 msgid "*Platform key: a certificate request*"
-msgstr ""
+msgstr "*Platform key: a certificate request*"
 
 #: verifications/README.md
 msgid "The request is read, and its signature verified"
-msgstr ""
+msgstr "要求を読み取り、その署名を検証する"
 
 #: verifications/README.md
 msgid "**Node.js**: only its signature is verified, since `node:crypto` reads no request"
-msgstr ""
+msgstr "**Node.js**: `node:crypto` は要求を読み取らないので、署名だけを検証する"
 
 #: verifications/README.md
 msgid "The columns of a database (`data:field-encryption`)"
-msgstr ""
+msgstr "データベースの列（`data:field-encryption`）"
 
 #: verifications/README.md
 msgid "The envelope, with the column as its context"
-msgstr ""
+msgstr "列をコンテキストとするエンベロープ"
 
 #: verifications/README.md
 msgid "**Go**: the package `sqlfield`; a moved value is written again under the new key"
-msgstr ""
+msgstr "**Go**: パッケージ `sqlfield`。移した値は、新しい鍵の下でもう一度書く"
 
 #: verifications/README.md
 msgid "The eight at once"
-msgstr ""
+msgstr "8 つを一度に"
 
 #: verifications/README.md
 msgid "Builds the C libraries and the eight programs, runs them one after another with the options given, and compares what they say check by check. The reports go to `target/verify/<language>/` (or `--output DIR`), next to `comparison.md`. It ends with an error if one cannot be built, does not end well, runs no check (an `--only` that matches no row), or says something else than another of a check that both ran. A check that a language does not have, or did not run, is no difference: `comparison.md` names the languages that ran it."
-msgstr ""
+msgstr "C ライブラリと 8 つのプログラムをビルドし、指定したオプションで順に実行し、それぞれの結果を検査ごとに比較します。レポートは、`comparison.md` とともに `target/verify/<language>/`（または `--output DIR`）に入ります。どれかをビルドできない、正常に終わらない、検査を 1 つも実行しない（どの行にも一致しない `--only`）、または両方が実行した検査について別のものと異なることを示す場合、エラーで終わります。ある言語にない検査や、実行しなかった検査は、違いとみなしません。`comparison.md` が、それを実行した言語の名前を示します。"
 
 #: verifications/README.md
 msgid "Everything is built each time: a program left from before a change would measure another thing and nothing would say it. They never run at the same time, because some checks change what the whole server does for a moment."
-msgstr ""
+msgstr "すべてを毎回ビルドします。変更前から残っているプログラムは別のものを測定してしまい、それを示すものは何もないためです。同時に実行することは決してありません。一部の検査は、サーバー全体の動作を一時的に変えるためです。"
 
 #: verifications/README.md
 msgid "Says another"
-msgstr ""
+msgstr "別のものを指定する変数"
 
 #: verifications/README.md
 msgid "Rust, and the C libraries"
-msgstr ""
+msgstr "Rust と C ライブラリ"
 
 #: verifications/README.md
 msgid "`cargo`, OpenSSL with its headers"
-msgstr ""
+msgstr "`cargo`、ヘッダー付きの OpenSSL"
 
 #: verifications/README.md
 msgid "`make`, a C compiler, OpenSSL with its headers"
-msgstr ""
+msgstr "`make`、C コンパイラー、ヘッダー付きの OpenSSL"
 
 #: verifications/README.md
 msgid "JDK 22 or later and Maven"
-msgstr ""
+msgstr "JDK 22 以降と Maven"
 
 #: verifications/README.md
 msgid ".NET 8 SDK"
-msgstr ""
+msgstr ".NET 8 SDK"
 
 #: verifications/README.md
 msgid "`cmake`, a C++20 compiler with `std::format` (CI builds it with the GCC of `ubuntu-latest`), OpenSSL with its headers"
-msgstr ""
+msgstr "`cmake`、`std::format` のある C++20 コンパイラー（CI は `ubuntu-latest` の GCC でビルドする）、ヘッダー付きの OpenSSL"
 
 #: verifications/README.md
 msgid "`CMAKE`, `CXX`, and `CMAKE_BUILD_PARALLEL_LEVEL`, how many files at once: without it, all that the machine can"
-msgstr ""
+msgstr "`CMAKE`、`CXX` と、同時にコンパイルするファイル数の `CMAKE_BUILD_PARALLEL_LEVEL`。未指定なら、マシンで可能なかぎり多く"
 
 #: verifications/README.md
 msgid "`verifications/python/.venv`, [installed once](1)"
-msgstr ""
+msgstr "[1 回だけインストールする](1) `verifications/python/.venv`"
 
 #: verifications/README.md
 msgid "`go`, `pkg-config`, a C compiler"
-msgstr ""
+msgstr "`go`、`pkg-config`、C コンパイラー"
 
 #: verifications/README.md
 msgid "Node.js 22.18 or later with npm, a C compiler"
-msgstr ""
+msgstr "npm 付きの Node.js 22.18 以降、C コンパイラー"
 
 #: verifications/README.md
 msgid "`--languages rust,c` runs only those, and `--build-only` only builds."
-msgstr ""
+msgstr "`--languages rust,c` はそれらだけを実行し、`--build-only` はビルドだけを行います。"
 
 #: verifications/README.md
 msgid "With `--keep`, and `--name` with the product and its version (`cosmian-kms-5.31.0`), what passed is added to [the table of what has passed against a real server](1), in [`results/`](2). Only for the servers that have [their page](3)."
-msgstr ""
+msgstr "`--keep` と、製品とそのバージョンを示す `--name`（`cosmian-kms-5.31.0`）を指定すると、合格したものを、[`results/`](2) にある[実際のサーバーに対して合格したものの表](1)に追加します。[ページ](3)のあるサーバーだけのものです。"
 
 #: verifications/README.md
 msgid "The eight with the published packages"
-msgstr ""
+msgstr "公開されたパッケージで 8 つを一度に"
 
 #: verifications/README.md
 msgid "The same, with what the registries serve: crates.io, Maven Central, NuGet, PyPI, npm, the Go proxy and the releases of GitHub. It is the proof that a release works, and it does by itself what is [above](1)."
-msgstr ""
+msgstr "レジストリが提供しているもの（crates.io、Maven Central、NuGet、PyPI、npm、Go プロキシ、GitHub のリリース）で、同じことを行います。リリースが機能することの証明で、[上記](1)のことを自動で行います。"
 
 #: verifications/README.md
 msgid "**The program of each language is that of the tag of its package** (`java-v1.5.0`), the newest that this clone has: `git fetch --tags` first. `--published 1.4.0` takes the newest up to that version."
-msgstr ""
+msgstr "**各言語のプログラムは、そのパッケージのタグのもの**（`java-v1.5.0`）で、このクローンにある最新のものです。先に `git fetch --tags` を実行してください。`--published 1.4.0` は、そのバージョンまでの最新のものを使います。"
 
 #: verifications/README.md
 msgid "**It is copied to `~/.cache/kmipkit-verify/<language>/`**, without the sources of the library, and built there with nothing left from another time: a new environment of Python, a new repository of Maven, a new folder of packages of NuGet."
-msgstr ""
+msgstr "プログラムは、ライブラリのソースなしで **`~/.cache/kmipkit-verify/<language>/` にコピーされ**、以前のものが何も残っていない状態でビルドされます。Python の新しい環境、Maven の新しいリポジトリ、NuGet の新しいパッケージフォルダーを使います。"
 
 #: verifications/README.md
 msgid "**A registry that does not have the version yet** is named, with what it has: \"its program needs kmipkit 1.5.0, and the newest of Maven Central is 1.4.0\". `--wait 60` asks again for an hour."
-msgstr ""
+msgstr "**まだそのバージョンがないレジストリ** は、持っているものとともに名前が示されます:「its program needs kmipkit 1.5.0, and the newest of Maven Central is 1.4.0」。`--wait 60` は、1 時間、尋ね直します。"
 
 #: verifications/README.md
 msgid "**One language that fails does not stop the others**: they run, and the command ends with an error that names it."
-msgstr ""
+msgstr "**1 つの言語が失敗しても、ほかは止まりません**。ほかの言語は実行され、コマンドは、失敗した言語の名前を示すエラーで終わります。"
 
 #: verifications/README.md
 msgid "Each report, and `comparison.md`, says that it was with the published packages, and which. The command fails if the program says another version of the library than the one of its package."
-msgstr ""
+msgstr "それぞれのレポートと `comparison.md` は、公開されたパッケージを使ったことと、どれを使ったかを示します。プログラムが、パッケージのものとは別のバージョンのライブラリを示すと、コマンドは失敗します。"
 
 #: verifications/README.md
 msgid "It needs `curl`, `tar`, `git` and [the tools above](1), and for Python `uv` (`UV` says another). Linux and macOS; tried on Linux."
-msgstr ""
+msgstr "`curl`、`tar`、`git` と[上のツール](1)、Python には `uv`（`UV` で別のものを指定）が必要です。Linux と macOS 用で、Linux で試しています。"
 
 #: verifications/README.md
 msgid "The programs up to 1.4.0 do not have the suites. They try *Set Constraints* and *Set Defaults* without being asked, and leave the server with none: the command says so before it starts."
-msgstr ""
+msgstr "1.4.0 までのプログラムに、スイートはありません。求めなくても *Set Constraints* と *Set Defaults* を試し、サーバーにそれらが何もない状態を残します。コマンドは、始める前にそのことを示します。"
 
 #: verifications/README.md
 msgid "What a run does"
-msgstr ""
+msgstr "実行時に行うこと"
 
 #: verifications/README.md
 msgid "Every check is one thing tried in one configuration (a KMIP version over a transport): an operation, an object type, a key format, an algorithm, an attribute. It is tried **the standard way** first, with the library as it is by default, which is strictly what KMIP says. Only if that does not pass, it is tried again **the flexible way**, with the options the library has to adapt to a server: the other forms the KMIP Profiles allow for enumerations and masks in JSON and XML, and attributes that cannot be read kept apart (the settings of the server profiles, [`docs/profiles.md`](1)). Passing either way counts as compatible, and the report says which. When both ways fail, the report shows the flexible way's outcome, the furthest the check got (what the server does once it can read the request), with the standard way's failure as a note (\"the standard way: ...\") when it was another."
-msgstr ""
+msgstr "検査は、1 つの構成（あるトランスポートでの 1 つの KMIP バージョン）で試す 1 つのことです。操作、オブジェクトの種類、鍵の形式、アルゴリズム、属性などです。まず **標準の方法**、つまり厳密に KMIP のとおりに動作するデフォルトのままのライブラリで試します。それが合格しない場合だけ、ライブラリがサーバーに合わせるために持つオプションを使って、**柔軟な方法** でもう一度試します。JSON と XML の列挙型とマスクについて KMIP Profiles が許すほかの形式と、読み取れない属性を別に保持することです（サーバープロファイルの設定、[`docs/profiles.md`](1)）。どちらかで合格すれば互換性があると数え、どちらであったかをレポートに示します。両方が失敗した場合、レポートには、検査がより先まで進んだ柔軟な方法の結果（サーバーがリクエストを読み取れたら何をするか）を示し、標準の方法の失敗が別のものであれば、注記にします（「the standard way: ...」）。"
 
 #: verifications/README.md
 msgid "The programs do the same the flexible way: enumeration values in hexadecimal, masks as numbers (`MaskNames::Number`; `MaskNames.NUMBER` in Java, Python and Node.js, `MaskNames.Number` in C#, `MaskNames::Number` in C++, `MaskNamesNumber` in Go, `KMIP_MASK_NAMES_NUMBER` in C), and unreadable attributes kept apart. By default the library writes masks by the names of their bits, as KMIP's test cases do; a server that reads only numbers, as Cosmian KMS 5.30.0 does in JSON, gets them from its profile or, here, the flexible way. Against such a server every JSON check that sends a mask fails the standard way, by design."
-msgstr ""
+msgstr "柔軟な方法では、どのプログラムも同じことを行います。列挙型の値を 16 進数で、マスクを数値で書き（`MaskNames::Number`。Java、Python、Node.js では `MaskNames.NUMBER`、C# では `MaskNames.Number`、C++ では `MaskNames::Number`、Go では `MaskNamesNumber`、C では `KMIP_MASK_NAMES_NUMBER`）、読み取れない属性を別に保持します。デフォルトでは、ライブラリは、KMIP のテストケースと同じように、マスクをビットの名前で書きます。JSON での Cosmian KMS 5.30.0 のように数値だけを読み取るサーバーには、プロファイル、またはここでは柔軟な方法で、数値を送ります。そのようなサーバーに対して、マスクを送る JSON のすべての検査が標準の方法で失敗するのは、設計どおりです。"
 
 #: verifications/README.md
 msgid "All of them can take the flexible way from a server profile instead (`--profile FILE`, as [`kmipkit-probe`](1) writes it): [how](2)."
-msgstr ""
+msgstr "どのプログラムも、代わりにサーバープロファイルを柔軟な方法として使えます（[`kmipkit-probe`](1) が書いたものを `--profile FILE` で指定）: [方法](2)。"
 
 #: verifications/README.md
 msgid "The flexible way, a check may also follow a rule the standard lets a server have and gives no way to learn. There is one: a *Rotate Name* is then the *Unique Identifier* of its object, set with *Add Attribute*."
-msgstr ""
+msgstr "柔軟な方法では、標準がサーバーに許していて、それを知る方法を定めていない規則に従う検査もあります。1 つだけあります。その場合の *Rotate Name* は、オブジェクトの *Unique Identifier* で、*Add Attribute* で設定します。"
 
 #: verifications/README.md
 msgid "A check never stops the run. The objects it creates have a name that starts with `kmipkit-interop-` and are destroyed when it ends; the report lists any that could not be, and the program then ends with 1."
-msgstr ""
+msgstr "検査が実行を止めることは決してありません。作るオブジェクトの名前は `kmipkit-interop-` で始まり、終わるときに破棄します。破棄できなかったものはレポートに載り、その場合、プログラムは 1 で終わります。"
 
 #: verifications/README.md
 msgid "In KMIP 3.0 it also creates users, groups and credentials, if the server lets it, and removes them with *Destroy* or, where that is refused, *Obliterate*. One that neither removes is in that list: take it out yourself, because it could let somebody in."
-msgstr ""
+msgstr "KMIP 3.0 では、サーバーが許せば、ユーザー、グループ、認証情報も作り、*Destroy* で、それが拒否されるところでは *Obliterate* で取り除きます。どちらでも取り除けないものは、その一覧に載ります。誰かの侵入を許す可能性があるので、自分で取り除いてください。"
 
 #: verifications/README.md
 msgid "Every night"
-msgstr ""
+msgstr "毎晩"
 
 #: verifications/README.md
 msgid "The workflow `interop.yml` runs the eight programs against Cosmian KMS 5.31.0 in a container ([`cosmian/`](1)): they must say the same of every check, and the summary of the Rust report must be the one published in `docs/interop/`."
-msgstr ""
+msgstr "ワークフロー `interop.yml` が、コンテナーの Cosmian KMS 5.31.0 に対して 8 つのプログラムを実行します（[`cosmian/`](1)）。すべての検査について同じことを示し、Rust のレポートの要約が `docs/interop/` で公開しているものと同じでなければなりません。"
 
 #: verifications/README.md
 msgid "After each release"
-msgstr ""
+msgstr "各リリースの後"
 
 #: verifications/README.md
 msgid "The workflow `interop-published.yml` runs the eight [with the published packages](1), against the same server, when the workflow of a release ends, and by hand with a version:"
-msgstr ""
+msgstr "ワークフロー `interop-published.yml` が、リリースのワークフローが終わると、また手動ではバージョンを指定して、同じサーバーに対し、[公開されたパッケージで](1) 8 つを実行します。"
 
 #: verifications/README.md
 msgid "It waits up to two hours for the registries. One that is late is an error that names it."
-msgstr ""
+msgstr "レジストリを最大 2 時間待ちます。間に合わないものは、名前を示すエラーになります。"
 
 #: verifications/README.md
 msgid "The table *Connection* is about how the server is reached, not about a message: whether it accepts TLS 1.2 when nothing newer is offered, and TLS 1.3 when nothing older is accepted (KMIP allows nothing older than 1.2: `security:tls` tries that it is refused), whether it agrees on the group `X25519MLKEM768` in TLS 1.3 (tried with OpenSSL 3.5 or later), and whether it answers at an IPv6 address. Each sends *Query* on a connection of its own. One of them failing to connect is its result, not a server out of reach: it does not make the run end with 1."
-msgstr ""
+msgstr "表 *Connection* は、メッセージではなく、サーバーへの到達方法についてのものです。より新しいものを提示しないときに TLS 1.2 を受け入れるか、より古いものを受け入れないときに TLS 1.3 を受け入れるか（KMIP は 1.2 より古いものを許しません。それが拒否されることは `security:tls` が試します）、TLS 1.3 でグループ `X25519MLKEM768` に合意するか（OpenSSL 3.5 以降で試します）、IPv6 アドレスで応答するかです。それぞれ、独自の接続で *Query* を送信します。どれかが接続に失敗することは、その検査の結果で、サーバーに到達できないという意味ではなく、実行が 1 で終わる理由にはなりません。"
 
 #: verifications/README.md
 msgid "Three checks of the *Credential* row send *Query* with another credential than the run's: a *Username and Password* of their own, a *Device* credential, and none, even if `--username` gives one."
-msgstr ""
+msgstr "*Credential* の行の 3 つの検査は、実行のものとは別の認証情報で *Query* を送信します。独自の *Username and Password*、*Device* の認証情報、そして、`--username` を指定していても認証情報なし、です。"
 
 #: verifications/README.md
 msgid "Tokens"
-msgstr ""
+msgstr "トークン"
 
 #: verifications/README.md
 msgid "`signing:tokens` signs a [JSON Web Token](1) with a key of the KMS, as a program does. The rows of *Sign and Signature Verify*, in `kmip:algorithms`, try each form of the parameters by itself; these try the one the library sends, which says the algorithm in the two ways that servers read. *Wrong result* means that the server signs in another way than it was asked, and no token can be signed there with that algorithm."
-msgstr ""
+msgstr "`signing:tokens` は、プログラムと同じように、KMS の鍵で [JSON Web Token](1) に署名します。`kmip:algorithms` の *Sign and Signature Verify* の行は、パラメーターの各形式を単独で試します。こちらは、ライブラリが送る、サーバーが読み取る 2 つの方法でアルゴリズムを示すものを試します。*Wrong result* は、サーバーが求められたものとは別の方法で署名することを意味し、そのサーバーでは、そのアルゴリズムでトークンに署名できません。"
 
 #: verifications/README.md
 msgid "`signing:platform-keys` uses a key of the KMS as [a private key of the platform](1): it signs, decrypts, makes a certificate request and is the key of a TLS server. Some libraries give it a digest: the three rows `Digested Data` of `kmip:algorithms` say whether the server signs one as it is and does not hash it again."
-msgstr ""
+msgstr "`signing:platform-keys` は、KMS の鍵を[プラットフォームの秘密鍵](1)として使います。署名し、復号し、証明書の要求を作り、TLS サーバーの鍵になります。一部のライブラリは、これにダイジェストを渡します。`kmip:algorithms` の 3 つの行 `Digested Data` は、サーバーがダイジェストをもう一度ハッシュせずに、そのまま署名するかどうかを示します。"
 
 #: verifications/README.md
 msgid "The package of crypto-agility"
-msgstr ""
+msgstr "クリプトアジリティのパッケージ"
 
 #: verifications/README.md
 msgid "The suite `agility` uses the package of crypto-agility of each language ([agility.md](1)), with policies of its own or those of `--policy`: keys made by recipe, requests that a rule refuses or fills in, the inventory, a policy that changes while the program runs, rotation, migration and two signatures. It also starts a central server of policies, in this machine, and asks it as a program does. What the server does by itself when a key changes is in `kmip:rotation`."
-msgstr ""
+msgstr "スイート `agility` は、各言語のクリプトアジリティのパッケージを使い（[agility.md](1)）、独自のポリシー、または `--policy` のポリシーを使います。レシピで作る鍵、規則が拒否または補うリクエスト、インベントリ、プログラムの動作中に変わるポリシー、ローテーション、移行、2 つの署名です。また、このマシンでポリシーの中央サーバーを起動し、プログラムと同じように尋ねます。鍵が変わるときにサーバーが自分で行うことは、`kmip:rotation` にあります。"
 
 #: verifications/README.md
 msgid "One that does not pass says what a program with policies cannot do on that server: *server refuses* if a request was refused, and *wrong result* for what the package says by itself. *Policy: whether the server can make its keys* compares what the package says before making a key with what happens."
-msgstr ""
+msgstr "合格しないものは、ポリシーを使うプログラムがそのサーバーでできないことを示します。リクエストが拒否された場合は *server refuses*、パッケージ自身が示すことについては *wrong result* です。*Policy: whether the server can make its keys* は、鍵を作る前にパッケージが示すことと、実際に起こることを比較します。"
 
 #: verifications/README.md
 msgid "`data:envelope` uses the envelope encryption of each language ([envelope.md](1)): the program seals the data with a data key, and a key of the KMS protects that one with *Encrypt* and *Decrypt* in AES-GCM. It needs only that of the server. The large file is 5 MB, or `--file-size`."
-msgstr ""
+msgstr "`data:envelope` は、各言語のエンベロープ暗号化を使います（[envelope.md](1)）。プログラムがデータ鍵でデータをシールし、KMS の鍵が、AES-GCM の *Encrypt* と *Decrypt* でそのデータ鍵を保護します。サーバーに必要なのは、それだけです。大きなファイルは 5 MB、または `--file-size` です。"
 
 #: verifications/README.md
 msgid "The rest of the suite `data` is built on it: [the columns of a database](1) and [their blind index](2), without a database, and [the secrets of a configuration](3). One that does not pass says what a program that seals data cannot do on that server."
-msgstr ""
+msgstr "スイート `data` の残りは、その上に作られています。データベースなしでの[データベースの列](1)と[そのブラインドインデックス](2)、そして[設定のシークレット](3)です。合格しないものは、データをシールするプログラムがそのサーバーでできないことを示します。"
 
 #: verifications/README.md
 msgid "`agility:certificates` uses the list and the renewal of each language ([certificates.md](1))."
-msgstr ""
+msgstr "`agility:certificates` は、各言語の一覧と更新を使います（[certificates.md](1)）。"
 
 #: verifications/README.md
 msgid "*the one that ends soon*: a certificate made here, of 30 days, is registered, and the list of those that end within 60 has it, with its date. It reads every certificate the client sees."
-msgstr ""
+msgstr "*the one that ends soon*: ここで作った 30 日間の証明書を登録し、60 日以内に期限が切れるものの一覧に、その日付とともに載ることを確かめます。クライアントから見えるすべての証明書を読み取ります。"
 
 #: verifications/README.md
 msgid "*one issued again*: the server certifies a key, and the certificate is renewed, with nothing left to look at but its dates: two issued one after the other can end at the same time. If the server refuses to do it without a PKCS#10 request, it is asked again with one, and the report says so."
-msgstr ""
+msgstr "*one issued again*: サーバーが鍵を証明し、その証明書を更新します。調べられるのは日付だけです。続けて発行した 2 つの期限が同じになることもあります。サーバーが PKCS#10 の要求なしでは拒否する場合、要求を付けてもう一度求め、レポートにそのことを示します。"
 
 #: verifications/README.md
 msgid "*one of the authority of `--issuer`*: *Certify*, of a PKCS#10 request made here, with a *Certificate Link* to the certificate of an authority that is in the server already. The option is its identifier. That authority is only read, and the new certificate is destroyed."
-msgstr ""
+msgstr "*one of the authority of `--issuer`*: ここで作った PKCS#10 の要求の *Certify* で、すでにサーバーにある認証局の証明書への *Certificate Link* を付けます。オプションは、その識別子です。その認証局は読み取るだけで、新しい証明書は破棄します。"
 
 #: verifications/README.md
 msgid "*Server refuses* in the second means that there is no renewal through that server: the list is still of use."
-msgstr ""
+msgstr "2 つ目の *Server refuses* は、そのサーバーを通した更新ができないことを意味します。その場合も、一覧は役に立ちます。"
 
 #: verifications/README.md
 msgid "The test cases of OASIS"
-msgstr ""
+msgstr "OASIS のテストケース"
 
 #: verifications/README.md
 msgid "`oasis` sends the cases that OASIS publishes with KMIP ([how, and what an answer may differ in](1)), with a result for each profile. Three things to know before:"
-msgstr ""
+msgstr "`oasis` は、OASIS が KMIP とともに公開しているケースを送り（[方法と、レスポンスの何が異なってよいか](1)）、プロファイルごとに結果を出します。先に知っておくべきことが 3 つあります。"
 
 #: verifications/README.md
 msgid "**They use names of their own**, those of the cases, and not `kmipkit-interop-`. A request that would work with an object that the cases did not make is not sent, and what they made is destroyed at the end."
-msgstr ""
+msgstr "`kmipkit-interop-` ではなく、ケースのものである **独自の名前を使います**。ケースが作っていないオブジェクトに作用しうるリクエストは送らず、作ったものは最後に破棄します。"
 
 #: verifications/README.md
 msgid "**Some make users and passwords** of the case, for a moment. `--username` is not sent with them."
-msgstr ""
+msgstr "**一部は、ケースのユーザーとパスワードを一時的に作ります。** それらには `--username` を送りません。"
 
 #: verifications/README.md
 msgid "The cases of *Set Defaults* and *Set Constraints* run only with `--server-settings`."
-msgstr ""
+msgstr "*Set Defaults* と *Set Constraints* のケースは、`--server-settings` を指定した場合だけ実行されます。"
 
 #: verifications/README.md
 msgid "`--oasis-profiles BL,SKLC` plays only those whose names start so."
-msgstr ""
+msgstr "`--oasis-profiles BL,SKLC` は、名前がそれで始まるものだけを再生します。"
 
 #: verifications/README.md
 msgid "`security` looks for what a server lets pass and must not. A few messages of each kind, one after the other: it does not try to bring the server down with many."
-msgstr ""
+msgstr "`security` は、サーバーが通してはならないのに通すものを探します。各種類のメッセージを少しだけ、順に送ります。大量に送ってサーバーを停止させようとするものではありません。"
 
 #: verifications/README.md
 msgid "**The server may stop.** A message that is too long or too deep is there for that: never on a server that others use."
-msgstr ""
+msgstr "**サーバーが止まることがあります。** 長すぎる、または深すぎるメッセージは、それを調べるためのものです。ほかの人が使っているサーバーでは、決して実行しないでください。"
 
 #: verifications/README.md
 msgid "**What fails goes to the maker of the server first, in private.** Do not publish the report."
-msgstr ""
+msgstr "**失敗したものは、まずサーバーの作り手に、非公開で伝えてください。** レポートを公開しないでください。"
 
 #: verifications/README.md
 msgid "Part"
-msgstr ""
+msgstr "部分"
 
 #: verifications/README.md
 msgid "What must happen"
-msgstr ""
+msgstr "起こらなければならないこと"
 
 #: verifications/README.md
 msgid "TLS 1.0 and 1.1 are refused, and so is a client without a certificate, with one of another authority, or with one that has ended (`--ended-cert`)"
-msgstr ""
+msgstr "TLS 1.0 と 1.1 が拒否される。証明書のないクライアント、別の認証局の証明書を持つクライアント、期限の切れた証明書（`--ended-cert`）を持つクライアントも拒否される"
 
 #: verifications/README.md
 msgid "The client of `--other-cert` cannot find, read, use, change nor destroy a key of the first"
-msgstr ""
+msgstr "`--other-cert` のクライアントが、最初のクライアントの鍵を見つけることも、読み取ることも、使うことも、変更することも、破棄することもできない"
 
 #: verifications/README.md
 msgid "One that is cut, too long, too deep or with a wrong length is answered or its connection is closed, and the server goes on attending: the connection that was open, and a new one"
-msgstr ""
+msgstr "途中で切れた、長すぎる、深すぎる、または長さの誤ったメッセージには、応答があるか、接続が閉じられ、サーバーは、開いていた接続でも新しい接続でも応答を続ける"
 
 #: verifications/README.md
 msgid "`clients` says what the server does, and not that it is wrong: if both are of one user or of one group, sharing the keys may be what was asked of it. Without its options, what needs them is *not run*. In TLS 1.0 and 1.1, *not run* means that the OpenSSL of the program no longer has them."
-msgstr ""
+msgstr "`clients` は、サーバーが何をするかを示すもので、それが誤りだと示すものではありません。両方が 1 人のユーザーまたは 1 つのグループのものなら、鍵の共有は、求められたとおりなのかもしれません。オプションがなければ、それを必要とするものは *not run* です。TLS 1.0 と 1.1 での *not run* は、プログラムの OpenSSL がもうそれらを持っていないことを意味します。"
 
 #: verifications/README.md
 msgid "`load` calls the server as fast as it answers, for 3 seconds each thing (`--duration`, up to 60), over one connection and then over 1, 4 and 16 at once (`--connections`, up to 64). It says what it is going to do before it starts. Not on a server that others use."
-msgstr ""
+msgstr "`load` は、サーバーが応答する限り速く呼び出します。それぞれ 3 秒間（`--duration`、60 まで）、まず 1 つの接続で、次に同時に 1、4、16 の接続で行います（`--connections`、64 まで）。何をするかを、始める前に示します。ほかの人が使っているサーバーでは実行しないでください。"
 
 #: verifications/README.md
 msgid "The report has the operations a second and the times of a call: half of them, 99 of 100 and the longest. **They are of this machine, the network and the server together**, with a program built without `--release` they are lower, and no check fails for being slow: only if a call does. To compare, and to know what is of the library, [performance.md](1)."
-msgstr ""
+msgstr "レポートには、毎秒の操作数と、呼び出しの時間（半数、100 のうち 99、最長）が載ります。**これらは、このマシン、ネットワーク、サーバーを合わせたものです**。`--release` なしでビルドしたプログラムでは低くなります。遅いことで失敗する検査はなく、失敗するのは呼び出しが失敗した場合だけです。比較のため、またライブラリの時間がどれだけかを知るには、[performance.md](1) を参照してください。"
 
 #: verifications/README.md
 msgid "The programs of KMIPKit"
-msgstr ""
+msgstr "KMIPKit のプログラム"
 
 #: verifications/README.md
 msgid "`tools` runs each program where its option says, with the connection of the run, and looks at what it did with the library. Without the option, that part is *not run*."
-msgstr ""
+msgstr "`tools` は、オプションが示す場所にある各プログラムを、実行の接続を使って動かし、それが行ったことをライブラリで調べます。オプションがなければ、その部分は *not run* です。"
 
 #: verifications/README.md
 msgid "[`kmipkit`](1) makes, finds, revokes and destroys a key, seals and opens a file, gives a secret to a program, and sends an operation written in a file"
-msgstr ""
+msgstr "[`kmipkit`](1) が、鍵を作り、見つけ、失効させ、破棄し、ファイルをシールして開き、シークレットをプログラムに渡し、ファイルに書いた操作を送る"
 
 #: verifications/README.md
 msgid "[`kmipkit-probe`](1) writes a profile, and a connection with it works"
-msgstr ""
+msgstr "[`kmipkit-probe`](1) がプロファイルを書き、それを使った接続が機能する"
 
 #: verifications/README.md
 msgid "[The module](1) signs and encrypts, and OpenSSL checks it here"
-msgstr ""
+msgstr "[モジュール](1)が署名し、暗号化し、OpenSSL がここで検証する"
 
 #: verifications/README.md
 msgid "Apply, a plan with nothing to do, and destroy ([the provider](1)). The first can be `tofu`; the folder has the program of the provider"
-msgstr ""
+msgstr "apply、変更なしの plan、destroy（[プロバイダー](1)）。前者は `tofu` でもよい。フォルダーにはプロバイダーのプログラムがある"
 
 #: verifications/README.md
 msgid "[The operator](1) runs here and makes a key that a `KmipObject` declares, in a namespace of its own that is deleted after. It needs `kubectl`, and `crds.yaml` in the cluster"
-msgstr ""
+msgstr "[オペレーター](1)がここで動作し、`KmipObject` が宣言する鍵を作る。後で削除される専用の名前空間を使う。`kubectl` と、クラスターの `crds.yaml` が必要"
 
 #: verifications/README.md
 msgid "`--kube-context` is always needed: the context that happens to be active is never taken. If the cluster has an operator of KMIPKit, nothing is run: two would do the same work."
-msgstr ""
+msgstr "`--kube-context` は常に必要です。たまたまアクティブなコンテキストを使うことは決してありません。クラスターに KMIPKit のオペレーターがあれば、何も実行しません。2 つが同じ作業をしてしまうためです。"
 
 #: verifications/README.md
 msgid "What is tested in each version"
-msgstr ""
+msgstr "各バージョンでテストするもの"
 
 #: verifications/README.md
 msgid "Every check runs in every version, written in the forms of that version (a *Name* is a structure in 2.0 and 2.1 and a text in 3.0). What a version does not have is not sent, and is reported as *not in this version*. What is of one version is here:"
-msgstr ""
+msgstr "すべての検査を、すべてのバージョンで、そのバージョンの形式で書いて実行します（*Name* は、2.0 と 2.1 では構造体、3.0 ではテキストです）。バージョンにないものは送信せず、*not in this version* と報告します。1 つのバージョンだけのものは、次のとおりです。"
 
 #: verifications/README.md
 msgid "What it has of its own"
-msgstr ""
+msgstr "独自に持つもの"
 
 #: verifications/README.md
 msgid "Nothing: it is what the three share. That the server keeps to it when it is spoken to in 2.0: it lists no operation or object type of a later version, and gives no attribute of one. *Link* and *Object Group*, also in 2.1."
-msgstr ""
+msgstr "ありません。3 つに共通のものです。2.0 で通信するときに、サーバーがそれを守ることを確かめます。後のバージョンの操作やオブジェクトの種類を一覧に入れず、後のバージョンの属性も返さないことです。*Link* と *Object Group*（2.1 も同じ）。"
 
 #: verifications/README.md
 msgid "2.1 adds to 2.0"
-msgstr ""
+msgstr "2.1 が 2.0 に加えるもの"
 
 #: verifications/README.md
 msgid "*Ping*; *Set Constraints* and *Get Constraints*; *Set Defaults*, read back with *Query*; *Query Asynchronous Requests* and *Process*, by themselves and with a request that is really pending; the *Rotate* attributes, and what a *Re-key* does to them in the new key and in the old one."
-msgstr ""
+msgstr "*Ping*。*Set Constraints* と *Get Constraints*。*Query* で読み取って確かめる *Set Defaults*。*Query Asynchronous Requests* と *Process*（単独と、実際に保留中のリクエストに対して）。*Rotate* の属性と、*Re-key* が新しい鍵と古い鍵のそれらをどうするか。"
 
 #: verifications/README.md
 msgid "3.0 changes"
-msgstr ""
+msgstr "3.0 が変えるもの"
 
 #: verifications/README.md
 msgid "Links and groups: an attribute for each type of link, *Create Group* and *Group Link* in place of *Object Group*. The *Unique Identifier* is always written, and can be a reference by *Name*."
-msgstr ""
+msgstr "リンクとグループ: リンクの種類ごとの属性、*Object Group* に代わる *Create Group* と *Group Link*。*Unique Identifier* は常に書かれ、*Name* による参照にもできます。"
 
 #: verifications/README.md
 msgid "3.0 adds"
-msgstr ""
+msgstr "3.0 が加えるもの"
 
 #: verifications/README.md
 msgid "*Deactivate*, with its reason; *Obliterate*; *Create Credential* (password, device, one time password, hashed password, certificate), *Create User* and *Create Group*; *Encapsulate* and *Decapsulate* (ML-KEM, RSASVE); *Query Credential Information*; *Object Class*, the counters of use, *NIST Security Category*; post-quantum keys by their own names, as a seed, and signatures with a *Context String*."
-msgstr ""
+msgstr "*Deactivate* とその理由。*Obliterate*。*Create Credential*（パスワード、デバイス、ワンタイムパスワード、ハッシュしたパスワード、証明書）、*Create User*、*Create Group*。*Encapsulate* と *Decapsulate*（ML-KEM、RSASVE）。*Query Credential Information*。*Object Class*、使用回数のカウンター、*NIST Security Category*。独自の名前を持つ、シードとしての耐量子の鍵と、*Context String* を使う署名。"
 
 #: verifications/README.md
 msgid "The checks of one version are in `rust/src/checks/versions.rs` and its equivalents, but those that are about one operation or attribute among many (*Ping*, *Rotate Interval*), which are with the rest of them. The table *What each KMIP version defines* of the report has the rules that go through the whole protocol."
-msgstr ""
+msgstr "1 つのバージョンの検査は、`rust/src/checks/versions.rs` と、それに対応するものにあります。ただし、多くの中の 1 つの操作または属性についてのもの（*Ping*、*Rotate Interval*）は、ほかのものといっしょにあります。レポートの表 *What each KMIP version defines* に、プロトコル全体に関わる規則があります。"
 
 #: verifications/README.md
 msgid "A summary: checks by outcome, in each configuration."
-msgstr ""
+msgstr "要約: 各構成での、結果別の検査の数。"
 
 #: verifications/README.md
 msgid "One table for each part of KMIP: what was measured in each version, and, with `--claims`, what the documentation says and where the two differ."
-msgstr ""
+msgstr "KMIP の部分ごとに 1 つの表: 各バージョンでの測定結果と、`--claims` を指定した場合は、ドキュメントが述べていることと、両者が異なるところ。"
 
 #: verifications/README.md
 msgid "For every check that did not pass the standard way, what was sent and what came back."
-msgstr ""
+msgstr "標準の方法で合格しなかったすべての検査について、何を送り、何が返ってきたか。"
 
 #: verifications/README.md
 msgid "Every check, one line each."
-msgstr ""
+msgstr "すべての検査。それぞれ 1 行です。"
 
 #: verifications/README.md
 msgid "The reports of the servers verified so far, and the analysis of each, are in [`docs/interop/`](1)."
-msgstr ""
+msgstr "これまでに検証したサーバーのレポートと、それぞれの分析は、[`docs/interop/`](1) にあります。"
 
 #: verifications/README.md
 msgid "Claims"
-msgstr ""
+msgstr "表明"
 
 #: verifications/README.md
 msgid "A claims file says, row by row, what a server's documentation claims. The format is described at the top of [`claims/cosmian-kms-5.30.0.claims`](1); the tables and rows are those of [`rust/src/catalogue.rs`](2). A row that is not in the file counts as not mentioned, and a row that is not mentioned and works is marked as a difference. A table the file has no section for, and a KMIP version its `versions:` line does not name, are not covered: their Claimed cells are empty and nothing is compared."
-msgstr ""
+msgstr "表明のファイルは、サーバーのドキュメントが述べていることを、行ごとに示します。形式は [`claims/cosmian-kms-5.30.0.claims`](1) の先頭に、表と行は [`rust/src/catalogue.rs`](2) にあります。ファイルにない行は、言及されていないと数えます。言及されていないのに機能する行には、違いとして印を付けます。ファイルに節がない表と、`versions:` の行にない KMIP バージョンは、対象に含まれません。Claimed のセルは空で、何も比較しません。"
 
 #: verifications/README.md
 msgid "The comment above each check"
-msgstr ""
+msgstr "各検査の上のコメント"
 
 #: verifications/README.md
 msgid "Above each check, in the eight languages, there is a comment that says what it tries, the sections of the standard that say so, and the KMIP message it sends:"
-msgstr ""
+msgstr "8 つの言語の各検査の上に、何を試すか、標準のどの節がそれを定めているか、送信する KMIP メッセージを示すコメントがあります。"
 
 #: verifications/README.md
 msgid "**The message is in XML**, as OASIS writes its test cases: it says the names of KMIP, one in each line, and it can be copied to [a case of your own](1)."
-msgstr ""
+msgstr "**メッセージは XML です**。OASIS がテストケースを書くときと同じ形式です。KMIP の名前が 1 行に 1 つずつあり、[自分のケース](1)にコピーできます。"
 
 #: verifications/README.md
 msgid "**It is the request the check is about**, without its header, which is the same in all: the version of KMIP, and in 2.x how many requests there are. A check about the header shows it. The requests before it (*Create*, *Activate*) are in the text of the call."
-msgstr ""
+msgstr "**検査の対象であるリクエストです**。すべてに共通のヘッダー（KMIP のバージョンと、2.x ではリクエストの数）は除きます。ヘッダーについての検査では示します。その前のリクエスト（*Create*、*Activate*）は、呼び出しの説明にあります。"
 
 #: verifications/README.md
 msgid "**What is not the same each time has a name in its place**, as in those test cases: `$UNIQUE_IDENTIFIER_0` is the first object that the request names, `$NAME_0` a name of this run, `$NOW+3600` an hour after it began. `(32 bytes)` are bytes: a key, a text, a signature. A key that is made for the run may have a few more or fewer."
-msgstr ""
+msgstr "それらのテストケースと同じように、**毎回同じではないものは、名前で置き換えています**。`$UNIQUE_IDENTIFIER_0` はリクエストが示す最初のオブジェクト、`$NAME_0` はこの実行の名前、`$NOW+3600` は開始の 1 時間後です。`(32 bytes)` はバイト列で、鍵、テキスト、署名などです。実行のために作る鍵では、少し多いことも少ないこともあります。"
 
 #: verifications/README.md
 msgid "**A call in a loop makes several checks**: the comment says how many, the first of them, the message of one, and what changes in the others."
-msgstr ""
+msgstr "**ループの中の呼び出しは、複数の検査を作ります**。コメントは、その数、最初のもの、1 つのメッセージ、ほかで何が変わるかを示します。"
 
 #: verifications/README.md
 msgid "The comments are generated from [`checks.txt`](1), the same for the eight (`cargo xtask check-comments`), and they cannot say what is not so: a test of the program in Rust ([`recorded.rs`](2)) runs every check against the test server of the repository, and compares what that server received with what the comments say."
-msgstr ""
+msgstr "コメントは、8 つに共通の [`checks.txt`](1) から生成します（`cargo xtask check-comments`）。事実と異なることは書けません。Rust のプログラムのテスト（[`recorded.rs`](2)）が、リポジトリのテストサーバーに対してすべての検査を実行し、サーバーが受け取ったものとコメントの内容を比較します。"
 
 #: verifications/README.md
 msgid "Adding a check"
-msgstr ""
+msgstr "検査の追加"
 
 #: verifications/README.md
 msgid "A check goes in the file of `rust/src/checks/` for its part of KMIP, and its row in `rust/src/catalogue.rs` if it is new. It is about KMIP, not about a server: what only one product does is a row of the suite `vendor`, in the table of that product, and runs only when `--vendor` names it."
-msgstr ""
+msgstr "検査は、`rust/src/checks/` の、KMIP の該当する部分のファイルに入れます。行が新しければ、`rust/src/catalogue.rs` にも入れます。サーバーではなく、KMIP についてのものにします。1 つの製品だけが行うことは、スイート `vendor` の、その製品の表の行で、`--vendor` で指定した場合だけ実行されます。"
 
 #: verifications/README.md
 msgid "A check added to the Rust program is added to the other seven (C++ compiles the catalogue of C): the eight must give the same counts against the same server, and that is how a forgotten one is noticed ([decision 0020](1))."
-msgstr ""
+msgstr "Rust のプログラムに追加した検査は、ほかの 7 つにも追加します（C++ は C のカタログをコンパイルします）。8 つは、同じサーバーに対して同じ数を出さなければならず、忘れたものはそれで分かります（[決定 0020](1)）。"
 
 #: verifications/README.md
 msgid "Above its call, in each language, goes a line with its id, `// [part/what-it-tries]`, the same in the eight; and in [`checks.txt`](1), an entry with that id: what it `tests`, the `standard`, and the request it `shows`. The rest is written:"
-msgstr ""
+msgstr "各言語の呼び出しの上に、その ID の行 `// [part/what-it-tries]` を、8 つで同じように入れます。[`checks.txt`](1) には、その ID の項目を入れます。何を試すか（`tests`）、標準（`standard`）、示すリクエスト（`shows`）です。残りは自動で書かれます。"
 
 #: verifications/README.md
 msgid "A new row goes in the catalogue of every language: `cargo xtask check` fails, naming each row that differs, unless the seven catalogues (`catalogue.rs`, `catalogue.c`, `catalogue.go`, `Catalogue.java`, `Catalogue.cs`, `catalogue.py`, `catalogue.ts`) hold the same tables and the same rows in the same order. It compares the rows, not the checks of each row: those are code, and only a run against a server shows a check that one program lacks."
-msgstr ""
+msgstr "新しい行は、すべての言語のカタログに入れます。7 つのカタログ（`catalogue.rs`、`catalogue.c`、`catalogue.go`、`Catalogue.java`、`Catalogue.cs`、`catalogue.py`、`catalogue.ts`）が、同じ表と同じ行を同じ順序で持っていなければ、`cargo xtask check` が、異なる行の名前を示して失敗します。比較するのは行で、各行の検査ではありません。検査はコードなので、あるプログラムに欠けている検査は、サーバーに対して実行しなければ分かりません。"
 
 #: verifications/README.md
 msgid "Three servers have been verified ([the record](1)). Every check had the same outcome in every program: the seven there were then, against the three, on 2026-12-22. The ten checks of 1.3.0 have been run since on Cosmian KMS and Utimaco ESKM, in Rust and Python (2026-12-23). The program of Node.js came after: it has met Cosmian KMS alone, [every night](2), where the eight said the same on 2026-12-26."
-msgstr ""
+msgstr "3 つのサーバーを検証しました（[記録](1)）。2026-12-22 に、当時あった 7 つのプログラムを 3 つのサーバーに対して実行し、すべての検査が、どのプログラムでも同じ結果でした。1.3.0 の 10 の検査は、その後、Cosmian KMS と Utimaco ESKM で、Rust と Python を使って実行しました（2026-12-23）。Node.js のプログラムはその後にできたもので、Cosmian KMS だけに対して、[毎晩](2)実行しています。2026-12-26 には、8 つの結果が同じでした。"
 
 #: verifications/README.md
 msgid "**Cosmian KMS 5.31.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3336 checks of the suite `kmip`, 1770 pass the standard way and 813 more only the flexible way, 425 are refused, 2 are library errors and 326 wrong results; another 402 are not in the version (most of them, of KMIP 3.0). Over JSON almost every check passes only the flexible way, because the server refuses masks by name."
-msgstr ""
+msgstr "**Cosmian KMS 5.31.0**、KMIP 2.0 と 2.1、TTLV と JSON: スイート `kmip` の 3336 の検査のうち、標準の方法で 1770、柔軟な方法でだけ 813 が合格し、425 が拒否され、2 がライブラリのエラー、326 が誤った結果です。ほかの 402 は、そのバージョンにないものです（大半は KMIP 3.0 のもの）。JSON では、サーバーがマスクの名前を拒否するため、ほぼすべての検査が柔軟な方法でだけ合格します。"
 
 #: verifications/README.md
 msgid "**Utimaco ESKM 8.54.9**, in KMIP 2.0, 2.1 and 3.0, over TTLV: of 1887 checks, 1252 pass, all the standard way; 445 are refused, 9 are library errors, 64 wrong results, 111 not in the version and 6 transport errors (TLS 1.3, which the server refuses) ([the analysis](1))."
-msgstr ""
+msgstr "**Utimaco ESKM 8.54.9**、KMIP 2.0、2.1、3.0、TTLV: 1887 の検査のうち 1252 が合格し、すべて標準の方法です。445 が拒否され、9 がライブラリのエラー、64 が誤った結果、111 がそのバージョンにないもの、6 がトランスポートのエラー（サーバーが拒否する TLS 1.3）です（[分析](1)）。"
 
 #: verifications/README.md
 msgid "**PQCToday KMIP server 0.17.0**, in KMIP 3.0, over TTLV: of 614 checks, 319 pass, all the standard way ([the analysis](1))."
-msgstr ""
+msgstr "**PQCToday KMIP server 0.17.0**、KMIP 3.0、TTLV: 614 の検査のうち 319 が合格し、すべて標準の方法です（[分析](1)）。"
 
 #: verifications/README.md
 msgid "XML is accepted by the programs and has not met a server yet. What another server shows to be an assumption about Cosmian in a check is a defect of the check ([decision 0016](1))."
-msgstr ""
+msgstr "プログラムは XML を受け付けますが、まだサーバーに対して試したことはありません。別のサーバーによって、検査の中に Cosmian についての思い込みがあると分かれば、それは検査の不具合です（[決定 0016](1)）。"
 
 #: verifications/README.md
 msgid "On every change CI builds the programs and runs them against `kmipkit-test-server`, the server of the tests ([testing.md](1)): the suites that try what KMIPKit does, where every check that runs has to pass (`check-suites.sh`), and what the program says of the settings of a server (`check-settings.sh`). That server refuses most of `kmip`, which runs against a real one [every night](2)."
