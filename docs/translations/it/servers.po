@@ -6683,4 +6683,4 @@ msgstr "Nelle due chiavi private il seme comincia al byte 30, e la chiave 4 byte
 
 #: verifications/post-quantum/README.md
 msgid "Made with OpenSSL 3.5.5:"
-msgstr ""
+msgstr "Fatte con OpenSSL 3.5.5:"
