@@ -4463,831 +4463,831 @@ msgstr "策略或 profile 规定了套件：KMIP Profiles 2.1（3.1.2）要求 T
 
 #: docs/configuration.md
 msgid "The passphrase of the listener's encrypted PEM key."
-msgstr ""
+msgstr "监听器已加密的 PEM 密钥的口令。"
 
 #: docs/configuration.md
 msgid "As for the client."
-msgstr ""
+msgstr "与客户端相同。"
 
 #: docs/configuration.md
 msgid "How the answers are written in JSON and XML, how strictly the requests are read, and which vendors' names are understood ([profiles.md](1)). `Settings::naming` makes one from a client's settings."
-msgstr ""
+msgstr "响应在 JSON 和 XML 中如何书写、读取请求时有多严格，以及能理解哪些厂商的名称（[profiles.md](1)）。`Settings::naming` 可以由客户端的设置生成一个。"
 
 #: docs/configuration.md
 msgid "The server reads only some forms, as for the client."
-msgstr ""
+msgstr "服务器只能读取某些形式，与客户端相同。"
 
 #: docs/configuration.md
 msgid "`false`; C, C++ and Python `hand_over_unreadable`, Java and Node.js `handOverUnreadable`, C# and Go `HandOverUnreadable`"
-msgstr ""
+msgstr "`false`；C、C++ 和 Python 为 `hand_over_unreadable`，Java 和 Node.js 为 `handOverUnreadable`，C# 和 Go 为 `HandOverUnreadable`"
 
 #: docs/configuration.md
 msgid "Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read (`Error::DecodeText`, and an error of the kind of an invalid response in the others), to answer it itself, or it is answered `400 Bad Request` and nothing else."
-msgstr ""
+msgstr "使用 HTTPS 时，如果请求的 JSON 或 XML 无法读取，是把它告知程序（`Error::DecodeText`，在其他语言中是无效响应类别的错误），由程序自己响应，还是只响应 `400 Bad Request`，不做其他处理。"
 
 #: docs/configuration.md
 msgid "The program is a server of KMIP: it answers a failure of KMIP, and counts it."
-msgstr ""
+msgstr "程序是 KMIP 服务器：它用 KMIP 的失败来响应，并计入统计。"
 
 #: docs/configuration.md
 msgid "Closing a listener (`Listener::close`, `kmip_listener_close`, `close()` / `Close()` in the bindings) is not a setting: it interrupts an `accept` that waits, in any thread, within about 10 ms (the listener looks that often), and that `accept` and every later one fail with the kind `ListenerClosed` (13). A loop that serves ends there ([decision 0023](1)). Neither is ending a connection that another thread serves, from 1.2.0 on: `Connection::closer` in Rust, `kmip_connection_close` in C, and the `close()` / `Close()` / `Dispose()` of the connection in the bindings. What the connection was doing fails with the kind `Connection`, at once or, on Windows, within a second."
-msgstr ""
+msgstr "关闭监听器（`Listener::close`、`kmip_listener_close`，绑定中的 `close()` / `Close()`）不是设置：它会在大约 10 ms 内（监听器按这个间隔检查）中断任何线程中正在等待的 `accept`，该 `accept` 和之后的每一次都会失败，类别为 `ListenerClosed`（13）。提供服务的循环就在这里结束（[决策 0023](1)）。从 1.2.0 起，结束另一个线程正在服务的连接也不是设置：Rust 中是 `Connection::closer`，C 中是 `kmip_connection_close`，绑定中是连接的 `close()` / `Close()` / `Dispose()`。该连接正在进行的工作会失败，类别为 `Connection`；失败立即发生，在 Windows 上则在一秒之内。"
 
 #: docs/configuration.md
 msgid "Loading the library (bindings)"
-msgstr ""
+msgstr "加载库（绑定）"
 
 #: docs/configuration.md
 msgid "A binding that loads the C library at run time checks that it has the binary interface the binding was generated for (`kmip_abi_version()` against `KMIP_ABI_VERSION` of the header, [releases](1)), and refuses it otherwise, saying which file it loaded, its ABI and the one needed. The version of the library is not compared: the binding and the library are released apart, and any release of the library of the same ABI, as new as the binding's or newer, will do."
-msgstr ""
+msgstr "在运行时加载 C 库的绑定，会检查该库的二进制接口是否就是生成绑定时所用的接口（把 `kmip_abi_version()` 与头文件的 `KMIP_ABI_VERSION` 比较，见[发布版本](1)）；如果不是就拒绝，并说明加载的是哪个文件、它的 ABI 以及所需的 ABI。库的版本不作比较：绑定和库分别发布，只要 ABI 相同，并且与绑定所用的版本一样新或更新，库的任何发布版本都可以。"
 
 #: docs/configuration.md
 msgid "Java: system property `kmipkit.library.checkAbi=false`"
-msgstr ""
+msgstr "Java：系统属性 `kmipkit.library.checkAbi=false`"
 
 #: docs/configuration.md
 msgid "Whether a library of another ABI is refused when it is loaded ([Java troubleshooting](1))."
-msgstr ""
+msgstr "加载 ABI 不同的库时是否拒绝（[Java 故障排查](1)）。"
 
 #: docs/configuration.md
 msgid "Testing a library built apart on purpose, knowing that its structures may not be the jar's."
-msgstr ""
+msgstr "有意测试单独构建的库，并且知道它的结构可能与 jar 中的不同。"
 
 #: docs/configuration.md
 msgid "Python: `load_library(path, check_abi=False)`"
-msgstr ""
+msgstr "Python：`load_library(path, check_abi=False)`"
 
 #: docs/configuration.md
 msgid "The same, for Python ([Python install](1))."
-msgstr ""
+msgstr "同上，用于 Python（[Python 安装](1)）。"
 
 #: docs/configuration.md
 msgid "Node.js: `loadLibrary(path, { checkAbi: false })`"
-msgstr ""
+msgstr "Node.js：`loadLibrary(path, { checkAbi: false })`"
 
 #: docs/configuration.md
 msgid "The same, for Node.js ([Node.js install](1))."
-msgstr ""
+msgstr "同上，用于 Node.js（[Node.js 安装](1)）。"
 
 #: docs/configuration.md
 msgid "C# and C++ have no such setting: a library of another ABI is always refused ([what each does](1)). Neither has Go: it is compiled against the header, and a program started with a library of another ABI stops at once ([Go troubleshooting](2)); the remedy is to build it against the library's headers."
-msgstr ""
+msgstr "C# 和 C++ 没有这样的设置：总是拒绝 ABI 不同的库（[各自的做法](1)）。Go 也没有：它按头文件编译，如果程序启动时用的是 ABI 不同的库，会立即停止（[Go 故障排查](2)）；解决办法是按该库的头文件构建程序。"
 
 #: docs/configuration.md
 msgid "The library inside the packages"
-msgstr ""
+msgstr "包内自带的库"
 
 #: docs/configuration.md
 msgid "From 1.1.0 on the jars and the NuGet packages carry the C library (core and crypto-agility), and are the last place it is looked for: a file named (`KMIPKIT_LIBRARY`, `-Dkmipkit.library.path`, `Kmip.LoadLibrary`) or one the system finds comes first, and one found of another ABI gives way to the package's ([Java](1), [C#](2)). Go and C++ fetch the release's archive instead, by a command or an option."
-msgstr ""
+msgstr "从 1.1.0 起，jar 和 NuGet 包都带有 C 库（核心和密码敏捷性），并且那里是最后查找的位置：指定的文件（`KMIPKIT_LIBRARY`、`-Dkmipkit.library.path`、`Kmip.LoadLibrary`）或系统找到的文件优先；如果找到的库 ABI 不同，则改用包中的库（[Java](1)、[C#](2)）。Go 和 C++ 则通过一条命令或一个选项获取发布版本的归档。"
 
 #: docs/configuration.md
 msgid "`KMIPKIT_OPENSSL=system` or `bundled`; Java also `-Dkmipkit.openssl=`, which comes first"
-msgstr ""
+msgstr "`KMIPKIT_OPENSSL=system` 或 `bundled`；Java 还有 `-Dkmipkit.openssl=`，它优先"
 
 #: docs/configuration.md
 msgid "Linux: `system` if it loads, else `bundled`; macOS, Windows: `bundled`"
-msgstr ""
+msgstr "Linux：能加载时为 `system`，否则为 `bundled`；macOS、Windows：`bundled`"
 
 #: docs/configuration.md
 msgid "Which of the package's libraries is used: the one linked to the system's OpenSSL 3 (`libssl.so.3`, Linux only) or the one with OpenSSL built in. Core and crypto-agility take the same. Another value is an error, and `system` on macOS or Windows too, which says to name a library of your own instead."
-msgstr ""
+msgstr "使用包中的哪一个库：链接到系统 OpenSSL 3 的那个（`libssl.so.3`，仅限 Linux），还是内置 OpenSSL 的那个。核心和密码敏捷性使用同一种。其他值会报错；在 macOS 或 Windows 上使用 `system` 也会报错，错误消息会建议改为指定自己的库。"
 
 #: docs/configuration.md
 msgid "`bundled`: the system's OpenSSL is older than the package's and you want the newer one, or the same behaviour on every machine. `system`: to fail rather than run without the system's OpenSSL (its FIPS provider, its updates)."
-msgstr ""
+msgstr "`bundled`：系统的 OpenSSL 比包中的旧，而你想用较新的那个，或想让每台机器的行为相同。`system`：宁可失败，也不在没有系统 OpenSSL（它的 FIPS provider、它的更新）的情况下运行。"
 
 #: docs/configuration.md
 msgid "Java: `-Dkmipkit.library.extractDir=<directory>`"
-msgstr ""
+msgstr "Java：`-Dkmipkit.library.extractDir=<directory>`"
 
 #: docs/configuration.md
 msgid "Where the jar's library is copied before it is loaded (a new directory of a random name, owner-only, removed at the end; on Windows at a later start)."
-msgstr ""
+msgstr "jar 中的库在加载前复制到哪里（一个名称随机的新目录，只有所有者可以访问，结束时删除；在 Windows 上则在以后某次启动时删除）。"
 
 #: docs/configuration.md
 msgid "`/tmp` is mounted `noexec`, or is not writable."
-msgstr ""
+msgstr "`/tmp` 以 `noexec` 方式挂载，或不可写。"
 
 #: docs/configuration.md
 msgid "Go: `kmipkit-library -dir <directory>`"
-msgstr ""
+msgstr "Go：`kmipkit-library -dir <directory>`"
 
 #: docs/configuration.md
 msgid "`kmipkit` under the user's cache directory"
-msgstr ""
+msgstr "用户缓存目录下的 `kmipkit`"
 
 #: docs/configuration.md
 msgid "Where [the command](1) unpacks the release archive; `-version`, `-agility-version` another release of the same ABI."
-msgstr ""
+msgstr "[该命令](1)把发布归档解压到哪里；用 `-version`、`-agility-version` 指定 ABI 相同的另一个发布版本。"
 
 #: docs/configuration.md
 msgid "A build machine with its own cache or a shared directory."
-msgstr ""
+msgstr "构建机器有自己的缓存或共享目录。"
 
 #: docs/configuration.md
 msgid "C++: `-DKMIPKIT_CPP_FETCH_C=ON`, `-DKMIPKIT_AGILITY_CPP_FETCH_C=ON`"
-msgstr ""
+msgstr "C++：`-DKMIPKIT_CPP_FETCH_C=ON`、`-DKMIPKIT_AGILITY_CPP_FETCH_C=ON`"
 
 #: docs/configuration.md
 msgid "Whether CMake downloads the release archive of the C library when it does not find it ([C++ install](1))."
-msgstr ""
+msgstr "CMake 找不到 C 库时，是否下载它的发布归档（[C++ 安装](1)）。"
 
 #: docs/configuration.md
 msgid "A build with no C library installed and network access to GitHub."
-msgstr ""
+msgstr "构建环境没有安装 C 库，但可以访问 GitHub。"
 
 #: docs/configuration.md
 msgid "`KMIPKIT_LIBRARY` still decides over all of these, and is how a library built with a newer OpenSSL than the package's is used. Python leaves its loading as it was: its wheels carry the library with OpenSSL inside (the `manylinux` rules do not let them link the system's); to use the system's OpenSSL, point `KMIPKIT_LIBRARY` at a library that links it (a Linux archive of a C release, or one built from source; [Python install](1)). The packages of Node.js carry the same libraries as the jars and obey `KMIPKIT_OPENSSL`, before the system's loader is asked ([Node.js install](2)). Every language says which OpenSSL is in use: `openssl_version()` and its like ([releases](3)), and, from 1.5.0 on, whether its FIPS module is in use ([FIPS 140](4))."
-msgstr ""
+msgstr "`KMIPKIT_LIBRARY` 仍然优先于以上所有设置；要使用以比包中更新的 OpenSSL 构建的库，也是通过它。Python 的加载方式没有变化：它的 wheel 带有内置 OpenSSL 的库（`manylinux` 的规则不允许链接系统的 OpenSSL）；要使用系统的 OpenSSL，让 `KMIPKIT_LIBRARY` 指向链接了它的库（C 发布版本的 Linux 归档，或从源代码构建的库；[Python 安装](1)）。Node.js 的包带有与 jar 相同的库，并遵从 `KMIPKIT_OPENSSL`，它先于系统的加载器（[Node.js 安装](2)）。每种语言都能说明正在使用哪个 OpenSSL：`openssl_version()` 及其对应函数（[发布版本](3)）；从 1.5.0 起，还能说明是否在使用它的 FIPS 模块（[FIPS 140](4)）。"
 
 #: docs/configuration.md
 msgid "The settings of an [envelope](1) (from 1.1.0 on), with the Rust names; each language's page has its own spelling."
-msgstr ""
+msgstr "[信封](1)的设置（从 1.1.0 起），使用 Rust 名称；各语言的页面有自己的写法。"
 
 #: docs/configuration.md
 msgid "The KMS key it seals with, and opens with."
-msgstr ""
+msgstr "用来密封和解封的 KMS 密钥。"
 
 #: docs/configuration.md
 msgid "only the envelope's key"
-msgstr ""
+msgstr "只有信封的密钥"
 
 #: docs/configuration.md
 msgid "Other KMS keys whose data it opens and rewraps."
-msgstr ""
+msgstr "其他 KMS 密钥：信封可以解封用它们密封的数据，并重新包装。"
 
 #: docs/configuration.md
 msgid "The KMS key was rotated and data sealed with the old one remains."
-msgstr ""
+msgstr "KMS 密钥已轮换，但仍有用旧密钥密封的数据。"
 
 #: docs/configuration.md
 msgid "Whether it opens with whatever key the data names."
-msgstr ""
+msgstr "是否用数据中指明的任何密钥来解封。"
 
 #: docs/configuration.md
 msgid "Every key the client may use is for this, and the program does not know them in advance."
-msgstr ""
+msgstr "客户端可以使用的所有密钥都用于此目的，而程序事先不知道有哪些。"
 
 #: docs/configuration.md
 msgid "64 KiB (16 bytes to 16 MiB)"
-msgstr ""
+msgstr "64 KiB（16 字节到 16 MiB）"
 
 #: docs/configuration.md
 msgid "The size of the segments it seals: memory per stream, and how much is written before a failure is found."
-msgstr ""
+msgstr "密封时分段的大小：决定每个流占用的内存，以及发现失败之前会写出多少数据。"
 
 #: docs/configuration.md
 msgid "Very large files on a machine with memory to spare, or tiny values where 16 bytes per segment matter."
-msgstr ""
+msgstr "在内存充裕的机器上处理非常大的文件，或数据很小、每个分段的 16 字节也需要计较。"
 
 #: docs/configuration.md
 msgid "`suite(number)` (from 1.5.0 on)"
-msgstr ""
+msgstr "`suite(number)`（从 1.5.0 起）"
 
 #: docs/configuration.md
 msgid "1 (1 or 2)"
-msgstr ""
+msgstr "1（1 或 2）"
 
 #: docs/configuration.md
 msgid "How it encrypts what it seals: with nonces made by KMIPKit (1) or inside the cryptographic module (2). It reads both."
-msgstr ""
+msgstr "密封时如何加密：nonce 由 KMIPKit 生成（1），或在密码模块内部生成（2）。两种都能读取。"
 
 #: docs/configuration.md
 msgid "A validated module (FIPS 140) is asked for, and every program that reads has 1.5.0. [The two suites](1)."
-msgstr ""
+msgstr "要求使用经过验证的模块（FIPS 140），并且所有读取数据的程序都是 1.5.0。[两种套件](1)。"
 
 #: docs/configuration.md
 msgid "Whether one data key seals several messages, up to so many (2^32 at most) and so long. A revoked KMS key still seals for that time."
-msgstr ""
+msgstr "是否用一个数据密钥密封多条消息，以及最多多少条（上限 2^32）、最长多久。在这段时间内，已吊销的 KMS 密钥仍能密封。"
 
 #: docs/configuration.md
 msgid "The KMS cannot take one *Encrypt* per message. [What it costs](1)."
-msgstr ""
+msgstr "KMS 承受不了每条消息一次 *Encrypt*。[代价](1)。"
 
 #: docs/configuration.md
 msgid "`reuse_data_key_bytes(bytes)` (from 1.3.0 on)"
-msgstr ""
+msgstr "`reuse_data_key_bytes(bytes)`（从 1.3.0 起）"
 
 #: docs/configuration.md
 msgid "1 GiB (`REUSE_BYTES`; 1 TiB at most)"
-msgstr ""
+msgstr "1 GiB（`REUSE_BYTES`；最多 1 TiB）"
 
 #: docs/configuration.md
 msgid "How many bytes a reused data key seals."
-msgstr ""
+msgstr "一个重复使用的数据密钥能密封多少字节。"
 
 #: docs/configuration.md
 msgid "One leaked data key must open less, or large files share one."
-msgstr ""
+msgstr "希望一个数据密钥泄漏时能解封的数据更少，或多个大文件共用一个数据密钥。"
 
 #: docs/configuration.md
 msgid "Whether opened data keys are kept, up to so many and so long. A revoked KMS key still opens for that time."
-msgstr ""
+msgstr "是否保留已解开的数据密钥，以及最多多少个、最长多久。在这段时间内，已吊销的 KMS 密钥仍能解封。"
 
 #: docs/configuration.md
 msgid "The same data, or data sealed with a reused key, is opened again and again. [What it costs](1)."
-msgstr ""
+msgstr "反复解封同一份数据，或用重复使用的密钥密封的数据。[代价](1)。"
 
 #: docs/configuration.md
 msgid "Crypto-agility (a package of its own)"
-msgstr ""
+msgstr "密码敏捷性（单独的包）"
 
 #: docs/configuration.md
 msgid "The settings of [`kmipkit-agility`](1), for a program that installs it; without it, nothing here exists. The Rust names, as in [the Rust page](2)."
-msgstr ""
+msgstr "[`kmipkit-agility`](1) 的设置，供安装了它的程序使用；没有安装时，这里的内容都不存在。使用 Rust 名称，与 [Rust 页面](2)相同。"
 
 #: docs/configuration.md
 msgid "none: the mode is asked for (`Mode::default()` is `Off`)"
-msgstr ""
+msgstr "无：必须指定模式（`Mode::default()` 是 `Off`）"
 
 #: docs/configuration.md
 msgid "Whether the policies refuse and fill in (`Enforce`), only report (`Warn`), or do nothing (`Off`)."
-msgstr ""
+msgstr "策略是执行拒绝和填写（`Enforce`），只报告（`Warn`），还是什么都不做（`Off`）。"
 
 #: docs/configuration.md
 msgid "Trying a policy before enforcing it: `Warn`."
-msgstr ""
+msgstr "在强制执行策略之前先试用：`Warn`。"
 
 #: docs/configuration.md
 msgid "Where the guard writes, in each object made under its policies, which policies and versions they were ([the mark](1)): *Application Specific Information*, a *Vendor Attribute*, the *Description*, or nowhere (`Off`)."
-msgstr ""
+msgstr "对于在策略之下创建的每个对象，守卫把所用的策略及其版本写在哪里（[标记](1)）：*Application Specific Information*、*Vendor Attribute*、*Description*，或不写（`Off`）。"
 
 #: docs/configuration.md
 msgid "The server refuses the attribute."
-msgstr ""
+msgstr "服务器拒绝该属性。"
 
 #: docs/configuration.md
 msgid "`RotateOptions::offset(seconds)`, given to `rotate` and `rotate_if_due`; `offset` in the other languages"
-msgstr ""
+msgstr "`RotateOptions::offset(seconds)`，传给 `rotate` 和 `rotate_if_due`；其他语言中为 `offset`"
 
 #: docs/configuration.md
 msgid "none: the new key is *Active* at once"
-msgstr ""
+msgstr "无：新密钥立即成为 *Active*"
 
 #: docs/configuration.md
 msgid "How long after a rotation the new key becomes *Active* ([an overlap](1))."
-msgstr ""
+msgstr "轮换之后多久新密钥成为 *Active*（[重叠期](1)）。"
 
 #: docs/configuration.md
 msgid "Programs need time to learn of the new key, on a server that leaves the old one *Active*."
-msgstr ""
+msgstr "程序需要时间来获知新密钥，并且服务器会让旧密钥保持 *Active*。"
 
 #: docs/configuration.md
 msgid "`InventoryOptions::page_size(keys)`, given to `inventory`; the page size in the other languages"
-msgstr ""
+msgstr "`InventoryOptions::page_size(keys)`，传给 `inventory`；其他语言中为页大小"
 
 #: docs/configuration.md
 msgid "How many keys each *Locate* of the inventory asks for."
-msgstr ""
+msgstr "清单的每次 *Locate* 请求多少个密钥。"
 
 #: docs/configuration.md
 msgid "The server is slow with long answers, or has a limit on their size."
-msgstr ""
+msgstr "服务器处理长响应很慢，或对响应大小有限制。"
 
 #: docs/configuration.md
 msgid "`ReencryptOptions::through_the_client(allowed)`, given to `reencrypt`; an option of the same name in the other languages, as those that follow"
-msgstr ""
+msgstr "`ReencryptOptions::through_the_client(allowed)`，传给 `reencrypt`；其他语言中是同名的选项，以下各项也是如此"
 
 #: docs/configuration.md
 msgid "`false`: the plaintext does not leave the server"
-msgstr ""
+msgstr "`false`：明文不离开服务器"
 
 #: docs/configuration.md
 msgid "Whether the plaintext may come to the program and go back ([why](1))."
-msgstr ""
+msgstr "明文是否可以传到程序再传回去（[原因](1)）。"
 
 #: docs/configuration.md
 msgid "The server cannot re-encrypt without it, as Cosmian KMS 5.30.0, and the program may see the data."
-msgstr ""
+msgstr "服务器不这样做就无法重新加密，例如 Cosmian KMS 5.30.0，并且程序可以看到这些数据。"
 
 #: docs/configuration.md
 msgid "`ReencryptOptions::parameters(parameters)`, given to `reencrypt`"
-msgstr ""
+msgstr "`ReencryptOptions::parameters(parameters)`，传给 `reencrypt`"
 
 #: docs/configuration.md
 msgid "none: the key's own"
-msgstr ""
+msgstr "无：使用密钥自己的参数"
 
 #: docs/configuration.md
 msgid "The *Cryptographic Parameters* of the new data."
-msgstr ""
+msgstr "新数据的 *Cryptographic Parameters*。"
 
 #: docs/configuration.md
 msgid "The key has none, or the mode needs *Random IV*."
-msgstr ""
+msgstr "密钥没有参数，或模式需要 *Random IV*。"
 
 #: docs/configuration.md
 msgid "`VerifyOptions::one_is_enough(enough)`, given to `verify_dual`"
-msgstr ""
+msgstr "`VerifyOptions::one_is_enough(enough)`，传给 `verify_dual`"
 
 #: docs/configuration.md
 msgid "`false`: both signatures"
-msgstr ""
+msgstr "`false`：两个签名都要有效"
 
 #: docs/configuration.md
 msgid "Whether one valid signature is enough ([two signatures](1))."
-msgstr ""
+msgstr "是否只要一个签名有效就足够（[两个签名](1)）。"
 
 #: docs/configuration.md
 msgid "The verifier does not know one of the algorithms yet."
-msgstr ""
+msgstr "验证方还不认识其中一种算法。"
 
 #: docs/configuration.md
 msgid "Whether a signature counts although the policies refuse its key or its parameters, or none is in force."
-msgstr ""
+msgstr "当策略拒绝签名的密钥或参数，或没有任何策略生效时，签名是否仍然算数。"
 
 #: docs/configuration.md
 msgid "Verifying what was signed before the policy changed."
-msgstr ""
+msgstr "验证在策略改变之前签名的内容。"
 
 #: docs/configuration.md
 msgid "Whether a signature counts although the server does not say the private key."
-msgstr ""
+msgstr "当服务器没有说明私钥时，签名是否仍然算数。"
 
 #: docs/configuration.md
 msgid "The public keys were imported alone, and the program knows by other means that the private ones are safe."
-msgstr ""
+msgstr "只导入了公钥，并且程序通过其他途径知道私钥是安全的。"
 
 #: docs/configuration.md
 msgid "none: no thread; the program calls `refresh`"
-msgstr ""
+msgstr "无：没有线程；由程序调用 `refresh`"
 
 #: docs/configuration.md
 msgid "How often the store reads its source again."
-msgstr ""
+msgstr "存储多久重新读取一次来源。"
 
 #: docs/configuration.md
 msgid "Policies should come into force by themselves."
-msgstr ""
+msgstr "策略应该自动生效。"
 
 #: docs/configuration.md
 msgid "Rules no policy from outside can lower."
-msgstr ""
+msgstr "任何外部策略都不能降低的规则。"
 
 #: docs/configuration.md
 msgid "Something must never be allowed, whatever a server says."
-msgstr ""
+msgstr "无论服务器怎么说，某些事情都绝不能允许。"
 
 #: docs/configuration.md
 msgid "Which keys a policy must be signed with."
-msgstr ""
+msgstr "策略必须用哪些密钥签名。"
 
 #: docs/configuration.md
 msgid "The source of the policies is not fully trusted."
-msgstr ""
+msgstr "策略的来源不完全可信。"
 
 #: docs/configuration.md
 msgid "none: no file is written"
-msgstr ""
+msgstr "无：不写入文件"
 
 #: docs/configuration.md
 msgid "Where the highest serial of each signed policy is kept, so that a restart takes no older version."
-msgstr ""
+msgstr "把每个已签名策略的最高序列号保存在哪里，使重启后不会接受更旧的版本。"
 
 #: docs/configuration.md
 msgid "With signatures, on a program that restarts."
-msgstr ""
+msgstr "使用签名，并且程序会重启。"
 
 #: docs/configuration.md
 msgid "What the guards do when the source cannot be read: keep the last valid policies, or refuse every request of the guards that enforce."
-msgstr ""
+msgstr "无法读取来源时守卫怎么做：保留最后一批有效的策略，或让强制执行的守卫拒绝所有请求。"
 
 #: docs/configuration.md
 msgid "A program must not run on policies it cannot check."
-msgstr ""
+msgstr "程序不得依据无法检查的策略运行。"
 
 #: docs/configuration.md
 msgid "1 second to 5 minutes"
-msgstr ""
+msgstr "1 秒到 5 分钟"
 
 #: docs/configuration.md
 msgid "The waits before a lost connection to a central server is opened again."
-msgstr ""
+msgstr "与中央服务器的连接断开后，重新建立之前的等待时间。"
 
 #: docs/configuration.md
 msgid "Many programs share one central server."
-msgstr ""
+msgstr "很多程序共用一个中央服务器。"
 
 #: docs/configuration.md
 msgid "The settings of the central server, the program `kmipkit-agility-server`, are on [its page](1). A central server inside a program also chooses its minimum TLS version, its cipher list, its cipher suites, how long it waits for each read and write and for a connection, how long a whole message may take, and the largest message and the deepest nesting it accepts, with the names and the defaults of [a listener](2): in Rust, in the `ListenerConfig` it is given; in the other languages, in its own options."
-msgstr ""
+msgstr "中央服务器（程序 `kmipkit-agility-server`）的设置在[它的页面](1)上。程序内部的中央服务器还可以选择最低 TLS 版本、密码列表、密码套件、每次读写和建立连接的等待时间、整条消息最长可以用多久，以及它接受的最大消息和最深嵌套，名称和默认值与[监听器](2)相同：在 Rust 中，写在传给它的 `ListenerConfig` 里；在其他语言中，写在它自己的选项里。"
 
 #: docs/configuration.md
 msgid "**Zero, and not given**, are the same in these settings, in every language: a time, a number or a size of zero is the default (in Rust, not the times of the `ListenerConfig` of a central server: a `timeout` or a `message_timeout` of zero is refused, and an `accept_timeout` of zero does not wait, which keeps a thread busy: do not give it), and an interval of zero for `StoreBuilder::every` is no periodic refresh. An interval above zero and under 10 ms is 10 ms."
-msgstr ""
+msgstr "在这些设置中，**零与不指定**在每种语言里含义相同：时间、数量或大小为零表示默认值（在 Rust 中，中央服务器的 `ListenerConfig` 的时间除外：`timeout` 或 `message_timeout` 为零会遭到拒绝；`accept_timeout` 为零则不等待，会让一个线程一直忙碌：不要这样设置）；`StoreBuilder::every` 的间隔为零表示不定期刷新。大于零但小于 10 ms 的间隔按 10 ms 处理。"
 
 #: docs/configuration.md
 msgid "In C++ the settings are the fields of `StoreOptions`, `ReencryptOptions`, `VerifyOptions` and `CentralOptions` ([the page](1))."
-msgstr ""
+msgstr "在 C++ 中，这些设置是 `StoreOptions`、`ReencryptOptions`、`VerifyOptions` 和 `CentralOptions` 的字段（[见该页面](1)）。"
 
 #: docs/configuration.md
 msgid "Not everything fixed is a decision of the client's:"
-msgstr ""
+msgstr "并非所有固定的内容都是客户端的决定："
 
 #: docs/configuration.md
 msgid "**What KMIP fixes.** The headers of an HTTPS request, the layout of a message, that TLS is 1.2 or later."
-msgstr ""
+msgstr "**KMIP 规定的内容。** HTTPS 请求的头部、消息的布局、TLS 必须是 1.2 或更高版本。"
 
 #: docs/configuration.md
 msgid "**Forms that are not a choice.** A Long Integer beyond ±2^52 or a Big Integer is a hexadecimal string in JSON (a JSON number cannot hold it); hexadecimal digits are upper case; the optional `name` beside a tag in hexadecimal is left out ([profiles.md](1))."
-msgstr ""
+msgstr "**没有选择余地的形式。** 超出 ±2^52 的 Long Integer 或 Big Integer 在 JSON 中写成十六进制字符串（JSON 数字容纳不下）；十六进制数字用大写；十六进制标签旁边可选的 `name` 会省略（[profiles.md](1)）。"
 
 #: docs/configuration.md
 msgid "**What protects the client from a broken server and no program needs to tune.** A line of an HTTP response longer than 8 KiB, or more than 100 headers, is refused."
-msgstr ""
+msgstr "**保护客户端不受故障服务器影响、程序无需调整的内容。** HTTP 响应中超过 8 KiB 的行，或超过 100 个头部，都会遭到拒绝。"
 
 #: docs/configuration.md
 msgid "**`TCP_NODELAY`**, always on: a KMIP request is one small write that must leave at once."
-msgstr ""
+msgstr "**`TCP_NODELAY`** 始终开启：KMIP 请求是一次很小的写入，必须立即发出。"
 
 #: docs/configuration.md
 msgid "**How often a listener looks for a connection or a close**: every 10 ms. It bounds how long `close` takes to interrupt an `accept`, and keeps the library without `unsafe` code for it."
-msgstr ""
+msgstr "**监听器多久检查一次新连接或关闭**：每 10 ms。它限定了 `close` 需要多久才能中断 `accept`，也让库不必为此使用 `unsafe` 代码。"
 
 #: docs/configuration.md
 msgid "**The `size` at the start of every C structure** a program gives or the library writes into (requests, options, `kmip_retry`, `kmip_vendor`, `kmip_transport`, `kmip_async_transport`, `kmip_handler`, responses, `kmip_buffer`): it is how the ABI grows without breaking, not a choice. Start each from its `_INIT` macro ([C memory](1))."
-msgstr ""
+msgstr "**每个 C 结构开头的 `size`**，这些结构由程序提供，或由库写入（请求、选项、`kmip_retry`、`kmip_vendor`、`kmip_transport`、`kmip_async_transport`、`kmip_handler`、响应、`kmip_buffer`）：它让 ABI 可以扩展而不破坏兼容性，不是一个选择。每个结构都要用它的 `_INIT` 宏初始化（[C 内存](1)）。"
 
 #: docs/configuration.md
 msgid "If you need one of these changed, that is a reason to open an issue, not to fork: the rule is that a decision of the client's is a setting ([decision 0017](1))."
-msgstr ""
+msgstr "如果你需要更改其中某一项，应该提交 issue，而不是创建分叉：规则是，凡是客户端的决定都要有设置（[决策 0017](1)）。"
 
 #: docs/configuration.md
 msgid "Tests"
-msgstr ""
+msgstr "测试"
 
 #: docs/configuration.md
 msgid "`crates/kmipkit/tests/settings.rs` checks every default listed here that can be observed, and that each setting changes what it says, for both clients; `crates/kmipkit/tests/s2c.rs` does it for the listener (the 5 minutes of `accept_timeout`, a timeout that is accepted again, closing); `crates/kmipkit/tests/profiles.rs` checks what reaches the wire for each setting of [server compatibility](1), for the connection and for a call, and which level wins."
-msgstr ""
+msgstr "`crates/kmipkit/tests/settings.rs` 针对两种客户端，检查这里列出的每个可观察的默认值，并检查每个设置确实改变它所说的内容；`crates/kmipkit/tests/s2c.rs` 对监听器做同样的检查（`accept_timeout` 的 5 分钟、超时后再次接受连接、关闭）；`crates/kmipkit/tests/profiles.rs` 针对[服务器兼容性](1)的每个设置，检查在连接级别和单次调用级别实际发送的内容，以及哪个级别优先。"
 
 #: docs/configuration.md
 msgid "In Terraform"
-msgstr ""
+msgstr "在 Terraform 中"
 
 #: docs/configuration.md
 msgid "From 1.3.0 on, the [Terraform provider](1) has the settings a connection needs, with the names and the environment variables of the [command line](2), but for `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` and `KMIP_SERVER`, which it does not read ([its arguments](3)). It decides four itself: a pool of 10 connections, Terraform's own parallelism; an attribute it cannot read is left out rather than an error; nothing connects until an object needs it; and its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and `SSL_CERT_DIR` name and not the system's authorities."
-msgstr ""
+msgstr "从 1.3.0 起，[Terraform provider](1) 具有连接所需的设置，名称和环境变量与[命令行](2)相同，但它不读取 `KMIP_PASSWORD_FILE`、`KMIP_CONFIG` 和 `KMIP_SERVER`（[它的参数](3)）。有四项由它自己决定：使用 10 个连接的连接池，这是 Terraform 自身的并行度；无法读取的属性会略过，而不是报错；在某个对象需要之前不建立任何连接；它使用自带的 OpenSSL，因此没有 `ca` 时，它信任 `SSL_CERT_FILE` 和 `SSL_CERT_DIR` 指定的 CA，而不是系统的 CA。"
 
 #: docs/configuration.md
 msgid "In Kubernetes"
-msgstr ""
+msgstr "在 Kubernetes 中"
 
 #: docs/configuration.md
 msgid "From 1.3.0 on, a [`KmipConnection`](1) has the settings of a connection, with the names of the command line in the form of Kubernetes (`serverName`, `kmipVersion`). It decides three itself: a client for each look, without a pool; no way to skip the verification of the server; and no authority but the one given."
-msgstr ""
+msgstr "从 1.3.0 起，[`KmipConnection`](1) 具有连接的设置，名称取自命令行，写成 Kubernetes 的形式（`serverName`、`kmipVersion`）。有三项由它自己决定：每次查看使用一个客户端，不用连接池；没有办法跳过对服务器的验证；除了指定的 CA，不信任其他 CA。"
 
 #: docs/configuration.md
 msgid "In the PKCS#11 module"
-msgstr ""
+msgstr "在 PKCS#11 模块中"
 
 #: docs/configuration.md
 msgid "From 1.3.0 on, the [PKCS#11 module](1) reads the configuration file of the command line, and three settings of its own in it, `pool`, `pool-wait` and `remember-labels` (from 1.6.0 on). It decides three itself: a request that was lost is sent once more, also to sign, to encrypt and to decrypt; an attribute it cannot read is left out; and, in the released files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and `SSL_CERT_DIR` name and not the system's authorities."
-msgstr ""
+msgstr "从 1.3.0 起，[PKCS#11 模块](1)读取命令行的配置文件，其中有三个它自己的设置：`pool`、`pool-wait` 和 `remember-labels`（从 1.6.0 起）。有三项由它自己决定：丢失的请求会再发送一次，签名、加密和解密也是如此；无法读取的属性会略过；在发布的文件中，它使用自带的 OpenSSL，因此没有 `ca` 时，它信任 `SSL_CERT_FILE` 和 `SSL_CERT_DIR` 指定的 CA，而不是系统的 CA。"
 
 #: docs/configuration.md
 msgid "In Spring Boot and ASP.NET Core"
-msgstr ""
+msgstr "在 Spring Boot 和 ASP.NET Core 中"
 
 #: docs/configuration.md
 msgid "From 1.1.0 on, the [Spring Boot starter](1) and [`KmipKit.AspNetCore`](2) make these settings from the framework's configuration, with the names of the [command line](3). Skipping the verification of the server is only in code there. The few they decide themselves, each with its setting:"
-msgstr ""
+msgstr "从 1.1.0 起，[Spring Boot starter](1) 和 [`KmipKit.AspNetCore`](2) 根据框架的配置生成这些设置，名称与[命令行](3)相同。在那里，只有用代码才能跳过对服务器的验证。有少数几项由它们自己决定，每项都有对应的设置："
 
 #: docs/configuration.md
 msgid "A service uses the server from several threads; the library's own default is no pool."
-msgstr ""
+msgstr "服务会从多个线程使用服务器；库自身的默认值是不用连接池。"
 
 #: docs/configuration.md
 msgid "off: connect at the first use"
-msgstr ""
+msgstr "关闭：首次使用时连接"
 
 #: docs/configuration.md
 msgid "An application starts when its KMS is down, and its health says so."
-msgstr ""
+msgstr "应用在 KMS 停机时也能启动，并通过健康状态反映出来。"
 
 #: docs/configuration.md
 msgid "`kmipkit.health.timeout`, the `timeout` of `AddKmip`"
-msgstr ""
+msgstr "`kmipkit.health.timeout`，即 `AddKmip` 的 `timeout`"
 
 #: docs/configuration.md
 msgid "5 seconds"
-msgstr ""
+msgstr "5 秒"
 
 #: docs/configuration.md
 msgid "A health endpoint must answer soon, whatever the request timeout."
-msgstr ""
+msgstr "无论请求的超时时间是多少，健康检查端点都必须很快响应。"
 
 #: docs/connections.md
 msgid "Connections: reconnecting, retries, pools and threads"
-msgstr ""
+msgstr "连接：重新连接、重试、连接池和线程"
 
 #: docs/connections.md
 msgid "What the client does about the connection, so that programs do not have to: it opens it again when it is lost, sends again what is safe to send again and nothing else, and shares a few connections among many threads. It works the same in every language. The settings are named as in Rust, as in [configuration.md](1); each language's connecting page shows them in its own code ([Rust](2), [C](3), [Java](4), [C#](5), [C++](6), [Python](7), [Go](8), [Node.js](9)). The reasons are in [decision 0014](10)."
-msgstr ""
+msgstr "客户端替程序处理与连接有关的事情：连接断开时重新建立；只重发可以安全重发的请求，其他一概不重发；让许多线程共用少量连接。所有语言的行为都相同。设置使用 Rust 名称，与 [configuration.md](1) 一致；各语言的连接页面用自己的代码展示（[Rust](2)、[C](3)、[Java](4)、[C#](5)、[C++](6)、[Python](7)、[Go](8)、[Node.js](9)）。理由见[决策 0014](10)。"
 
 #: docs/connections.md
 msgid "[One client, one connection](1), [A pool for several threads](2)"
-msgstr ""
+msgstr "[一个客户端，一个连接](1)、[多个线程使用的连接池](2)"
 
 #: docs/connections.md
 msgid "What happens when the server closes an idle connection"
-msgstr ""
+msgstr "服务器关闭空闲连接时会怎样"
 
 #: docs/connections.md
 msgid "[A lost connection is opened again](1)"
-msgstr ""
+msgstr "[断开的连接会重新建立](1)"
 
 #: docs/connections.md
 msgid "Whether a request can be performed twice by a retry"
-msgstr ""
+msgstr "重试是否会让请求执行两次"
 
 #: docs/connections.md
 msgid "[What is sent again, and what is not](1)"
-msgstr ""
+msgstr "[哪些会重发，哪些不会](1)"
 
 #: docs/connections.md
 msgid "How long a call can wait"
-msgstr ""
+msgstr "一次调用可能等待多久"
 
 #: docs/connections.md
 msgid "[Timeouts](1)"
-msgstr ""
+msgstr "[超时](1)"
 
 #: docs/connections.md
 msgid "How to use it from asynchronous code"
-msgstr ""
+msgstr "如何在异步代码中使用"
 
 #: docs/connections.md
 msgid "[From asynchronous code](1)"
-msgstr ""
+msgstr "[在异步代码中](1)"
 
 #: docs/connections.md
 msgid "A client is one connection and serves one request at a time. It can be handed from one thread to another, but two threads cannot use it at once; to use the server from several threads at once, use a [pool](1). How each language holds this is in its concurrency page ([Rust](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)); in C, the caller keeps the rule."
-msgstr ""
+msgstr "一个客户端就是一个连接，一次只处理一个请求。它可以从一个线程交给另一个线程，但两个线程不能同时使用它；要从多个线程同时使用服务器，请用[连接池](1)。各语言如何保证这一点，见其并发页面（[Rust](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)）；在 C 中，由调用方遵守这条规则。"
 
 #: docs/connections.md
 msgid "Everything on this page is a setting of the client, said once where the client is made and the same for every request:"
-msgstr ""
+msgstr "本页的所有内容都是客户端的设置，在创建客户端的地方指定一次，对每个请求都相同："
 
 #: docs/connections.md
 msgid "Whether the connection stays open between requests (`Persistent`) or one is opened and closed for each (`PerRequest`)."
-msgstr ""
+msgstr "连接在请求之间保持打开（`Persistent`），还是每个请求打开并关闭一个（`PerRequest`）。"
 
 #: docs/connections.md
 msgid "Whether, how many times and how far apart a request is sent again when the connection fails."
-msgstr ""
+msgstr "连接失败时，请求是否重发、重发多少次、间隔多久。"
 
 #: docs/connections.md
 msgid "once, at once"
-msgstr ""
+msgstr "一次，立即"
 
 #: docs/connections.md
 msgid "How many connections (and so how many requests at once) the threads of the program share."
-msgstr ""
+msgstr "程序的线程共用多少个连接（也就是同时能有多少个请求）。"
 
 #: docs/connections.md
 msgid "no pool: one client"
-msgstr ""
+msgstr "没有连接池：一个客户端"
 
 #: docs/connections.md
 msgid "How long to wait for the server: each read and write, opening the connection, and a whole exchange ([timeouts](1))."
-msgstr ""
+msgstr "等待服务器多久：每次读取和写入、建立连接，以及整个交互（[超时](1)）。"
 
 #: docs/connections.md
 msgid "30 seconds; opening, the same; a whole exchange, 120 seconds"
-msgstr ""
+msgstr "30 秒；建立连接相同；整个交互 120 秒"
 
 #: docs/connections.md
 msgid "Persistent, or one connection per request"
-msgstr ""
+msgstr "持久连接，或每个请求一个连接"
 
 #: docs/connections.md
 msgid "By default a client keeps its connection open: one TLS handshake serves every request. With `.connection(Connection::PerRequest)` it opens a connection for each message and closes it when the response arrives, so nothing stays open while the program is idle. That costs a handshake per request (about 2.4 ms between two machines of one cloud zone, against 120 µs for a request on an open connection: [performance](1)); it is for servers or networks that do not keep idle connections, and for programs that talk to the server rarely. The certificates are read once either way: a client makes OpenSSL's context on its first connection and keeps it."
-msgstr ""
+msgstr "默认情况下，客户端让连接保持打开：一次 TLS 握手服务所有请求。使用 `.connection(Connection::PerRequest)` 时，它为每条消息打开一个连接，收到响应后关闭，因此程序空闲时没有任何连接打开。代价是每个请求一次握手（在同一云可用区的两台机器之间约 2.4 ms，而在已打开的连接上一个请求是 120 µs：[性能](1)）；它适合不保留空闲连接的服务器或网络，以及很少与服务器通信的程序。两种方式都只读取一次证书：客户端在第一次连接时创建 OpenSSL 的上下文，并一直保留。"
 
 #: docs/connections.md
 msgid "Retries work the same either way. A pool of per-request clients keeps nothing open and still limits how many requests are in flight. `Client::serve`, which answers the server's own requests, needs a persistent connection."
-msgstr ""
+msgstr "两种方式的重试相同。由按请求连接的客户端组成的连接池不会让任何连接保持打开，但仍会限制同时进行的请求数量。`Client::serve` 用来响应服务器自己发出的请求，它需要持久连接。"
 
 #: docs/connections.md
 msgid "A lost connection is opened again"
-msgstr ""
+msgstr "断开的连接会重新建立"
 
 #: docs/connections.md
 msgid "A server may close a connection that stays idle, and a network may drop it. A client made by `Client::builder(...).connect()` remembers how it connected, and opens a new connection, speaking the KMIP version agreed the first time, in two cases. A client is never left unusable."
-msgstr ""
+msgstr "服务器可能会关闭保持空闲的连接，网络也可能会丢弃它。用 `Client::builder(...).connect()` 创建的客户端记得自己是如何连接的，在两种情况下会打开新连接，并使用第一次协商的 KMIP 版本。客户端绝不会停留在不可用的状态。"
 
 #: docs/connections.md
 msgid "**The server closed the connection while it was idle.** Before it writes a request, the client looks, without waiting, at whether the connection was closed, or holds bytes nobody asked for (an answer in them could be taken for the answer to the request). If so, it opens another and sends the request there, **whatever the request is**: nothing had been sent. It is not a repetition, so it does not depend on `retry`."
-msgstr ""
+msgstr "**服务器在连接空闲时将其关闭。** 写入请求之前，客户端会查看（不等待）连接是否已关闭，或是否含有没有人请求过的字节（其中的响应可能会被当成对该请求的响应）。如果是，它会打开另一个连接并在那里发送请求，**无论是什么请求**：因为什么都还没有发送过。这不是重复发送，所以不取决于 `retry`。"
 
 #: docs/connections.md
 msgid "**An exchange fails.** The client discards the connection, and the next request opens another. Whether the request that failed is sent again is [below](1)."
-msgstr ""
+msgstr "**一次交互失败。** 客户端丢弃该连接，下一个请求会打开另一个。失败的请求是否重发，见[下文](1)。"
 
 #: docs/connections.md
 msgid "**What the look cannot see**: a server that closes the connection just after it, while the request is on its way, and a network that dropped the connection without telling anyone (a firewall that forgets idle connections). The request then fails during the exchange. One that only reads is sent again; a *Create* or an *Encrypt* returns the error, because nobody can tell whether the server did it. Where that happens often, open a connection per request, or use the client more often than the idle time of the server or the firewall."
-msgstr ""
+msgstr "**这种查看发现不了的情况**：服务器在查看之后、请求还在途中时关闭了连接，以及网络丢弃了连接却没有通知任何一方（例如会忘记空闲连接的防火墙）。这时请求在交互过程中失败。只读取的请求会重发；*Create* 或 *Encrypt* 则返回错误，因为没有人能知道服务器是否已经执行。如果某个环境经常出现这种情况，请为每个请求打开一个连接，或让客户端的使用间隔短于服务器或防火墙的空闲时间。"
 
 #: docs/connections.md
 msgid "A client made with `Client::over(transport, version)` was given its transport and cannot open another: it does not look at it before a request, reconnects nothing and repeats nothing. When an exchange fails in a way that leaves the connection in an unknown state (a timeout, a broken connection, an answer that could not be framed), it drops the transport, which closes it, so that a late answer is never read as the answer to the next request; every call after that fails with a connection error, without sending anything. Make a new client over a new transport then. An answer that came back whole keeps the transport, even one that cannot be read: the error says what is wrong with it, and the next request goes over the same transport. The same holds for a transport of your own in every binding (C `kmip_client_over` and `kmip_async_pool_over`, whose `close` is called then; Java and Python `Client.over` and `AsyncPool.over`; C# `Client.Over` and `AsyncPool.Over`; C++ `Client::over` and `AsyncPool::over`; Go `kmipkit.ClientOver` and `kmipkit.AsyncPoolOver`; Node.js `Client.over` and `AsyncPool.over`)."
-msgstr ""
+msgstr "用 `Client::over(transport, version)` 创建的客户端使用外部提供的传输，无法打开另一个：它在请求之前不查看传输，不重新连接，也不重发任何内容。如果一次交互失败后连接处于未知状态（超时、连接断开、无法确定边界的响应），它会丢弃该传输，从而将其关闭，这样迟到的响应绝不会被当成对下一个请求的响应；此后的每次调用都会以连接错误失败，并且不发送任何内容。这时请在新的传输上创建新的客户端。完整收到的响应会保留传输，即使响应无法读取：错误会说明问题所在，下一个请求仍使用同一个传输。各绑定中的自定义传输也是如此（C 的 `kmip_client_over` 和 `kmip_async_pool_over`，这时会调用其 `close`；Java 和 Python 的 `Client.over` 和 `AsyncPool.over`；C# 的 `Client.Over` 和 `AsyncPool.Over`；C++ 的 `Client::over` 和 `AsyncPool::over`；Go 的 `kmipkit.ClientOver` 和 `kmipkit.AsyncPoolOver`；Node.js 的 `Client.over` 和 `AsyncPool.over`）。"
 
 #: docs/connections.md
 msgid "Connecting to a server that is not ready"
-msgstr ""
+msgstr "连接到尚未就绪的服务器"
 
 #: docs/connections.md
 msgid "`retry` covers the requests of a client that is connected. Connecting itself (`connect()`, and a pool when it opens a connection) tries once by default: if nothing listens yet, or the TLS handshake fails, the error is returned at once. A server that has just started may accept TCP connections before its TLS is ready, and a program started with its server, or one that connects while the server restarts, says how long to keep trying with `connect_retry`: for example five more attempts, the first after half a second and each wait twice the one before (0.5, 1, 2, 4 and 8 seconds)."
-msgstr ""
+msgstr "`retry` 针对已连接的客户端的请求。连接本身（`connect()`，以及连接池打开连接时）默认只尝试一次：如果还没有程序在监听，或 TLS 握手失败，会立即返回错误。刚启动的服务器可能在 TLS 就绪之前就接受 TCP 连接；与服务器一同启动的程序，或在服务器重启期间连接的程序，可以用 `connect_retry` 指定持续尝试多久：例如再尝试五次，第一次在半秒之后，之后每次等待时间是前一次的两倍（0.5、1、2、4 和 8 秒）。"
 
 #: docs/connections.md
 msgid "What is tried again: a failure to open the TCP connection, a failed TLS handshake, and a connection lost while the version of KMIP is agreed. What is not: an answer of the server, a setting that cannot be used, a file that cannot be read. Each attempt is an `Event::Retrying` of the trace. A handshake refused for a certificate fails the same way every time, so a long `connect_retry` only delays that error: that is why it is not on by default. Every binding has it: `kmip_options.connect_retry` in C, `ClientOptions.connectRetry` in Java, `ClientOptions.ConnectRetry` in C#, `ClientOptions::connect_retry` in C++, `Options.connect_retry` in Python, `Options.ConnectRetry` in Go, `connectRetry` of the `Options` in Node.js."
-msgstr ""
+msgstr "会再次尝试的：打开 TCP 连接失败、TLS 握手失败，以及协商 KMIP 版本时连接断开。不会再次尝试的：服务器的响应、无法使用的设置、无法读取的文件。每次尝试都是跟踪中的一个 `Event::Retrying`。因证书而遭到拒绝的握手每次都会以同样的方式失败，所以很长的 `connect_retry` 只会推迟这个错误：这就是它默认不开启的原因。每个绑定都有它：C 的 `kmip_options.connect_retry`、Java 的 `ClientOptions.connectRetry`、C# 的 `ClientOptions.ConnectRetry`、C++ 的 `ClientOptions::connect_retry`、Python 的 `Options.connect_retry`、Go 的 `Options.ConnectRetry`、Node.js 的 `Options` 中的 `connectRetry`。"
 
 #: docs/connections.md
 msgid "A client closes its connection when the program lets go of it: in Rust, when it is dropped; each other language's guide says what its `close` is."
-msgstr ""
+msgstr "程序不再使用客户端时，客户端会关闭它的连接：在 Rust 中是客户端被丢弃（drop）时；其他语言的指南会说明各自的 `close` 是什么。"
 
 #: docs/connections.md
 msgid "A connection the client closes (a client dropped, a connection per request, an HTTPS response that says `Connection: close`) is closed as TLS asks: the client says so first (`close_notify`), without waiting for the server's answer. A server that closes without saying so is understood all the same: it is the end of the connection, not an error of its own, whichever version of OpenSSL the program is built with."
-msgstr ""
+msgstr "由客户端关闭的连接（丢弃客户端、每个请求一个连接、HTTPS 响应中含有 `Connection: close`）按 TLS 的要求关闭：客户端先发出通知（`close_notify`），不等待服务器应答。服务器不通知就关闭，同样能够理解：无论程序用哪个版本的 OpenSSL 构建，这都表示连接结束，而不是一个单独的错误。"
 
 #: docs/connections.md
 msgid "One exception: Rust's asynchronous client, dropped, closes its socket without the TLS notice, because a drop cannot wait for a write ([Rust: closing](1)). A server sees the connection end either way."
-msgstr ""
+msgstr "有一个例外：丢弃 Rust 的异步客户端时，会直接关闭套接字而不发送 TLS 通知，因为 drop 不能等待写入（[Rust：关闭](1)）。无论哪种方式，服务器都会看到连接结束。"
 
 #: docs/connections.md
 msgid "What is sent again, and what is not"
-msgstr ""
+msgstr "哪些会重发，哪些不会"
 
 #: docs/connections.md
 msgid "When the connection fails or times out during an exchange, the request may or may not have reached the server. Whether the client sends it again depends on whether doing it twice could differ from doing it once:"
-msgstr ""
+msgstr "如果连接在交互过程中失败或超时，请求可能已经到达服务器，也可能没有。客户端是否重发，取决于执行两次与执行一次是否可能有差别："
 
 #: docs/connections.md
 msgid "After a lost connection"
-msgstr ""
+msgstr "连接断开之后"
 
 #: docs/connections.md
 msgid "*Get*, *Get Attributes*, *Get Attribute List*, *Locate*, *Check*, *Validate*, *Query*, *Discover Versions* (and a batch of only these)"
-msgstr ""
+msgstr "*Get*、*Get Attributes*、*Get Attribute List*、*Locate*、*Check*、*Validate*、*Query*、*Discover Versions*（以及只含这些操作的批处理）"
 
 #: docs/connections.md
 msgid "Sent again, as many times as `Retry` says."
-msgstr ""
+msgstr "重发，次数由 `Retry` 决定。"
 
 #: docs/connections.md
 msgid "Any request, when the failure was in **opening** the connection"
-msgstr ""
+msgstr "任何请求，如果失败发生在**打开**连接时"
 
 #: docs/connections.md
 msgid "Sent again: nothing had been sent. Not after a TLS handshake that was refused, which would be refused again."
-msgstr ""
+msgstr "重发：什么都还没有发送过。TLS 握手遭到拒绝后不重发，因为还会再次遭到拒绝。"
 
 #: docs/connections.md
 msgid "Any request, when the server had closed the connection **before** it"
-msgstr ""
+msgstr "任何请求，如果服务器在请求**之前**就已关闭连接"
 
 #: docs/connections.md
 msgid "Sent on a new connection, once, whatever `Retry` says ([above](1))."
-msgstr ""
+msgstr "在新连接上发送一次，无论 `Retry` 如何设置（[见上文](1)）。"
 
 #: docs/connections.md
 msgid "Everything else (*Create*, *Register*, *Activate*, *Destroy*, *Encrypt*, *Sign*...)"
-msgstr ""
+msgstr "其他所有操作（*Create*、*Register*、*Activate*、*Destroy*、*Encrypt*、*Sign*……）"
 
 #: docs/connections.md
 msgid "**Not sent again.** The call returns the error."
-msgstr ""
+msgstr "**不重发。** 调用返回错误。"
 
 #: docs/connections.md
 msgid "The last row is deliberate: a *Create* whose answer was lost may have made a key, and a second one would make another. The cryptographic operations change no object, but each use counts against the *Usage Limits* of the key, and one that is part of a stream cannot be repeated. The program knows what is safe; the library does not guess. After a *Create* whose answer was lost, for example, a program that gave the key a name finds out with a *Locate* of that name whether it was made."
-msgstr ""
+msgstr "最后一行是有意为之：响应丢失的 *Create* 可能已经创建了密钥，再来一次就会创建另一个。密码运算不改变任何对象，但每次使用都计入密钥的 *Usage Limits*，而且属于某个流的运算不能重复。程序知道什么是安全的；库不会猜测。例如，*Create* 的响应丢失后，如果程序给密钥指定了名称，用该名称执行一次 *Locate* 就能知道密钥是否已创建。"
 
 #: docs/connections.md
 msgid "Only a failed connection is ever retried, never an answer of the server."
-msgstr ""
+msgstr "只有失败的连接才会重试，服务器的响应从不重试。"
 
 #: docs/connections.md
 msgid "The `retry` setting sets the policy; the default is one repetition, at once. The wait before each repetition doubles each time up to 30 seconds (`backoff` and `max_delay` change both). A program for which repeating some other operation is harmless says so (`also`), and the last row no longer applies to it. Each language's connecting page shows it in code."
-msgstr ""
+msgstr "`retry` 设置决定重试策略；默认是立即重发一次。每次重发前的等待时间都会加倍，最长 30 秒（`backoff` 和 `max_delay` 可以更改这两项）。如果对某个程序来说，重复其他某个操作没有害处，可以用 `also` 说明，最后一行就不再适用于该操作。各语言的连接页面都有代码示例。"
 
 #: docs/connections.md
 msgid "There are three. The first two bound one wait each, not a whole call; the third bounds a whole exchange:"
-msgstr ""
+msgstr "共有三个。前两个各限定一次等待，而不是整个调用；第三个限定整个交互："
 
 #: docs/connections.md
 msgid "Bounds"
-msgstr ""
+msgstr "限定的内容"
 
 #: docs/connections.md
 msgid "Each read and each write on the connection: writing a request, each part of reading its response (over HTTPS too). The whole TLS handshake, however its bytes are spread. Opening the connection as well, unless `connect_timeout` is set."
-msgstr ""
+msgstr "连接上的每次读取和每次写入：写入请求、读取响应的每个部分（HTTPS 也是如此）。整个 TLS 握手，无论其字节如何分散。还有打开连接，除非设置了 `connect_timeout`。"
 
 #: docs/connections.md
 msgid "30 seconds; `None` waits forever"
-msgstr ""
+msgstr "30 秒；`None` 表示一直等待"
 
 #: docs/connections.md
 msgid "Opening the TCP connection: each address the host resolves to is given this long. Then `timeout` applies."
-msgstr ""
+msgstr "打开 TCP 连接：主机解析出的每个地址都有这么长时间。之后由 `timeout` 限定。"
 
 #: docs/connections.md
 msgid "The `timeout`"
-msgstr ""
+msgstr "与 `timeout` 相同"
 
 #: docs/connections.md
 msgid "One exchange in all: writing a request and reading its whole response. A server that answers a few bytes at a time keeps each read within `timeout`, and could stretch a call as long as it liked without this. Opening the connection is not part of it."
-msgstr ""
+msgstr "一次完整的交互：写入请求并读取整个响应。如果没有这个限制，每次只响应几个字节的服务器可以让每次读取都不超过 `timeout`，从而把调用拖到任意长。不包括打开连接。"
 
 #: docs/connections.md
 msgid "120 seconds (four times `timeout`'s default); `None`: no bound beyond `timeout`"
-msgstr ""
+msgstr "120 秒（`timeout` 默认值的四倍）；`None`：除 `timeout` 外没有限制"
 
 #: docs/connections.md
 msgid "**Which counts.** In Rust all three are settings of `ClientBuilder` and also of `TlsConfig`, and the builder's count ([Rust settings](1)). In the bindings they are one setting each: C `timeout_ms`, `connect_timeout_ms` and `exchange_timeout_ms` of `kmip_options`, Java `ClientOptions.timeout`, `connectTimeout` and `exchangeTimeout`, C# `ClientOptions.Timeout`, `ConnectTimeout` and `ExchangeTimeout`, C++ `ClientOptions::timeout`, `connect_timeout` and `exchange_timeout`, Python `Options.timeout_ms`, `connect_timeout_ms` and `exchange_timeout_ms`, Go `Options.Timeout`, `ConnectTimeout` and `ExchangeTimeout`, Node.js `timeoutMs`, `connectTimeoutMs` and `exchangeTimeoutMs`. In C and Go, 0 is the default and a negative value is no bound; in Python, `None`, and in Node.js, a field left out, is the default and a negative number no bound; in Java and C#, null (in C++, an empty `std::optional`) is the default and a negative duration no bound."
-msgstr ""
+msgstr "**以哪个为准。** 在 Rust 中，三者既是 `ClientBuilder` 的设置，也是 `TlsConfig` 的设置，以 builder 的为准（[Rust 设置](1)）。在绑定中各是一个设置：C 是 `kmip_options` 的 `timeout_ms`、`connect_timeout_ms` 和 `exchange_timeout_ms`，Java 是 `ClientOptions.timeout`、`connectTimeout` 和 `exchangeTimeout`，C# 是 `ClientOptions.Timeout`、`ConnectTimeout` 和 `ExchangeTimeout`，C++ 是 `ClientOptions::timeout`、`connect_timeout` 和 `exchange_timeout`，Python 是 `Options.timeout_ms`、`connect_timeout_ms` 和 `exchange_timeout_ms`，Go 是 `Options.Timeout`、`ConnectTimeout` 和 `ExchangeTimeout`，Node.js 是 `timeoutMs`、`connectTimeoutMs` 和 `exchangeTimeoutMs`。在 C 和 Go 中，0 是默认值，负值表示没有限制；在 Python 中，`None` 是默认值，在 Node.js 中，不写该字段是默认值，两者都用负数表示没有限制；在 Java 和 C# 中，null（在 C++ 中是空的 `std::optional`）是默认值，负的时长表示没有限制。"
 
 #: docs/connections.md
 msgid "A request that times out, `exchange_timeout` included, is a connection failure like any other (kind `Timeout`): the connection is discarded, and the request is sent again only if [the table above](1) says so. A call can therefore take longer than one timeout: opening the connection, writing and reading are separate waits, and a repetition starts again. `pool_wait`, how long `pool.get()` waits for a free connection, is another wait, before any of these."
-msgstr ""
+msgstr "请求超时（包括 `exchange_timeout`）与其他连接失败一样（类别 `Timeout`）：丢弃连接，并且只有[上面的表](1)允许时才重发请求。因此一次调用可能比一个超时时间更长：打开连接、写入和读取是分开的等待，重发时又重新计时。`pool_wait` 是 `pool.get()` 等待空闲连接的时间，它是另一种等待，发生在这些等待之前。"
 
 #: docs/connections.md
 msgid "Every setting of the client, its default and when to change it is in [configuration.md](1)."
-msgstr ""
+msgstr "客户端的所有设置、其默认值以及何时更改，见 [configuration.md](1)。"
 
 #: docs/connections.md
 msgid "A pool (`pool(size)`) holds up to `size` connections, opened when first needed and lent, one at a time, to whichever thread asks. When every connection is in use, a request waits for one; `pool_wait` bounds the wait, past which the request fails with the kind `PoolTimeout`."
-msgstr ""
+msgstr "连接池（`pool(size)`）最多有 `size` 个连接，首次需要时才打开，每次借给一个请求使用它的线程。所有连接都在使用时，请求会等待其中一个；`pool_wait` 限定等待时间，超过后请求失败，类别为 `PoolTimeout`。"
 
 #: docs/connections.md
 msgid "Where the program borrows a client from the pool, hold it for one unit of work, not for the life of a thread, or the other threads wait."
-msgstr ""
+msgstr "如果程序从连接池借用客户端，只在一个工作单元期间持有它，不要在线程的整个生命周期内持有，否则其他线程就要等待。"
 
 #: docs/connections.md
 msgid "Each language's page shows it in code: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "各语言的页面都有代码示例：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。"
 
 #: docs/connections.md
 msgid "From asynchronous code"
-msgstr ""
+msgstr "在异步代码中"
 
 #: docs/connections.md
 msgid "Every language can have many requests in flight without a thread for each. Everything on this page holds for them, because it is the same code: the settings, reconnection, what is sent again and what never is, connections per request, the trace."
-msgstr ""
+msgstr "每种语言都可以同时进行很多请求，而不必为每个请求占用一个线程。本页的所有内容对它们都适用，因为是同一份代码：设置、重新连接、哪些会重发而哪些绝不重发、每个请求一个连接、跟踪。"
 
 #: docs/connections.md
 msgid "A second client, `kmipkit::aio::Client`, and its pool `aio::Pool`, on tokio, behind the feature `tokio` ([decision 0015](1))"
-msgstr ""
+msgstr "第二种客户端 `kmipkit::aio::Client` 及其连接池 `aio::Pool`，基于 tokio，需要启用 feature `tokio`（[决策 0015](1)）"
 
 #: docs/connections.md
 msgid "[Rust concurrency](1)"
-msgstr ""
+msgstr "[Rust 并发](1)"
 
 #: docs/connections.md
 msgid "`kmip_async_pool`: a request returns at once, and a function of the program is called with the response"
-msgstr ""
+msgstr "`kmip_async_pool`：请求立即返回，收到响应时调用程序的函数"
 
 #: docs/connections.md
 msgid "[C pools](1)"
-msgstr ""
+msgstr "[C 连接池](1)"
 
 #: docs/connections.md
 msgid "`AsyncPool`, whose methods return a `CompletableFuture`"
-msgstr ""
+msgstr "`AsyncPool`，其方法返回 `CompletableFuture`"
 
 #: docs/connections.md
 msgid "[Java concurrency](1)"
-msgstr ""
+msgstr "[Java 并发](1)"
 
 #: docs/connections.md
 msgid "`AsyncPool`, whose methods return a `Task<T>`"
-msgstr ""
+msgstr "`AsyncPool`，其方法返回 `Task<T>`"
 
 #: docs/connections.md
 msgid "[C# concurrency](1)"
-msgstr ""
+msgstr "[C# 并发](1)"
 
 #: docs/connections.md
 msgid "`AsyncPool`, whose methods return a `std::future`"
-msgstr ""
+msgstr "`AsyncPool`，其方法返回 `std::future`"
 
 #: docs/connections.md
 msgid "[C++ concurrency](1)"
-msgstr ""
+msgstr "[C++ 并发](1)"
 
 #: docs/connections.md
 msgid "`AsyncPool`, whose methods are coroutines for `asyncio`"
-msgstr ""
+msgstr "`AsyncPool`，其方法是用于 `asyncio` 的协程"
 
 #: docs/connections.md
 msgid "[Python concurrency](1)"
-msgstr ""
+msgstr "[Python 并发](1)"
 
 #: docs/connections.md
 msgid "`AsyncPool`, whose requests wait on a channel, in Go, without an OS thread each"
-msgstr ""
+msgstr "`AsyncPool`，其请求在 Go 的 channel 上等待，不为每个请求占用一个操作系统线程"
 
 #: docs/connections.md
 msgid "[Go concurrency](1)"
