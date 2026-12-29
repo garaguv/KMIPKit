@@ -30,7 +30,11 @@ internal static class ShortcutStarts
             .AddEnumeration(Tag.CryptographicAlgorithm, algorithm)
             .AddInteger(Tag.CryptographicLength, length);
 
-    internal static RegisterRequest Register(Item managedObject)
+    internal static RegisterRequest Register(Item managedObject) =>
+        new RegisterRequest().WithObjectType(ObjectTypeOf(managedObject)).WithObject(managedObject);
+
+    /// <summary>The Object Type of a managed object, read from it.</summary>
+    internal static uint ObjectTypeOf(Item managedObject)
     {
         ArgumentNullException.ThrowIfNull(managedObject);
         Library.EnsureLoaded();
@@ -50,9 +54,9 @@ internal static class ShortcutStarts
             string desc = tagName ?? $"the tag 0x{managedObject.Tag:X6}";
             throw KmipException.OfBinding(
                 ErrorKind.InvalidArgument,
-                $"Register(managedObject): the item is not a managed object (Symmetric Key, Certificate, Secret Data...) but {desc}; build it with Structures");
+                $"the item is not a managed object (Symmetric Key, Certificate, Secret Data...) but {desc}; build it with Structures");
         }
-        return new RegisterRequest().WithObjectType(objectType).WithObject(managedObject);
+        return objectType;
     }
 
     internal static LocateRequest Locate() => new();
@@ -191,7 +195,7 @@ internal static class ShortcutStarts
         return OperationData.Of(data);
     }
 
-    private static Id RequireId(Id id)
+    internal static Id RequireId(Id id)
     {
         ArgumentNullException.ThrowIfNull(id);
         return id;
@@ -1031,7 +1035,7 @@ public interface IAsyncShortcuts
 
 public sealed partial class Client
 {
-    private Shortcut<TRequest, TResponse, TSelf>.Via SyncVia<TRequest, TResponse, TSelf>()
+    internal Shortcut<TRequest, TResponse, TSelf>.Via SyncVia<TRequest, TResponse, TSelf>()
         where TRequest : Request<TResponse>
         where TResponse : Response
         where TSelf : Shortcut<TRequest, TResponse, TSelf> =>
@@ -1192,7 +1196,7 @@ public sealed partial class Client
 
 public partial class AsyncPool
 {
-    private Shortcut<TRequest, Task<TResponse>, TSelf>.Via AsyncVia<TRequest, TResponse, TSelf>()
+    internal Shortcut<TRequest, Task<TResponse>, TSelf>.Via AsyncVia<TRequest, TResponse, TSelf>()
         where TRequest : Request<TResponse>
         where TResponse : Response
         where TSelf : Shortcut<TRequest, Task<TResponse>, TSelf> =>

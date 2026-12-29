@@ -735,7 +735,7 @@ another number), never be cut.
 
 | | |
 |---|---|
-| `exchange` | Called by the thread that uses the client, once for each message. It calls `kmip_reply_set`, `kmip_reply_fail` or `kmip_reply_fail_unsent` before returning. |
+| `exchange` | Called by the thread that uses the client, once for each message. It calls `kmip_reply_set`, `kmip_reply_fail`, `kmip_reply_fail_with` or `kmip_reply_fail_unsent` before returning. |
 | `close` | Called once: when the client is freed; when an exchange fails (`kmip_reply_fail`, or no reply), so that a late answer is never read as the answer to the next request; or by `kmip_client_over` itself if it fails after taking the transport (agreeing the version, for one). Not called if the structure is refused (a `size` not set, no `exchange`): the program still owns `user` then. May be null. |
 | `user` | Given to all of them. It must stay valid until `close` has been called. |
 | `encoding` | `KMIP_ENCODING_JSON` or `KMIP_ENCODING_XML`: `exchange` is given that text, and the reply is read as it. The library translates, with the names and settings of the client. 0: TTLV. |
@@ -752,6 +752,13 @@ message too large for the tunnel, a tunnel that is not up yet) says so with
 `kmip_reply_fail_unsent(reply, why)`. The call fails with
 `KMIP_STATUS_CONFIGURATION`, `kmip_error_nothing_was_sent` is true, and the
 transport is not closed: the next call uses it. From 1.5.0 on.
+
+After any other failure the transport is closed. The call fails with
+`KMIP_STATUS_CONNECTION`, or with the kind that
+`kmip_reply_fail_with(reply, status, why)` says, from 1.6.0 on, as a connection
+of the library's own does: `KMIP_STATUS_TIMEOUT` (the time of
+`limit_next_exchange` was over), `KMIP_STATUS_TLS` (the handshake failed, so that
+nothing was sent), `KMIP_STATUS_HTTP` or `KMIP_STATUS_INVALID_RESPONSE`.
 
 Such a client is not a TLS connection, so the settings of `kmip_options`
 do not apply to it; the transport does its own waiting. The client cannot

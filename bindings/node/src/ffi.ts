@@ -255,7 +255,7 @@ export const kmip_vendor_list = {
 } as const;
 
 export const kmip_event = {
-  size: 120,
+  size: 128,
   fields: {
     size: [0, 'z'],
     kind: [8, 'u'],
@@ -273,6 +273,7 @@ export const kmip_event = {
     error_kind: [96, 'u'],
     result_reason: [104, 'p'],
     call_user: [112, 'p'],
+    nothing_was_sent: [120, 'b'],
   },
 } as const;
 
@@ -468,7 +469,7 @@ export const kmip_call = {
 } as const;
 
 export const kmip_async_transport = {
-  size: 80,
+  size: 88,
   fields: {
     size: [0, 'z'],
     user: [8, 'p'],
@@ -480,6 +481,7 @@ export const kmip_async_transport = {
     tls_group: [56, 'p'],
     tls_details: [64, 'p'],
     limit_next_exchange: [72, 'p'],
+    exchange_timeout_ms: [80, 'l'],
   },
 } as const;
 
@@ -3436,9 +3438,12 @@ export interface Functions {
   kmip_pool_idle(poolPointer: Memory): number;
   kmip_pool_in_use(poolPointer: Memory): number;
   kmip_pool_close(poolPointer: Memory): undefined;
+  kmip_pool_close_and_wait(poolPointer: Memory): undefined;
+  kmip_pool_is_closed(poolPointer: Memory): boolean;
   kmip_pool_free(pool: Memory): undefined;
   kmip_reply_set(reply: Memory, data: Memory, len: number | bigint): undefined;
   kmip_reply_fail(reply: Memory, message: Memory): undefined;
+  kmip_reply_fail_with(reply: Memory, status: number, message: Memory): undefined;
   kmip_reply_fail_unsent(reply: Memory, message: Memory): undefined;
   kmip_tls_details_set(details: Memory, version: Memory, cipherSuite: Memory, group: Memory): undefined;
   kmip_client_over(transport: Memory, versionNumber: number, client: Memory, error: Memory): number;
@@ -3490,9 +3495,15 @@ export interface Functions {
   kmip_batch_results_raw(resultsPointer: Memory, encoding: number): ByValue;
   kmip_batch_results_free(results: Memory): undefined;
   kmip_async_pool_new(options: Memory, size: number | bigint, poolOut: Memory, error: Memory): number;
+  kmip_async_opening_new(): Pointer | null;
+  kmip_async_opening_cancel(opening: Memory): undefined;
+  kmip_async_opening_free(opening: Memory): undefined;
+  kmip_async_pool_open(options: Memory, size: number | bigint, opening: Memory, poolOut: Memory, error: Memory): number;
   kmip_async_pool_version(poolPointer: Memory): number;
   kmip_async_pool_in_flight(poolPointer: Memory): number;
   kmip_async_pool_cancel(poolPointer: Memory, user: Memory): number;
+  kmip_async_pool_close(poolPointer: Memory): undefined;
+  kmip_async_pool_is_closed(poolPointer: Memory): boolean;
   kmip_async_pool_size(poolPointer: Memory): number;
   kmip_async_pool_idle(poolPointer: Memory): number;
   kmip_async_pool_copy_tls_details(poolPointer: Memory, version: Memory, cipherSuite: Memory, group: Memory): boolean;
@@ -3511,6 +3522,7 @@ export interface Functions {
   kmip_async_client_free(client: Memory): undefined;
   kmip_async_reply_set(reply: Memory, data: Memory, len: number | bigint): undefined;
   kmip_async_reply_fail(reply: Memory, message: Memory): undefined;
+  kmip_async_reply_fail_with(reply: Memory, status: number, message: Memory): undefined;
   kmip_async_reply_fail_unsent(reply: Memory, message: Memory): undefined;
   kmip_async_pool_over(transport: Memory, versionNumber: number, pool: Memory, error: Memory): number;
   kmip_async_send(poolPointer: Memory, operation: number, request: Memory, completion: Memory, user: Memory, error: Memory): number;
@@ -3529,6 +3541,8 @@ export interface Functions {
   kmip_client_serve(client: Memory, handlerPointer: Memory, how: Memory, error: Memory): number;
   kmip_respond(handlerPointer: Memory, request: Memory, reply: Memory, role: Memory, error: Memory): number;
   kmip_respond_with(handlerPointer: Memory, request: Memory, timeStamp: Memory, maxMessageSize: number | bigint, maxDepth: number | bigint, reply: Memory, role: Memory, error: Memory): number;
+  kmip_respond_within(handlerPointer: Memory, request: Memory, timeStamp: Memory, maxMessageSize: number | bigint, maxDepth: number | bigint, maxMessageItems: number | bigint, reply: Memory, role: Memory, error: Memory): number;
+  kmip_incoming_socket(incoming: Memory): bigint;
   kmip_listener_bind(options: Memory, listener: Memory, error: Memory): number;
   kmip_listener_port(listenerPointer: Memory): number;
   kmip_listener_address(listenerPointer: Memory): Pointer | null;
@@ -3669,9 +3683,15 @@ export interface Functions {
  * feature. */
 export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_pool_new: 'async',
+  kmip_async_opening_new: 'async',
+  kmip_async_opening_cancel: 'async',
+  kmip_async_opening_free: 'async',
+  kmip_async_pool_open: 'async',
   kmip_async_pool_version: 'async',
   kmip_async_pool_in_flight: 'async',
   kmip_async_pool_cancel: 'async',
+  kmip_async_pool_close: 'async',
+  kmip_async_pool_is_closed: 'async',
   kmip_async_pool_size: 'async',
   kmip_async_pool_idle: 'async',
   kmip_async_pool_copy_tls_details: 'async',
@@ -3690,6 +3710,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_client_free: 'async',
   kmip_async_reply_set: 'async',
   kmip_async_reply_fail: 'async',
+  kmip_async_reply_fail_with: 'async',
   kmip_async_reply_fail_unsent: 'async',
   kmip_async_pool_over: 'async',
   kmip_async_send: 'async',

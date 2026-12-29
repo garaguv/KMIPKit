@@ -3090,12 +3090,44 @@ final class Native {
      * of a client lent before fail with {@code KMIP_STATUS_CONFIGURATION}, and nothing
      * is sent. The connections nobody uses are closed now, and that of each
      * client lent when it is freed. The clients and the pool are still to be
-     * freed. Closing twice does nothing. Null is accepted. From
-     * 1.5.0 on.
+     * freed. Closing twice does nothing. Null is accepted. It does not wait for
+     * the calls under way: {@code kmip_pool_close_and_wait} does. From 1.5.0 on.
      */
     static void kmip_pool_close(MemorySegment poolPointer) {
         try {
             KMIP_POOL_CLOSE.invokeExact(poolPointer);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_POOL_CLOSE_AND_WAIT =
+        Library.function("kmip_pool_close_and_wait", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * {@code kmip_pool_close}, and waits until no request of the clients it lent is
+     * under way. It does not wait for those clients to be freed. Not to be called
+     * from a function that a request waits for (a trace, a request hook, a
+     * {@code kmip_transport}): it would wait for itself. Null is accepted. From 1.6.0 on.
+     */
+    static void kmip_pool_close_and_wait(MemorySegment poolPointer) {
+        try {
+            KMIP_POOL_CLOSE_AND_WAIT.invokeExact(poolPointer);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_POOL_IS_CLOSED =
+        Library.function("kmip_pool_is_closed", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
+
+    /**
+     * Whether the pool was closed ({@code kmip_pool_close}, {@code kmip_pool_close_and_wait}).
+     * True if {@code pool} is null. From 1.6.0 on.
+     */
+    static boolean kmip_pool_is_closed(MemorySegment poolPointer) {
+        try {
+            return (boolean) KMIP_POOL_IS_CLOSED.invokeExact(poolPointer);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -3143,11 +3175,31 @@ final class Native {
      * Says why there is no answer: the exchange fails, also if an answer was
      * given, with {@code KMIP_STATUS_CONNECTION}, and the transport is closed.
      * {@code message} is copied, and may be null. If nothing was sent and the
-     * connection is as it was, {@code kmip_reply_fail_unsent}.
+     * connection is as it was, {@code kmip_reply_fail_unsent}; to say another kind of
+     * error, {@code kmip_reply_fail_with}.
      */
     static void kmip_reply_fail(MemorySegment reply, MemorySegment message) {
         try {
             KMIP_REPLY_FAIL.invokeExact(reply, message);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_REPLY_FAIL_WITH =
+        Library.function("kmip_reply_fail_with", FunctionDescriptor.ofVoid(ADDRESS, JAVA_INT, ADDRESS));
+
+    /**
+     * {@code kmip_reply_fail} with the kind of error the call fails with, as those of the
+     * library's own connections: {@code KMIP_STATUS_TIMEOUT} (the time of
+     * {@code limit_next_exchange} was over), {@code KMIP_STATUS_TLS} (the TLS handshake
+     * failed, so that nothing was sent), {@code KMIP_STATUS_HTTP} or
+     * {@code KMIP_STATUS_INVALID_RESPONSE}. Any other {@code status} is
+     * {@code KMIP_STATUS_CONNECTION}. The transport is closed. From 1.6.0 on.
+     */
+    static void kmip_reply_fail_with(MemorySegment reply, int status, MemorySegment message) {
+        try {
+            KMIP_REPLY_FAIL_WITH.invokeExact(reply, status, message);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -4082,11 +4134,87 @@ final class Native {
      * The first connection is opened now, to agree with the server on the
      * version of KMIP: if the server cannot be reached, this is what fails.
      *
+     * It returns when that is done. A program that must not wait calls it in
+     * another thread, and {@code kmip_async_pool_open} if it may have to end it.
+     *
      * Only in a library built with its feature {@code async} (the default).
      */
     static int kmip_async_pool_new(MemorySegment options, long size, MemorySegment poolOut, MemorySegment error) {
         try {
             return (int) KMIP_ASYNC_POOL_NEW.invokeExact(options, size, poolOut, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_OPENING_NEW =
+        Library.function("kmip_async_opening_new", FunctionDescriptor.of(ADDRESS));
+
+    /**
+     * What to give to {@code kmip_async_pool_open}, to free with
+     * {@code kmip_async_opening_free}. From 1.6.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static MemorySegment kmip_async_opening_new() {
+        try {
+            return (MemorySegment) KMIP_ASYNC_OPENING_NEW.invokeExact();
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_OPENING_CANCEL =
+        Library.function("kmip_async_opening_cancel", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Ends the {@code kmip_async_pool_open} that was given {@code opening}, or that is given
+     * it later: it fails with {@code KMIP_STATUS_CANCELLED}, its connection closed. A
+     * pool already made is left as it is. It does not wait, and may be called from
+     * any thread, more than once. Null is accepted. From 1.6.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static void kmip_async_opening_cancel(MemorySegment opening) {
+        try {
+            KMIP_ASYNC_OPENING_CANCEL.invokeExact(opening);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_OPENING_FREE =
+        Library.function("kmip_async_opening_free", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Frees what {@code kmip_async_opening_new} gave, once the
+     * {@code kmip_async_pool_open} it was given to has returned. Null is accepted. From
+     * 1.6.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static void kmip_async_opening_free(MemorySegment opening) {
+        try {
+            KMIP_ASYNC_OPENING_FREE.invokeExact(opening);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_POOL_OPEN =
+        Library.function("kmip_async_pool_open", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_async_pool_new} that another thread can end with
+     * {@code kmip_async_opening_cancel}; {@code opening} may be null. While the system looks
+     * for the address of the host it returns once the system has answered, for
+     * that cannot be interrupted. From 1.6.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_pool_open(MemorySegment options, long size, MemorySegment opening, MemorySegment poolOut, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_POOL_OPEN.invokeExact(options, size, opening, poolOut, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -4161,6 +4289,48 @@ final class Native {
     static long kmip_async_pool_cancel(MemorySegment poolPointer, MemorySegment user) {
         try {
             return (long) KMIP_ASYNC_POOL_CANCEL.invokeExact(poolPointer, user);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_POOL_CLOSE =
+        Library.function("kmip_async_pool_close", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Closes the pool without waiting, and may be called from any thread, a
+     * completion function included. A request that waits for a connection, and
+     * every one given from now on, fails with {@code KMIP_STATUS_CONFIGURATION} and is
+     * not sent, those of the clients taken from the pool too; those under way end as they
+     * would. The connections nobody uses are closed now, and each of the others
+     * when its request ends. The pool is still to be freed, and
+     * {@code kmip_async_pool_free} waits for the requests under way: to close it once
+     * all that was given is answered, call only that one. Closing twice does
+     * nothing. Null is accepted. It does nothing with the pool of a client
+     * ({@code kmip_async_client_pool}). From 1.6.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static void kmip_async_pool_close(MemorySegment poolPointer) {
+        try {
+            KMIP_ASYNC_POOL_CLOSE.invokeExact(poolPointer);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_POOL_IS_CLOSED =
+        Library.function("kmip_async_pool_is_closed", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
+
+    /**
+     * Whether the pool was closed ({@code kmip_async_pool_close}), or is null; false for
+     * the pool of a client ({@code kmip_async_client_pool}). From 1.6.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static boolean kmip_async_pool_is_closed(MemorySegment poolPointer) {
+        try {
+            return (boolean) KMIP_ASYNC_POOL_IS_CLOSED.invokeExact(poolPointer);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -4422,7 +4592,8 @@ final class Native {
      * returned, closes the connections and stops the thread. Not to be called
      * on the thread of the pool: from a completion function, a trace function,
      * a request hook or a function of a {@code kmip_async_transport}. Null is accepted.
-     * {@code kmip_async_pool_cancel} ends sooner what is not worth waiting for.
+     * {@code kmip_async_pool_cancel} ends sooner what is not worth waiting for, and
+     * {@code kmip_async_pool_close}, called before, what waits for a connection.
      *
      * The clients taken from the pool ({@code kmip_async_pool_get}) are closed too: from
      * then on their calls fail with {@code KMIP_STATUS_CONFIGURATION}, and nothing is
@@ -4432,8 +4603,9 @@ final class Native {
      * request that waits for one fails with {@code KMIP_STATUS_CONFIGURATION}, and is not sent.
      *
      * A request a {@code kmip_async_transport} never answers fails when its time is
-     * over (120 seconds, or {@code kmip_call.exchange_timeout_ms}), so this does not
-     * wait for ever for it, unless the call was given no limit.
+     * over ({@code kmip_async_transport.exchange_timeout_ms}, or that of its
+     * {@code kmip_call}), so this does not wait for ever for it, unless it was given no
+     * limit.
      *
      * Only in a library built with its feature {@code async} (the default).
      */
@@ -4557,13 +4729,32 @@ final class Native {
      * {@code KMIP_STATUS_CONNECTION} and the pool closes the transport. {@code message} is
      * copied, and may be null. May be called inside {@code exchange} itself. Null is
      * accepted as {@code reply}, and does nothing. If nothing was sent and the
-     * connection is as it was, {@code kmip_async_reply_fail_unsent}.
+     * connection is as it was, {@code kmip_async_reply_fail_unsent}; to say another kind
+     * of error, {@code kmip_async_reply_fail_with}.
      *
      * Only in a library built with its feature {@code async} (the default).
      */
     static void kmip_async_reply_fail(MemorySegment reply, MemorySegment message) {
         try {
             KMIP_ASYNC_REPLY_FAIL.invokeExact(reply, message);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ASYNC_REPLY_FAIL_WITH =
+        Library.function("kmip_async_reply_fail_with", FunctionDescriptor.ofVoid(ADDRESS, JAVA_INT, ADDRESS));
+
+    /**
+     * {@code kmip_async_reply_fail} with the kind of error the call fails with: what
+     * {@code kmip_reply_fail_with} is for a client, with the same {@code status}. It frees
+     * {@code reply}. From 1.6.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static void kmip_async_reply_fail_with(MemorySegment reply, int status, MemorySegment message) {
+        try {
+            KMIP_ASYNC_REPLY_FAIL_WITH.invokeExact(reply, status, message);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -4944,6 +5135,41 @@ final class Native {
     static int kmip_respond_with(MemorySegment handlerPointer, MemorySegment request, MemorySegment timeStamp, long maxMessageSize, long maxDepth, MemorySegment reply, MemorySegment role, MemorySegment error) {
         try {
             return (int) KMIP_RESPOND_WITH.invokeExact(handlerPointer, request, timeStamp, maxMessageSize, maxDepth, reply, role, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_RESPOND_WITHIN =
+        Library.function("kmip_respond_within", FunctionDescriptor.of(JAVA_INT, ADDRESS, Structs.KMIP_BYTES, ADDRESS, JAVA_LONG, JAVA_LONG, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_respond_with}, with the most items of the request too:
+     * {@code max_message_items}, counting each structure and each field, as that of
+     * {@code kmip_listener_options}; 0 is the default. From 1.6.0 on.
+     */
+    static int kmip_respond_within(MemorySegment handlerPointer, MemorySegment request, MemorySegment timeStamp, long maxMessageSize, long maxDepth, long maxMessageItems, MemorySegment reply, MemorySegment role, MemorySegment error) {
+        try {
+            return (int) KMIP_RESPOND_WITHIN.invokeExact(handlerPointer, request, timeStamp, maxMessageSize, maxDepth, maxMessageItems, reply, role, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_INCOMING_SOCKET =
+        Library.function("kmip_incoming_socket", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
+
+    /**
+     * The socket of the connection, for an option of it that this library has no
+     * setting for: a file descriptor or, on Windows, a {@code SOCKET}. It is the
+     * library's: it is not closed, read nor written, and is not used once
+     * {@code incoming} is freed or given to {@code kmip_incoming_handshake}. A time limit set on
+     * it is that of the whole connection ({@code timeout_ms}). -1 if {@code incoming} is null.
+     * From 1.6.0 on.
+     */
+    static long kmip_incoming_socket(MemorySegment incoming) {
+        try {
+            return (long) KMIP_INCOMING_SOCKET.invokeExact(incoming);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -7486,7 +7712,7 @@ final class Native {
      * Sends one request message (in TTLV, or in {@code encoding}) and leaves the
      * response, written in the same, in {@code reply}
      * with {@code kmip_reply_set}, or the reason there is none with
-     * {@code kmip_reply_fail}.
+     * {@code kmip_reply_fail} or {@code kmip_reply_fail_with}.
      */
     static final FunctionDescriptor KMIP_TRANSPORT_EXCHANGE =
         FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, JAVA_LONG, ADDRESS);
@@ -7556,8 +7782,8 @@ final class Native {
      * The bytes of the request live only until this function returns: what
      * is needed later is copied, and erased after, as they can carry a key
      * or a password. One request is given at a time: the next comes after
-     * the answer to this one. An exchange not answered in 120 seconds, or
-     * in the {@code kmip_call.exchange_timeout_ms} of the call, fails with
+     * the answer to this one. An exchange not answered in 120 seconds, in
+     * {@code exchange_timeout_ms}, or in the {@code kmip_call.exchange_timeout_ms} of the call, fails with
      * {@code KMIP_STATUS_TIMEOUT}, and the pool closes the transport.
      */
     static final FunctionDescriptor KMIP_ASYNC_TRANSPORT_EXCHANGE =
@@ -7865,9 +8091,12 @@ final class Native {
         "kmip_pool_idle",
         "kmip_pool_in_use",
         "kmip_pool_close",
+        "kmip_pool_close_and_wait",
+        "kmip_pool_is_closed",
         "kmip_pool_free",
         "kmip_reply_set",
         "kmip_reply_fail",
+        "kmip_reply_fail_with",
         "kmip_reply_fail_unsent",
         "kmip_tls_details_set",
         "kmip_client_over",
@@ -7919,9 +8148,15 @@ final class Native {
         "kmip_batch_results_raw",
         "kmip_batch_results_free",
         "kmip_async_pool_new",
+        "kmip_async_opening_new",
+        "kmip_async_opening_cancel",
+        "kmip_async_opening_free",
+        "kmip_async_pool_open",
         "kmip_async_pool_version",
         "kmip_async_pool_in_flight",
         "kmip_async_pool_cancel",
+        "kmip_async_pool_close",
+        "kmip_async_pool_is_closed",
         "kmip_async_pool_size",
         "kmip_async_pool_idle",
         "kmip_async_pool_copy_tls_details",
@@ -7940,6 +8175,7 @@ final class Native {
         "kmip_async_client_free",
         "kmip_async_reply_set",
         "kmip_async_reply_fail",
+        "kmip_async_reply_fail_with",
         "kmip_async_reply_fail_unsent",
         "kmip_async_pool_over",
         "kmip_async_send",
@@ -7958,6 +8194,8 @@ final class Native {
         "kmip_client_serve",
         "kmip_respond",
         "kmip_respond_with",
+        "kmip_respond_within",
+        "kmip_incoming_socket",
         "kmip_listener_bind",
         "kmip_listener_port",
         "kmip_listener_address",

@@ -116,6 +116,16 @@ func canonical(result *kmipkit.ProbeResult, state string) string {
 		ReplaceAllString(out.String(), "kmipkit-probe X.Y.Z")
 }
 
+func TestCommonProbeWithAConnectionForEachRequest(t *testing.T) {
+	options := &kmipkit.ProbeOptions{TLSPort: 1, HTTPSPort: 1,
+		Connection: &kmipkit.Options{Host: "127.0.0.1", Connection: kmipkit.ConnectionPerRequest}}
+	result, err := kmipkit.Probe(t.Context(), options)
+	expect(t, err == nil && result.Exit == kmipkit.ProbeExitFailed, fmt.Sprint(err))
+	options.Connection.MaskNames = kmipkit.MaskNamesNumber
+	_, err = kmipkit.Probe(t.Context(), options)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument && strings.Contains(err.Error(), "mask_names"), fmt.Sprint(err))
+}
+
 func TestCommonProbeScenarios(t *testing.T) {
 	files, _ := filepath.Glob(filepath.Join(probeTests, "scenarios", "*.txt"))
 	if len(files) < 6 {

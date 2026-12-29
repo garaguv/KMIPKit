@@ -386,6 +386,11 @@ type Event struct {
 	// ResultReason is the server's Result Reason as KMIP names it ("Item
 	// Not Found"), or empty (EventCall). From 1.2.0 on.
 	ResultReason string
+	// NothingWasSent is, of a call that was cancelled (EventCall, with an
+	// ErrorKind of StatusCancelled), whether it is certain that nothing of it
+	// was sent: false if the server may have done it. In every other event it
+	// is false, and says nothing. From 1.6.0 on.
+	NothingWasSent bool
 	// Context is the context of the call the event is of: the one the call
 	// was given, or that of WithContext; nil if it was given none. From 1.4.0 on.
 	Context context.Context
@@ -875,6 +880,7 @@ func getEvent(event *C.kmip_event) Event {
 	e.Duration = time.Duration(event.duration_us) * time.Microsecond
 	e.ErrorKind = Status(event.error_kind)
 	e.ResultReason = goText(event.result_reason)
+	e.NothingWasSent = bool(event.nothing_was_sent)
 	return e
 }
 

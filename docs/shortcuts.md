@@ -54,10 +54,12 @@ refuse the request. The [envelope](envelope.md) says them all for the program.
 
 ## Shortcuts in each language
 
-The Rust client has a call for each of the 64 operations a client sends.
-The bindings have 24 of them, the starts programs write most, with the
-refinements of each; for the other operations, and for any field a
-shortcut does not cover, they use the request form, which has everything.
+The Rust client has a call for each operation, and from 1.6.0 on so do Java, C#,
+C++ and Go. The 24 that programs write most have refinements of their own; the
+others take what Rust's take, and any other field is set with `with` (in Go, in
+the request that the function gives). In Python and Node.js the method of each
+operation takes every field. C has functions for four requests, and the program
+fills the structure of the rest.
 [rust/shortcuts.md](rust/shortcuts.md) lists every call and refinement of
 the Rust client and says which the bindings have.
 

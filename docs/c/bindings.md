@@ -208,7 +208,7 @@ which is how a binding finds its own object again. It is called `user`, or
 | `kmip_async_client_completion` | The same. The client it is given is the caller's: a binding whose program does not wait any more frees it there, with `kmip_async_client_free`. | It has been called. |
 | `exchange` and `close` of a `kmip_transport` | The thread that uses the client. | `close` has been called. |
 | `exchange` and `close` of a `kmip_async_transport` | The asynchronous pool's thread; `close` also on the thread inside `kmip_async_pool_free` or `kmip_async_pool_over`. | `close` has been called (2). |
-| `on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions` of a `kmip_handler` | The thread inside `kmip_connection_serve`, `kmip_client_serve`, `kmip_respond` or `kmip_respond_with`. | That call returns. |
+| `on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions` of a `kmip_handler` | The thread inside `kmip_connection_serve`, `kmip_client_serve`, `kmip_respond`, `kmip_respond_with` or `kmip_respond_within`. | That call returns. |
 | `kmip_log_function` | Any thread, perhaps several at once. | A later `kmip_log_set`, called from outside the function, returns ([the library's logs](diagnostics.md#the-librarys-logs)). |
 | `kmip_probe_progress` | The thread that called `kmip_probe_run`. | `kmip_probe_run` returns. |
 | `kmip_read_function`, `kmip_write_function` | The thread inside `kmip_envelope_seal_stream` or `kmip_envelope_open_stream`. | That call returns. |

@@ -326,6 +326,7 @@ kmip_status kmipkit_go_async_pool_over(uintptr_t handle, const kmipkit_go_carrie
     transport.tls_details = carried->tells_tls ? kmipkit_go_async_tls_details : NULL;
     transport.limit_next_exchange =
         carried->limits ? kmipkit_go_async_limit_next_exchange : NULL;
+    transport.exchange_timeout_ms = carried->exchange_timeout_ms;
     return kmip_async_pool_over(&transport, version, pool, error);
 }
 

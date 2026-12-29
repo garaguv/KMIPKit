@@ -269,6 +269,9 @@ export interface RespondOptions {
   maxMessageSize?: number | undefined;
   /** The deepest nesting read. Not given, or 0: 64 levels. */
   maxDepth?: number | undefined;
+  /** The most items read, counting each structure and each field. Not given, or 0: 262,144, or one
+   * for each 64 bytes of `maxMessageSize` if that is more. From 1.6.0 on. */
+  maxMessageItems?: number | undefined;
 }
 
 /** The answer to one request message of a server (TTLV), for who carries the messages on its own: the
@@ -282,6 +285,7 @@ export async function respond(
   const { timeStamp } = options;
   const largest = number(options.maxMessageSize ?? 0, 'size_t', 'maxMessageSize');
   const deepest = number(options.maxDepth ?? 0, 'size_t', 'maxDepth');
+  const items = number(options.maxMessageItems ?? 0, 'size_t', 'maxMessageItems');
   return await keeping(async (keep) => {
     const at = keep.struct(ffi.kmip_bytes).set('data', keep.bytes(given)).set('len', given.length);
     const reply = keep.struct(ffi.kmip_buffer);
@@ -289,7 +293,17 @@ export async function respond(
       ? keep.cell('l').set('value', long(timeStamp, 'int64_t', 'timeStamp')).address
       : null;
     const role = await serveWith<EndpointRole>(handler, (c, how, error) =>
-      off().kmip_respond_with(c, at.address, time, largest, deepest, reply.address, how, error),
+      off().kmip_respond_within(
+        c,
+        at.address,
+        time,
+        largest,
+        deepest,
+        items,
+        reply.address,
+        how,
+        error,
+      ),
     );
     return { response: takeBuffer(reply), role };
   });
@@ -728,6 +742,14 @@ export class Incoming {
       'incoming connection',
     );
     this.peer = takeText(lib().kmip_incoming_peer(handle));
+  }
+
+  /** The socket of the connection, for an option of it that the listener has no setting for: a file
+   * descriptor or, on Windows, a `SOCKET`. It is a number for a native module: Node.js has no
+   * function that sets an option of a socket it did not open. It stays the library's: do not close,
+   * read nor write it, nor use it once this is closed or has made the handshake. From 1.6.0 on. */
+  get socket(): number {
+    return Number(lib().kmip_incoming_socket(this.#open()));
   }
 
   /** The next `length` bytes of what comes before the TLS handshake: the header by which a balancer

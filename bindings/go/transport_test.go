@@ -7,8 +7,10 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync/atomic"
+	"syscall"
 	"testing"
 	"time"
 
@@ -418,6 +420,11 @@ func TestCommonListenerBehindABalancer(t *testing.T) {
 		incoming, err := listener.Incoming()
 		if err != nil {
 			t.Fatal(err)
+		}
+		if runtime.GOOS != "windows" {
+			local, err := syscall.Getsockname(int(incoming.Fd()))
+			address, ok := local.(*syscall.SockaddrInet4)
+			expect(t, err == nil && ok && address.Port == int(listener.Port()), fmt.Sprint("its socket: ", local, err))
 		}
 		none, err := incoming.ReadExactly(0)
 		expect(t, len(none) == 0 && err == nil, fmt.Sprint("nothing: ", err))

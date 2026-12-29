@@ -397,6 +397,31 @@ static void of_too_many_items(const row *row)
     }
 }
 
+static void respond_to_items(const row *row)
+{
+    uint8_t request[FIELD];
+    const size_t len = unhex(row->field[0], request);
+    const kmip_handler handler = KMIP_HANDLER_INIT;
+    for (size_t most = 0; most <= 2; most += 2) {
+        kmip_buffer answer = KMIP_BUFFER_INIT;
+        OK(kmip_respond_within(&handler, (kmip_bytes){request, len}, NULL, 0, 0, most, &answer,
+                               NULL, &error));
+        kmip_item *item = NULL;
+        OK(kmip_item_decode(KMIP_ENCODING_TTLV, answer.data, answer.len, &item, &error));
+        char *text = kmip_item_describe(item);
+        CHECK((strstr(text, "item limit") != NULL) == (most == 2));
+        CHECK((strstr(text, "OperationFailed") != NULL) == (most == 2));
+        kmip_string_free(text);
+        kmip_item_free(item);
+        kmip_buffer_free(&answer);
+    }
+}
+
+static void common_respond_to_so_many_items(void)
+{
+    rows("respond_to_so_many_items", respond_to_items);
+}
+
 static void common_message_of_too_many_items(void)
 {
     kmip_options options = KMIP_OPTIONS_INIT;
@@ -1334,6 +1359,74 @@ static void common_transport_that_throws(void)
     kmip_client_free(client);
 }
 
+/* The kind of error a line says, for a transport that fails with it. */
+static uint32_t kind_said;
+
+static void fail_so(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
+{
+    (void)user, (void)request, (void)len;
+    kmip_reply_fail_with(reply, kind_said, "the tunnel is gone");
+}
+
+static void fail_so_async(void *user, const uint8_t *request, size_t len, kmip_async_reply *reply)
+{
+    (void)user, (void)request, (void)len;
+    kmip_async_reply_fail_with(reply, kind_said, "the tunnel is gone");
+}
+
+static void is_said(kmip_status status, const kmip_error *error)
+{
+    CHECK(status == kind_said);
+    CHECK(strstr(kmip_error_message(error), "the tunnel is gone") != NULL ||
+          strstr(kmip_error_detail(error), "the tunnel is gone") != NULL);
+}
+
+static void on_said(void *user, kmip_status status, const void *response, const kmip_error *error)
+{
+    (void)user, (void)response;
+    is_said(status, error);
+}
+
+static void transport_that_says(const row *row)
+{
+    static const struct {
+        const char *name;
+        uint32_t kind;
+    } kinds[] = {{"timeout", KMIP_STATUS_TIMEOUT},
+                 {"tls", KMIP_STATUS_TLS},
+                 {"http", KMIP_STATUS_HTTP},
+                 {"invalid_response", KMIP_STATUS_INVALID_RESPONSE},
+                 {"connection", KMIP_STATUS_CONNECTION}};
+    kind_said = 0;
+    for (size_t each = 0; each < sizeof kinds / sizeof kinds[0]; each++) {
+        if (strcmp(kinds[each].name, row->field[0]) == 0) {
+            kind_said = kinds[each].kind;
+        }
+    }
+    CHECK(kind_said != 0);
+    kmip_transport transport = KMIP_TRANSPORT_INIT;
+    transport.exchange = fail_so;
+    kmip_client *client = NULL;
+    OK(kmip_client_over(&transport, KMIP_VERSION_2_1, &client, &error));
+    kmip_error *error = NULL;
+    const kmip_status status = discover_versions(client, &error);
+    is_said(status, error);
+    kmip_error_free(error);
+    kmip_client_free(client);
+    kmip_async_transport async_transport = KMIP_ASYNC_TRANSPORT_INIT;
+    async_transport.exchange = fail_so_async;
+    kmip_async_pool *pool = NULL;
+    OK(kmip_async_pool_over(&async_transport, KMIP_VERSION_2_1, &pool, &error));
+    const kmip_discover_versions_request request = KMIP_DISCOVER_VERSIONS_REQUEST_INIT;
+    OK(kmip_async_discover_versions(pool, &request, on_said, NULL, &error));
+    kmip_async_pool_free(pool);
+}
+
+static void common_transport_that_says_its_error(void)
+{
+    rows("transport_that_says_its_error", transport_that_says);
+}
+
 static kmip_options nobody(void)
 {
     kmip_options options = KMIP_OPTIONS_INIT;
@@ -2208,6 +2301,26 @@ static void common_request_of_re_provision(void)
     close_in_memory(&on);
 }
 
+static void common_probe_with_a_connection_for_each_request(void)
+{
+    kmip_options connection = nobody();
+    connection.port = 0;
+    connection.version = 0;
+    connection.connection = KMIP_CONNECTION_PER_REQUEST;
+    kmip_probe_options options = KMIP_PROBE_OPTIONS_INIT;
+    options.connection = &connection;
+    options.tls_port = options.https_port = 1;
+    kmip_probe_result *result = NULL;
+    OK(kmip_probe_run(&options, &result, &error));
+    CHECK(kmip_probe_result_exit(result) == KMIP_PROBE_EXIT_FAILED);
+    kmip_probe_result_free(result);
+    connection.mask_names = KMIP_MASK_NAMES_NUMBER;
+    kmip_error *error = NULL;
+    CHECK(kmip_probe_run(&options, &result, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(strstr(kmip_error_message(error), "connection.mask_names") != NULL);
+    kmip_error_free(error);
+}
+
 /* Without a delay: a longest wait of zero is one not given here. */
 static void count_retries(void *user, const kmip_event *event)
 {
@@ -2254,6 +2367,8 @@ int main(void)
     common_item_read_within_limits();
     common_item_shown_to_a_person();
     common_message_of_too_many_items();
+    common_respond_to_so_many_items();
+    common_probe_with_a_connection_for_each_request();
     common_item_of_pkcs11_by_its_name();
     common_item_text_that_is_no_text();
     common_payload_as_an_item();
@@ -2275,6 +2390,7 @@ int main(void)
     common_request_with_a_zero_in_a_text();
     common_secrets_are_not_shown();
     common_transport_that_throws();
+    common_transport_that_says_its_error();
     common_nobody_listens();
     common_unread_answer_says_its_encoding();
     common_tls_details_of_one_connection();

@@ -573,6 +573,9 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
     /// <summary>Creates a Unique Identifier item encoded for this client's KMIP version.</summary>
     public Item UniqueIdentifier(uint tag, string text) => Item.UniqueIdentifier(tag, text, Version);
 
+    /// <summary>Refuses new calls: its pool is being closed, and disposes of it once the one under way ends.</summary>
+    internal void Stop() => _lock.Stop(static _ => { });
+
     /// <summary>Closes the connection or returns it to its <see cref="Pool"/>.</summary>
     public void Dispose()
     {

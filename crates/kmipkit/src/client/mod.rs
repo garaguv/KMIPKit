@@ -90,7 +90,6 @@ pub use crate::transport::UnreadAnswer;
 use std::fmt;
 use std::io;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use self::core::Core;
@@ -1600,8 +1599,8 @@ pub struct Client {
     closed_tls: Option<transport::tls::TlsDetails>,
     /// How the connection was opened, if the client did it.
     connector: Option<Box<ClientBuilder>>,
-    /// Whether the pool that lent it was closed (`Pool::close`).
-    pool_closed: Option<Arc<AtomicBool>>,
+    /// The pool that lent it, which may be closed (`Pool::close`).
+    lender: Option<Arc<pool::Lender>>,
     /// Everything that is not the connection.
     pub(crate) core: Core,
 }
@@ -1700,7 +1699,7 @@ impl Client {
             transport: Some(Box::new(transport)),
             closed_tls: None,
             connector: None,
-            pool_closed: None,
+            lender: None,
             core,
         }
     }
@@ -2221,7 +2220,7 @@ impl Client {
         message: &[u8],
         options: &CallOptions,
     ) -> Result<Secret<Vec<u8>>, Error> {
-        self.not_closed()?;
+        let _running = pool::Running::of(self.lender.as_ref())?;
         let sent = self.core.outgoing_encoded(message, options)?;
         let naming = self.core.naming_for(&options.settings);
         let received = {
@@ -2285,14 +2284,6 @@ impl Client {
             .answer::<O>(&message, &response, &raw, &options.settings)
     }
 
-    /// Fails if the pool that lent it was closed.
-    fn not_closed(&self) -> Result<(), Error> {
-        match &self.pool_closed {
-            Some(closed) if closed.load(Ordering::SeqCst) => Err(Error::PoolClosed),
-            _ => Ok(()),
-        }
-    }
-
     /// Sends a message and returns the server's, whatever it says, read and
     /// as it arrived. Everything but carrying the bytes is the [`Core`]'s.
     /// `message` is left as it was sent, with what the request hook added.
@@ -2305,7 +2296,7 @@ impl Client {
         settings: &Settings,
         limit: Option<Option<Duration>>,
     ) -> Result<(ResponseMessage, RawMessages), Error> {
-        self.not_closed()?;
+        let _running = pool::Running::of(self.lender.as_ref())?;
         core::check_limit(limit)?;
         self.core.ask_hook(message)?;
         let outgoing = self.core.outgoing(message)?;

@@ -255,6 +255,7 @@ internal unsafe struct KmipEvent
     public uint ErrorKind;
     public nint ResultReason;
     public nint CallUser;
+    public byte NothingWasSent;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -453,6 +454,7 @@ internal unsafe struct KmipAsyncTransport
     public nint TlsGroup;
     public nint TlsDetails;
     public nint LimitNextExchange;
+    public long ExchangeTimeoutMs;
 }
 
 [StructLayout(LayoutKind.Sequential)]

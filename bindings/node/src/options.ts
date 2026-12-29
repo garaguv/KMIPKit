@@ -93,6 +93,10 @@ export interface Event {
   readonly errorKind: Status | null;
   /** The server's Result Reason as KMIP names it (`Item Not Found`), or null (`CALL`). */
   readonly resultReason: string | null;
+  /** Of a call that was cancelled (`CALL`, with an `errorKind` of `CANCELLED`), whether it is certain
+   * that nothing of it was sent: false if the server may have done it. In every other event it is
+   * false, and says nothing. From 1.6.0 on. */
+  readonly nothingWasSent?: boolean;
 }
 
 /** A function told what a client does. Nothing waits for it, so it may use the client; what it
@@ -600,6 +604,7 @@ export function traceCallback(trace: Trace): Callback {
         durationUs: Number(c.get('duration_us')),
         errorKind: errorKind === 0 ? null : known ? errorKind : Status.INTERNAL,
         resultReason: readText(c.get('result_reason')),
+        nothingWasSent: c.get('nothing_was_sent'),
       };
       asWhereMade(c.get('call_user'), () => tell(TRACE, trace, event));
     },

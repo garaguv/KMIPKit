@@ -10,12 +10,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.kmipkit.spec.AdjustmentType;
 import io.github.kmipkit.spec.AlternativeNameType;
 import io.github.kmipkit.spec.AsynchronousIndicator;
 import io.github.kmipkit.spec.AttestationType;
 import io.github.kmipkit.spec.BatchErrorContinuationOption;
 import io.github.kmipkit.spec.CertificateType;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
+import io.github.kmipkit.spec.DerivationMethod;
+import io.github.kmipkit.spec.InteropFunction;
 import io.github.kmipkit.spec.KeyFormatType;
 import io.github.kmipkit.spec.LinkType;
 import io.github.kmipkit.spec.ObjectType;
@@ -24,6 +27,7 @@ import io.github.kmipkit.spec.QueryFunction;
 import io.github.kmipkit.spec.ResultStatus;
 import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.SecretDataType;
+import io.github.kmipkit.spec.SplitKeyMethod;
 import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.types.CredentialDevice;
 import io.github.kmipkit.types.CredentialUsernameAndPassword;
@@ -35,6 +39,8 @@ import io.github.kmipkit.types.Nonce;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.net.InetAddress;
+import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -52,7 +58,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
@@ -742,6 +755,49 @@ class CommonCasesTest {
     }
 
     @Test
+    void commonTransportThatSaysItsError() {
+        for (String[] row : rows("transport_that_says_its_error")) {
+            ErrorKind kind = ErrorKind.valueOf(row[0].toUpperCase(Locale.ROOT));
+            try (Client client = Client.over(request -> {
+                    throw new KmipException(kind, "the tunnel is gone");
+                }, KmipVersion.V2_1);
+                 AsyncPool pool = AsyncPool.over(request -> CompletableFuture.failedFuture(
+                    new KmipException(kind, "the tunnel is gone")), KmipVersion.V2_1)) {
+                KmipException failed = fails(kind, () -> client.discoverVersions(new DiscoverVersionsRequest()));
+                CompletionException other = assertThrows(CompletionException.class,
+                    () -> pool.discoverVersions(new DiscoverVersionsRequest()).join());
+                KmipException failedToo = (KmipException) other.getCause();
+                assertEquals(kind, failedToo.kind());
+                for (KmipException each : List.of(failed, failedToo)) {
+                    assertTrue((each.getMessage() + each.detail()).contains("the tunnel is gone"), each.toString());
+                }
+            }
+        }
+    }
+
+    @Test
+    void commonRespondToSoManyItems() {
+        for (String[] row : rows("respond_to_so_many_items")) {
+            for (int most : new int[] {2, 0}) {
+                byte[] answer = Kmip.respond(new Handler(), unhex(row[0]), null, 0, 0, most).reply();
+                String text = Item.decode(Encoding.TTLV, answer).toString();
+                assertEquals(most == 2, text.contains("item limit"), text);
+                assertEquals(most == 2, text.contains("Operation Failed"), text);
+            }
+        }
+    }
+
+    @Test
+    void commonProbeWithAConnectionForEachRequest() {
+        ClientOptions connection = new ClientOptions().host("127.0.0.1").connection(ConnectionMode.PER_REQUEST);
+        ProbeOptions options = new ProbeOptions().connection(connection).tlsPort(1).httpsPort(1);
+        assertEquals(ProbeExit.FAILED, Probe.run(options).exit());
+        connection.maskNames(MaskNames.NUMBER);
+        KmipException refused = fails(ErrorKind.INVALID_ARGUMENT, () -> Probe.run(options));
+        assertTrue(refused.getMessage().contains("mask_names"), refused.getMessage());
+    }
+
+    @Test
     void commonRetryWithoutAWait() {
         AtomicInteger retries = new AtomicInteger();
         Retry retry = new Retry(3, Duration.ofMinutes(1), 2, Duration.ZERO, List.of());
@@ -983,6 +1039,160 @@ class CommonCasesTest {
             assertEquals(KmipVersion.V2_0, pool.version());
         }
         assertEquals(List.of(), asked);
+    }
+
+    @Test
+    void commonShortcutOfEachOperation() {
+        for (String[] row : rows("shortcut_of_each_operation")) {
+            Item payload = Item.decode(Encoding.TTLV, unhex(row[1]));
+            try (InMemory on = new InMemory(KmipVersion.V3_0)) {
+                Client client = on.client;
+                Shortcut<?, ?, ?> start = switch (row[0]) {
+                    case "hash" -> client.hash(payload.child(Tag.CRYPTOGRAPHIC_PARAMETERS),
+                        "abc".getBytes(StandardCharsets.UTF_8));
+                    case "check" -> client.check("k");
+                    case "encapsulate" -> client.encapsulate("k");
+                    case "derive_key" -> client.deriveKey(ObjectType.SECRET_DATA, "k", DerivationMethod.HMAC,
+                        payload.child(Tag.DERIVATION_PARAMETERS));
+                    case "import" -> client.import_("k", payload.child(Tag.CERTIFICATE));
+                    case "put" -> client.put("k", payload.child(Tag.CERTIFICATE));
+                    case "create_split_key" -> client.createSplitKey(3, 2, SplitKeyMethod.XOR);
+                    case "query" -> client.query(List.of(QueryFunction.QUERY_OPERATIONS));
+                    case "adjust_attribute" ->
+                        client.adjustAttribute("k", Tag.USAGE_LIMITS_COUNT, AdjustmentType.INCREMENT);
+                    case "interop" -> client.interop(InteropFunction.BEGIN, "m1");
+                    case "get_usage_allocation" -> client.getUsageAllocation("k", 5);
+                    case "ping" -> client.ping();
+                    default -> throw new AssertionError(row[0]);
+                };
+                try {
+                    start.send();
+                } catch (KmipServerException refused) {
+                    // What is sent is what matters.
+                }
+                Item sent = on.sent.get(0).child(Tag.BATCH_ITEM).child(Tag.REQUEST_PAYLOAD);
+                assertArrayEquals(unhex(row[1]), sent.encode(Encoding.TTLV), row[0]);
+            }
+        }
+    }
+
+    /** A transport of the program that answers when it is told to. */
+    private static final class Told implements AsyncTransport {
+        final Semaphore asked = new Semaphore(0);
+        final CompletableFuture<Void> answers = new CompletableFuture<>();
+        Duration limit;
+
+        @Override
+        public CompletionStage<byte[]> exchange(byte[] request) {
+            byte[] answer = Kmip.respond(new Handler(), request).reply();
+            asked.release();
+            return answers.thenApply(told -> answer);
+        }
+
+        @Override
+        public Duration exchangeTimeout() {
+            return limit;
+        }
+    }
+
+    @Test
+    void commonAsyncPoolClosedAtOnce() throws Exception {
+        for (boolean waits : new boolean[] {false, true}) {
+            Told told = new Told();
+            AsyncPool pool = AsyncPool.over(told, KmipVersion.V2_1);
+            CompletableFuture<DiscoverVersionsResponse> first = pool.discoverVersions(new DiscoverVersionsRequest());
+            told.asked.acquire();
+            CompletableFuture<DiscoverVersionsResponse> second = pool.discoverVersions(new DiscoverVersionsRequest());
+            CompletableFuture<Void> closed = CompletableFuture.completedFuture(null);
+            if (waits) {
+                closed = CompletableFuture.runAsync(pool::close);
+                while (!pool.isClosed()) {
+                    Thread.sleep(1);
+                }
+            } else {
+                pool.closeNow();
+                KmipException refused =
+                    (KmipException) assertThrows(CompletionException.class, second::join).getCause();
+                assertEquals(ErrorKind.CONFIGURATION, refused.kind());
+                assertTrue(refused.nothingWasSent());
+            }
+            assertTrue(pool.isClosed());
+            CompletionException late = assertThrows(CompletionException.class,
+                () -> pool.discoverVersions(new DiscoverVersionsRequest()).join());
+            assertTrue(late.getCause() instanceof IllegalStateException, late.toString());
+            Thread.sleep(50);
+            assertFalse(first.isDone());
+            assertEquals(!waits, closed.isDone());
+            told.answers.complete(null);
+            first.get(30, TimeUnit.SECONDS);
+            if (waits) {
+                second.get(30, TimeUnit.SECONDS);
+            }
+            closed.get(30, TimeUnit.SECONDS);
+            pool.close();
+        }
+    }
+
+    @Test
+    void commonAsyncPoolOpeningThatIsEnded() throws Exception {
+        try (ServerSocket silent = new ServerSocket(0, 4, InetAddress.getLoopbackAddress())) {
+            Duration minute = Duration.ofMinutes(1);
+            ClientOptions options = new ClientOptions().host("127.0.0.1").port(silent.getLocalPort())
+                .timeout(minute).connectTimeout(minute);
+            Set<Thread> before = Thread.getAllStackTraces().keySet();
+            CompletableFuture<AsyncPool> opening = AsyncPool.openAsync(options, 1);
+            assertThrows(TimeoutException.class, () -> opening.get(200, TimeUnit.MILLISECONDS));
+            assertTrue(opening.cancel(false));
+            assertThrows(CancellationException.class, opening::join);
+            // The thread that was opening it ends too, long before the minute.
+            for (Thread each : Thread.getAllStackTraces().keySet()) {
+                if (each.getName().equals("kmipkit-open") && !before.contains(each)) {
+                    assertTrue(each.join(Duration.ofSeconds(20)));
+                }
+            }
+        }
+    }
+
+    @Test
+    void commonAsyncTransportWithATimeOfItsOwn() {
+        Told told = new Told();
+        told.limit = Duration.ofMillis(50);
+        try (AsyncPool pool = AsyncPool.over(told, KmipVersion.V2_1)) {
+            Instant started = Instant.now();
+            CompletionException failed = assertThrows(CompletionException.class,
+                () -> pool.discoverVersions(new DiscoverVersionsRequest()).join());
+            assertEquals(ErrorKind.TIMEOUT, ((KmipException) failed.getCause()).kind());
+            assertTrue(Duration.between(started, Instant.now()).toSeconds() < 20);
+        }
+    }
+
+    @Test
+    void commonTraceOfACancelledCall() throws Exception {
+        Told told = new Told();
+        List<Object> unsent = Collections.synchronizedList(new ArrayList<>());
+        try (AsyncPool pool = AsyncPool.over(told, KmipVersion.V2_1)) {
+            pool.setTrace(event -> {
+                if (event.kind() == EventKind.CALL) {
+                    unsent.add(event.errorKind() == ErrorKind.CANCELLED ? event.nothingWasSent() : event);
+                }
+            });
+            CompletableFuture<CompletableFuture<?>> given = new CompletableFuture<>();
+            pool.setRequestHook(message -> {
+                given.join().cancel(false);
+                return Verdict.send();
+            });
+            CompletableFuture<?> judged = pool.discoverVersions(new DiscoverVersionsRequest());
+            given.complete(judged);
+            assertThrows(CancellationException.class, judged::join);
+            while (pool.inFlight() > 0) {
+                Thread.sleep(1);
+            }
+            pool.setRequestHook(null);
+            CompletableFuture<?> underWay = pool.discoverVersions(new DiscoverVersionsRequest());
+            told.asked.acquire();
+            assertTrue(underWay.cancel(false));
+        }
+        assertEquals(List.of(true, false), unsent);
     }
 
     // The envelope.

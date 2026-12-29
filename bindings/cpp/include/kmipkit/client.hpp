@@ -189,6 +189,10 @@ public:
 
 #include "kmipkit/generated/client_ops.inc"
 
+    // ---- Generated shortcuts of the operations that the fluent ones below leave out ----
+
+#include "kmipkit/generated/client_starts.inc"
+
     // ---- 24 fluent shortcuts (parity with Rust/Java/Python/Go) ----
 
     [[nodiscard]] CreateCall<CreateResponse> create(spec::ObjectType object_type);
@@ -308,6 +312,11 @@ private:
     friend class KmipKey;
     friend class Transfer;
     friend class detail::Bound<Client>;
+
+    /// The call of a generated shortcut.
+    template <typename Request>
+    OperationCall<Request, typename OperationTraits<Request>::response_type> started(
+        Request request);
 
     explicit Client(std::shared_ptr<detail::ClientState> state) noexcept;
 

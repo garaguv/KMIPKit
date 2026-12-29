@@ -182,6 +182,10 @@ type RespondOptions struct {
 	// MaxDepth is the deepest nesting read. 0: 64 levels. Negative is
 	// refused.
 	MaxDepth int
+	// MaxMessageItems is the most items read, counting each structure and
+	// each field. 0: 262,144, or one for each 64 bytes of MaxMessageSize if
+	// that is more. Negative is refused. From 1.6.0 on.
+	MaxMessageItems int
 }
 
 // RespondWith is Respond with the time and the limits of options; nil: those
@@ -196,6 +200,7 @@ func RespondWith(h *Handler, request []byte, options *RespondOptions) (reply []b
 		message := a.bytes(nonNil(request))
 		largest := a.count("RespondOptions.MaxMessageSize", options.MaxMessageSize)
 		deepest := a.count("RespondOptions.MaxDepth", options.MaxDepth)
+		items := a.count("RespondOptions.MaxMessageItems", options.MaxMessageItems)
 		if a.err != nil {
 			return a.err
 		}
@@ -207,7 +212,7 @@ func RespondWith(h *Handler, request []byte, options *RespondOptions) (reply []b
 			now = (*C.int64_t)(a.alloc(C.sizeof_int64_t))
 			*now = C.int64_t(options.TimeStamp.Unix())
 		}
-		status := C.kmip_respond_with(handler, message, now, largest, deepest, &out, &after, &failure)
+		status := C.kmip_respond_within(handler, message, now, largest, deepest, items, &out, &after, &failure)
 		if status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
@@ -550,6 +555,18 @@ type Incoming struct {
 // Peer is the address of the server ("192.0.2.1:40312"), or "" if it cannot
 // be known. It answers also once this is closed.
 func (i *Incoming) Peer() string { return original(i.self, i).peer }
+
+// Fd is the socket of the connection, for an option of it that the listener has
+// no setting for (syscall.SetsockoptInt): a file descriptor or, on Windows, a
+// syscall.Handle. It stays the library's: do not close, read nor write it, and
+// do not use it once this is closed or has made the handshake. It is
+// ^uintptr(0) once it is. From 1.6.0 on.
+func (i *Incoming) Fd() uintptr {
+	i = original(i.self, i)
+	i.mu.Lock()
+	defer i.mu.Unlock()
+	return uintptr(C.kmip_incoming_socket(i.incoming))
+}
 
 // ReadExactly reads the next n bytes of what comes before the TLS handshake:
 // the header by which a balancer tells who connected (the PROXY protocol). It

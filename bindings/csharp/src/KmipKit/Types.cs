@@ -236,6 +236,13 @@ public sealed record Event(
     /// <summary>The server's Result Reason as KMIP names it (<c>Item Not Found</c>), or null
     /// (<see cref="EventKind.Call"/>). From 1.2.0 on.</summary>
     public string? ResultReason { get; init; }
+
+    /// <summary>
+    /// Of a call that was cancelled (<see cref="EventKind.Call"/>, with an <see cref="ErrorKind"/> of
+    /// <see cref="KmipKit.ErrorKind.Cancelled"/>), whether it is certain that nothing of it was sent: false if the server
+    /// may have done it. In every other event it is false, and says nothing. From 1.6.0 on.
+    /// </summary>
+    public bool NothingWasSent { get; init; }
 }
 
 /// <summary>Retry policy for lost connections or initial connection attempts.</summary>
@@ -853,6 +860,12 @@ public interface ITransport : IDisposable
     /// <see cref="KmipException"/> with <see cref="ErrorKind.Configuration"/>, for what the transport finds before it
     /// writes anything. The call fails with that kind, <see cref="KmipException.NothingWasSent"/> is true, and the
     /// transport is kept for the next call. From 1.5.0 on.
+    /// <para>
+    /// The kind of the failure is <see cref="ErrorKind.Connection"/>, but for a <see cref="KmipException"/> of one of the
+    /// other kinds a connection fails with, which is that of the call too: <see cref="ErrorKind.Timeout"/>,
+    /// <see cref="ErrorKind.Tls"/> (the handshake failed, so that nothing was sent), <see cref="ErrorKind.Http"/> and
+    /// <see cref="ErrorKind.InvalidResponse"/>. From 1.6.0 on.
+    /// </para>
     /// </remarks>
     byte[] Exchange(byte[] request);
 
@@ -940,7 +953,8 @@ public interface IAsyncTransport : IDisposable
     /// </summary>
     /// <remarks>
     /// An exception, a task that fails or is cancelled, or a null fails the request with
-    /// <see cref="ErrorKind.Connection"/>. An exchange not answered in 120 seconds, or in the
+    /// <see cref="ErrorKind.Connection"/>, or with the kind of a <see cref="KmipException"/>, as
+    /// <see cref="ITransport.Exchange"/> says. An exchange not answered in <see cref="ExchangeTimeout"/>, or in the
     /// <see cref="Call.WithExchangeTimeout"/> of its request, fails with <see cref="ErrorKind.Timeout"/>; what the task
     /// gives later is dropped. A <see cref="KmipException"/> with <see cref="ErrorKind.Configuration"/>, thrown or from
     /// the task, says that nothing was sent: the request fails with that kind,
@@ -973,6 +987,12 @@ public interface IAsyncTransport : IDisposable
     /// not block. By default nothing. From 1.5.0 on.
     /// </summary>
     void LimitNextExchange(TimeSpan timeout) { }
+
+    /// <summary>
+    /// How long an exchange may take if its call does not say. Null, the default: 120 seconds; negative: no limit. Asked
+    /// once, by <see cref="AsyncPool.Over"/>. From 1.6.0 on.
+    /// </summary>
+    TimeSpan? ExchangeTimeout => null;
 
     /// <summary>Closes the transport. Default implementation does nothing.</summary>
     void IDisposable.Dispose() { }

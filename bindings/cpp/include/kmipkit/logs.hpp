@@ -76,6 +76,10 @@ struct TraceEvent {
     /// The server's Result Reason as KMIP names it (`Item Not Found`), or empty (`Call`).
     /// From 1.2.0 on.
     std::string result_reason{};
+    /// Of a call that was cancelled (`Call`, with `ErrorKind::Cancelled`), whether it is certain that
+    /// nothing of it was sent: false if the server may have done it. In every other event it is
+    /// false, and says nothing. From 1.6.0 on.
+    bool nothing_was_sent{false};
 };
 
 /// Callback receiving client trace events.

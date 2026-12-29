@@ -779,6 +779,11 @@ message too large for the tunnel, a tunnel that is not up yet) says so with
 kind and `nothingWasSent()` is true. The transport is not closed: the next
 call uses it. From 1.5.0 on.
 
+Whatever else `exchange` throws is the kind `CONNECTION` in the call, and the
+transport is closed. `new KmipException(kind, why)` of another kind that a
+connection fails with is that of the call too, from 1.6.0 on: `TIMEOUT`, `TLS`
+(the handshake failed, so that nothing was sent), `HTTP` and `INVALID_RESPONSE`.
+
 The method runs on the thread that called the client, inside the call:
 [what such a function may do](safety.md#functions-the-library-calls).
 

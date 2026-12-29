@@ -4,6 +4,8 @@
 //! - `bindings/cpp/include/kmipkit/generated/client_ops.inc`
 //! - `bindings/cpp/include/kmipkit/generated/async_pool_ops.inc`
 //! - `bindings/cpp/include/kmipkit/generated/batch_ops.inc`
+//! - `bindings/cpp/include/kmipkit/generated/client_starts.inc` and `async_pool_starts.inc`
+//! - `bindings/cpp/src/generated/started.inc`
 //! - `bindings/cpp/src/generated/constants.cpp`
 //! - `bindings/cpp/src/generated/operations.cpp`
 //! - `bindings/cpp/src/generated/c_names.cpp`
@@ -21,6 +23,7 @@ use crate::attributes::{self, Kind};
 use crate::codegen::Spec;
 use crate::ffi::{self, Field, Operation, Payload, load};
 use crate::ident;
+use crate::starts;
 
 mod types;
 
@@ -31,6 +34,9 @@ const OPERATIONS_HPP: &str = "bindings/cpp/include/kmipkit/generated/operations.
 const CLIENT_OPS_INC: &str = "bindings/cpp/include/kmipkit/generated/client_ops.inc";
 const ASYNC_POOL_OPS_INC: &str = "bindings/cpp/include/kmipkit/generated/async_pool_ops.inc";
 const BATCH_OPS_INC: &str = "bindings/cpp/include/kmipkit/generated/batch_ops.inc";
+const CLIENT_STARTS_INC: &str = "bindings/cpp/include/kmipkit/generated/client_starts.inc";
+const ASYNC_POOL_STARTS_INC: &str = "bindings/cpp/include/kmipkit/generated/async_pool_starts.inc";
+const STARTED_INC: &str = "bindings/cpp/src/generated/started.inc";
 const ATTRIBUTES_INC: &str = "bindings/cpp/include/kmipkit/generated/attributes.inc";
 const ATTRIBUTES_CPP: &str = "bindings/cpp/src/generated/attributes.cpp";
 const CONSTANTS_CPP: &str = "bindings/cpp/src/generated/constants.cpp";
@@ -82,6 +88,15 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         (CLIENT_OPS_INC, client_ops_inc),
         (ASYNC_POOL_OPS_INC, async_pool_ops_inc),
         (BATCH_OPS_INC, batch_ops_inc),
+        (
+            CLIENT_STARTS_INC,
+            generate_starts_inc(&operations, &spec, &names, false)?,
+        ),
+        (
+            ASYNC_POOL_STARTS_INC,
+            generate_starts_inc(&operations, &spec, &names, true)?,
+        ),
+        (STARTED_INC, generate_started_inc(&operations, &spec)?),
         (CONSTANTS_CPP, constants_cpp),
         (OPERATIONS_CPP, operations_cpp),
         (TYPES_HPP, types::header(&kmip_types, &names)?),
@@ -1068,6 +1083,146 @@ fn generate_async_pool_ops_inc(operations: &[Operation], spec: &Spec) -> Result<
              \x20       const CallOptions& call = {{}},\n\
              \x20       std::stop_token stop = {{}});"
         );
+    }
+    Ok(out)
+}
+
+/// The starts of the Rust client that the shortcuts written by hand leave out
+/// ([`starts`]), as members of `Client`, or of `AsyncPool`.
+///
+/// The first argument is of a template, so that what a program writes between
+/// braces (`client.check({.unique_identifier = id})`) is still the request.
+fn generate_starts_inc(
+    operations: &[Operation],
+    spec: &Spec,
+    names: &Names,
+    asynchronous: bool,
+) -> Result<String, String> {
+    let mut out = format!("{NOTICE}\n");
+    let op_names = operation_names(operations, spec)?;
+    for operation in operations {
+        let Some(start) = starts::of(&operation.snake)? else {
+            continue;
+        };
+        let (pascal, spec_name, method) = &op_names[&operation.snake];
+        let request = payload_name(&operation.request, operation, pascal);
+        let response = payload_name(&operation.response, operation, pascal);
+        let result = if asynchronous {
+            format!("std::future<{response}>")
+        } else {
+            response
+        };
+        let fields = cpp_fields(&operation.request, names)?;
+        let mut taken = Vec::new();
+        for name in start.takes {
+            let field = fields.iter().find(|each| each.field.name == *name);
+            let field = field.ok_or_else(|| format!("{}: no field {name}", operation.snake))?;
+            let cpp = field.crossing.cpp_type.as_str();
+            // One that is not said is not given: `with` leaves a field out.
+            let cpp = cpp
+                .strip_prefix("std::optional<")
+                .and_then(|inner| inner.strip_suffix('>'))
+                .unwrap_or(cpp);
+            let parameter = match starts::parameter(&operation.snake, name) {
+                "function" => "number",
+                other => other,
+            };
+            let first = taken.is_empty();
+            let given = |cpp: &str, value: String| (parameter, cpp.to_string(), value);
+            taken.push(
+                if cpp == "Id" || (operation.snake.as_str(), *name) == starts::ONE {
+                    let one = format!("detail::given_id(std::forward<Given>({parameter}))");
+                    if first {
+                        vec![given("Id", one)]
+                    } else {
+                        vec![
+                            given(
+                                "std::string_view",
+                                format!("{{Id::of(std::string({parameter}))}}"),
+                            ),
+                            given("Id", format!("{{std::move({parameter})}}")),
+                        ]
+                    }
+                } else if first {
+                    vec![given(cpp, format!("std::forward<Given>({parameter})"))]
+                } else if cpp == "OperationData" {
+                    vec![
+                        given(
+                            "std::span<const std::uint8_t>",
+                            format!("OperationData::of({parameter})"),
+                        ),
+                        given("detail::GivenData", format!("std::move({parameter})")),
+                    ]
+                } else if *name == "attribute_reference" {
+                    let reference = format!("Structures::attribute_reference({parameter})");
+                    vec![
+                        given("Tag", reference.clone()),
+                        given("VendorAttributeName", reference),
+                        given("Item", format!("std::move({parameter})")),
+                    ]
+                } else {
+                    vec![given(cpp, format!("std::move({parameter})"))]
+                },
+            );
+        }
+        for given in starts::choices(&taken) {
+            out.push('\n');
+            let _ = writeln!(
+                out,
+                "    /// Starts *{spec_name}*: `with` sets any other field. From 1.6.0 on."
+            );
+            let mut parameters = Vec::new();
+            let mut sets = String::new();
+            // First, for an argument is moved into the request.
+            match start.fills {
+                None => {}
+                Some((field, starts::Fill::TypeOf(object))) => {
+                    let _ = writeln!(sets, "        request.{field} = detail::type_of({object});");
+                }
+                Some((field, starts::Fill::Value(table, value))) => {
+                    let _ = writeln!(
+                        sets,
+                        "        request.{field} = spec::{}::{};",
+                        cpp_pascal(table)?,
+                        cpp_pascal(value)?
+                    );
+                }
+            }
+            for (at, ((parameter, cpp, value), name)) in given.iter().zip(start.takes).enumerate() {
+                if at == 0 {
+                    let concept = if cpp == "Id" {
+                        "detail::GivenId".to_string()
+                    } else {
+                        format!("std::convertible_to<{cpp}>")
+                    };
+                    let _ = writeln!(out, "    template <{concept} Given>");
+                    parameters.push(format!("Given&& {parameter}"));
+                } else {
+                    parameters.push(format!("{cpp} {parameter}"));
+                }
+                let _ = writeln!(sets, "        request.{} = {value};", member(name));
+            }
+            let _ = writeln!(
+                out,
+                "    [[nodiscard]] OperationCall<{request}, {result}> {method}({}) {{\n        \
+                 {request} request{{}};\n{sets}        return started(std::move(request));\n    }}",
+                parameters.join(", ")
+            );
+        }
+    }
+    Ok(out)
+}
+
+/// What makes the call of each start, for the `.cpp` of the shortcuts.
+fn generate_started_inc(operations: &[Operation], spec: &Spec) -> Result<String, String> {
+    let mut out = format!("{NOTICE}\n\n");
+    let op_names = operation_names(operations, spec)?;
+    for operation in operations {
+        if starts::of(&operation.snake)?.is_some() {
+            let request =
+                payload_name(&operation.request, operation, &op_names[&operation.snake].0);
+            let _ = writeln!(out, "KMIPKIT_CPP_STARTED({request})");
+        }
     }
     Ok(out)
 }

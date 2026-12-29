@@ -103,8 +103,8 @@ response (none: now), and `max_message_size` and `max_depth`, the limits the
 request is read with (0: 16 MiB and 64 levels). A request over them is answered
 with *Invalid Message*.
 The request may have 262,144 items, or one for each 64 bytes of
-`max_message_size` if that is more, which this call does not change. From
-1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of
+`max_message_size` if that is more. `max_message_items`, from 1.6.0 on, sets it. From 1.6.0 on the
+answer has at most the bytes that the *Maximum Response Size* of
 the request says, and at most `max_message_size`, or 64 KiB if that is more:
 what does not fit is refused with *Response Too Large*.
 
@@ -284,6 +284,11 @@ or sent: unless set, 120 seconds, or `lopts.timeout` if that is longer, and no
 limit if that is off. Past it `serve()` throws `kmipkit::TimeoutError` and the
 connection is closed. The wait for the next message is not in it: that is
 `lopts.timeout`.
+
+`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file
+descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener
+has no setting for. The socket stays the library's: it is not closed, read nor
+written, nor used after the handshake.
 
 ### Behind a balancer
 

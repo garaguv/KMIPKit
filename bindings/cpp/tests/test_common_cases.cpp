@@ -6,13 +6,19 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <fstream>
+#include <future>
 #include <iterator>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <sstream>
+#include <stop_token>
 #include <string>
+#include <thread>
+#include <utility>
 #include <vector>
 
 using namespace kmipkit;
@@ -67,6 +73,59 @@ TapeFormat tape_format(const std::string& name) {
         {"lto5", TapeFormat::Lto5}, {"lto6", TapeFormat::Lto6}, {"lto7", TapeFormat::Lto7}};
     return formats.at(name);
 }
+
+/// What a `Tunnel` was asked, and the answer it gives when it is told to.
+struct Told {
+    std::mutex mutex;
+    std::condition_variable changed;
+    int asked = 0;
+    bool answers = false;
+    std::vector<std::pair<AsyncReply, Bytes>> waiting;
+
+    void ask(AsyncReply reply, Bytes response) {
+        {
+            const std::lock_guard<std::mutex> lock(mutex);
+            ++asked;
+            if (!answers) {
+                waiting.emplace_back(std::move(reply), std::move(response));
+                changed.notify_all();
+                return;
+            }
+        }
+        reply.set(response);
+    }
+
+    void wait_asked(int times) {
+        std::unique_lock<std::mutex> lock(mutex);
+        changed.wait(lock, [&] { return asked >= times; });
+    }
+
+    void answer() {
+        std::vector<std::pair<AsyncReply, Bytes>> now;
+        {
+            const std::lock_guard<std::mutex> lock(mutex);
+            answers = true;
+            now.swap(waiting);
+        }
+        for (const auto& [reply, response] : now) {
+            reply.set(response);
+        }
+    }
+};
+
+/// A transport of the program that answers when it is told to.
+struct Tunnel : AsyncTransport {
+    std::shared_ptr<Told> told;
+    std::chrono::milliseconds limit{0};
+
+    explicit Tunnel(std::shared_ptr<Told> by) : told(std::move(by)) {}
+
+    void exchange(std::span<const std::uint8_t> request, AsyncReply reply) override {
+        told->ask(std::move(reply), answered(request));
+    }
+
+    [[nodiscard]] std::chrono::milliseconds exchange_timeout() const override { return limit; }
+};
 
 DestroyRequest destroy(std::optional<std::string> identifier) {
     DestroyRequest request{};
@@ -696,6 +755,63 @@ int main() {
                 [&] { (void)on.client.discover_versions({}); }, ErrorKind::Connection);
             KMIP_CHECK(std::string(failed.what()).find("the tunnel is gone") != std::string::npos);
         }},
+        {"common_transport_that_says_its_error", [] {
+            const std::map<std::string, ErrorKind> kinds{{"timeout", ErrorKind::Timeout},
+                {"tls", ErrorKind::Tls}, {"http", ErrorKind::Http},
+                {"invalid_response", ErrorKind::InvalidResponse}, {"connection", ErrorKind::Connection}};
+            struct Gone : AsyncTransport {
+                ErrorKind kind{};
+                bool throws = false;
+                void exchange(std::span<const std::uint8_t>, AsyncReply reply) override {
+                    if (throws) {
+                        throw LibraryError(kind, "the tunnel is gone");
+                    }
+                    reply.fail(kind, "the tunnel is gone");
+                }
+            };
+            const auto says = [](const Error& failed) {
+                return (failed.message() + failed.detail()).find("the tunnel is gone") !=
+                    std::string::npos;
+            };
+            for (const auto& row : rows("transport_that_says_its_error")) {
+                const ErrorKind kind = kinds.at(row.at(0));
+                Connected on([kind](std::span<const std::uint8_t>) -> Bytes {
+                    throw LibraryError(kind, "the tunnel is gone");
+                });
+                KMIP_CHECK(says(error_of<Error>([&] { (void)on.client.discover_versions({}); }, kind)));
+                for (const bool throws : {false, true}) {
+                    auto transport = std::make_unique<Gone>();
+                    transport->kind = kind;
+                    transport->throws = throws;
+                    auto pool = AsyncPool::over(std::move(transport), Version::V2_1);
+                    KMIP_CHECK(says(error_of<Error>(
+                        [&] { (void)pool.send(DiscoverVersionsRequest{}).get(); }, kind)));
+                }
+            }
+        }},
+        {"common_respond_to_so_many_items", [] {
+            for (const auto& row : rows("respond_to_so_many_items")) {
+                for (const std::size_t most : {std::size_t{2}, std::size_t{0}}) {
+                    RespondOptions options{};
+                    options.max_message_items = most;
+                    const auto answer = respond(Handler{}, unhex_bytes(row.at(0)), options).response;
+                    const std::string text = Item::decode(Encoding::Ttlv, answer).describe();
+                    KMIP_CHECK_EQ(text.find("item limit") != std::string::npos, most == 2);
+                    KMIP_CHECK_EQ(text.find("OperationFailed") != std::string::npos, most == 2);
+                }
+            }
+        }},
+        {"common_probe_with_a_connection_for_each_request", [] {
+            ProbeOptions options{};
+            options.connection.host = "127.0.0.1";
+            options.connection.connection = ConnectionMode::PerRequest;
+            options.tls_port = 1;
+            options.https_port = 1;
+            KMIP_CHECK(Probe::run(options).exit == ProbeExit::Failed);
+            options.connection.mask_names = MaskNames::Number;
+            const auto refused = error_of([&] { (void)Probe::run(options); });
+            KMIP_CHECK(std::string(refused.what()).find("mask_names") != std::string::npos);
+        }},
         {"common_retry_without_a_wait", [] {
             std::atomic<int> retries{0};
             ClientOptions options = nobody();
@@ -921,6 +1037,130 @@ int main() {
                 KMIP_CHECK(pool.version() == Version::V2_0);
             }
             KMIP_CHECK_EQ(asked->load(), 0);
+        }},
+
+        {"common_async_pool_closed_at_once", [] {
+            for (const bool waits : {false, true}) {
+                const auto told = std::make_shared<Told>();
+                auto pool = AsyncPool::over(std::make_unique<Tunnel>(told), Version::V2_1);
+                auto first = pool.send(DiscoverVersionsRequest{});
+                told->wait_asked(1);
+                auto second = pool.send(DiscoverVersionsRequest{});
+                std::future<void> closed;
+                if (waits) {
+                    closed = std::async(std::launch::async, [&] { pool.close(); });
+                    while (pool.is_open()) {
+                        std::this_thread::yield();
+                    }
+                } else {
+                    pool.close_now();
+                    const auto refused = error_of<ConfigurationError>(
+                        [&] { (void)second.get(); }, ErrorKind::Configuration);
+                    KMIP_CHECK(refused.nothing_was_sent());
+                }
+                KMIP_CHECK(!pool.is_open());
+                fails([&] { (void)pool.send(DiscoverVersionsRequest{}).get(); });
+                KMIP_CHECK(first.wait_for(std::chrono::milliseconds(50)) == std::future_status::timeout);
+                KMIP_CHECK(!waits || closed.wait_for(std::chrono::seconds(0)) == std::future_status::timeout);
+                if (!waits) {
+                    // Its end does not wait either: the request is still under way.
+                    const AsyncPool gone = std::move(pool);
+                }
+                told->answer();
+                (void)first.get();
+                if (waits) {
+                    (void)second.get();
+                    closed.get();
+                }
+            }
+        }},
+        {"common_async_transport_with_a_time_of_its_own", [] {
+            const auto told = std::make_shared<Told>();
+            auto transport = std::make_unique<Tunnel>(told);
+            transport->limit = std::chrono::milliseconds(50);
+            auto pool = AsyncPool::over(std::move(transport), Version::V2_1);
+            const auto started = std::chrono::steady_clock::now();
+            (void)error_of<TimeoutError>(
+                [&] { (void)pool.send(DiscoverVersionsRequest{}).get(); }, ErrorKind::Timeout);
+            KMIP_CHECK(std::chrono::steady_clock::now() - started < std::chrono::seconds(20));
+        }},
+        {"common_trace_of_a_cancelled_call", [] {
+            const auto told = std::make_shared<Told>();
+            std::vector<bool> unsent;
+            bool only_cancelled = true;
+            {
+                auto pool = AsyncPool::over(std::make_unique<Tunnel>(told), Version::V2_1);
+                pool.set_trace([&](const TraceEvent& event) {
+                    if (event.kind == EventKind::Call) {
+                        only_cancelled = only_cancelled && event.error_kind == ErrorKind::Cancelled;
+                        unsent.push_back(event.nothing_was_sent);
+                    }
+                });
+                std::stop_source in_hook;
+                pool.set_request_hook([&](const Item&) {
+                    in_hook.request_stop();
+                    return Verdict::send();
+                });
+                fails([&] { (void)pool.send(DiscoverVersionsRequest{}, {}, in_hook.get_token()).get(); });
+                pool.set_request_hook({});
+                std::stop_source under_way;
+                auto request = pool.send(DiscoverVersionsRequest{}, {}, under_way.get_token());
+                told->wait_asked(1);
+                under_way.request_stop();
+                fails([&] { (void)request.get(); });
+            }
+            KMIP_CHECK(only_cancelled);
+            KMIP_CHECK(unsent == (std::vector<bool>{true, false}));
+        }},
+
+        {"common_shortcut_of_each_operation", [] {
+            for (const auto& row : rows("shortcut_of_each_operation")) {
+                const auto bytes = unhex_bytes(row.at(1));
+                const Item payload = Item::decode(Encoding::Ttlv, bytes);
+                const auto child = [&](Tag tag) { return *payload.child(tag); };
+                Connected on(answered, Version::V3_0);
+                Client& client = on.client;
+                const Bytes abc{'a', 'b', 'c'};
+                const std::map<std::string, std::function<void()>> starts{
+                    {"hash", [&] { (void)client.hash(child(Tag::CryptographicParameters), abc).send(); }},
+                    {"check", [&] { (void)client.check("k").send(); }},
+                    {"encapsulate", [&] { (void)client.encapsulate(Id::of("k")).send(); }},
+                    {"derive_key", [&] {
+                         (void)client.derive_key(spec::ObjectType::SecretData, "k",
+                             spec::DerivationMethod::HMAC, child(Tag::DerivationParameters)).send();
+                     }},
+                    {"import", [&] { (void)client.import_object("k", child(Tag::Certificate)).send(); }},
+                    {"put", [&] { (void)client.put("k", child(Tag::Certificate)).send(); }},
+                    {"create_split_key", [&] {
+                         (void)client.create_split_key(3, 2, spec::SplitKeyMethod::XOR).send();
+                     }},
+                    {"query", [&] {
+                         (void)client.query(std::vector{spec::QueryFunction::QueryOperations}).send();
+                     }},
+                    {"adjust_attribute", [&] {
+                         (void)client.adjust_attribute(
+                             "k", Tag::UsageLimitsCount, spec::AdjustmentType::Increment).send();
+                     }},
+                    {"interop", [&] { (void)client.interop(spec::InteropFunction::Begin, "m1").send(); }},
+                    {"get_usage_allocation", [&] { (void)client.get_usage_allocation("k", 5).send(); }},
+                    {"ping", [&] { (void)client.ping().send(); }},
+                };
+                try {
+                    starts.at(row.at(0))();
+                } catch (const ServerError&) {
+                    // What is sent is what matters: some have no answer here.
+                }
+                const Item* sent = on.sent->at(0).child(Tag::BatchItem)->child(Tag::RequestPayload);
+                KMIP_CHECK_EQ(hex(sent->encode(Encoding::Ttlv)), row.at(1));
+            }
+            // What is between braces is the request, as it was before there were shortcuts.
+            Connected on;
+            KMIP_CHECK(on.client.check("k")
+                           .with([](CheckRequest& request) { request.usage_limits_count = 1; })
+                           .request()
+                           .usage_limits_count == 1);
+            (void)on.client.discover_versions({});
+            (void)on.client.query({});
         }},
 
         // The envelope.

@@ -824,6 +824,18 @@ func TestCommonTransportThatThrows(t *testing.T) {
 	expect(t, kindOf(err) == kmipkit.StatusConnection && strings.Contains(err.Error(), "the tunnel is gone"), fmt.Sprint(err))
 }
 
+func TestCommonRespondToSoManyItems(t *testing.T) {
+	for _, row := range commonRows(t, "respond_to_so_many_items") {
+		request := must(hex.DecodeString(row[0]))
+		for _, most := range []int{2, 0} {
+			answer, _, err := kmipkit.RespondWith(&kmipkit.Handler{}, request, &kmipkit.RespondOptions{MaxMessageItems: most})
+			text := must(kmipkit.Decode(kmipkit.EncodingTTLV, answer)).String()
+			expect(t, err == nil && strings.Contains(text, "item limit") == (most == 2), text)
+			expect(t, strings.Contains(text, "OperationFailed") == (most == 2), text)
+		}
+	}
+}
+
 // Without a delay: a longest wait of zero is one not given here.
 func TestCommonRetryWithoutAWait(t *testing.T) {
 	retries, started := 0, time.Now()
@@ -1144,4 +1156,52 @@ func TestCommonTapeKeyRefused(t *testing.T) {
 	}
 	_, err := kmipkit.TapeAttributesToCreate(kmipkit.TapeFormatLTO4, []byte{1}, []byte{1}, "")
 	refused(err, "the barcode of the tape is empty")
+}
+
+func TestCommonShortcutOfEachOperation(t *testing.T) {
+	id := kmipkit.TextID("k")
+	for _, row := range commonRows(t, "shortcut_of_each_operation") {
+		payload := must(kmipkit.Decode(kmipkit.EncodingTTLV, must(hex.DecodeString(row[1]))))
+		request := map[string]func() kmipkit.Request{
+			"hash": func() kmipkit.Request {
+				return kmipkit.NewHashRequest(payload.Child(kmipkit.TagCryptographicParameters), []byte("abc"))
+			},
+			"check":       func() kmipkit.Request { return kmipkit.NewCheckRequest(id) },
+			"encapsulate": func() kmipkit.Request { return kmipkit.NewEncapsulateRequest(id) },
+			"derive_key": func() kmipkit.Request {
+				return kmipkit.NewDeriveKeyRequest(kmipkit.ObjectTypeSecretData, id, kmipkit.DerivationMethodHMAC,
+					payload.Child(kmipkit.TagDerivationParameters))
+			},
+			"import": func() kmipkit.Request {
+				return kmipkit.NewImportRequest(id, payload.Child(kmipkit.TagCertificate))
+			},
+			"put": func() kmipkit.Request {
+				return kmipkit.NewPutRequest(id, payload.Child(kmipkit.TagCertificate))
+			},
+			"create_split_key": func() kmipkit.Request {
+				return kmipkit.NewCreateSplitKeyRequest(3, 2, kmipkit.SplitKeyMethodXOR)
+			},
+			"query": func() kmipkit.Request {
+				return kmipkit.NewQueryRequest([]kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations})
+			},
+			"adjust_attribute": func() kmipkit.Request {
+				return kmipkit.NewAdjustAttributeRequest(id, kmipkit.TagUsageLimitsCount, kmipkit.AdjustmentTypeIncrement)
+			},
+			"interop": func() kmipkit.Request {
+				return kmipkit.NewInteropRequest(kmipkit.InteropFunctionBegin, "m1")
+			},
+			"get_usage_allocation": func() kmipkit.Request { return kmipkit.NewGetUsageAllocationRequest(id, 5) },
+			"ping":                 func() kmipkit.Request { return kmipkit.NewPingRequest() },
+		}[row[0]]()
+		transport := &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
+		client := must(kmipkit.ClientOver(transport, kmipkit.Version30))
+		if err := client.Send(t.Context(), request, kmipkit.NewResponse(request.Op())); err != nil {
+			// What is sent is what matters: some have no answer here.
+			expect(t, errors.Is(err, kmipkit.ErrServer), fmt.Sprint(row[0], ": ", err))
+		}
+		client.Close()
+		sent := must(kmipkit.Decode(kmipkit.EncodingTTLV, transport.last))
+		written := must(kmipkit.Encode(sent.Child(kmipkit.TagBatchItem).Child(kmipkit.TagRequestPayload), kmipkit.EncodingTTLV))
+		expect(t, hex.EncodeToString(written) == row[1], fmt.Sprintf("%s: %x", row[0], written))
+	}
 }

@@ -174,14 +174,11 @@ impl Drop for Flight {
 }
 
 /// What `work` gives, or `None` if it was cancelled before it ended.
-async fn until<T>(
-    work: impl Future<Output = T>,
-    cancelled: &mut oneshot::Receiver<()>,
-) -> Option<T> {
+async fn until<T>(work: impl Future<Output = T>, mut cancelled: impl Future + Unpin) -> Option<T> {
     let mut work = pin!(work);
     // Looked at first, for `work` sends what it has to send when it is
     // polled; before each request, and after its hook, it lets this look again.
-    poll_fn(|context| match Pin::new(&mut *cancelled).poll(context) {
+    poll_fn(|context| match Pin::new(&mut cancelled).poll(context) {
         Poll::Ready(_) => Poll::Ready(None),
         Poll::Pending => work.as_mut().poll(context).map(Some),
     })
@@ -448,10 +445,70 @@ fn pool<'a>(pool: *const kmip_async_pool) -> Result<&'a kmip_async_pool, Failure
 /// An asynchronous pool of at most `size` connections, with its thread.
 /// The first connection is opened now, to agree with the server on the
 /// version of KMIP: if the server cannot be reached, this is what fails.
+///
+/// It returns when that is done. A program that must not wait calls it in
+/// another thread, and `kmip_async_pool_open` if it may have to end it.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_pool_new(
     options: *const kmip_options,
     size: usize,
+    pool_out: *mut *mut kmip_async_pool,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    // SAFETY: the caller's promise, which is the same.
+    unsafe { kmip_async_pool_open(options, size, std::ptr::null(), pool_out, error) }
+}
+
+/// What ends a `kmip_async_pool_open` from another thread. From 1.6.0 on.
+pub struct kmip_async_opening(tokio::sync::watch::Sender<bool>);
+
+/// What to give to `kmip_async_pool_open`, to free with
+/// `kmip_async_opening_free`. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub extern "C" fn kmip_async_opening_new() -> *mut kmip_async_opening {
+    guard_value(std::ptr::null_mut(), || {
+        Box::into_raw(Box::new(kmip_async_opening(
+            tokio::sync::watch::Sender::new(false),
+        )))
+    })
+}
+
+/// Ends the `kmip_async_pool_open` that was given `opening`, or that is given
+/// it later: it fails with `KMIP_STATUS_CANCELLED`, its connection closed. A
+/// pool already made is left as it is. It does not wait, and may be called from
+/// any thread, more than once. Null is accepted. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_opening_cancel(opening: *const kmip_async_opening) {
+    guard_void(|| {
+        // SAFETY: null or what this library returned (kmipkit.h).
+        if let Some(opening) = unsafe { opening.as_ref() } {
+            opening.0.send_replace(true);
+        }
+    })
+}
+
+/// Frees what `kmip_async_opening_new` gave, once the
+/// `kmip_async_pool_open` it was given to has returned. Null is accepted. From
+/// 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_opening_free(opening: *mut kmip_async_opening) {
+    guard_void(|| {
+        if !opening.is_null() {
+            // SAFETY: what this library returned, freed once (kmipkit.h).
+            drop(unsafe { Box::from_raw(opening) });
+        }
+    })
+}
+
+/// `kmip_async_pool_new` that another thread can end with
+/// `kmip_async_opening_cancel`; `opening` may be null. While the system looks
+/// for the address of the host it returns once the system has answered, for
+/// that cannot be interrupted. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_pool_open(
+    options: *const kmip_options,
+    size: usize,
+    opening: *const kmip_async_opening,
     pool_out: *mut *mut kmip_async_pool,
     error: *mut *mut kmip_error,
 ) -> kmip_status {
@@ -464,10 +521,23 @@ pub unsafe extern "C" fn kmip_async_pool_new(
         }
         // SAFETY: the caller's promise (kmipkit.h).
         let builder = unsafe { client::builder(options) }?;
+        // SAFETY: null or what this library returned (kmipkit.h).
+        let cancelled = unsafe { opening.as_ref() }.map(|opening| opening.0.subscribe());
         let made = start(async move {
-            let connections = builder.pool_async(size).await?;
-            let version = connections.get().await?.version();
-            Ok((connections, version))
+            let open = async {
+                let connections = builder.pool_async(size).await?;
+                let version = connections.get().await?.version();
+                Ok((connections, version))
+            };
+            match cancelled {
+                None => open.await,
+                Some(mut cancelled) => {
+                    until(open, Box::pin(cancelled.wait_for(|cancelled| *cancelled)))
+                        .await
+                        // It may have asked the server for its versions.
+                        .unwrap_or(Err(Failure::Cancelled { sent: true }))
+                }
+            }
         })?;
         // SAFETY: the caller gave a place for one pointer.
         unsafe { pool_out.write(Box::into_raw(Box::new(made))) };
@@ -478,7 +548,7 @@ pub unsafe extern "C" fn kmip_async_pool_new(
 /// Starts the thread of a pool, and waits until `connect`, run on it, gives
 /// its connections and the version they speak.
 fn start(
-    connect: impl Future<Output = Result<(Pool, Version), Error>> + Send + 'static,
+    connect: impl Future<Output = Result<(Pool, Version), Failure>> + Send + 'static,
 ) -> Result<kmip_async_pool, Failure> {
     let runtime = Builder::new_current_thread()
         .enable_all()
@@ -567,6 +637,36 @@ pub unsafe extern "C" fn kmip_async_pool_cancel(
 ) -> usize {
     guard_value(0, || {
         pool(pool_pointer).map_or(0, |pool| pool.in_flight.cancel(user))
+    })
+}
+
+/// Closes the pool without waiting, and may be called from any thread, a
+/// completion function included. A request that waits for a connection, and
+/// every one given from now on, fails with `KMIP_STATUS_CONFIGURATION` and is
+/// not sent, those of the clients taken from the pool too; those under way end as they
+/// would. The connections nobody uses are closed now, and each of the others
+/// when its request ends. The pool is still to be freed, and
+/// `kmip_async_pool_free` waits for the requests under way: to close it once
+/// all that was given is answered, call only that one. Closing twice does
+/// nothing. Null is accepted. It does nothing with the pool of a client
+/// (`kmip_async_client_pool`). From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_pool_close(pool_pointer: *const kmip_async_pool) {
+    guard_void(|| {
+        if let Ok(pool) = pool(pool_pointer)
+            && !pool.of_client
+        {
+            pool.pool.close();
+        }
+    })
+}
+
+/// Whether the pool was closed (`kmip_async_pool_close`), or is null; false for
+/// the pool of a client (`kmip_async_client_pool`). From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_pool_is_closed(pool_pointer: *const kmip_async_pool) -> bool {
+    guard_value(true, || {
+        pool(pool_pointer).map_or(true, |pool| pool.pool.is_closed())
     })
 }
 
@@ -803,7 +903,8 @@ pub unsafe extern "C" fn kmip_async_pool_set_request_hook(
 /// returned, closes the connections and stops the thread. Not to be called
 /// on the thread of the pool: from a completion function, a trace function,
 /// a request hook or a function of a `kmip_async_transport`. Null is accepted.
-/// `kmip_async_pool_cancel` ends sooner what is not worth waiting for.
+/// `kmip_async_pool_cancel` ends sooner what is not worth waiting for, and
+/// `kmip_async_pool_close`, called before, what waits for a connection.
 ///
 /// The clients taken from the pool (`kmip_async_pool_get`) are closed too: from
 /// then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is
@@ -813,8 +914,9 @@ pub unsafe extern "C" fn kmip_async_pool_set_request_hook(
 /// request that waits for one fails with `KMIP_STATUS_CONFIGURATION`, and is not sent.
 ///
 /// A request a `kmip_async_transport` never answers fails when its time is
-/// over (120 seconds, or `kmip_call.exchange_timeout_ms`), so this does not
-/// wait for ever for it, unless the call was given no limit.
+/// over (`kmip_async_transport.exchange_timeout_ms`, or that of its
+/// `kmip_call`), so this does not wait for ever for it, unless it was given no
+/// limit.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_pool_free(pool: *mut kmip_async_pool) {
     guard_void(|| {
@@ -1002,7 +1104,8 @@ pub unsafe extern "C" fn kmip_async_reply_set(
 /// `KMIP_STATUS_CONNECTION` and the pool closes the transport. `message` is
 /// copied, and may be null. May be called inside `exchange` itself. Null is
 /// accepted as `reply`, and does nothing. If nothing was sent and the
-/// connection is as it was, `kmip_async_reply_fail_unsent`.
+/// connection is as it was, `kmip_async_reply_fail_unsent`; to say another kind
+/// of error, `kmip_async_reply_fail_with`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_reply_fail(
     reply: *mut kmip_async_reply,
@@ -1013,6 +1116,23 @@ pub unsafe extern "C" fn kmip_async_reply_fail(
         let message = unsafe { memory::reason(message) };
         // SAFETY: as the header asks of `reply`.
         unsafe { answer(reply, || Err(client::failed(message))) };
+    })
+}
+
+/// `kmip_async_reply_fail` with the kind of error the call fails with: what
+/// `kmip_reply_fail_with` is for a client, with the same `status`. It frees
+/// `reply`. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_async_reply_fail_with(
+    reply: *mut kmip_async_reply,
+    status: kmip_status,
+    message: *const c_char,
+) {
+    guard_void(|| {
+        // SAFETY: null or C text (kmipkit.h).
+        let message = unsafe { memory::reason(message) };
+        // SAFETY: as the header asks of `reply`.
+        unsafe { answer(reply, || Err(client::failed_with(status, message))) };
     })
 }
 
@@ -1067,8 +1187,8 @@ pub struct kmip_async_transport {
     /// The bytes of the request live only until this function returns: what
     /// is needed later is copied, and erased after, as they can carry a key
     /// or a password. One request is given at a time: the next comes after
-    /// the answer to this one. An exchange not answered in 120 seconds, or
-    /// in the `kmip_call.exchange_timeout_ms` of the call, fails with
+    /// the answer to this one. An exchange not answered in 120 seconds, in
+    /// `exchange_timeout_ms`, or in the `kmip_call.exchange_timeout_ms` of the call, fails with
     /// `KMIP_STATUS_TIMEOUT`, and the pool closes the transport.
     pub exchange:
         Option<unsafe extern "C" fn(*mut c_void, *const u8, usize, *mut kmip_async_reply)>,
@@ -1107,6 +1227,11 @@ pub struct kmip_async_transport {
     /// ends the exchange by itself when the time is over. It is called on the
     /// thread of the pool, and must not block. May be null.
     pub limit_next_exchange: Option<unsafe extern "C" fn(*mut c_void, i64)>,
+    /// How long an exchange may take if its call does not say
+    /// (`kmip_call.exchange_timeout_ms`), in milliseconds. 0: the default, 120
+    /// seconds. Negative: no limit. From 1.6.0 on: an earlier library does not
+    /// look at it, and gives the default.
+    pub exchange_timeout_ms: i64,
 }
 
 struct Foreign {
@@ -1136,6 +1261,11 @@ impl AsyncTransport for Foreign {
             // SAFETY: the function the caller gave, with the user it gave.
             unsafe { function(self.transport.user, client::milliseconds(limit)) };
         }
+    }
+
+    fn exchange_timeout(&self) -> Option<Duration> {
+        client::wait(self.transport.exchange_timeout_ms)
+            .unwrap_or(Some(kmipkit::transport::tls::DEFAULT_EXCHANGE_TIMEOUT))
     }
 
     fn exchange_keeping_text<'a>(&'a mut self, request: &'a [u8]) -> Exchange<'a> {

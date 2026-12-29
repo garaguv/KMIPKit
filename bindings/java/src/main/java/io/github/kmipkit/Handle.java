@@ -58,6 +58,19 @@ final class Handle {
         }
     }
 
+    /** Closes {@code closed}, which may wait, on a thread that does not hold the end of the program. */
+    static void closeLater(AutoCloseable closed) {
+        Thread thread = new Thread(() -> {
+            try {
+                closed.close();
+            } catch (Exception impossible) {
+                throw new IllegalStateException(impossible);
+            }
+        }, "kmipkit-close");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
     private final State state;
     private final Cleaner.Cleanable cleanable;
 

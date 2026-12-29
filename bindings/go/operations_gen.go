@@ -396,6 +396,14 @@ func (o operations) AdjustAttribute(ctx context.Context, request *AdjustAttribut
 	return response, nil
 }
 
+// NewAdjustAttributeRequest is a *Adjust Attribute* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.adjust_attribute`.
+func NewAdjustAttributeRequest(id ID, attributeReference AttributeReference, adjustmentType AdjustmentType) *AdjustAttributeRequest {
+	return &AdjustAttributeRequest{UniqueIdentifier: given(id), AttributeReference: referenceOf(attributeReference), AdjustmentType: adjustmentType}
+}
+
 // ---- Archive ----
 
 // ArchiveRequest is the request payload of *Archive*.
@@ -513,6 +521,14 @@ func (o operations) Archive(ctx context.Context, request *ArchiveRequest) (*Arch
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewArchiveRequest is a *Archive* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.archive`.
+func NewArchiveRequest(id ID) *ArchiveRequest {
+	return &ArchiveRequest{UniqueIdentifier: given(id)}
 }
 
 // ---- Cancel ----
@@ -635,6 +651,14 @@ func (o operations) Cancel(ctx context.Context, request *CancelRequest) (*Cancel
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewCancelRequest is a *Cancel* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.cancel`.
+func NewCancelRequest(correlationValue []byte) *CancelRequest {
+	return &CancelRequest{AsynchronousCorrelationValue: correlationValue}
 }
 
 // ---- Certify ----
@@ -995,6 +1019,14 @@ func (o operations) Check(ctx context.Context, request *CheckRequest) (*CheckRes
 	return response, nil
 }
 
+// NewCheckRequest is a *Check* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.check`.
+func NewCheckRequest(id ID) *CheckRequest {
+	return &CheckRequest{UniqueIdentifier: given(id)}
+}
+
 // ---- Create ----
 
 // CreateRequest is the request payload of *Create*.
@@ -1259,6 +1291,14 @@ func (o operations) CreateCredential(ctx context.Context, request *CreateCredent
 	return response, nil
 }
 
+// NewCreateCredentialRequest is a *Create Credential* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.create_credential`.
+func NewCreateCredentialRequest(credentialType CredentialType, credential *Item) *CreateCredentialRequest {
+	return &CreateCredentialRequest{CredentialType: credentialType, Credential: credential}
+}
+
 // ---- CreateGroup ----
 
 // CreateGroupRequest is the request payload of *Create Group*.
@@ -1374,6 +1414,14 @@ func (o operations) CreateGroup(ctx context.Context, request *CreateGroupRequest
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewCreateGroupRequest is a *Create Group* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.create_group`.
+func NewCreateGroupRequest() *CreateGroupRequest {
+	return &CreateGroupRequest{}
 }
 
 // ---- CreateKeyPair ----
@@ -1697,6 +1745,14 @@ func (o operations) CreateSplitKey(ctx context.Context, request *CreateSplitKeyR
 	return response, nil
 }
 
+// NewCreateSplitKeyRequest is a *Create Split Key* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.create_split_key`.
+func NewCreateSplitKeyRequest(splitKeyParts int32, splitKeyThreshold int32, splitKeyMethod SplitKeyMethod) *CreateSplitKeyRequest {
+	return &CreateSplitKeyRequest{SplitKeyParts: splitKeyParts, SplitKeyThreshold: splitKeyThreshold, SplitKeyMethod: splitKeyMethod, ObjectType: ObjectTypeSplitKey}
+}
+
 // ---- CreateUser ----
 
 // CreateUserRequest is the request payload of *Create User*.
@@ -1812,6 +1868,14 @@ func (o operations) CreateUser(ctx context.Context, request *CreateUserRequest) 
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewCreateUserRequest is a *Create User* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.create_user`.
+func NewCreateUserRequest() *CreateUserRequest {
+	return &CreateUserRequest{}
 }
 
 // ---- Deactivate ----
@@ -1953,6 +2017,14 @@ func (o operations) Deactivate(ctx context.Context, request *DeactivateRequest) 
 	return response, nil
 }
 
+// NewDeactivateRequest is a *Deactivate* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.deactivate`.
+func NewDeactivateRequest(id ID) *DeactivateRequest {
+	return &DeactivateRequest{UniqueIdentifier: given(id)}
+}
+
 // ---- Decapsulate ----
 
 // DecapsulateRequest is the request payload of *Decapsulate*.
@@ -2088,6 +2160,14 @@ func (o operations) Decapsulate(ctx context.Context, request *DecapsulateRequest
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewDecapsulateRequest is a *Decapsulate* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.decapsulate`.
+func NewDecapsulateRequest(id ID, data Secret) *DecapsulateRequest {
+	return &DecapsulateRequest{UniqueIdentifier: given(id), Data: data}
 }
 
 // ---- Decrypt ----
@@ -2447,6 +2527,14 @@ func (o operations) DelegatedLogin(ctx context.Context, request *DelegatedLoginR
 	return response, nil
 }
 
+// NewDelegatedLoginRequest is a *Delegated Login* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.delegated_login`.
+func NewDelegatedLoginRequest(rights *Item) *DelegatedLoginRequest {
+	return &DelegatedLoginRequest{Rights: rights}
+}
+
 // ---- DeleteAttribute ----
 
 // DeleteAttributeRequest is the request payload of *Delete Attribute*.
@@ -2719,6 +2807,14 @@ func (o operations) DeriveKey(ctx context.Context, request *DeriveKeyRequest) (*
 	return response, nil
 }
 
+// NewDeriveKeyRequest is a *Derive Key* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.derive_key`.
+func NewDeriveKeyRequest(objectType ObjectType, id ID, derivationMethod DerivationMethod, derivationParameters *Item) *DeriveKeyRequest {
+	return &DeriveKeyRequest{ObjectType: objectType, UniqueIdentifiers: []ID{given(id)}, DerivationMethod: derivationMethod, DerivationParameters: derivationParameters}
+}
+
 // ---- Destroy ----
 
 // DestroyRequest is the request payload of *Destroy*.
@@ -2961,6 +3057,14 @@ func (o operations) DiscoverVersions(ctx context.Context, request *DiscoverVersi
 	return response, nil
 }
 
+// NewDiscoverVersionsRequest is a *Discover Versions* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.discover_versions`.
+func NewDiscoverVersionsRequest() *DiscoverVersionsRequest {
+	return &DiscoverVersionsRequest{}
+}
+
 // ---- Encapsulate ----
 
 // EncapsulateRequest is the request payload of *Encapsulate*.
@@ -3096,6 +3200,14 @@ func (o operations) Encapsulate(ctx context.Context, request *EncapsulateRequest
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewEncapsulateRequest is a *Encapsulate* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.encapsulate`.
+func NewEncapsulateRequest(id ID) *EncapsulateRequest {
+	return &EncapsulateRequest{UniqueIdentifier: given(id)}
 }
 
 // ---- Encrypt ----
@@ -3474,6 +3586,14 @@ func (o operations) Export(ctx context.Context, request *ExportRequest) (*Export
 	return response, nil
 }
 
+// NewExportRequest is a *Export* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.export`.
+func NewExportRequest(id ID) *ExportRequest {
+	return &ExportRequest{UniqueIdentifier: given(id)}
+}
+
 // ---- Get ----
 
 // GetRequest is the request payload of *Get*.
@@ -3756,6 +3876,14 @@ func (o operations) GetAttributeList(ctx context.Context, request *GetAttributeL
 	return response, nil
 }
 
+// NewGetAttributeListRequest is a *Get Attribute List* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.get_attribute_list`.
+func NewGetAttributeListRequest(id ID) *GetAttributeListRequest {
+	return &GetAttributeListRequest{UniqueIdentifier: given(id)}
+}
+
 // ---- GetAttributes ----
 
 // GetAttributesRequest is the request payload of *Get Attributes*.
@@ -4005,6 +4133,14 @@ func (o operations) GetConstraints(ctx context.Context, request *GetConstraintsR
 	return response, nil
 }
 
+// NewGetConstraintsRequest is a *Get Constraints* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.get_constraints`.
+func NewGetConstraintsRequest() *GetConstraintsRequest {
+	return &GetConstraintsRequest{}
+}
+
 // ---- GetUsageAllocation ----
 
 // GetUsageAllocationRequest is the request payload of *Get Usage Allocation*.
@@ -4128,6 +4264,14 @@ func (o operations) GetUsageAllocation(ctx context.Context, request *GetUsageAll
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewGetUsageAllocationRequest is a *Get Usage Allocation* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.get_usage_allocation`.
+func NewGetUsageAllocationRequest(id ID, usageLimitsCount int64) *GetUsageAllocationRequest {
+	return &GetUsageAllocationRequest{UniqueIdentifier: given(id), UsageLimitsCount: usageLimitsCount}
 }
 
 // ---- Hash ----
@@ -4303,6 +4447,14 @@ func (o operations) Hash(ctx context.Context, request *HashRequest) (*HashRespon
 	return response, nil
 }
 
+// NewHashRequest is a *Hash* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.hash`.
+func NewHashRequest(cryptographicParameters *Item, data []byte) *HashRequest {
+	return &HashRequest{CryptographicParameters: cryptographicParameters, Data: DataBytes(data)}
+}
+
 // ---- Import ----
 
 // ImportRequest is the request payload of *Import*.
@@ -4460,6 +4612,14 @@ func (o operations) Import(ctx context.Context, request *ImportRequest) (*Import
 	return response, nil
 }
 
+// NewImportRequest is a *Import* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.import`.
+func NewImportRequest(id ID, object *Item) *ImportRequest {
+	return &ImportRequest{UniqueIdentifier: given(id), Object: object, ObjectType: objectTypeOf(object)}
+}
+
 // ---- Interop ----
 
 // InteropRequest is the request payload of *Interop*.
@@ -4575,6 +4735,14 @@ func (o operations) Interop(ctx context.Context, request *InteropRequest) (*Inte
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewInteropRequest is a *Interop* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.interop`.
+func NewInteropRequest(interopFunction InteropFunction, interopIdentifier string) *InteropRequest {
+	return &InteropRequest{InteropFunction: interopFunction, InteropIdentifier: interopIdentifier}
 }
 
 // ---- JoinSplitKey ----
@@ -4716,6 +4884,14 @@ func (o operations) JoinSplitKey(ctx context.Context, request *JoinSplitKeyReque
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewJoinSplitKeyRequest is a *Join Split Key* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.join_split_key`.
+func NewJoinSplitKeyRequest(objectType ObjectType, uniqueIdentifiers []ID) *JoinSplitKeyRequest {
+	return &JoinSplitKeyRequest{ObjectType: objectType, UniqueIdentifiers: uniqueIdentifiers}
 }
 
 // ---- Locate ----
@@ -5033,6 +5209,14 @@ func (o operations) Log(ctx context.Context, request *LogRequest) (*LogResponse,
 	return response, nil
 }
 
+// NewLogRequest is a *Log* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.log`.
+func NewLogRequest(logMessage string) *LogRequest {
+	return &LogRequest{LogMessage: logMessage}
+}
+
 // ---- Login ----
 
 // LoginRequest is the request payload of *Login*.
@@ -5175,6 +5359,14 @@ func (o operations) Login(ctx context.Context, request *LoginRequest) (*LoginRes
 	return response, nil
 }
 
+// NewLoginRequest is a *Login* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.login`.
+func NewLoginRequest() *LoginRequest {
+	return &LoginRequest{}
+}
+
 // ---- Logout ----
 
 // LogoutRequest is the request payload of *Logout*.
@@ -5286,6 +5478,14 @@ func (o operations) Logout(ctx context.Context, request *LogoutRequest) (*Logout
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewLogoutRequest is a *Logout* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.logout`.
+func NewLogoutRequest(ticket *Item) *LogoutRequest {
+	return &LogoutRequest{Ticket: ticket}
 }
 
 // ---- MAC ----
@@ -5927,6 +6127,14 @@ func (o operations) Notify(ctx context.Context, request *NotifyRequest) (*Notify
 	return response, nil
 }
 
+// NewNotifyRequest is a *Notify* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.notify`.
+func NewNotifyRequest(id ID, attributes *Attributes) *NotifyRequest {
+	return &NotifyRequest{UniqueIdentifier: given(id), Attributes: attributes}
+}
+
 // ---- Obliterate ----
 
 // ObliterateRequest is the request payload of *Obliterate*.
@@ -6037,6 +6245,14 @@ func (o operations) Obliterate(ctx context.Context, request *ObliterateRequest) 
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewObliterateRequest is a *Obliterate* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.obliterate`.
+func NewObliterateRequest(id ID) *ObliterateRequest {
+	return &ObliterateRequest{UniqueIdentifier: given(id)}
 }
 
 // ---- ObtainLease ----
@@ -6170,6 +6386,14 @@ func (o operations) ObtainLease(ctx context.Context, request *ObtainLeaseRequest
 	return response, nil
 }
 
+// NewObtainLeaseRequest is a *Obtain Lease* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.obtain_lease`.
+func NewObtainLeaseRequest(id ID) *ObtainLeaseRequest {
+	return &ObtainLeaseRequest{UniqueIdentifier: given(id)}
+}
+
 // ---- Ping ----
 
 // PingRequest is the request payload of *Ping*.
@@ -6277,6 +6501,14 @@ func (o operations) Ping(ctx context.Context, request *PingRequest) (*PingRespon
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewPingRequest is a *Ping* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.ping`.
+func NewPingRequest() *PingRequest {
+	return &PingRequest{}
 }
 
 // ---- PKCS11 ----
@@ -6462,6 +6694,14 @@ func (o operations) PKCS11(ctx context.Context, request *PKCS11Request) (*PKCS11
 	return response, nil
 }
 
+// NewPKCS11Request is a *PKCS#11* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.pkcs11`.
+func NewPKCS11Request(function uint32) *PKCS11Request {
+	return &PKCS11Request{Function: function}
+}
+
 // ---- Poll ----
 
 // PollRequest is the request payload of *Poll*.
@@ -6581,6 +6821,14 @@ func (o operations) Poll(ctx context.Context, request *PollRequest) (*PollRespon
 	return response, nil
 }
 
+// NewPollRequest is a *Poll* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.poll`.
+func NewPollRequest(correlationValue []byte) *PollRequest {
+	return &PollRequest{AsynchronousCorrelationValue: correlationValue}
+}
+
 // ---- Process ----
 
 // ProcessRequest is the request payload of *Process*.
@@ -6697,6 +6945,14 @@ func (o operations) Process(ctx context.Context, request *ProcessRequest) (*Proc
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewProcessRequest is a *Process* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.process`.
+func NewProcessRequest(correlationValue []byte) *ProcessRequest {
+	return &ProcessRequest{AsynchronousCorrelationValue: correlationValue}
 }
 
 // ---- Put ----
@@ -6834,6 +7090,14 @@ func (o operations) Put(ctx context.Context, request *PutRequest) (*PutResponse,
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewPutRequest is a *Put* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.put`.
+func NewPutRequest(id ID, object *Item) *PutRequest {
+	return &PutRequest{UniqueIdentifier: given(id), Object: object, PutFunction: PutFunctionNew}
 }
 
 // ---- Query ----
@@ -7058,6 +7322,14 @@ func (o operations) Query(ctx context.Context, request *QueryRequest) (*QueryRes
 	return response, nil
 }
 
+// NewQueryRequest is a *Query* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.query`.
+func NewQueryRequest(queryFunctions []QueryFunction) *QueryRequest {
+	return &QueryRequest{QueryFunctions: queryFunctions}
+}
+
 // ---- QueryAsynchronousRequests ----
 
 // QueryAsynchronousRequestsRequest is the request payload of *Query Asynchronous Requests*.
@@ -7183,6 +7455,14 @@ func (o operations) QueryAsynchronousRequests(ctx context.Context, request *Quer
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewQueryAsynchronousRequestsRequest is a *Query Asynchronous Requests* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.query_asynchronous_requests`.
+func NewQueryAsynchronousRequestsRequest() *QueryAsynchronousRequestsRequest {
+	return &QueryAsynchronousRequestsRequest{}
 }
 
 // ---- ReCertify ----
@@ -7351,6 +7631,14 @@ func (o operations) ReCertify(ctx context.Context, request *ReCertifyRequest) (*
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewReCertifyRequest is a *Re-certify* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.re_certify`.
+func NewReCertifyRequest(id ID) *ReCertifyRequest {
+	return &ReCertifyRequest{UniqueIdentifier: given(id)}
 }
 
 // ---- ReKey ----
@@ -7806,6 +8094,14 @@ func (o operations) ReProvision(ctx context.Context, request *ReProvisionRequest
 	return response, nil
 }
 
+// NewReProvisionRequest is a *Re-Provision* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.re_provision`.
+func NewReProvisionRequest() *ReProvisionRequest {
+	return &ReProvisionRequest{}
+}
+
 // ---- Recover ----
 
 // RecoverRequest is the request payload of *Recover*.
@@ -7923,6 +8219,14 @@ func (o operations) Recover(ctx context.Context, request *RecoverRequest) (*Reco
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewRecoverRequest is a *Recover* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.recover`.
+func NewRecoverRequest(id ID) *RecoverRequest {
+	return &RecoverRequest{UniqueIdentifier: given(id)}
 }
 
 // ---- Register ----
@@ -8321,6 +8625,14 @@ func (o operations) RNGRetrieve(ctx context.Context, request *RNGRetrieveRequest
 	return response, nil
 }
 
+// NewRNGRetrieveRequest is a *RNG Retrieve* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.rng_retrieve`.
+func NewRNGRetrieveRequest(dataLength int32) *RNGRetrieveRequest {
+	return &RNGRetrieveRequest{DataLength: dataLength}
+}
+
 // ---- RNGSeed ----
 
 // RNGSeedRequest is the request payload of *RNG Seed*.
@@ -8436,6 +8748,14 @@ func (o operations) RNGSeed(ctx context.Context, request *RNGSeedRequest) (*RNGS
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewRNGSeedRequest is a *RNG Seed* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.rng_seed`.
+func NewRNGSeedRequest(data Secret) *RNGSeedRequest {
+	return &RNGSeedRequest{Data: data}
 }
 
 // ---- SetAttribute ----
@@ -8676,6 +8996,14 @@ func (o operations) SetConstraints(ctx context.Context, request *SetConstraintsR
 	return response, nil
 }
 
+// NewSetConstraintsRequest is a *Set Constraints* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.set_constraints`.
+func NewSetConstraintsRequest(constraints *Item) *SetConstraintsRequest {
+	return &SetConstraintsRequest{Constraints: constraints}
+}
+
 // ---- SetDefaults ----
 
 // SetDefaultsRequest is the request payload of *Set Defaults*.
@@ -8788,6 +9116,14 @@ func (o operations) SetDefaults(ctx context.Context, request *SetDefaultsRequest
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewSetDefaultsRequest is a *Set Defaults* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.set_defaults`.
+func NewSetDefaultsRequest(defaultsInformation *Item) *SetDefaultsRequest {
+	return &SetDefaultsRequest{DefaultsInformation: defaultsInformation}
 }
 
 // ---- SetEndpointRole ----
@@ -8905,6 +9241,14 @@ func (o operations) SetEndpointRole(ctx context.Context, request *SetEndpointRol
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewSetEndpointRoleRequest is a *Set Endpoint Role* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.set_endpoint_role`.
+func NewSetEndpointRoleRequest(endpointRole EndpointRole) *SetEndpointRoleRequest {
+	return &SetEndpointRoleRequest{EndpointRole: endpointRole}
 }
 
 // ---- Sign ----
@@ -9444,6 +9788,14 @@ func (o operations) Validate(ctx context.Context, request *ValidateRequest) (*Va
 		return nil, err
 	}
 	return response, nil
+}
+
+// NewValidateRequest is a *Validate* with these fields; the others are set in what it
+// returns. From 1.6.0 on.
+//
+// Rust: `client.validate`.
+func NewValidateRequest() *ValidateRequest {
+	return &ValidateRequest{}
 }
 
 // NewRequest is an empty request of the operation, or nil if the

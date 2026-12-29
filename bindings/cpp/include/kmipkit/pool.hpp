@@ -74,8 +74,15 @@ public:
 
     /// Closes the clients it lent (waiting for a call another thread is making with one),
     /// then the pool. Closing twice does nothing. Throws `LibraryError` if this thread is in
-    /// a call of the pool or of a client it lent (from its trace, for one).
+    /// a call of the pool or of a client it lent (from its trace, for one). `close_now` does not
+    /// wait.
     void close();
+
+    /// `close` without waiting for the calls under way, which end as they would: what the pool has
+    /// is freed then, on a thread of its own. Every other call, of the clients it lent too, throws
+    /// `ClosedError` from now on, and a `get` that waits for a connection `ConfigurationError`. A
+    /// `close` after it waits. Throws as `close` in a call of this thread. From 1.6.0 on.
+    void close_now();
 
 private:
     explicit Pool(std::shared_ptr<detail::PoolState> state) noexcept;

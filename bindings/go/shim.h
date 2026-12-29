@@ -52,6 +52,7 @@ typedef struct kmipkit_go_carried {
     size_t max_message_size;
     size_t max_depth;
     size_t max_message_items;
+    int64_t exchange_timeout_ms;
 } kmipkit_go_carried;
 
 /* kmip_client_over with the transport of handle. */

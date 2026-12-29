@@ -374,6 +374,12 @@ void say_tls(const Carrier& transport, kmip_tls_details* details) noexcept {
     }
 }
 
+/// The kind of failure that what a transport threw says.
+[[nodiscard]] inline ErrorKind kind_of(const std::exception& failure) {
+    const auto* error = dynamic_cast<const Error*>(&failure);
+    return error == nullptr ? ErrorKind::Connection : error->kind();
+}
+
 /// Why nothing was sent, if that is what `failure` of a transport says; or null.
 [[nodiscard]] inline const char* not_sent(const std::exception& failure) {
     const auto* error = dynamic_cast<const Error*>(&failure);

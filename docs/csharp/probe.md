@@ -70,7 +70,7 @@ returned inside `ProbeResult` (`Exit` and `Problems`).
 
 | Property / fluent setter | Meaning | Default |
 |---|---|---|
-| `Connection` / `WithConnection(ClientOptions?)` | Connection options (`Host`, TLS, timeouts, `MaxMessageSize`, `MaxDepth`, `WithCredential` (once for each), `HttpsPath`, `Versions`). Any other setting on `Connection` is refused because the probe controls it. | Required. |
+| `Connection` / `WithConnection(ClientOptions?)` | Connection options (`Host`, TLS, timeouts, `MaxMessageSize`, `MaxDepth`, `WithCredential` (once for each), `HttpsPath`, `Versions` and, from 1.6.0 on, `Connection`: `ConnectionMode.PerRequest` is for a server that closes the connection after its answer). Any other setting on `Connection` is refused because the probe controls it. | Required. |
 | `TlsPort` / `WithTlsPort(int)`, `HttpsPort` / `WithHttpsPort(int)` | KMIP-over-TLS and HTTPS ports. | `5696` both |
 | `Transports` / `WithTransports(params ProbeTransport[])` | Subset of `ProbeTransport.TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. One in TTLV says more: JSON and XML are compared with it ([without it](../probe.md#without-ttlv)). | All four. |
 | `Vendor` / `WithVendor(string?)` | Vendor extension table name (e.g. `"cosmian"`) to probe `extension_names`. | `null` |

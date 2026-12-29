@@ -34,7 +34,8 @@ try {
 
 - `AsyncPool.connect` opens the first connection and agrees on the version;
   the others are opened when they are needed, and opened again when they are
-  lost.
+  lost. `AsyncPool.connect(options, 8, { signal })`, from 1.6.0 on, ends with a
+  `CancelledError` when the `AbortSignal` is aborted.
 - A few connections serve many requests: start with 4 to 8, and look at
   how long requests wait (`EventKind.POOL_WAITED` of the
   [trace](diagnostics.md#tracing-every-exchange), or the
@@ -54,6 +55,9 @@ try {
   `acquire` gives [one connection to keep](#keeping-one-connection).
 - `close()` closes the clients taken with `acquire`, and waits for every
   request in flight.
+- `closeNow()`, from 1.6.0 on, does not wait. The requests under way end as they
+  would; those that wait for a connection reject with a `ConfigurationError` and
+  are not sent; those made later, with a `StateError`.
 - In `Promise.all`, the first request that fails rejects, and the others go
   on: `Promise.allSettled` tells the outcome of each.
 
@@ -108,7 +112,8 @@ without a promise, on the requests that take a connection after them.
 `AsyncPool.over(transport, version)`, with the same `Transport` as a client
 ([connecting](connecting.md#custom-transports)). It has one connection. The
 `signal` that `exchange` receives is aborted when nobody waits for the answer
-any more. An exchange may take 120 seconds, or the `exchangeTimeoutMs` of its
+any more. An exchange may take what `exchangeTimeoutMs` of the transport (from 1.6.0 on; not given, or 0, 120 seconds; negative, no limit)
+says, or the `exchangeTimeoutMs` of its
 call, which `limitNextExchange` is told before it. A `ConfigurationError` that
 `exchange` throws says that nothing was sent, and the transport stays for the
 next request.
@@ -147,7 +152,9 @@ version the first connection agreed on; before there is one, for the newest of
 `pool.close()` closes the clients it lent, each after the call it is in, and
 waits for them. On a closed pool `size`, `idle` and `inUse` throw a
 `StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is
-waiting for (a request hook): it is a `StateError`.
+waiting for (a request hook): it is a `StateError`. `pool.closeNow()`, from
+1.6.0 on, does not wait: the calls under way end as they would, and every other
+rejects with a `StateError`.
 
 ## One client from several places
 

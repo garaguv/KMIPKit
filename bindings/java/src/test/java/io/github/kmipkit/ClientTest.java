@@ -25,9 +25,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.ToIntFunction;
 import org.junit.jupiter.api.AfterAll;
@@ -432,6 +435,46 @@ class ClientTest {
             assertEquals(ErrorKind.SERVER, refused.kind());
             assertTrue(refused.getMessage().contains("by-the-pool"));
             assertEquals(List.of(1, 0), List.of(pool.idle(), pool.inUse()));
+        }
+    }
+
+    @Test
+    void commonPoolClosedAtOnce() throws Exception {
+        for (boolean waits : new boolean[] {false, true}) {
+            CountDownLatch asked = new CountDownLatch(1);
+            CountDownLatch goesOn = new CountDownLatch(1);
+            Pool pool = Pool.open(TestServer.get().options().requestHook(message -> {
+                asked.countDown();
+                try {
+                    assertTrue(goesOn.await(30, TimeUnit.SECONDS));
+                } catch (InterruptedException interrupted) {
+                    throw new IllegalStateException(interrupted);
+                }
+                return Verdict.send();
+            }), 1);
+            Client client = pool.get();
+            CompletableFuture<DiscoverVersionsResponse> sending =
+                CompletableFuture.supplyAsync(() -> client.discoverVersions(new DiscoverVersionsRequest()));
+            assertTrue(asked.await(30, TimeUnit.SECONDS));
+            CompletableFuture<Void> closed = CompletableFuture.completedFuture(null);
+            if (waits) {
+                closed = CompletableFuture.runAsync(pool::close);
+                while (!pool.isClosed()) {
+                    Thread.sleep(1);
+                }
+            } else {
+                pool.closeNow();
+            }
+            assertTrue(pool.isClosed());
+            assertThrows(IllegalStateException.class, pool::get);
+            Thread.sleep(200);
+            assertFalse(sending.isDone());
+            assertEquals(!waits, closed.isDone());
+            goesOn.countDown();
+            assertFalse(sending.get(30, TimeUnit.SECONDS).protocolVersions().isEmpty());
+            closed.get(30, TimeUnit.SECONDS);
+            assertThrows(IllegalStateException.class, () -> client.discoverVersions(new DiscoverVersionsRequest()));
+            pool.close();
         }
     }
 

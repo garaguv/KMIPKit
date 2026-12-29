@@ -299,7 +299,8 @@ final class Structs {
         JAVA_LONG.withName("duration_us"),
         JAVA_INT.withName("error_kind"),
         ADDRESS.withName("result_reason"),
-        ADDRESS.withName("call_user"));
+        ADDRESS.withName("call_user"),
+        JAVA_BOOLEAN.withName("nothing_was_sent"));
 
     /**
      * Everything that can be said of a connection. Only {@code host} is required:
@@ -519,7 +520,8 @@ final class Structs {
         ADDRESS.withName("tls_cipher_suite"),
         ADDRESS.withName("tls_group"),
         ADDRESS.withName("tls_details"),
-        ADDRESS.withName("limit_next_exchange"));
+        ADDRESS.withName("limit_next_exchange"),
+        JAVA_LONG.withName("exchange_timeout_ms"));
 
     /**
      * What to do with what a server sends. Each function returns 0 to accept

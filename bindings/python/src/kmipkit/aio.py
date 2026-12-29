@@ -31,12 +31,12 @@ import logging
 import threading
 import weakref
 from collections.abc import Sequence
-from ctypes import byref, c_size_t, c_uint32, c_void_p, sizeof, string_at
+from ctypes import byref, c_int64, c_size_t, c_uint32, c_void_p, sizeof, string_at
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, TypeVar
 
 from . import _convert, _ffi, _library
 from ._core import Call, Id, Request, Response
-from ._life import Life, received, taken
+from ._life import Life, closed_meanwhile, received, taken
 from ._logs import in_a_line
 from ._values import buffer, number, spoken, wipe
 from .client import (
@@ -426,7 +426,8 @@ class AsyncTransport(Protocol):
     must not be read as the answer to the next request. Bytes that come back
     keep the transport, even bytes that cannot be read as a response. So does
     a `ConfigurationError` that `exchange` raises, which says that nothing was
-    sent, as for `Transport`.
+    sent, as for `Transport`. The other errors of this library that it raises
+    are as for `Transport` too.
 
     It may also have these, from 1.4.0 on:
 
@@ -439,7 +440,10 @@ class AsyncTransport(Protocol):
       coroutine, from 1.5.0 on: called before `exchange` for a call with an
       `exchange_timeout_ms` of its own, with what that exchange may take
       (negative: no limit). For a transport that passes it on: the pool ends the
-      exchange by itself. It runs on a thread of the pool and must not block.
+      exchange by itself. It runs on a thread of the pool and must not block. -
+      `exchange_timeout_ms`, from 1.6.0 on: how long an exchange may take if its
+      call does not say, in milliseconds; 0, or without it, 120 seconds; negative,
+      no limit. Read once, by `AsyncPool.over`.
 
     `exchange` and `close` run on the event loop `AsyncPool.over` was awaited on. If that loop
     is closed, every exchange fails, and `close` runs on the thread that
@@ -449,7 +453,8 @@ class AsyncTransport(Protocol):
         """Sends one request message (TTLV, or `encoding`) and returns the
         response message, in the same. An exception says there is none; its
         text is the reason. One runs at a time. One that runs out of time (120
-        seconds, or the `exchange_timeout_ms` of its `Call`) is cancelled.
+        seconds, or the `exchange_timeout_ms` of the transport or of its `Call`)
+        is cancelled.
 
         The library sees the size of the response when it is whole. A transport
         that reads it from a stream takes how much to read from
@@ -481,7 +486,7 @@ class _Reply:
     def fail(self, error: BaseException) -> None:
         handle, self._handle = self._handle, None
         # Null, if it was given already, does nothing.
-        fail_reply(handle, error, "kmip_async_reply_fail", "kmip_async_reply_fail_unsent")
+        fail_reply(handle, error, "kmip_async_reply_fail")
 
     @property
     def given(self) -> bool:
@@ -571,6 +576,11 @@ def _carrier_functions(carrier: _Carrier) -> Any:
     reference = weakref.ref(carrier)
     say_carried(c := _ffi.kmip_async_transport(), carrier.transport)
     limited = callable(getattr(carrier.transport, "limit_next_exchange", None))
+    timeout_ms = number(
+        getattr(carrier.transport, "exchange_timeout_ms", 0),
+        c_int64,
+        "AsyncTransport.exchange_timeout_ms",
+    )
     del carrier
     fields: dict[str, Any] = {name: kind for name, kind, *_ in _ffi.kmip_async_transport._fields_}
 
@@ -618,9 +628,36 @@ def _carrier_functions(carrier: _Carrier) -> Any:
     c.exchange = fields["exchange"](exchange)
     c.close = fields["close"](close)
     c.tls_details = fields["tls_details"](tls_details)
+    c.exchange_timeout_ms = timeout_ms
     if limited:
         c.limit_next_exchange = fields["limit_next_exchange"](limit)
     return c
+
+
+class _Opening:
+    """What ends the opening of a pool from another thread."""
+
+    def __init__(self) -> None:
+        self.handle: int | None = _lib().kmip_async_opening_new()
+
+    def cancel(self) -> None:
+        _lib().kmip_async_opening_cancel(self.handle)
+
+    def __del__(self) -> None:
+        _lib().kmip_async_opening_free(self.handle)
+
+
+# That of the pool being made here, beside the arguments of the class, which one
+# that inherits from it may have changed.
+_opening: contextvars.ContextVar[_Opening | None] = contextvars.ContextVar(
+    "kmipkit_opening", default=None
+)
+
+
+def _not_wanted(making: asyncio.Future[AsyncPool]) -> None:
+    """Closes a pool that was made all the same once nobody waited for it."""
+    if not making.cancelled() and making.exception() is None:
+        making.result().close_now()
 
 
 class AsyncPool(_Changeable, AsyncOperations):
@@ -667,7 +704,10 @@ class AsyncPool(_Changeable, AsyncOperations):
                 c.trace = traced.function
                 c.request_hook, c.request_hook_user = _that_answers(hooked.function)
                 count = number(size, c_size_t, "size")
-                status = _lib().kmip_async_pool_new(byref(c), count, byref(handle), byref(error))
+                opening = _opening.get()
+                status = _lib().kmip_async_pool_open(
+                    byref(c), count, opening and opening.handle, byref(handle), byref(error)
+                )
             finally:
                 keep.wipe()
             check(status, error)
@@ -714,8 +754,23 @@ class AsyncPool(_Changeable, AsyncOperations):
     @classmethod
     async def connect(cls, options: Options, size: int) -> AsyncPool:
         """A pool of at most `size` connections, the first of which is opened
-        now, to agree with the server on the KMIP version."""
-        return await asyncio.to_thread(cls, options, size)
+        now, to agree with the server on the KMIP version. If the task that
+        awaits it is cancelled, the opening ends, from 1.6.0 on."""
+        if not _library.has_async():
+            raise RuntimeError("the KMIPKit library was built without its asynchronous pool")
+        opening = _Opening()
+
+        def made() -> AsyncPool:
+            _opening.set(opening)
+            return cls(options, size)
+
+        making = asyncio.ensure_future(asyncio.to_thread(made))
+        try:
+            return await asyncio.shield(making)
+        except asyncio.CancelledError:
+            opening.cancel()
+            making.add_done_callback(_not_wanted)
+            raise
 
     @classmethod
     async def over(cls, transport: AsyncTransport, version: int | None = None) -> AsyncPool:
@@ -757,8 +812,24 @@ class AsyncPool(_Changeable, AsyncOperations):
 
     @property
     def closed(self) -> bool:
-        """Whether `close` was called (or `aclose`). From 1.3.0 on."""
+        """Whether `close` was called (or `aclose`, or `close_now`). From
+        1.3.0 on."""
         return self._life.closed
+
+    def close_now(self) -> None:
+        """`close` without waiting, so that it is the same in a coroutine. The
+        requests under way end as they would, and what the pool has is freed
+        then, on another thread; those that wait for a connection raise
+        `ConfigurationError`, and are not sent; those made from now on raise
+        `ClosedError`. `close` or `aclose` after it wait. From 1.6.0 on."""
+        self._life.stop_with(_lib().kmip_async_pool_close)
+        for client in self._taken_from_it():
+            client.close()
+        closed_meanwhile(self.close)
+
+    def _taken_from_it(self) -> list[AsyncClient]:
+        with self._lent_lock:
+            return list(self._lent)
 
     def close(self) -> None:
         """Closes the clients taken from it (`acquire`), waits until every
@@ -768,7 +839,8 @@ class AsyncPool(_Changeable, AsyncOperations):
         meanwhile raise `ValueError`. Not on the pool's own thread (in a
         function that runs while an answer is delivered), nor in a handler of
         the logs, which may be on it, nor on the event loop that runs its
-        transport (`over`), nor in an exchange of it: `RuntimeError`."""
+        transport (`over`), nor in an exchange of it: `RuntimeError`.
+        `close_now` does not wait."""
         self._refuse_here()
         if self._carrier is not None and _running_loop() is self._carrier.loop:
             raise RuntimeError(
@@ -777,9 +849,7 @@ class AsyncPool(_Changeable, AsyncOperations):
             )
         # First: a client on its way finds the pool closing, and goes back.
         self._life.stop()
-        with self._lent_lock:
-            lent = list(self._lent)
-        for client in lent:
+        for client in self._taken_from_it():
             client.close()
         self._life.close()
         self._finalizer.detach()

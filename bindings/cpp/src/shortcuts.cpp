@@ -33,11 +33,7 @@ CreateKeyPairRequest start_create_key_pair(
 
 RegisterRequest start_register(Item object) {
     RegisterRequest req{};
-    const auto type = Structures::object_type_of(object);
-    if (!type) {
-        throw InvalidArgumentError("the object to register is not a managed object (a Symmetric Key, a Certificate...)");
-    }
-    req.object_type = *type;
+    req.object_type = detail::type_of(object);
     req.object = std::move(object);
     return req;
 }
@@ -730,5 +726,40 @@ MacVerifyCall<std::future<MACVerifyResponse>> AsyncPool::mac_verify(
     req.mac_data = std::vector<std::uint8_t>(mac_data.begin(), mac_data.end());
     return make_async_call<MacVerifyCall<std::future<MACVerifyResponse>>>(*this, std::move(req));
 }
+
+// ---- The generated shortcuts ----
+
+spec::ObjectType detail::type_of(const Item& object) {
+    const auto type = Structures::object_type_of(object);
+    if (!type) {
+        throw InvalidArgumentError(
+            "the object is not a managed object (a Symmetric Key, a Certificate...)");
+    }
+    return *type;
+}
+
+template <typename Request>
+OperationCall<Request, typename OperationTraits<Request>::response_type> Client::started(
+    Request request) {
+    return make_sync_call<
+        OperationCall<Request, typename OperationTraits<Request>::response_type>>(
+        *this, std::move(request));
+}
+
+template <typename Request>
+OperationCall<Request, std::future<typename OperationTraits<Request>::response_type>>
+AsyncPool::started(Request request) {
+    return make_async_call<
+        OperationCall<Request, std::future<typename OperationTraits<Request>::response_type>>>(
+        *this, std::move(request));
+}
+
+#define KMIPKIT_CPP_STARTED(Request)                                                             \
+    template OperationCall<Request, OperationTraits<Request>::response_type> Client::started(    \
+        Request);                                                                                \
+    template OperationCall<Request, std::future<OperationTraits<Request>::response_type>>        \
+        AsyncPool::started(Request);
+#include "generated/started.inc"
+#undef KMIPKIT_CPP_STARTED
 
 } // namespace kmipkit

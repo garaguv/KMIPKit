@@ -88,6 +88,7 @@ opts.trace = [](const kmipkit::TraceEvent& event) {
 | `duration` | How long the whole call took, or how long it waited for a connection. From 1.2.0 on. | `Call`, `PoolWaited` |
 | `error_kind` | The kind of error the call failed with; `ErrorKind::Ok` if it succeeded. From 1.2.0 on. | `Call` |
 | `result_reason` | The server's *Result Reason* as KMIP names it, or empty. From 1.2.0 on. | `Call` |
+| `nothing_was_sent` | Of a call that was cancelled, whether it is certain that nothing of it was sent. False in every other event, where it says nothing. From 1.6.0 on. | `Call` |
 
 A probe has no trace: `Probe::run` refuses one.
 

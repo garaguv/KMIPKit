@@ -20,6 +20,7 @@ use crate::codegen::Spec;
 use crate::ffi;
 use crate::ffi_header;
 use crate::ident;
+use crate::starts;
 
 const HEADER: &str = "crates/kmipkit-ffi/include/kmipkit.h";
 const OPERATIONS_HEADER: &str = "crates/kmipkit-ffi/include/kmipkit_operations.h";
@@ -243,6 +244,10 @@ fn generate(root: &Path) -> Result<Vec<(String, String)>, String> {
     files.push((
         "IAsyncOperations.g.cs".into(),
         operations_interface(&operations, true),
+    ));
+    files.push((
+        "OperationShortcuts.g.cs".into(),
+        operation_shortcuts(&operations)?,
     ));
 
     let attributes = attributes::load(root)?;
@@ -1973,6 +1978,126 @@ fn operations_interface(operations: &[Operation], asynchronous: bool) -> String 
     }
     out.push_str("}\n");
     out
+}
+
+/// `OperationShortcuts`: the starts of the Rust client that `IShortcuts` does not
+/// have ([`starts`]). Extension methods, which are looked at last: a program that
+/// writes `client.Check(new() { ... })` goes on calling the method of the request.
+fn operation_shortcuts(operations: &[Operation]) -> Result<String, String> {
+    let mut out = file_start(
+        &["System.Collections.Generic", "System.Threading.Tasks"],
+        NAMESPACE,
+    );
+    out.push_str(
+        "/// <summary>\n\
+         /// The shortcuts of the operations that <see cref=\"IShortcuts\"/> has no class for, on a <see cref=\"Client\"/> and on\n\
+         /// an <see cref=\"AsyncPool\"/>: each takes what the Rust client's call of the same name takes, and gives an\n\
+         /// <see cref=\"OperationCall{TRequest, TResult}\"/>, whose <c>With</c> sets any other field:\n\
+         /// <c>client.Check(id).With(request =&gt; request.LeaseTime = 60).Send()</c>. docs/csharp/shortcuts.md has the list. From\n\
+         /// 1.6.0 on.\n\
+         /// </summary>\n\
+         public static class OperationShortcuts\n{\n",
+    );
+    let mut first = true;
+    for operation in operations {
+        let Some(start) = starts::of(&operation.snake)? else {
+            continue;
+        };
+        let class = operation.request_class();
+        let mut taken = Vec::new();
+        for name in start.takes {
+            let field = operation.request.fields.iter().find(|f| f.name == *name);
+            let field = field.ok_or_else(|| format!("{}: no field {name}", operation.snake))?;
+            let parameter = lower_camel_param(starts::parameter(&operation.snake, name));
+            let given = |cs: &str, value: String| (parameter.clone(), cs.to_string(), value);
+            taken.push(match field.kind {
+                Kind::Ids if (operation.snake.as_str(), *name) == starts::ONE => {
+                    vec![given(
+                        "Id",
+                        format!("[ShortcutStarts.RequireId({parameter})]"),
+                    )]
+                }
+                Kind::Id => vec![given(
+                    "Id",
+                    format!("ShortcutStarts.RequireId({parameter})"),
+                )],
+                Kind::Item if *name == "attribute_reference" => {
+                    ["uint", "VendorAttributeName", "Item"]
+                        .map(|cs| {
+                            given(
+                                cs,
+                                format!("ShortcutStarts.AttributeReference({parameter})"),
+                            )
+                        })
+                        .to_vec()
+                }
+                kind if field.absent => vec![given(kind.csharp_type(), parameter.clone())],
+                kind => vec![given(
+                    kind.csharp_type().trim_end_matches('?'),
+                    parameter.clone(),
+                )],
+            });
+        }
+        let fills = match start.fills {
+            None => None,
+            Some((field, starts::Fill::TypeOf(object))) => Some(format!(
+                "{} = ShortcutStarts.ObjectTypeOf({})",
+                upper_camel(field),
+                lower_camel_param(object)
+            )),
+            Some((field, starts::Fill::Value(table, value))) => Some(format!(
+                "{} = Spec.{}.{}",
+                upper_camel(field),
+                ident::camel(table, table)?,
+                ident::camel(table, value)?
+            )),
+        };
+        for given in starts::choices(&taken) {
+            let sets: Vec<String> = given
+                .iter()
+                .zip(start.takes)
+                .map(|((_, _, value), name)| format!("{} = {value}", upper_camel(name)))
+                .chain(fills.clone())
+                .collect();
+            let request = if sets.is_empty() {
+                format!("new {class}()")
+            } else {
+                format!("new {class} {{ {} }}", sets.join(", "))
+            };
+            for (owner, result, via) in [
+                (
+                    "Client client",
+                    operation.response_class(),
+                    "client.SyncVia",
+                ),
+                (
+                    "AsyncPool pool",
+                    format!("Task<{}>", operation.response_class()),
+                    "pool.AsyncVia",
+                ),
+            ] {
+                let call = format!("OperationCall<{class}, {result}>");
+                let parameters: String = given
+                    .iter()
+                    .map(|(parameter, cs, _)| format!(", {cs} {parameter}"))
+                    .collect();
+                if !std::mem::take(&mut first) {
+                    out.push('\n');
+                }
+                let _ = writeln!(
+                    out,
+                    "    /// <summary>Starts {}: <see cref=\"{class}\"/> with these fields.</summary>\n    \
+                     public static {call} {}(this {owner}{parameters}) =>\n        \
+                     new({request}, {via}<{class}, {}, {call}>());",
+                    xml_escape(&operation.title),
+                    operation.method(),
+                    operation.response_class(),
+                );
+            }
+        }
+    }
+    out.push_str("}\n");
+    Ok(out)
 }
 
 // ---------------------------------------------------------------------------

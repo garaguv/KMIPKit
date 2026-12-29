@@ -6,6 +6,7 @@
 #include "detail/state.hpp"
 
 #include <mutex>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -84,6 +85,30 @@ void Pool::close() {
     pool.reset(std::exchange(state->handle, nullptr));
     trace.swap(state->trace);
     hook.swap(state->hook);
+}
+
+void Pool::close_now() {
+    const auto state = state_;
+    if (!state) {
+        return;
+    }
+    if (detail::Inside::of(state.get())) {
+        detail::throw_inside("Pool");
+    }
+    {
+        // Let go of without the lock: one may be the last of its client.
+        std::vector<std::shared_ptr<detail::ClientState>> lent;
+        const detail::Share pool(state);
+        {
+            const std::lock_guard<std::mutex> lock(state->lent_mutex);
+            gather(*state, lent);
+            state->closing = true;
+        }
+        if (pool.handle() != nullptr) {
+            kmip_pool_close(pool.handle());
+        }
+    }
+    std::thread([state] { Pool(state).close(); }).detach();
 }
 
 Pool Pool::open(const ClientOptions& options, std::size_t size) {

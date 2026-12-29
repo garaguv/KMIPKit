@@ -29,6 +29,20 @@ use kmipkit_probe::{
 const RUN: &str = "ab12cd34";
 
 #[test]
+fn common_probe_with_a_connection_for_each_request() {
+    let mut options = Options::new("127.0.0.1");
+    (options.tls_port, options.https_port) = (1, 1);
+    options.per_request = true;
+    let probe = kmipkit_probe::run(&options);
+    assert_eq!(probe.exit, Exit::Failed);
+    assert!(
+        probe.problems[0].contains("on no channel"),
+        "{:?}",
+        probe.problems
+    );
+}
+
+#[test]
 fn common_probe_scenarios() {
     let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/scenarios");
     let writing = std::env::var_os("KMIPKIT_WRITE_SCENARIOS").is_some();

@@ -35,7 +35,7 @@ the list) is the same in every language, and listed once in
 [shortcuts.md](../shortcuts.md#what-the-shortcuts-fill).
 
 The [request form](requests.md) stays: it has every field of every
-operation, and it is what to use for an operation or a field no shortcut
+operation, and it is what to use for a field no shortcut
 covers ([below](#a-field-no-shortcut-covers)).
 
 ## How a shortcut is shaped
@@ -131,6 +131,62 @@ shortcut in Java: Rust's calls for them, and for the starts above, are in
 [rust/operations.md](../rust/operations.md); in Java they are the request
 form, `client.query(new QueryRequest()...)`, as [operations](operations.md)
 lists.
+
+## The other operations
+
+From 1.6.0 on there is one for each other operation too, which takes what Rust's
+takes. It gives an `OperationCall`, which has what every
+shortcut has: any other field is set with `.with(request -> ...)`.
+
+| Rust | Java |
+|---|---|
+| `derive_key(object_type, id, derivation_method, derivation_parameters)` | `deriveKey(objectType, id, derivationMethod, derivationParameters)` |
+| `re_certify(id)` | `reCertify(id)` |
+| `check(id)` | `check(id)` |
+| `get_attribute_list(id)` | `getAttributeList(id)` |
+| `obtain_lease(id)` | `obtainLease(id)` |
+| `get_usage_allocation(id, usage_limits_count)` | `getUsageAllocation(id, usageLimitsCount)` |
+| `archive(id)` | `archive(id)` |
+| `recover(id)` | `recover(id)` |
+| `validate()` | `validate()` |
+| `query(query_functions)` | `query(queryFunctions)` |
+| `cancel(correlation_value)` | `cancel(correlationValue)` |
+| `poll(correlation_value)` | `poll(correlationValue)` |
+| `put(id, object)` | `put(id, object)` |
+| `notify(id, attributes)` | `notify(id, attributes)` |
+| `discover_versions()` | `discoverVersions()` |
+| `rng_retrieve(data_length)` | `rngRetrieve(dataLength)` |
+| `rng_seed(data)` | `rngSeed(data)` |
+| `hash(cryptographic_parameters, data)` | `hash(cryptographicParameters, data)` |
+| `create_split_key(split_key_parts, split_key_threshold, split_key_method)` | `createSplitKey(splitKeyParts, splitKeyThreshold, splitKeyMethod)` |
+| `join_split_key(object_type, unique_identifiers)` | `joinSplitKey(objectType, uniqueIdentifiers)` |
+| `import(id, object)` | `import_(id, object)` |
+| `export(id)` | `export(id)` |
+| `log(log_message)` | `log(logMessage)` |
+| `login()` | `login()` |
+| `logout(ticket)` | `logout(ticket)` |
+| `delegated_login(rights)` | `delegatedLogin(rights)` |
+| `adjust_attribute(id, attribute_reference, adjustment_type)` | `adjustAttribute(id, attributeReference, adjustmentType)` |
+| `set_endpoint_role(endpoint_role)` | `setEndpointRole(endpointRole)` |
+| `pkcs11(function)` | `pkcs11(function)` |
+| `interop(interop_function, interop_identifier)` | `interop(interopFunction, interopIdentifier)` |
+| `re_provision()` | `reProvision()` |
+| `set_defaults(defaults_information)` | `setDefaults(defaultsInformation)` |
+| `set_constraints(constraints)` | `setConstraints(constraints)` |
+| `get_constraints()` | `getConstraints()` |
+| `query_asynchronous_requests()` | `queryAsynchronousRequests()` |
+| `process(correlation_value)` | `process(correlationValue)` |
+| `ping()` | `ping()` |
+| `obliterate(id)` | `obliterate(id)` |
+| `create_user()` | `createUser()` |
+| `create_group()` | `createGroup()` |
+| `create_credential(credential_type, credential)` | `createCredential(credentialType, credential)` |
+| `deactivate(id)` | `deactivate(id)` |
+| `encapsulate(id)` | `encapsulate(id)` |
+| `decapsulate(id, data)` | `decapsulate(id, data)` |
+
+The *Object Type* of `import_` is read from the object, that of
+`createSplitKey` is *Split Key*, and the *Put Function* of `put` is *New*.
 
 ## The refinements
 
@@ -260,7 +316,7 @@ Three ways, from the shortest:
   `.attribute(Item.bool(Tag.EXTRACTABLE, false))`.
 - **Any field** of the request is `.with(request -> ...)`, which gets the
   request itself: every setter of the [request form](requests.md) is there.
-- **An operation with no shortcut** is the request form.
+- **An operation of a vendor** is [`sendOperation`](requests.md#a-payload-you-write-yourself).
 
 ```java
 CreateResponse created = client.createAesKey(256)

@@ -6,7 +6,7 @@ using System.Collections.Generic;
 namespace KmipKit;
 
 /// <summary>
-/// Answer of a client to a single server-to-client message returned by <see cref="Kmip.Respond"/>.
+/// Answer of a client to a single server-to-client message returned by <see cref="Kmip.Respond(Handler, byte[], DateTimeOffset?, nuint, nuint)"/>.
 /// </summary>
 public sealed class Reply : IEquatable<Reply>
 {
@@ -403,12 +403,29 @@ public static class Kmip
     /// The largest request read, in bytes; 0: 16 MiB. One over a limit is answered with an Invalid Message failure.
     /// </param>
     /// <param name="maxDepth">The deepest nesting read; 0: 64 levels.</param>
+    public static Reply Respond(
+        Handler handler, byte[] request, DateTimeOffset? timeStamp = null, nuint maxMessageSize = 0, nuint maxDepth = 0) =>
+        Respond(handler, request, timeStamp, maxMessageSize, maxDepth, 0);
+
+    /// <summary>
+    /// <see cref="Respond(Handler, byte[], DateTimeOffset?, nuint, nuint)"/> with the most items of the request too. From
+    /// 1.6.0 on.
+    /// </summary>
+    /// <param name="handler">What to answer.</param>
+    /// <param name="request">The message, in TTLV.</param>
+    /// <param name="timeStamp">The Time Stamp of the response, to the second; null is now.</param>
+    /// <param name="maxMessageSize">The largest request read, in bytes; 0: 16 MiB.</param>
+    /// <param name="maxDepth">The deepest nesting read; 0: 64 levels.</param>
+    /// <param name="maxMessageItems">
+    /// The most items read, counting each structure and each field; 0: 262,144, or one for each 64 bytes of
+    /// <paramref name="maxMessageSize"/> if that is more.
+    /// </param>
     public static unsafe Reply Respond(
-        Handler handler, byte[] request, DateTimeOffset? timeStamp = null, nuint maxMessageSize = 0, nuint maxDepth = 0)
+        Handler handler, byte[] request, DateTimeOffset? timeStamp, nuint maxMessageSize, nuint maxDepth,
+        nuint maxMessageItems)
     {
         ArgumentNullException.ThrowIfNull(handler);
         ArgumentNullException.ThrowIfNull(request);
-        bool plain = timeStamp is null && maxMessageSize == 0 && maxDepth == 0;
         Library.EnsureLoaded();
         return handler.WithNative((arena, handlerPtr) =>
         {
@@ -417,11 +434,9 @@ public static class Kmip
             nint rolePtr = arena.Alloc((nuint)sizeof(uint));
             nint errPtr = arena.AllocPointer();
             long time = timeStamp?.ToUnixTimeSeconds() ?? 0;
-            uint status = plain
-                ? Native.kmip_respond(handlerPtr, rawReq, (nint)replyBuf, rolePtr, errPtr)
-                : Native.kmip_respond_with(
-                    handlerPtr, rawReq, timeStamp is null ? 0 : (nint)(&time), maxMessageSize, maxDepth, (nint)replyBuf,
-                    rolePtr, errPtr);
+            uint status = Native.kmip_respond_within(
+                handlerPtr, rawReq, timeStamp is null ? 0 : (nint)(&time), maxMessageSize, maxDepth, maxMessageItems,
+                (nint)replyBuf, rolePtr, errPtr);
             try
             {
                 KmipException.Check(status, errPtr);

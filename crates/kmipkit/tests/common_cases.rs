@@ -21,7 +21,7 @@ use kmipkit::jws::JwsKey;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{
     AlternativeName, ApplicationSpecificInformation, Attribute, CryptographicDomainParameters,
-    Link, Name, RevocationReason, VendorAttribute, WithAttributes,
+    CryptographicParameters, Link, Name, RevocationReason, VendorAttribute, WithAttributes,
 };
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::{
@@ -29,22 +29,17 @@ use kmipkit::protocol::message::{
 };
 use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{
-    AttributeReference, CreateRequest, DestroyRequest, DestroyResponse, DiscoverVersionsRequest,
-    EncryptRequest, EncryptResponse, GetRequest, GetResponse, NotifyRequest, Payload, PutRequest,
-    QueryRequest, RegisterRequest,
+    AttributeReference, CreateRequest, DerivationParameters, DestroyRequest, DestroyResponse, DiscoverVersionsRequest, EncryptRequest, EncryptResponse, GetRequest, GetResponse, NotifyRequest, Payload, PutRequest, QueryRequest, RegisterRequest,
 };
 use kmipkit::protocol::{self, Item};
 use kmipkit::s2c::{self, Handler, Refusal};
 use kmipkit::spec::{
-    AlternativeNameType, AsynchronousIndicator, AttestationType, BatchErrorContinuationOption,
-    CertificateType, CryptographicAlgorithm, CryptographicUsageMask, Enumeration, LinkType,
-    Operation, QueryFunction, ResultStatus, RevocationReasonCode, SecretDataType, Tag,
-    value_from_name, value_in_version, value_name, value_wire_name, values_of,
+    AdjustmentType, AlternativeNameType, AsynchronousIndicator, AttestationType, BatchErrorContinuationOption, CertificateType, CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod, Enumeration, HashingAlgorithm, InteropFunction, LinkType, ObjectType, Operation, QueryFunction, ResultStatus, RevocationReasonCode, SecretDataType, SplitKeyMethod, Tag, value_from_name, value_in_version, value_name, value_wire_name, values_of,
 };
 use kmipkit::tape::{self, TapeFormat};
 use kmipkit::transport::tls::TlsDetails;
 use kmipkit::transport::{self, Encoding, Responder, Transport, UnreadAnswer};
-use kmipkit::ttlv::{self, DecodeErrorKind, Limits, TagId, Ttlv, Value};
+use kmipkit::ttlv::{self, DecodeError, DecodeErrorKind, Limits, TagId, Ttlv, Value};
 use kmipkit::{Client, Error, ErrorKind, Version};
 use servers::serve;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -193,6 +188,30 @@ fn common_item_shown_to_a_person() {
 }
 
 #[test]
+fn common_respond_to_so_many_items() {
+    let request = hex(rows("respond_to_so_many_items")[0][0]);
+    for (items, refused) in [(2, true), (0, false)] {
+        let mut limits = Limits::default();
+        limits.max_message_items = items;
+        let answer = s2c::respond_with(&mut Nobody, &request, 0, &limits).message;
+        let text = describe(&ttlv::decode(&answer).unwrap());
+        assert_eq!(text.contains("item limit"), refused, "{text}");
+        assert_eq!(text.contains("OperationFailed"), refused, "{text}");
+    }
+}
+
+struct Nobody;
+
+impl Handler for Nobody {
+    fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+        unreachable!()
+    }
+    fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+        unreachable!()
+    }
+}
+
+#[test]
 fn common_message_of_too_many_items() {
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
@@ -230,15 +249,6 @@ fn common_message_of_too_many_items() {
         }
         fn limits(&self) -> Limits {
             self.1
-        }
-    }
-    struct Nobody;
-    impl Handler for Nobody {
-        fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
-            unreachable!()
-        }
-        fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
-            unreachable!()
         }
     }
     let request = hex(rows("message_of_too_many_items")[0][0]);
@@ -881,6 +891,35 @@ fn common_trace_that_throws() {
     client.send(&DiscoverVersionsRequest::default()).unwrap();
 }
 
+/// Fails with what a line says, over either transport.
+struct Failing(&'static str);
+
+impl Failing {
+    fn error(&self) -> transport::Error {
+        let gone = "the tunnel is gone";
+        match self.0 {
+            "timeout" => io::Error::new(io::ErrorKind::TimedOut, gone).into(),
+            "tls" => transport::Error::Handshake(gone.into()),
+            "http" => transport::Error::Http(gone.into()),
+            "invalid_response" => transport::Error::Framing(DecodeError::other(gone)),
+            "connection" => io::Error::other(gone).into(),
+            other => panic!("{other}"),
+        }
+    }
+}
+
+impl Transport for Failing {
+    fn exchange(&mut self, _: &[u8]) -> Result<Vec<u8>, transport::Error> {
+        Err(self.error())
+    }
+}
+
+fn is_said(line: &str, error: &Error) {
+    assert_eq!(error.kind().name().to_lowercase(), line);
+    let said = all_it_says(error);
+    assert!(said.contains("the tunnel is gone"), "{said}");
+}
+
 struct Gone;
 
 impl Transport for Gone {
@@ -1162,6 +1201,62 @@ fn common_batch_that_is_empty() {
     assert!(received(&shared).is_empty());
 }
 
+#[test]
+fn common_shortcut_of_each_operation() {
+    let rows = rows("shortcut_of_each_operation");
+    for row in &rows {
+        let sent = Arc::<Mutex<Vec<Vec<u8>>>>::default();
+        let mut client = Client::over(Canned(Vec::new(), Arc::clone(&sent)), Version::V3_0);
+        let certificate = || {
+            ManagedObject::Certificate(Certificate {
+                certificate_type: CertificateType::X509.into(),
+                certificate_value: b"der".to_vec(),
+            })
+        };
+        // It is not answered: what is sent is what matters.
+        let _ = match row[0] {
+            "hash" => {
+                let parameters = CryptographicParameters {
+                    hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
+                    ..CryptographicParameters::default()
+                };
+                client.hash(parameters, b"abc").send().err()
+            }
+            "check" => client.check("k").send().err(),
+            "encapsulate" => client.encapsulate("k").send().err(),
+            "derive_key" => {
+                let parameters = DerivationParameters {
+                    derivation_data: vec![b"d".to_vec().into()],
+                    ..DerivationParameters::default()
+                };
+                let (of, method) = (ObjectType::SecretData, DerivationMethod::Hmac);
+                client.derive_key(of, "k", method, parameters).send().err()
+            }
+            "import" => client.import("k", certificate()).send().err(),
+            "put" => client.put("k", certificate()).send().err(),
+            "create_split_key" => client
+                .create_split_key(3, 2, SplitKeyMethod::Xor)
+                .send()
+                .err(),
+            "query" => client.query([QueryFunction::QueryOperations]).send().err(),
+            "adjust_attribute" => client
+                .adjust_attribute("k", Tag::UsageLimitsCount, AdjustmentType::Increment)
+                .send()
+                .err(),
+            "interop" => client.interop(InteropFunction::Begin, "m1").send().err(),
+            "get_usage_allocation" => client.get_usage_allocation("k", 5).send().err(),
+            "ping" => client.ping().send().err(),
+            other => panic!("{other}"),
+        };
+        let message = ttlv::decode(&sent.lock().unwrap()[0]).unwrap();
+        let payload = message
+            .child(Tag::BatchItem)
+            .and_then(|item| item.child(Tag::RequestPayload))
+            .unwrap();
+        assert_eq!(ttlv::encode(payload).unwrap(), hex(row[1]), "{}", row[0]);
+    }
+}
+
 // Pools.
 
 #[cfg(feature = "tokio")]
@@ -1227,18 +1322,177 @@ fn common_pool_checks_without_a_connection() {
 #[cfg(feature = "tokio")]
 mod asynchronous {
     use super::*;
+    use kmipkit::aio::{AsyncTransport, Exchange, Pool};
+    use tokio::sync::Notify;
+
+    impl AsyncTransport for Failing {
+        fn exchange_keeping_text<'a>(&'a mut self, _: &'a [u8]) -> Exchange<'a> {
+            Box::pin(async { Err(self.error()) })
+        }
+    }
+
+    #[tokio::test]
+    async fn common_transport_that_says_its_error() {
+        for row in rows("transport_that_says_its_error") {
+            let mut client = Client::over(Failing(row[0]), Version::V2_1);
+            is_said(row[0], &client.destroy("a-key").send().unwrap_err());
+            let pool = Pool::over(Failing(row[0]), Version::V2_1);
+            is_said(row[0], &pool.send(&destroy("a-key")).await.unwrap_err());
+        }
+    }
+
+    /// Answers once it is told to, and says when it was asked.
+    #[derive(Clone)]
+    struct Told {
+        to: Shared,
+        asked: Arc<Notify>,
+        answers: Arc<Notify>,
+        limit: Duration,
+    }
+
+    impl Told {
+        fn new() -> Told {
+            Told {
+                to: Shared::new(&[Version::V2_1]),
+                asked: Arc::default(),
+                answers: Arc::default(),
+                limit: Duration::from_secs(60),
+            }
+        }
+    }
+
+    impl AsyncTransport for Told {
+        fn exchange_keeping_text<'a>(&'a mut self, request: &'a [u8]) -> Exchange<'a> {
+            Box::pin(async move {
+                self.asked.notify_one();
+                self.answers.notified().await;
+                let ttlv = self.to.exchange(request)?;
+                Ok(transport::Received { ttlv, text: None })
+            })
+        }
+
+        fn exchange_timeout(&self) -> Option<Duration> {
+            Some(self.limit)
+        }
+    }
+
+    #[tokio::test]
+    async fn common_async_transport_with_a_time_of_its_own() {
+        let mut never = Told::new();
+        never.limit = Duration::from_millis(50);
+        let started = Instant::now();
+        let error = Pool::over(never, Version::V2_1)
+            .send(&destroy("a-key"))
+            .await
+            .unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::Timeout);
+        assert!(started.elapsed() < Duration::from_secs(20));
+    }
+
+    #[tokio::test]
+    async fn common_trace_of_a_cancelled_call() {
+        let told = Told::new();
+        let pool = Pool::over(told.clone(), Version::V2_1);
+        let (events, seen) = mpsc::channel();
+        pool.set_trace(move |event| {
+            if let Event::Cancelled { sent, .. } = event {
+                events.send(*sent).unwrap();
+            }
+        });
+        let judged = Arc::new(Notify::new());
+        let hook = Arc::clone(&judged);
+        pool.set_request_hook(move |_| {
+            hook.notify_one();
+            Verdict::Send
+        });
+        let request = DiscoverVersionsRequest::default();
+        tokio::select! {
+            biased;
+            () = judged.notified() => {}
+            _ = pool.send(&request) => panic!("it ended"),
+        }
+        pool.clear_request_hook();
+        tokio::select! {
+            biased;
+            () = told.asked.notified() => {}
+            _ = pool.send(&request) => panic!("it ended"),
+        }
+        assert_eq!(seen.try_iter().collect::<Vec<_>>(), [false, true]);
+    }
+
+    #[tokio::test]
+    async fn common_async_pool_closed_at_once() {
+        for waits in [false, true] {
+            let told = Told::new();
+            let pool = Pool::over(told.clone(), Version::V2_1);
+            let give = || {
+                let pool = pool.clone();
+                tokio::spawn(async move { pool.send(&DiscoverVersionsRequest::default()).await })
+            };
+            let first = give();
+            told.asked.notified().await;
+            let second = give();
+            while pool.in_flight() < 2 {
+                tokio::task::yield_now().await;
+            }
+            let closing = pool.clone();
+            let closed = tokio::spawn(async move {
+                if waits {
+                    closing.close_and_wait().await;
+                } else {
+                    closing.close();
+                }
+            });
+            while !pool.is_closed() {
+                tokio::task::yield_now().await;
+            }
+            let refused = pool.send(&destroy("a-key")).await.unwrap_err();
+            assert!(matches!(refused, Error::PoolClosed), "{refused:?}");
+            assert_eq!(closed.is_finished(), !waits);
+            told.answers.notify_one();
+            first.await.unwrap().unwrap();
+            if waits {
+                told.asked.notified().await;
+                assert!(!closed.is_finished());
+                told.answers.notify_one();
+                second.await.unwrap().unwrap();
+            } else {
+                let error = second.await.unwrap().unwrap_err();
+                assert!(matches!(error, Error::PoolClosed), "{error:?}");
+            }
+            closed.await.unwrap();
+            assert_eq!(pool.in_flight(), 0);
+        }
+    }
+
+    /// An opening is ended as any other future: it is dropped.
+    #[tokio::test]
+    async fn common_async_pool_opening_that_is_ended() {
+        let silent = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let minute = Some(Duration::from_secs(60));
+        let opening = Client::builder("127.0.0.1")
+            .port(silent.local_addr().unwrap().port())
+            .connect_timeout(minute)
+            .timeout(minute)
+            .pool_async(1);
+        let started = Instant::now();
+        tokio::time::timeout(Duration::from_millis(200), opening)
+            .await
+            .unwrap_err();
+        assert!(started.elapsed() < Duration::from_secs(20));
+    }
 
     struct NeverAsked;
 
-    impl kmipkit::aio::AsyncTransport for NeverAsked {
-        fn exchange_keeping_text<'a>(&'a mut self, _: &'a [u8]) -> kmipkit::aio::Exchange<'a> {
+    impl AsyncTransport for NeverAsked {
+        fn exchange_keeping_text<'a>(&'a mut self, _: &'a [u8]) -> Exchange<'a> {
             panic!("it was asked")
         }
     }
 
     #[test]
     fn common_async_pool_says_its_version() {
-        let pool = kmipkit::aio::Pool::over(NeverAsked, Version::V2_0);
+        let pool = Pool::over(NeverAsked, Version::V2_0);
         assert_eq!(pool.version(), Version::V2_0);
     }
 }

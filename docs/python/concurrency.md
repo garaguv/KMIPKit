@@ -109,6 +109,7 @@ with Pool(dataclasses.replace(options, pool_wait_ms=5_000), 2) as pool:
 | `client.close()`, or the end of its `with` | Gives the connection back. |
 | `pool.size`, `pool.idle`, `pool.in_use` | How many connections it may have; how many nobody is using; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`. |
 | `pool.close()`, or the end of its `with` | Closes the clients it lent, each after the call it is in, waits for a `get` in progress, and closes the connections. |
+| `pool.close_now()` | The same without waiting, from 1.6.0 on: the calls in progress end as they would, and what the pool has is freed then, on another thread. Every other call of the pool and of its clients raises `ClosedError`. |
 
 - The first connection agrees the KMIP version with the server; the others
   speak it without asking.
@@ -160,7 +161,7 @@ blocked meanwhile.
 
 | | |
 |---|---|
-| `await AsyncPool.connect(options, size)` | Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking. |
+| `await AsyncPool.connect(options, size)` | Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking. If the task that awaits `connect` is cancelled, the opening ends, from 1.6.0 on. |
 | `await AsyncPool.over(transport, version)` | The same [over a transport of yours](#the-asynchronous-pool-over-a-transport-of-your-own). |
 | `pool.add_credential(...)`, `pool.set_settings(...)`, `pool.set_trace(...)`... | [Change the pool](#changing-the-asynchronous-pool). Not coroutines. |
 | `await pool.create(...)`, `await pool.create_aes_key(256)`, `await pool.send(request)`, `await pool.send_batch(batch)` | A request, without blocking: every method of an operation of `Client`, and its shortcuts ([shortcuts](shortcuts.md)), as a coroutine. |
@@ -172,6 +173,7 @@ blocked meanwhile.
 | `await pool.validate_request(request)`, `await pool.preview_request(request)` | As for a client, in the version the pool speaks. They need no connection: they neither open one nor wait for one, send nothing, and return at once. |
 | `pool.version`, `pool.size`, `pool.idle`, `pool.in_use`, `pool.in_flight` | The version agreed; the most connections; those nobody is using; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with. |
 | `await pool.aclose()`, or the end of `async with` | Closes the clients taken with `acquire`, waits for every request in flight (on another thread), closes the connections and stops the pool's thread. `close()` is the same, blocking. |
+| `pool.close_now()` | Closes it without waiting, in a coroutine or not, from 1.6.0 on. The requests under way end as they would; those that wait for a connection raise `ConfigurationError` and are not sent; those made later raise `ClosedError`. |
 
 - A pool can be used from several threads and several event loops at once.
 - `in_flight` counts a request until its answer has been handed over, and
@@ -315,8 +317,8 @@ async def through(host: str, port: int) -> AsyncPool:
 - A `ConfigurationError` that `exchange` raises says that nothing was sent: the
   request raises one too, its `nothing_was_sent` is true, and the transport
   stays for the next one.
-- An exchange that is not answered in 120 seconds, or in the
-  `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the
+- An exchange that is not answered in the time that `exchange_timeout_ms` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit)
+  says, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the
   coroutine is cancelled. A transport that passes the limit of a call on
   defines `limit_next_exchange(timeout_ms)`, which is called before `exchange`
   on a thread of the pool.

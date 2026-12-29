@@ -108,6 +108,10 @@ static List<Item> fetchAll(ClientOptions options, List<String> keys) throws Exce
   one of them is making. Using one afterwards throws
   `IllegalStateException`, and so does a `pool.get()` that waits in another
   thread when the pool is closed.
+- `pool.closeNow()`, from 1.6.0 on, closes it without waiting: the calls under
+  way end as they would, and what the pool has is freed then, on another thread.
+  Every other call of the pool and of its clients throws
+  `IllegalStateException`. A `close()` after it waits.
 
 How many connections: as many as requests should be in flight at once. More
 threads than connections is fine with platform threads; the others wait in
@@ -261,6 +265,9 @@ static void createMany(ClientOptions options, CreateRequest request) {
   `CompletableFuture<BatchResults>` ([batches](batches.md)).
 - **Counters.** `pool.inFlight()` is how many requests have not been
   answered; `pool.size()`, `pool.idle()` and `pool.inUse()` are as in `Pool`.
+- **Opening without waiting**: `AsyncPool.openAsync(options, size)`, from 1.6.0
+  on, gives a future of the pool, opened on a thread of its own. Cancelling the
+  future ends the opening.
 - **Closing waits** for every answer, then stops the library's thread. The
   clients taken with [`pool.get()`](#keeping-one-connection) are closed. From
   the moment closing starts, a request sent through the pool (also from
@@ -270,6 +277,10 @@ static void createMany(ClientOptions options, CreateRequest request) {
   another `AsyncPool`), or in the request hook its own `validateRequest` or
   `previewRequest` asks, throws `IllegalStateException`, since it would wait
   for itself. Any other function, such as a trace of a `Client`, may close it.
+- **`pool.closeNow()`**, from 1.6.0 on, does not wait, and may be called on the
+  library's thread. The requests under way end as they would; those that wait
+  for a connection fail with the kind `CONFIGURATION` and are not sent; those
+  sent later fail with `IllegalStateException`.
 
 ### Keeping one connection
 
@@ -348,8 +359,8 @@ static AsyncPool over(Function<byte[], CompletableFuture<byte[]>> tunnel) {
 - If that failure is a `KmipException` of the kind `CONFIGURATION`, it says
   that nothing was sent: the request fails with that kind,
   `nothingWasSent()` is true, and the transport stays for the next one.
-- An exchange that is not answered in 120 seconds, or in the
-  `exchangeTimeout` of its `Call`, fails with the kind `TIMEOUT`. An answer
+- An exchange that is not answered in the time that `exchangeTimeout()` of the transport (from 1.6.0 on; null: 120 seconds; negative: no limit)
+  says, or in the `exchangeTimeout` of its `Call`, fails with the kind `TIMEOUT`. An answer
   that comes later is dropped. A transport that passes the limit of a call on
   implements `limitNextExchange(timeout)`, which is called before `exchange`.
 - The array `exchange` is given is filled with zeros when the stage ends, or

@@ -599,6 +599,13 @@ internal static unsafe partial class Native
     internal static partial void kmip_pool_close(nint poolPointer);
 
     [LibraryImport(LibraryName)]
+    internal static partial void kmip_pool_close_and_wait(nint poolPointer);
+
+    [LibraryImport(LibraryName)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_pool_is_closed(nint poolPointer);
+
+    [LibraryImport(LibraryName)]
     internal static partial void kmip_pool_free(nint pool);
 
     [LibraryImport(LibraryName)]
@@ -606,6 +613,9 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial void kmip_reply_fail(nint reply, nint message);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_reply_fail_with(nint reply, uint status, nint message);
 
     [LibraryImport(LibraryName)]
     internal static partial void kmip_reply_fail_unsent(nint reply, nint message);
@@ -761,6 +771,18 @@ internal static unsafe partial class Native
     internal static partial uint kmip_async_pool_new(nint options, nuint size, nint poolOut, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial nint kmip_async_opening_new();
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_async_opening_cancel(nint opening);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_async_opening_free(nint opening);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_async_pool_open(nint options, nuint size, nint opening, nint poolOut, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_async_pool_version(nint poolPointer);
 
     [LibraryImport(LibraryName)]
@@ -768,6 +790,13 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial nuint kmip_async_pool_cancel(nint poolPointer, nint user);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_async_pool_close(nint poolPointer);
+
+    [LibraryImport(LibraryName)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_async_pool_is_closed(nint poolPointer);
 
     [LibraryImport(LibraryName)]
     internal static partial nuint kmip_async_pool_size(nint poolPointer);
@@ -825,6 +854,9 @@ internal static unsafe partial class Native
     internal static partial void kmip_async_reply_fail(nint reply, nint message);
 
     [LibraryImport(LibraryName)]
+    internal static partial void kmip_async_reply_fail_with(nint reply, uint status, nint message);
+
+    [LibraryImport(LibraryName)]
     internal static partial void kmip_async_reply_fail_unsent(nint reply, nint message);
 
     [LibraryImport(LibraryName)]
@@ -877,6 +909,12 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_respond_with(nint handlerPointer, KmipBytes request, nint timeStamp, nuint maxMessageSize, nuint maxDepth, nint reply, nint role, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_respond_within(nint handlerPointer, KmipBytes request, nint timeStamp, nuint maxMessageSize, nuint maxDepth, nuint maxMessageItems, nint reply, nint role, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial long kmip_incoming_socket(nint incoming);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_listener_bind(nint options, nint listener, nint error);
@@ -1470,9 +1508,12 @@ internal static unsafe partial class Native
         "kmip_pool_idle",
         "kmip_pool_in_use",
         "kmip_pool_close",
+        "kmip_pool_close_and_wait",
+        "kmip_pool_is_closed",
         "kmip_pool_free",
         "kmip_reply_set",
         "kmip_reply_fail",
+        "kmip_reply_fail_with",
         "kmip_reply_fail_unsent",
         "kmip_tls_details_set",
         "kmip_client_over",
@@ -1524,9 +1565,15 @@ internal static unsafe partial class Native
         "kmip_batch_results_raw",
         "kmip_batch_results_free",
         "kmip_async_pool_new",
+        "kmip_async_opening_new",
+        "kmip_async_opening_cancel",
+        "kmip_async_opening_free",
+        "kmip_async_pool_open",
         "kmip_async_pool_version",
         "kmip_async_pool_in_flight",
         "kmip_async_pool_cancel",
+        "kmip_async_pool_close",
+        "kmip_async_pool_is_closed",
         "kmip_async_pool_size",
         "kmip_async_pool_idle",
         "kmip_async_pool_copy_tls_details",
@@ -1545,6 +1592,7 @@ internal static unsafe partial class Native
         "kmip_async_client_free",
         "kmip_async_reply_set",
         "kmip_async_reply_fail",
+        "kmip_async_reply_fail_with",
         "kmip_async_reply_fail_unsent",
         "kmip_async_pool_over",
         "kmip_async_send",
@@ -1563,6 +1611,8 @@ internal static unsafe partial class Native
         "kmip_client_serve",
         "kmip_respond",
         "kmip_respond_with",
+        "kmip_respond_within",
+        "kmip_incoming_socket",
         "kmip_listener_bind",
         "kmip_listener_port",
         "kmip_listener_address",
@@ -1702,9 +1752,15 @@ internal static unsafe partial class Native
     internal static readonly (string Name, string Feature)[] OptionalFunctions =
     [
         ("kmip_async_pool_new", "async"),
+        ("kmip_async_opening_new", "async"),
+        ("kmip_async_opening_cancel", "async"),
+        ("kmip_async_opening_free", "async"),
+        ("kmip_async_pool_open", "async"),
         ("kmip_async_pool_version", "async"),
         ("kmip_async_pool_in_flight", "async"),
         ("kmip_async_pool_cancel", "async"),
+        ("kmip_async_pool_close", "async"),
+        ("kmip_async_pool_is_closed", "async"),
         ("kmip_async_pool_size", "async"),
         ("kmip_async_pool_idle", "async"),
         ("kmip_async_pool_copy_tls_details", "async"),
@@ -1723,6 +1779,7 @@ internal static unsafe partial class Native
         ("kmip_async_client_free", "async"),
         ("kmip_async_reply_set", "async"),
         ("kmip_async_reply_fail", "async"),
+        ("kmip_async_reply_fail_with", "async"),
         ("kmip_async_reply_fail_unsent", "async"),
         ("kmip_async_pool_over", "async"),
         ("kmip_async_send", "async"),

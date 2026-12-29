@@ -24,7 +24,8 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
+from contextvars import Context
 from ctypes import c_void_p
 from typing import NoReturn, TypeVar
 
@@ -63,6 +64,17 @@ def taken(out: c_void_p) -> int:
     handle, out.value = out.value, None
     assert handle is not None
     return handle
+
+
+def closed_meanwhile(close: Callable[[], object]) -> None:
+    """Runs `close`, which waits, on a thread of its own: not a daemon, so that
+    the exit of the interpreter waits for it. In a context of its own: it is not in
+    the exchange or the call that asks for it."""
+    # At the exit no thread can be started: the finalizer frees it.
+    with suppress(RuntimeError):
+        threading.Thread(
+            target=Context().run, args=(close,), name="kmipkit-close", daemon=False
+        ).start()
 
 
 class Life:
@@ -182,6 +194,21 @@ class Life:
             # A call that waits for its turn (`one_at_a_time`) wakes now
             # and raises, instead of when the call before it ends.
             self._state.notify_all()
+
+    def stop_with(self, body: Callable[[int], object]) -> None:
+        """`stop`, and then `body` with the handle, if nobody has freed it."""
+        self.stop()
+        with self._state:
+            if self.handle is None or self._freer is not None:
+                return
+            handle = self.handle
+            self._calls += 1
+        try:
+            body(handle)
+        finally:
+            with self._state:
+                self._calls -= 1
+                self._state.notify_all()
 
     def close(self) -> bool:
         """Stops new calls, waits for those in progress (and what is held) and

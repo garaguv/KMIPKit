@@ -32,9 +32,10 @@ public interface AsyncTransport {
      * throws, or its stage fails with, is a {@link KmipException} of kind
      * {@link ErrorKind#CONFIGURATION}: the request fails with that kind,
      * {@link KmipException#nothingWasSent()} is true, and the transport is kept
-     * for the next one. From 1.5.0 on.
+     * for the next one. From 1.5.0 on. A {@link KmipException} of another kind
+     * is as for {@link Transport#exchange}.
      *
-     * <p>An exchange that is not answered in 120 seconds, or in the
+     * <p>An exchange that is not answered in {@link #exchangeTimeout}, or in the
      * {@link Call#exchangeTimeout} of its request, fails with
      * {@link ErrorKind#TIMEOUT} and the transport is closed; what the stage
      * gives later is dropped.
@@ -89,4 +90,14 @@ public interface AsyncTransport {
      * @param timeout the time; negative is no limit
      */
     default void limitNextExchange(Duration timeout) {}
+
+    /**
+     * How long an exchange may take if its call does not say. Asked once, by
+     * {@link AsyncPool#over}. From 1.6.0 on.
+     *
+     * @return the time; null, the default: 120 seconds; negative: no limit
+     */
+    default Duration exchangeTimeout() {
+        return null;
+    }
 }
