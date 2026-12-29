@@ -1763,7 +1763,7 @@ msgstr "**其中两个类有 `Tag`**，因为它们的条目可能带有两种�
 
 #: docs/go/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `Options.Credentials` or `Client.AddCredential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OTPCredential` and `HashedPasswordCredential`."
-msgstr ""
+msgstr "**用于请求头部的凭据**为 `CredentialDevice`、`CredentialAttestation`、`CredentialOneTimePassword`、`CredentialHashedPassword`、`CredentialTicket`、`CredentialUsernameAndPassword`，或只用于 KMIP 3.0 的 `CredentialPassword` 和 `CredentialCertificate`：它的条目放入 `Options.Credentials` 或 `Client.AddCredential`。KMIP 3.0 以对象形式存储的凭据为 `PasswordCredential`、`DeviceCredential`、`OTPCredential` 和 `HashedPasswordCredential`。"
 
 #: docs/go/requests.md
 msgid "***Name* is `ObjectName`**, since `Name` is the function above."
@@ -1955,7 +1955,7 @@ msgstr ""
 
 #: docs/go/shortcuts.md
 msgid "`kmipkit.WithVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
-msgstr ""
+msgstr "`kmipkit.WithVendorAttribute(name, value)`：[厂商属性](1)的名称及其值"
 
 #: docs/go/shortcuts.md
 msgid "create, symmetric and AES key, register"
@@ -2115,7 +2115,7 @@ msgstr "**在 KMIP 3.0 中，*Revoke* 总是使对象变为 Compromised**，无�
 
 #: docs/go/keys.md
 msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.Export` gives the key ([D17](1))."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 会拒绝对 Deactivated 密钥的 *Get*，因此每次 Re-key 之后都会拒绝对旧密钥的 *Get*：*Permission Denied*，`DENIED`。这是服务器的策略，而不是客户端的身份问题，错误的提示会说明两者；`client.Export` 可以给出该密钥（[D17](1)）。"
 
 #: docs/go/keys.md
 msgid "`client.Retire` is a convenience of this library over standard operations, not an operation of KMIP: *Get Attributes* of the object's *State* (only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say), *Revoke* only if the state is *Active* (in KMIP 3.0, *Deactivate* unless the reason is a compromise), and *Destroy*, each in a message of its own. `kmipkit.WithState(kmipkit.StateDeactivated)` gives the state the program knows and saves the *Get Attributes*. The first request that fails is the error, and what was done stays done ([retiring an object](1))."

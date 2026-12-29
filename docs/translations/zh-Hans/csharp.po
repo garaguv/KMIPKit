@@ -1251,7 +1251,7 @@ msgstr ""
 
 #: docs/csharp/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `Of` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr ""
+msgstr "读取具有该名称的第一个属性；如果列表中没有，或其类型与 KMIP 的规定不同，则为 `null`：它的条目仍在那里，可以按标签取得。为结构的属性会抛出与 `Of` 相同的内容（[见下文](1)）。KMIP 3.0 的各链接（*Private Key Link*、*Next Link*……）每个都是只有 3.0 才有的属性；*Link* 是 2.0 和 2.1 的属性。"
 
 #: docs/csharp/requests.md
 msgid "An `Item` is an immutable tagged KMIP value (scalar or structure of child items) holding no native memory between calls:"
@@ -1351,7 +1351,7 @@ msgstr ""
 
 #: docs/csharp/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the class has no place for, a required one that is absent or one repeated where it cannot be is a `KmipException` (`ErrorKind.InvalidArgument`) that names it, and the item can still be read by tag."
-msgstr ""
+msgstr "**任何内容都不会悄悄丢失。** 库所不认识的枚举值就是其编号。如果某个字段在类中没有相应的位置，或缺少必需的字段，或某个字段在不能重复的地方重复，则为指明它的 `KmipException`（`ErrorKind.InvalidArgument`），仍可以按标签读取条目。"
 
 #: docs/csharp/requests.md
 msgid "**The key of a `KeyBlock` is one of three**: `KeyMaterial`, the bytes of most formats; `KeyMaterialStructure`, an item that `TransparentRsaPrivateKey` and the other transparent formats make and read (and `SeedPrivateKey`); or `WrappedKeyValue`, with `KeyWrappingData`."
@@ -1363,11 +1363,11 @@ msgstr "**其中两个类有 `Tag`**，因为它们的条目可能带有两种�
 
 #: docs/csharp/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `ClientOptions.WithCredential` or `client.AddCredential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
-msgstr ""
+msgstr "**用于请求头部的凭据**为 `CredentialDevice`、`CredentialAttestation`、`CredentialOneTimePassword`、`CredentialHashedPassword`、`CredentialTicket`、`CredentialUsernameAndPassword`，或只用于 KMIP 3.0 的 `CredentialPassword` 和 `CredentialCertificate`：它的条目放入 `ClientOptions.WithCredential` 或 `client.AddCredential`。KMIP 3.0 以对象形式存储的凭据为 `PasswordCredential`、`DeviceCredential`、`OtpCredential` 和 `HashedPasswordCredential`。"
 
 #: docs/csharp/requests.md
 msgid "**Secrets are not shown.** `ToString()` says how many bytes there are and that there is a password, not what they are ([secrets](1))."
-msgstr ""
+msgstr "**不显示机密信息。** `ToString()` 说明有多少字节以及有密码，而不说明其内容（[机密信息](1)）。"
 
 #: docs/csharp/requests.md
 msgid "`Equals` compares the properties. Bytes and lists are kept as they are given, not copied."
@@ -1415,11 +1415,11 @@ msgstr ""
 
 #: docs/csharp/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `ErrorKind.InvalidRequest`, and nothing is sent. `AsyncPool.SendOperationAsync` does it without waiting, and `Batch.AddOperation` in a batch, whose answer `BatchResults.Payload` gives."
-msgstr ""
+msgstr "字段按所给的内容发送：库不检查其中任何一个，由服务器说明它们有什么错误。其余内容与该操作自己的请求相同：凭据、请求钩子、是否再次发送，以及响应是否涉及载荷所指明的对象。连接的 KMIP 版本所没有的操作，以及不属于任何操作的编号，为 `ErrorKind.InvalidRequest`，并且不发送任何内容。`AsyncPool.SendOperationAsync` 不等待地做这件事，`Batch.AddOperation` 在批处理中做这件事，其响应由 `BatchResults.Payload` 给出。"
 
 #: docs/csharp/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`Call.WithExchangeTimeout` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool.ExchangeAsync` does it without waiting."
-msgstr ""
+msgstr "**不会加上客户端的凭据**：消息必须带有自己的凭据，或服务器必须能通过证书识别客户端。消息按原样发送，对响应不作判断：服务器的拒绝与其他任何响应一样是响应，而不是异常。属于连接的内容仍然有效：它的大小限制、时间限制（针对该消息为 `Call.WithExchangeTimeout`）、编码（使用 JSON 或 XML 的连接会转换两者）、丢失时重新打开，以及跟踪。可能已到达服务器的消息绝不会再次发送。[请求钩子](1)会看到它，并放行或拒绝它。`AsyncPool.ExchangeAsync` 不等待地做这件事。"
 
 #: docs/csharp/requests.md
 msgid "All identifiers follow C# PascalCase derived from the KMIP specification:"
@@ -1519,11 +1519,11 @@ msgstr ""
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
-msgstr ""
+msgstr "`.WithVendorAttribute(name, value)`：[厂商属性](1)的名称及其值"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithName(privateName, publicName)`: a name for each key, since in KMIP a name is of one object only"
-msgstr ""
+msgstr "`.WithName(privateName, publicName)`：每个密钥一个名称，因为在 KMIP 中一个名称只属于一个对象"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithAttribute(attributeTag)` or `.WithAttribute(referenceItem)`"
@@ -1679,7 +1679,7 @@ msgstr "程序：[`KeyLifecycle.cs`](1)。"
 
 #: docs/csharp/keys.md
 msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(id, reason)` does the right thing in every state (below)."
-msgstr ""
+msgstr "密钥创建时为 *Pre-Active*（还没有人可以使用它），之后变为 *Active*，并在退役时吊销（*Deactivated* 或 *Compromised*）。KMIP 只在 *Pre-Active* 或 *Deactivated* 状态下销毁对象（KMIP 2.1 §6.1.15），*Compromised* 的对象会变为 *Destroyed Compromised*（状态模型，§4.57），因此要先使 Active 的密钥停止使用（*Revoke*，或在 KMIP 3.0 中为 *Deactivate*）：这适用于每台服务器。库不检查状态；由服务器检查。服务器可能不强制执行该规则；Cosmian KMS 5.30.0 会强制执行（它以 *Wrong Key Lifecycle State* 拒绝，见[验证](1)）。KMIP 没有规定 *Re-key* 会更改旧密钥的状态：有些服务器在 Re-key 之后使其成为 Deactivated（Cosmian KMS 5.30.0 就是如此），这时不必吊销就可以销毁它。Cosmian KMS 5.30.0 还会拒绝吊销仍为 Pre-Active 的密钥，除非原因是泄露。`client.Retire(id, reason)` 在每种状态下都会采取正确的做法（见下文）。"
 
 #: docs/csharp/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.Deactivate(...)`), which 2.0 and 2.1 do not have. `client.Retire(...)` sends whichever is appropriate for the negotiated version."

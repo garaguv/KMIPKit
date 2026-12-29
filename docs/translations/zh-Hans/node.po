@@ -1223,7 +1223,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `fromItem` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr ""
+msgstr "读取具有该名称的第一个属性；如果列表中没有，或其类型与 KMIP 的规定不同，则为 `null`：它的条目仍在那里，可以按标签取得。为结构的属性会抛出与 `fromItem` 相同的内容（[见下文](1)）。KMIP 3.0 的各链接（*Private Key Link*、*Next Link*……）每个都是只有 3.0 才有的属性；*Link* 是 2.0 和 2.1 的属性。"
 
 #: docs/node/requests.md
 msgid "An `Item` is a tag, a type and a value, or a structure of items: anything the specification defines."
@@ -1619,7 +1619,7 @@ msgstr ""
 
 #: docs/node/shortcuts.md
 msgid "`attributes: new Attributes().addVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
-msgstr ""
+msgstr "`attributes: new Attributes().addVendorAttribute(name, value)`：[厂商属性](1)的名称及其值"
 
 #: docs/node/shortcuts.md
 msgid "`keyWrappingSpecification` ([keys](1))"

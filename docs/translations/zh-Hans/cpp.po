@@ -931,7 +931,7 @@ msgstr ""
 
 #: docs/cpp/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `ClientOptions::credentials` or `client.add_credential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
-msgstr ""
+msgstr "**用于请求头部的凭据**为 `CredentialDevice`、`CredentialAttestation`、`CredentialOneTimePassword`、`CredentialHashedPassword`、`CredentialTicket`、`CredentialUsernameAndPassword`，或只用于 KMIP 3.0 的 `CredentialPassword` 和 `CredentialCertificate`：它的条目放入 `ClientOptions::credentials` 或 `client.add_credential`。KMIP 3.0 以对象形式存储的凭据为 `PasswordCredential`、`DeviceCredential`、`OtpCredential` 和 `HashedPasswordCredential`。"
 
 #: docs/cpp/requests.md
 msgid "**Keys and passwords are a `Secret`**, erased when it is destroyed; `wipe()` erases those of a structure before ([secrets](1))."
@@ -963,11 +963,11 @@ msgstr ""
 
 #: docs/cpp/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `ErrorKind::InvalidRequest`, and nothing is sent. `AsyncPool::send_operation` does it without waiting, and `Batch::add_operation` in a batch, whose answer `BatchResults::get` gives."
-msgstr ""
+msgstr "字段按所给的内容发送：库不检查其中任何一个，由服务器说明它们有什么错误。其余内容与该操作自己的请求相同：凭据、请求钩子、是否再次发送，以及响应是否涉及载荷所指明的对象。连接的 KMIP 版本所没有的操作，以及不属于任何操作的编号，为 `ErrorKind::InvalidRequest`，并且不发送任何内容。`AsyncPool::send_operation` 不等待地做这件事，`Batch::add_operation` 在批处理中做这件事，其响应由 `BatchResults::get` 给出。"
 
 #: docs/cpp/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`CallOptions::exchange_timeout` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool::exchange` does it without waiting."
-msgstr ""
+msgstr "**不会加上客户端的凭据**：消息必须带有自己的凭据，或服务器必须能通过证书识别客户端。消息按原样发送，对响应不作判断：服务器的拒绝与其他任何响应一样是响应，而不是异常。属于连接的内容仍然有效：它的大小限制、时间限制（针对该消息为 `CallOptions::exchange_timeout`）、编码（使用 JSON 或 XML 的连接会转换两者）、丢失时重新打开，以及跟踪。可能已到达服务器的消息绝不会再次发送。[请求钩子](1)会看到它，并放行或拒绝它。`AsyncPool::exchange` 不等待地做这件事。"
 
 #: docs/cpp/requests.md
 msgid "`client.send_raw(req)` and `client.send_raw(req, call)` execute any operation and return the raw response payload as a `kmipkit::Item` without parsing it into a typed response struct. The same method exists on `AsyncPool`."
