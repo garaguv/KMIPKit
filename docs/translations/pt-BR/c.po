@@ -2655,59 +2655,59 @@ msgstr "**Um `kmip_buffer` são bytes.** Parte de `KMIP_BUFFER_INIT` (um `size` 
 
 #: docs/c/memory.md
 msgid "**A `char *` is text.** It is freed with `kmip_string_free`. These functions return one:"
-msgstr ""
+msgstr "**Um `char *` é texto.** É liberado com `kmip_string_free`. Estas funções retornam um:"
 
 #: docs/c/memory.md
 msgid "`kmip_buffer_free` overwrites the bytes with zeros before releasing them, because a buffer may hold a key. `kmip_string_free` does not: the texts returned this way are names, descriptions and previews, in which the library has already masked what may be secret. `kmip_item_copy_text` is the one that copies whatever text the item holds; if that is a secret (the *Password* of a credential), overwrite the copy yourself before freeing it."
-msgstr ""
+msgstr "`kmip_buffer_free` sobrescreve os bytes com zeros antes de liberá-los, porque um buffer pode conter uma chave. `kmip_string_free` não: os textos retornados assim são nomes, descrições e requisições vistas antes de enviar, em que a biblioteca já ocultou o que pode ser secreto. `kmip_item_copy_text` é a que copia o texto que o item contenha, seja qual for; se é um segredo (o *Password* de uma credencial), sobrescreva você mesmo a cópia antes de liberá-la."
 
 #: docs/c/memory.md
 msgid "A batch, its results and each response read from the results are three objects, each freed on its own:"
-msgstr ""
+msgstr "Um lote, seus resultados e cada resposta lida dos resultados são três objetos, cada um liberado separadamente:"
 
 #: docs/c/memory.md
 msgid "A batch borrows its client: the client must outlive the batch, and is not used for anything else until the batch is sent or freed."
-msgstr ""
+msgstr "Um lote toma seu cliente emprestado: o cliente tem que viver mais que o lote, e não é usado para mais nada até o lote ser enviado ou liberado."
 
 #: docs/c/memory.md
 msgid "What is lent"
-msgstr ""
+msgstr "O que é emprestado"
 
 #: docs/c/memory.md
 msgid "A function of yours that the library calls receives pointers that are valid only until it returns."
-msgstr ""
+msgstr "Uma função sua que a biblioteca chama recebe ponteiros que só são válidos até ela retornar."
 
 #: docs/c/memory.md
 msgid "Your function"
-msgstr ""
+msgstr "Sua função"
 
 #: docs/c/memory.md
 msgid "What it is lent"
-msgstr ""
+msgstr "O que lhe é emprestado"
 
 #: docs/c/memory.md
 msgid "The `kmip_event` and its texts (its `size` says which fields it has)"
-msgstr ""
+msgstr "O `kmip_event` e seus textos (seu `size` diz quais campos ele tem)"
 
 #: docs/c/memory.md
 msgid "Copy the text"
-msgstr ""
+msgstr "Copie o texto"
 
 #: docs/c/memory.md
 msgid "One of: the response structure (its `size` set by the library); the payload item of `kmip_async_send_raw`; the `kmip_detected` of `kmip_async_detect_profile`; the error"
-msgstr ""
+msgstr "Um destes: a estrutura de resposta (seu `size` definido pela biblioteca); o item do conteúdo de `kmip_async_send_raw`; o `kmip_detected` de `kmip_async_detect_profile`; o erro"
 
 #: docs/c/memory.md
 msgid "Copy the fields; `kmip_item_clone`; copy the texts of the `kmip_detected` (its profiles live as long as the program); `kmip_error_clone`"
-msgstr ""
+msgstr "Copie os campos; `kmip_item_clone`; copie os textos do `kmip_detected` (seus perfis vivem tanto quanto o programa); `kmip_error_clone`"
 
 #: docs/c/memory.md
 msgid "The results. A response read from them with `kmip_batch_get` is yours and is freed as always."
-msgstr ""
+msgstr "Os resultados. Uma resposta lida deles com `kmip_batch_get` é sua e é liberada como sempre."
 
 #: docs/c/memory.md
 msgid "Read the responses during the call"
-msgstr ""
+msgstr "Leia as respostas durante a chamada"
 
 #: docs/c/memory.md
 msgid "`exchange` of a `kmip_transport`"
@@ -2715,11 +2715,11 @@ msgstr "`exchange` de um `kmip_transport`"
 
 #: docs/c/memory.md
 msgid "The bytes of the request, and the `kmip_reply`"
-msgstr ""
+msgstr "Os bytes da requisição, e o `kmip_reply`"
 
 #: docs/c/memory.md
 msgid "`kmip_reply_set` copies the answer you give it"
-msgstr ""
+msgstr "`kmip_reply_set` copia a resposta que você lhe dá"
 
 #: docs/c/memory.md
 msgid "`exchange` of a `kmip_async_transport`"
@@ -2727,255 +2727,255 @@ msgstr "`exchange` de um `kmip_async_transport`"
 
 #: docs/c/memory.md
 msgid "The bytes of the request. The `kmip_async_reply` is not lent: it is yours to give back once"
-msgstr ""
+msgstr "Os bytes da requisição. O `kmip_async_reply` não é emprestado: é seu, para devolvê-lo uma vez"
 
 #: docs/c/memory.md
 msgid "Copy the bytes; `kmip_async_reply_set` copies the answer you give it"
-msgstr ""
+msgstr "Copie os bytes; `kmip_async_reply_set` copia a resposta que você lhe dá"
 
 #: docs/c/memory.md
 msgid "`on_put`, `on_notify`, `on_query` of a `kmip_handler`"
-msgstr ""
+msgstr "`on_put`, `on_notify`, `on_query` de um `kmip_handler`"
 
 #: docs/c/memory.md
 msgid "The request of the server, and the `kmip_refusal`"
-msgstr ""
+msgstr "A requisição do servidor, e a `kmip_refusal`"
 
 #: docs/c/memory.md
 msgid "Copy what is kept; an item with `kmip_item_clone`"
-msgstr ""
+msgstr "Copie o que se guarda; um item, com `kmip_item_clone`"
 
 #: docs/c/memory.md
 msgid "`on_query` is the one place where the direction is reversed: what it sets in the response is read by the library *after* it returns, so it must stay valid until the request has been answered ([answering the server](1))."
-msgstr ""
+msgstr "`on_query` é o único lugar em que a direção se inverte: o que ela define na resposta é lido pela biblioteca *depois* que ela retorna, portanto tem que continuar válido até que se tenha respondido à requisição ([responder ao servidor](1))."
 
 #: docs/c/memory.md
 msgid "Every object and its function"
-msgstr ""
+msgstr "Cada objeto e sua função"
 
 #: docs/c/memory.md
 msgid "Every function that frees accepts null."
-msgstr ""
+msgstr "Toda função que libera aceita null."
 
 #: docs/c/memory.md
 msgid "Made by"
-msgstr ""
+msgstr "Criado por"
 
 #: docs/c/memory.md
 msgid "`kmip_client_free` (a client of a pool goes back to it)"
-msgstr ""
+msgstr "`kmip_client_free` (um cliente de um pool volta a ele)"
 
 #: docs/c/memory.md
 msgid "`kmip_pool_free`, which closes the clients it lent; each is still to be freed"
-msgstr ""
+msgstr "`kmip_pool_free`, que fecha os clientes que ele emprestou; cada um ainda tem que ser liberado"
 
 #: docs/c/memory.md
 msgid "`kmip_async_pool_free`, which waits for what is in flight"
-msgstr ""
+msgstr "`kmip_async_pool_free`, que espera pelo que está em andamento"
 
 #: docs/c/memory.md
 msgid "The library, for each `exchange` of a `kmip_async_transport`"
-msgstr ""
+msgstr "A biblioteca, para cada `exchange` de um `kmip_async_transport`"
 
 #: docs/c/memory.md
 msgid "`kmip_async_reply_set`, `kmip_async_reply_fail` or `kmip_async_reply_fail_unsent`, also when the pool is gone"
-msgstr ""
+msgstr "`kmip_async_reply_set`, `kmip_async_reply_fail` ou `kmip_async_reply_fail_unsent`, também quando o pool já não existe"
 
 #: docs/c/memory.md
 msgid "`kmip_item_structure` and the other makers, `kmip_item_clone`, `kmip_item_decode`, `kmip_item_decode_naming`, `kmip_item_decode_with`, `kmip_send_raw`"
-msgstr ""
+msgstr "`kmip_item_structure` e as outras que criam, `kmip_item_clone`, `kmip_item_decode`, `kmip_item_decode_naming`, `kmip_item_decode_with`, `kmip_send_raw`"
 
 #: docs/c/memory.md
 msgid "`kmip_item_free`, unless it was added to a structure or a list"
-msgstr ""
+msgstr "`kmip_item_free`, a menos que tenha sido acrescentado a uma estrutura ou uma lista"
 
 #: docs/c/memory.md
 msgid "A response (`kmip_*_response`)"
-msgstr ""
+msgstr "Uma resposta (`kmip_*_response`)"
 
 #: docs/c/memory.md
 msgid "Any `kmip_<operation>`, `kmip_send`, `kmip_send_with`, `kmip_batch_get`"
-msgstr ""
+msgstr "Qualquer `kmip_<operation>`, `kmip_send`, `kmip_send_with`, `kmip_batch_get`"
 
 #: docs/c/memory.md
 msgid "A call that fails; `kmip_error_clone`"
-msgstr ""
+msgstr "Uma chamada que falha; `kmip_error_clone`"
 
 #: docs/c/memory.md
 msgid "`kmip_batch_free`, also after sending it"
-msgstr ""
+msgstr "`kmip_batch_free`, também depois de enviá-lo"
 
 #: docs/c/memory.md
 msgid "`kmip_listener_free` (see below)"
-msgstr ""
+msgstr "`kmip_listener_free` (veja abaixo)"
 
 #: docs/c/memory.md
 msgid "`kmip_incoming_free`, unless given to `kmip_incoming_handshake`"
-msgstr ""
+msgstr "`kmip_incoming_free`, a menos que seja dada a `kmip_incoming_handshake`"
 
 #: docs/c/memory.md
 msgid "[The functions that fill one](1), from `KMIP_BUFFER_INIT`"
-msgstr ""
+msgstr "[As funções que preenchem um](1), a partir de `KMIP_BUFFER_INIT`"
 
 #: docs/c/memory.md
 msgid "`kmip_buffer_free`; an empty one is accepted too"
-msgstr ""
+msgstr "`kmip_buffer_free`; também aceita um vazio"
 
 #: docs/c/memory.md
 msgid "[The functions that return one](1)"
-msgstr ""
+msgstr "[As funções que retornam um](1)"
 
 #: docs/c/memory.md
 msgid "`kmip_listener_free` interrupts a `kmip_listener_accept` that waits, and waits for it to return. No thread may start one after. To stop a thread that accepts in a loop: `kmip_listener_close`, wait for the thread, then free."
-msgstr ""
+msgstr "`kmip_listener_free` interrompe um `kmip_listener_accept` que espera, e espera que ele retorne. Nenhuma thread pode começar um depois. Para interromper uma thread que aceita em um laço: `kmip_listener_close`, espere pela thread, depois libere."
 
 #: docs/c/memory.md
 msgid "`kmip_owner`, `kmip_reply` and `kmip_refusal` are never made or freed by a program: the first is the `owner` field of a response, the other two are lent to a transport and to a handler."
-msgstr ""
+msgstr "`kmip_owner`, `kmip_reply` e `kmip_refusal` nunca são criados nem liberados por um programa: o primeiro é o campo `owner` de uma resposta, os outros dois são emprestados a um transporte e a um handler."
 
 #: docs/c/memory.md
 msgid "Memory that may hold a secret is overwritten with zeros before it is released: the key in a response, a plaintext, a password, a buffer ([what is erased, and when](1)). For a C program that means two things:"
-msgstr ""
+msgstr "A memória que pode conter um segredo é sobrescrita com zeros antes de ser liberada: a chave de uma resposta, um texto em claro, uma senha, um buffer ([o que se apaga, e quando](1)). Para um programa em C isso significa duas coisas:"
 
 #: docs/c/memory.md
 msgid "Free responses and buffers that hold key material as soon as they are not needed. Until then the key is in the memory of the process."
-msgstr ""
+msgstr "Libere as respostas e os buffers que contêm material de chave assim que não forem mais necessários. Até então a chave está na memória do processo."
 
 #: docs/c/memory.md
 msgid "A copy you make (`memcpy`, `strdup`) is yours to erase. The library cannot see it."
-msgstr ""
+msgstr "Uma cópia que você faz (`memcpy`, `strdup`) cabe a você apagar. A biblioteca não pode vê-la."
 
 #: docs/c/memory.md
 msgid "The options are the other place: `password`, `pkcs12_password`, `key_pem` and `pkcs12` are read during `kmip_connect` and copied. Your own copies stay where you put them."
-msgstr ""
+msgstr "As opções são o outro lugar: `password`, `pkcs12_password`, `key_pem` e `pkcs12` são lidos durante `kmip_connect` e copiados. Suas próprias cópias ficam onde você as pôs."
 
 #: docs/c/memory.md
 msgid "The mistakes, and what finds them"
-msgstr ""
+msgstr "Os erros, e o que os encontra"
 
 #: docs/c/memory.md
 msgid "Mistake"
-msgstr ""
+msgstr "Erro"
 
 #: docs/c/memory.md
 msgid "Reading `response.unique_identifier.text` after `kmip_response_free`"
-msgstr ""
+msgstr "Ler `response.unique_identifier.text` depois de `kmip_response_free`"
 
 #: docs/c/memory.md
 msgid "Use after free"
-msgstr ""
+msgstr "Uso depois de liberar"
 
 #: docs/c/memory.md
 msgid "`free()` on something the library returned"
-msgstr ""
+msgstr "`free()` em algo que a biblioteca retornou"
 
 #: docs/c/memory.md
 msgid "Undefined: it is not `malloc`'s memory"
-msgstr ""
+msgstr "Indefinido: não é memória de `malloc`"
 
 #: docs/c/memory.md
 msgid "`kmip_item_free` on an item that was added to a structure or a list, or that came from a response"
-msgstr ""
+msgstr "`kmip_item_free` em um item que foi acrescentado a uma estrutura ou uma lista, ou que veio de uma resposta"
 
 #: docs/c/memory.md
 msgid "Double free"
-msgstr ""
+msgstr "Liberação dupla"
 
 #: docs/c/memory.md
 msgid "Reusing an error variable without freeing it and setting it to null"
-msgstr ""
+msgstr "Reutilizar uma variável de erro sem liberá-lo e sem defini-la como null"
 
 #: docs/c/memory.md
 msgid "A leak, when the next call fails"
-msgstr ""
+msgstr "Um vazamento, quando a próxima chamada falha"
 
 #: docs/c/memory.md
 msgid "Giving a filled response to another call without freeing it"
-msgstr ""
+msgstr "Dar uma resposta preenchida a outra chamada sem liberá-la"
 
 #: docs/c/memory.md
 msgid "A leak"
-msgstr ""
+msgstr "Um vazamento"
 
 #: docs/c/memory.md
 msgid "A response from `{0}`"
-msgstr ""
+msgstr "Uma resposta a partir de `{0}`"
 
 #: docs/c/memory.md
 msgid "Refused (`KMIP_STATUS_INVALID_ARGUMENT`), before anything is sent ([above](1))"
-msgstr ""
+msgstr "Recusada (`KMIP_STATUS_INVALID_ARGUMENT`), antes de enviar qualquer coisa ([acima](1))"
 
 #: docs/c/memory.md
 msgid "A response with no initialiser at all"
-msgstr ""
+msgstr "Uma resposta sem nenhum inicializador"
 
 #: docs/c/memory.md
 msgid "`size` and `owner` are whatever was in memory: `kmip_response_free` on a path where the call failed reads an `owner` that was never set"
-msgstr ""
+msgstr "`size` e `owner` são o que houvesse na memória: `kmip_response_free` em um caminho em que a chamada falhou lê um `owner` que nunca foi definido"
 
 #: docs/c/memory.md
 msgid "A `kmip_retry`, `kmip_vendor`, `kmip_transport`, `kmip_async_transport` or `kmip_handler` from `{0}`, or from a designated initialiser without `.size`"
-msgstr ""
+msgstr "Um `kmip_retry`, `kmip_vendor`, `kmip_transport`, `kmip_async_transport` ou `kmip_handler` a partir de `{0}`, ou de um inicializador designado sem `.size`"
 
 #: docs/c/memory.md
 msgid "Refused (`KMIP_STATUS_INVALID_ARGUMENT`, \"start from its _INIT macro\"). Start from `KMIP_RETRY_INIT`, `KMIP_VENDOR_INIT`, `KMIP_TRANSPORT_INIT`, `KMIP_ASYNC_TRANSPORT_INIT` or `KMIP_HANDLER_INIT` and set the fields after"
-msgstr ""
+msgstr "Recusado (`KMIP_STATUS_INVALID_ARGUMENT`, “start from its _INIT macro”). Parta de `KMIP_RETRY_INIT`, `KMIP_VENDOR_INIT`, `KMIP_TRANSPORT_INIT`, `KMIP_ASYNC_TRANSPORT_INIT` ou `KMIP_HANDLER_INIT` e defina os campos depois"
 
 #: docs/c/memory.md
 msgid "A `user` pointer to a local variable that goes out of scope before the completion function runs"
-msgstr ""
+msgstr "Um ponteiro `user` para uma variável local que sai de escopo antes de a função de conclusão ser executada"
 
 #: docs/c/memory.md
 msgid "Use after return"
-msgstr ""
+msgstr "Uso depois de retornar"
 
 #: docs/c/memory.md
 msgid "The address sanitizer of GCC and Clang reports a use after free and a double free where they happen, and, on Linux, the leaks when the program ends. **It may say nothing of `free()` on something the library returned**, which can even seem to work: look for that one by reading. A structure without its `_INIT` is an error of the call, not of the sanitizer. The examples build with it ([`examples/README.md`](1)):"
-msgstr ""
+msgstr "O sanitizer de endereços do GCC e do Clang informa um uso depois de liberar e uma liberação dupla onde acontecem, e, em Linux, os vazamentos quando o programa termina. **Pode não dizer nada de `free()` em algo que a biblioteca retornou**, que pode até parecer funcionar: procure esse lendo o código. Uma estrutura sem seu `_INIT` é um erro da chamada, não do sanitizer. Os exemplos são compilados com ele ([`examples/README.md`](1)):"
 
 #: docs/c/memory.md
 msgid "How this page is checked"
-msgstr ""
+msgstr "Como se verifica esta página"
 
 #: docs/c/memory.md
 msgid "Every program on this page is a part of [`crates/kmipkit-ffi/tests/c/guide.c`](1). `cargo test -p kmipkit-ffi` compiles that file with `-fsanitize=address,undefined`, runs it against the test server with leak detection on (on Linux), and fails if this page does not show the file to the letter or if what the program prints is not what the page says ([how the guide is tested](2)). So what this page says can be freed, is freed there; what it says lives, is used there; and a leak fails the test."
-msgstr ""
+msgstr "Cada programa desta página é uma parte de [`crates/kmipkit-ffi/tests/c/guide.c`](1). `cargo test -p kmipkit-ffi` compila esse arquivo com `-fsanitize=address,undefined`, executa-o contra o servidor de testes com a detecção de vazamentos ativada (em Linux), e falha se esta página não mostra o arquivo ao pé da letra ou se o que o programa imprime não é o que a página diz ([como se testa o guia](2)). Portanto o que esta página diz que pode ser liberado, ali é liberado; o que ela diz que vive, ali é usado; e um vazamento faz falhar o teste."
 
 #: docs/c/memory.md
 msgid "The table of mistakes is the other side, and is not run: each row is what the rules above forbid."
-msgstr ""
+msgstr "A tabela de erros é o outro lado, e não é executada: cada linha é o que as regras acima proíbem."
 
 #: docs/c/memory.md
 msgid "Valgrind has not been run on the library: the sanitizers are what the tests use."
-msgstr ""
+msgstr "O Valgrind não foi executado com a biblioteca: o que os testes usam são os sanitizers."
 
 #: docs/c/shortcuts.md
 msgid "Shortcuts: the Rust calls in C"
-msgstr ""
+msgstr "Atalhos: as chamadas de Rust em C"
 
 #: docs/c/shortcuts.md
 msgid "Part of the [C guide](1). The Rust client writes the requests people write most in one line: `client.create_aes_key(256).name(\"k\") .usage(ENCRYPT | DECRYPT).send()`. [shortcuts.md](2) lists every such shortcut and what each fills; this page says how each is written in C."
-msgstr ""
+msgstr "Parte do [guia de C](1). O cliente de Rust escreve em uma linha as requisições que mais se escrevem: `client.create_aes_key(256).name(\"k\") .usage(ENCRYPT | DECRYPT).send()`. [shortcuts.md](2) lista cada atalho assim e o que cada um preenche; esta página diz como cada um se escreve em C."
 
 #: docs/c/shortcuts.md
 msgid "In C a request is a structure whose fields the program sets, so most shortcuts are already there: Rust's `client.encrypt(key, data).iv(iv)` is `unique_identifier`, `data` and `iv_counter_nonce` of a `kmip_encrypt_request`. The library has a function only for the shortcuts that fill more than their arguments:"
-msgstr ""
+msgstr "Em C uma requisição é uma estrutura cujos campos o programa define, portanto a maioria dos atalhos já está ali: o `client.encrypt(key, data).iv(iv)` de Rust são `unique_identifier`, `data` e `iv_counter_nonce` de uma `kmip_encrypt_request`. A biblioteca só tem uma função para os atalhos que preenchem mais que seus argumentos:"
 
 #: docs/c/shortcuts.md
 msgid "What the functions have in common:"
-msgstr ""
+msgstr "O que as funções têm em comum:"
 
 #: docs/c/shortcuts.md
 msgid "**The request is the program's**, declared from its `_INIT` macro, which sets its size. The function fills it; the program then sends it with `kmip_<operation>`, puts it in a batch (`kmip_batch_add_<operation>`) or sends it without waiting (`kmip_async_<operation>`), as any request."
-msgstr ""
+msgstr "**A requisição é do programa**, declarada a partir de sua macro `_INIT`, que define seu tamanho. A função a preenche; o programa então a envia com `kmip_<operation>`, a põe em um lote (`kmip_batch_add_<operation>`) ou a envia sem esperar (`kmip_async_<operation>`), como qualquer requisição."
 
 #: docs/c/shortcuts.md
 msgid "**The list of attributes is the program's** (`kmip_attributes_new`). The function puts the attributes it fills first in the list and points the request to it; the program adds the rest before sending and frees the list after."
-msgstr ""
+msgstr "**A lista de atributos é do programa** (`kmip_attributes_new`). A função põe primeiro na lista os atributos que preenche e aponta a requisição para ela; o programa acrescenta o resto antes de enviar e libera a lista depois."
 
 #: docs/c/shortcuts.md
 msgid "**A refusal is a status**, `KMIP_STATUS_INVALID_ARGUMENT`, with a message: a request not declared from its macro, a null list, an algorithm of 0, an object that is not a managed object. Nothing is sent."
-msgstr ""
+msgstr "**Uma recusa é um status**, `KMIP_STATUS_INVALID_ARGUMENT`, com uma mensagem: uma requisição não declarada a partir de sua macro, uma lista null, um algoritmo de 0, um objeto que não é um objeto gerenciado. Nada é enviado."
 
 #: docs/c/shortcuts.md
 msgid "`request.object_type = ...` of a `kmip_create_request`"
@@ -2983,11 +2983,11 @@ msgstr "`request.object_type = ...` de um `kmip_create_request`"
 
 #: docs/c/shortcuts.md
 msgid "`kmip_register_request_set_object(&request, attributes, object, &error)`: the object type is the object's (`kmip_item_object_type`)"
-msgstr ""
+msgstr "`kmip_register_request_set_object(&request, attributes, object, &error)`: o tipo de objeto é o do objeto (`kmip_item_object_type`)"
 
 #: docs/c/shortcuts.md
 msgid "a `kmip_locate_request`"
-msgstr ""
+msgstr "uma `kmip_locate_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_get_request`"
@@ -3003,7 +3003,7 @@ msgstr "`unique_identifier` de um `kmip_activate_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` and `revocation_reason` (`kmip_item_revocation_reason`) of a `kmip_revoke_request`"
-msgstr ""
+msgstr "`unique_identifier` e `revocation_reason` (`kmip_item_revocation_reason`) de uma `kmip_revoke_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_destroy_request`"
@@ -3011,19 +3011,19 @@ msgstr "`unique_identifier` de um `kmip_destroy_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `new_attribute` of a `kmip_add_attribute_request`"
-msgstr ""
+msgstr "`unique_identifier`, `new_attribute` de uma `kmip_add_attribute_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `new_attribute` of a `kmip_set_attribute_request`"
-msgstr ""
+msgstr "`unique_identifier`, `new_attribute` de uma `kmip_set_attribute_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `new_attribute` of a `kmip_modify_attribute_request`"
-msgstr ""
+msgstr "`unique_identifier`, `new_attribute` de uma `kmip_modify_attribute_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `attribute_reference = kmip_item_attribute_reference(tag)` (or any *Attribute Reference* item) of a `kmip_delete_attribute_request`"
-msgstr ""
+msgstr "`unique_identifier`, `attribute_reference = kmip_item_attribute_reference(tag)` (ou qualquer item *Attribute Reference*) de uma `kmip_delete_attribute_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_re_key_request`"
@@ -3039,63 +3039,63 @@ msgstr "`unique_identifier` de um `kmip_certify_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `data` of a `kmip_encrypt_request`"
-msgstr ""
+msgstr "`unique_identifier`, `data` de uma `kmip_encrypt_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `data` of a `kmip_decrypt_request`"
-msgstr ""
+msgstr "`unique_identifier`, `data` de uma `kmip_decrypt_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `data` of a `kmip_sign_request`"
-msgstr ""
+msgstr "`unique_identifier`, `data` de uma `kmip_sign_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `data`, `signature_data` of a `kmip_signature_verify_request`"
-msgstr ""
+msgstr "`unique_identifier`, `data`, `signature_data` de uma `kmip_signature_verify_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `data` of a `kmip_mac_request`"
-msgstr ""
+msgstr "`unique_identifier`, `data` de uma `kmip_mac_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `data`, `mac_data` of a `kmip_mac_verify_request`"
-msgstr ""
+msgstr "`unique_identifier`, `data`, `mac_data` de uma `kmip_mac_verify_request`"
 
 #: docs/c/shortcuts.md
 msgid "Where Rust takes a tag or an `AttributeReference`, C takes an item: `kmip_item_attribute_reference(tag)` for a tag, and for a vendor's attribute named by its vendor and name the structure of its reference, built as any item ([vendors](1))."
-msgstr ""
+msgstr "Onde Rust recebe uma tag ou uma `AttributeReference`, C recebe um item: `kmip_item_attribute_reference(tag)` para uma tag, e para o atributo de um fabricante nomeado por seu fabricante e seu nome a estrutura de sua referência, montada como qualquer item ([fabricantes](1))."
 
 #: docs/c/shortcuts.md
 msgid "An identifier is `request.unique_identifier.text = id` (a `kmip_id`, [identifiers](1)); data is `request.data.data` and `request.data.len` (a `kmip_data`, [data](2))."
-msgstr ""
+msgstr "Um identificador é `request.unique_identifier.text = id` (um `kmip_id`, [identificadores](1)); os dados são `request.data.data` e `request.data.len` (um `kmip_data`, [dados](2))."
 
 #: docs/c/shortcuts.md
 msgid "`kmip_attributes_add_name(attributes, text, 0)` on the list the request points to (the common attributes of a key pair)"
-msgstr ""
+msgstr "`kmip_attributes_add_name(attributes, text, 0)` na lista para que a requisição aponta (os atributos comuns de um par de chaves)"
 
 #: docs/c/shortcuts.md
 msgid "`kmip_attributes_add_item(attributes, item)`, or a `kmip_attributes_add_*` by tag"
-msgstr ""
+msgstr "`kmip_attributes_add_item(attributes, item)`, ou um `kmip_attributes_add_*` por tag"
 
 #: docs/c/shortcuts.md
 msgid "`kmip_attributes_add_item` with a `kmip_item_vendor_attribute` ([vendor attributes](1))"
-msgstr ""
+msgstr "`kmip_attributes_add_item` com um `kmip_item_vendor_attribute` ([atributos de fabricante](1))"
 
 #: docs/c/shortcuts.md
 msgid "`kmip_attributes_add_usage` on two more lists, `private_key_attributes` and `public_key_attributes` of the request"
-msgstr ""
+msgstr "`kmip_attributes_add_usage` em mais duas listas, `private_key_attributes` e `public_key_attributes` da requisição"
 
 #: docs/c/shortcuts.md
 msgid "`kmip_attributes_add_item` on those lists"
-msgstr ""
+msgstr "`kmip_attributes_add_item` nessas listas"
 
 #: docs/c/shortcuts.md
 msgid "`maximum_items`, `offset_items` (pointers to a number) of the *Locate* request"
-msgstr ""
+msgstr "`maximum_items`, `offset_items` (ponteiros para um número) da requisição *Locate*"
 
 #: docs/c/shortcuts.md
 msgid "`key_format_type`, `key_wrap_type`, `key_compression_type`, `key_wrapping_specification` of the *Get* request"
-msgstr ""
+msgstr "`key_format_type`, `key_wrap_type`, `key_compression_type`, `key_wrapping_specification` da requisição *Get*"
 
 #: docs/c/shortcuts.md
 msgid "`.attribute(tag)` of `get_attributes`"
@@ -3103,191 +3103,191 @@ msgstr "`.attribute(tag)` de `get_attributes`"
 
 #: docs/c/shortcuts.md
 msgid "one more `kmip_item_attribute_reference(tag)` (or any *Attribute Reference* item) in `attribute_references`"
-msgstr ""
+msgstr "mais um `kmip_item_attribute_reference(tag)` (ou qualquer item *Attribute Reference*) em `attribute_references`"
 
 #: docs/c/shortcuts.md
 msgid "`compromise_occurrence_date` of the *Revoke* request"
-msgstr ""
+msgstr "`compromise_occurrence_date` da requisição *Revoke*"
 
 #: docs/c/shortcuts.md
 msgid "`current_attribute` of the *Modify Attribute* request"
-msgstr ""
+msgstr "`current_attribute` da requisição *Modify Attribute*"
 
 #: docs/c/shortcuts.md
 msgid "`init_indicator`, `correlation_value`, `final_indicator` ([data in several parts](1))"
-msgstr ""
+msgstr "`init_indicator`, `correlation_value`, `final_indicator` ([dados em várias partes](1))"
 
 #: docs/c/shortcuts.md
 msgid "`.asynchronous(i)`, `.extension_field(item)`, a setting of the call"
-msgstr ""
+msgstr "`.asynchronous(i)`, `.extension_field(item)`, uma configuração da chamada"
 
 #: docs/c/shortcuts.md
 msgid "a `kmip_call`, sent with `kmip_send_with` ([more than the fields of a request](1))"
-msgstr ""
+msgstr "um `kmip_call`, enviado com `kmip_send_with` ([mais que os campos de uma requisição](1))"
 
 #: docs/c/shortcuts.md
 msgid "`.into_request()`, then a batch"
-msgstr ""
+msgstr "`.into_request()`, depois um lote"
 
 #: docs/c/shortcuts.md
 msgid "the request itself, given to `kmip_batch_add_<operation>` ([batches](1))"
-msgstr ""
+msgstr "a própria requisição, dada a `kmip_batch_add_<operation>` ([lotes](1))"
 
 #: docs/c/shortcuts.md
 msgid "any field of the request"
-msgstr ""
+msgstr "qualquer campo da requisição"
 
 #: docs/c/shortcuts.md
 msgid "The functions"
-msgstr ""
+msgstr "As funções"
 
 #: docs/c/shortcuts.md
 msgid "Fails when"
-msgstr ""
+msgstr "Falha quando"
 
 #: docs/c/shortcuts.md
 msgid "`object_type` *Symmetric Key*; *Cryptographic Algorithm* and *Cryptographic Length* first in `attributes`; `attributes`"
-msgstr ""
+msgstr "`object_type` *Symmetric Key*; *Cryptographic Algorithm* e *Cryptographic Length* primeiro em `attributes`; `attributes`"
 
 #: docs/c/shortcuts.md
 msgid "the request has no size, `attributes` is null, the algorithm is 0"
-msgstr ""
+msgstr "a requisição não tem tamanho, `attributes` é null, o algoritmo é 0"
 
 #: docs/c/shortcuts.md
 msgid "the same, with AES"
-msgstr ""
+msgstr "o mesmo, com AES"
 
 #: docs/c/shortcuts.md
 msgid "as above"
-msgstr ""
+msgstr "como acima"
 
 #: docs/c/shortcuts.md
 msgid "*Cryptographic Algorithm* and *Cryptographic Length* first in the common attributes; `common_attributes`"
-msgstr ""
+msgstr "*Cryptographic Algorithm* e *Cryptographic Length* primeiro nos atributos comuns; `common_attributes`"
 
 #: docs/c/shortcuts.md
 msgid "`object`, its `object_type`, and `attributes` if not null"
-msgstr ""
+msgstr "`object`, seu `object_type`, e `attributes` se não é null"
 
 #: docs/c/shortcuts.md
 msgid "the request has no size, `object` is null or not a managed object"
-msgstr ""
+msgstr "a requisição não tem tamanho, `object` é null ou não é um objeto gerenciado"
 
 #: docs/c/shortcuts.md
 msgid "the list is null (false)"
-msgstr ""
+msgstr "a lista é null (false)"
 
 #: docs/c/shortcuts.md
 msgid "an *Attribute Reference* item to the attribute of a tag, a standard one or one with a tag of a vendor"
-msgstr ""
+msgstr "um item *Attribute Reference* ao atributo de uma tag, uma do padrão KMIP ou uma com a tag de um fabricante"
 
 #: docs/c/shortcuts.md
 msgid "the tag is not a tag (null)"
-msgstr ""
+msgstr "a tag não é uma tag (null)"
 
 #: docs/c/shortcuts.md
 msgid "the `KMIP_OBJECT_TYPE_*` of an object item"
-msgstr ""
+msgstr "o `KMIP_OBJECT_TYPE_*` de um item objeto"
 
 #: docs/c/shortcuts.md
 msgid "0 for anything else"
-msgstr ""
+msgstr "0 para qualquer outra coisa"
 
 #: docs/c/shortcuts.md
 msgid "the tag of the attribute a link of a type is in a version: `KMIP_TAG_LINK` in 2.x, the attribute of its kind in 3.0"
-msgstr ""
+msgstr "a tag do atributo em que está um link de um tipo em uma versão: `KMIP_TAG_LINK` em 2.x, o atributo de seu tipo em 3.0"
 
 #: docs/c/shortcuts.md
 msgid "the type has no attribute in 3.0, or the version is not known (0)"
-msgstr ""
+msgstr "o tipo não tem atributo em 3.0, ou a versão não é conhecida (0)"
 
 #: docs/c/shortcuts.md
 msgid "the attribute of a link for a version"
-msgstr ""
+msgstr "o atributo de um link para uma versão"
 
 #: docs/c/shortcuts.md
 msgid "as above (null)"
-msgstr ""
+msgstr "como acima (null)"
 
 #: docs/c/shortcuts.md
 msgid "the *Link Type* and the linked object of a link attribute, in either form"
-msgstr ""
+msgstr "o *Link Type* e o objeto ligado de um atributo de link, em qualquer das duas formas"
 
 #: docs/c/shortcuts.md
 msgid "the item is not a link (0, null); the identifier has a zero byte (null)"
-msgstr ""
+msgstr "o item não é um link (0, null); o identificador tem um byte zero (null)"
 
 #: docs/c/shortcuts.md
 msgid "The header documents each."
-msgstr ""
+msgstr "O header documenta cada uma."
 
 #: docs/c/shortcuts.md
 msgid "Retiring an object: `kmip_retire`"
-msgstr ""
+msgstr "Aposentar um objeto: `kmip_retire`"
 
 #: docs/c/shortcuts.md
 msgid "Rust's `client.retire(id, reason)` is `kmip_retire`: not a shortcut of one request but a convenience over three standard operations. It reads the object's *State* (*Get Attributes*), revokes it only if it is Active (*Revoke*, with the reason; in KMIP 3.0, where *Revoke* always makes the object Compromised, *Deactivate* unless the reason is a compromise), and destroys it (*Destroy*), whose response it fills; a `state` other than 0 (`KMIP_STATE_*`) saves the *Get Attributes*. [The life of a key](1) shows it, and [shortcuts.md](2) says why it exists."
-msgstr ""
+msgstr "O `client.retire(id, reason)` de Rust é `kmip_retire`: não um atalho de uma requisição mas uma conveniência sobre três operações do padrão KMIP. Lê o *State* do objeto (*Get Attributes*), revoga-o só se está Active (*Revoke*, com o motivo; no KMIP 3.0, onde *Revoke* sempre torna o objeto Compromised, *Deactivate* a menos que o motivo seja um comprometimento), e o destrói (*Destroy*), cuja resposta preenche; um `state` diferente de 0 (`KMIP_STATE_*`) poupa o *Get Attributes*. [O ciclo de vida de uma chave](1) o mostra, e [shortcuts.md](2) diz por que ele existe."
 
 #: docs/c/shortcuts.md
 msgid "Through an asynchronous pool, `kmip_async_retire(pool, &(kmip_id){.text = key}, reason, 0, completion, user, &error)` returns once it has read its arguments (the reason can be freed then); the pool sends the requests one after the other on one of its connections, and calls `completion` with a `const kmip_destroy_response *` when *Destroy* is answered, or with the error of the first request that failed. Retire has no request of its own, so it cannot be added to a batch ([where retire is](1))."
-msgstr ""
+msgstr "Por um pool assíncrono, `kmip_async_retire(pool, &(kmip_id){.text = key}, reason, 0, completion, user, &error)` retorna uma vez que leu seus argumentos (o motivo já pode então ser liberado); o pool envia as requisições uma depois da outra em uma de suas conexões, e chama `completion` com um `const kmip_destroy_response *` quando se responde a *Destroy*, ou com o erro da primeira requisição que falhou. Aposentar não tem uma requisição própria, portanto não pode ser acrescentado a um lote ([onde está retire](1))."
 
 #: docs/c/shortcuts.md
 msgid "Rust starts a batch from the client, `client.batch()`, and C does the same, `kmip_batch_new(client)`, as the other languages do ([the table of every language](1))."
-msgstr ""
+msgstr "Rust começa um lote a partir do cliente, `client.batch()`, e C faz o mesmo, `kmip_batch_new(client)`, como as outras linguagens ([a tabela de todas as linguagens](1))."
 
 #: docs/c/shortcuts.md
 msgid "The functions are tested, with the request each fills compared with the one written field by field, in `crates/kmipkit-ffi/tests/c/abi.c` (`test_shortcuts`); `test_shortcuts_round_trip` sends what they fill to the test server: a key registered with `kmip_register_request_set_object`, found by name, activated, used to encrypt and decrypt, given an attribute and deleted by the reference of `kmip_item_attribute_reference`, revoked, and destroyed with `kmip_retire`. *Create* with `kmip_create_request_set_aes_key` is what the quickstart sends to the test server in the same tests. *Set Attribute* and *Modify Attribute*, which are request fields only, are not sent to it from C."
-msgstr ""
+msgstr "As funções são testadas, com a requisição que cada uma preenche comparada com a escrita campo a campo, em `crates/kmipkit-ffi/tests/c/abi.c` (`test_shortcuts`); `test_shortcuts_round_trip` envia ao servidor de testes o que elas preenchem: uma chave registrada com `kmip_register_request_set_object`, encontrada pelo nome, ativada, usada para criptografar e descriptografar, a que se dá um atributo que é apagado pela referência de `kmip_item_attribute_reference`, revogada, e destruída com `kmip_retire`. *Create* com `kmip_create_request_set_aes_key` é o que o início rápido envia ao servidor de testes nos mesmos testes. *Set Attribute* e *Modify Attribute*, que são só campos da requisição, não lhe são enviados a partir de C."
 
 #: docs/c/keys.md
 msgid "Part of the [C guide](1). The tasks a program has with the objects a KMIP server keeps: making them, finding them, changing their state, reading and changing their attributes, and getting them in and out."
-msgstr ""
+msgstr "Parte do [guia de C](1). As tarefas que um programa tem com os objetos que um servidor KMIP guarda: criá-los, encontrá-los, mudar seu estado, ler e mudar seus atributos, e fazê-los entrar e sair."
 
 #: docs/c/keys.md
 msgid "In the fragments, `client` is a connection, `error` a `kmip_error *` that starts null, and `key`, `id`, `public_key` and `wrapping_key` identifiers (`const char *`). Each fragment frees what it makes; how that works is in [memory](1). The programs they come from are in [`crates/kmipkit-ffi/examples`](2) and run against any KMIP server."
-msgstr ""
+msgstr "Nos fragmentos, `client` é uma conexão, `error` um `kmip_error *` que começa null, e `key`, `id`, `public_key` e `wrapping_key` são identificadores (`const char *`). Cada fragmento libera o que cria; como isso funciona está em [memória](1). Os programas de que vêm estão em [`crates/kmipkit-ffi/examples`](2) e são executados contra qualquer servidor KMIP."
 
 #: docs/c/keys.md
 msgid "The test server of the repository answers *Create* (of symmetric keys), *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Re-key*, *Re-key Key Pair*, and *Add*, *Set*, *Modify* and *Delete Attribute* ([what it does](1)). The C tests (`tests/c/abi.c`) run *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Destroy*, and *Add* and *Delete Attribute* against it. Of the rules of the states it checks only that *Encrypt* and *Decrypt* need an Active key, and it has no *Create Key Pair*, *Certify* or wrapping. The programs this page comes from were run against a real server ([which, and when](2)); every fragment here is compiled by the tests."
-msgstr ""
+msgstr "O servidor de testes do repositório responde a *Create* (de chaves simétricas), *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Re-key*, *Re-key Key Pair*, e *Add*, *Set*, *Modify* e *Delete Attribute* ([o que ele faz](1)). Os testes de C (`tests/c/abi.c`) executam contra ele *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Destroy*, e *Add* e *Delete Attribute*. Das regras dos estados ele só verifica que *Encrypt* e *Decrypt* precisam de uma chave Active, e não tem *Create Key Pair*, *Certify* nem empacotamento. Os programas de que esta página vem foram executados contra um servidor real ([qual, e quando](2)); todos os fragmentos daqui são compilados pelos testes."
 
 #: docs/c/keys.md
 msgid "The whole program is [`key_lifecycle.c`](1)."
-msgstr ""
+msgstr "O programa inteiro é [`key_lifecycle.c`](1)."
 
 #: docs/c/keys.md
 msgid "**Create.** The server makes the key; it never has to leave it. The usage mask says what the key may do, and the server refuses the rest. `kmip_create_request_set_aes_key` fills the request as Rust's `client.create_aes_key(256)` does: a *Symmetric Key*, with *Cryptographic Algorithm* AES and *Cryptographic Length* 256 first in the list of attributes, to which the program adds the rest ([shortcuts](1))."
-msgstr ""
+msgstr "**Criar.** O servidor cria a chave; ela nunca tem que sair dele. A máscara de uso diz o que a chave pode fazer, e o servidor recusa o resto. `kmip_create_request_set_aes_key` preenche a requisição como faz o `client.create_aes_key(256)` de Rust: uma *Symmetric Key*, com *Cryptographic Algorithm* AES e *Cryptographic Length* 256 primeiro na lista de atributos, a que o programa acrescenta o resto ([atalhos](1))."
 
 #: docs/c/keys.md
 msgid "Written field by field, the same request is:"
-msgstr ""
+msgstr "Escrita campo a campo, a mesma requisição é:"
 
 #: docs/c/keys.md
 msgid "That form reaches every attribute and every field; the shortcut only saves the lines every key needs."
-msgstr ""
+msgstr "Essa forma alcança todos os atributos e todos os campos; o atalho só poupa as linhas de que toda chave precisa."
 
 #: docs/c/keys.md
 msgid "**Activate.** A new key is *Pre-Active*; from *Active* on it can be used."
-msgstr ""
+msgstr "**Ativar.** Uma chave nova está *Pre-Active*; a partir de *Active* pode ser usada."
 
 #: docs/c/keys.md
 msgid "**Rotate.** *Re-key* makes a new key with the same attributes that replaces this one. The server links the two, so the old one can still decrypt old data."
-msgstr ""
+msgstr "**Rotacionar.** *Re-key* cria uma chave nova com os mesmos atributos que substitui esta. O servidor liga as duas, portanto a antiga ainda pode descriptografar os dados antigos."
 
 #: docs/c/keys.md
 msgid "Cosmian KMS 5.30.0 then refuses a *Get* of the old key, Deactivated by the Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity; *Export* (`kmip_export`) gives the key ([D17](1))."
-msgstr ""
+msgstr "O Cosmian KMS 5.30.0 recusa então um *Get* da chave antiga, que o Re-key deixou Deactivated: *Permission Denied*, `DENIED`. É a política do servidor, não a identidade do cliente; *Export* (`kmip_export`) dá a chave ([D17](1))."
 
 #: docs/c/keys.md
 msgid "**Retire.** KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57). So an Active key is revoked first, and revoking says why. The library does not check the state; the server does, and a server may not enforce the rule. Cosmian KMS 5.30.0:"
-msgstr ""
+msgstr "**Aposentar.** O KMIP só destrói um objeto no estado Pre-Active ou Deactivated (KMIP 2.1 §6.1.15), e um Compromised passa a Destroyed Compromised (o modelo de estados, §4.57). Portanto uma chave Active é revogada antes, e revogar diz por quê. A biblioteca não verifica o estado; o servidor sim, e um servidor pode não aplicar a regra. O Cosmian KMS 5.30.0:"
 
 #: docs/c/keys.md
 msgid "The *Revocation Reason* is an [item](1) that `kmip_item_revocation_reason` makes from its code and message ([structures from named fields](2))."
-msgstr ""
+msgstr "O *Revocation Reason* é um [item](1) que `kmip_item_revocation_reason` cria a partir de seu código e sua mensagem ([estruturas a partir de campos com nome](2))."
 
 #: docs/c/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`kmip_deactivate`), which 2.0 and 2.1 do not have. `kmip_retire` sends the one that is due in the version of the connection."
@@ -3295,241 +3295,239 @@ msgstr "**No KMIP 3.0, *Revoke* sempre deixa o objeto Compromised**, seja qual f
 
 #: docs/c/keys.md
 msgid "`kmip_retire` does the right thing for each state: it reads the object's *State* (*Get Attributes*), revokes the object only if it is Active, and then destroys it. It is a convenience of this library over those standard operations, not an operation of KMIP: three requests, each in a message of its own (two if `state` gives the state the program knows, `KMIP_STATE_*`; 0 reads it). The first that fails ends the call with its error. Rust's `client.retire(id, reason)`."
-msgstr ""
+msgstr "`kmip_retire` faz o correto para cada estado: lê o *State* do objeto (*Get Attributes*), revoga o objeto só se está Active, e depois o destrói. É uma conveniência desta biblioteca sobre essas operações do padrão KMIP, não uma operação do KMIP: três requisições, cada uma em uma mensagem própria (duas se `state` dá o estado que o programa conhece, `KMIP_STATE_*`; 0 o lê). A primeira que falha termina a chamada com seu erro. O `client.retire(id, reason)` de Rust."
 
 #: docs/c/keys.md
 msgid "The same with the two operations it is made of, for a key known to be Active:"
-msgstr ""
+msgstr "O mesmo com as duas operações de que se compõe, para uma chave que se sabe que está Active:"
 
 #: docs/c/keys.md
 msgid "With `KMIP_REVOCATION_REASON_CODE_KEY_COMPROMISE` the key becomes *Compromised* instead of *Deactivated*, and `compromise_occurrence_date` of the request says since when."
-msgstr ""
+msgstr "Com `KMIP_REVOCATION_REASON_CODE_KEY_COMPROMISE` a chave passa a *Compromised* em vez de *Deactivated*, e `compromise_occurrence_date` da requisição diz desde quando."
 
 #: docs/c/keys.md
 msgid "A key pair is two objects. Each gets its own usage mask; what both share goes in the common attributes. `kmip_create_key_pair_request_set_algorithm` puts the algorithm and the length in the common attributes, as Rust's `client.create_key_pair(algorithm, length)` does. The whole program is [`sign.c`](1)."
-msgstr ""
+msgstr "Um par de chaves são dois objetos. Cada um recebe sua própria máscara de uso; o que os dois compartilham vai nos atributos comuns. `kmip_create_key_pair_request_set_algorithm` põe o algoritmo e o comprimento nos atributos comuns, como faz o `client.create_key_pair(algorithm, length)` de Rust. O programa inteiro é [`sign.c`](1)."
 
 #: docs/c/keys.md
 msgid "Other kinds of key are the same functions with other arguments. An elliptic curve pair names its curve in *Cryptographic Domain Parameters*, an attribute of both keys; a symmetric key of another algorithm is `kmip_create_request_set_symmetric_key` (Rust's `create_symmetric_key(algorithm, length)`):"
-msgstr ""
+msgstr "Outros tipos de chave são as mesmas funções com outros argumentos. Um par de curva elíptica nomeia sua curva em *Cryptographic Domain Parameters*, um atributo das duas chaves; uma chave simétrica de outro algoritmo é `kmip_create_request_set_symmetric_key` (o `create_symmetric_key(algorithm, length)` de Rust):"
 
 #: docs/c/keys.md
 msgid "Anything else is `object_type` of a `kmip_create_request` and every attribute by its tag (`kmip_attributes_add_*`), as in the request written field by field above. *Re-key Key Pair*, *Derive Key*, *Create Split Key* and *Join Split Key* have the same shape ([the other operations](1))."
-msgstr ""
+msgstr "Qualquer outra coisa é o `object_type` de uma `kmip_create_request` e cada atributo por sua tag (`kmip_attributes_add_*`), como na requisição escrita campo a campo acima. *Re-key Key Pair*, *Derive Key*, *Create Split Key* e *Join Split Key* têm a mesma forma ([as outras operações](1))."
 
 #: docs/c/keys.md
 msgid "How a list of attributes is built and read is in [how KMIP looks in C](1). These are the operations that use them."
-msgstr ""
+msgstr "Como se monta e se lê uma lista de atributos está em [que aspecto tem o KMIP em C](1). Estas são as operações que os usam."
 
 #: docs/c/keys.md
 msgid "**Read.** Ask for the attributes wanted, by tag; without any, the server returns all of them. An *Attribute Reference* is an item: an Enumeration whose value is the tag of the attribute, which `kmip_item_attribute_reference` makes (Rust's `.attribute(Tag::State)`)."
-msgstr ""
+msgstr "**Ler.** Peça os atributos que quiser, por tag; sem nenhum, o servidor retorna todos. Uma *Attribute Reference* é um item: uma Enumeration cujo valor é a tag do atributo, que `kmip_item_attribute_reference` cria (o `.attribute(Tag::State)` de Rust)."
 
 #: docs/c/keys.md
 msgid "`kmip_get_attribute_list` returns only which attributes the object has, as *Attribute References*."
-msgstr ""
+msgstr "`kmip_get_attribute_list` só retorna quais atributos o objeto tem, como *Attribute References*."
 
 #: docs/c/keys.md
 msgid "**Links.** A link to another object is a *Link* attribute in KMIP 2.0 and 2.1, with a *Link Type*; KMIP 3.0 has an attribute for each kind of link instead (*Replacement Object Link*...). `kmip_link_tag(link_type, version)` is the tag the link is in a version: what to ask for and to look for. `kmip_item_link` makes the attribute of a link for a version, and `kmip_item_link_type` and `kmip_item_copy_linked_object` read one in either form:"
-msgstr ""
+msgstr "**Links.** Um link para outro objeto é um atributo *Link* no KMIP 2.0 e 2.1, com um *Link Type*; o KMIP 3.0 tem em vez disso um atributo para cada tipo de link (*Replacement Object Link*...). `kmip_link_tag(link_type, version)` é a tag em que o link está em uma versão: o que pedir e o que procurar. `kmip_item_link` cria o atributo de um link para uma versão, e `kmip_item_link_type` e `kmip_item_copy_linked_object` leem um em qualquer das duas formas:"
 
 #: docs/c/keys.md
 msgid "To add a link, `kmip_attributes_add_item(attributes, kmip_item_link(type, id, version))`."
-msgstr ""
+msgstr "Para acrescentar um link, `kmip_attributes_add_item(attributes, kmip_item_link(type, id, version))`."
 
 #: docs/c/keys.md
 msgid "**Change.** Each of these takes the attribute as one item:"
-msgstr ""
+msgstr "**Mudar.** Cada uma destas recebe o atributo como um item:"
 
 #: docs/c/keys.md
 msgid "*Add Attribute*: one more value"
-msgstr ""
+msgstr "*Add Attribute*: mais um valor"
 
 #: docs/c/keys.md
 msgid "*Set Attribute*: the one value of an attribute, whether or not it had one"
-msgstr ""
+msgstr "*Set Attribute*: o único valor de um atributo, tivesse ele um ou não"
 
 #: docs/c/keys.md
 msgid "*Modify Attribute*: change one value of an attribute that has several"
-msgstr ""
+msgstr "*Modify Attribute*: mudar um valor de um atributo que tem vários"
 
 #: docs/c/keys.md
 msgid "`current_attribute` (which value), `new_attribute`"
-msgstr ""
+msgstr "`current_attribute` (qual valor), `new_attribute`"
 
 #: docs/c/keys.md
 msgid "`current_attribute` (that value), or `attribute_reference` (every value)"
-msgstr ""
+msgstr "`current_attribute` (esse valor), ou `attribute_reference` (todos os valores)"
 
 #: docs/c/keys.md
 msgid "*Adjust Attribute*: change a number or a mask relative to what it is"
-msgstr ""
+msgstr "*Adjust Attribute*: mudar um número ou uma máscara em relação ao que é"
 
 #: docs/c/keys.md
 msgid "See the header"
-msgstr ""
+msgstr "Veja o header"
 
 #: docs/c/keys.md
 msgid "A *Name* is not a plain text: `kmip_item_name(\"payments-old\")` makes the item, a structure of `KMIP_TAG_NAME_VALUE` and `KMIP_TAG_NAME_TYPE` in KMIP 2.x and a Text String in 3.0, sent in the form of the connection's version. A *Rotate Name* has the same two forms: an item of either one is sent in the form of the connection's version (from 1.4.0 on; before, it had to be written in that form). *Delete Attribute* of every value of an attribute takes `kmip_item_attribute_reference(tag)` as its `attribute_reference`."
-msgstr ""
+msgstr "Um *Name* não é um simples texto: `kmip_item_name(\"payments-old\")` cria o item, uma estrutura de `KMIP_TAG_NAME_VALUE` e `KMIP_TAG_NAME_TYPE` no KMIP 2.x e um Text String em 3.0, enviado na forma da versão da conexão. Um *Rotate Name* tem as mesmas duas formas: um item de qualquer uma é enviado na forma da versão da conexão (a partir da 1.4.0; antes, tinha que estar escrito nessa forma). O *Delete Attribute* de todos os valores de um atributo recebe `kmip_item_attribute_reference(tag)` como seu `attribute_reference`."
 
 #: docs/c/keys.md
 msgid "A program usually keeps the name of a key, not the identifier the server chose. *Locate* takes the attributes the objects wanted have, and returns their identifiers."
-msgstr ""
+msgstr "Um programa costuma guardar o nome de uma chave, não o identificador que o servidor escolheu. *Locate* recebe os atributos que têm os objetos que se procuram, e retorna seus identificadores."
 
 #: docs/c/keys.md
 msgid "No object found is not an error: the list is empty. `maximum_items` and `offset_items` page through many results ([an optional number is a pointer](1))."
-msgstr ""
+msgstr "Não encontrar nenhum objeto não é um erro: a lista está vazia. `maximum_items` e `offset_items` percorrem muitos resultados por páginas ([um número opcional é um ponteiro](1))."
 
 #: docs/c/keys.md
 msgid "The whole program for this section is [`wrap_export.c`](1)."
-msgstr ""
+msgstr "O programa inteiro desta seção é [`wrap_export.c`](1)."
 
 #: docs/c/keys.md
-#, fuzzy
-#| msgid "**Out, in the clear.** *Get* returns the object. A server lets a key out only if it is extractable and not sensitive; many keys should be neither."
 msgid "**Out, in the clear.** *Get* returns the object as an item: a *Symmetric Key* with a *Key Block* inside. `kmip_object_key_bytes` gives the bytes of the key in any format whose *Key Material* is bytes (Raw, PKCS #8, X.509, PKCS #1...), the one the server sent. A server lets a key out like this only if it is extractable and not sensitive; many keys should never be let out."
-msgstr "**Para fora, em claro.** *Get* retorna o objeto. Um servidor só deixa uma chave sair se ela for extraível e não for sensível; muitas chaves não deveriam ser nem uma coisa nem outra."
+msgstr "**Para fora, em claro.** *Get* retorna o objeto como um item: uma *Symmetric Key* com um *Key Block* dentro. `kmip_object_key_bytes` dá os bytes da chave em qualquer formato cujo *Key Material* seja bytes (Raw, PKCS #8, X.509, PKCS #1...), aquele que o servidor enviou. Um servidor só deixa uma chave sair assim se ela é extraível e não é sensível; muitas chaves nunca deveriam sair."
 
 #: docs/c/keys.md
 msgid "`key_format_type` of the request asks for a format (`KMIP_KEY_FORMAT_TYPE_RAW`, `KMIP_KEY_FORMAT_TYPE_PKCS_8`...). `kmip_export` takes the same fields and also returns the attributes of the object."
-msgstr ""
+msgstr "`key_format_type` da requisição pede um formato (`KMIP_KEY_FORMAT_TYPE_RAW`, `KMIP_KEY_FORMAT_TYPE_PKCS_8`...). `kmip_export` recebe os mesmos campos e também retorna os atributos do objeto."
 
 #: docs/c/keys.md
 msgid "**Out, wrapped.** The key leaves the server encrypted with another key of the server. How is said in a *Key Wrapping Specification*, built as an item:"
-msgstr ""
+msgstr "**Para fora, empacotada.** A chave sai do servidor criptografada com outra chave do servidor. Como, se diz em uma *Key Wrapping Specification*, montada como um item:"
 
 #: docs/c/keys.md
 msgid "`kmip_object_key_bytes` fails, with `KMIP_STATUS_INVALID_ARGUMENT`, on an object that has no key in bytes, and its message says why and its hint what to read instead: a wrapped key (its bytes are not the key), a key in a transparent format (its *Key Material* is a structure of fields: ask *Get* for Raw or PKCS #8), and a Certificate, a Certificate Request or an Opaque Object, which hold no key: their bytes are their *Certificate Value*, *Certificate Request Value* or *Opaque Data Value* (`kmip_item_get_bytes(kmip_item_child(object, KMIP_TAG_CERTIFICATE_VALUE))`)."
-msgstr ""
+msgstr "`kmip_object_key_bytes` falha, com `KMIP_STATUS_INVALID_ARGUMENT`, com um objeto que não tem uma chave em bytes, e sua mensagem diz por quê e sua dica o que ler em vez disso: uma chave empacotada (seus bytes não são a chave), uma chave em um formato transparente (seu *Key Material* é uma estrutura de campos: peça a *Get* Raw ou PKCS #8), e um Certificate, um Certificate Request ou um Opaque Object, que não contêm nenhuma chave: seus bytes são seu *Certificate Value*, *Certificate Request Value* ou *Opaque Data Value* (`kmip_item_get_bytes(kmip_item_child(object, KMIP_TAG_CERTIFICATE_VALUE))`)."
 
 #: docs/c/keys.md
 msgid "**In.** *Register* stores an object the program has. The object is an item, built the way *Get* returns it: a *Key Block* around the bytes, and the object around the block ([structures from named fields](1); `kmip_item_private_key`, `kmip_item_public_key`, `kmip_item_secret_data` and `kmip_item_certificate` make the other objects):"
-msgstr ""
+msgstr "**Para dentro.** *Register* guarda um objeto que o programa tem. O objeto é um item, montado como *Get* o retorna: um *Key Block* em volta dos bytes, e o objeto em volta do bloco ([estruturas a partir de campos com nome](1); `kmip_item_private_key`, `kmip_item_public_key`, `kmip_item_secret_data` e `kmip_item_certificate` criam os outros objetos):"
 
 #: docs/c/keys.md
 msgid "`kmip_import` is its counterpart for an object that keeps the identifier and attributes it had in another server."
-msgstr ""
+msgstr "`kmip_import` é seu equivalente para um objeto que mantém o identificador e os atributos que tinha em outro servidor."
 
 #: docs/c/keys.md
 msgid "If the secret cannot be read the function gives null, and the program should end there: do not go on with an empty password. `config_secret_free` clears the text before it frees it: call it as soon as the program has used the secret. For a new value, restart the program. [`config_secret.c`](1) uses it."
-msgstr ""
+msgstr "Se o segredo não pode ser lido a função dá null, e o programa deveria terminar ali: não continue com uma senha vazia. `config_secret_free` limpa o texto antes de liberá-lo: chame-a assim que o programa tiver usado o segredo. Para um valor novo, reinicie o programa. [`config_secret.c`](1) a usa."
 
 #: docs/c/keys.md
 msgid "The whole program is [`certificate.c`](1). *Certify* has the server issue an X.509 certificate for a public key it holds. The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why that key was made with *Certificate Sign*."
-msgstr ""
+msgstr "O programa inteiro é [`certificate.c`](1). *Certify* faz o servidor emitir um certificado X.509 para uma chave pública que ele guarda. A requisição não nomeia nenhuma autoridade, e o KMIP deixa então ao servidor qual assina. O Cosmian KMS 5.30.0 assina com a chave privada do mesmo par (autoassinado), e é por isso que essa chave foi criada com *Certificate Sign*."
 
 #: docs/c/keys.md
 msgid "How the subject is said changed between KMIP versions, and servers differ: Cosmian KMS 5.30.0 reads it only from a structure of its own, which the example sends when told the server is that product ([vendors](1))."
-msgstr ""
+msgstr "Como se diz o sujeito mudou entre as versões do KMIP, e os servidores diferem: o Cosmian KMS 5.30.0 só o lê de uma estrutura própria, que o exemplo envia quando se lhe diz que o servidor é esse produto ([fabricantes](1))."
 
 #: docs/c/keys.md
 msgid "A certificate the program already has is stored with *Register*: the object is `kmip_item_certificate(KMIP_CERTIFICATE_TYPE_X_509, der, len)`, and `kmip_register_request_set_object` sets `object_type` to `KMIP_OBJECT_TYPE_CERTIFICATE` from it."
-msgstr ""
+msgstr "Um certificado que o programa já tem é guardado com *Register*: o objeto é `kmip_item_certificate(KMIP_CERTIFICATE_TYPE_X_509, der, len)`, e `kmip_register_request_set_object` define a partir dele `object_type` como `KMIP_OBJECT_TYPE_CERTIFICATE`."
 
 #: docs/c/keys.md
 msgid "The other operations on objects"
-msgstr ""
+msgstr "As outras operações sobre objetos"
 
 #: docs/c/keys.md
 msgid "Each is a function with its two structures, used the same way; the [list of operations](1) has them all, and the header says what each field is."
-msgstr ""
+msgstr "Cada uma é uma função com suas duas estruturas, usada do mesmo modo; a [lista de operações](1) tem todas, e o header diz o que é cada campo."
 
 #: docs/c/keys.md
 msgid "Make a key from another key or a secret"
-msgstr ""
+msgstr "Criar uma chave a partir de outra chave ou de um segredo"
 
 #: docs/c/keys.md
 msgid "Replace a key pair, or a certificate"
-msgstr ""
+msgstr "Substituir um par de chaves, ou um certificado"
 
 #: docs/c/keys.md
 msgid "Split a key into parts, and join them"
-msgstr ""
+msgstr "Dividir uma chave em partes, e juntá-las"
 
 #: docs/c/keys.md
 msgid "Move an object to and from the server's archive"
-msgstr ""
+msgstr "Mover um objeto para o arquivo morto do servidor e de volta"
 
 #: docs/c/keys.md
 msgid "Ask whether an object may be used, or for how long"
-msgstr ""
+msgstr "Perguntar se um objeto pode ser usado, ou por quanto tempo"
 
 #: docs/c/keys.md
 msgid "Validate a chain of certificates"
-msgstr ""
+msgstr "Validar uma cadeia de certificados"
 
 #: docs/c/keys.md
 msgid "*Deactivate* and *Obliterate*, which KMIP 3.0 adds"
-msgstr ""
+msgstr "*Deactivate* e *Obliterate*, que o KMIP 3.0 acrescenta"
 
 #: docs/c/cryptography.md
 msgid "Part of the [C guide](1). The program sends data and gets the result back; the key never leaves the server."
-msgstr ""
+msgstr "Parte do [guia de C](1). O programa envia dados e recebe o resultado de volta; a chave nunca sai do servidor."
 
 #: docs/c/cryptography.md
 msgid "Every operation on this page is a request to the server: the library only sends it and reads the answer. To encrypt in the program with a key that the server protects, see [envelope encryption](1). Which algorithms and modes exist is the server's to say ([what the server supports](2))."
-msgstr ""
+msgstr "Cada operação desta página é uma requisição ao servidor: a biblioteca só a envia e lê a resposta. Para criptografar no programa com uma chave que o servidor protege, veja a [criptografia de envelope](1). Quais algoritmos e modos existem cabe ao servidor dizer ([o que o servidor oferece](2))."
 
 #: docs/c/cryptography.md
 msgid "In the fragments, `client` is a connection, `error` a `kmip_error *` that starts null, and `key`, `private_key` and `public_key` identifiers of objects that are active ([the life of a key](1)). Every fragment is compiled by the tests; the programs they come from were run against a real server ([which, and when](2)). The test server of the repository is no stand-in here: its *Encrypt* and *Decrypt* are the same XOR of the data with the key's bytes, which ignores the *Cryptographic Parameters* and returns no IV or tag (enough for the tests to see a round trip), and it has none of the other operations of this page ([what it does](3))."
-msgstr ""
+msgstr "Nos fragmentos, `client` é uma conexão, `error` um `kmip_error *` que começa null, e `key`, `private_key` e `public_key` são identificadores de objetos que estão ativos ([o ciclo de vida de uma chave](1)). Todos os fragmentos são compilados pelos testes; os programas de que vêm foram executados contra um servidor real ([qual, e quando](2)). O servidor de testes do repositório não serve aqui de substituto: seus *Encrypt* e *Decrypt* são o mesmo XOR dos dados com os bytes da chave, que ignora os *Cryptographic Parameters* e não retorna nem IV nem tag (o suficiente para que os testes vejam uma ida e volta), e ele não tem nenhuma das outras operações desta página ([o que ele faz](3))."
 
 #: docs/c/cryptography.md
 msgid "The whole program is [`encrypt.c`](1). How to encrypt is said in *Cryptographic Parameters*, an [item](2) that `kmip_item_cryptographic_parameters` makes from named fields ([structures from named fields](3)); without it, the server uses what the key's own attributes say."
-msgstr ""
+msgstr "O programa inteiro é [`encrypt.c`](1). Como criptografar se diz em *Cryptographic Parameters*, um [item](2) que `kmip_item_cryptographic_parameters` cria a partir de campos com nome ([estruturas a partir de campos com nome](3)); sem ele, o servidor usa o que dizem os atributos da própria chave."
 
 #: docs/c/cryptography.md
 msgid "The data of a request"
-msgstr ""
+msgstr "Os dados de uma requisição"
 
 #: docs/c/cryptography.md
 msgid "A `kmip_data`: a pointer and a length. The request only points to it ([data](1))."
-msgstr ""
+msgstr "Um `kmip_data`: um ponteiro e um comprimento. A requisição só aponta para eles ([dados](1))."
 
 #: docs/c/cryptography.md
 msgid "The data of a response"
-msgstr ""
+msgstr "Os dados de uma resposta"
 
 #: docs/c/cryptography.md
 msgid "A `kmip_bytes` that points into the response. A response's bytes can be given to the next request as they are, as above, while the response lives."
-msgstr ""
+msgstr "Um `kmip_bytes` que aponta para dentro da resposta. Os bytes de uma resposta podem ser dados à próxima requisição como estão, como acima, enquanto a resposta vive."
 
 #: docs/c/cryptography.md
 msgid "A field the server did not return"
-msgstr ""
+msgstr "Um campo que o servidor não retornou"
 
 #: docs/c/cryptography.md
 msgid "Its `.data` is null: check before using an IV or a tag."
-msgstr ""
+msgstr "Seu `.data` é null: verifique antes de usar um IV ou uma tag."
 
 #: docs/c/cryptography.md
 msgid "The IV"
-msgstr ""
+msgstr "O IV"
 
 #: docs/c/cryptography.md
 msgid "`random_iv` asks the server to make it, and the response has it. Without that, and without `iv_counter_nonce` in the request, some servers choose one and others refuse (Utimaco ESKM 8.54.9 does)."
-msgstr ""
+msgstr "`random_iv` pede ao servidor que o crie, e a resposta o tem. Sem isso, e sem `iv_counter_nonce` na requisição, alguns servidores escolhem um e outros recusam (o Utimaco ESKM 8.54.9 faz isso)."
 
 #: docs/c/cryptography.md
 msgid "Decrypting with other additional data, or a changed ciphertext"
-msgstr ""
+msgstr "Descriptografar com outros dados adicionais, ou um texto cifrado alterado"
 
 #: docs/c/cryptography.md
 msgid "The server refuses: `KMIP_STATUS_SERVER`. It is how tampering shows."
-msgstr ""
+msgstr "O servidor recusa: `KMIP_STATUS_SERVER`. É assim que uma adulteração aparece."
 
 #: docs/c/cryptography.md
 msgid "Needs `KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT` and `_DECRYPT` in its usage mask, and to be active."
-msgstr ""
+msgstr "Precisa de `KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT` e `_DECRYPT` em sua máscara de uso, e de estar ativa."
 
 #: docs/c/cryptography.md
 msgid "Both the plaintext and the ciphertext of a response are erased when the response is freed: the library cannot tell which of the two a *Data* field holds."
-msgstr ""
+msgstr "O texto em claro e também o texto cifrado de uma resposta são apagados quando a resposta é liberada: a biblioteca não consegue saber qual dos dois um campo *Data* contém."
 
 #: docs/c/cryptography.md
 msgid "The whole program is [`sign.c`](1)."
-msgstr ""
+msgstr "O programa inteiro é [`sign.c`](1)."
 
 #: docs/c/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. A `kmip_signing_key` says them by itself ([keys of the platform](1))."
@@ -3537,479 +3535,479 @@ msgstr "Diga a máscara, seu hash e o salt, e não só o padding: o KMIP tem out
 
 #: docs/c/cryptography.md
 msgid "A signature that does not match is **not an error**: the call succeeds and `validity_indicator` is `KMIP_VALIDITY_INDICATOR_INVALID`. Check it. The private key needs `KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN` and the public key `KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY` ([a key pair](1)). The public key can also be fetched with `kmip_get` and used locally."
-msgstr ""
+msgstr "Uma assinatura que não corresponde **não é um erro**: a chamada tem sucesso e `validity_indicator` é `KMIP_VALIDITY_INDICATOR_INVALID`. Verifique-o. A chave privada precisa de `KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN` e a pública de `KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY` ([um par de chaves](1)). A chave pública também pode ser obtida com `kmip_get` e usada localmente."
 
 #: docs/c/cryptography.md
 msgid "`kmip_rng_seed` gives the server's generator more to work with. KMIP 3.0 adds key encapsulation: `kmip_encapsulate` and `kmip_decapsulate`."
-msgstr ""
+msgstr "`kmip_rng_seed` dá ao gerador do servidor mais com que trabalhar. O KMIP 3.0 acrescenta o encapsulamento de chaves: `kmip_encapsulate` e `kmip_decapsulate`."
 
 #: docs/c/cryptography.md
 msgid "Data that does not fit in one message, or that arrives in parts, is sent in several requests that the server joins. The first says so; each answer carries a *Correlation Value* that the next request gives back. The two indicators are optional Booleans, so they are pointers ([the fields](1)):"
-msgstr ""
+msgstr "Dados que não cabem em uma mensagem, ou que chegam em partes, são enviados em várias requisições que o servidor junta. A primeira o diz; cada resposta leva um *Correlation Value* que a próxima requisição devolve. Os dois indicadores são Booleans opcionais, portanto são ponteiros ([os campos](1)):"
 
 #: docs/c/cryptography.md
 msgid "**Keep the IV and the tag too**, if the mode has them, as AES-GCM does: without them the data cannot be decrypted. An IV that the server chose comes in the `iv_counter_nonce` of an answer, and the tag in the `authenticated_encryption_tag` of the last one. The whole loop, with both, is in [Encrypt](1)."
-msgstr ""
+msgstr "**Guarde também o IV e a tag**, se o modo os tem, como tem AES-GCM: sem eles os dados não podem ser descriptografados. Um IV que o servidor escolheu vem no `iv_counter_nonce` de uma resposta, e a tag no `authenticated_encryption_tag` da última. O laço inteiro, com os dois, está em [Criptografar](1)."
 
 #: docs/c/cryptography.md
 msgid "A request in the middle has the correlation value and neither indicator. *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* and *Hash* have the same three fields. Not every server streams: a *Query* with `KMIP_QUERY_FUNCTION_QUERY_CAPABILITIES` answers, in `capability_information`, whether it does. The largest message the library reads is a setting, 16 MiB by default ([options](1))."
-msgstr ""
+msgstr "Uma requisição do meio tem o valor de correlação e nenhum dos indicadores. *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* e *Hash* têm os mesmos três campos. Nem todo servidor trabalha em partes: um *Query* com `KMIP_QUERY_FUNCTION_QUERY_CAPABILITIES` responde, em `capability_information`, se ele o faz. A maior mensagem que a biblioteca lê é uma configuração, 16 MiB por padrão ([opções](1))."
 
 #: docs/c/cryptography.md
 msgid "In a batch, the data of a request can be what an earlier request of the same batch produced, without the program sending it again: a `kmip_data` whose kind is `KMIP_DATA_OUTPUT_OF` ([data](1), [batches](2)). To keep that output on the server too, mark the earlier request ephemeral ([batches](3))."
-msgstr ""
+msgstr "Em um lote, os dados de uma requisição podem ser o que uma requisição anterior do mesmo lote produziu, sem que o programa os envie de novo: um `kmip_data` cujo tipo é `KMIP_DATA_OUTPUT_OF` ([dados](1), [lotes](2)). Para que esse resultado também fique no servidor, marque como ephemeral a requisição anterior ([lotes](3))."
 
 #: docs/c/errors.md
 msgid "Errors and statuses"
-msgstr ""
+msgstr "Erros e status"
 
 #: docs/c/errors.md
 msgid "Part of the [C guide](1). Every function that can fail returns a `kmip_status`: 0, `KMIP_STATUS_OK`, when it worked, and otherwise the kind of failure. The details are in a `kmip_error`, which the function gives through its last argument."
-msgstr ""
+msgstr "Parte do [guia de C](1). Toda função que pode falhar retorna um `kmip_status`: 0, `KMIP_STATUS_OK`, quando funcionou, e senão o tipo de falha. Os detalhes estão em um `kmip_error`, que a função dá através de seu último argumento."
 
 #: docs/c/errors.md
 msgid "Three rules:"
-msgstr ""
+msgstr "Três regras:"
 
 #: docs/c/errors.md
 msgid "**The status is the answer to \"did it work\".** The error only adds detail. A program that wants none passes null as the last argument."
-msgstr ""
+msgstr "**O status é a resposta a “funcionou?”.** O erro só acrescenta detalhes. Um programa que não quer nenhum passa null como o último argumento."
 
 #: docs/c/errors.md
 msgid "**On failure nothing else is written.** The response is as it was before the call, so freeing it is harmless and reading it is a mistake."
-msgstr ""
+msgstr "**Em uma falha não se escreve mais nada.** A resposta fica como estava antes da chamada, portanto liberá-la é inofensivo e lê-la é um erro."
 
 #: docs/c/errors.md
 msgid "**The error is the caller's**, to free with `kmip_error_free`. Set the pointer to null before using it again: a second failure overwrites the pointer without freeing what it pointed to ([memory](1))."
-msgstr ""
+msgstr "**O erro é de quem chama**, que o libera com `kmip_error_free`. Defina o ponteiro como null antes de usá-lo de novo: uma segunda falha sobrescreve o ponteiro sem liberar aquilo para que apontava ([memória](1))."
 
 #: docs/c/errors.md
 msgid "Every status"
-msgstr ""
+msgstr "Todos os status"
 
 #: docs/c/errors.md
 msgid "The numbers 1 to 15 are the kinds of error of the library, the same in every language ([error kinds](1) says what to do about each). 100, 101 and 102 are the header's own."
-msgstr ""
+msgstr "Os números de 1 a 15 são os tipos de erro da biblioteca, os mesmos em todas as linguagens ([tipos de erro](1) diz o que fazer com cada um). 100, 101 e 102 são próprios do header."
 
 #: docs/c/errors.md
 msgid "The call worked."
-msgstr ""
+msgstr "A chamada funcionou."
 
 #: docs/c/errors.md
 msgid "A setting cannot be used: a certificate or key that cannot be read, a cipher list that is refused, a host that is not a name or an address alone (`kms.example.com:5696`). From an [envelope](1): a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write."
-msgstr ""
+msgstr "Uma configuração não pode ser usada: um certificado ou uma chave que não pode ser lido, uma lista de cifras que é recusada, um host que não é só um nome ou um endereço (`kms.example.com:5696`). De um [envelope](1): uma configuração fora de seus limites, uma chave do KMS que ele não aceita, um arquivo ou um fluxo que não consegue ler ou escrever."
 
 #: docs/c/errors.md
 msgid "No, but for `kmip_signing_key_sign` and `kmip_jws_key_sign` when the signature cannot be checked here, or the server gave something that is not a public key: the server was asked, and may have signed. `kmip_error_nothing_was_sent` says true there too."
-msgstr ""
+msgstr "Não, salvo em `kmip_signing_key_sign` e `kmip_jws_key_sign` quando a assinatura não pode ser verificada aqui, ou o servidor deu algo que não é uma chave pública: perguntou-se ao servidor, e ele pode ter assinado. `kmip_error_nothing_was_sent` também diz verdadeiro ali."
 
 #: docs/c/errors.md
 msgid "The connection could not be opened, or was lost."
-msgstr ""
+msgstr "A conexão não pôde ser aberta, ou se perdeu."
 
 #: docs/c/errors.md
 msgid "The server did not answer in the time allowed (`timeout_ms` for each read and write, `exchange_timeout_ms` for a whole exchange). From `kmip_listener_accept`: no server connected in the accept timeout (`accept_timeout_ms`, 5 minutes by default); the listener is still usable, accept again."
-msgstr ""
+msgstr "O servidor não respondeu no tempo permitido (`timeout_ms` para cada leitura e escrita, `exchange_timeout_ms` para uma troca inteira). De `kmip_listener_accept`: nenhum servidor se conectou no timeout de aceitação (`accept_timeout_ms`, 5 minutos por padrão); o listener ainda é utilizável, aceite de novo."
 
 #: docs/c/errors.md
 msgid "Perhaps (nothing, from `kmip_listener_accept`, or if it was the connection or its TLS handshake that took too long: `kmip_error_nothing_was_sent`)."
-msgstr ""
+msgstr "Talvez (nada, de `kmip_listener_accept`, ou se foi a conexão ou seu handshake TLS que demorou demais: `kmip_error_nothing_was_sent`)."
 
 #: docs/c/errors.md
 msgid "What the server answered is not a valid KMIP response: not valid TTLV, not KMIP in the connection's JSON or XML (a name KMIP does not define, an answer in another KMIP version), or a field the version does not have; or it is about another object than the one the request named (`identifier_check`, [options](1))."
-msgstr ""
+msgstr "O que o servidor respondeu não é uma resposta KMIP válida: não é TTLV válido, não é KMIP no JSON ou XML da conexão (um nome que o KMIP não define, uma resposta em outra versão do KMIP), ou é um campo que a versão não tem; ou é sobre um objeto diferente do que a requisição nomeou (`identifier_check`, [opções](1))."
 
 #: docs/c/errors.md
 msgid "The server refused or failed. The error has its *Result Status*, *Result Reason* and *Result Message*."
-msgstr ""
+msgstr "O servidor recusou ou falhou. O erro tem seu *Result Status*, *Result Reason* e *Result Message*."
 
 #: docs/c/errors.md
 msgid "The server is doing it asynchronously. Not a failure ([batches](1))."
-msgstr ""
+msgstr "O servidor o está fazendo de forma assíncrona. Não é uma falha ([lotes](1))."
 
 #: docs/c/errors.md
 msgid "Every connection of the pool was in use for as long as `pool_wait_ms` says."
-msgstr ""
+msgstr "Todas as conexões do pool estiveram em uso durante todo o tempo que `pool_wait_ms` diz."
 
 #: docs/c/errors.md
 msgid "The HTTPS request was not answered with a KMIP message."
-msgstr ""
+msgstr "À requisição HTTPS não se respondeu com uma mensagem KMIP."
 
 #: docs/c/errors.md
 msgid "`kmip_listener_accept` on a listener that was closed (`kmip_listener_close`, or `kmip_listener_free` from another thread), before or while it waited. Not a failure: the end of accepting."
-msgstr ""
+msgstr "`kmip_listener_accept` em um listener que foi fechado (`kmip_listener_close`, ou `kmip_listener_free` a partir de outra thread), antes ou enquanto esperava. Não é uma falha: é o fim de aceitar."
 
 #: docs/c/errors.md
 msgid "The request hook (`kmip_options.request_hook`) refused the request (`kmip_verdict_refuse`), or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "O hook de requisições (`kmip_options.request_hook`) recusou a requisição (`kmip_verdict_refuse`), ou devolveu uma que muda o que o programa escreveu; seu motivo está na mensagem ([verificar as requisições](1))."
 
 #: docs/c/errors.md
 msgid "The program gave the function something it cannot use: a null pointer where one is required, a structure without its `_INIT`, text that is not UTF-8, a number that names nothing."
-msgstr ""
+msgstr "O programa deu à função algo que ela não pode usar: um ponteiro null onde um é obrigatório, uma estrutura sem seu `_INIT`, texto que não é UTF-8, um número que não nomeia nada."
 
 #: docs/c/errors.md
 msgid "No. Every argument is checked before anything is sent, the places for the answer too (a null or `{0}` response, a null `payload` or `results`): `kmip_error_nothing_was_sent` is true, and the server did nothing."
-msgstr ""
+msgstr "Não. Todos os argumentos são verificados antes de enviar qualquer coisa, também os lugares para a resposta (uma resposta null ou `{0}`, um `payload` ou uns `results` null): `kmip_error_nothing_was_sent` é verdadeiro, e o servidor não fez nada."
 
 #: docs/c/errors.md
 msgid "A defect of the library: it panicked. The panic does not cross into the program ([what a function returns then](1)). Or the system gave no thread for [a probe](2)."
-msgstr ""
+msgstr "Um defeito da biblioteca: ela entrou em panic. O panic não passa para o programa ([o que uma função retorna então](1)). Ou o sistema não deu uma thread para [uma sonda](2)."
 
 #: docs/c/errors.md
 msgid "Not known; nothing, if there was no thread (`kmip_error_nothing_was_sent`)."
-msgstr ""
+msgstr "Não se sabe; nada, se não houve thread (`kmip_error_nothing_was_sent`)."
 
 #: docs/c/errors.md
 msgid "The program cancelled the request with `kmip_async_pool_cancel` ([pools](1)). No time ran out: that is `KMIP_STATUS_TIMEOUT`. From 1.4.0 on."
-msgstr ""
+msgstr "O programa cancelou a requisição com `kmip_async_pool_cancel` ([pools](1)). Nenhum tempo se esgotou: isso é `KMIP_STATUS_TIMEOUT`. A partir da 1.4.0."
 
 #: docs/c/errors.md
 msgid "Perhaps; `kmip_error_nothing_was_sent` says if nothing of it had been sent."
-msgstr ""
+msgstr "Talvez; `kmip_error_nothing_was_sent` diz se nada dela tinha sido enviado."
 
 #: docs/c/errors.md
 msgid "`kmip_status_name` gives the name of a status without its prefix (`\"TIMEOUT\"`), or null for a number that is not one."
-msgstr ""
+msgstr "`kmip_status_name` dá o nome de um status sem seu prefixo (`\"TIMEOUT\"`), ou null para um número que não é um."
 
 #: docs/c/errors.md
 msgid "**The numbers are part of the interface** ([decision 0018](1)): a kind keeps its number, a new kind gets the next one, and zero is never an error. A program written today can meet a status it does not know: treat it as a failure about which nothing is known."
-msgstr ""
+msgstr "**Os números fazem parte da interface** ([decisão 0018](1)): um tipo mantém seu número, um tipo novo recebe o seguinte, e zero nunca é um erro. Um programa escrito hoje pode encontrar um status que não conhece: trate-o como uma falha da qual não se sabe nada."
 
 #: docs/c/errors.md
 msgid "What an error says"
-msgstr ""
+msgstr "O que um erro diz"
 
 #: docs/c/errors.md
 msgid "When there is none"
-msgstr ""
+msgstr "Quando não há nenhum"
 
 #: docs/c/errors.md
 msgid "The status the failed call returned."
-msgstr ""
+msgstr "O status que a chamada que falhou retornou."
 
 #: docs/c/errors.md
 msgid "What happened, in English, starting with where it comes from: `KMIP server: ` or `KMIPKit: ` ([below](1))."
-msgstr ""
+msgstr "O que aconteceu, em inglês, começando por de onde vem: `KMIP server: ` ou `KMIPKit: ` ([abaixo](1))."
 
 #: docs/c/errors.md
 msgid "Where it comes from: `KMIP_ORIGIN_SERVER` or `KMIP_ORIGIN_LIBRARY`."
-msgstr ""
+msgstr "De onde vem: `KMIP_ORIGIN_SERVER` ou `KMIP_ORIGIN_LIBRARY`."
 
 #: docs/c/errors.md
 msgid "What may fix it."
-msgstr ""
+msgstr "O que pode corrigi-lo."
 
 #: docs/c/errors.md
 msgid "Null."
-msgstr ""
+msgstr "Null."
 
 #: docs/c/errors.md
 msgid "The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is."
-msgstr ""
+msgstr "O detalhe técnico, separado da mensagem: o que disseram o OpenSSL ou o sistema operacional, em que lugar da resposta do servidor está o problema."
 
 #: docs/c/errors.md
 msgid "Whether it is certain that the server received nothing. Do not rely on it for a `KMIP_STATUS_CONFIGURATION` of a signature ([above](1))."
-msgstr ""
+msgstr "Se é certo que o servidor não recebeu nada. Não confie nele para um `KMIP_STATUS_CONFIGURATION` de uma assinatura ([acima](1))."
 
 #: docs/c/errors.md
 msgid "Whether the connection is what failed, and connecting again may help."
-msgstr ""
+msgstr "Se o que falhou foi a conexão, e conectar de novo pode ajudar."
 
 #: docs/c/errors.md
 msgid "Whether the request was refused because it uses something the KMIP version of the connection does not have."
-msgstr ""
+msgstr "Se a requisição foi recusada porque usa algo que a versão do KMIP da conexão não tem."
 
 #: docs/c/errors.md
 msgid "Whether the connection of a listener ended because this program closed it (`kmip_connection_close`), and was not lost. From 1.5.0 on."
-msgstr ""
+msgstr "Se a conexão de um listener terminou porque este programa a fechou (`kmip_connection_close`), e não se perdeu. A partir da 1.5.0."
 
 #: docs/c/errors.md
 msgid "The *Result Status* of the server's answer: `KMIP_RESULT_STATUS_OPERATION_FAILED`, `KMIP_RESULT_STATUS_OPERATION_PENDING` (a `KMIP_STATUS_PENDING`)..."
-msgstr ""
+msgstr "O *Result Status* da resposta do servidor: `KMIP_RESULT_STATUS_OPERATION_FAILED`, `KMIP_RESULT_STATUS_OPERATION_PENDING` (um `KMIP_STATUS_PENDING`)..."
 
 #: docs/c/errors.md
 msgid "Its *Result Reason*: `KMIP_RESULT_REASON_ITEM_NOT_FOUND`..."
-msgstr ""
+msgstr "Seu *Result Reason*: `KMIP_RESULT_REASON_ITEM_NOT_FOUND`..."
 
 #: docs/c/errors.md
 msgid "Its *Result Message*: the server's own words."
-msgstr ""
+msgstr "Sua *Result Message*: as próprias palavras do servidor."
 
 #: docs/c/errors.md
 msgid "The *Asynchronous Correlation Value* of a `KMIP_STATUS_PENDING`: what to give to Poll."
-msgstr ""
+msgstr "O *Asynchronous Correlation Value* de um `KMIP_STATUS_PENDING`: o que se dá a Poll."
 
 #: docs/c/errors.md
 msgid "Empty."
-msgstr ""
+msgstr "Vazio."
 
 #: docs/c/errors.md
 msgid "The start of an answer that arrived whole and could not be read (a `KMIP_STATUS_INVALID_RESPONSE` for TTLV that is not valid, or JSON or XML that is not KMIP), exactly as the server sent it: only if the call was told to keep it (`keep_unread_answer`, [below](1)). It can hold secrets."
-msgstr ""
+msgstr "O começo de uma resposta que chegou inteira e não pôde ser lida (um `KMIP_STATUS_INVALID_RESPONSE` por TTLV que não é válido, ou JSON ou XML que não é KMIP), exatamente como o servidor a enviou: só se se disse à chamada que a guardasse (`keep_unread_answer`, [abaixo](1)). Pode conter segredos."
 
 #: docs/c/errors.md
 msgid "Empty, `data` null."
-msgstr ""
+msgstr "Vazio, `data` null."
 
 #: docs/c/errors.md
 msgid "The length of that whole answer: more than the `len` of the bytes if only their start was kept."
-msgstr ""
+msgstr "O comprimento dessa resposta inteira: mais que o `len` dos bytes se só o começo foi guardado."
 
 #: docs/c/errors.md
 msgid "The encoding it arrived in: `KMIP_ENCODING_*`."
-msgstr ""
+msgstr "A codificação em que chegou: `KMIP_ENCODING_*`."
 
 #: docs/c/errors.md
 msgid "The same answer as text for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only its start was kept. It can hold secrets."
-msgstr ""
+msgstr "A mesma resposta como texto para uma pessoa: JSON e XML como estão, TTLV em hexadecimal, e uma última linha `[truncated: 12 of 93 bytes kept]` se só o começo foi guardado. Pode conter segredos."
 
 #: docs/c/errors.md
 msgid "What the error knows as values, a `kmip_error_values` ([below](1)). From 1.4.0 on."
-msgstr ""
+msgstr "O que o erro sabe como valores, uns `kmip_error_values` ([abaixo](1)). A partir da 1.4.0."
 
 #: docs/c/errors.md
 msgid "A copy, to keep an error that is only lent."
-msgstr ""
+msgstr "Uma cópia, para guardar um erro que só é emprestado."
 
 #: docs/c/errors.md
 msgid "Frees it."
-msgstr ""
+msgstr "Libera-o."
 
 #: docs/c/errors.md
 msgid "Every one of them accepts a null error and answers as \"there is none\". The texts are the error's: they last until it is freed."
-msgstr ""
+msgstr "Todas aceitam um erro null e respondem como “não há nenhum”. Os textos são do erro: duram até ele ser liberado."
 
 #: docs/c/errors.md
 msgid "Every error comes from one of two places, and the first thing a program handling it wants to know is which:"
-msgstr ""
+msgstr "Todo erro vem de um de dois lugares, e a primeira coisa que um programa que o trata quer saber é de qual:"
 
 #: docs/c/errors.md
 msgid "**The server** (`KMIP_ORIGIN_SERVER`): it answered in KMIP, and its answer is not a success. `KMIP_STATUS_SERVER` (it refused or failed: its *Result Reason* says why), `KMIP_STATUS_PENDING` (it is doing it asynchronously) and `KMIP_STATUS_NOT_PERFORMED` (it skipped it in a batch). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words: `KMIP server: Get refused (Item Not Found): \"no object with id 42\"`."
-msgstr ""
+msgstr "**Do servidor** (`KMIP_ORIGIN_SERVER`): respondeu em KMIP, e sua resposta não é um sucesso. `KMIP_STATUS_SERVER` (recusou ou falhou: seu *Result Reason* diz por quê), `KMIP_STATUS_PENDING` (o está fazendo de forma assíncrona) e `KMIP_STATUS_NOT_PERFORMED` (o pulou em um lote). A mensagem começa com `KMIP server: ` e nomeia a operação, o motivo e as próprias palavras do servidor: `KMIP server: Get refused (Item Not Found): \"no object with id 42\"`."
 
 #: docs/c/errors.md
 msgid "**The library** (`KMIP_ORIGIN_LIBRARY`): there is no KMIP answer to act on. Every other status: its own refusal of a request, a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, a mistake of the program (`KMIP_STATUS_INVALID_ARGUMENT`) and a defect of the library (`KMIP_STATUS_INTERNAL`). The message starts with `KMIPKit: `. What kind of failure it is stays in the status: a timeout is `KMIP_STATUS_TIMEOUT` and comes from the library."
-msgstr ""
+msgstr "**Da biblioteca** (`KMIP_ORIGIN_LIBRARY`): não há uma resposta KMIP sobre a qual agir. Todos os outros status: sua própria recusa de uma requisição, uma configuração, a rede, o TLS, um timeout, uma resposta que não é KMIP válido, o pool, um erro do programa (`KMIP_STATUS_INVALID_ARGUMENT`) e um defeito da biblioteca (`KMIP_STATUS_INTERNAL`). A mensagem começa com `KMIPKit: `. Que tipo de falha é fica no status: um timeout é `KMIP_STATUS_TIMEOUT` e vem da biblioteca."
 
 #: docs/c/errors.md
 msgid "`kmip_status_origin` says the same of a status alone: 0 for `KMIP_STATUS_OK`, which is no error, and for a number that is not a status. Which status comes from where is part of the interface ([decision 0032](1))."
-msgstr ""
+msgstr "`kmip_status_origin` diz o mesmo de um status sozinho: 0 para `KMIP_STATUS_OK`, que não é um erro, e para um número que não é um status. Qual status vem de onde faz parte da interface ([decisão 0032](1))."
 
 #: docs/c/errors.md
 msgid "The message is one or two sentences for a person: what failed, in words that do not need the library's source to be understood. What a person diagnosing it may also want, and that is technical, is apart, in `kmip_error_detail`: OpenSSL's own errors for a handshake, what the operating system said for a connection or a file, where in the server's answer the library could not read it. Neither carries a secret."
-msgstr ""
+msgstr "A mensagem são uma ou duas frases para uma pessoa: o que falhou, em palavras que não precisam do código-fonte da biblioteca para serem entendidas. O que quem o diagnostica também pode querer, e que é técnico, está à parte, em `kmip_error_detail`: os próprios erros do OpenSSL para um handshake, o que o sistema operacional disse para uma conexão ou um arquivo, em que lugar da resposta do servidor a biblioteca não conseguiu lê-la. Nenhum dos dois leva um segredo."
 
 #: docs/c/errors.md
 msgid "The details that are values"
-msgstr ""
+msgstr "Os detalhes que são valores"
 
 #: docs/c/errors.md
 msgid "`kmip_error_get_values` gives what some failures know as values, so that a program does not look for them in the text: a `kmip_error_values`, which belongs to the error, or null if the failure has none. A field that is not of the failure is null, empty or 0 (`waited_ms` and `ttlv_offset`: negative)."
-msgstr ""
+msgstr "`kmip_error_get_values` dá como valores o que algumas falhas sabem, para que um programa não o procure no texto: uns `kmip_error_values`, que pertencem ao erro, ou null se a falha não tem nenhum. Um campo que não é da falha é null, vazio ou 0 (`waited_ms` e `ttlv_offset`: negativo)."
 
 #: docs/c/errors.md
 msgid "The answer is about another object."
-msgstr ""
+msgstr "A resposta é sobre outro objeto."
 
 #: docs/c/errors.md
 msgid "The identifier the request named, and the one the answer carries."
-msgstr ""
+msgstr "O identificador que a requisição nomeou, e o que a resposta leva."
 
 #: docs/c/errors.md
 msgid "The answer has attributes that are not as KMIP defines them."
-msgstr ""
+msgstr "A resposta tem atributos que não são como o KMIP os define."
 
 #: docs/c/errors.md
 msgid "Their tags."
-msgstr ""
+msgstr "Suas tags."
 
 #: docs/c/errors.md
 msgid "The server has no version of KMIP in common with the client."
-msgstr ""
+msgstr "O servidor não tem nenhuma versão do KMIP em comum com o cliente."
 
 #: docs/c/errors.md
 msgid "Those it offered: `\"1.4\"`."
-msgstr ""
+msgstr "As que ele ofereceu: `\"1.4\"`."
 
 #: docs/c/errors.md
 msgid "Every connection of the pool was in use."
-msgstr ""
+msgstr "Todas as conexões do pool estavam em uso."
 
 #: docs/c/errors.md
 msgid "How long the call waited, in whole milliseconds: 0 if it was less than one."
-msgstr ""
+msgstr "Quanto a chamada esperou, em milissegundos inteiros: 0 se foi menos de um."
 
 #: docs/c/errors.md
 msgid "The version of KMIP of the connection lacks something of the request."
-msgstr ""
+msgstr "À versão do KMIP da conexão falta algo da requisição."
 
 #: docs/c/errors.md
 msgid "What it lacks, and that version: `\"2.1\"`. Alone, `kmip_version` is one this library does not support."
-msgstr ""
+msgstr "O que lhe falta, e essa versão: `\"2.1\"`. Sozinha, `kmip_version` é uma que esta biblioteca não aceita."
 
 #: docs/c/errors.md
 msgid "The version of the vendor's product lacks something of the request."
-msgstr ""
+msgstr "À versão do produto do fabricante falta algo da requisição."
 
 #: docs/c/errors.md
 msgid "What it lacks, and the product."
-msgstr ""
+msgstr "O que lhe falta, e o produto."
 
 #: docs/c/errors.md
 msgid "There is no profile for that product, or for that version."
-msgstr ""
+msgstr "Não há um perfil para esse produto, ou para essa versão."
 
 #: docs/c/errors.md
 msgid "What was asked for, and the versions the profile knows."
-msgstr ""
+msgstr "O que foi pedido, e as versões que o perfil conhece."
 
 #: docs/c/errors.md
 msgid "A message is not as KMIP defines it."
-msgstr ""
+msgstr "Uma mensagem não é como o KMIP a define."
 
 #: docs/c/errors.md
 msgid "The item that is wrong, and the structure that lacks it or that it does not belong in. The other three, when another tag or type was expected."
-msgstr ""
+msgstr "O item que está errado, e a estrutura a que ele falta ou a que não pertence. Os outros três, quando se esperava outra tag ou outro tipo."
 
 #: docs/c/errors.md
 msgid "A field of a structure is not there, or is there and should not be."
-msgstr ""
+msgstr "Um campo de uma estrutura não está ali, ou está e não deveria."
 
 #: docs/c/errors.md
 msgid "`missing`: `parent_tag` lacks `tag`. `unexpected`: `tag` does not belong in `parent_tag`, or is in it more times than KMIP allows. Both false for any other failure."
-msgstr ""
+msgstr "`missing`: a `parent_tag` falta `tag`. `unexpected`: `tag` não pertence a `parent_tag`, ou está nela mais vezes do que o KMIP permite. Os dois falsos para qualquer outra falha."
 
 #: docs/c/errors.md
 msgid "A setting of TLS cannot be used."
-msgstr ""
+msgstr "Uma configuração de TLS não pode ser usada."
 
 #: docs/c/errors.md
 msgid "Which: the name of its field in `kmip_options`, as `key_passphrase`; the times are without `_ms` ([the list](1)). From 1.5.0 on."
-msgstr ""
+msgstr "Qual: o nome de seu campo em `kmip_options`, como `key_passphrase`; os tempos vão sem `_ms` ([a lista](1)). A partir da 1.5.0."
 
 #: docs/c/errors.md
 msgid "The TTLV is wrong."
-msgstr ""
+msgstr "O TTLV está errado."
 
 #: docs/c/errors.md
 msgid "What (`KMIP_TTLV_PROBLEM_*`), at which byte, and the number it is about: a length, a boolean, the levels a message to send can have."
-msgstr ""
+msgstr "O quê (`KMIP_TTLV_PROBLEM_*`), em qual byte, e o número de que se trata: um comprimento, um booleano, os níveis que uma mensagem a enviar pode ter."
 
 #: docs/c/errors.md
 msgid "The JSON or XML is wrong."
-msgstr ""
+msgstr "O JSON ou XML está errado."
 
 #: docs/c/errors.md
 msgid "Where: `\"ResponseMessage/BatchItem/Operation\"`."
-msgstr ""
+msgstr "Onde: `\"ResponseMessage/BatchItem/Operation\"`."
 
 #: docs/c/errors.md
 msgid "A value of an item, a JSON or XML document, or a profile is wrong."
-msgstr ""
+msgstr "Um valor de um item, um documento JSON ou XML, ou um perfil está errado."
 
 #: docs/c/errors.md
 msgid "What is wrong, without where."
-msgstr ""
+msgstr "O que está errado, sem onde."
 
 #: docs/c/errors.md
 msgid "Wrapping a key for a cloud failed."
-msgstr ""
+msgstr "Empacotar uma chave para uma nuvem falhou."
 
 #: docs/c/errors.md
 msgid "What it was doing. The other fields are those of that failure."
-msgstr ""
+msgstr "O que estava fazendo. Os outros campos são os dessa falha."
 
 #: docs/c/errors.md
 msgid "A profile was refused."
-msgstr ""
+msgstr "Um perfil foi recusado."
 
 #: docs/c/errors.md
 msgid "Where it is wrong. The file is null for a profile read from text."
-msgstr ""
+msgstr "Onde ele está errado. O arquivo é null para um perfil lido de um texto."
 
 #: docs/c/errors.md
 msgid "The message is larger than `max_message_size`, or an item to send than 4 GiB."
-msgstr ""
+msgstr "A mensagem é maior que `max_message_size`, ou um item a enviar que 4 GiB."
 
 #: docs/c/errors.md
 msgid "Structures are nested deeper than `max_depth`."
-msgstr ""
+msgstr "As estruturas estão aninhadas mais fundo que `max_depth`."
 
 #: docs/c/errors.md
 msgid "When the server's answer arrives whole but is not TTLV that can be read, or is JSON or XML that is not KMIP, the message says what is wrong and where, and nothing shows the answer itself: the trace is made of messages that were read, and `kmip_send_raw` fails the same way in the same encoding. To see it, tell the connection or the call to keep its start in the error, for as many bytes as you want to read:"
-msgstr ""
+msgstr "Quando a resposta do servidor chega inteira mas não é TTLV que se possa ler, ou é JSON ou XML que não é KMIP, a mensagem diz o que está errado e onde, e nada mostra a própria resposta: o trace é feito das mensagens que foram lidas, e `kmip_send_raw` falha do mesmo modo na mesma codificação. Para vê-la, diga à conexão ou à chamada que guarde seu começo no erro, de tantos bytes quantos você quiser ler:"
 
 #: docs/c/errors.md
 msgid "It is off by default, and no profile turns it on: **the answer can hold secrets** (keys, passwords, plaintext), and nothing hides them. The message, the hint and the trace never show it; only the four `kmip_error_unread_answer*` functions do. It is erased from memory when the error is freed; a copy you make is yours to erase. The field, its values and the cap (`KMIP_UNREAD_ANSWER_MAX`, 1 MiB) are in [options](1); `abi.c` (`test_unread_answer`) checks all of it against a server that only answers what cannot be read."
-msgstr ""
+msgstr "Está desativado por padrão, e nenhum perfil o ativa: **a resposta pode conter segredos** (chaves, senhas, texto em claro), e nada os oculta. A mensagem, a dica e o trace nunca a mostram; só as quatro funções `kmip_error_unread_answer*` o fazem. É apagada da memória quando o erro é liberado; uma cópia que você faz cabe a você apagar. O campo, seus valores e o limite (`KMIP_UNREAD_ANSWER_MAX`, 1 MiB) estão em [opções](1); `abi.c` (`test_unread_answer`) verifica tudo isso contra um servidor que só responde o que não pode ser lido."
 
 #: docs/c/errors.md
 msgid "A function that reports whatever failed:"
-msgstr ""
+msgstr "Uma função que informa o que quer que tenha falhado:"
 
 #: docs/c/errors.md
 msgid "Four failures, as that function prints them. A server that refuses:"
-msgstr ""
+msgstr "Quatro falhas, como essa função as imprime. Um servidor que recusa:"
 
 #: docs/c/errors.md
 msgid "A request the KMIP version of the connection cannot carry (a *Name Reference*, which is of KMIP 3.0, on a 2.1 connection):"
-msgstr ""
+msgstr "Uma requisição que a versão do KMIP da conexão não pode levar (uma *Name Reference*, que é do KMIP 3.0, em uma conexão 2.1):"
 
 #: docs/c/errors.md
 msgid "A mistake of the program (a request that did not start from its `_INIT` macro):"
-msgstr ""
+msgstr "Um erro do programa (uma requisição que não partiu de sua macro `_INIT`):"
 
 #: docs/c/errors.md
 msgid "A server whose certificate is not trusted. Its message says that the TLS handshake failed and why, in OpenSSL's words, which depend on its version, so only the rest is shown:"
-msgstr ""
+msgstr "Um servidor em cujo certificado não se confia. Sua mensagem diz que o handshake TLS falhou e por quê, nas palavras do OpenSSL, que dependem de sua versão, portanto só se mostra o resto:"
 
 #: docs/c/errors.md
 msgid "The message, the hint and the detail are for people: their words can change. What a program decides by is the status, its origin, the three functions that answer yes or no, and the server's *Result Reason*."
-msgstr ""
+msgstr "A mensagem, a dica e o detalhe são para pessoas: suas palavras podem mudar. Aquilo por que um programa decide é o status, sua origem, as três funções que respondem sim ou não, e o *Result Reason* do servidor."
 
 #: docs/c/errors.md
 msgid "`kmip_error_hint` is advice for the person who writes or runs the program: a field of `kmip_options` or `kmip_call` to check, a function to call. It is not part of the message, so that the message stays what happened; print it next to it, as `report` above does. It is null when there is nothing to add."
-msgstr ""
+msgstr "`kmip_error_hint` é um conselho para quem escreve ou executa o programa: um campo de `kmip_options` ou de `kmip_call` a verificar, uma função a chamar. Não faz parte da mensagem, para que a mensagem continue sendo o que aconteceu; imprima-a ao lado dela, como faz `report` acima. É null quando não há nada a acrescentar."
 
 #: docs/c/errors.md
 msgid "The library writes its hints once, for every language, with the names of the Rust API; the C library rewrites them into the names of the header (`ca_file` in `kmip_options`, `kmip_locate`, `keep_unread_answer` in `kmip_options` or `kmip_call`), and its tests fail if a Rust name is left in one. Every hint as C gives it is in [`crates/kmipkit-ffi/tests/hints.txt`](1), which the tests keep equal to what the library says; the bindings translate each line into their own names."
-msgstr ""
+msgstr "A biblioteca escreve suas dicas uma só vez, para todas as linguagens, com os nomes da API de Rust; a biblioteca C as reescreve com os nomes do header (`ca_file` em `kmip_options`, `kmip_locate`, `keep_unread_answer` em `kmip_options` ou `kmip_call`), e seus testes falham se em uma resta um nome de Rust. Todas as dicas como C as dá estão em [`crates/kmipkit-ffi/tests/hints.txt`](1), que os testes mantêm igual ao que a biblioteca diz; os bindings traduzem cada linha para seus próprios nomes."
 
 #: docs/c/errors.md
 msgid "A hint of a refusal fits the connection it came on. When the server could not read a value, the hint names a form of JSON and XML (`mask_names = KMIP_MASK_NAMES_NUMBER`, `enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`) only on a connection in JSON or XML whose request was written that way, and the server's profile only on a connection that has none; over TTLV, an *Unknown Enumeration* says to check the values given. When the server sends what KMIP does not define, the hint names the setting that reads past it and the profiles ([profiles](1)). A request refused as malformed (*Invalid Message*, *Invalid Field*, or no reason) on a connection in JSON or XML without a profile, when nothing more precise is known, has a hint that says servers differ in the forms they read. Every hint that names the profiles also names `kmip_profile_detect`, which asks the server which product it is and names its profile, built in or loaded ([options](2))."
-msgstr ""
+msgstr "A dica de uma recusa se ajusta à conexão em que veio. Quando o servidor não conseguiu ler um valor, a dica só nomeia uma forma de JSON e XML (`mask_names = KMIP_MASK_NAMES_NUMBER`, `enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`) em uma conexão em JSON ou XML cuja requisição foi escrita assim, e o perfil do servidor só em uma conexão que não tem nenhum; sobre TTLV, um *Unknown Enumeration* diz para verificar os valores dados. Quando o servidor envia o que o KMIP não define, a dica nomeia a configuração com que se continua a ler e os perfis ([perfis](1)). Uma requisição recusada como malformada (*Invalid Message*, *Invalid Field*, ou nenhum motivo) em uma conexão em JSON ou XML sem perfil, quando não se sabe nada mais preciso, tem uma dica que diz que os servidores diferem nas formas que leem. Toda dica que nomeia os perfis também nomeia `kmip_profile_detect`, que pergunta ao servidor qual produto ele é e nomeia seu perfil, incorporado ou carregado ([opções](2))."
 
 #: docs/c/errors.md
 msgid "The message, the hint and the detail carry no key, data or password: the library writes them without ([secrets](1)). They do carry the server's *Result Message*, identifiers of objects, host names and the paths of certificate files. What `kmip_error_unread_answer` and `kmip_error_unread_answer_text` give is not for a log ([above](2))."
-msgstr ""
+msgstr "A mensagem, a dica e o detalhe não levam nenhuma chave, dado nem senha: a biblioteca os escreve sem eles ([segredos](1)). Levam sim a *Result Message* do servidor, identificadores de objetos, nomes de hosts e os caminhos dos arquivos de certificados. O que `kmip_error_unread_answer` e `kmip_error_unread_answer_text` dão não é para um log ([acima](2))."
 
 #: docs/c/errors.md
 msgid "The question that matters for a request that changes something. Asking again for a key to be created, after a failure that may have reached the server, can create two."
-msgstr ""
+msgstr "A pergunta que importa para uma requisição que muda algo. Pedir de novo que se crie uma chave, depois de uma falha que pode ter chegado ao servidor, pode criar duas."
 
 #: docs/c/errors.md
 msgid "The library never sends such a request again by itself, unless it is told to ([trying again](1))."
-msgstr ""
+msgstr "A biblioteca nunca envia de novo uma requisição assim por conta própria, a menos que se lhe diga ([tentar de novo](1))."
 
 #: docs/c/errors.md
 msgid "`KMIP_STATUS_SERVER` covers everything a server refuses. Its *Result Reason* says which refusal it is:"
-msgstr ""
+msgstr "`KMIP_STATUS_SERVER` cobre tudo o que um servidor recusa. Seu *Result Reason* diz qual recusa é:"
 
 #: docs/c/errors.md
 msgid "The reasons are the `KMIP_RESULT_REASON_*` constants; `kmip_value_name` with `KMIP_TAG_RESULT_REASON` gives the name of one. A reason of a vendor's own has no name there. The *Result Message* is whatever the server chose to write, and may be missing."
-msgstr ""
+msgstr "Os motivos são as constantes `KMIP_RESULT_REASON_*`; `kmip_value_name` com `KMIP_TAG_RESULT_REASON` dá o nome de um. Um motivo próprio de um fabricante não tem nome ali. A *Result Message* é o que o servidor quis escrever, e pode faltar."
 
 #: docs/c/errors.md
 msgid "A request is checked before it is sent ([handling KMIP versions](1)). One that uses a field, an attribute or a value that the version agreed with the server does not have fails with `KMIP_STATUS_INVALID_REQUEST`, and `kmip_error_is_not_in_version` answers `true` for it. `kmip_client_version` says which version that is."
-msgstr ""
+msgstr "Uma requisição é verificada antes de ser enviada ([lidar com as versões do KMIP](1)). Uma que usa um campo, um atributo ou um valor que a versão combinada com o servidor não tem falha com `KMIP_STATUS_INVALID_REQUEST`, e `kmip_error_is_not_in_version` responde `true` para ela. `kmip_client_version` diz qual versão é essa."
 
 #: docs/c/errors.md
 msgid "What to do depends on why it happened:"
-msgstr ""
+msgstr "O que fazer depende de por que aconteceu:"
 
 #: docs/c/errors.md
 msgid "The program can do without it: send the request without that field."
-msgstr ""
+msgstr "O programa pode passar sem ele: envie a requisição sem esse campo."
 
 #: docs/c/errors.md
 msgid "The server speaks a newer version on another port or transport: connect there ([the KMIP version](1))."
