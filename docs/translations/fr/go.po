@@ -903,7 +903,7 @@ msgstr "Pour `profiles` : le port du deuxième serveur, sur `KMIP_HOST`, et s'i
 
 #: bindings/go/examples/README.md
 msgid "For `profiles`: a profile to load first, from a file in [the format of a profile](1) (`kmipkit.LoadProfileFile`), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "Pour `profiles` : un profil à charger d'abord, depuis un fichier dans [le format d'un profil](1) (`kmipkit.LoadProfileFile`), que `KMIP_PROFILE` peut ensuite nommer."
 
 #: bindings/go/examples/README.md
 msgid "`quickstart` and `listener` read only the variables they need; the second reads its own:"
@@ -927,7 +927,7 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "[`internal/common`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
-msgstr ""
+msgstr "[`internal/common`](1) contient ce qu'ils partagent (lire ces variables, signaler une erreur, créer une clé, supprimer un objet) ; ce n'est pas un exemple."
 
 #: bindings/go/examples/README.md
 msgid "All pass; `certificate` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`). `quickstart`, `batch` and `listener` did not exist yet."
@@ -1079,7 +1079,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `StatusConfiguration` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`MinimumTLSVersion: kmipkit.TLS13`), and check the group agreed on (`client.TLSDetails()`)."
-msgstr ""
+msgstr "**Un groupe hybride a besoin d'OpenSSL 3.5 ou ultérieur**, de ce côté, et d'un serveur dont le TLS a les hybrides de ML-KEM. Un nom que cet OpenSSL n'a pas est une erreur du type `StatusConfiguration` à la connexion. Avec seulement des groupes hybrides, un serveur qui n'en a aucun refuse TLS 1.3 ; mais TLS 1.2, permis par défaut, peut encore convenir d'un échange de clés sans aucun groupe (RSA, Diffie-Hellman sur corps fini), qui n'est pas post-quantique. Pour exiger un groupe hybride, fixez aussi le minimum à TLS 1.3 (`MinimumTLSVersion: kmipkit.TLS13`), et vérifiez le groupe convenu (`client.TLSDetails()`)."
 
 #: docs/go/connecting.md
 msgid "An `AsyncPool` has it too (`pool.TLSDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
