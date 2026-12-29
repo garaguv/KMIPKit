@@ -839,7 +839,7 @@ msgstr ""
 
 #: docs/cpp/requests.md
 msgid "Identifiers (`Id`)"
-msgstr ""
+msgstr "식별자(`Id`)"
 
 #: docs/cpp/requests.md
 msgid "KMIP identifies objects by text string, by placeholder (inside a batch), by batch item index, or, in KMIP 3.0, by name/reference:"
@@ -2563,7 +2563,7 @@ msgstr ""
 
 #: docs/cpp/probe.md
 msgid "Field of `ProbeOptions`"
-msgstr ""
+msgstr "`ProbeOptions`의 필드"
 
 #: docs/cpp/probe.md
 msgid "The host, TLS, the waiting, `max_message_size`, `max_depth`, the credentials, and in `versions` the versions to measure."
@@ -2801,7 +2801,7 @@ msgstr ""
 
 #: docs/cpp/diagnostics.md
 msgid "Field of `TraceEvent`"
-msgstr ""
+msgstr "`TraceEvent`의 필드"
 
 #: docs/cpp/diagnostics.md
 msgid "In which `EventKind`"

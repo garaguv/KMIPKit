@@ -1439,7 +1439,7 @@ msgstr ""
 
 #: docs/java/requests.md
 msgid "`io.github.kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](1))"
-msgstr ""
+msgstr "`io.github.kmipkit.vendors.Cosmian.CertificateAttributes`([벤더](1))"
 
 #: docs/java/requests.md
 msgid "Each gives an ordinary `Item`: what it built can be read, changed with `with`, or sent where any item goes."

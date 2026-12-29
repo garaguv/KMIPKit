@@ -1491,7 +1491,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "Field of `Call`"
-msgstr ""
+msgstr "`Call`의 필드"
 
 #: docs/node/requests.md
 msgid "nothing is said, which a server takes as Prohibited"
