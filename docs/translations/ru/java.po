@@ -1309,7 +1309,7 @@ msgstr "Объект по ссылке."
 
 #: docs/java/requests.md
 msgid "A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing else back. So give the next call the `Id` of the response, and not its `text()`; if you store the text, store its `kind()` with it."
-msgstr ""
+msgstr "Сервер KMIP 3.0 может в своих ответах называть объекты через *Reference* и не принимать обратно ничего другого. Поэтому передавайте следующему вызову `Id` из ответа, а не его `text()`; если вы сохраняете текст, сохраняйте вместе с ним и его `kind()`."
 
 #: docs/java/requests.md
 msgid "An identifier that is missing (`null`) is refused by the shortcuts: it is never taken for the placeholder, which is said with `Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`. An empty text (`Id.of(\"\")`) is sent as it is, and the server says that there is no such object. A form the connection's version does not have is refused before anything is sent. In a response, `id.text()` is the identifier, and `id.toString()` prints it."
@@ -2117,7 +2117,7 @@ msgstr "Для вида `PENDING` — то, что передают в *Poll*; �
 
 #: docs/java/errors.md
 msgid "Whether it is certain the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr ""
+msgstr "Точно ли сервер ничего не получил. False, как только вызов, который отправляет несколько запросов (`retire`, `rewrap`, перенос), отправил один из них, что бы его ни остановило (начиная с 1.6.0)."
 
 #: docs/java/errors.md
 #, fuzzy
@@ -3347,7 +3347,7 @@ msgstr "нет: зашифрованный ключ — это `CONFIGURATION` �
 
 #: docs/java/settings.md
 msgid "The authorities whose servers are accepted, a PEM file. A revocation list in it is refused: that goes in `crlFile` ([how](1); from 1.6.0 on)."
-msgstr ""
+msgstr "Центры сертификации, серверы которых принимаются, — файл PEM. Список отозванных сертификатов в нём отклоняется: ему место в `crlFile` ([как](1); начиная с 1.6.0)."
 
 #: docs/java/settings.md
 msgid "Messages arrive as HTTPS `POST` requests to this path (null: `/kmip`), each in the encoding its `Content-Type` says."
