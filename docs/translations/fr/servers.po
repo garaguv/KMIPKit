@@ -6551,7 +6551,7 @@ msgstr "Le DER dont ceux-ci ont besoin : certificats, demandes, PKCS#12"
 
 #: verifications/node/README.md
 msgid "Crypto-agility: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (_Ephemeral_), replacement links, automatic rotation, _Quantum Safe_, and whether _Protect Stop Date_ and _Set Constraints_ are applied, and where the _Application Specific Information_ that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, _Register_, _Re-key_)"
-msgstr ""
+msgstr "La crypto-agilité : où va le Name au Re-key, trouver la clé qui sert, chiffrer de nouveau en un seul lot sans que le texte en clair revienne (_Ephemeral_), les liens de remplacement, la rotation automatique, _Quantum Safe_, et si _Protect Stop Date_ et _Set Constraints_ sont appliqués, et où est gardée l'_Application Specific Information_ que `kmipkit-agility` écrit dans chaque objet (deux instances, un texte long, les attributs communs d'une paire de clés, _Register_, _Re-key_)"
 
 #: verifications/node/README.md
 msgid "The package of crypto-agility, `kmipkit-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](1))"
@@ -6563,11 +6563,11 @@ msgstr "Le chiffrement d'enveloppe avec le serveur : sceller et ouvrir, un octe
 
 #: verifications/node/README.md
 msgid "The suite `signing`: the keys of tokens over a change, and a key of the KMS as a `KmipKey`. `node:tls` takes no such key: the TLS server is another process, with the PKCS#11 module that `--pkcs11-module` names, and is not run without it"
-msgstr ""
+msgstr "La suite `signing` : les clés des jetons à travers un changement, et une clé du KMS comme une `KmipKey`. `node:tls` n'accepte pas une telle clé : le serveur TLS est un autre processus, avec le module PKCS#11 que nomme `--pkcs11-module`, et ne s'exécute pas sans lui"
 
 #: verifications/node/README.md
 msgid "A check is a function `body(s: Session, argument)` given to `Session.check()`, which resolves to whether it passed. Every step that can fail gives a false value (`false`, or `null` where it gives something) after recording why in the session; the first failure is the one that counts. Code adapted to one server carries an `INTEROP` block, as in the other batteries."
-msgstr ""
+msgstr "Un contrôle est une fonction `body(s: Session, argument)` donnée à `Session.check()`, qui est résolue en disant s'il a réussi. Chaque étape qui peut échouer donne une valeur fausse (`false`, ou `null` là où elle donne quelque chose) après avoir enregistré pourquoi dans la session ; c'est le premier échec qui compte. Le code adapté à un serveur porte un bloc `INTEROP`, comme dans les autres batteries de tests."
 
 #: verifications/node/README.md
 msgid "CI (the `checks` and `verifier` jobs of [`node.yml`](1)) runs these, installs the battery, reads its `--help` and checks that it fails as it should without a server. Against a server it runs [every night](2)."
@@ -6575,112 +6575,112 @@ msgstr "La CI (les tâches `checks` et `verifier` de [`node.yml`](1)) les lance,
 
 #: verifications/node/README.md
 msgid "The test server of the repository (`kmipkit-test-server`): KMIP 2.1 over TTLV/TLS, and 2.0 and 3.0 over JSON/HTTPS and XML/HTTPS"
-msgstr ""
+msgstr "Le serveur de test du dépôt (`kmipkit-test-server`) : KMIP 2.1 sur TTLV/TLS, et 2.0 et 3.0 sur JSON/HTTPS et XML/HTTPS"
 
 #: verifications/node/README.md
 msgid "Every check has the same outcome, with the same text (but for the words of the crypto library), as in the Python battery."
-msgstr ""
+msgstr "Chaque contrôle a le même résultat, avec le même texte (sauf les mots de la bibliothèque de cryptographie), que dans la batterie de tests en Python."
 
 #: verifications/node/README.md
 msgid "Cosmian KMS 5.30.0 in a container, in the run of every night: KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 dans un conteneur, dans l'exécution de toutes les nuits : KMIP 2.0 et 2.1 sur TTLV/TLS, TTLV/HTTPS et JSON/HTTPS"
 
 #: verifications/node/README.md
 msgid "`cargo xtask verify`: every check has the same outcome as in the other seven languages."
-msgstr ""
+msgstr "`cargo xtask verify` : chaque contrôle a le même résultat que dans les sept autres langages."
 
 #: verifications/cosmian/README.md
 msgid "Cosmian KMS for the verification battery"
-msgstr ""
+msgstr "Cosmian KMS pour la batterie de tests de vérification"
 
 #: verifications/cosmian/README.md
 msgid "Cosmian KMS 5.31.0 in a container, set up as the published report of it ([`docs/interop/cosmian-kms-5.31.0.md`](1)) was made: KMIP in TTLV over TLS on port 5696, and in TTLV and JSON over HTTPS on port 9998, both with client certificates."
-msgstr ""
+msgstr "Cosmian KMS 5.31.0 dans un conteneur, préparé comme il l'était quand son rapport publié ([`docs/interop/cosmian-kms-5.31.0.md`](1)) a été fait : KMIP en TTLV sur TLS sur le port 5696, et en TTLV et JSON sur HTTPS sur le port 9998, les deux avec des certificats client."
 
 #: verifications/cosmian/README.md
 msgid "Starts the container `cosmian-kms` (the image pinned by its digest) and waits until both ports answer. Makes the certificates in `DIR` first if they are not there. With `KMIPKIT_START_UNLESS=HOST:PORT`, it does not start if something answers there: another server under test that must not run at the same time. Its ports are published on 127.0.0.1, or on the address of `KMIPKIT_COSMIAN_BIND` (`0.0.0.0` for a client on another machine, as the benchmark in the cloud has)."
-msgstr ""
+msgstr "Démarre le conteneur `cosmian-kms` (l'image épinglée par son digest) et attend que les deux ports répondent. Crée d'abord les certificats dans `DIR` s'ils n'y sont pas. Avec `KMIPKIT_START_UNLESS=HOST:PORT`, il ne démarre pas si quelque chose y répond : un autre serveur en cours de test qui ne doit pas s'exécuter en même temps. Ses ports sont publiés sur 127.0.0.1, ou sur l'adresse de `KMIPKIT_COSMIAN_BIND` (`0.0.0.0` pour un client sur une autre machine, comme en a un la mesure de performance dans le cloud)."
 
 #: verifications/cosmian/README.md
 msgid "A certificate authority, a certificate for `localhost` and a client certificate (Common Name `kmipkit`), valid 30 days. Test keys, made fresh."
-msgstr ""
+msgstr "Une autorité de certification, un certificat pour `localhost` et un certificat client (Common Name `kmipkit`), valides 30 jours. Des clés de test, créées à neuf."
 
 #: verifications/cosmian/README.md
 msgid "The server's settings."
-msgstr ""
+msgstr "Les paramètres du serveur."
 
 #: verifications/cosmian/README.md
 msgid "The examples of the core package of every language, or of those named."
-msgstr ""
+msgstr "Les exemples du paquet principal de chaque langage, ou de ceux qui sont nommés."
 
 #: verifications/cosmian/README.md
 msgid "The examples of crypto-agility of every language (a policy, a store of a folder, a central server, a check of what the KMS can do, a rotation, a migration, the certificates that expire), and of [envelope encryption](1), against the started server, with the certificates of `DIR`; the central server's certificate is the KMS's. Built first as its header says."
-msgstr ""
+msgstr "Les exemples de crypto-agilité de chaque langage (une politique, un magasin dans un dossier, un serveur central, une vérification de ce que le KMS peut faire, une rotation, une migration, les certificats qui expirent), et ceux de [chiffrement d'enveloppe](1), avec le serveur démarré, avec les certificats de `DIR` ; le certificat du serveur central est celui du KMS. Compilés d'abord comme le dit son en-tête."
 
 #: verifications/cosmian/README.md
 msgid "The workflow `interop.yml` runs that every night, then the suites that try what KMIPKit does with the server, and in another job `examples.sh` and `agility-examples.sh`: every example must end well. The eight programs must say the same of every check, and the summary of the Rust report must be the published one. When a change is meant to move it (a check added, a fix of the library), the report is made again in the same commit, and `cargo xtask server-pages --report` copies its tables and checks into [the page of the server](1):"
-msgstr ""
+msgstr "Le workflow `interop.yml` lance cela toutes les nuits, puis les suites qui essaient ce que KMIPKit fait avec le serveur et, dans une autre tâche, `examples.sh` et `agility-examples.sh` : chaque exemple doit bien finir. Les huit programmes doivent dire la même chose de chaque contrôle, et le résumé du rapport de Rust doit être celui qui est publié. Quand un changement est fait pour le modifier (un contrôle ajouté, une correction de la bibliothèque), le rapport est refait dans le même commit, et `cargo xtask server-pages --report` copie ses tableaux et ses contrôles dans [la page du serveur](1) :"
 
 #: verifications/cosmian/README.md
 msgid "The server is reached by `127.0.0.1`, the only address the container listens on: by `localhost`, a system where that name also has `::1` would try the IPv6 check, and the summary would not be the published one."
-msgstr ""
+msgstr "Le serveur s'atteint par `127.0.0.1`, la seule adresse sur laquelle écoute le conteneur : par `localhost`, un système où ce nom a aussi `::1` essaierait le contrôle d'IPv6, et le résumé ne serait pas celui qui est publié."
 
 #: verifications/cosmian/README.md
 msgid "Each `start.sh` begins with an empty database; `docker rm -f cosmian-kms` throws it away."
-msgstr ""
+msgstr "Chaque `start.sh` commence avec une base de données vide ; `docker rm -f cosmian-kms` la jette."
 
 #: verifications/pqctoday/README.md
 msgid "PQCToday KMIP server for the verification battery"
-msgstr ""
+msgstr "Le serveur PQCToday KMIP pour la batterie de tests de vérification"
 
 #: verifications/pqctoday/README.md
 msgid "The KMIP 3.0 server of [PQCToday](1) (`pqctoday-kmip`), set up as the published report of it ([`docs/interop/pqctoday-kmip-0.17.0.md`](2)) was made: KMIP 3.0 only, in TTLV over TLS 1.3 on port 5696, with client certificates, everything kept in memory. It is a server written in Rust on a PKCS#11 engine of its own, aimed at post-quantum algorithms, under the AGPL-3.0; there is no image of it, so it is built from its sources."
-msgstr ""
+msgstr "Le serveur KMIP 3.0 de [PQCToday](1) (`pqctoday-kmip`), préparé comme il l'était quand son rapport publié ([`docs/interop/pqctoday-kmip-0.17.0.md`](2)) a été fait : KMIP 3.0 seulement, en TTLV sur TLS 1.3 sur le port 5696, avec des certificats client, tout étant gardé en mémoire. C'est un serveur écrit en Rust sur un moteur PKCS#11 à lui, tourné vers les algorithmes post-quantiques, sous AGPL-3.0 ; il n'en existe pas d'image : il est donc compilé à partir de ses sources."
 
 #: verifications/pqctoday/README.md
 msgid "Starts the server in the background and waits until the port answers. Makes the certificates in `DIR` first if they are not there, with [`../cosmian/certs.sh`](1). Its log and process number go to `DIR/server.log` and `DIR/server.pid`. `PQCTODAY_KMIP` names its program. With `KMIPKIT_START_UNLESS=HOST:PORT`, it does not start if something answers there."
-msgstr ""
+msgstr "Démarre le serveur en arrière-plan et attend que le port réponde. Crée d'abord les certificats dans `DIR` s'ils n'y sont pas, avec [`../cosmian/certs.sh`](1). Son log et son numéro de processus vont dans `DIR/server.log` et `DIR/server.pid`. `PQCTODAY_KMIP` nomme son programme. Avec `KMIPKIT_START_UNLESS=HOST:PORT`, il ne démarre pas si quelque chose y répond."
 
 #: verifications/pqctoday/README.md
 msgid "The server closes the connection after each answer, so the verification runs with `--connection per-request`."
-msgstr ""
+msgstr "Le serveur ferme la connexion après chaque réponse : la vérification s'exécute donc avec `--connection per-request`."
 
 #: verifications/pqctoday/README.md
 msgid "Built from the commit `e8ee385` of 2026-11-22 (version 0.17.0 of the crate `pqctoday-kmip`). Only the folders `kmip` and `rust` (its PKCS#11 engine) are needed:"
-msgstr ""
+msgstr "Compilé à partir du commit `e8ee385` du 2026-11-22 (version 0.17.0 de la crate `pqctoday-kmip`). Seuls les dossiers `kmip` et `rust` (son moteur PKCS#11) sont nécessaires :"
 
 #: verifications/pqctoday/README.md
 msgid "Then, from this repository:"
-msgstr ""
+msgstr "Ensuite, depuis ce dépôt :"
 
 #: verifications/pqctoday/README.md
 msgid "`cargo xtask verify` leaves the report of each language in its `--output`; `cargo xtask server-pages --report OUTPUT/rust/pqctoday-kmip-0.17.0-results.md` copies the tables and the checks of the Rust one into [the page of the server](1)."
-msgstr ""
+msgstr "`cargo xtask verify` laisse le rapport de chaque langage dans son `--output` ; `cargo xtask server-pages --report OUTPUT/rust/pqctoday-kmip-0.17.0-results.md` copie les tableaux et les contrôles de celui de Rust dans [la page du serveur](1)."
 
 #: verifications/pqctoday/README.md
 msgid "Each start begins with nothing stored; stopping the server throws it away. Never run it with Cosmian KMS or another server on the same port."
-msgstr ""
+msgstr "Chaque démarrage commence sans rien de stocké ; arrêter le serveur jette tout ce qui est stocké. Ne le lancez jamais avec Cosmian KMS ou un autre serveur sur le même port."
 
 #: verifications/post-quantum/README.md
 msgid "A key pair of ML-DSA-65 and one of ML-KEM-768"
-msgstr ""
+msgstr "Une paire de clés de ML-DSA-65 et une de ML-KEM-768"
 
 #: verifications/post-quantum/README.md
 msgid "For the checks that register a post-quantum key in a server: everybody has these keys, so they are for tests only. The seeds are the bytes 0 to 31 (ML-DSA) and 0 to 63 (ML-KEM)."
-msgstr ""
+msgstr "Pour les contrôles qui enregistrent une clé post-quantique dans un serveur : tout le monde a ces clés, elles sont donc uniquement pour les tests. Les graines sont les octets 0 à 31 (ML-DSA) et 0 à 63 (ML-KEM)."
 
 #: verifications/post-quantum/README.md
 msgid "The private key in PKCS#8, with the seed and the key (RFC 9881 and RFC 9935, the choice `both`)"
-msgstr ""
+msgstr "La clé privée en PKCS#8, avec la graine et la clé (RFC 9881 et RFC 9935, le choix `both`)"
 
 #: verifications/post-quantum/README.md
 msgid "Its public key, a SubjectPublicKeyInfo"
-msgstr ""
+msgstr "Sa clé publique, un SubjectPublicKeyInfo"
 
 #: verifications/post-quantum/README.md
 msgid "In the two private keys the seed starts at the byte 30, and the key 4 bytes after the seed ends and goes on to the end of the file. Those are the *Seed* and the *Key* of a *Seed Private Key*."
-msgstr ""
+msgstr "Dans les deux clés privées, la graine commence à l'octet 30, et la clé 4 octets après la fin de la graine, jusqu'à la fin du fichier. Ce sont la *Seed* et la *Key* d'une *Seed Private Key*."
 
 #: verifications/post-quantum/README.md
 msgid "Made with OpenSSL 3.5.5:"
-msgstr ""
+msgstr "Créées avec OpenSSL 3.5.5 :"
