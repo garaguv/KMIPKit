@@ -19,6 +19,8 @@ das hier fehlt, ergänzt es in derselben Änderung.
   „Objekte finden“, „Verbindung herstellen“. Nur Substantive und das erste Wort
   werden großgeschrieben.
 - Anführungszeichen „so“. Wo der englische Text Code zeigt, bleibt er Code.
+- Auslassungspunkte mit Leerzeichen davor: „*Create*, *Get* …“. In Code und in
+  zitierten Fehlertexten bleiben sie `...`.
 - Zusammensetzungen mit einer Abkürzung oder einem englischen Wort bekommen
   einen Bindestrich: KMIP-Server, TLS-Handshake, AES-Schlüssel, `Client`-Objekt.
 - Operationen sind Neutrum oder stehen ohne Artikel: „ein *Create*“, „*Locate*

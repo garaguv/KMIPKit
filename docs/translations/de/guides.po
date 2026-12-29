@@ -4267,7 +4267,7 @@ msgstr "Ein Server sendet solche Attribute, und der Rest der Antwort wird gebrau
 
 #: docs/configuration.md
 msgid "Whether the response to an operation on one object (Get, Activate, Destroy, Encrypt...) must name the object its request named, as KMIP says: one about another object fails with `Error::IdentifierMismatch` (kind `InvalidResponse`). In a batch, a request by the *ID Placeholder* or an earlier request's index must be answered about an object an earlier request was answered with; one with no identifier that goes on with a multi-part operation (a *Correlation Value*) is not compared. In a batch of KMIP 2.x, an answer without the *Unique Batch Item ID* of its request, other than a failure, fails the batch. Nothing changes on the wire. `Off` stops the comparison and takes the answers of a batch in the order of the requests, unless it let the server choose the order. No profile sets it."
-msgstr "Ob die Antwort auf eine Operation an einem einzelnen Objekt (Get, Activate, Destroy, Encrypt...) das Objekt nennen muss, das ihre Anfrage genannt hat, wie KMIP es sagt: Eine über ein anderes Objekt schlägt mit `Error::IdentifierMismatch` fehl (Fehlerart `InvalidResponse`). In einem Batch muss eine Anfrage über den *ID Placeholder* oder den Index einer früheren Anfrage mit einem Objekt beantwortet werden, mit dem eine frühere Anfrage beantwortet wurde; eine ohne Kennung, die eine mehrteilige Operation fortsetzt (ein *Correlation Value*), wird nicht verglichen. In einem Batch von KMIP 2.x lässt eine Antwort ohne die *Unique Batch Item ID* ihrer Anfrage, sofern sie kein Fehler ist, den Batch fehlschlagen. Auf der Leitung ändert sich nichts. `Off` beendet den Vergleich und nimmt die Antworten eines Batches in der Reihenfolge der Anfragen, es sei denn, der Batch hat dem Server die Reihenfolge überlassen. Kein Profil setzt es."
+msgstr "Ob die Antwort auf eine Operation an einem einzelnen Objekt (Get, Activate, Destroy, Encrypt …) das Objekt nennen muss, das ihre Anfrage genannt hat, wie KMIP es sagt: Eine über ein anderes Objekt schlägt mit `Error::IdentifierMismatch` fehl (Fehlerart `InvalidResponse`). In einem Batch muss eine Anfrage über den *ID Placeholder* oder den Index einer früheren Anfrage mit einem Objekt beantwortet werden, mit dem eine frühere Anfrage beantwortet wurde; eine ohne Kennung, die eine mehrteilige Operation fortsetzt (ein *Correlation Value*), wird nicht verglichen. In einem Batch von KMIP 2.x lässt eine Antwort ohne die *Unique Batch Item ID* ihrer Anfrage, sofern sie kein Fehler ist, den Batch fehlschlagen. Auf der Leitung ändert sich nichts. `Off` beendet den Vergleich und nimmt die Antworten eines Batches in der Reihenfolge der Anfragen, es sei denn, der Batch hat dem Server die Reihenfolge überlassen. Kein Profil setzt es."
 
 #: docs/configuration.md
 msgid "A server known to write identifiers in a form of its own, or not to return the *Unique Batch Item ID* (`Off`)."
@@ -4679,7 +4679,7 @@ msgstr "Wie viele Bytes ein wiederverwendeter Datenschlüssel versiegelt."
 
 #: docs/configuration.md
 msgid "One leaked data key must open less, or large files share one."
-msgstr "Ein einzelner geleakter Datenschlüssel soll weniger öffnen, oder große Dateien teilen sich einen."
+msgstr "Ein einzelner geleakter Datenschlüssel muss weniger öffnen, oder große Dateien teilen sich einen."
 
 #: docs/configuration.md
 msgid "Whether opened data keys are kept, up to so many and so long. A revoked KMS key still opens for that time."
@@ -5155,7 +5155,7 @@ msgstr "Auf einer neuen Verbindung gesendet, einmal, was auch immer `Retry` sagt
 
 #: docs/connections.md
 msgid "Everything else (*Create*, *Register*, *Activate*, *Destroy*, *Encrypt*, *Sign*...)"
-msgstr "Alles andere (*Create*, *Register*, *Activate*, *Destroy*, *Encrypt*, *Sign*...)"
+msgstr "Alles andere (*Create*, *Register*, *Activate*, *Destroy*, *Encrypt*, *Sign* …)"
 
 #: docs/connections.md
 msgid "**Not sent again.** The call returns the error."
@@ -5563,7 +5563,7 @@ msgstr "Ein Trace ist eine Funktion des Programms, die dem Client übergeben wir
 
 #: docs/diagnostics.md
 msgid "The text is made by `codec::describe`, which **hides every Byte String and Big Integer** (it shows their size), everything a *Credential Value* holds but who it is for (the *Username* and the identifiers of a device), and a text or a number that stands where a secret goes (*Password*, *Ticket Value*, *OTP Seed*, *Key Material*, *Data*...). A tree cannot tell a key from a certificate, so it hides them all: keys, plaintext, ciphertext, IVs, signatures, digests. Tags, enumeration values, numbers, dates, names and identifiers are shown."
-msgstr "Den Text erzeugt `codec::describe`. Es **verbirgt jeden Byte String und jeden Big Integer** (es zeigt ihre Größe), alles, was ein *Credential Value* enthält, außer für wen es ist (der *Username* und die Kennungen eines Geräts), und einen Text oder eine Zahl an einer Stelle, an der ein Geheimnis steht (*Password*, *Ticket Value*, *OTP Seed*, *Key Material*, *Data*...). Ein Baum kann einen Schlüssel nicht von einem Zertifikat unterscheiden, also verbirgt es sie alle: Schlüssel, Klartext, Chiffrat, IVs, Signaturen, Digests. Tags, Werte von Enumerationen, Zahlen, Datumsangaben, Namen und Kennungen werden gezeigt."
+msgstr "Den Text erzeugt `codec::describe`. Es **verbirgt jeden Byte String und jeden Big Integer** (es zeigt ihre Größe), alles, was ein *Credential Value* enthält, außer für wen es ist (der *Username* und die Kennungen eines Geräts), und einen Text oder eine Zahl an einer Stelle, an der ein Geheimnis steht (*Password*, *Ticket Value*, *OTP Seed*, *Key Material*, *Data* …). Ein Baum kann einen Schlüssel nicht von einem Zertifikat unterscheiden, also verbirgt es sie alle: Schlüssel, Klartext, Chiffrat, IVs, Signaturen, Digests. Tags, Werte von Enumerationen, Zahlen, Datumsangaben, Namen und Kennungen werden gezeigt."
 
 #: docs/diagnostics.md
 msgid "Each item is on a line of its own: a line break, a tab or another control character in a text is written escaped (`\\n`, `\\t`, `\\u{1b}`), and so a backslash is `\\\\`, so that a value the server sent cannot start a line that looks like another item in a log."
@@ -5659,7 +5659,7 @@ msgstr "Ohne es zu ändern"
 
 #: docs/diagnostics.md
 msgid "Any logger of the `log` facade: `env_logger`, `tracing` with `tracing-log`... (`RUST_LOG=kmipkit=debug` with `env_logger`). The crate never installs one."
-msgstr "Ein beliebiger Logger der Fassade `log`: `env_logger`, `tracing` mit `tracing-log`... (`RUST_LOG=kmipkit=debug` mit `env_logger`). Das Crate installiert nie einen."
+msgstr "Ein beliebiger Logger der Fassade `log`: `env_logger`, `tracing` mit `tracing-log` … (`RUST_LOG=kmipkit=debug` mit `env_logger`). Das Crate installiert nie einen."
 
 #: docs/diagnostics.md
 msgid "Its logger's own (`RUST_LOG`). `kmipkit::logging::env_level()` reads `KMIPKIT_LOG` for a program that wants to honour it too."
@@ -5691,7 +5691,7 @@ msgstr "`kmipkit::set_logger(LogLevel::Debug, function)`, oder ein `ScopedLogger
 
 #: docs/diagnostics.md
 msgid "`kmipkit.enable_logging(logging.DEBUG)`: to the logger `kmipkit` and its children (`kmipkit.client`...)."
-msgstr "`kmipkit.enable_logging(logging.DEBUG)`: an den Logger `kmipkit` und seine Kinder (`kmipkit.client`...)."
+msgstr "`kmipkit.enable_logging(logging.DEBUG)`: an den Logger `kmipkit` und seine Kinder (`kmipkit.client` …)."
 
 #: docs/diagnostics.md
 msgid "`kmipkit.EnableLogging(slog.LevelDebug, logger)`: to a `*slog.Logger`."
@@ -5827,7 +5827,7 @@ msgstr "Histogramm, ein Messwert je Aufruf"
 
 #: docs/telemetry.md
 msgid "`rpc.system.name` = `kmip`, `rpc.method` = the operation, `error.type` = the kind of error (`SERVER`, `TIMEOUT`, ...) if it failed, `kmip.result_reason` = the server's reason (`Item Not Found`) if it gave one"
-msgstr "`rpc.system.name` = `kmip`, `rpc.method` = die Operation, `error.type` = die Fehlerart (`SERVER`, `TIMEOUT`, ...), falls er fehlschlug, `kmip.result_reason` = der Grund des Servers (`Item Not Found`), falls er einen angegeben hat"
+msgstr "`rpc.system.name` = `kmip`, `rpc.method` = die Operation, `error.type` = die Fehlerart (`SERVER`, `TIMEOUT`, …), falls er fehlschlug, `kmip.result_reason` = der Grund des Servers (`Item Not Found`), falls er einen angegeben hat"
 
 #: docs/telemetry.md
 msgid "Histogram, one measure per wait"
@@ -7295,7 +7295,7 @@ msgstr "*Get Attributes* im Ziel: Beide Server werden verglichen."
 
 #: docs/transfer.md
 msgid "At the end, the links between objects (public and private key, certificate, replaced and replacement, wrapping key...) are written with the new identifiers. In the source, everything it does only reads. One thing the source changes by itself: *Get*, asked of a source without *Export* and in a rehearsal too, makes the *Fresh* of a key false, as any *Get* does. A key that was not *Fresh* in the source is made so in the target."
-msgstr "Am Ende werden die Verknüpfungen zwischen Objekten (öffentlicher und privater Schlüssel, Zertifikat, Ersetztes und Ersatz, Wrapping-Schlüssel...) mit den neuen Kennungen geschrieben. In der Quelle liest alles, was es tut, nur. Eines ändert die Quelle von sich aus: *Get*, das von einer Quelle ohne *Export* und auch in einem Probelauf verlangt wird, setzt *Fresh* eines Schlüssels auf false, wie jedes *Get*. Ein Schlüssel, der in der Quelle nicht *Fresh* war, wird es auch im Ziel nicht."
+msgstr "Am Ende werden die Verknüpfungen zwischen Objekten (öffentlicher und privater Schlüssel, Zertifikat, Ersetztes und Ersatz, Wrapping-Schlüssel …) mit den neuen Kennungen geschrieben. In der Quelle liest alles, was es tut, nur. Eines ändert die Quelle von sich aus: *Get*, das von einer Quelle ohne *Export* und auch in einem Probelauf verlangt wird, setzt *Fresh* eines Schlüssels auf false, wie jedes *Get*. Ein Schlüssel, der in der Quelle nicht *Fresh* war, wird es auch im Ziel nicht."
 
 #: docs/transfer.md
 msgid "The two ways"
@@ -10507,7 +10507,7 @@ msgstr "`{\"results\": [...]}`: für jede das Dokument des Befehls, oder `{\"id\
 
 #: docs/cli.md
 msgid "`kind` is the library's [kind of error](1) (`SERVER`, `CONNECTION`...), or `usage` and `failed` for the tool's own."
-msgstr "`kind` ist die [Fehlerart](1) der Bibliothek (`SERVER`, `CONNECTION`...), oder `usage` und `failed` für die des Werkzeugs selbst."
+msgstr "`kind` ist die [Fehlerart](1) der Bibliothek (`SERVER`, `CONNECTION` …), oder `usage` und `failed` für die des Werkzeugs selbst."
 
 #: docs/cli.md
 msgid "Exit status"
@@ -10655,7 +10655,7 @@ msgstr "Wie die Objekte des Servers gefunden, gezeigt, aktiviert, widerrufen, ro
 
 #: docs/cli/key.md
 msgid "The objects of the server (*Locate*), one line each: not only keys, but also certificates, *Secret Data* and *Opaque Objects*. The type says which: look at it before a script revokes or destroys what is listed. Each line has identifier, type, algorithm and length, state, names. Filters: `--name NAME`, `--state NAME` (`pre-active`, `active`, `deactivated`, `compromised`, `destroyed`...), `--algorithm NAME`, `--group NAME` (not over KMIP 3.0); `--limit N` (default 100). If the server has more than are shown, it says so on standard error; or that it may have more, if the server gives the same page again and does not say how many there are."
-msgstr "Die Objekte des Servers (*Locate*), je eine Zeile: nicht nur Schlüssel, sondern auch Zertifikate, *Secret Data* und *Opaque Objects*. Der Typ sagt, was es ist: Sehen Sie ihn sich an, bevor ein Skript widerruft oder vernichtet, was aufgelistet ist. Jede Zeile enthält Kennung, Typ, Algorithmus und Länge, Zustand, Namen. Filter: `--name NAME`, `--state NAME` (`pre-active`, `active`, `deactivated`, `compromised`, `destroyed`...), `--algorithm NAME`, `--group NAME` (nicht über KMIP 3.0); `--limit N` (Standardwert 100). Hat der Server mehr als die gezeigten, sagt es das auf der Standardfehlerausgabe; oder dass er mehr haben kann, wenn der Server dieselbe Seite noch einmal zurückgibt und nicht sagt, wie viele es sind."
+msgstr "Die Objekte des Servers (*Locate*), je eine Zeile: nicht nur Schlüssel, sondern auch Zertifikate, *Secret Data* und *Opaque Objects*. Der Typ sagt, was es ist: Sehen Sie ihn sich an, bevor ein Skript widerruft oder vernichtet, was aufgelistet ist. Jede Zeile enthält Kennung, Typ, Algorithmus und Länge, Zustand, Namen. Filter: `--name NAME`, `--state NAME` (`pre-active`, `active`, `deactivated`, `compromised`, `destroyed` …), `--algorithm NAME`, `--group NAME` (nicht über KMIP 3.0); `--limit N` (Standardwert 100). Hat der Server mehr als die gezeigten, sagt es das auf der Standardfehlerausgabe; oder dass er mehr haben kann, wenn der Server dieselbe Seite noch einmal zurückgibt und nicht sagt, wie viele es sind."
 
 #: docs/cli/key.md
 msgid "The attributes of one key, as `key list` shows them; with `--json`, its usage and its *Object Group* too (`null` over KMIP 3.0, which has none). Never its material."
@@ -11071,7 +11071,7 @@ msgstr "Was fragt"
 
 #: docs/cli/send.md
 msgid "`send` asks before anything but what only reads, uses a key or makes a new object. So it asks for a *Destroy*, and for every operation of a vendor, since nobody here knows what it does. Without a terminal it needs `--yes`. `--dry-run` shows the message, whatever it is, and sends nothing."
-msgstr "`send` fragt vor allem, was nicht nur liest, einen Schlüssel verwendet oder ein neues Objekt erzeugt. Es fragt also bei einem *Destroy* und bei jeder Operation eines Herstellers, weil hier niemand weiß, was sie tut. Ohne Terminal braucht es `--yes`. `--dry-run` zeigt die Nachricht, was auch immer sie ist, und sendet nichts."
+msgstr "`send` fragt vor jeder Operation, außer vor denen, die nur lesen, einen Schlüssel verwenden oder ein neues Objekt erzeugen. Es fragt also bei einem *Destroy* und bei jeder Operation eines Herstellers, weil hier niemand weiß, was sie tut. Ohne Terminal braucht es `--yes`. `--dry-run` zeigt die Nachricht, was auch immer sie ist, und sendet nichts."
 
 #: docs/cli/send.md
 msgid "**It sends what you write.** *Set Defaults*, *Set Constraints*, *Set Endpoint Role* and *Re-Provision* change the server or the connection for everybody who uses them, and *Re-Provision* may leave your own credential without use. Try it first with `--dry-run`."
@@ -11867,7 +11867,7 @@ msgstr "Verwenden"
 
 #: docs/terraform.md
 msgid "The settings have the environment variables of the [command line](1) (`KMIP_HOST`, `KMIP_CA`, ...; not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor `KMIP_SERVER`), so a pipeline can give them without writing them; only `insecure` and `vendors` have none. The variables of the time limits are in seconds. The certificates can be the PEM text itself, which is how another provider gives them. A server with habits of its own is told as in the rest of KMIPKit: `profile = \"Cosmian KMS 5.30.0\"` ([profiles](2)), or only its names, `vendors = [\"Cosmian KMS 5.30.0\"]`."
-msgstr "Die Einstellungen haben die Umgebungsvariablen der [Kommandozeile](1) (`KMIP_HOST`, `KMIP_CA`, ...; nicht `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` oder `KMIP_SERVER`), eine Pipeline kann sie also angeben, ohne sie niederzuschreiben; nur `insecure` und `vendors` haben keine. Die Variablen der Zeitlimits sind in Sekunden. Die Zertifikate können der PEM-Text selbst sein, so wie ein anderer Provider sie liefert. Ein Server mit eigenen Gewohnheiten wird angegeben wie im übrigen KMIPKit: `profile = \"Cosmian KMS 5.30.0\"` ([Profile](2)), oder nur seine Namen, `vendors = [\"Cosmian KMS 5.30.0\"]`."
+msgstr "Die Einstellungen haben die Umgebungsvariablen der [Kommandozeile](1) (`KMIP_HOST`, `KMIP_CA`, …; nicht `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` oder `KMIP_SERVER`), eine Pipeline kann sie also angeben, ohne sie niederzuschreiben; nur `insecure` und `vendors` haben keine. Die Variablen der Zeitlimits sind in Sekunden. Die Zertifikate können der PEM-Text selbst sein, so wie ein anderer Provider sie liefert. Ein Server mit eigenen Gewohnheiten wird angegeben wie im übrigen KMIPKit: `profile = \"Cosmian KMS 5.30.0\"` ([Profile](2)), oder nur seine Namen, `vendors = [\"Cosmian KMS 5.30.0\"]`."
 
 #: docs/terraform.md
 msgid "`activate = true`, the default, leaves the object *Active*, ready to use. With `false` it stays as the server makes it, *Pre-Active* by KMIP, for who activates it another way."
@@ -12695,7 +12695,7 @@ msgstr "Dass *kein* Objekt ein Label hat, wird nicht gemerkt: Ein jetzt erzeugte
 
 #: docs/pkcs11.md
 msgid "**For that time, a program may use a key that it should not.** When the name is given to another key (a *Re-key* does it), or the key is revoked or destroyed, the label still finds the old one until the seconds end, and never longer. If the KMS still lets it be used, what is encrypted meanwhile is encrypted with it. So before you destroy a key whose name you gave to another, wait for more than that time, and look for what was encrypted in it. Give a few seconds. To stop a key at once, revoke it: that, the KMS looks at in each use."
-msgstr "**In dieser Zeit kann ein Programm einen Schlüssel verwenden, den es nicht verwenden sollte.** Geht der Name auf einen anderen Schlüssel über (ein *Re-key* tut das) oder wird der Schlüssel widerrufen oder vernichtet, findet das Label noch den alten, bis die Sekunden enden, und nie länger. Lässt das KMS ihn noch verwenden, wird das, was inzwischen verschlüsselt wird, mit ihm verschlüsselt. Bevor Sie also einen Schlüssel vernichten, dessen Namen Sie einem anderen gegeben haben, warten Sie länger als diese Zeit, und suchen Sie, was darin verschlüsselt wurde. Geben Sie einige wenige Sekunden an. Um einen Schlüssel sofort zu stoppen, widerrufen Sie ihn: Darauf sieht das KMS bei jeder Verwendung."
+msgstr "**In dieser Zeit kann ein Programm einen Schlüssel verwenden, den es nicht verwenden sollte.** Geht der Name auf einen anderen Schlüssel über (ein *Re-key* tut das) oder wird der Schlüssel widerrufen oder vernichtet, findet das Label noch den alten, bis die Sekunden enden, und nie länger. Lässt das KMS ihn noch verwenden, wird das, was inzwischen verschlüsselt wird, mit ihm verschlüsselt. Bevor Sie also einen Schlüssel vernichten, dessen Namen Sie einem anderen gegeben haben, warten Sie länger als diese Zeit, und suchen Sie nach dem, was in dieser Zeit verschlüsselt wurde. Geben Sie einige wenige Sekunden an. Um einen Schlüssel sofort zu stoppen, widerrufen Sie ihn: Darauf sieht das KMS bei jeder Verwendung."
 
 #: docs/pkcs11.md
 msgid "The PIN"
@@ -13779,7 +13779,7 @@ msgstr "`kmipkit config check`, in einem Terminal."
 
 #: docs/editors.md
 msgid "The commands that reach a server take the connection the tool has: its configuration file, its variables (`KMIP_HOST`...), a password from `KMIP_PASSWORD` or asked in the terminal ([the connection](1))."
-msgstr "Die Befehle, die einen Server erreichen, nehmen die Verbindung, die das Werkzeug hat: seine Konfigurationsdatei, seine Variablen (`KMIP_HOST`...), ein Passwort aus `KMIP_PASSWORD` oder im Terminal erfragt ([die Verbindung](1))."
+msgstr "Die Befehle, die einen Server erreichen, nehmen die Verbindung, die das Werkzeug hat: seine Konfigurationsdatei, seine Variablen (`KMIP_HOST` …), ein Passwort aus `KMIP_PASSWORD` oder im Terminal erfragt ([die Verbindung](1))."
 
 #: docs/editors.md
 msgid "**Settings:**"
@@ -13919,7 +13919,7 @@ msgstr "`kmipkit config check`, in einem Terminal"
 
 #: ides/vscode/README.md
 msgid "The connection is the tool's: its configuration file, its variables (`KMIP_HOST`...), and a password asked in the terminal."
-msgstr "Die Verbindung ist die des Werkzeugs: seine Konfigurationsdatei, seine Variablen (`KMIP_HOST`...) und ein im Terminal erfragtes Passwort."
+msgstr "Die Verbindung ist die des Werkzeugs: seine Konfigurationsdatei, seine Variablen (`KMIP_HOST` …) und ein im Terminal erfragtes Passwort."
 
 #: ides/vscode/README.md
 msgid "The server of the configuration file (`--server`)."
@@ -14303,7 +14303,7 @@ msgstr "Wo die Kurzformen getestet werden"
 
 #: docs/shortcuts.md
 msgid "Each binding but that of Node.js checks that the request every shortcut builds is the one the request form builds: `ShortcutsTest` in Java and C#, `tests/test_shortcuts.cpp` in C++ (some of them), `tests/test_shortcuts.py` in Python, `shortcuts_test.go` in Go, and the C tests of `crates/kmipkit-ffi` (`tests/c/abi.c`). Then it sends to the test server of the repository those of the operations that server carries out ([testing](1)). A shortcut of an operation it does not carry out (*Certify*, *Sign*, *MAC*...) is compared with the request form only, or sent and refused as not supported, which shows that the message went through. The tests of Node.js send some of them to that server, and compare none."
-msgstr "Jedes Binding außer dem von Node.js prüft, dass die Anfrage, die jede Kurzform baut, die ist, die die Form mit Anfrage baut: `ShortcutsTest` in Java und C#, `tests/test_shortcuts.cpp` in C++ (einige davon), `tests/test_shortcuts.py` in Python, `shortcuts_test.go` in Go und die C-Tests von `crates/kmipkit-ffi` (`tests/c/abi.c`). Dann sendet es an den Testserver des Repositorys die, deren Operationen dieser Server ausführt ([Testen](1)). Eine Kurzform einer Operation, die er nicht ausführt (*Certify*, *Sign*, *MAC*...), wird nur mit der Form mit Anfrage verglichen, oder gesendet und als nicht unterstützt abgelehnt, was zeigt, dass die Nachricht durchkam. Die Tests von Node.js senden einige davon an diesen Server und vergleichen keine."
+msgstr "Jedes Binding außer dem von Node.js prüft, dass die Anfrage, die jede Kurzform baut, die ist, die die Form mit Anfrage baut: `ShortcutsTest` in Java und C#, `tests/test_shortcuts.cpp` in C++ (einige davon), `tests/test_shortcuts.py` in Python, `shortcuts_test.go` in Go und die C-Tests von `crates/kmipkit-ffi` (`tests/c/abi.c`). Dann sendet es an den Testserver des Repositorys die, deren Operationen dieser Server ausführt ([Testen](1)). Eine Kurzform einer Operation, die er nicht ausführt (*Certify*, *Sign*, *MAC* …), wird nur mit der Form mit Anfrage verglichen, oder gesendet und als nicht unterstützt abgelehnt, was zeigt, dass die Nachricht durchkam. Die Tests von Node.js senden einige davon an diesen Server und vergleichen keine."
 
 #: docs/shortcuts.md
 msgid "A shortcut is the same in every binding: it takes the arguments the Rust call takes, all of them required, and fills the same defaults. Where a language adds something, it is a convenience over the same request (an identifier as a string or an `Id` in Java and C#; `object_type=` for an object the library does not know, in Python); each binding's page says so. In one thing Go has less: the data of its cryptographic shortcuts is bytes. The output of an earlier request of a batch, which the other languages take there too, is given in the request the shortcut builds ([go/shortcuts.md](1))."
@@ -14511,7 +14511,7 @@ msgstr "4.1.1, *Unique Identifier*"
 
 #: docs/oasis-player.md
 msgid "The value of any other symbol (`$DATA_0`, `$KEY_MATERIAL`, `$TICKET_VALUE`...)"
-msgstr "Der Wert jedes anderen Symbols (`$DATA_0`, `$KEY_MATERIAL`, `$TICKET_VALUE`...)"
+msgstr "Der Wert jedes anderen Symbols (`$DATA_0`, `$KEY_MATERIAL`, `$TICKET_VALUE` …)"
 
 #: docs/oasis-player.md
 msgid "Any value of the type. The last one is what the next request carries: the cases use one name for several values."
@@ -14943,7 +14943,7 @@ msgstr "`Data` und jedes Feld *Data* eines Payloads"
 
 #: docs/secrets.md
 msgid "the data of *Encrypt*, *Decrypt*, *Sign*, *MAC*, *Hash*, *RNG Retrieve*, *RNG Seed*, *Encapsulate*, *Decapsulate*... in both directions. A ciphertext is erased too: the tag does not say which it is."
-msgstr "die Daten von *Encrypt*, *Decrypt*, *Sign*, *MAC*, *Hash*, *RNG Retrieve*, *RNG Seed*, *Encapsulate*, *Decapsulate*... in beide Richtungen. Auch ein Chiffrat wird gelöscht: Das Tag sagt nicht, was davon es ist."
+msgstr "die Daten von *Encrypt*, *Decrypt*, *Sign*, *MAC*, *Hash*, *RNG Retrieve*, *RNG Seed*, *Encapsulate*, *Decapsulate* … in beide Richtungen. Auch ein Chiffrat wird gelöscht: Das Tag sagt nicht, was davon es ist."
 
 #: docs/secrets.md
 msgid "the bytes of a wrapped key: with the *Wrapping Method* *MAC/sign* they are not encrypted"
@@ -16203,7 +16203,7 @@ msgstr "2.x hat ein Attribut *Link* mit einem *Link Type*; 3.0 hat ein Attribut 
 
 #: docs/versioning.md
 msgid "Both models exist as they are in the specification (`Attribute::Link`, `Attribute::PublicKeyLink`, ...); each is only valid in its versions. Unifying them is the job of the fluent `client` layer."
-msgstr "Beide Modelle existieren so, wie sie in der Spezifikation stehen (`Attribute::Link`, `Attribute::PublicKeyLink`, ...); jedes ist nur in seinen Versionen gültig. Sie zu vereinen ist Aufgabe der Schicht `client` mit ihren verketteten Aufrufen."
+msgstr "Beide Modelle existieren so, wie sie in der Spezifikation stehen (`Attribute::Link`, `Attribute::PublicKeyLink`, …); jedes ist nur in seinen Versionen gültig. Sie zu vereinen ist Aufgabe der Schicht `client` mit ihren verketteten Aufrufen."
 
 #: docs/versioning.md
 msgid "An object exists only in some versions"
@@ -16211,7 +16211,7 @@ msgstr "Ein Objekt existiert nur in manchen Versionen"
 
 #: docs/versioning.md
 msgid "The credential objects (*Password Credential*, ...) and the *Seed Private Key* key format are 3.0 only"
-msgstr "Die Objekte für Zugangsdaten (*Password Credential*, ...) und das Schlüsselformat *Seed Private Key* gibt es nur in 3.0"
+msgstr "Die Objekte für Zugangsdaten (*Password Credential*, …) und das Schlüsselformat *Seed Private Key* gibt es nur in 3.0"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet` of the object's tag and of the *Key Format Type* value; `protocol::objects` has no version comparison of its own."
@@ -16903,7 +16903,7 @@ msgstr "C verwendet die C-ABI direkt ([docs/c-abi.md](1)), in [`crates/kmipkit-f
 
 #: bindings/README.md
 msgid "Next to each is its package of [crypto-agility](1), `<language>-agility/`, with its own version, changelog and tag (`java-agility-vX.Y.Z`...)."
-msgstr "Neben jedem liegt sein Paket für [Kryptoagilität](1), `<language>-agility/`, mit eigener Version, eigenem Changelog und eigenem Tag (`java-agility-vX.Y.Z`...)."
+msgstr "Neben jedem liegt sein Paket für [Kryptoagilität](1), `<language>-agility/`, mit eigener Version, eigenem Changelog und eigenem Tag (`java-agility-vX.Y.Z` …)."
 
 #: bindings/README.md
 msgid "Over the Java and C# bindings, two integrations with frameworks: [`java-spring-boot/`](1), the Spring Boot starter ([docs/java/spring-boot.md](2)), and [`csharp-aspnetcore/`](3), `KmipKit.AspNetCore` ([docs/csharp/aspnetcore.md](4)). Over the Go binding, [`go-terraform/`](5), the Terraform provider ([docs/terraform.md](6))."
