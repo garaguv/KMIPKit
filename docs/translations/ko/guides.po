@@ -8107,7 +8107,7 @@ msgstr "*Re-certify* 뒤라면, `OLD`의 *Replacement Object Link*(KMIP 2.x에�
 
 #: docs/certificates.md
 msgid "Then renew `OLD` again. If you destroy `NEW` and it was for a new public key, the key may keep a *Certificate Link* to it: take that away too, or make another pair. Until then a renewal for that key is refused, and says this."
-msgstr ""
+msgstr "그다음 `OLD`를 다시 갱신하세요. 새 공개 키의 인증서였던 `NEW`를 파기한다면, 키에 그것으로 가는 *Certificate Link*가 남을 수 있습니다. 그 링크도 없애거나 다른 키 쌍을 만드세요. 그때까지 그 키로 하는 갱신은 거부되며 이 이유를 알려 줍니다."
 
 #: docs/certificates.md
 msgid "The dates of the object are not those of the certificate"
@@ -8471,327 +8471,327 @@ msgstr "봉인할 때도 열 때도 **값마다 KMS 호출이 하나입니다**.
 
 #: docs/envelope.md
 msgid "To mark a column once and have it sealed and opened by JPA, Entity Framework Core, SQLAlchemy or `database/sql`: [encrypted columns](1) (from 1.2.0 on). To find a row by the exact value of one: [a blind index](2) (from 1.3.0 on), and what it reveals."
-msgstr ""
+msgstr "컬럼에 한 번 표시해 두면 JPA, Entity Framework Core, SQLAlchemy, `database/sql`이 봉인하고 열게 하려면: [암호화된 컬럼](1)(1.2.0부터). 컬럼의 정확한 값으로 행을 찾으려면: [블라인드 인덱스](2)(1.3.0부터)와, 그것이 드러내는 정보."
 
 #: docs/envelope.md
 msgid "`seal_file` and `open_file` (with each language's spelling) take two paths, and stream: memory stays at two segments whatever the size."
-msgstr ""
+msgstr "`seal_file`과 `open_file`(표기는 언어마다 다름)은 경로 두 개를 받아 스트리밍합니다. 크기에 상관없이 메모리는 세그먼트 두 개로 유지됩니다."
 
 #: docs/envelope.md
 msgid "The target is written to a new file beside it, with a random name, and renamed to the target only at the end: it is whole or untouched."
-msgstr ""
+msgstr "대상은 그 옆에 임의의 이름으로 새 파일을 쓴 뒤, 맨 마지막에만 대상의 이름으로 바꿉니다. 그래서 온전하거나, 건드리지 않은 상태입니다."
 
 #: docs/envelope.md
 msgid "Opening writes that new file with permissions for its owner only (on Unix; on Windows it gets those of its directory) and renames it only once the last segment is verified. A failure removes it and leaves the target as it was: no plaintext is left behind."
-msgstr ""
+msgstr "열 때는 이 새 파일을 소유자에게만 권한을 주어 쓰고(Unix에서. Windows에서는 디렉터리의 권한을 따릅니다), 마지막 세그먼트를 검증한 뒤에만 이름을 바꿉니다. 실패하면 새 파일을 제거하고 대상을 원래대로 둡니다. 평문은 남지 않습니다."
 
 #: docs/envelope.md
 msgid "One failure comes after the rename. On Unix the folder is then written to the disk, so that a power cut does not undo the rename. If that fails, the call fails and its error says that the target **was replaced** and is whole: what is not known is whether it outlasts a power cut. Sealing, opening or rewrapping again is safe."
-msgstr ""
+msgstr "이름을 바꾼 뒤에 일어나는 실패가 하나 있습니다. Unix에서는 그다음 폴더를 디스크에 써서, 정전이 이름 변경을 되돌리지 않게 합니다. 이것이 실패하면 호출이 실패하고, 오류는 대상이 **바뀌었으며** 온전하다고 알려 줍니다. 알 수 없는 것은 정전 뒤에도 남아 있을지입니다. 다시 봉인하거나, 열거나, 다시 래핑해도 안전합니다."
 
 #: docs/envelope.md
 msgid "Windows does not replace a file that another program has open: from 1.3.0 on it is tried for a second, and then the call fails."
-msgstr ""
+msgstr "Windows는 다른 프로그램이 열어 둔 파일을 바꾸지 못합니다. 1.3.0부터는 1초 동안 시도한 다음 호출이 실패합니다."
 
 #: docs/envelope.md
 msgid "Sealing writes its new file for its owner only too: a target that others could read is the owner's alone afterwards (`chmod` it again if a group must read the sealed file)."
-msgstr ""
+msgstr "봉인할 때도 새 파일은 소유자만 접근할 수 있게 씁니다. 다른 사람이 읽을 수 있던 대상도 그 뒤에는 소유자만의 것입니다(그룹이 봉인한 파일을 읽어야 하면 다시 `chmod`하세요)."
 
 #: docs/envelope.md
 msgid "Rewrapping keeps, from 1.2.0 on, what the target had: its permissions, its owner and its group (on Unix). Only root may give a file to another user, and another user only a group it is in: a file whose owner, or whose group if it has any permission on it, cannot be kept is **left as it was**, and the call fails (in `rewrap_files`, that file is among the failed) and says as whom to run it. Otherwise whoever used the file could not open it any more. Access lists and extended attributes are not kept. If the target is a link, the file it points to is the one replaced; a link to nothing is an error. A target that did not exist is its owner's alone."
-msgstr ""
+msgstr "다시 래핑할 때는 1.2.0부터 대상에 있던 권한, 소유자, 그룹을 유지합니다(Unix에서). 파일을 다른 사용자에게 줄 수 있는 것은 root뿐이고, 다른 사용자는 자신이 속한 그룹에만 줄 수 있습니다. 소유자를 유지할 수 없거나, 권한이 있는 그룹을 유지할 수 없는 파일은 **원래대로 두고** 호출이 실패하며(`rewrap_files`에서는 그 파일이 실패한 것에 포함됩니다), 어느 사용자로 실행해야 하는지 알려 줍니다. 그러지 않으면 파일을 쓰던 사람이 더 이상 열 수 없게 되기 때문입니다. 접근 목록과 확장 속성은 유지하지 않습니다. 대상이 링크이면 가리키는 파일을 바꿉니다. 아무것도 가리키지 않는 링크는 오류입니다. 없던 대상은 소유자만의 것이 됩니다."
 
 #: docs/envelope.md
 msgid "The streams (`seal_stream`, `open_stream`) are for data that is not a file: a socket, an upload. **Opening a stream writes data before its end is verified**: each segment is authenticated before it is written, but data cut short at a segment's edge is found only at the end. When it fails, discard everything it wrote."
-msgstr ""
+msgstr "스트림(`seal_stream`, `open_stream`)은 소켓이나 업로드처럼 파일이 아닌 데이터를 위한 것입니다. **스트림을 열 때는 끝을 검증하기 전에 데이터를 씁니다**. 세그먼트마다 쓰기 전에 인증하지만, 세그먼트 경계에서 잘린 데이터는 끝에 가서야 발견됩니다. 실패하면 쓴 것을 모두 버리세요."
 
 #: docs/envelope.md
 msgid "The KMS key can be replaced by a new one without stopping the programs that use it and without decrypting any data:"
-msgstr ""
+msgstr "KMS 키는, 사용하는 프로그램을 멈추지 않고 데이터를 복호화하지도 않고 새 키로 바꿀 수 있습니다:"
 
 #: docs/envelope.md
 msgid "Make the new KMS key: `kmipkit key rotate OLD` ([command line](1)), *Re-key* from a program, or `rotate` of [crypto-agility](2), which does it by name. The old key stays in the KMS."
-msgstr ""
+msgstr "새 KMS 키를 만듭니다. `kmipkit key rotate OLD`([명령줄](1)), 프로그램에서 *Re-key*, 또는 이름으로 하는 [암호 민첩성](2)의 `rotate`를 사용합니다. 이전 키는 KMS에 남아 있습니다."
 
 #: docs/envelope.md
 msgid "Make the envelope with the new key and `accept` the old one, and deploy the programs: what they seal uses the new key, and they open what either key sealed."
-msgstr ""
+msgstr "새 키로 봉투를 만들고 이전 키를 `accept`한 뒤 프로그램을 배포합니다. 봉인할 때는 새 키를 사용하고, 어느 키로 봉인한 것이든 엽니다."
 
 #: docs/envelope.md
 msgid "Rewrap the stored data, when convenient. `rewrap(client, sealed, new_key)` asks the KMS to decrypt the data key with the old key and encrypt it with the new one. Only the key part changes: the data is copied, not decrypted, and the context is not needed. `rewrap_file` does it for one file, in place if asked. `rewrap_files(client, files)` (from 1.2.0 on) does it for many files, as the next part says."
-msgstr ""
+msgstr "편할 때 저장된 데이터를 다시 래핑합니다. `rewrap(client, sealed, new_key)`는 데이터 키를 이전 키로 복호화하고 새 키로 암호화해 달라고 KMS에 요청합니다. 키 부분만 바뀝니다. 데이터는 복호화하지 않고 복사하며, 컨텍스트는 필요 없습니다. `rewrap_file`은 파일 하나에 대해 이 일을 하며, 요청하면 제자리에서 합니다. `rewrap_files(client, files)`(1.2.0부터)는 다음 부분에서 설명하는 대로 여러 파일에 대해 합니다."
 
 #: docs/envelope.md
 msgid "Prove that nothing is left: rewrap everything again. It must find nothing to move. It reads the header of every file, every time, so its answer is about the files as they are now. If it moved one, a program still seals with the old key: find it, and repeat."
-msgstr ""
+msgstr "남은 것이 없다는 것을 증명합니다. 모두 다시 래핑해 보세요. 옮길 것이 하나도 없어야 합니다. 매번 모든 파일의 헤더를 읽으므로, 그 결과는 지금 있는 그대로의 파일에 대한 것입니다. 하나라도 옮겼다면 아직 이전 키로 봉인하는 프로그램이 있는 것입니다. 찾아내고 다시 하세요."
 
 #: docs/envelope.md
 msgid "Revoke the old key in the KMS (`kmipkit key revoke OLD --reason superseded`) and stop accepting it. It becomes *Deactivated*: KMIP lets it decrypt but never encrypt, so nothing new is sealed with it. From a program, in KMIP 3.0 send *Deactivate* and not *Revoke*, which there makes the key *Compromised* whatever the reason is (`kmipkit key revoke` does it for you)."
-msgstr ""
+msgstr "KMS에서 이전 키를 폐기하고(`kmipkit key revoke OLD --reason superseded`) 더 이상 허용하지 마세요. 키는 *Deactivated*가 됩니다. KMIP는 이 키로 복호화하는 것은 허용하지만 암호화는 절대 허용하지 않으므로, 새로 봉인되는 것은 없습니다. KMIP 3.0의 프로그램에서는 *Revoke*가 아니라 *Deactivate*를 보내세요. 3.0의 *Revoke*는 사유가 무엇이든 키를 *Compromised*로 만듭니다(`kmipkit key revoke`는 이를 알아서 처리합니다)."
 
 #: docs/envelope.md
 msgid "**Before you destroy the old key, repeat step 4**, over every place that holds sealed data: what was put back from a backup since then is under the old key again. Backups themselves are not rewrapped: keep the key while you may need one. What it sealed never opens again once it is destroyed."
-msgstr ""
+msgstr "**이전 키를 파기하기 전에**, 봉인한 데이터가 있는 모든 곳에 대해 **4단계를 반복하세요**. 그 사이에 백업에서 복원한 것은 다시 이전 키로 되어 있습니다. 백업 자체는 다시 래핑되지 않습니다. 백업이 필요할 수 있는 동안에는 키를 보관하세요. 키를 파기하면 그 키로 봉인한 것은 다시는 절대 열리지 않습니다."
 
 #: docs/envelope.md
 msgid "The command line does steps 3 and 4 for files: [the whole rotation](1), command by command."
-msgstr ""
+msgstr "명령줄은 파일에 대해 3단계와 4단계를 합니다: 명령 하나하나로 보는 [교체 전체](1)."
 
 #: docs/envelope.md
 msgid "`info(sealed)` and `info_file(path)` say which KMS key a piece of sealed data names, and its sizes, without the KMS: to find what is left to rewrap."
-msgstr ""
+msgstr "`info(sealed)`와 `info_file(path)`는 KMS 없이, 봉인한 데이터가 어떤 KMS 키를 지정하는지와 그 크기를 알려 줍니다. 다시 래핑할 것이 남았는지 찾을 때 사용합니다."
 
 #: docs/envelope.md
 msgid "`rewrap_files` takes a list of sealed files:"
-msgstr ""
+msgstr "`rewrap_files`는 봉인한 파일의 목록을 받습니다:"
 
 #: docs/envelope.md
 msgid "The header of each file is read. A file that names the envelope's key is left alone and counted as already done; any other is rewrapped in place (to a new file beside it, renamed over it at the end), so its key must be one the envelope accepts. Nothing but the file itself says that it is done: files put back from a backup, a second rotation and paths relative to another folder are all seen as they are."
-msgstr ""
+msgstr "파일마다 헤더를 읽습니다. 봉투의 키를 지정하는 파일은 건드리지 않고 이미 끝난 것으로 셉니다. 나머지는 제자리에서 다시 래핑하므로(옆에 새 파일을 쓰고 마지막에 이름을 바꿔 덮어씀), 그 키는 봉투가 허용하는 것이어야 합니다. 끝났다는 것은 파일 자체만으로 압니다. 백업에서 복원한 파일, 두 번째 교체, 다른 폴더를 기준으로 한 상대 경로도 모두 있는 그대로 봅니다."
 
 #: docs/envelope.md
 msgid "If the run stops (the program killed, the machine restarted), run it again: each file is whole, under the old key or the new one, and those already moved cost one small read. On Unix the rename is written to the disk before the file is counted."
-msgstr ""
+msgstr "실행이 멈추면(프로그램이 강제 종료되거나 컴퓨터가 재시작하면) 다시 실행하세요. 파일마다 이전 키나 새 키로 온전하며, 이미 옮긴 파일에는 작은 읽기 한 번만 듭니다. Unix에서는 이름 변경을 디스크에 쓴 다음에 파일을 셉니다."
 
 #: docs/envelope.md
 msgid "A program killed while it writes leaves the new file, hidden and maybe half written: `.NAME.kmipkit-....tmp`. A program that walks a folder to make its list leaves those out, as `kmipkit rewrap-all` does; delete them when no run is going on."
-msgstr ""
+msgstr "쓰는 중에 강제 종료된 프로그램은 새 파일을 숨겨진 채로, 어쩌면 반만 쓴 채로 남깁니다: `.NAME.kmipkit-....tmp`. 폴더를 훑어 목록을 만드는 프로그램은 `kmipkit rewrap-all`처럼 이를 제외해야 합니다. 진행 중인 실행이 없을 때 삭제하세요."
 
 #: docs/envelope.md
 msgid "A file that fails (not sealed data, under a key the envelope does not accept, refused by the KMS) is put in the report with its error and left as it was, unless its error says that it was replaced ([Files](1)); the other files still move."
-msgstr ""
+msgstr "실패한 파일(봉인한 데이터가 아니거나, 봉투가 허용하지 않는 키이거나, KMS가 거부한 것)은 오류와 함께 보고서에 넣고 원래대로 둡니다. 단, 오류가 바뀌었다고 하는 경우는 예외입니다([파일](1)). 나머지 파일은 계속 옮깁니다."
 
 #: docs/envelope.md
 msgid "The report says how many files were rewrapped and how many were already done, and lists each failure. Run again until it lists none and rewraps none."
-msgstr ""
+msgstr "보고서는 다시 래핑한 파일의 수와 이미 끝나 있던 파일의 수를 알려 주고, 실패를 하나씩 나열합니다. 실패도 없고 다시 래핑한 것도 없을 때까지 다시 실행하세요."
 
 #: docs/envelope.md
 msgid "A link in the list is followed: the file it points to moves. A file with several hard links stops being shared: give every name of it, and each gets a copy of its own under the new key."
-msgstr ""
+msgstr "목록에 있는 링크는 따라가서, 가리키는 파일을 옮깁니다. 하드 링크가 여러 개인 파일은 더 이상 공유되지 않습니다. 모든 이름을 넘기세요. 그러면 이름마다 새 키로 된 자체 사본이 생깁니다."
 
 #: docs/envelope.md
 msgid "A path given twice to the call that takes many files is done, and counted, once."
-msgstr ""
+msgstr "여러 파일을 받는 호출에 경로를 두 번 넘겨도 한 번만 처리하고 한 번만 셉니다."
 
 #: docs/envelope.md
 msgid "Do not rewrap a file while a program seals it again: the one that ends last wins, and that can be the old content."
-msgstr ""
+msgstr "프로그램이 다시 봉인하는 동안에는 그 파일을 다시 래핑하지 마세요. 마지막에 끝난 쪽이 남으며, 그것이 이전 내용일 수 있습니다."
 
 #: docs/envelope.md
 msgid "The same in every language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). From the terminal, `kmipkit rewrap-all` walks folders ([cli.md](9))."
-msgstr ""
+msgstr "모든 언어에서 같습니다: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). 터미널에서는 `kmipkit rewrap-all`이 폴더를 훑습니다([cli.md](9))."
 
 #: docs/envelope.md
 msgid "The command line [`kmipkit`](1) (from 1.1.0 on) seals, opens, rewraps and inspects files in the same format:"
-msgstr ""
+msgstr "[`kmipkit`](1) 명령줄(1.1.0부터)은 같은 형식의 파일을 봉인하고, 열고, 다시 래핑하고, 살펴봅니다:"
 
 #: docs/envelope.md
 msgid "Which keys it opens with"
-msgstr ""
+msgstr "어떤 키로 여는지"
 
 #: docs/envelope.md
 msgid "The identifier of the KMS key is written in the sealed data, and anyone who can write the data can change it. So an envelope opens only with its own key and those added with `accept`: data that names another fails before anything is sent (kind `Configuration`). `accept_any_key` opens with whatever key the data names, among those the client may use: for a program that only ever talks to a KMS whose keys are all for this."
-msgstr ""
+msgstr "KMS 키의 식별자는 봉인한 데이터에 적혀 있으며, 데이터를 쓸 수 있는 사람은 누구나 이를 바꿀 수 있습니다. 그래서 봉투는 자기 키와 `accept`로 추가한 키로만 엽니다. 다른 키를 지정하는 데이터는 아무것도 보내기 전에 실패합니다(종류 `Configuration`). `accept_any_key`는 클라이언트가 사용할 수 있는 키 중 데이터가 지정하는 것이 무엇이든 그것으로 엽니다. 모든 키가 이 용도인 KMS와만 통신하는 프로그램을 위한 것입니다."
 
 #: docs/envelope.md
 msgid "Reusing a data key and caching opened ones"
-msgstr ""
+msgstr "데이터 키 재사용하기와 연 데이터 키 보관하기"
 
 #: docs/envelope.md
 msgid "By default every message has a data key of its own, and sealing or opening it is one call to the KMS. A busy program can keep data keys in memory, for a time, and call the KMS once for many messages. Two settings, both off by default:"
-msgstr ""
+msgstr "기본적으로 메시지마다 자체 데이터 키가 있고, 봉인하거나 열 때마다 KMS를 한 번 호출합니다. 바쁜 프로그램은 데이터 키를 한동안 메모리에 보관해서, 많은 메시지에 KMS를 한 번만 호출할 수 있습니다. 설정은 두 개이며 둘 다 기본적으로 꺼져 있습니다:"
 
 #: docs/envelope.md
 msgid "`reuse_data_key(messages, time)`: sealing uses one data key for up to `messages` messages, for up to `time`, and for up to 1 GiB of data (`reuse_data_key_bytes(bytes)` changes it, from 1.3.0 on). Whichever comes first, the next message gets a new one. It saves *Encrypt*."
-msgstr ""
+msgstr "`reuse_data_key(messages, time)`: 봉인할 때 데이터 키 하나를 최대 `messages`개의 메시지에, 최대 `time` 동안, 데이터 최대 1 GiB까지 사용합니다(1.3.0부터 `reuse_data_key_bytes(bytes)`로 바꿀 수 있습니다). 어느 것이든 먼저 도달하면 다음 메시지는 새 데이터 키를 받습니다. *Encrypt*를 줄여 줍니다."
 
 #: docs/envelope.md
 msgid "`cache_data_keys(entries, time)`: opening keeps up to `entries` data keys the KMS opened, each for up to `time`. It saves *Decrypt*, for values sealed with a reused data key or opened again and again."
-msgstr ""
+msgstr "`cache_data_keys(entries, time)`: 열 때 KMS가 연 데이터 키를 최대 `entries`개, 각각 최대 `time` 동안 보관합니다. 재사용한 데이터 키로 봉인했거나 거듭해서 여는 값에 대해 *Decrypt*를 줄여 줍니다."
 
 #: docs/envelope.md
 msgid "**While a data key is kept, the KMS is not asked.** If the KMS key is revoked, destroyed or rotated, or the program's permission is withdrawn, an envelope with these settings **goes on sealing and opening until `time` passes**. `time` is that window: choose the longest you accept. To close it at once, call `clear_data_keys()` in every program (from 1.3.0 on), or restart them."
-msgstr ""
+msgstr "**데이터 키를 보관하는 동안에는 KMS에 묻지 않습니다.** KMS 키가 폐기, 파기, 교체되거나 프로그램의 권한이 회수되어도, 이 설정을 쓰는 봉투는 `time`이 지날 때까지 **계속 봉인하고 엽니다**. `time`이 바로 그 기간입니다. 허용할 수 있는 가장 긴 시간을 고르세요. 바로 끝내려면 모든 프로그램에서 `clear_data_keys()`를 호출하거나(1.3.0부터) 프로그램을 재시작하세요."
 
 #: docs/envelope.md
 msgid "There is no default for the messages, the entries and the times: the program says them. A prudent start is 1000 messages, 100 entries and 5 minutes for both."
-msgstr ""
+msgstr "메시지 수, 항목 수, 시간에는 기본값이 없으며 프로그램이 지정합니다. 처음에는 메시지 1000개, 항목 100개, 둘 다 5분이 신중한 값입니다."
 
 #: docs/envelope.md
 msgid "Limit"
-msgstr ""
+msgstr "한도"
 
 #: docs/envelope.md
 msgid "Not beyond"
-msgstr ""
+msgstr "최댓값"
 
 #: docs/envelope.md
 msgid "Messages of a reused data key"
-msgstr ""
+msgstr "재사용하는 데이터 키의 메시지 수"
 
 #: docs/envelope.md
 msgid "2^32; more counts as 2^32"
-msgstr ""
+msgstr "2^32. 더 큰 값은 2^32로 처리"
 
 #: docs/envelope.md
 msgid "[The arithmetic](1)."
-msgstr ""
+msgstr "[계산](1)."
 
 #: docs/envelope.md
 msgid "Bytes of a reused data key"
-msgstr ""
+msgstr "재사용하는 데이터 키의 바이트 수"
 
 #: docs/envelope.md
 msgid "1 TiB; more counts as 1 TiB"
-msgstr ""
+msgstr "1 TiB. 더 큰 값은 1 TiB로 처리"
 
 #: docs/envelope.md
 msgid "A data key that leaks opens all it sealed: 1 GiB bounds that, and one call per GiB is not noticed."
-msgstr ""
+msgstr "유출된 데이터 키는 그것으로 봉인한 모든 것을 엽니다. 1 GiB는 이를 제한하며, GiB마다 호출 하나는 거의 느껴지지 않습니다."
 
 #: docs/envelope.md
 msgid "Time of a reused or an opened data key"
-msgstr ""
+msgstr "재사용하거나 연 데이터 키의 시간"
 
 #: docs/envelope.md
 msgid "It is the window above."
-msgstr ""
+msgstr "위에서 말한 기간입니다."
 
 #: docs/envelope.md
 msgid "Opened data keys"
-msgstr ""
+msgstr "연 데이터 키의 수"
 
 #: docs/envelope.md
 msgid "Memory: about 250 bytes each. When full, the oldest goes."
-msgstr ""
+msgstr "메모리: 하나에 약 250바이트. 가득 차면 가장 오래된 것을 내보냅니다."
 
 #: docs/envelope.md
 msgid "Zero for any of them turns its setting off."
-msgstr ""
+msgstr "이 중 어느 것이든 0이면 해당 설정이 꺼집니다."
 
 #: docs/envelope.md
 msgid "What it costs in safety, and what stays as it was:"
-msgstr ""
+msgstr "안전성에서 치르는 대가와 그대로인 것:"
 
 #: docs/envelope.md
 msgid "**A leaked data key opens every message it sealed**, instead of one. It is in the program's memory while it is kept."
-msgstr ""
+msgstr "**유출된 데이터 키는** 메시지 하나가 아니라 **그것으로 봉인한 모든 메시지를 엽니다**. 데이터 키는 보관하는 동안 프로그램의 메모리에 있습니다."
 
 #: docs/envelope.md
 msgid "**The KMS sees fewer calls**: its log no longer shows each message, and it cannot refuse one. Nor can a [policy or a request hook](1) of the client, which look at calls."
-msgstr ""
+msgstr "**KMS가 보는 호출이 줄어듭니다.** KMS의 로그에는 더 이상 메시지마다 나타나지 않으며, KMS가 메시지를 거부할 수도 없습니다. 호출을 살펴보는 클라이언트의 [정책이나 요청 훅](1)도 마찬가지입니다."
 
 #: docs/envelope.md
 msgid "**The cache is the envelope's, not the client's.** A data key opened with one client's credentials opens for every client the envelope is used with. If your clients have different rights, or talk to different servers, give each its own envelope."
-msgstr ""
+msgstr "**보관하는 데이터 키는 클라이언트가 아니라 봉투의 것입니다.** 한 클라이언트의 자격 증명으로 연 데이터 키는 그 봉투를 쓰는 모든 클라이언트에 대해 열립니다. 클라이언트마다 권한이 다르거나 통신하는 서버가 다르면 각자 자체 봉투를 주세요."
 
 #: docs/envelope.md
 msgid "Each message still has an encryption key of its own, derived with a fresh random salt, and its context is checked every time: values that share a data key do not open in each other's place."
-msgstr ""
+msgstr "메시지마다 새로운 임의의 솔트로 파생한 자체 암호화 키가 여전히 있고, 컨텍스트도 매번 확인합니다. 데이터 키를 함께 쓰는 값이라도 서로의 자리에서는 열리지 않습니다."
 
 #: docs/envelope.md
 msgid "The format does not change: what is sealed with these settings opens without them, and, in suite 1, with 1.1.0 and 1.2.0."
-msgstr ""
+msgstr "형식은 바뀌지 않습니다. 이 설정으로 봉인한 것은 이 설정 없이도 열리며, 스위트 1이면 1.1.0과 1.2.0에서도 열립니다."
 
 #: docs/envelope.md
 msgid "Details that matter sometimes:"
-msgstr ""
+msgstr "때로 중요한 세부 사항:"
 
 #: docs/envelope.md
 msgid "**Bytes.** What `seal` and `seal_file` are given counts before it is sealed, so it never passes the limit: a message that does not fit gets a new data key. The size of a stream is known only at its end and counts then. Until then nothing else uses its data key, so only that one stream can pass the limit, and streams sealed at the same moment ask the KMS for a data key each (one *Encrypt*). A file that grows while it is sealed is sealed again as a stream."
-msgstr ""
+msgstr "**바이트.** `seal`과 `seal_file`에 넘긴 것은 봉인하기 전에 세므로 한도를 절대 넘지 않습니다. 들어가지 않는 메시지는 새 데이터 키를 받습니다. 스트림의 크기는 끝에 가서야 알 수 있으므로 그때 셉니다. 그때까지는 다른 어떤 것도 그 데이터 키를 사용하지 않습니다. 그래서 한도를 넘을 수 있는 것은 그 스트림 하나뿐이며, 동시에 봉인하는 스트림은 각각 데이터 키를 KMS에 요청합니다(*Encrypt* 하나씩). 봉인하는 동안 커진 파일은 스트림으로 다시 봉인합니다."
 
 #: docs/envelope.md
 msgid "**Threads** share the kept keys. When a data key runs out, those sealing at that moment ask for one each, and one is kept."
-msgstr ""
+msgstr "**스레드**는 보관한 키를 함께 씁니다. 데이터 키를 다 쓰면 그 순간 봉인하던 스레드가 각각 하나씩 요청하고, 그중 하나만 보관합니다."
 
 #: docs/envelope.md
 msgid "**Processes.** A process made with `fork` starts with no data key, whatever its parent had (from 1.3.0 on), so each limit is for one process. Call `fork` while no other thread uses the envelope, and give the child clients of its own."
-msgstr ""
+msgstr "**프로세스.** `fork`로 만든 프로세스는 부모에 무엇이 있었든 데이터 키 없이 시작하므로(1.3.0부터) 한도는 프로세스마다 적용됩니다. 다른 스레드가 봉투를 사용하지 않을 때 `fork`를 호출하고, 자식에는 자체 클라이언트를 주세요."
 
 #: docs/envelope.md
 msgid "**Erasing.** A data key is overwritten in memory when it is let go: replaced, pushed out, cleared, or the envelope freed. One past a limit is let go at the next seal or open with the envelope: a program that does neither for a while and must not hold it calls `clear_data_keys()`."
-msgstr ""
+msgstr "**지우기.** 데이터 키는 놓아줄 때 메모리에서 덮어씁니다. 교체되거나, 밀려나거나, 비우거나, 봉투를 해제할 때입니다. 한도를 넘긴 데이터 키는 그 봉투로 다음에 봉인하거나 열 때 놓아줍니다. 한동안 둘 다 하지 않으면서 데이터 키를 가지고 있어서는 안 되는 프로그램은 `clear_data_keys()`를 호출하세요."
 
 #: docs/envelope.md
 msgid "**Sleep.** On Linux and macOS the time does not run while the machine is suspended."
-msgstr ""
+msgstr "**절전.** Linux와 macOS에서는 컴퓨터가 절전 상태인 동안 시간이 흐르지 않습니다."
 
 #: docs/envelope.md
 msgid "**Rewrapping** always asks the KMS. Values that shared a data key each get a key part of their own, so opening them afterwards is one *Decrypt* for each, the first time."
-msgstr ""
+msgstr "**다시 래핑하기**는 항상 KMS에 요청합니다. 데이터 키를 함께 쓰던 값들은 각각 자체 키 부분을 갖게 되므로, 그 뒤에 처음 열 때는 값마다 *Decrypt*가 하나씩 듭니다."
 
 #: docs/envelope.md
 msgid "How much it saves is in [performance.md](1); how many calls a program makes, in the [metrics](2) of *Encrypt* and *Decrypt*."
-msgstr ""
+msgstr "얼마나 줄여 주는지는 [performance.md](1)에, 프로그램이 호출을 몇 번 하는지는 *Encrypt*와 *Decrypt*의 [메트릭](2)에 있습니다."
 
 #: docs/envelope.md
 msgid "The two suites"
-msgstr ""
+msgstr "두 가지 스위트"
 
 #: docs/envelope.md
 msgid "From 1.5.0 on, sealed data can be written in two ways. Both encrypt with AES-256-GCM, and both are read by every language with no setting: which one it is, the data says."
-msgstr ""
+msgstr "1.5.0부터 봉인한 데이터를 두 가지 방식으로 쓸 수 있습니다. 둘 다 AES-256-GCM으로 암호화하며, 모든 언어가 아무 설정 없이 둘 다 읽습니다. 어느 쪽인지는 데이터에 적혀 있습니다."
 
 #: docs/envelope.md
 msgid "Suite 1, the default"
-msgstr ""
+msgstr "스위트 1, 기본값"
 
 #: docs/envelope.md
 msgid "Suite 2"
-msgstr ""
+msgstr "스위트 2"
 
 #: docs/envelope.md
 msgid "The nonce of each segment"
-msgstr ""
+msgstr "세그먼트마다의 논스"
 
 #: docs/envelope.md
 msgid "Made by KMIPKit: a prefix derived from the data key, and the number of the segment"
-msgstr ""
+msgstr "KMIPKit이 만듦: 데이터 키에서 파생한 접두사와 세그먼트의 번호"
 
 #: docs/envelope.md
 msgid "Made inside the cryptographic module of OpenSSL, at random, and written with the segment"
-msgstr ""
+msgstr "OpenSSL의 암호 모듈 안에서 임의로 만들며, 세그먼트와 함께 씀"
 
 #: docs/envelope.md
 msgid "Two equal nonces in one message"
-msgstr ""
+msgstr "한 메시지에서 논스 두 개가 같은 경우"
 
 #: docs/envelope.md
 msgid "Cannot happen"
-msgstr ""
+msgstr "일어날 수 없음"
 
 #: docs/envelope.md
 msgid "Can happen, by chance: less than 2^-49 for a message of 1 TiB"
-msgstr ""
+msgstr "우연히 일어날 수 있음: 1 TiB 메시지에서 2^-49 미만"
 
 #: docs/envelope.md
 msgid "1.1.0 and later"
-msgstr ""
+msgstr "1.1.0 이상"
 
 #: docs/envelope.md
 msgid "1.5.0 and later"
-msgstr ""
+msgstr "1.5.0 이상"
 
 #: docs/envelope.md
 msgid "Each segment adds"
-msgstr ""
+msgstr "세그먼트마다 추가되는 크기"
 
 #: docs/envelope.md
 msgid "16 bytes"
-msgstr ""
+msgstr "16바이트"
 
 #: docs/envelope.md
 msgid "28 bytes"
-msgstr ""
+msgstr "28바이트"
 
 #: docs/envelope.md
 msgid "**When to choose suite 2.** When you have to work with a validated module (FIPS 140), whose rules want the module to make the nonce of AES-GCM: [what was measured](1). For anything else, stay with suite 1. Suite 2 is not safer: it is for who needs that approval."
-msgstr ""
+msgstr "**스위트 2를 고를 때.** AES-GCM의 논스를 모듈이 만들도록 정한 규칙이 있는 검증된 모듈(FIPS 140)로 작업해야 할 때입니다: [측정한 것](1). 그 밖에는 스위트 1을 그대로 쓰세요. 스위트 2가 더 안전한 것은 아닙니다. 그 승인이 필요한 경우를 위한 것입니다."
 
 #: docs/envelope.md
 msgid "**How to choose it.** One setting of the envelope, which decides what it seals from then on:"
-msgstr ""
+msgstr "**고르는 방법.** 봉투의 설정 하나이며, 그때부터 봉인하는 것에 적용됩니다:"
 
 #: docs/envelope.md
 msgid "`new Envelope(key, { suite: 2 })`, or `await envelope.suite(2)`"
@@ -8799,83 +8799,83 @@ msgstr "`new Envelope(key, { suite: 2 })` 또는 `await envelope.suite(2)`"
 
 #: docs/envelope.md
 msgid "Another number is refused when something is sealed, with the kind `Configuration`, and by the two frameworks when the envelope is made."
-msgstr ""
+msgstr "다른 숫자는 무언가를 봉인할 때 종류 `Configuration`으로 거부하며, 두 프레임워크에서는 봉투를 만들 때 거부합니다."
 
 #: docs/envelope.md
 msgid "**Update every reader first.** A program with KMIPKit 1.1.0 to 1.4.0 does not open suite 2. It fails before asking the KMS, with the kind `Integrity` and this message:"
-msgstr ""
+msgstr "**읽는 프로그램을 먼저 모두 업데이트하세요.** KMIPKit 1.1.0부터 1.4.0까지를 쓰는 프로그램은 스위트 2를 열지 못합니다. KMS에 묻기 전에 종류 `Integrity`와 다음 메시지로 실패합니다:"
 
 #: docs/envelope.md
 msgid "So update every program that reads, then set the suite in those that write."
-msgstr ""
+msgstr "그러므로 읽는 프로그램을 모두 업데이트한 다음, 쓰는 프로그램에서 스위트를 지정하세요."
 
 #: docs/envelope.md
 msgid "**To move data from one suite to the other**, open it and seal it again. A [rewrap](1) changes the KMS key and leaves the data in the suite it has, whatever the setting says."
-msgstr ""
+msgstr "**데이터를 한 스위트에서 다른 스위트로 옮기려면** 열고 다시 봉인하세요. [다시 래핑](1)은 설정이 무엇이든 KMS 키만 바꾸고 데이터는 원래의 스위트로 둡니다."
 
 #: docs/envelope.md
 msgid "**OpenSSL.** Suite 2 needs two things of it: a nonce that it makes itself, and the key derivation KBKDF. Every OpenSSL from 3.0 on has both, unless it was built without them. If the one in use does not, sealing and opening suite 2 fail with the kind `Configuration` and `the OpenSSL in use cannot do the envelope's suite 2`. Nothing is then sealed in another way, and suite 1 goes on working."
-msgstr ""
+msgstr "**OpenSSL.** 스위트 2에는 OpenSSL의 두 가지가 필요합니다. 스스로 만드는 논스와 키 파생 KBKDF입니다. 3.0 이상의 OpenSSL에는, 빼고 빌드하지 않았다면 둘 다 있습니다. 사용 중인 것에 없으면 스위트 2의 봉인과 열기는 종류 `Configuration`과 `the OpenSSL in use cannot do the envelope's suite 2`로 실패합니다. 이때 다른 방식으로 봉인하는 일은 없으며, 스위트 1은 계속 동작합니다."
 
 #: docs/envelope.md
 msgid "**The limits.** Three keys take part, and each has its own:"
-msgstr ""
+msgstr "**한도.** 세 가지 키가 쓰이며 각각 한도가 있습니다:"
 
 #: docs/envelope.md
 msgid "What it encrypts"
-msgstr ""
+msgstr "암호화하는 것"
 
 #: docs/envelope.md
 msgid "The key of the message"
-msgstr ""
+msgstr "메시지의 키"
 
 #: docs/envelope.md
 msgid "Its segments. Each message has another."
-msgstr ""
+msgstr "메시지의 세그먼트. 메시지마다 다른 키가 있습니다."
 
 #: docs/envelope.md
 msgid "2^32 segments. The probability that two of its nonces are equal is less than n² / 2^97 for n segments: with segments of 64 KiB, 2^-69 for 1 GiB and 2^-49 for 1 TiB. Larger segments make it smaller. Two equal ones would show the difference between two segments, and let them be forged."
-msgstr ""
+msgstr "세그먼트 2^32개. 세그먼트가 n개일 때 논스 두 개가 같을 확률은 n² / 2^97보다 작습니다. 64 KiB 세그먼트라면 1 GiB에서 2^-69, 1 TiB에서 2^-49입니다. 세그먼트가 크면 확률은 더 작아집니다. 논스 두 개가 같으면 두 세그먼트의 차이가 드러나고, 그 세그먼트를 위조할 수 있게 됩니다."
 
 #: docs/envelope.md
 msgid "The data key"
-msgstr ""
+msgstr "데이터 키"
 
 #: docs/envelope.md
 msgid "Nothing: the others are derived from it"
-msgstr ""
+msgstr "없음. 나머지 키를 여기서 파생합니다"
 
 #: docs/envelope.md
 msgid "Those of [reuse](1), as in suite 1."
-msgstr ""
+msgstr "스위트 1과 마찬가지로 [재사용](1)의 한도."
 
 #: docs/envelope.md
 msgid "The KMS key"
-msgstr ""
+msgstr "KMS 키"
 
 #: docs/envelope.md
 msgid "The data keys, one for each message without reuse and one for each rewrap"
-msgstr ""
+msgstr "데이터 키. 재사용하지 않으면 메시지마다 하나, 다시 래핑할 때마다 하나"
 
 #: docs/envelope.md
 msgid "2^32 in all, of all the programs that use it, as in suite 1. KMIPKit cannot count them: change the KMS key before."
-msgstr ""
+msgstr "스위트 1과 마찬가지로, 이 키를 사용하는 모든 프로그램을 합쳐 2^32개. KMIPKit은 이를 셀 수 없습니다. 그 전에 KMS 키를 바꾸세요."
 
 #: docs/envelope.md
 msgid "Byte by byte: [the format](1). Why it is so: [decision 0071](2)."
-msgstr ""
+msgstr "바이트 단위의 설명: [형식](1). 이렇게 만든 이유: [결정 0071](2)."
 
 #: docs/envelope.md
 msgid "The data was changed, cut, reordered or extended; the context is another; the KMS key is another one the envelope accepts"
-msgstr ""
+msgstr "데이터가 바뀌었거나, 잘렸거나, 순서가 바뀌었거나, 늘어났을 때. 컨텍스트가 다를 때. KMS 키가 봉투가 허용하는 다른 키일 때"
 
 #: docs/envelope.md
 msgid "One text for all, which does not say which: \"the sealed data does not open: it was changed, or the context or the key is not the one it was sealed with\"."
-msgstr ""
+msgstr "모두 같은 문구이며 어느 경우인지는 알려 주지 않습니다: \"the sealed data does not open: it was changed, or the context or the key is not the one it was sealed with\"."
 
 #: docs/envelope.md
 msgid "The part of the header the KMS opens (the wrapped data key, its IV or tag) was changed"
-msgstr ""
+msgstr "헤더에서 KMS가 여는 부분(래핑된 데이터 키, 그 IV나 태그)이 바뀌었을 때"
 
 #: docs/envelope.md
 msgid "`Integrity`, or `Server`"
@@ -8883,431 +8883,431 @@ msgstr "`Integrity` 또는 `Server`"
 
 #: docs/envelope.md
 msgid "`Integrity` with the same text when the KMS answers *Cryptographic Failure*, as Cosmian KMS does; a KMS that refuses with another reason gives its own, as for any call."
-msgstr ""
+msgstr "Cosmian KMS처럼 KMS가 *Cryptographic Failure*로 응답하면 같은 문구의 `Integrity`. 다른 사유로 거부하는 KMS라면, 다른 호출과 마찬가지로 그 사유를 알려 줍니다."
 
 #: docs/envelope.md
 msgid "It is not sealed data: another magic, an unknown version, suite, flag or wrapping method, a length out of bounds, a header cut short"
-msgstr ""
+msgstr "봉인한 데이터가 아닐 때: 다른 매직, 알 수 없는 버전, 스위트, 플래그, 래핑 방식, 범위를 벗어난 길이, 중간에 잘린 헤더"
 
 #: docs/envelope.md
 msgid "\"this is not sealed data KMIPKit can open: ...\" with what."
-msgstr ""
+msgstr "\"this is not sealed data KMIPKit can open: ...\"와 그 원인."
 
 #: docs/envelope.md
 msgid "A KMS key the envelope does not accept; a segment size out of bounds; a suite that is not known, to seal; a file or stream that cannot be read or written"
-msgstr ""
+msgstr "봉투가 허용하지 않는 KMS 키. 범위를 벗어난 세그먼트 크기. 봉인할 때 알 수 없는 스위트. 읽거나 쓸 수 없는 파일이나 스트림"
 
 #: docs/envelope.md
 msgid "What, and which."
-msgstr ""
+msgstr "무엇이, 어느 것이 잘못되었는지."
 
 #: docs/envelope.md
 msgid "The OpenSSL in use lacks what suite 2 needs"
-msgstr ""
+msgstr "사용 중인 OpenSSL에 스위트 2에 필요한 것이 없을 때"
 
 #: docs/envelope.md
 msgid "\"the OpenSSL in use cannot do the envelope's suite 2: ...\" with its reason."
-msgstr ""
+msgstr "\"the OpenSSL in use cannot do the envelope's suite 2: ...\"와 그 이유."
 
 #: docs/envelope.md
 msgid "The KMS refused (a key that is not *Active*, not allowed to *Encrypt*)"
-msgstr ""
+msgstr "KMS가 거부했을 때(*Active*가 아닌 키, *Encrypt*가 허용되지 않은 키)"
 
 #: docs/envelope.md
 msgid "The server's reason, as for any call."
-msgstr ""
+msgstr "다른 호출과 마찬가지로 서버의 사유."
 
 #: docs/envelope.md
 msgid "The request hook or a policy refused the *Encrypt* or *Decrypt*"
-msgstr ""
+msgstr "요청 훅이나 정책이 *Encrypt*나 *Decrypt*를 거부했을 때"
 
 #: docs/envelope.md
 msgid "The reason."
-msgstr ""
+msgstr "그 이유."
 
 #: docs/envelope.md
 msgid "What does not open must not be used. `Integrity` from data that should open is worth an alert: data at rest was changed, or the program mixed contexts."
-msgstr ""
+msgstr "열리지 않는 것은 사용해서는 안 됩니다. 열려야 하는 데이터에서 나온 `Integrity`는 알림을 보낼 만한 일입니다. 저장된 데이터가 바뀌었거나, 프로그램이 컨텍스트를 뒤섞은 것입니다."
 
 #: docs/envelope.md
 msgid "With crypto-agility policies"
-msgstr ""
+msgstr "암호 민첩성 정책과 함께 쓰기"
 
 #: docs/envelope.md
 msgid "Sealing and opening are calls of the client like any other, so the [request hook and the policies](1) apply to them. What a policy must allow for an envelope to work:"
-msgstr ""
+msgstr "봉인과 열기는 다른 것과 같은 클라이언트의 호출이므로 [요청 훅과 정책](1)이 적용됩니다. 봉투가 동작하려면 정책이 다음을 허용해야 합니다:"
 
 #: docs/envelope.md
 msgid "*Encrypt* and *Decrypt* on the KMS key, with *Cryptographic Algorithm* AES, *Block Cipher Mode* GCM, *Tag Length* 16 and *IV Length* 96, an *IV/Counter/Nonce* of 12 bytes chosen by the client, and *Authenticated Encryption Additional Data*."
-msgstr ""
+msgstr "KMS 키에 대한 *Encrypt*와 *Decrypt*. *Cryptographic Algorithm* AES, *Block Cipher Mode* GCM, *Tag Length* 16, *IV Length* 96, 클라이언트가 정한 12바이트 *IV/Counter/Nonce*, *Authenticated Encryption Additional Data*가 있습니다."
 
 #: docs/envelope.md
 msgid "No rule that fills *Random IV* in those requests: the envelope gives its own IV."
-msgstr ""
+msgstr "그 요청에 *Random IV*를 채우는 규칙이 없을 것. 봉투가 자체 IV를 넘깁니다."
 
 #: docs/envelope.md
 msgid "The KMS key's recipe with *Cryptographic Usage Mask* [Encrypt, Decrypt] (the KMS checks it)."
-msgstr ""
+msgstr "*Cryptographic Usage Mask*가 [Encrypt, Decrypt]인 KMS 키의 레시피(KMS가 확인합니다)."
 
 #: docs/envelope.md
 msgid "A policy that refuses AES-GCM refuses envelopes; one that only reports (Warn) lets them through and says so. The data's own encryption, here in the program, is AES-256-GCM whatever the policy says: [the suite](1) is the envelope's setting, and a policy neither sees it nor changes it."
-msgstr ""
+msgstr "AES-GCM을 거부하는 정책은 봉투도 거부합니다. 보고만 하는 정책(Warn)은 통과시키고 이를 알려 줍니다. 여기 프로그램에서 하는 데이터 자체의 암호화는 정책이 무엇이라고 하든 AES-256-GCM입니다. [스위트](1)는 봉투의 설정이며, 정책은 이를 보지도 바꾸지도 않습니다."
 
 #: docs/envelope.md
 msgid "Servers"
-msgstr ""
+msgstr "서버"
 
 #: docs/envelope.md
 msgid "The data key is wrapped by *Encrypt* with AES-GCM and additional data, and the IV chosen by the client, and with the *Tag Length* and the *IV Length* that KMIP 2.1 §4.16 has go with GCM. Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse additional data without an IV, and Cosmian KMS 5.30.0 takes either ([the interop reports](1)). AES Key Wrap is not offered: no server measured needs it. Each language's example is the check to run against a server."
-msgstr ""
+msgstr "데이터 키는 AES-GCM과 추가 데이터, 클라이언트가 정한 IV, 그리고 KMIP 2.1 §4.16이 GCM과 함께 쓰도록 정한 *Tag Length*와 *IV Length*를 넣은 *Encrypt*로 래핑합니다. Utimaco ESKM 8.54.9와 PQCToday KMIP 0.17.0은 IV가 없는 추가 데이터를 거부하고, Cosmian KMS 5.30.0은 어느 쪽이든 받아들입니다([상호 운용 보고서](1)). AES Key Wrap은 제공하지 않습니다. 측정한 서버 중 필요로 하는 것이 없었습니다. 서버를 확인하려면 언어마다의 예제를 실행하세요."
 
 #: docs/envelope.md
 msgid "Sealing, opening and the refusal of another context were tried on Cosmian KMS 5.30.0 (KMIP 2.1), Utimaco ESKM 8.54.9 (2.1 and 3.0) and PQCToday KMIP 0.17.0 (3.0). Rewrapping to another key, one envelope and many files, was tried on the three."
-msgstr ""
+msgstr "봉인, 열기, 다른 컨텍스트의 거부는 Cosmian KMS 5.30.0(KMIP 2.1), Utimaco ESKM 8.54.9(2.1과 3.0), PQCToday KMIP 0.17.0(3.0)에서 시험했습니다. 다른 키로 다시 래핑하기는 봉투 하나와 여러 파일에 대해 세 서버 모두에서 시험했습니다."
 
 #: docs/envelope.md
 msgid "The format is version 1, with [two suites](1): 1 (AES-256-GCM, HKDF-SHA-256) and 2 (AES-256-GCM, KBKDF with HMAC-SHA-256). Data sealed today keeps opening."
-msgstr ""
+msgstr "형식은 버전 1이며 [스위트가 두 개](1)입니다: 1(AES-256-GCM, HKDF-SHA-256)과 2(AES-256-GCM, HMAC-SHA-256을 쓰는 KBKDF). 지금 봉인한 데이터는 앞으로도 계속 열립니다."
 
 #: docs/envelope.md
 msgid "A message has at most 2^32 segments: 256 TiB with 64 KiB segments."
-msgstr ""
+msgstr "메시지 하나의 세그먼트는 최대 2^32개입니다. 64 KiB 세그먼트라면 256 TiB입니다."
 
 #: docs/envelope.md
 msgid "One KMS key should protect at most 2^32 data keys (one for each message, without reuse): its IVs are random, and that is the limit NIST SP 800-38D gives for them. Change to a new KMS key before."
-msgstr ""
+msgstr "KMS 키 하나로 보호하는 데이터 키는 최대 2^32개인 것이 좋습니다(재사용하지 않으면 메시지마다 하나). IV가 임의의 값이며, 이것이 NIST SP 800-38D가 그런 IV에 정한 한도입니다. 그 전에 새 KMS 키로 바꾸세요."
 
 #: docs/envelope.md
 msgid "Segments of 16 bytes to 16 MiB. The KMS key's identifier up to 1024 bytes."
-msgstr ""
+msgstr "세그먼트는 16바이트부터 16 MiB까지입니다. KMS 키의 식별자는 최대 1024바이트입니다."
 
 #: docs/envelope.md
 msgid "Synchronous only, except in Node.js."
-msgstr ""
+msgstr "Node.js를 제외하면 동기로만 동작합니다."
 
 #: docs/envelope.md
 msgid "The opened bytes are erased where the language lets the library do it (Rust's `Secret`, C's `kmip_buffer`); a copy the program makes is its to erase ([secrets.md](1))."
-msgstr ""
+msgstr "연 바이트는 언어가 라이브러리에 허용하는 경우에 지웁니다(Rust의 `Secret`, C의 `kmip_buffer`). 프로그램이 만든 사본은 프로그램이 지워야 합니다([secrets.md](1))."
 
 #: docs/envelope.md
 msgid "The threat model is in [what it protects against](1)."
-msgstr ""
+msgstr "위협 모델은 [무엇으로부터 보호하는지](1)에 있습니다."
 
 #: docs/envelope/format.md
 msgid "The format of sealed data"
-msgstr ""
+msgstr "봉인한 데이터의 형식"
 
 #: docs/envelope/format.md
 msgid "What [envelope encryption](1) writes, byte by byte, version 1. Every number is big-endian. The code is [`crates/kmipkit/src/envelope.rs`](2); why it is so, [decision 0043](3). There are two suites: this page describes suite 1, and [suite 2](4) by what it changes."
-msgstr ""
+msgstr "[봉투 암호화](1)가 쓰는 것을 바이트 단위로 설명합니다. 버전 1입니다. 모든 숫자는 빅 엔디언입니다. 코드는 [`crates/kmipkit/src/envelope.rs`](2)에, 이렇게 만든 이유는 [결정 0043](3)에 있습니다. 스위트는 두 개입니다. 이 페이지는 스위트 1을 설명하고, [스위트 2](4)는 달라지는 것을 설명합니다."
 
 #: docs/envelope/format.md
 msgid "The fixed part"
-msgstr ""
+msgstr "고정 부분"
 
 #: docs/envelope/format.md
 msgid "Magic"
-msgstr ""
+msgstr "매직"
 
 #: docs/envelope/format.md
 msgid "1. Another is refused."
-msgstr ""
+msgstr "1. 다른 값은 거부합니다."
 
 #: docs/envelope/format.md
 msgid "1: AES-256-GCM for the payload, HKDF-SHA-256 to derive its keys. 2, from 1.5.0 on: AES-256-GCM with nonces made by the module, KBKDF ([below](1)). Another is refused."
-msgstr ""
+msgstr "1: 페이로드는 AES-256-GCM, 그 키의 파생은 HKDF-SHA-256. 2(1.5.0부터): 모듈이 만드는 논스를 쓰는 AES-256-GCM, KBKDF([아래](1)). 다른 값은 거부합니다."
 
 #: docs/envelope/format.md
 msgid "Flags"
-msgstr ""
+msgstr "플래그"
 
 #: docs/envelope/format.md
 msgid "0. Any bit set is refused."
-msgstr ""
+msgstr "0. 비트가 하나라도 켜져 있으면 거부합니다."
 
 #: docs/envelope/format.md
 msgid "Segment size"
-msgstr ""
+msgstr "세그먼트 크기"
 
 #: docs/envelope/format.md
 msgid "Bytes of data per segment, 16 to 16 777 216 (16 MiB); 65 536 by default."
-msgstr ""
+msgstr "세그먼트마다의 데이터 바이트 수, 16부터 16 777 216(16 MiB)까지. 기본값은 65 536."
 
 #: docs/envelope/format.md
 msgid "Salt"
-msgstr ""
+msgstr "솔트"
 
 #: docs/envelope/format.md
 msgid "32 random bytes from OpenSSL, new for every message."
-msgstr ""
+msgstr "OpenSSL이 만드는 난수 32바이트. 메시지마다 새로 만듭니다."
 
 #: docs/envelope/format.md
 msgid "Key commitment"
-msgstr ""
+msgstr "키 커밋먼트"
 
 #: docs/envelope/format.md
 msgid "32 bytes derived from the data key ([below](1))."
-msgstr ""
+msgstr "데이터 키에서 파생한 32바이트([아래](1))."
 
 #: docs/envelope/format.md
 msgid "The first 12 bytes (magic to segment size) are the **bound part**: the additional data of the KMS's encryption of the data key."
-msgstr ""
+msgstr "처음 12바이트(매직부터 세그먼트 크기까지)는 **묶인 부분**입니다. KMS가 데이터 키를 암호화할 때의 추가 데이터입니다."
 
 #: docs/envelope/format.md
 msgid "The key part"
-msgstr ""
+msgstr "키 부분"
 
 #: docs/envelope/format.md
 msgid "Size"
-msgstr ""
+msgstr "크기"
 
 #: docs/envelope/format.md
 msgid "1: the data key encrypted by the KMS with *Encrypt*, AES-GCM. Another is refused."
-msgstr ""
+msgstr "1: 데이터 키를 KMS가 *Encrypt*, AES-GCM으로 암호화한 것. 다른 값은 거부합니다."
 
 #: docs/envelope/format.md
 msgid "Identifier length, identifier"
-msgstr ""
+msgstr "식별자 길이, 식별자"
 
 #: docs/envelope/format.md
 msgid "2, then that many"
-msgstr ""
+msgstr "2, 그다음 그만큼"
 
 #: docs/envelope/format.md
 msgid "The *Unique Identifier* of the KMS key, 1 to 1024 bytes, UTF-8, without a zero byte."
-msgstr ""
+msgstr "KMS 키의 *Unique Identifier*. 1바이트부터 1024바이트까지, UTF-8, 0 바이트 없음."
 
 #: docs/envelope/format.md
 msgid "IV length, IV"
-msgstr ""
+msgstr "IV 길이, IV"
 
 #: docs/envelope/format.md
 msgid "1, then that many"
-msgstr ""
+msgstr "1, 그다음 그만큼"
 
 #: docs/envelope/format.md
 msgid "1 to 64 bytes: the *IV/Counter/Nonce* of the KMS's *Encrypt* (12 bytes, chosen by the client)."
-msgstr ""
+msgstr "1바이트부터 64바이트까지: KMS가 한 *Encrypt*의 *IV/Counter/Nonce*(클라이언트가 정한 12바이트)."
 
 #: docs/envelope/format.md
 msgid "Tag length, tag"
-msgstr ""
+msgstr "태그 길이, 태그"
 
 #: docs/envelope/format.md
 msgid "1, then 16"
-msgstr ""
+msgstr "1, 그다음 16"
 
 #: docs/envelope/format.md
 msgid "Always 16 bytes: its *Authenticated Encryption Tag*, whole. A shorter one is refused: a KMS may accept it, and it is easier to guess."
-msgstr ""
+msgstr "항상 16바이트: 그 *Authenticated Encryption Tag* 전체. 더 짧은 것은 거부합니다. KMS가 받아들일 수도 있고, 추측하기 더 쉽기 때문입니다."
 
 #: docs/envelope/format.md
 msgid "Wrapped key length, wrapped key"
-msgstr ""
+msgstr "래핑된 키 길이, 래핑된 키"
 
 #: docs/envelope/format.md
 msgid "1 to 1024 bytes: the data key as the KMS encrypted it (32 bytes with GCM)."
-msgstr ""
+msgstr "1바이트부터 1024바이트까지: KMS가 암호화한 데이터 키(GCM이면 32바이트)."
 
 #: docs/envelope/format.md
 msgid "A length of zero or beyond its bound, and data that ends inside the header, are refused before the KMS is asked anything. A rewrap writes a new key part and leaves the fixed part and the payload as they are."
-msgstr ""
+msgstr "길이가 0이거나 범위를 벗어난 것, 헤더 안에서 끝나는 데이터는 KMS에 아무것도 묻기 전에 거부합니다. 다시 래핑하면 새 키 부분을 쓰고, 고정 부분과 페이로드는 그대로 둡니다."
 
 #: docs/envelope/format.md
 msgid "The data key is wrapped by *Encrypt* with the KMS key, *Cryptographic Parameters* {AES, GCM}, the IV, and the bound part as *Authenticated Encryption Additional Data*; it is unwrapped by *Decrypt* with the same. The bound part and not the whole fixed part, so that a data key reused for several messages ([envelope.md](1)) needs one *Encrypt* only: the salt and the commitment differ from message to message. What ties the key part to its message is the commitment."
-msgstr ""
+msgstr "데이터 키는 KMS 키로 하는 *Encrypt*로 래핑하며, *Cryptographic Parameters* {AES, GCM}, IV, 그리고 *Authenticated Encryption Additional Data*로 묶인 부분을 넣습니다. 언래핑은 같은 것을 넣은 *Decrypt*로 합니다. 고정 부분 전체가 아니라 묶인 부분만 넣는 이유는, 여러 메시지에 재사용하는 데이터 키([envelope.md](1))에 *Encrypt*가 하나만 필요하게 하기 위해서입니다. 솔트와 커밋먼트는 메시지마다 다릅니다. 키 부분을 그 메시지에 묶는 것은 커밋먼트입니다."
 
 #: docs/envelope/format.md
 msgid "Keys"
-msgstr ""
+msgstr "키"
 
 #: docs/envelope/format.md
 msgid "In suite 1. The data key is 32 random bytes from OpenSSL. Three values are derived from it with HKDF-SHA-256 (RFC 5869), the salt of the fixed part as salt, and as *info* the ASCII text"
-msgstr ""
+msgstr "스위트 1입니다. 데이터 키는 OpenSSL이 만드는 난수 32바이트입니다. 여기서 HKDF-SHA-256(RFC 5869)으로 값 세 개를 파생합니다. 솔트는 고정 부분의 솔트이고, *info*는 다음의 ASCII 텍스트입니다"
 
 #: docs/envelope/format.md
 msgid "Label"
-msgstr ""
+msgstr "레이블"
 
 #: docs/envelope/format.md
 msgid "Length"
-msgstr ""
+msgstr "길이"
 
 #: docs/envelope/format.md
 msgid "The AES-256-GCM key of the segments."
-msgstr ""
+msgstr "세그먼트의 AES-256-GCM 키."
 
 #: docs/envelope/format.md
 msgid "Written in the fixed part."
-msgstr ""
+msgstr "고정 부분에 씁니다."
 
 #: docs/envelope/format.md
 msgid "The first 7 bytes of every nonce."
-msgstr ""
+msgstr "모든 논스의 처음 7바이트."
 
 #: docs/envelope/format.md
 msgid "Opening derives the commitment from the data key the KMS gave back and compares it with the fixed part's in constant time, before anything is decrypted: a key part taken from other data, or a data key that is not this data's, fails there. The commitment also makes the payload open with one data key only, which AES-GCM alone does not promise."
-msgstr ""
+msgstr "열 때는 KMS가 돌려준 데이터 키에서 커밋먼트를 파생해, 아무것도 복호화하기 전에 고정 부분의 것과 상수 시간으로 비교합니다. 다른 데이터에서 가져온 키 부분이나 이 데이터의 것이 아닌 데이터 키는 여기서 실패합니다. 커밋먼트 덕분에 페이로드는 데이터 키 하나로만 열립니다. AES-GCM만으로는 이를 보장할 수 없습니다."
 
 #: docs/envelope/format.md
 msgid "The payload: STREAM"
-msgstr ""
+msgstr "페이로드: STREAM"
 
 #: docs/envelope/format.md
 msgid "In suite 1. The data is cut in segments of the segment size; the last has from 1 byte to the segment size, or is empty if the data is. A reader of suite 1 also accepts an empty last segment after full ones, although nothing that seals writes it: 1.x always did, and what it reads is read for ever. Suite 2 refuses it. Each segment is encrypted with AES-256-GCM:"
-msgstr ""
+msgstr "스위트 1입니다. 데이터를 세그먼트 크기로 자릅니다. 마지막 세그먼트는 1바이트부터 세그먼트 크기까지이며, 데이터가 비어 있으면 비어 있습니다. 스위트 1을 읽을 때는 가득 찬 세그먼트들 뒤의 빈 마지막 세그먼트도 받아들입니다. 봉인하는 쪽은 이를 쓰지 않지만, 1.x가 항상 그렇게 읽었고 한 번 읽을 수 있던 것은 영원히 읽습니다. 스위트 2는 이를 거부합니다. 세그먼트마다 AES-256-GCM으로 암호화합니다:"
 
 #: docs/envelope/format.md
 msgid "**key**: the payload key;"
-msgstr ""
+msgstr "**키**: 페이로드 키"
 
 #: docs/envelope/format.md
 msgid "**nonce** (12 bytes): the nonce prefix (7), the number of the segment counting from 0 (4, big-endian), and 1 for the last segment or 0 for any other (1);"
-msgstr ""
+msgstr "**논스**(12바이트): 논스 접두사(7), 0부터 센 세그먼트의 번호(4, 빅 엔디언), 마지막 세그먼트면 1이고 아니면 0(1)"
 
 #: docs/envelope/format.md
 msgid "**additional data**: the fixed part (76 bytes) followed by the SHA-256 of the context (32 bytes). The context itself is not stored;"
-msgstr ""
+msgstr "**추가 데이터**: 고정 부분(76바이트) 뒤에 컨텍스트의 SHA-256(32바이트). 컨텍스트 자체는 저장하지 않습니다"
 
 #: docs/envelope/format.md
 msgid "**written**: the ciphertext, then its 16-byte tag."
-msgstr ""
+msgstr "**쓰는 것**: 암호문, 그다음 16바이트 태그"
 
 #: docs/envelope/format.md
 msgid "So every segment but the last is `segment size + 16` bytes, and the last from 16 to that. What this refuses, and how:"
-msgstr ""
+msgstr "그래서 마지막을 제외한 모든 세그먼트는 `segment size + 16`바이트이고, 마지막은 16바이트부터 그 크기까지입니다. 이것이 거부하는 것과 그 방법은 다음과 같습니다:"
 
 #: docs/envelope/format.md
 msgid "Change"
-msgstr ""
+msgstr "변경"
 
 #: docs/envelope/format.md
 msgid "Why it fails"
-msgstr ""
+msgstr "실패하는 이유"
 
 #: docs/envelope/format.md
 msgid "A bit of the payload, of the salt or of the commitment"
-msgstr ""
+msgstr "페이로드, 솔트, 커밋먼트의 비트 하나"
 
 #: docs/envelope/format.md
 msgid "Its tag, or the commitment."
-msgstr ""
+msgstr "그 태그 또는 커밋먼트."
 
 #: docs/envelope/format.md
 msgid "A bit of the bound part"
-msgstr ""
+msgstr "묶인 부분의 비트 하나"
 
 #: docs/envelope/format.md
 msgid "The KMS's tag (its additional data), or the format."
-msgstr ""
+msgstr "KMS의 태그(그 추가 데이터) 또는 형식."
 
 #: docs/envelope/format.md
 msgid "The context"
-msgstr ""
+msgstr "컨텍스트"
 
 #: docs/envelope/format.md
 msgid "The SHA-256 of the context is in every segment's additional data."
-msgstr ""
+msgstr "컨텍스트의 SHA-256은 모든 세그먼트의 추가 데이터에 있습니다."
 
 #: docs/envelope/format.md
 msgid "Data cut at a segment's edge"
-msgstr ""
+msgstr "세그먼트 경계에서 잘린 데이터"
 
 #: docs/envelope/format.md
 msgid "The segment that is now last was sealed as not last."
-msgstr ""
+msgstr "이제 마지막이 된 세그먼트는 마지막이 아닌 것으로 봉인되었습니다."
 
 #: docs/envelope/format.md
 msgid "A segment lost, repeated or moved"
-msgstr ""
+msgstr "빠지거나 반복되거나 옮겨진 세그먼트"
 
 #: docs/envelope/format.md
 msgid "Its number is in its nonce."
-msgstr ""
+msgstr "그 번호가 논스에 있습니다."
 
 #: docs/envelope/format.md
 msgid "Bytes added after the end"
-msgstr ""
+msgstr "끝 뒤에 추가된 바이트"
 
 #: docs/envelope/format.md
 msgid "They become part of the last segment, whose tag fails."
-msgstr ""
+msgstr "마지막 세그먼트의 일부가 되어 그 태그가 실패합니다."
 
 #: docs/envelope/format.md
 msgid "No segment at all"
-msgstr ""
+msgstr "세그먼트가 하나도 없음"
 
 #: docs/envelope/format.md
 msgid "Every message has at least one, the last."
-msgstr ""
+msgstr "모든 메시지에는 적어도 하나, 마지막 세그먼트가 있습니다."
 
 #: docs/envelope/format.md
 msgid "Another key part (another message's, another key)"
-msgstr ""
+msgstr "다른 키 부분(다른 메시지의 것, 다른 키)"
 
 #: docs/envelope/format.md
 msgid "The commitment; or the envelope does not accept the key."
-msgstr ""
+msgstr "커밋먼트. 또는 봉투가 그 키를 허용하지 않습니다."
 
 #: docs/envelope/format.md
 msgid "A message has at most 2^32 segments."
-msgstr ""
+msgstr "메시지 하나의 세그먼트는 최대 2^32개입니다."
 
 #: docs/envelope/format.md
 msgid "From 1.5.0 on. The fixed part and the key part are those above, with 2 in the byte of the suite. The keys and the payload are others."
-msgstr ""
+msgstr "1.5.0부터. 고정 부분과 키 부분은 위와 같으며 스위트의 바이트가 2입니다. 키와 페이로드는 다릅니다."
 
 #: docs/envelope/format.md
 msgid "**Keys.** Two values of 32 bytes are derived from the data key with KBKDF (NIST SP 800-108) in counter mode with HMAC-SHA-256, a counter of 32 bits before the rest and the length at the end. One block is enough, so each is"
-msgstr ""
+msgstr "**키.** 데이터 키에서 32바이트 값 두 개를 HMAC-SHA-256을 쓰는 카운터 모드의 KBKDF(NIST SP 800-108)로 파생합니다. 32비트 카운터가 나머지보다 앞에 오고 길이가 끝에 옵니다. 블록 하나로 충분하므로 각각 다음과 같습니다"
 
 #: docs/envelope/format.md
 msgid "**label**: the ASCII text `KMIPKit envelope payload key`, for the AES-256-GCM key of the segments, or `KMIPKit envelope key commitment`, for the commitment of the fixed part;"
-msgstr ""
+msgstr "**레이블**: 세그먼트의 AES-256-GCM 키라면 ASCII 텍스트 `KMIPKit envelope payload key`, 고정 부분의 커밋먼트라면 `KMIPKit envelope key commitment`"
 
 #: docs/envelope/format.md
 msgid "**context**: the first 44 bytes of the fixed part, from the magic to the salt."
-msgstr ""
+msgstr "**컨텍스트**: 고정 부분의 처음 44바이트, 매직부터 솔트까지"
 
 #: docs/envelope/format.md
 msgid "The commitment is compared in constant time before any segment is decrypted. There is no nonce prefix."
-msgstr ""
+msgstr "커밋먼트는 어떤 세그먼트든 복호화하기 전에 상수 시간으로 비교합니다. 논스 접두사는 없습니다."
 
 #: docs/envelope/format.md
 msgid "**Payload.** Each segment is written as"
-msgstr ""
+msgstr "**페이로드.** 세그먼트마다 다음과 같이 씁니다"
 
 #: docs/envelope/format.md
 msgid "**nonce**: 96 random bits that OpenSSL makes inside its provider when it encrypts, and that the writer reads back. The writer never gives one;"
-msgstr ""
+msgstr "**논스**: 암호화할 때 OpenSSL이 프로바이더 안에서 만드는 임의의 96비트이며, 쓰는 쪽은 이를 읽어 옵니다. 쓰는 쪽이 논스를 지정하는 일은 절대 없습니다"
 
 #: docs/envelope/format.md
 msgid "**additional data**, 113 bytes:"
-msgstr ""
+msgstr "**추가 데이터**, 113바이트:"
 
 #: docs/envelope/format.md
 msgid "SHA-256 of the context"
-msgstr ""
+msgstr "컨텍스트의 SHA-256"
 
 #: docs/envelope/format.md
 msgid "The number of the segment, from 0"
-msgstr ""
+msgstr "0부터 센 세그먼트의 번호"
 
 #: docs/envelope/format.md
 msgid "1 for the last segment, 0 for any other"
-msgstr ""
+msgstr "마지막 세그먼트면 1, 아니면 0"
 
 #: docs/envelope/format.md
 msgid "**How the data is cut**, with S the segment size. There is one way only:"
-msgstr ""
+msgstr "**데이터를 자르는 방법**, S는 세그먼트 크기. 방법은 하나뿐입니다:"
 
 #: docs/envelope/format.md
 msgid "no data is one segment of 0 bytes;"
-msgstr ""
+msgstr "데이터가 없으면 0바이트짜리 세그먼트 하나입니다."
 
 #: docs/envelope/format.md
 msgid "otherwise every segment but the last has exactly S bytes, and the last has 1 to S. Data that is a multiple of S ends in a full segment, not in an empty one;"
-msgstr ""
+msgstr "그 밖에는 마지막을 제외한 모든 세그먼트가 정확히 S바이트이고, 마지막은 1바이트부터 S바이트까지입니다. S의 배수인 데이터는 빈 세그먼트가 아니라 가득 찬 세그먼트로 끝납니다."
 
 #: docs/envelope/format.md
 msgid "at most 2^32 segments."
