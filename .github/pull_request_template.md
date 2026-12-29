@@ -17,7 +17,7 @@ SECURITY.md.
 - [ ] **Tests.** What changed is tested; a fix comes with a test that fails without it. The local checks pass (CONTRIBUTING.md, "Local checks").
 - [ ] **Every language.** Something new or changed in the Rust API reaches the C ABI and Java, C#, C++, Python, Go and Node.js (`cargo xtask generate`), each with its test.
 - [ ] **Documentation, in every language.** The guide of each language that is affected says it, with a sample that something checks (`cargo xtask doc-examples`, the bindings' guide tests). A setting has its row in `docs/configuration.md`.
-- [ ] **Changelogs.** Each package this changes has its line under *Unreleased* in its `CHANGELOG.md` (`cargo xtask changelog --since origin/main` names those that lack one). A break of the C ABI says so in the C changelog.
+- [ ] **Changelogs.** A new file in `docs/changes` says what changes, for each package it changes (docs/releases.md, "Writing down a change"; `cargo xtask changelog --since origin/main` names the packages that lack one); no `CHANGELOG.md` is edited. A break of the C ABI says so in the one of `c`.
 - [ ] **No hand-written KMIP numbers.** Tags, enumeration values and masks come from the generated code (`cargo xtask check`); generated files were regenerated, not edited.
 - [ ] **For one server only?** Code written because a server departs from the standard has its `INTEROP` note, and is an option that is off by default.
 - [ ] **Signed off.** Every commit has `Signed-off-by:` (`git commit -s`): the Developer Certificate of Origin (CONTRIBUTING.md).

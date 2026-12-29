@@ -13,7 +13,8 @@ what it finds before anything is fixed.
 
 The packages being released, by their names in the table of
 [docs/releases.md](../../../docs/releases.md), which gives the tag of each.
-None given: every package with lines under *Unreleased* in its `CHANGELOG.md`.
+None given: every package with lines under *Unreleased* in its `CHANGELOG.md`, or
+named by a file of `docs/changes`.
 
 ## Steps
 

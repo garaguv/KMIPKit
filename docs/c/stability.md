@@ -12,7 +12,7 @@ and the promises that hold for every language are in
 | Version | `1.5.1`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](../releases.md)). |
 | ABI | `2` from 1.5.0 on, `1` before: `KMIP_ABI_VERSION` in `kmipkit.h`, `kmip_abi_version()` in the library. |
 | Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, [`v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1). 1.5.0 and 1.5.1 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](../releases.md#what-a-release-contains)). The library can also be built from a clone ([building](building.md)). No package for a system. |
-| Changelog | [`crates/kmipkit-ffi/CHANGELOG.md`](../../crates/kmipkit-ffi/CHANGELOG.md): a section per release; what is on `main` and not released yet is under *Unreleased*. |
+| Changelog | [`crates/kmipkit-ffi/CHANGELOG.md`](../../crates/kmipkit-ffi/CHANGELOG.md): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](../releases.md#writing-down-a-change). |
 | Compatibility promise | The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](../releases.md#what-a-version-number-says)). What is deprecated is said one MINOR before it is removed. One exception: a MINOR may make the library stricter where that makes a program safer ([where](../releases.md#where-a-minor-may-be-stricter)). 1.5.0 is the one version that went further ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). |
 
 ## The ABI number
@@ -184,7 +184,7 @@ From one release to the next:
    [`CHANGELOG.md`](../../crates/kmipkit-ffi/CHANGELOG.md) between the two
    versions, which say what breaks a program under *Changed* and
    *Removed*, and whether the ABI number moved. Between two commits of
-   `main`, its **Unreleased** section and
+   `main`, its **Unreleased** section, the files of `docs/changes` that name `c` and
    `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` in the clone.
 3. See whether the binary interface broke: the release's `KMIP_ABI_VERSION`
    says it. Between two commits, keep the `abi.txt` of the old one and run

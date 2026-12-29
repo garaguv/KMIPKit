@@ -582,11 +582,16 @@ fn body(input: &Input<'_>, tag: &str, latest: bool, has: &[Part], places: &Place
     // The changes of each, whole; the longest gives way to a link until all fit.
     let changes = |part: &Part| {
         let version = &part.version;
-        let text = (input.show)(&revision(part.package, version), part.package.changelog)?;
+        let revision = revision(part.package, version);
+        let file = part.package.changelog;
+        let mut text = (input.show)(&revision, file)?;
+        if input.dry_run {
+            text = crate::changelog::gathered_at(&text, file, |its| (input.show)(&revision, its))?;
+        }
         // One `#` more: they are under the title of the package.
         let its = section(&text, version, input.dry_run)?;
         let at = format!("{github}/blob/{}", part.package.tag(version));
-        let its = absolute(&its, &at, part.package.changelog);
+        let its = absolute(&its, &at, file);
         let its = its.lines().map(|line| match line.strip_prefix("###") {
             Some(rest) => format!("####{rest}\n"),
             None => format!("{line}\n"),
