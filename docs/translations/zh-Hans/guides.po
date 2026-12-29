@@ -16447,151 +16447,151 @@ msgstr "请查看加入时的错误。在 Go 中，单独写 `batch.Add(...)` �
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The number of a request in a batch, in place of its receipt, in C and Go: `results.Err(0)`"
-msgstr ""
+msgstr "在 C 和 Go 中，用请求在批处理中的编号代替其回执：`results.Err(0)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The result in that place"
-msgstr ""
+msgstr "该位置的结果"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Keep what adding the request gave."
-msgstr ""
+msgstr "请保留加入请求时返回的内容。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Transfer` with no list in `Only`, in Go"
-msgstr ""
+msgstr "Go 中 `Only` 没有列表的 `Transfer`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Moved every object"
-msgstr ""
+msgstr "转移所有对象"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Moves nothing"
-msgstr ""
+msgstr "不转移任何对象"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Set `Everything: true` to move all."
-msgstr ""
+msgstr "要转移全部对象，请设置 `Everything: true`。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Closing a pool in C and Go"
-msgstr ""
+msgstr "在 C 和 Go 中关闭连接池"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The clients it lent could go on"
-msgstr ""
+msgstr "它借出的客户端可以继续使用"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "They are closed too"
-msgstr ""
+msgstr "它们也会关闭"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Close it when their work is done."
-msgstr ""
+msgstr "请在它们的工作完成之后再关闭。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A call that is stopped, in Go"
-msgstr ""
+msgstr "在 Go 中停止的调用"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An `*Error` of kind `StatusCancelled`"
-msgstr ""
+msgstr "类别为 `StatusCancelled` 的 `*Error`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`errors.Is(err, context.Canceled)`, which was right before too."
-msgstr ""
+msgstr "`errors.Is(err, context.Canceled)`，它以前也是正确的写法。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A call that is stopped, in C++"
-msgstr ""
+msgstr "在 C++ 中停止的调用"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A `TimeoutError`"
-msgstr ""
+msgstr "`TimeoutError`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A `CancelledError`, which is not one"
-msgstr ""
+msgstr "`CancelledError`，它不属于前者"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Catch `CancelledError`."
-msgstr ""
+msgstr "请捕获 `CancelledError`。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Client::over(transport)` and `AsyncPool::over(transport)` in C++, with no version"
-msgstr ""
+msgstr "C++ 中没有版本参数的 `Client::over(transport)` 和 `AsyncPool::over(transport)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Spoke 2.1"
-msgstr ""
+msgstr "使用 2.1"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The other end is asked, by a *Discover Versions*"
-msgstr ""
+msgstr "用 *Discover Versions* 询问对端"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The handler of *Message Extensions* with its old name, in Python and in Node.js with JavaScript"
-msgstr ""
+msgstr "在 Python 中以及用 JavaScript 编写的 Node.js 中，使用旧名称的 *Message Extensions* 处理程序"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Called"
-msgstr ""
+msgstr "会调用"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Never called, with no error"
-msgstr ""
+msgstr "从不调用，也没有错误"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Rename it: `on_message_extensions`, `onMessageExtensions`. It takes and gives a list."
-msgstr ""
+msgstr "请重命名：`on_message_extensions`、`onMessageExtensions`。它接收并返回一个列表。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`id.equals(\"...\")`, and `contains` in a collection of texts, with an identifier of crypto-agility, `envelope.key()` or `privateKeyId()`, in Java"
-msgstr ""
+msgstr "在 Java 中，对密码敏捷性的标识符、`envelope.key()` 或 `privateKeyId()` 使用 `id.equals(\"...\")`，以及在文本集合中使用 `contains`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Compared the texts"
-msgstr ""
+msgstr "比较文本"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Always false"
-msgstr ""
+msgstr "始终为 false"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Use `id.text()`."
-msgstr ""
+msgstr "请使用 `id.text()`。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`printf(\"%s\", ...)` of an identifier in C: `kmip_envelope_key`, `kmip_signing_key_private_key`, the results of crypto-agility"
-msgstr ""
+msgstr "C 中对标识符使用 `printf(\"%s\", ...)`：`kmip_envelope_key`、`kmip_signing_key_private_key`、密码敏捷性的结果"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The text"
-msgstr ""
+msgstr "文本"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Undefined: only a warning"
-msgstr ""
+msgstr "未定义：只有一条警告"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Write `->text`, or `key.unique_identifier.text`."
-msgstr ""
+msgstr "请写 `->text`，或 `key.unique_identifier.text`。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_envelope_new(\"key\", ...)`, `kmip_retire` and others that took a text, in C before GCC 14"
-msgstr ""
+msgstr "C 中的 `kmip_envelope_new(\"key\", ...)`、`kmip_retire` 以及其他原来接受文本的函数，使用 GCC 14 之前的版本"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Build once with `-Werror=incompatible-pointer-types`."
-msgstr ""
+msgstr "请用 `-Werror=incompatible-pointer-types` 构建一次。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`builder.pool_async(8).await?`, which opens the first connection"
-msgstr ""
+msgstr "`builder.pool_async(8).await?`，它会打开第一个连接"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`let mut batch = client.batch()`, to send it"
-msgstr ""
+msgstr "`let mut batch = client.batch()`，以便发送它"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`envelope.key()`, a `&str`"
@@ -16599,11 +16599,11 @@ msgstr "`envelope.key()`，返回 `&str`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`match` on `transport::Error::Configuration`"
-msgstr ""
+msgstr "对 `transport::Error::Configuration` 使用 `match`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`transport::Error::Setting` too, for the settings of TLS"
-msgstr ""
+msgstr "还要包括 `transport::Error::Setting`，用于 TLS 的设置"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Event::Cancelled { operation, duration, sent }`, or `..`"
@@ -16611,15 +16611,15 @@ msgstr "`Event::Cancelled { operation, duration, sent }`，或 `..`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`kmipkit`](1), [crypto-agility](2)."
-msgstr ""
+msgstr "变更日志：[`kmipkit`](1)、[密码敏捷性](2)。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`libkmipkit_c.so.2`: compile again"
-msgstr ""
+msgstr "`libkmipkit_c.so.2`：请重新编译"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_retire(client, id, ...)`, and the envelope, JWS, signing and BYOK functions"
-msgstr ""
+msgstr "`kmip_retire(client, id, ...)`，以及信封、JWS、签名和 BYOK 的函数"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_retire(client, &(kmip_id){.text = id}, ...)`, or `&created.unique_identifier`"
@@ -16627,103 +16627,103 @@ msgstr "`kmip_retire(client, &(kmip_id){.text = id}, ...)`，或 `&created.uniqu
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`on_message_extension` of `kmip_handler`"
-msgstr ""
+msgstr "`kmip_handler` 的 `on_message_extension`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_agility_step key = KMIP_AGILITY_STEP_INIT;` and `&key`; the identifier is `key.unique_identifier`"
-msgstr ""
+msgstr "`kmip_agility_step key = KMIP_AGILITY_STEP_INIT;` 和 `&key`；标识符是 `key.unique_identifier`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`kmipkit_c`](1), [crypto-agility](2)."
-msgstr ""
+msgstr "变更日志：[`kmipkit_c`](1)、[密码敏捷性](2)。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A class compiled with 1.4.0"
-msgstr ""
+msgstr "用 1.4.0 编译的类"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Compile it again"
-msgstr ""
+msgstr "请重新编译"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Id key = ...`, and `key.text()` for the text"
-msgstr ""
+msgstr "`Id key = ...`，取文本时用 `key.text()`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`values.expectedTag() == 0`, and the other tags and types of `ErrorValues`"
-msgstr ""
+msgstr "`values.expectedTag() == 0`，以及 `ErrorValues` 的其他标签和类型"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`values.expectedTag() == null`; `int tag = values.tag()` still compiles, and fails if there is none"
-msgstr ""
+msgstr "`values.expectedTag() == null`；`int tag = values.tag()` 仍能编译，但如果没有值就会失败"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`kmipkit`](1), [crypto-agility](2), [Spring Boot](3)."
-msgstr ""
+msgstr "变更日志：[`kmipkit`](1)、[密码敏捷性](2)、[Spring Boot](3)。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An assembly compiled with 1.4.0"
-msgstr ""
+msgstr "用 1.4.0 编译的程序集"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Id key = ...`, and `key.Text` for the text"
-msgstr ""
+msgstr "`Id key = ...`，取文本时用 `key.Text`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`values.ExpectedTag == 0`, and the other tags and types of `ErrorValues`"
-msgstr ""
+msgstr "`values.ExpectedTag == 0`，以及 `ErrorValues` 的其他标签和类型"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`KmipKit`](1), [crypto-agility](2), [ASP.NET Core](3)."
-msgstr ""
+msgstr "变更日志：[`KmipKit`](1)、[密码敏捷性](2)、[ASP.NET Core](3)。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`options.port = 5696`, with Visual C++ and `/W4`"
-msgstr ""
+msgstr "使用 Visual C++ 和 `/W4` 时的 `options.port = 5696`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`options.port = std::uint16_t{5696}`: the port is a `std::optional` now, and the compiler warns of the `int`"
-msgstr ""
+msgstr "`options.port = std::uint16_t{5696}`：端口现在是 `std::optional`，编译器会对 `int` 发出警告"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`catch` of `LibraryError`, or of `ServerError`, before the others"
-msgstr ""
+msgstr "在其他错误之前 `catch` `LibraryError` 或 `ServerError`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "After them: it is the class of all of them, and `ServerError` of `PendingError`"
-msgstr ""
+msgstr "放在它们之后：它是所有这些错误的基类，而 `ServerError` 是 `PendingError` 的基类"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Id key = ...`, and `key.text` for the text"
-msgstr ""
+msgstr "`Id key = ...`，取文本时用 `key.text`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`client.destroy(None)`, in a batch"
-msgstr ""
+msgstr "批处理中的 `client.destroy(None)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmipkit.WithName(\"signing\")` for a pair"
-msgstr ""
+msgstr "用于密钥对的 `kmipkit.WithName(\"signing\")`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmipkit.NewEnvelope(\"key\")`, and those of JWS, signing and BYOK"
-msgstr ""
+msgstr "`kmipkit.NewEnvelope(\"key\")`，以及 JWS、签名和 BYOK 的相应函数"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`CryptographicLength: 256` in a `KeyBlock`"
-msgstr ""
+msgstr "`KeyBlock` 中的 `CryptographicLength: 256`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`CryptographicLength: &bits`, an `*int32`"
-msgstr ""
+msgstr "`CryptographicLength: &bits`，一个 `*int32`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`cosmian.TagCertificateAttributes`, of the package `kmipkit/cosmian`"
-msgstr ""
+msgstr "包 `kmipkit/cosmian` 的 `cosmian.TagCertificateAttributes`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`TransferOptions{Only: list}`; `Everything: true` moves all"
-msgstr ""
+msgstr "`TransferOptions{Only: list}`；`Everything: true` 转移全部对象"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`key, err := guard.Key(ctx, client, name)`, a `string`"
@@ -16731,7 +16731,7 @@ msgstr "`key, err := guard.Key(ctx, client, name)`，返回 `string`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The same, an `ID`: `key.Text` for the text, `key.IsZero()` for none"
-msgstr ""
+msgstr "同上，是一个 `ID`：取文本用 `key.Text`，用 `key.IsZero()` 判断是否为空"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`client.batch(options)`, or `asyncPool.batch(options)`"
@@ -16739,292 +16739,292 @@ msgstr "`client.batch(options)`，或 `asyncPool.batch(options)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`client.destroy(null)`, in a batch"
-msgstr ""
+msgstr "批处理中的 `client.destroy(null)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The programs"
-msgstr ""
+msgstr "各个程序"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Only the port over HTTPS, at the top of this page, changes for most of them. The health checks of Spring Boot and ASP.NET Core, and the *Ready* of Kubernetes, now need a credential that the KMS takes: one that was up with a wrong password is not any more."
-msgstr ""
+msgstr "对其中大多数来说，只有使用 HTTPS 时的端口发生变化，见本页开头。Spring Boot 和 ASP.NET Core 的健康检查，以及 Kubernetes 的 *Ready*，现在需要 KMS 接受的凭据：以前密码错误也显示正常的，现在不再正常。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [command line](1), [probe](2), [PKCS#11 module](3), [Kubernetes](4), [Terraform](5)."
-msgstr ""
+msgstr "变更日志：[命令行](1)、[探测工具](2)、[PKCS#11 模块](3)、[Kubernetes](4)、[Terraform](5)。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Upgrading from 1.5.0 to 1.5.1"
-msgstr ""
+msgstr "从 1.5.0 升级到 1.5.1"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "1.5.1 changes the OpenSSL that KMIPKit carries inside: 4.0.4 in place of 3.6.3, whose line has no support ([why this one](1)). No function changes, nor what a program has to write. **Update every package of KMIPKit that a program uses.**"
-msgstr ""
+msgstr "1.5.1 更换了 KMIPKit 内置的 OpenSSL：用 4.0.4 代替 3.6.3，后者所在的系列已不受支持（[为什么选这个版本](1)）。没有任何函数改变，程序的写法也不变。**请更新程序所用的 KMIPKit 的每个包。**"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "It is for who uses a package that [has OpenSSL inside](1): the Python wheels; the Terraform provider, the image for Kubernetes and the PKCS#11 module, but for its archives `-system-openssl`; on macOS and Windows, everything prebuilt; and on Linux the packages of Java, C# and Node.js where the system has no OpenSSL 3, or with `KMIPKIT_OPENSSL=bundled`. The rest uses the OpenSSL of the system, which has its own updates. `openssl_version()`, in the form of each language, says which one a program runs with ([configuration](2))."
-msgstr ""
+msgstr "它针对使用[内置 OpenSSL](1) 的包的人：Python wheel；Terraform provider、用于 Kubernetes 的镜像和 PKCS#11 模块（其 `-system-openssl` 归档除外）；在 macOS 和 Windows 上，所有预构建的内容；在 Linux 上，系统没有 OpenSSL 3 或使用 `KMIPKIT_OPENSSL=bundled` 时的 Java、C# 和 Node.js 的包。其余的使用系统的 OpenSSL，由系统自己更新。`openssl_version()`（按各语言的写法）会说明程序运行时使用的是哪一个（[配置](2)）。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What it corrects"
-msgstr ""
+msgstr "它修正了什么"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "A [listener](1) of the program, and a central server of crypto-agility, let in a client that comes back with a TLS ticket of its last connection, which was refused. They give no tickets now, so every connection makes a whole handshake. A program changes nothing."
-msgstr ""
+msgstr "程序的[监听器](1)以及密码敏捷性的中央服务器，现在允许带着上次连接的 TLS 会话票据返回的客户端进入，以前会拒绝。它们现在不发放会话票据，因此每个连接都进行完整的握手。程序不需要任何更改。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "**The fix is in the native libraries.** Who installs `kmipkit_c` or `kmipkit_agility_c` apart, as in C, C++ and Go, or chooses the file by hand in any language ([`KMIPKIT_LIBRARY` and its like](1)), takes 1.5.1 of them too. Those of 1.5.0 have the same ABI: they load, without the fix."
-msgstr ""
+msgstr "**修复在原生库中。** 单独安装 `kmipkit_c` 或 `kmipkit_agility_c` 的人（如在 C、C++ 和 Go 中），或在任何语言中手工选择文件的人（[`KMIPKIT_LIBRARY` 及类似设置](1)），也要取用它们的 1.5.1。1.5.0 的库 ABI 相同：它们可以加载，但没有该修复。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What a connection offers"
-msgstr ""
+msgstr "连接提供什么"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "The versions of TLS, the suites and the least strength that OpenSSL asks for are the same. A program that does not set `groups` nor `signature_algorithms` offers what it did, **and four things more**:"
-msgstr ""
+msgstr "TLS 的版本、套件以及 OpenSSL 要求的最低强度都相同。没有设置 `groups` 和 `signature_algorithms` 的程序，提供与以前相同的内容，**另外多出四项**："
 
 #: docs/upgrading-to-1.5.1.md
 msgid "More than with 3.6.3"
-msgstr ""
+msgstr "比使用 3.6.3 时多出的"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "`SecP256r1MLKEM768` and `curveSM2MLKEM768`, after `X25519MLKEM768`; and `curveSM2`, after P-521"
-msgstr ""
+msgstr "`SecP256r1MLKEM768` 和 `curveSM2MLKEM768`，在 `X25519MLKEM768` 之后；以及 `curveSM2`，在 P-521 之后"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "`sm2sig_sm3`, the last"
-msgstr ""
+msgstr "`sm2sig_sm3`，在最后"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "The keys it sends first are of the same two groups, `X25519MLKEM768` and `x25519`. A server that has one of the new groups and prefers it can choose it: then the TLS details of the client give another group than before. Those of SM2 have no name there yet, and are a number: `0x11ee` is `curveSM2MLKEM768`, and `0x0029` is `curveSM2`."
-msgstr ""
+msgstr "它首先发送的密钥仍属于同样的两个组，`X25519MLKEM768` 和 `x25519`。支持其中某个新组并优先选用它的服务器可以选择它：这时客户端的 TLS 详细信息会给出与以前不同的组。SM2 的组在那里还没有名称，显示为数字：`0x11ee` 是 `curveSM2MLKEM768`，`0x0029` 是 `curveSM2`。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "To offer the groups that 1.5.0 did, and the same first keys, set `groups` to this, which is what OpenSSL 3.6.3 had by default (`?` leaves a group out if the provider in use does not have it):"
-msgstr ""
+msgstr "要提供与 1.5.0 相同的组以及相同的首批密钥，请把 `groups` 设置为以下内容，这是 OpenSSL 3.6.3 的默认值（`?` 表示如果正在使用的 provider 没有该组，则略过它）："
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What is not there any more"
-msgstr ""
+msgstr "哪些内容不再存在"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What OpenSSL 4 took out was not offered by default, and a program meets it only if it asked for it:"
-msgstr ""
+msgstr "OpenSSL 4 去掉的内容原本就不是默认提供的，程序只有在主动要求时才会遇到："
 
 #: docs/upgrading-to-1.5.1.md
 msgid "In 1.5.1, with OpenSSL inside"
-msgstr ""
+msgstr "在内置 OpenSSL 的 1.5.1 中"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "A list of `groups` that names an old curve of TLS: P-192, P-224, `secp256k1`, `sect283k1` and the others that [RFC 8422](1) took out"
-msgstr ""
+msgstr "`groups` 列表中指明了 TLS 的旧曲线：P-192、P-224、`secp256k1`、`sect283k1` 以及 [RFC 8422](1) 去掉的其他曲线"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Refused before connecting, by its name: `the key exchange group \"secp256k1\" is not one this OpenSSL has`"
-msgstr ""
+msgstr "在连接之前指出名称并拒绝：`the key exchange group \"secp256k1\" is not one this OpenSSL has`"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Take it out of the list. If the KMS has no other, use a library that links [the system's OpenSSL](1), while it has them. With the FIPS provider of an OpenSSL 3 the groups are those of that provider, which has P-224 and some `sect` curves still."
-msgstr ""
+msgstr "请从列表中去掉它。如果 KMS 没有其他组，请在系统的 OpenSSL 仍有它们时，使用链接[系统 OpenSSL](1) 的库。使用 OpenSSL 3 的 FIPS provider 时，组就是该 provider 的组，其中仍有 P-224 和一些 `sect` 曲线。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "A private key of the client, in PEM, on an elliptic curve written with its parameters and that is none of the known ones"
-msgstr ""
+msgstr "客户端的 PEM 私钥，所用的椭圆曲线以参数形式写出，并且不是任何已知的曲线"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Make another key. One with the parameters of a known curve, such as P-256, is read as before."
-msgstr ""
+msgstr "请创建另一个密钥。使用已知曲线（例如 P-256）参数的密钥，与以前一样可以读取。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "SSLv3"
-msgstr ""
+msgstr "SSLv3"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "KMIPKit speaks TLS 1.2 and 1.3 only, and never had it"
-msgstr ""
+msgstr "KMIPKit 只使用 TLS 1.2 和 1.3，从未支持过它"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "**A configuration of OpenSSL with a line `engines = ...`** (the file that `OPENSSL_CONF` names). OpenSSL 4 has no engines: it stops at that line, says nothing, and does not read what comes after it in the same section. If the lines of the FIPS provider or `alg_section` come after, **they no longer count**, and the program goes on without them. Take the line out. Then ask **from inside the program**, with [`fips_state()`](1) in its language, whether the module is in use. The command `kmipkit fips-state` speaks of its own OpenSSL, which on Linux is that of the system, and not of the one inside a Python wheel."
-msgstr ""
+msgstr "**OpenSSL 配置中有 `engines = ...` 行**（即 `OPENSSL_CONF` 指定的文件）。OpenSSL 4 没有引擎：它在该行停止，不作任何提示，也不读取同一节中它之后的内容。如果 FIPS provider 的行或 `alg_section` 在它之后，**它们就不再生效**，程序会在没有它们的情况下继续运行。请去掉该行。然后**在程序内部**，用其语言中的 [`fips_state()`](1) 询问是否正在使用该模块。命令 `kmipkit fips-state` 说的是它自己的 OpenSSL，在 Linux 上是系统的 OpenSSL，而不是 Python wheel 内置的那个。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "The FIPS provider of an OpenSSL 3 works with the OpenSSL 4 inside, with the [same limits as before](1): it serves one OpenSSL in each process, a static program loads none, and the PKCS#11 module with OpenSSL inside reads no configuration."
-msgstr ""
+msgstr "OpenSSL 3 的 FIPS provider 可以与内置的 OpenSSL 4 配合，[限制与以前相同](1)：它在每个进程中只服务于一个 OpenSSL，静态程序不加载任何 provider，内置 OpenSSL 的 PKCS#11 模块不读取任何配置。"
 
 #: bindings/README.md
 msgid "Language bindings"
-msgstr ""
+msgstr "语言绑定"
 
 #: bindings/README.md
 msgid "KMIPKit in other languages. Each binding has every operation of KMIP with all its fields, and nearly everything else the Rust library has ([what it has not](1)), with its guide, its examples and its verification of a server."
-msgstr ""
+msgstr "其他语言中的 KMIPKit。每个绑定都具有 KMIP 的每个操作及其全部字段，以及 Rust 库的几乎其他所有内容（[没有的内容](1)），并有自己的指南、示例和对服务器的验证。"
 
 #: bindings/README.md
 msgid "Verification"
-msgstr ""
+msgstr "验证"
 
 #: bindings/README.md
 msgid "The Foreign Function & Memory API: no JNI"
-msgstr ""
+msgstr "Foreign Function & Memory API：没有 JNI"
 
 #: bindings/README.md
 msgid "Java 22 or later"
-msgstr ""
+msgstr "Java 22 或更高版本"
 
 #: bindings/README.md
 msgid "Source-generated `[LibraryImport]` P/Invoke (NativeAOT compatible)"
-msgstr ""
+msgstr "由源代码生成的 `[LibraryImport]` P/Invoke（兼容 NativeAOT）"
 
 #: bindings/README.md
 msgid ".NET 8 or later"
-msgstr ""
+msgstr ".NET 8 或更高版本"
 
 #: bindings/README.md
 msgid "C++20 compiler, CMake 3.21+"
-msgstr ""
+msgstr "C++20 编译器，CMake 3.21+"
 
 #: bindings/README.md
 msgid "`ctypes`: pure Python"
-msgstr ""
+msgstr "`ctypes`：纯 Python"
 
 #: bindings/README.md
 msgid "Go 1.24 or later, a C compiler"
-msgstr ""
+msgstr "Go 1.24 或更高版本，一个 C 编译器"
 
 #: bindings/README.md
 msgid "Node.js 22.13 or later"
-msgstr ""
+msgstr "Node.js 22.13 或更高版本"
 
 #: bindings/README.md
 msgid "C uses the C ABI directly ([docs/c-abi.md](1)), in [`crates/kmipkit-ffi`](2)."
-msgstr ""
+msgstr "C 直接使用 C ABI（[docs/c-abi.md](1)），在 [`crates/kmipkit-ffi`](2) 中。"
 
 #: bindings/README.md
 msgid "Next to each is its package of [crypto-agility](1), `<language>-agility/`, with its own version, changelog and tag (`java-agility-vX.Y.Z`...)."
-msgstr ""
+msgstr "每个绑定旁边是它的[密码敏捷性](1)包 `<language>-agility/`，有自己的版本、变更日志和 Git 标签（`java-agility-vX.Y.Z`……）。"
 
 #: bindings/README.md
 msgid "Over the Java and C# bindings, two integrations with frameworks: [`java-spring-boot/`](1), the Spring Boot starter ([docs/java/spring-boot.md](2)), and [`csharp-aspnetcore/`](3), `KmipKit.AspNetCore` ([docs/csharp/aspnetcore.md](4)). Over the Go binding, [`go-terraform/`](5), the Terraform provider ([docs/terraform.md](6))."
-msgstr ""
+msgstr "在 Java 和 C# 绑定之上，有两个与框架的集成：[`java-spring-boot/`](1)，即 Spring Boot starter（[docs/java/spring-boot.md](2)）；以及 [`csharp-aspnetcore/`](3)，即 `KmipKit.AspNetCore`（[docs/csharp/aspnetcore.md](4)）。在 Go 绑定之上，有 [`go-terraform/`](5)，即 Terraform provider（[docs/terraform.md](6)）。"
 
 #: bindings/README.md
 msgid "What only Rust has"
-msgstr ""
+msgstr "只有 Rust 才有的内容"
 
 #: bindings/README.md
 msgid "[What each language has](1) says it, row by row, and what there is instead: some types, and details of errors and of a connection. C has little more than its bindings, which can do what the C library can."
-msgstr ""
+msgstr "[每种语言具有什么](1)逐行说明了这一点，以及用什么来代替：一些类型，以及错误和连接的某些细节。C 比它的各个绑定几乎没有多出什么，C 库能做的，绑定都能做。"
 
 #: bindings/README.md
 msgid "All six are built the same way ([decision 0020](1)):"
-msgstr ""
+msgstr "六个绑定的构造方式都相同（[决策 0020](1)）："
 
 #: bindings/README.md
 msgid "**On the C ABI and nothing else.** A binding loads the native library `kmipkit_c` and calls it. None reads the Rust crate or reimplements any of it: what the ABI cannot do is added to the ABI, for all."
-msgstr ""
+msgstr "**只基于 C ABI。** 绑定加载原生库 `kmipkit_c` 并调用它。没有一个绑定读取 Rust crate 或重新实现其中的任何部分：ABI 做不到的事情，就加到 ABI 中，供所有绑定使用。"
 
 #: bindings/README.md
 msgid "**No dependency** outside the language's standard library, and no glue code to compile except what cgo needs: the addon of Node.js comes built in its package ([supply chain](1))."
-msgstr ""
+msgstr "**没有**语言标准库之外的**依赖**，除了 cgo 所需的之外，也没有需要编译的胶水代码：Node.js 的 addon 已经构建好，放在它的包中（[供应链](1)）。"
 
 #: bindings/README.md
 msgid "**What KMIP defines is generated**: the request and the response of each operation, the structures inside them, the tags, the enumerations, the masks and the vendors' constants, by `cargo xtask java`, `csharp`, `cpp`, `python`, `go` and `node`, from the C headers and `spec/`. Nothing of KMIP is typed by hand in a binding."
-msgstr ""
+msgstr "**KMIP 定义的内容是生成的**：每个操作的请求和响应、其中的结构、标签、枚举、掩码以及厂商的常量，由 `cargo xtask java`、`csharp`、`cpp`、`python`、`go` 和 `node` 根据 C 头文件和 `spec/` 生成。绑定中没有任何手工录入的 KMIP 内容。"
 
 #: bindings/README.md
 msgid "**What is written by hand is a small runtime** in the idiom of the language: finding the library, clients and pools that close, errors as the language's own, the asynchronous pool as `CompletableFuture`, `Task<T>`, `std::future`, `asyncio`, channels and promises."
-msgstr ""
+msgstr "**手工编写的只是一个小型运行时**，按各语言的习惯编写：查找库、可关闭的客户端和连接池、使用语言自身形式的错误，以及以 `CompletableFuture`、`Task<T>`、`std::future`、`asyncio`、channel 和 promise 形式提供的异步连接池。"
 
 #: bindings/README.md
 msgid "**The names are Rust's**, in the case of each language: `validate_request`, `validateRequest`, `ValidateRequest`."
-msgstr ""
+msgstr "**名称就是 Rust 的名称**，采用各语言的大小写形式：`validate_request`、`validateRequest`、`ValidateRequest`。"
 
 #: bindings/README.md
 msgid "**Values are copied out of C.** Native memory lives inside one call, and what held a secret is erased. Only what stays open (a connection, a pool, an envelope) is a handle, which the program closes; in Python and Node.js an `Item` is one too, freed when it is collected."
-msgstr ""
+msgstr "**值从 C 中复制出来。** 原生内存只在一次调用之内存在，存放过机密信息的部分会擦除。只有需要保持打开的内容（连接、连接池、信封）才是句柄，由程序关闭；在 Python 和 Node.js 中，`Item` 也是句柄，在垃圾回收时释放。"
 
 #: bindings/README.md
 msgid "**One ABI, checked when the library is loaded.** Each binding is generated for one binary interface of `kmipkit_c` (`KMIP_ABI_VERSION`) and refuses a library of another, naming the file and both numbers. A binding works with the release of the library it was generated against, or a newer one of the same ABI ([releases](1))."
-msgstr ""
+msgstr "**只有一个 ABI，在加载库时检查。** 每个绑定都针对 `kmipkit_c` 的一个二进制接口（`KMIP_ABI_VERSION`）生成，并拒绝其他接口的库，同时指出文件和两个编号。绑定可以与生成它时所用的库的发布版本配合，也可以与 ABI 相同的更新版本配合（[发布版本](1)）。"
 
 #: bindings/README.md
 msgid "Each has its own version, changelog and tag (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), released by CI. The latest release of each is 1.5.1 ([registries](1)):"
-msgstr ""
+msgstr "每个都有自己的版本、变更日志和 Git 标签（`java-vX.Y.Z`、`csharp-vX.Y.Z`、`cpp-vX.Y.Z`、`python-vX.Y.Z`、`bindings/go/vX.Y.Z`、`node-vX.Y.Z`），由 CI 发布。每个的最新发布版本都是 1.5.1（[各 registry](1)）："
 
 #: bindings/README.md
 msgid "Published as"
-msgstr ""
+msgstr "发布为"
 
 #: bindings/README.md
 msgid "`io.github.kmipkit:kmipkit:1.5.1` on Maven Central"
-msgstr ""
+msgstr "Maven Central 上的 `io.github.kmipkit:kmipkit:1.5.1`"
 
 #: bindings/README.md
 msgid "Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "在 jar 内部，适用于与 Python 的 wheel 相同的五个平台；在其他平台上，使用 C 发布版本 [`v1.5.1`](1) 的归档，或从源代码构建"
 
 #: bindings/README.md
 msgid "`KmipKit` 1.5.1 on NuGet"
-msgstr ""
+msgstr "NuGet 上的 `KmipKit` 1.5.1"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "在包内部，适用于同样的五个平台；在其他平台上，使用 C 发布版本 [`v1.5.1`](1) 的归档，或从源代码构建"
 
 #: bindings/README.md
 msgid "`kmipkit-cpp-1.5.1.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`v1.5.1`](1)"
-msgstr ""
+msgstr "`kmipkit-cpp-1.5.1.tar.gz`，用于 CMake 和 `pkg-config` 的源代码，在 GitHub 发布页 [`v1.5.1`](1) 上"
 
 #: bindings/README.md
 msgid "An archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "C 发布版本 [`v1.5.1`](1) 的归档，或从源代码构建"
 
 #: bindings/README.md
 msgid "`kmipkit` 1.5.1 on PyPI"
-msgstr ""
+msgstr "PyPI 上的 `kmipkit` 1.5.1"
 
 #: bindings/README.md
 msgid "Inside the wheel on Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); elsewhere pip takes the sdist, and the library is built from source"
-msgstr ""
+msgstr "在 wheel 内部，适用于 Linux（x86-64、arm64）、macOS（arm64、x86-64）和 Windows（x86-64）；在其他平台上，pip 使用 sdist，库从源代码构建"
 
 #: bindings/README.md
 msgid "An archive of the C release, or built from source, found with pkg-config"
-msgstr ""
+msgstr "C 发布版本的归档，或从源代码构建，通过 pkg-config 找到"
 
 #: bindings/README.md
 msgid "[`kmipkit`](1) on npm, from 1.3.0 on ([install](2)); the same file, `kmipkit-1.5.1.tgz`, is on the GitHub release [`v1.5.1`](3)"
-msgstr ""
+msgstr "npm 上的 [`kmipkit`](1)，从 1.3.0 起（[安装](2)）；同一个文件 `kmipkit-1.5.1.tgz` 也在 GitHub 发布页 [`v1.5.1`](3) 上"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, built from source, with the addon"
-msgstr ""
+msgstr "在包内部，适用于同样的五个平台；在其他平台上，与 addon 一起从源代码构建"
 
 #: bindings/README.md
 msgid "Each guide has the details: [Java](1), [C#](2), [C++](3), [Python](4), [Go](5), [Node.js](6)."
-msgstr ""
+msgstr "详细内容见各指南：[Java](1)、[C#](2)、[C++](3)、[Python](4)、[Go](5)、[Node.js](6)。"
 
 #: bindings/README.md
 msgid "To work on a binding, or to use a commit that is not released, each is used from this repository, with the native library built first:"
-msgstr ""
+msgstr "要开发某个绑定，或使用尚未发布的提交，请从本仓库使用它，并先构建原生库："
 
 #: bindings/README.md
 msgid "That leaves `libkmipkit_c.so` (`.dylib` on macOS, `kmipkit_c.dll` on Windows) in `target/debug/`; add `--release` for `target/release/`. It needs Rust and OpenSSL ([docs/platforms.md](1)). How a binding finds the library, and how it is built and tested, is in its guide."
-msgstr ""
+msgstr "这会把 `libkmipkit_c.so`（macOS 上为 `.dylib`，Windows 上为 `kmipkit_c.dll`）放在 `target/debug/` 中；加上 `--release` 则放在 `target/release/` 中。它需要 Rust 和 OpenSSL（[docs/platforms.md](1)）。绑定如何找到库，以及如何构建和测试它，见其指南。"
 
 #: bindings/README.md
 msgid "Changing a binding"
-msgstr ""
+msgstr "更改绑定"
 
 #: bindings/README.md
 msgid "The generated files are never edited: change the generator in `crates/xtask` and run `cargo xtask generate`. `cargo xtask java --check`, `csharp --check`, `cpp --check`, `python --check`, `go --check` and `node --check` fail when a generated file is not what its sources generate; CI runs them."
-msgstr ""
+msgstr "绝不要编辑生成的文件：请更改 `crates/xtask` 中的生成器，并运行 `cargo xtask generate`。如果某个生成的文件与其来源所生成的不同，`cargo xtask java --check`、`csharp --check`、`cpp --check`、`python --check`、`go --check` 和 `node --check` 会失败；CI 会运行它们。"
 
 #: bindings/README.md
 msgid "`cargo xtask generate` takes an operation or a constant to every binding without writing a line. A new function of the ABI gets a wrapper in each runtime, with its test."
-msgstr ""
+msgstr "`cargo xtask generate` 不需要写一行代码，就能把一个操作或常量带到每个绑定。ABI 的新函数要在每个运行时中有一个包装函数及其测试。"
 
 #: bindings/README.md
 msgid "The tests of every binding run against the same program, `kmipkit-test-server` ([docs/testing.md](1))."
-msgstr ""
+msgstr "每个绑定的测试都针对同一个程序 `kmipkit-test-server` 运行（[docs/testing.md](1)）。"
