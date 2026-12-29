@@ -518,6 +518,10 @@ msgid "[Taking a key to a cloud](1)"
 msgstr "[Llevar una clave a una nube](1)"
 
 #: docs/website/SUMMARY.md
+msgid "[The keys of tapes](1)"
+msgstr "[Las claves de cintas](1)"
+
+#: docs/website/SUMMARY.md
 msgid "[Moving keys to another server](1)"
 msgstr "[Trasladar claves a otro servidor](1)"
 
@@ -2238,6 +2242,10 @@ msgid "Take a key of the KMS to AWS, Azure or Google, wrapped for their import (
 msgstr "Llevar una clave del KMS a AWS, Azure o Google, envuelta para que la importen (desde la 1.3.0)"
 
 #: docs/rust.md
+msgid "Name the key of a tape, and find it by what the tape says, as the *Tape Library Client* profile asks (from 1.6.0 on)"
+msgstr "Dar nombre a la clave de una cinta, y encontrarla por lo que dice la cinta, como pide el perfil *Tape Library Client* (desde la 1.6.0)"
+
+#: docs/rust.md
 msgid "Move the keys of a server to another (from 1.3.0 on)"
 msgstr "Trasladar las claves de un servidor a otro (desde la 1.3.0)"
 
@@ -2388,6 +2396,10 @@ msgstr "Claves poscuánticas: firma y verifica con ML-DSA, y comparte un secreto
 #: crates/kmipkit/examples/README.md
 msgid "A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](1)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on"
 msgstr "Una clave del KMS envuelta por el KMS para AWS, Azure o Google, en el fichero que ellos importan ([la guía](1)). Necesita `WRAPPING_KEY`, el fichero con la clave pública que dio la nube. Desde la 1.3.0"
+
+#: crates/kmipkit/examples/README.md
+msgid "The key of a tape, as the *Tape Library Client* profile asks: made with the barcode and the KAD of the tape, and found by the KAD ([the guide](1)). From 1.6.0 on"
+msgstr "La clave de una cinta, como pide el perfil *Tape Library Client*: creada con el código de barras y el KAD de la cinta, y encontrada por el KAD ([la guía](1)). Desde la 1.6.0"
 
 #: crates/kmipkit/examples/README.md
 msgid "The other direction: listen for a server that connects to push objects (*Put*) and notices (*Notify*). It has its own variables, [below](1)."
@@ -3857,6 +3869,30 @@ msgstr "El material de clave cifrado, para `aws kms import-key-material`"
 msgid "The wrapped key, for `gcloud kms keys versions import`"
 msgstr "La clave envuelta, para `gcloud kms keys versions import`"
 
+#: docs/rust/tape.md
+msgid "From 1.6.0 on. What each attribute is for, what the profile gives as limits and what is left to your program are on the [page for every language](1)."
+msgstr "Desde la 1.6.0. Para qué es cada atributo, qué límites da el perfil y qué queda para tu programa están en la [página para todos los lenguajes](1)."
+
+#: docs/rust/tape.md
+msgid "When the tape is back in the drive, its KAD finds the key:"
+msgstr "Cuando la cinta está otra vez en la unidad, su KAD encuentra la clave:"
+
+#: docs/rust/tape.md
+msgid "Function"
+msgstr "Función"
+
+#: docs/rust/tape.md
+msgid "Only the second"
+msgstr "Solo la segunda"
+
+#: docs/rust/tape.md
+msgid "The text that the second has, `6261636B75702D3030303432` here: for a log, or for the table of tapes of the program"
+msgstr "El texto que lleva la segunda, aquí `6261636B75702D3030303432`: para un log, o para la tabla de cintas del programa"
+
+#: docs/rust/tape.md
+msgid "`TapeFormat` is `Lto`, `Lto4`, `Lto5`, `Lto6` or `Lto7` ([the formats](1))."
+msgstr "`TapeFormat` es `Lto`, `Lto4`, `Lto5`, `Lto6` o `Lto7` ([los formatos](1))."
+
 #: docs/rust/transfer.md
 msgid "From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what does not work are on the [page for every language](1)."
 msgstr "Desde la 1.3.0. Qué se traslada, qué pierde cada forma de hacerlo, la clave que envuelve a las demás y qué no funciona están en la [página para todos los lenguajes](1)."
@@ -4284,10 +4320,6 @@ msgstr "los de OpenSSL"
 #: docs/c/connecting.md
 msgid "The wait for the connection to open."
 msgstr "La espera a que se abra la conexión."
-
-#: docs/c/connecting.md
-msgid "Function"
-msgstr "Función"
 
 #: docs/c/messages.md
 msgid "Nothing."
@@ -5298,6 +5330,10 @@ msgid "A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file
 msgstr "Una clave del KMS envuelta por el KMS para AWS, Azure o Google, en el fichero que ellos importan ([la guía](1)). Necesita `WRAPPING_KEY`, el fichero con la clave pública que dio la nube. Desde la 1.3.0."
 
 #: bindings/java/examples/README.md
+msgid "The key of a tape, as the *Tape Library Client* profile asks: made with the barcode and the KAD of the tape, and found by the KAD ([the guide](1)). From 1.6.0 on."
+msgstr "La clave de una cinta, como pide el perfil *Tape Library Client*: creada con el código de barras y el KAD de la cinta, y encontrada por el KAD ([la guía](1)). Desde la 1.6.0."
+
+#: bindings/java/examples/README.md
 msgid "The server is named with environment variables, the same ones as for the Rust and C examples:"
 msgstr "El servidor se indica con variables de entorno, las mismas que en los ejemplos de Rust y de C:"
 
@@ -6305,6 +6341,22 @@ msgstr "Ed25519"
 msgid "The KMS refused a step, which the message names. `hint()` says what it lacks"
 msgstr "El KMS rechazó un paso, que el mensaje nombra. `hint()` dice qué le falta"
 
+#: docs/java/tape.md
+msgid "The *Alternative Name* and the *Application Specific Information*"
+msgstr "El *Alternative Name* y la *Application Specific Information*"
+
+#: docs/java/tape.md
+msgid "The text that the second has: for a log, or for the table of tapes of the program"
+msgstr "El texto que lleva la segunda: para un log, o para la tabla de cintas del programa"
+
+#: docs/java/tape.md
+msgid "`TapeFormat` is `LTO`, `LTO4`, `LTO5`, `LTO6` or `LTO7` ([the formats](1))."
+msgstr "`TapeFormat` es `LTO`, `LTO4`, `LTO5`, `LTO6` o `LTO7` ([los formatos](1))."
+
+#: docs/java/tape.md
+msgid "A KAD is longer than its format allows, both are empty, or the barcode is. The message says which. Nothing was sent"
+msgstr "Un KAD es más largo de lo que permite su formato, los dos están vacíos, o lo está el código de barras. El mensaje dice cuál de las cosas es. No se envió nada"
+
 #: docs/java/transfer.md
 msgid "Its identifier in each server"
 msgstr "Su identificador en cada servidor"
@@ -6832,6 +6884,10 @@ msgstr "El KMS rechazó un paso, que el mensaje nombra. `Hint` dice qué le falt
 #: docs/csharp/byok.md
 msgid "A `Client` is for one call at a time; in a program with a [pool](1), use one of it. [The example](2) makes a key in the KMS and writes the file for AWS:"
 msgstr "Un `Client` es para una llamada a la vez; en un programa con un [pool](1), usa uno de él. [El ejemplo](2) crea una clave en el KMS y escribe el fichero para AWS:"
+
+#: docs/csharp/tape.md
+msgid "`Tape` has three functions. They ask nothing of the KMS: two of them give a list of attributes, to which the program adds the rest of the request. To make the key:"
+msgstr "`Tape` tiene tres funciones. No piden nada al KMS: dos de ellas dan una lista de atributos, a la que el programa añade lo demás de la petición. Para crear la clave:"
 
 #: docs/csharp/transfer.md
 msgid "Both clients are the same one, or only one identifier of the wrapping key is given. Nothing was sent"
@@ -7777,6 +7833,10 @@ msgstr "`byok.wrap` recibe el identificador de la clave en el KMS y la clave pú
 msgid "The KMS refused a step, which the message names. `hint` says what it lacks"
 msgstr "El KMS rechazó un paso, que el mensaje nombra. `hint` dice qué le falta"
 
+#: docs/python/tape.md
+msgid "The *Alternative Name* and the *Application Specific Information*, as `Attributes`"
+msgstr "El *Alternative Name* y la *Application Specific Information*, como `Attributes`"
+
 #: docs/python/transfer.md
 msgid "Another `KmipError`"
 msgstr "Otro `KmipError`"
@@ -7964,6 +8024,10 @@ msgstr "Cosmian KMS 5.30.0"
 #: docs/byok.md
 msgid "Utimaco ESKM 8.54.9"
 msgstr "Utimaco ESKM 8.54.9"
+
+#: docs/tape.md
+msgid "What is refused"
+msgstr "Qué se rechaza"
 
 #: docs/transfer.md
 msgid "State"

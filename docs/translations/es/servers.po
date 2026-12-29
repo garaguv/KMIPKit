@@ -3834,6 +3834,10 @@ msgid "**It is the statement of this project, not a certificate.** Nobody but th
 msgstr "**Es la declaración de este proyecto, no un certificado.** No la ha comprobado nadie más que el proyecto, y OASIS no certifica ningún producto. Se afirma solo lo que demuestra una prueba. Las cláusulas se citan con los números que tienen en los tres documentos, que son los mismos salvo que una fila diga otra cosa."
 
 #: docs/client-profiles.md
+msgid "The documents are *KMIP Profiles* 2.0 and 2.1, which are OASIS Standards, and *KMIP Profiles* 3.0, **which is not a standard**: it is the Committee Specification Draft 02, of 21 May 2026. The specification of KMIP 3.0 is a draft too. A later one may change what is claimed for 3.0. [The table of the documents](1) has the rest."
+msgstr "Los documentos son *KMIP Profiles* 2.0 y 2.1, que son estándares de OASIS, y *KMIP Profiles* 3.0, **que no es un estándar**: es el Committee Specification Draft 02, del 21 de mayo de 2026. La especificación de KMIP 3.0 también es un borrador. Uno posterior puede cambiar lo que se afirma de la 3.0. Lo demás está en [la tabla de los documentos](1)."
+
+#: docs/client-profiles.md
 msgid "What is claimed"
 msgstr "Qué se afirma"
 
@@ -3850,16 +3854,16 @@ msgid "Shown by"
 msgstr "Lo demuestra"
 
 #: docs/client-profiles.md
-msgid "[in part](1)"
-msgstr "[en parte](1)"
+msgid "yes, [with the attributes of tapes](1)"
+msgstr "sí, [con los atributos de las cintas](1)"
 
 #: docs/client-profiles.md
 msgid "yes, with OpenSSL 3.5 or later"
 msgstr "sí, con OpenSSL 3.5 o posterior"
 
 #: docs/client-profiles.md
-msgid "none of `PKCS11-M-1`"
-msgstr "ninguno de `PKCS11-M-1`"
+msgid "[in part](1)"
+msgstr "[en parte](1)"
 
 #: docs/client-profiles.md
 msgid "*Yes* is a claim: the clauses of the profile are met, and **all** its mandatory test cases pass. *In part* is none: [what is missing](1). The table of the [README](2) is made of this one by `cargo xtask client-profiles`, which counts the cases."
@@ -3872,6 +3876,10 @@ msgstr "Las pruebas son de la biblioteca de Rust. Los otros siete lenguajes usan
 #: docs/client-profiles.md
 msgid "A program that uses the library can break a clause that the library keeps: by other TLS settings, or by what it stores. The claim is of the library."
 msgstr "Un programa que usa la biblioteca puede incumplir una cláusula que la biblioteca cumple: con otros ajustes de TLS, o con lo que guarda. Lo que se afirma es de la biblioteca."
+
+#: docs/client-profiles.md
+msgid "**Tape Library Client is claimed only for a program that gives the key of each tape [the attributes that the library makes for it](1)** when it creates the key, and looks for the key by the ones to locate it. The library cannot do it alone: only the program knows its tapes."
+msgstr "**El Tape Library Client se afirma solo de un programa que da a la clave de cada cinta [los atributos que hace para ella la biblioteca](1)** cuando crea la clave, y que busca la clave por los que son para localizarla. La biblioteca no puede hacerlo sola: solo el programa conoce sus cintas."
 
 #: docs/client-profiles.md
 msgid "The TLS settings"
@@ -4422,6 +4430,14 @@ msgid "SHOULD NOT repeat in an attribute of a vendor what a standard one says (6
 msgstr "SHOULD NOT repetir en un atributo de fabricante lo que dice uno estándar (60:2): la biblioteca no añade ninguno por su cuenta"
 
 #: docs/client-profiles.md
+msgid "Tape Library (103)"
+msgstr "Tape Library (103)"
+
+#: docs/client-profiles.md
+msgid "[Below](1): what the key of each tape has (85)"
+msgstr "[Abajo](1): lo que tiene que llevar la clave de cada cinta (85)"
+
+#: docs/client-profiles.md
 msgid "AES XTS (135)"
 msgstr "AES XTS (135)"
 
@@ -4438,16 +4454,76 @@ msgid "TLS 1.3 (138:2). In KMIP 3.0 the Quantum Safe Authentication Suite takes 
 msgstr "TLS 1.3 (138:2). En KMIP 3.0 la Quantum Safe Authentication Suite ocupa el lugar de la Basic (149:2)"
 
 #: docs/client-profiles.md
+msgid "Its clause of conformance, 103, has the five points and two more: the conditions of 5.12.2 (103:4) and those of 5.12.3 (103:5), beside those of 5.12.4 (103:3). What they ask that a Baseline Client does not do:"
+msgstr "Su cláusula de conformidad, la 103, tiene los cinco puntos y dos más: las condiciones de 5.12.2 (103:4) y las de 5.12.3 (103:5), junto a las de 5.12.4 (103:3). Lo que piden y no hace un Baseline Client:"
+
+#: docs/client-profiles.md
+msgid "The attribute *Alternative Name*, with the type *Uninterpreted Text String*"
+msgstr "El atributo *Alternative Name*, con el tipo *Uninterpreted Text String*"
+
+#: docs/client-profiles.md
+msgid "It has both."
+msgstr "Tiene los dos."
+
+#: docs/client-profiles.md
+msgid "The barcode of the tape in an *Alternative Name*, from the first use of the key to encrypt, normally when it is created"
+msgstr "El código de barras de la cinta en un *Alternative Name*, desde la primera vez que se usa la clave para cifrar, normalmente al crearla"
+
+#: docs/client-profiles.md
+msgid "It makes the attribute, **which the program adds to the *Create* or the *Register***: [the keys of tapes](1)."
+msgstr "Hace el atributo, **que el programa añade al *Create* o al *Register***: [las claves de cintas](1)."
+
+#: docs/client-profiles.md
+msgid "[`tape_library_attributes`](1): it is the one of the *Create* of `TL-M-2`"
+msgstr "[`tape_library_attributes`](1): es el del *Create* de `TL-M-2`"
+
+#: docs/client-profiles.md
+msgid "SHALL NOT locate the key by the *Alternative Name*"
+msgstr "SHALL NOT localizar la clave por el *Alternative Name*"
+
+#: docs/client-profiles.md
+msgid "The attributes to locate a key do not have it."
+msgstr "Los atributos para localizar una clave no lo llevan."
+
+#: docs/client-profiles.md
+msgid "[`tape_library_attributes`](1): they are the ones of the *Locate* of `TL-M-3`, but for its *Object Type*"
+msgstr "[`tape_library_attributes`](1): son los del *Locate* de `TL-M-3`, salvo su *Object Type*"
+
+#: docs/client-profiles.md
+msgid "SHOULD support *Application Specific Information* with the *Application Data* made from the KAD of the tape"
+msgstr "SHOULD admitir la *Application Specific Information* con los *Application Data* hechos a partir del KAD de la cinta"
+
+#: docs/client-profiles.md
+msgid "It makes it, with the algorithm, the five namespaces and the limits of the profile."
+msgstr "La hace, con el algoritmo, los cinco espacios de nombres y los límites del perfil."
+
+#: docs/client-profiles.md
+msgid "Each identifier is unique in its namespace"
+msgstr "Cada identificador es único en su espacio de nombres"
+
+#: docs/client-profiles.md
+msgid "**For the program**, which chooses the KAD."
+msgstr "**Le toca al programa**, que es quien elige el KAD."
+
+#: docs/client-profiles.md
+msgid "SHOULD NOT repeat in an attribute of a vendor what a standard one says; MAY have `x-Barcode`"
+msgstr "SHOULD NOT repetir en un atributo de fabricante lo que dice uno estándar; MAY tener `x-Barcode`"
+
+#: docs/client-profiles.md
+msgid "It adds none."
+msgstr "No añade ninguno."
+
+#: docs/client-profiles.md
+msgid "The last two tests are [common tests](1): the other seven languages have the same, with the same data."
+msgstr "Las dos últimas pruebas son [pruebas comunes](1): los otros siete lenguajes tienen las mismas, con los mismos datos."
+
+#: docs/client-profiles.md
 msgid "What is not claimed"
 msgstr "Qué no se afirma"
 
 #: docs/client-profiles.md
-msgid "**Tape Library Client.** It asks the client to store the barcode of each tape in an *Alternative Name* (85:7), written as its section 5.12.3 says. The library has that attribute, but only the program knows its tapes: the claim is the program's to make. The client does its cases, `TL-M-*` ([`tape_library`](1))."
-msgstr "**Tape Library Client.** Pide al cliente que guarde el código de barras de cada cinta en un *Alternative Name* (85:7), escrito como dice su sección 5.12.3. La biblioteca tiene ese atributo, pero solo el programa conoce sus cintas: afirmarlo le toca al programa. El cliente hace sus casos, `TL-M-*` ([`tape_library`](1))."
-
-#: docs/client-profiles.md
-msgid "**PKCS#11 Client.** Its only case, `PKCS11-M-1`, names the functions of PKCS#11 in words that KMIP does not define, and the library [does not read them](1) ([`every_case_is_read_or_is_listed_with_its_reason`](2)). The *PKCS#11* operation exists, but no case shows it."
-msgstr "**PKCS#11 Client.** Su único caso, `PKCS11-M-1`, nombra las funciones de PKCS#11 con palabras que KMIP no define, y la biblioteca [no las lee](1) ([`every_case_is_read_or_is_listed_with_its_reason`](2)). La operación *PKCS#11* existe, pero no la demuestra ningún caso."
+msgid "**PKCS#11 Client.** It asks that the parameters of each function be encoded as its section *PKCS#11 Encoding* (5.18.1) says. The library carries those bytes, but the program makes them: the claim is the program's to make. The client does its only case, `PKCS11-M-1` ([`pkcs11`](1))."
+msgstr "**PKCS#11 Client.** Pide que los parámetros de cada función se codifiquen como dice su sección *PKCS#11 Encoding* (5.18.1). La biblioteca lleva esos bytes, pero los hace el programa: afirmarlo le toca al programa. El cliente hace su único caso, `PKCS11-M-1` ([`pkcs11`](1))."
 
 #: docs/client-profiles.md
 msgid "**Any server profile.** The library is a client."
@@ -4938,8 +5014,8 @@ msgid "`--languages rust,c` runs only those, and `--build-only` only builds."
 msgstr "`--languages rust,c` ejecuta solo esos, y `--build-only` solo compila."
 
 #: verifications/README.md
-msgid "With `--keep`, and `--name` with the product and its version (`cosmian-kms-5.31.0`), what passed is added to [the table of what has passed against a real server](1), in [`results/`](2). Only for the servers whose pages have every check already: what the programs find in another product is for its maker."
-msgstr "Con `--keep`, y `--name` con el producto y su versión (`cosmian-kms-5.31.0`), lo que pasó se añade a [la tabla de lo que ha pasado contra un servidor real](1), en [`results/`](2). Solo para los servidores cuyas páginas tienen ya todas las comprobaciones: lo que los programas encuentran en otro producto es para quien lo hace."
+msgid "With `--keep`, and `--name` with the product and its version (`cosmian-kms-5.31.0`), what passed is added to [the table of what has passed against a real server](1), in [`results/`](2). Only for the servers that have [their page](3)."
+msgstr "Con `--keep`, y `--name` con el producto y su versión (`cosmian-kms-5.31.0`), lo que pasó se añade a [la tabla de lo que ha pasado contra un servidor real](1), en [`results/`](2). Solo para los servidores que tienen [su página](3)."
 
 #: verifications/README.md
 msgid "The eight with the published packages"

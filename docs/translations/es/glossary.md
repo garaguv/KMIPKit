@@ -206,6 +206,8 @@ Lo que hubo que corregir más veces al comparar con el inglés:
 | standard input, output, error | la entrada, la salida, la salida de error estándar |
 | placeholder (the *ID Placeholder*) | *placeholder*, en cursiva |
 | to take a key out of use | sacarla de uso |
+| tape, cartridge, tape drive, barcode | cinta, cartucho, unidad de cinta, código de barras |
+| namespace | espacio de nombres |
 | release (on GitHub) | versión publicada |
 | to accept (a listener) | aceptar conexiones |
 | ledger (of the probe) | registro de lo creado |

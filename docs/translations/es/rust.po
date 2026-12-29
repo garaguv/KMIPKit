@@ -3221,6 +3221,26 @@ msgstr "Lo que la nube no importa, o una clave de envoltura que no es de las suy
 msgid "[The example](1) makes a key in the KMS and writes the file for AWS:"
 msgstr "[El ejemplo](1) crea una clave en el KMS y escribe el fichero para AWS:"
 
+#: docs/rust/tape.md
+msgid "The keys of tapes, in Rust"
+msgstr "Las claves de cintas, en Rust"
+
+#: docs/rust/tape.md
+msgid "The module `tape` has three functions. They ask nothing of the KMS: they give attributes, which `with` adds to the call:"
+msgstr "El módulo `tape` tiene tres funciones. No piden nada al KMS: dan atributos, que `with` añade a la llamada:"
+
+#: docs/rust/tape.md
+msgid "The *Alternative Name* and the *Application Specific Information*, as a `Vec<Attribute>`"
+msgstr "El *Alternative Name* y la *Application Specific Information*, como un `Vec<Attribute>`"
+
+#: docs/rust/tape.md
+msgid "A KAD longer than its format allows, two empty ones and an empty barcode are `Error::InvalidRequest`, with the reason in the message. Nothing was sent."
+msgstr "Un KAD más largo de lo que permite su formato, los dos vacíos y un código de barras vacío son un `Error::InvalidRequest`, con el motivo en el mensaje. No se envió nada."
+
+#: docs/rust/tape.md
+msgid "With `kmipkit::aio` it is the same: the functions wait for nothing. [The example](1) makes the key of a tape and finds it:"
+msgstr "Con `kmipkit::aio` es lo mismo: las funciones no esperan a nada. [El ejemplo](1) crea la clave de una cinta y la encuentra:"
+
 #: docs/rust/transfer.md
 msgid "Moving the keys of a server to another, in Rust"
 msgstr "Trasladar las claves de un servidor a otro, en Rust"
@@ -3800,6 +3820,10 @@ msgstr "Algo más de los datos sellados, o de una ejecución."
 #: docs/rust/stability.md
 msgid "A cloud."
 msgstr "Una nube."
+
+#: docs/rust/stability.md
+msgid "A format of a tape."
+msgstr "Un formato de una cinta."
 
 #: docs/rust/stability.md
 msgid "An outcome, a way, a field of the report."

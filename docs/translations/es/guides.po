@@ -78,6 +78,14 @@ msgid "From 1.3.0 on: a key of the KMS wrapped by the KMS itself in the form tha
 msgstr "Desde la 1.3.0: una clave del KMS envuelta por el propio KMS en la forma que importan AWS KMS, Azure Key Vault y Google Cloud KMS ([lleva tu propia clave](1)). La importación en sí no se ha probado en ninguno de ellos."
 
 #: README.md
+msgid "Keys of tapes"
+msgstr "Claves de cintas"
+
+#: README.md
+msgid "From 1.6.0 on: the barcode and the key identifier of a tape as attributes of its key, as the *Tape Library Client* profile of KMIP asks ([the keys of tapes](1))."
+msgstr "Desde la 1.6.0: el código de barras y el identificador de clave de una cinta como atributos de su clave, como pide el perfil *Tape Library Client* de KMIP ([las claves de cintas](1))."
+
+#: README.md
 msgid "Another server"
 msgstr "Otro servidor"
 
@@ -258,8 +266,8 @@ msgid "18 of 18"
 msgstr "18 de 18"
 
 #: README.md
-msgid "in part, 3 of 3"
-msgstr "en parte, 3 de 3"
+msgid "3 of 3, [with the attributes of tapes](1)"
+msgstr "3 de 3, [con los atributos de las cintas](1)"
 
 #: README.md
 msgid "2 of 2"
@@ -270,8 +278,8 @@ msgid "2 of 2, with OpenSSL 3.5 or later"
 msgstr "2 de 2, con OpenSSL 3.5 o posterior"
 
 #: README.md
-msgid "in part, 0 of 1"
-msgstr "en parte, 0 de 1"
+msgid "in part, 1 of 1"
+msgstr "en parte, 1 de 1"
 
 #: README.md
 msgid "**It is what the tests of this project show, and not a certificate**: nobody else has checked it."
@@ -820,6 +828,14 @@ msgstr "[byok.md](1)"
 #: docs/README.md
 msgid "Taking a key of the KMS to AWS KMS, Azure Key Vault or Google Cloud KMS, wrapped by the KMS: what each takes, its commands before and after, what a KMS has to support, what does not work."
 msgstr "Llevar una clave del KMS a AWS KMS, Azure Key Vault o Google Cloud KMS, envuelta por el KMS: qué acepta cada uno, sus comandos antes y después, qué tiene que admitir un KMS, qué no funciona."
+
+#: docs/README.md
+msgid "[tape.md](1)"
+msgstr "[tape.md](1)"
+
+#: docs/README.md
+msgid "The keys of tapes, as the *Tape Library Client* profile asks: the barcode and the key identifier (KAD) as attributes of the key, the formats and their limits, and what is left to the program."
+msgstr "Las claves de cintas, como pide el perfil *Tape Library Client*: el código de barras y el identificador de clave (KAD) como atributos de la clave, los formatos y sus límites, y qué queda para el programa."
 
 #: docs/README.md
 msgid "[transfer.md](1)"
@@ -2586,6 +2602,10 @@ msgid "The same with no limit given: TTLV of any size, JSON and XML up to 16 MiB
 msgstr "Lo mismo sin dar ningún límite: TTLV de cualquier tamaño, JSON y XML hasta 16 MiB; un límite de 0 es su valor por defecto"
 
 #: docs/languages.md
+msgid "A function or a return code of PKCS#11 read by its name in JSON and XML (`C_Initialize`, `OK`), and written as its number"
+msgstr "Una función o un código de retorno de PKCS#11 leído por su nombre en JSON y XML (`C_Initialize`, `OK`), y escrito como su número"
+
+#: docs/languages.md
 msgid "A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters"
 msgstr "Un 0 distinguido de un valor que no está, en la longitud de un *Key Block* y en el *Qlength* de los parámetros de dominio"
 
@@ -2986,6 +3006,10 @@ msgid "Those (envelope, tokens, keys of the platform, BYOK) and *retire* with th
 msgstr "Todo eso (sobre, tokens, claves de la plataforma, BYOK) y *retirar* con el identificador que dio el servidor, también una *Reference* de KMIP 3.0"
 
 #: docs/languages.md
+msgid "The attributes of the key of a tape, as the *Tape Library Client* profile asks (from 1.6.0 on)"
+msgstr "Los atributos de la clave de una cinta, como pide el perfil *Tape Library Client* (desde la 1.6.0)"
+
+#: docs/languages.md
 msgid "Moving keys from a server to another"
 msgstr "Trasladar claves de un servidor a otro"
 
@@ -3310,6 +3334,10 @@ msgid "The same with no limit given: `item_read_within_limits`."
 msgstr "Lo mismo sin dar ningún límite: `item_read_within_limits`."
 
 #: docs/languages.md
+msgid "A function or a return code of PKCS#11 read by its name: `item_of_pkcs11_by_its_name`."
+msgstr "Una función o un código de retorno de PKCS#11 leído por su nombre: `item_of_pkcs11_by_its_name`."
+
+#: docs/languages.md
 msgid "A 0 told from a value that is not there, in the length of a *Key Block*: `structure_with_a_zero`."
 msgstr "Un 0 distinguido de un valor que no está, en la longitud de un *Key Block*: `structure_with_a_zero`."
 
@@ -3456,6 +3484,10 @@ msgstr "Firmar JWT y JWS: `jwt_vectors`."
 #: docs/languages.md
 msgid "Those (envelope, tokens, keys of the platform, BYOK) and *retire*: `helpers_take_a_reference`."
 msgstr "Todo eso (sobre, tokens, claves de la plataforma, BYOK) y *retirar*: `helpers_take_a_reference`."
+
+#: docs/languages.md
+msgid "The attributes of the key of a tape: `tape_key_attributes`, `tape_key_refused`."
+msgstr "Los atributos de la clave de una cinta: `tape_key_attributes`, `tape_key_refused`."
 
 #: docs/languages.md
 msgid "Moving keys from a server to another: `transfer_of_a_key`."
@@ -7016,6 +7048,202 @@ msgstr "El KMS no hizo caso de la envoltura. La clave se borró de la memoria y 
 #: docs/byok.md
 msgid "What was made could not be destroyed. Destroy the objects it names."
 msgstr "No se pudo destruir lo que se creó. Destruye los objetos que nombra."
+
+#: docs/tape.md
+msgid "The keys of tapes"
+msgstr "Las claves de cintas"
+
+#: docs/tape.md
+msgid "From 1.6.0 on. An encrypted tape says which key it was written with in a few bytes of its own format, its *Key Associated Data* (KAD). KMIP has a profile for the program that makes those keys and finds them again, the *Tape Library Client* (KMIP Profiles, section 5.12, the same in KMIP 2.0, 2.1 and 3.0). Each key has to have the first of these attributes, and should have the second. KMIPKit writes both:"
+msgstr "Desde la 1.6.0. Una cinta cifrada dice con qué clave se escribió en unos pocos bytes de su propio formato, sus *Key Associated Data* (KAD). KMIP tiene un perfil para el programa que crea esas claves y vuelve a encontrarlas, el *Tape Library Client* (KMIP Profiles, sección 5.12, la misma en KMIP 2.0, 2.1 y 3.0). Cada clave tiene que llevar el primero de estos atributos, y debería llevar el segundo. KMIPKit escribe los dos:"
+
+#: docs/tape.md
+msgid "Attribute of the key"
+msgstr "Atributo de la clave"
+
+#: docs/tape.md
+msgid "What it is for"
+msgstr "Para qué es"
+
+#: docs/tape.md
+msgid "*Alternative Name*, of the type *Uninterpreted Text String*"
+msgstr "*Alternative Name*, del tipo *Uninterpreted Text String*"
+
+#: docs/tape.md
+msgid "The barcode of the cartridge, as a person reads it"
+msgstr "El código de barras del cartucho, como lo lee una persona"
+
+#: docs/tape.md
+msgid "The people who administer the KMS: which keys are of the cartridge that was lost"
+msgstr "Quienes administran el KMS: qué claves son del cartucho que se perdió"
+
+#: docs/tape.md
+msgid "*Application Specific Information*"
+msgstr "*Application Specific Information*"
+
+#: docs/tape.md
+msgid "A namespace, such as `LIBRARY-LTO6`, and the **key identifier**: the KAD as a text"
+msgstr "Un espacio de nombres, como `LIBRARY-LTO6`, y el **identificador de clave**: el KAD como un texto"
+
+#: docs/tape.md
+msgid "The program: which key is of the tape in the drive"
+msgstr "El programa: qué clave es de la cinta que está en la unidad"
+
+#: docs/tape.md
+msgid "There are three functions. None asks the KMS: they give attributes, which the program adds to the *Create* (or the *Register*) and to the *Locate* that it sends."
+msgstr "Hay tres funciones. Ninguna pregunta al KMS: dan atributos, que el programa añade al *Create* (o al *Register*) y al *Locate* que envía."
+
+#: docs/tape.md
+msgid "The key identifier"
+msgstr "El identificador de clave"
+
+#: docs/tape.md
+msgid "To create the key"
+msgstr "Para crear la clave"
+
+#: docs/tape.md
+msgid "To locate it"
+msgstr "Para localizarla"
+
+#: docs/tape.md
+msgid "KMIPKit does not speak to the tape drive. Your program writes the KAD on the tape and reads it back."
+msgstr "KMIPKit no habla con la unidad de cinta. Es tu programa el que escribe el KAD en la cinta y vuelve a leerlo."
+
+#: docs/tape.md
+msgid "The KAD has two fields, one that the drive authenticates and one that it does not. The identifier is each byte as two hexadecimal digits in upper case, first those of the unauthenticated KAD and then those of the authenticated one:"
+msgstr "El KAD tiene dos campos, uno que la unidad autentica y otro que no. El identificador es cada byte como dos dígitos hexadecimales en mayúsculas, primero los del KAD sin autenticar y después los del autenticado:"
+
+#: docs/tape.md
+msgid "Unauthenticated KAD"
+msgstr "KAD sin autenticar"
+
+#: docs/tape.md
+msgid "Authenticated KAD"
+msgstr "KAD autenticado"
+
+#: docs/tape.md
+msgid "Key identifier"
+msgstr "Identificador de clave"
+
+#: docs/tape.md
+msgid "**Give each field with the length it has on the tape**, not filled with zeros up to its maximum: those are other bytes, so another identifier, and the key is not found."
+msgstr "**Da cada campo con la longitud que tiene en la cinta**, no rellenado con ceros hasta su máximo: esos son otros bytes, y por tanto otro identificador, y la clave no se encuentra."
+
+#: docs/tape.md
+msgid "One of the two can be empty."
+msgstr "Uno de los dos puede estar vacío."
+
+#: docs/tape.md
+msgid "The same bytes in the other field give the same identifier if the other is empty. Which field they are in is not in the text."
+msgstr "Los mismos bytes en el otro campo dan el mismo identificador si el otro está vacío. En qué campo están no lo dice el texto."
+
+#: docs/tape.md
+msgid "The formats"
+msgstr "Los formatos"
+
+#: docs/tape.md
+msgid "Namespace"
+msgstr "Espacio de nombres"
+
+#: docs/tape.md
+msgid "LTO-4"
+msgstr "LTO-4"
+
+#: docs/tape.md
+msgid "32 bytes at most"
+msgstr "32 bytes como mucho"
+
+#: docs/tape.md
+msgid "12 bytes at most"
+msgstr "12 bytes como mucho"
+
+#: docs/tape.md
+msgid "LTO-5"
+msgstr "LTO-5"
+
+#: docs/tape.md
+msgid "60 bytes at most"
+msgstr "60 bytes como mucho"
+
+#: docs/tape.md
+msgid "LTO-6"
+msgstr "LTO-6"
+
+#: docs/tape.md
+msgid "LTO-7"
+msgstr "LTO-7"
+
+#: docs/tape.md
+msgid "the profile gives no limit"
+msgstr "el perfil no da ningún límite"
+
+#: docs/tape.md
+msgid "Any other, or any LTO"
+msgstr "Cualquier otro, o cualquier LTO"
+
+#: docs/tape.md
+msgid "KMIPKit checks the limits that the profile gives, and only those. In the last two **what the drive takes is for the program to know**. Look for a key in the namespace it was made in. In another one it is not found, and that is no error."
+msgstr "KMIPKit comprueba los límites que da el perfil, y solo esos. En los dos últimos, **lo que admite la unidad le toca saberlo al programa**. Busca una clave en el espacio de nombres en el que se creó. En otro no se encuentra, y eso no es un error."
+
+#: docs/tape.md
+msgid "Before anything is sent, and as each language says that an argument is wrong:"
+msgstr "Antes de enviar nada, y de la manera en que cada lenguaje dice que un argumento está mal:"
+
+#: docs/tape.md
+msgid "a KAD longer than its format allows;"
+msgstr "un KAD más largo de lo que permite su formato;"
+
+#: docs/tape.md
+msgid "two empty KADs, which identify nothing;"
+msgstr "dos KAD vacíos, que no identifican nada;"
+
+#: docs/tape.md
+msgid "an empty barcode."
+msgstr "un código de barras vacío."
+
+#: docs/tape.md
+msgid "What is left to the program"
+msgstr "Lo que queda para el programa"
+
+#: docs/tape.md
+msgid "**A KAD that is not repeated.** The profile asks that an identifier be unique in its namespace. If two keys have the same, *Locate* gives both and nothing says which one is of the tape: take more than one as an error."
+msgstr "**Un KAD que no se repita.** El perfil pide que un identificador sea único en su espacio de nombres. Si dos claves tienen el mismo, *Locate* da las dos y nada dice cuál es la de la cinta: trata más de una como un error."
+
+#: docs/tape.md
+msgid "**The attributes from the beginning.** The barcode has to be in the key the first time that it encrypts, so give both when you create it. The algorithm (AES, 256 bits), the usage and a *Name*, if you want one, are yours to add."
+msgstr "**Los atributos desde el principio.** El código de barras tiene que estar en la clave la primera vez que cifra, así que da los dos al crearla. El algoritmo (AES, 256 bits), el uso y un *Name*, si quieres uno, te toca añadirlos a ti."
+
+#: docs/tape.md
+msgid "**Never look for a key by its barcode.** The profile forbids it: a cartridge that is written again has the same barcode and another key."
+msgstr "**No busques nunca una clave por su código de barras.** El perfil lo prohíbe: un cartucho que se escribe otra vez tiene el mismo código de barras y otra clave."
+
+#: docs/tape.md
+msgid "**Do not *Re-key* the key of a tape.** The new key takes the attributes of the old one, which keeps them too, and *Locate* finds both. What is written again has a new KAD, and so a new key, made with *Create*."
+msgstr "**No hagas un *Re-key* de la clave de una cinta.** La clave nueva toma los atributos de la vieja, que también los conserva, y *Locate* encuentra las dos. Lo que se escribe otra vez tiene un KAD nuevo, y por tanto una clave nueva, creada con *Create*."
+
+#: docs/tape.md
+msgid "**An attribute of a vendor with the barcode** (`x-Barcode`), which the profile allows, is not written: the *Alternative Name* has it."
+msgstr "**Un atributo de fabricante con el código de barras** (`x-Barcode`), que el perfil permite, no se escribe: lo tiene el *Alternative Name*."
+
+#: docs/tape.md
+msgid "[Crypto-agility](1) writes its mark in another *Application Specific Information* of the key, with a namespace of its own. KMIP lets a key have several, but not every KMS does ([what each one does](2)): with one that does not, put the mark in another place."
+msgstr "La [criptoagilidad](1) escribe su marca en otra *Application Specific Information* de la clave, con un espacio de nombres propio. KMIP deja que una clave tenga varias, pero no todos los KMS lo permiten ([qué hace cada uno](2)): con uno que no, pon la marca en otro sitio."
+
+#: docs/tape.md
+msgid "What the KMS has to do"
+msgstr "Lo que tiene que hacer el KMS"
+
+#: docs/tape.md
+msgid "Keep the two attributes, and find a key by its *Application Specific Information*. The servers that the project has measured do both ([interop](1)). These functions have been tried with the test server of the repository and, the example of Rust, with Cosmian KMS 5.31.0: it keeps the two attributes and finds the key by the second."
+msgstr "Conservar los dos atributos, y encontrar una clave por su *Application Specific Information*. Los servidores que ha medido el proyecto hacen las dos cosas ([interop](1)). Estas funciones se han probado con el servidor de pruebas del repositorio y, el ejemplo de Rust, con Cosmian KMS 5.31.0: conserva los dos atributos y encuentra la clave por el segundo."
+
+#: docs/tape.md
+msgid "The profile"
+msgstr "El perfil"
+
+#: docs/tape.md
+msgid "A program that gives the key of each tape these attributes, and connects with the [TLS settings of the profiles](1), does what the profile asks of a client. [The client profiles](2) says which tests show it."
+msgstr "Un programa que da a la clave de cada cinta estos atributos, y conecta con los [ajustes de TLS de los perfiles](1), hace lo que pide el perfil a un cliente. [Los perfiles de cliente](2) dice qué pruebas lo demuestran."
 
 #: docs/transfer.md
 msgid "Moving the keys of a KMIP server to another"
@@ -11434,6 +11662,10 @@ msgid "Every command: an identifier of the server is a text"
 msgstr "Todos los comandos: un identificador del servidor es un texto"
 
 #: docs/cli/coverage.md
+msgid "To come: `kmipkit tape attributes`"
+msgstr "Más adelante: `kmipkit tape attributes`"
+
+#: docs/cli/coverage.md
 msgid "To come: `kmipkit key retire`"
 msgstr "Más adelante: `kmipkit key retire`"
 
@@ -14506,8 +14738,8 @@ msgid "What it cannot do"
 msgstr "Lo que no puede hacer"
 
 #: docs/oasis-player.md
-msgid "**17 of the 609 cases are not read.** They use three names KMIP does not define, which the library's XML decoder refuses ([the known deviations](1)): `PKCS11-M-1`, `TC-CERTATTR-1` and `TC-PKCS12-1`, each in the three versions, `TC-PKCS12-3-30`, and seven `TC-DLOGIN` cases. The player reports such a case as failed, with the reason."
-msgstr "**17 de los 609 casos no se leen.** Usan tres nombres que KMIP no define, y que rechaza el decodificador de XML de la biblioteca ([las desviaciones conocidas](1)): `PKCS11-M-1`, `TC-CERTATTR-1` y `TC-PKCS12-1`, cada uno en las tres versiones, `TC-PKCS12-3-30`, y siete casos `TC-DLOGIN`. El reproductor da un caso así por fallido, con el motivo."
+msgid "**14 of the 609 cases are not read.** They use two names KMIP does not define, which the library's XML decoder refuses ([the known deviations](1)): `TC-CERTATTR-1` and `TC-PKCS12-1` in the three versions, `TC-PKCS12-3-30`, and seven `TC-DLOGIN` cases. None is a mandatory case. The player reports such a case as failed, with the reason."
+msgstr "**14 de los 609 casos no se leen.** Usan dos nombres que KMIP no define, y que rechaza el decodificador de XML de la biblioteca ([las desviaciones conocidas](1)): `TC-CERTATTR-1` y `TC-PKCS12-1` en las tres versiones, `TC-PKCS12-3-30`, y siete casos `TC-DLOGIN`. Ninguno es un caso obligatorio. El reproductor da un caso así por fallido, con el motivo."
 
 #: docs/oasis-player.md
 msgid "**It does not choose the encoding of a case.** Those of the HTTPS, JSON and XML profiles (`MSGENC-*`) are played as `--encoding` says, like the others: one run for each, with `--only`."
@@ -14530,16 +14762,16 @@ msgid "In `crates/kmipkit-oasis-player`, with no server but the player's own:"
 msgstr "En `crates/kmipkit-oasis-player`, sin más servidor que el del propio reproductor:"
 
 #: docs/oasis-player.md
-msgid "**The replay double** (`replay`, in the library) answers a client what the case says, with a value of its own for each symbol. `tests/replay.rs` plays every case against it over TLS: the 592 that are read pass, the 49 above among them, and the double checks that each request was the case's too. The 17 that are not read are listed there with their reason, and a case that is read again fails the test until it is taken off the list."
-msgstr "**El doble que repite el caso** (`replay`, en la biblioteca) responde a un cliente lo que dice el caso, con un valor propio para cada símbolo. `tests/replay.rs` reproduce todos los casos contra él sobre TLS: pasan los 592 que se leen, entre ellos los 49 de arriba, y el doble comprueba que también cada petición era la del caso. Los 17 que no se leen están listados allí con su motivo, y un caso que vuelve a leerse hace fallar la prueba hasta que se quita de la lista."
+msgid "**The replay double** (`replay`, in the library) answers a client what the case says, with a value of its own for each symbol. `tests/replay.rs` plays every case against it over TLS: the 595 that are read pass, the 49 above among them, and the double checks that each request was the case's too. The 14 that are not read are listed there with their reason, and a case that is read again fails the test until it is taken off the list."
+msgstr "**El doble que repite el caso** (`replay`, en la biblioteca) responde a un cliente lo que dice el caso, con un valor propio para cada símbolo. `tests/replay.rs` reproduce todos los casos contra él sobre TLS: pasan los 595 que se leen, entre ellos los 49 de arriba, y el doble comprueba que también cada petición era la del caso. Los 14 que no se leen están listados allí con su motivo, y un caso que vuelve a leerse hace fallar la prueba hasta que se quita de la lista."
 
 #: docs/oasis-player.md
 msgid "**A double that answers something else**: a result that is a failure, another identifier, another key, an item less, an item more. The case fails, and the test checks the step and the item the player names."
 msgstr "**Un doble que responde otra cosa**: un resultado que es un fallo, otro identificador, otra clave, un item menos, un item más. El caso falla, y la prueba comprueba el paso y el item que nombra el reproductor."
 
 #: docs/oasis-player.md
-msgid "**Every item of every response**, changed and then left out, one at a time (`compare.rs`): some 79,000 answers that are not the case's are told apart, and the 5,500 the rules permit pass."
-msgstr "**Cada item de cada respuesta**, cambiado y después quitado, de uno en uno (`compare.rs`): se distinguen unas 79,000 respuestas que no son las del caso, y pasan las 5,500 que permiten las reglas."
+msgid "**Every item of every response**, changed and then left out, one at a time (`compare.rs`): some 78,000 answers that are not the case's are told apart, and the 6,600 the rules permit pass."
+msgstr "**Cada item de cada respuesta**, cambiado y después quitado, de uno en uno (`compare.rs`): se distinguen unas 78,000 respuestas que no son las del caso, y pasan las 6,600 que permiten las reglas."
 
 #: docs/oasis-player.md
 msgid "**The library's client in the player's place**: `tests/client_profiles.rs` sends the mandatory cases of each client profile with typed requests ([the KMIP client profiles](1))."

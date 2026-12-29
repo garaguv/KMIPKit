@@ -970,12 +970,12 @@ msgid "Copyright © OASIS Open. The OASIS documents allow copying \"in whole or 
 msgstr "Copyright © OASIS Open. Los documentos de OASIS permiten copiar «in whole or in part, without restriction of any kind, provided that the above copyright notice and this section are included»; el [README de la carpeta](1) tiene las fuentes."
 
 #: docs/evaluating/licensing.md
-msgid "The names and numbers of KMIP's tags, enumerations and masks, as CSV, extracted from the OASIS specifications. The library's constants are generated from them."
-msgstr "Los nombres y números de los tags, enumeraciones y máscaras de KMIP, como CSV, extraídos de las especificaciones de OASIS. De ellos se generan las constantes de la biblioteca."
+msgid "The names and numbers of KMIP's tags, enumerations and masks, as CSV, extracted from the OASIS specifications. The library's constants are generated from them. Two tables more have those of PKCS#11, taken from its headers."
+msgstr "Los nombres y números de los tags, enumeraciones y máscaras de KMIP, como CSV, extraídos de las especificaciones de OASIS. De ellos se generan las constantes de la biblioteca. Otras dos tablas tienen los de PKCS#11, tomados de sus cabeceras."
 
 #: docs/evaluating/licensing.md
-msgid "The same documents. `spec/sources.csv` has the SHA-256 of each."
-msgstr "Los mismos documentos. `spec/sources.csv` tiene el SHA-256 de cada uno."
+msgid "The same documents. `spec/sources.csv` has the SHA-256 of each. The headers of PKCS#11, one of OASIS and one in the public domain, are in [`spec/README.md`](1)."
+msgstr "Los mismos documentos. `spec/sources.csv` tiene el SHA-256 de cada uno. Las cabeceras de PKCS#11, una de OASIS y otra de dominio público, están en [`spec/README.md`](1)."
 
 #: docs/evaluating/licensing.md
 msgid "The names and numbers of what Cosmian KMS adds to KMIP, taken from its public repository; each row says where from."

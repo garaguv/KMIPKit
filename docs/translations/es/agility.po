@@ -4858,10 +4858,6 @@ msgid "Verifying asks for both by default. It can be told that one is enough, fo
 msgstr "Al verificar se piden las dos por defecto. Se le puede decir que basta con una, para quien solo conoce uno de los algoritmos: entonces, quien pueda falsificar una puede falsificar el conjunto."
 
 #: docs/agility.md
-msgid "What is refused"
-msgstr "Qué se rechaza"
-
-#: docs/agility.md
 msgid "The same key, or the same signature, twice"
 msgstr "La misma clave, o la misma firma, dos veces"
 
