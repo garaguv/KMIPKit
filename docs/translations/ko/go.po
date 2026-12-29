@@ -5209,7 +5209,7 @@ msgstr ""
 
 #: docs/go/request-hook.md
 msgid "On a client that exists, `client.SetRequestHook(hook)` sets another from its next request, and `client.SetRequestHook(nil)` stops asking. A client lent by a pool gets the pool's back when it is given back. `pool.SetRequestHook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPoolOver`, without `Options`, gets a hook."
-msgstr ""
+msgstr "이미 있는 클라이언트에서는 `client.SetRequestHook(hook)`이 다음 요청부터 다른 훅을 설정하고, `client.SetRequestHook(nil)`이 더 이상 묻지 않게 합니다. 풀이 빌려준 클라이언트는 돌려줄 때 풀의 것을 되찾습니다. `AsyncPool`에서는 요청이 실행되는 동안에도 `pool.SetRequestHook(hook)`이 이를 합니다([풀 바꾸기](1)). `Options` 없이 `AsyncPoolOver`로 만든 것은 이렇게 훅을 얻습니다."
 
 #: docs/go/request-hook.md
 msgid "The rules in Go"
