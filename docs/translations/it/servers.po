@@ -4563,1051 +4563,1051 @@ msgstr "`crates/kmipkit-oasis-player/tests/client_profiles.rs` prende ogni richi
 
 #: docs/client-profiles.md
 msgid "`cargo xtask check` fails if this page names a test or a test case that does not exist, or if the table of the README is not the one of this page."
-msgstr ""
+msgstr "`cargo xtask check` dà un errore se questa pagina nomina un test o un caso di test che non esiste, o se la tabella del README non è quella di questa pagina."
 
 #: verifications/README.md
 msgid "Verifications"
-msgstr ""
+msgstr "Verifiche"
 
 #: verifications/README.md
 msgid "Programs that verify what a KMIP server does: they try everything KMIP defines against it, check by check, and write what they found as a document. With [`--suite`](1), also what KMIPKit does with it. The same checks for every server, so that the documents can be compared."
-msgstr ""
+msgstr "Programmi che verificano cosa fa un server KMIP: provano contro di esso tutto ciò che definisce KMIP, controllo per controllo, e scrivono ciò che hanno trovato come documento. Con [`--suite`](1), anche ciò che KMIPKit fa con esso. Gli stessi controlli per ogni server, perché i documenti si possano confrontare."
 
 #: verifications/README.md
 msgid "Use one before you depend on a server: to know which operations, object types, algorithms and attributes it really has, in which KMIP versions and encodings, and where it departs from the standard. A report looks like [the one of Cosmian KMS 5.31.0](1)."
-msgstr ""
+msgstr "Usane uno prima di dipendere da un server: per sapere quali operazioni, tipi di oggetto, algoritmi e attributi ha davvero, in quali versioni di KMIP e codifiche, e dove si allontana dallo standard. Un rapporto è come [quello di Cosmian KMS 5.31.0](1)."
 
 #: verifications/README.md
 msgid "`kmipkit-verify`, built on the Rust library ([`rust/README.md`](1))."
-msgstr ""
+msgstr "`kmipkit-verify`, costruito sulla libreria Rust ([`rust/README.md`](1))."
 
 #: verifications/README.md
 msgid "`kmipkit-verify-c`, built on the C ABI ([`c/README.md`](1)): the same checks, options and report."
-msgstr ""
+msgstr "`kmipkit-verify-c`, costruito sull'ABI C ([`c/README.md`](1)): gli stessi controlli, opzioni e rapporto."
 
 #: verifications/README.md
 msgid "`kmipkit-verify-java`, built on the Java binding ([`java/README.md`](1))."
-msgstr ""
+msgstr "`kmipkit-verify-java`, costruito sul binding Java ([`java/README.md`](1))."
 
 #: verifications/README.md
 msgid "`KmipKit.Verify`, built on the C# binding ([`csharp/README.md`](1))."
-msgstr ""
+msgstr "`KmipKit.Verify`, costruito sul binding C# ([`csharp/README.md`](1))."
 
 #: verifications/README.md
 msgid "`kmipkit-verify-cpp`, built on the C++20 binding ([`cpp/README.md`](1)). It compiles the files of `c/` that make no request."
-msgstr ""
+msgstr "`kmipkit-verify-cpp`, costruito sul binding C++20 ([`cpp/README.md`](1)). Compila i file di `c/` che non fanno nessuna richiesta."
 
 #: verifications/README.md
 msgid "`kmipkit-verify-python`, built on the Python binding ([`python/README.md`](1))."
-msgstr ""
+msgstr "`kmipkit-verify-python`, costruito sul binding Python ([`python/README.md`](1))."
 
 #: verifications/README.md
 msgid "`kmipkit-verify-go`, built on the Go binding ([`go/README.md`](1))."
-msgstr ""
+msgstr "`kmipkit-verify-go`, costruito sul binding Go ([`go/README.md`](1))."
 
 #: verifications/README.md
 msgid "`kmipkit-verify-node`, built on the Node.js binding ([`node/README.md`](1))."
-msgstr ""
+msgstr "`kmipkit-verify-node`, costruito sul binding Node.js ([`node/README.md`](1))."
 
 #: verifications/README.md
 msgid "What each server's documentation says it supports, as data, to compare with what is measured. Shared by every language."
-msgstr ""
+msgstr "Cosa dice di supportare la documentazione di ogni server, come dati, per confrontarlo con ciò che si misura. Condiviso da tutti i linguaggi."
 
 #: verifications/README.md
 msgid "One project per language: when the library exists in another one, its verification goes in a folder next to `rust/`, with the same checks, the same options and the same report. Two reports of the same server made with two languages must say the same: a difference is a defect of one of the libraries, or something one of them cannot do."
-msgstr ""
+msgstr "Un progetto per linguaggio: quando la libreria esiste in un altro, la sua verifica va in una cartella accanto a `rust/`, con gli stessi controlli, le stesse opzioni e lo stesso rapporto. Due rapporti dello stesso server fatti con due linguaggi devono dire lo stesso: una differenza è un difetto di una delle librerie, o qualcosa che una di esse non può fare."
 
 #: verifications/README.md
 msgid "What has passed so far, check by check, in which language and against which server, is in [one table](1)."
-msgstr ""
+msgstr "Ciò che è passato finora, controllo per controllo, in quale linguaggio e contro quale server, è in [una sola tabella](1)."
 
 #: verifications/README.md
 msgid "One language is enough to know a server. There are two ways, and the report is the same:"
-msgstr ""
+msgstr "Per conoscere un server basta un linguaggio. Ci sono due modi, e il rapporto è lo stesso:"
 
 #: verifications/README.md
 msgid "For whom"
-msgstr ""
+msgstr "Per chi"
 
 #: verifications/README.md
 msgid "[The published packages](1)"
-msgstr ""
+msgstr "[I pacchetti pubblicati](1)"
 
 #: verifications/README.md
 msgid "The library as the registries serve it"
-msgstr ""
+msgstr "La libreria come la distribuiscono i registri"
 
 #: verifications/README.md
 msgid "Who has a server to try. Only the program of Rust needs Rust"
-msgstr ""
+msgstr "Chi ha un server da provare. Solo il programma di Rust ha bisogno di Rust"
 
 #: verifications/README.md
 msgid "[The sources](1)"
-msgstr ""
+msgstr "[I sorgenti](1)"
 
 #: verifications/README.md
 msgid "The library built from this repository"
-msgstr ""
+msgstr "La libreria compilata da questo repository"
 
 #: verifications/README.md
 msgid "Who changes KMIPKit, or needs a function that is not published yet"
-msgstr ""
+msgstr "Chi modifica KMIPKit, o ha bisogno di una funzione che non è ancora pubblicata"
 
 #: verifications/README.md
 msgid "With the published packages"
-msgstr ""
+msgstr "Con i pacchetti pubblicati"
 
 #: verifications/README.md
 msgid "Take the programs of a release, and give them the packages of that release. A program uses the functions of its own version of the library: one of another version may not build ([decision 0083](1))."
-msgstr ""
+msgstr "Prendi i programmi di una release, e dai loro i pacchetti di quella release. Un programma usa le funzioni della propria versione della libreria: uno di un'altra versione può non compilarsi ([decisione 0083](1))."
 
 #: verifications/README.md
 msgid "`$V` is also the version of each package, unless the table *Packages* of [its release](1) says another one. Then, in one language, from that folder. The options are [below](2); here `OPTIONS` stands for them, and the least are `--host kms.example.com --ca ca.pem --cert client-cert.pem --key client-key.pem`."
-msgstr ""
+msgstr "`$V` è anche la versione di ogni pacchetto, a meno che la tabella *Packages* della [sua release](1) non ne dica un'altra. Poi, in un linguaggio, da quella cartella. Le opzioni sono [qui sotto](2); qui `OPTIONS` sta al loro posto, e le minime sono `--host kms.example.com --ca ca.pem --cert client-cert.pem --key client-key.pem`."
 
 #: verifications/README.md
 msgid "**Rust**, with [Rust](1) and OpenSSL 3 with its headers:"
-msgstr ""
+msgstr "**Rust**, con [Rust](1) e OpenSSL 3 con i suoi header:"
 
 #: verifications/README.md
 msgid "**C**, with `make`, a C compiler and OpenSSL 3 with its headers. The archives are for each platform ([which](1), and [how to check them](2)):"
-msgstr ""
+msgstr "**C**, con `make`, un compilatore C e OpenSSL 3 con i suoi header. Gli archivi sono per ogni piattaforma ([quali](1), e [come controllarli](2)):"
 
 #: verifications/README.md
 msgid "**Java**, with JDK 22 or later and Maven. The version is in its `pom.xml`:"
-msgstr ""
+msgstr "**Java**, con JDK 22 o successivo e Maven. La versione è nel suo `pom.xml`:"
 
 #: verifications/README.md
 msgid "**C#**, with the .NET 8 SDK:"
-msgstr ""
+msgstr "**C#**, con l'SDK di .NET 8:"
 
 #: verifications/README.md
 msgid "**C++**, with CMake, a C++20 compiler with `std::format` and OpenSSL 3 with its headers. The binding is published as sources, which are those of this folder; CMake downloads the C libraries:"
-msgstr ""
+msgstr "**C++**, con CMake, un compilatore C++20 con `std::format` e OpenSSL 3 con i suoi header. Il binding si pubblica come sorgenti, che sono quelli di questa cartella; CMake scarica le librerie C:"
 
 #: verifications/README.md
 msgid "**Python**, 3.10 or later:"
-msgstr ""
+msgstr "**Python**, 3.10 o successivo:"
 
 #: verifications/README.md
 msgid "**Go**, 1.24 or later, with a C compiler, `pkg-config` and OpenSSL 3 with its headers. A command of the module downloads the C libraries, which a Go module cannot carry:"
-msgstr ""
+msgstr "**Go**, 1.24 o successivo, con un compilatore C, `pkg-config` e OpenSSL 3 con i suoi header. Un comando del modulo scarica le librerie C, che un modulo Go non può contenere:"
 
 #: verifications/README.md
 msgid "**Node.js**, 22.18 or later:"
-msgstr ""
+msgstr "**Node.js**, 22.18 o successivo:"
 
 #: verifications/README.md
 msgid "With the sources"
-msgstr ""
+msgstr "Con i sorgenti"
 
 #: verifications/README.md
 msgid "The same in C, with the same options:"
-msgstr ""
+msgstr "Lo stesso in C, con le stesse opzioni:"
 
 #: verifications/README.md
 msgid "In Java, C#, C++, Python, Go and Node.js the options are the same too; the README of each says how it is built and run. For a server nobody has tried yet, start with [adding-a-server.md](1)."
-msgstr ""
+msgstr "Anche in Java, C#, C++, Python, Go e Node.js le opzioni sono le stesse; il README di ognuno dice come si compila e si esegue. Per un server che non ha ancora provato nessuno, comincia da [adding-a-server.md](1)."
 
 #: verifications/README.md
 msgid "With only the server and who the client is, it verifies every KMIP version the server offers (of 2.0, 2.1 and 3.0) over TTLV on TLS, port 5696, and writes `<server name and version>-results.md` in the current directory. The options, which `--help` lists:"
-msgstr ""
+msgstr "Con solo il server e chi è il client, verifica ogni versione di KMIP che offre il server (tra 2.0, 2.1 e 3.0) in TTLV su TLS, porta 5696, e scrive `<server name and version>-results.md` nella directory corrente. Le opzioni, che elenca `--help`:"
 
 #: verifications/README.md
 msgid "[The suites](1) to run, separated by commas; `suite:part` runs a part. Default: `kmip`, and `vendor` too with `--vendor`."
-msgstr ""
+msgstr "[Le suite](1) da eseguire, separate da virgole; `suite:part` esegue una parte. Predefinito: `kmip`, e anche `vendor` con `--vendor`."
 
 #: verifications/README.md
 msgid "What each suite tries, its parts, what it needs of the server and its own options. Nothing is sent."
-msgstr ""
+msgstr "Cosa prova ogni suite, le sue parti, di cosa ha bisogno dal server e le sue opzioni. Non si invia nulla."
 
 #: verifications/README.md
 msgid "`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separated by commas. Every check runs once over each. Default: `ttlv-tls`."
-msgstr ""
+msgstr "`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separati da virgole. Ogni controllo si esegue una volta su ognuno. Predefinito: `ttlv-tls`."
 
 #: verifications/README.md
 msgid "`2.0`, `2.1`, `3.0`. Default: those of them the server lists in *Discover Versions*."
-msgstr ""
+msgstr "`2.0`, `2.1`, `3.0`. Predefinito: quelle tra esse che il server elenca in *Discover Versions*."
 
 #: verifications/README.md
 msgid "Default: 5696, 5696 too and `/kmip`: many servers have HTTPS on a port of its own."
-msgstr ""
+msgstr "Predefinito: 5696, ancora 5696 e `/kmip`: molti server hanno HTTPS su una porta propria."
 
 #: verifications/README.md
 msgid "An IPv6 address of the server, for the IPv6 check. Default: one `--host` has (it is one, or its name has one); with none, that check is not tried."
-msgstr ""
+msgstr "Un indirizzo IPv6 del server, per il controllo di IPv6. Predefinito: uno che ha `--host` (lo è, o il suo nome ne ha uno); se non ce n'è nessuno, quel controllo non si prova."
 
 #: verifications/README.md
 msgid "`persistent` (one connection kept open, the default) or `per-request` (a new connection for each request, for a server that closes it after each answer)."
-msgstr ""
+msgstr "`persistent` (una connessione tenuta aperta, il valore predefinito) o `per-request` (una nuova connessione per ogni richiesta, per un server che la chiude dopo ogni risposta)."
 
 #: verifications/README.md
 msgid "How long to wait for the server in each read and write. Default: 30."
-msgstr ""
+msgstr "Quanto aspettare il server in ogni lettura e scrittura. Predefinito: 30."
 
 #: verifications/README.md
 msgid "The product, if KMIPKit has its tables (`cosmian`). Its own items are written by name in the flexible way, and the suite `vendor`, what it adds to KMIP, runs too."
-msgstr ""
+msgstr "Il prodotto, se KMIPKit ne ha le tabelle (`cosmian`). I suoi item propri si scrivono per nome nel modo flessibile, e si esegue anche la suite `vendor`, ciò che aggiunge a KMIP."
 
 #: verifications/README.md
 msgid "Only in Rust. A folder with [cases of your own](1), requests and right answers in files, of the suite `vendor`."
-msgstr ""
+msgstr "Solo in Rust. Una cartella con [casi tuoi](1), richieste e risposte giuste in file, della suite `vendor`."
 
 #: verifications/README.md
 msgid "A server profile, as [`kmipkit-probe`](1) writes it: the flexible way is then its settings."
-msgstr ""
+msgstr "Un profilo del server, come lo scrive [`kmipkit-probe`](1): il modo flessibile sono allora le sue impostazioni."
 
 #: verifications/README.md
 msgid "What the server's documentation says, to compare with what is measured."
-msgstr ""
+msgstr "Cosa dice la documentazione del server, per confrontarlo con ciò che si misura."
 
 #: verifications/README.md
 msgid "The name of the report and where it is written."
-msgstr ""
+msgstr "Il nome del rapporto e dove si scrive."
 
 #: verifications/README.md
 msgid "Also try what [changes the whole server](1) for a moment: *Set Constraints* and *Set Defaults*."
-msgstr ""
+msgstr "Provare anche ciò che [cambia l'intero server](1) per un momento: *Set Constraints* e *Set Defaults*."
 
 #: verifications/README.md
 msgid "Only the checks of the rows whose name contains the text; no report is written. A check that is the evidence for other rows too is counted in them, and one that belongs to another row is not run though it is evidence for this one."
-msgstr ""
+msgstr "Solo i controlli delle righe il cui nome contiene il testo; non si scrive nessun rapporto. Un controllo che è una prova anche per altre righe si conta in esse, e uno che appartiene a un'altra riga non si esegue anche se è una prova per questa."
 
 #: verifications/README.md
 msgid "Print the checks that pass too."
-msgstr ""
+msgstr "Stampare anche i controlli che passano."
 
 #: verifications/README.md
 msgid "Every option can be given in the environment instead: `--tls-port` is `KMIPKIT_INTEROP_TLS_PORT`. That is the place for a password. A switch (`--insecure`, `--verbose`, `--help`) is there `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`; with anything else the program stops before it does anything (`check-options.sh` holds it in every language)."
-msgstr ""
+msgstr "Ogni opzione si può dare invece nell'ambiente: `--tls-port` è `KMIPKIT_INTEROP_TLS_PORT`. È quello il posto per una password. Un interruttore (`--insecure`, `--verbose`, `--help`) lì è `1`, `true`, `yes` o `on`, oppure `0`, `false`, `no` o `off`; con qualsiasi altra cosa il programma si ferma prima di fare qualsiasi cosa (`check-options.sh` lo garantisce in ogni linguaggio)."
 
 #: verifications/README.md
 msgid "The program ends with 0 when the verification was done, whatever the server supports, and with 1 when it could not be done (the server cannot be reached, an option is wrong) or it left objects on the server."
-msgstr ""
+msgstr "Il programma termina con 0 quando la verifica si è fatta, qualunque cosa supporti il server, e con 1 quando non si è potuta fare (il server non si raggiunge, un'opzione è sbagliata) o ha lasciato oggetti nel server."
 
 #: verifications/README.md
 msgid "The options of a suite are [below](1), and one of a suite that was not asked for is an error, before anything is sent."
-msgstr ""
+msgstr "Le opzioni di una suite sono [qui sotto](1), e una di una suite che non si è chiesta è un errore, prima di inviare qualsiasi cosa."
 
 #: verifications/README.md
 msgid "The suites"
-msgstr ""
+msgstr "Le suite"
 
 #: verifications/README.md
 msgid "What it tries"
-msgstr ""
+msgstr "Cosa prova"
 
 #: verifications/README.md
 msgid "Its options"
-msgstr ""
+msgstr "Le sue opzioni"
 
 #: verifications/README.md
 msgid "What KMIP defines, whatever the server is"
-msgstr ""
+msgstr "Ciò che definisce KMIP, qualunque sia il server"
 
 #: verifications/README.md
 msgid "What of it resists a quantum computer. Its rows are of other suites: they run once and count in both"
-msgstr ""
+msgstr "Cosa di esso resiste a un computer quantistico. Le sue righe sono di altre suite: si eseguono una volta e contano in entrambe"
 
 #: verifications/README.md
 msgid "[Data that the program encrypts](1) with keys that a key of the KMS protects"
-msgstr ""
+msgstr "[Dati che cifra il programma](1) con chiavi protette da una chiave del KMS"
 
 #: verifications/README.md
 msgid "[Signing with a key that does not leave the KMS](1)"
-msgstr ""
+msgstr "[Firmare con una chiave che non lascia il KMS](1)"
 
 #: verifications/README.md
 msgid "[Taking keys to a cloud, or to another server](1)"
-msgstr ""
+msgstr "[Portare le chiavi in un cloud, o in un altro server](1)"
 
 #: verifications/README.md
 msgid "`--cloud-key`, `--to-host` and the rest of `--to-`"
-msgstr ""
+msgstr "`--cloud-key`, `--to-host` e le altre `--to-`"
 
 #: verifications/README.md
 msgid "What the library does between the program and the server: pools, retries, what is cancelled, errors"
-msgstr ""
+msgstr "Cosa fa la libreria tra il programma e il server: pool, nuovi tentativi, ciò che si annulla, errori"
 
 #: verifications/README.md
 msgid "What one product adds to KMIP"
-msgstr ""
+msgstr "Cosa aggiunge a KMIP un prodotto"
 
 #: verifications/README.md
 msgid "`--vendor-cases`, only in Rust"
-msgstr ""
+msgstr "`--vendor-cases`, solo in Rust"
 
 #: verifications/README.md
 msgid "[The test cases of OASIS](1). Only in Rust"
-msgstr ""
+msgstr "[I casi di test di OASIS](1). Solo in Rust"
 
 #: verifications/README.md
 msgid "[What a server must refuse](1). Only in Rust"
-msgstr ""
+msgstr "[Cosa deve rifiutare un server](1). Solo in Rust"
 
 #: verifications/README.md
 msgid "[How many operations a second](1). Only in Rust"
-msgstr ""
+msgstr "[Quante operazioni al secondo](1). Solo in Rust"
 
 #: verifications/README.md
 msgid "[The programs of KMIPKit](1). Only in Rust"
-msgstr ""
+msgstr "[I programmi di KMIPKit](1). Solo in Rust"
 
 #: verifications/README.md
 msgid "`--suite all` is every one but `load`, which has to be named; `vendor` is in it only with `--vendor`. Each suite has its own result, and they are not added. Why it is so: [decision 0082](1). Which one to choose, for the maker of a KMS: [Trying your KMS](2)."
-msgstr ""
+msgstr "`--suite all` sono tutte tranne `load`, che si deve indicare; `vendor` vi è compresa solo con `--vendor`. Ogni suite ha il proprio risultato, e non si sommano. Perché è così: [decisione 0082](1). Quale scegliere, per chi crea un KMS: [Provare il tuo KMS](2)."
 
 #: verifications/README.md
 msgid "[`suites.txt`](1) has the parts of each one and what it needs of the server; it is what `--list-suites` prints. A check that needs an option or an operation that is not there is *not run*, which is no failure."
-msgstr ""
+msgstr "[`suites.txt`](1) ha le parti di ognuna e di cosa ha bisogno dal server; è ciò che stampa `--list-suites`. Un controllo che ha bisogno di un'opzione o di un'operazione che non c'è è *not run*, il che non è un errore."
 
 #: verifications/README.md
 msgid "Suites"
-msgstr ""
+msgstr "Suite"
 
 #: verifications/README.md
 msgid "All, with those that measure the server or a program made in Rust: `oasis`, `security`, `load` and `tools` ([`suites-rust.txt`](1))"
-msgstr ""
+msgstr "Tutte, con quelle che misurano il server o un programma fatto in Rust: `oasis`, `security`, `load` e `tools` ([`suites-rust.txt`](1))"
 
 #: verifications/README.md
 msgid "C, C++, C#, Go, Java, Node.js, Python"
-msgstr ""
+msgstr "C, C++, C#, Go, Java, Node.js, Python"
 
 #: verifications/README.md
 msgid "`kmip`, `post-quantum`, `agility`, `data`, `signing`, `transfer`, `client` and `vendor`. Asked for one of the four of Rust, they end with 1 and say so"
-msgstr ""
+msgstr "`kmip`, `post-quantum`, `agility`, `data`, `signing`, `transfer`, `client` e `vendor`. Se si chiede loro una delle quattro di Rust, terminano con 1 e lo dicono"
 
 #: verifications/README.md
 msgid "They have the same rows, and say the same of a server. These are the exceptions; a language that is not named does as Rust:"
-msgstr ""
+msgstr "Hanno le stesse righe, e dicono lo stesso di un server. Queste sono le eccezioni; un linguaggio che non si nomina fa come Rust:"
 
 #: verifications/README.md
 msgid "Row"
-msgstr ""
+msgstr "Riga"
 
 #: verifications/README.md
 msgid "In the others"
-msgstr ""
+msgstr "Negli altri"
 
 #: verifications/README.md
 msgid "*Those of the product* and *Those of --vendor-cases* (`vendor:cases`)"
-msgstr ""
+msgstr "*Those of the product* e *Those of --vendor-cases* (`vendor:cases`)"
 
 #: verifications/README.md
 msgid "**The seven**: not run, only the program in Rust plays files"
-msgstr ""
+msgstr "**I sette**: non eseguito, solo il programma in Rust riproduce file"
 
 #: verifications/README.md
 msgid "*Error: what was closed*"
-msgstr ""
+msgstr "*Error: what was closed*"
 
 #: verifications/README.md
 msgid "Not run: using what is closed does not compile"
-msgstr ""
+msgstr "Non eseguito: usare ciò che è chiuso non si compila"
 
 #: verifications/README.md
 msgid "**C**: not run, what was freed is not to be used. **The other six**: run"
-msgstr ""
+msgstr "**C**: non eseguito, ciò che si è liberato non si deve usare. **Gli altri sei**: eseguito"
 
 #: verifications/README.md
 msgid "*Envelope: a writer that takes a part each time*"
-msgstr ""
+msgstr "*Envelope: a writer that takes a part each time*"
 
 #: verifications/README.md
 msgid "The rest is written"
-msgstr ""
+msgstr "Il resto si scrive"
 
 #: verifications/README.md
 msgid "**C, C#, Java, Node.js**: not run, a writer takes all or fails. **C++, Go**: a writer that takes less than it is given has failed, and the check is that the error says so"
-msgstr ""
+msgstr "**C, C#, Java, Node.js**: non eseguito, un writer prende tutto o dà un errore. **C++, Go**: un writer che prende meno di ciò che gli si dà ha dato un errore, e il controllo è che l'errore lo dica"
 
 #: verifications/README.md
 msgid "*Platform key: a TLS server*"
-msgstr ""
+msgstr "*Platform key: a TLS server*"
 
 #: verifications/README.md
 msgid "**C, C++, Node.js, Python**: run with `--pkcs11-module`, through the PKCS#11 module. **C#**: not run, `SslStream` takes no such key in .NET 8"
-msgstr ""
+msgstr "**C, C++, Node.js, Python**: eseguito con `--pkcs11-module`, attraverso il modulo PKCS#11. **C#**: non eseguito, in .NET 8 `SslStream` non accetta una chiave simile"
 
 #: verifications/README.md
 msgid "*Platform key: a certificate request*"
-msgstr ""
+msgstr "*Platform key: a certificate request*"
 
 #: verifications/README.md
 msgid "The request is read, and its signature verified"
-msgstr ""
+msgstr "La richiesta si legge, e se ne verifica la firma"
 
 #: verifications/README.md
 msgid "**Node.js**: only its signature is verified, since `node:crypto` reads no request"
-msgstr ""
+msgstr "**Node.js**: se ne verifica solo la firma, dato che `node:crypto` non legge le richieste"
 
 #: verifications/README.md
 msgid "The columns of a database (`data:field-encryption`)"
-msgstr ""
+msgstr "Le colonne di un database (`data:field-encryption`)"
 
 #: verifications/README.md
 msgid "The envelope, with the column as its context"
-msgstr ""
+msgstr "L'envelope, con la colonna come contesto"
 
 #: verifications/README.md
 msgid "**Go**: the package `sqlfield`; a moved value is written again under the new key"
-msgstr ""
+msgstr "**Go**: il pacchetto `sqlfield`; un valore spostato si scrive di nuovo sotto la nuova chiave"
 
 #: verifications/README.md
 msgid "The eight at once"
-msgstr ""
+msgstr "Gli otto in una volta"
 
 #: verifications/README.md
 msgid "Builds the C libraries and the eight programs, runs them one after another with the options given, and compares what they say check by check. The reports go to `target/verify/<language>/` (or `--output DIR`), next to `comparison.md`. It ends with an error if one cannot be built, does not end well, runs no check (an `--only` that matches no row), or says something else than another of a check that both ran. A check that a language does not have, or did not run, is no difference: `comparison.md` names the languages that ran it."
-msgstr ""
+msgstr "Compila le librerie C e gli otto programmi, li esegue uno dopo l'altro con le opzioni date, e confronta ciò che dicono controllo per controllo. I rapporti vanno in `target/verify/<language>/` (o `--output DIR`), accanto a `comparison.md`. Termina con un errore se uno non si può compilare, non termina bene, non esegue nessun controllo (un `--only` che non corrisponde a nessuna riga), o dice qualcosa di diverso da un altro su un controllo che entrambi hanno eseguito. Un controllo che un linguaggio non ha, o che non ha eseguito, non è una differenza: `comparison.md` nomina i linguaggi che l'hanno eseguito."
 
 #: verifications/README.md
 msgid "Everything is built each time: a program left from before a change would measure another thing and nothing would say it. They never run at the same time, because some checks change what the whole server does for a moment."
-msgstr ""
+msgstr "Si compila tutto ogni volta: un programma rimasto da prima di una modifica misurerebbe un'altra cosa e nulla lo direbbe. Non si eseguono mai insieme, perché alcuni controlli cambiano per un momento ciò che fa l'intero server."
 
 #: verifications/README.md
 msgid "Says another"
-msgstr ""
+msgstr "Ne indica un altro"
 
 #: verifications/README.md
 msgid "Rust, and the C libraries"
-msgstr ""
+msgstr "Rust, e le librerie C"
 
 #: verifications/README.md
 msgid "`cargo`, OpenSSL with its headers"
-msgstr ""
+msgstr "`cargo`, OpenSSL con i suoi header"
 
 #: verifications/README.md
 msgid "`make`, a C compiler, OpenSSL with its headers"
-msgstr ""
+msgstr "`make`, un compilatore C, OpenSSL con i suoi header"
 
 #: verifications/README.md
 msgid "JDK 22 or later and Maven"
-msgstr ""
+msgstr "JDK 22 o successivo e Maven"
 
 #: verifications/README.md
 msgid ".NET 8 SDK"
-msgstr ""
+msgstr "SDK di .NET 8"
 
 #: verifications/README.md
 msgid "`cmake`, a C++20 compiler with `std::format` (CI builds it with the GCC of `ubuntu-latest`), OpenSSL with its headers"
-msgstr ""
+msgstr "`cmake`, un compilatore C++20 con `std::format` (la CI lo compila con il GCC di `ubuntu-latest`), OpenSSL con i suoi header"
 
 #: verifications/README.md
 msgid "`CMAKE`, `CXX`, and `CMAKE_BUILD_PARALLEL_LEVEL`, how many files at once: without it, all that the machine can"
-msgstr ""
+msgstr "`CMAKE`, `CXX`, e `CMAKE_BUILD_PARALLEL_LEVEL`, quanti file insieme: senza, tutti quelli che può la macchina"
 
 #: verifications/README.md
 msgid "`verifications/python/.venv`, [installed once](1)"
-msgstr ""
+msgstr "`verifications/python/.venv`, [installato una volta](1)"
 
 #: verifications/README.md
 msgid "`go`, `pkg-config`, a C compiler"
-msgstr ""
+msgstr "`go`, `pkg-config`, un compilatore C"
 
 #: verifications/README.md
 msgid "Node.js 22.18 or later with npm, a C compiler"
-msgstr ""
+msgstr "Node.js 22.18 o successivo con npm, un compilatore C"
 
 #: verifications/README.md
 msgid "`--languages rust,c` runs only those, and `--build-only` only builds."
-msgstr ""
+msgstr "`--languages rust,c` esegue solo quelli, e `--build-only` compila soltanto."
 
 #: verifications/README.md
 msgid "With `--keep`, and `--name` with the product and its version (`cosmian-kms-5.31.0`), what passed is added to [the table of what has passed against a real server](1), in [`results/`](2). Only for the servers that have [their page](3)."
-msgstr ""
+msgstr "Con `--keep`, e `--name` con il prodotto e la sua versione (`cosmian-kms-5.31.0`), ciò che è passato si aggiunge alla [tabella di ciò che è passato contro un server reale](1), in [`results/`](2). Solo per i server che hanno [la loro pagina](3)."
 
 #: verifications/README.md
 msgid "The eight with the published packages"
-msgstr ""
+msgstr "Gli otto con i pacchetti pubblicati"
 
 #: verifications/README.md
 msgid "The same, with what the registries serve: crates.io, Maven Central, NuGet, PyPI, npm, the Go proxy and the releases of GitHub. It is the proof that a release works, and it does by itself what is [above](1)."
-msgstr ""
+msgstr "Lo stesso, con ciò che distribuiscono i registri: crates.io, Maven Central, NuGet, PyPI, npm, il proxy di Go e le release di GitHub. È la prova che una release funziona, e fa da sé ciò che è [qui sopra](1)."
 
 #: verifications/README.md
 msgid "**The program of each language is that of the tag of its package** (`java-v1.5.0`), the newest that this clone has: `git fetch --tags` first. `--published 1.4.0` takes the newest up to that version."
-msgstr ""
+msgstr "**Il programma di ogni linguaggio è quello del tag del suo pacchetto** (`java-v1.5.0`), il più recente che ha questo clone: prima `git fetch --tags`. `--published 1.4.0` prende il più recente fino a quella versione."
 
 #: verifications/README.md
 msgid "**It is copied to `~/.cache/kmipkit-verify/<language>/`**, without the sources of the library, and built there with nothing left from another time: a new environment of Python, a new repository of Maven, a new folder of packages of NuGet."
-msgstr ""
+msgstr "**Si copia in `~/.cache/kmipkit-verify/<language>/`**, senza i sorgenti della libreria, e lì si compila senza nulla rimasto da un'altra volta: un nuovo ambiente di Python, un nuovo repository di Maven, una nuova cartella di pacchetti di NuGet."
 
 #: verifications/README.md
 msgid "**A registry that does not have the version yet** is named, with what it has: \"its program needs kmipkit 1.5.0, and the newest of Maven Central is 1.4.0\". `--wait 60` asks again for an hour."
-msgstr ""
+msgstr "**Un registro che non ha ancora la versione** si nomina, con ciò che ha: \"its program needs kmipkit 1.5.0, and the newest of Maven Central is 1.4.0\". `--wait 60` chiede di nuovo per un'ora."
 
 #: verifications/README.md
 msgid "**One language that fails does not stop the others**: they run, and the command ends with an error that names it."
-msgstr ""
+msgstr "**Un linguaggio che non riesce non ferma gli altri**: si eseguono, e il comando termina con un errore che lo nomina."
 
 #: verifications/README.md
 msgid "Each report, and `comparison.md`, says that it was with the published packages, and which. The command fails if the program says another version of the library than the one of its package."
-msgstr ""
+msgstr "Ogni rapporto, e `comparison.md`, dice che era con i pacchetti pubblicati, e quali. Il comando dà un errore se il programma dice una versione della libreria diversa da quella del suo pacchetto."
 
 #: verifications/README.md
 msgid "It needs `curl`, `tar`, `git` and [the tools above](1), and for Python `uv` (`UV` says another). Linux and macOS; tried on Linux."
-msgstr ""
+msgstr "Ha bisogno di `curl`, `tar`, `git` e degli [strumenti qui sopra](1), e per Python di `uv` (`UV` ne indica un altro). Linux e macOS; provato su Linux."
 
 #: verifications/README.md
 msgid "The programs up to 1.4.0 do not have the suites. They try *Set Constraints* and *Set Defaults* without being asked, and leave the server with none: the command says so before it starts."
-msgstr ""
+msgstr "I programmi fino alla 1.4.0 non hanno le suite. Provano *Set Constraints* e *Set Defaults* senza che lo si chieda, e lasciano il server senza nessuno: il comando lo dice prima di cominciare."
 
 #: verifications/README.md
 msgid "What a run does"
-msgstr ""
+msgstr "Cosa fa un'esecuzione"
 
 #: verifications/README.md
 msgid "Every check is one thing tried in one configuration (a KMIP version over a transport): an operation, an object type, a key format, an algorithm, an attribute. It is tried **the standard way** first, with the library as it is by default, which is strictly what KMIP says. Only if that does not pass, it is tried again **the flexible way**, with the options the library has to adapt to a server: the other forms the KMIP Profiles allow for enumerations and masks in JSON and XML, and attributes that cannot be read kept apart (the settings of the server profiles, [`docs/profiles.md`](1)). Passing either way counts as compatible, and the report says which. When both ways fail, the report shows the flexible way's outcome, the furthest the check got (what the server does once it can read the request), with the standard way's failure as a note (\"the standard way: ...\") when it was another."
-msgstr ""
+msgstr "Ogni controllo è una cosa provata in una configurazione (una versione di KMIP su un trasporto): un'operazione, un tipo di oggetto, un formato di chiave, un algoritmo, un attributo. Si prova prima **nel modo standard**, con la libreria com'è di default, che è rigorosamente ciò che dice KMIP. Solo se così non passa, si prova di nuovo **nel modo flessibile**, con le opzioni che ha la libreria per adattarsi a un server: le altre forme che i KMIP Profiles ammettono per le enumerazioni e le maschere in JSON e XML, e gli attributi che non si possono leggere tenuti da parte (le impostazioni dei profili dei server, [`docs/profiles.md`](1)). Passare in uno dei due modi conta come compatibile, e il rapporto dice quale. Quando non riescono entrambi i modi, il rapporto mostra l'esito di quello flessibile, il punto più lontano a cui è arrivato il controllo (cosa fa il server una volta che può leggere la richiesta), con l'errore del modo standard come nota (\"the standard way: ...\") quando era un altro."
 
 #: verifications/README.md
 msgid "The programs do the same the flexible way: enumeration values in hexadecimal, masks as numbers (`MaskNames::Number`; `MaskNames.NUMBER` in Java, Python and Node.js, `MaskNames.Number` in C#, `MaskNames::Number` in C++, `MaskNamesNumber` in Go, `KMIP_MASK_NAMES_NUMBER` in C), and unreadable attributes kept apart. By default the library writes masks by the names of their bits, as KMIP's test cases do; a server that reads only numbers, as Cosmian KMS 5.30.0 does in JSON, gets them from its profile or, here, the flexible way. Against such a server every JSON check that sends a mask fails the standard way, by design."
-msgstr ""
+msgstr "I programmi fanno lo stesso nel modo flessibile: valori di enumerazione in esadecimale, maschere come numeri (`MaskNames::Number`; `MaskNames.NUMBER` in Java, Python e Node.js, `MaskNames.Number` in C#, `MaskNames::Number` in C++, `MaskNamesNumber` in Go, `KMIP_MASK_NAMES_NUMBER` in C), e attributi illeggibili tenuti da parte. Di default la libreria scrive le maschere con i nomi dei loro bit, come fanno i casi di test di KMIP; un server che legge solo numeri, come fa Cosmian KMS 5.30.0 in JSON, li riceve dal suo profilo o, qui, nel modo flessibile. Contro un server simile ogni controllo in JSON che invia una maschera non passa nel modo standard, di proposito."
 
 #: verifications/README.md
 msgid "All of them can take the flexible way from a server profile instead (`--profile FILE`, as [`kmipkit-probe`](1) writes it): [how](2)."
-msgstr ""
+msgstr "Tutti possono invece prendere il modo flessibile da un profilo del server (`--profile FILE`, come lo scrive [`kmipkit-probe`](1)): [come](2)."
 
 #: verifications/README.md
 msgid "The flexible way, a check may also follow a rule the standard lets a server have and gives no way to learn. There is one: a *Rotate Name* is then the *Unique Identifier* of its object, set with *Add Attribute*."
-msgstr ""
+msgstr "Nel modo flessibile, un controllo può anche seguire una regola che lo standard lascia avere a un server e per cui non dà nessun modo di conoscerla. Ce n'è una sola: un *Rotate Name* è allora lo *Unique Identifier* del suo oggetto, impostato con *Add Attribute*."
 
 #: verifications/README.md
 msgid "A check never stops the run. The objects it creates have a name that starts with `kmipkit-interop-` and are destroyed when it ends; the report lists any that could not be, and the program then ends with 1."
-msgstr ""
+msgstr "Un controllo non ferma mai l'esecuzione. Gli oggetti che crea hanno un nome che comincia con `kmipkit-interop-` e si distruggono quando finisce; il rapporto elenca quelli che non si sono potuti distruggere, e allora il programma termina con 1."
 
 #: verifications/README.md
 msgid "In KMIP 3.0 it also creates users, groups and credentials, if the server lets it, and removes them with *Destroy* or, where that is refused, *Obliterate*. One that neither removes is in that list: take it out yourself, because it could let somebody in."
-msgstr ""
+msgstr "In KMIP 3.0 crea anche utenti, gruppi e credenziali, se il server glielo permette, e li rimuove con *Destroy* o, dove quello si rifiuta, con *Obliterate*. Uno che non rimuove nessuno dei due è in quell'elenco: toglilo tu, perché potrebbe far entrare qualcuno."
 
 #: verifications/README.md
 msgid "Every night"
-msgstr ""
+msgstr "Ogni notte"
 
 #: verifications/README.md
 msgid "The workflow `interop.yml` runs the eight programs against Cosmian KMS 5.31.0 in a container ([`cosmian/`](1)): they must say the same of every check, and the summary of the Rust report must be the one published in `docs/interop/`."
-msgstr ""
+msgstr "Il workflow `interop.yml` esegue gli otto programmi contro Cosmian KMS 5.31.0 in un container ([`cosmian/`](1)): devono dire lo stesso di ogni controllo, e il riepilogo del rapporto di Rust deve essere quello pubblicato in `docs/interop/`."
 
 #: verifications/README.md
 msgid "After each release"
-msgstr ""
+msgstr "Dopo ogni release"
 
 #: verifications/README.md
 msgid "The workflow `interop-published.yml` runs the eight [with the published packages](1), against the same server, when the workflow of a release ends, and by hand with a version:"
-msgstr ""
+msgstr "Il workflow `interop-published.yml` esegue gli otto [con i pacchetti pubblicati](1), contro lo stesso server, quando finisce il workflow di una release, e a mano con una versione:"
 
 #: verifications/README.md
 msgid "It waits up to two hours for the registries. One that is late is an error that names it."
-msgstr ""
+msgstr "Aspetta i registri fino a due ore. Uno in ritardo è un errore che lo nomina."
 
 #: verifications/README.md
 msgid "The table *Connection* is about how the server is reached, not about a message: whether it accepts TLS 1.2 when nothing newer is offered, and TLS 1.3 when nothing older is accepted (KMIP allows nothing older than 1.2: `security:tls` tries that it is refused), whether it agrees on the group `X25519MLKEM768` in TLS 1.3 (tried with OpenSSL 3.5 or later), and whether it answers at an IPv6 address. Each sends *Query* on a connection of its own. One of them failing to connect is its result, not a server out of reach: it does not make the run end with 1."
-msgstr ""
+msgstr "La tabella *Connection* riguarda come si raggiunge il server, non un messaggio: se accetta TLS 1.2 quando non si offre nulla di più recente, e TLS 1.3 quando non si accetta nulla di più vecchio (KMIP non ammette nulla di più vecchio di 1.2: che si rifiuti lo prova `security:tls`), se concorda il gruppo `X25519MLKEM768` in TLS 1.3 (provato con OpenSSL 3.5 o successivo), e se risponde a un indirizzo IPv6. Ognuno invia *Query* su una connessione propria. Che uno di essi non riesca a connettersi è il suo risultato, non un server che non si raggiunge: non fa terminare l'esecuzione con 1."
 
 #: verifications/README.md
 msgid "Three checks of the *Credential* row send *Query* with another credential than the run's: a *Username and Password* of their own, a *Device* credential, and none, even if `--username` gives one."
-msgstr ""
+msgstr "Tre controlli della riga *Credential* inviano *Query* con una credenziale diversa da quella dell'esecuzione: una *Username and Password* propria, una credenziale *Device*, e nessuna, anche se `--username` ne dà una."
 
 #: verifications/README.md
 msgid "Tokens"
-msgstr ""
+msgstr "Token"
 
 #: verifications/README.md
 msgid "`signing:tokens` signs a [JSON Web Token](1) with a key of the KMS, as a program does. The rows of *Sign and Signature Verify*, in `kmip:algorithms`, try each form of the parameters by itself; these try the one the library sends, which says the algorithm in the two ways that servers read. *Wrong result* means that the server signs in another way than it was asked, and no token can be signed there with that algorithm."
-msgstr ""
+msgstr "`signing:tokens` firma un [JSON Web Token](1) con una chiave del KMS, come fa un programma. Le righe di *Sign and Signature Verify*, in `kmip:algorithms`, provano ogni forma dei parametri per conto suo; queste provano quella che invia la libreria, che dice l'algoritmo nei due modi che leggono i server. *Wrong result* significa che il server firma in un modo diverso da quello che gli si è chiesto, e lì non si può firmare nessun token con quell'algoritmo."
 
 #: verifications/README.md
 msgid "`signing:platform-keys` uses a key of the KMS as [a private key of the platform](1): it signs, decrypts, makes a certificate request and is the key of a TLS server. Some libraries give it a digest: the three rows `Digested Data` of `kmip:algorithms` say whether the server signs one as it is and does not hash it again."
-msgstr ""
+msgstr "`signing:platform-keys` usa una chiave del KMS come [una chiave privata della piattaforma](1): firma, decifra, crea una richiesta di certificato ed è la chiave di un server TLS. Alcune librerie le danno un digest: le tre righe `Digested Data` di `kmip:algorithms` dicono se il server ne firma uno così com'è e non ne calcola di nuovo l'hash."
 
 #: verifications/README.md
 msgid "The package of crypto-agility"
-msgstr ""
+msgstr "Il pacchetto di agilità crittografica"
 
 #: verifications/README.md
 msgid "The suite `agility` uses the package of crypto-agility of each language ([agility.md](1)), with policies of its own or those of `--policy`: keys made by recipe, requests that a rule refuses or fills in, the inventory, a policy that changes while the program runs, rotation, migration and two signatures. It also starts a central server of policies, in this machine, and asks it as a program does. What the server does by itself when a key changes is in `kmip:rotation`."
-msgstr ""
+msgstr "La suite `agility` usa il pacchetto di agilità crittografica di ogni linguaggio ([agility.md](1)), con policy proprie o quelle di `--policy`: chiavi create per ricetta, richieste che una regola rifiuta o completa, l'inventario, una policy che cambia mentre il programma è in esecuzione, la rotazione, la migrazione e due firme. Avvia anche un server centrale di policy, in questa macchina, e gli chiede come fa un programma. Cosa fa il server da sé quando cambia una chiave è in `kmip:rotation`."
 
 #: verifications/README.md
 msgid "One that does not pass says what a program with policies cannot do on that server: *server refuses* if a request was refused, and *wrong result* for what the package says by itself. *Policy: whether the server can make its keys* compares what the package says before making a key with what happens."
-msgstr ""
+msgstr "Uno che non passa dice cosa non può fare su quel server un programma con policy: *server refuses* se si è rifiutata una richiesta, e *wrong result* per ciò che dice il pacchetto da sé. *Policy: whether the server can make its keys* confronta ciò che dice il pacchetto prima di creare una chiave con ciò che succede."
 
 #: verifications/README.md
 msgid "`data:envelope` uses the envelope encryption of each language ([envelope.md](1)): the program seals the data with a data key, and a key of the KMS protects that one with *Encrypt* and *Decrypt* in AES-GCM. It needs only that of the server. The large file is 5 MB, or `--file-size`."
-msgstr ""
+msgstr "`data:envelope` usa la cifratura envelope di ogni linguaggio ([envelope.md](1)): il programma sigilla i dati con una chiave dati, e una chiave del KMS protegge quella con *Encrypt* e *Decrypt* in AES-GCM. Dal server ha bisogno solo di questo. Il file grande è di 5 MB, o di `--file-size`."
 
 #: verifications/README.md
 msgid "The rest of the suite `data` is built on it: [the columns of a database](1) and [their blind index](2), without a database, and [the secrets of a configuration](3). One that does not pass says what a program that seals data cannot do on that server."
-msgstr ""
+msgstr "Il resto della suite `data` è costruito su di essa: [le colonne di un database](1) e [il loro blind index](2), senza un database, e [i segreti di una configurazione](3). Uno che non passa dice cosa non può fare su quel server un programma che sigilla dati."
 
 #: verifications/README.md
 msgid "`agility:certificates` uses the list and the renewal of each language ([certificates.md](1))."
-msgstr ""
+msgstr "`agility:certificates` usa l'elenco e il rinnovo di ogni linguaggio ([certificates.md](1))."
 
 #: verifications/README.md
 msgid "*the one that ends soon*: a certificate made here, of 30 days, is registered, and the list of those that end within 60 has it, with its date. It reads every certificate the client sees."
-msgstr ""
+msgstr "*the one that ends soon*: si registra un certificato creato qui, di 30 giorni, e l'elenco di quelli che scadono entro 60 lo contiene, con la sua data. Legge ogni certificato che vede il client."
 
 #: verifications/README.md
 msgid "*one issued again*: the server certifies a key, and the certificate is renewed, with nothing left to look at but its dates: two issued one after the other can end at the same time. If the server refuses to do it without a PKCS#10 request, it is asked again with one, and the report says so."
-msgstr ""
+msgstr "*one issued again*: il server certifica una chiave, e il certificato si rinnova, senza che resti da guardare nulla tranne le sue date: due emessi uno dopo l'altro possono scadere nello stesso momento. Se il server rifiuta di farlo senza una richiesta PKCS#10, glielo si chiede di nuovo con una, e il rapporto lo dice."
 
 #: verifications/README.md
 msgid "*one of the authority of `--issuer`*: *Certify*, of a PKCS#10 request made here, with a *Certificate Link* to the certificate of an authority that is in the server already. The option is its identifier. That authority is only read, and the new certificate is destroyed."
-msgstr ""
+msgstr "*one of the authority of `--issuer`*: *Certify*, di una richiesta PKCS#10 creata qui, con un *Certificate Link* al certificato di un'autorità che è già nel server. L'opzione è il suo identificatore. Quell'autorità si legge soltanto, e il nuovo certificato si distrugge."
 
 #: verifications/README.md
 msgid "*Server refuses* in the second means that there is no renewal through that server: the list is still of use."
-msgstr ""
+msgstr "*Server refuses* nel secondo significa che attraverso quel server non c'è rinnovo: l'elenco è comunque utile."
 
 #: verifications/README.md
 msgid "The test cases of OASIS"
-msgstr ""
+msgstr "I casi di test di OASIS"
 
 #: verifications/README.md
 msgid "`oasis` sends the cases that OASIS publishes with KMIP ([how, and what an answer may differ in](1)), with a result for each profile. Three things to know before:"
-msgstr ""
+msgstr "`oasis` invia i casi che OASIS pubblica con KMIP ([come, e in cosa può essere diversa una risposta](1)), con un risultato per ogni profilo. Tre cose da sapere prima:"
 
 #: verifications/README.md
 msgid "**They use names of their own**, those of the cases, and not `kmipkit-interop-`. A request that would work with an object that the cases did not make is not sent, and what they made is destroyed at the end."
-msgstr ""
+msgstr "**Usano nomi propri**, quelli dei casi, e non `kmipkit-interop-`. Una richiesta che lavorerebbe con un oggetto che i casi non hanno creato non si invia, e ciò che hanno creato si distrugge alla fine."
 
 #: verifications/README.md
 msgid "**Some make users and passwords** of the case, for a moment. `--username` is not sent with them."
-msgstr ""
+msgstr "**Alcuni creano utenti e password** del caso, per un momento. Con essi non si invia `--username`."
 
 #: verifications/README.md
 msgid "The cases of *Set Defaults* and *Set Constraints* run only with `--server-settings`."
-msgstr ""
+msgstr "I casi di *Set Defaults* e *Set Constraints* si eseguono solo con `--server-settings`."
 
 #: verifications/README.md
 msgid "`--oasis-profiles BL,SKLC` plays only those whose names start so."
-msgstr ""
+msgstr "`--oasis-profiles BL,SKLC` riproduce solo quelli il cui nome comincia così."
 
 #: verifications/README.md
 msgid "`security` looks for what a server lets pass and must not. A few messages of each kind, one after the other: it does not try to bring the server down with many."
-msgstr ""
+msgstr "`security` cerca ciò che un server lascia passare e non deve. Pochi messaggi di ogni tipo, uno dopo l'altro: non prova ad abbattere il server con molti."
 
 #: verifications/README.md
 msgid "**The server may stop.** A message that is too long or too deep is there for that: never on a server that others use."
-msgstr ""
+msgstr "**Il server può fermarsi.** Un messaggio troppo lungo o troppo profondo è lì per quello: mai su un server che usano altri."
 
 #: verifications/README.md
 msgid "**What fails goes to the maker of the server first, in private.** Do not publish the report."
-msgstr ""
+msgstr "**Ciò che non passa va prima a chi crea il server, in privato.** Non pubblicare il rapporto."
 
 #: verifications/README.md
 msgid "Part"
-msgstr ""
+msgstr "Parte"
 
 #: verifications/README.md
 msgid "What must happen"
-msgstr ""
+msgstr "Cosa deve succedere"
 
 #: verifications/README.md
 msgid "TLS 1.0 and 1.1 are refused, and so is a client without a certificate, with one of another authority, or with one that has ended (`--ended-cert`)"
-msgstr ""
+msgstr "TLS 1.0 e 1.1 si rifiutano, e così un client senza un certificato, con uno di un'altra autorità, o con uno scaduto (`--ended-cert`)"
 
 #: verifications/README.md
 msgid "The client of `--other-cert` cannot find, read, use, change nor destroy a key of the first"
-msgstr ""
+msgstr "Il client di `--other-cert` non può trovare, leggere, usare, cambiare né distruggere una chiave del primo"
 
 #: verifications/README.md
 msgid "One that is cut, too long, too deep or with a wrong length is answered or its connection is closed, and the server goes on attending: the connection that was open, and a new one"
-msgstr ""
+msgstr "Uno troncato, troppo lungo, troppo profondo o con una lunghezza sbagliata riceve una risposta o la sua connessione si chiude, e il server continua a rispondere: la connessione che era aperta, e una nuova"
 
 #: verifications/README.md
 msgid "`clients` says what the server does, and not that it is wrong: if both are of one user or of one group, sharing the keys may be what was asked of it. Without its options, what needs them is *not run*. In TLS 1.0 and 1.1, *not run* means that the OpenSSL of the program no longer has them."
-msgstr ""
+msgstr "`clients` dice cosa fa il server, e non che è sbagliato: se entrambi sono di uno stesso utente o di uno stesso gruppo, condividere le chiavi può essere ciò che gli si è chiesto. Senza le sue opzioni, ciò che ne ha bisogno è *not run*. In TLS 1.0 e 1.1, *not run* significa che l'OpenSSL del programma non li ha più."
 
 #: verifications/README.md
 msgid "`load` calls the server as fast as it answers, for 3 seconds each thing (`--duration`, up to 60), over one connection and then over 1, 4 and 16 at once (`--connections`, up to 64). It says what it is going to do before it starts. Not on a server that others use."
-msgstr ""
+msgstr "`load` chiama il server tanto in fretta quanto risponde, per 3 secondi per ogni cosa (`--duration`, fino a 60), su una connessione e poi su 1, 4 e 16 insieme (`--connections`, fino a 64). Dice cosa sta per fare prima di cominciare. Non su un server che usano altri."
 
 #: verifications/README.md
 msgid "The report has the operations a second and the times of a call: half of them, 99 of 100 and the longest. **They are of this machine, the network and the server together**, with a program built without `--release` they are lower, and no check fails for being slow: only if a call does. To compare, and to know what is of the library, [performance.md](1)."
-msgstr ""
+msgstr "Il rapporto ha le operazioni al secondo e i tempi di una chiamata: metà di esse, 99 su 100 e la più lunga. **Sono di questa macchina, della rete e del server insieme**, con un programma compilato senza `--release` sono peggiori, e nessun controllo dà un errore perché è lento: solo se lo dà una chiamata. Per confrontare, e per sapere cosa è della libreria, [performance.md](1)."
 
 #: verifications/README.md
 msgid "The programs of KMIPKit"
-msgstr ""
+msgstr "I programmi di KMIPKit"
 
 #: verifications/README.md
 msgid "`tools` runs each program where its option says, with the connection of the run, and looks at what it did with the library. Without the option, that part is *not run*."
-msgstr ""
+msgstr "`tools` esegue ogni programma dove dice la sua opzione, con la connessione dell'esecuzione, e guarda ciò che ha fatto con la libreria. Senza l'opzione, quella parte è *not run*."
 
 #: verifications/README.md
 msgid "[`kmipkit`](1) makes, finds, revokes and destroys a key, seals and opens a file, gives a secret to a program, and sends an operation written in a file"
-msgstr ""
+msgstr "[`kmipkit`](1) crea, trova, revoca e distrugge una chiave, sigilla e apre un file, dà un segreto a un programma, e invia un'operazione scritta in un file"
 
 #: verifications/README.md
 msgid "[`kmipkit-probe`](1) writes a profile, and a connection with it works"
-msgstr ""
+msgstr "[`kmipkit-probe`](1) scrive un profilo, e una connessione con esso funziona"
 
 #: verifications/README.md
 msgid "[The module](1) signs and encrypts, and OpenSSL checks it here"
-msgstr ""
+msgstr "[Il modulo](1) firma e cifra, e OpenSSL lo controlla qui"
 
 #: verifications/README.md
 msgid "Apply, a plan with nothing to do, and destroy ([the provider](1)). The first can be `tofu`; the folder has the program of the provider"
-msgstr ""
+msgstr "Apply, un plan senza nulla da fare, e destroy ([il provider](1)). Il primo può essere `tofu`; la cartella ha il programma del provider"
 
 #: verifications/README.md
 msgid "[The operator](1) runs here and makes a key that a `KmipObject` declares, in a namespace of its own that is deleted after. It needs `kubectl`, and `crds.yaml` in the cluster"
-msgstr ""
+msgstr "[L'operatore](1) si esegue qui e crea una chiave che dichiara un `KmipObject`, in un namespace proprio che poi si elimina. Ha bisogno di `kubectl`, e di `crds.yaml` nel cluster"
 
 #: verifications/README.md
 msgid "`--kube-context` is always needed: the context that happens to be active is never taken. If the cluster has an operator of KMIPKit, nothing is run: two would do the same work."
-msgstr ""
+msgstr "`--kube-context` è sempre necessario: il context che si trova attivo non si prende mai. Se il cluster ha un operatore di KMIPKit, non si esegue nulla: due farebbero lo stesso lavoro."
 
 #: verifications/README.md
 msgid "What is tested in each version"
-msgstr ""
+msgstr "Cosa si prova in ogni versione"
 
 #: verifications/README.md
 msgid "Every check runs in every version, written in the forms of that version (a *Name* is a structure in 2.0 and 2.1 and a text in 3.0). What a version does not have is not sent, and is reported as *not in this version*. What is of one version is here:"
-msgstr ""
+msgstr "Ogni controllo si esegue in ogni versione, scritto nelle forme di quella versione (un *Name* è una struttura in 2.0 e 2.1 e un testo in 3.0). Ciò che una versione non ha non si invia, e si riporta come *not in this version*. Ciò che è di una sola versione è qui:"
 
 #: verifications/README.md
 msgid "What it has of its own"
-msgstr ""
+msgstr "Cosa ha di proprio"
 
 #: verifications/README.md
 msgid "Nothing: it is what the three share. That the server keeps to it when it is spoken to in 2.0: it lists no operation or object type of a later version, and gives no attribute of one. *Link* and *Object Group*, also in 2.1."
-msgstr ""
+msgstr "Nulla: è ciò che condividono le tre. Che il server vi si attenga quando gli si parla in 2.0: non elenca nessuna operazione né tipo di oggetto di una versione successiva, e non dà nessun attributo di una. *Link* e *Object Group*, anche in 2.1."
 
 #: verifications/README.md
 msgid "2.1 adds to 2.0"
-msgstr ""
+msgstr "2.1 aggiunge a 2.0"
 
 #: verifications/README.md
 msgid "*Ping*; *Set Constraints* and *Get Constraints*; *Set Defaults*, read back with *Query*; *Query Asynchronous Requests* and *Process*, by themselves and with a request that is really pending; the *Rotate* attributes, and what a *Re-key* does to them in the new key and in the old one."
-msgstr ""
+msgstr "*Ping*; *Set Constraints* e *Get Constraints*; *Set Defaults*, riletto con *Query*; *Query Asynchronous Requests* e *Process*, da soli e con una richiesta che è davvero in attesa; gli attributi *Rotate*, e cosa fa loro un *Re-key* nella nuova chiave e in quella vecchia."
 
 #: verifications/README.md
 msgid "3.0 changes"
-msgstr ""
+msgstr "3.0 cambia"
 
 #: verifications/README.md
 msgid "Links and groups: an attribute for each type of link, *Create Group* and *Group Link* in place of *Object Group*. The *Unique Identifier* is always written, and can be a reference by *Name*."
-msgstr ""
+msgstr "Collegamenti e gruppi: un attributo per ogni tipo di collegamento, *Create Group* e *Group Link* al posto di *Object Group*. Lo *Unique Identifier* si scrive sempre, e può essere un riferimento per *Name*."
 
 #: verifications/README.md
 msgid "3.0 adds"
-msgstr ""
+msgstr "3.0 aggiunge"
 
 #: verifications/README.md
 msgid "*Deactivate*, with its reason; *Obliterate*; *Create Credential* (password, device, one time password, hashed password, certificate), *Create User* and *Create Group*; *Encapsulate* and *Decapsulate* (ML-KEM, RSASVE); *Query Credential Information*; *Object Class*, the counters of use, *NIST Security Category*; post-quantum keys by their own names, as a seed, and signatures with a *Context String*."
-msgstr ""
+msgstr "*Deactivate*, con il suo motivo; *Obliterate*; *Create Credential* (password, dispositivo, password monouso, password con hash, certificato), *Create User* e *Create Group*; *Encapsulate* e *Decapsulate* (ML-KEM, RSASVE); *Query Credential Information*; *Object Class*, i contatori d'uso, *NIST Security Category*; chiavi post-quantistiche con i loro nomi, come seme, e firme con una *Context String*."
 
 #: verifications/README.md
 msgid "The checks of one version are in `rust/src/checks/versions.rs` and its equivalents, but those that are about one operation or attribute among many (*Ping*, *Rotate Interval*), which are with the rest of them. The table *What each KMIP version defines* of the report has the rules that go through the whole protocol."
-msgstr ""
+msgstr "I controlli di una sola versione sono in `rust/src/checks/versions.rs` e nei suoi equivalenti, tranne quelli che riguardano un'operazione o un attributo tra molti (*Ping*, *Rotate Interval*), che sono con gli altri di quelli. La tabella *What each KMIP version defines* del rapporto ha le regole che attraversano l'intero protocollo."
 
 #: verifications/README.md
 msgid "A summary: checks by outcome, in each configuration."
-msgstr ""
+msgstr "Un riepilogo: i controlli per esito, in ogni configurazione."
 
 #: verifications/README.md
 msgid "One table for each part of KMIP: what was measured in each version, and, with `--claims`, what the documentation says and where the two differ."
-msgstr ""
+msgstr "Una tabella per ogni parte di KMIP: cosa si è misurato in ogni versione, e, con `--claims`, cosa dice la documentazione e dove i due sono diversi."
 
 #: verifications/README.md
 msgid "For every check that did not pass the standard way, what was sent and what came back."
-msgstr ""
+msgstr "Per ogni controllo che non è passato nel modo standard, cosa si è inviato e cosa è tornato."
 
 #: verifications/README.md
 msgid "Every check, one line each."
-msgstr ""
+msgstr "Ogni controllo, una riga ciascuno."
 
 #: verifications/README.md
 msgid "The reports of the servers verified so far, and the analysis of each, are in [`docs/interop/`](1)."
-msgstr ""
+msgstr "I rapporti dei server verificati finora, e l'analisi di ognuno, sono in [`docs/interop/`](1)."
 
 #: verifications/README.md
 msgid "Claims"
-msgstr ""
+msgstr "Le affermazioni"
 
 #: verifications/README.md
 msgid "A claims file says, row by row, what a server's documentation claims. The format is described at the top of [`claims/cosmian-kms-5.30.0.claims`](1); the tables and rows are those of [`rust/src/catalogue.rs`](2). A row that is not in the file counts as not mentioned, and a row that is not mentioned and works is marked as a difference. A table the file has no section for, and a KMIP version its `versions:` line does not name, are not covered: their Claimed cells are empty and nothing is compared."
-msgstr ""
+msgstr "Un file di affermazioni dice, riga per riga, cosa afferma la documentazione di un server. Il formato si descrive all'inizio di [`claims/cosmian-kms-5.30.0.claims`](1); le tabelle e le righe sono quelle di [`rust/src/catalogue.rs`](2). Una riga che non è nel file conta come non menzionata, e una riga che non è menzionata e funziona si contrassegna come una differenza. Una tabella per cui il file non ha una sezione, e una versione di KMIP che la sua riga `versions:` non nomina, non sono coperte: le loro celle Claimed sono vuote e non si confronta nulla."
 
 #: verifications/README.md
 msgid "The comment above each check"
-msgstr ""
+msgstr "Il commento sopra ogni controllo"
 
 #: verifications/README.md
 msgid "Above each check, in the eight languages, there is a comment that says what it tries, the sections of the standard that say so, and the KMIP message it sends:"
-msgstr ""
+msgstr "Sopra ogni controllo, negli otto linguaggi, c'è un commento che dice cosa prova, le sezioni dello standard che lo dicono, e il messaggio KMIP che invia:"
 
 #: verifications/README.md
 msgid "**The message is in XML**, as OASIS writes its test cases: it says the names of KMIP, one in each line, and it can be copied to [a case of your own](1)."
-msgstr ""
+msgstr "**Il messaggio è in XML**, come OASIS scrive i suoi casi di test: dice i nomi di KMIP, uno per riga, e si può copiare in [un caso tuo](1)."
 
 #: verifications/README.md
 msgid "**It is the request the check is about**, without its header, which is the same in all: the version of KMIP, and in 2.x how many requests there are. A check about the header shows it. The requests before it (*Create*, *Activate*) are in the text of the call."
-msgstr ""
+msgstr "**È la richiesta di cui tratta il controllo**, senza il suo header, che è lo stesso in tutte: la versione di KMIP, e in 2.x quante richieste ci sono. Un controllo sull'header lo mostra. Le richieste prima di essa (*Create*, *Activate*) sono nel testo della chiamata."
 
 #: verifications/README.md
 msgid "**What is not the same each time has a name in its place**, as in those test cases: `$UNIQUE_IDENTIFIER_0` is the first object that the request names, `$NAME_0` a name of this run, `$NOW+3600` an hour after it began. `(32 bytes)` are bytes: a key, a text, a signature. A key that is made for the run may have a few more or fewer."
-msgstr ""
+msgstr "**Ciò che non è uguale ogni volta ha un nome al suo posto**, come in quei casi di test: `$UNIQUE_IDENTIFIER_0` è il primo oggetto che nomina la richiesta, `$NAME_0` un nome di questa esecuzione, `$NOW+3600` un'ora dopo il suo inizio. `(32 bytes)` sono byte: una chiave, un testo, una firma. Una chiave creata per l'esecuzione può averne qualcuno in più o in meno."
 
 #: verifications/README.md
 msgid "**A call in a loop makes several checks**: the comment says how many, the first of them, the message of one, and what changes in the others."
-msgstr ""
+msgstr "**Una chiamata in un ciclo fa più controlli**: il commento dice quanti, il primo di essi, il messaggio di uno, e cosa cambia negli altri."
 
 #: verifications/README.md
 msgid "The comments are generated from [`checks.txt`](1), the same for the eight (`cargo xtask check-comments`), and they cannot say what is not so: a test of the program in Rust ([`recorded.rs`](2)) runs every check against the test server of the repository, and compares what that server received with what the comments say."
-msgstr ""
+msgstr "I commenti si generano da [`checks.txt`](1), lo stesso per gli otto (`cargo xtask check-comments`), e non possono dire ciò che non è vero: un test del programma in Rust ([`recorded.rs`](2)) esegue ogni controllo contro il server di test del repository, e confronta ciò che ha ricevuto quel server con ciò che dicono i commenti."
 
 #: verifications/README.md
 msgid "Adding a check"
-msgstr ""
+msgstr "Aggiungere un controllo"
 
 #: verifications/README.md
 msgid "A check goes in the file of `rust/src/checks/` for its part of KMIP, and its row in `rust/src/catalogue.rs` if it is new. It is about KMIP, not about a server: what only one product does is a row of the suite `vendor`, in the table of that product, and runs only when `--vendor` names it."
-msgstr ""
+msgstr "Un controllo va nel file di `rust/src/checks/` della sua parte di KMIP, e la sua riga in `rust/src/catalogue.rs` se è nuova. Riguarda KMIP, non un server: ciò che fa un solo prodotto è una riga della suite `vendor`, nella tabella di quel prodotto, e si esegue solo quando `--vendor` lo indica."
 
 #: verifications/README.md
 msgid "A check added to the Rust program is added to the other seven (C++ compiles the catalogue of C): the eight must give the same counts against the same server, and that is how a forgotten one is noticed ([decision 0020](1))."
-msgstr ""
+msgstr "Un controllo aggiunto al programma Rust si aggiunge agli altri sette (C++ compila il catalogo di C): gli otto devono dare gli stessi conteggi contro lo stesso server, ed è così che si nota uno dimenticato ([decisione 0020](1))."
 
 #: verifications/README.md
 msgid "Above its call, in each language, goes a line with its id, `// [part/what-it-tries]`, the same in the eight; and in [`checks.txt`](1), an entry with that id: what it `tests`, the `standard`, and the request it `shows`. The rest is written:"
-msgstr ""
+msgstr "Sopra la sua chiamata, in ogni linguaggio, va una riga con il suo id, `// [part/what-it-tries]`, lo stesso negli otto; e in [`checks.txt`](1), una voce con quell'id: cosa prova (`tests`), lo `standard`, e la richiesta che mostra (`shows`). Il resto si scrive con:"
 
 #: verifications/README.md
 msgid "A new row goes in the catalogue of every language: `cargo xtask check` fails, naming each row that differs, unless the seven catalogues (`catalogue.rs`, `catalogue.c`, `catalogue.go`, `Catalogue.java`, `Catalogue.cs`, `catalogue.py`, `catalogue.ts`) hold the same tables and the same rows in the same order. It compares the rows, not the checks of each row: those are code, and only a run against a server shows a check that one program lacks."
-msgstr ""
+msgstr "Una nuova riga va nel catalogo di ogni linguaggio: `cargo xtask check` dà un errore, nominando ogni riga diversa, a meno che i sette cataloghi (`catalogue.rs`, `catalogue.c`, `catalogue.go`, `Catalogue.java`, `Catalogue.cs`, `catalogue.py`, `catalogue.ts`) non contengano le stesse tabelle e le stesse righe nello stesso ordine. Confronta le righe, non i controlli di ogni riga: quelli sono codice, e solo un'esecuzione contro un server mostra un controllo che manca a un programma."
 
 #: verifications/README.md
 msgid "Three servers have been verified ([the record](1)). Every check had the same outcome in every program: the seven there were then, against the three, on 2026-12-22. The ten checks of 1.3.0 have been run since on Cosmian KMS and Utimaco ESKM, in Rust and Python (2026-12-23). The program of Node.js came after: it has met Cosmian KMS alone, [every night](2), where the eight said the same on 2026-12-26."
-msgstr ""
+msgstr "Si sono verificati tre server ([le annotazioni](1)). Ogni controllo ha avuto lo stesso esito in ogni programma: i sette che c'erano allora, contro i tre, il 2026-12-22. I dieci controlli della 1.3.0 si sono eseguiti in seguito su Cosmian KMS e Utimaco ESKM, in Rust e Python (2026-12-23). Il programma di Node.js è arrivato dopo: ha incontrato solo Cosmian KMS, [ogni notte](2), dove gli otto hanno detto lo stesso il 2026-12-26."
 
 #: verifications/README.md
 msgid "**Cosmian KMS 5.31.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3336 checks of the suite `kmip`, 1770 pass the standard way and 813 more only the flexible way, 425 are refused, 2 are library errors and 326 wrong results; another 402 are not in the version (most of them, of KMIP 3.0). Over JSON almost every check passes only the flexible way, because the server refuses masks by name."
-msgstr ""
+msgstr "**Cosmian KMS 5.31.0**, in KMIP 2.0 e 2.1, in TTLV e JSON: di 3336 controlli della suite `kmip`, 1770 passano nel modo standard e altri 813 solo in quello flessibile, 425 si rifiutano, 2 sono errori della libreria e 326 risultati sbagliati; altri 402 non sono nella versione (la maggior parte, di KMIP 3.0). In JSON quasi ogni controllo passa solo nel modo flessibile, perché il server rifiuta le maschere per nome."
 
 #: verifications/README.md
 msgid "**Utimaco ESKM 8.54.9**, in KMIP 2.0, 2.1 and 3.0, over TTLV: of 1887 checks, 1252 pass, all the standard way; 445 are refused, 9 are library errors, 64 wrong results, 111 not in the version and 6 transport errors (TLS 1.3, which the server refuses) ([the analysis](1))."
-msgstr ""
+msgstr "**Utimaco ESKM 8.54.9**, in KMIP 2.0, 2.1 e 3.0, in TTLV: di 1887 controlli, 1252 passano, tutti nel modo standard; 445 si rifiutano, 9 sono errori della libreria, 64 risultati sbagliati, 111 non sono nella versione e 6 sono errori del trasporto (TLS 1.3, che il server rifiuta) ([l'analisi](1))."
 
 #: verifications/README.md
 msgid "**PQCToday KMIP server 0.17.0**, in KMIP 3.0, over TTLV: of 614 checks, 319 pass, all the standard way ([the analysis](1))."
-msgstr ""
+msgstr "**Server KMIP PQCToday 0.17.0**, in KMIP 3.0, in TTLV: di 614 controlli, 319 passano, tutti nel modo standard ([l'analisi](1))."
 
 #: verifications/README.md
 msgid "XML is accepted by the programs and has not met a server yet. What another server shows to be an assumption about Cosmian in a check is a defect of the check ([decision 0016](1))."
-msgstr ""
+msgstr "XML lo accettano i programmi e non ha ancora incontrato un server. Ciò che un altro server mostra essere, in un controllo, una supposizione su Cosmian è un difetto del controllo ([decisione 0016](1))."
 
 #: verifications/README.md
 msgid "On every change CI builds the programs and runs them against `kmipkit-test-server`, the server of the tests ([testing.md](1)): the suites that try what KMIPKit does, where every check that runs has to pass (`check-suites.sh`), and what the program says of the settings of a server (`check-settings.sh`). That server refuses most of `kmip`, which runs against a real one [every night](2)."
-msgstr ""
+msgstr "A ogni modifica la CI compila i programmi e li esegue contro `kmipkit-test-server`, il server dei test ([testing.md](1)): le suite che provano ciò che fa KMIPKit, dove ogni controllo che si esegue deve passare (`check-suites.sh`), e ciò che dice il programma delle impostazioni di un server (`check-settings.sh`). Quel server rifiuta la maggior parte di `kmip`, che si esegue contro uno reale [ogni notte](2)."
 
 #: verifications/README.md
 msgid "Moving keys from another server"
-msgstr ""
+msgstr "Trasferire chiavi da un altro server"
 
 #: verifications/README.md
 msgid "`transfer:servers` moves keys that it makes to the server of `--to-host`, which is reached with `--to-port`, `--to-ca`, `--to-cert`, `--to-key` and `--to-profile`, and destroys them in both ([what it is for](1)). Without `--to-host` only the row that stays within one server is run. `transfer:cloud` wraps a key as AWS, Azure and Google take it ([byok.md](2)), with a key made here or with `--cloud-key`. No cloud is called."
-msgstr ""
+msgstr "`transfer:servers` trasferisce le chiavi che crea al server di `--to-host`, che si raggiunge con `--to-port`, `--to-ca`, `--to-cert`, `--to-key` e `--to-profile`, e le distrugge in entrambi ([a cosa serve](1)). Senza `--to-host` si esegue solo la riga che resta dentro un solo server. `transfer:cloud` fa il wrapping di una chiave come la accettano AWS, Azure e Google ([byok.md](2)), con una chiave creata qui o con `--cloud-key`. Non si chiama nessun cloud."
 
 #: verifications/README.md
 msgid "Three checks of `kmip` say what a server does of what a move asks of the target. In the row *Import*, \"a Deactivated key of another server, with its dates\": whether it keeps the state, the dates and the Alternative Name that marks the object. In the row *Register*, \"a key of another server, with its dates and an Alternative Name\": the same of what *Register* takes, and whether *Locate* finds the object by that name, which is how a run that lost its journal knows what is there. *Wrong result* names the attributes that it did not keep. In the rows of *key wrapping*, \"Import a key wrapped with OpenSSL, unwrapping it\": whether the target opens the key, so that the wrapping key is not needed after the move. Of the source, look at the rows *Export*, and at \"Export wrapped\" in those of *key wrapping*."
-msgstr ""
+msgstr "Tre controlli di `kmip` dicono cosa fa un server di ciò che un trasferimento chiede alla destinazione. Nella riga *Import*, \"a Deactivated key of another server, with its dates\": se conserva lo stato, le date e l'Alternative Name che contrassegna l'oggetto. Nella riga *Register*, \"a key of another server, with its dates and an Alternative Name\": lo stesso di ciò che accetta *Register*, e se *Locate* trova l'oggetto con quel nome, che è come un'esecuzione che ha perso il suo journal sa cosa c'è. *Wrong result* nomina gli attributi che non ha conservato. Nelle righe di *key wrapping*, \"Import a key wrapped with OpenSSL, unwrapping it\": se la destinazione apre la chiave, così che dopo il trasferimento non serva la chiave di wrapping. Dell'origine, guarda le righe *Export*, e \"Export wrapped\" in quelle di *key wrapping*."
 
 #: verifications/rust/README.md
 msgid "kmipkit-verify"
-msgstr ""
+msgstr "kmipkit-verify"
 
 #: verifications/rust/README.md
 msgid "The verification of a KMIP server, written with the Rust library: it tries everything KMIP defines against the server, check by check, and writes what it found as a report. What a run does, every option, the report and the claims files are described once for the eight languages, in [`verifications/README.md`](1). This page is what is particular to the Rust program."
-msgstr ""
+msgstr "La verifica di un server KMIP, scritta con la libreria Rust: prova contro il server tutto ciò che definisce KMIP, controllo per controllo, e scrive ciò che ha trovato come rapporto. Cosa fa un'esecuzione, ogni opzione, il rapporto e i file di affermazioni si descrivono una volta sola per gli otto linguaggi, in [`verifications/README.md`](1). Questa pagina è ciò che è proprio del programma Rust."
 
 #: verifications/rust/README.md
 msgid "It is the first of the eight and the one the others follow: a check is added here first."
-msgstr ""
+msgstr "È il primo degli otto e quello che seguono gli altri: un controllo si aggiunge prima qui."
 
 #: verifications/rust/README.md
 msgid "With the published crates: [the page of the eight](1). With the sources, from anywhere in the repository; it needs what the library needs ([platforms](2)):"
-msgstr ""
+msgstr "Con i crate pubblicati: [la pagina degli otto](1). Con i sorgenti, da qualsiasi punto del repository; ha bisogno di ciò di cui ha bisogno la libreria ([piattaforme](2)):"
 
 #: verifications/rust/README.md
 msgid "`--help` lists the options. The program ends with 0 when the verification was done, whatever the server supports, and with 1 when it could not be done or it left objects on the server:"
-msgstr ""
+msgstr "`--help` elenca le opzioni. Il programma termina con 0 quando la verifica si è fatta, qualunque cosa supporti il server, e con 1 quando non si è potuta fare o ha lasciato oggetti nel server:"
 
 #: verifications/rust/README.md
 msgid "To see what the library does while it runs, turn on [its logs](1), as in any program over the C library: off by default, to the standard error, or appended to the file `KMIPKIT_LOG_FILE` names."
-msgstr ""
+msgstr "Per vedere cosa fa la libreria mentre si esegue, attiva [i suoi log](1), come in qualsiasi programma sulla libreria C: disattivati di default, allo standard error, o aggiunti alla fine del file che indica `KMIPKIT_LOG_FILE`."
 
 #: verifications/rust/README.md
 msgid "With a profile"
-msgstr ""
+msgstr "Con un profilo"
 
 #: verifications/rust/README.md
 msgid "`--profile FILE` gives a [server profile](1), such as the one [`kmipkit-probe`](2) writes. The flexible way is then the settings of that profile, at its newest version, and nothing else: a check that passes shows that the profile is enough for it. The report says which profile it was."
-msgstr ""
+msgstr "`--profile FILE` dà un [profilo del server](1), come quello che scrive [`kmipkit-probe`](2). Il modo flessibile sono allora le impostazioni di quel profilo, alla sua versione più recente, e nient'altro: un controllo che passa mostra che per esso basta il profilo. Il rapporto dice quale profilo era."
 
 #: verifications/rust/README.md
 msgid "It uses the library as any other program does, through its public interface, and nothing in it names a server ([decision 0016](1))."
-msgstr ""
+msgstr "Usa la libreria come fa qualsiasi altro programma, attraverso la sua interfaccia pubblica, e nulla in esso nomina un server ([decisione 0016](1))."
 
 #: verifications/rust/README.md
 msgid "File in `src/`"
-msgstr ""
+msgstr "File in `src/`"
 
 #: verifications/rust/README.md
 msgid "The run: the configurations (a KMIP version over a transport), each check in each."
-msgstr ""
+msgstr "L'esecuzione: le configurazioni (una versione di KMIP su un trasporto), ogni controllo in ognuna."
 
 #: verifications/rust/README.md
 msgid "The options: flags, or the same names in the environment (`--tls-port` is `KMIPKIT_INTEROP_TLS_PORT`). A flag wins."
-msgstr ""
+msgstr "Le opzioni: flag, o gli stessi nomi nell'ambiente (`--tls-port` è `KMIPKIT_INTEROP_TLS_PORT`). Un flag vince."
 
 #: verifications/rust/README.md
 msgid "What is verified: the tables of the report and their rows, in the order they are shown."
-msgstr ""
+msgstr "Cosa si verifica: le tabelle del rapporto e le loro righe, nell'ordine in cui si mostrano."
 
 #: verifications/rust/README.md
 msgid "One or more checks for every operation, the ones the server says it does not support included."
-msgstr ""
+msgstr "Uno o più controlli per ogni operazione, comprese quelle che il server dice di non supportare."
 
 #: verifications/rust/README.md
 msgid "Managed objects, base objects, transparent key structures, key format types."
-msgstr ""
+msgstr "Oggetti gestiti, oggetti di base, strutture di chiave trasparenti, tipi di formato di chiave."
 
 #: verifications/rust/README.md
 msgid "Algorithms and modes: key generation, encryption, signatures, MACs, hashes, derivation, wrapping."
-msgstr ""
+msgstr "Algoritmi e modi: generazione di chiavi, cifratura, firme, MAC, hash, derivazione, wrapping."
 
 #: verifications/rust/README.md
 msgid "For each attribute, whether a client can set it, read it back and find objects by it, or whether the server sets it."
-msgstr ""
+msgstr "Per ogni attributo, se un client può impostarlo, rileggerlo e trovare oggetti con esso, o se lo imposta il server."
 
 #: verifications/rust/README.md
 msgid "Batches, the *ID Placeholder*, what happens when a request of a batch fails, the *Asynchronous Indicator*, the *Maximum Response Size*."
-msgstr ""
+msgstr "Batch, l'*ID Placeholder*, cosa succede quando una richiesta di un batch non riesce, l'*Asynchronous Indicator*, la *Maximum Response Size*."
 
 #: verifications/rust/README.md
 msgid "TLS 1.2, TLS 1.3, the key exchange X25519MLKEM768 and IPv6."
-msgstr ""
+msgstr "TLS 1.2, TLS 1.3, lo scambio di chiavi X25519MLKEM768 e IPv6."
 
 #: verifications/rust/README.md
 msgid "What each KMIP version defines of its own."
-msgstr ""
+msgstr "Cosa definisce di proprio ogni versione di KMIP."
 
 #: verifications/rust/README.md
 msgid "What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*)."
-msgstr ""
+msgstr "Cosa richiede da un server il cambio di chiavi e di algoritmi nel tempo: dove va il Name con un Re-key, trovare la chiave in uso, cifrare di nuovo in un solo batch senza che il testo in chiaro torni (*Ephemeral*), i collegamenti di sostituzione, la rotazione automatica, *Quantum Safe*, e se si applicano *Protect Stop Date* e *Set Constraints*, e dove si conserva l'*Application Specific Information* che `kmipkit-agility` scrive in ogni oggetto (due istanze, un testo lungo, gli attributi comuni di una coppia di chiavi, *Register*, *Re-key*)."
 
 #: verifications/rust/README.md
 msgid "[The package of crypto-agility](1), and where its policies are: a folder, the KMS and a central server."
-msgstr ""
+msgstr "[Il pacchetto di agilità crittografica](1), e dove sono le sue policy: una cartella, il KMS e un server centrale."
 
 #: verifications/rust/README.md
 msgid "[Envelope encryption](1), and what is built on it."
-msgstr ""
+msgstr "[La cifratura envelope](1), e ciò che è costruito su di essa."
 
 #: verifications/rust/README.md
 msgid "The suites of those names."
-msgstr ""
+msgstr "Le suite con quei nomi."
 
 #: verifications/rust/README.md
 msgid "What a product adds to KMIP, and [the cases in files](1)."
-msgstr ""
+msgstr "Cosa aggiunge a KMIP un prodotto, e [i casi in file](1)."
 
 #: verifications/rust/README.md
 msgid "[The test cases of OASIS](1), and the guard that sends nothing that is of others. Only here."
-msgstr ""
+msgstr "[I casi di test di OASIS](1), e la protezione che non invia nulla che riguardi ciò che è di altri. Solo qui."
 
 #: verifications/rust/README.md
 msgid "[What a server must refuse](1). Only here."
-msgstr ""
+msgstr "[Cosa deve rifiutare un server](1). Solo qui."
 
 #: verifications/rust/README.md
 msgid "[Load](1), with the clock of `kmipkit-bench`. Only here."
-msgstr ""
+msgstr "[Il carico](1), con l'orologio di `kmipkit-bench`. Solo qui."
 
 #: verifications/rust/README.md
 msgid "[The programs of KMIPKit](1). Only here."
-msgstr ""
+msgstr "[I programmi di KMIPKit](1). Solo qui."
 
 #: verifications/rust/README.md
 msgid "What constraints and defaults the server has, before and after."
-msgstr ""
+msgstr "Quali vincoli e valori predefiniti ha il server, prima e dopo."
 
 #: verifications/rust/README.md
 msgid "Connecting, running one check without letting it stop the run, the standard way and then the flexible way, recording, cleaning up."
-msgstr ""
+msgstr "Connettersi, eseguire un controllo senza lasciare che fermi l'esecuzione, il modo standard e poi quello flessibile, annotare, fare pulizia."
 
 #: verifications/rust/README.md
 msgid "Steps most checks share: making keys on the server, reading attributes, building parameters."
-msgstr ""
+msgstr "Passi che condivide la maggior parte dei controlli: creare chiavi nel server, leggere attributi, costruire parametri."
 
 #: verifications/rust/README.md
 msgid "Cryptography done on this side with OpenSSL, to compare with what the server computes: a round trip through the server alone does not show that both ends mean the same algorithm."
-msgstr ""
+msgstr "La crittografia fatta da questa parte con OpenSSL, per confrontarla con ciò che calcola il server: un'andata e ritorno solo attraverso il server non mostra che le due estremità intendano lo stesso algoritmo."
 
 #: verifications/rust/README.md
 msgid "Reading a claims file ([`../claims/`](1))."
-msgstr ""
+msgstr "Leggere un file di affermazioni ([`../claims/`](1))."
 
 #: verifications/rust/README.md
 msgid "Writing the report."
-msgstr ""
+msgstr "Scrivere il rapporto."
 
 #: verifications/rust/README.md
 msgid "Its dependencies are the crates of KMIPKit, `openssl` (for `local.rs`), `rustls` (the TLS server of `signing`), `cryptoki` (a program that uses the PKCS#11 module), `tokio` (the asynchronous pool) and `log` (for `KMIPKIT_LOG`)."
-msgstr ""
+msgstr "Le sue dipendenze sono i crate di KMIPKit, `openssl` (per `local.rs`), `rustls` (il server TLS di `signing`), `cryptoki` (un programma che usa il modulo PKCS#11), `tokio` (il pool asincrono) e `log` (per `KMIPKIT_LOG`)."
 
 #: verifications/rust/README.md
 msgid "A check goes in the file of `src/checks/` for its part of KMIP, and its row in `src/catalogue.rs` if it is new. It is about KMIP, not about a server: what only one product does is a row of the suite `vendor`, in the table of that product, and runs only when `--vendor` names it. Try it alone with `--only TEXT`, which runs the rows whose name contains the text and writes no report."
-msgstr ""
+msgstr "Un controllo va nel file di `src/checks/` della sua parte di KMIP, e la sua riga in `src/catalogue.rs` se è nuova. Riguarda KMIP, non un server: ciò che fa un solo prodotto è una riga della suite `vendor`, nella tabella di quel prodotto, e si esegue solo quando `--vendor` lo indica. Provalo da solo con `--only TEXT`, che esegue le righe il cui nome contiene il testo e non scrive nessun rapporto."
 
 #: verifications/rust/README.md
 msgid "Then add it to the programs of the other languages ([`c/`](1), [`java/`](2), [`csharp/`](3), [`cpp/`](4), [`python/`](5), [`go/`](6), [`node/`](7)): the eight must give the same counts against the same server."
-msgstr ""
+msgstr "Poi aggiungilo ai programmi degli altri linguaggi ([`c/`](1), [`java/`](2), [`csharp/`](3), [`cpp/`](4), [`python/`](5), [`go/`](6), [`node/`](7)): gli otto devono dare gli stessi conteggi contro lo stesso server."
 
 #: docs/verifying-your-server.md
 msgid "Trying your KMS with KMIPKit"
-msgstr ""
+msgstr "Provare il tuo KMS con KMIPKit"
 
 #: docs/verifying-your-server.md
 msgid "For the maker of a KMS, or for whoever is about to depend on one. The programs of [`verifications/`](1) send your server what KMIP defines, and what KMIPKit does with it, and write what came back."
-msgstr ""
+msgstr "Per chi crea un KMS, o per chi sta per dipendere da uno. I programmi di [`verifications/`](1) inviano al tuo server ciò che definisce KMIP, e ciò che KMIPKit fa con esso, e scrivono cosa è tornato."
 
 #: docs/verifying-your-server.md
 msgid "If you make a KMS"
-msgstr ""
+msgstr "Se crei un KMS"
 
 #: docs/verifying-your-server.md
 msgid "Three things, each on its own. None needs the others, and the first needs nothing from us:"
-msgstr ""
+msgstr "Tre cose, ognuna per conto suo. Nessuna ha bisogno delle altre, e la prima non ha bisogno di nulla da noi:"
 
 #: docs/verifying-your-server.md
 msgid "**Verify it**: this page. The report is yours."
-msgstr ""
+msgstr "**Verificarlo**: questa pagina. Il rapporto è tuo."
 
 #: docs/verifying-your-server.md
 msgid "**Its profile**, if a connection has to do something that is not the default of KMIP to talk to it: `kmipkit-probe` measures it and writes the file ([adding a server](1)). Any program loads it from the file."
-msgstr ""
+msgstr "**Il suo profilo**, se una connessione deve fare qualcosa di diverso dal comportamento predefinito di KMIP per parlare con esso: `kmipkit-probe` lo misura e scrive il file ([aggiungere un server](1)). Qualsiasi programma lo carica dal file."
 
 #: docs/verifying-your-server.md
 msgid "**Its tables**, if it adds something to KMIP: tags, values of enumerations, operations, vendor attributes. With them your users write `Acme.Operation.TOKENIZE` instead of a number, in the eight languages ([adding a vendor](1)). Any program loads them from the file too."
-msgstr ""
+msgstr "**Le sue tabelle**, se aggiunge qualcosa a KMIP: tag, valori di enumerazioni, operazioni, attributi del produttore. Con esse i tuoi utenti scrivono `Acme.Operation.TOKENIZE` invece di un numero, negli otto linguaggi ([aggiungere un produttore](1)). Qualsiasi programma carica anche quelle dal file."
 
 #: docs/verifying-your-server.md
 msgid "Which suite"
-msgstr ""
+msgstr "Quale suite"
 
 #: docs/verifying-your-server.md
 msgid "You want to know"
-msgstr ""
+msgstr "Vuoi sapere"
 
 #: docs/verifying-your-server.md
 msgid "What of KMIP the server does"
-msgstr ""
+msgstr "Cosa di KMIP fa il server"
 
 #: docs/verifying-your-server.md
 msgid "`kmip`, the default"
@@ -5615,163 +5615,163 @@ msgstr "`kmip`, il valore predefinito"
 
 #: docs/verifying-your-server.md
 msgid "Whether it is ready for post-quantum keys"
-msgstr ""
+msgstr "Se è pronto per le chiavi post-quantistiche"
 
 #: docs/verifying-your-server.md
 msgid "Whether a program with KMIPKit works with it: policies, envelope encryption, signing, moving keys, pools"
-msgstr ""
+msgstr "Se un programma con KMIPKit funziona con esso: policy, cifratura envelope, firma, trasferimento di chiavi, pool"
 
 #: docs/verifying-your-server.md
 msgid "Whether it answers the test cases of OASIS as they say"
-msgstr ""
+msgstr "Se risponde ai casi di test di OASIS come dicono questi"
 
 #: docs/verifying-your-server.md
 msgid "Whether it refuses what it must: old TLS, other clients, wrong messages. **It may stop**, and what it finds is for you alone"
-msgstr ""
+msgstr "Se rifiuta ciò che deve: TLS vecchio, altri client, messaggi sbagliati. **Può fermarsi**, e ciò che trova è solo per te"
 
 #: docs/verifying-your-server.md
 msgid "How many operations a second"
-msgstr ""
+msgstr "Quante operazioni al secondo"
 
 #: docs/verifying-your-server.md
 msgid "Whether the command line, the probe, the PKCS#11 module, Terraform and Kubernetes work with it"
-msgstr ""
+msgstr "Se funzionano con esso la riga di comando, la sonda, il modulo PKCS#11, Terraform e Kubernetes"
 
 #: docs/verifying-your-server.md
 msgid "What the product adds to KMIP, if KMIPKit knows it or with files of yours"
-msgstr ""
+msgstr "Cosa aggiunge a KMIP il prodotto, se KMIPKit lo conosce o con file tuoi"
 
 #: docs/verifying-your-server.md
 msgid "`vendor`, [below](1)"
-msgstr ""
+msgstr "`vendor`, [qui sotto](1)"
 
 #: docs/verifying-your-server.md
 msgid "Everything but the load"
-msgstr ""
+msgstr "Tutto tranne il carico"
 
 #: docs/verifying-your-server.md
 msgid "What the last ones do is [in the page of the programs](1). `--list-suites` says what each one tries, its parts, what it needs of the server and its options. A part runs by itself: `--suite kmip:algorithms`."
-msgstr ""
+msgstr "Cosa fanno le ultime è [nella pagina dei programmi](1). `--list-suites` dice cosa prova ognuna, le sue parti, di cosa ha bisogno dal server e le sue opzioni. Una parte si esegue da sola: `--suite kmip:algorithms`."
 
 #: docs/verifying-your-server.md
 msgid "What your product adds to KMIP"
-msgstr ""
+msgstr "Cosa aggiunge a KMIP il tuo prodotto"
 
 #: docs/verifying-your-server.md
 msgid "`kmip` tries only what KMIP defines, whatever the server is. What a product adds is of another suite, `vendor`, with a result of its own. There are three ways, from less to more work:"
-msgstr ""
+msgstr "`kmip` prova solo ciò che definisce KMIP, qualunque sia il server. Ciò che aggiunge un prodotto è di un'altra suite, `vendor`, con un risultato proprio. Ci sono tre modi, da quello che richiede meno lavoro a quello che ne richiede di più:"
 
 #: docs/verifying-your-server.md
 msgid "**`--vendor NAME`**, if KMIPKit has the product: `--suite vendor` without it says which there are. With `--vendor` and no `--suite`, both `kmip` and `vendor` run. To have yours there, give KMIPKit [its tables](1)."
-msgstr ""
+msgstr "**`--vendor NAME`**, se KMIPKit ha il prodotto: `--suite vendor` senza di esso dice quali ci sono. Con `--vendor` e senza `--suite`, si eseguono sia `kmip` sia `vendor`. Per avere lì il tuo, dai a KMIPKit [le sue tabelle](1)."
 
 #: docs/verifying-your-server.md
 msgid "**`--vendor-cases DIR`**: a folder of files with requests and right answers, that you need not show anybody. No code, no table and no `--vendor`. [How to write one](1). Only the program in Rust plays them."
-msgstr ""
+msgstr "**`--vendor-cases DIR`**: una cartella di file con richieste e risposte giuste, che non hai bisogno di mostrare a nessuno. Niente codice, niente tabella e niente `--vendor`. [Come scriverne uno](1). Li riproduce solo il programma in Rust."
 
 #: docs/verifying-your-server.md
 msgid "**A row in the programs**, for what a file cannot say: a result that has to be computed, or an operation of your own. The product needs its tables; its rows go in a table of the suite `vendor` in [`catalogue.rs`](1), and its checks beside those of KMIP they are like, in [`checks/`](2), and then in the other languages."
-msgstr ""
+msgstr "**Una riga nei programmi**, per ciò che un file non può dire: un risultato che si deve calcolare, o un'operazione tua. Il prodotto ha bisogno delle sue tabelle; le sue righe vanno in una tabella della suite `vendor` in [`catalogue.rs`](1), e i suoi controlli accanto a quelli di KMIP a cui somigliano, in [`checks/`](2), e poi negli altri linguaggi."
 
 #: docs/verifying-your-server.md
 msgid "How to read the result"
-msgstr ""
+msgstr "Come leggere il risultato"
 
 #: docs/verifying-your-server.md
 msgid "Each suite has its own result, and they are not added: a KMS that does all of KMIP and cannot be the key of an envelope has a good result and a bad one."
-msgstr ""
+msgstr "Ogni suite ha il proprio risultato, e non si sommano: un KMS che fa tutto KMIP e non può essere la chiave di un envelope ha un risultato buono e uno cattivo."
 
 #: docs/verifying-your-server.md
 msgid "pass"
-msgstr ""
+msgstr "pass"
 
 #: docs/verifying-your-server.md
 msgid "The server did it, and what it gave is right, with KMIPKit as it is by default: what KMIP says."
-msgstr ""
+msgstr "Il server l'ha fatto, e ciò che ha dato è giusto, con KMIPKit com'è di default: ciò che dice KMIP."
 
 #: docs/verifying-your-server.md
 msgid "pass, flexible only"
-msgstr ""
+msgstr "pass, flexible only"
 
 #: docs/verifying-your-server.md
 msgid "Only with the options to adapt to a server that departs from KMIP. A program needs them too, or a [profile](1)."
-msgstr ""
+msgstr "Solo con le opzioni per adattarsi a un server che si allontana da KMIP. Anche un programma ne ha bisogno, o di un [profilo](1)."
 
 #: docs/verifying-your-server.md
 msgid "server refuses, wrong result, library error, transport error"
-msgstr ""
+msgstr "server refuses, wrong result, library error, transport error"
 
 #: docs/verifying-your-server.md
 msgid "It failed. The list at the end of the report has what was sent and what came back."
-msgstr ""
+msgstr "Non è passato. L'elenco alla fine del rapporto ha cosa si è inviato e cosa è tornato."
 
 #: docs/verifying-your-server.md
 msgid "not run, not in this version"
-msgstr ""
+msgstr "not run, not in this version"
 
 #: docs/verifying-your-server.md
 msgid "Nothing was tried, and the report says why. It is no failure and is in no total."
-msgstr ""
+msgstr "Non si è provato nulla, e il rapporto dice perché. Non è un errore e non è in nessun totale."
 
 #: docs/verifying-your-server.md
 msgid "If the server refuses with *Constraint Violation*, the line says that it is of a constraint. With any other reason, look at the warning at the top."
-msgstr ""
+msgstr "Se il server rifiuta con *Constraint Violation*, la riga dice che è per un vincolo. Con qualsiasi altro motivo, guarda l'avviso all'inizio."
 
 #: docs/verifying-your-server.md
 msgid "What has passed against a real server, check by check and in each language, is in [one table](1). Above each check in the source of the programs, a comment says what it tries, the section of KMIP, and the message it sends ([how to read it](2))."
-msgstr ""
+msgstr "Cosa è passato contro un server reale, controllo per controllo e in ogni linguaggio, è in [una sola tabella](1). Sopra ogni controllo nei sorgenti dei programmi, un commento dice cosa prova, la sezione di KMIP, e il messaggio che invia ([come leggerlo](2))."
 
 #: docs/verifying-your-server.md
 msgid "What to do with a failure"
-msgstr ""
+msgstr "Cosa fare con un errore"
 
 #: docs/verifying-your-server.md
 msgid "Run that row alone: `--only \"Re-key\"`, in the same suite."
-msgstr ""
+msgstr "Esegui da sola quella riga: `--only \"Re-key\"`, nella stessa suite."
 
 #: docs/verifying-your-server.md
 msgid "Look at the section of KMIP the operation has, and at what was sent."
-msgstr ""
+msgstr "Guarda la sezione di KMIP che ha l'operazione, e ciò che si è inviato."
 
 #: docs/verifying-your-server.md
 msgid "If the server is right and KMIPKit is not, [tell us](1): the line of the report is enough."
-msgstr ""
+msgstr "Se il server ha ragione e KMIPKit no, [diccelo](1): basta la riga del rapporto."
 
 #: docs/vendor-cases.md
 msgid "Cases of your own, without code"
-msgstr ""
+msgstr "Casi tuoi, senza codice"
 
 #: docs/vendor-cases.md
 msgid "For the maker of a KMS that wants to try something KMIPKit has no check for: what the product adds to KMIP, or a fault that must not come back. A case is a file with requests and their right answers, in the format of the [test cases that OASIS publishes](1). The program in Rust plays it:"
-msgstr ""
+msgstr "Per chi crea un KMS e vuole provare qualcosa per cui KMIPKit non ha un controllo: ciò che il prodotto aggiunge a KMIP, o un difetto che non deve tornare. Un caso è un file con richieste e le loro risposte giuste, nel formato dei [casi di test che pubblica OASIS](1). Lo riproduce il programma in Rust:"
 
 #: docs/vendor-cases.md
 msgid "**The cases make objects on the server, and destroy those they made.** Run them on a server for tests ([what is destroyed](1))."
-msgstr ""
+msgstr "**I casi creano oggetti nel server, e distruggono quelli che hanno creato.** Eseguili su un server di test ([cosa si distrugge](1))."
 
 #: docs/vendor-cases.md
 msgid "`my-cases` is a folder of yours, with folders inside if you want, and nothing of it has to be published. Without `--suite`, the suite `kmip` runs too, and its result is apart. The files are read before anything is sent: one that is wrong ends the program, and it says which and where."
-msgstr ""
+msgstr "`my-cases` è una tua cartella, con cartelle al suo interno se vuoi, e non c'è bisogno di pubblicarne nulla. Senza `--suite`, si esegue anche la suite `kmip`, e il suo risultato è a parte. I file si leggono prima di inviare qualsiasi cosa: uno sbagliato termina il programma, che dice quale e dove."
 
 #: docs/vendor-cases.md
 msgid "If KMIPKit has [tables for the product](1), its cases can be in the repository, in `verifications/vendors/<product>/`: `--vendor` plays them."
-msgstr ""
+msgstr "Se KMIPKit ha [le tabelle del prodotto](1), i suoi casi possono essere nel repository, in `verifications/vendors/<product>/`: li riproduce `--vendor`."
 
 #: docs/vendor-cases.md
 msgid "A case"
-msgstr ""
+msgstr "Un caso"
 
 #: docs/vendor-cases.md
 msgid "[DESTROYED-1-21.xml](1) makes a key with a name, finds it, destroys it and asks for it again. The file is `*.xml` (or `*.txt`, as those of OASIS). Inside there is one element with a `RequestMessage` and after it its `ResponseMessage`, as many times as needed, in the XML of the KMIP Profiles:"
-msgstr ""
+msgstr "[DESTROYED-1-21.xml](1) crea una chiave con un nome, la trova, la distrugge e la chiede di nuovo. Il file è `*.xml` (o `*.txt`, come quelli di OASIS). Al suo interno c'è un solo elemento con un `RequestMessage` e dopo di esso il suo `ResponseMessage`, quante volte serve, nell'XML dei KMIP Profiles:"
 
 #: docs/vendor-cases.md
 msgid "**The version** is that of the requests. In a run of another one, the case is \"not in this version\". For two versions, write two files."
-msgstr ""
+msgstr "**La versione** è quella delle richieste. In un'esecuzione di un'altra, il caso è \"not in this version\". Per due versioni, scrivi due file."
 
 #: docs/vendor-cases.md
 msgid "**Its name** is that of the check in the report. The cases are played in the order of their names, and the numbers in them count as numbers: `WRAP-2` goes before `WRAP-10`. One that ends in `-SETUP` goes before the others of its name, and one in `-CLEANUP` after. The version at the end (`-20`, `-21`, `-30`) is not shown."
-msgstr ""
+msgstr "**Il suo nome** è quello del controllo nel rapporto. I casi si riproducono nell'ordine dei loro nomi, e i numeri in essi contano come numeri: `WRAP-2` va prima di `WRAP-10`. Uno che finisce in `-SETUP` va prima degli altri con il suo nome, e uno in `-CLEANUP` dopo. La versione alla fine (`-20`, `-21`, `-30`) non si mostra."
 
 #: docs/vendor-cases.md
 msgid "**What has no name in KMIP** goes by its number: a value of an enumeration as `value=\"0x80000002\"`, and a tag of your own as `<TTLV tag=\"0x540001\" type=\"Structure\">...</TTLV>`."
