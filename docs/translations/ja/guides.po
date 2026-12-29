@@ -13811,7 +13811,7 @@ msgstr "1 つのプラグイン `io.github.kmipkit` で、IntelliJ IDEA、PyChar
 
 #: docs/editors.md
 msgid "**Install it** from the file `kmipkit-jetbrains-X.Y.Z.zip` of the [GitHub release](1): *Settings | Plugins | (the gear) | Install Plugin from Disk...*. When it is on the JetBrains Marketplace, it is found there as `KMIPKit`."
-msgstr "[GitHub のリリース](1)のファイル `kmipkit-jetbrains-X.Y.Z.zip` から**インストールします**: *Settings | Plugins | (the gear) | Install Plugin from Disk...*。JetBrains Marketplace に登録されれば、そこで `KMIPKit` という名前で見つかります。"
+msgstr "[GitHub のリリース](1)のファイル `kmipkit-jetbrains-X.Y.Z.zip` から**インストールします**: *Settings | Plugins |（歯車のアイコン）| Install Plugin from Disk...*。JetBrains Marketplace に登録されれば、そこで `KMIPKit` という名前で見つかります。"
 
 #: docs/editors.md
 msgid "The schemas, for the same file names as in VS Code (with the YAML and JSON plugins, which these IDEs bundle). Another file, a `clients.yaml` for one, is mapped in *Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings*, with the schema's address."
@@ -14971,1299 +14971,1299 @@ msgstr "**デフォルトで無効**で、有効にするプロファイルは�
 
 #: docs/secrets.md
 msgid "It is **never printed** by the library: not in the error's message, `Display`, `Debug` or `repr`, not in its hint or detail, not in a trace or a log. Only the accessor gives it: `Error::unread_answer` in Rust, `kmip_error_unread_answer` and `kmip_error_unread_answer_text` in C, the exception's or error's own in each binding."
-msgstr ""
+msgstr "ライブラリが**表示することは決してありません**。エラーのメッセージ、`Display`、`Debug`、`repr` にも、ヒントや detail にも、トレースやログにも現れません。返すのは、アクセサーだけです: Rust では `Error::unread_answer`、C では `kmip_error_unread_answer` と `kmip_error_unread_answer_text`、各バインディングでは、例外またはエラー自身のもの。"
 
 #: docs/secrets.md
 msgid "The library's copy is **erased** with the error, as a `Secret` is."
-msgstr ""
+msgstr "ライブラリのコピーは、`Secret` と同じように、エラーとともに**消去されます**。"
 
 #: docs/secrets.md
 msgid "What a binding copies into its language is the program's, like any other secret it reads: Java, C#, C++ and Go offer to erase their copy (`UnreadAnswer.erase()`, `Erase()`, `erase()`, `Wipe()`), in Node.js its `data` is a `Buffer` the program can erase (`fill(0)`), and a `String` or `str` made from it (Java, C#, Python, Go, Node.js) cannot be erased; Python's `bytes` cannot either. Each language's safety page says what it has."
-msgstr ""
+msgstr "バインディングが自身の言語にコピーしたものは、読み取ったほかのシークレットと同じく、プログラムのものです。Java、C#、C++、Go には、そのコピーを消去する手段があります（`UnreadAnswer.erase()`、`Erase()`、`erase()`、`Wipe()`）。Node.js では、`data` が、プログラムで消去できる `Buffer` です（`fill(0)`）。そこから作った `String` や `str`（Java、C#、Python、Go、Node.js）は消去できず、Python の `bytes` も消去できません。各言語に何があるかは、その安全性のページにあります。"
 
 #: docs/secrets.md
 msgid "It is **capped**: the limit the program gives, and never more than 1 MiB."
-msgstr ""
+msgstr "**上限があります**: プログラムが指定した制限までで、1 MiB を超えることは決してありません。"
 
 #: docs/secrets.md
 msgid "Keep it while finding out why a server's answers are not read, and do not send it to a log that others read."
-msgstr ""
+msgstr "サーバーのレスポンスを読み取れない理由を調べている間だけ保持し、ほかの人が読むログには送らないでください。"
 
 #: docs/secrets.md
 msgid "Using a `Secret`"
-msgstr ""
+msgstr "`Secret` を使う"
 
 #: docs/secrets.md
 msgid "A `Secret` dereferences to the value inside for reading only, prints as `<redacted>` and compares in constant time. It cannot be changed in place (there is no `DerefMut`): a value that could be changed could be moved out (`std::mem::take`) or grown, and a buffer that grows leaves its old copy in freed memory, unerased. To change a secret, make a new one."
-msgstr ""
+msgstr "`Secret` は、読み取り専用で中の値に参照外しでき、`<redacted>` と表示され、一定時間で比較されます。その場で変更することはできません（`DerefMut` はありません）。変更できる値は、取り出すことも（`std::mem::take`）、大きくすることもでき、大きくなるバッファーは、解放されたメモリに古いコピーを消去せずに残すためです。シークレットを変更するには、新しいものを作ってください。"
 
 #: docs/secrets.md
 msgid "Anything that takes `impl Into<Secret<Vec<u8>>>` accepts a `Vec<u8>` (which it takes over and erases), a slice (which it copies: the original is the caller's) or an array. An array is taken by value and erased once copied, but arrays are `Copy`: the array the caller still holds, or the bytes a move left behind on its stack, are the caller's to erase."
-msgstr ""
+msgstr "`impl Into<Secret<Vec<u8>>>` を受け取るものは、どれも、`Vec<u8>`（引き取って消去します）、スライス（コピーします。元のものは呼び出し元のものです）、配列を受け付けます。配列は値で受け取り、コピーした後に消去しますが、配列は `Copy` です。呼び出し元がまだ保持している配列や、ムーブによってスタックに残ったバイト列は、呼び出し元が消去します。"
 
 #: docs/secrets.md
 msgid "What is not erased"
-msgstr ""
+msgstr "消去されないもの"
 
 #: docs/secrets.md
 msgid "**Copies the application makes**: `to_vec()`, `clone()` of the inner value, the slice a `Secret` was built from, and the caller's own copy of an array (the array passed by value is erased)."
-msgstr ""
+msgstr "**アプリケーションが作るコピー**: `to_vec()`、中の値の `clone()`、`Secret` の作成に使ったスライス、配列の呼び出し元自身のコピー（値で渡した配列は消去されます）。"
 
 #: docs/secrets.md
 msgid "**OpenSSL's memory**: TLS records and the parsed private key. OpenSSL cleanses its own buffers when it frees them."
-msgstr ""
+msgstr "**OpenSSL のメモリ**: TLS のレコードと、解析済みの秘密鍵。OpenSSL は、自身のバッファーを、解放するときに消去します。"
 
 #: docs/secrets.md
 msgid "**The copy the `openssl` crate makes of a PKCS#12 password**: it turns it into a `CString` to give it to OpenSSL, and frees it without erasing it. Avoiding it would need `unsafe` code that handles a password, which the library does not have ([security](1)). The passphrase of a PEM key has no such copy: the library writes it straight into OpenSSL's buffer, which OpenSSL cleanses."
-msgstr ""
+msgstr "**`openssl` クレートが作る、PKCS#12 のパスワードのコピー**: OpenSSL に渡すために `CString` に変換し、消去せずに解放します。これを避けるには、パスワードを扱う `unsafe` コードが必要で、ライブラリはそれを持ちません（[セキュリティ](1)）。PEM の鍵のパスフレーズに、このようなコピーはありません。ライブラリは、それを OpenSSL のバッファーに直接書き、OpenSSL がそれを消去します。"
 
 #: docs/secrets.md
 msgid "**JSON and XML**: the text is built in strings that grow, and parsed by `serde_json`, which copies a text that has escapes, and `roxmltree`, which keeps copies of its own. The final text is erased; those intermediate copies are not. Use TTLV where this matters."
-msgstr ""
+msgstr "**JSON と XML**: テキストは、大きくなっていく文字列で組み立てられ、エスケープのあるテキストをコピーする `serde_json` と、独自のコピーを保持する `roxmltree` で解析されます。最終的なテキストは消去されますが、これらの途中のコピーは消去されません。それが問題になる場合は、TTLV を使ってください。"
 
 #: docs/secrets.md
 msgid "**HTTPS**: the buffer of the HTTP reader (`BufReader`, up to 8 KiB of the last message read). The body itself is erased."
-msgstr ""
+msgstr "**HTTPS**: HTTP の読み取りに使うバッファー（`BufReader`、最後に読み取ったメッセージの最大 8 KiB）。ボディそのものは消去されます。"
 
 #: docs/secrets.md
 msgid "**Strings that are not secrets by type** but could be by content, outside a TTLV tree: for example a *Name* attribute. Inside a tree they are erased."
-msgstr ""
+msgstr "TTLV のツリーの外にある、**型はシークレットでない**ものの、内容がシークレットである可能性のある**文字列**: たとえば *Name* 属性。ツリーの中のものは消去されます。"
 
 #: docs/secrets.md
 msgid "**What a transport of the program's own is handed** (`Client::over`, a binding's `Transport` or `AsyncTransport`): the request message, key material included. The library erases its own buffer; the copy a binding makes in its language is erased by Java and C# (the `byte[]`) and Go (the `[]byte`) when `exchange` returns, throws or panics (in Java's `AsyncTransport` and C#'s `IAsyncTransport`, when its stage or task ends or the transport is closed), and cannot be by Python, whose `bytes` are immutable. Node.js does not erase the `Buffer` it gives to `exchange`: the transport can, with `request.fill(0)`, when it is done. C++ makes none: its transports read the library's own buffer, during `exchange` only. What the transport keeps, and the response it builds, are the program's."
-msgstr ""
+msgstr "**プログラム独自のトランスポートに渡されるもの**（`Client::over`、バインディングの `Transport` または `AsyncTransport`）: 鍵マテリアルを含むリクエストメッセージ。ライブラリは、自身のバッファーを消去します。バインディングが自身の言語で作るコピーは、Java と C#（`byte[]`）および Go（`[]byte`）では、`exchange` が戻るか、例外をスローするか、パニックを起こしたときに消去されます（Java の `AsyncTransport` と C# の `IAsyncTransport` では、その stage または task が終わるか、トランスポートが閉じられたとき）。`bytes` が変更できない Python では、消去できません。Node.js は、`exchange` に渡す `Buffer` を消去しません。トランスポートが、使い終わったら `request.fill(0)` で消去できます。C++ はコピーを作りません。そのトランスポートは、`exchange` の間だけ、ライブラリ自身のバッファーを読み取ります。トランスポートが保持するものと、それが作るレスポンスは、プログラムのものです。"
 
 #: docs/secrets.md
 msgid "**The stack and registers**, and anything the operating system copied (swap, hibernation). Lock memory or disable swap and core dumps at the deployment level if the threat model needs it."
-msgstr ""
+msgstr "**スタックとレジスター**、およびオペレーティングシステムがコピーしたもの（スワップ、休止状態）。脅威モデルで必要なら、デプロイの段階で、メモリをロックするか、スワップとコアダンプを無効にしてください。"
 
 #: docs/secrets.md
 msgid "When you add a field, use `SecretByteString` instead of `ByteString` in the layout (or `Secret<...>` as the field type in hand-written code; `fields::bytes` and `fields::text` return whichever the field is) if its tag is in the table of [the secret fields](1) or belongs in it, and add it there."
-msgstr ""
+msgstr "フィールドを追加するときは、そのタグが[シークレットのフィールド](1)の表にあるか、そこに入るべきものなら、レイアウトで `ByteString` の代わりに `SecretByteString` を使い（手書きのコードでは、フィールドの型を `Secret<...>` にし、`fields::bytes` と `fields::text` は、そのフィールドに合うほうを返します）、表に追加してください。"
 
 #: docs/fips.md
 msgid "FIPS 140 and KMIPKit"
-msgstr ""
+msgstr "FIPS 140 と KMIPKit"
 
 #: docs/fips.md
 msgid "What to do when a program has to use cryptography validated under FIPS 140, and what of KMIPKit fits in that and what does not."
-msgstr ""
+msgstr "プログラムが、FIPS 140 で検証された暗号を使わなければならないときに何をするか、KMIPKit の何がそれに対応し、何が対応しないか。"
 
 #: docs/fips.md
 msgid "**KMIPKit has no FIPS 140 certificate, and this page does not say that a program with it complies.** FIPS 140 certifies a cryptographic *module*, in one version and on the platforms it was tested on. KMIPKit has no cryptography of its own: OpenSSL does it, and the module that can be validated is OpenSSL's *FIPS provider*. Whether a system complies is for its auditor to say."
-msgstr ""
+msgstr "**KMIPKit に FIPS 140 の証明書はありません。また、このページは、それを使うプログラムが準拠しているとは述べていません。** FIPS 140 が認証するのは、暗号 *モジュール* の 1 つのバージョンで、テストされたプラットフォームでのものです。KMIPKit は独自の暗号を持ちません。暗号は OpenSSL が行い、検証の対象になりうるモジュールは、OpenSSL の *FIPS プロバイダー* です。システムが準拠しているかどうかを判断するのは、その監査人です。"
 
 #: docs/fips.md
 msgid "Which OpenSSL is validated"
-msgstr ""
+msgstr "どの OpenSSL が検証済みか"
 
 #: docs/fips.md
 msgid "Version of the FIPS provider"
-msgstr ""
+msgstr "FIPS プロバイダーのバージョン"
 
 #: docs/fips.md
 msgid "NIST's page of its certificate"
-msgstr ""
+msgstr "その証明書についての NIST のページ"
 
 #: docs/fips.md
 msgid "Ends"
-msgstr ""
+msgstr "終了日"
 
 #: docs/fips.md
 msgid "3.5.9, with ML-KEM and ML-DSA"
-msgstr ""
+msgstr "3.5.9、ML-KEM と ML-DSA を含む"
 
 #: docs/fips.md
 msgid "FIPS 140-3, level 1"
-msgstr ""
+msgstr "FIPS 140-3、レベル 1"
 
 #: docs/fips.md
 msgid "12 November 2031"
-msgstr ""
+msgstr "2031 年 11 月 12 日"
 
 #: docs/fips.md
 msgid "10 March 2030"
-msgstr ""
+msgstr "2030 年 3 月 10 日"
 
 #: docs/fips.md
 msgid "Seen on 26 December 2026; NIST's pages are what counts. The version of each is what [OpenSSL](1) [says](2): NIST's page of 5586 does not write it. Certificates of FIPS 140-2 went to NIST's [historical list](3) in September 2026. Some Linux distributions have certificates for their own OpenSSL: ask yours."
-msgstr ""
+msgstr "2026 年 12 月 26 日に参照しました。有効なのは NIST のページです。それぞれのバージョンは [OpenSSL](1) が[示している](2)もので、NIST の 5586 のページには書かれていません。FIPS 140-2 の証明書は、2026 年 9 月に NIST の[過去のリスト](3)に移りました。一部の Linux ディストリビューションには、独自の OpenSSL の証明書があります。自分のディストリビューションに問い合わせてください。"
 
 #: docs/fips.md
 msgid "A provider compiled from the same source, by you or by this project's continuous integration, **is not a validated module**. The certificate's security policy says how it has to be built, installed and run."
-msgstr ""
+msgstr "自分で、またはこのプロジェクトの継続的インテグレーションで、同じソースからコンパイルしたプロバイダーは、**検証済みのモジュールではありません**。どのようにビルド、インストール、実行しなければならないかは、証明書のセキュリティポリシーが定めています。"
 
 #: docs/fips.md
 msgid "Running a program with it"
-msgstr ""
+msgstr "それを使ってプログラムを実行する"
 
 #: docs/fips.md
 msgid "Install the validated provider as its security policy says, and configure OpenSSL to use it and no other:"
-msgstr ""
+msgstr "検証済みのプロバイダーを、そのセキュリティポリシーのとおりにインストールし、OpenSSL がそれだけを使うように設定します。"
 
 #: docs/fips.md
 msgid "`fipsmodule.cnf` is the file `openssl fipsinstall` writes. If the file is not the system's own, `OPENSSL_CONF` names it, and `OPENSSL_MODULES` the folder of `fips.so`."
-msgstr ""
+msgstr "`fipsmodule.cnf` は、`openssl fipsinstall` が書くファイルです。ファイルがシステム自身のものでなければ、`OPENSSL_CONF` でそれを、`OPENSSL_MODULES` で `fips.so` のフォルダーを指定します。"
 
 #: docs/fips.md
 msgid "Check that it is on: `openssl list -providers` names `fips` and `base` only, and `openssl md5 /dev/null` fails."
-msgstr ""
+msgstr "有効になっていることを確認します: `openssl list -providers` が `fips` と `base` だけを示し、`openssl md5 /dev/null` が失敗します。"
 
 #: docs/fips.md
 msgid "In Java, C# and Node.js on Linux, set `KMIPKIT_OPENSSL=system`: the package's library that links the system's OpenSSL, and an error if there is none, not the other one in silence ([configuration](1))."
-msgstr ""
+msgstr "Linux の Java、C#、Node.js では、`KMIPKIT_OPENSSL=system` を設定します。システムの OpenSSL にリンクしたパッケージのライブラリを使い、それがなければ、黙って別のものを使わずにエラーになります（[設定](1)）。"
 
 #: docs/fips.md
 msgid "Give the client's identity in PEM, or in a PKCS#12 archive [with PBMAC1](1)."
-msgstr ""
+msgstr "クライアントの識別情報は、PEM、または [PBMAC1 を使った](1) PKCS#12 アーカイブで渡します。"
 
 #: docs/fips.md
 msgid "Leave the TLS suites and groups as they are, or name approved ones. With the provider, OpenSSL offers no ChaCha20 and no `x25519` alone; the hybrid group `X25519MLKEM768` stays. A suite of TLS 1.3 named that it does not have is refused by its name, from 1.5.0 on. For a list such as CNSA 2.0 there are [settings, tried](1)."
-msgstr ""
+msgstr "TLS のスイートとグループは、そのままにするか、承認されたものを指定します。このプロバイダーを使うと、OpenSSL は ChaCha20 も、単独の `x25519` も提示しません。ハイブリッドのグループ `X25519MLKEM768` は残ります。指定した TLS 1.3 のスイートがない場合、1.5.0 以降は、その名前を示して拒否されます。CNSA 2.0 のようなリストのためには、[試した設定](1)があります。"
 
 #: docs/fips.md
 msgid "The program itself can check it, and write it in its log: [below](1)."
-msgstr ""
+msgstr "プログラム自身がこれを確認し、ログに書けます: [下](1)。"
 
 #: docs/fips.md
 msgid "Asking the library"
-msgstr ""
+msgstr "ライブラリに問い合わせる"
 
 #: docs/fips.md
 msgid "From 1.5.0 on, a function says what the library runs with. It is the same, with the same answer, in every language and in the [command line](1):"
-msgstr ""
+msgstr "1.5.0 以降、ライブラリが何を使って動作しているかを示す関数があります。どの言語でも、[コマンドライン](1)でも、同じ答えを返す同じものです。"
 
 #: docs/fips.md
 msgid "Command line"
-msgstr ""
+msgstr "コマンドライン"
 
 #: docs/fips.md
 msgid "Field, by its Rust name"
-msgstr ""
+msgstr "フィールド、Rust での名前"
 
 #: docs/fips.md
 msgid "Both `fips_by_default` and `provider_loaded`: what KMIPKit asks of OpenSSL goes to the module"
-msgstr ""
+msgstr "`fips_by_default` と `provider_loaded` の両方: KMIPKit が OpenSSL に依頼することは、モジュールに渡る"
 
 #: docs/fips.md
 msgid "The OpenSSL that the answer is about. In C, `kmip_openssl_version()`"
-msgstr ""
+msgstr "この答えが対象とする OpenSSL。C では `kmip_openssl_version()`"
 
 #: docs/fips.md
 msgid "Whether the default properties of OpenSSL ask for `fips=yes`. A preference, `?fips=yes`, does not count"
-msgstr ""
+msgstr "OpenSSL のデフォルトのプロパティが `fips=yes` を求めているかどうか。優先を示すだけの `?fips=yes` は数えない"
 
 #: docs/fips.md
 msgid "Whether a provider with the name `fips` is loaded and active"
-msgstr ""
+msgstr "`fips` という名前のプロバイダーが読み込まれ、有効であるかどうか"
 
 #: docs/fips.md
 msgid "What that provider says of itself. Its version, not that of OpenSSL, is the one a certificate names"
-msgstr ""
+msgstr "そのプロバイダーが自身について示すもの。証明書が示すのは、OpenSSL のバージョンではなく、このバージョン"
 
 #: docs/fips.md
 msgid "The [PKCS#11 module](1) writes it in its log when it starts, and the health of [Spring Boot](2) and [ASP.NET Core](3) has `openssl` and `fips`, the first two."
-msgstr ""
+msgstr "[PKCS#11 モジュール](1)は、起動時にこれをログに書きます。[Spring Boot](2) と [ASP.NET Core](3) のヘルスチェックには、最初の 2 つに当たる `openssl` と `fips` があります。"
 
 #: docs/fips.md
 msgid "It gives facts of OpenSSL, and **it does not say that the module is validated nor that the program complies**: no program can know it. A provider that you compiled gives the same name and version as the one of a certificate. Compare the version with [the certificate](1), and show how the module was built and installed."
-msgstr ""
+msgstr "これは OpenSSL についての事実を示すもので、**モジュールが検証済みであることも、プログラムが準拠していることも示しません**。それを知ることのできるプログラムはありません。自分でコンパイルしたプロバイダーも、証明書のものと同じ名前とバージョンを返します。バージョンを[証明書](1)と比べ、モジュールがどのようにビルドされ、インストールされたかを示してください。"
 
 #: docs/fips.md
 msgid "How to read it:"
-msgstr ""
+msgstr "読み方:"
 
 #: docs/fips.md
 msgid "The module is in use, also if the default provider is loaded too: OpenSSL takes nothing from it"
-msgstr ""
+msgstr "モジュールは使用中です。デフォルトのプロバイダーも読み込まれている場合も同じです: OpenSSL は、そこからは何も使いません"
 
 #: docs/fips.md
 msgid "Nothing works: no provider gives what is asked for. The file of the module is not where OpenSSL looks (`OPENSSL_MODULES`), or `fipsmodule.cnf` is not of that file"
-msgstr ""
+msgstr "何も動作しません: 求められたものを提供するプロバイダーがありません。モジュールのファイルが、OpenSSL の探す場所（`OPENSSL_MODULES`）にないか、`fipsmodule.cnf` がそのファイルのものではありません"
 
 #: docs/fips.md
 msgid "The module is there and nothing makes OpenSSL use it, or only it. Reported as not in use. Add `default_properties = fips=yes`"
-msgstr ""
+msgstr "モジュールはありますが、OpenSSL にそれを、またはそれだけを使わせるものがありません。使用中でないと報告されます。`default_properties = fips=yes` を追加してください"
 
 #: docs/fips.md
 msgid "OpenSSL as it comes. Or a configuration that OpenSSL did not read, or not whole: OpenSSL 4, which the packages have inside from 1.5.1 on, [stops at a line `engines`](1)"
-msgstr ""
+msgstr "普通の状態の OpenSSL です。または、OpenSSL が設定を読み取らなかったか、全体を読み取っていません: 1.5.1 以降のパッケージが内蔵する OpenSSL 4 は、[`engines` の行で止まります](1)"
 
 #: docs/fips.md
 msgid "**Which OpenSSL it is about.** The one of the library, always:"
-msgstr ""
+msgstr "**どの OpenSSL についてのものか。** 常に、ライブラリのものです。"
 
 #: docs/fips.md
 msgid "*The library links the system's OpenSSL*: the system's configuration, or that of `OPENSSL_CONF`, as this process read it. Another program of the same machine, with other variables, may get another answer. So `kmipkit fips-state` speaks of the command line, not of your program: ask from inside your program."
-msgstr ""
+msgstr "*ライブラリがシステムの OpenSSL にリンクしている場合*: このプロセスが読み取ったとおりの、システムの設定、または `OPENSSL_CONF` の設定。同じマシンの別のプログラムでは、変数が違えば、別の答えになることがあります。したがって、`kmipkit fips-state` が示すのはコマンドラインについてで、自分のプログラムについてではありません。自分のプログラムの中から問い合わせてください。"
 
 #: docs/fips.md
 msgid "*The library has OpenSSL inside* (Python wheels, and the packages of Java, C# and Node.js where the system's is not used): that copy. It does not read the configuration of the system's OpenSSL, and so a system in FIPS mode does not turn the module on in it. `OPENSSL_CONF` and `OPENSSL_MODULES` do."
-msgstr ""
+msgstr "*ライブラリが OpenSSL を内蔵している場合*（Python の wheel と、システムのものを使わない場合の Java、C#、Node.js のパッケージ）: その内蔵のもの。システムの OpenSSL の設定は読み取らないので、FIPS モードのシステムでも、その中のモジュールは有効になりません。`OPENSSL_CONF` と `OPENSSL_MODULES` では有効になります。"
 
 #: docs/fips.md
 msgid "*The language has an OpenSSL of its own* (the `ssl` module of Python, the `crypto` of Node.js, that of .NET on Linux), or its own cryptography (Java, Go): the answer says nothing of it. Ask it apart: `crypto.getFips()` in Node.js, for example."
-msgstr ""
+msgstr "*言語が独自の OpenSSL を持つ場合*（Python の `ssl` モジュール、Node.js の `crypto`、Linux の .NET のもの）、または独自の暗号を持つ場合（Java、Go）: この答えは、それについて何も示しません。別に問い合わせてください。たとえば Node.js では `crypto.getFips()` です。"
 
 #: docs/fips.md
 msgid "*Crypto-agility* (`kmipkit-agility`) is a library of its own. With the system's OpenSSL both use the same one; with OpenSSL inside, each has its copy, and both read the same configuration."
-msgstr ""
+msgstr "*クリプトアジリティ*（`kmipkit-agility`）は、独立したライブラリです。システムの OpenSSL を使う場合は、両方が同じものを使います。OpenSSL を内蔵している場合は、それぞれが自身のものを持ち、両方が同じ設定を読み取ります。"
 
 #: docs/fips.md
 msgid "*The [PKCS#11 module](1) of a release* has OpenSSL inside and reads no configuration: the module is never in use there."
-msgstr ""
+msgstr "*リリースの [PKCS#11 モジュール](1)* は OpenSSL を内蔵し、設定を読み取りません。そこでモジュールが使用中になることは決してありません。"
 
 #: docs/fips.md
 msgid "OpenSSL reads its configuration once, when a process first uses it."
-msgstr ""
+msgstr "OpenSSL は、プロセスが最初に使うときに、設定を 1 回だけ読み取ります。"
 
 #: docs/fips.md
 msgid "Tried on 26 December 2026, on Linux, with the provider of OpenSSL 3.6.3: the eight languages and the command line with the system's OpenSSL 3.5.5; Python and Node.js also with a library that has OpenSSL 3.6.3 inside. Both have another OpenSSL of their own, and the answer was that of the library. The day after, the C library with OpenSSL 4.0.4 inside, which is that of 1.5.1, and the same provider: in use. On macOS and Windows, only the tests without the module."
-msgstr ""
+msgstr "2026 年 12 月 26 日に、Linux で、OpenSSL 3.6.3 のプロバイダーを使って試しました。8 つの言語とコマンドラインを、システムの OpenSSL 3.5.5 で試し、Python と Node.js では、OpenSSL 3.6.3 を内蔵したライブラリでも試しました。この 2 つは別に独自の OpenSSL を持っていますが、答えはライブラリのものでした。翌日、1.5.1 のものである OpenSSL 4.0.4 を内蔵した C ライブラリと、同じプロバイダーで試しました: 使用中。macOS と Windows では、モジュールなしのテストだけです。"
 
 #: docs/fips.md
 msgid "What each package can use"
-msgstr ""
+msgstr "各パッケージが使えるもの"
 
 #: docs/fips.md
 msgid "\"Tried\" is what was run for this page, on 26 December 2026, with the provider of OpenSSL 3.6.3 compiled from its source: the code of a provider, not a validated module. On 27 December, with that provider alone and OpenSSL 4.0.4 inside: the tests of the Rust crates `kmipkit` and `kmipkit-agility`, and those of the C library `kmipkit_c`."
-msgstr ""
+msgstr "「試した」は、このページのために、2026 年 12 月 26 日に、ソースからコンパイルした OpenSSL 3.6.3 のプロバイダーで実行したものです。プロバイダーのコードであり、検証済みのモジュールではありません。12 月 27 日には、そのプロバイダーだけと、内蔵の OpenSSL 4.0.4 で、Rust のクレート `kmipkit` と `kmipkit-agility` のテスト、および C ライブラリ `kmipkit_c` のテストを実行しました。"
 
 #: docs/fips.md
 msgid "Package"
-msgstr ""
+msgstr "パッケージ"
 
 #: docs/fips.md
 msgid "On macOS and Windows"
-msgstr ""
+msgstr "macOS と Windows で"
 
 #: docs/fips.md
 msgid "The Rust crate; C and C++ from source"
-msgstr ""
+msgstr "Rust のクレート、ソースからビルドした C と C++"
 
 #: docs/fips.md
 msgid "The system's OpenSSL and its provider. Tried: the tests of the crates, with OpenSSL 3.5.5"
-msgstr ""
+msgstr "システムの OpenSSL とそのプロバイダー。試した: クレートのテスト、OpenSSL 3.5.5"
 
 #: docs/fips.md
 msgid "The OpenSSL it is built with. Not tried"
-msgstr ""
+msgstr "ビルドに使った OpenSSL。試していない"
 
 #: docs/fips.md
 msgid "Archives of the C libraries, the command line, the probe"
-msgstr ""
+msgstr "C ライブラリのアーカイブ、コマンドライン、プローブ"
 
 #: docs/fips.md
 msgid "The system's"
-msgstr ""
+msgstr "システムのもの"
 
 #: docs/fips.md
 msgid "OpenSSL inside. Not tried"
-msgstr ""
+msgstr "内蔵の OpenSSL。試していない"
 
 #: docs/fips.md
 msgid "Java, C#, Node.js"
-msgstr ""
+msgstr "Java、C#、Node.js"
 
 #: docs/fips.md
 msgid "The system's, with `KMIPKIT_OPENSSL=system`. The one with OpenSSL inside also took the provider that `OPENSSL_CONF` and `OPENSSL_MODULES` name. Tried: both, in npm 1.3.0 only"
-msgstr ""
+msgstr "`KMIPKIT_OPENSSL=system` を指定すると、システムのもの。OpenSSL を内蔵したものも、`OPENSSL_CONF` と `OPENSSL_MODULES` が示すプロバイダーを使った。試した: 両方とも、npm の 1.3.0 だけ"
 
 #: docs/fips.md
 msgid "Python wheel"
-msgstr ""
+msgstr "Python の wheel"
 
 #: docs/fips.md
 msgid "OpenSSL inside. Not tried. Or `KMIPKIT_LIBRARY`, with a library that links the system's"
-msgstr ""
+msgstr "内蔵の OpenSSL。試していない。または、システムのものにリンクしたライブラリを `KMIPKIT_LIBRARY` で指定する"
 
 #: docs/fips.md
 msgid "What the C library it is given uses"
-msgstr ""
+msgstr "渡された C ライブラリが使うもの"
 
 #: docs/fips.md
 msgid "PKCS#11 module, the archives `-system-openssl` of a release, from 1.5.0 on, or built without `vendored-openssl`"
-msgstr ""
+msgstr "PKCS#11 モジュール。1.5.0 以降のリリースの `-system-openssl` のアーカイブ、または `vendored-openssl` なしでビルドしたもの"
 
 #: docs/fips.md
 msgid "The system's ([which file to take](1)). Tried, as a PKCS#11 module, with OpenSSL 3.5.5 and 3.0.13. [As a provider of OpenSSL](2), **no**: with `fips=yes` OpenSSL does not take its keys. Tried"
-msgstr ""
+msgstr "システムのもの（[どのファイルを選ぶか](1)）。PKCS#11 モジュールとして、OpenSSL 3.5.5 と 3.0.13 で試した。[OpenSSL のプロバイダーとして](2)は、**使えない**: `fips=yes` では、OpenSSL がその鍵を使わない。試した"
 
 #: docs/fips.md
 msgid "There is no archive. Not tried"
-msgstr ""
+msgstr "アーカイブはない。試していない"
 
 #: docs/fips.md
 msgid "PKCS#11 module, the other archives"
-msgstr ""
+msgstr "PKCS#11 モジュール、ほかのアーカイブ"
 
 #: docs/fips.md
 msgid "**No.** They have OpenSSL inside and read no configuration of OpenSSL, on purpose ([decision 0055](1)). Tried"
-msgstr ""
+msgstr "**使えない。** 意図して、OpenSSL を内蔵し、OpenSSL の設定を読み取らない（[決定記録 0055](1)）。試した"
 
 #: docs/fips.md
 msgid "**No**, for the same reason"
-msgstr ""
+msgstr "**使えない**。同じ理由による"
 
 #: docs/fips.md
 msgid "Terraform provider, image for Kubernetes"
-msgstr ""
+msgstr "Terraform プロバイダー、Kubernetes 用のイメージ"
 
 #: docs/fips.md
 msgid "No: on Linux they are static programs, which load no provider. Not tried"
-msgstr ""
+msgstr "使えない: Linux では静的リンクされたプログラムで、プロバイダーを読み込まない。試していない"
 
 #: docs/fips.md
 msgid "An OpenSSL of one version with the provider of another is something OpenSSL allows and the auditor has to accept. What OpenSSL [says](1) of 4.0, which the packages have inside from 1.5.1 on: a provider built from any validated version may be used with the library of any supported release from 3.0 on, future major ones too. The provider in the source of 4.0 itself has no certificate, and no package brings it."
-msgstr ""
+msgstr "あるバージョンの OpenSSL と別のバージョンのプロバイダーの組み合わせは、OpenSSL が認めているもので、監査人が受け入れる必要があります。1.5.1 以降のパッケージが内蔵する 4.0 について、OpenSSL は次のように[述べています](1)。検証済みのどのバージョンからビルドしたプロバイダーも、3.0 以降のサポート対象のどのリリースのライブラリとも、将来のメジャーリリースも含めて、使うことができます。4.0 のソースそのものに含まれるプロバイダーには証明書がなく、それを含むパッケージもありません。"
 
 #: docs/fips.md
 msgid "**One OpenSSL for each process.** A library with OpenSSL inside, in a program that also uses the system's OpenSSL, makes two of them, and a `fips.so` serves only the first that loads it. The other gets no algorithm, and its configuration loads without an error (tried, with two copies of OpenSSL 3.5.5). So it is with `kmipkit_c` and `kmipkit_agility_c` in one program, both with OpenSSL inside: the second that starts says `cannot initialise OpenSSL` (tried with 4.0.4). It is a limit of [OpenSSL's provider](1). Where a program uses FIPS, take the libraries that link the system's OpenSSL."
-msgstr ""
+msgstr "**1 つのプロセスに 1 つの OpenSSL。** OpenSSL を内蔵したライブラリを、システムの OpenSSL も使うプログラムで使うと、2 つになります。1 つの `fips.so` は、最初に読み込んだものだけで機能します。もう一方はアルゴリズムを得られず、その設定はエラーなしで読み込まれます（2 つの OpenSSL 3.5.5 で試しました）。どちらも OpenSSL を内蔵した `kmipkit_c` と `kmipkit_agility_c` を 1 つのプログラムで使う場合も同じです。後から始まるほうが `cannot initialise OpenSSL` を示します（4.0.4 で試しました）。これは [OpenSSL のプロバイダー](1)の制限です。FIPS を使うプログラムでは、システムの OpenSSL にリンクしたライブラリを使ってください。"
 
 #: docs/fips.md
 msgid "What is not an approved service"
-msgstr ""
+msgstr "承認されたサービスでないもの"
 
 #: docs/fips.md
 msgid "With the provider on, everything KMIPKit asks of OpenSSL goes through it. That an algorithm works there does not make each use of it *approved*."
-msgstr ""
+msgstr "プロバイダーが有効なら、KMIPKit が OpenSSL に依頼することは、すべてそこを通ります。あるアルゴリズムがそこで動作しても、その使い方がすべて *承認された* ものになるわけではありません。"
 
 #: docs/fips.md
 msgid "**Sealing an [envelope](1) with suite 1**, which is the default. It works, and the nonces are made outside the module. From 1.5.0 on there is [suite 2](2), which makes them inside."
-msgstr ""
+msgstr "デフォルトである**スイート 1 による[エンベロープ](1)のシール**。動作しますが、nonce はモジュールの外で作られます。1.5.0 以降には、モジュールの中で作る[スイート 2](2) があります。"
 
 #: docs/fips.md
 msgid "**Checking an ECDSA signature, in 1.3.0 and before.** It used a function of OpenSSL that computes outside the provider. From 1.4.0 on it does not."
-msgstr ""
+msgstr "**1.3.0 以前での、ECDSA 署名の検査。** プロバイダーの外で計算する OpenSSL の関数を使っていました。1.4.0 以降は使いません。"
 
 #: docs/fips.md
 msgid "**A policy signed with SM2 or SM3** ([crypto-agility](1)): the provider does not have them, and the policy is refused."
-msgstr ""
+msgstr "**SM2 または SM3 で署名されたポリシー**（[クリプトアジリティ](1)）: プロバイダーにはこれらがなく、ポリシーは拒否されます。"
 
 #: docs/fips.md
 msgid "**A long message signed through Java or .NET** ([platform keys](1)): over 1 MiB, the hash is made by Java or .NET, which need a module of their own."
-msgstr ""
+msgstr "**Java または .NET を通して署名する長いメッセージ**（[プラットフォームの鍵](1)）: 1 MiB を超えると、ハッシュは Java または .NET が計算し、それらには専用のモジュールが必要です。"
 
 #: docs/fips.md
 msgid "What the KMS does with its keys is the module of the KMS, and its certificate."
-msgstr ""
+msgstr "KMS がその鍵で行うことは、KMS のモジュールと、その証明書の範囲です。"
 
 #: docs/fips.md
 msgid "Sealing an envelope"
-msgstr ""
+msgstr "エンベロープのシール"
 
 #: docs/fips.md
 msgid "An envelope encrypts the data with AES-256-GCM, and [NIST SP 800-38D](1) (section 8.2) has the module itself make the nonce. The [two suites](2) differ in that:"
-msgstr ""
+msgstr "エンベロープは、データを AES-256-GCM で暗号化します。[NIST SP 800-38D](1)（8.2 節）は、nonce をモジュール自身が作ることを求めています。[2 つのスイート](2)は、この点が異なります。"
 
 #: docs/fips.md
 msgid "**Suite 1** makes it outside, from the data key and the number of the segment. It never repeats ([the arithmetic](1)): what is missing is the approval, not the safety. OpenSSL [counts it as not approved](2)."
-msgstr ""
+msgstr "**スイート 1** は、モジュールの外で、データ鍵とセグメントの番号から作ります。繰り返されることは決してありません（[計算](1)）。欠けているのは承認で、安全性ではありません。OpenSSL は、これを[承認されていないものとみなします](2)。"
 
 #: docs/fips.md
 msgid "**Suite 2** (from 1.5.0 on) gives no nonce: OpenSSL makes it at random inside the provider, and KMIPKit reads which one it was. It derives its keys with KBKDF ([NIST SP 800-108](1)), the function for deriving keys from a key. It is chosen with one setting, or with `kmipkit encrypt --suite 2`."
-msgstr ""
+msgstr "**スイート 2**（1.5.0 以降）は、nonce を渡しません。OpenSSL がプロバイダーの中でランダムに作り、KMIPKit は、それが何だったかを読み取ります。鍵は、鍵から鍵を導出するための関数 KBKDF（[NIST SP 800-108](1)）で導出します。1 つの設定、または `kmipkit encrypt --suite 2` で選びます。"
 
 #: docs/fips.md
 msgid "`fips_state()` says whether [the module is in use](1), not which suite an envelope writes. What the FIPS provider of OpenSSL 3.6.3 answers, asked on 2026-12-26 from OpenSSL 3.5.5, with the provider as `openssl fipsinstall` configures it and with `-pedantic`:"
-msgstr ""
+msgstr "`fips_state()` が示すのは、[モジュールが使用中かどうか](1)で、エンベロープがどのスイートで書くかではありません。2026-12-26 に、OpenSSL 3.5.5 から OpenSSL 3.6.3 の FIPS プロバイダーに問い合わせた答えを示します。プロバイダーは、`openssl fipsinstall` による普通の設定と、`-pedantic` を付けた設定で試しました。"
 
 #: docs/fips.md
 msgid "What was asked"
-msgstr ""
+msgstr "問い合わせたこと"
 
 #: docs/fips.md
 msgid "What it said"
-msgstr ""
+msgstr "答え"
 
 #: docs/fips.md
 msgid "AES-256-GCM without giving a nonce, as suite 2 does: was the nonce made inside? (`iv-generated`)"
-msgstr ""
+msgstr "スイート 2 のように、nonce を渡さない AES-256-GCM: nonce は中で作られたか（`iv-generated`）"
 
 #: docs/fips.md
 msgid "Yes, 1"
-msgstr ""
+msgstr "はい、1"
 
 #: docs/fips.md
 msgid "The same giving the nonce, as suite 1 does"
-msgstr ""
+msgstr "スイート 1 のように、nonce を渡す同じもの"
 
 #: docs/fips.md
 msgid "No, 0"
-msgstr ""
+msgstr "いいえ、0"
 
 #: docs/fips.md
 msgid "KBKDF, counter mode, HMAC-SHA-256, a key of 32 bytes: approved? (`fips-indicator`)"
-msgstr ""
+msgstr "KBKDF、カウンターモード、HMAC-SHA-256、32 バイトの鍵: 承認されているか（`fips-indicator`）"
 
 #: docs/fips.md
 msgid "AES-256-GCM: approved? (`fips-indicator`)"
-msgstr ""
+msgstr "AES-256-GCM: 承認されているか（`fips-indicator`）"
 
 #: docs/fips.md
 msgid "It has no such answer for GCM: `iv-generated` is all it says"
-msgstr ""
+msgstr "GCM については、その答えがない: 示すのは `iv-generated` だけ"
 
 #: docs/fips.md
 msgid "The tests of the envelope in Rust, both suites and the test vectors of suite 2 among them, passed with that provider, in both configurations; those of C, with the first. That is all that was measured. The provider of 3.6.3 is not a validated module, and whether a system with suite 2 is approved is for its laboratory to say."
-msgstr ""
+msgstr "Rust のエンベロープのテストは、両方のスイートとスイート 2 のテストベクトルを含め、両方の設定で、そのプロバイダーで合格しました。C のテストは、最初の設定で合格しました。測定したのはこれだけです。3.6.3 のプロバイダーは検証済みのモジュールではなく、スイート 2 を使うシステムが承認されるかどうかを判断するのは、その試験機関です。"
 
 #: docs/fips.md
 msgid "What suite 2 does not change:"
-msgstr ""
+msgstr "スイート 2 でも変わらないこと:"
 
 #: docs/fips.md
 msgid "**The nonce that encrypts the data key.** The client makes it, with OpenSSL's random generator, and sends it to the KMS, in both suites: some servers refuse the request without one. That encryption is made by the module of the KMS."
-msgstr ""
+msgstr "**データ鍵を暗号化する nonce。** どちらのスイートでも、クライアントが OpenSSL の乱数生成器で作り、KMS に送ります。nonce のないリクエストを拒否するサーバーがあるためです。この暗号化は、KMS のモジュールが行います。"
 
 #: docs/fips.md
 msgid "**Opening** either suite is a decryption, which the rule of the nonce does not reach."
-msgstr ""
+msgstr "**開封**は、どちらのスイートでも復号で、nonce の規則の対象ではありません。"
 
 #: docs/fips.md
 msgid "**The [encrypted columns](1)** and the files of the [command line](2) use the envelope, with the suite it is told."
-msgstr ""
+msgstr "**[暗号化列](1)**と、[コマンドライン](2)のファイルは、指定されたスイートでエンベロープを使います。"
 
 #: docs/fips.md
 msgid "**What is already sealed** stays in its suite. To change it, open it and seal it again."
-msgstr ""
+msgstr "**すでにシールしたもの**は、元のスイートのままです。変更するには、開いてからシールし直してください。"
 
 #: docs/fips.md
 msgid "**Without an envelope**: *Encrypt* in the KMS (`client.encrypt(...)`), whose own module can make the nonce. The data travels to the server, and the KMS has to have the certificate."
-msgstr ""
+msgstr "**エンベロープなし**: KMS での *Encrypt*（`client.encrypt(...)`）。KMS 自身のモジュールが nonce を作れます。データはサーバーに送られ、KMS に証明書が必要です。"
 
 #: docs/fips.md
 msgid "Keys and archives that cannot be read"
-msgstr ""
+msgstr "読み取れない鍵とアーカイブ"
 
 #: docs/fips.md
 msgid "The client's identity"
-msgstr ""
+msgstr "クライアントの識別情報"
 
 #: docs/fips.md
 msgid "With the FIPS provider"
-msgstr ""
+msgstr "FIPS プロバイダーを使う場合"
 
 #: docs/fips.md
 msgid "A PEM key without encryption, or `BEGIN ENCRYPTED PRIVATE KEY`"
-msgstr ""
+msgstr "暗号化していない PEM の鍵、または `BEGIN ENCRYPTED PRIVATE KEY`"
 
 #: docs/fips.md
 msgid "A PEM key with `Proc-Type: 4,ENCRYPTED`"
-msgstr ""
+msgstr "`Proc-Type: 4,ENCRYPTED` のある PEM の鍵"
 
 #: docs/fips.md
 msgid "Refused: it needs MD5"
-msgstr ""
+msgstr "拒否される: MD5 が必要"
 
 #: docs/fips.md
 msgid "A PKCS#12 archive as most programs write it"
-msgstr ""
+msgstr "ほとんどのプログラムが書く PKCS#12 アーカイブ"
 
 #: docs/fips.md
 msgid "Refused: its integrity check uses a key derivation the provider does not have"
-msgstr ""
+msgstr "拒否される: 完全性の検査に、プロバイダーにない鍵導出を使う"
 
 #: docs/fips.md
 msgid "A PKCS#12 archive with PBMAC1 ([RFC 9579](1))"
-msgstr ""
+msgstr "PBMAC1（[RFC 9579](1)）を使った PKCS#12 アーカイブ"
 
 #: docs/fips.md
 msgid "All tried, with the versions above. The error is `the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does not have` (or `the encrypted private key`), and its detail names the algorithm. Up to 1.3.0 it said that the password could be wrong. To write them again, on a machine without the FIPS provider:"
-msgstr ""
+msgstr "すべて、上のバージョンで試しました。エラーは `the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does not have`（または `the encrypted private key`）で、その detail がアルゴリズムを示します。1.3.0 までは、パスワードが間違っている可能性を示していました。FIPS プロバイダーのないマシンで書き直すには、次のようにします。"
 
 #: docs/fips.md
 msgid "`-pbmac1_pbkdf2` needs OpenSSL 3.4 or later. The same error comes without the FIPS provider for an archive of an old program, protected with RC2: the default provider does not have it either. Export it again."
-msgstr ""
+msgstr "`-pbmac1_pbkdf2` には OpenSSL 3.4 以降が必要です。FIPS プロバイダーがなくても、RC2 で保護された古いプログラムのアーカイブでは、同じエラーになります。デフォルトのプロバイダーにも RC2 はありません。もう一度エクスポートしてください。"
 
 #: docs/fips.md
 msgid "Two clauses that cannot both be met"
-msgstr ""
+msgstr "両方を満たすことができない 2 つの条項"
 
 #: docs/fips.md
 msgid "The profiles of KMIP 2.1 (section 3.1.2) make two suites of TLS 1.2 mandatory: `AES256-SHA256` and `AES128-SHA256`, in OpenSSL's names. In both the client sends the secret encrypted with RSA and PKCS #1 v1.5, which [NIST SP 800-131A](1) disallows after 2023."
-msgstr ""
+msgstr "KMIP 2.1 のプロファイル（3.1.2 節）は、TLS 1.2 の 2 つのスイートを必須としています。OpenSSL の名前では `AES256-SHA256` と `AES128-SHA256` です。どちらでも、クライアントは、シークレットを RSA と PKCS #1 v1.5 で暗号化して送ります。[NIST SP 800-131A](1) は、これを 2023 年より後は許可していません。"
 
 #: docs/fips.md
 msgid "Tried with OpenSSL: they work with the provider as `openssl fipsinstall` configures it, and **fail** with `openssl fipsinstall -pedantic`, which refuses what is not approved. A program cannot follow that clause and be strict with FIPS. TLS 1.3, or `ECDHE` with `AES-GCM` in TLS 1.2, works in both."
-msgstr ""
+msgstr "OpenSSL で試しました。`openssl fipsinstall` による普通の設定のプロバイダーでは動作し、承認されていないものを拒否する `openssl fipsinstall -pedantic` では**失敗します**。プログラムは、この条項に従いながら、FIPS に厳密であることはできません。TLS 1.3、または TLS 1.2 での `ECDHE` と `AES-GCM` は、どちらでも動作します。"
 
 #: docs/fips.md
 msgid "The clause is only for who offers TLS 1.2. A client set to TLS 1.3 and its two suites meets the profiles without them: [the KMIP client profiles](1)."
-msgstr ""
+msgstr "この条項の対象は、TLS 1.2 を提示する側だけです。TLS 1.3 とその 2 つのスイートに設定したクライアントは、これらのスイートなしでプロファイルを満たします: [KMIP のクライアントプロファイル](1)。"
 
 #: docs/fips.md
 msgid "The job `fips` of [`ci.yml`](1) compiles OpenSSL 3.5.9 with its FIPS provider, turns it on, and runs with it the tests of the Rust crates, of the C libraries and of the PKCS#11 module. It fails if the provider is not really on. The tests that need a refused algorithm say that they were not tried: among them the stores of policies and the central server from C, whose test gives its identity in a PKCS#12 archive without PBMAC1 (those of Rust are tried). It proves that the library works with that code; the provider compiled there is not a validated module. The bindings of the other languages are not tested with it."
-msgstr ""
+msgstr "[`ci.yml`](1) のジョブ `fips` は、OpenSSL 3.5.9 をその FIPS プロバイダーとともにコンパイルして有効にし、Rust のクレート、C ライブラリ、PKCS#11 モジュールのテストをそれで実行します。プロバイダーが実際に有効でなければ、失敗します。拒否されるアルゴリズムが必要なテストは、試していないことを示します。その中には、C からのポリシーのストアと中央サーバーがあります。そのテストが、PBMAC1 のない PKCS#12 アーカイブで識別情報を渡すためです（Rust のものは試しています）。これが示すのは、ライブラリがそのコードで動作することです。そこでコンパイルされるプロバイダーは、検証済みのモジュールではありません。ほかの言語のバインディングは、これではテストしていません。"
 
 #: docs/fips.md
 msgid "The archive of the PKCS#11 module for Linux x86-64 linked to the system's OpenSSL is tried before it is released ([`pkcs11-build.yml`](1)), in Debian 13, with a provider compiled the same way: through its functions, and by `pkcs11-tool`, SSH and Java. That for arm64 is tried without the provider."
-msgstr ""
+msgstr "システムの OpenSSL にリンクした、Linux x86-64 用の PKCS#11 モジュールのアーカイブは、リリースの前に（[`pkcs11-build.yml`](1)）、Debian 13 で、同じ方法でコンパイルしたプロバイダーを使って試します。関数を通して、また `pkcs11-tool`、SSH、Java で試します。arm64 用のものは、プロバイダーなしで試します。"
 
 #: docs/tls-recipes.md
 msgid "TLS settings for lists of algorithms"
-msgstr ""
+msgstr "アルゴリズムのリストのための TLS 設定"
 
 #: docs/tls-recipes.md
 msgid "Some buyers and auditors name a list of algorithms: CNSA 2.0 of the NSA, the *Agreed Cryptographic Mechanisms* of the European ECCG, TR-02102 of the BSI, the guides of ANSSI. This page gives, for each, the settings of the connection to the KMS, and a test connects with them."
-msgstr ""
+msgstr "調達や監査の担当者は、アルゴリズムのリストを指定することがあります。NSA の CNSA 2.0、欧州の ECCG の *Agreed Cryptographic Mechanisms*、BSI の TR-02102、ANSSI のガイドです。このページは、それぞれについて、KMS への接続の設定を示します。テストが、それらを使って接続しています。"
 
 #: docs/tls-recipes.md
 msgid "**None of these lists certifies a library, and a connection with these settings is not a certificate.** They say what TLS agrees on. The keys, the certificates, the KMS and the rest of the system are for whoever runs it. For FIPS 140 see [its page](1); for the keys in the KMS, the [policies for standards](2)."
-msgstr ""
+msgstr "**これらのリストは、どれもライブラリを認証するものではなく、これらの設定による接続は証明書ではありません。** 示しているのは、TLS で何に合意するかです。鍵、証明書、KMS、システムのほかの部分は、それを運用する人の責任です。FIPS 140 については[そのページ](1)を、KMS の鍵については[規格のためのポリシー](2)を参照してください。"
 
 #: docs/tls-recipes.md
 msgid "**They do not agree with each other.** CNSA 2.0 wants ML-KEM alone, and the three European ones want it together with a classical curve. No setting serves both, so the library has no preset."
-msgstr ""
+msgstr "**リストどうしは一致しません。** CNSA 2.0 は ML-KEM を単独で求め、欧州の 3 つは、従来の曲線と組み合わせることを求めます。両方を満たす設定はないので、ライブラリにプリセットはありません。"
 
 #: docs/tls-recipes.md
 msgid "The settings"
-msgstr ""
+msgstr "設定"
 
 #: docs/tls-recipes.md
 msgid "All with **TLS 1.3 as the oldest TLS**. The names of the five settings in each of the eight languages are in [one table](1)."
-msgstr ""
+msgstr "すべて、**最も古い TLS を TLS 1.3** にします。5 つの設定の、8 つの言語での名前は、[1 つの表](1)にあります。"
 
 #: docs/tls-recipes.md
 msgid "Signature algorithms, and certificates of both sides"
-msgstr ""
+msgstr "署名アルゴリズムと、両側の証明書"
 
 #: docs/tls-recipes.md
 msgid "CNSA 2.0"
-msgstr ""
+msgstr "CNSA 2.0"
 
 #: docs/tls-recipes.md
 msgid "ECCG ACM 3.0, what it recommends"
-msgstr ""
+msgstr "ECCG ACM 3.0 が推奨するもの"
 
 #: docs/tls-recipes.md
 msgid "BSI TR-02102-2, 2026-01"
-msgstr ""
+msgstr "BSI TR-02102-2、2026-01"
 
 #: docs/tls-recipes.md
 msgid "ANSSI"
-msgstr ""
+msgstr "ANSSI"
 
 #: docs/tls-recipes.md
 msgid "**Every group with `MLKEM` in its name, and `mldsa87`, need OpenSSL 3.5 or later**, and a KMS whose TLS has them. With an older OpenSSL, connecting is an error of the kind `Configuration`."
-msgstr ""
+msgstr "**名前に `MLKEM` を含むすべてのグループと、`mldsa87` には、OpenSSL 3.5 以降**と、TLS がそれらに対応する KMS が必要です。それより古い OpenSSL では、接続は種類 `Configuration` のエラーになります。"
 
 #: docs/tls-recipes.md
 msgid "**One for the three European ones**: the suite `TLS_AES_256_GCM_SHA384` and the group `SecP384r1MLKEM1024`."
-msgstr ""
+msgstr "**欧州の 3 つに共通のもの**: スイート `TLS_AES_256_GCM_SHA384` とグループ `SecP384r1MLKEM1024`。"
 
 #: docs/tls-recipes.md
 msgid "**Without OpenSSL 3.5**: the groups `secp384r1:secp521r1`. The three European ones still take them, BSI until the end of 2031, and none counts them as safe from a quantum computer. CNSA 2.0 has nothing for that case."
-msgstr ""
+msgstr "**OpenSSL 3.5 がない場合**: グループ `secp384r1:secp521r1`。欧州の 3 つはまだこれを受け入れ、BSI は 2031 年末までです。どれも、量子コンピューターに対して安全とはみなしていません。CNSA 2.0 には、この場合のためのものはありません。"
 
 #: docs/tls-recipes.md
 msgid "In Rust, for the three European ones:"
-msgstr ""
+msgstr "Rust での、欧州の 3 つのための設定:"
 
 #: docs/tls-recipes.md
 msgid "Without code"
-msgstr ""
+msgstr "コードなしで"
 
 #: docs/tls-recipes.md
 msgid "The programs around the library have these settings and `crl_file` too, from 1.5.0 on:"
-msgstr ""
+msgstr "ライブラリを使うプログラムにも、1.5.0 以降、これらの設定と `crl_file` があります。"
 
 #: docs/tls-recipes.md
 msgid "How they are written"
-msgstr ""
+msgstr "書き方"
 
 #: docs/tls-recipes.md
 msgid "[Command line](1), [PKCS#11 module](2)"
-msgstr ""
+msgstr "[コマンドライン](1)、[PKCS#11 モジュール](2)"
 
 #: docs/tls-recipes.md
 msgid "`minimum-tls-version`, `cipher-suites`, `cipher-list`, `groups`, `signature-algorithms`, `crl-file` in the configuration file; flags and variables of the command line too"
-msgstr ""
+msgstr "設定ファイルの `minimum-tls-version`、`cipher-suites`、`cipher-list`、`groups`、`signature-algorithms`、`crl-file`。コマンドラインではフラグと変数も"
 
 #: docs/tls-recipes.md
 msgid "[Probe](1)"
-msgstr ""
+msgstr "[プローブ](1)"
 
 #: docs/tls-recipes.md
 msgid "`--minimum-tls-version` and the rest, as the command line"
-msgstr ""
+msgstr "`--minimum-tls-version` など、コマンドラインと同じ"
 
 #: docs/tls-recipes.md
 msgid "`minimumTlsVersion`, `cipherSuites`, `cipherList`, `groups`, `signatureAlgorithms`; the lists themselves in `crl`, or in `ca.crl` of the Secret"
-msgstr ""
+msgstr "`minimumTlsVersion`、`cipherSuites`、`cipherList`、`groups`、`signatureAlgorithms`。リストそのものは `crl`、または Secret の `ca.crl` に"
 
 #: docs/tls-recipes.md
 msgid "`kmipkit.minimum-tls-version` and the rest, as the command line"
-msgstr ""
+msgstr "`kmipkit.minimum-tls-version` など、コマンドラインと同じ"
 
 #: docs/tls-recipes.md
 msgid "For the three European lists, in the configuration file of the command line:"
-msgstr ""
+msgstr "コマンドラインの設定ファイルでの、欧州の 3 つのリストのための設定:"
 
 #: docs/tls-recipes.md
 msgid "`kmipkit config check` then says what TLS agreed on."
-msgstr ""
+msgstr "その後、`kmipkit config check` が、TLS で何に合意したかを示します。"
 
 #: docs/tls-recipes.md
 msgid "Why these"
-msgstr ""
+msgstr "これらを選んだ理由"
 
 #: docs/tls-recipes.md
 msgid "**CNSA 2.0.** The NSA's own [profile for TLS](1), still a draft: TLS 1.3, that one suite, that one group, ML-DSA-87."
-msgstr ""
+msgstr "**CNSA 2.0。** NSA 自身の [TLS のプロファイル](1)で、まだドラフトです。TLS 1.3、その 1 つのスイート、その 1 つのグループ、ML-DSA-87。"
 
 #: docs/tls-recipes.md
 msgid "**ACM 3.0**, section 6.1. The suite and the three groups are its \"recommended\" ones. It also agrees to `TLS_AES_128_GCM_SHA256`, `TLS_AES_128_CCM_SHA256`, and to classical curves alone. ChaCha20 is not in its list for TLS. ML-KEM alone is excluded (note 62), and ML-DSA alone is advised against (note 52), so the certificates are classical."
-msgstr ""
+msgstr "**ACM 3.0**、6.1 節。このスイートと 3 つのグループは、その「推奨」のものです。`TLS_AES_128_GCM_SHA256`、`TLS_AES_128_CCM_SHA256`、単独の従来の曲線にも同意しています。ChaCha20 は、TLS のためのリストにありません。単独の ML-KEM は除外され（注 62）、単独の ML-DSA は推奨されていないので（注 52）、証明書は従来のものになります。"
 
 #: docs/tls-recipes.md
 msgid "**BSI.** The edition 2026-01 recommends the two suites and the classical curves, and **does not recommend a hybrid yet**: it says it will recommend `SecP384r1MLKEM1024` and `SecP256r1MLKEM768` when their RFC exists. [RFC 10024](1) is of August 2026, later than the edition. The curves of 256 bits are left out because the BSI's [page of the guideline](2) now advises at least 384 bits. The next edition is due in early 2027."
-msgstr ""
+msgstr "**BSI。** 2026-01 版は、2 つのスイートと従来の曲線を推奨し、**ハイブリッドはまだ推奨していません**。RFC ができれば、`SecP384r1MLKEM1024` と `SecP256r1MLKEM768` を推奨すると述べています。[RFC 10024](1) は、その版より後の 2026 年 8 月のものです。256 ビットの曲線を除いたのは、BSI の[ガイドラインのページ](2)が、現在は 384 ビット以上を勧めているためです。次の版は、2027 年の初めに予定されています。"
 
 #: docs/tls-recipes.md
 msgid "**ANSSI.** No document of theirs that was read names the groups. The note on TLS 1.3 asks for hybrids, and the guide of mechanisms refuses ML-KEM and ML-DSA alone and prefers ML-KEM-768 to 512. The guide of TLS prefers the curves P-256, P-384 and P-521, and takes `x25519` and ChaCha20-Poly1305 too."
-msgstr ""
+msgstr "**ANSSI。** 参照した文書に、グループを名前で挙げているものはありません。TLS 1.3 についての文書はハイブリッドを求め、メカニズムのガイドは、単独の ML-KEM と ML-DSA を認めず、512 より ML-KEM-768 を優先しています。TLS のガイドは、曲線 P-256、P-384、P-521 を優先し、`x25519` と ChaCha20-Poly1305 も認めています。"
 
 #: docs/tls-recipes.md
 msgid "TLS 1.2 is in none of the rows. ACM 3.0 and the BSI accept it until the end of 2031, and ACM only with *Extended Master Secret*, which OpenSSL offers and the library cannot require."
-msgstr ""
+msgstr "TLS 1.2 は、どの行にもありません。ACM 3.0 と BSI は 2031 年末まで認めていますが、ACM は *Extended Master Secret* を使う場合に限ります。OpenSSL はそれを提示しますが、ライブラリが必須にすることはできません。"
 
 #: docs/tls-recipes.md
 msgid "The signature algorithms are those that the KMS may sign the handshake with, and those that your client signs with if it has a certificate. So a KMS whose certificate has a key of another kind is refused: with the settings of CNSA 2.0, one with an ECDSA certificate, and a test shows it. **Without this setting it would be accepted**, because the client offers all those of its OpenSSL."
-msgstr ""
+msgstr "署名アルゴリズムは、KMS がハンドシェイクの署名に使ってよいものと、証明書のあるクライアントが署名に使うものです。そのため、別の種類の鍵の証明書を持つ KMS は拒否されます。CNSA 2.0 の設定では、ECDSA の証明書を持つものが拒否され、テストがそれを示しています。**この設定がなければ受け入れられます**。クライアントは、使用中の OpenSSL のすべてのものを提示するためです。"
 
 #: docs/tls-recipes.md
 msgid "TLS announces the list for the certificates too, so the whole chain has to be signed with it. If your authority signs with another algorithm, add its name."
-msgstr ""
+msgstr "TLS は、このリストを証明書についても知らせるので、チェーン全体がその中のもので署名されていなければなりません。認証局が別のアルゴリズムで署名している場合は、その名前を追加してください。"
 
 #: docs/tls-recipes.md
 msgid "**Trust only the authority of the KMS** (`ca_file`): it decides what is in the chain."
-msgstr ""
+msgstr "**KMS の認証局だけを信頼してください**（`ca_file`）: チェーンに何が含まれるかは、認証局が決めます。"
 
 #: docs/tls-recipes.md
 msgid "The setting is from 1.5.0 on ([decision 0076](1))."
-msgstr ""
+msgstr "この設定は 1.5.0 以降のものです（[決定記録 0076](1)）。"
 
 #: docs/tls-recipes.md
 msgid "The CNSA profile asks the client to check whether a certificate was revoked. By default the library does not look. With the setting `crl_file` (from 1.5.0 on; [its names](1)) it looks in the lists (CRL) of a file, and with `crl_pem` in those the program has in memory, for the certificate of the KMS and for each one of its chain."
-msgstr ""
+msgstr "CNSA のプロファイルは、証明書が失効しているかどうかの確認をクライアントに求めています。デフォルトでは、ライブラリは確認しません。設定 `crl_file`（1.5.0 以降、[その名前](1)）を使うと、ファイルにあるリスト（CRL）で、`crl_pem` を使うと、プログラムがメモリに持つリストで、KMS の証明書とそのチェーンの各証明書を確認します。"
 
 #: docs/tls-recipes.md
 msgid "**What the file has**: the list of every authority of the chain, the root's included, in PEM, one after another. With one authority it is one list. Authorities usually publish them in DER:"
-msgstr ""
+msgstr "**ファイルに入れるもの**: ルートのものも含めた、チェーンのすべての認証局のリスト。PEM で、順に並べます。認証局が 1 つなら、リストも 1 つです。認証局は、普通、DER で公開しています。"
 
 #: docs/tls-recipes.md
 msgid "A file or a text with no list, or with something in PEM that is not one, is refused."
-msgstr ""
+msgstr "リストのないファイルまたはテキストや、PEM でリスト以外のものを含むものは、拒否されます。"
 
 #: docs/tls-recipes.md
 msgid "**What does not connect**: a certificate that is in a list, and one that cannot be checked because the list of an authority is missing, its *Next Update* has passed, or somebody else signed it. The error says which."
-msgstr ""
+msgstr "**接続できないもの**: リストにある証明書と、確認できない証明書です。後者は、認証局のリストがない、*Next Update* が過ぎている、または別の者が署名している場合です。どれであるかは、エラーが示します。"
 
 #: docs/tls-recipes.md
 msgid "**The library never downloads it.** A task of the system does. Write another file and rename it over the first, so that no connection reads half of one:"
-msgstr ""
+msgstr "**ライブラリが、これをダウンロードすることは決してありません。** システムのタスクが行います。書きかけのファイルを接続が読み取ることのないように、別のファイルに書いてから、名前を変更して元のファイルを置き換えてください。"
 
 #: docs/tls-recipes.md
 msgid "**The file is read again for each connection that is opened**, with the other files of TLS, so nothing has to be restarted. A connection that is already open is not checked again: to stop using a KMS at once, close the client or the pool."
-msgstr ""
+msgstr "**ファイルは、接続を開くたびに**、TLS のほかのファイルとともに**読み直される**ので、何も再起動する必要はありません。すでに開いている接続は、もう一度確認されることはありません。ある KMS の使用をすぐにやめるには、クライアントまたはプールを閉じてください。"
 
 #: docs/tls-recipes.md
 msgid "**Lists in memory do not change.** They are those of the client, or of the pool, while it lives. For new ones, make another client. With both settings, the lists of both count."
-msgstr ""
+msgstr "**メモリの中のリストは変わりません。** クライアントまたはプールが存続する間、同じものです。新しいリストを使うには、別のクライアントを作ってください。両方の設定を使うと、両方のリストが有効です。"
 
 #: docs/tls-recipes.md
 msgid "**Watch the date.** When a list ends and there is no other, no new connection opens. `openssl crl -in ca.crl -noout -nextupdate` says when."
-msgstr ""
+msgstr "**日付に注意してください。** リストの期限が切れ、別のものがなければ、新しい接続は開けません。いつ切れるかは、`openssl crl -in ca.crl -noout -nextupdate` でわかります。"
 
 #: docs/tls-recipes.md
 msgid "OCSP is not used, stapled or not ([decision 0077](1))."
-msgstr ""
+msgstr "OCSP は、ステープリングの有無にかかわらず使いません（[決定記録 0077](1)）。"
 
 #: docs/tls-recipes.md
 msgid "Its names in each language"
-msgstr ""
+msgstr "各言語での名前"
 
 #: docs/tls-recipes.md
 msgid "Rust, C, C++, Python"
-msgstr ""
+msgstr "Rust、C、C++、Python"
 
 #: docs/tls-recipes.md
 msgid "Java, Node.js"
-msgstr ""
+msgstr "Java、Node.js"
 
 #: docs/tls-recipes.md
 msgid "Which setting is wrong"
-msgstr ""
+msgstr "どの設定が間違っているか"
 
 #: docs/tls-recipes.md
 msgid "A certificate that cannot be read or a wrong passphrase fails when connecting. To know it before, for example when your program starts or reads its configuration, there is a function that checks the settings of TLS and connects to nothing (from 1.5.0 on):"
-msgstr ""
+msgstr "読み取れない証明書や間違ったパスフレーズは、接続するときに失敗します。プログラムの起動時や設定の読み取り時など、その前に知るには、TLS の設定を検査し、何にも接続しない関数を使います（1.5.0 以降）。"
 
 #: docs/tls-recipes.md
 msgid "It reads the files and gives everything to OpenSSL, as a connection does before it opens. Nothing is sent to the KMS and no name is looked up."
-msgstr ""
+msgstr "ファイルを読み取り、接続を開く前と同じように、すべてを OpenSSL に渡します。KMS には何も送信せず、名前も解決しません。"
 
 #: docs/tls-recipes.md
 msgid "**With a private key in an HSM**, which OpenSSL reads with a provider of its own, checking does what connecting does: it may load the module of the HSM and log in to the token."
-msgstr ""
+msgstr "OpenSSL が専用のプロバイダーで読み取る、**HSM の中の秘密鍵の場合**、検査は、接続と同じことを行います。HSM のモジュールを読み込み、トークンにログインすることがあります。"
 
 #: docs/tls-recipes.md
 msgid "What only the KMS can tell is not checked: whether its certificate is of your authorities or is revoked, and whether it accepts yours."
-msgstr ""
+msgstr "KMS にしかわからないことは、検査しません。その証明書が信頼する認証局のものか、失効しているか、KMS がこちらの証明書を受け入れるかどうかです。"
 
 #: docs/tls-recipes.md
 msgid "The error is of the kind *configuration*. Its message says what is wrong, never with a secret in it, and its value `setting` says which setting it is, for a program: the name of the field in C, the same word in the eight languages. In Rust it is in `transport::Error::Setting`; in C in `kmip_error_values`; in the others, in the values of the error. Connecting fails with the same error."
-msgstr ""
+msgstr "エラーの種類は *configuration* です。メッセージは何が間違っているかを示し、シークレットを含むことは決してありません。値 `setting` が、どの設定かをプログラムのために示します。C でのフィールドの名前で、8 つの言語で同じ語です。Rust では `transport::Error::Setting`、C では `kmip_error_values`、ほかの言語ではエラーの値にあります。接続も、同じエラーで失敗します。"
 
 #: docs/tls-recipes.md
 msgid "What may be wrong"
-msgstr ""
+msgstr "考えられる誤り"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read, or has no certificate in PEM"
-msgstr ""
+msgstr "ファイルを読み取れない、または PEM の証明書がない"
 
 #: docs/tls-recipes.md
 msgid "There is no certificate in PEM"
-msgstr ""
+msgstr "PEM の証明書がない"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read, or has no certificate in PEM, or OpenSSL refuses it"
-msgstr ""
+msgstr "ファイルを読み取れない、PEM の証明書がない、または OpenSSL が拒否する"
 
 #: docs/tls-recipes.md
 msgid "The same, of the text"
-msgstr ""
+msgstr "テキストについて同じ"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read or is not a private key in PEM, or the key is of another certificate"
-msgstr ""
+msgstr "ファイルを読み取れない、PEM の秘密鍵でない、または鍵が別の証明書のもの"
 
 #: docs/tls-recipes.md
 msgid "The key is encrypted, and the passphrase is missing or wrong"
-msgstr ""
+msgstr "鍵が暗号化されていて、パスフレーズがない、または間違っている"
 
 #: docs/tls-recipes.md
 msgid "It is not a PKCS#12 archive, or has no private key, or not that of its certificate"
-msgstr ""
+msgstr "PKCS#12 アーカイブでない、秘密鍵がない、または秘密鍵がその証明書のものでない"
 
 #: docs/tls-recipes.md
 msgid "The password does not open the archive. In Java it is given with the archive, in `pkcs12`"
-msgstr ""
+msgstr "パスワードでアーカイブを開けない。Java では、アーカイブとともに `pkcs12` で渡す"
 
 #: docs/tls-recipes.md
 msgid "It is empty, or not a name a certificate can have"
-msgstr ""
+msgstr "空である、または証明書にありえない名前"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL has none of those cipher suites. One it does not know beside others that it does is passed over, as OpenSSL's format has it"
-msgstr ""
+msgstr "OpenSSL に、それらの暗号スイートが 1 つもない。知っているものと並べた知らないものは、OpenSSL の形式のとおり無視される"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL does not have one of them, misspelt or of an algorithm that its FIPS provider lacks: the message says which"
-msgstr ""
+msgstr "OpenSSL に、そのうちの 1 つがない。綴りの誤り、または FIPS プロバイダーにないアルゴリズムのもの: どれかはメッセージが示す"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL does not have one of the groups"
-msgstr ""
+msgstr "OpenSSL に、グループのうちの 1 つがない"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL does not have one of them: the message says which"
-msgstr ""
+msgstr "OpenSSL に、そのうちの 1 つがない: どれかはメッセージが示す"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL refuses that version"
-msgstr ""
+msgstr "OpenSSL が、そのバージョンを拒否する"
 
 #: docs/tls-recipes.md
 msgid "It is older than the minimum"
-msgstr ""
+msgstr "最低のバージョンより古い"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read, has no revocation list, or has something else in PEM"
-msgstr ""
+msgstr "ファイルを読み取れない、失効リストがない、または PEM でほかのものを含む"
 
 #: docs/tls-recipes.md
 msgid "It is zero (the languages that refuse a zero say it with an error of their own)"
-msgstr ""
+msgstr "ゼロである（ゼロを拒否する言語では、独自のエラーで示す）"
 
 #: docs/tls-recipes.md
 msgid "What to show"
-msgstr ""
+msgstr "示すべきもの"
 
 #: docs/tls-recipes.md
 msgid "After connecting, the TLS details of the client give the version, the suite and the group: write them in your program's log. They do not give the signature. With one name in the list, a connection means that one; else `openssl s_client -connect kms.example.com:5696` shows it."
-msgstr ""
+msgstr "接続した後、クライアントの TLS の詳細が、バージョン、スイート、グループを示します。プログラムのログに書いてください。署名は示しません。リストの名前が 1 つなら、接続できたことは、それが使われたことを意味します。そうでなければ、`openssl s_client -connect kms.example.com:5696` が示します。"
 
 #: docs/tls-recipes.md
 msgid "What the settings do not cover"
-msgstr ""
+msgstr "設定の対象でないもの"
 
 #: docs/tls-recipes.md
 msgid "**Whether a certificate was revoked**, unless you give [the lists](1). The CNSA profile asks for it."
-msgstr ""
+msgstr "**証明書が失効しているかどうか**。ただし、[リスト](1)を渡した場合を除きます。CNSA のプロファイルは、これを求めています。"
 
 #: docs/tls-recipes.md
 msgid "**The KMS.** It has to have the suite and the group. No real server was tried with these settings."
-msgstr ""
+msgstr "**KMS。** このスイートとグループに対応していなければなりません。これらの設定で試した実際のサーバーはありません。"
 
 #: docs/tls-recipes.md
 msgid "**The key lengths of the certificates**: ACM 3.0 and the BSI take RSA only from 3000 bits."
-msgstr ""
+msgstr "**証明書の鍵の長さ**: ACM 3.0 と BSI は、RSA を 3000 ビット以上に限って認めています。"
 
 #: docs/tls-recipes.md
 msgid "What was read"
-msgstr ""
+msgstr "参照したもの"
 
 #: docs/tls-recipes.md
 msgid "On 2026-12-26, in the publisher's own text:"
-msgstr ""
+msgstr "2026-12-26 に、発行者自身の文書を参照しました。"
 
 #: docs/tls-recipes.md
 msgid "Document"
-msgstr ""
+msgstr "文書"
 
 #: docs/tls-recipes.md
 msgid "Edition"
-msgstr ""
+msgstr "版"
 
 #: docs/tls-recipes.md
 msgid "[CNSA 2.0 profile for TLS](1), Internet-Draft by the NSA"
-msgstr ""
+msgstr "[CNSA 2.0 の TLS プロファイル](1)、NSA による Internet-Draft"
 
 #: docs/tls-recipes.md
 msgid "07, 6 December 2026"
-msgstr ""
+msgstr "07、2026 年 12 月 6 日"
 
 #: docs/tls-recipes.md
 msgid "[ECCG Agreed Cryptographic Mechanisms](1)"
-msgstr ""
+msgstr "[ECCG Agreed Cryptographic Mechanisms](1)"
 
 #: docs/tls-recipes.md
 msgid "3.0, 3 December 2026"
-msgstr ""
+msgstr "3.0、2026 年 12 月 3 日"
 
 #: docs/tls-recipes.md
 msgid "[BSI TR-02102-2](1), on TLS"
-msgstr ""
+msgstr "[BSI TR-02102-2](1)、TLS について"
 
 #: docs/tls-recipes.md
 msgid "ANSSI, [*Transition post-quantique de TLS 1.3*](1) (FT-115)"
-msgstr ""
+msgstr "ANSSI、[*Transition post-quantique de TLS 1.3*](1)（FT-115）"
 
 #: docs/tls-recipes.md
 msgid "1.0, 2 February 2026"
-msgstr ""
+msgstr "1.0、2026 年 2 月 2 日"
 
 #: docs/tls-recipes.md
 msgid "ANSSI, [guide of cryptographic mechanisms](1) (PG-083)"
-msgstr ""
+msgstr "ANSSI、[暗号メカニズムのガイド](1)（PG-083）"
 
 #: docs/tls-recipes.md
 msgid "3.00, 20 March 2026"
-msgstr ""
+msgstr "3.00、2026 年 3 月 20 日"
 
 #: docs/tls-recipes.md
 msgid "ANSSI, [guide of TLS](1) (NT-35)"
-msgstr ""
+msgstr "ANSSI、[TLS のガイド](1)（NT-35）"
 
 #: docs/tls-recipes.md
 msgid "1.2, 26 March 2020"
-msgstr ""
+msgstr "1.2、2020 年 3 月 26 日"
 
 #: docs/tls-recipes.md
 msgid "**Not read**: the NSA's FAQ on CNSA 2.0, whose site refuses automated reading ([what that leaves open](1)); part 1 of TR-02102; ANSSI's statement on elliptic curves of December 2026, whose page came empty."
-msgstr ""
+msgstr "**参照していないもの**: サイトが自動の読み取りを拒否する、CNSA 2.0 についての NSA の FAQ（[それによって未確定のこと](1)）。TR-02102 の第 1 部。ページが空だった、2026 年 12 月の ANSSI の楕円曲線についての声明。"
 
 #: docs/tls-recipes.md
 msgid "[`crates/kmipkit/tests/tls_recipes.rs`](1) connects with each row to a server of the tests, which asks for a client certificate, and reads the version, the suite and the group agreed on. The server takes one signature algorithm and no other, so a connection means both sides signed with it. A server that has only classical groups must be refused by the rows that have none, and one with a certificate of another algorithm by all. The tests that need ML-KEM or ML-DSA say that they were not tried where OpenSSL is older than 3.5. The revocation lists are tried in [`tls.rs`](2), with a chain of three."
-msgstr ""
+msgstr "[`crates/kmipkit/tests/tls_recipes.rs`](1) は、各行の設定で、クライアント証明書を求めるテスト用のサーバーに接続し、合意したバージョン、スイート、グループを読み取ります。サーバーは 1 つの署名アルゴリズムしか受け付けないので、接続できたことは、両側がそれで署名したことを意味します。従来のグループしかないサーバーは、それを含まない行に拒否されなければならず、別のアルゴリズムの証明書を持つサーバーは、すべての行に拒否されなければなりません。ML-KEM または ML-DSA が必要なテストは、OpenSSL が 3.5 より古ければ、試していないことを示します。失効リストは、[`tls.rs`](2) で、3 つの証明書のチェーンを使って試しています。"
 
 #: docs/tls-recipes.md
 msgid "Run on 2026-12-26 on Linux with OpenSSL 3.5.5, and again with a FIPS provider compiled from the source of OpenSSL 3.6.3, which is not a validated module. The day after, both ways too with OpenSSL 4.0.4, which the [packages have inside](1) from 1.5.1 on. The tests are of the Rust library; the other seven languages use it through its C interface, with the same settings."
-msgstr ""
+msgstr "2026-12-26 に、Linux の OpenSSL 3.5.5 で実行し、OpenSSL 3.6.3 のソースからコンパイルした FIPS プロバイダーでも実行しました。後者は検証済みのモジュールではありません。翌日、1.5.1 以降の[パッケージが内蔵する](1) OpenSSL 4.0.4 でも、両方の方法で実行しました。テストは Rust のライブラリのもので、ほかの 7 つの言語は、同じ設定で、C のインターフェイスを通してそれを使います。"
 
 #: SECURITY.md
 msgid "Security policy"
-msgstr ""
+msgstr "セキュリティポリシー"
 
 #: SECURITY.md
 msgid "KMIPKit carries cryptographic keys and credentials between an application and a key management server. A defect in it can expose them."
-msgstr ""
+msgstr "KMIPKit は、アプリケーションと鍵管理サーバーの間で、暗号の鍵と認証情報を運びます。その欠陥により、それらが漏えいする可能性があります。"
 
 #: SECURITY.md
 msgid "Reporting a vulnerability"
-msgstr ""
+msgstr "脆弱性の報告"
 
 #: SECURITY.md
 msgid "**Do not open a public issue.** Report it privately with GitHub's [private vulnerability reporting](1): on the repository's page, *Security*, then *Report a vulnerability*."
-msgstr ""
+msgstr "**公開の issue を作成しないでください。** GitHub の[非公開の脆弱性報告](1)で、非公開で報告してください。リポジトリのページの *Security*、続いて *Report a vulnerability* です。"
 
 #: SECURITY.md
 msgid "Say what you found, how to reproduce it (a message, a program, the input a fuzzer found), which release or commit you used, and what you think an attacker gains."
-msgstr ""
+msgstr "見つけたこと、再現の方法（メッセージ、プログラム、ファザーが見つけた入力）、使っていたリリースまたはコミット、攻撃者が何を得られると考えるかを書いてください。"
 
 #: SECURITY.md
 msgid "What to expect"
-msgstr ""
+msgstr "報告の後"
 
 #: SECURITY.md
 msgid "The project has one maintainer and makes no promise of response times. The maintainer will acknowledge the report, keep you informed of what is done with it, and credit you in the fix unless you prefer otherwise."
-msgstr ""
+msgstr "このプロジェクトの保守担当者は 1 人で、応答時間は約束できません。担当者は、報告を受け取ったことを伝え、対応の状況を知らせ、希望しない場合を除いて、修正に報告者の名前を記載します。"
 
 #: SECURITY.md
 msgid "There is no bug bounty and no fixed disclosure timetable."
-msgstr ""
+msgstr "報奨金の制度も、公開までの決まった期間もありません。"
 
 #: SECURITY.md
 msgid "Supported versions"
-msgstr ""
+msgstr "サポート対象のバージョン"
 
 #: SECURITY.md
 msgid "Supported"
-msgstr ""
+msgstr "サポート対象"
 
 #: SECURITY.md
 msgid "Each of the seven (Rust, C, Java, C#, C++, Python, Go)"
-msgstr ""
+msgstr "7 つのそれぞれ（Rust、C、Java、C#、C++、Python、Go）"
 
 #: SECURITY.md
 msgid "Its latest release: 1.5.1"
-msgstr ""
+msgstr "最新のリリース: 1.5.1"
 
 #: SECURITY.md
 msgid "Node.js (`kmipkit` and `kmipkit-agility` of npm)"
-msgstr ""
+msgstr "Node.js（npm の `kmipkit` と `kmipkit-agility`）"
 
 #: SECURITY.md
 msgid "Crypto-agility (`kmipkit-agility`, in every language)"
-msgstr ""
+msgstr "クリプトアジリティ（すべての言語の `kmipkit-agility`）"
 
 #: SECURITY.md
 msgid "The profile probe (`kmipkit-probe`)"
-msgstr ""
+msgstr "プロファイルのプローブ（`kmipkit-probe`）"
 
 #: SECURITY.md
 msgid "The command line (`kmipkit-cli`), the Spring Boot starter and `KmipKit.AspNetCore`"
-msgstr ""
+msgstr "コマンドライン（`kmipkit-cli`）、Spring Boot スターター、`KmipKit.AspNetCore`"
 
 #: SECURITY.md
 msgid "The plugins of the editors"
-msgstr ""
+msgstr "エディターのプラグイン"
 
 #: SECURITY.md
 msgid "Their latest release: 1.5.0"
-msgstr ""
+msgstr "最新のリリース: 1.5.0"
 
 #: SECURITY.md
 msgid "The Terraform provider"
-msgstr ""
+msgstr "Terraform プロバイダー"
 
 #: SECURITY.md
 msgid "The image for Kubernetes"
-msgstr ""
+msgstr "Kubernetes 用のイメージ"
 
 #: SECURITY.md
 msgid "The PKCS#11 module"
-msgstr ""
+msgstr "PKCS#11 モジュール"
 
 #: SECURITY.md
 msgid "Earlier releases, every 0.x among them, get no fixes: upgrade to the latest."
-msgstr ""
+msgstr "それより前のリリースは、すべての 0.x も含めて、修正されません。最新のものにアップグレードしてください。"
 
 #: SECURITY.md
 msgid "The latest release of each package gets security fixes, as a PATCH released as soon as it is ready, from `main` or from a `hotfix/` branch cut from the release's tag ([what is supported](1), [branching](2)). The fix of a reported vulnerability is prepared in private, in the temporary private fork of its draft security advisory, not in a public pull request, until its release is out."
-msgstr ""
+msgstr "各パッケージの最新のリリースには、セキュリティの修正が提供されます。準備ができ次第、PATCH として、`main` から、またはリリースのタグから分けた `hotfix/` ブランチからリリースします（[サポートの対象](1)、[ブランチ](2)）。報告された脆弱性の修正は、リリースされるまで、公開のプルリクエストではなく、セキュリティアドバイザリーの下書きに付属する一時的な非公開フォークで準備します。"
 
 #: SECURITY.md
 msgid "Scope"
-msgstr ""
+msgstr "対象範囲"
 
 #: SECURITY.md
 msgid "In scope, in the code of this repository and in the files a release ships:"
-msgstr ""
+msgstr "このリポジトリのコードと、リリースに含まれるファイルについて、対象となるもの:"
 
 #: SECURITY.md
 msgid "anything a KMIP server, or anyone on the network, can send that makes the library crash, hang, read or write memory it should not, or misreport what the server answered;"
-msgstr ""
+msgstr "KMIP サーバー、またはネットワーク上の誰かが送ることのできるもので、ライブラリをクラッシュまたは停止させるもの、読み書きするべきでないメモリを読み書きさせるもの、サーバーの応答を誤って報告させるもの。"
 
 #: SECURITY.md
 msgid "a secret (key material, a password, plaintext) shown in a trace, a preview, a line of the library's logs, an error message or `Debug` output, or left in memory where [docs/secrets.md](1) says it is erased;"
-msgstr ""
+msgstr "トレース、プレビュー、ライブラリのログの行、エラーメッセージ、`Debug` の出力に現れるシークレット（鍵マテリアル、パスワード、平文）、または、[docs/secrets.md](1) が消去されると述べているところでメモリに残るシークレット。"
 
 #: SECURITY.md
 msgid "a TLS connection accepted that should have been refused: a certificate or a host name not verified, a protocol older than TLS 1.2;"
-msgstr ""
+msgstr "拒否されるべきだったのに受け入れられた TLS 接続: 検証されなかった証明書またはホスト名、TLS 1.2 より古いプロトコル。"
 
 #: SECURITY.md
 msgid "a request sent twice that the library says it does not repeat;"
-msgstr ""
+msgstr "繰り返さないとライブラリが述べているのに、2 回送信されたリクエスト。"
 
 #: SECURITY.md
 msgid "memory errors in the C ABI or in a binding, for a caller that keeps the rules of the header;"
-msgstr ""
+msgstr "ヘッダーの規則を守っている呼び出し元に起こる、C ABI またはバインディングのメモリエラー。"
 
 #: SECURITY.md
 msgid "anything in the build, the generated code or the workflows that would let someone else change what is built;"
-msgstr ""
+msgstr "ビルド、生成されたコード、ワークフローの中の、ビルドされるものを他者が変更できるようにするもの。"
 
 #: SECURITY.md
 msgid "a known vulnerability of OpenSSL in a file a release ships with OpenSSL built in: the macOS and Windows archives of the C libraries, of the probe and of the command line; the Python wheels, the jars, the NuGet and the npm packages; the Terraform provider, the PKCS#11 module and the image for Kubernetes. There the OpenSSL is the project's to update, with a new release of each package that carries it ([OpenSSL in the prebuilt libraries](1), [what is supported](2))."
-msgstr ""
+msgstr "OpenSSL を内蔵してリリースに含まれるファイルの、OpenSSL の既知の脆弱性: C ライブラリ、プローブ、コマンドラインの macOS と Windows 用のアーカイブ。Python の wheel、jar、NuGet と npm のパッケージ。Terraform プロバイダー、PKCS#11 モジュール、Kubernetes 用のイメージ。これらの OpenSSL を更新するのはプロジェクトの役割で、それを含む各パッケージを新しくリリースします（[ビルド済みライブラリの OpenSSL](1)、[サポートの対象](2)）。"
 
 #: SECURITY.md
 msgid "Not vulnerabilities of this project, though worth knowing:"
-msgstr ""
+msgstr "このプロジェクトの脆弱性ではないものの、知っておくべきもの:"
 
 #: SECURITY.md
 msgid "what a particular KMIP server does wrong: report it to its vendor (the differences this project has found are in [docs/interop/](1));"
-msgstr ""
+msgstr "特定の KMIP サーバーの誤り: そのベンダーに報告してください（このプロジェクトが見つけた違いは [docs/interop/](1) にあります）。"
 
 #: SECURITY.md
 msgid "vulnerabilities in OpenSSL where the library uses the system's: built from source, and the Linux archives of the C libraries, of the probe and of the command line. The system's updates fix them;"
-msgstr ""
+msgstr "ライブラリがシステムの OpenSSL を使う場合の、OpenSSL の脆弱性: ソースからビルドしたもの、および C ライブラリ、プローブ、コマンドラインの Linux 用のアーカイブ。システムの更新で修正されます。"
 
 #: SECURITY.md
 msgid "the effects of options that say what they do: `insecure_skip_verification`, `insecure_accept_anyone`;"
-msgstr ""
+msgstr "名前のとおりの動作をするオプションの影響: `insecure_skip_verification`、`insecure_accept_anyone`。"
 
 #: SECURITY.md
 msgid "the limits already listed under \"What is not erased\" in [docs/secrets.md](1);"
-msgstr ""
+msgstr "[docs/secrets.md](1) の「消去されないもの」に、すでに挙げられている制限。"
 
 #: SECURITY.md
 msgid "the fake server of the tests (`kmipkit-test-server`), which is not meant to face a network."
-msgstr ""
+msgstr "ネットワークに公開することを想定していない、テスト用の偽のサーバー（`kmipkit-test-server`）。"
 
 #: SECURITY.md
 msgid "More information"
-msgstr ""
+msgstr "詳しい情報"
 
 #: SECURITY.md
 msgid "The threat model, what is parsed from the network and how it is fuzzed, where `unsafe` code is, and the checks that run on every change are in [docs/evaluating/security.md](1)."
-msgstr ""
+msgstr "脅威モデル、ネットワークから解析するものとそのファジング、`unsafe` コードの場所、すべての変更に対して実行される検査は、[docs/evaluating/security.md](1) にあります。"
 
 #: docs/versioning.md
 msgid "Handling KMIP versions"
-msgstr ""
+msgstr "KMIP バージョンの扱い"
 
 #: docs/versioning.md
 msgid "KMIPKit supports KMIP **2.0**, **2.1** and **3.0** in one code base, and a program written against it works with a server of any of the three. The first part of this page is what a program sees; the second, from [The model](1) on, is how the library is built and the rules for whoever changes it. It is the same in every language; the code is Rust."
-msgstr ""
+msgstr "KMIPKit は、1 つのコードベースで KMIP **2.0**、**2.1**、**3.0** に対応し、それを使って書いたプログラムは、3 つのどのサーバーとも動作します。このページの前半は、プログラムから見えることです。後半の[モデル](1)以降は、ライブラリの作りと、それを変更する人のための規則です。どの言語でも同じで、コードは Rust です。"
 
 #: docs/versioning.md
 msgid "KMIP 1.x is not supported. KMIP 3.0 is still a draft at OASIS, and what the library has of it follows the draft."
-msgstr ""
+msgstr "KMIP 1.x には対応していません。KMIP 3.0 は、まだ OASIS のドラフトで、ライブラリにあるものはそのドラフトに従っています。"
 
 #: docs/versioning.md
 msgid "Which version a connection speaks"
-msgstr ""
+msgstr "接続が使うバージョン"
 
 #: docs/versioning.md
 msgid "One connection speaks one version, from its first message to its last."
-msgstr ""
+msgstr "1 つの接続は、最初のメッセージから最後のメッセージまで、1 つのバージョンを使います。"
 
 #: docs/versioning.md
 msgid "When connecting, the client asks the server which versions it speaks (*Discover Versions*) and takes the first of the server's list that the client also speaks. The server lists them in its order of preference: Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 list the newest first, so with them that is the newest both have."
-msgstr ""
+msgstr "接続するとき、クライアントは、対応しているバージョンをサーバーに問い合わせ（*Discover Versions*）、サーバーのリストのうち、クライアントも対応している最初のものを選びます。サーバーは優先順に列挙します。Cosmian KMS 5.30.0 と Utimaco ESKM 8.54.9 は、最も新しいものを最初に挙げるので、両者が対応する最も新しいバージョンになります。"
 
 #: docs/versioning.md
 msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered)."
-msgstr ""
+msgstr "サーバーにどれもなければ、接続は失敗します（`Error::NoCommonVersion`。サーバーが提示したバージョンが入っています）。"
 
 #: docs/versioning.md
 msgid "When the connection is lost and opened again, it speaks the version agreed the first time, without asking again. The connections of a pool all speak the version the first one agreed."
-msgstr ""
+msgstr "接続が失われて開き直されたときは、もう一度問い合わせずに、最初に合意したバージョンを使います。プールの接続は、すべて、最初の接続が合意したバージョンを使います。"
 
 #: docs/versioning.md
 msgid "Agrees only on one of these."
-msgstr ""
+msgstr "これらのどれか 1 つだけに合意します。"
 
 #: docs/versioning.md
 msgid "The program must not speak one the library has."
-msgstr ""
+msgstr "ライブラリにあるバージョンのうち、プログラムが使ってはならないものがある。"
 
 #: docs/versioning.md
 msgid "Speaks this one, and asks nothing."
-msgstr ""
+msgstr "これを使い、何も問い合わせません。"
 
 #: docs/versioning.md
 msgid "The server does not answer *Discover Versions*."
-msgstr ""
+msgstr "サーバーが *Discover Versions* に応答しない。"
 
 #: docs/versioning.md
 msgid "What a program sees of the differences"
-msgstr ""
+msgstr "違いのうち、プログラムから見えるもの"
 
 #: docs/versioning.md
 msgid "Nothing, most of the time: a call is written once, and the library writes the message as the connection's version wants it. *Name* is a structure in 2.x and a text in 3.0, and a batch is laid out differently in 3.0: the same `.name(\"backups\")` and the same `client.batch()` produce each."
-msgstr ""
+msgstr "ほとんどの場合、何もありません。呼び出しは一度書くだけで、ライブラリが、接続のバージョンに合わせてメッセージを書きます。*Name* は、2.x では構造体、3.0 ではテキストで、バッチの構成も 3.0 では異なりますが、同じ `.name(\"backups\")` と同じ `client.batch()` が、それぞれを作ります。"
 
 #: docs/versioning.md
 msgid "What does show:"
-msgstr ""
+msgstr "見えるものは、次のとおりです。"
 
 #: docs/versioning.md
 msgid "An operation the version does not have (*Ping* in 2.0, *Deactivate* before 3.0)"
-msgstr ""
+msgstr "そのバージョンにない操作（2.0 の *Ping*、3.0 より前の *Deactivate*）"
 
 #: docs/versioning.md
 msgid "The call fails before anything is sent: `Operation Deactivate does not exist in KMIP 2.1`. [Every call](1) says which versions have it."
-msgstr ""
+msgstr "呼び出しは、何かを送信する前に失敗します: `Operation Deactivate does not exist in KMIP 2.1`。どのバージョンにあるかは、[すべての呼び出し](1)が示しています。"
 
 #: docs/versioning.md
 msgid "A value the version does not have (an object type, an algorithm, a way to refer to an object by name)"
-msgstr ""
+msgstr "そのバージョンにない値（オブジェクトの種類、アルゴリズム、オブジェクトを名前で指す方法）"
 
 #: docs/versioning.md
 msgid "The same: `a Name Reference does not exist in KMIP 2.1`."
-msgstr ""
+msgstr "同じ: `a Name Reference does not exist in KMIP 2.1`。"
 
 #: docs/versioning.md
 msgid "A value the library does not know (a newer version's, or a vendor's) in a response"
-msgstr ""
+msgstr "レスポンスの中の、ライブラリが知らない値（より新しいバージョンのもの、またはベンダーのもの）"
 
 #: docs/versioning.md
 msgid "It is kept as its number; the response is read ([vendors.md](1))."
-msgstr ""
+msgstr "番号のまま保持され、レスポンスは読み取られます（[vendors.md](1)）。"
 
 #: docs/versioning.md
 msgid "The error is of the kind `InvalidRequest`: nothing was sent, and it says which version the thing does not exist in. `call.validate()` makes the same check without sending ([diagnostics.md](1))."
-msgstr ""
+msgstr "エラーの種類は `InvalidRequest` です。何も送信されず、どのバージョンに存在しないかを示します。`call.validate()` は、送信せずに同じ検査を行います（[diagnostics.md](1)）。"
 
 #: docs/versioning.md
 msgid "What exists in which version can be asked of the library itself, without a connection: [In code](1)."
-msgstr ""
+msgstr "何がどのバージョンにあるかは、接続なしに、ライブラリ自身に問い合わせられます: [コードで](1)。"
 
 #: docs/versioning.md
 msgid "The rest of this page is for contributors. Getting version handling wrong is the easiest way to make the code unreadable, so it sets firm rules. The reasoning is in [decision 0004](1)."
-msgstr ""
+msgstr "このページの残りは、開発に参加する人のためのものです。バージョンの扱いを誤ると、コードは最も簡単に読めなくなるので、明確な規則を定めています。理由は[決定記録 0004](1) にあります。"
 
 #: docs/versioning.md
 msgid "The model"
-msgstr ""
+msgstr "モデル"
 
 #: docs/versioning.md
 msgid "There is **one** type per KMIP concept, covering all versions: one `Tag` enum, one `ObjectType` enum, one `CreateRequest` struct. There are no per-version copies such as `v2_1::CreateRequest`."
-msgstr ""
+msgstr "KMIP の概念ごとに、すべてのバージョンに対応する **1 つ**の型があります: 1 つの列挙型 `Tag`、1 つの列挙型 `ObjectType`、1 つの構造体 `CreateRequest`。`v2_1::CreateRequest` のような、バージョンごとのコピーはありません。"
 
 #: docs/versioning.md
 msgid "Every generated tag, enumeration value and mask bit carries a `VersionSet` saying in which versions it exists."
-msgstr ""
+msgstr "生成されたタグ、列挙型の値、マスクのビットは、すべて、どのバージョンに存在するかを示す `VersionSet` を持ちます。"
 
 #: docs/versioning.md
 msgid "Every encode and decode function receives the `Version` it works for, as an explicit argument. There is no global or implicit \"current version\"."
-msgstr ""
+msgstr "エンコードとデコードのすべての関数は、対象の `Version` を明示的な引数として受け取ります。グローバルな、または暗黙の「現在のバージョン」はありません。"
 
 #: docs/versioning.md
 msgid "Where each kind of difference lives"
-msgstr ""
+msgstr "それぞれの違いを扱う場所"
 
 #: docs/versioning.md
 msgid "Kind of difference"
-msgstr ""
+msgstr "違いの種類"
 
 #: docs/versioning.md
 msgid "Where it is handled"
-msgstr ""
+msgstr "扱う場所"
 
 #: docs/versioning.md
 msgid "A tag, value or mask bit exists only in some versions"
-msgstr ""
+msgstr "タグ、値、マスクのビットが、一部のバージョンにしか存在しない"
 
 #: docs/versioning.md
 msgid "`ObjectType::User` is 3.0 only"
-msgstr ""
+msgstr "`ObjectType::User` は 3.0 だけ"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet`. Encoding a value outside its versions is an error."
-msgstr ""
+msgstr "生成された `VersionSet`。対応していないバージョンの値をエンコードすると、エラーになります。"
 
 #: docs/versioning.md
 msgid "A tag changes type between versions"
-msgstr ""
+msgstr "タグの型が、バージョンによって変わる"
 
 #: docs/versioning.md
 msgid "*Name* is a Structure in 2.x and a Text String in 3.0; *Unique Identifier* is a Text String in 2.x and an Identifier in 3.0"
-msgstr ""
+msgstr "*Name* は、2.x では Structure、3.0 では Text String。*Unique Identifier* は、2.x では Text String、3.0 では Identifier"
 
 #: docs/versioning.md
 msgid "The type of that value in `protocol` (`attributes::Name`, `Identifier`), with an exhaustive `match` on `Version`. The specification's tag tables do not record types, so this is not generated."
-msgstr ""
+msgstr "`protocol` の中のその値の型（`attributes::Name`、`Identifier`）。`Version` に対する網羅的な `match` で扱います。仕様のタグの表には型が書かれていないので、これは生成されません。"
 
 #: docs/versioning.md
 msgid "A concept is modelled differently"
-msgstr ""
+msgstr "概念のモデルが異なる"
 
 #: docs/versioning.md
 msgid "2.x has one *Link* attribute with a *Link Type*; 3.0 has one attribute per kind of link"
-msgstr ""
+msgstr "2.x には *Link Type* を持つ 1 つの *Link* 属性があり、3.0 にはリンクの種類ごとに 1 つの属性がある"
 
 #: docs/versioning.md
 msgid "Both models exist as they are in the specification (`Attribute::Link`, `Attribute::PublicKeyLink`, ...); each is only valid in its versions. Unifying them is the job of the fluent `client` layer."
-msgstr ""
+msgstr "両方のモデルが、仕様のとおりに存在します（`Attribute::Link`、`Attribute::PublicKeyLink` など）。それぞれ、自身のバージョンでだけ有効です。これらをまとめるのは、流れるように書ける `client` 層の役割です。"
 
 #: docs/versioning.md
 msgid "An object exists only in some versions"
-msgstr ""
+msgstr "オブジェクトが、一部のバージョンにしか存在しない"
 
 #: docs/versioning.md
 msgid "The credential objects (*Password Credential*, ...) and the *Seed Private Key* key format are 3.0 only"
-msgstr ""
+msgstr "認証情報のオブジェクト（*Password Credential* など）と、鍵の形式 *Seed Private Key* は、3.0 だけ"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet` of the object's tag and of the *Key Format Type* value; `protocol::objects` has no version comparison of its own."
-msgstr ""
+msgstr "オブジェクトのタグと *Key Format Type* の値の、生成された `VersionSet`。`protocol::objects` には、独自のバージョンの比較はありません。"
 
 #: docs/versioning.md
 msgid "A tag becomes reserved"
-msgstr ""
+msgstr "タグが予約済みになる"
 
 #: docs/versioning.md
 msgid "*Batch Count* is reserved in 3.0"
-msgstr ""
+msgstr "*Batch Count* は、3.0 では予約済み"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet` (the tag simply is not in 3.0). `fields::Reader` and `fields::Writer` refuse to read or write a tag outside its versions, so most such differences need no code at all."
-msgstr ""
+msgstr "生成された `VersionSet`（そのタグが 3.0 にないだけです）。`fields::Reader` と `fields::Writer` は、対応していないバージョンのタグの読み書きを拒否するので、このような違いのほとんどには、コードがまったく必要ありません。"
 
 #: docs/versioning.md
 msgid "The message layout changes"
-msgstr ""
+msgstr "メッセージの構成が変わる"
 
 #: docs/versioning.md
 msgid "3.0 drops *Batch Count* and *Unique Batch Item ID* and matches batch items by position"
-msgstr ""
+msgstr "3.0 では *Batch Count* と *Unique Batch Item ID* がなくなり、バッチの項目を位置で対応付ける"
 
 #: docs/versioning.md
 msgid "`protocol::message`, and only there (its module documentation has the full table)."
-msgstr ""
+msgstr "`protocol::message` だけです（表の全体は、そのモジュールのドキュメントにあります）。"
 
 #: docs/versioning.md
 msgid "An operation's payload changes"
-msgstr ""
+msgstr "操作のペイロードが変わる"
 
 #: docs/versioning.md
 msgid "*Unique Identifier* is optional in the requests of 2.x (ID Placeholder) and required in 3.0"
-msgstr ""
+msgstr "*Unique Identifier* は、2.x のリクエストでは任意（ID Placeholder）、3.0 では必須"
 
 #: docs/versioning.md
 msgid "A field *kind* with an exhaustive `match` on `Version`, used in that operation's table: `Target` in `protocol/layout.rs` for this rule, which many operations share; a kind local to the operation's file otherwise (`Reason` in `revoke.rs`)."
-msgstr ""
+msgstr "その操作の表で使う、`Version` に対する網羅的な `match` を持つフィールドの *種類*。多くの操作に共通するこの規則には `protocol/layout.rs` の `Target`、そうでない場合は、操作のファイルの中だけの種類（`revoke.rs` の `Reason`）。"
 
 #: docs/versioning.md
 msgid "**No scattered version checks.** Do not write `if version.major() >= 3` in random places. Version logic goes in the location given by the table above."
-msgstr ""
+msgstr "**バージョンの検査を散らばらせない。** `if version.major() >= 3` を、あちこちに書かないでください。バージョンのロジックは、上の表が示す場所に置きます。"
 
 #: docs/versioning.md
 msgid "**Match exhaustively.** When behaviour differs, `match` on `Version` and list every version. Adding a version must produce compile errors at every place that needs a decision."
-msgstr ""
+msgstr "**網羅的に match する。** 動作が異なる場合は、`Version` で `match` し、すべてのバージョンを列挙してください。バージョンを追加すると、判断が必要なすべての場所でコンパイルエラーにならなければなりません。"
 
 #: docs/versioning.md
 msgid "**Cite every version.** Doc comments name the specification section for each version they implement."
-msgstr ""
+msgstr "**すべてのバージョンの出典を示す。** ドキュメントコメントでは、実装している各バージョンについて、仕様の節を示してください。"
 
 #: docs/versioning.md
 msgid "**Fail clearly.** Using something unavailable in the negotiated version returns an error that says what does not exist and in which version, for example `Operation Deactivate does not exist in KMIP 2.1`."
