@@ -51,7 +51,19 @@ fn report_tables(report: &str) -> Result<String, String> {
         })
         .map(|(at, _)| at)
         .ok_or("the report has no list of checks after its tables")?;
-    Ok(rest[..end].trim_end().to_owned())
+    let tables = rest[..end].trim_end();
+    // The summary names the warning about the settings of the server, which the
+    // report has at its beginning.
+    let warning: Vec<&str> = report[..start]
+        .lines()
+        .skip_while(|line| *line != "> [!WARNING]")
+        .take_while(|line| line.starts_with('>'))
+        .collect();
+    if warning.is_empty() {
+        return Ok(tables.to_owned());
+    }
+    let tables = tables.trim_start_matches("## Summary\n");
+    Ok(format!("## Summary\n\n{}\n{tables}", warning.join("\n")))
 }
 
 /// The list of every check of a report, under the heading `## Every check`.
@@ -618,6 +630,13 @@ mod tests {
                 .starts_with("## Every check\n")
         );
         assert!(report_tables("# X\n\nnothing\n").is_err());
+        // The warning that the summary names comes with it.
+        let warned = REPORT.replace("intro\n", "> [!WARNING]\n> Its settings.\n\nintro\n");
+        assert!(
+            report_tables(&warned)
+                .unwrap()
+                .starts_with("## Summary\n\n> [!WARNING]\n> Its settings.\n\n| a |")
+        );
     }
 
     #[test]

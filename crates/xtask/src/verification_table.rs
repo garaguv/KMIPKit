@@ -10,8 +10,9 @@
 //! check that passed has passed, and its date says when.
 //!
 //! A check of an older report counts if it is the one of today: the same
-//! table, row and name, and the same requests (what the report says it sent). One
-//! that was made stricter since is another check.
+//! table, row and name, and the same requests (what the report says it sent),
+//! which are kept with the dates. One that asks for another thing since is another
+//! check: what it had is taken away when the page is written.
 //!
 //! Only the servers of [`PUBLISHED`] are kept, whose pages in `docs/interop` have
 //! every check, and of them nothing of the suites of [`NOT_KEPT`].
@@ -53,8 +54,8 @@ const NOT_KEPT: [&str; 2] = ["security", "oasis"];
 /// How the page names each language, in the order of [`Language::ALL`].
 const NAMES: [&str; 8] = ["Rust", "C", "Java", "C#", "C++", "Python", "Go", "Node.js"];
 
-/// A check, by its table, its row and its name.
-type Check = (String, String, String);
+/// A check, by its table, its row, its name and what it sends.
+type Check = (String, String, String, String);
 /// The last date it passed in each language: empty if it never did.
 type Dates = [String; 8];
 /// The checks that passed against each server.
@@ -73,7 +74,11 @@ struct Run {
 pub fn run(root: &Path, arguments: &[String]) -> Result<(), String> {
     let usage = "usage: cargo xtask verification-table [--check | --add DIR [--from TEXT]]";
     match arguments {
-        [] => write_page(root, false),
+        [] => {
+            let (passed, runs) = read(root)?;
+            save(root, &passed, &runs)?;
+            write_page(root, false)
+        }
         [check] if check == "--check" => write_page(root, true),
         [add, folder] if add == "--add" => add_reports(root, Path::new(folder), "by hand"),
         [add, folder, from, text] if add == "--add" && from == "--from" => {
@@ -118,8 +123,7 @@ pub(crate) fn add_reports(root: &Path, folder: &Path, from: &str) -> Result<(), 
                 if is_not_kept(&row.table) {
                     continue;
                 }
-                let key = (row.table.clone(), row.row.clone(), row.check.clone());
-                let dates = of_server.entry(key).or_default();
+                let dates = of_server.entry(key(row)).or_default();
                 if dates[at] < report.date {
                     dates[at].clone_from(&report.date);
                 }
@@ -308,9 +312,19 @@ fn rows(root: &Path) -> Result<Vec<Row>, String> {
     Ok(rows)
 }
 
+fn key(row: &Row) -> Check {
+    let Row {
+        table,
+        row,
+        check,
+        sent,
+    } = row;
+    [table, row, check, sent].map(String::clone).into()
+}
+
 fn header() -> Vec<&'static str> {
     let languages = Language::ALL.iter().map(|language| language.key());
-    ["table", "row", "check"]
+    ["table", "row", "check", "sent"]
         .into_iter()
         .chain(languages)
         .collect()
@@ -357,11 +371,12 @@ fn read(root: &Path) -> Result<(Passed, Vec<Run>), String> {
         is_published(server).map_err(wrong)?;
         let of_server = passed.entry(server.to_owned()).or_default();
         for row in csv::read(&text, &header()).map_err(wrong)? {
-            let [table, name, check, dates @ ..] = row.as_slice() else {
+            let [table, name, check, sent, dates @ ..] = row.as_slice() else {
                 return Err(wrong(format!("not a check: {row:?}")));
             };
             let dates: Dates = dates.to_vec().try_into().expect("the width of the header");
-            of_server.insert((table.clone(), name.clone(), check.clone()), dates);
+            let check = [table, name, check, sent].map(String::clone);
+            of_server.insert(check.into(), dates);
         }
     }
     Ok((passed, runs))
@@ -376,12 +391,15 @@ fn save(root: &Path, passed: &Passed, runs: &[Run]) -> Result<(), String> {
     fs::create_dir_all(&folder).map_err(|e| format!("{RESULTS}: {e}"))?;
     for (server, checks) in passed {
         let lines = today.iter().filter_map(|row| {
-            let key = (row.table.clone(), row.row.clone(), row.check.clone());
-            let dates = checks.get(&key)?;
-            let key = [row.table.clone(), row.row.clone(), row.check.clone()];
-            Some(key.into_iter().chain(dates.iter().cloned()).collect())
+            let dates = checks.get(&key(row))?;
+            let check: [String; 4] = key(row).into();
+            Some(check.into_iter().chain(dates.iter().cloned()).collect())
         });
         let lines: Vec<Vec<String>> = lines.collect();
+        if lines.len() < checks.len() {
+            let gone = checks.len() - lines.len();
+            println!("{server}: {gone} results are not of a check of today, and are taken away");
+        }
         write(&format!("{server}.csv"), csv::write(&header(), &lines))?;
     }
     let mut runs = runs.to_vec();
@@ -407,12 +425,12 @@ fn write_page(root: &Path, check: bool) -> Result<(), String> {
     let (passed, runs) = read(root)?;
     let rows = rows(root)?;
     for (server, checks) in &passed {
-        for (table, row, check) in checks.keys() {
-            let known =
-                |today: &Row| (&today.table, &today.row, &today.check) == (table, row, check);
-            if !rows.iter().any(known) {
+        for check in checks.keys() {
+            if !rows.iter().any(|row| key(row) == *check) {
+                let (table, row, check, _) = check;
                 return Err(format!(
-                    "{RESULTS}/{server}.csv: there is no check `{check}` of `{row}` in `{table}`"
+                    "{RESULTS}/{server}.csv: there is no check `{check}` of `{row}` in `{table}` that \
+                     sends that. Run `cargo xtask verification-table`, which takes it away."
                 ));
             }
         }
@@ -542,7 +560,7 @@ fn body(root: &Path, rows: &[Row], tables: &[Table], passed: &Passed, runs: &[Ru
 
 /// The servers a check passed against in a language, each with the last date.
 fn evidence<'a>(row: &Row, passed: &'a Passed, language: usize) -> Vec<(&'a str, &'a str)> {
-    let key = (row.table.clone(), row.row.clone(), row.check.clone());
+    let key = key(row);
     let of = |(server, checks): (&'a String, &'a BTreeMap<Check, Dates>)| {
         let date = checks.get(&key)?[language].as_str();
         (!date.is_empty()).then_some((server.as_str(), date))
@@ -674,12 +692,7 @@ mod tests {
     #[test]
     fn a_line_has_its_marks_and_its_dates() {
         let check = row("operations", "Get", "Get");
-        let key = (
-            "operations".to_owned(),
-            "Get".to_owned(),
-            "a key".to_owned(),
-        );
-        let dates = |all: [&str; 8]| BTreeMap::from([(key.clone(), all.map(str::to_owned))]);
+        let dates = |all: [&str; 8]| BTreeMap::from([(key(&check), all.map(str::to_owned))]);
         let mut passed = Passed::new();
         assert_eq!(
             line(&check, 8, &passed),
@@ -697,6 +710,12 @@ mod tests {
                 "| Get: a key |{} C5.31 2026-12-28; P0.17 2026-12-23 (Rust, Python), 2026-12-16 (C, Java, C++, Go) |\n",
                 " ✅ |".repeat(8)
             )
+        );
+        // The same name, and another request: it has not passed.
+        let stricter = row("operations", "Get", "Get; Get of another, which must fail");
+        assert_eq!(
+            line(&stricter, 8, &passed),
+            format!("| Get: a key |{}  |\n", " ❌ |".repeat(8))
         );
         // What the suite of security finds is not said, nor is it a failure.
         let secret = row("security-tls", "TLS 1.0 is refused", "");
