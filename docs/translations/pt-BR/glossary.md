@@ -256,3 +256,6 @@ de uma palavra que não está aqui a acrescenta na mesma mudança.
 | convenience (over the standard) | conveniência |
 | archive (of a server, for objects) | arquivo morto |
 | "a key (that) a KMS key protects" | “uma chave protegida por uma chave do KMS”, ou o sujeito antes do verbo; nunca “que protege uma chave do KMS” |
+| formerly Cosmian KMS | “Eviden KMS (antigo Cosmian KMS)” na primeira menção de uma página, “Eviden KMS” depois. Fica “Cosmian KMS” onde fica no inglês: em `código`, no nome que o servidor diz |
+| server for tests | servidor de testes |
+| release candidate | versão candidata |
