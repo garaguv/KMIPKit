@@ -32,7 +32,7 @@ supported: its health classes are elsewhere.
 <dependency>
   <groupId>io.github.kmipkit</groupId>
   <artifactId>kmipkit-spring-boot-starter</artifactId>
-  <version>1.6.0</version>
+  <version>1.6.1</version>
 </dependency>
 ```
 

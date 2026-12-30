@@ -1,7 +1,7 @@
 # Building, installing and linking
 
 Part of the [C guide](../c-abi.md). Each release of the C library
-(`c-vX.Y.Z`, the latest `c-v1.6.0`) carries a prebuilt archive per platform
+(`c-vX.Y.Z`, the latest `c-v1.6.1`) carries a prebuilt archive per platform
 with what `make dist` makes: unpacked, it needs no build
 ([from a release archive](#from-a-release-archive)). This page is also how
 to build the library from a clone of the repository, with cargo, and how a
@@ -144,17 +144,17 @@ differs, in [OpenSSL in the prebuilt libraries](../releases.md#openssl-in-the-pr
 Unpack it anywhere and point pkg-config at it:
 
 ```bash
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.6.0/kmipkit_c-1.6.0-linux-x86_64.tar.gz
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.6.0/SHA256SUMS-c-1.6.0
-sha256sum --check --ignore-missing SHA256SUMS-c-1.6.0      # on macOS: shasum -a 256 -c --ignore-missing SHA256SUMS-c-1.6.0
-tar -xzf kmipkit_c-1.6.0-linux-x86_64.tar.gz       # into kmipkit_c-1.6.0-linux-x86_64/
-KMIPKIT=$PWD/kmipkit_c-1.6.0-linux-x86_64
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.6.1/kmipkit_c-1.6.1-linux-x86_64.tar.gz
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.6.1/SHA256SUMS-c-1.6.1
+sha256sum --check --ignore-missing SHA256SUMS-c-1.6.1      # on macOS: shasum -a 256 -c --ignore-missing SHA256SUMS-c-1.6.1
+tar -xzf kmipkit_c-1.6.1-linux-x86_64.tar.gz       # into kmipkit_c-1.6.1-linux-x86_64/
+KMIPKIT=$PWD/kmipkit_c-1.6.1-linux-x86_64
 export PKG_CONFIG_PATH=$KMIPKIT/lib/pkgconfig
 cc -std=c11 program.c $(pkg-config --cflags --libs kmipkit) -Wl,-rpath,$KMIPKIT/lib -o program
 ```
 
-`gh release download v1.6.0 --repo garaguv/KMIPKit --pattern
-'kmipkit_c-1.6.0-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.0` fetches the
+`gh release download v1.6.1 --repo garaguv/KMIPKit --pattern
+'kmipkit_c-1.6.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.1` fetches the
 same two files; `gh attestation verify` says which workflow run built the
 archive ([checking a download](../releases.md#checking-a-download)).
 
@@ -351,7 +351,7 @@ each object as its deleter.
 printf("KMIPKit %s\n", kmip_library_version());
 ```
 
-prints `KMIPKit 1.6.0`. The version is the C library's own
+prints `KMIPKit 1.6.1`. The version is the C library's own
 (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`);
 `kmip_abi_version()` gives the number of its binary interface, `2`, which
 a program can compare with `KMIP_ABI_VERSION` of the header it was

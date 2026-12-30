@@ -103,7 +103,7 @@ it](../fips.md#asking-the-library). The exit status is 0 whatever the answer; a 
 
 ## `kmipkit --version`
 
-The version of the program, `kmipkit 1.6.0`, and nothing else. Also `-V`. From 1.4.0 on.
+The version of the program, `kmipkit 1.6.1`, and nothing else. Also `-V`. From 1.4.0 on.
 
 ## `kmipkit completions SHELL`
 

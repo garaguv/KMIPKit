@@ -26,7 +26,7 @@ targets **.NET 8** (ASP.NET Core 8.0 and later).
 ## Install
 
 ```sh
-dotnet add package KmipKit.AspNetCore --version 1.6.0
+dotnet add package KmipKit.AspNetCore --version 1.6.1
 ```
 
 It brings `KmipKit`, which carries the C library ([install](install.md)).

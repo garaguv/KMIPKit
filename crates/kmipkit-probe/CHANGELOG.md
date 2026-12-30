@@ -12,6 +12,13 @@ and a release gathers those files here, under its version and its date
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-30
+
+### Changed
+
+- It brings the client of KMIPKit 1.6.1, which says why a server refused a request, and in which version, when it
+  answers in one that the library does not speak ([the kinds of error](../../docs/diagnostics.md#error-kinds)).
+
 ## [1.6.0] - 2026-12-30
 
 ### Added
@@ -256,7 +263,8 @@ script that runs the command, is a MAJOR version. The breaking changes since
   program over the C library: off by default, to the standard error or to a
   file ([guide](../../docs/probe.md#running-it)).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/probe-v1.6.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/probe-v1.6.1...HEAD
+[1.6.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.1
 [1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0

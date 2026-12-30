@@ -12,6 +12,14 @@ and a release gathers those files here, under its version and its date
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-30
+
+### Fixed
+
+- `KMIPKIT_AGILITY_CPP_FETCH_C` downloads `kmipkit_agility_c` 1.6.1. In it, a store that follows a central server
+  reads its list again when a policy is taken away while it reads it, also if the server says it with
+  *Object Not Found*, and not only with *Item Not Found*. The ABI is the same, so that of 1.6.0 loads too, without it.
+
 ## [1.6.0] - 2026-12-30
 
 ### Added
@@ -456,7 +464,8 @@ source package for CMake (`find_package(kmipkit-agility-cpp)`), and needs
   `Policy::check`, `Store::check_with` and `CentralServer::check`.
 - Errors of its own, `AgilityError`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cpp-agility-v1.6.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cpp-agility-v1.6.1...HEAD
+[1.6.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.1
 [1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0

@@ -1733,7 +1733,7 @@ bool kmip_value_in_version(uint32_t tag, uint32_t value, uint32_t version);
 uint32_t kmip_abi_version(void);
 
 /**
- * The version of the library (`"1.6.0"`), for information: which release
+ * The version of the library (`"1.6.1"`), for information: which release
  * it is. Whether a program can use it is `kmip_abi_version()`.
  */
 const char *kmip_library_version(void);

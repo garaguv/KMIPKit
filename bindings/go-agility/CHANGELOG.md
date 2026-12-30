@@ -12,6 +12,14 @@ and a release gathers those files here, under its version and its date
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-30
+
+### Fixed
+
+- `kmipkit-library -agility`, of the module `bindings/go` 1.6.1, downloads `kmipkit_agility_c` 1.6.1. In it, a store that
+  follows a central server reads its list again when a policy is taken away while it reads it, also if the
+  server says it with *Object Not Found*, and not only with *Item Not Found*.
+
 ## [1.6.0] - 2026-12-30
 
 ### Added
@@ -481,7 +489,8 @@ of those ABIs.
   `Policy.Check`, `Store.CheckWith` and `CentralServer.Check`.
 - Errors of its own, `*Error`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go-agility/v1.6.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go-agility/v1.6.1...HEAD
+[1.6.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.1
 [1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0

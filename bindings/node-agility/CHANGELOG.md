@@ -12,6 +12,19 @@ and a release gathers those files here, under its version and its date
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-30
+
+### Changed
+
+- It brings the client of KMIPKit 1.6.1, which says why a server refused a request, and in which version, when it
+  answers in one that the library does not speak ([the kinds of error](../../docs/diagnostics.md#error-kinds)).
+
+### Fixed
+
+- A store that follows a central server reads its list again when a policy is taken away while it reads it, also if
+  the server says it with *Object Not Found*, which KMIP has since 2.0, and not only with *Item Not Found*.
+  Before, that reading failed, and the policies were unavailable until the next.
+
 ## [1.6.0] - 2026-12-30
 
 ### Added
@@ -383,7 +396,8 @@ The first release.
 - It needs `kmipkit` of the same minor version, and has its own native library inside, for
   the same systems.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-agility-v1.6.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-agility-v1.6.1...HEAD
+[1.6.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.1
 [1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0

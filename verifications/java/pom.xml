@@ -30,12 +30,12 @@
     <dependency>
       <groupId>io.github.kmipkit</groupId>
       <artifactId>kmipkit</artifactId>
-      <version>1.6.0</version>
+      <version>1.6.1</version>
     </dependency>
     <dependency>
       <groupId>io.github.kmipkit</groupId>
       <artifactId>kmipkit-agility</artifactId>
-      <version>1.6.0</version>
+      <version>1.6.1</version>
     </dependency>
   </dependencies>
 

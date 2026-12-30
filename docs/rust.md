@@ -35,7 +35,7 @@ let encrypted = client.encrypt(&key, b"the data").parameters(gcm).send()?;
 | **Systems** | Linux, macOS and Windows: the tests run on the three on every change ([where it is tested](platforms.md#where-it-is-tested)). |
 | **Brings in** | Nine crates and what they need: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json` and `serde_core` (JSON), `roxmltree` (XML), `log`, the facade its [logs](rust/diagnostics.md#the-librarys-logs) are written to, and, on Linux and macOS, `nix` (files). With the feature `tokio`, also `tokio` and `tokio-openssl`; with `profile-files`, the YAML parser `saphyr-parser` ([supply chain](evaluating/supply-chain.md#with-profile-files)); with `opentelemetry`, the crate of that name ([supply chain](evaluating/supply-chain.md#with-opentelemetry)). |
 | **Is not** | A KMIP server or proxy, a key store, or a cryptography library: the server makes and uses its keys, and what is computed in the program (TLS, [envelope encryption](rust/envelope.md), the check of a signature) is OpenSSL's. |
-| **State** | Version 1.6.0 (the first stable release was 1.0.0), on [crates.io](https://crates.io/crates/kmipkit). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](../crates/kmipkit/CHANGELOG.md) ([releases](releases.md)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](releases.md#where-a-minor-may-be-stricter). Tested against three real servers so far ([what was tested](interop.md)). See [stability](rust/stability.md). |
+| **State** | Version 1.6.1 (the first stable release was 1.0.0), on [crates.io](https://crates.io/crates/kmipkit). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](../crates/kmipkit/CHANGELOG.md) ([releases](releases.md)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](releases.md#where-a-minor-may-be-stricter). Tested against three real servers so far ([what was tested](interop.md)). See [stability](rust/stability.md). |
 | **License** | Apache-2.0. |
 
 Using it from C, Java, C#, C++, Python, Go or Node.js: [c-abi.md](c-abi.md),
@@ -49,7 +49,7 @@ The crate is on crates.io:
 cargo add kmipkit
 ```
 
-That writes `kmipkit = "1.6.0"` under `[dependencies]`, which takes any
+That writes `kmipkit = "1.6.1"` under `[dependencies]`, which takes any
 later 1.x as well. For the asynchronous client,
 `cargo add kmipkit --features tokio`. The build needs Rust 1.94 or later,
 OpenSSL 3.0 or later with its headers, and a C compiler; on Debian and

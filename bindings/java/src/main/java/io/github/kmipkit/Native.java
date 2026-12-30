@@ -1516,7 +1516,7 @@ final class Native {
         Library.function("kmip_library_version", FunctionDescriptor.of(ADDRESS));
 
     /**
-     * The version of the library ({@code "1.6.0"}), for information: which release
+     * The version of the library ({@code "1.6.1"}), for information: which release
      * it is. Whether a program can use it is {@code kmip_abi_version()}.
      */
     static MemorySegment kmip_library_version() {

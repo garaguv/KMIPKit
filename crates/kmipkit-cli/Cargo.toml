@@ -6,7 +6,7 @@ keywords = ["kmip", "key-management", "kms", "cli"]
 categories = ["cryptography", "command-line-utilities"]
 # Its own version, and the `kmipkit` it needs is the one next to it
 # (docs/releases.md; `cargo xtask check` holds it).
-version = "1.6.0"
+version = "1.6.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -14,11 +14,11 @@ repository.workspace = true
 
 [dependencies]
 # `profile-files`: `--profile-file`, a profile of a server read at run time.
-kmipkit = { path = "../kmipkit", version = "1.6.0", features = ["profile-files"] }
+kmipkit = { path = "../kmipkit", version = "1.6.1", features = ["profile-files"] }
 # The policies: `--policy` and `kmipkit policy`.
-kmipkit-agility = { path = "../kmipkit-agility", version = "1.6.0" }
+kmipkit-agility = { path = "../kmipkit-agility", version = "1.6.1" }
 # `kmipkit probe`: the command of the probe, without its program.
-kmipkit-probe = { path = "../kmipkit-probe", version = "1.6.0", default-features = false }
+kmipkit-probe = { path = "../kmipkit-probe", version = "1.6.1", default-features = false }
 # Ctrl-C and SIGTERM end `kmipkit probe` through its cleanup, as in its program.
 signal-hook = { version = "0.4", default-features = false }
 # `--json`.
