@@ -42,20 +42,16 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr "KMIP サーバーでも、プロキシでも、鍵のストアでも、暗号ライブラリでもありません。鍵を作り、使うのはサーバーです。プログラムの中で計算するもの（TLS、[エンベロープ暗号化](1)とそのブラインドインデックス、署名の検証）は OpenSSL のものです。C++ には、この上に作られた[バインディング](2)があります。C++ から C のヘッダーをインクルードすることもできます。"
 
 #: docs/c-abi.md
-#, fuzzy
-#| msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
 msgid "Version 1.6.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
-msgstr "バージョン 1.6.0（最初の安定版リリースは 1.0.0）、ABI は 2 で、1.5.0 より前は 1 です（`KMIP_ABI_VERSION`）。リリースには `c-vX.Y.Z` のタグが付き、GitHub に Linux、macOS、Windows 用のビルド済みライブラリがあります。システムのパッケージにも、C のパッケージマネージャーにもありません。それぞれのリリースには、[変更履歴](1)の節があります（[リリース](2)）。ABI の番号が変わるのは、古いヘッダーでビルドしたプログラムがライブラリを使えなくなる場合だけです（[安定性](3)）。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。"
+msgstr "バージョン 1.6.1（最初の安定版リリースは 1.0.0）、ABI は 2 で、1.5.0 より前は 1 です（`KMIP_ABI_VERSION`）。リリースには `c-vX.Y.Z` のタグが付き、GitHub に Linux、macOS、Windows 用のビルド済みライブラリがあります。システムのパッケージにも、C のパッケージマネージャーにもありません。それぞれのリリースには、[変更履歴](1)の節があります（[リリース](2)）。ABI の番号が変わるのは、古いヘッダーでビルドしたプログラムがライブラリを使えなくなる場合だけです（[安定性](3)）。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。"
 
 #: docs/c-abi.md
 msgid "Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
 msgstr "Rust、Java、C#、C++、Python、Go、Node.js から使う場合: [rust.md](1)、[java.md](2)、[csharp.md](3)、[cpp.md](4)、[python.md](5)、[go.md](6)、[node.md](7)。"
 
 #: docs/c-abi.md
-#, fuzzy
-#| msgid "The GitHub release [`v1.6.0`](1) has a prebuilt archive per platform: `kmipkit_c-1.6.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.6.0-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
 msgid "The GitHub release [`v1.6.1`](1) has a prebuilt archive per platform: `kmipkit_c-1.6.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.6.1-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
-msgstr "GitHub のリリース [`v1.6.0`](1) には、プラットフォームごとにビルド済みのアーカイブがあります: `linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64` 用の `kmipkit_c-1.6.0-<platform>.tar.gz` と、`kmipkit_c-1.6.0-windows-x86_64.zip`。それぞれに、3 つのヘッダー、共有ライブラリと静的ライブラリ、Windows 以外では `lib/pkgconfig/kmipkit.pc` が入っています（[内容と、動作するシステム](2)）。Rust は必要ありません。Linux x86-64 では:"
+msgstr "GitHub のリリース [`v1.6.1`](1) には、プラットフォームごとにビルド済みのアーカイブがあります: `linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64` 用の `kmipkit_c-1.6.1-<platform>.tar.gz` と、`kmipkit_c-1.6.1-windows-x86_64.zip`。それぞれに、3 つのヘッダー、共有ライブラリと静的ライブラリ、Windows 以外では `lib/pkgconfig/kmipkit.pc` が入っています（[内容と、動作するシステム](2)）。Rust は必要ありません。Linux x86-64 では:"
 
 #: docs/c-abi.md
 msgid "A program is then built with what pkg-config says. The archive's `kmipkit.pc` finds the rest from where it is unpacked and adds no rpath, so the command names the directory the program finds the library in when it runs ([from a release archive](1)):"
@@ -498,10 +494,8 @@ msgid "Building, installing and linking"
 msgstr "ビルド、インストール、リンク"
 
 #: docs/c/building.md
-#, fuzzy
-#| msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.6.0`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
 msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.6.1`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
-msgstr "[C のガイド](1)の一部です。C ライブラリの各リリース（`c-vX.Y.Z`、最新は `c-v1.6.0`）には、`make dist` が作るものを持つビルド済みのアーカイブが、プラットフォームごとにあります。展開すれば、ビルドは必要ありません（[リリースのアーカイブから](2)）。このページは、cargo を使ってリポジトリのクローンからライブラリをビルドする方法と、C のプログラムをどちらかにリンクする方法も説明します。システムのパッケージ（deb、rpm、Homebrew）にも、C のパッケージマネージャーにもありません（[リリース](3)）。"
+msgstr "[C のガイド](1)の一部です。C ライブラリの各リリース（`c-vX.Y.Z`、最新は `c-v1.6.1`）には、`make dist` が作るものを持つビルド済みのアーカイブが、プラットフォームごとにあります。展開すれば、ビルドは必要ありません（[リリースのアーカイブから](2)）。このページは、cargo を使ってリポジトリのクローンからライブラリをビルドする方法と、C のプログラムをどちらかにリンクする方法も説明します。システムのパッケージ（deb、rpm、Homebrew）にも、C のパッケージマネージャーにもありません（[リリース](3)）。"
 
 #: docs/c/building.md
 msgid "1.94 or later, with cargo"
@@ -716,10 +710,8 @@ msgid "The systems each runs on are in [releases](1); why the OpenSSL differs, i
 msgstr "それぞれが動作するシステムは[リリース](1)に、OpenSSL が異なる理由は[ビルド済みライブラリの OpenSSL](2) にあります。どこにでも展開し、pkg-config に場所を指定してください。"
 
 #: docs/c/building.md
-#, fuzzy
-#| msgid "`gh release download v1.6.0 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.6.0-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.0` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
 msgid "`gh release download v1.6.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.6.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.1` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
-msgstr "`gh release download v1.6.0 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.6.0-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.0` で、同じ 2 つのファイルを取得できます。`gh attestation verify` は、ワークフローのどの実行がアーカイブをビルドしたかを示します（[ダウンロードの確認](1)）。"
+msgstr "`gh release download v1.6.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.6.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.1` で、同じ 2 つのファイルを取得できます。`gh attestation verify` は、ワークフローのどの実行がアーカイブをビルドしたかを示します（[ダウンロードの確認](1)）。"
 
 #: docs/c/building.md
 msgid "Its `kmipkit.pc` gives where the headers and the library are, not where the program finds the library when it runs: pkg-config files do not carry an rpath, so `--libs` adds none. Without `-Wl,-rpath,<archive>/lib` the program links and then stops when it starts, as below; any fix of the next section works, with `<archive>/lib` as the directory. A program that is shipped carries the library with it (next to it, with `-Wl,-rpath,'$ORIGIN'` on Linux or `@executable_path` on macOS) or installs it where the system's loader looks."
@@ -898,10 +890,8 @@ msgid "Checking what you built"
 msgstr "ビルドしたものの確認"
 
 #: docs/c/building.md
-#, fuzzy
-#| msgid "prints `KMIPKit 1.6.0`. The version is the C library's own (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`); `kmip_abi_version()` gives the number of its binary interface, `2`, which a program can compare with `KMIP_ABI_VERSION` of the header it was compiled with. A build from a clone of what is not released is identified by the commit of the clone ([stability](1), [releases](2))."
 msgid "prints `KMIPKit 1.6.1`. The version is the C library's own (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`); `kmip_abi_version()` gives the number of its binary interface, `2`, which a program can compare with `KMIP_ABI_VERSION` of the header it was compiled with. A build from a clone of what is not released is identified by the commit of the clone ([stability](1), [releases](2))."
-msgstr "は `KMIPKit 1.6.0` と表示します。バージョンは C ライブラリ自身のものです（`crates/kmipkit-ffi/Cargo.toml`、`c-vX.Y.Z` としてリリース）。`kmip_abi_version()` は、バイナリインターフェイスの番号 `2` を返します。プログラムは、それを、コンパイルしたヘッダーの `KMIP_ABI_VERSION` と比較できます。まだリリースされていないもののクローンからのビルドは、クローンのコミットで識別します（[安定性](1)、[リリース](2)）。"
+msgstr "は `KMIPKit 1.6.1` と表示します。バージョンは C ライブラリ自身のものです（`crates/kmipkit-ffi/Cargo.toml`、`c-vX.Y.Z` としてリリース）。`kmip_abi_version()` は、バイナリインターフェイスの番号 `2` を返します。プログラムは、それを、コンパイルしたヘッダーの `KMIP_ABI_VERSION` と比較できます。まだリリースされていないもののクローンからのビルドは、クローンのコミットで識別します（[安定性](1)、[リリース](2)）。"
 
 #: docs/c/building.md
 msgid "If something on this page does not work, see [troubleshooting](1)."
@@ -1032,10 +1022,8 @@ msgid "The server is named with environment variables, the same ones as for the 
 msgstr "サーバーは環境変数で指定します。Rust のサンプルと同じ変数です。"
 
 #: crates/kmipkit-ffi/examples/README.md
-#, fuzzy
-#| msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.rs` then sends the subject in Cosmian's own structure. For `profiles.rs`: the profile of the second server; the first has none."
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.c` then sends the subject in Eviden KMS's own structure. For `profiles.c`: the profile of the second server; the first has none."
-msgstr "サーバーのプロファイルの製品とバージョン。そのサーバーでは `Cosmian KMS 5.30.0`（[プロファイル](1)）: すべてのサンプルがこれを使って接続し、`certificate.rs` は、Cosmian 独自の構造体で主体者を送ります。`profiles.rs` では 2 つ目のサーバーのプロファイルで、1 つ目にはありません。"
+msgstr "サーバーのプロファイルの製品とバージョン。そのサーバーでは `Cosmian KMS 5.30.0`（[プロファイル](1)）: すべてのサンプルがこれを使って接続し、`certificate.c` は、Eviden KMS 独自の構造体で主体者を送ります。`profiles.c` では 2 つ目のサーバーのプロファイルで、1 つ目にはありません。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "none, standard KMIP (`profiles.c`: `Cosmian KMS 5.30.0`)"
@@ -1102,26 +1090,20 @@ msgid "The test server of the repository (`kmipkit-test-server`)"
 msgstr "リポジトリのテストサーバー（`kmipkit-test-server`）"
 
 #: crates/kmipkit-ffi/examples/README.md
-#, fuzzy
-#| msgid "`quickstart` and `batch` pass, also under `-fsanitize=address,undefined` with leak detection. `quickstart`, `batch` and `listener` were written after the run against Cosmian KMS and have not been run against a real server."
 msgid "`quickstart` and `batch` pass, also under `-fsanitize=address,undefined` with leak detection. `quickstart`, `batch` and `listener` were written after the run against Eviden KMS and have not been run against a real server."
-msgstr "`quickstart` と `batch` が、リーク検出付きの `-fsanitize=address,undefined` でも成功します。`quickstart`、`batch`、`listener` は、Cosmian KMS に対する実行の後に書かれたもので、実際のサーバーに対しては実行していません。"
+msgstr "`quickstart` と `batch` が、リーク検出付きの `-fsanitize=address,undefined` でも成功します。`quickstart`、`batch`、`listener` は、Eviden KMS に対する実行の後に書かれたもので、実際のサーバーに対しては実行していません。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The test server of the repository, its TLS port and its HTTPS port (JSON) as the second server"
 msgstr "リポジトリのテストサーバー。TLS のポートと、2 つ目のサーバーとして HTTPS のポート（JSON）"
 
 #: crates/kmipkit-ffi/examples/README.md
-#, fuzzy
-#| msgid "`profiles` passes, also under the sanitizers. Written after the run against Cosmian KMS: not run against a real server yet."
 msgid "`profiles` passes, also under the sanitizers. Written after the run against Eviden KMS: not run against a real server yet."
-msgstr "`profiles` が、サニタイザーを使っても成功します。Cosmian KMS に対する実行の後に書かれたもので、実際のサーバーに対してはまだ実行していません。"
+msgstr "`profiles` が、サニタイザーを使っても成功します。Eviden KMS に対する実行の後に書かれたもので、実際のサーバーに対してはまだ実行していません。"
 
 #: crates/kmipkit-ffi/examples/README.md
-#, fuzzy
-#| msgid "The nine examples of the first row have changed since that run, on 2026-12-09: they build *Cryptographic Parameters*, the *Revocation Reason* and the objects of *Register* with the functions of [structures from named fields](1), fill *Create* and *Create Key Pair* with the [shortcuts](2), and `certificate` sends Cosmian KMS's structure with `kmip_item_cosmian_certificate_attributes`. The helpers are tested by `cargo test -p kmipkit-ffi` (each structure against what the Rust type reads, each shortcut against the request written field by field: `test_structures_from_named_fields` and `test_shortcuts` of `tests/c/abi.c`), and CI builds the examples. On 2026-12-10 `key_lifecycle` changed again: it retires both keys with `kmip_retire` instead of revoking and destroying them. The changed files have not been run against a real server again."
 msgid "The nine examples of the first row have changed since that run, on 2026-12-09: they build *Cryptographic Parameters*, the *Revocation Reason* and the objects of *Register* with the functions of [structures from named fields](1), fill *Create* and *Create Key Pair* with the [shortcuts](2), and `certificate` sends Eviden KMS's structure with `kmip_item_cosmian_certificate_attributes`. The helpers are tested by `cargo test -p kmipkit-ffi` (each structure against what the Rust type reads, each shortcut against the request written field by field: `test_structures_from_named_fields` and `test_shortcuts` of `tests/c/abi.c`), and CI builds the examples. On 2026-12-10 `key_lifecycle` changed again: it retires both keys with `kmip_retire` instead of revoking and destroying them. The changed files have not been run against a real server again."
-msgstr "最初の行の 9 つのサンプルは、その実行の後、2026-12-09 に変更しました。*Cryptographic Parameters*、*Revocation Reason*、*Register* のオブジェクトを[名前付きフィールドからの構造体](1)の関数で組み立て、*Create* と *Create Key Pair* に[ショートカット](2)で値を入れ、`certificate` は `kmip_item_cosmian_certificate_attributes` で Cosmian KMS の構造体を送ります。補助関数は `cargo test -p kmipkit-ffi` がテストし（それぞれの構造体を Rust の型が読み取るものと、それぞれのショートカットをフィールドごとに書いたリクエストと比較: `tests/c/abi.c` の `test_structures_from_named_fields` と `test_shortcuts`）、CI がサンプルをビルドします。2026-12-10 に、`key_lifecycle` をもう一度変更しました。両方の鍵を、失効させて破棄する代わりに、`kmip_retire` で廃止します。変更したファイルは、実際のサーバーに対して再び実行していません。"
+msgstr "最初の行の 9 つのサンプルは、その実行の後、2026-12-09 に変更しました。*Cryptographic Parameters*、*Revocation Reason*、*Register* のオブジェクトを[名前付きフィールドからの構造体](1)の関数で組み立て、*Create* と *Create Key Pair* に[ショートカット](2)で値を入れ、`certificate` は `kmip_item_cosmian_certificate_attributes` で Eviden KMS の構造体を送ります。補助関数は `cargo test -p kmipkit-ffi` がテストし（それぞれの構造体を Rust の型が読み取るものと、それぞれのショートカットをフィールドごとに書いたリクエストと比較: `tests/c/abi.c` の `test_structures_from_named_fields` と `test_shortcuts`）、CI がサンプルをビルドします。2026-12-10 に、`key_lifecycle` をもう一度変更しました。両方の鍵を、失効させて破棄する代わりに、`kmip_retire` で廃止します。変更したファイルは、実際のサーバーに対して再び実行していません。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "kmipkit-ffi: KMIPKit for C"
@@ -1136,10 +1118,8 @@ msgid "Every operation of KMIP 2.0, 2.1 and 3.0 is a function of that shape: a r
 msgstr "KMIP 2.0、2.1、3.0 のすべての操作が、この形の関数です: リクエストの構造体を渡し、レスポンスの構造体を受け取り、`kmip_status` が返ります。"
 
 #: crates/kmipkit-ffi/README.md
-#, fuzzy
-#| msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
 msgid "Version 1.6.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against five servers so far, Eviden KMS (formerly Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9, the PQCToday KMIP server 0.17.0, PyKMIP 0.11.0 and keytend-kmip-server 0.10.0-rc.1 ([interop](4)). It has one maintainer."
-msgstr "バージョン 1.6.0（最初の安定版リリースは 1.0.0）、ABI は 2 で、1.5.0 より前は 1 です（`KMIP_ABI_VERSION`、`kmip_abi_version()`）。リリースには `c-vX.Y.Z` のタグが付き、CI がビルドした、プラットフォームごとのアーカイブが GitHub にあります（[リリース](1)）。システムのパッケージにはありません。それぞれの変更は[変更履歴](2)にあります。ABI の番号が変わるのは、古いヘッダーでビルドしたプログラムがライブラリを使えなくなる場合だけです（[安定性](3)）。これまでに 3 つの実際のサーバー、Cosmian KMS 5.31.0、Utimaco ESKM 8.54.9、PQCToday KMIP server 0.17.0 に対してテストしました（[相互運用](4)）。メンテナーは 1 人です。"
+msgstr "バージョン 1.6.1（最初の安定版リリースは 1.0.0）、ABI は 2 で、1.5.0 より前は 1 です（`KMIP_ABI_VERSION`、`kmip_abi_version()`）。リリースには `c-vX.Y.Z` のタグが付き、CI がビルドした、プラットフォームごとのアーカイブが GitHub にあります（[リリース](1)）。システムのパッケージにはありません。それぞれの変更は[変更履歴](2)にあります。ABI の番号が変わるのは、古いヘッダーでビルドしたプログラムがライブラリを使えなくなる場合だけです（[安定性](3)）。これまでに 5 つのサーバー、Eviden KMS（旧 Cosmian KMS）5.31.0、Utimaco ESKM 8.54.9、PQCToday KMIP server 0.17.0、PyKMIP 0.11.0、keytend-kmip-server 0.10.0-rc.1 に対してテストしました（[相互運用](4)）。メンテナーは 1 人です。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). The client speaks the first version of the server's list, its order of preference, that it also has."
@@ -1158,10 +1138,8 @@ msgid "A client per connection; a pool for threads; an asynchronous pool whose a
 msgstr "接続ごとに 1 つのクライアント。スレッド用のプール。レスポンスがプログラムの関数に届く非同期プール。"
 
 #: crates/kmipkit-ffi/README.md
-#, fuzzy
-#| msgid "Pure KMIP by default; a server profile per connection (those of Cosmian KMS and Utimaco ESKM built in, or one loaded from a file), the server asked which one it needs (`kmip_profile_detect`), and settings of a connection and of a single request ([profiles](1), [in C](2))."
 msgid "Pure KMIP by default; a server profile per connection (those of Eviden KMS, keytend-kmip-server, PyKMIP and Utimaco ESKM built in, or one loaded from a file), the server asked which one it needs (`kmip_profile_detect`), and settings of a connection and of a single request ([profiles](1), [in C](2))."
-msgstr "デフォルトは純粋な KMIP です。接続ごとのサーバープロファイル（Cosmian KMS と Utimaco ESKM のものは組み込み、またはファイルから読み込んだもの）、どれが必要かをサーバーに尋ねること（`kmip_profile_detect`）、接続と 1 つのリクエストの設定があります（[プロファイル](1)、[C では](2)）。"
+msgstr "デフォルトは純粋な KMIP です。接続ごとのサーバープロファイル（Eviden KMS、keytend-kmip-server、PyKMIP、Utimaco ESKM のものは組み込み、またはファイルから読み込んだもの）、どれが必要かをサーバーに尋ねること（`kmip_profile_detect`）、接続と 1 つのリクエストの設定があります（[プロファイル](1)、[C では](2)）。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "A server with no profile"
@@ -1192,10 +1170,8 @@ msgid "`include/kmipkit.h`, which includes `kmipkit_operations.h` and `kmipkit_c
 msgstr "`include/kmipkit.h`。`kmipkit_operations.h` と `kmipkit_constants.h` をインクルードします。C99 と C++11。`cargo xtask ffi` が Rust のソースから生成し、手で編集することは決してありません。"
 
 #: crates/kmipkit-ffi/README.md
-#, fuzzy
-#| msgid "The GitHub release [`v1.6.0`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.6.0-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.6.0-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
 msgid "The GitHub release [`v1.6.1`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.6.1-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.6.1-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
-msgstr "GitHub のリリース [`v1.6.0`](1) には、`linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64`（`kmipkit_c-1.6.0-<platform>.tar.gz`）と `windows-x86_64`（`kmipkit_c-1.6.0-windows-x86_64.zip`）用のビルド済みのアーカイブがあります: ヘッダー、共有ライブラリと静的ライブラリ、Windows 以外では、アーカイブをどこに展開しても機能する `kmipkit.pc`。Linux のものはシステムの OpenSSL 3 を使い、ほかには内蔵されています。Rust は必要ありません（[リリースのアーカイブから](2)）。"
+msgstr "GitHub のリリース [`v1.6.1`](1) には、`linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64`（`kmipkit_c-1.6.1-<platform>.tar.gz`）と `windows-x86_64`（`kmipkit_c-1.6.1-windows-x86_64.zip`）用のビルド済みのアーカイブがあります: ヘッダー、共有ライブラリと静的ライブラリ、Windows 以外では、アーカイブをどこに展開しても機能する `kmipkit.pc`。Linux のものはシステムの OpenSSL 3 を使い、ほかには内蔵されています。Rust は必要ありません（[リリースのアーカイブから](2)）。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "From source, it needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler. On Linux and macOS:"
@@ -1362,10 +1338,8 @@ msgid "`kmip_options_check_tls` reads the files and gives everything to OpenSSL,
 msgstr "`kmip_options_check_tls` は、接続するときと同じようにファイルを読み取り、すべてを OpenSSL に渡し、何も保持しません。何も送信せず、名前の解決も行わないので、プログラムは、起動時に設定の誤りを示せます。"
 
 #: docs/c/connecting.md
-#, fuzzy
-#| msgid "KMIP travels in two ways, each usually on its own port of the server: straight over TLS (the default) or as HTTPS `POST` requests. The port is 5696 if it is not said, for both; Cosmian KMS has HTTPS on 9998. And in three encodings: TTLV (the default, which every KMIP server has), JSON or XML."
 msgid "KMIP travels in two ways, each usually on its own port of the server: straight over TLS (the default) or as HTTPS `POST` requests. The port is 5696 if it is not said, for both; Eviden KMS (formerly Cosmian KMS) has HTTPS on 9998. And in three encodings: TTLV (the default, which every KMIP server has), JSON or XML."
-msgstr "KMIP の運び方は 2 つあり、普通はそれぞれサーバーの別のポートです: TLS で直接（デフォルト）、または HTTPS の `POST` リクエストとして。ポートは、指定しなければどちらも 5696 です。Cosmian KMS の HTTPS は 9998 です。エンコーディングは 3 つです: TTLV（デフォルト。すべての KMIP サーバーにあります）、JSON、XML。"
+msgstr "KMIP の運び方は 2 つあり、普通はそれぞれサーバーの別のポートです: TLS で直接（デフォルト）、または HTTPS の `POST` リクエストとして。ポートは、指定しなければどちらも 5696 です。Eviden KMS（旧 Cosmian KMS）の HTTPS は 9998 です。エンコーディングは 3 つです: TTLV（デフォルト。すべての KMIP サーバーにあります）、JSON、XML。"
 
 #: docs/c/connecting.md
 msgid "Nothing else in the program changes: the operations and their structures are the same whatever carries them."
@@ -1376,10 +1350,8 @@ msgid "The library writes what KMIP says unless told otherwise. What a known ser
 msgstr "ライブラリは、別の指示がない限り、KMIP が定めるとおりに書きます。既知のサーバーがそのほかに必要とするものが、その **プロファイル** です。あるバージョンの 1 つの製品に必要な設定で、それぞれに理由があります（[profiles.md](1)）。製品とそのバージョンで、接続ごとに選びます（`kmip_options` の `profile_product` と `profile_version`）。オプションのフィールドはプロファイルより、`kmip_call` のフィールドは両方より優先されます（[すべての設定](2)）。"
 
 #: docs/c/connecting.md
-#, fuzzy
-#| msgid "A program that talks to several servers makes one client for each, each with its server's profile, and the same calls go to all of them: it never asks which server it is talking to. `profiles.c` does it with two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, and one request with a setting of its own:"
 msgid "A program that talks to several servers makes one client for each, each with its server's profile, and the same calls go to all of them: it never asks which server it is talking to. `profiles.c` does it with two servers, one as KMIP says and one with the profile of Eviden KMS 5.30.0, and one request with a setting of its own:"
-msgstr "複数のサーバーと通信するプログラムは、サーバーごとに、そのプロファイルを使ったクライアントを 1 つ作ります。どれにも同じ呼び出しを送り、どのサーバーと通信しているかを調べる必要は決してありません。`profiles.c` は、2 つのサーバーでこれを行います。1 つは KMIP のとおり、もう 1 つは Cosmian KMS 5.30.0 のプロファイルを使い、1 つのリクエストには独自の設定を付けます。"
+msgstr "複数のサーバーと通信するプログラムは、サーバーごとに、そのプロファイルを使ったクライアントを 1 つ作ります。どれにも同じ呼び出しを送り、どのサーバーと通信しているかを調べる必要は決してありません。`profiles.c` は、2 つのサーバーでこれを行います。1 つは KMIP のとおり、もう 1 つは Eviden KMS 5.30.0 のプロファイルを使い、1 つのリクエストには独自の設定を付けます。"
 
 #: docs/c/connecting.md
 msgid "Against the test server of the repository, its HTTPS port as the second server (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`), it prints:"
@@ -2158,10 +2130,8 @@ msgid "*Certificate* (DER for `KMIP_CERTIFICATE_TYPE_X_509`)"
 msgstr "*Certificate*（`KMIP_CERTIFICATE_TYPE_X_509` では DER）"
 
 #: docs/c/messages.md
-#, fuzzy
-#| msgid "Cosmian KMS's *Certificate Attributes* from a `kmip_cosmian_certificate_attributes` (`KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT`), every field written, a null one empty"
 msgid "*Certificate Attributes* of Eviden KMS (formerly Cosmian KMS), from a `kmip_cosmian_certificate_attributes` (`KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT`), every field written, a null one empty"
-msgstr "`kmip_cosmian_certificate_attributes`（`KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT`）からの、Cosmian KMS の *Certificate Attributes*。すべてのフィールドを書き、null のものは空にする"
+msgstr "`kmip_cosmian_certificate_attributes`（`KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT`）からの、Eviden KMS（旧 Cosmian KMS）の *Certificate Attributes*。すべてのフィールドを書き、null のものは空にする"
 
 #: docs/c/messages.md
 msgid "*Certify* on that server ([vendors](1))"
@@ -3404,16 +3374,12 @@ msgid "**Rotate.** *Re-key* makes a new key with the same attributes that replac
 msgstr "**ローテーションする。** *Re-key* は、この鍵を置き換える、同じ属性の新しい鍵を作ります。サーバーが 2 つをリンクするので、古い鍵で古いデータを引き続き復号できます。"
 
 #: docs/c/keys.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0 then refuses a *Get* of the old key, Deactivated by the Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity; *Export* (`kmip_export`) gives the key ([D17](1))."
 msgid "Eviden KMS (formerly Cosmian KMS) 5.30.0 then refuses a *Get* of the old key, Deactivated by the Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity; *Export* (`kmip_export`) gives the key ([D17](1))."
-msgstr "その後、Cosmian KMS 5.30.0 は、Re-key で Deactivated になった古い鍵の *Get* を拒否します: *Permission Denied*、`DENIED`。理由は、クライアントの身元ではなくサーバーのポリシーです。*Export*（`kmip_export`）なら鍵を取得できます（[D17](1)）。"
+msgstr "その後、Eviden KMS（旧 Cosmian KMS）5.30.0 は、Re-key で Deactivated になった古い鍵の *Get* を拒否します: *Permission Denied*、`DENIED`。理由は、クライアントの身元ではなくサーバーのポリシーです。*Export*（`kmip_export`）なら鍵を取得できます（[D17](1)）。"
 
 #: docs/c/keys.md
-#, fuzzy
-#| msgid "**Retire.** KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57). So an Active key is revoked first, and revoking says why. The library does not check the state; the server does, and a server may not enforce the rule. Cosmian KMS 5.30.0:"
 msgid "**Retire.** KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57). So an Active key is revoked first, and revoking says why. The library does not check the state; the server does, and a server may not enforce the rule. Eviden KMS 5.30.0:"
-msgstr "**廃止する。** KMIP がオブジェクトを破棄するのは、Pre-Active または Deactivated の状態だけで（KMIP 2.1 §6.1.15）、Compromised のものは Destroyed Compromised になります（状態モデル、§4.57）。そのため、Active の鍵は先に失効させ、失効ではその理由を示します。ライブラリは状態を検査しません。検査するのはサーバーで、サーバーがこの規則を強制しないこともあります。Cosmian KMS 5.30.0:"
+msgstr "**廃止する。** KMIP がオブジェクトを破棄するのは、Pre-Active または Deactivated の状態だけで（KMIP 2.1 §6.1.15）、Compromised のものは Destroyed Compromised になります（状態モデル、§4.57）。そのため、Active の鍵は先に失効させ、失効ではその理由を示します。ライブラリは状態を検査しません。検査するのはサーバーで、サーバーがこの規則を強制しないこともあります。Eviden KMS 5.30.0:"
 
 #: docs/c/keys.md
 msgid "The *Revocation Reason* is an [item](1) that `kmip_item_revocation_reason` makes from its code and message ([structures from named fields](2))."
@@ -3552,16 +3518,12 @@ msgid "If the secret cannot be read the function gives null, and the program sho
 msgstr "シークレットを読み取れなければ、関数は null を返し、プログラムはそこで終わるべきです。空のパスワードで続けないでください。`config_secret_free` は、解放する前にテキストを消去します。プログラムがシークレットを使ったら、すぐに呼び出してください。新しい値を使うには、プログラムを再起動してください。[`config_secret.c`](1) が使っています。"
 
 #: docs/c/keys.md
-#, fuzzy
-#| msgid "The whole program is [`certificate.c`](1). *Certify* has the server issue an X.509 certificate for a public key it holds. The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why that key was made with *Certificate Sign*."
 msgid "The whole program is [`certificate.c`](1). *Certify* has the server issue an X.509 certificate for a public key it holds. The request names no authority, and KMIP leaves to the server which one signs then. Eviden KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why that key was made with *Certificate Sign*."
-msgstr "完全なプログラムは [`certificate.c`](1) です。*Certify* は、サーバーが保管する公開鍵の X.509 証明書を、サーバーに発行させます。リクエストは認証局を指定せず、その場合にどれが署名するかを、KMIP はサーバーに任せています。Cosmian KMS 5.30.0 は、同じ鍵ペアの秘密鍵で署名します（自己署名）。その鍵を *Certificate Sign* 付きで作ったのは、そのためです。"
+msgstr "完全なプログラムは [`certificate.c`](1) です。*Certify* は、サーバーが保管する公開鍵の X.509 証明書を、サーバーに発行させます。リクエストは認証局を指定せず、その場合にどれが署名するかを、KMIP はサーバーに任せています。Eviden KMS 5.30.0 は、同じ鍵ペアの秘密鍵で署名します（自己署名）。その鍵を *Certificate Sign* 付きで作ったのは、そのためです。"
 
 #: docs/c/keys.md
-#, fuzzy
-#| msgid "How the subject is said changed between KMIP versions, and servers differ: Cosmian KMS 5.30.0 reads it only from a structure of its own, which the example sends when told the server is that product ([vendors](1))."
 msgid "How the subject is said changed between KMIP versions, and servers differ: Eviden KMS 5.30.0 reads it only from a structure of its own, which the example sends when told the server is that product ([vendors](1))."
-msgstr "主体者の指定方法は KMIP のバージョンによって変わり、サーバーによっても異なります。Cosmian KMS 5.30.0 は、独自の構造体からだけ読み取ります。サンプルは、サーバーがその製品であると指定されると、それを送ります（[ベンダー](1)）。"
+msgstr "主体者の指定方法は KMIP のバージョンによって変わり、サーバーによっても異なります。Eviden KMS 5.30.0 は、独自の構造体からだけ読み取ります。サンプルは、サーバーがその製品であると指定されると、それを送ります（[ベンダー](1)）。"
 
 #: docs/c/keys.md
 msgid "A certificate the program already has is stored with *Register*: the object is `kmip_item_certificate(KMIP_CERTIFICATE_TYPE_X_509, der, len)`, and `kmip_register_request_set_object` sets `object_type` to `KMIP_OBJECT_TYPE_CERTIFICATE` from it."
@@ -4432,10 +4394,8 @@ msgid "`KMIP_STATUS_CONNECTION`: `could not connect to <host>:<port> (connection
 msgstr "`KMIP_STATUS_CONNECTION`: `could not connect to <host>:<port> (connection refused)`、または解決できないホスト名では `could not find the address of <host>`（ヒントは、名前と DNS を確認するように示します）。どちらでも、プログラムから何も出ていません。`kmip_error_nothing_was_sent` は true です。待ち受けるもののないポートに対して:"
 
 #: docs/c/troubleshooting.md
-#, fuzzy
-#| msgid "Check `host` and `port`. 5696 is KMIP over TLS; a server that also takes HTTPS has another port for it (Cosmian KMS: 9998). Between the program and the server there may be a firewall: `openssl s_client -connect host:port` from the same machine tells whether TLS gets through at all."
 msgid "Check `host` and `port`. 5696 is KMIP over TLS; a server that also takes HTTPS has another port for it (Eviden KMS, formerly Cosmian KMS: 9998). Between the program and the server there may be a firewall: `openssl s_client -connect host:port` from the same machine tells whether TLS gets through at all."
-msgstr "`host` と `port` を確認してください。5696 は TLS での KMIP です。HTTPS も受け付けるサーバーには、そのための別のポートがあります（Cosmian KMS: 9998）。プログラムとサーバーの間にファイアウォールがあることもあります。同じマシンからの `openssl s_client -connect host:port` で、TLS がそもそも通るかどうかが分かります。"
+msgstr "`host` と `port` を確認してください。5696 は TLS での KMIP です。HTTPS も受け付けるサーバーには、そのための別のポートがあります（Eviden KMS（旧 Cosmian KMS）: 9998）。プログラムとサーバーの間にファイアウォールがあることもあります。同じマシンからの `openssl s_client -connect host:port` で、TLS がそもそも通るかどうかが分かります。"
 
 #: docs/c/troubleshooting.md
 msgid "The connection opens and then the first exchange, which is the *Discover Versions* of `kmip_connect`, waits until `timeout_ms`, or is cut. The usual cause is that the server does not speak, on that port, what the client sends. TTLV straight over TLS to the port where the server takes HTTPS (with `timeout_ms` at one second):"
@@ -4538,10 +4498,8 @@ msgid "No object with that identifier, or one the client may not see."
 msgstr "その識別子のオブジェクトがないか、クライアントには見えないものです。"
 
 #: docs/c/troubleshooting.md
-#, fuzzy
-#| msgid "The client's identity (its certificate, its credential) may not do that to that object, or it belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with *Export* ([D17](1)). The hint names both causes."
 msgid "The client's identity (its certificate, its credential) may not do that to that object, or it belongs to another user; or the server's policy denies it in the object's state: Eviden KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with *Export* ([D17](1)). The hint names both causes."
-msgstr "クライアントの身元（証明書、認証情報）では、そのオブジェクトに対してそれを行えないか、オブジェクトが別のユーザーのものです。または、オブジェクトの状態により、サーバーのポリシーが拒否しています。Cosmian KMS 5.30.0 は、すべての *Re-key* が後に残す Deactivated の鍵の *Get* を拒否し、*Export* では返します（[D17](1)）。ヒントは両方の原因を示します。"
+msgstr "クライアントの身元（証明書、認証情報）では、そのオブジェクトに対してそれを行えないか、オブジェクトが別のユーザーのものです。または、オブジェクトの状態により、サーバーのポリシーが拒否しています。Eviden KMS 5.30.0 は、すべての *Re-key* が後に残す Deactivated の鍵の *Get* を拒否し、*Export* では返します（[D17](1)）。ヒントは両方の原因を示します。"
 
 #: docs/c/troubleshooting.md
 msgid "*Invalid Field*, *Invalid Message*"
@@ -4556,10 +4514,8 @@ msgid "The key is not *Active* (use) or is *Active* (destroy): revoke it first, 
 msgstr "鍵が *Active* ではない（使用する場合）か、*Active* である（破棄する場合）。先に失効させるか、Active の場合だけ失効させてから破棄する `kmip_retire` を使ってください（[鍵のライフサイクル](1)）。ヒントが、それぞれの状態で何が許されるかを示します。"
 
 #: docs/c/troubleshooting.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure: `kmip_item_cosmian_certificate_attributes` ([vendors](1)). The hint says so, and names the profile if the connection has none."
 msgid "Eviden KMS 5.30.0 reads the subject of *Certify* only from its own structure: `kmip_item_cosmian_certificate_attributes` ([vendors](1)). The hint says so, and names the profile if the connection has none."
-msgstr "Cosmian KMS 5.30.0 は、*Certify* の主体者を、独自の構造体 `kmip_item_cosmian_certificate_attributes` からだけ読み取ります（[ベンダー](1)）。ヒントがそのことと、接続にプロファイルがなければプロファイルを示します。"
+msgstr "Eviden KMS 5.30.0 は、*Certify* の主体者を、独自の構造体 `kmip_item_cosmian_certificate_attributes` からだけ読み取ります（[ベンダー](1)）。ヒントがそのことと、接続にプロファイルがなければプロファイルを示します。"
 
 #: docs/c/troubleshooting.md
 msgid "When the server refuses a mask (of one bit or more) or an enumeration written by name in JSON or XML, the error's hint says so and names the setting (`mask_names = KMIP_MASK_NAMES_NUMBER`, `enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`) and the profiles (`profile_product` and `profile_version`): a server that reads only some of the forms KMIP allows ([options](1))."
@@ -6666,10 +6622,8 @@ msgid "A value a product adds to an enumeration of KMIP: `KMIP_COSMIAN_BLOCK_CIP
 msgstr "KMIP の列挙型に製品が加える値: `KMIP_COSMIAN_BLOCK_CIPHER_MODE_GCM_SIV`。"
 
 #: docs/c/vendors.md
-#, fuzzy
-#| msgid "The constants are generated from the same tables as the Rust ones (`vendors/` in the repository). One product is included, Cosmian KMS ([what is included](1))."
 msgid "The constants are generated from the same tables as the Rust ones (`vendors/` in the repository). One product is included, Eviden KMS (formerly Cosmian KMS) ([what is included](1))."
-msgstr "定数は、Rust のものと同じテーブルから生成されます（リポジトリの `vendors/`）。含まれている製品は 1 つ、Cosmian KMS です（[含まれるもの](1)）。"
+msgstr "定数は、Rust のものと同じテーブルから生成されます（リポジトリの `vendors/`）。含まれている製品は 1 つ、Eviden KMS（旧 Cosmian KMS）です（[含まれるもの](1)）。"
 
 #: docs/c/vendors.md
 msgid "The same numbers can be looked up by name when the program runs, for a product chosen then:"
@@ -6748,20 +6702,16 @@ msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Id
 msgstr "*Vendor Attribute* には固有のタグがありません。*Vendor Identification* と *Attribute Name* で指定し、どちらも完全に一致するかどうかで比較します（[vendors.md](1)）。ヘッダーの 4 つの関数が、この 2 つのテキストを受け取ります。"
 
 #: docs/c/vendors.md
-#, fuzzy
-#| msgid "The value is an item of any type whose tag is `KMIP_TAG_ATTRIBUTE_VALUE`; the attribute becomes its owner. The value that is read belongs to the list, and is null if the attribute is not there. A list of attributes takes one with `kmip_attributes_add_vendor_attribute`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
 msgid "The value is an item of any type whose tag is `KMIP_TAG_ATTRIBUTE_VALUE`; the attribute becomes its owner. The value that is read belongs to the list, and is null if the attribute is not there. A list of attributes takes one with `kmip_attributes_add_vendor_attribute`. The names of Eviden KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr "値は、タグが `KMIP_TAG_ATTRIBUTE_VALUE` の、任意の型のアイテムで、属性がその所有者になります。読み取った値はリストに属し、属性がなければ null です。属性のリストには `kmip_attributes_add_vendor_attribute` で加えます。Cosmian KMS の名前は定数で、それぞれにベンダーが付いています（[一覧](1)）。1 年間有効な証明書:"
+msgstr "値は、タグが `KMIP_TAG_ATTRIBUTE_VALUE` の、任意の型のアイテムで、属性がその所有者になります。読み取った値はリストに属し、属性がなければ null です。属性のリストには `kmip_attributes_add_vendor_attribute` で加えます。Eviden KMS の名前は定数で、それぞれにベンダーが付いています（[一覧](1)）。1 年間有効な証明書:"
 
 #: docs/c/vendors.md
 msgid "A server that was given another vendor takes that text instead of `KMIP_COSMIAN_VENDOR_IDENTIFICATION`."
 msgstr "別のベンダーを設定したサーバーでは、`KMIP_COSMIAN_VENDOR_IDENTIFICATION` の代わりにそのテキストを使います。"
 
 #: docs/c/vendors.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own *Certificate Attributes* structure (`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`), and refuses it unless it has all 24 fields (*Certificate Subject CN* to *Certificate Issuer DN Qualifier*, the attributes of KMIP 2.1 §4.6), the empty ones too ([the server's discrepancies](1)). `kmip_item_cosmian_certificate_attributes` makes it from named fields: a field left null is written empty. It goes into the list of attributes with `kmip_attributes_add_item`, as any attribute (Rust's `.attribute(subject)`); `kmip_attributes_add_raw` would also send it, unchecked, and is not needed. When the server refuses the standard subject attributes (\"Certify from Subject: the subject name is not found in the attributes\"), the error's hint names this function. [`certificate.c`](2) sends this structure when `KMIP_PROFILE` names Cosmian KMS, and the standard attributes otherwise."
 msgid "Eviden KMS 5.30.0 reads the subject of *Certify* only from its own *Certificate Attributes* structure (`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`), and refuses it unless it has all 24 fields (*Certificate Subject CN* to *Certificate Issuer DN Qualifier*, the attributes of KMIP 2.1 §4.6), the empty ones too ([the server's discrepancies](1)). `kmip_item_cosmian_certificate_attributes` makes it from named fields: a field left null is written empty. It goes into the list of attributes with `kmip_attributes_add_item`, as any attribute (Rust's `.attribute(subject)`); `kmip_attributes_add_raw` would also send it, unchecked, and is not needed. When the server refuses the standard subject attributes (\"Certify from Subject: the subject name is not found in the attributes\"), the error's hint names this function. [`certificate.c`](2) sends this structure when `KMIP_PROFILE` names Eviden KMS, and the standard attributes otherwise."
-msgstr "Cosmian KMS 5.30.0 は、*Certify* の主体者を独自の *Certificate Attributes* 構造体（`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`）からだけ読み取り、空のものも含めて 24 のフィールド（*Certificate Subject CN* から *Certificate Issuer DN Qualifier* まで。KMIP 2.1 §4.6 の属性）がすべてなければ拒否します（[サーバーの相違](1)）。`kmip_item_cosmian_certificate_attributes` は、名前付きフィールドからそれを作ります。null のままのフィールドは空で書かれます。ほかの属性と同じように、`kmip_attributes_add_item` で属性のリストに入れます（Rust の `.attribute(subject)`）。`kmip_attributes_add_raw` でも検査せずに送れますが、必要ありません。サーバーが標準の主体者の属性を拒否すると（\"Certify from Subject: the subject name is not found in the attributes\"）、エラーのヒントがこの関数を示します。[`certificate.c`](2) は、`KMIP_PROFILE` が Cosmian KMS を示す場合にこの構造体を、ほかの場合に標準の属性を送ります。"
+msgstr "Eviden KMS 5.30.0 は、*Certify* の主体者を独自の *Certificate Attributes* 構造体（`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`）からだけ読み取り、空のものも含めて 24 のフィールド（*Certificate Subject CN* から *Certificate Issuer DN Qualifier* まで。KMIP 2.1 §4.6 の属性）がすべてなければ拒否します（[サーバーの相違](1)）。`kmip_item_cosmian_certificate_attributes` は、名前付きフィールドからそれを作ります。null のままのフィールドは空で書かれます。ほかの属性と同じように、`kmip_attributes_add_item` で属性のリストに入れます（Rust の `.attribute(subject)`）。`kmip_attributes_add_raw` でも検査せずに送れますが、必要ありません。サーバーが標準の主体者の属性を拒否すると（\"Certify from Subject: the subject name is not found in the attributes\"）、エラーのヒントがこの関数を示します。[`certificate.c`](2) は、`KMIP_PROFILE` が Eviden KMS を示す場合にこの構造体を、ほかの場合に標準の属性を送ります。"
 
 #: docs/c/vendors.md
 msgid "The fields are those of the Rust type [`kmipkit::vendors::cosmian::CertificateAttributes`](1), by the same names: `subject_cn`, `subject_o`, `subject_ou`, `subject_email`, `subject_c`, `subject_st`, `subject_l`, `subject_uid`, `subject_serial_number`, `subject_title`, `subject_dc`, `subject_dn_qualifier`, and the same twelve for the issuer: `issuer_cn`, `issuer_o`, `issuer_ou`, `issuer_email`, `issuer_c`, `issuer_st`, `issuer_l`, `issuer_uid`, `issuer_serial_number`, `issuer_title`, `issuer_dc`, `issuer_dn_qualifier`."
@@ -6828,10 +6778,8 @@ msgid "The first line has the vendor's name; the second, from `kmip_item_encode`
 msgstr "1 行目にはベンダーの名前があり、`kmip_item_encode` による、または `vendor_names` を `false` のままにした 2 行目には、16 進数のタグがあります。3 つ目のフィールドは `hexadecimal_enumerations` で、KMIP 自身の列挙型の値を番号で書きます（`\"value\":\"Active\"` の代わりに `\"value\":\"0x00000002\"`）。ほかのフィールドは、Profiles が KMIP 自身のアイテムに許すほかの形式を選びます（`mask_numbers`、`hexadecimal_tags` など: [オプション](1)）。TTLV に名前はないので、これらはどれも適用されません。"
 
 #: docs/c/vendors.md
-#, fuzzy
-#| msgid "A server profile (`profile_product` and `profile_version` of `kmip_options`) may declare its product, as `vendors` would: the profile of Cosmian KMS 5.30.0 does, and writes its items by name ([profiles.md](1))."
 msgid "A server profile (`profile_product` and `profile_version` of `kmip_options`) may declare its product, as `vendors` would: the profile of Eviden KMS 5.30.0 does, and writes its items by name ([profiles.md](1))."
-msgstr "サーバープロファイル（`kmip_options` の `profile_product` と `profile_version`）は、`vendors` と同じように製品を宣言できます。Cosmian KMS 5.30.0 のプロファイルは宣言し、そのアイテムを名前で書きます（[profiles.md](1)）。"
+msgstr "サーバープロファイル（`kmip_options` の `profile_product` と `profile_version`）は、`vendors` と同じように製品を宣言できます。Eviden KMS 5.30.0 のプロファイルは宣言し、そのアイテムを名前で書きます（[profiles.md](1)）。"
 
 #: docs/c/vendors.md
 msgid "What a server accepts and KMIP does not say"
@@ -7262,10 +7210,8 @@ msgid "Which library is loaded"
 msgstr "どのライブラリが読み込まれているか"
 
 #: docs/c/diagnostics.md
-#, fuzzy
-#| msgid "`kmip_library_version()` is the version of the library the program runs with (`\"1.6.0\"`), and `kmip_abi_version()` the number of its binary interface (`2`). The header has no version of its own; it has the ABI it describes, `KMIP_ABI_VERSION`. A program that compares the two at start finds a library it cannot use before its first call ([the ABI](1), [stability](2)). `kmip_openssl_version()` (from 1.1.0 on) is the OpenSSL it runs with, as OpenSSL names itself (`\"OpenSSL 3.5.5 27 Jan 2026\"`): the system's or the one built in, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](3))."
 msgid "`kmip_library_version()` is the version of the library the program runs with (`\"1.6.1\"`), and `kmip_abi_version()` the number of its binary interface (`2`). The header has no version of its own; it has the ABI it describes, `KMIP_ABI_VERSION`. A program that compares the two at start finds a library it cannot use before its first call ([the ABI](1), [stability](2)). `kmip_openssl_version()` (from 1.1.0 on) is the OpenSSL it runs with, as OpenSSL names itself (`\"OpenSSL 3.5.5 27 Jan 2026\"`): the system's or the one built in, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](3))."
-msgstr "`kmip_library_version()` は、プログラムが使っているライブラリのバージョン（`\"1.6.0\"`）で、`kmip_abi_version()` は、そのバイナリインターフェイスの番号（`2`）です。ヘッダーに独自のバージョンはなく、記述している ABI、`KMIP_ABI_VERSION` があります。起動時に 2 つを比較するプログラムは、使えないライブラリを、最初の呼び出しの前に見つけられます（[ABI](1)、[安定性](2)）。`kmip_openssl_version()`（1.1.0 以降）は、使っている OpenSSL を、OpenSSL 自身の名乗るとおりに（`\"OpenSSL 3.5.5 27 Jan 2026\"`）返します。システムのもの、または内蔵されたもので、OpenSSL のアドバイザリがプログラムに関係するかどうかを知るためのものです（[OpenSSL](3)）。"
+msgstr "`kmip_library_version()` は、プログラムが使っているライブラリのバージョン（`\"1.6.1\"`）で、`kmip_abi_version()` は、そのバイナリインターフェイスの番号（`2`）です。ヘッダーに独自のバージョンはなく、記述している ABI、`KMIP_ABI_VERSION` があります。起動時に 2 つを比較するプログラムは、使えないライブラリを、最初の呼び出しの前に見つけられます（[ABI](1)、[安定性](2)）。`kmip_openssl_version()`（1.1.0 以降）は、使っている OpenSSL を、OpenSSL 自身の名乗るとおりに（`\"OpenSSL 3.5.5 27 Jan 2026\"`）返します。システムのもの、または内蔵されたもので、OpenSSL のアドバイザリがプログラムに関係するかどうかを知るためのものです（[OpenSSL](3)）。"
 
 #: docs/c/diagnostics.md
 msgid "From 1.5.0 on, `kmip_copy_fips_state()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module. Each place may be null; the two texts are freed with `kmip_string_free`."
@@ -8276,10 +8222,8 @@ msgid "Part of the [C guide](1). What can be relied on today, what can change, a
 msgstr "[C のガイド](1)の一部です。今日頼れるもの、変わる可能性のあるもの、ヘッダーが拡張のためにどう書かれているかを説明します。プロジェクトのリリースと、すべての言語に共通の約束は、[ガバナンス](2)にあります。"
 
 #: docs/c/stability.md
-#, fuzzy
-#| msgid "`1.6.0`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](1))."
 msgid "`1.6.1`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](1))."
-msgstr "`1.6.0`: `kmip_library_version()` と、`kmipkit.pc` の `Version`。独自の系列で、`c-vX.Y.Z` としてリリースされます（[リリース](1)）。"
+msgstr "`1.6.1`: `kmip_library_version()` と、`kmipkit.pc` の `Version`。独自の系列で、`c-vX.Y.Z` としてリリースされます（[リリース](1)）。"
 
 #: docs/c/stability.md
 msgid "ABI"
@@ -8290,10 +8234,8 @@ msgid "`2` from 1.5.0 on, `1` before: `KMIP_ABI_VERSION` in `kmipkit.h`, `kmip_a
 msgstr "1.5.0 以降は `2`、それより前は `1`: `kmipkit.h` の `KMIP_ABI_VERSION` と、ライブラリの `kmip_abi_version()`。"
 
 #: docs/c/stability.md
-#, fuzzy
-#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, [`v1.6.0`](1). 1.5.0, 1.5.1 and 1.6.0 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1, [`v1.6.1`](1). 1.5.0, 1.5.1, 1.6.0 and 1.6.1 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
-msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1、1.6.0、[`v1.6.0`](1)。1.5.0、1.5.1、1.6.0 は ABI 2、それより前は ABI 1 です。CI がビルドします: ヘッダー、共有ライブラリと静的ライブラリ、`kmipkit.pc` を、チェックサム、SBOM、来歴とともに持つ、プラットフォームごとのアーカイブ（[リリースの内容](2)）。クローンからライブラリをビルドすることもできます（[ビルド](3)）。システムのパッケージはありません。"
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1、1.6.0、1.6.1、[`v1.6.1`](1)。1.5.0、1.5.1、1.6.0、1.6.1 は ABI 2、それより前は ABI 1 です。CI がビルドします: ヘッダー、共有ライブラリと静的ライブラリ、`kmipkit.pc` を、チェックサム、SBOM、来歴とともに持つ、プラットフォームごとのアーカイブ（[リリースの内容](2)）。クローンからライブラリをビルドすることもできます（[ビルド](3)）。システムのパッケージはありません。"
 
 #: docs/c/stability.md
 msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](2)."

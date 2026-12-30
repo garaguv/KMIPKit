@@ -74,10 +74,8 @@ msgid "**What it is.** A KMIP client for KMIP 2.0, 2.1 and 3.0: every operation,
 msgstr "**何であるか。** KMIP 2.0、2.1、3.0 の KMIP クライアントです。すべての操作、TTLV、JSON、XML に対応し、TLS と HTTPS を使い、Rust、C、Java、C#、C++、Python、Go、Node.js から使えます。サーバーではなく、KMIP 1.x ではなく、暗号ライブラリでもありません（[対象範囲](1)）。"
 
 #: docs/evaluating/README.md
-#, fuzzy
-#| msgid "**Maturity.** The 66 operations of KMIP 2.0, 2.1 and 3.0 are tested in the eight languages, with every field, against a server of the tests ([how](1)), and the 609 OASIS test cases are read and written in Rust. Real servers do not have them all, and were tried with fewer. Young in every other way. Version 1.6.0 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](2)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](3) ([stability](4))."
 msgid "**Maturity.** The 66 operations of KMIP 2.0, 2.1 and 3.0 are tested in the eight languages, with every field, against a server of the tests ([how](1)), and the 609 OASIS test cases are read and written in Rust. Real servers do not have them all, and were tried with fewer. Young in every other way. Version 1.6.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](2)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](3) ([stability](4))."
-msgstr "**成熟度。** KMIP 2.0、2.1、3.0 の 66 の操作は、8 つの言語で、すべてのフィールドを付けて、テストのサーバーに対してテストしています（[方法](1)）。609 の OASIS テストケースは、Rust で読み書きしています。実際のサーバーは、すべての操作には対応しておらず、より少ない操作で試しています。ほかのすべての点では、まだ若いプロジェクトです。バージョンは 1.6.0（最初の安定版リリースは 1.0.0）、履歴は 2026-12-07 から、テストした実際のサーバーは 3 つです（[相互運用](2)）。インターフェイスは固まっています。1.0.0 以降、プログラムを壊すのは MAJOR リリースだけです。ただし、[MINOR がより厳しくなることはあります](3)（[安定性](4)）。"
+msgstr "**成熟度。** KMIP 2.0、2.1、3.0 の 66 の操作は、8 つの言語で、すべてのフィールドを付けて、テストのサーバーに対してテストしています（[方法](1)）。609 の OASIS テストケースは、Rust で読み書きしています。実際のサーバーは、すべての操作には対応しておらず、より少ない操作で試しています。ほかのすべての点では、まだ若いプロジェクトです。バージョンは 1.6.1（最初の安定版リリースは 1.0.0）、履歴は 2026-12-07 から、テストした実際のサーバーは 3 つです（[相互運用](2)）。インターフェイスは固まっています。1.0.0 以降、プログラムを壊すのは MAJOR リリースだけです。ただし、[MINOR がより厳しくなることはあります](3)（[安定性](4)）。"
 
 #: docs/evaluating/README.md
 msgid "**Cost to learn.** One call shape for every operation, a guide per language that starts from a program that runs, a program per task ([adoption](1))."
@@ -196,10 +194,8 @@ msgid "**Support.** The issue tracker, best effort. No contract, no response tim
 msgstr "**サポート。** イシュートラッカーで、ベストエフォートです。契約も応答時間もありません（[サポート](1)）。"
 
 #: docs/evaluating/README.md
-#, fuzzy
-#| msgid "**Releases.** Seventeen packages, and eight of crypto-agility, each with its own version, changelog and tag, built and published by CI. Eleven releases of five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.6.0, besides fixes; six of the profile probe, and two fixes; seven of C# and C++ and of the crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and six of the crypto-agility of Rust, C and Go, which has no 1.4.0; six of the command line, and five of the integrations with frameworks, besides fixes, from 1.1.0 on; four of the plugins of the editors, 1.1.0, 1.2.0, 1.5.0 and 1.6.0, and a fix; four, from 1.3.0 to 1.6.0, of Node.js and its crypto-agility and of the PKCS#11 module, and a fix; three, 1.3.0, 1.5.0 and 1.6.0, and two fixes, of the Terraform provider and the image for Kubernetes. 1.5.1 was a fix of all but the plugins of the editors, and the last, 1.6.0, is of every package ([releases](1))."
 msgid "**Releases.** Seventeen packages, and eight of crypto-agility, each with its own version, changelog and tag, built and published by CI. Eleven releases of five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.6.0, besides fixes; six of the profile probe, and two fixes; seven of C# and C++ and of the crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and six of the crypto-agility of Rust, C and Go, which has no 1.4.0; six of the command line, and five of the integrations with frameworks, besides fixes, from 1.1.0 on; four of the plugins of the editors, 1.1.0, 1.2.0, 1.5.0 and 1.6.0, and a fix; four, from 1.3.0 to 1.6.0, of Node.js and its crypto-agility and of the PKCS#11 module, and a fix; three, 1.3.0, 1.5.0 and 1.6.0, and two fixes, of the Terraform provider and the image for Kubernetes. 1.6.0 is of every package; 1.5.1 before it and the last, 1.6.1, are fixes of all but the plugins of the editors ([releases](1))."
-msgstr "**リリース。** 17 のパッケージと、クリプトアジリティの 8 つのパッケージです。それぞれに独自のバージョン、変更履歴、タグがあり、CI がビルドして公開します。修正を除き、そのうちの 5 つ（Rust、C、Java、Python、Go）は 0.1.0 から 1.6.0 まで 11 回、プロファイルプローブは 6 回と修正が 2 回、C#、C++ と、Java、C#、C++、Python のクリプトアジリティは 1.0.0 以降 7 回、1.4.0 のない Rust、C、Go のクリプトアジリティは 6 回です。1.1.0 以降、コマンドラインは 6 回、フレームワークとの統合は修正を除き 5 回です。エディターのプラグインは 1.1.0、1.2.0、1.5.0、1.6.0 の 4 回と修正が 1 回、Node.js とそのクリプトアジリティ、PKCS#11 モジュールは 1.3.0 から 1.6.0 まで 4 回と修正が 1 回、Terraform プロバイダーと Kubernetes 用のイメージは 1.3.0、1.5.0、1.6.0 の 3 回と修正が 2 回です。1.5.1 は、エディターのプラグインを除くすべての修正でした。最新の 1.6.0 は、すべてのパッケージのものです（[リリース](1)）。"
+msgstr "**リリース。** 17 のパッケージと、クリプトアジリティの 8 つのパッケージです。それぞれに独自のバージョン、変更履歴、タグがあり、CI がビルドして公開します。修正を除き、そのうちの 5 つ（Rust、C、Java、Python、Go）は 0.1.0 から 1.6.0 まで 11 回、プロファイルプローブは 6 回と修正が 2 回、C#、C++ と、Java、C#、C++、Python のクリプトアジリティは 1.0.0 以降 7 回、1.4.0 のない Rust、C、Go のクリプトアジリティは 6 回です。1.1.0 以降、コマンドラインは 6 回、フレームワークとの統合は修正を除き 5 回です。エディターのプラグインは 1.1.0、1.2.0、1.5.0、1.6.0 の 4 回と修正が 1 回、Node.js とそのクリプトアジリティ、PKCS#11 モジュールは 1.3.0 から 1.6.0 まで 4 回と修正が 1 回、Terraform プロバイダーと Kubernetes 用のイメージは 1.3.0、1.5.0、1.6.0 の 3 回と修正が 2 回です。1.6.0 は、すべてのパッケージのものです。その前の 1.5.1 と、最新の 1.6.1 は、エディターのプラグインを除くすべての修正です（[リリース](1)）。"
 
 #: docs/evaluating/README.md
 msgid "**Telemetry.** None. It connects only to the server it is given, and reads and writes only the files it is given ([privacy](1))."
@@ -226,10 +222,8 @@ msgid "A release, a tag"
 msgstr "リリース、タグ"
 
 #: docs/evaluating/README.md
-#, fuzzy
-#| msgid "1.6.0 of every package. Before it, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](1)"
 msgid "1.6.1, of all but the plugins of the editors. Before it, 1.6.0 of every package, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](1)"
-msgstr "全パッケージの 1.6.0 です。その前は、エディターのプラグインを除くすべてのパッケージの 1.5.1、全パッケージの 1.5.0、その大半の 1.4.0、1.3.0、1.2.0、1.1.0 です。さらに前は、最初の 15 パッケージそれぞれの 1.0.0、5 つ（Rust、C、Java、Python、Go）の 0.1.0、0.2.0、0.3.0、0.4.0、プロファイルプローブの 0.1.0 と 0.2.0 です。C#、C++、クリプトアジリティは 1.0.0 から、コマンドライン、フレームワークとの統合、エディターのプラグインは 1.1.0 から、Node.js、Terraform プロバイダー、Kubernetes 用のイメージ、PKCS#11 モジュールは 1.3.0 から始まります。履歴は短く、すべて 2026 年 12 月のものです。[ガバナンス](1)"
+msgstr "エディターのプラグインを除くすべてのパッケージの 1.6.1 です。その前は、全パッケージの 1.6.0、エディターのプラグインを除くすべてのパッケージの 1.5.1、全パッケージの 1.5.0、その大半の 1.4.0、1.3.0、1.2.0、1.1.0 です。さらに前は、最初の 15 パッケージそれぞれの 1.0.0、5 つ（Rust、C、Java、Python、Go）の 0.1.0、0.2.0、0.3.0、0.4.0、プロファイルプローブの 0.1.0 と 0.2.0 です。C#、C++、クリプトアジリティは 1.0.0 から、コマンドライン、フレームワークとの統合、エディターのプラグインは 1.1.0 から、Node.js、Terraform プロバイダー、Kubernetes 用のイメージ、PKCS#11 モジュールは 1.3.0 から始まります。履歴は短く、すべて 2026 年 12 月のものです。[ガバナンス](1)"
 
 #: docs/evaluating/README.md
 msgid "Packages on crates.io, Maven Central, PyPI, NuGet, npm; a Go module tag"
@@ -324,10 +318,8 @@ msgid "More than two real servers tested"
 msgstr "3 つ以上の実際のサーバーでのテスト"
 
 #: docs/evaluating/README.md
-#, fuzzy
-#| msgid "Three: Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only. [Interop](1)"
 msgid "Five: Eviden KMS (formerly Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9, the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only, the server of PyKMIP 0.11.0, of KMIP 2.0, and keytend-kmip-server 0.10.0-rc.1, a server for tests. [Interop](1)"
-msgstr "3 つです: Cosmian KMS 5.31.0、Utimaco ESKM 8.54.9、そして KMIP 3.0 だけの実験用サーバーである PQCToday KMIP server 0.17.0。[相互運用](1)"
+msgstr "5 つです: Eviden KMS（旧 Cosmian KMS）5.31.0、Utimaco ESKM 8.54.9、KMIP 3.0 だけの実験用サーバーである PQCToday KMIP server 0.17.0、KMIP 2.0 の PyKMIP 0.11.0 のサーバー、テスト用のサーバーである keytend-kmip-server 0.10.0-rc.1。[相互運用](1)"
 
 #: docs/evaluating/README.md
 msgid "Tests against XML, or against KMIP 3.0 over JSON or HTTPS, on a real server"
@@ -335,17 +327,15 @@ msgstr "実際のサーバーでの、XML のテスト、または JSON か HTTP
 
 #: docs/evaluating/README.md
 msgid "On one, keytend-kmip-server 0.10.0-rc.1, which is a server for tests. The other servers tested offer no XML, and KMIP 3.0, where they have it, only in TTLV over TLS."
-msgstr ""
+msgstr "1 つのサーバー、テスト用のサーバーである keytend-kmip-server 0.10.0-rc.1 で試しました。テストしたほかのサーバーは XML を提供しません。KMIP 3.0 に対応しているサーバーでも、KMIP 3.0 を提供するのは TLS での TTLV だけです。"
 
 #: docs/evaluating/README.md
 msgid "Benchmarks"
 msgstr "ベンチマーク"
 
 #: docs/evaluating/README.md
-#, fuzzy
-#| msgid "On two small machines of AWS (2 processors each): the library's own time, and the transports, profiles, batches, connections and concurrency against a server that answers at once and against Cosmian KMS 5.30.0. Not yet for C nor the Java, C#, C++, Python, Go and Node.js bindings, nor on machines big enough to find the library's own limit with many connections. [Performance](1)"
 msgid "On two small machines of AWS (2 processors each): the library's own time, and the transports, profiles, batches, connections and concurrency against a server that answers at once and against Eviden KMS 5.30.0. Not yet for C nor the Java, C#, C++, Python, Go and Node.js bindings, nor on machines big enough to find the library's own limit with many connections. [Performance](1)"
-msgstr "AWS の小さなマシン 2 台（それぞれ 2 プロセッサー）でのものです。ライブラリ自身の時間と、トランスポート、プロファイル、バッチ、接続、並行性を、即時応答サーバーと Cosmian KMS 5.30.0 に対して測定しました。C と、Java、C#、C++、Python、Go、Node.js のバインディングは、まだ測定していません。多数の接続でライブラリ自身の限界を見つけられるほど大きなマシンでも、まだ測定していません。[性能](1)"
+msgstr "AWS の小さなマシン 2 台（それぞれ 2 プロセッサー）でのものです。ライブラリ自身の時間と、トランスポート、プロファイル、バッチ、接続、並行性を、即時応答サーバーと Eviden KMS 5.30.0 に対して測定しました。C と、Java、C#、C++、Python、Go、Node.js のバインディングは、まだ測定していません。多数の接続でライブラリ自身の限界を見つけられるほど大きなマシンでも、まだ測定していません。[性能](1)"
 
 #: docs/evaluating/README.md
 msgid "A `NOTICE` file, copyright headers, a contributor licence agreement"
@@ -552,10 +542,8 @@ msgid "When not to use it"
 msgstr "使うべきでない場合"
 
 #: docs/evaluating/adoption.md
-#, fuzzy
-#| msgid "**You need something mature and supported today.** 1.0.0 was the first stable release, 1.6.0 is the latest. Its history is short, all of December 2026 (C# and C++ start at 1.0.0), and it has one maintainer ([governance](1), [releases](2)). If your policy needs a supplier, a contract or a stable branch, this is not it yet."
 msgid "**You need something mature and supported today.** 1.0.0 was the first stable release, 1.6.1 is the latest. Its history is short, all of December 2026 (C# and C++ start at 1.0.0), and it has one maintainer ([governance](1), [releases](2)). If your policy needs a supplier, a contract or a stable branch, this is not it yet."
-msgstr "**成熟し、サポートのあるものが今日必要である。** 最初の安定版リリースは 1.0.0、最新は 1.6.0 です。履歴は短く、すべて 2026 年 12 月のものです（C# と C++ は 1.0.0 から）。メンテナーは 1 人です（[ガバナンス](1)、[リリース](2)）。社内のポリシーが供給者、契約、安定版ブランチを必要とするなら、まだこれではありません。"
+msgstr "**成熟し、サポートのあるものが今日必要である。** 最初の安定版リリースは 1.0.0、最新は 1.6.1 です。履歴は短く、すべて 2026 年 12 月のものです（C# と C++ は 1.0.0 から）。メンテナーは 1 人です（[ガバナンス](1)、[リリース](2)）。社内のポリシーが供給者、契約、安定版ブランチを必要とするなら、まだこれではありません。"
 
 #: docs/evaluating/adoption.md
 msgid "**Your server speaks only KMIP 1.x.**"
@@ -990,10 +978,8 @@ msgid "The same documents. `spec/sources.csv` has the SHA-256 of each. The heade
 msgstr "同じ文書です。`spec/sources.csv` に、それぞれの SHA-256 があります。PKCS#11 のヘッダーは、1 つが OASIS のもの、1 つがパブリックドメインのもので、[`spec/README.md`](1) にあります。"
 
 #: docs/evaluating/licensing.md
-#, fuzzy
-#| msgid "The names and numbers of what Cosmian KMS adds to KMIP, taken from its public repository; each row says where from."
 msgid "The names and numbers of what Eviden KMS (formerly Cosmian KMS) adds to KMIP, taken from its public repository; each row says where from."
-msgstr "Cosmian KMS が KMIP に加えるものの名前と番号を、公開リポジトリから取り出したもの。各行に出典があります。"
+msgstr "Eviden KMS（旧 Cosmian KMS）が KMIP に加えるものの名前と番号を、公開リポジトリから取り出したもの。各行に出典があります。"
 
 #: docs/evaluating/licensing.md
 msgid "Cosmian's product; see [`vendors/README.md`](1) for the rule on what may be published there."
@@ -1128,10 +1114,8 @@ msgid "Is there a release?"
 msgstr "リリースはあるか"
 
 #: docs/evaluating/governance.md
-#, fuzzy
-#| msgid "Yes, 1.6.0 of every package, each with its own version, changelog and tag, released by CI. Before it, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI, NuGet and npm, the Go modules by their tags, the image for Kubernetes on `ghcr.io`, the rest on their GitHub releases."
 msgid "Yes, 1.6.1, of all but the plugins of the editors, each package with its own version, changelog and tag, released by CI. Before it, 1.6.0 of every package, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI, NuGet and npm, the Go modules by their tags, the image for Kubernetes on `ghcr.io`, the rest on their GitHub releases."
-msgstr "はい。1.6.0 で、すべてのパッケージのものです。各パッケージに独自のバージョン、変更履歴、タグがあり、CI がリリースします。その前は、エディターのプラグインを除くすべてのパッケージの 1.5.1、全パッケージの 1.5.0、その大半の 1.4.0、1.3.0、1.2.0、1.1.0 です。さらに前は、最初の 15 パッケージの 1.0.0、その前は、Rust、C、Java、Python、Go の 4 つ（0.1.0 から 0.4.0）と、プロファイルプローブの 2 つ（0.1.0 と 0.2.0）です。C#、C++、クリプトアジリティは 1.0.0 から、コマンドライン、フレームワークとの統合、エディターのプラグインは 1.1.0 から、Node.js、Terraform プロバイダー、Kubernetes 用のイメージ、PKCS#11 モジュールは 1.3.0 から始まります。公開先は、crates.io、Maven Central、PyPI、NuGet、npm です。Go モジュールはタグで、Kubernetes 用のイメージは `ghcr.io` で、残りは GitHub のリリースで公開しています。"
+msgstr "はい。1.6.1 で、エディターのプラグインを除くすべてのパッケージのものです。各パッケージに独自のバージョン、変更履歴、タグがあり、CI がリリースします。その前は、全パッケージの 1.6.0、エディターのプラグインを除くすべてのパッケージの 1.5.1、全パッケージの 1.5.0、その大半の 1.4.0、1.3.0、1.2.0、1.1.0 です。さらに前は、最初の 15 パッケージの 1.0.0、その前は、Rust、C、Java、Python、Go の 4 つ（0.1.0 から 0.4.0）と、プロファイルプローブの 2 つ（0.1.0 と 0.2.0）です。C#、C++、クリプトアジリティは 1.0.0 から、コマンドライン、フレームワークとの統合、エディターのプラグインは 1.1.0 から、Node.js、Terraform プロバイダー、Kubernetes 用のイメージ、PKCS#11 モジュールは 1.3.0 から始まります。公開先は、crates.io、Maven Central、PyPI、NuGet、npm です。Go モジュールはタグで、Kubernetes 用のイメージは `ghcr.io` で、残りは GitHub のリリースで公開しています。"
 
 #: docs/evaluating/governance.md
 msgid "What compatibility is promised?"
@@ -1274,10 +1258,8 @@ msgid "Tags and releases"
 msgstr "タグとリリース"
 
 #: docs/evaluating/governance.md
-#, fuzzy
-#| msgid "1.6.0 of every package; before it, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; 1.0.0 of the first fifteen; 0.1.0 to 0.4.0 of Rust, C, Java, Python and Go, and 0.1.0 and 0.2.0 of the profile probe. Releases are built by the workflow [`release.yml`](1), from a commit whose checks all passed, on `main` or on a `release/` or `hotfix/` branch; the first release of each package was started by hand, the later ones start by themselves. The release tags are protected: never moved or deleted."
 msgid "1.6.1, of all but the plugins of the editors; before it, 1.6.0 of every package, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; 1.0.0 of the first fifteen; 0.1.0 to 0.4.0 of Rust, C, Java, Python and Go, and 0.1.0 and 0.2.0 of the profile probe. Releases are built by the workflow [`release.yml`](1), from a commit whose checks all passed, on `main` or on a `release/` or `hotfix/` branch; the first release of each package was started by hand, the later ones start by themselves. The release tags are protected: never moved or deleted."
-msgstr "全パッケージの 1.6.0 です。その前は、エディターのプラグインを除くすべてのパッケージの 1.5.1、全パッケージの 1.5.0、その大半の 1.4.0、1.3.0、1.2.0、1.1.0、最初の 15 パッケージの 1.0.0、Rust、C、Java、Python、Go の 0.1.0 から 0.4.0、プロファイルプローブの 0.1.0 と 0.2.0 です。リリースは、すべての検査に合格した、`main` または `release/` か `hotfix/` ブランチのコミットから、ワークフロー [`release.yml`](1) がビルドします。各パッケージの最初のリリースは手作業で開始し、以後は自動で始まります。リリースのタグは保護されていて、移動も削除も決してされません。"
+msgstr "エディターのプラグインを除くすべてのパッケージの 1.6.1 です。その前は、全パッケージの 1.6.0、エディターのプラグインを除くすべてのパッケージの 1.5.1、全パッケージの 1.5.0、その大半の 1.4.0、1.3.0、1.2.0、1.1.0、最初の 15 パッケージの 1.0.0、Rust、C、Java、Python、Go の 0.1.0 から 0.4.0、プロファイルプローブの 0.1.0 と 0.2.0 です。リリースは、すべての検査に合格した、`main` または `release/` か `hotfix/` ブランチのコミットから、ワークフロー [`release.yml`](1) がビルドします。各パッケージの最初のリリースは手作業で開始し、以後は自動で始まります。リリースのタグは保護されていて、移動も削除も決してされません。"
 
 #: docs/evaluating/governance.md
 msgid "What a release has"
@@ -1424,10 +1406,8 @@ msgid "Which servers it is known to work with"
 msgstr "動作を確認しているサーバー"
 
 #: docs/evaluating/governance.md
-#, fuzzy
-#| msgid "Three: Cosmian KMS 5.31.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 and 3.0, TTLV) and the PQCToday KMIP server 0.17.0, a laboratory server (KMIP 3.0, TTLV), with every difference found written down ([interop](1)). Against any other server the library does what the standard says, and that server has not been tried. The program that did the verification is in the repository so that you can run it against yours before deciding: one command, a report ([`verifications/`](2))."
 msgid "Five: Eviden KMS (formerly Cosmian KMS) 5.31.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 and 3.0, TTLV), the PQCToday KMIP server 0.17.0, a laboratory server (KMIP 3.0, TTLV), the server of PyKMIP 0.11.0 (KMIP 2.0, TTLV) and keytend-kmip-server 0.10.0-rc.1, a server for tests (KMIP 2.0, 2.1 and 3.0, TTLV, JSON and XML), with every difference found written down ([interop](1)). Against any other server the library does what the standard says, and that server has not been tried. The program that did the verification is in the repository so that you can run it against yours before deciding: one command, a report ([`verifications/`](2))."
-msgstr "3 つです。Cosmian KMS 5.31.0（KMIP 2.0 と 2.1、TTLV と JSON）、Utimaco ESKM 8.54.9（KMIP 2.0、2.1、3.0、TTLV）、実験用サーバーの PQCToday KMIP server 0.17.0（KMIP 3.0、TTLV）で、見つかったすべての違いを書き残しています（[相互運用](1)）。ほかのサーバーに対しては、ライブラリは標準が定めるとおりに動作しますが、そのサーバーでは試していません。検証を行ったプログラムはリポジトリにあり、決める前に自分のサーバーに対して実行できます。コマンド 1 つで、レポートが得られます（[`verifications/`](2)）。"
+msgstr "5 つです。Eviden KMS（旧 Cosmian KMS）5.31.0（KMIP 2.0 と 2.1、TTLV と JSON）、Utimaco ESKM 8.54.9（KMIP 2.0、2.1、3.0、TTLV）、実験用サーバーの PQCToday KMIP server 0.17.0（KMIP 3.0、TTLV）、PyKMIP 0.11.0 のサーバー（KMIP 2.0、TTLV）、テスト用のサーバーの keytend-kmip-server 0.10.0-rc.1（KMIP 2.0、2.1、3.0、TTLV、JSON、XML）で、見つかったすべての違いを書き残しています（[相互運用](1)）。ほかのサーバーに対しては、ライブラリは標準が定めるとおりに動作しますが、そのサーバーでは試していません。検証を行ったプログラムはリポジトリにあり、決める前に自分のサーバーに対して実行できます。コマンド 1 つで、レポートが得られます（[`verifications/`](2)）。"
 
 #: docs/evaluating/governance.md
 msgid "Privacy and telemetry"
@@ -1470,10 +1450,8 @@ msgid "How fast KMIPKit is, and where the time of a call goes: in the library, i
 msgstr "KMIPKit がどれだけ速いか、また、呼び出しの時間がどこで使われるか（ライブラリ、TLS とネットワーク、サーバー）を示します。ここにあるすべては `kmipkit-bench`（`crates/kmipkit-bench`）で測定しました。誰でも、もう一度実行できます（[下記](1)）。"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "**Measured on 2026-12-12 on two small machines of AWS** (us-east-1, one availability zone): the client a `c7i-flex.large` and the server a `m7i-flex.large`, 2 virtual processors each (Intel Xeon Platinum 8488C), Ubuntu 24.04, KMIPKit 0.3.0 built in release, Cosmian KMS 5.30.0. Two runs gave the same numbers within a few percent. With 2 processors on each side, the rows with many connections at once show the limit of the machines, not of the library; [run it](1) on bigger ones to see more."
 msgid "**Measured on 2026-12-12 on two small machines of AWS** (us-east-1, one availability zone): the client a `c7i-flex.large` and the server a `m7i-flex.large`, 2 virtual processors each (Intel Xeon Platinum 8488C), Ubuntu 24.04, KMIPKit 0.3.0 built in release, Eviden KMS (formerly Cosmian KMS) 5.30.0. Two runs gave the same numbers within a few percent. With 2 processors on each side, the rows with many connections at once show the limit of the machines, not of the library; [run it](1) on bigger ones to see more."
-msgstr "**2026-12-12 に、AWS の小さなマシン 2 台で測定しました**（us-east-1、1 つのアベイラビリティーゾーン）。クライアントは `c7i-flex.large`、サーバーは `m7i-flex.large` で、それぞれ 2 仮想プロセッサー（Intel Xeon Platinum 8488C）、Ubuntu 24.04、リリースビルドの KMIPKit 0.3.0、Cosmian KMS 5.30.0 です。2 回の実行の結果は、数パーセント以内で一致しました。両側とも 2 プロセッサーなので、同時に多数の接続を使う行は、ライブラリではなく、マシンの限界を示します。さらに調べるには、より大きなマシンで[実行してください](1)。"
+msgstr "**2026-12-12 に、AWS の小さなマシン 2 台で測定しました**（us-east-1、1 つのアベイラビリティーゾーン）。クライアントは `c7i-flex.large`、サーバーは `m7i-flex.large` で、それぞれ 2 仮想プロセッサー（Intel Xeon Platinum 8488C）、Ubuntu 24.04、リリースビルドの KMIPKit 0.3.0、Eviden KMS（旧 Cosmian KMS）5.30.0 です。2 回の実行の結果は、数パーセント以内で一致しました。両側とも 2 プロセッサーなので、同時に多数の接続を使う行は、ライブラリではなく、マシンの限界を示します。さらに調べるには、より大きなマシンで[実行してください](1)。"
 
 #: docs/performance.md
 msgid "Three ways of measuring"
@@ -1520,10 +1498,8 @@ msgid "**A real KMS**"
 msgstr "**実際の KMS**"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0, in Docker on the other machine (SQLite)"
 msgid "Eviden KMS 5.30.0, in Docker on the other machine (SQLite)"
-msgstr "別のマシンの Docker で動作する Cosmian KMS 5.30.0（SQLite）"
+msgstr "別のマシンの Docker で動作する Eviden KMS 5.30.0（SQLite）"
 
 #: docs/performance.md
 msgid "What an application sees"
@@ -1550,10 +1526,8 @@ msgid "**3.3 µs**"
 msgstr "**3.3 µs**"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "*Get* from Cosmian KMS 5.30.0, one connection, one request after another"
 msgid "*Get* from Eviden KMS 5.30.0, one connection, one request after another"
-msgstr "Cosmian KMS 5.30.0 からの *Get*、1 接続、リクエストは 1 つずつ順に"
+msgstr "Eviden KMS 5.30.0 からの *Get*、1 接続、リクエストは 1 つずつ順に"
 
 #: docs/performance.md
 msgid "**3,300 per second**, p50 284 µs, p99 613 µs"
@@ -1592,10 +1566,8 @@ msgid "2.4 ms each, against 120 µs on an open one"
 msgstr "それぞれ 2.4 ms。開いている接続では 120 µs"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "**The library is about 1% of a call to Cosmian KMS** (3.3 of 284 µs). The network and TLS take about 117 µs of it, and the server the rest."
 msgid "**The library is about 1% of a call to Eviden KMS** (3.3 of 284 µs). The network and TLS take about 117 µs of it, and the server the rest."
-msgstr "**ライブラリは、Cosmian KMS の呼び出しの約 1% です**（284 µs のうち 3.3 µs）。ネットワークと TLS が約 117 µs、残りがサーバーです。"
+msgstr "**ライブラリは、Eviden KMS の呼び出しの約 1% です**（284 µs のうち 3.3 µs）。ネットワークと TLS が約 117 µs、残りがサーバーです。"
 
 #: docs/performance.md
 msgid "Where the time goes"
@@ -1666,16 +1638,12 @@ msgid "Instant server, p50"
 msgstr "即時応答サーバー、p50"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0, p50"
 msgid "Eviden KMS 5.30.0, p50"
-msgstr "Cosmian KMS 5.30.0、p50"
+msgstr "Eviden KMS 5.30.0、p50"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0, per second"
 msgid "Eviden KMS 5.30.0, per second"
-msgstr "Cosmian KMS 5.30.0、毎秒"
+msgstr "Eviden KMS 5.30.0、毎秒"
 
 #: docs/performance.md
 msgid "120 µs"
@@ -1718,26 +1686,20 @@ msgid "148 µs"
 msgstr "148 µs"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "(Cosmian has no XML)"
 msgid "(Eviden KMS has no XML)"
-msgstr "（Cosmian に XML はない）"
+msgstr "（Eviden KMS に XML はない）"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "HTTPS adds its headers, about 25 µs over the network. On the client, JSON and XML cost about 20 µs more than TTLV for a *Get*: a text is longer and is parsed, and every name in it is looked up (the *Get* response is read in 12 µs from JSON, against 0.6 µs from TTLV). Against Cosmian KMS, JSON adds 70 µs, most of it the server's. Byte strings (keys, data) are written as hexadecimal: twice the size, and 64 KiB of data takes 0.1 to 0.3 ms to write, and as much to read."
 msgid "HTTPS adds its headers, about 25 µs over the network. On the client, JSON and XML cost about 20 µs more than TTLV for a *Get*: a text is longer and is parsed, and every name in it is looked up (the *Get* response is read in 12 µs from JSON, against 0.6 µs from TTLV). Against Eviden KMS, JSON adds 70 µs, most of it the server's. Byte strings (keys, data) are written as hexadecimal: twice the size, and 64 KiB of data takes 0.1 to 0.3 ms to write, and as much to read."
-msgstr "HTTPS はヘッダーを加え、ネットワーク経由で約 25 µs 増えます。クライアントでは、*Get* 1 回あたり、JSON と XML は TTLV より約 20 µs 多くかかります。テキストのほうが長く、構文解析が必要で、中のすべての名前を検索するためです（*Get* のレスポンスの読み取りは、JSON では 12 µs、TTLV では 0.6 µs）。Cosmian KMS に対しては、JSON で 70 µs 増え、その大部分はサーバーのものです。バイト列（鍵、データ）は 16 進数で書かれるので、サイズは 2 倍になり、64 KiB のデータは、書き出しに 0.1 から 0.3 ms、読み取りにも同じだけかかります。"
+msgstr "HTTPS はヘッダーを加え、ネットワーク経由で約 25 µs 増えます。クライアントでは、*Get* 1 回あたり、JSON と XML は TTLV より約 20 µs 多くかかります。テキストのほうが長く、構文解析が必要で、中のすべての名前を検索するためです（*Get* のレスポンスの読み取りは、JSON では 12 µs、TTLV では 0.6 µs）。Eviden KMS に対しては、JSON で 70 µs 増え、その大部分はサーバーのものです。バイト列（鍵、データ）は 16 進数で書かれるので、サイズは 2 倍になり、64 KiB のデータは、書き出しに 0.1 から 0.3 ms、読み取りにも同じだけかかります。"
 
 #: docs/performance.md
 msgid "**TTLV over TLS is the fastest. Use JSON or XML when the server needs them.**"
 msgstr "**最も速いのは、TLS での TTLV です。JSON や XML は、サーバーが必要とする場合に使ってください。**"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "A [profile](1) costs nothing that can be told from the noise: with the profile of Cosmian KMS 5.30.0 a *Get* takes the same time against the instant server, over every transport, and against Cosmian KMS within 5%, either way."
 msgid "A [profile](1) costs nothing that can be told from the noise: with the profile of Eviden KMS 5.30.0 a *Get* takes the same time against the instant server, over every transport, and against Eviden KMS within 5%, either way."
-msgstr "[プロファイル](1)のコストは、誤差と区別できません。Cosmian KMS 5.30.0 のプロファイルを使った *Get* の時間は、即時応答サーバーに対しては、どのトランスポートでも同じで、Cosmian KMS に対しては、増減 5% 以内です。"
+msgstr "[プロファイル](1)のコストは、誤差と区別できません。Eviden KMS 5.30.0 のプロファイルを使った *Get* の時間は、即時応答サーバーに対しては、どのトランスポートでも同じで、Eviden KMS に対しては、増減 5% 以内です。"
 
 #: docs/performance.md
 msgid "*Get*, TTLV over TLS"
@@ -1812,10 +1774,8 @@ msgid "*Get* per second"
 msgstr "毎秒の *Get*"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0, time of the message"
 msgid "Eviden KMS 5.30.0, time of the message"
-msgstr "Cosmian KMS 5.30.0、メッセージの時間"
+msgstr "Eviden KMS 5.30.0、メッセージの時間"
 
 #: docs/performance.md
 msgid "1 per message"
@@ -1854,10 +1814,8 @@ msgid "8.49 ms"
 msgstr "8.49 ms"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "A batch pays the round trip once. **When an application has many requests ready at once, a batch is the cheapest way to send them**: Batches in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). How much it gains then depends on the server: Cosmian KMS takes about 85 µs for each *Get* of a batch, so beyond 10 its batches gain little."
 msgid "A batch pays the round trip once. **When an application has many requests ready at once, a batch is the cheapest way to send them**: Batches in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). How much it gains then depends on the server: Eviden KMS takes about 85 µs for each *Get* of a batch, so beyond 10 its batches gain little."
-msgstr "バッチでは、往復のコストは 1 回分だけです。**アプリケーションに、送信できるリクエストが同時に多数あるなら、バッチが最も安く送る方法です**。バッチのガイド: [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。どれだけ速くなるかはサーバーによります。Cosmian KMS では、バッチの *Get* 1 つに約 85 µs かかるので、10 個を超えると、ほとんど速くなりません。"
+msgstr "バッチでは、往復のコストは 1 回分だけです。**アプリケーションに、送信できるリクエストが同時に多数あるなら、バッチが最も安く送る方法です**。バッチのガイド: [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。どれだけ速くなるかはサーバーによります。Eviden KMS では、バッチの *Get* 1 つに約 85 µs かかるので、10 個を超えると、ほとんど速くなりません。"
 
 #: docs/performance.md
 msgid "Concurrency"
@@ -2000,10 +1958,8 @@ msgid "43.2 ms"
 msgstr "43.2 ms"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "Each worker has a connection of its own. Against the instant server, throughput grows with the connections until the client's 2 processors are busy, at about 90,000 per second. Cosmian KMS, on its 2 processors, gives about 6,600 per second from 4 connections on: past that, more connections only make each call wait longer. **The synchronous and the asynchronous pool do the same**, within a few percent."
 msgid "Each worker has a connection of its own. Against the instant server, throughput grows with the connections until the client's 2 processors are busy, at about 90,000 per second. Eviden KMS, on its 2 processors, gives about 6,600 per second from 4 connections on: past that, more connections only make each call wait longer. **The synchronous and the asynchronous pool do the same**, within a few percent."
-msgstr "それぞれのワーカーが、自分の接続を持ちます。即時応答サーバーに対しては、クライアントの 2 プロセッサーが埋まるまで、接続の数とともにスループットが増え、毎秒約 90,000 回になります。Cosmian KMS は、2 プロセッサーで、4 接続以上では毎秒約 6,600 回です。それを超えると、接続を増やしても、各呼び出しの待ち時間が長くなるだけです。**同期プールと非同期プールの結果は同じです**。差は数パーセント以内です。"
+msgstr "それぞれのワーカーが、自分の接続を持ちます。即時応答サーバーに対しては、クライアントの 2 プロセッサーが埋まるまで、接続の数とともにスループットが増え、毎秒約 90,000 回になります。Eviden KMS は、2 プロセッサーで、4 接続以上では毎秒約 6,600 回です。それを超えると、接続を増やしても、各呼び出しの待ち時間が長くなるだけです。**同期プールと非同期プールの結果は同じです**。差は数パーセント以内です。"
 
 #: docs/performance.md
 msgid "[Envelope encryption](1) of a value of 100 bytes, on one connection, with one call to the KMS for each value, and with the [data keys kept](2) (`reuse_data_key` of 1000 messages, `cache_data_keys`):"
@@ -2102,10 +2058,8 @@ msgid "the same against a KMS. `--help` lists the options: the window of each sc
 msgstr "KMS に対して同じことを行います。オプションは `--help` で一覧できます。各シナリオの測定時間、トランスポート、同時接続数、プロファイルなどです。`kmipkit-bench serve DIR` は、別のマシンのクライアントを測定するために、即時応答サーバーだけを実行します。レポートは Markdown で、実行したマシンの情報も入ります。"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "[`crates/kmipkit-bench/cloud/run.sh`](1) does all of it on two machines of a cloud, from yours: it builds there, starts Cosmian KMS and then the instant server on one, on the same ports (5696 and 9998, the only ones the client needs to reach), measures from the other, and brings the reports back."
 msgid "[`crates/kmipkit-bench/cloud/run.sh`](1) does all of it on two machines of a cloud, from yours: it builds there, starts Eviden KMS and then the instant server on one, on the same ports (5696 and 9998, the only ones the client needs to reach), measures from the other, and brings the reports back."
-msgstr "[`crates/kmipkit-bench/cloud/run.sh`](1) は、手元のマシンから、クラウドの 2 台のマシンでこのすべてを行います。そこでビルドし、一方で Cosmian KMS を、次に即時応答サーバーを、同じポート（5696 と 9998。クライアントが到達する必要があるのはこの 2 つだけ）で起動し、もう一方から測定し、レポートを持ち帰ります。"
+msgstr "[`crates/kmipkit-bench/cloud/run.sh`](1) は、手元のマシンから、クラウドの 2 台のマシンでこのすべてを行います。そこでビルドし、一方で Eviden KMS を、次に即時応答サーバーを、同じポート（5696 と 9998。クライアントが到達する必要があるのはこの 2 つだけ）で起動し、もう一方から測定し、レポートを持ち帰ります。"
 
 #: docs/performance.md
 msgid "The reports"
@@ -2136,10 +2090,8 @@ msgid "The instant server, over the network"
 msgstr "ネットワーク経由の即時応答サーバー"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "Cosmian KMS, over the network"
 msgid "Eviden KMS, over the network"
-msgstr "ネットワーク経由の Cosmian KMS"
+msgstr "ネットワーク経由の Eviden KMS"
 
 #: docs/performance.md
 msgid "Nothing: the library alone, on a laptop (WSL 2, 20 logical cores)"
@@ -5182,10 +5134,8 @@ msgid "What CI checks"
 msgstr "CI が検査するもの"
 
 #: docs/evaluating/security.md
-#, fuzzy
-#| msgid "Eighteen workflows in [`.github/workflows/`](1) check changes: thirteen of them any change (one, `docs.yml`, also publishes the website; another, `branches.yml`, looks only at the branches of a pull request), and five only a change of what they check. `interop.yml` verifies Cosmian KMS every night, never on a change, `release.yml` makes the releases, and `interop-published.yml` tries what each one published ([all of them](2)). \"Every change\" below is every pull request and every push to `main`, `release/*` and `hotfix/*`, but a pull request with the file of a vendor alone, which is data, has only `vendors.yml` and is not merged as it is ([vendors](3)). The ones that matter here:"
 msgid "Eighteen workflows in [`.github/workflows/`](1) check changes: thirteen of them any change (one, `docs.yml`, also publishes the website; another, `branches.yml`, looks only at the branches of a pull request), and five only a change of what they check. `interop.yml` verifies Eviden KMS (formerly Cosmian KMS) every night, never on a change, `release.yml` makes the releases, and `interop-published.yml` tries what each one published ([all of them](2)). \"Every change\" below is every pull request and every push to `main`, `release/*` and `hotfix/*`, but a pull request with the file of a vendor alone, which is data, has only `vendors.yml` and is not merged as it is ([vendors](3)). The ones that matter here:"
-msgstr "[`.github/workflows/`](1) の 18 のワークフローが変更を検査します。そのうち 13 はすべての変更を対象とし（その 1 つの `docs.yml` はウェブサイトの公開も行い、別の `branches.yml` はプルリクエストのブランチだけを見ます）、5 つは、自分が検査するものの変更だけを対象とします。`interop.yml` は毎晩 Cosmian KMS を検証し、変更では決して実行されません。`release.yml` はリリースを作り、`interop-published.yml` は公開されたものを試します（[すべてのワークフロー](2)）。以下の「すべての変更」とは、すべてのプルリクエストと、`main`、`release/*`、`hotfix/*` へのすべてのプッシュのことです。ただし、データであるベンダーのファイルだけのプルリクエストでは `vendors.yml` だけが実行され、そのままではマージされません（[ベンダー](3)）。ここで重要なもの:"
+msgstr "[`.github/workflows/`](1) の 18 のワークフローが変更を検査します。そのうち 13 はすべての変更を対象とし（その 1 つの `docs.yml` はウェブサイトの公開も行い、別の `branches.yml` はプルリクエストのブランチだけを見ます）、5 つは、自分が検査するものの変更だけを対象とします。`interop.yml` は毎晩 Eviden KMS（旧 Cosmian KMS）を検証し、変更では決して実行されません。`release.yml` はリリースを作り、`interop-published.yml` は公開されたものを試します（[すべてのワークフロー](2)）。以下の「すべての変更」とは、すべてのプルリクエストと、`main`、`release/*`、`hotfix/*` へのすべてのプッシュのことです。ただし、データであるベンダーのファイルだけのプルリクエストでは `vendors.yml` だけが実行され、そのままではマージされません（[ベンダー](3)）。ここで重要なもの:"
 
 #: docs/evaluating/security.md
 msgid "What it checks"
@@ -6164,16 +6114,12 @@ msgid "A release's files are checked as [releases.md](1) says. The other way to 
 msgstr "リリースのファイルの確認方法は、[releases.md](1) にあります。何を実行しているかを知るもう 1 つの方法は、レビューしたソースからビルドすることです。"
 
 #: docs/evaluating/supply-chain.md
-#, fuzzy
-#| msgid "Record that commit (or check out the tag of a release, such as `c-v1.6.0`): it is the version you reviewed. Then, with the dependencies exactly as locked:"
 msgid "Record that commit (or check out the tag of a release, such as `c-v1.6.1`): it is the version you reviewed. Then, with the dependencies exactly as locked:"
-msgstr "そのコミットを記録してください（または `c-v1.6.0` のようなリリースのタグをチェックアウトしてください）。それがレビューしたバージョンです。次に、依存関係をロックされたとおりに使います。"
+msgstr "そのコミットを記録してください（または `c-v1.6.1` のようなリリースのタグをチェックアウトしてください）。それがレビューしたバージョンです。次に、依存関係をロックされたとおりに使います。"
 
 #: docs/evaluating/supply-chain.md
-#, fuzzy
-#| msgid "leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step: it depends on the crate (from crates.io, whose `.crate` file is the one of the release `v1.6.0`; or as a `git` dependency, the commit in its `Cargo.lock`; or on a clone by path), and cargo builds it with the program."
 msgid "leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step: it depends on the crate (from crates.io, whose `.crate` file is the one of the release `v1.6.1`; or as a `git` dependency, the commit in its `Cargo.lock`; or on a clone by path), and cargo builds it with the program."
-msgstr "`target/release/` に `libkmipkit_c.so`（または `.dylib`、`kmipkit_c.dll`）と `libkmipkit_c.a` ができます。Rust のプログラムに、この手順は必要ありません。クレートに依存し、cargo がプログラムとともにビルドします。クレートは、crates.io のもの（その `.crate` ファイルはリリース `v1.6.0` のものです）、`git` の依存関係（コミットは `Cargo.lock` にあります）、またはパスで指定したクローンです。"
+msgstr "`target/release/` に `libkmipkit_c.so`（または `.dylib`、`kmipkit_c.dll`）と `libkmipkit_c.a` ができます。Rust のプログラムに、この手順は必要ありません。クレートに依存し、cargo がプログラムとともにビルドします。クレートは、crates.io のもの（その `.crate` ファイルはリリース `v1.6.1` のものです）、`git` の依存関係（コミットは `Cargo.lock` にあります）、またはパスで指定したクローンです。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What you can check on that tree:"

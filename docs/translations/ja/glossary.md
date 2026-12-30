@@ -151,6 +151,7 @@
 | fingerprint（値の） | フィンガープリント |
 | floor（ポリシーの） | 下限のポリシー |
 | form（標準が許す） | 形式 |
+| formerly（製品の以前の名前） | （旧 …）。ページで最初に出るところで「Eviden KMS（旧 Cosmian KMS）」、以後は「Eviden KMS」 |
 | free（メモリ） | 解放する |
 | guard（クリプトアジリティの） | ガード |
 | guide | ガイド |
@@ -233,6 +234,7 @@
 | registry | レジストリ |
 | rehearsal | リハーサル |
 | release | リリース |
+| release candidate | リリース候補 |
 | renew, renewal（証明書） | 更新する、更新 |
 | report | レポート |
 | request | リクエスト |
@@ -283,6 +285,7 @@
 | take a key to（クラウドへ） | 持ち込む |
 | test | テスト |
 | test server | テストサーバー |
+| a server for tests（keytend-kmip-server） | テスト用のサーバー |
 | test vector | テストベクトル |
 | thread, thread-safe | スレッド、スレッドセーフ |
 | threat model | 脅威モデル |
