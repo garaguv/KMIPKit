@@ -10,10 +10,8 @@ msgid "One library written in Rust, and the same library from **C**, **Java**, *
 msgstr "Eine in Rust geschriebene Bibliothek, und dieselbe Bibliothek aus **C**, **Java**, **C#**, **C++**, **Python**, **Go** und **Node.js**."
 
 #: README.md
-#, fuzzy
-#| msgid "**Status: version 1.6.0; the first stable release was 1.0.0.** Each package (Rust, C, Java, C#, C++, Python, Go, Node.js) has its own version, changelog and tag, and CI builds and publishes its releases ([versions and releases](1)); 1.3.0 is the first of Node.js. Every operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS test cases are read and written: they cover 56 of the 64 a client sends ([testing](2)); three real servers have been tested so far (Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface is settled: only a MAJOR version breaks a program, though [a MINOR may be stricter](3); 1.5.0 is the one that went further ([why](4), [what to change](5)). [What exists and what does not](6) is written down for those who have to approve it."
 msgid "**Status: version 1.6.1; the first stable release was 1.0.0.** Each package (Rust, C, Java, C#, C++, Python, Go, Node.js) has its own version, changelog and tag, and CI builds and publishes its releases ([versions and releases](1)); 1.3.0 is the first of Node.js. Every operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS test cases are read and written: they cover 56 of the 64 a client sends ([testing](2)); five servers have been tested so far (Eviden KMS (formerly Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9, the PQCToday KMIP server 0.17.0, of KMIP 3.0, that of PyKMIP 0.11.0, of KMIP 2.0, and keytend-kmip-server 0.10.0-rc.1, a server for tests, also in XML). The interface is settled: only a MAJOR version breaks a program, though [a MINOR may be stricter](3); 1.5.0 is the one that went further ([why](4), [what to change](5)). [What exists and what does not](6) is written down for those who have to approve it."
-msgstr "**Stand: Version 1.6.0; das erste stabile Release war 1.0.0.** Jedes Paket (Rust, C, Java, C#, C++, Python, Go, Node.js) hat seine eigene Version, sein Changelog und sein Tag, und die CI baut und veröffentlicht seine Releases ([Versionen und Releases](1)); 1.3.0 ist das erste von Node.js. Jede Operation von KMIP 2.0, 2.1 und 3.0 ist implementiert und getestet, und die OASIS-Testfälle werden gelesen und geschrieben: Sie decken 56 der 64 ab, die ein Client sendet ([Testen](2)); drei echte Server wurden bisher getestet (Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 und der KMIP-Server von PQCToday 0.17.0, mit KMIP 3.0). Die Schnittstelle steht fest: Nur eine MAJOR-Version macht ein Programm inkompatibel, auch wenn [eine MINOR strikter sein darf](3); 1.5.0 ist die eine, die weiter ging ([warum](4), [was zu ändern ist](5)). [Was es gibt und was nicht](6), ist für diejenigen aufgeschrieben, die sie freigeben müssen."
+msgstr "**Stand: Version 1.6.1; das erste stabile Release war 1.0.0.** Jedes Paket (Rust, C, Java, C#, C++, Python, Go, Node.js) hat seine eigene Version, sein Changelog und sein Tag, und die CI baut und veröffentlicht seine Releases ([Versionen und Releases](1)); 1.3.0 ist das erste von Node.js. Jede Operation von KMIP 2.0, 2.1 und 3.0 ist implementiert und getestet, und die OASIS-Testfälle werden gelesen und geschrieben: Sie decken 56 der 64 ab, die ein Client sendet ([Testen](2)); fünf Server wurden bisher getestet (Eviden KMS (ehemals Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9, der KMIP-Server von PQCToday 0.17.0, mit KMIP 3.0, der von PyKMIP 0.11.0, mit KMIP 2.0, und keytend-kmip-server 0.10.0-rc.1, ein Server für Tests, auch in XML). Die Schnittstelle steht fest: Nur eine MAJOR-Version macht ein Programm inkompatibel, auch wenn [eine MINOR strikter sein darf](3); 1.5.0 ist die eine, die weiter ging ([warum](4), [was zu ändern ist](5)). [Was es gibt und was nicht](6), ist für diejenigen aufgeschrieben, die sie freigeben müssen."
 
 #: README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is still a draft at OASIS). The client speaks the first version in the server's list, its order of preference, that it also has. KMIP 1.x is not supported."
@@ -88,10 +86,8 @@ msgid "Another server"
 msgstr "Ein anderer Server"
 
 #: README.md
-#, fuzzy
-#| msgid "From 1.3.0 on: every key of a KMIP server moved to another, wrapped on the way, in a run that can be rehearsed and stopped, with a report and the table of new identifiers ([moving keys](1)). Of the real servers, it has been run on Cosmian KMS and Utimaco ESKM."
 msgid "From 1.3.0 on: every key of a KMIP server moved to another, wrapped on the way, in a run that can be rehearsed and stopped, with a report and the table of new identifiers ([moving keys](1)). Of the real servers, it has been run on Eviden KMS and Utimaco ESKM."
-msgstr "Ab 1.3.0: jeder Schlüssel eines KMIP-Servers auf einen anderen übertragen, unterwegs verpackt, in einem Lauf, der geprobt und angehalten werden kann, mit einem Bericht und der Tabelle der neuen Kennungen ([Schlüssel übertragen](1)). Von den echten Servern lief das mit Cosmian KMS und Utimaco ESKM."
+msgstr "Ab 1.3.0: jeder Schlüssel eines KMIP-Servers auf einen anderen übertragen, unterwegs verpackt, in einem Lauf, der geprobt und angehalten werden kann, mit einem Bericht und der Tabelle der neuen Kennungen ([Schlüssel übertragen](1)). Von den echten Servern lief das mit Eviden KMS und Utimaco ESKM."
 
 #: README.md
 msgid "From 1.3.0 on (1.2.0 of crypto-agility for Rust, C and Go): which of those in the KMS end soon, with an exit status for a monitor, and their renewal for the same key or a new one, the old one kept ([certificates](1))."
@@ -134,10 +130,8 @@ msgid "A C11 compiler"
 msgstr "Ein C11-Compiler"
 
 #: README.md
-#, fuzzy
-#| msgid "A prebuilt archive of the [release `v1.6.0`](1)"
 msgid "A prebuilt archive of the [release `v1.6.1`](1)"
-msgstr "Ein fertig gebautes Archiv des [Releases `v1.6.0`](1)"
+msgstr "Ein fertig gebautes Archiv des [Releases `v1.6.1`](1)"
 
 #: README.md
 msgid "[docs/c-abi.md](1)"
@@ -176,10 +170,8 @@ msgid "A C++20 compiler, CMake 3.21+"
 msgstr "Ein C++20-Compiler, CMake 3.21+"
 
 #: README.md
-#, fuzzy
-#| msgid "The sources of the [release `v1.6.0`](1), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on)"
 msgid "The sources of the [release `v1.6.1`](1), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on)"
-msgstr "Die Quellen des [Releases `v1.6.0`](1), mit CMake gebaut, und die C-Bibliothek (`-DKMIPKIT_CPP_FETCH_C=ON` holt sie, ab 1.1.0)"
+msgstr "Die Quellen des [Releases `v1.6.1`](1), mit CMake gebaut, und die C-Bibliothek (`-DKMIPKIT_CPP_FETCH_C=ON` holt sie, ab 1.1.0)"
 
 #: README.md
 msgid "[docs/cpp.md](1)"
@@ -202,10 +194,8 @@ msgid "Go 1.24 or later, with cgo"
 msgstr "Go 1.24 oder neuer, mit cgo"
 
 #: README.md
-#, fuzzy
-#| msgid "`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on)"
 msgid "`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.1`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on)"
-msgstr "`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`, und die C-Bibliothek (`go run .../cmd/kmipkit-library` holt sie, ab 1.1.0)"
+msgstr "`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.1`, und die C-Bibliothek (`go run .../cmd/kmipkit-library` holt sie, ab 1.1.0)"
 
 #: README.md
 msgid "[docs/go.md](1)"
@@ -404,10 +394,8 @@ msgid "Want to know what a server really does"
 msgstr "wollen wissen, was ein Server wirklich tut"
 
 #: README.md
-#, fuzzy
-#| msgid "[`verifications/`](1): some 620 checks against any KMIP server, written as a report. [The one of Cosmian KMS 5.31.0](2)"
 msgid "[`verifications/`](1): some 620 checks against any KMIP server, written as a report. [The one of Eviden KMS 5.31.0](2)"
-msgstr "[`verifications/`](1): rund 620 Prüfungen gegen einen beliebigen KMIP-Server, als Bericht geschrieben. [Der von Cosmian KMS 5.31.0](2)"
+msgstr "[`verifications/`](1): rund 620 Prüfungen gegen einen beliebigen KMIP-Server, als Bericht geschrieben. [Der von Eviden KMS 5.31.0](2)"
 
 #: README.md
 msgid "Use it in Spring Boot or ASP.NET Core"
@@ -606,10 +594,8 @@ msgid "Everything written about KMIPKit, by who reads it. The [README](1) at the
 msgstr "Alles, was über KMIPKit geschrieben ist, geordnet danach, wer es liest. Das [README](1) im Stammverzeichnis ist die Fassung für eine Minute. Dieselben Seiten, mit Seitenleiste und Suche, stehen auf der Website: <https://garaguv.github.io/KMIPKit/> ([wie sie entsteht](2)). Dort gibt es sie auch in neun anderen Sprachen: Das Menü in der Leiste wechselt von einer zur anderen ([Übersetzen](3)). Englisch ist die Quelle, und maßgeblich sind die englischen Seiten: Die Übersetzungen hat noch niemand durchgesehen, dessen Muttersprache es ist."
 
 #: docs/README.md
-#, fuzzy
-#| msgid "These pages describe the branch `main`, which can be ahead of the last release: the changelog of each package says, under *Unreleased*, what is not in a release yet, with [the files of `docs/changes`](1), which the website shows there too. For the pages of a release, open its tag on GitHub (`rust-v1.6.0`, `c-v1.6.0`, `java-v1.6.0`, `csharp-v1.6.0`, `cpp-v1.6.0`, `python-v1.6.0`, `bindings/go/v1.6.0`, `node-v1.6.0`, `probe-v1.6.0`, `cli-v1.6.0`; for crypto-agility, `rust-agility-v1.6.0` and so on; [all of them](2))."
 msgid "These pages describe the branch `main`, which can be ahead of the last release: the changelog of each package says, under *Unreleased*, what is not in a release yet, with [the files of `docs/changes`](1), which the website shows there too. For the pages of a release, open its tag on GitHub (`rust-v1.6.1`, `c-v1.6.1`, `java-v1.6.1`, `csharp-v1.6.1`, `cpp-v1.6.1`, `python-v1.6.1`, `bindings/go/v1.6.1`, `node-v1.6.1`, `probe-v1.6.1`, `cli-v1.6.1`; for crypto-agility, `rust-agility-v1.6.1` and so on; [all of them](2))."
-msgstr "Diese Seiten beschreiben den Branch `main`, der dem letzten Release voraus sein kann: Das Changelog jedes Pakets sagt unter *Unreleased*, was noch in keinem Release ist, zusammen mit [den Dateien von `docs/changes`](1), die die Website ebenfalls dort zeigt. Für die Seiten eines Releases öffnen Sie sein Tag auf GitHub (`rust-v1.6.0`, `c-v1.6.0`, `java-v1.6.0`, `csharp-v1.6.0`, `cpp-v1.6.0`, `python-v1.6.0`, `bindings/go/v1.6.0`, `node-v1.6.0`, `probe-v1.6.0`, `cli-v1.6.0`; für die Kryptoagilität `rust-agility-v1.6.0` und so weiter; [alle](2))."
+msgstr "Diese Seiten beschreiben den Branch `main`, der dem letzten Release voraus sein kann: Das Changelog jedes Pakets sagt unter *Unreleased*, was noch in keinem Release ist, zusammen mit [den Dateien von `docs/changes`](1), die die Website ebenfalls dort zeigt. Für die Seiten eines Releases öffnen Sie sein Tag auf GitHub (`rust-v1.6.1`, `c-v1.6.1`, `java-v1.6.1`, `csharp-v1.6.1`, `cpp-v1.6.1`, `python-v1.6.1`, `bindings/go/v1.6.1`, `node-v1.6.1`, `probe-v1.6.1`, `cli-v1.6.1`; für die Kryptoagilität `rust-agility-v1.6.1` und so weiter; [alle](2))."
 
 #: docs/README.md
 msgid "The website has the same order: **Introduction**, a guide for each language (with its own introduction, the **basic** tasks, a page for each **operation** and the **advanced** ones), what is advanced and the same in every language, and **others**: the servers tested, evaluating, releases, contributing. Straight to what is yours:"
@@ -1032,10 +1018,8 @@ msgid "[Tested KMS servers](1)"
 msgstr "[Getestete KMS-Server](1)"
 
 #: docs/README.md
-#, fuzzy
-#| msgid "A page for each server KMIPKit has been run against, [Cosmian KMS 5.31.0](1), [Utimaco ESKM 8.54.9](2) and [the PQCToday KMIP server 0.17.0](3): what works with it, table by table, its profile, and the analysis of every difference."
 msgid "A page for each server KMIPKit has been run against, [Eviden KMS (formerly Cosmian KMS) 5.31.0](1), [Utimaco ESKM 8.54.9](2), [the PQCToday KMIP server 0.17.0](3), [PyKMIP 0.11.0](4) and [keytend-kmip-server 0.10.0-rc.1](5): what works with it, table by table, its profile, and the analysis of every difference."
-msgstr "Eine Seite für jeden Server, gegen den KMIPKit gelaufen ist, [Cosmian KMS 5.31.0](1), [Utimaco ESKM 8.54.9](2) und [der KMIP-Server von PQCToday 0.17.0](3): was damit funktioniert, Tabelle für Tabelle, sein Profil und die Analyse jeder Abweichung."
+msgstr "Eine Seite für jeden Server, gegen den KMIPKit gelaufen ist, [Eviden KMS (ehemals Cosmian KMS) 5.31.0](1), [Utimaco ESKM 8.54.9](2), [der KMIP-Server von PQCToday 0.17.0](3), [PyKMIP 0.11.0](4) und [keytend-kmip-server 0.10.0-rc.1](5): was damit funktioniert, Tabelle für Tabelle, sein Profil und die Analyse jeder Abweichung."
 
 #: docs/README.md
 msgid "[verification-table.md](1)"
@@ -1426,20 +1410,16 @@ msgid "**TTLV**, a binary format of KMIP's own (Tag, Type, Length, Value); **JSO
 msgstr "**TTLV**, ein eigenes Binärformat von KMIP (Tag, Type, Length, Value); **JSON**; **XML**"
 
 #: docs/kmip.md
-#, fuzzy
-#| msgid "Every server speaks TTLV: the *Profiles* require it. JSON and XML are the same messages as text, defined by the *Profiles* too; a server may offer them (Cosmian KMS 5.30.0 has JSON)."
 msgid "Every server speaks TTLV: the *Profiles* require it. JSON and XML are the same messages as text, defined by the *Profiles* too; a server may offer them (Eviden KMS 5.30.0, formerly Cosmian KMS, has JSON)."
-msgstr "Jeder Server spricht TTLV: Die *Profiles* verlangen es. JSON und XML sind dieselben Nachrichten als Text, ebenfalls in den *Profiles* definiert; ein Server kann sie anbieten (Cosmian KMS 5.30.0 hat JSON)."
+msgstr "Jeder Server spricht TTLV: Die *Profiles* verlangen es. JSON und XML sind dieselben Nachrichten als Text, ebenfalls in den *Profiles* definiert; ein Server kann sie anbieten (Eviden KMS 5.30.0, ehemals Cosmian KMS, hat JSON)."
 
 #: docs/kmip.md
 msgid "Straight over **TLS** (port 5696), or as **HTTPS** `POST` requests"
 msgstr "Direkt über **TLS** (Port 5696) oder als **HTTPS**-`POST`-Anfragen"
 
 #: docs/kmip.md
-#, fuzzy
-#| msgid "Every server offers TLS: the *Profiles* require it. HTTPS is a profile a server may offer (Cosmian KMS 5.30.0 does, for TTLV and JSON)."
 msgid "Every server offers TLS: the *Profiles* require it. HTTPS is a profile a server may offer (Eviden KMS 5.30.0 does, for TTLV and JSON)."
-msgstr "Jeder Server bietet TLS an: Die *Profiles* verlangen es. HTTPS ist ein Profil, das ein Server anbieten kann (Cosmian KMS 5.30.0 tut es, für TTLV und JSON)."
+msgstr "Jeder Server bietet TLS an: Die *Profiles* verlangen es. HTTPS ist ein Profil, das ein Server anbieten kann (Eviden KMS 5.30.0 tut es, für TTLV und JSON)."
 
 #: docs/kmip.md
 msgid "KMIPKit speaks KMIP 2.0, 2.1 and 3.0, the three encodings and both transports. It does not speak KMIP 1.x ([scope](1))."
@@ -2158,10 +2138,8 @@ msgid "Prebuilt libraries of a release"
 msgstr "Fertig gebaute Bibliotheken eines Releases"
 
 #: docs/platforms.md
-#, fuzzy
-#| msgid "The release workflow builds the C library, and the Python wheels, the jars and the NuGet packages (from 1.1.0 on) and the npm packages (from 1.3.0 on) that carry it, for Linux x86-64 and arm64 (glibc 2.34 or newer, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 and newer), macOS arm64 and x86-64 (11 or newer) and Windows x86-64. [releases.md](1) has the table and which OpenSSL each uses. Every release publishes them (the latest, 1.6.0): the archives `kmipkit_c-1.6.0-<platform>.tar.gz` (`.zip` on Windows) on the GitHub release [`v1.6.0`](2), and the packages on their registries ([which](3)). The programs [`kmipkit-probe`](4) and [`kmipkit`](5) and the [PKCS#11 module](6) have archives for the same five platforms on their own releases (the module two for each Linux, from 1.5.0 on); the [Terraform provider](7) and the [image for Kubernetes](8) say theirs. A program finds out which OpenSSL it runs with by asking the library (`kmip_openssl_version()` and its counterpart in each language, from 1.1.0 on)."
 msgid "The release workflow builds the C library, and the Python wheels, the jars and the NuGet packages (from 1.1.0 on) and the npm packages (from 1.3.0 on) that carry it, for Linux x86-64 and arm64 (glibc 2.34 or newer, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 and newer), macOS arm64 and x86-64 (11 or newer) and Windows x86-64. [releases.md](1) has the table and which OpenSSL each uses. Every release publishes them (the latest, 1.6.1): the archives `kmipkit_c-1.6.1-<platform>.tar.gz` (`.zip` on Windows) on the GitHub release [`v1.6.1`](2), and the packages on their registries ([which](3)). The programs [`kmipkit-probe`](4) and [`kmipkit`](5) and the [PKCS#11 module](6) have archives for the same five platforms on their own releases (the module two for each Linux, from 1.5.0 on); the [Terraform provider](7) and the [image for Kubernetes](8) say theirs. A program finds out which OpenSSL it runs with by asking the library (`kmip_openssl_version()` and its counterpart in each language, from 1.1.0 on)."
-msgstr "Der Release-Workflow baut die C-Bibliothek und die Python-Wheels, die Jars und die NuGet-Pakete (ab 1.1.0) und die npm-Pakete (ab 1.3.0), die sie enthalten, für Linux x86-64 und arm64 (glibc 2.34 oder neuer, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 und neuer), macOS arm64 und x86-64 (11 oder neuer) und Windows x86-64. [releases.md](1) hat die Tabelle und sagt, welches OpenSSL jede verwendet. Jedes Release veröffentlicht sie (das neueste ist 1.6.0): die Archive `kmipkit_c-1.6.0-<platform>.tar.gz` (`.zip` unter Windows) im GitHub-Release [`v1.6.0`](2) und die Pakete in ihren Registries ([welche](3)). Die Programme [`kmipkit-probe`](4) und [`kmipkit`](5) und das [PKCS#11-Modul](6) haben Archive für dieselben fünf Plattformen in ihren eigenen Releases (das Modul ab 1.5.0 zwei für jedes Linux); der [Terraform-Provider](7) und das [Image für Kubernetes](8) nennen die ihren. Ein Programm erfährt, mit welchem OpenSSL es läuft, indem es die Bibliothek fragt (`kmip_openssl_version()` und ihr Gegenstück in jeder Sprache, ab 1.1.0)."
+msgstr "Der Release-Workflow baut die C-Bibliothek und die Python-Wheels, die Jars und die NuGet-Pakete (ab 1.1.0) und die npm-Pakete (ab 1.3.0), die sie enthalten, für Linux x86-64 und arm64 (glibc 2.34 oder neuer, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 und neuer), macOS arm64 und x86-64 (11 oder neuer) und Windows x86-64. [releases.md](1) hat die Tabelle und sagt, welches OpenSSL jede verwendet. Jedes Release veröffentlicht sie (das neueste ist 1.6.1): die Archive `kmipkit_c-1.6.1-<platform>.tar.gz` (`.zip` unter Windows) im GitHub-Release [`v1.6.1`](2) und die Pakete in ihren Registries ([welche](3)). Die Programme [`kmipkit-probe`](4) und [`kmipkit`](5) und das [PKCS#11-Modul](6) haben Archive für dieselben fünf Plattformen in ihren eigenen Releases (das Modul ab 1.5.0 zwei für jedes Linux); der [Terraform-Provider](7) und das [Image für Kubernetes](8) nennen die ihren. Ein Programm erfährt, mit welchem OpenSSL es läuft, indem es die Bibliothek fragt (`kmip_openssl_version()` und ihr Gegenstück in jeder Sprache, ab 1.1.0)."
 
 #: docs/platforms.md
 msgid "The systems are GitHub's hosted runners `ubuntu-latest`, `macos-latest` and `windows-latest`: at the time of writing, Linux on x86-64, macOS on arm64 and Windows on x86-64."
@@ -2304,10 +2282,8 @@ msgid "**OpenSSL built into the library.** The tests of the library and of the b
 msgstr "**In die Bibliothek eingebautes OpenSSL.** Die Tests der Bibliothek und der Bindings linken gegen das OpenSSL des Systems. Mit dem Feature `vendored-openssl` werden das PKCS#11-Modul, der Terraform-Provider und das Image für Kubernetes gebaut und gegen den Server der Tests ausprobiert (die Tabelle oben). Die C-Bibliothek und die Pakete, die sie enthalten, baut damit nur der Release-Workflow, der sich mit keinem Server verbindet: Er prüft, dass sich das Ergebnis laden lässt ([Releases](1)). Das ist ein kleines C-Programm, gegen jedes Archiv gebaut und ausgeführt (unter Windows die geladene DLL, die nach ihrer ABI gefragt wird); das Wheel für Linux x86-64, installiert und importiert; die Jars, die NuGet-Pakete und die npm-Pakete in einem leeren Projekt, unter Linux (x86-64 und arm64, auch mit `KMIPKIT_OPENSSL=bundled`), macOS arm64 und Windows, mit einem Programm, das die Version von OpenSSL nennt und eine Richtlinie liest; und `kmipkit-probe` und `kmipkit`, die etwas tun, wofür kein Server nötig ist."
 
 #: docs/platforms.md
-#, fuzzy
-#| msgid "**Real KMIP servers, on each change.** The jobs run against the server of the tests. Of the [three real servers tested](1), Cosmian KMS is tried every night, on Linux; the others, by hand."
 msgid "**Real KMIP servers, on each change.** The jobs run against the server of the tests. Of the [five servers tested](1), Eviden KMS (formerly Cosmian KMS) is tried every night, on Linux; the others, by hand."
-msgstr "**Echte KMIP-Server, bei jeder Änderung.** Die Jobs laufen gegen den Server der Tests. Von den [drei getesteten echten Servern](1) wird Cosmian KMS jede Nacht unter Linux ausprobiert, die anderen von Hand."
+msgstr "**Echte KMIP-Server, bei jeder Änderung.** Die Jobs laufen gegen den Server der Tests. Von den [fünf getesteten Servern](1) wird Eviden KMS (ehemals Cosmian KMS) jede Nacht unter Linux ausprobiert, die anderen von Hand."
 
 #: docs/platforms.md
 msgid "**The published packages themselves.** The tests run on the source of each commit. What a release publishes is tried only as the item above says, before it is published, and the crates and the jars that reach a registry are the files of the release ([releases](1), [governance](2))."
@@ -3682,10 +3658,8 @@ msgid "Any, added to an open client or asynchronous pool, and taken away: `clien
 msgstr "Beliebige, zu einem offenen Client oder asynchronen Pool hinzugefügt und wieder entfernt: `client_changed_while_open`."
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "TTLV, JSON and XML: `naming_of_an_item`."
 msgid "TTLV, JSON and XML: `naming_of_an_item`, `names_of_another_version`."
-msgstr "TTLV, JSON und XML: `naming_of_an_item`."
+msgstr "TTLV, JSON und XML: `naming_of_an_item`, `names_of_another_version`."
 
 #: docs/languages.md
 msgid "Lowest and highest version of TLS, ciphers, groups: `tls_suite_that_openssl_does_not_have`."
@@ -3780,10 +3754,8 @@ msgid "How a client writes and reads JSON and XML, for an item or a listener: `s
 msgstr "Wie ein Client JSON und XML schreibt und liest, für ein Item oder einen Listener: `settings_as_a_naming`."
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "The profiles of the servers known, one from a file or a text: `profile_that_is_refused`."
 msgid "The profiles of the servers known, one from a file or a text: `profile_that_is_refused`, `profile_without_settings`."
-msgstr "Die Profile der bekannten Server, eines aus einer Datei oder einem Text: `profile_that_is_refused`."
+msgstr "Die Profile der bekannten Server, eines aus einer Datei oder einem Text: `profile_that_is_refused`, `profile_without_settings`."
 
 #: docs/languages.md
 msgid "A vendor the library does not know, from its file: `vendor_of_the_program`."
@@ -3858,10 +3830,8 @@ msgid "Whether a field of a structure is missing or not expected: `structure_mis
 msgstr "Ob ein Feld einer Struktur fehlt oder nicht erwartet wird: `structure_missing_or_unexpected`."
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "The operation, the encoding, the settings and the profile of a request that the server refused: `refusal_says_how_it_was_sent`."
 msgid "The operation, the encoding, the settings and the profile of a request that the server refused: `refusal_in_another_version`, `refusal_says_how_it_was_sent`."
-msgstr "Die Operation, die Kodierung, die Einstellungen und das Profil einer vom Server abgelehnten Anfrage: `refusal_says_how_it_was_sent`."
+msgstr "Die Operation, die Kodierung, die Einstellungen und das Profil einer vom Server abgelehnten Anfrage: `refusal_in_another_version`, `refusal_says_how_it_was_sent`."
 
 #: docs/languages.md
 msgid "A cancelled call told from one that ran out of time: `async_pool_after_a_cancel`."
@@ -4720,10 +4690,8 @@ msgid "The server is a product the library has a profile for."
 msgstr "Der Server ist ein Produkt, für das die Bibliothek ein Profil hat."
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read."
 msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask."
-msgstr "In JSON und XML, ob Werte von Enumerationen mit Namen (`\"SymmetricKey\"`) oder hexadezimal (`\"0x00000002\"`) geschrieben werden. Beides ist KMIP; beides wird immer gelesen."
+msgstr "In JSON und XML, ob Werte von Enumerationen mit Namen (`\"SymmetricKey\"`) oder hexadezimal (`\"0x00000002\"`) geschrieben werden. Beides ist KMIP; beides wird immer gelesen. Ab 1.6.1 steht ein Wert, den erst eine spätere KMIP-Version als die der Nachricht definiert, immer hexadezimal: In dieser Version hat er keinen Namen. Dasselbe gilt für die Bits einer Maske."
 
 #: docs/configuration.md
 msgid "A server does not read every name."
@@ -5366,10 +5334,8 @@ msgid "Whether the plaintext may come to the program and go back ([why](1))."
 msgstr "Ob der Klartext zum Programm kommen und zurückgehen darf ([warum](1))."
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "The server cannot re-encrypt without it, as Cosmian KMS 5.30.0, and the program may see the data."
 msgid "The server cannot re-encrypt without it, as Eviden KMS (formerly Cosmian KMS) 5.30.0, and the program may see the data."
-msgstr "Der Server kann ohne das nicht erneut verschlüsseln, wie Cosmian KMS 5.30.0, und das Programm darf die Daten sehen."
+msgstr "Der Server kann ohne das nicht erneut verschlüsseln, wie Eviden KMS (ehemals Cosmian KMS) 5.30.0, und das Programm darf die Daten sehen."
 
 #: docs/configuration.md
 msgid "`ReencryptOptions::parameters(parameters)`, given to `reencrypt`"
@@ -6149,7 +6115,7 @@ msgstr "Der Server hat abgelehnt oder ist gescheitert: Der Fehler enthält seine
 
 #: docs/diagnostics.md
 msgid "Read the reason: it says whether the request, the object's state or the user's rights are at fault. If the message says a version (`refused (Invalid Message) in KMIP 1.4`, from 1.6.1 on), the server refused in one that this library does not speak: it has not the version of the request, or could not read it."
-msgstr ""
+msgstr "Den Grund lesen: Er sagt, ob es an der Anfrage, am Zustand des Objekts oder an den Rechten des Benutzers liegt. Nennt die Meldung eine Version (`refused (Invalid Message) in KMIP 1.4`, ab 1.6.1), hat der Server in einer abgelehnt, die diese Bibliothek nicht spricht: Er hat die Version der Anfrage nicht oder konnte die Anfrage nicht lesen."
 
 #: docs/diagnostics.md
 msgid "The server is doing it asynchronously: ask later (*Poll*)."
@@ -6173,7 +6139,7 @@ msgstr "Ein größerer Pool, eine längere Wartezeit oder Clients, die früher z
 
 #: docs/diagnostics.md
 msgid "The server is KMIP 1.x, or the client was limited to versions it lacks. From 1.6.1 on it is this error too when such a server refuses the question itself, with *Invalid Message* in its own version, which is then the one offered; before, it was `InvalidResponse`."
-msgstr ""
+msgstr "Der Server ist KMIP 1.x, oder der Client war auf Versionen beschränkt, die der Server nicht hat. Ab 1.6.1 ist es auch dann dieser Fehler, wenn ein solcher Server schon die Frage ablehnt, mit *Invalid Message* in seiner eigenen Version, die dann als die angebotene gilt; vorher war es `InvalidResponse`."
 
 #: docs/diagnostics.md
 msgid "The HTTPS request was not answered with a KMIP message: a status other than 200."
@@ -6700,10 +6666,8 @@ msgid "With a server that only speaks 2.0 or 2.1, the library refuses the reques
 msgstr "Mit einem Server, der nur 2.0 oder 2.1 spricht, lehnt die Bibliothek die Anfrage ab und sendet nichts. Der Fehler sagt, warum: `Cryptographic Algorithm ML-DSA-65 does not exist in KMIP 2.1`."
 
 #: docs/post-quantum.md
-#, fuzzy
-#| msgid "INTEROP: Cosmian KMS 5.30.0 speaks KMIP 2.1 and takes the numbers that KMIP 3.0 gives these algorithms, as an extension of its own (D22 of [its report](1)). The library lets a program send an algorithm as a bare number. That server has no *Encapsulate*. It is not KMIP 2.1, and another server may refuse it."
 msgid "INTEROP: Eviden KMS (formerly Cosmian KMS) 5.30.0 speaks KMIP 2.1 and takes the numbers that KMIP 3.0 gives these algorithms, as an extension of its own (D22 of [its report](1)). The library lets a program send an algorithm as a bare number. That server has no *Encapsulate*. It is not KMIP 2.1, and another server may refuse it."
-msgstr "INTEROP: Cosmian KMS 5.30.0 spricht KMIP 2.1 und nimmt die Nummern an, die KMIP 3.0 diesen Algorithmen gibt, als eigene Erweiterung (D22 [seines Berichts](1)). Die Bibliothek lässt ein Programm einen Algorithmus als bloße Zahl senden. *Encapsulate* hat dieser Server nicht. Das ist nicht KMIP 2.1, und ein anderer Server kann es ablehnen."
+msgstr "INTEROP: Eviden KMS (ehemals Cosmian KMS) 5.30.0 spricht KMIP 2.1 und nimmt die Nummern an, die KMIP 3.0 diesen Algorithmen gibt, als eigene Erweiterung (D22 [seines Berichts](1)). Die Bibliothek lässt ein Programm einen Algorithmus als bloße Zahl senden. *Encapsulate* hat dieser Server nicht. Das ist nicht KMIP 2.1, und ein anderer Server kann es ablehnen."
 
 #: docs/post-quantum.md
 msgid "Making the keys"
@@ -6762,10 +6726,8 @@ msgid "**ML-KEM does not say who sent it.** Anyone with the public key can encap
 msgstr "**ML-KEM sagt nicht, wer es gesendet hat.** Wer den öffentlichen Schlüssel hat, kann kapseln. Wenn es darauf ankommt, signieren Sie die Bytes, zum Beispiel mit ML-DSA."
 
 #: docs/post-quantum.md
-#, fuzzy
-#| msgid "The examples derive with HMAC (SHA-256), which the three servers of [the reports](1) take; HKDF, only Cosmian KMS 5.30.0."
 msgid "The examples derive with HMAC (SHA-256), which the three servers of [the reports](1) take; HKDF, only Eviden KMS 5.30.0."
-msgstr "Die Beispiele leiten mit HMAC (SHA-256) ab, das die drei Server [der Berichte](1) annehmen; HKDF nur Cosmian KMS 5.30.0."
+msgstr "Die Beispiele leiten mit HMAC (SHA-256) ab, das die drei Server [der Berichte](1) annehmen; HKDF nur Eviden KMS 5.30.0."
 
 #: docs/post-quantum.md
 msgid "Running the example"
@@ -7072,10 +7034,8 @@ msgid "make the new pair with the recipe (*create key* of the package), as in st
 msgstr "erzeugen Sie das neue Paar mit dem Rezept (*create key* des Pakets), wie in Schritt 1, und ändern Sie die Kennung in Schritt 2. Die Richtlinie sagt weiterhin, welcher Algorithmus und welche Länge, und `rotate_every` sagt weiterhin, wann es fällig ist;"
 
 #: docs/jwt.md
-#, fuzzy
-#| msgid "do not count on `rotate` with an *Offset* for the wait. The new key is not *Active* until it passes, which is right for this, but the name has moved already, and a server may stop the old key at once, as Cosmian KMS 5.30.0 does ([interop](1))."
 msgid "do not count on `rotate` with an *Offset* for the wait. The new key is not *Active* until it passes, which is right for this, but the name has moved already, and a server may stop the old key at once, as Eviden KMS (formerly Cosmian KMS) 5.30.0 does ([interop](1))."
-msgstr "verlassen Sie sich für die Wartezeit nicht auf `rotate` mit einem *Offset*. Der neue Schlüssel ist nicht *Active*, bis er verstrichen ist, was hierfür richtig ist, aber der Name ist schon übergegangen, und ein Server kann den alten Schlüssel sofort stoppen, wie Cosmian KMS 5.30.0 es tut ([Interoperabilität](1))."
+msgstr "verlassen Sie sich für die Wartezeit nicht auf `rotate` mit einem *Offset*. Der neue Schlüssel ist nicht *Active*, bis er verstrichen ist, was hierfür richtig ist, aber der Name ist schon übergegangen, und ein Server kann den alten Schlüssel sofort stoppen, wie Eviden KMS (ehemals Cosmian KMS) 5.30.0 es tut ([Interoperabilität](1))."
 
 #: docs/jwt.md
 msgid "**One *Sign* for each token**, and nothing to publish or to verify. Each is a round trip to the KMS, which can make only so many signatures each second. Reading the public key is one *Get* when the program starts."
@@ -7122,16 +7082,12 @@ msgid "**Each signature is verified in the program before it is given**, with th
 msgstr "**Jede Signatur wird im Programm verifiziert, bevor sie herausgegeben wird**, mit dem öffentlichen Schlüssel, den es schon gelesen hat. Das kostet keinen Aufruf. Was dabei fehlschlägt: ein privater Schlüssel, der nicht zu diesem öffentlichen gehört (ein Fehler in den Einstellungen), oder ein Server, der zweimal gehasht oder ein anderes Salt verwendet hat. Das Programm bekommt einen Fehler und kein Token, das alle anderen ablehnen. Kann OpenSSL sie hier nicht prüfen, sagt es der Fehler (`Configuration`), und auch dann gibt es kein Token."
 
 #: docs/jwt.md
-#, fuzzy
-#| msgid "INTEROP: servers disagree on how the algorithm of a *Sign* is said. For RSA PKCS#1 v1.5 and ECDSA the request has both the *Digital Signature Algorithm* (the only one Cosmian KMS 5.30.0 takes for some) and the *Cryptographic Algorithm*, *Hashing Algorithm* and *Padding Method* (what PQCToday 0.17.0 reads); they say the same thing. PSS has the second form only, with its salt and its mask, since Utimaco ESKM 8.54.9 refuses the first. EdDSA and ML-DSA have none. Every algorithm of the table above but Ed448 and ML-DSA was tried on Cosmian KMS 5.30.0 on 2026-12-23, RSA with keys of 2048, 3072 and 4096 bits, and so was it on Utimaco ESKM 8.54.9, but for EdDSA. **On PQCToday these requests have not been measured**: they come from its report. The four rows `JWS:` of [the verifications](1) measure them on yours."
 msgid "INTEROP: servers disagree on how the algorithm of a *Sign* is said. For RSA PKCS#1 v1.5 and ECDSA the request has both the *Digital Signature Algorithm* (the only one Eviden KMS 5.30.0 takes for some) and the *Cryptographic Algorithm*, *Hashing Algorithm* and *Padding Method* (what PQCToday 0.17.0 reads); they say the same thing. PSS has the second form only, with its salt and its mask, since Utimaco ESKM 8.54.9 refuses the first. EdDSA and ML-DSA have none. Every algorithm of the table above but Ed448 and ML-DSA was tried on Eviden KMS 5.30.0 on 2026-12-23, RSA with keys of 2048, 3072 and 4096 bits, and so was it on Utimaco ESKM 8.54.9, but for EdDSA. **On PQCToday these requests have not been measured**: they come from its report. The four rows `JWS:` of [the verifications](1) measure them on yours."
-msgstr "INTEROP: Die Server sind sich nicht einig, wie der Algorithmus eines *Sign* angegeben wird. Für RSA PKCS#1 v1.5 und ECDSA enthält die Anfrage sowohl den *Digital Signature Algorithm* (für manche das Einzige, was Cosmian KMS 5.30.0 annimmt) als auch *Cryptographic Algorithm*, *Hashing Algorithm* und *Padding Method* (was PQCToday 0.17.0 liest); beide sagen dasselbe. PSS hat nur die zweite Form, mit seinem Salt und seiner Maske, weil Utimaco ESKM 8.54.9 die erste ablehnt. EdDSA und ML-DSA haben keine. Jeder Algorithmus der Tabelle oben außer Ed448 und ML-DSA wurde am 2026-12-23 auf Cosmian KMS 5.30.0 ausprobiert, RSA mit Schlüsseln von 2048, 3072 und 4096 Bit, und ebenso auf Utimaco ESKM 8.54.9, außer EdDSA. **Auf PQCToday wurden diese Anfragen nicht gemessen**: Sie stammen aus seinem Bericht. Die vier Zeilen `JWS:` der [Verifikationen](1) messen sie auf Ihrem."
+msgstr "INTEROP: Die Server sind sich nicht einig, wie der Algorithmus eines *Sign* angegeben wird. Für RSA PKCS#1 v1.5 und ECDSA enthält die Anfrage sowohl den *Digital Signature Algorithm* (für manche das Einzige, was Eviden KMS 5.30.0 annimmt) als auch *Cryptographic Algorithm*, *Hashing Algorithm* und *Padding Method* (was PQCToday 0.17.0 liest); beide sagen dasselbe. PSS hat nur die zweite Form, mit seinem Salt und seiner Maske, weil Utimaco ESKM 8.54.9 die erste ablehnt. EdDSA und ML-DSA haben keine. Jeder Algorithmus der Tabelle oben außer Ed448 und ML-DSA wurde am 2026-12-23 auf Eviden KMS 5.30.0 ausprobiert, RSA mit Schlüsseln von 2048, 3072 und 4096 Bit, und ebenso auf Utimaco ESKM 8.54.9, außer EdDSA. **Auf PQCToday wurden diese Anfragen nicht gemessen**: Sie stammen aus seinem Bericht. Die vier Zeilen `JWS:` der [Verifikationen](1) messen sie auf Ihrem."
 
 #: docs/jwt.md
-#, fuzzy
-#| msgid "What those servers can sign with: Cosmian KMS, every key of the table above; Utimaco ESKM, RS256, RS384 and RS512, and ES256, ES384 and ES512 with an EC key that was registered, since it makes no EC pair. Not PS256, PS384 nor PS512: it signs with a salt of another size than RFC 7518 fixes ([E29](1)), and the library says that the signature is not one of the key. By its report, PQCToday, RSA and ML-DSA, and neither EC nor EdDSA."
 msgid "What those servers can sign with: Eviden KMS, every key of the table above; Utimaco ESKM, RS256, RS384 and RS512, and ES256, ES384 and ES512 with an EC key that was registered, since it makes no EC pair. Not PS256, PS384 nor PS512: it signs with a salt of another size than RFC 7518 fixes ([E29](1)), and the library says that the signature is not one of the key. By its report, PQCToday, RSA and ML-DSA, and neither EC nor EdDSA."
-msgstr "Womit diese Server signieren können: Cosmian KMS mit jedem Schlüssel der Tabelle oben; Utimaco ESKM mit RS256, RS384 und RS512, und mit ES256, ES384 und ES512 mit einem registrierten EC-Schlüssel, weil es kein EC-Paar erzeugt. Nicht mit PS256, PS384 oder PS512: Es signiert mit einem Salt anderer Größe, als RFC 7518 festlegt ([E29](1)), und die Bibliothek sagt, dass die Signatur nicht vom Schlüssel stammt. PQCToday laut seinem Bericht mit RSA und ML-DSA und weder mit EC noch mit EdDSA."
+msgstr "Womit diese Server signieren können: Eviden KMS mit jedem Schlüssel der Tabelle oben; Utimaco ESKM mit RS256, RS384 und RS512, und mit ES256, ES384 und ES512 mit einem registrierten EC-Schlüssel, weil es kein EC-Paar erzeugt. Nicht mit PS256, PS384 oder PS512: Es signiert mit einem Salt anderer Größe, als RFC 7518 festlegt ([E29](1)), und die Bibliothek sagt, dass die Signatur nicht vom Schlüssel stammt. PQCToday laut seinem Bericht mit RSA und ML-DSA und weder mit EC noch mit EdDSA."
 
 #: docs/jwt.md
 msgid "Not a public key, one JOSE has no algorithm for, not of the algorithm asked for, or an RSA key that is too short"
@@ -7314,10 +7270,8 @@ msgid "**The KMS, whenever the library gives the message**: TLS in every languag
 msgstr "**Das KMS, immer wenn die Bibliothek die Nachricht übergibt**: TLS in jeder Sprache oben (in Go ab Go 1.26) und die Zertifikate von Java, C#, Python und Go (ab Go 1.25). Eine Nachricht von mehr als 1 MiB wird im Programm gehasht: Ein Server kann die Größe einer Anfrage begrenzen."
 
 #: docs/platform-keys.md
-#, fuzzy
-#| msgid "**The program, when the library gives only the digest**: `SignHash` in C#, `NONEwithECDSA` and the like in Java, `Prehashed` in Python, `Sign` in Go, `digested` in Node.js. It is sent as *Digested Data*, which means \"do not hash this again\". Not every server heeds it: Utimaco ESKM 8.54.9 hashes it again ([E5](1)). So with it neither those work nor a message of more than 1 MiB. Nor does PSS, whose salt it makes of another size ([E29](2)): for TLS, whose version 1.3 signs with PSS if the key is RSA, give it an EC key, which has to be registered. Tried on 2026-12-23 in Rust, Python and Go. Cosmian KMS 5.30.0 heeds it, with RSA, P-256, P-384 and P-521 and the three hashes."
 msgid "**The program, when the library gives only the digest**: `SignHash` in C#, `NONEwithECDSA` and the like in Java, `Prehashed` in Python, `Sign` in Go, `digested` in Node.js. It is sent as *Digested Data*, which means \"do not hash this again\". Not every server heeds it: Utimaco ESKM 8.54.9 hashes it again ([E5](1)). So with it neither those work nor a message of more than 1 MiB. Nor does PSS, whose salt it makes of another size ([E29](2)): for TLS, whose version 1.3 signs with PSS if the key is RSA, give it an EC key, which has to be registered. Tried on 2026-12-23 in Rust, Python and Go. Eviden KMS (formerly Cosmian KMS) 5.30.0 heeds it, with RSA, P-256, P-384 and P-521 and the three hashes."
-msgstr "**Das Programm, wenn die Bibliothek nur den Digest übergibt**: `SignHash` in C#, `NONEwithECDSA` und Ähnliches in Java, `Prehashed` in Python, `Sign` in Go, `digested` in Node.js. Er wird als *Digested Data* gesendet, was „nicht noch einmal hashen“ bedeutet. Nicht jeder Server hält sich daran: Utimaco ESKM 8.54.9 hasht ihn noch einmal ([E5](1)). Mit ihm funktionieren also weder diese noch eine Nachricht von mehr als 1 MiB. Ebenso wenig PSS, dessen Salt es in einer anderen Größe erzeugt ([E29](2)): Für TLS, dessen Version 1.3 mit PSS signiert, wenn der Schlüssel RSA ist, geben Sie ihm einen EC-Schlüssel, der registriert werden muss. Ausprobiert am 2026-12-23 in Rust, Python und Go. Cosmian KMS 5.30.0 hält sich daran, mit RSA, P-256, P-384 und P-521 und den drei Hashes."
+msgstr "**Das Programm, wenn die Bibliothek nur den Digest übergibt**: `SignHash` in C#, `NONEwithECDSA` und Ähnliches in Java, `Prehashed` in Python, `Sign` in Go, `digested` in Node.js. Er wird als *Digested Data* gesendet, was „nicht noch einmal hashen“ bedeutet. Nicht jeder Server hält sich daran: Utimaco ESKM 8.54.9 hasht ihn noch einmal ([E5](1)). Mit ihm funktionieren also weder diese noch eine Nachricht von mehr als 1 MiB. Ebenso wenig PSS, dessen Salt es in einer anderen Größe erzeugt ([E29](2)): Für TLS, dessen Version 1.3 mit PSS signiert, wenn der Schlüssel RSA ist, geben Sie ihm einen EC-Schlüssel, der registriert werden muss. Ausprobiert am 2026-12-23 in Rust, Python und Go. Eviden KMS (ehemals Cosmian KMS) 5.30.0 hält sich daran, mit RSA, P-256, P-384 und P-521 und den drei Hashes."
 
 #: docs/platform-keys.md
 msgid "**Every signature is checked in the program with the public key before it is given.** So a digest hashed twice, a private key of another pair or another salt are an error where they happen, and never a wrong signature. It costs no call."
@@ -7628,10 +7582,8 @@ msgid "*Register* of the public key of the cloud, to wrap with it, and *Activate
 msgstr "*Register* des öffentlichen Schlüssels der Cloud, um damit zu verpacken, und *Activate*."
 
 #: docs/byok.md
-#, fuzzy
-#| msgid "For RSA AES key wrap, *Create* of an AES key of 256 bits that can only leave wrapped (*Sensitive*), and *Activate*. A KMS that makes its keys *Active* may refuse this one: with the reason *Wrong Key Lifecycle State*, as KMIP has it, that is no obstacle; with any other the function stops there, says so, and takes away what it made. Cosmian KMS 5.30.0 leaves the keys it makes *Pre-Active*."
 msgid "For RSA AES key wrap, *Create* of an AES key of 256 bits that can only leave wrapped (*Sensitive*), and *Activate*. A KMS that makes its keys *Active* may refuse this one: with the reason *Wrong Key Lifecycle State*, as KMIP has it, that is no obstacle; with any other the function stops there, says so, and takes away what it made. Eviden KMS (formerly Cosmian KMS) 5.30.0 leaves the keys it makes *Pre-Active*."
-msgstr "Für RSA AES key wrap ein *Create* eines AES-Schlüssels mit 256 Bit, der nur verpackt hinausgehen kann (*Sensitive*), und *Activate*. Ein KMS, das seine Schlüssel gleich *Active* erzeugt, kann dieses ablehnen: Mit dem Grund *Wrong Key Lifecycle State*, wie KMIP es vorsieht, ist das kein Hindernis; mit jedem anderen hält die Funktion dort an, sagt es und entfernt, was sie erzeugt hat. Cosmian KMS 5.30.0 lässt die Schlüssel, die es erzeugt, *Pre-Active*."
+msgstr "Für RSA AES key wrap ein *Create* eines AES-Schlüssels mit 256 Bit, der nur verpackt hinausgehen kann (*Sensitive*), und *Activate*. Ein KMS, das seine Schlüssel gleich *Active* erzeugt, kann dieses ablehnen: Mit dem Grund *Wrong Key Lifecycle State*, wie KMIP es vorsieht, ist das kein Hindernis; mit jedem anderen hält die Funktion dort an, sagt es und entfernt, was sie erzeugt hat. Eviden KMS (ehemals Cosmian KMS) 5.30.0 lässt die Schlüssel, die es erzeugt, *Pre-Active*."
 
 #: docs/byok.md
 msgid "One *Get* of your key wrapped, or two: the AES key wrapped by the public key, and your key by the AES key."
@@ -7666,10 +7618,8 @@ msgid "**Of your key: that it is *Extractable*.** One made with *Extractable* fa
 msgstr "**An Ihrem Schlüssel: dass er *Extractable* ist.** Einer, der mit *Extractable* false erzeugt wurde, lässt sich nirgendwohin bringen, verpackt oder nicht, und das lässt sich später nicht ändern: Erzeugen Sie einen anderen. *Sensitive* ist in KMIP kein Hindernis, das nur verlangt, dass er verpackt hinausgeht."
 
 #: docs/byok.md
-#, fuzzy
-#| msgid "Of the servers with [a report](1). This function was run on Cosmian KMS and Utimaco ESKM; of PQCToday, it is read from what it answered there:"
 msgid "Of the servers with [a report](1). This function was run on Eviden KMS and Utimaco ESKM; of PQCToday, it is read from what it answered there:"
-msgstr "Von den Servern mit [einem Bericht](1). Diese Funktion wurde auf Cosmian KMS und Utimaco ESKM ausgeführt; bei PQCToday ergibt es sich aus dem, was es dort geantwortet hat:"
+msgstr "Von den Servern mit [einem Bericht](1). Diese Funktion wurde auf Eviden KMS und Utimaco ESKM ausgeführt; bei PQCToday ergibt es sich aus dem, was es dort geantwortet hat:"
 
 #: docs/byok.md
 msgid "Able?"
@@ -7960,10 +7910,8 @@ msgid "What the KMS has to do"
 msgstr "Was das KMS tun muss"
 
 #: docs/tape.md
-#, fuzzy
-#| msgid "Keep the two attributes, and find a key by its *Application Specific Information*. The servers that the project has measured do both ([interop](1)). These functions have been tried with the test server of the repository and, the example of Rust, with Cosmian KMS 5.31.0: it keeps the two attributes and finds the key by the second."
 msgid "Keep the two attributes, and find a key by its *Application Specific Information*. The servers that the project has measured do both ([interop](1)). These functions have been tried with the test server of the repository and, the example of Rust, with Eviden KMS (formerly Cosmian KMS) 5.31.0: it keeps the two attributes and finds the key by the second."
-msgstr "Die beiden Attribute aufbewahren und einen Schlüssel über seine *Application Specific Information* finden. Die Server, die das Projekt gemessen hat, tun beides ([Interoperabilität](1)). Diese Funktionen wurden mit dem Testserver des Repositorys ausprobiert und, das Beispiel von Rust, mit Cosmian KMS 5.31.0: Es bewahrt die beiden Attribute auf und findet den Schlüssel über das zweite."
+msgstr "Die beiden Attribute aufbewahren und einen Schlüssel über seine *Application Specific Information* finden. Die Server, die das Projekt gemessen hat, tun beides ([Interoperabilität](1)). Diese Funktionen wurden mit dem Testserver des Repositorys ausprobiert und, das Beispiel von Rust, mit Eviden KMS (ehemals Cosmian KMS) 5.31.0: Es bewahrt die beiden Attribute auf und findet den Schlüssel über das zweite."
 
 #: docs/tape.md
 msgid "The profile"
@@ -7986,10 +7934,8 @@ msgid "The same in a program: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [
 msgstr "Dasselbe in einem Programm: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
 
 #: docs/transfer.md
-#, fuzzy
-#| msgid "**Of the real servers, it has been run on Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 only, and never from one to the other**: between two connections to each, and between each and the test server of the project ([what each server does](1)). Begin with a rehearsal, then move two or three keys that protect nothing (`--only`), and look at them in the target."
 msgid "**Of the real servers, it has been run on Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 only, and never from one to the other**: between two connections to each, and between each and the test server of the project ([what each server does](1)). Begin with a rehearsal, then move two or three keys that protect nothing (`--only`), and look at them in the target."
-msgstr "**Von den echten Servern lief es nur auf Cosmian KMS 5.30.0 und Utimaco ESKM 8.54.9, und nie von einem auf den anderen**: zwischen zwei Verbindungen zu jedem, und zwischen jedem und dem Testserver des Projekts ([was jeder Server tut](1)). Beginnen Sie mit einem Probelauf, übertragen Sie dann zwei oder drei Schlüssel, die nichts schützen (`--only`), und sehen Sie sie sich im Ziel an."
+msgstr "**Von den echten Servern lief es nur auf Eviden KMS (ehemals Cosmian KMS) 5.30.0 und Utimaco ESKM 8.54.9, und nie von einem auf den anderen**: zwischen zwei Verbindungen zu jedem, und zwischen jedem und dem Testserver des Projekts ([was jeder Server tut](1)). Beginnen Sie mit einem Probelauf, übertragen Sie dann zwei oder drei Schlüssel, die nichts schützen (`--only`), und sehen Sie sie sich im Ziel an."
 
 #: docs/transfer.md
 msgid "It is **not** the [migration of crypto-agility](1), which moves *data* from an old key to a new one, under a policy and in one server. Here the keys move, and the data stays as it is."
@@ -8276,10 +8222,8 @@ msgid "`--check-use` (`check_use`) uses each key: the target encrypts and the so
 msgstr "`--check-use` (`check_use`) verwendet jeden Schlüssel: Das Ziel verschlüsselt und die Quelle entschlüsselt, oder das Ziel signiert und die Signatur wird hier mit dem öffentlichen Schlüssel der Quelle verifiziert. Es nimmt AES-Schlüssel, die Active sind, und private Schlüssel, die signieren (RSA, P-256, P-384, P-521, Ed25519) und deren Verwendung es erlaubt, mit PSS und SHA-384 oder SHA-512, wenn die *Cryptographic Parameters* des Schlüssels es sagen; von einem öffentlichen Schlüssel liest es beide und vergleicht sie; bei den anderen sagt es, warum nicht. Es zählt in beiden Servern als Verwendung des Schlüssels. Lehnt das Ziel ab, ist das Objekt `differs`, und der Grund sagt es: Das ist kein Beweis für einen anderen Schlüssel."
 
 #: docs/transfer.md
-#, fuzzy
-#| msgid "A server may give a *Digest* that is not of the key, as Cosmian KMS 5.30.0 does ([below](1)). `Digest: it is not the same key` may be only that: run it again with `--check-use`. If the use is right, the *Digest* is told under `not_compared` and the object no longer `differs`."
 msgid "A server may give a *Digest* that is not of the key, as Eviden KMS 5.30.0 does ([below](1)). `Digest: it is not the same key` may be only that: run it again with `--check-use`. If the use is right, the *Digest* is told under `not_compared` and the object no longer `differs`."
-msgstr "Ein Server kann einen *Digest* zurückgeben, der nicht der des Schlüssels ist, wie Cosmian KMS 5.30.0 es tut ([siehe unten](1)). `Digest: it is not the same key` kann nur das sein: Führen Sie es noch einmal mit `--check-use` aus. Stimmt die Verwendung, wird der *Digest* unter `not_compared` gemeldet, und das Objekt ist nicht mehr `differs`."
+msgstr "Ein Server kann einen *Digest* zurückgeben, der nicht der des Schlüssels ist, wie Eviden KMS 5.30.0 es tut ([siehe unten](1)). `Digest: it is not the same key` kann nur das sein: Führen Sie es noch einmal mit `--check-use` aus. Stimmt die Verwendung, wird der *Digest* unter `not_compared` gemeldet, und das Objekt ist nicht mehr `differs`."
 
 #: docs/transfer.md
 msgid "Afterwards"
@@ -8306,10 +8250,8 @@ msgid "What each server does"
 msgstr "Was jeder Server tut"
 
 #: docs/transfer.md
-#, fuzzy
-#| msgid "Transfers were run on Cosmian KMS and on Utimaco ESKM on 2026-12-23. PQCToday is read from what it answered in [its report](1)."
 msgid "Transfers were run on Eviden KMS and on Utimaco ESKM on 2026-12-23. PQCToday is read from what it answered in [its report](1)."
-msgstr "Übertragungen liefen am 2026-12-23 auf Cosmian KMS und auf Utimaco ESKM. Für PQCToday ergibt es sich aus dem, was es in [seinem Bericht](1) geantwortet hat."
+msgstr "Übertragungen liefen am 2026-12-23 auf Eviden KMS und auf Utimaco ESKM. Für PQCToday ergibt es sich aus dem, was es in [seinem Bericht](1) geantwortet hat."
 
 #: docs/transfer.md
 msgid "As the source"
@@ -8320,10 +8262,8 @@ msgid "As the target"
 msgstr "Als Ziel"
 
 #: docs/transfer.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0 (KMIP 2.x)"
 msgid "Eviden KMS 5.30.0 (KMIP 2.x)"
-msgstr "Cosmian KMS 5.30.0 (KMIP 2.x)"
+msgstr "Eviden KMS 5.30.0 (KMIP 2.x)"
 
 #: docs/transfer.md
 msgid "Works, wrapped and in clear, for symmetric keys, RSA, EC and Ed25519 pairs, secrets and certificates, in every state. **Use `--check-use`**: the *Digest* of the AES and RSA keys it made is not of the key ([D33](1)), so without it such a key ends as `differs`; and so does one that is not Active, which cannot be used"
@@ -8358,10 +8298,8 @@ msgid "For another server, or another version, run [the verifications](1) agains
 msgstr "Für einen anderen Server oder eine andere Version führen Sie [die Verifikationen](1) gegen einen Testserver aus: Sie sagen, was er von dem tut, was eine Übertragung braucht."
 
 #: docs/transfer.md
-#, fuzzy
-#| msgid "A transfer of four objects to Cosmian KMS was cut at each of its 48 requests, and one to Utimaco ESKM at each of its 32, before and after the server had it: the next run, with the journal or without it, always ended with each object once."
 msgid "A transfer of four objects to Eviden KMS was cut at each of its 48 requests, and one to Utimaco ESKM at each of its 32, before and after the server had it: the next run, with the journal or without it, always ended with each object once."
-msgstr "Eine Übertragung von vier Objekten nach Cosmian KMS wurde bei jeder ihrer 48 Anfragen abgeschnitten, und eine nach Utimaco ESKM bei jeder ihrer 32, bevor und nachdem der Server sie hatte: Der nächste Lauf, mit dem Journal oder ohne, endete immer mit jedem Objekt genau einmal."
+msgstr "Eine Übertragung von vier Objekten nach Eviden KMS wurde bei jeder ihrer 48 Anfragen abgeschnitten, und eine nach Utimaco ESKM bei jeder ihrer 32, bevor und nachdem der Server sie hatte: Der nächste Lauf, mit dem Journal oder ohne, endete immer mit jedem Objekt genau einmal."
 
 #: docs/transfer.md
 msgid "Only your pair of servers can tell which attributes the target refuses, whether the *Digest* of both are of the same format, whether a wrapped private key of one opens in the other, whether old dates are taken, and how long some thousands of objects take."
@@ -8680,10 +8618,8 @@ msgid "The key of the request"
 msgstr "Den Schlüssel der Anfrage"
 
 #: docs/certificates.md
-#, fuzzy
-#| msgid "For a new key, make the pair first (*Create Key Pair*, or [by recipe](1)) and give its public key. The renewal does not call *Re-key Key Pair* itself: that moves the names of the pair, and on some servers deactivates the old key (Cosmian KMS 5.30.0 does), before there is a certificate for the new one."
 msgid "For a new key, make the pair first (*Create Key Pair*, or [by recipe](1)) and give its public key. The renewal does not call *Re-key Key Pair* itself: that moves the names of the pair, and on some servers deactivates the old key (Eviden KMS 5.30.0, formerly Cosmian KMS, does), before there is a certificate for the new one."
-msgstr "Für einen neuen Schlüssel erzeugen Sie zuerst das Paar (*Create Key Pair*, oder [nach Rezept](1)) und geben dessen öffentlichen Schlüssel an. Die Erneuerung ruft *Re-key Key Pair* nicht selbst auf: Das verschiebt die Namen des Paars und deaktiviert auf manchen Servern den alten Schlüssel (Cosmian KMS 5.30.0 tut es), bevor es ein Zertifikat für den neuen gibt."
+msgstr "Für einen neuen Schlüssel erzeugen Sie zuerst das Paar (*Create Key Pair*, oder [nach Rezept](1)) und geben dessen öffentlichen Schlüssel an. Die Erneuerung ruft *Re-key Key Pair* nicht selbst auf: Das verschiebt die Namen des Paars und deaktiviert auf manchen Servern den alten Schlüssel (Eviden KMS 5.30.0, ehemals Cosmian KMS, tut es), bevor es ein Zertifikat für den neuen gibt."
 
 #: docs/certificates.md
 msgid "KMIP has no attribute to ask for *Subject Alternative Names* with: the one that has them, *X.509 Certificate Subject*, is set by the server. If the old certificate has them, which any for a web server does, one for a new public key is refused before anything is sent: give a PKCS#10 request, which has them, or the attributes your server reads for it. With *Re-certify* the server copies them."
@@ -8906,10 +8842,8 @@ msgid "It gives a certificate inside a structure of another type: every one is n
 msgstr "Es gibt ein Zertifikat in einer Struktur eines anderen Typs zurück: Jedes ist nicht bekannt"
 
 #: docs/certificates.md
-#, fuzzy
-#| msgid "The list and the three ways to renew were run on Cosmian KMS and on Utimaco ESKM on 2026-12-23. The row of PQCToday comes from its report. The rows `Certificates:` of [`verifications/`](1) try them on yours, and `kmipkit info` says whether a server has *Re-certify* and *Certify* among its operations."
 msgid "The list and the three ways to renew were run on Eviden KMS and on Utimaco ESKM on 2026-12-23. The row of PQCToday comes from its report. The rows `Certificates:` of [`verifications/`](1) try them on yours, and `kmipkit info` says whether a server has *Re-certify* and *Certify* among its operations."
-msgstr "Die Liste und die drei Wege zu erneuern liefen am 2026-12-23 auf Cosmian KMS und auf Utimaco ESKM. Die Zeile von PQCToday stammt aus seinem Bericht. Die Zeilen `Certificates:` von [`verifications/`](1) probieren sie auf Ihrem aus, und `kmipkit info` sagt, ob ein Server *Re-certify* und *Certify* unter seinen Operationen hat."
+msgstr "Die Liste und die drei Wege zu erneuern liefen am 2026-12-23 auf Eviden KMS und auf Utimaco ESKM. Die Zeile von PQCToday stammt aus seinem Bericht. Die Zeilen `Certificates:` von [`verifications/`](1) probieren sie auf Ihrem aus, und `kmipkit info` sagt, ob ein Server *Re-certify* und *Certify* unter seinen Operationen hat."
 
 #: docs/certificates.md
 msgid "Without them the renewal is an error of the server (*Operation Not Supported*), with nothing changed, and the list is as useful as before. The certificate comes from outside then:"
@@ -9652,10 +9586,8 @@ msgid "`Integrity`, or `Server`"
 msgstr "`Integrity` oder `Server`"
 
 #: docs/envelope.md
-#, fuzzy
-#| msgid "`Integrity` with the same text when the KMS answers *Cryptographic Failure*, as Cosmian KMS does; a KMS that refuses with another reason gives its own, as for any call."
 msgid "`Integrity` with the same text when the KMS answers *Cryptographic Failure*, as Eviden KMS (formerly Cosmian KMS) does; a KMS that refuses with another reason gives its own, as for any call."
-msgstr "`Integrity` mit demselben Text, wenn das KMS mit *Cryptographic Failure* antwortet, wie Cosmian KMS es tut; ein KMS, das mit einem anderen Grund ablehnt, gibt seinen eigenen an, wie bei jedem Aufruf."
+msgstr "`Integrity` mit demselben Text, wenn das KMS mit *Cryptographic Failure* antwortet, wie Eviden KMS (ehemals Cosmian KMS) es tut; ein KMS, das mit einem anderen Grund ablehnt, gibt seinen eigenen an, wie bei jedem Aufruf."
 
 #: docs/envelope.md
 msgid "It is not sealed data: another magic, an unknown version, suite, flag or wrapping method, a length out of bounds, a header cut short"
@@ -9730,16 +9662,12 @@ msgid "Servers"
 msgstr "Server"
 
 #: docs/envelope.md
-#, fuzzy
-#| msgid "The data key is wrapped by *Encrypt* with AES-GCM and additional data, and the IV chosen by the client, and with the *Tag Length* and the *IV Length* that KMIP 2.1 §4.16 has go with GCM. Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse additional data without an IV, and Cosmian KMS 5.30.0 takes either ([the interop reports](1)). AES Key Wrap is not offered: no server measured needs it. Each language's example is the check to run against a server."
 msgid "The data key is wrapped by *Encrypt* with AES-GCM and additional data, and the IV chosen by the client, and with the *Tag Length* and the *IV Length* that KMIP 2.1 §4.16 has go with GCM. Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse additional data without an IV, and Eviden KMS 5.30.0 takes either ([the interop reports](1)). AES Key Wrap is not offered: no server measured needs it. Each language's example is the check to run against a server."
-msgstr "Der Datenschlüssel wird durch *Encrypt* mit AES-GCM und zusätzlichen Daten verpackt, mit dem vom Client gewählten IV und mit der *Tag Length* und der *IV Length*, die nach KMIP 2.1 §4.16 zu GCM gehören. Utimaco ESKM 8.54.9 und PQCToday KMIP 0.17.0 lehnen zusätzliche Daten ohne IV ab, und Cosmian KMS 5.30.0 nimmt beides an ([die Berichte zur Interoperabilität](1)). AES Key Wrap wird nicht angeboten: Kein gemessener Server braucht es. Das Beispiel jeder Sprache ist die Prüfung, die gegen einen Server auszuführen ist."
+msgstr "Der Datenschlüssel wird durch *Encrypt* mit AES-GCM und zusätzlichen Daten verpackt, mit dem vom Client gewählten IV und mit der *Tag Length* und der *IV Length*, die nach KMIP 2.1 §4.16 zu GCM gehören. Utimaco ESKM 8.54.9 und PQCToday KMIP 0.17.0 lehnen zusätzliche Daten ohne IV ab, und Eviden KMS 5.30.0 nimmt beides an ([die Berichte zur Interoperabilität](1)). AES Key Wrap wird nicht angeboten: Kein gemessener Server braucht es. Das Beispiel jeder Sprache ist die Prüfung, die gegen einen Server auszuführen ist."
 
 #: docs/envelope.md
-#, fuzzy
-#| msgid "Sealing, opening and the refusal of another context were tried on Cosmian KMS 5.30.0 (KMIP 2.1), Utimaco ESKM 8.54.9 (2.1 and 3.0) and PQCToday KMIP 0.17.0 (3.0). Rewrapping to another key, one envelope and many files, was tried on the three."
 msgid "Sealing, opening and the refusal of another context were tried on Eviden KMS 5.30.0 (KMIP 2.1), Utimaco ESKM 8.54.9 (2.1 and 3.0) and PQCToday KMIP 0.17.0 (3.0). Rewrapping to another key, one envelope and many files, was tried on the three."
-msgstr "Versiegeln, Öffnen und die Ablehnung eines anderen Kontexts wurden auf Cosmian KMS 5.30.0 (KMIP 2.1), Utimaco ESKM 8.54.9 (2.1 und 3.0) und PQCToday KMIP 0.17.0 (3.0) ausprobiert. Das neue Verpacken auf einen anderen Schlüssel, eines Envelopes und vieler Dateien, wurde auf allen dreien ausprobiert."
+msgstr "Versiegeln, Öffnen und die Ablehnung eines anderen Kontexts wurden auf Eviden KMS 5.30.0 (KMIP 2.1), Utimaco ESKM 8.54.9 (2.1 und 3.0) und PQCToday KMIP 0.17.0 (3.0) ausprobiert. Das neue Verpacken auf einen anderen Schlüssel, eines Envelopes und vieler Dateien, wurde auf allen dreien ausprobiert."
 
 #: docs/envelope.md
 msgid "The format is version 1, with [two suites](1): 1 (AES-256-GCM, HKDF-SHA-256) and 2 (AES-256-GCM, KBKDF with HMAC-SHA-256). Data sealed today keeps opening."
@@ -11110,10 +11038,8 @@ msgid "The server. Required."
 msgstr "Der Server. Erforderlich."
 
 #: docs/cli.md
-#, fuzzy
-#| msgid "Default 5696, also over HTTPS, which Cosmian KMS has on 9998."
 msgid "Default 5696, also over HTTPS, which Eviden KMS (formerly Cosmian KMS) has on 9998."
-msgstr "Standardmäßig 5696, auch über HTTPS, das Cosmian KMS auf 9998 hat."
+msgstr "Standardmäßig 5696, auch über HTTPS, das Eviden KMS (ehemals Cosmian KMS) auf 9998 hat."
 
 #: docs/cli.md
 msgid "The CA certificates (PEM) the server is verified with. Default: the system's."
@@ -11720,10 +11646,8 @@ msgid "It is a fact, not a certificate, and speaks of this program, not of yours
 msgstr "Es ist eine Tatsache, kein Zertifikat, und spricht von diesem Programm, nicht von Ihrem: [wie es zu lesen ist](1). Der Exit-Code ist 0, was auch immer die Antwort ist; ein Skript sieht sich `in_use` von `--json` an."
 
 #: docs/cli/server.md
-#, fuzzy
-#| msgid "The version of the program, `kmipkit 1.6.0`, and nothing else. Also `-V`. From 1.4.0 on."
 msgid "The version of the program, `kmipkit 1.6.1`, and nothing else. Also `-V`. From 1.4.0 on."
-msgstr "Die Version des Programms, `kmipkit 1.6.0`, und sonst nichts. Auch `-V`. Ab 1.4.0."
+msgstr "Die Version des Programms, `kmipkit 1.6.1`, und sonst nichts. Auch `-V`. Ab 1.4.0."
 
 #: docs/cli/server.md
 msgid "A completion script for `bash`, `zsh`, `fish` or `powershell` ([Install](1))."
@@ -11999,7 +11923,7 @@ msgstr "Was ein Profil für ein Produkt in einer Version setzt, `\"PRODUCT VERSI
 
 #: docs/cli/profile.md
 msgid "One that sets nothing says `it needs nothing beyond KMIP`, and its `settings` are empty with `--json`: the server was measured, and `--profile` with it changes nothing."
-msgstr ""
+msgstr "Eines, das nichts setzt, sagt `it needs nothing beyond KMIP`, und seine `settings` sind mit `--json` leer: Der Server wurde gemessen, und `--profile` damit ändert nichts."
 
 #: docs/cli/profile.md
 msgid "Each line `NAME=VALUE` is what [`--setting`](1) takes, to try one without a profile."
@@ -14430,10 +14354,8 @@ msgid "Without the registry"
 msgstr "Ohne die Registry"
 
 #: docs/terraform.md
-#, fuzzy
-#| msgid "Until it is there, or on a machine with no Internet, put the zip of your platform, from the [GitHub release `v1.6.0`](1), in one of the directories Terraform looks in, with this path and without unpacking it:"
 msgid "Until it is there, or on a machine with no Internet, put the zip of your platform, from the [GitHub release `v1.6.1`](1), in one of the directories Terraform looks in, with this path and without unpacking it:"
-msgstr "Bis er dort ist, oder auf einer Maschine ohne Internet, legen Sie das ZIP Ihrer Plattform aus dem [GitHub-Release `v1.6.0`](1) in eines der Verzeichnisse, in denen Terraform sucht, mit diesem Pfad und ohne es zu entpacken:"
+msgstr "Bis er dort ist, oder auf einer Maschine ohne Internet, legen Sie das ZIP Ihrer Plattform aus dem [GitHub-Release `v1.6.1`](1) in eines der Verzeichnisse, in denen Terraform sucht, mit diesem Pfad und ohne es zu entpacken:"
 
 #: docs/terraform.md
 msgid "(On Windows, `%APPDATA%\\terraform.d\\plugins`; for OpenTofu, `registry.opentofu.org` in place of `registry.terraform.io`.) How to check a download: [releases.md](1)."
@@ -14580,10 +14502,8 @@ msgid "The tests run the provider through Terraform's protocol against the fake 
 msgstr "Die Tests führen den Provider über das Protokoll von Terraform gegen den simulierten Server des Repositorys aus, ohne Terraform. Einer, `TestAcceptance`, führt `terraform` oder `tofu` selbst mit den [Beispielen](1) aus, wie sie sind, und wird übersprungen, wenn keines im `PATH` ist; der Workflow [`terraform.yml`](2) führt ihn mit der ältesten und der neuesten Version von beiden aus, und mit dem Programm jeder Plattform, wie es veröffentlicht wird."
 
 #: docs/terraform.md
-#, fuzzy
-#| msgid "On 2026-12-24 the released file of 1.3.0 for `linux_amd64` was tried with OpenTofu 1.13.13 against Cosmian KMS 5.30.0, over KMIP 2.1, installed from the zip as [above](1). What this page says of its use works there, without a profile: the examples, with other names; a second plan with nothing to do; the changes in place and the replacements; the imports; what was revoked, destroyed or renamed outside; the three ways not to destroy; and pairs of RSA, P-256, P-384, P-521 and Ed25519. With the KMS stopped in the middle of an apply, what had been made was in the state, and the next apply made the rest and nothing twice (if the answer of the server is what is lost, [look first](2)). Two things to know of that server:"
 msgid "On 2026-12-24 the released file of 1.3.0 for `linux_amd64` was tried with OpenTofu 1.13.13 against Eviden KMS (formerly Cosmian KMS) 5.30.0, over KMIP 2.1, installed from the zip as [above](1). What this page says of its use works there, without a profile: the examples, with other names; a second plan with nothing to do; the changes in place and the replacements; the imports; what was revoked, destroyed or renamed outside; the three ways not to destroy; and pairs of RSA, P-256, P-384, P-521 and Ed25519. With the KMS stopped in the middle of an apply, what had been made was in the state, and the next apply made the rest and nothing twice (if the answer of the server is what is lost, [look first](2)). Two things to know of that server:"
-msgstr "Am 2026-12-24 wurde die veröffentlichte Datei von 1.3.0 für `linux_amd64` mit OpenTofu 1.13.13 gegen Cosmian KMS 5.30.0 ausprobiert, über KMIP 2.1, aus dem ZIP installiert wie [oben](1). Was diese Seite über seine Verwendung sagt, funktioniert dort, ohne Profil: die Beispiele, mit anderen Namen; ein zweiter Plan, in dem nichts zu tun ist; die Änderungen an Ort und Stelle und die Ersetzungen; die Importe; was außerhalb widerrufen, vernichtet oder umbenannt wurde; die drei Wege, nicht zu vernichten; und Paare von RSA, P-256, P-384, P-521 und Ed25519. Bei einem mitten in einem Apply angehaltenen KMS stand im State, was erzeugt worden war, und das nächste Apply erzeugte den Rest und nichts doppelt (geht die Antwort des Servers verloren, [sehen Sie zuerst nach](2)). Zweierlei ist über diesen Server zu wissen:"
+msgstr "Am 2026-12-24 wurde die veröffentlichte Datei von 1.3.0 für `linux_amd64` mit OpenTofu 1.13.13 gegen Eviden KMS (ehemals Cosmian KMS) 5.30.0 ausprobiert, über KMIP 2.1, aus dem ZIP installiert wie [oben](1). Was diese Seite über seine Verwendung sagt, funktioniert dort, ohne Profil: die Beispiele, mit anderen Namen; ein zweiter Plan, in dem nichts zu tun ist; die Änderungen an Ort und Stelle und die Ersetzungen; die Importe; was außerhalb widerrufen, vernichtet oder umbenannt wurde; die drei Wege, nicht zu vernichten; und Paare von RSA, P-256, P-384, P-521 und Ed25519. Bei einem mitten in einem Apply angehaltenen KMS stand im State, was erzeugt worden war, und das nächste Apply erzeugte den Rest und nichts doppelt (geht die Antwort des Servers verloren, [sehen Sie zuerst nach](2)). Zweierlei ist über diesen Server zu wissen:"
 
 #: docs/terraform.md
 msgid "Over `json-https` it needs `profile = \"Cosmian KMS 5.30.0\"`."
@@ -14666,10 +14586,8 @@ msgid "Kubernetes 1.33 or later, on Linux nodes (amd64 or arm64):"
 msgstr "Kubernetes ab 1.33, auf Linux-Knoten (amd64 oder arm64):"
 
 #: docs/kubernetes.md
-#, fuzzy
-#| msgid "They are plain files, for `kubectl`, Kustomize, Argo CD or Flux. Those of a release name the image by its digest. The image of a release is on `ghcr.io` a little after its files; while pulling it answers `denied`, copy `kmipkit-kubernetes-1.6.0-image.tar` of the release to a registry of yours, and name it there in the `image:` of the last two. Those of the repository ([`manifests/`](1)) name it by its version."
 msgid "They are plain files, for `kubectl`, Kustomize, Argo CD or Flux. Those of a release name the image by its digest. The image of a release is on `ghcr.io` a little after its files; while pulling it answers `denied`, copy `kmipkit-kubernetes-1.6.1-image.tar` of the release to a registry of yours, and name it there in the `image:` of the last two. Those of the repository ([`manifests/`](1)) name it by its version."
-msgstr "Es sind einfache Dateien, für `kubectl`, Kustomize, Argo CD oder Flux. Die eines Release nennen das Image mit seinem Digest. Das Image eines Release ist kurz nach seinen Dateien auf `ghcr.io`; solange das Herunterladen mit `denied` beantwortet wird, kopieren Sie `kmipkit-kubernetes-1.6.0-image.tar` des Release in eine eigene Registry, und nennen Sie es dort im `image:` der letzten beiden. Die des Repositorys ([`manifests/`](1)) nennen es mit seiner Version."
+msgstr "Es sind einfache Dateien, für `kubectl`, Kustomize, Argo CD oder Flux. Die eines Release nennen das Image mit seinem Digest. Das Image eines Release ist kurz nach seinen Dateien auf `ghcr.io`; solange das Herunterladen mit `denied` beantwortet wird, kopieren Sie `kmipkit-kubernetes-1.6.1-image.tar` des Release in eine eigene Registry, und nennen Sie es dort im `image:` der letzten beiden. Die des Repositorys ([`manifests/`](1)) nennen es mit seiner Version."
 
 #: docs/kubernetes.md
 msgid "Let it into a namespace"
@@ -15076,10 +14994,8 @@ msgid "Check the image"
 msgstr "Das Image prüfen"
 
 #: docs/kubernetes.md
-#, fuzzy
-#| msgid "The [release](1) has the SBOM and the image as a file, `kmipkit-kubernetes-1.6.0-image.tar`, for a cluster without Internet. The image has one program, linked whole, with OpenSSL inside, and its licences: no shell and no package. A fix of OpenSSL comes with a new version of the image ([releases](2))."
 msgid "The [release](1) has the SBOM and the image as a file, `kmipkit-kubernetes-1.6.1-image.tar`, for a cluster without Internet. The image has one program, linked whole, with OpenSSL inside, and its licences: no shell and no package. A fix of OpenSSL comes with a new version of the image ([releases](2))."
-msgstr "Das [Release](1) enthält die SBOM und das Image als Datei, `kmipkit-kubernetes-1.6.0-image.tar`, für einen Cluster ohne Internet. Das Image enthält ein Programm, vollständig gelinkt, mit OpenSSL darin, und dessen Lizenzen: keine Shell und kein Paket. Eine Korrektur von OpenSSL kommt mit einer neuen Version des Images ([Releases](2))."
+msgstr "Das [Release](1) enthält die SBOM und das Image als Datei, `kmipkit-kubernetes-1.6.1-image.tar`, für einen Cluster ohne Internet. Das Image enthält ein Programm, vollständig gelinkt, mit OpenSSL darin, und dessen Lizenzen: keine Shell und kein Paket. Eine Korrektur von OpenSSL kommt mit einer neuen Version des Images ([Releases](2))."
 
 #: docs/kubernetes.md
 msgid "A Helm chart, certificates issued by the KMS, keys made elsewhere (other than `secretData`), rotation started by the operator, a connection for several namespaces, conversion of formats (DER to PEM), a private key of the client with a passphrase, metrics, and more than one replica of the operator: while it restarts, nothing changes in the Secrets that are there. If you need one, open an [issue](1)."
@@ -15094,10 +15010,8 @@ msgid "One test needs a cluster and is ignored without one: `tests/e2e.rs` appli
 msgstr "Ein Test braucht einen Cluster und wird ohne einen ignoriert: `tests/e2e.rs` wendet die Manifeste und die [Beispiele](1) an, wie sie sind. Der Workflow [`kubernetes-build.yml`](2) baut das Image, wie es veröffentlicht wird, und führt es in einem mit kind erzeugten Cluster aus, in dem der Treiber installiert ist."
 
 #: docs/kubernetes.md
-#, fuzzy
-#| msgid "On 2026-12-24 the files of the release 1.3.0, with the image from `ghcr.io`, were tried in a cluster of Kubernetes 1.37.0 made with kind, with the driver 1.6.2, against Cosmian KMS 5.30.0, over KMIP 2.1. All that was tried works, without a profile:"
 msgid "On 2026-12-24 the files of the release 1.3.0, with the image from `ghcr.io`, were tried in a cluster of Kubernetes 1.37.0 made with kind, with the driver 1.6.2, against Eviden KMS (formerly Cosmian KMS) 5.30.0, over KMIP 2.1. All that was tried works, without a profile:"
-msgstr "Am 2026-12-24 wurden die Dateien des Release 1.3.0, mit dem Image von `ghcr.io`, in einem mit kind erzeugten Cluster von Kubernetes 1.37.0 mit dem Treiber 1.6.2 gegen Cosmian KMS 5.30.0 ausprobiert, über KMIP 2.1. Alles, was ausprobiert wurde, funktioniert, ohne Profil:"
+msgstr "Am 2026-12-24 wurden die Dateien des Release 1.3.0, mit dem Image von `ghcr.io`, in einem mit kind erzeugten Cluster von Kubernetes 1.37.0 mit dem Treiber 1.6.2 gegen Eviden KMS (ehemals Cosmian KMS) 5.30.0 ausprobiert, über KMIP 2.1. Alles, was ausprobiert wurde, funktioniert, ohne Profil:"
 
 #: docs/kubernetes.md
 msgid "the connection, and also over `json-https` with `profile: Cosmian KMS 5.30.0`;"
@@ -15188,10 +15102,8 @@ msgid "The same file is also a [provider of OpenSSL](1), from 1.4.0 on: a TLS se
 msgstr "Dieselbe Datei ist ab 1.4.0 auch ein [Provider von OpenSSL](1): Ein TLS-Server in Python oder Node.js hat damit seinen Schlüssel im KMS, auch unter Windows und macOS."
 
 #: docs/pkcs11.md
-#, fuzzy
-#| msgid "Take the file of your platform from the [release `v1.6.0`](1), `kmipkit-pkcs11-1.6.0-<platform>.tar.gz` (`.zip` on Windows):"
 msgid "Take the file of your platform from the [release `v1.6.1`](1), `kmipkit-pkcs11-1.6.1-<platform>.tar.gz` (`.zip` on Windows):"
-msgstr "Nehmen Sie die Datei Ihrer Plattform aus dem [Release `v1.6.0`](1), `kmipkit-pkcs11-1.6.0-<platform>.tar.gz` (`.zip` unter Windows):"
+msgstr "Nehmen Sie die Datei Ihrer Plattform aus dem [Release `v1.6.1`](1), `kmipkit-pkcs11-1.6.1-<platform>.tar.gz` (`.zip` unter Windows):"
 
 #: docs/pkcs11.md
 msgid "The module"
@@ -15302,10 +15214,8 @@ msgid "The module reads the [configuration file of the command line](1): `~/.con
 msgstr "Das Modul liest die [Konfigurationsdatei der Kommandozeile](1): `~/.config/kmipkit/config.yaml`, oder die, die `KMIP_CONFIG` nennt."
 
 #: docs/pkcs11.md
-#, fuzzy
-#| msgid "Each server of the file is a token, whose label is its name. The one that `default:` names (without that line, the one called `default`) is the first slot, and the others follow by name. If `default:` names none of them, the module does not start. Every setting of the command line works here ([the table](1), third column): `profile`, `transport`, `pkcs12` and the time limits too. The port is 5696 if it is not said, also over HTTPS, which Cosmian KMS has on 9998. Four more settings are only for the module:"
 msgid "Each server of the file is a token, whose label is its name. The one that `default:` names (without that line, the one called `default`) is the first slot, and the others follow by name. If `default:` names none of them, the module does not start. Every setting of the command line works here ([the table](1), third column): `profile`, `transport`, `pkcs12` and the time limits too. The port is 5696 if it is not said, also over HTTPS, which Eviden KMS (formerly Cosmian KMS) has on 9998. Four more settings are only for the module:"
-msgstr "Jeder Server der Datei ist ein Token, dessen Label sein Name ist. Der, den `default:` nennt (ohne diese Zeile der mit dem Namen `default`), ist der erste Slot, und die anderen folgen nach Namen. Nennt `default:` keinen davon, startet das Modul nicht. Jede Einstellung der Kommandozeile funktioniert hier ([die Tabelle](1), dritte Spalte): auch `profile`, `transport`, `pkcs12` und die Zeitlimits. Der Port ist 5696, wenn er nicht angegeben ist, auch über HTTPS, das Cosmian KMS auf 9998 hat. Vier weitere Einstellungen gelten nur für das Modul:"
+msgstr "Jeder Server der Datei ist ein Token, dessen Label sein Name ist. Der, den `default:` nennt (ohne diese Zeile der mit dem Namen `default`), ist der erste Slot, und die anderen folgen nach Namen. Nennt `default:` keinen davon, startet das Modul nicht. Jede Einstellung der Kommandozeile funktioniert hier ([die Tabelle](1), dritte Spalte): auch `profile`, `transport`, `pkcs12` und die Zeitlimits. Der Port ist 5696, wenn er nicht angegeben ist, auch über HTTPS, das Eviden KMS (ehemals Cosmian KMS) auf 9998 hat. Vier weitere Einstellungen gelten nur für das Modul:"
 
 #: docs/pkcs11.md
 msgid "The most connections to that server at once. Another thread waits for one"
@@ -15404,10 +15314,8 @@ msgid "If the server has `username` and no `password-file`, the token needs a PI
 msgstr "Hat der Server `username` und keine `password-file`, braucht das Token eine PIN: Sie ist das Passwort dieses Benutzers und wird beim KMS geprüft. Bis dahin sieht das Token leer aus. Eine falsche PIN ist `CKR_PIN_INCORRECT`, wenn das KMS mit *Authentication Not Successful* antwortet, wie KMIP es sagt. Eines, das etwas anderes antwortet, ergibt einen anderen Fehler, und das Log sagt, was es geantwortet hat. Eine `password-file` ohne `username` ist ein Fehler. Die PIN ist nie das Passwort eines Geräts: Das steht in `device-password-file`."
 
 #: docs/pkcs11.md
-#, fuzzy
-#| msgid "**The PIN protects only what the KMS checks.** Cosmian KMS 5.30.0 knows a client by its certificate and does not look at the password: there, any PIN opens the token, an empty one too. Try a wrong one before you count on it."
 msgid "**The PIN protects only what the KMS checks.** Eviden KMS 5.30.0 knows a client by its certificate and does not look at the password: there, any PIN opens the token, an empty one too. Try a wrong one before you count on it."
-msgstr "**Die PIN schützt nur, was das KMS prüft.** Cosmian KMS 5.30.0 erkennt einen Client an seinem Zertifikat und sieht nicht auf das Passwort: Dort öffnet jede PIN das Token, auch eine leere. Probieren Sie eine falsche aus, bevor Sie sich darauf verlassen."
+msgstr "**Die PIN schützt nur, was das KMS prüft.** Eviden KMS 5.30.0 erkennt einen Client an seinem Zertifikat und sieht nicht auf das Passwort: Dort öffnet jede PIN das Token, auch eine leere. Probieren Sie eine falsche aus, bevor Sie sich darauf verlassen."
 
 #: docs/pkcs11.md
 msgid "On a token that needs a PIN, `C_Logout` ends the operations and the searches of objects that are on in every session of the token, but for the hashes, which are made in the module. On one without a PIN they go on. PKCS#11 lets a module do either, and tells programs to finish them before."
@@ -15466,10 +15374,8 @@ msgid "The private key is called `web`, and the public key `web-public`: in KMIP
 msgstr "Der private Schlüssel heißt `web` und der öffentliche `web-public`: In KMIP gehört ein Name zu einem einzigen Objekt, und Utimaco ESKM 8.54.9 hält sich daran."
 
 #: docs/pkcs11.md
-#, fuzzy
-#| msgid "Of an EC pair (`--algorithm EC`), 256, 384 and 521 bits are P-256, P-384 and P-521. With another tool, name the curve: of the length alone, Cosmian KMS 5.30.0 makes a key of X25519, which the module does not show."
 msgid "Of an EC pair (`--algorithm EC`), 256, 384 and 521 bits are P-256, P-384 and P-521. With another tool, name the curve: of the length alone, Eviden KMS 5.30.0 makes a key of X25519, which the module does not show."
-msgstr "Bei einem EC-Paar (`--algorithm EC`) sind 256, 384 und 521 Bit P-256, P-384 und P-521. Nennen Sie mit einem anderen Werkzeug die Kurve: Aus der Länge allein erzeugt Cosmian KMS 5.30.0 einen Schlüssel von X25519, den das Modul nicht zeigt."
+msgstr "Bei einem EC-Paar (`--algorithm EC`) sind 256, 384 und 521 Bit P-256, P-384 und P-521. Nennen Sie mit einem anderen Werkzeug die Kurve: Aus der Länge allein erzeugt Eviden KMS 5.30.0 einen Schlüssel von X25519, den das Modul nicht zeigt."
 
 #: docs/pkcs11.md
 msgid "A program that wants a certificate next to its key, as Java does, needs it in the KMS too. The example [`register.rs`](1) registers a key that you have and its certificate, linked, as `web`, `web-public` and `web-certificate`. For a certificate that is registered without links, the module looks for the private key with the same public key."
@@ -15840,16 +15746,12 @@ msgid "On 2026-12-26 a module linked to the system's OpenSSL 3.5.5 was tried on 
 msgstr "Am 2026-12-26 wurde ein gegen das OpenSSL 3.5.5 des Systems gelinktes Modul unter Linux x86-64 gegen den simulierten Server ausprobiert, ohne den FIPS-Provider und mit dem von OpenSSL 3.6.3, wie üblich und mit `-pedantic` installiert: Seine Funktionen, SSH (`ssh-keygen -D`, der Agent), der `KeyStore` von Java und `jarsigner` funktionieren in allen drei Fällen. Ebenso seine Funktionen mit OpenSSL 3.0.13 in Ubuntu 24.04."
 
 #: docs/pkcs11.md
-#, fuzzy
-#| msgid "On 2026-12-23 it was tried against Cosmian KMS 5.30.0: every mechanism of signing and of AES, with pairs made there and pairs registered with `register.rs`, and SSH and Java as this page says (`ssh-keygen -D`, the agent, the `KeyStore`, `jarsigner`). The same day, against Utimaco ESKM 8.54.9, over KMIP 2.1 and 3.0: what hashes the message (RSA PKCS#1 v1.5, ECDSA), AES, `ssh-keygen -D`, the `KeyStore` and `jarsigner` work; what is given a hash does not, the agent of SSH among them, nor PSS but with the longest salt."
 msgid "On 2026-12-23 it was tried against Eviden KMS 5.30.0: every mechanism of signing and of AES, with pairs made there and pairs registered with `register.rs`, and SSH and Java as this page says (`ssh-keygen -D`, the agent, the `KeyStore`, `jarsigner`). The same day, against Utimaco ESKM 8.54.9, over KMIP 2.1 and 3.0: what hashes the message (RSA PKCS#1 v1.5, ECDSA), AES, `ssh-keygen -D`, the `KeyStore` and `jarsigner` work; what is given a hash does not, the agent of SSH among them, nor PSS but with the longest salt."
-msgstr "Am 2026-12-23 wurde es gegen Cosmian KMS 5.30.0 ausprobiert: jeder Mechanismus zum Signieren und von AES, mit dort erzeugten Paaren und mit `register.rs` registrierten, sowie SSH und Java, wie diese Seite es sagt (`ssh-keygen -D`, der Agent, der `KeyStore`, `jarsigner`). Am selben Tag gegen Utimaco ESKM 8.54.9, über KMIP 2.1 und 3.0: Was die Nachricht hasht (RSA PKCS#1 v1.5, ECDSA), AES, `ssh-keygen -D`, der `KeyStore` und `jarsigner` funktionieren; was einen Hash bekommt, nicht, darunter der Agent von SSH, und PSS nur mit dem längsten Salt."
+msgstr "Am 2026-12-23 wurde es gegen Eviden KMS 5.30.0 ausprobiert: jeder Mechanismus zum Signieren und von AES, mit dort erzeugten Paaren und mit `register.rs` registrierten, sowie SSH und Java, wie diese Seite es sagt (`ssh-keygen -D`, der Agent, der `KeyStore`, `jarsigner`). Am selben Tag gegen Utimaco ESKM 8.54.9, über KMIP 2.1 und 3.0: Was die Nachricht hasht (RSA PKCS#1 v1.5, ECDSA), AES, `ssh-keygen -D`, der `KeyStore` und `jarsigner` funktionieren; was einen Hash bekommt, nicht, darunter der Agent von SSH, und PSS nur mit dem längsten Salt."
 
 #: docs/pkcs11.md
-#, fuzzy
-#| msgid "On 2026-12-24 the released file of 1.3.0 for `linux-x86_64` was tried against Cosmian KMS 5.30.0 with a token that asks for a PIN: `C_Login`, the agent of SSH and its signatures, `ssh-keygen -D`, `keytool -list` and AES-GCM from Java work with it. A wrong PIN could not be tried, since that server takes [any](1)."
 msgid "On 2026-12-24 the released file of 1.3.0 for `linux-x86_64` was tried against Eviden KMS 5.30.0 with a token that asks for a PIN: `C_Login`, the agent of SSH and its signatures, `ssh-keygen -D`, `keytool -list` and AES-GCM from Java work with it. A wrong PIN could not be tried, since that server takes [any](1)."
-msgstr "Am 2026-12-24 wurde die veröffentlichte Datei von 1.3.0 für `linux-x86_64` gegen Cosmian KMS 5.30.0 mit einem Token ausprobiert, das eine PIN verlangt: `C_Login`, der Agent von SSH und seine Signaturen, `ssh-keygen -D`, `keytool -list` und AES-GCM aus Java funktionieren damit. Eine falsche PIN ließ sich nicht ausprobieren, weil dieser Server [jede](1) annimmt."
+msgstr "Am 2026-12-24 wurde die veröffentlichte Datei von 1.3.0 für `linux-x86_64` gegen Eviden KMS 5.30.0 mit einem Token ausprobiert, das eine PIN verlangt: `C_Login`, der Agent von SSH und seine Signaturen, `ssh-keygen -D`, `keytool -list` und AES-GCM aus Java funktionieren damit. Eine falsche PIN ließ sich nicht ausprobieren, weil dieser Server [jede](1) annimmt."
 
 #: docs/pkcs11.md
 msgid "The same day and with the same file, `pkcs11-tool`, OpenSSL (`dgst`, `s_server`, and `req -x509` to make a certificate) and nginx were tried against both servers as this page says, with the packages of Debian 13 (OpenSC 0.26.1, OpenSSL 3.5, `pkcs11-provider` 1.0) and nginx 1.31.11, without a PIN:"
@@ -15884,16 +15786,12 @@ msgid "On ESKM the EC keys were registered, since it makes none. No PIN has been
 msgstr "Auf ESKM wurden die EC-Schlüssel registriert, weil es keine erzeugt. Eine PIN wurde dort nicht ausprobiert, und kein Server hat bisher eine abgelehnt."
 
 #: docs/pkcs11.md
-#, fuzzy
-#| msgid "On 2026-12-24 too, TLS servers in Python 3.14, Node.js 26 and .NET 10, in Debian 13, were tried against Cosmian KMS 5.30.0 with an EC key and an RSA one, in TLS 1.2 and 1.3: all work, .NET with an EC key only from 1.4.0 on. They have not been tried against ESKM."
 msgid "On 2026-12-24 too, TLS servers in Python 3.14, Node.js 26 and .NET 10, in Debian 13, were tried against Eviden KMS 5.30.0 with an EC key and an RSA one, in TLS 1.2 and 1.3: all work, .NET with an EC key only from 1.4.0 on. They have not been tried against ESKM."
-msgstr "Ebenfalls am 2026-12-24 wurden TLS-Server in Python 3.14, Node.js 26 und .NET 10, unter Debian 13, gegen Cosmian KMS 5.30.0 mit einem EC-Schlüssel und einem RSA-Schlüssel ausprobiert, in TLS 1.2 und 1.3: Alle funktionieren, .NET mit einem EC-Schlüssel erst ab 1.4.0. Gegen ESKM wurden sie nicht ausprobiert."
+msgstr "Ebenfalls am 2026-12-24 wurden TLS-Server in Python 3.14, Node.js 26 und .NET 10, unter Debian 13, gegen Eviden KMS 5.30.0 mit einem EC-Schlüssel und einem RSA-Schlüssel ausprobiert, in TLS 1.2 und 1.3: Alle funktionieren, .NET mit einem EC-Schlüssel erst ab 1.4.0. Gegen ESKM wurden sie nicht ausprobiert."
 
 #: docs/pkcs11.md
-#, fuzzy
-#| msgid "On 2026-12-26 the module as a [provider of OpenSSL](1) was tried against Cosmian KMS 5.30.0, on Linux: Python 3.14 and Node.js 26 make handshakes of TLS 1.2 and 1.3 with an RSA key and with keys on P-256, P-384 and P-521. Python makes them from several threads at once and in a child of the process too. This has not been tried against ESKM either."
 msgid "On 2026-12-26 the module as a [provider of OpenSSL](1) was tried against Eviden KMS 5.30.0, on Linux: Python 3.14 and Node.js 26 make handshakes of TLS 1.2 and 1.3 with an RSA key and with keys on P-256, P-384 and P-521. Python makes them from several threads at once and in a child of the process too. This has not been tried against ESKM either."
-msgstr "Am 2026-12-26 wurde das Modul als [Provider von OpenSSL](1) gegen Cosmian KMS 5.30.0 ausprobiert, unter Linux: Python 3.14 und Node.js 26 machen Handshakes von TLS 1.2 und 1.3 mit einem RSA-Schlüssel und mit Schlüsseln auf P-256, P-384 und P-521. Python macht sie auch aus mehreren Threads gleichzeitig und in einem Kind des Prozesses. Auch das wurde nicht gegen ESKM ausprobiert."
+msgstr "Am 2026-12-26 wurde das Modul als [Provider von OpenSSL](1) gegen Eviden KMS 5.30.0 ausprobiert, unter Linux: Python 3.14 und Node.js 26 machen Handshakes von TLS 1.2 und 1.3 mit einem RSA-Schlüssel und mit Schlüsseln auf P-256, P-384 und P-521. Python macht sie auch aus mehreren Threads gleichzeitig und in einem Kind des Prozesses. Auch das wurde nicht gegen ESKM ausprobiert."
 
 #: docs/pkcs11.md
 msgid "On 2026-12-27 the module with OpenSSL 4.0.4 inside, which is that of 1.5.1, was tried against the fake server on Linux x86-64: its functions and, as a provider, handshakes of TLS 1.2 and 1.3 in Python 3.14 and in OpenSSL 3.5.5, and in Node.js 26, whose OpenSSL is 3.5.9."
@@ -15932,10 +15830,8 @@ msgid "**The proxy is a door from outside to your key server.** Whoever has its 
 msgstr "**Der Proxy ist eine Tür von außen zu Ihrem Schlüsselserver.** Wer seine SigV4-Zugangsdaten hat, kann mit den Schlüsseln, die er auflistet, verschlüsseln und entschlüsseln. Setzen Sie ihn auf eine eigene Maschine, lassen Sie nur AWS hinein, und lassen Sie ihn nichts als den KMIP-Server erreichen."
 
 #: docs/aws-external-key-store.md
-#, fuzzy
-#| msgid "**What was tried.** The proxy with AWS's [test client](1): its 49 tests pass with the test server of this repository, with Cosmian KMS 5.31.0 and with the PQCToday laboratory server (KMIP 3.0). **It was not tried with AWS itself**: the project has no account there. AWS calls its proxy a sample. Whoever runs it answers for it: read it, keep its dependencies up to date, and watch it."
 msgid "**What was tried.** The proxy with AWS's [test client](1): its 49 tests pass with the test server of this repository, with Eviden KMS (formerly Cosmian KMS) 5.31.0 and with the PQCToday laboratory server (KMIP 3.0). **It was not tried with AWS itself**: the project has no account there. AWS calls its proxy a sample. Whoever runs it answers for it: read it, keep its dependencies up to date, and watch it."
-msgstr "**Was ausprobiert wurde.** Der Proxy mit dem [Testclient](1) von AWS: Seine 49 Tests bestehen mit dem Testserver dieses Repositorys, mit Cosmian KMS 5.31.0 und mit dem Laborserver PQCToday (KMIP 3.0). **Mit AWS selbst wurde es nicht ausprobiert**: Das Projekt hat dort kein Konto. AWS nennt seinen Proxy ein Beispiel. Wer ihn betreibt, ist dafür verantwortlich: Lesen Sie ihn, halten Sie seine Abhängigkeiten aktuell, und überwachen Sie ihn."
+msgstr "**Was ausprobiert wurde.** Der Proxy mit dem [Testclient](1) von AWS: Seine 49 Tests bestehen mit dem Testserver dieses Repositorys, mit Eviden KMS (ehemals Cosmian KMS) 5.31.0 und mit dem Laborserver PQCToday (KMIP 3.0). **Mit AWS selbst wurde es nicht ausprobiert**: Das Projekt hat dort kein Konto. AWS nennt seinen Proxy ein Beispiel. Wer ihn betreibt, ist dafür verantwortlich: Lesen Sie ihn, halten Sie seine Abhängigkeiten aktuell, und überwachen Sie ihn."
 
 #: docs/aws-external-key-store.md
 msgid "What AWS takes"
@@ -16870,10 +16766,8 @@ msgid "Each guide's batches page has the whole of it: [Rust](1), [Java](2), [C#]
 msgstr "Die Seite zu Batches jeder Anleitung hat alles dazu: [Rust](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7), [C](8)."
 
 #: docs/shortcuts.md
-#, fuzzy
-#| msgid "Taking an object out of use takes one or two operations, depending on its state: KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active object is revoked first; and a server may refuse to revoke an object that is not Active (Cosmian KMS 5.30.0 refuses it for a Pre-Active one, unless the reason is a compromise). So every language has *retire*, a convenience of this library over standard operations, not an operation of KMIP. It sends, each in a message of its own:"
 msgid "Taking an object out of use takes one or two operations, depending on its state: KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active object is revoked first; and a server may refuse to revoke an object that is not Active (Eviden KMS 5.30.0, formerly Cosmian KMS, refuses it for a Pre-Active one, unless the reason is a compromise). So every language has *retire*, a convenience of this library over standard operations, not an operation of KMIP. It sends, each in a message of its own:"
-msgstr "Ein Objekt außer Betrieb zu nehmen braucht je nach seinem Zustand eine oder zwei Operationen: KMIP vernichtet ein Objekt nur im Zustand Pre-Active oder Deactivated (KMIP 2.1 §6.1.15), und eines, das Compromised ist, wird Destroyed Compromised (das Zustandsmodell, §4.57), eines, das Active ist, wird also zuerst widerrufen; und ein Server kann ablehnen, ein Objekt zu widerrufen, das nicht Active ist (Cosmian KMS 5.30.0 lehnt es bei Pre-Active ab, es sei denn, der Grund ist eine Kompromittierung). Deshalb hat jede Sprache *retire*, eine Erleichterung dieser Bibliothek über Operationen des Standards, keine Operation von KMIP. Es sendet, jedes in einer eigenen Nachricht:"
+msgstr "Ein Objekt außer Betrieb zu nehmen braucht je nach seinem Zustand eine oder zwei Operationen: KMIP vernichtet ein Objekt nur im Zustand Pre-Active oder Deactivated (KMIP 2.1 §6.1.15), und eines, das Compromised ist, wird Destroyed Compromised (das Zustandsmodell, §4.57), eines, das Active ist, wird also zuerst widerrufen; und ein Server kann ablehnen, ein Objekt zu widerrufen, das nicht Active ist (Eviden KMS 5.30.0, ehemals Cosmian KMS, lehnt es bei Pre-Active ab, es sei denn, der Grund ist eine Kompromittierung). Deshalb hat jede Sprache *retire*, eine Erleichterung dieser Bibliothek über Operationen des Standards, keine Operation von KMIP. Es sendet, jedes in einer eigenen Nachricht:"
 
 #: docs/shortcuts.md
 msgid "*Get Attributes* of the object's *State*, unless the program gives the state it knows. Only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say;"
@@ -18772,10 +18666,8 @@ msgid "Each of the seven (Rust, C, Java, C#, C++, Python, Go)"
 msgstr "Jede der sieben (Rust, C, Java, C#, C++, Python, Go)"
 
 #: SECURITY.md
-#, fuzzy
-#| msgid "Its latest release: 1.6.0"
 msgid "Its latest release: 1.6.1"
-msgstr "Ihr neuestes Release: 1.6.0"
+msgstr "Ihr neuestes Release: 1.6.1"
 
 #: SECURITY.md
 msgid "Node.js (`kmipkit` and `kmipkit-agility` of npm)"
@@ -19274,14 +19166,12 @@ msgid "One connection speaks one version, from its first message to its last."
 msgstr "Eine Verbindung spricht eine Version, von ihrer ersten Nachricht bis zur letzten."
 
 #: docs/versioning.md
-#, fuzzy
-#| msgid "When connecting, the client asks the server which versions it speaks (*Discover Versions*) and takes the first of the server's list that the client also speaks. The server lists them in its order of preference: Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 list the newest first, so with them that is the newest both have."
 msgid "When connecting, the client asks the server which versions it speaks (*Discover Versions*) and takes the first of the server's list that the client also speaks. The server lists them in its order of preference: Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 list the newest first, so with them that is the newest both have."
-msgstr "Beim Verbinden fragt der Client den Server, welche Versionen er spricht (*Discover Versions*), und nimmt die erste aus der Liste des Servers, die auch der Client spricht. Der Server listet sie nach seiner Rangfolge auf: Cosmian KMS 5.30.0 und Utimaco ESKM 8.54.9 nennen die neueste zuerst, mit ihnen ist es also die neueste, die beide haben."
+msgstr "Beim Verbinden fragt der Client den Server, welche Versionen er spricht (*Discover Versions*), und nimmt die erste aus der Liste des Servers, die auch der Client spricht. Der Server listet sie nach seiner Rangfolge auf: Eviden KMS (ehemals Cosmian KMS) 5.30.0 und Utimaco ESKM 8.54.9 nennen die neueste zuerst, mit ihnen ist es also die neueste, die beide haben."
 
 #: docs/versioning.md
 msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered; or the one in which it refused the question with *Invalid Message*, if that is a version that this library does not speak). Another refusal is the server's (`Error::Server`): it does not know the client, for one."
-msgstr ""
+msgstr "Hat der Server keine davon, schlägt das Verbinden fehl (`Error::NoCommonVersion`, mit den Versionen, die der Server angeboten hat; oder mit der, in der er die Frage mit *Invalid Message* abgelehnt hat, wenn das eine Version ist, die diese Bibliothek nicht spricht). Eine andere Ablehnung ist die des Servers (`Error::Server`): zum Beispiel, dass er den Client nicht kennt."
 
 #: docs/versioning.md
 msgid "When the connection is lost and opened again, it speaks the version agreed the first time, without asking again. The connections of a pool all speak the version the first one agreed."
@@ -19548,10 +19438,8 @@ msgid "5696, as KMIP's *Profiles* say"
 msgstr "5696, wie die *Profiles* von KMIP es sagen"
 
 #: docs/upgrading-to-1.5.0.md
-#, fuzzy
-#| msgid "For Cosmian KMS, write 9998."
 msgid "For Eviden KMS (formerly Cosmian KMS), write 9998."
-msgstr "Für Cosmian KMS 9998 schreiben."
+msgstr "Für Eviden KMS (ehemals Cosmian KMS) 9998 schreiben."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An HTTPS path, with nothing that asks for HTTPS (not Rust)"
@@ -20930,56 +20818,40 @@ msgid "**One ABI, checked when the library is loaded.** Each binding is generate
 msgstr "**Eine ABI, geprüft, wenn die Bibliothek geladen wird.** Jedes Binding ist für eine binäre Schnittstelle von `kmipkit_c` generiert (`KMIP_ABI_VERSION`) und lehnt eine Bibliothek mit einer anderen ab; dabei nennt es die Datei und beide Nummern. Ein Binding funktioniert mit dem Release der Bibliothek, gegen das es generiert wurde, oder mit einem neueren derselben ABI ([Releases](1))."
 
 #: bindings/README.md
-#, fuzzy
-#| msgid "Each has its own version, changelog and tag (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), released by CI. The latest release of each is 1.6.0 ([registries](1)):"
 msgid "Each has its own version, changelog and tag (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), released by CI. The latest release of each is 1.6.1 ([registries](1)):"
-msgstr "Jedes hat eigene Version, eigenes Changelog und eigenes Tag (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), veröffentlicht von der CI. Das neueste Release jedes einzelnen ist 1.6.0 ([Registries](1)):"
+msgstr "Jedes hat eigene Version, eigenes Changelog und eigenes Tag (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), veröffentlicht von der CI. Das neueste Release jedes einzelnen ist 1.6.1 ([Registries](1)):"
 
 #: bindings/README.md
 msgid "Published as"
 msgstr "Veröffentlicht als"
 
 #: bindings/README.md
-#, fuzzy
-#| msgid "`io.github.kmipkit:kmipkit:1.6.0` on Maven Central"
 msgid "`io.github.kmipkit:kmipkit:1.6.1` on Maven Central"
-msgstr "`io.github.kmipkit:kmipkit:1.6.0` auf Maven Central"
+msgstr "`io.github.kmipkit:kmipkit:1.6.1` auf Maven Central"
 
 #: bindings/README.md
-#, fuzzy
-#| msgid "Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`v1.6.0`](1), or built from source"
 msgid "Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`v1.6.1`](1), or built from source"
-msgstr "Im Jar, für dieselben fünf Plattformen wie die Wheels von Python; anderswo ein Archiv des C-Release [`v1.6.0`](1), oder aus den Quellen gebaut"
+msgstr "Im Jar, für dieselben fünf Plattformen wie die Wheels von Python; anderswo ein Archiv des C-Release [`v1.6.1`](1), oder aus den Quellen gebaut"
 
 #: bindings/README.md
-#, fuzzy
-#| msgid "`KmipKit` 1.6.0 on NuGet"
 msgid "`KmipKit` 1.6.1 on NuGet"
-msgstr "`KmipKit` 1.6.0 auf NuGet"
+msgstr "`KmipKit` 1.6.1 auf NuGet"
 
 #: bindings/README.md
-#, fuzzy
-#| msgid "Inside the package, for the same five platforms; elsewhere, an archive of the C release [`v1.6.0`](1), or built from source"
 msgid "Inside the package, for the same five platforms; elsewhere, an archive of the C release [`v1.6.1`](1), or built from source"
-msgstr "Im Paket, für dieselben fünf Plattformen; anderswo ein Archiv des C-Release [`v1.6.0`](1), oder aus den Quellen gebaut"
+msgstr "Im Paket, für dieselben fünf Plattformen; anderswo ein Archiv des C-Release [`v1.6.1`](1), oder aus den Quellen gebaut"
 
 #: bindings/README.md
-#, fuzzy
-#| msgid "`kmipkit-cpp-1.6.0.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`v1.6.0`](1)"
 msgid "`kmipkit-cpp-1.6.1.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`v1.6.1`](1)"
-msgstr "`kmipkit-cpp-1.6.0.tar.gz`, Quellen für CMake und `pkg-config`, im GitHub-Release [`v1.6.0`](1)"
+msgstr "`kmipkit-cpp-1.6.1.tar.gz`, Quellen für CMake und `pkg-config`, im GitHub-Release [`v1.6.1`](1)"
 
 #: bindings/README.md
-#, fuzzy
-#| msgid "An archive of the C release [`v1.6.0`](1), or built from source"
 msgid "An archive of the C release [`v1.6.1`](1), or built from source"
-msgstr "Ein Archiv des C-Release [`v1.6.0`](1), oder aus den Quellen gebaut"
+msgstr "Ein Archiv des C-Release [`v1.6.1`](1), oder aus den Quellen gebaut"
 
 #: bindings/README.md
-#, fuzzy
-#| msgid "`kmipkit` 1.6.0 on PyPI"
 msgid "`kmipkit` 1.6.1 on PyPI"
-msgstr "`kmipkit` 1.6.0 auf PyPI"
+msgstr "`kmipkit` 1.6.1 auf PyPI"
 
 #: bindings/README.md
 msgid "Inside the wheel on Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); elsewhere pip takes the sdist, and the library is built from source"
@@ -20990,10 +20862,8 @@ msgid "An archive of the C release, or built from source, found with pkg-config"
 msgstr "Ein Archiv des C-Release, oder aus den Quellen gebaut, gefunden mit pkg-config"
 
 #: bindings/README.md
-#, fuzzy
-#| msgid "[`kmipkit`](1) on npm, from 1.3.0 on ([install](2)); the same file, `kmipkit-1.6.0.tgz`, is on the GitHub release [`v1.6.0`](3)"
 msgid "[`kmipkit`](1) on npm, from 1.3.0 on ([install](2)); the same file, `kmipkit-1.6.1.tgz`, is on the GitHub release [`v1.6.1`](3)"
-msgstr "[`kmipkit`](1) auf npm, ab 1.3.0 ([Installation](2)); dieselbe Datei, `kmipkit-1.6.0.tgz`, ist im GitHub-Release [`v1.6.0`](3)"
+msgstr "[`kmipkit`](1) auf npm, ab 1.3.0 ([Installation](2)); dieselbe Datei, `kmipkit-1.6.1.tgz`, ist im GitHub-Release [`v1.6.1`](3)"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, built from source, with the addon"
