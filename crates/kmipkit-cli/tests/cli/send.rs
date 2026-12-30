@@ -4,6 +4,7 @@
 use kmipkit::ttlv;
 
 use super::*;
+use fake::administration::Later;
 
 /// The key of the tests, and what must not be on any screen.
 const SECRET: &str = "0123456789abcdef";
@@ -202,6 +203,70 @@ fn a_message_without_header_is_a_batch() {
         "{}",
         one.out
     );
+}
+
+/// The answer comes in the encoding of the connection, and is told the same in all: what
+/// was done, a refusal, what comes later, and fields and operations of a vendor.
+#[test]
+fn an_answer_is_told_the_same_in_every_encoding() {
+    let lab = Lab::new("send-encodings");
+    let create = r#"{"tag":"RequestPayload","value":[
+        {"tag":"ObjectType","type":"Enumeration","value":"SymmetricKey"},
+        {"tag":"Attributes","value":[
+            {"tag":"CryptographicAlgorithm","type":"Enumeration","value":"AES"},
+            {"tag":"CryptographicLength","type":"Integer","value":256},
+            {"tag":"CryptographicUsageMask","type":"Integer","value":"Encrypt|Decrypt"}]}]}"#;
+    let item = format!(
+        r#"{{"tag":"BatchItem","value":[{{"tag":"Operation","type":"Enumeration","value":"Create"}},{create}]}}"#
+    );
+    let poll = r#"{"tag":"RequestPayload","value":[
+        {"tag":"AsynchronousCorrelationValue","type":"ByteString","value":"01"}]}"#;
+    let vendor = r#"{"tag":"RequestPayload","value":[
+        {"tag":"0x54F001","type":"TextString","value":"of a vendor"},
+        {"tag":"0x54F002","value":[{"tag":"0x54F003","type":"Enumeration","value":"0x80000002"}]}]}"#;
+    let create = write(&lab, "create.json", create);
+    let vendor = write(&lab, "vendor.json", vendor);
+    let item = write(&lab, "item.json", &item);
+    let poll = write(&lab, "poll.json", poll);
+    let none = write(&lab, "none.json", &of_object("no-such-key"));
+    let told = |transport: &str| -> Vec<(i32, String, String)> {
+        let mut server = fake::FakeServer::new(&[Version::V2_1]);
+        server.later = Some(vec![Later {
+            correlation_value: vec![1],
+            done: false,
+        }]);
+        let reply = servers::Reply::KeepAlive;
+        let port = servers::serve_https_as(&lab.certificates, reply, server).0;
+        [
+            &["send", &create, "--operation", "Create"][..],
+            &["send", &create, "--operation", "Create", "--show"],
+            &["send", &item, "--json"],
+            &["send", &none, "--operation", "Get"],
+            &["send", &poll, "--operation", "Poll", "--json"],
+            &[
+                "send",
+                &vendor,
+                "--operation",
+                "0x80000001",
+                "--yes",
+                "--show",
+            ],
+        ]
+        .map(|args| {
+            let ran = lab.run_at(port, &[args, &["--transport", transport]].concat());
+            (ran.code, ran.out, ran.err)
+        })
+        .into()
+    };
+    let ttlv = told("ttlv-https");
+    let codes: Vec<i32> = ttlv.iter().map(|ran| ran.0).collect();
+    assert_eq!(codes, [0, 0, 0, 1, 0, 0], "{ttlv:?}");
+    assert!(ttlv[0].1.starts_with("Create: Success\n"), "{ttlv:?}");
+    assert!(ttlv[4].1.contains("Operation Pending"), "{ttlv:?}");
+    assert!(ttlv[5].1.contains("0x54F003"), "{ttlv:?}");
+    for transport in ["json-https", "xml-https"] {
+        assert_eq!(told(transport), ttlv, "{transport}");
+    }
 }
 
 /// What the server answers, and what is wrong in a file, stays on its line.

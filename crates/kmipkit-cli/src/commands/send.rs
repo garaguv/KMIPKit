@@ -5,7 +5,7 @@
 use std::fs::File;
 
 use kmipkit::client::{CallOptions, Receipt};
-use kmipkit::codec::{Naming, describe_naming};
+use kmipkit::codec::{Naming, describe_naming, json, xml};
 use kmipkit::protocol::Enumerated;
 use kmipkit::protocol::message::{
     EphemeralSetting, RequestBatchItem, RequestMessage, ResponseMessage,
@@ -14,7 +14,7 @@ use kmipkit::spec::{
     AsynchronousIndicator, BatchErrorContinuationOption, Operation, ResultStatus, Tag,
 };
 use kmipkit::transport::Encoding;
-use kmipkit::ttlv::{self, Ttlv, Value as Is};
+use kmipkit::ttlv::{self, Limits, Ttlv, Value as Is};
 use kmipkit::{Client, Error, Secret, Version};
 use serde_json::{Value, json};
 
@@ -359,8 +359,17 @@ fn batch(
         _ => None,
     };
     let refused = refused.filter(|error| !matches!(error, Error::Pending(_)));
-    let answer = ttlv::decode(results.raw_ttlv().bytes())
-        .map_err(|error| Failure::Other(format!("the answer is not TTLV: {error}"), None))?;
+    // It is only in the encoding of the connection, which has read it already.
+    let limits = Limits::default();
+    let answer = match (results.raw_json().text(), results.raw_xml().text()) {
+        (Some(text), _) => json::decode_naming(text, &limits, names).map_err(|e| e.to_string()),
+        (_, Some(text)) => xml::decode_naming(text, &limits, names).map_err(|e| e.to_string()),
+        _ => ttlv::decode(results.raw_ttlv().bytes()).map_err(|e| e.to_string()),
+    };
+    let answer = answer.map_err(|error| {
+        let why = one_line(&error);
+        Failure::Other(format!("the answer cannot be read: {why}"), None)
+    })?;
     Ok((answer, refused))
 }
 
