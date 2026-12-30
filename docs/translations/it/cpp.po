@@ -42,10 +42,8 @@ msgid "A cryptographic provider or HSM implementation: cryptographic operations 
 msgstr "Un provider crittografico o un'implementazione di un HSM: le operazioni crittografiche si eseguono nel server KMIP, tranne [la cifratura envelope e l'indice cieco](1) e il controllo di una firma, che si eseguono nel programma. Non è un server KMIP."
 
 #: docs/cpp.md
-#, fuzzy
-#| msgid "Version 1.6.0 (the first stable release was 1.0.0), tagged [`cpp-v1.6.0`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.1 (the first stable release was 1.0.0), tagged [`cpp-v1.6.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "Versione 1.6.0 (la prima release stabile è stata la 1.0.0), con il tag [`cpp-v1.6.0`](1). Pacchetto `kmipkit-cpp` (`find_package(kmipkit-cpp)` e `pkg-config`), con un [changelog](2). Solo una versione MAJOR rompe un programma, anche se [una MINOR può essere più rigorosa](3). Finora testato con tre server reali ([cosa si è testato](4)). Vedi [stabilità](5)."
+msgstr "Versione 1.6.1 (la prima release stabile è stata la 1.0.0), con il tag [`cpp-v1.6.1`](1). Pacchetto `kmipkit-cpp` (`find_package(kmipkit-cpp)` e `pkg-config`), con un [changelog](2). Solo una versione MAJOR rompe un programma, anche se [una MINOR può essere più rigorosa](3). Finora testato con tre server reali ([cosa si è testato](4)). Vedi [stabilità](5)."
 
 #: docs/cpp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [Python](5), [Go](6), [Node.js](7)."
@@ -288,10 +286,8 @@ msgid "or in a project that adds the binding with `add_subdirectory` or `FetchCo
 msgstr "o in un progetto che aggiunge il binding con `add_subdirectory` o `FetchContent`, `set(KMIPKIT_CPP_FETCH_C ON)` prima di farlo. Se una libreria si trova già (`KMIPKIT_C_LIBRARY`, la `target/` del repository, quella del sistema), si usa quella. Su Linux la libreria dell'archivio usa l'OpenSSL 3 del sistema (`libssl.so.3`), che deve essere installato; su Windows la sua `bin/` deve essere in `PATH` quando si esegue il programma. `cmake --install` non installa la libreria C: per un binding installato, copiala nella cartella `lib` dello stesso prefisso (da `build/_kmipkit/`, o dall'archivio qui sotto), o indicala con `-DKMIPKIT_C_LIBRARY` quando si configura il programma. `kmipkit::openssl_version()` dice con quale OpenSSL si esegue il programma; [FIPS 140](1) dice come eseguirlo con un provider FIPS. `KMIPKIT_AGILITY_CPP_FETCH_C` fa lo stesso per l'[agilità crittografica](2), e in un clone anche per la libreria principale."
 
 #: docs/cpp/install.md
-#, fuzzy
-#| msgid "Download the C library archive for your platform from the GitHub release [`v1.6.0`](1) and the C++ source archive `kmipkit-cpp-1.6.0.tar.gz` from the same one:"
 msgid "Download the C library archive for your platform from the GitHub release [`v1.6.1`](1) and the C++ source archive `kmipkit-cpp-1.6.1.tar.gz` from the same one:"
-msgstr "Scarica l'archivio della libreria C per la tua piattaforma dalla release di GitHub [`v1.6.0`](1) e l'archivio dei sorgenti C++ `kmipkit-cpp-1.6.0.tar.gz` dalla stessa:"
+msgstr "Scarica l'archivio della libreria C per la tua piattaforma dalla release di GitHub [`v1.6.1`](1) e l'archivio dei sorgenti C++ `kmipkit-cpp-1.6.1.tar.gz` dalla stessa:"
 
 #: docs/cpp/install.md
 msgid "Verify downloads against their checksums as described in [releases.md](1)."
@@ -402,10 +398,8 @@ msgid "`windows-latest` (Windows x86-64, MSVC)"
 msgstr "`windows-latest` (Windows x86-64, MSVC)"
 
 #: docs/cpp/install.md
-#, fuzzy
-#| msgid "and builds the verification battery `verifications/cpp` on Linux. The battery runs against Cosmian KMS 5.30.0 every night, with those of the other languages ([interop](1))."
 msgid "and builds the verification battery `verifications/cpp` on Linux. The battery runs against Eviden KMS (formerly Cosmian KMS) 5.30.0 every night, with those of the other languages ([interop](1))."
-msgstr "e compila la batteria di verifica `verifications/cpp` su Linux. La batteria si esegue contro Cosmian KMS 5.30.0 ogni notte, con quelle degli altri linguaggi ([interoperabilità](1))."
+msgstr "e compila la batteria di verifica `verifications/cpp` su Linux. La batteria si esegue contro Eviden KMS (in precedenza Cosmian KMS) 5.30.0 ogni notte, con quelle degli altri linguaggi ([interoperabilità](1))."
 
 #: bindings/cpp/examples/README.md
 msgid "Examples in C++"
@@ -488,10 +482,8 @@ msgid "A setting of a program that comes from the KMS, read once when it starts:
 msgstr "Un'impostazione di un programma che viene dal KMS, letta una volta quando si avvia: [`config_secret.hpp`](1) ha la funzione da copiare ([la guida](2)). Dalla 1.5.0"
 
 #: bindings/cpp/examples/README.md
-#, fuzzy
-#| msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints"
 msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Eviden KMS 5.30.0, formerly Cosmian KMS); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints"
-msgstr "Due server che hanno bisogno di cose diverse, con lo stesso codice: uno come dice KMIP, uno con il suo profilo (Cosmian KMS 5.30.0); una richiesta con un'impostazione propria. A ogni server si chiede quale prodotto è e quale profilo c'è per esso, che il programma si limita a stampare"
+msgstr "Due server che hanno bisogno di cose diverse, con lo stesso codice: uno come dice KMIP, uno con il suo profilo (Eviden KMS 5.30.0, in precedenza Cosmian KMS); una richiesta con un'impostazione propria. A ogni server si chiede quale prodotto è e quale profilo c'è per esso, che il programma si limita a stampare"
 
 #: bindings/cpp/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, take the library's logs (`ScopedLogger`)"
@@ -562,10 +554,8 @@ msgid "For `probe.cpp`: the HTTPS port of the server"
 msgstr "Per `probe.cpp`: la porta HTTPS del server"
 
 #: bindings/cpp/examples/README.md
-#, fuzzy
-#| msgid "`5696` (Cosmian KMS: `9998`)"
 msgid "`5696` (Eviden KMS: `9998`)"
-msgstr "`5696` (Cosmian KMS: `9998`)"
+msgstr "`5696` (Eviden KMS: `9998`)"
 
 #: bindings/cpp/examples/README.md
 msgid "For `probe.cpp`: the table of vendor extensions to try (`cosmian`)"
@@ -636,10 +626,8 @@ msgid "**No other dependencies**: builds with CMake 3.21+ and a C++20 compiler a
 msgstr "**Nessun'altra dipendenza**: si compila con CMake 3.21+ e un compilatore C++20 con `kmipkit_c`. Si testa con GCC, Apple Clang e MSVC ([dove](1))."
 
 #: bindings/cpp/README.md
-#, fuzzy
-#| msgid "The release [`v1.6.0`](1) has the sources, `kmipkit-cpp-1.6.0.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
 msgid "The release [`v1.6.1`](1) has the sources, `kmipkit-cpp-1.6.1.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
-msgstr "La release [`v1.6.0`](1) ha i sorgenti, `kmipkit-cpp-1.6.0.tar.gz`, e la libreria `kmipkit_c` per la tua piattaforma. Compila i primi con la seconda usando CMake ([come](2)); dalla 1.1.0, con `-DKMIPKIT_CPP_FETCH_C=ON` la seconda la scarica e la controlla CMake stesso ([come](3))."
+msgstr "La release [`v1.6.1`](1) ha i sorgenti, `kmipkit-cpp-1.6.1.tar.gz`, e la libreria `kmipkit_c` per la tua piattaforma. Compila i primi con la seconda usando CMake ([come](2)); dalla 1.1.0, con `-DKMIPKIT_CPP_FETCH_C=ON` la seconda la scarica e la controlla CMake stesso ([come](3))."
 
 #: bindings/cpp/README.md
 msgid "From the repository root:"
@@ -694,10 +682,8 @@ msgid "Transports and encodings"
 msgstr "Trasporti e codifiche"
 
 #: docs/cpp/connecting.md
-#, fuzzy
-#| msgid "The default is TTLV over TLS (`https = false`, `encoding = Encoding::Ttlv`, port 5696). Enable HTTPS and select JSON, XML, or TTLV encoding on `ClientOptions`. The port stays 5696 if it is not said; Cosmian KMS has HTTPS on 9998, as here:"
 msgid "The default is TTLV over TLS (`https = false`, `encoding = Encoding::Ttlv`, port 5696). Enable HTTPS and select JSON, XML, or TTLV encoding on `ClientOptions`. The port stays 5696 if it is not said; Eviden KMS (formerly Cosmian KMS) has HTTPS on 9998, as here:"
-msgstr "Il valore predefinito è TTLV su TLS (`https = false`, `encoding = Encoding::Ttlv`, porta 5696). Attiva HTTPS e scegli la codifica JSON, XML o TTLV in `ClientOptions`. La porta resta 5696 se non la si indica; Cosmian KMS ha HTTPS sulla 9998, come qui:"
+msgstr "Il valore predefinito è TTLV su TLS (`https = false`, `encoding = Encoding::Ttlv`, porta 5696). Attiva HTTPS e scegli la codifica JSON, XML o TTLV in `ClientOptions`. La porta resta 5696 se non la si indica; Eviden KMS (in precedenza Cosmian KMS) ha HTTPS sulla 9998, come qui:"
 
 #: docs/cpp/connecting.md
 msgid "Available values of `kmipkit::Encoding`:"
@@ -804,10 +790,8 @@ msgid "`client.version()` says which one is spoken, also after the client is clo
 msgstr "`client.version()` dice quale si parla, anche dopo aver chiuso il client; `version_name(client.version())` è il suo testo."
 
 #: docs/cpp/connecting.md
-#, fuzzy
-#| msgid "A profile says in what a server differs from the standard. Those of Cosmian KMS and Utimaco ESKM are built in ([profiles](1)). Apply one by product name and version before connecting:"
 msgid "A profile says in what a server differs from the standard. Those of Eviden KMS, keytend-kmip-server, PyKMIP and Utimaco ESKM are built in ([profiles](1)). Apply one by product name and version before connecting:"
-msgstr "Un profilo dice in cosa un server è diverso dallo standard. Quelli di Cosmian KMS e Utimaco ESKM sono integrati ([profili](1)). Applicane uno per nome e versione del prodotto prima di connetterti:"
+msgstr "Un profilo dice in cosa un server è diverso dallo standard. Quelli di Eviden KMS, keytend-kmip-server, PyKMIP e Utimaco ESKM sono integrati ([profili](1)). Applicane uno per nome e versione del prodotto prima di connetterti:"
 
 #: docs/cpp/connecting.md
 msgid "List every available profile with `kmipkit::Profile::all()`."
@@ -2770,10 +2754,8 @@ msgid "Using generated vendor constants and helpers"
 msgstr "Usare le costanti e le funzioni generate di un produttore"
 
 #: docs/cpp/vendors.md
-#, fuzzy
-#| msgid "Cosmian KMS reads this structure among the attributes of *Certify*, and nowhere else. An item a vendor reads next to the fields of a request goes in `CallOptions::extensions` ([requests](1)). In a batch, `batch.extensions(receipt, {item})` gives them to one request."
 msgid "Eviden KMS (formerly Cosmian KMS) reads this structure among the attributes of *Certify*, and nowhere else. An item a vendor reads next to the fields of a request goes in `CallOptions::extensions` ([requests](1)). In a batch, `batch.extensions(receipt, {item})` gives them to one request."
-msgstr "Cosmian KMS legge questa struttura tra gli attributi di *Certify*, e da nessun'altra parte. Un item che un produttore legge accanto ai campi di una richiesta va in `CallOptions::extensions` ([richieste](1)). In un batch, `batch.extensions(receipt, {item})` li dà a una sola richiesta."
+msgstr "Eviden KMS (in precedenza Cosmian KMS) legge questa struttura tra gli attributi di *Certify*, e da nessun'altra parte. Un item che un produttore legge accanto ai campi di una richiesta va in `CallOptions::extensions` ([richieste](1)). In un batch, `batch.extensions(receipt, {item})` li dà a una sola richiesta."
 
 #: docs/cpp/vendors.md
 msgid "Register a vendor extension table on an open connection with `client.add_vendor(Vendor::of(\"cosmian\"))` (or on `ClientOptions::vendors`). Vendor extensions returned by a server are available in `response.info.extensions` on every typed response struct, or inside the `Item` returned by `send_raw`."
@@ -2784,10 +2766,8 @@ msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Id
 msgstr "Un *Vendor Attribute* non ha un tag proprio: lo indicano la sua *Vendor Identification* e il suo *Attribute Name*, che si confrontano entrambi esattamente ([vendors.md](1)). Il suo nome è un `VendorAttributeName`, che si crea con i due testi tra parentesi graffe:"
 
 #: docs/cpp/vendors.md
-#, fuzzy
-#| msgid "A request with a list of attributes takes one with `.vendor_attribute(name, value)`, and so does `Attributes`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
 msgid "A request with a list of attributes takes one with `.vendor_attribute(name, value)`, and so does `Attributes`. The names of Eviden KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr "Una richiesta con un elenco di attributi ne prende uno con `.vendor_attribute(name, value)`, e così `Attributes`. I nomi di Cosmian KMS sono costanti, ognuna con il suo produttore ([l'elenco](1)). Un certificato valido per un anno:"
+msgstr "Una richiesta con un elenco di attributi ne prende uno con `.vendor_attribute(name, value)`, e così `Attributes`. I nomi di Eviden KMS sono costanti, ognuna con il suo produttore ([l'elenco](1)). Un certificato valido per un anno:"
 
 #: docs/cpp/vendors.md
 msgid "a text (`const char*`, `std::string`, `std::string_view`)"
