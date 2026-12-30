@@ -1,8 +1,8 @@
-# Cosmian KMS 5.31.0
+# Eviden KMS (formerly Cosmian KMS) 5.31.0
 
 | | |
 |---|---|
-| Server | Cosmian KMS 5.31.0, the Docker image, non-FIPS build, mutual TLS |
+| Server | Eviden KMS 5.31.0, the Docker image, non-FIPS build, mutual TLS |
 | When | 2026-12-27, with KMIPKit 1.5.0. Until then, from 2026-12-07 on, 5.30.0. |
 | KMIP versions | 2.0 and 2.1. The server does not offer 3.0. |
 | Transports and encodings | TTLV over TLS, TTLV over HTTPS, JSON over HTTPS. The server offers no XML, and JSON only over HTTPS. |
@@ -16,6 +16,9 @@ Below the tables: [the differences](#the-differences), each with whose it is;
 [what Cosmian answered](#what-cosmian-answered) (<https://github.com/Cosmian/kms/issues/1674>);
 [what to change, and where](#what-to-change-and-where), the decision document
 for each difference that affects the library; and [every check](#every-check).
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it. *Cosmian*, below, is its maker, now part of Eviden.
 
 What this says about the library, and what it does not:
 
@@ -69,7 +72,7 @@ day in the six configurations:
 | `data` | 120 of 120 | |
 | `signing` | 78 of 78 | |
 | `client` | 108 of 108 | |
-| `transfer` | 76 of 78 | In JSON, a key that goes wrapped to the second server, KMIPKit's test server: the flexible way registers it, and that server keeps it wrapped and does not use it. With Cosmian KMS as the second server it passes, and a pair of P-256 does not: it says ECDH ([D34](#d34-an-ec-key-that-is-registered-is-said-to-be-of-ecdh)) |
+| `transfer` | 76 of 78 | In JSON, a key that goes wrapped to the second server, KMIPKit's test server: the flexible way registers it, and that server keeps it wrapped and does not use it. With Eviden KMS as the second server it passes, and a pair of P-256 does not: it says ECDH ([D34](#d34-an-ec-key-that-is-registered-is-said-to-be-of-ecdh)) |
 | `tools` | 52 of 54 | `kmipkit-probe` over JSON alone, which has nothing in TTLV to compare with and settles no setting. The others over JSON need the server's profile (`--profile`). The operator of Kubernetes was not tried |
 | `oasis` | 421 of 979 | Many begin with *Interop*, which is disabled in the server; others expect an asynchronous answer, or the exact reason of a refusal |
 
@@ -126,7 +129,7 @@ for the version `5.31.0` finds none.
 | `mask_names` | `Number` | Over JSON the server refuses a mask written with names (K2 of the [discrepancies](#the-differences)). |
 | `enumeration_names` | `Hexadecimal` | Over JSON it does not read the names with an underscore (`SHA_256`, D1) nor `IDPlaceholder` as an identifier (D2). |
 | `extension_names` | `ByName` | *Certify* reads its own *Certificate Attributes* only by name (D5). The profile also declares the product (`vendors::cosmian` at 5.30.0). |
-| `unreadable_attributes` | `Keep` | Its answers to *Get Attributes* and *Export* have attributes not as KMIP defines them (D6, D7, D9). |
+| `unreadable_attributes` | `Keep` | Its answers to *Get Attributes* and *Export* have attributes not as KMIP defines them (D6, D7; in 5.30.0 also D9). |
 | `text_reading` | `Lenient` | It writes `SHA256` and `Invalid_Message` (K3), and tags such as `CertificateSubjectCn` (D35). The default already; the profile says it so that the default may change. |
 | `negotiation` | `UnreadableIsRefusal` | It answers KMIP 3.0 in the 2.x layout (K1). The default already, as above. |
 
@@ -758,7 +761,7 @@ Analysis of the results above, which `kmipkit-verify`
 (`verifications/rust`) generates. What to do
 about each discrepancy is in [what to change, and where](#what-to-change-and-where).
 
-- Server: Cosmian KMS 5.31.0 (Docker image, non-FIPS build, mutual TLS), ports
+- Server: Eviden KMS 5.31.0 (Docker image, non-FIPS build, mutual TLS), ports
   5696 (TTLV over TLS) and 9998 (HTTPS, path `/kmip`, TTLV and JSON).
 - Client: KMIPKit `master`, KMIP 2.0 and 2.1. First run on 2026-12-07 at commit
   `07c14b1`; run again on 2026-12-08 with every check tried two ways (below),
@@ -780,8 +783,8 @@ what the standard says, and a verdict. The verdicts:
 | Verdict | Meaning |
 |---|---|
 | **KMIPKit** | The library does not follow the standard. |
-| **Cosmian KMS** | The server does not follow the standard. |
-| **Cosmian README** | The server behaves coherently; its documentation claims something else. |
+| **Eviden KMS** | The server does not follow the standard. |
+| **Eviden KMS README** | The server behaves coherently; its documentation claims something else. |
 | **Ambiguous** | The standard allows both readings, or says nothing. |
 | **Undetermined** | Not enough evidence to decide. |
 
@@ -843,41 +846,41 @@ object of the suite left on the server.
 
 | # | Discrepancy | Encodings | Verdict |
 |---|---|---|---|
-| D1 | JSON requests: standard enumeration names with an underscore are rejected | JSON | **Cosmian KMS** |
-| D2 | JSON requests: *Unique Identifier* enumeration `IDPlaceholder` taken as an identifier text | JSON | **Cosmian KMS** |
-| D3 | JSON responses: enumeration names the library cannot read (`PKCS1v15`, `CURVEED25519`, `OpenPgpSecretKey`, *Opaque Data Type*) | JSON | **Cosmian KMS** (one part: **KMIPKit**, minor) |
-| D4 | JSON requests: tag name `PKCS_12FriendlyName` not recognised | JSON | **Cosmian KMS** |
-| D5 | JSON requests: Cosmian's extension structure for *Certify* not recognised by its hexadecimal tag | JSON | **Cosmian KMS** (determined on 2026-12-08, see D5) |
-| D6 | *Short Unique Identifier* returned as a Text String | all | **Cosmian KMS** |
-| D7 | *Protection Period*, *Rotate Interval*, *Rotate Offset* returned as Long Integer | all | **Cosmian KMS** |
-| D8 | *Rotate Name* must be a Text String, and equal to the key's identifier | all | **Cosmian KMS** (the Text String, fixed in 5.31.0) / **Ambiguous** (the rule on its value, which the standard lets a server have) |
-| D9 | KMIP 2.1 attributes in KMIP 2.0 responses (*Rotate Generation* and others) | all | **Cosmian KMS** |
-| D10 | *Sign* with *Padding Method* PKCS1 v1.5 returns an RSASSA-PSS signature | all | **Cosmian KMS** |
-| D11 | ECDSA *Sign* ignores the *Hashing Algorithm* | all | **Cosmian KMS** |
-| D12 | *Locate* ignores most attributes and returns objects that do not match | all | **Cosmian KMS** |
-| D13 | *Certify* does not read the standard certificate attributes | all | **Cosmian KMS** |
-| D14 | Certificate attributes the server must set are missing | all | **Cosmian KMS** and **Cosmian README** |
-| D15 | *Lease Time*, *Opaque Data Type*, *Key Value Present*, *Key Value Location* not returned | all | **Cosmian KMS** (*Opaque Data Type*) / **Cosmian README** |
-| D16 | *Asynchronous Indicator* Mandatory is answered synchronously | all | **Cosmian KMS** (fixed in 5.31.0) |
+| D1 | JSON requests: standard enumeration names with an underscore are rejected | JSON | **Eviden KMS** |
+| D2 | JSON requests: *Unique Identifier* enumeration `IDPlaceholder` taken as an identifier text | JSON | **Eviden KMS** |
+| D3 | JSON responses: enumeration names the library cannot read (`PKCS1v15`, `CURVEED25519`, `OpenPgpSecretKey`, *Opaque Data Type*) | JSON | **Eviden KMS** (one part: **KMIPKit**, minor) |
+| D4 | JSON requests: tag name `PKCS_12FriendlyName` not recognised | JSON | **Eviden KMS** |
+| D5 | JSON requests: Cosmian's extension structure for *Certify* not recognised by its hexadecimal tag | JSON | **Eviden KMS** (determined on 2026-12-08, see D5) |
+| D6 | *Short Unique Identifier* returned as a Text String | all | **Eviden KMS** |
+| D7 | *Protection Period*, *Rotate Interval*, *Rotate Offset* returned as Long Integer | all | **Eviden KMS** |
+| D8 | *Rotate Name* must be a Text String, and equal to the key's identifier | all | **Eviden KMS** (the Text String, fixed in 5.31.0) / **Ambiguous** (the rule on its value, which the standard lets a server have) |
+| D9 | KMIP 2.1 attributes in KMIP 2.0 responses (*Rotate Generation* and others) | all | **Eviden KMS** (fixed in 5.31.0) |
+| D10 | *Sign* with *Padding Method* PKCS1 v1.5 returns an RSASSA-PSS signature | all | **Eviden KMS** |
+| D11 | ECDSA *Sign* ignores the *Hashing Algorithm* | all | **Eviden KMS** |
+| D12 | *Locate* ignores most attributes and returns objects that do not match | all | **Eviden KMS** |
+| D13 | *Certify* does not read the standard certificate attributes | all | **Eviden KMS** |
+| D14 | Certificate attributes the server must set are missing | all | **Eviden KMS** and **Eviden KMS README** |
+| D15 | *Lease Time*, *Opaque Data Type*, *Key Value Present*, *Key Value Location* not returned | all | **Eviden KMS** (*Opaque Data Type*) / **Eviden KMS README** |
+| D16 | *Asynchronous Indicator* Mandatory is answered synchronously | all | **Eviden KMS** (fixed in 5.31.0) |
 | D17 | *Get* of a Deactivated key is denied | all | **Ambiguous** (documented server policy) |
-| D18 | Split keys: only XOR, parts cannot be read, *Register* refused | all | **Cosmian README** |
-| D19 | *Set Constraints* needs a "Crypto Officer" that the documentation says is optional | all | **Cosmian README** |
-| D20 | "RSA-OAEP with AES-128-GCM" through *Encrypt* fails | all | **Cosmian README** |
+| D18 | Split keys: only XOR, parts cannot be read, *Register* refused | all | **Eviden KMS README** |
+| D19 | *Set Constraints* needs a "Crypto Officer" that the documentation says is optional | all | **Eviden KMS README** |
+| D20 | "RSA-OAEP with AES-128-GCM" through *Encrypt* fails | all | **Eviden KMS README** |
 | D21 | *Create Key Pair* EC, length 256, no curve: returns an X25519 key | all | **Ambiguous** |
-| D22 | Post-quantum algorithms need KMIP 3.0 values inside 2.x messages | all | **Cosmian KMS** (extension) |
+| D22 | Post-quantum algorithms need KMIP 3.0 values inside 2.x messages | all | **Eviden KMS** (extension) |
 | D23 | *NIST Key Type* and *Rotate Automatic* cannot be added to an existing object | all | **Ambiguous** (a restriction the standard permits; no longer checked) |
-| D24 | Smaller differences with the documentation (ChaCha20 nonce, 3DES, X.509 public keys, Certificate Request, *Ping*, *Log*) | all | **Cosmian README** |
-| D27 | *Data* naming an earlier output of the batch is encrypted as the bytes of the enumeration | all | **Cosmian KMS** |
-| D28 | *Rotate Automatic* does nothing unless the server is started with its rotation task | all | **Cosmian KMS** (configuration) |
-| D29 | *Register* leaves no *Last Change Date* | all | **Cosmian KMS** |
-| D30 | Two *Application Specific Information* in one request are refused | all | **Cosmian KMS** |
+| D24 | Smaller differences with the documentation (ChaCha20 nonce, 3DES, X.509 public keys, Certificate Request, *Ping*, *Log*) | all | **Eviden KMS README** |
+| D27 | *Data* naming an earlier output of the batch is encrypted as the bytes of the enumeration | all | **Eviden KMS** |
+| D28 | *Rotate Automatic* does nothing unless the server is started with its rotation task | all | **Eviden KMS** (configuration) |
+| D29 | *Register* leaves no *Last Change Date* | all | **Eviden KMS** |
+| D30 | Two *Application Specific Information* in one request are refused | all | **Eviden KMS** |
 | D31 | Over HTTPS, the connection is closed after a *Validate* that answers Invalid | HTTPS | **Ambiguous** (HTTP allows it) |
 | D32 | *Re-certify* deactivates the old certificate | all | **Ambiguous** |
-| D33 | The *Digest* of AES and RSA keys it makes, and of those it keeps wrapped, is not of their *Key Material* | all | **Cosmian KMS** |
-| D34 | An EC key that is registered or imported is said to be of ECDH | all | **Cosmian KMS** |
-| D35 | JSON responses: tags of a certificate in another case (`CertificateSubjectCn`) | JSON | **Cosmian KMS** (read from KMIPKit 1.5.0 on) |
-| D36 | A key wrapped with AES-GCM has its IV inside, and that of *Key Wrapping Data* is not read | all | **Cosmian KMS** |
-| K1-K3 | Deviations known before this work | | **Cosmian KMS** (already handled) |
+| D33 | The *Digest* of AES and RSA keys it makes, and of those it keeps wrapped, is not of their *Key Material* | all | **Eviden KMS** |
+| D34 | An EC key that is registered or imported is said to be of ECDH | all | **Eviden KMS** |
+| D35 | JSON responses: tags of a certificate in another case (`CertificateSubjectCn`) | JSON | **Eviden KMS** (read from KMIPKit 1.5.0 on) |
+| D36 | A key wrapped with AES-GCM has its IV inside, and that of *Key Wrapping Data* is not read | all | **Eviden KMS** |
+| K1-K3 | Deviations known before this work | | **Eviden KMS** (already handled) |
 
 ### What Cosmian answered
 
@@ -885,9 +888,9 @@ The discrepancies were reported in
 <https://github.com/Cosmian/kms/issues/1674>. Cosmian's answer, read on
 2026-12-08: nothing in it says the client is wrong; most points are accepted
 as defects of the server and tracked in issues of their own, and a few are
-said to be intended. 5.31.0 has the first fixes: D16, the structure of D8, and of
-D24 the public keys in X.509 and the DSA public key. The rest was measured again
-with it, and is as it was.
+said to be intended. 5.31.0 has the first fixes: D9, D16, the structure of D8, and of
+D24 the public keys in X.509, the DSA public key and the link to the public key of a
+PKCS#12 archive. The rest was measured again with it, and is as it was.
 
 | # | Cosmian's answer | Tracked in |
 |---|---|---|
@@ -895,7 +898,7 @@ with it, and is as it was.
 | D3 | Defect; the responses change one release after the requests | [#1687](https://github.com/Cosmian/kms/issues/1687) |
 | D6, D7 | Defects | [#1650](https://github.com/Cosmian/kms/issues/1650) |
 | D8 | The Text String: a defect, fixed on `develop` ([#1645](https://github.com/Cosmian/kms/issues/1645), [PR #1654](https://github.com/Cosmian/kms/pull/1654)). The value equal to the *Unique Identifier*: intended | none for the rule |
-| D9, D16 | Defects; *Asynchronous Indicator* Mandatory will be refused | [#1683](https://github.com/Cosmian/kms/issues/1683) |
+| D9, D16 | Defects; *Asynchronous Indicator* Mandatory will be refused. Both fixed in 5.31.0 | [#1683](https://github.com/Cosmian/kms/issues/1683), [PR #1701](https://github.com/Cosmian/kms/pull/1701) |
 | D10, D11 | Defects, cause found | [#1679](https://github.com/Cosmian/kms/issues/1679) |
 | D12 | Defect; *Locate* will first refuse what it cannot filter by, then filter | [#1680](https://github.com/Cosmian/kms/issues/1680) |
 | D13, D14 | Defects | [#1682](https://github.com/Cosmian/kms/issues/1682), [#1650](https://github.com/Cosmian/kms/issues/1650) |
@@ -907,6 +910,10 @@ with it, and is as it was.
 | D21 | Defect; the NIST curve will be inferred from the length | [#1685](https://github.com/Cosmian/kms/issues/1685) |
 | D23 | *Rotate Automatic*: intended. *NIST Key Type*: under review | [#1677](https://github.com/Cosmian/kms/issues/1677), [#1686](https://github.com/Cosmian/kms/issues/1686) |
 | D24 | ChaCha20 nonce: defect ([#1685](https://github.com/Cosmian/kms/issues/1685)). X.509 public key, DSA public key, the public key of a PKCS#12: defects ([#1684](https://github.com/Cosmian/kms/issues/1684)). *Signature Verify* with a certificate, MAC/sign wrapping: defects ([#1686](https://github.com/Cosmian/kms/issues/1686)). 3DES lengths, Certificate Request, *Ping* and *Log*: intended or documentation ([#1677](https://github.com/Cosmian/kms/issues/1677)) | as said |
+
+D34 and D36 were found later. They are tracked in
+[#1934](https://github.com/Cosmian/kms/issues/1934) and
+[#1935](https://github.com/Cosmian/kms/issues/1935).
 
 Reading the answer against the standard changed this document and the suite
 in four places, where the report had asked for more than the standard does:
@@ -979,7 +986,7 @@ value; Hex string representation of 32-bit unsigned big-endian value; CamelCase
 of the enum text". The three forms are equally valid; the server reads the
 first two and, of the third, only the names without an underscore.
 
-**Verdict: Cosmian KMS.** The library writes the name the Profiles prescribe.
+**Verdict: Eviden KMS.** The library writes the name the Profiles prescribe.
 The table of `docs/interop.md` says of this server "The encoders write the
 normalized name, which the server accepts"; that sentence is wrong for every
 name with an underscore (see [Library findings](#library-findings)).
@@ -1020,7 +1027,7 @@ The library sends
 - Profiles 2.1 §5.5.1.1: "ID Placeholder" normalizes to `IDPlaceholder`; there
   is no non-word character, so there is no other spelling.
 
-**Verdict: Cosmian KMS.** The request is correct. The server reads the
+**Verdict: Eviden KMS.** The request is correct. The server reads the
 enumeration by number and not by name: for this tag its JSON reader appears to
 take a name as the identifier itself, ignoring `"type":"Enumeration"`. It
 is a different defect from D1 (the name has no underscore). Verified by hand
@@ -1056,7 +1063,7 @@ hexadecimal string or its normalized name. Profiles 2.1 §5.5.1.1 gives `PKCS1V1
 (rule on decimals and rule on non-word characters). A value that has no name in
 the specification (an extension) can only travel as a hexadecimal string.
 
-**Verdict: Cosmian KMS** for the five. The library's tolerance for names that
+**Verdict: Eviden KMS** for the five. The library's tolerance for names that
 differ only in underscores (K3) does not cover them: `PKCS1v15` differs from
 `PKCS1V1_5` in letter case too. One point for **KMIPKit**, minor: in Rust the
 failure was a variant of the transport's error (`transport::Error::Encoding`)
@@ -1092,7 +1099,7 @@ untagged enum AttributeReference`.
 **Standard.** Profiles 2.1 §5.5.1.1: "PKCS#12 Friendly Name" normalizes to
 `PKCS_12FriendlyName` (the `#` becomes an underscore).
 
-**Verdict: Cosmian KMS.** Same root as D1, on a tag instead of an enumeration.
+**Verdict: Eviden KMS.** Same root as D1, on a tag instead of an enumeration.
 Silently dropping the attribute at *Create* is the worse half.
 
 #### D5. Cosmian's *Certificate Attributes* structure over JSON
@@ -1123,7 +1130,7 @@ the suite does not write tags by hand. Since the structure is itself outside
 the standard (D13), the standard does not decide it.
 
 
-**Update, 2026-12-08: determined. Verdict: Cosmian KMS.** With the tables of
+**Update, 2026-12-08: determined. Verdict: Eviden KMS.** With the tables of
 `vendors/cosmian/` the library can write the tag by name
 (`ExtensionNames::ByName`), and the test
 `cosmian_takes_and_gives_its_own_items` of `tests/interop.rs` sends the same
@@ -1166,7 +1173,7 @@ Asking for named attributes works.
 Identifier SHOULD be generated as a SHA-256 hash of the Unique Identifier and
 SHALL be a 32 byte byte string." Spec 2.0 §4.49 says the same.
 
-**Verdict: Cosmian KMS.**
+**Verdict: Eviden KMS.**
 
 #### D7. Intervals returned as Long Integer
 
@@ -1189,7 +1196,7 @@ those read.
 and §4.54 (*Rotate Offset*) give the type Interval. Spec 2.0 §4.43 for
 *Protection Period*; the two rotation attributes do not exist in 2.0.
 
-**Verdict: Cosmian KMS.**
+**Verdict: Eviden KMS.**
 
 #### D8. *Rotate Name* must be a Text String
 
@@ -1222,7 +1229,7 @@ specified by this standard."
 
 **Verdict.** Two things:
 
-- *The Text String:* **Cosmian KMS**. A compliant KMIP 2.1 client could not set
+- *The Text String:* **Eviden KMS**. A compliant KMIP 2.1 client could not set
   the attribute. Fixed in 5.31.0: *Add Attribute* and *Locate* with the structure
   pass, once the value is the *Unique Identifier* (seen on 2026-12-27).
 - *The value equal to the Unique Identifier:* **Ambiguous**, a rule the
@@ -1242,8 +1249,14 @@ message's version does not define (`tolerable` in `verifications/rust/src/kit.rs
 **Standard.** Spec 2.0 §4 does not define *Rotate Generation*; it appears in
 Spec 2.1 §4.50.
 
-**Verdict: Cosmian KMS.** Hidden behind D6 today: once D6 is tolerated, a strict
+**Verdict: Eviden KMS.** Hidden behind D6 today: once D6 is tolerated, a strict
 reader meets this one.
+
+**Update, 2026-12-30: fixed.** Measured on 5.31.0 with a key that was rotated. In KMIP 2.1
+it has *Rotate Date*, *Rotate Generation*, *Rotate Interval* and *Rotate Latest*. In 2.0 none
+of them is in *Get Attribute List*, *Get Attributes* or *Export*. The fix is
+[PR #1701](https://github.com/Cosmian/kms/pull/1701). The library still reads such an answer
+with `UnreadableAttributes::Keep`, for 5.30.0 and for other servers.
 
 ---
 
@@ -1275,7 +1288,7 @@ fields of equal standing; Spec 2.1 §11.37 "Padding Method Enumeration" has
 both *PSS* and *PKCS1 v1.5*. Nothing allows one to be substituted for the
 other.
 
-**Verdict: Cosmian KMS.** It is the most serious behavioural finding: the
+**Verdict: Eviden KMS.** It is the most serious behavioural finding: the
 answer is a success and the signature is of another scheme, so a verifier
 elsewhere rejects it.
 
@@ -1296,7 +1309,7 @@ Algorithm*.
 
 **Standard.** As D10 (Spec 2.1 §6.1.55 and §4.16).
 
-**Verdict: Cosmian KMS.**
+**Verdict: Eviden KMS.**
 
 #### D12. *Locate* ignores attributes it does not index
 
@@ -1325,7 +1338,7 @@ Date*, *Protection Level*, *Protection Period*, *Protection Storage Mask*,
 **Standard.** Spec 2.1 §6.1.28 "Locate" (Spec 2.0 §6.1.27): "Returned objects
 SHALL match all of the attributes in the request."
 
-**Verdict: Cosmian KMS.** Cosmian's own page for *Locate* lists what it
+**Verdict: Eviden KMS.** Cosmian's own page for *Locate* lists what it
 filters by (tags, algorithm, key format, links, certificate fields), so the
 limitation is documented; ignoring the rest without an error is what breaks the
 standard, and it is dangerous for a caller that acts on the result (for
@@ -1352,7 +1365,7 @@ ERROR kmip_binary: crate/server/src/core/operations/message.rs:649: fn_name="pro
 the certificate fields are individual attributes (*Certificate Subject CN*,
 *Certificate Subject O*...). Spec 2.1 §6.1.6 "Certify" takes "Attributes".
 
-**Verdict: Cosmian KMS.** The suite sends the vendor structure as an
+**Verdict: Eviden KMS.** The suite sends the vendor structure as an
 attribute (`cosmian_subject` in `verifications/rust/src/checks/operations.rs`).
 
 **What the library does.** It sends the standard attributes, as KMIP says,
@@ -1360,7 +1373,7 @@ and has the structure as a vendor type, named by type in the request
 ([decision 0012](../decisions/0012-vendor-extensions.md)):
 `kmipkit::vendors::cosmian::CertificateAttributes`, given as any attribute
 (`.attribute(subject)`; `kmip_item_cosmian_certificate_attributes` in C,
-and the same class in each binding). The profile of Cosmian KMS does not
+and the same class in each binding). The profile of Eviden KMS does not
 translate the standard attributes into it: a profile says how values are
 written, not which attributes a request has. When the server refuses the
 subject, the error's hint names the structure, and the profile if the
@@ -1386,7 +1399,7 @@ by the server: ...*.
 "SHALL be set by the server" from the certificate. Spec 2.1 §4.22 "Digital
 Signature Algorithm" (same number in 2.0): set by the server for certificates.
 
-**Verdict: Cosmian KMS**, and **Cosmian README**, whose attribute table marks
+**Verdict: Eviden KMS**, and **Eviden KMS README**, whose attribute table marks
 them as supported.
 
 #### D15. *Lease Time*, *Opaque Data Type*, *Key Value Present*, *Key Value Location*
@@ -1405,8 +1418,8 @@ they counted here as not returned.
 
 | Attribute | Standard | Verdict |
 |---|---|---|
-| *Lease Time* | Spec 2.1 §4.30 (2.0 §4.30): "A server SHALL store in this attribute the maximum Lease Time it is able to serve"; its rules table (Table 89; 2.0, Table 87) has "SHALL always have a value: No". The server gives no leases (*Obtain Lease* is not supported), so it has none to store. An earlier version of this document, and the issue filed with it, quoted the table wrongly. | **Cosmian README** (marked supported) |
-| *Opaque Data Type* | Spec 2.1 §4.37 (2.0 §4.37): it is the type given at *Register* and SHALL be set by the server. The value registered is returned inside the object by *Get*, not as an attribute. | **Cosmian KMS** |
+| *Lease Time* | Spec 2.1 §4.30 (2.0 §4.30): "A server SHALL store in this attribute the maximum Lease Time it is able to serve"; its rules table (Table 89; 2.0, Table 87) has "SHALL always have a value: No". The server gives no leases (*Obtain Lease* is not supported), so it has none to store. An earlier version of this document, and the issue filed with it, quoted the table wrongly. | **Eviden KMS README** (marked supported) |
+| *Opaque Data Type* | Spec 2.1 §4.37 (2.0 §4.37): it is the type given at *Register* and SHALL be set by the server. The value registered is returned inside the object by *Get*, not as an attribute. | **Eviden KMS** |
 | *Key Value Present* | Spec 2.1 §4.28: "SHALL be created by the server if the Key Value is absent from the Key Block in a Register request." Not required on a key the server generated. | **None**: on a key registered without its Key Value it is false, as it should be. |
 | *Key Value Location* | Spec 2.1 §4.27: "MAY be specified by the client when the Key Value is omitted from the Key Block in a Register request." Not expected on a key the server generated. | **None**: given at *Register* of a key without its Key Value, it is returned as sent. |
 
@@ -1430,7 +1443,7 @@ request either asynchronously ... or synchronously"; Prohibited, "The server
 SHALL NOT process any batch item asynchronously." Spec 2.0 §9.2 and §11.3 are
 equivalent.
 
-**Verdict: Cosmian KMS.** A server without asynchronous operations should
+**Verdict: Eviden KMS.** A server without asynchronous operations should
 refuse Mandatory. The practical harm is small: the object is created and the
 library returns it (it does not insist on *Operation Pending*).
 
@@ -1474,7 +1487,7 @@ type: SplitKey".
 **Reproduction.** Rows *Create Split Key*, *Join Split Key*; Managed objects,
 row *Split Key*.
 
-**Verdict: Cosmian README.** The operations and the object are marked as
+**Verdict: Eviden KMS README.** The operations and the object are marked as
 supported with no caveat. The refusals themselves are clean.
 
 #### D19. *Set Constraints*
@@ -1492,7 +1505,7 @@ a constraint could not be tried. *PKCS#11* is refused like *Set Constraints*.
 ERROR kmip_binary: crate/server/src/core/operations/message.rs:649: fn_name="process_message" Operation processing failed: Access denied: SetConstraints requires a configured Crypto Officer user="kmipkit"
 ```
 
-**Verdict: Cosmian README.** The documentation says that when no role is
+**Verdict: Eviden KMS README.** The documentation says that when no role is
 configured any authenticated user may perform these operations; this server
 has no roles in `kms.toml`. For *PKCS#11* the documentation does state the
 requirement (an HSM and a Crypto Officer), so that refusal is consistent. Not
@@ -1509,7 +1522,7 @@ Algorithm* AES. The request answers `General Failure: Unexpected server error:
 Unable to encrypt with RSA: algorithm not supported for encrypting: AES`. The
 equivalent scheme does work for key wrapping (row *RSA-AES Key Wrap*).
 
-**Verdict: Cosmian README.** A *General Failure* for an unsupported
+**Verdict: Eviden KMS README.** A *General Failure* for an unsupported
 combination is also poor: Spec 2.1 §11.46 "Result Reason Enumeration" has
 *Unsupported Cryptographic Parameters* for it.
 
@@ -1546,7 +1559,7 @@ in a 2.x message (`Cryptographic Algorithm ML-KEM-768 does not exist in KMIP
 **Standard.** Spec 2.1 §11.12 "Cryptographic Algorithm Enumeration" does not
 have these values; they are in Spec 3.0.
 
-**Verdict: Cosmian KMS**, as an extension rather than a defect: the server
+**Verdict: Eviden KMS**, as an extension rather than a defect: the server
 offers 3.0 values without offering KMIP 3.0. The library is right to refuse
 the name and right to let a caller send a number.
 
@@ -1569,7 +1582,7 @@ Reason* is the right one. The suite no longer tries it.
 
 #### D24. Smaller differences with the documentation
 
-All **Cosmian README**; none breaks the protocol.
+All **Eviden KMS README**; none breaks the protocol.
 
 | What | Measured | Documentation |
 |---|---|---|
@@ -1583,7 +1596,7 @@ All **Cosmian README**; none breaks the protocol.
 | Transparent DSA public key | *Register* is accepted, and in 5.30.0 *Get* then answered *General Failure*. 5.31.0 gives it. | DSA marked unsupported; the *Register* should be refused. |
 | AES-CBC without *Padding Method* | The server pads with PKCS5. | Stated in its sources; Spec 2.1 §4.16 gives no default. |
 | *Interop* | `Operation Not Supported: Interop is disabled`. | Not mentioned in the operations table. |
-| *Import* of a PKCS#12 archive | Besides the private key and the certificate, the server makes a public key named `<identifier>_pk` that no *Link* of the private key points to (the only link is *PKCS#12 Certificate Link*), so a client that follows links to clean up leaves it behind. | Not mentioned. |
+| *Import* of a PKCS#12 archive | Besides the private key and the certificate, the server makes a public key named `<identifier>_pk`. In 5.30.0 no *Link* of the private key pointed to it (the only link was *PKCS#12 Certificate Link*), so a client that followed links to clean up left it behind. Since 5.31.0 the private key also has a *Public Key Link* to it (measured on 2026-12-30). | Not mentioned. |
 | *Derive Key*, method *Asymmetric Key* | Works: two X25519 pairs agree on a secret from both sides (checked through keys derived from it, since the secret itself is not extractable). | Not mentioned. |
 
 ---
@@ -1592,7 +1605,7 @@ All **Cosmian README**; none breaks the protocol.
 
 *Whose:* the server's design. *Rows:* 1 Process; 1 Query Asynchronous Requests; 1 Set Defaults.
 
-In KMIP 2.1 these three operations answer Operation Not Supported, cleanly, in every transport. Process (Spec 2.1 section 6.1.39) and Query Asynchronous Requests (6.1.41) only make sense with asynchronous operations, which the server does not have (see D16). Set Defaults (6.1.53) is not offered either. Operation Not Supported is a Result Reason that the error tables of the spec allow for any operation, and Cosmian's documentation lists all three as unsupported (section "Consistent with the documentation" of the discrepancies). In KMIP 2.0 the rows are N/A, since the operations do not exist there. The rows were not filtered out automatically only because Process and Query Asynchronous Requests also have a check that hit D16.
+In KMIP 2.1 these three operations answer Operation Not Supported, cleanly, in every transport. Process (Spec 2.1 section 6.1.39) and Query Asynchronous Requests (6.1.41) only make sense with asynchronous operations, which the server does not have (see D16). Set Defaults (6.1.53) is not offered either. Operation Not Supported is a Result Reason that the error tables of the spec allow for any operation. None of the three is listed in the documentation: its tables of operations do not have them. In KMIP 2.0 the rows are N/A, since the operations do not exist there. The rows were not filtered out automatically only because Process and Query Asynchronous Requests also have a check that hit D16.
 
 #### D26. Query returns no Profile, Validation or Capability Information
 
@@ -1625,7 +1638,7 @@ Integer ("Zero based nth Data in the response"). The same in 2.0. An
 enumeration is not data to encrypt; a server that does not keep outputs
 should refuse it (for example with *Invalid Field*), not read it as bytes.
 
-**Verdict: Cosmian KMS.** Re-encrypting in one message, without the
+**Verdict: Eviden KMS.** Re-encrypting in one message, without the
 plaintext reaching the client, does not work against this server
 (`Guard::reencrypt` of `kmipkit-agility` sees it and fails, and does it
 through the client when it is told to); the guides of the library say to decrypt the result once before relying on it
@@ -1655,7 +1668,7 @@ server when the difference between the Initial Date of the Managed Object
 and the current server time reaches or exceeds this value". The standard
 says neither how promptly nor that a server may turn it off.
 
-**Verdict: Cosmian KMS (configuration).** As shipped, *Rotate Automatic*
+**Verdict: Eviden KMS (configuration).** As shipped, *Rotate Automatic*
 is stored and not acted on, which a client cannot see; with the task on,
 according to its help, a key would rotate within a minute of its interval
 (not measured). A policy that relies on
@@ -1677,7 +1690,7 @@ follows a change*, every configuration.
 have a value", initially set by the server, implicitly set by *Register*
 among others. The same in 2.0.
 
-**Verdict: Cosmian KMS.** A client that looks for objects changed since a
+**Verdict: Eviden KMS.** A client that looks for objects changed since a
 date (to see which policy objects to fetch again, for instance) misses
 those registered and not changed since.
 
@@ -1698,7 +1711,7 @@ two instances in one Create*, every configuration.
 **Standard.** Spec 2.1 §4.4 and 3.0 Table 57: *Application Specific
 Information* allows multiple instances. The same in 2.0.
 
-**Verdict: Cosmian KMS.** A program that writes its own *Application
+**Verdict: Eviden KMS.** A program that writes its own *Application
 Specific Information* cannot have the guard of `kmipkit-agility` add its
 mark in the same request on this server: there, the mark goes in a *Vendor
 Attribute* or the *Description* (`PolicyTag`).
@@ -1760,7 +1773,7 @@ Material" of the verification compares them: on 5.31.0 (2026-12-27) it says the 
 *Key Material*, on its bytes if it is a Byte String and on its TTLV if it is a
 structure.
 
-**Verdict: Cosmian KMS.** It is seen when keys are [moved to another
+**Verdict: Eviden KMS.** It is seen when keys are [moved to another
 server](../transfer.md): the *Digest* cannot say that it is the same key, and
 its use can (`--check-use`). Cosmian has confirmed it
 ([Cosmian/kms#1865](https://github.com/Cosmian/kms/issues/1865)). A key made
@@ -1785,9 +1798,10 @@ a secret to another server" of the suite `transfer` (KMIP 2.0, 2.1 and 3.0 in th
 is created or registered. ECDH and ECDSA are values of their own, apart from EC, and a key
 that is registered to sign is not one of ECDH.
 
-**Verdict: Cosmian KMS.** The key works: it signs, and what it signs is verified. It is
+**Verdict: Eviden KMS.** The key works: it signs, and what it signs is verified. It is
 seen when keys are [moved to it](../transfer.md): the pair is there and is told as
 `differs`. A policy or an inventory that asks for the algorithm also reads ECDH.
+Tracked in [#1934](https://github.com/Cosmian/kms/issues/1934).
 
 #### D35. Tags of a certificate in another case
 
@@ -1820,7 +1834,7 @@ the certificate has the name.
 letter of each word is changed, to a capital, so that "Certificate Subject CN" gives
 `CertificateSubjectCN`.
 
-**Verdict: Cosmian KMS.** KMIPKit 1.4.0 and earlier refused the whole answer (`unknown tag
+**Verdict: Eviden KMS.** KMIPKit 1.4.0 and earlier refused the whole answer (`unknown tag
 "CertificateSubjectCn"`), so that no attribute of a certificate could be read in JSON, and a
 [transfer](../transfer.md) that looked for its marks in the target stopped at it. From 1.5.0
 on, `TextReading::Lenient`, the default, reads the name of a tag in any case and with or
@@ -1844,8 +1858,9 @@ row passed.
 **Standard.** Spec 2.1 §3.3, *Key Wrapping Data*: *IV/Counter/Nonce*, "if required by the
 wrapping method". GCM requires one, and another client looks for it there.
 
-**Verdict: Cosmian KMS.** A key it wraps this way is opened only by who knows where the IV is.
-AES Key Wrap with Padding, which has no IV, has no such difference.
+**Verdict: Eviden KMS.** A key it wraps this way is opened only by who knows where the IV is.
+AES Key Wrap with Padding, which has no IV, has no such difference. Tracked in
+[#1935](https://github.com/Cosmian/kms/issues/1935).
 
 ### Known before this work
 
@@ -1854,17 +1869,18 @@ already handles them.
 
 | # | Deviation | Verdict | Handling |
 |---|---|---|---|
-| K1 | A KMIP 3.0 request is answered with a message whose header says 3.0 and whose layout is 2.x. | **Cosmian KMS** | `Client::negotiate` falls back (`client/mod.rs`). |
-| K2 | JSON: masks written as names are rejected; numbers are required. | **Cosmian KMS** | `MaskNames::Number`, in the server's profile (`profiles/cosmian-kms/profile.yaml`); until 2026-12-09 the JSON encoder always wrote masks as numbers. Since then the verification's standard way writes names, and over JSON every check that sends a mask fails that way, by design. |
-| K3 | JSON responses: enumeration names that differ from the normalized ones in underscores (`Invalid_Message`, `SHA256`). | **Cosmian KMS** | The decoders accept them (`spec/mod.rs`), and from 1.5.0 on tags too (D35). D1 is the same defect in the other direction, which the library does not handle. |
+| K1 | A KMIP 3.0 request is answered with a message whose header says 3.0 and whose layout is 2.x. | **Eviden KMS** | `Client::negotiate` falls back (`client/mod.rs`). |
+| K2 | JSON: masks written as names are rejected; numbers are required. | **Eviden KMS** | `MaskNames::Number`, in the server's profile (`profiles/cosmian-kms/profile.yaml`); until 2026-12-09 the JSON encoder always wrote masks as numbers. Since then the verification's standard way writes names, and over JSON every check that sends a mask fails that way, by design. |
+| K3 | JSON responses: enumeration names that differ from the normalized ones in underscores (`Invalid_Message`, `SHA256`). | **Eviden KMS** | The decoders accept them (`spec/mod.rs`), and from 1.5.0 on tags too (D35). D1 is the same defect in the other direction, which the library does not handle. |
 
 ### Consistent with the documentation
 
 - *Operation Not Supported*, cleanly, in every configuration where the
   operation exists: *Adjust Attribute*, *Archive*, *Cancel*, *Delegated Login*,
-  *Get Usage Allocation*, *Notify*, *Obtain Lease*, *Poll*, *Process*, *Put*,
-  *Query Asynchronous Requests*, *Re-Provision*, *Recover*, *Set Defaults*,
-  *Set Endpoint Role*.
+  *Get Usage Allocation*, *Notify*, *Obtain Lease*, *Poll*, *Put*,
+  *Re-Provision*, *Recover*, *Set Endpoint Role*. *Process*, *Query Asynchronous
+  Requests* and *Set Defaults* answer the same, but are not listed in the
+  documentation (D25).
 - *Query* for Profiles, Validations and Capabilities returns nothing (marked
   unsupported).
 - Refused, and either documented as missing or not mentioned: AES-CTR, CFB,
@@ -1918,7 +1934,7 @@ the maintainers:
 
 ## What to change, and where
 
-A decision document. For each point where Cosmian KMS 5.30.0 departs from the
+A decision document. For each point where Eviden KMS 5.30.0 departs from the
 KMIP standard and KMIPKit is affected, it gives the change the library would
 need, the alternative of reporting it to Cosmian, and a recommendation. The
 facts and the citations of the standard are in
@@ -1939,7 +1955,7 @@ as changes of the default:
 | Recommendation | Done as | Closes, when turned on |
 |---|---|---|
 | D1 option A: enumerations as hexadecimal strings | `ClientBuilder::enumeration_names(EnumerationNames::Hexadecimal)`, in JSON and XML. Default: `ByName`. `INTEROP` block in `crates/kmipkit/src/codec/mod.rs`, `enumeration_text`. | D1, D2 |
-| D6 option A: keep unreadable attributes | `ClientBuilder::unreadable_attributes(UnreadableAttributes::Keep)`; the attributes are in the response's `unread_attributes` field. Default: `Fail`. `INTEROP` block in `crates/kmipkit/src/client/mod.rs`, `result`. | D6, D7, D9 (the response is read; those attributes are not) |
+| D6 option A: keep unreadable attributes | `ClientBuilder::unreadable_attributes(UnreadableAttributes::Keep)`; the attributes are in the response's `unread_attributes` field. Default: `Fail`. `INTEROP` block in `crates/kmipkit/src/client/mod.rs`, `result`. | D6, D7, and D9 in 5.30.0 (the response is read; those attributes are not) |
 | D5, D13: Cosmian's own structure | `kmipkit::vendors::cosmian` and `ExtensionNames::ByName` (see `docs/vendors.md`). | D5 |
 
 On 2026-12-09 every setting this server needs, and the two accommodations
@@ -1988,7 +2004,7 @@ Conventions used in every entry:
 | D6 | *Short Unique Identifier* as Text String | **Change the library** (tolerant read) **and report** | No |
 | D7 | Intervals as Long Integer | **Change the library** (tolerant read) **and report** | No |
 | D8 | *Rotate Name* as Text String | **Report** only | No |
-| D9 | 2.1 attributes in 2.0 responses | **Change the library** (tolerant read), with D6 | No |
+| D9 | 2.1 attributes in 2.0 responses (fixed in 5.31.0) | **Change the library** (tolerant read), with D6 | No |
 | D10 | PKCS#1 v1.5 *Sign* returns PSS | **Report** (security-relevant); document the working form | No |
 | D11 | ECDSA ignores the hash | **Report**; document the working form | No |
 | D12 | *Locate* ignores attributes | **Report**; document | No |
@@ -2019,7 +2035,7 @@ The third one covers reading only. Its counterpart for writing is D1.
 
 ### For D1: JSON: enumeration names with an underscore are rejected
 
-**Problem.** Cosmian rejects `"SHA_256"`, `"PKCS_8"`, `"X_509"`, `"P_256"`...,
+**Problem.** Eviden KMS rejects `"SHA_256"`, `"PKCS_8"`, `"X_509"`, `"P_256"`...,
 which are the names Profiles 2.1 §5.5.1.1 prescribes. It accepts the number,
 the hexadecimal string, and the name without the underscore. About 160 of the
 checks of each configuration failed over JSON for this reason alone in the run
@@ -2042,10 +2058,10 @@ strings in JSON.**
   the cost is legibility of requests in logs and in `raw_json`, and any
   existing test that compares JSON request text would need its expected text
   updated. A server that only reads names would break; none is known, and it
-  would be as non-compliant as Cosmian is today.
+  would be as non-compliant as Eviden KMS is today.
 
 **Option B: a client option** (`json_enumerations(Names | Hex)`, default
-names). No change for other servers; every Cosmian user must know to set it.
+names). No change for other servers; every Eviden KMS user must know to set it.
 The rule of `docs/interop.md` asks for an option only when the accommodation
 changes what compliant servers receive "in a way they could reject"; a
 hexadecimal enumeration is not such a case, so the rule allows option A as the
@@ -2068,7 +2084,7 @@ something the standard does not define to every server.
 
 **Recommendation.** Option A, and file the issue. Option A also removes D2
 and makes the JSON transport as useful as TTLV against this server. If the
-legibility of names matters more than Cosmian over JSON, take option B.
+legibility of names matters more than Eviden KMS over JSON, take option B.
 
 ### For D2: JSON: the *ID Placeholder* in a batch
 
@@ -2102,7 +2118,7 @@ enumerations as hexadecimal strings the placeholder travels as
   enumeration (*Unique Identifier* of *Locate*, of *Certify*...), which keep
   failing over JSON.
 
-**Option C: nothing; document "over JSON with Cosmian, use omission"** (the
+**Option C: nothing; document "over JSON with Eviden KMS, use omission"** (the
 caller passes no identifier). Possible only where the API lets the identifier
 be absent.
 
@@ -2318,6 +2334,10 @@ include 2.1-only attributes such as RotateGeneration."
 
 **Recommendation.** Solve it together with D6.
 
+**Update, 2026-12-30.** 5.31.0 no longer does it
+([D9](#d9-kmip-21-attributes-in-kmip-20-responses)). Option A of D6 stays, for 5.30.0 and
+for other servers.
+
 ---
 
 ### For D10: *Sign* with PKCS#1 v1.5 padding returns an RSASSA-PSS signature
@@ -2331,7 +2351,7 @@ correctly.
 must not rewrite cryptographic parameters behind the caller. What can be done
 without touching the wire is documentation: in the rustdoc of `sign`
 (`crates/kmipkit/src/client/calls/cryptography.rs`) and in `docs/interop.md`,
-say that with Cosmian the scheme must be named with *Digital Signature
+say that with Eviden KMS the scheme must be named with *Digital Signature
 Algorithm*.
 
 **Upstream issue (draft).**
@@ -2377,7 +2397,7 @@ of the attributes in the request" (Spec 2.1 §6.1.28, Spec 2.0 §6.1.27).
 
 **Library change.** None on the wire. A client-side filter (a *Get
 Attributes* per result) would hide the defect at the cost of N more requests
-and is not the library's job. Document it in `docs/interop.md`: with Cosmian,
+and is not the library's job. Document it in `docs/interop.md`: with Eviden KMS,
 trust *Locate* only for *Name*, *Object Group*, *Link*, *Application Specific
 Information*, *State*, type, algorithm and length.
 

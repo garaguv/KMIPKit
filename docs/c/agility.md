@@ -378,7 +378,7 @@ if (status == KMIP_STATUS_OK) {
 kmip_agility_string_free(inventory);
 ```
 
-What it prints against Cosmian KMS 5.30.0, which deactivates the key it
+What it prints against Eviden KMS (formerly Cosmian KMS) 5.30.0, which deactivates the key it
 replaces (state 3):
 
 ```text
@@ -678,7 +678,7 @@ if (status == KMIP_STATUS_OK) {
 kmip_agility_step_free(&checked);
 ```
 
-What it prints against Cosmian KMS 5.30.0, which does not keep the plaintext
+What it prints against Eviden KMS 5.30.0, which does not keep the plaintext
 between two requests of a message:
 
 ```text

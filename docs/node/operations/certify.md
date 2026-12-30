@@ -71,7 +71,7 @@ async function issue(
 console.log('issued:', await issue('partner.csr', privateKey));
 ```
 
-Who signs is the server's to say: Cosmian KMS 5.30.0 wants the issuer named
+Who signs is the server's to say: Eviden KMS (formerly Cosmian KMS) 5.30.0 wants the issuer named
 in a *Link* to its private key, as here, and Utimaco ESKM 8.54.9 signs with
 an authority of its own. Read the certificate after issuing it, and look in
 the documentation of the server ([vendors](../vendors.md)).
@@ -97,7 +97,7 @@ the documentation of the server ([vendors](../vendors.md)).
 ## What can go wrong
 
 - **No authority is configured** in the server, or this client may not use it.
-- **The subject is missing**: without a certificate request, it goes in the attributes. Cosmian KMS 5.30.0 reads it only from a structure of its own.
+- **The subject is missing**: without a certificate request, it goes in the attributes. Eviden KMS (formerly Cosmian KMS) 5.30.0 reads it only from a structure of its own.
 - **The request and the attributes disagree**: the certificate request wins.
 
 ## Related

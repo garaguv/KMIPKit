@@ -123,7 +123,7 @@ recipes:
 sent to the server. To have the server rotate the key, if it does that,
 write its attributes in the recipe (`Rotate Automatic: true`, `Rotate
 Interval: 7776000`, of KMIP 2.1 and later), and not both: each would rotate
-the key in its own time. Cosmian KMS keeps those attributes and
+the key in its own time. Eviden KMS (formerly Cosmian KMS) keeps those attributes and
 [does nothing with them by default](../interop/cosmian-kms-5.31.0.md#d28-rotate-automatic-does-nothing-by-default).
 
 Each attribute is written by its name, with its value:

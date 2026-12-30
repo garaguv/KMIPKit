@@ -900,7 +900,7 @@ authority. *Encapsulate* takes only ML-KEM and its hybrids, not RSA.
 | *Certify Counter* was read on the private key, which KMIP 3.0 (4.13.1) does not give it (found on the ESKM). | It is read on the public key. |
 | The *Link* of a certificate issued from a PKCS#10 request was expected, when the server holds no key to link it to (found on the ESKM). | The row asks a certificate of a public key the server holds. |
 | A public key that came as its bytes was told by how many there are, and one of Ed25519 or X25519 has as many as one of SLH-DSA-SHA2-128s: good signatures of the server were called wrong (found here, on 2026-12-27, before it was published). | By the *Cryptographic Algorithm* that its key block says, in the eight. |
-| "RSA-OAEP with AES-128-GCM", a scheme of Cosmian KMS and not of KMIP, was tried on every server (found on the ESKM). | Only with `--vendor cosmian`. |
+| "RSA-OAEP with AES-128-GCM", a scheme of Eviden KMS (formerly Cosmian KMS) and not of KMIP, was tried on every server (found on the ESKM). | Only with `--vendor cosmian`. |
 
 On 2026-12-16 many checks became stricter, as some passed without proof, and
 the whole verification was run again on 2026-12-17. Of those that had passed,

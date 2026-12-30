@@ -119,7 +119,7 @@ each JSON or XML request with the request itself; with `--unreadable`,
 the one that answers every request with a message that cannot be read;
 with `--other-identifier`, one like the first whose answers name another
 object than their request did; with `--identity`, four like the first
-whose answer to *Query* says they are Cosmian KMS 5.30.0 and 5.31.0, a
+whose answer to *Query* says they are Eviden KMS (formerly Cosmian KMS) 5.30.0 and 5.31.0, a
 product no profile identifies and the product of the example profile
 file;
 [the fake server](../testing.md#the-fake-server)). The tests build it with
@@ -135,7 +135,7 @@ cannot be built or does not start (`server_test.go`).
 | `async_change_test.go` | What changes on an `AsyncPool` while it is used, read back from the echo server; a trace and a request hook replaced while requests run, called by those that had them and let go after; `AsyncPoolOver` with a transport that answers at once, later, too late, with an error, with a panic, or ends its goroutine: closed once, its request erased. |
 | `probe_test.go` | The probe against servers that depart from KMIP: each [scenario](../testing.md#the-profile-probe) gives what every language gives; whatever ends the run (its end, the end of the context, Ctrl-C, SIGTERM, `kill -9` and then `--cleanup`), the server is as it was; the command writes byte for byte the files of the Rust library. |
 | `once_test.go` | A batch is sent once, `Pool.Close` with a client lent, a request checked with a pool and no connection, and a 0 told from absent. |
-| `profiles_test.go`, `profiles_async_test.go` | What reaches the wire, read back from the echo server, for each setting of [profiles.md](../profiles.md) in JSON and XML, in both its forms, told by the connection and by one call; that a call comes before the connection, which comes before its profile, which comes before the standard; batches, `SendRaw`, `ValidateRequest` and `PreviewRequest`, a `Pool` and an `AsyncPool`; the Cosmian KMS profile and the error of a version it does not know; values that are not one of the constants; and a listener that writes as its `Naming` says. |
+| `profiles_test.go`, `profiles_async_test.go` | What reaches the wire, read back from the echo server, for each setting of [profiles.md](../profiles.md) in JSON and XML, in both its forms, told by the connection and by one call; that a call comes before the connection, which comes before its profile, which comes before the standard; batches, `SendRaw`, `ValidateRequest` and `PreviewRequest`, a `Pool` and an `AsyncPool`; the Eviden KMS profile and the error of a version it does not know; values that are not one of the constants; and a listener that writes as its `Naming` says. |
 | `detect_test.go`, `detect_async_test.go` | Detecting the profile of a server, against the servers started with `--identity`: a known product at a known version gives its profile and changes no setting of the connection; a newer version gives none, only the nearest older one; an unknown product, and the first server, which says nothing of itself, give no product; `IdentifyProfile` on an answer to *Query* of a client and of an `AsyncPool`, and on one with a value no C structure could hold where it reads nothing; `AsyncPool.DetectProfile`, and with a context already done. Loading the example profile file (`crates/kmipkit/tests/profile-files/example-kms.yaml`): found by `FindProfile`, listed once by `Profiles` after the built-in ones, not `BuiltIn`, the same when loaded again from the file or its text, detected on its server and used there; a refused text names the line and the key; a file that is not there; `Source`, `BuiltIn` and `Identifies` of a built-in profile. |
 | `shortcuts_test.go`, `shortcuts_async_test.go` | Every shortcut builds the request the request form builds, as a Go value and as the message it sends; each is sent to the test server ([where they are tested](shortcuts.md#where-they-are-tested)); every start of [shortcuts.md](../shortcuts.md) marked "all" is in the package; an option given to a request it does not refine does not compile; the methods of the shortcuts, `Go`, `ValidateRequest` and `PreviewRequest` of an `AsyncPool`. |
 | `request_hook_test.go`, `request_hook_async_test.go` | The request hook, against the test server: what it is given, without the credentials; a request refused, which is not sent; one filled, sent and previewed with what was added; a hook that changes what the program wrote, or panics, refuses; every client of a `Pool` and an `AsyncPool` ask it; a function of a client that uses that client is an error. |
@@ -168,7 +168,7 @@ Linux; builds and vets the package with `kmipkit_no_async` and
 starts the [battery](../../verifications/go/README.md) on Linux and macOS
 ([where it is tested](install.md#where-it-is-tested)). The battery, written
 with the binding, is the same as the Rust and C ones and gives the same
-report against Cosmian KMS 5.30.0 ([interop.md](../interop.md)).
+report against Eviden KMS 5.30.0 ([interop.md](../interop.md)).
 
 ## How the documentation is checked
 

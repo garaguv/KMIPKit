@@ -61,7 +61,8 @@ server made its own.
    written to the disk before going on. It has identifiers and nothing else. A run that finds the first
    without the second looks for the object by its mark, and finishes it. If the target is not known to keep marks,
    it says that it does not know, instead of making a second one. Of a target whose *Locate* does not look at the mark
-   and gives other objects, as Cosmian KMS 5.30.0, the marks are read in all of its objects, once in each run.
+   and gives other objects, as Eviden KMS (formerly Cosmian KMS) 5.30.0, the marks are read in all
+   of its objects, once in each run.
 8. **What an earlier run ended is only compared**, never changed: from then on it belongs to the target,
    where it may be in use. Links that are missing are the exception, since the object they point to may
    have been moved later.
@@ -97,9 +98,10 @@ server made its own.
 
 ## Consequences
 
-- **Of the real servers, it has run on Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 only** (2026-12-23). The tests are between two fake servers that do what the
-  specification says of these operations, and some of it badly, as the reports of `docs/interop` say of real
-  ones. What a pair of servers does is known with a rehearsal and a few objects.
+- **Of the real servers, it has run on Eviden KMS 5.30.0 and Utimaco ESKM 8.54.9 only**
+  (2026-12-23). The tests are between two fake servers that do what the specification says of these
+  operations, and some of it badly, as the reports of `docs/interop` say of real ones. What a pair
+  of servers does is known with a rehearsal and a few objects.
 - The mark stays in the objects of the target. It can be deleted, once no other run is needed.
 - The verifications say of a server whether *Import* keeps the state, the dates, the identifier and the
   mark, and whether it unwraps; and whether *Register* keeps the dates and the mark, and *Locate* finds the

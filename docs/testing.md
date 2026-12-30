@@ -287,7 +287,7 @@ with a line. The last three are for the tests of the probe:
 | `seen PORT WHAT` | Asks such a server what it saw: `connections`, `requests`, `asked HEX` (whether a request had those bytes), or what the last *ClientHello* offered (`versions`, `suites`, `ciphers`, `groups`, `signatures`, `name`, `session`). | `seen <answer>` |
 | `probe WORDS` | Starts a server, over TLS and over HTTPS, that departs from KMIP in the ways `WORDS` says: those of the line `server` of a scenario ([below](#the-profile-probe)). | `probe <tls port> <https port>` |
 | `state <tls port>` | Says what that server holds: whether the objects that were there before are as they were, how many objects of the probe can still be used, how many records of destroyed ones there are, and the operations it was asked for. | `state <untouched or TOUCHED> <live> <records> <operations>` |
-| `replay DIRECTORY` | Plays back the transcript of Cosmian KMS with the Rust library and writes `profile.yaml` and `report.md` in the directory, for the command of each language to be compared with. | `replayed` |
+| `replay DIRECTORY` | Plays back the transcript of Eviden KMS (formerly Cosmian KMS) with the Rust library and writes `profile.yaml` and `report.md` in the directory, for the command of each language to be compared with. | `replayed` |
 
 In the Rust tests the server is `Deviant`, in
 `crates/kmipkit/tests/deviant/mod.rs`, with the list of departures.
@@ -314,7 +314,7 @@ answered *Object Destroyed* (§6.1.15).
 
 What one product does otherwise is a field of `FakeServer`, off by default, whose
 comment says whose it is: `repeats_names`, `assumes_tag_length`, `makes_ivs` and
-`refuses_wrapped_raw` are of Cosmian KMS 5.30.0. A test that is about that product
+`refuses_wrapped_raw` are of Eviden KMS 5.30.0. A test that is about that product
 turns it on. A new field is written the same way: the default is the standard.
 
 A request that is wrong is always answered: a cipher, a length or an IV that it
@@ -370,7 +370,7 @@ server:
   The tests of the probe in Rust, C, Java, C#, C++, Python, Go and Node.js read the
   same files.
 - **`imitated.rs`**, against the server above. With the departures of
-  Cosmian KMS the probe must write the built-in profile of Cosmian KMS
+  Eviden KMS the probe must write the built-in profile of Eviden KMS
   (but `extension_names`, which needs a server that certifies); with none,
   an empty one; with each alone, its setting; and where no value works, say
   so. The same tests compare the objects of the server before and after:
@@ -390,7 +390,7 @@ server:
   times, and at the end of the program where the language has it. The same
   is asked of the command with signals.
 - **`replay.rs`** plays back `transcripts/cosmian-kms-5.30.0.jsonl`, a run
-  against the real Cosmian KMS, and needs the same settings as the
+  against the real Eviden KMS, and needs the same settings as the
   built-in profile, `extension_names` included. A change in what the probe
   asks makes it fail until the transcript is recorded again:
 
@@ -654,7 +654,7 @@ systems are GitHub's hosted runners for Linux, macOS and Windows
 | `dependencies.yml` | `cargo-deny` with the policy in [`deny.toml`](../deny.toml): no known vulnerability, only the licences listed, only crates.io; for the workspace, for the fuzzers and for what runs in Kubernetes ([supply chain](evaluating/supply-chain.md#the-policy-and-who-enforces-it)). | Daily |
 | `openssl.yml` | **The OpenSSL inside the packages**: that it is of a line with support and the newest of it, by OpenSSL's page (`cargo xtask openssl`: [what to do when it fails](releases.md#openssl-in-the-prebuilt-libraries)); and the tests of the Rust and C libraries, of crypto-agility, of the PKCS#11 module, the command line and the probe with it, since the other workflows use the OpenSSL of each system. | Daily; by hand; a pull request that changes a lock file |
 | `fuzz.yml` | The fuzzers of `fuzz/`: twenty seconds each on every change, ten minutes every night, from the corpus the nightly run keeps ([fuzzing](#fuzzing)). | Nightly; by hand |
-| `interop.yml` | **The eight verification programs against Cosmian KMS 5.31.0** in a container ([`verifications/cosmian`](../verifications/cosmian/README.md)): they must say the same of every check that they run (`cargo xtask verify`), and the summary of the Rust report must be the published one ([the report](interop/cosmian-kms-5.31.0.md#every-check)). Then it runs the suites of what KMIPKit does, `vendor` too. The reports are an artifact of the run. A second job runs the examples of every language against the same server: those of the core (`verifications/cosmian/examples.sh`) and those of crypto-agility (`agility-examples.sh`): a policy, a store of a folder, a central server, a check of what the KMS can do, a rotation, a migration and the certificates that expire in each, and every one must end well. The same job runs them against the test server, which names its objects by References (`verifications/check-examples.sh`). A third job runs the Rust program against the PQCToday KMIP server 0.17.0, which speaks KMIP 3.0 alone, built from its sources at a fixed commit ([`verifications/pqctoday`](../verifications/pqctoday/README.md)): the job fails if the library cannot read more of its answers than when the job was written, or if many fewer checks pass. | Nightly; by hand (`gh workflow run interop.yml`) |
+| `interop.yml` | **The eight verification programs against Eviden KMS 5.31.0** in a container ([`verifications/cosmian`](../verifications/cosmian/README.md)): they must say the same of every check that they run (`cargo xtask verify`), and the summary of the Rust report must be the published one ([the report](interop/cosmian-kms-5.31.0.md#every-check)). Then it runs the suites of what KMIPKit does, `vendor` too. The reports are an artifact of the run. A second job runs the examples of every language against the same server: those of the core (`verifications/cosmian/examples.sh`) and those of crypto-agility (`agility-examples.sh`): a policy, a store of a folder, a central server, a check of what the KMS can do, a rotation, a migration and the certificates that expire in each, and every one must end well. The same job runs them against the test server, which names its objects by References (`verifications/check-examples.sh`). A third job runs the Rust program against the PQCToday KMIP server 0.17.0, which speaks KMIP 3.0 alone, built from its sources at a fixed commit ([`verifications/pqctoday`](../verifications/pqctoday/README.md)): the job fails if the library cannot read more of its answers than when the job was written, or if many fewer checks pass. | Nightly; by hand (`gh workflow run interop.yml`) |
 | `interop-published.yml` | **What the registries serve**: the eight verification programs of the tags, built on the published packages out of the repository, against the same server (`cargo xtask verify --published`: [how](../verifications/README.md#the-eight-with-the-published-packages)). Every one must install, build and run, and they must say the same of every check that they run. It waits two hours for a registry that is late, and names it. | When the workflow of a release ends; by hand (`gh workflow run interop-published.yml -f version=1.5.0`) |
 | `zizmor.yml` | The workflows themselves: permissions, actions pinned to a commit, injection. | Weekly |
 | `codeql.yml` | CodeQL on the Rust code and on the workflows. | Weekly |
@@ -710,8 +710,8 @@ fake servers, and so do the verification programs: of the suite `kmip`, the algo
 in Rust, and every other suite but `post-quantum`, `oasis` and `load`. Those servers
 are [strict](#a-strict-server), so the workflows of the eight languages (`ci.yml` for
 Rust and C) try every change against KMIP as it is written, and not as one product
-takes it. Cosmian
-KMS (KMIP 2.0 and 2.1) and the PQCToday KMIP server (KMIP 3.0) are tested every night
+takes it. Eviden KMS
+(KMIP 2.0 and 2.1) and the PQCToday KMIP server (KMIP 3.0) are tested every night
 (`interop.yml`), any other server by hand ([interop.md](interop.md)).
 
 The rules the workflows keep, so that a new one keeps them too:

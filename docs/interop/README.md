@@ -3,13 +3,13 @@
 The KMIP servers KMIPKit has been run against, one page for each: what the
 server does with every operation, object, algorithm and attribute of KMIP,
 measured with the [verification programs](../../verifications/README.md) in
-Rust, C, Java, C#, C++, Python and Go (and in Node.js, against Cosmian KMS,
+Rust, C, Java, C#, C++, Python and Go (and in Node.js, against Eviden KMS, formerly Cosmian KMS,
 [every night](../testing.md#continuous-integration)), and what a
 program needs to know before it uses that server.
 
 | Server | KMIP versions | Transports and encodings | Checks that pass | Profile |
 |---|---|---|---|---|
-| [Cosmian KMS 5.31.0](cosmian-kms-5.31.0.md) | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2583 of 3336 (1770 with the library as it is by default) | Built in: `profiles::cosmian_kms` |
+| [Eviden KMS 5.31.0](cosmian-kms-5.31.0.md) | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2583 of 3336 (1770 with the library as it is by default) | Built in: `profiles::cosmian_kms` |
 | [Utimaco ESKM 8.54.9](utimaco-eskm-8.54.9.md) | 2.0, 2.1, 3.0 | TTLV over TLS | 1252 of 1887, all with the library as it is by default | Built in: `profiles::utimaco_eskm` |
 | [PQCToday KMIP server 0.17.0](pqctoday-kmip-0.17.0.md) | 3.0 | TTLV over TLS 1.3, a connection for each request | 319 of 614, all with the library as it is by default | None needed |
 

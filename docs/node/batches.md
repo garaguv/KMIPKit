@@ -103,7 +103,7 @@ A request can name what an earlier one of the same batch made:
 | *Data* | `DataSource.outputOf(Data.ENCRYPT)` | What an earlier *Encrypt* gave (`Data.DECRYPT`, `Data.HASH`...) |
 | *Data* | `DataSource.index(n)` | The `n`th data of the batch, counting from 0; a negative number counts back |
 
-Not every server has these references: Cosmian KMS 5.30.0 takes the one to
+Not every server has these references: Eviden KMS (formerly Cosmian KMS) 5.30.0 takes the one to
 an earlier output for the data itself
 ([below](#keeping-an-output-on-the-server-ephemeral)). The
 [battery](../../verifications/node/README.md) says what a server does with
@@ -152,7 +152,7 @@ the new key opens it: the payroll of December
 
 **Try it against each server with a test key first.** One that ignores
 *Ephemeral* returns the plaintext anyway, and one may encrypt something else,
-as Cosmian KMS 5.30.0 does
+as Eviden KMS 5.30.0 does
 ([D27](../interop/cosmian-kms-5.31.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)).
 
 ### Requests that do not depend on one another

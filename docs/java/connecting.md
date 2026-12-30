@@ -276,7 +276,7 @@ module is loaded and may log in. From 1.5.0 on.
 
 A server may take messages as HTTPS requests, and in JSON or XML instead of
 TTLV. Each is one line, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS;
-Cosmian KMS has HTTPS on 9998, as here:
+Eviden KMS (formerly Cosmian KMS) has HTTPS on 9998, as here:
 
 ```java
 ClientOptions overHttps = new ClientOptions().host("kms.example.com")
@@ -286,7 +286,7 @@ ClientOptions overHttps = new ClientOptions().host("kms.example.com")
 ```
 
 The library sends any of the three encodings either way. Which combinations
-a server takes is the server's to say: Cosmian KMS 5.30.0, for one, takes
+a server takes is the server's to say: Eviden KMS 5.30.0, for one, takes
 TTLV over both and JSON over HTTPS only ([interop.md](../interop.md)). A
 combination the server does not offer shows as a closed connection, an HTTP
 status or a timeout
@@ -306,6 +306,9 @@ server needs beyond that is its **profile**: the settings that one product
 at one version needs, each with its reason
 ([profiles.md](../profiles.md#profiles)). It is chosen per connection, by
 the product and its version:
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
 
 ```java
 static Client cosmian() {
@@ -347,7 +350,7 @@ static void twoServers(ClientOptions cosmianOptions, ClientOptions otherOptions,
 
 A whole program that does this is
 [`examples/Profiles.java`](../../bindings/java/examples/Profiles.java): two
-servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0,
+servers, one as KMIP says and one with the profile of Eviden KMS 5.30.0,
 the same code for both, and one request with a setting of its own. The
 second server is named by `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` and
 `KMIP_PROFILE` ([the examples](../../bindings/java/examples/README.md#running-them)):
@@ -480,7 +483,7 @@ Cosmian KMS 5.30.0:
 ```
 
 That is what the test server says (`kmipkit-test-server`), which does not
-say which product it is. Cosmian KMS 5.30.0 says it, and the line is
+say which product it is. Eviden KMS 5.30.0 says it, and the line is
 `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0`
 ([detecting a server's profile](#detecting-a-servers-profile)).
 

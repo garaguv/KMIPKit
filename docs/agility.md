@@ -216,7 +216,7 @@ so its text is not that of an object made through the hook.
 
 | Server | The default |
 |---|---|
-| Cosmian KMS 5.30.0 | Works: written by *Create*, *Create Key Pair* (on both keys) and *Register*, read back, found by *Locate*, and given by *Re-key* to the new key (2026-12-13). The [examples of every language](#the-same-examples-in-every-language) run against it every night ([`agility-examples.sh`](../verifications/cosmian/agility-examples.sh)). But it refuses **two** instances in one request (`duplicate field`), which KMIP allows. The guard never sends two: a program that writes its own gets no mark (see above), and a policy cannot `fill` one. |
+| Eviden KMS (formerly Cosmian KMS) 5.30.0 | Works: written by *Create*, *Create Key Pair* (on both keys) and *Register*, read back, found by *Locate*, and given by *Re-key* to the new key (2026-12-13). The [examples of every language](#the-same-examples-in-every-language) run against it every night ([`agility-examples.sh`](../verifications/cosmian/agility-examples.sh)). But it refuses **two** instances in one request (`duplicate field`), which KMIP allows. The guard never sends two: a program that writes its own gets no mark (see above), and a policy cannot `fill` one. |
 | Utimaco ESKM 8.54.9 | Works: written by the guard, read back, found by *Locate*, kept by *Register* and given by *Re-key* to the new key, in KMIP 2.0, 2.1 and 3.0 ([2026-12-16](interop/utimaco-eskm-8.54.9.md#18-crypto-agility-changing-keys-and-algorithms)). It takes two instances in one request. |
 
 ## Keys by name, rotation and the inventory
@@ -274,7 +274,7 @@ it in one step.
   recipe.
 - The new key ends *Active*, so the next program that asks by name uses it.
 - The old key is left as the server leaves it. The library destroys and
-  revokes nothing. KMIP leaves it as it was; Cosmian KMS 5.30.0 deactivates
+  revokes nothing. KMIP leaves it as it was; Eviden KMS 5.30.0 deactivates
   it at once, and it still decrypts.
 - The [mark](#which-policies-each-object-was-made-under) is written again
   on the new key, with the policies in force now.
@@ -308,7 +308,7 @@ itself there, since a key that waits for its *Offset* looks the same.
 **An overlap.** With an *Offset*, in seconds, the new key becomes *Active*
 only when it passes. The name moves at once all the same, so until then no
 *Active* key has the name, and asking by name is an error: go on with the
-identifier of the old key. Cosmian KMS 5.30.0 deactivates the old key at
+identifier of the old key. Eviden KMS 5.30.0 deactivates the old key at
 once even so, which leaves **no key that encrypts** until the offset passes.
 Do not use an offset there. The answer says it as a problem.
 
@@ -371,7 +371,7 @@ listed (from 1.6.0 on). The same holds for the list of certificates.
 
 **An inventory, or the list of certificates, takes an hour at most** unless the program
 gives it another time limit (from 1.6.0 on). In an hour a server that answers in
-10 ms gives 360,000 keys, and one far away that takes 50 ms, 72,000; a Cosmian KMS on
+10 ms gives 360,000 keys, and one far away that takes 50 ms, 72,000; an Eviden KMS on
 the same machine gave some 300 each second, a million in an hour. The limit is looked at
 before each request, and the one under way has the time limits of the client. If the server has not ended its list by
 then, it is an error of the kind `InvalidResponse` that says so. If it has, the keys
@@ -626,7 +626,7 @@ goes through it, and the inventory says which keys are old.
 in one message, and the server gives only the second answer. A server may
 not do it: PQCToday KMIP 0.17.0 does not
 ([P32](interop/pqctoday-kmip-0.17.0.md#p32-ephemeral-is-not-followed)), and
-Cosmian KMS 5.30.0 says it did and encrypts something else
+Eviden KMS 5.30.0 says it did and encrypts something else
 ([D27](interop/cosmian-kms-5.31.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)). So each call first tries it with
 random data and reads that back. If it is not the same, the call fails with
 an error of its own kind, and the program's data was not sent. The message of
@@ -639,7 +639,7 @@ answers at the same address.
 
 **Or it comes to the program, if the program allows it**: it is decrypted,
 encrypted again, decrypted once more and compared, and wiped. It is the only
-way with Cosmian KMS 5.30.0.
+way with Eviden KMS 5.30.0.
 
 - What is given was opened by the server with the new key. If it could not
   be, the call fails, and the old data is as good as before.
@@ -928,11 +928,11 @@ What it does not see:
 - The version verified may not be the server's. The report says both.
 - A *yes* may need the server's [profile](profiles.md): some keys were made
   only with it (🔧 in the tables of [its page](interop/README.md)). On
-  Cosmian KMS over JSON, a connection without the profile may be refused a
+  Eviden KMS over JSON, a connection without the profile may be refused a
   key the check says *yes* to.
 - An elliptic curve pair is *unknown*, unless the algorithm says the curve
   (Ed25519): a recipe cannot name a curve.
-- Of the servers verified, only Cosmian KMS says what it is in a *Query*.
+- Of the servers verified, only Eviden KMS says what it is in a *Query*.
   Utimaco's ESKM and the PQCToday server do not, so what their *Query* does
   not settle is *unknown*.
 
@@ -1013,7 +1013,7 @@ C ABI of its own, as they reach the library.
 
 Each is a whole program. In the seven languages on the C library, the tests
 of the package run it against the repository's test server; the nightly
-run against Cosmian KMS runs them in the eight:
+run against Eviden KMS runs them in the eight:
 
 | What it shows | Rust | C | Java | C# | C++ | Python | Go | Node.js |
 |---|---|---|---|---|---|---|---|---|

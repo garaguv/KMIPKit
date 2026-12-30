@@ -278,7 +278,7 @@ string cbom = inventory.Cbom();
 Console.WriteLine($"the CBOM is CycloneDX 1.6: {Word(cbom.Contains("\"specVersion\": \"1.6\"", StringComparison.Ordinal))}");
 ```
 
-What it prints against the repository's test server. Cosmian KMS 5.30.0
+What it prints against the repository's test server. Eviden KMS (formerly Cosmian KMS) 5.30.0
 deactivates the key it replaces, so there the old one is *Deactivated*; the
 order of the last two lines is the server's:
 
@@ -610,7 +610,7 @@ Console.WriteLine($"if one is enough: {Shown(checks)}");
 ```
 
 What it prints against a server that does not keep the plaintext between two
-requests of a message, as Cosmian KMS 5.30.0 (here, the repository's test
+requests of a message, as Eviden KMS 5.30.0 (here, the repository's test
 server told to be one):
 
 ```text

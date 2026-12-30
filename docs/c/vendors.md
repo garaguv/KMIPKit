@@ -20,8 +20,11 @@ ranges KMIP leaves to vendors:
 | `KMIP_<VENDOR>_<ENUMERATION>_<VALUE>` | A value a product adds to an enumeration of KMIP: `KMIP_COSMIAN_BLOCK_CIPHER_MODE_GCM_SIV`. |
 
 The constants are generated from the same tables as the Rust ones
-(`vendors/` in the repository). One product is included, Cosmian KMS
+(`vendors/` in the repository). One product is included, Eviden KMS (formerly Cosmian KMS)
 ([what is included](../vendors.md#what-is-included)).
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
 
 The same numbers can be looked up by name when the program runs, for a
 product chosen then:
@@ -155,8 +158,8 @@ kmip_item_free(reference);
 The value is an item of any type whose tag is `KMIP_TAG_ATTRIBUTE_VALUE`;
 the attribute becomes its owner. The value that is read belongs to the
 list, and is null if the attribute is not there. A list of attributes takes
-one with `kmip_attributes_add_vendor_attribute`. The names of Cosmian KMS are constants, each with its vendor
-([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate
+one with `kmip_attributes_add_vendor_attribute`. The names of Eviden KMS are constants, each with
+its vendor ([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate
 that is valid for a year:
 
 ```c
@@ -176,7 +179,7 @@ A server that was given another vendor takes that text instead of
 
 ### Cosmian KMS: the subject of a certificate
 
-Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own
+Eviden KMS 5.30.0 reads the subject of *Certify* only from its own
 *Certificate Attributes* structure (`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`),
 and refuses it unless it has all 24 fields (*Certificate Subject CN* to
 *Certificate Issuer DN Qualifier*, the attributes of KMIP 2.1 §4.6), the
@@ -188,7 +191,7 @@ field left null is written empty. It goes into the list of attributes with
 needed. When the server refuses the standard subject attributes ("Certify
 from Subject: the subject name is not found in the attributes"), the
 error's hint names this function. [`certificate.c`](../../crates/kmipkit-ffi/examples/certificate.c)
-sends this structure when `KMIP_PROFILE` names Cosmian KMS, and the
+sends this structure when `KMIP_PROFILE` names Eviden KMS, and the
 standard attributes otherwise.
 
 ```c
@@ -339,7 +342,7 @@ names, so none of this applies to it.
 
 A server profile (`profile_product` and `profile_version` of
 `kmip_options`) may declare its product, as `vendors` would: the profile of
-Cosmian KMS 5.30.0 does, and writes its items by name
+Eviden KMS 5.30.0 does, and writes its items by name
 ([profiles.md](../profiles.md)).
 
 ## What a server accepts and KMIP does not say

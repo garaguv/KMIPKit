@@ -32,8 +32,8 @@ field, with its default, is in [settings](settings.md); when to change each
 is in [configuration.md](../configuration.md).
 
 When the server is a product the library has a profile for (today
-Cosmian KMS 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9), the same `Options` says so, and the library then does
-what that product needs where it departs from KMIP
+Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9), the same `Options` says
+so, and the library then does what that product needs where it departs from KMIP
 ([a server's profile](#a-servers-profile)):
 
 ```go
@@ -320,7 +320,7 @@ module is loaded and may log in. From 1.5.0 on.
 
 A server may take messages as HTTPS requests, and in JSON or XML instead of
 TTLV. Each is one field, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS;
-Cosmian KMS has HTTPS on 9998, as here:
+Eviden KMS has HTTPS on 9998, as here:
 
 ```go
 func overHTTPS() *kmipkit.Options {
@@ -335,7 +335,7 @@ func overHTTPS() *kmipkit.Options {
 ```
 
 The library sends any of the three encodings either way. Which combinations
-a server takes is the server's to say: Cosmian KMS 5.30.0, for one, takes
+a server takes is the server's to say: Eviden KMS 5.30.0, for one, takes
 TTLV over both and JSON over HTTPS only ([interop.md](../interop.md)). A
 combination the server does not offer shows as a closed connection, an HTTP
 status or a timeout
@@ -353,6 +353,9 @@ server reads only some of the forms KMIP allows, or does not follow KMIP,
 the library keeps what that product, at that version, needs: its
 **profile** ([profiles.md](../profiles.md)). It is chosen once, for the
 connection:
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
 
 ```go
 func toCosmian() (*kmipkit.Client, error) {
@@ -440,7 +443,7 @@ func createEverywhere(ctx context.Context) error {
 
 The same as a whole program, against two servers, is
 [`examples/profiles`](../../bindings/go/examples/profiles/main.go): one as
-KMIP says, one with the profile of Cosmian KMS 5.30.0, and one request with
+KMIP says, one with the profile of Eviden KMS 5.30.0, and one request with
 a setting of its own. It also asks each server which product it is
 ([below](#detecting-the-profile-of-a-server)), and loads the profile in
 `KMIP_PROFILE_FILE` first if it is set:
@@ -601,7 +604,7 @@ Cosmian KMS 5.30.0:
 ```
 
 That is what the test server says (`kmipkit-test-server`), which does not
-say which product it is. Cosmian KMS 5.30.0 says it, and the line is
+say which product it is. Eviden KMS 5.30.0 says it, and the line is
 `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0`.
 
 A client already connected can be given other settings later

@@ -142,7 +142,7 @@ the new key **at once**, and here the new key must be published first. So:
   which length, and `rotate_every` still says when it is due;
 - do not count on `rotate` with an *Offset* for the wait. The new key is not
   *Active* until it passes, which is right for this, but the name has moved already,
-  and a server may stop the old key at once, as Cosmian KMS 5.30.0 does
+  and a server may stop the old key at once, as Eviden KMS (formerly Cosmian KMS) 5.30.0 does
   ([interop](interop.md#servers-tested)).
 
 ## What it costs
@@ -187,17 +187,17 @@ identifier as the server gave it, which every language takes from 1.5.0 on.
 
 > INTEROP: servers disagree on how the algorithm of a *Sign* is said. For RSA
 > PKCS#1 v1.5 and ECDSA the request has both the *Digital Signature Algorithm*
-> (the only one Cosmian KMS 5.30.0 takes for some) and the *Cryptographic
+> (the only one Eviden KMS 5.30.0 takes for some) and the *Cryptographic
 > Algorithm*, *Hashing Algorithm* and *Padding Method* (what PQCToday 0.17.0
 > reads); they say the same thing. PSS has the second form only, with its salt
 > and its mask, since Utimaco ESKM 8.54.9 refuses the first. EdDSA and ML-DSA
-> have none. Every algorithm of the table above but Ed448 and ML-DSA was tried on Cosmian KMS
+> have none. Every algorithm of the table above but Ed448 and ML-DSA was tried on Eviden KMS
 > 5.30.0 on 2026-12-23, RSA with keys of 2048, 3072 and 4096 bits, and so was it on Utimaco
 > ESKM 8.54.9, but for EdDSA. **On PQCToday these requests have not been measured**: they
 > come from its report. The four rows `JWS:` of
 > [the verifications](../verifications/README.md) measure them on yours.
 
-What those servers can sign with: Cosmian KMS, every key of the table above; Utimaco ESKM,
+What those servers can sign with: Eviden KMS, every key of the table above; Utimaco ESKM,
 RS256, RS384 and RS512, and ES256, ES384 and ES512 with an EC key that was registered, since it
 makes no EC pair. Not PS256, PS384 nor PS512: it signs with a salt of another size than RFC 7518
 fixes ([E29](interop/utimaco-eskm-8.54.9.md#e29-the-salt-of-rsassa-pss-is-always-the-longest)), and the library

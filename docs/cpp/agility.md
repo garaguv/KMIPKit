@@ -310,7 +310,7 @@ std::cout << "the CBOM is CycloneDX 1.6: "
           << (cbom.find("\"specVersion\": \"1.6\"") != std::string::npos) << '\n';
 ```
 
-What it prints against Cosmian KMS 5.30.0, which deactivates the key it
+What it prints against Eviden KMS (formerly Cosmian KMS) 5.30.0, which deactivates the key it
 replaces (the order of the last two lines is the server's):
 
 ```text
@@ -634,7 +634,7 @@ checks = guard.verify_dual(client, contract, altered, {.one_is_enough = true});
 std::cout << "if one is enough: " << shown(checks) << '\n';
 ```
 
-What it prints against Cosmian KMS 5.30.0, which does not keep the plaintext
+What it prints against Eviden KMS 5.30.0, which does not keep the plaintext
 between two requests of a message:
 
 ```text

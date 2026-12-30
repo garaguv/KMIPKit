@@ -32,7 +32,8 @@ std::cout << "Certificate ID: " << res.unique_identifier.text << '\n';
 
 ## Advanced example
 
-Certify a public key with explicit attributes and the subject as Cosmian KMS reads it (an attribute of its own) using `CertifyRequest`:
+Certify a public key with explicit attributes and the subject as Eviden KMS (formerly Cosmian KMS)
+reads it (an attribute of its own) using `CertifyRequest`:
 
 ```cpp
 kmipkit::CertifyRequest req{};
@@ -65,7 +66,7 @@ auto res = client.send(req);
 ## What can go wrong
 
 - **No authority is configured** in the server, or this client may not use it.
-- **The subject is missing**: without a certificate request, it goes in the attributes. Cosmian KMS 5.30.0 reads it only from a structure of its own.
+- **The subject is missing**: without a certificate request, it goes in the attributes. Eviden KMS (formerly Cosmian KMS) 5.30.0 reads it only from a structure of its own.
 - **The request and the attributes disagree**: the certificate request wins.
 
 ## Related

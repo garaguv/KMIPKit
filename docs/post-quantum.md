@@ -51,7 +51,7 @@ With a server that only speaks 2.0 or 2.1, the library refuses the request
 and sends nothing. The error says why:
 `Cryptographic Algorithm ML-DSA-65 does not exist in KMIP 2.1`.
 
-> INTEROP: Cosmian KMS 5.30.0 speaks KMIP 2.1 and takes the numbers that
+> INTEROP: Eviden KMS (formerly Cosmian KMS) 5.30.0 speaks KMIP 2.1 and takes the numbers that
 > KMIP 3.0 gives these algorithms, as an extension of its own (D22 of
 > [its report](interop/cosmian-kms-5.31.0.md)). The library lets a program
 > send an algorithm as a bare number. That server has no *Encapsulate*. It
@@ -105,7 +105,7 @@ notices: AES-GCM, as the example does, or a MAC.
 encapsulate. If it matters, sign the bytes, with ML-DSA for instance.
 
 The examples derive with HMAC (SHA-256), which the three servers of
-[the reports](interop/README.md) take; HKDF, only Cosmian KMS 5.30.0.
+[the reports](interop/README.md) take; HKDF, only Eviden KMS 5.30.0.
 
 ## Running the example
 

@@ -31,8 +31,8 @@ Every setting, with its default, is in
 [configuration.md](../configuration.md).
 
 When the server is a product the library has a profile for (today
-Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9), name it: the profile sets what that server needs
-beyond KMIP, each setting with its reason, and a server that follows KMIP
+Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9), name it: the profile sets what
+that server needs beyond KMIP, each setting with its reason, and a server that follows KMIP
 needs none ([a server's profile](#a-servers-profile)).
 
 ```rust
@@ -262,7 +262,7 @@ module is loaded and may log in. From 1.5.0 on.
 A server may take messages as HTTPS requests, and in JSON or XML instead of
 TTLV. Each is one line on the builder, and nothing else in the program
 changes. The port is 5696 if it is not said, as over TLS;
-Cosmian KMS has HTTPS on 9998, as here:
+Eviden KMS has HTTPS on 9998, as here:
 
 ```rust
 use kmipkit::transport::Encoding;
@@ -276,7 +276,7 @@ let mut client = Client::builder("kms.example.com")
 ```
 
 The library sends any of the three encodings either way. Which
-combinations a server takes is the server's to say: Cosmian KMS 5.30.0, for
+combinations a server takes is the server's to say: Eviden KMS 5.30.0, for
 one, takes TTLV over both and JSON over HTTPS only
 ([interop.md](../interop.md)). A combination the server does not offer shows
 as a closed connection, an HTTP status or a timeout
@@ -310,6 +310,9 @@ A version the profile was not prepared for is an error that names those it
 knows. Every point where servers differ, its default and its setting:
 [profiles.md](../profiles.md).
 
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
+
 Which profile a server needs, the library can ask it:
 `client.detect_profile()` sends *Query Server Information* and names the
 profile there is for the product and version the server says it is
@@ -325,7 +328,7 @@ with the feature `profile-files`: `Profile::from_file(path, version)`, or
 A program that talks to several servers makes one client for each, each
 with its server's profile, and the same calls go to all of them: it never
 asks which server it is talking to. `profiles.rs` does it with two servers,
-one as KMIP says and one with the profile of Cosmian KMS 5.30.0, and one
+one as KMIP says and one with the profile of Eviden KMS 5.30.0, and one
 request with a setting of its own. Against the test server of the
 repository, its HTTPS port as the second server
 (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`), it prints what the
@@ -450,7 +453,7 @@ Cosmian KMS 5.30.0:
 ```
 
 That is what the test server says (`kmipkit-test-server`), which does not
-say which product it is. Cosmian KMS 5.30.0 says it, and the line is
+say which product it is. Eviden KMS 5.30.0 says it, and the line is
 `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0`
 ([detecting the profile of a server](../profiles.md#detecting-the-profile-of-a-server)).
 

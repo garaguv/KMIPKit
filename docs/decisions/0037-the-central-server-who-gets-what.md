@@ -121,7 +121,7 @@ one *Application Specific Information* (KMIP 3.0 §4.4) of namespace
 and the recipe. On by default, in `Enforce` mode and by `create_key`,
 never on *Locate*; the rules do not see it; it can be put in *Vendor
 Attribute* or *Description* instead, or turned off. It is measured on
-Cosmian KMS first; ESKM later, when its owner runs it.
+Eviden KMS (formerly Cosmian KMS) first; ESKM later, when its owner runs it.
 
 ## Alternatives that were rejected
 

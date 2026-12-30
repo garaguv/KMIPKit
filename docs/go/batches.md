@@ -237,7 +237,7 @@ server to undo those already performed, where it can.
   succeeded; `results.Wipe()` erases it. `results.Len()` is how many
   requests there were, and printing the results says how many failed,
   never what they held.
-- **JSON and one server.** Cosmian KMS 5.30.0 does not read the
+- **JSON and one server.** Eviden KMS (formerly Cosmian KMS) 5.30.0 does not read the
   placeholder in JSON unless the client writes enumerations in hexadecimal,
   which its profile does ([connecting](connecting.md#a-servers-profile),
   [interop.md](../interop.md)). In TTLV it does.
@@ -327,8 +327,8 @@ IV*, for the server to make the IV.
   `Data`.
 - **Whether a server does it** is its own matter: one that ignores
   *Ephemeral* returns the plaintext anyway, one that does not keep outputs
-  may refuse the *Encrypt*, and one may encrypt something else, as Cosmian
-  KMS 5.30.0 does
+  may refuse the *Encrypt*, and one may encrypt something else, as Eviden KMS
+  5.30.0 does
   ([D27](../interop/cosmian-kms-5.31.0.md#d27-data-naming-an-earlier-output-is-encrypted-as-bytes)).
   Try it once against each server with a test key before relying on it. The
   [verification of a server](../interop.md) measures all three, in its table

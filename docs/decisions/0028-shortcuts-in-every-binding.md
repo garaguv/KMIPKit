@@ -98,7 +98,7 @@ the right list), and, in Java, a short way to start a request at all.
 ## Later: retire (2026-12-10)
 
 An independent evaluation found that every example wrote the same few
-lines to take an object out of use, and that Cosmian KMS 5.30.0 refuses to
+lines to take an object out of use, and that Eviden KMS (formerly Cosmian KMS) 5.30.0 refuses to
 revoke a Pre-Active object (unless the reason is a compromise, as was
 measured later). Every language now has `retire`
 ([shortcuts.md](../shortcuts.md#retiring-an-object)): *Get Attributes* of

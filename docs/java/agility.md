@@ -278,7 +278,7 @@ String cbom = inventory.cbom();
 System.out.println("the CBOM is CycloneDX 1.6: " + cbom.contains("\"specVersion\": \"1.6\""));
 ```
 
-What it prints against Cosmian KMS 5.30.0, which deactivates the key it
+What it prints against Eviden KMS (formerly Cosmian KMS) 5.30.0, which deactivates the key it
 replaces (the order of the last two lines is the server's):
 
 ```text
@@ -601,7 +601,7 @@ checks = guard.verifyDual(client, contract, altered, new VerifyOptions().oneIsEn
 System.out.println("if one is enough: " + shown(checks));
 ```
 
-What it prints against Cosmian KMS 5.30.0, which does not keep the plaintext
+What it prints against Eviden KMS 5.30.0, which does not keep the plaintext
 between two requests of a message:
 
 ```text

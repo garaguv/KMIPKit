@@ -5,7 +5,10 @@ enumeration values of its own. A program that uses only what KMIP defines
 needs nothing of this page. [vendors.md](../vendors.md) has the rules, which
 are the same in every language, and
 [what is included](../vendors.md#what-is-included): today, the tables of one
-product, Cosmian KMS. This page is how Go spells it.
+product, Eviden KMS (formerly Cosmian KMS). This page is how Go spells it.
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
 
 | In Go | What it is |
 |---|---|
@@ -17,7 +20,7 @@ product, Cosmian KMS. This page is how Go spells it.
 | `Options.Vendors`, `client.AddVendor(vendor)` | Tells a client. |
 | `Attributes.Add(item)` | A vendor's attribute, sent among the others. |
 | `kmipkit.WithAttributeReference(reference)`, `kmipkit.NewDeleteAttributeRequest(id, reference)` | A vendor's attribute asked for or deleted by its *Attribute Reference* ([below](#vendor-attributes-by-vendor-and-name)). |
-| `cosmian.CertificateAttributes{...}.Item()` | Cosmian KMS's *Certificate Attributes*, with every field: the subject and issuer its *Certify* reads, as the Rust API's `vendors::cosmian::CertificateAttributes` writes it. |
+| `cosmian.CertificateAttributes{...}.Item()` | Eviden KMS's *Certificate Attributes*, with every field: the subject and issuer its *Certify* reads, as the Rust API's `vendors::cosmian::CertificateAttributes` writes it. |
 | `CallOptions.Extensions` | A vendor's fields of a request, sent after the request's own. |
 | `Batch.Extensions(receipt, items)` | The same, for one request of a batch. |
 | `response.Extensions` | The vendor's fields of a response, as items. |
@@ -32,7 +35,7 @@ same tables the library uses; `VendorTag` and `VendorValue` find the same
 numbers by name at run time, and return `false` for a name the product
 does not have. A vendor's structure that is more
 than a tag, and that a program needs to get right (every field, in the
-vendor's order), has a type of its own: today, Cosmian KMS's *Certificate
+vendor's order), has a type of its own: today, Eviden KMS's *Certificate
 Attributes*.
 
 ## Sending
@@ -78,7 +81,7 @@ The names are the ones the product writes in JSON and XML
 a whole program that sends a vendor's attribute (`KMIP_PROFILE="Cosmian KMS 5.30.0"`).
 The standard way, one attribute per field
 (`AddText(kmipkit.TagCertificateSubjectCN, ...)`), is what KMIP says;
-Cosmian KMS 5.30.0 refuses it
+Eviden KMS 5.30.0 refuses it
 ([discrepancy D13](../interop/cosmian-kms-5.31.0.md#the-differences)).
 
 A vendor's field of a request (not an attribute) goes in
@@ -117,7 +120,7 @@ func tierByVendorAndName(ctx context.Context, client *kmipkit.Client, id kmipkit
 A request with a list of attributes takes one with the option
 `WithVendorAttribute(name, value)`, and `Attributes` with
 `AddVendorAttribute(name, value)`: what is wrong with the value is then the
-error of the request. The names of Cosmian KMS are constants, each with its vendor
+error of the request. The names of Eviden KMS are constants, each with its vendor
 ([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is valid for a year:
 
 ```go
@@ -192,7 +195,7 @@ func vendorAttribute(ctx context.Context, client *kmipkit.Client, key kmipkit.ID
 ```
 
 Printed, a vendor's tag is its number in hexadecimal (`0x540001` for
-Cosmian's *CertificateAttributes*): the description uses the names of the
+Eviden KMS's *CertificateAttributes*): the description uses the names of the
 specification only. `EncodeNaming` writes the vendor's names.
 
 ## JSON and XML

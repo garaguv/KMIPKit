@@ -196,8 +196,8 @@ export KMIP_CERT=client.pem KMIP_KEY=client.key      # who you are, if the serve
 
 **A server that does not follow KMIP in everything** needs its profile: the
 settings the library has for that product and version, so that the program
-itself stays standard. For Cosmian KMS 5.30.0, which writes some attributes and
-names its own way, pass it via `ClientOptions.WithProfile`:
+itself stays standard. For Eviden KMS (formerly Cosmian KMS) 5.30.0, which writes some attributes
+and names its own way, pass it via `ClientOptions.WithProfile`:
 
 ```csharp
 options.WithProfile(Profile.Find("Cosmian KMS", "5.30.0"));

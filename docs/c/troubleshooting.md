@@ -260,7 +260,7 @@ nothing was sent: true
 ```
 
 Check `host` and `port`. 5696 is KMIP over TLS; a server that also takes
-HTTPS has another port for it (Cosmian KMS: 9998). Between the program and
+HTTPS has another port for it (Eviden KMS, formerly Cosmian KMS: 9998). Between the program and
 the server there may be a firewall: `openssl s_client -connect host:port`
 from the same machine tells whether TLS gets through at all.
 
@@ -363,10 +363,10 @@ it. What to do depends on why
 |---|---|
 | *Operation Not Supported* | The server does not have that operation. *Query* lists those it has ([what the server supports](connecting.md#what-the-server-supports)). |
 | *Item Not Found* | No object with that identifier, or one the client may not see. |
-| *Permission Denied* | The client's identity (its certificate, its credential) may not do that to that object, or it belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with *Export* ([D17](../interop/cosmian-kms-5.31.0.md#d17-get-of-a-deactivated-key-is-denied)). The hint names both causes. |
+| *Permission Denied* | The client's identity (its certificate, its credential) may not do that to that object, or it belongs to another user; or the server's policy denies it in the object's state: Eviden KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with *Export* ([D17](../interop/cosmian-kms-5.31.0.md#d17-get-of-a-deactivated-key-is-denied)). The hint names both causes. |
 | *Invalid Field*, *Invalid Message* | The server reads a field differently from the specification. The *Result Message* often says which; a [preview](diagnostics.md#checking-and-previewing-a-request) shows what was sent. |
 | *Wrong Key Lifecycle State* | The key is not *Active* (use) or is *Active* (destroy): revoke it first, or `kmip_retire`, which revokes it only if it is Active and then destroys it ([the life of a key](keys.md#the-life-of-a-key)). The hint says what each state allows. |
-| *Invalid Field*, "Certify from Subject: the subject name is not found" | Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure: `kmip_item_cosmian_certificate_attributes` ([vendors](vendors.md#cosmian-kms-the-subject-of-a-certificate)). The hint says so, and names the profile if the connection has none. |
+| *Invalid Field*, "Certify from Subject: the subject name is not found" | Eviden KMS 5.30.0 reads the subject of *Certify* only from its own structure: `kmip_item_cosmian_certificate_attributes` ([vendors](vendors.md#cosmian-kms-the-subject-of-a-certificate)). The hint says so, and names the profile if the connection has none. |
 
 When the server refuses a mask (of one bit or more) or an enumeration
 written by name in JSON or XML, the error's hint says so and names the setting

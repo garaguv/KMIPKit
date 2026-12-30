@@ -98,9 +98,12 @@ names of a product are constants, each with its vendor
 program gives it.
 
 Those of each product are in [What is included](#what-is-included). The ones of
-Cosmian KMS have the *Vendor Identification* `cosmian`, the server's default. A
-server started with another (`KMS_VENDOR_IDENTIFICATION`) takes that one instead,
+Eviden KMS (formerly Cosmian KMS) have the *Vendor Identification* `cosmian`, the server's default.
+A server started with another (`KMS_VENDOR_IDENTIFICATION`) takes that one instead,
 and the program then writes the pair itself.
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
 
 ### Vendor structures by name
 
@@ -111,7 +114,7 @@ language, and in the documentation of that constant the names of its fields
 in the others.
 
 A type with the fields by name is not made from the file: it is code, written by
-hand in the library, for a structure that many programs need. Cosmian KMS has one
+hand in the library, for a structure that many programs need. Eviden KMS has one
 (`crates/kmipkit/src/vendors/structures/`): *Certificate Attributes*, the
 subject and issuer of *Certify*, with the 24 fields of KMIP 2.1 §4.6 by
 name. The server refuses the structure unless every field is in it, the
@@ -167,7 +170,7 @@ not judged.
 The Profiles give no name to a vendor's item: it is written in hexadecimal
 (`{"tag":"0x540001", ...}`, `"value":"0x80000001"`), which is what this
 library writes by default. A product may write, and only read, its own
-names: Cosmian KMS 5.30.0 reads its *Certificate Attributes* only by name
+names: Eviden KMS 5.30.0 reads its *Certificate Attributes* only by name
 ([interop.md](interop.md#cosmian-kms-5300)).
 
 - **Reading.** The text is converted before anyone can say whose a name is,
@@ -181,7 +184,7 @@ names: Cosmian KMS 5.30.0 reads its *Certificate Attributes* only by name
   server's profile may say it for the connection.
 
 A vendor's name that KMIP also uses stays with KMIP (the table leaves its
-`wire_name` empty, and generation fails otherwise): Cosmian KMS calls its
+`wire_name` empty, and generation fails otherwise): Eviden KMS calls its
 `88800006` *X25519MLKEM768*, the name KMIP 3.0 gives to `0000005C`.
 
 A transport built by hand, and an item encoded on its own, take the same
@@ -413,7 +416,7 @@ text inside.
 | [Node.js](node/vendors.md#defining-your-own-vendor) | `loadVendor` | `loadVendorText` | `validateVendor` |
 
 It gives the name of the product, and from then on the library knows the product
-by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a
+by that name as it knows Eviden KMS: its names in JSON and XML, the text of a
 message for a person, the check of the version. What the program does not get is
 constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or
 writes its own. A Rust program can also describe the product with the types of
@@ -452,7 +455,7 @@ Their *Vendor Identification* is `cosmian`.
 
 <!-- /generated -->
 
-Cosmian's rows are `verified` in 5.30.0: they were read from its sources
+Eviden KMS's rows are `verified` in 5.30.0: they were read from its sources
 at that tag and no older version was checked ([interop.md](interop.md)). One vendor
 attribute, `hsm-label`, was `introduced` in 5.31.0. The product documents its vendor attributes in
 [a page of its own](https://github.com/Cosmian/kms/blob/develop/documentation/docs/kmip_support/vendor_attributes.md),

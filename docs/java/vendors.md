@@ -5,14 +5,17 @@ enumeration values of its own. A program that uses only what KMIP defines
 needs nothing of this page. [vendors.md](../vendors.md) has the rules, which
 are the same in every language, and
 [what is included](../vendors.md#what-is-included): today, the tables of one
-product, Cosmian KMS. This page is how Java spells it.
+product, Eviden KMS (formerly Cosmian KMS). This page is how Java spells it.
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
 
 | In Java | What it is |
 |---|---|
 | `io.github.kmipkit.vendors.Cosmian` | The product's tags and values, as `int` constants, and its name (`Cosmian.PRODUCT`). Generated from the same tables as the library's. |
 | `Vendor.of(Cosmian.PRODUCT)`, `Vendor.of(Cosmian.PRODUCT, 5, 30, 0)` | "The server is this product", in any version or in that one. |
 | `ClientOptions.vendor(vendor)`, `client.addVendor(vendor)` | Tells a client: from the start, or from now on. Either way a request that uses what the product's version does not have fails without being sent, and the product's names in JSON and XML (its tags, enumerations...) are read; they are written only with `ExtensionNames.BY_NAME` ([below](#json-and-xml)). |
-| `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` | Cosmian KMS's *Certificate Attributes*, the subject of *Certify* as that server reads it ([below](#cosmian-kms-certificate-attributes)). |
+| `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` | Eviden KMS's *Certificate Attributes*, the subject of *Certify* as that server reads it ([below](#cosmian-kms-certificate-attributes)). |
 | `Attributes.addItem(item)` | A vendor's attribute, sent among the others. |
 | `getAttributes(id).attribute(reference)`, `deleteAttribute(id, reference)` | A vendor's attribute asked for or deleted by its *Attribute Reference* ([below](#vendor-attributes-by-vendor-and-name)). |
 | `Call.extension(item)` | A vendor's field of a request, sent after the request's own. |
@@ -65,7 +68,7 @@ client.deleteAttribute(key, tier).send();
 
 A request with a list of attributes takes one with
 `.vendorAttribute(name, value)`, and `Attributes` with
-`addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor
+`addVendorAttribute(name, value)`. The names of Eviden KMS are constants, each with its vendor
 ([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is valid
 for a year:
 
@@ -94,7 +97,7 @@ For a server that was given another vendor, write the pair:
 
 KMIP gives the subject and the issuer of the certificate *Certify* makes as
 one attribute per field: *Certificate Subject CN*, *Certificate Subject O*...
-(`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [keys](keys.md)). Cosmian KMS
+(`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [keys](keys.md)). Eviden KMS
 5.30.0 refuses them ("Certify from Subject: the subject name is not found in
 the attributes") and reads the subject only from a structure of its own,
 *Certificate Attributes* (`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), with all of

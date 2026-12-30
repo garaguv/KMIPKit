@@ -21,11 +21,11 @@ object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and 
 an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0):
 that works with every server.
 The library does not check the state; the server does. A server may not
-enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key
+enforce the rule; Eviden KMS (formerly Cosmian KMS) 5.30.0 does (it refuses with *Wrong Key
 Lifecycle State*, in the [verification](../interop/README.md)). KMIP does not
 say that *Re-key* changes the state of the old key: some servers leave it
-Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be
-destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key
+Deactivated after the Re-key (Eviden KMS 5.30.0 does), and it can then be
+destroyed without revoking it. Eviden KMS 5.30.0 also refuses to revoke a key
 that is still Pre-Active, unless the reason is a compromise.
 `client.Retire(id, reason)` does the right thing in every state (below).
 
@@ -34,7 +34,7 @@ reason (§6.1.51). To end the use of a key that is not compromised there is
 *Deactivate* (`client.Deactivate(...)`), which 2.0 and 2.1 do not have.
 `client.Retire(...)` sends whichever is appropriate for the negotiated version.
 
-Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key (including the old key
+Eviden KMS 5.30.0 refuses a *Get* of a Deactivated key (including the old key
 after a *Re-key*) with *Permission Denied*; `client.Export(...)` returns the key
 ([D17](../interop/cosmian-kms-5.31.0.md#d17-get-of-a-deactivated-key-is-denied)).
 
@@ -443,14 +443,14 @@ if (fetched.ObjectType == ObjectType.Certificate)
 The DER bytes can be loaded directly into `new X509Certificate2(der)` if needed.
 
 The request names no authority, and KMIP leaves to the server which one
-signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
+signs then. Eviden KMS 5.30.0 signs with the private key of the same pair
 (self-signed).
 
 - `client.ReCertify(...)` renews a certificate; `client.Validate(...)` asks the
   server to validate a certificate chain.
 - An existing certificate is stored with
   `client.Register(Structures.Certificate(CertificateType.X509, der))`.
-- Servers vary in how they accept certificate subjects. Cosmian KMS 5.30.0
+- Servers vary in how they accept certificate subjects. Eviden KMS 5.30.0
   requires its own *Certificate Attributes* vendor structure, built with
   `Cosmian.CertificateAttributes`
   ([vendor extensions](vendors.md#cosmian-kms-certificate-attributes)).

@@ -18,7 +18,7 @@ transfer, signed policies.
 
 | What | In 1.4.0 | In 1.5.0 | What to do |
 |---|---|---|---|
-| The port over HTTPS of the command line, the probe, the PKCS#11 module, the Terraform provider, the image for Kubernetes, Spring Boot and ASP.NET Core, if it is not said | 9998 | 5696, as KMIP's *Profiles* say | For Cosmian KMS, write 9998. |
+| The port over HTTPS of the command line, the probe, the PKCS#11 module, the Terraform provider, the image for Kubernetes, Spring Boot and ASP.NET Core, if it is not said | 9998 | 5696, as KMIP's *Profiles* say | For Eviden KMS (formerly Cosmian KMS), write 9998. |
 | An HTTPS path, with nothing that asks for HTTPS (not Rust) | Ignored: TTLV over TLS | HTTPS | Take the path out if you want TLS. |
 | A list of one version (not Rust) | Spoken without asking | The server is asked | Set `version`, and not `versions`. |
 | A port of 0 in Java, C#, C++, Python and Node.js; a time limit of 0 in Python and Node.js | Not given: the default | Refused; a wait for a pool of 0 is no wait | Leave it out, also in the connection given to the probe. |

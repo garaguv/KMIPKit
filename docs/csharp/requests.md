@@ -268,7 +268,7 @@ tags by hand:
 | *Cryptographic Domain Parameters* | `Structures.CryptographicDomainParameters(recommendedCurve, qlength)` (`qlength` defaults to `0`) |
 | *Key Block* and managed objects for *Register* | `Structures.KeyBlock(format, material, algorithm, length)`; `Structures.SymmetricKey`, `PrivateKey`, `PublicKey`, `SecretData`, `Certificate` ([keys](keys.md#importing-and-exporting-keys)) |
 | *Protocol Version* | `item.ProtocolVersionValue()` reads a `ProtocolVersion(Major, Minor)` from *Discover Versions*, and its `ToItem()` makes one |
-| Cosmian KMS *Certificate Attributes* | `KmipKit.Vendors.Cosmian.CertificateAttributes` ([vendors](vendors.md#cosmian-kms-certificate-attributes)) |
+| Eviden KMS (formerly Cosmian KMS) *Certificate Attributes* | `KmipKit.Vendors.Cosmian.CertificateAttributes` ([vendors](vendors.md#cosmian-kms-certificate-attributes)) |
 
 ```csharp
 Item gcm = new CryptographicParameters()

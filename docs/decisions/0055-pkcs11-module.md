@@ -97,8 +97,8 @@ children, and one of which may be the very OpenSSL it needs itself.
 - The first search for every object reads each of them, and a certificate that is asked
   for by its `CKA_ID`, the identifier of another object, is looked for among all. Later
   searches are a *Locate* and what is new. Without *Located Items*, which neither
-  Cosmian KMS 5.30.0 nor Utimaco ESKM 8.54.9 sends, one *Locate* more says that there
-  are no others.
+  Eviden KMS (formerly Cosmian KMS) 5.30.0 nor Utimaco ESKM 8.54.9 sends, one *Locate* more says
+  that there are no others.
 - Which objects have a label may be remembered for some seconds, from 1.6.0 on
   (`remember-labels`), for a program that looks its key up at each use. It is off by default: the
   name may be another key's meanwhile, and only who runs the program knows whether that matters.

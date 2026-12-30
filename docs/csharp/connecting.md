@@ -273,7 +273,7 @@ module is loaded and may log in. From 1.5.0 on.
 
 A server may take messages as HTTPS requests, and in JSON or XML instead of
 TTLV. Each is one line, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS;
-Cosmian KMS has HTTPS on 9998, as here:
+Eviden KMS (formerly Cosmian KMS) has HTTPS on 9998, as here:
 
 ```csharp
 var overHttps = new ClientOptions("kms.example.com")
@@ -283,7 +283,7 @@ var overHttps = new ClientOptions("kms.example.com")
 ```
 
 The library sends any of the three encodings over either transport. Which
-combinations a server accepts depends on the server: Cosmian KMS 5.30.0, for
+combinations a server accepts depends on the server: Eviden KMS 5.30.0, for
 example, accepts TTLV over both and JSON over HTTPS only
 ([interop.md](../interop.md)). An unsupported combination shows as a closed
 connection, an HTTP status or a timeout
@@ -298,6 +298,9 @@ server needs beyond that is its **profile**: the settings that one product at
 one version needs, each with its rationale
 ([profiles.md](../profiles.md#profiles)). Choose it per connection by product
 and version:
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
 
 ```csharp
 static Client Cosmian()

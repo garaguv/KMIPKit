@@ -108,7 +108,7 @@ if (kmip_re_key(client, &request, &replaced, &error) == KMIP_STATUS_OK) {
 kmip_response_free(&replaced);
 ```
 
-Cosmian KMS 5.30.0 then refuses a *Get* of the old key, Deactivated by the
+Eviden KMS (formerly Cosmian KMS) 5.30.0 then refuses a *Get* of the old key, Deactivated by the
 Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the
 client's identity; *Export* (`kmip_export`) gives the key
 ([D17](../interop/cosmian-kms-5.31.0.md#d17-get-of-a-deactivated-key-is-denied)).
@@ -117,7 +117,7 @@ client's identity; *Export* (`kmip_export`) gives the key
 state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed
 Compromised (the state model, §4.57). So an Active key is revoked first,
 and revoking says why. The library does not check the state; the server
-does, and a server may not enforce the rule. Cosmian KMS 5.30.0:
+does, and a server may not enforce the rule. Eviden KMS 5.30.0:
 
 - enforces it: it refuses with *Wrong Key Lifecycle State*
   ([verification](../interop/README.md));
@@ -678,7 +678,7 @@ The whole program is
 [`certificate.c`](../../crates/kmipkit-ffi/examples/certificate.c).
 *Certify* has the server issue an X.509 certificate for a public key it
 holds. The request names no authority, and KMIP leaves to the server which
-one signs then. Cosmian KMS 5.30.0 signs with the private key of the same
+one signs then. Eviden KMS 5.30.0 signs with the private key of the same
 pair (self-signed), which is why that key was made with *Certificate Sign*.
 
 ```c
@@ -711,7 +711,7 @@ kmip_response_free(&certified);
 ```
 
 How the subject is said changed between KMIP versions, and servers differ:
-Cosmian KMS 5.30.0 reads it only from a structure of its own,
+Eviden KMS 5.30.0 reads it only from a structure of its own,
 which the example sends when told the server is that product
 ([vendors](vendors.md)).
 

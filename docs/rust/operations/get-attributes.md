@@ -86,7 +86,7 @@ println!("cost center: {:?}", VendorAttribute::find(&answer.attributes, cost_cen
 ## What can go wrong
 
 - **An attribute is missing**: the object does not have it, or the server does not support it. The answer is the same.
-- **The server sends one that cannot be read**: Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 write some attributes otherwise than KMIP defines them. The library can keep them apart instead of failing (the setting *unreadable attributes*).
+- **The server sends one that cannot be read**: Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 write some attributes otherwise than KMIP defines them. The library can keep them apart instead of failing (the setting *unreadable attributes*).
 
 ## Related
 

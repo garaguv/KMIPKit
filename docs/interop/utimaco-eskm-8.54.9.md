@@ -1154,7 +1154,7 @@ that asked for more than KMIP does, or for something of its own making:
 | Validate of a certificate in the request | Held that a self-signed certificate made for the check, which no authority the server knows signed, must be Valid. Whom a server trusts is its policy (2.1, 6.1.57). By hand: this server holds Valid, by value and by identifier, what its Local CA signed, and that authority itself. | If the self-signed one is not Valid, a certificate the server issued, read with *Get* and sent by value, with a note. |
 | Key Value Present, Key Value Location | Read after *Create*. KMIP has the server set Key Value Present when a key is registered without its Key Value, and lets the client say then where it is (2.1, 4.28, 4.27). | *Register* of a key without its Key Value, with a Key Value Location: Key Value Present is false and the location is the one sent. |
 
-All run again against Cosmian KMS 5.30.0.
+All run again against Eviden KMS (formerly Cosmian KMS) 5.30.0.
 
 From giving each row that does not pass its comment, on 8.54.9, fixed on
 2026-12-12 and run again:
@@ -1163,7 +1163,7 @@ From giving each row that does not pass its comment, on 8.54.9, fixed on
 |---|---|---|
 | Certify Counter | Read it on the private key, which KMIP 3.0 (4.13.1) does not give it. | Reads it on the public key. The server does not return it there either (E20). |
 | Link of a certificate the server issued | Accepted a certificate of a PKCS#10 request, whose key is no object of the server, so there is nothing to link to (KMIP 2.1, 6.1.7). | Asks a certificate of a public key the server holds; this server refuses to certify one. |
-| RSA-OAEP with AES-128-GCM | Tried a scheme of Cosmian KMS, not of KMIP, on every server. | Only with `--vendor cosmian`. |
+| RSA-OAEP with AES-128-GCM | Tried a scheme of Eviden KMS, not of KMIP, on every server. | Only with `--vendor cosmian`. |
 
 On 2026-12-16 many checks became stricter, as some passed without proof, and
 the whole verification was run again. Of those that had passed, only one does

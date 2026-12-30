@@ -11,12 +11,15 @@ how a vendor is added, is the same in every language and is in
 ## What the crate has
 
 `kmipkit::vendors` has a module per product the library has the tables of,
-generated from them: today one, `vendors::cosmian`, for Cosmian KMS
+generated from them: today one, `vendors::cosmian`, for Eviden KMS (formerly Cosmian KMS)
 ([what is included](../vendors.md#what-is-included)). Each module has the
 product's tables as data (`VENDOR`), the product at a version
 (`version(major, minor, patch)`), its tags (`Tag`), one enum per
 enumeration it extends, and the trait `Extensions` that reads its items
 from a response ([the generated module](../vendors.md#for-the-maintainer)).
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
 
 ## Sending
 
@@ -76,7 +79,7 @@ client.delete_attribute(&key, tier).send()?;
 
 `VendorAttribute::find` gives the *Attribute Value* of the first attribute
 with this name that has one, or `None` if none has. A request with a list of attributes takes one with
-`.vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor
+`.vendor_attribute(name, value)`. The names of Eviden KMS are constants, each with its vendor
 ([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is
 valid for a year:
 
@@ -110,7 +113,7 @@ server that was given another vendor, write the pair:
 
 A vendor's structure that programs need often has a type of its own, written
 by hand next to the generated module (`crates/kmipkit/src/vendors/structures/`)
-and reached through it. Cosmian KMS has one:
+and reached through it. Eviden KMS has one:
 `cosmian::CertificateAttributes`, the subject and issuer of *Certify*, with
 the 24 fields of KMIP 2.1 §4.6 by name. The server refuses the structure
 unless every field is in it, the empty ones too; `to_ttlv()` writes them

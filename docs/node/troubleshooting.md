@@ -160,7 +160,7 @@ ConnectionFailure: KMIPKit: the other end closed the connection
 hint: the server closed the connection. If it happens on the first request, it may want a client certificate (`certificateFile` and `keyFile` of `Options`) or not accept this one, or it may not speak this transport or encoding on this port (`Options.https`, `Options.encoding`).
 ```
 
-5696 is KMIP's port. A server may have HTTPS on another (Cosmian KMS 5.30.0
+5696 is KMIP's port. A server may have HTTPS on another (Eviden KMS 5.30.0, formerly Cosmian KMS,
 has it on 9998), with `https: true` and perhaps another `httpsPath`. A name that cannot be found
 reads `could not find the address of ...`: check the spelling, and the DNS.
 
@@ -201,7 +201,7 @@ hint: the server does not offer what the request asks. `Client.query` with `Quer
 | *Operation Not Supported* | None of the servers tested has every operation. `client.query` lists what it says it has ([connecting](connecting.md#what-the-server-supports)). |
 | *Item Not Found*, *Object Not Found* | No such identifier, or the object belongs to another user: a server may answer the same to both |
 | *Wrong Key Lifecycle State* | A key that is not Active does not encrypt; an Active one is not destroyed. `client.retire` does the right thing ([the life of a key](keys.md#the-life-of-a-key)). |
-| *Permission Denied* | The user may not do that, or the server's policy denies it in that state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key ([keys](keys.md#the-life-of-a-key)) |
+| *Permission Denied* | The user may not do that, or the server's policy denies it in that state: Eviden KMS 5.30.0 denies a *Get* of a Deactivated key ([keys](keys.md#the-life-of-a-key)) |
 | *Invalid Field*, *Invalid Message*, *Feature Not Supported* | The server does not take something the request has. [A preview](diagnostics.md#checking-and-previewing-a-request) shows what is sent. |
 
 ## The server does not read a form KMIP allows

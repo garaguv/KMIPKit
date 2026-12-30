@@ -238,7 +238,7 @@ module is loaded and may log in. From 1.5.0 on.
 
 KMIP travels in two ways, each usually on its own port of the server:
 straight over TLS (the default) or as HTTPS `POST` requests. The port is 5696 if it
-is not said, for both; Cosmian KMS has HTTPS on 9998.
+is not said, for both; Eviden KMS (formerly Cosmian KMS) has HTTPS on 9998.
 And in three encodings: TTLV (the default, which every KMIP server has),
 JSON or XML.
 
@@ -268,10 +268,13 @@ the product and its version (`profile_product` and `profile_version` of
 `kmip_options`); a field of the options comes before it, and a field of
 `kmip_call` before both ([every setting](options.md#server-compatibility)).
 
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
+
 A program that talks to several servers makes one client for each, each
 with its server's profile, and the same calls go to all of them: it never
 asks which server it is talking to. `profiles.c` does it with two servers,
-one as KMIP says and one with the profile of Cosmian KMS 5.30.0, and one
+one as KMIP says and one with the profile of Eviden KMS 5.30.0, and one
 request with a setting of its own:
 
 <!-- c-example: crates/kmipkit-ffi/examples/profiles.c -->
@@ -442,7 +445,7 @@ Cosmian KMS 5.30.0:
 ```
 
 That is what the test server says (`kmipkit-test-server`), which does not
-say which product it is. Cosmian KMS 5.30.0 says it, and the line is
+say which product it is. Eviden KMS 5.30.0 says it, and the line is
 `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0`
 ([detecting the profile of a server](../profiles.md#detecting-the-profile-of-a-server)).
 

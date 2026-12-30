@@ -43,4 +43,4 @@ copies the tables and the checks of the Rust one into
 [the page of the server](../../docs/interop/pqctoday-kmip-0.17.0.md).
 
 Each start begins with nothing stored; stopping the server throws it away.
-Never run it with Cosmian KMS or another server on the same port.
+Never run it with Eviden KMS (formerly Cosmian KMS) or another server on the same port.

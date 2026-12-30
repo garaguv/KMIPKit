@@ -328,7 +328,7 @@ if err != nil {
 fmt.Println("the CBOM is CycloneDX 1.6:", strings.Contains(cbom, `"specVersion": "1.6"`))
 ```
 
-What it prints against Cosmian KMS 5.30.0, which deactivates the key it
+What it prints against Eviden KMS (formerly Cosmian KMS) 5.30.0, which deactivates the key it
 replaces (the order of the last two lines is the server's):
 
 ```text
@@ -689,7 +689,7 @@ if err != nil {
 fmt.Printf("if one is enough: %s, %s\n", checks[0].State, checks[1].State)
 ```
 
-What it prints against Cosmian KMS 5.30.0, which does not keep the plaintext
+What it prints against Eviden KMS 5.30.0, which does not keep the plaintext
 between two requests of a message:
 
 ```text

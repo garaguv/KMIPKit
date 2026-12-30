@@ -434,7 +434,8 @@ installed.
 
 On 2026-12-24 the files of the release 1.3.0, with the image from `ghcr.io`, were
 tried in a cluster of Kubernetes 1.37.0 made with kind, with the driver 1.6.2, against
-Cosmian KMS 5.30.0, over KMIP 2.1. All that was tried works, without a profile:
+Eviden KMS (formerly Cosmian KMS) 5.30.0, over KMIP 2.1. All that was tried works, without a
+profile:
 
 - the connection, and also over `json-https` with `profile: Cosmian KMS 5.30.0`;
 - a key, a pair and a `secretData`, and what the operator says when one is changed,

@@ -149,5 +149,5 @@ CTest suites and `cmake --install` on:
 - `windows-latest` (Windows x86-64, MSVC)
 
 and builds the verification battery `verifications/cpp` on Linux. The
-battery runs against Cosmian KMS 5.30.0 every night, with those of the
+battery runs against Eviden KMS (formerly Cosmian KMS) 5.30.0 every night, with those of the
 other languages ([interop](../interop.md)).

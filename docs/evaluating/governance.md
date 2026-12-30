@@ -180,7 +180,7 @@ this project does not meet it today.
 
 ## Which servers it is known to work with
 
-Three: Cosmian KMS 5.31.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM
+Three: Eviden KMS (formerly Cosmian KMS) 5.31.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM
 8.54.9 (KMIP 2.0, 2.1 and 3.0, TTLV) and the PQCToday KMIP server 0.17.0, a
 laboratory server (KMIP 3.0, TTLV), with every difference found written down
 ([interop](../interop/README.md)). Against any other server the library

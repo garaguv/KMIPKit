@@ -181,7 +181,7 @@ Each row of [what each language has](../languages.md).
 | The tasks over the asynchronous pool | `agility:rotate` |
 | A task cancelled once the key was made | None: the moment cannot be chosen with a real server, and the key would be left |
 | A key named by a *Reference* | `agility:migrate`, on a server that names objects so |
-| **Examples** | They run whole against Cosmian KMS every night ([`cosmian/`](../../verifications/cosmian/README.md)) |
+| **Examples** | They run whole against Eviden KMS (formerly Cosmian KMS) every night ([`cosmian/`](../../verifications/cosmian/README.md)) |
 
 And the guides that are of no row:
 

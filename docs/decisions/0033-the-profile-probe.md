@@ -69,7 +69,7 @@ certificates, only when a vendor is named).
    another server, or with a name that is not the probe's, is refused (what
    is asked of each is in the amendment
    [below](#amendment-2026-12-11-nothing-the-server-says-is-taken-on-trust)).
-5. Only standard KMIP removes anything. Cosmian KMS can remove the record
+5. Only standard KMIP removes anything. Eviden KMS (formerly Cosmian KMS) can remove the record
    of a destroyed object with a request of its own; the probe does not use
    it: a program that promises to be harmless does not send what KMIP does
    not define.
@@ -83,7 +83,7 @@ report says so for each object, and
 [probe.md](../probe.md#what-kmip-cannot-erase) has what one real server
 keeps, compared in its database.
 
-**The format is settled.** The probe wrote the profile of Cosmian KMS
+**The format is settled.** The probe wrote the profile of Eviden KMS
 5.30.0 with the same six settings as the one written by hand, and
 `identifies` had what it needed, so `format: 1` no longer changes: what
 does not fit gets a new number.
@@ -173,7 +173,7 @@ decided:
 - **From a ledger file, the server has to prove each object**: with no name,
   or an error, it is not touched and is reported. The exception is what the
   ledger says is a certificate, if the server says it is one and it has the
-  probe's own subject, because Cosmian KMS keeps no name of a certificate.
+  probe's own subject, because Eviden KMS keeps no name of a certificate.
   A ledger that is a symbolic link, of another user or that others can write
   is refused, and the files of a run are its owner's alone (`0600`).
 - **The ledger says how the objects were made** (the transport, the version

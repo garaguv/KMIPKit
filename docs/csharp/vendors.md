@@ -3,14 +3,17 @@
 Part of the [C# guide](../csharp.md). KMIP allows vendors to define custom tags
 and enumeration values. Programs using only standard KMIP need nothing on this
 page. [vendors.md](../vendors.md) explains the cross-language rules and
-[what is included](../vendors.md#what-is-included) (currently Cosmian KMS).
+[what is included](../vendors.md#what-is-included) (currently Eviden KMS, formerly Cosmian KMS).
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
 
 | In C# | What it is |
 |---|---|
-| `KmipKit.Vendors.Cosmian` | Cosmian KMS tags and enumeration values as `uint` constants, plus `Cosmian.Product` (`"Cosmian KMS"`). Generated from `vendors/`. |
+| `KmipKit.Vendors.Cosmian` | Eviden KMS tags and enumeration values as `uint` constants, plus `Cosmian.Product` (`"Cosmian KMS"`). Generated from `vendors/`. |
 | `Vendor.Of(Cosmian.Product)`, `Vendor.Of(Cosmian.Product, 5, 30, 0)` | Declares that the server is this product (unversioned or at `major.minor.patch`). |
 | `ClientOptions.WithVendor(vendor)`, `client.AddVendor(vendor)` | Registers the vendor product on a connection: a request that uses what the product's version does not have fails without being sent, and the product's names in JSON and XML are read; they are written only with `ExtensionNames.ByName` ([below](#json-and-xml)). |
-| `KmipKit.Vendors.Cosmian.CertificateAttributes` | Typed builder for Cosmian KMS's *Certificate Attributes* structure ([below](#cosmian-kms-certificate-attributes)). |
+| `KmipKit.Vendors.Cosmian.CertificateAttributes` | Typed builder for Eviden KMS's *Certificate Attributes* structure ([below](#cosmian-kms-certificate-attributes)). |
 | `Attributes.AddItem(item)` | Adds a vendor attribute alongside standard attributes. |
 | `GetAttributes(id).WithAttribute(reference)`, `DeleteAttribute(id, reference)` | Queries or deletes a vendor attribute by *Attribute Reference* ([below](#vendor-attributes-by-vendor-and-name)). |
 | `Call.WithExtension(item)` | Appends a vendor field to a request payload (or `.WithExtensionField(item)` on a shortcut). |
@@ -67,7 +70,7 @@ client.DeleteAttribute(key, tier).Send();
 
 A request with a list of attributes takes one with
 `.WithVendorAttribute(name, value)`, and `Attributes` with
-`AddVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor
+`AddVendorAttribute(name, value)`. The names of Eviden KMS are constants, each with its vendor
 ([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is valid
 for a year:
 
@@ -95,8 +98,8 @@ For a server that was given another vendor, write the pair:
 ## Cosmian KMS: Certificate Attributes
 
 Standard KMIP passes certificate subject and issuer fields as individual
-attributes (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Cosmian
-KMS 5.30.0 expects its own *Certificate Attributes* structure
+attributes (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Eviden KMS
+5.30.0 expects its own *Certificate Attributes* structure
 (`Cosmian.Tag.CertificateAttributes`, `0x540001`) containing all 24 subject and
 issuer fields ([interop.md](../interop.md#cosmian-kms-5300)).
 `Cosmian.CertificateAttributes` provides get/set properties and `With...`

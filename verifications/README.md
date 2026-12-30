@@ -8,7 +8,7 @@ The same checks for every server, so that the documents can be compared.
 Use one before you depend on a server: to know which operations, object
 types, algorithms and attributes it really has, in which KMIP versions and
 encodings, and where it departs from the standard. A report looks like
-[the one of Cosmian KMS 5.31.0](../docs/interop/cosmian-kms-5.31.0.md).
+[the one of Eviden KMS (formerly Cosmian KMS) 5.31.0](../docs/interop/cosmian-kms-5.31.0.md).
 
 > [!WARNING]
 > Run it against a test server, never against the one with your keys. It creates,
@@ -352,7 +352,7 @@ hexadecimal, masks as numbers (`MaskNames::Number`; `MaskNames.NUMBER` in
 Java, Python and Node.js, `MaskNames.Number` in C#, `MaskNames::Number` in C++, `MaskNamesNumber` in Go, `KMIP_MASK_NAMES_NUMBER` in C),
 and unreadable attributes kept apart. By default the library writes masks
 by the names of their bits, as KMIP's test cases do; a server that reads
-only numbers, as Cosmian KMS 5.30.0 does in JSON, gets them from its
+only numbers, as Eviden KMS 5.30.0 does in JSON, gets them from its
 profile or, here, the flexible way. Against such a server every JSON check
 that sends a mask fails the standard way, by design.
 
@@ -375,7 +375,7 @@ could let somebody in.
 
 ## Every night
 
-The workflow `interop.yml` runs the eight programs against Cosmian KMS
+The workflow `interop.yml` runs the eight programs against Eviden KMS
 5.31.0 in a container ([`cosmian/`](cosmian/README.md)): they must say the
 same of every check, and the summary of the Rust report must be the one
 published in `docs/interop/`.
@@ -629,11 +629,11 @@ a run against a server shows a check that one program lacks.
 Three servers have been verified
 ([the record](../docs/interop.md#servers-tested)). Every check had the
 same outcome in every program: the seven there were then, against the three, on 2026-12-22. The ten checks of 1.3.0 have been
-run since on Cosmian KMS and Utimaco ESKM, in Rust and Python (2026-12-23). The
-program of Node.js came after: it has met Cosmian KMS alone, [every night](#every-night),
+run since on Eviden KMS and Utimaco ESKM, in Rust and Python (2026-12-23). The
+program of Node.js came after: it has met Eviden KMS alone, [every night](#every-night),
 where the eight said the same on 2026-12-26.
 
-- **Cosmian KMS 5.31.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3336
+- **Eviden KMS 5.31.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3336
   checks of the suite `kmip`, 1770 pass the standard way and 813 more only the
   flexible way, 425 are refused, 2 are library errors and 326 wrong results;
   another 402 are not in the version (most of them, of KMIP 3.0). Over JSON almost every check passes
@@ -648,7 +648,7 @@ where the eight said the same on 2026-12-26.
   ([the analysis](../docs/interop/pqctoday-kmip-0.17.0.md#the-differences)).
 
 XML is accepted by the programs and has not met a server yet. What another
-server shows to be an assumption about Cosmian in a check is a defect of the
+server shows to be an assumption about Eviden KMS in a check is a defect of the
 check ([decision 0016](../docs/decisions/0016-verification-is-its-own-project.md)).
 
 On every change CI builds the programs and runs them against `kmipkit-test-server`, the server of

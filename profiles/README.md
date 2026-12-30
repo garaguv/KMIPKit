@@ -50,7 +50,7 @@ contributed
   report of the probe). The server is the profile's product, at the row's
   versions.
 - A row may say what the default already does (`text_reading` is `lenient`
-  for Cosmian KMS): the profile then keeps working if the default changes,
+  for Eviden KMS, formerly Cosmian KMS): the profile then keeps working if the default changes,
   and says why the server needs it.
 
 A version not in `versions` is an error of the function, never a guess:

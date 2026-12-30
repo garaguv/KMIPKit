@@ -251,7 +251,8 @@ in HTTPS requests too, perhaps on another port, and in JSON or XML:
 | `httpsPath` | `/kmip` | The path of those requests. It turns `https` on by itself |
 | `encoding` | `Encoding.TTLV` | `Encoding.JSON` or `Encoding.XML` |
 
-The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:
+The port is 5696 if it is not said, as over TLS; Eviden KMS (formerly Cosmian KMS) has HTTPS on
+9998, as here:
 
 ```ts
 import { Client, Encoding } from 'kmipkit';
@@ -277,6 +278,9 @@ forms, or a server does not follow it, a setting chooses
 ([settings](settings.md#server-compatibility)). What a server the library
 knows needs is its **profile**: a product at a version, given as
 `options.profile`.
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
 
 A program that talks to several servers gives each client its own options,
 and the code that uses them is the same:

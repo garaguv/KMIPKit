@@ -7,9 +7,9 @@ Phase 3 of [0036](0036-crypto-agility-a-package-of-its-own.md).
 ## Context
 
 *Re-key* gives new material, not another algorithm: the specification does
-not promise it, and Cosmian KMS 5.30.0 refuses even another length. Data
+not promise it, and Eviden KMS (formerly Cosmian KMS) 5.30.0 refuses even another length. Data
 encrypted under the old key stays under it. And KMIP has no signature made
-with two keys. Measured on Cosmian KMS 5.30.0:
+with two keys. Measured on Eviden KMS 5.30.0:
 
 - Links written by the client (*Replacement Object Link*, *Replaced Object
   Link*) are kept and read back.
@@ -165,7 +165,7 @@ with two keys. Measured on Cosmian KMS 5.30.0:
   point 4 leaves no key with the name until somebody migrates again.
 - On a server that does not delete a name, the old key is left with another.
 - A policy that allows only exact names refuses `<name>-migrating`.
-- The migration was run on Cosmian KMS, not on Utimaco ESKM.
+- The migration was run on Eviden KMS, not on Utimaco ESKM.
 - *Cryptographic Parameters* cannot be written in a recipe, so a program
   that uses GCM gives them to `reencrypt`.
 - A pair of post-quantum signatures needs KMIP 3.0, the first version that

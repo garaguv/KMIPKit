@@ -1043,7 +1043,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [Python](../../verifications/python/README.md)
   - [Go](../../verifications/go/README.md)
   - [Node.js](../../verifications/node/README.md)
-  - [Cosmian KMS in a container](../../verifications/cosmian/README.md)
+  - [Eviden KMS in a container](../../verifications/cosmian/README.md)
   - [The PQCToday KMIP server](../../verifications/pqctoday/README.md)
   - [A key pair of ML-DSA-65 and one of ML-KEM-768](../../verifications/post-quantum/README.md)
 
@@ -1051,7 +1051,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
 
 - [The servers, at a glance](../interop/README.md)
 - [What has passed against a real server](../verification-table.md)
-- [Cosmian KMS 5.31.0](../interop/cosmian-kms-5.31.0.md)
+- [Eviden KMS 5.31.0](../interop/cosmian-kms-5.31.0.md)
 - [Utimaco ESKM 8.54.9](../interop/utimaco-eskm-8.54.9.md)
 - [PQCToday KMIP server 0.17.0](../interop/pqctoday-kmip-0.17.0.md)
 
@@ -1065,7 +1065,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [AWS: without a network](../performance/aws-codec.md)
   - [AWS: the instant server, same machine](../performance/aws-local.md)
   - [AWS: the instant server, over the network](../performance/aws-instant.md)
-  - [AWS: Cosmian KMS 5.30.0](../performance/aws-cosmian.md)
+  - [AWS: Eviden KMS 5.30.0](../performance/aws-cosmian.md)
   - [Laptop: without a network](../performance/laptop-without-network.md)
   - [Laptop: the instant server](../performance/laptop-instant-server.md)
 - [Security]()

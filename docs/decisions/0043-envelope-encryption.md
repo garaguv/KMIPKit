@@ -41,7 +41,7 @@ place and the rotation of the KMS key wrong in different ways.
 5. **The data key is wrapped by the KMS with *Encrypt*, AES-GCM**, the
    bound part of the fixed part as additional data, and an IV chosen here:
    Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse additional data
-   without one ("missing IV"), Cosmian KMS takes either. AES Key Wrap is
+   without one ("missing IV"), Eviden KMS (formerly Cosmian KMS) takes either. AES Key Wrap is
    not offered, since no server measured needs it; the method is a field,
    so it can come later as a setting. There is no unauthenticated mode.
 6. **Strict about keys.** The identifier in the data is not trusted: an

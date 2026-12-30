@@ -201,6 +201,11 @@ fn entries(page: &str) -> Result<String, String> {
         .and_then(|line| line.strip_prefix("# "))
         .and_then(|title| title.rsplit_once(' '))
         .ok_or("the first line is not `# <product> <version>`")?;
+    // A product that changed its name still gives the old one in its answer to Query.
+    let product = product
+        .split_once(" (formerly ")
+        .and_then(|(_, old)| old.strip_suffix(')'))
+        .unwrap_or(product);
     let mut found = Found::default();
     let symmetric: [(&str, &[Row]); 2] = [("KEY", &SYMMETRIC), ("SECRET", &[SECRET_DATA])];
     read(
@@ -332,6 +337,12 @@ mod tests {
         let entries = entries(&page).unwrap();
         assert_eq!(entries.matches("Measured {").count(), 1, "{entries}");
         assert!(entries.contains("kmip: &[Version::V2_1, Version::V3_0]"));
+    }
+
+    #[test]
+    fn a_product_with_a_new_name_is_known_by_the_old_one() {
+        let page = PAGE.replace("# Example KMS", "# New KMS (formerly Example KMS)");
+        assert_eq!(entries(&page), entries(PAGE));
     }
 
     #[test]

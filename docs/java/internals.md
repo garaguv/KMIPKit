@@ -157,7 +157,7 @@ Linux, macOS and Windows, with Java 22 and 25
 ([where it is tested](install.md#where-it-is-tested)), and builds and
 starts the [battery](../../verifications/java/README.md) on Linux. The
 battery, written with the binding, is the same as the Rust and C ones and
-gives the same report against Cosmian KMS 5.30.0
+gives the same report against Eviden KMS (formerly Cosmian KMS) 5.30.0
 ([interop.md](../interop.md)).
 
 ## How the documentation is checked

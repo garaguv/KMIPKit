@@ -49,7 +49,7 @@ settings:
       evidence: masks_are_written_by_name_unless_told (codec/tests.rs)
 ```
 
-The profile of Cosmian KMS,
+The profile of Eviden KMS (formerly Cosmian KMS),
 [`profiles/cosmian-kms/profile.yaml`](../../profiles/cosmian-kms/profile.yaml),
 is a complete one.
 

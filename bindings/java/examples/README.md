@@ -30,7 +30,7 @@ field has, and says when to use it.
 | [`BatchExample.java`](BatchExample.java) | Several requests in one message: a request that uses the object of the one before it, and a batch that goes on after a failure. |
 | [`EnvelopeExample.java`](EnvelopeExample.java) | Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](../../../docs/java/envelope.md)). |
 | [`ReencryptExample.java`](ReencryptExample.java) | Change the key under encrypted data in one batch, without the plaintext reaching the program: an ephemeral *Decrypt* with the old key and an *Encrypt* of its output with the new one. |
-| [`Profiles.java`](Profiles.java) | Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is, and which profile there is for it. |
+| [`Profiles.java`](Profiles.java) | Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Eviden KMS 5.30.0, formerly Cosmian KMS); one request with a setting of its own. Each server is asked which product it is, and which profile there is for it. |
 | [`Diagnostics.java`](Diagnostics.java) | Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_JAVA` set for `Kmip.enableLogging`). Written in the request form. |
 | [`ProbeExample.java`](ProbeExample.java) | Measure what a server needs beyond the standard from the program's own code ([the probe](../../../docs/java/probe.md)); nothing is left on the server, also after Ctrl-C. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables, and `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION` and `KMIP_PROBE_PRODUCT_VENDOR`, for a server that does not say what it is. The jar with `java -jar` is the same as a command. |
 | [`RequestHookExample.java`](RequestHookExample.java) | A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`ClientOptions.requestHook`, [the guide](../../../docs/java/request-hook.md)). |
@@ -85,7 +85,7 @@ Rust and C examples:
 | `KMIP_CERT`, `KMIP_KEY` | PEM files with the client certificate and its private key. | no client certificate |
 | `KMIP_TRACE` | Set to anything to print every message exchanged, without its secrets. | off |
 | `KMIP_CONNECTION` | `per-request`: a connection for each request, for a server that closes it after each answer; or `persistent`. | `persistent` |
-| `KMIP_PROFILE` | The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](../../../docs/java/connecting.md#a-servers-profile)): every example connects with it, and `Certificate.java` then sends the subject in Cosmian's own structure. For `Profiles.java`: the profile of the second server; the first has none. | none, standard KMIP (`Profiles.java`: `Cosmian KMS 5.30.0`) |
+| `KMIP_PROFILE` | The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](../../../docs/java/connecting.md#a-servers-profile)): every example connects with it, and `Certificate.java` then sends the subject in Eviden KMS's own structure. For `Profiles.java`: the profile of the second server; the first has none. | none, standard KMIP (`Profiles.java`: `Cosmian KMS 5.30.0`) |
 | `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` | For `Profiles.java`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON). | `KMIP_PORT`, TLS |
 | `KMIP_PROFILE_FILE` | For `Profiles.java`: a profile to load first, from its file ([loading a profile](../../../docs/java/connecting.md#loading-a-profile-from-a-file)), which `KMIP_PROFILE` can then name. | none |
 | `KMIP_WRAPPING_KEY`, `KMIP_TARGET_WRAPPING_KEY` | For `TransferExample.java`, which needs both: the identifier of the wrapping key on the first server and on the second. | none |
@@ -209,10 +209,10 @@ comparing what they print with what the guide shows. They run
 `ConfigSecret` too, and look for what each must say. The others need a real server: the table below is
 when they last ran against one.
 
-## Why `Certificate.java` needs `KMIP_PROFILE` on Cosmian KMS
+## Why `Certificate.java` needs `KMIP_PROFILE` on Eviden KMS
 
 Without a vendor the example sends the standard request: Certify with the
-subject in the Certificate Subject attribute of KMIP. Cosmian KMS 5.30.0
+subject in the Certificate Subject attribute of KMIP. Eviden KMS 5.30.0
 ignores that attribute and reads the subject only from a structure of its own
 (`CertificateAttributes`, tag 0x540001), so it refuses the request. Run on
 2026-12-08 without a vendor, it answered:
@@ -232,7 +232,7 @@ not carry out Create Key Pair or Certify
 
 | Date | Server | Result |
 |---|---|---|
-| 2026-12-08 | Cosmian KMS 5.30.0, TTLV over TLS, KMIP 2.1 | `Connect`, `KeyLifecycle`, `Encrypt`, `Sign`, `WrapExport`, `Certificate`, `PoolExample`, `AsyncPoolExample` and `Diagnostics` pass; `Certificate.java` run with `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE="Cosmian KMS 5.30.0"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of [`docs/interop/`](../../../docs/interop/README.md)). |
+| 2026-12-08 | Eviden KMS 5.30.0, TTLV over TLS, KMIP 2.1 | `Connect`, `KeyLifecycle`, `Encrypt`, `Sign`, `WrapExport`, `Certificate`, `PoolExample`, `AsyncPoolExample` and `Diagnostics` pass; `Certificate.java` run with `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE="Cosmian KMS 5.30.0"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of [`docs/interop/`](../../../docs/interop/README.md)). |
 | 2026-12-09 | The test server of this repository (`kmipkit-test-server`), TTLV over TLS, KMIP 2.1 | `Quickstart` and `BatchExample` pass, on every run of the tests. They were written after the run above and have not been run against a real server. |
-| 2026-12-09 | The test server of this repository: TTLV over TLS, and JSON over HTTPS with the profile of Cosmian KMS 5.30.0 | `Profiles` passes, on every run of the tests. It has not been run against a real Cosmian KMS. |
+| 2026-12-09 | The test server of this repository: TTLV over TLS, and JSON over HTTPS with the profile of Eviden KMS 5.30.0 | `Profiles` passes, on every run of the tests. It has not been run against a real Eviden KMS. |
 | 2026-12-09 | The binding's own client, sending *Put* and *Notify* | `ListenerExample` receives and answers both, on every run of the tests. No real server that pushes to clients has been tried. |

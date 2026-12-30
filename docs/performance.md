@@ -8,8 +8,8 @@ TLS and the network, or in the server. Everything here was measured with
 > **Measured on 2026-12-12 on two small machines of AWS** (us-east-1, one
 > availability zone): the client a `c7i-flex.large` and the server a
 > `m7i-flex.large`, 2 virtual processors each (Intel Xeon Platinum 8488C),
-> Ubuntu 24.04, KMIPKit 0.3.0 built in release, Cosmian KMS 5.30.0. Two runs gave the same
-> numbers within a few percent. With 2 processors on each side, the rows
+> Ubuntu 24.04, KMIPKit 0.3.0 built in release, Eviden KMS (formerly Cosmian KMS) 5.30.0. Two runs
+> gave the same numbers within a few percent. With 2 processors on each side, the rows
 > with many connections at once show the limit of the machines, not of the
 > library; [run it](#measuring-it-yourself) on bigger ones to see more.
 
@@ -22,7 +22,7 @@ of the server. To tell them apart, the same calls are measured three ways:
 |---|---|---|
 | **Without a network** | A server in the same process, which answers at once from a cache | The library alone: building the request, writing it, reading the response, checking it |
 | **An instant server** | `kmipkit-bench`'s own server, over TLS, on the other machine, which answers at once from a cache | The library, TLS and the network: everything but a key manager |
-| **A real KMS** | Cosmian KMS 5.30.0, in Docker on the other machine (SQLite) | What an application sees |
+| **A real KMS** | Eviden KMS 5.30.0, in Docker on the other machine (SQLite) | What an application sees |
 
 Each scenario warms up for a second, not counted, and is then measured for
 five. The times are of one call, from the moment the application makes it
@@ -34,13 +34,13 @@ percentile.
 | Measured on 2026-12-12 | Result |
 |---|---|
 | The library's own time for a *Get* of a key | **3.3 µs** |
-| *Get* from Cosmian KMS 5.30.0, one connection, one request after another | **3,300 per second**, p50 284 µs, p99 613 µs |
+| *Get* from Eviden KMS 5.30.0, one connection, one request after another | **3,300 per second**, p50 284 µs, p99 613 µs |
 | The same from the instant server: the library, TLS and the network | **7,750 per second**, p50 120 µs, p99 359 µs |
 | From the instant server, in batches of 100 | **207,000 *Get* per second** |
 | From the instant server, 64 connections at once | **91,000 *Get* per second** (the client's 2 processors are the limit) |
 | A new TLS connection for every request | 2.4 ms each, against 120 µs on an open one |
 
-**The library is about 1% of a call to Cosmian KMS** (3.3 of 284 µs). The
+**The library is about 1% of a call to Eviden KMS** (3.3 of 284 µs). The
 network and TLS take about 117 µs of it, and the server the rest.
 
 ## Where the time goes
@@ -66,17 +66,17 @@ network outweigh.
 
 ### The transport and the encoding
 
-| *Get*, one connection | Instant server, p50 | Cosmian KMS 5.30.0, p50 | Cosmian KMS 5.30.0, per second |
+| *Get*, one connection | Instant server, p50 | Eviden KMS 5.30.0, p50 | Eviden KMS 5.30.0, per second |
 |---|---:|---:|---:|
 | TTLV over TLS | 120 µs | 294 µs | 3,200 |
 | TTLV over HTTPS | 146 µs | 327 µs | 2,950 |
 | JSON over HTTPS | 150 µs | 397 µs | 2,440 |
-| XML over HTTPS | 148 µs | (Cosmian has no XML) | |
+| XML over HTTPS | 148 µs | (Eviden KMS has no XML) | |
 
 HTTPS adds its headers, about 25 µs over the network. On the client, JSON
 and XML cost about 20 µs more than TTLV for a *Get*: a text is longer and is
 parsed, and every name in it is looked up (the *Get* response is read in
-12 µs from JSON, against 0.6 µs from TTLV). Against Cosmian KMS, JSON adds
+12 µs from JSON, against 0.6 µs from TTLV). Against Eviden KMS, JSON adds
 70 µs, most of it the server's. Byte strings (keys, data) are written as
 hexadecimal: twice the size, and 64 KiB of data takes 0.1 to 0.3 ms to
 write, and as much to read.
@@ -86,13 +86,13 @@ write, and as much to read.
 ### Profiles
 
 A [profile](profiles.md) costs nothing that can be told from the noise: with
-the profile of Cosmian KMS 5.30.0 a *Get* takes the same time against the
-instant server, over every transport, and against Cosmian KMS within 5%,
+the profile of Eviden KMS 5.30.0 a *Get* takes the same time against the
+instant server, over every transport, and against Eviden KMS within 5%,
 either way.
 
 ### Connections
 
-| *Get*, TTLV over TLS | Instant server, p50 | Per second | Cosmian KMS 5.30.0, p50 | Per second |
+| *Get*, TTLV over TLS | Instant server, p50 | Per second | Eviden KMS 5.30.0, p50 | Per second |
 |---|---:|---:|---:|---:|
 | The connection kept open (the default) | 116 µs | 8,080 | 287 µs | 3,260 |
 | A new connection for each request (`Connection::PerRequest`) | 2.37 ms | 419 | 2.51 ms | 395 |
@@ -120,7 +120,7 @@ process, on a machine that was doing other work):
 
 ### Batches
 
-| *Get*, one connection | Instant server, time of the message | *Get* per second | Cosmian KMS 5.30.0, time of the message | *Get* per second |
+| *Get*, one connection | Instant server, time of the message | *Get* per second | Eviden KMS 5.30.0, time of the message | *Get* per second |
 |---|---:|---:|---:|---:|
 | 1 per message | 125 µs | 7,450 | 295 µs | 3,150 |
 | 10 per message | 151 µs | 61,300 | 1.06 ms | 8,880 |
@@ -130,12 +130,12 @@ A batch pays the round trip once. **When an application has many requests
 ready at once, a batch is the cheapest way to send them**: Batches in
 [Rust](rust/batches.md), [C](c/batches.md), [Java](java/batches.md),
 [C#](csharp/batches.md), [C++](cpp/batches.md), [Python](python/batches.md), [Go](go/batches.md) and [Node.js](node/batches.md). How much it gains then
-depends on the server: Cosmian KMS takes about 85 µs for each *Get* of a
+depends on the server: Eviden KMS takes about 85 µs for each *Get* of a
 batch, so beyond 10 its batches gain little.
 
 ### Concurrency
 
-| *Get*, TTLV over TLS | At once | Instant server, per second | p50 | p99 | Cosmian KMS 5.30.0, per second | p50 | p99 |
+| *Get*, TTLV over TLS | At once | Instant server, per second | p50 | p99 | Eviden KMS 5.30.0, per second | p50 | p99 |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Synchronous pool, threads | 1 | 7,850 | 118 µs | 363 µs | 3,160 | 297 µs | 638 µs |
 | | 4 | 27,400 | 147 µs | 259 µs | 6,510 | 597 µs | 1.09 ms |
@@ -148,7 +148,7 @@ batch, so beyond 10 its batches gain little.
 
 Each worker has a connection of its own. Against the instant server,
 throughput grows with the connections until the client's 2 processors are
-busy, at about 90,000 per second. Cosmian KMS, on its 2 processors, gives
+busy, at about 90,000 per second. Eviden KMS, on its 2 processors, gives
 about 6,600 per second from 4 connections on: past that, more connections
 only make each call wait longer. **The synchronous and the asynchronous pool
 do the same**, within a few percent.
@@ -215,7 +215,7 @@ on.
 
 [`crates/kmipkit-bench/cloud/run.sh`](../crates/kmipkit-bench/cloud/run.sh)
 does all of it on two machines of a cloud, from yours: it builds there,
-starts Cosmian KMS and then the instant server on one, on the same ports
+starts Eviden KMS and then the instant server on one, on the same ports
 (5696 and 9998, the only ones the client needs to reach), measures from
 the other, and brings the reports back.
 
@@ -226,6 +226,6 @@ the other, and brings the reports back.
 | [AWS: without a network](performance/aws-codec.md) | Nothing: the library alone, on the client machine |
 | [AWS: the instant server on the same machine](performance/aws-local.md) | The instant server, on the loopback interface of the client machine |
 | [AWS: the instant server on the other machine](performance/aws-instant.md) | The instant server, over the network |
-| [AWS: Cosmian KMS 5.30.0](performance/aws-cosmian.md) | Cosmian KMS, over the network |
+| [AWS: Eviden KMS 5.30.0](performance/aws-cosmian.md) | Eviden KMS, over the network |
 | [Laptop: without a network](performance/laptop-without-network.md) | Nothing: the library alone, on a laptop (WSL 2, 20 logical cores) |
 | [Laptop: the instant server](performance/laptop-instant-server.md) | The instant server, on the same laptop |

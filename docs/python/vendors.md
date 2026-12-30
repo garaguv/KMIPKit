@@ -12,8 +12,11 @@ language: [vendors.md](../vendors.md).
 
 `kmipkit.vendors` has a class per product the library has the tables of,
 generated from them (`vendors/` in the repository): today one,
-`Cosmian`, for Cosmian KMS (1 tag and 26 values in 7 enumerations, read
+`Cosmian`, for Eviden KMS (formerly Cosmian KMS) (1 tag and 26 values in 7 enumerations, read
 from its sources at version 5.30.0).
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
 
 | | |
 |---|---|
@@ -101,7 +104,7 @@ client.delete_attribute(key, tier)
 ```
 
 A list of attributes takes one with `add_vendor_attribute(name, value)`.
-The names of Cosmian KMS are constants, each a `VendorAttributeName`, a pair with its vendor
+The names of Eviden KMS are constants, each a `VendorAttributeName`, a pair with its vendor
 ([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is valid for a year:
 
 ```python
@@ -131,7 +134,7 @@ For a server that was given another vendor, write the pair:
 *Certify* takes the subject and issuer of the certificate as attributes of
 KMIP, one per field (*Certificate Subject CN* and the others, KMIP 2.1
 §4.6): what other servers read, and what
-`Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)` sends. Cosmian KMS
+`Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)` sends. Eviden KMS
 5.30.0 refuses them ("the subject name is not found in the attributes") and
 reads a structure of its own instead, its *Certificate Attributes* (tag
 `0x540001`) with all 24 fields. `Cosmian.CertificateAttributes` builds it:
@@ -166,8 +169,8 @@ print(len(attributes))
 ```
 
 [`certificate.py`](../../bindings/python/examples/certificate.py) sends it
-when `KMIP_PROFILE` names Cosmian KMS (`"Cosmian KMS 5.30.0"`). It is the library's adaptation to one server,
-recorded with the others in [interop.md](../interop.md); nothing sends it
+when `KMIP_PROFILE` names Eviden KMS (`"Cosmian KMS 5.30.0"`). It is the library's adaptation to
+one server, recorded with the others in [interop.md](../interop.md); nothing sends it
 unless the program does.
 
 ## Declaring the server's product
@@ -186,7 +189,7 @@ changes what a request means. It is what:
   in JSON and XML (the default, `ExtensionNames.HEXADECIMAL`, is the
   standard form);
 - with a `version`, refuses before sending what that version of the product
-  does not have (`InvalidRequest`). Cosmian's rows are all marked verified
+  does not have (`InvalidRequest`). Eviden KMS's rows are all marked verified
   at 5.30.0, which says nothing of older versions, so none is refused for
   being older.
 

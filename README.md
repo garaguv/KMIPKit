@@ -13,9 +13,9 @@ One library written in Rust, and the same library from **C**, **Java**, **C#**,
 > publishes its releases ([versions and releases](docs/releases.md)); 1.3.0 is the first of Node.js. Every
 > operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS
 > test cases are read and written: they cover 56 of the 64 a client sends
-> ([testing](docs/testing.md)); three real servers have been tested so far (Cosmian KMS
-> 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface
-> is settled: only a MAJOR version breaks a program, though
+> ([testing](docs/testing.md)); three real servers have been tested so far (Eviden KMS (formerly
+> Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The
+> interface is settled: only a MAJOR version breaks a program, though
 > [a MINOR may be stricter](docs/releases.md#where-a-minor-may-be-stricter); 1.5.0 is the one that went further
 > ([why](docs/decisions/0084-one-way-in-the-eight-languages.md), [what to change](docs/upgrading-to-1.5.0.md)).
 > [What exists and what does not](docs/evaluating/README.md) is written
@@ -36,7 +36,7 @@ One library written in Rust, and the same library from **C**, **Java**, **C#**,
 | Keys for TLS and certificates | From 1.3.0 on: a private key that never leaves the KMS, as the platform wants one: `crypto.Signer` in Go, a JCA provider in Java, `RSA` and `ECDsa` in C# (and, from 1.4.0 on, a type for Ed25519), `cryptography` in Python, and [how in every language](docs/platform-keys.md), with what does not work. |
 | Keys for a cloud | From 1.3.0 on: a key of the KMS wrapped by the KMS itself in the form that AWS KMS, Azure Key Vault and Google Cloud KMS import ([bring your own key](docs/byok.md)). The import itself has not been tried in any of them. |
 | Keys of tapes | From 1.6.0 on: the barcode and the key identifier of a tape as attributes of its key, as the *Tape Library Client* profile of KMIP asks ([the keys of tapes](docs/tape.md)). |
-| Another server | From 1.3.0 on: every key of a KMIP server moved to another, wrapped on the way, in a run that can be rehearsed and stopped, with a report and the table of new identifiers ([moving keys](docs/transfer.md)). Of the real servers, it has been run on Cosmian KMS and Utimaco ESKM. |
+| Another server | From 1.3.0 on: every key of a KMIP server moved to another, wrapped on the way, in a run that can be rehearsed and stopped, with a report and the table of new identifiers ([moving keys](docs/transfer.md)). Of the real servers, it has been run on Eviden KMS and Utimaco ESKM. |
 | Certificates | From 1.3.0 on (1.2.0 of crypto-agility for Rust, C and Go): which of those in the KMS end soon, with an exit status for a monitor, and their renewal for the same key or a new one, the old one kept ([certificates](docs/certificates.md)). |
 | When it fails | Every error says whether the server refused (`KMIP server: ...`) or the library had no answer to act on (`KMIPKit: ...`), its kind and, when the library can tell, a hint of what to check. Requests can be validated and previewed before they are sent; traces show every message without its secrets; the library's logs, off by default, show what it does ([diagnostics](docs/diagnostics.md)). |
 | Servers that are not strict | The default is what KMIP says. What a particular server needs beyond that is a setting, off unless asked for, of the connection or of one call; a server's **profile** (`profiles::cosmian_kms("5.30.0")`) sets those one product at one version needs; `client.detect_profile()` asks the server which profile it needs, without applying it, and a profile for a server the library does not have can be loaded from a file ([profiles](docs/profiles.md), [the format](docs/profiles/format.md)). Each vendor's additions are tables of their own. |
@@ -231,7 +231,7 @@ From there:
 | Have never used KMIP | [What KMIP is](docs/kmip.md) and the [glossary](docs/glossary.md) |
 | Have to approve it as a dependency (security, legal, architecture, risk) | [docs/evaluating/](docs/evaluating/README.md): each question answered in a few lines, with the evidence |
 | Want to know what has passed against a real server, check by check, in your language | [The table of the verifications](docs/verification-table.md) |
-| Want to know what a server really does | [`verifications/`](verifications/README.md): some 620 checks against any KMIP server, written as a report. [The one of Cosmian KMS 5.31.0](docs/interop/cosmian-kms-5.31.0.md) |
+| Want to know what a server really does | [`verifications/`](verifications/README.md): some 620 checks against any KMIP server, written as a report. [The one of Eviden KMS 5.31.0](docs/interop/cosmian-kms-5.31.0.md) |
 | Use it in Spring Boot or ASP.NET Core | [The starter](docs/java/spring-boot.md): `kmipkit.*` in `application.yml`, a pool, health; [`KmipKit.AspNetCore`](docs/csharp/aspnetcore.md): `AddKmipKit`, health, the Data Protection key ring sealed with a KMS key |
 | Manage the keys of a KMS as infrastructure | [Terraform](docs/terraform.md): the provider `kmipkit/kmip`, for Terraform and OpenTofu, on any KMIP server |
 | Give pods keys and secrets of a KMS, or declare its keys in a cluster | [Kubernetes](docs/kubernetes.md): an operator, and a provider for the Secrets Store CSI Driver |

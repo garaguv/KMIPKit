@@ -108,7 +108,7 @@ console.log(await decryptRow(8, stored)); // undefined
 ```
 
 KMIP does not say which *Result Reason* a wrong tag gets, of those it gives
-*Decrypt* (*Cryptographic Failure* is one, and the one Cosmian KMS 5.30.0
+*Decrypt* (*Cryptographic Failure* is one, and the one Eviden KMS 5.30.0, formerly Cosmian KMS,
 gives for other additional data). See which one your server gives before
 relying on it: with another, `decryptRow` throws. Whatever the reason, an
 error means that there is no data: never use a part of it.

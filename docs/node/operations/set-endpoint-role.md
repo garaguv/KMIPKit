@@ -105,7 +105,7 @@ rejects with `ConfigurationError`.
 
 - **The connection has to stay open**: with one connection for each request there is nobody to ask.
 - **Nothing else can be sent meanwhile**: until the roles are exchanged back, this end only answers.
-- **Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 does; Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 refuse it.
+- **Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 does; Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 refuse it.
 
 ## Related
 

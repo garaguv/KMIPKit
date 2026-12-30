@@ -87,7 +87,7 @@ func checkServer(ctx context.Context, client *kmipkit.Client) error {
 }
 ```
 
-A server may say nothing of its profiles (Cosmian KMS 5.30.0 does not):
+A server may say nothing of its profiles (Eviden KMS 5.30.0, formerly Cosmian KMS, does not):
 treat a missing profile as a warning if the program can work without it.
 
 <!-- generated: reference -->

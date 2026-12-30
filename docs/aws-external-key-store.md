@@ -41,10 +41,10 @@ If you want AWS to have a copy of a key that you made, and to depend on nobody a
 
 > **What was tried.** The proxy with AWS's
 > [test client](https://github.com/aws-samples/aws-kms-xksproxy-test-client/tree/5982a4b0fb78536496c13088d7da43e1f09442a5):
-> its 49 tests pass with the test server of this repository, with Cosmian KMS 5.31.0 and with the
-> PQCToday laboratory server (KMIP 3.0). **It was not tried with AWS itself**: the project has no
-> account there. AWS calls its proxy a sample. Whoever runs it answers for it: read it, keep
-> its dependencies up to date, and watch it.
+> its 49 tests pass with the test server of this repository, with Eviden KMS (formerly Cosmian
+> KMS) 5.31.0 and with the PQCToday laboratory server (KMIP 3.0). **It was not tried with AWS
+> itself**: the project has no account there. AWS calls its proxy a sample. Whoever runs it answers
+> for it: read it, keep its dependencies up to date, and watch it.
 
 ## What AWS takes
 

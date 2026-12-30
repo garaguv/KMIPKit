@@ -29,11 +29,11 @@ Destroyed Compromised (the state model, §4.57), so an Active key is taken
 out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with
 every server. The library does not
 check the state; the server does. A server may not enforce the rule;
-Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the
+Eviden KMS (formerly Cosmian KMS) 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the
 [verification](../interop/README.md)). KMIP does not say that *Re-key*
 changes the state of the old key: some servers leave it Deactivated after
-the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without
-revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still
+the Re-key (Eviden KMS 5.30.0 does), and it can then be destroyed without
+revoking it. Eviden KMS 5.30.0 also refuses to revoke a key that is still
 Pre-Active, unless the reason is a compromise. `client.retire(key_id,
 reason.to_item())` does the right thing in every state (below).
 
@@ -42,7 +42,7 @@ reason (§6.1.51). To end the use of a key that is not compromised there is
 *Deactivate* (`client.deactivate(...)`), which 2.0 and 2.1 do not have. `client.retire(...)`
 sends the one that is due in the version of the connection.
 
-Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key
+Eviden KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key
 after every Re-key: *Permission Denied*, `DENIED`. It is the server's
 policy, not the client's identity, and the error's hint says both;
 `client.export(unique_identifier=key_id)` gives the key
@@ -425,13 +425,13 @@ der = value.get_bytes() if value is not None else None   # the certificate, in D
 ```
 
 The request names no authority, and KMIP leaves to the server which one
-signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
+signs then. Eviden KMS 5.30.0 signs with the private key of the same pair
 (self-signed), which is why that key was made with *Certificate Sign*. A
 certificate request made elsewhere is given as
 `certificate_request_type` and `certificate_request_value` instead of the
-public key. Servers differ in how they read the subject: Cosmian KMS 5.30.0
+public key. Servers differ in how they read the subject: Eviden KMS 5.30.0
 refuses the attributes of KMIP for it and reads a structure of its own,
 `Cosmian.CertificateAttributes` of `kmipkit.vendors`
 ([vendors](vendors.md#cosmian-kms-the-subject-of-a-certificate)), which
 [`certificate.py`](../../bindings/python/examples/certificate.py) sends
-when `KMIP_PROFILE` names Cosmian KMS (`"Cosmian KMS 5.30.0"`).
+when `KMIP_PROFILE` names Eviden KMS (`"Cosmian KMS 5.30.0"`).

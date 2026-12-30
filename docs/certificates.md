@@ -119,7 +119,7 @@ Three ways, and what you give says which:
 For a new key, make the pair first (*Create Key Pair*, or
 [by recipe](agility.md#keys-by-name-rotation-and-the-inventory)) and give its public
 key. The renewal does not call *Re-key Key Pair* itself: that moves the names of
-the pair, and on some servers deactivates the old key (Cosmian KMS 5.30.0
+the pair, and on some servers deactivates the old key (Eviden KMS 5.30.0, formerly Cosmian KMS,
 does), before there is a certificate for the new one.
 
 KMIP has no attribute to ask for *Subject Alternative Names* with: the one that
@@ -232,11 +232,11 @@ off until its administrator turns it on. What the reports of [`docs/interop/`](i
 
 | Server | The list | *Re-certify* | *Certify* for a new public key |
 |---|---|---|---|
-| Cosmian KMS 5.30.0 | Yes | Yes, of one that is Active or Deactivated, and it deactivates the old certificate at once: install the new one now, as the problem `ReplacedNotActive` says ([D32](interop/cosmian-kms-5.31.0.md#d32-re-certify-deactivates-the-old-certificate)) | Only with the subject in [a structure of its own](vendors.md) (D13), which you give in the attributes. A PKCS#10 request needs among them a link to the private key of the issuer. |
+| Eviden KMS 5.30.0 | Yes | Yes, of one that is Active or Deactivated, and it deactivates the old certificate at once: install the new one now, as the problem `ReplacedNotActive` says ([D32](interop/cosmian-kms-5.31.0.md#d32-re-certify-deactivates-the-old-certificate)) | Only with the subject in [a structure of its own](vendors.md) (D13), which you give in the attributes. A PKCS#10 request needs among them a link to the private key of the issuer. |
 | Utimaco ESKM 8.54.9 | Yes | Only with the PKCS#10 request again (`--request`), for the same key or another, and with its local authority turned on. Without it: *General Failure*, `StoreCA not enabled` | No: it takes only a PKCS#10 request |
 | PQCToday 0.17.0 | It gives a certificate inside a structure of another type: every one is not known | No | No |
 
-The list and the three ways to renew were run on Cosmian KMS and on Utimaco ESKM on
+The list and the three ways to renew were run on Eviden KMS and on Utimaco ESKM on
 2026-12-23. The row of PQCToday comes from its report. The rows `Certificates:` of
 [`verifications/`](../verifications/README.md#certificates) try them on yours, and
 `kmipkit info` says whether a server has *Re-certify* and *Certify* among its

@@ -313,7 +313,7 @@ module is loaded and may log in. From 1.5.0 on.
 
 By default the messages are TTLV, straight over TLS. A server may offer
 KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as
-over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):
+over TLS; a server may have another for HTTPS (Eviden KMS, formerly Cosmian KMS: 9998):
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -348,6 +348,9 @@ not follow it, a setting of `Options` chooses
 ([settings](settings.md#server-compatibility)). What a
 server the library knows needs is its **profile**: a product at a version,
 `Profile.find("Cosmian KMS", "5.30.0")`, given as `Options.profile`.
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
 
 A program that talks to several servers gives each client its own
 options, and the code that uses them is the same; it never asks which
@@ -386,7 +389,7 @@ with a profile comes before what the profile says for it;
 `call=Call(mask_names=MaskNames.BY_NAME)` changes one request only.
 
 The whole program, `examples/profiles.py`: two servers, one as KMIP says
-and one with the profile of Cosmian KMS 5.30.0, the same code for both, and
+and one with the profile of Eviden KMS 5.30.0, the same code for both, and
 one request with a setting of its own. It is the same program in every
 language ([profiles.md](../profiles.md#in-each-language)), and runs against
 the test server of the repository, its HTTPS port as the second server
@@ -501,7 +504,7 @@ Cosmian KMS 5.30.0:
 ```
 
 That is what the test server says (`kmipkit-test-server`), which does not
-say which product it is. Cosmian KMS 5.30.0 says it, and the line is
+say which product it is. Eviden KMS 5.30.0 says it, and the line is
 `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0`
 ([detecting a server's profile](#detecting-a-servers-profile)).
 
