@@ -32,7 +32,7 @@ reading; nothing is a plan.
   ([how](../testing.md#every-operation-with-every-field)), and the 609 OASIS
   test cases are read and written in Rust. Real servers do not have them all,
   and were tried with fewer. Young in every other way. Version 1.6.1 (the
-  first stable release was 1.0.0); history since 2026-12-07, three real
+  first stable release was 1.0.0); history since 2026-12-07, five
   servers tested ([interop](../interop/README.md)). The interface is settled:
   from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be
   stricter](../releases.md#where-a-minor-may-be-stricter)

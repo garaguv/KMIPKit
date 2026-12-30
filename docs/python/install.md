@@ -167,7 +167,7 @@ A package and a library work together when they have the same ABI and the
 library is the release the package was generated against, or a newer one
 ([releases](../releases.md#the-abi-of-the-c-library)). The versions of the
 two are their own and need not be equal. A wheel of a release carries such
-a library; for the sdist, `kmipkit_c` 1.6.0 (the C release `c-v1.6.1`, ABI
+a library; for the sdist, `kmipkit_c` 1.6.1 (the C release `c-v1.6.1`, ABI
 2) fits the package 1.6.1. From a clone, building both from the same
 checkout is the simple way to have that. The check cannot see a
 library that claims the package's ABI and lays out a structure otherwise

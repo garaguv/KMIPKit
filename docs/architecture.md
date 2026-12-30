@@ -412,7 +412,7 @@ client.encrypt(&key, data).send()
 7. The remaining operations, by group. *(done)*
 8. HTTPS, and JSON and XML on both transports. *(done)*
 9. Server-to-client operations. *(done)*
-10. Interoperability testing against real servers. *(done for three
+10. Interoperability testing against real servers. *(done for five
     servers, see [interop.md](interop.md); `verifications/` verifies any
     other server)*
 11. The C ABI, generated from the Rust source. *(done)*
