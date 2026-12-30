@@ -954,10 +954,8 @@ msgid "[Cases of your own, without code](1)"
 msgstr "[Свои тесты без кода](1)"
 
 #: docs/website/SUMMARY.md
-#, fuzzy
-#| msgid "[Cosmian KMS in a container](1)"
 msgid "[Eviden KMS in a container](1)"
-msgstr "[Cosmian KMS в контейнере](1)"
+msgstr "[Eviden KMS в контейнере](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The PQCToday KMIP server](1)"
@@ -965,7 +963,7 @@ msgstr "[KMIP-сервер PQCToday](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The server of PyKMIP](1)"
-msgstr ""
+msgstr "[Сервер PyKMIP](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[A key pair of ML-DSA-65 and one of ML-KEM-768](1)"
@@ -984,10 +982,8 @@ msgid "[What has passed against a real server](1)"
 msgstr "[Что проверено на реальном сервере](1)"
 
 #: docs/website/SUMMARY.md
-#, fuzzy
-#| msgid "[Cosmian KMS 5.31.0](1)"
 msgid "[Eviden KMS 5.31.0](1)"
-msgstr "[Cosmian KMS 5.31.0](1)"
+msgstr "[Eviden KMS 5.31.0](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Utimaco ESKM 8.54.9](1)"
@@ -999,11 +995,11 @@ msgstr "[KMIP-сервер PQCToday 0.17.0](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[PyKMIP 0.11.0](1)"
-msgstr ""
+msgstr "[PyKMIP 0.11.0](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[keytend-kmip-server 0.10.0-rc.1](1)"
-msgstr ""
+msgstr "[keytend-kmip-server 0.10.0-rc.1](1)"
 
 #: docs/website/SUMMARY.md
 msgid "Others"
@@ -1042,10 +1038,8 @@ msgid "[AWS: the instant server, over the network](1)"
 msgstr "[AWS: мгновенный сервер, по сети](1)"
 
 #: docs/website/SUMMARY.md
-#, fuzzy
-#| msgid "[AWS: Cosmian KMS 5.30.0](1)"
 msgid "[AWS: Eviden KMS 5.30.0](1)"
-msgstr "[AWS: Cosmian KMS 5.30.0](1)"
+msgstr "[AWS: Eviden KMS 5.30.0](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Laptop: without a network](1)"
@@ -2460,10 +2454,8 @@ msgid "Change the key under encrypted data in one batch, without the plaintext r
 msgstr "Меняет ключ, которым зашифрованы данные, одним батчем, так, чтобы открытый текст не попал в программу: временный (*Ephemeral*) *Decrypt* старым ключом и *Encrypt* его результата новым."
 
 #: crates/kmipkit/examples/README.md
-#, fuzzy
-#| msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own."
 msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Eviden KMS 5.30.0, formerly Cosmian KMS); one request with a setting of its own."
-msgstr "Два сервера, которым нужно разное, с одним и тем же кодом: один работает так, как сказано в KMIP, другой — со своим профилем сервера (Cosmian KMS 5.30.0); у одного запроса своя настройка."
+msgstr "Два сервера, которым нужно разное, с одним и тем же кодом: один работает так, как сказано в KMIP, другой — со своим профилем сервера (Eviden KMS 5.30.0, ранее Cosmian KMS); у одного запроса своя настройка."
 
 #: crates/kmipkit/examples/README.md
 msgid "Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](1)). It needs a KMIP 3.0 server; from 1.2.0 on"
@@ -2590,10 +2582,8 @@ msgid "Result"
 msgstr "Результат"
 
 #: crates/kmipkit/examples/README.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0, TTLV over TLS, KMIP 2.1"
 msgid "Eviden KMS 5.30.0, TTLV over TLS, KMIP 2.1"
-msgstr "Cosmian KMS 5.30.0, TTLV поверх TLS, KMIP 2.1"
+msgstr "Eviden KMS 5.30.0, TTLV поверх TLS, KMIP 2.1"
 
 #: crates/kmipkit/examples/README.md
 msgid "The test server of this repository (`kmipkit-test-server`), TTLV over TLS, KMIP 2.1"
@@ -2764,10 +2754,8 @@ msgid "HTTPS, JSON and XML"
 msgstr "HTTPS, JSON и XML"
 
 #: docs/rust/connecting.md
-#, fuzzy
-#| msgid "The library sends any of the three encodings either way. Which combinations a server takes is the server's to say: Cosmian KMS 5.30.0, for one, takes TTLV over both and JSON over HTTPS only ([interop.md](1)). A combination the server does not offer shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
 msgid "The library sends any of the three encodings either way. Which combinations a server takes is the server's to say: Eviden KMS 5.30.0, for one, takes TTLV over both and JSON over HTTPS only ([interop.md](1)). A combination the server does not offer shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
-msgstr "Библиотека отправляет любую из трёх кодировок любым из двух способов. Какие сочетания принимает сервер, решает он сам: например, Cosmian KMS 5.30.0 принимает TTLV обоими способами, а JSON только по HTTPS ([interop.md](1)). Сочетание, которого сервер не предлагает, проявляется как закрытое соединение, статус HTTP или тайм-аут ([устранение неполадок](2))."
+msgstr "Библиотека отправляет любую из трёх кодировок любым из двух способов. Какие сочетания принимает сервер, решает он сам: например, Eviden KMS 5.30.0 принимает TTLV обоими способами, а JSON только по HTTPS ([interop.md](1)). Сочетание, которого сервер не предлагает, проявляется как закрытое соединение, статус HTTP или тайм-аут ([устранение неполадок](2))."
 
 #: docs/rust/connecting.md
 msgid "A server's profile"
@@ -2775,17 +2763,15 @@ msgstr "Профиль сервера"
 
 #: docs/rust/connecting.md
 msgid "Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its vendor names keep it."
-msgstr ""
+msgstr "Eviden KMS по-прежнему называет себя старым именем, `Cosmian KMS`, и это имя сохраняют его профиль и его имена производителя."
 
 #: docs/rust/connecting.md
 msgid "The profiles of keytend-kmip-server 0.10.0 and PyKMIP 0.11.0, from 1.6.1 on, set nothing: those servers were measured and need nothing beyond KMIP. A connection with one is the same as without it."
-msgstr ""
+msgstr "Профили keytend-kmip-server 0.10.0 и PyKMIP 0.11.0, начиная с 1.6.1, ничего не задают: эти серверы проверены, и сверх KMIP им ничего не нужно. Соединение с таким профилем — такое же, как без него."
 
 #: docs/rust/connecting.md
-#, fuzzy
-#| msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Cosmian KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([detecting a server's profile](1))."
 msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Eviden KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([detecting the profile of a server](1))."
-msgstr "Так отвечает тестовый сервер (`kmipkit-test-server`), который не сообщает, что он за продукт. Cosmian KMS 5.30.0 это сообщает, и строка будет `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([определение профиля сервера](1))."
+msgstr "Так отвечает тестовый сервер (`kmipkit-test-server`), который не сообщает, что он за продукт. Eviden KMS 5.30.0 это сообщает, и строка будет `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([определение профиля сервера](1))."
 
 #: docs/rust/connecting.md
 msgid "User names, passwords and other credentials"
@@ -3432,10 +3418,8 @@ msgid "Keeping an output on the server (Ephemeral)"
 msgstr "Как оставить результат на сервере (Ephemeral)"
 
 #: docs/rust/batches.md
-#, fuzzy
-#| msgid "**Whether a server does it** is its own matter: one that ignores *Ephemeral* returns the plaintext anyway, one that does not keep outputs may refuse the *Encrypt*, and one may encrypt something else, as Cosmian KMS 5.30.0 does ([D27](1)). Try it once against each server with a test key before relying on it. The [verification of a server](2) measures all three, in its table *Crypto-agility*."
 msgid "**Whether a server does it** is its own matter: one that ignores *Ephemeral* returns the plaintext anyway, one that does not keep outputs may refuse the *Encrypt*, and one may encrypt something else, as Eviden KMS 5.30.0 does ([D27](1)). Try it once against each server with a test key before relying on it. The [verification of a server](2) measures all three, in its table *Crypto-agility*."
-msgstr "**Поддерживает ли это сервер**, зависит от него: тот, что игнорирует *Ephemeral*, всё равно возвращает открытый текст; тот, что не хранит результаты, может отклонить *Encrypt*; а ещё сервер может зашифровать что-то другое, как это делает Cosmian KMS 5.30.0 ([D27](1)). Прежде чем на это полагаться, попробуйте один раз на каждом сервере с тестовым ключом. [Верификация сервера](2) измеряет все три случая, в своей таблице *Crypto-agility*."
+msgstr "**Поддерживает ли это сервер**, зависит от него: тот, что игнорирует *Ephemeral*, всё равно возвращает открытый текст; тот, что не хранит результаты, может отклонить *Encrypt*; а ещё сервер может зашифровать что-то другое, как это делает Eviden KMS 5.30.0 ([D27](1)). Прежде чем на это полагаться, попробуйте один раз на каждом сервере с тестовым ключом. [Верификация сервера](2) измеряет все три случая, в своей таблице *Crypto-agility*."
 
 #: docs/rust/batches.md
 msgid "Requests that do not depend on one another"
@@ -4246,10 +4230,8 @@ msgid "Upgrading from one version to another"
 msgstr "Обновление с одной версии на другую"
 
 #: docs/rust/stability.md
-#, fuzzy
-#| msgid "Run the program against your server before trusting it. The library is tested against three real servers ([what was tested](1)); yours may be another."
 msgid "Run the program against your server before trusting it. The library is tested against five servers ([what was tested](1)); yours may be another."
-msgstr "Прежде чем доверять программе, запустите её на своём сервере. Библиотека протестирована на трёх реальных серверах ([что проверено](1)); ваш может быть другим."
+msgstr "Прежде чем доверять программе, запустите её на своём сервере. Библиотека протестирована на пяти серверах ([что проверено](1)); ваш может быть другим."
 
 #: docs/rust/stability.md
 msgid "Known gaps"
@@ -4868,10 +4850,8 @@ msgid "The *Decrypt* takes back the IV and the tag that the first *Encrypt* retu
 msgstr "*Decrypt* получает обратно IV и тег, которые вернул первый *Encrypt* (в AES-GCM есть и то, и другое), а новый шифртекст хранится со своими: без них не открыть ни тот, ни другой. `gcm` — это *Cryptographic Parameters* для всех трёх: режим, *IV Length* и *Tag Length*, которые нужны для GCM, и *Random IV*, чтобы IV создавал сервер."
 
 #: docs/c/batches.md
-#, fuzzy
-#| msgid "**Whether a server does it** is its own matter: one that ignores *Ephemeral* returns the plaintext anyway, one that does not keep outputs may refuse the *Encrypt*, and one may encrypt something else, as Cosmian KMS 5.30.0 does ([D27](1)). Try it once against each server with a test key before relying on it. The [verification of a server](2) measures all three, in its table *Crypto-agility*."
 msgid "**Whether a server does it** is its own matter: one that ignores *Ephemeral* returns the plaintext anyway, one that does not keep outputs may refuse the *Encrypt*, and one may encrypt something else, as Eviden KMS (formerly Cosmian KMS) 5.30.0 does ([D27](1)). Try it once against each server with a test key before relying on it. The [verification of a server](2) measures all three, in its table *Crypto-agility*."
-msgstr "**Поддерживает ли это сервер**, зависит от него: тот, что игнорирует *Ephemeral*, всё равно возвращает открытый текст; тот, что не хранит результаты, может отклонить *Encrypt*; а ещё сервер может зашифровать что-то другое, как это делает Cosmian KMS 5.30.0 ([D27](1)). Прежде чем на это полагаться, попробуйте один раз на каждом сервере с тестовым ключом. [Верификация сервера](2) измеряет все три случая, в своей таблице *Crypto-agility*."
+msgstr "**Поддерживает ли это сервер**, зависит от него: тот, что игнорирует *Ephemeral*, всё равно возвращает открытый текст; тот, что не хранит результаты, может отклонить *Encrypt*; а ещё сервер может зашифровать что-то другое, как это делает Eviden KMS (ранее Cosmian KMS) 5.30.0 ([D27](1)). Прежде чем на это полагаться, попробуйте один раз на каждом сервере с тестовым ключом. [Верификация сервера](2) измеряет все три случая, в своей таблице *Crypto-agility*."
 
 #: docs/c/pools.md
 msgid "A request"
@@ -5554,16 +5534,12 @@ msgid "The server's certificate is not checked again in the shorter one, so a se
 msgstr "В укороченном рукопожатии сертификат сервера заново не проверяется, поэтому сессия предлагается не дольше пяти минут, только с точно такими же параметрами и никогда — с `crlFile`: [что хранится и как долго](1). С `disableTlsSessionReuse` полное рукопожатие выполняется для каждого соединения:"
 
 #: docs/java/connecting.md
-#, fuzzy
-#| msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line on the builder, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
 msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Eviden KMS (formerly Cosmian KMS) has HTTPS on 9998, as here:"
-msgstr "Сервер может принимать сообщения запросами HTTPS, а также в JSON или XML вместо TTLV. Каждое — это одна строка в построителе, и больше ничего в программе не меняется. Порт, если он не указан, — 5696, как и поверх TLS; у Cosmian KMS HTTPS на 9998, как здесь:"
+msgstr "Сервер может принимать сообщения запросами HTTPS, а также в JSON или XML вместо TTLV. Каждое — это одна строка, и больше ничего в программе не меняется. Порт, если он не указан, — 5696, как и поверх TLS; у Eviden KMS (ранее Cosmian KMS) HTTPS на 9998, как здесь:"
 
 #: docs/java/connecting.md
-#, fuzzy
-#| msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Cosmian KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([detecting a server's profile](1))."
 msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Eviden KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([detecting a server's profile](1))."
-msgstr "Так отвечает тестовый сервер (`kmipkit-test-server`), который не сообщает, что он за продукт. Cosmian KMS 5.30.0 это сообщает, и строка будет `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([определение профиля сервера](1))."
+msgstr "Так отвечает тестовый сервер (`kmipkit-test-server`), который не сообщает, что он за продукт. Eviden KMS 5.30.0 это сообщает, и строка будет `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([определение профиля сервера](1))."
 
 #: docs/java/connecting.md
 msgid "Detecting a server's profile"
@@ -6694,10 +6670,8 @@ msgid "The smallest application"
 msgstr "Самое маленькое приложение"
 
 #: docs/java/spring-boot.md
-#, fuzzy
-#| msgid "5696, also over HTTPS, which Cosmian KMS has on 9998"
 msgid "5696, also over HTTPS, which Eviden KMS (formerly Cosmian KMS) has on 9998"
-msgstr "5696, в том числе для HTTPS, который у Cosmian KMS находится на 9998"
+msgstr "5696, в том числе для HTTPS, который у Eviden KMS (ранее Cosmian KMS) находится на 9998"
 
 #: docs/java/spring-boot.md
 msgid "Its port."
@@ -7352,10 +7326,8 @@ msgid "A setting of the program that comes from the KMS: a password read by its 
 msgstr "Настройка программы, которая приходит из KMS: пароль, который читается по имени при запуске программы; без него программа не запускается ([руководство](1)). Начиная с 1.3.0."
 
 #: bindings/python/examples/README.md
-#, fuzzy
-#| msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints."
 msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Eviden KMS 5.30.0, formerly Cosmian KMS); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints."
-msgstr "Два сервера, которым нужно разное, с одним и тем же кодом: один работает так, как сказано в KMIP, другой — со своим профилем сервера (Cosmian KMS 5.30.0); у одного запроса своя настройка. У каждого сервера спрашивают, что он за продукт и какой профиль для него есть; программа это только выводит."
+msgstr "Два сервера, которым нужно разное, с одним и тем же кодом: один работает так, как сказано в KMIP, другой — со своим профилем сервера (Eviden KMS 5.30.0, ранее Cosmian KMS); у одного запроса своя настройка. У каждого сервера спрашивают, что он за продукт и какой профиль для него есть; программа это только выводит."
 
 #: bindings/python/README.md
 msgid "[The examples](1): one complete program per task."
@@ -8271,7 +8243,7 @@ msgstr "Что делает программа"
 
 #: docs/byok.md
 msgid "Eviden KMS 5.30.0"
-msgstr ""
+msgstr "Eviden KMS 5.30.0"
 
 #: docs/byok.md
 msgid "Utimaco ESKM 8.54.9"

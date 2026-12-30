@@ -135,6 +135,7 @@
 | file | файл |
 | fingerprint (of a value) | отпечаток |
 | flag | флаг |
+| formerly: Eviden KMS (formerly Cosmian KMS) 5.30.0; Eviden KMS 5.30.0, formerly Cosmian KMS | ранее: Eviden KMS (ранее Cosmian KMS) 5.30.0; Eviden KMS 5.30.0, ранее Cosmian KMS |
 | front end (of an HSM) | сервис перед HSM |
 | gap, known gap | пробел, известный пробел |
 | guide | руководство |
@@ -218,6 +219,7 @@
 | seal, open (an envelope) | запечатать, открыть |
 | secret | секрет |
 | server | сервер |
+| server for tests; test server (`kmipkit-test-server`) | сервер для тестов; тестовый сервер |
 | setting | настройка |
 | shared secret | общий секрет |
 | shortcut | краткий вызов |
