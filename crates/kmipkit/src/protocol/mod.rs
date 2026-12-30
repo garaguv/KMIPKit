@@ -32,6 +32,7 @@
 mod layout;
 
 pub mod attributes;
+pub mod contract;
 pub mod credential;
 pub(crate) mod fields;
 mod identifier;

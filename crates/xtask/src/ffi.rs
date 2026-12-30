@@ -191,6 +191,7 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
     let types = load_types(root)?;
     let attributes = attributes::load(root)?;
     every_structure_has_a_type(&operations)?;
+    verify_protocol_catalog(root, &operations, &types, &attributes)?;
     let files = [
         (
             RUST_OUT,
@@ -407,6 +408,139 @@ pub(crate) fn load_types(root: &Path) -> Result<Vec<Type>, String> {
 /// What a payload has as an item and is not a structure of KMIP: one value
 /// in one of several forms, which `kmip_item_*` reads.
 const VALUES: [&str; 3] = ["AttributeReference", "AdjustmentValue", "LeaseTime"];
+
+/// Semantic native type of an operation payload field, shared across all
+/// binding generators (`java`, `csharp`, `cpp`, `go`, `python`, `node`, C).
+#[allow(dead_code)]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum NativeFieldType<'a> {
+    /// One of the 76 compound structures in [`TYPES`].
+    Structure(&'a str),
+    /// A list of one of the 76 compound structures in [`TYPES`].
+    StructureList(&'a str),
+    /// Any managed object (`ManagedObject`), or the credential subset in
+    /// `CreateCredential`.
+    ManagedObject,
+    /// A single typed attribute (`NewAttribute` / `CurrentAttribute`).
+    Attribute,
+    /// A list of typed attributes (`Attributes`).
+    Attributes,
+    /// A standard or vendor `AttributeReference`.
+    AttributeReference,
+    /// A repeated list of `AttributeReference`.
+    AttributeReferenceList,
+    /// `AdjustmentValue` (Integer, LongInteger, BigInteger, Interval, DateTime, DateTimeExtended).
+    AdjustmentValue,
+    /// `LeaseTime` (Interval or DateTime).
+    LeaseTime,
+    /// Cryptographic `Data` (bytes, batch output ref, or relative index).
+    Data,
+    /// `ProtectionStorageMasks` list of bitmasks.
+    StorageMasks,
+    /// Primitive, identifier, bytes, enumeration, or bitmask field.
+    Primitive,
+}
+
+impl Field {
+    /// Classifies this operation payload field into its semantic native type
+    /// so every binding generator exposes typed APIs instead of raw `Item`.
+    #[allow(dead_code)]
+    pub(crate) fn native_type(&self) -> NativeFieldType<'_> {
+        let many = self.rust_type.starts_with("Vec<")
+            || self.rust_type.starts_with("Option<Vec<");
+        let inner = element(element(&self.rust_type));
+        match inner {
+            "ManagedObject" => NativeFieldType::ManagedObject,
+            "Attribute" if many => NativeFieldType::Attributes,
+            "Attribute" => NativeFieldType::Attribute,
+            "AttributeReference" if many => NativeFieldType::AttributeReferenceList,
+            "AttributeReference" => NativeFieldType::AttributeReference,
+            "AdjustmentValue" => NativeFieldType::AdjustmentValue,
+            "LeaseTime" => NativeFieldType::LeaseTime,
+            "Data" => NativeFieldType::Data,
+            "ProtectionStorageMask" if many => NativeFieldType::StorageMasks,
+            name if is_type(name) && many => NativeFieldType::StructureList(name),
+            name if is_type(name) => NativeFieldType::Structure(name),
+            _ => NativeFieldType::Primitive,
+        }
+    }
+}
+
+/// Verifies generator invariants across operations, types, and attributes:
+/// 66 operations, 76 compound types, 122 attributes matching `policy.rs`
+/// with zero duplicates or orphans, and empty `GetConstraintsRequest`.
+fn verify_protocol_catalog(
+    root: &Path,
+    operations: &[Operation],
+    types: &[Type],
+    attributes: &[Attribute],
+) -> Result<(), String> {
+    if operations.len() != 66 {
+        return Err(format!(
+            "expected 66 operations in protocol/operations, found {}",
+            operations.len()
+        ));
+    }
+    if types.len() != 76 {
+        return Err(format!(
+            "expected 76 compound types in ffi::TYPES, found {}",
+            types.len()
+        ));
+    }
+    if attributes.len() != 122 {
+        return Err(format!(
+            "expected 122 attributes in attributes!, found {}",
+            attributes.len()
+        ));
+    }
+    if let Some(get_constraints) = operations
+        .iter()
+        .find(|op| op.snake == "get_constraints")
+        && !get_constraints.request.fields.is_empty()
+    {
+        return Err(format!(
+            "GetConstraintsRequest must be empty (OASIS 2.1 T229 / 3.0 T335), found {} fields",
+            get_constraints.request.fields.len()
+        ));
+    }
+    let mut seen = BTreeSet::new();
+    for attr in attributes {
+        if !seen.insert(attr.name.as_str()) {
+            return Err(format!("duplicate attribute `{}` in attributes!", attr.name));
+        }
+    }
+    let policy_path = root.join("crates/kmipkit/src/protocol/attributes/policy.rs");
+    let policy_src = fs::read_to_string(&policy_path)
+        .map_err(|e| format!("{}: {e}", policy_path.display()))?;
+    let mut policy_tags = BTreeSet::new();
+    for line in policy_src.lines() {
+        let trimmed = line.trim();
+        if let Some(rest) = trimmed.strip_prefix("tag: Tag::")
+            && let Some(tag) = rest.strip_suffix(',')
+            && tag.chars().all(|c| c.is_ascii_alphanumeric())
+        {
+            if !policy_tags.insert(tag.to_string()) {
+                return Err(format!("duplicate tag `{tag}` in policy.rs"));
+            }
+        }
+    }
+    for attr in attributes {
+        if !policy_tags.contains(&attr.name) {
+            return Err(format!(
+                "attribute `{}` in attributes! is missing from policy.rs",
+                attr.name
+            ));
+        }
+    }
+    for tag in &policy_tags {
+        if !seen.contains(tag.as_str()) {
+            return Err(format!(
+                "orphan tag `{tag}` in policy.rs not found in attributes!"
+            ));
+        }
+    }
+    Ok(())
+}
 
 /// Fails if a payload has a structure that is not in [`TYPES`]: one added to
 /// the library is a type in every language, or is said here not to be.

@@ -32,25 +32,53 @@ operation!(
     CreateCredentialResponse
 );
 
-/// Checks that the object is one of those the operation creates.
-fn check_credential(object: &ManagedObject) -> Result<()> {
-    match object {
+/// Checks that the object is one of those the operation creates and matches
+/// the declared *Credential Type*.
+fn check_credential(
+    credential_type: Enumerated<CredentialType>,
+    object: &ManagedObject,
+) -> Result<()> {
+    let valid_object = matches!(
+        object,
         ManagedObject::PasswordCredential(_)
-        | ManagedObject::DeviceCredential(_)
-        | ManagedObject::HashedPasswordCredential(_)
-        | ManagedObject::OtpCredential(_)
-        | ManagedObject::Certificate(_) => Ok(()),
-        _ => Err(crate::protocol::Error::Invalid {
+            | ManagedObject::DeviceCredential(_)
+            | ManagedObject::HashedPasswordCredential(_)
+            | ManagedObject::OtpCredential(_)
+            | ManagedObject::Certificate(_)
+    );
+    if !valid_object {
+        return Err(crate::protocol::Error::Invalid {
             tag: object.tag().into(),
             reason: "it is not a credential".into(),
-        }),
+        });
     }
+    let matches_type = match credential_type.known() {
+        None => true,
+        Some(CredentialType::Password) => matches!(object, ManagedObject::PasswordCredential(_)),
+        Some(CredentialType::Device) => matches!(object, ManagedObject::DeviceCredential(_)),
+        Some(CredentialType::HashedPassword) => {
+            matches!(object, ManagedObject::HashedPasswordCredential(_))
+        }
+        Some(CredentialType::OneTimePassword) => matches!(object, ManagedObject::OtpCredential(_)),
+        Some(CredentialType::Certificate) => matches!(object, ManagedObject::Certificate(_)),
+        Some(_) => false,
+    };
+    if !matches_type {
+        return Err(crate::protocol::Error::Invalid {
+            tag: object.tag().into(),
+            reason: format!(
+                "credential object does not match Credential Type {}",
+                credential_type
+            ),
+        });
+    }
+    Ok(())
 }
 
 // Written by hand: the credential is a field whose tag depends on its type.
 impl Payload for CreateCredentialRequest {
     fn encode(&self, version: Version) -> Result<Vec<Ttlv>> {
-        check_credential(&self.credential)?;
+        check_credential(self.credential_type, &self.credential)?;
         let mut request = Writer::new(Tag::RequestPayload, version)?;
         <Required<Enumerate<CredentialType>>>::put(
             &mut request,
@@ -73,7 +101,7 @@ impl Payload for CreateCredentialRequest {
             credential: super::take_object(&mut request)?,
         };
         request.finish()?;
-        check_credential(&decoded.credential)?;
+        check_credential(decoded.credential_type, &decoded.credential)?;
         Ok(decoded)
     }
 }

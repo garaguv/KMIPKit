@@ -5919,9 +5919,9 @@ pub mod query {
     use std::ffi::c_char;
 
     use kmipkit::Version;
-    use kmipkit::protocol::Enumerated;
     use kmipkit::protocol::attributes::RngParameters;
     use kmipkit::protocol::operations::{DefaultsInformation, ObjectGroups};
+    use kmipkit::protocol::{Enumerated, Error};
     use kmipkit::spec::{
         AttestationType, ClientRegistrationMethod, CredentialType, DestroyAction, ItemType,
         ObjectType, Operation, ProfileName, ProtectionStorageMask, QueryFunction, RngMode,

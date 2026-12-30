@@ -161,7 +161,8 @@ fn value(
     };
     let many = given.starts_with("Vec<") && given != "Vec<u8>";
     // One of two fields is required, which their types do not say.
-    let needed = owner == "CredentialPassword" && field.name == "password";
+    let needed = (owner == "CredentialPassword" && field.name == "password")
+        || (owner == "SeedPrivateKey" && field.name == "seed");
     if !full && optional && !needed {
         return Ok(None);
     }
@@ -402,7 +403,7 @@ pub fn rust(
 }
 
 /// What the type of a field of a payload does not say, as [`CHOSEN`].
-const CHOSEN_IN_PAYLOADS: [(&str, &str, &str, &str, &str); 7] = [
+const CHOSEN_IN_PAYLOADS: [(&str, &str, &str, &str, &str); 8] = [
     // What a shortcut fills by itself, or takes one of (`starts.rs`).
     (
         "CreateSplitKeyRequest",
@@ -432,6 +433,13 @@ const CHOSEN_IN_PAYLOADS: [(&str, &str, &str, &str, &str); 7] = [
         "number",
         "2",
         "Enumerated::from_value(2)",
+    ),
+    (
+        "CreateCredentialRequest",
+        "credential_type",
+        "number",
+        "7",
+        "Enumerated::from_value(7)",
     ),
     (
         "CreateCredentialRequest",

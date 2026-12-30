@@ -2052,3 +2052,199 @@ mod operations {
         }
     }
 }
+
+mod phase0 {
+    use crate::Version;
+    use crate::protocol::attributes::policy;
+    use crate::protocol::attributes::{Attribute, AttributePolicy};
+    use crate::protocol::contract::{
+        AttributeContainerKind, OperationContract, ml_dsa_for_nist_category,
+        ml_kem_for_nist_category, require_kem_usage_policy, validate_ccm_parameters,
+        validate_pqc_seed_length,
+    };
+    use crate::protocol::objects::{
+        KeyBlock, KeyMaterial, KeyValue, ManagedObject, PasswordCredential,
+    };
+    use crate::protocol::operations::{
+        AdjustmentValue, AttributeReference, CreateCredentialRequest, ObjectGroups, Payload,
+        QueryRequest,
+    };
+    use crate::protocol::{Error, Item};
+    use crate::spec::{
+        AdjustmentType, CredentialType, CryptographicAlgorithm, KeyFormatType, ObjectType,
+        QueryFunction, State, Tag,
+    };
+
+    #[test]
+    fn query_object_groups_is_2_1_only() {
+        let req = QueryRequest {
+            query_functions: vec![QueryFunction::QueryOperations.into()],
+            object_groups: Some(ObjectGroups {
+                groups: vec!["finance".into()],
+            }),
+        };
+        let fields_21 = req.encode(Version::V2_1).unwrap();
+        assert_eq!(QueryRequest::decode(&fields_21, Version::V2_1).unwrap(), req);
+        assert!(matches!(
+            req.encode(Version::V2_0),
+            Err(Error::NotInVersion { .. })
+        ));
+        assert!(matches!(
+            req.encode(Version::V3_0),
+            Err(Error::NotInVersion { .. })
+        ));
+    }
+
+    #[test]
+    fn create_credential_validates_type_matches_object() {
+        let pwd = ManagedObject::PasswordCredential(PasswordCredential {
+            password: Some("secret".into()),
+            password_salt: None,
+            password_salt_algorithm: None,
+            salted_password: None,
+            iteration_count: None,
+        });
+        let valid = CreateCredentialRequest {
+            credential_type: CredentialType::Password.into(),
+            attributes: Vec::new(),
+            credential: pwd.clone(),
+        };
+        assert!(valid.encode(Version::V3_0).is_ok());
+
+        let mismatch = CreateCredentialRequest {
+            credential_type: CredentialType::Certificate.into(),
+            attributes: Vec::new(),
+            credential: pwd,
+        };
+        assert!(matches!(
+            mismatch.encode(Version::V3_0),
+            Err(Error::Invalid { .. })
+        ));
+    }
+
+    #[test]
+    fn adjustment_value_supports_all_six_oasis_types() {
+        let values = [
+            AdjustmentValue::Integer(-5),
+            AdjustmentValue::LongInteger(1_000_000_000_000),
+            AdjustmentValue::BigInteger(vec![0x01, 0x02, 0x03, 0x04]),
+            AdjustmentValue::Interval(3600),
+            AdjustmentValue::DateTime(1_700_000_000),
+            AdjustmentValue::DateTimeExtended(1_700_000_000_123_456),
+        ];
+        for version in Version::ALL {
+            for value in &values {
+                let item = value.encode(Tag::AdjustmentValue, version).unwrap();
+                let decoded =
+                    AdjustmentValue::decode(&item, Tag::AdjustmentValue, version).unwrap();
+                assert_eq!(&decoded, value, "version {version}");
+            }
+        }
+    }
+
+    #[test]
+    fn seed_private_key_requires_seed_or_key() {
+        let empty = ManagedObject::PrivateKey(KeyBlock {
+            key_format_type: KeyFormatType::SeedPrivateKey.into(),
+            key_compression_type: None,
+            key_value: Some(KeyValue::Plain {
+                key_material: KeyMaterial::SeedPrivateKey {
+                    seed: None,
+                    key: None,
+                },
+                attributes: Vec::new(),
+            }),
+            cryptographic_algorithm: Some(CryptographicAlgorithm::MlDsa65.into()),
+            cryptographic_length: None,
+            key_wrapping_data: None,
+        });
+        assert!(matches!(
+            empty.encode(Version::V3_0),
+            Err(Error::Invalid { .. })
+        ));
+    }
+
+    #[test]
+    fn attribute_policy_catalog_matches_oasis_counts_and_rules() {
+        assert_eq!(AttributePolicy::ALL.len(), 122);
+        let c20 = AttributePolicy::ALL
+            .iter()
+            .filter(|p| p.in_version(Version::V2_0).is_some())
+            .count();
+        let c21 = AttributePolicy::ALL
+            .iter()
+            .filter(|p| p.in_version(Version::V2_1).is_some())
+            .count();
+        let c30 = AttributePolicy::ALL
+            .iter()
+            .filter(|p| p.in_version(Version::V3_0).is_some())
+            .count();
+        assert_eq!((c20, c21, c30), (78, 85, 120));
+
+        assert!(policy::validate_create_attributes(
+            &[Attribute::State(State::Active.into())],
+            Some(ObjectType::SymmetricKey),
+            Version::V3_0
+        )
+        .is_err());
+        assert!(policy::validate_write_attribute(
+            &Attribute::State(State::Active.into()),
+            Version::V3_0,
+            false
+        )
+        .is_err());
+        assert!(policy::validate_create_attributes(
+            &[Attribute::CertificateLength(512)],
+            Some(ObjectType::SymmetricKey),
+            Version::V3_0
+        )
+        .is_err());
+        assert!(policy::validate_adjust_attribute(
+            &AttributeReference::from(Tag::ProtectionPeriod),
+            AdjustmentType::Negate,
+            Some(&AdjustmentValue::Integer(1)),
+            Version::V3_0
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn operation_contract_covers_66_ops_and_187_combinations() {
+        assert_eq!(OperationContract::ALL.len(), 66);
+        assert_eq!(OperationContract::combination_count(), 187);
+        assert_eq!(
+            OperationContract::ALL
+                .iter()
+                .filter(|c| c.attributes != AttributeContainerKind::None)
+                .count(),
+            19
+        );
+        assert_eq!(
+            OperationContract::ALL.iter().filter(|c| c.streaming).count(),
+            7
+        );
+        assert_eq!(
+            OperationContract::ALL
+                .iter()
+                .filter(|c| c.id_required_in_3_0)
+                .count(),
+            25
+        );
+        assert_eq!(ml_kem_for_nist_category(1).unwrap(), CryptographicAlgorithm::MlKem512);
+        assert_eq!(ml_kem_for_nist_category(3).unwrap(), CryptographicAlgorithm::MlKem768);
+        assert_eq!(ml_kem_for_nist_category(5).unwrap(), CryptographicAlgorithm::MlKem1024);
+        assert!(ml_kem_for_nist_category(2).is_err());
+        assert_eq!(ml_dsa_for_nist_category(2).unwrap(), CryptographicAlgorithm::MlDsa44);
+        assert_eq!(ml_dsa_for_nist_category(3).unwrap(), CryptographicAlgorithm::MlDsa65);
+        assert_eq!(ml_dsa_for_nist_category(5).unwrap(), CryptographicAlgorithm::MlDsa87);
+        assert!(ml_dsa_for_nist_category(1).is_err());
+        assert!(validate_pqc_seed_length(CryptographicAlgorithm::MlKem768, 64).is_ok());
+        assert!(validate_pqc_seed_length(CryptographicAlgorithm::MlKem768, 32).is_err());
+        assert!(validate_pqc_seed_length(CryptographicAlgorithm::MlDsa65, 32).is_ok());
+        assert!(validate_pqc_seed_length(CryptographicAlgorithm::MlDsa65, 64).is_err());
+        assert!(validate_ccm_parameters(96, 16).is_ok());
+        assert!(validate_ccm_parameters(48, 16).is_err());
+        assert!(validate_ccm_parameters(96, 15).is_err());
+        assert!(require_kem_usage_policy(None).is_err());
+    }
+}

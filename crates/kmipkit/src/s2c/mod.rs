@@ -88,12 +88,38 @@ pub trait Handler {
     /// the operations of this module and every object type of `version`;
     /// override it to say more (*Vendor Identification*, profiles...) or
     /// less.
+    ///
+    /// Only the 11 client fields defined by OASIS are permitted; returning
+    /// server-only fields (*Application Namespace*, *Defaults Information*,
+    /// *Protection Storage Masks*, *Credential Information*) is rejected.
     fn on_query(
         &mut self,
         query: QueryRequest,
         version: Version,
     ) -> Result<QueryResponse, Refusal> {
         Ok(default_query(&query, version))
+    }
+
+    /// The server asks which KMIP protocol versions the client supports.
+    /// The default answers with [`default_discover_versions`].
+    fn on_discover_versions(
+        &mut self,
+        request: DiscoverVersionsRequest,
+        version: Version,
+    ) -> Result<DiscoverVersionsResponse, Refusal> {
+        let _ = version;
+        Ok(default_discover_versions(&request))
+    }
+
+    /// The server asks to change the endpoint role on this connection.
+    /// The default accepts any known *Endpoint Role* and echoes it back.
+    fn on_set_endpoint_role(
+        &mut self,
+        request: SetEndpointRoleRequest,
+        version: Version,
+    ) -> Result<SetEndpointRoleResponse, Refusal> {
+        let _ = version;
+        default_set_endpoint_role(&request)
     }
 
     /// The request for `operation` carries *Message Extensions*: what a
@@ -458,11 +484,17 @@ fn answer(
     let payload = match item.operation.known() {
         Some(Operation::DiscoverVersions) => DiscoverVersionsRequest::decode(fields, version)
             .map_err(invalid)
-            .map(|request| discover_versions(&request).encode(version)),
+            .and_then(|request| handler.on_discover_versions(request, version))
+            .map(|response| response.encode(version)),
         Some(Operation::Query) => QueryRequest::decode(fields, version)
             .map_err(invalid)
             .and_then(|query| handler.on_query(query, version))
-            .map(|response| response.encode(version)),
+            .and_then(|response| {
+                response
+                    .validate_client_response()
+                    .map_err(|error| Refusal::new(ResultReason::InvalidField, error.to_string()))?;
+                Ok(response.encode(version))
+            }),
         Some(Operation::Put) => PutRequest::decode(fields, version)
             .map_err(invalid)
             .and_then(|put| handler.on_put(put))
@@ -474,19 +506,11 @@ fn answer(
         Some(Operation::SetEndpointRole) => SetEndpointRoleRequest::decode(fields, version)
             .map_err(invalid)
             .and_then(|request| {
-                let asked = request.endpoint_role.known().ok_or_else(|| {
+                let response = handler.on_set_endpoint_role(request, version)?;
+                let asked = response.endpoint_role.known().ok_or_else(|| {
                     Refusal::new(ResultReason::InvalidField, "unknown Endpoint Role")
                 })?;
                 *role = asked;
-                let response = SetEndpointRoleResponse {
-                    endpoint_role: request.endpoint_role,
-                    raw_ttlv: Default::default(),
-                    raw_json: Default::default(),
-                    raw_xml: Default::default(),
-                    extensions: Vec::new(),
-                    unread_attributes: Vec::new(),
-                    message_extensions: Vec::new(),
-                };
                 Ok(response.encode(version))
             }),
         _ => Err(Refusal::new(
@@ -524,7 +548,7 @@ fn failure(operation: Option<Enumerated<Operation>>, refusal: Refusal) -> Respon
 
 /// The versions this library supports, its preferred (newest) first: all of
 /// them, or those among the ones the server lists.
-fn discover_versions(request: &DiscoverVersionsRequest) -> DiscoverVersionsResponse {
+pub fn default_discover_versions(request: &DiscoverVersionsRequest) -> DiscoverVersionsResponse {
     let asked = &request.protocol_versions;
     let own = Version::ALL.into_iter().rev().map(ProtocolVersion::from);
     DiscoverVersionsResponse {
@@ -538,6 +562,26 @@ fn discover_versions(request: &DiscoverVersionsRequest) -> DiscoverVersionsRespo
         unread_attributes: Vec::new(),
         message_extensions: Vec::new(),
     }
+}
+
+/// The default answer to *Set Endpoint Role*: accepts any known role and
+/// echoes it back.
+pub fn default_set_endpoint_role(
+    request: &SetEndpointRoleRequest,
+) -> Result<SetEndpointRoleResponse, Refusal> {
+    let _asked = request
+        .endpoint_role
+        .known()
+        .ok_or_else(|| Refusal::new(ResultReason::InvalidField, "unknown Endpoint Role"))?;
+    Ok(SetEndpointRoleResponse {
+        endpoint_role: request.endpoint_role,
+        raw_ttlv: Default::default(),
+        raw_json: Default::default(),
+        raw_xml: Default::default(),
+        extensions: Vec::new(),
+        unread_attributes: Vec::new(),
+        message_extensions: Vec::new(),
+    })
 }
 
 /// The answer to *Query* for a client that performs [`OPERATIONS`] and

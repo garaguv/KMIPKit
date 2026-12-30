@@ -409,8 +409,12 @@ fn handlers_can_answer_query_themselves() {
         ) -> Result<QueryResponse, Refusal> {
             Ok(QueryResponse {
                 vendor_identification: Some("Example".into()),
-                // Credential Information does not exist before KMIP 3.0.
-                credential_information: Some(operations::CredentialInformation::default()),
+                // Performs CRL Checks in Capability Information is valid in
+                // S-to-C Query responses in KMIP 3.0, and does not exist in 2.1.
+                capability_information: vec![operations::CapabilityInformation {
+                    performs_crl_checks: Some(true),
+                    ..Default::default()
+                }],
                 ..default_query(&query, version)
             })
         }
@@ -789,4 +793,93 @@ fn a_handler_that_knows_an_extension_answers_it() {
     assert!(answers[1].message_extensions.is_empty());
     // Asked only of the request that has one.
     assert_eq!(handler.0, [Operation::Query]);
+}
+
+#[test]
+fn query_response_rejects_server_only_fields_in_s2c() {
+    struct BadQuery;
+    impl Handler for BadQuery {
+        fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_query(&mut self, _: QueryRequest, _: Version) -> Result<QueryResponse, Refusal> {
+            Ok(QueryResponse {
+                application_namespaces: vec!["server-only".into()],
+                ..QueryResponse::default()
+            })
+        }
+    }
+    let mut handler = BadQuery;
+    let request = message(
+        Version::V3_0,
+        vec![item(&QueryRequest::default(), Version::V3_0)],
+    );
+    let answers = items(&respond(&mut handler, &request, NOW));
+    assert_eq!(answers[0].result_status, ResultStatus::OperationFailed);
+    assert_eq!(
+        answers[0].result_reason,
+        Some(ResultReason::InvalidField.into())
+    );
+}
+
+#[test]
+fn custom_discover_versions_and_set_endpoint_role_handlers_are_called() {
+    struct Custom {
+        discovered: bool,
+        role_seen: Option<EndpointRole>,
+    }
+    impl Handler for Custom {
+        fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_discover_versions(
+            &mut self,
+            _: DiscoverVersionsRequest,
+            _: Version,
+        ) -> Result<DiscoverVersionsResponse, Refusal> {
+            self.discovered = true;
+            Ok(DiscoverVersionsResponse {
+                protocol_versions: vec![ProtocolVersion::from(Version::V3_0)],
+                ..DiscoverVersionsResponse::default()
+            })
+        }
+        fn on_set_endpoint_role(
+            &mut self,
+            request: SetEndpointRoleRequest,
+            _: Version,
+        ) -> Result<SetEndpointRoleResponse, Refusal> {
+            self.role_seen = request.endpoint_role.known();
+            default_set_endpoint_role(&request)
+        }
+    }
+    let mut handler = Custom {
+        discovered: false,
+        role_seen: None,
+    };
+    let req1 = message(
+        Version::V3_0,
+        vec![item(&DiscoverVersionsRequest::default(), Version::V3_0)],
+    );
+    let rep1 = respond(&mut handler, &req1, NOW);
+    assert!(handler.discovered);
+    assert!(items(&rep1)[0].is_success());
+
+    let req2 = message(
+        Version::V3_0,
+        vec![item(
+            &SetEndpointRoleRequest {
+                endpoint_role: EndpointRole::Client.into(),
+            },
+            Version::V3_0,
+        )],
+    );
+    let rep2 = respond(&mut handler, &req2, NOW);
+    assert_eq!(handler.role_seen, Some(EndpointRole::Client));
+    assert_eq!(rep2.role, EndpointRole::Client);
 }

@@ -8,13 +8,13 @@
 
 use super::{DefaultsInformation, ObjectGroups};
 use crate::Version;
-use crate::protocol::Enumerated;
 use crate::protocol::attributes::RngParameters;
 use crate::protocol::fields::{Item, Reader, Result, Writer};
 use crate::protocol::layout::{
     Boolean, Enumerate, Field, Integer, Optional, Repeated, Required, StorageMasks, TextString,
     Typed,
 };
+use crate::protocol::{Enumerated, Error};
 use crate::spec::{
     AttestationType, ClientRegistrationMethod, CredentialType, DestroyAction, ItemType, ObjectType,
     Operation, ProfileName, ProtectionStorageMask, QueryFunction, RngMode, ShreddingAlgorithm, Tag,
@@ -251,7 +251,36 @@ payload! {
         /// *Query Function*, once for each thing asked.
         pub query_functions: Vec<Enumerated<QueryFunction>> = Repeated<Enumerate<QueryFunction>>[QueryFunction],
         /// *Object Groups*: answer for the members of these groups only.
-        pub object_groups: Option<ObjectGroups> = Optional<Typed<ObjectGroups>>[ObjectGroups],
+        /// KMIP 2.1 client-to-server only (OASIS 2.1 Table 282; removed in 3.0 Table 391).
+        pub object_groups: Option<ObjectGroups> = QueryObjectGroups[ObjectGroups],
+    }
+}
+
+/// *Object Groups* in *Query*: valid in KMIP 2.1 C-to-S only.
+struct QueryObjectGroups;
+
+impl Field for QueryObjectGroups {
+    type Value = Option<ObjectGroups>;
+
+    fn put(request: &mut Writer, tag: Tag, groups: &Option<ObjectGroups>) -> Result<()> {
+        if groups.is_some() && request.version() != Version::V2_1 {
+            return Err(Error::NotInVersion {
+                what: "Object Groups in Query".into(),
+                version: request.version(),
+            });
+        }
+        <Optional<Typed<ObjectGroups>> as Field>::put(request, tag, groups)
+    }
+
+    fn take(request: &mut Reader<'_>, tag: Tag) -> Result<Option<ObjectGroups>> {
+        let groups = <Optional<Typed<ObjectGroups>> as Field>::take(request, tag)?;
+        if groups.is_some() && request.version() != Version::V2_1 {
+            return Err(Error::NotInVersion {
+                what: "Object Groups in Query".into(),
+                version: request.version(),
+            });
+        }
+        Ok(groups)
     }
 }
 
@@ -293,5 +322,40 @@ payload! {
         pub protection_storage_masks: Option<Vec<ProtectionStorageMask>> = Optional<StorageMasks>[ProtectionStorageMasks],
         /// *Credential Information*. KMIP 3.0.
         pub credential_information: Option<CredentialInformation> = Optional<Typed<CredentialInformation>>[CredentialInformation],
+    }
+}
+
+impl QueryResponse {
+    /// Checks that this response contains only the 11 fields allowed in a
+    /// client's answer to a server-initiated *Query* (OASIS 2.0 Table 315,
+    /// 2.1 Table 347, 3.0 Table 456). Rejects the four server-only fields:
+    /// *Application Namespace*, *Defaults Information*, *Protection Storage
+    /// Masks* and *Credential Information*.
+    pub fn validate_client_response(&self) -> Result<()> {
+        if !self.application_namespaces.is_empty() {
+            return Err(Error::Invalid {
+                tag: Tag::ApplicationNamespace.into(),
+                reason: "Application Namespace is only valid in a server Query response".into(),
+            });
+        }
+        if self.defaults_information.is_some() {
+            return Err(Error::Invalid {
+                tag: Tag::DefaultsInformation.into(),
+                reason: "Defaults Information is only valid in a server Query response".into(),
+            });
+        }
+        if self.protection_storage_masks.is_some() {
+            return Err(Error::Invalid {
+                tag: Tag::ProtectionStorageMasks.into(),
+                reason: "Protection Storage Masks is only valid in a server Query response".into(),
+            });
+        }
+        if self.credential_information.is_some() {
+            return Err(Error::Invalid {
+                tag: Tag::CredentialInformation.into(),
+                reason: "Credential Information is only valid in a server Query response".into(),
+            });
+        }
+        Ok(())
     }
 }

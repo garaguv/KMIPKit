@@ -60,6 +60,7 @@ public final class QueryRequest extends Request<QueryResponse> {
 
     /**
      * <em>Object Groups</em>: answer for the members of these groups only.
+     * KMIP 2.1 client-to-server only (OASIS 2.1 Table 282; removed in 3.0 Table 391).
      * An item with tag {@code ObjectGroups}.
      * Null if absent.
      *
@@ -71,6 +72,7 @@ public final class QueryRequest extends Request<QueryResponse> {
 
     /**
      * <em>Object Groups</em>: answer for the members of these groups only.
+     * KMIP 2.1 client-to-server only (OASIS 2.1 Table 282; removed in 3.0 Table 391).
      * An item with tag {@code ObjectGroups}.
      * Null if absent.
      *

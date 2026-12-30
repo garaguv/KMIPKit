@@ -911,6 +911,12 @@ impl KeyMaterial {
                 material.put(Tag::QString, bytes(q_string))?;
             }
             KeyMaterial::SeedPrivateKey { seed, key } => {
+                if seed.is_none() && key.is_none() {
+                    return Err(Error::Invalid {
+                        tag: Tag::KeyMaterial.into(),
+                        reason: "Seed Private Key requires at least Seed or Key".into(),
+                    });
+                }
                 material.put_optional(Tag::Seed, optional_bytes(seed))?;
                 material.put_optional(Tag::Key, optional_bytes(key))?;
             }
@@ -995,13 +1001,20 @@ impl KeyMaterial {
                 recommended_curve: fields::enumeration(material.required(Tag::RecommendedCurve)?)?,
                 q_string: fields::bytes(material.required(Tag::QString)?)?,
             },
-            KeyFormatType::SeedPrivateKey => KeyMaterial::SeedPrivateKey {
-                seed: material
+            KeyFormatType::SeedPrivateKey => {
+                let seed = material
                     .optional(Tag::Seed)
                     .map(fields::bytes)
-                    .transpose()?,
-                key: material.optional(Tag::Key).map(fields::bytes).transpose()?,
-            },
+                    .transpose()?;
+                let key = material.optional(Tag::Key).map(fields::bytes).transpose()?;
+                if seed.is_none() && key.is_none() {
+                    return Err(Error::Invalid {
+                        tag: Tag::KeyMaterial.into(),
+                        reason: "Seed Private Key requires at least Seed or Key".into(),
+                    });
+                }
+                KeyMaterial::SeedPrivateKey { seed, key }
+            }
             // These formats are a Byte String, handled above.
             KeyFormatType::Raw
             | KeyFormatType::Opaque

@@ -45,8 +45,12 @@
 //! [`Attribute::Other`], so that one unknown attribute does not prevent
 //! reading the rest.
 
+pub mod policy;
 mod structures;
 
+pub use policy::{
+    AttributeInitializer, AttributePolicy, AttributeRule, AttributeScope, EditionPolicy,
+};
 pub use structures::{
     AlternativeName, ApplicationSpecificInformation, CryptographicDomainParameters,
     CryptographicParameters, DeactivationReason, Digest, KeyValueLocation, Link, Name,

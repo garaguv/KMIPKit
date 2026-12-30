@@ -12681,6 +12681,7 @@ typedef struct kmip_query_request {
     kmip_u32_list query_functions;
     /**
      * *Object Groups*: answer for the members of these groups only.
+     * KMIP 2.1 client-to-server only (OASIS 2.1 Table 282; removed in 3.0 Table 391).
      * An item with tag `ObjectGroups`; null if absent.
      */
     const kmip_item *object_groups;
