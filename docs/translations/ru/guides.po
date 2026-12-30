@@ -4690,10 +4690,8 @@ msgid "The server is a product the library has a profile for."
 msgstr "Сервер — продукт, для которого в библиотеке есть профиль."
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is a number, as any Integer."
 msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is by default a number, as any Integer."
-msgstr "Как в JSON и XML записываются значения перечислений: по имени (`\"SymmetricKey\"`) или в шестнадцатеричном виде (`\"0x00000002\"`). И то и другое есть в KMIP; читается всегда и то и другое. Начиная с 1.6.1 значение, которое определяет только более поздняя версия KMIP, чем версия сообщения, всегда пишется в шестнадцатеричном виде: в этой версии у него нет имени. То же относится к битам маски, но в JSON маска, в которой нет других битов, — это число, как любое Integer."
+msgstr "Как в JSON и XML записываются значения перечислений: по имени (`\"SymmetricKey\"`) или в шестнадцатеричном виде (`\"0x00000002\"`). И то и другое есть в KMIP; читается всегда и то и другое. Начиная с 1.6.1 значение, которое определяет только более поздняя версия KMIP, чем версия сообщения, всегда пишется в шестнадцатеричном виде: в этой версии у него нет имени. То же относится к битам маски, но в JSON маска, в которой нет других битов, по умолчанию — это число, как любое Integer."
 
 #: docs/configuration.md
 msgid "A server does not read every name."
