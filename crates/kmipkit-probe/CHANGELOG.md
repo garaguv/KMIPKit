@@ -19,6 +19,7 @@ and a release gathers those files here, under its version and its date
 - It brings the client of KMIPKit 1.6.1, which says why a server refused a request, and in which version, when it
   answers in one that the library does not speak ([the kinds of error](../../docs/diagnostics.md#error-kinds)). It
   also has the profiles of keytend-kmip-server 0.10.0 and PyKMIP 0.11.0 ([profiles](../../docs/profiles.md#profiles)).
+- The report of a program that loaded a profile of the server compares with that one, and not with a built-in one.
 
 ## [1.6.0] - 2026-12-30
 
