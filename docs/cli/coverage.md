@@ -228,6 +228,7 @@ that is not in these pages, is an error.
 | What | With |
 |---|---|
 | Receiving *Put*, *Notify* and *Query* on the connection of the client | Not for a command line: it needs a connection that lives, whose roles change |
+| Answering *Query*, *Discover Versions* and *Set Endpoint Role* oneself, with what KMIP has in the answer of a client | Not for a command line: the answer is a function of the program. `kmipkit listen` gives that of the library |
 | A listener for them, over TLS or HTTPS, and the certificate of who calls | `kmipkit listen` |
 | Reading the *Message Extensions* of one of them, all at once | `kmipkit listen`; their fields with `--trace` |
 | The encoding of each request of a listener over HTTPS, and one that cannot be read given to the program | `kmipkit listen` |

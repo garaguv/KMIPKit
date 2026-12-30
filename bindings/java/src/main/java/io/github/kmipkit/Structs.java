@@ -537,7 +537,9 @@ final class Structs {
         ADDRESS.withName("on_query"),
         ADDRESS.withName("on_message"),
         ADDRESS.withName("on_message_extensions"),
-        JAVA_BOOLEAN.withName("confirms"));
+        JAVA_BOOLEAN.withName("confirms"),
+        ADDRESS.withName("on_discover_versions"),
+        ADDRESS.withName("on_set_endpoint_role"));
 
     /**
      * Where servers connect to: what {@code kmip_listener_bind} needs to know.

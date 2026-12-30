@@ -5,7 +5,8 @@
 Part of the [C guide](../../../c-abi.md): [every operation](../../operations.md).
 
 The library answers by itself with 3.0, 2.1 and 2.0, or with those of
-the server's list that it has. There is nothing to write in the program.
+the server's list that it has. There is nothing to write in the program,
+unless it wants to say fewer: from 1.7.0 on a handler can answer.
 
 | | |
 |---|---|
@@ -18,8 +19,9 @@ the server's list that it has. There is nothing to write in the program.
 
 ## Basic example
 
-There is nothing to write: no function of `kmip_handler` is for this
-operation. Any program that listens answers it.
+There is nothing to write: any program that listens answers it. The function
+[`on_discover_versions`](../../server-requests.md#answering-discover-versions-and-set-endpoint-role)
+of `kmip_handler` is to answer something else.
 
 ```c
 static kmip_status serve(kmip_connection *connection, kmip_error **error)
@@ -83,6 +85,7 @@ before it knew yours: what counts is the last one.
 ## What can go wrong
 
 - **No version in common**: the answer is an empty list, and the server has nothing to go on with.
+- **A handler that answers another version**, which the library does not speak or the server did not list: the server is told *General Failure*.
 
 ## Related
 

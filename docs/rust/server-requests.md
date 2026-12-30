@@ -8,8 +8,8 @@ operations, in which the server sends the request and the client answers:
 | *Put* | pushes an object to the client, new or replacing another. | Your `Handler::on_put`. |
 | *Notify* | says attributes of an object changed or were deleted. | Your `Handler::on_notify`. |
 | *Query* | asks what the client supports. | The library; `Handler::on_query` to say more. |
-| *Discover Versions* | asks which KMIP versions the client speaks. | The library: 3.0, 2.1 and 2.0. |
-| *Set Endpoint Role* | exchanges the roles of the two ends of a connection. | The library. |
+| *Discover Versions* | asks which KMIP versions the client speaks. | The library: 3.0, 2.1 and 2.0; `Handler::on_discover_versions` to say fewer. |
+| *Set Endpoint Role* | exchanges the roles of the two ends of a connection. | The library; `Handler::on_set_endpoint_role` to refuse. |
 
 Any other operation the server sends is refused with *Operation Not
 Supported*. The module is `kmipkit::s2c`.
@@ -407,6 +407,76 @@ By default the library answers *Query* with the five operations above and
 every object type of the connection's KMIP version. Override
 `Handler::on_query` to say more (a *Vendor Identification*, profiles) or
 less; `s2c::default_query` is the default answer to start from.
+
+*Application Namespace*, *Defaults Information*, *Protection Storage Masks* and
+*Credential Information* are only in the answer of a server, as KMIP says. With one of
+them in yours the server is told *General Failure*, from 1.7.0 on.
+
+## Answering Discover Versions and Set Endpoint Role
+
+From 1.7.0 on, `Handler::on_discover_versions` answers *Discover Versions* and `Handler::on_set_endpoint_role`
+*Set Endpoint Role*, as `on_query` answers *Query*.
+
+The first starts from the versions of the library that the server lists, or all if it
+lists none, and may leave some out; with another, the server is told *General Failure*.
+
+The second is asked to take a role, and the roles of the request and of the answer are
+**of this program**, not of the server. The end that is the client sends the next
+request. An example, while `serve` answers a server:
+
+1. The server has no more to send, and asks this program to be the client
+   (`EndpointRole::Client`).
+2. If the answer is `EndpointRole::Client`, as the library's is, this program is the client
+   again: `serve` ends with `End::RolesRestored`, and the next request is this program's
+   to send.
+3. If the function refuses, or answers `EndpointRole::Server`, this program goes on as the
+   server: `serve` does not end, and the next request is still the other end's.
+
+A refusal leaves the role as it was, and what counts is the role at the end of the
+message. If a server asks twice in one message, and this program takes the role of the
+client in the first and refuses the second, it is the client.
+
+This handler says only the newest version, and does not take the role back:
+
+```rust
+use kmipkit::Version;
+use kmipkit::protocol::operations::{
+    DiscoverVersionsRequest, DiscoverVersionsResponse, NotifyRequest, PutRequest,
+    SetEndpointRoleRequest, SetEndpointRoleResponse,
+};
+use kmipkit::s2c::{self, Handler, Refusal};
+use kmipkit::spec::ResultReason;
+
+struct Newer;
+
+impl Handler for Newer {
+    fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+        Ok(())
+    }
+
+    fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+        Ok(())
+    }
+
+    fn on_discover_versions(
+        &mut self,
+        request: DiscoverVersionsRequest,
+        _: Version,
+    ) -> Result<DiscoverVersionsResponse, Refusal> {
+        let mut answer = s2c::default_discover_versions(&request);
+        answer.protocol_versions.truncate(1);
+        Ok(answer)
+    }
+
+    fn on_set_endpoint_role(
+        &mut self,
+        _: SetEndpointRoleRequest,
+        _: Version,
+    ) -> Result<SetEndpointRoleResponse, Refusal> {
+        Err(Refusal::new(ResultReason::PermissionDenied, "not now"))
+    }
+}
+```
 
 ## Limits
 

@@ -31,7 +31,7 @@ handler.on_notify = [](const kmipkit::NotifyRequest& req) {
 };
 ```
 
-The library answers *Query* and *Discover Versions* by itself. `on_query`, if
+The library answers *Query*, *Discover Versions* and *Set Endpoint Role* by itself. `on_query`, if
 set, receives that answer and changes what it wants of it. `on_message` is told
 the KMIP version of each message before the other functions are called:
 
@@ -139,6 +139,51 @@ one over the largest size `413 Content Too Large`. Then `receive()` and
 next `receive()` gives none.
 
 All of it is from 1.5.0 on.
+
+*Application Namespace*, *Defaults Information*, *Protection Storage Masks* and
+*Credential Information* are only in the answer of a server, as KMIP says. With one of
+them in yours the server is told *General Failure*, from 1.7.0 on.
+
+### Answering Discover Versions and Set Endpoint Role
+
+From 1.7.0 on, `on_discover_versions` answers *Discover Versions* and `on_set_endpoint_role`
+*Set Endpoint Role*, as `on_query` answers *Query*.
+
+The first starts from the versions of the library that the server lists, or all if it
+lists none, and may leave some out; with another, the server is told *General Failure*.
+
+The second is asked to take a role, and the roles of the request and of the answer are
+**of this program**, not of the server. The end that is the client sends the next
+request. An example, while `client.serve` answers a server:
+
+1. The server has no more to send, and asks this program to be the client
+   (`EndpointRole::Client`).
+2. If the answer is `EndpointRole::Client`, as the library's is, this program is the client
+   again: `client.serve` ends with `ServeEnd::RolesRestored`, and the next request is this program's
+   to send.
+3. If the function refuses, or answers `EndpointRole::Server`, this program goes on as the
+   server: `client.serve` does not end, and the next request is still the other end's.
+
+A refusal leaves the role as it was, and what counts is the role at the end of the
+message. If a server asks twice in one message, and this program takes the role of the
+client in the first and refuses the second, it is the client.
+
+This handler says only the newest version, and does not take the role back:
+
+```cpp
+handler.on_discover_versions = [](const kmipkit::DiscoverVersionsRequest&,
+                                  kmipkit::Version,
+                                  kmipkit::DiscoverVersionsResponse& answer) {
+    if (answer.protocol_versions.size() > 1) {
+        answer.protocol_versions.resize(1, answer.protocol_versions.front()); // the newest of them alone
+    }
+};
+handler.on_set_endpoint_role = [](const kmipkit::SetEndpointRoleRequest&,
+                                  kmipkit::Version,
+                                  kmipkit::SetEndpointRoleResponse&) {
+    throw kmipkit::Refusal(kmipkit::spec::ResultReason::PermissionDenied, "not now");
+};
+```
 
 ## Listening for server connections
 

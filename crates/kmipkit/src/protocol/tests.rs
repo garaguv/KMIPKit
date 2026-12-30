@@ -1091,7 +1091,7 @@ mod objects {
         KeyMaterial, KeyValue, KeyWrappingData, ManagedObject, OpaqueObject, OtpCredential,
         PasswordCredential, PgpKey, SecretData, SplitKey,
     };
-    use crate::protocol::{Error, Identifier};
+    use crate::protocol::{Enumerated, Error, Identifier};
     use crate::spec::{
         BlockCipherMode, CertificateType, CryptographicAlgorithm, EncodingOption, Enumeration,
         HashingAlgorithm, KeyFormatType, ObjectType, OtpAlgorithm, RecommendedCurve,
@@ -1510,6 +1510,36 @@ mod objects {
             seed.encode(Version::V2_1),
             Err(Error::NotInVersion { .. })
         ));
+
+        // "At least one of Seed and Key SHALL be specified" (KMIP 3.0 §3.4).
+        let nothing = KeyMaterial::SeedPrivateKey {
+            seed: None,
+            key: None,
+        };
+        // However the format and the material are made: what counts is what is sent.
+        let number = Ttlv::new(Tag::Seed, Value::Integer(1));
+        let known = Enumerated::from(KeyFormatType::SeedPrivateKey);
+        for format in [known, Enumerated::Unknown(known.value())] {
+            for (material, why) in [
+                (nothing.clone(), "has its Seed, its Key or both"),
+                (
+                    KeyMaterial::Other(Vec::new()),
+                    "has its Seed, its Key or both",
+                ),
+                (KeyMaterial::Other(vec![number.clone()]), "Seed must be"),
+                (KeyMaterial::Bytes(vec![1].into()), "a structure"),
+            ] {
+                let mut wrong = KeyBlock::raw(vec![1], CryptographicAlgorithm::MlDsa65, 0);
+                wrong.key_format_type = format;
+                wrong.key_value = Some(KeyValue::Plain {
+                    key_material: material,
+                    attributes: Vec::new(),
+                });
+                let error = ManagedObject::PrivateKey(wrong).encode(Version::V3_0);
+                let error = error.unwrap_err().to_string();
+                assert!(error.contains(why), "{error}");
+            }
+        }
     }
 
     #[test]
@@ -1591,6 +1621,38 @@ mod operations {
             .iter()
             .map(|field| field.tag.known().unwrap())
             .collect()
+    }
+
+    /// "SHALL be present if the Put Function is Replace" (§6.2.3).
+    #[test]
+    fn a_put_that_replaces_says_what() {
+        use crate::protocol::Enumerated;
+        use crate::protocol::operations::PutRequest;
+        use crate::spec::{Enumeration, PutFunction};
+
+        let mut put = PutRequest {
+            unique_identifier: "new".into(),
+            put_function: PutFunction::Replace.into(),
+            replaced_unique_identifier: None,
+            object: ManagedObject::SymmetricKey(KeyBlock::new(KeyFormatType::Raw, vec![1; 16])),
+            attributes: None,
+        };
+        for version in Version::ALL {
+            put.replaced_unique_identifier = None;
+            put.put_function = Enumerated::Unknown(PutFunction::Replace.value());
+            let error = put.encode(version).unwrap_err();
+            put.put_function = PutFunction::Replace.into();
+            assert_eq!(put.encode(version), Err(error.clone()));
+            let tag = Tag::ReplacedUniqueIdentifier;
+            assert!(
+                matches!(error, Error::Missing { tag: missing, .. } if missing == tag),
+                "{error}"
+            );
+            put.replaced_unique_identifier = Some("old".into());
+            let mut fields = round_trip(&put, version);
+            fields.retain(|field| field.tag.known() != Some(tag));
+            assert_eq!(PutRequest::decode(&fields, version), Err(error));
+        }
     }
 
     #[test]

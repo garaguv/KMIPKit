@@ -963,6 +963,9 @@ internal static unsafe partial class Native
     internal static partial void kmip_refusal_set_message(nint refusal, nint message);
 
     [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_handler_size();
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_client_serve(nint client, nint handlerPointer, nint how, nint error);
 
     [LibraryImport(LibraryName)]
@@ -1692,6 +1695,7 @@ internal static unsafe partial class Native
         "kmip_async_batch_send",
         "kmip_refusal_accept",
         "kmip_refusal_set_message",
+        "kmip_handler_size",
         "kmip_client_serve",
         "kmip_respond",
         "kmip_respond_with",

@@ -161,7 +161,10 @@ fn value(
     };
     let many = given.starts_with("Vec<") && given != "Vec<u8>";
     // One of two fields is required, which their types do not say.
-    let needed = owner == "CredentialPassword" && field.name == "password";
+    let needed = matches!(
+        (owner, field.name.as_str()),
+        ("CredentialPassword", "password") | ("SeedPrivateKey", "seed")
+    );
     if !full && optional && !needed {
         return Ok(None);
     }

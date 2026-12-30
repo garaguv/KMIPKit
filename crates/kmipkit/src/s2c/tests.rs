@@ -409,8 +409,11 @@ fn handlers_can_answer_query_themselves() {
         ) -> Result<QueryResponse, Refusal> {
             Ok(QueryResponse {
                 vendor_identification: Some("Example".into()),
-                // Credential Information does not exist before KMIP 3.0.
-                credential_information: Some(operations::CredentialInformation::default()),
+                // Performs CRL Checks does not exist before KMIP 3.0.
+                capability_information: vec![operations::CapabilityInformation {
+                    performs_crl_checks: Some(true),
+                    ..Default::default()
+                }],
                 ..default_query(&query, version)
             })
         }
@@ -426,6 +429,70 @@ fn handlers_can_answer_query_themselves() {
         item.result_reason,
         Some(ResultReason::GeneralFailure.into())
     );
+}
+
+/// A role whose answer cannot be written is not given: the server is told that
+/// its request failed, and the client goes on as the client.
+#[test]
+fn a_role_that_cannot_be_answered_is_not_given() {
+    struct Unwritable;
+    impl Handler for Unwritable {
+        fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_set_endpoint_role(
+            &mut self,
+            request: SetEndpointRoleRequest,
+            _: Version,
+        ) -> Result<SetEndpointRoleResponse, Refusal> {
+            let mut answer = default_set_endpoint_role(&request);
+            // Of a vendor, with something inside that cannot be written.
+            let inside = vec![Ttlv::new(TagId::REFUSED, Value::Integer(1))];
+            answer.extensions = vec![Ttlv::structure(TagId::new(0x54_0001).unwrap(), inside)];
+            Ok(answer)
+        }
+    }
+    let request = SetEndpointRoleRequest {
+        endpoint_role: EndpointRole::Client.into(),
+    };
+    let (reply, item) = ask(&mut Unwritable, &request, Version::V2_1);
+    assert_eq!(
+        item.result_reason,
+        Some(ResultReason::GeneralFailure.into())
+    );
+    assert_eq!(reply.role, EndpointRole::Server);
+}
+
+/// A role by its number is that role, as it is from C.
+#[test]
+fn a_role_is_the_one_of_its_number() {
+    struct ByNumber;
+    impl Handler for ByNumber {
+        fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_set_endpoint_role(
+            &mut self,
+            request: SetEndpointRoleRequest,
+            _: Version,
+        ) -> Result<SetEndpointRoleResponse, Refusal> {
+            let mut answer = default_set_endpoint_role(&request);
+            answer.endpoint_role = Enumerated::Unknown(EndpointRole::Client.value());
+            Ok(answer)
+        }
+    }
+    let request = SetEndpointRoleRequest {
+        endpoint_role: EndpointRole::Client.into(),
+    };
+    let (reply, item) = ask(&mut ByNumber, &request, Version::V2_1);
+    assert!(item.is_success(), "{item:?}");
+    assert_eq!(reply.role, EndpointRole::Client);
 }
 
 /// The limits of the connection hold for what arrives on it: a request the

@@ -49,12 +49,22 @@ from functools import cached_property
 from typing import Any
 
 from . import _convert, _ffi, _library
+from ._core import Request, Response
 from ._life import Life, Uncopied, received, taken
 from ._values import limit, set_field
 from .constants import Encoding, EndpointRole, ResultReason, ServeEnd, Version
-from .errors import LIBRARY_PREFIX, ClosedError, ListenerClosed, check
+from .errors import LIBRARY_PREFIX, ClosedError, InvalidArgument, ListenerClosed, check
 from .item import Item, Naming, _new_buffer, _take_buffer, _take_string
-from .operations import NotifyRequest, PutRequest, QueryRequest, QueryResponse
+from .operations import (
+    DiscoverVersionsRequest,
+    DiscoverVersionsResponse,
+    NotifyRequest,
+    PutRequest,
+    QueryRequest,
+    QueryResponse,
+    SetEndpointRoleRequest,
+    SetEndpointRoleResponse,
+)
 from .structures import MessageExtension
 
 _log = logging.getLogger("kmipkit")
@@ -97,6 +107,33 @@ class Handler:
         `version` of the connection. `response` is the library's answer;
         return another (`dataclasses.replace(response, ...)`) to change it,
         or None to give it as it is."""
+        raise NotImplementedError
+
+    def on_discover_versions(
+        self,
+        request: DiscoverVersionsRequest,
+        version: Version,
+        response: DiscoverVersionsResponse,
+    ) -> DiscoverVersionsResponse | None:
+        """A *Discover Versions*: the server asks which versions of KMIP the
+        client speaks. `response` has those of the library that the server
+        lists, or all if it lists none; return another with fewer, or None to
+        give it as it is. From 1.7.0 on."""
+        raise NotImplementedError
+
+    def on_set_endpoint_role(
+        self,
+        request: SetEndpointRoleRequest,
+        version: Version,
+        response: SetEndpointRoleResponse,
+    ) -> SetEndpointRoleResponse | None:
+        """A *Set Endpoint Role*: the server asks this program to take a role on
+        the connection. The `endpoint_role` of the request and of the response
+        are of this end, not of the server: the end that is
+        `EndpointRole.CLIENT` sends the next request. A server that is done
+        asks for `CLIENT`, and `response` has it: return None and the next
+        request is yours (`ServeEnd.ROLES_RESTORED`); raise `Refusal`, or
+        answer `SERVER`, and it is still the server's. From 1.7.0 on."""
         raise NotImplementedError
 
     def on_message(self, version: Version) -> None:
@@ -148,13 +185,35 @@ class _Functions:
 
     def __init__(self, handler: Handler) -> None:
         self.handler = handler
+        # Of these two, the methods it has now: one changed while it serves is not used.
+        self.taken = {
+            name: getattr(handler, name)
+            for name in ("on_discover_versions", "on_set_endpoint_role")
+        }
         # The last answer to Query and what it points to (its items too):
         # the library reads it after the function returns. Kept until the
         # next answer, or the end of serving.
         self.answer = _convert.Keep()
-        for name in ("on_put", "on_notify", "on_query", "on_message", "on_message_extensions"):
+        for name in (
+            "on_put",
+            "on_notify",
+            "on_query",
+            "on_discover_versions",
+            "on_set_endpoint_role",
+            "on_message",
+            "on_message_extensions",
+        ):
             if inspect.iscoroutinefunction(getattr(handler, name)):
                 raise TypeError(f"{name} of a Handler is a function, not a coroutine function")
+        new = [
+            name
+            for name in ("on_discover_versions", "on_set_endpoint_role")
+            if _defines(handler, name)
+        ]
+        if new and _lib().kmip_handler_size() < sizeof(_ffi.kmip_handler):
+            raise InvalidArgument(
+                f"this kmipkit_c does not know {new[0]}: it is older than this package"
+            )
         fields: dict[str, Any] = {name: kind for name, kind, *_ in _ffi.kmip_handler._fields_}
         self.c = _ffi.kmip_handler()
         self.c.size = sizeof(_ffi.kmip_handler)
@@ -163,8 +222,13 @@ class _Functions:
             self.c.on_put = fields["on_put"](self._put)
         if _defines(handler, "on_notify"):
             self.c.on_notify = fields["on_notify"](self._notify)
-        if _defines(handler, "on_query"):
-            self.c.on_query = fields["on_query"](self._query)
+        for name, request, response in (
+            ("on_query", QueryRequest, QueryResponse),
+            ("on_discover_versions", DiscoverVersionsRequest, DiscoverVersionsResponse),
+            ("on_set_endpoint_role", SetEndpointRoleRequest, SetEndpointRoleResponse),
+        ):
+            if _defines(handler, name):
+                setattr(self.c, name, fields[name](self._asked(name, request, response)))
         if _defines(handler, "on_message"):
             self.c.on_message = fields["on_message"](self._message)
         if _defines(handler, "on_message_extensions"):
@@ -264,33 +328,45 @@ class _Functions:
         except BaseException:  # noqa: BLE001 - not even from logging
             pass
 
-    def _query(
-        self, user: int | None, request: Any, version: int, response: Any, refusal: int | None
-    ) -> int:
-        del user
+    def _asked(
+        self, name: str, request_type: type[Request[Any]], response_type: type[Response]
+    ) -> Callable[..., int]:
+        """The function of C that gives the answer of the method `name` to a request."""
 
-        def query() -> None:
-            given = _convert.payload_from_c(QueryResponse, response.contents)
-            answer = self.handler.on_query(
-                _convert.payload_from_c(QueryRequest, request.contents), Version(version), given
-            )
-            if answer is None:
-                return
-            if not isinstance(answer, QueryResponse):
-                raise TypeError(f"on_query returns a QueryResponse, not {type(answer).__name__}")
-            keep = _convert.Keep()
-            keep.alive.append(given)
-            # Nothing of what the library proposed stays: what the answer leaves out is not sent.
-            c = response.contents
-            size, owner = c.size, c.owner
-            memset(addressof(c), 0, min(size, sizeof(c)))
-            c.size, c.owner = size, owner
-            _convert.response_to_c(answer, c, keep)
-            # The previous answer has been read: this one takes its place.
-            self.answer.wipe()
-            self.answer = keep
+        def called(
+            user: int | None, request: Any, version: int, response: Any, refusal: int | None
+        ) -> int:
+            del user
 
-        return self._answer(refusal, query)
+            def ask() -> object:
+                given = _convert.payload_from_c(response_type, response.contents)
+                method = self.taken.get(name) or getattr(self.handler, name)
+                answer = method(
+                    _convert.payload_from_c(request_type, request.contents), Version(version), given
+                )
+                if answer is None or inspect.isawaitable(answer):
+                    return answer
+                if not isinstance(answer, response_type):
+                    raise TypeError(
+                        f"{name} returns a {response_type.__name__}, not {type(answer).__name__}"
+                    )
+                keep = _convert.Keep()
+                keep.alive.append(given)
+                # Nothing of what the library proposed stays: what the answer
+                # leaves out is not sent.
+                c = response.contents
+                size, owner = c.size, c.owner
+                memset(addressof(c), 0, min(size, sizeof(c)))
+                c.size, c.owner = size, owner
+                _convert.response_to_c(answer, c, keep)
+                # The previous answer has been read: this one takes its place.
+                self.answer.wipe()
+                self.answer = keep
+                return None
+
+            return self._answer(refusal, ask)
+
+        return called
 
 
 def _serve_with(handler: Handler, serve: Callable[[Any, Any, Any], int]) -> ServeEnd:

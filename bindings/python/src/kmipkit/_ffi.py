@@ -2937,6 +2937,8 @@ class kmip_handler(Structure):
         ("on_message", CFUNCTYPE(None, c_void_p, c_uint32)),
         ("on_message_extensions", CFUNCTYPE(c_uint32, c_void_p, c_uint32, c_void_p, c_uint32, c_void_p, c_void_p)),
         ("confirms", c_bool),
+        ("on_discover_versions", CFUNCTYPE(c_uint32, c_void_p, POINTER(kmip_discover_versions_request), c_uint32, POINTER(kmip_discover_versions_response), c_void_p)),
+        ("on_set_endpoint_role", CFUNCTYPE(c_uint32, c_void_p, POINTER(kmip_set_endpoint_role_request), c_uint32, POINTER(kmip_set_endpoint_role_response), c_void_p)),
     ]
 
 
@@ -3417,6 +3419,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_async_batch_send": (c_uint32, (c_void_p, c_void_p, kmip_batch_completion, c_void_p, POINTER(c_void_p))),
     "kmip_refusal_accept": (None, (c_void_p,)),
     "kmip_refusal_set_message": (None, (c_void_p, c_char_p)),
+    "kmip_handler_size": (c_size_t, ()),
     "kmip_client_serve": (c_uint32, (c_void_p, POINTER(kmip_handler), c_void_p, POINTER(c_void_p))),
     "kmip_respond": (c_uint32, (POINTER(kmip_handler), kmip_bytes, POINTER(kmip_buffer), c_void_p, POINTER(c_void_p))),
     "kmip_respond_with": (c_uint32, (POINTER(kmip_handler), kmip_bytes, c_void_p, c_size_t, c_size_t, POINTER(kmip_buffer), c_void_p, POINTER(c_void_p))),

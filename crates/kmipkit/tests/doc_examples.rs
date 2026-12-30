@@ -7178,6 +7178,53 @@ mod docs_rust_server_requests_9 {
     }
 }
 
+/// `docs/rust/server-requests.md`, example 10.
+#[rustfmt::skip]
+mod docs_rust_server_requests_10 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        use kmipkit::Version;
+        use kmipkit::protocol::operations::{
+            DiscoverVersionsRequest, DiscoverVersionsResponse, NotifyRequest, PutRequest,
+            SetEndpointRoleRequest, SetEndpointRoleResponse,
+        };
+        use kmipkit::s2c::{self, Handler, Refusal};
+        use kmipkit::spec::ResultReason;
+
+        struct Newer;
+
+        impl Handler for Newer {
+            fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+                Ok(())
+            }
+
+            fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+                Ok(())
+            }
+
+            fn on_discover_versions(
+                &mut self,
+                request: DiscoverVersionsRequest,
+                _: Version,
+            ) -> Result<DiscoverVersionsResponse, Refusal> {
+                let mut answer = s2c::default_discover_versions(&request);
+                answer.protocol_versions.truncate(1);
+                Ok(answer)
+            }
+
+            fn on_set_endpoint_role(
+                &mut self,
+                _: SetEndpointRoleRequest,
+                _: Version,
+            ) -> Result<SetEndpointRoleResponse, Refusal> {
+                Err(Refusal::new(ResultReason::PermissionDenied, "not now"))
+            }
+        }
+        Ok(())
+    }
+}
+
 /// `docs/rust/settings.md`, example 1.
 #[rustfmt::skip]
 mod docs_rust_settings_1 {

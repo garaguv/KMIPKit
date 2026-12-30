@@ -20,12 +20,12 @@ import (
 	"unsafe"
 )
 
-// Handler answers what a server sends to the client: Put, Notify and
-// Query, over a connection the server opened to a Listener, or over the
+// Handler answers what a server sends to the client: Put, Notify, Query,
+// Discover Versions and Set Endpoint Role, over a connection the server opened to a Listener, or over the
 // client's own connection after exchanging roles (Client.Serve). Each
 // function returns nil to accept the request, or the Refusal to answer
 // with; a nil function refuses Put and Notify as not supported, and gives
-// the library's answer to Query. Serving uses the functions it has when it
+// the library's answer to the others. Serving uses the functions it has when it
 // starts: a change of them is for the next time.
 type Handler struct {
 	// OnPut is told of an object the server gives.
@@ -51,6 +51,18 @@ type Handler struct {
 	// other Refusal refuses the whole message, of which nothing is
 	// performed. Nil: none is understood. From 1.5.0 on.
 	OnMessageExtensions func(operation Operation, extensions []*MessageExtension, version Version) ([]*MessageExtension, *Refusal)
+	// OnDiscoverVersions is asked which versions of KMIP the client speaks, as
+	// OnQuery: response arrives with those of the library that the server
+	// lists, or all if it lists none, and may have fewer. From 1.7.0 on.
+	OnDiscoverVersions func(request *DiscoverVersionsRequest, version Version, response *DiscoverVersionsResponse) *Refusal
+	// OnSetEndpointRole is told that the server asks this program to take a
+	// role on the connection, as OnQuery. The EndpointRole of the request and
+	// of the response are of this end, not of the server: the end that is
+	// EndpointRoleClient sends the next request. A server that is done asks for
+	// EndpointRoleClient, and response has it: return nil and the next request
+	// is yours (ServeEndRolesRestored). Refuse, or answer EndpointRoleServer,
+	// and it is still the server's. From 1.7.0 on.
+	OnSetEndpointRole func(request *SetEndpointRoleRequest, version Version, response *SetEndpointRoleResponse) *Refusal
 }
 
 // Refusal is how a handler refuses a request.
@@ -128,6 +140,9 @@ func serving(h *Handler, f func(handler *C.kmip_handler) error) error {
 	// The functions it has now: one changed while it serves is for the next time.
 	set := *h
 	h = &set
+	if (h.OnDiscoverVersions != nil || h.OnSetEndpointRole != nil) && C.kmip_handler_size() < C.sizeof_kmip_handler {
+		return argumentError("this kmipkit_c does not know OnDiscoverVersions nor OnSetEndpointRole: it is older than this package")
+	}
 	state := &handlerState{handler: h}
 	handle := cgo.NewHandle(state)
 	defer handle.Delete()
@@ -142,7 +157,7 @@ func serving(h *Handler, f func(handler *C.kmip_handler) error) error {
 		}
 		return 0
 	}
-	C.kmipkit_go_handler(c, C.uintptr_t(handle), flag(h.OnPut != nil), flag(h.OnNotify != nil), flag(h.OnQuery != nil), flag(h.OnMessage != nil), flag(h.OnMessageExtensions != nil))
+	C.kmipkit_go_handler(c, C.uintptr_t(handle), flag(h.OnPut != nil), flag(h.OnNotify != nil), flag(h.OnQuery != nil), flag(h.OnDiscoverVersions != nil), flag(h.OnSetEndpointRole != nil), flag(h.OnMessage != nil), flag(h.OnMessageExtensions != nil))
 	return f(c)
 }
 

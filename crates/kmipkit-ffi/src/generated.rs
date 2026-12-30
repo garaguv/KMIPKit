@@ -5798,7 +5798,7 @@ pub mod put {
     use kmipkit::protocol::objects::ManagedObject;
     use kmipkit::protocol::operations::Payload;
     use kmipkit::protocol::{Enumerated, Identifier};
-    use kmipkit::spec::{PutFunction, Tag};
+    use kmipkit::spec::{Enumeration, PutFunction, Tag};
     use kmipkit::ttlv::Ttlv;
 
     use crate::attributes::kmip_attributes;

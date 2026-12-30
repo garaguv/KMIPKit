@@ -21,14 +21,23 @@ import {
   responseToC,
   valuesFromC,
 } from './convert.ts';
-import { attempt, attemptOff, ListenerClosed, StateError } from './errors.ts';
+import { attempt, attemptOff, InvalidArgument, ListenerClosed, StateError } from './errors.ts';
 import * as ffi from './ffi.ts';
 import type { Naming } from './item.ts';
 import { Item, namingToC, takeBuffer, takeText, withBuffer } from './item.ts';
 import { Life, Owned, reasonOf, tell, Turns } from './life.ts';
 import type { Layout, Pointer } from './native.ts';
 import { callbacks, lib, off, readBytes, readSized, Struct, writeBytes } from './native.ts';
-import { NotifyRequest, PutRequest, QueryRequest, QueryResponse } from './operations.ts';
+import {
+  DiscoverVersionsRequest,
+  DiscoverVersionsResponse,
+  NotifyRequest,
+  PutRequest,
+  QueryRequest,
+  QueryResponse,
+  SetEndpointRoleRequest,
+  SetEndpointRoleResponse,
+} from './operations.ts';
 import { scalarsToC, textsToC } from './options.ts';
 import { messageExtension, type MessageExtension } from './types.ts';
 import { bytes, callable, fields, kindOf, long, number, present } from './values.ts';
@@ -76,6 +85,34 @@ export interface Handler {
     version: Version,
     response: QueryResponse,
   ): QueryResponse | null | undefined | void | Promise<QueryResponse | null | undefined | void>;
+  /** A *Discover Versions*: the server asks which versions of KMIP the client speaks. `response` has
+   * those of the library that the server lists, or all if it lists none; return another with fewer.
+   * From 1.7.0 on. */
+  onDiscoverVersions?(
+    request: DiscoverVersionsRequest,
+    version: Version,
+    response: DiscoverVersionsResponse,
+  ):
+    | DiscoverVersionsResponse
+    | null
+    | undefined
+    | void
+    | Promise<DiscoverVersionsResponse | null | undefined | void>;
+  /** A *Set Endpoint Role*: the server asks this program to take a role on the connection. The
+   * `endpointRole` of the request and of the response are of this end, not of the server: the end that
+   * is `EndpointRole.CLIENT` sends the next request. A server that is done asks for `CLIENT`, and
+   * `response` has it: return nothing and the next request is yours (`ServeEnd.ROLES_RESTORED`); throw a
+   * `Refusal`, or answer `SERVER`, and it is still the server's. From 1.7.0 on. */
+  onSetEndpointRole?(
+    request: SetEndpointRoleRequest,
+    version: Version,
+    response: SetEndpointRoleResponse,
+  ):
+    | SetEndpointRoleResponse
+    | null
+    | undefined
+    | void
+    | Promise<SetEndpointRoleResponse | null | undefined | void>;
   /** Told the KMIP `version` of each message the server sends, before the functions above are called
    * for its requests: what they receive is written in that version. Nothing waits for it. */
   onMessage?(version: Version): unknown;
@@ -123,11 +160,27 @@ export async function serveWith<T extends number>(
     on_put: handler.onPut && callable(handler.onPut, 'Handler.onPut'),
     on_notify: handler.onNotify && callable(handler.onNotify, 'Handler.onNotify'),
     on_query: handler.onQuery && callable(handler.onQuery, 'Handler.onQuery'),
+    on_discover_versions:
+      handler.onDiscoverVersions &&
+      callable(handler.onDiscoverVersions, 'Handler.onDiscoverVersions'),
+    on_set_endpoint_role:
+      handler.onSetEndpointRole && callable(handler.onSetEndpointRole, 'Handler.onSetEndpointRole'),
     on_message: handler.onMessage && callable(handler.onMessage, 'Handler.onMessage'),
     on_message_extensions:
       handler.onMessageExtensions &&
       callable(handler.onMessageExtensions, 'Handler.onMessageExtensions'),
   };
+  // Of these two, the functions it has now: one changed while it serves is not used.
+  const { onDiscoverVersions, onSetEndpointRole } = handler;
+  if (
+    (onDiscoverVersions || onSetEndpointRole) &&
+    lib().kmip_handler_size() < ffi.kmip_handler.size
+  ) {
+    const name = onDiscoverVersions ? 'onDiscoverVersions' : 'onSetEndpointRole';
+    throw new InvalidArgument(
+      `this kmipkit_c does not know ${name}: it is older than this package`,
+    );
+  }
   // The last answer to Query and what it points to: the library reads it after
   // the function returns. Kept until the next answer, or the end of serving.
   // Memory of the addon's: the library reads it on its thread, which may outlive this one.
@@ -158,6 +211,46 @@ export async function serveWith<T extends number>(
       return reason;
     }
   };
+
+  /** The function of C that gives the answer of `ask`, the function `name` of the handler, which starts
+   * from that of the library. */
+  const asked =
+    <Q extends Request<Response>, R extends Response>(
+      layout: Layout,
+      Asked: new (values: never) => Q,
+      Answer: abstract new (...values: never[]) => R,
+      name: string,
+      ask: (request: Q, version: Version, response: R) => unknown,
+    ) =>
+    (request: Pointer, version: number, response: Pointer, refusal: Pointer | null) =>
+      answer(refusal, async () => {
+        const c = readSized(layout, response);
+        const proposed = responseFromC(Answer as unknown as new (values: ResponseValues) => R, c);
+        const said = await ask(requestFromC(Asked, request), version, proposed);
+        if (said === undefined || said === null) return;
+        if (!(said instanceof Answer)) {
+          throw new TypeError(`${name} returns a ${Answer.name}, not ${kindOf(said)}`);
+        }
+        const keep = new Kept(true);
+        try {
+          // Nothing of what the library proposed stays: what the answer
+          // leaves out is not sent.
+          const written = Buffer.alloc(layout.size);
+          const made: Struct<Layout> = new Struct(layout, written, 0, response);
+          made.set('size', c.get('size') as number).set('owner', c.get('owner') as Pointer | null);
+          responseToC(said, made, keep);
+          writeBytes(
+            response,
+            written.subarray(0, Math.min(c.get('size') as number, written.length)),
+          );
+        } catch (error) {
+          keep.wipe();
+          throw error;
+        }
+        // The previous answer has been read: this one takes its place.
+        answered.wipe();
+        answered = keep;
+      });
 
   const called = callbacks({
     'kmip_handler.on_put': (request: Pointer, refusal: Pointer | null) =>
@@ -199,44 +292,31 @@ export async function serveWith<T extends number>(
           }
         }
       }),
-    'kmip_handler.on_query': (
-      request: Pointer,
-      version: number,
-      response: Pointer,
-      refusal: Pointer | null,
-    ) =>
-      answer(refusal, async () => {
-        const c = readSized(ffi.kmip_query_response, response);
-        const proposed = responseFromC(
-          QueryResponse as unknown as new (values: ResponseValues) => QueryResponse,
-          c,
-        );
-        const said = await handler.onQuery?.(
-          requestFromC(QueryRequest, request),
-          version,
-          proposed,
-        );
-        if (said === undefined || said === null) return;
-        if (!(said instanceof QueryResponse)) {
-          throw new TypeError(`onQuery returns a QueryResponse, not ${kindOf(said)}`);
-        }
-        const keep = new Kept(true);
-        try {
-          // Nothing of what the library proposed stays: what the answer
-          // leaves out is not sent.
-          const written = Buffer.alloc(ffi.kmip_query_response.size);
-          const made: Struct<Layout> = new Struct(ffi.kmip_query_response, written, 0, response);
-          made.set('size', c.get('size')).set('owner', c.get('owner'));
-          responseToC(said, made, keep);
-          writeBytes(response, written.subarray(0, Math.min(c.get('size'), written.length)));
-        } catch (error) {
-          keep.wipe();
-          throw error;
-        }
-        // The previous answer has been read: this one takes its place.
-        answered.wipe();
-        answered = keep;
-      }),
+    'kmip_handler.on_query': asked(
+      ffi.kmip_query_response,
+      QueryRequest,
+      QueryResponse,
+      'onQuery',
+      (request, version, response) => handler.onQuery?.(request, version, response),
+    ),
+    'kmip_handler.on_discover_versions': asked(
+      ffi.kmip_discover_versions_response,
+      DiscoverVersionsRequest,
+      DiscoverVersionsResponse,
+      'onDiscoverVersions',
+      (request, version, response) =>
+        onDiscoverVersions &&
+        Reflect.apply(onDiscoverVersions, handler, [request, version, response]),
+    ),
+    'kmip_handler.on_set_endpoint_role': asked(
+      ffi.kmip_set_endpoint_role_response,
+      SetEndpointRoleRequest,
+      SetEndpointRoleResponse,
+      'onSetEndpointRole',
+      (request, version, response) =>
+        onSetEndpointRole &&
+        Reflect.apply(onSetEndpointRole, handler, [request, version, response]),
+    ),
   });
   try {
     return await keeping(async (keep) => {
@@ -245,6 +325,8 @@ export async function serveWith<T extends number>(
         'on_put',
         'on_notify',
         'on_query',
+        'on_discover_versions',
+        'on_set_endpoint_role',
         'on_message',
         'on_message_extensions',
       ] as const) {

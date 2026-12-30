@@ -1159,6 +1159,65 @@ test('common_trace_of_a_cancelled_call', async () => {
   assert.deepEqual(unsent, [true, false]);
 });
 
+test('common_answers_of_a_handler', async () => {
+  for (const [word, request, expected, after, times] of rows('answers_of_a_handler')) {
+    const { Item, Tag } = k;
+    let calls = 0;
+    // Refuses, or gives the answer an extension with a tag of KMIP.
+    const asked = () => {
+      calls += 1;
+      if (word === 'refuses' || (word === 'once' && calls > 1)) {
+        throw new k.Refusal(k.ResultReason.PERMISSION_DENIED, 'not now');
+      }
+      return word === 'kmip-tag'
+        ? { extensions: [Item.text(Tag.APPLICATION_NAMESPACE, 'ns')] }
+        : {};
+    };
+    const changes: Record<string, Partial<k.QueryResponse>> = {
+      other: { vendorIdentification: 'Example' },
+      namespaces: { applicationNamespaces: ['ns'] },
+      defaults: { defaultsInformation: Item.structure(Tag.DEFAULTS_INFORMATION) },
+      masks: { protectionStorageMasks: [1] },
+      credentials: {
+        credentialInformation: Item.structure(
+          Tag.CREDENTIAL_INFORMATION,
+          Item.enumeration(Tag.CREDENTIAL_TYPE, 1),
+        ),
+      },
+    };
+    const roles: Record<string, k.EndpointRole> = {
+      other: k.EndpointRole.SERVER,
+      unknown: 0x80000001,
+    };
+    /* eslint-disable @typescript-eslint/no-misused-spread */
+    const handler: k.Handler = {
+      onPut: () => void (calls += 1),
+      onQuery: (_, _version, response) => {
+        return new k.QueryResponse({ ...response, ...asked(), ...changes[word!] });
+      },
+      onDiscoverVersions: (_, _version, response) => {
+        const change = asked();
+        let { protocolVersions } = response;
+        if (word === 'other') protocolVersions = protocolVersions!.slice(1, 2);
+        if (word === 'stranger') protocolVersions = [Item.protocolVersion(k.Version.V3_0)];
+        return new k.DiscoverVersionsResponse({ ...response, ...change, protocolVersions });
+      },
+      onSetEndpointRole: (_, _version, response) => {
+        const change = asked();
+        const endpointRole = roles[word!] ?? response.endpointRole;
+        return Promise.resolve(
+          new k.SetEndpointRoleResponse({ ...response, ...change, endpointRole }),
+        );
+      },
+    };
+    /* eslint-enable @typescript-eslint/no-misused-spread */
+    const said = await k.respond(handler, unhex(request!), { timeStamp: 1_700_000_000 });
+    assert.equal(said.response.toString('hex'), expected, word);
+    assert.equal(said.role, after === 'client' ? k.EndpointRole.CLIENT : k.EndpointRole.SERVER);
+    assert.equal(calls, Number(times), word);
+  }
+});
+
 test('common_respond_to_so_many_items', async () => {
   for (const [request] of rows('respond_to_so_many_items')) {
     for (const maxMessageItems of [2, 0]) {
@@ -1335,4 +1394,46 @@ test('common_tape_key_refused', () => {
     () => k.tape.attributesToCreate(k.TapeFormat.LTO4, one, one, ''),
     'the barcode of the tape is empty',
   );
+});
+
+test('a handler changed while it serves goes on as it was', async () => {
+  const handler: k.Handler = {
+    onMessage: () => {
+      delete handler.onSetEndpointRole;
+    },
+    onSetEndpointRole: () => {
+      throw new k.Refusal(k.ResultReason.PERMISSION_DENIED, 'not now');
+    },
+  };
+  // The server asks this end to be the client.
+  const line = rows('answers_of_a_handler').find(
+    ([word, request]) => word === 'refuses' && request!.includes('42015105'),
+  )!;
+  const { response, role } = await k.respond(handler, unhex(line[1]!), {
+    timeStamp: 1_700_000_000,
+  });
+  assert.equal(response.toString('hex'), line[2]);
+  assert.equal(role, k.EndpointRole.SERVER);
+});
+
+test('a function of before is looked up for each request, and may have no prototype', async () => {
+  const bare = <T extends object>(function_: T): T => Object.setPrototypeOf(function_, null) as T;
+  const handler: k.Handler = {
+    onMessage: () => {
+      handler.onPut = () => {
+        throw new k.Refusal(k.ResultReason.PERMISSION_DENIED, 'closed');
+      };
+    },
+    onPut: () => undefined,
+    onDiscoverVersions: bare(() => null),
+  };
+  const lines = rows('answers_of_a_handler');
+  // A Put that the handler of the list takes, and a Discover Versions.
+  const put = lines.find(
+    (line) => line[1]!.includes('42005c05000000040000001c') && line[4] === '1',
+  )!;
+  const { response } = await k.respond(handler, unhex(put[1]!));
+  assert.ok(response.includes('closed'));
+  const versions = lines.find(([word]) => word === 'same')!;
+  assert.ok((await k.respond(handler, unhex(versions[1]!))).response.length > 0);
 });

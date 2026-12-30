@@ -5450,6 +5450,25 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_HANDLER_SIZE =
+        Library.function("kmip_handler_size", FunctionDescriptor.of(JAVA_LONG));
+
+    /**
+     * The bytes of the {@code kmip_handler} that this library knows: less than those of
+     * the header, and it does not know the last functions. For a program that may
+     * run with a library older than its header, before it sets {@code on_discover_versions}
+     * or {@code on_set_endpoint_role}: kmipkit_c 1.6.1 and before do not have this function,
+     * and leave those two without a word. From 1.7.0 on the library refuses a
+     * function that it does not know. From 1.7.0 on.
+     */
+    static long kmip_handler_size() {
+        try {
+            return (long) KMIP_HANDLER_SIZE.invokeExact();
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_CLIENT_SERVE =
         Library.function("kmip_client_serve", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
@@ -8272,6 +8291,28 @@ final class Native {
         FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
 
     /**
+     * A <em>Discover Versions</em>: the server asks which versions of KMIP the client
+     * speaks. As {@code on_query}; the response arrives with those of the library that
+     * the server lists, or all if it lists none, and may have fewer, not others. From
+     * 1.7.0 on.
+     */
+    static final FunctionDescriptor KMIP_HANDLER_ON_DISCOVER_VERSIONS =
+        FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
+
+    /**
+     * A <em>Set Endpoint Role</em>: the server asks this program to take a role on the
+     * connection. As {@code on_query}. The {@code endpoint_role} of the request and of the
+     * response are of this end, not of the server: while it is
+     * {@code KMIP_ENDPOINT_ROLE_SERVER}, the other end sends the requests; once it is
+     * {@code KMIP_ENDPOINT_ROLE_CLIENT}, this one does. A server that is done asks for
+     * {@code KMIP_ENDPOINT_ROLE_CLIENT}; the response arrives with it: return 0, and the next
+     * request is yours to send ({@code KMIP_SERVE_END_ROLES_RESTORED}). Refuse, and the
+     * next is still the server's. From 1.7.0 on.
+     */
+    static final FunctionDescriptor KMIP_HANDLER_ON_SET_ENDPOINT_ROLE =
+        FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
+
+    /**
      * Sends a request of another client as one of this client, and gives the
      * message of the server. A request answered with nothing gives nothing.
      */
@@ -8604,6 +8645,7 @@ final class Native {
         "kmip_async_batch_send",
         "kmip_refusal_accept",
         "kmip_refusal_set_message",
+        "kmip_handler_size",
         "kmip_client_serve",
         "kmip_respond",
         "kmip_respond_with",

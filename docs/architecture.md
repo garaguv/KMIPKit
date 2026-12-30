@@ -338,7 +338,7 @@ version negotiation, and fluent calls such as
 
 ### `s2c`
 Answering the requests a server sends. Applications implement
-`s2c::Handler` (`on_put`, `on_notify`, and optionally `on_query`); *Discover
+`s2c::Handler` (`on_put`, `on_notify`, and optionally one for each of the others); *Discover
 Versions*, *Query* and *Set Endpoint Role* are answered by the library.
 
 - `s2c::respond(handler, request bytes, now) -> Reply` is the whole logic and

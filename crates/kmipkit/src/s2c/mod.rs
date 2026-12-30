@@ -1,10 +1,11 @@
 //! Server-to-client operations: answering the requests a KMIP server sends.
 //!
 //! A server may push objects to a client (*Put*), tell it that attributes
-//! changed (*Notify*), and ask what it supports (*Query*, *Discover
-//! Versions*). The application says what to do with the first two by
-//! implementing [`Handler`]; the library answers the other two, reads the
-//! requests and writes the responses.
+//! changed (*Notify*), ask what it supports (*Query*, *Discover Versions*),
+//! and ask for the other role on the connection (*Set Endpoint Role*). The
+//! application says what to do with the first two by implementing
+//! [`Handler`]; the library answers the others, unless the handler does, reads
+//! the requests and writes the responses.
 //!
 //! ```no_run
 //! use kmipkit::protocol::operations::{NotifyRequest, PutRequest};
@@ -49,7 +50,6 @@ use zeroize::Zeroizing;
 
 use crate::Version;
 use crate::codec::quoted_name;
-use crate::protocol::Enumerated;
 use crate::protocol::message::{
     MessageExtension, RequestBatchItem, RequestMessage, ResponseBatchItem, ResponseHeader,
     ResponseMessage, request_version,
@@ -59,12 +59,13 @@ use crate::protocol::operations::{
     ProtocolVersion, PutRequest, PutResponse, QueryRequest, QueryResponse, SetEndpointRoleRequest,
     SetEndpointRoleResponse,
 };
+use crate::protocol::{self, Enumerated};
 use crate::spec::{
     BatchErrorContinuationOption, EndpointRole, Enumeration, ObjectType, Operation, QueryFunction,
     ResultReason, ResultStatus, Tag,
 };
 use crate::transport::{self, Responder};
-use crate::ttlv::{self, EncodeError, Limits, TagId};
+use crate::ttlv::{self, EncodeError, Limits, TagId, Ttlv};
 
 /// The operations a server may ask of a client.
 pub const OPERATIONS: [Operation; 5] = [
@@ -88,12 +89,53 @@ pub trait Handler {
     /// the operations of this module and every object type of `version`;
     /// override it to say more (*Vendor Identification*, profiles...) or
     /// less.
+    ///
+    /// An answer with *Application Namespace*, *Defaults Information*,
+    /// *Protection Storage Masks* or *Credential Information*, which KMIP has
+    /// in that of a server alone (§6.2.4 of KMIP 2.0, 2.1 and 3.0), is not sent: the server gets a failure.
     fn on_query(
         &mut self,
         query: QueryRequest,
         version: Version,
     ) -> Result<QueryResponse, Refusal> {
         Ok(default_query(&query, version))
+    }
+
+    /// The server asks which versions of KMIP the client speaks. The default
+    /// is [`default_discover_versions`]; override it to say fewer, or in
+    /// another order. One that the default does not have is not sent: the
+    /// server gets a failure.
+    fn on_discover_versions(
+        &mut self,
+        request: DiscoverVersionsRequest,
+        version: Version,
+    ) -> Result<DiscoverVersionsResponse, Refusal> {
+        let _ = version;
+        Ok(default_discover_versions(&request))
+    }
+
+    /// The server asks this program to take a role on the connection: the
+    /// [`EndpointRole`] of the request, and that of the answer, are of **this**
+    /// end, not of the server. While this end is the
+    /// [`Server`](EndpointRole::Server), it is the other that sends requests;
+    /// once it is the [`Client`](EndpointRole::Client), it is this one.
+    ///
+    /// So a server that is done asks for `Client`. Answer `Client`, as the
+    /// default does ([`default_set_endpoint_role`]), and the next request is
+    /// yours to send: [`serve`] returns [`End::RolesRestored`]. Refuse, or
+    /// answer `Server`, and the next request is still the server's: [`serve`]
+    /// goes on. A role that KMIP does not have is refused without asking.
+    ///
+    /// A refusal leaves the role as it was, and what counts is the role at the end
+    /// of the message: with two of these requests in one, `Client` answered to
+    /// the first and a refusal of the second leave this end as the client.
+    fn on_set_endpoint_role(
+        &mut self,
+        request: SetEndpointRoleRequest,
+        version: Version,
+    ) -> Result<SetEndpointRoleResponse, Refusal> {
+        let _ = version;
+        Ok(default_set_endpoint_role(&request))
     }
 
     /// The request for `operation` carries *Message Extensions*: what a
@@ -310,6 +352,9 @@ pub fn respond_with(handler: &mut dyn Handler, request: &[u8], now: i64, limits:
                                 ..answer(handler, item, version, &mut role)
                             };
                             (answered, bytes) = writable(performed, item, version);
+                            if !answered.is_success() {
+                                role = before;
+                            }
                         }
                         if !fits(&answered, bytes) {
                             role = before;
@@ -458,11 +503,19 @@ fn answer(
     let payload = match item.operation.known() {
         Some(Operation::DiscoverVersions) => DiscoverVersionsRequest::decode(fields, version)
             .map_err(invalid)
-            .map(|request| discover_versions(&request).encode(version)),
+            .and_then(|request| {
+                let speaks = default_discover_versions(&request).protocol_versions;
+                let response = handler.on_discover_versions(request, version)?;
+                Ok(only_of(&response, &speaks)
+                    .and_then(|()| written(&response, &response.extensions, version)))
+            }),
         Some(Operation::Query) => QueryRequest::decode(fields, version)
             .map_err(invalid)
             .and_then(|query| handler.on_query(query, version))
-            .map(|response| response.encode(version)),
+            .map(|response| {
+                of_a_client(&response)?;
+                written(&response, &response.extensions, version)
+            }),
         Some(Operation::Put) => PutRequest::decode(fields, version)
             .map_err(invalid)
             .and_then(|put| handler.on_put(put))
@@ -473,21 +526,23 @@ fn answer(
             .map(|()| NotifyResponse::default().encode(version)),
         Some(Operation::SetEndpointRole) => SetEndpointRoleRequest::decode(fields, version)
             .map_err(invalid)
-            .and_then(|request| {
-                let asked = request.endpoint_role.known().ok_or_else(|| {
-                    Refusal::new(ResultReason::InvalidField, "unknown Endpoint Role")
-                })?;
-                *role = asked;
-                let response = SetEndpointRoleResponse {
-                    endpoint_role: request.endpoint_role,
-                    raw_ttlv: Default::default(),
-                    raw_json: Default::default(),
-                    raw_xml: Default::default(),
-                    extensions: Vec::new(),
-                    unread_attributes: Vec::new(),
-                    message_extensions: Vec::new(),
-                };
-                Ok(response.encode(version))
+            .and_then(|request| match request.endpoint_role.known() {
+                Some(_) => handler.on_set_endpoint_role(request, version),
+                None => Err(Refusal::new(
+                    ResultReason::InvalidField,
+                    "unknown Endpoint Role",
+                )),
+            })
+            .map(|response| {
+                // By its number, which is what is sent, however the value was made.
+                *role =
+                    EndpointRole::from_value(response.endpoint_role.value()).ok_or_else(|| {
+                        protocol::Error::Invalid {
+                            tag: Tag::EndpointRole.into(),
+                            reason: "the handler answered a role that KMIP does not have".into(),
+                        }
+                    })?;
+                written(&response, &response.extensions, version)
             }),
         _ => Err(Refusal::new(
             ResultReason::OperationNotSupported,
@@ -508,6 +563,71 @@ fn answer(
     }
 }
 
+/// The payload that a handler answered. Its extensions are of vendors: with a tag
+/// of KMIP there, the answer would say what the library checked that it does not.
+fn written(
+    answer: &impl Payload,
+    extensions: &[Ttlv],
+    version: Version,
+) -> Result<Vec<Ttlv>, protocol::Error> {
+    match extensions.iter().find(|item| !item.tag.is_extension()) {
+        None => answer.encode(version),
+        Some(item) => Err(protocol::Error::Invalid {
+            tag: item.tag,
+            reason: "an extension of an answer has a tag of a vendor".into(),
+        }),
+    }
+}
+
+/// Checks that the versions of an answer to *Discover Versions* are of those that
+/// the client speaks and the server listed.
+fn only_of(
+    answer: &DiscoverVersionsResponse,
+    speaks: &[ProtocolVersion],
+) -> Result<(), protocol::Error> {
+    let other = |version: &&ProtocolVersion| !speaks.contains(version);
+    match answer.protocol_versions.iter().find(other) {
+        None => Ok(()),
+        Some(version) => Err(protocol::Error::Invalid {
+            tag: Tag::ProtocolVersion.into(),
+            reason: format!(
+                "KMIP {}.{} is not one that this client speaks and the server listed",
+                version.major, version.minor
+            ),
+        }),
+    }
+}
+
+/// Checks that the answer of a client to *Query* has only what KMIP says that it
+/// has (§6.2.4 of KMIP 2.0, 2.1 and 3.0).
+fn of_a_client(answer: &QueryResponse) -> Result<(), protocol::Error> {
+    let of_a_server = [
+        (
+            !answer.application_namespaces.is_empty(),
+            Tag::ApplicationNamespace,
+        ),
+        (
+            answer.defaults_information.is_some(),
+            Tag::DefaultsInformation,
+        ),
+        (
+            answer.protection_storage_masks.is_some(),
+            Tag::ProtectionStorageMasks,
+        ),
+        (
+            answer.credential_information.is_some(),
+            Tag::CredentialInformation,
+        ),
+    ];
+    match of_a_server.into_iter().find(|(given, _)| *given) {
+        None => Ok(()),
+        Some((_, tag)) => Err(protocol::Error::Invalid {
+            tag: tag.into(),
+            reason: "a client does not say it in its answer to Query".into(),
+        }),
+    }
+}
+
 /// A failed batch item.
 fn failure(operation: Option<Enumerated<Operation>>, refusal: Refusal) -> ResponseBatchItem {
     ResponseBatchItem {
@@ -524,13 +644,27 @@ fn failure(operation: Option<Enumerated<Operation>>, refusal: Refusal) -> Respon
 
 /// The versions this library supports, its preferred (newest) first: all of
 /// them, or those among the ones the server lists.
-fn discover_versions(request: &DiscoverVersionsRequest) -> DiscoverVersionsResponse {
+pub fn default_discover_versions(request: &DiscoverVersionsRequest) -> DiscoverVersionsResponse {
     let asked = &request.protocol_versions;
     let own = Version::ALL.into_iter().rev().map(ProtocolVersion::from);
     DiscoverVersionsResponse {
         protocol_versions: own
             .filter(|version| asked.is_empty() || asked.contains(version))
             .collect(),
+        raw_ttlv: Default::default(),
+        raw_json: Default::default(),
+        raw_xml: Default::default(),
+        extensions: Vec::new(),
+        unread_attributes: Vec::new(),
+        message_extensions: Vec::new(),
+    }
+}
+
+/// The answer to *Set Endpoint Role* that takes the role the server asks this end to
+/// take.
+pub fn default_set_endpoint_role(request: &SetEndpointRoleRequest) -> SetEndpointRoleResponse {
+    SetEndpointRoleResponse {
+        endpoint_role: request.endpoint_role,
         raw_ttlv: Default::default(),
         raw_json: Default::default(),
         raw_xml: Default::default(),

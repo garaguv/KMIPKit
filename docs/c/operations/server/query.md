@@ -125,6 +125,7 @@ static kmip_status serve(kmip_connection *connection, kmip_error **error)
 ## What can go wrong
 
 - **Saying more than is done**: the server will send what the answer lists.
+- **Saying what only a server says**: with an *Application Namespace*, a *Defaults Information*, a *Protection Storage Masks* or a *Credential Information* in the answer, the server is told *General Failure* from 1.7.0 on.
 
 ## Related
 

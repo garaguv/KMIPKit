@@ -9,7 +9,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use kmipkit::Version;
 use kmipkit::protocol::message::MessageExtension;
-use kmipkit::protocol::operations::{NotifyRequest, PutRequest, QueryRequest, QueryResponse};
+use kmipkit::protocol::operations::{
+    DiscoverVersionsRequest, DiscoverVersionsResponse, NotifyRequest, PutRequest, QueryRequest,
+    QueryResponse, SetEndpointRoleRequest, SetEndpointRoleResponse,
+};
 use kmipkit::protocol::{self, Enumerated, Item};
 use kmipkit::s2c::{self, End, Handler, Refusal};
 use kmipkit::spec::{Enumeration, Operation, ResultReason, Tag};
@@ -19,9 +22,15 @@ use kmipkit::transport::{self, Responder};
 
 use crate::client::{self, KMIP_NO_WAIT, KMIP_TLS_1_2, KMIP_TLS_1_3, kmip_client};
 use crate::convert::Context;
+use crate::generated::discover_versions::{
+    kmip_discover_versions_request, kmip_discover_versions_response,
+};
 use crate::generated::notify::kmip_notify_request;
 use crate::generated::put::kmip_put_request;
 use crate::generated::query::{kmip_query_request, kmip_query_response};
+use crate::generated::set_endpoint_role::{
+    kmip_set_endpoint_role_request, kmip_set_endpoint_role_response,
+};
 use crate::item::{self, kmip_item, kmip_naming};
 use crate::memory::{self, kmip_buffer, kmip_bytes, kmip_list, kmip_owner};
 use crate::operations::Structure;
@@ -141,6 +150,36 @@ pub struct kmip_handler {
     /// is not told that a key was taken by a program that never saw it, nor a
     /// reason that nobody gave. False: what it returns is enough. From 1.6.0 on.
     pub confirms: bool,
+    /// A *Discover Versions*: the server asks which versions of KMIP the client
+    /// speaks. As `on_query`; the response arrives with those of the library that
+    /// the server lists, or all if it lists none, and may have fewer, not others. From
+    /// 1.7.0 on.
+    pub on_discover_versions: Option<
+        unsafe extern "C" fn(
+            *mut c_void,
+            *const kmip_discover_versions_request,
+            u32,
+            *mut kmip_discover_versions_response,
+            *mut kmip_refusal,
+        ) -> u32,
+    >,
+    /// A *Set Endpoint Role*: the server asks this program to take a role on the
+    /// connection. As `on_query`. The `endpoint_role` of the request and of the
+    /// response are of this end, not of the server: while it is
+    /// `KMIP_ENDPOINT_ROLE_SERVER`, the other end sends the requests; once it is
+    /// `KMIP_ENDPOINT_ROLE_CLIENT`, this one does. A server that is done asks for
+    /// `KMIP_ENDPOINT_ROLE_CLIENT`; the response arrives with it: return 0, and the next
+    /// request is yours to send (`KMIP_SERVE_END_ROLES_RESTORED`). Refuse, and the
+    /// next is still the server's. From 1.7.0 on.
+    pub on_set_endpoint_role: Option<
+        unsafe extern "C" fn(
+            *mut c_void,
+            *const kmip_set_endpoint_role_request,
+            u32,
+            *mut kmip_set_endpoint_role_response,
+            *mut kmip_refusal,
+        ) -> u32,
+    >,
 }
 
 struct Foreign {
@@ -200,7 +239,41 @@ impl Foreign {
         written.map_err(unwritable)?;
         Ok((structure, owner))
     }
+
+    /// What the function answers to `request`, of `version`, which starts from
+    /// `default`: that, if there is no function.
+    fn asked<Q: Structure, R: Structure>(
+        &mut self,
+        function: Option<Asked<Q, R>>,
+        request: &Q::Rust,
+        version: Version,
+        default: R::Rust,
+    ) -> Result<R::Rust, Refusal> {
+        self.version = version;
+        let Some(function) = function else {
+            return Ok(default);
+        };
+        let (request, _request_owner) = self.given::<Q>(request)?;
+        let (mut response, _response_owner) = self.given::<R>(&default)?;
+        let mut refusal = kmip_refusal::default();
+        // SAFETY: the function the caller gave, with the user it gave.
+        let reason = unsafe {
+            function(
+                self.handler.user,
+                &request,
+                client::version_number(version),
+                &mut response,
+                &mut refusal,
+            )
+        };
+        refused(reason, refusal, self.handler.confirms)?;
+        response.read(self.context()).map_err(unwritable)
+    }
 }
+
+/// A function of a [`kmip_handler`] that answers a request with a response.
+type Asked<Q, R> =
+    unsafe extern "C" fn(*mut c_void, *const Q, u32, *mut R, *mut kmip_refusal) -> u32;
 
 impl Handler for Foreign {
     fn on_put(&mut self, put: PutRequest) -> Result<(), Refusal> {
@@ -226,26 +299,41 @@ impl Handler for Foreign {
         query: QueryRequest,
         version: Version,
     ) -> Result<QueryResponse, Refusal> {
-        self.version = version;
         let default = s2c::default_query(&query, version);
-        let Some(function) = self.handler.on_query else {
-            return Ok(default);
-        };
-        let (request, _request_owner) = self.given::<kmip_query_request>(&query)?;
-        let (mut response, _response_owner) = self.given::<kmip_query_response>(&default)?;
-        let mut refusal = kmip_refusal::default();
-        // SAFETY: the function the caller gave, with the user it gave.
-        let reason = unsafe {
-            function(
-                self.handler.user,
-                &request,
-                client::version_number(version),
-                &mut response,
-                &mut refusal,
-            )
-        };
-        refused(reason, refusal, self.handler.confirms)?;
-        response.read(self.context()).map_err(unwritable)
+        self.asked::<kmip_query_request, kmip_query_response>(
+            self.handler.on_query,
+            &query,
+            version,
+            default,
+        )
+    }
+
+    fn on_discover_versions(
+        &mut self,
+        request: DiscoverVersionsRequest,
+        version: Version,
+    ) -> Result<DiscoverVersionsResponse, Refusal> {
+        let default = s2c::default_discover_versions(&request);
+        self.asked::<kmip_discover_versions_request, kmip_discover_versions_response>(
+            self.handler.on_discover_versions,
+            &request,
+            version,
+            default,
+        )
+    }
+
+    fn on_set_endpoint_role(
+        &mut self,
+        request: SetEndpointRoleRequest,
+        version: Version,
+    ) -> Result<SetEndpointRoleResponse, Refusal> {
+        let default = s2c::default_set_endpoint_role(&request);
+        self.asked::<kmip_set_endpoint_role_request, kmip_set_endpoint_role_response>(
+            self.handler.on_set_endpoint_role,
+            &request,
+            version,
+            default,
+        )
     }
 
     fn on_message_extensions(
@@ -317,13 +405,24 @@ fn handler(handler: *const kmip_handler, version: Version) -> Result<Foreign, Fa
     }
     // SAFETY: a `kmip_handler` of the caller (kmipkit.h), which starts with
     // its size.
-    let handler = unsafe { memory::sized_known(handler) }?;
+    let handler = unsafe { memory::sized(handler) }?;
     Ok(Foreign { handler, version })
 }
 
 fn now() -> i64 {
     let elapsed = SystemTime::now().duration_since(UNIX_EPOCH);
     elapsed.map_or(0, |elapsed| elapsed.as_secs() as i64)
+}
+
+/// The bytes of the `kmip_handler` that this library knows: less than those of
+/// the header, and it does not know the last functions. For a program that may
+/// run with a library older than its header, before it sets `on_discover_versions`
+/// or `on_set_endpoint_role`: kmipkit_c 1.6.1 and before do not have this function,
+/// and leave those two without a word. From 1.7.0 on the library refuses a
+/// function that it does not know. From 1.7.0 on.
+#[unsafe(no_mangle)]
+pub extern "C" fn kmip_handler_size() -> usize {
+    size_of::<kmip_handler>()
 }
 
 /// The server closed the connection.
@@ -1403,6 +1502,8 @@ mod tests {
                 on_message: None,
                 on_message_extensions: None,
                 confirms: false,
+                on_discover_versions: None,
+                on_set_endpoint_role: None,
             },
             version: Version::V2_1,
         };
@@ -1483,6 +1584,8 @@ mod tests {
                     on_message: None,
                     on_message_extensions: None,
                     confirms,
+                    on_discover_versions: None,
+                    on_set_endpoint_role: None,
                 },
                 version: Version::V2_1,
             };
@@ -1535,6 +1638,8 @@ mod tests {
                     on_message: None,
                     on_message_extensions: Some(confirm_extensions),
                     confirms,
+                    on_discover_versions: None,
+                    on_set_endpoint_role: None,
                 },
                 version: Version::V2_1,
             };
@@ -1560,6 +1665,8 @@ mod tests {
                     on_message: None,
                     on_message_extensions: Some(confirm_extensions),
                     confirms,
+                    on_discover_versions: None,
+                    on_set_endpoint_role: None,
                 },
                 version: Version::V2_1,
             };
@@ -1615,6 +1722,8 @@ mod tests {
                 on_message: None,
                 on_message_extensions: Some(bottomless),
                 confirms: false,
+                on_discover_versions: None,
+                on_set_endpoint_role: None,
             },
             version: Version::V2_1,
         };

@@ -61,7 +61,8 @@ kmip_status kmipkit_go_client_over(uintptr_t handle, const kmipkit_go_carried *c
 
 /* Fills handler with the handler of handle, with the functions asked for. */
 void kmipkit_go_handler(kmip_handler *handler, uintptr_t handle, int on_put, int on_notify,
-                        int on_query, int on_message, int on_message_extensions);
+                        int on_query, int on_discover_versions, int on_set_endpoint_role,
+                        int on_message, int on_message_extensions);
 
 /* kmip_log_set with the function that gives each line to Go's goLog; with
  * KMIP_LOG_OFF, no function. */
@@ -95,6 +96,16 @@ uint32_t kmipkit_go_on_notify(void *user, const kmip_notify_request *request,
                               kmip_refusal *refusal);
 uint32_t kmipkit_go_on_query(void *user, const kmip_query_request *request, uint32_t version,
                              kmip_query_response *response, kmip_refusal *refusal);
+uint32_t kmipkit_go_on_discover_versions(void *user,
+                                         const kmip_discover_versions_request *request,
+                                         uint32_t version,
+                                         kmip_discover_versions_response *response,
+                                         kmip_refusal *refusal);
+uint32_t kmipkit_go_on_set_endpoint_role(void *user,
+                                         const kmip_set_endpoint_role_request *request,
+                                         uint32_t version,
+                                         kmip_set_endpoint_role_response *response,
+                                         kmip_refusal *refusal);
 void kmipkit_go_on_message(void *user, uint32_t version);
 uint32_t kmipkit_go_on_message_extensions(void *user, uint32_t operation,
                                           const kmip_item *extensions, uint32_t version,

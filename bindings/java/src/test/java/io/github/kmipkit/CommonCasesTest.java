@@ -19,6 +19,7 @@ import io.github.kmipkit.spec.BatchErrorContinuationOption;
 import io.github.kmipkit.spec.CertificateType;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.DerivationMethod;
+import io.github.kmipkit.spec.EndpointRole;
 import io.github.kmipkit.spec.InteropFunction;
 import io.github.kmipkit.spec.KeyFormatType;
 import io.github.kmipkit.spec.LinkType;
@@ -925,6 +926,62 @@ class CommonCasesTest {
                     }
                 }
             }
+        }
+    }
+
+    @Test
+    void commonAnswersOfAHandler() {
+        for (String[] row : rows("answers_of_a_handler")) {
+            String word = row[0];
+            AtomicInteger calls = new AtomicInteger();
+            List<Item> tagOfKmip = List.of(Item.text(Tag.APPLICATION_NAMESPACE, "ns"));
+            Runnable refuses = () -> {
+                if (calls.incrementAndGet() > 1 && word.equals("once") || word.equals("refuses")) {
+                    throw new KmipRefusal(ResultReason.PERMISSION_DENIED, "not now");
+                }
+            };
+            Handler handler = new Handler()
+                .onPut(put -> calls.incrementAndGet())
+                .onQuery((request, version, answer) -> {
+                    refuses.run();
+                    return switch (word) {
+                        case "other" -> answer.withVendorIdentification("Example");
+                        case "namespaces" -> answer.withApplicationNamespaces(List.of("ns"));
+                        case "defaults" ->
+                            answer.withDefaultsInformation(Item.structure(Tag.DEFAULTS_INFORMATION, List.of()));
+                        case "masks" -> answer.withProtectionStorageMasks(List.of(1));
+                        case "credentials" -> answer.withCredentialInformation(Item.structure(
+                            Tag.CREDENTIAL_INFORMATION, Item.enumeration(Tag.CREDENTIAL_TYPE, 1)));
+                        case "kmip-tag" -> new QueryResponse(null, null, null, null, null, null, null, null, null, null,
+                            null, null, null, null, null, null, null, null, tagOfKmip, null, null);
+                        default -> null;
+                    };
+                })
+                .onDiscoverVersions((request, version, answer) -> {
+                    refuses.run();
+                    return switch (word) {
+                        case "other" -> answer.withProtocolVersions(answer.protocolVersions().subList(1, 2));
+                        case "stranger" -> answer.withProtocolVersions(List.of(Item.structure(Tag.PROTOCOL_VERSION,
+                            Item.integer(Tag.PROTOCOL_VERSION_MAJOR, 3), Item.integer(Tag.PROTOCOL_VERSION_MINOR, 0))));
+                        case "kmip-tag" -> new DiscoverVersionsResponse(
+                            answer.protocolVersions(), null, null, null, tagOfKmip, null, null);
+                        default -> answer;
+                    };
+                })
+                .onSetEndpointRole((request, version, answer) -> {
+                    refuses.run();
+                    return switch (word) {
+                        case "other" -> answer.withEndpointRole(EndpointRole.SERVER);
+                        case "unknown" -> answer.withEndpointRole(0x80000001);
+                        case "kmip-tag" -> new SetEndpointRoleResponse(
+                            answer.endpointRole(), null, null, null, tagOfKmip, null, null);
+                        default -> answer;
+                    };
+                });
+            Kmip.Reply reply = Kmip.respond(handler, unhex(row[1]), Instant.ofEpochSecond(1_700_000_000), 0, 0);
+            assertArrayEquals(unhex(row[2]), reply.reply(), word);
+            assertEquals(row[3].equals("client") ? EndpointRole.CLIENT : EndpointRole.SERVER, reply.role(), word);
+            assertEquals(Integer.parseInt(row[4]), calls.get(), word);
         }
     }
 

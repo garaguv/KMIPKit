@@ -176,12 +176,13 @@ operation to answer:
 | `onPut(request)` | a `PutRequest`: `uniqueIdentifier`, `putFunction` (`PutFunction.NEW` or `REPLACE`), `replacedUniqueIdentifier`, `object`, `attributes` | return | throw `new Refusal(reason, message)` |
 | `onNotify(request)` | a `NotifyRequest`: `uniqueIdentifier`, `attributes` (those that changed), `deletedAttributes` | return | the same |
 | `onQuery(request, version, response)` | a `QueryRequest`, the KMIP version, and the library's answer | return nothing, or another `QueryResponse` | the same |
+| `onDiscoverVersions(request, version, response)`, `onSetEndpointRole(request, version, response)` | the same, of a *Discover Versions* and of a *Set Endpoint Role* ([below](#answering-discover-versions-and-set-endpoint-role)) | the same | the same |
 | `onMessage(version)` | the KMIP version of each message, before the others | | nothing waits for it |
 | `onMessageExtensions(operation, extensions, version)` | the *Message Extensions* of a request, before the requests of the message | nothing, or an array of those to answer with | `throw new Refusal(reason, message)` |
 
 - They may be asynchronous: the answer to the server waits for the promise.
 - A function that is not there is refused as not supported (*Put*, *Notify*)
-  or answered by the library (*Query*).
+  or answered by the library (the others).
 - What they are given is a copy, key material included: it may be kept, and
   is then the program's to erase (`request.object?.dispose()`).
 - `Refusal` answers with that *Result Reason* (`ResultReason`) and *Result
@@ -281,6 +282,51 @@ import { type Handler, QueryResponse } from 'kmipkit';
 const described: Handler = {
   onQuery: (_request, _version, response) =>
     new QueryResponse({ ...response, vendorIdentification: 'payments-service 4.2' }),
+};
+```
+
+*Application Namespace*, *Defaults Information*, *Protection Storage Masks* and
+*Credential Information* are only in the answer of a server, as KMIP says. With one of
+them in yours the server is told *General Failure*, from 1.7.0 on.
+
+## Answering Discover Versions and Set Endpoint Role
+
+From 1.7.0 on, `onDiscoverVersions` answers *Discover Versions* and `onSetEndpointRole`
+*Set Endpoint Role*, as `onQuery` answers *Query*.
+
+The first starts from the versions of the library that the server lists, or all if it
+lists none, and may leave some out; with another, the server is told *General Failure*.
+
+The second is asked to take a role, and the roles of the request and of the answer are
+**of this program**, not of the server. The end that is the client sends the next
+request. An example, while `client.serve` answers a server:
+
+1. The server has no more to send, and asks this program to be the client
+   (`EndpointRole.CLIENT`).
+2. If the answer is `EndpointRole.CLIENT`, as the library's is, this program is the client
+   again: `client.serve` ends with `ServeEnd.ROLES_RESTORED`, and the next request is this program's
+   to send.
+3. If the function refuses, or answers `EndpointRole.SERVER`, this program goes on as the
+   server: `client.serve` does not end, and the next request is still the other end's.
+
+A refusal leaves the role as it was, and what counts is the role at the end of the
+message. If a server asks twice in one message, and this program takes the role of the
+client in the first and refuses the second, it is the client.
+
+This handler says only the newest version, and does not take the role back:
+
+```ts
+import { DiscoverVersionsResponse, type Handler, Refusal, ResultReason } from 'kmipkit';
+
+const newer: Handler = {
+  onDiscoverVersions: (_request, _version, response) =>
+    new DiscoverVersionsResponse({
+      ...response,
+      protocolVersions: response.protocolVersions?.slice(0, 1) ?? null, // the newest of them alone
+    }),
+  onSetEndpointRole: () => {
+    throw new Refusal(ResultReason.PERMISSION_DENIED, 'not now');
+  },
 };
 ```
 

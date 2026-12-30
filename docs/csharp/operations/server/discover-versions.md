@@ -5,7 +5,8 @@
 Part of the [C# guide](../../../csharp.md): [every operation](../../operations.md).
 
 The library answers by itself with 3.0, 2.1 and 2.0, or with those of
-the server's list that it has. There is nothing to write in the program.
+the server's list that it has. There is nothing to write in the program,
+unless it wants to say fewer: from 1.7.0 on a handler can answer.
 
 | | |
 |---|---|
@@ -83,6 +84,7 @@ every message) and as the second argument of `OnQuery`.
 ## What can go wrong
 
 - **No version in common**: the answer is an empty list, and the server has nothing to go on with.
+- **A handler that answers another version**, which the library does not speak or the server did not list: the server is told *General Failure*.
 
 ## Related
 

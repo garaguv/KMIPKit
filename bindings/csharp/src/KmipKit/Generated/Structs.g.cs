@@ -469,6 +469,8 @@ internal unsafe struct KmipHandler
     public nint OnMessage;
     public nint OnMessageExtensions;
     public byte Confirms;
+    public nint OnDiscoverVersions;
+    public nint OnSetEndpointRole;
 }
 
 [StructLayout(LayoutKind.Sequential)]

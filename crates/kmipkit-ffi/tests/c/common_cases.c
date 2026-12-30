@@ -422,6 +422,143 @@ static void common_respond_to_so_many_items(void)
     rows("respond_to_so_many_items", respond_to_items);
 }
 
+/* What the handler does, and how many times it was called. */
+struct answers {
+    const char *word;
+    int calls;
+};
+
+static bool word(void *user, const char *is)
+{
+    return strcmp(((const struct answers *)user)->word, is) == 0;
+}
+
+/* What an answer with a tag of KMIP as an extension has; read after the function
+ * returns. */
+static kmip_item *of_kmip;
+
+static kmip_item_list extension_of_kmip(void)
+{
+    return (kmip_item_list){(const kmip_item *const *)&of_kmip, 1};
+}
+
+/* The reason of the handler that refuses all, and 0 of the others. */
+static uint32_t refuses(void *user, kmip_refusal *refusal)
+{
+    const int calls = ++((struct answers *)user)->calls;
+    if (!word(user, "refuses") && !(word(user, "once") && calls > 1)) {
+        return 0;
+    }
+    kmip_refusal_set_message(refusal, "not now");
+    return KMIP_RESULT_REASON_PERMISSION_DENIED;
+}
+
+static uint32_t takes_put(void *user, const kmip_put_request *put, kmip_refusal *refusal)
+{
+    (void)put;
+    return refuses(user, refusal);
+}
+
+static uint32_t answers_query(void *user, const kmip_query_request *request, uint32_t version,
+                              kmip_query_response *response, kmip_refusal *refusal)
+{
+    static const char *const namespaces[] = {"ns"};
+    static const uint32_t masks[] = {1};
+    /* What is given is read after this returns: freed when the next one asks. */
+    static kmip_item *item;
+    (void)request, (void)version;
+    kmip_item_free(item);
+    item = NULL;
+    if (word(user, "other")) {
+        response->vendor_identification = "Example";
+    } else if (word(user, "namespaces")) {
+        response->application_namespaces = (kmip_text_list){namespaces, 1};
+    } else if (word(user, "defaults")) {
+        item = kmip_item_structure(KMIP_TAG_DEFAULTS_INFORMATION);
+        response->defaults_information = item;
+    } else if (word(user, "masks")) {
+        response->protection_storage_masks = (kmip_u32_list){masks, 1};
+    } else if (word(user, "credentials")) {
+        item = kmip_item_structure(KMIP_TAG_CREDENTIAL_INFORMATION);
+        kmip_item_add(item, kmip_item_enumeration(KMIP_TAG_CREDENTIAL_TYPE, 1));
+        response->credential_information = item;
+    } else if (word(user, "kmip-tag")) {
+        response->extensions = extension_of_kmip();
+    }
+    return refuses(user, refusal);
+}
+
+static uint32_t answers_versions(void *user, const kmip_discover_versions_request *request,
+                                 uint32_t version, kmip_discover_versions_response *response,
+                                 kmip_refusal *refusal)
+{
+    (void)request, (void)version;
+    if (word(user, "other")) {
+        response->protocol_versions.items += 1;
+        response->protocol_versions.count = 1;
+    } else if (word(user, "kmip-tag")) {
+        response->extensions = extension_of_kmip();
+    } else if (word(user, "stranger")) {
+        static kmip_item *newest;
+        if (newest == NULL) {
+            newest = kmip_item_structure(KMIP_TAG_PROTOCOL_VERSION);
+            kmip_item_add(newest, kmip_item_integer(KMIP_TAG_PROTOCOL_VERSION_MAJOR, 3));
+            kmip_item_add(newest, kmip_item_integer(KMIP_TAG_PROTOCOL_VERSION_MINOR, 0));
+        }
+        response->protocol_versions = (kmip_item_list){(const kmip_item *const *)&newest, 1};
+    }
+    return refuses(user, refusal);
+}
+
+static uint32_t answers_role(void *user, const kmip_set_endpoint_role_request *request,
+                             uint32_t version, kmip_set_endpoint_role_response *response,
+                             kmip_refusal *refusal)
+{
+    (void)request, (void)version;
+    if (word(user, "other")) {
+        response->endpoint_role = KMIP_ENDPOINT_ROLE_SERVER;
+    } else if (word(user, "unknown")) {
+        response->endpoint_role = 0x80000001;
+    } else if (word(user, "kmip-tag")) {
+        response->extensions = extension_of_kmip();
+    }
+    return refuses(user, refusal);
+}
+
+static void answers_of(const row *row)
+{
+    kmip_handler handler = KMIP_HANDLER_INIT;
+    struct answers answers = {row->field[0], 0};
+    handler.user = &answers;
+    handler.on_put = takes_put;
+    handler.on_query = answers_query;
+    handler.on_discover_versions = answers_versions;
+    handler.on_set_endpoint_role = answers_role;
+    uint8_t request[FIELD];
+    const size_t len = unhex(row->field[1], request);
+    const int64_t now = 1700000000;
+    kmip_buffer answer = KMIP_BUFFER_INIT;
+    uint32_t role = 0;
+    OK(kmip_respond_with(&handler, (kmip_bytes){request, len}, &now, 0, 0, &answer, &role, &error));
+    uint8_t expected[FIELD];
+    const size_t size = unhex(row->field[2], expected);
+    CHECK(answer.len == size && memcmp(answer.data, expected, size) == 0);
+    const bool client = strcmp(row->field[3], "client") == 0;
+    CHECK(role == (client ? KMIP_ENDPOINT_ROLE_CLIENT : KMIP_ENDPOINT_ROLE_SERVER));
+    CHECK(answers.calls == atoi(row->field[4]));
+    kmip_buffer_free(&answer);
+}
+
+static void common_answers_of_a_handler(void)
+{
+    of_kmip = kmip_item_text(KMIP_TAG_APPLICATION_NAMESPACE, "ns");
+    rows("answers_of_a_handler", answers_of);
+    kmip_query_response last = KMIP_QUERY_RESPONSE_INIT;
+    struct answers none = {"", 0};
+    answers_query(&none, NULL, 0, &last, NULL); /* which frees the last item */
+    kmip_item_free(of_kmip);
+}
+
 static void common_message_of_too_many_items(void)
 {
     kmip_options options = KMIP_OPTIONS_INIT;
@@ -2707,6 +2844,7 @@ int main(void)
     common_parameters_ready_to_use();
     common_parameters_in_a_request();
     common_message_of_too_many_items();
+    common_answers_of_a_handler();
     common_respond_to_so_many_items();
     common_probe_with_a_connection_for_each_request();
     common_item_of_pkcs11_by_its_name();

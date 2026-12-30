@@ -8,8 +8,8 @@ operations, in which the server sends the request and the client answers:
 | *Put* | pushes an object to the client, new or replacing another. | Your `Handler.OnPut`. |
 | *Notify* | says attributes of an object changed or were deleted. | Your `Handler.OnNotify`. |
 | *Query* | asks what the client supports. | The library; `Handler.OnQuery` to say more. |
-| *Discover Versions* | asks which KMIP versions the client speaks. | The library: 3.0, 2.1 and 2.0. |
-| *Set Endpoint Role* | exchanges the roles of the two ends of a connection. | The library. |
+| *Discover Versions* | asks which KMIP versions the client speaks. | The library: 3.0, 2.1 and 2.0; `Handler.OnDiscoverVersions` to say fewer. |
+| *Set Endpoint Role* | exchanges the roles of the two ends of a connection. | The library; `Handler.OnSetEndpointRole` to refuse. |
 
 Any other operation the server sends is refused with *Operation Not
 Supported*.
@@ -231,7 +231,7 @@ Python give them.
 | returns `nil` | Success. |
 | returns `&kmipkit.Refusal{Reason: ..., Message: ...}` | *Operation Failed* with that *Result Reason* (a `kmipkit.ResultReason`; `0` is *General Failure*) and message. |
 | panics | *Operation Failed*, *General Failure*, with the fixed message `the client failed to handle the request`. The connection goes on. |
-| was not set (`nil`) | *Put* and *Notify*: *Operation Not Supported*. *Query*: the library's own answer. |
+| was not set (`nil`) | *Put* and *Notify*: *Operation Not Supported*. The others: the library's own answer. |
 
 The value of a panic may say what the server should not know (a path, a
 key), so it is not sent. It is logged instead, with the stack of the
@@ -563,6 +563,52 @@ func namedHandler() *kmipkit.Handler {
 			name := "my client"
 			answer.VendorIdentification = &name
 			return nil
+		},
+	}
+}
+```
+
+*Application Namespace*, *Defaults Information*, *Protection Storage Masks* and
+*Credential Information* are only in the answer of a server, as KMIP says. With one of
+them in yours the server is told *General Failure*, from 1.7.0 on.
+
+## Answering Discover Versions and Set Endpoint Role
+
+From 1.7.0 on, `OnDiscoverVersions` answers *Discover Versions* and `OnSetEndpointRole`
+*Set Endpoint Role*, as `OnQuery` answers *Query*.
+
+The first starts from the versions of the library that the server lists, or all if it
+lists none, and may leave some out; with another, the server is told *General Failure*.
+
+The second is asked to take a role, and the roles of the request and of the answer are
+**of this program**, not of the server. The end that is the client sends the next
+request. An example, while `client.Serve` answers a server:
+
+1. The server has no more to send, and asks this program to be the client
+   (`EndpointRoleClient`).
+2. If the answer is `EndpointRoleClient`, as the library's is, this program is the client
+   again: `client.Serve` ends with `ServeEndRolesRestored`, and the next request is this program's
+   to send.
+3. If the function refuses, or answers `EndpointRoleServer`, this program goes on as the
+   server: `client.Serve` does not end, and the next request is still the other end's.
+
+A refusal leaves the role as it was, and what counts is the role at the end of the
+message. If a server asks twice in one message, and this program takes the role of the
+client in the first and refuses the second, it is the client.
+
+This handler says only the newest version, and does not take the role back:
+
+```go
+func newerHandler() *kmipkit.Handler {
+	return &kmipkit.Handler{
+		OnDiscoverVersions: func(asked *kmipkit.DiscoverVersionsRequest, version kmipkit.Version, answer *kmipkit.DiscoverVersionsResponse) *kmipkit.Refusal {
+			if len(answer.ProtocolVersions) > 1 {
+				answer.ProtocolVersions = answer.ProtocolVersions[:1] // the newest of them alone
+			}
+			return nil
+		},
+		OnSetEndpointRole: func(asked *kmipkit.SetEndpointRoleRequest, version kmipkit.Version, answer *kmipkit.SetEndpointRoleResponse) *kmipkit.Refusal {
+			return &kmipkit.Refusal{Reason: kmipkit.ResultReasonPermissionDenied, Message: "not now"}
 		},
 	}
 }

@@ -948,6 +948,70 @@ int main() {
                 }
             }
         }},
+        {"common_answers_of_a_handler", [] {
+            for (const auto& row : rows("answers_of_a_handler")) {
+                const std::string& word = row.at(0);
+                int calls = 0;
+                // Refuses, or gives the answer an extension with a tag of KMIP.
+                const auto refuses = [&](ResponseInfo& info) {
+                    ++calls;
+                    if (word == "refuses" || (word == "once" && calls > 1)) {
+                        throw Refusal(spec::ResultReason::PermissionDenied, "not now");
+                    }
+                    if (word == "kmip-tag") {
+                        info.extensions = {Item::text(Tag::ApplicationNamespace, "ns")};
+                    }
+                };
+                Handler handler{};
+                handler.on_put = [&](const PutRequest&) { ++calls; };
+                handler.on_query = [&](const QueryRequest&, Version, QueryResponse& answer) {
+                    refuses(answer.info);
+                    if (word == "other") {
+                        answer.vendor_identification = "Example";
+                    } else if (word == "namespaces") {
+                        answer.application_namespaces = {"ns"};
+                    } else if (word == "defaults") {
+                        answer.defaults_information = Item::structure(Tag::DefaultsInformation);
+                    } else if (word == "masks") {
+                        answer.protection_storage_masks = {static_cast<spec::ProtectionStorageMask>(1)};
+                    } else if (word == "credentials") {
+                        answer.credential_information = Item::structure(
+                            Tag::CredentialInformation,
+                            {Item::enumeration(Tag::CredentialType, std::uint32_t{1})});
+                    }
+                };
+                handler.on_discover_versions =
+                    [&](const DiscoverVersionsRequest&, Version, DiscoverVersionsResponse& answer) {
+                        refuses(answer.info);
+                        if (word == "other") {
+                            answer.protocol_versions = {answer.protocol_versions.at(1)};
+                        } else if (word == "stranger") {
+                            answer.protocol_versions = {Item::structure(
+                                Tag::ProtocolVersion,
+                                {Item::integer(Tag::ProtocolVersionMajor, 3),
+                                    Item::integer(Tag::ProtocolVersionMinor, 0)})};
+                        }
+                    };
+                handler.on_set_endpoint_role =
+                    [&](const SetEndpointRoleRequest&, Version, SetEndpointRoleResponse& answer) {
+                        refuses(answer.info);
+                        if (word == "other") {
+                            answer.endpoint_role = spec::EndpointRole::Server;
+                        } else if (word == "unknown") {
+                            answer.endpoint_role = static_cast<spec::EndpointRole>(0x80000001);
+                        }
+                    };
+                RespondOptions options{};
+                options.time_stamp = std::chrono::system_clock::from_time_t(1'700'000'000);
+                const auto [response, role] = respond(handler, unhex_bytes(row.at(1)), options);
+                KMIP_CHECK(response == unhex_bytes(row.at(2)));
+                KMIP_CHECK(
+                    role
+                    == (row.at(3) == "client" ? spec::EndpointRole::Client
+                                              : spec::EndpointRole::Server));
+                KMIP_CHECK_EQ(std::to_string(calls), row.at(4));
+            }
+        }},
         {"common_respond_to_so_many_items", [] {
             for (const auto& row : rows("respond_to_so_many_items")) {
                 for (const std::size_t most : {std::size_t{2}, std::size_t{0}}) {

@@ -24,6 +24,24 @@ public sealed class Handler
     /// <summary>Callback invoked for a server-to-client Query request.</summary>
     public Func<QueryRequest, KmipVersion, QueryResponse, QueryResponse?>? QueryHandler { get; set; }
 
+    /// <summary>
+    /// Callback invoked for a server-to-client Discover Versions request, which asks which versions of KMIP the client
+    /// speaks. The answer it is given has those of the library that the server lists, or all if it lists none; it may
+    /// return one with fewer. From 1.7.0 on.
+    /// </summary>
+    public Func<DiscoverVersionsRequest, KmipVersion, DiscoverVersionsResponse, DiscoverVersionsResponse?>?
+        DiscoverVersionsHandler { get; set; }
+
+    /// <summary>
+    /// Callback invoked for a server-to-client Set Endpoint Role request, which asks this program to take a role on the
+    /// connection. The roles of the request and of the answer are of this end, not of the server: the end that is
+    /// <c>EndpointRole.Client</c> sends the next request. A server that is done asks for <c>Client</c>, and the answer
+    /// it is given has it: return it, and the next request is yours (<see cref="ServeEnd.RolesRestored"/>). Throw a
+    /// <see cref="KmipRefusal"/>, or answer <c>Server</c>, and it is still the server's. From 1.7.0 on.
+    /// </summary>
+    public Func<SetEndpointRoleRequest, KmipVersion, SetEndpointRoleResponse, SetEndpointRoleResponse?>?
+        SetEndpointRoleHandler { get; set; }
+
     /// <summary>Callback invoked when each server message arrives, before its items are dispatched.</summary>
     public Action<KmipVersion>? MessageHandler { get; set; }
 
@@ -53,6 +71,22 @@ public sealed class Handler
         return this;
     }
 
+    /// <summary>Fluent setter for <see cref="DiscoverVersionsHandler"/>.</summary>
+    public Handler OnDiscoverVersions(
+        Func<DiscoverVersionsRequest, KmipVersion, DiscoverVersionsResponse, DiscoverVersionsResponse?>? handler)
+    {
+        DiscoverVersionsHandler = handler;
+        return this;
+    }
+
+    /// <summary>Fluent setter for <see cref="SetEndpointRoleHandler"/>.</summary>
+    public Handler OnSetEndpointRole(
+        Func<SetEndpointRoleRequest, KmipVersion, SetEndpointRoleResponse, SetEndpointRoleResponse?>? handler)
+    {
+        SetEndpointRoleHandler = handler;
+        return this;
+    }
+
     /// <summary>Fluent setter for <see cref="MessageHandler"/>.</summary>
     public Handler OnMessage(Action<KmipVersion>? handler) { MessageHandler = handler; return this; }
 
@@ -75,10 +109,29 @@ public sealed class Handler
         });
     }
 
+    /// <summary>The bytes of a handler that the library knows; 0 if it is one that does not say it.</summary>
+    private static nuint HandlerSize()
+    {
+        try
+        {
+            return Native.kmip_handler_size();
+        }
+        catch (EntryPointNotFoundException)
+        {
+            return 0;
+        }
+    }
+
     internal unsafe T WithNative<T>(Func<MarshalArena, nint, T> action)
     {
         // The functions it has now: one changed while it serves is not used.
         var set = (Handler)MemberwiseClone();
+        if ((set.DiscoverVersionsHandler is not null || set.SetEndpointRoleHandler is not null)
+            && HandlerSize() < (nuint)sizeof(KmipHandler))
+        {
+            throw new InvalidOperationException(
+                "this kmipkit_c does not know OnDiscoverVersions nor OnSetEndpointRole: it is older than this package");
+        }
         using var state = new HandlerState(set);
         nint user = Upcalls.Register(state);
         try
@@ -90,6 +143,10 @@ public sealed class Handler
             h->OnPut = set.PutHandler is null ? 0 : Upcalls.OnPutPtr;
             h->OnNotify = set.NotifyHandler is null ? 0 : Upcalls.OnNotifyPtr;
             h->OnQuery = set.QueryHandler is null ? 0 : Upcalls.OnQueryPtr;
+            h->OnDiscoverVersions =
+                set.DiscoverVersionsHandler is null ? 0 : Upcalls.OnDiscoverVersionsPtr;
+            h->OnSetEndpointRole =
+                set.SetEndpointRoleHandler is null ? 0 : Upcalls.OnSetEndpointRolePtr;
             h->OnMessage = set.MessageHandler is null ? 0 : Upcalls.OnMessagePtr;
             h->OnMessageExtensions = set.MessageExtensionsHandler is null ? 0 : Upcalls.OnMessageExtensionsPtr;
             return action(arena, (nint)h);

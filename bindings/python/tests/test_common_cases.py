@@ -20,6 +20,7 @@ from typing import Any
 import pytest
 
 import kmipkit
+import kmipkit._library
 from kmipkit import (
     AsyncPool,
     Attributes,
@@ -63,6 +64,7 @@ from kmipkit.constants import (
     CryptographicAlgorithm,
     DerivationMethod,
     Encoding,
+    EndpointRole,
     EnumerationNames,
     EventKind,
     ExtensionNames,
@@ -97,12 +99,18 @@ from kmipkit.operations import (
     CreateRequest,
     DestroyRequest,
     DestroyResponse,
+    DiscoverVersionsRequest,
+    DiscoverVersionsResponse,
     EncryptRequest,
     EncryptResponse,
     GetRequest,
     GetResponse,
+    PutRequest,
     QueryRequest,
+    QueryResponse,
     RegisterRequest,
+    SetEndpointRoleRequest,
+    SetEndpointRoleResponse,
 )
 from kmipkit.structures import (
     Certificate,
@@ -1255,6 +1263,83 @@ def test_common_trace_of_a_cancelled_call() -> None:
     assert unsent == [True, False]
 
 
+class Answers(kmipkit.Handler):
+    """The handler of `answers_of_a_handler`: what it does is its word."""
+
+    def __init__(self, word: str) -> None:
+        self.word = word
+        self.calls = 0
+
+    def asked(self) -> dict[str, Any]:
+        """Refuses, or gives the answer an extension with a tag of KMIP."""
+        self.calls += 1
+        if self.word == "refuses" or (self.word == "once" and self.calls > 1):
+            raise kmipkit.Refusal(ResultReason.PERMISSION_DENIED, "not now")
+        if self.word == "kmip-tag":
+            return {"extensions": (Item.text(Tag.APPLICATION_NAMESPACE, "ns"),)}
+        return {}
+
+    def on_put(self, request: PutRequest) -> None:
+        del request
+        self.calls += 1
+
+    def on_query(
+        self, request: QueryRequest, version: Version, response: QueryResponse
+    ) -> QueryResponse | None:
+        extensions = self.asked()
+        changes: dict[str, dict[str, Any]] = {
+            "other": {"vendor_identification": "Example"},
+            "namespaces": {"application_namespaces": ("ns",)},
+            "defaults": {"defaults_information": Item.structure(Tag.DEFAULTS_INFORMATION)},
+            "masks": {"protection_storage_masks": (1,)},
+            "credentials": {
+                "credential_information": Item.structure(
+                    Tag.CREDENTIAL_INFORMATION, Item.enumeration(Tag.CREDENTIAL_TYPE, 1)
+                )
+            },
+        }
+        change = changes.get(self.word, extensions)
+        return dataclasses.replace(response, **change) if change else None
+
+    def on_discover_versions(
+        self,
+        request: DiscoverVersionsRequest,
+        version: Version,
+        response: DiscoverVersionsResponse,
+    ) -> DiscoverVersionsResponse | None:
+        change = self.asked()
+        if self.word == "other":
+            assert response.protocol_versions is not None
+            change = {"protocol_versions": response.protocol_versions[1:2]}
+        elif self.word == "stranger":
+            change = {"protocol_versions": (Item.protocol_version(Version.V3_0),)}
+        return dataclasses.replace(response, **change) if change else None
+
+    def on_set_endpoint_role(
+        self,
+        request: SetEndpointRoleRequest,
+        version: Version,
+        response: SetEndpointRoleResponse,
+    ) -> SetEndpointRoleResponse | None:
+        change = self.asked()
+        roles: dict[str, int] = {"other": EndpointRole.SERVER, "unknown": 0x80000001}
+        role = roles.get(self.word, response.endpoint_role)
+        return dataclasses.replace(response, endpoint_role=role, **change)
+
+
+@pytest.mark.parametrize(
+    ("word", "request_", "answer", "role", "calls"), rows("answers_of_a_handler")
+)
+def test_common_answers_of_a_handler(
+    word: str, request_: str, answer: str, role: str, calls: str
+) -> None:
+    handler = Answers(word)
+    given, after = kmipkit.respond(handler, unhex(request_), time_stamp=1_700_000_000)
+    assert given.hex() == answer
+    assert after == (EndpointRole.CLIENT if role == "client" else EndpointRole.SERVER)
+    assert handler.calls == int(calls)
+
+
 @pytest.mark.parametrize("request_", [row[0] for row in rows("respond_to_so_many_items")])
 def test_common_respond_to_so_many_items(request_: str) -> None:
     for most in (2, 0):
@@ -1386,3 +1471,61 @@ def test_common_tape_key_refused() -> None:
             assert said.replace("_", " ") in str(refused.value)
     with pytest.raises(InvalidArgument, match="the barcode of the tape is empty"):
         tape.attributes_to_create(TapeFormat.LTO4, b"\x01", b"\x01", "")
+
+
+def test_a_handler_changed_while_it_serves_goes_on_as_it_was() -> None:
+    class Changing(kmipkit.Handler):
+        def on_message(self, version: Version) -> None:
+            del version
+            self.on_set_endpoint_role = lambda *_: None  # type: ignore[method-assign]
+
+        def on_set_endpoint_role(
+            self,
+            request: SetEndpointRoleRequest,
+            version: Version,
+            response: SetEndpointRoleResponse,
+        ) -> SetEndpointRoleResponse | None:
+            raise kmipkit.Refusal(ResultReason.PERMISSION_DENIED, "not now")
+
+    for word, request, answer, role, _ in rows("answers_of_a_handler"):
+        if word == "refuses" and "42015105" in request:
+            given, after = kmipkit.respond(Changing(), unhex(request), time_stamp=1_700_000_000)
+            assert (given.hex(), after.name.lower()) == (answer, role)
+            break
+    else:
+        pytest.fail("no line refuses a role")
+
+
+def test_a_method_of_before_is_looked_up_for_each_request() -> None:
+    class Closing(kmipkit.Handler):
+        def on_message(self, version: Version) -> None:
+            del version
+
+            def refuses(request: PutRequest) -> None:
+                raise kmipkit.Refusal(ResultReason.PERMISSION_DENIED, "closed")
+
+            self.on_put = refuses  # type: ignore[method-assign]
+
+        def on_put(self, request: PutRequest) -> None:
+            del request
+
+    # A Put that the handler of the list takes.
+    lines = rows("answers_of_a_handler")
+    put = next(line for line in lines if "42005c05000000040000001c" in line[1] and line[4] == "1")
+    assert b"closed" in kmipkit.respond(Closing(), unhex(put[1]))[0]
+
+
+def test_a_library_that_does_not_know_a_function_is_said(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Versions(kmipkit.Handler):
+        def on_discover_versions(
+            self,
+            request: DiscoverVersionsRequest,
+            version: Version,
+            response: DiscoverVersionsResponse,
+        ) -> DiscoverVersionsResponse | None:
+            return None
+
+    monkeypatch.setattr(kmipkit._library.lib(), "kmip_handler_size", lambda: 64)
+    with pytest.raises(kmipkit.InvalidArgument, match="on_discover_versions: it is older"):
+        kmipkit.respond(Versions(), b"")
+    kmipkit.respond(kmipkit.Handler(), b"")

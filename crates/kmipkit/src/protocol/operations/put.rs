@@ -11,7 +11,7 @@ use crate::protocol::fields::{Reader, Result, Writer};
 use crate::protocol::layout::{Attributes, Enumerate, Field, Optional, Required, Typed};
 use crate::protocol::objects::ManagedObject;
 use crate::protocol::{Enumerated, Identifier};
-use crate::spec::{PutFunction, Tag};
+use crate::spec::{Enumeration, PutFunction, Tag};
 use crate::ttlv::Ttlv;
 
 /// The request payload of *Put*.
@@ -32,9 +32,24 @@ pub struct PutRequest {
 
 operation!(PutRequest, Put, PutResponse);
 
+/// Checks that a *Put* that replaces says what (§6.2.3 of KMIP 2.0, 2.1 and 3.0:
+/// *Replaced Unique Identifier* "SHALL be present if the Put Function is Replace").
+fn check_replaced(put: &PutRequest) -> Result<()> {
+    // By its number, which is what is sent, however the value was made.
+    let replaces = put.put_function.value() == PutFunction::Replace.value();
+    if replaces && put.replaced_unique_identifier.is_none() {
+        return Err(crate::protocol::Error::Missing {
+            parent: Tag::RequestPayload.into(),
+            tag: Tag::ReplacedUniqueIdentifier,
+        });
+    }
+    Ok(())
+}
+
 // Written by hand: the object is a field whose tag depends on its type.
 impl Payload for PutRequest {
     fn encode(&self, version: Version) -> Result<Vec<Ttlv>> {
+        check_replaced(self)?;
         let mut request = Writer::new(Tag::RequestPayload, version)?;
         <Required<Typed<Identifier>>>::put(
             &mut request,
@@ -72,6 +87,7 @@ impl Payload for PutRequest {
             attributes: <Optional<Attributes>>::take(&mut request, Tag::Attributes)?,
         };
         request.finish()?;
+        check_replaced(&decoded)?;
         Ok(decoded)
     }
 }

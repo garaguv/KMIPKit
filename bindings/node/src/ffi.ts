@@ -3070,7 +3070,7 @@ export const kmip_validate_response = {
 } as const;
 
 export const kmip_handler = {
-  size: 64,
+  size: 80,
   fields: {
     size: [0, 'z'],
     user: [8, 'p'],
@@ -3080,6 +3080,8 @@ export const kmip_handler = {
     on_message: [40, 'p'],
     on_message_extensions: [48, 'p'],
     confirms: [56, 'b'],
+    on_discover_versions: [64, 'p'],
+    on_set_endpoint_role: [72, 'p'],
   },
 } as const;
 
@@ -3560,6 +3562,7 @@ export interface Functions {
   kmip_async_batch_send(poolPointer: Memory, batchPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_refusal_accept(refusal: Memory): undefined;
   kmip_refusal_set_message(refusal: Memory, message: Memory): undefined;
+  kmip_handler_size(): number;
   kmip_client_serve(client: Memory, handlerPointer: Memory, how: Memory, error: Memory): number;
   kmip_respond(handlerPointer: Memory, request: Memory, reply: Memory, role: Memory, error: Memory): number;
   kmip_respond_with(handlerPointer: Memory, request: Memory, timeStamp: Memory, maxMessageSize: number | bigint, maxDepth: number | bigint, reply: Memory, role: Memory, error: Memory): number;
