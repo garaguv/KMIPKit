@@ -5626,10 +5626,8 @@ msgid "Of the servers verified, only Eviden KMS is recognised by its *Query*. Ut
 msgstr "Des serveurs vérifiés, seul Eviden KMS est reconnu par son *Query*. L'ESKM d'Utimaco et le serveur PQCToday ne disent pas ce qu'ils sont, et keytend-kmip-server et PyKMIP ne disent pas leur version : leurs profils ne les identifient donc pas. Ce que le *Query* ne tranche pas est *unknown*."
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "A program that knows its server can say it, with a [profile](1) that it loads. The profile has the product as the page of the server names it, and the *Vendor Identification* that the server answers. For PyKMIP, from 1.6.1 on:"
 msgid "A program that knows its server is PyKMIP or keytend-kmip-server can say it, with a [profile](1) that it loads. For the versions of Utimaco's ESKM that have a built-in profile it cannot: that profile has a setting, and another is refused. The profile has the product as the page of the server names it, and the *Vendor Identification* that the server answers. For PyKMIP, from 1.6.1 on:"
-msgstr "Un programme qui connaît son serveur peut le dire, avec un [profil](1) qu'il charge. Le profil a le produit tel que le nomme la page du serveur, et la *Vendor Identification* que répond le serveur. Pour PyKMIP, à partir de la 1.6.1 :"
+msgstr "Un programme qui sait que son serveur est PyKMIP ou keytend-kmip-server peut le dire, avec un [profil](1) qu'il charge. Pour les versions de l'ESKM d'Utimaco qui ont un profil intégré, il ne le peut pas : ce profil a un paramètre, et un autre est refusé. Le profil a le produit tel que le nomme la page du serveur, et la *Vendor Identification* que répond le serveur. Pour PyKMIP, à partir de la 1.6.1 :"
 
 #: docs/agility.md
 msgid "The check then compares with what was measured. With keytend-kmip-server, the *Vendor Identification* is the name of the product, and the version `\"0.10.0\"`."
