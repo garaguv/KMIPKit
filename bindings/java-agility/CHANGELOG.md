@@ -19,7 +19,8 @@ and a release gathers those files here, under its version and its date
 
 - The check of a policy against a server ([what the server can do](../../docs/agility.md#can-the-kms-do-it)) knows
   which keys the server of PyKMIP 0.11.0 and keytend-kmip-server 0.10.0-rc.1 make, as their
-  [pages](../../docs/interop/README.md) measure it.
+  [pages](../../docs/interop/README.md) measure it. Those servers do not say their version, so the
+  program loads a [profile](../../docs/agility.md#can-the-kms-do-it) that says which one it is.
 
 ### Changed
 
@@ -30,7 +31,8 @@ and a release gathers those files here, under its version and its date
 ### Fixed
 
 - A store that follows a central server reads its list again when a policy is taken away while it reads it, also if
-  the server says it with *Object Not Found*, which KMIP has since 2.0, and not only with *Item Not Found*.
+  the server says it with *Object Not Found* or *Object Destroyed*, which KMIP has since 2.0, and not only
+  with *Item Not Found*.
   Before, that reading failed, and the policies were unavailable until the next.
 
 ## [1.6.0] - 2026-12-30

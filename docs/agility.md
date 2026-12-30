@@ -932,9 +932,28 @@ What it does not see:
   key the check says *yes* to.
 - An elliptic curve pair is *unknown*, unless the algorithm says the curve
   (Ed25519): a recipe cannot name a curve.
-- Of the servers verified, only Eviden KMS says what it is in a *Query*.
-  Utimaco's ESKM and the PQCToday server do not, so what their *Query* does
-  not settle is *unknown*.
+- Of the servers verified, only Eviden KMS is recognised by its *Query*.
+  Utimaco's ESKM and the PQCToday server do not say what they are, and
+  keytend-kmip-server and PyKMIP do not say their version, so their profiles do
+  not identify them. What the *Query* does not settle is *unknown*.
+
+A program that knows its server can say it, with a [profile](profiles/format.md)
+that it loads. The profile has the product as the page of the server names it, and
+the *Vendor Identification* that the server answers. For PyKMIP, from 1.6.1 on:
+
+```yaml
+format: 1
+product: PyKMIP
+identifies:
+  vendor_identification: PyKMIP 0.11.0 Software Server
+  version_from: server_version
+versions: ["0.11.0"]
+source: named by hand
+settings: []
+```
+
+The check then compares with what was measured. With keytend-kmip-server, the
+*Vendor Identification* is the name of the product, and the version `"0.10.0"`.
 
 How, in [Rust](rust/agility.md#whether-a-kms-can-make-the-keys),
 [C](c/agility.md#whether-a-kms-can-make-the-keys),

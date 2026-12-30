@@ -770,10 +770,10 @@ fn a_policy_taken_away_while_the_list_is_read_is_not_an_error() {
     assert_eq!(guard.policies().len(), 1);
 }
 
-/// KMIP has two reasons for an object that is not there: a policy that goes between its
-/// search and its *Get* is read again with either.
+/// KMIP has three reasons for an object that is not there: a policy that goes between its
+/// search and its *Get* is read again with any of them.
 #[test]
-fn a_policy_that_goes_while_it_is_read_is_not_an_error_with_either_reason() {
+fn a_policy_that_goes_while_it_is_read_is_not_an_error_with_any_reason() {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};
     /// Answers the first *Get* with this reason.
@@ -794,7 +794,11 @@ fn a_policy_that_goes_while_it_is_read_is_not_an_error_with_either_reason() {
             Ok(kmipkit::ttlv::encode(&answer.encode().unwrap()).unwrap())
         }
     }
-    for reason in [ResultReason::ItemNotFound, ResultReason::ObjectNotFound] {
+    for reason in [
+        ResultReason::ItemNotFound,
+        ResultReason::ObjectNotFound,
+        ResultReason::ObjectDestroyed,
+    ] {
         let shared = fake::Shared::new(&[Version::V2_1]);
         shared.0.lock().unwrap().sends_unreadable_attribute = false;
         let mut admin = Client::over(shared.clone(), Version::V2_1);

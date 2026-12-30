@@ -296,7 +296,11 @@ impl Failed {
                 ..
             } if matches!(
                 reason.known(),
-                Some(ResultReason::ItemNotFound | ResultReason::ObjectNotFound)
+                Some(
+                    ResultReason::ItemNotFound
+                        | ResultReason::ObjectNotFound
+                        | ResultReason::ObjectDestroyed
+                )
             ) =>
             {
                 Failed::Gone(why)

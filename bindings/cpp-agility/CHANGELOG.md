@@ -18,7 +18,8 @@ and a release gathers those files here, under its version and its date
 
 - The check of a policy against a server ([what the server can do](../../docs/agility.md#can-the-kms-do-it)) knows
   which keys the server of PyKMIP 0.11.0 and keytend-kmip-server 0.10.0-rc.1 make, as their
-  [pages](../../docs/interop/README.md) measure it.
+  [pages](../../docs/interop/README.md) measure it. Those servers do not say their version, so the
+  program loads a [profile](../../docs/agility.md#can-the-kms-do-it) that says which one it is.
 
 ### Fixed
 

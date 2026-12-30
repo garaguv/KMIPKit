@@ -205,6 +205,42 @@ fn a_server_not_verified_is_not_known() {
     assert_eq!(found(&report, "later").0, Capability::Unknown);
 }
 
+/// The two servers do not say their version, so their built-in profiles recognise neither.
+/// One that the program loads, and that says how the server names itself, does.
+#[test]
+fn a_loaded_profile_says_which_product_a_server_is() {
+    let text = RECIPES.replace("Twofish", "ARIA");
+    let policy = Policy::from_yaml(&text).unwrap();
+    for (product, version, vendor, measured) in [
+        (
+            "PyKMIP",
+            "0.11.0",
+            "PyKMIP 0.11.0 Software Server",
+            "0.11.0",
+        ),
+        (
+            "keytend-kmip-server",
+            "0.10.0",
+            "keytend-kmip-server",
+            "0.10.0-rc.1",
+        ),
+    ] {
+        let answer = QueryResponse {
+            vendor_identification: Some(vendor.into()),
+            ..QueryResponse::default()
+        };
+        assert_eq!(policy.check_answer(&answer, Version::V2_0).measured, None);
+        kmipkit::profiles::load_str(&format!(
+            "format: 1\nproduct: {product}\nidentifies:\n  vendor_identification: {vendor}\n  version_from: server_version\nversions: [{version}]\nsource: by hand\nsettings: []\n"
+        ))
+        .unwrap();
+        let report = policy.check_answer(&answer, Version::V2_0);
+        assert_eq!(report.measured.as_ref().unwrap().version, measured);
+        assert_eq!(found(&report, "aes").0, Capability::Yes);
+        assert_eq!(found(&report, "twofish").0, Capability::No);
+    }
+}
+
 /// A server whose *Query* says nothing at all.
 struct Silent;
 

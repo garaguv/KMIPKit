@@ -18,7 +18,7 @@ use kmipkit::{Client, Error, ErrorKind, Version, profiles};
 use serde_json::{Value as Json, json};
 
 use crate::channel;
-use crate::generated::measured::MEASURED;
+use crate::generated::measured::{KEYS, MEASURED};
 use crate::policy::{Makes, Policy, Recipe};
 use crate::store::{Connect, Shared, lock};
 use crate::yaml::{MAX_BYTES, MAX_ITEMS};
@@ -38,13 +38,14 @@ pub(crate) const SECRET: Makes = Makes::Object(ObjectType::SecretData);
 pub(crate) const PAIR: Makes = Makes::KeyPair;
 
 /// What the verification measured on a version of a product, over some
-/// versions of KMIP. A key in neither list is not known.
+/// versions of KMIP.
 pub(crate) struct Measured {
     pub(crate) product: &'static str,
     pub(crate) version: &'static str,
     pub(crate) kmip: &'static [Version],
-    pub(crate) makes: &'static [Key],
-    pub(crate) refuses: &'static [Key],
+    /// A letter for each of [`KEYS`]: `y` if it was made, `n` if it was refused, and `-`
+    /// if it is not known.
+    pub(crate) keys: &'static str,
 }
 
 /// Whether a KMS can make the key of a recipe.
@@ -258,15 +259,16 @@ impl Policy {
                         "{} {} over KMIP {version}",
                         measured.product, measured.version
                     );
-                    if measured.makes.contains(&key) {
-                        (Capability::Yes, format!("verified on {on}"))
-                    } else if measured.refuses.contains(&key) {
-                        (Capability::No, format!("{on} refused it when verified"))
-                    } else {
-                        (
+                    let mut found = KEYS.iter().zip(measured.keys.chars());
+                    match found.find(|(known, _)| **known == key) {
+                        Some((_, 'y')) => (Capability::Yes, format!("verified on {on}")),
+                        Some((_, 'n')) => {
+                            (Capability::No, format!("{on} refused it when verified"))
+                        }
+                        _ => (
                             Capability::Unknown,
                             format!("the verification of {on} does not settle it"),
-                        )
+                        ),
                     }
                 } else if let Some(product) = detected.product {
                     (
