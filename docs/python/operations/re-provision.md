@@ -90,8 +90,8 @@ next start uses them.
 
 | Field | Type | What it is |
 |---|---|---|
-| `certificate_request` | `Item \| None` | *Certificate Request* for the server to sign. An item with tag `Tag.CERTIFICATE_REQUEST`. |
-| `certificate` | `Item \| None` | *Certificate* to replace the current one with. An item with tag `Tag.CERTIFICATE`. |
+| `certificate_request` | `Item \| Structure \| None` | *Certificate Request* for the server to sign. An item with tag `Tag.CERTIFICATE_REQUEST`. |
+| `certificate` | `Item \| Structure \| None` | *Certificate* to replace the current one with. An item with tag `Tag.CERTIFICATE`. |
 
 ## The response
 

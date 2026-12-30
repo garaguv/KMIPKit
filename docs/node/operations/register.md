@@ -105,7 +105,7 @@ says with which function.
 |---|---|---|
 | `objectType` | `ObjectType` | **Required.** *Object Type* of the object. Values of `ObjectType`. |
 | `attributes` | `Attributes` | *Attributes* to give the object. |
-| `object` | `Item` | **Required.** The object. An item whose tag is the type of the object. |
+| `object` | `Item \| { toItem(): Item }` | **Required.** The object. An item whose tag is the type of the object. |
 | `protectionStorageMasks` | `readonly number[]` | *Protection Storage Masks*: the acceptable ways of protecting the object in storage, any of which the server may use. |
 
 ## The response

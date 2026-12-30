@@ -65,8 +65,8 @@ print("names:", ", ".join(names(key)))
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `str \| Id \| None` | *Unique Identifier* of the object to delete the attribute from. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `current_attribute` | `Item \| None` | *Current Attribute*: the attribute and value to delete. The item of one attribute. |
-| `attribute_reference` | `Item \| None` | *Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag.ATTRIBUTE_REFERENCE`. |
+| `current_attribute` | `Item \| Attributes \| Structure \| None` | *Current Attribute*: the attribute and value to delete. The item of one attribute. |
+| `attribute_reference` | `Item \| Structure \| None` | *Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag.ATTRIBUTE_REFERENCE`. |
 
 ## The response
 

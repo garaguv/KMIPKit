@@ -76,7 +76,7 @@ not ask for that.
 | Field | Type | What it is |
 |---|---|---|
 | `queryFunctions` | `readonly QueryFunction[]` | *Query Function*, once for each thing asked. Values of `QueryFunction`. |
-| `objectGroups` | `Item` | *Object Groups*: answer for the members of these groups only. An item with tag `Tag.OBJECT_GROUPS`. |
+| `objectGroups` | `Item \| { toItem(): Item }` | *Object Groups*: answer for the members of these groups only. KMIP 2.1 client-to-server only (OASIS 2.1 Table 282; removed in 3.0 Table 391). An item with tag `Tag.OBJECT_GROUPS`. |
 
 ## What the client answers
 

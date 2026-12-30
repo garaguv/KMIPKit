@@ -72,8 +72,8 @@ function returns `False`.
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `str \| Id \| None` | *Unique Identifier* of the object to modify. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `current_attribute` | `Item \| None` | *Current Attribute*: the value to replace, needed when the attribute has several. The item of one attribute. |
-| `new_attribute` | `Item \| None` | **Required.** *New Attribute*: the new value. The item of one attribute. |
+| `current_attribute` | `Item \| Attributes \| Structure \| None` | *Current Attribute*: the value to replace, needed when the attribute has several. The item of one attribute. |
+| `new_attribute` | `Item \| Attributes \| Structure \| None` | **Required.** *New Attribute*: the new value. The item of one attribute. |
 
 ## The response
 

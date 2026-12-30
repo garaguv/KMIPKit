@@ -60,7 +60,7 @@ if (!detected.profiles.empty()) {
 | Field | Type | What it is |
 |---|---|---|
 | `query_functions` | `std::vector<spec::QueryFunction>` | *Query Function*, once for each thing asked. Values of `QueryFunction`. |
-| `object_groups` | `std::optional<Item>` | *Object Groups*: answer for the members of these groups only. An item with tag `Tag::ObjectGroups`. |
+| `object_groups` | `std::optional<Item>` | *Object Groups*: answer for the members of these groups only. KMIP 2.1 client-to-server only (OASIS 2.1 Table 282; removed in 3.0 Table 391). An item with tag `Tag::ObjectGroups`. |
 
 ## The response
 

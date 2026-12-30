@@ -69,8 +69,8 @@ function returns `false`.
 | Field | Type | What it is |
 |---|---|---|
 | `uniqueIdentifier` | `Identifier` | *Unique Identifier* of the object to modify. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `currentAttribute` | `Item` | *Current Attribute*: the value to replace, needed when the attribute has several. The item of one attribute. |
-| `newAttribute` | `Item` | **Required.** *New Attribute*: the new value. The item of one attribute. |
+| `currentAttribute` | `Item \| Attributes \| { toItem(): Item }` | *Current Attribute*: the value to replace, needed when the attribute has several. The item of one attribute. |
+| `newAttribute` | `Item \| Attributes \| { toItem(): Item }` | **Required.** *New Attribute*: the new value. The item of one attribute. |
 
 ## The response
 

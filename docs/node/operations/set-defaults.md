@@ -84,7 +84,7 @@ await setDefaultsOf(
 
 | Field | Type | What it is |
 |---|---|---|
-| `defaultsInformation` | `Item` | *Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `Tag.DEFAULTS_INFORMATION`. |
+| `defaultsInformation` | `Item \| { toItem(): Item }` | *Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `Tag.DEFAULTS_INFORMATION`. |
 
 ## The response
 

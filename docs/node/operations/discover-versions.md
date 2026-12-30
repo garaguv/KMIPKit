@@ -80,7 +80,7 @@ choose in another way.
 
 | Field | Type | What it is |
 |---|---|---|
-| `protocolVersions` | `readonly Item[]` | *Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag.PROTOCOL_VERSION`. |
+| `protocolVersions` | `readonly (Item \| { toItem(): Item })[]` | *Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag.PROTOCOL_VERSION`. |
 
 ## The response
 

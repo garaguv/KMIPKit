@@ -119,10 +119,10 @@ password.
 
 | Field | Type | What it is |
 |---|---|---|
-| `leaseTime` | `Item` | *Lease Time*: how long the ticket should last. An item with tag `Tag.LEASE_TIME`. |
+| `leaseTime` | `Item \| { toItem(): Item }` | *Lease Time*: how long the ticket should last. An item with tag `Tag.LEASE_TIME`. |
 | `requestCount` | `number` | *Request Count*: how many requests may be made with the ticket. |
-| `usageLimits` | `Item` | *Usage Limits* for the operations performed with the ticket. An item with tag `Tag.USAGE_LIMITS`. |
-| `rights` | `Item` | **Required.** *Rights* the ticket gives its holder. An item with tag `Tag.RIGHTS`. |
+| `usageLimits` | `Item \| { toItem(): Item }` | *Usage Limits* for the operations performed with the ticket. An item with tag `Tag.USAGE_LIMITS`. |
+| `rights` | `Item \| { toItem(): Item }` | **Required.** *Rights* the ticket gives its holder. An item with tag `Tag.RIGHTS`. |
 
 ## The response
 

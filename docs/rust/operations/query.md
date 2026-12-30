@@ -86,7 +86,7 @@ cannot work without it.
 | Field | Type | What it is |
 |---|---|---|
 | `query_functions` | `Vec<Enumerated<QueryFunction>>` | *Query Function*, once for each thing asked. |
-| `object_groups` | `Option<ObjectGroups>` | *Object Groups*: answer for the members of these groups only. |
+| `object_groups` | `Option<ObjectGroups>` | *Object Groups*: answer for the members of these groups only. KMIP 2.1 client-to-server only (OASIS 2.1 Table 282; removed in 3.0 Table 391). |
 
 ## The response
 

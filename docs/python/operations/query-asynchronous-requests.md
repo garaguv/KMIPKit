@@ -82,8 +82,8 @@ If the program saved its correlation values, it can ask for those only, with
 
 | Field | Type | What it is |
 |---|---|---|
-| `asynchronous_correlation_values` | `Item \| None` | *Asynchronous Correlation Values*: only these requests. An item with tag `Tag.ASYNCHRONOUS_CORRELATION_VALUES`. |
-| `operations` | `Item \| None` | *Operations*: only the requests of these operations. An item with tag `Tag.OPERATIONS`. |
+| `asynchronous_correlation_values` | `Item \| Structure \| None` | *Asynchronous Correlation Values*: only these requests. An item with tag `Tag.ASYNCHRONOUS_CORRELATION_VALUES`. |
+| `operations` | `Item \| Structure \| None` | *Operations*: only the requests of these operations. An item with tag `Tag.OPERATIONS`. |
 
 ## The response
 

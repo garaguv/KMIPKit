@@ -77,7 +77,7 @@ profile is a reason to look, not always a reason to stop.
 | Field | Type | What it is |
 |---|---|---|
 | `QueryFunctions` | `IReadOnlyList<uint>?` | *Query Function*, once for each thing asked. Values of `QueryFunction`. |
-| `ObjectGroups` | `Item?` | *Object Groups*: answer for the members of these groups only. An item with tag `Tag.ObjectGroups`. |
+| `ObjectGroups` | `Item?` | *Object Groups*: answer for the members of these groups only. KMIP 2.1 client-to-server only (OASIS 2.1 Table 282; removed in 3.0 Table 391). An item with tag `Tag.ObjectGroups`. |
 
 ## The response
 

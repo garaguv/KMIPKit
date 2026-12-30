@@ -69,7 +69,7 @@ console.log('cost center:', answer.attributes.vendorAttribute(costCenter)?.value
 | Field | Type | What it is |
 |---|---|---|
 | `uniqueIdentifier` | `Identifier` | *Unique Identifier* of the object whose attributes are wanted. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `attributeReferences` | `readonly Item[]` | *Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag.ATTRIBUTE_REFERENCE`. |
+| `attributeReferences` | `readonly (Item \| { toItem(): Item })[]` | *Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag.ATTRIBUTE_REFERENCE`. |
 
 ## The response
 

@@ -74,7 +74,7 @@ Make the new key before that day: [Re-key](re-key.md).
 | Field | Type | What it is |
 |---|---|---|
 | `uniqueIdentifier` | `Identifier` | *Unique Identifier* of the object to set the attribute of. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `newAttribute` | `Item` | **Required.** *New Attribute*: the attribute and its new value. The item of one attribute. |
+| `newAttribute` | `Item \| Attributes \| { toItem(): Item }` | **Required.** *New Attribute*: the attribute and its new value. The item of one attribute. |
 
 ## The response
 

@@ -72,7 +72,7 @@ Make the new key before that day: [Re-key](re-key.md).
 | Field | Type | What it is |
 |---|---|---|
 | `unique_identifier` | `str \| Id \| None` | *Unique Identifier* of the object to set the attribute of. Absent, only in KMIP 2.x, means the ID Placeholder. |
-| `new_attribute` | `Item \| None` | **Required.** *New Attribute*: the attribute and its new value. The item of one attribute. |
+| `new_attribute` | `Item \| Attributes \| Structure \| None` | **Required.** *New Attribute*: the attribute and its new value. The item of one attribute. |
 
 ## The response
 

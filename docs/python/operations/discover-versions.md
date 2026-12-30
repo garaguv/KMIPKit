@@ -68,7 +68,7 @@ choose in another way.
 
 | Field | Type | What it is |
 |---|---|---|
-| `protocol_versions` | `Sequence[Item] \| None` | *Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag.PROTOCOL_VERSION`. |
+| `protocol_versions` | `Sequence[Item \| Structure] \| None` | *Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag.PROTOCOL_VERSION`. |
 
 ## The response
 
