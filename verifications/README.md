@@ -651,7 +651,7 @@ where the eight said the same on 2026-12-26, and the two last servers of this li
   ([the analysis](../docs/interop/pykmip-0.11.0.md#the-differences)). [How to start
   it](pykmip/README.md).
 - **keytend-kmip-server 0.10.0-rc.1**, a server for tests, in KMIP 2.0, 2.1 and 3.0, over TTLV, JSON and XML: of 6812
-  checks, 5444 pass, all the standard way, on 2026-12-30
+  checks, 5432 pass, all the standard way, on 2026-12-30
   ([the analysis](../docs/interop/keytend-kmip-server-0.10.0-rc.1.md#the-differences)).
 
 What another
@@ -676,9 +676,10 @@ $KMIPKIT/verifications/cosmian/certs.sh certs
 FP=$(openssl x509 -in certs/client.crt -outform DER | sha256sum | cut -d' ' -f1)
 echo "{\"principals\":{\"$FP\":{\"name\":\"kmipkit\",\"operations\":[$(seq -s, 66)]}}}" > certs/policy.json
 docker run --rm --network none --user $(id -u):$(id -g) -v $PWD/certs:/c $IMAGE generate-master-key --output /c/master.key
-docker run -d --name kmipkit-keytend --user $(id -u):$(id -g) --cap-drop ALL --security-opt no-new-privileges \
+docker network create --internal --subnet 172.31.96.0/24 kmipkit-keytend
+docker run -d --name kmipkit-keytend --network kmipkit-keytend --ip 172.31.96.2 --user $(id -u):$(id -g) --cap-drop ALL --security-opt no-new-privileges \
     --read-only --tmpfs /tmp:mode=1777 --tmpfs /data:mode=0700,uid=$(id -u),gid=$(id -g) --memory 1g \
-    -p 127.0.0.1:15696:5696 -p 127.0.0.1:15697:5697 -v $PWD/certs:/c:ro $IMAGE serve \
+    -v $PWD/certs:/c:ro $IMAGE serve \
     --cert /c/server.crt --key /c/server.key --ca /c/ca.crt --policy /c/policy.json --master-key /c/master.key \
     --https-listen 0.0.0.0:5697 --experimental-v3 --triple-des enabled --ec-curves extended --interop-test-mode --validation-ca /c/ca.crt
 ```
@@ -686,12 +687,13 @@ docker run -d --name kmipkit-keytend --user $(id -u):$(id -g) --cap-drop ALL --s
 Then, from this repository, with `C` that folder of certificates:
 
 ```bash
-cargo xtask verify --host localhost --tls-port 15696 --https-port 15697 --ca $C/ca.crt --cert $C/client.crt --key $C/client.key \
+cargo xtask verify --host 172.31.96.2 --server-name localhost --https-port 5697 --ca $C/ca.crt --cert $C/client.crt --key $C/client.key \
     --transports ttlv-tls,ttlv-https,json-https,xml-https --name keytend-kmip-server-0.10.0-rc.1
-docker rm -f kmipkit-keytend
+docker rm -f kmipkit-keytend; docker network rm kmipkit-keytend
 ```
 
-The store is in memory: it ends with the container.
+The network has no way out, and this machine reaches the container by its address (on Linux). The store is
+in memory: it ends with the container.
 
 ## Moving keys from another server
 

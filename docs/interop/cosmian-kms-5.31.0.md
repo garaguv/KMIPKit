@@ -8,7 +8,7 @@
 | Transports and encodings | TTLV over TLS, TTLV over HTTPS, JSON over HTTPS. The server offers no XML, and JSON only over HTTPS. |
 | Checks | 628 of the suite `kmip` in each of the six configurations. 3336 were tried in all: the others are not in that version of KMIP (402) or were not run (30). |
 | Pass | 2583: 1770 with the library as it is by default, and 813 more only with the options that adapt it to a server (all but 40 of those over JSON, where the server refuses masks written by name, the library's default) |
-| Do not pass | 753. Most are features Cosmian documents as missing and refuses cleanly; the rest are the discrepancies below (D1 to D36). |
+| Do not pass | 753. Most are features Cosmian documents as missing and refuses cleanly; the rest are the discrepancies below (D1 to D37). |
 | What it adds to KMIP | 135 of the 141 checks of the suite `vendor` pass. The one that does not, in each configuration, is [D20](#d20-rsa-oaep-with-aes-128-gcm-through-encrypt). |
 | Defects of the library found | None that contradicts the standard |
 
@@ -47,6 +47,23 @@ What this says about the library, and what it does not:
 The same verification written in the other seven languages gives the same
 report against this server, line for line but for the notes
 ([interop.md](../interop.md#the-complete-verification)).
+
+**With KMIPKit 1.6.1, on 2026-12-30**, a build of it before its release. The tables below are still
+those of 2026-12-27, with 1.5.0. Of the 3336 checks of the suite `kmip`, 2577 pass: 1756 with the
+library as it is by default, and 821 more only with the options that adapt it to a server. 759 do not
+pass, and 432 are not in that version of KMIP or were not run. The eight languages give the same
+outcome for every check. What changed, and why:
+
+| What | 1.5.0 | 1.6.1 | Why |
+|---|---|---|---|
+| *Protection Storage Mask*, set with *Create* | ✅ over TTLV, 🔧 over JSON | ❌ | The verification says it as KMIP does, in *Protection Storage Masks*, which the server does not read ([D37](#d37-protection-storage-masks-is-not-read)). *Locate* by that mask did not pass before, and stops there now |
+| *Batch Error Continuation Option* Stop, the default, Continue and Undo, over JSON | ✅ | 🔧 | The keys of these checks have a *Cryptographic Usage Mask* now, and over JSON the server does not read a mask by its names (K2) |
+| A *PGP Key* registered, over JSON | ✅ | 🔧 | The same. It is a real key now, and the server gives it back |
+
+The other suites, in Rust: `vendor`, `agility`, `data`, `signing`, `client` and `transfer` pass what they
+passed. `tools` has more checks than in 1.5.0, and 87 of 99 pass: `kmipkit object backup` says that it
+leaves the *Short Unique Identifier* out ([D6](#d6-short-unique-identifier-is-a-text-string)), and `kmipkit crypto
+verify` is told that a signature with PKCS#1 v1.5 is not valid ([D10](#d10-sign-with-pkcs1-v15-padding-returns-rsassa-pss)).
 
 **Note of 2026-12-27.** The tables and the checks are now of 5.31.0. What
 changed from those of 5.30.0, and why:
@@ -880,6 +897,7 @@ object of the suite left on the server.
 | D34 | An EC key that is registered or imported is said to be of ECDH | all | **Eviden KMS** |
 | D35 | JSON responses: tags of a certificate in another case (`CertificateSubjectCn`) | JSON | **Eviden KMS** (read from KMIPKit 1.5.0 on) |
 | D36 | A key wrapped with AES-GCM has its IV inside, and that of *Key Wrapping Data* is not read | all | **Eviden KMS** |
+| D37 | *Protection Storage Masks* is not read, so that a *Create* that has it is refused | all | **Eviden KMS** |
 | K1-K3 | Deviations known before this work | | **Eviden KMS** (already handled) |
 
 ### What Cosmian answered
@@ -1862,6 +1880,26 @@ wrapping method". GCM requires one, and another client looks for it there.
 AES Key Wrap with Padding, which has no IV, has no such difference. Tracked in
 [#1935](https://github.com/Cosmian/kms/issues/1935).
 
+#### D37. Protection Storage Masks is not read
+
+*Whose:* the server.
+
+**What happens.** *Create* with *Protection Storage Masks*, the field in which the client says
+which masks it takes, is refused with *Invalid Message*: `Failed to parse RequestMessage: invalid
+type: map, expected struct ProtectionStorageMasks` over TTLV, and the same without its first words
+over JSON. The check that looks for a key by that mask with *Locate* stops at this *Create* too.
+
+**Reproduction.** *Create* of an AES-256 key with *Protection Storage Masks*: *Protection Storage
+Mask* Software, *Protection Storage Mask* Hardware. Seen on 5.31.0 on 2026-12-30, in KMIP 2.0 and
+2.1, over TTLV on TLS and TTLV and JSON over HTTPS. The tables of this page are of 2026-12-27, when
+the verification set the attribute *Protection Storage Mask* in *Create*, which this server takes.
+
+**Standard.** Spec 2.1 §7.33: *Protection Storage Masks* is a structure "that contains an ordered
+collection of Protection Storage Mask selections acceptable to the client". The attribute *Protection
+Storage Mask* is initially set by the server (§4.44).
+
+**Verdict: Eviden KMS.** No setting of the library changes it: a program leaves the field out.
+
 ### Known before this work
 
 Listed for completeness; not new. They are in `docs/interop.md` and the library
@@ -1887,7 +1925,9 @@ already handles them.
   OFB, CCM; Camellia, ARIA, SM4, Twofish;
   DSA and DH key pairs; brainpool curves; MD5, SHA-1 (for *Hash*), SHA-512/224,
   SHA-512/256, RIPEMD-160; derivation methods ENCRYPT, NIST 800-108 and AWS
-  Signature Version 4; transparent DH keys; compressed EC points; Opaque format
+  Signature Version 4 (with its three *Derivation Data*, the date, the region and the
+  service of Spec 2.1 §7.12, it is refused before that, as `duplicate field
+  DerivationData`); transparent DH keys; compressed EC points; Opaque format
   for symmetric keys.
 - Batches: several operations in a message, *ID Placeholder* (over TTLV), and
   *Batch Error Continuation Option* Stop, Continue and Undo all behave as Spec

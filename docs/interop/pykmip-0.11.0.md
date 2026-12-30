@@ -936,6 +936,7 @@ One line per check: what was sent and, when the check noted something, what the 
         - every configuration: server refuses Create: Invalid Message: Error parsing request message. See server logs for more information.
     - *by Link*. Sent: Create (AES-256, the attribute Link(Link { link_type: ParentLink, linked_object: Id("kmipkit-interop-parent") })); Create another without it; Locate (the attribute).
         - every configuration: server refuses Create: Invalid Message: Error parsing request message. See server logs for more information.
+    - *by Name, beside a key without it*: pass. Sent: Create (AES-256, the attribute Name(Name { value: "kmipkit-interop-named", name_type: UninterpretedTextString })); Create another without it; Locate (the attribute).
     - *by NIST Key Type*. Sent: Create (AES-256, the attribute NistKeyType(SymmetricDataEncryptionKey)); Create another without it; Locate (the attribute).
         - every configuration: server refuses Create: Invalid Message: Error parsing request message. See server logs for more information.
     - *by Object Group*: pass. Sent: Create (AES-256, the attribute ObjectGroup("kmipkit-interop-group")); Create another without it; Locate (the attribute).
@@ -1177,7 +1178,7 @@ One line per check: what was sent and, when the check noted something, what the 
 - <a id="check-4-pgp-key"></a>**PGP Key**
     - *Create, Get, and Register what Get returned*. Sent: Create (PGP Key, RSA 2048); Get; Register (PGP Key, the same key block); Get.
         - every configuration: server refuses Create: Invalid Field: Cannot create a PgpKey object with the Create operation.
-    - *Register a key block made here*. Sent: Register (PGP Key, version 4, Raw key block with arbitrary bytes).
+    - *Register a key block made here*. Sent: Register (PGP Key, version 4, an ASCII-armored public key of RFC 4880); Get, which gives the same key.
         - every configuration: server refuses Register: Invalid Message: Error parsing request message. See server logs for more information.
 - <a id="check-4-user"></a>**User**
     - *with a password*. Sent: Create Credential (Password Credential); Create User (Name, Credential Link); Get Attributes (Object Type).
@@ -1623,7 +1624,7 @@ One line per check: what was sent and, when the check noted something, what the 
     - *AES-128*: pass. Sent: Register (AES key of 128 bits); Activate; Encrypt (Cryptographic Algorithm AES, Block Cipher Mode GCM, IV/Counter/Nonce of 12 bytes, 45 bytes of data) compared with OpenSSL; Decrypt of OpenSSL's ciphertext.
     - *AES-192*: pass. Sent: Register (AES key of 192 bits); Activate; Encrypt (Cryptographic Algorithm AES, Block Cipher Mode GCM, IV/Counter/Nonce of 12 bytes, 45 bytes of data) compared with OpenSSL; Decrypt of OpenSSL's ciphertext.
     - *AES-256*: pass. Sent: Register (AES key of 256 bits); Activate; Encrypt (Cryptographic Algorithm AES, Block Cipher Mode GCM, IV/Counter/Nonce of 12 bytes, 45 bytes of data) compared with OpenSSL; Decrypt of OpenSSL's ciphertext.
-    - *AES-256, without Tag Length*: pass. Sent: Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag Length): it is refused, or the tag is the one OpenSSL computes.
+    - *AES-256, without Tag Length*: pass. Sent: Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length 16), which must work; Encrypt (the same, no Tag Length): it is refused, or the ciphertext and the tag are those OpenSSL computes.
         - noted: refused with Invalid Field: KMIP 2.1 (4.16) says that it SHALL be provided
 - <a id="check-10-aes-cbc-pkcs5-padding"></a>**AES-CBC (PKCS#5 padding)**
     - *AES-256*: pass. Sent: Register (AES key of 256 bits); Activate; Encrypt (Cryptographic Algorithm AES, Block Cipher Mode CBC, Padding Method PKCS5, IV/Counter/Nonce of 16 bytes, 45 bytes of data) compared with OpenSSL; Decrypt of OpenSSL's ciphertext.
@@ -1903,18 +1904,18 @@ One line per check: what was sent and, when the check noted something, what the 
     - *from an AES-256 key*. Sent: Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); Get; compare with OpenSSL.
         - every configuration: server refuses Derive Key: Invalid Field: Padding method is required.
 - <a id="check-14-nist-800-108-c"></a>**NIST 800-108-C**
-    - *from an AES-256 key*: pass. Sent: Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); Get; the same with other Derivation Data, which must give another key.
+    - *from an AES-256 key*: pass. Sent: Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); Get; the same request again, which must give the same key; the same with other Derivation Data, which must give another key.
 - <a id="check-14-nist-800-108-f"></a>**NIST 800-108-F**
-    - *from an AES-256 key*. Sent: Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); Get; the same with other Derivation Data, which must give another key.
+    - *from an AES-256 key*. Sent: Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); Get; the same request again, which must give the same key; the same with other Derivation Data, which must give another key.
         - every configuration: server refuses Derive Key: Invalid Field: Derivation method 'DerivationMethod.NIST800_108_F' is not a supported key derivation method.
 - <a id="check-14-nist-800-108-dpi"></a>**NIST 800-108-DPI**
-    - *from an AES-256 key*. Sent: Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); Get; the same with other Derivation Data, which must give another key.
+    - *from an AES-256 key*. Sent: Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); Get; the same request again, which must give the same key; the same with other Derivation Data, which must give another key.
         - every configuration: server refuses Derive Key: Invalid Field: Derivation method 'DerivationMethod.NIST800_108_DPI' is not a supported key derivation method.
 - <a id="check-14-asymmetric-key"></a>**Asymmetric Key**
     - *key agreement between two X25519 pairs, from both sides*. Sent: Create Key Pair twice (ECDH, CURVE25519, Key Agreement \| Derive Key); Activate; Derive Key (Asymmetric Key; private key of one, public key of the other; Secret Data of 256 bits) from each side; Derive Key (HKDF, SHA-256; AES-256) from each secret; Get both keys; compare; the same from the first side with a third pair, which must give another key.
         - every configuration: server refuses Create Key Pair: Invalid Message: Error parsing request message. See server logs for more information.
 - <a id="check-14-aws-signature-version-4"></a>**AWS Signature Version 4**
-    - *from an AES-256 key*. Sent: Register (AES-256, Derive Key); Activate; Derive Key (the method, SHA-256, Derivation Data: a date, a region and a service; AES-128); Get; the same with other Derivation Data, which must give another key.
+    - *from an AES-256 key*. Sent: Register (AES-256, Derive Key); Activate; Derive Key (the method, SHA-256, Derivation Data: a date, a region and a service; AES-128); Get; the same request again, which must give the same key; the same with other Derivation Data, which must give another key.
         - every configuration: server refuses Derive Key: Invalid Message: Error parsing request message. See server logs for more information.
 ### Algorithms: key wrapping (Get, Export, Register, Import)
 
@@ -2055,8 +2056,8 @@ One line per check: what was sent and, when the check noted something, what the 
     - *set on an existing object and read back*. Sent: Create (AES-256); Add Attribute (DeactivationDate(4102531200)), or Modify Attribute if the object has it already; Get Attributes (the attribute).
         - every configuration: server refuses Add Attribute: Invalid Message: Error parsing request message. See server logs for more information.
     - *set by the server: Deactivation Date after Create (AES-256); Activate; Revoke; Destroy*. Sent: Create (AES-256); Activate; Revoke; Destroy; Get Attributes (Deactivation Date).
-        - every configuration: server refuses Get Attributes: Item Not Found: Could not locate object: 615
-        - noted: the standard way: server refuses Get Attributes: Item Not Found: Could not locate object: 614
+        - every configuration: server refuses Get Attributes: Item Not Found: Could not locate object: 616
+        - noted: the standard way: server refuses Get Attributes: Item Not Found: Could not locate object: 615
 - <a id="check-16-deactivation-reason"></a>**Deactivation Reason**
     - *set by the server: the one Deactivate gave*. Sent: Create; Activate; Deactivate (Deactivation Reason: Usage Limit); Get Attributes (Deactivation Reason).
         - every configuration: not in this version: Deactivation Reason does not exist in KMIP 2.0
@@ -2070,8 +2071,8 @@ One line per check: what was sent and, when the check noted something, what the 
         - every configuration: server refuses Add Attribute: Invalid Message: Error parsing request message. See server logs for more information.
 - <a id="check-16-destroy-date"></a>**Destroy Date**
     - *set by the server: Destroy Date after Create (AES-256); Activate; Revoke; Destroy*. Sent: Create (AES-256); Activate; Revoke; Destroy; Get Attributes (Destroy Date).
-        - every configuration: server refuses Get Attributes: Item Not Found: Could not locate object: 617
-        - noted: the standard way: server refuses Get Attributes: Item Not Found: Could not locate object: 616
+        - every configuration: server refuses Get Attributes: Item Not Found: Could not locate object: 618
+        - noted: the standard way: server refuses Get Attributes: Item Not Found: Could not locate object: 617
 - <a id="check-16-digest"></a>**Digest**
     - *set by the server: Digest after Create (AES-256)*. Sent: Create (AES-256); Get Attributes (Digest).
         - every configuration: transport error at Get Attributes: KMIPKit: the server did not answer in time
@@ -2111,7 +2112,7 @@ One line per check: what was sent and, when the check noted something, what the 
         - every configuration: not in this version: Group Link does not exist in KMIP 2.0
 - <a id="check-16-initial-date"></a>**Initial Date**
     - *set by the server: Initial Date after Create (AES-256)*: pass. Sent: Create (AES-256); Get Attributes (Initial Date).
-        - noted: the server's value: InitialDate(1798626671)
+        - noted: the server's value: InitialDate(1798637348)
 - <a id="check-16-key-format-type"></a>**Key Format Type**
     - *set by the server: Key Format Type after Create (AES-256)*. Sent: Create (AES-256); Get Attributes (Key Format Type).
         - every configuration: transport error at Get Attributes: KMIPKit: the server did not answer in time
@@ -2260,11 +2261,11 @@ One line per check: what was sent and, when the check noted something, what the 
     - *set by the server: State after Create (AES-256); Activate*: pass. Sent: Create (AES-256); Activate; Get Attributes (State).
         - noted: the server's value: State(Active)
     - *set by the server: State after Create (AES-256); Activate; Revoke; Destroy*. Sent: Create (AES-256); Activate; Revoke; Destroy; Get Attributes (State).
-        - every configuration: server refuses Get Attributes: Item Not Found: Could not locate object: 645
-        - noted: the standard way: server refuses Get Attributes: Item Not Found: Could not locate object: 644
+        - every configuration: server refuses Get Attributes: Item Not Found: Could not locate object: 646
+        - noted: the standard way: server refuses Get Attributes: Item Not Found: Could not locate object: 645
 - <a id="check-16-unique-identifier"></a>**Unique Identifier**
     - *set by the server: Unique Identifier after Create (AES-256)*: pass. Sent: Create (AES-256); Get Attributes (Unique Identifier).
-        - noted: the server's value: UniqueIdentifier(Id("646"))
+        - noted: the server's value: UniqueIdentifier(Id("647"))
 - <a id="check-16-usage-limits"></a>**Usage Limits**
     - *set with Create and read back*. Sent: Create (AES-256, the attribute UsageLimits(UsageLimits { total: 1000, count: None, unit: Object })); Get Attributes (the attribute).
         - every configuration: server refuses Create: Invalid Message: Error parsing request message. See server logs for more information.

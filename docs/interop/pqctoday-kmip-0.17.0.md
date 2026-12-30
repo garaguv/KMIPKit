@@ -83,8 +83,8 @@ own, run the same day:
 | `tools` | 7 of 9 | `kmipkit-probe`, which keeps one connection (P1), and P-256 |
 | `oasis` | 77 of 238 | Most of them begin with an operation that the server does not have |
 
-The same verification written in C, Java, C#, C++, Python and Go gives the same
-outcome for every check.
+The same verification written in C, Java, C#, C++, Python, Go and Node.js gives the
+same outcome for every check.
 
 ## Its profile
 
@@ -134,7 +134,7 @@ Every check is tried **the standard way** first. If it does not pass, it is trie
 
 | Suite | Result | Pass | Flexible only | Fail | Not run |
 |---|---:|---:|---:|---:|---:|
-| `kmip` | 319 of 614 (see the WARNING: a failure may be of the server's settings) | 319 | 0 | 295 | 14 |
+| `kmip` | 319 of 614 | 319 | 0 | 295 | 14 |
 
 ### `kmip` in each configuration
 
