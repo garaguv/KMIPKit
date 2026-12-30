@@ -1850,6 +1850,41 @@ static inline kmip_id kmip_id_index(int32_t index)
     id.number = index;
     return id;
 }
+
+/*
+ * Builds an Adjustment Value item for each of the six OASIS types
+ * (Integer, LongInteger, BigInteger, Interval, DateTime, DateTimeExtended).
+ * For the caller to free with kmip_item_free.
+ */
+static inline kmip_item *kmip_item_adjustment_integer(int32_t amount)
+{
+    return kmip_item_integer(KMIP_TAG_ADJUSTMENT_VALUE, amount);
+}
+
+static inline kmip_item *kmip_item_adjustment_long_integer(int64_t amount)
+{
+    return kmip_item_long_integer(KMIP_TAG_ADJUSTMENT_VALUE, amount);
+}
+
+static inline kmip_item *kmip_item_adjustment_big_integer(const uint8_t *bytes, size_t len)
+{
+    return kmip_item_big_integer(KMIP_TAG_ADJUSTMENT_VALUE, bytes, len);
+}
+
+static inline kmip_item *kmip_item_adjustment_interval(uint32_t seconds)
+{
+    return kmip_item_interval(KMIP_TAG_ADJUSTMENT_VALUE, seconds);
+}
+
+static inline kmip_item *kmip_item_adjustment_date_time(int64_t seconds)
+{
+    return kmip_item_date_time(KMIP_TAG_ADJUSTMENT_VALUE, seconds);
+}
+
+static inline kmip_item *kmip_item_adjustment_date_time_extended(int64_t microseconds)
+{
+    return kmip_item_date_time_extended(KMIP_TAG_ADJUSTMENT_VALUE, microseconds);
+}
 "#;
 
 #[cfg(test)]

@@ -263,6 +263,17 @@ export class Attributes extends StandardAttributes {
     return takeText(lib().kmip_attributes_copy_name(this.handle));
   }
 
+  /** Returns the sole attribute Item when this list has exactly one attribute
+   * (for addAttribute, setAttribute, modifyAttribute, or deleteAttribute). */
+  singleItem(): Item {
+    const items = Array.from(this);
+    if (items.length !== 1) {
+      for (const item of items) item.dispose();
+      throw new RangeError(`expected exactly 1 attribute, found ${items.length}`);
+    }
+    return items[0]!;
+  }
+
   /** The attributes with their values, as people read them: `<Attributes Name='k',
    * State=PreActive>`. What may be secret is hidden, as `Item` hides it. */
   override toString(): string {

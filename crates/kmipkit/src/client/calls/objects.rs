@@ -7,11 +7,12 @@ use crate::protocol::objects::ManagedObject;
 use crate::protocol::operations::{
     ActivateRequest, ArchiveRequest, CertifyRequest, CheckRequest, CreateCredentialRequest,
     CreateGroupRequest, CreateKeyPairRequest, CreateRequest, CreateSplitKeyRequest,
-    CreateUserRequest, DeactivateRequest, DerivationParameters, DeriveKeyRequest, DestroyRequest,
-    ExportRequest, GetRequest, GetUsageAllocationRequest, ImportRequest, JoinSplitKeyRequest,
-    KeyWrappingSpecification, LocateRequest, NotifyRequest, ObliterateRequest, ObtainLeaseRequest,
-    PutRequest, ReCertifyRequest, ReKeyKeyPairRequest, ReKeyRequest, ReProvisionRequest,
-    RecoverRequest, RegisterRequest, RevokeRequest, ValidateRequest,
+    CreateUserRequest, DeactivateRequest, DecapsulateRequest, DerivationParameters,
+    DeriveKeyRequest, DestroyRequest, EncapsulateRequest, ExportRequest, GetRequest,
+    GetUsageAllocationRequest, ImportRequest, JoinSplitKeyRequest, KeyWrappingSpecification,
+    LocateRequest, NotifyRequest, ObliterateRequest, ObtainLeaseRequest, PutRequest,
+    ReCertifyRequest, ReKeyKeyPairRequest, ReKeyRequest, ReProvisionRequest, RecoverRequest,
+    RegisterRequest, RevokeRequest, ValidateRequest,
 };
 use crate::protocol::{Enumerated, Identifier};
 use crate::spec::{
@@ -374,7 +375,8 @@ calls_with_attributes!(required:
     CreateSplitKeyRequest, CreateUserRequest, CreateGroupRequest, CreateCredentialRequest
 );
 calls_with_attributes!(optional:
-    ReKeyRequest, CertifyRequest, ReCertifyRequest, JoinSplitKeyRequest
+    ReKeyRequest, CertifyRequest, ReCertifyRequest, JoinSplitKeyRequest,
+    EncapsulateRequest, DecapsulateRequest, PutRequest, NotifyRequest
 );
 
 /// Declares `usage` for the calls that create an object with attributes.
@@ -401,40 +403,90 @@ impl<C> WithAttributes for Call<'_, CreateKeyPairRequest, C> {
     }
 }
 
-impl<C> Call<'_, CreateKeyPairRequest, C> {
-    /// Adds an attribute for both keys.
-    pub fn attribute(mut self, attribute: impl Into<Attribute>) -> Self {
-        let attributes = &mut self.request.common_attributes;
-        attributes.get_or_insert_default().push(attribute.into());
+impl<C> WithAttributes for Call<'_, ReKeyKeyPairRequest, C> {
+    fn attribute(self, attribute: impl Into<Attribute>) -> Self {
+        Call::<'_, ReKeyKeyPairRequest, C>::attribute(self, attribute)
+    }
+}
+
+macro_rules! key_pair_attribute_methods {
+    ($($request:ident),*) => {
+        $(
+            impl<C> Call<'_, $request, C> {
+                /// Adds an attribute for both keys.
+                pub fn attribute(mut self, attribute: impl Into<Attribute>) -> Self {
+                    let attributes = &mut self.request.common_attributes;
+                    attributes.get_or_insert_default().push(attribute.into());
+                    self
+                }
+
+                /// Adds an attribute for the private key.
+                pub fn private_key_attribute(mut self, attribute: impl Into<Attribute>) -> Self {
+                    let attributes = &mut self.request.private_key_attributes;
+                    attributes.get_or_insert_default().push(attribute.into());
+                    self
+                }
+
+                /// Adds an attribute for the public key.
+                pub fn public_key_attribute(mut self, attribute: impl Into<Attribute>) -> Self {
+                    let attributes = &mut self.request.public_key_attributes;
+                    attributes.get_or_insert_default().push(attribute.into());
+                    self
+                }
+
+                /// Gives each key a name. In KMIP a name is of one object only, so the
+                /// two are different, and one name for both is not taken.
+                pub fn name(self, private: impl Into<String>, public: impl Into<String>) -> Self {
+                    self.private_key_attribute(Attribute::Name(Name::new(private)))
+                        .public_key_attribute(Attribute::Name(Name::new(public)))
+                }
+
+                /// Says what each key may be used for: for example,
+                /// `CryptographicUsageMask::SIGN` and `CryptographicUsageMask::VERIFY`.
+                pub fn usage(
+                    self,
+                    private: CryptographicUsageMask,
+                    public: CryptographicUsageMask,
+                ) -> Self {
+                    self.private_key_attribute(Attribute::CryptographicUsageMask(private))
+                        .public_key_attribute(Attribute::CryptographicUsageMask(public))
+                }
+            }
+        )*
+    };
+}
+
+key_pair_attribute_methods!(CreateKeyPairRequest, ReKeyKeyPairRequest);
+
+impl<C> Call<'_, PutRequest, C> {
+    /// Marks this *Put* as replacing an existing object (`PutFunction::Replace`)
+    /// and sets *Replaced Unique Identifier*.
+    pub fn replacing(mut self, replaced_unique_identifier: impl Into<Identifier>) -> Self {
+        self.request.put_function = PutFunction::Replace.into();
+        self.request.replaced_unique_identifier = Some(replaced_unique_identifier.into());
+        self
+    }
+}
+
+impl<C> Call<'_, NotifyRequest, C> {
+    /// Records one attribute as deleted in this *Notify* request.
+    pub fn deleted_attribute(
+        mut self,
+        attribute: impl Into<crate::protocol::operations::AttributeReference>,
+    ) -> Self {
+        self.request.deleted_attributes.push(attribute.into());
         self
     }
 
-    /// Adds an attribute for the private key.
-    pub fn private_key_attribute(mut self, attribute: impl Into<Attribute>) -> Self {
-        let attributes = &mut self.request.private_key_attributes;
-        attributes.get_or_insert_default().push(attribute.into());
+    /// Records multiple attributes as deleted in this *Notify* request.
+    pub fn deleted_attributes<A>(mut self, attributes: impl IntoIterator<Item = A>) -> Self
+    where
+        A: Into<crate::protocol::operations::AttributeReference>,
+    {
+        self.request
+            .deleted_attributes
+            .extend(attributes.into_iter().map(Into::into));
         self
-    }
-
-    /// Adds an attribute for the public key.
-    pub fn public_key_attribute(mut self, attribute: impl Into<Attribute>) -> Self {
-        let attributes = &mut self.request.public_key_attributes;
-        attributes.get_or_insert_default().push(attribute.into());
-        self
-    }
-
-    /// Gives each key a name. In KMIP a name is of one object only, so the
-    /// two are different, and one name for both is not taken.
-    pub fn name(self, private: impl Into<String>, public: impl Into<String>) -> Self {
-        self.private_key_attribute(Attribute::Name(Name::new(private)))
-            .public_key_attribute(Attribute::Name(Name::new(public)))
-    }
-
-    /// Says what each key may be used for: for example,
-    /// `CryptographicUsageMask::SIGN` and `CryptographicUsageMask::VERIFY`.
-    pub fn usage(self, private: CryptographicUsageMask, public: CryptographicUsageMask) -> Self {
-        self.private_key_attribute(Attribute::CryptographicUsageMask(private))
-            .public_key_attribute(Attribute::CryptographicUsageMask(public))
     }
 }
 

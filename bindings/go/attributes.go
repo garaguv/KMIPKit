@@ -253,6 +253,19 @@ func (a *arena) attributes(list *Attributes) *C.kmip_attributes {
 	return c
 }
 
+// SingleItem returns the sole attribute item when this list holds exactly one
+// attribute (for AddAttribute, SetAttribute, ModifyAttribute, or DeleteAttribute).
+func (a *Attributes) SingleItem() (*Item, error) {
+	if a == nil || len(a.entries) != 1 {
+		n := 0
+		if a != nil {
+			n = len(a.entries)
+		}
+		return nil, argumentError("expected exactly 1 attribute, found %d", n)
+	}
+	return a.entries[0].item, nil
+}
+
 // getAttributes copies a C list into Go memory; nil for null.
 func getAttributes(list *C.kmip_attributes) *Attributes {
 	if list == nil {

@@ -196,6 +196,20 @@ public sealed partial class Attributes : IEnumerable<Item>, IEquatable<Attribute
         return list;
     }
 
+    /// <summary>
+    /// Returns the single attribute item when this list holds exactly one
+    /// attribute (for <c>AddAttribute</c>, <c>SetAttribute</c>,
+    /// <c>ModifyAttribute</c>, or <c>DeleteAttribute</c>).
+    /// </summary>
+    public Item SingleItem()
+    {
+        if (_items.Count != 1)
+        {
+            throw new InvalidOperationException($"expected exactly 1 attribute, found {_items.Count}");
+        }
+        return _items[0];
+    }
+
     public IEnumerator<Item> GetEnumerator() => _items.GetEnumerator();
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 

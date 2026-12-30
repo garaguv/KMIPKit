@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <optional>
 #include <span>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -131,6 +132,15 @@ public:
 
     [[nodiscard]] bool is_raw(std::size_t index) const noexcept {
         return index < raw_flags_.size() && raw_flags_[index];
+    }
+
+    /// Returns the single attribute item when this list holds exactly one
+    /// attribute (for AddAttribute, SetAttribute, ModifyAttribute, or DeleteAttribute).
+    [[nodiscard]] const Item& single_item() const {
+        if (items_.size() != 1) {
+            throw std::invalid_argument("expected exactly 1 attribute");
+        }
+        return items_.front();
     }
 
     /// Overwrites sensitive attribute values recursively with zeros.

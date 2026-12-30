@@ -2440,3 +2440,145 @@ mod phase3 {
         );
     }
 }
+
+mod phase4 {
+    use crate::Version;
+    use crate::protocol::attributes::{Attribute, Name, VendorAttribute, WithAttributes};
+    use crate::protocol::objects::{KeyBlock, ManagedObject, PasswordCredential};
+    use crate::protocol::operations::{
+        AdjustAttributeRequest, AdjustmentValue, AttributeReference, DeleteAttributeRequest,
+        DerivationParameters, Payload,
+    };
+    use crate::spec::{
+        AdjustmentType, CredentialType, CryptographicAlgorithm, CryptographicUsageMask,
+        DerivationMethod, KeyFormatType, ObjectType, SplitKeyMethod, Tag,
+    };
+    use crate::transport::Transport;
+
+    struct DummyTransport;
+    impl Transport for DummyTransport {
+        fn exchange(
+            &mut self,
+            _request: &[u8],
+        ) -> Result<Vec<u8>, crate::transport::Error> {
+            Err(crate::transport::Error::Io(std::io::Error::new(
+                std::io::ErrorKind::BrokenPipe,
+                "dummy",
+            )))
+        }
+    }
+
+    #[test]
+    fn all_19_attribute_containers_and_5_attribute_ops_have_fluent_calls() {
+        let mut client = crate::Client::over(DummyTransport, Version::V3_0);
+        let obj = ManagedObject::symmetric_key(KeyBlock::raw(
+            vec![0u8; 32],
+            CryptographicAlgorithm::Aes,
+            256,
+        ));
+        let pwd = ManagedObject::PasswordCredential(PasswordCredential::from_password("pw"));
+
+        // All 19 attribute containers accept fluent WithAttributes methods:
+        let _ = client.create(ObjectType::SymmetricKey).name("k1").extractable(false).into_request();
+        let _ = client
+            .create_key_pair(CryptographicAlgorithm::Rsa, 2048)
+            .name("priv", "pub")
+            .extractable(false)
+            .into_request();
+        let _ = client.register(obj.clone()).name("reg").into_request();
+        let _ = client.import("id-1", obj.clone()).name("imp").into_request();
+        let _ = client.locate().name("k1").into_request();
+        let _ = client
+            .derive_key(
+                ObjectType::SymmetricKey,
+                "src",
+                DerivationMethod::Hkdf,
+                DerivationParameters::new(),
+            )
+            .name("derived")
+            .into_request();
+        let _ = client
+            .create_split_key(3, 2, SplitKeyMethod::Xor)
+            .name("split")
+            .into_request();
+        let _ = client.join_split_key(ObjectType::SymmetricKey, ["p1", "p2"]).name("joined").into_request();
+        let _ = client.create_user().name("alice").into_request();
+        let _ = client.create_group().name("admins").into_request();
+        let _ = client.create_credential(CredentialType::Password, pwd).name("cred").into_request();
+        let _ = client.certify("csr-1").description("cert").into_request();
+        let _ = client.re_certify("cert-1").description("renewed").into_request();
+        let _ = client.re_key("k1").description("rotated").into_request();
+        let rkkp = client
+            .re_key_key_pair("priv-1")
+            .name("priv-2", "pub-2")
+            .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
+            .description("rotated-pair")
+            .into_request();
+        assert!(rkkp.common_attributes.is_some());
+        assert!(rkkp.private_key_attributes.is_some());
+        assert!(rkkp.public_key_attributes.is_some());
+
+        let enc = client.encapsulate("pub-1").name("shared-secret").extractable(false).into_request();
+        assert!(enc.attributes.is_some());
+        let dec = client.decapsulate("priv-1", vec![1u8; 32]).name("shared-secret").into_request();
+        assert!(dec.attributes.is_some());
+        let put = client.put("k1", obj).replacing("k0").name("pushed").into_request();
+        assert!(put.attributes.is_some());
+        assert!(put.replaced_unique_identifier.is_some());
+        let notify = client
+            .notify("k1", Vec::<Attribute>::new())
+            .comment("updated")
+            .deleted_attribute(Tag::Description)
+            .deleted_attributes([AttributeReference::vendor("x.v", "old")])
+            .into_request();
+        assert!(notify.attributes.is_some());
+        assert_eq!(notify.deleted_attributes.len(), 2);
+
+        // All 5 individual attribute ops:
+        let _ = client.add_attribute("k1", Attribute::Comment("hi".into())).into_request();
+        let _ = client
+            .set_attribute("k1", VendorAttribute::new(("x.v", "tier"), "gold"))
+            .into_request();
+        let _ = client
+            .modify_attribute("k1", Attribute::Name(Name::new("new")))
+            .replacing(Attribute::Name(Name::new("old")))
+            .into_request();
+
+        let del_all = client.delete_attribute("k1", Tag::Comment).into_request();
+        assert!(del_all.attribute_reference.is_some());
+        assert!(del_all.current_attribute.is_none());
+        let del_one = client
+            .delete_attribute_instance("k1", Attribute::Name(Name::new("alias-1")))
+            .into_request();
+        assert!(del_one.current_attribute.is_some());
+        assert!(del_one.attribute_reference.is_none());
+        let del_ref_and_cur = client
+            .delete_attribute("k1", Tag::Name)
+            .current_attribute(Attribute::Name(Name::new("alias-1")))
+            .into_request();
+        assert!(del_ref_and_cur.encode(Version::V3_0).is_ok());
+        assert_eq!(
+            DeleteAttributeRequest::decode(
+                &del_one.encode(Version::V3_0).unwrap(),
+                Version::V3_0
+            )
+            .unwrap(),
+            del_one
+        );
+
+        let adj = client
+            .adjust_attribute("k1", Tag::ProtectionPeriod, AdjustmentType::Increment)
+            .by_date_time_extended(500_000)
+            .into_request();
+        assert_eq!(adj.adjustment_value, Some(AdjustmentValue::DateTimeExtended(500_000)));
+        assert_eq!(
+            AdjustAttributeRequest::decode(
+                &adj.encode(Version::V3_0).unwrap(),
+                Version::V3_0
+            )
+            .unwrap(),
+            adj
+        );
+        let _ = KeyFormatType::Raw;
+    }
+}

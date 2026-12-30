@@ -540,43 +540,43 @@ Los 122 nombres del [anexo B](#anexo-b) forman la unión de las tres ediciones. 
 
 | Operación | Desde · emisor | Campo del SDK | Presencia y uso | Rust | Java | C# | C++ | Go | Python | Node.js | C |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `Certify` | 2.0 · C→S | `attributes` | Opcional. Atributos del certificado solicitado. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `Create` | 2.0 · C→S | `attributes` | Requerido. Validar según el tipo de objeto que se crea. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `CreateCredential` | 3.0 · C→S | `attributes` | Requerido. Vincular al tipo y cuerpo de credencial. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `CreateGroup` | 3.0 · C→S | `attributes` | Requerido. Verificar el nombre de grupo. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `CreateKeyPair` | 2.0 · C→S | `common_attributes`, `private_key_attributes`, `public_key_attributes` | Tres opcionales. Aplicar reglas de ámbito y compatibilidad entre los atributos comunes y los específicos. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `CreateSplitKey` | 2.0 · C→S | `attributes` | Requerido. Distinguir los atributos de las partes de los del objeto de origen. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `CreateUser` | 3.0 · C→S | `attributes` | Requerido. Verificar Name y CredentialLink según el objeto de usuario. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `Decapsulate` | 3.0 · C→S | `attributes` | Opcional. Atributos del secreto resultante. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `DeriveKey` | 2.0 · C→S | `attributes` | Requerido. Aplicar al objeto derivado. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `Encapsulate` | 3.0 · C→S | `attributes` | Opcional. Atributos del secreto resultante. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `Import` | 2.0 · C→S | `attributes` | Requerido. Comprobar formato, envoltura e identidad del objeto. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `JoinSplitKey` | 2.0 · C→S | `attributes` | Opcional. Aplicar al objeto reconstruido. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `Locate` | 2.0 · C→S | `attributes` | Requerido. Emitir estructura vacía si se busca sin filtro. Admitir filtros de solo lectura y reglas especiales de búsqueda. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `Notify` | 2.0 · S→C | `attributes`, `deleted_attributes` | Opcional. Los cambios incluyen al menos LastChangeDate cuando se aporta Attributes. Las bajas usan referencias repetidas. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `Put` | 2.0 · S→C | `attributes` | Opcional. Recibir los atributos junto al objeto y la función de alta o sustitución. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `ReCertify` | 2.0 · C→S | `attributes` | Opcional. Verificar la fuente de la solicitud y el desplazamiento temporal. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `ReKey` | 2.0 · C→S | `attributes` | Opcional. Aplicar las reglas de herencia y las nuevas fechas. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `ReKeyKeyPair` | 2.0 · C→S | `common_attributes`, `private_key_attributes`, `public_key_attributes` | Tres opcionales. Verificar las restricciones de la renovación por ámbito. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `Register` | 2.0 · C→S | `attributes` | Requerido. Validar los atributos de registro para el tipo de objeto suministrado. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
+| `Certify` | 2.0 · C→S | `attributes` | Opcional. Atributos del certificado solicitado. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Create` | 2.0 · C→S | `attributes` | Requerido. Validar según el tipo de objeto que se crea. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `CreateCredential` | 3.0 · C→S | `attributes` | Requerido. Vincular al tipo y cuerpo de credencial. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `CreateGroup` | 3.0 · C→S | `attributes` | Requerido. Verificar el nombre de grupo. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `CreateKeyPair` | 2.0 · C→S | `common_attributes`, `private_key_attributes`, `public_key_attributes` | Tres opcionales. Aplicar reglas de ámbito y compatibilidad entre los atributos comunes y los específicos. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `CreateSplitKey` | 2.0 · C→S | `attributes` | Requerido. Distinguir los atributos de las partes de los del objeto de origen. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `CreateUser` | 3.0 · C→S | `attributes` | Requerido. Verificar Name y CredentialLink según el objeto de usuario. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Decapsulate` | 3.0 · C→S | `attributes` | Opcional. Atributos del secreto resultante. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `DeriveKey` | 2.0 · C→S | `attributes` | Requerido. Aplicar al objeto derivado. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Encapsulate` | 3.0 · C→S | `attributes` | Opcional. Atributos del secreto resultante. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Import` | 2.0 · C→S | `attributes` | Requerido. Comprobar formato, envoltura e identidad del objeto. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `JoinSplitKey` | 2.0 · C→S | `attributes` | Opcional. Aplicar al objeto reconstruido. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Locate` | 2.0 · C→S | `attributes` | Requerido. Emitir estructura vacía si se busca sin filtro. Admitir filtros de solo lectura y reglas especiales de búsqueda. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Notify` | 2.0 · S→C | `attributes`, `deleted_attributes` | Opcional. Los cambios incluyen al menos LastChangeDate cuando se aporta Attributes. Las bajas usan referencias repetidas. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Put` | 2.0 · S→C | `attributes` | Opcional. Recibir los atributos junto al objeto y la función de alta o sustitución. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `ReCertify` | 2.0 · C→S | `attributes` | Opcional. Verificar la fuente de la solicitud y el desplazamiento temporal. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `ReKey` | 2.0 · C→S | `attributes` | Opcional. Aplicar las reglas de herencia y las nuevas fechas. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `ReKeyKeyPair` | 2.0 · C→S | `common_attributes`, `private_key_attributes`, `public_key_attributes` | Tres opcionales. Verificar las restricciones de la renovación por ámbito. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Register` | 2.0 · C→S | `attributes` | Requerido. Validar los atributos de registro para el tipo de objeto suministrado. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 
-- [ ] Ofrecer `WithAttributes` o equivalente en los ocho lenguajes y receptores tipados en S→C. En `Notify`, `deleted_attributes` es un nombre de API para la lista de `AttributeReference` del mensaje.
-- [ ] Incluir los contenedores anidados en `ObjectDefaults`, `Constraint` y `KeyValue`. Cubrir también atributos en respuestas de `GetAttributes` y `Export`, y referencias en `GetAttributeList`.
-- [ ] Distinguir lista vacía, filtro omitido, atributo repetido y valor vacío. Conservar las instancias al leer. Validar tanto los nombres como los tags, tipos TTLV y permisos por clase.
+- [x] Ofrecer `WithAttributes` o equivalente en los ocho lenguajes y receptores tipados en S→C. En `Notify`, `deleted_attributes` es un nombre de API para la lista de `AttributeReference` del mensaje.
+- [x] Incluir los contenedores anidados en `ObjectDefaults`, `Constraint` y `KeyValue`. Cubrir también atributos en respuestas de `GetAttributes` y `Export`, y referencias en `GetAttributeList`.
+- [x] Distinguir lista vacía, filtro omitido, atributo repetido y valor vacío. Conservar las instancias al leer. Validar tanto los nombres como los tags, tipos TTLV y permisos por clase.
 
 ### 4.2 Cinco operaciones sobre atributos individuales
 
 | Operación | Entrada y validación | Rust | Java | C# | C++ | Go | Python | Node.js | C |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `AddAttribute` | `NewAttribute` obligatorio. Añadir una instancia permitida sin cambiar valores existentes. Rechazar duplicados que infrinjan la cardinalidad. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `SetAttribute` | `NewAttribute` obligatorio. Crear o actualizar cuando la operación sea inequívoca. Comprobar permisos de escritura. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `ModifyAttribute` | `NewAttribute` obligatorio y `CurrentAttribute` opcional en la tabla. Identificar la instancia cuando haya varias y comprobar que el atributo corresponde. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `DeleteAttribute` | Ofrecer dos acciones explícitas. Seleccionar una instancia con `CurrentAttribute` o todas las del atributo con `AttributeReference` sin valor actual. Validar la coherencia si se envían ambos. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `AdjustAttribute` | `AttributeReference` y `AdjustmentType` obligatorios, `AdjustmentValue` opcional. Validar tipo, valor por defecto, unidades y rango. Rechazar múltiples instancias. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| `AddAttribute` | `NewAttribute` obligatorio. Añadir una instancia permitida sin cambiar valores existentes. Rechazar duplicados que infrinjan la cardinalidad. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `SetAttribute` | `NewAttribute` obligatorio. Crear o actualizar cuando la operación sea inequívoca. Comprobar permisos de escritura. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `ModifyAttribute` | `NewAttribute` obligatorio y `CurrentAttribute` opcional en la tabla. Identificar la instancia cuando haya varias y comprobar que el atributo corresponde. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `DeleteAttribute` | Ofrecer dos acciones explícitas. Seleccionar una instancia con `CurrentAttribute` o todas las del atributo con `AttributeReference` sin valor actual. Validar la coherencia si se envían ambos. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `AdjustAttribute` | `AttributeReference` y `AdjustmentType` obligatorios, `AdjustmentValue` opcional. Validar tipo, valor por defecto, unidades y rango. Rechazar múltiples instancias. | `[x]` | `[x]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 
-- [ ] Para `Increment` y `Decrement` cubrir `Integer`, `LongInteger`, `BigInteger`, `Interval`, `DateTime` y `DateTimeExtended`. Distinguir segundos de microsegundos. Para `Negate` admitir los tres tipos enteros y `Boolean`. Probar los casos sin valor previo, los límites y los errores de solo lectura. [Ajuste](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=102) · [Tipos de ajuste](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=202).
-- [ ] Exponer un valor tipado para `VendorAttribute` con `VendorIdentification`, `AttributeName` y el tipo de `AttributeValue`. Respetar la excepción de `Notify` y las reglas de los identificadores reservados `x` e `y` para compatibilidad histórica. [Extensiones de atributos](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=95).
-- [ ] Mantener separadas las operaciones de referencia y de valor. Incluir pruebas de referencias de fabricante, lectura de múltiples valores y borrado de una instancia frente a borrado del conjunto.
+- [x] Para `Increment` y `Decrement` cubrir `Integer`, `LongInteger`, `BigInteger`, `Interval`, `DateTime` y `DateTimeExtended`. Distinguir segundos de microsegundos. Para `Negate` admitir los tres tipos enteros y `Boolean`. Probar los casos sin valor previo, los límites y los errores de solo lectura. [Ajuste](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=102) · [Tipos de ajuste](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=202).
+- [x] Exponer un valor tipado para `VendorAttribute` con `VendorIdentification`, `AttributeName` y el tipo de `AttributeValue`. Respetar la excepción de `Notify` y las reglas de los identificadores reservados `x` e `y` para compatibilidad histórica. [Extensiones de atributos](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=95).
+- [x] Mantener separadas las operaciones de referencia y de valor. Incluir pruebas de referencias de fabricante, lectura de múltiples valores y borrado de una instancia frente a borrado del conjunto.
 
 <a id="fase-4b"></a>
 

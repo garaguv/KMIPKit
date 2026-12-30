@@ -309,6 +309,15 @@ class Attributes(StandardAttributes):
         with self._lock:
             return _lib().kmip_attributes_get(self._handle, tag) is not None
 
+    def single_item(self) -> Item:
+        """Return the sole attribute Item when this list has exactly one
+        attribute (for add_attribute, set_attribute, modify_attribute, or
+        delete_attribute)."""
+        items = list(self)
+        if len(items) != 1:
+            raise ValueError(f"expected exactly 1 attribute, found {len(items)}")
+        return items[0]
+
     @property
     def name(self) -> str | None:
         """The text of the first attribute *Name*, or None."""

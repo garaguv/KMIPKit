@@ -449,6 +449,22 @@ public final class Attributes extends StandardAttributes implements Iterable<Ite
         return new Attributes(Collections.unmodifiableList(items), name);
     }
 
+    /**
+     * Returns the single attribute item when this list holds exactly one
+     * attribute (for {@code AddAttribute}, {@code SetAttribute},
+     * {@code ModifyAttribute} or {@code DeleteAttribute}).
+     *
+     * @return the sole attribute item
+     * @throws IllegalStateException if this list does not hold exactly one attribute
+     */
+    public Item singleItem() {
+        List<Item> list = items();
+        if (list.size() != 1) {
+            throw new IllegalStateException("expected exactly 1 attribute, found " + list.size());
+        }
+        return list.get(0);
+    }
+
     /** Same attributes, in the same order. */
     @Override
     public boolean equals(Object other) {
