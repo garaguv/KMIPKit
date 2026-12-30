@@ -18,6 +18,7 @@ import io.github.kmipkit.spec.AttestationType;
 import io.github.kmipkit.spec.BatchErrorContinuationOption;
 import io.github.kmipkit.spec.CertificateType;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
+import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.spec.DerivationMethod;
 import io.github.kmipkit.spec.EndpointRole;
 import io.github.kmipkit.spec.InteropFunction;
@@ -861,6 +862,77 @@ class CommonCasesTest {
                     assertEquals(row[2], HexFormat.of().formatHex(parameters.encode(Encoding.TTLV)));
                 }
             }
+        }
+    }
+
+    private static Shortcut<?, ?, ?> keyOf(Client client, String kind, String[] args) {
+        int first = args[0].equals("-") ? 0 : Integer.parseInt(args[0]);
+        KeyPurpose purpose = args.length == 2 && !kind.equals("hmac_key")
+            ? KeyPurpose.values()[Integer.parseInt(args[1]) - 1] : null;
+        return switch (kind) {
+            case "aes_key_for" -> client.createAesKeyFor(first, purpose).active();
+            case "hmac_key" -> client.createHmacKey(first, Integer.parseInt(args[1])).active();
+            case "rsa" -> client.createRsaKeyPair(first, purpose).active();
+            case "ec" -> client.createEcKeyPair(first, purpose).active();
+            case "algorithm_of" -> client.createKeyPairOf(first).active();
+            default -> client.register(Structures.symmetricKey(Structures.keyBlock(
+                KeyFormatType.RAW, new byte[16], CryptographicAlgorithm.AES, 128))).active();
+        };
+    }
+
+    /** The payload, with its Activation Date, which has to be of one hour ago, as 0. */
+    private static String withoutItsDate(byte[] payload) {
+        String written = HexFormat.of().formatHex(payload);
+        int at = written.indexOf("4200010900000008") + 16;
+        long ago = System.currentTimeMillis() / 1000 - Long.parseLong(written.substring(at, at + 16), 16);
+        assertTrue(ago >= 3600 && ago < 3660, ago + " seconds ago");
+        return written.substring(0, at) + "0".repeat(16) + written.substring(at + 16);
+    }
+
+    @Test
+    void commonKeysMadeForOneThing() {
+        for (String[] row : rows("keys_made_for_one_thing")) {
+            String line = String.join(" ", row);
+            String expected = row[row.length - 1];
+            String[] args = Arrays.copyOfRange(row, 2, row.length - 1);
+            try (InMemory on = new InMemory(KmipVersion.valueOf("V" + row[0].replace('.', '_')))) {
+                KmipException failed = assertThrows(
+                    KmipException.class, () -> keyOf(on.client, row[1], args).send(), line);
+                boolean refused = expected.equals("refused");
+                assertEquals(refused, failed.kind() == ErrorKind.INVALID_REQUEST, line + failed);
+                assertEquals(refused ? 0 : 1, on.sent.size(), line);
+                for (Item message : on.sent) {
+                    Item payload = message.child(Tag.BATCH_ITEM).child(Tag.REQUEST_PAYLOAD);
+                    assertEquals(expected, withoutItsDate(payload.encode(Encoding.TTLV)), line);
+                }
+            }
+        }
+    }
+
+    @Test
+    void commonUsageAndDateSaidAgain() {
+        try (InMemory on = new InMemory()) {
+            int encrypt = CryptographicUsageMask.ENCRYPT;
+            int signs = CryptographicUsageMask.SIGN | CryptographicUsageMask.CERTIFICATE_SIGN;
+            for (Shortcut<?, ?, ?> call : List.of(
+                on.client.createAesKeyFor(256, KeyPurpose.ENCRYPT).active().usage(encrypt)
+                    .attribute(Item.dateTime(Tag.ACTIVATION_DATE, 1000)),
+                on.client.createRsaKeyPair(3072, KeyPurpose.SIGN).usage(signs, CryptographicUsageMask.VERIFY),
+                on.client.locate().attribute(Item.dateTime(Tag.ACTIVATION_DATE, 1000))
+                    .attribute(Item.dateTime(Tag.ACTIVATION_DATE, 2000)))) {
+                assertThrows(KmipException.class, call::send);
+            }
+            List<Item> sent = on.sent.stream()
+                .map(message -> message.child(Tag.BATCH_ITEM).child(Tag.REQUEST_PAYLOAD)).toList();
+            Item key = sent.get(0).child(Tag.ATTRIBUTES);
+            assertEquals(List.of(4), key.childrenWith(Tag.CRYPTOGRAPHIC_USAGE_MASK).stream().map(Item::integerValue).toList());
+            assertEquals(List.of(1000L), key.childrenWith(Tag.ACTIVATION_DATE).stream().map(Item::dateTimeValue).toList());
+            assertEquals(List.of(4097), sent.get(1).child(Tag.PRIVATE_KEY_ATTRIBUTES)
+                .childrenWith(Tag.CRYPTOGRAPHIC_USAGE_MASK).stream().map(Item::integerValue).toList());
+            assertEquals(List.of(2), sent.get(1).child(Tag.PUBLIC_KEY_ATTRIBUTES)
+                .childrenWith(Tag.CRYPTOGRAPHIC_USAGE_MASK).stream().map(Item::integerValue).toList());
+            assertEquals(List.of(1000L, 2000L), sent.get(2).child(Tag.ATTRIBUTES)
+                .childrenWith(Tag.ACTIVATION_DATE).stream().map(Item::dateTimeValue).toList());
         }
     }
 

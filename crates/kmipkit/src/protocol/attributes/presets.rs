@@ -349,19 +349,7 @@ impl CryptographicParameters {
     /// Fails if it is not SHA-1 or one of SHA-2 and SHA-3 that KMIP has an HMAC
     /// for (224, 256, 384 and 512 bits).
     pub fn hmac(hashing_algorithm: HashingAlgorithm) -> Result<CryptographicParameters, Error> {
-        use CryptographicAlgorithm as A;
-        let algorithm = match hashing_algorithm {
-            HashingAlgorithm::Sha1 => A::HmacSha1,
-            HashingAlgorithm::Sha224 => A::HmacSha224,
-            HashingAlgorithm::Sha256 => A::HmacSha256,
-            HashingAlgorithm::Sha384 => A::HmacSha384,
-            HashingAlgorithm::Sha512 => A::HmacSha512,
-            HashingAlgorithm::Sha3_224 => A::HmacSha3_224,
-            HashingAlgorithm::Sha3_256 => A::HmacSha3_256,
-            HashingAlgorithm::Sha3_384 => A::HmacSha3_384,
-            HashingAlgorithm::Sha3_512 => A::HmacSha3_512,
-            other => return Err(no_preset(Tag::HashingAlgorithm, "HMAC", other.name())),
-        };
+        let algorithm = CryptographicAlgorithm::hmac(hashing_algorithm)?;
         Ok(CryptographicParameters::new().cryptographic_algorithm(algorithm))
     }
 
@@ -460,6 +448,25 @@ impl CryptographicParameters {
         parameters.context_string = (!context.is_empty()).then_some(context);
         parameters.deterministic = deterministic.then_some(true);
         Ok(parameters)
+    }
+}
+
+/// The HMAC of a hash: the algorithm of its keys and of its parameters.
+impl CryptographicAlgorithm {
+    pub(crate) fn hmac(hash: HashingAlgorithm) -> Result<CryptographicAlgorithm, Error> {
+        use CryptographicAlgorithm as A;
+        Ok(match hash {
+            HashingAlgorithm::Sha1 => A::HmacSha1,
+            HashingAlgorithm::Sha224 => A::HmacSha224,
+            HashingAlgorithm::Sha256 => A::HmacSha256,
+            HashingAlgorithm::Sha384 => A::HmacSha384,
+            HashingAlgorithm::Sha512 => A::HmacSha512,
+            HashingAlgorithm::Sha3_224 => A::HmacSha3_224,
+            HashingAlgorithm::Sha3_256 => A::HmacSha3_256,
+            HashingAlgorithm::Sha3_384 => A::HmacSha3_384,
+            HashingAlgorithm::Sha3_512 => A::HmacSha3_512,
+            other => return Err(no_preset(Tag::HashingAlgorithm, "HMAC", other.name())),
+        })
     }
 }
 

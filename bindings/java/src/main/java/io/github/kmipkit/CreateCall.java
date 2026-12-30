@@ -36,7 +36,25 @@ public final class CreateCall<T> extends NamedCall<CreateRequest, T, CreateCall<
      * @return this shortcut
      */
     public CreateCall<T> usage(int mask) {
-        attributes().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, mask);
+        attributes().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, mask).settled();
+        return this;
+    }
+
+    /**
+     * Makes the new object Active, ready to use, in this one request, without an
+     * Activate: its Activation Date is one that has passed. The answer does not
+     * have the state. If a server does not take the date as one that has passed,
+     * the object is there and is Pre-Active: its attribute State says so, and an
+     * Activate activates it.
+     * A server may refuse the date instead, as PyKMIP 0.11.0 does (Invalid Field):
+     * nothing is made then, and the program asks again without it and sends an
+     * Activate.
+     * Rust: {@code .active()}.
+     *
+     * @return this shortcut
+     */
+    public CreateCall<T> active() {
+        attributes().addActive().settled();
         return this;
     }
 }

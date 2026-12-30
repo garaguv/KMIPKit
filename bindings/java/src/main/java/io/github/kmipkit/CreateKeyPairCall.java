@@ -38,7 +38,7 @@ public final class CreateKeyPairCall<T> extends AttributesCall<CreateKeyPairRequ
      */
     public CreateKeyPairCall<T> privateKeyAttribute(Item attribute) {
         Objects.requireNonNull(attribute, "attribute");
-        privateKey().addItem(attribute);
+        privateKey().addItem(attribute).settled();
         return this;
     }
 
@@ -51,7 +51,7 @@ public final class CreateKeyPairCall<T> extends AttributesCall<CreateKeyPairRequ
      */
     public CreateKeyPairCall<T> publicKeyAttribute(Item attribute) {
         Objects.requireNonNull(attribute, "attribute");
-        publicKey().addItem(attribute);
+        publicKey().addItem(attribute).settled();
         return this;
     }
 
@@ -83,8 +83,26 @@ public final class CreateKeyPairCall<T> extends AttributesCall<CreateKeyPairRequ
      * @return this shortcut
      */
     public CreateKeyPairCall<T> usage(int privateMask, int publicMask) {
-        privateKey().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, privateMask);
-        publicKey().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, publicMask);
+        privateKey().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, privateMask).settled();
+        publicKey().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, publicMask).settled();
+        return this;
+    }
+
+    /**
+     * Makes the new object Active, ready to use, in this one request, without an
+     * Activate: its Activation Date is one that has passed. The answer does not
+     * have the state. If a server does not take the date as one that has passed,
+     * the object is there and is Pre-Active: its attribute State says so, and an
+     * Activate activates it.
+     * A server may refuse the date instead, as PyKMIP 0.11.0 does (Invalid Field):
+     * nothing is made then, and the program asks again without it and sends an
+     * Activate. Of both keys.
+     * Rust: {@code .active()}.
+     *
+     * @return this shortcut
+     */
+    public CreateKeyPairCall<T> active() {
+        attributes().addActive().settled();
         return this;
     }
 

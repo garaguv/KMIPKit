@@ -48,6 +48,10 @@ kmip_attributes_free(attributes);
 The text of the identifier belongs to the response: copy it before
 `kmip_response_free` to keep it.
 
+`kmip_create_request_set_aes_key_for` and others like it say the usage by what
+the key is for, and `kmip_attributes_add_active` makes it *Active* in the same
+request: [keys made for one thing](../keys.md#keys-made-for-one-thing).
+
 ## Advanced example
 
 A key that can be used at once and that the server never gives in clear.

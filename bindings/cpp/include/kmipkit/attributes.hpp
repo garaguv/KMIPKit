@@ -60,6 +60,10 @@ public:
     Attributes& cryptographic_algorithm(spec::CryptographicAlgorithm algorithm);
     Attributes& cryptographic_length(std::int32_t bits);
     Attributes& usage(spec::CryptographicUsageMask mask);
+    /// An *Activation Date* that has passed (one hour ago), which makes the new object *Active*,
+    /// ready to use, in the one request that makes it, without an *Activate*. Of a pair, in the
+    /// common attributes. The answer does not have the state: `CreateCall::active` says how to look.
+    Attributes& active();
     Attributes& object_type(spec::ObjectType type);
     Attributes& name(std::string_view value,
                      spec::NameType type = spec::NameType::UninterpretedTextString);
@@ -138,6 +142,10 @@ public:
 
     // --- Every attribute of KMIP by its name ---
 #include "kmipkit/generated/attributes.inc"
+
+    /// Adds an attribute of a new object. It has one *Cryptographic Usage Mask* and one *Activation
+    /// Date*: another takes the place of the one that is there. Everything else is as `add_item`.
+    Attributes& say(Item item);
 
 private:
     Attributes& put(Item item, bool raw);

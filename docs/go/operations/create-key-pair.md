@@ -39,6 +39,10 @@ func createSigningPair(ctx context.Context, client *kmipkit.Client) (private, pu
 }
 ```
 
+`CreateECKeyPair` and others like it say the usage by what the key is for, and
+`kmipkit.WithActive()` makes it *Active* in the same request: [keys made for
+one thing](../keys.md#keys-made-for-one-thing).
+
 ## Advanced example
 
 An elliptic curve pair. The curve goes in the *Cryptographic Domain

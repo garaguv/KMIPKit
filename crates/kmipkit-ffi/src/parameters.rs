@@ -16,7 +16,7 @@ use crate::memory::kmip_bytes;
 use crate::status::{Failure, guard, kmip_error, kmip_status};
 
 /// An enumeration the caller has to give, of those KMIP has.
-fn known<T: Enumeration>(value: u32, field: &str) -> Result<T, Failure> {
+pub(crate) fn known<T: Enumeration>(value: u32, field: &str) -> Result<T, Failure> {
     T::from_value(value).ok_or_else(|| {
         Failure::argument(match value {
             0 => format!("{field} is required"),

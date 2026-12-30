@@ -129,6 +129,16 @@ struct Tunnel : AsyncTransport {
     [[nodiscard]] std::chrono::milliseconds exchange_timeout() const override { return limit; }
 };
 
+/// A transport of a pool that keeps what it is given, and answers at once.
+struct AtOnce : AsyncTransport {
+    std::shared_ptr<std::vector<Item>> sent = std::make_shared<std::vector<Item>>();
+
+    void exchange(std::span<const std::uint8_t> request, AsyncReply reply) override {
+        sent->push_back(Item::decode(Encoding::Ttlv, request));
+        reply.set(answered(request));
+    }
+};
+
 DestroyRequest destroy(std::optional<std::string> identifier) {
     DestroyRequest request{};
     if (identifier) {
@@ -225,6 +235,51 @@ std::string ready_to_use(const Row& row) {
     if (name == "ml_dsa_algorithm") return value(p::ml_dsa_algorithm(number(1), yes(2)));
     if (name == "slh_dsa_algorithm") return value(p::slh_dsa_algorithm(number(1), yes(2), yes(3), yes(4)));
     throw std::runtime_error("not parameters of the list: " + name);
+}
+
+/// Sends, and waits if it is a call of a pool.
+template <typename Call>
+void sent_by(Call& call) {
+    auto answer = call.send();
+    if constexpr (requires { answer.get(); }) {
+        (void)answer.get();
+    }
+}
+
+/// Asks for the key of a line of `keys_made_for_one_thing`, to be active, of a client or a pool.
+template <typename On>
+void make_the_key(On& client, const Row& row) {
+    const std::string& kind = row[1];
+    const auto number = [&](std::size_t at) { return static_cast<std::int32_t>(std::stol(row[at])); };
+    const auto purpose = [&] { return static_cast<KeyPurpose>(std::stoul(row[3])); };
+    if (kind == "aes_key_for") {
+        sent_by(client.create_aes_key_for(number(2), purpose()).active());
+    } else if (kind == "hmac_key") {
+        const auto hash = static_cast<spec::HashingAlgorithm>(number(2));
+        sent_by(client.create_hmac_key(hash, number(3)).active());
+    } else if (kind == "rsa") {
+        sent_by(client.create_rsa_key_pair(number(2), purpose()).active());
+    } else if (kind == "ec") {
+        const auto curve = static_cast<spec::RecommendedCurve>(number(2));
+        sent_by(client.create_ec_key_pair(curve, purpose()).active());
+    } else if (kind == "algorithm_of") {
+        sent_by(client.create_key_pair_of(static_cast<spec::CryptographicAlgorithm>(number(2))).active());
+    } else {
+        const Bytes zeros(16);
+        sent_by(client.register_object(Structures::symmetric_key(Structures::key_block(
+            spec::KeyFormatType::Raw, zeros, spec::CryptographicAlgorithm::AES, 128))).active());
+    }
+}
+
+/// The payload, with its Activation Date, which has to be of one hour ago, as 0.
+std::string without_its_date(const Item& payload) {
+    std::string written = hex(payload.encode(Encoding::Ttlv));
+    const std::size_t at = written.find("4200010900000008") + 16;
+    const auto now = std::chrono::system_clock::now().time_since_epoch();
+    const std::int64_t ago = std::chrono::duration_cast<std::chrono::seconds>(now).count()
+        - std::stoll(written.substr(at, 16), nullptr, 16);
+    KMIP_CHECK(ago >= 3600 && ago < 3660);
+    return written.replace(at, 16, std::string(16, '0'));
 }
 
 ClientOptions nobody() {
@@ -880,6 +935,69 @@ int main() {
                     KMIP_CHECK_EQ(hex(parameters->encode(Encoding::Ttlv)), row[2]);
                 }
             }
+        }},
+        {"common_keys_made_for_one_thing", [] {
+            const auto check = [](const Row& row, const std::vector<Item>& sent, const auto& make) {
+                std::optional<ErrorKind> failed;
+                try {
+                    make();
+                } catch (const Error& error) {
+                    failed = error.kind();
+                }
+                const bool refused = row.back() == "refused";
+                KMIP_CHECK_EQ(failed == ErrorKind::InvalidRequest, refused);
+                KMIP_CHECK_EQ(sent.size(), refused ? 0u : 1u);
+                for (const Item& message : sent) {
+                    const Item* payload = message.child(Tag::BatchItem)->child(Tag::RequestPayload);
+                    KMIP_CHECK_EQ(without_its_date(*payload), row.back());
+                }
+            };
+            for (const auto& row : rows("keys_made_for_one_thing")) {
+                const Version version = row[0] == "2.0" ? Version::V2_0
+                    : row[0] == "2.1" ? Version::V2_1 : Version::V3_0;
+                Connected on(answered, version);
+                check(row, *on.sent, [&] { make_the_key(on.client, row); });
+                auto transport = std::make_unique<AtOnce>();
+                const auto sent = transport->sent;
+                auto pool = AsyncPool::over(std::move(transport), version);
+                check(row, *sent, [&] { make_the_key(pool, row); });
+            }
+        }},
+        {"common_usage_and_date_said_again", [] {
+            using Usage = spec::CryptographicUsageMask;
+            Connected on;
+            const auto date = [](std::int64_t seconds) { return Item::date_time(Tag::ActivationDate, seconds); };
+            fails([&] {
+                (void)on.client.create_aes_key_for(256, KeyPurpose::Encrypt).active().usage(Usage::Encrypt)
+                    .attribute(date(1000)).send();
+            });
+            fails([&] {
+                (void)on.client.create_rsa_key_pair(3072, KeyPurpose::Sign)
+                    .usage(Usage::Sign | Usage::CertificateSign, Usage::Verify).send();
+            });
+            fails([&] { (void)on.client.locate().attribute(date(1000)).attribute(date(2000)).send(); });
+            const auto list = [&](std::size_t at, Tag tag) -> const Item& {
+                return *on.sent->at(at).child(Tag::BatchItem)->child(Tag::RequestPayload)->child(tag);
+            };
+            const auto masks = [](const Item& of) {
+                std::string all;
+                for (const Item* each : of.children_with(Tag::CryptographicUsageMask)) {
+                    all += std::to_string(each->as_integer().value()) + " ";
+                }
+                return all;
+            };
+            const auto dates = [](const Item& of) {
+                std::string all;
+                for (const Item* each : of.children_with(Tag::ActivationDate)) {
+                    all += std::to_string(each->as_date_time().value()) + " ";
+                }
+                return all;
+            };
+            KMIP_CHECK_EQ(masks(list(0, Tag::Attributes)), std::string("4 "));
+            KMIP_CHECK_EQ(dates(list(0, Tag::Attributes)), std::string("1000 "));
+            KMIP_CHECK_EQ(masks(list(1, Tag::PrivateKeyAttributes)), std::string("4097 "));
+            KMIP_CHECK_EQ(masks(list(1, Tag::PublicKeyAttributes)), std::string("2 "));
+            KMIP_CHECK_EQ(dates(list(2, Tag::Attributes)), std::string("1000 2000 "));
         }},
         // Functions of the program.
         {"common_hook_that_throws", [] {

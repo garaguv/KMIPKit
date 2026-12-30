@@ -3260,6 +3260,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_attributes_add_integer": (c_bool, (c_void_p, c_uint32, c_int32)),
     "kmip_attributes_add_mask": (c_bool, (c_void_p, c_uint32, c_uint32)),
     "kmip_attributes_add_usage": (c_bool, (c_void_p, c_uint32)),
+    "kmip_attributes_add_active": (c_bool, (c_void_p,)),
     "kmip_attributes_add_long_integer": (c_bool, (c_void_p, c_uint32, c_int64)),
     "kmip_attributes_add_enumeration": (c_bool, (c_void_p, c_uint32, c_uint32)),
     "kmip_attributes_add_boolean": (c_bool, (c_void_p, c_uint32, c_bool)),
@@ -3449,6 +3450,11 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_create_request_set_symmetric_key": (c_uint32, (POINTER(kmip_create_request), c_void_p, c_uint32, c_int32, POINTER(c_void_p))),
     "kmip_create_request_set_aes_key": (c_uint32, (POINTER(kmip_create_request), c_void_p, c_int32, POINTER(c_void_p))),
     "kmip_create_key_pair_request_set_algorithm": (c_uint32, (POINTER(kmip_create_key_pair_request), c_void_p, c_uint32, c_int32, POINTER(c_void_p))),
+    "kmip_create_request_set_aes_key_for": (c_uint32, (POINTER(kmip_create_request), c_void_p, c_int32, c_uint32, POINTER(c_void_p))),
+    "kmip_create_request_set_hmac_key": (c_uint32, (POINTER(kmip_create_request), c_void_p, c_uint32, c_int32, POINTER(c_void_p))),
+    "kmip_create_key_pair_request_set_rsa": (c_uint32, (POINTER(kmip_create_key_pair_request), c_void_p, c_void_p, c_void_p, c_int32, c_uint32, POINTER(c_void_p))),
+    "kmip_create_key_pair_request_set_ec": (c_uint32, (POINTER(kmip_create_key_pair_request), c_void_p, c_void_p, c_void_p, c_uint32, c_uint32, POINTER(c_void_p))),
+    "kmip_create_key_pair_request_set_algorithm_of": (c_uint32, (POINTER(kmip_create_key_pair_request), c_void_p, c_void_p, c_void_p, c_uint32, POINTER(c_void_p))),
     "kmip_register_request_set_object": (c_uint32, (POINTER(kmip_register_request), c_void_p, c_void_p, POINTER(c_void_p))),
     "kmip_retire": (c_uint32, (c_void_p, POINTER(kmip_id), c_void_p, c_uint32, POINTER(kmip_destroy_response), POINTER(c_void_p))),
     "kmip_profile_detect": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
@@ -3813,6 +3819,10 @@ KMIP_TYPE_ASYNCHRONOUS_REQUEST = 0x4b
 KMIP_TYPE_MESSAGE_EXTENSION = 0x4c
 KMIP_SERVE_END_CLOSED = 0x1
 KMIP_SERVE_END_ROLES_RESTORED = 0x2
+KMIP_KEY_PURPOSE_ENCRYPT = 0x1
+KMIP_KEY_PURPOSE_WRAP = 0x2
+KMIP_KEY_PURPOSE_SIGN = 0x3
+KMIP_KEY_PURPOSE_KEY_AGREEMENT = 0x4
 KMIP_ENVELOPE_SEGMENT_SIZE = 0x10000
 KMIP_ENVELOPE_MIN_SEGMENT_SIZE = 0x10
 KMIP_ENVELOPE_MAX_SEGMENT_SIZE = 0x1000000

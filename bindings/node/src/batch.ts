@@ -200,8 +200,10 @@ export class Batch extends Operations<'batch'> {
   }
 
   /** Adds the request of a method. */
-  protected override perform<R extends Response>(request: Request<R>): Receipt<R> {
-    return this.add(request);
+  protected override perform<R extends Response>(
+    request: Request<R> | (() => Request<R>),
+  ): Receipt<R> {
+    return this.add(typeof request === 'function' ? request() : request);
   }
 
   /** Asks the server not to return the *Data* output of the request `receipt` was given for

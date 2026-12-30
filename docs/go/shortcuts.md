@@ -87,7 +87,7 @@ it, `kmipkit.PlaceholderID(...)` in a batch
 
 ## Every starting call
 
-The 24 calls every binding has ([the list](../rust/shortcuts.md#starting-calls)).
+The calls every binding has ([the list](../rust/shortcuts.md#starting-calls)).
 Those of the other operations have no options ([below](#the-other-operations)).
 
 | Rust | Go | Options |
@@ -96,6 +96,11 @@ Those of the other operations have no options ([below](#the-other-operations)).
 | `create_symmetric_key(algorithm, length)` | `kmipkit.NewSymmetricKeyRequest(algorithm, length, ...)`; sent at once: `client.CreateSymmetricKey(ctx, algorithm, length, ...)` | `CreateOption` |
 | `create_aes_key(length)` | `kmipkit.NewAESKeyRequest(length, ...)`; sent at once: `client.CreateAESKey(ctx, length, ...)` | `CreateOption` |
 | `create_key_pair(algorithm, length)` | `kmipkit.NewCreateKeyPairRequest(algorithm, length, ...)` | `CreateKeyPairOption` |
+| `create_aes_key_for(length, purpose)` | `kmipkit.NewAESKeyForRequest(length, purpose, ...)`, or `client.CreateAESKeyFor(ctx, ...)` | `CreateOption` |
+| `create_hmac_key(hashing_algorithm, length)` | `kmipkit.NewHMACKeyRequest(hashingAlgorithm, length, ...)`, or `client.CreateHMACKey(ctx, ...)` | `CreateOption` |
+| `create_rsa_key_pair(length, purpose)` | `kmipkit.NewRSAKeyPairRequest(length, purpose, ...)`, or `client.CreateRSAKeyPair(ctx, ...)` | `CreateKeyPairOption` |
+| `create_ec_key_pair(curve, purpose)` | `kmipkit.NewECKeyPairRequest(curve, purpose, ...)`, or `client.CreateECKeyPair(ctx, ...)` | `CreateKeyPairOption` |
+| `create_key_pair_of(algorithm)` | `kmipkit.NewKeyPairOfRequest(algorithm, ...)`, or `client.CreateKeyPairOf(ctx, ...)` | `CreateKeyPairOption` |
 | `register(object)` | `kmipkit.NewRegisterRequest(object, ...)` | `RegisterOption` |
 | `locate()` | `kmipkit.NewLocateRequest(...)` | `LocateOption` |
 | `get(id)` | `kmipkit.NewGetRequest(id, ...)` | `GetOption` |
@@ -190,6 +195,7 @@ The *Object Type* of `NewImportRequest` is read from the object, that of
 | `.vendor_attribute(name, value)` | `kmipkit.WithVendorAttribute(name, value)`: the name of a [vendor attribute](vendors.md#vendor-attributes-by-vendor-and-name) and its value | the same |
 | `.usage(mask)` | `kmipkit.WithUsage(mask)` | create, symmetric and AES key, register |
 | `.usage(private, public)` | `kmipkit.WithKeyPairUsage(private, public)` | key pair |
+| `.active()` | `kmipkit.WithActive()`: an *Activation Date* that has passed: the object is *Active* at once | create, key pair, register |
 | `.private_key_attribute(a)` | `kmipkit.WithPrivateKeyAttribute(item)` | key pair |
 | `.public_key_attribute(a)` | `kmipkit.WithPublicKeyAttribute(item)` | key pair |
 | `.maximum_items(n)` | `kmipkit.WithMaximumItems(n)` | locate |
@@ -228,6 +234,7 @@ interfaces it fits:
 | `UsageOption` | `WithUsage` | `CreateOption`, `RegisterOption` |
 | `CryptographicOption` | `WithParameters`, `WithFirstPart`, `WithNextPart`, `WithLastPart` | `EncryptOption`, `DecryptOption`, `SignOption`, `SignatureVerifyOption`, `MACOption`, `MACVerifyOption` |
 | `CipherOption` | `WithIV`, `WithAdditionalData` | `EncryptOption`, `DecryptOption` |
+| `ActiveOption` | `WithActive` | `CreateOption`, `CreateKeyPairOption`, `RegisterOption` |
 | `CreateKeyPairOption` | `WithKeyPairName`, `WithKeyPairUsage`, `WithPrivateKeyAttribute`, `WithPublicKeyAttribute` | that one |
 | `LocateOption` | `WithMaximumItems`, `WithOffsetItems` | that one |
 | `GetOption` | `WithKeyFormat`, `WithKeyWrapType`, `WithKeyCompression`, `WithWrapping` | that one |

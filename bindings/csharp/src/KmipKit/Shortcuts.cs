@@ -301,6 +301,11 @@ public abstract class AttributesCall<TRequest, TResult, TSelf> : Shortcut<TReque
     {
         ArgumentNullException.ThrowIfNull(attribute);
         EnsureAttributes().AddItem(attribute);
+        // Of what is looked for, two dates are a range.
+        if (this is not LocateCall<TResult>)
+        {
+            EnsureAttributes().Settled();
+        }
         return Self();
     }
 }
@@ -346,7 +351,20 @@ public sealed class CreateCall<TResult> : NamedCall<CreateRequest, TResult, Crea
     /// <summary>Appends a Cryptographic Usage Mask attribute.</summary>
     public CreateCall<TResult> WithUsage(uint mask)
     {
-        EnsureAttributes().AddUsage(mask);
+        EnsureAttributes().AddUsage(mask).Settled();
+        return this;
+    }
+
+    /// <summary>
+    /// Makes the new object Active, ready to use, in this one request, without an Activate: its Activation Date is
+    /// one that has passed. The answer does not have the state. If a server does not take the date as one that has
+    /// passed, the object is there and is Pre-Active: its attribute State says so, and an Activate activates it.
+    /// A server may refuse the date instead, as PyKMIP 0.11.0 does (Invalid Field): nothing is made then, and
+    /// the program asks again without it and sends an Activate.
+    /// </summary>
+    public CreateCall<TResult> WithActive()
+    {
+        EnsureAttributes().AddActive().Settled();
         return this;
     }
 }
@@ -366,7 +384,7 @@ public sealed class CreateKeyPairCall<TResult> : AttributesCall<CreateKeyPairReq
     public CreateKeyPairCall<TResult> WithPrivateKeyAttribute(Item attribute)
     {
         ArgumentNullException.ThrowIfNull(attribute);
-        PrivateAttrs().AddItem(attribute);
+        PrivateAttrs().AddItem(attribute).Settled();
         return this;
     }
 
@@ -374,7 +392,7 @@ public sealed class CreateKeyPairCall<TResult> : AttributesCall<CreateKeyPairReq
     public CreateKeyPairCall<TResult> WithPublicKeyAttribute(Item attribute)
     {
         ArgumentNullException.ThrowIfNull(attribute);
-        PublicAttrs().AddItem(attribute);
+        PublicAttrs().AddItem(attribute).Settled();
         return this;
     }
 
@@ -389,8 +407,22 @@ public sealed class CreateKeyPairCall<TResult> : AttributesCall<CreateKeyPairReq
     /// <summary>Sets Cryptographic Usage Masks for the private and public keys.</summary>
     public CreateKeyPairCall<TResult> WithUsage(uint privateMask, uint publicMask)
     {
-        PrivateAttrs().AddMask(Tag.CryptographicUsageMask, privateMask);
-        PublicAttrs().AddMask(Tag.CryptographicUsageMask, publicMask);
+        PrivateAttrs().AddMask(Tag.CryptographicUsageMask, privateMask).Settled();
+        PublicAttrs().AddMask(Tag.CryptographicUsageMask, publicMask).Settled();
+        return this;
+    }
+
+    /// <summary>
+    /// Makes the new object Active, ready to use, in this one request, without an Activate: its Activation Date is
+    /// one that has passed. The answer does not have the state. If a server does not take the date as one that has
+    /// passed, the object is there and is Pre-Active: its attribute State says so, and an Activate activates it.
+    /// A server may refuse the date instead, as PyKMIP 0.11.0 does (Invalid Field): nothing is made then, and
+    /// the program asks again without it and sends an Activate. Of
+    /// both keys.
+    /// </summary>
+    public CreateKeyPairCall<TResult> WithActive()
+    {
+        EnsureAttributes().AddActive().Settled();
         return this;
     }
 }
@@ -406,7 +438,20 @@ public sealed class RegisterCall<TResult> : NamedCall<RegisterRequest, TResult, 
     /// <summary>Appends a Cryptographic Usage Mask attribute.</summary>
     public RegisterCall<TResult> WithUsage(uint mask)
     {
-        EnsureAttributes().AddUsage(mask);
+        EnsureAttributes().AddUsage(mask).Settled();
+        return this;
+    }
+
+    /// <summary>
+    /// Makes the new object Active, ready to use, in this one request, without an Activate: its Activation Date is
+    /// one that has passed. The answer does not have the state. If a server does not take the date as one that has
+    /// passed, the object is there and is Pre-Active: its attribute State says so, and an Activate activates it.
+    /// A server may refuse the date instead, as PyKMIP 0.11.0 does (Invalid Field): nothing is made then, and
+    /// the program asks again without it and sends an Activate.
+    /// </summary>
+    public RegisterCall<TResult> WithActive()
+    {
+        EnsureAttributes().AddActive().Settled();
         return this;
     }
 }

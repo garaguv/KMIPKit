@@ -953,6 +953,85 @@ func TestCommonParametersInARequest(t *testing.T) {
 	}
 }
 
+// commonMakeTheKey asks for the key of a line of keys_made_for_one_thing, to be
+// active.
+func commonMakeTheKey(client *kmipkit.Client, kind string, args []string) (err error) {
+	ctx, active := context.Background(), kmipkit.WithActive()
+	number := func(at int) int32 { return int32(commonNumber(args[at])) }
+	switch kind {
+	case "aes_key_for":
+		_, err = client.CreateAESKeyFor(ctx, number(0), kmipkit.KeyPurpose(number(1)), active)
+	case "hmac_key":
+		_, err = client.CreateHMACKey(ctx, kmipkit.HashingAlgorithm(number(0)), number(1), active)
+	case "rsa":
+		_, err = client.CreateRSAKeyPair(ctx, number(0), kmipkit.KeyPurpose(number(1)), active)
+	case "ec":
+		_, err = client.CreateECKeyPair(ctx, kmipkit.RecommendedCurve(number(0)), kmipkit.KeyPurpose(number(1)), active)
+	case "algorithm_of":
+		_, err = client.CreateKeyPairOf(ctx, kmipkit.CryptographicAlgorithm(number(0)), active)
+	default:
+		block := kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeRaw, KeyMaterial: make([]byte, 16),
+			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES, CryptographicLength: ptr(int32(128))}
+		_, err = client.Register(ctx, kmipkit.NewRegisterRequest(kmipkit.SymmetricKey{KeyBlock: block}.Item(), active))
+	}
+	return err
+}
+
+func TestCommonKeysMadeForOneThing(t *testing.T) {
+	versions := map[string]kmipkit.Version{"2.0": kmipkit.Version20, "2.1": kmipkit.Version21, "3.0": kmipkit.Version30}
+	for _, row := range commonRows(t, "keys_made_for_one_thing") {
+		transport := &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
+		client := must(kmipkit.ClientOver(transport, versions[row[0]]))
+		expected := row[len(row)-1]
+		err := commonMakeTheKey(client, row[1], row[2:len(row)-1])
+		client.Close()
+		if expected == "refused" {
+			expect(t, errors.Is(err, kmipkit.StatusInvalidRequest) && transport.exchanges == 0, fmt.Sprint(row, ": ", err))
+			continue
+		}
+		if transport.exchanges != 1 {
+			t.Fatal(row, err)
+		}
+		message := must(kmipkit.Decode(kmipkit.EncodingTTLV, transport.last))
+		payload := message.Child(kmipkit.TagBatchItem).Child(kmipkit.TagRequestPayload)
+		// Its date, which has to be of one hour ago, is a 0 in the line.
+		before, after, _ := strings.Cut(fmt.Sprintf("%x", must(kmipkit.Encode(payload, kmipkit.EncodingTTLV))), "4200010900000008")
+		ago := time.Now().Unix() - must(strconv.ParseInt(after[:16], 16, 64))
+		expect(t, ago >= 3600 && ago < 3660, fmt.Sprint(row, ": ", ago, " seconds ago"))
+		expect(t, before+"4200010900000008"+strings.Repeat("0", 16)+after[16:] == expected, fmt.Sprint(row))
+	}
+}
+
+func TestCommonUsageAndDateSaidAgain(t *testing.T) {
+	client, transport := commonInMemory(t)
+	ctx := context.Background()
+	date := func(seconds int64) kmipkit.AttributeOption {
+		return kmipkit.WithAttribute(kmipkit.DateTime(kmipkit.TagActivationDate, time.Unix(seconds, 0)))
+	}
+	// said is what a list of the message that left has of a tag.
+	said := func(list, tag kmipkit.Tag) string {
+		message := must(kmipkit.Decode(kmipkit.EncodingTTLV, transport.last))
+		found := message.Child(kmipkit.TagBatchItem).Child(kmipkit.TagRequestPayload).Child(list).Children(tag)
+		values := []string{}
+		for _, item := range found {
+			written := must(kmipkit.Encode(item, kmipkit.EncodingTTLV))
+			values = append(values, fmt.Sprintf("%x", written[8:]))
+		}
+		return strings.Join(values, " ")
+	}
+	const mask, activation = kmipkit.TagCryptographicUsageMask, kmipkit.TagActivationDate
+	client.CreateAESKeyFor(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithActive(),
+		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt), date(1000))
+	expect(t, said(kmipkit.TagAttributes, mask) == "0000000400000000", said(kmipkit.TagAttributes, mask))
+	expect(t, said(kmipkit.TagAttributes, activation) == "00000000000003e8", said(kmipkit.TagAttributes, activation))
+	client.CreateRSAKeyPair(ctx, 3072, kmipkit.KeyPurposeSign, kmipkit.WithKeyPairUsage(
+		kmipkit.CryptographicUsageMaskSign|kmipkit.CryptographicUsageMaskCertificateSign, kmipkit.CryptographicUsageMaskVerify))
+	expect(t, said(kmipkit.TagPrivateKeyAttributes, mask) == "0000100100000000", said(kmipkit.TagPrivateKeyAttributes, mask))
+	expect(t, said(kmipkit.TagPublicKeyAttributes, mask) == "0000000200000000", said(kmipkit.TagPublicKeyAttributes, mask))
+	client.Locate(ctx, kmipkit.NewLocateRequest(date(1000), date(2000)))
+	expect(t, said(kmipkit.TagAttributes, activation) == "00000000000003e8 00000000000007d0", said(kmipkit.TagAttributes, activation))
+}
+
 // Functions of the program.
 
 func TestCommonHookThatThrows(t *testing.T) {

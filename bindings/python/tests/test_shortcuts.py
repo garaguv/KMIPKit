@@ -101,7 +101,7 @@ from .conftest import Servers
 ENCRYPT_DECRYPT = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
 
 # ---------------------------------------------------------------------------
-# The 24 starts, by their Rust name
+# The starts, by their Rust name
 # ---------------------------------------------------------------------------
 
 #: Each start of docs/rust/shortcuts.md marked "all": its Rust name, the Python
@@ -111,6 +111,11 @@ STARTS: dict[str, tuple[str, list[str]]] = {
     "create_symmetric_key": ("create_symmetric_key", ["algorithm", "length"]),
     "create_aes_key": ("create_aes_key", ["length"]),
     "create_key_pair": ("create_key_pair", ["algorithm", "length"]),
+    "create_aes_key_for": ("create_aes_key_for", ["length", "purpose"]),
+    "create_hmac_key": ("create_hmac_key", ["hashing_algorithm", "length"]),
+    "create_rsa_key_pair": ("create_rsa_key_pair", ["length", "purpose"]),
+    "create_ec_key_pair": ("create_ec_key_pair", ["curve", "purpose"]),
+    "create_key_pair_of": ("create_key_pair_of", ["algorithm"]),
     "register": ("register", ["object"]),
     "locate": ("locate", []),
     "get": ("get", ["unique_identifier"]),
@@ -136,12 +141,14 @@ STARTS: dict[str, tuple[str, list[str]]] = {
 #: The starts that take `name=`, and those that take `usage=` (Rust's
 #: `.name` and `.usage`).
 NAMED = {"create", "create_symmetric_key", "create_aes_key", "create_key_pair", "register"}
-NAMED |= {"locate", "re_key", "certify"}
+KINDS = {"create_aes_key_for", "create_hmac_key", "create_rsa_key_pair"}
+KINDS |= {"create_ec_key_pair", "create_key_pair_of"}
+NAMED |= {"locate", "re_key", "certify"} | KINDS
 WITH_USAGE = {"create", "create_symmetric_key", "create_aes_key", "create_key_pair", "register"}
 
 
-def test_there_are_the_24_starts() -> None:
-    assert len(STARTS) == 24
+def test_there_are_the_29_starts() -> None:
+    assert len(STARTS) == 29
 
 
 @pytest.mark.parametrize("sender", [Client, AsyncPool, Batch], ids=lambda c: c.__name__)
@@ -154,6 +161,7 @@ def test_every_start_takes_rusts_arguments_in_rusts_order(sender: type[Any]) -> 
         keywords = {p.name for p in parameters if p.kind is p.KEYWORD_ONLY}
         assert ("name" in keywords) == (rust in NAMED), rust
         assert ("usage" in keywords) == (rust in WITH_USAGE), rust
+        assert ("active" in keywords) == (rust in WITH_USAGE | KINDS), rust
         assert ("call" in keywords) == (sender is not Batch), rust
         assert inspect.iscoroutinefunction(method) == (sender is AsyncPool), rust
         # The documentation names the Rust call.
@@ -618,7 +626,8 @@ def test_a_name_without_its_type_is_the_name_of_the_shortcuts(client: Client) ->
 
 def test_every_start_is_compared_with_the_request_form() -> None:
     compared = {name.split(",")[0].split(" ")[0] for name, _, _ in SAME}
-    assert compared == set(STARTS)
+    # Those of the keys of one kind are in the common test keys_made_for_one_thing.
+    assert compared == set(STARTS) - KINDS
 
 
 def test_the_arguments_may_still_be_keywords(client: Client) -> None:

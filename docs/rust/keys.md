@@ -180,6 +180,71 @@ Related calls, all of the same shape: `re_key_key_pair`, `derive_key`,
 `create_split_key` and `join_split_key`. They are listed with their
 arguments in [operations.md](operations.md).
 
+## Keys made for one thing
+
+One call makes a key, or a pair, of one kind, with the usage that its purpose
+needs and nothing else: a key that encrypts does not wrap, and the public key
+of a pair that signs only verifies. The purpose is `KeyPurpose::Encrypt`,
+`KeyPurpose::Wrap`, `KeyPurpose::Sign` or `KeyPurpose::KeyAgreement`.
+
+```rust
+use kmipkit::protocol::operations::KeyPurpose;
+use kmipkit::spec::{CryptographicAlgorithm, RecommendedCurve};
+
+let key = client
+    .create_aes_key_for(256, KeyPurpose::Encrypt)?
+    .name("payments")
+    .active()
+    .send()?;
+let signer = client
+    .create_ec_key_pair(RecommendedCurve::P256, KeyPurpose::Sign)?
+    .name("signer", "signer-public")
+    .active()
+    .send()?;
+// KMIP 3.0.
+let of_tomorrow = client
+    .create_key_pair_of(CryptographicAlgorithm::MlDsa65)?
+    .active()
+    .send()?;
+```
+
+| | |
+|---|---|
+| `create_aes_key_for(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
+| `create_hmac_key(hashing_algorithm, length)` | A key of 112 bits or more, to make and verify HMAC codes |
+| `create_rsa_key_pair(length, purpose)` | An RSA pair of 2048 bits or more, to sign, to encrypt or to wrap |
+| `create_ec_key_pair(curve, purpose)` | A pair of a curve of 224 bits or more, with its length, to sign or to agree on a secret |
+| `create_key_pair_of(algorithm)` | A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one |
+
+X25519, X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids need KMIP 3.0. In 2.0
+and 2.1 a pair of Curve25519 is a `create_key_pair` of *ECDH* and 256 bits,
+with the *Recommended Curve* CURVE25519 in the *Cryptographic Domain
+Parameters*.
+
+`.usage` and `.activation_date` said after replace what is there.
+
+What is not of the table is `Error::InvalidRequest`, and nothing is sent: an
+RSA pair of 1024 bits, an AES key to sign, a curve whose name does not say its
+length. `create_symmetric_key` and `create_key_pair` make any other key, with
+the usage that the program says.
+
+`.active()` makes the new object *Active*, ready to use, in the same request,
+so that no program finds it half made; it is of *Create*, *Create Key Pair*
+and *Register*. It is an *Activation Date* that has passed, one hour ago (KMIP
+2.1 §4.57). **The answer does not have the state.** If a server does not take
+the date as one that has passed, because its clock is more than an hour behind
+for example, the object is there and is *Pre-Active*, and using it fails with
+*Wrong Key Lifecycle State*. `client.get_attributes(id).attribute(Tag::State)`
+says its state, and `client.activate(id)` activates it. In the request form,
+`Attribute::already_active()` is the attribute. A server may refuse the date
+instead, with *Invalid Field*, as PyKMIP 0.11.0 does: nothing is made then,
+and the program asks again without `.active()` and sends an *Activate*.
+
+- **X25519, X448 and the curves for a secret** have *Key Agreement* and *Derive
+  Key*, the operation of KMIP that agrees on it.
+- **ML-KEM and its hybrids** have *Key Agreement* in both keys: KMIP has no
+  usage for encapsulating. They go without a length, as ML-DSA and SLH-DSA do.
+
 ## Attributes
 
 Everything a server knows about an object besides its bytes is an

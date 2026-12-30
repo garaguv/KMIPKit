@@ -16,7 +16,13 @@ Attributes& Attributes::cryptographic_length(std::int32_t bits) {
 }
 
 Attributes& Attributes::usage(spec::CryptographicUsageMask mask) {
-    return add_mask(Tag::CryptographicUsageMask, spec::to_raw(mask));
+    return say(Item::mask(Tag::CryptographicUsageMask, spec::to_raw(mask)));
+}
+
+Attributes& Attributes::active() {
+    const detail::Owned<kmip_attributes, kmip_attributes_free> list(kmip_attributes_new());
+    kmip_attributes_add_active(list.get());
+    return say(detail::get_attributes(list.get()).at(0));
 }
 
 Attributes& Attributes::object_type(spec::ObjectType type) {
@@ -163,6 +169,21 @@ Attributes& Attributes::add_item(Item item) {
 
 Attributes& Attributes::add_raw(Item raw_attribute) {
     return put(std::move(raw_attribute), true);
+}
+
+Attributes& Attributes::say(Item item) {
+    const Tag tag = item.tag();
+    if (tag == Tag::CryptographicUsageMask || tag == Tag::ActivationDate) {
+        for (std::size_t i = 0; i < items_.size(); ++i) {
+            if (items_[i].tag() == tag) {
+                items_[i] = std::move(item);
+                raw_flags_.resize(items_.size());
+                raw_flags_[i] = false;
+                return *this;
+            }
+        }
+    }
+    return put(std::move(item), false);
 }
 
 Attributes& Attributes::append(Attributes other) {

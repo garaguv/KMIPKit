@@ -2574,8 +2574,29 @@ bool kmip_attributes_add_mask(kmip_attributes *attributes, uint32_t tag, uint32_
  * be used for, the `KMIP_CRYPTOGRAPHIC_USAGE_MASK_*` it is given joined
  * with `|` (`ENCRYPT` and `DECRYPT`, for example). Rust's `.usage(mask)`
  * of a call (docs/shortcuts.md). False only if the list is null.
+ *
+ * An object has only one: it takes the place of the one that is in the list
+ * already, as after `kmip_create_request_set_aes_key_for`.
  */
 bool kmip_attributes_add_usage(kmip_attributes *attributes, uint32_t bits);
+
+/**
+ * Adds an *Activation Date* that has passed (one hour ago), which makes the new
+ * object *Active*, ready to use, in the one request that creates or registers
+ * it, without an *Activate* (KMIP 2.0, 2.1 and 3.0, the state model): Rust's
+ * `.active()`. Of a pair, in the common attributes.
+ *
+ * The answer does not have the state. If a server does not take the date as one
+ * that has passed, the object is there and is *Pre-Active*: *Get Attributes*
+ * with `kmip_item_attribute_reference(KMIP_TAG_STATE)` says so, and
+ * `kmip_activate` activates it.
+ * A server may refuse the date instead, as PyKMIP 0.11.0 does (Invalid Field):
+ * nothing is made then, and the program asks again without it and sends an
+ * Activate. False if `attributes` is null.
+ *
+ * It takes the place of the *Activation Date* that is in the list already.
+ */
+bool kmip_attributes_add_active(kmip_attributes *attributes);
 
 /**
  * Adds an attribute whose value is a Long Integer.
@@ -6650,6 +6671,127 @@ kmip_status kmip_create_key_pair_request_set_algorithm(
     kmip_attributes *common_attributes,
     uint32_t algorithm,
     int32_t length,
+    kmip_error **error);
+
+/**
+ * To encrypt and decrypt data. Of a pair, the public key encrypts and the
+ * private one decrypts.
+ */
+#define KMIP_KEY_PURPOSE_ENCRYPT 1u
+
+/**
+ * To wrap and unwrap other keys. Of a pair, the public key wraps and the
+ * private one unwraps.
+ */
+#define KMIP_KEY_PURPOSE_WRAP 2u
+
+/**
+ * To sign, with the private key, and to verify, with the public one.
+ */
+#define KMIP_KEY_PURPOSE_SIGN 3u
+
+/**
+ * To agree on a secret with the key of another: *Key Agreement*, and *Derive
+ * Key*, the operation of KMIP that does it.
+ */
+#define KMIP_KEY_PURPOSE_KEY_AGREEMENT 4u
+
+/**
+ * Fills `request` as Rust's `client.create_aes_key_for(length, purpose)`: a
+ * *Create* of an AES key of 128, 192 or 256 bits whose *Cryptographic Usage
+ * Mask* is the least that `purpose` needs, `KMIP_KEY_PURPOSE_ENCRYPT` or
+ * `KMIP_KEY_PURPOSE_WRAP`. The rest is as in
+ * `kmip_create_request_set_symmetric_key`, with that mask after the length.
+ *
+ * ```c
+ * kmip_attributes *attributes = kmip_attributes_new();
+ * kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
+ * kmip_create_request_set_aes_key_for(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error);
+ * kmip_attributes_add_active(attributes);
+ * kmip_create(client, &create, &created, &error);
+ * kmip_attributes_free(attributes);
+ * ```
+ *
+ * This and the four below take a null `request` too, and then fill only the
+ * lists. They fail with `KMIP_STATUS_INVALID_ARGUMENT` if a list is null, or an
+ * enumeration is not one of KMIP, and with `KMIP_STATUS_INVALID_REQUEST` if no
+ * such key is made: another purpose or length. Nothing is then written.
+ */
+kmip_status kmip_create_request_set_aes_key_for(
+    kmip_create_request *request,
+    kmip_attributes *attributes,
+    int32_t length,
+    uint32_t purpose,
+    kmip_error **error);
+
+/**
+ * Fills `request` as Rust's `client.create_hmac_key(hashing_algorithm,
+ * length)`: a *Create* of a key of `length` bits, 112 or more in whole bytes,
+ * to make and verify HMAC codes with `hashing_algorithm`
+ * (`KMIP_HASHING_ALGORITHM_*`). The rest is as in
+ * `kmip_create_request_set_aes_key_for`.
+ */
+kmip_status kmip_create_request_set_hmac_key(
+    kmip_create_request *request,
+    kmip_attributes *attributes,
+    uint32_t hashing_algorithm,
+    int32_t length,
+    kmip_error **error);
+
+/**
+ * Fills `request` as Rust's `client.create_rsa_key_pair(length, purpose)`: a
+ * *Create Key Pair* of RSA of `length` bits, from 2048 to 16384 in whole bytes,
+ * each of whose keys can only do its part of `purpose`:
+ * `KMIP_KEY_PURPOSE_SIGN`, `_ENCRYPT` or `_WRAP`. The three lists are of the
+ * program, which adds the rest to them and frees them after the request is
+ * sent; `request` then points to them. What it adds is first in each.
+ *
+ * `request` is null or comes from `KMIP_CREATE_KEY_PAIR_REQUEST_INIT`. It fails
+ * as `kmip_create_request_set_aes_key_for` does.
+ */
+kmip_status kmip_create_key_pair_request_set_rsa(
+    kmip_create_key_pair_request *request,
+    kmip_attributes *common_attributes,
+    kmip_attributes *private_key_attributes,
+    kmip_attributes *public_key_attributes,
+    int32_t length,
+    uint32_t purpose,
+    kmip_error **error);
+
+/**
+ * Fills `request` as Rust's `client.create_ec_key_pair(curve, purpose)`: a
+ * *Create Key Pair* of `curve` (`KMIP_RECOMMENDED_CURVE_P_256`...), with its
+ * length, to sign (`KMIP_KEY_PURPOSE_SIGN`) or to agree on a secret
+ * (`KMIP_KEY_PURPOSE_KEY_AGREEMENT`). A curve of less than 224 bits, or whose
+ * name does not say its length, is refused: for Curve25519 and Curve448 in KMIP 3.0, see
+ * `kmip_create_key_pair_request_set_algorithm_of`; in 2.x a pair of *ECDH* of
+ * 256 bits with the curve is the way. The rest is as in
+ * `kmip_create_key_pair_request_set_rsa`.
+ */
+kmip_status kmip_create_key_pair_request_set_ec(
+    kmip_create_key_pair_request *request,
+    kmip_attributes *common_attributes,
+    kmip_attributes *private_key_attributes,
+    kmip_attributes *public_key_attributes,
+    uint32_t curve,
+    uint32_t purpose,
+    kmip_error **error);
+
+/**
+ * Fills `request` as Rust's `client.create_key_pair_of(algorithm)`: a *Create
+ * Key Pair* of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and
+ * SLH-DSA, to sign; X25519 and X448, to agree on a secret; ML-KEM,
+ * X25519MLKEM768 and SECP256R1MLKEM768, to encapsulate one. KMIP has no usage
+ * for the last, whose keys have *Key Agreement*. The post-quantum ones go
+ * without a length, as KMIP 3.0 asks. Any other algorithm is refused. The rest
+ * is as in `kmip_create_key_pair_request_set_rsa`.
+ */
+kmip_status kmip_create_key_pair_request_set_algorithm_of(
+    kmip_create_key_pair_request *request,
+    kmip_attributes *common_attributes,
+    kmip_attributes *private_key_attributes,
+    kmip_attributes *public_key_attributes,
+    uint32_t algorithm,
     kmip_error **error);
 
 /**

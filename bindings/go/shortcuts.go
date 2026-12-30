@@ -1,7 +1,7 @@
 package kmipkit
 
 // The shortcuts of the Rust client (docs/shortcuts.md, decision 0028): a
-// constructor of the request for each of the 24 calls every binding has,
+// constructor of the request for each of the calls every binding has,
 // refined with options, and two methods where the Rust name is free in Go.
 // A constructor builds the request the request form builds, field by
 // field, with the same defaults as Rust: what it returns is sent, batched,
@@ -21,16 +21,16 @@ import "context"
 
 // CreateOption refines the request of NewCreateRequest,
 // NewSymmetricKeyRequest, NewAESKeyRequest, CreateSymmetricKey and
-// CreateAESKey: WithName, WithAttribute, WithUsage.
+// CreateAESKey: WithName, WithAttribute, WithUsage, WithActive.
 type CreateOption interface{ applyCreate(*CreateRequest) }
 
 // CreateKeyPairOption refines the request of NewCreateKeyPairRequest:
 // WithAttribute (both keys), WithKeyPairName, WithKeyPairUsage,
-// WithPrivateKeyAttribute, WithPublicKeyAttribute.
+// WithPrivateKeyAttribute, WithPublicKeyAttribute, WithActive.
 type CreateKeyPairOption interface{ applyCreateKeyPair(*CreateKeyPairRequest) }
 
 // RegisterOption refines the request of NewRegisterRequest: WithName,
-// WithAttribute, WithUsage.
+// WithAttribute, WithUsage, WithActive.
 type RegisterOption interface{ applyRegister(*RegisterRequest) }
 
 // LocateOption refines the request of NewLocateRequest: WithName,
@@ -133,9 +133,15 @@ func (o AttributeOption) to(list **Attributes) {
 	}
 }
 
-func (o AttributeOption) applyCreate(r *CreateRequest)               { o.to(&r.Attributes) }
-func (o AttributeOption) applyCreateKeyPair(r *CreateKeyPairRequest) { o.to(&r.CommonAttributes) }
-func (o AttributeOption) applyRegister(r *RegisterRequest)           { o.to(&r.Attributes) }
+// said is to for a new object, which has only one of some.
+func (o AttributeOption) said(list **Attributes) {
+	o.to(list)
+	(*list).settled()
+}
+
+func (o AttributeOption) applyCreate(r *CreateRequest)               { o.said(&r.Attributes) }
+func (o AttributeOption) applyCreateKeyPair(r *CreateKeyPairRequest) { o.said(&r.CommonAttributes) }
+func (o AttributeOption) applyRegister(r *RegisterRequest)           { o.said(&r.Attributes) }
 func (o AttributeOption) applyLocate(r *LocateRequest)               { o.to(&r.Attributes) }
 func (o AttributeOption) applyReKey(r *ReKeyRequest)                 { o.to(&r.Attributes) }
 func (o AttributeOption) applyCertify(r *CertifyRequest)             { o.to(&r.Attributes) }
@@ -153,7 +159,7 @@ type UsageOption struct{ mask CryptographicUsageMask }
 func WithUsage(mask CryptographicUsageMask) UsageOption { return UsageOption{mask} }
 
 func (o UsageOption) to(list **Attributes) {
-	grown(list).Add(Mask(TagCryptographicUsageMask, o.mask))
+	grown(list).Add(Mask(TagCryptographicUsageMask, o.mask)).settled()
 }
 
 func (o UsageOption) applyCreate(r *CreateRequest)     { o.to(&r.Attributes) }
@@ -305,8 +311,8 @@ func WithKeyPairName(private, public string) CreateKeyPairOption {
 // Rust: `.usage(private, public)` of `create_key_pair`.
 func WithKeyPairUsage(private, public CryptographicUsageMask) CreateKeyPairOption {
 	return createKeyPairOption(func(r *CreateKeyPairRequest) {
-		grown(&r.PrivateKeyAttributes).Add(Mask(TagCryptographicUsageMask, private))
-		grown(&r.PublicKeyAttributes).Add(Mask(TagCryptographicUsageMask, public))
+		grown(&r.PrivateKeyAttributes).Add(Mask(TagCryptographicUsageMask, private)).settled()
+		grown(&r.PublicKeyAttributes).Add(Mask(TagCryptographicUsageMask, public)).settled()
 	})
 }
 
@@ -314,14 +320,14 @@ func WithKeyPairUsage(private, public CryptographicUsageMask) CreateKeyPairOptio
 //
 // Rust: `.private_key_attribute(attribute)`.
 func WithPrivateKeyAttribute(attribute *Item) CreateKeyPairOption {
-	return createKeyPairOption(func(r *CreateKeyPairRequest) { grown(&r.PrivateKeyAttributes).Add(attribute) })
+	return createKeyPairOption(func(r *CreateKeyPairRequest) { grown(&r.PrivateKeyAttributes).Add(attribute).settled() })
 }
 
 // WithPublicKeyAttribute adds an attribute for the public key alone.
 //
 // Rust: `.public_key_attribute(attribute)`.
 func WithPublicKeyAttribute(attribute *Item) CreateKeyPairOption {
-	return createKeyPairOption(func(r *CreateKeyPairRequest) { grown(&r.PublicKeyAttributes).Add(attribute) })
+	return createKeyPairOption(func(r *CreateKeyPairRequest) { grown(&r.PublicKeyAttributes).Add(attribute).settled() })
 }
 
 type locateOption func(*LocateRequest)

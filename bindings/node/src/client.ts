@@ -601,11 +601,11 @@ export class Client extends Operations<'client'> {
 
   // ---- Sending -----------------------------------------------------------
 
-  protected override perform<R extends Response>(
-    request: Request<R>,
+  protected override async perform<R extends Response>(
+    request: Request<R> | (() => Request<R>),
     call: Call | null | undefined,
   ): Promise<R> {
-    return this.send(request, call);
+    return await this.send(typeof request === 'function' ? request() : request, call);
   }
 
   /** Sends a request and gives its response, or a `KmipError`. `call` says what it is sent with

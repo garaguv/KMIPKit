@@ -40,6 +40,10 @@ println!("created {}", created.unique_identifier);
 Keep the identifier: the other calls take it. The key has to be activated
 before it can encrypt ([Activate](activate.md)).
 
+`create_aes_key_for` and others like it say the usage by what the key is for,
+and `.active()` makes it *Active* in the same request: [keys made for one
+thing](../keys.md#keys-made-for-one-thing).
+
 ## Advanced example
 
 This key can be used as soon as it exists, because its *Activation Date* is

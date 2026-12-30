@@ -100,7 +100,7 @@ between versions ([what can change](../probe.md#what-can-change)).
 | What may be added | What a program does about it |
 |---|---|
 | A value of an enumeration of KMIP, or a vendor's | Nothing: a response gives plain `int`s, so a number with no member yet is received as it is, and `value_name` returns `None` for it. |
-| A field of a request or a response | Pass fields by keyword: the methods of operations take only keywords, but for the arguments of the Rust call that the 24 shortcuts take first, by position or by name, in Rust's order ([shortcuts](shortcuts.md#starting-calls)). New fields come with a default. |
+| A field of a request or a response | Pass fields by keyword: the methods of operations take only keywords, but for the arguments of the Rust call that the shortcuts take first, by position or by name, in Rust's order ([shortcuts](shortcuts.md#starting-calls)). New fields come with a default. |
 | A kind of error (`Status`) | A kind of a newer native library that this package does not know is raised as an `InternalError`, of kind `Status.INTERNAL`. Catch `KmipError` last, as [what to catch](errors.md#what-to-catch) does, and a new subclass is caught too. |
 | The text of an error | `message`, `hint`, `detail` and the lines of the logs are for people, and change between versions: decide by the class, `kind`, `origin` and `result_reason`. |
 | A kind of event of the trace | `Event.kind` is a plain `int` for a kind this package has no `EventKind` member for: ignore what you do not know. |

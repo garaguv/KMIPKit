@@ -275,7 +275,7 @@ public:
     }
 
     CreateCall& attribute(Item item) {
-        this->request_.attributes.add_item(std::move(item));
+        this->request_.attributes.say(std::move(item));
         return *this;
     }
 
@@ -286,6 +286,17 @@ public:
 
     CreateCall& protection_storage_masks(std::vector<spec::ProtectionStorageMask> masks) {
         this->request_.protection_storage_masks = std::move(masks);
+        return *this;
+    }
+
+    /// Makes the new object Active, ready to use, in this one request, without an Activate: its
+    /// Activation Date is one that has passed. The answer does not have the state. If a server
+    /// does not take the date as one that has passed, the object is there and is Pre-Active: its
+    /// attribute State says so, and an Activate activates it.
+    /// A server may refuse the date instead, as PyKMIP 0.11.0 does (Invalid Field): nothing is
+    /// made then, and the program asks again without it and sends an Activate.
+    CreateCall& active() {
+        this->request_.attributes.active();
         return *this;
     }
 };
@@ -326,17 +337,28 @@ public:
     CreateKeyPairCall& attribute(Item item) { return common_attribute(std::move(item)); }
 
     CreateKeyPairCall& common_attribute(Item item) {
-        this->present(this->request_.common_attributes).add_item(std::move(item));
+        this->present(this->request_.common_attributes).say(std::move(item));
         return *this;
     }
 
     CreateKeyPairCall& private_attribute(Item item) {
-        this->present(this->request_.private_key_attributes).add_item(std::move(item));
+        this->present(this->request_.private_key_attributes).say(std::move(item));
         return *this;
     }
 
     CreateKeyPairCall& public_attribute(Item item) {
-        this->present(this->request_.public_key_attributes).add_item(std::move(item));
+        this->present(this->request_.public_key_attributes).say(std::move(item));
+        return *this;
+    }
+
+    /// Makes the new object Active, ready to use, in this one request, without an Activate: its
+    /// Activation Date is one that has passed. The answer does not have the state. If a server
+    /// does not take the date as one that has passed, the object is there and is Pre-Active: its
+    /// attribute State says so, and an Activate activates it.
+    /// A server may refuse the date instead, as PyKMIP 0.11.0 does (Invalid Field): nothing is
+    /// made then, and the program asks again without it and sends an Activate. Of both keys.
+    CreateKeyPairCall& active() {
+        this->present(this->request_.common_attributes).active();
         return *this;
     }
 };
@@ -370,12 +392,23 @@ public:
     }
 
     RegisterCall& attribute(Item item) {
-        this->request_.attributes.add_item(std::move(item));
+        this->request_.attributes.say(std::move(item));
         return *this;
     }
 
     RegisterCall& attributes(Attributes attrs) {
         this->request_.attributes.append(std::move(attrs));
+        return *this;
+    }
+
+    /// Makes the new object Active, ready to use, in this one request, without an Activate: its
+    /// Activation Date is one that has passed. The answer does not have the state. If a server
+    /// does not take the date as one that has passed, the object is there and is Pre-Active: its
+    /// attribute State says so, and an Activate activates it.
+    /// A server may refuse the date instead, as PyKMIP 0.11.0 does (Invalid Field): nothing is
+    /// made then, and the program asks again without it and sends an Activate.
+    RegisterCall& active() {
+        this->request_.attributes.active();
         return *this;
     }
 };

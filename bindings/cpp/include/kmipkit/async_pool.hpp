@@ -245,7 +245,7 @@ public:
 
 #include "kmipkit/generated/async_pool_starts.inc"
 
-    // ---- 24 fluent async shortcuts ----
+    // ---- Fluent async shortcuts ----
 
     [[nodiscard]] CreateCall<std::future<CreateResponse>> create(spec::ObjectType object_type);
     [[nodiscard]] CreateCall<std::future<CreateResponse>> create_symmetric_key(
@@ -253,6 +253,29 @@ public:
     [[nodiscard]] CreateCall<std::future<CreateResponse>> create_aes_key(std::int32_t length_bits);
     [[nodiscard]] CreateKeyPairCall<std::future<CreateKeyPairResponse>> create_key_pair(
         spec::CryptographicAlgorithm algorithm, std::int32_t length_bits);
+    /// An AES key of 128, 192 or 256 bits that can only do what the purpose needs: to encrypt and
+    /// decrypt, or to wrap and unwrap other keys. Another purpose or length is refused.
+    [[nodiscard]] CreateCall<std::future<CreateResponse>> create_aes_key_for(
+        std::int32_t length, KeyPurpose purpose);
+    /// A key of 112 bits or more, in whole bytes, to make and verify HMAC codes with a hash.
+    /// Another length, or a hash that KMIP has no HMAC for, is refused.
+    [[nodiscard]] CreateCall<std::future<CreateResponse>> create_hmac_key(
+        spec::HashingAlgorithm hashing_algorithm, std::int32_t length);
+    /// An RSA pair of 2048 to 16384 bits, in whole bytes, each of whose keys can only do its part
+    /// of the purpose: to sign, to encrypt or to wrap. Another purpose or length is refused.
+    [[nodiscard]] CreateKeyPairCall<std::future<CreateKeyPairResponse>> create_rsa_key_pair(
+        std::int32_t length, KeyPurpose purpose);
+    /// A pair of an elliptic curve of 224 bits or more, with its length, to sign or to agree on a
+    /// secret. Another purpose, or a curve whose name does not say its length, is refused.
+    /// KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256 bits, with
+    /// the curve.
+    [[nodiscard]] CreateKeyPairCall<std::future<CreateKeyPairResponse>> create_ec_key_pair(
+        spec::RecommendedCurve curve, KeyPurpose purpose);
+    /// A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign;
+    /// X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one. Any
+    /// other is refused.
+    [[nodiscard]] CreateKeyPairCall<std::future<CreateKeyPairResponse>> create_key_pair_of(
+        spec::CryptographicAlgorithm algorithm);
     [[nodiscard]] RegisterCall<std::future<RegisterResponse>> register_object(Item object);
     [[nodiscard]] LocateCall<std::future<LocateResponse>> locate();
     [[nodiscard]] GetCall<std::future<GetResponse>> get(std::string_view id);

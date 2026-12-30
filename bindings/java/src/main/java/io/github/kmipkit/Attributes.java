@@ -101,6 +101,53 @@ public final class Attributes extends StandardAttributes implements Iterable<Ite
     }
 
     /**
+     * Adds an <em>Activation Date</em> that has passed (one hour ago), which makes
+     * the new object <em>Active</em>, ready to use, in the one request that makes
+     * it, without an <em>Activate</em>. Of a pair, in the common attributes. The
+     * answer does not have the state: {@link CreateCall#active()} says how to look.
+     *
+     * @return this list
+     */
+    public Attributes addActive() {
+        MemorySegment list = Native.kmip_attributes_new();
+        try {
+            Native.kmip_attributes_add_active(list);
+            for (Item item : copied(list)) {
+                addItem(item);
+            }
+            return this;
+        } finally {
+            Native.kmip_attributes_free(list);
+        }
+    }
+
+    /**
+     * An object has one <em>Cryptographic Usage Mask</em> and one
+     * <em>Activation Date</em>: if the last attribute is one of them, it takes the
+     * place of the one that was there.
+     */
+    Attributes settled() {
+        int tag = added.getLast().tag();
+        if (tag == Tag.CRYPTOGRAPHIC_USAGE_MASK || tag == Tag.ACTIVATION_DATE) {
+            for (int at = 0; at < added.size() - 1; at++) {
+                if (added.get(at).tag() == tag) {
+                    added.set(at, added.removeLast());
+                }
+            }
+        }
+        return this;
+    }
+
+    /** What a list of the library has, as a list built here. */
+    static Attributes copied(MemorySegment list) {
+        Attributes made = new Attributes();
+        for (Item item : read(list)) {
+            made.addItem(item);
+        }
+        return made;
+    }
+
+    /**
      * Adds an attribute whose value is a Long Integer.
      *
      * @param tag the attribute

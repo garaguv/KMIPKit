@@ -712,6 +712,10 @@ static void call_kmip_attributes_add_usage(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->b = ((bool (*)(kmip_attributes *, uint32_t))f)(a[0].p, (uint32_t)a[1].u);
 }
+static void call_kmip_attributes_add_active(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->b = ((bool (*)(kmip_attributes *))f)(a[0].p);
+}
 static void call_kmip_attributes_add_long_integer(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->b = ((bool (*)(kmip_attributes *, uint32_t, int64_t))f)(a[0].p, (uint32_t)a[1].u, (int64_t)a[2].i);
@@ -3254,6 +3258,26 @@ static void call_kmip_create_key_pair_request_set_algorithm(void *f, const value
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_create_key_pair_request *, kmip_attributes *, uint32_t, int32_t, kmip_error **))f)(a[0].p, a[1].p, (uint32_t)a[2].u, (int32_t)a[3].i, a[4].p);
 }
+static void call_kmip_create_request_set_aes_key_for(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_create_request *, kmip_attributes *, int32_t, uint32_t, kmip_error **))f)(a[0].p, a[1].p, (int32_t)a[2].i, (uint32_t)a[3].u, a[4].p);
+}
+static void call_kmip_create_request_set_hmac_key(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_create_request *, kmip_attributes *, uint32_t, int32_t, kmip_error **))f)(a[0].p, a[1].p, (uint32_t)a[2].u, (int32_t)a[3].i, a[4].p);
+}
+static void call_kmip_create_key_pair_request_set_rsa(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_create_key_pair_request *, kmip_attributes *, kmip_attributes *, kmip_attributes *, int32_t, uint32_t, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, (int32_t)a[4].i, (uint32_t)a[5].u, a[6].p);
+}
+static void call_kmip_create_key_pair_request_set_ec(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_create_key_pair_request *, kmip_attributes *, kmip_attributes *, kmip_attributes *, uint32_t, uint32_t, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, (uint32_t)a[4].u, (uint32_t)a[5].u, a[6].p);
+}
+static void call_kmip_create_key_pair_request_set_algorithm_of(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_create_key_pair_request *, kmip_attributes *, kmip_attributes *, kmip_attributes *, uint32_t, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, (uint32_t)a[4].u, a[5].p);
+}
 static void call_kmip_register_request_set_object(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_register_request *, kmip_attributes *, const kmip_item *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
@@ -4529,6 +4553,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_attributes_add_integer", call_kmip_attributes_add_integer, "pui", 'b'},
     {"kmip_attributes_add_mask", call_kmip_attributes_add_mask, "puu", 'b'},
     {"kmip_attributes_add_usage", call_kmip_attributes_add_usage, "pu", 'b'},
+    {"kmip_attributes_add_active", call_kmip_attributes_add_active, "p", 'b'},
     {"kmip_attributes_add_long_integer", call_kmip_attributes_add_long_integer, "pul", 'b'},
     {"kmip_attributes_add_enumeration", call_kmip_attributes_add_enumeration, "puu", 'b'},
     {"kmip_attributes_add_boolean", call_kmip_attributes_add_boolean, "pub", 'b'},
@@ -4718,6 +4743,11 @@ static const struct function FUNCTIONS[] = {
     {"kmip_create_request_set_symmetric_key", call_kmip_create_request_set_symmetric_key, "ppuip", 'u'},
     {"kmip_create_request_set_aes_key", call_kmip_create_request_set_aes_key, "ppip", 'u'},
     {"kmip_create_key_pair_request_set_algorithm", call_kmip_create_key_pair_request_set_algorithm, "ppuip", 'u'},
+    {"kmip_create_request_set_aes_key_for", call_kmip_create_request_set_aes_key_for, "ppiup", 'u'},
+    {"kmip_create_request_set_hmac_key", call_kmip_create_request_set_hmac_key, "ppuip", 'u'},
+    {"kmip_create_key_pair_request_set_rsa", call_kmip_create_key_pair_request_set_rsa, "ppppiup", 'u'},
+    {"kmip_create_key_pair_request_set_ec", call_kmip_create_key_pair_request_set_ec, "ppppuup", 'u'},
+    {"kmip_create_key_pair_request_set_algorithm_of", call_kmip_create_key_pair_request_set_algorithm_of, "ppppup", 'u'},
     {"kmip_register_request_set_object", call_kmip_register_request_set_object, "pppp", 'u'},
     {"kmip_retire", call_kmip_retire, "pppupp", 'u'},
     {"kmip_profile_detect", call_kmip_profile_detect, "ppp", 'u'},

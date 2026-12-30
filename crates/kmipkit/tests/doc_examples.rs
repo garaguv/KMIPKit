@@ -1883,6 +1883,36 @@ mod docs_rust_keys_4 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::protocol::operations::KeyPurpose;
+        use kmipkit::spec::{CryptographicAlgorithm, RecommendedCurve};
+
+        let key = client
+            .create_aes_key_for(256, KeyPurpose::Encrypt)?
+            .name("payments")
+            .active()
+            .send()?;
+        let signer = client
+            .create_ec_key_pair(RecommendedCurve::P256, KeyPurpose::Sign)?
+            .name("signer", "signer-public")
+            .active()
+            .send()?;
+        // KMIP 3.0.
+        let of_tomorrow = client
+            .create_key_pair_of(CryptographicAlgorithm::MlDsa65)?
+            .active()
+            .send()?;
+        Ok(())
+    }
+}
+
+/// `docs/rust/keys.md`, example 5.
+#[rustfmt::skip]
+mod docs_rust_keys_5 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
         use kmipkit::client::WithAttributes;      // the methods named after attributes
         use kmipkit::protocol::attributes::Attribute;
 
@@ -1896,9 +1926,9 @@ mod docs_rust_keys_4 {
     }
 }
 
-/// `docs/rust/keys.md`, example 5.
+/// `docs/rust/keys.md`, example 6.
 #[rustfmt::skip]
-mod docs_rust_keys_5 {
+mod docs_rust_keys_6 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -1924,9 +1954,9 @@ mod docs_rust_keys_5 {
     }
 }
 
-/// `docs/rust/keys.md`, example 6.
+/// `docs/rust/keys.md`, example 7.
 #[rustfmt::skip]
-mod docs_rust_keys_6 {
+mod docs_rust_keys_7 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -1958,9 +1988,9 @@ mod docs_rust_keys_6 {
     }
 }
 
-/// `docs/rust/keys.md`, example 7.
+/// `docs/rust/keys.md`, example 8.
 #[rustfmt::skip]
-mod docs_rust_keys_7 {
+mod docs_rust_keys_8 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -1981,9 +2011,9 @@ mod docs_rust_keys_7 {
     }
 }
 
-/// `docs/rust/keys.md`, example 8.
+/// `docs/rust/keys.md`, example 9.
 #[rustfmt::skip]
-mod docs_rust_keys_8 {
+mod docs_rust_keys_9 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -2011,9 +2041,9 @@ mod docs_rust_keys_8 {
     }
 }
 
-/// `docs/rust/keys.md`, example 9.
+/// `docs/rust/keys.md`, example 10.
 #[rustfmt::skip]
-mod docs_rust_keys_9 {
+mod docs_rust_keys_10 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -2029,9 +2059,9 @@ mod docs_rust_keys_9 {
     }
 }
 
-/// `docs/rust/keys.md`, example 10.
+/// `docs/rust/keys.md`, example 11.
 #[rustfmt::skip]
-mod docs_rust_keys_10 {
+mod docs_rust_keys_11 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -2069,9 +2099,9 @@ mod docs_rust_keys_10 {
     }
 }
 
-/// `docs/rust/keys.md`, example 11.
+/// `docs/rust/keys.md`, example 12.
 #[rustfmt::skip]
-mod docs_rust_keys_11 {
+mod docs_rust_keys_12 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -2094,9 +2124,9 @@ mod docs_rust_keys_11 {
     }
 }
 
-/// `docs/rust/keys.md`, example 12.
+/// `docs/rust/keys.md`, example 13.
 #[rustfmt::skip]
-mod docs_rust_keys_12 {
+mod docs_rust_keys_13 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -2115,9 +2145,9 @@ mod docs_rust_keys_12 {
     }
 }
 
-/// `docs/rust/keys.md`, example 13.
+/// `docs/rust/keys.md`, example 14.
 #[rustfmt::skip]
-mod docs_rust_keys_13 {
+mod docs_rust_keys_14 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -2135,9 +2165,9 @@ mod docs_rust_keys_13 {
     }
 }
 
-/// `docs/rust/keys.md`, example 14.
+/// `docs/rust/keys.md`, example 15.
 #[rustfmt::skip]
-mod docs_rust_keys_14 {
+mod docs_rust_keys_15 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -2206,9 +2236,9 @@ mod docs_rust_keys_14 {
     }
 }
 
-/// `docs/rust/keys.md`, example 15.
+/// `docs/rust/keys.md`, example 16.
 #[rustfmt::skip]
-mod docs_rust_keys_15 {
+mod docs_rust_keys_16 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -6359,13 +6389,21 @@ mod docs_rust_operations_2 {
         let object: kmipkit::protocol::objects::ManagedObject = todo!();
         let reason: kmipkit::protocol::attributes::RevocationReason = todo!();
         use kmipkit::protocol::Identifier;
-        use kmipkit::protocol::operations::DerivationParameters;
-        use kmipkit::spec::{CredentialType, CryptographicAlgorithm, DerivationMethod, ObjectType, SplitKeyMethod};
+        use kmipkit::protocol::operations::{DerivationParameters, KeyPurpose};
+        use kmipkit::spec::{
+            CredentialType, CryptographicAlgorithm, DerivationMethod, HashingAlgorithm, ObjectType, RecommendedCurve,
+            SplitKeyMethod,
+        };
 
         client.create(ObjectType::SymmetricKey);                          // Create
         client.create_symmetric_key(CryptographicAlgorithm::Aes, 256);    // Create, a symmetric key
         client.create_aes_key(256);                                       // Create, an AES key
         client.create_key_pair(CryptographicAlgorithm::Rsa, 2048);        // Create Key Pair
+        client.create_aes_key_for(256, KeyPurpose::Encrypt)?;               // Create, with its usage
+        client.create_hmac_key(HashingAlgorithm::Sha256, 256)?;             // Create, with its usage
+        client.create_rsa_key_pair(3072, KeyPurpose::Sign)?;                // Create Key Pair, with its usage
+        client.create_ec_key_pair(RecommendedCurve::P256, KeyPurpose::Sign)?; // Create Key Pair, with its usage
+        client.create_key_pair_of(CryptographicAlgorithm::MlDsa65)?;        // Create Key Pair, with its usage
         client.register(object.clone());                                  // Register
         client.import(&id, object.clone());                               // Import
         client.get(&id);                                                  // Get

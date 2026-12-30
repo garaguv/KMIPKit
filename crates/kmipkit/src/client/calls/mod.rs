@@ -381,14 +381,14 @@ macro_rules! calls_on_one_object {
 /// new object. `required` is for an `attributes` field that
 /// is always sent, `optional` for one that is sent only if it has something.
 macro_rules! calls_with_attributes {
-    (required: $($request:ident),*) => {
+    (required $add:ident: $($request:ident),*) => {
         $(
             impl<C> Call<'_, $request, C> {
                 /// Adds an attribute for the new object: one of KMIP
                 /// ([`Attribute`]), or an item of a vendor, which is sent as
                 /// it is ([`Attribute::Other`]).
                 pub fn attribute(mut self, attribute: impl Into<Attribute>) -> Self {
-                    self.request.attributes.push(attribute.into());
+                    $add(&mut self.request.attributes, attribute.into());
                     self
                 }
 
@@ -414,7 +414,7 @@ macro_rules! calls_with_attributes {
                 /// ([`Attribute`]), or an item of a vendor, which is sent as
                 /// it is ([`Attribute::Other`]).
                 pub fn attribute(mut self, attribute: impl Into<Attribute>) -> Self {
-                    self.request.attributes.get_or_insert_default().push(attribute.into());
+                    say(self.request.attributes.get_or_insert_default(), attribute.into());
                     self
                 }
 

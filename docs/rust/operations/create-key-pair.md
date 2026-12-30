@@ -37,6 +37,10 @@ println!("private key: {}", pair.private_key_unique_identifier);
 println!("public key:  {}", pair.public_key_unique_identifier);
 ```
 
+`create_ec_key_pair` and others like it say the usage by what the key is for,
+and `.active()` makes it *Active* in the same request: [keys made for one
+thing](../keys.md#keys-made-for-one-thing).
+
 ## Advanced example
 
 An elliptic curve pair needs the curve, in the *Cryptographic Domain

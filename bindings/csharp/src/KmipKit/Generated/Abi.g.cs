@@ -453,6 +453,29 @@ public static class Abi
     public const uint ServeEndRolesRestored = 2u;
 
     /// <summary>
+    /// To encrypt and decrypt data. Of a pair, the public key encrypts and the
+    /// private one decrypts.
+    /// </summary>
+    public const uint KeyPurposeEncrypt = 1u;
+
+    /// <summary>
+    /// To wrap and unwrap other keys. Of a pair, the public key wraps and the
+    /// private one unwraps.
+    /// </summary>
+    public const uint KeyPurposeWrap = 2u;
+
+    /// <summary>
+    /// To sign, with the private key, and to verify, with the public one.
+    /// </summary>
+    public const uint KeyPurposeSign = 3u;
+
+    /// <summary>
+    /// To agree on a secret with the key of another: *Key Agreement*, and *Derive
+    /// Key*, the operation of KMIP that does it.
+    /// </summary>
+    public const uint KeyPurposeKeyAgreement = 4u;
+
+    /// <summary>
     /// The size of the segments an envelope seals unless
     /// <c>kmip_envelope_set_segment_size</c> says another: 64 KiB.
     /// </summary>

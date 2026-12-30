@@ -11,6 +11,7 @@ below use a connected `client` ([connecting](connecting.md)).
 |---|---|
 | Create, find, activate, rotate, revoke and destroy a key | [The life of a key](#the-life-of-a-key) |
 | Make a key pair or derive a key | [Other key types](#other-key-types) |
+| Make a key that does one thing, ready to use | [Keys made for one thing](#keys-made-for-one-thing) |
 | Read, set, change and delete attributes | [Attributes](#attributes) |
 | Find objects by what they are | [Locate](#locate) |
 | Read a password when the program starts | [A secret for the program's settings](#a-secret-for-the-programs-settings) |
@@ -100,6 +101,66 @@ is *[Derive Key](operations/derive-key.md)*, and a split key *[Create Split
 Key](operations/create-split-key.md)*. A secret that is not a key (a
 password, a seed) is a *Secret Data* object, stored with *Register*. Which
 algorithms, lengths and curves there are is the server's to say.
+
+## Keys made for one thing
+
+One call makes a key, or a pair, of one kind, with the usage that its purpose
+needs and nothing else: a key that encrypts does not wrap, and the public key
+of a pair that signs only verifies. The purpose is `KeyPurpose.ENCRYPT`,
+`KeyPurpose.WRAP`, `KeyPurpose.SIGN` or `KeyPurpose.KEY_AGREEMENT`.
+
+```ts
+import { CryptographicAlgorithm, KeyPurpose, RecommendedCurve } from 'kmipkit';
+
+const payments = await client.createAesKeyFor(256, KeyPurpose.ENCRYPT, {
+  name: 'payments',
+  active: true,
+});
+const signer = await client.createEcKeyPair(RecommendedCurve.P_256, KeyPurpose.SIGN, {
+  name: ['signer', 'signer-public'],
+  active: true,
+});
+// KMIP 3.0.
+const ofTomorrow = await client.createKeyPairOf(CryptographicAlgorithm.ML_DSA_65, { active: true });
+```
+
+| | |
+|---|---|
+| `createAesKeyFor(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
+| `createHmacKey(hashingAlgorithm, length)` | A key of 112 bits or more, to make and verify HMAC codes |
+| `createRsaKeyPair(length, purpose)` | An RSA pair of 2048 bits or more, to sign, to encrypt or to wrap |
+| `createEcKeyPair(curve, purpose)` | A pair of a curve of 224 bits or more, with its length, to sign or to agree on a secret |
+| `createKeyPairOf(algorithm)` | A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one |
+
+X25519, X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids need KMIP 3.0. In 2.0
+and 2.1 a pair of Curve25519 is a `createKeyPair` of *ECDH* and 256 bits, with
+the *Recommended Curve* CURVE25519 in the *Cryptographic Domain Parameters*.
+
+A usage or an *Activation Date* in the `attributes` given takes the place of
+these.
+
+What is not of the table is an `InvalidRequest`, and nothing is sent: an RSA
+pair of 1024 bits, an AES key to sign, a curve whose name does not say its
+length. `createSymmetricKey` and `createKeyPair` make any other key, with the
+usage that the program says.
+
+`active: true` makes the new object *Active*, ready to use, in the same
+request, so that no program finds it half made; it is of *Create*, *Create Key
+Pair* and *Register*. It is an *Activation Date* that has passed, one hour ago
+(KMIP 2.1 §4.57). **The answer does not have the state.** If a server does not
+take the date as one that has passed, because its clock is more than an hour
+behind for example, the object is there and is *Pre-Active*, and using it
+fails with *Wrong Key Lifecycle State*. `client.getAttributes(id, {
+attributeReferences: [Tag.STATE] })` says its state, and `client.activate(id)`
+activates it. In the request form, `Attributes.addActive()` adds it. A server
+may refuse the date instead, with *Invalid Field*, as PyKMIP 0.11.0 does:
+nothing is made then, and the program asks again without `active: true` and
+sends an *Activate*.
+
+- **X25519, X448 and the curves for a secret** have *Key Agreement* and *Derive
+  Key*, the operation of KMIP that agrees on it.
+- **ML-KEM and its hybrids** have *Key Agreement* in both keys: KMIP has no
+  usage for encapsulating. They go without a length, as ML-DSA and SLH-DSA do.
 
 ## Attributes
 

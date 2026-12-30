@@ -454,6 +454,29 @@ public final class Abi {
     public static final int SERVE_END_ROLES_RESTORED = 2;
 
     /**
+     * To encrypt and decrypt data. Of a pair, the public key encrypts and the
+     * private one decrypts.
+     */
+    public static final int KEY_PURPOSE_ENCRYPT = 1;
+
+    /**
+     * To wrap and unwrap other keys. Of a pair, the public key wraps and the
+     * private one unwraps.
+     */
+    public static final int KEY_PURPOSE_WRAP = 2;
+
+    /**
+     * To sign, with the private key, and to verify, with the public one.
+     */
+    public static final int KEY_PURPOSE_SIGN = 3;
+
+    /**
+     * To agree on a secret with the key of another: <em>Key Agreement</em>, and <em>Derive</em>
+     * Key*, the operation of KMIP that does it.
+     */
+    public static final int KEY_PURPOSE_KEY_AGREEMENT = 4;
+
+    /**
      * The size of the segments an envelope seals unless
      * {@code kmip_envelope_set_segment_size} says another: 64 KiB.
      */

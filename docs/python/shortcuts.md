@@ -67,7 +67,7 @@ A `Pool` lends clients, which have them.
 
 ## Starting calls
 
-The 24 calls every binding has ([the Rust shortcuts](../rust/shortcuts.md#starting-calls)).
+The calls every binding has ([the Rust shortcuts](../rust/shortcuts.md#starting-calls)).
 The arguments of the Rust call come first, by position or by name (the
 names are those of the fields of the request), and are required, as in
 Rust; everything else is a keyword. `key`, `data` and the rest are what the
@@ -79,6 +79,11 @@ Rust call takes.
 | `create_symmetric_key(algorithm, length)` | `create_symmetric_key(algorithm, length)` | *Create* of a *Symmetric Key* |
 | `create_aes_key(length)` | `create_aes_key(length)` | the same, *AES* |
 | `create_key_pair(algorithm, length)` | `create_key_pair(algorithm, length)` | *Create Key Pair* |
+| `create_aes_key_for(length, purpose)` | `create_aes_key_for(length, purpose)` | *Create* |
+| `create_hmac_key(hashing_algorithm, length)` | `create_hmac_key(hashing_algorithm, length)` | *Create* |
+| `create_rsa_key_pair(length, purpose)` | `create_rsa_key_pair(length, purpose)` | *Create Key Pair* |
+| `create_ec_key_pair(curve, purpose)` | `create_ec_key_pair(curve, purpose)` | *Create Key Pair* |
+| `create_key_pair_of(algorithm)` | `create_key_pair_of(algorithm)` | *Create Key Pair* |
 | `register(object)` | `register(object)` | *Register*, the *Object Type* read from the object |
 | `locate()` | `locate()` | *Locate* |
 | `get(id)` | `get(key)` | *Get* |
@@ -124,9 +129,10 @@ the request, named as the specification names them.
 | Rust | On | Python |
 |---|---|---|
 | `.name(text)` | `create*`, `register`, `locate`, `re_key`, `certify` | `name="..."`: a *Name* (*Uninterpreted Text String*). `name=None` is no name, as if it was not given: `locate(name=None)` finds every object |
-| `.usage(mask)` | `create*`, `register` | `usage=CryptographicUsageMask.ENCRYPT \| CryptographicUsageMask.DECRYPT` |
+| `.usage(mask)` | `create*`, `register` | `usage=CryptographicUsageMask.ENCRYPT \| CryptographicUsageMask.DECRYPT`. The keys made for one thing have theirs: another is given in `attributes`, and takes its place |
 | `.name(private, public)` | `create_key_pair` | `name=("signing", "verifying")`; one name for both is a `TypeError`: in KMIP a name is of one object only |
 | `.usage(private, public)` | `create_key_pair` | `usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)` |
+| `.active()` | *Create*, *Create Key Pair*, *Register* | `active=True`: an *Activation Date* that has passed: the object is *Active* at once |
 | `.attribute(attribute)` | `create*`, `register`, `locate`, `re_key`, `certify` | `attributes=Attributes(item)`, or built with its `add_*` methods |
 | `.vendor_attribute(name, value)` | the same | `attributes=Attributes().add_vendor_attribute(name, value)`: the name of a [vendor attribute](vendors.md#vendor-attributes-by-vendor-and-name) and its value |
 | `.attribute(attribute)` | `create_key_pair` | `common_attributes=Attributes(...)` |
@@ -284,7 +290,7 @@ client.create_aes_key(
 
 ### The request without sending it
 
-Each of the 24 starts is also a function of `kmipkit.operations`, named
+Each of the starts is also a function of `kmipkit.operations`, named
 after its method with `_request`, that takes the same arguments and
 returns the request the method would send, without sending it: Rust's
 `.into_request()`, Go's `New...Request`. The request is then what any
@@ -338,7 +344,7 @@ sends one after the other on one of its connections. `Batch` has no
 
 ## Where they are tested
 
-`bindings/python/tests/test_shortcuts.py` checks that the 24 starts are
+`bindings/python/tests/test_shortcuts.py` checks that the starts are
 methods of `Client`, `AsyncPool` and `Batch` with Rust's arguments in
 Rust's order, required, and functions of `kmipkit.operations` with the
 same parameters; compares the preview of the request each builds (with

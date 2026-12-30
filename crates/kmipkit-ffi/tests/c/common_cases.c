@@ -1677,6 +1677,179 @@ static void common_parameters_in_a_request(void)
     rows("parameters_in_a_request", parameters_in_a_request);
 }
 
+/* Asks for the key of a line, to be active. */
+static kmip_status make_the_key(kmip_client *client, const row *row, kmip_error **error)
+{
+    const char *kind = row->field[1];
+    const int32_t first = (int32_t)strtol(row->field[2], NULL, 10);
+    const int32_t second = (int32_t)strtol(row->field[3], NULL, 10);
+    const uint32_t one = (uint32_t)first, two = (uint32_t)second;
+    kmip_attributes *lists[3] = {kmip_attributes_new(), kmip_attributes_new(),
+                                 kmip_attributes_new()};
+    kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
+    kmip_create_key_pair_request pair = KMIP_CREATE_KEY_PAIR_REQUEST_INIT;
+    kmip_status status = KMIP_STATUS_OK;
+    if (strcmp(kind, "register") == 0) {
+        static const uint8_t zeros[16] = {0};
+        kmip_item *key = kmip_item_symmetric_key(kmip_item_key_block(
+            KMIP_KEY_FORMAT_TYPE_RAW, zeros, sizeof zeros, KMIP_CRYPTOGRAPHIC_ALGORITHM_AES, 128));
+        kmip_register_request request = KMIP_REGISTER_REQUEST_INIT;
+        kmip_register_response response = KMIP_REGISTER_RESPONSE_INIT;
+        CHECK(kmip_attributes_add_active(lists[0]));
+        status = kmip_register_request_set_object(&request, lists[0], key, error);
+        CHECK(status == KMIP_STATUS_OK);
+        status = kmip_register(client, &request, &response, error);
+        kmip_response_free(&response);
+        kmip_item_free(key);
+    } else if (strcmp(kind, "aes_key_for") == 0) {
+        status = kmip_create_request_set_aes_key_for(&create, lists[0], first, two, error);
+    } else if (strcmp(kind, "hmac_key") == 0) {
+        status = kmip_create_request_set_hmac_key(&create, lists[0], one, second, error);
+    } else if (strcmp(kind, "rsa") == 0) {
+        status = kmip_create_key_pair_request_set_rsa(&pair, lists[0], lists[1], lists[2], first,
+                                                      two, error);
+    } else if (strcmp(kind, "ec") == 0) {
+        status = kmip_create_key_pair_request_set_ec(&pair, lists[0], lists[1], lists[2], one, two,
+                                                     error);
+    } else {
+        status = kmip_create_key_pair_request_set_algorithm_of(&pair, lists[0], lists[1], lists[2],
+                                                               one, error);
+    }
+    if (status != KMIP_STATUS_OK) {
+        /* What is refused writes nothing. */
+        CHECK(strcmp(kind, "register") == 0 || kmip_attributes_count(lists[0]) == 0);
+    } else if (create.attributes != NULL) {
+        kmip_create_response response = KMIP_CREATE_RESPONSE_INIT;
+        CHECK(kmip_attributes_add_active(lists[0]));
+        status = kmip_create(client, &create, &response, error);
+        kmip_response_free(&response);
+    } else if (pair.common_attributes != NULL) {
+        kmip_create_key_pair_response response = KMIP_CREATE_KEY_PAIR_RESPONSE_INIT;
+        CHECK(kmip_attributes_add_active(lists[0]));
+        status = kmip_create_key_pair(client, &pair, &response, error);
+        kmip_response_free(&response);
+    }
+    for (size_t at = 0; at < 3; at++) {
+        kmip_attributes_free(lists[at]);
+    }
+    return status;
+}
+
+/* Whether the payload is that of the line, whose date is a 0: it has to be of
+ * one hour ago. */
+static bool is_the_payload(const kmip_item *payload, const char *digits)
+{
+    static const uint8_t start[] = {0x42, 0, 1, 9, 0, 0, 0, 8};
+    uint8_t expected[FIELD];
+    const size_t len = unhex(digits, expected);
+    kmip_buffer written = KMIP_BUFFER_INIT;
+    OK(kmip_item_encode(payload, KMIP_ENCODING_TTLV, &written, &error));
+    bool same = false;
+    for (size_t at = 0; at + 16 <= written.len; at++) {
+        if (memcmp(written.data + at, start, sizeof start) == 0) {
+            int64_t date = 0;
+            for (size_t byte = at + 8; byte < at + 16; byte++) {
+                date = date * 256 + written.data[byte];
+                written.data[byte] = 0;
+            }
+            const int64_t ago = (int64_t)time(NULL) - date;
+            /* time() may be a tick behind the clock of the library: a second less. */
+            CHECK(ago >= 3599 && ago < 3660);
+            same = written.len == len && memcmp(written.data, expected, len) == 0;
+            break;
+        }
+    }
+    kmip_buffer_free(&written);
+    return same;
+}
+
+static void keys_made_for_one_thing(const row *row)
+{
+    const char *version = row->field[0];
+    size_t last = FIELDS - 1;
+    while (row->field[last][0] == '\0') {
+        last--;
+    }
+    struct in_memory on = {0};
+    open_in(&on, strcmp(version, "2.0") == 0   ? KMIP_VERSION_2_0
+                 : strcmp(version, "2.1") == 0 ? KMIP_VERSION_2_1
+                                               : KMIP_VERSION_3_0);
+    kmip_error *failure = NULL;
+    const kmip_status status = make_the_key(on.client, row, &failure);
+    kmip_error_free(failure);
+    if (strcmp(row->field[last], "refused") == 0) {
+        CHECK(status == KMIP_STATUS_INVALID_REQUEST && on.sent == 0);
+    } else {
+        CHECK(status != KMIP_STATUS_INVALID_REQUEST && on.sent == 1);
+        const kmip_item *item = kmip_item_child(on.first, KMIP_TAG_BATCH_ITEM);
+        CHECK(is_the_payload(kmip_item_child(item, KMIP_TAG_REQUEST_PAYLOAD), row->field[last]));
+    }
+    close_in_memory(&on);
+}
+
+static void common_keys_made_for_one_thing(void)
+{
+    rows("keys_made_for_one_thing", keys_made_for_one_thing);
+    CHECK(!kmip_attributes_add_active(NULL));
+    /* A list that is missing: nothing is written in the others. */
+    kmip_attributes *common = kmip_attributes_new(), *own = kmip_attributes_new();
+    CHECK(kmip_create_key_pair_request_set_rsa(NULL, common, own, NULL, 2048,
+                                               KMIP_KEY_PURPOSE_SIGN, NULL) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_attributes_count(common) == 0 && kmip_attributes_count(own) == 0);
+    /* Without a request, the list. */
+    OK(kmip_create_request_set_aes_key_for(NULL, own, 256, KMIP_KEY_PURPOSE_WRAP, &error));
+    CHECK(kmip_attributes_count(own) == 3);
+    CHECK(kmip_create_request_set_aes_key_for(NULL, own, 256, 9, NULL) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_attributes_free(common);
+    kmip_attributes_free(own);
+}
+
+/* The only value of `tag` in the list; -1 if there is none, or more than one. */
+static int64_t only(const kmip_attributes *list, uint32_t tag)
+{
+    int64_t found = -1;
+    size_t times = 0;
+    for (size_t at = 0; at < kmip_attributes_count(list); at++) {
+        const kmip_item *each = kmip_attributes_at(list, at);
+        int32_t mask = 0;
+        if (kmip_item_tag(each) == tag) {
+            times++;
+            if (kmip_item_get_integer(each, &mask)) {
+                found = mask;
+            } else {
+                CHECK(kmip_item_get_date_time(each, &found));
+            }
+        }
+    }
+    return times == 1 ? found : -1;
+}
+
+static void common_usage_and_date_said_again(void)
+{
+    kmip_attributes *lists[3] = {kmip_attributes_new(), kmip_attributes_new(),
+                                 kmip_attributes_new()};
+    OK(kmip_create_request_set_aes_key_for(NULL, lists[0], 256, KMIP_KEY_PURPOSE_ENCRYPT, &error));
+    CHECK(kmip_attributes_add_usage(lists[0], KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT));
+    CHECK(only(lists[0], KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK) == 4);
+    CHECK(kmip_attributes_add_date_time(lists[0], KMIP_TAG_ACTIVATION_DATE, 1000));
+    CHECK(only(lists[0], KMIP_TAG_ACTIVATION_DATE) == 1000);
+    CHECK(kmip_attributes_add_active(lists[0]));
+    CHECK(only(lists[0], KMIP_TAG_ACTIVATION_DATE) > 1000);
+    kmip_attributes_free(lists[0]);
+    lists[0] = kmip_attributes_new();
+    OK(kmip_create_key_pair_request_set_rsa(NULL, lists[0], lists[1], lists[2], 3072,
+                                            KMIP_KEY_PURPOSE_SIGN, &error));
+    CHECK(kmip_attributes_add_usage(lists[1], KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN |
+                                                  KMIP_CRYPTOGRAPHIC_USAGE_MASK_CERTIFICATE_SIGN));
+    CHECK(only(lists[1], KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK) == 4097);
+    CHECK(only(lists[2], KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK) == 2);
+    for (size_t at = 0; at < 3; at++) {
+        kmip_attributes_free(lists[at]);
+    }
+}
+
 /* Functions of the program. */
 
 static void gone(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
@@ -2843,6 +3016,8 @@ int main(void)
     common_item_shown_to_a_person();
     common_parameters_ready_to_use();
     common_parameters_in_a_request();
+    common_keys_made_for_one_thing();
+    common_usage_and_date_said_again();
     common_message_of_too_many_items();
     common_answers_of_a_handler();
     common_respond_to_so_many_items();

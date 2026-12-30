@@ -5796,7 +5796,7 @@ export function certifyRequest(
 }
 
 /** What `create` takes besides what goes before it. */
-export type CreateOptions = Omit<CreateFields, 'objectType'> & { name?: string | null | undefined; usage?: number | null | undefined; };
+export type CreateOptions = Omit<CreateFields, 'objectType'> & { name?: string | null | undefined; usage?: number | null | undefined; active?: boolean | undefined; };
 
 /**
  * The request of *Create* that `create` sends, without sending it.
@@ -5804,20 +5804,22 @@ export type CreateOptions = Omit<CreateFields, 'objectType'> & { name?: string |
  * Rust: `client.create(object_type)`.
  * `name` and `usage` are Rust's `.name(text)` and `.usage(mask)`: a *Name*
  * and a *Cryptographic Usage Mask*, in that order, before the `attributes`.
+ * `active: true` is Rust's `.active()`: an *Activation Date* that has passed, which
+ * makes the object *Active* without an *Activate*.
  */
 export function createRequest(
   objectType: ObjectType, options: CreateOptions = {},
 ): CreateRequest {
-  const { attributes, name, usage, ...fields } = options;
+  const { attributes, name, usage, active, ...fields } = options;
   return new CreateRequest({
     ...fields,
-    attributes: shortcuts.attributes(attributes, { name, usage }),
+    attributes: shortcuts.attributes(attributes, { name, usage, active }),
     objectType,
   });
 }
 
 /** What `createSymmetricKey` takes besides what goes before it. */
-export type CreateSymmetricKeyOptions = Omit<CreateFields, 'objectType'> & { name?: string | null | undefined; usage?: number | null | undefined; };
+export type CreateSymmetricKeyOptions = Omit<CreateFields, 'objectType'> & { name?: string | null | undefined; usage?: number | null | undefined; active?: boolean | undefined; };
 
 /**
  * The request of *Create* that `createSymmetricKey` sends, without sending it.
@@ -5827,33 +5829,34 @@ export type CreateSymmetricKeyOptions = Omit<CreateFields, 'objectType'> & { nam
  * Algorithm* `algorithm` and *Cryptographic Length* `length`, in bits.
  * `name` and `usage` are Rust's `.name(text)` and `.usage(mask)`: a *Name*
  * and a *Cryptographic Usage Mask*, in that order, after them and before
- * the `attributes`.
+ * the `attributes`. `active: true` is Rust's `.active()`.
  */
 export function createSymmetricKeyRequest(
   algorithm: number, length: number, options: CreateSymmetricKeyOptions = {},
 ): CreateRequest {
-  const { attributes, name, usage, ...fields } = options;
+  const { attributes, name, usage, active, ...fields } = options;
   return new CreateRequest({
     ...fields,
     objectType: ObjectType.SYMMETRIC_KEY,
-    attributes: shortcuts.attributes(attributes, { algorithm, length, name, usage }),
+    attributes: shortcuts.attributes(attributes, { algorithm, length, name, usage, active }),
   });
 }
 
 /** What `createAesKey` takes besides what goes before it. */
-export type CreateAesKeyOptions = Omit<CreateFields, 'objectType'> & { name?: string | null | undefined; usage?: number | null | undefined; };
+export type CreateAesKeyOptions = Omit<CreateFields, 'objectType'> & { name?: string | null | undefined; usage?: number | null | undefined; active?: boolean | undefined; };
 
 /**
  * The request of *Create* that `createAesKey` sends, without sending it.
  *
  * Rust: `client.create_aes_key(length)`.
  * `createSymmetricKey` with *AES*: `length` is 128, 192 or 256.
- * `name` and `usage` are Rust's `.name(text)` and `.usage(mask)`.
+ * `name`, `usage` and `active: true` are Rust's `.name(text)`, `.usage(mask)`
+ * and `.active()`.
  */
 export function createAesKeyRequest(
   length: number, options: CreateAesKeyOptions = {},
 ): CreateRequest {
-  const { attributes, name, usage, ...fields } = options;
+  const { attributes, name, usage, active, ...fields } = options;
   return new CreateRequest({
     ...fields,
     objectType: ObjectType.SYMMETRIC_KEY,
@@ -5862,12 +5865,57 @@ export function createAesKeyRequest(
       length,
       name,
       usage,
+      active,
     }),
   });
 }
 
+/** What `createAesKeyFor` takes besides what goes before it. */
+export type CreateAesKeyForOptions = Omit<CreateFields, 'objectType'> & { name?: string | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Create* that `createAesKeyFor` sends, without sending it.
+ *
+ * Rust: `client.create_aes_key_for(length, purpose)`.
+ * An AES key of 128, 192 or 256 bits that can only do what `purpose` needs:
+ * `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another is an `InvalidRequest`.
+ * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ */
+export function createAesKeyForRequest(
+  length: number, purpose: number, options: CreateAesKeyForOptions = {},
+): CreateRequest {
+  const { attributes, name, active, ...fields } = options;
+  return new CreateRequest({
+    ...fields,
+    objectType: ObjectType.SYMMETRIC_KEY,
+    attributes: shortcuts.key('aes_key_for', [length, purpose], attributes, { name, active }),
+  });
+}
+
+/** What `createHmacKey` takes besides what goes before it. */
+export type CreateHmacKeyOptions = Omit<CreateFields, 'objectType'> & { name?: string | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Create* that `createHmacKey` sends, without sending it.
+ *
+ * Rust: `client.create_hmac_key(hashing_algorithm, length)`.
+ * A key of `length` bits, 112 or more, to make and verify HMAC codes with a
+ * `HashingAlgorithm`. Another length is an `InvalidRequest`.
+ * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+ */
+export function createHmacKeyRequest(
+  hashingAlgorithm: number, length: number, options: CreateHmacKeyOptions = {},
+): CreateRequest {
+  const { attributes, name, active, ...fields } = options;
+  return new CreateRequest({
+    ...fields,
+    objectType: ObjectType.SYMMETRIC_KEY,
+    attributes: shortcuts.key('hmac_key', [hashingAlgorithm, length], attributes, { name, active }),
+  });
+}
+
 /** What `createKeyPair` takes besides what goes before it. */
-export type CreateKeyPairOptions = CreateKeyPairFields & { name?: readonly [string, string] | null | undefined; usage?: readonly [number, number] | null | undefined; };
+export type CreateKeyPairOptions = CreateKeyPairFields & { name?: readonly [string, string] | null | undefined; usage?: readonly [number, number] | null | undefined; active?: boolean | undefined; };
 
 /**
  * The request of *Create Key Pair* that `createKeyPair` sends, without sending it.
@@ -5877,15 +5925,15 @@ export type CreateKeyPairOptions = CreateKeyPairFields & { name?: readonly [stri
  * `name: [private, public]` and `usage: [private, public]` are Rust's
  * `.name(private, public)` and `.usage(private, public)`: a *Name* and a
  * *Cryptographic Usage Mask* first in the `privateKeyAttributes`, and
- * one of each in the `publicKeyAttributes`.
+ * one of each in the `publicKeyAttributes`. `active: true` is Rust's `.active()`.
  */
 export function createKeyPairRequest(
   algorithm: number, length: number, options: CreateKeyPairOptions = {},
 ): CreateKeyPairRequest {
-  const { commonAttributes, privateKeyAttributes, publicKeyAttributes, name, usage, ...fields } = options;
+  const { commonAttributes, privateKeyAttributes, publicKeyAttributes, name, usage, active, ...fields } = options;
   return new CreateKeyPairRequest({
     ...fields,
-    commonAttributes: shortcuts.attributes(commonAttributes, { algorithm, length }),
+    commonAttributes: shortcuts.attributes(commonAttributes, { algorithm, length, active }),
     privateKeyAttributes: shortcuts.attributes(privateKeyAttributes, {
       name: shortcuts.nameOf(name, 0),
       usage: shortcuts.usageOf(usage, 0),
@@ -5893,6 +5941,94 @@ export function createKeyPairRequest(
     publicKeyAttributes: shortcuts.attributes(publicKeyAttributes, {
       name: shortcuts.nameOf(name, 1),
       usage: shortcuts.usageOf(usage, 1),
+    }),
+  });
+}
+
+/** What `createRsaKeyPair` takes besides what goes before it. */
+export type CreateRsaKeyPairOptions = CreateKeyPairFields & { name?: readonly [string, string] | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Create Key Pair* that `createRsaKeyPair` sends, without sending it.
+ *
+ * Rust: `client.create_rsa_key_pair(length, purpose)`.
+ * An RSA pair of 2048 bits or more, each of whose keys can only do its part of
+ * `purpose`: `KeyPurpose.SIGN`, `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another
+ * is an `InvalidRequest`.
+ * `name: [private, public]` and `active: true` are Rust's `.name(private, public)`
+ * and `.active()`.
+ */
+export function createRsaKeyPairRequest(
+  length: number, purpose: number, options: CreateRsaKeyPairOptions = {},
+): CreateKeyPairRequest {
+  const { commonAttributes, privateKeyAttributes, publicKeyAttributes, name, active, ...fields } = options;
+  return new CreateKeyPairRequest({
+    ...fields,
+    commonAttributes: shortcuts.pair('rsa', [length, purpose], 0, commonAttributes, { active }),
+    privateKeyAttributes: shortcuts.pair('rsa', [length, purpose], 1, privateKeyAttributes, {
+      name: shortcuts.nameOf(name, 0),
+    }),
+    publicKeyAttributes: shortcuts.pair('rsa', [length, purpose], 2, publicKeyAttributes, {
+      name: shortcuts.nameOf(name, 1),
+    }),
+  });
+}
+
+/** What `createEcKeyPair` takes besides what goes before it. */
+export type CreateEcKeyPairOptions = CreateKeyPairFields & { name?: readonly [string, string] | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Create Key Pair* that `createEcKeyPair` sends, without sending it.
+ *
+ * Rust: `client.create_ec_key_pair(curve, purpose)`.
+ * A pair of a `RecommendedCurve` of 224 bits or more, with its length:
+ * `KeyPurpose.SIGN` or `KeyPurpose.KEY_AGREEMENT`. A curve whose length its name
+ * does not say is an `InvalidRequest`.
+ * KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256
+ * bits, with the curve.
+ * `name: [private, public]` and `active: true` are Rust's `.name(private, public)`
+ * and `.active()`.
+ */
+export function createEcKeyPairRequest(
+  curve: number, purpose: number, options: CreateEcKeyPairOptions = {},
+): CreateKeyPairRequest {
+  const { commonAttributes, privateKeyAttributes, publicKeyAttributes, name, active, ...fields } = options;
+  return new CreateKeyPairRequest({
+    ...fields,
+    commonAttributes: shortcuts.pair('ec', [curve, purpose], 0, commonAttributes, { active }),
+    privateKeyAttributes: shortcuts.pair('ec', [curve, purpose], 1, privateKeyAttributes, {
+      name: shortcuts.nameOf(name, 0),
+    }),
+    publicKeyAttributes: shortcuts.pair('ec', [curve, purpose], 2, publicKeyAttributes, {
+      name: shortcuts.nameOf(name, 1),
+    }),
+  });
+}
+
+/** What `createKeyPairOf` takes besides what goes before it. */
+export type CreateKeyPairOfOptions = CreateKeyPairFields & { name?: readonly [string, string] | null | undefined; active?: boolean | undefined; };
+
+/**
+ * The request of *Create Key Pair* that `createKeyPairOf` sends, without sending it.
+ *
+ * Rust: `client.create_key_pair_of(algorithm)`.
+ * A pair of a `CryptographicAlgorithm` whose name says all: Ed25519, Ed448, X25519,
+ * X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids. Any other is an `InvalidRequest`.
+ * `name: [private, public]` and `active: true` are Rust's `.name(private, public)`
+ * and `.active()`.
+ */
+export function createKeyPairOfRequest(
+  algorithm: number, options: CreateKeyPairOfOptions = {},
+): CreateKeyPairRequest {
+  const { commonAttributes, privateKeyAttributes, publicKeyAttributes, name, active, ...fields } = options;
+  return new CreateKeyPairRequest({
+    ...fields,
+    commonAttributes: shortcuts.pair('algorithm_of', [algorithm], 0, commonAttributes, { active }),
+    privateKeyAttributes: shortcuts.pair('algorithm_of', [algorithm], 1, privateKeyAttributes, {
+      name: shortcuts.nameOf(name, 0),
+    }),
+    publicKeyAttributes: shortcuts.pair('algorithm_of', [algorithm], 2, publicKeyAttributes, {
+      name: shortcuts.nameOf(name, 1),
     }),
   });
 }
@@ -6122,7 +6258,7 @@ export function reKeyKeyPairRequest(
 }
 
 /** What `register` takes besides what goes before it. */
-export type RegisterOptions = Omit<RegisterFields, 'object'> & { name?: string | null | undefined; usage?: number | null | undefined; };
+export type RegisterOptions = Omit<RegisterFields, 'object'> & { name?: string | null | undefined; usage?: number | null | undefined; active?: boolean | undefined; };
 
 /**
  * The request of *Register* that `register` sends, without sending it.
@@ -6131,16 +6267,17 @@ export type RegisterOptions = Omit<RegisterFields, 'object'> & { name?: string |
  * Without `objectType`, the *Object Type* is that of `object` (a
  * *Symmetric Key* is of type *Symmetric Key*). `name` and `usage` are
  * Rust's `.name(text)` and `.usage(mask)`: a *Name* and a *Cryptographic
- * Usage Mask*, in that order, before the `attributes`.
+ * Usage Mask*, in that order, before the `attributes`. `active: true` is Rust's
+ * `.active()`.
  */
 export function registerRequest(
   object: Item, options: RegisterOptions = {},
 ): RegisterRequest {
-  const { objectType, attributes, name, usage, ...fields } = options;
+  const { objectType, attributes, name, usage, active, ...fields } = options;
   return new RegisterRequest({
     ...fields,
     objectType: shortcuts.objectType(objectType, object),
-    attributes: shortcuts.attributes(attributes, { name, usage }),
+    attributes: shortcuts.attributes(attributes, { name, usage, active }),
     object,
   });
 }
@@ -6224,9 +6361,9 @@ export function signatureVerifyRequest(
  * and gives the receipt its result is asked for with.
  */
 export abstract class Operations<M extends 'client' | 'batch'> {
-  /** What every method does with the request it builds. */
+  /** What every method does with the request it builds, or with what builds it. */
   protected abstract perform<R extends Response>(
-    request: Request<R>,
+    request: Request<R> | (() => Request<R>),
     call: Call | null | undefined,
   ): Answer<M, R>;
 
@@ -6297,6 +6434,8 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.create(object_type)`.
    * `name` and `usage` are Rust's `.name(text)` and `.usage(mask)`: a *Name*
    * and a *Cryptographic Usage Mask*, in that order, before the `attributes`.
+   * `active: true` is Rust's `.active()`: an *Activation Date* that has passed, which
+   * makes the object *Active* without an *Activate*.
    */
   create(
     objectType: ObjectType, options?: CreateOptions & Sent<M>,
@@ -6313,7 +6452,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Algorithm* `algorithm` and *Cryptographic Length* `length`, in bits.
    * `name` and `usage` are Rust's `.name(text)` and `.usage(mask)`: a *Name*
    * and a *Cryptographic Usage Mask*, in that order, after them and before
-   * the `attributes`.
+   * the `attributes`. `active: true` is Rust's `.active()`.
    */
   createSymmetricKey(
     algorithm: number, length: number, options?: CreateSymmetricKeyOptions & Sent<M>,
@@ -6327,13 +6466,44 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    *
    * Rust: `client.create_aes_key(length)`.
    * `createSymmetricKey` with *AES*: `length` is 128, 192 or 256.
-   * `name` and `usage` are Rust's `.name(text)` and `.usage(mask)`.
+   * `name`, `usage` and `active: true` are Rust's `.name(text)`, `.usage(mask)`
+   * and `.active()`.
    */
   createAesKey(
     length: number, options?: CreateAesKeyOptions & Sent<M>,
   ): Answer<M, CreateResponse> {
     const [fields, call] = split(options);
     return this.perform(createAesKeyRequest(length, fields), call);
+  }
+
+  /**
+   * *Create*, as `CreateRequest` has its fields.
+   *
+   * Rust: `client.create_aes_key_for(length, purpose)`.
+   * An AES key of 128, 192 or 256 bits that can only do what `purpose` needs:
+   * `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another is an `InvalidRequest`.
+   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   */
+  createAesKeyFor(
+    length: number, purpose: number, options?: CreateAesKeyForOptions & Sent<M>,
+  ): Answer<M, CreateResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => createAesKeyForRequest(length, purpose, fields), call);
+  }
+
+  /**
+   * *Create*, as `CreateRequest` has its fields.
+   *
+   * Rust: `client.create_hmac_key(hashing_algorithm, length)`.
+   * A key of `length` bits, 112 or more, to make and verify HMAC codes with a
+   * `HashingAlgorithm`. Another length is an `InvalidRequest`.
+   * `name` and `active: true` are Rust's `.name(text)` and `.active()`.
+   */
+  createHmacKey(
+    hashingAlgorithm: number, length: number, options?: CreateHmacKeyOptions & Sent<M>,
+  ): Answer<M, CreateResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => createHmacKeyRequest(hashingAlgorithm, length, fields), call);
   }
 
   /** *Create Credential*: the options are the fields of `CreateCredentialRequest`. */
@@ -6356,13 +6526,65 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * `name: [private, public]` and `usage: [private, public]` are Rust's
    * `.name(private, public)` and `.usage(private, public)`: a *Name* and a
    * *Cryptographic Usage Mask* first in the `privateKeyAttributes`, and
-   * one of each in the `publicKeyAttributes`.
+   * one of each in the `publicKeyAttributes`. `active: true` is Rust's `.active()`.
    */
   createKeyPair(
     algorithm: number, length: number, options?: CreateKeyPairOptions & Sent<M>,
   ): Answer<M, CreateKeyPairResponse> {
     const [fields, call] = split(options);
     return this.perform(createKeyPairRequest(algorithm, length, fields), call);
+  }
+
+  /**
+   * *Create Key Pair*, as `CreateKeyPairRequest` has its fields.
+   *
+   * Rust: `client.create_rsa_key_pair(length, purpose)`.
+   * An RSA pair of 2048 bits or more, each of whose keys can only do its part of
+   * `purpose`: `KeyPurpose.SIGN`, `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another
+   * is an `InvalidRequest`.
+   * `name: [private, public]` and `active: true` are Rust's `.name(private, public)`
+   * and `.active()`.
+   */
+  createRsaKeyPair(
+    length: number, purpose: number, options?: CreateRsaKeyPairOptions & Sent<M>,
+  ): Answer<M, CreateKeyPairResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => createRsaKeyPairRequest(length, purpose, fields), call);
+  }
+
+  /**
+   * *Create Key Pair*, as `CreateKeyPairRequest` has its fields.
+   *
+   * Rust: `client.create_ec_key_pair(curve, purpose)`.
+   * A pair of a `RecommendedCurve` of 224 bits or more, with its length:
+   * `KeyPurpose.SIGN` or `KeyPurpose.KEY_AGREEMENT`. A curve whose length its name
+   * does not say is an `InvalidRequest`.
+   * KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256
+   * bits, with the curve.
+   * `name: [private, public]` and `active: true` are Rust's `.name(private, public)`
+   * and `.active()`.
+   */
+  createEcKeyPair(
+    curve: number, purpose: number, options?: CreateEcKeyPairOptions & Sent<M>,
+  ): Answer<M, CreateKeyPairResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => createEcKeyPairRequest(curve, purpose, fields), call);
+  }
+
+  /**
+   * *Create Key Pair*, as `CreateKeyPairRequest` has its fields.
+   *
+   * Rust: `client.create_key_pair_of(algorithm)`.
+   * A pair of a `CryptographicAlgorithm` whose name says all: Ed25519, Ed448, X25519,
+   * X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids. Any other is an `InvalidRequest`.
+   * `name: [private, public]` and `active: true` are Rust's `.name(private, public)`
+   * and `.active()`.
+   */
+  createKeyPairOf(
+    algorithm: number, options?: CreateKeyPairOfOptions & Sent<M>,
+  ): Answer<M, CreateKeyPairResponse> {
+    const [fields, call] = split(options);
+    return this.perform(() => createKeyPairOfRequest(algorithm, fields), call);
   }
 
   /** *Create Split Key*: the options are the fields of `CreateSplitKeyRequest`. */
@@ -6716,7 +6938,8 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Without `objectType`, the *Object Type* is that of `object` (a
    * *Symmetric Key* is of type *Symmetric Key*). `name` and `usage` are
    * Rust's `.name(text)` and `.usage(mask)`: a *Name* and a *Cryptographic
-   * Usage Mask*, in that order, before the `attributes`.
+   * Usage Mask*, in that order, before the `attributes`. `active: true` is Rust's
+   * `.active()`.
    */
   register(
     object: Item, options?: RegisterOptions & Sent<M>,

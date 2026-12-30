@@ -3,9 +3,8 @@
 Part of the [C++ guide](../cpp.md). See also [the shortcuts, language by
 language](../shortcuts.md).
 
-The 22 operations used most often have fluent builder methods directly on
-`kmipkit::Client` and `kmipkit::AsyncPool`: 24 shortcuts, since *Create* has
-three. Each builder fills the underlying
+The operations used most often have fluent builder methods directly on
+`kmipkit::Client` and `kmipkit::AsyncPool`. Each builder fills the underlying
 request struct, lets you refine fields with chained methods, and sends the
 request with `.send()` (returning `Response` on `Client` or
 `std::future<Response>` on `AsyncPool`). Before sending, inspect or check any
@@ -33,7 +32,7 @@ gcm.random_iv = true; // the server makes the IV
 auto enc = client.encrypt(key, data).cryptographic_parameters(gcm).send();
 ```
 
-## The 24 shortcuts
+## The shortcuts
 
 | Shortcut | Operation | Example |
 |---|---|---|
@@ -41,6 +40,11 @@ auto enc = client.encrypt(key, data).cryptographic_parameters(gcm).send();
 | `create_symmetric_key(alg, bits)` | Create | `client.create_symmetric_key(spec::CryptographicAlgorithm::AES, 256).send()` |
 | `create_aes_key(bits)` | Create | `client.create_aes_key(256).name("k").send()` |
 | `create_key_pair(alg, bits)` | Create Key Pair | `client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048).send()` |
+| `create_aes_key_for(length, purpose)` | Create | `client.create_aes_key_for(length, purpose).send()` |
+| `create_hmac_key(hashing_algorithm, length)` | Create | `client.create_hmac_key(hashing_algorithm, length).send()` |
+| `create_rsa_key_pair(length, purpose)` | Create Key Pair | `client.create_rsa_key_pair(length, purpose).send()` |
+| `create_ec_key_pair(curve, purpose)` | Create Key Pair | `client.create_ec_key_pair(curve, purpose).send()` |
+| `create_key_pair_of(algorithm)` | Create Key Pair | `client.create_key_pair_of(algorithm).send()` |
 | `register_object(object)` | Register | `client.register_object(std::move(obj)).name("imported").send()` |
 | `locate()` | Locate | `client.locate().name("billing").maximum_items(10).send()` |
 | `get(id)` | Get | `client.get(key).send()` |
@@ -73,9 +77,9 @@ Each builder has methods for the fields of its own request:
 
 | Builder of | Its methods |
 |---|---|
-| *Create* | `name`, `usage`, `object_group`, `attribute(item)`, `attributes(list)`, `protection_storage_masks` |
-| *Create Key Pair* | `name(private, public)`, `curve`, `usage(private, public)`, `common_attribute(item)` (or `attribute`), `private_attribute(item)`, `public_attribute(item)` |
-| *Register* | `object_type`, `name`, `usage`, `attribute(item)`, `attributes(list)` |
+| *Create* | `active`, `name`, `usage`, `object_group`, `attribute(item)`, `attributes(list)`, `protection_storage_masks` |
+| *Create Key Pair* | `active`, `name(private, public)`, `curve`, `usage(private, public)`, `common_attribute(item)` (or `attribute`), `private_attribute(item)`, `public_attribute(item)` |
+| *Register* | `active`, `object_type`, `name`, `usage`, `attribute(item)`, `attributes(list)` |
 | *Locate* | `name`, `object_type`, `state`, `cryptographic_algorithm`, `object_group`, `attribute(item)`, `maximum_items`, `offset_items`, `storage_status_mask` |
 | *Get* | `key_format_type`, `key_wrap_type`, `key_compression_type`, `key_wrapping_specification` |
 | *Get Attributes* | `attribute(tag)`, `attribute({vendor, name})`, `attribute(reference)`: the attributes asked for; none asks for all |

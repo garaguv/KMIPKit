@@ -35,6 +35,10 @@ auto res = client.create_aes_key(256)
 std::cout << "Created key: " << res.unique_identifier.text << '\n';
 ```
 
+`create_aes_key_for` and others like it say the usage by what the key is for,
+and `.active()` makes it *Active* in the same request: [keys made for one
+thing](../keys.md#keys-made-for-one-thing).
+
 ## Advanced example
 
 Create an AES-256 key via `CreateRequest` with explicit protection storage masks and non-extractable flag:

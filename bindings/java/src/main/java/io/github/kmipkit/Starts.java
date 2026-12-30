@@ -44,6 +44,70 @@ final class Starts {
             .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, length);
     }
 
+    /** A function of C that fills the lists of a new key: one, or the three of a pair. */
+    private interface Kind {
+        int fill(MemorySegment[] lists, MemorySegment error);
+    }
+
+    private static Attributes[] lists(int count, Kind kind) {
+        MemorySegment[] lists = new MemorySegment[count];
+        try (Marshal marshal = new Marshal()) {
+            for (int index = 0; index < count; index++) {
+                lists[index] = marshal.cAttributes(new Attributes());
+            }
+            MemorySegment error = marshal.pointer();
+            KmipException.check(kind.fill(lists, error), error);
+            Attributes[] made = new Attributes[count];
+            for (int index = 0; index < count; index++) {
+                made[index] = Attributes.copied(lists[index]);
+            }
+            return made;
+        }
+    }
+
+    private static CreateRequest key(Kind kind) {
+        return create(ObjectType.SYMMETRIC_KEY).attributes(lists(1, kind)[0]);
+    }
+
+    private static CreateKeyPairRequest pair(Kind kind) {
+        Attributes[] made = lists(3, kind);
+        return new CreateKeyPairRequest()
+            .commonAttributes(made[0]).privateKeyAttributes(made[1]).publicKeyAttributes(made[2]);
+    }
+
+    /** Rust's {@code create_aes_key_for(length, purpose)}. */
+    static CreateRequest createAesKeyFor(int length, KeyPurpose purpose) {
+        Objects.requireNonNull(purpose, "purpose");
+        return key((lists, error) -> Native.kmip_create_request_set_aes_key_for(
+            MemorySegment.NULL, lists[0], length, purpose.number(), error));
+    }
+
+    /** Rust's {@code create_hmac_key(hashing_algorithm, length)}. */
+    static CreateRequest createHmacKey(int hashingAlgorithm, int length) {
+        return key((lists, error) -> Native.kmip_create_request_set_hmac_key(
+            MemorySegment.NULL, lists[0], hashingAlgorithm, length, error));
+    }
+
+    /** Rust's {@code create_rsa_key_pair(length, purpose)}. */
+    static CreateKeyPairRequest createRsaKeyPair(int length, KeyPurpose purpose) {
+        Objects.requireNonNull(purpose, "purpose");
+        return pair((lists, error) -> Native.kmip_create_key_pair_request_set_rsa(
+            MemorySegment.NULL, lists[0], lists[1], lists[2], length, purpose.number(), error));
+    }
+
+    /** Rust's {@code create_ec_key_pair(curve, purpose)}. */
+    static CreateKeyPairRequest createEcKeyPair(int curve, KeyPurpose purpose) {
+        Objects.requireNonNull(purpose, "purpose");
+        return pair((lists, error) -> Native.kmip_create_key_pair_request_set_ec(
+            MemorySegment.NULL, lists[0], lists[1], lists[2], curve, purpose.number(), error));
+    }
+
+    /** Rust's {@code create_key_pair_of(algorithm)}. */
+    static CreateKeyPairRequest createKeyPairOf(int algorithm) {
+        return pair((lists, error) -> Native.kmip_create_key_pair_request_set_algorithm_of(
+            MemorySegment.NULL, lists[0], lists[1], lists[2], algorithm, error));
+    }
+
     /** Rust's {@code register(object)}: the object, and its type read from it. */
     static RegisterRequest register(Item object) {
         return new RegisterRequest().objectType(objectTypeOf(object)).object(object);

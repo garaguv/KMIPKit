@@ -1,7 +1,7 @@
 //! Calls that create, store, fetch and retire managed objects.
 
 use super::{Call, calls_on_one_object, calls_with_attributes, for_both_clients};
-use crate::client::Client;
+use crate::client::{Client, Error};
 use crate::protocol::attributes::{Attribute, Name, RevocationReason, WithAttributes};
 use crate::protocol::objects::ManagedObject;
 use crate::protocol::operations::{
@@ -9,14 +9,15 @@ use crate::protocol::operations::{
     CreateGroupRequest, CreateKeyPairRequest, CreateRequest, CreateSplitKeyRequest,
     CreateUserRequest, DeactivateRequest, DerivationParameters, DeriveKeyRequest, DestroyRequest,
     ExportRequest, GetRequest, GetUsageAllocationRequest, ImportRequest, JoinSplitKeyRequest,
-    KeyWrappingSpecification, LocateRequest, NotifyRequest, ObliterateRequest, ObtainLeaseRequest,
-    PutRequest, ReCertifyRequest, ReKeyKeyPairRequest, ReKeyRequest, ReProvisionRequest,
-    RecoverRequest, RegisterRequest, RevokeRequest, ValidateRequest,
+    KeyPurpose, KeyWrappingSpecification, LocateRequest, NotifyRequest, ObliterateRequest,
+    ObtainLeaseRequest, PutRequest, ReCertifyRequest, ReKeyKeyPairRequest, ReKeyRequest,
+    ReProvisionRequest, RecoverRequest, RegisterRequest, RevokeRequest, ValidateRequest,
 };
 use crate::protocol::{Enumerated, Identifier};
 use crate::spec::{
     CredentialType, CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod,
-    KeyCompressionType, KeyFormatType, KeyWrapType, ObjectType, PutFunction, SplitKeyMethod,
+    HashingAlgorithm, KeyCompressionType, KeyFormatType, KeyWrapType, ObjectType, PutFunction,
+    RecommendedCurve, SplitKeyMethod,
 };
 
 calls_on_one_object! {
@@ -71,6 +72,79 @@ for_both_clients! {
         Call::new(self, CreateKeyPairRequest::default())
             .attribute(Attribute::CryptographicAlgorithm(algorithm.into()))
             .attribute(Attribute::CryptographicLength(length))
+    }
+
+    /// *Create*: generates an AES key of 128, 192 or 256 bits that can only do
+    /// what `purpose` needs, to encrypt or to wrap
+    /// ([`CreateRequest::aes_key_for`]). What is not so is
+    /// [`Error::InvalidRequest`], as in the four that follow.
+    ///
+    /// ```no_run
+    /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
+    /// use kmipkit::protocol::operations::KeyPurpose;
+    ///
+    /// let key = client
+    ///     .create_aes_key_for(256, KeyPurpose::Encrypt)?
+    ///     .name("payments")
+    ///     .active()
+    ///     .send()?;
+    /// # let _ = key;
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn create_aes_key_for(
+        &mut self,
+        length: i32,
+        purpose: KeyPurpose,
+    ) -> Result<Call<'_, CreateRequest, Self>, Error> {
+        let request = CreateRequest::aes_key_for(length, purpose);
+        Ok(Call::new(self, request.map_err(Error::InvalidRequest)?))
+    }
+
+    /// *Create*: generates a key of `length` bits, 112 or more, to make and
+    /// verify HMAC codes with a hash ([`CreateRequest::hmac_key`]).
+    pub fn create_hmac_key(
+        &mut self,
+        hashing_algorithm: HashingAlgorithm,
+        length: i32,
+    ) -> Result<Call<'_, CreateRequest, Self>, Error> {
+        let request = CreateRequest::hmac_key(hashing_algorithm, length);
+        Ok(Call::new(self, request.map_err(Error::InvalidRequest)?))
+    }
+
+    /// *Create Key Pair*: generates an RSA pair of 2048 bits or more, each of
+    /// whose keys can only do its part of `purpose`: to sign, to encrypt or to
+    /// wrap ([`CreateKeyPairRequest::rsa`]).
+    pub fn create_rsa_key_pair(
+        &mut self,
+        length: i32,
+        purpose: KeyPurpose,
+    ) -> Result<Call<'_, CreateKeyPairRequest, Self>, Error> {
+        let request = CreateKeyPairRequest::rsa(length, purpose);
+        Ok(Call::new(self, request.map_err(Error::InvalidRequest)?))
+    }
+
+    /// *Create Key Pair*: generates a pair of an elliptic curve, to sign or to
+    /// agree on a secret, with the length of the curve
+    /// ([`CreateKeyPairRequest::ec`]).
+    pub fn create_ec_key_pair(
+        &mut self,
+        curve: RecommendedCurve,
+        purpose: KeyPurpose,
+    ) -> Result<Call<'_, CreateKeyPairRequest, Self>, Error> {
+        let request = CreateKeyPairRequest::ec(curve, purpose);
+        Ok(Call::new(self, request.map_err(Error::InvalidRequest)?))
+    }
+
+    /// *Create Key Pair*: generates a pair of an algorithm whose name says all:
+    /// Ed25519, Ed448, X25519, X448, ML-DSA, SLH-DSA, ML-KEM and the hybrids of
+    /// ML-KEM ([`CreateKeyPairRequest::of`]).
+    pub fn create_key_pair_of(
+        &mut self,
+        algorithm: CryptographicAlgorithm,
+    ) -> Result<Call<'_, CreateKeyPairRequest, Self>, Error> {
+        let request = CreateKeyPairRequest::of(algorithm);
+        Ok(Call::new(self, request.map_err(Error::InvalidRequest)?))
     }
 
     /// *Register*: stores on the server an object the client has.
@@ -369,8 +443,31 @@ for_both_clients! {
     }
 }
 
-calls_with_attributes!(required:
-    CreateRequest, RegisterRequest, ImportRequest, LocateRequest, DeriveKeyRequest,
+/// Adds what a program says of a new object. An object has one *Cryptographic
+/// Usage Mask* and one *Activation Date*: the last one said takes the place of
+/// the one there is, as after `create_aes_key_for` or `active`.
+fn say(attributes: &mut Vec<Attribute>, attribute: Attribute) {
+    let only_one = matches!(
+        attribute,
+        Attribute::CryptographicUsageMask(_) | Attribute::ActivationDate(_)
+    );
+    let there = attributes
+        .iter_mut()
+        .find(|own| only_one && own.tag() == attribute.tag());
+    match there {
+        Some(own) => *own = attribute,
+        None => attributes.push(attribute),
+    }
+}
+
+/// Adds what an object that is looked for has: two dates are a range.
+fn look_for(attributes: &mut Vec<Attribute>, attribute: Attribute) {
+    attributes.push(attribute);
+}
+
+calls_with_attributes!(required look_for: LocateRequest);
+calls_with_attributes!(required say:
+    CreateRequest, RegisterRequest, ImportRequest, DeriveKeyRequest,
     CreateSplitKeyRequest, CreateUserRequest, CreateGroupRequest, CreateCredentialRequest
 );
 calls_with_attributes!(optional:
@@ -394,6 +491,33 @@ macro_rules! calls_with_usage {
 
 calls_with_usage!(CreateRequest, RegisterRequest, DeriveKeyRequest);
 
+/// Declares `active` for the calls that make an object to use at once.
+macro_rules! calls_that_can_activate {
+    ($($request:ident),*) => {
+        $(
+            impl<C> Call<'_, $request, C> {
+                /// Makes the new object *Active*, ready to use, in this one
+                /// request, without an *Activate*: its *Activation Date* is one
+                /// that has passed ([`Attribute::already_active`]). Of a pair,
+                /// both keys.
+                ///
+                /// The answer does not have the state. If a server does not take
+                /// the date as one that has passed, the object is there and is
+                /// *Pre-Active*: its attribute *State* says so, and
+                /// [`Client::activate`] activates it.
+                /// A server may refuse the date instead, as PyKMIP 0.11.0 does
+                /// (Invalid Field): nothing is made then, and the program asks
+                /// again without it and sends an Activate.
+                pub fn active(self) -> Self {
+                    self.attribute(Attribute::already_active())
+                }
+            }
+        )*
+    };
+}
+
+calls_that_can_activate!(CreateRequest, CreateKeyPairRequest, RegisterRequest);
+
 /// A method for each attribute, for both keys: see `calls_with_attributes`.
 impl<C> WithAttributes for Call<'_, CreateKeyPairRequest, C> {
     fn attribute(self, attribute: impl Into<Attribute>) -> Self {
@@ -405,21 +529,21 @@ impl<C> Call<'_, CreateKeyPairRequest, C> {
     /// Adds an attribute for both keys.
     pub fn attribute(mut self, attribute: impl Into<Attribute>) -> Self {
         let attributes = &mut self.request.common_attributes;
-        attributes.get_or_insert_default().push(attribute.into());
+        say(attributes.get_or_insert_default(), attribute.into());
         self
     }
 
     /// Adds an attribute for the private key.
     pub fn private_key_attribute(mut self, attribute: impl Into<Attribute>) -> Self {
         let attributes = &mut self.request.private_key_attributes;
-        attributes.get_or_insert_default().push(attribute.into());
+        say(attributes.get_or_insert_default(), attribute.into());
         self
     }
 
     /// Adds an attribute for the public key.
     pub fn public_key_attribute(mut self, attribute: impl Into<Attribute>) -> Self {
         let attributes = &mut self.request.public_key_attributes;
-        attributes.get_or_insert_default().push(attribute.into());
+        say(attributes.get_or_insert_default(), attribute.into());
         self
     }
 

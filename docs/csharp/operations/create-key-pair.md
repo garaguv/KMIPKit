@@ -34,6 +34,10 @@ Console.WriteLine($"private key {pair.PrivateKeyUniqueIdentifier!.Text}");
 Console.WriteLine($"public key  {pair.PublicKeyUniqueIdentifier!.Text}");
 ```
 
+`CreateEcKeyPair` and others like it say the usage by what the key is for, and
+`.WithActive()` makes it *Active* in the same request: [keys made for one
+thing](../keys.md#keys-made-for-one-thing).
+
 ## Advanced example
 
 An elliptic curve pair, which makes shorter signatures than RSA. The curve

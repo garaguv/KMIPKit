@@ -22,8 +22,8 @@ written in C, Java, C#, C++, Python, Go and Node.js, in
 [shortcuts.md](../shortcuts.md).
 
 The Rust client has a call for each of the 64 operations a client sends.
-The bindings have the 24 starts below, the ones programs write most
-(marked "all"), with their refinements. Java, C#, C++ and Go have the other calls
+The bindings have the starts below marked "all", the ones programs write most,
+with their refinements. Java, C#, C++ and Go have the other calls
 too, from 1.6.0 on, with the same arguments; in Python and Node.js the method of
 each operation takes every field. Every call,
 with the arguments it always needs, is in [operations](operations.md), and
@@ -37,6 +37,11 @@ in the rustdoc of `kmipkit::Client`.
 | `create_symmetric_key(algorithm, length)` | *Create*: see [what it fills](../shortcuts.md#what-the-shortcuts-fill) | all |
 | `create_aes_key(length)` | *Create*: see [what it fills](../shortcuts.md#what-the-shortcuts-fill) | all |
 | `create_key_pair(algorithm, length)` | *Create Key Pair*: see [what it fills](../shortcuts.md#what-the-shortcuts-fill) | all |
+| `create_aes_key_for(length, purpose)` | *Create*: see [keys made for one thing](keys.md#keys-made-for-one-thing) | all |
+| `create_hmac_key(hashing_algorithm, length)` | *Create*: see [keys made for one thing](keys.md#keys-made-for-one-thing) | all |
+| `create_rsa_key_pair(length, purpose)` | *Create Key Pair*: see [keys made for one thing](keys.md#keys-made-for-one-thing) | all |
+| `create_ec_key_pair(curve, purpose)` | *Create Key Pair*: see [keys made for one thing](keys.md#keys-made-for-one-thing) | all |
+| `create_key_pair_of(algorithm)` | *Create Key Pair*: see [keys made for one thing](keys.md#keys-made-for-one-thing) | all |
 | `register(object)` | *Register* of the object, its type read from it | all |
 | `locate()` | *Locate*, with no condition yet | all |
 | `get(id)` | *Get* | all |
@@ -72,6 +77,7 @@ in the rustdoc of `kmipkit::Client`.
 | `.vendor_attribute(name, value)` | the same | a [vendor attribute](vendors.md), by its name | all |
 | `.usage(mask)` | `create`, `create_symmetric_key`, `create_aes_key`, `register` | *Cryptographic Usage Mask* | all |
 | `.usage(private, public)` | `create_key_pair` | a usage mask for each key | all |
+| `.active()` | *Create*, *Create Key Pair*, *Register* | an *Activation Date* that has passed: the object is *Active* at once | all |
 | `.private_key_attribute(a)`, `.public_key_attribute(a)` | `create_key_pair` | an attribute for one key | all |
 | `.maximum_items(n)`, `.offset_items(n)` | `locate` | *Maximum Items*, *Offset Items* | all |
 | `.key_format(format)`, `.key_wrap_type(type)`, `.key_compression(type)`, `.wrapped_with(specification)` | `get` | *Key Format Type*, *Key Wrap Type*, *Key Compression Type*, *Key Wrapping Specification* | all |

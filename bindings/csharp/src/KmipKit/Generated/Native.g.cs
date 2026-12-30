@@ -471,6 +471,10 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_attributes_add_active(nint attributes);
+
+    [LibraryImport(LibraryName)]
+    [return: MarshalAs(UnmanagedType.U1)]
     internal static partial bool kmip_attributes_add_long_integer(nint attributes, uint tag, long value);
 
     [LibraryImport(LibraryName)]
@@ -1055,6 +1059,21 @@ internal static unsafe partial class Native
     internal static partial uint kmip_create_key_pair_request_set_algorithm(nint request, nint commonAttributes, uint algorithm, int length, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_create_request_set_aes_key_for(nint request, nint attributes, int length, uint purpose, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_create_request_set_hmac_key(nint request, nint attributes, uint hashingAlgorithm, int length, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_create_key_pair_request_set_rsa(nint request, nint commonAttributes, nint privateKeyAttributes, nint publicKeyAttributes, int length, uint purpose, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_create_key_pair_request_set_ec(nint request, nint commonAttributes, nint privateKeyAttributes, nint publicKeyAttributes, uint curve, uint purpose, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_create_key_pair_request_set_algorithm_of(nint request, nint commonAttributes, nint privateKeyAttributes, nint publicKeyAttributes, uint algorithm, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_register_request_set_object(nint request, nint attributes, nint @object, nint error);
 
     [LibraryImport(LibraryName)]
@@ -1536,6 +1555,7 @@ internal static unsafe partial class Native
         "kmip_attributes_add_integer",
         "kmip_attributes_add_mask",
         "kmip_attributes_add_usage",
+        "kmip_attributes_add_active",
         "kmip_attributes_add_long_integer",
         "kmip_attributes_add_enumeration",
         "kmip_attributes_add_boolean",
@@ -1725,6 +1745,11 @@ internal static unsafe partial class Native
         "kmip_create_request_set_symmetric_key",
         "kmip_create_request_set_aes_key",
         "kmip_create_key_pair_request_set_algorithm",
+        "kmip_create_request_set_aes_key_for",
+        "kmip_create_request_set_hmac_key",
+        "kmip_create_key_pair_request_set_rsa",
+        "kmip_create_key_pair_request_set_ec",
+        "kmip_create_key_pair_request_set_algorithm_of",
         "kmip_register_request_set_object",
         "kmip_retire",
         "kmip_profile_detect",

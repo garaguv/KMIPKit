@@ -25,7 +25,7 @@
 //	defer client.Close()
 //	got, err := client.Get(ctx, &kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(id)})
 //
-// The 24 requests programs write most also have the shortcuts of the Rust
+// The requests programs write most also have the shortcuts of the Rust
 // client, with its names and defaults: a constructor of the request,
 // refined with options ([NewGetRequest], [NewEncryptRequest] with [WithIV];
 // Rust's client.get(id) and client.encrypt(id, data).iv(iv)), and the

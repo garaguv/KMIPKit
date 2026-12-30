@@ -43,6 +43,10 @@ number KMIP_JSON_DATE_TIMES_HEXADECIMAL 2
 number KMIP_JSON_DATE_TIMES_TEXT 1
 number KMIP_JSON_NUMBERS_HEXADECIMAL 2
 number KMIP_JSON_NUMBERS_NUMBER 1
+number KMIP_KEY_PURPOSE_ENCRYPT 1
+number KMIP_KEY_PURPOSE_KEY_AGREEMENT 4
+number KMIP_KEY_PURPOSE_SIGN 3
+number KMIP_KEY_PURPOSE_WRAP 2
 number KMIP_LOADED_PROFILE 1
 number KMIP_LOADED_VENDOR 2
 number KMIP_LOG_DEBUG 4
@@ -370,6 +374,7 @@ struct-sized kmip_asynchronous_request
     int64_t submission_date
     uint32_t processing_stage
 opaque kmip_attributes
+function kmip_attributes_add_active(kmip_attributes *) -> bool
 function kmip_attributes_add_boolean(kmip_attributes *, uint32_t, bool) -> bool
 function kmip_attributes_add_bytes(kmip_attributes *, uint32_t, const uint8_t *, size_t) -> bool
 function kmip_attributes_add_date_time(kmip_attributes *, uint32_t, int64_t) -> bool
@@ -631,6 +636,9 @@ struct-sized kmip_create_key_pair_request
     kmip_u32_list public_protection_storage_masks
     kmip_bytes seed
 function kmip_create_key_pair_request_set_algorithm(kmip_create_key_pair_request *, kmip_attributes *, uint32_t, int32_t, kmip_error **) -> kmip_status
+function kmip_create_key_pair_request_set_algorithm_of(kmip_create_key_pair_request *, kmip_attributes *, kmip_attributes *, kmip_attributes *, uint32_t, kmip_error **) -> kmip_status
+function kmip_create_key_pair_request_set_ec(kmip_create_key_pair_request *, kmip_attributes *, kmip_attributes *, kmip_attributes *, uint32_t, uint32_t, kmip_error **) -> kmip_status
+function kmip_create_key_pair_request_set_rsa(kmip_create_key_pair_request *, kmip_attributes *, kmip_attributes *, kmip_attributes *, int32_t, uint32_t, kmip_error **) -> kmip_status
 struct-sized kmip_create_key_pair_response
     size_t size
     kmip_owner * owner
@@ -648,6 +656,8 @@ struct-sized kmip_create_request
     const kmip_attributes * attributes
     kmip_u32_list protection_storage_masks
 function kmip_create_request_set_aes_key(kmip_create_request *, kmip_attributes *, int32_t, kmip_error **) -> kmip_status
+function kmip_create_request_set_aes_key_for(kmip_create_request *, kmip_attributes *, int32_t, uint32_t, kmip_error **) -> kmip_status
+function kmip_create_request_set_hmac_key(kmip_create_request *, kmip_attributes *, uint32_t, int32_t, kmip_error **) -> kmip_status
 function kmip_create_request_set_symmetric_key(kmip_create_request *, kmip_attributes *, uint32_t, int32_t, kmip_error **) -> kmip_status
 struct-sized kmip_create_response
     size_t size

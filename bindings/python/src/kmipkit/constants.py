@@ -57,6 +57,7 @@ __all__ = [
     "KemAlgorithm",
     "KeyCompressionType",
     "KeyFormatType",
+    "KeyPurpose",
     "KeyRoleType",
     "KeyValueLocationType",
     "KeyWrapType",
@@ -485,6 +486,22 @@ class TimeStamp(IntEnum):
     NOW = 0x2
     #: The *Time Stamp* is `time_stamp_at`.
     AT = 0x3
+
+class KeyPurpose(IntEnum):
+    """What a new key is for, which decides its *Cryptographic Usage Mask*: what that
+    needs, and nothing else."""
+
+    #: To encrypt and decrypt data. Of a pair, the public key encrypts and the
+    #: private one decrypts.
+    ENCRYPT = 0x1
+    #: To wrap and unwrap other keys. Of a pair, the public key wraps and the
+    #: private one unwraps.
+    WRAP = 0x2
+    #: To sign, with the private key, and to verify, with the public one.
+    SIGN = 0x3
+    #: To agree on a secret with the key of another: *Key Agreement*, and *Derive
+    #: Key*, the operation of KMIP that does it.
+    KEY_AGREEMENT = 0x4
 
 class Cloud(IntEnum):
     """The cloud a key is wrapped for (kmipkit.byok). From 1.3.0 on."""

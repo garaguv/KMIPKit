@@ -144,6 +144,63 @@ Non-key secrets (passwords, seeds) are stored as *Secret Data* with
 [*Register*](#importing-and-exporting-keys). Split keys use
 `client.CreateSplitKey` and `client.JoinSplitKey`.
 
+## Keys made for one thing
+
+One call makes a key, or a pair, of one kind, with the usage that its purpose
+needs and nothing else: a key that encrypts does not wrap, and the public key
+of a pair that signs only verifies. The purpose is `KeyPurpose.Encrypt`,
+`KeyPurpose.Wrap`, `KeyPurpose.Sign` or `KeyPurpose.KeyAgreement`.
+
+```csharp
+CreateResponse made = client.CreateAesKeyFor(256, KeyPurpose.Encrypt)
+    .WithName("payments")
+    .WithActive()
+    .Send();
+CreateKeyPairResponse signer = client.CreateEcKeyPair(RecommendedCurve.P256, KeyPurpose.Sign)
+    .WithName("signer", "signer-public")
+    .WithActive()
+    .Send();
+// KMIP 3.0.
+CreateKeyPairResponse ofTomorrow = client.CreateKeyPairOf(CryptographicAlgorithm.MlDsa65).WithActive().Send();
+```
+
+| | |
+|---|---|
+| `CreateAesKeyFor(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
+| `CreateHmacKey(hashingAlgorithm, length)` | A key of 112 bits or more, to make and verify HMAC codes |
+| `CreateRsaKeyPair(length, purpose)` | An RSA pair of 2048 bits or more, to sign, to encrypt or to wrap |
+| `CreateEcKeyPair(curve, purpose)` | A pair of a curve of 224 bits or more, with its length, to sign or to agree on a secret |
+| `CreateKeyPairOf(algorithm)` | A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one |
+
+X25519, X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids need KMIP 3.0. In 2.0
+and 2.1 a pair of Curve25519 is a `CreateKeyPair` of *ECDH* and 256 bits, with
+the *Recommended Curve* CURVE25519 in the *Cryptographic Domain Parameters*.
+
+`.WithUsage` and an *Activation Date* said after replace what is there.
+
+What is not of the table is a `KmipException` of the kind `InvalidRequest`, and
+nothing is sent: an RSA pair of 1024 bits, an AES key to sign, a curve whose
+name does not say its length. `CreateSymmetricKey` and `CreateKeyPair` make any
+other key, with the usage that the program says.
+
+`.WithActive()` makes the new object *Active*, ready to use, in the same
+request, so that no program finds it half made; it is of *Create*, *Create Key
+Pair* and *Register*. It is an *Activation Date* that has passed, one hour ago
+(KMIP 2.1 §4.57). **The answer does not have the state.** If a server does not
+take the date as one that has passed, because its clock is more than an hour
+behind for example, the object is there and is *Pre-Active*, and using it
+fails with *Wrong Key Lifecycle State*.
+`client.GetAttributes(id).WithAttribute(Tag.State)` says its state, and
+`client.Activate(id)` activates it. In the request form,
+`Attributes.AddActive()` adds it. A server may refuse the date instead, with
+*Invalid Field*, as PyKMIP 0.11.0 does: nothing is made then, and the program
+asks again without `.WithActive()` and sends an *Activate*.
+
+- **X25519, X448 and the curves for a secret** have *Key Agreement* and *Derive
+  Key*, the operation of KMIP that agrees on it.
+- **ML-KEM and its hybrids** have *Key Agreement* in both keys: KMIP has no
+  usage for encapsulating. They go without a length, as ML-DSA and SLH-DSA do.
+
 ## Attributes
 
 Building and reading `Attributes` and `Item` is covered in

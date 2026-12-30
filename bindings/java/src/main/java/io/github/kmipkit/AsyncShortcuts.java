@@ -106,6 +106,81 @@ public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits A
     }
 
     /**
+     * An AES key of 128, 192 or 256 bits that can only do what the purpose needs: to
+     * encrypt and decrypt, or to wrap and unwrap other keys. Another purpose or length
+     * is refused.
+     * Rust: {@code client.create_aes_key_for(length, purpose)}.
+     *
+     * @param length the length in bits
+     * @param purpose what it is for
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#INVALID_REQUEST}) if it is refused; nothing is sent
+     */
+    default CreateCall<CompletableFuture<CreateResponse>> createAesKeyFor(int length, KeyPurpose purpose) {
+        return new CreateCall<>(Starts.createAesKeyFor(length, purpose), via());
+    }
+
+    /**
+     * A key of 112 bits or more, in whole bytes, to make and verify HMAC codes with a
+     * hash. Another length, or a hash that KMIP has no HMAC for, is refused.
+     * Rust: {@code client.create_hmac_key(hashing_algorithm, length)}.
+     *
+     * @param hashingAlgorithm a value of {@link io.github.kmipkit.spec.HashingAlgorithm}
+     * @param length the length in bits
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#INVALID_REQUEST}) if it is refused; nothing is sent
+     */
+    default CreateCall<CompletableFuture<CreateResponse>> createHmacKey(int hashingAlgorithm, int length) {
+        return new CreateCall<>(Starts.createHmacKey(hashingAlgorithm, length), via());
+    }
+
+    /**
+     * An RSA pair of 2048 to 16384 bits, in whole bytes, each of whose keys can only do
+     * its part of the purpose: to sign, to encrypt or to wrap. Another purpose or
+     * length is refused.
+     * Rust: {@code client.create_rsa_key_pair(length, purpose)}.
+     *
+     * @param length the length in bits
+     * @param purpose what it is for
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#INVALID_REQUEST}) if it is refused; nothing is sent
+     */
+    default CreateKeyPairCall<CompletableFuture<CreateKeyPairResponse>> createRsaKeyPair(int length, KeyPurpose purpose) {
+        return new CreateKeyPairCall<>(Starts.createRsaKeyPair(length, purpose), via());
+    }
+
+    /**
+     * A pair of an elliptic curve of 224 bits or more, with its length, to sign or to
+     * agree on a secret. Another purpose, or a curve whose name does not say its
+     * length, is refused.
+     * KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256
+     * bits, with the curve.
+     * Rust: {@code client.create_ec_key_pair(curve, purpose)}.
+     *
+     * @param curve a value of {@link io.github.kmipkit.spec.RecommendedCurve}
+     * @param purpose what it is for
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#INVALID_REQUEST}) if it is refused; nothing is sent
+     */
+    default CreateKeyPairCall<CompletableFuture<CreateKeyPairResponse>> createEcKeyPair(int curve, KeyPurpose purpose) {
+        return new CreateKeyPairCall<>(Starts.createEcKeyPair(curve, purpose), via());
+    }
+
+    /**
+     * A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA,
+     * to sign; X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to
+     * encapsulate one. Any other is refused.
+     * Rust: {@code client.create_key_pair_of(algorithm)}.
+     *
+     * @param algorithm a value of {@link io.github.kmipkit.spec.CryptographicAlgorithm}
+     * @return the shortcut, to refine and {@code send()}
+     * @throws KmipException ({@link ErrorKind#INVALID_REQUEST}) if it is refused; nothing is sent
+     */
+    default CreateKeyPairCall<CompletableFuture<CreateKeyPairResponse>> createKeyPairOf(int algorithm) {
+        return new CreateKeyPairCall<>(Starts.createKeyPairOf(algorithm), via());
+    }
+
+    /**
      * <em>Register</em> of an object the program has, with its <em>Object Type</em>
      * read from the object (a <em>Symmetric Key</em> is of type Symmetric Key).
      * Rust: {@code client.register(object)}.

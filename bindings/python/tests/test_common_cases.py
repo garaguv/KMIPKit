@@ -47,6 +47,7 @@ from kmipkit import (
     Refused,
     Retry,
     SecretData,
+    SymmetricKey,
     TlsDetails,
     byok,
     parameters,
@@ -62,6 +63,7 @@ from kmipkit.constants import (
     CertificateType,
     Cloud,
     CryptographicAlgorithm,
+    CryptographicUsageMask,
     DerivationMethod,
     Encoding,
     EndpointRole,
@@ -72,6 +74,7 @@ from kmipkit.constants import (
     JsonDateTimes,
     JsonNumbers,
     KeyFormatType,
+    KeyPurpose,
     LinkType,
     MaskNames,
     ObjectType,
@@ -762,6 +765,71 @@ def test_common_parameters_in_a_request() -> None:
                 item = item.child(tag)
             assert item is not None
             assert item.encode() == unhex(expected)
+
+
+def _make_the_key(client: Client, kind: str, args: list[str]) -> None:
+    given = [0 if text == "-" else int(text) for text in args]
+    if kind == "register":
+        block = KeyBlock(KeyFormatType.RAW, bytes(16), CryptographicAlgorithm.AES, 128)
+        client.register(SymmetricKey(block).to_item(), active=True)
+    elif kind == "aes_key_for":
+        client.create_aes_key_for(*given, active=True)
+    elif kind == "hmac_key":
+        client.create_hmac_key(*given, active=True)
+    elif kind == "rsa":
+        client.create_rsa_key_pair(*given, active=True)
+    elif kind == "ec":
+        client.create_ec_key_pair(*given, active=True)
+    else:
+        client.create_key_pair_of(*given, active=True)
+
+
+def test_common_keys_made_for_one_thing() -> None:
+    for version, kind, *args, expected in rows("keys_made_for_one_thing"):
+        client, sent = in_memory(Version[f"V{version.replace('.', '_')}"])
+        with client, pytest.raises(kmipkit.KmipError) as failed:
+            _make_the_key(client, kind, args)
+        refused = expected == "refused"
+        assert isinstance(failed.value, kmipkit.InvalidRequest) == refused, (kind, args)
+        assert len(sent) == (0 if refused else 1), (kind, args)
+        for message in sent:
+            item = message.child(Tag.BATCH_ITEM)
+            payload = None if item is None else item.child(Tag.REQUEST_PAYLOAD)
+            assert payload is not None
+            # Its date, which has to be of one hour ago, is a 0 in the line.
+            before, date, after = payload.encode().hex().partition("4200010900000008")
+            assert 3600 <= time.time() - int(after[:16], 16) < 3660
+            assert before + date + "0" * 16 + after[16:] == expected, (kind, args)
+
+
+def test_common_usage_and_date_said_again() -> None:
+    client, sent = in_memory()
+    mask = CryptographicUsageMask
+    said = Attributes().add_usage(mask.ENCRYPT).add_date_time(Tag.ACTIVATION_DATE, 1000)
+    signs = Attributes().add_usage(mask.SIGN | mask.CERTIFICATE_SIGN)
+    dates = Attributes().add_date_time(Tag.ACTIVATION_DATE, 1000)
+    dates.add_date_time(Tag.ACTIVATION_DATE, 2000)
+    with client:
+        with pytest.raises(kmipkit.KmipError):
+            client.create_aes_key_for(256, KeyPurpose.ENCRYPT, active=True, attributes=said)
+        with pytest.raises(kmipkit.KmipError):
+            client.create_rsa_key_pair(3072, KeyPurpose.SIGN, private_key_attributes=signs)
+        with pytest.raises(kmipkit.KmipError):
+            client.locate(attributes=dates)
+
+    def values(at: int, attributes: int, tag: int) -> list[Any]:
+        item: Item | None = sent[at]
+        for inside in (Tag.BATCH_ITEM, Tag.REQUEST_PAYLOAD, attributes):
+            assert item is not None
+            item = item.child(inside)
+        assert item is not None
+        return [each.value for each in item.children(tag)]
+
+    assert values(0, Tag.ATTRIBUTES, Tag.CRYPTOGRAPHIC_USAGE_MASK) == [4]
+    assert values(0, Tag.ATTRIBUTES, Tag.ACTIVATION_DATE) == [1000]
+    assert values(1, Tag.PRIVATE_KEY_ATTRIBUTES, Tag.CRYPTOGRAPHIC_USAGE_MASK) == [4097]
+    assert values(1, Tag.PUBLIC_KEY_ATTRIBUTES, Tag.CRYPTOGRAPHIC_USAGE_MASK) == [2]
+    assert values(2, Tag.ATTRIBUTES, Tag.ACTIVATION_DATE) == [1000, 2000]
 
 
 # Functions of the program.
