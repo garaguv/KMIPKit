@@ -4690,10 +4690,8 @@ msgid "The server is a product the library has a profile for."
 msgstr "El servidor es un producto para el que la biblioteca tiene un perfil."
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is a number, as any Integer."
 msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is by default a number, as any Integer."
-msgstr "En JSON y XML, si los valores de enumeración se escriben por su nombre (`\"SymmetricKey\"`) o en hexadecimal (`\"0x00000002\"`). Las dos formas son de KMIP; las dos se leen siempre. Desde la 1.6.1, un valor que solo define una versión de KMIP posterior a la del mensaje va siempre en hexadecimal: no tiene nombre en esa versión. Lo mismo vale para los bits de una máscara, salvo que en JSON una máscara sin más bits que esos es un número, como cualquier Integer."
+msgstr "En JSON y XML, si los valores de enumeración se escriben por su nombre (`\"SymmetricKey\"`) o en hexadecimal (`\"0x00000002\"`). Las dos formas son de KMIP; las dos se leen siempre. Desde la 1.6.1, un valor que solo define una versión de KMIP posterior a la del mensaje va siempre en hexadecimal: no tiene nombre en esa versión. Lo mismo vale para los bits de una máscara, salvo que en JSON una máscara sin más bits que esos es por defecto un número, como cualquier Integer."
 
 #: docs/configuration.md
 msgid "A server does not read every name."
