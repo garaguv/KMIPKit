@@ -1212,7 +1212,9 @@ msgid "**A loaded profile belongs to the library** for as long as the program ru
 msgstr "**読み込んだプロファイルは**、プログラムが動作している限り **ライブラリのものになります**。`FindProfile`、`Profiles()`（組み込みのものの後）、`Options.Profile`、`DetectProfile`、ヒントは、組み込みのものと同じようにそれを知っていて、解放されることも変わることも決してありません。`BuiltIn()` は `false` です。読み込みは、どの goroutine からでも安全です。"
 
 #: docs/go/connecting.md
-msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one."
+#, fuzzy
+#| msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one."
+msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one, but for a built-in one that sets nothing (from 1.6.1 on)."
 msgstr "**同じプロファイルを 2 回読み込むと、最初のものが返され**、組み込みのプロファイルのファイルでは、組み込みのものが返されます。ライブラリにすでにある製品とバージョンのプロファイルは、まったく同じ内容でない限り拒否されます。読み込んだプロファイルが、既存のものに代わることは決してありません。"
 
 #: docs/go/connecting.md

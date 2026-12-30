@@ -1212,7 +1212,9 @@ msgid "**A loaded profile belongs to the library** for as long as the program ru
 msgstr "**불러온 프로필은** 프로그램이 실행되는 동안 **라이브러리의 것입니다.** `FindProfile`, `Profiles()`(내장된 것 다음), `Options.Profile`, `DetectProfile`, 힌트가 내장된 것처럼 이를 알며, 절대 해제되거나 바뀌지 않습니다. `BuiltIn()`은 `false`입니다. 어느 고루틴에서 불러와도 안전합니다."
 
 #: docs/go/connecting.md
-msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one."
+#, fuzzy
+#| msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one."
+msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one, but for a built-in one that sets nothing (from 1.6.1 on)."
 msgstr "**같은 프로필을 두 번 불러오면 첫 번째 것을 주며**, 내장된 프로필의 파일은 내장된 것을 줍니다. 라이브러리에 이미 있는 제품과 버전의 프로필은 정확히 같은 것을 말하지 않으면 거부합니다. 불러온 프로필이 다른 것을 대체하는 일은 절대 없습니다."
 
 #: docs/go/connecting.md

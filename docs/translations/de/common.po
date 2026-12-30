@@ -5558,7 +5558,9 @@ msgid "Load it, every version, without giving one: `Profile.find` names it after
 msgstr "Lädt es mit allen Versionen, ohne eines zurückzugeben: Danach liefert es `Profile.find`."
 
 #: docs/java/connecting.md
-msgid "**Loading the same profile twice gives the first**, an equal `Profile`. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one. At most 256 profile files are loaded in one program."
+#, fuzzy
+#| msgid "**Loading the same profile twice gives the first**, an equal `Profile`. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one. At most 256 profile files are loaded in one program."
+msgid "**Loading the same profile twice gives the first**, an equal `Profile`. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one, but for a built-in one that sets nothing (from 1.6.1 on). At most 256 profile files are loaded in one program."
 msgstr "**Dasselbe Profil zweimal zu laden ergibt das erste**, ein gleiches `Profile`. Ein Profil für ein Produkt und eine Version, die es in der Bibliothek schon gibt, wird abgelehnt, außer es sagt genau dasselbe: Ein geladenes Profil ersetzt nie eines. In einem Programm werden höchstens 256 Profildateien geladen."
 
 #: docs/java/connecting.md

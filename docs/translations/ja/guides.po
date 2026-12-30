@@ -2282,7 +2282,9 @@ msgid "**OpenSSL built into the library.** The tests of the library and of the b
 msgstr "**ライブラリに組み込んだ OpenSSL。** ライブラリとバインディングのテストは、システムの OpenSSL にリンクします。feature `vendored-openssl` を使った場合については、PKCS#11 モジュール、Terraform プロバイダー、Kubernetes 用のイメージをビルドし、テスト用のサーバーに対して試しています（上の表）。C ライブラリと、それを含むパッケージをこの feature でビルドするのは、リリースのワークフローだけです。このワークフローはどのサーバーにも接続せず、結果が読み込めることを確認します（[リリース](1)）。具体的には、各アーカイブを使ってビルドし実行する小さな C プログラム（Windows では、DLL を読み込んで ABI を問い合わせます）、インストールしてインポートする Linux x86-64 の wheel、空のプロジェクトでの jar、NuGet パッケージ、npm パッケージです。最後のものは、Linux（x86-64 と arm64、`KMIPKIT_OPENSSL=bundled` でも）、macOS arm64、Windows で、OpenSSL のバージョンを表示してポリシーを読み取るプログラムを使います。`kmipkit-probe` と `kmipkit` は、サーバーを必要としないことを実行します。"
 
 #: docs/platforms.md
-msgid "**Real KMIP servers, on each change.** The jobs run against the server of the tests. Of the [five servers tested](1), Eviden KMS (formerly Cosmian KMS) is tried every night, on Linux; the others, by hand."
+#, fuzzy
+#| msgid "**Real KMIP servers, on each change.** The jobs run against the server of the tests. Of the [five servers tested](1), Eviden KMS (formerly Cosmian KMS) is tried every night, on Linux; the others, by hand."
+msgid "**Real KMIP servers, on each change.** The jobs run against the server of the tests. Of the [five servers tested](1), Eviden KMS (formerly Cosmian KMS), in the eight languages, and the PQCToday KMIP server, in Rust, are tried every night, on Linux; the others, by hand."
 msgstr "**変更ごとの、実際の KMIP サーバーでのテスト。** ジョブは、テスト用のサーバーに対して実行されます。[テストした 5 台のサーバー](1)のうち、Eviden KMS（旧 Cosmian KMS）は毎晩 Linux で試しています。ほかは手動で試しています。"
 
 #: docs/platforms.md
@@ -4690,7 +4692,9 @@ msgid "The server is a product the library has a profile for."
 msgstr "サーバーが、ライブラリにプロファイルのある製品である。"
 
 #: docs/configuration.md
-msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask."
+#, fuzzy
+#| msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask."
+msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is a number, as any Integer."
 msgstr "JSON と XML で、列挙型の値を名前（`\"SymmetricKey\"`）で書くか、16 進数（`\"0x00000002\"`）で書くか。どちらも KMIP の書き方で、読み取りでは常に両方を受け付けます。1.6.1 以降、メッセージのバージョンより新しい KMIP のバージョンだけが定める値は、常に 16 進数で書きます。そのバージョンには名前がないためです。マスクのビットも同じです。"
 
 #: docs/configuration.md
@@ -6138,7 +6142,9 @@ msgid "A larger pool, a longer wait, or clients given back sooner."
 msgstr "プールを大きくする、待ち時間を長くする、またはクライアントを早く返却します。"
 
 #: docs/diagnostics.md
-msgid "The server is KMIP 1.x, or the client was limited to versions it lacks. From 1.6.1 on it is this error too when such a server refuses the question itself, with *Invalid Message* in its own version, which is then the one offered; before, it was `InvalidResponse`."
+#, fuzzy
+#| msgid "The server is KMIP 1.x, or the client was limited to versions it lacks. From 1.6.1 on it is this error too when such a server refuses the question itself, with *Invalid Message* in its own version, which is then the one offered; before, it was `InvalidResponse`."
+msgid "The server is KMIP 1.x, or the client was limited to versions it lacks. From 1.6.1 on it is this error too when such a server refuses the question itself, with *Invalid Message* or *Unsupported Protocol Version* in its own version, which is then the one offered; before, it was `InvalidResponse`."
 msgstr "サーバーが KMIP 1.x であるか、クライアントを、サーバーにないバージョンに制限しています。1.6.1 以降は、そのようなサーバーが、問い合わせ自体を、自身のバージョンで *Invalid Message* として拒否した場合も、このエラーになります。その場合、提供されたバージョンとして示されるのは、サーバー自身のバージョンです。以前は `InvalidResponse` でした。"
 
 #: docs/diagnostics.md
@@ -19174,7 +19180,9 @@ msgid "When connecting, the client asks the server which versions it speaks (*Di
 msgstr "接続するとき、クライアントは、対応しているバージョンをサーバーに問い合わせ（*Discover Versions*）、サーバーのリストのうち、クライアントも対応している最初のものを選びます。サーバーは優先順に列挙します。Eviden KMS（旧 Cosmian KMS）5.30.0 と Utimaco ESKM 8.54.9 は、最も新しいものを最初に挙げるので、両者が対応する最も新しいバージョンになります。"
 
 #: docs/versioning.md
-msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered; or the one in which it refused the question with *Invalid Message*, if that is a version that this library does not speak). Another refusal is the server's (`Error::Server`): it does not know the client, for one."
+#, fuzzy
+#| msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered; or the one in which it refused the question with *Invalid Message*, if that is a version that this library does not speak). Another refusal is the server's (`Error::Server`): it does not know the client, for one."
+msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered; or the one in which it refused the question with *Invalid Message* or *Unsupported Protocol Version*, if that is a version that this library does not speak). Another refusal is the server's (`Error::Server`): it does not know the client, for one."
 msgstr "サーバーにそのどれもなければ、接続は失敗します（`Error::NoCommonVersion`。サーバーが提供したバージョンを示します。サーバーが問い合わせを *Invalid Message* で拒否したバージョンに、このライブラリが対応していない場合は、そのバージョンを示します）。それ以外の拒否は、サーバーのエラー（`Error::Server`）です。たとえば、サーバーがクライアントを知らない場合です。"
 
 #: docs/versioning.md

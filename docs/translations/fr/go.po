@@ -1212,7 +1212,9 @@ msgid "**A loaded profile belongs to the library** for as long as the program ru
 msgstr "**Un profil chargé appartient à la bibliothèque** aussi longtemps que s'exécute le programme : `FindProfile`, `Profiles()` (après ceux qui sont intégrés), `Options.Profile`, `DetectProfile` et les indications le connaissent comme elles connaissent ceux qui sont intégrés, et il n'est jamais libéré ni changé. `BuiltIn()` est `false` pour lui. Charger est sûr depuis n'importe quelle goroutine."
 
 #: docs/go/connecting.md
-msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one."
+#, fuzzy
+#| msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one."
+msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one, but for a built-in one that sets nothing (from 1.6.1 on)."
 msgstr "**Charger deux fois le même profil donne le premier**, et le fichier d'un profil intégré donne celui qui est intégré. Un profil d'un produit et d'une version que la bibliothèque a déjà est refusé sauf s'il dit exactement la même chose : un profil chargé n'en remplace jamais un autre."
 
 #: docs/go/connecting.md

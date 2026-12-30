@@ -2282,7 +2282,9 @@ msgid "**OpenSSL built into the library.** The tests of the library and of the b
 msgstr "**OpenSSL compilado dentro de la biblioteca.** Las pruebas de la biblioteca y de los bindings enlazan con el OpenSSL del sistema. Con la feature `vendored-openssl` se compilan y se prueban contra el servidor de las pruebas el módulo PKCS#11, el proveedor de Terraform y la imagen para Kubernetes (la tabla de arriba). La biblioteca de C y los paquetes que la llevan solo los compila así el workflow de publicación, que no se conecta a ningún servidor: comprueba que el resultado se carga ([versiones](1)). Eso es un pequeño programa en C compilado con cada archivo y ejecutado (en Windows, la DLL cargada y preguntada por su ABI); la wheel de Linux x86-64 instalada e importada; los jars, los paquetes NuGet y los paquetes de npm en un proyecto vacío, en Linux (x86-64 y arm64, también con `KMIPKIT_OPENSSL=bundled`), macOS arm64 y Windows, con un programa que dice la versión de OpenSSL y lee una política; y `kmipkit-probe` y `kmipkit`, que hacen algo que no necesita servidor."
 
 #: docs/platforms.md
-msgid "**Real KMIP servers, on each change.** The jobs run against the server of the tests. Of the [five servers tested](1), Eviden KMS (formerly Cosmian KMS) is tried every night, on Linux; the others, by hand."
+#, fuzzy
+#| msgid "**Real KMIP servers, on each change.** The jobs run against the server of the tests. Of the [five servers tested](1), Eviden KMS (formerly Cosmian KMS) is tried every night, on Linux; the others, by hand."
+msgid "**Real KMIP servers, on each change.** The jobs run against the server of the tests. Of the [five servers tested](1), Eviden KMS (formerly Cosmian KMS), in the eight languages, and the PQCToday KMIP server, in Rust, are tried every night, on Linux; the others, by hand."
 msgstr "**Servidores KMIP reales, con cada cambio.** Los trabajos se ejecutan contra el servidor de las pruebas. De los [cinco servidores probados](1), Eviden KMS (antes Cosmian KMS) se prueba cada noche, en Linux; los demás, a mano."
 
 #: docs/platforms.md
@@ -4690,7 +4692,9 @@ msgid "The server is a product the library has a profile for."
 msgstr "El servidor es un producto para el que la biblioteca tiene un perfil."
 
 #: docs/configuration.md
-msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask."
+#, fuzzy
+#| msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask."
+msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is a number, as any Integer."
 msgstr "En JSON y XML, si los valores de enumeración se escriben por su nombre (`\"SymmetricKey\"`) o en hexadecimal (`\"0x00000002\"`). Las dos formas son de KMIP; las dos se leen siempre. Desde la 1.6.1, un valor que solo define una versión de KMIP posterior a la del mensaje va siempre en hexadecimal: no tiene nombre en esa versión. Lo mismo vale para los bits de una máscara."
 
 #: docs/configuration.md
@@ -6138,7 +6142,9 @@ msgid "A larger pool, a longer wait, or clients given back sooner."
 msgstr "Un pool más grande, una espera más larga, o devolver antes los clientes."
 
 #: docs/diagnostics.md
-msgid "The server is KMIP 1.x, or the client was limited to versions it lacks. From 1.6.1 on it is this error too when such a server refuses the question itself, with *Invalid Message* in its own version, which is then the one offered; before, it was `InvalidResponse`."
+#, fuzzy
+#| msgid "The server is KMIP 1.x, or the client was limited to versions it lacks. From 1.6.1 on it is this error too when such a server refuses the question itself, with *Invalid Message* in its own version, which is then the one offered; before, it was `InvalidResponse`."
+msgid "The server is KMIP 1.x, or the client was limited to versions it lacks. From 1.6.1 on it is this error too when such a server refuses the question itself, with *Invalid Message* or *Unsupported Protocol Version* in its own version, which is then the one offered; before, it was `InvalidResponse`."
 msgstr "El servidor es de KMIP 1.x, o el cliente se limitó a versiones que el servidor no tiene. Desde la 1.6.1 es también este error cuando un servidor así rechaza la propia pregunta, con *Invalid Message* en su propia versión, que es entonces la que se da como ofrecida; antes era `InvalidResponse`."
 
 #: docs/diagnostics.md
@@ -19174,7 +19180,9 @@ msgid "When connecting, the client asks the server which versions it speaks (*Di
 msgstr "Al conectar, el cliente pregunta al servidor qué versiones habla (*Discover Versions*) y toma la primera de la lista del servidor que también hable él. El servidor las lista en su orden de preferencia: Eviden KMS (antes Cosmian KMS) 5.30.0 y Utimaco ESKM 8.54.9 ponen primero la más nueva, así que con ellos esa es la más nueva que tienen los dos."
 
 #: docs/versioning.md
-msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered; or the one in which it refused the question with *Invalid Message*, if that is a version that this library does not speak). Another refusal is the server's (`Error::Server`): it does not know the client, for one."
+#, fuzzy
+#| msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered; or the one in which it refused the question with *Invalid Message*, if that is a version that this library does not speak). Another refusal is the server's (`Error::Server`): it does not know the client, for one."
+msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered; or the one in which it refused the question with *Invalid Message* or *Unsupported Protocol Version*, if that is a version that this library does not speak). Another refusal is the server's (`Error::Server`): it does not know the client, for one."
 msgstr "Si el servidor no tiene ninguna de ellas, conectar falla (`Error::NoCommonVersion`, con las versiones que ofreció el servidor; o con aquella en la que rechazó la pregunta con *Invalid Message*, si es una versión que esta biblioteca no habla). Cualquier otro rechazo es del servidor (`Error::Server`): por ejemplo, que no conoce al cliente."
 
 #: docs/versioning.md

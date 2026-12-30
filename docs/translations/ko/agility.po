@@ -5622,8 +5622,18 @@ msgid "An elliptic curve pair is *unknown*, unless the algorithm says the curve 
 msgstr "타원 곡선 키 쌍은 알고리즘이 곡선을 말하지 않으면(Ed25519는 말함) *unknown*입니다. 레시피는 곡선을 지정할 수 없습니다."
 
 #: docs/agility.md
-msgid "Of the servers verified, only Eviden KMS says what it is in a *Query*. Utimaco's ESKM and the PQCToday server do not, so what their *Query* does not settle is *unknown*."
+#, fuzzy
+#| msgid "Of the servers verified, only Eviden KMS says what it is in a *Query*. Utimaco's ESKM and the PQCToday server do not, so what their *Query* does not settle is *unknown*."
+msgid "Of the servers verified, only Eviden KMS is recognised by its *Query*. Utimaco's ESKM and the PQCToday server do not say what they are, and keytend-kmip-server and PyKMIP do not say their version, so their profiles do not identify them. What the *Query* does not settle is *unknown*."
 msgstr "검증한 서버 중 *Query*에서 자신이 무엇인지 말하는 것은 Eviden KMS뿐입니다. Utimaco의 ESKM과 PQCToday 서버는 말하지 않으므로, *Query*로 정해지지 않는 것은 *unknown*입니다."
+
+#: docs/agility.md
+msgid "A program that knows its server can say it, with a [profile](1) that it loads. The profile has the product as the page of the server names it, and the *Vendor Identification* that the server answers. For PyKMIP, from 1.6.1 on:"
+msgstr ""
+
+#: docs/agility.md
+msgid "The check then compares with what was measured. With keytend-kmip-server, the *Vendor Identification* is the name of the product, and the version `\"0.10.0\"`."
+msgstr ""
 
 #: docs/agility.md
 msgid "How, in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). A program that registers no KMS answers that it has none to check."

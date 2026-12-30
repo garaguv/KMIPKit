@@ -204,7 +204,9 @@ msgid "**Telemetry.** None. It connects only to the server it is given, and read
 msgstr "**テレメトリ。** ありません。指定されたサーバーにだけ接続し、指定されたファイルだけを読み書きします（[プライバシー](1)）。"
 
 #: docs/evaluating/README.md
-msgid "**Known to work with.** Three server products, with a report of each in this repository and every difference found; a program to produce the same report for yours ([interop](1))."
+#, fuzzy
+#| msgid "**Known to work with.** Three server products, with a report of each in this repository and every difference found; a program to produce the same report for yours ([interop](1))."
+msgid "**Known to work with.** Five servers, with a report of each in this repository and every difference found; a program to produce the same report for yours ([interop](1))."
 msgstr "**動作を確認した相手。** 3 つのサーバー製品です。それぞれのレポートと、見つかったすべての違いが、このリポジトリにあります。自分のサーバーについて同じレポートを作るプログラムもあります（[相互運用](1)）。"
 
 #: docs/evaluating/README.md

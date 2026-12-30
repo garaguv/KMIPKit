@@ -1212,7 +1212,9 @@ msgid "**A loaded profile belongs to the library** for as long as the program ru
 msgstr "**已加载的 profile 属于库**，在程序运行期间一直如此：`FindProfile`、`Profiles()`（在内置的之后）、`Options.Profile`、`DetectProfile` 和各提示像知道内置的 profile 一样知道它，它绝不会释放，也绝不会更改。它的 `BuiltIn()` 为 `false`。从任何 goroutine 加载都是安全的。"
 
 #: docs/go/connecting.md
-msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one."
+#, fuzzy
+#| msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one."
+msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one, but for a built-in one that sets nothing (from 1.6.1 on)."
 msgstr "**两次加载同一个 profile 会给出第一个**，内置 profile 的文件则给出内置的那个。如果 profile 的产品和版本是库已有的，则会遭到拒绝，除非内容完全相同：已加载的 profile 绝不会替换已有的 profile。"
 
 #: docs/go/connecting.md

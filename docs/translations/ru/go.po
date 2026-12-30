@@ -1212,7 +1212,9 @@ msgid "**A loaded profile belongs to the library** for as long as the program ru
 msgstr "**Загруженный профиль принадлежит библиотеке**, пока работает программа: `FindProfile`, `Profiles()` (после встроенных), `Options.Profile`, `DetectProfile` и подсказки знают его так же, как встроенные, и он никогда не освобождается и не меняется. `BuiltIn()` для него — `false`. Загружать можно безопасно из любой горутины."
 
 #: docs/go/connecting.md
-msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one."
+#, fuzzy
+#| msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one."
+msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one, but for a built-in one that sets nothing (from 1.6.1 on)."
 msgstr "**Повторная загрузка того же профиля даёт первый**, а файл встроенного профиля — встроенный. Профиль продукта и версии, которые в библиотеке уже есть, отклоняется, если говорит не в точности то же самое: загруженный профиль никогда не заменяет другой."
 
 #: docs/go/connecting.md

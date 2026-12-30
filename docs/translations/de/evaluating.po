@@ -204,7 +204,9 @@ msgid "**Telemetry.** None. It connects only to the server it is given, and read
 msgstr "**Telemetrie.** Keine. Es verbindet sich nur mit dem Server, der ihm angegeben wird, und liest und schreibt nur die Dateien, die ihm angegeben werden ([Datenschutz](1))."
 
 #: docs/evaluating/README.md
-msgid "**Known to work with.** Three server products, with a report of each in this repository and every difference found; a program to produce the same report for yours ([interop](1))."
+#, fuzzy
+#| msgid "**Known to work with.** Three server products, with a report of each in this repository and every difference found; a program to produce the same report for yours ([interop](1))."
+msgid "**Known to work with.** Five servers, with a report of each in this repository and every difference found; a program to produce the same report for yours ([interop](1))."
 msgstr "**Funktioniert bekanntermaßen mit.** Drei Serverprodukten, mit einem Bericht zu jedem in diesem Repository und jedem gefundenen Unterschied; dazu ein Programm, das denselben Bericht für Ihren erstellt ([Interoperabilität](1))."
 
 #: docs/evaluating/README.md

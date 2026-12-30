@@ -946,7 +946,9 @@ msgid "**The file is checked strictly**: it may come from anyone. A refusal is a
 msgstr "**Die Datei wird streng geprüft**: Sie kann von jedem kommen. Eine Ablehnung ist ein `InvalidArgument`, der die Datei, die Zeile, die Spalte und den Schlüssel nennt."
 
 #: docs/node/connecting.md
-msgid "**A loaded profile stays** for as long as the program runs, and never replaces one the library has: the same product and version is refused unless it says exactly the same. At most 256 files are loaded."
+#, fuzzy
+#| msgid "**A loaded profile stays** for as long as the program runs, and never replaces one the library has: the same product and version is refused unless it says exactly the same. At most 256 files are loaded."
+msgid "**A loaded profile stays** for as long as the program runs, and never replaces one the library has: the same product and version is refused unless it says exactly the same, or the one there is built in and sets nothing (from 1.6.1 on). At most 256 files are loaded."
 msgstr "**Ein geladenes Profil bleibt**, solange das Programm läuft, und ersetzt nie eines, das die Bibliothek hat: Dasselbe Produkt in derselben Version wird abgelehnt, es sei denn, es sagt genau dasselbe. Höchstens 256 Dateien werden geladen."
 
 #: docs/node/connecting.md
