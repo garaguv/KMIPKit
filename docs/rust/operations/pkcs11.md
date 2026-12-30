@@ -109,7 +109,7 @@ check("C_Finalize", ended.return_code)?;
 
 - **The return code is not an error of KMIP**: a function that fails is a successful answer with another code than `CKR_OK`.
 - **The correlation value has to be sent back**: the one an answer brings goes in the next request.
-- **None of the servers tested carried it out**: Eviden KMS (formerly Cosmian KMS) 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 does not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP.
+- **Not every server has it**: of the servers tested, keytend-kmip-server 0.10.0-rc.1, a server for tests, answers `C_Initialize`; Eviden KMS (formerly Cosmian KMS) 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 and PyKMIP 0.11.0 do not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP.
 
 ## Related
 

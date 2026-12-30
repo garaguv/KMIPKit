@@ -160,7 +160,7 @@ reading; nothing is a plan.
 - **Telemetry.** None. It connects only to the server it is given, and
   reads and writes only the files it is given
   ([privacy](governance.md#privacy-and-telemetry)).
-- **Known to work with.** Three server products, with a report of each in this
+- **Known to work with.** Five servers, with a report of each in this
   repository and every difference found; a program to produce the same report for yours
   ([interop](../interop/README.md)).
 

@@ -91,7 +91,7 @@ Attribute](set-attribute.md) does it without the risk of changing it twice.
 
 - **The attribute has several values**: the server refuses.
 - **The attribute is not a number, an interval, a date or a Boolean**, or is read-only.
-- **None of the servers tested carried it out**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refused it.
+- **None of the servers tested carried it out**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9, PQCToday KMIP 0.17.0 and keytend-kmip-server 0.10.0-rc.1 refused it, and PyKMIP 0.11.0 cannot read it.
 
 ## Related
 

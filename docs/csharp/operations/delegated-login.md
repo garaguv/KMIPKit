@@ -92,7 +92,7 @@ send it as carefully as a password.
 
 - **A right that says too much**: one without objects is a right over every object.
 - **The ticket is a credential**: send it by a safe way.
-- **None of the servers tested carried it out**: Eviden KMS (formerly Cosmian KMS) 5.30.0 and PQCToday KMIP 0.17.0 do not have it, and Utimaco ESKM 8.54.9 denied it.
+- **Not every server has it**: of the servers tested, keytend-kmip-server 0.10.0-rc.1, a server for tests, carries it out; Eviden KMS (formerly Cosmian KMS) 5.30.0, PQCToday KMIP 0.17.0 and PyKMIP 0.11.0 do not have it, and Utimaco ESKM 8.54.9 denied it.
 
 ## Related
 

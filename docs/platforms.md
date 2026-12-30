@@ -198,7 +198,8 @@ Listed here so that nobody has to find out the hard way:
   `kmipkit-probe` and `kmipkit`, which do something that needs no server.
 - **Real KMIP servers, on each change.** The jobs run against the server of
   the tests. Of the [five servers tested](interop/README.md), Eviden KMS (formerly Cosmian
-  KMS) is tried every night, on Linux; the others, by hand.
+  KMS), in the eight languages, and the PQCToday KMIP server, in Rust, are tried every night, on
+  Linux; the others, by hand.
 - **The published packages themselves.** The tests run on the source of
   each commit. What a release publishes is tried only as the item above says,
   before it is published, and the crates and the jars that reach a registry are

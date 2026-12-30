@@ -117,7 +117,7 @@ next start uses them.
 ## What can go wrong
 
 - **It is too late**: KMIP has it refused when the current certificate was revoked or compromised, and asks for the same when it has expired.
-- **None of the servers tested has it**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse it.
+- **Few servers have it**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse it. It was not tried against keytend-kmip-server nor PyKMIP.
 
 ## Related
 
