@@ -197,6 +197,7 @@ pub mod profiles;
 pub mod protocol;
 pub mod s2c;
 pub mod secret;
+pub mod shortcuts;
 pub mod signing;
 pub mod spec;
 pub mod tape;

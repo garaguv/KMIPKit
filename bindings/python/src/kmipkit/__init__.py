@@ -78,6 +78,16 @@ from . import tape as tape  # isort: skip
 
 # And `kmipkit.transfer`: `kmipkit.transfer.run`.
 from . import transfer as transfer  # isort: skip
+from . import zero_kmip as zero_kmip  # isort: skip
+from .zero_kmip import (
+    AeadCiphertext,
+    CryptoPresets,
+    GetOrCreateResult,
+    ZeroKmip,
+    ml_dsa_for_nist_category,
+    ml_kem_for_nist_category,
+    slh_dsa_algorithm,
+)
 from ._core import Call, DataSource, HeaderFields, Id, Receipt, Request, Response, Settings
 from ._library import load_library
 from ._logs import TRACE, disable_logging, enable_logging, logging_level

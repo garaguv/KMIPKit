@@ -5759,6 +5759,451 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_PARAMS_AES_GCM =
+        Library.function("kmip_params_aes_gcm", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 preset: AES-GCM encryption parameters ({@code iv_length = 96} bits,
+     * {@code tag_length = 16} bytes, {@code random_iv = true}). Caller frees {@code *out} with
+     * {@code kmip_item_free}.
+     */
+    static int kmip_params_aes_gcm(MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMS_AES_GCM.invokeExact(out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMS_AES_GCM_FOR_DECRYPT =
+        Library.function("kmip_params_aes_gcm_for_decrypt", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 preset: AES-GCM decryption parameters ({@code iv_length = 96} bits,
+     * {@code tag_length = 16} bytes, no random IV). Caller frees {@code *out} with {@code kmip_item_free}.
+     */
+    static int kmip_params_aes_gcm_for_decrypt(MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMS_AES_GCM_FOR_DECRYPT.invokeExact(out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMS_AES_CCM =
+        Library.function("kmip_params_aes_ccm", FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 preset: AES-CCM parameters with validated nonce bits (56..=104,
+     * multiple of 8) and tag bytes (4..=16, even).
+     */
+    static int kmip_params_aes_ccm(int ivBits, int tagBytes, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMS_AES_CCM.invokeExact(ivBits, tagBytes, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMS_AES_CBC_PKCS5 =
+        Library.function("kmip_params_aes_cbc_pkcs5", FunctionDescriptor.of(JAVA_INT, JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 preset: AES-CBC with PKCS#5 padding ({@code random_iv = true} if {@code for_encrypt}).
+     */
+    static int kmip_params_aes_cbc_pkcs5(boolean forEncrypt, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMS_AES_CBC_PKCS5.invokeExact(forEncrypt, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMS_AES_CTR =
+        Library.function("kmip_params_aes_ctr", FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 preset: AES-CTR with explicit {@code counter_length} (bits) and
+     * {@code initial_counter_value}.
+     */
+    static int kmip_params_aes_ctr(int counterLength, int initialCounterValue, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMS_AES_CTR.invokeExact(counterLength, initialCounterValue, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMS_AES_XTS =
+        Library.function("kmip_params_aes_xts", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 preset: AES-XTS parameters.
+     */
+    static int kmip_params_aes_xts(MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMS_AES_XTS.invokeExact(out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMS_AES_KW =
+        Library.function("kmip_params_aes_kw", FunctionDescriptor.of(JAVA_INT, JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 preset: AES Key Wrap ({@code padded == false} -&gt; NIST KW, {@code padded == true} -&gt; KWP).
+     */
+    static int kmip_params_aes_kw(boolean padded, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMS_AES_KW.invokeExact(padded, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMS_CHACHA20_POLY1305 =
+        Library.function("kmip_params_chacha20_poly1305", FunctionDescriptor.of(JAVA_INT, JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 preset: ChaCha20-Poly1305 AEAD parameters.
+     */
+    static int kmip_params_chacha20_poly1305(boolean randomIv, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMS_CHACHA20_POLY1305.invokeExact(randomIv, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMS_RSA_OAEP =
+        Library.function("kmip_params_rsa_oaep", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 preset: RSA-OAEP with explicit {@code hashing_algorithm} (used for both
+     * OAEP and MGF1).
+     */
+    static int kmip_params_rsa_oaep(int hashingAlgorithm, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMS_RSA_OAEP.invokeExact(hashingAlgorithm, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMS_RSA_PSS =
+        Library.function("kmip_params_rsa_pss", FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 preset: RSA-PSS with explicit {@code hashing_algorithm} and {@code salt_length}.
+     */
+    static int kmip_params_rsa_pss(int hashingAlgorithm, int saltLength, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMS_RSA_PSS.invokeExact(hashingAlgorithm, saltLength, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMS_RSA_PKCS1_V15 =
+        Library.function("kmip_params_rsa_pkcs1_v15", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 preset: RSA PKCS#1 v1.5 signing/verification parameters.
+     */
+    static int kmip_params_rsa_pkcs1_v15(int hashingAlgorithm, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMS_RSA_PKCS1_V15.invokeExact(hashingAlgorithm, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMS_ECDSA =
+        Library.function("kmip_params_ecdsa", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 preset: ECDSA signing/verification parameters.
+     */
+    static int kmip_params_ecdsa(int hashingAlgorithm, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMS_ECDSA.invokeExact(hashingAlgorithm, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMS_EDDSA =
+        Library.function("kmip_params_eddsa", FunctionDescriptor.of(JAVA_INT, JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 preset: EdDSA parameters ({@code ed448 == false} -&gt; Ed25519, {@code true} -&gt; Ed448).
+     */
+    static int kmip_params_eddsa(boolean ed448, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMS_EDDSA.invokeExact(ed448, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMS_HMAC =
+        Library.function("kmip_params_hmac", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 preset: HMAC parameters for {@code hashing_algorithm}.
+     */
+    static int kmip_params_hmac(int hashingAlgorithm, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMS_HMAC.invokeExact(hashingAlgorithm, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMS_CMAC =
+        Library.function("kmip_params_cmac", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 preset: CMAC parameters for block cipher ({@code AES} or {@code 3DES}).
+     */
+    static int kmip_params_cmac(int cipherAlgorithm, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMS_CMAC.invokeExact(cipherAlgorithm, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMS_KEM =
+        Library.function("kmip_params_kem", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 preset: KEM family parameters ({@code kem_algorithm} is
+     * {@code KMIP_KEM_ALGORITHM_MLKEM}, {@code DHKEM}, or {@code RSASVE}).
+     */
+    static int kmip_params_kem(int kemAlgorithm, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMS_KEM.invokeExact(kemAlgorithm, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_SLH_DSA_ALGORITHM =
+        Library.function("kmip_slh_dsa_algorithm", FunctionDescriptor.of(JAVA_INT, JAVA_BOOLEAN, JAVA_INT, JAVA_BOOLEAN, JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 PQC selector: resolves a FIPS 205 SLH-DSA configuration
+     * ({@code shake}: false = SHA2, true = SHAKE; {@code category}: 1, 3, or 5; {@code fast}: false = small,
+     * true = fast; {@code prehash}: false = pure, true = pre-hash) to its KMIP 3.0
+     * {@code KMIP_CRYPTOGRAPHIC_ALGORITHM_*} value.
+     */
+    static int kmip_slh_dsa_algorithm(boolean shake, int category, boolean fast, boolean prehash, MemorySegment outAlgorithm, MemorySegment error) {
+        try {
+            return (int) KMIP_SLH_DSA_ALGORITHM.invokeExact(shake, category, fast, prehash, outAlgorithm, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ML_KEM_FOR_NIST_CATEGORY =
+        Library.function("kmip_ml_kem_for_nist_category", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 PQC selector: resolves NIST security category (1, 3, or 5) to
+     * ML-KEM-512, ML-KEM-768, or ML-KEM-1024 ({@code KMIP_CRYPTOGRAPHIC_ALGORITHM_*}).
+     */
+    static int kmip_ml_kem_for_nist_category(int category, MemorySegment outAlgorithm, MemorySegment error) {
+        try {
+            return (int) KMIP_ML_KEM_FOR_NIST_CATEGORY.invokeExact(category, outAlgorithm, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ML_DSA_FOR_NIST_CATEGORY =
+        Library.function("kmip_ml_dsa_for_nist_category", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 PQC selector: resolves NIST security category (2, 3, or 5) to
+     * ML-DSA-44, ML-DSA-65, or ML-DSA-87 ({@code KMIP_CRYPTOGRAPHIC_ALGORITHM_*}).
+     */
+    static int kmip_ml_dsa_for_nist_category(int category, MemorySegment outAlgorithm, MemorySegment error) {
+        try {
+            return (int) KMIP_ML_DSA_FOR_NIST_CATEGORY.invokeExact(category, outAlgorithm, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CLIENT_ENCRYPT_AES_GCM =
+        Library.function("kmip_client_encrypt_aes_gcm", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, Structs.KMIP_BYTES, Structs.KMIP_BYTES, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 Zero-KMIP shortcut: encrypts {@code plaintext} with AES-GCM (96-bit random
+     * IV, 16-byte tag) and optional {@code aad}, returning ciphertext, IV, and tag in
+     * caller-owned {@code kmip_buffer}s (initialized with {@code KMIP_BUFFER_INIT} and freed
+     * with {@code kmip_buffer_free}).
+     */
+    static int kmip_client_encrypt_aes_gcm(MemorySegment client, MemorySegment keyId, MemorySegment plaintext, MemorySegment aad, MemorySegment outCiphertext, MemorySegment outIv, MemorySegment outTag, MemorySegment error) {
+        try {
+            return (int) KMIP_CLIENT_ENCRYPT_AES_GCM.invokeExact(client, keyId, plaintext, aad, outCiphertext, outIv, outTag, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CLIENT_DECRYPT_AES_GCM =
+        Library.function("kmip_client_decrypt_aes_gcm", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, Structs.KMIP_BYTES, Structs.KMIP_BYTES, Structs.KMIP_BYTES, Structs.KMIP_BYTES, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 Zero-KMIP shortcut: decrypts an AES-GCM ciphertext with IV, tag, and
+     * optional AAD, returning plaintext in {@code out_plaintext} ({@code kmip_buffer_free}).
+     */
+    static int kmip_client_decrypt_aes_gcm(MemorySegment client, MemorySegment keyId, MemorySegment ciphertext, MemorySegment iv, MemorySegment tag, MemorySegment aad, MemorySegment outPlaintext, MemorySegment error) {
+        try {
+            return (int) KMIP_CLIENT_DECRYPT_AES_GCM.invokeExact(client, keyId, ciphertext, iv, tag, aad, outPlaintext, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CLIENT_SEAL_PQC =
+        Library.function("kmip_client_seal_pqc", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, Structs.KMIP_BYTES, Structs.KMIP_BYTES, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 Zero-KMIP shortcut: seals {@code plaintext} for {@code public_key_id} using KMIP
+     * 3.0 KEM + local AES-256-GCM into a versioned binary {@code PqcSealedBundle}
+     * written to {@code out_bundle} ({@code kmip_buffer_free}).
+     */
+    static int kmip_client_seal_pqc(MemorySegment client, MemorySegment publicKeyId, MemorySegment plaintext, MemorySegment aad, MemorySegment outBundle, MemorySegment error) {
+        try {
+            return (int) KMIP_CLIENT_SEAL_PQC.invokeExact(client, publicKeyId, plaintext, aad, outBundle, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CLIENT_OPEN_PQC =
+        Library.function("kmip_client_open_pqc", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, Structs.KMIP_BYTES, Structs.KMIP_BYTES, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 Zero-KMIP shortcut: opens a binary {@code PqcSealedBundle} using
+     * {@code private_key_id} and {@code aad}, writing plaintext into {@code out_plaintext}.
+     */
+    static int kmip_client_open_pqc(MemorySegment client, MemorySegment privateKeyId, MemorySegment bundleBytes, MemorySegment aad, MemorySegment outPlaintext, MemorySegment error) {
+        try {
+            return (int) KMIP_CLIENT_OPEN_PQC.invokeExact(client, privateKeyId, bundleBytes, aad, outPlaintext, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CLIENT_RANDOM_BYTES =
+        Library.function("kmip_client_random_bytes", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 Zero-KMIP shortcut: retrieves {@code length} random bytes from the server
+     * RNG into {@code out_bytes} ({@code kmip_buffer_free}).
+     */
+    static int kmip_client_random_bytes(MemorySegment client, int length, MemorySegment outBytes, MemorySegment error) {
+        try {
+            return (int) KMIP_CLIENT_RANDOM_BYTES.invokeExact(client, length, outBytes, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CLIENT_GET_PUBLIC_KEY_PEM =
+        Library.function("kmip_client_get_public_key_pem", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 Zero-KMIP shortcut: fetches a public key as SPKI PEM into {@code out_pem}.
+     */
+    static int kmip_client_get_public_key_pem(MemorySegment client, MemorySegment uniqueIdentifier, MemorySegment outPem, MemorySegment error) {
+        try {
+            return (int) KMIP_CLIENT_GET_PUBLIC_KEY_PEM.invokeExact(client, uniqueIdentifier, outPem, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CLIENT_GET_CERTIFICATE_PEM =
+        Library.function("kmip_client_get_certificate_pem", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 Zero-KMIP shortcut: fetches an X.509 certificate as PEM into {@code out_pem}.
+     */
+    static int kmip_client_get_certificate_pem(MemorySegment client, MemorySegment uniqueIdentifier, MemorySegment outPem, MemorySegment error) {
+        try {
+            return (int) KMIP_CLIENT_GET_CERTIFICATE_PEM.invokeExact(client, uniqueIdentifier, outPem, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CLIENT_GET_RAW_SYMMETRIC_KEY =
+        Library.function("kmip_client_get_raw_symmetric_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 Zero-KMIP shortcut: explicitly extracts raw symmetric key bytes
+     * into {@code out_bytes} ({@code kmip_buffer_free}).
+     */
+    static int kmip_client_get_raw_symmetric_key(MemorySegment client, MemorySegment uniqueIdentifier, MemorySegment outBytes, MemorySegment error) {
+        try {
+            return (int) KMIP_CLIENT_GET_RAW_SYMMETRIC_KEY.invokeExact(client, uniqueIdentifier, outBytes, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CLIENT_GET_PRIVATE_KEY_PKCS8_PEM =
+        Library.function("kmip_client_get_private_key_pkcs8_pem", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 Zero-KMIP shortcut: explicitly extracts a PKCS#8 private key as PEM
+     * into {@code out_pem} ({@code kmip_buffer_free}).
+     */
+    static int kmip_client_get_private_key_pkcs8_pem(MemorySegment client, MemorySegment uniqueIdentifier, MemorySegment outPem, MemorySegment error) {
+        try {
+            return (int) KMIP_CLIENT_GET_PRIVATE_KEY_PKCS8_PEM.invokeExact(client, uniqueIdentifier, outPem, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CLIENT_GET_OR_CREATE_AES_KEY =
+        Library.function("kmip_client_get_or_create_aes_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 Zero-KMIP shortcut: finds or creates-and-activates an AES key by
+     * {@code name}, returning its identifier UTF-8 bytes in {@code out_id} and whether it was
+     * newly created in {@code out_created}.
+     */
+    static int kmip_client_get_or_create_aes_key(MemorySegment client, MemorySegment name, int bits, int usageMask, MemorySegment outId, MemorySegment outCreated, MemorySegment error) {
+        try {
+            return (int) KMIP_CLIENT_GET_OR_CREATE_AES_KEY.invokeExact(client, name, bits, usageMask, outId, outCreated, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CLIENT_PURGE_AND_OBLITERATE =
+        Library.function("kmip_client_purge_and_obliterate", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Level-1 Zero-KMIP shortcut: executes an explicit purge ({@code Deactivate} if
+     * active -&gt; {@code Destroy} -&gt; {@code Obliterate}) on {@code unique_identifier} (KMIP 3.0).
+     */
+    static int kmip_client_purge_and_obliterate(MemorySegment client, MemorySegment uniqueIdentifier, MemorySegment error) {
+        try {
+            return (int) KMIP_CLIENT_PURGE_AND_OBLITERATE.invokeExact(client, uniqueIdentifier, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_PROFILE_DETECT =
         Library.function("kmip_profile_detect", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
@@ -8305,6 +8750,36 @@ final class Native {
         "kmip_create_key_pair_request_set_algorithm",
         "kmip_register_request_set_object",
         "kmip_retire",
+        "kmip_params_aes_gcm",
+        "kmip_params_aes_gcm_for_decrypt",
+        "kmip_params_aes_ccm",
+        "kmip_params_aes_cbc_pkcs5",
+        "kmip_params_aes_ctr",
+        "kmip_params_aes_xts",
+        "kmip_params_aes_kw",
+        "kmip_params_chacha20_poly1305",
+        "kmip_params_rsa_oaep",
+        "kmip_params_rsa_pss",
+        "kmip_params_rsa_pkcs1_v15",
+        "kmip_params_ecdsa",
+        "kmip_params_eddsa",
+        "kmip_params_hmac",
+        "kmip_params_cmac",
+        "kmip_params_kem",
+        "kmip_slh_dsa_algorithm",
+        "kmip_ml_kem_for_nist_category",
+        "kmip_ml_dsa_for_nist_category",
+        "kmip_client_encrypt_aes_gcm",
+        "kmip_client_decrypt_aes_gcm",
+        "kmip_client_seal_pqc",
+        "kmip_client_open_pqc",
+        "kmip_client_random_bytes",
+        "kmip_client_get_public_key_pem",
+        "kmip_client_get_certificate_pem",
+        "kmip_client_get_raw_symmetric_key",
+        "kmip_client_get_private_key_pkcs8_pem",
+        "kmip_client_get_or_create_aes_key",
+        "kmip_client_purge_and_obliterate",
         "kmip_profile_detect",
         "kmip_profile_identify",
         "kmip_detected_vendor_identification",

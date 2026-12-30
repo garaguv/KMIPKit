@@ -118,6 +118,12 @@ export type { Event, Options, RequestHook, Retry, Trace, Vendor, Verdict } from 
 export { AsyncClient, AsyncPool, Pool } from './pool.ts';
 export * as probe from './probe.ts';
 export { DetectedProfile, Profile } from './profiles.ts';
+export {
+  CryptoPresets,
+  mlDsaForNistCategory,
+  mlKemForNistCategory,
+  slhDsaAlgorithm,
+} from './zero_kmip.ts';
 export type { ProfileEntry, ProfileIdentity, ProfileNote } from './profiles.ts';
 export { Listener, messageLength, Refusal, respond, verifiesClients } from './serve.ts';
 export type {

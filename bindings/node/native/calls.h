@@ -3186,6 +3186,126 @@ static void call_kmip_retire(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, const kmip_item *, uint32_t, kmip_destroy_response *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (uint32_t)a[3].u, a[4].p, a[5].p);
 }
+static void call_kmip_params_aes_gcm(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_item **, kmip_error **))f)(a[0].p, a[1].p);
+}
+static void call_kmip_params_aes_gcm_for_decrypt(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_item **, kmip_error **))f)(a[0].p, a[1].p);
+}
+static void call_kmip_params_aes_ccm(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(int32_t, int32_t, kmip_item **, kmip_error **))f)((int32_t)a[0].i, (int32_t)a[1].i, a[2].p, a[3].p);
+}
+static void call_kmip_params_aes_cbc_pkcs5(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(bool, kmip_item **, kmip_error **))f)(a[0].b, a[1].p, a[2].p);
+}
+static void call_kmip_params_aes_ctr(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(int32_t, int32_t, kmip_item **, kmip_error **))f)((int32_t)a[0].i, (int32_t)a[1].i, a[2].p, a[3].p);
+}
+static void call_kmip_params_aes_xts(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_item **, kmip_error **))f)(a[0].p, a[1].p);
+}
+static void call_kmip_params_aes_kw(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(bool, kmip_item **, kmip_error **))f)(a[0].b, a[1].p, a[2].p);
+}
+static void call_kmip_params_chacha20_poly1305(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(bool, kmip_item **, kmip_error **))f)(a[0].b, a[1].p, a[2].p);
+}
+static void call_kmip_params_rsa_oaep(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, a[1].p, a[2].p);
+}
+static void call_kmip_params_rsa_pss(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, int32_t, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, (int32_t)a[1].i, a[2].p, a[3].p);
+}
+static void call_kmip_params_rsa_pkcs1_v15(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, a[1].p, a[2].p);
+}
+static void call_kmip_params_ecdsa(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, a[1].p, a[2].p);
+}
+static void call_kmip_params_eddsa(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(bool, kmip_item **, kmip_error **))f)(a[0].b, a[1].p, a[2].p);
+}
+static void call_kmip_params_hmac(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, a[1].p, a[2].p);
+}
+static void call_kmip_params_cmac(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, a[1].p, a[2].p);
+}
+static void call_kmip_params_kem(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, a[1].p, a[2].p);
+}
+static void call_kmip_slh_dsa_algorithm(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(bool, uint32_t, bool, bool, uint32_t *, kmip_error **))f)(a[0].b, (uint32_t)a[1].u, a[2].b, a[3].b, a[4].p, a[5].p);
+}
+static void call_kmip_ml_kem_for_nist_category(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, uint32_t *, kmip_error **))f)((uint32_t)a[0].u, a[1].p, a[2].p);
+}
+static void call_kmip_ml_dsa_for_nist_category(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, uint32_t *, kmip_error **))f)((uint32_t)a[0].u, a[1].p, a[2].p);
+}
+static void call_kmip_client_encrypt_aes_gcm(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, kmip_bytes, kmip_bytes, kmip_buffer *, kmip_buffer *, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].s, a[3].s, a[4].p, a[5].p, a[6].p, a[7].p);
+}
+static void call_kmip_client_decrypt_aes_gcm(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, kmip_bytes, kmip_bytes, kmip_bytes, kmip_bytes, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].s, a[3].s, a[4].s, a[5].s, a[6].p, a[7].p);
+}
+static void call_kmip_client_seal_pqc(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, kmip_bytes, kmip_bytes, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].s, a[3].s, a[4].p, a[5].p);
+}
+static void call_kmip_client_open_pqc(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, kmip_bytes, kmip_bytes, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].s, a[3].s, a[4].p, a[5].p);
+}
+static void call_kmip_client_random_bytes(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, int32_t, kmip_buffer *, kmip_error **))f)(a[0].p, (int32_t)a[1].i, a[2].p, a[3].p);
+}
+static void call_kmip_client_get_public_key_pem(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
+}
+static void call_kmip_client_get_certificate_pem(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
+}
+static void call_kmip_client_get_raw_symmetric_key(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
+}
+static void call_kmip_client_get_private_key_pkcs8_pem(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
+}
+static void call_kmip_client_get_or_create_aes_key(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, const char *, int32_t, uint32_t, kmip_buffer *, bool *, kmip_error **))f)(a[0].p, a[1].p, (int32_t)a[2].i, (uint32_t)a[3].u, a[4].p, a[5].p, a[6].p);
+}
+static void call_kmip_client_purge_and_obliterate(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
+}
 static void call_kmip_profile_detect(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, kmip_detected **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -4625,6 +4745,36 @@ static const struct function FUNCTIONS[] = {
     {"kmip_create_key_pair_request_set_algorithm", call_kmip_create_key_pair_request_set_algorithm, "ppuip", 'u'},
     {"kmip_register_request_set_object", call_kmip_register_request_set_object, "pppp", 'u'},
     {"kmip_retire", call_kmip_retire, "pppupp", 'u'},
+    {"kmip_params_aes_gcm", call_kmip_params_aes_gcm, "pp", 'u'},
+    {"kmip_params_aes_gcm_for_decrypt", call_kmip_params_aes_gcm_for_decrypt, "pp", 'u'},
+    {"kmip_params_aes_ccm", call_kmip_params_aes_ccm, "iipp", 'u'},
+    {"kmip_params_aes_cbc_pkcs5", call_kmip_params_aes_cbc_pkcs5, "bpp", 'u'},
+    {"kmip_params_aes_ctr", call_kmip_params_aes_ctr, "iipp", 'u'},
+    {"kmip_params_aes_xts", call_kmip_params_aes_xts, "pp", 'u'},
+    {"kmip_params_aes_kw", call_kmip_params_aes_kw, "bpp", 'u'},
+    {"kmip_params_chacha20_poly1305", call_kmip_params_chacha20_poly1305, "bpp", 'u'},
+    {"kmip_params_rsa_oaep", call_kmip_params_rsa_oaep, "upp", 'u'},
+    {"kmip_params_rsa_pss", call_kmip_params_rsa_pss, "uipp", 'u'},
+    {"kmip_params_rsa_pkcs1_v15", call_kmip_params_rsa_pkcs1_v15, "upp", 'u'},
+    {"kmip_params_ecdsa", call_kmip_params_ecdsa, "upp", 'u'},
+    {"kmip_params_eddsa", call_kmip_params_eddsa, "bpp", 'u'},
+    {"kmip_params_hmac", call_kmip_params_hmac, "upp", 'u'},
+    {"kmip_params_cmac", call_kmip_params_cmac, "upp", 'u'},
+    {"kmip_params_kem", call_kmip_params_kem, "upp", 'u'},
+    {"kmip_slh_dsa_algorithm", call_kmip_slh_dsa_algorithm, "bubbpp", 'u'},
+    {"kmip_ml_kem_for_nist_category", call_kmip_ml_kem_for_nist_category, "upp", 'u'},
+    {"kmip_ml_dsa_for_nist_category", call_kmip_ml_dsa_for_nist_category, "upp", 'u'},
+    {"kmip_client_encrypt_aes_gcm", call_kmip_client_encrypt_aes_gcm, "ppsspppp", 'u'},
+    {"kmip_client_decrypt_aes_gcm", call_kmip_client_decrypt_aes_gcm, "ppsssspp", 'u'},
+    {"kmip_client_seal_pqc", call_kmip_client_seal_pqc, "ppsspp", 'u'},
+    {"kmip_client_open_pqc", call_kmip_client_open_pqc, "ppsspp", 'u'},
+    {"kmip_client_random_bytes", call_kmip_client_random_bytes, "pipp", 'u'},
+    {"kmip_client_get_public_key_pem", call_kmip_client_get_public_key_pem, "pppp", 'u'},
+    {"kmip_client_get_certificate_pem", call_kmip_client_get_certificate_pem, "pppp", 'u'},
+    {"kmip_client_get_raw_symmetric_key", call_kmip_client_get_raw_symmetric_key, "pppp", 'u'},
+    {"kmip_client_get_private_key_pkcs8_pem", call_kmip_client_get_private_key_pkcs8_pem, "pppp", 'u'},
+    {"kmip_client_get_or_create_aes_key", call_kmip_client_get_or_create_aes_key, "ppiuppp", 'u'},
+    {"kmip_client_purge_and_obliterate", call_kmip_client_purge_and_obliterate, "ppp", 'u'},
     {"kmip_profile_detect", call_kmip_profile_detect, "ppp", 'u'},
     {"kmip_profile_identify", call_kmip_profile_identify, "ppp", 'u'},
     {"kmip_detected_vendor_identification", call_kmip_detected_vendor_identification, "p", 'p'},

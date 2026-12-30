@@ -1004,6 +1004,96 @@ internal static unsafe partial class Native
     internal static partial uint kmip_retire(nint client, nint uniqueIdentifier, nint reason, uint state, nint response, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_params_aes_gcm(nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_params_aes_gcm_for_decrypt(nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_params_aes_ccm(int ivBits, int tagBytes, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_params_aes_cbc_pkcs5([MarshalAs(UnmanagedType.U1)] bool forEncrypt, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_params_aes_ctr(int counterLength, int initialCounterValue, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_params_aes_xts(nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_params_aes_kw([MarshalAs(UnmanagedType.U1)] bool padded, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_params_chacha20_poly1305([MarshalAs(UnmanagedType.U1)] bool randomIv, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_params_rsa_oaep(uint hashingAlgorithm, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_params_rsa_pss(uint hashingAlgorithm, int saltLength, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_params_rsa_pkcs1_v15(uint hashingAlgorithm, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_params_ecdsa(uint hashingAlgorithm, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_params_eddsa([MarshalAs(UnmanagedType.U1)] bool ed448, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_params_hmac(uint hashingAlgorithm, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_params_cmac(uint cipherAlgorithm, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_params_kem(uint kemAlgorithm, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_slh_dsa_algorithm([MarshalAs(UnmanagedType.U1)] bool shake, uint category, [MarshalAs(UnmanagedType.U1)] bool fast, [MarshalAs(UnmanagedType.U1)] bool prehash, nint outAlgorithm, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_ml_kem_for_nist_category(uint category, nint outAlgorithm, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_ml_dsa_for_nist_category(uint category, nint outAlgorithm, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_client_encrypt_aes_gcm(nint client, nint keyId, KmipBytes plaintext, KmipBytes aad, nint outCiphertext, nint outIv, nint outTag, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_client_decrypt_aes_gcm(nint client, nint keyId, KmipBytes ciphertext, KmipBytes iv, KmipBytes tag, KmipBytes aad, nint outPlaintext, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_client_seal_pqc(nint client, nint publicKeyId, KmipBytes plaintext, KmipBytes aad, nint outBundle, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_client_open_pqc(nint client, nint privateKeyId, KmipBytes bundleBytes, KmipBytes aad, nint outPlaintext, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_client_random_bytes(nint client, int length, nint outBytes, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_client_get_public_key_pem(nint client, nint uniqueIdentifier, nint outPem, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_client_get_certificate_pem(nint client, nint uniqueIdentifier, nint outPem, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_client_get_raw_symmetric_key(nint client, nint uniqueIdentifier, nint outBytes, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_client_get_private_key_pkcs8_pem(nint client, nint uniqueIdentifier, nint outPem, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_client_get_or_create_aes_key(nint client, nint name, int bits, uint usageMask, nint outId, nint outCreated, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_client_purge_and_obliterate(nint client, nint uniqueIdentifier, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_profile_detect(nint client, nint detected, nint error);
 
     [LibraryImport(LibraryName)]
@@ -1651,6 +1741,36 @@ internal static unsafe partial class Native
         "kmip_create_key_pair_request_set_algorithm",
         "kmip_register_request_set_object",
         "kmip_retire",
+        "kmip_params_aes_gcm",
+        "kmip_params_aes_gcm_for_decrypt",
+        "kmip_params_aes_ccm",
+        "kmip_params_aes_cbc_pkcs5",
+        "kmip_params_aes_ctr",
+        "kmip_params_aes_xts",
+        "kmip_params_aes_kw",
+        "kmip_params_chacha20_poly1305",
+        "kmip_params_rsa_oaep",
+        "kmip_params_rsa_pss",
+        "kmip_params_rsa_pkcs1_v15",
+        "kmip_params_ecdsa",
+        "kmip_params_eddsa",
+        "kmip_params_hmac",
+        "kmip_params_cmac",
+        "kmip_params_kem",
+        "kmip_slh_dsa_algorithm",
+        "kmip_ml_kem_for_nist_category",
+        "kmip_ml_dsa_for_nist_category",
+        "kmip_client_encrypt_aes_gcm",
+        "kmip_client_decrypt_aes_gcm",
+        "kmip_client_seal_pqc",
+        "kmip_client_open_pqc",
+        "kmip_client_random_bytes",
+        "kmip_client_get_public_key_pem",
+        "kmip_client_get_certificate_pem",
+        "kmip_client_get_raw_symmetric_key",
+        "kmip_client_get_private_key_pkcs8_pem",
+        "kmip_client_get_or_create_aes_key",
+        "kmip_client_purge_and_obliterate",
         "kmip_profile_detect",
         "kmip_profile_identify",
         "kmip_detected_vendor_identification",

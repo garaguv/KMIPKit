@@ -6475,6 +6475,269 @@ kmip_status kmip_retire(
     kmip_destroy_response *response,
     kmip_error **error);
 
+/**
+ * Level-1 preset: AES-GCM encryption parameters (`iv_length = 96` bits,
+ * `tag_length = 16` bytes, `random_iv = true`). Caller frees `*out` with
+ * `kmip_item_free`.
+ */
+kmip_status kmip_params_aes_gcm(kmip_item **out, kmip_error **error);
+
+/**
+ * Level-1 preset: AES-GCM decryption parameters (`iv_length = 96` bits,
+ * `tag_length = 16` bytes, no random IV). Caller frees `*out` with `kmip_item_free`.
+ */
+kmip_status kmip_params_aes_gcm_for_decrypt(kmip_item **out, kmip_error **error);
+
+/**
+ * Level-1 preset: AES-CCM parameters with validated nonce bits (56..=104,
+ * multiple of 8) and tag bytes (4..=16, even).
+ */
+kmip_status kmip_params_aes_ccm(
+    int32_t iv_bits,
+    int32_t tag_bytes,
+    kmip_item **out,
+    kmip_error **error);
+
+/**
+ * Level-1 preset: AES-CBC with PKCS#5 padding (`random_iv = true` if `for_encrypt`).
+ */
+kmip_status kmip_params_aes_cbc_pkcs5(bool for_encrypt, kmip_item **out, kmip_error **error);
+
+/**
+ * Level-1 preset: AES-CTR with explicit `counter_length` (bits) and
+ * `initial_counter_value`.
+ */
+kmip_status kmip_params_aes_ctr(
+    int32_t counter_length,
+    int32_t initial_counter_value,
+    kmip_item **out,
+    kmip_error **error);
+
+/**
+ * Level-1 preset: AES-XTS parameters.
+ */
+kmip_status kmip_params_aes_xts(kmip_item **out, kmip_error **error);
+
+/**
+ * Level-1 preset: AES Key Wrap (`padded == false` -> NIST KW, `padded == true` -> KWP).
+ */
+kmip_status kmip_params_aes_kw(bool padded, kmip_item **out, kmip_error **error);
+
+/**
+ * Level-1 preset: ChaCha20-Poly1305 AEAD parameters.
+ */
+kmip_status kmip_params_chacha20_poly1305(bool random_iv, kmip_item **out, kmip_error **error);
+
+/**
+ * Level-1 preset: RSA-OAEP with explicit `hashing_algorithm` (used for both
+ * OAEP and MGF1).
+ */
+kmip_status kmip_params_rsa_oaep(
+    uint32_t hashing_algorithm,
+    kmip_item **out,
+    kmip_error **error);
+
+/**
+ * Level-1 preset: RSA-PSS with explicit `hashing_algorithm` and `salt_length`.
+ */
+kmip_status kmip_params_rsa_pss(
+    uint32_t hashing_algorithm,
+    int32_t salt_length,
+    kmip_item **out,
+    kmip_error **error);
+
+/**
+ * Level-1 preset: RSA PKCS#1 v1.5 signing/verification parameters.
+ */
+kmip_status kmip_params_rsa_pkcs1_v15(
+    uint32_t hashing_algorithm,
+    kmip_item **out,
+    kmip_error **error);
+
+/**
+ * Level-1 preset: ECDSA signing/verification parameters.
+ */
+kmip_status kmip_params_ecdsa(uint32_t hashing_algorithm, kmip_item **out, kmip_error **error);
+
+/**
+ * Level-1 preset: EdDSA parameters (`ed448 == false` -> Ed25519, `true` -> Ed448).
+ */
+kmip_status kmip_params_eddsa(bool ed448, kmip_item **out, kmip_error **error);
+
+/**
+ * Level-1 preset: HMAC parameters for `hashing_algorithm`.
+ */
+kmip_status kmip_params_hmac(uint32_t hashing_algorithm, kmip_item **out, kmip_error **error);
+
+/**
+ * Level-1 preset: CMAC parameters for block cipher (`AES` or `3DES`).
+ */
+kmip_status kmip_params_cmac(uint32_t cipher_algorithm, kmip_item **out, kmip_error **error);
+
+/**
+ * Level-1 preset: KEM family parameters (`kem_algorithm` is
+ * `KMIP_KEM_ALGORITHM_MLKEM`, `DHKEM`, or `RSASVE`).
+ */
+kmip_status kmip_params_kem(uint32_t kem_algorithm, kmip_item **out, kmip_error **error);
+
+/**
+ * Level-1 PQC selector: resolves a FIPS 205 SLH-DSA configuration
+ * (`shake`: false = SHA2, true = SHAKE; `category`: 1, 3, or 5; `fast`: false = small,
+ * true = fast; `prehash`: false = pure, true = pre-hash) to its KMIP 3.0
+ * `KMIP_CRYPTOGRAPHIC_ALGORITHM_*` value.
+ */
+kmip_status kmip_slh_dsa_algorithm(
+    bool shake,
+    uint32_t category,
+    bool fast,
+    bool prehash,
+    uint32_t *out_algorithm,
+    kmip_error **error);
+
+/**
+ * Level-1 PQC selector: resolves NIST security category (1, 3, or 5) to
+ * ML-KEM-512, ML-KEM-768, or ML-KEM-1024 (`KMIP_CRYPTOGRAPHIC_ALGORITHM_*`).
+ */
+kmip_status kmip_ml_kem_for_nist_category(
+    uint32_t category,
+    uint32_t *out_algorithm,
+    kmip_error **error);
+
+/**
+ * Level-1 PQC selector: resolves NIST security category (2, 3, or 5) to
+ * ML-DSA-44, ML-DSA-65, or ML-DSA-87 (`KMIP_CRYPTOGRAPHIC_ALGORITHM_*`).
+ */
+kmip_status kmip_ml_dsa_for_nist_category(
+    uint32_t category,
+    uint32_t *out_algorithm,
+    kmip_error **error);
+
+/**
+ * Level-1 Zero-KMIP shortcut: encrypts `plaintext` with AES-GCM (96-bit random
+ * IV, 16-byte tag) and optional `aad`, returning ciphertext, IV, and tag in
+ * caller-owned `kmip_buffer`s (initialized with `KMIP_BUFFER_INIT` and freed
+ * with `kmip_buffer_free`).
+ */
+kmip_status kmip_client_encrypt_aes_gcm(
+    kmip_client *client,
+    const kmip_id *key_id,
+    kmip_bytes plaintext,
+    kmip_bytes aad,
+    kmip_buffer *out_ciphertext,
+    kmip_buffer *out_iv,
+    kmip_buffer *out_tag,
+    kmip_error **error);
+
+/**
+ * Level-1 Zero-KMIP shortcut: decrypts an AES-GCM ciphertext with IV, tag, and
+ * optional AAD, returning plaintext in `out_plaintext` (`kmip_buffer_free`).
+ */
+kmip_status kmip_client_decrypt_aes_gcm(
+    kmip_client *client,
+    const kmip_id *key_id,
+    kmip_bytes ciphertext,
+    kmip_bytes iv,
+    kmip_bytes tag,
+    kmip_bytes aad,
+    kmip_buffer *out_plaintext,
+    kmip_error **error);
+
+/**
+ * Level-1 Zero-KMIP shortcut: seals `plaintext` for `public_key_id` using KMIP
+ * 3.0 KEM + local AES-256-GCM into a versioned binary `PqcSealedBundle`
+ * written to `out_bundle` (`kmip_buffer_free`).
+ */
+kmip_status kmip_client_seal_pqc(
+    kmip_client *client,
+    const kmip_id *public_key_id,
+    kmip_bytes plaintext,
+    kmip_bytes aad,
+    kmip_buffer *out_bundle,
+    kmip_error **error);
+
+/**
+ * Level-1 Zero-KMIP shortcut: opens a binary `PqcSealedBundle` using
+ * `private_key_id` and `aad`, writing plaintext into `out_plaintext`.
+ */
+kmip_status kmip_client_open_pqc(
+    kmip_client *client,
+    const kmip_id *private_key_id,
+    kmip_bytes bundle_bytes,
+    kmip_bytes aad,
+    kmip_buffer *out_plaintext,
+    kmip_error **error);
+
+/**
+ * Level-1 Zero-KMIP shortcut: retrieves `length` random bytes from the server
+ * RNG into `out_bytes` (`kmip_buffer_free`).
+ */
+kmip_status kmip_client_random_bytes(
+    kmip_client *client,
+    int32_t length,
+    kmip_buffer *out_bytes,
+    kmip_error **error);
+
+/**
+ * Level-1 Zero-KMIP shortcut: fetches a public key as SPKI PEM into `out_pem`.
+ */
+kmip_status kmip_client_get_public_key_pem(
+    kmip_client *client,
+    const kmip_id *unique_identifier,
+    kmip_buffer *out_pem,
+    kmip_error **error);
+
+/**
+ * Level-1 Zero-KMIP shortcut: fetches an X.509 certificate as PEM into `out_pem`.
+ */
+kmip_status kmip_client_get_certificate_pem(
+    kmip_client *client,
+    const kmip_id *unique_identifier,
+    kmip_buffer *out_pem,
+    kmip_error **error);
+
+/**
+ * Level-1 Zero-KMIP shortcut: explicitly extracts raw symmetric key bytes
+ * into `out_bytes` (`kmip_buffer_free`).
+ */
+kmip_status kmip_client_get_raw_symmetric_key(
+    kmip_client *client,
+    const kmip_id *unique_identifier,
+    kmip_buffer *out_bytes,
+    kmip_error **error);
+
+/**
+ * Level-1 Zero-KMIP shortcut: explicitly extracts a PKCS#8 private key as PEM
+ * into `out_pem` (`kmip_buffer_free`).
+ */
+kmip_status kmip_client_get_private_key_pkcs8_pem(
+    kmip_client *client,
+    const kmip_id *unique_identifier,
+    kmip_buffer *out_pem,
+    kmip_error **error);
+
+/**
+ * Level-1 Zero-KMIP shortcut: finds or creates-and-activates an AES key by
+ * `name`, returning its identifier UTF-8 bytes in `out_id` and whether it was
+ * newly created in `out_created`.
+ */
+kmip_status kmip_client_get_or_create_aes_key(
+    kmip_client *client,
+    const char *name,
+    int32_t bits,
+    uint32_t usage_mask,
+    kmip_buffer *out_id,
+    bool *out_created,
+    kmip_error **error);
+
+/**
+ * Level-1 Zero-KMIP shortcut: executes an explicit purge (`Deactivate` if
+ * active -> `Destroy` -> `Obliterate`) on `unique_identifier` (KMIP 3.0).
+ */
+kmip_status kmip_client_purge_and_obliterate(
+    kmip_client *client,
+    const kmip_id *unique_identifier,
+    kmip_error **error);
+
 /* ---- detect ---- */
 
 /**

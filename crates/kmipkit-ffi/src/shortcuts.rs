@@ -15,6 +15,7 @@
 //! (`client.encrypt(id, data)`) have no function: in C they are the fields
 //! of the request.
 
+use std::ffi::c_char;
 use std::mem::offset_of;
 use std::ptr::addr_of_mut;
 
@@ -29,7 +30,7 @@ use crate::generated::create_key_pair::kmip_create_key_pair_request;
 use crate::generated::destroy::kmip_destroy_response;
 use crate::generated::register::kmip_register_request;
 use crate::item::kmip_item;
-use crate::memory::check_size;
+use crate::memory::{check_size, kmip_buffer, kmip_bytes};
 use crate::status::{Failure, guard, kmip_error, kmip_status};
 
 /// Checks that the program's request reaches past the field at `offset` of
@@ -320,5 +321,688 @@ pub unsafe extern "C" fn kmip_retire(
         unsafe {
             crate::operations::give::<kmip_destroy_response>(response.cast(), &destroyed, context)
         }
+    })
+}
+
+// ---------------------------------------------------------------------------
+// Level-1 Zero-KMIP C ABI: CryptographicParameters presets (1.1),
+// PQC selectors/validators (1.6.2-1.6.3), and high-level Client shortcuts
+// ---------------------------------------------------------------------------
+
+fn encode_params_item(
+    params: kmipkit::protocol::attributes::CryptographicParameters,
+) -> Result<*mut kmip_item, Failure> {
+    use kmipkit::protocol::Item as _;
+    let item = params
+        .encode(Tag::CryptographicParameters, kmipkit::Version::LATEST)
+        .map_err(|e| Failure::detailed(&e))?;
+    Ok(Box::into_raw(Box::new(item)))
+}
+
+fn give_item(out: *mut *mut kmip_item, item: *mut kmip_item) -> Result<(), Failure> {
+    if out.is_null() {
+        // SAFETY: `item` was just boxed by `encode_params_item`.
+        unsafe { drop(Box::from_raw(item)) };
+        return Err(Failure::argument("out is required"));
+    }
+    // SAFETY: caller provided a valid out pointer.
+    unsafe { out.write(item) };
+    Ok(())
+}
+
+/// Level-1 preset: AES-GCM encryption parameters (`iv_length = 96` bits,
+/// `tag_length = 16` bytes, `random_iv = true`). Caller frees `*out` with
+/// `kmip_item_free`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_params_aes_gcm(
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let item = encode_params_item(
+            kmipkit::protocol::attributes::CryptographicParameters::aes_gcm(),
+        )?;
+        give_item(out, item)
+    })
+}
+
+/// Level-1 preset: AES-GCM decryption parameters (`iv_length = 96` bits,
+/// `tag_length = 16` bytes, no random IV). Caller frees `*out` with `kmip_item_free`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_params_aes_gcm_for_decrypt(
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let item = encode_params_item(
+            kmipkit::protocol::attributes::CryptographicParameters::aes_gcm_for_decrypt(),
+        )?;
+        give_item(out, item)
+    })
+}
+
+/// Level-1 preset: AES-CCM parameters with validated nonce bits (56..=104,
+/// multiple of 8) and tag bytes (4..=16, even).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_params_aes_ccm(
+    iv_bits: i32,
+    tag_bytes: i32,
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let params = kmipkit::protocol::attributes::CryptographicParameters::aes_ccm(
+            iv_bits, tag_bytes,
+        )
+        .map_err(|e| Failure::detailed(&e))?;
+        give_item(out, encode_params_item(params)?)
+    })
+}
+
+/// Level-1 preset: AES-CBC with PKCS#5 padding (`random_iv = true` if `for_encrypt`).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_params_aes_cbc_pkcs5(
+    for_encrypt: bool,
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let params = if for_encrypt {
+            kmipkit::protocol::attributes::CryptographicParameters::aes_cbc_pkcs5()
+        } else {
+            kmipkit::protocol::attributes::CryptographicParameters::aes_cbc_pkcs5_for_decrypt()
+        };
+        give_item(out, encode_params_item(params)?)
+    })
+}
+
+/// Level-1 preset: AES-CTR with explicit `counter_length` (bits) and
+/// `initial_counter_value`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_params_aes_ctr(
+    counter_length: i32,
+    initial_counter_value: i32,
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let params = kmipkit::protocol::attributes::CryptographicParameters::aes_ctr(
+            counter_length,
+            initial_counter_value,
+        )
+        .map_err(|e| Failure::detailed(&e))?;
+        give_item(out, encode_params_item(params)?)
+    })
+}
+
+/// Level-1 preset: AES-XTS parameters.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_params_aes_xts(
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        give_item(
+            out,
+            encode_params_item(kmipkit::protocol::attributes::CryptographicParameters::aes_xts())?,
+        )
+    })
+}
+
+/// Level-1 preset: AES Key Wrap (`padded == false` -> NIST KW, `padded == true` -> KWP).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_params_aes_kw(
+    padded: bool,
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let params = if padded {
+            kmipkit::protocol::attributes::CryptographicParameters::aes_kwp()
+        } else {
+            kmipkit::protocol::attributes::CryptographicParameters::aes_kw()
+        };
+        give_item(out, encode_params_item(params)?)
+    })
+}
+
+/// Level-1 preset: ChaCha20-Poly1305 AEAD parameters.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_params_chacha20_poly1305(
+    random_iv: bool,
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        give_item(
+            out,
+            encode_params_item(
+                kmipkit::protocol::attributes::CryptographicParameters::chacha20_poly1305(
+                    random_iv,
+                ),
+            )?,
+        )
+    })
+}
+
+/// Level-1 preset: RSA-OAEP with explicit `hashing_algorithm` (used for both
+/// OAEP and MGF1).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_params_rsa_oaep(
+    hashing_algorithm: u32,
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let hash = kmipkit::spec::HashingAlgorithm::from_value(hashing_algorithm)
+            .ok_or_else(|| Failure::argument("invalid hashing_algorithm"))?;
+        give_item(
+            out,
+            encode_params_item(kmipkit::protocol::attributes::CryptographicParameters::rsa_oaep(
+                hash,
+            ))?,
+        )
+    })
+}
+
+/// Level-1 preset: RSA-PSS with explicit `hashing_algorithm` and `salt_length`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_params_rsa_pss(
+    hashing_algorithm: u32,
+    salt_length: i32,
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let hash = kmipkit::spec::HashingAlgorithm::from_value(hashing_algorithm)
+            .ok_or_else(|| Failure::argument("invalid hashing_algorithm"))?;
+        let params = kmipkit::protocol::attributes::CryptographicParameters::rsa_pss(
+            hash,
+            salt_length,
+        )
+        .map_err(|e| Failure::detailed(&e))?;
+        give_item(out, encode_params_item(params)?)
+    })
+}
+
+/// Level-1 preset: RSA PKCS#1 v1.5 signing/verification parameters.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_params_rsa_pkcs1_v15(
+    hashing_algorithm: u32,
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let hash = kmipkit::spec::HashingAlgorithm::from_value(hashing_algorithm)
+            .ok_or_else(|| Failure::argument("invalid hashing_algorithm"))?;
+        let params = kmipkit::protocol::attributes::CryptographicParameters::rsa_pkcs1_v15(hash)
+            .map_err(|e| Failure::detailed(&e))?;
+        give_item(out, encode_params_item(params)?)
+    })
+}
+
+/// Level-1 preset: ECDSA signing/verification parameters.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_params_ecdsa(
+    hashing_algorithm: u32,
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let hash = kmipkit::spec::HashingAlgorithm::from_value(hashing_algorithm)
+            .ok_or_else(|| Failure::argument("invalid hashing_algorithm"))?;
+        let params = kmipkit::protocol::attributes::CryptographicParameters::ecdsa(hash)
+            .map_err(|e| Failure::detailed(&e))?;
+        give_item(out, encode_params_item(params)?)
+    })
+}
+
+/// Level-1 preset: EdDSA parameters (`ed448 == false` -> Ed25519, `true` -> Ed448).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_params_eddsa(
+    ed448: bool,
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let params = if ed448 {
+            kmipkit::protocol::attributes::CryptographicParameters::ed448()
+        } else {
+            kmipkit::protocol::attributes::CryptographicParameters::ed25519()
+        };
+        give_item(out, encode_params_item(params)?)
+    })
+}
+
+/// Level-1 preset: HMAC parameters for `hashing_algorithm`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_params_hmac(
+    hashing_algorithm: u32,
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let hash = kmipkit::spec::HashingAlgorithm::from_value(hashing_algorithm)
+            .ok_or_else(|| Failure::argument("invalid hashing_algorithm"))?;
+        let params = kmipkit::protocol::attributes::CryptographicParameters::hmac(hash)
+            .map_err(|e| Failure::detailed(&e))?;
+        give_item(out, encode_params_item(params)?)
+    })
+}
+
+/// Level-1 preset: CMAC parameters for block cipher (`AES` or `3DES`).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_params_cmac(
+    cipher_algorithm: u32,
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let alg = CryptographicAlgorithm::from_value(cipher_algorithm)
+            .ok_or_else(|| Failure::argument("invalid cipher_algorithm"))?;
+        let params = kmipkit::protocol::attributes::CryptographicParameters::cmac(alg)
+            .map_err(|e| Failure::detailed(&e))?;
+        give_item(out, encode_params_item(params)?)
+    })
+}
+
+/// Level-1 preset: KEM family parameters (`kem_algorithm` is
+/// `KMIP_KEM_ALGORITHM_MLKEM`, `DHKEM`, or `RSASVE`).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_params_kem(
+    kem_algorithm: u32,
+    out: *mut *mut kmip_item,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let kem = kmipkit::spec::KemAlgorithm::from_value(kem_algorithm)
+            .ok_or_else(|| Failure::argument("invalid kem_algorithm"))?;
+        let params = match kem {
+            kmipkit::spec::KemAlgorithm::Mlkem => {
+                kmipkit::protocol::attributes::CryptographicParameters::ml_kem()
+            }
+            kmipkit::spec::KemAlgorithm::Dhkem => {
+                kmipkit::protocol::attributes::CryptographicParameters::dh_kem()
+            }
+            kmipkit::spec::KemAlgorithm::Rsasve => {
+                kmipkit::protocol::attributes::CryptographicParameters::rsa_sve()
+            }
+            _ => return Err(Failure::argument("unsupported kem_algorithm")),
+        };
+        give_item(out, encode_params_item(params)?)
+    })
+}
+
+/// Level-1 PQC selector: resolves a FIPS 205 SLH-DSA configuration
+/// (`shake`: false = SHA2, true = SHAKE; `category`: 1, 3, or 5; `fast`: false = small,
+/// true = fast; `prehash`: false = pure, true = pre-hash) to its KMIP 3.0
+/// `KMIP_CRYPTOGRAPHIC_ALGORITHM_*` value.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_slh_dsa_algorithm(
+    shake: bool,
+    category: u32,
+    fast: bool,
+    prehash: bool,
+    out_algorithm: *mut u32,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    use kmipkit::shortcuts::{SlhDsaFamily, SlhDsaMode, SlhDsaSelector, SlhDsaSpeed};
+
+    guard(error, || {
+        if out_algorithm.is_null() {
+            return Err(Failure::argument("out_algorithm is required"));
+        }
+        let sel = SlhDsaSelector::new(
+            if shake {
+                SlhDsaFamily::Shake
+            } else {
+                SlhDsaFamily::Sha2
+            },
+            u8::try_from(category).unwrap_or(0),
+            if fast {
+                SlhDsaSpeed::Fast
+            } else {
+                SlhDsaSpeed::Small
+            },
+            if prehash {
+                SlhDsaMode::PreHash
+            } else {
+                SlhDsaMode::Pure
+            },
+        );
+        let alg = sel.algorithm().map_err(|e| Failure::detailed(&e))?;
+        // SAFETY: caller provided non-null out_algorithm.
+        unsafe { out_algorithm.write(alg.value()) };
+        Ok(())
+    })
+}
+
+/// Level-1 PQC selector: resolves NIST security category (1, 3, or 5) to
+/// ML-KEM-512, ML-KEM-768, or ML-KEM-1024 (`KMIP_CRYPTOGRAPHIC_ALGORITHM_*`).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_ml_kem_for_nist_category(
+    category: u32,
+    out_algorithm: *mut u32,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        if out_algorithm.is_null() {
+            return Err(Failure::argument("out_algorithm is required"));
+        }
+        let alg = kmipkit::protocol::contract::ml_kem_for_nist_category(
+            u8::try_from(category).unwrap_or(0),
+        )
+        .map_err(|e| Failure::detailed(&e))?;
+        // SAFETY: caller provided non-null out_algorithm.
+        unsafe { out_algorithm.write(alg.value()) };
+        Ok(())
+    })
+}
+
+/// Level-1 PQC selector: resolves NIST security category (2, 3, or 5) to
+/// ML-DSA-44, ML-DSA-65, or ML-DSA-87 (`KMIP_CRYPTOGRAPHIC_ALGORITHM_*`).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_ml_dsa_for_nist_category(
+    category: u32,
+    out_algorithm: *mut u32,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        if out_algorithm.is_null() {
+            return Err(Failure::argument("out_algorithm is required"));
+        }
+        let alg = kmipkit::protocol::contract::ml_dsa_for_nist_category(
+            u8::try_from(category).unwrap_or(0),
+        )
+        .map_err(|e| Failure::detailed(&e))?;
+        // SAFETY: caller provided non-null out_algorithm.
+        unsafe { out_algorithm.write(alg.value()) };
+        Ok(())
+    })
+}
+
+/// Level-1 Zero-KMIP shortcut: encrypts `plaintext` with AES-GCM (96-bit random
+/// IV, 16-byte tag) and optional `aad`, returning ciphertext, IV, and tag in
+/// caller-owned `kmip_buffer`s (initialized with `KMIP_BUFFER_INIT` and freed
+/// with `kmip_buffer_free`).
+#[unsafe(no_mangle)]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "C" fn kmip_client_encrypt_aes_gcm(
+    client: *mut kmip_client,
+    key_id: *const kmip_id,
+    plaintext: kmip_bytes,
+    aad: kmip_bytes,
+    out_ciphertext: *mut kmip_buffer,
+    out_iv: *mut kmip_buffer,
+    out_tag: *mut kmip_buffer,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    use crate::memory::kmip_buffer;
+
+    guard(error, || {
+        // SAFETY: caller's promises.
+        let client = unsafe { kmip_client::of(client) }?;
+        unsafe {
+            kmip_buffer::check(out_ciphertext)?;
+            kmip_buffer::check(out_iv)?;
+            kmip_buffer::check(out_tag)?;
+        }
+        let id = crate::convert::get::given_id(key_id, "key_id")?;
+        let pt = unsafe { plaintext.read() }?.unwrap_or_default();
+        let aad_opt = unsafe { aad.read() }?;
+        let res = client.encrypt_aes_gcm(id, pt, aad_opt)?;
+        unsafe {
+            kmip_buffer::give(out_ciphertext, res.ciphertext)?;
+            kmip_buffer::give(out_iv, res.iv)?;
+            kmip_buffer::give(out_tag, res.tag)?;
+        }
+        Ok(())
+    })
+}
+
+/// Level-1 Zero-KMIP shortcut: decrypts an AES-GCM ciphertext with IV, tag, and
+/// optional AAD, returning plaintext in `out_plaintext` (`kmip_buffer_free`).
+#[unsafe(no_mangle)]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "C" fn kmip_client_decrypt_aes_gcm(
+    client: *mut kmip_client,
+    key_id: *const kmip_id,
+    ciphertext: kmip_bytes,
+    iv: kmip_bytes,
+    tag: kmip_bytes,
+    aad: kmip_bytes,
+    out_plaintext: *mut kmip_buffer,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    use crate::memory::kmip_buffer;
+    use kmipkit::shortcuts::AeadCiphertext;
+
+    guard(error, || {
+        // SAFETY: caller's promises.
+        let client = unsafe { kmip_client::of(client) }?;
+        unsafe { kmip_buffer::check(out_plaintext)? };
+        let id = crate::convert::get::given_id(key_id, "key_id")?;
+        let ct = AeadCiphertext {
+            ciphertext: unsafe { ciphertext.read() }?.unwrap_or_default(),
+            iv: unsafe { iv.read() }?.unwrap_or_default(),
+            tag: unsafe { tag.read() }?.unwrap_or_default(),
+        };
+        let aad_opt = unsafe { aad.read() }?;
+        let pt = client.decrypt_aes_gcm(id, &ct, aad_opt)?;
+        unsafe { kmip_buffer::give(out_plaintext, pt.as_slice().to_vec()) }
+    })
+}
+
+/// Level-1 Zero-KMIP shortcut: seals `plaintext` for `public_key_id` using KMIP
+/// 3.0 KEM + local AES-256-GCM into a versioned binary `PqcSealedBundle`
+/// written to `out_bundle` (`kmip_buffer_free`).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_client_seal_pqc(
+    client: *mut kmip_client,
+    public_key_id: *const kmip_id,
+    plaintext: kmip_bytes,
+    aad: kmip_bytes,
+    out_bundle: *mut kmip_buffer,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    use crate::memory::kmip_buffer;
+
+    guard(error, || {
+        // SAFETY: caller's promises.
+        let client = unsafe { kmip_client::of(client) }?;
+        unsafe { kmip_buffer::check(out_bundle)? };
+        let id = crate::convert::get::given_id(public_key_id, "public_key_id")?;
+        let pt = unsafe { plaintext.lent() }?.unwrap_or(&[]);
+        let aad_slice = unsafe { aad.lent() }?.unwrap_or(&[]);
+        let bundle = client.seal_pqc(id, pt, aad_slice)?;
+        unsafe { kmip_buffer::give(out_bundle, bundle.to_bytes()) }
+    })
+}
+
+/// Level-1 Zero-KMIP shortcut: opens a binary `PqcSealedBundle` using
+/// `private_key_id` and `aad`, writing plaintext into `out_plaintext`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_client_open_pqc(
+    client: *mut kmip_client,
+    private_key_id: *const kmip_id,
+    bundle_bytes: kmip_bytes,
+    aad: kmip_bytes,
+    out_plaintext: *mut kmip_buffer,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    use crate::memory::kmip_buffer;
+    use kmipkit::shortcuts::PqcSealedBundle;
+
+    guard(error, || {
+        // SAFETY: caller's promises.
+        let client = unsafe { kmip_client::of(client) }?;
+        unsafe { kmip_buffer::check(out_plaintext)? };
+        let id = crate::convert::get::given_id(private_key_id, "private_key_id")?;
+        let raw = unsafe { bundle_bytes.lent() }?.unwrap_or(&[]);
+        let bundle = PqcSealedBundle::from_bytes(raw)?;
+        let aad_slice = unsafe { aad.lent() }?.unwrap_or(&[]);
+        let pt = client.open_pqc(id, &bundle, aad_slice)?;
+        unsafe { kmip_buffer::give(out_plaintext, pt.as_slice().to_vec()) }
+    })
+}
+
+/// Level-1 Zero-KMIP shortcut: retrieves `length` random bytes from the server
+/// RNG into `out_bytes` (`kmip_buffer_free`).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_client_random_bytes(
+    client: *mut kmip_client,
+    length: i32,
+    out_bytes: *mut kmip_buffer,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    use crate::memory::kmip_buffer;
+
+    guard(error, || {
+        // SAFETY: caller's promises.
+        let client = unsafe { kmip_client::of(client) }?;
+        unsafe { kmip_buffer::check(out_bytes)? };
+        let bytes = client.random_bytes(length)?;
+        unsafe { kmip_buffer::give(out_bytes, bytes.as_slice().to_vec()) }
+    })
+}
+
+/// Level-1 Zero-KMIP shortcut: fetches a public key as SPKI PEM into `out_pem`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_client_get_public_key_pem(
+    client: *mut kmip_client,
+    unique_identifier: *const kmip_id,
+    out_pem: *mut kmip_buffer,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    use crate::memory::kmip_buffer;
+
+    guard(error, || {
+        // SAFETY: caller's promises.
+        let client = unsafe { kmip_client::of(client) }?;
+        unsafe { kmip_buffer::check(out_pem)? };
+        let id = crate::convert::get::given_id(unique_identifier, "unique_identifier")?;
+        let pem = client.get_public_key_pem(id)?;
+        unsafe { kmip_buffer::give(out_pem, pem.into_bytes()) }
+    })
+}
+
+/// Level-1 Zero-KMIP shortcut: fetches an X.509 certificate as PEM into `out_pem`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_client_get_certificate_pem(
+    client: *mut kmip_client,
+    unique_identifier: *const kmip_id,
+    out_pem: *mut kmip_buffer,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    use crate::memory::kmip_buffer;
+
+    guard(error, || {
+        // SAFETY: caller's promises.
+        let client = unsafe { kmip_client::of(client) }?;
+        unsafe { kmip_buffer::check(out_pem)? };
+        let id = crate::convert::get::given_id(unique_identifier, "unique_identifier")?;
+        let pem = client.get_certificate_pem(id)?;
+        unsafe { kmip_buffer::give(out_pem, pem.into_bytes()) }
+    })
+}
+
+/// Level-1 Zero-KMIP shortcut: explicitly extracts raw symmetric key bytes
+/// into `out_bytes` (`kmip_buffer_free`).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_client_get_raw_symmetric_key(
+    client: *mut kmip_client,
+    unique_identifier: *const kmip_id,
+    out_bytes: *mut kmip_buffer,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    use crate::memory::kmip_buffer;
+
+    guard(error, || {
+        // SAFETY: caller's promises.
+        let client = unsafe { kmip_client::of(client) }?;
+        unsafe { kmip_buffer::check(out_bytes)? };
+        let id = crate::convert::get::given_id(unique_identifier, "unique_identifier")?;
+        let key = client.get_raw_symmetric_key(id)?;
+        unsafe { kmip_buffer::give(out_bytes, key.as_slice().to_vec()) }
+    })
+}
+
+/// Level-1 Zero-KMIP shortcut: explicitly extracts a PKCS#8 private key as PEM
+/// into `out_pem` (`kmip_buffer_free`).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_client_get_private_key_pkcs8_pem(
+    client: *mut kmip_client,
+    unique_identifier: *const kmip_id,
+    out_pem: *mut kmip_buffer,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    use crate::memory::kmip_buffer;
+
+    guard(error, || {
+        // SAFETY: caller's promises.
+        let client = unsafe { kmip_client::of(client) }?;
+        unsafe { kmip_buffer::check(out_pem)? };
+        let id = crate::convert::get::given_id(unique_identifier, "unique_identifier")?;
+        let pem = client.get_private_key_pkcs8_pem(id)?;
+        unsafe { kmip_buffer::give(out_pem, pem.as_bytes().to_vec()) }
+    })
+}
+
+/// Level-1 Zero-KMIP shortcut: finds or creates-and-activates an AES key by
+/// `name`, returning its identifier UTF-8 bytes in `out_id` and whether it was
+/// newly created in `out_created`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_client_get_or_create_aes_key(
+    client: *mut kmip_client,
+    name: *const c_char,
+    bits: i32,
+    usage_mask: u32,
+    out_id: *mut kmip_buffer,
+    out_created: *mut bool,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    use crate::memory::kmip_buffer;
+    use kmipkit::spec::{CryptographicUsageMask, Mask as _};
+
+    guard(error, || {
+        // SAFETY: caller's promises.
+        let client = unsafe { kmip_client::of(client) }?;
+        unsafe { kmip_buffer::check(out_id)? };
+        let name = unsafe { crate::memory::text(name) }?
+            .ok_or_else(|| Failure::argument("name is required"))?;
+        let res = client.get_or_create_aes_key(
+            &name,
+            bits,
+            CryptographicUsageMask::from_bits(usage_mask),
+        )?;
+        if !out_created.is_null() {
+            // SAFETY: caller provided non-null bool pointer.
+            unsafe { out_created.write(res.created) };
+        }
+        let text = match res.unique_identifier {
+            kmipkit::protocol::Identifier::Id(s)
+            | kmipkit::protocol::Identifier::Reference(s)
+            | kmipkit::protocol::Identifier::Name(s) => s,
+            other => format!("{other:?}"),
+        };
+        unsafe { kmip_buffer::give(out_id, text.into_bytes()) }
+    })
+}
+
+/// Level-1 Zero-KMIP shortcut: executes an explicit purge (`Deactivate` if
+/// active -> `Destroy` -> `Obliterate`) on `unique_identifier` (KMIP 3.0).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_client_purge_and_obliterate(
+    client: *mut kmip_client,
+    unique_identifier: *const kmip_id,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: caller's promises.
+        let client = unsafe { kmip_client::of(client) }?;
+        let id = crate::convert::get::given_id(unique_identifier, "unique_identifier")?;
+        let plan = client.plan_purge_and_obliterate(id)?;
+        client.execute_purge_and_obliterate(&plan)?;
+        Ok(())
     })
 }
