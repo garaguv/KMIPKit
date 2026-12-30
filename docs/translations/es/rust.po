@@ -34,10 +34,8 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr "Un servidor KMIP ni un proxy, ni un almacén de claves, ni una biblioteca de criptografía: el servidor crea y usa sus claves, y lo que se calcula en el programa (TLS, el [cifrado de sobre](1), la comprobación de una firma) es de OpenSSL."
 
 #: docs/rust.md
-#, fuzzy
-#| msgid "Version 1.6.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against three real servers so far ([what was tested](5)). See [stability](6)."
 msgid "Version 1.6.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against five servers so far ([what was tested](5)). See [stability](6)."
-msgstr "Versión 1.6.1 (la primera versión estable fue la 1.0.0), en [crates.io](1). Las versiones se etiquetan `rust-vX.Y.Z` y se publican en crates.io, cada una con su apartado del [changelog](2) ([versiones](3)). Solo una versión MAJOR rompe un programa, aunque [una MINOR puede ser más estricta](4). Hasta ahora se ha probado con tres servidores reales ([qué se probó](5)). Véase [estabilidad](6)."
+msgstr "Versión 1.6.1 (la primera versión estable fue la 1.0.0), en [crates.io](1). Las versiones se etiquetan `rust-vX.Y.Z` y se publican en crates.io, cada una con su apartado del [changelog](2) ([versiones](3)). Solo una versión MAJOR rompe un programa, aunque [una MINOR puede ser más estricta](4). Hasta ahora se ha probado con cinco servidores ([qué se probó](5)). Véase [estabilidad](6)."
 
 #: docs/rust.md
 msgid "Using it from C, Java, C#, C++, Python, Go or Node.js: [c-abi.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
