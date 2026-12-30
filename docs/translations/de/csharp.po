@@ -922,7 +922,9 @@ msgid "**Process-wide**: once loaded, a profile lives for the rest of the proces
 msgstr "**Prozessweit**: Einmal geladen, lebt ein Profil für den Rest des Prozesses und ist für `Profile.Find`, `Profile.All()`, `DetectProfile()` und die Hinweise der Fehler aus jedem Thread sichtbar."
 
 #: docs/csharp/connecting.md
-msgid "**No silent overwrites**: loading an identical profile returns the first one; conflicting definitions for an existing product and version are refused. At most 256 profile files can be loaded per process."
+#, fuzzy
+#| msgid "**No silent overwrites**: loading an identical profile returns the first one; conflicting definitions for an existing product and version are refused. At most 256 profile files can be loaded per process."
+msgid "**No silent overwrites**: loading an identical profile returns the first one; conflicting definitions for an existing product and version are refused, but for a built-in one that sets nothing (from 1.6.1 on). At most 256 profile files can be loaded per process."
 msgstr "**Kein stillschweigendes Überschreiben**: Ein gleiches Profil zu laden gibt das erste zurück; widersprüchliche Definitionen für ein vorhandenes Produkt und eine vorhandene Version werden abgelehnt. Je Prozess lassen sich höchstens 256 Profildateien laden."
 
 #: docs/csharp/connecting.md

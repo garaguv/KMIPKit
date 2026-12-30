@@ -5626,7 +5626,9 @@ msgid "Of the servers verified, only Eviden KMS is recognised by its *Query*. Ut
 msgstr "검증한 서버 중 *Query*로 알아볼 수 있는 것은 Eviden KMS뿐입니다. Utimaco의 ESKM과 PQCToday 서버는 자신이 무엇인지 말하지 않고, keytend-kmip-server와 PyKMIP는 자신의 버전을 말하지 않으므로, 이들의 프로필로는 서버를 식별하지 못합니다. *Query*로 정해지지 않는 것은 *unknown*입니다."
 
 #: docs/agility.md
-msgid "A program that knows its server can say it, with a [profile](1) that it loads. The profile has the product as the page of the server names it, and the *Vendor Identification* that the server answers. For PyKMIP, from 1.6.1 on:"
+#, fuzzy
+#| msgid "A program that knows its server can say it, with a [profile](1) that it loads. The profile has the product as the page of the server names it, and the *Vendor Identification* that the server answers. For PyKMIP, from 1.6.1 on:"
+msgid "A program that knows its server is PyKMIP or keytend-kmip-server can say it, with a [profile](1) that it loads. For the versions of Utimaco's ESKM that have a built-in profile it cannot: that profile has a setting, and another is refused. The profile has the product as the page of the server names it, and the *Vendor Identification* that the server answers. For PyKMIP, from 1.6.1 on:"
 msgstr "서버가 무엇인지 아는 프로그램은 [프로필](1)을 불러와서 이를 알려 줄 수 있습니다. 프로필에는 서버의 페이지에 나오는 대로 쓴 제품 이름과, 서버가 응답하는 *Vendor Identification*이 들어갑니다. PyKMIP라면(1.6.1부터):"
 
 #: docs/agility.md

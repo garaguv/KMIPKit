@@ -4690,7 +4690,9 @@ msgid "The server is a product the library has a profile for."
 msgstr "サーバーが、ライブラリにプロファイルのある製品である。"
 
 #: docs/configuration.md
-msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is a number, as any Integer."
+#, fuzzy
+#| msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is a number, as any Integer."
+msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is by default a number, as any Integer."
 msgstr "JSON と XML で、列挙型の値を名前（`\"SymmetricKey\"`）で書くか、16 進数（`\"0x00000002\"`）で書くか。どちらも KMIP の書き方で、読み取りでは常に両方を受け付けます。1.6.1 以降、メッセージのバージョンより新しい KMIP のバージョンだけが定める値は、常に 16 進数で書きます。そのバージョンには名前がないためです。マスクのビットも同じです。ただし、JSON では、ほかのビットがないマスクは、Integer と同じく数値です。"
 
 #: docs/configuration.md

@@ -4690,7 +4690,9 @@ msgid "The server is a product the library has a profile for."
 msgstr "服务器是库已有 profile 的产品。"
 
 #: docs/configuration.md
-msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is a number, as any Integer."
+#, fuzzy
+#| msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is a number, as any Integer."
+msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is by default a number, as any Integer."
 msgstr "在 JSON 和 XML 中，枚举值按名称（`\"SymmetricKey\"`）还是以十六进制（`\"0x00000002\"`）写出。两者都符合 KMIP；读取时始终两者都支持。自 1.6.1 起，如果某个值只在比消息所用版本更新的 KMIP 版本中才有定义，则始终以十六进制写出：它在消息所用的版本中没有名称。掩码的各个位也是如此，但在 JSON 中，没有其他位的掩码写成数字，与任何 Integer 一样。"
 
 #: docs/configuration.md
