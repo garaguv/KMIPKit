@@ -263,7 +263,7 @@ impl Field for QueryObjectGroups {
     type Value = Option<ObjectGroups>;
 
     fn put(request: &mut Writer, tag: Tag, groups: &Option<ObjectGroups>) -> Result<()> {
-        if groups.is_some() && request.version() != Version::V2_1 {
+        if groups.is_some() && request.version() == Version::V3_0 {
             return Err(Error::NotInVersion {
                 what: "Object Groups in Query".into(),
                 version: request.version(),
@@ -274,7 +274,7 @@ impl Field for QueryObjectGroups {
 
     fn take(request: &mut Reader<'_>, tag: Tag) -> Result<Option<ObjectGroups>> {
         let groups = <Optional<Typed<ObjectGroups>> as Field>::take(request, tag)?;
-        if groups.is_some() && request.version() != Version::V2_1 {
+        if groups.is_some() && request.version() == Version::V3_0 {
             return Err(Error::NotInVersion {
                 what: "Object Groups in Query".into(),
                 version: request.version(),

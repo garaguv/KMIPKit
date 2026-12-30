@@ -18,12 +18,20 @@ use kmipkit::ttlv::Ttlv;
 
 /// Payloads of the vectors that are not valid for their version:
 /// `(error, explanation)`. Each must still occur.
-const KNOWN_DEVIATIONS: &[(&str, &str)] = &[(
-    "unexpected Certificate Request in Request Payload",
-    "the 2.1 Certify and Re-certify requests carry the certificate request in a Certificate \
-     Request Byte String, as KMIP 1.x did; the 2.1 payload tables name the field Certificate \
-     Request Value, which the 3.0 test cases use (TC-REKEY-9-21 to TC-REKEY-12-21)",
-)];
+const KNOWN_DEVIATIONS: &[(&str, &str)] = &[
+    (
+        "unexpected Certificate Request in Request Payload",
+        "the 2.1 Certify and Re-certify requests carry the certificate request in a Certificate \
+         Request Byte String, as KMIP 1.x did; the 2.1 payload tables name the field Certificate \
+         Request Value, which the 3.0 test cases use (TC-REKEY-9-21 to TC-REKEY-12-21)",
+    ),
+    (
+        "Object Groups in Query does not exist in KMIP 3.0",
+        "the 3.0 CND01 TC-MD-4-30 and TC-MD-5-30 test cases carry Object Groups in QueryRequest \
+         (carried over from KMIP 2.1 Table 282), whereas KMIP 3.0 CSD02 Table 391 removed Object \
+         Groups from QueryRequest",
+    ),
+];
 
 /// Which side of an operation a payload is.
 #[derive(Clone, Copy)]

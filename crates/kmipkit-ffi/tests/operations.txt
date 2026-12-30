@@ -171,13 +171,13 @@ credential object 4201A101000000104200A1070000000768756E7465723200
 credential_type number 7
 attributes attributes 42002A02000000040000000200000000|420053070000000C617474726962757465732D3200000000
 credential object 4201A101000000104200A1070000000768756E7465723200
-refused: Credential Type Password does not exist in KMIP 2.0
+refused: Password Credential does not exist in KMIP 2.0
 
 [CreateCredential request 2.1]
 credential_type number 7
 attributes attributes 42002A02000000040000000200000000|420053070000000C617474726962757465732D3200000000
 credential object 4201A101000000104200A1070000000768756E7465723200
-refused: Credential Type Password does not exist in KMIP 2.1
+refused: Password Credential does not exist in KMIP 2.1
 
 [CreateCredential response 3.0]
 unique_identifier id a-key
@@ -994,7 +994,7 @@ attributes attributes 42002A02000000040000000500000000|420053070000000C617474726
 query_functions numbers 2|3
 = 42007901000000204200740500000004000000020000000042007405000000040000000300000000
 without object_groups item 4201660100000000
-refused: Object Groups in Query does not exist in KMIP 2.0
+refused: Object Groups does not exist in KMIP 2.0
 
 [Query request 2.1]
 query_functions numbers 2|3

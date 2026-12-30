@@ -54,6 +54,7 @@
 
 #[cfg(feature = "tokio")]
 pub(crate) mod aio;
+mod async_ops;
 mod batch;
 mod calls;
 mod core;
@@ -63,15 +64,18 @@ mod identifiers;
 mod kind;
 mod pool;
 mod settings;
+mod streaming;
 mod trace;
 
+pub use async_ops::AsyncPollOptions;
 pub use batch::{Batch, BatchResults, Receipt};
 // For the C library, whose batches are filled before there is a `Batch`.
 #[doc(hidden)]
 pub use batch::Requests;
-pub use calls::{
-    AsyncPollOptions, Call, DecryptStream, EncryptStream, HashStream, MacStream, MacVerifyStream,
-    Retire, SignStream, SignatureVerifyStream,
+pub use calls::{Call, Retire};
+pub use streaming::{
+    DecryptStream, EncryptStream, HashStream, MacStream, MacVerifyStream, SignStream,
+    SignatureVerifyStream,
 };
 // For the C library, whose batches are filled before there is a `Batch`.
 #[doc(hidden)]

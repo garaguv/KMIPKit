@@ -224,6 +224,7 @@ client.add_attribute(&id, Attribute::Comment("first".into()));          // Add A
 client.set_attribute(&id, Attribute::Comment("only".into()));           // Set Attribute
 client.modify_attribute(&id, Attribute::Comment("other".into()));       // Modify Attribute
 client.delete_attribute(&id, Tag::Comment);                             // Delete Attribute
+client.delete_attribute_instance(&id, Attribute::Comment("first".into())); // Delete Attribute (specific instance)
 client.adjust_attribute(&id, Tag::ProtectionPeriod, AdjustmentType::Increment);   // Adjust Attribute
 ```
 
@@ -270,6 +271,7 @@ client.process(correlation_value);                                // Process (2.
 client.query_asynchronous_requests();                             // Query Asynchronous Requests (2.1, 3.0)
 client.set_endpoint_role(EndpointRole::Server);                   // Set Endpoint Role
 client.pkcs11(1);                                                 // PKCS#11; 1 is C_Initialize (spec::Pkcs11Function)
+client.pkcs11_function(kmipkit::spec::Pkcs11Function::CInitialize); // PKCS#11 (typed)
 client.interop(InteropFunction::Begin, "TC-1");                   // Interop
 ```
 

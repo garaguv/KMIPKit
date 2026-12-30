@@ -103,7 +103,7 @@ macro_rules! call_everything {
         let _ = $client.create_group().name("admins").send()$($wait)*;
         let _ = $client
             .create_credential(
-                CredentialType::UsernameAndPassword,
+                CredentialType::Password,
                 ManagedObject::PasswordCredential(PasswordCredential {
                     password: Some("hunter2".into()),
                     password_salt: None,

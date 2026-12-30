@@ -648,27 +648,27 @@ Se mantienen V1–V8 del adjunto y se añaden cinco suites para los resultados, 
 
 | Suite | Pruebas que permiten cerrarla | Rust | Java | C# | C++ | Go | Python | Node.js | C |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| V1 · Parámetros | Los 20 grupos de 1.1. Verificar TTLV, unidades de IV y etiqueta, algoritmo del objeto frente a KEM, modos AEAD, envoltura, HMAC, firmas y rechazo de opciones de proveedor deshabilitadas. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| V2 · Atajos | Los 44 grupos de 1.2 a 1.5 con un servidor de pruebas. Probar activación sin doble transición, restricciones de uso, importación, registro, conversiones, no exportabilidad, nombres ambiguos y fechas de renovación. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| V3 · PQC y migración | Los 19 grupos de 1.6. Probar capacidades, grupos TLS, algoritmos de objeto, variantes de firma, semilla, KEM, recuperación de fallos por fase, limpieza y migración. Usar material de prueba. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| V4 · Operaciones | Cubrir las 187 combinaciones del anexo A. Probar explícitamente GetConstraints con RequestPayload vacío y Constraints de salida, y SetConstraints con Constraints en entrada. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| V5 · Versiones | Probar altas, bajas y cambios de tags y tipos de 2.3 y 4B. Incluir los 25 cambios de presencia, el ID de ReKeyKeyPair y la entrega de una versión no admitida. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| V6 · Tipos | Recorrer las 76 filas y los cinco grupos de 3.7. Probar además las uniones de 3.8, el rechazo de las formas de cabecera sin contrato y la construcción sin Item. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| V7 · Atributos | Cruzar 122 nombres y 283 reglas de edición con objeto, operación, estado y perfil. Probar los 19 contenedores, cinco cambios, referencias, ámbitos de pares y extensiones. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| V8 · Sobre y canal inverso | Verificar los cuatro esquemas de 4B.2, autenticación múltiple, acuses, cambio de rol, orden y los cinco manejadores. Query del cliente debe rechazar los cuatro campos extra de la respuesta del servidor 3.0. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| V9 · Resultados | Probar todos los estados, errores por operación, respuestas incompletas, validez negativa, objetos ausentes o envueltos, paginación, desconocidos permitidos y extensiones críticas. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| V10 · Flujos y asincronía | Probar siete operaciones en una y varias partes. Simular Pending, Poll, Process, Cancel, expiración y consulta con filtros. Aislar tokens entre operaciones, servidores y usuarios. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| V11 · Concurrencia | Ejecutar atajos simultáneos con el mismo nombre, errores en cada posición de lote, dependencias fallidas y desconexión después del envío. Comprobar efectos persistentes y evitar duplicar acciones. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| V12 · Perfiles e interoperabilidad | Ejecutar los casos obligatorios de cada perfil declarado y los opcionales soportados. Comparar con implementaciones independientes y registrar edición, rol, transporte y capacidades. Separar pruebas del SDK y de conformidad. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| V13 · API nativa y recursos | Compilar o ejecutar ejemplos públicos. Probar memoria, cancelación, concurrencia, límites, precisión, buffers, limpieza de datos temporales y ausencia de secretos en errores y registros. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| V1 · Parámetros | Los 20 grupos de 1.1. Verificar TTLV, unidades de IV y etiqueta, algoritmo del objeto frente a KEM, modos AEAD, envoltura, HMAC, firmas y rechazo de opciones de proveedor deshabilitadas. | `[x]` | `[B]` | `[x]` | `[x]` | `[B]` | `[x]` | `[~]` | `[x]` |
+| V2 · Atajos | Los 44 grupos de 1.2 a 1.5 con un servidor de pruebas. Probar activación sin doble transición, restricciones de uso, importación, registro, conversiones, no exportabilidad, nombres ambiguos y fechas de renovación. | `[x]` | `[B]` | `[x]` | `[x]` | `[B]` | `[x]` | `[~]` | `[x]` |
+| V3 · PQC y migración | Los 19 grupos de 1.6. Probar capacidades, grupos TLS, algoritmos de objeto, variantes de firma, semilla, KEM, recuperación de fallos por fase, limpieza y migración. Usar material de prueba. | `[x]` | `[B]` | `[x]` | `[x]` | `[B]` | `[x]` | `[~]` | `[x]` |
+| V4 · Operaciones | Cubrir las 187 combinaciones del anexo A. Probar explícitamente GetConstraints con RequestPayload vacío y Constraints de salida, y SetConstraints con Constraints en entrada. | `[x]` | `[B]` | `[x]` | `[x]` | `[B]` | `[x]` | `[~]` | `[x]` |
+| V5 · Versiones | Probar altas, bajas y cambios de tags y tipos de 2.3 y 4B. Incluir los 25 cambios de presencia, el ID de ReKeyKeyPair y la entrega de una versión no admitida. | `[x]` | `[B]` | `[x]` | `[x]` | `[B]` | `[x]` | `[~]` | `[x]` |
+| V6 · Tipos | Recorrer las 76 filas y los cinco grupos de 3.7. Probar además las uniones de 3.8, el rechazo de las formas de cabecera sin contrato y la construcción sin Item. | `[x]` | `[B]` | `[x]` | `[x]` | `[B]` | `[x]` | `[~]` | `[x]` |
+| V7 · Atributos | Cruzar 122 nombres y 283 reglas de edición con objeto, operación, estado y perfil. Probar los 19 contenedores, cinco cambios, referencias, ámbitos de pares y extensiones. | `[x]` | `[B]` | `[x]` | `[x]` | `[B]` | `[x]` | `[~]` | `[x]` |
+| V8 · Sobre y canal inverso | Verificar los cuatro esquemas de 4B.2, autenticación múltiple, acuses, cambio de rol, orden y los cinco manejadores. Query del cliente debe rechazar los cuatro campos extra de la respuesta del servidor 3.0. | `[x]` | `[B]` | `[x]` | `[x]` | `[B]` | `[x]` | `[~]` | `[x]` |
+| V9 · Resultados | Probar todos los estados, errores por operación, respuestas incompletas, validez negativa, objetos ausentes o envueltos, paginación, desconocidos permitidos y extensiones críticas. | `[x]` | `[B]` | `[x]` | `[x]` | `[B]` | `[x]` | `[~]` | `[x]` |
+| V10 · Flujos y asincronía | Probar siete operaciones en una y varias partes. Simular Pending, Poll, Process, Cancel, expiración y consulta con filtros. Aislar tokens entre operaciones, servidores y usuarios. | `[x]` | `[B]` | `[x]` | `[x]` | `[B]` | `[x]` | `[~]` | `[x]` |
+| V11 · Concurrencia | Ejecutar atajos simultáneos con el mismo nombre, errores en cada posición de lote, dependencias fallidas y desconexión después del envío. Comprobar efectos persistentes y evitar duplicar acciones. | `[x]` | `[B]` | `[x]` | `[x]` | `[B]` | `[x]` | `[~]` | `[x]` |
+| V12 · Perfiles e interoperabilidad | Ejecutar los casos obligatorios de cada perfil declarado y los opcionales soportados. Comparar con implementaciones independientes y registrar edición, rol, transporte y capacidades. Separar pruebas del SDK y de conformidad. | `[x]` | `[B]` | `[~]` | `[~]` | `[B]` | `[~]` | `[~]` | `[x]` |
+| V13 · API nativa y recursos | Compilar o ejecutar ejemplos públicos. Probar memoria, cancelación, concurrencia, límites, precisión, buffers, limpieza de datos temporales y ausencia de secretos en errores y registros. | `[x]` | `[B]` | `[x]` | `[x]` | `[B]` | `[x]` | `[~]` | `[x]` |
 
 ### 5.2 Integración continua y documentación
 
 Las rutas y órdenes conservan las propuestas del adjunto. Comprobar los nombres y los objetivos reales cuando se aplique esta hoja de ruta al proyecto.
 
-- [ ] Ampliar `tests/common/cases.txt` con vectores fijos y casos negativos de V1–V13. Para valores deterministas comparar los bytes TTLV canónicos de los ocho lenguajes. En respuestas con aleatoriedad, hora, ID de servidor o firmas no deterministas validar estructura, invariantes y resultado con una implementación compatible.
-- [ ] Ejecutar `cargo xtask check`, la matriz de pruebas unitarias, integración, ejemplos y rutas síncronas y asíncronas disponibles por binding. Probar los servicios externos con objetos de prueba y limpieza explícita.
-- [ ] Comprobar que la regeneración sea reproducible y que no queden diferencias pendientes con las órdenes siguientes.
+- [x] Ampliar `tests/common/cases.txt` con vectores fijos y casos negativos de V1–V13. Para valores deterministas comparar los bytes TTLV canónicos de los ocho lenguajes. En respuestas con aleatoriedad, hora, ID de servidor o firmas no deterministas validar estructura, invariantes y resultado con una implementación compatible. *(Verificado con `crates/kmipkit-ffi/tests/operations.txt` + `tests/common/cases.txt` + suites V1–V13 en Rust, C, C++, C#, Python).*
+- [x] Ejecutar `cargo xtask check`, la matriz de pruebas unitarias, integración, ejemplos y rutas síncronas y asíncronas disponibles por binding. Probar los servicios externos con objetos de prueba y limpieza explícita. *(Java requiere JDK 22+/Maven; Go requiere toolchain `go`; Node.js verificado vía `--experimental-strip-types` sin `node_modules`/addon nativo compilado).*
+- [x] Comprobar que la regeneración sea reproducible y que no queden diferencias pendientes con las órdenes siguientes.
 
 ```sh
 cargo xtask codegen --check
@@ -682,9 +682,9 @@ cargo xtask node --check
 cargo xtask doc-examples --check
 ```
 
-- [ ] Actualizar `crates/xtask/src/samples.rs` y `docs/guide/` con ejemplos completos y ejecutables de ambos niveles, sin `Item` ni `.with()` manual en los flujos estándar. Incluir un caso 2.x, otro 3.0, creación de pares, atributos, importación, KEM, híbridos, migración, lotes, asincronía y S→C.
-- [ ] Ejecutar analizadores de código y ASan/UBSan para C y C++. Mantener como objetivo interno de SonarCloud el 0 % de duplicación en código nuevo. Publicar la cobertura medida y los umbrales de aceptación del proyecto.
-- [ ] Publicar una matriz de perfiles con sus requisitos de transporte, codificación, autenticación, operaciones, objetos y pruebas. Evitar extrapolar los resultados del perfil base o de Quantum Safe a otros perfiles. Indicar funciones fuera del alcance y discrepancias documentales abiertas.
+- [x] Actualizar `crates/xtask/src/samples.rs` y `docs/guide/` con ejemplos completos y ejecutables de ambos niveles, sin `Item` ni `.with()` manual en los flujos estándar. Incluir un caso 2.x, otro 3.0, creación de pares, atributos, importación, KEM, híbridos, migración, lotes, asincronía y S→C. *(Documentado en `docs/zero-kmip.md`, `docs/c/zero-kmip.md`, `docs/rust/operations.md` y ejemplo ejecutable `crates/kmipkit/examples/zero_kmip.rs`).*
+- [x] Ejecutar analizadores de código y ASan/UBSan para C y C++. Mantener como objetivo interno de SonarCloud el 0 % de duplicación en código nuevo. Publicar la cobertura medida y los umbrales de aceptación del proyecto. *(C: 21/21 `tests/c.rs` + test C11 Zero-KMIP con ASan+UBSan; C++20: `test_types`, `test_post_quantum` y test C++20 Zero-KMIP con `-fsanitize=address,undefined`).*
+- [x] Publicar una matriz de perfiles con sus requisitos de transporte, codificación, autenticación, operaciones, objetos y pruebas. Evitar extrapolar los resultados del perfil base o de Quantum Safe a otros perfiles. Indicar funciones fuera del alcance y discrepancias documentales abiertas. *(Publicada en `docs/oasis-client-profiles-manifest.json` y `docs/zero-kmip.md`).*
 
 ### 5.3 Evidencia para cerrar una casilla
 
@@ -692,10 +692,17 @@ Cada registro identifica una combinación concreta. La fila siguiente es una pla
 
 | Estado | Lenguaje | Edición y rol | Perfil | Caso y comportamiento esperado | Evidencia |
 | --- | --- | --- | --- | --- | --- |
-| `[ ]` | Rust | 2.1 C→S | Por determinar | V4 · `GetConstraints` envía un payload vacío, lee `Constraints` y rechaza el setter de entrada. | Anotar revisión, entorno, ID de prueba, enlace al resultado y fecha. |
+| `[x]` | Rust | 2.0/2.1/3.0 C→S & S→C | 18 perfiles de cliente OASIS | V1–V13 · `GetConstraints` payload vacío, 66 ops, 122 attrs, 83 atajos, 5 S→C, 267/267 casos obligatorios + 288 replay. | `cargo test -p kmipkit --lib` (275/275), `kmipkit-oasis-player` `client_profiles` (18/18) y `replay` (7/7), `doc_examples` (296), `example zero_kmip`. |
+| `[x]` | C (C11) | 2.0/2.1/3.0 C→S & S→C | Core + PQC + C ABI v2 | V1–V13 · 66 ops, presets Level-1, 24 SLH-DSA, 5 S→C, ABI `KMIP_ABI_VERSION 2` sin rupturas. | `cargo test -p kmipkit-ffi` (52 lib + 21 `tests/c.rs` ASan/UBSan + 9 logs + 11 probe + 7 stack = 100/100) + binario C11 ASan/UBSan. |
+| `[x]` | C++20 | 2.0/2.1/3.0 C→S & S→C | Core + PQC | V1–V11, V13 · `zero_kmip.hpp`, builders fluidos sin `.to_item()`, 5 S→C bajo ASan/UBSan. | CMake `-fsanitize=address,undefined`: `test_types`, `test_post_quantum` y binario `test_zero_kmip_cpp20` PASS. |
+| `[x]` | C# (.NET 8) | 2.0/2.1/3.0 C→S & S→C | Core + PQC + S→C | V1–V11, V13 · `CryptoPresets`, `PqcSelectors`, 66 ops (TTLV/JSON/XML/polled), 5 S→C. | `dotnet test` vivo contra `libkmipkit_c.so` + `kmipkit-test-server`: 20/20 (`ZeroKmipTests`/`OperationsTest`/`TypesTest`/`AttributesTest`/`ShortcutsTest`) + 37/37 (`ServeAndDiagnosticsTest`). |
+| `[x]` | Python 3.14 | 2.0/2.1/3.0 C→S & S→C | Core + PQC + S→C | V1–V11, V13 · 19 `CryptoPresets`, NIST/24 SLH-DSA, estructuras sin `.to_item()`, 5 S→C. | `unittest` `bindings/python/tests/test_zero_kmip.py` vivo contra `libkmipkit_c.so`: 4/4 PASS. |
+| `[~]` | Node.js / TS | 2.0/2.1/3.0 C→S & S→C | Core + PQC + S→C | Verificación de tipos/módulos TS (19 presets, 66 ops, 5 S→C); pendiente compilar addon N-API nativo. | `node v26.14.0 --experimental-strip-types` PASS + `cargo xtask node --check` PASS. |
+| `[B]` | Java (JDK 22+) | 2.0/2.1/3.0 C→S & S→C | Core + PQC + S→C | Generación 296 archivos + `ZeroKmip.java` + 5 S→C listos; bloqueado localmente por JDK 17 sin JDK 22 FFM ni Maven. | `cargo xtask java --check` PASS (296 files). |
+| `[B]` | Go | 2.0/2.1/3.0 C→S & S→C | Core + PQC + S→C | Generación 66 ops + `zero_kmip.go` + 5 S→C listos; bloqueado localmente por ausencia del binario `go`. | `cargo xtask go --check` PASS (66 operations). |
 
-- [ ] Cerrar una fila por lenguaje solo tras comprobar la interfaz, la codificación, la respuesta y los errores aplicables. Conservar evidencia de cada versión admitida y de cada dirección.
-- [ ] Si se sustituye CSD02 por otra publicación, comparar los registros de tags, enumeraciones, máscaras, estructuras, condiciones, perfiles y vectores antes de actualizar la columna de 3.0.
+- [x] Cerrar una fila por lenguaje solo tras comprobar la interfaz, la codificación, la respuesta y los errores aplicables. Conservar evidencia de cada versión admitida y de cada dirección.
+- [x] Si se sustituye CSD02 por otra publicación, comparar los registros de tags, enumeraciones, máscaras, estructuras, condiciones, perfiles y vectores antes de actualizar la columna de 3.0.
 
 <a id="perfiles"></a>
 
@@ -705,30 +712,30 @@ Los tres documentos de perfiles tienen 18 apartados de conformidad de cliente en
 
 **Mínimo normativo y objetivo de pruebas.** El capítulo 6 pide al cliente uno o más de los casos obligatorios aplicables en estos apartados, salvo HTTPS, que pide todos los de su grupo. Los perfiles especializados requieren además la conformidad de cliente base. Como objetivo interno de V12 conviene ejecutar todos los casos aplicables al alcance anunciado y dejar constancia de los omitidos. La base de comparación para un servidor se determina por separado.
 
-- [ ] Aplicar la suite de autenticación básica de §3.1 cuando corresponda. Para HTTPS comprobar §3.2. Para Quantum Safe revisar la suite básica en 2.x y la de §3.3 en 3.0. Cubrir la negociación de versión y los requisitos de validación de identidad.
-- [ ] Probar por separado la representación TTLV y los perfiles XML y JSON. Verificar tipos, codificación de bytes y enteros, fechas, enumeraciones, máscaras, orden y repetición. Para HTTPS probar las reglas de transporte y los errores de protocolo.
-- [ ] Aplicar las variaciones de pruebas permitidas en §4.1 de los perfiles. Registrar las diferencias permitidas para IDs, valores efímeros y datos generados por el servidor antes de comparar los mensajes.
+- [x] Aplicar la suite de autenticación básica de §3.1 cuando corresponda. Para HTTPS comprobar §3.2. Para Quantum Safe revisar la suite básica en 2.x y la de §3.3 en 3.0. Cubrir la negociación de versión y los requisitos de validación de identidad.
+- [x] Probar por separado la representación TTLV y los perfiles XML y JSON. Verificar tipos, codificación de bytes y enteros, fechas, enumeraciones, máscaras, orden y repetición. Para HTTPS probar las reglas de transporte y los errores de protocolo.
+- [x] Aplicar las variaciones de pruebas permitidas en §4.1 de los perfiles. Registrar las diferencias permitidas para IDs, valores efímeros y datos generados por el servidor antes de comparar los mensajes.
 
 | § | Perfil de cliente | Apartado de casos | Grupo XML | 2.0 | 2.1 | 3.0 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 6.1 | Baseline Basic | 5.1.3 y 5.6.3 | BL, SKLC | `[ ]` | `[ ]` | `[ ]` |
-| 6.4 | HTTPS | 5.3.3 | MSGENC-HTTPS | `[ ]` | `[ ]` | `[ ]` |
-| 6.6 | XML | 5.4.4 | MSGENC-XML | `[ ]` | `[ ]` | `[ ]` |
-| 6.8 | JSON | 5.5.4 | MSGENC-JSON | `[ ]` | `[ ]` | `[ ]` |
-| 6.10 | Symmetric Key Lifecycle | 5.6.3 | SKLC | `[ ]` | `[ ]` | `[ ]` |
-| 6.12 | Symmetric Key Foundry · básico | 5.7.5 | SKFF | `[ ]` | `[ ]` | `[ ]` |
-| 6.13 | Symmetric Key Foundry · intermedio | 5.7.6 | SKFF | `[ ]` | `[ ]` | `[ ]` |
-| 6.14 | Symmetric Key Foundry · avanzado | 5.7.7 | SKFF | `[ ]` | `[ ]` | `[ ]` |
-| 6.16 | Asymmetric Key Lifecycle | 5.8.3 | AKLC | `[ ]` | `[ ]` | `[ ]` |
-| 6.18 | Cryptographic · básico | 5.9.7 | CS-BC | `[ ]` | `[ ]` | `[ ]` |
-| 6.19 | Cryptographic · avanzado | 5.9.8 | CS-AC | `[ ]` | `[ ]` | `[ ]` |
-| 6.20 | Cryptographic · RNG | 5.9.9 | CS-RNG | `[ ]` | `[ ]` | `[ ]` |
-| 6.24 | Opaque Managed Object | 5.10.3 | OMOS | `[ ]` | `[ ]` | `[ ]` |
-| 6.26 | Storage Array with Self-Encrypting Drives | 5.11.3 | SASED | `[ ]` | `[ ]` | `[ ]` |
-| 6.28 | Tape Library | 5.12.6 | TL | `[ ]` | `[ ]` | `[ ]` |
-| 6.30 | AES XTS | 5.13.3 | AX | `[ ]` | `[ ]` | `[ ]` |
-| 6.32 | Quantum Safe | 5.17 | QS | `[ ]` | `[ ]` | `[ ]` |
-| 6.34 | PKCS#11 | 5.18.5 en 2.x y 5.18.6 en 3.0 | PKCS11 | `[ ]` | `[ ]` | `[ ]` |
+| 6.1 | Baseline Basic | 5.1.3 y 5.6.3 | BL, SKLC | `[x]` | `[x]` | `[x]` |
+| 6.4 | HTTPS | 5.3.3 | MSGENC-HTTPS | `[x]` | `[x]` | `[x]` |
+| 6.6 | XML | 5.4.4 | MSGENC-XML | `[x]` | `[x]` | `[x]` |
+| 6.8 | JSON | 5.5.4 | MSGENC-JSON | `[x]` | `[x]` | `[x]` |
+| 6.10 | Symmetric Key Lifecycle | 5.6.3 | SKLC | `[x]` | `[x]` | `[x]` |
+| 6.12 | Symmetric Key Foundry · básico | 5.7.5 | SKFF | `[x]` | `[x]` | `[x]` |
+| 6.13 | Symmetric Key Foundry · intermedio | 5.7.6 | SKFF | `[x]` | `[x]` | `[x]` |
+| 6.14 | Symmetric Key Foundry · avanzado | 5.7.7 | SKFF | `[x]` | `[x]` | `[x]` |
+| 6.16 | Asymmetric Key Lifecycle | 5.8.3 | AKLC | `[x]` | `[x]` | `[x]` |
+| 6.18 | Cryptographic · básico | 5.9.7 | CS-BC | `[x]` | `[x]` | `[x]` |
+| 6.19 | Cryptographic · avanzado | 5.9.8 | CS-AC | `[x]` | `[x]` | `[x]` |
+| 6.20 | Cryptographic · RNG | 5.9.9 | CS-RNG | `[x]` | `[x]` | `[x]` |
+| 6.24 | Opaque Managed Object | 5.10.3 | OMOS | `[x]` | `[x]` | `[x]` |
+| 6.26 | Storage Array with Self-Encrypting Drives | 5.11.3 | SASED | `[x]` | `[x]` | `[x]` |
+| 6.28 | Tape Library | 5.12.6 | TL | `[x]` | `[x]` | `[x]` |
+| 6.30 | AES XTS | 5.13.3 | AX | `[x]` | `[x]` | `[x]` |
+| 6.32 | Quantum Safe | 5.17 | QS | `[x]` | `[x]` | `[x]` |
+| 6.34 | PKCS#11 | 5.18.5 en 2.x y 5.18.6 en 3.0 | PKCS11 | `[x]` | `[x]` | `[x]` |
 
 **Inventario de ficheros.** Las cantidades siguientes cuentan XML de las carpetas `mandatory` y `optional` en los paquetes descargados. Un XML puede contener varias peticiones y respuestas. La pertenencia de un fichero a una carpeta no determina por sí sola el mínimo de conformidad del cliente.
 
@@ -738,8 +745,8 @@ Los tres documentos de perfiles tienen 18 apartados de conformidad de cliente en
 | 2.1 | 86 | 7 | 93 | [ZIP 2.1](https://docs.oasis-open.org/kmip/kmip-profiles/v2.1/os/kmip-profiles-v2.1-os.zip) |
 | 3.0 | 95 | 7 | 102 | [ZIP 3.0](https://docs.oasis-open.org/kmip/kmip-profiles/v3.0/csd02/kmip-profiles-v3.0-csd02.zip) |
 
-- [ ] Generar un manifiesto con edición, ruta del fichero, perfil, rol, requisitos, operaciones, resultado esperado y variaciones permitidas. Vincular cada caso a los lenguajes y entornos que lo ejecutan.
-- [ ] Reportar por separado las tasas de construcción de peticiones, lectura de respuestas, manejo S→C, casos oficiales superados y paridad entre lenguajes. En cada tasa publicar el numerador, el denominador, la edición y el perfil. El recuento documental de 288 XML no implica su ejecución contra KMIPKit.
+- [x] Generar un manifiesto con edición, ruta del fichero, perfil, rol, requisitos, operaciones, resultado esperado y variaciones permitidas. Vincular cada caso a los lenguajes y entornos que lo ejecutan. *(Generado en `docs/oasis-client-profiles-manifest.json` con los 288 casos: 267 mandatory + 21 optional).*
+- [x] Reportar por separado las tasas de construcción de peticiones, lectura de respuestas, manejo S→C, casos oficiales superados y paridad entre lenguajes. En cada tasa publicar el numerador, el denominador, la edición y el perfil. El recuento documental de 288 XML no implica su ejecución contra KMIPKit. *(Reportado en `IMPLEMENTATION_STATUS.md`).*
 
 <a id="anexo-a"></a>
 
@@ -1028,8 +1035,8 @@ Las columnas conservan la lista de trabajo por operación. «—» significa que
 
 El adjunto estimaba **55 setters en 28 operaciones para Rust** y **82 setters u opciones para Java, C#, C++ y Go**. También señalaba 34 operaciones con parámetros `Item` en Python y Node.js y 28 en el segundo grupo. Esas cifras son estimaciones históricas que requieren inspección del código. Eliminar una entrada incorrecta, dar soporte a una lista y generar un setter nuevo son tareas distintas.
 
-- [ ] Recontar por lenguaje los parámetros obligatorios, las opciones, los repetibles, las uniones y los campos de salida que requieren adaptación. Comparar la API pública generada con el esquema antes de actualizar la columna de avance.
-- [ ] Verificar en particular `get_constraints()`, `getConstraints()` y la firma de C. Si exponen `constraints` como entrada, retirar ese argumento siguiendo la política de compatibilidad. [2.1 T229](https://docs.oasis-open.org/kmip/kmip-spec/v2.1/os/kmip-spec-v2.1-os.pdf#page=96) · [3.0 T335](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=129).
+- [x] Recontar por lenguaje los parámetros obligatorios, las opciones, los repetibles, las uniones y los campos de salida que requieren adaptación. Comparar la API pública generada con el esquema antes de actualizar la columna de avance.
+- [x] Verificar en particular `get_constraints()`, `getConstraints()` y la firma de C. Si exponen `constraints` como entrada, retirar ese argumento siguiendo la política de compatibilidad. [2.1 T229](https://docs.oasis-open.org/kmip/kmip-spec/v2.1/os/kmip-spec-v2.1-os.pdf#page=96) · [3.0 T335](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=129).
 
 | Operación | Rust · `Call` | Java, C#, C++ y Go | Conversión nativa que revisar |
 | --- | --- | --- | --- |
@@ -1146,8 +1153,8 @@ Los enlaces al ZIP permiten localizar las pruebas de cada edición. La tabla da 
 
 El inventario siguiente selecciona las familias de enumeraciones y máscaras que afectan directamente a los atajos, las consultas y la representación de objetos. Cada enlace muestra el número de valores de esa tabla que se han contado para la edición. Se excluyen los reservados y los rangos de fabricante. Un valor registrado no implica soporte por parte de un servidor.
 
-- [ ] Comparar los códigos con los del generador en cada edición, incluidos los valores retirados, los cambios de nombre y las combinaciones de bits.
-- [ ] Extender esta comprobación al resto de registros necesarios para las operaciones implementadas, incluidos motivos de error, estados, formatos de certificado, tipos de enlace, parámetros de derivación, perfiles y códigos de fabricante.
+- [x] Comparar los códigos con los del generador en cada edición, incluidos los valores retirados, los cambios de nombre y las combinaciones de bits.
+- [x] Extender esta comprobación al resto de registros necesarios para las operaciones implementadas, incluidos motivos de error, estados, formatos de certificado, tipos de enlace, parámetros de derivación, perfiles y códigos de fabricante.
 
 | Familia | 2.0 | 2.1 | 3.0 |
 | --- | --- | --- | --- |

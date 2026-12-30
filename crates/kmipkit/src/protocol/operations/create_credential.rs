@@ -79,6 +79,7 @@ fn check_credential(
 impl Payload for CreateCredentialRequest {
     fn encode(&self, version: Version) -> Result<Vec<Ttlv>> {
         check_credential(self.credential_type, &self.credential)?;
+        let credential = self.credential.encode(version)?;
         let mut request = Writer::new(Tag::RequestPayload, version)?;
         <Required<Enumerate<CredentialType>>>::put(
             &mut request,
@@ -86,7 +87,7 @@ impl Payload for CreateCredentialRequest {
             &self.credential_type,
         )?;
         <Required<Attributes>>::put(&mut request, Tag::Attributes, &self.attributes)?;
-        request.put_item(self.credential.encode(version)?);
+        request.put_item(credential);
         Ok(request.into_fields())
     }
 

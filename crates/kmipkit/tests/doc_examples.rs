@@ -6406,6 +6406,7 @@ mod docs_rust_operations_3 {
         client.set_attribute(&id, Attribute::Comment("only".into()));           // Set Attribute
         client.modify_attribute(&id, Attribute::Comment("other".into()));       // Modify Attribute
         client.delete_attribute(&id, Tag::Comment);                             // Delete Attribute
+        client.delete_attribute_instance(&id, Attribute::Comment("first".into())); // Delete Attribute (specific instance)
         client.adjust_attribute(&id, Tag::ProtectionPeriod, AdjustmentType::Increment);   // Adjust Attribute
         Ok(())
     }
@@ -6468,6 +6469,7 @@ mod docs_rust_operations_5 {
         client.query_asynchronous_requests();                             // Query Asynchronous Requests (2.1, 3.0)
         client.set_endpoint_role(EndpointRole::Server);                   // Set Endpoint Role
         client.pkcs11(1);                                                 // PKCS#11; 1 is C_Initialize (spec::Pkcs11Function)
+        client.pkcs11_function(kmipkit::spec::Pkcs11Function::CInitialize); // PKCS#11 (typed)
         client.interop(InteropFunction::Begin, "TC-1");                   // Interop
         Ok(())
     }
@@ -7915,6 +7917,64 @@ mod docs_versioning_2 {
 
         assert_eq!(Operation::Ping.versions(), VersionSet::since(Version::V2_1));
         assert!(!Tag::BatchCount.is_defined_in(Version::V3_0)); // reserved in 3.0
+        Ok(())
+    }
+}
+
+/// `docs/zero-kmip.md`, example 1.
+#[rustfmt::skip]
+mod docs_zero_kmip_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::client::{AsyncPollOptions, WithAttributes};
+        use kmipkit::protocol::attributes::CryptographicParameters;
+        use kmipkit::shortcuts::{
+            KemUsagePolicy, MlDsaLevel, MlKemLevel, SlhDsaFamily, SlhDsaMode, SlhDsaSelector, SlhDsaSpeed,
+            WithQuantumSafePolicy,
+        };
+        use kmipkit::spec::{CryptographicUsageMask, ProtectionLevel};
+        use kmipkit::{Client, Error};
+
+        fn zero_kmip_rust(client: &mut Client) -> Result<(), Error> {
+            // Level 1: Create & activate an AES-256 key, then encrypt/decrypt with AES-GCM.
+            let key = client.get_or_create_aes_key(
+                "payments-kek",
+                256,
+                CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT,
+            )?;
+            let sealed = client.encrypt_aes_gcm(key.unique_identifier.clone(), b"invoice-42".to_vec(), Some(b"v1".to_vec()))?;
+            let _plain = client.decrypt_aes_gcm(key.unique_identifier, &sealed, Some(b"v1".to_vec()))?;
+
+            // Level 1 PQC (KMIP 3.0): Explicit KEM usage policy + ML-KEM-768 + seal_pqc/open_pqc.
+            let kem_policy = KemUsagePolicy::new(
+                CryptographicUsageMask::DECRYPT,
+                CryptographicUsageMask::ENCRYPT,
+            )
+            .map_err(Error::InvalidRequest)?;
+            let kem = client
+                .create_ml_kem_key_pair(MlKemLevel::L768, Some(kem_policy))?
+                .quantum_safe_policy(86_400 * 365, ProtectionLevel::High)
+                .send()?;
+            let bundle = client.seal_pqc(kem.public_key_unique_identifier, b"pqc-secret", b"aad")?;
+            let _opened = client.open_pqc(kem.private_key_unique_identifier, &bundle, b"aad")?;
+
+            // Level 1 FIPS 205 SLH-DSA (all 24 pure + pre-hash variants).
+            let slh = SlhDsaSelector::new(SlhDsaFamily::Shake, 5, SlhDsaSpeed::Fast, SlhDsaMode::Pure);
+            let _slh_pair = client.create_slh_dsa_key_pair(slh)?.send()?;
+
+            // Level 2: Multi-part streaming & async wait without manual TTLV.
+            let mut stream = client.encrypt_stream("k1", Some(CryptographicParameters::aes_gcm()));
+            let _ = stream.update(b"chunk-1".to_vec())?;
+            let _ = stream.finish(Some(b"chunk-2".to_vec()))?;
+
+            let _ = client
+                .create_ml_dsa_key_pair(MlDsaLevel::L65)
+                .send_and_wait(AsyncPollOptions::new())?;
+            Ok(())
+        }
         Ok(())
     }
 }
