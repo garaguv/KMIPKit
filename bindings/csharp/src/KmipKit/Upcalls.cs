@@ -641,6 +641,12 @@ internal static unsafe class Upcalls
     internal static nint OnQueryPtr =>
         (nint)(delegate* unmanaged[Cdecl]<nint, nint, uint, nint, nint, uint>)&OnQuery;
 
+    internal static nint OnDiscoverVersionsPtr =>
+        (nint)(delegate* unmanaged[Cdecl]<nint, nint, uint, nint, nint, uint>)&OnDiscoverVersions;
+
+    internal static nint OnSetEndpointRolePtr =>
+        (nint)(delegate* unmanaged[Cdecl]<nint, nint, uint, nint, nint, uint>)&OnSetEndpointRole;
+
     internal static nint OnMessagePtr =>
         (nint)(delegate* unmanaged[Cdecl]<nint, uint, void>)&OnMessage;
 
@@ -706,26 +712,51 @@ internal static unsafe class Upcalls
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static uint OnQuery(nint user, nint requestPtr, uint version, nint responsePtr, nint refusal)
+    private static uint OnQuery(nint user, nint requestPtr, uint version, nint responsePtr, nint refusal) =>
+        Asked(user, responsePtr, refusal, QueryResponse.Read,
+            (handler, answer) => handler.QueryHandler?.Invoke(
+                QueryRequest.FromNative(requestPtr), KmipVersionExtensions.FromNumber(version), answer),
+            (answer, arena) => answer.Write(arena, responsePtr));
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static uint OnDiscoverVersions(
+        nint user, nint requestPtr, uint version, nint responsePtr, nint refusal) =>
+        Asked(user, responsePtr, refusal, DiscoverVersionsResponse.Read,
+            (handler, answer) => handler.DiscoverVersionsHandler?.Invoke(
+                DiscoverVersionsRequest.FromNative(requestPtr), KmipVersionExtensions.FromNumber(version), answer),
+            (answer, arena) => answer.Write(arena, responsePtr));
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static uint OnSetEndpointRole(
+        nint user, nint requestPtr, uint version, nint responsePtr, nint refusal) =>
+        Asked(user, responsePtr, refusal, SetEndpointRoleResponse.Read,
+            (handler, answer) => handler.SetEndpointRoleHandler?.Invoke(
+                SetEndpointRoleRequest.FromNative(requestPtr), KmipVersionExtensions.FromNumber(version), answer),
+            (answer, arena) => answer.Write(arena, responsePtr));
+
+    /// <summary>What a function of the handler answers, which starts from the answer of the library.</summary>
+    private static uint Asked<TResponse>(
+        nint user, nint responsePtr, nint refusal, Func<nint, TResponse> read,
+        Func<Handler, TResponse, TResponse?> ask, Action<TResponse, MarshalArena> write)
+        where TResponse : class
     {
         uint result = ResultReason.GeneralFailure;
         Guarded(() =>
         {
-            if (Get(user) is not HandlerState state || state.Handler.QueryHandler is null)
+            if (Get(user) is not HandlerState state)
             {
                 result = 0;
                 return;
             }
             try
             {
-                var req = QueryRequest.FromNative(requestPtr);
-                var current = QueryResponse.Read(responsePtr);
-                var updated = state.Handler.QueryHandler(req, KmipVersionExtensions.FromNumber(version), current);
+                TResponse current = read(responsePtr);
+                TResponse? updated = ask(state.Handler, current);
                 if (updated is not null && !ReferenceEquals(updated, current))
                 {
                     // Memory owned by state.QueryArena lives until the next callback or serve() ends.
                     state.ResetQueryArena();
-                    updated.Write(state.QueryArena, responsePtr);
+                    write(updated, state.QueryArena);
                 }
                 result = 0;
             }

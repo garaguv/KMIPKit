@@ -62,6 +62,7 @@ from kmipkit.constants import (
     CryptographicAlgorithm,
     DerivationMethod,
     Encoding,
+    EndpointRole,
     EnumerationNames,
     EventKind,
     ExtensionNames,
@@ -96,12 +97,18 @@ from kmipkit.operations import (
     CreateRequest,
     DestroyRequest,
     DestroyResponse,
+    DiscoverVersionsRequest,
+    DiscoverVersionsResponse,
     EncryptRequest,
     EncryptResponse,
     GetRequest,
     GetResponse,
+    PutRequest,
     QueryRequest,
+    QueryResponse,
     RegisterRequest,
+    SetEndpointRoleRequest,
+    SetEndpointRoleResponse,
 )
 from kmipkit.structures import (
     Certificate,
@@ -1190,6 +1197,68 @@ def test_common_trace_of_a_cancelled_call() -> None:
 
     asyncio.run(main())
     assert unsent == [True, False]
+
+
+class Answers(kmipkit.Handler):
+    """The handler of `answers_of_a_handler`: what it does is its word."""
+
+    def __init__(self, word: str) -> None:
+        self.word = word
+
+    def refuses(self) -> None:
+        if self.word == "refuses":
+            raise kmipkit.Refusal(ResultReason.PERMISSION_DENIED, "not now")
+
+    def on_put(self, request: PutRequest) -> None:
+        del request
+
+    def on_query(
+        self, request: QueryRequest, version: Version, response: QueryResponse
+    ) -> QueryResponse | None:
+        self.refuses()
+        changes: dict[str, dict[str, Any]] = {
+            "other": {"vendor_identification": "Example"},
+            "namespaces": {"application_namespaces": ("ns",)},
+            "defaults": {"defaults_information": Item.structure(Tag.DEFAULTS_INFORMATION)},
+            "masks": {"protection_storage_masks": (1,)},
+            "credentials": {
+                "credential_information": Item.structure(
+                    Tag.CREDENTIAL_INFORMATION, Item.enumeration(Tag.CREDENTIAL_TYPE, 1)
+                )
+            },
+        }
+        change = changes.get(self.word)
+        return None if change is None else dataclasses.replace(response, **change)
+
+    def on_discover_versions(
+        self,
+        request: DiscoverVersionsRequest,
+        version: Version,
+        response: DiscoverVersionsResponse,
+    ) -> DiscoverVersionsResponse | None:
+        self.refuses()
+        if self.word != "other":
+            return None
+        assert response.protocol_versions is not None
+        return dataclasses.replace(response, protocol_versions=response.protocol_versions[1:2])
+
+    def on_set_endpoint_role(
+        self,
+        request: SetEndpointRoleRequest,
+        version: Version,
+        response: SetEndpointRoleResponse,
+    ) -> SetEndpointRoleResponse | None:
+        self.refuses()
+        roles: dict[str, int] = {"other": EndpointRole.SERVER, "unknown": 0x80000001}
+        role = roles.get(self.word, response.endpoint_role)
+        return dataclasses.replace(response, endpoint_role=role)
+
+
+@pytest.mark.parametrize(("word", "request_", "answer", "role"), rows("answers_of_a_handler"))
+def test_common_answers_of_a_handler(word: str, request_: str, answer: str, role: str) -> None:
+    given, after = kmipkit.respond(Answers(word), unhex(request_), time_stamp=1_700_000_000)
+    assert given.hex() == answer
+    assert after == (EndpointRole.CLIENT if role == "client" else EndpointRole.SERVER)
 
 
 @pytest.mark.parametrize("request_", [row[0] for row in rows("respond_to_so_many_items")])

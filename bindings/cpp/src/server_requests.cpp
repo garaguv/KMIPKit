@@ -21,6 +21,10 @@ PutRequest from_c(const kmip_put_request& c);
 NotifyRequest from_c(const kmip_notify_request& c);
 QueryRequest from_c(const kmip_query_request& c);
 QueryResponse from_c(const kmip_query_response& c);
+DiscoverVersionsRequest from_c(const kmip_discover_versions_request& c);
+DiscoverVersionsResponse from_c(const kmip_discover_versions_response& c);
+SetEndpointRoleRequest from_c(const kmip_set_endpoint_role_request& c);
+SetEndpointRoleResponse from_c(const kmip_set_endpoint_role_response& c);
 } // namespace detail
 
 namespace {
@@ -78,21 +82,53 @@ extern "C" std::uint32_t on_notify_trampoline(
     return answer(refusal, [&] { ctx->handler.on_notify(detail::from_c(*req)); });
 }
 
+/// Asks `function` of the handler for its answer to `req`, which starts as the library's in `out`.
+template <typename Function, typename Request, typename Response>
+std::uint32_t asked(
+    void* user,
+    const Function& function,
+    const Request* req,
+    std::uint32_t version,
+    Response* out,
+    kmip_refusal* refusal) {
+    return answer(refusal, [&] {
+        auto response = detail::from_c(*out);
+        function(detail::from_c(*req), static_cast<Version>(version), response);
+        // All of it before `out` changes: this may throw.
+        Response given = *out;
+        static_cast<HandlerContext*>(user)->answered.emplace().write(response, given);
+        *out = given;
+    });
+}
+
 extern "C" std::uint32_t on_query_trampoline(
     void* user,
     const kmip_query_request* req,
     std::uint32_t version,
     kmip_query_response* out,
     kmip_refusal* refusal) {
-    auto* ctx = static_cast<HandlerContext*>(user);
-    return answer(refusal, [&] {
-        QueryResponse response = detail::from_c(*out);
-        ctx->handler.on_query(detail::from_c(*req), static_cast<Version>(version), response);
-        // All of it before `out` changes: this may throw.
-        kmip_query_response given = *out;
-        ctx->answered.emplace().write(response, given);
-        *out = given;
-    });
+    const auto& function = static_cast<HandlerContext*>(user)->handler.on_query;
+    return asked(user, function, req, version, out, refusal);
+}
+
+extern "C" std::uint32_t on_discover_versions_trampoline(
+    void* user,
+    const kmip_discover_versions_request* req,
+    std::uint32_t version,
+    kmip_discover_versions_response* out,
+    kmip_refusal* refusal) {
+    const auto& function = static_cast<HandlerContext*>(user)->handler.on_discover_versions;
+    return asked(user, function, req, version, out, refusal);
+}
+
+extern "C" std::uint32_t on_set_endpoint_role_trampoline(
+    void* user,
+    const kmip_set_endpoint_role_request* req,
+    std::uint32_t version,
+    kmip_set_endpoint_role_response* out,
+    kmip_refusal* refusal) {
+    const auto& function = static_cast<HandlerContext*>(user)->handler.on_set_endpoint_role;
+    return asked(user, function, req, version, out, refusal);
 }
 
 extern "C" std::uint32_t on_message_extensions_trampoline(
@@ -134,6 +170,12 @@ kmip_handler make_c_handler(HandlerContext& ctx) {
     if (ctx.handler.on_put) c.on_put = &on_put_trampoline;
     if (ctx.handler.on_notify) c.on_notify = &on_notify_trampoline;
     if (ctx.handler.on_query) c.on_query = &on_query_trampoline;
+    if (ctx.handler.on_discover_versions) {
+        c.on_discover_versions = &on_discover_versions_trampoline;
+    }
+    if (ctx.handler.on_set_endpoint_role) {
+        c.on_set_endpoint_role = &on_set_endpoint_role_trampoline;
+    }
     if (ctx.handler.on_message) c.on_message = &on_message_trampoline;
     if (ctx.handler.on_message_extensions) c.on_message_extensions = &on_message_extensions_trampoline;
     return c;

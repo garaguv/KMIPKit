@@ -572,7 +572,7 @@ pub(crate) fn seed_private_key_full() -> crate::mirror::SeedPrivateKey {
 
 pub(crate) fn seed_private_key_minimal() -> crate::mirror::SeedPrivateKey {
     crate::mirror::SeedPrivateKey {
-        seed: None,
+        seed: Some(Secret::from(vec![17, 18, 19, 20, 21, 22, 23, 24])),
         key: None,
     }
 }
@@ -1716,7 +1716,7 @@ pub(crate) fn all() -> Vec<Sample> {
         ),
         sample::<types::kmip_seed_private_key>(
             "SeedPrivateKey minimal",
-            "",
+            "seed bytes 1112131415161718\n",
             &seed_private_key_minimal(),
         ),
         sample::<types::kmip_key_block>(

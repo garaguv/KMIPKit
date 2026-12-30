@@ -5,7 +5,8 @@
 Part of the [Rust guide](../../../rust.md): [every operation](../../operations.md).
 
 The library answers by itself with 3.0, 2.1 and 2.0, or with those of
-the server's list that it has. There is nothing to write in the program.
+the server's list that it has. There is nothing to write in the program,
+unless it wants to say fewer: from 1.7.0 on a handler can answer.
 
 | | |
 |---|---|
@@ -19,7 +20,8 @@ the server's list that it has. There is nothing to write in the program.
 ## Basic example
 
 There is nothing to write. While the client serves, the library answers this
-operation and the handler does not see it.
+operation, unless the handler has
+[`on_discover_versions`](../../server-requests.md#answering-discover-versions-and-set-endpoint-role).
 
 ```rust
 client.serve(&mut handler)?;    // answers Discover Versions by itself

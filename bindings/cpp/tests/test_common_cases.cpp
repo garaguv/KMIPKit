@@ -859,6 +859,55 @@ int main() {
                 }
             }
         }},
+        {"common_answers_of_a_handler", [] {
+            for (const auto& row : rows("answers_of_a_handler")) {
+                const std::string& word = row.at(0);
+                const auto refuses = [&] {
+                    if (word == "refuses") {
+                        throw Refusal(spec::ResultReason::PermissionDenied, "not now");
+                    }
+                };
+                Handler handler{};
+                handler.on_put = [](const PutRequest&) {};
+                handler.on_query = [&](const QueryRequest&, Version, QueryResponse& answer) {
+                    refuses();
+                    if (word == "other") {
+                        answer.vendor_identification = "Example";
+                    } else if (word == "namespaces") {
+                        answer.application_namespaces = {"ns"};
+                    } else if (word == "defaults") {
+                        answer.defaults_information = Item::structure(Tag::DefaultsInformation);
+                    } else if (word == "masks") {
+                        answer.protection_storage_masks = {static_cast<spec::ProtectionStorageMask>(1)};
+                    } else if (word == "credentials") {
+                        answer.credential_information = Item::structure(
+                            Tag::CredentialInformation,
+                            {Item::enumeration(Tag::CredentialType, std::uint32_t{1})});
+                    }
+                };
+                handler.on_discover_versions =
+                    [&](const DiscoverVersionsRequest&, Version, DiscoverVersionsResponse& answer) {
+                        refuses();
+                        if (word == "other") {
+                            answer.protocol_versions = {answer.protocol_versions.at(1)};
+                        }
+                    };
+                handler.on_set_endpoint_role =
+                    [&](const SetEndpointRoleRequest&, Version, SetEndpointRoleResponse& answer) {
+                        refuses();
+                        if (word == "other") {
+                            answer.endpoint_role = spec::EndpointRole::Server;
+                        } else if (word == "unknown") {
+                            answer.endpoint_role = static_cast<spec::EndpointRole>(0x80000001);
+                        }
+                    };
+                RespondOptions options{};
+                options.time_stamp = std::chrono::system_clock::from_time_t(1'700'000'000);
+                const auto [response, role] = respond(handler, unhex_bytes(row.at(1)), options);
+                KMIP_CHECK(response == unhex_bytes(row.at(2)));
+                KMIP_CHECK_EQ(role == spec::EndpointRole::Client, row.at(3) == "client");
+            }
+        }},
         {"common_respond_to_so_many_items", [] {
             for (const auto& row : rows("respond_to_so_many_items")) {
                 for (const std::size_t most : {std::size_t{2}, std::size_t{0}}) {

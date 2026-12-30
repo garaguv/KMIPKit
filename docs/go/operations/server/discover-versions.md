@@ -5,7 +5,8 @@
 Part of the [Go guide](../../../go.md): [every operation](../../operations.md).
 
 The library answers by itself with 3.0, 2.1 and 2.0, or with those of
-the server's list that it has. There is nothing to write in the program.
+the server's list that it has. There is nothing to write in the program,
+unless it wants to say fewer: from 1.7.0 on a handler can answer.
 
 | | |
 |---|---|
@@ -18,8 +19,9 @@ the server's list that it has. There is nothing to write in the program.
 
 ## Basic example
 
-There is nothing to write: whatever the `Handler` has, the library answers
-this one by itself.
+There is nothing to write: the library answers this one by itself, unless the
+`Handler` has
+[`OnDiscoverVersions`](../../server-requests.md#answering-discover-versions-and-set-endpoint-role).
 
 ```go
 func answerVersions(client *kmipkit.Client) error {

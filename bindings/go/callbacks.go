@@ -352,35 +352,66 @@ func goOnMessage(user C.uintptr_t, version C.uint32_t) {
 	state.handler.OnMessage(Version(version))
 }
 
+// answered writes what a function of the handler answered where the library left its
+// own answer, in memory that lives until the next call of the handler or the end of
+// the serving (the library reads it after this function returns), or refuses the
+// request. An answer that cannot be written is refused, not sent half written.
+func answered[N any](state *handlerState, refusal *C.kmip_refusal, name string, said *Refusal,
+	toC func(*arena) unsafe.Pointer, response *N, owner **C.kmip_owner) C.uint32_t {
+	if said != nil {
+		return refuse(refusal, state, said)
+	}
+	a := state.keep()
+	written := (*N)(toC(a))
+	if a.err != nil {
+		return refuse(refusal, state, &Refusal{
+			Reason:  ResultReasonGeneralFailure,
+			Message: "the answer of " + name + " cannot be written: " + unprefixed(a.err),
+		})
+	}
+	kept := *owner
+	*response = *written
+	*owner = kept
+	return 0
+}
+
 //export goOnQuery
 func goOnQuery(user C.uintptr_t, request *C.kmip_query_request, version C.uint32_t,
 	response *C.kmip_query_response, refusal *C.kmip_refusal) (reason C.uint32_t) {
 	state := cgo.Handle(user).Value().(*handlerState)
 	state.begin()
 	defer recovered(refusal, state, &reason)
-	query := new(QueryRequest)
-	query.fromC(unsafe.Pointer(request))
-	answer := new(QueryResponse)
+	asked, answer := new(QueryRequest), new(QueryResponse)
+	asked.fromC(unsafe.Pointer(request))
 	answer.fromC(unsafe.Pointer(response))
-	if r := state.handler.OnQuery(query, Version(version), answer); r != nil {
-		return refuse(refusal, state, r)
-	}
-	// The answer is written back where the library left its own, in memory
-	// that lives until the next call of the handler or the end of the
-	// serving (the library reads it after this function returns). An answer
-	// that cannot be written is refused, not sent half written.
-	a := state.keep()
-	written := (*C.kmip_query_response)(answer.toC(a))
-	if a.err != nil {
-		return refuse(refusal, state, &Refusal{
-			Reason:  ResultReasonGeneralFailure,
-			Message: "the answer of OnQuery cannot be written: " + unprefixed(a.err),
-		})
-	}
-	owner := response.owner
-	*response = *written
-	response.owner = owner
-	return 0
+	said := state.handler.OnQuery(asked, Version(version), answer)
+	return answered(state, refusal, "OnQuery", said, answer.toC, response, &response.owner)
+}
+
+//export goOnDiscoverVersions
+func goOnDiscoverVersions(user C.uintptr_t, request *C.kmip_discover_versions_request, version C.uint32_t,
+	response *C.kmip_discover_versions_response, refusal *C.kmip_refusal) (reason C.uint32_t) {
+	state := cgo.Handle(user).Value().(*handlerState)
+	state.begin()
+	defer recovered(refusal, state, &reason)
+	asked, answer := new(DiscoverVersionsRequest), new(DiscoverVersionsResponse)
+	asked.fromC(unsafe.Pointer(request))
+	answer.fromC(unsafe.Pointer(response))
+	said := state.handler.OnDiscoverVersions(asked, Version(version), answer)
+	return answered(state, refusal, "OnDiscoverVersions", said, answer.toC, response, &response.owner)
+}
+
+//export goOnSetEndpointRole
+func goOnSetEndpointRole(user C.uintptr_t, request *C.kmip_set_endpoint_role_request, version C.uint32_t,
+	response *C.kmip_set_endpoint_role_response, refusal *C.kmip_refusal) (reason C.uint32_t) {
+	state := cgo.Handle(user).Value().(*handlerState)
+	state.begin()
+	defer recovered(refusal, state, &reason)
+	asked, answer := new(SetEndpointRoleRequest), new(SetEndpointRoleResponse)
+	asked.fromC(unsafe.Pointer(request))
+	answer.fromC(unsafe.Pointer(response))
+	said := state.handler.OnSetEndpointRole(asked, Version(version), answer)
+	return answered(state, refusal, "OnSetEndpointRole", said, answer.toC, response, &response.owner)
 }
 
 // envelopeStreams are the streams of a call of Envelope.SealStream or

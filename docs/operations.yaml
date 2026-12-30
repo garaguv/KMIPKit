@@ -810,12 +810,14 @@ Sent by the server:
       the answer, for example to say its name.
     wrong:
       - "**Saying more than is done**: the server will send what the answer lists."
+      - "**Saying what only a server says**: with an *Application Namespace*, a *Defaults Information*, a *Protection Storage Masks* or a *Credential Information* in the answer, the server is told *General Failure* from 1.7.0 on."
     related: [put, notify, discover_versions]
   discover_versions:
     short: The server asks which KMIP versions the client speaks.
     about: |
       The library answers by itself with 3.0, 2.1 and 2.0, or with those of
-      the server's list that it has. There is nothing to write in the program.
+      the server's list that it has. There is nothing to write in the program,
+      unless it wants to say fewer: from 1.7.0 on a handler can answer.
     wrong:
       - "**No version in common**: the answer is an empty list, and the server has nothing to go on with."
     related: [query, put]
@@ -824,7 +826,7 @@ Sent by the server:
     about: |
       On a connection where the roles were exchanged, the server ends its turn
       with this operation. The library answers it, stops serving and tells the
-      program, which can send requests again.
+      program, which can send requests again. From 1.7.0 on a handler can refuse.
     wrong:
       - "**The server closes the connection instead**: the program is told that too, and it is another ending. Connect again."
       - "**On a connection the server opened** there is no role to give back: the client only answers there."

@@ -8,8 +8,8 @@ operations, in which the server sends the request and the client answers:
 | *Put* | pushes an object to the client, new or replacing another. | Your `Handler::on_put`. |
 | *Notify* | says attributes of an object changed or were deleted. | Your `Handler::on_notify`. |
 | *Query* | asks what the client supports. | The library; `Handler::on_query` to say more. |
-| *Discover Versions* | asks which KMIP versions the client speaks. | The library: 3.0, 2.1 and 2.0. |
-| *Set Endpoint Role* | exchanges the roles of the two ends of a connection. | The library. |
+| *Discover Versions* | asks which KMIP versions the client speaks. | The library: 3.0, 2.1 and 2.0; `Handler::on_discover_versions` to say fewer. |
+| *Set Endpoint Role* | exchanges the roles of the two ends of a connection. | The library; `Handler::on_set_endpoint_role` to refuse. |
 
 Any other operation the server sends is refused with *Operation Not
 Supported*. The module is `kmipkit::s2c`.
@@ -407,6 +407,58 @@ By default the library answers *Query* with the five operations above and
 every object type of the connection's KMIP version. Override
 `Handler::on_query` to say more (a *Vendor Identification*, profiles) or
 less; `s2c::default_query` is the default answer to start from.
+
+*Application Namespace*, *Defaults Information*, *Protection Storage Masks* and
+*Credential Information* are only in the answer of a server, as KMIP says. With one of
+them in yours the server is told *General Failure*, from 1.7.0 on.
+
+## Answering Discover Versions and Set Endpoint Role
+
+From 1.7.0 on, `Handler::on_discover_versions` answers *Discover Versions* and `Handler::on_set_endpoint_role`
+*Set Endpoint Role*, as `on_query` answers *Query*. The first starts from the versions of the
+library that the server lists, or all if it lists none. The second starts from the
+role the server asks for, and the role in the answer is that of the server from then
+on: refuse, to keep the roles as they are.
+
+```rust
+use kmipkit::Version;
+use kmipkit::protocol::operations::{
+    DiscoverVersionsRequest, DiscoverVersionsResponse, NotifyRequest, PutRequest,
+    SetEndpointRoleRequest, SetEndpointRoleResponse,
+};
+use kmipkit::s2c::{self, Handler, Refusal};
+use kmipkit::spec::ResultReason;
+
+struct Newer;
+
+impl Handler for Newer {
+    fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+        Ok(())
+    }
+
+    fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+        Ok(())
+    }
+
+    fn on_discover_versions(
+        &mut self,
+        request: DiscoverVersionsRequest,
+        _: Version,
+    ) -> Result<DiscoverVersionsResponse, Refusal> {
+        let mut answer = s2c::default_discover_versions(&request);
+        answer.protocol_versions.retain(|version| *version != Version::V2_0.into());
+        Ok(answer)
+    }
+
+    fn on_set_endpoint_role(
+        &mut self,
+        _: SetEndpointRoleRequest,
+        _: Version,
+    ) -> Result<SetEndpointRoleResponse, Refusal> {
+        Err(Refusal::new(ResultReason::PermissionDenied, "not now"))
+    }
+}
+```
 
 ## Limits
 

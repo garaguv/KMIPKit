@@ -7944,6 +7944,22 @@ final class Native {
         FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
 
     /**
+     * A <em>Discover Versions</em>: the server asks which versions of KMIP the client
+     * speaks. As {@code on_query}; the response arrives with those of the library that
+     * the server lists, or all if it lists none. From 1.7.0 on.
+     */
+    static final FunctionDescriptor KMIP_HANDLER_ON_DISCOVER_VERSIONS =
+        FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
+
+    /**
+     * A <em>Set Endpoint Role</em>: the server asks for another role on the connection.
+     * As {@code on_query}; the response arrives with the role it asks for, and what it
+     * has at the end is the role that the server has from then on. From 1.7.0 on.
+     */
+    static final FunctionDescriptor KMIP_HANDLER_ON_SET_ENDPOINT_ROLE =
+        FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
+
+    /**
      * Sends a request of another client as one of this client, and gives the
      * message of the server. A request answered with nothing gives nothing.
      */

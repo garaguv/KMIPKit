@@ -8,8 +8,8 @@ operations, in which the server sends the request and the client answers:
 | *Put* | pushes an object to the client, new or replacing another. | Your `Handler.OnPut`. |
 | *Notify* | says attributes of an object changed or were deleted. | Your `Handler.OnNotify`. |
 | *Query* | asks what the client supports. | The library; `Handler.OnQuery` to say more. |
-| *Discover Versions* | asks which KMIP versions the client speaks. | The library: 3.0, 2.1 and 2.0. |
-| *Set Endpoint Role* | exchanges the roles of the two ends of a connection. | The library. |
+| *Discover Versions* | asks which KMIP versions the client speaks. | The library: 3.0, 2.1 and 2.0; `Handler.OnDiscoverVersions` to say fewer. |
+| *Set Endpoint Role* | exchanges the roles of the two ends of a connection. | The library; `Handler.OnSetEndpointRole` to refuse. |
 
 Any other operation the server sends is refused with *Operation Not
 Supported*.
@@ -231,7 +231,7 @@ Python give them.
 | returns `nil` | Success. |
 | returns `&kmipkit.Refusal{Reason: ..., Message: ...}` | *Operation Failed* with that *Result Reason* (a `kmipkit.ResultReason`; `0` is *General Failure*) and message. |
 | panics | *Operation Failed*, *General Failure*, with the fixed message `the client failed to handle the request`. The connection goes on. |
-| was not set (`nil`) | *Put* and *Notify*: *Operation Not Supported*. *Query*: the library's own answer. |
+| was not set (`nil`) | *Put* and *Notify*: *Operation Not Supported*. The others: the library's own answer. |
 
 The value of a panic may say what the server should not know (a path, a
 key), so it is not sent. It is logged instead, with the stack of the
@@ -563,6 +563,34 @@ func namedHandler() *kmipkit.Handler {
 			name := "my client"
 			answer.VendorIdentification = &name
 			return nil
+		},
+	}
+}
+```
+
+*Application Namespace*, *Defaults Information*, *Protection Storage Masks* and
+*Credential Information* are only in the answer of a server, as KMIP says. With one of
+them in yours the server is told *General Failure*, from 1.7.0 on.
+
+## Answering Discover Versions and Set Endpoint Role
+
+From 1.7.0 on, `OnDiscoverVersions` answers *Discover Versions* and `OnSetEndpointRole`
+*Set Endpoint Role*, as `OnQuery` answers *Query*. The first starts from the versions of the
+library that the server lists, or all if it lists none. The second starts from the
+role the server asks for, and the role in the answer is that of the server from then
+on: refuse, to keep the roles as they are.
+
+```go
+func newerHandler() *kmipkit.Handler {
+	return &kmipkit.Handler{
+		OnDiscoverVersions: func(asked *kmipkit.DiscoverVersionsRequest, version kmipkit.Version, answer *kmipkit.DiscoverVersionsResponse) *kmipkit.Refusal {
+			if len(answer.ProtocolVersions) > 1 {
+				answer.ProtocolVersions = answer.ProtocolVersions[:1] // the newest of them alone
+			}
+			return nil
+		},
+		OnSetEndpointRole: func(asked *kmipkit.SetEndpointRoleRequest, version kmipkit.Version, answer *kmipkit.SetEndpointRoleResponse) *kmipkit.Refusal {
+			return &kmipkit.Refusal{Reason: kmipkit.ResultReasonPermissionDenied, Message: "not now"}
 		},
 	}
 }

@@ -876,6 +876,56 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonAnswersOfAHandler()
+    {
+        foreach (string[] row in Rows("answers_of_a_handler"))
+        {
+            string word = row[0];
+            void Refuses()
+            {
+                if (word == "refuses")
+                {
+                    throw new KmipRefusal(ResultReason.PermissionDenied, "not now");
+                }
+            }
+            var handler = new Handler()
+                .OnPut(_ => { })
+                .OnQuery((_, _, answer) =>
+                {
+                    Refuses();
+                    return word switch
+                    {
+                        "other" => answer.WithVendorIdentification("Example"),
+                        "namespaces" => answer.WithApplicationNamespaces(["ns"]),
+                        "defaults" => answer.WithDefaultsInformation(Item.Structure(Tag.DefaultsInformation)),
+                        "masks" => answer.WithProtectionStorageMasks([1u]),
+                        "credentials" => answer.WithCredentialInformation(
+                            Item.Structure(Tag.CredentialInformation, Item.Enumeration(Tag.CredentialType, 1))),
+                        _ => null,
+                    };
+                })
+                .OnDiscoverVersions((_, _, answer) =>
+                {
+                    Refuses();
+                    return word == "other" ? answer.WithProtocolVersions([answer.ProtocolVersions![1]]) : answer;
+                })
+                .OnSetEndpointRole((_, _, answer) =>
+                {
+                    Refuses();
+                    return word switch
+                    {
+                        "other" => answer.WithEndpointRole(EndpointRole.Server),
+                        "unknown" => answer.WithEndpointRole(0x80000001),
+                        _ => answer,
+                    };
+                });
+            Reply reply = Kmip.Respond(handler, Unhex(row[1]), DateTimeOffset.FromUnixTimeSeconds(1_700_000_000));
+            Assert.Equal(Unhex(row[2]), reply.Bytes);
+            Assert.Equal(row[3] == "client" ? EndpointRole.Client : EndpointRole.Server, reply.Role);
+        }
+    }
+
+    [Fact]
     public void CommonRespondToSoManyItems()
     {
         foreach (string[] row in Rows("respond_to_so_many_items"))

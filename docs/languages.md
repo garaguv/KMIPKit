@@ -238,6 +238,7 @@ language have a type as objects.
 | Requests of the server | Rust | C | Java | C# | C++ | Python | Go | Node.js |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | Receiving *Put*, *Notify* and *Query* on the connection of the client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Answering *Query*, *Discover Versions* and *Set Endpoint Role* oneself, with what KMIP has in the answer of a client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A listener for them, over TLS or HTTPS, and the certificate of who calls | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Reading the *Message Extensions* of one of them, all at once | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The encoding of each request of a listener over HTTPS, and one that cannot be read given to the program | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -448,6 +449,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - The values of an enumeration of a vendor's own, by name: `vendor_of_the_program`.
 - An item as text for a person: `item_shown_to_a_person`.
 - Measuring what a server needs: `probe_scenarios`, `probe_with_a_connection_for_each_request`.
+- Answering *Query*, *Discover Versions* and *Set Endpoint Role* oneself: `answers_of_a_handler`.
 - The encoding of each request of a listener over HTTPS: `listener_that_reads_what_it_cannot`.
 - Reading what comes before the TLS handshake: `listener_behind_a_balancer`.
 - A client that comes back to a listener and offers it a TLS session: `listener_whose_client_comes_back`.

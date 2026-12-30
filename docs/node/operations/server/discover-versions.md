@@ -5,7 +5,8 @@
 Part of the [Node.js guide](../../../node.md): [every operation](../../operations.md).
 
 The library answers by itself with 3.0, 2.1 and 2.0, or with those of
-the server's list that it has. There is nothing to write in the program.
+the server's list that it has. There is nothing to write in the program,
+unless it wants to say fewer: from 1.7.0 on a handler can answer.
 
 | | |
 |---|---|
@@ -18,8 +19,8 @@ the server's list that it has. There is nothing to write in the program.
 
 ## Basic example
 
-There is nothing to write: whatever the handler does, the library answers
-with 3.0, 2.1 and 2.0, in that order.
+There is nothing to write: the library answers with 3.0, 2.1 and 2.0, in that
+order.
 
 ```ts
 await client.serve({
@@ -62,8 +63,9 @@ try {
 }
 ```
 
-A handler is not told which versions were asked for. The version the server
-uses in each message is told to
+A handler with `onDiscoverVersions` is told which versions were asked for, and
+answers itself ([how](../../server-requests.md#answering-discover-versions-and-set-endpoint-role)).
+The version the server uses in each message is told to
 [`onMessage`](../../server-requests.md#what-a-handler-does), before the
 functions for its requests; `onQuery` receives it too.
 

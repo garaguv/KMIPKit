@@ -1510,6 +1510,15 @@ mod objects {
             seed.encode(Version::V2_1),
             Err(Error::NotInVersion { .. })
         ));
+
+        // "At least one of Seed and Key SHALL be specified" (KMIP 3.0 §3.4).
+        let nothing = KeyMaterial::SeedPrivateKey {
+            seed: None,
+            key: None,
+        };
+        let nothing = ManagedObject::PrivateKey(block(KeyFormatType::SeedPrivateKey, nothing));
+        let error = nothing.encode(Version::V3_0).unwrap_err().to_string();
+        assert!(error.contains("has its Seed, its Key or both"), "{error}");
     }
 
     #[test]
@@ -1591,6 +1600,34 @@ mod operations {
             .iter()
             .map(|field| field.tag.known().unwrap())
             .collect()
+    }
+
+    /// "SHALL be present if the Put Function is Replace" (§6.2.3).
+    #[test]
+    fn a_put_that_replaces_says_what() {
+        use crate::protocol::operations::PutRequest;
+        use crate::spec::PutFunction;
+
+        let mut put = PutRequest {
+            unique_identifier: "new".into(),
+            put_function: PutFunction::Replace.into(),
+            replaced_unique_identifier: None,
+            object: ManagedObject::SymmetricKey(KeyBlock::new(KeyFormatType::Raw, vec![1; 16])),
+            attributes: None,
+        };
+        for version in Version::ALL {
+            put.replaced_unique_identifier = None;
+            let error = put.encode(version).unwrap_err();
+            let tag = Tag::ReplacedUniqueIdentifier;
+            assert!(
+                matches!(error, Error::Missing { tag: missing, .. } if missing == tag),
+                "{error}"
+            );
+            put.replaced_unique_identifier = Some("old".into());
+            let mut fields = round_trip(&put, version);
+            fields.retain(|field| field.tag.known() != Some(tag));
+            assert_eq!(PutRequest::decode(&fields, version), Err(error));
+        }
     }
 
     #[test]

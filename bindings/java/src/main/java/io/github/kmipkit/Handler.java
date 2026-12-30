@@ -8,6 +8,8 @@ import io.github.kmipkit.types.MessageExtension;
 import java.lang.foreign.MemorySegment;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 /**
  * What a client answers when the server sends it requests
@@ -37,6 +39,10 @@ public final class Handler {
     private static final long ON_PUT = Layouts.offset(Structs.KMIP_HANDLER, "on_put");
     private static final long ON_NOTIFY = Layouts.offset(Structs.KMIP_HANDLER, "on_notify");
     private static final long ON_QUERY = Layouts.offset(Structs.KMIP_HANDLER, "on_query");
+    private static final long ON_DISCOVER_VERSIONS =
+        Layouts.offset(Structs.KMIP_HANDLER, "on_discover_versions");
+    private static final long ON_SET_ENDPOINT_ROLE =
+        Layouts.offset(Structs.KMIP_HANDLER, "on_set_endpoint_role");
     private static final long ON_MESSAGE = Layouts.offset(Structs.KMIP_HANDLER, "on_message");
     private static final long ON_MESSAGE_EXTENSIONS =
         Layouts.offset(Structs.KMIP_HANDLER, "on_message_extensions");
@@ -53,6 +59,36 @@ public final class Handler {
          * @return the answer: {@code answer}, or another
          */
         QueryResponse query(QueryRequest request, KmipVersion version, QueryResponse answer);
+    }
+
+    /** What answers a Discover Versions. From 1.7.0 on. */
+    @FunctionalInterface
+    public interface OnDiscoverVersions {
+        /**
+         * The answer to a Discover Versions.
+         *
+         * @param request the versions the server lists, if any
+         * @param version the version of KMIP of the message
+         * @param answer what the library would answer: its versions that the server lists, or all
+         * @return the answer: {@code answer}, or another
+         */
+        DiscoverVersionsResponse discoverVersions(
+            DiscoverVersionsRequest request, KmipVersion version, DiscoverVersionsResponse answer);
+    }
+
+    /** What answers a Set Endpoint Role. From 1.7.0 on. */
+    @FunctionalInterface
+    public interface OnSetEndpointRole {
+        /**
+         * The answer to a Set Endpoint Role.
+         *
+         * @param request the role the server asks for
+         * @param version the version of KMIP of the message
+         * @param answer what the library would answer: the role it asks for
+         * @return the answer: {@code answer}, or another, whose role is that of the server from then on
+         */
+        SetEndpointRoleResponse setEndpointRole(
+            SetEndpointRoleRequest request, KmipVersion version, SetEndpointRoleResponse answer);
     }
 
     /** What reads the Message Extensions of a request. */
@@ -74,6 +110,8 @@ public final class Handler {
     private volatile Consumer<PutRequest> onPut;
     private volatile Consumer<NotifyRequest> onNotify;
     private volatile OnQuery onQuery;
+    private volatile OnDiscoverVersions onDiscoverVersions;
+    private volatile OnSetEndpointRole onSetEndpointRole;
     private volatile Consumer<KmipVersion> onMessage;
     private volatile OnMessageExtensions onMessageExtensions;
 
@@ -111,6 +149,30 @@ public final class Handler {
      */
     public Handler onQuery(OnQuery onQuery) {
         this.onQuery = onQuery;
+        return this;
+    }
+
+    /**
+     * What to answer to a <em>Discover Versions</em>: the server asks which
+     * versions of KMIP the client speaks. From 1.7.0 on.
+     *
+     * @param onDiscoverVersions the function
+     * @return this handler
+     */
+    public Handler onDiscoverVersions(OnDiscoverVersions onDiscoverVersions) {
+        this.onDiscoverVersions = onDiscoverVersions;
+        return this;
+    }
+
+    /**
+     * What to answer to a <em>Set Endpoint Role</em>: the server asks for
+     * another role on the connection. From 1.7.0 on.
+     *
+     * @param onSetEndpointRole the function
+     * @return this handler
+     */
+    public Handler onSetEndpointRole(OnSetEndpointRole onSetEndpointRole) {
+        this.onSetEndpointRole = onSetEndpointRole;
         return this;
     }
 
@@ -172,7 +234,9 @@ public final class Handler {
      */
     <T> T with(Use<T> use) {
         // The functions it has now: one changed while it serves is not used.
-        Handler set = new Handler().onPut(onPut).onNotify(onNotify).onQuery(onQuery).onMessage(onMessage)
+        Handler set = new Handler().onPut(onPut).onNotify(onNotify).onQuery(onQuery)
+            .onDiscoverVersions(onDiscoverVersions).onSetEndpointRole(onSetEndpointRole)
+            .onMessage(onMessage)
             .onMessageExtensions(onMessageExtensions);
         Session session = new Session(set);
         MemorySegment user = Upcalls.register(session);
@@ -182,6 +246,10 @@ public final class Handler {
             handler.set(ADDRESS, ON_PUT, set.onPut == null ? MemorySegment.NULL : Upcalls.Handlers.PUT);
             handler.set(ADDRESS, ON_NOTIFY, set.onNotify == null ? MemorySegment.NULL : Upcalls.Handlers.NOTIFY);
             handler.set(ADDRESS, ON_QUERY, set.onQuery == null ? MemorySegment.NULL : Upcalls.Handlers.QUERY);
+            handler.set(ADDRESS, ON_DISCOVER_VERSIONS,
+                set.onDiscoverVersions == null ? MemorySegment.NULL : Upcalls.Handlers.DISCOVER_VERSIONS);
+            handler.set(ADDRESS, ON_SET_ENDPOINT_ROLE,
+                set.onSetEndpointRole == null ? MemorySegment.NULL : Upcalls.Handlers.SET_ENDPOINT_ROLE);
             handler.set(ADDRESS, ON_MESSAGE, set.onMessage == null ? MemorySegment.NULL : Upcalls.Handlers.MESSAGE);
             handler.set(ADDRESS, ON_MESSAGE_EXTENSIONS,
                 set.onMessageExtensions == null ? MemorySegment.NULL : Upcalls.Handlers.MESSAGE_EXTENSIONS);
@@ -219,19 +287,51 @@ public final class Handler {
 
         int query(MemorySegment request, int version, MemorySegment response, MemorySegment refusal) {
             OnQuery function = handler.onQuery;
+            return asked(response.reinterpret(QueryResponse.LAYOUT.byteSize()), refusal, QueryResponse::read,
+                library -> function.query(
+                    QueryRequest.fromNative(request.reinterpret(QueryRequest.LAYOUT.byteSize())),
+                    KmipVersion.of(version), library),
+                QueryResponse::write);
+        }
+
+        int discoverVersions(MemorySegment request, int version, MemorySegment response, MemorySegment refusal) {
+            OnDiscoverVersions function = handler.onDiscoverVersions;
+            return asked(response.reinterpret(DiscoverVersionsResponse.LAYOUT.byteSize()), refusal,
+                DiscoverVersionsResponse::read,
+                library -> function.discoverVersions(
+                    DiscoverVersionsRequest.fromNative(request.reinterpret(DiscoverVersionsRequest.LAYOUT.byteSize())),
+                    KmipVersion.of(version), library),
+                DiscoverVersionsResponse::write);
+        }
+
+        int setEndpointRole(MemorySegment request, int version, MemorySegment response, MemorySegment refusal) {
+            OnSetEndpointRole function = handler.onSetEndpointRole;
+            return asked(response.reinterpret(SetEndpointRoleResponse.LAYOUT.byteSize()), refusal,
+                SetEndpointRoleResponse::read,
+                library -> function.setEndpointRole(
+                    SetEndpointRoleRequest.fromNative(request.reinterpret(SetEndpointRoleRequest.LAYOUT.byteSize())),
+                    KmipVersion.of(version), library),
+                SetEndpointRoleResponse::write);
+        }
+
+        /** What a function answers, which starts from the answer of the library in {@code structure}. */
+        private <R> int asked(MemorySegment structure, MemorySegment refusal, Function<MemorySegment, R> read,
+                              UnaryOperator<R> function, Write<R> write) {
             // The library has read the previous answer before asking again.
             release();
             return answer(refusal, () -> {
-                MemorySegment structure = response.reinterpret(QueryResponse.LAYOUT.byteSize());
-                QueryResponse library = QueryResponse.read(structure);
-                QueryResponse given = function.query(
-                    QueryRequest.fromNative(request.reinterpret(QueryRequest.LAYOUT.byteSize())),
-                    KmipVersion.of(version), library);
+                R library = read.apply(structure);
+                R given = function.apply(library);
                 if (given != null && !given.equals(library)) {
                     answered = new Marshal();
-                    given.write(answered, structure);
+                    write.write(given, answered, structure);
                 }
             });
+        }
+
+        @FunctionalInterface
+        private interface Write<R> {
+            void write(R answer, Marshal memory, MemorySegment structure);
         }
 
         int extensions(int operation, MemorySegment extensions, int version, MemorySegment answers,

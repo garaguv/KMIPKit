@@ -1077,6 +1077,54 @@ test('common_trace_of_a_cancelled_call', async () => {
   assert.deepEqual(unsent, [true, false]);
 });
 
+test('common_answers_of_a_handler', async () => {
+  for (const [word, request, expected, after] of rows('answers_of_a_handler')) {
+    const refuses = () => {
+      if (word === 'refuses') throw new k.Refusal(k.ResultReason.PERMISSION_DENIED, 'not now');
+    };
+    const { Item, Tag } = k;
+    const changes: Record<string, Partial<k.QueryResponse>> = {
+      other: { vendorIdentification: 'Example' },
+      namespaces: { applicationNamespaces: ['ns'] },
+      defaults: { defaultsInformation: Item.structure(Tag.DEFAULTS_INFORMATION) },
+      masks: { protectionStorageMasks: [1] },
+      credentials: {
+        credentialInformation: Item.structure(
+          Tag.CREDENTIAL_INFORMATION,
+          Item.enumeration(Tag.CREDENTIAL_TYPE, 1),
+        ),
+      },
+    };
+    const roles: Record<string, k.EndpointRole> = {
+      other: k.EndpointRole.SERVER,
+      unknown: 0x80000001,
+    };
+    /* eslint-disable @typescript-eslint/no-misused-spread */
+    const handler: k.Handler = {
+      onPut: () => undefined,
+      onQuery: (_, _version, response) => {
+        refuses();
+        return new k.QueryResponse({ ...response, ...changes[word!] });
+      },
+      onDiscoverVersions: (_, _version, response) => {
+        refuses();
+        if (word !== 'other') return null;
+        const protocolVersions = response.protocolVersions!.slice(1, 2);
+        return new k.DiscoverVersionsResponse({ ...response, protocolVersions });
+      },
+      onSetEndpointRole: (_, _version, response) => {
+        refuses();
+        const endpointRole = roles[word!] ?? response.endpointRole;
+        return Promise.resolve(new k.SetEndpointRoleResponse({ ...response, endpointRole }));
+      },
+    };
+    /* eslint-enable @typescript-eslint/no-misused-spread */
+    const said = await k.respond(handler, unhex(request!), { timeStamp: 1_700_000_000 });
+    assert.equal(said.response.toString('hex'), expected, word);
+    assert.equal(said.role === k.EndpointRole.CLIENT, after === 'client');
+  }
+});
+
 test('common_respond_to_so_many_items', async () => {
   for (const [request] of rows('respond_to_so_many_items')) {
     for (const maxMessageItems of [2, 0]) {

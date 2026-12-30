@@ -882,6 +882,54 @@ func TestCommonTransportThatThrows(t *testing.T) {
 	expect(t, kindOf(err) == kmipkit.StatusConnection && strings.Contains(err.Error(), "the tunnel is gone"), fmt.Sprint(err))
 }
 
+func TestCommonAnswersOfAHandler(t *testing.T) {
+	for _, row := range commonRows(t, "answers_of_a_handler") {
+		word, name := row[0], "Example"
+		var refusal *kmipkit.Refusal
+		if word == "refuses" {
+			refusal = &kmipkit.Refusal{Reason: kmipkit.ResultReasonPermissionDenied, Message: "not now"}
+		}
+		handler := &kmipkit.Handler{
+			OnPut: func(*kmipkit.PutRequest) *kmipkit.Refusal { return nil },
+			OnQuery: func(_ *kmipkit.QueryRequest, _ kmipkit.Version, answer *kmipkit.QueryResponse) *kmipkit.Refusal {
+				switch word {
+				case "other":
+					answer.VendorIdentification = &name
+				case "namespaces":
+					answer.ApplicationNamespaces = []string{"ns"}
+				case "defaults":
+					answer.DefaultsInformation = kmipkit.Structure(kmipkit.TagDefaultsInformation)
+				case "masks":
+					answer.ProtectionStorageMasks = []kmipkit.ProtectionStorageMask{1}
+				case "credentials":
+					answer.CredentialInformation = kmipkit.Structure(kmipkit.TagCredentialInformation,
+						kmipkit.Enumeration(kmipkit.TagCredentialType, uint32(1)))
+				}
+				return refusal
+			},
+			OnDiscoverVersions: func(_ *kmipkit.DiscoverVersionsRequest, _ kmipkit.Version, answer *kmipkit.DiscoverVersionsResponse) *kmipkit.Refusal {
+				if word == "other" {
+					answer.ProtocolVersions = answer.ProtocolVersions[1:2]
+				}
+				return refusal
+			},
+			OnSetEndpointRole: func(_ *kmipkit.SetEndpointRoleRequest, _ kmipkit.Version, answer *kmipkit.SetEndpointRoleResponse) *kmipkit.Refusal {
+				switch word {
+				case "other":
+					answer.EndpointRole = kmipkit.EndpointRoleServer
+				case "unknown":
+					answer.EndpointRole = 0x80000001
+				}
+				return refusal
+			},
+		}
+		options := &kmipkit.RespondOptions{TimeStamp: time.Unix(1_700_000_000, 0)}
+		answer, role, err := kmipkit.RespondWith(handler, commonHex(row[1]), options)
+		expect(t, err == nil && bytes.Equal(answer, commonHex(row[2])), fmt.Sprintf("%s: %x", word, answer))
+		expect(t, (role == kmipkit.EndpointRoleClient) == (row[3] == "client"), word)
+	}
+}
+
 func TestCommonRespondToSoManyItems(t *testing.T) {
 	for _, row := range commonRows(t, "respond_to_so_many_items") {
 		request := must(hex.DecodeString(row[0]))

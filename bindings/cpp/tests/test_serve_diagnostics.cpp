@@ -1041,13 +1041,15 @@ int main() {
             KMIP_CHECK(!answer.operations.empty());
 
             // A field of KMIP 3.0.
-            const Item credentials = Item::structure(Tag::CredentialInformation);
+            const Item capabilities = Item::structure(
+                Tag::CapabilityInformation, {Item::boolean(Tag::PerformsCRLChecks, true)});
             Handler kmip3{};
             kmip3.on_query = [&](const QueryRequest&, Version, QueryResponse& given) {
-                given.credential_information = credentials;
+                given.capability_information = {capabilities};
             };
             auto newer = Client::over(std::make_unique<LoopBack>(kmip3), Version::V3_0);
-            KMIP_CHECK(newer.query(query_operations()).credential_information == credentials);
+            KMIP_CHECK(newer.query(query_operations()).capability_information ==
+                std::vector{capabilities});
         }},
         {"a_handler_changed_while_it_serves_goes_on_as_it_was", [&] {
             struct Shares : CustomTransport {

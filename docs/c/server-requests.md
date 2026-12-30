@@ -8,8 +8,8 @@ operations, in which the server sends the request and the client answers:
 | *Put* | pushes an object to the client, new or replacing another. | Your `on_put`. |
 | *Notify* | says attributes of an object changed or were deleted. | Your `on_notify`. |
 | *Query* | asks what the client supports. | The library; your `on_query` to say more. |
-| *Discover Versions* | asks which KMIP versions the client speaks. | The library: 3.0, 2.1 and 2.0. |
-| *Set Endpoint Role* | exchanges the roles of the two ends of a connection. | The library. |
+| *Discover Versions* | asks which KMIP versions the client speaks. | The library: 3.0, 2.1 and 2.0; your `on_discover_versions` to say fewer. |
+| *Set Endpoint Role* | exchanges the roles of the two ends of a connection. | The library; your `on_set_endpoint_role` to refuse. |
 
 Any other operation the server sends is refused with *Operation Not
 Supported*.
@@ -264,10 +264,10 @@ test's.
 
 ### The handler
 
-A `kmip_handler` is five functions and a `user` pointer given to each.
+A `kmip_handler` is seven functions and a `user` pointer given to each.
 It starts from `KMIP_HANDLER_INIT`, which sets its `size`, as every
 structure does. A function that is null is answered by the library: *Put* and *Notify*
-are refused as not supported, *Query* gets the library's own answer.
+are refused as not supported, the other requests get the library's own answer.
 The fourth, `on_message`, answers nothing: it is told the KMIP version
 (`KMIP_VERSION_*`) of each message the server sends, before the other
 functions are called for its requests. The fifth, `on_message_extensions`, is
@@ -636,8 +636,6 @@ every object type of the request's KMIP version. `on_query` receives that
 answer already filled and changes what it wants:
 
 ```c
-static const char *const namespaces[] = {"example"};
-
 static uint32_t on_query(void *user, const kmip_query_request *query, uint32_t version,
                          kmip_query_response *response, kmip_refusal *refusal)
 {
@@ -646,19 +644,51 @@ static uint32_t on_query(void *user, const kmip_query_request *query, uint32_t v
     (void)version; /* the KMIP version of the request, a KMIP_VERSION_* */
     (void)refusal;
     response->vendor_identification = "Example Client 1.0";
-    response->application_namespaces.items = namespaces;
-    response->application_namespaces.count = 1;
     return 0;
 }
 ```
 
-This is the one function where memory goes the other way: what it puts
+In this function memory goes the other way: what it puts
 in the response is read by the library **after** the function returns. It
 must stay valid until the request has been answered, that is, until the
 next function of the handler is called or the serving call returns. Text
 and arrays that live as long as the program, as here, are the simple way.
 The fields the library filled belong to the library: replace their
 pointers, do not free them.
+
+*Application Namespace*, *Defaults Information*, *Protection Storage Masks* and
+*Credential Information* are only in the answer of a server, as KMIP says. With one of
+them in yours the server is told *General Failure*, from 1.7.0 on.
+
+## Answering Discover Versions and Set Endpoint Role
+
+From 1.7.0 on, `on_discover_versions` answers *Discover Versions* and `on_set_endpoint_role`
+*Set Endpoint Role*, as `on_query` answers *Query*, with the same rule for the memory. The first starts from the versions of the
+library that the server lists, or all if it lists none. The second starts from the
+role the server asks for, and the role in the answer is that of the server from then
+on: refuse, to keep the roles as they are.
+
+```c
+static uint32_t on_discover_versions(void *user, const kmip_discover_versions_request *request,
+                                     uint32_t version, kmip_discover_versions_response *response,
+                                     kmip_refusal *refusal)
+{
+    (void)user, (void)request, (void)version, (void)refusal;
+    if (response->protocol_versions.count > 1) {
+        response->protocol_versions.count = 1; /* the newest of them alone */
+    }
+    return 0;
+}
+
+static uint32_t on_set_endpoint_role(void *user, const kmip_set_endpoint_role_request *request,
+                                     uint32_t version, kmip_set_endpoint_role_response *response,
+                                     kmip_refusal *refusal)
+{
+    (void)user, (void)request, (void)version, (void)response;
+    kmip_refusal_set_message(refusal, "not now");
+    return KMIP_RESULT_REASON_PERMISSION_DENIED;
+}
+```
 
 ## Carrying the messages yourself
 

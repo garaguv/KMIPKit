@@ -29,18 +29,21 @@ use kmipkit::protocol::message::{
 };
 use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{
-    AttributeReference, CreateRequest, DerivationParameters, DestroyRequest, DestroyResponse,
-    DiscoverVersionsRequest, EncryptRequest, EncryptResponse, GetRequest, GetResponse,
-    NotifyRequest, Payload, PutRequest, QueryRequest, RegisterRequest,
+    AttributeReference, CreateRequest, CredentialInformation, DefaultsInformation,
+    DerivationParameters, DestroyRequest, DestroyResponse, DiscoverVersionsRequest,
+    DiscoverVersionsResponse, EncryptRequest, EncryptResponse, GetRequest, GetResponse,
+    NotifyRequest, Payload, PutRequest, QueryRequest, QueryResponse, RegisterRequest,
+    SetEndpointRoleRequest, SetEndpointRoleResponse,
 };
-use kmipkit::protocol::{self, Item};
+use kmipkit::protocol::{self, Enumerated, Item};
 use kmipkit::s2c::{self, Handler, Refusal};
 use kmipkit::spec::{
     AdjustmentType, AlternativeNameType, AsynchronousIndicator, AttestationType,
-    BatchErrorContinuationOption, CertificateType, CryptographicAlgorithm, CryptographicUsageMask,
-    DerivationMethod, Enumeration, HashingAlgorithm, InteropFunction, LinkType, ObjectType,
-    Operation, QueryFunction, ResultReason, ResultStatus, RevocationReasonCode, SecretDataType,
-    SplitKeyMethod, Tag, value_from_name, value_in_version, value_name, value_wire_name, values_of,
+    BatchErrorContinuationOption, CertificateType, CredentialType, CryptographicAlgorithm,
+    CryptographicUsageMask, DerivationMethod, EndpointRole, Enumeration, HashingAlgorithm,
+    InteropFunction, LinkType, ObjectType, Operation, ProtectionStorageMask, QueryFunction,
+    ResultReason, ResultStatus, RevocationReasonCode, SecretDataType, SplitKeyMethod, Tag,
+    value_from_name, value_in_version, value_name, value_wire_name, values_of,
 };
 use kmipkit::tape::{self, TapeFormat};
 use kmipkit::transport::tls::TlsDetails;
@@ -266,6 +269,94 @@ fn common_message_of_too_many_items() {
         let answer = answers.recv().unwrap();
         let says = |text: &[u8]| answer.windows(text.len()).any(|part| part == text);
         assert_eq!(says(b"item limit"), refused);
+    }
+}
+
+/// The handler of `answers_of_a_handler`: what it does is its word.
+struct Answers(&'static str);
+
+impl Answers {
+    fn refuses(&self) -> Result<(), Refusal> {
+        match self.0 {
+            "refuses" => Err(Refusal::new(ResultReason::PermissionDenied, "not now")),
+            _ => Ok(()),
+        }
+    }
+}
+
+impl Handler for Answers {
+    fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+        Ok(())
+    }
+    fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+        Ok(())
+    }
+    fn on_query(
+        &mut self,
+        query: QueryRequest,
+        version: Version,
+    ) -> Result<QueryResponse, Refusal> {
+        self.refuses()?;
+        let mut answer = s2c::default_query(&query, version);
+        match self.0 {
+            "other" => answer.vendor_identification = Some("Example".into()),
+            "namespaces" => answer.application_namespaces = vec!["ns".into()],
+            "defaults" => {
+                answer.defaults_information = Some(DefaultsInformation {
+                    object_defaults: Vec::new(),
+                });
+            }
+            "masks" => {
+                answer.protection_storage_masks = Some(vec![ProtectionStorageMask::SOFTWARE]);
+            }
+            "credentials" => {
+                answer.credential_information = Some(CredentialInformation {
+                    credential_types: vec![CredentialType::UsernameAndPassword.into()],
+                });
+            }
+            _ => {}
+        }
+        Ok(answer)
+    }
+    fn on_discover_versions(
+        &mut self,
+        request: DiscoverVersionsRequest,
+        _: Version,
+    ) -> Result<DiscoverVersionsResponse, Refusal> {
+        self.refuses()?;
+        let mut answer = s2c::default_discover_versions(&request);
+        if self.0 == "other" {
+            answer.protocol_versions = vec![Version::V2_1.into()];
+        }
+        Ok(answer)
+    }
+    fn on_set_endpoint_role(
+        &mut self,
+        request: SetEndpointRoleRequest,
+        _: Version,
+    ) -> Result<SetEndpointRoleResponse, Refusal> {
+        self.refuses()?;
+        let mut answer = s2c::default_set_endpoint_role(&request);
+        match self.0 {
+            "other" => answer.endpoint_role = EndpointRole::Server.into(),
+            "unknown" => answer.endpoint_role = Enumerated::Unknown(0x8000_0001),
+            _ => {}
+        }
+        Ok(answer)
+    }
+}
+
+#[test]
+fn common_answers_of_a_handler() {
+    for row in rows("answers_of_a_handler") {
+        let reply = s2c::respond(&mut Answers(row[0]), &hex(row[1]), 1_700_000_000);
+        let role = format!("{:?}", reply.role).to_lowercase();
+        let answer: String = reply.message.iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(
+            (answer.as_str(), role.as_str()),
+            (row[2], row[3]),
+            "{row:?}"
+        );
     }
 }
 

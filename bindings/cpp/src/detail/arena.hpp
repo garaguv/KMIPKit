@@ -314,6 +314,8 @@ public:
         const ClientOptions& opts, const TraceCallback& trace, const RequestHook& hook);
     /// Fills every field of `c` but its `size`.
     void write(const QueryResponse& answer, kmip_query_response& c);
+    void write(const DiscoverVersionsResponse& answer, kmip_discover_versions_response& c);
+    void write(const SetEndpointRoleResponse& answer, kmip_set_endpoint_role_response& c);
     kmip_listener_options build_listener_options(const ListenerOptions& opts);
 
     const kmip_item* adopt(ItemPtr item) {

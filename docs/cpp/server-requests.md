@@ -31,7 +31,7 @@ handler.on_notify = [](const kmipkit::NotifyRequest& req) {
 };
 ```
 
-The library answers *Query* and *Discover Versions* by itself. `on_query`, if
+The library answers *Query*, *Discover Versions* and *Set Endpoint Role* by itself. `on_query`, if
 set, receives that answer and changes what it wants of it. `on_message` is told
 the KMIP version of each message before the other functions are called:
 
@@ -139,6 +139,31 @@ one over the largest size `413 Content Too Large`. Then `receive()` and
 next `receive()` gives none.
 
 All of it is from 1.5.0 on.
+
+*Application Namespace*, *Defaults Information*, *Protection Storage Masks* and
+*Credential Information* are only in the answer of a server, as KMIP says. With one of
+them in yours the server is told *General Failure*, from 1.7.0 on.
+
+From 1.7.0 on, `on_discover_versions` answers *Discover Versions* and `on_set_endpoint_role`
+*Set Endpoint Role*, as `on_query` answers *Query*. The first starts from the versions of the
+library that the server lists, or all if it lists none. The second starts from the
+role the server asks for, and the role in the answer is that of the server from then
+on: refuse, to keep the roles as they are.
+
+```cpp
+handler.on_discover_versions = [](const kmipkit::DiscoverVersionsRequest&,
+                                  kmipkit::Version,
+                                  kmipkit::DiscoverVersionsResponse& answer) {
+    if (answer.protocol_versions.size() > 1) {
+        answer.protocol_versions.resize(1, answer.protocol_versions.front()); // the newest of them alone
+    }
+};
+handler.on_set_endpoint_role = [](const kmipkit::SetEndpointRoleRequest&,
+                                  kmipkit::Version,
+                                  kmipkit::SetEndpointRoleResponse&) {
+    throw kmipkit::Refusal(kmipkit::spec::ResultReason::PermissionDenied, "not now");
+};
+```
 
 ## Listening for server connections
 

@@ -8,8 +8,8 @@ operations, in which the server sends the request and the client answers:
 | *Put* | pushes an object to the client, new or replacing another. | Your `Handler.onPut`. |
 | *Notify* | says attributes of an object changed or were deleted. | Your `Handler.onNotify`. |
 | *Query* | asks what the client supports. | The library; `Handler.onQuery` to say more. |
-| *Discover Versions* | asks which KMIP versions the client speaks. | The library: 3.0, 2.1 and 2.0. |
-| *Set Endpoint Role* | exchanges the roles of the two ends of a connection. | The library. |
+| *Discover Versions* | asks which KMIP versions the client speaks. | The library: 3.0, 2.1 and 2.0; `Handler.onDiscoverVersions` to say fewer. |
+| *Set Endpoint Role* | exchanges the roles of the two ends of a connection. | The library; `Handler.onSetEndpointRole` to refuse. |
 
 Any other operation the server sends is refused with *Operation Not
 Supported*.
@@ -151,7 +151,7 @@ thread is `LISTENER_CLOSED`, the end of the loop ([stopping](#stopping)).
 | returns | Success. |
 | throws `new KmipRefusal(reason, message)` | *Operation Failed* with that *Result Reason* (`io.github.kmipkit.spec.ResultReason`) and message. |
 | throws anything else | *Operation Failed*, *General Failure*, with the fixed message "the client failed to handle the request". |
-| was not set | *Put* and *Notify*: *Operation Not Supported*. *Query*: the library's own answer. |
+| was not set | *Put* and *Notify*: *Operation Not Supported*. The others: the library's own answer. |
 
 What a function throws by accident may say what the server should not know
 (a path, a stack trace), so it is not sent: it is logged, with its stack
@@ -487,6 +487,27 @@ answer and returns the one to send; `QueryResponse` is a record, and its
 ```java
 Handler named = new Handler()
     .onQuery((query, version, answer) -> answer.withVendorIdentification("my client"));
+```
+
+*Application Namespace*, *Defaults Information*, *Protection Storage Masks* and
+*Credential Information* are only in the answer of a server, as KMIP says. With one of
+them in yours the server is told *General Failure*, from 1.7.0 on.
+
+## Answering Discover Versions and Set Endpoint Role
+
+From 1.7.0 on, `onDiscoverVersions` answers *Discover Versions* and `onSetEndpointRole`
+*Set Endpoint Role*, as `onQuery` answers *Query*. The first starts from the versions of the
+library that the server lists, or all if it lists none. The second starts from the
+role the server asks for, and the role in the answer is that of the server from then
+on: refuse, to keep the roles as they are.
+
+```java
+Handler newer = new Handler()
+    .onDiscoverVersions((request, version, answer) -> answer.withProtocolVersions(
+        answer.protocolVersions().stream().limit(1).toList()))       // the newest of them alone
+    .onSetEndpointRole((request, version, answer) -> {
+        throw new KmipRefusal(ResultReason.PERMISSION_DENIED, "not now");
+    });
 ```
 
 ## Carrying the messages yourself

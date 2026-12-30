@@ -45,6 +45,18 @@ fn optional_bytes(bytes: &Option<impl AsRef<[u8]>>) -> Option<Value> {
     bytes.as_ref().map(|bytes| self::bytes(bytes.as_ref()))
 }
 
+/// Checks that a *Seed Private Key* has one of its two fields: "At least one of
+/// Seed and Key SHALL be specified" (KMIP 3.0 §3.4).
+fn seed_or_key(given: bool) -> Result<()> {
+    match given {
+        true => Ok(()),
+        false => Err(Error::Invalid {
+            tag: Tag::KeyMaterial.into(),
+            reason: "a Seed Private Key has its Seed, its Key or both".into(),
+        }),
+    }
+}
+
 fn big(number: &[u8]) -> Value {
     Value::BigInteger(number.to_vec())
 }
@@ -911,6 +923,7 @@ impl KeyMaterial {
                 material.put(Tag::QString, bytes(q_string))?;
             }
             KeyMaterial::SeedPrivateKey { seed, key } => {
+                seed_or_key(seed.is_some() || key.is_some())?;
                 material.put_optional(Tag::Seed, optional_bytes(seed))?;
                 material.put_optional(Tag::Key, optional_bytes(key))?;
             }
@@ -995,13 +1008,15 @@ impl KeyMaterial {
                 recommended_curve: fields::enumeration(material.required(Tag::RecommendedCurve)?)?,
                 q_string: fields::bytes(material.required(Tag::QString)?)?,
             },
-            KeyFormatType::SeedPrivateKey => KeyMaterial::SeedPrivateKey {
-                seed: material
+            KeyFormatType::SeedPrivateKey => {
+                let seed = material
                     .optional(Tag::Seed)
                     .map(fields::bytes)
-                    .transpose()?,
-                key: material.optional(Tag::Key).map(fields::bytes).transpose()?,
-            },
+                    .transpose()?;
+                let key = material.optional(Tag::Key).map(fields::bytes).transpose()?;
+                seed_or_key(seed.is_some() || key.is_some())?;
+                KeyMaterial::SeedPrivateKey { seed, key }
+            }
             // These formats are a Byte String, handled above.
             KeyFormatType::Raw
             | KeyFormatType::Opaque

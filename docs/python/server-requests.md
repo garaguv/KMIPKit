@@ -223,6 +223,7 @@ A `Handler` is subclassed with the methods of the operations to answer:
 | `on_put(request)` | a `PutRequest`: `unique_identifier`, `put_function` (`PutFunction.NEW` or `REPLACE`), `replaced_unique_identifier`, `object` (an `Item`), `attributes` | return | raise `Refusal(reason, message)` |
 | `on_notify(request)` | a `NotifyRequest`: `unique_identifier`, `attributes` (the changed ones, with their new values), `deleted_attributes` | return | raise `Refusal` |
 | `on_query(request, version, response)` | a `QueryRequest`, the KMIP version (a `Version`), and the library's answer | return `None`, or another `QueryResponse` ([below](#customising-the-query-answer)) | raise `Refusal` |
+| `on_discover_versions(request, version, response)`, `on_set_endpoint_role(request, version, response)` | the same, of a *Discover Versions* and of a *Set Endpoint Role* | the same ([below](#answering-discover-versions-and-set-endpoint-role)) | raise `Refusal` |
 | `on_message(version)` | the KMIP version (a `Version`) of each message the server sends, before the methods above are called for its requests | return | nothing to refuse: an exception is logged, and the serving goes on |
 | `on_message_extensions(operation, extensions, version)` | the operation, the list of its *Message Extensions* (each a `MessageExtension`) and the version, before the requests of the message | return `None`, or the *Message Extensions* to answer with | raise `Refusal`: with `UNKNOWN_MESSAGE_EXTENSION`, only if one is critical |
 
@@ -230,7 +231,7 @@ A `Handler` is subclassed with the methods of the operations to answer:
   when the handler is given. One that returns an awaitable refuses the
   request, since nobody would await it.
 - A method the handler does not define is refused as not supported (*Put*,
-  *Notify*) or answered by the library (*Query*, *Discover Versions*).
+  *Notify*) or answered by the library (the others).
 - What a method receives is a copy in Python's memory: it can be kept
   after the method returns. The library's own copy of the key material is
   erased when the method returns.
@@ -543,6 +544,47 @@ class Described(Handler):
         self, request: QueryRequest, version: Version, response: QueryResponse
     ) -> QueryResponse | None:
         return dataclasses.replace(response, vendor_identification="payments-service 4.2")
+```
+
+*Application Namespace*, *Defaults Information*, *Protection Storage Masks* and
+*Credential Information* are only in the answer of a server, as KMIP says. With one of
+them in yours the server is told *General Failure*, from 1.7.0 on.
+
+## Answering Discover Versions and Set Endpoint Role
+
+From 1.7.0 on, `on_discover_versions` answers *Discover Versions* and `on_set_endpoint_role`
+*Set Endpoint Role*, as `on_query` answers *Query*. The first starts from the versions of the
+library that the server lists, or all if it lists none. The second starts from the
+role the server asks for, and the role in the answer is that of the server from then
+on: refuse, to keep the roles as they are.
+
+```python
+import dataclasses
+
+from kmipkit import Handler, Refusal
+from kmipkit.constants import ResultReason, Version
+from kmipkit.operations import (
+    DiscoverVersionsRequest,
+    DiscoverVersionsResponse,
+    SetEndpointRoleRequest,
+    SetEndpointRoleResponse,
+)
+
+
+class Newer(Handler):
+    def on_discover_versions(
+        self,
+        request: DiscoverVersionsRequest,
+        version: Version,
+        response: DiscoverVersionsResponse,
+    ) -> DiscoverVersionsResponse | None:
+        newest = (response.protocol_versions or ())[:1]
+        return dataclasses.replace(response, protocol_versions=newest)
+
+    def on_set_endpoint_role(
+        self, request: SetEndpointRoleRequest, version: Version, response: SetEndpointRoleResponse
+    ) -> SetEndpointRoleResponse | None:
+        raise Refusal(ResultReason.PERMISSION_DENIED, "not now")
 ```
 
 ## Carrying the messages yourself

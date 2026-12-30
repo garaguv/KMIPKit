@@ -74,6 +74,18 @@ struct Handler {
     std::function<std::vector<types::MessageExtension>(
         spec::Operation, const std::vector<types::MessageExtension>&, Version)>
         on_message_extensions{};
+
+    /// Called when the server sends *Discover Versions*, to ask which versions of KMIP the client
+    /// speaks, as `on_query`: `answer` arrives with those of the library that the server lists, or
+    /// all if it lists none. From 1.7.0 on.
+    std::function<void(const DiscoverVersionsRequest&, Version, DiscoverVersionsResponse& answer)>
+        on_discover_versions{};
+
+    /// Called when the server sends *Set Endpoint Role*, to ask for another role on the connection,
+    /// as `on_query`: `answer` arrives with the role it asks for, and the one it has at the end is
+    /// that of the server from then on. Throw `Refusal` to refuse it. From 1.7.0 on.
+    std::function<void(const SetEndpointRoleRequest&, Version, SetEndpointRoleResponse& answer)>
+        on_set_endpoint_role{};
 };
 
 /// An accepted TLS/HTTPS connection from a KMIP server sending requests to the client.

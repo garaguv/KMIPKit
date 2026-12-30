@@ -8,8 +8,8 @@ operations in which the server initiates the request and the client answers:
 | *Put* | pushes an object to the client, new or replacing another. | Your `Handler.OnPut` (`PutHandler`). |
 | *Notify* | reports that attributes of an object changed or were deleted. | Your `Handler.OnNotify` (`NotifyHandler`). |
 | *Query* | asks what the client supports. | The library; `Handler.OnQuery` (`QueryHandler`) to customize. |
-| *Discover Versions* | asks which KMIP versions the client speaks. | The library: 3.0, 2.1 and 2.0. |
-| *Set Endpoint Role* | exchanges endpoint roles on an existing connection. | The library. |
+| *Discover Versions* | asks which KMIP versions the client speaks. | The library: 3.0, 2.1 and 2.0; `Handler.OnDiscoverVersions` to say fewer. |
+| *Set Endpoint Role* | exchanges endpoint roles on an existing connection. | The library; `Handler.OnSetEndpointRole` to refuse. |
 
 Any other operation sent by the server is refused with *Operation Not Supported*.
 
@@ -115,7 +115,7 @@ TLS handshake: `ListenerOptions.Timeout` unless it is set, and 30 seconds at mos
 | returns normally | Success. |
 | throws `new KmipRefusal(reason, message)` | *Operation Failed* with that `KmipKit.Spec.ResultReason` and message. |
 | throws any other `Exception` | *Operation Failed*, `ResultReason.GeneralFailure`, with the fixed message `"the client failed to handle the request"`. |
-| callback not set (`null`) | *Put* and *Notify*: `ResultReason.OperationNotSupported`. *Query*: the library's default answer. |
+| callback not set (`null`) | *Put* and *Notify*: `ResultReason.OperationNotSupported`. The others: the library's default answer. |
 
 Unexpected exceptions are never forwarded verbatim to the server (preventing
 file paths, stack traces, or internal details from leaking over the wire):
@@ -435,6 +435,25 @@ instance to keep the default:
 ```csharp
 var named = new Handler()
     .OnQuery((_, _, answer) => answer.WithVendorIdentification("my .NET client"));
+```
+
+*Application Namespace*, *Defaults Information*, *Protection Storage Masks* and
+*Credential Information* are only in the answer of a server, as KMIP says. With one of
+them in yours the server is told *General Failure*, from 1.7.0 on.
+
+## Answering Discover Versions and Set Endpoint Role
+
+From 1.7.0 on, `OnDiscoverVersions` answers *Discover Versions* and `OnSetEndpointRole`
+*Set Endpoint Role*, as `OnQuery` answers *Query*. The first starts from the versions of the
+library that the server lists, or all if it lists none. The second starts from the
+role the server asks for, and the role in the answer is that of the server from then
+on: refuse, to keep the roles as they are.
+
+```csharp
+var newer = new Handler()
+    .OnDiscoverVersions((_, _, answer) => answer.WithProtocolVersions(
+        answer.ProtocolVersions?.Take(1).ToList()))                  // the newest of them alone
+    .OnSetEndpointRole((_, _, _) => throw new KmipRefusal(ResultReason.PermissionDenied, "not now"));
 ```
 
 ## Carrying the messages yourself

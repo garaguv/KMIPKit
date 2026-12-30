@@ -539,6 +539,10 @@ final class Upcalls {
         static final MemorySegment PUT = stub("put", Native.KMIP_HANDLER_ON_PUT, Handlers.class);
         static final MemorySegment NOTIFY = stub("notify", Native.KMIP_HANDLER_ON_NOTIFY, Handlers.class);
         static final MemorySegment QUERY = stub("query", Native.KMIP_HANDLER_ON_QUERY, Handlers.class);
+        static final MemorySegment DISCOVER_VERSIONS =
+            stub("discoverVersions", Native.KMIP_HANDLER_ON_DISCOVER_VERSIONS, Handlers.class);
+        static final MemorySegment SET_ENDPOINT_ROLE =
+            stub("setEndpointRole", Native.KMIP_HANDLER_ON_SET_ENDPOINT_ROLE, Handlers.class);
         static final MemorySegment MESSAGE = stub("message", Native.KMIP_HANDLER_ON_MESSAGE, Handlers.class);
         static final MemorySegment MESSAGE_EXTENSIONS =
             stub("extensions", Native.KMIP_HANDLER_ON_MESSAGE_EXTENSIONS, Handlers.class);
@@ -556,6 +560,18 @@ final class Upcalls {
         static int query(MemorySegment user, MemorySegment request, int version, MemorySegment response,
                          MemorySegment refusal) {
             return reason(() -> ((Handler.Session) target(user)).query(request, version, response, refusal));
+        }
+
+        static int discoverVersions(MemorySegment user, MemorySegment request, int version, MemorySegment response,
+                                    MemorySegment refusal) {
+            return reason(() ->
+                ((Handler.Session) target(user)).discoverVersions(request, version, response, refusal));
+        }
+
+        static int setEndpointRole(MemorySegment user, MemorySegment request, int version, MemorySegment response,
+                                   MemorySegment refusal) {
+            return reason(() ->
+                ((Handler.Session) target(user)).setEndpointRole(request, version, response, refusal));
         }
 
         static int extensions(MemorySegment user, int operation, MemorySegment extensions, int version,

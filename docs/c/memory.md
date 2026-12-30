@@ -369,11 +369,10 @@ kmip_async_pool_free(async_pool); /* waits for the answer and for `on_created` *
 | `kmip_batch_completion` | The results. A response read from them with `kmip_batch_get` is yours and is freed as always. | Read the responses during the call |
 | `exchange` of a `kmip_transport` | The bytes of the request, and the `kmip_reply` | `kmip_reply_set` copies the answer you give it |
 | `exchange` of a `kmip_async_transport` | The bytes of the request. The `kmip_async_reply` is not lent: it is yours to give back once | Copy the bytes; `kmip_async_reply_set` copies the answer you give it |
-| `on_put`, `on_notify`, `on_query` of a `kmip_handler` | The request of the server, and the `kmip_refusal` | Copy what is kept; an item with `kmip_item_clone` |
+| `on_put`, `on_notify`, `on_query`, `on_discover_versions`, `on_set_endpoint_role` of a `kmip_handler` | The request of the server, and the `kmip_refusal` | Copy what is kept; an item with `kmip_item_clone` |
 
-`on_query` is the one place where the direction is reversed: what it sets
-in the response is read by the library *after* it returns, so it must stay
-valid until the request has been answered
+In the last three the direction is reversed: what they set in the response is
+read by the library *after* they return, so it must stay valid until the request has been answered
 ([answering the server](server-requests.md#customising-the-query-answer)).
 
 ## Every object and its function

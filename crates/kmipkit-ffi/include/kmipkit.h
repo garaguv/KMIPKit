@@ -5785,6 +5785,18 @@ typedef struct kmip_handler {
      * reason that nobody gave. False: what it returns is enough. From 1.6.0 on.
      */
     bool confirms;
+    /**
+     * A *Discover Versions*: the server asks which versions of KMIP the client
+     * speaks. As `on_query`; the response arrives with those of the library that
+     * the server lists, or all if it lists none. From 1.7.0 on.
+     */
+    uint32_t (*on_discover_versions)(void *, const kmip_discover_versions_request *, uint32_t, kmip_discover_versions_response *, kmip_refusal *);
+    /**
+     * A *Set Endpoint Role*: the server asks for another role on the connection.
+     * As `on_query`; the response arrives with the role it asks for, and what it
+     * has at the end is the role that the server has from then on. From 1.7.0 on.
+     */
+    uint32_t (*on_set_endpoint_role)(void *, const kmip_set_endpoint_role_request *, uint32_t, kmip_set_endpoint_role_response *, kmip_refusal *);
 } kmip_handler;
 
 /** A `kmip_handler` with nothing set. */
