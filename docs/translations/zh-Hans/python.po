@@ -54,10 +54,8 @@ msgid "A KMIP server or proxy. A cryptography library: the server computes. What
 msgstr "KMIP 服务器或代理；密码库：由服务器进行计算。在程序中计算的是[信封加密和盲索引](1)、对为[令牌](2)或用 [KMS 的私钥](3)制作的每个签名的检查，以及要签名的长消息的哈希。完全用纯 Python 实现的内容：协议在本机代码中运行。"
 
 #: docs/python.md
-#, fuzzy
-#| msgid "Version 1.6.0 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.6.0`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.6.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "版本 1.6.0（第一个稳定发布版本为 1.0.0）：在 PyPI 上为 `kmipkit`（`pip install kmipkit`），Git 标签为 `python-v1.6.0`，并有[变更日志](1)（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
+msgstr "版本 1.6.1（第一个稳定发布版本为 1.0.0）：在 PyPI 上为 `kmipkit`（`pip install kmipkit`），Git 标签为 `python-v1.6.1`，并有[变更日志](1)（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
 
 #: docs/python.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Go](6), [Node.js](7)."
@@ -92,10 +90,8 @@ msgid "A whole program: connect, have the server make a key, read it back, destr
 msgstr "一个完整的程序：连接，让服务器创建一个密钥，读回它，销毁它。它就是 [`examples/quickstart.py`](1)；它不使用其他示例的任何内容，因此可以复制为新项目的第一个文件。"
 
 #: docs/python.md
-#, fuzzy
-#| msgid "A server that follows KMIP needs nothing more. One the library has a **profile** for (Cosmian KMS 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9) reads only some of the forms KMIP allows, or writes some of its own: the program says which server it is (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`, what `KMIP_PROFILE` sets above) and the library writes what that server reads ([connecting](1))."
 msgid "A server that follows KMIP needs nothing more. One whose **profile** sets something (Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9) reads only some of the forms KMIP allows, or writes some of its own: the program says which server it is (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`, what `KMIP_PROFILE` sets above) and the library writes what that server reads ([connecting](1))."
-msgstr "遵循 KMIP 的服务器不需要更多内容。库具有其 **profile** 的服务器（Cosmian KMS 5.30.0、Utimaco ESKM 8.50.0 和 8.54.9）只能读取 KMIP 所允许的部分形式，或书写一些自有的形式：由程序说明是哪台服务器（`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`，即上面的 `KMIP_PROFILE` 所设置的内容），库则书写该服务器能够读取的内容（[连接](1)）。"
+msgstr "遵循 KMIP 的服务器不需要更多内容。如果服务器的 **profile** 设置了某些内容（Eviden KMS（原名 Cosmian KMS）5.30.0、Utimaco ESKM 8.50.0 和 8.54.9），则该服务器只能读取 KMIP 所允许的部分形式，或书写一些自有的形式：由程序说明是哪台服务器（`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`，即上面的 `KMIP_PROFILE` 所设置的内容），库则书写该服务器能够读取的内容（[连接](1)）。"
 
 #: docs/python.md
 msgid "The repository has the one its tests use. It answers *Create*, *Get*, *Destroy* and *Discover Versions*, which is what this program needs, and *Register*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, the four that change attributes, *Re-key*, *Re-key Key Pair*, *Query*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), keeping its objects in memory ([which](1)). In the clone:"
@@ -394,10 +390,8 @@ msgid "Into the virtual environment of a project:"
 msgstr "安装到项目的虚拟环境中："
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.6.0 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
 msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.6.1 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
-msgstr "发布工作流随每个发布版本 `python-vX.Y.Z` 把软件包发布到 PyPI，第一个为 0.1.0，最新的为 1.6.0（[发布版本](1)）：包括 sdist 和五个 wheel。如果有适用于该机器的 wheel，pip 就使用它："
+msgstr "发布工作流随每个发布版本 `python-vX.Y.Z` 把软件包发布到 PyPI，第一个为 0.1.0，最新的为 1.6.1（[发布版本](1)）：包括 sdist 和五个 wheel。如果有适用于该机器的 wheel，pip 就使用它："
 
 #: docs/python/install.md
 msgid "Wheel tag"
@@ -432,10 +426,8 @@ msgid "The wheel's OpenSSL is the one built into its library, fixed only by a ne
 msgstr "wheel 的 OpenSSL 是内置在其库中的，只有通过软件包的新发布版本才能修正；`kmipkit.openssl_version()`（自 1.1.0 起）说明是哪一个。wheel 不能像 Linux 上的 jar 和 NuGet 软件包那样带有链接到系统 OpenSSL 的库：`manylinux` 的规则不允许它链接 `libssl`。要使用系统的 OpenSSL（它的更新、配置、[FIPS provider](1)），请用 `KMIPKIT_LIBRARY` 指向链接到它的库，C 发布版本的 Linux 归档或从源代码构建的库就是如此：它优先于 wheel 的库（[如何找到库](2)）。"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.6.0` for the package 1.6.0), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
 msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.6.1` for the package 1.6.1), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
-msgstr "在其他任何系统上（使用 musl 的 Linux、比 2.34 更旧的 glibc、其他处理器），pip 使用 sdist，即 `kmipkit-X.Y.Z.tar.gz`。它安装软件包而不安装库：`import kmipkit` 可以工作，而第一个 `Client` 或 `load_library()` 会引发 `OSError`，直到[找到](1)具有软件包的 ABI 的 `kmipkit_c`。C 发布版本的归档是为与 wheel 相同的系统构建的，因此在那里要从源代码构建库（[见下文](2)），使用发布版本的 Git 标签（对于软件包 1.6.0 为 `c-v1.6.0`），并由 `KMIPKIT_LIBRARY` 指明该文件（[软件包和库](3)）。"
+msgstr "在其他任何系统上（使用 musl 的 Linux、比 2.34 更旧的 glibc、其他处理器），pip 使用 sdist，即 `kmipkit-X.Y.Z.tar.gz`。它安装软件包而不安装库：`import kmipkit` 可以工作，而第一个 `Client` 或 `load_library()` 会引发 `OSError`，直到[找到](1)具有软件包的 ABI 的 `kmipkit_c`。C 发布版本的归档是为与 wheel 相同的系统构建的，因此在那里要从源代码构建库（[见下文](2)），使用发布版本的 Git 标签（对于软件包 1.6.1 为 `c-v1.6.1`），并由 `KMIPKIT_LIBRARY` 指明该文件（[软件包和库](3)）。"
 
 #: docs/python/install.md
 msgid "Building the library"
@@ -502,10 +494,8 @@ msgid "Installs that commit. Tried with uv 0.13.13."
 msgstr "安装该提交。用 uv 0.13.13 试用过。"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "The same address with a release's tag, `...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
 msgid "The same address with a release's tag, `...KMIPKit@python-v1.6.1#subdirectory=bindings/python`"
-msgstr "带有发布版本的 Git 标签的同样地址，`...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
+msgstr "带有发布版本的 Git 标签的同样地址，`...KMIPKit@python-v1.6.1#subdirectory=bindings/python`"
 
 #: docs/python/install.md
 msgid "expected"
@@ -532,10 +522,8 @@ msgid "that every function the package needs is there, and refuses a library tha
 msgstr "软件包所需的每个函数是否都存在，并拒绝缺少某个函数的库：`... has no function kmip_...: it is not the KMIPKit library this package was generated for`。"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.6.0 (the C release `c-v1.6.0`, ABI 2) fits the package 1.6.0. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.6.0 (the C release `c-v1.6.1`, ABI 2) fits the package 1.6.1. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
-msgstr "当软件包和库的 ABI 相同，并且库是软件包生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。两者各有自己的版本，不必相同。发布版本的 wheel 带有这样的库；对于 sdist，`kmipkit_c` 1.6.0（C 发布版本 `c-v1.6.0`，ABI 2）适用于软件包 1.6.0。使用克隆的仓库时，从同一个检出构建两者是做到这一点的简单方式。该检查无法发现声称具有软件包的 ABI 而某个结构的布局不同的库（从修改过的源代码单独构建的库）：请从同一个克隆的仓库构建两者。"
+msgstr "当软件包和库的 ABI 相同，并且库是软件包生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。两者各有自己的版本，不必相同。发布版本的 wheel 带有这样的库；对于 sdist，`kmipkit_c` 1.6.0（C 发布版本 `c-v1.6.1`，ABI 2）适用于软件包 1.6.1。使用克隆的仓库时，从同一个检出构建两者是做到这一点的简单方式。该检查无法发现声称具有软件包的 ABI 而某个结构的布局不同的库（从修改过的源代码单独构建的库）：请从同一个克隆的仓库构建两者。"
 
 #: docs/python/install.md
 msgid "The library is loaded the first time something needs it (the first `Client`, `Item`, `Attributes`...), once per process. It is looked for in this order. A path that was given (1 or 2) is the only one tried; without one, the first of 3 and 4 that loads is used:"
@@ -566,10 +554,8 @@ msgid "`load_library()` with no argument loads it now from where it is looked fo
 msgstr "不带参数的 `load_library()` 立即从查找它的位置加载库，使程序在启动时就发现问题，而不是在第一个请求时；带有路径时，它只使用该文件而不使用其他任何内容。加载之后，库在进程的整个生命周期内保留：再次调用 `load_library(path)` 会引发 `RuntimeError`（`the KMIPKit library is already loaded`），再次调用 `load_library()` 则没有任何作用。"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.6.0`; they are released apart and need not be."
 msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.6.1`; they are released apart and need not be."
-msgstr "`kmipkit.__version__` 是软件包的版本（即 `pyproject.toml` 中的版本），`library_version()` 是库的版本，`abi_version()` 是库的 ABI。这里两个版本相同，因为两者都为 `1.6.0`；它们分别发布，不必相同。"
+msgstr "`kmipkit.__version__` 是软件包的版本（即 `pyproject.toml` 中的版本），`library_version()` 是库的版本，`abi_version()` 是库的 ABI。这里两个版本相同，因为两者都为 `1.6.1`；它们分别发布，不必相同。"
 
 #: docs/python/install.md
 msgid "On Windows, the directory of the library is added to the DLL search path (`os.add_dll_directory`) before it is loaded, so that DLLs next to it (OpenSSL's) are found. On Linux and macOS the library finds OpenSSL as any program does."
@@ -596,10 +582,8 @@ msgid "Installing a wheel file you have"
 msgstr "安装你已有的 wheel 文件"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "A wheel is one file (`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
 msgid "A wheel is one file (`kmipkit-1.6.1-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
-msgstr "wheel 是一个文件（`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`）：来自发布版本、工作流的产物，或按上述方式构建。请按其路径安装到项目的虚拟环境中："
+msgstr "wheel 是一个文件（`kmipkit-1.6.1-py3-none-manylinux_2_34_x86_64.whl`）：来自发布版本、工作流的产物，或按上述方式构建。请按其路径安装到项目的虚拟环境中："
 
 #: docs/python/install.md
 msgid "(`uv pip install <file>.whl` and `uv add <file>.whl` do the same.) pip refuses a wheel whose platform tag is not the machine's (\"is not a supported wheel on this platform\"): take the one of your system."
@@ -706,16 +690,12 @@ msgid "The package and the C library it calls, from the root of the repository:"
 msgstr "软件包及其所调用的 C 库，在仓库的根目录中构建："
 
 #: bindings/python/examples/README.md
-#, fuzzy
-#| msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.6.0`): those of this directory on `main` may use what is not released yet."
 msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.6.1`): those of this directory on `main` may use what is not released yet."
-msgstr "`KMIPKIT_LIBRARY` 指明库文件（在 Windows 上为 `kmipkit_c.dll`，在 macOS 上为 `libkmipkit_c.dylib`）；没有它时，软件包会查找自己的副本，然后查找安装在系统中的库（[如何找到库](1)）。如果改用来自 PyPI 的软件包（`pip install kmipkit`，即内含库的 wheel），则不需要 cargo，也不需要 `KMIPKIT_LIBRARY`，但请从该发布版本的 Git 标签（`python-v1.6.0`）取得示例：`main` 上该目录中的示例可能使用尚未发布的内容。"
+msgstr "`KMIPKIT_LIBRARY` 指明库文件（在 Windows 上为 `kmipkit_c.dll`，在 macOS 上为 `libkmipkit_c.dylib`）；没有它时，软件包会查找自己的副本，然后查找安装在系统中的库（[如何找到库](1)）。如果改用来自 PyPI 的软件包（`pip install kmipkit`，即内含库的 wheel），则不需要 cargo，也不需要 `KMIPKIT_LIBRARY`，但请从该发布版本的 Git 标签（`python-v1.6.1`）取得示例：`main` 上该目录中的示例可能使用尚未发布的内容。"
 
 #: bindings/python/examples/README.md
-#, fuzzy
-#| msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.rs` then sends the subject in Cosmian's own structure. For `profiles.rs`: the profile of the second server; the first has none."
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Eviden KMS's own structure. For `profiles.py`: the profile of the second server; the first has none."
-msgstr "服务器 profile 的产品和版本，对于该服务器为 `Cosmian KMS 5.30.0`（[profile](1)）：每个示例都使用它进行连接，这时 `certificate.rs` 会以 Cosmian 自有的结构发送主体。对于 `profiles.rs`：第二台服务器的 profile；第一台没有 profile。"
+msgstr "服务器 profile 的产品和版本，对于该服务器为 `Cosmian KMS 5.30.0`（[profile](1)）：每个示例都使用它进行连接，这时 `certificate.py` 会以 Eviden KMS 自有的结构发送主体。对于 `profiles.py`：第二台服务器的 profile；第一台没有 profile。"
 
 #: bindings/python/examples/README.md
 msgid "none, standard KMIP (`profiles.py`: `Cosmian KMS 5.30.0`)"
@@ -774,10 +754,8 @@ msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 a
 msgstr "用于 Python 3.10 及更高版本的密钥管理互操作性协议（KMIP 2.0、2.1 和 3.0）客户端：规范的每个操作，基于 TLS 或 HTTPS，采用 TTLV、JSON 或 XML，具有批处理、用于线程的连接池、用于 `asyncio` 的异步连接池，并对服务器发送给客户端的内容作出响应。它默认按 KMIP 的规定书写；对于只能读取 KMIP 所允许的部分形式的服务器，通过其 **profile**（`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`）或连接、单个调用或批处理的设置使用这些形式，这样一个程序可以用同样的代码与多台服务器通信；`client.detect_profile()` 询问服务器需要哪个 profile，库所没有的 profile 在运行时从文件加载。它是通过 `ctypes` 调用的 KMIPKit 本机库（用 Rust 编写，具有 C 接口）；软件包没有其他依赖项。"
 
 #: bindings/python/README.md
-#, fuzzy
-#| msgid "Version 1.6.0 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.6.0` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
 msgid "Version 1.6.1 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.6.1` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
-msgstr "版本 1.6.0（第一个稳定发布版本为 1.0.0），有一名维护者。在 GitHub 上以 `python-v1.6.0` 发布，并由发布工作流从那里把 sdist 和各 wheel 发布到这里（[发布版本](1)）；更改内容见[变更日志](2)。只有 MAJOR 版本会破坏程序，不过 MINOR 版本可能更严格（[稳定性](3)）。"
+msgstr "版本 1.6.1（第一个稳定发布版本为 1.0.0），有一名维护者。在 GitHub 上以 `python-v1.6.1` 发布，并由发布工作流从那里把 sdist 和各 wheel 发布到这里（[发布版本](1)）；更改内容见[变更日志](2)。只有 MAJOR 版本会破坏程序，不过 MINOR 版本可能更严格（[稳定性](3)）。"
 
 #: bindings/python/README.md
 msgid "A wheel carries the native library, with OpenSSL built in, for:"
@@ -932,10 +910,8 @@ msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as c
 msgstr "`Options.check_tls` 会像连接时那样读取文件并把一切交给 OpenSSL，但不保留任何内容。不发送任何内容，也不查询任何名称，因此程序可以在启动时说明其配置中哪里有误。自 1.6.0 起，可以不给出主机："
 
 #: docs/python/connecting.md
-#, fuzzy
-#| msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"
 msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Eviden KMS, formerly Cosmian KMS: 9998):"
-msgstr "默认情况下，消息为直接基于 TLS 的 TTLV。服务器也可以在 HTTPS 请求中提供 KMIP，以及采用 JSON 或 XML。没有指明端口时，与基于 TLS 时一样为 5696；服务器的 HTTPS 可能使用另一个端口（Cosmian KMS：9998）："
+msgstr "默认情况下，消息为直接基于 TLS 的 TTLV。服务器也可以在 HTTPS 请求中提供 KMIP，以及采用 JSON 或 XML。没有指明端口时，与基于 TLS 时一样为 5696；服务器的 HTTPS 可能使用另一个端口（Eviden KMS（原名 Cosmian KMS）：9998）："
 
 #: docs/python/connecting.md
 msgid "Send each message in an HTTPS POST request."
@@ -966,10 +942,8 @@ msgid "Four levels decide what a message uses, the most specific first: a [`Call
 msgstr "由四级决定消息使用什么，最具体的优先：[`Call`](1)（或 [`Batch`](2)），然后是 `Options`，然后是 profile，最后是标准。与 profile 一起设置的 `Options` 字段，优先于 profile 对它的指定；`call=Call(mask_names=MaskNames.BY_NAME)` 只更改一个请求。"
 
 #: docs/python/connecting.md
-#, fuzzy
-#| msgid "The whole program, `examples/profiles.py`: two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, the same code for both, and one request with a setting of its own. It is the same program in every language ([profiles.md](1)), and runs against the test server of the repository, its HTTPS port as the second server ([the examples](2)):"
 msgid "The whole program, `examples/profiles.py`: two servers, one as KMIP says and one with the profile of Eviden KMS 5.30.0, the same code for both, and one request with a setting of its own. It is the same program in every language ([profiles.md](1)), and runs against the test server of the repository, its HTTPS port as the second server ([the examples](2)):"
-msgstr "完整的程序 `examples/profiles.py`：两台服务器，一台按 KMIP 的规定，一台使用 Cosmian KMS 5.30.0 的 profile，两者使用同样的代码，以及一个带有自己设置的请求。它在每种语言中都是同一个程序（[profiles.md](1)），并针对仓库的测试服务器运行，以其 HTTPS 端口作为第二台服务器（[各示例](2)）："
+msgstr "完整的程序 `examples/profiles.py`：两台服务器，一台按 KMIP 的规定，一台使用 Eviden KMS 5.30.0 的 profile，两者使用同样的代码，以及一个带有自己设置的请求。它在每种语言中都是同一个程序（[profiles.md](1)），并针对仓库的测试服务器运行，以其 HTTPS 端口作为第二台服务器（[各示例](2)）："
 
 #: docs/python/connecting.md
 msgid "`Profile.find` knows only the versions a profile was prepared for: another is `InvalidArgument`, whose message names the ones it knows ([troubleshooting](1)). Which profiles exist, what each sets and why, and the same names in the other languages: [profiles.md](2)."
@@ -2068,16 +2042,12 @@ msgid "Make a key pair (RSA, elliptic curve) or derive a key"
 msgstr "创建密钥对（RSA、椭圆曲线）或派生密钥"
 
 #: docs/python/keys.md
-#, fuzzy
-#| msgid "A key on a KMIP server has a *state*. It is created Pre-Active (nobody can use it yet), becomes Active, and is revoked (Deactivated or Compromised) when it is retired. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(key_id, reason.to_item())` does the right thing in every state (below)."
 msgid "A key on a KMIP server has a *state*. It is created Pre-Active (nobody can use it yet), becomes Active, and is revoked (Deactivated or Compromised) when it is retired. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Eviden KMS (formerly Cosmian KMS) 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Eviden KMS 5.30.0 does), and it can then be destroyed without revoking it. Eviden KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(key_id, reason.to_item())` does the right thing in every state (below)."
-msgstr "KMIP 服务器上的密钥有*状态*。它创建时为 Pre-Active（还没有人可以使用它），之后成为 Active，并在退役时吊销（Deactivated 或 Compromised）。KMIP 只在 Pre-Active 或 Deactivated 状态下销毁对象（KMIP 2.1 §6.1.15），Compromised 的对象则成为 Destroyed Compromised（状态模型，§4.57），因此要先使 Active 的密钥停止使用（*Revoke*，在 KMIP 3.0 中为 *Deactivate*）：这适用于每台服务器。库不检查状态；由服务器检查。服务器可能不执行该规则；Cosmian KMS 5.30.0 会执行（它以 *Wrong Key Lifecycle State* 拒绝，见[验证](1)）。KMIP 没有规定 *Re-key* 会更改旧密钥的状态：有些服务器在 Re-key 之后使其处于 Deactivated 状态（Cosmian KMS 5.30.0 就是如此），这时可以不经吊销就将其销毁。Cosmian KMS 5.30.0 还会拒绝吊销仍为 Pre-Active 的密钥，除非原因是泄露。`client.retire(key_id, reason.to_item())` 在每种状态下都会进行正确的处理（见下文）。"
+msgstr "KMIP 服务器上的密钥有*状态*。它创建时为 Pre-Active（还没有人可以使用它），之后成为 Active，并在退役时吊销（Deactivated 或 Compromised）。KMIP 只在 Pre-Active 或 Deactivated 状态下销毁对象（KMIP 2.1 §6.1.15），Compromised 的对象则成为 Destroyed Compromised（状态模型，§4.57），因此要先使 Active 的密钥停止使用（*Revoke*，在 KMIP 3.0 中为 *Deactivate*）：这适用于每台服务器。库不检查状态；由服务器检查。服务器可能不执行该规则；Eviden KMS（原名 Cosmian KMS）5.30.0 会执行（它以 *Wrong Key Lifecycle State* 拒绝，见[验证](1)）。KMIP 没有规定 *Re-key* 会更改旧密钥的状态：有些服务器在 Re-key 之后使其处于 Deactivated 状态（Eviden KMS 5.30.0 就是如此），这时可以不经吊销就将其销毁。Eviden KMS 5.30.0 还会拒绝吊销仍为 Pre-Active 的密钥，除非原因是泄露。`client.retire(key_id, reason.to_item())` 在每种状态下都会进行正确的处理（见下文）。"
 
 #: docs/python/keys.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(&key)` gives the key ([D17](1))."
 msgid "Eviden KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(unique_identifier=key_id)` gives the key ([D17](1))."
-msgstr "Cosmian KMS 5.30.0 还会拒绝对 Deactivated 密钥的 *Get*，因此每次 Re-key 之后对旧密钥的 *Get* 也会遭到拒绝：*Permission Denied*，`DENIED`。这是服务器的策略，而不是客户端的身份问题，错误的提示会说明这两种可能；`client.export(&key)` 可以给出该密钥（[D17](1)）。"
+msgstr "Eviden KMS 5.30.0 会拒绝对 Deactivated 密钥的 *Get*，因此每次 Re-key 之后对旧密钥的 *Get* 也会遭到拒绝：*Permission Denied*，`DENIED`。这是服务器的策略，而不是客户端的身份问题，错误的提示会说明这两种可能；`client.export(unique_identifier=key_id)` 可以给出该密钥（[D17](1)）。"
 
 #: docs/python/keys.md
 msgid "Each call is a shortcut of the Rust client, with its name and its arguments ([shortcuts](1)): `create_aes_key` is a *Create* of a *Symmetric Key* whose attributes are *Cryptographic Algorithm* AES, *Cryptographic Length*, then the *Name* and the *Cryptographic Usage Mask*. `create_symmetric_key(algorithm, length)` is the same for any algorithm, and `create(object_type, attributes=...)` takes the attributes as a list ([how lists are built](2))."
@@ -2196,10 +2166,8 @@ msgid "A certificate is a managed object like a key. The server issues one for a
 msgstr "证书与密钥一样是托管对象。服务器用 *Certify* 为公钥签发证书："
 
 #: docs/python/keys.md
-#, fuzzy
-#| msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why that key was made with *Certificate Sign*. A certificate request made elsewhere is given as `certificate_request_type` and `certificate_request_value` instead of the public key. Servers differ in how they read the subject: Cosmian KMS 5.30.0 refuses the attributes of KMIP for it and reads a structure of its own, `Cosmian.CertificateAttributes` of `kmipkit.vendors` ([vendors](1)), which [`certificate.py`](2) sends when `KMIP_PROFILE` names Cosmian KMS (`\"Cosmian KMS 5.30.0\"`)."
 msgid "The request names no authority, and KMIP leaves to the server which one signs then. Eviden KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why that key was made with *Certificate Sign*. A certificate request made elsewhere is given as `certificate_request_type` and `certificate_request_value` instead of the public key. Servers differ in how they read the subject: Eviden KMS 5.30.0 refuses the attributes of KMIP for it and reads a structure of its own, `Cosmian.CertificateAttributes` of `kmipkit.vendors` ([vendors](1)), which [`certificate.py`](2) sends when `KMIP_PROFILE` names Eviden KMS (`\"Cosmian KMS 5.30.0\"`)."
-msgstr "该请求没有指明 CA，KMIP 把由哪个 CA 签名交给服务器决定。Cosmian KMS 5.30.0 用同一密钥对的私钥签名（自签名），因此创建该密钥时使用了 *Certificate Sign*。在其他地方创建的证书请求以 `certificate_request_type` 和 `certificate_request_value` 给出，代替公钥。各服务器读取主体的方式不同：Cosmian KMS 5.30.0 拒绝为此使用 KMIP 的属性，并读取自有的结构，即 `kmipkit.vendors` 的 `Cosmian.CertificateAttributes`（[厂商](1)）；当 `KMIP_PROFILE` 指明 Cosmian KMS（`\"Cosmian KMS 5.30.0\"`）时，[`certificate.py`](2) 会发送它。"
+msgstr "该请求没有指明 CA，KMIP 把由哪个 CA 签名交给服务器决定。Eviden KMS 5.30.0 用同一密钥对的私钥签名（自签名），因此创建该密钥时使用了 *Certificate Sign*。在其他地方创建的证书请求以 `certificate_request_type` 和 `certificate_request_value` 给出，代替公钥。各服务器读取主体的方式不同：Eviden KMS 5.30.0 拒绝为此使用 KMIP 的属性，并读取自有的结构，即 `kmipkit.vendors` 的 `Cosmian.CertificateAttributes`（[厂商](1)）；当 `KMIP_PROFILE` 指明 Eviden KMS（`\"Cosmian KMS 5.30.0\"`）时，[`certificate.py`](2) 会发送它。"
 
 #: docs/python/cryptography.md
 msgid "The server encrypts, decrypts, signs, verifies, computes MACs and hashes and makes random bytes with keys that never leave it. On this page nothing is computed in Python or in the library: they send the data and return what the server answered. To encrypt in the program, with a key that a key of the server protects, use the [envelope](1). The programs are [`encrypt.py`](2) and [`sign.py`](3)."
@@ -2846,16 +2814,12 @@ msgid "No server has every operation. `client.query(query_functions=[QueryFuncti
 msgstr "没有任何服务器具有每个操作。`client.query(query_functions=[QueryFunction.QUERY_OPERATIONS])` 列出服务器自称能够执行的操作（[连接](1)）；[验证用例集](2)则进行实际尝试。"
 
 #: docs/python/troubleshooting.md
-#, fuzzy
-#| msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
 msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Eviden KMS (formerly Cosmian KMS) 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(unique_identifier=key_id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
-msgstr "该用户不能对该对象执行此操作（由其证书或凭据决定），或该对象属于另一个用户；或服务器的策略在对象的这种状态下拒绝它：Cosmian KMS 5.30.0 拒绝对 Deactivated 密钥的 *Get*，每次 *Re-key* 都会留下这样的密钥，而用 `client.export(id)` 可以给出它（[D17](1)）。提示会指明两种原因。对于某种状态，服务器给出这两个原因中的哪一个可能不同。"
+msgstr "该用户不能对该对象执行此操作（由其证书或凭据决定），或该对象属于另一个用户；或服务器的策略在对象的这种状态下拒绝它：Eviden KMS（原名 Cosmian KMS）5.30.0 拒绝对 Deactivated 密钥的 *Get*，每次 *Re-key* 都会留下这样的密钥，而用 `client.export(unique_identifier=key_id)` 可以给出它（[D17](1)）。提示会指明两种原因。对于某种状态，服务器给出这两个原因中的哪一个可能不同。"
 
 #: docs/python/troubleshooting.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `vendors::cosmian::CertificateAttributes`, given as an attribute (`.attribute(subject)`) ([vendors](1)). The hint says so, and names the profile if the connection has none."
 msgid "Eviden KMS 5.30.0 reads the subject of *Certify* only from its own structure, `kmipkit.vendors.Cosmian.CertificateAttributes(...).to_item()`, given as an attribute ([vendors](1)). The hint says so, and names the profile if the connection has none."
-msgstr "Cosmian KMS 5.30.0 只从自有的结构 `vendors::cosmian::CertificateAttributes` 中读取 *Certify* 的主体，它作为属性给出（`.attribute(subject)`）（[厂商](1)）。提示会说明这一点，如果连接没有 profile，还会指明 profile。"
+msgstr "Eviden KMS 5.30.0 只从自有的结构 `kmipkit.vendors.Cosmian.CertificateAttributes(...).to_item()` 中读取 *Certify* 的主体，它作为属性给出（[厂商](1)）。提示会说明这一点，如果连接没有 profile，还会指明 profile。"
 
 #: docs/python/troubleshooting.md
 msgid "How to read the reason in code: [exceptions](1)."
@@ -4730,10 +4694,8 @@ msgid "What the package has"
 msgstr "软件包有什么"
 
 #: docs/python/vendors.md
-#, fuzzy
-#| msgid "`kmipkit.vendors` has a class per product the library has the tables of, generated from them (`vendors/` in the repository): today one, `Cosmian`, for Cosmian KMS (1 tag and 26 values in 7 enumerations, read from its sources at version 5.30.0)."
 msgid "`kmipkit.vendors` has a class per product the library has the tables of, generated from them (`vendors/` in the repository): today one, `Cosmian`, for Eviden KMS (formerly Cosmian KMS) (1 tag and 26 values in 7 enumerations, read from its sources at version 5.30.0)."
-msgstr "对于库具有其表的每个产品，`kmipkit.vendors` 都有一个类，由这些表生成（仓库中的 `vendors/`）：目前有一个，即用于 Cosmian KMS 的 `Cosmian`（1 个标签和 7 个枚举中的 26 个值，读取自其 5.30.0 版本的源代码）。"
+msgstr "对于库具有其表的每个产品，`kmipkit.vendors` 都有一个类，由这些表生成（仓库中的 `vendors/`）：目前有一个，即用于 Eviden KMS（原名 Cosmian KMS）的 `Cosmian`（1 个标签和 7 个枚举中的 26 个值，读取自其 5.30.0 版本的源代码）。"
 
 #: docs/python/vendors.md
 msgid "Its name, `\"Cosmian KMS\"`, as `Options.vendors` takes it."
@@ -4772,10 +4734,8 @@ msgid "`tag_name` and `value_name` name what the specification defines, so they 
 msgstr "`tag_name` 和 `value_name` 给出规范所定义内容的名称，因此对厂商的编号给出 `None`。"
 
 #: docs/python/vendors.md
-#, fuzzy
-#| msgid "A list of attributes takes one with `add_vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each a `VendorAttributeName`, a pair with its vendor ([the list](1)). A certificate that is valid for a year:"
 msgid "A list of attributes takes one with `add_vendor_attribute(name, value)`. The names of Eviden KMS are constants, each a `VendorAttributeName`, a pair with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr "属性列表用 `add_vendor_attribute(name, value)` 接受它。Cosmian KMS 的名称是常量，每个都是 `VendorAttributeName`，即与其厂商组成的一对（[列表](1)）。有效期为一年的证书："
+msgstr "属性列表用 `add_vendor_attribute(name, value)` 接受它。Eviden KMS 的名称是常量，每个都是 `VendorAttributeName`，即与其厂商组成的一对（[列表](1)）。有效期为一年的证书："
 
 #: docs/python/vendors.md
 msgid "Integer: 32 bits"
@@ -4790,16 +4750,12 @@ msgid "For a server that was given another vendor, write the pair: `(\"other\", 
 msgstr "对于指定了另一个厂商的服务器，请写出这一对：`(\"other\", Cosmian.Attribute.TAG.attribute_name)`。"
 
 #: docs/python/vendors.md
-#, fuzzy
-#| msgid "*Certify* takes the subject and issuer of the certificate as attributes of KMIP, one per field (*Certificate Subject CN* and the others, KMIP 2.1 §4.6): what other servers read, and what `Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)` sends. Cosmian KMS 5.30.0 refuses them (\"the subject name is not found in the attributes\") and reads a structure of its own instead, its *Certificate Attributes* (tag `0x540001`) with all 24 fields. `Cosmian.CertificateAttributes` builds it: a field is a keyword argument named as the attribute of KMIP (`subject_cn`, `subject_o`, ..., `issuer_dn_qualifier`), each empty unless given, and `to_item()` gives the structure for `add_item`."
 msgid "*Certify* takes the subject and issuer of the certificate as attributes of KMIP, one per field (*Certificate Subject CN* and the others, KMIP 2.1 §4.6): what other servers read, and what `Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)` sends. Eviden KMS 5.30.0 refuses them (\"the subject name is not found in the attributes\") and reads a structure of its own instead, its *Certificate Attributes* (tag `0x540001`) with all 24 fields. `Cosmian.CertificateAttributes` builds it: a field is a keyword argument named as the attribute of KMIP (`subject_cn`, `subject_o`, ..., `issuer_dn_qualifier`), each empty unless given, and `to_item()` gives the structure for `add_item`."
-msgstr "*Certify* 以 KMIP 属性的形式接受证书的主体和签发者，每个字段一个（*Certificate Subject CN* 等，KMIP 2.1 §4.6）：其他服务器读取的就是它们，`Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)` 发送的也是它们。Cosmian KMS 5.30.0 会拒绝它们（\"the subject name is not found in the attributes\"），并改为读取自有的结构，即具有全部 24 个字段的 *Certificate Attributes*（标签 `0x540001`）。`Cosmian.CertificateAttributes` 构造它：每个字段都是一个关键字参数，按 KMIP 属性的名称命名（`subject_cn`、`subject_o`、……、`issuer_dn_qualifier`），没有给出时为空，`to_item()` 给出用于 `add_item` 的结构。"
+msgstr "*Certify* 以 KMIP 属性的形式接受证书的主体和签发者，每个字段一个（*Certificate Subject CN* 等，KMIP 2.1 §4.6）：其他服务器读取的就是它们，`Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)` 发送的也是它们。Eviden KMS 5.30.0 会拒绝它们（\"the subject name is not found in the attributes\"），并改为读取自有的结构，即具有全部 24 个字段的 *Certificate Attributes*（标签 `0x540001`）。`Cosmian.CertificateAttributes` 构造它：每个字段都是一个关键字参数，按 KMIP 属性的名称命名（`subject_cn`、`subject_o`、……、`issuer_dn_qualifier`），没有给出时为空，`to_item()` 给出用于 `add_item` 的结构。"
 
 #: docs/python/vendors.md
-#, fuzzy
-#| msgid "[`certificate.py`](1) sends it when `KMIP_PROFILE` names Cosmian KMS (`\"Cosmian KMS 5.30.0\"`). It is the library's adaptation to one server, recorded with the others in [interop.md](2); nothing sends it unless the program does."
 msgid "[`certificate.py`](1) sends it when `KMIP_PROFILE` names Eviden KMS (`\"Cosmian KMS 5.30.0\"`). It is the library's adaptation to one server, recorded with the others in [interop.md](2); nothing sends it unless the program does."
-msgstr "当 `KMIP_PROFILE` 指明 Cosmian KMS（`\"Cosmian KMS 5.30.0\"`）时，[`certificate.py`](1) 会发送它。这是库对一台服务器的适配，与其他适配一起记录在 [interop.md](2) 中；除非程序发送它，否则没有任何内容会发送它。"
+msgstr "当 `KMIP_PROFILE` 指明 Eviden KMS（`\"Cosmian KMS 5.30.0\"`）时，[`certificate.py`](1) 会发送它。这是库对一台服务器的适配，与其他适配一起记录在 [interop.md](2) 中；除非程序发送它，否则没有任何内容会发送它。"
 
 #: docs/python/vendors.md
 msgid "`Options(vendors=[...])`, or `client.add_vendor(...)` on a client already made, says which products the server is: a name (`\"Cosmian KMS\"`, or `\"cosmian\"`, its first word) or a `Vendor(product, version)`. It never changes what a request means. It is what:"
@@ -4818,10 +4774,8 @@ msgid "with `extension_names=ExtensionNames.BY_NAME`, writes its items by name i
 msgstr "使用 `extension_names=ExtensionNames.BY_NAME` 时，在 JSON 和 XML 中按名称书写其条目（默认的 `ExtensionNames.HEXADECIMAL` 为标准的形式）；"
 
 #: docs/python/vendors.md
-#, fuzzy
-#| msgid "with a `version`, refuses before sending what that version of the product does not have (`InvalidRequest`). Cosmian's rows are all marked verified at 5.30.0, which says nothing of older versions, so none is refused for being older."
 msgid "with a `version`, refuses before sending what that version of the product does not have (`InvalidRequest`). Eviden KMS's rows are all marked verified at 5.30.0, which says nothing of older versions, so none is refused for being older."
-msgstr "给出 `version` 时，在发送之前拒绝产品的该版本所没有的内容（`InvalidRequest`）。Cosmian 的各行都标记为在 5.30.0 上验证过，这对更旧的版本没有任何说明，因此不会因版本更旧而拒绝任何一项。"
+msgstr "给出 `version` 时，在发送之前拒绝产品的该版本所没有的内容（`InvalidRequest`）。Eviden KMS 的各行都标记为在 5.30.0 上验证过，这对更旧的版本没有任何说明，因此不会因版本更旧而拒绝任何一项。"
 
 #: docs/python/vendors.md
 msgid "`client.add_vendor(...)` does all of this from the call on, for every exchange: the product's names in JSON and XML are read, and written with `ExtensionNames.BY_NAME`, as with a vendor of `Options(vendors=[...])` from the start."
@@ -5708,16 +5662,12 @@ msgid "What can be relied on today, and what can change. The project's releases 
 msgstr "目前可以依赖什么，以及什么可能改变。项目的发布版本以及对每种语言都有效的承诺，见[发布版本](1)和[治理](2)；软件包所基于的 C 接口有自己的页面，即 [C 稳定性](3)，那里所说的一切在这里都有效。"
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "`1.6.0`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.6.0` today) and its ABI (`kmipkit.abi_version()`, `2`)."
 msgid "`1.6.1`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.6.1` today) and its ABI (`kmipkit.abi_version()`, `2`)."
-msgstr "`1.6.0`：`kmipkit.__version__`，以及 `pyproject.toml` 中的 `version`（如果两者不同，`cargo xtask check` 会失败）。这是软件包自己的版本：本机库有自己的版本（`kmipkit.library_version()`，目前为 `1.6.0`）和 ABI（`kmipkit.abi_version()`，`2`）。"
+msgstr "`1.6.1`：`kmipkit.__version__`，以及 `pyproject.toml` 中的 `version`（如果两者不同，`cargo xtask check` 会失败）。这是软件包自己的版本：本机库有自己的版本（`kmipkit.library_version()`，目前为 `1.6.1`）和 ABI（`kmipkit.abi_version()`，`2`）。"
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `python-v1.6.0`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1, tagged `python-v1.6.1`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
-msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1 和 1.6.0，Git 标签为 `python-v1.6.0`。发布工作流构建每个发布版本：sdist，以及每个平台一个内含库的 wheel（[发布版本](1)），并将它们发布到 PyPI，`pip install kmipkit` 从那里取得它们（[安装](2)）。"
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1、1.6.0 和 1.6.1，Git 标签为 `python-v1.6.1`。发布工作流构建每个发布版本：sdist，以及每个平台一个内含库的 wheel（[发布版本](1)），并将它们发布到 PyPI，`pip install kmipkit` 从那里取得它们（[安装](2)）。"
 
 #: docs/python/stability.md
 msgid "Classifier"
@@ -5744,10 +5694,8 @@ msgid "The package describes every function and structure of the native library 
 msgstr "软件包根据由 C 头文件生成的表（[内部结构](1)），向 `ctypes` 描述本机库的每个函数和结构，针对库的一个二进制接口，即其 ABI（`kmipkit._ffi.KMIP_ABI_VERSION`，`2`）。加载库时，它检查库的 ABI（`kmip_abi_version()`）是否就是软件包的 ABI，以及所需的每个函数是否都存在，并拒绝具有另一个 ABI 或缺少某个函数的库（`load_library(check_abi=False)` 仍会接受具有另一个 ABI 的库）（[故障排查](2)）。"
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.6.0, the tag `c-v1.6.0`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.6.1, the tag `c-v1.6.1`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
-msgstr "当软件包和库的 ABI 相同，并且库是软件包生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。发布版本的 wheel 内含这样的库。使用 sdist 或克隆的仓库时，**请从同一个检出安装软件包并构建库**（对于 1.6.0 的 sdist，为 Git 标签 `c-v1.6.0`），并一起重新构建两者。声称具有软件包的 ABI 而某个结构的布局不同的库（从修改过的源代码单独构建，或在关闭检查的情况下加载）会得到加载，然后错误地读取或写入内存；没有任何内容能够检查这一点。"
+msgstr "当软件包和库的 ABI 相同，并且库是软件包生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。发布版本的 wheel 内含这样的库。使用 sdist 或克隆的仓库时，**请从同一个检出安装软件包并构建库**（对于 1.6.1 的 sdist，为 Git 标签 `c-v1.6.1`），并一起重新构建两者。声称具有软件包的 ABI 而某个结构的布局不同的库（从修改过的源代码单独构建，或在关闭检查的情况下加载）会得到加载，然后错误地读取或写入内存；没有任何内容能够检查这一点。"
 
 #: docs/python/stability.md
 msgid "The numbers of `Status` and the exception class of each"
