@@ -27,16 +27,9 @@ Encrypts with AES-GCM. The server makes the IV, and the answer has the three
 things to keep.
 
 ```python
-from kmipkit import CryptographicParameters
-from kmipkit.constants import BlockCipherMode, CryptographicAlgorithm
+from kmipkit import parameters
 
-gcm = CryptographicParameters(
-    block_cipher_mode=BlockCipherMode.GCM,
-    cryptographic_algorithm=CryptographicAlgorithm.AES,
-    random_iv=True,  # the server makes a new IV for each call
-    iv_length=96,
-    tag_length=16,
-)
+gcm = parameters.aes_gcm(random_iv=True)  # the server makes a new IV for each call
 encrypted = client.encrypt(key, b"order 1234", cryptographic_parameters=gcm.to_item())
 
 # All three are needed to decrypt. None of them is a secret.

@@ -847,6 +847,85 @@ func TestCommonSecretsAreNotShown(t *testing.T) {
 	}
 }
 
+// commonReadyToUse is what a line asks for: its parameters, or the value of its
+// algorithm.
+func commonReadyToUse(row []string) (string, error) {
+	yes := func(at int) bool { return row[at] == "true" }
+	number := func(at int) int32 { return int32(commonNumber(row[at])) }
+	hash := func(at int) kmipkit.HashingAlgorithm { return kmipkit.HashingAlgorithm(commonNumber(row[at])) }
+	algorithm := func(at int) kmipkit.CryptographicAlgorithm {
+		return kmipkit.CryptographicAlgorithm(commonNumber(row[at]))
+	}
+	var made kmipkit.CryptographicParameters
+	var found kmipkit.CryptographicAlgorithm
+	var err error
+	switch row[0] {
+	case "aes_gcm":
+		made = kmipkit.AESGCMParameters(yes(1))
+	case "aes_ccm":
+		made, err = kmipkit.AESCCMParameters(uint64(commonNumber(row[1])), number(2), number(3), yes(4))
+	case "aes_cbc_pkcs5":
+		made = kmipkit.AESCBCPKCS5Parameters(yes(1))
+	case "aes_ctr":
+		var start *int32
+		if row[2] != "-" {
+			start = ptr(number(2))
+		}
+		made, err = kmipkit.AESCTRParameters(number(1), start, yes(3))
+	case "aes_key_wrap":
+		made = kmipkit.AESKeyWrapParameters(yes(1))
+	case "chacha20_poly1305":
+		made = kmipkit.ChaCha20Poly1305Parameters(yes(1))
+	case "rsa_oaep":
+		made, err = kmipkit.RSAOAEPParameters(hash(1), hash(2), commonHex(row[3]))
+	case "rsa_pss":
+		made, err = kmipkit.RSAPSSParameters(hash(1), number(2))
+	case "rsa_pkcs1_v15":
+		made, err = kmipkit.RSAPKCS1v15Parameters(hash(1))
+	case "ecdsa":
+		made, err = kmipkit.ECDSAParameters(hash(1))
+	case "hmac":
+		made, err = kmipkit.HMACParameters(hash(1))
+	case "cmac":
+		made, err = kmipkit.CMACParameters(algorithm(1))
+	case "ml_dsa":
+		made, err = kmipkit.MLDSAParameters(algorithm(1), commonHex(row[2]), yes(3))
+	case "hash_ml_dsa":
+		made, err = kmipkit.HashMLDSAParameters(algorithm(1), commonHex(row[2]), yes(3))
+	case "slh_dsa":
+		made, err = kmipkit.SLHDSAParameters(algorithm(1), commonHex(row[2]), yes(3))
+	case "ml_kem_algorithm":
+		found, err = kmipkit.MLKEMAlgorithm(number(1))
+	case "ml_dsa_algorithm":
+		found, err = kmipkit.MLDSAAlgorithm(number(1), yes(2))
+	case "slh_dsa_algorithm":
+		found, err = kmipkit.SLHDSAAlgorithm(number(1), yes(2), yes(3), yes(4))
+	default:
+		panic(row[0])
+	}
+	if err != nil {
+		return "", err
+	}
+	if strings.HasSuffix(row[0], "_algorithm") {
+		return strconv.FormatUint(uint64(found), 10), nil
+	}
+	return fmt.Sprintf("%x", must(kmipkit.Encode(must(made.ToItem()), kmipkit.EncodingTTLV))), nil
+}
+
+func TestCommonParametersReadyToUse(t *testing.T) {
+	for _, row := range commonRows(t, "parameters_ready_to_use") {
+		expected := row[len(row)-1]
+		said, err := commonReadyToUse(row[:len(row)-1])
+		if expected == "refused" {
+			expect(t, errors.Is(err, kmipkit.StatusInvalidRequest), fmt.Sprint(row, ": ", err))
+			continue
+		}
+		expect(t, err == nil && said == expected, fmt.Sprint(row, ": ", said, err))
+	}
+	_, err := kmipkit.HMACParameters(0)
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint(err))
+}
+
 // Functions of the program.
 
 func TestCommonHookThatThrows(t *testing.T) {

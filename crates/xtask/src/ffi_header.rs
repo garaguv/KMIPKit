@@ -18,7 +18,7 @@ const SOURCE: &str = "crates/kmipkit-ffi/src";
 /// The modules, in the order their declarations are written. Those of
 /// `AFTER_OPERATIONS` need the structures of the operations, so the header
 /// that declares them is included before the first of them.
-const MODULES: [&str; 12] = [
+const MODULES: [&str; 13] = [
     "memory",
     "status",
     "logs",
@@ -26,6 +26,7 @@ const MODULES: [&str; 12] = [
     "item",
     "structures",
     "types",
+    "parameters",
     "attributes",
     "client",
     "operations",

@@ -28,13 +28,7 @@ the three things needed to decrypt. Store them together; none of them is
 secret.
 
 ```java
-Item gcm = new CryptographicParameters()
-    .blockCipherMode(BlockCipherMode.GCM)
-    .cryptographicAlgorithm(CryptographicAlgorithm.AES)
-    .randomIv(true)
-    .ivLength(96)
-    .tagLength(16)
-    .item();
+Item gcm = Parameters.aesGcm(true).item();
 EncryptResponse encrypted = client.encrypt(key, data).parameters(gcm).send();
 
 byte[] ciphertext = encrypted.data();

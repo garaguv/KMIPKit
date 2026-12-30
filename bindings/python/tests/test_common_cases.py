@@ -48,6 +48,7 @@ from kmipkit import (
     SecretData,
     TlsDetails,
     byok,
+    parameters,
     probe,
     tape,
 )
@@ -691,6 +692,45 @@ def test_common_secrets_are_not_shown() -> None:
     for text in texts:
         for each in ("hunter2", secret.hex(), base64.b64encode(secret).decode().rstrip("=")):
             assert each.lower() not in text.lower(), text
+
+
+def _ready_to_use(name: str, args: list[str]) -> str:
+    """What a line asks for: its parameters in TTLV, or the value of its algorithm."""
+
+    def argument(at: int, text: str) -> Any:
+        if text in ("true", "false"):
+            return text == "true"
+        if (name == "rsa_oaep" and at == 2) or (name.endswith("_dsa") and at == 1):
+            return unhex(text)
+        return None if text == "-" else int(text)
+
+    given = [argument(at, text) for at, text in enumerate(args)]
+    made: Any
+    if name == "ml_dsa_algorithm":
+        made = parameters.ml_dsa_algorithm(given[0], pre_hash=given[1])
+    elif name == "slh_dsa_algorithm":
+        made = parameters.slh_dsa_algorithm(
+            given[0], shake=given[1], fast=given[2], pre_hash=given[3]
+        )
+    else:
+        made = getattr(parameters, name)(*given)
+    if isinstance(made, int):
+        return str(int(made))
+    encoded: bytes = made.to_item().encode()
+    return encoded.hex()
+
+
+def test_common_parameters_ready_to_use() -> None:
+    for name, *args, expected in rows("parameters_ready_to_use"):
+        if expected == "refused":
+            with pytest.raises(kmipkit.InvalidRequest):
+                _ready_to_use(name, args)
+        else:
+            assert _ready_to_use(name, args) == expected, (name, args)
+    with pytest.raises(kmipkit.InvalidArgument):
+        parameters.hmac(0)
+    with pytest.raises(TypeError):
+        parameters.aes_gcm(1)  # type: ignore[arg-type]
 
 
 # Functions of the program.

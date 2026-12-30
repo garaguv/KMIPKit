@@ -78,6 +78,53 @@ System.out.println(new String(decrypted.data(), StandardCharsets.UTF_8));
   its `Retry`
   ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)).
 
+## Parameters ready to use
+
+`Parameters` gives the parameters of the algorithms used most, with every field
+that KMIP asks of each, and those whose default in KMIP is not what a program
+expects: the mask of OAEP and PSS uses SHA-1 if nobody says another. Any field
+can still be changed after, with its method. They send nothing.
+
+```java
+// RSA-PSS with SHA-256: its mask too, and a salt as long as the hash.
+CryptographicParameters pss = Parameters.rsaPss(HashingAlgorithm.SHA_256, 32);
+SignResponse signed = client.sign(privateKey, data).parameters(pss.item()).send();
+```
+
+| | |
+|---|---|
+| `Parameters.aesGcm(randomIv)` | AES-GCM: an IV of 96 bits, a tag of 16 bytes |
+| `Parameters.aesCcm(dataLength, ivLength, tagLength, randomIv)` | AES-CCM: refused if data of so many bytes do not fit with a nonce of `ivLength` bits |
+| `Parameters.aesCbcPkcs5(randomIv)` | AES-CBC with the padding of PKCS#5; it does not notice data that somebody changed |
+| `Parameters.aesCtr(counterLength, initialCounterValue, randomIv)` | AES-CTR, with the *IV Length* that KMIP requires; it does not notice them either |
+| `Parameters.aesKeyWrap(withPadding)` | AES Key Wrap to wrap a key: RFC 3394, or RFC 5649 with padding |
+| `Parameters.chacha20Poly1305(randomIv)` | ChaCha20-Poly1305: a nonce of 96 bits, a tag of 16 bytes |
+| `Parameters.rsaOaep(hashingAlgorithm, maskHashingAlgorithm, pSource)` | RSA-OAEP, with the hash of its mask and its label |
+| `Parameters.rsaPss(hashingAlgorithm, saltLength)` | RSA-PSS, with the same hash in its mask and a salt of so many bytes |
+| `Parameters.rsaPkcs1V15(hashingAlgorithm)` | RSA PKCS#1 v1.5, to sign |
+| `Parameters.ecdsa(hashingAlgorithm)` | ECDSA |
+| `Parameters.hmac(hashingAlgorithm)` | HMAC |
+| `Parameters.cmac(algorithm)` | CMAC, with AES or Triple DES |
+| `Parameters.mlDsa(algorithm, context, deterministic)` | ML-DSA, with a context of 255 bytes at most. KMIP 3.0 |
+| `Parameters.hashMlDsa(algorithm, context, deterministic)` | ML-DSA of the hash of the message. KMIP 3.0 |
+| `Parameters.slhDsa(algorithm, context, deterministic)` | SLH-DSA, of the message or of its hash. KMIP 3.0 |
+| `Parameters.mlKemAlgorithm(category)` | The ML-KEM of a security category of NIST: 1, 3 or 5 |
+| `Parameters.mlDsaAlgorithm(category, preHash)` | The ML-DSA of one: 2, 3 or 5 |
+| `Parameters.slhDsaAlgorithm(category, shake, fast, preHash)` | The SLH-DSA of one: 1, 3 or 5 |
+
+- `randomIv` asks the server to make the IV, which the answer has: true to
+  encrypt, false to decrypt or if the program gives the IV.
+- `ivLength` and `counterLength` are in bits; the tag, the salt and the data,
+  in bytes, as KMIP counts them.
+- `initialCounterValue` is where the counter starts, or `null` if the IV says
+  it; 1, with a counter of 32 bits, is RFC 3686.
+- What the algorithm does not take is a `KmipException` of the kind
+  `INVALID_REQUEST`: a hash that KMIP has no signature for, a tag of 5 bytes,
+  a context of 256.
+- What one field says has no function, and `new CryptographicParameters()` sets
+  it: the *KEM Algorithm* of *Encapsulate*, or the *Block Cipher Mode* of
+  AES-XTS. An Ed25519 or Ed448 key signs without parameters.
+
 ## Sign and verify
 
 Program: [`Sign.java`](../../bindings/java/examples/Sign.java).

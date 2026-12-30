@@ -84,6 +84,7 @@ add_library(kmipkit_cpp STATIC
     src/errors.cpp
     src/item.cpp
     src/attributes.cpp
+    src/parameters.cpp
     src/structures.cpp
     src/transfer.cpp
     src/options.cpp

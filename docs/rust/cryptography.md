@@ -76,6 +76,57 @@ assert_eq!(&plaintext[..], b"the invoice of March");
   with `Retry::also`
   ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)).
 
+## Parameters ready to use
+
+`CryptographicParameters` has functions that give the parameters of the
+algorithms used most, with every field that KMIP asks of each, and those whose
+default in KMIP is not what a program expects: the mask of OAEP and PSS uses
+SHA-1 if nobody says another. Any field can still be changed after, with its
+method. They send nothing.
+
+```rust
+use kmipkit::protocol::attributes::CryptographicParameters;
+use kmipkit::spec::HashingAlgorithm;
+
+// RSA-PSS with SHA-256: its mask too, and a salt as long as the hash.
+let pss = CryptographicParameters::rsa_pss(HashingAlgorithm::Sha256, 32)
+    .map_err(kmipkit::Error::InvalidRequest)?;
+let signed = client.sign(&private_key, b"pay 100 to Ana").parameters(pss).send()?;
+```
+
+| | |
+|---|---|
+| `CryptographicParameters::aes_gcm(random_iv)` | AES-GCM: an IV of 96 bits, a tag of 16 bytes |
+| `CryptographicParameters::aes_ccm(data_length, iv_length, tag_length, random_iv)` | AES-CCM: refused if data of so many bytes do not fit with a nonce of `iv_length` bits |
+| `CryptographicParameters::aes_cbc_pkcs5(random_iv)` | AES-CBC with the padding of PKCS#5; it does not notice data that somebody changed |
+| `CryptographicParameters::aes_ctr(counter_length, initial_counter_value, random_iv)` | AES-CTR, with the *IV Length* that KMIP requires; it does not notice them either |
+| `CryptographicParameters::aes_key_wrap(with_padding)` | AES Key Wrap to wrap a key: RFC 3394, or RFC 5649 with padding |
+| `CryptographicParameters::chacha20_poly1305(random_iv)` | ChaCha20-Poly1305: a nonce of 96 bits, a tag of 16 bytes |
+| `CryptographicParameters::rsa_oaep(hashing_algorithm, mask_hashing_algorithm, p_source)` | RSA-OAEP, with the hash of its mask and its label |
+| `CryptographicParameters::rsa_pss(hashing_algorithm, salt_length)` | RSA-PSS, with the same hash in its mask and a salt of so many bytes |
+| `CryptographicParameters::rsa_pkcs1_v15(hashing_algorithm)` | RSA PKCS#1 v1.5, to sign |
+| `CryptographicParameters::ecdsa(hashing_algorithm)` | ECDSA |
+| `CryptographicParameters::hmac(hashing_algorithm)` | HMAC |
+| `CryptographicParameters::cmac(algorithm)` | CMAC, with AES or Triple DES |
+| `CryptographicParameters::ml_dsa(algorithm, context, deterministic)` | ML-DSA, with a context of 255 bytes at most. KMIP 3.0 |
+| `CryptographicParameters::hash_ml_dsa(algorithm, context, deterministic)` | ML-DSA of the hash of the message. KMIP 3.0 |
+| `CryptographicParameters::slh_dsa(algorithm, context, deterministic)` | SLH-DSA, of the message or of its hash. KMIP 3.0 |
+| `CryptographicAlgorithm::ml_kem(category)` | The ML-KEM of a security category of NIST: 1, 3 or 5 |
+| `CryptographicAlgorithm::ml_dsa(category, pre_hash)` | The ML-DSA of one: 2, 3 or 5 |
+| `CryptographicAlgorithm::slh_dsa(category, shake, fast, pre_hash)` | The SLH-DSA of one: 1, 3 or 5 |
+
+- `random_iv` asks the server to make the IV, which the answer has: true to
+  encrypt, false to decrypt or if the program gives the IV.
+- `iv_length` and `counter_length` are in bits; the tag, the salt and the data,
+  in bytes, as KMIP counts them.
+- `initial_counter_value` is where the counter starts, or `None` if the IV says
+  it; 1, with a counter of 32 bits, is RFC 3686.
+- What the algorithm does not take is `protocol::Error::Invalid`: a hash that
+  KMIP has no signature for, a tag of 5 bytes, a context of 256.
+- What one field says has no function, and `CryptographicParameters::new()`
+  sets it: the *KEM Algorithm* of *Encapsulate*, or the *Block Cipher Mode*
+  of AES-XTS. An Ed25519 or Ed448 key signs without parameters.
+
 ## Sign and verify
 
 Program: [`sign.rs`](../../crates/kmipkit/examples/sign.rs): an RSA key

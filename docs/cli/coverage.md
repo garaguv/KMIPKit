@@ -91,6 +91,7 @@ that is not in these pages, is an error.
 | One call for each operation, with the client and with the asynchronous pool | `kmipkit send`, and the commands of the table above |
 | A request sent by the blocking pool itself, without taking a client | Not for a command line: the command does one thing over one connection, and has no pool |
 | Each common request from the few values it needs, without writing its items by hand | The commands of the table above |
+| *Cryptographic Parameters* ready to use for AES, ChaCha20-Poly1305, RSA, ECDSA, HMAC, CMAC, ML-DSA and SLH-DSA, and the post-quantum algorithms by their security category | `--mode`, `--padding`, `--hash` and `--algorithm` of `kmipkit crypto encrypt`, `kmipkit crypto sign` and the others, which say the rest; `--parameters` for any other field. An algorithm is given by its name |
 | Several requests in one message (*Batch*), of any operation: continue, stop or undo on an error; *Ephemeral*; the *ID Placeholder* | `kmipkit send` with a *Request Message* that has several, and `--on-error` |
 | The error of one request of a batch as a value, without an exception | `kmipkit send`: each answer has its status and its reason |
 | The payload of an answer of a batch that could not be read, by its receipt | `kmipkit send`, `kmipkit message show` |

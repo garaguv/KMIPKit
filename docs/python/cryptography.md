@@ -11,6 +11,7 @@ protects, use the [envelope](envelope.md). The programs are
 | To | Read |
 |---|---|
 | Encrypt and decrypt | [Encrypt and decrypt](#encrypt-and-decrypt) |
+| Have the parameters of an algorithm made | [Parameters ready to use](#parameters-ready-to-use) |
 | Sign and verify | [Sign and verify](#sign-and-verify) |
 | MAC, hash, random bytes | [MAC, hash and random bytes](#mac-hash-and-random-bytes) |
 | Data too large for one request | [Data in several parts](#data-in-several-parts) |
@@ -80,6 +81,56 @@ except KmipError as refused:  # another context, or tampered data: the server re
 - The plaintext of a response is a secret: it is not in the `repr` of
   `DecryptResponse`, and the library erased its own copy once it was read
   into Python ([what is erased](safety.md#secrets)).
+
+## Parameters ready to use
+
+The module `kmipkit.parameters` has functions that give the parameters of the
+algorithms used most, with every field that KMIP asks of each, and those whose
+default in KMIP is not what a program expects: the mask of OAEP and PSS uses
+SHA-1 if nobody says another. `dataclasses.replace` changes any field. They
+send nothing.
+
+```python
+from kmipkit import parameters
+from kmipkit.constants import HashingAlgorithm
+
+# RSA-PSS with SHA-256: its mask too, and a salt as long as the hash.
+pss = parameters.rsa_pss(HashingAlgorithm.SHA_256, salt_length=32)
+signed = client.sign(private_key, b"pay 100 to Ana", cryptographic_parameters=pss.to_item())
+```
+
+| | |
+|---|---|
+| `parameters.aes_gcm(random_iv)` | AES-GCM: an IV of 96 bits, a tag of 16 bytes |
+| `parameters.aes_ccm(data_length, iv_length, tag_length, random_iv)` | AES-CCM: refused if data of so many bytes do not fit with a nonce of `iv_length` bits |
+| `parameters.aes_cbc_pkcs5(random_iv)` | AES-CBC with the padding of PKCS#5; it does not notice data that somebody changed |
+| `parameters.aes_ctr(counter_length, initial_counter_value, random_iv)` | AES-CTR, with the *IV Length* that KMIP requires; it does not notice them either |
+| `parameters.aes_key_wrap(with_padding)` | AES Key Wrap to wrap a key: RFC 3394, or RFC 5649 with padding |
+| `parameters.chacha20_poly1305(random_iv)` | ChaCha20-Poly1305: a nonce of 96 bits, a tag of 16 bytes |
+| `parameters.rsa_oaep(hashing_algorithm, mask_hashing_algorithm, p_source)` | RSA-OAEP, with the hash of its mask and its label |
+| `parameters.rsa_pss(hashing_algorithm, salt_length)` | RSA-PSS, with the same hash in its mask and a salt of so many bytes |
+| `parameters.rsa_pkcs1_v15(hashing_algorithm)` | RSA PKCS#1 v1.5, to sign |
+| `parameters.ecdsa(hashing_algorithm)` | ECDSA |
+| `parameters.hmac(hashing_algorithm)` | HMAC |
+| `parameters.cmac(algorithm)` | CMAC, with AES or Triple DES |
+| `parameters.ml_dsa(algorithm, context, deterministic)` | ML-DSA, with a context of 255 bytes at most. KMIP 3.0 |
+| `parameters.hash_ml_dsa(algorithm, context, deterministic)` | ML-DSA of the hash of the message. KMIP 3.0 |
+| `parameters.slh_dsa(algorithm, context, deterministic)` | SLH-DSA, of the message or of its hash. KMIP 3.0 |
+| `parameters.ml_kem_algorithm(category)` | The ML-KEM of a security category of NIST: 1, 3 or 5 |
+| `parameters.ml_dsa_algorithm(category, pre_hash)` | The ML-DSA of one: 2, 3 or 5 |
+| `parameters.slh_dsa_algorithm(category, shake, fast, pre_hash)` | The SLH-DSA of one: 1, 3 or 5 |
+
+- `random_iv` asks the server to make the IV, which the answer has: true to
+  encrypt, false to decrypt or if the program gives the IV.
+- `iv_length` and `counter_length` are in bits; the tag, the salt and the data,
+  in bytes, as KMIP counts them.
+- `initial_counter_value` is where the counter starts, or `None` if the IV says
+  it; 1, with a counter of 32 bits, is RFC 3686.
+- What the algorithm does not take is a `kmipkit.InvalidRequest`: a hash that
+  KMIP has no signature for, a tag of 5 bytes, a context of 256.
+- What one field says has no function, and `CryptographicParameters(...)` sets
+  it: the *KEM Algorithm* of *Encapsulate*, or the *Block Cipher Mode* of
+  AES-XTS. An Ed25519 or Ed448 key signs without parameters.
 
 ## Sign and verify
 

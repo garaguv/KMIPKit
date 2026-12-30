@@ -398,6 +398,60 @@ internal static unsafe partial class Native
     internal static partial void kmip_type_free(uint structureType, nint structure);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parameters_aes_gcm([MarshalAs(UnmanagedType.U1)] bool randomIv, nint parameters, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parameters_aes_ccm(ulong dataLength, int ivLength, int tagLength, [MarshalAs(UnmanagedType.U1)] bool randomIv, nint parameters, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parameters_aes_cbc_pkcs5([MarshalAs(UnmanagedType.U1)] bool randomIv, nint parameters, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parameters_aes_ctr(int counterLength, nint initialCounterValue, [MarshalAs(UnmanagedType.U1)] bool randomIv, nint parameters, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parameters_aes_key_wrap([MarshalAs(UnmanagedType.U1)] bool withPadding, nint parameters, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parameters_chacha20_poly1305([MarshalAs(UnmanagedType.U1)] bool randomIv, nint parameters, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parameters_rsa_oaep(uint hashingAlgorithm, uint maskHashingAlgorithm, KmipBytes pSource, nint parameters, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parameters_rsa_pss(uint hashingAlgorithm, int saltLength, nint parameters, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parameters_rsa_pkcs1_v15(uint hashingAlgorithm, nint parameters, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parameters_ecdsa(uint hashingAlgorithm, nint parameters, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parameters_hmac(uint hashingAlgorithm, nint parameters, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parameters_cmac(uint algorithm, nint parameters, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parameters_ml_dsa(uint algorithm, KmipBytes context, [MarshalAs(UnmanagedType.U1)] bool deterministic, nint parameters, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parameters_hash_ml_dsa(uint algorithm, KmipBytes context, [MarshalAs(UnmanagedType.U1)] bool deterministic, nint parameters, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_parameters_slh_dsa(uint algorithm, KmipBytes context, [MarshalAs(UnmanagedType.U1)] bool deterministic, nint parameters, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_algorithm_ml_kem(int category, nint algorithm, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_algorithm_ml_dsa(int category, [MarshalAs(UnmanagedType.U1)] bool preHash, nint algorithm, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_algorithm_slh_dsa(int category, [MarshalAs(UnmanagedType.U1)] bool shake, [MarshalAs(UnmanagedType.U1)] bool fast, [MarshalAs(UnmanagedType.U1)] bool preHash, nint algorithm, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial nint kmip_attributes_new();
 
     [LibraryImport(LibraryName)]
@@ -1456,6 +1510,24 @@ internal static unsafe partial class Native
         "kmip_type_to_item",
         "kmip_type_from_item",
         "kmip_type_free",
+        "kmip_parameters_aes_gcm",
+        "kmip_parameters_aes_ccm",
+        "kmip_parameters_aes_cbc_pkcs5",
+        "kmip_parameters_aes_ctr",
+        "kmip_parameters_aes_key_wrap",
+        "kmip_parameters_chacha20_poly1305",
+        "kmip_parameters_rsa_oaep",
+        "kmip_parameters_rsa_pss",
+        "kmip_parameters_rsa_pkcs1_v15",
+        "kmip_parameters_ecdsa",
+        "kmip_parameters_hmac",
+        "kmip_parameters_cmac",
+        "kmip_parameters_ml_dsa",
+        "kmip_parameters_hash_ml_dsa",
+        "kmip_parameters_slh_dsa",
+        "kmip_algorithm_ml_kem",
+        "kmip_algorithm_ml_dsa",
+        "kmip_algorithm_slh_dsa",
         "kmip_attributes_new",
         "kmip_attributes_free",
         "kmip_attributes_add_integer",

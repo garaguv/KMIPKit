@@ -82,6 +82,11 @@ no cryptographic parameters: the key says the algorithm. An altered document
 is not an error; the answer says *Invalid*. Compare the *Validity Indicator*
 with *Valid*, and take anything else as a refusal.
 
+A context, or signatures that are always the same for the same message, are said
+in the parameters: each language makes them ready to use, for ML-DSA, for its form that
+signs the hash of the message and for SLH-DSA, and gives the algorithm of a security
+category ([shortcuts](shortcuts.md#what-the-shortcuts-fill) has the links).
+
 ## Agreeing on a key
 
 1. The sender calls *Encapsulate* with the public key. The server keeps the

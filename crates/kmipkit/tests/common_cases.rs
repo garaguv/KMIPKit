@@ -950,6 +950,71 @@ fn common_secrets_are_not_shown() {
     }
 }
 
+/// The parameters that a line of `parameters_ready_to_use` asks for, in TTLV.
+fn parameters_of(name: &str, args: &[&str]) -> Result<Vec<u8>, protocol::Error> {
+    use CryptographicParameters as P;
+    fn of<T: Enumeration>(text: &str) -> T {
+        T::from_value(text.parse().unwrap()).unwrap()
+    }
+    let yes = |at: usize| args[at].parse::<bool>().unwrap();
+    let number = |at: usize| args[at].parse::<i32>().unwrap();
+    let made = match name {
+        "aes_gcm" => P::aes_gcm(yes(0)),
+        "aes_ccm" => P::aes_ccm(args[0].parse().unwrap(), number(1), number(2), yes(3))?,
+        "aes_cbc_pkcs5" => P::aes_cbc_pkcs5(yes(0)),
+        "aes_ctr" => {
+            let start = (args[1] != "-").then(|| number(1));
+            P::aes_ctr(number(0), start, yes(2))?
+        }
+        "aes_key_wrap" => P::aes_key_wrap(yes(0)),
+        "chacha20_poly1305" => P::chacha20_poly1305(yes(0)),
+        "rsa_oaep" => P::rsa_oaep(of(args[0]), of(args[1]), hex(args[2])),
+        "rsa_pss" => P::rsa_pss(of(args[0]), number(1))?,
+        "rsa_pkcs1_v15" => P::rsa_pkcs1_v15(of(args[0]))?,
+        "ecdsa" => P::ecdsa(of(args[0]))?,
+        "hmac" => P::hmac(of(args[0]))?,
+        "cmac" => P::cmac(of(args[0]))?,
+        "ml_dsa" => P::ml_dsa(of(args[0]), hex(args[1]), yes(2))?,
+        "hash_ml_dsa" => P::hash_ml_dsa(of(args[0]), hex(args[1]), yes(2))?,
+        "slh_dsa" => P::slh_dsa(of(args[0]), hex(args[1]), yes(2))?,
+        other => panic!("{other}"),
+    };
+    let item = made.encode(Tag::CryptographicParameters, Version::V3_0)?;
+    Ok(ttlv::encode(&item).unwrap())
+}
+
+#[test]
+fn common_parameters_ready_to_use() {
+    for row in rows("parameters_ready_to_use") {
+        let (name, args, expected) = (row[0], &row[1..row.len() - 1], row[row.len() - 1]);
+        let yes = |at: usize| args[at].parse::<bool>().unwrap();
+        let category = || args[0].parse::<i32>().unwrap();
+        let algorithm = match name {
+            "ml_kem_algorithm" => Some(CryptographicAlgorithm::ml_kem(category())),
+            "ml_dsa_algorithm" => Some(CryptographicAlgorithm::ml_dsa(category(), yes(1))),
+            "slh_dsa_algorithm" => Some(CryptographicAlgorithm::slh_dsa(
+                category(),
+                yes(1),
+                yes(2),
+                yes(3),
+            )),
+            _ => None,
+        };
+        let made = match algorithm {
+            Some(algorithm) => algorithm.map(|found| found.value().to_string()),
+            None => parameters_of(name, args)
+                .map(|bytes| bytes.iter().map(|byte| format!("{byte:02x}")).collect()),
+        };
+        match made {
+            Ok(made) => assert_eq!(made, expected, "{row:?}"),
+            Err(error) => {
+                assert_eq!(expected, "refused", "{row:?}: {error}");
+                assert!(matches!(error, protocol::Error::Invalid { .. }), "{error}");
+            }
+        }
+    }
+}
+
 // Functions of the program.
 
 #[test]

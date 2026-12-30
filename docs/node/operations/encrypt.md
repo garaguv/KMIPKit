@@ -27,21 +27,11 @@ Encrypts with AES-GCM. The server makes the IV, and the answer has the three
 things to keep.
 
 ```ts
-import {
-  BlockCipherMode,
-  CryptographicAlgorithm,
-  cryptographicParameters,
-} from 'kmipkit';
+import { cryptographicParameters, parameters } from 'kmipkit';
 
-const gcm = cryptographicParameters({
-  blockCipherMode: BlockCipherMode.GCM,
-  cryptographicAlgorithm: CryptographicAlgorithm.AES,
-  randomIv: true, // the server makes a new IV for each call
-  ivLength: 96,
-  tagLength: 16,
-});
+const gcm = parameters.aesGcm(true); // the server makes a new IV for each call
 const encrypted = await client.encrypt(key, Buffer.from('order 1234'), {
-  cryptographicParameters: gcm,
+  cryptographicParameters: cryptographicParameters(gcm),
 });
 
 // All three are needed to decrypt. None of them is a secret.

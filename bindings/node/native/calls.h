@@ -620,6 +620,78 @@ static void call_kmip_type_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(uint32_t, void *))f)((uint32_t)a[0].u, a[1].p);
 }
+static void call_kmip_parameters_aes_gcm(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(bool, kmip_item **, kmip_error **))f)(a[0].b, a[1].p, a[2].p);
+}
+static void call_kmip_parameters_aes_ccm(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint64_t, int32_t, int32_t, bool, kmip_item **, kmip_error **))f)((uint64_t)a[0].u, (int32_t)a[1].i, (int32_t)a[2].i, a[3].b, a[4].p, a[5].p);
+}
+static void call_kmip_parameters_aes_cbc_pkcs5(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(bool, kmip_item **, kmip_error **))f)(a[0].b, a[1].p, a[2].p);
+}
+static void call_kmip_parameters_aes_ctr(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(int32_t, const int32_t *, bool, kmip_item **, kmip_error **))f)((int32_t)a[0].i, a[1].p, a[2].b, a[3].p, a[4].p);
+}
+static void call_kmip_parameters_aes_key_wrap(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(bool, kmip_item **, kmip_error **))f)(a[0].b, a[1].p, a[2].p);
+}
+static void call_kmip_parameters_chacha20_poly1305(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(bool, kmip_item **, kmip_error **))f)(a[0].b, a[1].p, a[2].p);
+}
+static void call_kmip_parameters_rsa_oaep(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, uint32_t, kmip_bytes, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, (uint32_t)a[1].u, a[2].s, a[3].p, a[4].p);
+}
+static void call_kmip_parameters_rsa_pss(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, int32_t, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, (int32_t)a[1].i, a[2].p, a[3].p);
+}
+static void call_kmip_parameters_rsa_pkcs1_v15(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, a[1].p, a[2].p);
+}
+static void call_kmip_parameters_ecdsa(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, a[1].p, a[2].p);
+}
+static void call_kmip_parameters_hmac(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, a[1].p, a[2].p);
+}
+static void call_kmip_parameters_cmac(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, a[1].p, a[2].p);
+}
+static void call_kmip_parameters_ml_dsa(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, kmip_bytes, bool, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, a[1].s, a[2].b, a[3].p, a[4].p);
+}
+static void call_kmip_parameters_hash_ml_dsa(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, kmip_bytes, bool, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, a[1].s, a[2].b, a[3].p, a[4].p);
+}
+static void call_kmip_parameters_slh_dsa(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, kmip_bytes, bool, kmip_item **, kmip_error **))f)((uint32_t)a[0].u, a[1].s, a[2].b, a[3].p, a[4].p);
+}
+static void call_kmip_algorithm_ml_kem(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(int32_t, uint32_t *, kmip_error **))f)((int32_t)a[0].i, a[1].p, a[2].p);
+}
+static void call_kmip_algorithm_ml_dsa(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(int32_t, bool, uint32_t *, kmip_error **))f)((int32_t)a[0].i, a[1].b, a[2].p, a[3].p);
+}
+static void call_kmip_algorithm_slh_dsa(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(int32_t, bool, bool, bool, uint32_t *, kmip_error **))f)((int32_t)a[0].i, a[1].b, a[2].b, a[3].b, a[4].p, a[5].p);
+}
 static void call_kmip_attributes_new(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((kmip_attributes * (*)(void))f)();
@@ -4428,6 +4500,24 @@ static const struct function FUNCTIONS[] = {
     {"kmip_type_to_item", call_kmip_type_to_item, "uppp", 'u'},
     {"kmip_type_from_item", call_kmip_type_from_item, "uppp", 'u'},
     {"kmip_type_free", call_kmip_type_free, "up", 'v'},
+    {"kmip_parameters_aes_gcm", call_kmip_parameters_aes_gcm, "bpp", 'u'},
+    {"kmip_parameters_aes_ccm", call_kmip_parameters_aes_ccm, "Uiibpp", 'u'},
+    {"kmip_parameters_aes_cbc_pkcs5", call_kmip_parameters_aes_cbc_pkcs5, "bpp", 'u'},
+    {"kmip_parameters_aes_ctr", call_kmip_parameters_aes_ctr, "ipbpp", 'u'},
+    {"kmip_parameters_aes_key_wrap", call_kmip_parameters_aes_key_wrap, "bpp", 'u'},
+    {"kmip_parameters_chacha20_poly1305", call_kmip_parameters_chacha20_poly1305, "bpp", 'u'},
+    {"kmip_parameters_rsa_oaep", call_kmip_parameters_rsa_oaep, "uuspp", 'u'},
+    {"kmip_parameters_rsa_pss", call_kmip_parameters_rsa_pss, "uipp", 'u'},
+    {"kmip_parameters_rsa_pkcs1_v15", call_kmip_parameters_rsa_pkcs1_v15, "upp", 'u'},
+    {"kmip_parameters_ecdsa", call_kmip_parameters_ecdsa, "upp", 'u'},
+    {"kmip_parameters_hmac", call_kmip_parameters_hmac, "upp", 'u'},
+    {"kmip_parameters_cmac", call_kmip_parameters_cmac, "upp", 'u'},
+    {"kmip_parameters_ml_dsa", call_kmip_parameters_ml_dsa, "usbpp", 'u'},
+    {"kmip_parameters_hash_ml_dsa", call_kmip_parameters_hash_ml_dsa, "usbpp", 'u'},
+    {"kmip_parameters_slh_dsa", call_kmip_parameters_slh_dsa, "usbpp", 'u'},
+    {"kmip_algorithm_ml_kem", call_kmip_algorithm_ml_kem, "ipp", 'u'},
+    {"kmip_algorithm_ml_dsa", call_kmip_algorithm_ml_dsa, "ibpp", 'u'},
+    {"kmip_algorithm_slh_dsa", call_kmip_algorithm_slh_dsa, "ibbbpp", 'u'},
     {"kmip_attributes_new", call_kmip_attributes_new, "", 'p'},
     {"kmip_attributes_free", call_kmip_attributes_free, "p", 'v'},
     {"kmip_attributes_add_integer", call_kmip_attributes_add_integer, "pui", 'b'},

@@ -785,6 +785,58 @@ class CommonCasesTest {
         }
     }
 
+    /** What a line asks for: its parameters in TTLV, or the value of its algorithm. */
+    private static String readyToUse(String name, String[] args) {
+        java.util.function.IntPredicate yes = at -> Boolean.parseBoolean(args[at]);
+        java.util.function.IntUnaryOperator number = at -> Integer.parseInt(args[at]);
+        CryptographicParameters made = switch (name) {
+            case "aes_gcm" -> Parameters.aesGcm(yes.test(0));
+            case "aes_ccm" -> Parameters.aesCcm(
+                Long.parseLong(args[0]), number.applyAsInt(1), number.applyAsInt(2), yes.test(3));
+            case "aes_cbc_pkcs5" -> Parameters.aesCbcPkcs5(yes.test(0));
+            case "aes_ctr" -> Parameters.aesCtr(
+                number.applyAsInt(0), args[1].equals("-") ? null : Integer.valueOf(args[1]), yes.test(2));
+            case "aes_key_wrap" -> Parameters.aesKeyWrap(yes.test(0));
+            case "chacha20_poly1305" -> Parameters.chacha20Poly1305(yes.test(0));
+            case "rsa_oaep" -> Parameters.rsaOaep(
+                number.applyAsInt(0), number.applyAsInt(1), args[2].equals("-") ? null : unhex(args[2]));
+            case "rsa_pss" -> Parameters.rsaPss(number.applyAsInt(0), number.applyAsInt(1));
+            case "rsa_pkcs1_v15" -> Parameters.rsaPkcs1V15(number.applyAsInt(0));
+            case "ecdsa" -> Parameters.ecdsa(number.applyAsInt(0));
+            case "hmac" -> Parameters.hmac(number.applyAsInt(0));
+            case "cmac" -> Parameters.cmac(number.applyAsInt(0));
+            case "ml_dsa" -> Parameters.mlDsa(number.applyAsInt(0), unhex(args[1]), yes.test(2));
+            case "hash_ml_dsa" -> Parameters.hashMlDsa(number.applyAsInt(0), unhex(args[1]), yes.test(2));
+            case "slh_dsa" -> Parameters.slhDsa(number.applyAsInt(0), unhex(args[1]), yes.test(2));
+            case "ml_kem_algorithm", "ml_dsa_algorithm", "slh_dsa_algorithm" -> null;
+            default -> throw new IllegalArgumentException(name);
+        };
+        if (made != null) {
+            return HexFormat.of().formatHex(made.item().encode(Encoding.TTLV));
+        }
+        return Integer.toString(switch (name) {
+            case "ml_kem_algorithm" -> Parameters.mlKemAlgorithm(number.applyAsInt(0));
+            case "ml_dsa_algorithm" -> Parameters.mlDsaAlgorithm(number.applyAsInt(0), yes.test(1));
+            default -> Parameters.slhDsaAlgorithm(
+                number.applyAsInt(0), yes.test(1), yes.test(2), yes.test(3));
+        });
+    }
+
+    @Test
+    void commonParametersReadyToUse() {
+        for (String[] row : rows("parameters_ready_to_use")) {
+            String[] args = Arrays.copyOfRange(row, 1, row.length - 1);
+            String expected = row[row.length - 1];
+            if (expected.equals("refused")) {
+                fails(ErrorKind.INVALID_REQUEST, () -> readyToUse(row[0], args));
+            } else {
+                assertEquals(expected, readyToUse(row[0], args), String.join(" ", row));
+            }
+        }
+        assertThrows(IllegalArgumentException.class, () -> Parameters.aesCcm(-1, 96, 16, true));
+        fails(ErrorKind.INVALID_ARGUMENT, () -> Parameters.hmac(0));
+    }
+
     // Functions of the program.
 
     @Test

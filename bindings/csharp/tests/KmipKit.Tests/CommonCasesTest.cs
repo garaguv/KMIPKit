@@ -808,6 +808,58 @@ public sealed class CommonCasesTest
         }
     }
 
+    /// <summary>What a line asks for: its parameters in TTLV, or the value of its algorithm.</summary>
+    private static string ReadyToUse(string name, string[] args)
+    {
+        CultureInfo culture = CultureInfo.InvariantCulture;
+        bool Yes(int at) => bool.Parse(args[at]);
+        int Number(int at) => int.Parse(args[at], culture);
+        uint Value(int at) => uint.Parse(args[at], culture);
+        byte[]? Bytes(int at) => args[at] == "-" ? null : Unhex(args[at]);
+        string Written(CryptographicParameters made) =>
+            Convert.ToHexString(made.ToItem().Encode(Encoding.Ttlv)).ToLowerInvariant();
+        return name switch
+        {
+            "aes_gcm" => Written(Parameters.AesGcm(Yes(0))),
+            "aes_ccm" => Written(Parameters.AesCcm(ulong.Parse(args[0], culture), Number(1), Number(2), Yes(3))),
+            "aes_cbc_pkcs5" => Written(Parameters.AesCbcPkcs5(Yes(0))),
+            "aes_ctr" => Written(Parameters.AesCtr(Number(0), args[1] == "-" ? null : Number(1), Yes(2))),
+            "aes_key_wrap" => Written(Parameters.AesKeyWrap(Yes(0))),
+            "chacha20_poly1305" => Written(Parameters.Chacha20Poly1305(Yes(0))),
+            "rsa_oaep" => Written(Parameters.RsaOaep(Value(0), Value(1), Bytes(2))),
+            "rsa_pss" => Written(Parameters.RsaPss(Value(0), Number(1))),
+            "rsa_pkcs1_v15" => Written(Parameters.RsaPkcs1V15(Value(0))),
+            "ecdsa" => Written(Parameters.Ecdsa(Value(0))),
+            "hmac" => Written(Parameters.Hmac(Value(0))),
+            "cmac" => Written(Parameters.Cmac(Value(0))),
+            "ml_dsa" => Written(Parameters.MlDsa(Value(0), Bytes(1), Yes(2))),
+            "hash_ml_dsa" => Written(Parameters.HashMlDsa(Value(0), Bytes(1), Yes(2))),
+            "slh_dsa" => Written(Parameters.SlhDsa(Value(0), Bytes(1), Yes(2))),
+            "ml_kem_algorithm" => Parameters.MlKemAlgorithm(Number(0)).ToString(culture),
+            "ml_dsa_algorithm" => Parameters.MlDsaAlgorithm(Number(0), Yes(1)).ToString(culture),
+            "slh_dsa_algorithm" => Parameters.SlhDsaAlgorithm(Number(0), Yes(1), Yes(2), Yes(3)).ToString(culture),
+            _ => throw new ArgumentException(name, nameof(name)),
+        };
+    }
+
+    [Fact]
+    public void CommonParametersReadyToUse()
+    {
+        foreach (string[] row in Rows("parameters_ready_to_use"))
+        {
+            string[] args = row[1..^1];
+            if (row[^1] == "refused")
+            {
+                Fails(ErrorKind.InvalidRequest, () => ReadyToUse(row[0], args));
+            }
+            else
+            {
+                Assert.Equal(row[^1], ReadyToUse(row[0], args));
+            }
+        }
+        Fails(ErrorKind.InvalidArgument, () => Parameters.Hmac(0));
+    }
+
     // Functions of the program.
 
     [Fact]
