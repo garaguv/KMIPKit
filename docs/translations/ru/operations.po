@@ -1974,10 +1974,8 @@ msgid "**The attribute is not a number, an interval, a date or a Boolean**, or i
 msgstr "**Атрибут — не число, не интервал, не дата и не логическое значение** или доступен только для чтения."
 
 #: docs/rust/operations/adjust-attribute.md
-#, fuzzy
-#| msgid "**None of the servers tested carried it out**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refused it."
 msgid "**None of the servers tested carried it out**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9, PQCToday KMIP 0.17.0 and keytend-kmip-server 0.10.0-rc.1 refused it, and PyKMIP 0.11.0 cannot read it."
-msgstr "**Ни один из проверенных серверов её не выполнил**: Eviden KMS (ранее Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 и PQCToday KMIP 0.17.0 её отклонили."
+msgstr "**Ни один из проверенных серверов её не выполнил**: Eviden KMS (ранее Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9, PQCToday KMIP 0.17.0 и keytend-kmip-server 0.10.0-rc.1 её отклонили, а PyKMIP 0.11.0 не может её прочитать."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "[Set Attribute](1), [Modify Attribute](2), [Get Attributes](3)."
@@ -2692,10 +2690,8 @@ msgid "**It is too late**: KMIP has it refused when the current certificate was 
 msgstr "**Слишком поздно**: по KMIP операция отклоняется, если текущий сертификат отозван или скомпрометирован, и того же KMIP требует, если он истёк."
 
 #: docs/rust/operations/re-provision.md
-#, fuzzy
-#| msgid "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 does; Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 refuse it."
 msgid "**Few servers have it**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse it. It was not tried against keytend-kmip-server nor PyKMIP."
-msgstr "**Она есть не у каждого сервера**: из проверенных — у PQCToday KMIP 0.17.0; Eviden KMS (ранее Cosmian KMS) 5.30.0 и Utimaco ESKM 8.54.9 её отклоняют."
+msgstr "**Она есть у немногих серверов**: Eviden KMS (ранее Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 и PQCToday KMIP 0.17.0 её отклоняют. С keytend-kmip-server и PyKMIP её не пробовали."
 
 #: docs/rust/operations/re-provision.md
 msgid "[Certify](1), [Get](2)."
@@ -2990,10 +2986,8 @@ msgid "**The ticket is a credential**: send it by a safe way."
 msgstr "**Тикет — это учётные данные**: отправляйте его безопасным способом."
 
 #: docs/rust/operations/delegated-login.md
-#, fuzzy
-#| msgid "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 does; Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 refuse it."
 msgid "**Not every server has it**: of the servers tested, keytend-kmip-server 0.10.0-rc.1, a server for tests, carries it out; Eviden KMS (formerly Cosmian KMS) 5.30.0, PQCToday KMIP 0.17.0 and PyKMIP 0.11.0 do not have it, and Utimaco ESKM 8.54.9 denied it."
-msgstr "**Она есть не у каждого сервера**: из проверенных — у PQCToday KMIP 0.17.0; Eviden KMS (ранее Cosmian KMS) 5.30.0 и Utimaco ESKM 8.54.9 её отклоняют."
+msgstr "**Она есть не у каждого сервера**: из проверенных её выполняет keytend-kmip-server 0.10.0-rc.1, сервер для тестов; у Eviden KMS (ранее Cosmian KMS) 5.30.0, PQCToday KMIP 0.17.0 и PyKMIP 0.11.0 её нет, а Utimaco ESKM 8.54.9 в ней отказал."
 
 #: docs/rust/operations/delegated-login.md
 msgid "[Login](1), [Logout](2)."
@@ -3064,10 +3058,8 @@ msgid "**Nothing else can be sent meanwhile**: until the roles are exchanged bac
 msgstr "**Ничего другого в это время отправить нельзя**: пока роли не поменяются обратно, эта сторона только отвечает."
 
 #: docs/rust/operations/set-endpoint-role.md
-#, fuzzy
-#| msgid "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 does; Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 refuse it."
 msgid "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 and keytend-kmip-server 0.10.0-rc.1 do; Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 refuse it, and PyKMIP 0.11.0 cannot read it."
-msgstr "**Она есть не у каждого сервера**: из проверенных — у PQCToday KMIP 0.17.0; Eviden KMS (ранее Cosmian KMS) 5.30.0 и Utimaco ESKM 8.54.9 её отклоняют."
+msgstr "**Она есть не у каждого сервера**: из проверенных — у PQCToday KMIP 0.17.0 и keytend-kmip-server 0.10.0-rc.1; Eviden KMS (ранее Cosmian KMS) 5.30.0 и Utimaco ESKM 8.54.9 её отклоняют, а PyKMIP 0.11.0 не может её прочитать."
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "[Put](1), [Notify](2), [Query](3)."
@@ -3242,10 +3234,8 @@ msgid "**The correlation value has to be sent back**: the one an answer brings g
 msgstr "***Correlation Value* нужно отправить обратно**: то, что есть в ответе, указывается в следующем запросе."
 
 #: docs/rust/operations/pkcs11.md
-#, fuzzy
-#| msgid "**None of the servers tested carried it out**: Eviden KMS (formerly Cosmian KMS) 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 does not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP."
 msgid "**Not every server has it**: of the servers tested, keytend-kmip-server 0.10.0-rc.1, a server for tests, answers `C_Initialize`; Eviden KMS (formerly Cosmian KMS) 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 and PyKMIP 0.11.0 do not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP."
-msgstr "**Ни один из проверенных серверов её не выполнил**: Eviden KMS (ранее Cosmian KMS) 5.30.0 требует Crypto Officer, который не был настроен, у Utimaco ESKM 8.54.9 её нет, а то, что отвечает PQCToday KMIP 0.17.0, не является допустимым KMIP."
+msgstr "**Она есть не у каждого сервера**: из проверенных keytend-kmip-server 0.10.0-rc.1, сервер для тестов, отвечает на `C_Initialize`; Eviden KMS (ранее Cosmian KMS) 5.30.0 требует Crypto Officer, который не был настроен, у Utimaco ESKM 8.54.9 и PyKMIP 0.11.0 её нет, а то, что отвечает PQCToday KMIP 0.17.0, не является допустимым KMIP."
 
 #: docs/rust/operations/interop.md
 msgid "Interop (Rust)"
