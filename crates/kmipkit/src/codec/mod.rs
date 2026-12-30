@@ -48,7 +48,7 @@ pub use describe::{describe, describe_naming};
 use std::fmt;
 
 use crate::spec::{Enumeration, ItemType, Tag, TagValues, ValueNames, pkcs11_names, tag_values};
-use crate::ttlv::{EncodeError, TagId, Ttlv, Value};
+use crate::ttlv::{EncodeError, Limits, TagId, Ttlv, Value};
 use crate::vendors::Vendor;
 use crate::{Version, VersionSet, protocol::message::version_of};
 
@@ -65,7 +65,8 @@ use crate::{Version, VersionSet, protocol::message::version_of};
 ///   read: `hexadecimal_tags`, `hexadecimal_enumerations` and `mask_numbers`
 ///   write those instead, for a server that does not read every name. In a
 ///   message, a value or a bit that only a later version than that of its header
-///   defines is written in hexadecimal: it has no name there;
+///   defines is written in hexadecimal, since it has no name there; a mask with
+///   no other bit is a number in JSON, as any Integer;
 /// - the Profiles give no name to a vendor's items: they are written in
 ///   hexadecimal. A product may still write its own by name; to talk to it,
 ///   the names of every vendor in `vendors` are understood when reading
@@ -626,6 +627,20 @@ fn value_from_text(
         ItemType::Reference => Value::Reference(text.to_string()),
         ItemType::NameReference => Value::NameReference(text.to_string()),
     })
+}
+
+/// What writes an item in an encoding: where, the item, its depth and the most there may
+/// be, the path of what holds it, and the names and the version of the message.
+type WriteItem =
+    fn(&mut String, &Ttlv, usize, usize, &str, (&Naming, Option<Version>)) -> Result<(), Error>;
+
+/// The text of `item` as `write` writes it.
+fn encoded(item: &Ttlv, names: &Naming, write: WriteItem) -> Result<String, Error> {
+    tags_of_kmip(item)?;
+    let mut out = String::new();
+    let max_depth = Limits::default().max_depth;
+    write(&mut out, item, 1, max_depth, "", (names, version_of(item)))?;
+    Ok(out)
 }
 
 /// The text form of a value that is not a structure.
