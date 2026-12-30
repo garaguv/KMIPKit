@@ -96,6 +96,21 @@ public final class EncapsulateRequest extends Request<EncapsulateResponse> {
     }
 
     /**
+     * <em>Cryptographic Parameters</em> (mode, padding, hashing algorithm...);
+     * if absent, those of the key are used.
+     * An item with tag {@code CryptographicParameters}.
+     * Null if absent.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public EncapsulateRequest cryptographicParameters(KmipStructure value) {
+        return cryptographicParameters(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Attributes</em> of the new secret.
      * Null if absent.
      *

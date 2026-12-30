@@ -72,6 +72,24 @@ public sealed class DeleteAttributeRequest : Request<DeleteAttributeResponse>
     }
 
     /// <summary>
+    /// *Current Attribute*: the attribute and value to delete.
+    /// The item of one attribute.
+    /// Null if absent.
+    /// </summary>
+    public DeleteAttributeRequest WithCurrentAttribute(KmipStructure? value)
+    {
+        CurrentAttribute = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>Sets <see cref="CurrentAttribute"/> from a single-entry <see cref="Attributes"/> builder.</summary>
+    public DeleteAttributeRequest WithCurrentAttribute(Attributes? value)
+    {
+        CurrentAttribute = value?.SingleItem();
+        return this;
+    }
+
+    /// <summary>
     /// *Attribute Reference*: the attribute to delete, with all its
     /// values.
     /// An item with tag <c>AttributeReference</c>.
@@ -88,6 +106,18 @@ public sealed class DeleteAttributeRequest : Request<DeleteAttributeResponse>
     public DeleteAttributeRequest WithAttributeReference(Item? value)
     {
         AttributeReference = value;
+        return this;
+    }
+
+    /// <summary>
+    /// *Attribute Reference*: the attribute to delete, with all its
+    /// values.
+    /// An item with tag <c>AttributeReference</c>.
+    /// Null if absent.
+    /// </summary>
+    public DeleteAttributeRequest WithAttributeReference(KmipStructure? value)
+    {
+        AttributeReference = value?.ToItem();
         return this;
     }
 

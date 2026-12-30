@@ -264,3 +264,21 @@ impl<C> Call<'_, DecryptRequest, C> {
         self
     }
 }
+
+impl<C> Call<'_, SignRequest, C> {
+    /// Supplies pre-computed *Digested Data* (clears *Data* so only one is sent).
+    pub fn digested_data(mut self, digest: impl Into<Vec<u8>>) -> Self {
+        self.request.data = None;
+        self.request.digested_data = Some(digest.into());
+        self
+    }
+}
+
+impl<C> Call<'_, SignatureVerifyRequest, C> {
+    /// Supplies pre-computed *Digested Data* (clears *Data* so only one is sent).
+    pub fn digested_data(mut self, digest: impl Into<Vec<u8>>) -> Self {
+        self.request.data = None;
+        self.request.digested_data = Some(digest.into());
+        self
+    }
+}

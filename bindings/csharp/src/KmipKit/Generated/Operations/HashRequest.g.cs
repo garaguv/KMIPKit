@@ -43,6 +43,16 @@ public sealed class HashRequest : Request<HashResponse>
     }
 
     /// <summary>
+    /// *Cryptographic Parameters*: the hashing algorithm.
+    /// An item with tag <c>CryptographicParameters</c>.
+    /// </summary>
+    public HashRequest WithCryptographicParameters(KmipStructure? value)
+    {
+        CryptographicParameters = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>
     /// *Data* to hash.
     /// Null if absent.
     /// </summary>

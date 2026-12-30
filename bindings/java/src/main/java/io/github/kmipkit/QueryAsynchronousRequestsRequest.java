@@ -59,6 +59,20 @@ public final class QueryAsynchronousRequestsRequest extends Request<QueryAsynchr
     }
 
     /**
+     * <em>Asynchronous Correlation Values</em>: only these requests.
+     * An item with tag {@code AsynchronousCorrelationValues}.
+     * Null if absent.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public QueryAsynchronousRequestsRequest asynchronousCorrelationValues(KmipStructure value) {
+        return asynchronousCorrelationValues(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Operations</em>: only the requests of these operations.
      * An item with tag {@code Operations}.
      * Null if absent.
@@ -80,6 +94,20 @@ public final class QueryAsynchronousRequestsRequest extends Request<QueryAsynchr
     public QueryAsynchronousRequestsRequest operations(Item value) {
         this.operations = value;
         return this;
+    }
+
+    /**
+     * <em>Operations</em>: only the requests of these operations.
+     * An item with tag {@code Operations}.
+     * Null if absent.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public QueryAsynchronousRequestsRequest operations(KmipStructure value) {
+        return operations(value == null ? null : value.item());
     }
 
     @Override

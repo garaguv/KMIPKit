@@ -29,6 +29,7 @@ from dataclasses import dataclass, field
 from typing import Any, ClassVar, TypeVar
 
 from . import _ffi, _shortcuts
+from ._convert import Structure
 from ._core import Bytes, Call, DataSource, Id, Receipt, Request, Response
 from .attributes import Attributes
 from .constants import CryptographicAlgorithm, ObjectType, Operation
@@ -91,7 +92,7 @@ class AddAttributeRequest(Request["AddAttributeResponse"]):
     )
 
     unique_identifier: str | Id | None = None
-    new_attribute: Item | None = None
+    new_attribute: Item | Attributes | Structure | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -135,9 +136,9 @@ class AdjustAttributeRequest(Request["AdjustAttributeResponse"]):
     )
 
     unique_identifier: str | Id | None = None
-    attribute_reference: Item | None = None
+    attribute_reference: Item | Structure | None = None
     adjustment_type: int = 0
-    adjustment_value: Item | None = None
+    adjustment_value: Item | Structure | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -399,7 +400,7 @@ class CreateCredentialRequest(Request["CreateCredentialResponse"]):
 
     credential_type: int = 0
     attributes: Attributes | None = None
-    credential: Item | None = None
+    credential: Item | Structure | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -619,7 +620,7 @@ class DeactivateRequest(Request["DeactivateResponse"]):
     )
 
     unique_identifier: str | Id | None = None
-    deactivation_reason: Item | None = None
+    deactivation_reason: Item | Structure | None = None
     deactivation_date: int | None = None
 
 
@@ -662,7 +663,7 @@ class DecapsulateRequest(Request["DecapsulateResponse"]):
     )
 
     unique_identifier: str | Id | None = None
-    cryptographic_parameters: Item | None = None
+    cryptographic_parameters: Item | Structure | None = None
     data: Bytes | None = field(default=None, repr=False)
     attributes: Attributes | None = None
 
@@ -722,7 +723,7 @@ class DecryptRequest(Request["DecryptResponse"]):
     )
 
     unique_identifier: str | Id | None = None
-    cryptographic_parameters: Item | None = None
+    cryptographic_parameters: Item | Structure | None = None
     data: Bytes | DataSource | None = field(default=None, repr=False)
     iv_counter_nonce: Bytes | None = None
     correlation_value: Bytes | None = None
@@ -779,10 +780,10 @@ class DelegatedLoginRequest(Request["DelegatedLoginResponse"]):
         ("rights", "structure"),
     )
 
-    lease_time: Item | None = None
+    lease_time: Item | Structure | None = None
     request_count: int | None = None
-    usage_limits: Item | None = None
-    rights: Item | None = None
+    usage_limits: Item | Structure | None = None
+    rights: Item | Structure | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -825,8 +826,8 @@ class DeleteAttributeRequest(Request["DeleteAttributeResponse"]):
     )
 
     unique_identifier: str | Id | None = None
-    current_attribute: Item | None = None
-    attribute_reference: Item | None = None
+    current_attribute: Item | Attributes | Structure | None = None
+    attribute_reference: Item | Structure | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -873,7 +874,7 @@ class DeriveKeyRequest(Request["DeriveKeyResponse"]):
     object_type: int = 0
     unique_identifiers: Sequence[str | Id] | None = None
     derivation_method: int = 0
-    derivation_parameters: Item | None = None
+    derivation_parameters: Item | Structure | None = None
     attributes: Attributes | None = None
 
 
@@ -944,7 +945,7 @@ class DiscoverVersionsRequest(Request["DiscoverVersionsResponse"]):
         ("protocol_versions", "structures"),
     )
 
-    protocol_versions: Sequence[Item] | None = None
+    protocol_versions: Sequence[Item | Structure] | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -986,7 +987,7 @@ class EncapsulateRequest(Request["EncapsulateResponse"]):
     )
 
     unique_identifier: str | Id | None = None
-    cryptographic_parameters: Item | None = None
+    cryptographic_parameters: Item | Structure | None = None
     attributes: Attributes | None = None
 
 
@@ -1046,7 +1047,7 @@ class EncryptRequest(Request["EncryptResponse"]):
     )
 
     unique_identifier: str | Id | None = None
-    cryptographic_parameters: Item | None = None
+    cryptographic_parameters: Item | Structure | None = None
     data: Bytes | DataSource | None = field(default=None, repr=False)
     iv_counter_nonce: Bytes | None = None
     correlation_value: Bytes | None = None
@@ -1117,7 +1118,7 @@ class ExportRequest(Request["ExportResponse"]):
     key_format_type: int = 0
     key_wrap_type: int = 0
     key_compression_type: int = 0
-    key_wrapping_specification: Item | None = None
+    key_wrapping_specification: Item | Structure | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -1179,7 +1180,7 @@ class GetRequest(Request["GetResponse"]):
     key_format_type: int = 0
     key_wrap_type: int = 0
     key_compression_type: int = 0
-    key_wrapping_specification: Item | None = None
+    key_wrapping_specification: Item | Structure | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -1264,7 +1265,7 @@ class GetAttributesRequest(Request["GetAttributesResponse"]):
     )
 
     unique_identifier: str | Id | None = None
-    attribute_references: Sequence[Item] | None = None
+    attribute_references: Sequence[Item | Structure] | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -1377,7 +1378,7 @@ class HashRequest(Request["HashResponse"]):
         ("final_indicator", "optional:bool"),
     )
 
-    cryptographic_parameters: Item | None = None
+    cryptographic_parameters: Item | Structure | None = None
     data: Bytes | DataSource | None = field(default=None, repr=False)
     correlation_value: Bytes | None = None
     init_indicator: bool | None = None
@@ -1438,7 +1439,7 @@ class ImportRequest(Request["ImportResponse"]):
     replace_existing: bool | None = None
     key_wrap_type: int = 0
     attributes: Attributes | None = None
-    object: Item | None = None
+    object: Item | Structure | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -1636,9 +1637,9 @@ class LoginRequest(Request["LoginResponse"]):
         ("usage_limits", "optional_structure"),
     )
 
-    lease_time: Item | None = None
+    lease_time: Item | Structure | None = None
     request_count: int | None = None
-    usage_limits: Item | None = None
+    usage_limits: Item | Structure | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -1673,7 +1674,7 @@ class LogoutRequest(Request["LogoutResponse"]):
         ("ticket", "structure"),
     )
 
-    ticket: Item | None = None
+    ticket: Item | Structure | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -1715,7 +1716,7 @@ class MacRequest(Request["MacResponse"]):
     )
 
     unique_identifier: str | Id | None = None
-    cryptographic_parameters: Item | None = None
+    cryptographic_parameters: Item | Structure | None = None
     data: Bytes | DataSource | None = field(default=None, repr=False)
     correlation_value: Bytes | None = None
     init_indicator: bool | None = None
@@ -1779,7 +1780,7 @@ class MacVerifyRequest(Request["MacVerifyResponse"]):
     )
 
     unique_identifier: str | Id | None = None
-    cryptographic_parameters: Item | None = None
+    cryptographic_parameters: Item | Structure | None = None
     data: Bytes | DataSource | None = field(default=None, repr=False)
     mac_data: Bytes | None = None
     correlation_value: Bytes | None = None
@@ -1835,8 +1836,8 @@ class ModifyAttributeRequest(Request["ModifyAttributeResponse"]):
     )
 
     unique_identifier: str | Id | None = None
-    current_attribute: Item | None = None
-    new_attribute: Item | None = None
+    current_attribute: Item | Attributes | Structure | None = None
+    new_attribute: Item | Attributes | Structure | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -1877,7 +1878,7 @@ class NotifyRequest(Request["NotifyResponse"]):
 
     unique_identifier: str | Id | None = None
     attributes: Attributes | None = None
-    deleted_attributes: Sequence[Item] | None = None
+    deleted_attributes: Sequence[Item | Structure] | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -2127,7 +2128,7 @@ class PutRequest(Request["PutResponse"]):
     unique_identifier: str | Id | None = None
     put_function: int = 0
     replaced_unique_identifier: str | Id | None = None
-    object: Item | None = None
+    object: Item | Structure | None = None
     attributes: Attributes | None = None
 
 
@@ -2159,7 +2160,7 @@ class QueryRequest(Request["QueryResponse"]):
     )
 
     query_functions: Sequence[int] | None = None
-    object_groups: Item | None = None
+    object_groups: Item | Structure | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -2252,8 +2253,8 @@ class QueryAsynchronousRequestsRequest(Request["QueryAsynchronousRequestsRespons
         ("operations", "optional_structure"),
     )
 
-    asynchronous_correlation_values: Item | None = None
-    operations: Item | None = None
+    asynchronous_correlation_values: Item | Structure | None = None
+    operations: Item | Structure | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -2453,8 +2454,8 @@ class ReProvisionRequest(Request["ReProvisionResponse"]):
         ("certificate", "optional_structure"),
     )
 
-    certificate_request: Item | None = None
-    certificate: Item | None = None
+    certificate_request: Item | Structure | None = None
+    certificate: Item | Structure | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -2532,7 +2533,7 @@ class RegisterRequest(Request["RegisterResponse"]):
 
     object_type: int = 0
     attributes: Attributes | None = None
-    object: Item | None = None
+    object: Item | Structure | None = None
     protection_storage_masks: Sequence[int] | None = None
 
 
@@ -2575,7 +2576,7 @@ class RevokeRequest(Request["RevokeResponse"]):
     )
 
     unique_identifier: str | Id | None = None
-    revocation_reason: Item | None = None
+    revocation_reason: Item | Structure | None = None
     compromise_occurrence_date: int | None = None
 
 
@@ -2680,7 +2681,7 @@ class SetAttributeRequest(Request["SetAttributeResponse"]):
     )
 
     unique_identifier: str | Id | None = None
-    new_attribute: Item | None = None
+    new_attribute: Item | Attributes | Structure | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -2714,7 +2715,7 @@ class SetConstraintsRequest(Request["SetConstraintsResponse"]):
         ("constraints", "optional_structure"),
     )
 
-    constraints: Item | None = None
+    constraints: Item | Structure | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -2741,7 +2742,7 @@ class SetDefaultsRequest(Request["SetDefaultsResponse"]):
         ("defaults_information", "optional_structure"),
     )
 
-    defaults_information: Item | None = None
+    defaults_information: Item | Structure | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -2820,7 +2821,7 @@ class SignRequest(Request["SignResponse"]):
     )
 
     unique_identifier: str | Id | None = None
-    cryptographic_parameters: Item | None = None
+    cryptographic_parameters: Item | Structure | None = None
     data: Bytes | DataSource | None = field(default=None, repr=False)
     digested_data: Bytes | None = None
     correlation_value: Bytes | None = None
@@ -2887,7 +2888,7 @@ class SignatureVerifyRequest(Request["SignatureVerifyResponse"]):
     )
 
     unique_identifier: str | Id | None = None
-    cryptographic_parameters: Item | None = None
+    cryptographic_parameters: Item | Structure | None = None
     data: Bytes | DataSource | None = field(default=None, repr=False)
     digested_data: Bytes | None = None
     signature_data: Bytes | None = None
@@ -2945,7 +2946,7 @@ class ValidateRequest(Request["ValidateResponse"]):
         ("validity_date", "optional:int64_t"),
     )
 
-    certificates: Sequence[Item] | None = None
+    certificates: Sequence[Item | Structure] | None = None
     unique_identifiers: Sequence[str | Id] | None = None
     validity_date: int | None = None
 
@@ -3126,7 +3127,7 @@ class Operations:
     def add_attribute(
         self,
         unique_identifier: str | Id,
-        new_attribute: Item | None,
+        new_attribute: Item | Attributes | Structure | None,
         *,
         call: Call | None = None,
     ) -> AddAttributeResponse:
@@ -3140,9 +3141,9 @@ class Operations:
         self,
         *,
         unique_identifier: str | Id | None = None,
-        attribute_reference: Item | None = None,
+        attribute_reference: Item | Structure | None = None,
         adjustment_type: int = 0,
-        adjustment_value: Item | None = None,
+        adjustment_value: Item | Structure | None = None,
         call: Call | None = None,
     ) -> AdjustAttributeResponse:
         """Sends *Adjust Attribute* and waits for the answer: `AdjustAttributeRequest` has its fields."""
@@ -3257,7 +3258,7 @@ class Operations:
         *,
         credential_type: int = 0,
         attributes: Attributes | None = None,
-        credential: Item | None = None,
+        credential: Item | Structure | None = None,
         call: Call | None = None,
     ) -> CreateCredentialResponse:
         """Sends *Create Credential* and waits for the answer: `CreateCredentialRequest` has its fields."""
@@ -3328,7 +3329,7 @@ class Operations:
         self,
         *,
         unique_identifier: str | Id | None = None,
-        deactivation_reason: Item | None = None,
+        deactivation_reason: Item | Structure | None = None,
         deactivation_date: int | None = None,
         call: Call | None = None,
     ) -> DeactivateResponse:
@@ -3339,7 +3340,7 @@ class Operations:
         self,
         *,
         unique_identifier: str | Id | None = None,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         data: Bytes | None = None,
         attributes: Attributes | None = None,
         call: Call | None = None,
@@ -3352,7 +3353,7 @@ class Operations:
         unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         iv_counter_nonce: Bytes | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
@@ -3370,10 +3371,10 @@ class Operations:
     def delegated_login(
         self,
         *,
-        lease_time: Item | None = None,
+        lease_time: Item | Structure | None = None,
         request_count: int | None = None,
-        usage_limits: Item | None = None,
-        rights: Item | None = None,
+        usage_limits: Item | Structure | None = None,
+        rights: Item | Structure | None = None,
         call: Call | None = None,
     ) -> DelegatedLoginResponse:
         """Sends *Delegated Login* and waits for the answer: `DelegatedLoginRequest` has its fields."""
@@ -3384,7 +3385,7 @@ class Operations:
         unique_identifier: str | Id,
         attribute_reference: Item | int | tuple[str, str] | None,
         *,
-        current_attribute: Item | None = None,
+        current_attribute: Item | Attributes | Structure | None = None,
         call: Call | None = None,
     ) -> DeleteAttributeResponse:
         """Sends *Delete Attribute* and waits for the answer: `DeleteAttributeRequest` has its fields.
@@ -3402,7 +3403,7 @@ class Operations:
         object_type: int = 0,
         unique_identifiers: Sequence[str | Id] | None = None,
         derivation_method: int = 0,
-        derivation_parameters: Item | None = None,
+        derivation_parameters: Item | Structure | None = None,
         attributes: Attributes | None = None,
         call: Call | None = None,
     ) -> DeriveKeyResponse:
@@ -3424,7 +3425,7 @@ class Operations:
     def discover_versions(
         self,
         *,
-        protocol_versions: Sequence[Item] | None = None,
+        protocol_versions: Sequence[Item | Structure] | None = None,
         call: Call | None = None,
     ) -> DiscoverVersionsResponse:
         """Sends *Discover Versions* and waits for the answer: `DiscoverVersionsRequest` has its fields."""
@@ -3434,7 +3435,7 @@ class Operations:
         self,
         *,
         unique_identifier: str | Id | None = None,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         attributes: Attributes | None = None,
         call: Call | None = None,
     ) -> EncapsulateResponse:
@@ -3446,7 +3447,7 @@ class Operations:
         unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         iv_counter_nonce: Bytes | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
@@ -3467,7 +3468,7 @@ class Operations:
         key_format_type: int = 0,
         key_wrap_type: int = 0,
         key_compression_type: int = 0,
-        key_wrapping_specification: Item | None = None,
+        key_wrapping_specification: Item | Structure | None = None,
         call: Call | None = None,
     ) -> ExportResponse:
         """Sends *Export* and waits for the answer: `ExportRequest` has its fields."""
@@ -3480,7 +3481,7 @@ class Operations:
         key_format_type: int = 0,
         key_wrap_type: int = 0,
         key_compression_type: int = 0,
-        key_wrapping_specification: Item | None = None,
+        key_wrapping_specification: Item | Structure | None = None,
         call: Call | None = None,
     ) -> GetResponse:
         """Sends *Get* and waits for the answer: `GetRequest` has its fields.
@@ -3535,7 +3536,7 @@ class Operations:
     def hash(
         self,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         data: Bytes | DataSource | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
@@ -3553,7 +3554,7 @@ class Operations:
         replace_existing: bool | None = None,
         key_wrap_type: int = 0,
         attributes: Attributes | None = None,
-        object: Item | None = None,
+        object: Item | Structure | None = None,
         call: Call | None = None,
     ) -> ImportResponse:
         """Sends *Import* and waits for the answer: `ImportRequest` has its fields."""
@@ -3613,9 +3614,9 @@ class Operations:
     def login(
         self,
         *,
-        lease_time: Item | None = None,
+        lease_time: Item | Structure | None = None,
         request_count: int | None = None,
-        usage_limits: Item | None = None,
+        usage_limits: Item | Structure | None = None,
         call: Call | None = None,
     ) -> LoginResponse:
         """Sends *Login* and waits for the answer: `LoginRequest` has its fields."""
@@ -3624,7 +3625,7 @@ class Operations:
     def logout(
         self,
         *,
-        ticket: Item | None = None,
+        ticket: Item | Structure | None = None,
         call: Call | None = None,
     ) -> LogoutResponse:
         """Sends *Logout* and waits for the answer: `LogoutRequest` has its fields."""
@@ -3635,7 +3636,7 @@ class Operations:
         unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
         final_indicator: bool | None = None,
@@ -3653,7 +3654,7 @@ class Operations:
         data: Bytes | DataSource | None,
         mac_data: Bytes | None,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
         final_indicator: bool | None = None,
@@ -3668,9 +3669,9 @@ class Operations:
     def modify_attribute(
         self,
         unique_identifier: str | Id,
-        new_attribute: Item | None,
+        new_attribute: Item | Attributes | Structure | None,
         *,
-        current_attribute: Item | None = None,
+        current_attribute: Item | Attributes | Structure | None = None,
         call: Call | None = None,
     ) -> ModifyAttributeResponse:
         """Sends *Modify Attribute* and waits for the answer: `ModifyAttributeRequest` has its fields.
@@ -3684,7 +3685,7 @@ class Operations:
         *,
         unique_identifier: str | Id | None = None,
         attributes: Attributes | None = None,
-        deleted_attributes: Sequence[Item] | None = None,
+        deleted_attributes: Sequence[Item | Structure] | None = None,
         call: Call | None = None,
     ) -> NotifyResponse:
         """Sends *Notify* and waits for the answer: `NotifyRequest` has its fields."""
@@ -3752,7 +3753,7 @@ class Operations:
         unique_identifier: str | Id | None = None,
         put_function: int = 0,
         replaced_unique_identifier: str | Id | None = None,
-        object: Item | None = None,
+        object: Item | Structure | None = None,
         attributes: Attributes | None = None,
         call: Call | None = None,
     ) -> PutResponse:
@@ -3763,7 +3764,7 @@ class Operations:
         self,
         *,
         query_functions: Sequence[int] | None = None,
-        object_groups: Item | None = None,
+        object_groups: Item | Structure | None = None,
         call: Call | None = None,
     ) -> QueryResponse:
         """Sends *Query* and waits for the answer: `QueryRequest` has its fields."""
@@ -3772,8 +3773,8 @@ class Operations:
     def query_asynchronous_requests(
         self,
         *,
-        asynchronous_correlation_values: Item | None = None,
-        operations: Item | None = None,
+        asynchronous_correlation_values: Item | Structure | None = None,
+        operations: Item | Structure | None = None,
         call: Call | None = None,
     ) -> QueryAsynchronousRequestsResponse:
         """Sends *Query Asynchronous Requests* and waits for the answer: `QueryAsynchronousRequestsRequest` has its fields."""
@@ -3833,8 +3834,8 @@ class Operations:
     def re_provision(
         self,
         *,
-        certificate_request: Item | None = None,
-        certificate: Item | None = None,
+        certificate_request: Item | Structure | None = None,
+        certificate: Item | Structure | None = None,
         call: Call | None = None,
     ) -> ReProvisionResponse:
         """Sends *Re-Provision* and waits for the answer: `ReProvisionRequest` has its fields."""
@@ -3851,7 +3852,7 @@ class Operations:
 
     def register(
         self,
-        object: Item | None,
+        object: Item | Structure | None,
         *,
         object_type: int = 0,
         attributes: Attributes | None = None,
@@ -3873,7 +3874,7 @@ class Operations:
     def revoke(
         self,
         unique_identifier: str | Id,
-        revocation_reason: Item | None,
+        revocation_reason: Item | Structure | None,
         *,
         compromise_occurrence_date: int | None = None,
         call: Call | None = None,
@@ -3905,7 +3906,7 @@ class Operations:
     def set_attribute(
         self,
         unique_identifier: str | Id,
-        new_attribute: Item | None,
+        new_attribute: Item | Attributes | Structure | None,
         *,
         call: Call | None = None,
     ) -> SetAttributeResponse:
@@ -3918,7 +3919,7 @@ class Operations:
     def set_constraints(
         self,
         *,
-        constraints: Item | None = None,
+        constraints: Item | Structure | None = None,
         call: Call | None = None,
     ) -> SetConstraintsResponse:
         """Sends *Set Constraints* and waits for the answer: `SetConstraintsRequest` has its fields."""
@@ -3927,7 +3928,7 @@ class Operations:
     def set_defaults(
         self,
         *,
-        defaults_information: Item | None = None,
+        defaults_information: Item | Structure | None = None,
         call: Call | None = None,
     ) -> SetDefaultsResponse:
         """Sends *Set Defaults* and waits for the answer: `SetDefaultsRequest` has its fields."""
@@ -3947,7 +3948,7 @@ class Operations:
         unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         digested_data: Bytes | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
@@ -3966,7 +3967,7 @@ class Operations:
         data: Bytes | DataSource | None,
         signature_data: Bytes | None,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         digested_data: Bytes | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
@@ -3982,7 +3983,7 @@ class Operations:
     def validate(
         self,
         *,
-        certificates: Sequence[Item] | None = None,
+        certificates: Sequence[Item | Structure] | None = None,
         unique_identifiers: Sequence[str | Id] | None = None,
         validity_date: int | None = None,
         call: Call | None = None,
@@ -4012,7 +4013,7 @@ class AsyncOperations:
     async def add_attribute(
         self,
         unique_identifier: str | Id,
-        new_attribute: Item | None,
+        new_attribute: Item | Attributes | Structure | None,
         *,
         call: Call | None = None,
     ) -> AddAttributeResponse:
@@ -4026,9 +4027,9 @@ class AsyncOperations:
         self,
         *,
         unique_identifier: str | Id | None = None,
-        attribute_reference: Item | None = None,
+        attribute_reference: Item | Structure | None = None,
         adjustment_type: int = 0,
-        adjustment_value: Item | None = None,
+        adjustment_value: Item | Structure | None = None,
         call: Call | None = None,
     ) -> AdjustAttributeResponse:
         """Sends *Adjust Attribute* without blocking: `AdjustAttributeRequest` has its fields."""
@@ -4143,7 +4144,7 @@ class AsyncOperations:
         *,
         credential_type: int = 0,
         attributes: Attributes | None = None,
-        credential: Item | None = None,
+        credential: Item | Structure | None = None,
         call: Call | None = None,
     ) -> CreateCredentialResponse:
         """Sends *Create Credential* without blocking: `CreateCredentialRequest` has its fields."""
@@ -4214,7 +4215,7 @@ class AsyncOperations:
         self,
         *,
         unique_identifier: str | Id | None = None,
-        deactivation_reason: Item | None = None,
+        deactivation_reason: Item | Structure | None = None,
         deactivation_date: int | None = None,
         call: Call | None = None,
     ) -> DeactivateResponse:
@@ -4225,7 +4226,7 @@ class AsyncOperations:
         self,
         *,
         unique_identifier: str | Id | None = None,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         data: Bytes | None = None,
         attributes: Attributes | None = None,
         call: Call | None = None,
@@ -4238,7 +4239,7 @@ class AsyncOperations:
         unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         iv_counter_nonce: Bytes | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
@@ -4256,10 +4257,10 @@ class AsyncOperations:
     async def delegated_login(
         self,
         *,
-        lease_time: Item | None = None,
+        lease_time: Item | Structure | None = None,
         request_count: int | None = None,
-        usage_limits: Item | None = None,
-        rights: Item | None = None,
+        usage_limits: Item | Structure | None = None,
+        rights: Item | Structure | None = None,
         call: Call | None = None,
     ) -> DelegatedLoginResponse:
         """Sends *Delegated Login* without blocking: `DelegatedLoginRequest` has its fields."""
@@ -4270,7 +4271,7 @@ class AsyncOperations:
         unique_identifier: str | Id,
         attribute_reference: Item | int | tuple[str, str] | None,
         *,
-        current_attribute: Item | None = None,
+        current_attribute: Item | Attributes | Structure | None = None,
         call: Call | None = None,
     ) -> DeleteAttributeResponse:
         """Sends *Delete Attribute* without blocking: `DeleteAttributeRequest` has its fields.
@@ -4288,7 +4289,7 @@ class AsyncOperations:
         object_type: int = 0,
         unique_identifiers: Sequence[str | Id] | None = None,
         derivation_method: int = 0,
-        derivation_parameters: Item | None = None,
+        derivation_parameters: Item | Structure | None = None,
         attributes: Attributes | None = None,
         call: Call | None = None,
     ) -> DeriveKeyResponse:
@@ -4310,7 +4311,7 @@ class AsyncOperations:
     async def discover_versions(
         self,
         *,
-        protocol_versions: Sequence[Item] | None = None,
+        protocol_versions: Sequence[Item | Structure] | None = None,
         call: Call | None = None,
     ) -> DiscoverVersionsResponse:
         """Sends *Discover Versions* without blocking: `DiscoverVersionsRequest` has its fields."""
@@ -4320,7 +4321,7 @@ class AsyncOperations:
         self,
         *,
         unique_identifier: str | Id | None = None,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         attributes: Attributes | None = None,
         call: Call | None = None,
     ) -> EncapsulateResponse:
@@ -4332,7 +4333,7 @@ class AsyncOperations:
         unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         iv_counter_nonce: Bytes | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
@@ -4353,7 +4354,7 @@ class AsyncOperations:
         key_format_type: int = 0,
         key_wrap_type: int = 0,
         key_compression_type: int = 0,
-        key_wrapping_specification: Item | None = None,
+        key_wrapping_specification: Item | Structure | None = None,
         call: Call | None = None,
     ) -> ExportResponse:
         """Sends *Export* without blocking: `ExportRequest` has its fields."""
@@ -4366,7 +4367,7 @@ class AsyncOperations:
         key_format_type: int = 0,
         key_wrap_type: int = 0,
         key_compression_type: int = 0,
-        key_wrapping_specification: Item | None = None,
+        key_wrapping_specification: Item | Structure | None = None,
         call: Call | None = None,
     ) -> GetResponse:
         """Sends *Get* without blocking: `GetRequest` has its fields.
@@ -4421,7 +4422,7 @@ class AsyncOperations:
     async def hash(
         self,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         data: Bytes | DataSource | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
@@ -4439,7 +4440,7 @@ class AsyncOperations:
         replace_existing: bool | None = None,
         key_wrap_type: int = 0,
         attributes: Attributes | None = None,
-        object: Item | None = None,
+        object: Item | Structure | None = None,
         call: Call | None = None,
     ) -> ImportResponse:
         """Sends *Import* without blocking: `ImportRequest` has its fields."""
@@ -4499,9 +4500,9 @@ class AsyncOperations:
     async def login(
         self,
         *,
-        lease_time: Item | None = None,
+        lease_time: Item | Structure | None = None,
         request_count: int | None = None,
-        usage_limits: Item | None = None,
+        usage_limits: Item | Structure | None = None,
         call: Call | None = None,
     ) -> LoginResponse:
         """Sends *Login* without blocking: `LoginRequest` has its fields."""
@@ -4510,7 +4511,7 @@ class AsyncOperations:
     async def logout(
         self,
         *,
-        ticket: Item | None = None,
+        ticket: Item | Structure | None = None,
         call: Call | None = None,
     ) -> LogoutResponse:
         """Sends *Logout* without blocking: `LogoutRequest` has its fields."""
@@ -4521,7 +4522,7 @@ class AsyncOperations:
         unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
         final_indicator: bool | None = None,
@@ -4539,7 +4540,7 @@ class AsyncOperations:
         data: Bytes | DataSource | None,
         mac_data: Bytes | None,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
         final_indicator: bool | None = None,
@@ -4554,9 +4555,9 @@ class AsyncOperations:
     async def modify_attribute(
         self,
         unique_identifier: str | Id,
-        new_attribute: Item | None,
+        new_attribute: Item | Attributes | Structure | None,
         *,
-        current_attribute: Item | None = None,
+        current_attribute: Item | Attributes | Structure | None = None,
         call: Call | None = None,
     ) -> ModifyAttributeResponse:
         """Sends *Modify Attribute* without blocking: `ModifyAttributeRequest` has its fields.
@@ -4570,7 +4571,7 @@ class AsyncOperations:
         *,
         unique_identifier: str | Id | None = None,
         attributes: Attributes | None = None,
-        deleted_attributes: Sequence[Item] | None = None,
+        deleted_attributes: Sequence[Item | Structure] | None = None,
         call: Call | None = None,
     ) -> NotifyResponse:
         """Sends *Notify* without blocking: `NotifyRequest` has its fields."""
@@ -4638,7 +4639,7 @@ class AsyncOperations:
         unique_identifier: str | Id | None = None,
         put_function: int = 0,
         replaced_unique_identifier: str | Id | None = None,
-        object: Item | None = None,
+        object: Item | Structure | None = None,
         attributes: Attributes | None = None,
         call: Call | None = None,
     ) -> PutResponse:
@@ -4649,7 +4650,7 @@ class AsyncOperations:
         self,
         *,
         query_functions: Sequence[int] | None = None,
-        object_groups: Item | None = None,
+        object_groups: Item | Structure | None = None,
         call: Call | None = None,
     ) -> QueryResponse:
         """Sends *Query* without blocking: `QueryRequest` has its fields."""
@@ -4658,8 +4659,8 @@ class AsyncOperations:
     async def query_asynchronous_requests(
         self,
         *,
-        asynchronous_correlation_values: Item | None = None,
-        operations: Item | None = None,
+        asynchronous_correlation_values: Item | Structure | None = None,
+        operations: Item | Structure | None = None,
         call: Call | None = None,
     ) -> QueryAsynchronousRequestsResponse:
         """Sends *Query Asynchronous Requests* without blocking: `QueryAsynchronousRequestsRequest` has its fields."""
@@ -4719,8 +4720,8 @@ class AsyncOperations:
     async def re_provision(
         self,
         *,
-        certificate_request: Item | None = None,
-        certificate: Item | None = None,
+        certificate_request: Item | Structure | None = None,
+        certificate: Item | Structure | None = None,
         call: Call | None = None,
     ) -> ReProvisionResponse:
         """Sends *Re-Provision* without blocking: `ReProvisionRequest` has its fields."""
@@ -4737,7 +4738,7 @@ class AsyncOperations:
 
     async def register(
         self,
-        object: Item | None,
+        object: Item | Structure | None,
         *,
         object_type: int = 0,
         attributes: Attributes | None = None,
@@ -4759,7 +4760,7 @@ class AsyncOperations:
     async def revoke(
         self,
         unique_identifier: str | Id,
-        revocation_reason: Item | None,
+        revocation_reason: Item | Structure | None,
         *,
         compromise_occurrence_date: int | None = None,
         call: Call | None = None,
@@ -4791,7 +4792,7 @@ class AsyncOperations:
     async def set_attribute(
         self,
         unique_identifier: str | Id,
-        new_attribute: Item | None,
+        new_attribute: Item | Attributes | Structure | None,
         *,
         call: Call | None = None,
     ) -> SetAttributeResponse:
@@ -4804,7 +4805,7 @@ class AsyncOperations:
     async def set_constraints(
         self,
         *,
-        constraints: Item | None = None,
+        constraints: Item | Structure | None = None,
         call: Call | None = None,
     ) -> SetConstraintsResponse:
         """Sends *Set Constraints* without blocking: `SetConstraintsRequest` has its fields."""
@@ -4813,7 +4814,7 @@ class AsyncOperations:
     async def set_defaults(
         self,
         *,
-        defaults_information: Item | None = None,
+        defaults_information: Item | Structure | None = None,
         call: Call | None = None,
     ) -> SetDefaultsResponse:
         """Sends *Set Defaults* without blocking: `SetDefaultsRequest` has its fields."""
@@ -4833,7 +4834,7 @@ class AsyncOperations:
         unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         digested_data: Bytes | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
@@ -4852,7 +4853,7 @@ class AsyncOperations:
         data: Bytes | DataSource | None,
         signature_data: Bytes | None,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         digested_data: Bytes | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
@@ -4868,7 +4869,7 @@ class AsyncOperations:
     async def validate(
         self,
         *,
-        certificates: Sequence[Item] | None = None,
+        certificates: Sequence[Item | Structure] | None = None,
         unique_identifiers: Sequence[str | Id] | None = None,
         validity_date: int | None = None,
         call: Call | None = None,
@@ -4897,7 +4898,7 @@ class BatchOperations:
     def add_attribute(
         self,
         unique_identifier: str | Id,
-        new_attribute: Item | None,
+        new_attribute: Item | Attributes | Structure | None,
     ) -> Receipt[AddAttributeResponse]:
         """Adds *Add Attribute* to the batch: `AddAttributeRequest` has its fields.
 
@@ -4909,9 +4910,9 @@ class BatchOperations:
         self,
         *,
         unique_identifier: str | Id | None = None,
-        attribute_reference: Item | None = None,
+        attribute_reference: Item | Structure | None = None,
         adjustment_type: int = 0,
-        adjustment_value: Item | None = None,
+        adjustment_value: Item | Structure | None = None,
     ) -> Receipt[AdjustAttributeResponse]:
         """Adds *Adjust Attribute* to the batch: `AdjustAttributeRequest` has its fields."""
         return self.add(AdjustAttributeRequest(unique_identifier=unique_identifier, attribute_reference=attribute_reference, adjustment_type=adjustment_type, adjustment_value=adjustment_value))
@@ -5018,7 +5019,7 @@ class BatchOperations:
         *,
         credential_type: int = 0,
         attributes: Attributes | None = None,
-        credential: Item | None = None,
+        credential: Item | Structure | None = None,
     ) -> Receipt[CreateCredentialResponse]:
         """Adds *Create Credential* to the batch: `CreateCredentialRequest` has its fields."""
         return self.add(CreateCredentialRequest(credential_type=credential_type, attributes=attributes, credential=credential))
@@ -5084,7 +5085,7 @@ class BatchOperations:
         self,
         *,
         unique_identifier: str | Id | None = None,
-        deactivation_reason: Item | None = None,
+        deactivation_reason: Item | Structure | None = None,
         deactivation_date: int | None = None,
     ) -> Receipt[DeactivateResponse]:
         """Adds *Deactivate* to the batch: `DeactivateRequest` has its fields."""
@@ -5094,7 +5095,7 @@ class BatchOperations:
         self,
         *,
         unique_identifier: str | Id | None = None,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         data: Bytes | None = None,
         attributes: Attributes | None = None,
     ) -> Receipt[DecapsulateResponse]:
@@ -5106,7 +5107,7 @@ class BatchOperations:
         unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         iv_counter_nonce: Bytes | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
@@ -5123,10 +5124,10 @@ class BatchOperations:
     def delegated_login(
         self,
         *,
-        lease_time: Item | None = None,
+        lease_time: Item | Structure | None = None,
         request_count: int | None = None,
-        usage_limits: Item | None = None,
-        rights: Item | None = None,
+        usage_limits: Item | Structure | None = None,
+        rights: Item | Structure | None = None,
     ) -> Receipt[DelegatedLoginResponse]:
         """Adds *Delegated Login* to the batch: `DelegatedLoginRequest` has its fields."""
         return self.add(DelegatedLoginRequest(lease_time=lease_time, request_count=request_count, usage_limits=usage_limits, rights=rights))
@@ -5136,7 +5137,7 @@ class BatchOperations:
         unique_identifier: str | Id,
         attribute_reference: Item | int | tuple[str, str] | None,
         *,
-        current_attribute: Item | None = None,
+        current_attribute: Item | Attributes | Structure | None = None,
     ) -> Receipt[DeleteAttributeResponse]:
         """Adds *Delete Attribute* to the batch: `DeleteAttributeRequest` has its fields.
 
@@ -5153,7 +5154,7 @@ class BatchOperations:
         object_type: int = 0,
         unique_identifiers: Sequence[str | Id] | None = None,
         derivation_method: int = 0,
-        derivation_parameters: Item | None = None,
+        derivation_parameters: Item | Structure | None = None,
         attributes: Attributes | None = None,
     ) -> Receipt[DeriveKeyResponse]:
         """Adds *Derive Key* to the batch: `DeriveKeyRequest` has its fields."""
@@ -5172,7 +5173,7 @@ class BatchOperations:
     def discover_versions(
         self,
         *,
-        protocol_versions: Sequence[Item] | None = None,
+        protocol_versions: Sequence[Item | Structure] | None = None,
     ) -> Receipt[DiscoverVersionsResponse]:
         """Adds *Discover Versions* to the batch: `DiscoverVersionsRequest` has its fields."""
         return self.add(DiscoverVersionsRequest(protocol_versions=protocol_versions))
@@ -5181,7 +5182,7 @@ class BatchOperations:
         self,
         *,
         unique_identifier: str | Id | None = None,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         attributes: Attributes | None = None,
     ) -> Receipt[EncapsulateResponse]:
         """Adds *Encapsulate* to the batch: `EncapsulateRequest` has its fields."""
@@ -5192,7 +5193,7 @@ class BatchOperations:
         unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         iv_counter_nonce: Bytes | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
@@ -5212,7 +5213,7 @@ class BatchOperations:
         key_format_type: int = 0,
         key_wrap_type: int = 0,
         key_compression_type: int = 0,
-        key_wrapping_specification: Item | None = None,
+        key_wrapping_specification: Item | Structure | None = None,
     ) -> Receipt[ExportResponse]:
         """Adds *Export* to the batch: `ExportRequest` has its fields."""
         return self.add(ExportRequest(unique_identifier=unique_identifier, key_format_type=key_format_type, key_wrap_type=key_wrap_type, key_compression_type=key_compression_type, key_wrapping_specification=key_wrapping_specification))
@@ -5224,7 +5225,7 @@ class BatchOperations:
         key_format_type: int = 0,
         key_wrap_type: int = 0,
         key_compression_type: int = 0,
-        key_wrapping_specification: Item | None = None,
+        key_wrapping_specification: Item | Structure | None = None,
     ) -> Receipt[GetResponse]:
         """Adds *Get* to the batch: `GetRequest` has its fields.
 
@@ -5273,7 +5274,7 @@ class BatchOperations:
     def hash(
         self,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         data: Bytes | DataSource | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
@@ -5290,7 +5291,7 @@ class BatchOperations:
         replace_existing: bool | None = None,
         key_wrap_type: int = 0,
         attributes: Attributes | None = None,
-        object: Item | None = None,
+        object: Item | Structure | None = None,
     ) -> Receipt[ImportResponse]:
         """Adds *Import* to the batch: `ImportRequest` has its fields."""
         return self.add(ImportRequest(unique_identifier=unique_identifier, object_type=object_type, replace_existing=replace_existing, key_wrap_type=key_wrap_type, attributes=attributes, object=object))
@@ -5345,9 +5346,9 @@ class BatchOperations:
     def login(
         self,
         *,
-        lease_time: Item | None = None,
+        lease_time: Item | Structure | None = None,
         request_count: int | None = None,
-        usage_limits: Item | None = None,
+        usage_limits: Item | Structure | None = None,
     ) -> Receipt[LoginResponse]:
         """Adds *Login* to the batch: `LoginRequest` has its fields."""
         return self.add(LoginRequest(lease_time=lease_time, request_count=request_count, usage_limits=usage_limits))
@@ -5355,7 +5356,7 @@ class BatchOperations:
     def logout(
         self,
         *,
-        ticket: Item | None = None,
+        ticket: Item | Structure | None = None,
     ) -> Receipt[LogoutResponse]:
         """Adds *Logout* to the batch: `LogoutRequest` has its fields."""
         return self.add(LogoutRequest(ticket=ticket))
@@ -5365,7 +5366,7 @@ class BatchOperations:
         unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
         final_indicator: bool | None = None,
@@ -5382,7 +5383,7 @@ class BatchOperations:
         data: Bytes | DataSource | None,
         mac_data: Bytes | None,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
         final_indicator: bool | None = None,
@@ -5396,9 +5397,9 @@ class BatchOperations:
     def modify_attribute(
         self,
         unique_identifier: str | Id,
-        new_attribute: Item | None,
+        new_attribute: Item | Attributes | Structure | None,
         *,
-        current_attribute: Item | None = None,
+        current_attribute: Item | Attributes | Structure | None = None,
     ) -> Receipt[ModifyAttributeResponse]:
         """Adds *Modify Attribute* to the batch: `ModifyAttributeRequest` has its fields.
 
@@ -5411,7 +5412,7 @@ class BatchOperations:
         *,
         unique_identifier: str | Id | None = None,
         attributes: Attributes | None = None,
-        deleted_attributes: Sequence[Item] | None = None,
+        deleted_attributes: Sequence[Item | Structure] | None = None,
     ) -> Receipt[NotifyResponse]:
         """Adds *Notify* to the batch: `NotifyRequest` has its fields."""
         return self.add(NotifyRequest(unique_identifier=unique_identifier, attributes=attributes, deleted_attributes=deleted_attributes))
@@ -5471,7 +5472,7 @@ class BatchOperations:
         unique_identifier: str | Id | None = None,
         put_function: int = 0,
         replaced_unique_identifier: str | Id | None = None,
-        object: Item | None = None,
+        object: Item | Structure | None = None,
         attributes: Attributes | None = None,
     ) -> Receipt[PutResponse]:
         """Adds *Put* to the batch: `PutRequest` has its fields."""
@@ -5481,7 +5482,7 @@ class BatchOperations:
         self,
         *,
         query_functions: Sequence[int] | None = None,
-        object_groups: Item | None = None,
+        object_groups: Item | Structure | None = None,
     ) -> Receipt[QueryResponse]:
         """Adds *Query* to the batch: `QueryRequest` has its fields."""
         return self.add(QueryRequest(query_functions=query_functions, object_groups=object_groups))
@@ -5489,8 +5490,8 @@ class BatchOperations:
     def query_asynchronous_requests(
         self,
         *,
-        asynchronous_correlation_values: Item | None = None,
-        operations: Item | None = None,
+        asynchronous_correlation_values: Item | Structure | None = None,
+        operations: Item | Structure | None = None,
     ) -> Receipt[QueryAsynchronousRequestsResponse]:
         """Adds *Query Asynchronous Requests* to the batch: `QueryAsynchronousRequestsRequest` has its fields."""
         return self.add(QueryAsynchronousRequestsRequest(asynchronous_correlation_values=asynchronous_correlation_values, operations=operations))
@@ -5546,8 +5547,8 @@ class BatchOperations:
     def re_provision(
         self,
         *,
-        certificate_request: Item | None = None,
-        certificate: Item | None = None,
+        certificate_request: Item | Structure | None = None,
+        certificate: Item | Structure | None = None,
     ) -> Receipt[ReProvisionResponse]:
         """Adds *Re-Provision* to the batch: `ReProvisionRequest` has its fields."""
         return self.add(ReProvisionRequest(certificate_request=certificate_request, certificate=certificate))
@@ -5562,7 +5563,7 @@ class BatchOperations:
 
     def register(
         self,
-        object: Item | None,
+        object: Item | Structure | None,
         *,
         object_type: int = 0,
         attributes: Attributes | None = None,
@@ -5583,7 +5584,7 @@ class BatchOperations:
     def revoke(
         self,
         unique_identifier: str | Id,
-        revocation_reason: Item | None,
+        revocation_reason: Item | Structure | None,
         *,
         compromise_occurrence_date: int | None = None,
     ) -> Receipt[RevokeResponse]:
@@ -5612,7 +5613,7 @@ class BatchOperations:
     def set_attribute(
         self,
         unique_identifier: str | Id,
-        new_attribute: Item | None,
+        new_attribute: Item | Attributes | Structure | None,
     ) -> Receipt[SetAttributeResponse]:
         """Adds *Set Attribute* to the batch: `SetAttributeRequest` has its fields.
 
@@ -5623,7 +5624,7 @@ class BatchOperations:
     def set_constraints(
         self,
         *,
-        constraints: Item | None = None,
+        constraints: Item | Structure | None = None,
     ) -> Receipt[SetConstraintsResponse]:
         """Adds *Set Constraints* to the batch: `SetConstraintsRequest` has its fields."""
         return self.add(SetConstraintsRequest(constraints=constraints))
@@ -5631,7 +5632,7 @@ class BatchOperations:
     def set_defaults(
         self,
         *,
-        defaults_information: Item | None = None,
+        defaults_information: Item | Structure | None = None,
     ) -> Receipt[SetDefaultsResponse]:
         """Adds *Set Defaults* to the batch: `SetDefaultsRequest` has its fields."""
         return self.add(SetDefaultsRequest(defaults_information=defaults_information))
@@ -5649,7 +5650,7 @@ class BatchOperations:
         unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         digested_data: Bytes | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
@@ -5667,7 +5668,7 @@ class BatchOperations:
         data: Bytes | DataSource | None,
         signature_data: Bytes | None,
         *,
-        cryptographic_parameters: Item | None = None,
+        cryptographic_parameters: Item | Structure | None = None,
         digested_data: Bytes | None = None,
         correlation_value: Bytes | None = None,
         init_indicator: bool | None = None,
@@ -5682,7 +5683,7 @@ class BatchOperations:
     def validate(
         self,
         *,
-        certificates: Sequence[Item] | None = None,
+        certificates: Sequence[Item | Structure] | None = None,
         unique_identifiers: Sequence[str | Id] | None = None,
         validity_date: int | None = None,
     ) -> Receipt[ValidateResponse]:
@@ -5709,7 +5710,7 @@ def activate_request(
 
 def add_attribute_request(
     unique_identifier: str | Id,
-    new_attribute: Item | None,
+    new_attribute: Item | Attributes | Structure | None,
 ) -> AddAttributeRequest:
     """The *Add Attribute* request of `client.add_attribute`, without sending it.
 
@@ -5843,7 +5844,7 @@ def decrypt_request(
     unique_identifier: str | Id,
     data: Bytes | DataSource | None,
     *,
-    cryptographic_parameters: Item | None = None,
+    cryptographic_parameters: Item | Structure | None = None,
     iv_counter_nonce: Bytes | None = None,
     correlation_value: Bytes | None = None,
     init_indicator: bool | None = None,
@@ -5865,7 +5866,7 @@ def delete_attribute_request(
     unique_identifier: str | Id,
     attribute_reference: Item | int | tuple[str, str] | None,
     *,
-    current_attribute: Item | None = None,
+    current_attribute: Item | Attributes | Structure | None = None,
 ) -> DeleteAttributeRequest:
     """The *Delete Attribute* request of `client.delete_attribute`, without sending it.
 
@@ -5898,7 +5899,7 @@ def encrypt_request(
     unique_identifier: str | Id,
     data: Bytes | DataSource | None,
     *,
-    cryptographic_parameters: Item | None = None,
+    cryptographic_parameters: Item | Structure | None = None,
     iv_counter_nonce: Bytes | None = None,
     correlation_value: Bytes | None = None,
     init_indicator: bool | None = None,
@@ -5921,7 +5922,7 @@ def get_request(
     key_format_type: int = 0,
     key_wrap_type: int = 0,
     key_compression_type: int = 0,
-    key_wrapping_specification: Item | None = None,
+    key_wrapping_specification: Item | Structure | None = None,
 ) -> GetRequest:
     """The *Get* request of `client.get`, without sending it.
 
@@ -5978,7 +5979,7 @@ def mac_request(
     unique_identifier: str | Id,
     data: Bytes | DataSource | None,
     *,
-    cryptographic_parameters: Item | None = None,
+    cryptographic_parameters: Item | Structure | None = None,
     correlation_value: Bytes | None = None,
     init_indicator: bool | None = None,
     final_indicator: bool | None = None,
@@ -5998,7 +5999,7 @@ def mac_verify_request(
     data: Bytes | DataSource | None,
     mac_data: Bytes | None,
     *,
-    cryptographic_parameters: Item | None = None,
+    cryptographic_parameters: Item | Structure | None = None,
     correlation_value: Bytes | None = None,
     init_indicator: bool | None = None,
     final_indicator: bool | None = None,
@@ -6015,9 +6016,9 @@ def mac_verify_request(
 
 def modify_attribute_request(
     unique_identifier: str | Id,
-    new_attribute: Item | None,
+    new_attribute: Item | Attributes | Structure | None,
     *,
-    current_attribute: Item | None = None,
+    current_attribute: Item | Attributes | Structure | None = None,
 ) -> ModifyAttributeRequest:
     """The *Modify Attribute* request of `client.modify_attribute`, without sending it.
 
@@ -6071,7 +6072,7 @@ def re_key_key_pair_request(
 
 
 def register_request(
-    object: Item | None,
+    object: Item | Structure | None,
     *,
     object_type: int = 0,
     attributes: Attributes | None = None,
@@ -6096,7 +6097,7 @@ def register_request(
 
 def revoke_request(
     unique_identifier: str | Id,
-    revocation_reason: Item | None,
+    revocation_reason: Item | Structure | None,
     *,
     compromise_occurrence_date: int | None = None,
 ) -> RevokeRequest:
@@ -6112,7 +6113,7 @@ def revoke_request(
 
 def set_attribute_request(
     unique_identifier: str | Id,
-    new_attribute: Item | None,
+    new_attribute: Item | Attributes | Structure | None,
 ) -> SetAttributeRequest:
     """The *Set Attribute* request of `client.set_attribute`, without sending it.
 
@@ -6128,7 +6129,7 @@ def sign_request(
     unique_identifier: str | Id,
     data: Bytes | DataSource | None,
     *,
-    cryptographic_parameters: Item | None = None,
+    cryptographic_parameters: Item | Structure | None = None,
     digested_data: Bytes | None = None,
     correlation_value: Bytes | None = None,
     init_indicator: bool | None = None,
@@ -6149,7 +6150,7 @@ def signature_verify_request(
     data: Bytes | DataSource | None,
     signature_data: Bytes | None,
     *,
-    cryptographic_parameters: Item | None = None,
+    cryptographic_parameters: Item | Structure | None = None,
     digested_data: Bytes | None = None,
     correlation_value: Bytes | None = None,
     init_indicator: bool | None = None,

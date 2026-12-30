@@ -34,9 +34,9 @@ struct Name {
     spec::NameType name_type{};
 
     /// Sets `value` and returns `*this` for fluent chaining.
-    Name& with_value(std::string value) { value = std::move(value); return *this; }
+    Name& with_value(std::string v) { this->value = std::move(v); return *this; }
     /// Sets `name_type` and returns `*this` for fluent chaining.
-    Name& with_name_type(spec::NameType value) { name_type = std::move(value); return *this; }
+    Name& with_name_type(spec::NameType v) { this->name_type = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -59,9 +59,9 @@ struct RotateName {
     spec::RotateNameType name_type{};
 
     /// Sets `value` and returns `*this` for fluent chaining.
-    RotateName& with_value(std::string value) { value = std::move(value); return *this; }
+    RotateName& with_value(std::string v) { this->value = std::move(v); return *this; }
     /// Sets `name_type` and returns `*this` for fluent chaining.
-    RotateName& with_name_type(spec::RotateNameType value) { name_type = std::move(value); return *this; }
+    RotateName& with_name_type(spec::RotateNameType v) { this->name_type = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -82,9 +82,9 @@ struct AlternativeName {
     spec::AlternativeNameType name_type{};
 
     /// Sets `value` and returns `*this` for fluent chaining.
-    AlternativeName& with_value(std::string value) { value = std::move(value); return *this; }
+    AlternativeName& with_value(std::string v) { this->value = std::move(v); return *this; }
     /// Sets `name_type` and returns `*this` for fluent chaining.
-    AlternativeName& with_name_type(spec::AlternativeNameType value) { name_type = std::move(value); return *this; }
+    AlternativeName& with_name_type(spec::AlternativeNameType v) { this->name_type = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -106,9 +106,9 @@ struct ApplicationSpecificInformation {
     std::optional<std::string> data{};
 
     /// Sets `namespace_` and returns `*this` for fluent chaining.
-    ApplicationSpecificInformation& with_namespace_(std::string value) { namespace_ = std::move(value); return *this; }
+    ApplicationSpecificInformation& with_namespace_(std::string v) { this->namespace_ = std::move(v); return *this; }
     /// Sets `data` and returns `*this` for fluent chaining.
-    ApplicationSpecificInformation& with_data(std::optional<std::string> value) { data = std::move(value); return *this; }
+    ApplicationSpecificInformation& with_data(std::optional<std::string> v) { this->data = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -131,9 +131,9 @@ struct CryptographicDomainParameters {
     std::optional<spec::RecommendedCurve> recommended_curve{};
 
     /// Sets `qlength` and returns `*this` for fluent chaining.
-    CryptographicDomainParameters& with_qlength(std::optional<std::int32_t> value) { qlength = std::move(value); return *this; }
+    CryptographicDomainParameters& with_qlength(std::optional<std::int32_t> v) { this->qlength = std::move(v); return *this; }
     /// Sets `recommended_curve` and returns `*this` for fluent chaining.
-    CryptographicDomainParameters& with_recommended_curve(std::optional<spec::RecommendedCurve> value) { recommended_curve = std::move(value); return *this; }
+    CryptographicDomainParameters& with_recommended_curve(std::optional<spec::RecommendedCurve> v) { this->recommended_curve = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -158,11 +158,11 @@ struct Digest {
     std::optional<spec::KeyFormatType> key_format_type{};
 
     /// Sets `hashing_algorithm` and returns `*this` for fluent chaining.
-    Digest& with_hashing_algorithm(spec::HashingAlgorithm value) { hashing_algorithm = std::move(value); return *this; }
+    Digest& with_hashing_algorithm(spec::HashingAlgorithm v) { this->hashing_algorithm = std::move(v); return *this; }
     /// Sets `digest_value` and returns `*this` for fluent chaining.
-    Digest& with_digest_value(std::optional<std::vector<std::uint8_t>> value) { digest_value = std::move(value); return *this; }
+    Digest& with_digest_value(std::optional<std::vector<std::uint8_t>> v) { this->digest_value = std::move(v); return *this; }
     /// Sets `key_format_type` and returns `*this` for fluent chaining.
-    Digest& with_key_format_type(std::optional<spec::KeyFormatType> value) { key_format_type = std::move(value); return *this; }
+    Digest& with_key_format_type(std::optional<spec::KeyFormatType> v) { this->key_format_type = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -183,9 +183,9 @@ struct KeyValueLocation {
     spec::KeyValueLocationType location_type{};
 
     /// Sets `value` and returns `*this` for fluent chaining.
-    KeyValueLocation& with_value(std::string value) { value = std::move(value); return *this; }
+    KeyValueLocation& with_value(std::string v) { this->value = std::move(v); return *this; }
     /// Sets `location_type` and returns `*this` for fluent chaining.
-    KeyValueLocation& with_location_type(spec::KeyValueLocationType value) { location_type = std::move(value); return *this; }
+    KeyValueLocation& with_location_type(spec::KeyValueLocationType v) { this->location_type = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -208,9 +208,9 @@ struct Link {
     Id linked_object{};
 
     /// Sets `link_type` and returns `*this` for fluent chaining.
-    Link& with_link_type(spec::LinkType value) { link_type = std::move(value); return *this; }
+    Link& with_link_type(spec::LinkType v) { this->link_type = std::move(v); return *this; }
     /// Sets `linked_object` and returns `*this` for fluent chaining.
-    Link& with_linked_object(Id value) { linked_object = std::move(value); return *this; }
+    Link& with_linked_object(Id v) { this->linked_object = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -254,23 +254,23 @@ struct RngParameters {
     std::optional<spec::Tag> tag{};
 
     /// Sets `rng_algorithm` and returns `*this` for fluent chaining.
-    RngParameters& with_rng_algorithm(spec::RNGAlgorithm value) { rng_algorithm = std::move(value); return *this; }
+    RngParameters& with_rng_algorithm(spec::RNGAlgorithm v) { this->rng_algorithm = std::move(v); return *this; }
     /// Sets `cryptographic_algorithm` and returns `*this` for fluent chaining.
-    RngParameters& with_cryptographic_algorithm(std::optional<spec::CryptographicAlgorithm> value) { cryptographic_algorithm = std::move(value); return *this; }
+    RngParameters& with_cryptographic_algorithm(std::optional<spec::CryptographicAlgorithm> v) { this->cryptographic_algorithm = std::move(v); return *this; }
     /// Sets `cryptographic_length` and returns `*this` for fluent chaining.
-    RngParameters& with_cryptographic_length(std::optional<std::int32_t> value) { cryptographic_length = std::move(value); return *this; }
+    RngParameters& with_cryptographic_length(std::optional<std::int32_t> v) { this->cryptographic_length = std::move(v); return *this; }
     /// Sets `hashing_algorithm` and returns `*this` for fluent chaining.
-    RngParameters& with_hashing_algorithm(std::optional<spec::HashingAlgorithm> value) { hashing_algorithm = std::move(value); return *this; }
+    RngParameters& with_hashing_algorithm(std::optional<spec::HashingAlgorithm> v) { this->hashing_algorithm = std::move(v); return *this; }
     /// Sets `drbg_algorithm` and returns `*this` for fluent chaining.
-    RngParameters& with_drbg_algorithm(std::optional<spec::DRBGAlgorithm> value) { drbg_algorithm = std::move(value); return *this; }
+    RngParameters& with_drbg_algorithm(std::optional<spec::DRBGAlgorithm> v) { this->drbg_algorithm = std::move(v); return *this; }
     /// Sets `recommended_curve` and returns `*this` for fluent chaining.
-    RngParameters& with_recommended_curve(std::optional<spec::RecommendedCurve> value) { recommended_curve = std::move(value); return *this; }
+    RngParameters& with_recommended_curve(std::optional<spec::RecommendedCurve> v) { this->recommended_curve = std::move(v); return *this; }
     /// Sets `fips186_variation` and returns `*this` for fluent chaining.
-    RngParameters& with_fips186_variation(std::optional<spec::FIPS186Variation> value) { fips186_variation = std::move(value); return *this; }
+    RngParameters& with_fips186_variation(std::optional<spec::FIPS186Variation> v) { this->fips186_variation = std::move(v); return *this; }
     /// Sets `prediction_resistance` and returns `*this` for fluent chaining.
-    RngParameters& with_prediction_resistance(std::optional<bool> value) { prediction_resistance = std::move(value); return *this; }
+    RngParameters& with_prediction_resistance(std::optional<bool> v) { this->prediction_resistance = std::move(v); return *this; }
     /// Sets `tag` and returns `*this` for fluent chaining.
-    RngParameters& with_tag(std::optional<spec::Tag> value) { tag = std::move(value); return *this; }
+    RngParameters& with_tag(std::optional<spec::Tag> v) { this->tag = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -291,9 +291,9 @@ struct RevocationReason {
     std::optional<std::string> message{};
 
     /// Sets `code` and returns `*this` for fluent chaining.
-    RevocationReason& with_code(spec::RevocationReasonCode value) { code = std::move(value); return *this; }
+    RevocationReason& with_code(spec::RevocationReasonCode v) { this->code = std::move(v); return *this; }
     /// Sets `message` and returns `*this` for fluent chaining.
-    RevocationReason& with_message(std::optional<std::string> value) { message = std::move(value); return *this; }
+    RevocationReason& with_message(std::optional<std::string> v) { this->message = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -314,9 +314,9 @@ struct DeactivationReason {
     std::optional<std::string> message{};
 
     /// Sets `code` and returns `*this` for fluent chaining.
-    DeactivationReason& with_code(spec::DeactivationReasonCode value) { code = std::move(value); return *this; }
+    DeactivationReason& with_code(spec::DeactivationReasonCode v) { this->code = std::move(v); return *this; }
     /// Sets `message` and returns `*this` for fluent chaining.
-    DeactivationReason& with_message(std::optional<std::string> value) { message = std::move(value); return *this; }
+    DeactivationReason& with_message(std::optional<std::string> v) { this->message = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -344,11 +344,11 @@ struct UsageLimits {
     spec::UsageLimitsUnit unit{};
 
     /// Sets `total` and returns `*this` for fluent chaining.
-    UsageLimits& with_total(std::int64_t value) { total = std::move(value); return *this; }
+    UsageLimits& with_total(std::int64_t v) { this->total = std::move(v); return *this; }
     /// Sets `count` and returns `*this` for fluent chaining.
-    UsageLimits& with_count(std::optional<std::int64_t> value) { count = std::move(value); return *this; }
+    UsageLimits& with_count(std::optional<std::int64_t> v) { this->count = std::move(v); return *this; }
     /// Sets `unit` and returns `*this` for fluent chaining.
-    UsageLimits& with_unit(spec::UsageLimitsUnit value) { unit = std::move(value); return *this; }
+    UsageLimits& with_unit(spec::UsageLimitsUnit v) { this->unit = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -369,9 +369,9 @@ struct X509CertificateIdentifier {
     std::vector<std::uint8_t> certificate_serial_number{};
 
     /// Sets `issuer_distinguished_name` and returns `*this` for fluent chaining.
-    X509CertificateIdentifier& with_issuer_distinguished_name(std::vector<std::uint8_t> value) { issuer_distinguished_name = std::move(value); return *this; }
+    X509CertificateIdentifier& with_issuer_distinguished_name(std::vector<std::uint8_t> v) { this->issuer_distinguished_name = std::move(v); return *this; }
     /// Sets `certificate_serial_number` and returns `*this` for fluent chaining.
-    X509CertificateIdentifier& with_certificate_serial_number(std::vector<std::uint8_t> value) { certificate_serial_number = std::move(value); return *this; }
+    X509CertificateIdentifier& with_certificate_serial_number(std::vector<std::uint8_t> v) { this->certificate_serial_number = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -391,9 +391,9 @@ struct X509CertificateIssuer {
     std::vector<std::vector<std::uint8_t>> issuer_alternative_names{};
 
     /// Sets `issuer_distinguished_name` and returns `*this` for fluent chaining.
-    X509CertificateIssuer& with_issuer_distinguished_name(std::vector<std::uint8_t> value) { issuer_distinguished_name = std::move(value); return *this; }
+    X509CertificateIssuer& with_issuer_distinguished_name(std::vector<std::uint8_t> v) { this->issuer_distinguished_name = std::move(v); return *this; }
     /// Sets `issuer_alternative_names` and returns `*this` for fluent chaining.
-    X509CertificateIssuer& with_issuer_alternative_names(std::vector<std::vector<std::uint8_t>> value) { issuer_alternative_names = std::move(value); return *this; }
+    X509CertificateIssuer& with_issuer_alternative_names(std::vector<std::vector<std::uint8_t>> v) { this->issuer_alternative_names = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -413,9 +413,9 @@ struct X509CertificateSubject {
     std::vector<std::vector<std::uint8_t>> subject_alternative_names{};
 
     /// Sets `subject_distinguished_name` and returns `*this` for fluent chaining.
-    X509CertificateSubject& with_subject_distinguished_name(std::vector<std::uint8_t> value) { subject_distinguished_name = std::move(value); return *this; }
+    X509CertificateSubject& with_subject_distinguished_name(std::vector<std::uint8_t> v) { this->subject_distinguished_name = std::move(v); return *this; }
     /// Sets `subject_alternative_names` and returns `*this` for fluent chaining.
-    X509CertificateSubject& with_subject_alternative_names(std::vector<std::vector<std::uint8_t>> value) { subject_alternative_names = std::move(value); return *this; }
+    X509CertificateSubject& with_subject_alternative_names(std::vector<std::vector<std::uint8_t>> v) { this->subject_alternative_names = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -440,11 +440,11 @@ struct VendorAttribute {
     std::optional<Item> attribute_value{};
 
     /// Sets `vendor_identification` and returns `*this` for fluent chaining.
-    VendorAttribute& with_vendor_identification(std::string value) { vendor_identification = std::move(value); return *this; }
+    VendorAttribute& with_vendor_identification(std::string v) { this->vendor_identification = std::move(v); return *this; }
     /// Sets `attribute_name` and returns `*this` for fluent chaining.
-    VendorAttribute& with_attribute_name(std::string value) { attribute_name = std::move(value); return *this; }
+    VendorAttribute& with_attribute_name(std::string v) { this->attribute_name = std::move(v); return *this; }
     /// Sets `attribute_value` and returns `*this` for fluent chaining.
-    VendorAttribute& with_attribute_value(std::optional<Item> value) { attribute_value = std::move(value); return *this; }
+    VendorAttribute& with_attribute_value(std::optional<Item> v) { this->attribute_value = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -470,11 +470,11 @@ struct KeyInformation {
     std::optional<spec::Tag> tag{};
 
     /// Sets `unique_identifier` and returns `*this` for fluent chaining.
-    KeyInformation& with_unique_identifier(Id value) { unique_identifier = std::move(value); return *this; }
+    KeyInformation& with_unique_identifier(Id v) { this->unique_identifier = std::move(v); return *this; }
     /// Sets `cryptographic_parameters` and returns `*this` for fluent chaining.
-    KeyInformation& with_cryptographic_parameters(std::optional<CryptographicParameters> value) { cryptographic_parameters = std::move(value); return *this; }
+    KeyInformation& with_cryptographic_parameters(std::optional<CryptographicParameters> v) { this->cryptographic_parameters = std::move(v); return *this; }
     /// Sets `tag` and returns `*this` for fluent chaining.
-    KeyInformation& with_tag(std::optional<spec::Tag> value) { tag = std::move(value); return *this; }
+    KeyInformation& with_tag(std::optional<spec::Tag> v) { this->tag = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -508,17 +508,17 @@ struct KeyWrappingData {
     std::optional<spec::EncodingOption> encoding_option{};
 
     /// Sets `wrapping_method` and returns `*this` for fluent chaining.
-    KeyWrappingData& with_wrapping_method(spec::WrappingMethod value) { wrapping_method = std::move(value); return *this; }
+    KeyWrappingData& with_wrapping_method(spec::WrappingMethod v) { this->wrapping_method = std::move(v); return *this; }
     /// Sets `encryption_key_information` and returns `*this` for fluent chaining.
-    KeyWrappingData& with_encryption_key_information(std::optional<KeyInformation> value) { encryption_key_information = std::move(value); return *this; }
+    KeyWrappingData& with_encryption_key_information(std::optional<KeyInformation> v) { this->encryption_key_information = std::move(v); return *this; }
     /// Sets `mac_signature_key_information` and returns `*this` for fluent chaining.
-    KeyWrappingData& with_mac_signature_key_information(std::optional<KeyInformation> value) { mac_signature_key_information = std::move(value); return *this; }
+    KeyWrappingData& with_mac_signature_key_information(std::optional<KeyInformation> v) { this->mac_signature_key_information = std::move(v); return *this; }
     /// Sets `mac_signature` and returns `*this` for fluent chaining.
-    KeyWrappingData& with_mac_signature(std::optional<std::vector<std::uint8_t>> value) { mac_signature = std::move(value); return *this; }
+    KeyWrappingData& with_mac_signature(std::optional<std::vector<std::uint8_t>> v) { this->mac_signature = std::move(v); return *this; }
     /// Sets `iv_counter_nonce` and returns `*this` for fluent chaining.
-    KeyWrappingData& with_iv_counter_nonce(std::optional<std::vector<std::uint8_t>> value) { iv_counter_nonce = std::move(value); return *this; }
+    KeyWrappingData& with_iv_counter_nonce(std::optional<std::vector<std::uint8_t>> v) { this->iv_counter_nonce = std::move(v); return *this; }
     /// Sets `encoding_option` and returns `*this` for fluent chaining.
-    KeyWrappingData& with_encoding_option(std::optional<spec::EncodingOption> value) { encoding_option = std::move(value); return *this; }
+    KeyWrappingData& with_encoding_option(std::optional<spec::EncodingOption> v) { this->encoding_option = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -552,15 +552,15 @@ struct KeyWrappingSpecification {
     std::optional<spec::EncodingOption> encoding_option{};
 
     /// Sets `wrapping_method` and returns `*this` for fluent chaining.
-    KeyWrappingSpecification& with_wrapping_method(spec::WrappingMethod value) { wrapping_method = std::move(value); return *this; }
+    KeyWrappingSpecification& with_wrapping_method(spec::WrappingMethod v) { this->wrapping_method = std::move(v); return *this; }
     /// Sets `encryption_key_information` and returns `*this` for fluent chaining.
-    KeyWrappingSpecification& with_encryption_key_information(std::optional<KeyInformation> value) { encryption_key_information = std::move(value); return *this; }
+    KeyWrappingSpecification& with_encryption_key_information(std::optional<KeyInformation> v) { this->encryption_key_information = std::move(v); return *this; }
     /// Sets `mac_signature_key_information` and returns `*this` for fluent chaining.
-    KeyWrappingSpecification& with_mac_signature_key_information(std::optional<KeyInformation> value) { mac_signature_key_information = std::move(value); return *this; }
+    KeyWrappingSpecification& with_mac_signature_key_information(std::optional<KeyInformation> v) { this->mac_signature_key_information = std::move(v); return *this; }
     /// Sets `attribute_names` and returns `*this` for fluent chaining.
-    KeyWrappingSpecification& with_attribute_names(std::vector<std::string> value) { attribute_names = std::move(value); return *this; }
+    KeyWrappingSpecification& with_attribute_names(std::vector<std::string> v) { this->attribute_names = std::move(v); return *this; }
     /// Sets `encoding_option` and returns `*this` for fluent chaining.
-    KeyWrappingSpecification& with_encoding_option(std::optional<spec::EncodingOption> value) { encoding_option = std::move(value); return *this; }
+    KeyWrappingSpecification& with_encoding_option(std::optional<spec::EncodingOption> v) { this->encoding_option = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -578,7 +578,7 @@ struct TransparentSymmetricKey {
     Secret key{};
 
     /// Sets `key` and returns `*this` for fluent chaining.
-    TransparentSymmetricKey& with_key(Secret value) { key = std::move(value); return *this; }
+    TransparentSymmetricKey& with_key(Secret v) { this->key = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -603,13 +603,13 @@ struct TransparentDsaPrivateKey {
     Secret x{};
 
     /// Sets `p` and returns `*this` for fluent chaining.
-    TransparentDsaPrivateKey& with_p(std::vector<std::uint8_t> value) { p = std::move(value); return *this; }
+    TransparentDsaPrivateKey& with_p(std::vector<std::uint8_t> v) { this->p = std::move(v); return *this; }
     /// Sets `q` and returns `*this` for fluent chaining.
-    TransparentDsaPrivateKey& with_q(std::vector<std::uint8_t> value) { q = std::move(value); return *this; }
+    TransparentDsaPrivateKey& with_q(std::vector<std::uint8_t> v) { this->q = std::move(v); return *this; }
     /// Sets `g` and returns `*this` for fluent chaining.
-    TransparentDsaPrivateKey& with_g(std::vector<std::uint8_t> value) { g = std::move(value); return *this; }
+    TransparentDsaPrivateKey& with_g(std::vector<std::uint8_t> v) { this->g = std::move(v); return *this; }
     /// Sets `x` and returns `*this` for fluent chaining.
-    TransparentDsaPrivateKey& with_x(Secret value) { x = std::move(value); return *this; }
+    TransparentDsaPrivateKey& with_x(Secret v) { this->x = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -634,13 +634,13 @@ struct TransparentDsaPublicKey {
     std::vector<std::uint8_t> y{};
 
     /// Sets `p` and returns `*this` for fluent chaining.
-    TransparentDsaPublicKey& with_p(std::vector<std::uint8_t> value) { p = std::move(value); return *this; }
+    TransparentDsaPublicKey& with_p(std::vector<std::uint8_t> v) { this->p = std::move(v); return *this; }
     /// Sets `q` and returns `*this` for fluent chaining.
-    TransparentDsaPublicKey& with_q(std::vector<std::uint8_t> value) { q = std::move(value); return *this; }
+    TransparentDsaPublicKey& with_q(std::vector<std::uint8_t> v) { this->q = std::move(v); return *this; }
     /// Sets `g` and returns `*this` for fluent chaining.
-    TransparentDsaPublicKey& with_g(std::vector<std::uint8_t> value) { g = std::move(value); return *this; }
+    TransparentDsaPublicKey& with_g(std::vector<std::uint8_t> v) { this->g = std::move(v); return *this; }
     /// Sets `y` and returns `*this` for fluent chaining.
-    TransparentDsaPublicKey& with_y(std::vector<std::uint8_t> value) { y = std::move(value); return *this; }
+    TransparentDsaPublicKey& with_y(std::vector<std::uint8_t> v) { this->y = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -680,21 +680,21 @@ struct TransparentRsaPrivateKey {
     std::optional<Secret> crt_coefficient{};
 
     /// Sets `modulus` and returns `*this` for fluent chaining.
-    TransparentRsaPrivateKey& with_modulus(std::vector<std::uint8_t> value) { modulus = std::move(value); return *this; }
+    TransparentRsaPrivateKey& with_modulus(std::vector<std::uint8_t> v) { this->modulus = std::move(v); return *this; }
     /// Sets `private_exponent` and returns `*this` for fluent chaining.
-    TransparentRsaPrivateKey& with_private_exponent(std::optional<Secret> value) { private_exponent = std::move(value); return *this; }
+    TransparentRsaPrivateKey& with_private_exponent(std::optional<Secret> v) { this->private_exponent = std::move(v); return *this; }
     /// Sets `public_exponent` and returns `*this` for fluent chaining.
-    TransparentRsaPrivateKey& with_public_exponent(std::optional<std::vector<std::uint8_t>> value) { public_exponent = std::move(value); return *this; }
+    TransparentRsaPrivateKey& with_public_exponent(std::optional<std::vector<std::uint8_t>> v) { this->public_exponent = std::move(v); return *this; }
     /// Sets `p` and returns `*this` for fluent chaining.
-    TransparentRsaPrivateKey& with_p(std::optional<Secret> value) { p = std::move(value); return *this; }
+    TransparentRsaPrivateKey& with_p(std::optional<Secret> v) { this->p = std::move(v); return *this; }
     /// Sets `q` and returns `*this` for fluent chaining.
-    TransparentRsaPrivateKey& with_q(std::optional<Secret> value) { q = std::move(value); return *this; }
+    TransparentRsaPrivateKey& with_q(std::optional<Secret> v) { this->q = std::move(v); return *this; }
     /// Sets `prime_exponent_p` and returns `*this` for fluent chaining.
-    TransparentRsaPrivateKey& with_prime_exponent_p(std::optional<Secret> value) { prime_exponent_p = std::move(value); return *this; }
+    TransparentRsaPrivateKey& with_prime_exponent_p(std::optional<Secret> v) { this->prime_exponent_p = std::move(v); return *this; }
     /// Sets `prime_exponent_q` and returns `*this` for fluent chaining.
-    TransparentRsaPrivateKey& with_prime_exponent_q(std::optional<Secret> value) { prime_exponent_q = std::move(value); return *this; }
+    TransparentRsaPrivateKey& with_prime_exponent_q(std::optional<Secret> v) { this->prime_exponent_q = std::move(v); return *this; }
     /// Sets `crt_coefficient` and returns `*this` for fluent chaining.
-    TransparentRsaPrivateKey& with_crt_coefficient(std::optional<Secret> value) { crt_coefficient = std::move(value); return *this; }
+    TransparentRsaPrivateKey& with_crt_coefficient(std::optional<Secret> v) { this->crt_coefficient = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -715,9 +715,9 @@ struct TransparentRsaPublicKey {
     std::vector<std::uint8_t> public_exponent{};
 
     /// Sets `modulus` and returns `*this` for fluent chaining.
-    TransparentRsaPublicKey& with_modulus(std::vector<std::uint8_t> value) { modulus = std::move(value); return *this; }
+    TransparentRsaPublicKey& with_modulus(std::vector<std::uint8_t> v) { this->modulus = std::move(v); return *this; }
     /// Sets `public_exponent` and returns `*this` for fluent chaining.
-    TransparentRsaPublicKey& with_public_exponent(std::vector<std::uint8_t> value) { public_exponent = std::move(value); return *this; }
+    TransparentRsaPublicKey& with_public_exponent(std::vector<std::uint8_t> v) { this->public_exponent = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -746,15 +746,15 @@ struct TransparentDhPrivateKey {
     Secret x{};
 
     /// Sets `p` and returns `*this` for fluent chaining.
-    TransparentDhPrivateKey& with_p(std::vector<std::uint8_t> value) { p = std::move(value); return *this; }
+    TransparentDhPrivateKey& with_p(std::vector<std::uint8_t> v) { this->p = std::move(v); return *this; }
     /// Sets `q` and returns `*this` for fluent chaining.
-    TransparentDhPrivateKey& with_q(std::optional<std::vector<std::uint8_t>> value) { q = std::move(value); return *this; }
+    TransparentDhPrivateKey& with_q(std::optional<std::vector<std::uint8_t>> v) { this->q = std::move(v); return *this; }
     /// Sets `g` and returns `*this` for fluent chaining.
-    TransparentDhPrivateKey& with_g(std::vector<std::uint8_t> value) { g = std::move(value); return *this; }
+    TransparentDhPrivateKey& with_g(std::vector<std::uint8_t> v) { this->g = std::move(v); return *this; }
     /// Sets `j` and returns `*this` for fluent chaining.
-    TransparentDhPrivateKey& with_j(std::optional<std::vector<std::uint8_t>> value) { j = std::move(value); return *this; }
+    TransparentDhPrivateKey& with_j(std::optional<std::vector<std::uint8_t>> v) { this->j = std::move(v); return *this; }
     /// Sets `x` and returns `*this` for fluent chaining.
-    TransparentDhPrivateKey& with_x(Secret value) { x = std::move(value); return *this; }
+    TransparentDhPrivateKey& with_x(Secret v) { this->x = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -783,15 +783,15 @@ struct TransparentDhPublicKey {
     std::vector<std::uint8_t> y{};
 
     /// Sets `p` and returns `*this` for fluent chaining.
-    TransparentDhPublicKey& with_p(std::vector<std::uint8_t> value) { p = std::move(value); return *this; }
+    TransparentDhPublicKey& with_p(std::vector<std::uint8_t> v) { this->p = std::move(v); return *this; }
     /// Sets `q` and returns `*this` for fluent chaining.
-    TransparentDhPublicKey& with_q(std::optional<std::vector<std::uint8_t>> value) { q = std::move(value); return *this; }
+    TransparentDhPublicKey& with_q(std::optional<std::vector<std::uint8_t>> v) { this->q = std::move(v); return *this; }
     /// Sets `g` and returns `*this` for fluent chaining.
-    TransparentDhPublicKey& with_g(std::vector<std::uint8_t> value) { g = std::move(value); return *this; }
+    TransparentDhPublicKey& with_g(std::vector<std::uint8_t> v) { this->g = std::move(v); return *this; }
     /// Sets `j` and returns `*this` for fluent chaining.
-    TransparentDhPublicKey& with_j(std::optional<std::vector<std::uint8_t>> value) { j = std::move(value); return *this; }
+    TransparentDhPublicKey& with_j(std::optional<std::vector<std::uint8_t>> v) { this->j = std::move(v); return *this; }
     /// Sets `y` and returns `*this` for fluent chaining.
-    TransparentDhPublicKey& with_y(std::vector<std::uint8_t> value) { y = std::move(value); return *this; }
+    TransparentDhPublicKey& with_y(std::vector<std::uint8_t> v) { this->y = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -811,9 +811,9 @@ struct TransparentEcPrivateKey {
     Secret d{};
 
     /// Sets `recommended_curve` and returns `*this` for fluent chaining.
-    TransparentEcPrivateKey& with_recommended_curve(spec::RecommendedCurve value) { recommended_curve = std::move(value); return *this; }
+    TransparentEcPrivateKey& with_recommended_curve(spec::RecommendedCurve v) { this->recommended_curve = std::move(v); return *this; }
     /// Sets `d` and returns `*this` for fluent chaining.
-    TransparentEcPrivateKey& with_d(Secret value) { d = std::move(value); return *this; }
+    TransparentEcPrivateKey& with_d(Secret v) { this->d = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -833,9 +833,9 @@ struct TransparentEcPublicKey {
     std::vector<std::uint8_t> q_string{};
 
     /// Sets `recommended_curve` and returns `*this` for fluent chaining.
-    TransparentEcPublicKey& with_recommended_curve(spec::RecommendedCurve value) { recommended_curve = std::move(value); return *this; }
+    TransparentEcPublicKey& with_recommended_curve(spec::RecommendedCurve v) { this->recommended_curve = std::move(v); return *this; }
     /// Sets `q_string` and returns `*this` for fluent chaining.
-    TransparentEcPublicKey& with_q_string(std::vector<std::uint8_t> value) { q_string = std::move(value); return *this; }
+    TransparentEcPublicKey& with_q_string(std::vector<std::uint8_t> v) { this->q_string = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -858,9 +858,9 @@ struct SeedPrivateKey {
     std::optional<Secret> key{};
 
     /// Sets `seed` and returns `*this` for fluent chaining.
-    SeedPrivateKey& with_seed(std::optional<Secret> value) { seed = std::move(value); return *this; }
+    SeedPrivateKey& with_seed(std::optional<Secret> v) { this->seed = std::move(v); return *this; }
     /// Sets `key` and returns `*this` for fluent chaining.
-    SeedPrivateKey& with_key(std::optional<Secret> value) { key = std::move(value); return *this; }
+    SeedPrivateKey& with_key(std::optional<Secret> v) { this->key = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -908,23 +908,23 @@ struct KeyBlock {
     std::optional<KeyWrappingData> key_wrapping_data{};
 
     /// Sets `key_format_type` and returns `*this` for fluent chaining.
-    KeyBlock& with_key_format_type(spec::KeyFormatType value) { key_format_type = std::move(value); return *this; }
+    KeyBlock& with_key_format_type(spec::KeyFormatType v) { this->key_format_type = std::move(v); return *this; }
     /// Sets `key_compression_type` and returns `*this` for fluent chaining.
-    KeyBlock& with_key_compression_type(std::optional<spec::KeyCompressionType> value) { key_compression_type = std::move(value); return *this; }
+    KeyBlock& with_key_compression_type(std::optional<spec::KeyCompressionType> v) { this->key_compression_type = std::move(v); return *this; }
     /// Sets `key_material` and returns `*this` for fluent chaining.
-    KeyBlock& with_key_material(std::optional<Secret> value) { key_material = std::move(value); return *this; }
+    KeyBlock& with_key_material(std::optional<Secret> v) { this->key_material = std::move(v); return *this; }
     /// Sets `key_material_structure` and returns `*this` for fluent chaining.
-    KeyBlock& with_key_material_structure(std::optional<Item> value) { key_material_structure = std::move(value); return *this; }
+    KeyBlock& with_key_material_structure(std::optional<Item> v) { this->key_material_structure = std::move(v); return *this; }
     /// Sets `attributes` and returns `*this` for fluent chaining.
-    KeyBlock& with_attributes(Attributes value) { attributes = std::move(value); return *this; }
+    KeyBlock& with_attributes(Attributes v) { this->attributes = std::move(v); return *this; }
     /// Sets `wrapped_key_value` and returns `*this` for fluent chaining.
-    KeyBlock& with_wrapped_key_value(std::optional<Secret> value) { wrapped_key_value = std::move(value); return *this; }
+    KeyBlock& with_wrapped_key_value(std::optional<Secret> v) { this->wrapped_key_value = std::move(v); return *this; }
     /// Sets `cryptographic_algorithm` and returns `*this` for fluent chaining.
-    KeyBlock& with_cryptographic_algorithm(std::optional<spec::CryptographicAlgorithm> value) { cryptographic_algorithm = std::move(value); return *this; }
+    KeyBlock& with_cryptographic_algorithm(std::optional<spec::CryptographicAlgorithm> v) { this->cryptographic_algorithm = std::move(v); return *this; }
     /// Sets `cryptographic_length` and returns `*this` for fluent chaining.
-    KeyBlock& with_cryptographic_length(std::optional<std::int32_t> value) { cryptographic_length = std::move(value); return *this; }
+    KeyBlock& with_cryptographic_length(std::optional<std::int32_t> v) { this->cryptographic_length = std::move(v); return *this; }
     /// Sets `key_wrapping_data` and returns `*this` for fluent chaining.
-    KeyBlock& with_key_wrapping_data(std::optional<KeyWrappingData> value) { key_wrapping_data = std::move(value); return *this; }
+    KeyBlock& with_key_wrapping_data(std::optional<KeyWrappingData> v) { this->key_wrapping_data = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -945,9 +945,9 @@ struct Certificate {
     std::vector<std::uint8_t> certificate_value{};
 
     /// Sets `certificate_type` and returns `*this` for fluent chaining.
-    Certificate& with_certificate_type(spec::CertificateType value) { certificate_type = std::move(value); return *this; }
+    Certificate& with_certificate_type(spec::CertificateType v) { this->certificate_type = std::move(v); return *this; }
     /// Sets `certificate_value` and returns `*this` for fluent chaining.
-    Certificate& with_certificate_value(std::vector<std::uint8_t> value) { certificate_value = std::move(value); return *this; }
+    Certificate& with_certificate_value(std::vector<std::uint8_t> v) { this->certificate_value = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -967,9 +967,9 @@ struct CertificateRequest {
     std::vector<std::uint8_t> certificate_request_value{};
 
     /// Sets `certificate_request_type` and returns `*this` for fluent chaining.
-    CertificateRequest& with_certificate_request_type(spec::CertificateRequestType value) { certificate_request_type = std::move(value); return *this; }
+    CertificateRequest& with_certificate_request_type(spec::CertificateRequestType v) { this->certificate_request_type = std::move(v); return *this; }
     /// Sets `certificate_request_value` and returns `*this` for fluent chaining.
-    CertificateRequest& with_certificate_request_value(std::vector<std::uint8_t> value) { certificate_request_value = std::move(value); return *this; }
+    CertificateRequest& with_certificate_request_value(std::vector<std::uint8_t> v) { this->certificate_request_value = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -990,9 +990,9 @@ struct OpaqueObject {
     Secret opaque_data_value{};
 
     /// Sets `opaque_data_type` and returns `*this` for fluent chaining.
-    OpaqueObject& with_opaque_data_type(std::uint32_t value) { opaque_data_type = std::move(value); return *this; }
+    OpaqueObject& with_opaque_data_type(std::uint32_t v) { this->opaque_data_type = std::move(v); return *this; }
     /// Sets `opaque_data_value` and returns `*this` for fluent chaining.
-    OpaqueObject& with_opaque_data_value(Secret value) { opaque_data_value = std::move(value); return *this; }
+    OpaqueObject& with_opaque_data_value(Secret v) { this->opaque_data_value = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1012,9 +1012,9 @@ struct PgpKey {
     KeyBlock key_block{};
 
     /// Sets `pgp_key_version` and returns `*this` for fluent chaining.
-    PgpKey& with_pgp_key_version(std::int32_t value) { pgp_key_version = std::move(value); return *this; }
+    PgpKey& with_pgp_key_version(std::int32_t v) { this->pgp_key_version = std::move(v); return *this; }
     /// Sets `key_block` and returns `*this` for fluent chaining.
-    PgpKey& with_key_block(KeyBlock value) { key_block = std::move(value); return *this; }
+    PgpKey& with_key_block(KeyBlock v) { this->key_block = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1032,7 +1032,7 @@ struct PrivateKey {
     KeyBlock key_block{};
 
     /// Sets `key_block` and returns `*this` for fluent chaining.
-    PrivateKey& with_key_block(KeyBlock value) { key_block = std::move(value); return *this; }
+    PrivateKey& with_key_block(KeyBlock v) { this->key_block = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1050,7 +1050,7 @@ struct PublicKey {
     KeyBlock key_block{};
 
     /// Sets `key_block` and returns `*this` for fluent chaining.
-    PublicKey& with_key_block(KeyBlock value) { key_block = std::move(value); return *this; }
+    PublicKey& with_key_block(KeyBlock v) { this->key_block = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1070,9 +1070,9 @@ struct SecretData {
     KeyBlock key_block{};
 
     /// Sets `secret_data_type` and returns `*this` for fluent chaining.
-    SecretData& with_secret_data_type(spec::SecretDataType value) { secret_data_type = std::move(value); return *this; }
+    SecretData& with_secret_data_type(spec::SecretDataType v) { this->secret_data_type = std::move(v); return *this; }
     /// Sets `key_block` and returns `*this` for fluent chaining.
-    SecretData& with_key_block(KeyBlock value) { key_block = std::move(value); return *this; }
+    SecretData& with_key_block(KeyBlock v) { this->key_block = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1101,17 +1101,17 @@ struct SplitKey {
     KeyBlock key_block{};
 
     /// Sets `split_key_parts` and returns `*this` for fluent chaining.
-    SplitKey& with_split_key_parts(std::int32_t value) { split_key_parts = std::move(value); return *this; }
+    SplitKey& with_split_key_parts(std::int32_t v) { this->split_key_parts = std::move(v); return *this; }
     /// Sets `key_part_identifier` and returns `*this` for fluent chaining.
-    SplitKey& with_key_part_identifier(std::int32_t value) { key_part_identifier = std::move(value); return *this; }
+    SplitKey& with_key_part_identifier(std::int32_t v) { this->key_part_identifier = std::move(v); return *this; }
     /// Sets `split_key_threshold` and returns `*this` for fluent chaining.
-    SplitKey& with_split_key_threshold(std::int32_t value) { split_key_threshold = std::move(value); return *this; }
+    SplitKey& with_split_key_threshold(std::int32_t v) { this->split_key_threshold = std::move(v); return *this; }
     /// Sets `split_key_method` and returns `*this` for fluent chaining.
-    SplitKey& with_split_key_method(spec::SplitKeyMethod value) { split_key_method = std::move(value); return *this; }
+    SplitKey& with_split_key_method(spec::SplitKeyMethod v) { this->split_key_method = std::move(v); return *this; }
     /// Sets `prime_field_size` and returns `*this` for fluent chaining.
-    SplitKey& with_prime_field_size(std::optional<std::vector<std::uint8_t>> value) { prime_field_size = std::move(value); return *this; }
+    SplitKey& with_prime_field_size(std::optional<std::vector<std::uint8_t>> v) { this->prime_field_size = std::move(v); return *this; }
     /// Sets `key_block` and returns `*this` for fluent chaining.
-    SplitKey& with_key_block(KeyBlock value) { key_block = std::move(value); return *this; }
+    SplitKey& with_key_block(KeyBlock v) { this->key_block = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1129,7 +1129,7 @@ struct SymmetricKey {
     KeyBlock key_block{};
 
     /// Sets `key_block` and returns `*this` for fluent chaining.
-    SymmetricKey& with_key_block(KeyBlock value) { key_block = std::move(value); return *this; }
+    SymmetricKey& with_key_block(KeyBlock v) { this->key_block = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1161,15 +1161,15 @@ struct PasswordCredential {
     std::optional<std::int32_t> iteration_count{};
 
     /// Sets `password` and returns `*this` for fluent chaining.
-    PasswordCredential& with_password(std::optional<Secret> value) { password = std::move(value); return *this; }
+    PasswordCredential& with_password(std::optional<Secret> v) { this->password = std::move(v); return *this; }
     /// Sets `password_salt` and returns `*this` for fluent chaining.
-    PasswordCredential& with_password_salt(std::optional<std::vector<std::uint8_t>> value) { password_salt = std::move(value); return *this; }
+    PasswordCredential& with_password_salt(std::optional<std::vector<std::uint8_t>> v) { this->password_salt = std::move(v); return *this; }
     /// Sets `password_salt_algorithm` and returns `*this` for fluent chaining.
-    PasswordCredential& with_password_salt_algorithm(std::optional<spec::CryptographicAlgorithm> value) { password_salt_algorithm = std::move(value); return *this; }
+    PasswordCredential& with_password_salt_algorithm(std::optional<spec::CryptographicAlgorithm> v) { this->password_salt_algorithm = std::move(v); return *this; }
     /// Sets `salted_password` and returns `*this` for fluent chaining.
-    PasswordCredential& with_salted_password(std::optional<Secret> value) { salted_password = std::move(value); return *this; }
+    PasswordCredential& with_salted_password(std::optional<Secret> v) { this->salted_password = std::move(v); return *this; }
     /// Sets `iteration_count` and returns `*this` for fluent chaining.
-    PasswordCredential& with_iteration_count(std::optional<std::int32_t> value) { iteration_count = std::move(value); return *this; }
+    PasswordCredential& with_iteration_count(std::optional<std::int32_t> v) { this->iteration_count = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1200,15 +1200,15 @@ struct DeviceCredential {
     std::optional<std::string> media_identifier{};
 
     /// Sets `device_serial_number` and returns `*this` for fluent chaining.
-    DeviceCredential& with_device_serial_number(std::optional<std::string> value) { device_serial_number = std::move(value); return *this; }
+    DeviceCredential& with_device_serial_number(std::optional<std::string> v) { this->device_serial_number = std::move(v); return *this; }
     /// Sets `device_identifier` and returns `*this` for fluent chaining.
-    DeviceCredential& with_device_identifier(std::optional<std::string> value) { device_identifier = std::move(value); return *this; }
+    DeviceCredential& with_device_identifier(std::optional<std::string> v) { this->device_identifier = std::move(v); return *this; }
     /// Sets `network_identifier` and returns `*this` for fluent chaining.
-    DeviceCredential& with_network_identifier(std::optional<std::string> value) { network_identifier = std::move(value); return *this; }
+    DeviceCredential& with_network_identifier(std::optional<std::string> v) { this->network_identifier = std::move(v); return *this; }
     /// Sets `machine_identifier` and returns `*this` for fluent chaining.
-    DeviceCredential& with_machine_identifier(std::optional<std::string> value) { machine_identifier = std::move(value); return *this; }
+    DeviceCredential& with_machine_identifier(std::optional<std::string> v) { this->machine_identifier = std::move(v); return *this; }
     /// Sets `media_identifier` and returns `*this` for fluent chaining.
-    DeviceCredential& with_media_identifier(std::optional<std::string> value) { media_identifier = std::move(value); return *this; }
+    DeviceCredential& with_media_identifier(std::optional<std::string> v) { this->media_identifier = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1242,17 +1242,17 @@ struct OtpCredential {
     std::optional<std::int32_t> otp_digits{};
 
     /// Sets `otp_algorithm` and returns `*this` for fluent chaining.
-    OtpCredential& with_otp_algorithm(spec::OTPAlgorithm value) { otp_algorithm = std::move(value); return *this; }
+    OtpCredential& with_otp_algorithm(spec::OTPAlgorithm v) { this->otp_algorithm = std::move(v); return *this; }
     /// Sets `otp_digest` and returns `*this` for fluent chaining.
-    OtpCredential& with_otp_digest(std::optional<spec::CryptographicAlgorithm> value) { otp_digest = std::move(value); return *this; }
+    OtpCredential& with_otp_digest(std::optional<spec::CryptographicAlgorithm> v) { this->otp_digest = std::move(v); return *this; }
     /// Sets `otp_serial` and returns `*this` for fluent chaining.
-    OtpCredential& with_otp_serial(std::optional<std::string> value) { otp_serial = std::move(value); return *this; }
+    OtpCredential& with_otp_serial(std::optional<std::string> v) { this->otp_serial = std::move(v); return *this; }
     /// Sets `otp_seed` and returns `*this` for fluent chaining.
-    OtpCredential& with_otp_seed(std::optional<Secret> value) { otp_seed = std::move(value); return *this; }
+    OtpCredential& with_otp_seed(std::optional<Secret> v) { this->otp_seed = std::move(v); return *this; }
     /// Sets `otp_interval` and returns `*this` for fluent chaining.
-    OtpCredential& with_otp_interval(std::optional<std::uint32_t> value) { otp_interval = std::move(value); return *this; }
+    OtpCredential& with_otp_interval(std::optional<std::uint32_t> v) { this->otp_interval = std::move(v); return *this; }
     /// Sets `otp_digits` and returns `*this` for fluent chaining.
-    OtpCredential& with_otp_digits(std::optional<std::int32_t> value) { otp_digits = std::move(value); return *this; }
+    OtpCredential& with_otp_digits(std::optional<std::int32_t> v) { this->otp_digits = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1276,11 +1276,11 @@ struct HashedPasswordCredential {
     Secret hashed_password_username{};
 
     /// Sets `hashing_algorithm` and returns `*this` for fluent chaining.
-    HashedPasswordCredential& with_hashing_algorithm(std::optional<spec::HashingAlgorithm> value) { hashing_algorithm = std::move(value); return *this; }
+    HashedPasswordCredential& with_hashing_algorithm(std::optional<spec::HashingAlgorithm> v) { this->hashing_algorithm = std::move(v); return *this; }
     /// Sets `hashed_username_password` and returns `*this` for fluent chaining.
-    HashedPasswordCredential& with_hashed_username_password(Secret value) { hashed_username_password = std::move(value); return *this; }
+    HashedPasswordCredential& with_hashed_username_password(Secret v) { this->hashed_username_password = std::move(v); return *this; }
     /// Sets `hashed_password_username` and returns `*this` for fluent chaining.
-    HashedPasswordCredential& with_hashed_password_username(Secret value) { hashed_password_username = std::move(value); return *this; }
+    HashedPasswordCredential& with_hashed_password_username(Secret v) { this->hashed_password_username = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1301,9 +1301,9 @@ struct Nonce {
     std::vector<std::uint8_t> value{};
 
     /// Sets `id` and returns `*this` for fluent chaining.
-    Nonce& with_id(std::vector<std::uint8_t> value) { id = std::move(value); return *this; }
+    Nonce& with_id(std::vector<std::uint8_t> v) { this->id = std::move(v); return *this; }
     /// Sets `value` and returns `*this` for fluent chaining.
-    Nonce& with_value(std::vector<std::uint8_t> value) { value = std::move(value); return *this; }
+    Nonce& with_value(std::vector<std::uint8_t> v) { this->value = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1323,9 +1323,9 @@ struct Ticket {
     Secret ticket_value{};
 
     /// Sets `ticket_type` and returns `*this` for fluent chaining.
-    Ticket& with_ticket_type(spec::TicketType value) { ticket_type = std::move(value); return *this; }
+    Ticket& with_ticket_type(spec::TicketType v) { this->ticket_type = std::move(v); return *this; }
     /// Sets `ticket_value` and returns `*this` for fluent chaining.
-    Ticket& with_ticket_value(Secret value) { ticket_value = std::move(value); return *this; }
+    Ticket& with_ticket_value(Secret v) { this->ticket_value = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1346,9 +1346,9 @@ struct CredentialUsernameAndPassword {
     std::optional<Secret> password{};
 
     /// Sets `username` and returns `*this` for fluent chaining.
-    CredentialUsernameAndPassword& with_username(std::string value) { username = std::move(value); return *this; }
+    CredentialUsernameAndPassword& with_username(std::string v) { this->username = std::move(v); return *this; }
     /// Sets `password` and returns `*this` for fluent chaining.
-    CredentialUsernameAndPassword& with_password(std::optional<Secret> value) { password = std::move(value); return *this; }
+    CredentialUsernameAndPassword& with_password(std::optional<Secret> v) { this->password = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1383,17 +1383,17 @@ struct CredentialDevice {
     std::optional<std::string> media_identifier{};
 
     /// Sets `device_serial_number` and returns `*this` for fluent chaining.
-    CredentialDevice& with_device_serial_number(std::optional<std::string> value) { device_serial_number = std::move(value); return *this; }
+    CredentialDevice& with_device_serial_number(std::optional<std::string> v) { this->device_serial_number = std::move(v); return *this; }
     /// Sets `password` and returns `*this` for fluent chaining.
-    CredentialDevice& with_password(std::optional<Secret> value) { password = std::move(value); return *this; }
+    CredentialDevice& with_password(std::optional<Secret> v) { this->password = std::move(v); return *this; }
     /// Sets `device_identifier` and returns `*this` for fluent chaining.
-    CredentialDevice& with_device_identifier(std::optional<std::string> value) { device_identifier = std::move(value); return *this; }
+    CredentialDevice& with_device_identifier(std::optional<std::string> v) { this->device_identifier = std::move(v); return *this; }
     /// Sets `network_identifier` and returns `*this` for fluent chaining.
-    CredentialDevice& with_network_identifier(std::optional<std::string> value) { network_identifier = std::move(value); return *this; }
+    CredentialDevice& with_network_identifier(std::optional<std::string> v) { this->network_identifier = std::move(v); return *this; }
     /// Sets `machine_identifier` and returns `*this` for fluent chaining.
-    CredentialDevice& with_machine_identifier(std::optional<std::string> value) { machine_identifier = std::move(value); return *this; }
+    CredentialDevice& with_machine_identifier(std::optional<std::string> v) { this->machine_identifier = std::move(v); return *this; }
     /// Sets `media_identifier` and returns `*this` for fluent chaining.
-    CredentialDevice& with_media_identifier(std::optional<std::string> value) { media_identifier = std::move(value); return *this; }
+    CredentialDevice& with_media_identifier(std::optional<std::string> v) { this->media_identifier = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1420,13 +1420,13 @@ struct CredentialAttestation {
     std::optional<std::vector<std::uint8_t>> attestation_assertion{};
 
     /// Sets `nonce` and returns `*this` for fluent chaining.
-    CredentialAttestation& with_nonce(Nonce value) { nonce = std::move(value); return *this; }
+    CredentialAttestation& with_nonce(Nonce v) { this->nonce = std::move(v); return *this; }
     /// Sets `attestation_type` and returns `*this` for fluent chaining.
-    CredentialAttestation& with_attestation_type(spec::AttestationType value) { attestation_type = std::move(value); return *this; }
+    CredentialAttestation& with_attestation_type(spec::AttestationType v) { this->attestation_type = std::move(v); return *this; }
     /// Sets `attestation_measurement` and returns `*this` for fluent chaining.
-    CredentialAttestation& with_attestation_measurement(std::optional<std::vector<std::uint8_t>> value) { attestation_measurement = std::move(value); return *this; }
+    CredentialAttestation& with_attestation_measurement(std::optional<std::vector<std::uint8_t>> v) { this->attestation_measurement = std::move(v); return *this; }
     /// Sets `attestation_assertion` and returns `*this` for fluent chaining.
-    CredentialAttestation& with_attestation_assertion(std::optional<std::vector<std::uint8_t>> value) { attestation_assertion = std::move(value); return *this; }
+    CredentialAttestation& with_attestation_assertion(std::optional<std::vector<std::uint8_t>> v) { this->attestation_assertion = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1449,11 +1449,11 @@ struct CredentialOneTimePassword {
     Secret one_time_password{};
 
     /// Sets `username` and returns `*this` for fluent chaining.
-    CredentialOneTimePassword& with_username(std::string value) { username = std::move(value); return *this; }
+    CredentialOneTimePassword& with_username(std::string v) { this->username = std::move(v); return *this; }
     /// Sets `password` and returns `*this` for fluent chaining.
-    CredentialOneTimePassword& with_password(std::optional<Secret> value) { password = std::move(value); return *this; }
+    CredentialOneTimePassword& with_password(std::optional<Secret> v) { this->password = std::move(v); return *this; }
     /// Sets `one_time_password` and returns `*this` for fluent chaining.
-    CredentialOneTimePassword& with_one_time_password(Secret value) { one_time_password = std::move(value); return *this; }
+    CredentialOneTimePassword& with_one_time_password(Secret v) { this->one_time_password = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1478,13 +1478,13 @@ struct CredentialHashedPassword {
     Secret hashed_password{};
 
     /// Sets `username` and returns `*this` for fluent chaining.
-    CredentialHashedPassword& with_username(std::string value) { username = std::move(value); return *this; }
+    CredentialHashedPassword& with_username(std::string v) { this->username = std::move(v); return *this; }
     /// Sets `timestamp` and returns `*this` for fluent chaining.
-    CredentialHashedPassword& with_timestamp(std::int64_t value) { timestamp = std::move(value); return *this; }
+    CredentialHashedPassword& with_timestamp(std::int64_t v) { this->timestamp = std::move(v); return *this; }
     /// Sets `hashing_algorithm` and returns `*this` for fluent chaining.
-    CredentialHashedPassword& with_hashing_algorithm(std::optional<spec::HashingAlgorithm> value) { hashing_algorithm = std::move(value); return *this; }
+    CredentialHashedPassword& with_hashing_algorithm(std::optional<spec::HashingAlgorithm> v) { this->hashing_algorithm = std::move(v); return *this; }
     /// Sets `hashed_password` and returns `*this` for fluent chaining.
-    CredentialHashedPassword& with_hashed_password(Secret value) { hashed_password = std::move(value); return *this; }
+    CredentialHashedPassword& with_hashed_password(Secret v) { this->hashed_password = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1503,7 +1503,7 @@ struct CredentialTicket {
     Ticket ticket{};
 
     /// Sets `ticket` and returns `*this` for fluent chaining.
-    CredentialTicket& with_ticket(Ticket value) { ticket = std::move(value); return *this; }
+    CredentialTicket& with_ticket(Ticket v) { this->ticket = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1537,15 +1537,15 @@ struct CredentialPassword {
     std::optional<std::int32_t> iteration_count{};
 
     /// Sets `password` and returns `*this` for fluent chaining.
-    CredentialPassword& with_password(std::optional<Secret> value) { password = std::move(value); return *this; }
+    CredentialPassword& with_password(std::optional<Secret> v) { this->password = std::move(v); return *this; }
     /// Sets `password_salt` and returns `*this` for fluent chaining.
-    CredentialPassword& with_password_salt(std::optional<std::vector<std::uint8_t>> value) { password_salt = std::move(value); return *this; }
+    CredentialPassword& with_password_salt(std::optional<std::vector<std::uint8_t>> v) { this->password_salt = std::move(v); return *this; }
     /// Sets `password_salt_algorithm` and returns `*this` for fluent chaining.
-    CredentialPassword& with_password_salt_algorithm(std::optional<spec::CryptographicAlgorithm> value) { password_salt_algorithm = std::move(value); return *this; }
+    CredentialPassword& with_password_salt_algorithm(std::optional<spec::CryptographicAlgorithm> v) { this->password_salt_algorithm = std::move(v); return *this; }
     /// Sets `salted_password` and returns `*this` for fluent chaining.
-    CredentialPassword& with_salted_password(std::optional<Secret> value) { salted_password = std::move(value); return *this; }
+    CredentialPassword& with_salted_password(std::optional<Secret> v) { this->salted_password = std::move(v); return *this; }
     /// Sets `iteration_count` and returns `*this` for fluent chaining.
-    CredentialPassword& with_iteration_count(std::optional<std::int32_t> value) { iteration_count = std::move(value); return *this; }
+    CredentialPassword& with_iteration_count(std::optional<std::int32_t> v) { this->iteration_count = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1568,9 +1568,9 @@ struct CredentialCertificate {
     std::vector<std::uint8_t> certificate_value{};
 
     /// Sets `certificate_type` and returns `*this` for fluent chaining.
-    CredentialCertificate& with_certificate_type(spec::CertificateType value) { certificate_type = std::move(value); return *this; }
+    CredentialCertificate& with_certificate_type(spec::CertificateType v) { this->certificate_type = std::move(v); return *this; }
     /// Sets `certificate_value` and returns `*this` for fluent chaining.
-    CredentialCertificate& with_certificate_value(std::vector<std::uint8_t> value) { certificate_value = std::move(value); return *this; }
+    CredentialCertificate& with_certificate_value(std::vector<std::uint8_t> v) { this->certificate_value = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1602,15 +1602,15 @@ struct DerivationParameters {
     std::optional<std::int32_t> iteration_count{};
 
     /// Sets `cryptographic_parameters` and returns `*this` for fluent chaining.
-    DerivationParameters& with_cryptographic_parameters(std::optional<CryptographicParameters> value) { cryptographic_parameters = std::move(value); return *this; }
+    DerivationParameters& with_cryptographic_parameters(std::optional<CryptographicParameters> v) { this->cryptographic_parameters = std::move(v); return *this; }
     /// Sets `initialization_vector` and returns `*this` for fluent chaining.
-    DerivationParameters& with_initialization_vector(std::optional<std::vector<std::uint8_t>> value) { initialization_vector = std::move(value); return *this; }
+    DerivationParameters& with_initialization_vector(std::optional<std::vector<std::uint8_t>> v) { this->initialization_vector = std::move(v); return *this; }
     /// Sets `derivation_data` and returns `*this` for fluent chaining.
-    DerivationParameters& with_derivation_data(std::vector<Secret> value) { derivation_data = std::move(value); return *this; }
+    DerivationParameters& with_derivation_data(std::vector<Secret> v) { this->derivation_data = std::move(v); return *this; }
     /// Sets `salt` and returns `*this` for fluent chaining.
-    DerivationParameters& with_salt(std::optional<std::vector<std::uint8_t>> value) { salt = std::move(value); return *this; }
+    DerivationParameters& with_salt(std::optional<std::vector<std::uint8_t>> v) { this->salt = std::move(v); return *this; }
     /// Sets `iteration_count` and returns `*this` for fluent chaining.
-    DerivationParameters& with_iteration_count(std::optional<std::int32_t> value) { iteration_count = std::move(value); return *this; }
+    DerivationParameters& with_iteration_count(std::optional<std::int32_t> v) { this->iteration_count = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1628,7 +1628,7 @@ struct Operations {
     std::vector<spec::Operation> operations{};
 
     /// Sets `operations` and returns `*this` for fluent chaining.
-    Operations& with_operations(std::vector<spec::Operation> value) { operations = std::move(value); return *this; }
+    Operations& with_operations(std::vector<spec::Operation> v) { this->operations = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1646,7 +1646,7 @@ struct ObjectTypes {
     std::vector<spec::ObjectType> object_types{};
 
     /// Sets `object_types` and returns `*this` for fluent chaining.
-    ObjectTypes& with_object_types(std::vector<spec::ObjectType> value) { object_types = std::move(value); return *this; }
+    ObjectTypes& with_object_types(std::vector<spec::ObjectType> v) { this->object_types = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1669,7 +1669,7 @@ struct ObjectGroups {
     std::vector<Id> groups{};
 
     /// Sets `groups` and returns `*this` for fluent chaining.
-    ObjectGroups& with_groups(std::vector<Id> value) { groups = std::move(value); return *this; }
+    ObjectGroups& with_groups(std::vector<Id> v) { this->groups = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1701,13 +1701,13 @@ struct ObjectDefaults {
     std::optional<ObjectGroups> object_groups{};
 
     /// Sets `object_type` and returns `*this` for fluent chaining.
-    ObjectDefaults& with_object_type(std::optional<spec::ObjectType> value) { object_type = std::move(value); return *this; }
+    ObjectDefaults& with_object_type(std::optional<spec::ObjectType> v) { this->object_type = std::move(v); return *this; }
     /// Sets `object_types` and returns `*this` for fluent chaining.
-    ObjectDefaults& with_object_types(std::optional<ObjectTypes> value) { object_types = std::move(value); return *this; }
+    ObjectDefaults& with_object_types(std::optional<ObjectTypes> v) { this->object_types = std::move(v); return *this; }
     /// Sets `attributes` and returns `*this` for fluent chaining.
-    ObjectDefaults& with_attributes(Attributes value) { attributes = std::move(value); return *this; }
+    ObjectDefaults& with_attributes(Attributes v) { this->attributes = std::move(v); return *this; }
     /// Sets `object_groups` and returns `*this` for fluent chaining.
-    ObjectDefaults& with_object_groups(std::optional<ObjectGroups> value) { object_groups = std::move(value); return *this; }
+    ObjectDefaults& with_object_groups(std::optional<ObjectGroups> v) { this->object_groups = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1725,7 +1725,7 @@ struct DefaultsInformation {
     std::vector<ObjectDefaults> object_defaults{};
 
     /// Sets `object_defaults` and returns `*this` for fluent chaining.
-    DefaultsInformation& with_object_defaults(std::vector<ObjectDefaults> value) { object_defaults = std::move(value); return *this; }
+    DefaultsInformation& with_object_defaults(std::vector<ObjectDefaults> v) { this->object_defaults = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1750,11 +1750,11 @@ struct Constraint {
     std::optional<Attributes> attributes{};
 
     /// Sets `object_types` and returns `*this` for fluent chaining.
-    Constraint& with_object_types(std::optional<ObjectTypes> value) { object_types = std::move(value); return *this; }
+    Constraint& with_object_types(std::optional<ObjectTypes> v) { this->object_types = std::move(v); return *this; }
     /// Sets `object_groups` and returns `*this` for fluent chaining.
-    Constraint& with_object_groups(std::optional<ObjectGroups> value) { object_groups = std::move(value); return *this; }
+    Constraint& with_object_groups(std::optional<ObjectGroups> v) { this->object_groups = std::move(v); return *this; }
     /// Sets `attributes` and returns `*this` for fluent chaining.
-    Constraint& with_attributes(std::optional<Attributes> value) { attributes = std::move(value); return *this; }
+    Constraint& with_attributes(std::optional<Attributes> v) { this->attributes = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1772,7 +1772,7 @@ struct Constraints {
     std::vector<Constraint> constraints{};
 
     /// Sets `constraints` and returns `*this` for fluent chaining.
-    Constraints& with_constraints(std::vector<Constraint> value) { constraints = std::move(value); return *this; }
+    Constraints& with_constraints(std::vector<Constraint> v) { this->constraints = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1790,7 +1790,7 @@ struct Objects {
     std::vector<Id> unique_identifiers{};
 
     /// Sets `unique_identifiers` and returns `*this` for fluent chaining.
-    Objects& with_unique_identifiers(std::vector<Id> value) { unique_identifiers = std::move(value); return *this; }
+    Objects& with_unique_identifiers(std::vector<Id> v) { this->unique_identifiers = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1818,13 +1818,13 @@ struct Right {
     std::optional<ObjectGroups> object_groups{};
 
     /// Sets `usage_limits` and returns `*this` for fluent chaining.
-    Right& with_usage_limits(std::optional<UsageLimits> value) { usage_limits = std::move(value); return *this; }
+    Right& with_usage_limits(std::optional<UsageLimits> v) { this->usage_limits = std::move(v); return *this; }
     /// Sets `operations` and returns `*this` for fluent chaining.
-    Right& with_operations(std::optional<Operations> value) { operations = std::move(value); return *this; }
+    Right& with_operations(std::optional<Operations> v) { this->operations = std::move(v); return *this; }
     /// Sets `objects` and returns `*this` for fluent chaining.
-    Right& with_objects(std::optional<Objects> value) { objects = std::move(value); return *this; }
+    Right& with_objects(std::optional<Objects> v) { this->objects = std::move(v); return *this; }
     /// Sets `object_groups` and returns `*this` for fluent chaining.
-    Right& with_object_groups(std::optional<ObjectGroups> value) { object_groups = std::move(value); return *this; }
+    Right& with_object_groups(std::optional<ObjectGroups> v) { this->object_groups = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1842,7 +1842,7 @@ struct Rights {
     std::vector<Right> rights{};
 
     /// Sets `rights` and returns `*this` for fluent chaining.
-    Rights& with_rights(std::vector<Right> value) { rights = std::move(value); return *this; }
+    Rights& with_rights(std::vector<Right> v) { this->rights = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1887,25 +1887,25 @@ struct ServerInformation {
     std::vector<Item> vendor_specific{};
 
     /// Sets `server_name` and returns `*this` for fluent chaining.
-    ServerInformation& with_server_name(std::optional<std::string> value) { server_name = std::move(value); return *this; }
+    ServerInformation& with_server_name(std::optional<std::string> v) { this->server_name = std::move(v); return *this; }
     /// Sets `server_serial_number` and returns `*this` for fluent chaining.
-    ServerInformation& with_server_serial_number(std::optional<std::string> value) { server_serial_number = std::move(value); return *this; }
+    ServerInformation& with_server_serial_number(std::optional<std::string> v) { this->server_serial_number = std::move(v); return *this; }
     /// Sets `server_version` and returns `*this` for fluent chaining.
-    ServerInformation& with_server_version(std::optional<std::string> value) { server_version = std::move(value); return *this; }
+    ServerInformation& with_server_version(std::optional<std::string> v) { this->server_version = std::move(v); return *this; }
     /// Sets `server_load` and returns `*this` for fluent chaining.
-    ServerInformation& with_server_load(std::optional<std::string> value) { server_load = std::move(value); return *this; }
+    ServerInformation& with_server_load(std::optional<std::string> v) { this->server_load = std::move(v); return *this; }
     /// Sets `product_name` and returns `*this` for fluent chaining.
-    ServerInformation& with_product_name(std::optional<std::string> value) { product_name = std::move(value); return *this; }
+    ServerInformation& with_product_name(std::optional<std::string> v) { this->product_name = std::move(v); return *this; }
     /// Sets `build_level` and returns `*this` for fluent chaining.
-    ServerInformation& with_build_level(std::optional<std::string> value) { build_level = std::move(value); return *this; }
+    ServerInformation& with_build_level(std::optional<std::string> v) { this->build_level = std::move(v); return *this; }
     /// Sets `build_date` and returns `*this` for fluent chaining.
-    ServerInformation& with_build_date(std::optional<std::string> value) { build_date = std::move(value); return *this; }
+    ServerInformation& with_build_date(std::optional<std::string> v) { this->build_date = std::move(v); return *this; }
     /// Sets `cluster_info` and returns `*this` for fluent chaining.
-    ServerInformation& with_cluster_info(std::optional<std::string> value) { cluster_info = std::move(value); return *this; }
+    ServerInformation& with_cluster_info(std::optional<std::string> v) { this->cluster_info = std::move(v); return *this; }
     /// Sets `alternate_failover_endpoints` and returns `*this` for fluent chaining.
-    ServerInformation& with_alternate_failover_endpoints(std::vector<std::string> value) { alternate_failover_endpoints = std::move(value); return *this; }
+    ServerInformation& with_alternate_failover_endpoints(std::vector<std::string> v) { this->alternate_failover_endpoints = std::move(v); return *this; }
     /// Sets `vendor_specific` and returns `*this` for fluent chaining.
-    ServerInformation& with_vendor_specific(std::vector<Item> value) { vendor_specific = std::move(value); return *this; }
+    ServerInformation& with_vendor_specific(std::vector<Item> v) { this->vendor_specific = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1943,19 +1943,19 @@ struct ExtensionInformation {
     std::optional<std::string> extension_description{};
 
     /// Sets `extension_name` and returns `*this` for fluent chaining.
-    ExtensionInformation& with_extension_name(std::string value) { extension_name = std::move(value); return *this; }
+    ExtensionInformation& with_extension_name(std::string v) { this->extension_name = std::move(v); return *this; }
     /// Sets `extension_tag` and returns `*this` for fluent chaining.
-    ExtensionInformation& with_extension_tag(std::optional<std::int32_t> value) { extension_tag = std::move(value); return *this; }
+    ExtensionInformation& with_extension_tag(std::optional<std::int32_t> v) { this->extension_tag = std::move(v); return *this; }
     /// Sets `extension_type` and returns `*this` for fluent chaining.
-    ExtensionInformation& with_extension_type(std::optional<spec::ItemType> value) { extension_type = std::move(value); return *this; }
+    ExtensionInformation& with_extension_type(std::optional<spec::ItemType> v) { this->extension_type = std::move(v); return *this; }
     /// Sets `extension_enumeration` and returns `*this` for fluent chaining.
-    ExtensionInformation& with_extension_enumeration(std::optional<std::int32_t> value) { extension_enumeration = std::move(value); return *this; }
+    ExtensionInformation& with_extension_enumeration(std::optional<std::int32_t> v) { this->extension_enumeration = std::move(v); return *this; }
     /// Sets `extension_attribute` and returns `*this` for fluent chaining.
-    ExtensionInformation& with_extension_attribute(std::optional<bool> value) { extension_attribute = std::move(value); return *this; }
+    ExtensionInformation& with_extension_attribute(std::optional<bool> v) { this->extension_attribute = std::move(v); return *this; }
     /// Sets `extension_parent_structure_tag` and returns `*this` for fluent chaining.
-    ExtensionInformation& with_extension_parent_structure_tag(std::optional<std::int32_t> value) { extension_parent_structure_tag = std::move(value); return *this; }
+    ExtensionInformation& with_extension_parent_structure_tag(std::optional<std::int32_t> v) { this->extension_parent_structure_tag = std::move(v); return *this; }
     /// Sets `extension_description` and returns `*this` for fluent chaining.
-    ExtensionInformation& with_extension_description(std::optional<std::string> value) { extension_description = std::move(value); return *this; }
+    ExtensionInformation& with_extension_description(std::optional<std::string> v) { this->extension_description = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -1975,9 +1975,9 @@ struct ProfileVersion {
     std::int32_t minor{};
 
     /// Sets `major` and returns `*this` for fluent chaining.
-    ProfileVersion& with_major(std::int32_t value) { major = std::move(value); return *this; }
+    ProfileVersion& with_major(std::int32_t v) { this->major = std::move(v); return *this; }
     /// Sets `minor` and returns `*this` for fluent chaining.
-    ProfileVersion& with_minor(std::int32_t value) { minor = std::move(value); return *this; }
+    ProfileVersion& with_minor(std::int32_t v) { this->minor = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -2004,13 +2004,13 @@ struct ProfileInformation {
     std::optional<std::int32_t> server_port{};
 
     /// Sets `profile_name` and returns `*this` for fluent chaining.
-    ProfileInformation& with_profile_name(spec::ProfileName value) { profile_name = std::move(value); return *this; }
+    ProfileInformation& with_profile_name(spec::ProfileName v) { this->profile_name = std::move(v); return *this; }
     /// Sets `profile_version` and returns `*this` for fluent chaining.
-    ProfileInformation& with_profile_version(std::optional<ProfileVersion> value) { profile_version = std::move(value); return *this; }
+    ProfileInformation& with_profile_version(std::optional<ProfileVersion> v) { this->profile_version = std::move(v); return *this; }
     /// Sets `server_uri` and returns `*this` for fluent chaining.
-    ProfileInformation& with_server_uri(std::optional<std::string> value) { server_uri = std::move(value); return *this; }
+    ProfileInformation& with_server_uri(std::optional<std::string> v) { this->server_uri = std::move(v); return *this; }
     /// Sets `server_port` and returns `*this` for fluent chaining.
-    ProfileInformation& with_server_port(std::optional<std::int32_t> value) { server_port = std::move(value); return *this; }
+    ProfileInformation& with_server_port(std::optional<std::int32_t> v) { this->server_port = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -2055,27 +2055,27 @@ struct ValidationInformation {
     std::vector<std::string> validation_profiles{};
 
     /// Sets `validation_authority_type` and returns `*this` for fluent chaining.
-    ValidationInformation& with_validation_authority_type(spec::ValidationAuthorityType value) { validation_authority_type = std::move(value); return *this; }
+    ValidationInformation& with_validation_authority_type(spec::ValidationAuthorityType v) { this->validation_authority_type = std::move(v); return *this; }
     /// Sets `validation_authority_country` and returns `*this` for fluent chaining.
-    ValidationInformation& with_validation_authority_country(std::optional<std::string> value) { validation_authority_country = std::move(value); return *this; }
+    ValidationInformation& with_validation_authority_country(std::optional<std::string> v) { this->validation_authority_country = std::move(v); return *this; }
     /// Sets `validation_authority_uri` and returns `*this` for fluent chaining.
-    ValidationInformation& with_validation_authority_uri(std::optional<std::string> value) { validation_authority_uri = std::move(value); return *this; }
+    ValidationInformation& with_validation_authority_uri(std::optional<std::string> v) { this->validation_authority_uri = std::move(v); return *this; }
     /// Sets `validation_version_major` and returns `*this` for fluent chaining.
-    ValidationInformation& with_validation_version_major(std::int32_t value) { validation_version_major = std::move(value); return *this; }
+    ValidationInformation& with_validation_version_major(std::int32_t v) { this->validation_version_major = std::move(v); return *this; }
     /// Sets `validation_version_minor` and returns `*this` for fluent chaining.
-    ValidationInformation& with_validation_version_minor(std::optional<std::int32_t> value) { validation_version_minor = std::move(value); return *this; }
+    ValidationInformation& with_validation_version_minor(std::optional<std::int32_t> v) { this->validation_version_minor = std::move(v); return *this; }
     /// Sets `validation_type` and returns `*this` for fluent chaining.
-    ValidationInformation& with_validation_type(spec::ValidationType value) { validation_type = std::move(value); return *this; }
+    ValidationInformation& with_validation_type(spec::ValidationType v) { this->validation_type = std::move(v); return *this; }
     /// Sets `validation_level` and returns `*this` for fluent chaining.
-    ValidationInformation& with_validation_level(std::int32_t value) { validation_level = std::move(value); return *this; }
+    ValidationInformation& with_validation_level(std::int32_t v) { this->validation_level = std::move(v); return *this; }
     /// Sets `validation_certificate_identifier` and returns `*this` for fluent chaining.
-    ValidationInformation& with_validation_certificate_identifier(std::optional<std::string> value) { validation_certificate_identifier = std::move(value); return *this; }
+    ValidationInformation& with_validation_certificate_identifier(std::optional<std::string> v) { this->validation_certificate_identifier = std::move(v); return *this; }
     /// Sets `validation_certificate_uri` and returns `*this` for fluent chaining.
-    ValidationInformation& with_validation_certificate_uri(std::optional<std::string> value) { validation_certificate_uri = std::move(value); return *this; }
+    ValidationInformation& with_validation_certificate_uri(std::optional<std::string> v) { this->validation_certificate_uri = std::move(v); return *this; }
     /// Sets `validation_vendor_uri` and returns `*this` for fluent chaining.
-    ValidationInformation& with_validation_vendor_uri(std::optional<std::string> value) { validation_vendor_uri = std::move(value); return *this; }
+    ValidationInformation& with_validation_vendor_uri(std::optional<std::string> v) { this->validation_vendor_uri = std::move(v); return *this; }
     /// Sets `validation_profiles` and returns `*this` for fluent chaining.
-    ValidationInformation& with_validation_profiles(std::vector<std::string> value) { validation_profiles = std::move(value); return *this; }
+    ValidationInformation& with_validation_profiles(std::vector<std::string> v) { this->validation_profiles = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -2124,27 +2124,27 @@ struct CapabilityInformation {
     std::optional<bool> performs_crl_checks{};
 
     /// Sets `streaming_capability` and returns `*this` for fluent chaining.
-    CapabilityInformation& with_streaming_capability(std::optional<bool> value) { streaming_capability = std::move(value); return *this; }
+    CapabilityInformation& with_streaming_capability(std::optional<bool> v) { this->streaming_capability = std::move(v); return *this; }
     /// Sets `asynchronous_capability` and returns `*this` for fluent chaining.
-    CapabilityInformation& with_asynchronous_capability(std::optional<bool> value) { asynchronous_capability = std::move(value); return *this; }
+    CapabilityInformation& with_asynchronous_capability(std::optional<bool> v) { this->asynchronous_capability = std::move(v); return *this; }
     /// Sets `attestation_capability` and returns `*this` for fluent chaining.
-    CapabilityInformation& with_attestation_capability(std::optional<bool> value) { attestation_capability = std::move(value); return *this; }
+    CapabilityInformation& with_attestation_capability(std::optional<bool> v) { this->attestation_capability = std::move(v); return *this; }
     /// Sets `batch_undo_capability` and returns `*this` for fluent chaining.
-    CapabilityInformation& with_batch_undo_capability(std::optional<bool> value) { batch_undo_capability = std::move(value); return *this; }
+    CapabilityInformation& with_batch_undo_capability(std::optional<bool> v) { this->batch_undo_capability = std::move(v); return *this; }
     /// Sets `batch_continue_capability` and returns `*this` for fluent chaining.
-    CapabilityInformation& with_batch_continue_capability(std::optional<bool> value) { batch_continue_capability = std::move(value); return *this; }
+    CapabilityInformation& with_batch_continue_capability(std::optional<bool> v) { this->batch_continue_capability = std::move(v); return *this; }
     /// Sets `unwrap_mode` and returns `*this` for fluent chaining.
-    CapabilityInformation& with_unwrap_mode(std::optional<spec::UnwrapMode> value) { unwrap_mode = std::move(value); return *this; }
+    CapabilityInformation& with_unwrap_mode(std::optional<spec::UnwrapMode> v) { this->unwrap_mode = std::move(v); return *this; }
     /// Sets `destroy_action` and returns `*this` for fluent chaining.
-    CapabilityInformation& with_destroy_action(std::optional<spec::DestroyAction> value) { destroy_action = std::move(value); return *this; }
+    CapabilityInformation& with_destroy_action(std::optional<spec::DestroyAction> v) { this->destroy_action = std::move(v); return *this; }
     /// Sets `shredding_algorithm` and returns `*this` for fluent chaining.
-    CapabilityInformation& with_shredding_algorithm(std::optional<spec::ShreddingAlgorithm> value) { shredding_algorithm = std::move(value); return *this; }
+    CapabilityInformation& with_shredding_algorithm(std::optional<spec::ShreddingAlgorithm> v) { this->shredding_algorithm = std::move(v); return *this; }
     /// Sets `rng_mode` and returns `*this` for fluent chaining.
-    CapabilityInformation& with_rng_mode(std::optional<spec::RNGMode> value) { rng_mode = std::move(value); return *this; }
+    CapabilityInformation& with_rng_mode(std::optional<spec::RNGMode> v) { this->rng_mode = std::move(v); return *this; }
     /// Sets `quantum_safe_capability` and returns `*this` for fluent chaining.
-    CapabilityInformation& with_quantum_safe_capability(std::optional<bool> value) { quantum_safe_capability = std::move(value); return *this; }
+    CapabilityInformation& with_quantum_safe_capability(std::optional<bool> v) { this->quantum_safe_capability = std::move(v); return *this; }
     /// Sets `performs_crl_checks` and returns `*this` for fluent chaining.
-    CapabilityInformation& with_performs_crl_checks(std::optional<bool> value) { performs_crl_checks = std::move(value); return *this; }
+    CapabilityInformation& with_performs_crl_checks(std::optional<bool> v) { this->performs_crl_checks = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -2163,7 +2163,7 @@ struct CredentialInformation {
     std::vector<spec::CredentialType> credential_types{};
 
     /// Sets `credential_types` and returns `*this` for fluent chaining.
-    CredentialInformation& with_credential_types(std::vector<spec::CredentialType> value) { credential_types = std::move(value); return *this; }
+    CredentialInformation& with_credential_types(std::vector<spec::CredentialType> v) { this->credential_types = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -2181,7 +2181,7 @@ struct AsynchronousCorrelationValues {
     std::vector<std::vector<std::uint8_t>> values{};
 
     /// Sets `values` and returns `*this` for fluent chaining.
-    AsynchronousCorrelationValues& with_values(std::vector<std::vector<std::uint8_t>> value) { values = std::move(value); return *this; }
+    AsynchronousCorrelationValues& with_values(std::vector<std::vector<std::uint8_t>> v) { this->values = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.
@@ -2207,13 +2207,13 @@ struct AsynchronousRequest {
     spec::ProcessingStage processing_stage{};
 
     /// Sets `asynchronous_correlation_value` and returns `*this` for fluent chaining.
-    AsynchronousRequest& with_asynchronous_correlation_value(std::vector<std::uint8_t> value) { asynchronous_correlation_value = std::move(value); return *this; }
+    AsynchronousRequest& with_asynchronous_correlation_value(std::vector<std::uint8_t> v) { this->asynchronous_correlation_value = std::move(v); return *this; }
     /// Sets `operation` and returns `*this` for fluent chaining.
-    AsynchronousRequest& with_operation(spec::Operation value) { operation = std::move(value); return *this; }
+    AsynchronousRequest& with_operation(spec::Operation v) { this->operation = std::move(v); return *this; }
     /// Sets `submission_date` and returns `*this` for fluent chaining.
-    AsynchronousRequest& with_submission_date(std::int64_t value) { submission_date = std::move(value); return *this; }
+    AsynchronousRequest& with_submission_date(std::int64_t v) { this->submission_date = std::move(v); return *this; }
     /// Sets `processing_stage` and returns `*this` for fluent chaining.
-    AsynchronousRequest& with_processing_stage(spec::ProcessingStage value) { processing_stage = std::move(value); return *this; }
+    AsynchronousRequest& with_processing_stage(spec::ProcessingStage v) { this->processing_stage = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.

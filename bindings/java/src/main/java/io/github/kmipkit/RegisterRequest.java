@@ -107,6 +107,19 @@ public final class RegisterRequest extends Request<RegisterResponse> {
     }
 
     /**
+     * The object.
+     * An item whose tag is the type of the object.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public RegisterRequest object(KmipStructure value) {
+        return object(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Protection Storage Masks</em>: the acceptable ways of protecting the
      * object in storage, any of which the server may use.
      * Null if absent, which is not the same as empty.

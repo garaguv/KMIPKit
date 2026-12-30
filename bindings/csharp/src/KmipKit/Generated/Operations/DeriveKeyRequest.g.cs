@@ -91,6 +91,16 @@ public sealed class DeriveKeyRequest : Request<DeriveKeyResponse>
     }
 
     /// <summary>
+    /// *Derivation Parameters*.
+    /// An item with tag <c>DerivationParameters</c>.
+    /// </summary>
+    public DeriveKeyRequest WithDerivationParameters(KmipStructure? value)
+    {
+        DerivationParameters = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>
     /// *Attributes* of the new object; its length must be among them.
     /// Null if absent.
     /// </summary>

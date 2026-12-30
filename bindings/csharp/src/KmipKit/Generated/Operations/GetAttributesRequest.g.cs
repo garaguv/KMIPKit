@@ -72,6 +72,15 @@ public sealed class GetAttributesRequest : Request<GetAttributesResponse>
         return this;
     }
 
+    /// <summary>Sets <see cref="AttributeReferences"/> from typed <see cref="KmipStructure"/> instances.</summary>
+    public GetAttributesRequest WithAttributeReferences(params KmipStructure[] values)
+    {
+        var list = new List<Item>(values.Length);
+        foreach (var each in values) { list.Add(each.ToItem()); }
+        AttributeReferences = list;
+        return this;
+    }
+
     /// <inheritdoc />
     public override uint Operation => Spec.Operation.GetAttributes;
 

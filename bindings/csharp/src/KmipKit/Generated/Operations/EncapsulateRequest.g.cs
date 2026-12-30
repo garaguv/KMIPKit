@@ -68,6 +68,18 @@ public sealed class EncapsulateRequest : Request<EncapsulateResponse>
     }
 
     /// <summary>
+    /// *Cryptographic Parameters* (mode, padding, hashing algorithm...);
+    /// if absent, those of the key are used.
+    /// An item with tag <c>CryptographicParameters</c>.
+    /// Null if absent.
+    /// </summary>
+    public EncapsulateRequest WithCryptographicParameters(KmipStructure? value)
+    {
+        CryptographicParameters = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>
     /// *Attributes* of the new secret.
     /// Null if absent.
     /// </summary>

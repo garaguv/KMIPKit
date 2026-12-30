@@ -44,6 +44,15 @@ public sealed class DiscoverVersionsRequest : Request<DiscoverVersionsResponse>
         return this;
     }
 
+    /// <summary>Sets <see cref="ProtocolVersions"/> from typed <see cref="KmipStructure"/> instances.</summary>
+    public DiscoverVersionsRequest WithProtocolVersions(params KmipStructure[] values)
+    {
+        var list = new List<Item>(values.Length);
+        foreach (var each in values) { list.Add(each.ToItem()); }
+        ProtocolVersions = list;
+        return this;
+    }
+
     /// <inheritdoc />
     public override uint Operation => Spec.Operation.DiscoverVersions;
 

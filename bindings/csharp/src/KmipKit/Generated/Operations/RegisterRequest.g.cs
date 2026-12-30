@@ -74,6 +74,16 @@ public sealed class RegisterRequest : Request<RegisterResponse>
     }
 
     /// <summary>
+    /// The object.
+    /// An item whose tag is the type of the object.
+    /// </summary>
+    public RegisterRequest WithObject(KmipStructure? value)
+    {
+        Object = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>
     /// *Protection Storage Masks*: the acceptable ways of protecting the
     /// object in storage, any of which the server may use.
     /// Null if absent, which is not the same as empty.

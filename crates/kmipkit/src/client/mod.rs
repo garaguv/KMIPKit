@@ -69,7 +69,10 @@ pub use batch::{Batch, BatchResults, Receipt};
 // For the C library, whose batches are filled before there is a `Batch`.
 #[doc(hidden)]
 pub use batch::Requests;
-pub use calls::{Call, Retire};
+pub use calls::{
+    AsyncPollOptions, Call, DecryptStream, EncryptStream, HashStream, MacStream, MacVerifyStream,
+    Retire, SignStream, SignatureVerifyStream,
+};
 // For the C library, whose batches are filled before there is a `Batch`.
 #[doc(hidden)]
 pub use core::operation_numbered;

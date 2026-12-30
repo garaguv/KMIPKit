@@ -32,6 +32,12 @@ func (*ActivateRequest) requestOf() Operation {
 	return OperationActivate
 }
 
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *ActivateRequest) WithUniqueIdentifier(value ID) *ActivateRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -153,6 +159,18 @@ func (*AddAttributeRequest) Op() Operation { return OperationAddAttribute }
 
 func (*AddAttributeRequest) requestOf() Operation {
 	return OperationAddAttribute
+}
+
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *AddAttributeRequest) WithUniqueIdentifier(value ID) *AddAttributeRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithNewAttribute sets NewAttribute and returns the receiver for fluent chaining.
+func (r *AddAttributeRequest) WithNewAttribute(value *Item) *AddAttributeRequest {
+	r.NewAttribute = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -285,6 +303,30 @@ func (*AdjustAttributeRequest) Op() Operation { return OperationAdjustAttribute 
 
 func (*AdjustAttributeRequest) requestOf() Operation {
 	return OperationAdjustAttribute
+}
+
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *AdjustAttributeRequest) WithUniqueIdentifier(value ID) *AdjustAttributeRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithAttributeReference sets AttributeReference and returns the receiver for fluent chaining.
+func (r *AdjustAttributeRequest) WithAttributeReference(value *Item) *AdjustAttributeRequest {
+	r.AttributeReference = value
+	return r
+}
+
+// WithAdjustmentType sets AdjustmentType and returns the receiver for fluent chaining.
+func (r *AdjustAttributeRequest) WithAdjustmentType(value AdjustmentType) *AdjustAttributeRequest {
+	r.AdjustmentType = value
+	return r
+}
+
+// WithAdjustmentValue sets AdjustmentValue and returns the receiver for fluent chaining.
+func (r *AdjustAttributeRequest) WithAdjustmentValue(value *Item) *AdjustAttributeRequest {
+	r.AdjustmentValue = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -421,6 +463,12 @@ func (*ArchiveRequest) requestOf() Operation {
 	return OperationArchive
 }
 
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *ArchiveRequest) WithUniqueIdentifier(value ID) *ArchiveRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -544,6 +592,12 @@ func (*CancelRequest) Op() Operation { return OperationCancel }
 
 func (*CancelRequest) requestOf() Operation {
 	return OperationCancel
+}
+
+// WithAsynchronousCorrelationValue sets AsynchronousCorrelationValue and returns the receiver for fluent chaining.
+func (r *CancelRequest) WithAsynchronousCorrelationValue(value []byte) *CancelRequest {
+	r.AsynchronousCorrelationValue = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -696,6 +750,36 @@ func (*CertifyRequest) requestOf() Operation {
 	return OperationCertify
 }
 
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *CertifyRequest) WithUniqueIdentifier(value ID) *CertifyRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithCertificateRequestType sets CertificateRequestType and returns the receiver for fluent chaining.
+func (r *CertifyRequest) WithCertificateRequestType(value CertificateRequestType) *CertifyRequest {
+	r.CertificateRequestType = value
+	return r
+}
+
+// WithCertificateRequestValue sets CertificateRequestValue and returns the receiver for fluent chaining.
+func (r *CertifyRequest) WithCertificateRequestValue(value []byte) *CertifyRequest {
+	r.CertificateRequestValue = value
+	return r
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *CertifyRequest) WithAttributes(value *Attributes) *CertifyRequest {
+	r.Attributes = value
+	return r
+}
+
+// WithProtectionStorageMasks sets ProtectionStorageMasks and returns the receiver for fluent chaining.
+func (r *CertifyRequest) WithProtectionStorageMasks(value []ProtectionStorageMask) *CertifyRequest {
+	r.ProtectionStorageMasks = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -833,6 +917,30 @@ func (*CheckRequest) Op() Operation { return OperationCheck }
 
 func (*CheckRequest) requestOf() Operation {
 	return OperationCheck
+}
+
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *CheckRequest) WithUniqueIdentifier(value ID) *CheckRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithUsageLimitsCount sets UsageLimitsCount and returns the receiver for fluent chaining.
+func (r *CheckRequest) WithUsageLimitsCount(value *int64) *CheckRequest {
+	r.UsageLimitsCount = value
+	return r
+}
+
+// WithCryptographicUsageMask sets CryptographicUsageMask and returns the receiver for fluent chaining.
+func (r *CheckRequest) WithCryptographicUsageMask(value *CryptographicUsageMask) *CheckRequest {
+	r.CryptographicUsageMask = value
+	return r
+}
+
+// WithLeaseTime sets LeaseTime and returns the receiver for fluent chaining.
+func (r *CheckRequest) WithLeaseTime(value *uint32) *CheckRequest {
+	r.LeaseTime = value
+	return r
 }
 
 // GetUsageLimitsCount is UsageLimitsCount, or the zero int64 if it is absent.
@@ -1050,6 +1158,24 @@ func (*CreateRequest) requestOf() Operation {
 	return OperationCreate
 }
 
+// WithObjectType sets ObjectType and returns the receiver for fluent chaining.
+func (r *CreateRequest) WithObjectType(value ObjectType) *CreateRequest {
+	r.ObjectType = value
+	return r
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *CreateRequest) WithAttributes(value *Attributes) *CreateRequest {
+	r.Attributes = value
+	return r
+}
+
+// WithProtectionStorageMasks sets ProtectionStorageMasks and returns the receiver for fluent chaining.
+func (r *CreateRequest) WithProtectionStorageMasks(value []ProtectionStorageMask) *CreateRequest {
+	r.ProtectionStorageMasks = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -1184,6 +1310,24 @@ func (*CreateCredentialRequest) requestOf() Operation {
 	return OperationCreateCredential
 }
 
+// WithCredentialType sets CredentialType and returns the receiver for fluent chaining.
+func (r *CreateCredentialRequest) WithCredentialType(value CredentialType) *CreateCredentialRequest {
+	r.CredentialType = value
+	return r
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *CreateCredentialRequest) WithAttributes(value *Attributes) *CreateCredentialRequest {
+	r.Attributes = value
+	return r
+}
+
+// WithCredential sets Credential and returns the receiver for fluent chaining.
+func (r *CreateCredentialRequest) WithCredential(value *Item) *CreateCredentialRequest {
+	r.Credential = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -1312,6 +1456,12 @@ func (*CreateGroupRequest) Op() Operation { return OperationCreateGroup }
 
 func (*CreateGroupRequest) requestOf() Operation {
 	return OperationCreateGroup
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *CreateGroupRequest) WithAttributes(value *Attributes) *CreateGroupRequest {
+	r.Attributes = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -1464,6 +1614,48 @@ func (*CreateKeyPairRequest) Op() Operation { return OperationCreateKeyPair }
 
 func (*CreateKeyPairRequest) requestOf() Operation {
 	return OperationCreateKeyPair
+}
+
+// WithCommonAttributes sets CommonAttributes and returns the receiver for fluent chaining.
+func (r *CreateKeyPairRequest) WithCommonAttributes(value *Attributes) *CreateKeyPairRequest {
+	r.CommonAttributes = value
+	return r
+}
+
+// WithPrivateKeyAttributes sets PrivateKeyAttributes and returns the receiver for fluent chaining.
+func (r *CreateKeyPairRequest) WithPrivateKeyAttributes(value *Attributes) *CreateKeyPairRequest {
+	r.PrivateKeyAttributes = value
+	return r
+}
+
+// WithPublicKeyAttributes sets PublicKeyAttributes and returns the receiver for fluent chaining.
+func (r *CreateKeyPairRequest) WithPublicKeyAttributes(value *Attributes) *CreateKeyPairRequest {
+	r.PublicKeyAttributes = value
+	return r
+}
+
+// WithCommonProtectionStorageMasks sets CommonProtectionStorageMasks and returns the receiver for fluent chaining.
+func (r *CreateKeyPairRequest) WithCommonProtectionStorageMasks(value []ProtectionStorageMask) *CreateKeyPairRequest {
+	r.CommonProtectionStorageMasks = value
+	return r
+}
+
+// WithPrivateProtectionStorageMasks sets PrivateProtectionStorageMasks and returns the receiver for fluent chaining.
+func (r *CreateKeyPairRequest) WithPrivateProtectionStorageMasks(value []ProtectionStorageMask) *CreateKeyPairRequest {
+	r.PrivateProtectionStorageMasks = value
+	return r
+}
+
+// WithPublicProtectionStorageMasks sets PublicProtectionStorageMasks and returns the receiver for fluent chaining.
+func (r *CreateKeyPairRequest) WithPublicProtectionStorageMasks(value []ProtectionStorageMask) *CreateKeyPairRequest {
+	r.PublicProtectionStorageMasks = value
+	return r
+}
+
+// WithSeed sets Seed and returns the receiver for fluent chaining.
+func (r *CreateKeyPairRequest) WithSeed(value Secret) *CreateKeyPairRequest {
+	r.Seed = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -1629,6 +1821,54 @@ func (*CreateSplitKeyRequest) requestOf() Operation {
 	return OperationCreateSplitKey
 }
 
+// WithObjectType sets ObjectType and returns the receiver for fluent chaining.
+func (r *CreateSplitKeyRequest) WithObjectType(value ObjectType) *CreateSplitKeyRequest {
+	r.ObjectType = value
+	return r
+}
+
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *CreateSplitKeyRequest) WithUniqueIdentifier(value ID) *CreateSplitKeyRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithSplitKeyParts sets SplitKeyParts and returns the receiver for fluent chaining.
+func (r *CreateSplitKeyRequest) WithSplitKeyParts(value int32) *CreateSplitKeyRequest {
+	r.SplitKeyParts = value
+	return r
+}
+
+// WithSplitKeyThreshold sets SplitKeyThreshold and returns the receiver for fluent chaining.
+func (r *CreateSplitKeyRequest) WithSplitKeyThreshold(value int32) *CreateSplitKeyRequest {
+	r.SplitKeyThreshold = value
+	return r
+}
+
+// WithSplitKeyMethod sets SplitKeyMethod and returns the receiver for fluent chaining.
+func (r *CreateSplitKeyRequest) WithSplitKeyMethod(value SplitKeyMethod) *CreateSplitKeyRequest {
+	r.SplitKeyMethod = value
+	return r
+}
+
+// WithPrimeFieldSize sets PrimeFieldSize and returns the receiver for fluent chaining.
+func (r *CreateSplitKeyRequest) WithPrimeFieldSize(value []byte) *CreateSplitKeyRequest {
+	r.PrimeFieldSize = value
+	return r
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *CreateSplitKeyRequest) WithAttributes(value *Attributes) *CreateSplitKeyRequest {
+	r.Attributes = value
+	return r
+}
+
+// WithProtectionStorageMasks sets ProtectionStorageMasks and returns the receiver for fluent chaining.
+func (r *CreateSplitKeyRequest) WithProtectionStorageMasks(value []ProtectionStorageMask) *CreateSplitKeyRequest {
+	r.ProtectionStorageMasks = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -1768,6 +2008,12 @@ func (*CreateUserRequest) requestOf() Operation {
 	return OperationCreateUser
 }
 
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *CreateUserRequest) WithAttributes(value *Attributes) *CreateUserRequest {
+	r.Attributes = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -1900,6 +2146,24 @@ func (*DeactivateRequest) Op() Operation { return OperationDeactivate }
 
 func (*DeactivateRequest) requestOf() Operation {
 	return OperationDeactivate
+}
+
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *DeactivateRequest) WithUniqueIdentifier(value ID) *DeactivateRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithDeactivationReason sets DeactivationReason and returns the receiver for fluent chaining.
+func (r *DeactivateRequest) WithDeactivationReason(value *Item) *DeactivateRequest {
+	r.DeactivationReason = value
+	return r
+}
+
+// WithDeactivationDate sets DeactivationDate and returns the receiver for fluent chaining.
+func (r *DeactivateRequest) WithDeactivationDate(value *int64) *DeactivateRequest {
+	r.DeactivationDate = value
+	return r
 }
 
 // GetDeactivationDate is DeactivationDate, or the zero int64 if it is absent.
@@ -2050,6 +2314,30 @@ func (*DecapsulateRequest) Op() Operation { return OperationDecapsulate }
 
 func (*DecapsulateRequest) requestOf() Operation {
 	return OperationDecapsulate
+}
+
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *DecapsulateRequest) WithUniqueIdentifier(value ID) *DecapsulateRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithCryptographicParameters sets CryptographicParameters and returns the receiver for fluent chaining.
+func (r *DecapsulateRequest) WithCryptographicParameters(value *Item) *DecapsulateRequest {
+	r.CryptographicParameters = value
+	return r
+}
+
+// WithData sets Data and returns the receiver for fluent chaining.
+func (r *DecapsulateRequest) WithData(value Secret) *DecapsulateRequest {
+	r.Data = value
+	return r
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *DecapsulateRequest) WithAttributes(value *Attributes) *DecapsulateRequest {
+	r.Attributes = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -2223,6 +2511,60 @@ func (*DecryptRequest) Op() Operation { return OperationDecrypt }
 
 func (*DecryptRequest) requestOf() Operation {
 	return OperationDecrypt
+}
+
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *DecryptRequest) WithUniqueIdentifier(value ID) *DecryptRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithCryptographicParameters sets CryptographicParameters and returns the receiver for fluent chaining.
+func (r *DecryptRequest) WithCryptographicParameters(value *Item) *DecryptRequest {
+	r.CryptographicParameters = value
+	return r
+}
+
+// WithData sets Data and returns the receiver for fluent chaining.
+func (r *DecryptRequest) WithData(value OperationData) *DecryptRequest {
+	r.Data = value
+	return r
+}
+
+// WithIVCounterNonce sets IVCounterNonce and returns the receiver for fluent chaining.
+func (r *DecryptRequest) WithIVCounterNonce(value []byte) *DecryptRequest {
+	r.IVCounterNonce = value
+	return r
+}
+
+// WithCorrelationValue sets CorrelationValue and returns the receiver for fluent chaining.
+func (r *DecryptRequest) WithCorrelationValue(value []byte) *DecryptRequest {
+	r.CorrelationValue = value
+	return r
+}
+
+// WithInitIndicator sets InitIndicator and returns the receiver for fluent chaining.
+func (r *DecryptRequest) WithInitIndicator(value *bool) *DecryptRequest {
+	r.InitIndicator = value
+	return r
+}
+
+// WithFinalIndicator sets FinalIndicator and returns the receiver for fluent chaining.
+func (r *DecryptRequest) WithFinalIndicator(value *bool) *DecryptRequest {
+	r.FinalIndicator = value
+	return r
+}
+
+// WithAuthenticatedEncryptionAdditionalData sets AuthenticatedEncryptionAdditionalData and returns the receiver for fluent chaining.
+func (r *DecryptRequest) WithAuthenticatedEncryptionAdditionalData(value []byte) *DecryptRequest {
+	r.AuthenticatedEncryptionAdditionalData = value
+	return r
+}
+
+// WithAuthenticatedEncryptionTag sets AuthenticatedEncryptionTag and returns the receiver for fluent chaining.
+func (r *DecryptRequest) WithAuthenticatedEncryptionTag(value []byte) *DecryptRequest {
+	r.AuthenticatedEncryptionTag = value
+	return r
 }
 
 // GetInitIndicator is InitIndicator, or the zero bool if it is absent.
@@ -2406,6 +2748,30 @@ func (*DelegatedLoginRequest) requestOf() Operation {
 	return OperationDelegatedLogin
 }
 
+// WithLeaseTime sets LeaseTime and returns the receiver for fluent chaining.
+func (r *DelegatedLoginRequest) WithLeaseTime(value *Item) *DelegatedLoginRequest {
+	r.LeaseTime = value
+	return r
+}
+
+// WithRequestCount sets RequestCount and returns the receiver for fluent chaining.
+func (r *DelegatedLoginRequest) WithRequestCount(value *int32) *DelegatedLoginRequest {
+	r.RequestCount = value
+	return r
+}
+
+// WithUsageLimits sets UsageLimits and returns the receiver for fluent chaining.
+func (r *DelegatedLoginRequest) WithUsageLimits(value *Item) *DelegatedLoginRequest {
+	r.UsageLimits = value
+	return r
+}
+
+// WithRights sets Rights and returns the receiver for fluent chaining.
+func (r *DelegatedLoginRequest) WithRights(value *Item) *DelegatedLoginRequest {
+	r.Rights = value
+	return r
+}
+
 // GetRequestCount is RequestCount, or the zero int32 if it is absent.
 func (r *DelegatedLoginRequest) GetRequestCount() int32 {
 	if r == nil || r.RequestCount == nil {
@@ -2561,6 +2927,24 @@ func (*DeleteAttributeRequest) requestOf() Operation {
 	return OperationDeleteAttribute
 }
 
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *DeleteAttributeRequest) WithUniqueIdentifier(value ID) *DeleteAttributeRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithCurrentAttribute sets CurrentAttribute and returns the receiver for fluent chaining.
+func (r *DeleteAttributeRequest) WithCurrentAttribute(value *Item) *DeleteAttributeRequest {
+	r.CurrentAttribute = value
+	return r
+}
+
+// WithAttributeReference sets AttributeReference and returns the receiver for fluent chaining.
+func (r *DeleteAttributeRequest) WithAttributeReference(value *Item) *DeleteAttributeRequest {
+	r.AttributeReference = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -2694,6 +3078,36 @@ func (*DeriveKeyRequest) Op() Operation { return OperationDeriveKey }
 
 func (*DeriveKeyRequest) requestOf() Operation {
 	return OperationDeriveKey
+}
+
+// WithObjectType sets ObjectType and returns the receiver for fluent chaining.
+func (r *DeriveKeyRequest) WithObjectType(value ObjectType) *DeriveKeyRequest {
+	r.ObjectType = value
+	return r
+}
+
+// WithUniqueIdentifiers sets UniqueIdentifiers and returns the receiver for fluent chaining.
+func (r *DeriveKeyRequest) WithUniqueIdentifiers(value []ID) *DeriveKeyRequest {
+	r.UniqueIdentifiers = value
+	return r
+}
+
+// WithDerivationMethod sets DerivationMethod and returns the receiver for fluent chaining.
+func (r *DeriveKeyRequest) WithDerivationMethod(value DerivationMethod) *DeriveKeyRequest {
+	r.DerivationMethod = value
+	return r
+}
+
+// WithDerivationParameters sets DerivationParameters and returns the receiver for fluent chaining.
+func (r *DeriveKeyRequest) WithDerivationParameters(value *Item) *DeriveKeyRequest {
+	r.DerivationParameters = value
+	return r
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *DeriveKeyRequest) WithAttributes(value *Attributes) *DeriveKeyRequest {
+	r.Attributes = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -2832,6 +3246,12 @@ func (*DestroyRequest) requestOf() Operation {
 	return OperationDestroy
 }
 
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *DestroyRequest) WithUniqueIdentifier(value ID) *DestroyRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -2950,6 +3370,12 @@ func (*DiscoverVersionsRequest) Op() Operation { return OperationDiscoverVersion
 
 func (*DiscoverVersionsRequest) requestOf() Operation {
 	return OperationDiscoverVersions
+}
+
+// WithProtocolVersions sets ProtocolVersions and returns the receiver for fluent chaining.
+func (r *DiscoverVersionsRequest) WithProtocolVersions(value []*Item) *DiscoverVersionsRequest {
+	r.ProtocolVersions = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -3087,6 +3513,24 @@ func (*EncapsulateRequest) Op() Operation { return OperationEncapsulate }
 
 func (*EncapsulateRequest) requestOf() Operation {
 	return OperationEncapsulate
+}
+
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *EncapsulateRequest) WithUniqueIdentifier(value ID) *EncapsulateRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithCryptographicParameters sets CryptographicParameters and returns the receiver for fluent chaining.
+func (r *EncapsulateRequest) WithCryptographicParameters(value *Item) *EncapsulateRequest {
+	r.CryptographicParameters = value
+	return r
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *EncapsulateRequest) WithAttributes(value *Attributes) *EncapsulateRequest {
+	r.Attributes = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -3259,6 +3703,54 @@ func (*EncryptRequest) Op() Operation { return OperationEncrypt }
 
 func (*EncryptRequest) requestOf() Operation {
 	return OperationEncrypt
+}
+
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *EncryptRequest) WithUniqueIdentifier(value ID) *EncryptRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithCryptographicParameters sets CryptographicParameters and returns the receiver for fluent chaining.
+func (r *EncryptRequest) WithCryptographicParameters(value *Item) *EncryptRequest {
+	r.CryptographicParameters = value
+	return r
+}
+
+// WithData sets Data and returns the receiver for fluent chaining.
+func (r *EncryptRequest) WithData(value OperationData) *EncryptRequest {
+	r.Data = value
+	return r
+}
+
+// WithIVCounterNonce sets IVCounterNonce and returns the receiver for fluent chaining.
+func (r *EncryptRequest) WithIVCounterNonce(value []byte) *EncryptRequest {
+	r.IVCounterNonce = value
+	return r
+}
+
+// WithCorrelationValue sets CorrelationValue and returns the receiver for fluent chaining.
+func (r *EncryptRequest) WithCorrelationValue(value []byte) *EncryptRequest {
+	r.CorrelationValue = value
+	return r
+}
+
+// WithInitIndicator sets InitIndicator and returns the receiver for fluent chaining.
+func (r *EncryptRequest) WithInitIndicator(value *bool) *EncryptRequest {
+	r.InitIndicator = value
+	return r
+}
+
+// WithFinalIndicator sets FinalIndicator and returns the receiver for fluent chaining.
+func (r *EncryptRequest) WithFinalIndicator(value *bool) *EncryptRequest {
+	r.FinalIndicator = value
+	return r
+}
+
+// WithAuthenticatedEncryptionAdditionalData sets AuthenticatedEncryptionAdditionalData and returns the receiver for fluent chaining.
+func (r *EncryptRequest) WithAuthenticatedEncryptionAdditionalData(value []byte) *EncryptRequest {
+	r.AuthenticatedEncryptionAdditionalData = value
+	return r
 }
 
 // GetInitIndicator is InitIndicator, or the zero bool if it is absent.
@@ -3458,6 +3950,36 @@ func (*ExportRequest) requestOf() Operation {
 	return OperationExport
 }
 
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *ExportRequest) WithUniqueIdentifier(value ID) *ExportRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithKeyFormatType sets KeyFormatType and returns the receiver for fluent chaining.
+func (r *ExportRequest) WithKeyFormatType(value KeyFormatType) *ExportRequest {
+	r.KeyFormatType = value
+	return r
+}
+
+// WithKeyWrapType sets KeyWrapType and returns the receiver for fluent chaining.
+func (r *ExportRequest) WithKeyWrapType(value KeyWrapType) *ExportRequest {
+	r.KeyWrapType = value
+	return r
+}
+
+// WithKeyCompressionType sets KeyCompressionType and returns the receiver for fluent chaining.
+func (r *ExportRequest) WithKeyCompressionType(value KeyCompressionType) *ExportRequest {
+	r.KeyCompressionType = value
+	return r
+}
+
+// WithKeyWrappingSpecification sets KeyWrappingSpecification and returns the receiver for fluent chaining.
+func (r *ExportRequest) WithKeyWrappingSpecification(value *Item) *ExportRequest {
+	r.KeyWrappingSpecification = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -3628,6 +4150,36 @@ func (*GetRequest) requestOf() Operation {
 	return OperationGet
 }
 
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *GetRequest) WithUniqueIdentifier(value ID) *GetRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithKeyFormatType sets KeyFormatType and returns the receiver for fluent chaining.
+func (r *GetRequest) WithKeyFormatType(value KeyFormatType) *GetRequest {
+	r.KeyFormatType = value
+	return r
+}
+
+// WithKeyWrapType sets KeyWrapType and returns the receiver for fluent chaining.
+func (r *GetRequest) WithKeyWrapType(value KeyWrapType) *GetRequest {
+	r.KeyWrapType = value
+	return r
+}
+
+// WithKeyCompressionType sets KeyCompressionType and returns the receiver for fluent chaining.
+func (r *GetRequest) WithKeyCompressionType(value KeyCompressionType) *GetRequest {
+	r.KeyCompressionType = value
+	return r
+}
+
+// WithKeyWrappingSpecification sets KeyWrappingSpecification and returns the receiver for fluent chaining.
+func (r *GetRequest) WithKeyWrappingSpecification(value *Item) *GetRequest {
+	r.KeyWrappingSpecification = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -3767,6 +4319,12 @@ func (*GetAttributeListRequest) requestOf() Operation {
 	return OperationGetAttributeList
 }
 
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *GetAttributeListRequest) WithUniqueIdentifier(value ID) *GetAttributeListRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -3904,6 +4462,18 @@ func (*GetAttributesRequest) Op() Operation { return OperationGetAttributes }
 
 func (*GetAttributesRequest) requestOf() Operation {
 	return OperationGetAttributes
+}
+
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *GetAttributesRequest) WithUniqueIdentifier(value ID) *GetAttributesRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithAttributeReferences sets AttributeReferences and returns the receiver for fluent chaining.
+func (r *GetAttributesRequest) WithAttributeReferences(value []*Item) *GetAttributesRequest {
+	r.AttributeReferences = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -4162,6 +4732,18 @@ func (*GetUsageAllocationRequest) requestOf() Operation {
 	return OperationGetUsageAllocation
 }
 
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *GetUsageAllocationRequest) WithUniqueIdentifier(value ID) *GetUsageAllocationRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithUsageLimitsCount sets UsageLimitsCount and returns the receiver for fluent chaining.
+func (r *GetUsageAllocationRequest) WithUsageLimitsCount(value int64) *GetUsageAllocationRequest {
+	r.UsageLimitsCount = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -4307,6 +4889,36 @@ func (*HashRequest) Op() Operation { return OperationHash }
 
 func (*HashRequest) requestOf() Operation {
 	return OperationHash
+}
+
+// WithCryptographicParameters sets CryptographicParameters and returns the receiver for fluent chaining.
+func (r *HashRequest) WithCryptographicParameters(value *Item) *HashRequest {
+	r.CryptographicParameters = value
+	return r
+}
+
+// WithData sets Data and returns the receiver for fluent chaining.
+func (r *HashRequest) WithData(value OperationData) *HashRequest {
+	r.Data = value
+	return r
+}
+
+// WithCorrelationValue sets CorrelationValue and returns the receiver for fluent chaining.
+func (r *HashRequest) WithCorrelationValue(value []byte) *HashRequest {
+	r.CorrelationValue = value
+	return r
+}
+
+// WithInitIndicator sets InitIndicator and returns the receiver for fluent chaining.
+func (r *HashRequest) WithInitIndicator(value *bool) *HashRequest {
+	r.InitIndicator = value
+	return r
+}
+
+// WithFinalIndicator sets FinalIndicator and returns the receiver for fluent chaining.
+func (r *HashRequest) WithFinalIndicator(value *bool) *HashRequest {
+	r.FinalIndicator = value
+	return r
 }
 
 // GetInitIndicator is InitIndicator, or the zero bool if it is absent.
@@ -4490,6 +5102,42 @@ func (*ImportRequest) requestOf() Operation {
 	return OperationImport
 }
 
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *ImportRequest) WithUniqueIdentifier(value ID) *ImportRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithObjectType sets ObjectType and returns the receiver for fluent chaining.
+func (r *ImportRequest) WithObjectType(value ObjectType) *ImportRequest {
+	r.ObjectType = value
+	return r
+}
+
+// WithReplaceExisting sets ReplaceExisting and returns the receiver for fluent chaining.
+func (r *ImportRequest) WithReplaceExisting(value *bool) *ImportRequest {
+	r.ReplaceExisting = value
+	return r
+}
+
+// WithKeyWrapType sets KeyWrapType and returns the receiver for fluent chaining.
+func (r *ImportRequest) WithKeyWrapType(value KeyWrapType) *ImportRequest {
+	r.KeyWrapType = value
+	return r
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *ImportRequest) WithAttributes(value *Attributes) *ImportRequest {
+	r.Attributes = value
+	return r
+}
+
+// WithObject sets Object and returns the receiver for fluent chaining.
+func (r *ImportRequest) WithObject(value *Item) *ImportRequest {
+	r.Object = value
+	return r
+}
+
 // GetReplaceExisting is ReplaceExisting, or the zero bool if it is absent.
 func (r *ImportRequest) GetReplaceExisting() bool {
 	if r == nil || r.ReplaceExisting == nil {
@@ -4638,6 +5286,18 @@ func (*InteropRequest) requestOf() Operation {
 	return OperationInterop
 }
 
+// WithInteropFunction sets InteropFunction and returns the receiver for fluent chaining.
+func (r *InteropRequest) WithInteropFunction(value InteropFunction) *InteropRequest {
+	r.InteropFunction = value
+	return r
+}
+
+// WithInteropIdentifier sets InteropIdentifier and returns the receiver for fluent chaining.
+func (r *InteropRequest) WithInteropIdentifier(value string) *InteropRequest {
+	r.InteropIdentifier = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -4774,6 +5434,36 @@ func (*JoinSplitKeyRequest) Op() Operation { return OperationJoinSplitKey }
 
 func (*JoinSplitKeyRequest) requestOf() Operation {
 	return OperationJoinSplitKey
+}
+
+// WithObjectType sets ObjectType and returns the receiver for fluent chaining.
+func (r *JoinSplitKeyRequest) WithObjectType(value ObjectType) *JoinSplitKeyRequest {
+	r.ObjectType = value
+	return r
+}
+
+// WithUniqueIdentifiers sets UniqueIdentifiers and returns the receiver for fluent chaining.
+func (r *JoinSplitKeyRequest) WithUniqueIdentifiers(value []ID) *JoinSplitKeyRequest {
+	r.UniqueIdentifiers = value
+	return r
+}
+
+// WithSecretDataType sets SecretDataType and returns the receiver for fluent chaining.
+func (r *JoinSplitKeyRequest) WithSecretDataType(value SecretDataType) *JoinSplitKeyRequest {
+	r.SecretDataType = value
+	return r
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *JoinSplitKeyRequest) WithAttributes(value *Attributes) *JoinSplitKeyRequest {
+	r.Attributes = value
+	return r
+}
+
+// WithProtectionStorageMasks sets ProtectionStorageMasks and returns the receiver for fluent chaining.
+func (r *JoinSplitKeyRequest) WithProtectionStorageMasks(value []ProtectionStorageMask) *JoinSplitKeyRequest {
+	r.ProtectionStorageMasks = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -4931,6 +5621,42 @@ func (*LocateRequest) Op() Operation { return OperationLocate }
 
 func (*LocateRequest) requestOf() Operation {
 	return OperationLocate
+}
+
+// WithMaximumItems sets MaximumItems and returns the receiver for fluent chaining.
+func (r *LocateRequest) WithMaximumItems(value *int32) *LocateRequest {
+	r.MaximumItems = value
+	return r
+}
+
+// WithOffsetItems sets OffsetItems and returns the receiver for fluent chaining.
+func (r *LocateRequest) WithOffsetItems(value *int32) *LocateRequest {
+	r.OffsetItems = value
+	return r
+}
+
+// WithStorageStatusMask sets StorageStatusMask and returns the receiver for fluent chaining.
+func (r *LocateRequest) WithStorageStatusMask(value *StorageStatusMask) *LocateRequest {
+	r.StorageStatusMask = value
+	return r
+}
+
+// WithObjectGroupMember sets ObjectGroupMember and returns the receiver for fluent chaining.
+func (r *LocateRequest) WithObjectGroupMember(value ObjectGroupMember) *LocateRequest {
+	r.ObjectGroupMember = value
+	return r
+}
+
+// WithObjectClassMask sets ObjectClassMask and returns the receiver for fluent chaining.
+func (r *LocateRequest) WithObjectClassMask(value *ObjectClassMask) *LocateRequest {
+	r.ObjectClassMask = value
+	return r
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *LocateRequest) WithAttributes(value *Attributes) *LocateRequest {
+	r.Attributes = value
+	return r
 }
 
 // GetMaximumItems is MaximumItems, or the zero int32 if it is absent.
@@ -5112,6 +5838,12 @@ func (*LogRequest) requestOf() Operation {
 	return OperationLog
 }
 
+// WithLogMessage sets LogMessage and returns the receiver for fluent chaining.
+func (r *LogRequest) WithLogMessage(value string) *LogRequest {
+	r.LogMessage = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -5239,6 +5971,24 @@ func (*LoginRequest) Op() Operation { return OperationLogin }
 
 func (*LoginRequest) requestOf() Operation {
 	return OperationLogin
+}
+
+// WithLeaseTime sets LeaseTime and returns the receiver for fluent chaining.
+func (r *LoginRequest) WithLeaseTime(value *Item) *LoginRequest {
+	r.LeaseTime = value
+	return r
+}
+
+// WithRequestCount sets RequestCount and returns the receiver for fluent chaining.
+func (r *LoginRequest) WithRequestCount(value *int32) *LoginRequest {
+	r.RequestCount = value
+	return r
+}
+
+// WithUsageLimits sets UsageLimits and returns the receiver for fluent chaining.
+func (r *LoginRequest) WithUsageLimits(value *Item) *LoginRequest {
+	r.UsageLimits = value
+	return r
 }
 
 // GetRequestCount is RequestCount, or the zero int32 if it is absent.
@@ -5381,6 +6131,12 @@ func (*LogoutRequest) Op() Operation { return OperationLogout }
 
 func (*LogoutRequest) requestOf() Operation {
 	return OperationLogout
+}
+
+// WithTicket sets Ticket and returns the receiver for fluent chaining.
+func (r *LogoutRequest) WithTicket(value *Item) *LogoutRequest {
+	r.Ticket = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -5527,6 +6283,42 @@ func (*MACRequest) Op() Operation { return OperationMAC }
 
 func (*MACRequest) requestOf() Operation {
 	return OperationMAC
+}
+
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *MACRequest) WithUniqueIdentifier(value ID) *MACRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithCryptographicParameters sets CryptographicParameters and returns the receiver for fluent chaining.
+func (r *MACRequest) WithCryptographicParameters(value *Item) *MACRequest {
+	r.CryptographicParameters = value
+	return r
+}
+
+// WithData sets Data and returns the receiver for fluent chaining.
+func (r *MACRequest) WithData(value OperationData) *MACRequest {
+	r.Data = value
+	return r
+}
+
+// WithCorrelationValue sets CorrelationValue and returns the receiver for fluent chaining.
+func (r *MACRequest) WithCorrelationValue(value []byte) *MACRequest {
+	r.CorrelationValue = value
+	return r
+}
+
+// WithInitIndicator sets InitIndicator and returns the receiver for fluent chaining.
+func (r *MACRequest) WithInitIndicator(value *bool) *MACRequest {
+	r.InitIndicator = value
+	return r
+}
+
+// WithFinalIndicator sets FinalIndicator and returns the receiver for fluent chaining.
+func (r *MACRequest) WithFinalIndicator(value *bool) *MACRequest {
+	r.FinalIndicator = value
+	return r
 }
 
 // GetInitIndicator is InitIndicator, or the zero bool if it is absent.
@@ -5720,6 +6512,48 @@ func (*MACVerifyRequest) requestOf() Operation {
 	return OperationMACVerify
 }
 
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *MACVerifyRequest) WithUniqueIdentifier(value ID) *MACVerifyRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithCryptographicParameters sets CryptographicParameters and returns the receiver for fluent chaining.
+func (r *MACVerifyRequest) WithCryptographicParameters(value *Item) *MACVerifyRequest {
+	r.CryptographicParameters = value
+	return r
+}
+
+// WithData sets Data and returns the receiver for fluent chaining.
+func (r *MACVerifyRequest) WithData(value OperationData) *MACVerifyRequest {
+	r.Data = value
+	return r
+}
+
+// WithMACData sets MACData and returns the receiver for fluent chaining.
+func (r *MACVerifyRequest) WithMACData(value []byte) *MACVerifyRequest {
+	r.MACData = value
+	return r
+}
+
+// WithCorrelationValue sets CorrelationValue and returns the receiver for fluent chaining.
+func (r *MACVerifyRequest) WithCorrelationValue(value []byte) *MACVerifyRequest {
+	r.CorrelationValue = value
+	return r
+}
+
+// WithInitIndicator sets InitIndicator and returns the receiver for fluent chaining.
+func (r *MACVerifyRequest) WithInitIndicator(value *bool) *MACVerifyRequest {
+	r.InitIndicator = value
+	return r
+}
+
+// WithFinalIndicator sets FinalIndicator and returns the receiver for fluent chaining.
+func (r *MACVerifyRequest) WithFinalIndicator(value *bool) *MACVerifyRequest {
+	r.FinalIndicator = value
+	return r
+}
+
 // GetInitIndicator is InitIndicator, or the zero bool if it is absent.
 func (r *MACVerifyRequest) GetInitIndicator() bool {
 	if r == nil || r.InitIndicator == nil {
@@ -5894,6 +6728,24 @@ func (*ModifyAttributeRequest) requestOf() Operation {
 	return OperationModifyAttribute
 }
 
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *ModifyAttributeRequest) WithUniqueIdentifier(value ID) *ModifyAttributeRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithCurrentAttribute sets CurrentAttribute and returns the receiver for fluent chaining.
+func (r *ModifyAttributeRequest) WithCurrentAttribute(value *Item) *ModifyAttributeRequest {
+	r.CurrentAttribute = value
+	return r
+}
+
+// WithNewAttribute sets NewAttribute and returns the receiver for fluent chaining.
+func (r *ModifyAttributeRequest) WithNewAttribute(value *Item) *ModifyAttributeRequest {
+	r.NewAttribute = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -6025,6 +6877,24 @@ func (*NotifyRequest) requestOf() Operation {
 	return OperationNotify
 }
 
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *NotifyRequest) WithUniqueIdentifier(value ID) *NotifyRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *NotifyRequest) WithAttributes(value *Attributes) *NotifyRequest {
+	r.Attributes = value
+	return r
+}
+
+// WithDeletedAttributes sets DeletedAttributes and returns the receiver for fluent chaining.
+func (r *NotifyRequest) WithDeletedAttributes(value []*Item) *NotifyRequest {
+	r.DeletedAttributes = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -6150,6 +7020,12 @@ func (*ObliterateRequest) requestOf() Operation {
 	return OperationObliterate
 }
 
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *ObliterateRequest) WithUniqueIdentifier(value ID) *ObliterateRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -6270,6 +7146,12 @@ func (*ObtainLeaseRequest) Op() Operation { return OperationObtainLease }
 
 func (*ObtainLeaseRequest) requestOf() Operation {
 	return OperationObtainLease
+}
+
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *ObtainLeaseRequest) WithUniqueIdentifier(value ID) *ObtainLeaseRequest {
+	r.UniqueIdentifier = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -6541,6 +7423,30 @@ func (*PKCS11Request) requestOf() Operation {
 	return OperationPKCS11
 }
 
+// WithInterface sets Interface and returns the receiver for fluent chaining.
+func (r *PKCS11Request) WithInterface(value *string) *PKCS11Request {
+	r.Interface = value
+	return r
+}
+
+// WithFunction sets Function and returns the receiver for fluent chaining.
+func (r *PKCS11Request) WithFunction(value uint32) *PKCS11Request {
+	r.Function = value
+	return r
+}
+
+// WithCorrelationValue sets CorrelationValue and returns the receiver for fluent chaining.
+func (r *PKCS11Request) WithCorrelationValue(value []byte) *PKCS11Request {
+	r.CorrelationValue = value
+	return r
+}
+
+// WithInputParameters sets InputParameters and returns the receiver for fluent chaining.
+func (r *PKCS11Request) WithInputParameters(value Secret) *PKCS11Request {
+	r.InputParameters = value
+	return r
+}
+
 // GetInterface is Interface, or the zero string if it is absent.
 func (r *PKCS11Request) GetInterface() string {
 	if r == nil || r.Interface == nil {
@@ -6717,6 +7623,12 @@ func (*PollRequest) requestOf() Operation {
 	return OperationPoll
 }
 
+// WithAsynchronousCorrelationValue sets AsynchronousCorrelationValue and returns the receiver for fluent chaining.
+func (r *PollRequest) WithAsynchronousCorrelationValue(value []byte) *PollRequest {
+	r.AsynchronousCorrelationValue = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -6842,6 +7754,12 @@ func (*ProcessRequest) Op() Operation { return OperationProcess }
 
 func (*ProcessRequest) requestOf() Operation {
 	return OperationProcess
+}
+
+// WithAsynchronousCorrelationValue sets AsynchronousCorrelationValue and returns the receiver for fluent chaining.
+func (r *ProcessRequest) WithAsynchronousCorrelationValue(value []byte) *ProcessRequest {
+	r.AsynchronousCorrelationValue = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -6986,6 +7904,36 @@ func (*PutRequest) requestOf() Operation {
 	return OperationPut
 }
 
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *PutRequest) WithUniqueIdentifier(value ID) *PutRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithPutFunction sets PutFunction and returns the receiver for fluent chaining.
+func (r *PutRequest) WithPutFunction(value PutFunction) *PutRequest {
+	r.PutFunction = value
+	return r
+}
+
+// WithReplacedUniqueIdentifier sets ReplacedUniqueIdentifier and returns the receiver for fluent chaining.
+func (r *PutRequest) WithReplacedUniqueIdentifier(value ID) *PutRequest {
+	r.ReplacedUniqueIdentifier = value
+	return r
+}
+
+// WithObject sets Object and returns the receiver for fluent chaining.
+func (r *PutRequest) WithObject(value *Item) *PutRequest {
+	r.Object = value
+	return r
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *PutRequest) WithAttributes(value *Attributes) *PutRequest {
+	r.Attributes = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -7118,6 +8066,18 @@ func (*QueryRequest) Op() Operation { return OperationQuery }
 
 func (*QueryRequest) requestOf() Operation {
 	return OperationQuery
+}
+
+// WithQueryFunctions sets QueryFunctions and returns the receiver for fluent chaining.
+func (r *QueryRequest) WithQueryFunctions(value []QueryFunction) *QueryRequest {
+	r.QueryFunctions = value
+	return r
+}
+
+// WithObjectGroups sets ObjectGroups and returns the receiver for fluent chaining.
+func (r *QueryRequest) WithObjectGroups(value *Item) *QueryRequest {
+	r.ObjectGroups = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -7351,6 +8311,18 @@ func (*QueryAsynchronousRequestsRequest) requestOf() Operation {
 	return OperationQueryAsynchronousRequests
 }
 
+// WithAsynchronousCorrelationValues sets AsynchronousCorrelationValues and returns the receiver for fluent chaining.
+func (r *QueryAsynchronousRequestsRequest) WithAsynchronousCorrelationValues(value *Item) *QueryAsynchronousRequestsRequest {
+	r.AsynchronousCorrelationValues = value
+	return r
+}
+
+// WithOperations sets Operations and returns the receiver for fluent chaining.
+func (r *QueryAsynchronousRequestsRequest) WithOperations(value *Item) *QueryAsynchronousRequestsRequest {
+	r.Operations = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -7509,6 +8481,48 @@ func (*ReCertifyRequest) Op() Operation { return OperationReCertify }
 
 func (*ReCertifyRequest) requestOf() Operation {
 	return OperationReCertify
+}
+
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *ReCertifyRequest) WithUniqueIdentifier(value ID) *ReCertifyRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithCertificateRequestUniqueIdentifier sets CertificateRequestUniqueIdentifier and returns the receiver for fluent chaining.
+func (r *ReCertifyRequest) WithCertificateRequestUniqueIdentifier(value ID) *ReCertifyRequest {
+	r.CertificateRequestUniqueIdentifier = value
+	return r
+}
+
+// WithCertificateRequestType sets CertificateRequestType and returns the receiver for fluent chaining.
+func (r *ReCertifyRequest) WithCertificateRequestType(value CertificateRequestType) *ReCertifyRequest {
+	r.CertificateRequestType = value
+	return r
+}
+
+// WithCertificateRequestValue sets CertificateRequestValue and returns the receiver for fluent chaining.
+func (r *ReCertifyRequest) WithCertificateRequestValue(value []byte) *ReCertifyRequest {
+	r.CertificateRequestValue = value
+	return r
+}
+
+// WithOffset sets Offset and returns the receiver for fluent chaining.
+func (r *ReCertifyRequest) WithOffset(value *uint32) *ReCertifyRequest {
+	r.Offset = value
+	return r
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *ReCertifyRequest) WithAttributes(value *Attributes) *ReCertifyRequest {
+	r.Attributes = value
+	return r
+}
+
+// WithProtectionStorageMasks sets ProtectionStorageMasks and returns the receiver for fluent chaining.
+func (r *ReCertifyRequest) WithProtectionStorageMasks(value []ProtectionStorageMask) *ReCertifyRequest {
+	r.ProtectionStorageMasks = value
+	return r
 }
 
 // GetOffset is Offset, or the zero uint32 if it is absent.
@@ -7671,6 +8685,30 @@ func (*ReKeyRequest) Op() Operation { return OperationReKey }
 
 func (*ReKeyRequest) requestOf() Operation {
 	return OperationReKey
+}
+
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *ReKeyRequest) WithUniqueIdentifier(value ID) *ReKeyRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithOffset sets Offset and returns the receiver for fluent chaining.
+func (r *ReKeyRequest) WithOffset(value *uint32) *ReKeyRequest {
+	r.Offset = value
+	return r
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *ReKeyRequest) WithAttributes(value *Attributes) *ReKeyRequest {
+	r.Attributes = value
+	return r
+}
+
+// WithProtectionStorageMasks sets ProtectionStorageMasks and returns the receiver for fluent chaining.
+func (r *ReKeyRequest) WithProtectionStorageMasks(value []ProtectionStorageMask) *ReKeyRequest {
+	r.ProtectionStorageMasks = value
+	return r
 }
 
 // GetOffset is Offset, or the zero uint32 if it is absent.
@@ -7837,6 +8875,54 @@ func (*ReKeyKeyPairRequest) requestOf() Operation {
 	return OperationReKeyKeyPair
 }
 
+// WithPrivateKeyUniqueIdentifier sets PrivateKeyUniqueIdentifier and returns the receiver for fluent chaining.
+func (r *ReKeyKeyPairRequest) WithPrivateKeyUniqueIdentifier(value ID) *ReKeyKeyPairRequest {
+	r.PrivateKeyUniqueIdentifier = value
+	return r
+}
+
+// WithOffset sets Offset and returns the receiver for fluent chaining.
+func (r *ReKeyKeyPairRequest) WithOffset(value *uint32) *ReKeyKeyPairRequest {
+	r.Offset = value
+	return r
+}
+
+// WithCommonAttributes sets CommonAttributes and returns the receiver for fluent chaining.
+func (r *ReKeyKeyPairRequest) WithCommonAttributes(value *Attributes) *ReKeyKeyPairRequest {
+	r.CommonAttributes = value
+	return r
+}
+
+// WithPrivateKeyAttributes sets PrivateKeyAttributes and returns the receiver for fluent chaining.
+func (r *ReKeyKeyPairRequest) WithPrivateKeyAttributes(value *Attributes) *ReKeyKeyPairRequest {
+	r.PrivateKeyAttributes = value
+	return r
+}
+
+// WithPublicKeyAttributes sets PublicKeyAttributes and returns the receiver for fluent chaining.
+func (r *ReKeyKeyPairRequest) WithPublicKeyAttributes(value *Attributes) *ReKeyKeyPairRequest {
+	r.PublicKeyAttributes = value
+	return r
+}
+
+// WithCommonProtectionStorageMasks sets CommonProtectionStorageMasks and returns the receiver for fluent chaining.
+func (r *ReKeyKeyPairRequest) WithCommonProtectionStorageMasks(value []ProtectionStorageMask) *ReKeyKeyPairRequest {
+	r.CommonProtectionStorageMasks = value
+	return r
+}
+
+// WithPrivateProtectionStorageMasks sets PrivateProtectionStorageMasks and returns the receiver for fluent chaining.
+func (r *ReKeyKeyPairRequest) WithPrivateProtectionStorageMasks(value []ProtectionStorageMask) *ReKeyKeyPairRequest {
+	r.PrivateProtectionStorageMasks = value
+	return r
+}
+
+// WithPublicProtectionStorageMasks sets PublicProtectionStorageMasks and returns the receiver for fluent chaining.
+func (r *ReKeyKeyPairRequest) WithPublicProtectionStorageMasks(value []ProtectionStorageMask) *ReKeyKeyPairRequest {
+	r.PublicProtectionStorageMasks = value
+	return r
+}
+
 // GetOffset is Offset, or the zero uint32 if it is absent.
 func (r *ReKeyKeyPairRequest) GetOffset() uint32 {
 	if r == nil || r.Offset == nil {
@@ -7989,6 +9075,18 @@ func (*ReProvisionRequest) requestOf() Operation {
 	return OperationReProvision
 }
 
+// WithCertificateRequest sets CertificateRequest and returns the receiver for fluent chaining.
+func (r *ReProvisionRequest) WithCertificateRequest(value *Item) *ReProvisionRequest {
+	r.CertificateRequest = value
+	return r
+}
+
+// WithCertificate sets Certificate and returns the receiver for fluent chaining.
+func (r *ReProvisionRequest) WithCertificate(value *Item) *ReProvisionRequest {
+	r.Certificate = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -8118,6 +9216,12 @@ func (*RecoverRequest) Op() Operation { return OperationRecover }
 
 func (*RecoverRequest) requestOf() Operation {
 	return OperationRecover
+}
+
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *RecoverRequest) WithUniqueIdentifier(value ID) *RecoverRequest {
+	r.UniqueIdentifier = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -8257,6 +9361,30 @@ func (*RegisterRequest) requestOf() Operation {
 	return OperationRegister
 }
 
+// WithObjectType sets ObjectType and returns the receiver for fluent chaining.
+func (r *RegisterRequest) WithObjectType(value ObjectType) *RegisterRequest {
+	r.ObjectType = value
+	return r
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *RegisterRequest) WithAttributes(value *Attributes) *RegisterRequest {
+	r.Attributes = value
+	return r
+}
+
+// WithObject sets Object and returns the receiver for fluent chaining.
+func (r *RegisterRequest) WithObject(value *Item) *RegisterRequest {
+	r.Object = value
+	return r
+}
+
+// WithProtectionStorageMasks sets ProtectionStorageMasks and returns the receiver for fluent chaining.
+func (r *RegisterRequest) WithProtectionStorageMasks(value []ProtectionStorageMask) *RegisterRequest {
+	r.ProtectionStorageMasks = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -8393,6 +9521,24 @@ func (*RevokeRequest) requestOf() Operation {
 	return OperationRevoke
 }
 
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *RevokeRequest) WithUniqueIdentifier(value ID) *RevokeRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithRevocationReason sets RevocationReason and returns the receiver for fluent chaining.
+func (r *RevokeRequest) WithRevocationReason(value *Item) *RevokeRequest {
+	r.RevocationReason = value
+	return r
+}
+
+// WithCompromiseOccurrenceDate sets CompromiseOccurrenceDate and returns the receiver for fluent chaining.
+func (r *RevokeRequest) WithCompromiseOccurrenceDate(value *int64) *RevokeRequest {
+	r.CompromiseOccurrenceDate = value
+	return r
+}
+
 // GetCompromiseOccurrenceDate is CompromiseOccurrenceDate, or the zero int64 if it is absent.
 func (r *RevokeRequest) GetCompromiseOccurrenceDate() int64 {
 	if r == nil || r.CompromiseOccurrenceDate == nil {
@@ -8523,6 +9669,12 @@ func (*RNGRetrieveRequest) requestOf() Operation {
 	return OperationRNGRetrieve
 }
 
+// WithDataLength sets DataLength and returns the receiver for fluent chaining.
+func (r *RNGRetrieveRequest) WithDataLength(value int32) *RNGRetrieveRequest {
+	r.DataLength = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -8647,6 +9799,12 @@ func (*RNGSeedRequest) Op() Operation { return OperationRNGSeed }
 
 func (*RNGSeedRequest) requestOf() Operation {
 	return OperationRNGSeed
+}
+
+// WithData sets Data and returns the receiver for fluent chaining.
+func (r *RNGSeedRequest) WithData(value Secret) *RNGSeedRequest {
+	r.Data = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -8780,6 +9938,18 @@ func (*SetAttributeRequest) requestOf() Operation {
 	return OperationSetAttribute
 }
 
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *SetAttributeRequest) WithUniqueIdentifier(value ID) *SetAttributeRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithNewAttribute sets NewAttribute and returns the receiver for fluent chaining.
+func (r *SetAttributeRequest) WithNewAttribute(value *Item) *SetAttributeRequest {
+	r.NewAttribute = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -8898,6 +10068,12 @@ func (*SetConstraintsRequest) Op() Operation { return OperationSetConstraints }
 
 func (*SetConstraintsRequest) requestOf() Operation {
 	return OperationSetConstraints
+}
+
+// WithConstraints sets Constraints and returns the receiver for fluent chaining.
+func (r *SetConstraintsRequest) WithConstraints(value *Item) *SetConstraintsRequest {
+	r.Constraints = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -9022,6 +10198,12 @@ func (*SetDefaultsRequest) requestOf() Operation {
 	return OperationSetDefaults
 }
 
+// WithDefaultsInformation sets DefaultsInformation and returns the receiver for fluent chaining.
+func (r *SetDefaultsRequest) WithDefaultsInformation(value *Item) *SetDefaultsRequest {
+	r.DefaultsInformation = value
+	return r
+}
+
 // ToItem is the payload of the request as an item (*Request Payload*), as the
 // version writes it. It fails with StatusInvalidRequest if that version
 // cannot say it. From 1.6.0 on.
@@ -9140,6 +10322,12 @@ func (*SetEndpointRoleRequest) Op() Operation { return OperationSetEndpointRole 
 
 func (*SetEndpointRoleRequest) requestOf() Operation {
 	return OperationSetEndpointRole
+}
+
+// WithEndpointRole sets EndpointRole and returns the receiver for fluent chaining.
+func (r *SetEndpointRoleRequest) WithEndpointRole(value EndpointRole) *SetEndpointRoleRequest {
+	r.EndpointRole = value
+	return r
 }
 
 // ToItem is the payload of the request as an item (*Request Payload*), as the
@@ -9295,6 +10483,48 @@ func (*SignRequest) Op() Operation { return OperationSign }
 
 func (*SignRequest) requestOf() Operation {
 	return OperationSign
+}
+
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *SignRequest) WithUniqueIdentifier(value ID) *SignRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithCryptographicParameters sets CryptographicParameters and returns the receiver for fluent chaining.
+func (r *SignRequest) WithCryptographicParameters(value *Item) *SignRequest {
+	r.CryptographicParameters = value
+	return r
+}
+
+// WithData sets Data and returns the receiver for fluent chaining.
+func (r *SignRequest) WithData(value OperationData) *SignRequest {
+	r.Data = value
+	return r
+}
+
+// WithDigestedData sets DigestedData and returns the receiver for fluent chaining.
+func (r *SignRequest) WithDigestedData(value []byte) *SignRequest {
+	r.DigestedData = value
+	return r
+}
+
+// WithCorrelationValue sets CorrelationValue and returns the receiver for fluent chaining.
+func (r *SignRequest) WithCorrelationValue(value []byte) *SignRequest {
+	r.CorrelationValue = value
+	return r
+}
+
+// WithInitIndicator sets InitIndicator and returns the receiver for fluent chaining.
+func (r *SignRequest) WithInitIndicator(value *bool) *SignRequest {
+	r.InitIndicator = value
+	return r
+}
+
+// WithFinalIndicator sets FinalIndicator and returns the receiver for fluent chaining.
+func (r *SignRequest) WithFinalIndicator(value *bool) *SignRequest {
+	r.FinalIndicator = value
+	return r
 }
 
 // GetInitIndicator is InitIndicator, or the zero bool if it is absent.
@@ -9494,6 +10724,54 @@ func (*SignatureVerifyRequest) requestOf() Operation {
 	return OperationSignatureVerify
 }
 
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *SignatureVerifyRequest) WithUniqueIdentifier(value ID) *SignatureVerifyRequest {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithCryptographicParameters sets CryptographicParameters and returns the receiver for fluent chaining.
+func (r *SignatureVerifyRequest) WithCryptographicParameters(value *Item) *SignatureVerifyRequest {
+	r.CryptographicParameters = value
+	return r
+}
+
+// WithData sets Data and returns the receiver for fluent chaining.
+func (r *SignatureVerifyRequest) WithData(value OperationData) *SignatureVerifyRequest {
+	r.Data = value
+	return r
+}
+
+// WithDigestedData sets DigestedData and returns the receiver for fluent chaining.
+func (r *SignatureVerifyRequest) WithDigestedData(value []byte) *SignatureVerifyRequest {
+	r.DigestedData = value
+	return r
+}
+
+// WithSignatureData sets SignatureData and returns the receiver for fluent chaining.
+func (r *SignatureVerifyRequest) WithSignatureData(value []byte) *SignatureVerifyRequest {
+	r.SignatureData = value
+	return r
+}
+
+// WithCorrelationValue sets CorrelationValue and returns the receiver for fluent chaining.
+func (r *SignatureVerifyRequest) WithCorrelationValue(value []byte) *SignatureVerifyRequest {
+	r.CorrelationValue = value
+	return r
+}
+
+// WithInitIndicator sets InitIndicator and returns the receiver for fluent chaining.
+func (r *SignatureVerifyRequest) WithInitIndicator(value *bool) *SignatureVerifyRequest {
+	r.InitIndicator = value
+	return r
+}
+
+// WithFinalIndicator sets FinalIndicator and returns the receiver for fluent chaining.
+func (r *SignatureVerifyRequest) WithFinalIndicator(value *bool) *SignatureVerifyRequest {
+	r.FinalIndicator = value
+	return r
+}
+
 // GetInitIndicator is InitIndicator, or the zero bool if it is absent.
 func (r *SignatureVerifyRequest) GetInitIndicator() bool {
 	if r == nil || r.InitIndicator == nil {
@@ -9674,6 +10952,24 @@ func (*ValidateRequest) Op() Operation { return OperationValidate }
 
 func (*ValidateRequest) requestOf() Operation {
 	return OperationValidate
+}
+
+// WithCertificates sets Certificates and returns the receiver for fluent chaining.
+func (r *ValidateRequest) WithCertificates(value []*Item) *ValidateRequest {
+	r.Certificates = value
+	return r
+}
+
+// WithUniqueIdentifiers sets UniqueIdentifiers and returns the receiver for fluent chaining.
+func (r *ValidateRequest) WithUniqueIdentifiers(value []ID) *ValidateRequest {
+	r.UniqueIdentifiers = value
+	return r
+}
+
+// WithValidityDate sets ValidityDate and returns the receiver for fluent chaining.
+func (r *ValidateRequest) WithValidityDate(value *int64) *ValidateRequest {
+	r.ValidityDate = value
+	return r
 }
 
 // GetValidityDate is ValidityDate, or the zero int64 if it is absent.

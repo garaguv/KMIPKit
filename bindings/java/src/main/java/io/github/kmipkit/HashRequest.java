@@ -66,6 +66,19 @@ public final class HashRequest extends Request<HashResponse> {
     }
 
     /**
+     * <em>Cryptographic Parameters</em>: the hashing algorithm.
+     * An item with tag {@code CryptographicParameters}.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public HashRequest cryptographicParameters(KmipStructure value) {
+        return cryptographicParameters(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Data</em> to hash.
      * Null if absent.
      *

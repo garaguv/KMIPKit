@@ -40,6 +40,17 @@ public sealed class SetConstraintsRequest : Request<SetConstraintsResponse>
         return this;
     }
 
+    /// <summary>
+    /// *Constraints* to apply from now on.
+    /// An item with tag <c>Constraints</c>.
+    /// Null if absent.
+    /// </summary>
+    public SetConstraintsRequest WithConstraints(KmipStructure? value)
+    {
+        Constraints = value?.ToItem();
+        return this;
+    }
+
     /// <inheritdoc />
     public override uint Operation => Spec.Operation.SetConstraints;
 

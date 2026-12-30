@@ -57,6 +57,21 @@ public final class SetDefaultsRequest extends Request<SetDefaultsResponse> {
         return this;
     }
 
+    /**
+     * <em>Defaults Information</em>: the new defaults. If absent, the server
+     * removes every default it had.
+     * An item with tag {@code DefaultsInformation}.
+     * Null if absent.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public SetDefaultsRequest defaultsInformation(KmipStructure value) {
+        return defaultsInformation(value == null ? null : value.item());
+    }
+
     @Override
     public int operation() {
         return Operation.SET_DEFAULTS;

@@ -2581,4 +2581,396 @@ mod phase4 {
         );
         let _ = KeyFormatType::Raw;
     }
+
+    #[test]
+    fn phase_2_annex_c_setters_and_streaming_and_async_work() {
+        use std::collections::VecDeque;
+        use std::time::Duration;
+
+        use crate::client::AsyncPollOptions;
+        use crate::protocol::attributes::{CryptographicParameters, DeactivationReason, UsageLimits};
+        use crate::protocol::Identifier;
+        use crate::protocol::message::{
+            RequestMessage, ResponseBatchItem, ResponseHeader, ResponseMessage,
+        };
+        use crate::protocol::objects::{CertificateRequest, KeyBlock};
+        use crate::protocol::operations::{
+            AsynchronousCorrelationValues, CreateResponse, EncryptResponse, HashResponse,
+            ObjectGroups, Operations, Rights,
+        };
+        use crate::spec::{
+            CertificateRequestType, CryptographicAlgorithm, DeactivationReasonCode,
+            DerivationMethod, Enumeration, HashingAlgorithm, KeyFormatType, KeyWrapType,
+            ObjectClassMask, ObjectGroupMember, ObjectType, Operation as Op, Pkcs11Function,
+            ProtectionStorageMask, QueryFunction, ResultStatus, SecretDataType, SplitKeyMethod,
+            StorageStatusMask, UsageLimitsUnit,
+        };
+        use crate::transport::{self, Encoding, Transport};
+        use crate::ttlv::Ttlv;
+        use crate::{Client, Secret};
+
+        struct ScriptedTransport {
+            seen: Vec<RequestMessage>,
+            replies: VecDeque<ResponseMessage>,
+        }
+
+        impl Transport for ScriptedTransport {
+            fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, transport::Error> {
+                let tree = crate::ttlv::decode(request).unwrap();
+                let req = RequestMessage::decode(&tree).unwrap();
+                self.seen.push(req);
+                let resp = self.replies.pop_front().expect("scripted reply");
+                let encoded = resp.encode().unwrap();
+                Ok(crate::ttlv::encode(&encoded).unwrap())
+            }
+
+            fn encoding(&self) -> Option<Encoding> {
+                Some(Encoding::Ttlv)
+            }
+        }
+
+        let make_response =
+            |op: Op, status: ResultStatus, payload: Option<Vec<Ttlv>>, corr: Option<Vec<u8>>| {
+                ResponseMessage {
+                    header: ResponseHeader {
+                        version: Version::V3_0,
+                        time_stamp: 1_700_000_000,
+                        nonce: None,
+                        server_hashed_password: None,
+                        attestation_types: Vec::new(),
+                        client_correlation_value: None,
+                        server_correlation_value: None,
+                    },
+                    batch_items: vec![ResponseBatchItem {
+                        operation: Some(op.into()),
+                        unique_batch_item_id: None,
+                        result_status: status.into(),
+                        result_reason: None,
+                        result_message: None,
+                        asynchronous_correlation_value: corr,
+                        payload,
+                        message_extensions: Vec::new(),
+                    }],
+                }
+            };
+
+        // 1. Exercise Annex C setters across all operations.
+        let mut client = Client::over(
+            ScriptedTransport {
+                seen: Vec::new(),
+                replies: VecDeque::new(),
+            },
+            Version::V3_0,
+        );
+        let masks = vec![ProtectionStorageMask::SOFTWARE];
+        let create_req = client
+            .create(ObjectType::SymmetricKey)
+            .protection_storage_masks(masks.clone())
+            .into_request();
+        assert_eq!(create_req.protection_storage_masks, Some(masks.clone()));
+
+        let ckp_req = client
+            .create_key_pair(CryptographicAlgorithm::MlKem768, 0)
+            .common_protection_storage_masks(masks.clone())
+            .private_protection_storage_masks(masks.clone())
+            .public_protection_storage_masks(masks.clone())
+            .into_request();
+        assert!(ckp_req.common_protection_storage_masks.is_some());
+        assert!(ckp_req.private_protection_storage_masks.is_some());
+        assert!(ckp_req.public_protection_storage_masks.is_some());
+
+        let ckp_seed = client
+            .create_key_pair(CryptographicAlgorithm::MlDsa65, 0)
+            .seed(Secret::new(vec![7u8; 32]))
+            .into_request();
+        assert!(ckp_seed.seed.is_some());
+
+        let cert_req = client
+            .certify("pub-1")
+            .csr(CertificateRequestType::Pkcs10, vec![0x30, 0x00])
+            .certificate_request_link("csr-1")
+            .into_request();
+        assert_eq!(cert_req.certificate_request_value, Some(vec![0x30, 0x00]));
+        assert!(cert_req.certificate_request_type.is_some());
+
+        let recert_req = client
+            .re_certify("cert-1")
+            .csr(CertificateRequestType::Pkcs10, vec![0x30, 0x01])
+            .offset(3600)
+            .into_request();
+        assert_eq!(recert_req.offset, Some(3600));
+
+        let rk_req = client.re_key("k1").offset(7200).into_request();
+        assert_eq!(rk_req.offset, Some(7200));
+
+        let loc_req = client
+            .locate()
+            .storage_status_mask(StorageStatusMask::ON_LINE_STORAGE)
+            .object_group_member(ObjectGroupMember::GroupMemberFresh)
+            .object_class_mask(ObjectClassMask::USER)
+            .into_request();
+        assert!(loc_req.storage_status_mask.is_some());
+        assert!(loc_req.object_group_member.is_some());
+        assert!(loc_req.object_class_mask.is_some());
+
+        let check_req = client
+            .check("k1")
+            .usage_limits_count(42)
+            .lease_time(60)
+            .into_request();
+        assert_eq!(check_req.usage_limits_count, Some(42));
+        assert_eq!(check_req.lease_time, Some(60));
+
+        let deact_req = client
+            .deactivate("k1")
+            .reason(DeactivationReason::new(DeactivationReasonCode::DeactivationDate))
+            .deactivation_date(1_800_000_000)
+            .into_request();
+        assert!(deact_req.deactivation_reason.is_some());
+        assert_eq!(deact_req.deactivation_date, Some(1_800_000_000));
+
+        let dk_req = client
+            .derive_key(
+                ObjectType::SymmetricKey,
+                "src-1",
+                DerivationMethod::Hkdf,
+                DerivationParameters::new(),
+            )
+            .source("src-2")
+            .unique_identifiers(["src-3"])
+            .into_request();
+        assert_eq!(dk_req.unique_identifiers.len(), 3);
+
+        let obj = ManagedObject::SymmetricKey(KeyBlock::raw(
+            vec![1u8; 16],
+            CryptographicAlgorithm::Aes,
+            128,
+        ));
+        let imp_req = client
+            .import("k1", obj)
+            .key_wrap_type(KeyWrapType::AsRegistered)
+            .into_request();
+        assert!(imp_req.key_wrap_type.is_some());
+
+        let split_req = client
+            .create_split_key(3, 2, SplitKeyMethod::PolynomialSharingPrimeField)
+            .prime_field_size(vec![0x01, 0x00, 0x01])
+            .into_request();
+        assert!(split_req.prime_field_size.is_some());
+
+        let join_req = client
+            .join_split_key(ObjectType::SecretData, ["p1", "p2"])
+            .secret_data_type(SecretDataType::Seed)
+            .into_request();
+        assert!(join_req.secret_data_type.is_some());
+
+        let reprov_req = client
+            .re_provision()
+            .certificate_request(CertificateRequest::new(
+                CertificateRequestType::Pkcs10,
+                vec![1, 2],
+            ))
+            .into_request();
+        assert!(reprov_req.certificate_request.is_some());
+
+        let val_req = client
+            .validate()
+            .unique_identifier("cert-1")
+            .unique_identifiers(["cert-2"])
+            .validity_date(1_750_000_000)
+            .into_request();
+        assert_eq!(val_req.unique_identifiers.len(), 2);
+        assert_eq!(val_req.validity_date, Some(1_750_000_000));
+
+        let sign_req = client.sign("k1", b"").digested_data(vec![9u8; 32]).into_request();
+        assert!(sign_req.data.is_none());
+        assert_eq!(sign_req.digested_data, Some(vec![9u8; 32]));
+
+        let verify_req = client
+            .signature_verify("k1", b"", vec![1, 2, 3])
+            .digested_data(vec![9u8; 32])
+            .into_request();
+        assert!(verify_req.data.is_none());
+        assert_eq!(verify_req.digested_data, Some(vec![9u8; 32]));
+
+        let login_req = client
+            .login()
+            .usage_limits(UsageLimits::new(100, UsageLimitsUnit::Object))
+            .into_request();
+        assert!(login_req.usage_limits.is_some());
+
+        let dlogin_req = client
+            .delegated_login(Rights::default())
+            .usage_limits(UsageLimits::new(50, UsageLimitsUnit::Object))
+            .into_request();
+        assert!(dlogin_req.usage_limits.is_some());
+
+        let dv_req = client
+            .discover_versions()
+            .protocol_version(Version::V3_0)
+            .protocol_versions([Version::V2_1, Version::V2_0])
+            .into_request();
+        assert_eq!(dv_req.protocol_versions.len(), 3);
+
+        let q_req = client
+            .query([QueryFunction::QueryOperations])
+            .object_groups(ObjectGroups::new(["team-a"]))
+            .into_request();
+        assert!(q_req.object_groups.is_some());
+
+        let qar_req = client
+            .query_asynchronous_requests()
+            .asynchronous_correlation_values(AsynchronousCorrelationValues {
+                values: vec![vec![1, 2]],
+            })
+            .operations(Operations {
+                operations: vec![Op::Create.into()],
+            })
+            .into_request();
+        assert!(qar_req.asynchronous_correlation_values.is_some());
+        assert!(qar_req.operations.is_some());
+
+        let p11_req = client
+            .pkcs11_function(Pkcs11Function::CGetInfo)
+            .interface("PKCS 11")
+            .into_request();
+        assert_eq!(p11_req.function, Pkcs11Function::CGetInfo.value());
+        assert_eq!(p11_req.interface.as_deref(), Some("PKCS 11"));
+
+        // 2. Streaming multi-part Encrypt & Hash state machine verification.
+        let enc_part1 = EncryptResponse {
+            unique_identifier: Some("k1".into()),
+            data: Some(Secret::new(vec![0xAA])),
+            iv_counter_nonce: None,
+            correlation_value: Some(vec![0x01, 0x02]),
+            authenticated_encryption_tag: None,
+            ..Default::default()
+        }
+        .encode(Version::V3_0)
+        .unwrap();
+        let enc_part2 = EncryptResponse {
+            unique_identifier: Some("k1".into()),
+            data: Some(Secret::new(vec![0xBB])),
+            iv_counter_nonce: None,
+            correlation_value: Some(vec![0x01, 0x02]),
+            authenticated_encryption_tag: Some(vec![0xCC; 16]),
+            ..Default::default()
+        }
+        .encode(Version::V3_0)
+        .unwrap();
+        let hash_single = HashResponse {
+            data: Some(Secret::new(vec![0xDD; 32])),
+            correlation_value: None,
+            ..Default::default()
+        }
+        .encode(Version::V3_0)
+        .unwrap();
+
+        let mut replies = VecDeque::new();
+        replies.push_back(make_response(
+            Op::Encrypt,
+            ResultStatus::Success,
+            Some(enc_part1),
+            None,
+        ));
+        replies.push_back(make_response(
+            Op::Encrypt,
+            ResultStatus::Success,
+            Some(enc_part2),
+            None,
+        ));
+        replies.push_back(make_response(
+            Op::Hash,
+            ResultStatus::Success,
+            Some(hash_single),
+            None,
+        ));
+
+        let mut client = Client::over(
+            ScriptedTransport {
+                seen: Vec::new(),
+                replies,
+            },
+            Version::V3_0,
+        );
+        let mut stream = client.encrypt_stream("k1", None).iv(vec![0u8; 12]);
+        let r1 = stream.update(b"hello ".to_vec()).unwrap();
+        assert_eq!(r1.data.as_deref().map(Vec::as_slice), Some(&[0xAA][..]));
+        let r2 = stream.finish(Some(b"world".to_vec())).unwrap();
+        assert_eq!(r2.authenticated_encryption_tag, Some(vec![0xCC; 16]));
+
+        let h = client
+            .hash_stream(CryptographicParameters {
+                hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
+                ..Default::default()
+            })
+            .finish(Some(b"abc".to_vec()))
+            .unwrap();
+        assert_eq!(h.data.as_deref().map(Vec::as_slice), Some(&[0xDD; 32][..]));
+
+        // 3. Async send_and_wait: Pending -> Pending -> Success, plus max_attempts timeout.
+        let created_payload = CreateResponse {
+            object_type: ObjectType::SymmetricKey.into(),
+            unique_identifier: "async-key-1".into(),
+            raw_ttlv: Default::default(),
+            raw_json: Default::default(),
+            raw_xml: Default::default(),
+            extensions: Vec::new(),
+            unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
+        }
+        .encode(Version::V3_0)
+        .unwrap();
+        let mut async_replies = VecDeque::new();
+        async_replies.push_back(make_response(
+            Op::Create,
+            ResultStatus::OperationPending,
+            None,
+            Some(vec![0x42, 0x43]),
+        ));
+        async_replies.push_back(make_response(
+            Op::Poll,
+            ResultStatus::OperationPending,
+            None,
+            Some(vec![0x42, 0x43]),
+        ));
+        async_replies.push_back(make_response(
+            Op::Create,
+            ResultStatus::Success,
+            Some(created_payload),
+            None,
+        ));
+        async_replies.push_back(make_response(
+            Op::Poll,
+            ResultStatus::OperationPending,
+            None,
+            Some(vec![0x99]),
+        ));
+
+        let mut client = Client::over(
+            ScriptedTransport {
+                seen: Vec::new(),
+                replies: async_replies,
+            },
+            Version::V3_0,
+        );
+        let opts = AsyncPollOptions::new()
+            .poll_interval(Duration::from_millis(1))
+            .timeout(Duration::from_secs(5));
+        let created = client
+            .create(ObjectType::SymmetricKey)
+            .send_and_wait(opts)
+            .unwrap();
+        assert_eq!(created.unique_identifier, Identifier::Id("async-key-1".into()));
+
+        let timed_out = client.poll_until_done::<CreateResponse>(
+            vec![0x99],
+            AsyncPollOptions::new()
+                .poll_interval(Duration::from_millis(1))
+                .max_attempts(1),
+        );
+        assert!(timed_out.is_err());
+
+        let _ = KeyFormatType::Raw;
+    }
 }

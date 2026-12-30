@@ -61,6 +61,18 @@ public final class ValidateRequest extends Request<ValidateResponse> {
         return this;
     }
 
+    /** The same, from typed {@link KmipStructure} instances. */
+    public ValidateRequest certificates(KmipStructure... values) {
+        if (values == null) {
+            return certificates((List<Item>) null);
+        }
+        java.util.ArrayList<Item> list = new java.util.ArrayList<>(values.length);
+        for (KmipStructure each : values) {
+            list.add(each.item());
+        }
+        return certificates(list);
+    }
+
     /**
      * <em>Unique Identifier</em> of certificates of the chain the server holds.
      * Null if absent, which is not the same as empty.

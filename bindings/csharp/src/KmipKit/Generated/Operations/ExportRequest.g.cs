@@ -123,6 +123,17 @@ public sealed class ExportRequest : Request<ExportResponse>
         return this;
     }
 
+    /// <summary>
+    /// *Key Wrapping Specification*: wrap the key before returning it.
+    /// An item with tag <c>KeyWrappingSpecification</c>.
+    /// Null if absent.
+    /// </summary>
+    public ExportRequest WithKeyWrappingSpecification(KmipStructure? value)
+    {
+        KeyWrappingSpecification = value?.ToItem();
+        return this;
+    }
+
     /// <inheritdoc />
     public override uint Operation => Spec.Operation.Export;
 

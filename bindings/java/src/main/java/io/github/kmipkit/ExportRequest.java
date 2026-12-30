@@ -173,6 +173,20 @@ public final class ExportRequest extends Request<ExportResponse> {
         return this;
     }
 
+    /**
+     * <em>Key Wrapping Specification</em>: wrap the key before returning it.
+     * An item with tag {@code KeyWrappingSpecification}.
+     * Null if absent.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public ExportRequest keyWrappingSpecification(KmipStructure value) {
+        return keyWrappingSpecification(value == null ? null : value.item());
+    }
+
     @Override
     public int operation() {
         return Operation.EXPORT;

@@ -42,6 +42,17 @@ public sealed class ReProvisionRequest : Request<ReProvisionResponse>
     }
 
     /// <summary>
+    /// *Certificate Request* for the server to sign.
+    /// An item with tag <c>CertificateRequest</c>.
+    /// Null if absent.
+    /// </summary>
+    public ReProvisionRequest WithCertificateRequest(KmipStructure? value)
+    {
+        CertificateRequest = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>
     /// *Certificate* to replace the current one with.
     /// An item with tag <c>Certificate</c>.
     /// Null if absent.
@@ -56,6 +67,17 @@ public sealed class ReProvisionRequest : Request<ReProvisionResponse>
     public ReProvisionRequest WithCertificate(Item? value)
     {
         Certificate = value;
+        return this;
+    }
+
+    /// <summary>
+    /// *Certificate* to replace the current one with.
+    /// An item with tag <c>Certificate</c>.
+    /// Null if absent.
+    /// </summary>
+    public ReProvisionRequest WithCertificate(KmipStructure? value)
+    {
+        Certificate = value?.ToItem();
         return this;
     }
 

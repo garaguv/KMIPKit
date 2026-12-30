@@ -11,8 +11,8 @@
 | 1 | `feat/zero-kmip-phase-0` | `origin/main` | Phase 0 — Protocol Model & Generators | Done (committed) |
 | 2 | `feat/zero-kmip-phase-3` | `feat/zero-kmip-phase-0` | Phase 3 — Compound Types, Alternatives & Objects | Done (committed) |
 | 3 | `feat/zero-kmip-phase-4` | `feat/zero-kmip-phase-3` | Phase 4 — 122 Attributes, Metadata Policy & 19 Containers | Done (committed) |
-| 4 | `feat/zero-kmip-phase-2` | `feat/zero-kmip-phase-4` | Phase 2 — 66 Operations, 187 Contracts & Typed Responses | In progress |
-| 5 | `feat/zero-kmip-phase-4b` | `feat/zero-kmip-phase-2` | Phase 4B — Messages, Batches, Auth & 5 S→C Handlers | Pending |
+| 4 | `feat/zero-kmip-phase-2` | `feat/zero-kmip-phase-4` | Phase 2 — 66 Operations, 187 Contracts & Typed Responses | Done (committed) |
+| 5 | `feat/zero-kmip-phase-4b` | `feat/zero-kmip-phase-2` | Phase 4B — Messages, Batches, Auth & 5 S→C Handlers | In progress |
 | 6 | `feat/zero-kmip-phase-1` | `feat/zero-kmip-phase-4b` | Phase 1 — 83 Level-1 Zero-KMIP Shortcuts & PQC/Migration | Pending |
 | 7 | `feat/zero-kmip-phase-5` | `feat/zero-kmip-phase-1` | Phase 5 — V1–V13 Suites, Profiles Manifest & Docs/Examples | Pending |
 
@@ -53,7 +53,7 @@
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Phase 0 — Model & Generators | 21 | 10 | 11 | 0 | 0 | 0 | 47.6% |
 | Phase 1 — Level 1 Shortcuts (83 × 8) | 664 | 0 | 0 | 0 | 664 | 0 | 0.0% |
-| Phase 2 — Operations (66 × 8) | 528 | 0 | 0 | 200 | 328 | 0 | 0.0% |
+| Phase 2 — Operations (66 × 8) | 528 | 371 | 157 | 0 | 0 | 0 | 70.3% |
 | Phase 3 — Types & Aux Groups (81 × 8) | 648 | 567 | 81 | 0 | 0 | 0 | 87.5% |
 | Phase 4 — Attributes & Containers (24 × 8) | 192 | 168 | 24 | 0 | 0 | 0 | 87.5% |
 | Phase 4B — Messages & S→C (12 × 8) | 96 | 0 | 0 | 9 | 87 | 0 | 0.0% |
@@ -69,11 +69,11 @@
 | Python | `python3 3.14.4` / `uv` | Available |
 | Node.js / TS | `node v26.14.0` / `npm 11.21.3` | Available |
 | C# | `.NET SDK 8.0.428` (`DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`) | Available |
-| Java | `openjdk 17.0.21.1` / `javac 17` + `~/.m2/repository` JUnit jars | `javac` available; `mvn` not installed |
+| Java | `openjdk 17.0.21.1` / `javac 17` + `~/.m2/repository` JUnit jars | JDK 17 installed; `bindings/java` uses Java 22 FFM (`java.lang.foreign`); `mvn` not installed |
 | Go | — | `go` binary not installed in environment |
 
 ## Next Concrete Task
-Execute Phase 2 on `feat/zero-kmip-phase-2` (stacked on `feat/zero-kmip-phase-4`):
-1. Add ALL ~55 missing fluent setters on Rust `Call` across all 28 operations in Annex C (`protection_storage_masks`, `seed`, `digested_data`, `storage_status_mask`, `object_group_member`, `object_class_mask`, `offset`, `ReKeyKeyPair` masks, `usage_limits_count`, `lease_time`, `prime_field_size`, `deactivation_reason`, `deactivation_date`, `usage_limits`, `unique_identifiers` on `DeriveKey`, `protocol_versions`, `key_wrap_type` on `Import`, `secret_data_type`, `pkcs11` interface & typed `Pkcs11Function`, `object_groups` on 2.1 `Query`, `asynchronous_correlation_values` + `operations`, `ReCertify` CSR fields, `ReProvision` CSR/cert, `Validate` certs/ids/date).
-2. Enable native typed structures (no manual `.to_item()` / `.toItem()` required!) in Python `operations.py` and Node.js `operations.ts` (auto-converting any `Structure` / `Attributes` / `Item` seamlessly!) and fluent chainable setters on ALL 66 Request classes across Java, C#, C++, and Go!
-3. Add Phase 2 tests (V4, V5, V9, V10) across all 66 operations and 187 combinations, regenerate, and verify.
+Execute Phase 4B on `feat/zero-kmip-phase-4b` (stacked on `feat/zero-kmip-phase-2`):
+1. Extend `kmip_handler` in `crates/kmipkit-ffi/src/serve.rs` (appending `on_discover_versions` and `on_set_endpoint_role` at the end to preserve `size`-prefixed C ABI backwards compatibility) and wire them into `Foreign` impl of `s2c::Handler`.
+2. Expose all 5 S→C handlers (`on_query`, `on_put`, `on_notify`, `on_discover_versions`, `on_set_endpoint_role`) + `on_message_extensions` across C, C++, C#, Java, Go, Python, and Node.js (updating `ASKED` table in `crates/xtask/src/node.rs`).
+3. Verify multi-credential auth, `HeaderFields`, `Batch` (`Ephemeral`, `BatchErrorContinuationOption`, `MessageExtension`, `BatchIdRef`), and S→C 11-field `QueryResponse` validation across all 8 languages; add V8 tests and regenerate.

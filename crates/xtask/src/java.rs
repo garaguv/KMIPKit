@@ -2076,6 +2076,7 @@ fn request(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, 
         let shortcut = match field.kind {
             Kind::Id => Some(("String", "the text of the identifier", "Id.of(value)")),
             Kind::Data => Some(("byte[]", "the bytes", "OperationData.of(value)")),
+            Kind::Item => Some(("KmipStructure", "a typed KMIP structure", "value.item()")),
             _ => None,
         };
         if let Some((java, what, wrap)) = shortcut {
@@ -2092,6 +2093,27 @@ fn request(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, 
                 out,
                 "    public {class} {name}({java} value) {{\n        \
                  return {name}(value == null ? null : {wrap});\n    }}\n"
+            );
+        }
+        if field.kind == Kind::Item
+            && matches!(field.name.as_str(), "new_attribute" | "current_attribute")
+        {
+            let _ = writeln!(
+                out,
+                "    /** The same, from a single-entry {{@link Attributes}} builder. */\n    \
+                 public {class} {name}(Attributes value) {{\n        \
+                 return {name}(value == null ? null : value.singleItem());\n    }}\n"
+            );
+        }
+        if field.kind == Kind::Items {
+            let _ = writeln!(
+                out,
+                "    /** The same, from typed {{@link KmipStructure}} instances. */\n    \
+                 public {class} {name}(KmipStructure... values) {{\n        \
+                 if (values == null) {{\n            return {name}((List<Item>) null);\n        }}\n        \
+                 java.util.ArrayList<Item> list = new java.util.ArrayList<>(values.length);\n        \
+                 for (KmipStructure each : values) {{\n            list.add(each.item());\n        }}\n        \
+                 return {name}(list);\n    }}\n"
             );
         }
     }

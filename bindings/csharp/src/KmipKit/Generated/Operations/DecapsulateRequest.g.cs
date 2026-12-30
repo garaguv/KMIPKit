@@ -69,6 +69,18 @@ public sealed class DecapsulateRequest : Request<DecapsulateResponse>
     }
 
     /// <summary>
+    /// *Cryptographic Parameters* (mode, padding, hashing algorithm...);
+    /// if absent, those of the key are used.
+    /// An item with tag <c>CryptographicParameters</c>.
+    /// Null if absent.
+    /// </summary>
+    public DecapsulateRequest WithCryptographicParameters(KmipStructure? value)
+    {
+        CryptographicParameters = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>
     /// *Data*: the encapsulated secret received from the peer.
     /// </summary>
     public byte[]? Data { get; set; }

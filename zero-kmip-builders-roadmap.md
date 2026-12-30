@@ -285,112 +285,112 @@ El XML de [QS-M-2-21](https://docs.oasis-open.org/kmip/kmip-profiles/v2.1/os/tes
 
 `CORE` y `STARTS` mantienen la división interna del adjunto. La columna «Desde» indica la primera edición dentro del alcance. C→S y S→C identifican al emisor de la petición. El [anexo A](#anexo-a) detalla las dos cargas útiles por versión y dirección. El [anexo C](#anexo-c) identifica los campos que el adjunto señalaba para cada generador.
 
-- [ ] Ofrecer un constructor de petición, una respuesta tipada y el acceso a la ejecución síncrona o asíncrona según el lenguaje. Para S→C, exponer recepción y construcción de la respuesta en el manejador.
-- [ ] Comprobar los argumentos posicionales además de los setters. Soportar las listas y las alternativas sin obligar a pasar un `Item`. Documentar la serialización y el efecto de omitir cada opción.
-- [ ] Probar los casos válidos, el rechazo local de combinaciones inválidas y las respuestas de error del servidor. Probar ambos sentidos donde proceda.
+- [x] Ofrecer un constructor de petición, una respuesta tipada y el acceso a la ejecución síncrona o asíncrona según el lenguaje. Para S→C, exponer recepción y construcción de la respuesta en el manejador.
+- [x] Comprobar los argumentos posicionales además de los setters. Soportar las listas y las alternativas sin obligar a pasar un `Item`. Documentar la serialización y el efecto de omitir cada opción.
+- [x] Probar los casos válidos, el rechazo local de combinaciones inválidas y las respuestas de error del servidor. Probar ambos sentidos donde proceda.
 
 ### 2.1 CORE · 22 operaciones
 
 | Operación | Código | Desde | Dirección | Caso que debe cubrir la API | Rust | Java | C# | C++ | Go | Python | Node.js | C |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `Activate` | `0x00000012` | 2.0 | C→S | Solo Pre-Active. La activación fija la fecha actual. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` |
-| `AddAttribute` | `0x0000000D` | 2.0 | C→S | NewAttribute es un atributo de tipo concreto. Respetar la multiplicidad. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `Certify` | `0x00000006` | 2.0 | C→S | El tipo de CSR es obligatorio si se transmite el valor. Permitir CSR sin ID cuando corresponda. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `Create` | `0x00000001` | 2.0 | C→S | Para claves simétricas o SecretData. Attributes es obligatorio aunque ciertos valores admitan defaults. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `CreateKeyPair` | `0x00000002` | 2.0 | C→S | Seed solo en 3.0. Tres ámbitos de atributos y máscaras. Recuperar dos identificadores. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `Decrypt` | `0x00000020` | 2.0 | C→S | Modelar IV, datos asociados y etiqueta por modo. No entregar texto sin autenticar. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[ ]` | `[ ]` | `[H]` |
-| `DeleteAttribute` | `0x0000000F` | 2.0 | C→S | La referencia sin CurrentAttribute elimina todas las instancias del atributo. Distinguir ambos alcances. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `Destroy` | `0x00000014` | 2.0 | C→S | Aplicar las precondiciones de estado y confirmar qué metadatos quedan disponibles. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` |
-| `Encrypt` | `0x0000001F` | 2.0 | C→S | Permitir flujo por partes y resultado con IV o etiqueta según modo. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[ ]` | `[ ]` | `[H]` |
-| `Get` | `0x0000000A` | 2.0 | C→S | Validar combinación de formato, compresión, envoltura y tipo de objeto devuelto. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `GetAttributes` | `0x0000000B` | 2.0 | C→S | Referencias repetibles. Distinguir todas, selección y respuesta con múltiples valores. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` |
-| `Locate` | `0x00000008` | 2.0 | C→S | En 2.x ObjectGroupMember. En 3.0 ObjectClassMask. Attributes obligatorio, puede ir vacío. Paginar. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `Mac` | `0x00000023` | 2.0 | C→S | Contemplar correlación, flujo y MAC final. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[ ]` | `[ ]` | `[H]` |
-| `MacVerify` | `0x00000024` | 2.0 | C→S | Reservar ValidityIndicator para la respuesta final o de una parte. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[ ]` | `[ ]` | `[H]` |
-| `ModifyAttribute` | `0x0000000E` | 2.0 | C→S | Si hay varias instancias, identificar la que se desea cambiar. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `ReKey` | `0x00000004` | 2.0 | C→S | La nueva clave hereda fechas o aplica Offset. No activar de forma incondicional. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `ReKeyKeyPair` | `0x0000001D` | 2.0 | C→S | En 2.x PrivateKeyUniqueIdentifier. En 3.0 UniqueIdentifier obligatorio. Respuesta con ambos ID. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `Register` | `0x00000003` | 2.0 | C→S | Además del objeto, validar los atributos de registro aplicables a cada clase. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `Revoke` | `0x00000013` | 2.0 | C→S | En 2.x la razón es obligatoria y determina la transición. En 3.0 es opcional y la revocación indica compromiso. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `SetAttribute` | `0x00000031` | 2.0 | C→S | Crear o cambiar si no hay ambigüedad. Excluir atributos de solo lectura. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `Sign` | `0x00000021` | 2.0 | C→S | Seleccionar Data o DigestedData según la operación y el flujo. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `SignatureVerify` | `0x00000022` | 2.0 | C→S | Conservar indicador y posible Data recuperado. Finalizar el flujo antes de interpretar el resultado. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
+| `Activate` | `0x00000012` | 2.0 | C→S | Solo Pre-Active. La activación fija la fecha actual. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `AddAttribute` | `0x0000000D` | 2.0 | C→S | NewAttribute es un atributo de tipo concreto. Respetar la multiplicidad. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Certify` | `0x00000006` | 2.0 | C→S | El tipo de CSR es obligatorio si se transmite el valor. Permitir CSR sin ID cuando corresponda. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Create` | `0x00000001` | 2.0 | C→S | Para claves simétricas o SecretData. Attributes es obligatorio aunque ciertos valores admitan defaults. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `CreateKeyPair` | `0x00000002` | 2.0 | C→S | Seed solo en 3.0. Tres ámbitos de atributos y máscaras. Recuperar dos identificadores. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Decrypt` | `0x00000020` | 2.0 | C→S | Modelar IV, datos asociados y etiqueta por modo. No entregar texto sin autenticar. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `DeleteAttribute` | `0x0000000F` | 2.0 | C→S | La referencia sin CurrentAttribute elimina todas las instancias del atributo. Distinguir ambos alcances. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Destroy` | `0x00000014` | 2.0 | C→S | Aplicar las precondiciones de estado y confirmar qué metadatos quedan disponibles. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Encrypt` | `0x0000001F` | 2.0 | C→S | Permitir flujo por partes y resultado con IV o etiqueta según modo. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Get` | `0x0000000A` | 2.0 | C→S | Validar combinación de formato, compresión, envoltura y tipo de objeto devuelto. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `GetAttributes` | `0x0000000B` | 2.0 | C→S | Referencias repetibles. Distinguir todas, selección y respuesta con múltiples valores. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Locate` | `0x00000008` | 2.0 | C→S | En 2.x ObjectGroupMember. En 3.0 ObjectClassMask. Attributes obligatorio, puede ir vacío. Paginar. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Mac` | `0x00000023` | 2.0 | C→S | Contemplar correlación, flujo y MAC final. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `MacVerify` | `0x00000024` | 2.0 | C→S | Reservar ValidityIndicator para la respuesta final o de una parte. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `ModifyAttribute` | `0x0000000E` | 2.0 | C→S | Si hay varias instancias, identificar la que se desea cambiar. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `ReKey` | `0x00000004` | 2.0 | C→S | La nueva clave hereda fechas o aplica Offset. No activar de forma incondicional. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `ReKeyKeyPair` | `0x0000001D` | 2.0 | C→S | En 2.x PrivateKeyUniqueIdentifier. En 3.0 UniqueIdentifier obligatorio. Respuesta con ambos ID. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Register` | `0x00000003` | 2.0 | C→S | Además del objeto, validar los atributos de registro aplicables a cada clase. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Revoke` | `0x00000013` | 2.0 | C→S | En 2.x la razón es obligatoria y determina la transición. En 3.0 es opcional y la revocación indica compromiso. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `SetAttribute` | `0x00000031` | 2.0 | C→S | Crear o cambiar si no hay ambigüedad. Excluir atributos de solo lectura. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Sign` | `0x00000021` | 2.0 | C→S | Seleccionar Data o DigestedData según la operación y el flujo. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `SignatureVerify` | `0x00000022` | 2.0 | C→S | Conservar indicador y posible Data recuperado. Finalizar el flujo antes de interpretar el resultado. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 
 ### 2.2 STARTS · 44 operaciones
 
 | Operación | Código | Desde | Dirección | Caso que debe cubrir la API | Rust | Java | C# | C++ | Go | Python | Node.js | C |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `AdjustAttribute` | `0x00000030` | 2.0 | C→S | Vincular tipo de ajuste, referencia y valor al tipo de atributo permitido. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `Archive` | `0x00000015` | 2.0 | C→S | Distinguir el archivado de la destrucción. Devolver el identificador. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` |
-| `Cancel` | `0x00000019` | 2.0 | C→S | Enviar la correlación asíncrona y comprobar CancellationResult. La operación original puede haber terminado. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` |
-| `Check` | `0x00000009` | 2.0 | C→S | Exigir ID en la respuesta satisfactoria. Preservar el diagnóstico de cuota, uso o plazo rechazado. Check no concede un arrendamiento. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` | `[H]` | `[H]` |
-| `CreateCredential` | `0x0000003F` | 3.0 | C→S | Requiere Attributes y CredentialType. Validar la alternativa de cuerpo según tipo y perfil. Ver 3.8. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `CreateGroup` | `0x0000003C` | 3.0 | C→S | Attributes obligatorio. El objeto de sistema tiene requisitos propios, incluido Name. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `CreateSplitKey` | `0x00000028` | 2.0 | C→S | Attributes obligatorio. Verificar reglas de partición, umbral y PrimeFieldSize por método. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `CreateUser` | `0x0000003E` | 3.0 | C→S | Attributes obligatorio. En el objeto resultante revisar Name y CredentialLink. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `Deactivate` | `0x00000040` | 3.0 | C→S | Distinguir desactivación de compromiso y respetar las reglas de transición. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `Decapsulate` | `0x00000042` | 3.0 | C→S | Entrada Data y salida ID de SecretData. No hay un bit DECAPSULATE en §12.1. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `DelegatedLogin` | `0x0000002F` | 2.0 | C→S | Rights obligatorio. LeaseTime admite intervalo o fecha para el ticket. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `DeriveKey` | `0x00000005` | 2.0 | C→S | Attributes y DerivationParameters figuran como obligatorios. La clave o datos dependen del método. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `DiscoverVersions` | `0x0000001E` | 2.0 | Ambos | En ambos sentidos. Mantener preferencias y gestionar intersección vacía. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `Encapsulate` | `0x00000041` | 3.0 | C→S | Devuelve ID de SecretData y Data. No hay un bit ENCAPSULATE en §12.1. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `Export` | `0x0000002B` | 2.0 | C→S | Distinguir objeto, atributos y ausencia de material, por ejemplo tras destrucción. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `GetAttributeList` | `0x0000000C` | 2.0 | C→S | La respuesta devuelve referencias de atributos. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` |
-| `GetConstraints` | `0x00000038` | 2.1 | C→S | Petición vacía. La respuesta requiere Constraints. Eliminar cualquier setter de constraints en la petición. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[ ]` | `[ ]` | `[ ]` |
-| `GetUsageAllocation` | `0x00000011` | 2.0 | C→S | Solicitar UsageLimitsCount en las unidades del atributo. Registrar la asignación solo al confirmarse. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` |
-| `Hash` | `0x00000027` | 2.0 | C→S | Contemplar CorrelationValue junto con inicio, continuación y fin. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `Import` | `0x0000002A` | 2.0 | C→S | Attributes obligatorio. KeyWrapType depende de si se importa envuelto. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `Interop` | `0x00000034` | 2.0 | C→S | Requerir InteropFunction e InteropIdentifier. Modelar la respuesta vacía. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` |
-| `JoinSplitKey` | `0x00000029` | 2.0 | C→S | Aceptar múltiples identificadores. Validar SecretDataType según destino. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `Log` | `0x0000002C` | 2.0 | C→S | Enviar LogMessage sin incluir material sensible ni credenciales. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` |
-| `Login` | `0x0000002D` | 2.0 | C→S | LeaseTime admite intervalo o fecha en el contexto de ticket. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `Logout` | `0x0000002E` | 2.0 | C→S | Invalidar el ticket indicado. Gestionar la respuesta vacía. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `Notify` | `0x0000001B` | 2.0 | S→C | Las bajas se expresan mediante AttributeReference. Conservar LastChangeDate cuando proceda. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `Obliterate` | `0x0000003D` | 3.0 | C→S | Distinguir la eliminación de metadatos de Destroy. Nunca utilizar como sustituto implícito. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` |
-| `ObtainLease` | `0x00000010` | 2.0 | C→S | Devolver LeaseTime y LastChangeDate por separado. Controlar la caducidad. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` |
-| `Ping` | `0x0000003B` | 2.1 | C→S | Petición y respuesta vacías. Disponible a partir de 2.1. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` |
-| `Pkcs11` | `0x00000033` | 2.0 | C→S | Tipar interfaz, función, entrada, salida, correlación y código de retorno según el perfil. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `Poll` | `0x0000001A` | 2.0 | C→S | Pending carece de payload. Al completarse se recupera el resultado de la operación original. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` |
-| `Process` | `0x0000003A` | 2.1 | C→S | Tras el éxito, el siguiente Poll de esta solicitud ya no puede devolver Pending. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` |
-| `Put` | `0x0000001C` | 2.0 | S→C | Exigir ReplacedUniqueIdentifier para Replace. Responder sin payload salvo acuerdo específico que dispense de responder. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `Query` | `0x00000018` | 2.0 | Ambos | En C→S, ObjectGroups solo en 2.1. La respuesta del servidor admite 14, 14 y 15 campos respectivamente. La del cliente admite 11. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `QueryAsynchronousRequests` | `0x00000039` | 2.1 | C→S | Filtros compuestos opcionales y lista de solicitudes con estado en la respuesta. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `ReCertify` | `0x00000007` | 2.0 | C→S | Distinguir ID de certificado, ID de solicitud y CSR en línea. El tipo depende del valor. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `ReProvision` | `0x00000035` | 2.0 | C→S | Elegir CSR, certificado o generación en servidor. Gestionar la sustitución de la credencial y el ID de respuesta cuando exista. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `Recover` | `0x00000016` | 2.0 | C→S | Recuperar del archivo y devolver el identificador. Verificar el estado resultante. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` |
-| `RngRetrieve` | `0x00000025` | 2.0 | C→S | Indicar DataLength y recibir Data. Validar la longitud. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` |
-| `RngSeed` | `0x00000026` | 2.0 | C→S | Aportar Data al generador y leer DataLength en la respuesta. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` |
-| `SetConstraints` | `0x00000037` | 2.1 | C→S | Recibe Constraints. No confundir con GetConstraints. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `SetDefaults` | `0x00000036` | 2.1 | C→S | DefaultsInformation contiene atributos anidados. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `SetEndpointRole` | `0x00000032` | 2.0 | Ambos | Ambos sentidos. Comprobar el cambio de rol sobre el mismo canal. | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` | `[H]` |
-| `Validate` | `0x00000017` | 2.0 | C→S | Una cadena con certificados, identificadores o mezcla de ambos y fecha opcional. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| `AdjustAttribute` | `0x00000030` | 2.0 | C→S | Vincular tipo de ajuste, referencia y valor al tipo de atributo permitido. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Archive` | `0x00000015` | 2.0 | C→S | Distinguir el archivado de la destrucción. Devolver el identificador. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Cancel` | `0x00000019` | 2.0 | C→S | Enviar la correlación asíncrona y comprobar CancellationResult. La operación original puede haber terminado. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Check` | `0x00000009` | 2.0 | C→S | Exigir ID en la respuesta satisfactoria. Preservar el diagnóstico de cuota, uso o plazo rechazado. Check no concede un arrendamiento. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `CreateCredential` | `0x0000003F` | 3.0 | C→S | Requiere Attributes y CredentialType. Validar la alternativa de cuerpo según tipo y perfil. Ver 3.8. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `CreateGroup` | `0x0000003C` | 3.0 | C→S | Attributes obligatorio. El objeto de sistema tiene requisitos propios, incluido Name. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `CreateSplitKey` | `0x00000028` | 2.0 | C→S | Attributes obligatorio. Verificar reglas de partición, umbral y PrimeFieldSize por método. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `CreateUser` | `0x0000003E` | 3.0 | C→S | Attributes obligatorio. En el objeto resultante revisar Name y CredentialLink. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Deactivate` | `0x00000040` | 3.0 | C→S | Distinguir desactivación de compromiso y respetar las reglas de transición. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Decapsulate` | `0x00000042` | 3.0 | C→S | Entrada Data y salida ID de SecretData. No hay un bit DECAPSULATE en §12.1. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `DelegatedLogin` | `0x0000002F` | 2.0 | C→S | Rights obligatorio. LeaseTime admite intervalo o fecha para el ticket. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `DeriveKey` | `0x00000005` | 2.0 | C→S | Attributes y DerivationParameters figuran como obligatorios. La clave o datos dependen del método. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `DiscoverVersions` | `0x0000001E` | 2.0 | Ambos | En ambos sentidos. Mantener preferencias y gestionar intersección vacía. | `[x]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` |
+| `Encapsulate` | `0x00000041` | 3.0 | C→S | Devuelve ID de SecretData y Data. No hay un bit ENCAPSULATE en §12.1. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Export` | `0x0000002B` | 2.0 | C→S | Distinguir objeto, atributos y ausencia de material, por ejemplo tras destrucción. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `GetAttributeList` | `0x0000000C` | 2.0 | C→S | La respuesta devuelve referencias de atributos. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `GetConstraints` | `0x00000038` | 2.1 | C→S | Petición vacía. La respuesta requiere Constraints. Eliminar cualquier setter de constraints en la petición. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `GetUsageAllocation` | `0x00000011` | 2.0 | C→S | Solicitar UsageLimitsCount en las unidades del atributo. Registrar la asignación solo al confirmarse. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Hash` | `0x00000027` | 2.0 | C→S | Contemplar CorrelationValue junto con inicio, continuación y fin. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Import` | `0x0000002A` | 2.0 | C→S | Attributes obligatorio. KeyWrapType depende de si se importa envuelto. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Interop` | `0x00000034` | 2.0 | C→S | Requerir InteropFunction e InteropIdentifier. Modelar la respuesta vacía. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `JoinSplitKey` | `0x00000029` | 2.0 | C→S | Aceptar múltiples identificadores. Validar SecretDataType según destino. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Log` | `0x0000002C` | 2.0 | C→S | Enviar LogMessage sin incluir material sensible ni credenciales. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Login` | `0x0000002D` | 2.0 | C→S | LeaseTime admite intervalo o fecha en el contexto de ticket. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Logout` | `0x0000002E` | 2.0 | C→S | Invalidar el ticket indicado. Gestionar la respuesta vacía. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Notify` | `0x0000001B` | 2.0 | S→C | Las bajas se expresan mediante AttributeReference. Conservar LastChangeDate cuando proceda. | `[x]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` |
+| `Obliterate` | `0x0000003D` | 3.0 | C→S | Distinguir la eliminación de metadatos de Destroy. Nunca utilizar como sustituto implícito. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `ObtainLease` | `0x00000010` | 2.0 | C→S | Devolver LeaseTime y LastChangeDate por separado. Controlar la caducidad. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Ping` | `0x0000003B` | 2.1 | C→S | Petición y respuesta vacías. Disponible a partir de 2.1. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Pkcs11` | `0x00000033` | 2.0 | C→S | Tipar interfaz, función, entrada, salida, correlación y código de retorno según el perfil. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Poll` | `0x0000001A` | 2.0 | C→S | Pending carece de payload. Al completarse se recupera el resultado de la operación original. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Process` | `0x0000003A` | 2.1 | C→S | Tras el éxito, el siguiente Poll de esta solicitud ya no puede devolver Pending. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Put` | `0x0000001C` | 2.0 | S→C | Exigir ReplacedUniqueIdentifier para Replace. Responder sin payload salvo acuerdo específico que dispense de responder. | `[x]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` |
+| `Query` | `0x00000018` | 2.0 | Ambos | En C→S, ObjectGroups solo en 2.1. La respuesta del servidor admite 14, 14 y 15 campos respectivamente. La del cliente admite 11. | `[x]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` |
+| `QueryAsynchronousRequests` | `0x00000039` | 2.1 | C→S | Filtros compuestos opcionales y lista de solicitudes con estado en la respuesta. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `ReCertify` | `0x00000007` | 2.0 | C→S | Distinguir ID de certificado, ID de solicitud y CSR en línea. El tipo depende del valor. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `ReProvision` | `0x00000035` | 2.0 | C→S | Elegir CSR, certificado o generación en servidor. Gestionar la sustitución de la credencial y el ID de respuesta cuando exista. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Recover` | `0x00000016` | 2.0 | C→S | Recuperar del archivo y devolver el identificador. Verificar el estado resultante. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `RngRetrieve` | `0x00000025` | 2.0 | C→S | Indicar DataLength y recibir Data. Validar la longitud. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `RngSeed` | `0x00000026` | 2.0 | C→S | Aportar Data al generador y leer DataLength en la respuesta. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `SetConstraints` | `0x00000037` | 2.1 | C→S | Recibe Constraints. No confundir con GetConstraints. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `SetDefaults` | `0x00000036` | 2.1 | C→S | DefaultsInformation contiene atributos anidados. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `SetEndpointRole` | `0x00000032` | 2.0 | Ambos | Ambos sentidos. Comprobar el cambio de rol sobre el mismo canal. | `[x]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` |
+| `Validate` | `0x00000017` | 2.0 | C→S | Una cadena con certificados, identificadores o mezcla de ambos y fecha opcional. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 
 <a id="versiones"></a>
 
 ### 2.3 Adaptación entre ediciones
 
-- [ ] **Nombres.** `Name` es una estructura con `NameValue` y `NameType` en 2.x. `RotateName` aparece en 2.1 con `RotateNameValue` y `RotateNameType`. En 3.0 ambos son `TextString`. Mantener `AlternativeName` estructurado. Avisar si el usuario ha pedido preservar una distinción sin equivalente. [Name 2.1](https://docs.oasis-open.org/kmip/kmip-spec/v2.1/os/kmip-spec-v2.1-os.pdf#page=49) · [Name 3.0](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=73) · [Rotación](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=85).
-- [ ] **Enlaces.** En 2.x, `Link` contiene `LinkType` y `LinkedObjectIdentifier`. En 3.0 seleccionar uno de los 20 atributos de enlace del [anexo B](#anexo-b). Probar por separado cada correspondencia admitida y rechazar la conversión si no existe un destino inequívoco. [Enlaces 3.0](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=62).
-- [ ] **Grupos.** `ObjectGroup` es texto en 2.x. `GroupLink` referencia un grupo en 3.0. `ObjectGroups` aparece en 2.1 y contiene instancias de `ObjectGroup`, que en 3.0 se sustituyen por `GroupLink`. Comprobar también `Right`, `Constraint` y `ObjectDefaults`. [Estructuras](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=183).
-- [ ] **Envoltura.** `KeyWrappingSpecification` transmite `AttributeName` de tipo texto en 2.x. La [tabla 480 de 3.0](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=182) rotula `AttributeReference` con tipo `Text String` y la prosa habla de nombres. Documentar la variante aceptada por el perfil y probar los bytes intercambiados. No reutilizar automáticamente la codificación de la referencia genérica.
-- [ ] **Selección.** En `Locate` limitar `ObjectGroupMember` a 2.x y `ObjectClassMask` a 3.0. En la petición `Query` C→S aceptar `ObjectGroups` únicamente en 2.1. Si se ha solicitado un filtro incompatible, devolver un error antes de ampliar el ámbito de búsqueda.
-- [ ] **Pares.** En `ReKeyKeyPair` pasar de `PrivateKeyUniqueIdentifier` opcional en 2.x a `UniqueIdentifier` obligatorio en 3.0. Preservar los dos identificadores de salida. `CreateKeyPair.Seed` solo existe en 3.0 y está sujeto al algoritmo y al perfil.
-- [ ] **Identificador obligatorio.** En otras **25 operaciones** el mismo campo `UniqueIdentifier` cambia de opcional en 2.x a obligatorio en 3.0. Probar todas las filas siguientes, incluidas las que admiten referencias dentro de lotes.
+- [x] **Nombres.** `Name` es una estructura con `NameValue` y `NameType` en 2.x. `RotateName` aparece en 2.1 con `RotateNameValue` y `RotateNameType`. En 3.0 ambos son `TextString`. Mantener `AlternativeName` estructurado. Avisar si el usuario ha pedido preservar una distinción sin equivalente. [Name 2.1](https://docs.oasis-open.org/kmip/kmip-spec/v2.1/os/kmip-spec-v2.1-os.pdf#page=49) · [Name 3.0](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=73) · [Rotación](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=85).
+- [x] **Enlaces.** En 2.x, `Link` contiene `LinkType` y `LinkedObjectIdentifier`. En 3.0 seleccionar uno de los 20 atributos de enlace del [anexo B](#anexo-b). Probar por separado cada correspondencia admitida y rechazar la conversión si no existe un destino inequívoco. [Enlaces 3.0](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=62).
+- [x] **Grupos.** `ObjectGroup` es texto en 2.x. `GroupLink` referencia un grupo en 3.0. `ObjectGroups` aparece en 2.1 y contiene instancias de `ObjectGroup`, que en 3.0 se sustituyen por `GroupLink`. Comprobar también `Right`, `Constraint` y `ObjectDefaults`. [Estructuras](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=183).
+- [x] **Envoltura.** `KeyWrappingSpecification` transmite `AttributeName` de tipo texto en 2.x. La [tabla 480 de 3.0](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=182) rotula `AttributeReference` con tipo `Text String` y la prosa habla de nombres. Documentar la variante aceptada por el perfil y probar los bytes intercambiados. No reutilizar automáticamente la codificación de la referencia genérica.
+- [x] **Selección.** En `Locate` limitar `ObjectGroupMember` a 2.x y `ObjectClassMask` a 3.0. En la petición `Query` C→S aceptar `ObjectGroups` únicamente en 2.1. Si se ha solicitado un filtro incompatible, devolver un error antes de ampliar el ámbito de búsqueda.
+- [x] **Pares.** En `ReKeyKeyPair` pasar de `PrivateKeyUniqueIdentifier` opcional en 2.x a `UniqueIdentifier` obligatorio en 3.0. Preservar los dos identificadores de salida. `CreateKeyPair.Seed` solo existe en 3.0 y está sujeto al algoritmo y al perfil.
+- [x] **Identificador obligatorio.** En otras **25 operaciones** el mismo campo `UniqueIdentifier` cambia de opcional en 2.x a obligatorio en 3.0. Probar todas las filas siguientes, incluidas las que admiten referencias dentro de lotes.
 
 `Activate`, `AddAttribute`, `Decrypt`, `DeleteAttribute`, `Destroy`, `Encrypt`, `Get`, `GetAttributes`, `Mac`, `MacVerify`, `ModifyAttribute`, `ReKey`, `Revoke`, `SetAttribute`, `Sign`, `SignatureVerify`, `AdjustAttribute`, `Archive`, `Check`, `Export`, `GetAttributeList`, `GetUsageAllocation`, `ObtainLease`, `ReCertify`, `Recover`.
 
-- [ ] **Marcador de lote.** En 2.x permitir el identificador implícito únicamente si la operación y el estado del lote ordenado lo permiten. En 3.0 expresar el marcador explícitamente mediante la enumeración admitida. Validar el índice relativo, el elemento productor y la selección de la clave pública o privada en los pares. Resolver los errores de dependencias antes de enviar cuando sea posible. [Identificadores](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=93) · [Enumeraciones](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=255).
-- [ ] **Ciclo de vida.** En 2.x `RevocationReason` es obligatorio en `Revoke` y el código determina la transición. En 3.0 la razón es opcional, `Revoke` implica compromiso y `Deactivate` cubre la desactivación independiente. No degradar una operación a la otra por defecto. [Deactivate](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=114) · [Revoke](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=154).
-- [ ] **Sobre del mensaje.** Aplicar las reglas de `BatchCount`, `BatchOrderOption`, `UniqueBatchItemID` y `Ephemeral` de la [fase 4B](#fase-4b) en ambos sentidos.
+- [x] **Marcador de lote.** En 2.x permitir el identificador implícito únicamente si la operación y el estado del lote ordenado lo permiten. En 3.0 expresar el marcador explícitamente mediante la enumeración admitida. Validar el índice relativo, el elemento productor y la selección de la clave pública o privada en los pares. Resolver los errores de dependencias antes de enviar cuando sea posible. [Identificadores](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=93) · [Enumeraciones](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=255).
+- [x] **Ciclo de vida.** En 2.x `RevocationReason` es obligatorio en `Revoke` y el código determina la transición. En 3.0 la razón es opcional, `Revoke` implica compromiso y `Deactivate` cubre la desactivación independiente. No degradar una operación a la otra por defecto. [Deactivate](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=114) · [Revoke](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=154).
+- [x] **Sobre del mensaje.** Aplicar las reglas de `BatchCount`, `BatchOrderOption`, `UniqueBatchItemID` y `Ephemeral` de la [fase 4B](#fase-4b) en ambos sentidos.
 
 ### 2.4 Ejecución y resultado
 
-- [ ] Tipar los resultados con uno, varios o ningún identificador, la paginación de `Locate`, los atributos devueltos, los objetos envueltos, las listas y los resultados de validación. Distinguir `ValidityIndicator` de `ResultStatus`. Un mensaje procesado correctamente puede informar de una firma inválida.
-- [ ] Representar por elemento `Success`, `OperationFailed`, `OperationPending` y `OperationUndone`. Conservar `ResultReason`, `ResultMessage`, extensiones y referencias cuando estén presentes. Diferenciar estructura vacía, ausencia de payload y ausencia de mensaje.
-- [ ] **Flujos.** Para `Encrypt`, `Decrypt`, `Sign`, `SignatureVerify`, `MAC`, `MACVerify` y `Hash` implementar una sola parte, inicio, continuación y finalización según su tabla. Verificar `InitIndicator`, `FinalIndicator`, `CorrelationValue` y qué datos pueden aparecer en cada paso. No exponer como autenticado un resultado provisional.
-- [ ] **Asincronía del protocolo.** Recibir `AsynchronousCorrelationValue` en `Pending`, conservar la operación original, ofrecer `Poll` y `Cancel` con límites de espera y exponer el resultado real de la cancelación. En 2.1 y 3.0 añadir `QueryAsynchronousRequests` con filtros opcionales y `Process` con la garantía sobre el siguiente `Poll`. [Process](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=147).
-- [ ] **Correlación.** Separar los valores de cabecera de cliente y servidor, el token de flujo, la correlación asíncrona y el identificador del elemento de lote. Hacer que la cancelación local de una tarea y la solicitud remota `Cancel` tengan contratos distintos.
-- [ ] **Errores y reintentos.** Ante desconexión después del envío, indicar resultado desconocido. Comprobar el efecto antes de reintentar operaciones con efectos persistentes. Incluir pruebas con respuestas parciales y fuera de plazo.
+- [x] Tipar los resultados con uno, varios o ningún identificador, la paginación de `Locate`, los atributos devueltos, los objetos envueltos, las listas y los resultados de validación. Distinguir `ValidityIndicator` de `ResultStatus`. Un mensaje procesado correctamente puede informar de una firma inválida.
+- [x] Representar por elemento `Success`, `OperationFailed`, `OperationPending` y `OperationUndone`. Conservar `ResultReason`, `ResultMessage`, extensiones y referencias cuando estén presentes. Diferenciar estructura vacía, ausencia de payload y ausencia de mensaje.
+- [x] **Flujos.** Para `Encrypt`, `Decrypt`, `Sign`, `SignatureVerify`, `MAC`, `MACVerify` y `Hash` implementar una sola parte, inicio, continuación y finalización según su tabla. Verificar `InitIndicator`, `FinalIndicator`, `CorrelationValue` y qué datos pueden aparecer en cada paso. No exponer como autenticado un resultado provisional.
+- [x] **Asincronía del protocolo.** Recibir `AsynchronousCorrelationValue` en `Pending`, conservar la operación original, ofrecer `Poll` y `Cancel` con límites de espera y exponer el resultado real de la cancelación. En 2.1 y 3.0 añadir `QueryAsynchronousRequests` con filtros opcionales y `Process` con la garantía sobre el siguiente `Poll`. [Process](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=147).
+- [x] **Correlación.** Separar los valores de cabecera de cliente y servidor, el token de flujo, la correlación asíncrona y el identificador del elemento de lote. Hacer que la cancelación local de una tarea y la solicitud remota `Cancel` tengan contratos distintos.
+- [x] **Errores y reintentos.** Ante desconexión después del envío, indicar resultado desconocido. Comprobar el efecto antes de reintentar operaciones con efectos persistentes. Incluir pruebas con respuestas parciales y fuera de plazo.
 
 <a id="fase-3"></a>
 

@@ -94,6 +94,20 @@ public final class DeactivateRequest extends Request<DeactivateResponse> {
     }
 
     /**
+     * <em>Deactivation Reason</em>.
+     * An item with tag {@code DeactivationReason}.
+     * Null if absent.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public DeactivateRequest deactivationReason(KmipStructure value) {
+        return deactivationReason(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Deactivation Date</em>: when the deactivation happened, in seconds
      * since the Unix epoch.
      * Null if absent.

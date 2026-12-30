@@ -72,6 +72,17 @@ public sealed class RevokeRequest : Request<RevokeResponse>
     }
 
     /// <summary>
+    /// *Revocation Reason*. Required in KMIP 2.x.
+    /// An item with tag <c>RevocationReason</c>.
+    /// Null if absent.
+    /// </summary>
+    public RevokeRequest WithRevocationReason(KmipStructure? value)
+    {
+        RevocationReason = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>
     /// *Compromise Occurrence Date*: when the key was compromised, if
     /// that is the reason and it is known; in seconds since the Unix
     /// epoch.

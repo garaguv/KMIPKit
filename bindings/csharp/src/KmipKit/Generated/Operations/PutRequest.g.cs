@@ -111,6 +111,16 @@ public sealed class PutRequest : Request<PutResponse>
     }
 
     /// <summary>
+    /// The object.
+    /// An item whose tag is the type of the object.
+    /// </summary>
+    public PutRequest WithObject(KmipStructure? value)
+    {
+        Object = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>
     /// *Attributes* the server sends with the object.
     /// Null if absent.
     /// </summary>

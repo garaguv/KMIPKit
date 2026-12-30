@@ -94,6 +94,24 @@ public final class SetAttributeRequest extends Request<SetAttributeResponse> {
         return this;
     }
 
+    /**
+     * <em>New Attribute</em>: the attribute and its new value.
+     * The item of one attribute.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public SetAttributeRequest newAttribute(KmipStructure value) {
+        return newAttribute(value == null ? null : value.item());
+    }
+
+    /** The same, from a single-entry {@link Attributes} builder. */
+    public SetAttributeRequest newAttribute(Attributes value) {
+        return newAttribute(value == null ? null : value.singleItem());
+    }
+
     @Override
     public int operation() {
         return Operation.SET_ATTRIBUTE;

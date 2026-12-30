@@ -149,6 +149,11 @@ def id_pointer(value: str | Id, what: str) -> Any:
 def _handle(value: Any, kind: type[Any], keep: Keep, what: str) -> int | None:
     if value is None:
         return None
+    if kind is Item:
+        if isinstance(value, Structure):
+            value = value.to_item()
+        elif isinstance(value, Attributes):
+            value = value.single_item()
     if not isinstance(value, kind):
         raise TypeError(f"{what} is {kind.__name__}, not {type(value).__name__}")
     return keep.item(value)

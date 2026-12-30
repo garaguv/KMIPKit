@@ -66,6 +66,17 @@ public sealed class DeactivateRequest : Request<DeactivateResponse>
     }
 
     /// <summary>
+    /// *Deactivation Reason*.
+    /// An item with tag <c>DeactivationReason</c>.
+    /// Null if absent.
+    /// </summary>
+    public DeactivateRequest WithDeactivationReason(KmipStructure? value)
+    {
+        DeactivationReason = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>
     /// *Deactivation Date*: when the deactivation happened, in seconds
     /// since the Unix epoch.
     /// Null if absent.

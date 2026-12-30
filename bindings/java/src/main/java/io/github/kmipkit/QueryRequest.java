@@ -84,6 +84,21 @@ public final class QueryRequest extends Request<QueryResponse> {
         return this;
     }
 
+    /**
+     * <em>Object Groups</em>: answer for the members of these groups only.
+     * KMIP 2.1 client-to-server only (OASIS 2.1 Table 282; removed in 3.0 Table 391).
+     * An item with tag {@code ObjectGroups}.
+     * Null if absent.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public QueryRequest objectGroups(KmipStructure value) {
+        return objectGroups(value == null ? null : value.item());
+    }
+
     @Override
     public int operation() {
         return Operation.QUERY;

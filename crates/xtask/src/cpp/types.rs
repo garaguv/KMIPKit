@@ -180,7 +180,7 @@ fn structure(out: &mut String, each: &Type, names: &Names) -> Result<(), String>
         let _ = writeln!(
             out,
             "    /// Sets `{member}` and returns `*this` for fluent chaining.\n    \
-             {name}& with_{member}({} value) {{ {member} = std::move(value); return *this; }}",
+             {name}& with_{member}({} v) {{ this->{member} = std::move(v); return *this; }}",
             crossing.cpp_type
         );
     }

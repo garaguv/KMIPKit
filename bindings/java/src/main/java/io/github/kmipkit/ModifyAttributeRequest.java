@@ -102,6 +102,26 @@ public final class ModifyAttributeRequest extends Request<ModifyAttributeRespons
     }
 
     /**
+     * <em>Current Attribute</em>: the value to replace, needed when the
+     * attribute has several.
+     * The item of one attribute.
+     * Null if absent.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public ModifyAttributeRequest currentAttribute(KmipStructure value) {
+        return currentAttribute(value == null ? null : value.item());
+    }
+
+    /** The same, from a single-entry {@link Attributes} builder. */
+    public ModifyAttributeRequest currentAttribute(Attributes value) {
+        return currentAttribute(value == null ? null : value.singleItem());
+    }
+
+    /**
      * <em>New Attribute</em>: the new value.
      * The item of one attribute.
      *
@@ -121,6 +141,24 @@ public final class ModifyAttributeRequest extends Request<ModifyAttributeRespons
     public ModifyAttributeRequest newAttribute(Item value) {
         this.newAttribute = value;
         return this;
+    }
+
+    /**
+     * <em>New Attribute</em>: the new value.
+     * The item of one attribute.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public ModifyAttributeRequest newAttribute(KmipStructure value) {
+        return newAttribute(value == null ? null : value.item());
+    }
+
+    /** The same, from a single-entry {@link Attributes} builder. */
+    public ModifyAttributeRequest newAttribute(Attributes value) {
+        return newAttribute(value == null ? null : value.singleItem());
     }
 
     @Override

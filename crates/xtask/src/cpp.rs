@@ -932,9 +932,11 @@ fn generate_operations_hpp(
     let mut out = format!(
         "{NOTICE}\n\n\
          #pragma once\n\n\
+         #include <concepts>\n\
          #include <cstdint>\n\
          #include <optional>\n\
          #include <string>\n\
+         #include <utility>\n\
          #include <vector>\n\n\
          #include \"kmipkit/attributes.hpp\"\n\
          #include \"kmipkit/generated/constants.hpp\"\n\
@@ -1022,6 +1024,46 @@ fn write_payload_struct(
             "    /// Raw response bytes, vendor extensions and unreadable attributes.\n\
              \x20   ResponseInfo info{};\n",
         );
+    } else if !fields.is_empty() {
+        out.push('\n');
+        for field in fields {
+            let m = member(&field.field.name);
+            let cpp_type = field.crossing.cpp_type.as_str();
+            let _ = writeln!(
+                out,
+                "    /// Sets `{m}` and returns `*this` for fluent chaining.\n    \
+                 {name}& with_{m}({cpp_type} v) {{ this->{m} = std::move(v); return *this; }}"
+            );
+            if cpp_type == "Item" || cpp_type == "std::optional<Item>" {
+                let _ = writeln!(
+                    out,
+                    "    /// Converts a typed structure via `to_item()` and sets `{m}`.\n    \
+                     template <typename T>\n        \
+                     requires requires(const T& x) {{ {{ x.to_item() }} -> std::same_as<Item>; }}\n    \
+                     {name}& with_{m}(const T& v) {{ this->{m} = v.to_item(); return *this; }}"
+                );
+                if matches!(
+                    field.field.name.as_str(),
+                    "new_attribute" | "current_attribute"
+                ) {
+                    let _ = writeln!(
+                        out,
+                        "    /// Sets `{m}` from a single-entry `Attributes` list.\n    \
+                         {name}& with_{m}(const Attributes& v) {{ this->{m} = v.single_item(); return *this; }}"
+                    );
+                }
+            } else if cpp_type == "std::vector<Item>" {
+                let _ = writeln!(
+                    out,
+                    "    /// Appends an item to `{m}` and returns `*this`.\n    \
+                     {name}& add_{m}(Item v) {{ this->{m}.push_back(std::move(v)); return *this; }}\n    \
+                     /// Converts a typed structure via `to_item()` and appends it to `{m}`.\n    \
+                     template <typename T>\n        \
+                     requires requires(const T& x) {{ {{ x.to_item() }} -> std::same_as<Item>; }}\n    \
+                     {name}& add_{m}(const T& v) {{ this->{m}.push_back(v.to_item()); return *this; }}"
+                );
+            }
+        }
     }
     if is_response && op_pascal != "Poll" {
         let _ = writeln!(

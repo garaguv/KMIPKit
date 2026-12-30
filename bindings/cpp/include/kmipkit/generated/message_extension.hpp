@@ -21,11 +21,11 @@ struct MessageExtension {
     std::vector<Item> vendor_extension{};
 
     /// Sets `vendor_identification` and returns `*this` for fluent chaining.
-    MessageExtension& with_vendor_identification(std::string value) { vendor_identification = std::move(value); return *this; }
+    MessageExtension& with_vendor_identification(std::string v) { this->vendor_identification = std::move(v); return *this; }
     /// Sets `criticality_indicator` and returns `*this` for fluent chaining.
-    MessageExtension& with_criticality_indicator(bool value) { criticality_indicator = std::move(value); return *this; }
+    MessageExtension& with_criticality_indicator(bool v) { this->criticality_indicator = std::move(v); return *this; }
     /// Sets `vendor_extension` and returns `*this` for fluent chaining.
-    MessageExtension& with_vendor_extension(std::vector<Item> value) { vendor_extension = std::move(value); return *this; }
+    MessageExtension& with_vendor_extension(std::vector<Item> v) { this->vendor_extension = std::move(v); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.

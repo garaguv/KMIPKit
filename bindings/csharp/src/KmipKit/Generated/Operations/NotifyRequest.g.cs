@@ -83,6 +83,15 @@ public sealed class NotifyRequest : Request<NotifyResponse>
         return this;
     }
 
+    /// <summary>Sets <see cref="DeletedAttributes"/> from typed <see cref="KmipStructure"/> instances.</summary>
+    public NotifyRequest WithDeletedAttributes(params KmipStructure[] values)
+    {
+        var list = new List<Item>(values.Length);
+        foreach (var each in values) { list.Add(each.ToItem()); }
+        DeletedAttributes = list;
+        return this;
+    }
+
     /// <inheritdoc />
     public override uint Operation => Spec.Operation.Notify;
 

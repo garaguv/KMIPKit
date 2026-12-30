@@ -117,6 +117,21 @@ public final class EncryptRequest extends Request<EncryptResponse> {
     }
 
     /**
+     * <em>Cryptographic Parameters</em> (mode, padding, hashing algorithm...);
+     * if absent, those of the key are used.
+     * An item with tag {@code CryptographicParameters}.
+     * Null if absent.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public EncryptRequest cryptographicParameters(KmipStructure value) {
+        return cryptographicParameters(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Data</em> to encrypt.
      * Null if absent.
      *

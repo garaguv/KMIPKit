@@ -55,6 +55,20 @@ public final class SetConstraintsRequest extends Request<SetConstraintsResponse>
         return this;
     }
 
+    /**
+     * <em>Constraints</em> to apply from now on.
+     * An item with tag {@code Constraints}.
+     * Null if absent.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public SetConstraintsRequest constraints(KmipStructure value) {
+        return constraints(value == null ? null : value.item());
+    }
+
     @Override
     public int operation() {
         return Operation.SET_CONSTRAINTS;

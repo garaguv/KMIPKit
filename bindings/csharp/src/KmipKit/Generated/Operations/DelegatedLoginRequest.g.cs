@@ -44,6 +44,17 @@ public sealed class DelegatedLoginRequest : Request<DelegatedLoginResponse>
     }
 
     /// <summary>
+    /// *Lease Time*: how long the ticket should last.
+    /// An item with tag <c>LeaseTime</c>.
+    /// Null if absent.
+    /// </summary>
+    public DelegatedLoginRequest WithLeaseTime(KmipStructure? value)
+    {
+        LeaseTime = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>
     /// *Request Count*: how many requests may be made with the ticket.
     /// Null if absent.
     /// </summary>
@@ -78,6 +89,17 @@ public sealed class DelegatedLoginRequest : Request<DelegatedLoginResponse>
     }
 
     /// <summary>
+    /// *Usage Limits* for the operations performed with the ticket.
+    /// An item with tag <c>UsageLimits</c>.
+    /// Null if absent.
+    /// </summary>
+    public DelegatedLoginRequest WithUsageLimits(KmipStructure? value)
+    {
+        UsageLimits = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>
     /// *Rights* the ticket gives its holder.
     /// An item with tag <c>Rights</c>.
     /// </summary>
@@ -90,6 +112,16 @@ public sealed class DelegatedLoginRequest : Request<DelegatedLoginResponse>
     public DelegatedLoginRequest WithRights(Item? value)
     {
         Rights = value;
+        return this;
+    }
+
+    /// <summary>
+    /// *Rights* the ticket gives its holder.
+    /// An item with tag <c>Rights</c>.
+    /// </summary>
+    public DelegatedLoginRequest WithRights(KmipStructure? value)
+    {
+        Rights = value?.ToItem();
         return this;
     }
 

@@ -74,6 +74,17 @@ public sealed class CreateCredentialRequest : Request<CreateCredentialResponse>
         return this;
     }
 
+    /// <summary>
+    /// The credential: a *Password Credential*, *Device Credential*, *Hashed
+    /// Password Credential*, *OTP Credential* or *Certificate*.
+    /// An item whose tag is the type of the object.
+    /// </summary>
+    public CreateCredentialRequest WithCredential(KmipStructure? value)
+    {
+        Credential = value?.ToItem();
+        return this;
+    }
+
     /// <inheritdoc />
     public override uint Operation => Spec.Operation.CreateCredential;
 

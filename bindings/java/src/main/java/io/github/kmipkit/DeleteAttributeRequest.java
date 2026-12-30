@@ -100,6 +100,25 @@ public final class DeleteAttributeRequest extends Request<DeleteAttributeRespons
     }
 
     /**
+     * <em>Current Attribute</em>: the attribute and value to delete.
+     * The item of one attribute.
+     * Null if absent.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public DeleteAttributeRequest currentAttribute(KmipStructure value) {
+        return currentAttribute(value == null ? null : value.item());
+    }
+
+    /** The same, from a single-entry {@link Attributes} builder. */
+    public DeleteAttributeRequest currentAttribute(Attributes value) {
+        return currentAttribute(value == null ? null : value.singleItem());
+    }
+
+    /**
      * <em>Attribute Reference</em>: the attribute to delete, with all its
      * values.
      * An item with tag {@code AttributeReference}.
@@ -123,6 +142,21 @@ public final class DeleteAttributeRequest extends Request<DeleteAttributeRespons
     public DeleteAttributeRequest attributeReference(Item value) {
         this.attributeReference = value;
         return this;
+    }
+
+    /**
+     * <em>Attribute Reference</em>: the attribute to delete, with all its
+     * values.
+     * An item with tag {@code AttributeReference}.
+     * Null if absent.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public DeleteAttributeRequest attributeReference(KmipStructure value) {
+        return attributeReference(value == null ? null : value.item());
     }
 
     @Override

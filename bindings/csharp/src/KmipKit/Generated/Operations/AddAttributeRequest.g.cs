@@ -68,6 +68,23 @@ public sealed class AddAttributeRequest : Request<AddAttributeResponse>
         return this;
     }
 
+    /// <summary>
+    /// *New Attribute*: the attribute to add.
+    /// The item of one attribute.
+    /// </summary>
+    public AddAttributeRequest WithNewAttribute(KmipStructure? value)
+    {
+        NewAttribute = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>Sets <see cref="NewAttribute"/> from a single-entry <see cref="Attributes"/> builder.</summary>
+    public AddAttributeRequest WithNewAttribute(Attributes? value)
+    {
+        NewAttribute = value?.SingleItem();
+        return this;
+    }
+
     /// <inheritdoc />
     public override uint Operation => Spec.Operation.AddAttribute;
 

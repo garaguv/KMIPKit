@@ -2,9 +2,11 @@
 
 #pragma once
 
+#include <concepts>
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "kmipkit/attributes.hpp"
@@ -29,6 +31,9 @@ struct ActivateRequest {
     /// 2.x, means the ID Placeholder.
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
+
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    ActivateRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -87,6 +92,17 @@ struct AddAttributeRequest {
     /// *New Attribute*: the attribute to add.
     /// The item of one attribute.
     Item new_attribute{};
+
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    AddAttributeRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `new_attribute` and returns `*this` for fluent chaining.
+    AddAttributeRequest& with_new_attribute(Item v) { this->new_attribute = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `new_attribute`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    AddAttributeRequest& with_new_attribute(const T& v) { this->new_attribute = v.to_item(); return *this; }
+    /// Sets `new_attribute` from a single-entry `Attributes` list.
+    AddAttributeRequest& with_new_attribute(const Attributes& v) { this->new_attribute = v.single_item(); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -151,6 +167,23 @@ struct AdjustAttributeRequest {
     /// An item with tag `Tag::AdjustmentValue`; `std::nullopt` if absent.
     std::optional<Item> adjustment_value{};
 
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    AdjustAttributeRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `attribute_reference` and returns `*this` for fluent chaining.
+    AdjustAttributeRequest& with_attribute_reference(Item v) { this->attribute_reference = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `attribute_reference`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    AdjustAttributeRequest& with_attribute_reference(const T& v) { this->attribute_reference = v.to_item(); return *this; }
+    /// Sets `adjustment_type` and returns `*this` for fluent chaining.
+    AdjustAttributeRequest& with_adjustment_type(spec::AdjustmentType v) { this->adjustment_type = std::move(v); return *this; }
+    /// Sets `adjustment_value` and returns `*this` for fluent chaining.
+    AdjustAttributeRequest& with_adjustment_value(std::optional<Item> v) { this->adjustment_value = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `adjustment_value`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    AdjustAttributeRequest& with_adjustment_value(const T& v) { this->adjustment_value = v.to_item(); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -206,6 +239,9 @@ struct ArchiveRequest {
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
 
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    ArchiveRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -258,6 +294,9 @@ struct OperationTraits<ArchiveRequest> {
 struct CancelRequest {
     /// *Asynchronous Correlation Value* of the request to cancel.
     std::vector<std::uint8_t> asynchronous_correlation_value{};
+
+    /// Sets `asynchronous_correlation_value` and returns `*this` for fluent chaining.
+    CancelRequest& with_asynchronous_correlation_value(std::vector<std::uint8_t> v) { this->asynchronous_correlation_value = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -330,6 +369,17 @@ struct CertifyRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    CertifyRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `certificate_request_type` and returns `*this` for fluent chaining.
+    CertifyRequest& with_certificate_request_type(std::optional<spec::CertificateRequestType> v) { this->certificate_request_type = std::move(v); return *this; }
+    /// Sets `certificate_request_value` and returns `*this` for fluent chaining.
+    CertifyRequest& with_certificate_request_value(std::optional<std::vector<std::uint8_t>> v) { this->certificate_request_value = std::move(v); return *this; }
+    /// Sets `attributes` and returns `*this` for fluent chaining.
+    CertifyRequest& with_attributes(std::optional<Attributes> v) { this->attributes = std::move(v); return *this; }
+    /// Sets `protection_storage_masks` and returns `*this` for fluent chaining.
+    CertifyRequest& with_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> v) { this->protection_storage_masks = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -393,6 +443,15 @@ struct CheckRequest {
     /// *Lease Time* the client wants, in seconds.
     /// `std::nullopt` if absent.
     std::optional<std::uint32_t> lease_time{};
+
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    CheckRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `usage_limits_count` and returns `*this` for fluent chaining.
+    CheckRequest& with_usage_limits_count(std::optional<std::int64_t> v) { this->usage_limits_count = std::move(v); return *this; }
+    /// Sets `cryptographic_usage_mask` and returns `*this` for fluent chaining.
+    CheckRequest& with_cryptographic_usage_mask(std::optional<spec::CryptographicUsageMask> v) { this->cryptographic_usage_mask = std::move(v); return *this; }
+    /// Sets `lease_time` and returns `*this` for fluent chaining.
+    CheckRequest& with_lease_time(std::optional<std::uint32_t> v) { this->lease_time = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -466,6 +525,13 @@ struct CreateRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
+    /// Sets `object_type` and returns `*this` for fluent chaining.
+    CreateRequest& with_object_type(spec::ObjectType v) { this->object_type = std::move(v); return *this; }
+    /// Sets `attributes` and returns `*this` for fluent chaining.
+    CreateRequest& with_attributes(Attributes v) { this->attributes = std::move(v); return *this; }
+    /// Sets `protection_storage_masks` and returns `*this` for fluent chaining.
+    CreateRequest& with_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> v) { this->protection_storage_masks = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -527,6 +593,17 @@ struct CreateCredentialRequest {
     /// An item whose tag is the type of the object.
     Item credential{};
 
+    /// Sets `credential_type` and returns `*this` for fluent chaining.
+    CreateCredentialRequest& with_credential_type(spec::CredentialType v) { this->credential_type = std::move(v); return *this; }
+    /// Sets `attributes` and returns `*this` for fluent chaining.
+    CreateCredentialRequest& with_attributes(Attributes v) { this->attributes = std::move(v); return *this; }
+    /// Sets `credential` and returns `*this` for fluent chaining.
+    CreateCredentialRequest& with_credential(Item v) { this->credential = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `credential`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    CreateCredentialRequest& with_credential(const T& v) { this->credential = v.to_item(); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -579,6 +656,9 @@ struct OperationTraits<CreateCredentialRequest> {
 struct CreateGroupRequest {
     /// *Attributes* of the new object.
     Attributes attributes{};
+
+    /// Sets `attributes` and returns `*this` for fluent chaining.
+    CreateGroupRequest& with_attributes(Attributes v) { this->attributes = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -654,6 +734,21 @@ struct CreateKeyPairRequest {
     /// `std::nullopt` if absent.
     std::optional<Secret> seed{};
 
+    /// Sets `common_attributes` and returns `*this` for fluent chaining.
+    CreateKeyPairRequest& with_common_attributes(std::optional<Attributes> v) { this->common_attributes = std::move(v); return *this; }
+    /// Sets `private_key_attributes` and returns `*this` for fluent chaining.
+    CreateKeyPairRequest& with_private_key_attributes(std::optional<Attributes> v) { this->private_key_attributes = std::move(v); return *this; }
+    /// Sets `public_key_attributes` and returns `*this` for fluent chaining.
+    CreateKeyPairRequest& with_public_key_attributes(std::optional<Attributes> v) { this->public_key_attributes = std::move(v); return *this; }
+    /// Sets `common_protection_storage_masks` and returns `*this` for fluent chaining.
+    CreateKeyPairRequest& with_common_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> v) { this->common_protection_storage_masks = std::move(v); return *this; }
+    /// Sets `private_protection_storage_masks` and returns `*this` for fluent chaining.
+    CreateKeyPairRequest& with_private_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> v) { this->private_protection_storage_masks = std::move(v); return *this; }
+    /// Sets `public_protection_storage_masks` and returns `*this` for fluent chaining.
+    CreateKeyPairRequest& with_public_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> v) { this->public_protection_storage_masks = std::move(v); return *this; }
+    /// Sets `seed` and returns `*this` for fluent chaining.
+    CreateKeyPairRequest& with_seed(std::optional<Secret> v) { this->seed = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -728,6 +823,23 @@ struct CreateSplitKeyRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
+    /// Sets `object_type` and returns `*this` for fluent chaining.
+    CreateSplitKeyRequest& with_object_type(spec::ObjectType v) { this->object_type = std::move(v); return *this; }
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    CreateSplitKeyRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `split_key_parts` and returns `*this` for fluent chaining.
+    CreateSplitKeyRequest& with_split_key_parts(std::int32_t v) { this->split_key_parts = std::move(v); return *this; }
+    /// Sets `split_key_threshold` and returns `*this` for fluent chaining.
+    CreateSplitKeyRequest& with_split_key_threshold(std::int32_t v) { this->split_key_threshold = std::move(v); return *this; }
+    /// Sets `split_key_method` and returns `*this` for fluent chaining.
+    CreateSplitKeyRequest& with_split_key_method(spec::SplitKeyMethod v) { this->split_key_method = std::move(v); return *this; }
+    /// Sets `prime_field_size` and returns `*this` for fluent chaining.
+    CreateSplitKeyRequest& with_prime_field_size(std::optional<std::vector<std::uint8_t>> v) { this->prime_field_size = std::move(v); return *this; }
+    /// Sets `attributes` and returns `*this` for fluent chaining.
+    CreateSplitKeyRequest& with_attributes(Attributes v) { this->attributes = std::move(v); return *this; }
+    /// Sets `protection_storage_masks` and returns `*this` for fluent chaining.
+    CreateSplitKeyRequest& with_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> v) { this->protection_storage_masks = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -780,6 +892,9 @@ struct OperationTraits<CreateSplitKeyRequest> {
 struct CreateUserRequest {
     /// *Attributes* of the new object.
     Attributes attributes{};
+
+    /// Sets `attributes` and returns `*this` for fluent chaining.
+    CreateUserRequest& with_attributes(Attributes v) { this->attributes = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -840,6 +955,17 @@ struct DeactivateRequest {
     /// since the Unix epoch.
     /// `std::nullopt` if absent.
     std::optional<std::int64_t> deactivation_date{};
+
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    DeactivateRequest& with_unique_identifier(Id v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `deactivation_reason` and returns `*this` for fluent chaining.
+    DeactivateRequest& with_deactivation_reason(std::optional<Item> v) { this->deactivation_reason = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `deactivation_reason`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    DeactivateRequest& with_deactivation_reason(const T& v) { this->deactivation_reason = v.to_item(); return *this; }
+    /// Sets `deactivation_date` and returns `*this` for fluent chaining.
+    DeactivateRequest& with_deactivation_date(std::optional<std::int64_t> v) { this->deactivation_date = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -902,6 +1028,19 @@ struct DecapsulateRequest {
     /// *Attributes* of the new secret.
     /// `std::nullopt` if absent.
     std::optional<Attributes> attributes{};
+
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    DecapsulateRequest& with_unique_identifier(Id v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `cryptographic_parameters` and returns `*this` for fluent chaining.
+    DecapsulateRequest& with_cryptographic_parameters(std::optional<Item> v) { this->cryptographic_parameters = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `cryptographic_parameters`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    DecapsulateRequest& with_cryptographic_parameters(const T& v) { this->cryptographic_parameters = v.to_item(); return *this; }
+    /// Sets `data` and returns `*this` for fluent chaining.
+    DecapsulateRequest& with_data(Secret v) { this->data = std::move(v); return *this; }
+    /// Sets `attributes` and returns `*this` for fluent chaining.
+    DecapsulateRequest& with_attributes(std::optional<Attributes> v) { this->attributes = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -988,6 +1127,29 @@ struct DecryptRequest {
     /// `std::nullopt` if absent.
     std::optional<std::vector<std::uint8_t>> authenticated_encryption_tag{};
 
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    DecryptRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `cryptographic_parameters` and returns `*this` for fluent chaining.
+    DecryptRequest& with_cryptographic_parameters(std::optional<Item> v) { this->cryptographic_parameters = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `cryptographic_parameters`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    DecryptRequest& with_cryptographic_parameters(const T& v) { this->cryptographic_parameters = v.to_item(); return *this; }
+    /// Sets `data` and returns `*this` for fluent chaining.
+    DecryptRequest& with_data(std::optional<OperationData> v) { this->data = std::move(v); return *this; }
+    /// Sets `iv_counter_nonce` and returns `*this` for fluent chaining.
+    DecryptRequest& with_iv_counter_nonce(std::optional<std::vector<std::uint8_t>> v) { this->iv_counter_nonce = std::move(v); return *this; }
+    /// Sets `correlation_value` and returns `*this` for fluent chaining.
+    DecryptRequest& with_correlation_value(std::optional<std::vector<std::uint8_t>> v) { this->correlation_value = std::move(v); return *this; }
+    /// Sets `init_indicator` and returns `*this` for fluent chaining.
+    DecryptRequest& with_init_indicator(std::optional<bool> v) { this->init_indicator = std::move(v); return *this; }
+    /// Sets `final_indicator` and returns `*this` for fluent chaining.
+    DecryptRequest& with_final_indicator(std::optional<bool> v) { this->final_indicator = std::move(v); return *this; }
+    /// Sets `authenticated_encryption_additional_data` and returns `*this` for fluent chaining.
+    DecryptRequest& with_authenticated_encryption_additional_data(std::optional<std::vector<std::uint8_t>> v) { this->authenticated_encryption_additional_data = std::move(v); return *this; }
+    /// Sets `authenticated_encryption_tag` and returns `*this` for fluent chaining.
+    DecryptRequest& with_authenticated_encryption_tag(std::optional<std::vector<std::uint8_t>> v) { this->authenticated_encryption_tag = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -1060,6 +1222,27 @@ struct DelegatedLoginRequest {
     /// An item with tag `Tag::Rights`.
     Item rights{};
 
+    /// Sets `lease_time` and returns `*this` for fluent chaining.
+    DelegatedLoginRequest& with_lease_time(std::optional<Item> v) { this->lease_time = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `lease_time`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    DelegatedLoginRequest& with_lease_time(const T& v) { this->lease_time = v.to_item(); return *this; }
+    /// Sets `request_count` and returns `*this` for fluent chaining.
+    DelegatedLoginRequest& with_request_count(std::optional<std::int32_t> v) { this->request_count = std::move(v); return *this; }
+    /// Sets `usage_limits` and returns `*this` for fluent chaining.
+    DelegatedLoginRequest& with_usage_limits(std::optional<Item> v) { this->usage_limits = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `usage_limits`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    DelegatedLoginRequest& with_usage_limits(const T& v) { this->usage_limits = v.to_item(); return *this; }
+    /// Sets `rights` and returns `*this` for fluent chaining.
+    DelegatedLoginRequest& with_rights(Item v) { this->rights = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `rights`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    DelegatedLoginRequest& with_rights(const T& v) { this->rights = v.to_item(); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -1123,6 +1306,23 @@ struct DeleteAttributeRequest {
     /// An item with tag `Tag::AttributeReference`; `std::nullopt` if absent.
     std::optional<Item> attribute_reference{};
 
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    DeleteAttributeRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `current_attribute` and returns `*this` for fluent chaining.
+    DeleteAttributeRequest& with_current_attribute(std::optional<Item> v) { this->current_attribute = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `current_attribute`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    DeleteAttributeRequest& with_current_attribute(const T& v) { this->current_attribute = v.to_item(); return *this; }
+    /// Sets `current_attribute` from a single-entry `Attributes` list.
+    DeleteAttributeRequest& with_current_attribute(const Attributes& v) { this->current_attribute = v.single_item(); return *this; }
+    /// Sets `attribute_reference` and returns `*this` for fluent chaining.
+    DeleteAttributeRequest& with_attribute_reference(std::optional<Item> v) { this->attribute_reference = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `attribute_reference`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    DeleteAttributeRequest& with_attribute_reference(const T& v) { this->attribute_reference = v.to_item(); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -1185,6 +1385,21 @@ struct DeriveKeyRequest {
     /// *Attributes* of the new object; its length must be among them.
     Attributes attributes{};
 
+    /// Sets `object_type` and returns `*this` for fluent chaining.
+    DeriveKeyRequest& with_object_type(spec::ObjectType v) { this->object_type = std::move(v); return *this; }
+    /// Sets `unique_identifiers` and returns `*this` for fluent chaining.
+    DeriveKeyRequest& with_unique_identifiers(std::vector<Id> v) { this->unique_identifiers = std::move(v); return *this; }
+    /// Sets `derivation_method` and returns `*this` for fluent chaining.
+    DeriveKeyRequest& with_derivation_method(spec::DerivationMethod v) { this->derivation_method = std::move(v); return *this; }
+    /// Sets `derivation_parameters` and returns `*this` for fluent chaining.
+    DeriveKeyRequest& with_derivation_parameters(Item v) { this->derivation_parameters = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `derivation_parameters`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    DeriveKeyRequest& with_derivation_parameters(const T& v) { this->derivation_parameters = v.to_item(); return *this; }
+    /// Sets `attributes` and returns `*this` for fluent chaining.
+    DeriveKeyRequest& with_attributes(Attributes v) { this->attributes = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -1239,6 +1454,9 @@ struct DestroyRequest {
     /// 2.x, means the ID Placeholder.
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
+
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    DestroyRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -1295,6 +1513,15 @@ struct DiscoverVersionsRequest {
     /// its own.
     /// Items with tag `Tag::ProtocolVersion`.
     std::vector<Item> protocol_versions{};
+
+    /// Sets `protocol_versions` and returns `*this` for fluent chaining.
+    DiscoverVersionsRequest& with_protocol_versions(std::vector<Item> v) { this->protocol_versions = std::move(v); return *this; }
+    /// Appends an item to `protocol_versions` and returns `*this`.
+    DiscoverVersionsRequest& add_protocol_versions(Item v) { this->protocol_versions.push_back(std::move(v)); return *this; }
+    /// Converts a typed structure via `to_item()` and appends it to `protocol_versions`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    DiscoverVersionsRequest& add_protocol_versions(const T& v) { this->protocol_versions.push_back(v.to_item()); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -1357,6 +1584,17 @@ struct EncapsulateRequest {
     /// *Attributes* of the new secret.
     /// `std::nullopt` if absent.
     std::optional<Attributes> attributes{};
+
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    EncapsulateRequest& with_unique_identifier(Id v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `cryptographic_parameters` and returns `*this` for fluent chaining.
+    EncapsulateRequest& with_cryptographic_parameters(std::optional<Item> v) { this->cryptographic_parameters = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `cryptographic_parameters`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    EncapsulateRequest& with_cryptographic_parameters(const T& v) { this->cryptographic_parameters = v.to_item(); return *this; }
+    /// Sets `attributes` and returns `*this` for fluent chaining.
+    EncapsulateRequest& with_attributes(std::optional<Attributes> v) { this->attributes = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -1442,6 +1680,27 @@ struct EncryptRequest {
     /// `std::nullopt` if absent.
     std::optional<std::vector<std::uint8_t>> authenticated_encryption_additional_data{};
 
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    EncryptRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `cryptographic_parameters` and returns `*this` for fluent chaining.
+    EncryptRequest& with_cryptographic_parameters(std::optional<Item> v) { this->cryptographic_parameters = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `cryptographic_parameters`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    EncryptRequest& with_cryptographic_parameters(const T& v) { this->cryptographic_parameters = v.to_item(); return *this; }
+    /// Sets `data` and returns `*this` for fluent chaining.
+    EncryptRequest& with_data(std::optional<OperationData> v) { this->data = std::move(v); return *this; }
+    /// Sets `iv_counter_nonce` and returns `*this` for fluent chaining.
+    EncryptRequest& with_iv_counter_nonce(std::optional<std::vector<std::uint8_t>> v) { this->iv_counter_nonce = std::move(v); return *this; }
+    /// Sets `correlation_value` and returns `*this` for fluent chaining.
+    EncryptRequest& with_correlation_value(std::optional<std::vector<std::uint8_t>> v) { this->correlation_value = std::move(v); return *this; }
+    /// Sets `init_indicator` and returns `*this` for fluent chaining.
+    EncryptRequest& with_init_indicator(std::optional<bool> v) { this->init_indicator = std::move(v); return *this; }
+    /// Sets `final_indicator` and returns `*this` for fluent chaining.
+    EncryptRequest& with_final_indicator(std::optional<bool> v) { this->final_indicator = std::move(v); return *this; }
+    /// Sets `authenticated_encryption_additional_data` and returns `*this` for fluent chaining.
+    EncryptRequest& with_authenticated_encryption_additional_data(std::optional<std::vector<std::uint8_t>> v) { this->authenticated_encryption_additional_data = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -1525,6 +1784,21 @@ struct ExportRequest {
     /// An item with tag `Tag::KeyWrappingSpecification`; `std::nullopt` if absent.
     std::optional<Item> key_wrapping_specification{};
 
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    ExportRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `key_format_type` and returns `*this` for fluent chaining.
+    ExportRequest& with_key_format_type(std::optional<spec::KeyFormatType> v) { this->key_format_type = std::move(v); return *this; }
+    /// Sets `key_wrap_type` and returns `*this` for fluent chaining.
+    ExportRequest& with_key_wrap_type(std::optional<spec::KeyWrapType> v) { this->key_wrap_type = std::move(v); return *this; }
+    /// Sets `key_compression_type` and returns `*this` for fluent chaining.
+    ExportRequest& with_key_compression_type(std::optional<spec::KeyCompressionType> v) { this->key_compression_type = std::move(v); return *this; }
+    /// Sets `key_wrapping_specification` and returns `*this` for fluent chaining.
+    ExportRequest& with_key_wrapping_specification(std::optional<Item> v) { this->key_wrapping_specification = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `key_wrapping_specification`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    ExportRequest& with_key_wrapping_specification(const T& v) { this->key_wrapping_specification = v.to_item(); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -1600,6 +1874,21 @@ struct GetRequest {
     /// An item with tag `Tag::KeyWrappingSpecification`; `std::nullopt` if absent.
     std::optional<Item> key_wrapping_specification{};
 
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    GetRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `key_format_type` and returns `*this` for fluent chaining.
+    GetRequest& with_key_format_type(std::optional<spec::KeyFormatType> v) { this->key_format_type = std::move(v); return *this; }
+    /// Sets `key_wrap_type` and returns `*this` for fluent chaining.
+    GetRequest& with_key_wrap_type(std::optional<spec::KeyWrapType> v) { this->key_wrap_type = std::move(v); return *this; }
+    /// Sets `key_compression_type` and returns `*this` for fluent chaining.
+    GetRequest& with_key_compression_type(std::optional<spec::KeyCompressionType> v) { this->key_compression_type = std::move(v); return *this; }
+    /// Sets `key_wrapping_specification` and returns `*this` for fluent chaining.
+    GetRequest& with_key_wrapping_specification(std::optional<Item> v) { this->key_wrapping_specification = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `key_wrapping_specification`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    GetRequest& with_key_wrapping_specification(const T& v) { this->key_wrapping_specification = v.to_item(); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -1659,6 +1948,9 @@ struct GetAttributeListRequest {
     /// 2.x, means the ID Placeholder.
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
+
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    GetAttributeListRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -1721,6 +2013,17 @@ struct GetAttributesRequest {
     /// empty.
     /// Items with tag `Tag::AttributeReference`.
     std::vector<Item> attribute_references{};
+
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    GetAttributesRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `attribute_references` and returns `*this` for fluent chaining.
+    GetAttributesRequest& with_attribute_references(std::vector<Item> v) { this->attribute_references = std::move(v); return *this; }
+    /// Appends an item to `attribute_references` and returns `*this`.
+    GetAttributesRequest& add_attribute_references(Item v) { this->attribute_references.push_back(std::move(v)); return *this; }
+    /// Converts a typed structure via `to_item()` and appends it to `attribute_references`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    GetAttributesRequest& add_attribute_references(const T& v) { this->attribute_references.push_back(v.to_item()); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -1835,6 +2138,11 @@ struct GetUsageAllocationRequest {
     /// the object's *Usage Limits*.
     std::int64_t usage_limits_count{};
 
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    GetUsageAllocationRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `usage_limits_count` and returns `*this` for fluent chaining.
+    GetUsageAllocationRequest& with_usage_limits_count(std::int64_t v) { this->usage_limits_count = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -1903,6 +2211,21 @@ struct HashRequest {
     /// operation.
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
+
+    /// Sets `cryptographic_parameters` and returns `*this` for fluent chaining.
+    HashRequest& with_cryptographic_parameters(Item v) { this->cryptographic_parameters = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `cryptographic_parameters`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    HashRequest& with_cryptographic_parameters(const T& v) { this->cryptographic_parameters = v.to_item(); return *this; }
+    /// Sets `data` and returns `*this` for fluent chaining.
+    HashRequest& with_data(std::optional<OperationData> v) { this->data = std::move(v); return *this; }
+    /// Sets `correlation_value` and returns `*this` for fluent chaining.
+    HashRequest& with_correlation_value(std::optional<std::vector<std::uint8_t>> v) { this->correlation_value = std::move(v); return *this; }
+    /// Sets `init_indicator` and returns `*this` for fluent chaining.
+    HashRequest& with_init_indicator(std::optional<bool> v) { this->init_indicator = std::move(v); return *this; }
+    /// Sets `final_indicator` and returns `*this` for fluent chaining.
+    HashRequest& with_final_indicator(std::optional<bool> v) { this->final_indicator = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -1977,6 +2300,23 @@ struct ImportRequest {
     /// An item whose tag is the type of the object.
     Item object{};
 
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    ImportRequest& with_unique_identifier(Id v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `object_type` and returns `*this` for fluent chaining.
+    ImportRequest& with_object_type(spec::ObjectType v) { this->object_type = std::move(v); return *this; }
+    /// Sets `replace_existing` and returns `*this` for fluent chaining.
+    ImportRequest& with_replace_existing(std::optional<bool> v) { this->replace_existing = std::move(v); return *this; }
+    /// Sets `key_wrap_type` and returns `*this` for fluent chaining.
+    ImportRequest& with_key_wrap_type(std::optional<spec::KeyWrapType> v) { this->key_wrap_type = std::move(v); return *this; }
+    /// Sets `attributes` and returns `*this` for fluent chaining.
+    ImportRequest& with_attributes(Attributes v) { this->attributes = std::move(v); return *this; }
+    /// Sets `object` and returns `*this` for fluent chaining.
+    ImportRequest& with_object(Item v) { this->object = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `object`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    ImportRequest& with_object(const T& v) { this->object = v.to_item(); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -2031,6 +2371,11 @@ struct InteropRequest {
     spec::InteropFunction interop_function{};
     /// *Interop Identifier*: the name of the test case.
     std::string interop_identifier{};
+
+    /// Sets `interop_function` and returns `*this` for fluent chaining.
+    InteropRequest& with_interop_function(spec::InteropFunction v) { this->interop_function = std::move(v); return *this; }
+    /// Sets `interop_identifier` and returns `*this` for fluent chaining.
+    InteropRequest& with_interop_identifier(std::string v) { this->interop_identifier = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -2094,6 +2439,17 @@ struct JoinSplitKeyRequest {
     /// new object in storage, any of which the server may use.
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
+
+    /// Sets `object_type` and returns `*this` for fluent chaining.
+    JoinSplitKeyRequest& with_object_type(spec::ObjectType v) { this->object_type = std::move(v); return *this; }
+    /// Sets `unique_identifiers` and returns `*this` for fluent chaining.
+    JoinSplitKeyRequest& with_unique_identifiers(std::vector<Id> v) { this->unique_identifiers = std::move(v); return *this; }
+    /// Sets `secret_data_type` and returns `*this` for fluent chaining.
+    JoinSplitKeyRequest& with_secret_data_type(std::optional<spec::SecretDataType> v) { this->secret_data_type = std::move(v); return *this; }
+    /// Sets `attributes` and returns `*this` for fluent chaining.
+    JoinSplitKeyRequest& with_attributes(std::optional<Attributes> v) { this->attributes = std::move(v); return *this; }
+    /// Sets `protection_storage_masks` and returns `*this` for fluent chaining.
+    JoinSplitKeyRequest& with_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> v) { this->protection_storage_masks = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -2167,6 +2523,19 @@ struct LocateRequest {
     /// empty.
     Attributes attributes{};
 
+    /// Sets `maximum_items` and returns `*this` for fluent chaining.
+    LocateRequest& with_maximum_items(std::optional<std::int32_t> v) { this->maximum_items = std::move(v); return *this; }
+    /// Sets `offset_items` and returns `*this` for fluent chaining.
+    LocateRequest& with_offset_items(std::optional<std::int32_t> v) { this->offset_items = std::move(v); return *this; }
+    /// Sets `storage_status_mask` and returns `*this` for fluent chaining.
+    LocateRequest& with_storage_status_mask(std::optional<spec::StorageStatusMask> v) { this->storage_status_mask = std::move(v); return *this; }
+    /// Sets `object_group_member` and returns `*this` for fluent chaining.
+    LocateRequest& with_object_group_member(std::optional<spec::ObjectGroupMember> v) { this->object_group_member = std::move(v); return *this; }
+    /// Sets `object_class_mask` and returns `*this` for fluent chaining.
+    LocateRequest& with_object_class_mask(std::optional<spec::ObjectClassMask> v) { this->object_class_mask = std::move(v); return *this; }
+    /// Sets `attributes` and returns `*this` for fluent chaining.
+    LocateRequest& with_attributes(Attributes v) { this->attributes = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -2223,6 +2592,9 @@ struct OperationTraits<LocateRequest> {
 struct LogRequest {
     /// *Log Message*: the message.
     std::string log_message{};
+
+    /// Sets `log_message` and returns `*this` for fluent chaining.
+    LogRequest& with_log_message(std::string v) { this->log_message = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -2282,6 +2654,21 @@ struct LoginRequest {
     /// An item with tag `Tag::UsageLimits`; `std::nullopt` if absent.
     std::optional<Item> usage_limits{};
 
+    /// Sets `lease_time` and returns `*this` for fluent chaining.
+    LoginRequest& with_lease_time(std::optional<Item> v) { this->lease_time = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `lease_time`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    LoginRequest& with_lease_time(const T& v) { this->lease_time = v.to_item(); return *this; }
+    /// Sets `request_count` and returns `*this` for fluent chaining.
+    LoginRequest& with_request_count(std::optional<std::int32_t> v) { this->request_count = std::move(v); return *this; }
+    /// Sets `usage_limits` and returns `*this` for fluent chaining.
+    LoginRequest& with_usage_limits(std::optional<Item> v) { this->usage_limits = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `usage_limits`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    LoginRequest& with_usage_limits(const T& v) { this->usage_limits = v.to_item(); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -2336,6 +2723,13 @@ struct LogoutRequest {
     /// *Ticket* to invalidate.
     /// An item with tag `Tag::Ticket`.
     Item ticket{};
+
+    /// Sets `ticket` and returns `*this` for fluent chaining.
+    LogoutRequest& with_ticket(Item v) { this->ticket = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `ticket`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    LogoutRequest& with_ticket(const T& v) { this->ticket = v.to_item(); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -2408,6 +2802,23 @@ struct MACRequest {
     /// operation.
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
+
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    MACRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `cryptographic_parameters` and returns `*this` for fluent chaining.
+    MACRequest& with_cryptographic_parameters(std::optional<Item> v) { this->cryptographic_parameters = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `cryptographic_parameters`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    MACRequest& with_cryptographic_parameters(const T& v) { this->cryptographic_parameters = v.to_item(); return *this; }
+    /// Sets `data` and returns `*this` for fluent chaining.
+    MACRequest& with_data(std::optional<OperationData> v) { this->data = std::move(v); return *this; }
+    /// Sets `correlation_value` and returns `*this` for fluent chaining.
+    MACRequest& with_correlation_value(std::optional<std::vector<std::uint8_t>> v) { this->correlation_value = std::move(v); return *this; }
+    /// Sets `init_indicator` and returns `*this` for fluent chaining.
+    MACRequest& with_init_indicator(std::optional<bool> v) { this->init_indicator = std::move(v); return *this; }
+    /// Sets `final_indicator` and returns `*this` for fluent chaining.
+    MACRequest& with_final_indicator(std::optional<bool> v) { this->final_indicator = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -2495,6 +2906,25 @@ struct MACVerifyRequest {
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
 
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    MACVerifyRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `cryptographic_parameters` and returns `*this` for fluent chaining.
+    MACVerifyRequest& with_cryptographic_parameters(std::optional<Item> v) { this->cryptographic_parameters = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `cryptographic_parameters`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    MACVerifyRequest& with_cryptographic_parameters(const T& v) { this->cryptographic_parameters = v.to_item(); return *this; }
+    /// Sets `data` and returns `*this` for fluent chaining.
+    MACVerifyRequest& with_data(std::optional<OperationData> v) { this->data = std::move(v); return *this; }
+    /// Sets `mac_data` and returns `*this` for fluent chaining.
+    MACVerifyRequest& with_mac_data(std::optional<std::vector<std::uint8_t>> v) { this->mac_data = std::move(v); return *this; }
+    /// Sets `correlation_value` and returns `*this` for fluent chaining.
+    MACVerifyRequest& with_correlation_value(std::optional<std::vector<std::uint8_t>> v) { this->correlation_value = std::move(v); return *this; }
+    /// Sets `init_indicator` and returns `*this` for fluent chaining.
+    MACVerifyRequest& with_init_indicator(std::optional<bool> v) { this->init_indicator = std::move(v); return *this; }
+    /// Sets `final_indicator` and returns `*this` for fluent chaining.
+    MACVerifyRequest& with_final_indicator(std::optional<bool> v) { this->final_indicator = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -2566,6 +2996,25 @@ struct ModifyAttributeRequest {
     /// The item of one attribute.
     Item new_attribute{};
 
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    ModifyAttributeRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `current_attribute` and returns `*this` for fluent chaining.
+    ModifyAttributeRequest& with_current_attribute(std::optional<Item> v) { this->current_attribute = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `current_attribute`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    ModifyAttributeRequest& with_current_attribute(const T& v) { this->current_attribute = v.to_item(); return *this; }
+    /// Sets `current_attribute` from a single-entry `Attributes` list.
+    ModifyAttributeRequest& with_current_attribute(const Attributes& v) { this->current_attribute = v.single_item(); return *this; }
+    /// Sets `new_attribute` and returns `*this` for fluent chaining.
+    ModifyAttributeRequest& with_new_attribute(Item v) { this->new_attribute = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `new_attribute`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    ModifyAttributeRequest& with_new_attribute(const T& v) { this->new_attribute = v.to_item(); return *this; }
+    /// Sets `new_attribute` from a single-entry `Attributes` list.
+    ModifyAttributeRequest& with_new_attribute(const Attributes& v) { this->new_attribute = v.single_item(); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -2626,6 +3075,19 @@ struct NotifyRequest {
     /// Items with tag `Tag::AttributeReference`.
     std::vector<Item> deleted_attributes{};
 
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    NotifyRequest& with_unique_identifier(Id v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `attributes` and returns `*this` for fluent chaining.
+    NotifyRequest& with_attributes(std::optional<Attributes> v) { this->attributes = std::move(v); return *this; }
+    /// Sets `deleted_attributes` and returns `*this` for fluent chaining.
+    NotifyRequest& with_deleted_attributes(std::vector<Item> v) { this->deleted_attributes = std::move(v); return *this; }
+    /// Appends an item to `deleted_attributes` and returns `*this`.
+    NotifyRequest& add_deleted_attributes(Item v) { this->deleted_attributes.push_back(std::move(v)); return *this; }
+    /// Converts a typed structure via `to_item()` and appends it to `deleted_attributes`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    NotifyRequest& add_deleted_attributes(const T& v) { this->deleted_attributes.push_back(v.to_item()); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -2676,6 +3138,9 @@ struct OperationTraits<NotifyRequest> {
 struct ObliterateRequest {
     /// *Unique Identifier* of the object to obliterate.
     Id unique_identifier{};
+
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    ObliterateRequest& with_unique_identifier(Id v) { this->unique_identifier = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -2729,6 +3194,9 @@ struct ObtainLeaseRequest {
     /// 2.x, means the ID Placeholder.
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
+
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    ObtainLeaseRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -2850,6 +3318,15 @@ struct PKCS11Request {
     /// `std::nullopt` if absent.
     std::optional<Secret> input_parameters{};
 
+    /// Sets `interface_` and returns `*this` for fluent chaining.
+    PKCS11Request& with_interface_(std::optional<std::string> v) { this->interface_ = std::move(v); return *this; }
+    /// Sets `function` and returns `*this` for fluent chaining.
+    PKCS11Request& with_function(std::uint32_t v) { this->function = std::move(v); return *this; }
+    /// Sets `correlation_value` and returns `*this` for fluent chaining.
+    PKCS11Request& with_correlation_value(std::optional<std::vector<std::uint8_t>> v) { this->correlation_value = std::move(v); return *this; }
+    /// Sets `input_parameters` and returns `*this` for fluent chaining.
+    PKCS11Request& with_input_parameters(std::optional<Secret> v) { this->input_parameters = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -2917,6 +3394,9 @@ struct PollRequest {
     /// *Asynchronous Correlation Value* of the request polled.
     std::vector<std::uint8_t> asynchronous_correlation_value{};
 
+    /// Sets `asynchronous_correlation_value` and returns `*this` for fluent chaining.
+    PollRequest& with_asynchronous_correlation_value(std::vector<std::uint8_t> v) { this->asynchronous_correlation_value = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -2965,6 +3445,9 @@ struct OperationTraits<PollRequest> {
 struct ProcessRequest {
     /// *Asynchronous Correlation Value* of the request to process.
     std::vector<std::uint8_t> asynchronous_correlation_value{};
+
+    /// Sets `asynchronous_correlation_value` and returns `*this` for fluent chaining.
+    ProcessRequest& with_asynchronous_correlation_value(std::vector<std::uint8_t> v) { this->asynchronous_correlation_value = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -3032,6 +3515,21 @@ struct PutRequest {
     /// `std::nullopt` if absent.
     std::optional<Attributes> attributes{};
 
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    PutRequest& with_unique_identifier(Id v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `put_function` and returns `*this` for fluent chaining.
+    PutRequest& with_put_function(spec::PutFunction v) { this->put_function = std::move(v); return *this; }
+    /// Sets `replaced_unique_identifier` and returns `*this` for fluent chaining.
+    PutRequest& with_replaced_unique_identifier(std::optional<Id> v) { this->replaced_unique_identifier = std::move(v); return *this; }
+    /// Sets `object` and returns `*this` for fluent chaining.
+    PutRequest& with_object(Item v) { this->object = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `object`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    PutRequest& with_object(const T& v) { this->object = v.to_item(); return *this; }
+    /// Sets `attributes` and returns `*this` for fluent chaining.
+    PutRequest& with_attributes(std::optional<Attributes> v) { this->attributes = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3086,6 +3584,15 @@ struct QueryRequest {
     /// KMIP 2.1 client-to-server only (OASIS 2.1 Table 282; removed in 3.0 Table 391).
     /// An item with tag `Tag::ObjectGroups`; `std::nullopt` if absent.
     std::optional<Item> object_groups{};
+
+    /// Sets `query_functions` and returns `*this` for fluent chaining.
+    QueryRequest& with_query_functions(std::vector<spec::QueryFunction> v) { this->query_functions = std::move(v); return *this; }
+    /// Sets `object_groups` and returns `*this` for fluent chaining.
+    QueryRequest& with_object_groups(std::optional<Item> v) { this->object_groups = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `object_groups`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    QueryRequest& with_object_groups(const T& v) { this->object_groups = v.to_item(); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -3184,6 +3691,19 @@ struct QueryAsynchronousRequestsRequest {
     /// An item with tag `Tag::Operations`; `std::nullopt` if absent.
     std::optional<Item> operations{};
 
+    /// Sets `asynchronous_correlation_values` and returns `*this` for fluent chaining.
+    QueryAsynchronousRequestsRequest& with_asynchronous_correlation_values(std::optional<Item> v) { this->asynchronous_correlation_values = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `asynchronous_correlation_values`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    QueryAsynchronousRequestsRequest& with_asynchronous_correlation_values(const T& v) { this->asynchronous_correlation_values = v.to_item(); return *this; }
+    /// Sets `operations` and returns `*this` for fluent chaining.
+    QueryAsynchronousRequestsRequest& with_operations(std::optional<Item> v) { this->operations = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `operations`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    QueryAsynchronousRequestsRequest& with_operations(const T& v) { this->operations = v.to_item(); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3262,6 +3782,21 @@ struct ReCertifyRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    ReCertifyRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `certificate_request_unique_identifier` and returns `*this` for fluent chaining.
+    ReCertifyRequest& with_certificate_request_unique_identifier(std::optional<Id> v) { this->certificate_request_unique_identifier = std::move(v); return *this; }
+    /// Sets `certificate_request_type` and returns `*this` for fluent chaining.
+    ReCertifyRequest& with_certificate_request_type(std::optional<spec::CertificateRequestType> v) { this->certificate_request_type = std::move(v); return *this; }
+    /// Sets `certificate_request_value` and returns `*this` for fluent chaining.
+    ReCertifyRequest& with_certificate_request_value(std::optional<std::vector<std::uint8_t>> v) { this->certificate_request_value = std::move(v); return *this; }
+    /// Sets `offset` and returns `*this` for fluent chaining.
+    ReCertifyRequest& with_offset(std::optional<std::uint32_t> v) { this->offset = std::move(v); return *this; }
+    /// Sets `attributes` and returns `*this` for fluent chaining.
+    ReCertifyRequest& with_attributes(std::optional<Attributes> v) { this->attributes = std::move(v); return *this; }
+    /// Sets `protection_storage_masks` and returns `*this` for fluent chaining.
+    ReCertifyRequest& with_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> v) { this->protection_storage_masks = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3327,6 +3862,15 @@ struct ReKeyRequest {
     /// new object in storage, any of which the server may use.
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
+
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    ReKeyRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `offset` and returns `*this` for fluent chaining.
+    ReKeyRequest& with_offset(std::optional<std::uint32_t> v) { this->offset = std::move(v); return *this; }
+    /// Sets `attributes` and returns `*this` for fluent chaining.
+    ReKeyRequest& with_attributes(std::optional<Attributes> v) { this->attributes = std::move(v); return *this; }
+    /// Sets `protection_storage_masks` and returns `*this` for fluent chaining.
+    ReKeyRequest& with_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> v) { this->protection_storage_masks = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -3406,6 +3950,23 @@ struct ReKeyKeyPairRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> public_protection_storage_masks{};
 
+    /// Sets `private_key_unique_identifier` and returns `*this` for fluent chaining.
+    ReKeyKeyPairRequest& with_private_key_unique_identifier(std::optional<Id> v) { this->private_key_unique_identifier = std::move(v); return *this; }
+    /// Sets `offset` and returns `*this` for fluent chaining.
+    ReKeyKeyPairRequest& with_offset(std::optional<std::uint32_t> v) { this->offset = std::move(v); return *this; }
+    /// Sets `common_attributes` and returns `*this` for fluent chaining.
+    ReKeyKeyPairRequest& with_common_attributes(std::optional<Attributes> v) { this->common_attributes = std::move(v); return *this; }
+    /// Sets `private_key_attributes` and returns `*this` for fluent chaining.
+    ReKeyKeyPairRequest& with_private_key_attributes(std::optional<Attributes> v) { this->private_key_attributes = std::move(v); return *this; }
+    /// Sets `public_key_attributes` and returns `*this` for fluent chaining.
+    ReKeyKeyPairRequest& with_public_key_attributes(std::optional<Attributes> v) { this->public_key_attributes = std::move(v); return *this; }
+    /// Sets `common_protection_storage_masks` and returns `*this` for fluent chaining.
+    ReKeyKeyPairRequest& with_common_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> v) { this->common_protection_storage_masks = std::move(v); return *this; }
+    /// Sets `private_protection_storage_masks` and returns `*this` for fluent chaining.
+    ReKeyKeyPairRequest& with_private_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> v) { this->private_protection_storage_masks = std::move(v); return *this; }
+    /// Sets `public_protection_storage_masks` and returns `*this` for fluent chaining.
+    ReKeyKeyPairRequest& with_public_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> v) { this->public_protection_storage_masks = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3465,6 +4026,19 @@ struct ReProvisionRequest {
     /// An item with tag `Tag::Certificate`; `std::nullopt` if absent.
     std::optional<Item> certificate{};
 
+    /// Sets `certificate_request` and returns `*this` for fluent chaining.
+    ReProvisionRequest& with_certificate_request(std::optional<Item> v) { this->certificate_request = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `certificate_request`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    ReProvisionRequest& with_certificate_request(const T& v) { this->certificate_request = v.to_item(); return *this; }
+    /// Sets `certificate` and returns `*this` for fluent chaining.
+    ReProvisionRequest& with_certificate(std::optional<Item> v) { this->certificate = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `certificate`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    ReProvisionRequest& with_certificate(const T& v) { this->certificate = v.to_item(); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3520,6 +4094,9 @@ struct RecoverRequest {
     /// 2.x, means the ID Placeholder.
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
+
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    RecoverRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -3582,6 +4159,19 @@ struct RegisterRequest {
     /// object in storage, any of which the server may use.
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
+
+    /// Sets `object_type` and returns `*this` for fluent chaining.
+    RegisterRequest& with_object_type(spec::ObjectType v) { this->object_type = std::move(v); return *this; }
+    /// Sets `attributes` and returns `*this` for fluent chaining.
+    RegisterRequest& with_attributes(Attributes v) { this->attributes = std::move(v); return *this; }
+    /// Sets `object` and returns `*this` for fluent chaining.
+    RegisterRequest& with_object(Item v) { this->object = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `object`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    RegisterRequest& with_object(const T& v) { this->object = v.to_item(); return *this; }
+    /// Sets `protection_storage_masks` and returns `*this` for fluent chaining.
+    RegisterRequest& with_protection_storage_masks(std::optional<std::vector<spec::ProtectionStorageMask>> v) { this->protection_storage_masks = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -3646,6 +4236,17 @@ struct RevokeRequest {
     /// `std::nullopt` if absent.
     std::optional<std::int64_t> compromise_occurrence_date{};
 
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    RevokeRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `revocation_reason` and returns `*this` for fluent chaining.
+    RevokeRequest& with_revocation_reason(std::optional<Item> v) { this->revocation_reason = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `revocation_reason`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    RevokeRequest& with_revocation_reason(const T& v) { this->revocation_reason = v.to_item(); return *this; }
+    /// Sets `compromise_occurrence_date` and returns `*this` for fluent chaining.
+    RevokeRequest& with_compromise_occurrence_date(std::optional<std::int64_t> v) { this->compromise_occurrence_date = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3699,6 +4300,9 @@ struct RNGRetrieveRequest {
     /// *Data Length*: how many bytes.
     std::int32_t data_length{};
 
+    /// Sets `data_length` and returns `*this` for fluent chaining.
+    RNGRetrieveRequest& with_data_length(std::int32_t v) { this->data_length = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3751,6 +4355,9 @@ struct OperationTraits<RNGRetrieveRequest> {
 struct RNGSeedRequest {
     /// *Data*: the seed material.
     Secret data{};
+
+    /// Sets `data` and returns `*this` for fluent chaining.
+    RNGSeedRequest& with_data(Secret v) { this->data = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -3810,6 +4417,17 @@ struct SetAttributeRequest {
     /// The item of one attribute.
     Item new_attribute{};
 
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    SetAttributeRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `new_attribute` and returns `*this` for fluent chaining.
+    SetAttributeRequest& with_new_attribute(Item v) { this->new_attribute = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `new_attribute`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    SetAttributeRequest& with_new_attribute(const T& v) { this->new_attribute = v.to_item(); return *this; }
+    /// Sets `new_attribute` from a single-entry `Attributes` list.
+    SetAttributeRequest& with_new_attribute(const Attributes& v) { this->new_attribute = v.single_item(); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3864,6 +4482,13 @@ struct SetConstraintsRequest {
     /// An item with tag `Tag::Constraints`; `std::nullopt` if absent.
     std::optional<Item> constraints{};
 
+    /// Sets `constraints` and returns `*this` for fluent chaining.
+    SetConstraintsRequest& with_constraints(std::optional<Item> v) { this->constraints = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `constraints`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    SetConstraintsRequest& with_constraints(const T& v) { this->constraints = v.to_item(); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3917,6 +4542,13 @@ struct SetDefaultsRequest {
     /// An item with tag `Tag::DefaultsInformation`; `std::nullopt` if absent.
     std::optional<Item> defaults_information{};
 
+    /// Sets `defaults_information` and returns `*this` for fluent chaining.
+    SetDefaultsRequest& with_defaults_information(std::optional<Item> v) { this->defaults_information = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `defaults_information`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    SetDefaultsRequest& with_defaults_information(const T& v) { this->defaults_information = v.to_item(); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -3967,6 +4599,9 @@ struct OperationTraits<SetDefaultsRequest> {
 struct SetEndpointRoleRequest {
     /// *Endpoint Role* the receiver should take.
     spec::EndpointRole endpoint_role{};
+
+    /// Sets `endpoint_role` and returns `*this` for fluent chaining.
+    SetEndpointRoleRequest& with_endpoint_role(spec::EndpointRole v) { this->endpoint_role = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -4044,6 +4679,25 @@ struct SignRequest {
     /// operation.
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
+
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    SignRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `cryptographic_parameters` and returns `*this` for fluent chaining.
+    SignRequest& with_cryptographic_parameters(std::optional<Item> v) { this->cryptographic_parameters = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `cryptographic_parameters`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    SignRequest& with_cryptographic_parameters(const T& v) { this->cryptographic_parameters = v.to_item(); return *this; }
+    /// Sets `data` and returns `*this` for fluent chaining.
+    SignRequest& with_data(std::optional<OperationData> v) { this->data = std::move(v); return *this; }
+    /// Sets `digested_data` and returns `*this` for fluent chaining.
+    SignRequest& with_digested_data(std::optional<std::vector<std::uint8_t>> v) { this->digested_data = std::move(v); return *this; }
+    /// Sets `correlation_value` and returns `*this` for fluent chaining.
+    SignRequest& with_correlation_value(std::optional<std::vector<std::uint8_t>> v) { this->correlation_value = std::move(v); return *this; }
+    /// Sets `init_indicator` and returns `*this` for fluent chaining.
+    SignRequest& with_init_indicator(std::optional<bool> v) { this->init_indicator = std::move(v); return *this; }
+    /// Sets `final_indicator` and returns `*this` for fluent chaining.
+    SignRequest& with_final_indicator(std::optional<bool> v) { this->final_indicator = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
@@ -4134,6 +4788,27 @@ struct SignatureVerifyRequest {
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
 
+    /// Sets `unique_identifier` and returns `*this` for fluent chaining.
+    SignatureVerifyRequest& with_unique_identifier(std::optional<Id> v) { this->unique_identifier = std::move(v); return *this; }
+    /// Sets `cryptographic_parameters` and returns `*this` for fluent chaining.
+    SignatureVerifyRequest& with_cryptographic_parameters(std::optional<Item> v) { this->cryptographic_parameters = std::move(v); return *this; }
+    /// Converts a typed structure via `to_item()` and sets `cryptographic_parameters`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    SignatureVerifyRequest& with_cryptographic_parameters(const T& v) { this->cryptographic_parameters = v.to_item(); return *this; }
+    /// Sets `data` and returns `*this` for fluent chaining.
+    SignatureVerifyRequest& with_data(std::optional<OperationData> v) { this->data = std::move(v); return *this; }
+    /// Sets `digested_data` and returns `*this` for fluent chaining.
+    SignatureVerifyRequest& with_digested_data(std::optional<std::vector<std::uint8_t>> v) { this->digested_data = std::move(v); return *this; }
+    /// Sets `signature_data` and returns `*this` for fluent chaining.
+    SignatureVerifyRequest& with_signature_data(std::optional<std::vector<std::uint8_t>> v) { this->signature_data = std::move(v); return *this; }
+    /// Sets `correlation_value` and returns `*this` for fluent chaining.
+    SignatureVerifyRequest& with_correlation_value(std::optional<std::vector<std::uint8_t>> v) { this->correlation_value = std::move(v); return *this; }
+    /// Sets `init_indicator` and returns `*this` for fluent chaining.
+    SignatureVerifyRequest& with_init_indicator(std::optional<bool> v) { this->init_indicator = std::move(v); return *this; }
+    /// Sets `final_indicator` and returns `*this` for fluent chaining.
+    SignatureVerifyRequest& with_final_indicator(std::optional<bool> v) { this->final_indicator = std::move(v); return *this; }
+
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
     [[nodiscard]] Item to_item(Version version) const;
@@ -4206,6 +4881,19 @@ struct ValidateRequest {
     /// absent), in seconds since the Unix epoch.
     /// `std::nullopt` if absent.
     std::optional<std::int64_t> validity_date{};
+
+    /// Sets `certificates` and returns `*this` for fluent chaining.
+    ValidateRequest& with_certificates(std::vector<Item> v) { this->certificates = std::move(v); return *this; }
+    /// Appends an item to `certificates` and returns `*this`.
+    ValidateRequest& add_certificates(Item v) { this->certificates.push_back(std::move(v)); return *this; }
+    /// Converts a typed structure via `to_item()` and appends it to `certificates`.
+    template <typename T>
+        requires requires(const T& x) { { x.to_item() } -> std::same_as<Item>; }
+    ValidateRequest& add_certificates(const T& v) { this->certificates.push_back(v.to_item()); return *this; }
+    /// Sets `unique_identifiers` and returns `*this` for fluent chaining.
+    ValidateRequest& with_unique_identifiers(std::vector<Id> v) { this->unique_identifiers = std::move(v); return *this; }
+    /// Sets `validity_date` and returns `*this` for fluent chaining.
+    ValidateRequest& with_validity_date(std::optional<std::int64_t> v) { this->validity_date = std::move(v); return *this; }
 
     /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
     /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.

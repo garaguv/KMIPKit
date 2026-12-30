@@ -2,8 +2,10 @@
 
 use super::{Call, calls_on_one_object, calls_with_attributes, for_both_clients};
 use crate::client::Client;
-use crate::protocol::attributes::{Attribute, Name, RevocationReason, WithAttributes};
-use crate::protocol::objects::ManagedObject;
+use crate::protocol::attributes::{
+    Attribute, DeactivationReason, Name, RevocationReason, WithAttributes,
+};
+use crate::protocol::objects::{Certificate, CertificateRequest, ManagedObject};
 use crate::protocol::operations::{
     ActivateRequest, ArchiveRequest, CertifyRequest, CheckRequest, CreateCredentialRequest,
     CreateGroupRequest, CreateKeyPairRequest, CreateRequest, CreateSplitKeyRequest,
@@ -16,9 +18,12 @@ use crate::protocol::operations::{
 };
 use crate::protocol::{Enumerated, Identifier};
 use crate::spec::{
-    CredentialType, CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod,
-    KeyCompressionType, KeyFormatType, KeyWrapType, ObjectType, PutFunction, SplitKeyMethod,
+    CertificateRequestType, CredentialType, CryptographicAlgorithm, CryptographicUsageMask,
+    DerivationMethod, KeyCompressionType, KeyFormatType, KeyWrapType, ObjectClassMask,
+    ObjectGroupMember, ObjectType, ProtectionStorageMask, PutFunction, SecretDataType,
+    SplitKeyMethod, StorageStatusMask,
 };
+use crate::Secret;
 
 calls_on_one_object! {
     /// *Destroy*: destroys the key material of an object.
@@ -539,6 +544,12 @@ impl<C> Call<'_, ImportRequest, C> {
         self.request.replace_existing = Some(true);
         self
     }
+
+    /// Sets *Key Wrap Type* when importing a wrapped key.
+    pub fn key_wrap_type(mut self, wrap_type: impl Into<Enumerated<KeyWrapType>>) -> Self {
+        self.request.key_wrap_type = Some(wrap_type.into());
+        self
+    }
 }
 
 impl<C> Call<'_, LocateRequest, C> {
@@ -553,12 +564,45 @@ impl<C> Call<'_, LocateRequest, C> {
         self.request.offset_items = Some(offset);
         self
     }
+
+    /// Filters by *Storage Status Mask* (on-line and/or archival storage).
+    pub fn storage_status_mask(mut self, mask: StorageStatusMask) -> Self {
+        self.request.storage_status_mask = Some(mask);
+        self
+    }
+
+    /// Filters by *Object Group Member* (KMIP 2.x only).
+    pub fn object_group_member(
+        mut self,
+        member: impl Into<Enumerated<ObjectGroupMember>>,
+    ) -> Self {
+        self.request.object_group_member = Some(member.into());
+        self
+    }
+
+    /// Filters by *Object Class Mask* (KMIP 3.0 only).
+    pub fn object_class_mask(mut self, mask: ObjectClassMask) -> Self {
+        self.request.object_class_mask = Some(mask);
+        self
+    }
 }
 
 impl<C> Call<'_, CheckRequest, C> {
     /// Asks whether the object may be used for all of `usage`.
     pub fn usage(mut self, usage: CryptographicUsageMask) -> Self {
         self.request.cryptographic_usage_mask = Some(usage);
+        self
+    }
+
+    /// Checks whether at least `count` usage units remain.
+    pub fn usage_limits_count(mut self, count: i64) -> Self {
+        self.request.usage_limits_count = Some(count);
+        self
+    }
+
+    /// Checks whether a lease of `seconds` may be obtained (Check does not grant one).
+    pub fn lease_time(mut self, seconds: u32) -> Self {
+        self.request.lease_time = Some(seconds);
         self
     }
 }
@@ -572,7 +616,268 @@ impl<C> Call<'_, RevokeRequest, C> {
     }
 }
 
+impl<C> Call<'_, DeactivateRequest, C> {
+    /// Sets *Deactivation Reason* (KMIP 3.0).
+    pub fn reason(mut self, reason: DeactivationReason) -> Self {
+        self.request.deactivation_reason = Some(reason);
+        self
+    }
+
+    /// Sets *Deactivation Date* in seconds since the Unix epoch (KMIP 3.0).
+    pub fn deactivation_date(mut self, date: i64) -> Self {
+        self.request.deactivation_date = Some(date);
+        self
+    }
+}
+
+macro_rules! calls_with_protection_storage_masks {
+    ($($request:ident),*) => {
+        $(
+            impl<C> Call<'_, $request, C> {
+                /// Sets *Protection Storage Masks* (ordered alternatives of storage bitmasks).
+                pub fn protection_storage_masks(
+                    mut self,
+                    masks: impl IntoIterator<Item = ProtectionStorageMask>,
+                ) -> Self {
+                    self.request.protection_storage_masks = Some(masks.into_iter().collect());
+                    self
+                }
+            }
+        )*
+    };
+}
+
+calls_with_protection_storage_masks!(
+    CreateRequest,
+    RegisterRequest,
+    CertifyRequest,
+    ReCertifyRequest,
+    ReKeyRequest,
+    CreateSplitKeyRequest,
+    JoinSplitKeyRequest
+);
+
+macro_rules! key_pair_protection_masks {
+    ($($request:ident),*) => {
+        $(
+            impl<C> Call<'_, $request, C> {
+                /// Sets *Common Protection Storage Masks* for both keys of the pair.
+                pub fn common_protection_storage_masks(
+                    mut self,
+                    masks: impl IntoIterator<Item = ProtectionStorageMask>,
+                ) -> Self {
+                    self.request.common_protection_storage_masks =
+                        Some(masks.into_iter().collect());
+                    self
+                }
+
+                /// Sets *Private Protection Storage Masks* for the private key.
+                pub fn private_protection_storage_masks(
+                    mut self,
+                    masks: impl IntoIterator<Item = ProtectionStorageMask>,
+                ) -> Self {
+                    self.request.private_protection_storage_masks =
+                        Some(masks.into_iter().collect());
+                    self
+                }
+
+                /// Sets *Public Protection Storage Masks* for the public key.
+                pub fn public_protection_storage_masks(
+                    mut self,
+                    masks: impl IntoIterator<Item = ProtectionStorageMask>,
+                ) -> Self {
+                    self.request.public_protection_storage_masks =
+                        Some(masks.into_iter().collect());
+                    self
+                }
+            }
+        )*
+    };
+}
+
+key_pair_protection_masks!(CreateKeyPairRequest, ReKeyKeyPairRequest);
+
+impl<C> Call<'_, CreateKeyPairRequest, C> {
+    /// Sets *Seed* for deterministic key-pair generation (KMIP 3.0; 64 bytes
+    /// for ML-KEM, 32 bytes for ML-DSA).
+    pub fn seed(mut self, seed: impl Into<Secret<Vec<u8>>>) -> Self {
+        self.request.seed = Some(seed.into());
+        self
+    }
+}
+
+impl<C> Call<'_, CertifyRequest, C> {
+    /// Sets *Certificate Request Type* (required when sending an inline CSR).
+    pub fn certificate_request_type(
+        mut self,
+        request_type: impl Into<Enumerated<CertificateRequestType>>,
+    ) -> Self {
+        self.request.certificate_request_type = Some(request_type.into());
+        self
+    }
+
+    /// Sets *Certificate Request Value* (inline CSR bytes).
+    pub fn certificate_request_value(mut self, value: impl Into<Vec<u8>>) -> Self {
+        self.request.certificate_request_value = Some(value.into());
+        self
+    }
+
+    /// Sets both *Certificate Request Type* and *Certificate Request Value*.
+    pub fn csr(
+        mut self,
+        request_type: impl Into<Enumerated<CertificateRequestType>>,
+        value: impl Into<Vec<u8>>,
+    ) -> Self {
+        self.request.certificate_request_type = Some(request_type.into());
+        self.request.certificate_request_value = Some(value.into());
+        self
+    }
+}
+
+impl<C> Call<'_, ReCertifyRequest, C> {
+    /// Sets *Certificate Request Unique Identifier* of an existing CSR object.
+    pub fn certificate_request_unique_identifier(mut self, id: impl Into<Identifier>) -> Self {
+        self.request.certificate_request_unique_identifier = Some(id.into());
+        self
+    }
+
+    /// Sets *Certificate Request Type* (required when sending an inline CSR).
+    pub fn certificate_request_type(
+        mut self,
+        request_type: impl Into<Enumerated<CertificateRequestType>>,
+    ) -> Self {
+        self.request.certificate_request_type = Some(request_type.into());
+        self
+    }
+
+    /// Sets *Certificate Request Value* (inline CSR bytes).
+    pub fn certificate_request_value(mut self, value: impl Into<Vec<u8>>) -> Self {
+        self.request.certificate_request_value = Some(value.into());
+        self
+    }
+
+    /// Sets both *Certificate Request Type* and *Certificate Request Value*.
+    pub fn csr(
+        mut self,
+        request_type: impl Into<Enumerated<CertificateRequestType>>,
+        value: impl Into<Vec<u8>>,
+    ) -> Self {
+        self.request.certificate_request_type = Some(request_type.into());
+        self.request.certificate_request_value = Some(value.into());
+        self
+    }
+
+    /// Sets *Offset* in seconds for the renewed certificate's activation date.
+    pub fn offset(mut self, seconds: u32) -> Self {
+        self.request.offset = Some(seconds);
+        self
+    }
+}
+
+impl<C> Call<'_, ReKeyRequest, C> {
+    /// Sets *Offset* in seconds for the replacement key's lifecycle dates.
+    pub fn offset(mut self, seconds: u32) -> Self {
+        self.request.offset = Some(seconds);
+        self
+    }
+}
+
+impl<C> Call<'_, ReKeyKeyPairRequest, C> {
+    /// Sets *Offset* in seconds for the replacement key pair's lifecycle dates.
+    pub fn offset(mut self, seconds: u32) -> Self {
+        self.request.offset = Some(seconds);
+        self
+    }
+}
+
+impl<C> Call<'_, DeriveKeyRequest, C> {
+    /// Appends another source *Unique Identifier* (for ECDH or multi-object
+    /// derivation).
+    pub fn source(mut self, unique_identifier: impl Into<Identifier>) -> Self {
+        self.request.unique_identifiers.push(unique_identifier.into());
+        self
+    }
+
+    /// Appends multiple source *Unique Identifier*s in order.
+    pub fn unique_identifiers<I: Into<Identifier>>(
+        mut self,
+        ids: impl IntoIterator<Item = I>,
+    ) -> Self {
+        self.request
+            .unique_identifiers
+            .extend(ids.into_iter().map(Into::into));
+        self
+    }
+}
+
+impl<C> Call<'_, JoinSplitKeyRequest, C> {
+    /// Sets *Secret Data Type* when joining parts into a *Secret Data* object.
+    pub fn secret_data_type(
+        mut self,
+        secret_data_type: impl Into<Enumerated<SecretDataType>>,
+    ) -> Self {
+        self.request.secret_data_type = Some(secret_data_type.into());
+        self
+    }
+}
+
+impl<C> Call<'_, ReProvisionRequest, C> {
+    /// Sets *Certificate Request* for server-side certificate issuance.
+    pub fn certificate_request(mut self, request: CertificateRequest) -> Self {
+        self.request.certificate_request = Some(request);
+        self
+    }
+
+    /// Sets *Certificate* directly for re-provisioning.
+    pub fn certificate(mut self, certificate: Certificate) -> Self {
+        self.request.certificate = Some(certificate);
+        self
+    }
+}
+
+impl<C> Call<'_, ValidateRequest, C> {
+    /// Appends an inline *Certificate* to the chain being validated.
+    pub fn certificate(mut self, certificate: Certificate) -> Self {
+        self.request.certificates.push(certificate);
+        self
+    }
+
+    /// Appends multiple inline *Certificate*s to the chain.
+    pub fn certificates(mut self, certificates: impl IntoIterator<Item = Certificate>) -> Self {
+        self.request.certificates.extend(certificates);
+        self
+    }
+
+    /// Appends a stored certificate *Unique Identifier* to the chain.
+    pub fn unique_identifier(mut self, id: impl Into<Identifier>) -> Self {
+        self.request.unique_identifiers.push(id.into());
+        self
+    }
+
+    /// Appends multiple stored certificate *Unique Identifier*s to the chain.
+    pub fn unique_identifiers<I: Into<Identifier>>(
+        mut self,
+        ids: impl IntoIterator<Item = I>,
+    ) -> Self {
+        self.request
+            .unique_identifiers
+            .extend(ids.into_iter().map(Into::into));
+        self
+    }
+
+    /// Sets *Validity Date* in seconds since the Unix epoch.
+    pub fn validity_date(mut self, seconds: i64) -> Self {
+        self.request.validity_date = Some(seconds);
+        self
+    }
+}
+
 impl<C> Call<'_, CreateSplitKeyRequest, C> {
+    /// Sets *Prime Field Size* (for Polynomial Sharing Prime Field).
+    pub fn prime_field_size(mut self, prime_field_size: impl Into<Vec<u8>>) -> Self {
+        self.request.prime_field_size = Some(prime_field_size.into());
+        self
+    }
     /// Splits this existing key instead of generating a new one.
     pub fn of(mut self, unique_identifier: impl Into<Identifier>) -> Self {
         self.request.unique_identifier = Some(unique_identifier.into());

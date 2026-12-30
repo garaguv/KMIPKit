@@ -1504,6 +1504,13 @@ fn python_type(field: &PayloadField, response: bool) -> Result<(String, &'static
         "texts" => (format!("{} | None", sequence("str")), "None"),
         "attributes" => (required("Attributes"), "None"),
         "optional_attributes" => ("Attributes | None".into(), "None"),
+        "attribute" if !response => ("Item | Attributes | Structure | None".into(), "None"),
+        "optional_attribute" if !response => ("Item | Attributes | Structure | None".into(), "None"),
+        "object" | "structure" if !response => ("Item | Structure | None".into(), "None"),
+        "optional_structure" if !response => ("Item | Structure | None".into(), "None"),
+        "items" | "structures" if !response => {
+            (format!("{} | None", sequence("Item | Structure")), "None")
+        }
         "attribute" | "object" | "structure" => (required("Item"), "None"),
         "optional_attribute" | "optional_structure" => ("Item | None".into(), "None"),
         "items" | "structures" => (format!("{} | None", sequence("Item")), "None"),
@@ -1566,6 +1573,7 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
          from dataclasses import dataclass, field\n\
          from typing import Any, ClassVar, TypeVar\n\n\
          from . import _ffi, _shortcuts\n\
+         from ._convert import Structure\n\
          from ._core import Bytes, Call, DataSource, Id, Receipt, Request, Response\n\
          from .attributes import Attributes\n\
          from .constants import CryptographicAlgorithm, ObjectType, Operation\n\
@@ -2055,7 +2063,7 @@ fn structure_type(
         Kind::Ids => return Ok(sequence("str | Id")),
         Kind::BytesList => return Ok(sequence("Bytes")),
         Kind::Texts => return Ok(sequence("str")),
-        Kind::Items => return Ok(sequence("Item")),
+        Kind::Items => return Ok(sequence("Item | Structure")),
         Kind::NestedList => return Ok(sequence(nested)),
         Kind::Enumerations => return Ok(sequence("int")),
         // The one a name has almost always: `Name("backups")`.
@@ -2074,7 +2082,7 @@ fn structure_type(
         Kind::Bytes => "Bytes",
         Kind::Text => "str",
         Kind::Attributes => "Attributes",
-        Kind::Item => "Item",
+        Kind::Item => "Item | Structure",
         Kind::Nested => nested,
     };
     Ok(if field.is_required() {

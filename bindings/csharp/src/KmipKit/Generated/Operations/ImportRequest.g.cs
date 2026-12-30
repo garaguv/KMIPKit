@@ -134,6 +134,16 @@ public sealed class ImportRequest : Request<ImportResponse>
         return this;
     }
 
+    /// <summary>
+    /// The object.
+    /// An item whose tag is the type of the object.
+    /// </summary>
+    public ImportRequest WithObject(KmipStructure? value)
+    {
+        Object = value?.ToItem();
+        return this;
+    }
+
     /// <inheritdoc />
     public override uint Operation => Spec.Operation.Import;
 

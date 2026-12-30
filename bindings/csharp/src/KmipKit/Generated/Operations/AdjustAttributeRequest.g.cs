@@ -71,6 +71,16 @@ public sealed class AdjustAttributeRequest : Request<AdjustAttributeResponse>
     }
 
     /// <summary>
+    /// *Attribute Reference*: the attribute to adjust.
+    /// An item with tag <c>AttributeReference</c>.
+    /// </summary>
+    public AdjustAttributeRequest WithAttributeReference(KmipStructure? value)
+    {
+        AttributeReference = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>
     /// *Adjustment Type*: what to do to the value.
     /// Values of <c>KmipKit.Spec.AdjustmentType</c>.
     /// </summary>
@@ -101,6 +111,17 @@ public sealed class AdjustAttributeRequest : Request<AdjustAttributeResponse>
     public AdjustAttributeRequest WithAdjustmentValue(Item? value)
     {
         AdjustmentValue = value;
+        return this;
+    }
+
+    /// <summary>
+    /// *Adjustment Value*: by how much (one, if absent).
+    /// An item with tag <c>AdjustmentValue</c>.
+    /// Null if absent.
+    /// </summary>
+    public AdjustAttributeRequest WithAdjustmentValue(KmipStructure? value)
+    {
+        AdjustmentValue = value?.ToItem();
         return this;
     }
 

@@ -42,6 +42,15 @@ public sealed class ValidateRequest : Request<ValidateResponse>
         return this;
     }
 
+    /// <summary>Sets <see cref="Certificates"/> from typed <see cref="KmipStructure"/> instances.</summary>
+    public ValidateRequest WithCertificates(params KmipStructure[] values)
+    {
+        var list = new List<Item>(values.Length);
+        foreach (var each in values) { list.Add(each.ToItem()); }
+        Certificates = list;
+        return this;
+    }
+
     /// <summary>
     /// *Unique Identifier* of certificates of the chain the server holds.
     /// Null if absent.

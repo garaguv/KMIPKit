@@ -158,6 +158,19 @@ public final class PutRequest extends Request<PutResponse> {
     }
 
     /**
+     * The object.
+     * An item whose tag is the type of the object.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public PutRequest object(KmipStructure value) {
+        return object(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Attributes</em> the server sends with the object.
      * Null if absent.
      *

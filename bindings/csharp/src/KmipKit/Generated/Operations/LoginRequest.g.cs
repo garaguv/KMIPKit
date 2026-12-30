@@ -43,6 +43,17 @@ public sealed class LoginRequest : Request<LoginResponse>
     }
 
     /// <summary>
+    /// *Lease Time*: how long the ticket should last.
+    /// An item with tag <c>LeaseTime</c>.
+    /// Null if absent.
+    /// </summary>
+    public LoginRequest WithLeaseTime(KmipStructure? value)
+    {
+        LeaseTime = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>
     /// *Request Count*: how many requests may be made with the ticket.
     /// Null if absent.
     /// </summary>
@@ -73,6 +84,17 @@ public sealed class LoginRequest : Request<LoginResponse>
     public LoginRequest WithUsageLimits(Item? value)
     {
         UsageLimits = value;
+        return this;
+    }
+
+    /// <summary>
+    /// *Usage Limits* for the operations performed with the ticket.
+    /// An item with tag <c>UsageLimits</c>.
+    /// Null if absent.
+    /// </summary>
+    public LoginRequest WithUsageLimits(KmipStructure? value)
+    {
+        UsageLimits = value?.ToItem();
         return this;
     }
 

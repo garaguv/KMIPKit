@@ -74,6 +74,25 @@ public sealed class ModifyAttributeRequest : Request<ModifyAttributeResponse>
     }
 
     /// <summary>
+    /// *Current Attribute*: the value to replace, needed when the
+    /// attribute has several.
+    /// The item of one attribute.
+    /// Null if absent.
+    /// </summary>
+    public ModifyAttributeRequest WithCurrentAttribute(KmipStructure? value)
+    {
+        CurrentAttribute = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>Sets <see cref="CurrentAttribute"/> from a single-entry <see cref="Attributes"/> builder.</summary>
+    public ModifyAttributeRequest WithCurrentAttribute(Attributes? value)
+    {
+        CurrentAttribute = value?.SingleItem();
+        return this;
+    }
+
+    /// <summary>
     /// *New Attribute*: the new value.
     /// The item of one attribute.
     /// </summary>
@@ -86,6 +105,23 @@ public sealed class ModifyAttributeRequest : Request<ModifyAttributeResponse>
     public ModifyAttributeRequest WithNewAttribute(Item? value)
     {
         NewAttribute = value;
+        return this;
+    }
+
+    /// <summary>
+    /// *New Attribute*: the new value.
+    /// The item of one attribute.
+    /// </summary>
+    public ModifyAttributeRequest WithNewAttribute(KmipStructure? value)
+    {
+        NewAttribute = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>Sets <see cref="NewAttribute"/> from a single-entry <see cref="Attributes"/> builder.</summary>
+    public ModifyAttributeRequest WithNewAttribute(Attributes? value)
+    {
+        NewAttribute = value?.SingleItem();
         return this;
     }
 

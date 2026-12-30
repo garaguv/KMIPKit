@@ -38,6 +38,16 @@ public sealed class LogoutRequest : Request<LogoutResponse>
         return this;
     }
 
+    /// <summary>
+    /// *Ticket* to invalidate.
+    /// An item with tag <c>Ticket</c>.
+    /// </summary>
+    public LogoutRequest WithTicket(KmipStructure? value)
+    {
+        Ticket = value?.ToItem();
+        return this;
+    }
+
     /// <inheritdoc />
     public override uint Operation => Spec.Operation.Logout;
 

@@ -62,6 +62,20 @@ public final class LoginRequest extends Request<LoginResponse> {
     }
 
     /**
+     * <em>Lease Time</em>: how long the ticket should last.
+     * An item with tag {@code LeaseTime}.
+     * Null if absent.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public LoginRequest leaseTime(KmipStructure value) {
+        return leaseTime(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Request Count</em>: how many requests may be made with the ticket.
      * Null if absent.
      *
@@ -105,6 +119,20 @@ public final class LoginRequest extends Request<LoginResponse> {
     public LoginRequest usageLimits(Item value) {
         this.usageLimits = value;
         return this;
+    }
+
+    /**
+     * <em>Usage Limits</em> for the operations performed with the ticket.
+     * An item with tag {@code UsageLimits}.
+     * Null if absent.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public LoginRequest usageLimits(KmipStructure value) {
+        return usageLimits(value == null ? null : value.item());
     }
 
     @Override

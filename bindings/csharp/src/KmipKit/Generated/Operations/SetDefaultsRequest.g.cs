@@ -42,6 +42,18 @@ public sealed class SetDefaultsRequest : Request<SetDefaultsResponse>
         return this;
     }
 
+    /// <summary>
+    /// *Defaults Information*: the new defaults. If absent, the server
+    /// removes every default it had.
+    /// An item with tag <c>DefaultsInformation</c>.
+    /// Null if absent.
+    /// </summary>
+    public SetDefaultsRequest WithDefaultsInformation(KmipStructure? value)
+    {
+        DefaultsInformation = value?.ToItem();
+        return this;
+    }
+
     /// <inheritdoc />
     public override uint Operation => Spec.Operation.SetDefaults;
 

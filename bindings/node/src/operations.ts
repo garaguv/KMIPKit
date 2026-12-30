@@ -123,7 +123,7 @@ export interface AddAttributeFields {
    * *New Attribute*: the attribute to add.
    * The item of one attribute.
    */
-  newAttribute?: Item | null | undefined;
+  newAttribute?: Item | Attributes | { toItem(): Item } | null | undefined;
 }
 
 /** The request payload of *Add Attribute*. */
@@ -199,7 +199,7 @@ export interface AdjustAttributeFields {
    * *Attribute Reference*: the attribute to adjust.
    * An item with tag `AttributeReference`.
    */
-  attributeReference?: Item | null | undefined;
+  attributeReference?: Item | { toItem(): Item } | null | undefined;
   /**
    * *Adjustment Type*: what to do to the value.
    * Values of `AdjustmentType`.
@@ -209,7 +209,7 @@ export interface AdjustAttributeFields {
    * *Adjustment Value*: by how much (one, if absent).
    * An item with tag `AdjustmentValue`.
    */
-  adjustmentValue?: Item | null | undefined;
+  adjustmentValue?: Item | { toItem(): Item } | null | undefined;
 }
 
 /** The request payload of *Adjust Attribute*. */
@@ -704,7 +704,7 @@ export interface CreateCredentialFields {
    * Password Credential*, *OTP Credential* or *Certificate*.
    * An item whose tag is the type of the object.
    */
-  credential?: Item | null | undefined;
+  credential?: Item | { toItem(): Item } | null | undefined;
 }
 
 /** The request payload of *Create Credential*. */
@@ -1106,7 +1106,7 @@ export interface DeactivateFields {
    * *Deactivation Reason*.
    * An item with tag `DeactivationReason`.
    */
-  deactivationReason?: Item | null | undefined;
+  deactivationReason?: Item | { toItem(): Item } | null | undefined;
   /**
    * *Deactivation Date*: when the deactivation happened, in seconds
    * since the Unix epoch.
@@ -1186,7 +1186,7 @@ export interface DecapsulateFields {
    * if absent, those of the key are used.
    * An item with tag `CryptographicParameters`.
    */
-  cryptographicParameters?: Item | null | undefined;
+  cryptographicParameters?: Item | { toItem(): Item } | null | undefined;
   /** *Data*: the encapsulated secret received from the peer. */
   data?: Uint8Array | null | undefined;
   /** *Attributes* of the new secret. */
@@ -1269,7 +1269,7 @@ export interface DecryptFields {
    * if absent, those of the key are used.
    * An item with tag `CryptographicParameters`.
    */
-  cryptographicParameters?: Item | null | undefined;
+  cryptographicParameters?: Item | { toItem(): Item } | null | undefined;
   /** *Data* to decrypt. */
   data?: Uint8Array | DataSource | null | undefined;
   /** *IV/Counter/Nonce* used to encrypt. */
@@ -1388,19 +1388,19 @@ export interface DelegatedLoginFields {
    * *Lease Time*: how long the ticket should last.
    * An item with tag `LeaseTime`.
    */
-  leaseTime?: Item | null | undefined;
+  leaseTime?: Item | { toItem(): Item } | null | undefined;
   /** *Request Count*: how many requests may be made with the ticket. */
   requestCount?: number | null | undefined;
   /**
    * *Usage Limits* for the operations performed with the ticket.
    * An item with tag `UsageLimits`.
    */
-  usageLimits?: Item | null | undefined;
+  usageLimits?: Item | { toItem(): Item } | null | undefined;
   /**
    * *Rights* the ticket gives its holder.
    * An item with tag `Rights`.
    */
-  rights?: Item | null | undefined;
+  rights?: Item | { toItem(): Item } | null | undefined;
 }
 
 /** The request payload of *Delegated Login*. */
@@ -1481,13 +1481,13 @@ export interface DeleteAttributeFields {
    * *Current Attribute*: the attribute and value to delete.
    * The item of one attribute.
    */
-  currentAttribute?: Item | null | undefined;
+  currentAttribute?: Item | Attributes | { toItem(): Item } | null | undefined;
   /**
    * *Attribute Reference*: the attribute to delete, with all its
    * values.
    * An item with tag `AttributeReference`.
    */
-  attributeReference?: Item | null | undefined;
+  attributeReference?: Item | { toItem(): Item } | null | undefined;
 }
 
 /** The request payload of *Delete Attribute*. */
@@ -1571,7 +1571,7 @@ export interface DeriveKeyFields {
    * *Derivation Parameters*.
    * An item with tag `DerivationParameters`.
    */
-  derivationParameters?: Item | null | undefined;
+  derivationParameters?: Item | { toItem(): Item } | null | undefined;
   /** *Attributes* of the new object; its length must be among them. */
   attributes?: Attributes | null | undefined;
 }
@@ -1719,7 +1719,7 @@ export interface DiscoverVersionsFields {
    * its own.
    * Items with tag `ProtocolVersion`.
    */
-  protocolVersions?: readonly Item[] | null | undefined;
+  protocolVersions?: readonly Item | { toItem(): Item }[] | null | undefined;
 }
 
 /** The request payload of *Discover Versions*. */
@@ -1796,7 +1796,7 @@ export interface EncapsulateFields {
    * if absent, those of the key are used.
    * An item with tag `CryptographicParameters`.
    */
-  cryptographicParameters?: Item | null | undefined;
+  cryptographicParameters?: Item | { toItem(): Item } | null | undefined;
   /** *Attributes* of the new secret. */
   attributes?: Attributes | null | undefined;
 }
@@ -1879,7 +1879,7 @@ export interface EncryptFields {
    * if absent, those of the key are used.
    * An item with tag `CryptographicParameters`.
    */
-  cryptographicParameters?: Item | null | undefined;
+  cryptographicParameters?: Item | { toItem(): Item } | null | undefined;
   /** *Data* to encrypt. */
   data?: Uint8Array | DataSource | null | undefined;
   /**
@@ -2022,7 +2022,7 @@ export interface ExportFields {
    * *Key Wrapping Specification*: wrap the key before returning it.
    * An item with tag `KeyWrappingSpecification`.
    */
-  keyWrappingSpecification?: Item | null | undefined;
+  keyWrappingSpecification?: Item | { toItem(): Item } | null | undefined;
 }
 
 /** The request payload of *Export*. */
@@ -2132,7 +2132,7 @@ export interface GetFields {
    * *Key Wrapping Specification*: wrap the key before returning it.
    * An item with tag `KeyWrappingSpecification`.
    */
-  keyWrappingSpecification?: Item | null | undefined;
+  keyWrappingSpecification?: Item | { toItem(): Item } | null | undefined;
 }
 
 /** The request payload of *Get*. */
@@ -2300,7 +2300,7 @@ export interface GetAttributesFields {
    * empty.
    * Items with tag `AttributeReference`.
    */
-  attributeReferences?: readonly Item[] | null | undefined;
+  attributeReferences?: readonly Item | { toItem(): Item }[] | null | undefined;
 }
 
 /** The request payload of *Get Attributes*. */
@@ -2520,7 +2520,7 @@ export interface HashFields {
    * *Cryptographic Parameters*: the hashing algorithm.
    * An item with tag `CryptographicParameters`.
    */
-  cryptographicParameters?: Item | null | undefined;
+  cryptographicParameters?: Item | { toItem(): Item } | null | undefined;
   /** *Data* to hash. */
   data?: Uint8Array | DataSource | null | undefined;
   /**
@@ -2637,7 +2637,7 @@ export interface ImportFields {
    * The object.
    * An item whose tag is the type of the object.
    */
-  object?: Item | null | undefined;
+  object?: Item | { toItem(): Item } | null | undefined;
 }
 
 /** The request payload of *Import*. */
@@ -3035,14 +3035,14 @@ export interface LoginFields {
    * *Lease Time*: how long the ticket should last.
    * An item with tag `LeaseTime`.
    */
-  leaseTime?: Item | null | undefined;
+  leaseTime?: Item | { toItem(): Item } | null | undefined;
   /** *Request Count*: how many requests may be made with the ticket. */
   requestCount?: number | null | undefined;
   /**
    * *Usage Limits* for the operations performed with the ticket.
    * An item with tag `UsageLimits`.
    */
-  usageLimits?: Item | null | undefined;
+  usageLimits?: Item | { toItem(): Item } | null | undefined;
 }
 
 /** The request payload of *Login*. */
@@ -3117,7 +3117,7 @@ export interface LogoutFields {
    * *Ticket* to invalidate.
    * An item with tag `Ticket`.
    */
-  ticket?: Item | null | undefined;
+  ticket?: Item | { toItem(): Item } | null | undefined;
 }
 
 /** The request payload of *Logout*. */
@@ -3190,7 +3190,7 @@ export interface MacFields {
    * if absent, those of the key are used.
    * An item with tag `CryptographicParameters`.
    */
-  cryptographicParameters?: Item | null | undefined;
+  cryptographicParameters?: Item | { toItem(): Item } | null | undefined;
   /** *Data* to authenticate. */
   data?: Uint8Array | DataSource | null | undefined;
   /**
@@ -3300,7 +3300,7 @@ export interface MacVerifyFields {
    * if absent, those of the key are used.
    * An item with tag `CryptographicParameters`.
    */
-  cryptographicParameters?: Item | null | undefined;
+  cryptographicParameters?: Item | { toItem(): Item } | null | undefined;
   /** *Data* that was authenticated. */
   data?: Uint8Array | DataSource | null | undefined;
   /** *MAC Data*: the code to verify. */
@@ -3416,12 +3416,12 @@ export interface ModifyAttributeFields {
    * attribute has several.
    * The item of one attribute.
    */
-  currentAttribute?: Item | null | undefined;
+  currentAttribute?: Item | Attributes | { toItem(): Item } | null | undefined;
   /**
    * *New Attribute*: the new value.
    * The item of one attribute.
    */
-  newAttribute?: Item | null | undefined;
+  newAttribute?: Item | Attributes | { toItem(): Item } | null | undefined;
 }
 
 /** The request payload of *Modify Attribute*. */
@@ -3500,7 +3500,7 @@ export interface NotifyFields {
    * *Attribute Reference*, once for each attribute that was deleted.
    * Items with tag `AttributeReference`.
    */
-  deletedAttributes?: readonly Item[] | null | undefined;
+  deletedAttributes?: readonly Item | { toItem(): Item }[] | null | undefined;
 }
 
 /** The request payload of *Notify*. */
@@ -4025,7 +4025,7 @@ export interface PutFields {
    * The object.
    * An item whose tag is the type of the object.
    */
-  object?: Item | null | undefined;
+  object?: Item | { toItem(): Item } | null | undefined;
   /** *Attributes* the server sends with the object. */
   attributes?: Attributes | null | undefined;
 }
@@ -4104,7 +4104,7 @@ export interface QueryFields {
    * KMIP 2.1 client-to-server only (OASIS 2.1 Table 282; removed in 3.0 Table 391).
    * An item with tag `ObjectGroups`.
    */
-  objectGroups?: Item | null | undefined;
+  objectGroups?: Item | { toItem(): Item } | null | undefined;
 }
 
 /** The request payload of *Query*. */
@@ -4257,12 +4257,12 @@ export interface QueryAsynchronousRequestsFields {
    * *Asynchronous Correlation Values*: only these requests.
    * An item with tag `AsynchronousCorrelationValues`.
    */
-  asynchronousCorrelationValues?: Item | null | undefined;
+  asynchronousCorrelationValues?: Item | { toItem(): Item } | null | undefined;
   /**
    * *Operations*: only the requests of these operations.
    * An item with tag `Operations`.
    */
-  operations?: Item | null | undefined;
+  operations?: Item | { toItem(): Item } | null | undefined;
 }
 
 /** The request payload of *Query Asynchronous Requests*. */
@@ -4622,12 +4622,12 @@ export interface ReProvisionFields {
    * *Certificate Request* for the server to sign.
    * An item with tag `CertificateRequest`.
    */
-  certificateRequest?: Item | null | undefined;
+  certificateRequest?: Item | { toItem(): Item } | null | undefined;
   /**
    * *Certificate* to replace the current one with.
    * An item with tag `Certificate`.
    */
-  certificate?: Item | null | undefined;
+  certificate?: Item | { toItem(): Item } | null | undefined;
 }
 
 /** The request payload of *Re-Provision*. */
@@ -4775,7 +4775,7 @@ export interface RegisterFields {
    * The object.
    * An item whose tag is the type of the object.
    */
-  object?: Item | null | undefined;
+  object?: Item | { toItem(): Item } | null | undefined;
   /**
    * *Protection Storage Masks*: the acceptable ways of protecting the
    * object in storage, any of which the server may use.
@@ -4858,7 +4858,7 @@ export interface RevokeFields {
    * *Revocation Reason*. Required in KMIP 2.x.
    * An item with tag `RevocationReason`.
    */
-  revocationReason?: Item | null | undefined;
+  revocationReason?: Item | { toItem(): Item } | null | undefined;
   /**
    * *Compromise Occurrence Date*: when the key was compromised, if
    * that is the reason and it is known; in seconds since the Unix
@@ -5075,7 +5075,7 @@ export interface SetAttributeFields {
    * *New Attribute*: the attribute and its new value.
    * The item of one attribute.
    */
-  newAttribute?: Item | null | undefined;
+  newAttribute?: Item | Attributes | { toItem(): Item } | null | undefined;
 }
 
 /** The request payload of *Set Attribute*. */
@@ -5146,7 +5146,7 @@ export interface SetConstraintsFields {
    * *Constraints* to apply from now on.
    * An item with tag `Constraints`.
    */
-  constraints?: Item | null | undefined;
+  constraints?: Item | { toItem(): Item } | null | undefined;
 }
 
 /** The request payload of *Set Constraints*. */
@@ -5214,7 +5214,7 @@ export interface SetDefaultsFields {
    * removes every default it had.
    * An item with tag `DefaultsInformation`.
    */
-  defaultsInformation?: Item | null | undefined;
+  defaultsInformation?: Item | { toItem(): Item } | null | undefined;
 }
 
 /** The request payload of *Set Defaults*. */
@@ -5360,7 +5360,7 @@ export interface SignFields {
    * if absent, those of the key are used.
    * An item with tag `CryptographicParameters`.
    */
-  cryptographicParameters?: Item | null | undefined;
+  cryptographicParameters?: Item | { toItem(): Item } | null | undefined;
   /** *Data* to sign. */
   data?: Uint8Array | DataSource | null | undefined;
   /** *Digested Data*: the digest of the data, instead of the data. */
@@ -5473,7 +5473,7 @@ export interface SignatureVerifyFields {
    * if absent, those of the key are used.
    * An item with tag `CryptographicParameters`.
    */
-  cryptographicParameters?: Item | null | undefined;
+  cryptographicParameters?: Item | { toItem(): Item } | null | undefined;
   /** *Data* that was signed. */
   data?: Uint8Array | DataSource | null | undefined;
   /** *Digested Data*: the digest of the data, instead of the data. */
@@ -5592,7 +5592,7 @@ export interface ValidateFields {
    * *Certificate*: certificates of the chain, given by value.
    * Items with tag `Certificate`.
    */
-  certificates?: readonly Item[] | null | undefined;
+  certificates?: readonly Item | { toItem(): Item }[] | null | undefined;
   /** *Unique Identifier* of certificates of the chain the server holds. */
   uniqueIdentifiers?: readonly Identifier[] | null | undefined;
   /**
@@ -5767,7 +5767,7 @@ export type AddAttributeOptions = Omit<AddAttributeFields, 'uniqueIdentifier' | 
  * Rust: `client.add_attribute(id, attribute)`.
  */
 export function addAttributeRequest(
-  uniqueIdentifier: Identifier, newAttribute: Item, options: AddAttributeOptions = {},
+  uniqueIdentifier: Identifier, newAttribute: Item | Attributes | { toItem(): Item }, options: AddAttributeOptions = {},
 ): AddAttributeRequest {
   return new AddAttributeRequest({
     ...options,
@@ -6076,7 +6076,7 @@ export type ModifyAttributeOptions = Omit<ModifyAttributeFields, 'uniqueIdentifi
  * Rust: `client.modify_attribute(id, attribute)`.
  */
 export function modifyAttributeRequest(
-  uniqueIdentifier: Identifier, newAttribute: Item, options: ModifyAttributeOptions = {},
+  uniqueIdentifier: Identifier, newAttribute: Item | Attributes | { toItem(): Item }, options: ModifyAttributeOptions = {},
 ): ModifyAttributeRequest {
   return new ModifyAttributeRequest({
     ...options,
@@ -6135,7 +6135,7 @@ export type RegisterOptions = Omit<RegisterFields, 'object'> & { name?: string |
  * Usage Mask*, in that order, before the `attributes`.
  */
 export function registerRequest(
-  object: Item, options: RegisterOptions = {},
+  object: Item | { toItem(): Item }, options: RegisterOptions = {},
 ): RegisterRequest {
   const { objectType, attributes, name, usage, ...fields } = options;
   return new RegisterRequest({
@@ -6155,7 +6155,7 @@ export type RevokeOptions = Omit<RevokeFields, 'uniqueIdentifier' | 'revocationR
  * Rust: `client.revoke(id, reason)`.
  */
 export function revokeRequest(
-  uniqueIdentifier: Identifier, revocationReason: Item | null, options: RevokeOptions = {},
+  uniqueIdentifier: Identifier, revocationReason: Item | { toItem(): Item } | null, options: RevokeOptions = {},
 ): RevokeRequest {
   return new RevokeRequest({
     ...options,
@@ -6173,7 +6173,7 @@ export type SetAttributeOptions = Omit<SetAttributeFields, 'uniqueIdentifier' | 
  * Rust: `client.set_attribute(id, attribute)`.
  */
 export function setAttributeRequest(
-  uniqueIdentifier: Identifier, newAttribute: Item, options: SetAttributeOptions = {},
+  uniqueIdentifier: Identifier, newAttribute: Item | Attributes | { toItem(): Item }, options: SetAttributeOptions = {},
 ): SetAttributeRequest {
   return new SetAttributeRequest({
     ...options,
@@ -6249,7 +6249,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.add_attribute(id, attribute)`.
    */
   addAttribute(
-    uniqueIdentifier: Identifier, newAttribute: Item, options?: AddAttributeOptions & Sent<M>,
+    uniqueIdentifier: Identifier, newAttribute: Item | Attributes | { toItem(): Item }, options?: AddAttributeOptions & Sent<M>,
   ): Answer<M, AddAttributeResponse> {
     const [fields, call] = split(options);
     return this.perform(addAttributeRequest(uniqueIdentifier, newAttribute, fields), call);
@@ -6601,7 +6601,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.modify_attribute(id, attribute)`.
    */
   modifyAttribute(
-    uniqueIdentifier: Identifier, newAttribute: Item, options?: ModifyAttributeOptions & Sent<M>,
+    uniqueIdentifier: Identifier, newAttribute: Item | Attributes | { toItem(): Item }, options?: ModifyAttributeOptions & Sent<M>,
   ): Answer<M, ModifyAttributeResponse> {
     const [fields, call] = split(options);
     return this.perform(modifyAttributeRequest(uniqueIdentifier, newAttribute, fields), call);
@@ -6720,7 +6720,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Usage Mask*, in that order, before the `attributes`.
    */
   register(
-    object: Item, options?: RegisterOptions & Sent<M>,
+    object: Item | { toItem(): Item }, options?: RegisterOptions & Sent<M>,
   ): Answer<M, RegisterResponse> {
     const [fields, call] = split(options);
     return this.perform(registerRequest(object, fields), call);
@@ -6732,7 +6732,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.revoke(id, reason)`.
    */
   revoke(
-    uniqueIdentifier: Identifier, revocationReason: Item | null, options?: RevokeOptions & Sent<M>,
+    uniqueIdentifier: Identifier, revocationReason: Item | { toItem(): Item } | null, options?: RevokeOptions & Sent<M>,
   ): Answer<M, RevokeResponse> {
     const [fields, call] = split(options);
     return this.perform(revokeRequest(uniqueIdentifier, revocationReason, fields), call);
@@ -6756,7 +6756,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.set_attribute(id, attribute)`.
    */
   setAttribute(
-    uniqueIdentifier: Identifier, newAttribute: Item, options?: SetAttributeOptions & Sent<M>,
+    uniqueIdentifier: Identifier, newAttribute: Item | Attributes | { toItem(): Item }, options?: SetAttributeOptions & Sent<M>,
   ): Answer<M, SetAttributeResponse> {
     const [fields, call] = split(options);
     return this.perform(setAttributeRequest(uniqueIdentifier, newAttribute, fields), call);

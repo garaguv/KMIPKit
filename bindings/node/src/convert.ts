@@ -140,8 +140,33 @@ function bytesToC(c: Loose, value: unknown, keep: Keep, what: string): void {
 }
 
 function itemToC(value: unknown, keep: Keep, what: string): Pointer {
-  if (!(value instanceof Item)) throw new TypeError(`${what} is an Item, not ${kindOf(value)}`);
-  return keep.item(value);
+  if (value instanceof Item) {
+    return keep.item(value);
+  }
+  if (value instanceof Attributes) {
+    const single = value.singleItem();
+    try {
+      return keep.item(single);
+    } finally {
+      single.dispose();
+    }
+  }
+  if (
+    value !== null &&
+    typeof value === 'object' &&
+    'toItem' in value &&
+    typeof (value as { toItem: unknown }).toItem === 'function'
+  ) {
+    const built = (value as { toItem(): Item }).toItem();
+    if (built instanceof Item) {
+      try {
+        return keep.item(built);
+      } finally {
+        built.dispose();
+      }
+    }
+  }
+  throw new TypeError(`${what} is an Item, not ${kindOf(value)}`);
 }
 
 /** The letter and the check of a number of C by its type. */

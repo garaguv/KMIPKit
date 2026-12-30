@@ -78,6 +78,18 @@ public sealed class SignRequest : Request<SignResponse>
     }
 
     /// <summary>
+    /// *Cryptographic Parameters* (mode, padding, hashing algorithm...);
+    /// if absent, those of the key are used.
+    /// An item with tag <c>CryptographicParameters</c>.
+    /// Null if absent.
+    /// </summary>
+    public SignRequest WithCryptographicParameters(KmipStructure? value)
+    {
+        CryptographicParameters = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>
     /// *Data* to sign.
     /// Null if absent.
     /// </summary>

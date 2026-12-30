@@ -1061,6 +1061,20 @@ fn go_structure(
          func (*{name}) Op() Operation {{ return {constant} }}\n\n\
          func (*{name}) {kind}Of() Operation {{\n\treturn {constant}\n}}\n"
     );
+    if !response {
+        for field in fields {
+            let _ = writeln!(
+                out,
+                "// With{field_name} sets {field_name} and returns the receiver for fluent chaining.\n\
+                 func (r *{name}) With{field_name}(value {go_type}) *{name} {{\n\
+                 \tr.{field_name} = value\n\
+                 \treturn r\n\
+                 }}\n",
+                field_name = field.go_name,
+                go_type = field.crossing.go
+            );
+        }
+    }
     getters(out, name, fields);
     let (title, status) = if response {
         ("Response", "StatusInvalidArgument")

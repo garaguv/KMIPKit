@@ -117,6 +117,18 @@ public final class NotifyRequest extends Request<NotifyResponse> {
         return this;
     }
 
+    /** The same, from typed {@link KmipStructure} instances. */
+    public NotifyRequest deletedAttributes(KmipStructure... values) {
+        if (values == null) {
+            return deletedAttributes((List<Item>) null);
+        }
+        java.util.ArrayList<Item> list = new java.util.ArrayList<>(values.length);
+        for (KmipStructure each : values) {
+            list.add(each.item());
+        }
+        return deletedAttributes(list);
+    }
+
     @Override
     public int operation() {
         return Operation.NOTIFY;

@@ -565,7 +565,7 @@ class VendorAttribute(Structure):
     _: KW_ONLY
     vendor_identification: str
     attribute_name: str
-    attribute_value: Item | None = None
+    attribute_value: Item | Structure | None = None
 
 
 @dataclass(frozen=True, repr=False)
@@ -979,7 +979,7 @@ class KeyBlock(Structure):
     cryptographic_length: int | None = None
     _: KW_ONLY
     key_compression_type: int = 0
-    key_material_structure: Item | None = None
+    key_material_structure: Item | Structure | None = None
     attributes: Attributes | None = None
     wrapped_key_value: Bytes | None = field(default=None, repr=False)
     key_wrapping_data: KeyWrappingData | None = None
@@ -1861,7 +1861,7 @@ class ServerInformation(Structure):
     build_date: str | None = None
     cluster_info: str | None = None
     alternate_failover_endpoints: Sequence[str] = ()
-    vendor_specific: Sequence[Item] = ()
+    vendor_specific: Sequence[Item | Structure] = ()
 
 
 @dataclass(frozen=True, repr=False)
@@ -2146,7 +2146,7 @@ class MessageExtension(Structure):
     _: KW_ONLY
     vendor_identification: str
     criticality_indicator: bool
-    vendor_extension: Sequence[Item] = ()
+    vendor_extension: Sequence[Item | Structure] = ()
 
 
 __all__ = [

@@ -41,13 +41,20 @@
 //! - `retire`: [`Client::retire`], a convenience over *Get Attributes*,
 //!   *Revoke* and *Destroy* rather than one operation.
 
+mod async_ops;
 mod attributes;
 mod cryptography;
 mod objects;
 mod retire;
 mod server;
+mod streaming;
 
+pub use async_ops::AsyncPollOptions;
 pub use retire::Retire;
+pub use streaming::{
+    DecryptStream, EncryptStream, HashStream, MacStream, MacVerifyStream, SignStream,
+    SignatureVerifyStream,
+};
 
 use std::time::Duration;
 

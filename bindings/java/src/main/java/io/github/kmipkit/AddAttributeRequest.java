@@ -94,6 +94,24 @@ public final class AddAttributeRequest extends Request<AddAttributeResponse> {
         return this;
     }
 
+    /**
+     * <em>New Attribute</em>: the attribute to add.
+     * The item of one attribute.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public AddAttributeRequest newAttribute(KmipStructure value) {
+        return newAttribute(value == null ? null : value.item());
+    }
+
+    /** The same, from a single-entry {@link Attributes} builder. */
+    public AddAttributeRequest newAttribute(Attributes value) {
+        return newAttribute(value == null ? null : value.singleItem());
+    }
+
     @Override
     public int operation() {
         return Operation.ADD_ATTRIBUTE;

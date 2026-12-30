@@ -42,6 +42,17 @@ public sealed class QueryAsynchronousRequestsRequest : Request<QueryAsynchronous
     }
 
     /// <summary>
+    /// *Asynchronous Correlation Values*: only these requests.
+    /// An item with tag <c>AsynchronousCorrelationValues</c>.
+    /// Null if absent.
+    /// </summary>
+    public QueryAsynchronousRequestsRequest WithAsynchronousCorrelationValues(KmipStructure? value)
+    {
+        AsynchronousCorrelationValues = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>
     /// *Operations*: only the requests of these operations.
     /// An item with tag <c>Operations</c>.
     /// Null if absent.
@@ -56,6 +67,17 @@ public sealed class QueryAsynchronousRequestsRequest : Request<QueryAsynchronous
     public QueryAsynchronousRequestsRequest WithOperations(Item? value)
     {
         Operations = value;
+        return this;
+    }
+
+    /// <summary>
+    /// *Operations*: only the requests of these operations.
+    /// An item with tag <c>Operations</c>.
+    /// Null if absent.
+    /// </summary>
+    public QueryAsynchronousRequestsRequest WithOperations(KmipStructure? value)
+    {
+        Operations = value?.ToItem();
         return this;
     }
 

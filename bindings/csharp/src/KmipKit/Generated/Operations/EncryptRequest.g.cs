@@ -79,6 +79,18 @@ public sealed class EncryptRequest : Request<EncryptResponse>
     }
 
     /// <summary>
+    /// *Cryptographic Parameters* (mode, padding, hashing algorithm...);
+    /// if absent, those of the key are used.
+    /// An item with tag <c>CryptographicParameters</c>.
+    /// Null if absent.
+    /// </summary>
+    public EncryptRequest WithCryptographicParameters(KmipStructure? value)
+    {
+        CryptographicParameters = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>
     /// *Data* to encrypt.
     /// Null if absent.
     /// </summary>

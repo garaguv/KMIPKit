@@ -114,6 +114,21 @@ public final class MacVerifyRequest extends Request<MacVerifyResponse> {
     }
 
     /**
+     * <em>Cryptographic Parameters</em> (mode, padding, hashing algorithm...);
+     * if absent, those of the key are used.
+     * An item with tag {@code CryptographicParameters}.
+     * Null if absent.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public MacVerifyRequest cryptographicParameters(KmipStructure value) {
+        return cryptographicParameters(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Data</em> that was authenticated.
      * Null if absent.
      *

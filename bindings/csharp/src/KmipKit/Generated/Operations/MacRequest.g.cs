@@ -77,6 +77,18 @@ public sealed class MacRequest : Request<MacResponse>
     }
 
     /// <summary>
+    /// *Cryptographic Parameters* (mode, padding, hashing algorithm...);
+    /// if absent, those of the key are used.
+    /// An item with tag <c>CryptographicParameters</c>.
+    /// Null if absent.
+    /// </summary>
+    public MacRequest WithCryptographicParameters(KmipStructure? value)
+    {
+        CryptographicParameters = value?.ToItem();
+        return this;
+    }
+
+    /// <summary>
     /// *Data* to authenticate.
     /// Null if absent.
     /// </summary>

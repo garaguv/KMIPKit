@@ -99,6 +99,21 @@ public final class DecapsulateRequest extends Request<DecapsulateResponse> {
     }
 
     /**
+     * <em>Cryptographic Parameters</em> (mode, padding, hashing algorithm...);
+     * if absent, those of the key are used.
+     * An item with tag {@code CryptographicParameters}.
+     * Null if absent.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public DecapsulateRequest cryptographicParameters(KmipStructure value) {
+        return cryptographicParameters(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Data</em>: the encapsulated secret received from the peer.
      *
      * @return the value, as set

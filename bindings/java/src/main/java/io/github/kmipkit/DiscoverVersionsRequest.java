@@ -59,6 +59,18 @@ public final class DiscoverVersionsRequest extends Request<DiscoverVersionsRespo
         return this;
     }
 
+    /** The same, from typed {@link KmipStructure} instances. */
+    public DiscoverVersionsRequest protocolVersions(KmipStructure... values) {
+        if (values == null) {
+            return protocolVersions((List<Item>) null);
+        }
+        java.util.ArrayList<Item> list = new java.util.ArrayList<>(values.length);
+        for (KmipStructure each : values) {
+            list.add(each.item());
+        }
+        return protocolVersions(list);
+    }
+
     @Override
     public int operation() {
         return Operation.DISCOVER_VERSIONS;

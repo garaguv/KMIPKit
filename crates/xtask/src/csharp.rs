@@ -1364,6 +1364,28 @@ fn request(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, 
                 out,
                 "    public {class} With{prop}(byte[]? value)\n    {{\n        {prop} = value is null ? null : OperationData.Of(value);\n        return this;\n    }}\n"
             );
+        } else if field.kind == Kind::Item {
+            xml_summary(&mut out, "    ", &fdocs);
+            let _ = writeln!(
+                out,
+                "    public {class} With{prop}(KmipStructure? value)\n    {{\n        {prop} = value?.ToItem();\n        return this;\n    }}\n"
+            );
+            if matches!(field.name.as_str(), "new_attribute" | "current_attribute") {
+                let _ = writeln!(
+                    out,
+                    "    /// <summary>Sets <see cref=\"{prop}\"/> from a single-entry <see cref=\"Attributes\"/> builder.</summary>\n    \
+                     public {class} With{prop}(Attributes? value)\n    {{\n        {prop} = value?.SingleItem();\n        return this;\n    }}\n"
+                );
+            }
+        } else if field.kind == Kind::Items {
+            let _ = writeln!(
+                out,
+                "    /// <summary>Sets <see cref=\"{prop}\"/> from typed <see cref=\"KmipStructure\"/> instances.</summary>\n    \
+                 public {class} With{prop}(params KmipStructure[] values)\n    {{\n        \
+                 var list = new List<Item>(values.Length);\n        \
+                 foreach (var each in values) {{ list.Add(each.ToItem()); }}\n        \
+                 {prop} = list;\n        return this;\n    }}\n"
+            );
         }
     }
 

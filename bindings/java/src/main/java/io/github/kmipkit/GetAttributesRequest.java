@@ -98,6 +98,18 @@ public final class GetAttributesRequest extends Request<GetAttributesResponse> {
         return this;
     }
 
+    /** The same, from typed {@link KmipStructure} instances. */
+    public GetAttributesRequest attributeReferences(KmipStructure... values) {
+        if (values == null) {
+            return attributeReferences((List<Item>) null);
+        }
+        java.util.ArrayList<Item> list = new java.util.ArrayList<>(values.length);
+        for (KmipStructure each : values) {
+            list.add(each.item());
+        }
+        return attributeReferences(list);
+    }
+
     @Override
     public int operation() {
         return Operation.GET_ATTRIBUTES;

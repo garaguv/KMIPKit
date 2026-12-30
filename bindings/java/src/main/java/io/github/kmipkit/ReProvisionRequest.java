@@ -59,6 +59,20 @@ public final class ReProvisionRequest extends Request<ReProvisionResponse> {
     }
 
     /**
+     * <em>Certificate Request</em> for the server to sign.
+     * An item with tag {@code CertificateRequest}.
+     * Null if absent.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public ReProvisionRequest certificateRequest(KmipStructure value) {
+        return certificateRequest(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Certificate</em> to replace the current one with.
      * An item with tag {@code Certificate}.
      * Null if absent.
@@ -80,6 +94,20 @@ public final class ReProvisionRequest extends Request<ReProvisionResponse> {
     public ReProvisionRequest certificate(Item value) {
         this.certificate = value;
         return this;
+    }
+
+    /**
+     * <em>Certificate</em> to replace the current one with.
+     * An item with tag {@code Certificate}.
+     * Null if absent.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public ReProvisionRequest certificate(KmipStructure value) {
+        return certificate(value == null ? null : value.item());
     }
 
     @Override

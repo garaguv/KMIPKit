@@ -53,6 +53,19 @@ public final class LogoutRequest extends Request<LogoutResponse> {
         return this;
     }
 
+    /**
+     * <em>Ticket</em> to invalidate.
+     * An item with tag {@code Ticket}.
+     *
+     * The same, from a typed KMIP structure.
+     *
+     * @param value a typed KMIP structure
+     * @return this request
+     */
+    public LogoutRequest ticket(KmipStructure value) {
+        return ticket(value == null ? null : value.item());
+    }
+
     @Override
     public int operation() {
         return Operation.LOGOUT;
