@@ -28,13 +28,7 @@ the three things needed to decrypt. Store them together; none of them is
 secret.
 
 ```csharp
-Item gcm = new CryptographicParameters()
-    .WithBlockCipherMode(BlockCipherMode.Gcm)
-    .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
-    .WithRandomIv(true)
-    .WithIvLength(96)
-    .WithTagLength(16)
-    .ToItem();
+CryptographicParameters gcm = Parameters.AesGcm(true);
 EncryptResponse encrypted = client.Encrypt(key, data).WithParameters(gcm).Send();
 
 byte[] ciphertext = encrypted.Data!;

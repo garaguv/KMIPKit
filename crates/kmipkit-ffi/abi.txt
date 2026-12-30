@@ -273,6 +273,9 @@ struct-sized kmip_adjust_attribute_response
     kmip_item_list extensions
     kmip_item_list unread_attributes
     kmip_item_list message_extensions
+function kmip_algorithm_ml_dsa(int32_t, bool, uint32_t *, kmip_error **) -> kmip_status
+function kmip_algorithm_ml_kem(int32_t, uint32_t *, kmip_error **) -> kmip_status
+function kmip_algorithm_slh_dsa(int32_t, bool, bool, bool, uint32_t *, kmip_error **) -> kmip_status
 struct-sized kmip_alternative_name
     size_t size
     kmip_owner * owner
@@ -1776,6 +1779,21 @@ struct-sized kmip_otp_credential
     const int32_t * otp_digits
 opaque kmip_owner
 function kmip_owner_free(kmip_owner *) -> void
+function kmip_parameters_aes_cbc_pkcs5(bool, kmip_item **, kmip_error **) -> kmip_status
+function kmip_parameters_aes_ccm(uint64_t, int32_t, int32_t, bool, kmip_item **, kmip_error **) -> kmip_status
+function kmip_parameters_aes_ctr(int32_t, const int32_t *, bool, kmip_item **, kmip_error **) -> kmip_status
+function kmip_parameters_aes_gcm(bool, kmip_item **, kmip_error **) -> kmip_status
+function kmip_parameters_aes_key_wrap(bool, kmip_item **, kmip_error **) -> kmip_status
+function kmip_parameters_chacha20_poly1305(bool, kmip_item **, kmip_error **) -> kmip_status
+function kmip_parameters_cmac(uint32_t, kmip_item **, kmip_error **) -> kmip_status
+function kmip_parameters_ecdsa(uint32_t, kmip_item **, kmip_error **) -> kmip_status
+function kmip_parameters_hash_ml_dsa(uint32_t, kmip_bytes, bool, kmip_item **, kmip_error **) -> kmip_status
+function kmip_parameters_hmac(uint32_t, kmip_item **, kmip_error **) -> kmip_status
+function kmip_parameters_ml_dsa(uint32_t, kmip_bytes, bool, kmip_item **, kmip_error **) -> kmip_status
+function kmip_parameters_rsa_oaep(uint32_t, uint32_t, kmip_bytes, kmip_item **, kmip_error **) -> kmip_status
+function kmip_parameters_rsa_pkcs1_v15(uint32_t, kmip_item **, kmip_error **) -> kmip_status
+function kmip_parameters_rsa_pss(uint32_t, int32_t, kmip_item **, kmip_error **) -> kmip_status
+function kmip_parameters_slh_dsa(uint32_t, kmip_bytes, bool, kmip_item **, kmip_error **) -> kmip_status
 struct-sized kmip_password_credential
     size_t size
     kmip_owner * owner

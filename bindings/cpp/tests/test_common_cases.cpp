@@ -187,6 +187,46 @@ std::string value_of(const std::string& type, const Item& item) {
     return text.empty() ? "-" : hex(Bytes(text.begin(), text.end()));
 }
 
+using Row = decltype(rows(""))::value_type;
+
+/// What a line asks for: its parameters in TTLV, or the value of its algorithm.
+std::string ready_to_use(const Row& row) {
+    namespace p = kmipkit::parameters;
+    const std::string& name = row[0];
+    const auto yes = [&](std::size_t at) { return row[at] == "true"; };
+    const auto number = [&](std::size_t at) { return static_cast<std::int32_t>(std::stol(row[at])); };
+    const auto hash = [&](std::size_t at) { return static_cast<spec::HashingAlgorithm>(std::stoul(row[at])); };
+    const auto algorithm = [&](std::size_t at) {
+        return static_cast<spec::CryptographicAlgorithm>(std::stoul(row[at]));
+    };
+    const auto written = [](const CryptographicParameters& made) {
+        return hex(made.to_item().encode(Encoding::Ttlv));
+    };
+    const auto value = [](spec::CryptographicAlgorithm found) { return std::to_string(spec::to_raw(found)); };
+    if (name == "aes_gcm") return written(p::aes_gcm(yes(1)));
+    if (name == "aes_ccm") return written(p::aes_ccm(std::stoull(row[1]), number(2), number(3), yes(4)));
+    if (name == "aes_cbc_pkcs5") return written(p::aes_cbc_pkcs5(yes(1)));
+    if (name == "aes_ctr") {
+        const auto start = row[2] == "-" ? std::nullopt : std::optional(number(2));
+        return written(p::aes_ctr(number(1), start, yes(3)));
+    }
+    if (name == "aes_key_wrap") return written(p::aes_key_wrap(yes(1)));
+    if (name == "chacha20_poly1305") return written(p::chacha20_poly1305(yes(1)));
+    if (name == "rsa_oaep") return written(p::rsa_oaep(hash(1), hash(2), unhex_bytes(row[3])));
+    if (name == "rsa_pss") return written(p::rsa_pss(hash(1), number(2)));
+    if (name == "rsa_pkcs1_v15") return written(p::rsa_pkcs1_v15(hash(1)));
+    if (name == "ecdsa") return written(p::ecdsa(hash(1)));
+    if (name == "hmac") return written(p::hmac(hash(1)));
+    if (name == "cmac") return written(p::cmac(algorithm(1)));
+    if (name == "ml_dsa") return written(p::ml_dsa(algorithm(1), unhex_bytes(row[2]), yes(3)));
+    if (name == "hash_ml_dsa") return written(p::hash_ml_dsa(algorithm(1), unhex_bytes(row[2]), yes(3)));
+    if (name == "slh_dsa") return written(p::slh_dsa(algorithm(1), unhex_bytes(row[2]), yes(3)));
+    if (name == "ml_kem_algorithm") return value(p::ml_kem_algorithm(number(1)));
+    if (name == "ml_dsa_algorithm") return value(p::ml_dsa_algorithm(number(1), yes(2)));
+    if (name == "slh_dsa_algorithm") return value(p::slh_dsa_algorithm(number(1), yes(2), yes(3), yes(4)));
+    throw std::runtime_error("not parameters of the list: " + name);
+}
+
 ClientOptions nobody() {
     ClientOptions options{};
     options.host = "127.0.0.1";
@@ -792,6 +832,55 @@ int main() {
             }
         }},
 
+        {"common_parameters_ready_to_use", [] {
+            const auto refuses = [](const Row& row) {
+                try {
+                    (void)ready_to_use(row);
+                } catch (const Error& error) {
+                    return error.kind() == ErrorKind::InvalidRequest;
+                }
+                return false;
+            };
+            for (const auto& row : rows("parameters_ready_to_use")) {
+                if (row.back() == "refused") {
+                    KMIP_CHECK(refuses(row));
+                } else {
+                    KMIP_CHECK_EQ(ready_to_use(row), row.back());
+                }
+            }
+        }},
+        {"common_parameters_in_a_request", [] {
+            const Bytes data{1};
+            for (const auto& row : rows("parameters_in_a_request")) {
+                const Version version = row[0] == "2.0" ? Version::V2_0
+                    : row[0] == "2.1" ? Version::V2_1 : Version::V3_0;
+                const std::string payments = row[1] == "ml_dsa" ? "payments" : "";
+                const Bytes context(payments.begin(), payments.end());
+                Connected on(answered, version);
+                std::optional<ErrorKind> failed;
+                try {
+                    if (row[1] == "aes_gcm") {
+                        // The example of the header.
+                        on.client.encrypt("key-1", data)
+                            .cryptographic_parameters(kmipkit::parameters::aes_gcm(true)).send();
+                    } else {
+                        on.client.sign("key-1", data)
+                            .cryptographic_parameters(kmipkit::parameters::ml_dsa(
+                                spec::CryptographicAlgorithm::MLDSA65, context)).send();
+                    }
+                } catch (const Error& error) {
+                    failed = error.kind();
+                }
+                const bool refused = row[2] == "refused";
+                KMIP_CHECK_EQ(failed == ErrorKind::InvalidRequest, refused);
+                KMIP_CHECK_EQ(on.sent->size(), refused ? 0u : 1u);
+                for (const Item& message : *on.sent) {
+                    const Item* payload = message.child(Tag::BatchItem)->child(Tag::RequestPayload);
+                    const Item* parameters = payload->child(Tag::CryptographicParameters);
+                    KMIP_CHECK_EQ(hex(parameters->encode(Encoding::Ttlv)), row[2]);
+                }
+            }
+        }},
         // Functions of the program.
         {"common_hook_that_throws", [] {
             Connected on;

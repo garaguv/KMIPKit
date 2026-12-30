@@ -1112,6 +1112,26 @@ mod docs_rust_cryptography_2 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
+        let private_key: kmipkit::protocol::Identifier = todo!();
+        let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
+        use kmipkit::protocol::attributes::CryptographicParameters;
+        use kmipkit::spec::HashingAlgorithm;
+
+        // RSA-PSS with SHA-256: its mask too, and a salt as long as the hash.
+        let pss = CryptographicParameters::rsa_pss(HashingAlgorithm::Sha256, 32)
+            .map_err(kmipkit::Error::InvalidRequest)?;
+        let signed = client.sign(&private_key, b"pay 100 to Ana").parameters(pss).send()?;
+        Ok(())
+    }
+}
+
+/// `docs/rust/cryptography.md`, example 3.
+#[rustfmt::skip]
+mod docs_rust_cryptography_3 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
         let public_key: kmipkit::protocol::Identifier = todo!();
         let private_key: kmipkit::protocol::Identifier = todo!();
         let signature: Vec<u8> = todo!();
@@ -1144,9 +1164,9 @@ mod docs_rust_cryptography_2 {
     }
 }
 
-/// `docs/rust/cryptography.md`, example 3.
+/// `docs/rust/cryptography.md`, example 4.
 #[rustfmt::skip]
-mod docs_rust_cryptography_3 {
+mod docs_rust_cryptography_4 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -1175,9 +1195,9 @@ mod docs_rust_cryptography_3 {
     }
 }
 
-/// `docs/rust/cryptography.md`, example 4.
+/// `docs/rust/cryptography.md`, example 5.
 #[rustfmt::skip]
-mod docs_rust_cryptography_4 {
+mod docs_rust_cryptography_5 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -3515,14 +3535,8 @@ mod docs_rust_operations_encrypt_1 {
         let tag: Vec<u8> = todo!();
         let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
         use kmipkit::protocol::attributes::CryptographicParameters;
-        use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm};
 
-        let gcm = CryptographicParameters::new()
-            .cryptographic_algorithm(CryptographicAlgorithm::Aes)
-            .block_cipher_mode(BlockCipherMode::Gcm)
-            .random_iv(true)
-            .iv_length(96)
-            .tag_length(16);
+        let gcm = CryptographicParameters::aes_gcm(true);
         let encrypted = client.encrypt(&key, b"the invoice of March").parameters(gcm).send()?;
 
         // All three are needed to decrypt. None of them is secret.

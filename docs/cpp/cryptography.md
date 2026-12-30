@@ -36,6 +36,54 @@ auto dec = client.decrypt(key, enc.data.value().span())
 `enc.data` and `dec.data` are `std::optional<Secret>` so decrypted plaintext is
 erased from memory automatically when `dec` leaves scope.
 
+## Parameters ready to use
+
+`kmipkit::parameters` has functions that give the parameters of the algorithms
+used most, with every field that KMIP asks of each, and those whose default in
+KMIP is not what a program expects: the mask of OAEP and PSS uses SHA-1 if
+nobody says another. Any field can still be changed after. They send nothing.
+
+```cpp
+// RSA-PSS with SHA-256: its mask too, and a salt as long as the hash.
+const auto pss = kmipkit::parameters::rsa_pss(kmipkit::spec::HashingAlgorithm::SHA256, 32);
+auto signed_with = client.sign(private_key, data).cryptographic_parameters(pss).send();
+```
+
+| | |
+|---|---|
+| `parameters::aes_gcm(random_iv)` | AES-GCM: an IV of 96 bits, a tag of 16 bytes |
+| `parameters::aes_ccm(data_length, iv_length, tag_length, random_iv)` | AES-CCM: refused if data of so many bytes do not fit with a nonce of `iv_length` bits |
+| `parameters::aes_cbc_pkcs5(random_iv)` | AES-CBC with the padding of PKCS#5; it does not notice data that somebody changed |
+| `parameters::aes_ctr(counter_length, initial_counter_value, random_iv)` | AES-CTR, with the *IV Length* that KMIP requires; it does not notice them either |
+| `parameters::aes_key_wrap(with_padding)` | AES Key Wrap to wrap a key: RFC 3394, or RFC 5649 with padding |
+| `parameters::chacha20_poly1305(random_iv)` | ChaCha20-Poly1305: a nonce of 96 bits, a tag of 16 bytes |
+| `parameters::rsa_oaep(hashing_algorithm, mask_hashing_algorithm, p_source)` | RSA-OAEP, with the hash of its mask and its label |
+| `parameters::rsa_pss(hashing_algorithm, salt_length)` | RSA-PSS, with the same hash in its mask and a salt of so many bytes |
+| `parameters::rsa_pkcs1_v15(hashing_algorithm)` | RSA PKCS#1 v1.5, to sign |
+| `parameters::ecdsa(hashing_algorithm)` | ECDSA |
+| `parameters::hmac(hashing_algorithm)` | HMAC |
+| `parameters::cmac(algorithm)` | CMAC, with AES or Triple DES |
+| `parameters::ml_dsa(algorithm, context, deterministic)` | ML-DSA, with a context of 255 bytes at most. KMIP 3.0 |
+| `parameters::hash_ml_dsa(algorithm, context, deterministic)` | ML-DSA of the hash of the message. KMIP 3.0 |
+| `parameters::slh_dsa(algorithm, context, deterministic)` | SLH-DSA, of the message or of its hash. KMIP 3.0 |
+| `parameters::ml_kem_algorithm(category)` | The ML-KEM of a security category of NIST: 1, 3 or 5 |
+| `parameters::ml_dsa_algorithm(category, pre_hash)` | The ML-DSA of one: 2, 3 or 5 |
+| `parameters::slh_dsa_algorithm(category, shake, fast, pre_hash)` | The SLH-DSA of one: 1, 3 or 5 |
+
+- `random_iv` asks the server to make the IV, which the answer has: true to
+  encrypt, false to decrypt or if the program gives the IV. Of
+  ChaCha20-Poly1305, only ask it of a server that never repeats a nonce: 96
+  bits at random are too few for many messages with a key.
+- `iv_length` and `counter_length` are in bits; the tag, the salt and the data,
+  in bytes, as KMIP counts them.
+- `initial_counter_value` is where the counter starts, or nothing if the IV
+  says it; 1, with a counter of 32 bits, is RFC 3686.
+- What the algorithm does not take is an error of the kind `InvalidRequest`: a
+  hash that KMIP has no signature for, a tag of 5 bytes, a context of 256.
+- What one field says has no function, and `CryptographicParameters` sets it:
+  the *KEM Algorithm* of *Encapsulate*, or the *Block Cipher Mode* of
+  AES-XTS. An Ed25519 or Ed448 key signs without parameters.
+
 ## Sign and verify
 
 ```cpp

@@ -95,6 +95,66 @@ Both the plaintext and the ciphertext of a response are erased when the
 response is freed: the library cannot tell which of the two a *Data*
 field holds.
 
+## Parameters ready to use
+
+The functions `kmip_parameters_*` give the item of the parameters of the
+algorithms used most, with every field that KMIP asks of each, and those whose
+default in KMIP is not what a program expects: the mask of OAEP and PSS uses
+SHA-1 if nobody says another. `kmip_cryptographic_parameters_from_item` reads
+its fields, to change one and make another item. They send nothing.
+
+```c
+/* RSA-PSS with SHA-256: its mask too, and a salt as long as the hash. */
+const char document[] = "pay 100 to Ana";
+kmip_item *pss = NULL;
+kmip_sign_response signed_with = KMIP_SIGN_RESPONSE_INIT;
+if (kmip_parameters_rsa_pss(KMIP_HASHING_ALGORITHM_SHA_256, 32, &pss, &error) == KMIP_STATUS_OK) {
+    kmip_sign_request sign = KMIP_SIGN_REQUEST_INIT;
+    sign.unique_identifier.text = private_key;
+    sign.cryptographic_parameters = pss;
+    sign.data.data = (const uint8_t *)document;
+    sign.data.len = sizeof document - 1;
+    kmip_sign(client, &sign, &signed_with, &error);
+}
+kmip_response_free(&signed_with);
+kmip_item_free(pss);
+```
+
+| | |
+|---|---|
+| `kmip_parameters_aes_gcm(random_iv)` | AES-GCM: an IV of 96 bits, a tag of 16 bytes |
+| `kmip_parameters_aes_ccm(data_length, iv_length, tag_length, random_iv)` | AES-CCM: refused if data of so many bytes do not fit with a nonce of `iv_length` bits |
+| `kmip_parameters_aes_cbc_pkcs5(random_iv)` | AES-CBC with the padding of PKCS#5; it does not notice data that somebody changed |
+| `kmip_parameters_aes_ctr(counter_length, initial_counter_value, random_iv)` | AES-CTR, with the *IV Length* that KMIP requires; it does not notice them either |
+| `kmip_parameters_aes_key_wrap(with_padding)` | AES Key Wrap to wrap a key: RFC 3394, or RFC 5649 with padding |
+| `kmip_parameters_chacha20_poly1305(random_iv)` | ChaCha20-Poly1305: a nonce of 96 bits, a tag of 16 bytes |
+| `kmip_parameters_rsa_oaep(hashing_algorithm, mask_hashing_algorithm, p_source)` | RSA-OAEP, with the hash of its mask and its label |
+| `kmip_parameters_rsa_pss(hashing_algorithm, salt_length)` | RSA-PSS, with the same hash in its mask and a salt of so many bytes |
+| `kmip_parameters_rsa_pkcs1_v15(hashing_algorithm)` | RSA PKCS#1 v1.5, to sign |
+| `kmip_parameters_ecdsa(hashing_algorithm)` | ECDSA |
+| `kmip_parameters_hmac(hashing_algorithm)` | HMAC |
+| `kmip_parameters_cmac(algorithm)` | CMAC, with AES or Triple DES |
+| `kmip_parameters_ml_dsa(algorithm, context, deterministic)` | ML-DSA, with a context of 255 bytes at most. KMIP 3.0 |
+| `kmip_parameters_hash_ml_dsa(algorithm, context, deterministic)` | ML-DSA of the hash of the message. KMIP 3.0 |
+| `kmip_parameters_slh_dsa(algorithm, context, deterministic)` | SLH-DSA, of the message or of its hash. KMIP 3.0 |
+| `kmip_algorithm_ml_kem(category)` | The ML-KEM of a security category of NIST: 1, 3 or 5 |
+| `kmip_algorithm_ml_dsa(category, pre_hash)` | The ML-DSA of one: 2, 3 or 5 |
+| `kmip_algorithm_slh_dsa(category, shake, fast, pre_hash)` | The SLH-DSA of one: 1, 3 or 5 |
+
+- `random_iv` asks the server to make the IV, which the answer has: true to
+  encrypt, false to decrypt or if the program gives the IV. Of
+  ChaCha20-Poly1305, only ask it of a server that never repeats a nonce: 96
+  bits at random are too few for many messages with a key.
+- `iv_length` and `counter_length` are in bits; the tag, the salt and the data,
+  in bytes, as KMIP counts them.
+- `initial_counter_value` is where the counter starts, or null if the IV says
+  it; 1, with a counter of 32 bits, is RFC 3686.
+- What the algorithm does not take is `KMIP_STATUS_INVALID_REQUEST`: a hash
+  that KMIP has no signature for, a tag of 5 bytes, a context of 256.
+- What one field says has no function, and `kmip_item_cryptographic_parameters`
+  sets it: the *KEM Algorithm* of *Encapsulate*, or the *Block Cipher Mode*
+  of AES-XTS. An Ed25519 or Ed448 key signs without parameters.
+
 ## Sign and verify
 
 The whole program is [`sign.c`](../../crates/kmipkit-ffi/examples/sign.c).

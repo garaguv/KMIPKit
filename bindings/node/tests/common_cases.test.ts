@@ -626,6 +626,88 @@ test('common_secrets_are_not_shown', async () => {
   await client.close();
 });
 
+/** What a line asks for: its parameters in TTLV, or the value of its algorithm. */
+function readyToUse(name: string, args: string[]): string {
+  const p = k.parameters;
+  const yes = (at: number) => args[at] === 'true';
+  const number = (at: number) => Number(args[at]);
+  const data = (at: number) => unhex(args[at]!);
+  const written = (made: k.CryptographicParametersFields) =>
+    k.cryptographicParameters(made).encode().toString('hex');
+  const all: Record<string, () => string> = {
+    aes_gcm: () => written(p.aesGcm(yes(0))),
+    aes_ccm: () => written(p.aesCcm(BigInt(args[0]!), number(1), number(2), yes(3))),
+    aes_cbc_pkcs5: () => written(p.aesCbcPkcs5(yes(0))),
+    aes_ctr: () => written(p.aesCtr(number(0), args[1] === '-' ? null : number(1), yes(2))),
+    aes_key_wrap: () => written(p.aesKeyWrap(yes(0))),
+    chacha20_poly1305: () => written(p.chacha20Poly1305(yes(0))),
+    rsa_oaep: () => written(p.rsaOaep(number(0), number(1), data(2))),
+    rsa_pss: () => written(p.rsaPss(number(0), number(1))),
+    rsa_pkcs1_v15: () => written(p.rsaPkcs1V15(number(0))),
+    ecdsa: () => written(p.ecdsa(number(0))),
+    hmac: () => written(p.hmac(number(0))),
+    cmac: () => written(p.cmac(number(0))),
+    ml_dsa: () => written(p.mlDsa(number(0), data(1), yes(2))),
+    hash_ml_dsa: () => written(p.hashMlDsa(number(0), data(1), yes(2))),
+    slh_dsa: () => written(p.slhDsa(number(0), data(1), yes(2))),
+    ml_kem_algorithm: () => String(p.mlKemAlgorithm(number(0))),
+    ml_dsa_algorithm: () => String(p.mlDsaAlgorithm(number(0), yes(1))),
+    slh_dsa_algorithm: () =>
+      String(p.slhDsaAlgorithm(number(0), { shake: yes(1), fast: yes(2), preHash: yes(3) })),
+  };
+  return all[name]!();
+}
+
+test('common_parameters_ready_to_use', () => {
+  for (const row of rows('parameters_ready_to_use')) {
+    const [name, args, expected] = [row[0]!, row.slice(1, -1), row.at(-1)!];
+    if (expected === 'refused') {
+      assert.throws(() => readyToUse(name, args), k.InvalidRequest, row.join(' '));
+    } else {
+      assert.equal(readyToUse(name, args), expected, row.join(' '));
+    }
+  }
+  assert.throws(() => k.parameters.hmac(0), k.InvalidArgument);
+  assert.throws(() => k.parameters.slhDsaAlgorithm(3, { pre_hash: true } as object), TypeError);
+  // Only the fields that are said.
+  assert.deepEqual(Object.keys(k.parameters.aesGcm(false)).sort(), [
+    'blockCipherMode',
+    'cryptographicAlgorithm',
+    'ivLength',
+    'tagLength',
+  ]);
+});
+
+test('common_parameters_in_a_request', async () => {
+  const versions = { '2.0': Version.V2_0, '2.1': Version.V2_1, '3.0': Version.V3_0 };
+  for (const [version, name, expected] of rows('parameters_in_a_request')) {
+    const { client, sent } = await inMemory({ version: versions[version as '2.0'] });
+    const context = Buffer.from(name === 'ml_dsa' ? 'payments' : '');
+    const of = k.CryptographicAlgorithm.ML_DSA_65;
+    const parameters =
+      name === 'aes_gcm' ? k.parameters.aesGcm(true) : k.parameters.mlDsa(of, context);
+    const options = { cryptographicParameters: k.cryptographicParameters(parameters) };
+    const data = Buffer.from('hello');
+    const refused = expected === 'refused';
+    const failed = await (
+      name === 'aes_gcm'
+        ? client.encrypt('key-1', data, options)
+        : client.sign('key-1', data, options)
+    ).then(
+      () => null,
+      (error: unknown) => error,
+    );
+    assert.equal(failed instanceof k.InvalidRequest, refused, String(failed));
+    assert.equal(sent.length, refused ? 0 : 1);
+    for (const message of sent) {
+      const payload = message.child(Tag.BATCH_ITEM)!.child(Tag.REQUEST_PAYLOAD)!;
+      const item = payload.child(Tag.CRYPTOGRAPHIC_PARAMETERS)!;
+      assert.equal(item.encode().toString('hex'), expected);
+    }
+    await client.close();
+  }
+});
+
 // Functions of the program.
 
 test('common_hook_that_throws', async () => {

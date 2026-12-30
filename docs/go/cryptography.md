@@ -91,6 +91,64 @@ same, and then shows that decrypting with other additional data is
 refused: an `*Error` of the kind `StatusServer`, whose text is the
 server's.
 
+## Parameters ready to use
+
+These functions give the parameters of the algorithms used most, with every
+field that KMIP asks of each, and those whose default in KMIP is not what a
+program expects: the mask of OAEP and PSS uses SHA-1 if nobody says another.
+Any field can still be changed after. They send nothing.
+
+```go
+// signPSS signs with RSA-PSS and SHA-256: its mask too, and a salt as long as
+// the hash.
+func signPSS(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, data []byte) ([]byte, error) {
+	pss, err := kmipkit.RSAPSSParameters(kmipkit.HashingAlgorithmSHA256, 32)
+	if err != nil {
+		return nil, err
+	}
+	signed, err := client.Sign(ctx, kmipkit.NewSignRequest(key, data, kmipkit.WithParameters(pss.Item())))
+	if err != nil {
+		return nil, err
+	}
+	return signed.SignatureData, nil
+}
+```
+
+| | |
+|---|---|
+| `AESGCMParameters(randomIV)` | AES-GCM: an IV of 96 bits, a tag of 16 bytes |
+| `AESCCMParameters(dataLength, ivLength, tagLength, randomIV)` | AES-CCM: refused if data of so many bytes do not fit with a nonce of `ivLength` bits |
+| `AESCBCPKCS5Parameters(randomIV)` | AES-CBC with the padding of PKCS#5; it does not notice data that somebody changed |
+| `AESCTRParameters(counterLength, initialCounterValue, randomIV)` | AES-CTR, with the *IV Length* that KMIP requires; it does not notice them either |
+| `AESKeyWrapParameters(withPadding)` | AES Key Wrap to wrap a key: RFC 3394, or RFC 5649 with padding |
+| `ChaCha20Poly1305Parameters(randomIV)` | ChaCha20-Poly1305: a nonce of 96 bits, a tag of 16 bytes |
+| `RSAOAEPParameters(hashingAlgorithm, maskHashingAlgorithm, pSource)` | RSA-OAEP, with the hash of its mask and its label |
+| `RSAPSSParameters(hashingAlgorithm, saltLength)` | RSA-PSS, with the same hash in its mask and a salt of so many bytes |
+| `RSAPKCS1v15Parameters(hashingAlgorithm)` | RSA PKCS#1 v1.5, to sign |
+| `ECDSAParameters(hashingAlgorithm)` | ECDSA |
+| `HMACParameters(hashingAlgorithm)` | HMAC |
+| `CMACParameters(algorithm)` | CMAC, with AES or Triple DES |
+| `MLDSAParameters(algorithm, context, deterministic)` | ML-DSA, with a context of 255 bytes at most. KMIP 3.0 |
+| `HashMLDSAParameters(algorithm, context, deterministic)` | ML-DSA of the hash of the message. KMIP 3.0 |
+| `SLHDSAParameters(algorithm, context, deterministic)` | SLH-DSA, of the message or of its hash. KMIP 3.0 |
+| `MLKEMAlgorithm(category)` | The ML-KEM of a security category of NIST: 1, 3 or 5 |
+| `MLDSAAlgorithm(category, preHash)` | The ML-DSA of one: 2, 3 or 5 |
+| `SLHDSAAlgorithm(category, shake, fast, preHash)` | The SLH-DSA of one: 1, 3 or 5 |
+
+- `randomIV` asks the server to make the IV, which the answer has: true to
+  encrypt, false to decrypt or if the program gives the IV. Of
+  ChaCha20-Poly1305, only ask it of a server that never repeats a nonce: 96
+  bits at random are too few for many messages with a key.
+- `ivLength` and `counterLength` are in bits; the tag, the salt and the data,
+  in bytes, as KMIP counts them.
+- `initialCounterValue` is where the counter starts, or nil if the IV says it;
+  1, with a counter of 32 bits, is RFC 3686.
+- What the algorithm does not take is an error that is `StatusInvalidRequest`: a
+  hash that KMIP has no signature for, a tag of 5 bytes, a context of 256.
+- What one field says has no function, and `CryptographicParameters` sets it:
+  the *KEM Algorithm* of *Encapsulate*, or the *Block Cipher Mode* of
+  AES-XTS. An Ed25519 or Ed448 key signs without parameters.
+
 ## Sign and verify
 
 ```go

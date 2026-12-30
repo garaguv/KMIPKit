@@ -73,6 +73,9 @@ from . import probe as probe  # isort: skip
 # And `kmipkit.byok`: `kmipkit.byok.wrap`.
 from . import byok as byok  # isort: skip
 
+# And `kmipkit.parameters`: `kmipkit.parameters.aes_gcm`.
+from . import parameters as parameters  # isort: skip
+
 # And `kmipkit.tape`: `kmipkit.tape.key_identifier`.
 from . import tape as tape  # isort: skip
 

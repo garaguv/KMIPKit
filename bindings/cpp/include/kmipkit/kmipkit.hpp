@@ -25,6 +25,7 @@
 #include "kmipkit/server_requests.hpp"
 #include "kmipkit/shortcuts.hpp"
 #include "kmipkit/kmip_key.hpp"
+#include "kmipkit/parameters.hpp"
 #include "kmipkit/structures.hpp"
 #include "kmipkit/tape.hpp"
 #include "kmipkit/transfer.hpp"

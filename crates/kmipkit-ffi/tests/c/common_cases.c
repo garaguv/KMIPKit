@@ -1380,6 +1380,166 @@ static void common_secrets_are_not_shown(void)
     close_in_memory(&on);
 }
 
+/* What a line asks for: its parameters, or the value of its algorithm. */
+static kmip_status ready_to_use(const row *row, kmip_item **made, uint32_t *algorithm,
+                                kmip_error **error)
+{
+    const char *name = row->field[0], *one = row->field[1], *two = row->field[2];
+    const char *three = row->field[3], *four = row->field[4];
+#define IS(text) (strcmp(name, text) == 0)
+#define YES(text) (strcmp(text, "true") == 0)
+#define NUMBER(text) ((int32_t)strtol(text, NULL, 10))
+#define VALUE(text) ((uint32_t)strtoul(text, NULL, 10))
+    static uint8_t bytes[FIELD];
+    if (IS("aes_gcm")) {
+        return kmip_parameters_aes_gcm(YES(one), made, error);
+    } else if (IS("aes_ccm")) {
+        return kmip_parameters_aes_ccm(strtoull(one, NULL, 10), NUMBER(two), NUMBER(three),
+                                       YES(four), made, error);
+    } else if (IS("aes_cbc_pkcs5")) {
+        return kmip_parameters_aes_cbc_pkcs5(YES(one), made, error);
+    } else if (IS("aes_ctr")) {
+        const int32_t start = NUMBER(two);
+        return kmip_parameters_aes_ctr(NUMBER(one), strcmp(two, "-") == 0 ? NULL : &start,
+                                       YES(three), made, error);
+    } else if (IS("aes_key_wrap")) {
+        return kmip_parameters_aes_key_wrap(YES(one), made, error);
+    } else if (IS("chacha20_poly1305")) {
+        return kmip_parameters_chacha20_poly1305(YES(one), made, error);
+    } else if (IS("rsa_oaep")) {
+        const kmip_bytes label = {bytes, unhex(three, bytes)};
+        return kmip_parameters_rsa_oaep(VALUE(one), VALUE(two), label, made, error);
+    } else if (IS("rsa_pss")) {
+        return kmip_parameters_rsa_pss(VALUE(one), NUMBER(two), made, error);
+    } else if (IS("rsa_pkcs1_v15")) {
+        return kmip_parameters_rsa_pkcs1_v15(VALUE(one), made, error);
+    } else if (IS("ecdsa")) {
+        return kmip_parameters_ecdsa(VALUE(one), made, error);
+    } else if (IS("hmac")) {
+        return kmip_parameters_hmac(VALUE(one), made, error);
+    } else if (IS("cmac")) {
+        return kmip_parameters_cmac(VALUE(one), made, error);
+    } else if (IS("ml_kem_algorithm")) {
+        return kmip_algorithm_ml_kem(NUMBER(one), algorithm, error);
+    } else if (IS("ml_dsa_algorithm")) {
+        return kmip_algorithm_ml_dsa(NUMBER(one), YES(two), algorithm, error);
+    } else if (IS("slh_dsa_algorithm")) {
+        return kmip_algorithm_slh_dsa(NUMBER(one), YES(two), YES(three), YES(four), algorithm,
+                                      error);
+    }
+    const kmip_bytes context = {bytes, unhex(two, bytes)};
+    if (IS("ml_dsa")) {
+        return kmip_parameters_ml_dsa(VALUE(one), context, YES(three), made, error);
+    } else if (IS("hash_ml_dsa")) {
+        return kmip_parameters_hash_ml_dsa(VALUE(one), context, YES(three), made, error);
+    }
+    CHECK(IS("slh_dsa"));
+    return kmip_parameters_slh_dsa(VALUE(one), context, YES(three), made, error);
+#undef IS
+#undef YES
+#undef NUMBER
+#undef VALUE
+}
+
+static void parameters_ready_to_use(const row *row)
+{
+    /* If it fails, nothing is left of what they had. */
+    static char other;
+    kmip_item *made = (kmip_item *)&other;
+    kmip_error *failure = NULL;
+    uint32_t algorithm = 1;
+    const bool selects = strstr(row->field[0], "_algorithm") != NULL;
+    size_t last = FIELDS - 1;
+    while (row->field[last][0] == '\0') {
+        last--;
+    }
+    const char *expected = row->field[last];
+    const kmip_status status = ready_to_use(row, &made, &algorithm, &failure);
+    if (strcmp(expected, "refused") == 0) {
+        CHECK(status == KMIP_STATUS_INVALID_REQUEST);
+        CHECK(selects ? algorithm == 0 : made == NULL);
+        kmip_error_free(failure);
+        return;
+    }
+    CHECK(status == KMIP_STATUS_OK && failure == NULL);
+    kmip_error_free(failure);
+    if (selects) {
+        CHECK(algorithm == strtoul(expected, NULL, 10));
+        return;
+    }
+    CHECK(encodes(made, expected));
+    kmip_item_free(made);
+}
+
+static void common_parameters_ready_to_use(void)
+{
+    rows("parameters_ready_to_use", parameters_ready_to_use);
+    kmip_item *made = NULL;
+    /* The arguments that the bindings cannot forget. */
+    CHECK(kmip_parameters_hmac(0, &made, NULL) == KMIP_STATUS_INVALID_ARGUMENT && made == NULL);
+    CHECK(kmip_parameters_aes_gcm(true, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_algorithm_ml_kem(3, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    /* Its fields, by name. */
+    OK(kmip_parameters_aes_gcm(true, &made, &error));
+    kmip_cryptographic_parameters read = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
+    OK(kmip_cryptographic_parameters_from_item(made, &read, &error));
+    CHECK(*read.random_iv && *read.iv_length == 96 && *read.tag_length == 16);
+    kmip_cryptographic_parameters_free(&read);
+    kmip_item_free(made);
+}
+
+static void parameters_in_a_request(const row *row)
+{
+    const char *version = row->field[0], *expected = row->field[2];
+    struct in_memory on = {0};
+    open_in(&on, strcmp(version, "2.0") == 0   ? KMIP_VERSION_2_0
+                 : strcmp(version, "2.1") == 0 ? KMIP_VERSION_2_1
+                                               : KMIP_VERSION_3_0);
+    const kmip_data data = {.data = (const uint8_t *)"hello", .len = 5};
+    kmip_item *parameters = NULL;
+    kmip_error *failure = NULL;
+    kmip_status status;
+    if (strcmp(row->field[1], "aes_gcm") == 0) {
+        OK(kmip_parameters_aes_gcm(true, &parameters, &error));
+        kmip_encrypt_request request = KMIP_ENCRYPT_REQUEST_INIT;
+        kmip_encrypt_response response = KMIP_ENCRYPT_RESPONSE_INIT;
+        request.unique_identifier.text = "key-1";
+        request.data = data;
+        request.cryptographic_parameters = parameters;
+        status = kmip_encrypt(on.client, &request, &response, &failure);
+        kmip_response_free(&response);
+    } else {
+        const size_t len = strcmp(row->field[1], "ml_dsa") == 0 ? 8 : 0;
+        const kmip_bytes context = {(const uint8_t *)"payments", len};
+        OK(kmip_parameters_ml_dsa(KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_65, context, false,
+                                  &parameters, &error));
+        kmip_sign_request request = KMIP_SIGN_REQUEST_INIT;
+        kmip_sign_response response = KMIP_SIGN_RESPONSE_INIT;
+        request.unique_identifier.text = "key-1";
+        request.data = data;
+        request.cryptographic_parameters = parameters;
+        status = kmip_sign(on.client, &request, &response, &failure);
+        kmip_response_free(&response);
+    }
+    kmip_error_free(failure);
+    kmip_item_free(parameters);
+    if (strcmp(expected, "refused") == 0) {
+        CHECK(status == KMIP_STATUS_INVALID_REQUEST && on.sent == 0);
+    } else {
+        CHECK(status != KMIP_STATUS_INVALID_REQUEST && on.sent == 1);
+        const kmip_item *item = kmip_item_child(on.first, KMIP_TAG_BATCH_ITEM);
+        item = kmip_item_child(item, KMIP_TAG_REQUEST_PAYLOAD);
+        item = kmip_item_child(item, KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS);
+        CHECK(item != NULL && encodes(item, expected));
+    }
+    close_in_memory(&on);
+}
+
+static void common_parameters_in_a_request(void)
+{
+    rows("parameters_in_a_request", parameters_in_a_request);
+}
+
 /* Functions of the program. */
 
 static void gone(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
@@ -2544,6 +2704,8 @@ int main(void)
     common_item_equal_to_another();
     common_item_read_within_limits();
     common_item_shown_to_a_person();
+    common_parameters_ready_to_use();
+    common_parameters_in_a_request();
     common_message_of_too_many_items();
     common_respond_to_so_many_items();
     common_probe_with_a_connection_for_each_request();

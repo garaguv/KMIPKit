@@ -2064,6 +2064,334 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_PARAMETERS_AES_GCM =
+        Library.function("kmip_parameters_aes_gcm", FunctionDescriptor.of(JAVA_INT, JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * <em>Cryptographic Parameters</em> of AES-GCM with an IV of 96 bits and a tag of 16
+     * bytes. {@code random_iv} asks the server to make the IV, which it returns with the
+     * data: {@code true} to encrypt, {@code false} to decrypt or if the program gives the IV,
+     * which must never be the same twice with a key.
+     *
+     * This and the functions below, {@code kmip_parameters_*}, put a new item in
+     * {@code parameters}, which is the caller's. A request only points to it
+     * ({@code cryptographic_parameters}), and it is freed with {@code kmip_item_free} after the
+     * request is sent. A list of attributes takes it ({@code kmip_attributes_add_item}),
+     * also when that fails, and it is then not freed.
+     * {@code kmip_cryptographic_parameters_from_item} reads its fields. They need no
+     * client and send nothing.
+     *
+     * <pre>{@code
+     * kmip_item *gcm = NULL;
+     * kmip_parameters_aes_gcm(true, &gcm, &error);
+     * kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
+     * encrypt.cryptographic_parameters = gcm;
+     * }</pre>
+     *
+     * They fail with {@code KMIP_STATUS_INVALID_ARGUMENT} if {@code parameters} is null or an
+     * enumeration is not one of KMIP, and with {@code KMIP_STATUS_INVALID_REQUEST} if the
+     * algorithm does not take what it is given; {@code parameters} is then null.
+     */
+    static int kmip_parameters_aes_gcm(boolean randomIv, MemorySegment parameters, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMETERS_AES_GCM.invokeExact(randomIv, parameters, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMETERS_AES_CCM =
+        Library.function("kmip_parameters_aes_ccm", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_INT, JAVA_INT, JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * The same of AES-CCM (NIST SP 800-38C) for data of {@code data_length} bytes, with
+     * a nonce of {@code iv_length} bits (56 to 104, in whole bytes) and a tag of
+     * {@code tag_length} bytes (4 to 16, even). Fails if a length is another, or if the
+     * data are too long for the nonce: with one of 104 bits CCM takes less than
+     * 64 KiB, and with one of 96 bits, less than 16 MiB.
+     */
+    static int kmip_parameters_aes_ccm(long dataLength, int ivLength, int tagLength, boolean randomIv, MemorySegment parameters, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMETERS_AES_CCM.invokeExact(dataLength, ivLength, tagLength, randomIv, parameters, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMETERS_AES_CBC_PKCS5 =
+        Library.function("kmip_parameters_aes_cbc_pkcs5", FunctionDescriptor.of(JAVA_INT, JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * The same of AES-CBC with the padding of PKCS#5. CBC does not notice data
+     * that somebody changed: for new data, use {@code kmip_parameters_aes_gcm}.
+     */
+    static int kmip_parameters_aes_cbc_pkcs5(boolean randomIv, MemorySegment parameters, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMETERS_AES_CBC_PKCS5.invokeExact(randomIv, parameters, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMETERS_AES_CTR =
+        Library.function("kmip_parameters_aes_ctr", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * The same of AES-CTR with a counter block of 128 bits (the <em>IV Length</em>, which
+     * KMIP requires for this mode), whose last {@code counter_length} bits are the
+     * counter. {@code initial_counter_value} is where it starts, or null if the IV says
+     * it: 1, with a counter of 32 bits, is RFC 3686. CTR does not notice data that
+     * somebody changed, and a counter block used twice with a key gives the data
+     * away. Fails if the counter is not of 1 to 128 bits, or cannot start there; and
+     * if the server is to make the IV and a counter of 128 bits that starts at a
+     * given value leaves it nothing to choose.
+     */
+    static int kmip_parameters_aes_ctr(int counterLength, MemorySegment initialCounterValue, boolean randomIv, MemorySegment parameters, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMETERS_AES_CTR.invokeExact(counterLength, initialCounterValue, randomIv, parameters, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMETERS_AES_KEY_WRAP =
+        Library.function("kmip_parameters_aes_key_wrap", FunctionDescriptor.of(JAVA_INT, JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * The same of AES Key Wrap: that of RFC 3394 (<em>NISTKeyWrap</em>), or with
+     * {@code with_padding} that of RFC 5649 (<em>AESKeyWrapPadding</em>), which takes a key of
+     * any number of bytes. For the <em>Key Information</em> of a key that wraps another.
+     */
+    static int kmip_parameters_aes_key_wrap(boolean withPadding, MemorySegment parameters, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMETERS_AES_KEY_WRAP.invokeExact(withPadding, parameters, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMETERS_CHACHA20_POLY1305 =
+        Library.function("kmip_parameters_chacha20_poly1305", FunctionDescriptor.of(JAVA_INT, JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * The same of ChaCha20-Poly1305 (RFC 8439) with a nonce of 96 bits and a tag of
+     * 16 bytes. {@code random_iv} asks the server to make the nonce: only of a server that
+     * never repeats one, since 96 bits at random are too few for many messages with
+     * a key (RFC 8439, section 2.6). If that is not known, the program gives one of
+     * its own each time, a counter for example.
+     */
+    static int kmip_parameters_chacha20_poly1305(boolean randomIv, MemorySegment parameters, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMETERS_CHACHA20_POLY1305.invokeExact(randomIv, parameters, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMETERS_RSA_OAEP =
+        Library.function("kmip_parameters_rsa_oaep", FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_INT, Structs.KMIP_BYTES, ADDRESS, ADDRESS));
+
+    /**
+     * The same of RSA-OAEP with the hash {@code hashing_algorithm}
+     * ({@code KMIP_HASHING_ALGORITHM_*}), and {@code mask_hashing_algorithm} in its mask
+     * (MGF1). Both are said, since other programs do not agree on the second: KMIP
+     * takes SHA-1 if it is left out. {@code p_source} is the label, empty in almost every
+     * program, and then left out. Fails if a hash is not SHA-1 or one of SHA-2 and
+     * SHA-3.
+     */
+    static int kmip_parameters_rsa_oaep(int hashingAlgorithm, int maskHashingAlgorithm, MemorySegment pSource, MemorySegment parameters, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMETERS_RSA_OAEP.invokeExact(hashingAlgorithm, maskHashingAlgorithm, pSource, parameters, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMETERS_RSA_PSS =
+        Library.function("kmip_parameters_rsa_pss", FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * The same of RSA-PSS with the hash {@code hashing_algorithm}, the same in its mask
+     * (MGF1), and a salt of {@code salt_length} bytes: the size of the hash (32 for
+     * SHA-256) is what most programs use. Fails if it is negative, or if the hash is
+     * not SHA-1 or one of SHA-2 and SHA-3.
+     */
+    static int kmip_parameters_rsa_pss(int hashingAlgorithm, int saltLength, MemorySegment parameters, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMETERS_RSA_PSS.invokeExact(hashingAlgorithm, saltLength, parameters, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMETERS_RSA_PKCS1_V15 =
+        Library.function("kmip_parameters_rsa_pkcs1_v15", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * The same of RSA with the padding of PKCS#1 v1.5, to sign and to verify, never
+     * to encrypt. Fails if the hash is not SHA-224, SHA-256, SHA-384, SHA-512,
+     * SHA3-256, SHA3-384 or SHA3-512.
+     */
+    static int kmip_parameters_rsa_pkcs1_v15(int hashingAlgorithm, MemorySegment parameters, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMETERS_RSA_PKCS1_V15.invokeExact(hashingAlgorithm, parameters, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMETERS_ECDSA =
+        Library.function("kmip_parameters_ecdsa", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * The same of ECDSA with the hash {@code hashing_algorithm}. Fails if it is not
+     * SHA-224, SHA-256, SHA-384 or SHA-512, the ones this takes.
+     */
+    static int kmip_parameters_ecdsa(int hashingAlgorithm, MemorySegment parameters, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMETERS_ECDSA.invokeExact(hashingAlgorithm, parameters, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMETERS_HMAC =
+        Library.function("kmip_parameters_hmac", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * The same of HMAC with the hash {@code hashing_algorithm}, for <em>MAC</em> and <em>MAC</em>
+     * Verify*. Fails if it is not SHA-1 or one of SHA-2 and SHA-3 that KMIP has an
+     * HMAC for (224, 256, 384 and 512 bits).
+     */
+    static int kmip_parameters_hmac(int hashingAlgorithm, MemorySegment parameters, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMETERS_HMAC.invokeExact(hashingAlgorithm, parameters, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMETERS_CMAC =
+        Library.function("kmip_parameters_cmac", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * The same of CMAC (NIST SP 800-38B) with the block cipher {@code algorithm}
+     * ({@code KMIP_CRYPTOGRAPHIC_ALGORITHM_AES}, {@code _3DES}), for <em>MAC</em> and <em>MAC Verify</em>.
+     * Fails if it is another.
+     */
+    static int kmip_parameters_cmac(int algorithm, MemorySegment parameters, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMETERS_CMAC.invokeExact(algorithm, parameters, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMETERS_ML_DSA =
+        Library.function("kmip_parameters_ml_dsa", FunctionDescriptor.of(JAVA_INT, JAVA_INT, Structs.KMIP_BYTES, JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * The same of ML-DSA (FIPS 204) of the whole message, with {@code algorithm}
+     * {@code KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_44}, {@code _65} or {@code _87}
+     * ({@code kmip_algorithm_ml_dsa} gives it by its category). KMIP 3.0.
+     *
+     * {@code context} is a text of the program that whoever verifies has to give too, of
+     * 255 bytes at most; empty is none. {@code deterministic} makes the same signature
+     * each time for the same message; {@code false} is what FIPS 204 prefers. Fails if
+     * the algorithm is another, or the context is longer.
+     */
+    static int kmip_parameters_ml_dsa(int algorithm, MemorySegment context, boolean deterministic, MemorySegment parameters, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMETERS_ML_DSA.invokeExact(algorithm, context, deterministic, parameters, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMETERS_HASH_ML_DSA =
+        Library.function("kmip_parameters_hash_ml_dsa", FunctionDescriptor.of(JAVA_INT, JAVA_INT, Structs.KMIP_BYTES, JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * The same of HashML-DSA (FIPS 204, section 5.4), which signs the hash of the
+     * message: {@code algorithm} is
+     * {@code KMIP_CRYPTOGRAPHIC_ALGORITHM_HASH_ML_DSA_44_WITH_SHA512} or that of 65 or
+     * 87. The rest is as in {@code kmip_parameters_ml_dsa}. A signature of the one is not
+     * valid for the other. KMIP 3.0.
+     */
+    static int kmip_parameters_hash_ml_dsa(int algorithm, MemorySegment context, boolean deterministic, MemorySegment parameters, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMETERS_HASH_ML_DSA.invokeExact(algorithm, context, deterministic, parameters, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_PARAMETERS_SLH_DSA =
+        Library.function("kmip_parameters_slh_dsa", FunctionDescriptor.of(JAVA_INT, JAVA_INT, Structs.KMIP_BYTES, JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * The same of SLH-DSA (FIPS 205), of the message or of its hash as {@code algorithm}
+     * says, one of the 24 of KMIP ({@code kmip_algorithm_slh_dsa} gives it by its
+     * category). The rest is as in {@code kmip_parameters_ml_dsa}. KMIP 3.0.
+     */
+    static int kmip_parameters_slh_dsa(int algorithm, MemorySegment context, boolean deterministic, MemorySegment parameters, MemorySegment error) {
+        try {
+            return (int) KMIP_PARAMETERS_SLH_DSA.invokeExact(algorithm, context, deterministic, parameters, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ALGORITHM_ML_KEM =
+        Library.function("kmip_algorithm_ml_kem", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * The ML-KEM (FIPS 203) of a security category of NIST, as a
+     * {@code KMIP_CRYPTOGRAPHIC_ALGORITHM_*} in {@code algorithm}: 1 is ML-KEM-512, 3
+     * ML-KEM-768 and 5 ML-KEM-1024. It has no other: they fail with
+     * {@code KMIP_STATUS_INVALID_REQUEST}, and {@code algorithm} is 0. KMIP 3.0.
+     */
+    static int kmip_algorithm_ml_kem(int category, MemorySegment algorithm, MemorySegment error) {
+        try {
+            return (int) KMIP_ALGORITHM_ML_KEM.invokeExact(category, algorithm, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ALGORITHM_ML_DSA =
+        Library.function("kmip_algorithm_ml_dsa", FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * The ML-DSA (FIPS 204) of a security category, as {@code kmip_algorithm_ml_kem}: 2
+     * is ML-DSA-44, 3 ML-DSA-65 and 5 ML-DSA-87. With {@code pre_hash}, the one that signs
+     * the hash of the message (Hash-ML-DSA-65-with-SHA512).
+     */
+    static int kmip_algorithm_ml_dsa(int category, boolean preHash, MemorySegment algorithm, MemorySegment error) {
+        try {
+            return (int) KMIP_ALGORITHM_ML_DSA.invokeExact(category, preHash, algorithm, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ALGORITHM_SLH_DSA =
+        Library.function("kmip_algorithm_slh_dsa", FunctionDescriptor.of(JAVA_INT, JAVA_INT, JAVA_BOOLEAN, JAVA_BOOLEAN, JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * The SLH-DSA (FIPS 205) of a security category (1, 3 or 5), as
+     * {@code kmip_algorithm_ml_kem}, made of SHA-2 or, with {@code shake}, of SHAKE. With
+     * {@code fast} it signs sooner and its signatures are longer (SLH-DSA-SHA2-128f, and
+     * not -128s). With {@code pre_hash}, the one that signs the hash of the message.
+     */
+    static int kmip_algorithm_slh_dsa(int category, boolean shake, boolean fast, boolean preHash, MemorySegment algorithm, MemorySegment error) {
+        try {
+            return (int) KMIP_ALGORITHM_SLH_DSA.invokeExact(category, shake, fast, preHash, algorithm, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ATTRIBUTES_NEW =
         Library.function("kmip_attributes_new", FunctionDescriptor.of(ADDRESS));
 
@@ -8094,6 +8422,24 @@ final class Native {
         "kmip_type_to_item",
         "kmip_type_from_item",
         "kmip_type_free",
+        "kmip_parameters_aes_gcm",
+        "kmip_parameters_aes_ccm",
+        "kmip_parameters_aes_cbc_pkcs5",
+        "kmip_parameters_aes_ctr",
+        "kmip_parameters_aes_key_wrap",
+        "kmip_parameters_chacha20_poly1305",
+        "kmip_parameters_rsa_oaep",
+        "kmip_parameters_rsa_pss",
+        "kmip_parameters_rsa_pkcs1_v15",
+        "kmip_parameters_ecdsa",
+        "kmip_parameters_hmac",
+        "kmip_parameters_cmac",
+        "kmip_parameters_ml_dsa",
+        "kmip_parameters_hash_ml_dsa",
+        "kmip_parameters_slh_dsa",
+        "kmip_algorithm_ml_kem",
+        "kmip_algorithm_ml_dsa",
+        "kmip_algorithm_slh_dsa",
         "kmip_attributes_new",
         "kmip_attributes_free",
         "kmip_attributes_add_integer",

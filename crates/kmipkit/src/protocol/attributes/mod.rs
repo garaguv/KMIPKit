@@ -45,6 +45,7 @@
 //! [`Attribute::Other`], so that one unknown attribute does not prevent
 //! reading the rest.
 
+mod presets;
 mod structures;
 
 pub use structures::{

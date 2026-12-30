@@ -48,6 +48,7 @@ from kmipkit import (
     SecretData,
     TlsDetails,
     byok,
+    parameters,
     probe,
     tape,
 )
@@ -691,6 +692,68 @@ def test_common_secrets_are_not_shown() -> None:
     for text in texts:
         for each in ("hunter2", secret.hex(), base64.b64encode(secret).decode().rstrip("=")):
             assert each.lower() not in text.lower(), text
+
+
+def _ready_to_use(name: str, args: list[str]) -> str:
+    """What a line asks for: its parameters in TTLV, or the value of its algorithm."""
+
+    def argument(at: int, text: str) -> Any:
+        if text in ("true", "false"):
+            return text == "true"
+        if (name == "rsa_oaep" and at == 2) or (name.endswith("_dsa") and at == 1):
+            return unhex(text)
+        return None if text == "-" else int(text)
+
+    given = [argument(at, text) for at, text in enumerate(args)]
+    made: Any
+    if name == "ml_dsa_algorithm":
+        made = parameters.ml_dsa_algorithm(given[0], pre_hash=given[1])
+    elif name == "slh_dsa_algorithm":
+        made = parameters.slh_dsa_algorithm(
+            given[0], shake=given[1], fast=given[2], pre_hash=given[3]
+        )
+    else:
+        made = getattr(parameters, name)(*given)
+    if isinstance(made, int):
+        return str(int(made))
+    encoded: bytes = made.to_item().encode()
+    return encoded.hex()
+
+
+def test_common_parameters_ready_to_use() -> None:
+    for name, *args, expected in rows("parameters_ready_to_use"):
+        if expected == "refused":
+            with pytest.raises(kmipkit.InvalidRequest):
+                _ready_to_use(name, args)
+        else:
+            assert _ready_to_use(name, args) == expected, (name, args)
+    with pytest.raises(kmipkit.InvalidArgument):
+        parameters.hmac(0)
+    with pytest.raises(TypeError):
+        parameters.aes_gcm(1)  # type: ignore[arg-type]
+
+
+def test_common_parameters_in_a_request() -> None:
+    for version, name, expected in rows("parameters_in_a_request"):
+        client, sent = in_memory(Version[f"V{version.replace('.', '_')}"])
+        with client, pytest.raises(kmipkit.KmipError) as failed:
+            if name == "aes_gcm":
+                gcm = parameters.aes_gcm(random_iv=True)
+                client.encrypt("key-1", b"hello", cryptographic_parameters=gcm.to_item())
+            else:
+                context = b"payments" if name == "ml_dsa" else b""
+                ml_dsa = parameters.ml_dsa(CryptographicAlgorithm.ML_DSA_65, context)
+                client.sign("key-1", b"hello", cryptographic_parameters=ml_dsa.to_item())
+        refused = expected == "refused"
+        assert isinstance(failed.value, kmipkit.InvalidRequest) == refused, failed.value
+        assert len(sent) == (0 if refused else 1), (version, name)
+        for message in sent:
+            item: Item | None = message
+            for tag in (Tag.BATCH_ITEM, Tag.REQUEST_PAYLOAD, Tag.CRYPTOGRAPHIC_PARAMETERS):
+                assert item is not None
+                item = item.child(tag)
+            assert item is not None
+            assert item.encode() == unhex(expected)
 
 
 # Functions of the program.

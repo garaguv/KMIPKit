@@ -28,15 +28,8 @@ keeps three things: the ciphertext, the IV and the tag. None of them is
 secret.
 
 ```c
-static const bool yes = true;
-static const int32_t iv_length = 96; /* in bits */
-static const int32_t tag_length = 16; /* in bytes: GCM needs both */
-kmip_cryptographic_parameters gcm = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
-gcm.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
-gcm.iv_length = &iv_length;
-gcm.tag_length = &tag_length;
-gcm.random_iv = &yes;
-kmip_item *parameters = kmip_item_cryptographic_parameters(&gcm);
+kmip_item *parameters = NULL;
+kmip_parameters_aes_gcm(true, &parameters, &error);
 
 const char plaintext[] = "the invoice of March";
 kmip_encrypt_request request = KMIP_ENCRYPT_REQUEST_INIT;

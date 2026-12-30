@@ -950,6 +950,119 @@ fn common_secrets_are_not_shown() {
     }
 }
 
+/// The parameters that a line of `parameters_ready_to_use` asks for, in TTLV.
+fn parameters_of(name: &str, args: &[&str]) -> Result<Vec<u8>, protocol::Error> {
+    use CryptographicParameters as P;
+    fn of<T: Enumeration>(text: &str) -> T {
+        T::from_value(text.parse().unwrap()).unwrap()
+    }
+    let yes = |at: usize| args[at].parse::<bool>().unwrap();
+    let number = |at: usize| args[at].parse::<i32>().unwrap();
+    let made = match name {
+        "aes_gcm" => P::aes_gcm(yes(0)),
+        "aes_ccm" => P::aes_ccm(args[0].parse().unwrap(), number(1), number(2), yes(3))?,
+        "aes_cbc_pkcs5" => P::aes_cbc_pkcs5(yes(0)),
+        "aes_ctr" => {
+            let start = (args[1] != "-").then(|| number(1));
+            P::aes_ctr(number(0), start, yes(2))?
+        }
+        "aes_key_wrap" => P::aes_key_wrap(yes(0)),
+        "chacha20_poly1305" => P::chacha20_poly1305(yes(0)),
+        "rsa_oaep" => P::rsa_oaep(of(args[0]), of(args[1]), hex(args[2]))?,
+        "rsa_pss" => P::rsa_pss(of(args[0]), number(1))?,
+        "rsa_pkcs1_v15" => P::rsa_pkcs1_v15(of(args[0]))?,
+        "ecdsa" => P::ecdsa(of(args[0]))?,
+        "hmac" => P::hmac(of(args[0]))?,
+        "cmac" => P::cmac(of(args[0]))?,
+        "ml_dsa" => P::ml_dsa(of(args[0]), hex(args[1]), yes(2))?,
+        "hash_ml_dsa" => P::hash_ml_dsa(of(args[0]), hex(args[1]), yes(2))?,
+        "slh_dsa" => P::slh_dsa(of(args[0]), hex(args[1]), yes(2))?,
+        other => panic!("{other}"),
+    };
+    let item = made.encode(Tag::CryptographicParameters, Version::V3_0)?;
+    Ok(ttlv::encode(&item).unwrap())
+}
+
+#[test]
+fn common_parameters_ready_to_use() {
+    for row in rows("parameters_ready_to_use") {
+        let (name, args, expected) = (row[0], &row[1..row.len() - 1], row[row.len() - 1]);
+        let yes = |at: usize| args[at].parse::<bool>().unwrap();
+        let category = || args[0].parse::<i32>().unwrap();
+        let algorithm = match name {
+            "ml_kem_algorithm" => Some(CryptographicAlgorithm::ml_kem(category())),
+            "ml_dsa_algorithm" => Some(CryptographicAlgorithm::ml_dsa(category(), yes(1))),
+            "slh_dsa_algorithm" => Some(CryptographicAlgorithm::slh_dsa(
+                category(),
+                yes(1),
+                yes(2),
+                yes(3),
+            )),
+            _ => None,
+        };
+        let made = match algorithm {
+            Some(algorithm) => algorithm.map(|found| found.value().to_string()),
+            None => parameters_of(name, args)
+                .map(|bytes| bytes.iter().map(|byte| format!("{byte:02x}")).collect()),
+        };
+        match made {
+            Ok(made) => assert_eq!(made, expected, "{row:?}"),
+            Err(error) => {
+                assert_eq!(expected, "refused", "{row:?}: {error}");
+                assert!(matches!(error, protocol::Error::Invalid { .. }), "{error}");
+            }
+        }
+    }
+    // The error names the field that is wrong.
+    let (good, bad) = (HashingAlgorithm::Sha256, HashingAlgorithm::Md4);
+    for (hash, mask, field) in [
+        (bad, good, Tag::HashingAlgorithm),
+        (good, bad, Tag::MaskGeneratorHashingAlgorithm),
+    ] {
+        let refused = CryptographicParameters::rsa_oaep(hash, mask, []);
+        assert!(
+            matches!(&refused, Err(protocol::Error::Invalid { tag, .. }) if *tag == field),
+            "{refused:?}"
+        );
+    }
+}
+
+#[test]
+fn common_parameters_in_a_request() {
+    for row in rows("parameters_in_a_request") {
+        let version = [Version::V2_0, Version::V2_1, Version::V3_0]
+            .into_iter()
+            .find(|version| version.to_string() == row[0])
+            .unwrap();
+        let shared = Shared::new(&[version]);
+        let mut client = Client::over(shared.clone(), version);
+        let sent = if row[1] == "aes_gcm" {
+            let gcm = CryptographicParameters::aes_gcm(true);
+            let call = client.encrypt("key-1", b"hello".to_vec());
+            call.parameters(gcm).send().map(drop)
+        } else {
+            let of = CryptographicAlgorithm::MlDsa65;
+            let context = if row[1] == "ml_dsa" { "payments" } else { "" };
+            let ml_dsa = CryptographicParameters::ml_dsa(of, context, false).unwrap();
+            let call = client.sign("key-1", b"hello".to_vec());
+            call.parameters(ml_dsa).send().map(drop)
+        };
+        let received = received(&shared);
+        if row[2] == "refused" {
+            assert!(matches!(sent, Err(Error::InvalidRequest(_))), "{sent:?}");
+            assert!(received.is_empty(), "{row:?}");
+            continue;
+        }
+        assert_eq!(received.len(), 1, "{row:?}: {sent:?}");
+        let message = ttlv::encode(&received[0].encode().unwrap()).unwrap();
+        let parameters = hex(row[2]);
+        assert!(
+            message.windows(parameters.len()).any(|at| at == parameters),
+            "{row:?}"
+        );
+    }
+}
+
 // Functions of the program.
 
 #[test]

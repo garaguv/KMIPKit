@@ -27,14 +27,8 @@ This encrypts with AES in GCM mode. The server chooses the IV.
 
 ```rust
 use kmipkit::protocol::attributes::CryptographicParameters;
-use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm};
 
-let gcm = CryptographicParameters::new()
-    .cryptographic_algorithm(CryptographicAlgorithm::Aes)
-    .block_cipher_mode(BlockCipherMode::Gcm)
-    .random_iv(true)
-    .iv_length(96)
-    .tag_length(16);
+let gcm = CryptographicParameters::aes_gcm(true);
 let encrypted = client.encrypt(&key, b"the invoice of March").parameters(gcm).send()?;
 
 // All three are needed to decrypt. None of them is secret.

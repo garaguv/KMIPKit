@@ -47,6 +47,7 @@ pub(crate) mod mirror;
 #[cfg(test)]
 mod operation_samples;
 pub mod operations;
+pub mod parameters;
 #[cfg(feature = "probe")]
 pub mod probe;
 pub mod relay;

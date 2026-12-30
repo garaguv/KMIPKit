@@ -33,14 +33,8 @@ type sealed struct {
 }
 
 func encrypt(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, data []byte) (*sealed, error) {
-	random, ivLength, tagLength := true, int32(96), int32(16)
 	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, data,
-		kmipkit.WithParameters(kmipkit.CryptographicParameters{
-			BlockCipherMode: kmipkit.BlockCipherModeGCM,
-			RandomIV:        &random, // the server makes the IV
-			IVLength:       &ivLength,
-			TagLength:       &tagLength,
-		}.Item())))
+		kmipkit.WithParameters(kmipkit.AESGCMParameters(true).Item())))
 	if err != nil {
 		return nil, err
 	}

@@ -50,7 +50,16 @@ meaning (`encrypt(id, data)` is the *Unique Identifier* and the *Data* of
 No shortcut fills the *Cryptographic Parameters*. If the key has none of its own, the request
 needs them: KMIP has no default for the *Block Cipher Mode*, and AES-GCM needs an *IV Length*, in
 bits (96), and a *Tag Length*, in bytes (16), too (§4.16). Some servers assume them, and others
-refuse the request. The [envelope](envelope.md) says them all for the program.
+refuse the request. The [envelope](envelope.md) says them all for the program, and for
+the rest there are parameters ready to use for each algorithm:
+[Rust](rust/cryptography.md#parameters-ready-to-use),
+[C](c/cryptography.md#parameters-ready-to-use),
+[Java](java/cryptography.md#parameters-ready-to-use),
+[C#](csharp/cryptography.md#parameters-ready-to-use),
+[C++](cpp/cryptography.md#parameters-ready-to-use),
+[Python](python/cryptography.md#parameters-ready-to-use),
+[Go](go/cryptography.md#parameters-ready-to-use),
+[Node.js](node/cryptography.md#parameters-ready-to-use).
 
 ## Shortcuts in each language
 

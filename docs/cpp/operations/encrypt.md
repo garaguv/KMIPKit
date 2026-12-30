@@ -26,14 +26,8 @@ IV and, with GCM or another authenticated mode, the tag.
 Encrypt plaintext with AES-GCM using the shortcut. The server makes the IV:
 
 ```cpp
-kmipkit::CryptographicParameters gcm{};
-gcm.block_cipher_mode = kmipkit::spec::BlockCipherMode::GCM;
-gcm.iv_length = 96; // in bits
-gcm.tag_length = 16; // in bytes: GCM needs both
-gcm.random_iv = true;
-
 auto res = client.encrypt(key, data)
-    .cryptographic_parameters(gcm)
+    .cryptographic_parameters(kmipkit::parameters::aes_gcm(true))
     .send();
 ```
 
