@@ -1117,6 +1117,41 @@ def test_common_async_transport_with_a_time_of_its_own() -> None:
     assert time.monotonic() - started < 20
 
 
+def test_refusal_in_another_version_through_the_async_pool() -> None:
+    """The same as `test_common_refusal_in_another_version`, with the pool and a
+    client taken from it."""
+    request = DestroyRequest(unique_identifier="key")
+
+    class Always:
+        def __init__(self, answer: bytes) -> None:
+            self.answer = answer
+
+        async def exchange(self, request: bytes) -> bytes:
+            return self.answer
+
+    async def main(kind: str, answer: bytes) -> None:
+        async with await AsyncPool.over(Always(answer), Version.V2_1) as pool:
+            for taken in (False, True):
+                # The one connection of the pool: nothing else is asked of the pool
+                # while it is out.
+                one = await pool.acquire() if taken else pool
+                batch = one.batch()
+                batch.add(request)
+                for ask in (partial(one.send, request), partial(one.send_batch, batch)):
+                    if kind == "done":
+                        with pytest.raises(InvalidResponse):
+                            await ask()
+                        continue
+                    with pytest.raises(kmipkit.ServerError) as refused:
+                        await ask()
+                    assert refused.value.result_reason == ResultReason.INVALID_MESSAGE
+                    assert refused.value.result_message == "it cannot be read"
+                    assert "KMIP 1.4" in str(refused.value)
+
+    for kind, data in rows("refusal_in_another_version"):
+        asyncio.run(main(kind, unhex(data)))
+
+
 def test_common_trace_of_a_cancelled_call() -> None:
     unsent: list[bool] = []
 

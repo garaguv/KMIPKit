@@ -1259,6 +1259,36 @@ class CommonCasesTest {
         }
     }
 
+    /** The same as {@link #commonRefusalInAnotherVersion}, with the pool and a client taken from it. */
+    @Test
+    void aRefusalInAnotherVersionThroughTheAsyncPool() {
+        DestroyRequest destroy = new DestroyRequest().uniqueIdentifier("key");
+        for (String[] row : rows("refusal_in_another_version")) {
+            AsyncTransport always = request -> CompletableFuture.completedFuture(unhex(row[1]));
+            try (AsyncPool pool = AsyncPool.over(always, KmipVersion.V2_1)) {
+                for (boolean taken : new boolean[] {false, true}) {
+                    // The one connection of the pool: nothing else is asked of the pool while it is out.
+                    AsyncPool one = taken ? pool.get().join() : pool;
+                    try (Batch batch = one.batch()) {
+                        batch.add(destroy);
+                        for (CompletableFuture<?> asked : List.of(one.destroy(destroy), batch.sendAsync())) {
+                            KmipException refused =
+                                (KmipException) assertThrows(CompletionException.class, asked::join).getCause();
+                            if (row[0].equals("done")) {
+                                assertEquals(ErrorKind.INVALID_RESPONSE, refused.kind());
+                                continue;
+                            }
+                            assertEquals(ErrorKind.SERVER, refused.kind());
+                            assertEquals(ResultReason.INVALID_MESSAGE, refused.resultReason());
+                            assertEquals("it cannot be read", refused.resultMessage());
+                            assertTrue(refused.getMessage().contains("KMIP 1.4"), refused.getMessage());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     @Test
     void commonTraceOfACancelledCall() throws Exception {
         Told told = new Told();

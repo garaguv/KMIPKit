@@ -1303,6 +1303,45 @@ public sealed class CommonCasesTest
         told.Answers.SetResult();
     }
 
+    private sealed class Always(byte[] answer) : IAsyncTransport
+    {
+        public Task<byte[]> ExchangeAsync(byte[] request) => Task.FromResult(answer);
+    }
+
+    /// <summary>The same as <see cref="CommonRefusalInAnotherVersion"/>, with the pool and a client taken from it.</summary>
+    [Fact]
+    public async Task ARefusalInAnotherVersionThroughTheAsyncPool()
+    {
+        DestroyRequest destroy = new DestroyRequest().WithUniqueIdentifier("key");
+        foreach (string[] row in Rows("refusal_in_another_version"))
+        {
+            await using AsyncPool pool = AsyncPool.Over(new Always(Unhex(row[1])), KmipVersion.V2_1);
+            await Refuses(pool);
+            // The one connection of the pool: nothing else is asked of the pool while it is out.
+            await using AsyncClient client = await pool.GetAsync();
+            await Refuses(client);
+
+            async Task Refuses(AsyncPool one)
+            {
+                using Batch batch = one.Batch();
+                batch.Add(destroy);
+                foreach (Func<Task> ask in new Func<Task>[] { () => one.SendAsync(destroy), () => batch.SendAsync() })
+                {
+                    KmipException refused = await Assert.ThrowsAnyAsync<KmipException>(ask);
+                    if (row[0] == "done")
+                    {
+                        Assert.Equal(ErrorKind.InvalidResponse, refused.Kind);
+                        continue;
+                    }
+                    Assert.Equal(ErrorKind.Server, refused.Kind);
+                    Assert.Equal(ResultReason.InvalidMessage, refused.ResultReason);
+                    Assert.Equal("it cannot be read", refused.ResultMessage);
+                    Assert.Contains("KMIP 1.4", refused.Message, StringComparison.Ordinal);
+                }
+            }
+        }
+    }
+
     [Fact]
     public async Task CommonTraceOfACancelledCall()
     {

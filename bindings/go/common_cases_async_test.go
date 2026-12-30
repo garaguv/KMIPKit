@@ -168,6 +168,46 @@ func TestCommonAsyncTransportWithATimeOfItsOwn(t *testing.T) {
 	expect(t, errors.Is(err, kmipkit.StatusTimeout) && time.Since(started) < 20*time.Second, fmt.Sprint(err))
 }
 
+// The same as TestCommonRefusalInAnotherVersion, with the pool and a client taken from it.
+func TestRefusalInAnotherVersionThroughTheAsyncPool(t *testing.T) {
+	destroy := kmipkit.NewDestroyRequest(kmipkit.TextID("key"))
+	for _, row := range commonRows(t, "refusal_in_another_version") {
+		pool := must(kmipkit.AsyncPoolOver(always(commonHex(row[1])), kmipkit.Version21))
+		defer pool.Close()
+		for _, taken := range []bool{false, true} {
+			one := pool
+			if taken {
+				// The one connection of the pool: nothing else is asked of the pool while it is out.
+				client := must(pool.Acquire(t.Context()))
+				defer client.Close()
+				one = &client.AsyncPool
+			}
+			batch := one.NewBatch()
+			must(batch.Add(destroy, nil))
+			var answer kmipkit.DestroyResponse
+			alone := one.Send(t.Context(), destroy, &answer)
+			_, together := one.SendBatch(t.Context(), batch)
+			for _, err := range []error{alone, together} {
+				var refused *kmipkit.Error
+				if !errors.As(err, &refused) {
+					t.Fatal(err)
+				}
+				if row[0] == "done" {
+					expect(t, refused.Kind == kmipkit.StatusInvalidResponse, err.Error())
+					continue
+				}
+				expect(t, refused.Kind == kmipkit.StatusServer && refused.ResultReason == kmipkit.ResultReasonInvalidMessage &&
+					refused.ResultMessage == "it cannot be read" && strings.Contains(err.Error(), "KMIP 1.4"), err.Error())
+			}
+		}
+	}
+}
+
+// always is a transport that gives the same answer to every request.
+type always []byte
+
+func (a always) Exchange([]byte) ([]byte, error) { return a, nil }
+
 func TestCommonTraceOfACancelledCall(t *testing.T) {
 	transport := newTold()
 	pool := must(kmipkit.AsyncPoolOver(transport, kmipkit.Version21))

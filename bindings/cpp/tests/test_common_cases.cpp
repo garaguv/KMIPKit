@@ -1181,6 +1181,37 @@ int main() {
                 [&] { (void)pool.send(DiscoverVersionsRequest{}).get(); }, ErrorKind::Timeout);
             KMIP_CHECK(std::chrono::steady_clock::now() - started < std::chrono::seconds(20));
         }},
+        // The same as common_refusal_in_another_version, with the pool and a client taken from it.
+        {"refusal_in_another_version_through_the_async_pool", [] {
+            struct Always : AsyncTransport {
+                Bytes answer;
+                explicit Always(Bytes with) : answer(std::move(with)) {}
+                void exchange(std::span<const std::uint8_t>, AsyncReply reply) override { reply.set(answer); }
+            };
+            for (const auto& row : rows("refusal_in_another_version")) {
+                auto pool = AsyncPool::over(std::make_unique<Always>(unhex_bytes(row[1])), Version::V2_1);
+                const auto refuses = [&](AsyncPool& one) {
+                    Batch batch = one.batch();
+                    (void)batch.add(destroy("key"));
+                    const std::vector<std::function<void()>> asks{[&] { (void)one.send(destroy("key")).get(); },
+                        [&] { (void)batch.send_async().get(); }};
+                    for (const auto& ask : asks) {
+                        if (row[0] == "done") {
+                            (void)error_of<InvalidResponseError>(ask, ErrorKind::InvalidResponse);
+                            continue;
+                        }
+                        const auto refused = error_of<ServerError>(ask, ErrorKind::Server);
+                        KMIP_CHECK(refused.result_reason() == spec::ResultReason::InvalidMessage);
+                        KMIP_CHECK_EQ(refused.result_message(), std::string("it cannot be read"));
+                        KMIP_CHECK(std::string(refused.what()).find("KMIP 1.4") != std::string::npos);
+                    }
+                };
+                refuses(pool);
+                // The one connection of the pool: nothing else is asked of the pool while it is out.
+                AsyncClient client = pool.get().get();
+                refuses(client);
+            }
+        }},
         {"common_trace_of_a_cancelled_call", [] {
             const auto told = std::make_shared<Told>();
             std::vector<bool> unsent;
