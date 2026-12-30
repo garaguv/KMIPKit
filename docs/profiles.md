@@ -334,7 +334,7 @@ examples and test cases.
 | Point | Standard default | Setting | Per call | Example: the profile of Cosmian KMS 5.30.0 |
 |---|---|---|---|---|
 | Tags of KMIP (§5.4.1.3, §5.5.1.3) | by name: `"ActivationDate"` | `tag_names`: `TagNames::Hexadecimal` writes `"0x420001"`, in XML `<TTLV tag="0x420001" ...>` | yes | — |
-| Enumeration values (§5.4.1.6.7, §5.5.1.6.7) | by name: `"SymmetricKey"` | `enumeration_names`: `EnumerationNames::Hexadecimal` writes `"0x00000002"` | yes | `Hexadecimal` |
+| Enumeration values (§5.4.1.6.7, §5.5.1.6.7) | by name: `"SymmetricKey"`; from 1.6.1 on, in hexadecimal one that only a later version than that of the message defines | `enumeration_names`: `EnumerationNames::Hexadecimal` writes `"0x00000002"` | yes | `Hexadecimal` |
 | Masks (§5.4.1.6.4, §5.5.1.6.4) | the names of the bits: `"Encrypt\|Decrypt"`, in XML `"Encrypt Decrypt"` | `mask_names`: `MaskNames::Number` writes `12` | yes | `Number` |
 | A vendor's items (§5.4.1.3, §5.5.1.3: no name of their own) | hexadecimal | `extension_names`: `ExtensionNames::ByName` writes the names of the declared products | yes | `ByName` |
 | JSON: Integer, Long Integer, Interval, Date-Time Extended, Boolean (§5.5.1.6) | JSON numbers and booleans: `10`, `true` | `json_numbers`: `JsonNumbers::Hexadecimal` writes `"0x0000000A"`, `"0x0000000000000001"` | yes | — |

@@ -582,6 +582,30 @@ func TestCommonMessageExtensions(t *testing.T) {
 	}
 }
 
+func TestCommonRefusalInAnotherVersion(t *testing.T) {
+	destroy := kmipkit.NewDestroyRequest(kmipkit.TextID("key"))
+	for _, row := range commonRows(t, "refusal_in_another_version") {
+		client := must(kmipkit.ClientOver(&cannedTransport{answer: commonHex(row[1])}, kmipkit.Version21))
+		defer client.Close()
+		batch := client.NewBatch()
+		must(batch.Add(destroy, nil))
+		var answer kmipkit.DestroyResponse
+		alone := client.SendWith(t.Context(), destroy, &answer, nil)
+		_, together := client.SendBatch(t.Context(), batch)
+		for _, err := range []error{alone, together} {
+			var refused *kmipkit.Error
+			expect(t, errors.As(err, &refused), fmt.Sprint(err))
+			if row[0] == "done" {
+				expect(t, refused.Kind == kmipkit.StatusInvalidResponse, err.Error())
+				continue
+			}
+			expect(t, refused.Kind == kmipkit.StatusServer && refused.ResultReason == kmipkit.ResultReasonInvalidMessage &&
+				refused.ResultMessage == "it cannot be read", err.Error())
+			expect(t, strings.Contains(err.Error(), "it cannot be read") && strings.Contains(err.Error(), "KMIP 1.4"), err.Error())
+		}
+	}
+}
+
 func TestCommonVendorOfTheProgram(t *testing.T) {
 	const path = "../../vendors/example.yaml"
 	acme := must(kmipkit.LoadVendor(path))

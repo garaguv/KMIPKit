@@ -295,6 +295,13 @@ pub fn request_version(request: &Ttlv) -> Option<Version> {
     message_version(request, Tag::RequestMessage, Tag::RequestHeader).ok()
 }
 
+/// The version the header of a message says, a request or a response. `None` for
+/// another item, or a version this library does not have.
+pub(crate) fn version_of(message: &Ttlv) -> Option<Version> {
+    request_version(message)
+        .or_else(|| message_version(message, Tag::ResponseMessage, Tag::ResponseHeader).ok())
+}
+
 impl RequestHeader {
     /// A header with only the protocol version.
     pub fn new(version: Version) -> RequestHeader {
@@ -531,6 +538,28 @@ impl ResponseMessage {
     /// Reads a *Response Message* structure.
     pub fn decode(item: &Ttlv) -> Result<ResponseMessage> {
         let version = message_version(item, Tag::ResponseMessage, Tag::ResponseHeader)?;
+        ResponseMessage::decode_in(item, version)
+    }
+
+    /// The answer in a version this library does not speak (`major` is that of its
+    /// header) of a server that refused all it was asked: a server that cannot read
+    /// a request, or not its version, may answer so. What says why is written the
+    /// same in every version. `None` if anything was done: a payload is never read
+    /// as if it were of another version.
+    pub(crate) fn refusal_in_another_version(item: &Ttlv, major: i32) -> Option<ResponseMessage> {
+        // Up to 2.1 a header has a Batch Count.
+        let like = if major < 3 {
+            Version::V2_0
+        } else {
+            Version::V3_0
+        };
+        let message = ResponseMessage::decode_in(item, like).ok()?;
+        let refused =
+            |item: &ResponseBatchItem| item.result_status == ResultStatus::OperationFailed;
+        message.batch_items.iter().all(refused).then_some(message)
+    }
+
+    fn decode_in(item: &Ttlv, version: Version) -> Result<ResponseMessage> {
         let mut message = Reader::new(item, Tag::ResponseMessage, version)?;
         let (header, batch_count) =
             ResponseHeader::decode(message.required(Tag::ResponseHeader)?, version)?;

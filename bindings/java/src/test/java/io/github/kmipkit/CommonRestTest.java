@@ -224,6 +224,19 @@ class CommonRestTest {
     }
 
     @Test
+    void commonNamesOfAnotherVersion() {
+        for (String[] row : rows("names_of_another_version")) {
+            Encoding encoding = row[0].equals("xml") ? Encoding.XML : Encoding.JSON;
+            Item item = Item.decode(Encoding.TTLV, unhex(row[1]));
+            byte[] written = item.encode(encoding);
+            String text = new String(written, StandardCharsets.UTF_8);
+            assertTrue(has(written, unhex(row[2])), text);
+            assertFalse(has(written, unhex(row[3])), text);
+            assertEquals(item, Item.decode(encoding, written));
+        }
+    }
+
+    @Test
     void commonBatchThatMayBeAnsweredLater() {
         byte[] indicator = unhex(rows("batch_that_may_be_answered_later").get(0)[0]);
         List<byte[]> sent = new ArrayList<>();

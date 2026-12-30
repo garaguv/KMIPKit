@@ -28,8 +28,9 @@
 use super::describe::holds_secrets;
 use super::{
     Error, Naming, Syntax, check_name, parse_item_type, parse_tag, quoted_name, tag_hex, tag_label,
-    tag_name, tags_of_kmip, value_from_text, value_text, why_not,
+    tag_name, tags_of_kmip, value_from_text, value_text, version_of, why_not,
 };
+use crate::Version;
 use crate::spec::{Enumeration, ItemType, Tag};
 use crate::ttlv::{Limits, TagId, Ttlv, Value};
 
@@ -52,7 +53,14 @@ pub fn encode(item: &Ttlv) -> Result<String, Error> {
 pub fn encode_naming(item: &Ttlv, names: &Naming) -> Result<String, Error> {
     tags_of_kmip(item)?;
     let mut out = String::new();
-    write_item(&mut out, item, 1, Limits::default().max_depth, "", names)?;
+    write_item(
+        &mut out,
+        item,
+        1,
+        Limits::default().max_depth,
+        "",
+        (names, version_of(item)),
+    )?;
     Ok(out)
 }
 
@@ -192,7 +200,7 @@ fn write_item(
     depth: usize,
     max_depth: usize,
     parent: &str,
-    names: &Naming,
+    (names, version): (&Naming, Option<Version>),
 ) -> Result<(), Error> {
     let path = join(parent, &tag_label(item.tag));
     if depth > max_depth {
@@ -220,12 +228,12 @@ fn write_item(
         Value::Structure(children) => {
             out.push_str(">\n");
             for child in children {
-                write_item(out, child, depth + 1, max_depth, &path, names)?;
+                write_item(out, child, depth + 1, max_depth, &path, (names, version))?;
             }
             out.push_str(&format!("{indent}</{element}>\n"));
         }
         value => {
-            let text = value_text(item.tag, value, Syntax::Xml, names);
+            let text = value_text(item.tag, value, Syntax::Xml, names, version);
             let text = escape(&text).map_err(|m| Error::new(&path, m))?;
             out.push_str(&format!(
                 " type=\"{}\" value=\"{text}\"/>\n",

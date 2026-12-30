@@ -189,7 +189,7 @@ fn write_item(
         }
         _ if is_hidden(item, inside) => writeln!(out, "{:indent$}{label}: (hidden)", "").unwrap(),
         value => {
-            let text = value_text(item.tag, value, Syntax::Xml, names);
+            let text = value_text(item.tag, value, Syntax::Xml, names, None);
             // No more than fits is escaped, which can make it several times longer.
             let whole = text.len();
             let text = &text[..text.floor_char_boundary(LONGEST)];

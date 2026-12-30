@@ -39,8 +39,8 @@ use kmipkit::spec::{
     AdjustmentType, AlternativeNameType, AsynchronousIndicator, AttestationType,
     BatchErrorContinuationOption, CertificateType, CryptographicAlgorithm, CryptographicUsageMask,
     DerivationMethod, Enumeration, HashingAlgorithm, InteropFunction, LinkType, ObjectType,
-    Operation, QueryFunction, ResultStatus, RevocationReasonCode, SecretDataType, SplitKeyMethod,
-    Tag, value_from_name, value_in_version, value_name, value_wire_name, values_of,
+    Operation, QueryFunction, ResultReason, ResultStatus, RevocationReasonCode, SecretDataType,
+    SplitKeyMethod, Tag, value_from_name, value_in_version, value_name, value_wire_name, values_of,
 };
 use kmipkit::tape::{self, TapeFormat};
 use kmipkit::transport::tls::TlsDetails;
@@ -569,6 +569,38 @@ fn common_message_extensions() {
                 .windows(request.len())
                 .filter(|part| *part == request);
             assert_eq!(times.count(), 1);
+        }
+    }
+}
+
+#[test]
+fn common_refusal_in_another_version() {
+    for row in rows("refusal_in_another_version") {
+        let transport = Canned(hex(row[1]), Arc::default());
+        let mut client = Client::over(transport, Version::V2_1);
+        let alone = client.destroy("key").send().unwrap_err();
+        let mut batch = client.batch();
+        batch.add(&destroy("key")).unwrap();
+        for error in [alone, batch.send().unwrap_err()] {
+            if row[0] == "done" {
+                assert!(matches!(error, Error::InvalidResponse(_)), "{error:?}");
+                continue;
+            }
+            let said = error.to_string();
+            assert!(
+                said.contains("Destroy refused (Invalid Message) in KMIP 1.4"),
+                "{said}"
+            );
+            assert!(!error.nothing_was_sent());
+            assert!(error.hint().unwrap().contains("did not do what was asked"));
+            let Error::Server {
+                reason, message, ..
+            } = error
+            else {
+                panic!("{said}");
+            };
+            assert_eq!(reason.unwrap(), ResultReason::InvalidMessage);
+            assert_eq!(message.unwrap(), "it cannot be read");
         }
     }
 }

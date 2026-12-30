@@ -60,6 +60,92 @@ fn negotiation_fails_without_a_common_version() {
     ));
 }
 
+/// The bytes of `answer` with the version of its header changed to KMIP 1.4.
+fn in_1_4(answer: &[u8]) -> Vec<u8> {
+    fn claim(item: &mut Ttlv) {
+        match (item.tag.known(), &mut item.value) {
+            (Some(Tag::ProtocolVersionMajor), value) => *value = Value::Integer(1),
+            (Some(Tag::ProtocolVersionMinor), value) => *value = Value::Integer(4),
+            (_, Value::Structure(children)) => children.iter_mut().for_each(claim),
+            _ => {}
+        }
+    }
+    let mut answer = ttlv::decode(answer).unwrap();
+    claim(&mut answer);
+    ttlv::encode(&answer).unwrap()
+}
+
+/// A server of KMIP 1.x refuses the version of each question, in its own. What it says
+/// of anything else is not that there is no version in common.
+#[test]
+fn negotiation_with_a_server_of_an_older_kmip() {
+    struct Old(ResultReason);
+    impl Transport for Old {
+        fn exchange(&mut self, _request: &[u8]) -> Result<Vec<u8>, transport::Error> {
+            Ok(in_1_4(&failure(Version::V2_0, self.0)))
+        }
+    }
+    match Client::negotiate(Old(ResultReason::InvalidMessage)) {
+        Err(Error::NoCommonVersion { server }) => {
+            assert_eq!(server, [ProtocolVersion { major: 1, minor: 4 }]);
+        }
+        other => panic!("{other:?}"),
+    }
+    let stranger = Client::negotiate(Old(ResultReason::AuthenticationNotSuccessful)).unwrap_err();
+    assert_eq!(stranger.kind(), ErrorKind::Server);
+    let said = stranger.to_string();
+    assert!(
+        said.contains("(Authentication Not Successful) in KMIP 1.4"),
+        "{said}"
+    );
+    assert!(stranger.hint().unwrap().contains("certificate"));
+}
+
+/// Nothing of an answer in another version is read but a refusal, and one that is not
+/// as KMIP writes it is none.
+#[test]
+fn an_answer_in_another_version_is_read_only_if_all_of_it_is_a_refusal() {
+    let refused = |id: &[u8]| {
+        let mut item = ResponseBatchItem::success(Operation::Destroy, vec![]);
+        item.result_status = ResultStatus::OperationFailed.into();
+        item.result_reason = Some(ResultReason::PermissionDenied.into());
+        (item.payload, item.unique_batch_item_id) = (None, Some(id.to_vec()));
+        item
+    };
+    let mut done = ResponseBatchItem::success(Operation::Destroy, vec![]);
+    done.unique_batch_item_id = Some(vec![2]);
+    let mut pending = refused(&[1]);
+    pending.result_status = ResultStatus::OperationPending.into();
+    let send = |answer: Vec<u8>| {
+        let mut client = Client::over(Canned(answer), Version::V2_1);
+        client.destroy("key").send().unwrap_err().kind()
+    };
+    let answer = |items| in_1_4(&response(Version::V2_1, items));
+    assert_eq!(send(answer(vec![refused(&[1])])), ErrorKind::Server);
+    assert_eq!(
+        send(answer(vec![refused(&[1]), refused(&[2])])),
+        ErrorKind::Server
+    );
+    assert_eq!(
+        send(answer(vec![refused(&[1]), done])),
+        ErrorKind::InvalidResponse
+    );
+    assert_eq!(send(answer(vec![pending])), ErrorKind::InvalidResponse);
+    // Without its Time Stamp.
+    let mut odd = ttlv::decode(&answer(vec![refused(&[1])])).unwrap();
+    let Value::Structure(parts) = &mut odd.value else {
+        unreachable!()
+    };
+    let Value::Structure(header) = &mut parts[0].value else {
+        unreachable!()
+    };
+    header.retain(|field| field.tag != Tag::TimeStamp);
+    assert_eq!(
+        send(ttlv::encode(&odd).unwrap()),
+        ErrorKind::InvalidResponse
+    );
+}
+
 /// The first question was sent, whatever happens to the second.
 #[test]
 fn negotiation_that_is_cut_does_not_say_that_nothing_was_sent() {

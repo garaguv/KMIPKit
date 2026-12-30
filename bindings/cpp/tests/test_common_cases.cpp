@@ -8,6 +8,7 @@
 #include <chrono>
 #include <condition_variable>
 #include <fstream>
+#include <functional>
 #include <future>
 #include <iterator>
 #include <map>
@@ -521,6 +522,27 @@ int main() {
                 KMIP_CHECK_EQ(sent.size(), std::size_t{2});
                 for (const std::string& message : sent) {
                     KMIP_CHECK_EQ(message.find(written["request"]), message.size() - written["request"].size());
+                }
+            }
+        }},
+        {"common_refusal_in_another_version", [] {
+            for (const auto& row : rows("refusal_in_another_version")) {
+                Connected on([&](std::span<const std::uint8_t>) { return unhex_bytes(row[1]); });
+                Batch batch = on.client.batch();
+                (void)batch.add(destroy("key"));
+                const std::vector<std::function<void()>> asks{
+                    [&] { (void)on.client.send(destroy("key")); }, [&] { (void)batch.send(); }};
+                for (const auto& ask : asks) {
+                    if (row[0] == "done") {
+                        (void)error_of<InvalidResponseError>(ask, ErrorKind::InvalidResponse);
+                        continue;
+                    }
+                    const auto refused = error_of<ServerError>(ask, ErrorKind::Server);
+                    const std::string said = refused.what();
+                    KMIP_CHECK(refused.result_reason() == spec::ResultReason::InvalidMessage);
+                    KMIP_CHECK_EQ(refused.result_message(), std::string("it cannot be read"));
+                    KMIP_CHECK(said.find("it cannot be read") != std::string::npos);
+                    KMIP_CHECK(said.find("KMIP 1.4") != std::string::npos);
                 }
             }
         }},

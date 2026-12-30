@@ -49,7 +49,7 @@ The settings that change what is written or read, each also on a call
 
 | Setting (`Client::builder`, a call, a batch) | Default: the standard | The alternative | For |
 |---|---|---|---|
-| `.enumeration_names(EnumerationNames::...)` | `ByName`: `"SHA_256"`, the form of KMIP's examples and test cases. | `Hexadecimal`: `"0x00000006"`, the other form the Profiles define (2.1 §5.4.1.6.7, §5.5.1.6.7). | A server that does not read every name in JSON or XML. |
+| `.enumeration_names(EnumerationNames::...)` | `ByName`: `"SHA_256"`, the form of KMIP's examples and test cases; a value that only a later version than that of the message defines, in hexadecimal. | `Hexadecimal`: `"0x00000006"`, the other form the Profiles define (2.1 §5.4.1.6.7, §5.5.1.6.7). | A server that does not read every name in JSON or XML. |
 | `.mask_names(MaskNames::...)` | `ByName`: `"Encrypt\|Decrypt"` (XML: `"Encrypt Decrypt"`), the form of every mask of KMIP's test cases. | `Number`: `12`, the other form the Profiles define (2.1 §5.4.1.6.4, §5.5.1.6.4). | A server that reads masks only as numbers. |
 | `.unreadable_attributes(UnreadableAttributes::...)` | `Fail`: a response with an attribute that is not as KMIP defines it is not read. | `Keep`: the response is read without those attributes, which stay, as they arrived, in its `unread_attributes` field. | A server whose attributes are not all as KMIP defines them. |
 | `.extension_names(ExtensionNames::...)` | `Hexadecimal`: a vendor's items have no name in KMIP. | `ByName`: the names of the declared vendors ([vendors.md](vendors.md)). | A product that only reads its own items by name. |

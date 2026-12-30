@@ -25,6 +25,7 @@ import io.github.kmipkit.spec.LinkType;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Operation;
 import io.github.kmipkit.spec.QueryFunction;
+import io.github.kmipkit.spec.ResultReason;
 import io.github.kmipkit.spec.ResultStatus;
 import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.SecretDataType;
@@ -515,6 +516,28 @@ class CommonCasesTest {
             for (String message : sent) {
                 assertEquals(message.length() - written.get("request").length(),
                     message.indexOf(written.get("request")));
+            }
+        }
+    }
+
+    @Test
+    void commonRefusalInAnotherVersion() {
+        DestroyRequest destroy = new DestroyRequest().uniqueIdentifier("key");
+        for (String[] row : rows("refusal_in_another_version")) {
+            try (Client client = Client.over(request -> unhex(row[1]), KmipVersion.V2_1); Batch batch = client.batch()) {
+                batch.add(destroy);
+                if (row[0].equals("done")) {
+                    fails(ErrorKind.INVALID_RESPONSE, () -> client.send(destroy));
+                    fails(ErrorKind.INVALID_RESPONSE, batch::send);
+                    continue;
+                }
+                for (KmipException refused : List.of(fails(ErrorKind.SERVER, () -> client.send(destroy)),
+                    fails(ErrorKind.SERVER, batch::send))) {
+                    assertEquals(ResultReason.INVALID_MESSAGE, refused.resultReason());
+                    assertEquals("it cannot be read", refused.resultMessage());
+                    assertTrue(refused.getMessage().contains("it cannot be read"), refused.getMessage());
+                    assertTrue(refused.getMessage().contains("KMIP 1.4"), refused.getMessage());
+                }
             }
         }
     }

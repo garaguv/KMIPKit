@@ -76,6 +76,7 @@ from kmipkit.constants import (
     ProbeExit,
     PutFunction,
     QueryFunction,
+    ResultReason,
     ResultStatus,
     RevocationReasonCode,
     SecretDataType,
@@ -449,6 +450,25 @@ def test_common_message_extensions() -> None:
         for message in transport.sent:
             assert message.endswith(written["request"])
             assert message.count(written["request"]) == 1
+
+
+def test_common_refusal_in_another_version() -> None:
+    request = DestroyRequest(unique_identifier="key")
+    for kind, data in rows("refusal_in_another_version"):
+        with Client.over(Canned(unhex(data)), Version.V2_1) as client:
+            batch = client.batch()
+            batch.add(request)
+            for ask in (partial(client.send, request), partial(client.send_batch, batch)):
+                if kind == "done":
+                    with pytest.raises(InvalidResponse):
+                        ask()
+                    continue
+                with pytest.raises(kmipkit.ServerError) as refused:
+                    ask()
+                assert refused.value.result_reason == ResultReason.INVALID_MESSAGE
+                assert refused.value.result_message == "it cannot be read"
+                assert "it cannot be read" in str(refused.value)
+                assert "KMIP 1.4" in str(refused.value)
 
 
 def test_common_vendor_of_the_program() -> None:

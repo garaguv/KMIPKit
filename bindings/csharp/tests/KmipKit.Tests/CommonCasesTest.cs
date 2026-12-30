@@ -494,6 +494,34 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonRefusalInAnotherVersion()
+    {
+        DestroyRequest destroy = new DestroyRequest().WithUniqueIdentifier("key");
+        foreach (string[] row in Rows("refusal_in_another_version"))
+        {
+            (Client client, _) = Connected(_ => Unhex(row[1]));
+            using (client)
+            using (Batch batch = client.Batch())
+            {
+                batch.Add(destroy);
+                foreach (Action ask in new Action[] { () => client.Send(destroy), () => batch.Send() })
+                {
+                    if (row[0] == "done")
+                    {
+                        Fails(ErrorKind.InvalidResponse, ask);
+                        continue;
+                    }
+                    KmipException refused = Fails(ErrorKind.Server, ask);
+                    Assert.Equal(ResultReason.InvalidMessage, refused.ResultReason);
+                    Assert.Equal("it cannot be read", refused.ResultMessage);
+                    Assert.Contains("it cannot be read", refused.Message, StringComparison.Ordinal);
+                    Assert.Contains("KMIP 1.4", refused.Message, StringComparison.Ordinal);
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void CommonVendorOfTheProgram()
     {
         string path = Path.Combine(TestServer.RepositoryRoot(), "vendors", "example.yaml");

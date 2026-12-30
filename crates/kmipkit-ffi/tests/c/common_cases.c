@@ -1608,6 +1608,45 @@ static void common_refusal_says_how_it_was_sent(void)
     rows("refusal_says_how_it_was_sent", refusal_says_how_it_was_sent);
 }
 
+static void refusal_in_another_version(const row *row)
+{
+    const bool done = strcmp(row->field[0], "done") == 0;
+    struct canned with = {.sent = 0};
+    with.len = unhex(row->field[1], with.answer);
+    kmip_transport transport = KMIP_TRANSPORT_INIT;
+    transport.user = &with;
+    transport.exchange = answer_about_another;
+    kmip_client *client = NULL;
+    OK(kmip_client_over(&transport, KMIP_VERSION_2_1, &client, &error));
+    kmip_destroy_request request = KMIP_DESTROY_REQUEST_INIT;
+    request.unique_identifier.text = "key";
+    kmip_destroy_response response = KMIP_DESTROY_RESPONSE_INIT;
+    kmip_batch *batch = kmip_batch_new(client);
+    add(batch, KMIP_OPERATION_DESTROY, &request);
+    kmip_batch_results *results = NULL;
+    for (int alone = 1; alone >= 0; alone--) {
+        kmip_error *error = NULL;
+        const kmip_status status = alone ? kmip_destroy(client, &request, &response, &error)
+                                         : kmip_batch_send(batch, &results, &error);
+        CHECK(status == (done ? KMIP_STATUS_INVALID_RESPONSE : KMIP_STATUS_SERVER));
+        if (!done) {
+            const char *text = kmip_error_result_message(error), *said = kmip_error_message(error);
+            CHECK(kmip_error_result_reason(error) == KMIP_RESULT_REASON_INVALID_MESSAGE);
+            CHECK(text != NULL && strcmp(text, "it cannot be read") == 0);
+            CHECK(strstr(said, "it cannot be read") != NULL && strstr(said, "KMIP 1.4") != NULL);
+        }
+        kmip_error_free(error);
+    }
+    kmip_batch_results_free(results);
+    kmip_batch_free(batch);
+    kmip_client_free(client);
+}
+
+static void common_refusal_in_another_version(void)
+{
+    rows("refusal_in_another_version", refusal_in_another_version);
+}
+
 static void error_with_a_long_identifier(const row *row)
 {
     const size_t length = strtoul(row->field[0], NULL, 10);
@@ -2457,6 +2496,7 @@ int main(void)
     common_refusal_says_how_it_was_sent();
     common_batch_setting_taken_back();
     common_error_with_a_long_identifier();
+    common_refusal_in_another_version();
     common_batch_answer_that_cannot_be_read();
     common_batch_with_the_request_as_it_was_added();
     common_batch_with_the_receipt_of_another();

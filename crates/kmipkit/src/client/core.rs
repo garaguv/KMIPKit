@@ -25,7 +25,6 @@ use super::{
 use crate::codec;
 use crate::logging::{self, Calls, Ids, Scope, log_line_of, log_message_of};
 use crate::profiles::Profile;
-use crate::protocol::Enumerated;
 use crate::protocol::credential::Credential;
 use crate::protocol::fields;
 use crate::protocol::message::{
@@ -34,6 +33,7 @@ use crate::protocol::message::{
 use crate::protocol::operations::{
     DiscoverVersionsRequest, DiscoverVersionsResponse, Operation, ProtocolVersion, Raw, RawMessages,
 };
+use crate::protocol::{self, Enumerated};
 use crate::s2c;
 use crate::spec::{self, Tag};
 use crate::transport::{self, Encoding, Received, UnreadAnswer};
@@ -123,6 +123,8 @@ pub(crate) struct Outgoing {
     pub(crate) repeatable: bool,
     /// When it was made, to say how long the answer took.
     pub(crate) started: Instant,
+    /// What it asks for, if it is one thing.
+    asked: Option<Enumerated<spec::Operation>>,
 }
 
 impl Core {
@@ -540,6 +542,10 @@ impl Core {
             bytes,
             repeatable,
             started: Instant::now(),
+            asked: match message.batch_items.as_slice() {
+                [item] => Some(item.operation),
+                _ => None,
+            },
         })
     }
 
@@ -548,7 +554,7 @@ impl Core {
     pub(crate) fn incoming(
         &self,
         received: Received,
-        started: Instant,
+        &Outgoing { started, asked, .. }: &Outgoing,
         settings: &Settings,
     ) -> Result<(ResponseMessage, RawMessages), Error> {
         let (ids, _scope) = self.scope();
@@ -567,11 +573,33 @@ impl Core {
             message: self.describe(&tree),
             elapsed: started.elapsed(),
         });
-        let response = ResponseMessage::decode(&tree).map_err(Error::InvalidResponse)?;
+        let mut another = None;
+        let response = ResponseMessage::decode(&tree).or_else(|error| {
+            let protocol::Error::UnsupportedVersion { major, minor } = error else {
+                return Err(Error::InvalidResponse(error));
+            };
+            another = Some(ProtocolVersion { major, minor });
+            ResponseMessage::refusal_in_another_version(&tree, major)
+                .ok_or(Error::InvalidResponse(error))
+        })?;
         // "The receiver SHALL reject the entire message" (KMIP 2.1 §9.13).
         for item in &response.batch_items {
             s2c::default_message_extensions(&item.message_extensions)
                 .map_err(|refusal| Error::UnexpectedResponse(refusal.message))?;
+        }
+        if let (Some(version), Some(item)) = (another, response.batch_items.first()) {
+            // A transport that does not say its encoding is given TTLV.
+            let encoding = self.encoding.unwrap_or(Encoding::Ttlv);
+            return Err(Error::Server {
+                status: item.result_status,
+                reason: item.result_reason,
+                message: item.result_message.clone(),
+                sent: Some(Box::new(Sent {
+                    operation: item.operation.or(asked),
+                    answered_in: Some(version),
+                    ..Sent::new(encoding, settings.or(self.settings), self.profile)
+                })),
+            });
         }
         log_line_of!(
             debug,
@@ -1001,6 +1029,36 @@ pub(crate) fn newest_first(allowed: &[Version]) -> impl Iterator<Item = Version>
         .into_iter()
         .rev()
         .filter(|version| allowed.contains(version))
+}
+
+/// The error of a negotiation in which the server refused every version, the last
+/// time with `refusal`. *Invalid Message* in a version this library does not speak
+/// is how a server of KMIP 1.x refuses the major version of the question; any other
+/// reason (who the client is) is the server's to say.
+pub(crate) fn none_agreed(refusal: Option<Error>) -> Error {
+    match refusal {
+        Some(Error::Server {
+            reason: Some(reason),
+            message,
+            sent: Some(sent),
+            ..
+        }) if reason == spec::ResultReason::InvalidMessage
+            && let Some(version) = sent.answered_in =>
+        {
+            logging::log_line!(
+                warn,
+                logging::CLIENT,
+                "the server refused every KMIP version it was asked in, and answered in KMIP \
+                 {version}: {:?}",
+                message.unwrap_or_default()
+            );
+            Error::NoCommonVersion {
+                server: vec![version],
+            }
+        }
+        Some(refusal) => refusal,
+        None => Error::NoCommonVersion { server: Vec::new() },
+    }
 }
 
 /// The *Discover Versions* request of a negotiation.

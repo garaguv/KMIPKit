@@ -211,6 +211,19 @@ func TestCommonNamingOfAnItem(t *testing.T) {
 	}
 }
 
+func TestCommonNamesOfAnotherVersion(t *testing.T) {
+	for _, row := range commonRows(t, "names_of_another_version") {
+		encoding := kmipkit.EncodingJSON
+		if row[0] == "xml" {
+			encoding = kmipkit.EncodingXML
+		}
+		item := must(kmipkit.Decode(kmipkit.EncodingTTLV, commonHex(row[1])))
+		written := must(kmipkit.Encode(item, encoding))
+		expect(t, bytes.Contains(written, commonHex(row[2])) && !bytes.Contains(written, commonHex(row[3])), string(written))
+		expect(t, must(kmipkit.Decode(encoding, written)).Equal(item), "it is another item")
+	}
+}
+
 func TestCommonBatchThatMayBeAnsweredLater(t *testing.T) {
 	indicator := commonHex(commonRows(t, "batch_that_may_be_answered_later")[0][0])
 	for _, later := range []bool{true, false} {

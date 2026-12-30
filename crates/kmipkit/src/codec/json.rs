@@ -38,8 +38,9 @@ use serde_json::Number;
 use super::describe::holds_secrets;
 use super::{
     Error, Naming, Syntax, check_name, parse_item_type, parse_tag, quoted_name, quoted_value,
-    tag_hex, tag_label, tag_name, tags_of_kmip, value_from_text, value_text, why_not,
+    tag_hex, tag_label, tag_name, tags_of_kmip, value_from_text, value_text, version_of, why_not,
 };
+use crate::Version;
 use crate::spec::{Enumeration, ItemType};
 use crate::ttlv::{Limits, TagId, Ttlv, Value};
 
@@ -58,7 +59,14 @@ pub fn encode(item: &Ttlv) -> Result<String, Error> {
 pub fn encode_naming(item: &Ttlv, names: &Naming) -> Result<String, Error> {
     tags_of_kmip(item)?;
     let mut out = String::new();
-    write_item(&mut out, item, 1, Limits::default().max_depth, "", names)?;
+    write_item(
+        &mut out,
+        item,
+        1,
+        Limits::default().max_depth,
+        "",
+        (names, version_of(item)),
+    )?;
     Ok(out)
 }
 
@@ -163,7 +171,7 @@ fn write_item(
     depth: usize,
     max_depth: usize,
     parent: &str,
-    names: &Naming,
+    (names, version): (&Naming, Option<Version>),
 ) -> Result<(), Error> {
     let path = join(parent, &tag_label(item.tag));
     if depth > max_depth {
@@ -185,7 +193,7 @@ fn write_item(
                 if i > 0 {
                     out.push(',');
                 }
-                write_item(out, child, depth + 1, max_depth, &path, names)?;
+                write_item(out, child, depth + 1, max_depth, &path, (names, version))?;
             }
             out.push(']');
         }
@@ -193,7 +201,7 @@ fn write_item(
             out.push_str(",\"type\":");
             out.push_str(&string(value.item_type().wire_name()));
             out.push_str(",\"value\":");
-            out.push_str(&value_json(item.tag, value, names));
+            out.push_str(&value_json(item.tag, value, names, version));
         }
     }
     out.push('}');
@@ -201,12 +209,12 @@ fn write_item(
 }
 
 /// The JSON text of a value that is not a structure.
-fn value_json(tag: TagId, value: &Value, names: &Naming) -> String {
+fn value_json(tag: TagId, value: &Value, names: &Naming, version: Option<Version>) -> String {
     let hexadecimal = names.hexadecimal_numbers;
     match value {
         // A mask is the names of its bits, unless `names` says to write it
         // as the Integer it is.
-        Value::Integer(v) => match value_text(tag, value, Syntax::Json, names) {
+        Value::Integer(v) => match value_text(tag, value, Syntax::Json, names, version) {
             text if text.starts_with(|c: char| c.is_ascii_alphabetic()) => string(&text),
             _ if hexadecimal => string(&format!("0x{:08X}", *v as u32)),
             _ => v.to_string(),
@@ -225,7 +233,7 @@ fn value_json(tag: TagId, value: &Value, names: &Naming) -> String {
         Value::DateTime(v) if names.hexadecimal_date_times => {
             string(&format!("0x{:016X}", *v as u64))
         }
-        value => string(&value_text(tag, value, Syntax::Json, names)),
+        value => string(&value_text(tag, value, Syntax::Json, names, version)),
     }
 }
 

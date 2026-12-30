@@ -417,6 +417,9 @@ impl fmt::Display for Message<'_> {
                 if let Some(reason) = reason {
                     write!(f, " ({reason})")?;
                 }
+                if let Some(version) = sent.as_ref().and_then(|sent| sent.answered_in) {
+                    write!(f, " in KMIP {version}")?;
+                }
                 match message {
                     Some(message) => {
                         write!(f, ": \"{}\"", codec::on_one_line(message))
@@ -832,6 +835,9 @@ pub struct Sent {
     /// The operation of the refused request, when the client knows it:
     /// what the message of the error names (`KMIP server: Get refused`).
     pub operation: Option<Enumerated<spec::Operation>>,
+    /// The version of KMIP of the refusal, if it is not one this library speaks:
+    /// the message of the error and [`Error::hint`] say it.
+    pub(crate) answered_in: Option<ProtocolVersion>,
 }
 
 impl Sent {
@@ -843,6 +849,7 @@ impl Sent {
             settings,
             profile,
             operation: None,
+            answered_in: None,
         }
     }
 
@@ -1122,6 +1129,9 @@ fn server_hint(
     {
         return Some(generic_form_hint(sent));
     }
+    if malformed && sent.is_some_and(|sent| sent.answered_in.is_some()) {
+        return Some(ANSWERED_IN_ANOTHER_VERSION.into());
+    }
     let Some(Enumerated::Known(reason)) = reason else {
         return None;
     };
@@ -1172,6 +1182,14 @@ fn server_hint(
     };
     Some(hint.to_string())
 }
+
+/// The hint for a refusal in a version this library does not speak, of a request the
+/// server says it could not read.
+const ANSWERED_IN_ANOTHER_VERSION: &str = "the server says that it did not do what was asked, \
+     in a version of KMIP that this library does not speak. It may not have the version of the \
+     request (`Client::version`): this library speaks KMIP 2.0, 2.1 and 3.0, and \
+     `ClientBuilder::versions` says which of them the client may use. Or it could not read the \
+     request, and says so in its oldest version.";
 
 /// The hint for a value of an enumeration the server does not know, when
 /// the way it was written cannot be the reason.
@@ -1758,7 +1776,7 @@ impl Client {
                 Err(error) => refusal = Some(error),
             }
         }
-        Err(refusal.unwrap_or(Error::NoCommonVersion { server: Vec::new() }))
+        Err(core::none_agreed(refusal))
     }
 
     /// Sends `credential` with every request from now on. May be called
@@ -2307,7 +2325,7 @@ impl Client {
             self.carry(&outgoing.bytes, outgoing.repeatable, naming.as_ref(), limit)
         }
         .map_err(|error| self.core.lifted(error, settings))?;
-        self.core.incoming(received, outgoing.started, settings)
+        self.core.incoming(received, &outgoing, settings)
     }
 
     /// Takes an encoded request to the server and brings the response,

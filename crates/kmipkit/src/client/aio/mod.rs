@@ -186,7 +186,7 @@ impl Client {
                 Err(error) => refusal = Some(error),
             }
         }
-        Err(refusal.unwrap_or(Error::NoCommonVersion { server: Vec::new() }))
+        Err(core::none_agreed(refusal))
     }
 
     /// Sends `credential` with every request from now on. May be called
@@ -506,7 +506,7 @@ impl Client {
         let received = logging::scoped(ids, carrying)
             .await
             .map_err(|error| self.core.lifted(error, settings))?;
-        self.core.incoming(received, outgoing.started, settings)
+        self.core.incoming(received, &outgoing, settings)
     }
 
     /// Takes an encoded request to the server and brings the response,
