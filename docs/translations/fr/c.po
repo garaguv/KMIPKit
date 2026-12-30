@@ -42,20 +42,16 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr "Un serveur ou un proxy KMIP, un magasin de clés, ou une bibliothèque de cryptographie : c'est le serveur qui crée et utilise ses clés, et ce qui est calculé dans le programme (TLS, le [chiffrement d'enveloppe](1) et son index aveugle, la vérification d'une signature) est fait par OpenSSL. Pour C++, il y a un [binding](2) par-dessus ; C++ peut aussi inclure le header C."
 
 #: docs/c-abi.md
-#, fuzzy
-#| msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
 msgid "Version 1.6.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
-msgstr "Version 1.6.0 (la première version stable a été la 1.0.0), ABI 2, et 1 avant la 1.5.0 (`KMIP_ABI_VERSION`). Les versions publiées ont le tag `c-vX.Y.Z` et portent des bibliothèques précompilées pour Linux, macOS et Windows sur GitHub ; aucun paquet de système ni aucun gestionnaire de paquets C ne l'a. Chaque version a sa section du [changelog](1) ([versions publiées](2)) ; le numéro de l'ABI ne change que quand un programme compilé avec un header plus ancien ne pourrait plus utiliser la bibliothèque ([stabilité](3)). Testée jusqu'ici avec trois vrais serveurs ([ce qui a été testé](4))."
+msgstr "Version 1.6.1 (la première version stable a été la 1.0.0), ABI 2, et 1 avant la 1.5.0 (`KMIP_ABI_VERSION`). Les versions publiées ont le tag `c-vX.Y.Z` et portent des bibliothèques précompilées pour Linux, macOS et Windows sur GitHub ; aucun paquet de système ni aucun gestionnaire de paquets C ne l'a. Chaque version a sa section du [changelog](1) ([versions publiées](2)) ; le numéro de l'ABI ne change que quand un programme compilé avec un header plus ancien ne pourrait plus utiliser la bibliothèque ([stabilité](3)). Testée jusqu'ici avec trois vrais serveurs ([ce qui a été testé](4))."
 
 #: docs/c-abi.md
 msgid "Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
 msgstr "L'utiliser depuis Rust, Java, C#, C++, Python, Go ou Node.js : [rust.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
 
 #: docs/c-abi.md
-#, fuzzy
-#| msgid "The GitHub release [`v1.6.0`](1) has a prebuilt archive per platform: `kmipkit_c-1.6.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.6.0-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
 msgid "The GitHub release [`v1.6.1`](1) has a prebuilt archive per platform: `kmipkit_c-1.6.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.6.1-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
-msgstr "La release GitHub [`v1.6.0`](1) a une archive précompilée par plateforme : `kmipkit_c-1.6.0-<platform>.tar.gz` pour `linux-x86_64`, `linux-aarch64`, `macos-arm64` et `macos-x86_64`, et `kmipkit_c-1.6.0-windows-x86_64.zip`. Chacune contient les trois headers, la bibliothèque partagée et la statique et, sauf sous Windows, `lib/pkgconfig/kmipkit.pc` ([ce qu'elle contient, et les systèmes où elle s'exécute](2)). Rust n'est pas nécessaire. Sous Linux x86-64 :"
+msgstr "La release GitHub [`v1.6.1`](1) a une archive précompilée par plateforme : `kmipkit_c-1.6.1-<platform>.tar.gz` pour `linux-x86_64`, `linux-aarch64`, `macos-arm64` et `macos-x86_64`, et `kmipkit_c-1.6.1-windows-x86_64.zip`. Chacune contient les trois headers, la bibliothèque partagée et la statique et, sauf sous Windows, `lib/pkgconfig/kmipkit.pc` ([ce qu'elle contient, et les systèmes où elle s'exécute](2)). Rust n'est pas nécessaire. Sous Linux x86-64 :"
 
 #: docs/c-abi.md
 msgid "A program is then built with what pkg-config says. The archive's `kmipkit.pc` finds the rest from where it is unpacked and adds no rpath, so the command names the directory the program finds the library in when it runs ([from a release archive](1)):"
@@ -498,10 +494,8 @@ msgid "Building, installing and linking"
 msgstr "Compiler, installer et lier"
 
 #: docs/c/building.md
-#, fuzzy
-#| msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.6.0`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
 msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.6.1`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
-msgstr "Fait partie du [guide de C](1). Chaque version publiée de la bibliothèque C (`c-vX.Y.Z`, la dernière `c-v1.6.0`) porte une archive précompilée par plateforme avec ce que fait `make dist` : décompressée, elle ne demande aucune compilation ([depuis l'archive d'une version publiée](2)). Cette page dit aussi comment compiler la bibliothèque à partir d'un clone du dépôt, avec cargo, et comment un programme en C se lie à l'une ou à l'autre. Aucun paquet de système (deb, rpm, Homebrew) ni aucun gestionnaire de paquets C ne l'a ([versions publiées](3))."
+msgstr "Fait partie du [guide de C](1). Chaque version publiée de la bibliothèque C (`c-vX.Y.Z`, la dernière `c-v1.6.1`) porte une archive précompilée par plateforme avec ce que fait `make dist` : décompressée, elle ne demande aucune compilation ([depuis l'archive d'une version publiée](2)). Cette page dit aussi comment compiler la bibliothèque à partir d'un clone du dépôt, avec cargo, et comment un programme en C se lie à l'une ou à l'autre. Aucun paquet de système (deb, rpm, Homebrew) ni aucun gestionnaire de paquets C ne l'a ([versions publiées](3))."
 
 #: docs/c/building.md
 msgid "1.94 or later, with cargo"
@@ -716,10 +710,8 @@ msgid "The systems each runs on are in [releases](1); why the OpenSSL differs, i
 msgstr "Les systèmes où s'exécute chacune sont dans [versions publiées](1) ; pourquoi l'OpenSSL diffère, dans [OpenSSL dans les bibliothèques précompilées](2). Décompressez-la n'importe où et indiquez-la à pkg-config :"
 
 #: docs/c/building.md
-#, fuzzy
-#| msgid "`gh release download v1.6.0 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.6.0-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.0` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
 msgid "`gh release download v1.6.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.6.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.1` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
-msgstr "`gh release download v1.6.0 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.6.0-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.0` récupère les deux mêmes fichiers ; `gh attestation verify` dit quelle exécution du workflow a construit l'archive ([vérifier un téléchargement](1))."
+msgstr "`gh release download v1.6.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.6.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.1` récupère les deux mêmes fichiers ; `gh attestation verify` dit quelle exécution du workflow a construit l'archive ([vérifier un téléchargement](1))."
 
 #: docs/c/building.md
 msgid "Its `kmipkit.pc` gives where the headers and the library are, not where the program finds the library when it runs: pkg-config files do not carry an rpath, so `--libs` adds none. Without `-Wl,-rpath,<archive>/lib` the program links and then stops when it starts, as below; any fix of the next section works, with `<archive>/lib` as the directory. A program that is shipped carries the library with it (next to it, with `-Wl,-rpath,'$ORIGIN'` on Linux or `@executable_path` on macOS) or installs it where the system's loader looks."
@@ -898,10 +890,8 @@ msgid "Checking what you built"
 msgstr "Vérifier ce que vous avez compilé"
 
 #: docs/c/building.md
-#, fuzzy
-#| msgid "prints `KMIPKit 1.6.0`. The version is the C library's own (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`); `kmip_abi_version()` gives the number of its binary interface, `2`, which a program can compare with `KMIP_ABI_VERSION` of the header it was compiled with. A build from a clone of what is not released is identified by the commit of the clone ([stability](1), [releases](2))."
 msgid "prints `KMIPKit 1.6.1`. The version is the C library's own (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`); `kmip_abi_version()` gives the number of its binary interface, `2`, which a program can compare with `KMIP_ABI_VERSION` of the header it was compiled with. A build from a clone of what is not released is identified by the commit of the clone ([stability](1), [releases](2))."
-msgstr "affiche `KMIPKit 1.6.0`. La version est celle de la bibliothèque C elle-même (`crates/kmipkit-ffi/Cargo.toml`, publiée comme `c-vX.Y.Z`) ; `kmip_abi_version()` donne le numéro de son interface binaire, `2`, qu'un programme peut comparer à la `KMIP_ABI_VERSION` du header avec lequel il a été compilé. Une compilation à partir d'un clone de ce qui n'est pas publié s'identifie par le commit du clone ([stabilité](1), [versions publiées](2))."
+msgstr "affiche `KMIPKit 1.6.1`. La version est celle de la bibliothèque C elle-même (`crates/kmipkit-ffi/Cargo.toml`, publiée comme `c-vX.Y.Z`) ; `kmip_abi_version()` donne le numéro de son interface binaire, `2`, qu'un programme peut comparer à la `KMIP_ABI_VERSION` du header avec lequel il a été compilé. Une compilation à partir d'un clone de ce qui n'est pas publié s'identifie par le commit du clone ([stabilité](1), [versions publiées](2))."
 
 #: docs/c/building.md
 msgid "If something on this page does not work, see [troubleshooting](1)."
@@ -1032,10 +1022,8 @@ msgid "The server is named with environment variables, the same ones as for the 
 msgstr "Le serveur se désigne avec des variables d'environnement, les mêmes que pour les exemples en Rust :"
 
 #: crates/kmipkit-ffi/examples/README.md
-#, fuzzy
-#| msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.rs` then sends the subject in Cosmian's own structure. For `profiles.rs`: the profile of the second server; the first has none."
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.c` then sends the subject in Eviden KMS's own structure. For `profiles.c`: the profile of the second server; the first has none."
-msgstr "Le produit et la version du profil du serveur, `Cosmian KMS 5.30.0` pour ce serveur ([profils](1)) : tous les exemples se connectent avec lui, et `certificate.rs` envoie alors le sujet dans la structure propre à Cosmian. Pour `profiles.rs` : le profil du deuxième serveur ; le premier n'en a pas."
+msgstr "Le produit et la version du profil du serveur, `Cosmian KMS 5.30.0` pour ce serveur ([profils](1)) : tous les exemples se connectent avec lui, et `certificate.c` envoie alors le sujet dans la structure propre à Eviden KMS. Pour `profiles.c` : le profil du deuxième serveur ; le premier n'en a pas."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "none, standard KMIP (`profiles.c`: `Cosmian KMS 5.30.0`)"
@@ -1102,26 +1090,20 @@ msgid "The test server of the repository (`kmipkit-test-server`)"
 msgstr "Le serveur de test du dépôt (`kmipkit-test-server`)"
 
 #: crates/kmipkit-ffi/examples/README.md
-#, fuzzy
-#| msgid "`quickstart` and `batch` pass, also under `-fsanitize=address,undefined` with leak detection. `quickstart`, `batch` and `listener` were written after the run against Cosmian KMS and have not been run against a real server."
 msgid "`quickstart` and `batch` pass, also under `-fsanitize=address,undefined` with leak detection. `quickstart`, `batch` and `listener` were written after the run against Eviden KMS and have not been run against a real server."
-msgstr "`quickstart` et `batch` réussissent, aussi sous `-fsanitize=address,undefined` avec la détection de fuites. `quickstart`, `batch` et `listener` ont été écrits après l'exécution avec Cosmian KMS et n'ont pas été exécutés avec un vrai serveur."
+msgstr "`quickstart` et `batch` réussissent, aussi sous `-fsanitize=address,undefined` avec la détection de fuites. `quickstart`, `batch` et `listener` ont été écrits après l'exécution avec Eviden KMS et n'ont pas été exécutés avec un vrai serveur."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The test server of the repository, its TLS port and its HTTPS port (JSON) as the second server"
 msgstr "Le serveur de test du dépôt, son port TLS et son port HTTPS (JSON) comme deuxième serveur"
 
 #: crates/kmipkit-ffi/examples/README.md
-#, fuzzy
-#| msgid "`profiles` passes, also under the sanitizers. Written after the run against Cosmian KMS: not run against a real server yet."
 msgid "`profiles` passes, also under the sanitizers. Written after the run against Eviden KMS: not run against a real server yet."
-msgstr "`profiles` réussit, aussi sous les sanitizers. Écrit après l'exécution avec Cosmian KMS : pas encore exécuté avec un vrai serveur."
+msgstr "`profiles` réussit, aussi sous les sanitizers. Écrit après l'exécution avec Eviden KMS : pas encore exécuté avec un vrai serveur."
 
 #: crates/kmipkit-ffi/examples/README.md
-#, fuzzy
-#| msgid "The nine examples of the first row have changed since that run, on 2026-12-09: they build *Cryptographic Parameters*, the *Revocation Reason* and the objects of *Register* with the functions of [structures from named fields](1), fill *Create* and *Create Key Pair* with the [shortcuts](2), and `certificate` sends Cosmian KMS's structure with `kmip_item_cosmian_certificate_attributes`. The helpers are tested by `cargo test -p kmipkit-ffi` (each structure against what the Rust type reads, each shortcut against the request written field by field: `test_structures_from_named_fields` and `test_shortcuts` of `tests/c/abi.c`), and CI builds the examples. On 2026-12-10 `key_lifecycle` changed again: it retires both keys with `kmip_retire` instead of revoking and destroying them. The changed files have not been run against a real server again."
 msgid "The nine examples of the first row have changed since that run, on 2026-12-09: they build *Cryptographic Parameters*, the *Revocation Reason* and the objects of *Register* with the functions of [structures from named fields](1), fill *Create* and *Create Key Pair* with the [shortcuts](2), and `certificate` sends Eviden KMS's structure with `kmip_item_cosmian_certificate_attributes`. The helpers are tested by `cargo test -p kmipkit-ffi` (each structure against what the Rust type reads, each shortcut against the request written field by field: `test_structures_from_named_fields` and `test_shortcuts` of `tests/c/abi.c`), and CI builds the examples. On 2026-12-10 `key_lifecycle` changed again: it retires both keys with `kmip_retire` instead of revoking and destroying them. The changed files have not been run against a real server again."
-msgstr "Les neuf exemples de la première ligne ont changé depuis cette exécution, le 2026-12-09 : ils construisent *Cryptographic Parameters*, la *Revocation Reason* et les objets de *Register* avec les fonctions des [structures à partir de champs nommés](1), remplissent *Create* et *Create Key Pair* avec les [raccourcis](2), et `certificate` envoie la structure de Cosmian KMS avec `kmip_item_cosmian_certificate_attributes`. Les fonctions d'aide sont testées par `cargo test -p kmipkit-ffi` (chaque structure comparée à ce que lit le type Rust, chaque raccourci à la requête écrite champ par champ : `test_structures_from_named_fields` et `test_shortcuts` de `tests/c/abi.c`), et la CI compile les exemples. Le 2026-12-10, `key_lifecycle` a changé de nouveau : il met les deux clés hors service avec `kmip_retire` au lieu de les révoquer et de les détruire. Les fichiers changés n'ont pas été exécutés de nouveau avec un vrai serveur."
+msgstr "Les neuf exemples de la première ligne ont changé depuis cette exécution, le 2026-12-09 : ils construisent *Cryptographic Parameters*, la *Revocation Reason* et les objets de *Register* avec les fonctions des [structures à partir de champs nommés](1), remplissent *Create* et *Create Key Pair* avec les [raccourcis](2), et `certificate` envoie la structure d'Eviden KMS avec `kmip_item_cosmian_certificate_attributes`. Les fonctions d'aide sont testées par `cargo test -p kmipkit-ffi` (chaque structure comparée à ce que lit le type Rust, chaque raccourci à la requête écrite champ par champ : `test_structures_from_named_fields` et `test_shortcuts` de `tests/c/abi.c`), et la CI compile les exemples. Le 2026-12-10, `key_lifecycle` a changé de nouveau : il met les deux clés hors service avec `kmip_retire` au lieu de les révoquer et de les détruire. Les fichiers changés n'ont pas été exécutés de nouveau avec un vrai serveur."
 
 #: crates/kmipkit-ffi/README.md
 msgid "kmipkit-ffi: KMIPKit for C"
@@ -1136,10 +1118,8 @@ msgid "Every operation of KMIP 2.0, 2.1 and 3.0 is a function of that shape: a r
 msgstr "Chaque opération de KMIP 2.0, 2.1 et 3.0 est une fonction de cette forme : une structure de requête en entrée, une structure de réponse en sortie, un `kmip_status` en retour."
 
 #: crates/kmipkit-ffi/README.md
-#, fuzzy
-#| msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
 msgid "Version 1.6.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against five servers so far, Eviden KMS (formerly Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9, the PQCToday KMIP server 0.17.0, PyKMIP 0.11.0 and keytend-kmip-server 0.10.0-rc.1 ([interop](4)). It has one maintainer."
-msgstr "Version 1.6.0 (la première version stable a été la 1.0.0), ABI 2, et 1 avant la 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Les versions publiées ont le tag `c-vX.Y.Z` et portent une archive par plateforme, compilée par la CI, sur GitHub ([versions publiées](1)) ; aucun paquet de système ne l'a. Ce que change chacune est dans le [changelog](2). Le numéro de l'ABI ne change que quand un programme compilé avec un header plus ancien ne pourrait plus utiliser la bibliothèque ([stabilité](3)). Testée jusqu'ici avec trois vrais serveurs, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 et le serveur KMIP PQCToday 0.17.0 ([interop](4)). Elle a une seule personne qui la maintient."
+msgstr "Version 1.6.1 (la première version stable a été la 1.0.0), ABI 2, et 1 avant la 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Les versions publiées ont le tag `c-vX.Y.Z` et portent une archive par plateforme, compilée par la CI, sur GitHub ([versions publiées](1)) ; aucun paquet de système ne l'a. Ce que change chacune est dans le [changelog](2). Le numéro de l'ABI ne change que quand un programme compilé avec un header plus ancien ne pourrait plus utiliser la bibliothèque ([stabilité](3)). Testée jusqu'ici avec cinq serveurs, Eviden KMS (anciennement Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9, le serveur KMIP PQCToday 0.17.0, PyKMIP 0.11.0 et keytend-kmip-server 0.10.0-rc.1 ([interop](4)). Elle a une seule personne qui la maintient."
 
 #: crates/kmipkit-ffi/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). The client speaks the first version of the server's list, its order of preference, that it also has."
@@ -1158,10 +1138,8 @@ msgid "A client per connection; a pool for threads; an asynchronous pool whose a
 msgstr "Un client par connexion ; un pool pour les threads ; un pool asynchrone dont les réponses arrivent à une fonction du programme."
 
 #: crates/kmipkit-ffi/README.md
-#, fuzzy
-#| msgid "Pure KMIP by default; a server profile per connection (those of Cosmian KMS and Utimaco ESKM built in, or one loaded from a file), the server asked which one it needs (`kmip_profile_detect`), and settings of a connection and of a single request ([profiles](1), [in C](2))."
 msgid "Pure KMIP by default; a server profile per connection (those of Eviden KMS, keytend-kmip-server, PyKMIP and Utimaco ESKM built in, or one loaded from a file), the server asked which one it needs (`kmip_profile_detect`), and settings of a connection and of a single request ([profiles](1), [in C](2))."
-msgstr "Du KMIP pur par défaut ; un profil de serveur par connexion (ceux de Cosmian KMS et d'Utimaco ESKM intégrés, ou un profil chargé depuis un fichier), le serveur à qui l'on demande lequel il lui faut (`kmip_profile_detect`), et les paramètres d'une connexion et d'une seule requête ([profils](1), [en C](2))."
+msgstr "Du KMIP pur par défaut ; un profil de serveur par connexion (ceux d'Eviden KMS, de keytend-kmip-server, de PyKMIP et d'Utimaco ESKM intégrés, ou un profil chargé depuis un fichier), le serveur à qui l'on demande lequel il lui faut (`kmip_profile_detect`), et les paramètres d'une connexion et d'une seule requête ([profils](1), [en C](2))."
 
 #: crates/kmipkit-ffi/README.md
 msgid "A server with no profile"
@@ -1192,10 +1170,8 @@ msgid "`include/kmipkit.h`, which includes `kmipkit_operations.h` and `kmipkit_c
 msgstr "`include/kmipkit.h`, qui inclut `kmipkit_operations.h` et `kmipkit_constants.h`. C99 et C++11. Généré à partir des sources Rust par `cargo xtask ffi` : jamais modifié à la main."
 
 #: crates/kmipkit-ffi/README.md
-#, fuzzy
-#| msgid "The GitHub release [`v1.6.0`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.6.0-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.6.0-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
 msgid "The GitHub release [`v1.6.1`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.6.1-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.6.1-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
-msgstr "La release GitHub [`v1.6.0`](1) a une archive précompilée pour `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.6.0-<platform>.tar.gz`) et `windows-x86_64` (`kmipkit_c-1.6.0-windows-x86_64.zip`) : les headers, la bibliothèque partagée et la statique et, sauf sous Windows, un `kmipkit.pc` qui fonctionne où que soit décompressée l'archive. Celles de Linux utilisent l'OpenSSL 3 du système ; les autres l'ont intégré. Rust n'est pas nécessaire ([depuis l'archive d'une version publiée](2)) :"
+msgstr "La release GitHub [`v1.6.1`](1) a une archive précompilée pour `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.6.1-<platform>.tar.gz`) et `windows-x86_64` (`kmipkit_c-1.6.1-windows-x86_64.zip`) : les headers, la bibliothèque partagée et la statique et, sauf sous Windows, un `kmipkit.pc` qui fonctionne où que soit décompressée l'archive. Celles de Linux utilisent l'OpenSSL 3 du système ; les autres l'ont intégré. Rust n'est pas nécessaire ([depuis l'archive d'une version publiée](2)) :"
 
 #: crates/kmipkit-ffi/README.md
 msgid "From source, it needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler. On Linux and macOS:"
@@ -1362,10 +1338,8 @@ msgid "`kmip_options_check_tls` reads the files and gives everything to OpenSSL,
 msgstr "`kmip_options_check_tls` lit les fichiers et donne tout à OpenSSL, comme le fait la connexion, et ne garde rien. Rien n'est envoyé et aucun nom n'est résolu : un programme peut donc dire à son démarrage ce qui est faux dans sa configuration :"
 
 #: docs/c/connecting.md
-#, fuzzy
-#| msgid "KMIP travels in two ways, each usually on its own port of the server: straight over TLS (the default) or as HTTPS `POST` requests. The port is 5696 if it is not said, for both; Cosmian KMS has HTTPS on 9998. And in three encodings: TTLV (the default, which every KMIP server has), JSON or XML."
 msgid "KMIP travels in two ways, each usually on its own port of the server: straight over TLS (the default) or as HTTPS `POST` requests. The port is 5696 if it is not said, for both; Eviden KMS (formerly Cosmian KMS) has HTTPS on 9998. And in three encodings: TTLV (the default, which every KMIP server has), JSON or XML."
-msgstr "KMIP voyage de deux façons, chacune en général sur son propre port du serveur : directement sur TLS (la valeur par défaut) ou comme des requêtes HTTPS `POST`. Le port est 5696 s'il n'est pas indiqué, pour les deux ; Cosmian KMS a HTTPS sur le 9998. Et dans trois encodages : TTLV (la valeur par défaut, qu'a tout serveur KMIP), JSON ou XML."
+msgstr "KMIP voyage de deux façons, chacune en général sur son propre port du serveur : directement sur TLS (la valeur par défaut) ou comme des requêtes HTTPS `POST`. Le port est 5696 s'il n'est pas indiqué, pour les deux ; Eviden KMS (anciennement Cosmian KMS) a HTTPS sur le 9998. Et dans trois encodages : TTLV (la valeur par défaut, qu'a tout serveur KMIP), JSON ou XML."
 
 #: docs/c/connecting.md
 msgid "Nothing else in the program changes: the operations and their structures are the same whatever carries them."
@@ -1376,10 +1350,8 @@ msgid "The library writes what KMIP says unless told otherwise. What a known ser
 msgstr "La bibliothèque écrit ce que dit KMIP, sauf indication contraire. Ce dont un serveur connu a besoin au-delà est son **profil** : les paramètres dont a besoin un produit dans une version, chacun avec sa raison ([profiles.md](1)). Il se choisit par connexion, par le produit et sa version (`profile_product` et `profile_version` de `kmip_options`) ; un champ des options passe avant lui, et un champ de `kmip_call` avant les deux ([tous les paramètres](2))."
 
 #: docs/c/connecting.md
-#, fuzzy
-#| msgid "A program that talks to several servers makes one client for each, each with its server's profile, and the same calls go to all of them: it never asks which server it is talking to. `profiles.c` does it with two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, and one request with a setting of its own:"
 msgid "A program that talks to several servers makes one client for each, each with its server's profile, and the same calls go to all of them: it never asks which server it is talking to. `profiles.c` does it with two servers, one as KMIP says and one with the profile of Eviden KMS 5.30.0, and one request with a setting of its own:"
-msgstr "Un programme qui parle à plusieurs serveurs construit un client pour chacun, chacun avec le profil de son serveur, et les mêmes appels vont à tous : il ne demande jamais à quel serveur il parle. `profiles.c` le fait avec deux serveurs, un comme le dit KMIP et un avec le profil de Cosmian KMS 5.30.0, et une requête avec un paramètre à elle :"
+msgstr "Un programme qui parle à plusieurs serveurs construit un client pour chacun, chacun avec le profil de son serveur, et les mêmes appels vont à tous : il ne demande jamais à quel serveur il parle. `profiles.c` le fait avec deux serveurs, un comme le dit KMIP et un avec le profil d'Eviden KMS 5.30.0, et une requête avec un paramètre à elle :"
 
 #: docs/c/connecting.md
 msgid "Against the test server of the repository, its HTTPS port as the second server (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`), it prints:"
@@ -2158,10 +2130,8 @@ msgid "*Certificate* (DER for `KMIP_CERTIFICATE_TYPE_X_509`)"
 msgstr "*Certificate* (DER pour `KMIP_CERTIFICATE_TYPE_X_509`)"
 
 #: docs/c/messages.md
-#, fuzzy
-#| msgid "Cosmian KMS's *Certificate Attributes* from a `kmip_cosmian_certificate_attributes` (`KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT`), every field written, a null one empty"
 msgid "*Certificate Attributes* of Eviden KMS (formerly Cosmian KMS), from a `kmip_cosmian_certificate_attributes` (`KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT`), every field written, a null one empty"
-msgstr "Les *Certificate Attributes* de Cosmian KMS à partir d'un `kmip_cosmian_certificate_attributes` (`KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT`), tous les champs écrits, un champ null l'étant vide"
+msgstr "Les *Certificate Attributes* d'Eviden KMS (anciennement Cosmian KMS) à partir d'un `kmip_cosmian_certificate_attributes` (`KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT`), tous les champs écrits, un champ null l'étant vide"
 
 #: docs/c/messages.md
 msgid "*Certify* on that server ([vendors](1))"
@@ -3404,16 +3374,12 @@ msgid "**Rotate.** *Re-key* makes a new key with the same attributes that replac
 msgstr "**Faire la rotation.** *Re-key* crée une nouvelle clé avec les mêmes attributs, qui remplace celle-ci. Le serveur lie les deux : l'ancienne peut donc toujours déchiffrer les anciennes données."
 
 #: docs/c/keys.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0 then refuses a *Get* of the old key, Deactivated by the Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity; *Export* (`kmip_export`) gives the key ([D17](1))."
 msgid "Eviden KMS (formerly Cosmian KMS) 5.30.0 then refuses a *Get* of the old key, Deactivated by the Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity; *Export* (`kmip_export`) gives the key ([D17](1))."
-msgstr "Cosmian KMS 5.30.0 refuse ensuite un *Get* de l'ancienne clé, Deactivated par le Re-key : *Permission Denied*, `DENIED`. C'est la politique du serveur, pas l'identité du client ; *Export* (`kmip_export`) donne la clé ([D17](1))."
+msgstr "Eviden KMS (anciennement Cosmian KMS) 5.30.0 refuse ensuite un *Get* de l'ancienne clé, Deactivated par le Re-key : *Permission Denied*, `DENIED`. C'est la politique du serveur, pas l'identité du client ; *Export* (`kmip_export`) donne la clé ([D17](1))."
 
 #: docs/c/keys.md
-#, fuzzy
-#| msgid "**Retire.** KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57). So an Active key is revoked first, and revoking says why. The library does not check the state; the server does, and a server may not enforce the rule. Cosmian KMS 5.30.0:"
 msgid "**Retire.** KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57). So an Active key is revoked first, and revoking says why. The library does not check the state; the server does, and a server may not enforce the rule. Eviden KMS 5.30.0:"
-msgstr "**Mettre hors service.** KMIP ne détruit un objet que dans l'état Pre-Active ou Deactivated (KMIP 2.1 §6.1.15), et un objet Compromised devient Destroyed Compromised (le modèle d'états, §4.57). Une clé Active est donc d'abord révoquée, et la révocation dit pourquoi. La bibliothèque ne vérifie pas l'état ; c'est le serveur qui le fait, et un serveur peut ne pas imposer la règle. Cosmian KMS 5.30.0 :"
+msgstr "**Mettre hors service.** KMIP ne détruit un objet que dans l'état Pre-Active ou Deactivated (KMIP 2.1 §6.1.15), et un objet Compromised devient Destroyed Compromised (le modèle d'états, §4.57). Une clé Active est donc d'abord révoquée, et la révocation dit pourquoi. La bibliothèque ne vérifie pas l'état ; c'est le serveur qui le fait, et un serveur peut ne pas imposer la règle. Eviden KMS 5.30.0 :"
 
 #: docs/c/keys.md
 msgid "The *Revocation Reason* is an [item](1) that `kmip_item_revocation_reason` makes from its code and message ([structures from named fields](2))."
@@ -3552,16 +3518,12 @@ msgid "If the secret cannot be read the function gives null, and the program sho
 msgstr "Si le secret ne peut pas être lu, la fonction donne null, et le programme devrait s'arrêter là : ne continuez pas avec un mot de passe vide. `config_secret_free` efface le texte avant de le libérer : appelez-la dès que le programme a utilisé le secret. Pour une nouvelle valeur, redémarrez le programme. [`config_secret.c`](1) l'utilise."
 
 #: docs/c/keys.md
-#, fuzzy
-#| msgid "The whole program is [`certificate.c`](1). *Certify* has the server issue an X.509 certificate for a public key it holds. The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why that key was made with *Certificate Sign*."
 msgid "The whole program is [`certificate.c`](1). *Certify* has the server issue an X.509 certificate for a public key it holds. The request names no authority, and KMIP leaves to the server which one signs then. Eviden KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why that key was made with *Certificate Sign*."
-msgstr "Le programme complet est [`certificate.c`](1). *Certify* fait émettre par le serveur un certificat X.509 pour une clé publique qu'il détient. La requête ne nomme aucune autorité, et KMIP laisse au serveur le choix de celle qui signe alors. Cosmian KMS 5.30.0 signe avec la clé privée de la même paire (autosigné) ; c'est pourquoi cette clé a été créée avec *Certificate Sign*."
+msgstr "Le programme complet est [`certificate.c`](1). *Certify* fait émettre par le serveur un certificat X.509 pour une clé publique qu'il détient. La requête ne nomme aucune autorité, et KMIP laisse au serveur le choix de celle qui signe alors. Eviden KMS 5.30.0 signe avec la clé privée de la même paire (autosigné) ; c'est pourquoi cette clé a été créée avec *Certificate Sign*."
 
 #: docs/c/keys.md
-#, fuzzy
-#| msgid "How the subject is said changed between KMIP versions, and servers differ: Cosmian KMS 5.30.0 reads it only from a structure of its own, which the example sends when told the server is that product ([vendors](1))."
 msgid "How the subject is said changed between KMIP versions, and servers differ: Eviden KMS 5.30.0 reads it only from a structure of its own, which the example sends when told the server is that product ([vendors](1))."
-msgstr "La façon de dire le sujet a changé d'une version de KMIP à l'autre, et les serveurs diffèrent : Cosmian KMS 5.30.0 ne le lit que dans une structure à lui, que l'exemple envoie quand on lui dit que le serveur est ce produit ([fournisseurs](1))."
+msgstr "La façon de dire le sujet a changé d'une version de KMIP à l'autre, et les serveurs diffèrent : Eviden KMS 5.30.0 ne le lit que dans une structure à lui, que l'exemple envoie quand on lui dit que le serveur est ce produit ([fournisseurs](1))."
 
 #: docs/c/keys.md
 msgid "A certificate the program already has is stored with *Register*: the object is `kmip_item_certificate(KMIP_CERTIFICATE_TYPE_X_509, der, len)`, and `kmip_register_request_set_object` sets `object_type` to `KMIP_OBJECT_TYPE_CERTIFICATE` from it."
@@ -4432,10 +4394,8 @@ msgid "`KMIP_STATUS_CONNECTION`: `could not connect to <host>:<port> (connection
 msgstr "`KMIP_STATUS_CONNECTION` : `could not connect to <host>:<port> (connection refused)`, ou `could not find the address of <host>` pour un nom d'hôte qui ne se résout pas (son indication dit de vérifier le nom et le DNS). Dans les deux cas, rien n'a quitté le programme : `kmip_error_nothing_was_sent` est vrai. Vers un port où rien n'écoute :"
 
 #: docs/c/troubleshooting.md
-#, fuzzy
-#| msgid "Check `host` and `port`. 5696 is KMIP over TLS; a server that also takes HTTPS has another port for it (Cosmian KMS: 9998). Between the program and the server there may be a firewall: `openssl s_client -connect host:port` from the same machine tells whether TLS gets through at all."
 msgid "Check `host` and `port`. 5696 is KMIP over TLS; a server that also takes HTTPS has another port for it (Eviden KMS, formerly Cosmian KMS: 9998). Between the program and the server there may be a firewall: `openssl s_client -connect host:port` from the same machine tells whether TLS gets through at all."
-msgstr "Vérifiez `host` et `port`. 5696 est KMIP sur TLS ; un serveur qui accepte aussi HTTPS a un autre port pour lui (Cosmian KMS : 9998). Entre le programme et le serveur, il peut y avoir un pare-feu : `openssl s_client -connect host:port` depuis la même machine dit si TLS passe."
+msgstr "Vérifiez `host` et `port`. 5696 est KMIP sur TLS ; un serveur qui accepte aussi HTTPS a un autre port pour lui (Eviden KMS, anciennement Cosmian KMS : 9998). Entre le programme et le serveur, il peut y avoir un pare-feu : `openssl s_client -connect host:port` depuis la même machine dit si TLS passe."
 
 #: docs/c/troubleshooting.md
 msgid "The connection opens and then the first exchange, which is the *Discover Versions* of `kmip_connect`, waits until `timeout_ms`, or is cut. The usual cause is that the server does not speak, on that port, what the client sends. TTLV straight over TLS to the port where the server takes HTTPS (with `timeout_ms` at one second):"
@@ -4538,10 +4498,8 @@ msgid "No object with that identifier, or one the client may not see."
 msgstr "Aucun objet avec cet identifiant, ou un objet que le client n'a pas le droit de voir."
 
 #: docs/c/troubleshooting.md
-#, fuzzy
-#| msgid "The client's identity (its certificate, its credential) may not do that to that object, or it belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with *Export* ([D17](1)). The hint names both causes."
 msgid "The client's identity (its certificate, its credential) may not do that to that object, or it belongs to another user; or the server's policy denies it in the object's state: Eviden KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with *Export* ([D17](1)). The hint names both causes."
-msgstr "L'identité du client (son certificat, ses informations d'identification) n'a pas le droit de faire cela à cet objet, ou il appartient à un autre utilisateur ; ou la politique du serveur le refuse dans l'état de l'objet : Cosmian KMS 5.30.0 refuse un *Get* d'une clé Deactivated, ce que laisse derrière lui chaque *Re-key*, et la donne avec *Export* ([D17](1)). L'indication nomme les deux causes."
+msgstr "L'identité du client (son certificat, ses informations d'identification) n'a pas le droit de faire cela à cet objet, ou il appartient à un autre utilisateur ; ou la politique du serveur le refuse dans l'état de l'objet : Eviden KMS 5.30.0 refuse un *Get* d'une clé Deactivated, ce que laisse derrière lui chaque *Re-key*, et la donne avec *Export* ([D17](1)). L'indication nomme les deux causes."
 
 #: docs/c/troubleshooting.md
 msgid "*Invalid Field*, *Invalid Message*"
@@ -4556,10 +4514,8 @@ msgid "The key is not *Active* (use) or is *Active* (destroy): revoke it first, 
 msgstr "La clé n'est pas *Active* (l'utiliser) ou est *Active* (la détruire) : révoquez-la d'abord, ou `kmip_retire`, qui ne la révoque que si elle est Active puis la détruit ([la vie d'une clé](1)). L'indication dit ce que permet chaque état."
 
 #: docs/c/troubleshooting.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure: `kmip_item_cosmian_certificate_attributes` ([vendors](1)). The hint says so, and names the profile if the connection has none."
 msgid "Eviden KMS 5.30.0 reads the subject of *Certify* only from its own structure: `kmip_item_cosmian_certificate_attributes` ([vendors](1)). The hint says so, and names the profile if the connection has none."
-msgstr "Cosmian KMS 5.30.0 ne lit le sujet de *Certify* que dans sa propre structure : `kmip_item_cosmian_certificate_attributes` ([fournisseurs](1)). L'indication le dit, et nomme le profil si la connexion n'en a pas."
+msgstr "Eviden KMS 5.30.0 ne lit le sujet de *Certify* que dans sa propre structure : `kmip_item_cosmian_certificate_attributes` ([fournisseurs](1)). L'indication le dit, et nomme le profil si la connexion n'en a pas."
 
 #: docs/c/troubleshooting.md
 msgid "When the server refuses a mask (of one bit or more) or an enumeration written by name in JSON or XML, the error's hint says so and names the setting (`mask_names = KMIP_MASK_NAMES_NUMBER`, `enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`) and the profiles (`profile_product` and `profile_version`): a server that reads only some of the forms KMIP allows ([options](1))."
@@ -6666,10 +6622,8 @@ msgid "A value a product adds to an enumeration of KMIP: `KMIP_COSMIAN_BLOCK_CIP
 msgstr "Une valeur qu'ajoute un produit à une énumération de KMIP : `KMIP_COSMIAN_BLOCK_CIPHER_MODE_GCM_SIV`."
 
 #: docs/c/vendors.md
-#, fuzzy
-#| msgid "The constants are generated from the same tables as the Rust ones (`vendors/` in the repository). One product is included, Cosmian KMS ([what is included](1))."
 msgid "The constants are generated from the same tables as the Rust ones (`vendors/` in the repository). One product is included, Eviden KMS (formerly Cosmian KMS) ([what is included](1))."
-msgstr "Les constantes sont générées à partir des mêmes tables que celles de Rust (`vendors/` dans le dépôt). Un seul produit est inclus, Cosmian KMS ([ce qui est inclus](1))."
+msgstr "Les constantes sont générées à partir des mêmes tables que celles de Rust (`vendors/` dans le dépôt). Un seul produit est inclus, Eviden KMS (anciennement Cosmian KMS) ([ce qui est inclus](1))."
 
 #: docs/c/vendors.md
 msgid "The same numbers can be looked up by name when the program runs, for a product chosen then:"
@@ -6748,20 +6702,16 @@ msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Id
 msgstr "Un *Vendor Attribute* n'a pas de tag à lui : il est nommé par sa *Vendor Identification* et son *Attribute Name*, comparés tous deux exactement ([vendors.md](1)). Quatre fonctions du header prennent les deux textes :"
 
 #: docs/c/vendors.md
-#, fuzzy
-#| msgid "The value is an item of any type whose tag is `KMIP_TAG_ATTRIBUTE_VALUE`; the attribute becomes its owner. The value that is read belongs to the list, and is null if the attribute is not there. A list of attributes takes one with `kmip_attributes_add_vendor_attribute`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
 msgid "The value is an item of any type whose tag is `KMIP_TAG_ATTRIBUTE_VALUE`; the attribute becomes its owner. The value that is read belongs to the list, and is null if the attribute is not there. A list of attributes takes one with `kmip_attributes_add_vendor_attribute`. The names of Eviden KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr "La valeur est un item de n'importe quel type dont le tag est `KMIP_TAG_ATTRIBUTE_VALUE` ; l'attribut en devient le propriétaire. La valeur lue appartient à la liste, et est null si l'attribut n'y est pas. Une liste d'attributs en prend un avec `kmip_attributes_add_vendor_attribute`. Les noms de Cosmian KMS sont des constantes, chacune avec son fournisseur ([la liste](1)). Un certificat valide un an :"
+msgstr "La valeur est un item de n'importe quel type dont le tag est `KMIP_TAG_ATTRIBUTE_VALUE` ; l'attribut en devient le propriétaire. La valeur lue appartient à la liste, et est null si l'attribut n'y est pas. Une liste d'attributs en prend un avec `kmip_attributes_add_vendor_attribute`. Les noms d'Eviden KMS sont des constantes, chacune avec son fournisseur ([la liste](1)). Un certificat valide un an :"
 
 #: docs/c/vendors.md
 msgid "A server that was given another vendor takes that text instead of `KMIP_COSMIAN_VENDOR_IDENTIFICATION`."
 msgstr "Un serveur à qui on a donné un autre fournisseur prend ce texte à la place de `KMIP_COSMIAN_VENDOR_IDENTIFICATION`."
 
 #: docs/c/vendors.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own *Certificate Attributes* structure (`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`), and refuses it unless it has all 24 fields (*Certificate Subject CN* to *Certificate Issuer DN Qualifier*, the attributes of KMIP 2.1 §4.6), the empty ones too ([the server's discrepancies](1)). `kmip_item_cosmian_certificate_attributes` makes it from named fields: a field left null is written empty. It goes into the list of attributes with `kmip_attributes_add_item`, as any attribute (Rust's `.attribute(subject)`); `kmip_attributes_add_raw` would also send it, unchecked, and is not needed. When the server refuses the standard subject attributes (\"Certify from Subject: the subject name is not found in the attributes\"), the error's hint names this function. [`certificate.c`](2) sends this structure when `KMIP_PROFILE` names Cosmian KMS, and the standard attributes otherwise."
 msgid "Eviden KMS 5.30.0 reads the subject of *Certify* only from its own *Certificate Attributes* structure (`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`), and refuses it unless it has all 24 fields (*Certificate Subject CN* to *Certificate Issuer DN Qualifier*, the attributes of KMIP 2.1 §4.6), the empty ones too ([the server's discrepancies](1)). `kmip_item_cosmian_certificate_attributes` makes it from named fields: a field left null is written empty. It goes into the list of attributes with `kmip_attributes_add_item`, as any attribute (Rust's `.attribute(subject)`); `kmip_attributes_add_raw` would also send it, unchecked, and is not needed. When the server refuses the standard subject attributes (\"Certify from Subject: the subject name is not found in the attributes\"), the error's hint names this function. [`certificate.c`](2) sends this structure when `KMIP_PROFILE` names Eviden KMS, and the standard attributes otherwise."
-msgstr "Cosmian KMS 5.30.0 ne lit le sujet de *Certify* que dans sa propre structure *Certificate Attributes* (`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`), et la refuse sauf si elle a les 24 champs (de *Certificate Subject CN* à *Certificate Issuer DN Qualifier*, les attributs de KMIP 2.1 §4.6), y compris les vides ([les divergences du serveur](1)). `kmip_item_cosmian_certificate_attributes` la fait à partir de champs nommés : un champ laissé null est écrit vide. Elle va dans la liste d'attributs avec `kmip_attributes_add_item`, comme n'importe quel attribut (le `.attribute(subject)` de Rust) ; `kmip_attributes_add_raw` l'enverrait aussi, sans vérification, et n'est pas nécessaire. Quand le serveur refuse les attributs standard du sujet (« Certify from Subject: the subject name is not found in the attributes »), l'indication de l'erreur nomme cette fonction. [`certificate.c`](2) envoie cette structure quand `KMIP_PROFILE` nomme Cosmian KMS, et les attributs standard sinon."
+msgstr "Eviden KMS 5.30.0 ne lit le sujet de *Certify* que dans sa propre structure *Certificate Attributes* (`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`), et la refuse sauf si elle a les 24 champs (de *Certificate Subject CN* à *Certificate Issuer DN Qualifier*, les attributs de KMIP 2.1 §4.6), y compris les vides ([les divergences du serveur](1)). `kmip_item_cosmian_certificate_attributes` la fait à partir de champs nommés : un champ laissé null est écrit vide. Elle va dans la liste d'attributs avec `kmip_attributes_add_item`, comme n'importe quel attribut (le `.attribute(subject)` de Rust) ; `kmip_attributes_add_raw` l'enverrait aussi, sans vérification, et n'est pas nécessaire. Quand le serveur refuse les attributs standard du sujet (« Certify from Subject: the subject name is not found in the attributes »), l'indication de l'erreur nomme cette fonction. [`certificate.c`](2) envoie cette structure quand `KMIP_PROFILE` nomme Eviden KMS, et les attributs standard sinon."
 
 #: docs/c/vendors.md
 msgid "The fields are those of the Rust type [`kmipkit::vendors::cosmian::CertificateAttributes`](1), by the same names: `subject_cn`, `subject_o`, `subject_ou`, `subject_email`, `subject_c`, `subject_st`, `subject_l`, `subject_uid`, `subject_serial_number`, `subject_title`, `subject_dc`, `subject_dn_qualifier`, and the same twelve for the issuer: `issuer_cn`, `issuer_o`, `issuer_ou`, `issuer_email`, `issuer_c`, `issuer_st`, `issuer_l`, `issuer_uid`, `issuer_serial_number`, `issuer_title`, `issuer_dc`, `issuer_dn_qualifier`."
@@ -6828,10 +6778,8 @@ msgid "The first line has the vendor's name; the second, from `kmip_item_encode`
 msgstr "La première ligne a le nom du fournisseur ; la seconde, de `kmip_item_encode` ou avec `vendor_names` laissé à `false`, a le tag en hexadécimal. `hexadecimal_enumerations` est le troisième champ : les valeurs des énumérations de KMIP lui-même comme des nombres (`\"value\":\"0x00000002\"` au lieu de `\"value\":\"Active\"`). Les autres choisissent les autres formes que permettent les Profiles pour les items de KMIP lui-même (`mask_numbers`, `hexadecimal_tags`... : [options](1)). TTLV n'a pas de noms : rien de cela ne s'y applique donc."
 
 #: docs/c/vendors.md
-#, fuzzy
-#| msgid "A server profile (`profile_product` and `profile_version` of `kmip_options`) may declare its product, as `vendors` would: the profile of Cosmian KMS 5.30.0 does, and writes its items by name ([profiles.md](1))."
 msgid "A server profile (`profile_product` and `profile_version` of `kmip_options`) may declare its product, as `vendors` would: the profile of Eviden KMS 5.30.0 does, and writes its items by name ([profiles.md](1))."
-msgstr "Un profil de serveur (`profile_product` et `profile_version` de `kmip_options`) peut déclarer son produit, comme le ferait `vendors` : le profil de Cosmian KMS 5.30.0 le fait, et écrit ses items par leur nom ([profiles.md](1))."
+msgstr "Un profil de serveur (`profile_product` et `profile_version` de `kmip_options`) peut déclarer son produit, comme le ferait `vendors` : le profil d'Eviden KMS 5.30.0 le fait, et écrit ses items par leur nom ([profiles.md](1))."
 
 #: docs/c/vendors.md
 msgid "What a server accepts and KMIP does not say"
@@ -7262,10 +7210,8 @@ msgid "Which library is loaded"
 msgstr "Quelle bibliothèque est chargée"
 
 #: docs/c/diagnostics.md
-#, fuzzy
-#| msgid "`kmip_library_version()` is the version of the library the program runs with (`\"1.6.0\"`), and `kmip_abi_version()` the number of its binary interface (`2`). The header has no version of its own; it has the ABI it describes, `KMIP_ABI_VERSION`. A program that compares the two at start finds a library it cannot use before its first call ([the ABI](1), [stability](2)). `kmip_openssl_version()` (from 1.1.0 on) is the OpenSSL it runs with, as OpenSSL names itself (`\"OpenSSL 3.5.5 27 Jan 2026\"`): the system's or the one built in, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](3))."
 msgid "`kmip_library_version()` is the version of the library the program runs with (`\"1.6.1\"`), and `kmip_abi_version()` the number of its binary interface (`2`). The header has no version of its own; it has the ABI it describes, `KMIP_ABI_VERSION`. A program that compares the two at start finds a library it cannot use before its first call ([the ABI](1), [stability](2)). `kmip_openssl_version()` (from 1.1.0 on) is the OpenSSL it runs with, as OpenSSL names itself (`\"OpenSSL 3.5.5 27 Jan 2026\"`): the system's or the one built in, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](3))."
-msgstr "`kmip_library_version()` est la version de la bibliothèque avec laquelle s'exécute le programme (`\"1.6.0\"`), et `kmip_abi_version()` le numéro de son interface binaire (`2`). Le header n'a pas de version à lui ; il a l'ABI qu'il décrit, `KMIP_ABI_VERSION`. Un programme qui compare les deux au démarrage découvre une bibliothèque qu'il ne peut pas utiliser avant son premier appel ([l'ABI](1), [stabilité](2)). `kmip_openssl_version()` (à partir de la 1.1.0) est l'OpenSSL avec lequel elle s'exécute, comme OpenSSL se nomme lui-même (`\"OpenSSL 3.5.5 27 Jan 2026\"`) : celui du système ou celui qui est intégré, pour savoir si un avis de sécurité d'OpenSSL concerne le programme ([OpenSSL](3))."
+msgstr "`kmip_library_version()` est la version de la bibliothèque avec laquelle s'exécute le programme (`\"1.6.1\"`), et `kmip_abi_version()` le numéro de son interface binaire (`2`). Le header n'a pas de version à lui ; il a l'ABI qu'il décrit, `KMIP_ABI_VERSION`. Un programme qui compare les deux au démarrage découvre une bibliothèque qu'il ne peut pas utiliser avant son premier appel ([l'ABI](1), [stabilité](2)). `kmip_openssl_version()` (à partir de la 1.1.0) est l'OpenSSL avec lequel elle s'exécute, comme OpenSSL se nomme lui-même (`\"OpenSSL 3.5.5 27 Jan 2026\"`) : celui du système ou celui qui est intégré, pour savoir si un avis de sécurité d'OpenSSL concerne le programme ([OpenSSL](3))."
 
 #: docs/c/diagnostics.md
 msgid "From 1.5.0 on, `kmip_copy_fips_state()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module. Each place may be null; the two texts are freed with `kmip_string_free`."
@@ -8276,10 +8222,8 @@ msgid "Part of the [C guide](1). What can be relied on today, what can change, a
 msgstr "Fait partie du [guide de C](1). Ce sur quoi on peut compter aujourd'hui, ce qui peut changer, et comment le header a été écrit pour grandir. Les versions publiées du projet et les promesses qui valent pour tous les langages sont dans [gouvernance](2)."
 
 #: docs/c/stability.md
-#, fuzzy
-#| msgid "`1.6.0`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](1))."
 msgid "`1.6.1`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](1))."
-msgstr "`1.6.0` : `kmip_library_version()`, et `Version` dans `kmipkit.pc`. Sa propre lignée, publiée comme `c-vX.Y.Z` ([versions publiées](1))."
+msgstr "`1.6.1` : `kmip_library_version()`, et `Version` dans `kmipkit.pc`. Sa propre lignée, publiée comme `c-vX.Y.Z` ([versions publiées](1))."
 
 #: docs/c/stability.md
 msgid "ABI"
@@ -8290,10 +8234,8 @@ msgid "`2` from 1.5.0 on, `1` before: `KMIP_ABI_VERSION` in `kmipkit.h`, `kmip_a
 msgstr "`2` à partir de la 1.5.0, `1` avant : `KMIP_ABI_VERSION` dans `kmipkit.h`, `kmip_abi_version()` dans la bibliothèque."
 
 #: docs/c/stability.md
-#, fuzzy
-#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, [`v1.6.0`](1). 1.5.0, 1.5.1 and 1.6.0 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1, [`v1.6.1`](1). 1.5.0, 1.5.1, 1.6.0 and 1.6.1 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
-msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 et 1.6.0, [`v1.6.0`](1). Les 1.5.0, 1.5.1 et 1.6.0 sont de l'ABI 2, et les précédentes de l'ABI 1. Compilées par la CI : une archive par plateforme avec les headers, la bibliothèque partagée et la statique et `kmipkit.pc`, avec sommes de contrôle, SBOM et provenance ([ce que contient une version publiée](2)). La bibliothèque peut aussi se compiler à partir d'un clone ([compiler](3)). Aucun paquet pour un système."
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0 et 1.6.1, [`v1.6.1`](1). Les 1.5.0, 1.5.1, 1.6.0 et 1.6.1 sont de l'ABI 2, et les précédentes de l'ABI 1. Compilées par la CI : une archive par plateforme avec les headers, la bibliothèque partagée et la statique et `kmipkit.pc`, avec sommes de contrôle, SBOM et provenance ([ce que contient une version publiée](2)). La bibliothèque peut aussi se compiler à partir d'un clone ([compiler](3)). Aucun paquet pour un système."
 
 #: docs/c/stability.md
 msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](2)."

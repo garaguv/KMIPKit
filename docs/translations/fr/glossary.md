@@ -118,6 +118,7 @@ chose dans ces pages :
 | findings (of crypto-agility) | constats |
 | file | fichier |
 | fingerprint (of a value) | empreinte |
+| formerly (« Eviden KMS (formerly Cosmian KMS) ») | anciennement : « Eviden KMS (anciennement Cosmian KMS) » à la première mention d'une page, « Eviden KMS » ensuite. `Cosmian KMS` reste là où un programme l'écrit |
 | garbage collector | ramasse-miettes |
 | guard (of crypto-agility) | garde-fou |
 | guide | guide |
