@@ -824,7 +824,9 @@ impl Error {
 #[derive(Debug, Clone, Copy)]
 #[non_exhaustive]
 pub struct Sent {
-    /// The encoding of the connection.
+    /// The encoding of the connection. If the server refused in a version of KMIP that
+    /// this library does not speak, over a transport of the program that does not say
+    /// its encoding, it is not known, and this is TTLV.
     pub encoding: Encoding,
     /// The settings that wrote the request: the call's, then the
     /// connection's, then its profile's. What none of them says is the
@@ -838,6 +840,7 @@ pub struct Sent {
     /// The version of KMIP of the refusal, if it is not one this library speaks:
     /// the message of the error and [`Error::hint`] say it.
     pub(crate) answered_in: Option<ProtocolVersion>,
+    pub(crate) encoding_known: bool,
 }
 
 impl Sent {
@@ -850,7 +853,15 @@ impl Sent {
             profile,
             operation: None,
             answered_in: None,
+            encoding_known: true,
         }
+    }
+
+    /// Whether [`encoding`](Sent::encoding) is that of the connection, and not a guess.
+    /// For the C library, which gives no `kmip_sent` when it is not known.
+    #[doc(hidden)]
+    pub fn encoding_known(&self) -> bool {
+        self.encoding_known
     }
 
     /// The same, for a request of `operation`.
@@ -1107,7 +1118,8 @@ fn server_hint(
 ) -> Option<String> {
     // A server that cannot read a form of JSON or XML says so in words of
     // its own: those of the servers this library has a profile for.
-    if let Some(hint) = message.and_then(|message| form_hint(message, sent)) {
+    let written = sent.filter(|sent| sent.encoding_known);
+    if let Some(hint) = message.and_then(|message| form_hint(message, written)) {
         return Some(hint);
     }
     if let Some(hint) = message.and_then(|message| certify_hint(message, sent)) {
@@ -1124,7 +1136,9 @@ fn server_hint(
         ),
         Some(_) => false,
     };
-    if malformed && sent.is_some_and(|sent| sent.answered_in.is_some()) {
+    let of_the_version = malformed
+        || reason.is_some_and(|reason| *reason == ResultReason::UnsupportedProtocolVersion);
+    if of_the_version && sent.is_some_and(|sent| sent.answered_in.is_some()) {
         return Some(ANSWERED_IN_ANOTHER_VERSION.into());
     }
     if malformed

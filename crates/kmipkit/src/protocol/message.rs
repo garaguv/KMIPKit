@@ -46,6 +46,7 @@ use std::fmt;
 
 use super::credential::{Credential, Nonce};
 use super::fields::{self, Reader, Result, Writer};
+use super::operations::ProtocolVersion;
 use super::{Enumerated, Error};
 use crate::codec::Hidden;
 use crate::spec::{
@@ -541,21 +542,30 @@ impl ResponseMessage {
         ResponseMessage::decode_in(item, version)
     }
 
-    /// The answer in a version this library does not speak (`major` is that of its
-    /// header) of a server that refused all it was asked: a server that cannot read
+    /// The answer in `version`, that of its header, which this library does not speak, of a server that refused all it was asked: a server that cannot read
     /// a request, or not its version, may answer so. What says why is written the
-    /// same in every version. `None` if anything was done: a payload is never read
-    /// as if it were of another version.
-    pub(crate) fn refusal_in_another_version(item: &Ttlv, major: i32) -> Option<ResponseMessage> {
+    /// same in every version. `None` if anything may have been done: a payload is never
+    /// read as if it were of another version, and one beside a refusal, or a value to
+    /// ask later with, contradicts it. `None` too if there is no such version of KMIP.
+    pub(crate) fn refusal_in_another_version(
+        item: &Ttlv,
+        version: ProtocolVersion,
+    ) -> Option<ResponseMessage> {
+        if version.major < 1 || version.minor < 0 {
+            return None;
+        }
         // Up to 2.1 a header has a Batch Count.
-        let like = if major < 3 {
+        let like = if version.major < 3 {
             Version::V2_0
         } else {
             Version::V3_0
         };
         let message = ResponseMessage::decode_in(item, like).ok()?;
-        let refused =
-            |item: &ResponseBatchItem| item.result_status == ResultStatus::OperationFailed;
+        let refused = |item: &ResponseBatchItem| {
+            item.result_status == ResultStatus::OperationFailed
+                && item.payload.is_none()
+                && item.asynchronous_correlation_value.is_none()
+        };
         message.batch_items.iter().all(refused).then_some(message)
     }
 

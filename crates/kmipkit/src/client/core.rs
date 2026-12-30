@@ -578,28 +578,15 @@ impl Core {
             let protocol::Error::UnsupportedVersion { major, minor } = error else {
                 return Err(Error::InvalidResponse(error));
             };
-            another = Some(ProtocolVersion { major, minor });
-            ResponseMessage::refusal_in_another_version(&tree, major)
+            let version = ProtocolVersion { major, minor };
+            another = Some(version);
+            ResponseMessage::refusal_in_another_version(&tree, version)
                 .ok_or(Error::InvalidResponse(error))
         })?;
         // "The receiver SHALL reject the entire message" (KMIP 2.1 §9.13).
         for item in &response.batch_items {
             s2c::default_message_extensions(&item.message_extensions)
                 .map_err(|refusal| Error::UnexpectedResponse(refusal.message))?;
-        }
-        if let (Some(version), Some(item)) = (another, response.batch_items.first()) {
-            // A transport that does not say its encoding is given TTLV.
-            let encoding = self.encoding.unwrap_or(Encoding::Ttlv);
-            return Err(Error::Server {
-                status: item.result_status,
-                reason: item.result_reason,
-                message: item.result_message.clone(),
-                sent: Some(Box::new(Sent {
-                    operation: item.operation.or(asked),
-                    answered_in: Some(version),
-                    ..Sent::new(encoding, settings.or(self.settings), self.profile)
-                })),
-            });
         }
         log_line_of!(
             debug,
@@ -616,6 +603,20 @@ impl Core {
                 None => String::new(),
             }
         );
+        if let (Some(version), Some(item)) = (another, response.batch_items.first()) {
+            let encoding = self.encoding.unwrap_or(Encoding::Ttlv);
+            return Err(Error::Server {
+                status: item.result_status,
+                reason: item.result_reason,
+                message: item.result_message.clone(),
+                sent: Some(Box::new(Sent {
+                    operation: item.operation.or(asked),
+                    answered_in: Some(version),
+                    encoding_known: self.encoding.is_some(),
+                    ..Sent::new(encoding, settings.or(self.settings), self.profile)
+                })),
+            });
+        }
         // A refusal of the version, and the answer that agrees on one, are
         // in the server's version: no news. A result read in another
         // version than asked is.
@@ -1033,14 +1034,19 @@ pub(crate) fn newest_first(allowed: &[Version]) -> impl Iterator<Item = Version>
 
 /// The version of KMIP in which `error` refuses the version of a question. *Invalid
 /// Message* in a version this library does not speak is how a server of KMIP 1.x refuses
-/// the major version; any other reason (who the client is) is the server's to say.
+/// the major version, and *Unsupported Protocol Version* is the reason KMIP has for it.
+/// Any other (who the client is) is the server's to say.
 fn refused_version(error: &Error) -> Option<ProtocolVersion> {
     match error {
         Error::Server {
             reason: Some(reason),
             sent: Some(sent),
             ..
-        } if *reason == spec::ResultReason::InvalidMessage => sent.answered_in,
+        } if *reason == spec::ResultReason::InvalidMessage
+            || *reason == spec::ResultReason::UnsupportedProtocolVersion =>
+        {
+            sent.answered_in
+        }
         _ => None,
     }
 }

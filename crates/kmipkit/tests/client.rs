@@ -85,11 +85,20 @@ fn negotiation_with_a_server_of_an_older_kmip() {
             Ok(in_1_4(&failure(Version::V2_0, self.0)))
         }
     }
-    match Client::negotiate(Old(ResultReason::InvalidMessage)) {
-        Err(Error::NoCommonVersion { server }) => {
-            assert_eq!(server, [ProtocolVersion { major: 1, minor: 4 }]);
+    for reason in [
+        ResultReason::InvalidMessage,
+        ResultReason::UnsupportedProtocolVersion,
+    ] {
+        match Client::negotiate(Old(reason)) {
+            Err(Error::NoCommonVersion { server }) => {
+                assert_eq!(server, [ProtocolVersion { major: 1, minor: 4 }]);
+            }
+            other => panic!("{other:?}"),
         }
-        other => panic!("{other:?}"),
+        let mut client = Client::over(Old(reason), Version::V2_1);
+        let refused = client.destroy("key").send().unwrap_err();
+        let hint = refused.hint().expect("the version");
+        assert!(hint.contains("that this library does not speak"), "{hint}");
     }
     let stranger = Client::negotiate(Old(ResultReason::AuthenticationNotSuccessful)).unwrap_err();
     assert_eq!(stranger.kind(), ErrorKind::Server);
@@ -156,6 +165,24 @@ fn a_refusal_in_another_version_has_the_same_hint_in_every_encoding() {
     });
     assert!(ttlv.contains("a version of KMIP that this library does not speak"));
     assert_eq!((&json, &xml), (&ttlv, &ttlv));
+}
+
+/// A transport of the program that does not say its encoding: the hint of the forms of
+/// JSON and XML is that of a refusal in a version that the library speaks.
+#[test]
+fn a_refusal_in_another_version_over_an_encoding_nobody_said() {
+    let mut item = ResponseBatchItem::success(Operation::Destroy, vec![]);
+    item.result_status = ResultStatus::OperationFailed.into();
+    item.result_reason = Some(ResultReason::InvalidField.into());
+    item.payload = None;
+    item.result_message = Some("unknown enumeration value: \"SHA_256\"".into());
+    let answer = response(Version::V2_1, vec![item]);
+    let [hint, other] = [answer.clone(), in_1_4(&answer)].map(|answer| {
+        let mut client = Client::over(Canned(answer), Version::V2_1);
+        client.destroy("key").send().unwrap_err().hint().unwrap()
+    });
+    assert!(hint.contains("JSON"), "{hint}");
+    assert_eq!(other, hint);
 }
 
 /// Gives each answer once, in order.

@@ -695,7 +695,8 @@ impl kmip_error {
                 message,
                 sent,
             } => {
-                details.sent = sent.as_deref().map(|sent| Arc::new(Sent::of(sent)));
+                let known = sent.as_deref().filter(|sent| sent.encoding_known());
+                details.sent = known.map(|sent| Arc::new(Sent::of(sent)));
                 details.result_status = status.value();
                 details.result_reason = reason.map_or(0, |reason| reason.value());
                 details.server_message = message.as_deref().map(memory::c_string);
