@@ -701,6 +701,16 @@ public final class ClientOptions {
     }
 
     /**
+     * {@link #credential(Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param credential the item, or the structure
+     * @return these options
+     */
+    public ClientOptions credential(ItemSource credential) {
+        return credential(Starts.item(credential));
+    }
+
+    /**
      * One more product the server is, so that its extensions have names.
      *
      * @param vendor the product

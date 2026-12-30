@@ -38,7 +38,7 @@ import java.util.function.Supplier;
  * certainty: a secret stays in memory until it is collected. Not safe to change
  * from several threads at once. It is not to be extended by a program.
  */
-public abstract class KmipStructure {
+public abstract non-sealed class KmipStructure implements ItemSource {
     /** How a field is written and read. */
     protected enum Kind {
         /** An Integer or an Interval that is always there. */
@@ -236,6 +236,7 @@ public abstract class KmipStructure {
      *     or a text has what the library cannot be given (a NUL); ({@link
      *     ErrorKind#INVALID_REQUEST}) if its fields cannot go together
      */
+    @Override
     public Item item() {
         try (Marshal marshal = new Marshal()) {
             MemorySegment made = marshal.pointer();

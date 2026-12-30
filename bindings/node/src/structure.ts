@@ -13,7 +13,7 @@ import { attempt } from './errors.ts';
 import { Item } from './item.ts';
 import type { Layout, Pointer, Struct } from './native.ts';
 import { lib, readStruct } from './native.ts';
-import { fields, list } from './values.ts';
+import { fields, kindOf, list } from './values.ts';
 
 type Leaf = Item | Attributes | Id | Uint8Array;
 
@@ -189,4 +189,25 @@ export function structure<T>(
   known: readonly StructureField[],
 ): Structure<T> & Described {
   return new Described(name, type, layout, known) as unknown as Structure<T> & Described;
+}
+
+/** `given`, the fields of a request, with the item of each structure of `known` that was given by its
+ * own fields, a plain object. The same `given` if there is none. */
+export function structured(
+  given: object,
+  known: Record<string, { toItem(given: never): Item }>,
+): object {
+  if (typeof given !== 'object' || given === null) return given;
+  const made: Record<string, unknown> = {};
+  for (const [name, structure] of Object.entries(known)) {
+    const byFields = (value: unknown) => kindOf(value) === 'an object';
+    const value = (given as Record<string, unknown>)[name];
+    if (byFields(value)) made[name] = structure.toItem(value as never);
+    else if (Array.isArray(value) && value.some(byFields)) {
+      made[name] = (value as unknown[]).map((each) =>
+        byFields(each) ? structure.toItem(each as never) : each,
+      );
+    }
+  }
+  return Object.keys(made).length === 0 ? given : { ...given, ...made };
 }

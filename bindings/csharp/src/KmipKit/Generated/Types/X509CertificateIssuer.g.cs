@@ -29,11 +29,25 @@ public sealed class X509CertificateIssuer : KmipStructure
     /// </summary>
     public byte[] IssuerDistinguishedName { get; set; } = null!;
 
+    /// <summary>Sets <see cref="IssuerDistinguishedName"/>, and returns the structure. From 1.7.0 on.</summary>
+    public X509CertificateIssuer WithIssuerDistinguishedName(byte[] value)
+    {
+        IssuerDistinguishedName = value;
+        return this;
+    }
+
     /// <summary>
     /// *Issuer Alternative Name*, any number of them.
     /// Empty if there are none.
     /// </summary>
     public IReadOnlyList<byte[]> IssuerAlternativeNames { get; set; } = [];
+
+    /// <summary>Sets <see cref="IssuerAlternativeNames"/>, and returns the structure. From 1.7.0 on.</summary>
+    public X509CertificateIssuer WithIssuerAlternativeNames(IReadOnlyList<byte[]> value)
+    {
+        IssuerAlternativeNames = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

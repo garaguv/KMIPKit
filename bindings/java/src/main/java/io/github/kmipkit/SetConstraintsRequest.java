@@ -55,6 +55,20 @@ public final class SetConstraintsRequest extends Request<SetConstraintsResponse>
         return this;
     }
 
+    /**
+     * <em>Constraints</em> to apply from now on.
+     * An item with tag {@code Constraints}.
+     * Null if absent.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public SetConstraintsRequest constraints(ItemSource value) {
+        return constraints(value == null ? null : value.item());
+    }
+
     @Override
     public int operation() {
         return Operation.SET_CONSTRAINTS;

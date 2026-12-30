@@ -8,7 +8,7 @@ PSS). Any field can be changed after. They need no client and send nothing.
     from kmipkit import parameters
 
     gcm = parameters.aes_gcm(random_iv=True)
-    sealed = client.encrypt(key, data, cryptographic_parameters=gcm.to_item())
+    sealed = client.encrypt(key, data, cryptographic_parameters=gcm)
 
 The classes do not change: `dataclasses.replace(gcm, tag_length=12)` is
 another with that field. What the algorithm does not take raises

@@ -4,13 +4,14 @@
 use super::{Call, for_both_clients};
 use crate::Secret;
 use crate::client::Client;
+use crate::protocol::attributes::UsageLimits;
 use crate::protocol::credential::Ticket;
 use crate::protocol::operations::{
-    CancelRequest, Constraints, DefaultsInformation, DelegatedLoginRequest,
-    DiscoverVersionsRequest, GetConstraintsRequest, InteropRequest, LeaseTime, LogRequest,
-    LoginRequest, LogoutRequest, PingRequest, Pkcs11Request, PollRequest, ProcessRequest,
-    QueryAsynchronousRequestsRequest, QueryRequest, Rights, SetConstraintsRequest,
-    SetDefaultsRequest, SetEndpointRoleRequest,
+    AsynchronousCorrelationValues, CancelRequest, Constraints, DefaultsInformation,
+    DelegatedLoginRequest, DiscoverVersionsRequest, GetConstraintsRequest, InteropRequest,
+    LeaseTime, LogRequest, LoginRequest, LogoutRequest, ObjectGroups, Operations, PingRequest,
+    Pkcs11Request, PollRequest, ProcessRequest, ProtocolVersion, QueryAsynchronousRequestsRequest,
+    QueryRequest, Rights, SetConstraintsRequest, SetDefaultsRequest, SetEndpointRoleRequest,
 };
 use crate::spec::{EndpointRole, InteropFunction, QueryFunction};
 
@@ -173,6 +174,12 @@ macro_rules! calls_for_tickets {
                     self.request.request_count = Some(count);
                     self
                 }
+
+                /// Sets *Usage Limits* on the ticket.
+                pub fn usage_limits(mut self, limits: UsageLimits) -> Self {
+                    self.request.usage_limits = Some(limits);
+                    self
+                }
             }
         )*
     };
@@ -180,7 +187,57 @@ macro_rules! calls_for_tickets {
 
 calls_for_tickets!(LoginRequest, DelegatedLoginRequest);
 
+impl<C> Call<'_, DiscoverVersionsRequest, C> {
+    /// Appends one *Protocol Version* in preference order.
+    pub fn protocol_version(mut self, version: impl Into<ProtocolVersion>) -> Self {
+        self.request.protocol_versions.push(version.into());
+        self
+    }
+
+    /// Appends multiple *Protocol Version*s in preference order.
+    pub fn protocol_versions<V: Into<ProtocolVersion>>(
+        mut self,
+        versions: impl IntoIterator<Item = V>,
+    ) -> Self {
+        self.request
+            .protocol_versions
+            .extend(versions.into_iter().map(Into::into));
+        self
+    }
+}
+
+impl<C> Call<'_, QueryRequest, C> {
+    /// Restricts the query answer to members of `groups` (KMIP 2.1 and 3.0).
+    pub fn object_groups(mut self, groups: ObjectGroups) -> Self {
+        self.request.object_groups = Some(groups);
+        self
+    }
+}
+
+impl<C> Call<'_, QueryAsynchronousRequestsRequest, C> {
+    /// Filters by specific *Asynchronous Correlation Values*.
+    pub fn asynchronous_correlation_values(
+        mut self,
+        values: AsynchronousCorrelationValues,
+    ) -> Self {
+        self.request.asynchronous_correlation_values = Some(values);
+        self
+    }
+
+    /// Filters by specific *Operations*.
+    pub fn operations(mut self, operations: Operations) -> Self {
+        self.request.operations = Some(operations);
+        self
+    }
+}
+
 impl<C> Call<'_, Pkcs11Request, C> {
+    /// Selects the PKCS#11 interface name (e.g. `"PKCS 11"`).
+    pub fn interface(mut self, interface: impl Into<String>) -> Self {
+        self.request.interface = Some(interface.into());
+        self
+    }
+
     /// Gives the input parameters of the function, encoded as the PKCS#11
     /// profile says.
     pub fn input(mut self, parameters: impl Into<Secret<Vec<u8>>>) -> Self {

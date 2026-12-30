@@ -4,6 +4,8 @@ import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Tag;
 import java.lang.foreign.MemorySegment;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -106,6 +108,26 @@ final class Starts {
     static CreateKeyPairRequest createKeyPairOf(int algorithm) {
         return pair((lists, error) -> Native.kmip_create_key_pair_request_set_algorithm_of(
             MemorySegment.NULL, lists[0], lists[1], lists[2], algorithm, error));
+    }
+
+    /** The item of what was given; null for null. */
+    static Item item(ItemSource source) {
+        return source == null ? null : source.item();
+    }
+
+    /** The items of what was given. */
+    static List<Item> items(ItemSource first, ItemSource... more) {
+        List<Item> items = new ArrayList<>(more.length + 1);
+        items.add(item(first));
+        for (ItemSource each : more) {
+            items.add(item(each));
+        }
+        return items;
+    }
+
+    /** {@link #objectTypeOf(Item)}. */
+    static int objectTypeOf(ItemSource object) {
+        return objectTypeOf(item(object));
     }
 
     /** Rust's {@code register(object)}: the object, and its type read from it. */

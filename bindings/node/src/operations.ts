@@ -41,6 +41,9 @@ import { Request, Response, split } from './core.ts';
 import * as ffi from './ffi.ts';
 import type { Item, VendorAttributeName } from './item.ts';
 import * as shortcuts from './shortcuts.ts';
+import type { Given } from './structure.ts';
+import { structured } from './structure.ts';
+import * as types from './types.ts';
 
 /** The fields of a request of *Activate*. */
 export interface ActivateFields {
@@ -1114,6 +1117,12 @@ export interface DeactivateFields {
   deactivationDate?: number | bigint | null | undefined;
 }
 
+/** What `DeactivateRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type DeactivateGiven = Omit<DeactivateFields, 'deactivationReason'> & {
+  deactivationReason?: Item | Given<types.DeactivationReason> | null | undefined;
+};
+
 /** The request payload of *Deactivate*. */
 export class DeactivateRequest extends Request<DeactivateResponse> {
   static override readonly SPECIFICATION = {
@@ -1126,8 +1135,8 @@ export class DeactivateRequest extends Request<DeactivateResponse> {
       ['deactivationDate', 'deactivation_date', 'optional:int64_t'],
     ],
   } as const;
-  constructor(fields: DeactivateFields = {}) {
-    super(fields);
+  constructor(fields: DeactivateGiven = {}) {
+    super(structured(fields, { deactivationReason: types.deactivationReason }));
   }
 
 
@@ -1193,6 +1202,12 @@ export interface DecapsulateFields {
   attributes?: Attributes | null | undefined;
 }
 
+/** What `DecapsulateRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type DecapsulateGiven = Omit<DecapsulateFields, 'cryptographicParameters'> & {
+  cryptographicParameters?: Item | Given<types.CryptographicParameters> | null | undefined;
+};
+
 /** The request payload of *Decapsulate*. */
 export class DecapsulateRequest extends Request<DecapsulateResponse> {
   static override readonly SPECIFICATION = {
@@ -1206,8 +1221,8 @@ export class DecapsulateRequest extends Request<DecapsulateResponse> {
       ['attributes', 'attributes', 'optional_attributes'],
     ],
   } as const;
-  constructor(fields: DecapsulateFields = {}) {
-    super(fields);
+  constructor(fields: DecapsulateGiven = {}) {
+    super(structured(fields, { cryptographicParameters: types.cryptographicParameters }));
   }
 
 
@@ -1301,6 +1316,12 @@ export interface DecryptFields {
   authenticatedEncryptionTag?: Uint8Array | null | undefined;
 }
 
+/** What `DecryptRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type DecryptGiven = Omit<DecryptFields, 'cryptographicParameters'> & {
+  cryptographicParameters?: Item | Given<types.CryptographicParameters> | null | undefined;
+};
+
 /** The request payload of *Decrypt*. */
 export class DecryptRequest extends Request<DecryptResponse> {
   static override readonly SPECIFICATION = {
@@ -1319,8 +1340,8 @@ export class DecryptRequest extends Request<DecryptResponse> {
       ['authenticatedEncryptionTag', 'authenticated_encryption_tag', 'optional_bytes'],
     ],
   } as const;
-  constructor(fields: DecryptFields = {}) {
-    super(fields);
+  constructor(fields: DecryptGiven = {}) {
+    super(structured(fields, { cryptographicParameters: types.cryptographicParameters }));
   }
 
 
@@ -1403,6 +1424,13 @@ export interface DelegatedLoginFields {
   rights?: Item | null | undefined;
 }
 
+/** What `DelegatedLoginRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type DelegatedLoginGiven = Omit<DelegatedLoginFields, 'usageLimits' | 'rights'> & {
+  usageLimits?: Item | Given<types.UsageLimits> | null | undefined;
+  rights?: Item | Given<types.Rights> | null | undefined;
+};
+
 /** The request payload of *Delegated Login*. */
 export class DelegatedLoginRequest extends Request<DelegatedLoginResponse> {
   static override readonly SPECIFICATION = {
@@ -1416,8 +1444,8 @@ export class DelegatedLoginRequest extends Request<DelegatedLoginResponse> {
       ['rights', 'rights', 'structure'],
     ],
   } as const;
-  constructor(fields: DelegatedLoginFields = {}) {
-    super(fields);
+  constructor(fields: DelegatedLoginGiven = {}) {
+    super(structured(fields, { usageLimits: types.usageLimits, rights: types.rights }));
   }
 
 
@@ -1576,6 +1604,12 @@ export interface DeriveKeyFields {
   attributes?: Attributes | null | undefined;
 }
 
+/** What `DeriveKeyRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type DeriveKeyGiven = Omit<DeriveKeyFields, 'derivationParameters'> & {
+  derivationParameters?: Item | Given<types.DerivationParameters> | null | undefined;
+};
+
 /** The request payload of *Derive Key*. */
 export class DeriveKeyRequest extends Request<DeriveKeyResponse> {
   static override readonly SPECIFICATION = {
@@ -1590,8 +1624,8 @@ export class DeriveKeyRequest extends Request<DeriveKeyResponse> {
       ['attributes', 'attributes', 'attributes'],
     ],
   } as const;
-  constructor(fields: DeriveKeyFields = {}) {
-    super(fields);
+  constructor(fields: DeriveKeyGiven = {}) {
+    super(structured(fields, { derivationParameters: types.derivationParameters }));
   }
 
 
@@ -1801,6 +1835,12 @@ export interface EncapsulateFields {
   attributes?: Attributes | null | undefined;
 }
 
+/** What `EncapsulateRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type EncapsulateGiven = Omit<EncapsulateFields, 'cryptographicParameters'> & {
+  cryptographicParameters?: Item | Given<types.CryptographicParameters> | null | undefined;
+};
+
 /** The request payload of *Encapsulate*. */
 export class EncapsulateRequest extends Request<EncapsulateResponse> {
   static override readonly SPECIFICATION = {
@@ -1813,8 +1853,8 @@ export class EncapsulateRequest extends Request<EncapsulateResponse> {
       ['attributes', 'attributes', 'optional_attributes'],
     ],
   } as const;
-  constructor(fields: EncapsulateFields = {}) {
-    super(fields);
+  constructor(fields: EncapsulateGiven = {}) {
+    super(structured(fields, { cryptographicParameters: types.cryptographicParameters }));
   }
 
 
@@ -1909,6 +1949,12 @@ export interface EncryptFields {
   authenticatedEncryptionAdditionalData?: Uint8Array | null | undefined;
 }
 
+/** What `EncryptRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type EncryptGiven = Omit<EncryptFields, 'cryptographicParameters'> & {
+  cryptographicParameters?: Item | Given<types.CryptographicParameters> | null | undefined;
+};
+
 /** The request payload of *Encrypt*. */
 export class EncryptRequest extends Request<EncryptResponse> {
   static override readonly SPECIFICATION = {
@@ -1926,8 +1972,8 @@ export class EncryptRequest extends Request<EncryptResponse> {
       ['authenticatedEncryptionAdditionalData', 'authenticated_encryption_additional_data', 'optional_bytes'],
     ],
   } as const;
-  constructor(fields: EncryptFields = {}) {
-    super(fields);
+  constructor(fields: EncryptGiven = {}) {
+    super(structured(fields, { cryptographicParameters: types.cryptographicParameters }));
   }
 
 
@@ -2025,6 +2071,12 @@ export interface ExportFields {
   keyWrappingSpecification?: Item | null | undefined;
 }
 
+/** What `ExportRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type ExportGiven = Omit<ExportFields, 'keyWrappingSpecification'> & {
+  keyWrappingSpecification?: Item | Given<types.KeyWrappingSpecification> | null | undefined;
+};
+
 /** The request payload of *Export*. */
 export class ExportRequest extends Request<ExportResponse> {
   static override readonly SPECIFICATION = {
@@ -2039,8 +2091,8 @@ export class ExportRequest extends Request<ExportResponse> {
       ['keyWrappingSpecification', 'key_wrapping_specification', 'optional_structure'],
     ],
   } as const;
-  constructor(fields: ExportFields = {}) {
-    super(fields);
+  constructor(fields: ExportGiven = {}) {
+    super(structured(fields, { keyWrappingSpecification: types.keyWrappingSpecification }));
   }
 
 
@@ -2135,6 +2187,12 @@ export interface GetFields {
   keyWrappingSpecification?: Item | null | undefined;
 }
 
+/** What `GetRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type GetGiven = Omit<GetFields, 'keyWrappingSpecification'> & {
+  keyWrappingSpecification?: Item | Given<types.KeyWrappingSpecification> | null | undefined;
+};
+
 /** The request payload of *Get*. */
 export class GetRequest extends Request<GetResponse> {
   static override readonly SPECIFICATION = {
@@ -2149,8 +2207,8 @@ export class GetRequest extends Request<GetResponse> {
       ['keyWrappingSpecification', 'key_wrapping_specification', 'optional_structure'],
     ],
   } as const;
-  constructor(fields: GetFields = {}) {
-    super(fields);
+  constructor(fields: GetGiven = {}) {
+    super(structured(fields, { keyWrappingSpecification: types.keyWrappingSpecification }));
   }
 
 
@@ -2540,6 +2598,12 @@ export interface HashFields {
   finalIndicator?: boolean | null | undefined;
 }
 
+/** What `HashRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type HashGiven = Omit<HashFields, 'cryptographicParameters'> & {
+  cryptographicParameters?: Item | Given<types.CryptographicParameters> | null | undefined;
+};
+
 /** The request payload of *Hash*. */
 export class HashRequest extends Request<HashResponse> {
   static override readonly SPECIFICATION = {
@@ -2554,8 +2618,8 @@ export class HashRequest extends Request<HashResponse> {
       ['finalIndicator', 'final_indicator', 'optional:bool'],
     ],
   } as const;
-  constructor(fields: HashFields = {}) {
-    super(fields);
+  constructor(fields: HashGiven = {}) {
+    super(structured(fields, { cryptographicParameters: types.cryptographicParameters }));
   }
 
 
@@ -3045,6 +3109,12 @@ export interface LoginFields {
   usageLimits?: Item | null | undefined;
 }
 
+/** What `LoginRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type LoginGiven = Omit<LoginFields, 'usageLimits'> & {
+  usageLimits?: Item | Given<types.UsageLimits> | null | undefined;
+};
+
 /** The request payload of *Login*. */
 export class LoginRequest extends Request<LoginResponse> {
   static override readonly SPECIFICATION = {
@@ -3057,8 +3127,8 @@ export class LoginRequest extends Request<LoginResponse> {
       ['usageLimits', 'usage_limits', 'optional_structure'],
     ],
   } as const;
-  constructor(fields: LoginFields = {}) {
-    super(fields);
+  constructor(fields: LoginGiven = {}) {
+    super(structured(fields, { usageLimits: types.usageLimits }));
   }
 
 
@@ -3120,6 +3190,12 @@ export interface LogoutFields {
   ticket?: Item | null | undefined;
 }
 
+/** What `LogoutRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type LogoutGiven = Omit<LogoutFields, 'ticket'> & {
+  ticket?: Item | Given<types.Ticket> | null | undefined;
+};
+
 /** The request payload of *Logout*. */
 export class LogoutRequest extends Request<LogoutResponse> {
   static override readonly SPECIFICATION = {
@@ -3130,8 +3206,8 @@ export class LogoutRequest extends Request<LogoutResponse> {
       ['ticket', 'ticket', 'structure'],
     ],
   } as const;
-  constructor(fields: LogoutFields = {}) {
-    super(fields);
+  constructor(fields: LogoutGiven = {}) {
+    super(structured(fields, { ticket: types.ticket }));
   }
 
 
@@ -3210,6 +3286,12 @@ export interface MacFields {
   finalIndicator?: boolean | null | undefined;
 }
 
+/** What `MacRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type MacGiven = Omit<MacFields, 'cryptographicParameters'> & {
+  cryptographicParameters?: Item | Given<types.CryptographicParameters> | null | undefined;
+};
+
 /** The request payload of *MAC*. */
 export class MacRequest extends Request<MacResponse> {
   static override readonly SPECIFICATION = {
@@ -3225,8 +3307,8 @@ export class MacRequest extends Request<MacResponse> {
       ['finalIndicator', 'final_indicator', 'optional:bool'],
     ],
   } as const;
-  constructor(fields: MacFields = {}) {
-    super(fields);
+  constructor(fields: MacGiven = {}) {
+    super(structured(fields, { cryptographicParameters: types.cryptographicParameters }));
   }
 
 
@@ -3322,6 +3404,12 @@ export interface MacVerifyFields {
   finalIndicator?: boolean | null | undefined;
 }
 
+/** What `MacVerifyRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type MacVerifyGiven = Omit<MacVerifyFields, 'cryptographicParameters'> & {
+  cryptographicParameters?: Item | Given<types.CryptographicParameters> | null | undefined;
+};
+
 /** The request payload of *MAC Verify*. */
 export class MacVerifyRequest extends Request<MacVerifyResponse> {
   static override readonly SPECIFICATION = {
@@ -3338,8 +3426,8 @@ export class MacVerifyRequest extends Request<MacVerifyResponse> {
       ['finalIndicator', 'final_indicator', 'optional:bool'],
     ],
   } as const;
-  constructor(fields: MacVerifyFields = {}) {
-    super(fields);
+  constructor(fields: MacVerifyGiven = {}) {
+    super(structured(fields, { cryptographicParameters: types.cryptographicParameters }));
   }
 
 
@@ -4106,6 +4194,12 @@ export interface QueryFields {
   objectGroups?: Item | null | undefined;
 }
 
+/** What `QueryRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type QueryGiven = Omit<QueryFields, 'objectGroups'> & {
+  objectGroups?: Item | Given<types.ObjectGroups> | null | undefined;
+};
+
 /** The request payload of *Query*. */
 export class QueryRequest extends Request<QueryResponse> {
   static override readonly SPECIFICATION = {
@@ -4117,8 +4211,8 @@ export class QueryRequest extends Request<QueryResponse> {
       ['objectGroups', 'object_groups', 'optional_structure'],
     ],
   } as const;
-  constructor(fields: QueryFields = {}) {
-    super(fields);
+  constructor(fields: QueryGiven = {}) {
+    super(structured(fields, { objectGroups: types.objectGroups }));
   }
 
 
@@ -4264,6 +4358,13 @@ export interface QueryAsynchronousRequestsFields {
   operations?: Item | null | undefined;
 }
 
+/** What `QueryAsynchronousRequestsRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type QueryAsynchronousRequestsGiven = Omit<QueryAsynchronousRequestsFields, 'asynchronousCorrelationValues' | 'operations'> & {
+  asynchronousCorrelationValues?: Item | Given<types.AsynchronousCorrelationValues> | null | undefined;
+  operations?: Item | Given<types.Operations> | null | undefined;
+};
+
 /** The request payload of *Query Asynchronous Requests*. */
 export class QueryAsynchronousRequestsRequest extends Request<QueryAsynchronousRequestsResponse> {
   static override readonly SPECIFICATION = {
@@ -4275,8 +4376,8 @@ export class QueryAsynchronousRequestsRequest extends Request<QueryAsynchronousR
       ['operations', 'operations', 'optional_structure'],
     ],
   } as const;
-  constructor(fields: QueryAsynchronousRequestsFields = {}) {
-    super(fields);
+  constructor(fields: QueryAsynchronousRequestsGiven = {}) {
+    super(structured(fields, { asynchronousCorrelationValues: types.asynchronousCorrelationValues, operations: types.operations }));
   }
 
 
@@ -4629,6 +4730,13 @@ export interface ReProvisionFields {
   certificate?: Item | null | undefined;
 }
 
+/** What `ReProvisionRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type ReProvisionGiven = Omit<ReProvisionFields, 'certificateRequest' | 'certificate'> & {
+  certificateRequest?: Item | Given<types.CertificateRequest> | null | undefined;
+  certificate?: Item | Given<types.Certificate> | null | undefined;
+};
+
 /** The request payload of *Re-Provision*. */
 export class ReProvisionRequest extends Request<ReProvisionResponse> {
   static override readonly SPECIFICATION = {
@@ -4640,8 +4748,8 @@ export class ReProvisionRequest extends Request<ReProvisionResponse> {
       ['certificate', 'certificate', 'optional_structure'],
     ],
   } as const;
-  constructor(fields: ReProvisionFields = {}) {
-    super(fields);
+  constructor(fields: ReProvisionGiven = {}) {
+    super(structured(fields, { certificateRequest: types.certificateRequest, certificate: types.certificate }));
   }
 
 
@@ -4866,6 +4974,12 @@ export interface RevokeFields {
   compromiseOccurrenceDate?: number | bigint | null | undefined;
 }
 
+/** What `RevokeRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type RevokeGiven = Omit<RevokeFields, 'revocationReason'> & {
+  revocationReason?: Item | Given<types.RevocationReason> | null | undefined;
+};
+
 /** The request payload of *Revoke*. */
 export class RevokeRequest extends Request<RevokeResponse> {
   static override readonly SPECIFICATION = {
@@ -4878,8 +4992,8 @@ export class RevokeRequest extends Request<RevokeResponse> {
       ['compromiseOccurrenceDate', 'compromise_occurrence_date', 'optional:int64_t'],
     ],
   } as const;
-  constructor(fields: RevokeFields = {}) {
-    super(fields);
+  constructor(fields: RevokeGiven = {}) {
+    super(structured(fields, { revocationReason: types.revocationReason }));
   }
 
 
@@ -5148,6 +5262,12 @@ export interface SetConstraintsFields {
   constraints?: Item | null | undefined;
 }
 
+/** What `SetConstraintsRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type SetConstraintsGiven = Omit<SetConstraintsFields, 'constraints'> & {
+  constraints?: Item | Given<types.Constraints> | null | undefined;
+};
+
 /** The request payload of *Set Constraints*. */
 export class SetConstraintsRequest extends Request<SetConstraintsResponse> {
   static override readonly SPECIFICATION = {
@@ -5158,8 +5278,8 @@ export class SetConstraintsRequest extends Request<SetConstraintsResponse> {
       ['constraints', 'constraints', 'optional_structure'],
     ],
   } as const;
-  constructor(fields: SetConstraintsFields = {}) {
-    super(fields);
+  constructor(fields: SetConstraintsGiven = {}) {
+    super(structured(fields, { constraints: types.constraints }));
   }
 
 
@@ -5216,6 +5336,12 @@ export interface SetDefaultsFields {
   defaultsInformation?: Item | null | undefined;
 }
 
+/** What `SetDefaultsRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type SetDefaultsGiven = Omit<SetDefaultsFields, 'defaultsInformation'> & {
+  defaultsInformation?: Item | Given<types.DefaultsInformation> | null | undefined;
+};
+
 /** The request payload of *Set Defaults*. */
 export class SetDefaultsRequest extends Request<SetDefaultsResponse> {
   static override readonly SPECIFICATION = {
@@ -5226,8 +5352,8 @@ export class SetDefaultsRequest extends Request<SetDefaultsResponse> {
       ['defaultsInformation', 'defaults_information', 'optional_structure'],
     ],
   } as const;
-  constructor(fields: SetDefaultsFields = {}) {
-    super(fields);
+  constructor(fields: SetDefaultsGiven = {}) {
+    super(structured(fields, { defaultsInformation: types.defaultsInformation }));
   }
 
 
@@ -5381,6 +5507,12 @@ export interface SignFields {
   finalIndicator?: boolean | null | undefined;
 }
 
+/** What `SignRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type SignGiven = Omit<SignFields, 'cryptographicParameters'> & {
+  cryptographicParameters?: Item | Given<types.CryptographicParameters> | null | undefined;
+};
+
 /** The request payload of *Sign*. */
 export class SignRequest extends Request<SignResponse> {
   static override readonly SPECIFICATION = {
@@ -5397,8 +5529,8 @@ export class SignRequest extends Request<SignResponse> {
       ['finalIndicator', 'final_indicator', 'optional:bool'],
     ],
   } as const;
-  constructor(fields: SignFields = {}) {
-    super(fields);
+  constructor(fields: SignGiven = {}) {
+    super(structured(fields, { cryptographicParameters: types.cryptographicParameters }));
   }
 
 
@@ -5496,6 +5628,12 @@ export interface SignatureVerifyFields {
   finalIndicator?: boolean | null | undefined;
 }
 
+/** What `SignatureVerifyRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type SignatureVerifyGiven = Omit<SignatureVerifyFields, 'cryptographicParameters'> & {
+  cryptographicParameters?: Item | Given<types.CryptographicParameters> | null | undefined;
+};
+
 /** The request payload of *Signature Verify*. */
 export class SignatureVerifyRequest extends Request<SignatureVerifyResponse> {
   static override readonly SPECIFICATION = {
@@ -5513,8 +5651,8 @@ export class SignatureVerifyRequest extends Request<SignatureVerifyResponse> {
       ['finalIndicator', 'final_indicator', 'optional:bool'],
     ],
   } as const;
-  constructor(fields: SignatureVerifyFields = {}) {
-    super(fields);
+  constructor(fields: SignatureVerifyGiven = {}) {
+    super(structured(fields, { cryptographicParameters: types.cryptographicParameters }));
   }
 
 
@@ -5601,6 +5739,12 @@ export interface ValidateFields {
   validityDate?: number | bigint | null | undefined;
 }
 
+/** What `ValidateRequest` is made with: its fields, where a structure is an item or its own
+ * fields. From 1.7.0 on. */
+export type ValidateGiven = Omit<ValidateFields, 'certificates'> & {
+  certificates?: readonly (Item | Given<types.Certificate>)[] | null | undefined;
+};
+
 /** The request payload of *Validate*. */
 export class ValidateRequest extends Request<ValidateResponse> {
   static override readonly SPECIFICATION = {
@@ -5613,8 +5757,8 @@ export class ValidateRequest extends Request<ValidateResponse> {
       ['validityDate', 'validity_date', 'optional:int64_t'],
     ],
   } as const;
-  constructor(fields: ValidateFields = {}) {
-    super(fields);
+  constructor(fields: ValidateGiven = {}) {
+    super(structured(fields, { certificates: types.certificate }));
   }
 
 
@@ -6036,13 +6180,16 @@ export function createKeyPairOfRequest(
 /** What `decrypt` takes besides what goes before it. */
 export type DecryptOptions = Omit<DecryptFields, 'uniqueIdentifier' | 'data'>;
 
+/** What `decrypt` takes besides what goes before it, where a structure is an item or its own fields. From 1.7.0 on. */
+export type DecryptOptionsGiven = Omit<DecryptGiven, 'uniqueIdentifier' | 'data'>;
+
 /**
  * The request of *Decrypt* that `decrypt` sends, without sending it.
  *
  * Rust: `client.decrypt(id, data)`.
  */
 export function decryptRequest(
-  uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options: DecryptOptions = {},
+  uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options: DecryptOptionsGiven = {},
 ): DecryptRequest {
   return new DecryptRequest({
     ...options,
@@ -6092,13 +6239,16 @@ export function destroyRequest(
 /** What `encrypt` takes besides what goes before it. */
 export type EncryptOptions = Omit<EncryptFields, 'uniqueIdentifier' | 'data'>;
 
+/** What `encrypt` takes besides what goes before it, where a structure is an item or its own fields. From 1.7.0 on. */
+export type EncryptOptionsGiven = Omit<EncryptGiven, 'uniqueIdentifier' | 'data'>;
+
 /**
  * The request of *Encrypt* that `encrypt` sends, without sending it.
  *
  * Rust: `client.encrypt(id, data)`.
  */
 export function encryptRequest(
-  uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options: EncryptOptions = {},
+  uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options: EncryptOptionsGiven = {},
 ): EncryptRequest {
   return new EncryptRequest({
     ...options,
@@ -6110,13 +6260,16 @@ export function encryptRequest(
 /** What `get` takes besides what goes before it. */
 export type GetOptions = Omit<GetFields, 'uniqueIdentifier'>;
 
+/** What `get` takes besides what goes before it, where a structure is an item or its own fields. From 1.7.0 on. */
+export type GetOptionsGiven = Omit<GetGiven, 'uniqueIdentifier'>;
+
 /**
  * The request of *Get* that `get` sends, without sending it.
  *
  * Rust: `client.get(id)`.
  */
 export function getRequest(
-  uniqueIdentifier: Identifier, options: GetOptions = {},
+  uniqueIdentifier: Identifier, options: GetOptionsGiven = {},
 ): GetRequest {
   return new GetRequest({
     ...options,
@@ -6168,13 +6321,16 @@ export function locateRequest(
 /** What `mac` takes besides what goes before it. */
 export type MacOptions = Omit<MacFields, 'uniqueIdentifier' | 'data'>;
 
+/** What `mac` takes besides what goes before it, where a structure is an item or its own fields. From 1.7.0 on. */
+export type MacOptionsGiven = Omit<MacGiven, 'uniqueIdentifier' | 'data'>;
+
 /**
  * The request of *MAC* that `mac` sends, without sending it.
  *
  * Rust: `client.mac(id, data)`.
  */
 export function macRequest(
-  uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options: MacOptions = {},
+  uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options: MacOptionsGiven = {},
 ): MacRequest {
   return new MacRequest({
     ...options,
@@ -6186,13 +6342,16 @@ export function macRequest(
 /** What `macVerify` takes besides what goes before it. */
 export type MacVerifyOptions = Omit<MacVerifyFields, 'uniqueIdentifier' | 'data' | 'macData'>;
 
+/** What `macVerify` takes besides what goes before it, where a structure is an item or its own fields. From 1.7.0 on. */
+export type MacVerifyOptionsGiven = Omit<MacVerifyGiven, 'uniqueIdentifier' | 'data' | 'macData'>;
+
 /**
  * The request of *MAC Verify* that `macVerify` sends, without sending it.
  *
  * Rust: `client.mac_verify(id, data, mac)`.
  */
 export function macVerifyRequest(
-  uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, macData: Uint8Array | null, options: MacVerifyOptions = {},
+  uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, macData: Uint8Array | null, options: MacVerifyOptionsGiven = {},
 ): MacVerifyRequest {
   return new MacVerifyRequest({
     ...options,
@@ -6291,7 +6450,7 @@ export type RevokeOptions = Omit<RevokeFields, 'uniqueIdentifier' | 'revocationR
  * Rust: `client.revoke(id, reason)`.
  */
 export function revokeRequest(
-  uniqueIdentifier: Identifier, revocationReason: Item | null, options: RevokeOptions = {},
+  uniqueIdentifier: Identifier, revocationReason: Item | Given<types.RevocationReason> | null, options: RevokeOptions = {},
 ): RevokeRequest {
   return new RevokeRequest({
     ...options,
@@ -6321,13 +6480,16 @@ export function setAttributeRequest(
 /** What `sign` takes besides what goes before it. */
 export type SignOptions = Omit<SignFields, 'uniqueIdentifier' | 'data'>;
 
+/** What `sign` takes besides what goes before it, where a structure is an item or its own fields. From 1.7.0 on. */
+export type SignOptionsGiven = Omit<SignGiven, 'uniqueIdentifier' | 'data'>;
+
 /**
  * The request of *Sign* that `sign` sends, without sending it.
  *
  * Rust: `client.sign(id, data)`.
  */
 export function signRequest(
-  uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options: SignOptions = {},
+  uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options: SignOptionsGiven = {},
 ): SignRequest {
   return new SignRequest({
     ...options,
@@ -6339,13 +6501,16 @@ export function signRequest(
 /** What `signatureVerify` takes besides what goes before it. */
 export type SignatureVerifyOptions = Omit<SignatureVerifyFields, 'uniqueIdentifier' | 'data' | 'signatureData'>;
 
+/** What `signatureVerify` takes besides what goes before it, where a structure is an item or its own fields. From 1.7.0 on. */
+export type SignatureVerifyOptionsGiven = Omit<SignatureVerifyGiven, 'uniqueIdentifier' | 'data' | 'signatureData'>;
+
 /**
  * The request of *Signature Verify* that `signatureVerify` sends, without sending it.
  *
  * Rust: `client.signature_verify(id, data, signature)`.
  */
 export function signatureVerifyRequest(
-  uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, signatureData: Uint8Array | null, options: SignatureVerifyOptions = {},
+  uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, signatureData: Uint8Array | null, options: SignatureVerifyOptionsGiven = {},
 ): SignatureVerifyRequest {
   return new SignatureVerifyRequest({
     ...options,
@@ -6600,13 +6765,13 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   }
 
   /** *Deactivate*: the options are the fields of `DeactivateRequest`. */
-  deactivate(options?: DeactivateFields & Sent<M>): Answer<M, DeactivateResponse> {
+  deactivate(options?: DeactivateGiven & Sent<M>): Answer<M, DeactivateResponse> {
     const [fields, call] = split(options);
     return this.perform(new DeactivateRequest(fields), call);
   }
 
   /** *Decapsulate*: the options are the fields of `DecapsulateRequest`. */
-  decapsulate(options?: DecapsulateFields & Sent<M>): Answer<M, DecapsulateResponse> {
+  decapsulate(options?: DecapsulateGiven & Sent<M>): Answer<M, DecapsulateResponse> {
     const [fields, call] = split(options);
     return this.perform(new DecapsulateRequest(fields), call);
   }
@@ -6617,14 +6782,14 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.decrypt(id, data)`.
    */
   decrypt(
-    uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options?: DecryptOptions & Sent<M>,
+    uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options?: DecryptOptionsGiven & Sent<M>,
   ): Answer<M, DecryptResponse> {
     const [fields, call] = split(options);
     return this.perform(decryptRequest(uniqueIdentifier, data, fields), call);
   }
 
   /** *Delegated Login*: the options are the fields of `DelegatedLoginRequest`. */
-  delegatedLogin(options?: DelegatedLoginFields & Sent<M>): Answer<M, DelegatedLoginResponse> {
+  delegatedLogin(options?: DelegatedLoginGiven & Sent<M>): Answer<M, DelegatedLoginResponse> {
     const [fields, call] = split(options);
     return this.perform(new DelegatedLoginRequest(fields), call);
   }
@@ -6645,7 +6810,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   }
 
   /** *Derive Key*: the options are the fields of `DeriveKeyRequest`. */
-  deriveKey(options?: DeriveKeyFields & Sent<M>): Answer<M, DeriveKeyResponse> {
+  deriveKey(options?: DeriveKeyGiven & Sent<M>): Answer<M, DeriveKeyResponse> {
     const [fields, call] = split(options);
     return this.perform(new DeriveKeyRequest(fields), call);
   }
@@ -6669,7 +6834,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   }
 
   /** *Encapsulate*: the options are the fields of `EncapsulateRequest`. */
-  encapsulate(options?: EncapsulateFields & Sent<M>): Answer<M, EncapsulateResponse> {
+  encapsulate(options?: EncapsulateGiven & Sent<M>): Answer<M, EncapsulateResponse> {
     const [fields, call] = split(options);
     return this.perform(new EncapsulateRequest(fields), call);
   }
@@ -6680,14 +6845,14 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.encrypt(id, data)`.
    */
   encrypt(
-    uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options?: EncryptOptions & Sent<M>,
+    uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options?: EncryptOptionsGiven & Sent<M>,
   ): Answer<M, EncryptResponse> {
     const [fields, call] = split(options);
     return this.perform(encryptRequest(uniqueIdentifier, data, fields), call);
   }
 
   /** *Export*: the options are the fields of `ExportRequest`. */
-  export(options?: ExportFields & Sent<M>): Answer<M, ExportResponse> {
+  export(options?: ExportGiven & Sent<M>): Answer<M, ExportResponse> {
     const [fields, call] = split(options);
     return this.perform(new ExportRequest(fields), call);
   }
@@ -6698,7 +6863,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.get(id)`.
    */
   get(
-    uniqueIdentifier: Identifier, options?: GetOptions & Sent<M>,
+    uniqueIdentifier: Identifier, options?: GetOptionsGiven & Sent<M>,
   ): Answer<M, GetResponse> {
     const [fields, call] = split(options);
     return this.perform(getRequest(uniqueIdentifier, fields), call);
@@ -6738,7 +6903,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   }
 
   /** *Hash*: the options are the fields of `HashRequest`. */
-  hash(options?: HashFields & Sent<M>): Answer<M, HashResponse> {
+  hash(options?: HashGiven & Sent<M>): Answer<M, HashResponse> {
     const [fields, call] = split(options);
     return this.perform(new HashRequest(fields), call);
   }
@@ -6781,13 +6946,13 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   }
 
   /** *Login*: the options are the fields of `LoginRequest`. */
-  login(options?: LoginFields & Sent<M>): Answer<M, LoginResponse> {
+  login(options?: LoginGiven & Sent<M>): Answer<M, LoginResponse> {
     const [fields, call] = split(options);
     return this.perform(new LoginRequest(fields), call);
   }
 
   /** *Logout*: the options are the fields of `LogoutRequest`. */
-  logout(options?: LogoutFields & Sent<M>): Answer<M, LogoutResponse> {
+  logout(options?: LogoutGiven & Sent<M>): Answer<M, LogoutResponse> {
     const [fields, call] = split(options);
     return this.perform(new LogoutRequest(fields), call);
   }
@@ -6798,7 +6963,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.mac(id, data)`.
    */
   mac(
-    uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options?: MacOptions & Sent<M>,
+    uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options?: MacOptionsGiven & Sent<M>,
   ): Answer<M, MacResponse> {
     const [fields, call] = split(options);
     return this.perform(macRequest(uniqueIdentifier, data, fields), call);
@@ -6810,7 +6975,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.mac_verify(id, data, mac)`.
    */
   macVerify(
-    uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, macData: Uint8Array | null, options?: MacVerifyOptions & Sent<M>,
+    uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, macData: Uint8Array | null, options?: MacVerifyOptionsGiven & Sent<M>,
   ): Answer<M, MacVerifyResponse> {
     const [fields, call] = split(options);
     return this.perform(macVerifyRequest(uniqueIdentifier, data, macData, fields), call);
@@ -6877,13 +7042,13 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   }
 
   /** *Query*: the options are the fields of `QueryRequest`. */
-  query(options?: QueryFields & Sent<M>): Answer<M, QueryResponse> {
+  query(options?: QueryGiven & Sent<M>): Answer<M, QueryResponse> {
     const [fields, call] = split(options);
     return this.perform(new QueryRequest(fields), call);
   }
 
   /** *Query Asynchronous Requests*: the options are the fields of `QueryAsynchronousRequestsRequest`. */
-  queryAsynchronousRequests(options?: QueryAsynchronousRequestsFields & Sent<M>): Answer<M, QueryAsynchronousRequestsResponse> {
+  queryAsynchronousRequests(options?: QueryAsynchronousRequestsGiven & Sent<M>): Answer<M, QueryAsynchronousRequestsResponse> {
     const [fields, call] = split(options);
     return this.perform(new QueryAsynchronousRequestsRequest(fields), call);
   }
@@ -6920,7 +7085,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   }
 
   /** *Re-Provision*: the options are the fields of `ReProvisionRequest`. */
-  reProvision(options?: ReProvisionFields & Sent<M>): Answer<M, ReProvisionResponse> {
+  reProvision(options?: ReProvisionGiven & Sent<M>): Answer<M, ReProvisionResponse> {
     const [fields, call] = split(options);
     return this.perform(new ReProvisionRequest(fields), call);
   }
@@ -6954,7 +7119,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.revoke(id, reason)`.
    */
   revoke(
-    uniqueIdentifier: Identifier, revocationReason: Item | null, options?: RevokeOptions & Sent<M>,
+    uniqueIdentifier: Identifier, revocationReason: Item | Given<types.RevocationReason> | null, options?: RevokeOptions & Sent<M>,
   ): Answer<M, RevokeResponse> {
     const [fields, call] = split(options);
     return this.perform(revokeRequest(uniqueIdentifier, revocationReason, fields), call);
@@ -6985,13 +7150,13 @@ export abstract class Operations<M extends 'client' | 'batch'> {
   }
 
   /** *Set Constraints*: the options are the fields of `SetConstraintsRequest`. */
-  setConstraints(options?: SetConstraintsFields & Sent<M>): Answer<M, SetConstraintsResponse> {
+  setConstraints(options?: SetConstraintsGiven & Sent<M>): Answer<M, SetConstraintsResponse> {
     const [fields, call] = split(options);
     return this.perform(new SetConstraintsRequest(fields), call);
   }
 
   /** *Set Defaults*: the options are the fields of `SetDefaultsRequest`. */
-  setDefaults(options?: SetDefaultsFields & Sent<M>): Answer<M, SetDefaultsResponse> {
+  setDefaults(options?: SetDefaultsGiven & Sent<M>): Answer<M, SetDefaultsResponse> {
     const [fields, call] = split(options);
     return this.perform(new SetDefaultsRequest(fields), call);
   }
@@ -7008,7 +7173,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.sign(id, data)`.
    */
   sign(
-    uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options?: SignOptions & Sent<M>,
+    uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options?: SignOptionsGiven & Sent<M>,
   ): Answer<M, SignResponse> {
     const [fields, call] = split(options);
     return this.perform(signRequest(uniqueIdentifier, data, fields), call);
@@ -7020,14 +7185,14 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.signature_verify(id, data, signature)`.
    */
   signatureVerify(
-    uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, signatureData: Uint8Array | null, options?: SignatureVerifyOptions & Sent<M>,
+    uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, signatureData: Uint8Array | null, options?: SignatureVerifyOptionsGiven & Sent<M>,
   ): Answer<M, SignatureVerifyResponse> {
     const [fields, call] = split(options);
     return this.perform(signatureVerifyRequest(uniqueIdentifier, data, signatureData, fields), call);
   }
 
   /** *Validate*: the options are the fields of `ValidateRequest`. */
-  validate(options?: ValidateFields & Sent<M>): Answer<M, ValidateResponse> {
+  validate(options?: ValidateGiven & Sent<M>): Answer<M, ValidateResponse> {
     const [fields, call] = split(options);
     return this.perform(new ValidateRequest(fields), call);
   }

@@ -34,11 +34,25 @@ public sealed class KeyWrappingData : KmipStructure
     /// </summary>
     public uint WrappingMethod { get; set; }
 
+    /// <summary>Sets <see cref="WrappingMethod"/>, and returns the structure. From 1.7.0 on.</summary>
+    public KeyWrappingData WithWrappingMethod(uint value)
+    {
+        WrappingMethod = value;
+        return this;
+    }
+
     /// <summary>
     /// *Encryption Key Information*: the key that encrypted the key value.
     /// Null if absent.
     /// </summary>
     public KeyInformation? EncryptionKeyInformation { get; set; }
+
+    /// <summary>Sets <see cref="EncryptionKeyInformation"/>, and returns the structure. From 1.7.0 on.</summary>
+    public KeyWrappingData WithEncryptionKeyInformation(KeyInformation? value)
+    {
+        EncryptionKeyInformation = value;
+        return this;
+    }
 
     /// <summary>
     /// *MAC/Signature Key Information*: the key that MACed or signed it.
@@ -46,17 +60,38 @@ public sealed class KeyWrappingData : KmipStructure
     /// </summary>
     public KeyInformation? MacSignatureKeyInformation { get; set; }
 
+    /// <summary>Sets <see cref="MacSignatureKeyInformation"/>, and returns the structure. From 1.7.0 on.</summary>
+    public KeyWrappingData WithMacSignatureKeyInformation(KeyInformation? value)
+    {
+        MacSignatureKeyInformation = value;
+        return this;
+    }
+
     /// <summary>
     /// *MAC/Signature* of the key value.
     /// Null if absent.
     /// </summary>
     public byte[]? MacSignature { get; set; }
 
+    /// <summary>Sets <see cref="MacSignature"/>, and returns the structure. From 1.7.0 on.</summary>
+    public KeyWrappingData WithMacSignature(byte[]? value)
+    {
+        MacSignature = value;
+        return this;
+    }
+
     /// <summary>
     /// *IV/Counter/Nonce*, if the wrapping method needs one.
     /// Null if absent.
     /// </summary>
     public byte[]? IvCounterNonce { get; set; }
+
+    /// <summary>Sets <see cref="IvCounterNonce"/>, and returns the structure. From 1.7.0 on.</summary>
+    public KeyWrappingData WithIvCounterNonce(byte[]? value)
+    {
+        IvCounterNonce = value;
+        return this;
+    }
 
     /// <summary>
     /// *Encoding Option*: how the key value was encoded before wrapping
@@ -65,6 +100,13 @@ public sealed class KeyWrappingData : KmipStructure
     /// 0 if absent.
     /// </summary>
     public uint EncodingOption { get; set; }
+
+    /// <summary>Sets <see cref="EncodingOption"/>, and returns the structure. From 1.7.0 on.</summary>
+    public KeyWrappingData WithEncodingOption(uint value)
+    {
+        EncodingOption = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

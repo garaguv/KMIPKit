@@ -24,6 +24,7 @@ import io.github.kmipkit.spec.EndpointRole;
 import io.github.kmipkit.spec.InteropFunction;
 import io.github.kmipkit.spec.KeyFormatType;
 import io.github.kmipkit.spec.LinkType;
+import io.github.kmipkit.spec.NameType;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Operation;
 import io.github.kmipkit.spec.QueryFunction;
@@ -32,14 +33,21 @@ import io.github.kmipkit.spec.ResultStatus;
 import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.SecretDataType;
 import io.github.kmipkit.spec.SplitKeyMethod;
+import io.github.kmipkit.spec.State;
 import io.github.kmipkit.spec.Tag;
+import io.github.kmipkit.spec.WrappingMethod;
+import io.github.kmipkit.types.Certificate;
 import io.github.kmipkit.types.CredentialDevice;
 import io.github.kmipkit.types.CredentialUsernameAndPassword;
 import io.github.kmipkit.types.CryptographicDomainParameters;
 import io.github.kmipkit.types.KeyBlock;
+import io.github.kmipkit.types.KeyInformation;
+import io.github.kmipkit.types.KeyWrappingSpecification;
 import io.github.kmipkit.types.MessageExtension;
 import io.github.kmipkit.types.Name;
 import io.github.kmipkit.types.Nonce;
+import io.github.kmipkit.types.RevocationReason;
+import io.github.kmipkit.types.SymmetricKey;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -481,6 +489,62 @@ class CommonCasesTest {
 
     private static String hex(Item item) {
         return HexFormat.of().formatHex(item.encode(Encoding.TTLV));
+    }
+
+    @Test
+    void commonStructureWhereAnItemIsAsked() {
+        List<String> sent = new ArrayList<>();
+        Transport transport = request -> {
+            sent.add(HexFormat.of().formatHex(request));
+            return new byte[0];
+        };
+        GetRequest get = new GetRequest().uniqueIdentifier("a-key").keyFormatType(KeyFormatType.RAW)
+            .keyWrappingSpecification(new KeyWrappingSpecification().wrappingMethod(WrappingMethod.ENCRYPT)
+                .encryptionKeyInformation(new KeyInformation().uniqueIdentifier(Id.of("kek"))));
+        // What a program of before wrote goes on compiling: null is that of an item.
+        assertNull(new GetRequest().keyWrappingSpecification(null).keyWrappingSpecification());
+        assertNull(new GetAttributesRequest().attributeReferences(null).attributeReferences());
+        RevocationReason reason = new RevocationReason().code(RevocationReasonCode.SUPERSEDED).message("old");
+        try (Client client = Client.over(transport, KmipVersion.V2_1)) {
+            assertThrows(KmipException.class, () -> client.get(get));
+            assertThrows(KmipException.class, () -> client.revoke("a-key", reason).send());
+            assertThrows(KmipException.class, () -> client.retire("a-key", reason).state(State.ACTIVE).send());
+            Name name = new Name().value("b-key").nameType(NameType.UNINTERPRETED_TEXT_STRING);
+            assertThrows(KmipException.class, () -> client.addAttribute("a-key", name).send());
+            assertThrows(KmipException.class,
+                () -> client.createAesKeyFor(128, KeyPurpose.ENCRYPT).attribute(name).send());
+            Certificate certificate = new Certificate().certificateType(CertificateType.X_509)
+                .certificateValue(new byte[] {1, 2});
+            assertThrows(KmipException.class, () -> client.validate(new ValidateRequest().certificates(certificate)));
+            client.addCredential(new CredentialUsernameAndPassword().username("user").password("pass"));
+            assertThrows(KmipException.class, () -> client.get(get));
+        }
+        List<String[]> expected = rows("structure_where_an_item_is_asked");
+        assertEquals(expected.size(), sent.size());
+        int last = sent.size() - 1;
+        assertTrue(sent.get(last).contains(expected.get(last)[1]), sent.get(last));
+        for (int at = 0; at < last; at++) {
+            assertTrue(sent.get(at).endsWith(expected.get(at)[1]), sent.get(at));
+        }
+    }
+
+    @Test
+    void commonStructureThatIsRegistered() {
+        List<String> sent = new ArrayList<>();
+        Transport transport = request -> {
+            sent.add(HexFormat.of().formatHex(request));
+            return new byte[0];
+        };
+        byte[] bytes = new byte[16];
+        for (int at = 0; at < bytes.length; at++) {
+            bytes[at] = (byte) at;
+        }
+        SymmetricKey key = new SymmetricKey().keyBlock(new KeyBlock().keyFormatType(KeyFormatType.RAW)
+            .keyMaterial(bytes).cryptographicAlgorithm(CryptographicAlgorithm.AES).cryptographicLength(128));
+        try (Client client = Client.over(transport, KmipVersion.V2_1)) {
+            assertThrows(KmipException.class, () -> client.register(key).send());
+        }
+        assertTrue(sent.get(0).endsWith(rows("structure_that_is_registered").get(0)[0]), sent.get(0));
     }
 
     @Test

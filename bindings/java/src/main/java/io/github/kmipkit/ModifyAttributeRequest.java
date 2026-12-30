@@ -102,6 +102,21 @@ public final class ModifyAttributeRequest extends Request<ModifyAttributeRespons
     }
 
     /**
+     * <em>Current Attribute</em>: the value to replace, needed when the
+     * attribute has several.
+     * The item of one attribute.
+     * Null if absent.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public ModifyAttributeRequest currentAttribute(ItemSource value) {
+        return currentAttribute(value == null ? null : value.item());
+    }
+
+    /**
      * <em>New Attribute</em>: the new value.
      * The item of one attribute.
      *
@@ -121,6 +136,19 @@ public final class ModifyAttributeRequest extends Request<ModifyAttributeRespons
     public ModifyAttributeRequest newAttribute(Item value) {
         this.newAttribute = value;
         return this;
+    }
+
+    /**
+     * <em>New Attribute</em>: the new value.
+     * The item of one attribute.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public ModifyAttributeRequest newAttribute(ItemSource value) {
+        return newAttribute(value == null ? null : value.item());
     }
 
     @Override

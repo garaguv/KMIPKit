@@ -1649,6 +1649,31 @@ fn python_type(field: &PayloadField, response: bool) -> Result<(String, &'static
     })
 }
 
+/// The Python type of what a program gives for a field of a request, and its
+/// default: where an item is asked for, a structure is one too. What the program
+/// reads is the item.
+fn given_type(field: &PayloadField) -> Result<(String, &'static str), String> {
+    let (python, default) = python_type(field, false)?;
+    Ok(match takes_items(field) {
+        true => (python.replace("Item", "Item | Structure"), default),
+        false => (python, default),
+    })
+}
+
+/// Whether the value of the field is an item, or several.
+fn takes_items(field: &PayloadField) -> bool {
+    matches!(
+        field.crossing.as_str(),
+        "attribute"
+            | "object"
+            | "structure"
+            | "optional_attribute"
+            | "optional_structure"
+            | "items"
+            | "structures"
+    )
+}
+
 pub(crate) fn is_secret(field: &PayloadField) -> bool {
     matches!(
         field.crossing.as_str(),
@@ -1695,12 +1720,14 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
          from __future__ import annotations\n\n\
          from collections.abc import Sequence\n\
          from dataclasses import dataclass, field\n\
-         from typing import Any, ClassVar, TypeVar\n\n\
+         from typing import TYPE_CHECKING, Any, ClassVar, TypeVar\n\n\
          from . import _ffi, _shortcuts\n\
          from ._core import Bytes, Call, DataSource, Id, Receipt, Request, Response\n\
          from .attributes import Attributes\n\
          from .constants import CryptographicAlgorithm, ObjectType, Operation\n\
          from .item import Item\n\n\
+         if TYPE_CHECKING:\n    \
+             from ._convert import Structure\n\n\
          _R = TypeVar(\"_R\", bound=Response)\n\n"
     );
     let mut names = Vec::new();
@@ -1931,7 +1958,7 @@ fn operation_method_code(
     // A field the Rust call takes is required, as in Rust; it may still be
     // None where the request's field may (the field is then left out).
     let declared = |field: &PayloadField, required: bool| -> Result<String, String> {
-        let (python, default) = python_type(field, false)?;
+        let (python, default) = given_type(field)?;
         let python = shortcut_or_none
             .accepts
             .iter()
@@ -2133,6 +2160,18 @@ fn payload_class(
             (false, false) => format!(" = {default}"),
         };
         let _ = writeln!(out, "    {}: {python}{value}", field.name);
+    }
+    // To a type checker, what is given may be more than what is read: `Request` makes
+    // the item of a structure.
+    if !response && payload.fields.iter().any(takes_items) {
+        out.push_str(
+            "\n    if TYPE_CHECKING:\n\n        def __init__(\n            self,\n            *,\n",
+        );
+        for field in &payload.fields {
+            let (python, default) = given_type(field)?;
+            let _ = writeln!(out, "            {}: {python} = {default},", field.name);
+        }
+        out.push_str("        ) -> None: ...\n");
     }
     Ok(())
 }
@@ -2823,10 +2862,13 @@ fn scan(source: &str, exported: &BTreeSet<String>) -> Package {
             if class.is_none() {
                 scope = definition;
             }
-        } else if indent == 4
+        } else if (indent == 4 || indent == 8 && scope.is_none())
             && let Some(class) = &class
         {
-            scope = definition.map(|method| format!("{class}.{method}"));
+            // At 8 and out of a method: in an `if` of the class (`if TYPE_CHECKING:`).
+            if indent == 4 {
+                scope = definition.map(|method| format!("{class}.{method}"));
+            }
             if scope.is_none()
                 && let Some((name, _)) = text.split_once(':')
                 && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')

@@ -14,7 +14,7 @@ import java.lang.foreign.MemorySegment;
  * field can be changed after. They need no client and send nothing.
  *
  * <pre>{@code
- * client.encrypt(id, data).parameters(Parameters.aesGcm(true).item()).send();
+ * client.encrypt(id, data).parameters(Parameters.aesGcm(true)).send();
  * }</pre>
  */
 public final class Parameters {

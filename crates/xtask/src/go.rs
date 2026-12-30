@@ -1028,6 +1028,37 @@ fn operations_file(operations: &[Operation], spec: &Spec, names: &Names) -> Resu
     Ok(out)
 }
 
+/// A method for each field of the structure `name`, to give them in a chain. A
+/// field that is an item takes a structure too.
+fn setters(out: &mut String, name: &str, fields: &[GoField<'_>]) {
+    // No shortcut of Go takes the structure of an object, to read its type from it.
+    let typed = fields
+        .iter()
+        .any(|field| field.go_name == "ObjectType" && field.crossing.go == "ObjectType");
+    for field in fields {
+        let go = &field.go_name;
+        let (takes, value) = match field.crossing.go.as_str() {
+            "*Item" => ("value ItemSource".into(), "itemOf(value)"),
+            "[]*Item" => ("values ...ItemSource".into(), "itemsOf(values)"),
+            other => (format!("value {other}"), "value"),
+        };
+        let (also, reads) = if typed && go == "Object" {
+            (
+                "\n// If ObjectType is 0, it is read from the object; it stays if another is given after.",
+                "\tif r.ObjectType == 0 {\n\t\tr.ObjectType = objectTypeOf(r.Object)\n\t}\n",
+            )
+        } else {
+            ("", "")
+        };
+        let _ = writeln!(
+            out,
+            "// With{go} gives {go}, and returns the structure. From 1.7.0 on.{also}\n\
+             func (r *{name}) With{go}({takes}) *{name} {{\n\
+             \tr.{go} = {value}\n{reads}\treturn r\n}}\n"
+        );
+    }
+}
+
 fn go_structure(
     out: &mut String,
     operation: &Operation,
@@ -1061,6 +1092,9 @@ fn go_structure(
          func (*{name}) Op() Operation {{ return {constant} }}\n\n\
          func (*{name}) {kind}Of() Operation {{\n\treturn {constant}\n}}\n"
     );
+    if !response {
+        setters(out, name, fields);
+    }
     getters(out, name, fields);
     let (title, status) = if response {
         ("Response", "StatusInvalidArgument")

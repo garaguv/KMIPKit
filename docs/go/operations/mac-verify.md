@@ -24,9 +24,9 @@ an error.
 ```go
 func isAuthentic(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, data, code []byte) (bool, error) {
 	verified, err := client.MACVerify(ctx, kmipkit.NewMACVerifyRequest(key, data, code,
-		kmipkit.WithParameters(kmipkit.CryptographicParameters{
+		kmipkit.CryptographicParameters{
 			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmHMACSHA256,
-		}.Item())))
+		}))
 	if err != nil {
 		return false, err
 	}
@@ -51,9 +51,9 @@ func openToken(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, toke
 	data, code := token[:len(token)-codeLength], token[len(token)-codeLength:]
 	// The algorithm is fixed here: never take it from the token.
 	verified, err := client.MACVerify(ctx, kmipkit.NewMACVerifyRequest(key, data, code,
-		kmipkit.WithParameters(kmipkit.CryptographicParameters{
+		kmipkit.CryptographicParameters{
 			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmHMACSHA256,
-		}.Item())))
+		}))
 	if err != nil {
 		return nil, fmt.Errorf("token not accepted: %w", err)
 	}

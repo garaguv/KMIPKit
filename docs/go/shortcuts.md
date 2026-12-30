@@ -65,13 +65,13 @@ no single request to build; a `New…Request` constructor everywhere else.
 func encryptOnce(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, data []byte) ([]byte, error) {
 	ivLength, tagLength, randomIV := int32(96), int32(16), true // in bits and in bytes: GCM needs both; and the server makes the IV
 	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, data,
-		kmipkit.WithParameters(kmipkit.CryptographicParameters{
+		kmipkit.CryptographicParameters{
 			BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 			IVLength:              &ivLength,
 			TagLength:              &tagLength,
 			RandomIV:               &randomIV,
-		}.Item()),
+		},
 		kmipkit.WithAdditionalData([]byte("customer 42"))))
 	if err != nil {
 		return nil, err
@@ -207,7 +207,7 @@ The *Object Type* of `NewImportRequest` is read from the object, that of
 | `.attribute(tag)` | `kmipkit.WithAttributeReference(attribute)`: a `Tag` or an *Attribute Reference* item | get attributes |
 | `.compromised_at(seconds)` | `kmipkit.WithCompromisedAt(seconds)` | revoke |
 | `.replacing(current)` | `kmipkit.WithReplacing(current)`; a nil one is refused when sending (from 1.6.0 on), as that of `WithWrapping` | modify attribute |
-| `.parameters(parameters)` | `kmipkit.WithParameters(item)` | the six cryptographic starts |
+| `.parameters(parameters)` | `kmipkit.CryptographicParameters{...}`, or `kmipkit.WithParameters(item)` | the six cryptographic starts |
 | `.iv(bytes)` | `kmipkit.WithIV(iv)` | encrypt, decrypt |
 | `.additional_data(bytes)` | `kmipkit.WithAdditionalData(data)` | encrypt, decrypt |
 | `.tag(bytes)` | `kmipkit.WithTag(tag)` | decrypt |

@@ -31,11 +31,25 @@ public sealed class KeyInformation : KmipStructure
     /// </summary>
     public Id UniqueIdentifier { get; set; } = null!;
 
+    /// <summary>Sets <see cref="UniqueIdentifier"/>, and returns the structure. From 1.7.0 on.</summary>
+    public KeyInformation WithUniqueIdentifier(Id value)
+    {
+        UniqueIdentifier = value;
+        return this;
+    }
+
     /// <summary>
     /// *Cryptographic Parameters*.
     /// Null if absent.
     /// </summary>
     public CryptographicParameters? CryptographicParameters { get; set; }
+
+    /// <summary>Sets <see cref="CryptographicParameters"/>, and returns the structure. From 1.7.0 on.</summary>
+    public KeyInformation WithCryptographicParameters(CryptographicParameters? value)
+    {
+        CryptographicParameters = value;
+        return this;
+    }
 
     /// <summary>
     /// The tag of its item: <c>EncryptionKeyInformation</c> if absent, or <c>MacSignatureKeyInformation</c>.
@@ -44,6 +58,13 @@ public sealed class KeyInformation : KmipStructure
     /// 0 if absent.
     /// </summary>
     public uint Tag { get; set; }
+
+    /// <summary>Sets <see cref="Tag"/>, and returns the structure. From 1.7.0 on.</summary>
+    public KeyInformation WithTag(uint value)
+    {
+        Tag = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

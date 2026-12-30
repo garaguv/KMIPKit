@@ -25,6 +25,7 @@ void every_structure_is_written_as_rust_does_and_read_back() {
                 T made = build<T>(name);
                 const Item item = made.to_item();
                 KMIP_CHECK(item.encode(Encoding::Ttlv) == sample.ttlv);
+                KMIP_CHECK(by_methods(made).to_item() == item);
                 T read = T::from_item(item);
                 each_field(read, [&](std::string_view field, auto& value) {
                     std::remove_cvref_t<decltype(value)> expected{};

@@ -83,6 +83,8 @@ class TypesTest {
         return Arrays.stream(type.getDeclaredMethods())
             .filter(m -> m.getParameterCount() == 1 && m.getName().replace("_", "").equalsIgnoreCase(name)
                 && m.getParameterTypes()[0] != String.class | m.getReturnType() == type && !hasId(type, m))
+            // Nor the one that takes a structure too: CommonCasesTest has it.
+            .filter(m -> m.getParameterTypes()[0] != ItemSource.class)
             .toList();
     }
 

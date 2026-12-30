@@ -35,10 +35,9 @@ func printPlaintext(decrypted *kmipkit.DecryptResponse) {
 How a key is used is said in its *Cryptographic Parameters*:
 `kmipkit.CryptographicParameters` has a field for each of the structure's,
 every one optional (an enumeration left at 0, a number or a Boolean left
-nil, bytes left nil are not sent), and its `Item` is the `*Item` the
-requests take, written in the order of the specification.
-`kmipkit.WithParameters(item)` gives it to any of the six cryptographic
-requests; kept in a variable, the same option serves *Encrypt* and
+nil, bytes left nil are not sent). From 1.7.0 on it is itself an option of
+any of the six cryptographic requests; before, `kmipkit.WithParameters` gives
+them its `Item`. Kept in a variable, the same one serves *Encrypt* and
 *Decrypt*.
 
 ```go
@@ -48,13 +47,13 @@ var (
 	randomIV        = true // the server makes the IV
 )
 
-var gcm = kmipkit.WithParameters(kmipkit.CryptographicParameters{
+var gcm = kmipkit.CryptographicParameters{
 	BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 	CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 	IVLength:              &ivLength,
 	TagLength:              &tagLength,
 	RandomIV:               &randomIV,
-}.Item())
+}
 
 func roundTrip(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, plaintext, associated []byte) error {
 	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, plaintext, gcm,
@@ -106,7 +105,7 @@ func signPSS(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, data [
 	if err != nil {
 		return nil, err
 	}
-	signed, err := client.Sign(ctx, kmipkit.NewSignRequest(key, data, kmipkit.WithParameters(pss.Item())))
+	signed, err := client.Sign(ctx, kmipkit.NewSignRequest(key, data, pss))
 	if err != nil {
 		return nil, err
 	}
@@ -154,14 +153,14 @@ func signPSS(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, data [
 ```go
 var saltLength = int32(32) // that of the digest
 
-var pss = kmipkit.WithParameters(kmipkit.CryptographicParameters{
+var pss = kmipkit.CryptographicParameters{
 	PaddingMethod:                 kmipkit.PaddingMethodPSS,
 	HashingAlgorithm:              kmipkit.HashingAlgorithmSHA256,
 	SaltLength:                    &saltLength,
 	MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
 	MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
 	CryptographicAlgorithm:        kmipkit.CryptographicAlgorithmRSA,
-}.Item())
+}
 
 func signAndVerify(ctx context.Context, client *kmipkit.Client, private, public kmipkit.ID, document []byte) (bool, error) {
 	signed, err := client.Sign(ctx, kmipkit.NewSignRequest(private, document, pss))

@@ -94,6 +94,20 @@ public final class DeactivateRequest extends Request<DeactivateResponse> {
     }
 
     /**
+     * <em>Deactivation Reason</em>.
+     * An item with tag {@code DeactivationReason}.
+     * Null if absent.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public DeactivateRequest deactivationReason(ItemSource value) {
+        return deactivationReason(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Deactivation Date</em>: when the deactivation happened, in seconds
      * since the Unix epoch.
      * Null if absent.

@@ -30,4 +30,14 @@ public final class ModifyAttributeCall<T> extends Shortcut<ModifyAttributeReques
         request().currentAttribute(Objects.requireNonNull(current, "current"));
         return this;
     }
+
+    /**
+     * {@link #replacing(Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param current the item, or the structure
+     * @return the shortcut, to refine and {@code send()}
+     */
+    public ModifyAttributeCall<T> replacing(ItemSource current) {
+        return replacing(Starts.item(current));
+    }
 }

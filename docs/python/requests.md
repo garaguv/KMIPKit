@@ -397,6 +397,15 @@ KeyWrappingSpecification
 kek-1
 ```
 
+From 1.7.0 on a structure can be given where an item is asked for, in a request, a
+method or a list of attributes, with no `to_item()`:
+`client.revoke(key, RevocationReason(RevocationReasonCode.SUPERSEDED))`,
+`client.register(SymmetricKey(block))`. What is read from the request is the `Item`.
+
+What to look at in a program of before: a class of the program that writes again a method
+of `Client` that takes an item, such as `add_credential`, runs as before, but `mypy` asks
+it to take what that takes now, `Item | Structure` (both of `kmipkit`).
+
 The rest, by where they go (*Protocol Version* is a `Version`, above):
 
 | Where | Classes |

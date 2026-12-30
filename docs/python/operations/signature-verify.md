@@ -31,7 +31,7 @@ rsa = CryptographicParameters(
     digital_signature_algorithm=DigitalSignatureAlgorithm.SHA_256_WITH_RSA_ENCRYPTION
 )
 verified = client.signature_verify(
-    public_key, b"order 1234", signature, cryptographic_parameters=rsa.to_item()
+    public_key, b"order 1234", signature, cryptographic_parameters=rsa
 )
 if verified.validity_indicator == ValidityIndicator.VALID:
     print("the signature is good")
@@ -73,7 +73,7 @@ def may_install(path: Path, signature: bytes) -> bool:
             None,
             signature,
             digested_data=hashlib.sha256(path.read_bytes()).digest(),
-            cryptographic_parameters=pss.to_item(),
+            cryptographic_parameters=pss,
         )
     except KmipError as error:
         print("not checked, try again later:", error.message)

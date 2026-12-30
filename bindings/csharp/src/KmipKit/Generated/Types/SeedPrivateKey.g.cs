@@ -30,11 +30,25 @@ public sealed class SeedPrivateKey : KmipStructure
     /// </summary>
     public byte[]? Seed { get; set; }
 
+    /// <summary>Sets <see cref="Seed"/>, and returns the structure. From 1.7.0 on.</summary>
+    public SeedPrivateKey WithSeed(byte[]? value)
+    {
+        Seed = value;
+        return this;
+    }
+
     /// <summary>
     /// *Key*.
     /// Null if absent.
     /// </summary>
     public byte[]? Key { get; set; }
+
+    /// <summary>Sets <see cref="Key"/>, and returns the structure. From 1.7.0 on.</summary>
+    public SeedPrivateKey WithKey(byte[]? value)
+    {
+        Key = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

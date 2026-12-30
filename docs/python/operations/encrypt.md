@@ -30,7 +30,7 @@ things to keep.
 from kmipkit import parameters
 
 gcm = parameters.aes_gcm(random_iv=True)  # the server makes a new IV for each call
-encrypted = client.encrypt(key, b"order 1234", cryptographic_parameters=gcm.to_item())
+encrypted = client.encrypt(key, b"order 1234", cryptographic_parameters=gcm)
 
 # All three are needed to decrypt. None of them is a secret.
 print("ciphertext:", (encrypted.data or b"").hex())
@@ -70,7 +70,7 @@ def encrypt_file(source: Path, target: Path) -> tuple[bytes, bytes]:
             answer = client.encrypt(
                 key,
                 part,
-                cryptographic_parameters=gcm.to_item() if first else None,
+                cryptographic_parameters=gcm if first else None,
                 init_indicator=True if first else None,
                 final_indicator=None if following else True,
                 correlation_value=correlation_value,

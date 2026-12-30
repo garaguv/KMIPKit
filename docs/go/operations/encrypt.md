@@ -34,7 +34,7 @@ type sealed struct {
 
 func encrypt(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, data []byte) (*sealed, error) {
 	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, data,
-		kmipkit.WithParameters(kmipkit.AESGCMParameters(true).Item())))
+		kmipkit.AESGCMParameters(true)))
 	if err != nil {
 		return nil, err
 	}

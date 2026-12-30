@@ -94,6 +94,19 @@ public final class AddAttributeRequest extends Request<AddAttributeResponse> {
         return this;
     }
 
+    /**
+     * <em>New Attribute</em>: the attribute to add.
+     * The item of one attribute.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public AddAttributeRequest newAttribute(ItemSource value) {
+        return newAttribute(value == null ? null : value.item());
+    }
+
     @Override
     public int operation() {
         return Operation.ADD_ATTRIBUTE;

@@ -66,6 +66,19 @@ public final class HashRequest extends Request<HashResponse> {
     }
 
     /**
+     * <em>Cryptographic Parameters</em>: the hashing algorithm.
+     * An item with tag {@code CryptographicParameters}.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public HashRequest cryptographicParameters(ItemSource value) {
+        return cryptographicParameters(value == null ? null : value.item());
+    }
+
+    /**
      * <em>Data</em> to hash.
      * Null if absent.
      *

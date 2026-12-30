@@ -14,15 +14,18 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from ctypes import byref, c_int32, c_void_p
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from . import _library
+from . import _convert, _library
 from ._core import Bytes, DataSource, Id
 from ._values import flag, number
 from .attributes import Attributes
 from .constants import Tag
 from .errors import check
 from .item import Item
+
+if TYPE_CHECKING:
+    from ._convert import Structure
 
 
 def _lib() -> Any:
@@ -165,10 +168,11 @@ def usage_of(usage: tuple[int, int] | None, key: int) -> int | None:
     return usage[key]
 
 
-def object_type(given: int, object: Item | None) -> int:
+def object_type(given: int, object: Item | Structure | None) -> int:
     """The *Object Type* of *Register*: `given`, or if it is 0 that of the
     managed object `object` (a *Symmetric Key* is of type *Symmetric Key*),
     as Rust's `client.register(object)` reads it."""
+    object = _convert.as_items(object)
     if given or not isinstance(object, Item):
         return given
     found = object.object_type()

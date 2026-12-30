@@ -23,8 +23,8 @@ rest are its fields by name ([shortcuts](shortcuts.md#refinements)
 maps each refinement of Rust to its keyword).
 
 How to compute is a *Cryptographic Parameters* structure:
-`CryptographicParameters(...)` with the fields as keyword arguments, and
-`to_item()` gives the `Item` a request takes
+`CryptographicParameters(...)` with the fields as keyword arguments. A request takes
+it as it is from 1.7.0 on, and before, the `Item` that `to_item()` gives
 ([structures from named fields](requests.md#structures-from-named-fields)).
 `Item.structure` builds the same, field by field. Saying it in every
 request, rather than relying on the key's defaults, gives the same result
@@ -96,7 +96,7 @@ from kmipkit.constants import HashingAlgorithm
 
 # RSA-PSS with SHA-256: its mask too, and a salt as long as the hash.
 pss = parameters.rsa_pss(HashingAlgorithm.SHA_256, salt_length=32)
-signed = client.sign(private_key, b"pay 100 to Ana", cryptographic_parameters=pss.to_item())
+signed = client.sign(private_key, b"pay 100 to Ana", cryptographic_parameters=pss)
 ```
 
 | | |
@@ -181,12 +181,12 @@ algorithms of KMIP 3.0 are values of the same enumerations.
 from kmipkit import CryptographicParameters
 from kmipkit.constants import CryptographicAlgorithm, HashingAlgorithm, ValidityIndicator
 
-hmac = CryptographicParameters(cryptographic_algorithm=CryptographicAlgorithm.HMAC_SHA256).to_item()
+hmac = CryptographicParameters(cryptographic_algorithm=CryptographicAlgorithm.HMAC_SHA256)
 mac = client.mac(key, data, cryptographic_parameters=hmac).mac_data
 checked = client.mac_verify(key, data, mac, cryptographic_parameters=hmac)
 assert checked.validity_indicator == ValidityIndicator.VALID
 
-sha256 = CryptographicParameters(hashing_algorithm=HashingAlgorithm.SHA_256).to_item()
+sha256 = CryptographicParameters(hashing_algorithm=HashingAlgorithm.SHA_256)
 digest = client.hash(cryptographic_parameters=sha256, data=data).data
 
 random_bytes = client.rng_retrieve(data_length=32).data

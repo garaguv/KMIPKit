@@ -28,7 +28,7 @@ from kmipkit.constants import KemAlgorithm
 
 kem = CryptographicParameters(kem_algorithm=KemAlgorithm.MLKEM)
 recovered = client.decapsulate(
-    unique_identifier=private_key, data=data, cryptographic_parameters=kem.to_item()
+    unique_identifier=private_key, data=data, cryptographic_parameters=kem
 )
 print("the shared secret is", recovered.unique_identifier)
 ```
@@ -61,7 +61,7 @@ def session_key(message: bytes, session: str) -> str:
     secret = client.decapsulate(
         unique_identifier=private_key,
         data=message,
-        cryptographic_parameters=kem.to_item(),
+        cryptographic_parameters=kem,
         attributes=Attributes().add_usage(CryptographicUsageMask.DERIVE_KEY),
     ).unique_identifier
     client.activate(secret)

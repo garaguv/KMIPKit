@@ -173,6 +173,20 @@ public final class ExportRequest extends Request<ExportResponse> {
         return this;
     }
 
+    /**
+     * <em>Key Wrapping Specification</em>: wrap the key before returning it.
+     * An item with tag {@code KeyWrappingSpecification}.
+     * Null if absent.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public ExportRequest keyWrappingSpecification(ItemSource value) {
+        return keyWrappingSpecification(value == null ? null : value.item());
+    }
+
     @Override
     public int operation() {
         return Operation.EXPORT;

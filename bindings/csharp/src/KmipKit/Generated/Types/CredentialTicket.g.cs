@@ -29,6 +29,13 @@ public sealed class CredentialTicket : KmipStructure
     /// </summary>
     public Ticket Ticket { get; set; } = null!;
 
+    /// <summary>Sets <see cref="Ticket"/>, and returns the structure. From 1.7.0 on.</summary>
+    public CredentialTicket WithTicket(Ticket value)
+    {
+        Ticket = value;
+        return this;
+    }
+
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field
     /// or has one this class has no place for: the message names it.</exception>

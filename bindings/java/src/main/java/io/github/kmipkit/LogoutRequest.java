@@ -53,6 +53,19 @@ public final class LogoutRequest extends Request<LogoutResponse> {
         return this;
     }
 
+    /**
+     * <em>Ticket</em> to invalidate.
+     * An item with tag {@code Ticket}.
+     *
+     * The same, from an item, or a structure. From 1.7.0 on.
+     *
+     * @param value an item, or a structure
+     * @return this request
+     */
+    public LogoutRequest ticket(ItemSource value) {
+        return ticket(value == null ? null : value.item());
+    }
+
     @Override
     public int operation() {
         return Operation.LOGOUT;

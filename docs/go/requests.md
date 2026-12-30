@@ -505,6 +505,23 @@ func digestOf(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) (*kmip
 }
 ```
 
+From 1.7.0 on each field of a request and of a structure has a method, `With` and its
+name, that gives it and returns the pointer, for several in a chain. Where the field is an
+item, the method takes an `ItemSource`: an `*Item`, or a structure. One that cannot be
+written fails when the request is sent, and the error says why. `WithObject` reads the
+*Object Type* from the object, if the request has none. The item is a copy, made when the
+structure is given: if it has a secret, such as a key, `Wipe` of the request erases that
+copy, and the bytes of the structure are the program's to erase:
+
+```go
+func supersede(ctx context.Context, client *kmipkit.Client, id string) error {
+	_, err := client.Revoke(ctx, new(kmipkit.RevokeRequest).
+		WithUniqueIdentifier(kmipkit.TextID(id)).
+		WithRevocationReason(kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded}))
+	return err
+}
+```
+
 [Taking a key out wrapped](keys.md#taking-a-key-out-get-wrapped-or-in-the-clear)
 has one inside another.
 

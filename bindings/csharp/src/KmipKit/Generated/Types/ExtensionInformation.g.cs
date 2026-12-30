@@ -34,11 +34,25 @@ public sealed class ExtensionInformation : KmipStructure
     /// </summary>
     public string ExtensionName { get; set; } = null!;
 
+    /// <summary>Sets <see cref="ExtensionName"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ExtensionInformation WithExtensionName(string value)
+    {
+        ExtensionName = value;
+        return this;
+    }
+
     /// <summary>
     /// *Extension Tag*: the tag of the item.
     /// Null if absent.
     /// </summary>
     public int? ExtensionTag { get; set; }
+
+    /// <summary>Sets <see cref="ExtensionTag"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ExtensionInformation WithExtensionTag(int? value)
+    {
+        ExtensionTag = value;
+        return this;
+    }
 
     /// <summary>
     /// *Extension Type*: the item type of the item.
@@ -47,6 +61,13 @@ public sealed class ExtensionInformation : KmipStructure
     /// </summary>
     public uint ExtensionType { get; set; }
 
+    /// <summary>Sets <see cref="ExtensionType"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ExtensionInformation WithExtensionType(uint value)
+    {
+        ExtensionType = value;
+        return this;
+    }
+
     /// <summary>
     /// *Extension Enumeration*: the value of the item, if it is a value
     /// added to an enumeration.
@@ -54,11 +75,25 @@ public sealed class ExtensionInformation : KmipStructure
     /// </summary>
     public int? ExtensionEnumeration { get; set; }
 
+    /// <summary>Sets <see cref="ExtensionEnumeration"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ExtensionInformation WithExtensionEnumeration(int? value)
+    {
+        ExtensionEnumeration = value;
+        return this;
+    }
+
     /// <summary>
     /// *Extension Attribute*: whether the item is an attribute.
     /// Null if absent.
     /// </summary>
     public bool? ExtensionAttribute { get; set; }
+
+    /// <summary>Sets <see cref="ExtensionAttribute"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ExtensionInformation WithExtensionAttribute(bool? value)
+    {
+        ExtensionAttribute = value;
+        return this;
+    }
 
     /// <summary>
     /// *Extension Parent Structure Tag*: the tag of the structure the item
@@ -67,11 +102,25 @@ public sealed class ExtensionInformation : KmipStructure
     /// </summary>
     public int? ExtensionParentStructureTag { get; set; }
 
+    /// <summary>Sets <see cref="ExtensionParentStructureTag"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ExtensionInformation WithExtensionParentStructureTag(int? value)
+    {
+        ExtensionParentStructureTag = value;
+        return this;
+    }
+
     /// <summary>
     /// *Extension Description*.
     /// Null if absent.
     /// </summary>
     public string? ExtensionDescription { get; set; }
+
+    /// <summary>Sets <see cref="ExtensionDescription"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ExtensionInformation WithExtensionDescription(string? value)
+    {
+        ExtensionDescription = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

@@ -30,17 +30,38 @@ public sealed class Constraint : KmipStructure
     /// </summary>
     public ObjectTypes? ObjectTypes { get; set; }
 
+    /// <summary>Sets <see cref="ObjectTypes"/>, and returns the structure. From 1.7.0 on.</summary>
+    public Constraint WithObjectTypes(ObjectTypes? value)
+    {
+        ObjectTypes = value;
+        return this;
+    }
+
     /// <summary>
     /// *Object Groups* whose members the constraint applies to.
     /// Null if absent.
     /// </summary>
     public ObjectGroups? ObjectGroups { get; set; }
 
+    /// <summary>Sets <see cref="ObjectGroups"/>, and returns the structure. From 1.7.0 on.</summary>
+    public Constraint WithObjectGroups(ObjectGroups? value)
+    {
+        ObjectGroups = value;
+        return this;
+    }
+
     /// <summary>
     /// *Attributes*: the values required.
     /// Null if absent.
     /// </summary>
     public Attributes? Attributes { get; set; }
+
+    /// <summary>Sets <see cref="Attributes"/>, and returns the structure. From 1.7.0 on.</summary>
+    public Constraint WithAttributes(Attributes? value)
+    {
+        Attributes = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

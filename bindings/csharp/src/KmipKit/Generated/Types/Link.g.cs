@@ -33,11 +33,25 @@ public sealed class Link : KmipStructure
     /// </summary>
     public uint LinkType { get; set; }
 
+    /// <summary>Sets <see cref="LinkType"/>, and returns the structure. From 1.7.0 on.</summary>
+    public Link WithLinkType(uint value)
+    {
+        LinkType = value;
+        return this;
+    }
+
     /// <summary>
     /// *Linked Object Identifier*.
     /// Required.
     /// </summary>
     public Id LinkedObject { get; set; } = null!;
+
+    /// <summary>Sets <see cref="LinkedObject"/>, and returns the structure. From 1.7.0 on.</summary>
+    public Link WithLinkedObject(Id value)
+    {
+        LinkedObject = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

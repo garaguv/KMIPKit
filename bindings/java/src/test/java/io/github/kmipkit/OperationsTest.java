@@ -329,7 +329,7 @@ class OperationsTest {
             case "OperationData" -> OperationData.of(new byte[3 + place]);
             case "VendorAttributeName" -> new VendorAttributeName("x.vendor", "tier");
             case "KeyPurpose" -> KeyPurpose.SIGN;
-            case "Item" -> Item.integer(io.github.kmipkit.spec.Tag.CRYPTOGRAPHIC_LENGTH, place);
+            case "Item", "ItemSource" -> Item.integer(io.github.kmipkit.spec.Tag.CRYPTOGRAPHIC_LENGTH, place);
             default -> throw new AssertionError("no argument of the type " + type);
         };
     }
@@ -347,7 +347,7 @@ class OperationsTest {
                 }
                 Class<?>[] types = method.getParameterTypes();
                 Object[] arguments = java.util.stream.IntStream.range(0, types.length)
-                    .mapToObj(at -> types[at] == Item.class && List.of("register", "import_", "put").contains(method.getName())
+                    .mapToObj(at -> ItemSource.class.isAssignableFrom(types[at]) && List.of("register", "import_", "put").contains(method.getName())
                         ? key : argument(types[at], at)).toArray();
                 arguments = ShortcutsTest.KINDS.getOrDefault(method.getName(), arguments);
                 Shortcut<?, ?, ?> made = (Shortcut<?, ?, ?>) method.invoke(pool, arguments);

@@ -38,11 +38,25 @@ public sealed class ServerInformation : KmipStructure
     /// </summary>
     public string? ServerName { get; set; }
 
+    /// <summary>Sets <see cref="ServerName"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ServerInformation WithServerName(string? value)
+    {
+        ServerName = value;
+        return this;
+    }
+
     /// <summary>
     /// *Server Serial Number*.
     /// Null if absent.
     /// </summary>
     public string? ServerSerialNumber { get; set; }
+
+    /// <summary>Sets <see cref="ServerSerialNumber"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ServerInformation WithServerSerialNumber(string? value)
+    {
+        ServerSerialNumber = value;
+        return this;
+    }
 
     /// <summary>
     /// *Server Version*.
@@ -50,11 +64,25 @@ public sealed class ServerInformation : KmipStructure
     /// </summary>
     public string? ServerVersion { get; set; }
 
+    /// <summary>Sets <see cref="ServerVersion"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ServerInformation WithServerVersion(string? value)
+    {
+        ServerVersion = value;
+        return this;
+    }
+
     /// <summary>
     /// *Server Load*.
     /// Null if absent.
     /// </summary>
     public string? ServerLoad { get; set; }
+
+    /// <summary>Sets <see cref="ServerLoad"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ServerInformation WithServerLoad(string? value)
+    {
+        ServerLoad = value;
+        return this;
+    }
 
     /// <summary>
     /// *Product Name*.
@@ -62,11 +90,25 @@ public sealed class ServerInformation : KmipStructure
     /// </summary>
     public string? ProductName { get; set; }
 
+    /// <summary>Sets <see cref="ProductName"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ServerInformation WithProductName(string? value)
+    {
+        ProductName = value;
+        return this;
+    }
+
     /// <summary>
     /// *Build Level*.
     /// Null if absent.
     /// </summary>
     public string? BuildLevel { get; set; }
+
+    /// <summary>Sets <see cref="BuildLevel"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ServerInformation WithBuildLevel(string? value)
+    {
+        BuildLevel = value;
+        return this;
+    }
 
     /// <summary>
     /// *Build Date*.
@@ -74,11 +116,25 @@ public sealed class ServerInformation : KmipStructure
     /// </summary>
     public string? BuildDate { get; set; }
 
+    /// <summary>Sets <see cref="BuildDate"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ServerInformation WithBuildDate(string? value)
+    {
+        BuildDate = value;
+        return this;
+    }
+
     /// <summary>
     /// *Cluster Info*.
     /// Null if absent.
     /// </summary>
     public string? ClusterInfo { get; set; }
+
+    /// <summary>Sets <see cref="ClusterInfo"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ServerInformation WithClusterInfo(string? value)
+    {
+        ClusterInfo = value;
+        return this;
+    }
 
     /// <summary>
     /// *Alternate Failover Endpoints*.
@@ -86,11 +142,25 @@ public sealed class ServerInformation : KmipStructure
     /// </summary>
     public IReadOnlyList<string> AlternateFailoverEndpoints { get; set; } = [];
 
+    /// <summary>Sets <see cref="AlternateFailoverEndpoints"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ServerInformation WithAlternateFailoverEndpoints(IReadOnlyList<string> value)
+    {
+        AlternateFailoverEndpoints = value;
+        return this;
+    }
+
     /// <summary>
     /// Any other items, which each vendor defines.
     /// Empty if there are none.
     /// </summary>
     public IReadOnlyList<Item> VendorSpecific { get; set; } = [];
+
+    /// <summary>Sets <see cref="VendorSpecific"/>, and returns the structure. From 1.7.0 on.</summary>
+    public ServerInformation WithVendorSpecific(IReadOnlyList<Item> value)
+    {
+        VendorSpecific = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

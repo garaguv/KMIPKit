@@ -60,6 +60,7 @@ from .operations import AsyncOperations, DestroyResponse
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
+    from ._convert import Structure
     from .batch import Batch, BatchResults
     from .client import DetectedProfile, Event, Options, RequestHook, Trace, Verdict
 
@@ -1168,7 +1169,7 @@ class AsyncPool(_Changeable, AsyncOperations):
         return client
 
     async def retire(
-        self, unique_identifier: str | Id, reason: Item, state: int | None = None
+        self, unique_identifier: str | Id, reason: Item | Structure, state: int | None = None
     ) -> DestroyResponse:
         """`Client.retire` without blocking: revokes the object if it is
         Active, then destroys it, through a connection of the pool, and
@@ -1181,11 +1182,11 @@ class AsyncPool(_Changeable, AsyncOperations):
         `kmipkit::aio::Pool`)."""
         from .client import _retire_arguments
 
-        known = _retire_arguments(reason, state)
+        why, known = _retire_arguments(reason, state)
         keep = _convert.Keep()
         try:
             identifier = _convert.id_pointer(unique_identifier, "unique_identifier")
-            given = keep.item(reason)
+            given = keep.item(why)
             future = self._submit(
                 DestroyResponse,
                 lambda pool, ticket, error: _lib().kmip_async_retire(

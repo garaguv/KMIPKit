@@ -237,6 +237,22 @@ if (wrapped.key_block.wrapped_key_value) {
 }
 ```
 
+From 1.7.0 on a structure can be given where an item is asked for, in a field of a
+request, a shortcut or a list of attributes, with no `to_item()`; and each member of
+a request and of a structure has a method, `with_` and its name, that returns the
+object, to give several in a chain:
+
+```cpp
+kmipkit::types::RevocationReason superseded;
+superseded.with_code(kmipkit::spec::RevocationReasonCode::Superseded).with_message("a newer one");
+client.revoke(key, superseded).send();
+```
+
+What to look at in a program of before: a structure becomes an `Item` by itself, so
+where the program has one function for `const Item&` and another for a type made from
+anything (`const std::any&`), a call with a structure does not say which: give
+`to_item()`, or the type.
+
 What to know of them
 ([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
 

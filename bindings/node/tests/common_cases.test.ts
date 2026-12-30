@@ -322,6 +322,59 @@ test('common_vendor_attribute_by_its_name', async () => {
   await client.close();
 });
 
+test('common_structure_where_an_item_is_asked', async () => {
+  const sent: string[] = [];
+  const transport: k.Transport = {
+    exchange(request) {
+      sent.push(Buffer.from(request).toString('hex'));
+      return Promise.resolve(Buffer.alloc(0));
+    },
+  };
+  const client = await Client.over(transport, Version.V2_1);
+  const get = new k.GetRequest({
+    uniqueIdentifier: 'a-key',
+    keyFormatType: k.KeyFormatType.RAW,
+    keyWrappingSpecification: {
+      wrappingMethod: k.WrappingMethod.ENCRYPT,
+      encryptionKeyInformation: { uniqueIdentifier: 'kek' },
+    },
+  });
+  // What a program reads is the item, as before, and what it wrote of the options compiles.
+  assert.equal(get.keyWrappingSpecification?.tag, k.Tag.KEY_WRAPPING_SPECIFICATION);
+  const options: k.GetOptions = { keyWrappingSpecification: get.keyWrappingSpecification };
+  const fields: k.GetFields = { uniqueIdentifier: 'a-key', ...options };
+  assert.equal(options.keyWrappingSpecification?.tag, fields.keyWrappingSpecification?.tag);
+  await assert.rejects(client.send(get), k.KmipError);
+  const reason = { code: k.RevocationReasonCode.SUPERSEDED, message: 'old' };
+  await assert.rejects(client.revoke('a-key', reason), k.KmipError);
+  await assert.rejects(client.retire('a-key', reason, k.State.ACTIVE), k.KmipError);
+  const name = k.types.name.toItem({
+    value: 'b-key',
+    nameType: k.NameType.UNINTERPRETED_TEXT_STRING,
+  });
+  await assert.rejects(client.addAttribute('a-key', name), k.KmipError);
+  const attributes = new k.Attributes(name);
+  await assert.rejects(
+    client.createAesKeyFor(128, k.KeyPurpose.ENCRYPT, { attributes }),
+    k.KmipError,
+  );
+  const certificate = {
+    certificateType: k.CertificateType.X_509,
+    certificateValue: Buffer.of(1, 2),
+  };
+  await assert.rejects(
+    client.send(new k.ValidateRequest({ certificates: [certificate] })),
+    k.KmipError,
+  );
+  const user = { username: 'user', password: 'pass' };
+  await client.addCredential(k.types.credentialUsernameAndPassword.toItem(user));
+  await assert.rejects(client.send(get), k.KmipError);
+  const expected = rows('structure_where_an_item_is_asked').map(([, message]) => message!);
+  assert.equal(sent.length, expected.length);
+  assert.ok(sent.pop()!.includes(expected.pop()!));
+  for (const [at, message] of sent.entries()) assert.ok(message.endsWith(expected[at]!), message);
+});
+
 test('common_message_extensions', async () => {
   const written = new Map(rows('message_extensions').map(([kind, data]) => [kind!, data!]));
   const gold = {

@@ -29,11 +29,11 @@ func decrypt(
 	ivLength := int32(96) // in bits
 	tagLength := int32(16) // bytes
 	decrypted, err := client.Decrypt(ctx, kmipkit.NewDecryptRequest(key, ciphertext,
-		kmipkit.WithParameters(kmipkit.CryptographicParameters{
+		kmipkit.CryptographicParameters{
 			BlockCipherMode: kmipkit.BlockCipherModeGCM,
 			IVLength:       &ivLength,
 			TagLength:       &tagLength,
-		}.Item()),
+		},
 		kmipkit.WithIV(iv),
 		kmipkit.WithTag(tag)))
 	if err != nil {
@@ -60,11 +60,11 @@ func decryptRecord(
 	ivLength := int32(96) // in bits
 	tagLength := int32(16) // bytes
 	decrypted, err := client.Decrypt(ctx, kmipkit.NewDecryptRequest(key, ciphertext,
-		kmipkit.WithParameters(kmipkit.CryptographicParameters{
+		kmipkit.CryptographicParameters{
 			BlockCipherMode: kmipkit.BlockCipherModeGCM,
 			IVLength:       &ivLength,
 			TagLength:       &tagLength,
-		}.Item()),
+		},
 		kmipkit.WithIV(iv),
 		// The same bytes that were given to Encrypt.
 		kmipkit.WithAdditionalData([]byte(customer)),

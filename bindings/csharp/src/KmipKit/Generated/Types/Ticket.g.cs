@@ -30,11 +30,25 @@ public sealed class Ticket : KmipStructure
     /// </summary>
     public uint TicketType { get; set; }
 
+    /// <summary>Sets <see cref="TicketType"/>, and returns the structure. From 1.7.0 on.</summary>
+    public Ticket WithTicketType(uint value)
+    {
+        TicketType = value;
+        return this;
+    }
+
     /// <summary>
     /// *Ticket Value*.
     /// Required.
     /// </summary>
     public byte[] TicketValue { get; set; } = null!;
+
+    /// <summary>Sets <see cref="TicketValue"/>, and returns the structure. From 1.7.0 on.</summary>
+    public Ticket WithTicketValue(byte[] value)
+    {
+        TicketValue = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

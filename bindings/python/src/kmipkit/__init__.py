@@ -202,6 +202,7 @@ from .structures import (
     PublicKey,
     RevocationReason,
     SecretData,
+    Structure,
     SymmetricKey,
 )
 
@@ -294,6 +295,7 @@ __all__ = [
     "Sent",
     "ServerError",
     "Settings",
+    "Structure",
     "SymmetricKey",
     "TimeoutFailure",
     "TlsDetails",

@@ -313,6 +313,19 @@ SymmetricKey wrapped = SymmetricKey.of(got.object());
 System.out.println(wrapped.keyBlock().wrappedKeyValue().length + " bytes of wrapped key");
 ```
 
+From 1.7.0 on a structure can be given where an item is asked for (an `ItemSource`),
+in a request, a shortcut or a list of attributes, with no `item()`:
+
+```java
+client.revoke(key, new RevocationReason()
+    .code(RevocationReasonCode.SUPERSEDED)
+    .message("a newer one")).send();
+```
+
+What to look at in a program of before: these methods have now two forms, so a method
+reference whose type is taken from the method itself (`var add = wrap(client::addCredential)`)
+needs its type written (`Consumer<Item> add = ...`).
+
 What to know of them
 ([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
 

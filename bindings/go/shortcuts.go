@@ -179,13 +179,32 @@ type cryptographicFields struct {
 }
 
 // WithParameters gives the Cryptographic Parameters (mode, padding, hashing
-// algorithm...), usually CryptographicParameters{...}.Item(); without
-// them, or with nil, the server uses those of the key.
+// algorithm...), as an item: CryptographicParameters{...} is an option too, without
+// it. Without them, or with nil, the server uses those of the key.
 //
 // Rust: `.parameters(parameters)`.
 func WithParameters(parameters *Item) CryptographicOption {
 	return CryptographicOption{func(f cryptographicFields) { *f.parameters = parameters }}
 }
+
+// The Cryptographic Parameters are themselves an option of the six requests, as
+// WithParameters with their item: NewSignRequest(key, data, parameters). If they
+// cannot be written, sending the request fails and says why. From 1.7.0 on.
+
+func (p CryptographicParameters) option() CryptographicOption { return WithParameters(itemOf(p)) }
+
+func (p CryptographicParameters) applyEncrypt(r *EncryptRequest)     { p.option().applyEncrypt(r) }
+func (p CryptographicParameters) applyDecrypt(r *DecryptRequest)     { p.option().applyDecrypt(r) }
+func (p CryptographicParameters) applySign(r *SignRequest)           { p.option().applySign(r) }
+func (p CryptographicParameters) applyMAC(r *MACRequest)             { p.option().applyMAC(r) }
+func (p CryptographicParameters) applyMACVerify(r *MACVerifyRequest) { p.option().applyMACVerify(r) }
+func (p CryptographicParameters) applySignatureVerify(r *SignatureVerifyRequest) {
+	p.option().applySignatureVerify(r)
+}
+
+// A Key Wrapping Specification is itself an option of NewGetRequest, as
+// WithWrapping with its item. From 1.7.0 on.
+func (s KeyWrappingSpecification) applyGet(r *GetRequest) { WithWrapping(itemOf(s)).applyGet(r) }
 
 // WithFirstPart marks the request as the first of several that carry the
 // data in parts: Init Indicator true.

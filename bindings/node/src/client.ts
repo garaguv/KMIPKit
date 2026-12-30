@@ -40,6 +40,10 @@ import type { DetectedProfile } from './profiles.ts';
 import { settingsFromC, takeDetected } from './profiles.ts';
 import type { Handler } from './serve.ts';
 import { serveWith } from './serve.ts';
+import type { Given } from './structure.ts';
+import { structured } from './structure.ts';
+import type { RevocationReason } from './types.ts';
+import { revocationReason } from './types.ts';
 import { bytes, callable, fields, kindOf, number, spoken } from './values.ts';
 
 /** What TLS agreed on for a connection (`Client.tlsDetails`, `AsyncPool.tlsDetails`): a program checks with it that a server
@@ -150,11 +154,14 @@ export function settingsStruct(settings: Settings, keep: Keep): Pointer {
 /** The arguments of `retire` as C takes them. */
 export function retireToC(
   uniqueIdentifier: string | Id,
-  reason: Item,
+  why: Item | Given<RevocationReason>,
   state: State | null | undefined,
   keep: Keep,
 ): [Pointer, Pointer, number] {
   const named = identifier(uniqueIdentifier, 'uniqueIdentifier');
+  const { reason } = structured({ reason: why }, { reason: revocationReason }) as {
+    reason: unknown;
+  };
   if (!(reason instanceof Item)) {
     throw new TypeError(`reason is an Item (a Revocation Reason), not ${kindOf(reason)}`);
   }
@@ -804,7 +811,7 @@ export class Client extends Operations<'client'> {
    */
   async retire(
     uniqueIdentifier: string | Id,
-    reason: Item,
+    reason: Item | Given<RevocationReason>,
     state?: State | null,
   ): Promise<DestroyResponse> {
     return await keeping(async (keep) => {

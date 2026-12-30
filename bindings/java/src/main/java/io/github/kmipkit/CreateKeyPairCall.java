@@ -43,6 +43,16 @@ public final class CreateKeyPairCall<T> extends AttributesCall<CreateKeyPairRequ
     }
 
     /**
+     * {@link #privateKeyAttribute(Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param attribute the item, or the structure
+     * @return the shortcut, to refine and {@code send()}
+     */
+    public CreateKeyPairCall<T> privateKeyAttribute(ItemSource attribute) {
+        return privateKeyAttribute(Starts.item(attribute));
+    }
+
+    /**
      * Adds an attribute for the public key only, to its <em>Public Key
      * Attributes</em>. Rust: {@code .public_key_attribute(attribute)}.
      *
@@ -53,6 +63,16 @@ public final class CreateKeyPairCall<T> extends AttributesCall<CreateKeyPairRequ
         Objects.requireNonNull(attribute, "attribute");
         publicKey().addItem(attribute).settled();
         return this;
+    }
+
+    /**
+     * {@link #publicKeyAttribute(Item)}, with a structure by its fields too. From 1.7.0 on.
+     *
+     * @param attribute the item, or the structure
+     * @return the shortcut, to refine and {@code send()}
+     */
+    public CreateKeyPairCall<T> publicKeyAttribute(ItemSource attribute) {
+        return publicKeyAttribute(Starts.item(attribute));
     }
 
     /**

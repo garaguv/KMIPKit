@@ -29,11 +29,25 @@ public sealed class X509CertificateSubject : KmipStructure
     /// </summary>
     public byte[] SubjectDistinguishedName { get; set; } = null!;
 
+    /// <summary>Sets <see cref="SubjectDistinguishedName"/>, and returns the structure. From 1.7.0 on.</summary>
+    public X509CertificateSubject WithSubjectDistinguishedName(byte[] value)
+    {
+        SubjectDistinguishedName = value;
+        return this;
+    }
+
     /// <summary>
     /// *Subject Alternative Name*, any number of them.
     /// Empty if there are none.
     /// </summary>
     public IReadOnlyList<byte[]> SubjectAlternativeNames { get; set; } = [];
+
+    /// <summary>Sets <see cref="SubjectAlternativeNames"/>, and returns the structure. From 1.7.0 on.</summary>
+    public X509CertificateSubject WithSubjectAlternativeNames(IReadOnlyList<byte[]> value)
+    {
+        SubjectAlternativeNames = value;
+        return this;
+    }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

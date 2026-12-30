@@ -98,6 +98,22 @@ public final class GetAttributesRequest extends Request<GetAttributesResponse> {
         return this;
     }
 
+    /**
+     * <em>Attribute Reference</em>: the attributes wanted; all of them if
+     * empty.
+     * Items with tag {@code AttributeReference}.
+     * Null if absent, which is not the same as empty.
+     *
+     * The same, from each: an item, or a structure. From 1.7.0 on.
+     *
+     * @param first the first
+     * @param more the others
+     * @return this request
+     */
+    public GetAttributesRequest attributeReferences(ItemSource first, ItemSource... more) {
+        return attributeReferences(Starts.items(first, more));
+    }
+
     @Override
     public int operation() {
         return Operation.GET_ATTRIBUTES;
