@@ -840,6 +840,7 @@ pub struct Sent {
     /// The version of KMIP of the refusal, if it is not one this library speaks:
     /// the message of the error and [`Error::hint`] say it.
     pub(crate) answered_in: Option<ProtocolVersion>,
+    /// Whether `encoding` is that of the connection.
     pub(crate) encoding_known: bool,
 }
 
@@ -855,13 +856,6 @@ impl Sent {
             answered_in: None,
             encoding_known: true,
         }
-    }
-
-    /// Whether [`encoding`](Sent::encoding) is that of the connection, and not a guess.
-    /// For the C library, which gives no `kmip_sent` when it is not known.
-    #[doc(hidden)]
-    pub fn encoding_known(&self) -> bool {
-        self.encoding_known
     }
 
     /// The same, for a request of `operation`.

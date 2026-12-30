@@ -6030,6 +6030,7 @@ static void common_profile_without_settings(void)
         {"keytend-kmip-server", "0.10.0", "keytend_kmip_server"},
         {"PyKMIP", "0.11.0", "pykmip"},
     };
+    kmip_error *error = NULL;
     for (size_t i = 0; i < 2; i++) {
         const kmip_profile *profile = NULL, *by_name = NULL;
         OK(kmip_profile_find(known[i][0], known[i][1], &profile, &error));

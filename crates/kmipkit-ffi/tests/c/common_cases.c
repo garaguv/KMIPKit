@@ -1634,8 +1634,6 @@ static void refusal_in_another_version(const row *row)
             CHECK(kmip_error_result_reason(error) == KMIP_RESULT_REASON_INVALID_MESSAGE);
             CHECK(text != NULL && strcmp(text, "it cannot be read") == 0);
             CHECK(strstr(said, "it cannot be read") != NULL && strstr(said, "KMIP 1.4") != NULL);
-            /* The transport does not say its encoding. */
-            CHECK(kmip_error_sent(error) == NULL);
         }
         kmip_error_free(error);
     }
