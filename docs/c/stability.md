@@ -3,7 +3,7 @@
 Part of the [C guide](../c-abi.md). What can be relied on today, what can
 change, and how the header was written to grow. The project's releases
 and the promises that hold for every language are in
-[governance](../evaluating/governance.md#releases-and-versions).
+governance.
 
 ## Current status
 
@@ -13,7 +13,7 @@ and the promises that hold for every language are in
 | ABI | `2` from 1.5.0 on, `1` before: `KMIP_ABI_VERSION` in `kmipkit.h`, `kmip_abi_version()` in the library. |
 | Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, [`v1.6.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0). 1.5.0, 1.5.1 and 1.6.0 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](../releases.md#what-a-release-contains)). The library can also be built from a clone ([building](building.md)). No package for a system. |
 | Changelog | [`crates/kmipkit-ffi/CHANGELOG.md`](../../crates/kmipkit-ffi/CHANGELOG.md): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](../releases.md#writing-down-a-change). |
-| Compatibility promise | The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](../releases.md#what-a-version-number-says)). What is deprecated is said one MINOR before it is removed. One exception: a MINOR may make the library stricter where that makes a program safer ([where](../releases.md#where-a-minor-may-be-stricter)). 1.5.0 is the one version that went further ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). |
+| Compatibility promise | The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](../releases.md#what-a-version-number-says)). What is deprecated is said one MINOR before it is removed. One exception: a MINOR may make the library stricter where that makes a program safer ([where](../releases.md#where-a-minor-may-be-stricter)). 1.5.0 is the one version that went further (why, [what to change](../upgrading-to-1.5.0.md)). |
 
 ## The ABI number
 
@@ -27,7 +27,7 @@ structure a pointer is passed to does, but `kmip_sealed_info`), a number of `kmi
 changed. Adding a function, a status, a
 constant or such a field keeps it. The rule in full is in
 [releases](../releases.md#the-abi-of-the-c-library), and the reasons in
-[decision 0021](../decisions/0021-versions-and-releases.md).
+decision 0021.
 
 A program can check it before anything else:
 
@@ -66,16 +66,16 @@ These are fixed, and a test or a generator holds each:
 
 | What | Why it can be relied on |
 |---|---|
-| The numbers of the statuses 1 to 15 | They are the numbers of the kinds of error of the library: never changed, never used again; a new kind gets the next number ([decision 0018](../decisions/0018-errors-have-a-kind-with-a-number.md)). A test holds the list. |
-| Which status comes from where (`kmip_status_origin`) | Part of the interface, as the numbers are ([decision 0032](../decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md)). The words of a message, a hint, a detail or a line of the logs are not: they change between versions. Decide by the status and the result reason. |
+| The numbers of the statuses 1 to 15 | They are the numbers of the kinds of error of the library: never changed, never used again; a new kind gets the next number (decision 0018). A test holds the list. |
+| Which status comes from where (`kmip_status_origin`) | Part of the interface, as the numbers are (decision 0032). The words of a message, a hint, a detail or a line of the logs are not: they change between versions. Decide by the status and the result reason. |
 | The numbers and names of the constants of `kmipkit_constants.h` | They are KMIP's: generated from the tables of the specification, and named as it names them ([codegen.md](../codegen.md)). They change only if the specification does. |
-| What is sent by default | What KMIP says. What a particular server needs is a setting that is off by default, never a new default ([decision 0013](../decisions/0013-standard-first-flexible-on-request.md)). |
+| What is sent by default | What KMIP says. What a particular server needs is a setting that is off by default, never a new default (decision 0013). |
 | The header and the library agree | Both are generated from the same Rust source by `cargo xtask ffi`, and CI fails if the committed headers are not what it generates. |
 | The header is valid C99 and C++11 | The tests compile it as C11, C++11 and C++17, with every warning an error. As C99 it was compiled by hand (`-std=c99 -Wpedantic`); no test does it. |
 
 ## What holds from the first release
 
-What [decision 0019](../decisions/0019-the-c-abi.md) planned, kept by the
+What decision 0019 planned, kept by the
 ABI number: within one ABI,
 
 - the numbers of the statuses and of the constants never change;
@@ -125,7 +125,7 @@ completion), have their `size` set by the library (and `kmip_profile_identity`,
 which the program starts from `KMIP_PROFILE_IDENTITY_INIT` and the library
 fills as a response): a program reads a
 field added later only if `size` reaches it
-([decision 0023](../decisions/0023-listener-close-sized-outputs-non-exhaustive.md)).
+(decision 0023).
 
 **Statuses can be added.** A program should treat a status it does not
 know as a failure about which nothing is known

@@ -24,8 +24,8 @@ built in or loaded from a file, is used the same way.
   inventory, with the default, the setting, and who may change it.
 - [Adding a profile](#adding-a-profile).
 
-The decisions are [0022](decisions/0022-server-profiles-and-settings-precedence.md)
-and [0031](decisions/0031-discovering-and-loading-server-profiles.md); the
+The decisions are 0022
+and 0031; the
 format of a profile is [profiles/format.md](profiles/format.md); the
 program that writes one is [probe.md](probe.md); what the
 library does for each server it was tested against is in
@@ -365,7 +365,7 @@ Whatever the settings say, every form the Profiles define is read.
 
 `Lenient` is on by default because it only reads more: no server that
 follows KMIP writes those forms, and reading them harms none
-([decision 0022](decisions/0022-server-profiles-and-settings-precedence.md)).
+(decision 0022).
 
 ### A response about another object
 
@@ -377,7 +377,7 @@ server known to differ can be told apart:
 |---|---|---|---|---|
 | The response to an operation on one object (Get, Activate, Destroy, Encrypt...) names another object than its request did | the call fails with `Error::IdentifierMismatch` (kind `InvalidResponse`); in a batch, that request's result | `identifier_check`: `IdentifierCheck::Off` does not compare | yes, and per batch | — |
 
-No profile sets it ([decision 0029](decisions/0029-a-response-names-the-object-of-its-request.md)).
+No profile sets it (decision 0029).
 
 ### Seeing an answer that cannot be read
 
@@ -393,7 +393,7 @@ with why, both for a built-in profile (`cargo xtask codegen` fails) and for
 one loaded at run time. What it keeps
 can hold secrets, so keeping it is a decision of whoever diagnoses a
 server, never a property of the server
-([decision 0024](decisions/0024-keeping-an-answer-that-cannot-be-read.md)).
+(decision 0024).
 A raw send keeps it as any other call does, as the settings of the call or
 the connection say.
 

@@ -195,7 +195,7 @@ sent, from 1.5.0 on: then every answer has its payload, and is kept twice.
 | `nil` | The server performed it, and its response was filled. |
 | an `*Error` of the kind `StatusServer` | The server refused or failed this request. |
 | one of the kind `StatusNotPerformed` | The server never got to it: an earlier request failed and the batch stopped there. |
-| one of the kind `StatusInvalidResponse` | The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared; [decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)). `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` does not compare. |
+| one of the kind `StatusInvalidResponse` | The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared; decision 0029). `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` does not compare. |
 | one of the kind `StatusPending` | The server will perform it later ([below](#asynchronous-operations)). |
 
 What the server does with the rest of a batch when a request fails is

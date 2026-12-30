@@ -16,7 +16,7 @@ converts values, with the envelope and the pool the program already has.
 | [Rust](rust/envelope.md#a-column-of-a-database), [C](c/envelope.md#a-column-of-a-database), [C++](cpp/envelope.md#a-column-of-a-database) | Nothing: a few lines around `seal` and `open` | the page shows them |
 
 None adds a dependency to a program that does not use it. Why it is made
-so: [decision 0049](decisions/0049-field-encryption.md).
+so: decision 0049.
 
 ## The context: which column a value belongs to
 

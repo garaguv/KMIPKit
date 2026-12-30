@@ -313,7 +313,7 @@ Console.WriteLine($"{wrapped.KeyBlock.WrappedKeyValue?.Length} bytes of wrapped 
 ```
 
 What to know of them
-([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
+(decision 0065):
 
 - **The version is not asked for.** An item is written as KMIP 2.1 writes it,
   or as 3.0 if it has something only 3.0 has, and a request sends it as its

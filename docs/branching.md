@@ -3,8 +3,8 @@
 Which branch to work on, what it is named, where it may be merged, how a
 change reaches `main`, and how a release is stabilised or a released
 version fixed. The reasons are in
-[decision 0026](decisions/0026-branches-and-contributions.md) and
-[decision 0027](decisions/0027-branch-names-and-merges.md), which amends
+decision 0026 and
+decision 0027, which amends
 it; what a release is and how it is made, in [releases](releases.md).
 
 ## Summary
@@ -250,7 +250,7 @@ the check on the pull request that finally goes there.
 
 GitHub cannot refuse a branch name in this repository: a ruleset rule on
 branch names (`branch_name_pattern`) is refused on the free plan of a
-personal account (HTTP 422: [decision 0027](decisions/0027-branch-names-and-merges.md)). So the names are
+personal account (HTTP 422: decision 0027). So the names are
 enforced where they matter, on the pull request, by three things:
 
 **The check `branch names`**: the job of
@@ -334,7 +334,7 @@ maintainer applies them with GitHub's API.
 
 | What | Rules | Who may go around them |
 |---|---|---|
-| `main` | Changed only by pull request, squashed or with a merge commit, with the checks below passed (ruleset "main: pull requests and checks", since 2026-12-26). Never force-pushed, never deleted. No approval is required while there is one maintainer: GitHub lets nobody approve their own pull request ([decision 0026](decisions/0026-branches-and-contributions.md)). | No one |
+| `main` | Changed only by pull request, squashed or with a merge commit, with the checks below passed (ruleset "main: pull requests and checks", since 2026-12-26). Never force-pushed, never deleted. No approval is required while there is one maintainer: GitHub lets nobody approve their own pull request (decision 0026). | No one |
 | `release/**`, `hotfix/**` | Never force-pushed, never deleted. | No one |
 | `release/**`, `hotfix/**` | Changed by pull request: one approval, the code owners' review, approval after the last push, conversations resolved, the checks below passed with the branch up to date. | The administrators (the maintainer), who may push directly |
 | `fix/**`, `feature/**`, `chore/**`, `doc/**` and every other branch | None | |

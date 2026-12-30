@@ -5,7 +5,7 @@ Part of the [C++ guide](../cpp.md).
 ## Architecture
 
 `bindings/cpp` is split into two layers, matching the rest of KMIPKit's
-bindings ([decision 0020](../decisions/0020-the-bindings.md)):
+bindings (decision 0020):
 
 1. **Generated layer** (`cargo xtask cpp`, implemented in `crates/xtask/src/cpp.rs`):
    reads `spec/`, `vendors/`, and the C ABI operation metadata to generate 11

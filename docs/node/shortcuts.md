@@ -4,7 +4,7 @@ Part of the [Node.js guide](../node.md).
 
 The operations used most have a method that takes what they need first, in
 the order of the Rust library, and everything else by name. What each fills
-in is the same in every language ([shortcuts.md](../shortcuts.md)), so a
+in is the same in every language (shortcuts.md), so a
 program in one can be read by who knows another.
 
 <!-- node-example: bindings/node/tests/guide.ts#shortcuts -->
@@ -101,7 +101,7 @@ The other operations take only the object with their fields:
 
 ## What a shortcut fills
 
-The tables are in [shortcuts.md](../shortcuts.md#what-the-shortcuts-fill).
+The tables are in shortcuts.md.
 What is particular to Node.js:
 
 - **The attributes given are not changed.** When the shortcut adds something
@@ -151,4 +151,4 @@ await client.retire(key, revocationReason(RevocationReasonCode.CESSATION_OF_OPER
 ```
 
 `AsyncPool` has it too. `Batch` does not
-([where retire is](../shortcuts.md#where-retire-is)).
+(where retire is).

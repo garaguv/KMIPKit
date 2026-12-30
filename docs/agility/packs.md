@@ -58,7 +58,7 @@ In a program it is read as any policy file:
 
 There is no call that gives a pack by its name, on purpose: an upgrade of
 the library would then change your policy without you
-([decision 0052](../decisions/0052-policies-for-standards-are-files.md)).
+(decision 0052).
 
 ## What to know before using one
 

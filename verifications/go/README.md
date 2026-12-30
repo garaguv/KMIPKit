@@ -96,7 +96,7 @@ standard defines, is the default, and with `--vendor` also `vendor`, what the pr
 it. Each suite has its own result, and a check that needs an option or an operation that is
 not there is *not run*, which is no failure. The suites `oasis`, `security`, `load` and
 `tools`, and the cases in files of `--vendor-cases`, are only in the program of Rust
-([why](../../docs/decisions/0082-the-verification-in-suites.md), and
+(why, and
 [what else differs](../README.md#the-suites)).
 
 ```sh

@@ -153,7 +153,7 @@ For each one that is left, before you say that the server is wrong:
 3. Ask whether the check takes something for granted that the standard does
    not say. It was written with other servers in view, and that has happened:
    then the check is what has to change
-   ([decision 0016](decisions/0016-verification-is-its-own-project.md)).
+   (decision 0016).
 
 A defect of the server does not change the library. A server that needs
 something no setting does is a reason for a new setting, with the standard

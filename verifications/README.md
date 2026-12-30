@@ -58,7 +58,7 @@ One language is enough to know a server. There are two ways, and the report is t
 
 Take the programs of a release, and give them the packages of that release. A program uses the
 functions of its own version of the library: one of another version may not build
-([decision 0083](../docs/decisions/0083-the-verification-with-the-published-packages.md)).
+(decision 0083).
 
 ```bash
 V=1.6.0
@@ -242,7 +242,7 @@ cargo run -p kmipkit-verify -- --suite kmip:algorithms,data --host kms.example.c
 
 `--suite all` is every one but `load`, which has to be named; `vendor` is in it only with
 `--vendor`. Each suite has its own result, and they are not added. Why it is so:
-[decision 0082](../docs/decisions/0082-the-verification-in-suites.md). Which one to choose, for the
+decision 0082. Which one to choose, for the
 maker of a KMS: [Trying your KMS](../docs/verifying-your-server.md).
 
 [`suites.txt`](suites.txt) has the parts of each one and what it needs of the server; it
@@ -506,7 +506,7 @@ going to do before it starts. Not on a server that others use.
 The report has the operations a second and the times of a call: half of them, 99 of 100 and the
 longest. **They are of this machine, the network and the server together**, with a program built
 without `--release` they are lower, and no check fails for being slow: only if a call does. To
-compare, and to know what is of the library, [performance.md](../docs/performance.md).
+compare, and to know what is of the library, performance.md.
 
 ## The programs of KMIPKit
 
@@ -605,7 +605,7 @@ A check added to the Rust program is added to the other seven (C++ compiles
 the catalogue of C): the eight
 must give the same counts against the same server, and that is how a
 forgotten one is noticed
-([decision 0020](../docs/decisions/0020-the-bindings.md)).
+(decision 0020).
 
 Above its call, in each language, goes a line with its id, `// [part/what-it-tries]`, the same in the
 eight; and in [`checks.txt`](checks.txt), an entry with that id: what it `tests`, the `standard`, and the
@@ -649,7 +649,7 @@ where the eight said the same on 2026-12-26.
 
 XML is accepted by the programs and has not met a server yet. What another
 server shows to be an assumption about Cosmian in a check is a defect of the
-check ([decision 0016](../docs/decisions/0016-verification-is-its-own-project.md)).
+check (decision 0016).
 
 On every change CI builds the programs and runs them against `kmipkit-test-server`, the server of
 the tests ([testing.md](../docs/testing.md#continuous-integration)): the suites that try what

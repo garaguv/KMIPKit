@@ -3,7 +3,7 @@
 Part of the [Rust guide](../rust.md). What can be relied on today, what can
 change, and how to live with that. The project's releases, versions and
 promises that hold for every language are in [releases](../releases.md) and
-[governance](../evaluating/governance.md#releases-and-versions); this page
+governance; this page
 is what they mean for a Rust program.
 
 ## Current status
@@ -13,7 +13,7 @@ is what they mean for a Rust program.
 | Version | `1.6.0` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](../releases.md#each-package-has-its-own-version)). |
 | Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](https://crates.io/crates/kmipkit) ([releases](../releases.md#cratesio)), from where docs.rs builds its documentation ([docs.rs/kmipkit](https://docs.rs/kmipkit)). |
 | Changelog | [`crates/kmipkit/CHANGELOG.md`](../../crates/kmipkit/CHANGELOG.md): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](../releases.md#writing-down-a-change). |
-| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](../releases.md#where-a-minor-may-be-stricter)). 1.5.0 is the one version that went further ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). On `main`, between two releases, the interface can change from one commit to the next. |
+| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](../releases.md#where-a-minor-may-be-stricter)). 1.5.0 is the one version that went further (why, [what to change](../upgrading-to-1.5.0.md)). On `main`, between two releases, the interface can change from one commit to the next. |
 
 A program that takes the crate from crates.io has a version:
 `kmipkit = "1"` takes every later 1.x and never a 2.0, and
@@ -48,10 +48,10 @@ These are fixed, and a test or a generator holds each:
 
 | What | Why it can be relied on |
 |---|---|
-| The number of each `ErrorKind` (`kind.code()`) | A number is never changed or used again; a new kind gets the next one ([decision 0018](../decisions/0018-errors-have-a-kind-with-a-number.md)). A test holds the list. |
-| Which kind comes from where (`kind.origin()`) | Part of the interface, as the numbers are ([decision 0032](../decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md)). The words of a message, a hint, a detail or a line of the logs are not: they change between versions. Decide by the kind and the `ResultReason`. |
+| The number of each `ErrorKind` (`kind.code()`) | A number is never changed or used again; a new kind gets the next one (decision 0018). A test holds the list. |
+| Which kind comes from where (`kind.origin()`) | Part of the interface, as the numbers are (decision 0032). The words of a message, a hint, a detail or a line of the logs are not: they change between versions. Decide by the kind and the `ResultReason`. |
 | The names in `kmipkit::spec` | Tags, enumerations and masks are generated from the tables of the specification and are named as it names them ([codegen.md](../codegen.md)). |
-| What is sent by default | What KMIP says. What a particular server needs is a setting that is off by default, never a new default ([decision 0013](../decisions/0013-standard-first-flexible-on-request.md)). |
+| What is sent by default | What KMIP says. What a particular server needs is a setting that is off by default, never a new default (decision 0013). |
 | The oldest Rust that builds it | 1.94: `rust-version` in `Cargo.toml`, built on every change by the job `msrv` of [`ci.yml`](../../.github/workflows/ci.yml). |
 
 ## What can change
@@ -148,7 +148,7 @@ the feature `opentelemetry`, the crate `opentelemetry`, whose `MeterProvider`
 and `ObjectSafeTracerProvider` are what `Telemetry::with_providers` takes.
 
 What the crate brings into a build, and how that is kept small, is in
-[supply chain](../evaluating/supply-chain.md#the-dependency-tree).
+supply chain.
 
 ## Minimum supported Rust version
 
@@ -186,7 +186,7 @@ The changelog says what each release changed or removed, under *Changed* and
    another.
 
 A program that keeps `kmipkit` behind an interface of its own has one place
-to change ([how](../evaluating/adoption.md#keeping-it-behind-an-interface-of-your-own)).
+to change (how).
 
 ## Known gaps
 

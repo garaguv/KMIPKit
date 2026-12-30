@@ -234,7 +234,7 @@ the order of the requests, unless the batch let the server choose it
 ([batches](batches.md#requests-that-do-not-depend-on-one-another)): in `kmip_options` for the
 connection, in `kmip_call` or a batch's call for one request or batch, or
 later with `kmip_settings`. The call comes first.
-[Decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)
+Decision 0029
 says why.
 
 ```c

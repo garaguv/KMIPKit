@@ -92,5 +92,5 @@ Not vulnerabilities of this project, though worth knowing:
 
 The threat model, what is parsed from the network and how it is fuzzed,
 where `unsafe` code is, and the checks that run on every change are in
-[docs/evaluating/security.md](docs/evaluating/security.md). The short form a
+docs/evaluating/security.md. The short form a
 review of the code starts from is [THREAT-MODEL.md](THREAT-MODEL.md).

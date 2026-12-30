@@ -121,7 +121,7 @@ response could not be decoded. Individual operation refusals do not fail
 | returns `TResponse` | The server performed the operation. |
 | throws `KmipServerException` (`ErrorKind.Server`) | The server refused or failed this item. |
 | throws `KmipServerException` (`ErrorKind.NotPerformed`) | The server skipped this item because an earlier item failed. |
-| throws `KmipLibraryException` (`ErrorKind.InvalidResponse`) | The item response was invalid or named a different object than requested ([decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)). Disable via `batch.WithIdentifierCheck(IdentifierCheck.Off)`. |
+| throws `KmipLibraryException` (`ErrorKind.InvalidResponse`) | The item response was invalid or named a different object than requested (decision 0029). Disable via `batch.WithIdentifierCheck(IdentifierCheck.Off)`. |
 | throws `KmipServerException` (`ErrorKind.Pending`) | The server deferred this item asynchronously ([below](#asynchronous-operations)). |
 
 **`results.Payload(receipt)`** is the payload of an answer that could not be

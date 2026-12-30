@@ -3,7 +3,7 @@
 Part of the [Go guide](../go.md). What can be relied on today, what can
 change, and how to live with that. The project's releases, versions and
 promises that hold for every language are in [releases](../releases.md) and
-[governance](../evaluating/governance.md#releases-and-versions); this page
+governance; this page
 is what they mean for a Go program.
 
 ## Current status
@@ -13,7 +13,7 @@ is what they mean for a Go program.
 | Version | `1.6.0`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.6.0` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`: [install](install.md#the-package-with-go-get)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.6.0` today) and its ABI (`kmipkit.ABIVersion()`, `2`). |
 | Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](../releases.md#go)). |
 | Changelog | [`bindings/go/CHANGELOG.md`](../../bindings/go/CHANGELOG.md): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](../releases.md#writing-down-a-change). |
-| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](../releases.md#where-a-minor-may-be-stricter)). 1.5.0 is the one version that went further ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). It is Go's own rule too: a MAJOR after this one has `/v2` at the end of its path, so `go get -u` never brings it. Between two releases, the interface can change from one commit to the next: a commit that is not tagged promises nothing. |
+| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](../releases.md#where-a-minor-may-be-stricter)). 1.5.0 is the one version that went further (why, [what to change](../upgrading-to-1.5.0.md)). It is Go's own rule too: a MAJOR after this one has `/v2` at the end of its path, so `go get -u` never brings it. Between two releases, the interface can change from one commit to the next: a commit that is not tagged promises nothing. |
 | The package and the native library | Compiled against the C headers, for their ABI (`kmipkit.ABI`, `2`). When the program starts, a library of another ABI stops it ([troubleshooting](troubleshooting.md#the-library-has-another-abi)). They work together when they have the same ABI and the library is the release of the headers or newer. |
 
 A program that uses a release has its version in `go.mod`
@@ -35,10 +35,10 @@ Keep the two the same, and write the commit down where a reviewer reads it
 
 | What | Why it can be relied on |
 |---|---|
-| The number of each `Status` | A number is never changed or used again; a new kind gets the next one ([decision 0018](../decisions/0018-errors-have-a-kind-with-a-number.md)). A test of the library holds the list, and the Go constants take their values from the C header. |
-| Which kind comes from where (`Origin()`, `ErrServer`, `ErrLibrary`) | Part of the interface, as the numbers are ([decision 0032](../decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md)). |
+| The number of each `Status` | A number is never changed or used again; a new kind gets the next one (decision 0018). A test of the library holds the list, and the Go constants take their values from the C header. |
+| Which kind comes from where (`Origin()`, `ErrServer`, `ErrLibrary`) | Part of the interface, as the numbers are (decision 0032). |
 | The constants of the specification | `Tag...`, every enumeration and every mask are generated from the tables of the specification, named as it names them ([codegen.md](../codegen.md)). A value never changes: it is the specification's number. |
-| What is sent by default | What KMIP says. What a particular server needs is a setting that is off by default, never a new default ([decision 0013](../decisions/0013-standard-first-flexible-on-request.md)). |
+| What is sent by default | What KMIP says. What a particular server needs is a setting that is off by default, never a new default (decision 0013). |
 | The oldest Go | 1.24: `go.mod` says `go 1.24`, and CI runs every test on 1.24 and on the newest Go ([where it is tested](install.md#where-it-is-tested)). |
 | No dependency | The package imports the standard library and nothing else; `go.mod` has no `require`. A dependency added would be a change of `go.mod` that a reviewer sees. |
 
@@ -99,7 +99,7 @@ func advice(err error) string {
 
 | | |
 |---|---|
-| cgo | The package is cgo and will stay cgo: the client is the native library ([decision 0020](../decisions/0020-the-bindings.md)). A pure-Go KMIP client is not planned. |
+| cgo | The package is cgo and will stay cgo: the client is the native library (decision 0020). A pure-Go KMIP client is not planned. |
 | `runtime.AddCleanup`, `runtime/cgo.Handle` | What the package relies on beyond cgo itself; both are in Go 1.24. |
 | Raising the minimum | Not decided: there is no policy, such as "the two newest Go releases" (the ones the Go project supports). Raising it changes the `go` line of `go.mod`, and with `GOTOOLCHAIN=local` an older Go then says so. |
 
@@ -126,7 +126,7 @@ The changelog of each release says what it changed or removed, under
 
 A program that keeps the binding behind an interface of its own has one
 place to change
-([how](../evaluating/adoption.md#keeping-it-behind-an-interface-of-your-own)).
+(how).
 
 ## Known gaps
 

@@ -172,7 +172,7 @@ object than its request named (for a request by the placeholder, about an
 object no earlier request of the batch was answered with; a request that
 goes on with a multi-part operation, by its *Correlation Value*, is not
 compared) is that request's
-`InvalidResponse` ([decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md));
+`InvalidResponse` (decision 0029);
 `Batch(client, identifier_check=IdentifierCheck.OFF)` does not compare.
 
 A batch is all or nothing only if the server undoes what was done

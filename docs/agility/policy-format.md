@@ -505,7 +505,7 @@ three for each key, named by the SHA-256 of its public key, which
 there under an empty name.
 
 **The key** is any key OpenSSL verifies with
-([decision 0037](../decisions/0037-the-central-server-who-gets-what.md)):
+(decision 0037):
 
 | Key | Signs | The line |
 |---|---|---|
@@ -588,4 +588,4 @@ A policy in the client is a guard rail for the program, not a security
 boundary: a program can leave it out or turn it off, and only the server can
 enforce anything. Where the server has them, KMIP's *Set Constraints* and
 *Set Defaults* do part of this on the server
-([decision 0036](../decisions/0036-crypto-agility-a-package-of-its-own.md)).
+(decision 0036).

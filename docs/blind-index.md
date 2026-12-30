@@ -23,7 +23,7 @@ before you use it.**
 | [Node.js](node/field-encryption.md#finding-a-row-by-its-value) | `ibans.fingerprint(...)` beside `iban.seal(...)`, in the query: there is no adapter |
 | [Rust](rust/envelope.md#finding-a-row-by-its-value), [C](c/envelope.md#finding-a-row-by-its-value), [C++](cpp/envelope.md#finding-a-row-by-its-value), and each language without its adapter | `BlindIndex`: a fingerprint of bytes |
 
-Why it is made so: [decision 0056](decisions/0056-blind-index.md).
+Why it is made so: decision 0056.
 
 ## What it reveals
 

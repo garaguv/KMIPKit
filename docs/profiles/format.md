@@ -11,7 +11,7 @@ read or write it.
 same way by every later version of the libraries. What does not fit in it
 gets a new number, and this one is still read. A new setting or a new value
 of one is not a new format: an older library says it does not know it, with
-its line ([decision 0033](../decisions/0033-the-profile-probe.md)).
+its line (decision 0033).
 [`kmipkit-probe`](../probe.md) writes these files by measuring a server.
 
 - [An example](#an-example)
@@ -152,8 +152,8 @@ in the file:
 
 | Never | Why |
 |---|---|
-| `identifier_check` | A response about another object is a fault whatever the server; only the program may stop checking it ([decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)). |
-| `keep_unread_answer` | What it keeps can hold secrets: keeping it is a decision of whoever diagnoses a server ([decision 0024](../decisions/0024-keeping-an-answer-that-cannot-be-read.md)). |
+| `identifier_check` | A response about another object is a fault whatever the server; only the program may stop checking it (decision 0029). |
+| `keep_unread_answer` | What it keeps can hold secrets: keeping it is a decision of whoever diagnoses a server (decision 0024). |
 | `tls`, `credential`, `credentials` | TLS and who the client is belong to the program. |
 | `host`, `port`, `path`, `https_path` | Where the server is belongs to the program. |
 

@@ -34,7 +34,6 @@ use crate::ffi::{self, Operation, Payload};
 use crate::{VERSIONS, cpp, go, ident, java, node, python};
 
 const TEXTS: &str = "docs/operations.yaml";
-const SUMMARY: &str = "docs/website/SUMMARY.md";
 
 /// What a new page has where its examples go.
 const TO_WRITE: &str = "(to be written)";
@@ -159,7 +158,6 @@ pub(crate) fn run(root: &Path, check: bool) -> Result<(), String> {
         unwritten: Vec::new(),
         count: 0,
     };
-    let mut summary = read(root, SUMMARY)?;
     for language in LANGUAGES {
         let sources = Sources::load(root, language, &spec)?;
         let mut spelled = BTreeMap::new();
@@ -194,10 +192,7 @@ pub(crate) fn run(root: &Path, check: bool) -> Result<(), String> {
         let table = index_table(&spec, &groups, &names, &spelled);
         let with = replaced(&text, "index", &table).map_err(|e| format!("{index}: {e}"))?;
         out.file(&index, &text, &with)?;
-        summary = with_sidebar(&summary, language, &groups, &names)?;
     }
-    let before = read(root, SUMMARY)?;
-    out.file(SUMMARY, &before, &summary)?;
     out.left_over(&groups)?;
     out.finish()
 }
@@ -561,55 +556,6 @@ fn index_table(
         out += "\n";
     }
     out
-}
-
-/// The sidebar with the pages of a language under its index: the lines
-/// after it that are deeper than it.
-fn with_sidebar(
-    summary: &str,
-    language: Language,
-    groups: &Groups,
-    names: &BTreeMap<String, (String, String)>,
-) -> Result<String, String> {
-    let index = format!("](../{}/operations.md)", language.directory());
-    let depth = |line: &str| line.len() - line.trim_start().len();
-    let mut out = String::new();
-    let mut lines = summary.lines().peekable();
-    let mut found = false;
-    while let Some(line) = lines.next() {
-        out.push_str(line);
-        out.push('\n');
-        if !line.contains(&index) {
-            continue;
-        }
-        found = true;
-        let at = depth(line);
-        while lines
-            .peek()
-            .is_some_and(|next| !next.trim().is_empty() && depth(next) > at)
-        {
-            lines.next();
-        }
-        for (group, entries) in groups {
-            let server = group == SERVER;
-            let _ = writeln!(out, "{}- [{group}]()", " ".repeat(at + 2));
-            for (snake, _) in entries {
-                let _ = writeln!(
-                    out,
-                    "{}- [{}](../{}/{})",
-                    " ".repeat(at + 4),
-                    names[snake].1,
-                    language.directory(),
-                    from_index(server, snake)
-                );
-            }
-        }
-    }
-    if found {
-        Ok(out)
-    } else {
-        Err(format!("{SUMMARY}: no line with `{index}`"))
-    }
 }
 
 // --- The names of each language ----------------------------------------------

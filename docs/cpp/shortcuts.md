@@ -1,7 +1,7 @@
 # Shortcuts
 
-Part of the [C++ guide](../cpp.md). See also [the shortcuts, language by
-language](../shortcuts.md).
+Part of the [C++ guide](../cpp.md). See also the shortcuts, language by
+language.
 
 The 22 operations used most often have fluent builder methods directly on
 `kmipkit::Client` and `kmipkit::AsyncPool`: 24 shortcuts, since *Create* has

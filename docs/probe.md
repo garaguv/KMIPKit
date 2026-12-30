@@ -630,4 +630,4 @@ the version that recorded it. A later version may measure more settings.
 
 How it is tested, and against what:
 [testing.md](testing.md#the-profile-probe). Why it is made this way:
-[decision 0033](decisions/0033-the-profile-probe.md).
+decision 0033.

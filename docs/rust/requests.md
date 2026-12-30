@@ -5,7 +5,7 @@ read, for every operation alike; how an object is named; and how any
 structure of KMIP is built when a request needs one. Most programs write
 their requests with the [shortcuts](shortcuts.md); this page is the request
 form underneath, which reaches every field of every operation
-([decision 0006](../decisions/0006-request-response-per-operation.md)).
+(decision 0006).
 
 ## Main types
 

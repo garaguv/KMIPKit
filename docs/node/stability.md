@@ -7,7 +7,7 @@ version, 1.3.0: only a MAJOR breaks a program ([what a version number
 says](../releases.md#what-a-version-number-says)), with one exception: a MINOR
 may make the library stricter where that makes a program safer
 ([where](../releases.md#where-a-minor-may-be-stricter)).
-1.5.0 is the one version that went further ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)), and 1.6.0 changed how two items [are compared](../upgrading-to-1.6.0.md#in-one-package-only). What is under it, the Rust
+1.5.0 is the one version that went further (why, [what to change](../upgrading-to-1.5.0.md)), and 1.6.0 changed how two items [are compared](../upgrading-to-1.6.0.md#in-one-package-only). What is under it, the Rust
 library and its C ABI, is the one every binding uses, stable since 1.0.0; the
 JavaScript has the same tests as the other languages, but nobody has used it
 in production yet that we know of. It has one maintainer.
@@ -16,11 +16,11 @@ in production yet that we know of. It has one maintainer.
 
 | What | Why it can be relied on |
 |---|---|
-| The classes of errors, their `code` and their `kind` | The kinds of error of the library, never renumbered ([decision 0018](../decisions/0018-errors-have-a-kind-with-a-number.md)) |
-| Which kind comes from where (`KmipServerError` or `KmipLibraryError`, `error.origin`) | Part of the interface ([decision 0032](../decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md)) |
+| The classes of errors, their `code` and their `kind` | The kinds of error of the library, never renumbered (decision 0018) |
+| Which kind comes from where (`KmipServerError` or `KmipLibraryError`, `error.origin`) | Part of the interface (decision 0032) |
 | The names and numbers of the constants | KMIP's, generated from the tables of the specification. They change only if the specification does. |
 | The names of the operations and fields | The specification's, in camel case; the shortcuts are those of the Rust library |
-| What is sent by default | What KMIP says. What a particular server needs is a setting, off by default ([decision 0013](../decisions/0013-standard-first-flexible-on-request.md)). |
+| What is sent by default | What KMIP says. What a particular server needs is a setting, off by default (decision 0013). |
 
 ## The public interface
 

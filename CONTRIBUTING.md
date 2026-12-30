@@ -22,7 +22,7 @@ checklist.
 2. Read [`docs/versioning.md`](docs/versioning.md): every change touches
    KMIP versions somehow, and there are strict rules about where
    version-specific logic may go.
-3. Skim the [decision records](docs/decisions/README.md) to learn why
+3. Skim the decision records to learn why
    things are the way they are. If you want to change one of those
    decisions, propose a new record.
 
@@ -91,7 +91,7 @@ be accepted.
   which writes all the generated code there is, in order.
 - **No `unsafe`** in the library (`unsafe_code` is denied), but in
   `crates/kmipkit/src/module.rs`, the few calls to OpenSSL that the crate `openssl` does not
-  have ([why](docs/evaluating/security.md#unsafe-and-the-boundary-with-other-languages));
+  have (why);
   `cargo xtask check` refuses a second file. Besides it, only
   the two C ABIs, `crates/kmipkit-ffi` and `crates/kmipkit-agility-ffi`, and the
   PKCS#11 module, `crates/kmipkit-pkcs11`, allow it.
@@ -99,7 +99,7 @@ be accepted.
 - **The library's own words are ASCII.** Messages, hints, details and log
   lines, in Rust and in every binding, are printed on consoles of every
   kind (`cargo xtask check`;
-  [decision 0032](docs/decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md)).
+  decision 0032).
 - **Code written for one server says so.** Anything done only because a
   particular server or device departs from the specification carries an
   `INTEROP` note where it is done: date, server and version, change,
@@ -108,7 +108,7 @@ be accepted.
   reviewers enforce it.
 - **The standard is the default.** What a server needs beyond KMIP is an
   option, off unless asked for, never a change of what is sent by default
-  ([decision 0013](docs/decisions/0013-standard-first-flexible-on-request.md)).
+  (decision 0013).
 - **Nothing read from the other end makes the library panic.** A panic
   (`unwrap`, `expect`, an index) is only for what the code itself
   guarantees; what a server sends ends in an `Error`. The fuzzers in
@@ -117,20 +117,20 @@ be accepted.
   [`docs/secrets.md`](docs/secrets.md).
 - **An error has a kind.** A new variant of `Error` gets an `ErrorKind`; a
   new kind gets the next number and never another's
-  ([decision 0018](docs/decisions/0018-errors-have-a-kind-with-a-number.md)).
+  (decision 0018).
 - **What Rust can do, C can do.** The C ABI is the whole library
   ([docs/c-abi.md](docs/c-abi.md)). Something new in the public API is
   reachable from C in the same change: an operation, by running
   `cargo xtask generate`; a setting, a field in `kmip_options`; anything else,
   a function in `crates/kmipkit-ffi` with its test in `tests/c/abi.c`. The
   headers are generated: never edited
-  ([decision 0019](docs/decisions/0019-the-c-abi.md)).
+  (decision 0019).
 - **What C can do, the bindings can do.** `cargo xtask generate` takes an
   operation or a constant to the six without writing a line. A new function of the
   ABI gets its wrapper in each runtime, with its test
-  ([decision 0020](docs/decisions/0020-the-bindings.md)).
-- **Every language has everything.** [What each language
-  has](docs/languages.md) is the record. A change that adds something, or
+  (decision 0020).
+- **Every language has everything.** What each language
+  has is the record. A change that adds something, or
   closes a gap, changes its row in the same pull request. A behaviour that all
   have to share gets its case in the list of the common tests, and a test of that
   name in the eight, in the same change
@@ -140,11 +140,11 @@ be accepted.
   reasonable default, a method on the builder, a row in
   [`docs/configuration.md`](docs/configuration.md) and a test in
   `tests/settings.rs`
-  ([decision 0017](docs/decisions/0017-client-decisions-are-settings.md)).
+  (decision 0017).
 - **A new dependency is a decision.** The library has nine
-  ([why each](docs/evaluating/supply-chain.md#the-nine-that-were-chosen)),
+  (why each),
   and one more behind the feature `profile-files`, the YAML parser
-  ([why](docs/evaluating/supply-chain.md#with-profile-files)); another
+  (why); another
   needs a reason that outweighs what every user then has to review, and
   must pass [`deny.toml`](deny.toml). The bindings have none.
 - **A change says what it changes for users.** A change to a published
@@ -261,10 +261,10 @@ released version while `main` holds other work, to a `release/` or
 `hotfix/` branch: [branching](docs/branching.md)); CI makes the tag and the
 GitHub release, then publishes to the registries
 ([`docs/releases.md`](docs/releases.md#making-a-release),
-[decision 0021](docs/decisions/0021-versions-and-releases.md),
-[decision 0025](docs/decisions/0025-publishing-to-registries.md),
-[decision 0026](docs/decisions/0026-branches-and-contributions.md),
-[decision 0027](docs/decisions/0027-branch-names-and-merges.md)):
+decision 0021,
+decision 0025,
+decision 0026,
+decision 0027):
 
 1. For each package to release, bump its version by SemVer: MAJOR when a
    user must change, MINOR when something is added (an operation, a
@@ -334,7 +334,7 @@ is true of the repository, and something checks it.
   of every language is in the global documents; a binding's guide says
   what is particular to it.
 - **What does not exist is said**, in
-  [`docs/evaluating/`](docs/evaluating/README.md#known-gaps), not
+  `docs/evaluating/`, not
   left for a reader to find.
 - Plain words, short sentences, the concrete thing first. KMIP's own names
   in *italics*, as the specification writes them; names of code as the
@@ -388,8 +388,8 @@ messages of its commits. So the title is written like that first line.
 ## Branches and pull requests
 
 [`docs/branching.md`](docs/branching.md) has the whole model; the reasons
-are [decision 0026](docs/decisions/0026-branches-and-contributions.md)
-and [decision 0027](docs/decisions/0027-branch-names-and-merges.md).
+are decision 0026
+and decision 0027.
 
 - **A change** goes on a branch of its own, from `main`, and comes back as
   a pull request to `main`, from the repository or from a fork. **Its name
@@ -414,7 +414,7 @@ and [decision 0027](docs/decisions/0027-branch-names-and-merges.md).
   (after `git fetch --tags`, for a hotfix).
 - **`main` changes only by pull request**, with its checks passed, for the
   maintainer too
-  ([decision 0026](docs/decisions/0026-branches-and-contributions.md));
+  (decision 0026);
   the `release/` and `hotfix/` branches and the release tags are
   protected as well ([what GitHub enforces](docs/branching.md#what-github-enforces)).
 
@@ -434,7 +434,7 @@ and [decision 0027](docs/decisions/0027-branch-names-and-merges.md).
    back into `main` with a merge commit. Rebase merges are not used.
 
 A pull request that changes a decision recorded in
-[`docs/decisions/`](docs/decisions/README.md) adds a record that
+`docs/decisions/` adds a record that
 supersedes it.
 
 ## Signing off commits (DCO)
@@ -454,7 +454,7 @@ the right to send it under the project's licence, and that it is public
 with your sign-off. That is all: there is no contributor licence
 agreement, nothing is assigned, and your contribution is licensed under
 Apache-2.0 like the rest
-([licensing](docs/evaluating/licensing.md#the-licence-of-kmipkit)).
+(licensing).
 Use a name and an address you are known by; GitHub's no-reply address
 (`<id>+<user>@users.noreply.github.com`) is fine if it is the commit's
 author address. The maintainer signs off his own commits too, those he

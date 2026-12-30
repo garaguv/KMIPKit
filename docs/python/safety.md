@@ -162,7 +162,7 @@ Python, and is bounded and parsed into errors:
   turns that off (`insecure_skip_verification`).
 
 The parsers are fuzzed; what that covers and what it does not is in
-[security.md](../evaluating/security.md#what-is-read-from-the-network).
+security.md.
 Nothing received is unpickled, evaluated or turned into Python objects by
 name, and nothing is loaded or run: the package copies what the library
 read into its dataclasses, `Item`s, `int`s, `str`s and `bytes`. What the

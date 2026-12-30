@@ -6,7 +6,7 @@ core dump, in swap, or in the answer to a bug that reads memory it should not.
 KMIPKit overwrites with zeros the memory it controls that may hold a secret,
 using the [`zeroize`](https://docs.rs/zeroize) crate so that the compiler
 cannot optimize the write away. The reasons are in
-[decision 0011](decisions/0011-erase-secrets-with-zeroize.md).
+decision 0011.
 
 This reduces how long a secret lives in memory. It does not make the process
 safe to inspect while it runs: see [What is not erased](#what-is-not-erased).
@@ -137,7 +137,7 @@ bytes a move left behind on its stack, are the caller's to erase.
 - **The copy the `openssl` crate makes of a PKCS#12 password**: it turns it
   into a `CString` to give it to OpenSSL, and frees it without erasing it.
   Avoiding it would need `unsafe` code that handles a password, which the library
-  does not have ([security](evaluating/security.md)). The passphrase of a
+  does not have (security). The passphrase of a
   PEM key has no such copy: the library writes it straight into OpenSSL's
   buffer, which OpenSSL cleanses.
 - **JSON and XML**: the text is built in strings that grow, and parsed by

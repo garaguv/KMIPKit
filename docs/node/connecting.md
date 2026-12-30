@@ -121,7 +121,7 @@ password is a string, which JavaScript cannot erase
 Once, when the client opens its first connection. The connections it opens
 later, and the others of a pool, use what was read. A certificate renewed on
 disk is used by the clients and pools connected after
-([performance](../performance.md#connections)).
+(performance).
 With [`crlFile`](#revoked-certificates) they are read for each connection.
 
 ## TLS versions and cipher suites

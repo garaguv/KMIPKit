@@ -3,7 +3,7 @@
 Part of the [C# guide](../csharp.md). The Rust client starts a request with a
 method taking what the operation always needs, and adds optional fields with
 chained methods. `Client` and `AsyncPool` expose the same 24 shortcuts in C#
-PascalCase ([decision 0028](../decisions/0028-shortcuts-in-every-binding.md)):
+PascalCase (decision 0028):
 
 ```csharp
 CreateResponse created = client
@@ -29,7 +29,7 @@ Console.WriteLine($"created {created.UniqueIdentifier}");
 
 What is sent on the wire is identical, byte for byte. What each shortcut fills
 in besides its arguments is the same in every language and is listed in
-[shortcuts.md](../shortcuts.md#what-the-shortcuts-fill).
+shortcuts.md.
 
 The [request form](requests.md) remains available for every operation and field
 no shortcut covers ([below](#a-field-no-shortcut-covers)).
@@ -325,7 +325,7 @@ the state is already known.
 `AsyncPool.Retire(id, reason)` returns `RetireCall<Task<DestroyResponse>>` and
 runs the sequence asynchronously on one pooled connection. Because retire is
 multi-message, it has no `.Request` for a batch
-([where retire is](../shortcuts.md#where-retire-is)).
+(where retire is).
 
 ## Where they are tested
 

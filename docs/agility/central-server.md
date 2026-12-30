@@ -2,8 +2,8 @@
 
 A small server that holds the policies of many programs and pushes each
 new version to them as soon as it is written, over standard KMIP
-([decision 0036](../decisions/0036-crypto-agility-a-package-of-its-own.md),
-point 5, as [decision 0037](../decisions/0037-the-central-server-who-gets-what.md)
+(decision 0036,
+point 5, as decision 0037
 amends it). Each program is given the policies its line of
 [`clients.yaml`](clients-format.md) says, by the Common Name of its
 certificate, and applies them all. Each program answers whether it put

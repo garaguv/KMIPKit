@@ -1,8 +1,8 @@
 # Upgrading from 1.5 to 1.6.0
 
-1.6.0 brings [most of what the library does](cli/coverage.md) to the command line `kmipkit`, TLS sessions that are used again,
+1.6.0 brings most of what the library does to the command line `kmipkit`, TLS sessions that are used again,
 more control of a listener, the keys of tapes, and one format for the file of a vendor. What only some of the eight languages had
-is now in [all of them](languages.md): a shortcut for each operation, the payload of a message as an item, pools that open and
+is now in all of them: a shortcut for each operation, the payload of a message as an item, pools that open and
 close without waiting, and the tasks of crypto-agility a request at a time. It also puts limits on what a program takes
 from a server, a file or the environment, and refuses what it cannot trust or check: **most programs change nothing** for it.
 

@@ -17,7 +17,7 @@ it, and changing that key does not mean encrypting the data again.
 
 The format of what is sealed, and its cryptography, are in
 [envelope/format.md](envelope/format.md); why it is made so, in
-[decision 0043](decisions/0043-envelope-encryption.md).
+decision 0043.
 
 ## When to use it, and when not
 
@@ -338,7 +338,7 @@ both.
 
 | Limit | Default | Not beyond | Why |
 |---|---|---|---|
-| Messages of a reused data key | off | 2^32; more counts as 2^32 | [The arithmetic](decisions/0054-limits-of-a-reused-data-key.md#the-numbers). |
+| Messages of a reused data key | off | 2^32; more counts as 2^32 | The arithmetic. |
 | Bytes of a reused data key | 1 GiB | 1 TiB; more counts as 1 TiB | A data key that leaks opens all it sealed: 1 GiB bounds that, and one call per GiB is not noticed. |
 | Time of a reused or an opened data key | off | none | It is the window above. |
 | Opened data keys | off | none | Memory: about 250 bytes each. When full, the oldest goes. |
@@ -387,7 +387,7 @@ Details that matter sometimes:
   key part of their own, so opening them afterwards is one *Decrypt* for each,
   the first time.
 
-How much it saves is in [performance.md](performance.md#envelope-encryption);
+How much it saves is in performance.md;
 how many calls a program makes, in the [metrics](telemetry.md) of *Encrypt*
 and *Decrypt*.
 
@@ -457,7 +457,7 @@ goes on working.
 | The KMS key | The data keys, one for each message without reuse and one for each rewrap | 2^32 in all, of all the programs that use it, as in suite 1. KMIPKit cannot count them: change the KMS key before. |
 
 Byte by byte: [the format](envelope/format.md#suite-2). Why it is so:
-[decision 0071](decisions/0071-envelope-suite-2.md).
+decision 0071.
 
 ## Errors
 
@@ -524,4 +524,4 @@ was tried on the three.
 - The opened bytes are erased where the language lets the library do it
   (Rust's `Secret`, C's `kmip_buffer`); a copy the program makes is its to
   erase ([secrets.md](secrets.md)).
-- The threat model is in [what it protects against](evaluating/security.md#envelope-encryption).
+- The threat model is in what it protects against.

@@ -2,7 +2,7 @@
 
 The [central server](central-server.md) gives each program the policies
 one line of `clients.yaml` names, and nothing else
-([decision 0037](../decisions/0037-the-central-server-who-gets-what.md)).
+(decision 0037).
 A program is the **Common Name** (CN) of the certificate it connects with:
 not something it says of itself, so a program cannot choose its own
 policies. Whoever signs the certificates says who is who.

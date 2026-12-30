@@ -22,7 +22,7 @@ How each language does it: [Rust](rust/telemetry.md), [C](c/telemetry.md),
 [Java](java/telemetry.md), [C#](csharp/telemetry.md),
 [C++](cpp/telemetry.md), [Python](python/telemetry.md),
 [Go](go/telemetry.md), [Node.js](node/telemetry.md). Why it is made so:
-[decision 0047](decisions/0047-metrics-and-traces.md).
+decision 0047.
 
 ## The events
 

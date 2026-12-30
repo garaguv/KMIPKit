@@ -228,7 +228,7 @@ Every command takes the options of the connection, `--policy`, `--trusted`, `--t
 | See the names of a vendor, and check its file | `vendor list`, `show`, `check` | [The names of a vendor](cli/vendor.md) |
 | Send any other operation of KMIP, or read a message | `send`, `message show`, `message convert` | [Any operation](cli/send.md) |
 
-What the library does, row by row, and with which command: [the whole table](cli/coverage.md).
+What the library does, row by row, and with which command: the whole table.
 
 ### Identifiers from the standard input
 

@@ -155,7 +155,7 @@ The client answers these ([how](server-requests.md)).
 One line per call of `Client`, to look for a name or to copy; the comment
 names the KMIP operation and, in parentheses, the KMIP versions that have it
 when they are not all three. What each shortcut fills, and how it is written
-in the other languages, is in [shortcuts.md](../shortcuts.md).
+in the other languages, is in shortcuts.md.
 
 This page is complete by construction: `cargo xtask doc-examples --check`
 compiles it and fails if a call of `Client` is missing from it.

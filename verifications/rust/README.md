@@ -75,7 +75,7 @@ cargo run -p kmipkit-verify -- --host kms.example.com \
 
 It uses the library as any other program does, through its public
 interface, and nothing in it names a server
-([decision 0016](../../docs/decisions/0016-verification-is-its-own-project.md)).
+(decision 0016).
 
 | File in `src/` | What it has |
 |---|---|

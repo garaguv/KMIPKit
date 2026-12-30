@@ -3,7 +3,7 @@
 What can be relied on today, and what can change. The project's releases
 and the promises that hold for every language are in
 [releases](../releases.md) and
-[governance](../evaluating/governance.md#releases-and-versions); the C
+governance; the C
 interface the package is built on has its own page,
 [C stability](../c/stability.md), and everything said there holds here.
 
@@ -15,7 +15,7 @@ interface the package is built on has its own page,
 | Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `python-v1.6.0`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](../releases.md#what-a-release-contains)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](install.md#from-pypi)). |
 | Classifier | `Development Status :: 5 - Production/Stable`. |
 | Changelog | [`bindings/python/CHANGELOG.md`](../../bindings/python/CHANGELOG.md): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](../releases.md#writing-down-a-change). |
-| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](../releases.md#where-a-minor-may-be-stricter)). 1.5.0 is the one version that went further ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)), and 1.6.0 changed how two items [are compared](../upgrading-to-1.6.0.md#in-one-package-only). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next. |
+| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](../releases.md#where-a-minor-may-be-stricter)). 1.5.0 is the one version that went further (why, [what to change](../upgrading-to-1.5.0.md)), and 1.6.0 changed how two items [are compared](../upgrading-to-1.6.0.md#in-one-package-only). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next. |
 | Maintainers | One. |
 
 ## The package and the library
@@ -45,11 +45,11 @@ reads or writes memory wrongly; nothing can check that.
 
 | What | Why it can be relied on |
 |---|---|
-| The numbers of `Status` and the exception class of each | The kinds of error of the library, never renumbered ([decision 0018](../decisions/0018-errors-have-a-kind-with-a-number.md)). A test checks that every class is in [the exceptions](errors.md). |
-| Which kind comes from where (`error.origin`, and whether the class is under `KmipServerError` or `KmipLibraryError`) | Part of the interface, as the numbers are ([decision 0032](../decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md)). |
+| The numbers of `Status` and the exception class of each | The kinds of error of the library, never renumbered (decision 0018). A test checks that every class is in [the exceptions](errors.md). |
+| Which kind comes from where (`error.origin`, and whether the class is under `KmipServerError` or `KmipLibraryError`) | Part of the interface, as the numbers are (decision 0032). |
 | The names and numbers of `kmipkit.constants` | KMIP's, generated from the tables of the specification and named as it names them. They change only if the specification does (KMIP 3.0 is still a draft at OASIS). |
 | The names of the operations and fields | The specification's, in snake case; the methods are those of the Rust library. |
-| What is sent by default | What KMIP says. What a particular server needs is a setting, off by default ([decision 0013](../decisions/0013-standard-first-flexible-on-request.md)). |
+| What is sent by default | What KMIP says. What a particular server needs is a setting, off by default (decision 0013). |
 | The generated modules match the headers | `cargo xtask python --check` fails in CI if they do not. |
 
 ## The public interface
@@ -148,7 +148,7 @@ commit, and deploys them together, never one of them alone
 
 A program that keeps the package behind an interface of its own has one
 place to change
-([how](../evaluating/adoption.md#keeping-it-behind-an-interface-of-your-own)).
+(how).
 
 ## Python versions
 

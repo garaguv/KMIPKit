@@ -4,7 +4,7 @@ Part of the [Java guide](../java.md). For contributors who change the binding, a
 for reviewers: what is generated and what is written by hand, how a call
 reaches the native library, and what the tests check. Why there are
 bindings over a C ABI at all is
-[decision 0020](../decisions/0020-the-bindings.md); the C ABI itself is
+decision 0020; the C ABI itself is
 [c-abi.md](../c-abi.md).
 
 ## The layout
@@ -121,7 +121,7 @@ builds; the tests that need it are skipped when neither is there.
 | `ClientTest`, `AsyncPoolTest`, `ServeTest`, `NamesAndItemsTest` | What `crates/kmipkit-ffi/tests/c/abi.c` checks in C, in Java: names and statuses, items in the three encodings, attributes, a key's life with its errors, KMIP 3.0 over HTTPS and JSON, batches, a pool shared by threads, the asynchronous pool, a transport of the test's own, a handler and a listener; and that every object created was destroyed. |
 | `AsyncClientTest` | `AsyncClient`: several requests over one connection, one cancelled on its way or lost goes back, closing it on the library's thread and with its pool. |
 | `AsyncChangesTest` | What changes on an `AsyncPool` while it is used, read back from the echo server; a trace and a request hook replaced while requests run, called by those that had them and let go after; `AsyncPool.over` with a transport that answers at once, later, too late, with null, or fails in every way: closed once, its request erased. |
-| `DeepAnswersTest` | Answers of 64 levels, in JSON, XML and TTLV, read in a JVM of their own in threads with a trace function: what ended the process on Windows before [decision 0034](../decisions/0034-the-stack-of-the-callers-thread.md). |
+| `DeepAnswersTest` | Answers of 64 levels, in JSON, XML and TTLV, read in a JVM of their own in threads with a trace function: what ended the process on Windows before decision 0034. |
 | `OriginAndLogsTest` | Where each kind of error comes from, the messages and the detail; the library's logs: off by default, on from the program, the property and the environment, a logger that throws, and no secret in them at `TRACE`. |
 | `ReentryTest` | What a function the library calls may not do to the object it runs under, and what closing waits for. |
 | `SafetyTest` | The cases a review of the binding found. |
@@ -139,7 +139,7 @@ builds; the tests that need it are skipped when neither is there.
 | `TypesTest` | The classes of `io.github.kmipkit.types`: every one is built from `crates/kmipkit-ffi/tests/types.txt`, gives the bytes Rust writes and is read back field by field; what has no place is an error that names it; a password is not shown. |
 | `OperationsTest` | Every operation with every field, from `crates/kmipkit-ffi/tests/operations.txt`, in every form of a call ([testing](../testing.md#every-operation-with-every-field)). |
 | `StructuresTest` | The builders of structures (`CryptographicParameters`, `Structures`, `ProtocolVersion`) and `Cosmian.CertificateAttributes`, which gives the same item as C's `kmip_item_cosmian_certificate_attributes`; a required field is refused before sending, and a value no version defines is sent as given. |
-| `ShortcutsTest` | Every start and refinement of the [shortcuts](shortcuts.md), from a `Client` and from an `AsyncPool`: the request it builds, its preview and what the echo server receives are those of the same request in the request form; that the 24 starts of [shortcuts.md](../shortcuts.md) are here under their Rust names; a round trip with each the test server carries out (the life of a key, its attributes, *Locate*, *Encrypt* and *Decrypt*), alone and in a batch, and the others refused by name; that a `null` literal does not compile where a start and the request form share a name; what every shortcut has (`with`, `call`, `asynchronous`, `extensionField`, `validate`, `preview`). |
+| `ShortcutsTest` | Every start and refinement of the [shortcuts](shortcuts.md), from a `Client` and from an `AsyncPool`: the request it builds, its preview and what the echo server receives are those of the same request in the request form; that the 24 starts of shortcuts.md are here under their Rust names; a round trip with each the test server carries out (the life of a key, its attributes, *Locate*, *Encrypt* and *Decrypt*), alone and in a batch, and the others refused by name; that a `null` literal does not compile where a start and the request form share a name; what every shortcut has (`with`, `call`, `asynchronous`, `extensionField`, `validate`, `preview`). |
 | `RequestHookTest` | The [request hook](request-hook.md): it sees each request without its credentials; what it refuses, or fails on, is not sent, what it fills is; every client of a pool and the asynchronous pool ask it. |
 | `EnvelopeTest`, `BlindIndexTest` | [Envelope encryption](envelope.md) and the blind index: the vectors every language has, every size and every change of the sealed data, streams and files, the keys accepted, the rewrap of many files after a stop, the data keys kept and cleared, threads. |
 | `TelemetryTest` | Every call is an event, a measure and a span, in the names of OpenTelemetry. |

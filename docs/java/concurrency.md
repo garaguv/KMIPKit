@@ -176,7 +176,7 @@ static Item fetch(Pool pool, Semaphore permits, String key) throws InterruptedEx
 ```
 
 Which to choose, measured with 1000 virtual threads against the test
-server, 8 connections ([decision 0048](../decisions/0048-no-more-native-async-in-python-and-java.md)):
+server, 8 connections (decision 0048):
 the `Semaphore` and `Pool` gave about twice the requests per second of the
 `AsyncPool`, but each request held a carrier, and with 4 carriers other
 virtual threads waited up to 26 ms for one; with the `AsyncPool`, under 1

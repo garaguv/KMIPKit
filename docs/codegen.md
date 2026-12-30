@@ -1,7 +1,7 @@
 # Code generation from the specification
 
 Protocol numbers (tags, enumeration values and mask bits) are never typed by
-hand ([decision 0005](decisions/0005-no-hardcoded-protocol-constants.md)).
+hand (decision 0005).
 They are extracted from the OASIS specification and turned into Rust, and
 from there into C, Java, C#, C++, Python, Go and Node.js: one source for every language.
 
@@ -91,7 +91,7 @@ The library writes `MGF1`.
 ## Step 3: generation
 
 `crates/xtask/src/codegen.rs` merges the three versions of each table into one
-Rust type ([decision 0004](decisions/0004-generic-enums-with-version-metadata.md)):
+Rust type (decision 0004):
 
 - the *Tag* table becomes `enum Tag`, plus `EXTENSION_TAGS` from its
   *Extensions* row;

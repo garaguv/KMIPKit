@@ -261,4 +261,4 @@ from outside then:
   revocation list.
 - It does not speak ACME, EST or SCEP: only KMIP.
 
-Why it is like this: [decision 0059](decisions/0059-certificates-expiry-and-renewal.md).
+Why it is like this: decision 0059.

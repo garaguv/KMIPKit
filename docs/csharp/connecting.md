@@ -131,7 +131,7 @@ A client reads the CA, certificate and key files once, when it opens its first
 connection, and builds OpenSSL's context from them; subsequent connections
 (reconnection after a drop, per-request connections, other connections in a
 pool) reuse that context without re-reading disk
-([performance](../performance.md#connections)). A certificate renewed on disk is
+(performance). A certificate renewed on disk is
 picked up by clients and pools connected afterwards.
 With [`CrlFile`](#revoked-certificates) they are read for each connection.
 
@@ -151,7 +151,7 @@ var old = new ClientOptions("kms.example.com")
 
 Both lists use OpenSSL syntax, not .NET `TlsCipherSuite` names. The library
 leaves the default choice to OpenSSL
-([decision 0008](../decisions/0008-tls-with-openssl.md)).
+(decision 0008).
 
 ### Key exchange groups and post-quantum TLS
 

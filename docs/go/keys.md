@@ -87,7 +87,7 @@ compromise), and *Destroy*, each in a message of its own.
 `kmipkit.WithState(kmipkit.StateDeactivated)` gives the state the program
 knows and saves the *Get Attributes*. The first request that fails is the
 error, and what was done stays done
-([retiring an object](../shortcuts.md#retiring-an-object)).
+(retiring an object).
 
 The other operations of an object's life: *Archive* and *Recover* move it
 to and from storage the server keeps apart, *Obliterate* (KMIP 3.0) removes

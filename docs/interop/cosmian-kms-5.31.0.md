@@ -1357,7 +1357,7 @@ attribute (`cosmian_subject` in `verifications/rust/src/checks/operations.rs`).
 
 **What the library does.** It sends the standard attributes, as KMIP says,
 and has the structure as a vendor type, named by type in the request
-([decision 0012](../decisions/0012-vendor-extensions.md)):
+(decision 0012):
 `kmipkit::vendors::cosmian::CertificateAttributes`, given as any attribute
 (`.attribute(subject)`; `kmip_item_cosmian_certificate_attributes` in C,
 and the same class in each binding). The profile of Cosmian KMS does not

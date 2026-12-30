@@ -52,7 +52,7 @@ saying which:
 | Node.js | `error.origin` | `error instanceof KmipServerError` and `error instanceof KmipLibraryError`, both `KmipError` |
 
 Which kind has which origin is part of the interface, as the numbers are
-([decision 0032](decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md),
+(decision 0032,
 which says why each borderline kind is where it is).
 
 ### The message and the detail
@@ -114,7 +114,7 @@ Every language asks it of an error in one call (in Rust
 **The numbers are part of the interface.** A kind keeps its number in every
 version of the library and in every language that uses it through C; a new
 kind gets the next number; zero is never an error
-([decision 0018](decisions/0018-errors-have-a-kind-with-a-number.md)).
+(decision 0018).
 A test in `client/kind.rs` is the list that must not change.
 
 ## Hints

@@ -70,7 +70,7 @@ complete program.
 
 On tokio, with the feature `tokio`, there is a second client that does not
 block a thread while a request is in flight, `kmipkit::aio::Client`
-([decision 0015](../decisions/0015-async-is-a-second-client.md)):
+(decision 0015):
 
 ```toml
 kmipkit = { version = "1", features = ["tokio"] }

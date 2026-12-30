@@ -378,7 +378,7 @@ is needed to start.
 | Every setting, how C# spells it, its default | [csharp/settings.md](csharp/settings.md); when to change each: [configuration.md](configuration.md) |
 | What happens when a connection is lost; what is sent again; pools | [connections.md](connections.md) |
 | Every operation and its method | [csharp/operations.md](csharp/operations.md) |
-| Every shortcut, with its Rust name | [csharp/shortcuts.md](csharp/shortcuts.md); what each fills: [shortcuts.md](shortcuts.md) |
+| Every shortcut, with its Rust name | [csharp/shortcuts.md](csharp/shortcuts.md); what each fills: shortcuts.md |
 | Every exception, its cause and what to do | [csharp/errors.md](csharp/errors.md), [diagnostics.md](diagnostics.md#error-kinds) |
 | Closing, threads, callbacks, native memory, NativeAOT | [csharp/safety.md](csharp/safety.md) |
 | Secrets in memory and in logs | [csharp/safety.md](csharp/safety.md#secrets), [secrets.md](secrets.md) |
@@ -400,7 +400,7 @@ extensions live in `KmipKit.Vendors`.
 
 A program that wants to be able to move to another library keeps this one behind
 an interface of its own with the few things it does (`Encrypt`, `Decrypt`,
-`NewKey`...); [adoption](evaluating/adoption.md#keeping-it-behind-an-interface-of-your-own)
+`NewKey`...); adoption
 shows how. Nothing in the library works against that: identifiers are text, and
 keys and data come out as `byte[]`. What stays on the other side of the server
 (the keys, their names and attributes) is KMIP's, not this library's: any other

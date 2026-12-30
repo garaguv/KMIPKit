@@ -133,7 +133,7 @@ Everything read from the network is bounded and parsed into errors:
   turns that off.
 
 The parsers are fuzzed; what that covers and what it does not is in
-[security.md](../evaluating/security.md#what-is-read-from-the-network).
+security.md.
 
 The crate has one file with `unsafe` code,
 [`src/module.rs`](../../crates/kmipkit/src/module.rs) (from 1.5.0 on), which asks OpenSSL for the state
@@ -141,7 +141,7 @@ of its FIPS module, for a nonce made inside it, for a key derivation and to add 
 that you give as text, and reads nothing of a server. From 1.6.0 on it also asks the system whether the
 program has more rights than who started it. The lint `unsafe_code = "deny"` refuses it
 anywhere else. The rest of OpenSSL, which is C, is reached through the `openssl` crate
-([security.md](../evaluating/security.md#unsafe-and-the-boundary-with-other-languages)).
+(security.md).
 
 ## Secrets
 

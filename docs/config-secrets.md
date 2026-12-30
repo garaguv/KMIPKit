@@ -24,9 +24,9 @@ spring:
 | C | A function of a few lines, to copy | [C](c/keys.md#a-secret-for-the-programs-settings) |
 | C++ | A function of a few lines, to copy | [C++](cpp/keys.md#a-secret-for-the-programs-settings) |
 | Any program, without code | `kmipkit run -- PROGRAM`, which gives it in an environment variable | [The command line](cli/run.md#kmipkit-run) |
-| In Kubernetes | The operator or the CSI provider of KMIPKit give it as a Secret or as a file | [decision 0057](decisions/0057-secrets-in-configuration.md#kubernetes) |
+| In Kubernetes | The operator or the CSI provider of KMIPKit give it as a Secret or as a file | decision 0057 |
 
-Why it is so: [decision 0057](decisions/0057-secrets-in-configuration.md).
+Why it is so: decision 0057.
 
 ## How a secret is named
 

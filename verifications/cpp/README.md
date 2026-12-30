@@ -71,7 +71,7 @@ the defaults of the server are not those of before.
 standard defines, is the default. Each suite has its own result, and a check that needs an
 option or an operation that is not there is *not run*, which is no failure. The suites
 `oasis`, `security`, `load` and `tools` are only in the program of Rust
-([why](../../docs/decisions/0082-the-verification-in-suites.md)).
+(why).
 
 ```sh
 verifications/cpp/build/kmipkit-verify-cpp --host kms.example.com \

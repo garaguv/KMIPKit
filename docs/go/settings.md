@@ -56,7 +56,7 @@ made, and one `Options` can make several.
 | `KeyPassphrase` | none: an encrypted key is `StatusConfiguration` when connecting | The passphrase of the PEM private key, if it is encrypted: a `SecretText`. Nothing asks for it on the terminal. |
 | `ServerName` | the host, an IPv6 address without its zone | The name the server's certificate must have. |
 | `InsecureSkipVerification` | false: verify | Whether the server's certificate is checked at all. Only for tests. |
-| `RequireSubjectAltName` | false | Look for the name of the server only in the *Subject Alternative Name* of its certificate ([decision 0090](../decisions/0090-the-name-of-the-server.md)). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
+| `RequireSubjectAltName` | false | Look for the name of the server only in the *Subject Alternative Name* of its certificate (decision 0090). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
 | `Username` | none | A *Username and Password* credential sent with every request. |
 | `Password` | none | Its password: a `SecretText`. |
 | `Credentials` | none | More credentials, of any type, sent with every request: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). From 1.4.0 on. |

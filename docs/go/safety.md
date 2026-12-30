@@ -145,7 +145,7 @@ and is bounded and parsed into errors:
   turns that off.
 
 The parsers are fuzzed; what that covers and what it does not is in
-[security.md](../evaluating/security.md#what-is-read-from-the-network).
+security.md.
 Nothing received is decoded into Go values by reflection or by name, and
 nothing is loaded or run: a response becomes the structs of the package,
 `*Item`s, numbers, texts and byte slices.

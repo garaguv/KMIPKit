@@ -1,7 +1,7 @@
 # Architecture
 
 Where everything lives and how a request flows. For why it is this way,
-each section links to its [decision record](decisions/README.md).
+each section links to its decision record.
 
 ## Overview
 
@@ -49,14 +49,14 @@ Three consequences, which the rest of the repository relies on:
 
 - **A behaviour exists once.** How a message is encoded, when a request
   is sent again, what an error means: decided in `kmipkit`, the same in
-  eight languages ([decision 0019](decisions/0019-the-c-abi.md),
-  [0020](decisions/0020-the-bindings.md)).
+  eight languages (decision 0019,
+  0020).
 - **A protocol number is written once**, in the tables of `spec/`, copied
   from the OASIS documents. Every constant in every language is generated
   from them ([codegen.md](codegen.md)).
 - **A server is verified the same way from every language**: the
   programs of `verifications/` must give the same report
-  ([decision 0016](decisions/0016-verification-is-its-own-project.md)).
+  (decision 0016).
 
 ## The Rust library
 
@@ -87,8 +87,8 @@ operation of KMIP 2.0, 2.1 and 3.0, over TLS and HTTPS, in TTLV, JSON and
 XML. Of these layers only `transport` touches the network or the file system,
 but for the files a program loads (`profiles::load_file`, `vendors::load_file`, with the
 `profile-files` feature); everything below it is pure, which is what lets the asynchronous client share it
-([decision 0007](decisions/0007-synchronous-first-io-free-core.md),
-[0015](decisions/0015-async-is-a-second-client.md)).
+(decision 0007,
+0015).
 
 Over `client` are the modules that do a whole task with it: `envelope` and
 `blind_index` ([envelope.md](envelope.md), [blind-index.md](blind-index.md)),
@@ -190,7 +190,7 @@ The typed model of KMIP:
   `XxxResponse` type. Both implement `Payload` (`encode` to and `decode` from
   the fields of a payload); the request also implements `Operation`, which
   names the operation and its response type (see
-  [decision 0006](decisions/0006-request-response-per-operation.md)).
+  decision 0006).
   The payloads are declared as tables with the `payload!` and `structure!`
   macros of `layout` (see [adding-an-operation.md](adding-an-operation.md));
   the few a table cannot express are written by hand and say why.
@@ -239,7 +239,7 @@ Either transport can write messages in JSON or XML instead of TTLV
 (`Encoding`): it translates with `codec` on the way out and back, so the
 layers above only ever see TTLV. HTTPS is implemented here rather than with an
 HTTP library; see
-[decision 0010](decisions/0010-https-and-text-encodings-in-the-transport.md).
+decision 0010.
 
 `TlsConfig` holds the settings: certificate authorities, client certificate
 (PEM or PKCS#12), server name, cipher suites, timeout. TLS 1.2 is the minimum
@@ -263,7 +263,7 @@ version negotiation, and fluent calls such as
   `client/calls/`, one file per group: `objects`, `attributes`,
   `cryptography`, `server`; and `retire`, `client.retire(id, reason)`,
   which is not one operation but up to three requests in a row
-  ([shortcuts.md](shortcuts.md#retiring-an-object)).
+  (shortcuts.md).
 - Attributes are given in two equivalent ways, which mix:
   `.attribute(Attribute::Extractable(false))`, or `.extractable(false)`, a
   method of the `WithAttributes` trait. The trait has one method per
@@ -291,7 +291,7 @@ version negotiation, and fluent calls such as
   tree as it travels, the same for every operation and version: a single
   request, each request of a batch, a raw send. A mismatch is
   `Error::IdentifierMismatch`; `IdentifierCheck::Off` turns it off
-  ([decision 0029](decisions/0029-a-response-names-the-object-of-its-request.md)).
+  (decision 0029).
 - Every response type has three fields of type `Raw`: `raw_ttlv`, `raw_json`
   and `raw_xml`. The one of the connection's encoding holds the whole
   response message exactly as the server sent it (`bytes()`, and `text()`
@@ -313,26 +313,26 @@ version negotiation, and fluent calls such as
   be sent again) is `client/core.rs`, which does no I/O. The synchronous
   `Client` and the asynchronous one (`kmipkit::aio`, feature `tokio`) each
   have a `Core` and differ only in how they carry the bytes
-  ([decision 0015](decisions/0015-async-is-a-second-client.md)).
+  (decision 0015).
 - A lost connection is opened again (one the server closed while idle,
   before anything is written: `Transport::can_be_reused`), and a request is repeated only when
   doing it twice cannot differ from doing it once, or the program says so (`Retry::also`); `client/pool.rs` shares
   connections between threads
   ([connections.md](connections.md),
-  [decision 0014](decisions/0014-connections-reconnect-retry-pool.md)).
+  decision 0014).
 - Everything the client decides (timeouts, retries, sizes, versions) is a
   setting of the builder with a default ([configuration.md](configuration.md),
-  [decision 0017](decisions/0017-client-decisions-are-settings.md)).
+  decision 0017).
 - Every error has one of fifteen kinds with a fixed number (`client/kind.rs`),
   an origin (the server or the library) that the kind decides and, when the
   library can tell, a hint; `client/trace.rs` tells a program
   about every exchange without its secrets ([diagnostics.md](diagnostics.md),
-  [decision 0018](decisions/0018-errors-have-a-kind-with-a-number.md)).
+  decision 0018).
 - What the library does is written to the `log` facade through `logging.rs`
   (the targets, the `conn=N call=M` of each line); the C library installs
   the logger, `kmipkit-ffi/src/logs.rs`, which every binding reaches
   through `kmip_log_set`
-  ([decision 0032](decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md)).
+  (decision 0032).
 - `Client::over(transport, version)` accepts any `Transport`, which is how the
   tests run the client against an in-memory server.
 
@@ -391,12 +391,12 @@ client.encrypt(&key, data).send()
 | `crates/kmipkit-ffi/` | The C ABI ([c-abi.md](c-abi.md)): `extern "C"` functions over the public API of `kmipkit`, with no behaviour of their own. Only this crate, `crates/kmipkit-agility-ffi` and `crates/kmipkit-pkcs11` allow `unsafe`, besides one file of the library (`src/module.rs`). `include/` (the headers) and `src/generated.rs` are generated by `cargo xtask ffi` from the Rust source and from `spec/`. `examples/` are the C examples. |
 | `crates/kmipkit-cli/` | The command line `kmipkit` ([cli.md](cli.md)), over the public API of `kmipkit`, `kmipkit-agility` and `kmipkit-probe`. |
 | `crates/kmipkit-agility/`, `crates/kmipkit-agility-ffi/` | Crypto-agility ([agility.md](agility.md)): policies, their store and the central server, over the public API of `kmipkit`; and its C ABI, which the packages `bindings/*-agility` use. |
-| `bindings/` | The bindings ([java.md](java.md), [csharp.md](csharp.md), [cpp.md](cpp.md), [python.md](python.md), [go.md](go.md), [node.md](node.md)): a small runtime written by hand over the C ABI, and the requests, responses and constants generated by `cargo xtask java`, `csharp`, `cpp`, `python`, `go` and `node` ([decision 0020](decisions/0020-the-bindings.md), [0063](decisions/0063-the-node-binding.md)). Also here: `<language>-agility/`, the same for crypto-agility; `java-spring-boot/` and `csharp-aspnetcore/`, over the bindings of Java and C#; and `go-terraform/`, the Terraform provider ([terraform.md](terraform.md)), over that of Go. |
+| `bindings/` | The bindings ([java.md](java.md), [csharp.md](csharp.md), [cpp.md](cpp.md), [python.md](python.md), [go.md](go.md), [node.md](node.md)): a small runtime written by hand over the C ABI, and the requests, responses and constants generated by `cargo xtask java`, `csharp`, `cpp`, `python`, `go` and `node` (decision 0020, 0063). Also here: `<language>-agility/`, the same for crypto-agility; `java-spring-boot/` and `csharp-aspnetcore/`, over the bindings of Java and C#; and `go-terraform/`, the Terraform provider ([terraform.md](terraform.md)), over that of Go. |
 | `ides/` | The plugins for VS Code and the JetBrains IDEs ([editors.md](editors.md)). |
 | `crates/kmipkit-kubernetes/` | The operator and the provider of the Secrets Store CSI Driver ([kubernetes.md](kubernetes.md)), over the public API of `kmipkit`: a project of its own, outside the workspace. `api.rs` has the resources, `kms.rs` what is asked of the KMS, `operator.rs` the reconcilers, `csi.rs` the provider. |
 | `crates/kmipkit-pkcs11/` | The PKCS#11 module ([pkcs11.md](pkcs11.md)), a `cdylib` over the public API of `kmipkit`: `lib.rs` has the functions of C, `memory.rs` follows their pointers, `process.rs` keeps the module of the process, `token.rs` turns the objects of the KMS into those of PKCS#11, `operation.rs` has the mechanisms, and `provider/` is what OpenSSL loads as a provider. It reads the configuration file with the source of the command line. |
 | `crates/kmipkit-test-server/` | The fake servers of the tests as a program, for the tests of the bindings. |
-| `crates/kmipkit-bench/` | The benchmark: the library without a network, against a server that answers at once, and against a KMS ([performance.md](performance.md)). |
+| `crates/kmipkit-bench/` | The benchmark: the library without a network, against a server that answers at once, and against a KMS (performance.md). |
 | `crates/kmipkit-oasis-player/` | The player of the OASIS test cases ([oasis-player.md](oasis-player.md)): a library and a program over the public API of `kmipkit`, with raw trees. `lib.rs` reads a case, plays it and is the replay double; `compare.rs` has the variations the Profiles permit. |
 
 ## Build order

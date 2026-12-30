@@ -452,7 +452,7 @@ of it is needed to start.
 | Every setting, how Java spells it, its default | [java/settings.md](java/settings.md); when to change each: [configuration.md](configuration.md) |
 | What happens when a connection is lost; what is sent again; pools | [connections.md](connections.md) |
 | Every operation and its method | [java/operations.md](java/operations.md) |
-| Every shortcut, with its Rust name | [java/shortcuts.md](java/shortcuts.md); what each fills: [shortcuts.md](shortcuts.md) |
+| Every shortcut, with its Rust name | [java/shortcuts.md](java/shortcuts.md); what each fills: shortcuts.md |
 | Every exception, its cause and what to do | [java/errors.md](java/errors.md), [diagnostics.md](diagnostics.md#error-kinds) |
 | Closing, threads, callbacks, native memory, what a crash looks like | [java/safety.md](java/safety.md) |
 | Secrets in memory and in logs | [java/safety.md](java/safety.md#secrets), [secrets.md](secrets.md) |
@@ -479,7 +479,7 @@ mvn -q -f bindings/java/pom.xml javadoc:javadoc
 
 A program that wants to be able to move to another library keeps this one behind an
 interface of its own with the few things it does (`encrypt`, `decrypt`,
-`newKey`...); [adoption](evaluating/adoption.md#keeping-it-behind-an-interface-of-your-own)
+`newKey`...); adoption
 shows how. Nothing in the library works against that: identifiers are text,
 and keys and data come out as `byte[]`. What stays on the other side of the
 server (the keys, their names and attributes) is KMIP's, not this library's:

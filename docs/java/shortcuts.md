@@ -4,7 +4,7 @@ Part of the [Java guide](../java.md). The Rust client starts a request with
 a method that takes what the operation always needs, and adds the rest with
 methods of what it returns. `Client` and `AsyncPool` have the same
 shortcuts, with the same names in Java's case
-([decision 0028](../decisions/0028-shortcuts-in-every-binding.md)):
+(decision 0028):
 
 ```java
 CreateResponse created = client
@@ -32,7 +32,7 @@ The shortcut builds that same `CreateRequest`, and what is sent is the
 same, byte for byte. What each shortcut puts in its request besides its
 arguments (here the object type, the algorithm and the length, first in
 the list) is the same in every language, and listed once in
-[shortcuts.md](../shortcuts.md#what-the-shortcuts-fill).
+shortcuts.md.
 
 The [request form](requests.md) stays: it has every field of every
 operation, and it is what to use for a field no shortcut
@@ -357,7 +357,7 @@ returns at once with a `CompletableFuture<DestroyResponse>`, and the pool
 sends the requests one after the other on one of its connections
 (`RetireCall<T>` is typed by what `send()` returns, as the other shortcuts
 are). It has no request to put in a batch
-([where retire is](../shortcuts.md#where-retire-is)).
+(where retire is).
 
 ## Where they are tested
 

@@ -227,7 +227,7 @@ handling them in C#.
 
 If a server echoes a different Unique Identifier than requested, `KmipKit`
 refuses the response with `ErrorKind.InvalidResponse`
-([decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)).
+(decision 0029).
 If a server deliberately normalizes identifier formatting (e.g. case or prefix),
 disable the check with `.WithIdentifierCheck(IdentifierCheck.Off)` on
 `ClientOptions`, `Call`, or `Batch`.

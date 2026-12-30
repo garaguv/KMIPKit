@@ -115,7 +115,7 @@ authorities and of the client's certificate and key once, when the first
 of them connects, and make OpenSSL's context from them; every connection
 after (again after one is lost, one for each request, those of a pool)
 uses that context, without reading the files or the system's authorities
-again ([performance](../performance.md#connections)). A certificate renewed
+again (performance). A certificate renewed
 on disk is used by the clients of a builder given `.tls(...)` again. A
 `TlsConfig` given straight to `TlsTransport::connect` is read for each
 connection.
@@ -144,7 +144,7 @@ an error of `connect()`, of the kind `Configuration`.
 Both lists are in OpenSSL's format. The KMIP Profiles name suites that a
 server must offer; whether the library should offer only those by default
 is an open question
-([decision 0008](../decisions/0008-tls-with-openssl.md)). Today it leaves
+(decision 0008). Today it leaves
 the choice to OpenSSL.
 
 ### Key exchange groups and post-quantum TLS

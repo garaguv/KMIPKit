@@ -6,7 +6,7 @@ operation needs and refines it with methods:
 Python has the same calls, with the same names and the same arguments in
 the same order, written as Python writes such things: one method, the
 refinements as keyword arguments
-([decision 0028](../decisions/0028-shortcuts-in-every-binding.md)).
+(decision 0028).
 
 <!-- python-example: bindings/python/tests/guide.py#shortcuts -->
 ```python
@@ -51,7 +51,7 @@ RequestMessage
 ```
 
 A shortcut builds the request the request form builds
-([what each fills](../shortcuts.md#what-the-shortcuts-fill), the same in
+(what each fills, the same in
 every language): what it sends is the same, and so is everything that can
 be done with a request. The methods are those of the operations
 ([the list](operations.md)): the client's, the asynchronous pool's (as
@@ -186,7 +186,7 @@ decrypted = client.decrypt(
 ## What a shortcut fills
 
 What each shortcut puts in the request besides its arguments is the same
-in every language: [shortcuts.md](../shortcuts.md#what-the-shortcuts-fill).
+in every language: shortcuts.md.
 What is particular to Python:
 
 - **The order of the attributes** is the order Rust gives them when its
@@ -334,7 +334,7 @@ gives the state the program knows and saves the first. An `AsyncPool` has it too
 `await pool.retire(unique_identifier, reason)`, whose requests the pool
 sends one after the other on one of its connections. `Batch` has no
 `retire`: it has no request to put in a batch
-([where retire is](../shortcuts.md#where-retire-is)).
+(where retire is).
 
 ## Where they are tested
 

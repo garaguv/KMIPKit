@@ -45,7 +45,7 @@ the new key signs: luis
 without the old key, its token: refused
 ```
 
-Why it is made so: [decision 0058](decisions/0058-signing-tokens.md).
+Why it is made so: decision 0058.
 
 ## Which algorithm
 

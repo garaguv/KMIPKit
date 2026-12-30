@@ -33,7 +33,7 @@ npm install kmipkit-agility     # only for crypto-agility; it needs kmipkit and 
 - **One package for every system.** It is about 35 MB to download and has the
   libraries of the five platforms, so a lock file, a cache or a
   `node_modules` made on one system serves on another
-  ([why](../decisions/0063-the-node-binding.md)). An image for one platform
+  (why). An image for one platform
   may delete the other folders of `node_modules/kmipkit/prebuilt/`.
 - **The file of a release** can be installed as well, without a connection to
   npm or to check where it was made: `npm install ./kmipkit-1.6.0.tgz`,

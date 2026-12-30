@@ -167,7 +167,7 @@ What the project does so that the third does not happen:
 - The Rust library has no `unsafe` code of its own, but a few calls to OpenSSL
   in one file; the C ABI, which must
   have it, is where the pointers of other languages are checked
-  ([security](../evaluating/security.md#unsafe-and-the-boundary-with-other-languages)).
+  (security).
 - The binding never gives the library a pointer it could misuse from Java:
   closed objects are refused in Java, callbacks cannot free what is in use,
   and every structure is laid out as the C header says, which a test
@@ -208,7 +208,7 @@ and is bounded and parsed into errors:
   turns that off.
 
 The parsers are fuzzed; what that covers and what it does not is in
-[security.md](../evaluating/security.md#what-is-read-from-the-network).
+security.md.
 Nothing received is deserialized into Java classes by name, and nothing is
 loaded or run: a response becomes records, `Item`s, numbers, texts and
 `byte[]`.

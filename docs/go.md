@@ -469,7 +469,7 @@ go doc -all github.com/garaguv/KMIPKit/bindings/go | less
 
 A program that wants to be able to change library keeps this one behind an
 interface of its own with the few things it does (`Encrypt`, `Decrypt`,
-`NewKey`...); [adoption](evaluating/adoption.md#keeping-it-behind-an-interface-of-your-own)
+`NewKey`...); adoption
 shows how, and in Go that interface is also what a test replaces with a
 fake. Nothing in the library works against that: identifiers are text
 (`id.Text`), and keys and data come out as `[]byte`. What stays on the other

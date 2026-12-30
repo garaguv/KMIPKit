@@ -34,7 +34,7 @@ vendors/<other>/   →  kmipkit::vendors::<other>
 ```
 
 The decision and its reasons are in
-[decision 0012](decisions/0012-vendor-extensions.md).
+decision 0012.
 
 A vendor's tables are not a **server profile** ([profiles.md](profiles.md)):
 the tables say what a product adds to KMIP, a profile says how a connection

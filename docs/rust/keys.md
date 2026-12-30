@@ -104,7 +104,7 @@ unless the reason is a compromise); and *Destroy*, whose response it
 returns. `.state(..)` gives the state the program knows and saves the
 *Get Attributes*. The first request that fails ends the call with its
 error, and what was done stays done
-([retiring an object](../shortcuts.md#retiring-an-object)).
+(retiring an object).
 
 ```rust
 use kmipkit::protocol::attributes::RevocationReason;

@@ -8,7 +8,7 @@ as in [configuration.md](configuration.md); each language's connecting page
 shows them in its own code ([Rust](rust/connecting.md#timeouts-retries-and-reconnection),
 [C](c/connecting.md), [Java](java/connecting.md), [C#](csharp/connecting.md), [C++](cpp/connecting.md), [Python](python/connecting.md),
 [Go](go/connecting.md), [Node.js](node/connecting.md)). The reasons are in
-[decision 0014](decisions/0014-connections-reconnect-retry-pool.md).
+decision 0014.
 
 | To know | Read |
 |---|---|
@@ -46,7 +46,7 @@ connection for each message and closes it when the response arrives, so
 nothing stays open while the program is idle. That costs a handshake per
 request (about 2.4 ms between two machines of one cloud zone, against
 120 µs for a request on an open connection:
-[performance](performance.md#connections)); it is for servers or networks
+performance); it is for servers or networks
 that do not keep idle connections, and for programs that talk to the
 server rarely. The certificates are read once either way: a client
 makes OpenSSL's context on its first connection and keeps it.
@@ -235,7 +235,7 @@ per request, the trace.
 
 | Language | Without blocking a thread | Where |
 |---|---|---|
-| Rust | A second client, `kmipkit::aio::Client`, and its pool `aio::Pool`, on tokio, behind the feature `tokio` ([decision 0015](decisions/0015-async-is-a-second-client.md)) | [Rust concurrency](rust/concurrency.md#asynchronous-code) |
+| Rust | A second client, `kmipkit::aio::Client`, and its pool `aio::Pool`, on tokio, behind the feature `tokio` (decision 0015) | [Rust concurrency](rust/concurrency.md#asynchronous-code) |
 | C | `kmip_async_pool`: a request returns at once, and a function of the program is called with the response | [C pools](c/pools.md) |
 | Java | `AsyncPool`, whose methods return a `CompletableFuture` | [Java concurrency](java/concurrency.md) |
 | C# | `AsyncPool`, whose methods return a `Task<T>` | [C# concurrency](csharp/concurrency.md) |
@@ -248,7 +248,7 @@ The asynchronous pools of C, Java, C#, C++, Python, Go and Node.js are the Rust
 asynchronous pool, behind the C ABI: one thread of the library drives
 their connections. Each can be changed while it is used (its credentials,
 vendors, settings, trace and request hook) and can run over a transport of the program
-([decision 0041](decisions/0041-the-asynchronous-pool-changes-and-takes-a-transport.md)).
+(decision 0041).
 Cancelling a request under way, with what each language has for it, closes
 its connection, as [in Rust](rust/concurrency.md#cancelling-a-call): the
 server may have done it, or be doing it, and nothing of it is undone. One that

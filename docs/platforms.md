@@ -44,11 +44,11 @@ C, Java, C#, C++, Python, Go and Node.js load the native library `kmipkit_c`
 (`libkmipkit_c.so`, `libkmipkit_c.dylib`, `kmipkit_c.dll`), built with
 `cargo build -p kmipkit-ffi`. No binding has a dependency outside its
 language's standard library
-([supply chain](evaluating/supply-chain.md#what-each-binding-adds)).
+(supply chain).
 
 ## OpenSSL: installed apart, or inside
 
-TLS is done with OpenSSL ([decision 0008](decisions/0008-tls-with-openssl.md)).
+TLS is done with OpenSSL (decision 0008).
 Whether a program's machine needs it installed depends on the language and
 the system:
 
@@ -132,7 +132,7 @@ and Windows on x86-64.
 | Build with the oldest Rust supported (1.94): the workspace, and the library without the asynchronous client | yes | | | `ci.yml` |
 | The C library and its examples built as a C program would | make, CMake | make, CMake | CMake | `ci.yml` |
 | The C test program, with the address and undefined-behaviour sanitizers | yes | yes | | `ci.yml` (part of the Rust tests; Unix only) |
-| The stack each call uses, in the build a release has ([the measures](evaluating/stack.md)) | yes | yes | yes | `ci.yml` |
+| The stack each call uses, in the build a release has (the measures) | yes | yes | yes | `ci.yml` |
 | The C library without its asynchronous pool and the probe: its tests, the C program included, and a program built against it | yes | | | `ci.yml` |
 | The C library installed with `make install` and found with pkg-config | yes | yes | | `ci.yml` |
 | Java 22 and Java 25 | yes | yes | yes | `java.yml` |
@@ -204,4 +204,4 @@ Listed here so that nobody has to find out the hard way:
   before it is published, and the crates and the jars that reach a registry are
   the files of the release
   ([releases](releases.md#registries),
-  [governance](evaluating/governance.md#releases-and-versions)).
+  governance).

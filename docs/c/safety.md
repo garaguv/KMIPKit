@@ -140,7 +140,7 @@ becomes a status:
   kept. No depth above 128 is accepted, whatever `max_depth` says, so that a
   message cannot overflow the stack that reads it. A thread that calls the
   library should have 320 KB of stack free
-  ([what each call uses](../evaluating/stack.md)); on Windows the functions
+  (what each call uses); on Windows the functions
   commit them.
 - A response that is not valid KMIP is `KMIP_STATUS_INVALID_RESPONSE`,
   never skipped over in silence.
@@ -148,7 +148,7 @@ becomes a status:
   sets `insecure_skip_verification`.
 
 The parsers are the Rust library's, and are fuzzed
-([what is read from the network](../evaluating/security.md#what-is-read-from-the-network)).
+(what is read from the network).
 
 ## What a program can make the library do
 

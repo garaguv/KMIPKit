@@ -69,7 +69,7 @@ standard defines, is the default, and `vendor`, what a product adds, runs too wi
 `--vendor`. Each suite has its own result, and a check that needs an
 option or an operation that is not there is *not run*, which is no failure. The suites
 `oasis`, `security`, `load` and `tools` are only in the program of Rust
-([why](../../docs/decisions/0082-the-verification-in-suites.md)).
+(why).
 
 ```sh
 KMIPKIT_LIBRARY=$PWD/target/debug/libkmipkit_c.so \

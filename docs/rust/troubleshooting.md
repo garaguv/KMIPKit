@@ -394,7 +394,7 @@ A server that writes the identifier in a form of its own (the same object,
 spelled another way) is told apart with
 `.identifier_check(IdentifierCheck::Off)`, on the builder for the
 connection or on one call ([configuration](../configuration.md#server-compatibility),
-[decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)).
+decision 0029).
 
 ## The pool has no free connection
 
@@ -413,7 +413,7 @@ use it ([A pool for several threads](concurrency.md#a-pool-for-several-threads))
 | The compiler says | Cause |
 |---|---|
 | No method named `extractable` (or `sensitive`, `comment`, `cryptographic_usage_mask`...) for a call | The methods named after an attribute come from a trait: add `use kmipkit::client::WithAttributes;`. |
-| No method named `name` for `create_key_pair` | One name would go to both keys. Give each its own, with `private_key_attribute` and `public_key_attribute` ([why](../shortcuts.md#what-the-shortcuts-fill)). |
+| No method named `name` for `create_key_pair` | One name would go to both keys. Give each its own, with `private_key_attribute` and `public_key_attribute` (why). |
 | It cannot find `aio` in `kmipkit`, or `connect_async` in `ClientBuilder` | The asynchronous client is behind a feature: `features = ["tokio"]` in `Cargo.toml`. |
 | A call cannot be sent to another thread, or `client` is borrowed | A call borrows its client until `send`. One client is one connection, used by one thread at a time: use a pool ([safety](safety.md#threads)). |
 | `` non-exhaustive patterns: `_` not covered `` on a `match` of `ErrorKind`, `transport::Error`, `End` or another enum of the library, or `cannot create non-exhaustive struct using struct expression` for `Limits`, `Naming`... | Those types are `#[non_exhaustive]`: add a `_` arm, and build the struct from `default()` (or `new`) and change its fields ([stability](stability.md#how-the-interface-grows-without-breaking)). |

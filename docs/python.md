@@ -389,7 +389,7 @@ of it is needed to start.
 | Secrets in memory and in logs | [secrets.md](secrets.md), and [in Python](python/safety.md#secrets) |
 | KMIP versions: how one is chosen, what differs | [versioning.md](versioning.md) |
 | Every operation and its method | [python/operations.md](python/operations.md) |
-| Every shortcut of the Rust client and its Python | [python/shortcuts.md](python/shortcuts.md); the list, in every language: [shortcuts.md](shortcuts.md) |
+| Every shortcut of the Rust client and its Python | [python/shortcuts.md](python/shortcuts.md); the list, in every language: shortcuts.md |
 | What is stable, what may change, supported Pythons | [python/stability.md](python/stability.md) |
 | How the package is made and tested | [python/internals.md](python/internals.md) |
 | Every class, function and constant | The docstrings, below |
@@ -418,4 +418,4 @@ nothing in the package works against that. The identifiers are `str`, keys
 and data come out as `bytes`, and there is no global state to unwind but
 the loaded library. What stays on the other side of the server (the keys,
 their names and attributes) is KMIP's, not this library's: any other KMIP
-client reads it ([adoption](evaluating/adoption.md#keeping-it-behind-an-interface-of-your-own)).
+client reads it (adoption).

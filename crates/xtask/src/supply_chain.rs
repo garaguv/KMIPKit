@@ -1,36 +1,20 @@
-//! Whether `docs/evaluating/supply-chain.md` still says what `Cargo.lock`
-//! says. Part of `cargo xtask check`:
+//! Checks the `Cargo.lock` supply-chain invariants and direct crate counts.
+//! Part of `cargo xtask check`:
 //!
-//! - each `cargo tree ...` command of the page that is followed by a
-//!   ```` ```text ```` block is run, and its output must be that block (the
-//!   path cargo prints after a package of the workspace left out);
-//! - each `<crate> v<version>` of the page, and each `` `<crate>` (<version>
-//!   in `Cargo.lock`) ``, must be a package of `Cargo.lock` at that version
-//!   (or, for the second, the build metadata of it: `openssl-src`'s
-//!   `400.0.3+4.0.4` carries OpenSSL 4.0.4);
-//! - the sentence that counts the packages of `Cargo.lock` must count them;
-//! - each page of `DIRECT` must count and name the crates that the library
-//!   depends on without a feature.
+//! - each page of `DIRECT` counts and names the direct non-optional crates of
+//!   `crates/kmipkit/Cargo.toml`;
+//! - the `Cargo.lock` of `kmipkit-kubernetes` carries the same `kmipkit` and
+//!   `openssl-src` versions as the workspace `Cargo.lock`.
 //!
-//! And the `Cargo.lock` of what runs in Kubernetes, a project of its own, has
-//! the `kmipkit` and the `openssl-src` of this one: its image says so.
-//!
-//! The other numbers of the page are prose that a person writes from the
-//! trees; the trees and versions they are written from are what is checked.
-//!
-//! `cargo xtask openssl`, apart because it reads the network, is whether that
-//! OpenSSL is one that OpenSSL supports
-//! (`docs/decisions/0087-the-openssl-inside-has-support.md`).
+//! `cargo xtask openssl`, apart because it reads the network, checks whether
+//! the OpenSSL inside the packages is still supported and the newest of its
+//! line.
 
 use std::fs;
 use std::path::Path;
-use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::published::download;
-
-/// The page.
-pub const DOC: &str = "docs/evaluating/supply-chain.md";
 
 /// The manifest of the library.
 const MANIFEST: &str = "crates/kmipkit/Cargo.toml";
@@ -38,7 +22,7 @@ const MANIFEST: &str = "crates/kmipkit/Cargo.toml";
 /// Where the pages count those crates: the page, the words of it (`{}` is the
 /// count in words, `{n}` in digits) and, if it names them after those words,
 /// what the names end at.
-const DIRECT: [(&str, &str, Option<&str>); 5] = [
+const DIRECT: [(&str, &str, Option<&str>); 3] = [
     (
         "crates/kmipkit/README.md",
         "By default it depends on {} crates: ",
@@ -46,8 +30,6 @@ const DIRECT: [(&str, &str, Option<&str>); 5] = [
     ),
     ("docs/rust.md", "{} crates and what they need: ", Some(". ")),
     ("CONTRIBUTING.md", "The library has {} (", None),
-    (DOC, " on Linux: {n} chosen, ", None),
-    (DOC, "### The {} that were chosen ", Some(" ### ")),
 ];
 
 /// The other `Cargo.lock` whose OpenSSL is released.
@@ -62,25 +44,13 @@ const RELEASES: &str = "https://openssl-library.org/source/";
 struct Locked {
     name: String,
     version: String,
-    /// From a registry or git; `false` for a package of the workspace.
-    sourced: bool,
 }
 
-/// What the page says that `Cargo.lock` does not; empty if they agree.
+/// What disagrees with `Cargo.lock` or `crates/kmipkit/Cargo.toml`.
 pub fn problems(root: &Path) -> Result<Vec<String>, String> {
     let read = |file: &str| fs::read_to_string(root.join(file)).map_err(|e| format!("{file}: {e}"));
-    let page = read(DOC)?;
     let locked = lock(&read("Cargo.lock")?)?;
-    let mut found = mentions(&page, &locked);
-    for (command, block) in trees(&page) {
-        let output = run(root, &command)?;
-        if output.trim_end() != block.trim_end() {
-            found.push(format!(
-                "the output of `{command}` is not the block that follows it; it is now:\n{output}"
-            ));
-        }
-    }
-    let mut found: Vec<String> = found.into_iter().map(|p| format!("{DOC}: {p}")).collect();
+    let mut found = Vec::new();
     let manifest = read(MANIFEST)?;
     let direct = direct(&manifest);
     for (file, words, names_end) in DIRECT {
@@ -303,7 +273,6 @@ fn lock(text: &str) -> Result<Vec<Locked>, String> {
             found.push(Locked {
                 name: String::new(),
                 version: String::new(),
-                sourced: false,
             });
             continue;
         }
@@ -320,8 +289,6 @@ fn lock(text: &str) -> Result<Vec<Locked>, String> {
             package.name = name;
         } else if let Some(version) = value("version") {
             package.version = version;
-        } else if line.starts_with("source = ") {
-            package.sourced = true;
         }
     }
     if found.is_empty()
@@ -334,152 +301,6 @@ fn lock(text: &str) -> Result<Vec<Locked>, String> {
     Ok(found)
 }
 
-/// The versions and counts the page states that `locked` contradicts.
-fn mentions(page: &str, locked: &[Locked]) -> Vec<String> {
-    let mut found = Vec::new();
-    let versions = |name: &str| {
-        locked
-            .iter()
-            .filter(|p| p.name == name)
-            .map(|p| p.version.as_str())
-            .collect::<Vec<_>>()
-    };
-    let is_name = |c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_';
-    // `<crate> v<version>`, as `cargo tree` writes a package.
-    for (at, _) in page.match_indices(" v") {
-        let name_start = page[..at].rfind(|c: char| !is_name(c)).map_or(0, |i| i + 1);
-        let name = &page[name_start..at];
-        let rest = &page[at + 2..];
-        let version: String = rest
-            .chars()
-            .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '+'))
-            .collect();
-        if name.is_empty() || !version.starts_with(|c: char| c.is_ascii_digit()) {
-            continue;
-        }
-        let known = versions(name);
-        if !known.contains(&version.as_str()) {
-            found.push(lock_says(name, &version, &known));
-        }
-    }
-    // `` `<crate>` (<version> in `Cargo.lock`) ``.
-    for (at, _) in page.match_indices(" in `Cargo.lock`)") {
-        let Some(open) = page[..at].rfind("` (") else {
-            continue;
-        };
-        let version = &page[open + 3..at];
-        let Some(name_start) = page[..open].rfind('`') else {
-            continue;
-        };
-        let name = &page[name_start + 1..open];
-        if version.contains(char::is_whitespace) || !name.chars().all(is_name) {
-            continue;
-        }
-        let known = versions(name);
-        let matches = known
-            .iter()
-            .any(|v| *v == version || v.split_once('+').is_some_and(|(_, meta)| meta == version));
-        if !matches {
-            found.push(lock_says(name, version, &known));
-        }
-    }
-    // The count of the packages.
-    let prose = page.split_whitespace().collect::<Vec<_>>().join(" ");
-    let count = |after: &str| -> Option<usize> {
-        let start = prose.find(after)? + after.len();
-        prose[start..].split_whitespace().next()?.parse().ok()
-    };
-    let workspace = locked.iter().filter(|p| !p.sourced).count();
-    let stated = (
-        count("`Cargo.lock` lists"),
-        count("packages: the"),
-        count("of this workspace and"),
-    );
-    if stated
-        != (
-            Some(locked.len()),
-            Some(workspace),
-            Some(locked.len() - workspace),
-        )
-    {
-        found.push(format!(
-            "it must say \"`Cargo.lock` lists {} packages: the {workspace} of this workspace and \
-             {} from crates.io\"",
-            locked.len(),
-            locked.len() - workspace
-        ));
-    }
-    found
-}
-
-fn lock_says(name: &str, version: &str, known: &[&str]) -> String {
-    if known.is_empty() {
-        format!("`{name} {version}`: no package `{name}` in Cargo.lock")
-    } else {
-        format!(
-            "`{name} {version}`: Cargo.lock has {name} {}",
-            known.join(", ")
-        )
-    }
-}
-
-/// Each `cargo tree` command of the page that is followed by a `text`
-/// block, with the block.
-fn trees(page: &str) -> Vec<(String, String)> {
-    let lines: Vec<&str> = page.lines().collect();
-    let mut found = Vec::new();
-    for (i, window) in lines.windows(5).enumerate() {
-        let [open, command, close, blank, text] = window else {
-            continue;
-        };
-        if *open != "```bash"
-            || !command.starts_with("cargo tree ")
-            || *close != "```"
-            || !blank.is_empty()
-            || *text != "```text"
-        {
-            continue;
-        }
-        let block: Vec<&str> = lines[i + 5..]
-            .iter()
-            .take_while(|line| **line != "```")
-            .copied()
-            .collect();
-        found.push((command.to_string(), block.join("\n")));
-    }
-    found
-}
-
-/// The output of a `cargo tree` command, without the paths of the packages
-/// of the workspace.
-fn run(root: &Path, command: &str) -> Result<String, String> {
-    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
-    let args: Vec<&str> = command.split_whitespace().skip(1).collect();
-    let output = Command::new(cargo)
-        .args(&args)
-        // CI sets CARGO_TERM_COLOR=always; the page has no colours.
-        .env("CARGO_TERM_COLOR", "never")
-        .current_dir(root)
-        .output()
-        .map_err(|e| format!("`{command}`: {e}"))?;
-    if !output.status.success() {
-        return Err(format!(
-            "`{command}` failed:\n{}",
-            String::from_utf8_lossy(&output.stderr)
-        ));
-    }
-    let text = String::from_utf8_lossy(&output.stdout);
-    let prefix = format!(" ({}", root.display());
-    Ok(text
-        .lines()
-        .map(|line| match line.find(&prefix) {
-            Some(at) if line.ends_with(')') => &line[..at],
-            _ => line,
-        })
-        .collect::<Vec<_>>()
-        .join("\n"))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -490,25 +311,6 @@ mod tests {
         source = \"registry+https://github.com/rust-lang/crates.io-index\"\n\n\
         [[package]]\nname = \"zeroize\"\nversion = \"1.9.2\"\n\
         source = \"registry+https://github.com/rust-lang/crates.io-index\"\n";
-
-    #[test]
-    fn versions_and_counts_are_compared() {
-        let locked = lock(LOCK).unwrap();
-        assert_eq!(locked.len(), 3);
-        assert!(!locked[0].sourced && locked[2].sourced);
-        let right = "kmipkit v0.1.0\n└── zeroize v1.9.2\n\n`openssl-src` (400.0.3+4.0.4 in \
-                     `Cargo.lock`), OpenSSL of `openssl-src` (4.0.4 in `Cargo.lock`).\n\
-                     `Cargo.lock` lists 3 packages: the 1 of this workspace and 2 from\n\
-                     crates.io.";
-        assert_eq!(mentions(right, &locked), Vec::<String>::new());
-        let wrong = right
-            .replace("v1.9.2", "v1.9.1")
-            .replace("(4.0.4", "(4.0.3")
-            .replace("the 1 of", "the 2 of");
-        let found = mentions(&wrong, &locked);
-        assert_eq!(found.len(), 3, "{found:?}");
-        assert!(found[0].contains("Cargo.lock has zeroize 1.9.2"));
-    }
 
     #[test]
     fn the_crates_of_the_library_are_counted_and_named() {
@@ -643,14 +445,5 @@ mod tests {
         ] {
             assert_eq!(days(date), wanted, "{date}");
         }
-    }
-
-    #[test]
-    fn tree_blocks_are_found() {
-        let page = "a\n```bash\ncargo tree -p x\n```\n\n```text\nx v1\n└── y v2\n```\n";
-        assert_eq!(
-            trees(page),
-            [("cargo tree -p x".to_string(), "x v1\n└── y v2".to_string())]
-        );
     }
 }

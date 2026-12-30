@@ -67,7 +67,7 @@ connection: [In code](#in-code).
 The rest of this page is for contributors. Getting version
 handling wrong is the easiest way to make the code unreadable, so it sets
 firm rules. The reasoning is in
-[decision 0004](decisions/0004-generic-enums-with-version-metadata.md).
+decision 0004.
 
 ## The model
 

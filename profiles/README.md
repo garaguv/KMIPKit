@@ -9,8 +9,8 @@ named after the directory with `_` for `-` (`cosmian-kms/` is
 `profiles::cosmian_kms(version)`); the directory is the product's name in
 lower case with `-` between its words. See
 [`docs/profiles.md`](../docs/profiles.md) for how they are used, and
-decisions [0022](../docs/decisions/0022-server-profiles-and-settings-precedence.md)
-and [0031](../docs/decisions/0031-discovering-and-loading-server-profiles.md)
+decisions 0022
+and 0031
 for why.
 
 | Directory | Product | Versions |

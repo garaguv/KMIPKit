@@ -3,7 +3,7 @@
 What [envelope encryption](../envelope.md) writes, byte by byte, version 1.
 Every number is big-endian. The code is
 [`crates/kmipkit/src/envelope.rs`](../../crates/kmipkit/src/envelope.rs);
-why it is so, [decision 0043](../decisions/0043-envelope-encryption.md). There are two
+why it is so, decision 0043. There are two
 suites: this page describes suite 1, and [suite 2](#suite-2) by what it changes.
 
 ```text

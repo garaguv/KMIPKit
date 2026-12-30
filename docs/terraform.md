@@ -5,7 +5,7 @@ infrastructure, on any server of KMIP 2.0, 2.1 or 3.0, with Terraform or
 OpenTofu, 1.11.1 or later. It is a program of its own
 ([`bindings/go-terraform`](../bindings/go-terraform/README.md)) written over
 the [Go package](go.md), with the C library and OpenSSL inside. Why it is as it
-is: [decision 0050](decisions/0050-terraform-provider.md).
+is: decision 0050.
 
 > [!WARNING]
 > **`terraform destroy` destroys the keys on the server, for ever**, and so does

@@ -36,7 +36,7 @@ lost, a 30-second timeout, and one retry of read-only requests.
 | `TlsConfig::key_passphrase(text)` | none: an encrypted PEM key is an error at once | The passphrase of an encrypted PEM private key. The library never lets OpenSSL ask for it on the terminal. | The key file is encrypted (`BEGIN ENCRYPTED PRIVATE KEY`). A PKCS#12 archive has its own password instead. |
 | `TlsConfig::server_name(name)` | the host, an IPv6 address without its zone | The name the server's certificate must have. | Connecting by IP address or through a tunnel. |
 | `TlsConfig::insecure_skip_verification()` | verify | Whether the server's certificate is checked at all. | Only in a test with throwaway certificates. |
-| `TlsConfig::require_subject_alt_name()` | the *Common Name* too, if the certificate has no host name in its *Subject Alternative Name* | Where the name of the server is looked for in its certificate, the same with every version of OpenSSL ([decision 0090](decisions/0090-the-name-of-the-server.md)). From 1.6.0 on. | Always, once the certificate of the KMS has its name in the *Subject Alternative Name*, as RFC 9525 asks. |
+| `TlsConfig::require_subject_alt_name()` | the *Common Name* too, if the certificate has no host name in its *Subject Alternative Name* | Where the name of the server is looked for in its certificate, the same with every version of OpenSSL (decision 0090). From 1.6.0 on. | Always, once the certificate of the KMS has its name in the *Subject Alternative Name*, as RFC 9525 asks. |
 | `.credential(Credential)` | none | A KMIP credential sent with every request, of any type; each call adds one. In the other languages, a user name and a password have settings of their own, and the rest are a list of *Credential* structures. | The server wants a user name and password, or another credential, besides or instead of the certificate. |
 
 The [probe](probe.md) connects with these same settings and the timeouts
@@ -179,7 +179,7 @@ in TTLV, that some servers do not honour. A program that wants both says
 both. The order of a batch is the batch's: `Batch::any_order`. In the bindings,
 but C, a batch has `keep_payloads` too, off by default: its results then give the
 payload of every answer as an item, those that were read too, which reads each
-twice ([languages](languages.md#notes)). From 1.5.0 on.
+twice (languages). From 1.5.0 on.
 
 ## Server compatibility
 
@@ -211,14 +211,14 @@ inventory, with what each profile sets, is in [profiles.md](profiles.md).
 
 `Lenient` and `UnreadableIsRefusal` are on by default although KMIP does not
 ask for them, because they only accept more than KMIP and no server that
-follows it is harmed ([decision 0022](decisions/0022-server-profiles-and-settings-precedence.md)).
+follows it is harmed (decision 0022).
 Masks were written as numbers in JSON before profiles existed: a program
 that relied on it sets `MaskNames::Number` or its server's profile.
 
 `identifier_check` is on by default because a response about another
 object is what a server that mixed up two requests sends, and the program
 would go on with the wrong key; a server that follows KMIP never trips it
-([decision 0029](decisions/0029-a-response-names-the-object-of-its-request.md)).
+(decision 0029).
 
 ## Tracing and diagnostics
 
@@ -237,7 +237,7 @@ gives it, and it is erased from memory with the error
 ([secrets.md](secrets.md#what-is-erased-and-when)). A call turns it on for
 itself (`client.get(id).keep_unread_answer(4096)`), or off over the
 connection (`.keep_unread_answer(0)`). In C and Go 0 leaves
-it unset and a negative number keeps nothing ([decision 0024](decisions/0024-keeping-an-answer-that-cannot-be-read.md)).
+it unset and a negative number keeps nothing (decision 0024).
 
 ### The library's logs
 
@@ -255,7 +255,7 @@ listener writes to the same place
 What the program sets wins over the environment. They are off by default
 because they are for developing and diagnosing: they carry no secret, but
 they do carry host names and the identifiers and names of objects
-([decision 0032](decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md)).
+(decision 0032).
 
 Unless its logs are turned on, the library writes nothing anywhere by
 itself: no standard output, no standard error, no file. The one exception
@@ -296,8 +296,8 @@ Closing a listener (`Listener::close`, `kmip_listener_close`, `close()` /
 `Close()` in the bindings) is not a setting: it interrupts an `accept` that
 waits, in any thread, within about 10 ms (the listener looks that often),
 and that `accept` and every later one fail with the kind `ListenerClosed`
-(13). A loop that serves ends there ([decision
-0023](decisions/0023-listener-close-sized-outputs-non-exhaustive.md)).
+(13). A loop that serves ends there (decision
+0023).
 Neither is ending a connection that another thread serves, from 1.2.0 on:
 `Connection::closer` in Rust, `kmip_connection_close` in C, and the
 `close()` / `Close()` / `Dispose()` of the connection in the bindings. What
@@ -496,7 +496,7 @@ Not everything fixed is a decision of the client's:
 
 If you need one of these changed, that is a reason to open an issue, not to
 fork: the rule is that a decision of the client's is a setting
-([decision 0017](decisions/0017-client-decisions-are-settings.md)).
+(decision 0017).
 
 ## Tests
 

@@ -29,7 +29,7 @@ It is **not** the [migration of crypto-agility](agility.md#another-algorithm-mig
 *data* from an old key to a new one, under a policy and in one server. Here the keys move, and the
 data stays as it is.
 
-Why it is made so: [decision 0062](decisions/0062-moving-keys-between-servers.md).
+Why it is made so: decision 0062.
 
 ## What it does
 

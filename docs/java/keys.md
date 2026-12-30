@@ -85,7 +85,7 @@ response it returns. An object whose state the server does not give is
 destroyed without revoking it. `.state(State.DEACTIVATED)` gives the state the
 program knows and saves the *Get Attributes*. The first request that fails
 throws, and what was done stays done
-([retiring an object](../shortcuts.md#retiring-an-object)).
+(retiring an object).
 
 ```java
 Item reason = Structures.revocationReason(RevocationReasonCode.CESSATION_OF_OPERATION);

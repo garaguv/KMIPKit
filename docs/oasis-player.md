@@ -12,7 +12,7 @@ It measures a **server**. The other tests that read these files
 reads and writes every message of them.
 
 The crate is in the repository and is not published
-([decision 0051](decisions/0051-the-oasis-case-player.md)).
+(decision 0051).
 
 - [Running it](#running-it)
 - [The report and the status](#the-report-and-the-status)

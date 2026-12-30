@@ -15,9 +15,6 @@ use std::fs;
 use std::path::Path;
 
 const LIST: &str = "tests/common/cases.txt";
-const PAGE: &str = "docs/languages.md";
-const TITLE: &str = "## The tests of each row\n";
-const NOTES: &str = "## Notes\n";
 
 /// Each language, by the name the list gives it, and the folders of its tests.
 const LANGUAGES: [(&str, &[&str]); 8] = [
@@ -102,12 +99,7 @@ struct Test {
 pub fn problems(root: &Path) -> Result<Vec<String>, String> {
     let read = |file: &str| fs::read_to_string(root.join(file)).map_err(|e| format!("{file}: {e}"));
     let cases = cases(&read(LIST)?)?;
-    let page = read(PAGE)?;
-    let mut found = against_the_page(&cases, &page);
-    found.extend(against_the_verification(
-        &cases,
-        &crate::verifications::reference(root)?,
-    ));
+    let mut found = against_the_verification(&cases, &crate::verifications::reference(root)?);
     for (language, folders) in LANGUAGES {
         let mut tests = Vec::new();
         for folder in folders {
@@ -122,19 +114,18 @@ pub fn problems(root: &Path) -> Result<Vec<String>, String> {
         }
         found.extend(compare(language, &cases, &tests));
     }
-    if with_section(&page, &cases)? != page {
-        found.push(format!(
-            "{PAGE}: the tests of each row are not those of {LIST}: run `cargo xtask common-tests`"
-        ));
-    }
     Ok(found)
 }
 
-/// Writes the part of `docs/languages.md` that says the cases of each row.
+/// Checks that every language implements the cases in `tests/common/cases.txt`.
 pub fn run(root: &Path) -> Result<(), String> {
-    let read = |file: &str| fs::read_to_string(root.join(file)).map_err(|e| format!("{file}: {e}"));
-    let page = with_section(&read(PAGE)?, &cases(&read(LIST)?)?)?;
-    fs::write(root.join(PAGE), page).map_err(|e| format!("{PAGE}: {e}"))
+    let found = problems(root)?;
+    if found.is_empty() {
+        println!("common-tests: ok (every language implements {LIST})");
+        Ok(())
+    } else {
+        Err(found.join("\n"))
+    }
 }
 
 fn cases(list: &str) -> Result<Vec<Case>, String> {
@@ -193,34 +184,6 @@ fn cases(list: &str) -> Result<Vec<Case>, String> {
         )),
         None => Ok(cases),
     }
-}
-
-/// The rows and the notes that the cases name and the page does not have.
-fn against_the_page(cases: &[Case], page: &str) -> Vec<String> {
-    let mut found = Vec::new();
-    for case in cases {
-        for row in &case.rows {
-            let starts = |line: &&str| {
-                line.strip_prefix("| ")
-                    .is_some_and(|cell| cell.starts_with(row.as_str()))
-            };
-            if page.lines().filter(starts).count() != 1 {
-                found.push(format!(
-                    "{LIST}: `{}`: not one row of {PAGE} starts with `{row}`",
-                    case.name
-                ));
-            }
-        }
-        for (language, note) in &case.except {
-            if !page.contains(&format!("\n- **({note})**")) {
-                found.push(format!(
-                    "{LIST}: `{}`: {PAGE} has no note ({note}), which says why {language} has not it",
-                    case.name
-                ));
-            }
-        }
-    }
-    found
 }
 
 /// The rows of the verification that the cases name and its catalogue does not
@@ -419,37 +382,6 @@ fn compare(language: &str, cases: &[Case], tests: &[Test]) -> Vec<String> {
     found
 }
 
-/// `page` with its part of the tests of each row, before the notes.
-fn with_section(page: &str, cases: &[Case]) -> Result<String, String> {
-    let notes = page
-        .find(NOTES)
-        .ok_or_else(|| format!("{PAGE} has no notes"))?;
-    let start = page.find(TITLE).unwrap_or(notes);
-    let mut rows: Vec<(usize, &str, Vec<String>)> = Vec::new();
-    for case in cases {
-        for row in &case.rows {
-            let at = page.find(&format!("\n| {row}")).unwrap_or(usize::MAX);
-            let name = format!("`{}`", case.name);
-            match rows.iter_mut().find(|(place, _, _)| *place == at) {
-                Some((_, _, names)) => names.push(name),
-                None => rows.push((at, row, vec![name])),
-            }
-        }
-    }
-    rows.sort();
-    let mut section = format!(
-        "{TITLE}\n<!-- Written by `cargo xtask common-tests` from tests/common/cases.txt. -->\n\n\
-         The [common tests](testing.md#the-common-tests) are the same in the eight languages, \
-         under the same name.\nThose that any server will do for are checks of the eight \
-         [verification programs](../verifications/README.md).\nThese hold these rows; what the \
-         others say, each language tests in its own way.\n\n"
-    );
-    for (_, row, names) in rows {
-        section += &format!("- {row}: {}.\n", names.join(", "));
-    }
-    Ok(format!("{}{section}\n{}", &page[..start], &page[notes..]))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -544,16 +476,5 @@ mod tests {
         assert_eq!(compare("c", &cases, &[test("a_b")]).len(), 1);
         assert_eq!(compare("go", &cases, &[test("a_b"), test("a_b")]).len(), 1);
         assert_eq!(compare("c", &cases, &[test("other")]).len(), 1);
-    }
-
-    #[test]
-    fn the_rows_and_the_notes_are_those_of_the_page() {
-        let cases = cases(ONE).unwrap();
-        let page = "| A row | x |\n\n## Notes\n\n- **(7)** why\n";
-        assert!(against_the_page(&cases, page).is_empty());
-        assert_eq!(against_the_page(&cases, "| Another | x |\n").len(), 2);
-        let written = with_section(page, &cases).unwrap();
-        assert!(written.contains("- A row: `a_b`.\n\n## Notes\n"));
-        assert_eq!(with_section(&written, &cases).unwrap(), written);
     }
 }

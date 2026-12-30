@@ -9,7 +9,7 @@ a policy: [its reference](../agility/policy-format.md).
 It is a library of its own, next to the core's `kmipkit_c`, and a program
 links both. What passes between them is TTLV and values of C, never a type
 of either
-([decision 0036](../decisions/0036-crypto-agility-a-package-of-its-own.md)).
+(decision 0036).
 The functions that join them, `kmip_agility_hook` and those that take a
 `kmip_client`, are `static inline` in the header `kmipkit_agility.h`,
 written with the functions of `kmipkit.h`.

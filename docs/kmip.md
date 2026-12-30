@@ -3,7 +3,7 @@
 You are here because a key manager or an HSM "speaks KMIP" and an
 application has to talk to it. This page says what that means in ten
 minutes. The words in *italics* are KMIP's own; the
-[glossary](glossary.md) has each of them.
+glossary has each of them.
 
 ## The problem KMIP solves
 
@@ -67,7 +67,7 @@ match each:
 
 KMIPKit speaks KMIP 2.0, 2.1 and 3.0, the three encodings and both
 transports. It does not speak KMIP 1.x
-([scope](evaluating/adoption.md#what-it-is-and-what-it-is-not)).
+(scope).
 
 ## Requests the server sends
 
@@ -120,7 +120,7 @@ is in [interop.md](interop.md#standard-first-flexible-on-request).
   encodings and transports; the *Test Cases*, example conversations. The
   versions this library was built from are listed in
   [the index](README.md#the-documents-that-define-kmip).
-- The [glossary](glossary.md).
+- The glossary.
 - A first request with KMIPKit: the [README](../README.md#a-first-request),
   then the guide of your language: [Rust](rust.md), [C](c-abi.md),
   [Java](java.md), [C#](csharp.md), [C++](cpp.md), [Python](python.md), [Go](go.md), [Node.js](node.md).

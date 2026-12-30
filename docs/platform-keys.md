@@ -26,7 +26,7 @@ TLSv1.3, and the server says: hello, signed by the KMS
 ```
 
 For JSON Web Tokens there is [another type](jwt.md), which also writes the public key as
-a JWK. Why it is made so: [decision 0060](decisions/0060-platform-keys.md).
+a JWK. Why it is made so: decision 0060.
 
 ## What it signs with
 

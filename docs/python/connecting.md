@@ -161,7 +161,7 @@ once, when it opens its first connection, and makes OpenSSL's context from
 them; the connections it opens after (again after one is lost, one for
 each request, the others of a pool) use that context, without reading the
 files or the system's authorities again
-([performance](../performance.md#connections)). A certificate renewed on
+(performance). A certificate renewed on
 disk is used by the clients and pools connected after.
 With [`crl_file`](#revoked-certificates) they are read for each connection.
 

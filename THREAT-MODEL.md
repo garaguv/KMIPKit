@@ -1,7 +1,7 @@
 # Threat model: KMIPKit
 <!-- threat-model-format: 1 -->
 
-The page for a reader is [docs/evaluating/security.md](docs/evaluating/security.md); this file is the short form that
+The page for a reader is docs/evaluating/security.md; this file is the short form that
 a review of the code starts from: who may send what, what is protected, and where each rule is enforced.
 
 ## System

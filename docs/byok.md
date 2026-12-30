@@ -24,7 +24,7 @@ KMIPKit calls no cloud: the commands before and after are [below](#aws-kms).
 > key that protects nothing.
 
 Why it is made so, and which pages of each provider it was read from:
-[decision 0061](decisions/0061-bring-your-own-key.md).
+decision 0061.
 
 ## What each cloud takes
 

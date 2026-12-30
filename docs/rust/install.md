@@ -81,7 +81,7 @@ say which branch. Each form works from an empty project: with cargo
 1.100.1, no `rev`, `rev`, `branch` and `features = ["tokio"]`; with cargo
 1.94.1, the oldest the crate supports, no `rev`; and `cargo fetch` with
 `net.git-fetch-with-cli = true`, which uses the system's `git`
-([what was tried](../decisions/0025-publishing-to-registries.md#record-before-the-first-release)).
+(what was tried).
 `tag = "rust-v1.6.0"` names a release the same way.
 
 ## From a clone
@@ -127,7 +127,7 @@ it at the unpacked copy with `[patch.crates-io]` or `[patch."<git url>"]`
 instead of changing the dependency. A new project builds against the
 unpacked `kmipkit-1.6.0.crate` of `cargo package` with `cargo build
 --offline` and the dependencies in cargo's cache
-([what was tried](../decisions/0025-publishing-to-registries.md#record-before-the-first-release)).
+(what was tried).
 
 ## The `tokio` feature
 
@@ -140,7 +140,7 @@ kmipkit = { version = "1", features = ["tokio"] }
 
 It brings in `tokio` and `tokio-openssl`; without it the crate has no
 asynchronous dependency
-([supply chain](../evaluating/supply-chain.md#with-the-asynchronous-client)).
+(supply chain).
 How the asynchronous client is used is in
 [concurrency](concurrency.md#asynchronous-code).
 
@@ -158,7 +158,7 @@ kmipkit = { version = "1", features = ["profile-files"] }
 ```
 
 It brings in the YAML parser `saphyr-parser` and what it uses
-([supply chain](../evaluating/supply-chain.md#with-profile-files)); without
+(supply chain); without
 it the crate reads no YAML. The profiles built into the library, and
 detecting a server's (`client.detect_profile()`), need nothing.
 
@@ -173,7 +173,7 @@ kmipkit = { version = "1.5", features = ["opentelemetry"] }
 ```
 
 It brings in the crate `opentelemetry`, the API alone
-([supply chain](../evaluating/supply-chain.md#with-opentelemetry)): the
+(supply chain): the
 program chooses the SDK and the exporter.
 
 ## Which version a project has

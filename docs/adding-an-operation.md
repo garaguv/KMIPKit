@@ -94,7 +94,7 @@ structures; `register.rs` shows a payload written by hand.
    ABI has no C form for, the command says so.
    The bindings get its request and its response in each language, without
    writing a line
-   ([decision 0020](decisions/0020-the-bindings.md)).
+   (decision 0020).
 9. **Test it:**
    - add the operation to the `implemented!` table of
      `crates/kmipkit/tests/oasis_operations.rs`: every payload of the
@@ -121,10 +121,10 @@ structures; `register.rs` shows a payload written by hand.
 ## What not to do
 
 - Do not write tags or enumeration values as numbers
-  ([decision 0005](decisions/0005-no-hardcoded-protocol-constants.md));
+  (decision 0005);
   `cargo xtask check` fails if you do.
 - Do not compare version numbers (`version >= ...`). Use the `VersionSet` of
   the tag or value, or an exhaustive `match`.
 - Do not add a second way to send an operation. A request type, one client
   method and its `Call` methods are the whole surface
-  ([decision 0006](decisions/0006-request-response-per-operation.md)).
+  (decision 0006).

@@ -331,4 +331,4 @@ few functions of its own (`encrypt`, `decrypt`, `newKey`...): nothing in the
 package works against that. Identifiers are strings, keys and data are
 `Buffer`s, and the only global state is the loaded library. What stays on the
 server (the keys, their names and attributes) is KMIP's: any other KMIP
-client reads it ([adoption](evaluating/adoption.md#keeping-it-behind-an-interface-of-your-own)).
+client reads it (adoption).

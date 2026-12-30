@@ -108,7 +108,7 @@ accepted**, because the client offers all those of its OpenSSL.
 - TLS announces the list for the certificates too, so the whole chain has to be signed with it. If your
   authority signs with another algorithm, add its name.
 - **Trust only the authority of the KMS** (`ca_file`): it decides what is in the chain.
-- The setting is from 1.5.0 on ([decision 0076](decisions/0076-signature-algorithms-of-tls.md)).
+- The setting is from 1.5.0 on (decision 0076).
 
 ## Revoked certificates
 
@@ -144,8 +144,8 @@ of a file, and with `crl_pem` in those the program has in memory, for the certif
 - **Watch the date.** When a list ends and there is no other, no new connection opens. `openssl crl -in ca.crl -noout
   -nextupdate` says when.
 - A listener has the two settings too, for the certificate of the server that connects to it, from 1.6.0 on
-  ([decision 0089](decisions/0089-who-a-listener-lets-in.md)).
-- OCSP is not used, stapled or not ([decision 0077](decisions/0077-revocation-of-the-servers-certificate.md)).
+  (decision 0089).
+- OCSP is not used, stapled or not (decision 0077).
 
 ### Its names in each language
 
@@ -174,7 +174,7 @@ The [programs around the library](#without-code) have it too: `require-subject-a
 `requireSubjectAltName` in Kubernetes and `require_subject_alt_name` in Terraform.
 
 A TLS session is of one set of settings, so a client that asks for this never [reuses one](#reusing-sessions) of a client that does not.
-The reasons are in [decision 0090](decisions/0090-the-name-of-the-server.md).
+The reasons are in decision 0090.
 
 ## Reusing sessions
 
@@ -200,7 +200,7 @@ The certificate of the KMS is not shown in such a handshake, so this is what hol
 - A ticket of TLS 1.3 is used once. No request is ever sent before the handshake ends (0-RTT).
 - With TLS 1.2 a connection that reuses a session has no key exchange of its own. If your policy asks for one in every
   connection, turn reuse off or ask for TLS 1.3, which makes one each time.
-- A [listener](decisions/0088-the-client-reuses-tls-sessions.md) of KMIPKit gives no sessions: every client that calls it shows
+- A listener of KMIPKit gives no sessions: every client that calls it shows
   its certificate.
 
 To make a whole handshake for every connection:
@@ -213,7 +213,7 @@ The [programs around the library](#without-code) have it too, but the probe, whi
 configuration file and `kmipkit.disable-tls-session-reuse` in Spring Boot, `KmipKit:DisableTlsSessionReuse`, `disableTlsSessionReuse` in
 Kubernetes and `disable_tls_session_reuse` in Terraform.
 
-The reasons are in [decision 0088](decisions/0088-the-client-reuses-tls-sessions.md).
+The reasons are in decision 0088.
 
 ## Which setting is wrong
 

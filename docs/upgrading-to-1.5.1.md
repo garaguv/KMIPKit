@@ -1,7 +1,7 @@
 # Upgrading from 1.5.0 to 1.5.1
 
 1.5.1 changes the OpenSSL that KMIPKit carries inside: 4.0.4 in place of 3.6.3, whose line has no
-support ([why this one](decisions/0087-the-openssl-inside-has-support.md)). No function changes, nor what a
+support (why this one). No function changes, nor what a
 program has to write. **Update every package of KMIPKit that a program uses.**
 
 It is for who uses a package that [has OpenSSL inside](releases.md#openssl-in-the-prebuilt-libraries): the

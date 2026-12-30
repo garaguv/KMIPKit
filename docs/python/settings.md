@@ -44,7 +44,7 @@ made, before anything is sent ([values](safety.md#values)).
 | `key_passphrase` | `None`: an encrypted key is a `ConfigurationError` when connecting | The passphrase of the PEM private key, if it is encrypted. Nothing asks for it on the terminal. Not in the `repr`. |
 | `server_name` | `None`: `host`, an IPv6 address without its zone | The name the server's certificate must have. |
 | `insecure_skip_verification` | `False` | Do not verify the server's certificate. For tests only. |
-| `require_subject_alt_name` | `False` | Look for the name of the server only in the *Subject Alternative Name* of its certificate ([decision 0090](../decisions/0090-the-name-of-the-server.md)). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
+| `require_subject_alt_name` | `False` | Look for the name of the server only in the *Subject Alternative Name* of its certificate (decision 0090). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
 | `minimum_tls_version` | `0`: TLS 1.2 | `TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`. |
 | `maximum_tls_version` | `0`: the newest | The newest TLS offered: `TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`. |
 | `cipher_list` | `None`: OpenSSL's | The TLS 1.2 ciphers, in OpenSSL's syntax. |
@@ -197,7 +197,7 @@ on a `Call` for one request and on a `Batch` for its message; a call's
 `MATCH` comes before the connection's `OFF`. No profile sets it. The check
 runs wherever a response is read: `send_raw`, a batch, and the requests
 of an `AsyncPool` too
-([decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)).
+(decision 0029).
 
 ```python
 from kmipkit import Call

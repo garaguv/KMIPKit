@@ -46,7 +46,7 @@ request flows through them, is in
 
 Nothing of KMIP's numbers is written by hand: `cargo xtask check` fails on
 a tag value outside generated code
-([decision 0005](../decisions/0005-no-hardcoded-protocol-constants.md)).
+(decision 0005).
 
 | Generated | From | By |
 |---|---|---|
@@ -87,7 +87,7 @@ covers and where it lives, are in [testing.md](../testing.md#levels):
   `profile_identify.rs`: profiles loaded from files, and which one a server
   needs;
 - `tests/interop.rs`: a real server, opt-in ([interop.md](../interop.md));
-- the fuzzers of `fuzz/` ([security](../evaluating/security.md#how-it-is-fuzzed)).
+- the fuzzers of `fuzz/` (security).
 
 `cargo test -p kmipkit --all-features` runs them all: the tests of the
 asynchronous client need the feature `tokio`, those of profile files

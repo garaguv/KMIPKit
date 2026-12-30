@@ -159,7 +159,7 @@ Rust crates `kmipkit` and `kmipkit-agility`, and those of the C library `kmipkit
 | Python wheel | OpenSSL inside. Not tried. Or `KMIPKIT_LIBRARY`, with a library that links the system's | OpenSSL inside. Not tried |
 | Go | What the C library it is given uses | The same |
 | PKCS#11 module, the archives `-system-openssl` of a release, from 1.5.0 on, or built without `vendored-openssl` | The system's ([which file to take](pkcs11.md#with-the-openssl-of-the-system)). Tried, as a PKCS#11 module, with OpenSSL 3.5.5 and 3.0.13. [As a provider of OpenSSL](pkcs11.md#as-a-provider-of-openssl), **no**: with `fips=yes` OpenSSL does not take its keys. Tried | There is no archive. Not tried |
-| PKCS#11 module, the other archives | **No.** They have OpenSSL inside and read no configuration of OpenSSL, on purpose ([decision 0055](decisions/0055-pkcs11-module.md)). Tried | **No**, for the same reason |
+| PKCS#11 module, the other archives | **No.** They have OpenSSL inside and read no configuration of OpenSSL, on purpose (decision 0055). Tried | **No**, for the same reason |
 | Terraform provider, image for Kubernetes | No: on Linux they are static programs, which load no provider. Not tried | OpenSSL inside. Not tried |
 
 An OpenSSL of one version with the provider of another is something OpenSSL
@@ -173,7 +173,7 @@ OpenSSL, makes two of them, and a `fips.so` serves only the first that loads it.
 algorithm, and its configuration loads without an error (tried, with two copies of OpenSSL 3.5.5). So it
 is with `kmipkit_c` and `kmipkit_agility_c` in one program, both with OpenSSL inside: the second that
 starts says `cannot initialise OpenSSL` (tried with 4.0.4). It
-is a limit of [OpenSSL's provider](decisions/0074-pkcs11-module-with-the-systems-openssl.md#what-was-considered-and-left-out).
+is a limit of OpenSSL's provider.
 Where a program uses FIPS, take the libraries that link the system's OpenSSL.
 
 ## What is not an approved service
@@ -201,7 +201,7 @@ An envelope encrypts the data with AES-256-GCM, and
 the nonce. The [two suites](envelope.md#the-two-suites) differ in that:
 
 - **Suite 1** makes it outside, from the data key and the number of the segment. It
-  never repeats ([the arithmetic](decisions/0054-limits-of-a-reused-data-key.md)): what is missing
+  never repeats (the arithmetic): what is missing
   is the approval, not the safety. OpenSSL
   [counts it as not approved](https://docs.openssl.org/3.5/man7/EVP_CIPHER-AES/).
 - **Suite 2** (from 1.5.0 on) gives no nonce: OpenSSL makes it at random inside the provider, and

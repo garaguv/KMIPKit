@@ -96,7 +96,7 @@ client.destroy(key_id)
   and *Destroy*, whose response it returns. `state=State.ACTIVE`
   gives the state the program knows and saves the *Get Attributes*. The
   first request that fails raises, and what was done stays done
-  ([retiring an object](../shortcuts.md#retiring-an-object)):
+  (retiring an object):
   `client.retire(rotated, reason.to_item())`.
 - A *Create* whose answer was lost may have made the key, so it is never
   sent again by itself: find it by name before trying again

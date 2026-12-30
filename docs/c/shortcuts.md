@@ -2,7 +2,7 @@
 
 Part of the [C guide](../c-abi.md). The Rust client writes the requests
 people write most in one line: `client.create_aes_key(256).name("k")
-.usage(ENCRYPT | DECRYPT).send()`. [shortcuts.md](../shortcuts.md) lists
+.usage(ENCRYPT | DECRYPT).send()`. shortcuts.md lists
 every such shortcut and what each fills; this page says how each is
 written in C.
 
@@ -131,7 +131,7 @@ the object's *State* (*Get Attributes*), revokes it only if it is Active
 object Compromised, *Deactivate* unless the reason is a compromise), and
 destroys it (*Destroy*), whose response it fills; a `state` other than 0 (`KMIP_STATE_*`) saves the *Get
 Attributes*. [The life of a key](keys.md#the-life-of-a-key) shows it, and
-[shortcuts.md](../shortcuts.md#retiring-an-object) says why it exists.
+shortcuts.md says why it exists.
 
 ```c
 kmip_item *reason =
@@ -148,13 +148,13 @@ reason can be freed then); the pool sends the requests one after the
 other on one of its connections, and calls `completion` with a `const
 kmip_destroy_response *` when *Destroy* is answered, or with the error of
 the first request that failed. Retire has no request of its own, so it
-cannot be added to a batch ([where retire is](../shortcuts.md#where-retire-is)).
+cannot be added to a batch (where retire is).
 
 ## Batches
 
 Rust starts a batch from the client, `client.batch()`, and C does the
 same, `kmip_batch_new(client)`, as the other languages do
-([the table of every language](../shortcuts.md#a-batch-in-every-language)).
+(the table of every language).
 
 ## Where they are tested
 

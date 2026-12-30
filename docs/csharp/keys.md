@@ -79,7 +79,7 @@ messages: *Get Attributes* for *State* (setting aside any unreadable attributes)
 *Revoke* (or *Deactivate* in KMIP 3.0 for non-compromise reasons) only if
 *Active*; and *Destroy*, returning `DestroyResponse`. `.WithState(State.Deactivated)`
 skips *Get Attributes* when the current state is already known
-([retiring an object](../shortcuts.md#retiring-an-object)).
+(retiring an object).
 
 ```csharp
 Item reason = Structures.RevocationReason(RevocationReasonCode.CessationOfOperation);

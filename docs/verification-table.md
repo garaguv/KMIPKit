@@ -7,7 +7,7 @@ suite, and one column for each language.
   last column says against which, and the last date it did: a green of long ago is one of long ago.
 - ❌ No run that is kept shows it. It is red until a server answers what it has to: because no server that
   was tried does it, because nobody has run it in that language yet, or because that language has no such
-  thing ([what each language has](languages.md)).
+  thing (what each language has).
 
 What it says, and what it does not:
 
@@ -26,7 +26,7 @@ What it says, and what it does not:
   settings.
 - The suites `oasis`, `security`, `load` and `tools`, and the cases in files, are only in the program
   in Rust, which measures the server with them
-  ([decision 0082](decisions/0082-the-verification-in-suites.md)).
+  (decision 0082).
 
 `post-quantum` has no table of its own: its checks are of the other suites
 ([which](../verifications/README.md#the-suites)).

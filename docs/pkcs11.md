@@ -8,7 +8,7 @@ the KMS: each signature is a request.
 
 A program of yours that can call a library does not need this: it needs
 [the library](README.md), which has all of KMIP. Why the module is as it is:
-[decision 0055](decisions/0055-pkcs11-module.md).
+decision 0055.
 
 The same file is also a [provider of OpenSSL](#as-a-provider-of-openssl), from 1.4.0 on: a TLS
 server in Python or Node.js has its key in the KMS with it, on Windows and macOS too.
@@ -57,7 +57,7 @@ glibc 2.34 or later. Without `ca` it trusts the authorities of the system.
   is the configuration that the program sees. If it asks for the provider and there is none, nothing
   works: the module does not go on without it.
 
-[Decision 0074](decisions/0074-pkcs11-module-with-the-systems-openssl.md) says why there are two.
+Decision 0074 says why there are two.
 
 ## Configure
 

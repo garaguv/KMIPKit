@@ -49,7 +49,7 @@ system's authorities, which it trusts when there is no `ca_file`, and
 | `ca_pem` | | The same, in memory: a `kmip_bytes` with the PEM text. |
 | `server_name` | `host` | The name the server's certificate must have, when it is not the host: connecting by IP address, or through a tunnel. |
 | `insecure_skip_verification` | `false` | Do not verify the server's certificate at all. For a test with throwaway certificates, and nothing else. |
-| `require_subject_alt_name` | `false` | Look for the name of the server only in the *Subject Alternative Name* of its certificate ([decision 0090](../decisions/0090-the-name-of-the-server.md)). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
+| `require_subject_alt_name` | `false` | Look for the name of the server only in the *Subject Alternative Name* of its certificate (decision 0090). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
 
 A KMIP server almost always has a certificate from a private authority,
 so `ca_file` is almost always needed.
@@ -99,7 +99,7 @@ once, when it opens its first connection, and makes OpenSSL's context from
 them; the connections it opens after (again after one is lost, one for
 each request, the others of a pool) use that context, without reading the
 files or the system's authorities again
-([performance](../performance.md#connections)). A certificate renewed on
+(performance). A certificate renewed on
 disk is used by the clients and pools connected after.
 With [`crl_file`](#revoked-certificates) they are read for each connection.
 

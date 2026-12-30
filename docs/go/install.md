@@ -187,7 +187,7 @@ tag, so `go get` resolved a pseudo-version of the default branch):
 | 1.24.13 | from Git itself, because of `GOPRIVATE=github.com/garaguv` | Works. |
 
 So `go get` works through the public proxy and where Go fetches from Git
-itself ([what was tried](../decisions/0025-publishing-to-registries.md#record-before-the-first-release));
+itself (what was tried);
 1.25 and 1.26 were not tried, and neither was a company proxy.
 
 ### The package, from a clone
@@ -375,7 +375,7 @@ the files that use it are left out, and the one file left in their place
 ([`nocgo.go`](../../bindings/go/nocgo.go)) stops the build with
 `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`. A program that must build with `CGO_ENABLED=0` (for a
 `scratch` image, say) cannot use this package
-([when not to use it](../evaluating/adoption.md#when-not-to-use-it)).
+(when not to use it).
 
 ### Cross-compiling
 

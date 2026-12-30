@@ -4,7 +4,7 @@ Crypto-agility is being able to change the cryptography a program uses
 (retire an algorithm, lengthen keys, move to post-quantum ones) without
 changing the program. KMIPKit does it with a package of its own,
 `kmipkit-agility`, and policies kept outside the program
-([decision 0036](decisions/0036-crypto-agility-a-package-of-its-own.md)).
+(decision 0036).
 
 The package is optional. A program that does not use it gets no new
 dependency, and KMIPKit sends exactly what it sends without it.
@@ -152,7 +152,7 @@ client of a pool, goes through the policy before it leaves.
 | Warn | Everything is sent as the program wrote it, and what the policy would have refused or filled in is reported, every rule of it: to try a policy before enforcing it. |
 | Off | Nothing: for a program that turns the layer on and off from its own configuration. |
 
-The default mode is Off ([decision 0036](decisions/0036-crypto-agility-a-package-of-its-own.md)),
+The default mode is Off (decision 0036),
 but making a guard asks for one all the same, so that a program says what
 it is for.
 What the policy does is logged under the target `kmipkit::agility`, which
@@ -231,7 +231,7 @@ The calls are in the page of each language
 [Go](go/agility.md#keys-by-name-rotation-and-the-inventory),
 [Node.js](node/agility.md#keys-by-name-rotation-and-the-inventory)),
 and why they are so in
-[decision 0039](decisions/0039-keys-by-name-rotation-inventory.md).
+decision 0039.
 
 ### The key in use, by its name
 
@@ -542,7 +542,7 @@ In [Rust](rust/agility.md#migration-re-encryption-and-two-signatures),
 [Python](python/agility.md#migration-re-encryption-and-two-signatures),
 [Go](go/agility.md#migration-re-encryption-and-two-signatures) and
 [Node.js](node/agility.md#migration-re-encryption-and-two-signatures). Why it is so:
-[decision 0040](decisions/0040-migration-and-dual-signatures.md).
+decision 0040.
 
 This migration stays in one server: a new key takes the place of an old one, and the data
 is moved to it. Moving the keys themselves to another server, with no new key and
@@ -753,7 +753,7 @@ A program does not have to read its policies itself. A **store** reads them
 from a **source**, keeps them up to date, and puts each new version in force
 in the guards it gives. A store holds a **set**: every policy its source
 gives the program, all applied at once
-([decision 0037](decisions/0037-the-central-server-who-gets-what.md)):
+(decision 0037):
 
 - **Rules**: a request must pass the rules of every policy of the set. No
   policy can loosen another; each refusal and warning names its policy.
@@ -863,8 +863,8 @@ policy, or a KMS's every *Opaque Object* would be read.
 - **How the store connects may change** while it lives: a function of the
   program says it for each connection, with the password, the certificate or
   the host of that moment. In Rust it makes the client; in the other languages
-  it gives the options of one, without a trace or a request hook ([decision
-  0079](decisions/0079-the-connection-of-a-store-is-asked-for.md)).
+  it gives the options of one, without a trace or a request hook (decision
+  0079).
 - **Closing the store** stops its refreshes; its guards keep what they
   have, and one refusing for want of a policy goes on refusing. A store that the
   program lets go without closing it goes on while one of its guards is in use.
@@ -904,7 +904,7 @@ version before publishing it, and accepts none over the network.
 Whoever writes a policy may not know whether each KMS can make the keys
 its recipes ask for. A check says so before the policy is published: for
 each recipe, *yes*, *no* or *unknown*, and why
-([decision 0038](decisions/0038-the-central-server-asks-what-a-kms-can-do.md)).
+(decision 0038).
 
 - A program checks its own KMS with one call.
 - A central server asks its programs, each of the KMSs it registered, with

@@ -41,7 +41,7 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | `keyPassphrase` | none: an encrypted key is a `ConfigurationError` | The passphrase of the PEM private key |
 | `serverName` | `host` | The name the server's certificate must have |
 | `insecureSkipVerification` | `false` | Do not verify the server's certificate. For tests only. |
-| `requireSubjectAltName` | `false` | Look for the name of the server only in the *Subject Alternative Name* of its certificate ([decision 0090](../decisions/0090-the-name-of-the-server.md)). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
+| `requireSubjectAltName` | `false` | Look for the name of the server only in the *Subject Alternative Name* of its certificate (decision 0090). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
 | `minimumTlsVersion` | TLS 1.2 | `TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3` |
 | `maximumTlsVersion` | the newest | The newest TLS offered |
 | `cipherList`, `cipherSuites` | OpenSSL's | The TLS 1.2 ciphers and the TLS 1.3 suites, in OpenSSL's syntax |
@@ -134,7 +134,7 @@ named. One that names another is an `InvalidResponse`: the server may have
 mixed up two requests, and may have done what was asked to either object.
 `IdentifierCheck.OFF`, for the connection or one call, does not compare: only
 for a server known to write identifiers in a form of its own
-([decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)).
+(decision 0029).
 
 ### Changing a connected client
 

@@ -3,9 +3,9 @@
 What a version of KMIPKit means, what a release contains and how to check
 a download, how releases are made, what is published to which registry,
 and what is supported. The reasons are in
-[decision 0021](decisions/0021-versions-and-releases.md), for the
-registries, [decision 0025](decisions/0025-publishing-to-registries.md) and, for the
-one release that has every package, [decision 0078](decisions/0078-one-release-for-every-package.md). (How the
+decision 0021, for the
+registries, decision 0025 and, for the
+one release that has every package, decision 0078. (How the
 library handles the versions *of KMIP* is another page:
 [versioning.md](versioning.md).)
 
@@ -186,7 +186,7 @@ What a MINOR never does:
 
 **1.5.0 is the one version that went further**: it makes the eight languages do the same,
 and a program of 1.4.0 may have to change
-([why](decisions/0084-one-way-in-the-eight-languages.md), [what to change](upgrading-to-1.5.0.md)).
+(why, [what to change](upgrading-to-1.5.0.md)).
 1.6.0 ends that work in one point: how Python and Node.js
 [compare two items](upgrading-to-1.6.0.md#in-one-package-only).
 
@@ -539,7 +539,7 @@ build; NuGet takes up to 250 MB).
 
 ### OpenSSL in the prebuilt libraries
 
-TLS is OpenSSL's ([decision 0008](decisions/0008-tls-with-openssl.md)), and
+TLS is OpenSSL's (decision 0008), and
 a prebuilt library has to take it from somewhere:
 
 | | OpenSSL | Why | What it costs |
@@ -548,8 +548,8 @@ a prebuilt library has to take it from somewhere:
 | macOS and Windows archives, of `c`, `c-agility`, `probe` and `cli` | Built into the library or the program (feature `vendored-openssl`, the OpenSSL that `Cargo.lock` pins in `openssl-src`) | Neither system has an OpenSSL a library can link. A library that depends on Homebrew's or on an installer's would not load elsewhere. | A vulnerability of OpenSSL is fixed only by a new release of `kmipkit_c`, `kmipkit_agility_c`, `kmipkit-probe` and `kmipkit-cli` (a PATCH, built with the fixed `openssl-src`). No FIPS provider comes inside. |
 | Terraform provider, from 1.3.0 on, every platform | Built in | A provider is one file, and Terraform's own image has no OpenSSL. | As above, for the provider. It does not find the system's authorities by itself: `ca` says which. |
 | Image for Kubernetes, from 1.3.0 on | Built in | The image has one file and no system. | As above, for the image. |
-| PKCS#11 module, the archives `-system-openssl` for Linux, from 1.5.0 on | The system's, `libssl.so.3`, linked dynamically | A system that has to use its FIPS provider ([decision 0074](decisions/0074-pkcs11-module-with-the-systems-openssl.md)). | OpenSSL 3 installed, and not for a program whose OpenSSL calls the module through `pkcs11-provider`. |
-| PKCS#11 module, from 1.3.0 on, the archive of every platform | Built in | The OpenSSL of the program may be the one that calls the module, which then would call itself ([decision 0055](decisions/0055-pkcs11-module.md)). | As above, for the module. Without `ca` it does not find the system's authorities. |
+| PKCS#11 module, the archives `-system-openssl` for Linux, from 1.5.0 on | The system's, `libssl.so.3`, linked dynamically | A system that has to use its FIPS provider (decision 0074). | OpenSSL 3 installed, and not for a program whose OpenSSL calls the module through `pkcs11-provider`. |
+| PKCS#11 module, from 1.3.0 on, the archive of every platform | Built in | The OpenSSL of the program may be the one that calls the module, which then would call itself (decision 0055). | As above, for the module. Without `ca` it does not find the system's authorities. |
 | Python wheels, every platform | Built in | What Python's packaging expects of a wheel (the `manylinux` rules do not allow linking `libssl`), and what other wheels that use OpenSSL do. | The same as above, for the Python packages too. |
 | Jars and NuGet packages, from 1.1.0 on, and npm packages, Linux | Both: `system`, the archive's library, linked to `libssl.so.3`, tried first; `bundled`, OpenSSL built in, when the first does not load | The system's where there is one, for its updates and FIPS; a program still runs where there is none. `KMIPKIT_OPENSSL=system` or `bundled` forces one ([configuration](configuration.md#the-library-inside-the-packages)). | Two libraries per Linux platform in the package. When the `bundled` one is used, as above. |
 | Jars and NuGet packages, from 1.1.0 on, and npm packages, macOS and Windows | Built in (`bundled`), the archive's library | As the archives. | As above, for these packages too. |
@@ -569,7 +569,7 @@ OpenSSL has its licence text, `LICENSE-OpenSSL.txt` (Apache-2.0, as
 KMIPKit).
 
 **Which OpenSSL is inside**: the newest of a line that OpenSSL supports
-([decision 0087](decisions/0087-the-openssl-inside-has-support.md)). From 1.5.1 on it is 4.0.4; 1.5.0 has 3.6.3, whose line has
+(decision 0087). From 1.5.1 on it is 4.0.4; 1.5.0 has 3.6.3, whose line has
 no support since November 2026. `cargo xtask openssl` asks OpenSSL's page whether it still is, and
 [`openssl.yml`](../.github/workflows/openssl.yml) runs it every day. When it fails:
 
@@ -651,7 +651,7 @@ the file. keys.openpgp.org publishes a user ID only with a verified e-mail
 address, and this key has none, so it serves the key without one, which
 `gpg --recv-keys` skips (`contains no user ID - skipped`); keyserver.ubuntu.com
 has it whole since 2026-12-10, a day after it was sent
-([what was tried then](decisions/0025-publishing-to-registries.md#record-before-the-first-release)).
+(what was tried then).
 
 ## Making a release
 
@@ -1044,7 +1044,7 @@ has `## [1.3.0] - YYYY-MM-DD`, it is released alone or with the rest:
 When a package is released, the release workflow publishes it to its
 registry, with the files the same run built and attached to the GitHub
 release. Each registry needed a setup made once by the maintainer,
-described below ([what is set up](#what-is-set-up)). The reasons are in [decision 0025](decisions/0025-publishing-to-registries.md).
+described below ([what is set up](#what-is-set-up)). The reasons are in decision 0025.
 
 | Package | Registry | Name there | Job | Environment | Authentication |
 |---|---|---|---|---|---|
@@ -1137,7 +1137,7 @@ gh workflow run interop-published.yml -f version=1.4.3
 ```
 
 It publishes nothing, and a failure takes nothing back: the fix is a new version
-([decision 0083](decisions/0083-the-verification-with-the-published-packages.md)).
+(decision 0083).
 
 ### Environments and secrets
 
@@ -1389,7 +1389,7 @@ MAVEN_GPG_KEY="$(cat "$GNUPGHOME/key.asc")" MAVEN_GPG_PASSPHRASE=test \
 ```
 
 (Tested with GnuPG 2.4, Maven 3.9 and Java 25:
-[what was tried](decisions/0025-publishing-to-registries.md#record-before-the-first-release).)
+what was tried.)
 
 `bindings/java/target/central-publishing/central-bundle.zip` then holds the
 pom and the three jars, each with its `.asc` and four checksums. (The
@@ -1469,7 +1469,7 @@ C package manager (Conan, vcpkg) has it.
 
 - **The latest release of each package** gets fixes, as a PATCH of its latest
   MINOR. Earlier releases, every 0.x among them, get none as a rule, and there
-  is no long-term branch ([governance](evaluating/governance.md#support)). The
+  is no long-term branch (governance). The
   means exists, a `hotfix/` branch cut from the older release's tag
   ([branching](branching.md#a-fix-of-an-older-minor)), for the maintainer to
   use when a fix warrants it.

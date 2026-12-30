@@ -33,7 +33,7 @@ let client = Client::builder("kms.example.com")
 A program that talks to several servers gives each connection its server's
 profile and never asks which server it talks to. What the connection or a
 call says explicitly comes before the profile, and the profile before the
-standard ([decision 0022](decisions/0022-server-profiles-and-settings-precedence.md)).
+standard (decision 0022).
 
 Which profile a server needs can be asked of it: `client.detect_profile()`
 sends *Query* and names the product and its profile, without applying
@@ -41,7 +41,7 @@ anything. A server the library has no profile for gets one as a file,
 loaded at run time (`Profile::from_file`, with the feature
 `profile-files`; the C library and the bindings always have it), in the
 [format of the built-in ones](profiles/format.md)
-([decision 0031](decisions/0031-discovering-and-loading-server-profiles.md);
+(decision 0031;
 [profiles.md](profiles.md#detecting-the-profile-of-a-server)).
 
 The settings that change what is written or read, each also on a call

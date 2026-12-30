@@ -1,27 +1,23 @@
-//! Builds the website of the documentation and checks every link of it
-//! (`docs/website/README.md`, decision 0030).
+//! Builds the website of the documentation and checks every link of it.
 //!
-//! The pages are the Markdown files of the repository, as they are: this
-//! copies them to `target/site/src` at the same paths, so that every
-//! relative link between them means on the site what it means on GitHub,
-//! writes the sidebar from `docs/website/SUMMARY.md` and has mdBook build
-//! `target/site/book`. Then it goes over every page built:
+//! `docs/website/SUMMARY.md` lists the curated pages published to the site.
+//! This copies those pages to `target/site/build/<lang>/src` at the same
+//! paths (mapping `docs/website/home.md` to `src/index.md` for the site root)
+//! and builds `target/site/book` with mdBook. Then it checks every link:
 //!
 //! - a link to a `README` is a link to the `index.html` mdBook made of it;
 //! - the link to edit a page on GitHub names its file from the root of the
 //!   repository;
-//! - a link to a file of the repository that is not a page (a source file,
-//!   a workflow, a directory without a `README`) becomes a link to that
-//!   file on GitHub; a directory with a `README` is its `index.html`;
+//! - a link to a file of the repository that is not a page of the site (a
+//!   source file, an example, a workflow, a changelog, a raw report) becomes a
+//!   link to that file on GitHub;
 //! - any other link that does not resolve, and any `#anchor` that is not
 //!   an `id` of the page it points to, is an error.
 //!
-//! It fails when a Markdown file of the repository is not in the sidebar,
-//! or the sidebar names one that does not exist. Mermaid, which draws the
-//! diagrams, is downloaded once at the version and SHA-256 below and kept
-//! in `target/site-cache`.
+//! Mermaid, which draws the diagrams, is downloaded once at the version and
+//! SHA-256 below and kept in `target/site-cache`.
 
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
@@ -55,6 +51,8 @@ const BRANCH: &str = "main";
 
 /// The configuration of the site, from the root of the repository.
 pub(crate) const WEBSITE: &str = "docs/website";
+/// The landing page rendered at the root `index.html` of the site.
+const HOME: &str = "docs/website/home.md";
 /// Where the site is built, from the root of the repository.
 const OUT: &str = "target/site";
 /// Where the site is published.
@@ -116,8 +114,7 @@ fn languages(root: &Path, args: &[String]) -> Result<Vec<Language>, String> {
 pub(crate) fn run(root: &Path, args: &[String]) -> Result<(), String> {
     let languages = languages(root, args)?;
     let out = root.join(OUT);
-    let pages = markdown_files(root)?;
-    let summary = summary(root, &pages)?;
+    let (summary, pages) = summary(root)?;
     let mermaid = mermaid(root)?;
     mdbook_version()?;
 
@@ -196,12 +193,16 @@ fn sources(
         fs::read_to_string(root.join(file)).map_err(|e| format!("cannot read {file}: {e}"))
     };
     for page in pages {
-        let file = to.join("src").join(page);
-        if let Some(parent) = file.parent() {
+        let dest = if page == HOME {
+            to.join("src/index.md")
+        } else {
+            to.join("src").join(page)
+        };
+        if let Some(parent) = dest.parent() {
             fs::create_dir_all(parent)
                 .map_err(|e| format!("cannot create {}: {e}", parent.display()))?;
         }
-        let text = match &language.catalogue {
+        let mut text = match &language.catalogue {
             None => read(page)?,
             // It is in the sidebar, which leads to it in English: `join` takes
             // this one out.
@@ -215,7 +216,10 @@ fn sources(
                 text
             }
         };
-        write(&file, &text)?;
+        if page == HOME {
+            text = rewrite_home_links(&text);
+        }
+        write(&dest, &text)?;
     }
     let mut book = read(&format!("{WEBSITE}/book.toml"))?;
     let mut sidebar = summary.to_string();
@@ -238,17 +242,31 @@ fn sources(
     }
     write(&to.join("src/SUMMARY.md"), &sidebar)?;
     write(&to.join("book.toml"), &book)?;
-    for file in ["mermaid-init.js", "languages.js", "languages.css"] {
+    for file in [
+        "mermaid-init.js",
+        "languages.js",
+        "languages.css",
+        "theme.css",
+        "theme.js",
+    ] {
         fs::copy(root.join(WEBSITE).join(file), to.join(file))
             .map_err(|e| format!("cannot copy {WEBSITE}/{file}: {e}"))?;
+    }
+    let favicon = root.join(WEBSITE).join("favicon.svg");
+    if favicon.is_file() {
+        let theme_dir = to.join("theme");
+        fs::create_dir_all(&theme_dir)
+            .map_err(|e| format!("cannot create {}: {e}", theme_dir.display()))?;
+        fs::copy(&favicon, theme_dir.join("favicon.svg"))
+            .map_err(|e| format!("cannot copy {WEBSITE}/favicon.svg: {e}"))?;
     }
     if language.catalogue.is_some() {
         return Ok(());
     }
-    // What waits in docs/changes is on the page of each changelog, as gathered.
+    // What waits in docs/changes is on the page of each changelog, if included.
     let changes = changelog::changes(root).map_err(|wrong| wrong.join("\n"))?;
     for file in PACKAGES.iter().map(|package| package.changelog) {
-        if changelog::waits(&changes, file) {
+        if pages.iter().any(|p| p == file) && changelog::waits(&changes, file) {
             let text = fs::read_to_string(root.join(file)).map_err(|e| format!("{file}: {e}"))?;
             write(
                 &to.join("src").join(file),
@@ -302,8 +320,20 @@ fn remove(path: &Path) -> Result<(), String> {
     fs::remove_file(path).map_err(|e| format!("cannot remove {}: {e}", path.display()))
 }
 
+/// Rewrites links in `docs/website/home.md` from `docs/website/`-relative
+/// paths to repository-root-relative paths for `src/index.md`.
+fn rewrite_home_links(text: &str) -> String {
+    text.replace("](../", "](docs/")
+        .replace("href=\"../", "href=\"docs/")
+        .replace("](docs/../", "](")
+        .replace("href=\"docs/../", "href=\"")
+}
+
 /// The page mdBook makes of a file of the repository.
 fn html_of(page: &str) -> String {
+    if page == HOME {
+        return "index.html".to_string();
+    }
     match page.strip_suffix("README.md") {
         Some(directory) => format!("{directory}index.html"),
         None => format!("{}.html", page.trim_end_matches(".md")),
@@ -312,68 +342,20 @@ fn html_of(page: &str) -> String {
 
 /// The pages of the site, in the order of the sidebar.
 pub(crate) fn pages(root: &Path) -> Result<Vec<String>, String> {
-    let summary = summary(root, &markdown_files(root)?)?;
-    let targets = summary.split("](").skip(1);
-    Ok(targets
-        .filter_map(|rest| rest.split(')').next())
-        .filter(|page| !page.is_empty())
-        .map(str::to_string)
-        .collect())
-}
-
-/// The Markdown files of the repository that are pages of the site: those
-/// git knows of or would add, but not the templates of `.github`, the
-/// instructions of `.claude` for Claude Code, the changes that wait for a
-/// release, the glossaries of the translators, nor the sidebar itself. Sorted,
-/// with `/` between components.
-fn markdown_files(root: &Path) -> Result<Vec<String>, String> {
-    let output = Command::new("git")
-        .args([
-            "ls-files",
-            "-z",
-            "--cached",
-            "--others",
-            "--exclude-standard",
-            "--",
-            "*.md",
-        ])
-        .current_dir(root)
-        .output()
-        .map_err(|e| format!("cannot run git: {e}"))?;
-    if !output.status.success() {
-        return Err(format!(
-            "git ls-files failed: {}",
-            String::from_utf8_lossy(&output.stderr).trim()
-        ));
-    }
-    let listed = String::from_utf8(output.stdout).map_err(|_| "a path is not UTF-8".to_string())?;
-    let summary = format!("{WEBSITE}/SUMMARY.md");
-    let mut pages: BTreeSet<String> = BTreeSet::new();
-    for path in listed.split('\0').filter(|p| !p.is_empty()) {
-        // A file deleted but not yet committed is still listed.
-        if path.starts_with(".github/")
-            || path.starts_with(".claude/")
-            || path.starts_with(translations::DIR)
-            || path.starts_with(changelog::CHANGES)
-            || path == summary
-            || !root.join(path).is_file()
-        {
-            continue;
-        }
-        pages.insert(path.to_string());
-    }
-    Ok(pages.into_iter().collect())
+    let (_, pages) = summary(root)?;
+    Ok(pages)
 }
 
 /// `docs/website/SUMMARY.md` with every link made relative to the root of
-/// the repository, which is the source of the book. Fails when a page is
-/// missing from it, or it names one that is not a page.
-fn summary(root: &Path, pages: &[String]) -> Result<String, String> {
+/// the repository, which is the source of the book. Fails when a listed file
+/// does not exist or is named twice.
+fn summary(root: &Path) -> Result<(String, Vec<String>), String> {
     let path = format!("{WEBSITE}/SUMMARY.md");
     let text =
         fs::read_to_string(root.join(&path)).map_err(|e| format!("cannot read {path}: {e}"))?;
     let mut out = String::with_capacity(text.len());
     let mut named: HashMap<String, usize> = HashMap::new();
+    let mut pages = Vec::new();
     let mut problems = Vec::new();
     let mut rest = text.as_str();
     while let Some(at) = rest.find("](") {
@@ -387,8 +369,16 @@ fn summary(root: &Path, pages: &[String]) -> Result<String, String> {
             // A heading with pages under it and none of its own.
             _ if target.is_empty() => {}
             Some(page) => {
-                out.push_str(&page);
-                *named.entry(page).or_default() += 1;
+                if page == HOME {
+                    out.push_str("index.md");
+                } else {
+                    out.push_str(&page);
+                }
+                let count = named.entry(page.clone()).or_default();
+                if *count == 0 {
+                    pages.push(page);
+                }
+                *count += 1;
             }
             None => {
                 problems.push(format!("{path}: `{target}` is outside the repository"));
@@ -399,11 +389,10 @@ fn summary(root: &Path, pages: &[String]) -> Result<String, String> {
     }
     out.push_str(rest);
 
-    let pages: HashSet<&str> = pages.iter().map(String::as_str).collect();
     let mut sorted: Vec<_> = named.iter().collect();
     sorted.sort();
     for (page, times) in sorted {
-        if !pages.contains(page.as_str()) {
+        if !page.ends_with(".md") || !root.join(page).is_file() {
             problems.push(format!(
                 "{path}: `{page}` is not a Markdown file of the repository"
             ));
@@ -414,15 +403,8 @@ fn summary(root: &Path, pages: &[String]) -> Result<String, String> {
             ));
         }
     }
-    let mut missing: Vec<&&str> = pages.iter().filter(|p| !named.contains_key(**p)).collect();
-    missing.sort();
-    for page in missing {
-        problems.push(format!(
-            "{path}: `{page}` is not in the sidebar; add it where a reader would look for it"
-        ));
-    }
     if problems.is_empty() {
-        Ok(out)
+        Ok((out, pages))
     } else {
         Err(problems.join("\n"))
     }
@@ -712,13 +694,14 @@ fn check(
     // root of the book, in which the pages are under `src/`.
     let edit = format!("{REPOSITORY}/edit/{BRANCH}/src/");
     if let Some(page) = link.strip_prefix(&edit) {
-        if !root.join(page).is_file() {
+        let source = if page == "index.md" { HOME } else { page };
+        if !root.join(source).is_file() {
             report.broken.push(format!(
                 "{}: `{link}`: no such file to edit",
                 source_of(file)
             ));
         }
-        return Some(format!("{REPOSITORY}/edit/{BRANCH}/{page}"));
+        return Some(format!("{REPOSITORY}/edit/{BRANCH}/{source}"));
     }
     // Another site, an address of this one from its root, or nothing.
     let scheme = link
@@ -834,7 +817,7 @@ fn check(
 fn source_of(page: &str) -> String {
     match page.rsplit_once('/') {
         Some((dir, "index.html")) => format!("{dir}/README.md"),
-        None if page == "index.html" => "README.md".to_string(),
+        None if page == "index.html" => HOME.to_string(),
         _ => page
             .strip_suffix(".html")
             .map_or(page.to_string(), |stem| format!("{stem}.md")),
@@ -992,7 +975,7 @@ mod tests {
 
     #[test]
     fn names_the_source_of_a_page() {
-        assert_eq!(source_of("index.html"), "README.md");
+        assert_eq!(source_of("index.html"), HOME);
         assert_eq!(source_of("docs/index.html"), "docs/README.md");
         assert_eq!(source_of("docs/rust.html"), "docs/rust.md");
     }

@@ -31,14 +31,14 @@ binding, [`go-terraform/`](go-terraform/README.md), the Terraform provider
 
 ## What only Rust has
 
-[What each language has](../docs/languages.md) says it, row by row, and what
+What each language has says it, row by row, and what
 there is instead: some types, and details of errors and of a connection. C has
 little more than its bindings, which can do what the C library can.
 
 ## What they share
 
 All six are built the same way
-([decision 0020](../docs/decisions/0020-the-bindings.md)):
+(decision 0020):
 
 - **On the C ABI and nothing else.** A binding loads the native library
   `kmipkit_c` and calls it. None reads the Rust crate or reimplements any
@@ -46,7 +46,7 @@ All six are built the same way
 - **No dependency** outside the language's standard library, and no glue
   code to compile except what cgo needs: the addon of Node.js comes built
   in its package
-  ([supply chain](../docs/evaluating/supply-chain.md#what-each-binding-adds)).
+  (supply chain).
 - **What KMIP defines is generated**: the request and the response of each
   operation, the structures inside them, the tags, the enumerations, the masks and the vendors'
   constants, by `cargo xtask java`, `csharp`, `cpp`, `python`, `go` and

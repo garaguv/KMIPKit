@@ -13,7 +13,7 @@ KMIPKit helps in the editor in two ways, from 1.1.0 on:
   [command line `kmipkit`](cli.md) on a policy.
 
 The plugins are thin: what they check, the tool checks, and the tool is
-what decides ([decision 0046](decisions/0046-help-in-the-editor.md)).
+what decides (decision 0046).
 
 ## The schemas
 
@@ -147,7 +147,7 @@ Disk...*. When it is on the JetBrains Marketplace, it is found there as
 
 ## Visual Studio
 
-Not now: [decision 0046](decisions/0046-help-in-the-editor.md) says why.
+Not now: decision 0046 says why.
 In Visual Studio there are the libraries' IntelliSense and the guides of
 [C#](csharp.md) and [C++](cpp.md); a policy is checked with
 `kmipkit policy validate`, from its terminal.

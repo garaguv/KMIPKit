@@ -681,7 +681,7 @@ can be left with as little as 32 KB of stack for native functions, whatever
 the size of its stack, and the process ends if one needs more.
 
 This library is not affected from the version that has
-[decision 0034](../decisions/0034-the-stack-of-the-callers-thread.md) on:
+decision 0034 on:
 each of its functions makes the stack it needs ready before it uses it, with
 nothing to set in the JVM. Answers as deep as [`maxDepth`](settings.md) allows
 by default are read in threads the defect has reached, in a test that runs on

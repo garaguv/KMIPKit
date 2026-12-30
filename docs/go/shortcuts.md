@@ -4,7 +4,7 @@ Part of the [Go guide](../go.md). The Rust client writes the requests
 programs send most in one line, `client.create_aes_key(256).name("backups")`;
 the Go binding has the same shortcuts, with Rust's names, in Go's way of
 writing them. What each one fills is the same in every language and is
-listed once, in [shortcuts.md](../shortcuts.md#what-the-shortcuts-fill);
+listed once, in shortcuts.md;
 this page is how Go spells them.
 
 ```go
@@ -49,14 +49,14 @@ Go has no overloading, and the methods named after the operations
 - **`Retire` is a method too**, and has no request: it is not a shortcut
   of one operation but several requests in a row (*Get Attributes*,
   *Revoke* if the object is Active, or in KMIP 3.0 *Deactivate* unless the
-  reason is a compromise, *Destroy*), Rust's `client.retire(id, reason)` ([retiring an object](../shortcuts.md#retiring-an-object)).
+  reason is a compromise, *Destroy*), Rust's `client.retire(id, reason)` (retiring an object).
   `Client`, `Pool` and `AsyncPool` have it:
   `client.Retire(ctx, key, reason.Item())`, with
   `kmipkit.WithState(state)`, a `RetireOption`, for a state the program
   knows. `AsyncPool.Retire` waits for the answer as the pool's other
   methods do; the pool sends the requests one after the other on one of
   its connections. There is no request to give to `Go` or to a `Batch`
-  ([where retire is](../shortcuts.md#where-retire-is)).
+  (where retire is).
 
 So the rule is: a method where Rust's name is free in Go or where there is
 no single request to build; a `New…Request` constructor everywhere else.
@@ -261,7 +261,7 @@ func certifyWithSubject(ctx context.Context, client *kmipkit.Client, publicKey k
 ## What they fill
 
 Exactly what Rust's calls fill, listed in
-[shortcuts.md](../shortcuts.md#what-the-shortcuts-fill). In Go:
+shortcuts.md. In Go:
 
 - `NewSymmetricKeyRequest` and `NewAESKeyRequest` set `ObjectType` to
   `ObjectTypeSymmetricKey` and start `Attributes` with *Cryptographic
@@ -446,7 +446,7 @@ no pair, and the others (*Create Key Pair*, *Certify*, *Sign*, *Signature
 Verify*, *MAC*, *MAC Verify*) read and refused as not supported; a batch, a `Pool` (with its
 `ValidateRequest` and `PreviewRequest`) and an `AsyncPool`
 (`shortcuts_async_test.go`); that every start of
-[shortcuts.md](../shortcuts.md) marked "all" is in the package, with its
+shortcuts.md marked "all" is in the package, with its
 Rust name in its documentation and a row in this page; and that options
 given to requests they do not refine do not compile. `go doc` shows each
 constructor and option with the Rust call it is:

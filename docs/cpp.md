@@ -348,7 +348,7 @@ examples: [all operations](cpp/operations.md), including
 | Every setting and its default | [cpp/settings.md](cpp/settings.md); when to change each: [configuration.md](configuration.md) |
 | Reconnection, retries and pools | [connections.md](connections.md) |
 | Every operation and its method | [cpp/operations.md](cpp/operations.md) |
-| Every shortcut across languages | [cpp/shortcuts.md](cpp/shortcuts.md), [shortcuts.md](shortcuts.md) |
+| Every shortcut across languages | [cpp/shortcuts.md](cpp/shortcuts.md), shortcuts.md |
 | Every exception, its cause and what to do | [cpp/errors.md](cpp/errors.md), [diagnostics.md](diagnostics.md#error-kinds) |
 | RAII, thread safety, callbacks and `Secret` zeroization | [cpp/safety.md](cpp/safety.md), [secrets.md](secrets.md) |
 | KMIP versions: how one is chosen, what differs | [versioning.md](versioning.md) |
@@ -359,7 +359,7 @@ examples: [all operations](cpp/operations.md), including
 
 A program that wants to be able to move to another library keeps this one behind
 an interface of its own with the few things it does (`encrypt`, `decrypt`,
-`new_key`...); [adoption](evaluating/adoption.md#keeping-it-behind-an-interface-of-your-own)
+`new_key`...); adoption
 shows how. Nothing in the library works against that: identifiers are text, and
 keys and data come out as bytes. What stays on the other side of the server
 (the keys, their names and attributes) is KMIP's, not this library's: any other

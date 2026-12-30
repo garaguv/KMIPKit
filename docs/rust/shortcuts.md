@@ -17,9 +17,9 @@ let created = client
 A shortcut builds the same request the request form builds
 ([requests](requests.md)). What each fills besides its arguments, the
 same in every language, is in
-[shortcuts.md](../shortcuts.md#what-the-shortcuts-fill); how each is
+shortcuts.md; how each is
 written in C, Java, C#, C++, Python, Go and Node.js, in
-[shortcuts.md](../shortcuts.md).
+shortcuts.md.
 
 The Rust client has a call for each of the 64 operations a client sends.
 The bindings have the 24 starts below, the ones programs write most
@@ -34,9 +34,9 @@ in the rustdoc of `kmipkit::Client`.
 | Rust | Builds | Bindings |
 |---|---|---|
 | `create(object_type)` | *Create* of that object type | all |
-| `create_symmetric_key(algorithm, length)` | *Create*: see [what it fills](../shortcuts.md#what-the-shortcuts-fill) | all |
-| `create_aes_key(length)` | *Create*: see [what it fills](../shortcuts.md#what-the-shortcuts-fill) | all |
-| `create_key_pair(algorithm, length)` | *Create Key Pair*: see [what it fills](../shortcuts.md#what-the-shortcuts-fill) | all |
+| `create_symmetric_key(algorithm, length)` | *Create*: see what it fills | all |
+| `create_aes_key(length)` | *Create*: see what it fills | all |
+| `create_key_pair(algorithm, length)` | *Create Key Pair*: see what it fills | all |
 | `register(object)` | *Register* of the object, its type read from it | all |
 | `locate()` | *Locate*, with no condition yet | all |
 | `get(id)` | *Get* | all |
@@ -104,4 +104,4 @@ awaited. It has no request to put in a batch. The equivalents are
 `kmip_retire` in C, `client.retire` in Java, C++, Python and Node.js, and
 `client.Retire` in C# and Go. The example and what each state does are in
 [the life of a key](keys.md#the-life-of-a-key); why it exists, in
-[shortcuts.md](../shortcuts.md#retiring-an-object).
+shortcuts.md.

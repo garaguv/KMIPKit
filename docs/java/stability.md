@@ -3,7 +3,7 @@
 Part of the [Java guide](../java.md). What can be relied on today, what can
 change, and how to live with that. The project's releases, versions and
 promises that hold for every language are in [releases](../releases.md) and
-[governance](../evaluating/governance.md#releases-and-versions); this page
+governance; this page
 is what they mean for a Java program.
 
 ## Current status
@@ -13,7 +13,7 @@ is what they mean for a Java program.
 | Version | `1.6.0` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](../releases.md#each-package-has-its-own-version)). |
 | Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `java-v1.6.0`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](../releases.md#maven-central)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site. |
 | Changelog | [`bindings/java/CHANGELOG.md`](../../bindings/java/CHANGELOG.md): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](../releases.md#writing-down-a-change). |
-| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](../releases.md#where-a-minor-may-be-stricter)). 1.5.0 is the one version that went further ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). Between two releases, the interface of `main` can change from one commit to the next. |
+| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](../releases.md#where-a-minor-may-be-stricter)). 1.5.0 is the one version that went further (why, [what to change](../upgrading-to-1.5.0.md)). Between two releases, the interface of `main` can change from one commit to the next. |
 | The jar and the native library | Two files, released apart. The jar is generated for one ABI of the C library (`Abi.ABI_VERSION`, `2`) and refuses a library of another when it loads it (`-Dkmipkit.library.checkAbi=false` turns that off). They work together when they have the same ABI and the library is the release the jar was generated against or newer ([the library and the jar](install.md#the-library-and-the-jar)). |
 
 A jar built from a clone says the version of its `pom.xml`, which stays
@@ -32,10 +32,10 @@ labels), since the jar in the local Maven repository does not carry it.
 
 | What | Why it can be relied on |
 |---|---|
-| The number of each `ErrorKind` (`kind.number()`) | A number is never changed or used again; a new kind gets the next one ([decision 0018](../decisions/0018-errors-have-a-kind-with-a-number.md)). A test of the library holds the list, and the Java enum is generated from the C header. |
-| Which kind comes from where (`origin()`, and whether the exception is a `KmipServerException` or a `KmipLibraryException`) | Part of the interface, as the numbers are ([decision 0032](../decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md)). |
+| The number of each `ErrorKind` (`kind.number()`) | A number is never changed or used again; a new kind gets the next one (decision 0018). A test of the library holds the list, and the Java enum is generated from the C header. |
+| Which kind comes from where (`origin()`, and whether the exception is a `KmipServerException` or a `KmipLibraryException`) | Part of the interface, as the numbers are (decision 0032). |
 | The constants of `io.github.kmipkit.spec` | Tags, enumerations and masks are generated from the tables of the specification, named as it names them ([codegen.md](../codegen.md)). A value never changes: it is the specification's number. |
-| What is sent by default | What KMIP says. What a particular server needs is a setting that is off by default, never a new default ([decision 0013](../decisions/0013-standard-first-flexible-on-request.md)). |
+| What is sent by default | What KMIP says. What a particular server needs is a setting that is off by default, never a new default (decision 0013). |
 | The oldest Java | 22: the build refuses an older JDK (the enforcer rule of `pom.xml`), and CI runs every test on 22 and on 25 ([where it is tested](install.md#where-it-is-tested)). |
 | No dependency that a program gets | The jar uses `java.base`. The only dependency of its `pom.xml` is optional: the OpenTelemetry API, which a program that uses [`Telemetry`](telemetry.md#opentelemetry) adds itself. Another would be a change of `pom.xml` that a reviewer sees. |
 
@@ -158,7 +158,7 @@ the new native library together, never one of them alone
 
 A program that keeps the binding behind an interface of its own has one
 place to change
-([how](../evaluating/adoption.md#keeping-it-behind-an-interface-of-your-own)).
+(how).
 
 ## Known gaps
 

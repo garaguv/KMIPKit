@@ -41,7 +41,7 @@ let sealed = envelope.seal(&mut lent, b"row 7", b"orders.note.7")?;
 
 ## A column of a database
 
-There is no adapter for sqlx or Diesel ([why](../decisions/0049-field-encryption.md)):
+There is no adapter for sqlx or Diesel (why):
 seal before `bind` and open after the fetch, with the column in the context.
 What to know about a sealed column (size, `NULL`, no search, rotation) is on
 the [page for every language](../field-encryption.md).

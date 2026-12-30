@@ -56,7 +56,7 @@ fn all(page: &str, mark: impl Fn(&str) -> String) -> Catalogue {
 fn only_the_words_of_a_page_change() {
     let pages = site::pages(&root()).unwrap();
     let standard = standard(&root()).unwrap();
-    assert!(pages.len() > 900);
+    assert!(pages.len() >= 30);
     for page in pages {
         let text = fs::read_to_string(root().join(&page)).unwrap();
         let nothing = Catalogue(HashMap::new());

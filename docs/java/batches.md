@@ -69,7 +69,7 @@ throw: its error is what `results.get(receipt)` throws for that request.
 | returns the response | The server performed it. |
 | throws a `KmipException` of the kind `SERVER` | The server refused or failed this request. |
 | throws one of the kind `NOT_PERFORMED` | The server never got to it: an earlier request failed and the batch stopped there. |
-| throws one of the kind `INVALID_RESPONSE` | The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared; [decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)). `batch.identifierCheck(IdentifierCheck.OFF)` does not compare. |
+| throws one of the kind `INVALID_RESPONSE` | The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared; decision 0029). `batch.identifierCheck(IdentifierCheck.OFF)` does not compare. |
 | throws one of the kind `PENDING` | The server will perform it later ([below](#asynchronous-operations)). |
 
 **`results.payload(receipt)`** is the payload of an answer that could not be

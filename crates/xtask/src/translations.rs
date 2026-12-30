@@ -59,7 +59,7 @@ const ENGLISH_ONLY: [&str; 22] = [
     "docs/testing.md",
     "docs/translating.md",
     "docs/verification-table.md",
-    "docs/website/",
+    "docs/website/README.md",
     "fuzz/",
     "profiles/",
     "spec/",

@@ -135,7 +135,7 @@ once, when it opens its first connection, and makes OpenSSL's context from
 them; the connections it opens after (again after one is lost, one for
 each request, the others of a pool) use that context, without reading the
 files or the system's authorities again
-([performance](../performance.md#connections)). A certificate renewed on
+(performance). A certificate renewed on
 disk is used by the clients and pools connected after.
 With [`crlFile`](#revoked-certificates) they are read for each connection.
 
@@ -155,7 +155,7 @@ ClientOptions old = new ClientOptions().host("kms.example.com")
 
 Both lists are in OpenSSL's format, not the JDK's names. The library leaves
 the default choice to OpenSSL
-([decision 0008](../decisions/0008-tls-with-openssl.md)).
+(decision 0008).
 
 ### Key exchange groups and post-quantum TLS
 

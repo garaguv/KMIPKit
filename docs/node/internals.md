@@ -2,7 +2,7 @@
 
 Part of the [Node.js guide](../node.md). For who changes the package, or has
 to decide whether to trust it. The reasons are in
-[decision 0063](../decisions/0063-the-node-binding.md).
+decision 0063.
 
 ## The pieces
 

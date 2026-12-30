@@ -3,7 +3,7 @@
 Part of the [C# guide](../csharp.md). What can be relied on today, what can
 change, and how releases work for `KmipKit` on .NET. Project-wide release
 policies are in [releases](../releases.md) and
-[governance](../evaluating/governance.md#releases-and-versions).
+governance.
 
 ## Current status
 
@@ -12,18 +12,18 @@ policies are in [releases](../releases.md) and
 | Version | `1.6.0` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](../releases.md#each-package-has-its-own-version)). |
 | Release line | Tagged `csharp-vX.Y.Z` ([`csharp-v1.6.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](../releases.md#nuget)). |
 | Changelog | [`bindings/csharp/CHANGELOG.md`](../../bindings/csharp/CHANGELOG.md): Keep a Changelog format, with unreleased work under *Unreleased* and in [`docs/changes`](../releases.md#writing-down-a-change). |
-| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](../releases.md#where-a-minor-may-be-stricter)). 1.5.0 is the one version that went further ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). |
+| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](../releases.md#where-a-minor-may-be-stricter)). 1.5.0 is the one version that went further (why, [what to change](../upgrading-to-1.5.0.md)). |
 | The package and `kmipkit_c` | Released apart. `KmipKit` is generated for `Abi.AbiVersion` (`2`) and verifies `kmip_abi_version()` on load, refusing a library of another ABI ([the library and the package](install.md#the-library-and-the-package)). |
 
 ## What does not change
 
 | What | Why it can be relied on |
 |---|---|
-| `ErrorKind` numeric values (`error.Kind.Number()`) | Never changed or reused; new kinds take the next available number ([decision 0018](../decisions/0018-errors-have-a-kind-with-a-number.md)). |
-| Error origin (`Origin.Server` vs `Origin.Library`, `KmipServerException` vs `KmipLibraryException`) | Part of the stable contract ([decision 0032](../decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md)). |
+| `ErrorKind` numeric values (`error.Kind.Number()`) | Never changed or reused; new kinds take the next available number (decision 0018). |
+| Error origin (`Origin.Server` vs `Origin.Library`, `KmipServerException` vs `KmipLibraryException`) | Part of the stable contract (decision 0032). |
 | `KmipKit.Types.*` classes | Generated from the types of the Rust API for the structures of KMIP. |
 | `KmipKit.Spec.*` constants | Generated directly from the OASIS KMIP specification tables (`spec/`). |
-| Standard-first defaults | Standard KMIP is always the default; server-specific workarounds are opt-in settings or profiles ([decision 0013](../decisions/0013-standard-first-flexible-on-request.md)). |
+| Standard-first defaults | Standard KMIP is always the default; server-specific workarounds are opt-in settings or profiles (decision 0013). |
 | .NET 8 LTS target | Targets `net8.0` with `IsAotCompatible=true` and zero external NuGet runtime dependencies. |
 
 ## What can change

@@ -61,7 +61,7 @@ says what to do about each). 100, 101 and 102 are the header's own.
 (`"TIMEOUT"`), or null for a number that is not one.
 
 **The numbers are part of the interface**
-([decision 0018](../decisions/0018-errors-have-a-kind-with-a-number.md)):
+(decision 0018):
 a kind keeps its number, a new kind gets the next one, and zero is never
 an error. A program written today can meet a status it does not know:
 treat it as a failure about which nothing is known.
@@ -130,7 +130,7 @@ if (kmip_error_origin(error) == KMIP_ORIGIN_SERVER) {
 `kmip_status_origin` says the same of a status alone: 0 for
 `KMIP_STATUS_OK`, which is no error, and for a number that is not a
 status. Which status comes from where is part of the interface
-([decision 0032](../decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md)).
+(decision 0032).
 
 ### The message and the detail
 

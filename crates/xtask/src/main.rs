@@ -110,7 +110,6 @@ mod attributes;
 mod branches;
 mod changelog;
 mod check_comments;
-mod cli_coverage;
 mod client_profiles;
 mod codegen;
 mod common_tests;
@@ -447,14 +446,10 @@ fn check() -> ExitCode {
     );
     rule("the common tests", common_tests::problems(&root));
     rule("the links to releases", one_release::problems(&root));
-    rule("the supply chain page", supply_chain::problems(&root));
+    rule("the supply chain", supply_chain::problems(&root));
     rule(
         "the page of the client profiles",
         client_profiles::problems(&root),
-    );
-    rule(
-        "the table of what the command line does",
-        cli_coverage::problems(&root),
     );
     rule("texts that are not ASCII", ascii::problems(&root));
     rule(

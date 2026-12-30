@@ -305,7 +305,7 @@ const limits = types.usageLimits.toItem({ total: 1000, unit: UsageLimitsUnit.OBJ
 ```
 
 What to know of them
-([decision 0065](../decisions/0065-a-type-for-every-structure.md)):
+(decision 0065):
 
 - **Two types for each**: `types.UsageLimits` is what `fromItem` gives, every
   field there and `null` (or no elements) if absent; `types.Given<types.UsageLimits>`

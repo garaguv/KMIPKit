@@ -12,7 +12,7 @@ uses. Install one or both:
 
 A program that uses a key without taking it out of the KMS (to encrypt, to
 sign) needs neither: it needs [the library](README.md). Why this is as
-it is: [decision 0053](decisions/0053-kubernetes.md).
+it is: decision 0053.
 
 The resources are `v1alpha1`: until they are `v1`, a MINOR may change them, and
 its [changelog](../crates/kmipkit-kubernetes/CHANGELOG.md) says how to go on.
@@ -420,7 +420,7 @@ cargo run -- crds   # manifests/crds.yaml, after a change of src/api.rs
 ```
 
 It is a project of its own, with its own `Cargo.lock`
-([why](evaluating/supply-chain.md#what-runs-in-kubernetes)), and needs Rust 1.95
+(why), and needs Rust 1.95
 and OpenSSL 3. The tests run the operator against a false API server, which
 refuses what the manifests do not allow, and the provider through its gRPC
 interface, both with the fake KMIP server of the repository.
