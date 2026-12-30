@@ -4690,10 +4690,8 @@ msgid "The server is a product the library has a profile for."
 msgstr "O servidor é um produto para o qual a biblioteca tem um perfil."
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is a number, as any Integer."
 msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is by default a number, as any Integer."
-msgstr "Em JSON e XML, se os valores das enumerações se escrevem pelo nome (`\"SymmetricKey\"`) ou em hexadecimal (`\"0x00000002\"`). As duas formas são do KMIP; as duas são sempre lidas. A partir da 1.6.1, um valor que só uma versão do KMIP posterior à da mensagem define vai sempre em hexadecimal: não tem nome nessa versão. O mesmo vale para os bits de uma máscara, salvo que em JSON uma máscara sem nenhum outro bit é um número, como qualquer Integer."
+msgstr "Em JSON e XML, se os valores das enumerações se escrevem pelo nome (`\"SymmetricKey\"`) ou em hexadecimal (`\"0x00000002\"`). As duas formas são do KMIP; as duas são sempre lidas. A partir da 1.6.1, um valor que só uma versão do KMIP posterior à da mensagem define vai sempre em hexadecimal: não tem nome nessa versão. O mesmo vale para os bits de uma máscara, salvo que em JSON uma máscara sem nenhum outro bit é por padrão um número, como qualquer Integer."
 
 #: docs/configuration.md
 msgid "A server does not read every name."
