@@ -1080,6 +1080,10 @@ fn the_profile_of_the_version_is_compared() {
     let probe = kmipkit_probe::run(&options);
     let compared = "The library has a profile for this server (Twice KMS 2.0.0, loaded)";
     assert!(probe.report.contains(compared), "{}", probe.report);
+    // By its name too, as the library finds it.
+    options.product = Some("twice_kms".into());
+    let probe = kmipkit_probe::run(&options);
+    assert!(probe.report.contains(compared), "{}", probe.report);
 }
 
 /// A ledger is for the server of its run: at another, the same identifier

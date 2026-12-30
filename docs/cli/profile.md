@@ -14,9 +14,9 @@ needs no server: which one fits a server is said by [`kmipkit info`](server.md#k
 ```text
 $ kmipkit profile list --profile-file example.kmip-profile.yaml
 Cosmian KMS  5.30.0
+Utimaco ESKM  8.50.0, 8.54.9
 keytend-kmip-server  0.10.0  (needs nothing beyond KMIP)
 PyKMIP  0.11.0  (needs nothing beyond KMIP)
-Utimaco ESKM  8.50.0, 8.54.9
 Example KMS  1.2.0, 1.3.0
 ```
 

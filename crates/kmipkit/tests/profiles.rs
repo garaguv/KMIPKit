@@ -449,9 +449,10 @@ fn common_profile_without_settings() {
         }
         #[cfg(feature = "profile-files")]
         {
+            let name = profile.name();
             let text = |source: &str| {
                 format!(
-                    "format: 1\nproduct: {product}\nversions: [{version}]\nsource: {source}\nsettings: []\n"
+                    "format: 1\nproduct: {name}\nversions: [{version}]\nsource: {source}\nsettings: []\n"
                 )
             };
             let loaded = profiles::load_str(&text("mine")).unwrap();

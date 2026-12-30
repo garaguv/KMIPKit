@@ -937,8 +937,9 @@ What it does not see:
   keytend-kmip-server and PyKMIP do not say their version, so their profiles do
   not identify them. What the *Query* does not settle is *unknown*.
 
-A program that knows its server can say it, with a [profile](profiles/format.md)
-that it loads. The profile has the product as the page of the server names it, and
+A program that knows its server is PyKMIP or keytend-kmip-server can say it, with a
+[profile](profiles/format.md) that it loads. For the versions of Utimaco's ESKM that have a
+built-in profile it cannot: that profile has a setting, and another is refused. The profile has the product as the page of the server names it, and
 the *Vendor Identification* that the server answers. For PyKMIP, from 1.6.1 on:
 
 ```yaml

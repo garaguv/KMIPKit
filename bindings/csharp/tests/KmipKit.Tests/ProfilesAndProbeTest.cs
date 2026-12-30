@@ -83,9 +83,10 @@ public sealed class ProfilesAndProbeTest
             Assert.Equal(plain, Sent(server.EchoOptions(encoding).WithProfile(profile)));
         }
         string Text(string source) =>
-            $"format: 1\nproduct: {product}\nversions: [{version}]\nsource: {source}\nsettings: []\n";
+            $"format: 1\nproduct: {name}\nversions: [{version}]\nsource: {source}\nsettings: []\n";
         Profile.LoadText(Text("mine"));
         Assert.False(Profile.Find(product, version).BuiltIn);
+        Assert.Single(Profile.All(), one => one.Name == name && one.Version == version);
         Assert.ThrowsAny<KmipException>(() => Profile.LoadText(Text("another")));
     }
 

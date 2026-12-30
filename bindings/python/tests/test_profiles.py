@@ -288,9 +288,10 @@ def test_common_profile_without_settings(
             Client(echo_options(servers, encoding)) as plain,
         ):
             assert create(given) == create(plain)
-    text = f"format: 1\nproduct: {product}\nversions: [{version}]\nsource: mine\nsettings: []\n"
+    text = f"format: 1\nproduct: {name}\nversions: [{version}]\nsource: mine\nsettings: []\n"
     Profile.load_text(text)
     assert not Profile.find(product, version).built_in
+    assert [one.name() for one in Profile.all()].count(name) == 1
     with pytest.raises(kmipkit.InvalidArgument):
         Profile.load_text(text.replace("mine", "another"))
 

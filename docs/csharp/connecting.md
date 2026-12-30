@@ -451,7 +451,8 @@ static Client Acme(ClientOptions options)
   is visible to `Profile.Find`, `Profile.All()`, `DetectProfile()`, and error
   hints from any thread.
 - **No silent overwrites**: loading an identical profile returns the first one;
-  conflicting definitions for an existing product and version are refused. At
+  conflicting definitions for an existing product and version are refused,
+  but for a built-in one that sets nothing (from 1.6.1 on). At
   most 256 profile files can be loaded per process.
 - **Wire settings only**: a profile sets only the settings under
   [server compatibility](settings.md#server-compatibility) — never TLS,

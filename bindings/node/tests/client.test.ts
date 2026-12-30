@@ -303,9 +303,10 @@ test('common_profile_without_settings', async () => {
       assert.equal(await sent({ profile }), await sent({}));
     }
     const text = (source: string) =>
-      `format: 1\nproduct: ${product}\nversions: [${version}]\nsource: ${source}\nsettings: []\n`;
+      `format: 1\nproduct: ${name}\nversions: [${version}]\nsource: ${source}\nsettings: []\n`;
     Profile.loadText(text('mine'));
     assert.equal(Profile.find(product, version).builtIn, false);
+    assert.equal(Profile.all().filter((one) => one.name === name).length, 1);
     assert.throws(() => Profile.loadText(text('another')), k.InvalidArgument);
   }
 });

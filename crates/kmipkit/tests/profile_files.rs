@@ -137,6 +137,21 @@ fn the_file_of_a_built_in_profile_gives_the_built_in_profile() {
     }
 }
 
+/// The K of this product is the Kelvin sign: another product, which does not take the
+/// place of the built-in one.
+#[test]
+fn a_product_that_only_looks_like_another_is_another() {
+    let text =
+        "format: 1\nproduct: Cosmian \u{212a}MS\nversions: [5.30.0]\nsource: mine\nsettings: []\n";
+    let loaded = profiles::load_str(text).unwrap();
+    let find = |product| profiles::find(product, "5.30.0").unwrap();
+    assert_eq!(
+        find("Cosmian KMS"),
+        profiles::cosmian_kms("5.30.0").unwrap()
+    );
+    assert!(std::ptr::eq(find(loaded.product).table(), loaded));
+}
+
 #[test]
 fn a_loaded_profile_writes_what_the_built_in_one_writes() {
     // The profile of Cosmian KMS, loaded for a version the library does

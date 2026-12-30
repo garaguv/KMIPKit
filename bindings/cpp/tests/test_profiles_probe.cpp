@@ -199,11 +199,16 @@ int main() {
                     KMIP_CHECK_EQ(sent(), plain);
                 }
                 const auto text = [&](const std::string& source) {
-                    return "format: 1\nproduct: " + std::string(product) + "\nversions: [" + version +
+                    return "format: 1\nproduct: " + std::string(name) + "\nversions: [" + version +
                            "]\nsource: " + source + "\nsettings: []\n";
                 };
                 Profile::load_text(text("mine"));
                 KMIP_CHECK(!Profile::find(product, version).built_in());
+                std::size_t listed = 0;
+                for (const auto& one : Profile::all()) {
+                    listed += one.name() == name && one.version() == version ? 1 : 0;
+                }
+                KMIP_CHECK_EQ(listed, std::size_t{1});
                 bool refused = false;
                 try {
                     Profile::load_text(text("another"));

@@ -645,28 +645,21 @@ fn compare(md: &mut String, run: &Run<'_>) {
     };
     let product = run.options.product.as_deref();
     let name = product.or(run.identity.name()).unwrap_or_default();
-    let mut tables = profiles::tables();
-    // The loaded one first, as `profiles::find` gives it.
-    tables.sort_by_key(|table| table.built_in);
-    let mut tables = tables
-        .iter()
-        .filter(|table| table.product.eq_ignore_ascii_case(name));
-    let Some(mut table) = tables.clone().next() else {
-        return;
+    let profile = match profiles::find(name, version) {
+        Ok(profile) => profile,
+        Err(
+            profiles::Error::UnknownVersion { product, .. }
+            | profiles::Error::InvalidVersion { product, .. },
+        ) => {
+            let _ = writeln!(
+                md,
+                "The library has a profile for {product} at other versions; none for this one.\n"
+            );
+            return;
+        }
+        Err(_) => return,
     };
-    // The product may have a table for some versions and another for others.
-    let found = tables.find_map(|table| Some((table, table.at(version).ok()?)));
-    let Some(profile) = found.map(|(of_version, profile)| {
-        table = of_version;
-        profile
-    }) else {
-        let _ = writeln!(
-            md,
-            "The library has a profile for {} at other versions; none for this one.\n",
-            table.product
-        );
-        return;
-    };
+    let table = profile.table();
     let theirs: Vec<(&str, &str)> = profile
         .entries()
         .map(|entry| (entry.setting.name(), entry.setting.value()))

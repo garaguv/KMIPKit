@@ -25,7 +25,7 @@ and a release gathers those files here, under its version and its date
 
 - `kmipkit-library -agility`, of the module `bindings/go` 1.6.1, downloads `kmipkit_agility_c` 1.6.1. In it, a store that
   follows a central server reads its list again when a policy is taken away while it reads it, also if the
-  server says it with *Object Not Found*, and not only with *Item Not Found*.
+  server says it with *Object Not Found* or *Object Destroyed*, and not only with *Item Not Found*.
 
 ## [1.6.0] - 2026-12-30
 

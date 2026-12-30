@@ -1709,11 +1709,25 @@ pub(crate) fn profile_of(profile: profiles::Profile) -> Result<&'static kmip_pro
         .ok_or_else(|| Failure::argument("the library has no such profile"))
 }
 
+/// [`all_profiles`] as a program sees them: one per product and version. One that was
+/// loaded has the place of the built-in one that it wins over.
+fn listed_profiles() -> Vec<&'static kmip_profile> {
+    let mut listed: Vec<&'static kmip_profile> = Vec::new();
+    for one in all_profiles() {
+        let of = |known: &&kmip_profile| (known.profile.name(), known.profile.version());
+        match listed.iter().position(|known| of(known) == of(&one)) {
+            Some(place) => listed[place] = one,
+            None => listed.push(one),
+        }
+    }
+    listed
+}
+
 /// How many profiles the library has, built in and loaded: one per
 /// product and version each was prepared for.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_profile_count() -> usize {
-    guard_value(0, || all_profiles().len())
+    guard_value(0, || listed_profiles().len())
 }
 
 /// The profile at `index` (from 0 to `kmip_profile_count() - 1`), or null
@@ -1721,7 +1735,7 @@ pub unsafe extern "C" fn kmip_profile_count() -> usize {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_profile_at(index: usize) -> *const kmip_profile {
     guard_value(std::ptr::null(), || {
-        all_profiles()
+        listed_profiles()
             .get(index)
             .map_or(ptr::null(), |profile| ptr::from_ref(*profile))
     })

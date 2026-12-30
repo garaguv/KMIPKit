@@ -6066,11 +6066,17 @@ static void common_profile_without_settings(void)
         for (size_t n = 0; n < 2; n++) {
             snprintf(text[n], sizeof text[n],
                      "format: 1\nproduct: %s\nversions: [%s]\nsource: mine %zu\nsettings: []\n",
-                     known[i][0], known[i][1], n);
+                     known[i][2], known[i][1], n);
         }
         OK(kmip_profile_load_text(text[0], NULL, NULL, &error));
         OK(kmip_profile_find(known[i][0], known[i][1], &profile, &error));
         CHECK(profile != by_name && !kmip_profile_built_in(profile));
+        size_t listed = 0;
+        for (size_t n = 0; n < kmip_profile_count(); n++) {
+            CHECK(kmip_profile_at(n) != by_name);
+            listed += kmip_profile_at(n) == profile;
+        }
+        CHECK(listed == 1);
         CHECK(kmip_profile_load_text(text[1], NULL, NULL, &error) == KMIP_STATUS_INVALID_ARGUMENT);
         kmip_error_free(error);
         error = NULL;

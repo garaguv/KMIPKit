@@ -299,11 +299,18 @@ func TestCommonProfileWithoutSettings(t *testing.T) {
 		}
 		text := func(source string) string {
 			return fmt.Sprintf("format: 1\nproduct: %s\nversions: [%s]\nsource: %s\nsettings: []\n",
-				known.Product, known.Version, source)
+				name, known.Version, source)
 		}
 		expect(t, kmipkit.LoadProfileText(text("mine")) == nil, name)
 		loaded, err := kmipkit.FindProfile(known.Product, known.Version)
 		expect(t, err == nil && !loaded.BuiltIn(), name)
+		listed := 0
+		for _, one := range kmipkit.Profiles() {
+			if one.Name() == name {
+				listed++
+			}
+		}
+		expect(t, listed == 1, name)
 		expect(t, errors.Is(kmipkit.LoadProfileText(text("another")), kmipkit.StatusInvalidArgument), name)
 	}
 }

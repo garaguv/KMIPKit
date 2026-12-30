@@ -331,10 +331,11 @@ class ProfilesTest {
                     assertEquals(sent(without, null), sent(with, null));
                 }
             }
-            String text = "format: 1\nproduct: " + known[0] + "\nversions: [" + known[1]
+            String text = "format: 1\nproduct: " + known[2] + "\nversions: [" + known[1]
                 + "]\nsource: mine\nsettings: []\n";
             Profile.loadText(text);
             assertFalse(Profile.find(known[0], known[1]).builtIn());
+            assertEquals(1, Profile.all().stream().filter(one -> one.name().equals(known[2])).count());
             assertThrows(KmipException.class, () -> Profile.loadText(text.replace("mine", "another")));
         }
     }
