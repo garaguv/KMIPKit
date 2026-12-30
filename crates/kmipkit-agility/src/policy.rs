@@ -732,7 +732,7 @@ fn read_recipe(name: String, at: Position, node: Node) -> Result<Recipe, Problem
                 at,
                 &fields.key("rotate_every"),
                 format!(
-                    "{text:?}: a whole number, 1 or more, then one space and days or hours (90 days)"
+                    "{text:?}: a whole number, 1 or more, then one space and days or hours (90 days), and at most {MOST_DAYS} days"
                 ),
             )
         })?),
@@ -749,6 +749,10 @@ fn read_recipe(name: String, at: Position, node: Node) -> Result<Recipe, Problem
     })
 }
 
+/// The longest `rotate_every`, some 292 years: the most that the durations of every
+/// language hold (Go counts nanoseconds in 64 bits).
+const MOST_DAYS: u64 = 106_751;
+
 /// The time `text` says: `90 days`, `12 hours`, `1 day`.
 fn interval(text: &str) -> Option<Duration> {
     let (number, unit) = text.split_once(' ')?;
@@ -762,7 +766,8 @@ fn interval(text: &str) -> Option<Duration> {
         return None;
     }
     let number: u32 = number.parse().ok().filter(|number| *number > 0)?;
-    Some(Duration::from_secs(u64::from(number) * seconds))
+    let seconds = u64::from(number) * seconds;
+    (seconds <= MOST_DAYS * 86_400).then(|| Duration::from_secs(seconds))
 }
 
 /// A mapping of attributes by the names of the specification.
@@ -1067,6 +1072,19 @@ fn read_values(field: Tag, node: Node, key: &str) -> Result<Values, Problem> {
 fn scalar_of(field: Tag, texts: &[(String, Position)], key: &str) -> Result<Scalar, Problem> {
     if let Some(scalar) = names::scalar(field) {
         return Ok(scalar);
+    }
+    // Bytes and Big Integers may be written with digits alone, or with letters
+    // too: in hexadecimal, by whole bytes or after `0x`.
+    let bytes = |text: &str| match text.strip_prefix("0x") {
+        Some(hex) => !hex.is_empty() && hex.bytes().all(|digit| digit.is_ascii_hexdigit()),
+        None => {
+            let whole = text.len().is_multiple_of(2);
+            let digit = |digit: u8| digit.is_ascii_digit() || (whole && digit.is_ascii_hexdigit());
+            !text.is_empty() && text.bytes().all(digit)
+        }
+    };
+    if texts.iter().all(|(text, _)| bytes(text)) {
+        return Ok(Scalar::Text);
     }
     let written = |text: &str| {
         if text.parse::<i64>().is_ok() {

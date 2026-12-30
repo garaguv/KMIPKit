@@ -70,7 +70,7 @@ then one installed on the system, where the core's is looked for.
 | `Source`, `Connection`, `Store`, `Change` (its `ChangeKind`), `Stored`, `Unavailable` | Policies kept outside the program, kept up to date. |
 | `CentralServer`, `ClientReport`, `Delivery`, `DeliveryAnswer`, `validate`, `deprecate`, `restore`, `check_with_server` | The central server, and its commands. |
 | `KmsReport`, `CheckAnswer` | [Whether a KMS can make the keys](#whether-a-kms-can-make-the-keys) of a policy, and what each program of a central server answered. |
-| `load_profile(path)`, `load_profile_text(text)` | Load a [server profile](../profiles/format.md) into the agility library, for `profile` of `Connection`. Each library has its own: one loaded with the core's `Profile.load` is not seen here, so a program that needs one in both loads it in both. |
+| `load_profile(path)`, `load_profile_text(text)` | Load a [server profile](../profiles/format.md) into the agility library, for `profile` of `Connection`. From 1.6.0 on one loaded with the core's `Profile.load` is there too, and needs no call of this. |
 | `AgilityError` | What went wrong: its `status` (`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [those of a rotation](#keys-by-name-rotation-and-the-inventory), [those of a migration](#migration-re-encryption-and-two-signatures)), and for a policy that cannot be read, its `line`, `column` and `key`. What the server or the connection says is the core's `KmipError`. |
 
 Each object that holds something of the library (`Policy`, `Guard`,
@@ -330,6 +330,38 @@ async def rotate_whole(pool: AsyncPool, guard: Guard) -> Rotated:
             print(f"cancelled, and the new key is {rotated.created.unique_identifier}")
         raise
 ```
+
+### A request at a time
+
+From 1.6.0 on, each task has another pair, with `_steps` at the end, which takes the version of KMIP in place of the
+client and gives a `Steps`. It sends nothing: the program does, [its own way](../agility.md#a-task-a-request-at-a-time).
+It takes what it is given at that moment, and raises what is wrong in it: the guard may be closed after it.
+
+| With a `Client` | A request at a time |
+|---|---|
+| `guard.key`, `guard.rotate`, `guard.rotate_if_due` | `guard.key_steps`, `guard.rotate_steps`, `guard.rotate_if_due_steps` |
+| `guard.inventory`, `guard.migrate`, `guard.reencrypt` | `guard.inventory_steps`, `guard.migrate_steps`, `guard.reencrypt_steps` |
+| `guard.sign_dual`, `guard.verify_dual` | `guard.sign_dual_steps`, `guard.verify_dual_steps` |
+| `inventory`, `certificates`, `renew_certificate` | `inventory_steps`, `certificates_steps`, `renew_certificate_steps` |
+
+```python
+def rotate_slowly(client: Client, guard: Guard) -> Rotated:
+    with guard.rotate_steps(client.version, "orders-dek", "orders") as steps:
+        while asked := steps.next():
+            try:
+                steps.answer(client.send_raw(asked[0].request))
+            except KmipError as why:
+                steps.fail(why)
+            time.sleep(1)
+        return steps.result()
+```
+
+Of these tasks only `reencrypt_steps` gives several `Step` at once. Send them in one batch, in their
+order, with `batch.ephemeral` on those that are `ephemeral`, and call `steps.answer` with what
+`results.get` gives for each, or `steps.fail` once if the batch fails. `next` raises a `ValueError`, and
+changes nothing, if an answer is missing. `close`, or the end of the `with`, stops the task before its end:
+`result` then raises an `asyncio.CancelledError`, which has the new key in its attribute `rotated` or
+`renewed` if there is one. No event loop is needed.
 
 ## Certificates that expire, and their renewal
 
@@ -789,8 +821,10 @@ Instead of a `Connection`, the `Options` of the core can be given, and
 nothing else beside it: the whole of a connection, over HTTPS, in JSON or
 XML, with a certificate from memory or in PKCS#12, credentials, a profile.
 The store reads the policies with it, and `store.check_with` checks a KMS
-with it. A trace and a request hook are of a client, and are refused here. A
-profile is one that the crypto-agility library knows. A central server
+with it. It may
+have a trace and a request hook, from 1.6.0 on: the store makes
+[a client](#a-client-of-the-program) of it each time. A profile and a vendor are
+ones that the crypto-agility library knows. A central server
 speaks TTLV over TLS only. From 1.4.0 on.
 
 ```python
@@ -839,6 +873,28 @@ store = Store(Source.kmip(of_now, ["payments"]))
   and `close()` raise `AgilityError` with `INVALID_ARGUMENT`.
 - The copies the library makes of a password are wiped. The text of Python is
   not: it cannot be ([secrets](../secrets.md)).
+
+#### A client of the program
+
+A `Client`, from that function, makes the store use a client of the
+core, connected already: any, also one over a transport of the program
+(`Client.over`), with its trace, its request hook, its credentials and its
+retries. The requests of the store are requests of that client. From 1.6.0 on.
+
+```python
+def with_a_trace() -> Client:
+    return Client(dataclasses.replace(kms, trace=print))
+
+
+store = Store(Source.kmip(with_a_trace, ["payments"]))
+```
+
+- **The client is the store's**, which closes it: give a new one each time. To the
+  program it is closed from then on.
+- **For a central server** it is one that `Client.serve` would take: not over HTTPS,
+  nor with a connection for each request.
+- Its functions are called on the thread that uses the connection, the program's or
+  one of the library's, and maybe a moment after the store is closed.
 
 A folder, changed while the program runs
 ([`store.py`](../../bindings/python-agility/examples/store.py)):
@@ -1089,7 +1145,7 @@ the clients, in one of two or in both:
 | `certificate_pem`, `key_pem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, as the rows below. |
 | `pkcs12`, `pkcs12_password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (None: an empty one). |
 | `key_passphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
-| `ca_file`, `ca_pem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
+| `ca_file`, `ca_files`, `ca_pem` | The authorities of the clients' certificates: a PEM file, more files (from 1.6.0 on), PEM in memory, or several of these: all count. |
 
 Four more options are those of [a listener](server-requests.md): which
 TLS it accepts (unset, TLS 1.2 or later with the default cipher suites),
@@ -1104,7 +1160,16 @@ and how long a whole message may take:
 | `max_message_size` | 0: 2 MiB | The largest answer of a program to a [check](#whether-a-kms-can-make-the-keys) that is read, in bytes. Anything else that a program sends has 64 KiB at most, whatever this says (from 1.6.0 on). |
 | `max_depth` | 0: 64 | The deepest nesting accepted, at most 128. |
 | `max_connections_per_client` | 0: 256 | How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on. |
+| `crl_file`, `crl_files`, `crl_pem` | None: nothing is looked for | The certificate revocation lists (CRL), PEM, in a file, in more files or in memory (all count), in which the certificate of each client and those of its chain are looked for: a revoked one is not let in. A file is read again for each connection, and while it cannot be used, or its *Next Update* has passed, nobody is let in ([revoked certificates](../tls-recipes.md#revoked-certificates)). A connection already open goes on. From 1.6.0 on, as the two rows below. |
+| `server_names` | none: any certificate of the authorities | Lets in only the clients whose certificate is for one of these names, a host name or an IP address. |
+| `max_message_items` | 0: 16,384 | The most items of a message of a client, counting each structure and each field. |
 | `message_timeout` | unset: 120 seconds, or `timeout` if that is longer or for ever | A `timedelta`: how long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on). From 1.2.0 on. |
+
+The defaults have names, from 1.6.0 on. Those of a central server: `DEFAULT_EVERY`, `DEFAULT_PING`,
+`DEFAULT_HANDSHAKES`, `DEFAULT_HANDSHAKES_PER_ADDRESS`, `DEFAULT_HANDSHAKE_TIMEOUT`,
+`DEFAULT_MAX_CONNECTIONS`, `DEFAULT_MAX_CONNECTIONS_PER_CLIENT`, `DEFAULT_MAX_MESSAGE_SIZE`,
+`CLIENTS_FILE`, `STATE_FOLDER` and `STATUS_FILE`. Those of a store: `DEFAULT_RECONNECT` and
+`SHORTEST_INTERVAL`, the last one for both.
 
 A central server and a program of the same process that listens to it
 ([`central.py`](../../bindings/python-agility/examples/central.py)):
@@ -1346,6 +1411,9 @@ for answer in answers:
             print(f"  {checked.name!r}: KMIP {checked.report.version}")
             show("    ", checked.report)
 ```
+
+The `json` of a `KmsReport`, of a `CheckAnswer` and of a `ClientReport` is the document that [every language gives](../agility.md#the-reports-as-json)
+(from 1.6.0 on).
 
 ## Running the examples
 

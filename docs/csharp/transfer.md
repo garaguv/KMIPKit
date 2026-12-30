@@ -34,7 +34,7 @@ if (report.Stopped is not null)
 | `TransferOptions` | Default | |
 |---|---|---|
 | `DryRun` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
-| `Only` | `null`: all the client can see | Only these objects, by their identifier in the source. An empty list moves none |
+| `Only` | `null`: all the client can see | Only these objects, by their identifier in the source. An empty list moves none, and a note of the report says so |
 | `WrappingKeyInSource`, `WrappingKeyInTarget` | `null` | The AES key, in both servers, that wraps the others on the way (`WithWrappingKey`) |
 | `AllowClearMaterial` | `false` | Secret material may pass through the memory of this process in clear |
 | `RegisterOnly` | `false` | *Register* also where the target has *Import* |

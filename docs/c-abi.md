@@ -27,7 +27,7 @@ kmip_response_free(&response);                      /* frees what its fields poi
 | **Building the library needs** | Nothing, with the archive of a release. From source: Rust 1.94 or later, OpenSSL 3.0 or later with its headers, a C compiler ([building](c/building.md#requirements)). |
 | **Systems** | Linux, macOS and Windows: CI builds the library and the examples on the three; the C tests run on Linux and macOS ([where it is tested](platforms.md#where-it-is-tested)). |
 | **Is not** | A KMIP server or proxy, a key store, or a cryptography library: the server makes and uses its keys, and what is computed in the program (TLS, [envelope encryption](c/envelope.md) and its blind index, the check of a signature) is OpenSSL's. For C++ there is a [binding](cpp.md) over it; C++ can include the C header too. |
-| **State** | Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](../crates/kmipkit-ffi/CHANGELOG.md) ([releases](releases.md)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](c/stability.md)). Tested against three real servers so far ([what was tested](interop.md)). |
+| **State** | Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](../crates/kmipkit-ffi/CHANGELOG.md) ([releases](releases.md)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](c/stability.md)). Tested against three real servers so far ([what was tested](interop.md)). |
 | **License** | Apache-2.0. |
 
 Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](rust.md),
@@ -36,21 +36,21 @@ Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](rust.md),
 ## Installation
 
 The GitHub release
-[`v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1)
-has a prebuilt archive per platform: `kmipkit_c-1.5.1-<platform>.tar.gz`
+[`v1.6.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0)
+has a prebuilt archive per platform: `kmipkit_c-1.6.0-<platform>.tar.gz`
 for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`,
-and `kmipkit_c-1.5.1-windows-x86_64.zip`. Each holds the three headers,
+and `kmipkit_c-1.6.0-windows-x86_64.zip`. Each holds the three headers,
 the shared and the static library and, except on Windows,
 `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs
 on](releases.md#what-a-release-contains)). No Rust is needed. On Linux
 x86-64:
 
 ```bash
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.5.1/kmipkit_c-1.5.1-linux-x86_64.tar.gz
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.5.1/SHA256SUMS-c-1.5.1
-sha256sum --check --ignore-missing SHA256SUMS-c-1.5.1
-tar -xzf kmipkit_c-1.5.1-linux-x86_64.tar.gz
-KMIPKIT=$PWD/kmipkit_c-1.5.1-linux-x86_64
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.6.0/kmipkit_c-1.6.0-linux-x86_64.tar.gz
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.6.0/SHA256SUMS-c-1.6.0
+sha256sum --check --ignore-missing SHA256SUMS-c-1.6.0
+tar -xzf kmipkit_c-1.6.0-linux-x86_64.tar.gz
+KMIPKIT=$PWD/kmipkit_c-1.6.0-linux-x86_64
 ```
 
 A program is then built with what pkg-config says. The archive's
@@ -356,6 +356,7 @@ The handles, which a structure cannot replace:
 | `kmip_client` | A connection to a server. | `kmip_client_free` |
 | `kmip_pool` | Connections shared by several threads. | `kmip_pool_free` |
 | `kmip_async_pool` | Connections for requests that do not block. | `kmip_async_pool_free` |
+| `kmip_async_opening` | What ends the opening of one from another thread. | `kmip_async_opening_free` |
 | `kmip_attributes` | A list of attributes. | `kmip_attributes_free` |
 | `kmip_item` | An item of a message: a value with its tag, or a structure of items. | `kmip_item_free` |
 | `kmip_batch`, `kmip_batch_results` | Several operations in one message, and their results. | `kmip_batch_free`, `kmip_batch_results_free` |
@@ -492,6 +493,7 @@ one file of the library ([where it is](evaluating/security.md#unsafe-and-the-bou
 | `src/shortcuts.rs`, `src/structures.rs` | The shortcuts that fill more than their arguments; the structures from named fields. |
 | `src/types.rs`, `src/mirror.rs` | `kmip_type_to_item`, `kmip_type_from_item` and `kmip_type_free`; the Rust types whose shape C does not have (a key block, a credential), as structures that have it. |
 | `src/samples.rs`, `tests/types.txt` | A value of every type, and the bytes Rust writes for it: what the tests of each binding compare theirs with. |
+| `src/operation_samples.rs`, `tests/operations.txt` | A request and a response of every operation in each version, with every field, and the bytes Rust writes for them: what the tests of each binding send to a server that compares them, and read ([testing](testing.md#every-operation-with-every-field)). |
 | `src/envelope.rs`, `src/blind_index.rs` | Envelope encryption and the blind index. |
 | `src/signing.rs`, `src/jws.rs` | A private key of the KMS that signs for other libraries; tokens. |
 | `src/byok.rs`, `src/transfer.rs` | A key wrapped for a cloud; moving keys to another server. |

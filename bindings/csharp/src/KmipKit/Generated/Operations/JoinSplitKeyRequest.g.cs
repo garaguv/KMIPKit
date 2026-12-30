@@ -136,6 +136,13 @@ public sealed class JoinSplitKeyRequest : Request<JoinSplitKeyResponse>
         };
     }
 
+    /// <summary>Reads this request from its payload, an item (<em>Request Payload</em>). From 1.6.0 on.</summary>
+    /// <param name="payload">The item.</param>
+    /// <param name="version">The version of KMIP it is written in.</param>
+    /// <exception cref="KmipException">It is not the payload of that operation in that version.</exception>
+    public static unsafe JoinSplitKeyRequest FromItem(Item payload, KmipVersion version) =>
+        FromItem(payload, Spec.Operation.JoinSplitKey, version, (nuint)sizeof(NativeStruct), FromNative);
+
     internal override unsafe nuint ResponseSize => (nuint)sizeof(JoinSplitKeyResponse.NativeStruct);
 
     internal override Func<nint, JoinSplitKeyResponse> ReadResponse => JoinSplitKeyResponse.Read;

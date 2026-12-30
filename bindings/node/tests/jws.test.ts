@@ -192,12 +192,12 @@ test('common_key_error_after_the_server_was_asked', async () => {
   const envelope = closing(new Envelope(uniqueIdentifier));
   const other = closing(new Envelope(tooLong));
   const sealed = await envelope.seal(client, data, none);
-  const says = (nothingWasSent: boolean) => (error: unknown) =>
-    error instanceof ConfigurationError && error.nothingWasSent === nothingWasSent;
-  await assert.rejects(JwsKey.read(client, uniqueIdentifier), says(false));
-  await assert.rejects(envelope.rewrap(client, sealed, tooLong), says(false));
-  await assert.rejects(byok.wrap(client, uniqueIdentifier, Cloud.AWS, none), says(true));
-  await assert.rejects(other.seal(client, data, none), says(true));
+  const mayBeSent = (error: unknown) =>
+    error instanceof ConfigurationError && !error.nothingWasSent;
+  await assert.rejects(JwsKey.read(client, uniqueIdentifier), mayBeSent);
+  await assert.rejects(envelope.rewrap(client, sealed, tooLong), mayBeSent);
+  await assert.rejects(byok.wrap(client, uniqueIdentifier, Cloud.AWS, none), mayBeSent);
+  await assert.rejects(other.seal(client, data, none), mayBeSent);
 });
 
 test('common_later_request_refused', async () => {

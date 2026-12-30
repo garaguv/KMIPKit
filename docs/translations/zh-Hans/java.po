@@ -42,8 +42,8 @@ msgid "Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations 
 msgstr "纯 Java 实现；`KeyStore`，或提供每个 `Cipher` 的 provider：各操作由服务器执行。唯一的 JCA provider [`KmipProvider`](1) 使用留在 KMS 中的密钥进行签名，以及用 OAEP 解密 RSA。在程序中计算的是[信封加密和盲索引](2)，以及要签名的长消息的哈希。KMIP 服务器。"
 
 #: docs/java.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.5.1`, tagged `java-v1.5.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0）：在 Maven Central 上为 `io.github.kmipkit:kmipkit:1.5.1`，Git 标签为 `java-v1.5.1`，并有[变更日志](1)。该 jar 需要相同 ABI 的 `kmipkit_c`，后者单独以 `c-v1.5.1` 发布（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
+msgid "Version 1.6.0 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.0`, tagged `java-v1.6.0`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgstr "版本 1.6.0（第一个稳定发布版本为 1.0.0）：在 Maven Central 上为 `io.github.kmipkit:kmipkit:1.6.0`，Git 标签为 `java-v1.6.0`，并有[变更日志](1)。该 jar 需要相同 ABI 的 `kmipkit_c`，后者单独以 `c-v1.6.0` 发布（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
 
 #: docs/java.md
 msgid "Using it from another language: [Rust](1), [C](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
@@ -54,8 +54,8 @@ msgid "The jar from Maven Central, which from 1.1.0 on carries the native librar
 msgstr "来自 Maven Central 的 jar，自 1.1.0 起带有用于 Linux（x86-64、arm64）、macOS（arm64、x86-64）和 Windows（x86-64）的本机库。Maven："
 
 #: docs/java.md
-msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.5.1\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
-msgstr "Gradle：`implementation(\"io.github.kmipkit:kmipkit:1.5.1\")`，并使用 `repositories { mavenCentral() }`（[两者以及 JVM 标志](1)）。"
+msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
+msgstr "Gradle：`implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`，并使用 `repositories { mavenCentral() }`（[两者以及 JVM 标志](1)）。"
 
 #: docs/java.md
 msgid "The JVM is allowed native access, and nothing else is needed:"
@@ -218,8 +218,8 @@ msgid "The Javadoc, below"
 msgstr "Javadoc，见下文"
 
 #: docs/java.md
-msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.5.1-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.5.1`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
-msgstr "Javadoc 是供查找的参考：每个操作都是 `Client` 的一个方法（接口 `Operations`），每个快捷方法也是如此（接口 `Shortcuts`，以及它所返回的类），每个请求和响应都是 `io.github.kmipkit` 的一个类，规范的每个标签、枚举和掩码都是 `io.github.kmipkit.spec` 的一个常量。它与 jar 一起发布，在 Maven Central 上为 `kmipkit-1.5.1-javadoc.jar`（也在 GitHub 发布页 `java-v1.5.1` 中），IDE 会自行附加它，源代码 jar 也是如此。项目没有提供 Javadoc 网站。要在浏览器中阅读，请从克隆的仓库构建它，并打开 `bindings/java/target/reports/apidocs/index.html`："
+msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.6.0-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.6.0`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
+msgstr "Javadoc 是供查找的参考：每个操作都是 `Client` 的一个方法（接口 `Operations`），每个快捷方法也是如此（接口 `Shortcuts`，以及它所返回的类），每个请求和响应都是 `io.github.kmipkit` 的一个类，规范的每个标签、枚举和掩码都是 `io.github.kmipkit.spec` 的一个常量。它与 jar 一起发布，在 Maven Central 上为 `kmipkit-1.6.0-javadoc.jar`（也在 GitHub 发布页 `java-v1.6.0` 中），IDE 会自行附加它，源代码 jar 也是如此。项目没有提供 Javadoc 网站。要在浏览器中阅读，请从克隆的仓库构建它，并打开 `bindings/java/target/reports/apidocs/index.html`："
 
 #: docs/java.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`encrypt`, `decrypt`, `newKey`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as `byte[]`. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
@@ -238,8 +238,8 @@ msgid "`Kmip.libraryVersion()` and `Kmip.openSslVersion()` say which library and
 msgstr "`Kmip.libraryVersion()` 和 `Kmip.openSslVersion()` 说明程序运行时使用哪个库和哪个 OpenSSL。jar 中含有什么，以及如何改用你自己的库，见[下文](1)。"
 
 #: docs/java/install.md
-msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.5.1, the latest C library 1.5.1, of ABI 2."
-msgstr "绑定由两部分组成：各 Java 类（除模块 `java.base` 外没有依赖项；只有 [`Telemetry`](1) 需要一个，由程序加入），以及用 Rust 编写的库本身，位于其 C ABI 之后（在 Linux 上为 `libkmipkit_c.so`，在 macOS 上为 `libkmipkit_c.dylib`，在 Windows 上为 `kmipkit_c.dll`），每种系统和处理器各有一个构建。该 jar 需要具有它生成时所针对的二进制接口的库（它的 ABI，`Kmip.abiVersion()`；[库和 jar](2)）。在 1.0.0 及之前，jar 中没有库：它来自 C 发布版本的归档或自行构建，并要告知 JVM 它在哪里（[你自己的库](3)）。jar 的 Git 标签为 `java-vX.Y.Z`，C 库的为 `c-vX.Y.Z`，各有自己的版本；最新的 jar 为 1.5.1，最新的 C 库为 1.5.1，属于 ABI 2。"
+msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.6.0, the latest C library 1.6.0, of ABI 2."
+msgstr "绑定由两部分组成：各 Java 类（除模块 `java.base` 外没有依赖项；只有 [`Telemetry`](1) 需要一个，由程序加入），以及用 Rust 编写的库本身，位于其 C ABI 之后（在 Linux 上为 `libkmipkit_c.so`，在 macOS 上为 `libkmipkit_c.dylib`，在 Windows 上为 `kmipkit_c.dll`），每种系统和处理器各有一个构建。该 jar 需要具有它生成时所针对的二进制接口的库（它的 ABI，`Kmip.abiVersion()`；[库和 jar](2)）。在 1.0.0 及之前，jar 中没有库：它来自 C 发布版本的归档或自行构建，并要告知 JVM 它在哪里（[你自己的库](3)）。jar 的 Git 标签为 `java-vX.Y.Z`，C 库的为 `c-vX.Y.Z`，各有自己的版本；最新的 jar 为 1.6.0，最新的 C 库为 1.6.0，属于 ABI 2。"
 
 #: docs/java/install.md
 msgid "A Java runtime"
@@ -342,8 +342,8 @@ msgid "`--release` is the build to deploy: about a tenth of the size of the debu
 msgstr "`--release` 是用于部署的构建：大小约为 debug 构建的十分之一；后者由 `cargo build -p kmipkit-ffi` 放在 `target/debug/` 中，在 Linux 上超过 100 MB。两者的行为相同。"
 
 #: docs/java/install.md
-msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.5.1/`):"
-msgstr "`mvn install` 编译各类，在 `bindings/java/target/` 中创建三个 jar，并把它们复制到本地 Maven 仓库（`~/.m2/repository/io/github/kmipkit/kmipkit/1.5.1/`）："
+msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`):"
+msgstr "`mvn install` 编译各类，在 `bindings/java/target/` 中创建三个 jar，并把它们复制到本地 Maven 仓库（`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`）："
 
 #: docs/java/install.md
 msgid "Its sources, for the IDE."
@@ -434,8 +434,8 @@ msgid "`argLine`, `jvmArgs`: [above](1)."
 msgstr "`argLine`、`jvmArgs`：[见上文](1)。"
 
 #: docs/java/install.md
-msgid "The manifest of `kmipkit-1.5.1.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
-msgstr "`kmipkit-1.5.1.jar` 的清单中也有 `Enable-Native-Access: ALL-UNNAMED`，但 Java 只从交给 `java -jar` 的 jar 中读取该属性：它用于该 jar 的命令（[探测工具](1)），而对类路径上的库没有任何作用。"
+msgid "The manifest of `kmipkit-1.6.0.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
+msgstr "`kmipkit-1.6.0.jar` 的清单中也有 `Enable-Native-Access: ALL-UNNAMED`，但 Java 只从交给 `java -jar` 的 jar 中读取该属性：它用于该 jar 的命令（[探测工具](1)），而对类路径上的库没有任何作用。"
 
 #: docs/java/install.md
 msgid "The library is loaded the first time a class of the binding needs it, once per JVM. It is looked for in this order:"
@@ -534,8 +534,8 @@ msgid "The jar is generated for one binary interface of the C library, its ABI (
 msgstr "jar 是针对 C 库的一个二进制接口，即其 ABI（`Abi.ABI_VERSION`，目前为 `2`）生成的。加载库时，jar 会询问其 ABI（`kmip_abi_version()`），并拒绝 ABI 不同的库，除非系统属性 `kmipkit.library.checkAbi` 为 `false`（[故障排查](1)）。`Kmip.abiVersion()` 给出所加载的库的 ABI，`Kmip.libraryVersion()` 给出其版本，`Kmip.libraryPath()`（自 1.3.0 起）给出其文件（[诊断](2)），供参考。"
 
 #: docs/java/install.md
-msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.5.1` and the library of `c-v1.5.1` are such a pair, and so are a jar and a library built from the same commit."
-msgstr "当 jar 和库的 ABI 相同，并且库是 jar 生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。`java-v1.5.1` 的 jar 和 `c-v1.5.1` 的库就是这样的一对，从同一个提交构建的 jar 和库也是如此。"
+msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.6.0` and the library of `c-v1.6.0` are such a pair, and so are a jar and a library built from the same commit."
+msgstr "当 jar 和库的 ABI 相同，并且库是 jar 生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。`java-v1.6.0` 的 jar 和 `c-v1.6.0` 的库就是这样的一对，从同一个提交构建的 jar 和库也是如此。"
 
 #: docs/java/install.md
 msgid "The module path"
@@ -790,8 +790,8 @@ msgid "**The guide is [`docs/java.md`](1)**: what it needs, a first request in f
 msgstr "**指南是 [`docs/java.md`](1)**：需要什么、五分钟内的第一个请求、每项任务一页、每个设置、每个异常、线程、故障排查。各示例（每项任务一个程序）在 [`examples`](2) 中。"
 
 #: bindings/java/README.md
-msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.5.1` (released as `java-v1.5.1`: [releases](1)):"
-msgstr "该 jar 在 Maven Central 上为 `io.github.kmipkit:kmipkit:1.5.1`（以 `java-v1.5.1` 发布：[发布版本](1)）："
+msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.6.0` (released as `java-v1.6.0`: [releases](1)):"
+msgstr "该 jar 在 Maven Central 上为 `io.github.kmipkit:kmipkit:1.6.0`（以 `java-v1.6.0` 发布：[发布版本](1)）："
 
 #: bindings/java/README.md
 msgid "From 1.1.0 on it carries the native library for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); on Linux it uses the system's OpenSSL 3 when there is one, its own otherwise. Up to 1.0.0 the library came from the archive of a C release, or was built from source ([installing](1))."
@@ -842,8 +842,8 @@ msgid "One program per task."
 msgstr "每项任务一个程序。"
 
 #: bindings/java/README.md
-msgid "Licence: Apache-2.0. Version 1.5.1 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
-msgstr "许可证：Apache-2.0。版本 1.5.1（第一个稳定发布版本为 1.0.0）（[稳定性](1)、[变更日志](2)）。该 jar 需要具有它生成时所针对的 ABI（`Abi.ABI_VERSION`，2）的本机库，并在加载时拒绝 ABI 不同的库。"
+msgid "Licence: Apache-2.0. Version 1.6.0 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
+msgstr "许可证：Apache-2.0。版本 1.6.0（第一个稳定发布版本为 1.0.0）（[稳定性](1)、[变更日志](2)）。该 jar 需要具有它生成时所针对的 ABI（`Abi.ABI_VERSION`，2）的本机库，并在加载时拒绝 ABI 不同的库。"
 
 #: docs/java/connecting.md
 msgid "Part of the [Java guide](1). The program to start from is [`Connect.java`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
@@ -1078,6 +1078,10 @@ msgid "A transport that finds, before it writes anything, that it cannot send (a
 msgstr "如果传输在写入任何内容之前发现无法发送（消息对隧道来说过大、隧道尚未建立），则用 `new KmipException(ErrorKind.CONFIGURATION, why)` 说明。调用以该类别失败，`nothingWasSent()` 为 true。不关闭该传输：下一个调用会使用它。自 1.5.0 起。"
 
 #: docs/java/connecting.md
+msgid "Whatever else `exchange` throws is the kind `CONNECTION` in the call, and the transport is closed. `new KmipException(kind, why)` of another kind that a connection fails with is that of the call too, from 1.6.0 on: `TIMEOUT`, `TLS` (the handshake failed, so that nothing was sent), `HTTP` and `INVALID_RESPONSE`. A `SocketTimeoutException`, a `TimeoutException` or an `HttpTimeoutException` is `TIMEOUT`."
+msgstr "`exchange` 抛出的其他任何内容，在调用中都是类别 `CONNECTION`，并且会关闭传输。自 1.6.0 起，如果抛出的是 `new KmipException(kind, why)`，且为连接失败时可能有的其他类别，则调用也使用该类别：`TIMEOUT`、`TLS`（握手失败，因此没有发送任何内容）、`HTTP` 和 `INVALID_RESPONSE`。`SocketTimeoutException`、`TimeoutException` 或 `HttpTimeoutException` 是 `TIMEOUT`。"
+
+#: docs/java/connecting.md
 msgid "The method runs on the thread that called the client, inside the call: [what such a function may do](1)."
 msgstr "该方法在调用客户端的线程上运行，处于该调用内部：[这样的函数可以做什么](1)。"
 
@@ -1140,10 +1144,6 @@ msgstr "[Java 指南](1)的一部分。KMIP 的各项内容在 Java 中的样子
 #: docs/java/requests.md
 msgid "This page is the request form: a request object per operation, with a setter per field, given to the method of its operation. The [shortcuts](1) (`client.createAesKey(256).name(\"k\").send()`) build the same objects for the 24 requests programs write most, and are what the other pages start with. The request form is the one to use:"
 msgstr "本页讲述请求形式：每个操作一个请求对象，每个字段一个设置方法，交给该操作的方法。[快捷方法](1)（`client.createAesKey(256).name(\"k\").send()`）为程序最常编写的 24 个请求构造同样的对象，其他各页都从它们开始。在以下情况使用请求形式："
-
-#: docs/java/requests.md
-msgid "for an operation that has no shortcut (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"
-msgstr "用于没有快捷方法的操作（*Query*、*Export*、*Import*、*Derive Key*、*Check*、*Poll*……）；"
 
 #: docs/java/requests.md
 msgid "for a field no shortcut sets, when `.with(request -> ...)` on the shortcut is not simpler;"
@@ -1278,8 +1278,8 @@ msgid "A request is a plain object. It can be built first and sent later, sent t
 msgstr "请求是普通的对象。可以先构造而之后发送，可以发送两次，也可以在两次发送之间更改：它所含的内容在发送时复制。响应是一个 record，其各值在到达时就已复制到 Java 中：其中没有任何内容指向库，在客户端关闭之后仍然有效。"
 
 #: docs/java/requests.md
-msgid "Enumerations are `int`, not Java `enum`s, so that a value the binding does not know (a vendor's, a later KMIP's) can be sent and received as it is. `Kmip.valueName(Tag.STATE, value)` gives the name of a value, and `Kmip.tagName(tag)` of a tag; both return null for a number they do not know."
-msgstr "枚举是 `int`，而不是 Java 的 `enum`，这样绑定所不认识的值（厂商的，或以后的 KMIP 的）可以按原样发送和接收。`Kmip.valueName(Tag.STATE, value)` 给出值的名称，`Kmip.tagName(tag)` 给出标签的名称；对于不认识的数字，两者都返回 null。"
+msgid "Enumerations are `int`, not Java `enum`s, so that a value the binding does not know (a vendor's, a later KMIP's) can be sent and received as it is. `Kmip.valueName(Tag.STATE, value)` gives the name of a value, and `Kmip.tagName(tag)` of a tag; both return null for a number they do not know. The other way round, for a name that a program reads from its configuration, `Kmip.valueFromName(Tag.HASHING_ALGORITHM, \"SHA-256\")` and `Kmip.tagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `Kmip.valueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `Kmip.tagInVersion` does of a tag. `Kmip.tagWireName(tag)` and `Kmip.valueWireName(tag, value)` give the name of JSON and XML; `Kmip.allTags()` is every tag, and `Kmip.valuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. `Kmip.valueName`, `Kmip.tagName` and `Kmip.tagInVersion` were there before; the rest is from 1.6.0 on."
+msgstr "枚举是 `int`，而不是 Java 的 `enum`，这样绑定不认识的值（厂商的，或更新的 KMIP 的）可以原样发送和接收。`Kmip.valueName(Tag.STATE, value)` 给出值的名称，`Kmip.tagName(tag)` 给出标签的名称；对于不认识的编号，两者都返回 null。反过来，对于程序从配置中读取的名称，`Kmip.valueFromName(Tag.HASHING_ALGORITHM, \"SHA-256\")` 和 `Kmip.tagFromName(\"Unique Identifier\")` 接受规范中的名称，或 JSON 和 XML 中的名称（`SHA_256`、`UniqueIdentifier`），写法须与其中完全一致；`Kmip.valueInVersion(tag, value, version)` 说明某个 KMIP 版本是否具有某个值，与 `Kmip.tagInVersion` 对标签所做的相同。`Kmip.tagWireName(tag)` 和 `Kmip.valueWireName(tag, value)` 给出 JSON 和 XML 中的名称；`Kmip.allTags()` 是所有标签，`Kmip.valuesOf(tag)` 是标签所含枚举的每个值，或其掩码的每个位。*PKCS#11 Function* 和 *PKCS#11 Return Code* 使用 PKCS#11 的名称（`C_Initialize`、`OK`），而消息中含有的是它们的编号。`Kmip.valueName`、`Kmip.tagName` 和 `Kmip.tagInVersion` 以前就有；其余自 1.6.0 起。"
 
 #: docs/java/requests.md
 msgid "An identifier is a text the server chose. Where KMIP allows other forms, an `Id` says which:"
@@ -1518,6 +1518,10 @@ msgid "**The credentials of the client are not added**: the message has to have 
 msgstr "**不会加上客户端的凭据**：消息必须带有自己的凭据，或服务器必须能通过证书识别客户端。消息按原样发送，对响应不作判断：服务器的拒绝与其他任何响应一样是响应，而不是异常。属于连接的内容仍然有效：它的大小限制、时间限制（针对该消息为 `Call.exchangeTimeout`）、编码（使用 JSON 或 XML 的连接会转换两者）、丢失时重新打开，以及跟踪。可能已到达服务器的消息绝不会再次发送。[请求钩子](1)会看到它，并放行或拒绝它。`AsyncPool.exchange` 不等待地做这件事。"
 
 #: docs/java/requests.md
+msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `INVALID_REQUEST`, and an item that is not the payload of that operation an `INVALID_ARGUMENT`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
+msgstr "它适用于每个操作，并且双向可用：也可以从请求的条目得到请求，即程序的传输所得到的或[请求钩子](1)所看到的条目；还可以得到响应的条目，用于自行响应的传输。响应的 `extensions` 随之一起，其周围的其他内容则不包括。版本无法表达的请求为 `INVALID_REQUEST`，不是该操作载荷的条目为 `INVALID_ARGUMENT`。消息的其余部分，即消息头和各批处理项，[按标签](2)访问。"
+
+#: docs/java/requests.md
 msgid "The names are the specification's, in Java's case."
 msgstr "名称就是规范的名称，采用 Java 的大小写形式。"
 
@@ -1550,8 +1554,8 @@ msgid "The shortcut builds that same `CreateRequest`, and what is sent is the sa
 msgstr "快捷方法构造的正是同一个 `CreateRequest`，所发送的内容逐字节相同。每个快捷方法在其参数之外放入请求的内容（这里为对象类型、算法和长度，位于列表最前），在每种语言中都相同，统一列在 [shortcuts.md](1) 中。"
 
 #: docs/java/shortcuts.md
-msgid "The [request form](1) stays: it has every field of every operation, and it is what to use for an operation or a field no shortcut covers ([below](2))."
-msgstr "[请求形式](1)仍然保留：它具有每个操作的每个字段，对于没有快捷方法涵盖的操作或字段，应使用它（[见下文](2)）。"
+msgid "The [request form](1) stays: it has every field of every operation, and it is what to use for a field no shortcut covers ([below](2))."
+msgstr "[请求形式](1)仍然保留：它具有每个操作的每个字段，对于没有快捷方法涵盖的字段，应使用它（[见下文](2)）。"
 
 #: docs/java/shortcuts.md
 msgid "**A start** is a method of `Client` (from the interface `Shortcuts`) and of `AsyncPool` (from `AsyncShortcuts`), next to the method of the same operation that takes a request: `client.get(key)` beside `client.get(new GetRequest()...)`. A `Pool` lends `Client`s, which have them."
@@ -1618,8 +1622,12 @@ msgid "**the *Attribute Reference* itself**, an `Item`, sent as it is."
 msgstr "***Attribute Reference* 本身**，为 `Item`，按原样发送。"
 
 #: docs/java/shortcuts.md
-msgid "The other operations of KMIP (*Query*, *Export*, *Derive Key*...) have no shortcut in Java: Rust's calls for them, and for the starts above, are in [rust/operations.md](1); in Java they are the request form, `client.query(new QueryRequest()...)`, as [operations](2) lists."
-msgstr "KMIP 的其他操作（*Query*、*Export*、*Derive Key*……）在 Java 中没有快捷方法：Rust 对它们以及对上述起始方法的调用见 [rust/operations.md](1)；在 Java 中使用请求形式，即 `client.query(new QueryRequest()...)`，如[操作](2)所列。"
+msgid "From 1.6.0 on there is one for each other operation too, which takes what Rust's takes. It gives an `OperationCall`, which has what every shortcut has: any other field is set with `.with(request -> ...)`."
+msgstr "自 1.6.0 起，其他每个操作也各有一个快捷方法，它接受的内容与 Rust 的相同。它给出 `OperationCall`，具有每个快捷方法都有的内容：其他任何字段用 `.with(request -> ...)` 设置。"
+
+#: docs/java/shortcuts.md
+msgid "The *Object Type* of `import_` is read from the object, that of `createSplitKey` is *Split Key*, and the *Put Function* of `put` is *New*."
+msgstr "`import_` 的 *Object Type* 从对象中读取，`createSplitKey` 的是 *Split Key*，`put` 的 *Put Function* 是 *New*。"
 
 #: docs/java/shortcuts.md
 msgid "What adds to a request. Each is on the classes of the Rust calls that have it, and nowhere else."
@@ -1778,8 +1786,8 @@ msgid "**Any field** of the request is `.with(request -> ...)`, which gets the r
 msgstr "请求的**任何字段**都是 `.with(request -> ...)`，它得到请求本身：[请求形式](1)的每个设置方法都在那里。"
 
 #: docs/java/shortcuts.md
-msgid "**An operation with no shortcut** is the request form."
-msgstr "**没有快捷方法的操作**使用请求形式。"
+msgid "**An operation of a vendor** is [`sendOperation`](1)."
+msgstr "**厂商的操作**使用 [`sendOperation`](1)。"
 
 #: docs/java/shortcuts.md
 msgid "Is"
@@ -1878,8 +1886,8 @@ msgid "`.privateKeyAttribute(item)` and `.publicKeyAttribute(item)` add an attri
 msgstr "`.privateKeyAttribute(item)` 和 `.publicKeyAttribute(item)` 只为一个密钥增加属性。"
 
 #: docs/java/keys.md
-msgid "A key derived from another, here with PBKDF2 from a secret the server holds (*Derive Key* has no shortcut: the request form):"
-msgstr "由另一个对象派生的密钥，这里使用 PBKDF2，从服务器所持有的机密派生（*Derive Key* 没有快捷方法：使用请求形式）："
+msgid "A key derived from another, here with PBKDF2 from a secret the server holds (*Derive Key*, in the request form):"
+msgstr "由另一个对象派生的密钥，这里使用 PBKDF2，从服务器所持有的机密派生（*Derive Key*，使用请求形式）："
 
 #: docs/java/keys.md
 msgid "A secret that is not a key (a password, a seed) is a *Secret Data* object, stored with [*Register*](1). Split keys are `client.createSplitKey` and `client.joinSplitKey`. Which algorithms, lengths and curves a server has is the server's to say: [what was tested](2) lists them for the servers this project tests against."
@@ -1892,6 +1900,10 @@ msgstr "如何构造和读取 `Attributes` 和 `Item`，见[请求、响应、�
 #: docs/java/keys.md
 msgid "**Links.** A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Type*, and in 3.0 an attribute for each kind of link (*Replacement Object Link*...). `Item.linkTag(linkType, version)` is the tag of the link in a version, `Item.link(linkType, id, version)` makes the attribute, and `item.asLink()` reads one in either form, as an `Item.Link`:"
 msgstr "**链接。** 指向另一个对象的链接，在 KMIP 2.0 和 2.1 中是带有 *Link Type* 的 *Link*，在 3.0 中则为每种链接各有一个属性（*Replacement Object Link*……）。`Item.linkTag(linkType, version)` 是该链接在某个版本中的标签，`Item.link(linkType, id, version)` 创建该属性，`item.asLink()` 以 `Item.Link` 形式读取任何一种形式的链接："
+
+#: docs/java/keys.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too (`Id.name(\"new-key\")`), and `item.linkedId()` gives the `Id`, with its kind. From 1.6.0 on."
+msgstr "在 KMIP 3.0 中，链接可以用对象的 *Name* 而不是其标识符来指明对象：`Item.link` 也接受 `Id`（`Id.name(\"new-key\")`），`item.linkedId()` 给出该 `Id` 及其类别。自 1.6.0 起。"
 
 #: docs/java/keys.md
 msgid "**Changing them.** The attribute is an item with the attribute's own tag:"
@@ -2106,6 +2118,10 @@ msgid "What the error knows as values, an `ErrorValues`, so that a program does 
 msgstr "错误以值的形式所知道的内容，即 `ErrorValues`，使程序不必在文本中查找：`requestedIdentifier` 和 `answeredIdentifier`（涉及另一个对象的响应；两者都是完整的，消息中有每个标识符的前 128 个字符）；`unreadableAttributes`（没有读取的属性的标签）；`serverVersions`（没有共同版本时服务器所提供的版本，例如 `\"1.4\"`）；`waited`（用于全部连接都在使用中的连接池；以整毫秒计，不足一毫秒的部分略去）；`itemName` 及 `kmipVersion`，或及 `product` 和 `productVersion`（该 KMIP 版本或厂商产品的该版本缺少什么）；`productVersions`（要求 profile 的另一个版本时，它所知道的版本）；`tag`、`parentTag`、`expectedTag`、`expectedType` 和 `foundType`（消息中不符合 KMIP 定义的条目、它所在的结构以及所期望的内容）；`missing` 和 `unexpected`（该结构是否缺少该条目，或是否不应有却有，或出现次数超过 KMIP 所允许的）；`ttlvProblem`（一个 `TtlvProblem`；`UNKNOWN` 是更新的 kmipkit_c 中的问题）、`ttlvOffset` 和 `ttlvValue`（TTLV 有什么错误、在哪个字节以及所涉及的数字）；`itemPath`（JSON 或 XML 文档有误的位置）；`problem`（值、文档或 profile 有什么错误，不含位置）；`step`（为云包装密钥时正在做什么）；以及 `profileFile`、`profileLine`、`profileColumn` 和 `profileKey`（profile 有误的位置）。`setting` 是无法使用的 TLS 设置，用[在每种语言中都相同的词](1)表示（自 1.5.0 起）。不属于该失败的内容为 null、空或 0（这时 `ttlvOffset` 为 -1）。如果该失败没有其中任何内容，则为空。"
 
 #: docs/java/errors.md
+msgid "A `Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. Empty if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr "一个 `Sent`，说明服务器所拒绝的请求是如何写出的：它的操作、编码、所使用的设置（先是调用的设置，再是连接的设置，然后是其 profile 的设置）以及 profile。由此可以判断原因是否可能在于某项设置。如果服务器没有拒绝该请求，或该请求不是由库写出的，则为空。自 1.6.0 起。"
+
+#: docs/java/errors.md
 msgid "For the kind `INVALID_RESPONSE`, the start of the answer that could not be read, if the call was told to keep it ([below](1)); empty otherwise. It can hold secrets."
 msgstr "对于类别 `INVALID_RESPONSE`，如果要求调用保留它，则为无法读取的响应的开头（[见下文](1)）；否则为空。它可能含有机密信息。"
 
@@ -2170,8 +2186,8 @@ msgid "A setting cannot be used: a file that cannot be read, a certificate or ke
 msgstr "无法使用某项设置：无法读取的文件、不是 PEM 的证书或密钥、OpenSSL 拒绝的密码套件列表、不是单独名称或地址的主机（`kms.example.com:5696`）。"
 
 #: docs/java/errors.md
-msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothingWasSent()` says (from 1.6.0 on)."
-msgstr "否，但以下情况除外：密钥不能签名、签名无法在此处检查，或者[信封](1)或[转移](2)在第一个请求之后失败：由 `nothingWasSent()` 说明（自 1.6.0 起）。"
+msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothingWasSent()` is false, whenever it came (from 1.6.0 on)."
+msgstr "否，但以下情况除外：密钥不能签名、签名无法在此处检查，或者[信封](1)或[转移](2)在第一个请求之后失败。对于密钥、信封、云或转移的错误，无论它在何时发生，`nothingWasSent()` 都为 false（自 1.6.0 起）。"
 
 #: docs/java/errors.md
 msgid "The connection could not be opened, or was lost while in use."
@@ -3302,6 +3318,10 @@ msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `timeStampAt(Insta
 msgstr "*Time Stamp*：`TimeStamp.OMITTED`、`TimeStamp.NOW` 或 `timeStampAt(Instant)`。"
 
 #: docs/java/settings.md
+msgid "`fields.or(others)` gives these fields, and those of `others` for what these do not say. What was said is read with the same names without a value (`maximumResponseSize()`). From 1.6.0 on."
+msgstr "`fields.or(others)` 给出这些字段，其中没有指定的取自 `others`。已指定的内容用同样的名称、不带值来读取（`maximumResponseSize()`）。自 1.6.0 起。"
+
+#: docs/java/settings.md
 msgid "`ListenerOptions` is for a program that receives what a server sends ([answering the server](1)). Its constructor takes the address to listen on: `new ListenerOptions(\"0.0.0.0:5696\")`; port 0 lets the system choose one, which `listener.port()` then says."
 msgstr "`ListenerOptions` 用于接收服务器所发送内容的程序（[响应服务器](1)）。它的构造函数接受要监听的地址：`new ListenerOptions(\"0.0.0.0:5696\")`；端口 0 表示由系统选择，之后由 `listener.port()` 说明所选的端口。"
 
@@ -3412,6 +3432,10 @@ msgstr "只用于 XML：把根元素放在 KMIP 的命名空间中。"
 #: docs/java/settings.md
 msgid "Reads only the forms the KMIP Profiles define."
 msgstr "只读取 KMIP Profiles 所定义的各形式。"
+
+#: docs/java/settings.md
+msgid "`client.settings().naming(\"Cosmian KMS\")` gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr "`client.settings().naming(\"Cosmian KMS\")` 给出与客户端读写方式相同的命名设置：它依据客户端的设置，并能识别所列产品的名称。自 1.6.0 起。"
 
 #: docs/java/settings.md
 msgid "What `toString()` shows"
@@ -3690,12 +3714,16 @@ msgid "What is changed on a lent client (`setSettings`, `addCredential`, `addVen
 msgstr "对借出的客户端所做的更改（`setSettings`、`addCredential`、`addVendor`、`setTrace`、`setRequestHook`、`setUnreadableAttributes`）持续到将其归还：下一个借用者使用连接池的设置。连接池本身在打开之后没有可以更改的设置：它的各线程共用这些设置，需要其他设置的请求用 `Call` 说明。`AsyncPool` [则可以更改](1)。"
 
 #: docs/java/concurrency.md
-msgid "`pool.size()` is the most connections it may have; `pool.idle()` how many are open and not in use; `pool.inUse()` (from 1.2.0 on) how many are lent. On a closed pool the three throw `IllegalStateException`."
-msgstr "`pool.size()` 是它最多可以有的连接数；`pool.idle()` 是已打开而没有使用的连接数；`pool.inUse()`（自 1.2.0 起）是已借出的连接数。对于已关闭的连接池，三者都抛出 `IllegalStateException`。"
+msgid "`pool.size()` is the most connections it may have; `pool.idle()` how many nobody is using, closed and to be opened again or not; `pool.inUse()` (from 1.2.0 on) how many are lent. On a closed pool the three throw `IllegalStateException`."
+msgstr "`pool.size()` 是它最多可以有的连接数；`pool.idle()` 是没有人使用的连接数，包括已关闭而将重新打开的；`pool.inUse()`（自 1.2.0 起）是已借出的连接数。对于已关闭的连接池，三者都抛出 `IllegalStateException`。"
 
 #: docs/java/concurrency.md
 msgid "Closing the pool closes the clients it lent first, waiting for a request one of them is making. Using one afterwards throws `IllegalStateException`, and so does a `pool.get()` that waits in another thread when the pool is closed."
 msgstr "关闭连接池时，会先关闭它借出的客户端，并等待其中某个正在进行的请求。之后使用这样的客户端会抛出 `IllegalStateException`；关闭连接池时在另一个线程中等待的 `pool.get()` 也是如此。"
+
+#: docs/java/concurrency.md
+msgid "`pool.closeNow()`, from 1.6.0 on, closes it without waiting: the calls under way end as they would, and what the pool has is freed then, on another thread. Every other call of the pool and of its clients throws `IllegalStateException`. A `close()` after it waits."
+msgstr "`pool.closeNow()`（自 1.6.0 起）关闭连接池而不等待：进行中的调用照常结束，随后在另一个线程上释放连接池所拥有的内容。连接池及其客户端的其他每个调用都抛出 `IllegalStateException`。在它之后的 `close()` 会等待。"
 
 #: docs/java/concurrency.md
 msgid "How many connections: as many as requests should be in flight at once. More threads than connections is fine with platform threads; the others wait in `pool.get()`."
@@ -3786,8 +3814,16 @@ msgid "**Counters.** `pool.inFlight()` is how many requests have not been answer
 msgstr "**计数。** `pool.inFlight()` 是尚未得到响应的请求数；`pool.size()`、`pool.idle()` 和 `pool.inUse()` 与 `Pool` 中的相同。"
 
 #: docs/java/concurrency.md
+msgid "**Opening without waiting**: `AsyncPool.openAsync(options, size)`, from 1.6.0 on, gives a future of the pool, opened on a thread of its own. Cancelling the future ends the opening."
+msgstr "**打开而不等待**：`AsyncPool.openAsync(options, size)`（自 1.6.0 起）给出连接池的 future，连接池在单独的线程上打开。取消该 future 会结束打开过程。"
+
+#: docs/java/concurrency.md
 msgid "**Closing waits** for every answer, then stops the library's thread. The clients taken with [`pool.get()`](1) are closed. From the moment closing starts, a request sent through the pool (also from what is chained to its futures) fails with `IllegalStateException` instead of waiting. Closing it on the library's thread (in a function chained with `Runnable::run`, a trace, a request hook or a transport of this or of another `AsyncPool`), or in the request hook its own `validateRequest` or `previewRequest` asks, throws `IllegalStateException`, since it would wait for itself. Any other function, such as a trace of a `Client`, may close it."
 msgstr "**关闭时会等待**每个响应，然后停止库的线程。用 [`pool.get()`](1) 取得的客户端会关闭。从开始关闭的那一刻起，通过连接池发送的请求（包括从接在其 future 之后的内容中发送的）会以 `IllegalStateException` 失败，而不是等待。在库的线程上（在用 `Runnable::run` 接在其后的函数中，在它自己或另一个 `AsyncPool` 的跟踪、请求钩子或传输中），或在它自己的 `validateRequest` 或 `previewRequest` 所询问的请求钩子中关闭它，会抛出 `IllegalStateException`，因为它会等待自己。其他任何函数，例如 `Client` 的跟踪，都可以关闭它。"
+
+#: docs/java/concurrency.md
+msgid "**`pool.closeNow()`**, from 1.6.0 on, does not wait, and may be called on the library's thread. The requests under way end as they would; those that wait for a connection fail with the kind `CONFIGURATION` and are not sent; those sent later fail with `IllegalStateException`."
+msgstr "**`pool.closeNow()`**（自 1.6.0 起）不等待，并且可以在库的线程上调用。进行中的请求照常结束；正在等待连接的请求以类别 `CONFIGURATION` 失败，并且不会发送；之后发送的请求以 `IllegalStateException` 失败。"
 
 #: docs/java/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.get()` gives an `AsyncClient`. Close it to give the connection back. From 1.5.0 on."
@@ -3834,8 +3870,8 @@ msgid "If that failure is a `KmipException` of the kind `CONFIGURATION`, it says
 msgstr "如果该失败是类别为 `CONFIGURATION` 的 `KmipException`，则表示没有发送任何内容：请求以该类别失败，`nothingWasSent()` 为 true，并为下一个请求保留该传输。"
 
 #: docs/java/concurrency.md
-msgid "An exchange that is not answered in 120 seconds, or in the `exchangeTimeout` of its `Call`, fails with the kind `TIMEOUT`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `limitNextExchange(timeout)`, which is called before `exchange`."
-msgstr "在 120 秒之内，或在其 `Call` 的 `exchangeTimeout` 之内没有得到响应的交互，以类别 `TIMEOUT` 失败。之后到达的响应会丢弃。继续传递调用限制的传输要实现 `limitNextExchange(timeout)`，它在 `exchange` 之前调用。"
+msgid "An exchange that is not answered in the time that `exchangeTimeout()` of the transport (from 1.6.0 on; null: 120 seconds; negative: no limit) says, or in the `exchangeTimeout` of its `Call`, fails with the kind `TIMEOUT`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `limitNextExchange(timeout)`, which is called before `exchange`."
+msgstr "在传输的 `exchangeTimeout()`（自 1.6.0 起；null：120 秒；负数：没有限制）所说的时间之内，或在其 `Call` 的 `exchangeTimeout` 之内没有得到响应的交互，以类别 `TIMEOUT` 失败。之后到达的响应会丢弃。继续传递调用限制的传输要实现 `limitNextExchange(timeout)`，它在 `exchange` 之前调用。"
 
 #: docs/java/concurrency.md
 msgid "The array `exchange` is given is filled with zeros when the stage ends, or when the transport is closed."
@@ -4090,6 +4126,10 @@ msgid "`incoming()` fails as `accept()` does, but for the handshake. Closing an 
 msgstr "除握手之外，`incoming()` 的失败方式与 `accept()` 相同。关闭没有进行握手的 `Incoming` 会关闭其连接，`isClosed()` 说明是否已不能再进行握手。"
 
 #: docs/java/server-requests.md
+msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. Java has no socket made from a number: the system's `setsockopt` is called with `java.lang.foreign`. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
+msgstr "`incoming.socket()`（自 1.6.0 起）是其套接字的编号（文件描述符，在 Windows 上为 `SOCKET`），用于监听器没有相应设置的选项。Java 无法根据编号创建套接字：请用 `java.lang.foreign` 调用系统的 `setsockopt`。套接字仍归库所有：不要关闭、读取或写入它，也不要在握手之后使用它。"
+
+#: docs/java/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeout`), which is for all of them and the handshake together. Past it, the read fails with a `KmipException` of kind `TIMEOUT`; if the other end closes the connection before, with one of kind `CONNECTION`. After either the connection is of no use: close it."
 msgstr "其中第一次读取会开始计算握手的时间（`handshakeTimeout`），该时间由所有这些读取和握手共用。超过之后，读取以类别为 `TIMEOUT` 的 `KmipException` 失败；如果对端在此之前关闭了连接，则类别为 `CONNECTION`。发生其中任何一种之后，该连接都不再有用：请关闭它。"
 
@@ -4118,8 +4158,8 @@ msgid "For a program that carries the messages itself, `Kmip.respond(handler, re
 msgstr "对于自行传送消息的程序，`Kmip.respond(handler, requestBytes)` 把一条采用 TTLV 的请求消息转换为它的响应消息，而不涉及连接："
 
 #: docs/java/server-requests.md
-msgid "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` says the *Time Stamp* of the response (null: now) and the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` 指定响应的 *Time Stamp*（null：当前时间）以及读取请求时的限制（0：16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。请求可以有 262,144 个条目，如果按 `maxMessageSize` 每 64 字节一个计算得出的数更大，则为该数；此调用不会更改它。自 1.6.0 起，响应的字节数最多为请求的 *Maximum Response Size* 所说的数，并且最多为 `maxMessageSize`，如果 64 KiB 更大则为 64 KiB：放不下的内容会以 *Response Too Large* 拒绝。"
+msgid "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` says the *Time Stamp* of the response (null: now) and the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more. `respond` with `maxMessageItems` too, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgstr "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` 指定响应的 *Time Stamp*（null：当前时间）以及读取请求时的限制（0：16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。请求可以有 262,144 个条目，如果按 `maxMessageSize` 每 64 字节一个计算得出的数更大，则为该数。还带有 `maxMessageItems` 的 `respond`（自 1.6.0 起）可以设置该数。自 1.6.0 起，响应的字节数最多为请求的 *Maximum Response Size* 所说的数，并且最多为 `maxMessageSize`，如果 64 KiB 更大则为 64 KiB：放不下的内容会以 *Response Too Large* 拒绝。"
 
 #: docs/java/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns null when the server closed the connection. The times and the limits are those of the listener."
@@ -4178,8 +4218,8 @@ msgid "Setter"
 msgstr "设置方法"
 
 #: docs/java/probe.md
-msgid "`ClientOptions` with `host`, the setters of TLS, the waiting (`timeout`, `connectTimeout`, `exchangeTimeout`), the limits of an answer (`maxMessageSize`, `maxDepth`), `credential` (once for each), `httpsPath`, and in `versions` the versions to measure. The probe decides everything else itself: any other that is set is refused, by its name."
-msgstr "一个 `ClientOptions`，含有 `host`、TLS 的各设置方法、各等待时间（`timeout`、`connectTimeout`、`exchangeTimeout`）、对响应的限制（`maxMessageSize`、`maxDepth`）、`credential`（每个凭据一次）、`httpsPath`，并在 `versions` 中含有要实测的版本。其他一切由探测工具自行决定：设置了其他任何一项都会遭到拒绝，并指明其名称。"
+msgid "`ClientOptions` with `host`, the setters of TLS, the waiting (`timeout`, `connectTimeout`, `exchangeTimeout`), the limits of an answer (`maxMessageSize`, `maxDepth`), `credential` (once for each), `httpsPath`, `connection` (`ConnectionMode.PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` the versions to measure. The probe decides everything else itself: any other that is set is refused, by its name."
+msgstr "一个 `ClientOptions`，含有 `host`、TLS 的各设置方法、各等待时间（`timeout`、`connectTimeout`、`exchangeTimeout`）、对响应的限制（`maxMessageSize`、`maxDepth`）、`credential`（每个凭据一次）、`httpsPath`、`connection`（`ConnectionMode.PER_REQUEST`，自 1.6.0 起，用于在响应之后关闭连接的服务器），并在 `versions` 中含有要实测的版本。其他一切由探测工具自行决定：设置了其他任何一项都会遭到拒绝，并指明其名称。"
 
 #: docs/java/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4334,6 +4374,10 @@ msgid "The names in JSON and XML, the text for a person and the check of the pro
 msgstr "之后，JSON 和 XML 中的名称、供人阅读的文本以及对产品版本的检查，都与其他任何产品相同。再次加载同一个文件不会改变任何内容。如果文件不符合格式，就会遭到拒绝，并在一个错误的文本中给出全部有误之处，每一处都带有行号以及应为什么内容（`kmipkit vendor check` 会[在程序运行之前](1)说明同样的内容）；如果其内容与库已有的该产品的表不一致，也会遭到拒绝：类别为 `INVALID_ARGUMENT` 的 `KmipException`。文件中的厂商属性会接受检查，但不会保留：它们不需要表（[按厂商和名称](2)）。自 1.5.0 起；当时没有 `format` 的文件仍可加载。"
 
 #: docs/java/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `KmipException.problems()`. And `Kmip.validateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr "每一项错误也是一个值，含有所在行、列、键以及错误内容：`KmipException.problems()`。`Kmip.validateVendor(text)` 检查文件的文本但不加载它，与 `kmipkit vendor check` 相同：在这项检查中，没有 `format` 的文件会遭到拒绝。两者都自 1.6.0 起。"
+
+#: docs/java/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
 msgstr "产品自有的枚举使用其标签的名称，它的值通过该标签取得，就像 KMIP 的值通过 KMIP 的标签取得一样：`Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`。自 1.6.0 起。"
 
@@ -4428,6 +4472,10 @@ msgstr "`message()`；`elapsedMicros()`，服务器用了多久。"
 #: docs/java/diagnostics.md
 msgid "A request is sent again ([what is](1)), or connecting is tried again (`connectRetry`)."
 msgstr "再次发送请求（[哪些会再次发送](1)），或再次尝试连接（`connectRetry`）。"
+
+#: docs/java/diagnostics.md
+msgid "`operation()`, `durationMicros()`, `errorKind()`, `resultReason()`; `nothingWasSent()` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent."
+msgstr "`operation()`、`durationMicros()`、`errorKind()`、`resultReason()`；`nothingWasSent()`（自 1.6.0 起）对于已取消的调用，说明是否可以确定没有发送其任何内容。"
 
 #: docs/java/diagnostics.md
 msgid "An event of a newer native library that this jar does not know."
@@ -5814,12 +5862,12 @@ msgid "Part of the [Java guide](1). What can be relied on today, what can change
 msgstr "[Java 指南](1)的一部分。目前可以依赖什么，什么可能会改变，以及如何应对。项目的发布版本、版本以及适用于每种语言的承诺见[发布版本](2)和[治理](3)；本页说明它们对 Java 程序的含义。"
 
 #: docs/java/stability.md
-msgid "`1.5.1` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
-msgstr "`bindings/java/pom.xml` 中的 `1.5.1`，即 jar 自己的版本：C 库有自己的版本（[发布版本](1)）。"
+msgid "`1.6.0` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
+msgstr "`bindings/java/pom.xml` 中的 `1.6.0`，即 jar 自己的版本：C 库有自己的版本（[发布版本](1)）。"
 
 #: docs/java/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `java-v1.5.1`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
-msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0 和 1.5.1，Git 标签为 `java-v1.5.1`。发布工作流构建每个版本，包括 jar、它的源代码、Javadoc 和 pom，并把这些文件经签名后以 `io.github.kmipkit:kmipkit:X.Y.Z` 发布到 Maven Central（[发布版本](1)）。Javadoc 就是随之发布的 `-javadoc.jar`；项目没有提供 Javadoc 网站。"
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `java-v1.6.0`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1 和 1.6.0，Git 标签为 `java-v1.6.0`。发布工作流构建每个版本，包括 jar、它的源代码、Javadoc 和 pom，并把这些文件经签名后以 `io.github.kmipkit:kmipkit:X.Y.Z` 发布到 Maven Central（[发布版本](1)）。Javadoc 就是随之发布的 `-javadoc.jar`；项目没有提供 Javadoc 网站。"
 
 #: docs/java/stability.md
 msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
@@ -5838,8 +5886,8 @@ msgid "Two files, released apart. The jar is generated for one ABI of the C libr
 msgstr "两个文件，分别发布。jar 是针对 C 库的一个 ABI（`Abi.ABI_VERSION`，`2`）生成的，并在加载时拒绝 ABI 不同的库（用 `-Dkmipkit.library.checkAbi=false` 关闭该检查）。当两者的 ABI 相同，并且库是 jar 生成时所针对的发布版本或更新的版本时，两者可以一起工作（[库和 jar](1)）。"
 
 #: docs/java/stability.md
-msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.5.1 also says `1.5.1`. For such a build, the commit it was built from is what tells it apart from the release:"
-msgstr "从克隆的仓库构建的 jar 会显示其 `pom.xml` 的版本，在准备下一个发布版本之前，它一直是上一个发布版本的版本：在 1.5.1 之后对 `main` 的构建同样显示 `1.5.1`。对于这样的构建，用来将其与发布版本区分的是构建时所用的提交："
+msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.6.0 also says `1.6.0`. For such a build, the commit it was built from is what tells it apart from the release:"
+msgstr "从克隆的仓库构建的 jar 会显示其 `pom.xml` 的版本，在准备下一个发布版本之前，它一直是上一个发布版本的版本：在 1.6.0 之后对 `main` 的构建同样显示 `1.6.0`。对于这样的构建，用来将其与发布版本区分的是构建时所用的提交："
 
 #: docs/java/stability.md
 msgid "Write it down where a reviewer reads it (the project's README, the image's labels), since the jar in the local Maven repository does not carry it."

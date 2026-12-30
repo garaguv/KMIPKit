@@ -40,6 +40,9 @@ type poolHeld struct {
 	handles optionHandles
 	lent    int
 	closed  bool
+	// stopped is whether the program closed it, and with it its clients: a
+	// pool that was only forgotten leaves them as they are.
+	stopped bool
 	// clients are those lent, for Close; one that is forgotten can still be
 	// collected.
 	clients map[*clientHeld]weak.Pointer[Client]
@@ -50,6 +53,31 @@ func (h *poolHeld) close() {
 	defer h.mu.Unlock()
 	h.closed = true
 	h.freeIfDone()
+}
+
+// stop is close for a program that closes the pool; and with now, no call that
+// waits for a connection gets one.
+func (h *poolHeld) stop(now bool) {
+	h.mu.Lock()
+	h.closed, h.stopped = true, true
+	pool := h.pool
+	h.lent++
+	h.mu.Unlock()
+	// Not with the lock: a handler of the logs may use the pool.
+	if now && pool != nil {
+		C.kmip_pool_close(pool)
+	}
+	h.returned(nil)
+}
+
+// isStopped is whether the program closed the pool; false if there is none.
+func (h *poolHeld) isStopped() bool {
+	if h == nil {
+		return false
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.stopped
 }
 
 // returned is called when a lent client is freed, or nil: what was counted has
@@ -171,7 +199,8 @@ func (p *Pool) Size() int {
 	return p.count(func(pool *C.kmip_pool) C.size_t { return C.kmip_pool_size(pool) })
 }
 
-// Idle is how many connections are open and not in use.
+// Idle is how many connections nobody is using. One that was closed, after a failure, a cancelled
+// request or each request, counts too: its next request opens it again.
 func (p *Pool) Idle() int {
 	return p.count(func(pool *C.kmip_pool) C.size_t { return C.kmip_pool_idle(pool) })
 }
@@ -271,13 +300,14 @@ func (p *Pool) offline(request Request, options *CallOptions,
 // the pool does and an Acquire that was waiting, and nothing is sent. It fails
 // if a function that a call of one of them is waiting for (a request hook, a
 // trace) calls it: that client is not closed then. Closing twice does nothing.
+// CloseNow does not wait.
 func (p *Pool) Close() error {
 	p = original(p.self, p)
 	if p.held == nil {
 		return nil
 	}
 	p.cleanup.Stop()
-	p.held.close()
+	p.held.stop(false)
 	p.held.mu.Lock()
 	lent := make([]weak.Pointer[Client], 0, len(p.held.clients))
 	for _, client := range p.held.clients {
@@ -292,6 +322,20 @@ func (p *Pool) Close() error {
 		}
 	}
 	return failed
+}
+
+// CloseNow is Close without waiting for the calls under way, which end as they
+// would: what the pool has is freed then, in another goroutine. Every other call,
+// of the clients it lent too, fails with ErrClosed from now on, and an Acquire
+// that waits for a connection with an error of kind StatusConfiguration. A Close
+// after it waits. From 1.6.0 on.
+func (p *Pool) CloseNow() {
+	p = original(p.self, p)
+	if p.held == nil {
+		return
+	}
+	p.held.stop(true)
+	go func() { _ = p.Close() }()
 }
 
 // Closed is whether it is closed. From 1.3.0 on.

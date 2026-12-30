@@ -8,6 +8,7 @@ use std::sync::Weak;
 use std::time::{Duration, Instant};
 
 use kmipkit::client::{Connection, UnreadableAttributes, Verdict};
+use kmipkit::pages::{After, Pages};
 use kmipkit::protocol::Enumerated;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{
@@ -580,7 +581,7 @@ fn locate(
             call = call.attribute(Attribute::ObjectType(kind.into()));
         }
         if received > 0 {
-            call = call.offset_items(i32::try_from(received).unwrap_or(i32::MAX));
+            call = call.offset_items(received);
         }
         let page = call.send()?;
         Ok((page.unique_identifiers, page.located_items))
@@ -595,63 +596,26 @@ fn locate(
 
 /// The identifiers of every page. `page` is given how many came in the pages
 /// before, and gives the next one and, if the server says it, how many there are
-/// in all. Not all of them is an error, and so is not to know it: a second object
-/// would be made in place of the one that is missing, or one taken for the only
-/// one with its name.
+/// in all. Not all of them is an error, and so is not to know it ([`Pages`]): a
+/// second object would be made in place of the one that is missing, or one taken
+/// for the only one with its name.
 fn every_page(
-    mut page: impl FnMut(usize) -> Result<(Vec<Identifier>, Option<i32>), Failure>,
+    mut page: impl FnMut(i32) -> Result<(Vec<Identifier>, Option<i32>), Failure>,
 ) -> Result<Vec<Identifier>, Failure> {
-    // By their text.
-    let mut all = BTreeMap::new();
-    let mut bytes = 0;
-    let mut received = 0;
-    // The most the server has said there are.
-    let mut total = None;
-    // Whether the page before brought nothing new.
-    let mut again = false;
+    let (mut pages, mut received) = (Pages::default(), 0);
     loop {
         let (ids, located) = page(received)?;
-        let before = all.len();
-        let is_empty = ids.is_empty();
-        received += ids.len();
-        for id in ids {
-            let text = id.to_string();
-            let length = text.len();
-            if all.insert(text, id).is_none() {
-                bytes += length;
-            }
-        }
-        if all.len() > MOST || bytes > MOST_BYTES {
+        let after = pages.add(ids, located);
+        if pages.ids.len() > MOST || pages.bytes > MOST_BYTES {
             let message = format!(
                 "the KMS gives more than {MOST} objects, or identifiers of more than {MOST_BYTES} bytes in all"
             );
             return Err(Failure::new("TooMany", message));
         }
-        // A server need not say how many there are, and below 0 says nothing.
-        total = total.max(located.and_then(|of| usize::try_from(of).ok()));
-        if total.is_some_and(|total| all.len() >= total) {
-            return Ok(all.into_values().collect());
-        }
-        // The last page is the one that brings nothing new: an empty one, or the
-        // first one again, of a server that does not look at Offset Items: then
-        // only the number of them says whether there are more. A server that gives
-        // each object twice has such a page too, and others after it.
-        if all.len() > before {
-            again = false;
-        } else if total.is_none() && !is_empty && !again {
-            again = true;
-        } else {
-            let why = match total {
-                Some(total) if !is_empty || received < total => {
-                    format!("the KMS says it has {total} objects, and gives {before}")
-                }
-                None if !is_empty => format!(
-                    "the KMS may have more objects than the {before} it gives: asked for the next ones, \
-                     it gave the same again"
-                ),
-                _ => return Ok(all.into_values().collect()),
-            };
-            return Err(Failure::new("Incomplete", why));
+        match after {
+            After::Ask(next) => received = next,
+            After::Whole => return Ok(pages.ids),
+            After::Part(why) => return Err(Failure::new("Incomplete", why)),
         }
     }
 }
@@ -1078,6 +1042,23 @@ fn not_retired(error: Error, version: Version) -> Failure {
     failure
 }
 
+/// Whether the server still has the object `id`. KMIP 3.0 has two kinds of
+/// identifier: the status of an earlier version does not say which one it is, and
+/// for a pair only that of the private key is kept, so it is gone if it is gone as
+/// both.
+fn is_there(client: &mut Client, id: &Identifier) -> Result<bool, Failure> {
+    let text = Identifier::Id(id.to_string());
+    // Only KMIP 3.0 has a Reference, and the connection may have changed since.
+    if client.version() != Version::V3_0 {
+        return Ok(read(client, &text)?.is_some());
+    }
+    let other = match id {
+        Identifier::Id(id) => Identifier::Reference(id.clone()),
+        _ => text,
+    };
+    Ok(read(client, id)?.is_some() || read(client, &other)?.is_some())
+}
+
 /// Revokes and destroys the objects `spec` declares, if they are those the
 /// operator had seen, or what a rotation of them left under their name.
 /// Gives the identifiers destroyed; the rest is not touched. One the operator
@@ -1110,7 +1091,7 @@ pub fn destroy(
         }
         if destroyed.len() == before
             && let Some(id) = known.get(index)
-            && read(client, id)?.is_some()
+            && is_there(client, id)?
         {
             return Err(Failure::new(
                 "Renamed",
@@ -1239,7 +1220,7 @@ mod tests {
         looks: bool,
     ) -> Result<Vec<String>, String> {
         let page = |received| {
-            let skipped = if looks { received } else { 0 };
+            let skipped = if looks { received as usize } else { 0 };
             let page = ids.iter().skip(skipped).take(size);
             Ok((page.map(|id| Identifier::from(*id)).collect(), located))
         };
@@ -1265,7 +1246,7 @@ mod tests {
         assert_eq!(paged(&ids, 2, Some(4), false), incomplete);
         assert_eq!(paged(&ids, 2, Some(5), true), incomplete);
         // Said only with the first page.
-        let first = |received| Ok((vec!["a".into()], (received == 0).then_some(2)));
+        let first = |received: i32| Ok((vec!["a".into()], (received == 0).then_some(2)));
         assert_eq!(every_page(first).unwrap_err().reason, "Incomplete");
         // Each one twice, and counted so.
         let twice = ["a", "a", "b", "b"];

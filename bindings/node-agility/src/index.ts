@@ -30,8 +30,19 @@ export {
   CentralServer,
   CentralStatus,
   checkWithServer,
+  CLIENTS_FILE,
+  DEFAULT_EVERY_MS,
+  DEFAULT_HANDSHAKE_TIMEOUT_MS,
+  DEFAULT_HANDSHAKES,
+  DEFAULT_HANDSHAKES_PER_ADDRESS,
+  DEFAULT_MAX_CONNECTIONS,
+  DEFAULT_MAX_CONNECTIONS_PER_CLIENT,
+  DEFAULT_MAX_MESSAGE_SIZE,
+  DEFAULT_PING_MS,
   deprecate,
   restore,
+  STATE_FOLDER,
+  STATUS_FILE,
   validate,
 } from './central.ts';
 export type {
@@ -41,7 +52,13 @@ export type {
   RenewalOptions,
   Renewed,
 } from './certificates.ts';
-export { certificates, RENEWING_SUFFIX, renewCertificate } from './certificates.ts';
+export {
+  certificates,
+  certificatesSteps,
+  RENEWING_SUFFIX,
+  renewCertificate,
+  renewCertificateSteps,
+} from './certificates.ts';
 export type {
   Capability,
   CheckAnswer,
@@ -81,14 +98,26 @@ export type {
   RotationProblemKind,
   RulesToday,
 } from './rotation.ts';
-export { Inventory, inventory } from './rotation.ts';
+export { Inventory, inventory, inventorySteps } from './rotation.ts';
+export type { Step } from './steps.ts';
+export { Steps } from './steps.ts';
 export type {
   AnyConnection,
   Change,
+  ClientConnection,
   Connection,
   ConnectionFunction,
   OptionsConnection,
   Stored,
   StoreOptions,
 } from './store.ts';
-export { ChangeKind, loadProfile, loadProfileText, Source, Store, Unavailable } from './store.ts';
+export {
+  ChangeKind,
+  DEFAULT_RECONNECT_MS,
+  loadProfile,
+  loadProfileText,
+  SHORTEST_INTERVAL_MS,
+  Source,
+  Store,
+  Unavailable,
+} from './store.ts';

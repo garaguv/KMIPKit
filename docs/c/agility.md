@@ -114,7 +114,20 @@ core's call, `KMIP_STATUS_REFUSED`, with the rule in its message.
 The library's logs are turned on as the core's are, by `KMIPKIT_LOG` and
 `KMIPKIT_LOG_FILE`
 ([the library's logs](../diagnostics.md#the-librarys-logs)), read when it
-is first used; the core's `kmip_log_set` does not reach them.
+is first used, or by the program, with `kmip_agility_log_set(level, function,
+context)`, from 1.6.0 on: the levels, the function and the rules are those of the
+core's `kmip_log_set`, which does not reach them. `kmip_agility_log_level()` is the
+level they are at.
+
+The files of vendors and of server profiles that a program loads into the core serve a store too, once the
+program has joined the two, from 1.6.0 on. The other languages do it by themselves:
+
+```c
+kmip_loaded_also(kmip_agility_loaded);
+```
+
+`kmip_loaded_function`, the type of that function, and `KMIP_LOADED_PROFILE` and `KMIP_LOADED_VENDOR`, what it is
+told that a text is, are between the two libraries: a program uses none.
 
 ## Making keys by recipe, and a refusal
 
@@ -379,9 +392,12 @@ both keys are in the inventory: yes
 the CBOM is CycloneDX 1.6: yes
 ```
 
-These functions, and those of the next section, use one client, and wait.
-With an asynchronous pool, or a client of your own, drive the procedure
-yourself, as the header's `kmip_agility_run` does: `kmip_agility_guard_start`
+These functions, and those of the next section, use one client, and wait. Over an
+asynchronous pool, one call does each without waiting
+([with an asynchronous pool](#with-an-asynchronous-pool)).
+
+To send the requests your own way (a client of your own, a queue, one now and the
+next tomorrow), drive the procedure yourself, as the header's `kmip_agility_run` does: `kmip_agility_guard_start`
 begins a `kmip_agility_task` (from `KMIP_AGILITY_TASK_INIT`; its `kind` is a
 `KMIP_AGILITY_TASK_*`), `kmip_agility_steps_next` gives a request, and
 `kmip_agility_steps_answer` takes its answer, or why there is none, until the
@@ -395,9 +411,8 @@ request with no answer ends it: `kmip_agility_steps_next` fails with
 `KMIP_AGILITY_STATUS_SENDING`, and the error is the one the program has. If the task had sent others
 before, `kmip_error_set_later_request` makes it say so (from 1.6.0 on).
 
-To cancel the procedure, cancel the request under way (`kmip_async_pool_cancel`), and give
-its error to the steps as any other failure: with no new key, the procedure ends there; with
-one, go on until the last step, whose result has its identifier.
+To cancel the procedure, give the steps a failure in place of the next answer: with no new key,
+the procedure ends there; with one, go on until the last step, whose result has its identifier.
 
 ## Certificates that expire, and their renewal
 
@@ -880,7 +895,9 @@ puts each new version in force in the guards it gives
 | `kmip_agility_source_kmip(&connection, names, count, &source, &error)` | The policies `names` of a KMIP server, each the *Opaque Object* whose *Name* it is. With no names, the first guard fails with `KMIP_AGILITY_STATUS_UNAVAILABLE` and nothing is read. |
 | `kmip_agility_source_central(&connection, &source, &error)` | A [central server](../agility/central-server.md): every policy it gives this program, and each new version it sends. |
 | `kmip_agility_connection` | How the store connects: `host`, `port`, `ca_file`, `certificate_file` and `key_file` (both required: the store shows a client certificate, mutual TLS), `version`, a profile (`profile_product`, `profile_version`), `timeout_ms` (how long a whole request may take, and each wait to connect; 0: 30 seconds). Or, from 1.3.0 on and in place of all of these, `options` (the `kmip_options` of the core), with their `credentials` in TTLV. The store opens a connection of its own: the program's clients belong to the core's library. Starts as `KMIP_AGILITY_CONNECTION_INIT`. |
-| `kmip_agility_profile_load_file(path, &error)`, `kmip_agility_profile_load_text(text, &error)` | Loads a [server profile](../profiles/format.md) into this library, for `profile_product`. Each library has its own: a profile loaded with the core's `kmip_profile_load_file` is not seen here, so a program that needs one in both loads it in both. |
+| `kmip_agility_profile_load_file(path, &error)`, `kmip_agility_profile_load_text(text, &error)` | Loads a [server profile](../profiles/format.md) into this library, for `profile_product`. Each library has its own: `kmip_agility_loaded` is how a program loads one for both. |
+| `kmip_agility_vendor_load_file(path, &error)`, `kmip_agility_vendor_load_text(text, &error)` | Loads the [file of a vendor](../../vendors/README.md) into this library, for the `vendors` of `options`. From 1.6.0 on. |
+| `kmip_agility_loaded` | What the program gives to the core once, `kmip_loaded_also(kmip_agility_loaded)`, so that each profile and each file of a vendor that it loads there, before or after, is loaded here too. From 1.6.0 on. |
 | `kmip_agility_store_new(source, &options, &store, &error)` | A store that takes `source`. `kmip_agility_store_options` (from `KMIP_AGILITY_STORE_OPTIONS_INIT`; null is the defaults): `every_ms` (a thread that refreshes; 0, none), `floor`, `signed_by` and `signed_by_count` (null: no signature is asked for; not null with a count of 0 is `KMIP_STATUS_INVALID_ARGUMENT`, from 1.6.0 on), `reconnect_shortest_ms` and `reconnect_longest_ms`, `remember_serials` (the processes of one program may share the file, from 1.6.0 on; two programs need two), `when_unavailable` (`KMIP_AGILITY_UNAVAILABLE_KEEP_LAST` or `_REFUSE`). |
 | `kmip_agility_store_guard(store, mode, &guard, &error)` | A guard of every policy of the store, kept up to date. The first reads every policy, and fails with `KMIP_AGILITY_STATUS_UNAVAILABLE` if one cannot be had, `KMIP_AGILITY_STATUS_INVALID_POLICY` if one cannot be put in force. |
 | `kmip_agility_store_refresh(store, &changes, &error)` | Reads the source again; `kmip_agility_changes_count` and `kmip_agility_changes_at` say what changed. |
@@ -892,9 +909,9 @@ puts each new version in force in the guards it gives
 `kmip_connect`, and nothing else beside it: the whole of a connection, over
 HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12,
 credentials, a profile. The store reads the policies with it, and
-`kmip_agility_store_check_with` checks a KMS with it. A trace and a request
-hook are of a client, and are refused here. A profile is one that the
-crypto-agility library knows. A central server speaks TTLV over TLS only.
+`kmip_agility_store_check_with` checks a KMS with it. It has neither a trace nor a
+request hook: [a client](#a-client-of-the-program) has them. A profile and a vendor
+are ones that the crypto-agility library knows. A central server speaks TTLV over TLS only.
 From 1.3.0 on.
 
 ```c
@@ -975,6 +992,51 @@ connection.connect_user = vault;
   (`kmip_agility_source_free`, if no store took the source). That of a check,
   also until `kmip_agility_store_check_with` returns for the same name. From
   then on the function is called no more, on any thread.
+
+#### A client of the program
+
+`kmip_agility_connecting_client(connecting, client, &error)`, in the function of
+`connect`, makes the store use a client of the core, connected already: any, also one over a transport of the program
+(`kmip_client_over`), with its trace, its request hook, its credentials and its
+retries. The requests of the store are requests of that client. From 1.6.0 on.
+
+```c
+/* The program's own. */
+void on_event(void *user, const kmip_event *event);
+
+static void with_a_trace(void *user, kmip_agility_connecting *connecting)
+{
+    kmip_options kms = KMIP_OPTIONS_INIT;
+    kms.host = "kms.example.com";
+    kms.ca_file = "ca.pem";
+    kms.certificate_file = "client.pem";
+    kms.key_file = "client.key";
+    kms.trace = on_event;
+    kms.trace_user = user;
+    kmip_client *client = NULL;
+    if (kmip_connect(&kms, &client, NULL) != KMIP_STATUS_OK) {
+        kmip_agility_connecting_fail(connecting, "the KMS cannot be reached", NULL);
+        return;
+    }
+    kmip_agility_connecting_client(connecting, client, NULL); /* it is the library's now */
+}
+```
+
+- **The client is the store's**, which closes it: give a new one each time. To the
+  program it is freed from then on, also if the call fails.
+- **For a central server** it is one that `kmip_client_serve` would take: not over HTTPS,
+  nor with a connection for each request.
+- Its functions are called on the thread that uses the connection, the program's or
+  one of the library's, and maybe a moment after the store is closed.
+- **What its trace, its hook and its transport use must live until the client is
+  freed**, which for a central server may be after `kmip_agility_store_free`: the
+  client may be waiting for the server then, and is freed when the server says
+  something or the client's timeout ends. A program with something to free then
+  fills a `kmip_relay` with `kmip_client_relay`, puts its own function in `close` and
+  what it is called with in `close_user`, frees the client there first, with
+  `kmip_client_free`, and gives the relay to `kmip_agility_connecting_relay`. The rest
+  of `kmip_relay`, `kmip_relay_give` and `KMIP_RELAY_MESSAGE`, `KMIP_RELAY_CLOSED` and
+  `KMIP_RELAY_FAILED` are what the two libraries tell each other: a program uses none.
 
 A policy kept in a folder and changed while the program runs
 ([`store.c`](../../crates/kmipkit-agility-ffi/examples/store.c)). The store
@@ -1345,7 +1407,7 @@ once, or none, are `KMIP_STATUS_INVALID_ARGUMENT`:
 | `certificate_pem`, `key_pem` | The same, in memory (`kmip_bytes`), for a key that a secrets manager gives and no file has. From 1.3.0 on, as the rows below. |
 | `pkcs12`, `pkcs12_password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (null: an empty one). |
 | `key_passphrase` | The passphrase of `key_file` or `key_pem`, if the key is encrypted. An encrypted key without it fails: nothing asks for it on the terminal. |
-| `ca_file`, `ca_pem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
+| `ca_file`, `ca_files`, `ca_pem` | The authorities of the clients' certificates: a PEM file, more files (`ca_files_count` of them; from 1.6.0 on), PEM in memory, or several of these: all count. |
 
 The library copies what it is given, and erases its copies of a key. One older
 than 1.3.0 refuses what is not a file (`KMIP_STATUS_INVALID_ARGUMENT`).
@@ -1364,6 +1426,18 @@ waits, and how large a message may be:
 | `max_message_size` | 0: 2 MiB | The largest answer of a program to a [check](#whether-a-kms-can-make-the-keys) that is read, in bytes. Anything else that a program sends has 64 KiB at most, whatever this says (from 1.6.0 on). |
 | `max_depth` | 0: 64 | The deepest nesting accepted, at most 128. |
 | `max_connections_per_client` | 0: 256 | How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on. |
+| `crl_file`, `crl_files`, `crl_pem` | null: nothing is looked for | The certificate revocation lists (CRL), PEM, in a file, in more files (`crl_files_count` of them) or in memory (all count), in which the certificate of each client and those of its chain are looked for: a revoked one is not let in. A file is read again for each connection, and while it cannot be used, or its *Next Update* has passed, nobody is let in ([revoked certificates](../tls-recipes.md#revoked-certificates)). A connection already open goes on. From 1.6.0 on, as the two rows below. |
+| `server_names`, with `server_names_count` | none: any certificate of the authorities | Lets in only the clients whose certificate is for one of these names, a host name or an IP address. |
+| `max_message_items` | 0: 16,384 | The most items of a message of a client, counting each structure and each field. |
+
+The defaults have names, from 1.6.0 on. Those of a central server: `KMIP_AGILITY_DEFAULT_EVERY_MS`,
+`KMIP_AGILITY_DEFAULT_PING_MS`, `KMIP_AGILITY_DEFAULT_HANDSHAKES`,
+`KMIP_AGILITY_DEFAULT_HANDSHAKES_PER_ADDRESS`, `KMIP_AGILITY_DEFAULT_HANDSHAKE_TIMEOUT_MS`,
+`KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS`, `KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS_PER_CLIENT`,
+`KMIP_AGILITY_DEFAULT_MAX_MESSAGE_SIZE`, `KMIP_AGILITY_CLIENTS_FILE`, `KMIP_AGILITY_STATE_FOLDER`
+and `KMIP_AGILITY_STATUS_FILE`. Those of a store: `KMIP_AGILITY_DEFAULT_RECONNECT_SHORTEST_MS`,
+`KMIP_AGILITY_DEFAULT_RECONNECT_LONGEST_MS` and `KMIP_AGILITY_SHORTEST_INTERVAL_MS`, the last one
+for both.
 
 A central server and a program of the same process that listens to it
 ([`central.c`](../../crates/kmipkit-agility-ffi/examples/central.c)):
@@ -1851,9 +1925,71 @@ if (status == KMIP_STATUS_REFUSED) {
 }
 ```
 
+The tasks (a rotation, the inventory, the certificates and the rest) have one call each, from 1.6.0
+on. It returns at once, and a function of the program is told how the task ended:
+
+<!-- c-example: crates/kmipkit-agility-ffi/examples/policy_async.c#rotated -->
+```c
+/* The end of the rotation, on the thread of the pool: the new key, or why there is none. */
+static void on_rotated(void *user, kmip_status status, kmip_agility_step *done,
+                       const kmip_agility_error *agility_error, const kmip_error *error)
+{
+    if (agility_error != NULL) {
+        fprintf(stderr, "%s\n", kmip_agility_error_message(agility_error));
+    }
+    if (done->problems != 0) {
+        fprintf(stderr, "the new key has problems: %s\n", done->json);
+    }
+    arrived(user, status, done->unique_identifier, error);
+}
+```
+
+<!-- c-example: crates/kmipkit-agility-ffi/examples/policy_async.c#rotate -->
+```c
+/* The key gets new material, and the new one its name: several
+ * requests, and none of them has this thread waiting. */
+kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+task.kind = KMIP_AGILITY_TASK_ROTATE;
+task.recipe = "payments-dek";
+task.name = name;
+/* It stays where it is until on_rotated is called. */
+kmip_agility_async rotation = {.completion = on_rotated, .user = answer};
+kmip_agility_error *problem = NULL;
+status = kmip_agility_run_async(pool, guard, &task, &rotation, &problem);
+if (problem != NULL) {
+    agility_failed(problem);
+}
+status = wait_for(answer, status, &newer, error);
+```
+
+| Function | What it does |
+|---|---|
+| `kmip_agility_run_async(pool, guard, &task, &async, &agility_error)` | Any task of a `kmip_agility_task`, by its `kind`: `KMIP_AGILITY_TASK_KEY`, `_ROTATE`, `_ROTATE_IF_DUE`, `_INVENTORY`, `_MIGRATE`, `_REENCRYPT`, `_SIGN_DUAL` and `_VERIFY_DUAL` |
+| `kmip_agility_inventory_async(pool, guard, &options, &async, &agility_error)` | `kmip_agility_inventory_with`; with a null `guard`, without policies |
+| `kmip_agility_certificates_async(pool, within_seconds, &options, &async, &agility_error)` | `kmip_agility_certificates_with` |
+| `kmip_agility_renew_certificate_async(pool, &renewal, &async, &agility_error)` | `kmip_agility_renew_certificate` |
+
+`async` is a `kmip_agility_async`, zeroed, with these three fields set. The program keeps it where
+it is until its `completion` is called, once: on the thread of the pool, or before the function
+returns if the task ended without an answer to wait for. If the function does not return
+`KMIP_STATUS_OK`, it is never called.
+
+| Field | |
+|---|---|
+| `completion` | Required. It gets the status, the last step, and the error of the library or of the request. They live only during the call: to keep the step, copy the structure and leave a `KMIP_AGILITY_STEP_INIT` in its place |
+| `user` | What both functions are called with |
+| `stopped` | Null, or a function that says whether the task has to stop. It is asked before each request |
+
+A task that is stopped sends nothing more. If it makes nothing it ends with `KMIP_STATUS_CANCELLED`, and
+`kmip_async_pool_cancel(pool, &async)` ends the request under way too. **Do not cancel the requests of a
+rotation, a migration or a renewal**: the answer that is lost may be the one that names the new key. Say
+so with `stopped`, and wait: with a new key made, the task ends well, with its identifier and with what
+was left to do in its `problems`.
+
 What it prints against the fake server of the tests:
 
 ```text
 made fake-1 as the recipe payments-dek says
 refused: KMIPKit: the request was refused before it was sent: policy "payments", rule "no-des": Cryptographic Algorithm DES is denied: broken algorithms are not used for new keys
+the name leads to another key: yes
 ```

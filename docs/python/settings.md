@@ -52,6 +52,7 @@ made, before anything is sent ([values](safety.md#values)).
 | `groups` | `None`: OpenSSL's | The key exchange groups to offer, in OpenSSL's syntax (`"X25519MLKEM768:x25519"`); `client.tls_details` says which one was agreed on ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)). |
 | `signature_algorithms` | `None`: OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
 | `crl_file` | `None`: nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
+| `crl_files` | none | A list of more such files, each read again for each connection: the lists of all of them count. From 1.6.0 on. |
 | `crl_pem` | `None`: nothing is checked | The same lists, in memory. With `crl_file` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on. |
 | `disable_tls_session_reuse` | `False` | Make a whole TLS handshake for every connection, instead of offering the server the TLS session of an earlier one ([what is kept](connecting.md#reusing-tls-sessions)). From 1.6.0 on. |
 
@@ -250,7 +251,7 @@ print(settings)
 
 <!-- python-output: guide#repr -->
 ```text
-Options(host='kms.example.com', port=None, ca_file=None, ca_files=(), ca_pem=None, certificate_file=None, key_file=None, certificate_pem=None, server_name=None, insecure_skip_verification=False, cipher_list=None, cipher_suites=None, groups=None, minimum_tls_version=0, maximum_tls_version=0, https=False, https_path=None, encoding=0, versions=(), timeout_ms=None, connect_timeout_ms=None, exchange_timeout_ms=None, max_message_size=0, max_depth=0, pool_wait_ms=None, username='backup-job', vendors=(), extension_names=0, enumeration_names=0, unreadable_attributes=0, tag_names=0, mask_names=0, json_numbers=0, json_date_times=0, structure_types=0, xml_namespace=0, text_reading=0, keep_unread_answer=None, identifier_check=0, negotiation=0, profile=None, retry=None, connect_retry=None, connection=0, trace=None, request_hook=None, header_fields=None, signature_algorithms=None, crl_file=None, crl_pem=None, version=None, max_message_items=0, disable_tls_session_reuse=False, require_subject_alt_name=False)
+Options(host='kms.example.com', port=None, ca_file=None, ca_files=(), ca_pem=None, certificate_file=None, key_file=None, certificate_pem=None, server_name=None, insecure_skip_verification=False, cipher_list=None, cipher_suites=None, groups=None, minimum_tls_version=0, maximum_tls_version=0, https=False, https_path=None, encoding=0, versions=(), timeout_ms=None, connect_timeout_ms=None, exchange_timeout_ms=None, max_message_size=0, max_depth=0, pool_wait_ms=None, username='backup-job', vendors=(), extension_names=0, enumeration_names=0, unreadable_attributes=0, tag_names=0, mask_names=0, json_numbers=0, json_date_times=0, structure_types=0, xml_namespace=0, text_reading=0, keep_unread_answer=None, identifier_check=0, negotiation=0, profile=None, retry=None, connect_retry=None, connection=0, trace=None, request_hook=None, header_fields=None, signature_algorithms=None, crl_file=None, crl_files=(), crl_pem=None, version=None, max_message_items=0, disable_tls_session_reuse=False, require_subject_alt_name=False)
 ```
 
 ## Retry
@@ -396,6 +397,8 @@ small = Call(header_fields=HeaderFields(maximum_response_size=65_536))
 got = client.get("payroll", call=small)
 ```
 
+`fields.or_(others)` gives these fields, and those of `others` for what these do not say. From 1.6.0 on.
+
 ## Naming
 
 The same choices as flags, as the C library's `kmip_naming` has them: for
@@ -415,6 +418,9 @@ dataclass; every flag is `False` by default, the standard's form.
 | `structure_types` | Structures are written with their type. |
 | `xml_namespace` | XML only: the root element is in KMIP's namespace. |
 | `strict_reading` | Only the forms the KMIP Profiles define are read. |
+
+`client.settings().naming(["Cosmian KMS"])` gives the one that writes and reads as a client does, from its settings, with the
+products whose names are understood. From 1.6.0 on.
 
 ## Environment variables
 

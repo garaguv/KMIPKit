@@ -93,6 +93,10 @@ export interface Event {
   readonly errorKind: Status | null;
   /** The server's Result Reason as KMIP names it (`Item Not Found`), or null (`CALL`). */
   readonly resultReason: string | null;
+  /** Of a call that was cancelled (`CALL`, with an `errorKind` of `CANCELLED`), whether it is certain
+   * that nothing of it was sent: false if the server may have done it. In every other event it is
+   * false, and says nothing. From 1.6.0 on. */
+  readonly nothingWasSent?: boolean;
 }
 
 /** A function told what a client does. Nothing waits for it, so it may use the client; what it
@@ -178,6 +182,8 @@ export interface Options extends Settings {
    * somebody else. The file is read again for each connection that is opened; the library never
    * downloads a list. With `insecureSkipVerification` nothing is checked. From 1.5.0 on. */
   crlFile?: string | null | undefined;
+  /** More files like it, each read again as it is: the lists of all of them count. From 1.6.0 on. */
+  crlFiles?: readonly string[] | null | undefined;
   /** The same as `crlFile`, in memory: one list or several, one after another. With both, the lists of
    * both count. They are those of the client, or of the pool, for as long as it lives: with new ones the
    * program makes another. From 1.5.0 on. */
@@ -185,7 +191,7 @@ export interface Options extends Settings {
   /** Make a whole TLS handshake for every connection. Not given: the connections of a client, or of a
    * pool, after the first offer the server a TLS session of the ones before, for five minutes at most,
    * and the handshake is shorter. A session is only for the same server and these same options, and with
-   * `crlFile` or `crlPem` none is offered. From 1.6.0 on. */
+   * a revocation list none is offered. From 1.6.0 on. */
   disableTlsSessionReuse?: boolean | undefined;
   /** `TlsVersion.TLS_1_2` or `TLS_1_3`. 0: TLS 1.2. */
   minimumTlsVersion?: TlsVersion | undefined;
@@ -306,6 +312,7 @@ const OPTIONS: ReadonlySet<string> = new Set([
   ...Object.keys(NUMBERS),
   ...SETTINGS,
   'caFiles',
+  'crlFiles',
   'versions',
   'version',
   'poolWaitMs',
@@ -432,10 +439,14 @@ function retryToC(given: Retry, keep: Arena, what: string): Pointer {
   );
   numbersToC(loose(c.get('also')), of.also, keep, 'Retry.also');
   if (c.get('attempts') === 0) {
-    const given = Object.entries(of).filter(
-      ([name, value]) => name !== 'attempts' && present(value),
+    const unused: Record<string, unknown> = { delayMs: 0, backoff: 2, maxDelayMs: 30_000 };
+    const says = Object.entries(of).some(
+      ([name, value]) =>
+        name !== 'attempts' &&
+        present(value) &&
+        (name === 'also' ? of.also!.length > 0 : value !== unused[name]),
     );
-    if (given.length > 0) {
+    if (says) {
       throw new RangeError(
         `${what} without attempts never retries: what else it says means nothing`,
       );
@@ -473,8 +484,9 @@ export function credentialOf(credential: unknown): Item {
  * `Client.connect` would, and keeps nothing. Nothing is sent and no name is looked up. A
  * `ConfigurationError` if one cannot be used, whose `values.setting` says which. Whether the server accepts
  * them only connecting says. A private key that OpenSSL reads from a device, with a provider of its own, is
- * asked for: its module is loaded, and may log in. From 1.5.0 on. */
-export async function checkTls(options: Options): Promise<void> {
+ * asked for: its module is loaded, and may log in. The host may be left out from 1.6.0 on. From
+ * 1.5.0 on. */
+export async function checkTls(options: Partial<Options>): Promise<void> {
   await keeping(async (keep) => {
     const { address, callbacks } = optionsToC(options, keep);
     try {
@@ -488,7 +500,7 @@ export async function checkTls(options: Options): Promise<void> {
 /** A `kmip_options`, which points into `keep`, and the functions the library calls for it: they
  * are released when what is made with them is freed. `life` is for `hookCallback`. */
 export function optionsToC(
-  options: Options,
+  options: Partial<Options>,
   keep: Arena,
   life?: { current?: Life },
 ): { address: Pointer; callbacks: Callback[] } {
@@ -532,6 +544,9 @@ export function optionsToC(
   }
   if (present(given.caFiles))
     textsToC(struct.get('ca_files'), given.caFiles, 'Options.caFiles', keep);
+  if (present(given.crlFiles)) {
+    textsToC(struct.get('crl_files'), given.crlFiles, 'Options.crlFiles', keep);
+  }
   if (given.vendors !== undefined) {
     const vendors = list(given.vendors, 'Options.vendors') as (Vendor | string)[];
     const structs = keep.structs(ffi.kmip_vendor, vendors.length);
@@ -600,6 +615,7 @@ export function traceCallback(trace: Trace): Callback {
         durationUs: Number(c.get('duration_us')),
         errorKind: errorKind === 0 ? null : known ? errorKind : Status.INTERNAL,
         resultReason: readText(c.get('result_reason')),
+        nothingWasSent: c.get('nothing_was_sent'),
       };
       asWhereMade(c.get('call_user'), () => tell(TRACE, trace, event));
     },

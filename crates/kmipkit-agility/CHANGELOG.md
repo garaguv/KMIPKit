@@ -6,9 +6,13 @@ are written here. The format is
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) by
 compatibility.
 
-A change to the crate adds a line under **Unreleased** in the same commit.
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
 
 ## [Unreleased]
+
+## [1.6.0] - 2026-12-30
 
 ### Added
 
@@ -27,12 +31,14 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `OldKey` and `ReencryptOptions::old_keys` (`old_key`): the old keys whose data is encrypted
   again, each with the *Cryptographic Parameters* of its data. The key and the parameters that the
   data says have to be those of one of them.
+- `--client-name` and `--max-message-items` in `kmipkit-agility-server`: the names, one of which the
+  certificate of a client has to be for, and the largest number of items a message of a client may
+  have ([its options](../../docs/agility/central-server.md#running-it)).
+- `Inventory::to_json` and `CertificateInventory::to_json`: what the C library gives its callers
+  ([its format](../../docs/agility.md#the-reports-as-json)).
 
 ### Changed
 
-- A `timeout`, a `message_timeout` or an `accept_timeout` of zero in the `ListenerConfig` of a
-  central server is the default, as every other setting of it at zero and as in the other
-  languages. The first two were refused, and with the third a thread was always busy.
 - Breaking: a key that the server says is not *Sensitive*, or is *Extractable*, where its recipe
   says `Sensitive: true` or `Extractable: false`, is not what the recipe says: a rotation
   refuses it and a migration makes another, since *Re-key* gives the new key what the old one
@@ -53,9 +59,45 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   more than 64 names is not renewed.
 - Breaking: what a rotation, a migration, a re-encryption, a renewal, a dual signature, an inventory or
   `Guard::key` refuses once it has asked the server something is an `Error::LaterRequest`, with the
-  error of before inside, also when a `KeyError` other than `Client` is made an `Error`.
-  `Error::nothing_was_sent` is false for it; it was true. `kind` answers as before, and a `match` on the
+  error of before inside. So is what a `KeyError` other than `Client` becomes when it is made an `Error`,
+  but for a `NotVerified` refused before any request, as its new field `nothing_was_sent` says: an
+  `Error::Refused` alone.
+  `Error::nothing_was_sent` is false for an `Error::LaterRequest`; it was true. `kind` answers as before, and a `match` on the
   variant looks at `cause()`.
+- Breaking: a central server closes a new connection of a client that has 256 open. The copies of a
+  program that share a certificate are one client: with more than some 200, raise
+  `max_connections_per_client`.
+- Breaking: a central server reads messages of 64 KiB at most, and of 16,384 items. Only the answer to a
+  check may be larger: as the `limits` of its `ListenerConfig` say, and 2 MiB without them
+  (`DEFAULT_MAX_MESSAGE_SIZE`), as in `kmipkit-agility-server` and in the other languages. It was 16
+  MiB. The largest that the library sends has 1 MiB.
+- Breaking: `Status::has_trouble`, and the command `status`, say that there is trouble if the server
+  has not written the status for 60 seconds: it does not run, or cannot write its state folder.
+- Breaking: `deprecate` and `restore` refuse a file older than the version published last, as the
+  journal of the server says.
+- Breaking: signing with two keys and re-encrypting apply two more rules to the key in use, as
+  verifying two signatures does: one that `require`s a field of the *Cryptographic Parameters*,
+  with its `object_types`, `names` and `when`, and one on the algorithm, the length or the curve
+  that the recipe does not say. In a guard that enforces, what neither the parameters nor the key
+  say, or a key that could not be made now, is refused
+  ([two signatures](../../docs/agility.md#two-signatures)).
+- Breaking: verifying two signatures looks at the *Cryptographic Parameters* of the private key too,
+  if the signature says none: those of the public key do not stand for them.
+- Breaking: a rule on *Attribute Reference* is applied also where a request of KMIP 3.0 names the
+  attribute with a text, as in what to wrap with a key.
+- Breaking: what a program writes where the mark of the policies goes, and is not a mark, is the
+  program's: the rules see it, and the object is not marked, which the guard reports
+  ([the mark](../../docs/agility.md#which-policies-each-object-was-made-under)).
+- Breaking: a key is found by its name only if it is known that no other key in use has it. If the server gives one and
+  does not say how many there are (*Located Items*), it is asked for the next ones, with one *Locate* more; if
+  it says that there are more and does not give them, or gives the same ones again, that is an error, and nothing is
+  rotated ([docs/agility.md](../../docs/agility.md#the-key-in-use-by-its-name)).
+- Breaking: a policy with a recipe whose `rotate_every` is over 106,751 days, some 292 years, is not
+  valid ([recipes](../../docs/agility/policy-format.md#recipes)). It is the longest that every language
+  can hold: with a longer one, Go read the policy and then could not give the recipe.
+- A `timeout`, a `message_timeout` or an `accept_timeout` of zero in the `ListenerConfig` of a
+  central server is the default, as every other setting of it at zero and as in the other
+  languages. The first two were refused, and with the third a thread was always busy.
 - The file of serials of a store and the journal of a central server have the highest serial of
   each key that signed a policy, and only those of the keys trusted now count: once a key is not
   trusted, its serials do not decide which versions of the others are taken, and they count again
@@ -64,16 +106,6 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   format](../../docs/agility/policy-format.md#signed-policies)).
 - The CSV of an inventory puts a `'` also before a formula that comes after blanks, after a `;`,
   a tab or the end of a line, or that begins with a sign in full width.
-- Breaking: a central server closes a new connection of a client that has 256 open. The copies of a
-  program that share a certificate are one client: with more than some 200, give a larger
-  `max_connections_per_client`.
-- Breaking: a central server reads messages of 64 KiB at most, and of 16,384 items. Only the answer to a
-  check may be larger: as the `limits` of its `ListenerConfig` say, and 2 MiB in
-  `kmipkit-agility-server`. The largest that the library sends has 1 MiB.
-- Breaking: `Status::has_trouble`, and the command `status`, say that there is trouble if the server
-  has not written the status for 60 seconds: it does not run, or cannot write its state folder.
-- Breaking: `deprecate` and `restore` refuse a file older than the version published last, as the
-  journal of the server says.
 - A central server closes a connection when the certificate of its client ends, as it refuses a new
   one.
 - A central server reads what a client without a line in `clients.yaml` sends only up to 4 KiB, and
@@ -89,6 +121,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - An inventory, or the list of the certificates, takes an hour at most, unless the program gives it
   another time limit. If the server has not ended its list by then, it is an error; if it has, the
   objects that were not read yet are listed with their error.
+- The policies of a KMIP server are read page after page, if it gives some at a time. If it does not give them
+  all, or nobody can tell, the policies are unavailable. Before, they were only when the server said that it
+  had more.
+- If the server says how many objects there are, an inventory no longer asks for a page after the
+  last one.
 
 ### Fixed
 
@@ -107,13 +144,14 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - The messages about a key, a policy or a certificate (errors, problems, findings, the changes of a
   store and the lines of the log) are one line each, whatever a server, a policy or a request
   has in them: what would break the line is written as an escape.
-- Of a version that a server pushes under a name it does not give, nothing is kept if it can never
-  be put in force.
+- A version that a server pushes, of a policy that is not in its list, is not kept by the store if
+  it can never be put in force.
 - With `WhenUnavailable::Refuse`, a version pushed whose serial cannot be written makes the guards refuse, as one
   that is read does: the policies are unavailable until it can.
-- The processes of one program may keep their serials in the same file: each keeps the
-  higher ones that the others wrote. They take turns with the file `<path>.lock`.
-- A file of a folder of policies that is changed for a pipe while it is read is not waited for.
+- The processes of one program may keep their serials in the same file: each takes nothing older
+  than what the others took, and keeps the higher ones that they wrote. They take turns with the file `<path>.lock`.
+- If a file in a folder of policies is replaced with a pipe while the folder is read, nothing
+  waits for it.
 - Reading a policy, writing a CBOM, and rotating, migrating or renewing take time in proportion to
   what is read: each type of a field is looked for once, and long lists are not compared one by one.
 - The answers to a batch are counted as they are made: a batch whose answers do not fit in the
@@ -132,14 +170,29 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   central server.
 - A version whose serial is below that of the version published last is never published, whatever its
   identifier is.
-- Of the reports of connections that ended, those of connections that never listened go first, and
-  the last one of each program goes the last.
+- A central server keeps the reports of 256 connections that ended. When there are more, it
+  forgets first those of connections that never listened for policies, and last the newest one of
+  each program.
 - A store told to refuse without its policies does so too when its connection to the central server
   opens and is lost before the server says anything.
 - A file written whole (the serials a store remembers, a policy, the status) is there after a power
   cut: its folder is written to the disk too.
 - A store of a central server that the program let go ends its connection when it has answered the
   request that the server sent.
+- A certificate renewed with an *Activation Date* to come among its attributes waits for it, as with
+  an offset: it was activated at once, or said not to be valid yet.
+- A new certificate that ends before it begins does not take the names of the old one.
+- The name that the new key or certificate has until it takes the final one (`-migrating`,
+  `-renewing`) is also taken away if the server had already given it the final one.
+- A migration of a pair that goes on looks at the new public key too before it changes anything, and
+  fails as unfinished if it is not what the recipe says or is linked to another key.
+- The inventory leaves out a rule whose `when` names a field, inside an attribute, that the key does
+  not have. Before, if anything else was not known, it said that it could not tell whether the key
+  was allowed.
+- A central server answers *Response Too Large* to a request with a negative *Maximum Response Size*. It was
+  taken as if the request gave none.
+- A central server refuses an operation that the version of the message does not have in the answer to that
+  operation alone. The whole batch was answered with one error, even if some of it had been done.
 
 ## [1.5.1] - 2026-12-28
 
@@ -368,7 +421,8 @@ is](https://github.com/garaguv/KMIPKit/blob/rust-agility-v1.0.0/docs/agility.md)
   `Guard::steps` gives them a request at a time, for a client of another
   language.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-agility-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-agility-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

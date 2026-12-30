@@ -17,7 +17,7 @@ use kmipkit::spec::{
     LinkType, MaskGenerator, Operation, PaddingMethod, RevocationReasonCode, Tag,
 };
 use kmipkit::ttlv::{Ttlv, Value};
-use kmipkit::{Client, Version};
+use kmipkit::{Client, Error, Version};
 use kmipkit_agility::{
     Guard, KeyError, KeySignature, Mode, Policy, SignWith, SignatureCheck, Source, Store,
     VerifyOptions,
@@ -197,7 +197,10 @@ fn the_same_key_or_signature_twice_never_counts() {
     ] {
         for options in [VerifyOptions::default(), all] {
             let checks = guard.verify_dual(&mut client, DATA, &pair, options);
-            assert!(matches!(checks, Err(KeyError::NotVerified { .. })));
+            let Err(error @ KeyError::NotVerified { .. }) = checks else {
+                panic!("{checks:?}")
+            };
+            assert!(Error::from(error).nothing_was_sent());
         }
     }
     assert_eq!(sent(&shared), []);
@@ -206,9 +209,14 @@ fn the_same_key_or_signature_twice_never_counts() {
     let public = twin.public_key.unwrap();
     let pair = [one, KeySignature::new(public, b"another".to_vec())];
     let checks = guard.verify_dual(&mut client, DATA, &pair, all);
-    assert!(
-        matches!(checks, Err(KeyError::NotVerified { message: why, .. }) if why.contains("one kind"))
-    );
+    let Err(error @ KeyError::NotVerified { checks: None, .. }) = checks else {
+        panic!("{checks:?}")
+    };
+    assert!(error.to_string().contains("one kind"), "{error}");
+    // The attributes of both were asked for.
+    let error = Error::from(error);
+    assert!(matches!(error, Error::LaterRequest(_)), "{error:?}");
+    assert!(!error.nothing_was_sent() && !sent(&shared).is_empty());
     assert!(!sent(&shared).contains(&Operation::SignatureVerify));
 }
 
@@ -1108,4 +1116,172 @@ fn the_parameters_given_are_those_sent() {
     let checks = guard.verify_dual(&mut client, DATA, &kept, options);
     assert_eq!(checks.unwrap(), [Valid, Valid]);
     assert!(sent_with(Operation::SignatureVerify) > before);
+}
+
+/// A rule that requires a field the algorithm uses is asked of the real key, its
+/// type and its names; and one that the algorithm has no use for is not.
+#[test]
+fn what_a_rule_requires_of_a_signature_has_to_be_said() {
+    let sha256 = || Some(hash(HashingAlgorithm::Sha256));
+    for (rule, own, parameters, expected) in [
+        ("object_types: [Private Key]", None, None, Refused),
+        ("object_types: [Private Key]", None, sha256(), Good),
+        ("names: [one]", None, None, Refused),
+        ("when: {Cryptographic Algorithm: RSA}", None, None, Refused),
+        ("when: {Cryptographic Algorithm: RSA}", sha256(), None, Good),
+        // The server may take it from the key's own, or not.
+        (
+            "when: {Cryptographic Algorithm: RSA}",
+            sha256(),
+            Some(padded(PaddingMethod::Pkcs1V1_5)),
+            NotSaid,
+        ),
+        // Of another field of the request, which the check does not have.
+        ("field: Data", None, None, Good),
+    ] {
+        let (mut client, shared, guard, mut signatures) = signed(Version::V2_1);
+        if let Some(own) = own {
+            let private = guard.key(&mut client, "one").unwrap();
+            for id in [&private, &signatures[0].public_key] {
+                let own = Attribute::CryptographicParameters(own.clone());
+                set(&mut client, id, own);
+            }
+        }
+        let field = match rule.contains("field:") {
+            true => "",
+            false => "\n    field: Hashing Algorithm",
+        };
+        let rule = format!(
+            "rules:\n  - rule: use\n    operations: [Sign, Signature Verify]\n    {rule}{field}\n    require: true\n"
+        );
+        guard.set_policy(policy(&rule));
+        signatures[0].cryptographic_parameters = parameters.clone();
+        let options = VerifyOptions::default();
+        let found = checks(&guard, &mut client, &signatures, options);
+        // Ed25519 has no hash apart.
+        assert_eq!([is(&found[0]), is(&found[1])], [expected, Good], "{rule}");
+        let mut keys = both();
+        keys[0].cryptographic_parameters = parameters;
+        shared.0.lock().unwrap().received.clear();
+        let signed = guard.sign_dual(&mut client, &keys, DATA);
+        if expected == Good {
+            signed.unwrap();
+            continue;
+        }
+        assert!(is_refused(&signed, "\"use\""), "{signed:?}");
+        assert!(!sent(&shared).contains(&Operation::Sign));
+    }
+}
+
+/// The fields of KMIP 3.0 that an algorithm uses, and RSA does not.
+#[test]
+fn what_a_rule_requires_of_a_signature_may_be_of_kmip_3_0() {
+    let (mut client, _, guard, mut signatures) = signed(Version::V3_0);
+    guard.set_policy(policy(
+        "rules:\n  - rule: use\n    operations: [Sign]\n    object_types: [Private Key]\n    field: Context String\n    require: true\n",
+    ));
+    let options = VerifyOptions::default();
+    let found = checks(&guard, &mut client, &signatures, options);
+    assert_eq!([is(&found[0]), is(&found[1])], [Good, Refused]);
+    let signed = guard.sign_dual(&mut client, &both(), DATA);
+    assert!(is_refused(&signed, "\"use\""), "{signed:?}");
+    let said = CryptographicParameters::new().context_string(b"payments".to_vec());
+    signatures[1].cryptographic_parameters = Some(said);
+    let found = checks(&guard, &mut client, &signatures, options);
+    assert_eq!([is(&found[0]), is(&found[1])], [Good, Good]);
+}
+
+/// The recipe does not say the length, and a rule does: a key the rules would not
+/// let be made now signs nothing that would count.
+#[test]
+fn a_key_the_rules_refuse_now_does_not_sign() {
+    let (mut client, shared, guard, signatures) = signed(Version::V2_1);
+    let text = "format: 1
+name: dual
+recipes:
+  rsa:
+    object_type: Key Pair
+    attributes: {Cryptographic Algorithm: RSA}
+  ed:
+    object_type: Key Pair
+    attributes: {Cryptographic Algorithm: Ed25519}
+rules:
+  - rule: use
+    operations: [Create Key Pair, Register]
+    when: {Cryptographic Algorithm: RSA}
+    field: Cryptographic Length
+    allow: {at_least: 4096}
+";
+    guard.set_policy(Policy::from_yaml(text).unwrap());
+    let options = VerifyOptions::default();
+    let found = checks(&guard, &mut client, &signatures, options);
+    assert_eq!([is(&found[0]), is(&found[1])], [Refused, Good]);
+    let signed = guard.sign_dual(&mut client, &both(), DATA);
+    assert!(is_refused(&signed, "\"use\""), "{signed:?}");
+    assert!(!sent(&shared).contains(&Operation::Sign));
+    // It is not known: nor then.
+    shared.0.lock().unwrap().hides = vec![Tag::CryptographicLength];
+    let signed = guard.sign_dual(&mut client, &both(), DATA);
+    assert!(is_refused(&signed, "\"use\""), "{signed:?}");
+    shared.0.lock().unwrap().hides.clear();
+    guard.set_policy(Policy::from_yaml(&text.replace("4096", "3072")).unwrap());
+    guard.sign_dual(&mut client, &both(), DATA).unwrap();
+}
+
+/// The parameters of the private key are those it signed with, if the signature
+/// says none: those of the public key do not hide them.
+#[test]
+fn the_parameters_of_both_keys_are_looked_at() {
+    use HashingAlgorithm::{Sha1, Sha256};
+    for (of_public, of_private, garbled, expected) in [
+        (Some(Sha256), Some(Sha1), false, Refused),
+        (Some(Sha1), Some(Sha256), false, Refused),
+        (None, Some(Sha1), false, Refused),
+        (Some(Sha256), Some(Sha256), false, Good),
+        (Some(Sha256), None, false, Good),
+        (Some(Sha256), Some(Sha256), true, NotSaid),
+    ] {
+        let (mut client, shared, guard, signatures) = signed(Version::V2_1);
+        let private = guard.key(&mut client, "one").unwrap();
+        for (id, says) in [
+            (&signatures[0].public_key, of_public),
+            (&private, of_private),
+        ] {
+            if let Some(says) = says {
+                set(
+                    &mut client,
+                    id,
+                    Attribute::CryptographicParameters(hash(says)),
+                );
+            }
+        }
+        // Those of the private key come in a way that cannot be read.
+        let garble = move |_, _, payload: &mut Vec<Ttlv>| {
+            let is_private = |item: &Ttlv| {
+                let private = Value::Enumeration(kmipkit::spec::ObjectType::PrivateKey.value());
+                item.tag == Tag::ObjectType && item.value == private
+            };
+            for field in payload {
+                if let Value::Structure(items) = &mut field.value
+                    && garbled
+                    && items.iter().any(is_private)
+                {
+                    for item in items {
+                        if item.tag == Tag::CryptographicParameters {
+                            let wrong = Ttlv::new(Tag::HashingAlgorithm, Value::Boolean(true));
+                            item.value = Value::Structure(vec![wrong]);
+                        }
+                    }
+                }
+            }
+        };
+        let mut client = over(&guard, Answers(shared, garble), Version::V2_1);
+        client.set_unreadable_attributes(UnreadableAttributes::Keep);
+        let rule = "operations: [Sign]\n    when: {Cryptographic Algorithm: RSA}\n    field: Hashing Algorithm\n    deny: SHA-1";
+        guard.set_policy(later(rule));
+        let options = VerifyOptions::default();
+        let found = checks(&guard, &mut client, &signatures, options);
+        let case = (of_public, of_private, garbled);
+        assert_eq!(is(&found[0]), expected, "{case:?}: {:?}", found[0]);
+    }
 }

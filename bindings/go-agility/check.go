@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"runtime/cgo"
+	"strings"
 	"time"
 	"unsafe"
 
@@ -71,6 +72,9 @@ type KMSReport struct {
 	Measured *MeasuredOn `json:"measured"`
 	// Recipes are those of the policy, in its order.
 	Recipes []RecipeCheck `json:"recipes"`
+	// JSON is the library's JSON of it, as it was read: the document that every
+	// language gives. "" in one that a program made. From 1.6.0 on.
+	JSON string `json:"-"`
 }
 
 // UnmarshalJSON reads what the library says.
@@ -88,6 +92,7 @@ func (r *KMSReport) UnmarshalJSON(data []byte) error {
 		return fmt.Errorf("%q is not a version of KMIP", read.KMIP)
 	}
 	r.Version = kmipkit.Version(major)<<8 | kmipkit.Version(minor)
+	r.JSON = string(data)
 	return nil
 }
 
@@ -113,7 +118,21 @@ func (k *KMSCheck) UnmarshalJSON(data []byte) error {
 		k.Failure = *read.Error
 		return nil
 	}
-	return json.Unmarshal(data, &k.Report)
+	if err := json.Unmarshal(data, &k.Report); err != nil {
+		return err
+	}
+	// What it is without the name of the connection, as the report of Policy.Check.
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return err
+	}
+	delete(fields, "name")
+	var report strings.Builder
+	encoder := json.NewEncoder(&report)
+	encoder.SetEscapeHTML(false) // as the library writes it
+	err := encoder.Encode(fields)
+	k.Report.JSON = strings.TrimSuffix(report.String(), "\n")
+	return err
 }
 
 // CheckState is how a program answered to a check.
@@ -176,6 +195,16 @@ type CheckAnswer struct {
 	// be asked or cannot make the key of a recipe. A recipe not known, or a
 	// program without connections to check, is not trouble.
 	HasTrouble bool `json:"trouble"`
+	// JSON is the library's JSON of it, as it was read: the document that every
+	// language gives. "" in one that a program made. From 1.6.0 on.
+	JSON string `json:"-"`
+}
+
+// UnmarshalJSON reads what the library says.
+func (a *CheckAnswer) UnmarshalJSON(data []byte) error {
+	type plain CheckAnswer // without this method
+	a.JSON = string(data)
+	return json.Unmarshal(data, (*plain)(a))
 }
 
 // checked is the T in the JSON that f gives.
@@ -275,6 +304,9 @@ func (p *Policy) CheckAnswer(answer *kmipkit.Item, version kmipkit.Version) (*KM
 // is and what it can do. The same name again replaces it. Only a store of
 // SourceCentral is ever asked.
 func (s *Store) CheckWith(name string, connection Connection) error {
+	if connection.needsAClient() {
+		return s.CheckWithFunc(name, connection.itself)
+	}
 	var texts cstrings
 	defer texts.free()
 	return connection.withC(&texts, func(c *C.kmip_agility_connection) error {

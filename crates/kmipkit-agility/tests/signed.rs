@@ -836,3 +836,78 @@ fn a_policy_of_a_key_taken_away_is_not_dropped() {
     std::fs::remove_file(policies.join("payments.yaml")).unwrap();
     guard(&new_trusted).unwrap();
 }
+
+/// What another process of the program took counts for one that runs too: it is
+/// looked at before each new version is put in force.
+#[test]
+fn a_store_that_runs_takes_nothing_older_than_what_another_took() {
+    let (signing, trusted) = keys();
+    let folder = folder("serials-running");
+    let serials = folder.join("serials.json");
+    let store = |own: &str| {
+        let own = folder.join(own);
+        std::fs::create_dir_all(&own).unwrap();
+        write(&own, "payments", &version(&signing, 1, "[DES]"));
+        let store = Store::builder(Source::folder(&own))
+            .signed_by(trusted.clone())
+            .remember_serials(&serials)
+            .build();
+        (store, own)
+    };
+    let ((one, its), (other, others)) = (store("one"), store("other"));
+    let guards = [&one, &other].map(|store| store.guard(Mode::Enforce).unwrap());
+    write(&others, "payments", &version(&signing, 5, "[DES]"));
+    assert_eq!(other.refresh()[0].kind, ChangeKind::Applied);
+    let before = std::fs::read_to_string(&serials).unwrap();
+    // An older one, and another of the same serial.
+    for text in [version(&signing, 3, "[DES]"), version(&signing, 5, "[RC4]")] {
+        write(&its, "payments", &text);
+        let changes = one.refresh();
+        assert_eq!(changes[0].kind, ChangeKind::Invalid, "{changes:?}");
+        let why = &changes[0].message;
+        assert!(
+            why.contains("older than the version with serial 5"),
+            "{why}"
+        );
+        assert_eq!(guards[0].policies()[0].serial(), 1);
+        assert_eq!(std::fs::read_to_string(&serials).unwrap(), before);
+    }
+    write(&its, "payments", &version(&signing, 5, "[DES]"));
+    assert_eq!(one.refresh()[0].kind, ChangeKind::Applied);
+    write(&its, "payments", &version(&signing, 6, "[DES]"));
+    assert_eq!(one.refresh()[0].kind, ChangeKind::Applied);
+    assert_eq!(guards[0].policies()[0].serial(), 6);
+    let kept = std::fs::read_to_string(&serials).unwrap();
+    assert!(kept.contains("\"serial\": 6"), "{kept}");
+}
+
+/// The file the processes take turns with is neither emptied nor followed.
+#[cfg(unix)]
+#[test]
+fn the_file_of_turns_is_not_followed() {
+    let (signing, trusted) = keys();
+    let folder = folder("serials-turns");
+    let (serials, turns) = (
+        folder.join("serials.json"),
+        folder.join("serials.json.lock"),
+    );
+    let another = folder.join("another");
+    std::fs::write(&another, "kept").unwrap();
+    std::os::unix::fs::symlink(&another, &turns).unwrap();
+    write(&folder, "payments", &version(&signing, 1, "[DES]"));
+    let guard = || {
+        let builder = Store::builder(Source::folder(&folder)).remember_serials(&serials);
+        builder
+            .signed_by(trusted.clone())
+            .build()
+            .guard(Mode::Enforce)
+    };
+    let why = guard().unwrap_err();
+    assert!(matches!(why, StoreError::Unavailable(_)), "{why:?}");
+    assert_eq!(std::fs::read_to_string(&another).unwrap(), "kept");
+    assert!(!serials.exists());
+    std::fs::remove_file(&turns).unwrap();
+    std::fs::write(&turns, "kept").unwrap();
+    guard().unwrap();
+    assert_eq!(std::fs::read_to_string(&turns).unwrap(), "kept");
+}

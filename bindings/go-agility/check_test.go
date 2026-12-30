@@ -5,9 +5,11 @@ package agility_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -26,6 +28,23 @@ recipes:
     object_type: Key Pair
     attributes: {Cryptographic Algorithm: ML-DSA-65}
 `
+
+func TestEachReportHasItsJSON(t *testing.T) {
+	const report = `{"kmip":"2.1","measured":null,"recipes":[],"server":"a <b> & c"}`
+	text := `{"cn":"a","connection":1,"trouble":false,"outcome":{"state":"checked","connections":[` +
+		strings.Replace(report, `,"recipes"`, `,"name":"main","recipes"`, 1) + `]}}`
+	var answer agility.CheckAnswer
+	check(t, json.Unmarshal([]byte(text), &answer))
+	if answer.JSON != text || answer.CN != "a" || answer.Outcome.Connections[0].Report.JSON != report {
+		t.Errorf("%+v %+v", answer, answer.Outcome.Connections[0].Report)
+	}
+	text = `{"number":1,"identity":"CN=a","address":null,"connected":true,"listening":false,"policies":null,"deliveries":[]}`
+	var client agility.ClientReport
+	check(t, json.Unmarshal([]byte(text), &client))
+	if client.JSON != text || client.Number != 1 || !client.Connected {
+		t.Errorf("%+v", client)
+	}
+}
 
 // The fake server does not say what it is: AES is not known, and KMIP 2.1
 // does not have ML-DSA-65.

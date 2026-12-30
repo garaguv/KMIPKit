@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Threading;
 
 namespace KmipKit;
 
@@ -96,7 +97,8 @@ public sealed class Pool : IDisposable
     /// <summary>Maximum number of connections this pool may open.</summary>
     public int Size => _lock.Use(h => checked((int)Native.kmip_pool_size(h)));
 
-    /// <summary>Number of currently open idle connections.</summary>
+    /// <summary>How many connections nobody is using. One that was closed, after a failure, a cancelled
+    /// request or each request, counts too: its next request opens it again.</summary>
     public int Idle => _lock.Use(h => checked((int)Native.kmip_pool_idle(h)));
 
     /// <summary>Number of connections lent and not given back yet. From 1.2.0 on.</summary>
@@ -206,10 +208,25 @@ public sealed class Pool : IDisposable
     }
 
     /// <summary>
+    /// <see cref="Dispose"/> without waiting for the calls under way, which end as they would: what the pool has is freed
+    /// then, on the thread pool. Every other call, of the clients it lent too, throws
+    /// <see cref="ObjectDisposedException"/> from now on, and a <see cref="Get"/> that waits for a connection a
+    /// <see cref="KmipException"/> with <see cref="ErrorKind.Configuration"/>. <see cref="Dispose"/> after it waits. Not
+    /// from a callback of a call on this thread, as <see cref="Dispose"/>. From 1.6.0 on.
+    /// </summary>
+    public void CloseNow()
+    {
+        RefuseInACall("close the pool");
+        _lock.Stop(Native.kmip_pool_close);
+        _lent.All().ForEach(client => client.Stop());
+        ThreadPool.UnsafeQueueUserWorkItem(static pool => pool.Dispose(), this, preferLocal: false);
+    }
+
+    /// <summary>
     /// Closes the clients it lent, waiting for a call one of them is making, then the pool. A <see cref="Get"/> that
     /// waits in another thread throws <see cref="ObjectDisposedException"/>.
     /// Throws <see cref="InvalidOperationException"/> from a callback of a call on this thread
-    /// with the pool or one of those clients.
+    /// with the pool or one of those clients. <see cref="CloseNow"/> does not wait.
     /// </summary>
     public void Dispose()
     {

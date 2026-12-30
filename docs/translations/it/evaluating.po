@@ -74,8 +74,8 @@ msgid "**What it is.** A KMIP client for KMIP 2.0, 2.1 and 3.0: every operation,
 msgstr "**Cos'è.** Un client KMIP per KMIP 2.0, 2.1 e 3.0: ogni operazione, TTLV, JSON e XML, su TLS e HTTPS, da Rust, C, Java, C#, C++, Python, Go e Node.js. Non un server, non KMIP 1.x, non una libreria crittografica ([ambito](1))."
 
 #: docs/evaluating/README.md
-msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.5.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](2) ([stability](3))."
-msgstr "**Maturità.** Completa rispetto alla specifica e ai suoi 609 casi di test di OASIS; giovane in tutto il resto. Versione 1.5.1 (la prima release stabile è stata la 1.0.0); storia dal 2026-12-07, tre server reali provati ([interoperabilità](1)). L'interfaccia è definita: dalla 1.0.0, solo una release MAJOR rompe un programma, anche se [una MINOR può essere più rigorosa](2) ([stabilità](3))."
+msgid "**Maturity.** The 66 operations of KMIP 2.0, 2.1 and 3.0 are tested in the eight languages, with every field, against a server of the tests ([how](1)), and the 609 OASIS test cases are read and written in Rust. Real servers do not have them all, and were tried with fewer. Young in every other way. Version 1.6.0 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](2)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](3) ([stability](4))."
+msgstr "**Maturità.** Le 66 operazioni di KMIP 2.0, 2.1 e 3.0 sono testate negli otto linguaggi, con ogni campo, contro un server dei test ([come](1)), e i 609 casi di test di OASIS si leggono e si scrivono in Rust. I server reali non le hanno tutte, e si sono provati con meno operazioni. Giovane in tutto il resto. Versione 1.6.0 (la prima release stabile è stata la 1.0.0); storia dal 2026-12-07, tre server reali provati ([interoperabilità](2)). L'interfaccia è definita: dalla 1.0.0, solo una release MAJOR rompe un programma, anche se [una MINOR può essere più rigorosa](3) ([stabilità](4))."
 
 #: docs/evaluating/README.md
 msgid "**Cost to learn.** One call shape for every operation, a guide per language that starts from a program that runs, a program per task ([adoption](1))."
@@ -194,8 +194,8 @@ msgid "**Support.** The issue tracker, best effort. No contract, no response tim
 msgstr "**Supporto.** Le issue del repository, senza garanzie. Nessun contratto, nessun tempo di risposta ([supporto](1))."
 
 #: docs/evaluating/README.md
-msgid "**Releases.** Seventeen packages, and eight of crypto-agility, each with its own version, changelog and tag, built and published by CI. Ten releases of five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.5.0, besides fixes; five of the profile probe, and a fix; six of C# and C++ and of the crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and five of the crypto-agility of Rust, C and Go, which has no 1.4.0; five of the command line, and four of the integrations with frameworks, besides fixes, from 1.1.0 on; three of the plugins of the editors, 1.1.0, 1.2.0 and 1.5.0, and a fix; four, from 1.3.0 to 1.5.1, of Node.js and its crypto-agility and of the PKCS#11 module; two, 1.3.0 and 1.5.0, and a fix of the Terraform provider and the image for Kubernetes. The last is 1.5.1, a fix of all but the plugins of the editors ([releases](1))."
-msgstr "**Release.** Diciassette pacchetti, e otto dell'agilità crittografica, ognuno con la propria versione, il proprio changelog e il proprio tag, compilati e pubblicati dalla CI. Dieci release di cinque di essi (Rust, C, Java, Python e Go), dalla 0.1.0 alla 1.5.0, oltre alle correzioni; cinque della sonda dei profili, e una correzione; sei di C# e C++ e dell'agilità crittografica di Java, C#, C++ e Python, dalla 1.0.0, e cinque dell'agilità crittografica di Rust, C e Go, che non ha una 1.4.0; cinque della riga di comando, e quattro delle integrazioni con i framework, oltre alle correzioni, dalla 1.1.0; tre dei plugin degli editor, 1.1.0, 1.2.0 e 1.5.0, e una correzione; quattro, dalla 1.3.0 alla 1.5.1, di Node.js e della sua agilità crittografica e del modulo PKCS#11; due, 1.3.0 e 1.5.0, e una correzione del provider di Terraform e dell'immagine per Kubernetes. L'ultima è la 1.5.1, una correzione di tutto tranne i plugin degli editor ([release](1))."
+msgid "**Releases.** Seventeen packages, and eight of crypto-agility, each with its own version, changelog and tag, built and published by CI. Eleven releases of five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.6.0, besides fixes; six of the profile probe, and two fixes; seven of C# and C++ and of the crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and six of the crypto-agility of Rust, C and Go, which has no 1.4.0; six of the command line, and five of the integrations with frameworks, besides fixes, from 1.1.0 on; four of the plugins of the editors, 1.1.0, 1.2.0, 1.5.0 and 1.6.0, and a fix; four, from 1.3.0 to 1.6.0, of Node.js and its crypto-agility and of the PKCS#11 module, and a fix; three, 1.3.0, 1.5.0 and 1.6.0, and two fixes, of the Terraform provider and the image for Kubernetes. 1.5.1 was a fix of all but the plugins of the editors, and the last, 1.6.0, is of every package ([releases](1))."
+msgstr "**Release.** Diciassette pacchetti, e otto dell'agilità crittografica, ognuno con la propria versione, il proprio changelog e il proprio tag, compilati e pubblicati dalla CI. Undici release di cinque di essi (Rust, C, Java, Python e Go), dalla 0.1.0 alla 1.6.0, oltre alle correzioni; sei della sonda dei profili, e due correzioni; sette di C# e C++ e dell'agilità crittografica di Java, C#, C++ e Python, dalla 1.0.0, e sei dell'agilità crittografica di Rust, C e Go, che non ha una 1.4.0; sei della riga di comando, e cinque delle integrazioni con i framework, oltre alle correzioni, dalla 1.1.0; quattro dei plugin degli editor, 1.1.0, 1.2.0, 1.5.0 e 1.6.0, e una correzione; quattro, dalla 1.3.0 alla 1.6.0, di Node.js e della sua agilità crittografica e del modulo PKCS#11, e una correzione; tre, 1.3.0, 1.5.0 e 1.6.0, e due correzioni, del provider di Terraform e dell'immagine per Kubernetes. La 1.5.1 è stata una correzione di tutto tranne i plugin degli editor, e l'ultima, la 1.6.0, è di ogni pacchetto ([release](1))."
 
 #: docs/evaluating/README.md
 msgid "**Telemetry.** None. It connects only to the server it is given, and reads and writes only the files it is given ([privacy](1))."
@@ -222,8 +222,8 @@ msgid "A release, a tag"
 msgstr "Una release, un tag"
 
 #: docs/evaluating/README.md
-msgid "1.5.1, of all but the plugins of the editors. Before it, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](1)"
-msgstr "1.5.1, di tutto tranne i plugin degli editor. Prima, la 1.5.0 di ogni pacchetto, e 1.4.0, 1.3.0, 1.2.0 e 1.1.0 della maggior parte di essi; prima di quelle, la 1.0.0 di ognuno dei primi quindici, e 0.1.0, 0.2.0, 0.3.0 e 0.4.0 di cinque (Rust, C, Java, Python e Go), e 0.1.0 e 0.2.0 della sonda dei profili; C#, C++ e l'agilità crittografica cominciano dalla 1.0.0; la riga di comando, le integrazioni con i framework e i plugin degli editor dalla 1.1.0; Node.js, il provider di Terraform, l'immagine per Kubernetes e il modulo PKCS#11 dalla 1.3.0. Una storia breve: tutta del dicembre 2026. [Governance](1)"
+msgid "1.6.0 of every package. Before it, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](1)"
+msgstr "1.6.0 di ogni pacchetto. Prima, la 1.5.1, di tutto tranne i plugin degli editor, la 1.5.0 di ogni pacchetto, e 1.4.0, 1.3.0, 1.2.0 e 1.1.0 della maggior parte di essi; prima di quelle, la 1.0.0 di ognuno dei primi quindici, e 0.1.0, 0.2.0, 0.3.0 e 0.4.0 di cinque (Rust, C, Java, Python e Go), e 0.1.0 e 0.2.0 della sonda dei profili; C#, C++ e l'agilità crittografica cominciano dalla 1.0.0; la riga di comando, le integrazioni con i framework e i plugin degli editor dalla 1.1.0; Node.js, il provider di Terraform, l'immagine per Kubernetes e il modulo PKCS#11 dalla 1.3.0. Una storia breve: tutta del dicembre 2026. [Governance](1)"
 
 #: docs/evaluating/README.md
 msgid "Packages on crates.io, Maven Central, PyPI, NuGet, npm; a Go module tag"
@@ -318,8 +318,8 @@ msgid "More than two real servers tested"
 msgstr "Più di due server reali provati"
 
 #: docs/evaluating/README.md
-msgid "Three: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only. [Interop](1)"
-msgstr "Tre: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 e il server KMIP PQCToday 0.17.0, un server di laboratorio solo KMIP 3.0. [Interoperabilità](1)"
+msgid "Three: Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only. [Interop](1)"
+msgstr "Tre: Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 e il server KMIP PQCToday 0.17.0, un server di laboratorio solo KMIP 3.0. [Interoperabilità](1)"
 
 #: docs/evaluating/README.md
 msgid "Tests against XML, or against KMIP 3.0 over JSON or HTTPS, on a real server"
@@ -542,8 +542,8 @@ msgid "When not to use it"
 msgstr "Quando non usarla"
 
 #: docs/evaluating/adoption.md
-msgid "**You need something mature and supported today.** 1.0.0 was the first stable release, 1.5.1 is the latest. Its history is short, all of December 2026 (C# and C++ start at 1.0.0), and it has one maintainer ([governance](1), [releases](2)). If your policy needs a supplier, a contract or a stable branch, this is not it yet."
-msgstr "**Hai bisogno oggi di qualcosa di maturo e supportato.** La 1.0.0 è stata la prima release stabile, la 1.5.1 è l'ultima. La sua storia è breve, tutta del dicembre 2026 (C# e C++ cominciano dalla 1.0.0), e ha un solo manutentore ([governance](1), [release](2)). Se la tua policy richiede un fornitore, un contratto o un branch stabile, non è ancora ciò che cerchi."
+msgid "**You need something mature and supported today.** 1.0.0 was the first stable release, 1.6.0 is the latest. Its history is short, all of December 2026 (C# and C++ start at 1.0.0), and it has one maintainer ([governance](1), [releases](2)). If your policy needs a supplier, a contract or a stable branch, this is not it yet."
+msgstr "**Hai bisogno oggi di qualcosa di maturo e supportato.** La 1.0.0 è stata la prima release stabile, la 1.6.0 è l'ultima. La sua storia è breve, tutta del dicembre 2026 (C# e C++ cominciano dalla 1.0.0), e ha un solo manutentore ([governance](1), [release](2)). Se la tua policy richiede un fornitore, un contratto o un branch stabile, non è ancora ciò che cerchi."
 
 #: docs/evaluating/adoption.md
 msgid "**Your server speaks only KMIP 1.x.**"
@@ -1114,8 +1114,8 @@ msgid "Is there a release?"
 msgstr "C'è una release?"
 
 #: docs/evaluating/governance.md
-msgid "Yes, 1.5.1, of all but the plugins of the editors, each package with its own version, changelog and tag, released by CI. Before it, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI, NuGet and npm, the Go modules by their tags, the image for Kubernetes on `ghcr.io`, the rest on their GitHub releases."
-msgstr "Sì, la 1.5.1, di tutto tranne i plugin degli editor, ogni pacchetto con la propria versione, il proprio changelog e il proprio tag, pubblicata dalla CI. Prima, la 1.5.0 di ogni pacchetto, e 1.4.0, 1.3.0, 1.2.0 e 1.1.0 della maggior parte di essi; prima di quelle, la 1.0.0 dei primi quindici; prima ancora, quattro di Rust, C, Java, Python e Go (dalla 0.1.0 alla 0.4.0) e due della sonda dei profili (0.1.0 e 0.2.0); C#, C++ e l'agilità crittografica cominciano dalla 1.0.0; la riga di comando, le integrazioni con i framework e i plugin degli editor dalla 1.1.0; Node.js, il provider di Terraform, l'immagine per Kubernetes e il modulo PKCS#11 dalla 1.3.0. Sono pubblicati su crates.io, Maven Central, PyPI, NuGet e npm, i moduli Go con i loro tag, l'immagine per Kubernetes su `ghcr.io`, il resto nelle loro release di GitHub."
+msgid "Yes, 1.6.0 of every package, each with its own version, changelog and tag, released by CI. Before it, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI, NuGet and npm, the Go modules by their tags, the image for Kubernetes on `ghcr.io`, the rest on their GitHub releases."
+msgstr "Sì, la 1.6.0 di ogni pacchetto, ognuno con la propria versione, il proprio changelog e il proprio tag, pubblicata dalla CI. Prima, la 1.5.1, di tutto tranne i plugin degli editor, la 1.5.0 di ogni pacchetto, e 1.4.0, 1.3.0, 1.2.0 e 1.1.0 della maggior parte di essi; prima di quelle, la 1.0.0 dei primi quindici; prima ancora, quattro di Rust, C, Java, Python e Go (dalla 0.1.0 alla 0.4.0) e due della sonda dei profili (0.1.0 e 0.2.0); C#, C++ e l'agilità crittografica cominciano dalla 1.0.0; la riga di comando, le integrazioni con i framework e i plugin degli editor dalla 1.1.0; Node.js, il provider di Terraform, l'immagine per Kubernetes e il modulo PKCS#11 dalla 1.3.0. Sono pubblicati su crates.io, Maven Central, PyPI, NuGet e npm, i moduli Go con i loro tag, l'immagine per Kubernetes su `ghcr.io`, il resto nelle loro release di GitHub."
 
 #: docs/evaluating/governance.md
 msgid "What compatibility is promised?"
@@ -1258,8 +1258,8 @@ msgid "Tags and releases"
 msgstr "Tag e release"
 
 #: docs/evaluating/governance.md
-msgid "1.5.1, of all but the plugins of the editors; before it, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; 1.0.0 of the first fifteen; 0.1.0 to 0.4.0 of Rust, C, Java, Python and Go, and 0.1.0 and 0.2.0 of the profile probe. Releases are built by the workflow [`release.yml`](1), from a commit whose checks all passed, on `main` or on a `release/` or `hotfix/` branch; the first release of each package was started by hand, the later ones start by themselves. The release tags are protected: never moved or deleted."
-msgstr "1.5.1, di tutto tranne i plugin degli editor; prima, la 1.5.0 di ogni pacchetto, e 1.4.0, 1.3.0, 1.2.0 e 1.1.0 della maggior parte di essi; 1.0.0 dei primi quindici; dalla 0.1.0 alla 0.4.0 di Rust, C, Java, Python e Go, e 0.1.0 e 0.2.0 della sonda dei profili. Le release le compila il workflow [`release.yml`](1), da un commit che ha superato tutti i controlli, su `main` o su un branch `release/` o `hotfix/`; la prima release di ogni pacchetto si è avviata a mano, le successive si avviano da sé. I tag delle release sono protetti: non si spostano né si eliminano mai."
+msgid "1.6.0 of every package; before it, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; 1.0.0 of the first fifteen; 0.1.0 to 0.4.0 of Rust, C, Java, Python and Go, and 0.1.0 and 0.2.0 of the profile probe. Releases are built by the workflow [`release.yml`](1), from a commit whose checks all passed, on `main` or on a `release/` or `hotfix/` branch; the first release of each package was started by hand, the later ones start by themselves. The release tags are protected: never moved or deleted."
+msgstr "1.6.0 di ogni pacchetto; prima, la 1.5.1, di tutto tranne i plugin degli editor, la 1.5.0 di ogni pacchetto, e 1.4.0, 1.3.0, 1.2.0 e 1.1.0 della maggior parte di essi; 1.0.0 dei primi quindici; dalla 0.1.0 alla 0.4.0 di Rust, C, Java, Python e Go, e 0.1.0 e 0.2.0 della sonda dei profili. Le release le compila il workflow [`release.yml`](1), da un commit che ha superato tutti i controlli, su `main` o su un branch `release/` o `hotfix/`; la prima release di ogni pacchetto si è avviata a mano, le successive si avviano da sé. I tag delle release sono protetti: non si spostano né si eliminano mai."
 
 #: docs/evaluating/governance.md
 msgid "What a release has"
@@ -1406,8 +1406,8 @@ msgid "Which servers it is known to work with"
 msgstr "Con quali server si sa che funziona"
 
 #: docs/evaluating/governance.md
-msgid "Three: Cosmian KMS 5.30.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 and 3.0, TTLV) and the PQCToday KMIP server 0.17.0, a laboratory server (KMIP 3.0, TTLV), with every difference found written down ([interop](1)). Against any other server the library does what the standard says, and that server has not been tried. The program that did the verification is in the repository so that you can run it against yours before deciding: one command, a report ([`verifications/`](2))."
-msgstr "Tre: Cosmian KMS 5.30.0 (KMIP 2.0 e 2.1, TTLV e JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 e 3.0, TTLV) e il server KMIP PQCToday 0.17.0, un server di laboratorio (KMIP 3.0, TTLV), con ogni differenza trovata messa per iscritto ([interoperabilità](1)). Contro qualsiasi altro server la libreria fa ciò che dice lo standard, e quel server non si è provato. Il programma che ha fatto la verifica è nel repository perché tu possa eseguirlo contro il tuo prima di decidere: un comando, un rapporto ([`verifications/`](2))."
+msgid "Three: Cosmian KMS 5.31.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 and 3.0, TTLV) and the PQCToday KMIP server 0.17.0, a laboratory server (KMIP 3.0, TTLV), with every difference found written down ([interop](1)). Against any other server the library does what the standard says, and that server has not been tried. The program that did the verification is in the repository so that you can run it against yours before deciding: one command, a report ([`verifications/`](2))."
+msgstr "Tre: Cosmian KMS 5.31.0 (KMIP 2.0 e 2.1, TTLV e JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 e 3.0, TTLV) e il server KMIP PQCToday 0.17.0, un server di laboratorio (KMIP 3.0, TTLV), con ogni differenza trovata messa per iscritto ([interoperabilità](1)). Contro qualsiasi altro server la libreria fa ciò che dice lo standard, e quel server non si è provato. Il programma che ha fatto la verifica è nel repository perché tu possa eseguirlo contro il tuo prima di decidere: un comando, un rapporto ([`verifications/`](2))."
 
 #: docs/evaluating/governance.md
 msgid "Privacy and telemetry"
@@ -1450,8 +1450,8 @@ msgid "How fast KMIPKit is, and where the time of a call goes: in the library, i
 msgstr "Quanto è veloce KMIPKit, e dove va il tempo di una chiamata: nella libreria, in TLS e nella rete, o nel server. Tutto qui si è misurato con `kmipkit-bench` (`crates/kmipkit-bench`), che chiunque può eseguire di nuovo ([qui sotto](1))."
 
 #: docs/performance.md
-msgid "**Measured on 2026-12-12 on two small machines of AWS** (us-east-1, one availability zone): the client a `c7i-flex.large` and the server a `m7i-flex.large`, 2 virtual processors each (Intel Xeon Platinum 8488C), Ubuntu 24.04, KMIPKit 0.3.0 built in release. Two runs gave the same numbers within a few percent. With 2 processors on each side, the rows with many connections at once show the limit of the machines, not of the library; [run it](1) on bigger ones to see more."
-msgstr "**Misurato il 2026-12-12 su due piccole macchine di AWS** (us-east-1, una zona di disponibilità): il client una `c7i-flex.large` e il server una `m7i-flex.large`, 2 processori virtuali ciascuna (Intel Xeon Platinum 8488C), Ubuntu 24.04, KMIPKit 0.3.0 compilata in release. Due esecuzioni hanno dato gli stessi numeri con una differenza di pochi punti percentuali. Con 2 processori per lato, le righe con molte connessioni insieme mostrano il limite delle macchine, non della libreria; [eseguilo](1) su macchine più grandi per vedere di più."
+msgid "**Measured on 2026-12-12 on two small machines of AWS** (us-east-1, one availability zone): the client a `c7i-flex.large` and the server a `m7i-flex.large`, 2 virtual processors each (Intel Xeon Platinum 8488C), Ubuntu 24.04, KMIPKit 0.3.0 built in release, Cosmian KMS 5.30.0. Two runs gave the same numbers within a few percent. With 2 processors on each side, the rows with many connections at once show the limit of the machines, not of the library; [run it](1) on bigger ones to see more."
+msgstr "**Misurato il 2026-12-12 su due piccole macchine di AWS** (us-east-1, una zona di disponibilità): il client una `c7i-flex.large` e il server una `m7i-flex.large`, 2 processori virtuali ciascuna (Intel Xeon Platinum 8488C), Ubuntu 24.04, KMIPKit 0.3.0 compilata in release, Cosmian KMS 5.30.0. Due esecuzioni hanno dato gli stessi numeri con una differenza di pochi punti percentuali. Con 2 processori per lato, le righe con molte connessioni insieme mostrano il limite delle macchine, non della libreria; [eseguilo](1) su macchine più grandi per vedere di più."
 
 #: docs/performance.md
 msgid "Three ways of measuring"
@@ -1514,6 +1514,10 @@ msgid "In short"
 msgstr "In breve"
 
 #: docs/performance.md
+msgid "Measured on 2026-12-12"
+msgstr "Misurato il 2026-12-12"
+
+#: docs/performance.md
 msgid "The library's own time for a *Get* of a key"
 msgstr "Il tempo della libreria stessa per un *Get* di una chiave"
 
@@ -1522,8 +1526,8 @@ msgid "**3.3 µs**"
 msgstr "**3.3 µs**"
 
 #: docs/performance.md
-msgid "*Get* from Cosmian KMS, one connection, one request after another"
-msgstr "*Get* da Cosmian KMS, una connessione, una richiesta dopo l'altra"
+msgid "*Get* from Cosmian KMS 5.30.0, one connection, one request after another"
+msgstr "*Get* da Cosmian KMS 5.30.0, una connessione, una richiesta dopo l'altra"
 
 #: docs/performance.md
 msgid "**3,300 per second**, p50 284 µs, p99 613 µs"
@@ -1634,12 +1638,12 @@ msgid "Instant server, p50"
 msgstr "Server istantaneo, p50"
 
 #: docs/performance.md
-msgid "Cosmian KMS, p50"
-msgstr "Cosmian KMS, p50"
+msgid "Cosmian KMS 5.30.0, p50"
+msgstr "Cosmian KMS 5.30.0, p50"
 
 #: docs/performance.md
-msgid "Cosmian KMS, per second"
-msgstr "Cosmian KMS, al secondo"
+msgid "Cosmian KMS 5.30.0, per second"
+msgstr "Cosmian KMS 5.30.0, al secondo"
 
 #: docs/performance.md
 msgid "120 µs"
@@ -1770,8 +1774,8 @@ msgid "*Get* per second"
 msgstr "*Get* al secondo"
 
 #: docs/performance.md
-msgid "Cosmian KMS, time of the message"
-msgstr "Cosmian KMS, tempo del messaggio"
+msgid "Cosmian KMS 5.30.0, time of the message"
+msgstr "Cosmian KMS 5.30.0, tempo del messaggio"
 
 #: docs/performance.md
 msgid "1 per message"
@@ -2060,10 +2064,6 @@ msgstr "[`crates/kmipkit-bench/cloud/run.sh`](1) fa tutto questo su due macchine
 #: docs/performance.md
 msgid "The reports"
 msgstr "I rapporti"
-
-#: docs/performance.md
-msgid "Report"
-msgstr "Rapporto"
 
 #: docs/performance.md
 msgid "Measured against"
@@ -5810,8 +5810,8 @@ msgid "What is in `Cargo.lock` and not in the library"
 msgstr "Cosa c'è in `Cargo.lock` e non nella libreria"
 
 #: docs/evaluating/supply-chain.md
-msgid "`Cargo.lock` lists 151 packages: the 12 of this workspace and 139 from crates.io. More than the trees above, because it also holds:"
-msgstr "`Cargo.lock` elenca 151 pacchetti: i 12 di questo workspace e 139 da crates.io. Più degli alberi qui sopra, perché contiene anche:"
+msgid "`Cargo.lock` lists 152 packages: the 12 of this workspace and 140 from crates.io. More than the trees above, because it also holds:"
+msgstr "`Cargo.lock` elenca 152 pacchetti: i 12 di questo workspace e 140 da crates.io. Più degli alberi qui sopra, perché contiene anche:"
 
 #: docs/evaluating/supply-chain.md
 msgid "**the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they bring, to read the OASIS documents and generate code, and `pulldown-cmark` with `unicase`, to read the pages of the documentation that are [translated](1). Its output is committed, so building the library never runs it, and the library has no build script of its own;"
@@ -5838,8 +5838,12 @@ msgid "**the crate of crypto-agility**, `crates/kmipkit-agility`, and its C libr
 msgstr "**il crate dell'agilità crittografica**, `crates/kmipkit-agility`, e la sua libreria C, `crates/kmipkit-agility-ffi`: nulla di proprio. Hanno bisogno di `log`, di `saphyr-parser` e, tranne che su Windows, di `libc`, che la libreria elenca già (`saphyr-parser` dietro la feature `profile-files` della libreria), e un programma che non li usa non riceve nessuno dei due;"
 
 #: docs/evaluating/supply-chain.md
-msgid "**what only the [PKCS#11 module](1) and its tests use**: `cryptoki-sys`, `cryptoki`, `libloading` and `secrecy`;"
-msgstr "**ciò che usano solo il [modulo PKCS#11](1) e i suoi test**: `cryptoki-sys`, `cryptoki`, `libloading` e `secrecy`;"
+msgid "**what only the [PKCS#11 module](1) and its tests use**: `cryptoki-sys`, `cryptoki`, `libloading` 0.8 and `secrecy`;"
+msgstr "**ciò che usano solo il [modulo PKCS#11](1) e i suoi test**: `cryptoki-sys`, `cryptoki`, `libloading` 0.8 e `secrecy`;"
+
+#: docs/evaluating/supply-chain.md
+msgid "**what a test of the C library of crypto-agility uses** to load and unload it: `libloading` 0.9;"
+msgstr "**ciò che usa un test della libreria C dell'agilità crittografica** per caricarla e scaricarla dalla memoria: `libloading` 0.9;"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only other systems use**: `windows-sys`, `wasi`;"
@@ -6110,12 +6114,12 @@ msgid "A release's files are checked as [releases.md](1) says. The other way to 
 msgstr "I file di una release si controllano come dice [releases.md](1). L'altro modo di sapere cosa esegui è compilarlo dai sorgenti che hai esaminato:"
 
 #: docs/evaluating/supply-chain.md
-msgid "Record that commit (or check out the tag of a release, such as `c-v1.5.1`): it is the version you reviewed. Then, with the dependencies exactly as locked:"
-msgstr "Annota quel commit (o fai il checkout del tag di una release, come `c-v1.5.1`): è la versione che hai esaminato. Poi, con le dipendenze esattamente come fissate:"
+msgid "Record that commit (or check out the tag of a release, such as `c-v1.6.0`): it is the version you reviewed. Then, with the dependencies exactly as locked:"
+msgstr "Annota quel commit (o fai il checkout del tag di una release, come `c-v1.6.0`): è la versione che hai esaminato. Poi, con le dipendenze esattamente come fissate:"
 
 #: docs/evaluating/supply-chain.md
-msgid "leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step: it depends on the crate (from crates.io, whose `.crate` file is the one of the release `v1.5.1`; or as a `git` dependency, the commit in its `Cargo.lock`; or on a clone by path), and cargo builds it with the program."
-msgstr "lascia `libkmipkit_c.so` (o `.dylib`, o `kmipkit_c.dll`) e `libkmipkit_c.a` in `target/release/`. Un programma Rust non ha bisogno di questo passo: dipende dal crate (da crates.io, il cui file `.crate` è quello della release `v1.5.1`; o come dipendenza `git`, il commit nel suo `Cargo.lock`; o da un clone per percorso), e cargo lo compila insieme al programma."
+msgid "leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step: it depends on the crate (from crates.io, whose `.crate` file is the one of the release `v1.6.0`; or as a `git` dependency, the commit in its `Cargo.lock`; or on a clone by path), and cargo builds it with the program."
+msgstr "lascia `libkmipkit_c.so` (o `.dylib`, o `kmipkit_c.dll`) e `libkmipkit_c.a` in `target/release/`. Un programma Rust non ha bisogno di questo passo: dipende dal crate (da crates.io, il cui file `.crate` è quello della release `v1.6.0`; o come dipendenza `git`, il commit nel suo `Cargo.lock`; o da un clone per percorso), e cargo lo compila insieme al programma."
 
 #: docs/evaluating/supply-chain.md
 msgid "What you can check on that tree:"

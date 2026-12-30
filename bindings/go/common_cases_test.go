@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -143,6 +144,13 @@ func commonItem(kind, value string) *kmipkit.Item {
 		return kmipkit.LongInteger(tag, commonNumber(value))
 	case "big":
 		return kmipkit.BigInteger(tag, commonHex(value))
+	case "number":
+		number := commonNumber(value)
+		digits := []byte{byte(number)}
+		for rest := number >> 7; rest != 0 && rest != -1; rest >>= 8 {
+			digits = append([]byte{byte(rest >> 1)}, digits...)
+		}
+		return kmipkit.BigInteger(tag, digits)
 	case "enumeration":
 		return kmipkit.Enumeration(tag, uint32(commonNumber(value)))
 	case "boolean":
@@ -299,6 +307,172 @@ func TestCommonItemTextThatIsNoText(t *testing.T) {
 	expect(t, err != nil && transport.exchanges == 0, "an identifier")
 }
 
+func TestCommonPayloadAsAnItem(t *testing.T) {
+	type payload interface {
+		ToItem(version kmipkit.Version) (*kmipkit.Item, error)
+		FromItem(payload *kmipkit.Item, version kmipkit.Version) error
+	}
+	version := kmipkit.Version21
+	for _, row := range commonRows(t, "payload_as_an_item") {
+		item := must(kmipkit.Decode(kmipkit.EncodingTTLV, commonHex(row[1])))
+		var read payload
+		var id func() string
+		switch row[0] {
+		case "get-request":
+			get := &kmipkit.GetRequest{}
+			read, id = get, func() string { return get.UniqueIdentifier.Text }
+			for _, other := range []payload{&kmipkit.CreateRequest{}, &kmipkit.GetResponse{}} {
+				err := other.FromItem(item, version)
+				expect(t, kindOf(err) == kmipkit.StatusInvalidArgument, fmt.Sprint(err))
+			}
+		case "encrypt-request":
+			encrypt := &kmipkit.EncryptRequest{}
+			read, id = encrypt, func() string { return encrypt.UniqueIdentifier.Text }
+		case "get-response":
+			get := &kmipkit.GetResponse{}
+			read, id = get, func() string { return get.UniqueIdentifier.Text }
+		default:
+			encrypt := &kmipkit.EncryptResponse{}
+			read, id = encrypt, func() string { return encrypt.UniqueIdentifier.Text }
+		}
+		if err := read.FromItem(item, version); err != nil {
+			t.Fatal(err)
+		}
+		expect(t, id() == "a-key", id())
+		made := must(kmipkit.Encode(must(read.ToItem(version)), kmipkit.EncodingTTLV))
+		expect(t, bytes.Equal(made, commonHex(row[1])), hex.EncodeToString(made))
+	}
+	_, err := (&kmipkit.GetRequest{UniqueIdentifier: kmipkit.NameID("a name")}).ToItem(version)
+	var refused *kmipkit.Error
+	expect(t, errors.As(err, &refused) && refused.Kind == kmipkit.StatusInvalidRequest && refused.NotInVersion, fmt.Sprint(err))
+}
+
+func TestCommonNamesOfTheStandard(t *testing.T) {
+	versions := map[string]kmipkit.Version{"2.0": kmipkit.Version20, "2.1": kmipkit.Version21, "3.0": kmipkit.Version30}
+	for _, row := range commonRows(t, "names_of_the_standard") {
+		name := string(commonHex(row[1]))
+		expected, err := strconv.ParseUint(row[2], 16, 32)
+		known := err == nil
+		if row[0] == "tag" {
+			tag, found := kmipkit.TagFromName(name)
+			expect(t, found == known && tag == kmipkit.Tag(expected), name)
+			continue
+		}
+		tag := kmipkit.Tag(must(strconv.ParseUint(row[0], 16, 32)))
+		value, found := kmipkit.ValueFromName(tag, name)
+		expect(t, found == known && value == uint32(expected), name)
+		for written, version := range versions {
+			if known {
+				has := slices.Contains(strings.Split(row[3], ","), written)
+				expect(t, kmipkit.ValueInVersion(tag, value, version) == has, name+" in "+written)
+			}
+			expect(t, !kmipkit.ValueInVersion(tag, 0x7777, version), "a value of nobody")
+		}
+	}
+}
+
+func TestCommonNamesInJsonAndXml(t *testing.T) {
+	number := func(text string) uint32 { return uint32(must(strconv.ParseUint(text, 16, 32))) }
+	for _, row := range commonRows(t, "names_in_json_and_xml") {
+		if row[0] == "list" {
+			var values []string
+			for _, value := range kmipkit.ValuesOf(kmipkit.Tag(number(row[1]))) {
+				values = append(values, strconv.FormatUint(uint64(value), 16))
+			}
+			expect(t, strings.Join(values, ",") == strings.TrimPrefix(row[2], "-"), fmt.Sprint(row, values))
+			continue
+		}
+		var name, wireName string
+		var found, wireFound bool
+		if row[0] == "tag" {
+			tag := kmipkit.Tag(number(row[1]))
+			wireName, wireFound = tag.WireName()
+			// String is the number of a tag with no name.
+			name, found = tag.String(), wireFound
+			if !found {
+				name = ""
+			}
+		} else {
+			tag, value := kmipkit.Tag(number(row[0])), number(row[1])
+			name, found = kmipkit.ValueName(tag, value)
+			wireName, wireFound = kmipkit.ValueWireName(tag, value)
+		}
+		expect(t, found == (row[2] != "-") && name == string(commonHex(row[2])), name)
+		expect(t, wireFound == (row[3] != "-") && wireName == string(commonHex(row[3])), wireName)
+	}
+	last := kmipkit.Tag(0)
+	for _, tag := range kmipkit.AllTags() {
+		name, _ := tag.WireName()
+		again, _ := kmipkit.TagFromName(name)
+		expect(t, tag > last && again == tag, name)
+		last = tag
+		for _, value := range kmipkit.ValuesOf(tag) {
+			name, _ := kmipkit.ValueWireName(tag, value)
+			again, found := kmipkit.ValueFromName(tag, name)
+			expect(t, found && again == value, name)
+		}
+	}
+	expect(t, last != 0, "no tags")
+}
+
+func TestCommonMessageWithItsHeader(t *testing.T) {
+	lines := commonRows(t, "message_with_its_header")
+	password := kmipkit.SecretText("a-word")
+	credential := must(kmipkit.CredentialUsernameAndPassword{Username: "ana", Password: &password}.ToItem())
+	when := time.Unix(1_700_000_000, 0)
+	header := kmipkit.Structure(kmipkit.TagRequestHeader,
+		kmipkit.Structure(kmipkit.TagProtocolVersion,
+			kmipkit.Integer(kmipkit.TagProtocolVersionMajor, 2), kmipkit.Integer(kmipkit.TagProtocolVersionMinor, 1)),
+		kmipkit.Integer(kmipkit.TagMaximumResponseSize, 4096),
+		kmipkit.Text(kmipkit.TagClientCorrelationValue, "a-call"),
+		kmipkit.Text(kmipkit.TagServerCorrelationValue, "a-log"),
+		kmipkit.Enumeration(kmipkit.TagAsynchronousIndicator, kmipkit.AsynchronousIndicatorOptional),
+		kmipkit.Boolean(kmipkit.TagAttestationCapableIndicator, true),
+		kmipkit.Enumeration(kmipkit.TagAttestationType, kmipkit.AttestationTypeTPMQuote),
+		kmipkit.Structure(kmipkit.TagAuthentication, credential),
+		kmipkit.Enumeration(kmipkit.TagBatchErrorContinuationOption, kmipkit.BatchErrorContinuationOptionContinue),
+		kmipkit.Boolean(kmipkit.TagBatchOrderOption, true),
+		kmipkit.DateTime(kmipkit.TagTimeStamp, when),
+		kmipkit.Integer(kmipkit.TagBatchCount, 1))
+	item := kmipkit.Structure(kmipkit.TagBatchItem,
+		kmipkit.Enumeration(kmipkit.TagOperation, kmipkit.OperationDestroy),
+		kmipkit.Bytes(kmipkit.TagUniqueBatchItemID, []byte{1}),
+		must(kmipkit.NewDestroyRequest(kmipkit.TextID("a-key")).ToItem(kmipkit.Version21)))
+	message := kmipkit.Structure(kmipkit.TagRequestMessage, header, item)
+	written := must(kmipkit.Encode(message, kmipkit.EncodingTTLV))
+	expect(t, bytes.Equal(written, commonHex(lines[0][0])), hex.EncodeToString(written))
+
+	answer := must(kmipkit.Decode(kmipkit.EncodingTTLV, commonHex(lines[1][0])))
+	header, item = answer.Child(kmipkit.TagResponseHeader), answer.Child(kmipkit.TagBatchItem)
+	version, _ := header.Child(kmipkit.TagProtocolVersion).AsProtocolVersion()
+	expect(t, version == kmipkit.Version21, version.String())
+	stamp, _ := header.Child(kmipkit.TagTimeStamp).AsDateTime()
+	expect(t, stamp.Equal(when), stamp.String())
+	var nonce kmipkit.Nonce
+	if err := nonce.FromItem(header.Child(kmipkit.TagNonce)); err != nil {
+		t.Fatal(err)
+	}
+	expect(t, bytes.Equal(nonce.Id, []byte{10}) && bytes.Equal(nonce.Value, []byte{11}), "the nonce")
+	hashed, _ := header.Child(kmipkit.TagServerHashedPassword).AsBytes()
+	expect(t, bytes.Equal(hashed, []byte{12}), "the hashed password")
+	attestation, _ := header.Child(kmipkit.TagAttestationType).AsEnumeration()
+	expect(t, attestation == uint32(kmipkit.AttestationTypeTPMQuote), "the attestation type")
+	client, _ := header.Child(kmipkit.TagClientCorrelationValue).AsText()
+	server, _ := header.Child(kmipkit.TagServerCorrelationValue).AsText()
+	expect(t, client == "a-call" && server == "a-log", client+server)
+	operation, _ := item.Child(kmipkit.TagOperation).AsEnumeration()
+	expect(t, operation == uint32(kmipkit.OperationDestroy), "the operation")
+	identifier, _ := item.Child(kmipkit.TagUniqueBatchItemID).AsBytes()
+	expect(t, bytes.Equal(identifier, []byte{1}), "the item")
+	status, there := item.Child(kmipkit.TagResultStatus).AsEnumeration()
+	expect(t, there && status == uint32(kmipkit.ResultStatusSuccess), "the status")
+	destroyed := &kmipkit.DestroyResponse{}
+	if err := destroyed.FromItem(item.Child(kmipkit.TagResponsePayload), version); err != nil {
+		t.Fatal(err)
+	}
+	expect(t, destroyed.UniqueIdentifier.Text == "a-key", destroyed.UniqueIdentifier.Text)
+}
+
 func TestCommonStructureMissingOrUnexpected(t *testing.T) {
 	for _, row := range commonRows(t, "structure_missing_or_unexpected") {
 		tag := kmipkit.Tag(must(strconv.ParseUint(row[1], 16, 32)))
@@ -428,6 +602,60 @@ func TestCommonVendorOfTheProgram(t *testing.T) {
 	expect(t, strings.Contains(fmt.Sprint(err), "420001") && strings.Contains(fmt.Sprint(err), "00000002"), fmt.Sprint(err))
 }
 
+func TestCommonVendorFileThatIsChecked(t *testing.T) {
+	text := string(must(os.ReadFile("../../vendors/example.yaml")))
+	text = strings.ReplaceAll(text, "product: Acme KMS", "product: Acme KMS that is checked")
+	known := kmipkit.VendorProducts()
+	if err := kmipkit.ValidateVendor(text); err != nil {
+		t.Fatal(err)
+	}
+	expect(t, slices.Equal(kmipkit.VendorProducts(), known), "nothing is loaded")
+	wrong := strings.NewReplacer(`"54A001"`, `"420001"`, "8000A002", "00000002").Replace(text)
+	rows := commonRows(t, "vendor_file_that_is_checked")
+	_, loaded := kmipkit.ParseVendor(wrong)
+	for _, err := range []error{kmipkit.ValidateVendor(wrong), loaded} {
+		var refused *kmipkit.Error
+		if !errors.As(err, &refused) || refused.Kind != kmipkit.StatusInvalidArgument || len(refused.Problems) != len(rows) {
+			t.Fatalf("not refused for %d things: %v", len(rows), err)
+		}
+		expect(t, 0 < refused.Problems[0].Line && refused.Problems[0].Line < refused.Problems[1].Line, fmt.Sprint(err))
+		for n, problem := range refused.Problems {
+			expect(t, problem.Column > 0 && problem.Key == rows[n][0] && strings.Contains(problem.Message, rows[n][1]), fmt.Sprint(problem))
+		}
+	}
+	_, err := kmipkit.Decode(kmipkit.EncodingJSON, nil)
+	var other *kmipkit.Error
+	expect(t, errors.As(err, &other) && other.Problems == nil, fmt.Sprint(err))
+}
+
+func TestCommonSettingsAsANaming(t *testing.T) {
+	names := kmipkit.Settings{
+		TagNames:         kmipkit.TagNamesHexadecimal,
+		EnumerationNames: kmipkit.EnumerationNamesHexadecimal,
+		MaskNames:        kmipkit.MaskNamesNumber,
+		ExtensionNames:   kmipkit.ExtensionNamesByName,
+		JSONNumbers:      kmipkit.JSONNumbersHexadecimal,
+		JSONDateTimes:    kmipkit.JSONDateTimesHexadecimal,
+		StructureTypes:   kmipkit.StructureTypesWritten,
+		XMLNamespace:     kmipkit.XMLNamespaceWritten,
+		TextReading:      kmipkit.TextReadingStrict,
+	}.Naming("Cosmian KMS")
+	plain := kmipkit.Settings{}.Naming()
+	for _, row := range commonRows(t, "settings_as_a_naming") {
+		item := must(kmipkit.Decode(kmipkit.EncodingTTLV, commonHex(row[0])))
+		json := must(kmipkit.EncodeNaming(item, kmipkit.EncodingJSON, names))
+		expect(t, bytes.Equal(json, commonHex(row[1])), string(json))
+		xml := must(kmipkit.EncodeNaming(item, kmipkit.EncodingXML, names))
+		expect(t, bytes.Equal(xml, commonHex(row[2])), string(xml))
+		same := must(kmipkit.EncodeNaming(item, kmipkit.EncodingJSON, plain))
+		expect(t, bytes.Equal(same, must(kmipkit.Encode(item, kmipkit.EncodingJSON))), string(same))
+	}
+	username := []byte(`{"tag":"username","type":"TextString","value":"x"}`)
+	_, err := kmipkit.DecodeNaming(kmipkit.EncodingJSON, username, names)
+	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument, fmt.Sprint(err))
+	expect(t, must(kmipkit.DecodeNaming(kmipkit.EncodingJSON, username, plain)).Text == "x", "read")
+}
+
 func TestCommonProfileThatIsRefused(t *testing.T) {
 	for _, row := range commonRows(t, "profile_that_is_refused") {
 		err := kmipkit.LoadProfileText(string(commonHex(row[0])))
@@ -523,7 +751,40 @@ func TestCommonAttributeReferenceOfATag(t *testing.T) {
 	written := must(kmipkit.Encode(kmipkit.NewAttributeReference(kmipkit.TagState), kmipkit.EncodingTTLV))
 	expect(t, bytes.Equal(written, encoded), hex.EncodeToString(written))
 	tier := kmipkit.NewAttributeReference(kmipkit.VendorAttributeName{VendorIdentification: "example", AttributeName: "tier"})
-	expect(t, tier.Child(kmipkit.TagAttributeName).Text == "tier", "the name of a vendor attribute")
+	encoded = must(hex.DecodeString(commonRows(t, "attribute_reference_of_a_tag")[1][0]))
+	expect(t, bytes.Equal(must(kmipkit.Encode(tier, kmipkit.EncodingTTLV)), encoded), "that of a vendor attribute")
+}
+
+func TestCommonLinkToAName(t *testing.T) {
+	const link = kmipkit.LinkTypeReplacementObjectLink
+	named := must(kmipkit.LinkAttributeTo(link, kmipkit.NameID("new-key"), kmipkit.Version30))
+	encoded := must(hex.DecodeString(commonRows(t, "link_to_a_name")[0][0]))
+	expect(t, bytes.Equal(must(kmipkit.Encode(named, kmipkit.EncodingTTLV)), encoded), "its bytes")
+	to, ok := named.LinkedID()
+	expect(t, ok && to == kmipkit.NameID("new-key"), fmt.Sprint(to))
+	to, ok = must(kmipkit.LinkAttribute(link, "new-key", kmipkit.Version21)).LinkedID()
+	expect(t, ok && to == kmipkit.TextID("new-key"), fmt.Sprint(to))
+	_, ok = kmipkit.Name("new-key").LinkedID()
+	expect(t, !ok, "a name is no link")
+	_, err := kmipkit.LinkAttributeTo(link, kmipkit.NameID("new-key"), kmipkit.Version21)
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint(err))
+}
+
+func TestCommonObjectTypeOfAnItem(t *testing.T) {
+	expect(t, kmipkit.Structure(kmipkit.TagSymmetricKey).ObjectType() == kmipkit.ObjectTypeSymmetricKey, "a key")
+	expect(t, kmipkit.Text(kmipkit.TagName, "a-key").ObjectType() == 0, "a name")
+}
+
+func TestCommonHeaderFieldsOverOthers(t *testing.T) {
+	first := kmipkit.HeaderFields{MaximumResponseSize: 4096, TimeStamp: kmipkit.TimeStampNow}
+	capable := true
+	others := kmipkit.HeaderFields{MaximumResponseSize: 512, AttestationCapable: &capable,
+		AttestationTypes:       []kmipkit.AttestationType{kmipkit.AttestationTypeTPMQuote},
+		ServerCorrelationValue: "srv-1", TimeStamp: kmipkit.TimeStampAt, TimeStampAt: time.Unix(7, 0)}
+	both := others
+	both.MaximumResponseSize, both.TimeStamp, both.TimeStampAt = 4096, kmipkit.TimeStampNow, time.Time{}
+	expect(t, reflect.DeepEqual(first.Or(others), both), fmt.Sprintf("%+v", first.Or(others)))
+	expect(t, reflect.DeepEqual(kmipkit.HeaderFields{}.Or(first), first), "over nothing")
 }
 
 func TestCommonRequestWithAZeroInAText(t *testing.T) {
@@ -597,19 +858,33 @@ func TestCommonTransportThatThrows(t *testing.T) {
 	expect(t, kindOf(err) == kmipkit.StatusConnection && strings.Contains(err.Error(), "the tunnel is gone"), fmt.Sprint(err))
 }
 
+func TestCommonRespondToSoManyItems(t *testing.T) {
+	for _, row := range commonRows(t, "respond_to_so_many_items") {
+		request := must(hex.DecodeString(row[0]))
+		for _, most := range []int{2, 0} {
+			answer, _, err := kmipkit.RespondWith(&kmipkit.Handler{}, request, &kmipkit.RespondOptions{MaxMessageItems: most})
+			text := must(kmipkit.Decode(kmipkit.EncodingTTLV, answer)).String()
+			expect(t, err == nil && strings.Contains(text, "item limit") == (most == 2), text)
+			expect(t, strings.Contains(text, "OperationFailed") == (most == 2), text)
+		}
+	}
+}
+
 // Without a delay: a longest wait of zero is one not given here.
 func TestCommonRetryWithoutAWait(t *testing.T) {
 	retries, started := 0, time.Now()
-	client, err := kmipkit.Connect(&kmipkit.Options{Host: "127.0.0.1", Port: 1,
-		ConnectRetry: &kmipkit.Retry{Attempts: 3}, Trace: func(event kmipkit.Event) {
-			if event.Kind == kmipkit.EventRetrying {
-				retries++
-			}
-		}})
-	if err == nil {
-		client.Close()
+	for _, retry := range []kmipkit.Retry{{Attempts: 3}, {Backoff: 2, MaxDelay: 30 * time.Second}} {
+		client, err := kmipkit.Connect(&kmipkit.Options{Host: "127.0.0.1", Port: 1,
+			ConnectRetry: &retry, Trace: func(event kmipkit.Event) {
+				if event.Kind == kmipkit.EventRetrying {
+					retries++
+				}
+			}})
+		if err == nil {
+			client.Close()
+		}
+		expect(t, kindOf(err) == kmipkit.StatusConnection && retries == 3, fmt.Sprint(retries, err))
 	}
-	expect(t, kindOf(err) == kmipkit.StatusConnection && retries == 3, fmt.Sprint(retries, err))
 	expect(t, time.Since(started) < 30*time.Second, "no wait")
 }
 
@@ -649,6 +924,12 @@ func TestCommonUnreadAnswerSaysItsEncoding(t *testing.T) {
 		encoding, unread := failed.UnreadEncoding()
 		expect(t, unread && encoding == kmipkit.EncodingJSON && (failed.UnreadAnswer() != nil) == (kept > 0), fmt.Sprint(encoding))
 	}
+	// -1 keeps nothing: a 0 says nothing.
+	for _, kept := range []int{1, -1} {
+		expect(t, client.SetSettings(kmipkit.Settings{KeepUnreadAnswer: kept}) == nil, "they are taken")
+		settings := must(client.Settings())
+		expect(t, settings.KeepUnreadAnswer == kept && client.SetSettings(settings) == nil, fmt.Sprint(settings))
+	}
 	_, err := kmipkit.Connect(&kmipkit.Options{Host: "127.0.0.1", Port: 1})
 	var failed *kmipkit.Error
 	expect(t, errors.As(err, &failed), fmt.Sprint(err))
@@ -676,6 +957,22 @@ func TestCommonTlsDetailsOfOneConnection(t *testing.T) {
 		details, known := client.TLSDetails()
 		expect(t, known && details == expected, fmt.Sprint(details))
 	}
+}
+
+func TestCommonRefusalSaysHowItWasSent(t *testing.T) {
+	answer := commonHex(commonRows(t, "refusal_says_how_it_was_sent")[0][0])
+	client := must(kmipkit.ClientOver(&jsonTransport{cannedTransport{answer: answer}}, kmipkit.Version21))
+	defer client.Close()
+	err := client.SendWith(t.Context(), kmipkit.NewGetRequest(kmipkit.TextID("nothing")), nil,
+		&kmipkit.CallOptions{MaskNames: kmipkit.MaskNamesNumber})
+	var refused *kmipkit.Error
+	if !errors.As(err, &refused) || refused.Kind != kmipkit.StatusServer || refused.Sent == nil {
+		t.Fatalf("not refused by the server: %v", err)
+	}
+	expect(t, *refused.Sent == kmipkit.Sent{Operation: kmipkit.OperationGet, Encoding: kmipkit.EncodingJSON,
+		Settings: kmipkit.Settings{MaskNames: kmipkit.MaskNamesNumber}}, fmt.Sprintf("%+v", refused.Sent))
+	_, err = kmipkit.Connect(&kmipkit.Options{Host: "127.0.0.1", Port: 1})
+	expect(t, errors.As(err, &refused) && refused.Sent == nil, fmt.Sprint(err))
 }
 
 func TestCommonErrorWithALongIdentifier(t *testing.T) {
@@ -757,9 +1054,10 @@ func TestCommonBatchWithTheReceiptOfAnother(t *testing.T) {
 func TestCommonBatchIsSentOnce(t *testing.T) {
 	client, transport := commonInMemory(t)
 	batch := client.NewBatch()
-	must(batch.Add(&kmipkit.DiscoverVersionsRequest{}, nil))
+	receipt := must(batch.Add(&kmipkit.DiscoverVersionsRequest{}, nil))
 	must(client.SendBatch(t.Context(), batch))
 	_, err := client.SendBatch(t.Context(), batch)
+	expect(t, batch.Extensions(receipt, nil) != nil, "its extensions")
 	expect(t, err != nil && transport.exchanges == 1, fmt.Sprint(err))
 }
 
@@ -901,4 +1199,52 @@ func TestCommonTapeKeyRefused(t *testing.T) {
 	}
 	_, err := kmipkit.TapeAttributesToCreate(kmipkit.TapeFormatLTO4, []byte{1}, []byte{1}, "")
 	refused(err, "the barcode of the tape is empty")
+}
+
+func TestCommonShortcutOfEachOperation(t *testing.T) {
+	id := kmipkit.TextID("k")
+	for _, row := range commonRows(t, "shortcut_of_each_operation") {
+		payload := must(kmipkit.Decode(kmipkit.EncodingTTLV, must(hex.DecodeString(row[1]))))
+		request := map[string]func() kmipkit.Request{
+			"hash": func() kmipkit.Request {
+				return kmipkit.NewHashRequest(payload.Child(kmipkit.TagCryptographicParameters), []byte("abc"))
+			},
+			"check":       func() kmipkit.Request { return kmipkit.NewCheckRequest(id) },
+			"encapsulate": func() kmipkit.Request { return kmipkit.NewEncapsulateRequest(id) },
+			"derive_key": func() kmipkit.Request {
+				return kmipkit.NewDeriveKeyRequest(kmipkit.ObjectTypeSecretData, id, kmipkit.DerivationMethodHMAC,
+					payload.Child(kmipkit.TagDerivationParameters))
+			},
+			"import": func() kmipkit.Request {
+				return kmipkit.NewImportRequest(id, payload.Child(kmipkit.TagCertificate))
+			},
+			"put": func() kmipkit.Request {
+				return kmipkit.NewPutRequest(id, payload.Child(kmipkit.TagCertificate))
+			},
+			"create_split_key": func() kmipkit.Request {
+				return kmipkit.NewCreateSplitKeyRequest(3, 2, kmipkit.SplitKeyMethodXOR)
+			},
+			"query": func() kmipkit.Request {
+				return kmipkit.NewQueryRequest([]kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations})
+			},
+			"adjust_attribute": func() kmipkit.Request {
+				return kmipkit.NewAdjustAttributeRequest(id, kmipkit.TagUsageLimitsCount, kmipkit.AdjustmentTypeIncrement)
+			},
+			"interop": func() kmipkit.Request {
+				return kmipkit.NewInteropRequest(kmipkit.InteropFunctionBegin, "m1")
+			},
+			"get_usage_allocation": func() kmipkit.Request { return kmipkit.NewGetUsageAllocationRequest(id, 5) },
+			"ping":                 func() kmipkit.Request { return kmipkit.NewPingRequest() },
+		}[row[0]]()
+		transport := &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
+		client := must(kmipkit.ClientOver(transport, kmipkit.Version30))
+		if err := client.Send(t.Context(), request, kmipkit.NewResponse(request.Op())); err != nil {
+			// What is sent is what matters: some have no answer here.
+			expect(t, errors.Is(err, kmipkit.ErrServer), fmt.Sprint(row[0], ": ", err))
+		}
+		client.Close()
+		sent := must(kmipkit.Decode(kmipkit.EncodingTTLV, transport.last))
+		written := must(kmipkit.Encode(sent.Child(kmipkit.TagBatchItem).Child(kmipkit.TagRequestPayload), kmipkit.EncodingTTLV))
+		expect(t, hex.EncodeToString(written) == row[1], fmt.Sprintf("%s: %x", row[0], written))
+	}
 }

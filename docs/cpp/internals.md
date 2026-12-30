@@ -22,6 +22,7 @@ bindings ([decision 0020](../decisions/0020-the-bindings.md)):
    - `include/kmipkit/generated/types.hpp`
    - `src/generated/types.cpp`
    - `tests/types_fields.hpp`
+   - `tests/operations_fields.hpp`
    - `src/generated/c_names.cpp`
 2. **Hand-written C++20 runtime** (`include/kmipkit/*.hpp`, `src/*.cpp`,
    `src/detail/{arena,convert,state}.hpp`): RAII handles, `Secret`, typed exceptions,
@@ -46,7 +47,9 @@ grows.
   `test_kmip_key`, `test_byok`, `test_transfer`, `test_jws` and `test_post_quantum`, which also run
   the example of each, `test_types` (every structure of `kmipkit::types` is built from
   `crates/kmipkit-ffi/tests/types.txt`, gives the bytes Rust writes and is read back field by
-  field), `test_hints` (every hint of
+  field), `test_operations`
+  ([every operation with every field](../testing.md#every-operation-with-every-field)),
+  `test_hints` (every hint of
   `crates/kmipkit-ffi/tests/hints.txt`, with no name of C left), `test_windows_macros`, which
   only compiles the headers after the macros of `windows.h`, and `test_types_header`, which
   includes `types.hpp` alone) compiled with `-Wall -Wextra

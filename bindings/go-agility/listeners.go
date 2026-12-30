@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"unsafe"
+
+	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
 
 // slot has the handles of the listeners given to the library. It is apart
@@ -173,7 +175,17 @@ func connectWith(connect func() (Connection, error), connecting *C.kmip_agility_
 		}
 	}()
 	connection, err := connect()
+	var client *kmipkit.Client
 	if err == nil {
+		client, err = connection.ofAClient()
+	}
+	if err == nil && client != nil {
+		err = client.WithRelay(func(relay unsafe.Pointer) error {
+			return call(func(e **C.kmip_agility_error) C.kmip_status {
+				return C.kmip_agility_connecting_relay(connecting, (*C.kmip_relay)(relay), e)
+			})
+		})
+	} else if err == nil {
 		var texts cstrings
 		defer texts.free()
 		err = connection.withC(&texts, func(c *C.kmip_agility_connection) error {

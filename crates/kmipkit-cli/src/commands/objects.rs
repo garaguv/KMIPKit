@@ -1,12 +1,12 @@
 //! The objects themselves, made, written to a file and read from one.
 
 use kmipkit::byok::{self, Cloud};
-use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{
     Attribute, CryptographicDomainParameters, CryptographicParameters, Name,
 };
 use kmipkit::protocol::objects::ManagedObject;
 use kmipkit::protocol::operations::{CreateKeyPairRequest, DerivationParameters, DeriveKeyRequest};
+use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
     BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod, Enumeration,
     HashingAlgorithm, KeyFormatType, ObjectType, RecommendedCurve, Tag,
@@ -593,6 +593,37 @@ fn byok(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
     ))
 }
 
+/// Refuses an attribute that says of the key of a file another thing than what
+/// the key goes with.
+fn agree(
+    path: &str,
+    attributes: &[Attribute],
+    algorithm: Option<Enumerated<CryptographicAlgorithm>>,
+    length: Option<i32>,
+) -> Result<(), Failure> {
+    for attribute in attributes {
+        let (what, said, its) = match attribute {
+            Attribute::CryptographicAlgorithm(said) => (
+                "algorithm",
+                said.to_string(),
+                algorithm.map(|its| its.to_string()),
+            ),
+            Attribute::CryptographicLength(said) => (
+                "length",
+                said.to_string(),
+                length.map(|its| its.to_string()),
+            ),
+            _ => continue,
+        };
+        if let Some(its) = its.filter(|its| *its != said) {
+            return Err(Failure::Usage(format!(
+                "{path}: its key goes with the {what} {its}, and --attribute says {said}: --{what} is what says another"
+            )));
+        }
+    }
+    Ok(())
+}
+
 fn import(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let path = args.operand()?;
     let mut object = read_key(args, path)?;
@@ -601,6 +632,7 @@ fn import(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
     not_twice(args, "length", &attributes, Tag::CryptographicLength)?;
     let its = object.key_block().and_then(|b| b.cryptographic_algorithm);
     let length = object.key_block().and_then(|b| b.cryptographic_length);
+    agree(path, &attributes, its, length)?;
     let known = its.and_then(|algorithm| algorithm.known());
     let (own, public) = match (known, &object) {
         (Some(algorithm), _) => masks(args, algorithm)?,

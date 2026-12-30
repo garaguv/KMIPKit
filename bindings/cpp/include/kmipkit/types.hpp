@@ -158,6 +158,25 @@ struct Settings {
         return out;
     }
 
+    /// How a client with these settings writes and reads JSON and XML, the standard for what they do
+    /// not say: for an item (`Item::encode`) or a listener (`ListenerOptions::naming`) that should do
+    /// as the client does. `products` are those whose names are understood (`Naming::vendors`), which
+    /// are not in the settings. From 1.6.0 on.
+    [[nodiscard]] Naming naming(std::vector<std::string> products = {}) const {
+        Naming names{};
+        names.vendors = std::move(products);
+        names.vendor_names = extension_names == ExtensionNames::ByName;
+        names.hexadecimal_enumerations = enumeration_names == EnumerationNames::Hexadecimal;
+        names.hexadecimal_tags = tag_names == TagNames::Hexadecimal;
+        names.mask_numbers = mask_names == MaskNames::Number;
+        names.hexadecimal_numbers = json_numbers == JsonNumbers::Hexadecimal;
+        names.hexadecimal_date_times = json_date_times == JsonDateTimes::Hexadecimal;
+        names.structure_types = structure_types == StructureTypes::Written;
+        names.xml_namespace = xml_namespace == XmlNamespace::Written;
+        names.strict_reading = text_reading == TextReading::Strict;
+        return names;
+    }
+
     bool operator==(const Settings&) const noexcept = default;
 };
 
@@ -185,6 +204,23 @@ struct HeaderFields {
     std::optional<TimeStamp> time_stamp{};
     /// The time of `TimeStamp::At`.
     std::chrono::sys_seconds time_stamp_at{};
+
+    /// These fields, and those of `fallback` for what these do not say, as the fields of a call over
+    /// those of its connection. From 1.6.0 on.
+    [[nodiscard]] HeaderFields or_else(const HeaderFields& fallback) const {
+        HeaderFields out = *this;
+        if (!out.maximum_response_size) out.maximum_response_size = fallback.maximum_response_size;
+        if (!out.attestation_capable) out.attestation_capable = fallback.attestation_capable;
+        if (out.attestation_types.empty()) out.attestation_types = fallback.attestation_types;
+        if (!out.server_correlation_value) out.server_correlation_value = fallback.server_correlation_value;
+        if (!out.time_stamp) {
+            out.time_stamp = fallback.time_stamp;
+            out.time_stamp_at = fallback.time_stamp_at;
+        }
+        return out;
+    }
+
+    bool operator==(const HeaderFields&) const = default;
 };
 
 /// Per-call options overriding connection defaults for a single request or batch.

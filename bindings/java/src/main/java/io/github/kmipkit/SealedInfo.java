@@ -18,7 +18,7 @@ public record SealedInfo(String key, long segmentSize, long headerSize, long sea
      */
     @Override
     public String toString() {
-        return "SealedInfo[key=" + Item.onOneLine(key) + ", segmentSize=" + segmentSize + ", headerSize=" + headerSize
+        return "SealedInfo[key=" + Show.value(key) + ", segmentSize=" + segmentSize + ", headerSize=" + headerSize
             + ", sealedSize=" + sealedSize + ", plaintextSize=" + plaintextSize + "]";
     }
 }

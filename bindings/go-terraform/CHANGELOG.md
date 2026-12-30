@@ -7,9 +7,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) by
 compatibility: of its resources, their arguments and what a plan does with
 them.
 
-A change to the package adds a line under **Unreleased** in the same commit.
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
 
 ## [Unreleased]
+
+## [1.6.0] - 2026-12-30
 
 ### Added
 
@@ -21,6 +25,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
+- Breaking: a name is not used if the server may have more objects with it than it gives: asked for the next,
+  it gives the same ones again, and does not say how many there are. It was taken for all of them. The error
+  says to give the Unique Identifier ([docs/terraform.md](../../docs/terraform.md#adopt-keys-that-exist)).
 - The search of an object by its name is left after 20 minutes, or if the identifiers the server
   gives are more than 16 MiB together: the error says to give the Unique Identifier
   ([docs/terraform.md](../../docs/terraform.md#adopt-keys-that-exist)).
@@ -31,9 +38,11 @@ A change to the package adds a line under **Unreleased** in the same commit.
   the key itself.
 - An identifier that is not a plain word is quoted in the warnings and the errors, with its control
   characters as escapes.
-- An error that lists the objects with one name lists twenty.
+- An error that lists the objects with one name lists twenty at most.
 - The resources and the data source work with a server of KMIP 3.0 that names its objects by a *Reference*
   ([docs/terraform.md](../../docs/terraform.md#adopt-keys-that-exist)). The states of earlier versions are read as they are.
+- When the server says that it will make an object later, the error of the provider says that the object may be
+  there, and how to adopt it.
 
 ## [1.5.1] - 2026-12-28
 
@@ -101,7 +110,8 @@ The first release.
   file per platform with the C library and OpenSSL inside: Linux (x86-64
   and arm64, Alpine too), macOS (both) and Windows (x86-64).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/terraform-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/terraform-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

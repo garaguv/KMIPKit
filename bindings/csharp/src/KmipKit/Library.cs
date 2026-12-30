@@ -27,6 +27,9 @@ internal static class Library
     private static string? _path;
     private static bool _checkAbi = true;
 
+    // What is given to kmip_loaded_also once this library is loaded.
+    private static readonly List<nint> LoadedInto = new();
+
     static Library()
     {
         EnsureResolver();
@@ -122,6 +125,37 @@ internal static class Library
         }
     }
 
+    /// <summary>
+    /// Gives another library of KMIPKit, by its <c>kmip_loaded_function</c>, the server profiles and the vendors that the
+    /// program has loaded into this one, and from now on each that it loads.
+    /// </summary>
+    internal static void LoadedToo(nint function)
+    {
+        lock (Sync)
+        {
+            if (_handle == 0)
+            {
+                // There are none until this one is in use.
+                LoadedInto.Add(function);
+                return;
+            }
+        }
+        Give(_handle, new[] { function });
+    }
+
+    private static unsafe void Give(nint core, IEnumerable<nint> others)
+    {
+        // A library before 1.6.0, which the program named, has no such function, and gives nothing.
+        if (NativeLibrary.TryGetExport(core, "kmip_loaded_also", out nint also))
+        {
+            foreach (nint function in others)
+            {
+                // It refuses only a null.
+                _ = ((delegate* unmanaged[Cdecl]<nint, uint>)also)(function);
+            }
+        }
+    }
+
     internal static void EnsureLoaded()
     {
         if (Volatile.Read(ref _handle) != 0)
@@ -204,7 +238,8 @@ internal static class Library
         }
         // The loader of macOS looks for a name alone in the working folder too; that of Windows, unless told where.
         return OperatingSystem.IsMacOS()
-            ? NativeLibrary.TryLoad("/usr/local/lib/" + file, out loaded)
+            ? NativeLibrary.TryLoad(Path.Combine(AppContext.BaseDirectory, file), out loaded)
+                || NativeLibrary.TryLoad("/usr/local/lib/" + file, out loaded)
             : NativeLibrary.TryLoad(
                 file,
                 typeof(Library).Assembly,
@@ -354,6 +389,7 @@ internal static class Library
         _path = path;
         Volatile.Write(ref _handle, loaded);
         Logs.ApplyEnvironmentDefault(loaded);
+        Give(loaded, LoadedInto);
         return true;
     }
 

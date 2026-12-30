@@ -5,10 +5,10 @@ import type { Negotiation, VersionFrom } from './constants.ts';
 import type { Settings } from './core.ts';
 import { SETTINGS } from './core.ts';
 import { keepingNow, loose, responseToC } from './convert.ts';
-import { attempt, withArena } from './errors.ts';
+import { attempt, setReadSent, withArena } from './errors.ts';
 import * as ffi from './ffi.ts';
 import type { Arena, Pointer, Struct } from './native.ts';
-import { lib, readStruct, readText } from './native.ts';
+import { lib, readSized, readStruct, readText } from './native.ts';
 import { QueryResponse } from './operations.ts';
 import type { Vendor } from './options.ts';
 import { camel, kindOf, text } from './values.ts';
@@ -64,7 +64,8 @@ export function settingsFromC(c: Struct<typeof ffi.kmip_settings>): Settings {
   const found: Record<string, number> = {};
   for (const name of SETTINGS) {
     const value = Number(from.get(name.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)));
-    if (value !== 0) found[name] = value;
+    // Of what is kept of an answer, -1 is that nothing is: here a 0.
+    if (value !== 0) found[name] = Math.max(value, 0);
   }
   return found;
 }
@@ -89,6 +90,21 @@ export class Profile {
     this.product = text(product, 'Profile.product');
     this.version = text(version, 'Profile.version');
     Object.freeze(this);
+  }
+
+  static {
+    setReadSent((error) => {
+      const at = lib().kmip_error_sent(error);
+      if (at === null) return null;
+      const c = readSized(ffi.kmip_sent, at);
+      const profile = c.get('profile');
+      return {
+        operation: c.get('operation') || null,
+        encoding: c.get('encoding'),
+        settings: settingsFromC(readSized(ffi.kmip_settings, c.get('settings')!)),
+        profile: profile === null ? null : Profile.#of(profile),
+      };
+    });
   }
 
   static #of(handle: Pointer): Profile {

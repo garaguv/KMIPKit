@@ -241,6 +241,26 @@ public sealed class CheckTest
     }
 
     [Fact]
+    public void EachReportHasItsJson()
+    {
+        const string Report = "{\"kmip\":\"2.1\",\"measured\":null,\"recipes\":[]}";
+        string named = Report.Replace(",\"recipes\"", ",\"name\":\"main\",\"recipes\"");
+        string text = "{\"cn\":\"a\",\"connection\":1,\"trouble\":false,\"outcome\":{\"state\":\"checked\",\"connections\":["
+            + named + "]}}";
+        CheckAnswer answer = Assert.Single(Json.Read($"[{text}]", CheckAnswer.All));
+        Assert.Equal((text, Report), (answer.Json, answer.Outcome.Connections[0].Report!.Json));
+        Assert.Equal(answer, answer with { Json = null });
+        Assert.Equal(answer.GetHashCode(), (answer with { Json = null }).GetHashCode());
+        Assert.NotEqual(answer, answer with { Cn = "b" });
+        text = "{\"number\":1,\"identity\":\"CN=a\",\"address\":null,\"connected\":true,\"listening\":false,"
+            + "\"policies\":null,\"deliveries\":[]}";
+        ClientReport client = Assert.Single(Json.Read($"[{text}]", ClientReport.All));
+        Assert.Equal(text, client.Json);
+        Assert.Equal(client, client with { Json = null });
+        Assert.NotEqual(client, client with { Number = 2 });
+    }
+
+    [Fact]
     public void AWholeReportIsRead()
     {
         KmsReport report = Json.Read("""

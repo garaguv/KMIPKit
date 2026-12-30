@@ -246,13 +246,10 @@ func TestCommonKeyErrorAfterTheServerWasAsked(t *testing.T) {
 	_, rewrapped := envelope.Rewrap(client, sealed, kmipkit.TextID(tooLong))
 	_, unsealed := newEnvelope(t, tooLong).Seal(client, []byte("data"), nil)
 	_, wrapped := kmipkit.BYOKWrap(client, key, kmipkit.CloudAWS, []byte("none"), "")
-	for _, each := range []struct {
-		err            error
-		nothingWasSent bool
-	}{{read, false}, {rewrapped, false}, {wrapped, true}, {unsealed, true}} {
+	for _, err := range []error{read, rewrapped, wrapped, unsealed} {
 		var failed *kmipkit.Error
-		expect(t, errors.As(each.err, &failed) && failed.Kind == kmipkit.StatusConfiguration &&
-			failed.NothingWasSent == each.nothingWasSent, fmt.Sprint(each.err))
+		expect(t, errors.As(err, &failed) && failed.Kind == kmipkit.StatusConfiguration &&
+			!failed.NothingWasSent, fmt.Sprint(err))
 	}
 }
 

@@ -41,7 +41,8 @@ static void on_created(void *user, kmip_status status, const void *response, con
             error);
 }
 
-static void on_retired(void *user, kmip_status status, const void *response, const kmip_error *error)
+/* Of what has nothing to give: that it was done, or why not. */
+static void on_done(void *user, kmip_status status, const void *response, const kmip_error *error)
 {
     (void)response;
     arrived(user, status, (kmip_id){0}, error);
@@ -108,6 +109,21 @@ static kmip_status create_by_recipe(const kmip_async_pool *pool, const kmip_agil
 }
 /* [/create] */
 
+/* [rotated] */
+/* The end of the rotation, on the thread of the pool: the new key, or why there is none. */
+static void on_rotated(void *user, kmip_status status, kmip_agility_step *done,
+                       const kmip_agility_error *agility_error, const kmip_error *error)
+{
+    if (agility_error != NULL) {
+        fprintf(stderr, "%s\n", kmip_agility_error_message(agility_error));
+    }
+    if (done->problems != 0) {
+        fprintf(stderr, "the new key has problems: %s\n", done->json);
+    }
+    arrived(user, status, done->unique_identifier, error);
+}
+/* [/rotated] */
+
 static kmip_status example(const kmip_async_pool *pool, const kmip_agility_guard *guard,
                            struct answer *answer, kmip_error **error)
 {
@@ -145,15 +161,45 @@ static kmip_status example(const kmip_async_pool *pool, const kmip_agility_guard
     /* [/async] */
     kmip_attributes_free(attributes);
 
-    /* Both are removed, whatever happened. */
+    kmip_id newer = {0};
+    if (status == KMIP_STATUS_OK) {
+        kmip_activate_request activate = KMIP_ACTIVATE_REQUEST_INIT;
+        activate.unique_identifier = key;
+        status = kmip_async_activate(pool, &activate, on_done, answer, error);
+        status = wait_for(answer, status, &newer, error);
+    }
+    if (status == KMIP_STATUS_OK) {
+        /* [rotate] */
+        /* The key gets new material, and the new one its name: several
+         * requests, and none of them has this thread waiting. */
+        kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+        task.kind = KMIP_AGILITY_TASK_ROTATE;
+        task.recipe = "payments-dek";
+        task.name = name;
+        /* It stays where it is until on_rotated is called. */
+        kmip_agility_async rotation = {.completion = on_rotated, .user = answer};
+        kmip_agility_error *problem = NULL;
+        status = kmip_agility_run_async(pool, guard, &task, &rotation, &problem);
+        if (problem != NULL) {
+            agility_failed(problem);
+        }
+        status = wait_for(answer, status, &newer, error);
+        /* [/rotate] */
+        if (status == KMIP_STATUS_OK) {
+            printf("the name leads to another key: %s\n",
+                   strcmp(newer.text, key.text) != 0 ? "yes" : "no");
+        }
+    }
+
+    /* All are removed, whatever happened. */
     kmip_item *reason = common_revocation_reason(NULL);
-    const kmip_id left[] = {key, made};
-    for (size_t index = 0; index < 2; index++) {
+    const kmip_id left[] = {key, made, newer};
+    for (size_t index = 0; index < sizeof left / sizeof left[0]; index++) {
         if (left[index].text != NULL) {
             kmip_id none = {0};
             kmip_error *failure = NULL;
             kmip_status retired =
-                kmip_async_retire(pool, &left[index], reason, 0, on_retired, answer, &failure);
+                kmip_async_retire(pool, &left[index], reason, 0, on_done, answer, &failure);
             retired = wait_for(answer, retired, &none, &failure);
             if (retired != KMIP_STATUS_OK) {
                 common_print_error(retired, failure);

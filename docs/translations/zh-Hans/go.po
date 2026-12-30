@@ -42,8 +42,8 @@ msgid "Pure Go: `CGO_ENABLED=0` does not build it ([cgo, what it costs](1)). A c
 msgstr "纯 Go：`CGO_ENABLED=0` 无法构建它（[cgo 及其代价](1)）。密码库：由服务器进行计算，但由[信封](2)密封的数据和[盲索引](3)的指纹除外，它们在程序中生成。KMIP 服务器。"
 
 #: docs/go.md
-msgid "Version 1.5.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.5.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "版本 1.5.1（`kmipkit.ModuleVersion`；第一个稳定发布版本为 1.0.0）：Git 标签为 `bindings/go/v1.5.1`，由 `go get` 取得（[安装](1)）。每个发布版本都是一个 Git 标签 `bindings/go/vX.Y.Z`，并有[变更日志](2)；程序需要具有其构建时所针对 ABI 的 `kmipkit_c`（[发布版本](3)）。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
+msgid "Version 1.6.0 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.0`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgstr "版本 1.6.0（`kmipkit.ModuleVersion`；第一个稳定发布版本为 1.0.0）：Git 标签为 `bindings/go/v1.6.0`，由 `go get` 取得（[安装](1)）。每个发布版本都是一个 Git 标签 `bindings/go/vX.Y.Z`，并有[变更日志](2)；程序需要具有其构建时所针对 ABI 的 `kmipkit_c`（[发布版本](3)）。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
 
 #: docs/go.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Node.js](7)."
@@ -330,8 +330,8 @@ msgid "The package imports nothing outside the standard library: `go.mod` has no
 msgstr "软件包不导入标准库以外的任何内容：`go.mod` 没有 `require`。"
 
 #: docs/go/install.md
-msgid "The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of its repository); the first was `bindings/go/v0.1.0`, the latest is `bindings/go/v1.5.1`. Two things are needed: the Go package, which `go get` fetches, and the native library `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it without making every download of the repository heavy). From 1.1.0 on one command fetches it:"
-msgstr "模块通过 Git 标签 `bindings/go/vX.Y.Z` 发布（Go 对位于仓库子目录中的模块所要求的形式）；第一个为 `bindings/go/v0.1.0`，最新的为 `bindings/go/v1.5.1`。需要两项内容：由 `go get` 取得的 Go 软件包，以及 `go get` 不会取得的本机库 `kmipkit_c`（如果 Go 模块带有它，仓库的每次下载都会变得很大）。自 1.1.0 起，用一个命令取得它："
+msgid "The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of its repository); the first was `bindings/go/v0.1.0`, the latest is `bindings/go/v1.6.0`. Two things are needed: the Go package, which `go get` fetches, and the native library `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it without making every download of the repository heavy). From 1.1.0 on one command fetches it:"
+msgstr "模块通过 Git 标签 `bindings/go/vX.Y.Z` 发布（Go 对位于仓库子目录中的模块所要求的形式）；第一个为 `bindings/go/v0.1.0`，最新的为 `bindings/go/v1.6.0`。需要两项内容：由 `go get` 取得的 Go 软件包，以及 `go get` 不会取得的本机库 `kmipkit_c`（如果 Go 模块带有它，仓库的每次下载都会变得很大）。自 1.1.0 起，用一个命令取得它："
 
 #: docs/go/install.md
 msgid "On Linux the library uses the system's OpenSSL 3 (`libssl.so.3`), which must be installed; on macOS and Windows it carries its own. To run with a FIPS provider: [FIPS 140](1). `kmipkit.OpenSSLVersion()` returns which OpenSSL the program runs with."
@@ -374,8 +374,8 @@ msgid "It is written with the standard library only, and builds without cgo and 
 msgstr "它只用标准库编写，构建时不需要 cgo，也不需要 C 库。下一节说明如何手工完成它所做的事。"
 
 #: docs/go/install.md
-msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.5.1`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.5.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.1-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.5.1 are of ABI 2, the ABI the module 1.5.1 is built for: it does not compile against the headers of a library before 1.5.0, of ABI 1. Take the library 1.5.1. That of 1.5.0 works too, without what 1.5.1 [corrects in it](4). No Rust, cargo or clone is needed:"
-msgstr "C 库的每个发布版本 `c-vX.Y.Z`（最新的为 `c-v1.5.1`）在其 [GitHub 发布页](1)上为每个平台提供一个归档：用于 `linux-x86_64`、`linux-aarch64`、`macos-arm64` 和 `macos-x86_64` 的 `kmipkit_c-1.5.1-<platform>.tar.gz`，以及 `kmipkit_c-1.5.1-windows-x86_64.zip`（[其中有什么](2)、[如何检查下载内容](3)）。1.5.1 的归档具有 ABI 2，即模块 1.5.1 构建时所针对的 ABI：它无法针对 1.5.0 之前的、具有 ABI 1 的库的头文件编译。请使用 1.5.1 的库。1.5.0 的库也可以工作，但没有 1.5.1 [在其中修正的内容](4)。不需要 Rust、cargo 或克隆的仓库："
+msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.6.0`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.6.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.6.0-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.6.0 are of ABI 2, the ABI the module 1.6.0 is built for. The module does not compile against the headers of an earlier library, which has not all the functions it calls. No Rust, cargo or clone is needed:"
+msgstr "C 库的每个发布版本 `c-vX.Y.Z`（最新的为 `c-v1.6.0`）在其 [GitHub 发布页](1)上为每个平台提供一个归档：用于 `linux-x86_64`、`linux-aarch64`、`macos-arm64` 和 `macos-x86_64` 的 `kmipkit_c-1.6.0-<platform>.tar.gz`，以及 `kmipkit_c-1.6.0-windows-x86_64.zip`（[其中有什么](2)、[如何检查下载内容](3)）。1.6.0 的归档具有 ABI 2，即模块 1.6.0 构建时所针对的 ABI。该模块无法针对更早的库的头文件编译，因为更早的库没有它所调用的全部函数。不需要 Rust、cargo 或克隆的仓库："
 
 #: docs/go/install.md
 msgid "Unpack it anywhere, and point pkg-config at its `lib/pkgconfig`. Its `kmipkit.pc` finds the headers and the library from where it is, but adds no rpath, so the program must also be told where the library is when it runs: with an rpath written into it when it is linked, or, on Linux, with `LD_LIBRARY_PATH` each time it runs. On macOS the library is named `@rpath/libkmipkit_c.2.dylib`, so the rpath is the way. With `<archive>` the directory it was unpacked into:"
@@ -390,8 +390,8 @@ msgid "The Linux archives link the system's OpenSSL 3 (`libssl.so.3`), which mus
 msgstr "Linux 归档链接到系统的 OpenSSL 3（`libssl.so.3`），它必须已安装；macOS 和 Windows 归档带有 OpenSSL。Windows 归档没有 `kmipkit.pc`：请像[在 Windows 上](1)那样使用标签 `kmipkit_manual` 构建，在 `CGO_CFLAGS` 中使用其 `include/`，在 `CGO_LDFLAGS` 中使用其 `bin/kmipkit_c.dll`，并把 `bin/` 放入 `PATH`（没有用该归档试用过；CI 在 Windows 上用 cargo 构建库）。更改库的来源之后，请用 `go build -a` 构建一次（[构建缓存](2)）。"
 
 #: docs/go/install.md
-msgid "For a platform without an archive, a library with other features, or a change not released yet: build it from a clone, at the tag of a release (`c-v1.5.1`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
-msgstr "对于没有归档的平台、具有其他 feature 的库或尚未发布的更改：请从克隆的仓库构建，使用发布版本的 Git 标签（`c-v1.5.1`）或 `main`。它需要 Rust 1.94 或更高版本以及 OpenSSL 3 及其头文件（[platforms.md](1)）。"
+msgid "For a platform without an archive, a library with other features, or a change not released yet: build it from a clone, at the tag of a release (`c-v1.6.0`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
+msgstr "对于没有归档的平台、具有其他 feature 的库或尚未发布的更改：请从克隆的仓库构建，使用发布版本的 Git 标签（`c-v1.6.0`）或 `main`。它需要 Rust 1.94 或更高版本以及 OpenSSL 3 及其头文件（[platforms.md](1)）。"
 
 #: docs/go/install.md
 msgid "`make install` builds the library for release with cargo and installs the headers, the shared library named for its ABI (`libkmipkit_c.so.2`, and the link `libkmipkit_c.so`; macOS `libkmipkit_c.2.dylib` and `libkmipkit_c.dylib`), `libkmipkit_c.a`, and `lib/pkgconfig/kmipkit.pc` ([the C guide](1) has the details). With the default `PREFIX=/usr/local` (and `sudo`), pkg-config and the system's loader already look there; under another prefix, say where:"
@@ -402,8 +402,8 @@ msgid "The package, with go get"
 msgstr "用 go get 取得软件包"
 
 #: docs/go/install.md
-msgid "`@v1.5.1` is the tag `bindings/go/v1.5.1`, published with 1.5.1. When it made the tag, the release workflow asked proxy.golang.org for the version, so that the proxy keeps it and pkg.go.dev lists it ([releases](1)). With no version, `go get` takes the newest release. `@main`, or `@<commit>`, takes a commit that is not released, as a pseudo-version (for a commit after the tag, `v1.4.1-0.<date and time>-<commit>`), and needs a native library built from the same commit."
-msgstr "`@v1.5.1` 就是随 1.5.1 发布的 Git 标签 `bindings/go/v1.5.1`。发布工作流在创建该标签时向 proxy.golang.org 询问了该版本，这样代理会保留它，pkg.go.dev 会列出它（[发布版本](1)）。没有给出版本时，`go get` 使用最新的发布版本。`@main` 或 `@<commit>` 以伪版本形式使用尚未发布的提交（对于该标签之后的提交为 `v1.4.1-0.<date and time>-<commit>`），并需要从同一提交构建的本机库。"
+msgid "`@v1.6.0` is the tag `bindings/go/v1.6.0`, published with 1.6.0. When it made the tag, the release workflow asked proxy.golang.org for the version, so that the proxy keeps it and pkg.go.dev lists it ([releases](1)). With no version, `go get` takes the newest release. `@main`, or `@<commit>`, takes a commit that is not released, as a pseudo-version (for a commit after the tag, `v1.4.1-0.<date and time>-<commit>`), and needs a native library built from the same commit."
+msgstr "`@v1.6.0` 就是随 1.6.0 发布的 Git 标签 `bindings/go/v1.6.0`。发布工作流在创建该标签时向 proxy.golang.org 询问了该版本，这样代理会保留它，pkg.go.dev 会列出它（[发布版本](1)）。没有给出版本时，`go get` 使用最新的发布版本。`@main` 或 `@<commit>` 以伪版本形式使用尚未发布的提交（对于该标签之后的提交为 `v1.4.1-0.<date and time>-<commit>`），并需要从同一提交构建的本机库。"
 
 #: docs/go/install.md
 msgid "`go get` brings only the Go package: until the native library is installed, `go build` stops with `Package kmipkit was not found in the pkg-config search path` ([troubleshooting](1))."
@@ -978,8 +978,8 @@ msgid "The guide is [`docs/go.md`](1); the examples, one program per task, are i
 msgstr "指南为 [`docs/go.md`](1)；各示例在 [`examples`](2) 中，每项任务一个程序；`go doc` 含有每个类型和函数的参考。"
 
 #: bindings/go/README.md
-msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.5.1`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
-msgstr "分为两部分：由 `go get` 取得的 Go 软件包，以及具有 ABI 2 的本机库 `kmipkit_c`，后者为 C 库发布版本的归档（`c-v1.5.1`，用于 Linux x86-64 和 arm64、macOS arm64 和 x86-64 以及 Windows x86-64），或从克隆的仓库构建（Rust 1.94 和 OpenSSL 3 及其头文件）。用 pkg-config（`kmipkit.pc`）找到它，或使用构建标签 `kmipkit_manual` 以及 `CGO_CFLAGS`/`CGO_LDFLAGS`。与任何 cgo 软件包一样需要 C 编译器：没有它时，Go 会关闭 cgo，构建会停止，并显示 `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`。"
+msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.6.0`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
+msgstr "分为两部分：由 `go get` 取得的 Go 软件包，以及具有 ABI 2 的本机库 `kmipkit_c`，后者为 C 库发布版本的归档（`c-v1.6.0`，用于 Linux x86-64 和 arm64、macOS arm64 和 x86-64 以及 Windows x86-64），或从克隆的仓库构建（Rust 1.94 和 OpenSSL 3 及其头文件）。用 pkg-config（`kmipkit.pc`）找到它，或使用构建标签 `kmipkit_manual` 以及 `CGO_CFLAGS`/`CGO_LDFLAGS`。与任何 cgo 软件包一样需要 C 编译器：没有它时，Go 会关闭 cgo，构建会停止，并显示 `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`。"
 
 #: bindings/go/README.md
 msgid "From 1.1.0 on the command `kmipkit-library` fetches that archive for your platform, checks it against the release's `SHA256SUMS`, unpacks it in your cache and prints what to set (it needs neither cgo nor the library):"
@@ -990,16 +990,16 @@ msgid "The archive can also be taken by hand ([installing](1))."
 msgstr "也可以手工取得归档（[安装](1)）。"
 
 #: bindings/go/README.md
-msgid "`go get` fetches the tag `bindings/go/v1.5.1`, through the default module proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It brings only the Go package: `go build` needs the native library above, found with pkg-config. The library built from source, and a clone with a `replace` for changes not released yet, work as well. All of it, with Windows, the build tags, static linking, cross-compiling and the race detector, is in [installing and building](1)."
-msgstr "`go get` 通过默认的模块代理或直接从 Git（`GOPROXY=direct`）取得 Git 标签 `bindings/go/v1.5.1`，使用 Go 1.24 及更高版本。它只取得 Go 软件包：`go build` 需要用 pkg-config 找到上述本机库。从源代码构建的库，以及为尚未发布的更改而使用带有 `replace` 的克隆的仓库，也同样可以工作。全部内容，包括 Windows、构建标签、静态链接、交叉编译和竞态检测器，见[安装和构建](1)。"
+msgid "`go get` fetches the tag `bindings/go/v1.6.0`, through the default module proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It brings only the Go package: `go build` needs the native library above, found with pkg-config. The library built from source, and a clone with a `replace` for changes not released yet, work as well. All of it, with Windows, the build tags, static linking, cross-compiling and the race detector, is in [installing and building](1)."
+msgstr "`go get` 通过默认的模块代理或直接从 Git（`GOPROXY=direct`）取得 Git 标签 `bindings/go/v1.6.0`，使用 Go 1.24 及更高版本。它只取得 Go 软件包：`go build` 需要用 pkg-config 找到上述本机库。从源代码构建的库，以及为尚未发布的更改而使用带有 `replace` 的克隆的仓库，也同样可以工作。全部内容，包括 Windows、构建标签、静态链接、交叉编译和竞态检测器，见[安装和构建](1)。"
 
 #: bindings/go/README.md
 msgid "`operations_gen.go`, `constants_gen.go` and `hints_gen.go` are generated by `cargo xtask go`, from the same source as the C header and from the headers: never edit them. The tests start the fake servers with the workspace's `crates/kmipkit-test-server`, which they build with cargo."
 msgstr "`operations_gen.go`、`constants_gen.go` 和 `hints_gen.go` 由 `cargo xtask go` 生成，来自与 C 头文件相同的来源以及各头文件：绝不要编辑它们。各测试用工作区的 `crates/kmipkit-test-server` 启动模拟服务器，并用 cargo 构建它。"
 
 #: bindings/go/README.md
-msgid "The module has its own version, `ModuleVersion` in [`version.go`](1) (1.5.1), released as a tag `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of the repository) by CI ([releases](2)); what changes is in the [changelog](3). The first release was 0.1.0, the latest is 1.5.1. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program run with a library of another ABI stops when it starts ([stability](4)). Apache-2.0, by the KMIPKit contributors ([`LICENSE`](5))."
-msgstr "模块有自己的版本，即 [`version.go`](1) 中的 `ModuleVersion`（1.5.1），由 CI 以 Git 标签 `bindings/go/vX.Y.Z` 发布（Go 对位于仓库子目录中的模块所要求的形式）（[发布版本](2)）；更改内容见[变更日志](3)。第一个发布版本为 0.1.0，最新的为 1.5.1。C 库有自己的版本；必须一致的是其 ABI（`kmipkit.ABI`，2）：使用具有另一个 ABI 的库运行的程序会在启动时停止（[稳定性](4)）。Apache-2.0，由 KMIPKit 贡献者提供（[`LICENSE`](5)）。"
+msgid "The module has its own version, `ModuleVersion` in [`version.go`](1) (1.6.0), released as a tag `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of the repository) by CI ([releases](2)); what changes is in the [changelog](3). The first release was 0.1.0, the latest is 1.6.0. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program run with a library of another ABI stops when it starts ([stability](4)). Apache-2.0, by the KMIPKit contributors ([`LICENSE`](5))."
+msgstr "模块有自己的版本，即 [`version.go`](1) 中的 `ModuleVersion`（1.6.0），由 CI 以 Git 标签 `bindings/go/vX.Y.Z` 发布（Go 对位于仓库子目录中的模块所要求的形式）（[发布版本](2)）；更改内容见[变更日志](3)。第一个发布版本为 0.1.0，最新的为 1.6.0。C 库有自己的版本；必须一致的是其 ABI（`kmipkit.ABI`，2）：使用具有另一个 ABI 的库运行的程序会在启动时停止（[稳定性](4)）。Apache-2.0，由 KMIPKit 贡献者提供（[`LICENSE`](5)）。"
 
 #: docs/go/connecting.md
 msgid "Part of the [Go guide](1). The program to start from is [`examples/connect`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
@@ -1278,6 +1278,10 @@ msgid "A transport that finds, before it writes anything, that it cannot send (a
 msgstr "如果传输在写入任何内容之前发现无法发送（消息对隧道来说过大、隧道尚未建立），则用 `&kmipkit.Error{Kind: kmipkit.StatusConfiguration, Message: why}` 说明，可以单独使用，也可以包装在另一个错误中。调用以该类别失败，其 `NothingWasSent` 为 true。不关闭该传输：下一个调用会使用它。自 1.5.0 起。"
 
 #: docs/go/connecting.md
+msgid "Whatever else `exchange` returns as its error is the kind `StatusConnection` in the call, and the transport is closed. A `*kmipkit.Error` of another kind that a connection fails with is that of the call too, from 1.6.0 on: `StatusTimeout`, `StatusTLS` (the handshake failed, so that nothing was sent), `StatusHTTP` and `StatusInvalidResponse`. A time-out of Go (a `net.Error` whose `Timeout` is true, as `context.DeadlineExceeded`), alone or wrapped, is `StatusTimeout`."
+msgstr "`exchange` 作为错误返回的其他任何内容，在调用中都是类别 `StatusConnection`，并且会关闭传输。自 1.6.0 起，如果返回的是 `*kmipkit.Error`，且为连接失败时可能有的其他类别，则调用也使用该类别：`StatusTimeout`、`StatusTLS`（握手失败，因此没有发送任何内容）、`StatusHTTP` 和 `StatusInvalidResponse`。Go 的超时（`Timeout` 为 true 的 `net.Error`，例如 `context.DeadlineExceeded`），无论是单独的还是经过包装的，都是 `StatusTimeout`。"
+
+#: docs/go/connecting.md
 msgid "`Exchange` runs on the goroutine that called the client, inside the call: [what such a function may do](1)."
 msgstr "`Exchange` 在调用客户端的 goroutine 上运行，处于该调用内部：[这样的函数可以做什么](1)。"
 
@@ -1400,10 +1404,6 @@ msgstr "快捷方法是程序最常编写的 24 个请求，使用 Rust 的名�
 #: docs/go/requests.md
 msgid "**A field no shortcut covers**: `ProtectionStorageMasks` of *Create*, `StorageStatusMask` and `ObjectGroupMember` of *Locate*, `Offset` of *Re-key*, a *Certificate Request* for *Certify*, data an earlier item of a batch produced. Either set it on the request a shortcut returned, or write the request whole."
 msgstr "**没有快捷方法涵盖的字段**：*Create* 的 `ProtectionStorageMasks`、*Locate* 的 `StorageStatusMask` 和 `ObjectGroupMember`、*Re-key* 的 `Offset`、用于 *Certify* 的 *Certificate Request*、批处理中先前的条目所产生的数据。请在快捷方法所返回的请求上设置它，或完整书写该请求。"
-
-#: docs/go/requests.md
-msgid "**An operation without a shortcut**: *Export*, *Check*, *Derive Key*, *Query*, *Hash*, *RNG Retrieve* and every other operation that is not among the 24 ([which have one](1))."
-msgstr "**没有快捷方法的操作**：*Export*、*Check*、*Derive Key*、*Query*、*Hash*、*RNG Retrieve* 以及不在这 24 个之中的其他每个操作（[哪些有快捷方法](1)）。"
 
 #: docs/go/requests.md
 msgid "**A request built from data**, or by code that handles requests of any operation ([Send](1))."
@@ -1734,6 +1734,14 @@ msgid "A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Ty
 msgstr "到另一个对象的链接在 KMIP 2.0 和 2.1 中为 *Link*，带有 *Link Type*；在 3.0 中则每种链接有一个属性（*Replacement Object Link*……）。`kmipkit.LinkTag(linkType, version)` 是链接在某个版本中的标签，`kmipkit.LinkAttribute(linkType, id, version)` 创建该属性，`item.Link()` 读取两种形式中的任何一种："
 
 #: docs/go/requests.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `LinkAttributeTo` takes an `ID` (`kmipkit.NameID(\"new-key\")`), and `item.LinkedID()` gives the `ID`, with its kind. From 1.6.0 on."
+msgstr "在 KMIP 3.0 中，链接可以用对象的 *Name* 而不是其标识符来指明对象：`LinkAttributeTo` 接受 `ID`（`kmipkit.NameID(\"new-key\")`），`item.LinkedID()` 给出该 `ID` 及其类别。自 1.6.0 起。"
+
+#: docs/go/requests.md
+msgid "`item.ObjectType()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
+msgstr "`item.ObjectType()` 根据标签说明以条目形式构造的托管对象（*Symmetric Key*、*Certificate*……）的 *Object Type*。自 1.6.0 起。"
+
+#: docs/go/requests.md
 msgid "Reading one: `Child(tag)` is the first item with the tag directly inside, `Children(tag)` all of them, `Find(tag)` searches the whole tree; each is `nil` (or empty) when there is none, and a method of a `nil` item returns nothing. `Equal(other)` is whether two items are the same, with all that is inside; a *Big Integer* is its bytes, so `01` is not `00 01` (from 1.6.0 on). A path reads in one line:"
 msgstr "读取条目：`Child(tag)` 是直接位于内部的、带有该标签的第一个条目，`Children(tag)` 是全部，`Find(tag)` 搜索整个树；没有时各为 `nil`（或空），`nil` 条目的方法不返回任何内容。`Equal(other)` 说明两个条目及其内部的所有内容是否相同；*Big Integer* 按其字节比较，因此 `01` 不等于 `00 01`（自 1.6.0 起）。因此可以用一行读取一条路径："
 
@@ -1862,6 +1870,10 @@ msgid "**The credentials of the client are not added**: the message has to have 
 msgstr "**不会加入客户端的凭据**：消息必须带有自己的凭据，或服务器必须通过客户端的证书识别它。消息按原样发送，也不判断响应：服务器的拒绝与其他任何响应一样是响应，而不是错误。属于连接的内容仍然有效：它的大小限制、时间限制（对该消息为 `CallOptions.ExchangeTimeout`）、编码（采用 JSON 或 XML 的连接会对两者进行转换）、在丢失时重新打开，以及跟踪。可能已到达服务器的消息绝不会再次发送。会向[请求钩子](1)显示它，由后者放行或拒绝。`AsyncPool.GoExchange` 以不等待的方式进行。"
 
 #: docs/go/requests.md
+msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `Extensions` of a response go with it, and nothing else of its `ResponseInfo`. A request that the version cannot say is a `StatusInvalidRequest`, and an item that is not the payload of that operation a `StatusInvalidArgument`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
+msgstr "它适用于每个操作，并且双向可用：也可以从请求的条目得到请求，即程序的传输所得到的或[请求钩子](1)所看到的条目；还可以得到响应的条目，用于自行响应的传输。响应的 `Extensions` 随之一起，其 `ResponseInfo` 的其他内容则不包括。版本无法表达的请求为 `StatusInvalidRequest`，不是该操作载荷的条目为 `StatusInvalidArgument`。消息的其余部分，即消息头和各批处理项，[按标签](2)访问。"
+
+#: docs/go/requests.md
 msgid "A server that does not follow KMIP may answer something the response struct cannot hold, and the call fails with `StatusInvalidResponse`. `SendRaw` sends the request as always and returns the *Response Payload* as an item, unread. Nothing is set apart or rewritten: with `UnreadableAttributesKeep` in the call or the connection, the attributes a typed response would put in `UnreadAttributes` are still where the server put them ([profiles](1)):"
 msgstr "不遵循 KMIP 的服务器可能会以响应结构无法容纳的内容响应，这时调用以 `StatusInvalidResponse` 失败。`SendRaw` 像平常一样发送请求，并以条目形式返回 *Response Payload*，而不读取它。不会分出或改写任何内容：在调用或连接中使用 `UnreadableAttributesKeep` 时，类型化的响应会放入 `UnreadAttributes` 的属性，仍位于服务器所放置的位置（[profile](1)）："
 
@@ -1890,8 +1902,12 @@ msgid "Every mask is a type whose bits combine with `|`: `CryptographicUsageMask
 msgstr "每个掩码都是一个类型，其各个位用 `|` 组合：`CryptographicUsageMaskEncrypt | CryptographicUsageMaskDecrypt`，输出为 `Encrypt | Decrypt`。"
 
 #: docs/go/requests.md
-msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. `LibraryVersion()` is the version of the native library (`1.5.1`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
-msgstr "在运行时，`ValueName(tag, value)` 给出标签所含枚举的某个值（或掩码的一个位）的名称，`DescribeMask(tag, bits)` 给出每个位的名称，两者都根据数字。`LibraryVersion()` 是本机库的版本（`1.5.1`），`LibraryPath()`（自 1.3.0 起）是它的文件，`ABIVersion()` 是它的二进制接口（`2`，必须为 `ABI`），`ModuleVersion` 是该模块的版本。"
+msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. The other way round, for a name that a program reads from its configuration, `ValueFromName(TagHashingAlgorithm, \"SHA-256\")` and `TagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `ValueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `tag.InVersion(version)` does of a tag. `tag.WireName()` and `ValueWireName(tag, value)` give the name of JSON and XML; `AllTags()` is every tag, and `ValuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. `ValueName`, `DescribeMask` and `tag.InVersion` were there before; the rest is from 1.6.0 on."
+msgstr "在运行时，`ValueName(tag, value)` 给出标签所含枚举的某个值（或掩码的一个位）的名称，`DescribeMask(tag, bits)` 给出每个位的名称，两者都根据数字。反过来，对于程序从配置中读取的名称，`ValueFromName(TagHashingAlgorithm, \"SHA-256\")` 和 `TagFromName(\"Unique Identifier\")` 接受规范中的名称，或 JSON 和 XML 中的名称（`SHA_256`、`UniqueIdentifier`），写法须与其中完全一致；`ValueInVersion(tag, value, version)` 说明某个 KMIP 版本是否具有某个值，与 `tag.InVersion(version)` 对标签所做的相同。`tag.WireName()` 和 `ValueWireName(tag, value)` 给出 JSON 和 XML 中的名称；`AllTags()` 是所有标签，`ValuesOf(tag)` 是标签所含枚举的每个值，或其掩码的每个位。*PKCS#11 Function* 和 *PKCS#11 Return Code* 使用 PKCS#11 的名称（`C_Initialize`、`OK`），而消息中含有的是它们的编号。`ValueName`、`DescribeMask` 和 `tag.InVersion` 以前就有；其余自 1.6.0 起。"
+
+#: docs/go/requests.md
+msgid "`LibraryVersion()` is the version of the native library (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
+msgstr "`LibraryVersion()` 是本机库的版本（`1.6.0`），`LibraryPath()`（自 1.3.0 起）是它的文件，`ABIVersion()` 是它的二进制接口（`2`，必须为 `ABI`），`ModuleVersion` 是该模块的版本。"
 
 #: docs/go/shortcuts.md
 msgid "Shortcuts: the Rust calls in Go"
@@ -1942,8 +1958,8 @@ msgid "Every starting call"
 msgstr "每个起始调用"
 
 #: docs/go/shortcuts.md
-msgid "The 24 calls every binding has ([the list](1)). The other operations have no shortcut in Go: their request is written with its fields ([every operation](2))."
-msgstr "每个绑定都有的 24 个调用（[列表](1)）。其他操作在 Go 中没有快捷方法：它们的请求用各字段书写（[每个操作](2)）。"
+msgid "The 24 calls every binding has ([the list](1)). Those of the other operations have no options ([below](2))."
+msgstr "每个绑定都有的 24 个调用（[列表](1)）。其他操作的调用没有选项（[见下文](2)）。"
 
 #: docs/go/shortcuts.md
 msgid "`kmipkit.NewSymmetricKeyRequest(algorithm, length, ...)`; sent at once: `client.CreateSymmetricKey(ctx, algorithm, length, ...)`"
@@ -1960,6 +1976,14 @@ msgstr "`kmipkit.NewDeleteAttributeRequest(id, attribute)`：一个 `Tag` 或 *A
 #: docs/go/shortcuts.md
 msgid "The arguments have the types of the fields they fill: an `ID`, data and signatures as `[]byte`, an attribute, a reason, an object or a wrapping specification as an `*Item` (built with the typed structures: `RevocationReason{...}.Item()`, `SymmetricKey{...}.Item()`, `CryptographicParameters{...}.Item()`; [items](1)), an algorithm as a `CryptographicAlgorithm`, a tag as a `Tag`."
 msgstr "各参数的类型就是它们所填写字段的类型：标识符为 `ID`，数据和签名为 `[]byte`，属性、原因、对象或包装规范为 `*Item`（用类型化的结构构造：`RevocationReason{...}.Item()`、`SymmetricKey{...}.Item()`、`CryptographicParameters{...}.Item()`；[条目](1)），算法为 `CryptographicAlgorithm`，标签为 `Tag`。"
+
+#: docs/go/shortcuts.md
+msgid "From 1.6.0 on there is one for each other operation too, which takes what Rust's takes. It has no options: the other fields are set in the request it returns."
+msgstr "自 1.6.0 起，其他每个操作也各有一个快捷方法，它接受的内容与 Rust 的相同。它没有选项：其他字段在它返回的请求中设置。"
+
+#: docs/go/shortcuts.md
+msgid "The *Object Type* of `NewImportRequest` is read from the object, that of `NewCreateSplitKeyRequest` is *Split Key*, and the *Put Function* of `NewPutRequest` is *New*."
+msgstr "`NewImportRequest` 的 *Object Type* 从对象中读取，`NewCreateSplitKeyRequest` 的是 *Split Key*，`NewPutRequest` 的 *Put Function* 是 *New*。"
 
 #: docs/go/shortcuts.md
 msgid "Every refinement"
@@ -2146,8 +2170,8 @@ msgid "`client.Retire` is a convenience of this library over standard operations
 msgstr "`client.Retire` 是该库基于标准操作提供的便利功能，而不是 KMIP 的操作：对象的 *State* 的 *Get Attributes*（只读取状态：响应中库无法读取的属性会搁置一旁，无论选项如何指定）、只在状态为 *Active* 时使用的 *Revoke*（在 KMIP 3.0 中，除非原因是泄露，否则为 *Deactivate*）以及 *Destroy*，每个在各自的消息中。`kmipkit.WithState(kmipkit.StateDeactivated)` 给出程序所知道的状态，并省去 *Get Attributes*。第一个失败的请求就是错误，已完成的内容不会撤销（[使对象退役](1)）。"
 
 #: docs/go/keys.md
-msgid "The other operations of an object's life: *Archive* and *Recover* move it to and from storage the server keeps apart, *Obliterate* (KMIP 3.0) removes even its record, *Check* asks whether it may be used for something, and *Obtain Lease* asks for a lease to use it. All are methods with the same shape, written with the request form as they have no shortcut ([every operation](1)). A key that was compromised is revoked with `kmipkit.RevocationReasonCodeKeyCompromise` and the date it happened, `kmipkit.WithCompromisedAt(seconds)`."
-msgstr "对象生命周期的其他操作：*Archive* 和 *Recover* 将其移入和移出服务器单独保存的存储，*Obliterate*（KMIP 3.0）连其记录也移除，*Check* 询问是否可以把它用于某种用途，*Obtain Lease* 要求使用它的租约。它们都是具有同样形式的方法，由于没有快捷方法，用请求形式编写（[每个操作](1)）。已泄露的密钥使用 `kmipkit.RevocationReasonCodeKeyCompromise` 和发生的日期 `kmipkit.WithCompromisedAt(seconds)` 吊销。"
+msgid "The other operations of an object's life: *Archive* and *Recover* move it to and from storage the server keeps apart, *Obliterate* (KMIP 3.0) removes even its record, *Check* asks whether it may be used for something, and *Obtain Lease* asks for a lease to use it. All are methods with the same shape ([every operation](1)). A key that was compromised is revoked with `kmipkit.RevocationReasonCodeKeyCompromise` and the date it happened, `kmipkit.WithCompromisedAt(seconds)`."
+msgstr "对象生命周期的其他操作：*Archive* 和 *Recover* 将其移入和移出服务器单独保存的存储，*Obliterate*（KMIP 3.0）连其记录也移除，*Check* 询问是否可以把它用于某种用途，*Obtain Lease* 要求使用它的租约。它们都是具有同样形式的方法（[每个操作](1)）。已泄露的密钥使用 `kmipkit.RevocationReasonCodeKeyCompromise` 和发生的日期 `kmipkit.WithCompromisedAt(seconds)` 吊销。"
 
 #: docs/go/keys.md
 msgid "A key pair is created in one request, with attributes for both halves and for each: the algorithm and the length, and `WithAttribute`, go in the common attributes; `WithKeyPairName(private, public)`, `WithKeyPairUsage(private, public)`, `WithPrivateKeyAttribute` and `WithPublicKeyAttribute` in those of one key. In KMIP a name is of one object only, so each key has its own:"
@@ -2336,6 +2360,14 @@ msgstr "是否可以确定服务器没有收到任何内容。发送多个请求
 #: docs/go/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `\"1.4\"`), `Waited` (for a pool whose connections were all in use; in whole milliseconds: 0 if it was less than one, and negative for any other failure), `ItemName` with `KMIPVersion`, or with `Product` and `ProductVersion` (what that version of KMIP or of a vendor's product lacks), `ProductVersions` (those a profile knows, when it is asked for another), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `Missing` and `Unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `TTLVProblem` (a `TTLVProblem`), `TTLVOffset` and `TTLVValue` (what is wrong with the TTLV, at which byte, and the number it is about), `ItemPath` (where a JSON or XML document is wrong), `Problem` (what is wrong with a value, a document or a profile, without where), `Step` (what the wrapping of a key for a cloud was doing), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). `Setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is empty or 0 (`TTLVOffset` is then -1). Nil if the failure has none of them."
 msgstr "错误以值的形式所知道的内容，即 `ErrorValues`，使程序不必在文本中查找：`RequestedIdentifier` 和 `AnsweredIdentifier`（涉及另一个对象的响应；两者都是完整的，消息中有每个标识符的前 128 个字符）；`UnreadableAttributes`（没有读取的属性的标签）；`ServerVersions`（没有共同版本时服务器所提供的版本，例如 `\"1.4\"`）；`Waited`（用于全部连接都在使用中的连接池；以整毫秒计：不足一毫秒时为 0，对于其他任何失败为负数）；`ItemName` 及 `KMIPVersion`，或及 `Product` 和 `ProductVersion`（该 KMIP 版本或厂商产品的该版本缺少什么）；`ProductVersions`（要求 profile 的另一个版本时，它所知道的版本）；`Tag`、`ParentTag`、`ExpectedTag`、`ExpectedType` 和 `FoundType`（消息中不符合 KMIP 定义的条目、它所在的结构以及所期望的内容）；`Missing` 和 `Unexpected`（该结构是否缺少该条目，或是否不应有却有，或出现次数超过 KMIP 所允许的）；`TTLVProblem`（一个 `TTLVProblem`）、`TTLVOffset` 和 `TTLVValue`（TTLV 有什么错误、在哪个字节以及所涉及的数字）；`ItemPath`（JSON 或 XML 文档有误的位置）；`Problem`（值、文档或 profile 有什么错误，不含位置）；`Step`（为云包装密钥时正在做什么）；以及 `ProfileFile`、`ProfileLine`、`ProfileColumn` 和 `ProfileKey`（profile 有误的位置）。`Setting` 是无法使用的 TLS 设置，用[在每种语言中都相同的词](1)表示（自 1.5.0 起）。不属于该失败的内容为空或 0（这时 `TTLVOffset` 为 -1）。如果该失败没有其中任何内容，则为 nil。"
+
+#: docs/go/errors.md
+msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A slice of `LoadProblem`."
+msgstr "遭到拒绝的厂商文件（[你自己的厂商](1)）中的所有错误，逐项列出：所在行、列、键以及错误内容；对于 profile，只有第一个错误。自 1.6.0 起。为 `LoadProblem` 的切片。"
+
+#: docs/go/errors.md
+msgid "A `*Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `nil` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr "一个 `*Sent`，说明服务器所拒绝的请求是如何写出的：它的操作、编码、所使用的设置（先是调用的设置，再是连接的设置，然后是其 profile 的设置）以及 profile。由此可以判断原因是否可能在于某项设置。如果服务器没有拒绝该请求，或该请求不是由库写出的，则为 `nil`。自 1.6.0 起。"
 
 #: docs/go/errors.md
 msgid "The message is larger than MaxMessageSize, or an item to send than 4 GiB."
@@ -3014,8 +3046,8 @@ msgid "A panic of the Rust library is not a crash: it becomes an error of the ki
 msgstr "Rust 库的 panic 不是崩溃：它成为类别为 `INTERNAL` 的错误。"
 
 #: docs/go/troubleshooting.md
-msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.5.1`, or a pseudo-version for a commit not released)."
-msgstr "本机库的版本和 ABI，`kmipkit.LibraryVersion()` 和 `kmipkit.ABIVersion()`；库来自哪里（C 发布版本的归档及其平台，或构建它的提交：在克隆的仓库中运行 `git rev-parse HEAD`）；以及 `go.mod` 中的模块版本（`v1.5.1`，或对于尚未发布的提交为伪版本）。"
+msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.6.0`, or a pseudo-version for a commit not released)."
+msgstr "本机库的版本和 ABI，`kmipkit.LibraryVersion()` 和 `kmipkit.ABIVersion()`；库来自哪里（C 发布版本的归档及其平台，或构建它的提交：在克隆的仓库中运行 `git rev-parse HEAD`）；以及 `go.mod` 中的模块版本（`v1.6.0`，或对于尚未发布的提交为伪版本）。"
 
 #: docs/go/troubleshooting.md
 msgid "`go version`, `go env CGO_ENABLED CC`, the system and processor, the OpenSSL the library runs with (`kmipkit.OpenSSLVersion()`), and from 1.3.0 on the file that was loaded (`kmipkit.LibraryPath()`)."
@@ -3826,6 +3858,10 @@ msgid "Reads only the forms the KMIP Profiles define (`TextReadingStrict`)."
 msgstr "只读取 KMIP Profiles 所定义的各形式（`TextReadingStrict`）。"
 
 #: docs/go/settings.md
+msgid "`settings.Naming(\"Cosmian KMS\")`, of the `Settings` that `client.Settings()` gives, gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr "`client.Settings()` 所给出的 `Settings` 的 `settings.Naming(\"Cosmian KMS\")` 给出与客户端读写方式相同的命名设置：它依据客户端的设置，并能识别所列产品的名称。自 1.6.0 起。"
+
+#: docs/go/settings.md
 msgid "What printing shows"
 msgstr "输出时显示什么"
 
@@ -4234,8 +4270,8 @@ msgid "**`Close` of a lent client gives its connection back.** A client that is 
 msgstr "**对借出的客户端调用 `Close` 会归还其连接。** 从不关闭的客户端在垃圾收集器找到它时归还，这可能会晚得多：在此之前，连接池会少一个连接。"
 
 #: docs/go/concurrency.md
-msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many are open and free, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
-msgstr "**`Size`** 是连接池最多可以有的连接数，**`Idle`** 是已打开而空闲的连接数，**`InUse`**（自 1.2.0 起）是已借出的连接数。连接池关闭之后，三者都为 0。**`Closed`**（自 1.3.0 起）说明它是否已关闭。"
+msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many nobody is using, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
+msgstr "**`Size`** 是连接池最多可以有的连接数，**`Idle`** 是没有人使用的连接数，**`InUse`**（自 1.2.0 起）是已借出的连接数。连接池关闭之后，三者都为 0。**`Closed`**（自 1.3.0 起）说明它是否已关闭。"
 
 #: docs/go/concurrency.md
 msgid "**`ValidateRequest` and `PreviewRequest`** are those of a client ([diagnostics](1)) for a request that would go through the pool. They take no connection, send nothing and do not wait: the request is checked for the version the pool's first connection agreed on."
@@ -4244,6 +4280,10 @@ msgstr "**`ValidateRequest` 和 `PreviewRequest`** 与客户端的相同（[诊�
 #: docs/go/concurrency.md
 msgid "**`Pool.Close`** closes the pool and the clients it lent, each after the call it is in, which it waits for. Every later call of theirs fails with `kmipkit.ErrClosed`, as an `Acquire` that was waiting does, and nothing is sent."
 msgstr "**`Pool.Close`** 关闭连接池及其借出的客户端，每个客户端都在其所处的调用之后关闭，并会等待该调用。这些客户端之后的每个调用都以 `kmipkit.ErrClosed` 失败，正在等待的 `Acquire` 也是如此，不发送任何内容。"
+
+#: docs/go/concurrency.md
+msgid "**`Pool.CloseNow`**, from 1.6.0 on, does not wait: the calls under way end as they would, and what the pool has is freed then, in another goroutine. Every other call fails with `kmipkit.ErrClosed`. A `Close` after it waits."
+msgstr "**`Pool.CloseNow`**（自 1.6.0 起）不等待：进行中的调用照常结束，随后在另一个 goroutine 中释放连接池所拥有的内容。其他每个调用都以 `kmipkit.ErrClosed` 失败。在它之后的 `Close` 会等待。"
 
 #: docs/go/concurrency.md
 msgid "**What is changed on a lent client** (`SetSettings`, `SetTrace`, `SetRequestHook`, `AddCredential`...) is that borrower's until `Close`: the next one gets the connection as the pool's `Options` say. The pool itself, which all its goroutines share, has no settings to change once made; a request that needs others says so in its `CallOptions` ([settings](1))."
@@ -4302,6 +4342,14 @@ msgid "**`Close`** closes the clients taken with `Acquire`, and waits for the re
 msgstr "**`Close`** 关闭用 `Acquire` 取得的客户端，并等待进行中的请求得到响应或失败：这可能比限制每次读取和写入的 `Options.Timeout` 更久，因为请求可能会等待连接，用时可达其 `ExchangeTimeout`，并可能[再次发送](1)。然后它关闭各连接并停止线程。在 `Close` 之后给出的请求以 `the asynchronous pool is closed` 失败。"
 
 #: docs/go/concurrency.md
+msgid "**`CloseNow`**, from 1.6.0 on, does not wait, and may be called from anywhere. The requests under way end as they would; those that wait for a connection fail with the kind `StatusConfiguration` and are not sent; those given later, with `kmipkit.ErrClosed`."
+msgstr "**`CloseNow`**（自 1.6.0 起）不等待，并且可以从任何地方调用。进行中的请求照常结束；正在等待连接的请求以类别 `StatusConfiguration` 失败，并且不会发送；之后给出的请求以 `kmipkit.ErrClosed` 失败。"
+
+#: docs/go/concurrency.md
+msgid "**`kmipkit.NewAsyncPoolContext(ctx, options, size)`**, from 1.6.0 on, is `NewAsyncPool` until `ctx` ends: then the opening ends too, with an error of kind `StatusCancelled` in which `errors.Is` finds that of `ctx`."
+msgstr "**`kmipkit.NewAsyncPoolContext(ctx, options, size)`**（自 1.6.0 起）与 `NewAsyncPool` 相同，但只到 `ctx` 结束为止：那时打开过程也会结束，并产生类别为 `StatusCancelled` 的错误，`errors.Is` 可以在其中找到 `ctx` 的错误。"
+
+#: docs/go/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.Acquire(ctx)` gives an `AsyncClient`. `Close` it to give the connection back. From 1.5.0 on."
 msgstr "每个请求使用任意空闲的连接。对于必须通过同一个连接的多个请求，例如服务器与其连接绑定的会话，`pool.Acquire(ctx)` 给出 `AsyncClient`。请用 `Close` 将其关闭来归还连接。自 1.5.0 起。"
 
@@ -4334,8 +4382,8 @@ msgid "The pool has one connection. `Exchange` is called for one request at a ti
 msgstr "该连接池只有一个连接。一次为一个请求在自己的 goroutine 中调用 `Exchange`，因此它可以阻塞：其他 goroutine 会继续。它不能关闭会等待它的连接池：在那里 `Close` 为错误。交给它的切片在它返回时擦除。"
 
 #: docs/go/concurrency.md
-msgid "An exchange that is not answered in 120 seconds, or in the `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`. `Exchange` is not interrupted: the transport's `Close` should make it return. What it returns then is dropped. `LimitNextExchange`, if the transport has it, is told that limit before `Exchange`, on the pool's thread."
-msgstr "在 120 秒之内，或在其 `CallOptions` 的 `ExchangeTimeout` 之内没有得到响应的交互，以 `StatusTimeout` 失败。不会中断 `Exchange`：应由传输的 `Close` 使其返回。它在那时返回的内容会丢弃。如果传输有 `LimitNextExchange`，会在 `Exchange` 之前、在连接池的线程上将该限制告知它。"
+msgid "An exchange that is not answered in the time that `ExchangeTimeout() time.Duration` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit) says, or in the `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`. `Exchange` is not interrupted: the transport's `Close` should make it return. What it returns then is dropped. `LimitNextExchange`, if the transport has it, is told that limit before `Exchange`, on the pool's thread."
+msgstr "在传输的 `ExchangeTimeout() time.Duration`（自 1.6.0 起；没有它或为 0 时为 120 秒；负数表示没有限制）所说的时间之内，或在其 `CallOptions` 的 `ExchangeTimeout` 之内没有得到响应的交互，以 `StatusTimeout` 失败。不会中断 `Exchange`：应由传输的 `Close` 使其返回。它在那时返回的内容会丢弃。如果传输有 `LimitNextExchange`，会在 `Exchange` 之前、在连接池的线程上将该限制告知它。"
 
 #: docs/go/concurrency.md
 msgid "An `*Error` of kind `StatusConfiguration` that `Exchange` returns says that nothing was sent: the request fails with that kind, its `NothingWasSent` is true, and the transport stays for the next one. From 1.5.0 on."
@@ -4550,6 +4598,10 @@ msgid "`Incoming` fails as `Accept` does, but for the handshake. `Close` of an `
 msgstr "除握手之外，`Incoming` 的失败方式与 `Accept` 相同。对没有进行握手的 `*Incoming` 调用 `Close` 会关闭其连接，`Closed()` 说明是否已不能再进行握手。"
 
 #: docs/go/server-requests.md
+msgid "`incoming.Fd()`, from 1.6.0 on, is the number of its socket, for `syscall.SetsockoptInt` of what the listener has no setting for. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
+msgstr "`incoming.Fd()`（自 1.6.0 起）是其套接字的编号，用于以 `syscall.SetsockoptInt` 设置监听器没有相应设置的内容。套接字仍归库所有：不要关闭、读取或写入它，也不要在握手之后使用它。"
+
+#: docs/go/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.ReadExactly(n)` gives the program the next bytes of the connection, as many as it asks for and none beyond."
 msgstr "透传 TLS 的负载均衡器可以在 TLS 握手之前发送一个头部，说明是谁发起了连接（PROXY 协议）。库不读取该头部。自 1.5.0 起，`incoming.ReadExactly(n)` 会把连接上接下来的字节交给程序：要多少给多少，绝不多读。"
 
@@ -4582,8 +4634,8 @@ msgid "For a program that carries the messages itself, `kmipkit.Respond(handler,
 msgstr "对于自行传送消息的程序，`kmipkit.Respond(handler, request)` 把一条采用 TTLV 的请求消息转换为它的响应消息，而不涉及连接："
 
 #: docs/go/server-requests.md
-msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `MaxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `MaxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`kmipkit.RespondWith` 还接受 `*kmipkit.RespondOptions`：`TimeStamp`，即响应的 *Time Stamp*（零：当前时间），以及 `MaxMessageSize` 和 `MaxDepth`，即读取请求时的限制（0：16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。请求可以有 262,144 个条目，如果按 `MaxMessageSize` 每 64 字节一个计算得出的数更大，则为该数；此调用不会更改它。自 1.6.0 起，响应的字节数最多为请求的 *Maximum Response Size* 所说的数，并且最多为 `MaxMessageSize`，如果 64 KiB 更大则为 64 KiB：放不下的内容会以 *Response Too Large* 拒绝。"
+msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `MaxMessageSize` if that is more. `MaxMessageItems`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `MaxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgstr "`kmipkit.RespondWith` 还接受 `*kmipkit.RespondOptions`：`TimeStamp`，即响应的 *Time Stamp*（零：当前时间），以及 `MaxMessageSize` 和 `MaxDepth`，即读取请求时的限制（0：16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。请求可以有 262,144 个条目，如果按 `MaxMessageSize` 每 64 字节一个计算得出的数更大，则为该数。`MaxMessageItems`（自 1.6.0 起）可以设置该数。自 1.6.0 起，响应的字节数最多为请求的 *Maximum Response Size* 所说的数，并且最多为 `MaxMessageSize`，如果 64 KiB 更大则为 64 KiB：放不下的内容会以 *Response Too Large* 拒绝。"
 
 #: docs/go/server-requests.md
 msgid "On a connection of a listener, `Receive()` and `Reply(response)` do what `Serve` does, one message at a time: for a program that does something between two of them. `Receive` returns nil when the server closed the connection. The times and the limits are those of the listener."
@@ -4646,8 +4698,8 @@ msgid "Zero value"
 msgstr "零值"
 
 #: docs/go/probe.md
-msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr "`Options`，含有 `Host`、TLS 的各字段、各等待时间（`Timeout`、`ConnectTimeout`、`ExchangeTimeout`）、`MaxMessageSize`、`MaxDepth`、`Username`、`Password` 和 `Credentials`、`HTTPSPath`，并在 `Versions` 中含有要实测的版本。其他一切由探测工具自行决定：设置了其他任何字段都会遭到拒绝，并指明其名称。"
+msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, `Connection` (`ConnectionPerRequest`, from 1.6.0 on, for a server that closes the connection after its answer), and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
+msgstr "`Options`，含有 `Host`、TLS 的各字段、各等待时间（`Timeout`、`ConnectTimeout`、`ExchangeTimeout`）、`MaxMessageSize`、`MaxDepth`、`Username`、`Password` 和 `Credentials`、`HTTPSPath`、`Connection`（`ConnectionPerRequest`，自 1.6.0 起，用于在响应之后关闭连接的服务器），并在 `Versions` 中含有要实测的版本。其他一切由探测工具自行决定：设置了其他任何字段都会遭到拒绝，并指明其名称。"
 
 #: docs/go/probe.md
 msgid "Which ways of talking to the server to measure (`ProbeTransport`): `ProbeTransportTTLVTLS`, `ProbeTransportTTLVHTTPS`, `ProbeTransportJSONHTTPS`, `ProbeTransportXMLHTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4846,6 +4898,10 @@ msgid "The names in JSON and XML, the text for a person and the check of the pro
 msgstr "之后，JSON 和 XML 中的名称、供人阅读的文本以及对产品版本的检查，都与其他任何产品相同。再次加载同一个文件不会改变任何内容。如果文件不符合格式，就会遭到拒绝，并在一个错误的文本中给出全部有误之处，每一处都带有行号以及应为什么内容（`kmipkit vendor check` 会[在程序运行之前](1)说明同样的内容）；如果其内容与库已有的该产品的表不一致，也会遭到拒绝：为类别为 `StatusInvalidArgument` 的错误。文件中的厂商属性会接受检查，但不会保留：它们不需要表（[按厂商和名称](2)）。自 1.5.0 起；当时没有 `format` 的文件仍可加载。"
 
 #: docs/go/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `Problems` of the error. And `ValidateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr "每一项错误也是一个值，含有所在行、列、键以及错误内容：错误的 `Problems`。`ValidateVendor(text)` 检查文件的文本但不加载它，与 `kmipkit vendor check` 相同：在这项检查中，没有 `format` 的文件会遭到拒绝。两者都自 1.6.0 起。"
+
+#: docs/go/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperation` and `AsyncPool.GoOperation`). What comes back is the *Response Payload* as the server sent it:"
 msgstr "对于 KMIP 没有定义的操作，其编号为 `0x80000000` 到 `0x8FFFFFFF`，用其编号和 *Request Payload* 的各字段，通过 `Client.SendOperation`（或 `AsyncPool.SendOperation` 和 `AsyncPool.GoOperation`）请求。返回的是服务器所发送的 *Response Payload*："
 
@@ -4936,6 +4992,10 @@ msgstr "`Message`；`Elapsed`，服务器用了多久。"
 #: docs/go/diagnostics.md
 msgid "A request is sent again ([what is](1)), or connecting is tried again (`ConnectRetry`)."
 msgstr "再次发送请求（[哪些会再次发送](1)），或再次尝试连接（`ConnectRetry`）。"
+
+#: docs/go/diagnostics.md
+msgid "`Operation`, `Duration`, `ErrorKind`, `ResultReason`; `NothingWasSent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent."
+msgstr "`Operation`、`Duration`、`ErrorKind`、`ResultReason`；`NothingWasSent`（自 1.6.0 起）对于已取消的调用，说明是否可以确定没有发送其任何内容。"
 
 #: docs/go/diagnostics.md
 msgid "An event of a newer native library that this package does not know has a `Kind` of its own number; its `Text` still says what."
@@ -5234,12 +5294,12 @@ msgid "`Transfer` takes a client of each server, a name for the source that you 
 msgstr "`Transfer` 接受每台服务器的一个客户端、你为源选择并保留的名称、转移记录的文件以及选项，并给出报告："
 
 #: docs/go/transfer.md
-msgid "All the client can see. An error with `Only`"
-msgstr "客户端能够看到的全部对象。与 `Only` 一起使用时为错误"
+msgid "All the client can see, which in the other languages is what a transfer does if nothing says what. An error with `Only`"
+msgstr "客户端能看到的全部对象；在其他语言中，如果没有指定转移什么，转移就会这样做。与 `Only` 同时使用是错误"
 
 #: docs/go/transfer.md
-msgid "Only these objects, by their identifier in the source"
-msgstr "只有这些对象，按它们在源服务器中的标识符"
+msgid "Only these objects, by their identifier in the source. With neither of the two nothing is moved, and a note of the report says so (from 1.6.0 on)"
+msgstr "只处理这些对象，以它们在源服务器中的标识符指定。两者都没有给出时，不转移任何对象，并由报告中的一条说明指出（自 1.6.0 起）"
 
 #: docs/go/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way: a `TextID`. An empty text is refused, and is not \"no key\""
@@ -5926,12 +5986,12 @@ msgid "Part of the [Go guide](1). What can be relied on today, what can change, 
 msgstr "[Go 指南](1)的一部分。目前可以依赖什么，什么可能改变，以及如何应对。项目的发布版本、各版本以及对每种语言都有效的承诺，见[发布版本](2)和[治理](3)；本页说明它们对 Go 程序意味着什么。"
 
 #: docs/go/stability.md
-msgid "`1.5.1`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.5.1` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.5.1` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
-msgstr "`1.5.1`，这是模块自己的版本：`bindings/go/version.go` 中的 `ModuleVersion`，以 Git 标签 `bindings/go/v1.5.1` 发布（`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`：[安装](1)）。本机库有自己的版本（`kmipkit.LibraryVersion()`，目前为 `1.5.1`）和 ABI（`kmipkit.ABIVersion()`，`2`）。"
+msgid "`1.6.0`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.6.0` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.6.0` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
+msgstr "`1.6.0`，这是模块自己的版本：`bindings/go/version.go` 中的 `ModuleVersion`，以 Git 标签 `bindings/go/v1.6.0` 发布（`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`：[安装](1)）。本机库有自己的版本（`kmipkit.LibraryVersion()`，目前为 `1.6.0`）和 ABI（`kmipkit.ABIVersion()`，`2`）。"
 
 #: docs/go/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
-msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0 和 1.5.1。发布工作流为模块加上 Git 标签 `bindings/go/vX.Y.Z`（Go 对位于子目录中的模块所要求的形式），并创建 GitHub 发布页，其说明指明需要哪个 `kmipkit_c` 以及哪个 ABI。`go get ...@vX.Y.Z` 取得它；不涉及任何注册表。在加上标签之后，工作流向 proxy.golang.org 询问新的版本，这样代理会保留它，pkg.go.dev 会得知它（[发布版本](1)）。"
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1 和 1.6.0。发布工作流为模块加上 Git 标签 `bindings/go/vX.Y.Z`（Go 对位于子目录中的模块所要求的形式），并创建 GitHub 发布页，其说明指明需要哪个 `kmipkit_c` 以及哪个 ABI。`go get ...@vX.Y.Z` 取得它；不涉及任何注册表。在加上标签之后，工作流向 proxy.golang.org 询问新的版本，这样代理会保留它，pkg.go.dev 会得知它（[发布版本](1)）。"
 
 #: docs/go/stability.md
 msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
@@ -5950,8 +6010,8 @@ msgid "Compiled against the C headers, for their ABI (`kmipkit.ABI`, `2`). When 
 msgstr "针对 C 头文件编译，使用它们的 ABI（`kmipkit.ABI`，`2`）。程序启动时，具有另一个 ABI 的库会使其停止（[故障排查](1)）。当两者的 ABI 相同，并且库是头文件所属的发布版本或更新的版本时，两者可以一起工作。"
 
 #: docs/go/stability.md
-msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.5.1`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.5.1` for 1.5.1), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
-msgstr "使用发布版本的程序在 `go.mod` 中有其版本（`github.com/garaguv/KMIPKit/bindings/go v1.5.1`），并与具有其 ABI 的 `kmipkit_c` 一起运行：即其说明所指明的 C 发布版本（对于 1.5.1 为 `c-v1.5.1`），或具有该 ABI 的更新版本。使用尚未发布的提交的程序在 `go.mod` 中则为伪版本，并需要从同一提交构建的本机库："
+msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.6.0`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.6.0` for 1.6.0), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
+msgstr "使用发布版本的程序在 `go.mod` 中有其版本（`github.com/garaguv/KMIPKit/bindings/go v1.6.0`），并与具有其 ABI 的 `kmipkit_c` 一起运行：即其说明所指明的 C 发布版本（对于 1.6.0 为 `c-v1.6.0`），或具有该 ABI 的更新版本。使用尚未发布的提交的程序在 `go.mod` 中则为伪版本，并需要从同一提交构建的本机库："
 
 #: docs/go/stability.md
 msgid "Keep the two the same, and write the commit down where a reviewer reads it (the project's README, the image's labels)."

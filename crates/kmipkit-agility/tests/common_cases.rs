@@ -10,8 +10,9 @@ use std::time::{Duration, Instant};
 use keys::{At, active, connected, fake, is_refused, over, sent};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::CryptographicParameters;
-use kmipkit::protocol::operations::EncryptRequest;
-use kmipkit::spec::{BlockCipherMode, Operation};
+use kmipkit::protocol::operations::{EncryptRequest, Payload, QueryResponse};
+use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, Operation};
+use kmipkit::ttlv::{self, Value};
 use kmipkit::{Client, ErrorKind, Version, client::Verdict};
 use kmipkit_agility::{
     Encrypted, Guard, InventoryOptions, KeyError, KeySignature, Mode, OldKey, Policy, PolicyError,
@@ -36,8 +37,12 @@ fn rows(name: &str) -> Vec<Vec<&'static str>> {
 
 /// The text a line has in hexadecimal.
 fn text(hex: &str) -> String {
+    String::from_utf8(bytes(hex)).unwrap()
+}
+
+fn bytes(hex: &str) -> Vec<u8> {
     let byte = |at| u8::from_str_radix(&hex[at..at + 2], 16).unwrap();
-    String::from_utf8((0..hex.len()).step_by(2).map(byte).collect()).unwrap()
+    (0..hex.len()).step_by(2).map(byte).collect()
 }
 
 #[test]
@@ -53,6 +58,44 @@ fn common_agility_inventory_as_it_is_now() {
         assert_eq!(lines.len(), 2, "{csv}");
         assert!(lines[1].contains(&text(row[1])), "{csv}");
     }
+}
+
+#[test]
+fn common_agility_reports_as_json() {
+    let json = |text: &str| serde_json::from_str::<serde_json::Value>(text).unwrap();
+    for row in rows("agility_reports_as_json") {
+        let version = match row[0] {
+            "2.1" => Version::V2_1,
+            _ => Version::V3_0,
+        };
+        let payload = ttlv::decode(&bytes(row[2])).unwrap();
+        let Value::Structure(fields) = &payload.value else {
+            panic!("{payload:?}");
+        };
+        let answer = QueryResponse::decode(fields, version).unwrap();
+        let policy = Policy::from_yaml(&text(row[1])).unwrap();
+        let report = policy.check_answer(&answer, version);
+        assert_eq!(json(&report.to_json()), json(&text(row[3])));
+    }
+}
+
+/// The lists have the JSON that the C library gives, with each key and certificate.
+#[test]
+fn the_inventories_are_written_as_json() {
+    let (mut client, _, guard) = connected(Version::V2_1);
+    active(&mut client, &guard, "dek", "a-key");
+    let options = InventoryOptions::default();
+    let keys = guard.inventory(&mut client, options).unwrap().to_json();
+    let keys: serde_json::Value = serde_json::from_str(&keys).unwrap();
+    assert_eq!(keys["complete"], true);
+    assert_eq!(keys["keys"][0]["names"][0], "a-key");
+    assert_eq!(keys["keys"][0]["made_under"], "in force");
+    let none = certificates(&mut client, Duration::ZERO, options).unwrap();
+    let none: serde_json::Value = serde_json::from_str(&none.to_json()).unwrap();
+    assert_eq!(
+        none,
+        serde_json::json!({ "complete": true, "certificates": [] })
+    );
 }
 
 #[test]
@@ -94,6 +137,17 @@ fn common_agility_name_with_a_zero() {
     let error = Policy::from_yaml("format: 1\nname: \"a\\0b\"\n").unwrap_err();
     assert!(matches!(error, PolicyError::Invalid(_)), "{error:?}");
     assert!(error.to_string().contains("zero character"), "{error}");
+}
+
+#[test]
+fn common_agility_values_of_a_rule() {
+    for row in rows("agility_values_of_a_rule") {
+        let read = Policy::from_yaml(&text(row[1]));
+        match row[0] {
+            "taken" => drop(read.unwrap()),
+            _ => assert!(matches!(read, Err(PolicyError::Invalid(_))), "{read:?}"),
+        }
+    }
 }
 
 #[test]
@@ -205,6 +259,34 @@ fn common_agility_link_by_name() {
         made.push(renewed.created.unique_identifier);
     }
     assert_eq!(made[0], made[1]);
+}
+
+#[test]
+fn common_agility_renewal_of_a_reference() {
+    let shared = fake::Shared::new(&[Version::V3_0]);
+    let mut server = shared.0.lock().unwrap();
+    server.issues = true;
+    server.stock_certificates(Version::V3_0);
+    (server.refers, server.links_by_name) = (true, true);
+    drop(server);
+    let mut client = Client::over(shared, Version::V3_0);
+    let found = certificates(&mut client, Duration::ZERO, InventoryOptions::default());
+    let found = found.unwrap().certificates;
+    let web = found.iter().find(|one| one.names == ["web"]).unwrap();
+    let pair = client
+        .create_key_pair(CryptographicAlgorithm::Ec, 256)
+        .send();
+    let key = pair.unwrap().public_key_unique_identifier;
+    assert!(matches!(key, Identifier::Reference(_)), "{key:?}");
+    client.activate(&key).send().unwrap();
+    let options = RenewOptions::default().public_key(key.to_string());
+    let as_text = renew_certificate(&mut client, &web.unique_identifier, &options);
+    let why = as_text.map(|made| made.problems).unwrap_err().to_string();
+    assert!(why.contains("reference"), "{why}");
+    let options = RenewOptions::default().public_key(key.clone());
+    let renewed = renew_certificate(&mut client, &web.unique_identifier, &options).unwrap();
+    assert_eq!(renewed.problems, []);
+    assert_eq!(renewed.created.public_key, Some(key.clone()));
 }
 
 #[test]
@@ -329,6 +411,10 @@ fn common_agility_old_keys_of_a_reencryption() {
             data.cryptographic_parameters = Some(of(BlockCipherMode::Ctr));
             data.authenticated_encryption_tag = None;
         }
+        if row[1] == "cut" {
+            let tag = data.authenticated_encryption_tag.as_mut().unwrap();
+            tag.truncate(12);
+        }
         let mut options = ReencryptOptions::default().parameters(gcm.clone());
         if row[2] != "none" {
             let key = if row[2] == "its" { &old } else { &other };
@@ -339,5 +425,45 @@ fn common_agility_old_keys_of_a_reencryption() {
             "done" => assert!(again.unwrap().is_some(), "{row:?}"),
             _ => assert!(is_refused(&again, ""), "{row:?}: {again:?}"),
         }
+    }
+}
+
+#[test]
+fn common_agility_defaults_by_name() {
+    use kmipkit_agility as agility;
+    let of = |time: Duration| time.as_millis().to_string();
+    let (shortest, longest) = agility::RECONNECT_BETWEEN;
+    let values = [
+        ("every", of(agility::DEFAULT_EVERY)),
+        ("ping", of(agility::DEFAULT_PING)),
+        ("handshakes", agility::DEFAULT_HANDSHAKES.to_string()),
+        (
+            "handshakes_per_address",
+            agility::DEFAULT_HANDSHAKES_PER_ADDRESS.to_string(),
+        ),
+        ("handshake_timeout", of(agility::DEFAULT_HANDSHAKE_TIMEOUT)),
+        (
+            "max_connections",
+            agility::DEFAULT_MAX_CONNECTIONS.to_string(),
+        ),
+        (
+            "max_connections_per_client",
+            agility::DEFAULT_MAX_CONNECTIONS_PER_CLIENT.to_string(),
+        ),
+        (
+            "max_message_size",
+            agility::DEFAULT_MAX_MESSAGE_SIZE.to_string(),
+        ),
+        ("reconnect_shortest", of(shortest)),
+        ("reconnect_longest", of(longest)),
+        ("shortest_interval", of(agility::SHORTEST_INTERVAL)),
+        ("clients_file", agility::CLIENTS_FILE.to_string()),
+        ("state_folder", agility::STATE_FOLDER.to_string()),
+        ("status_file", agility::STATUS_FILE.to_string()),
+    ];
+    let rows = rows("agility_defaults_by_name");
+    assert_eq!(rows.len(), values.len());
+    for (row, (name, value)) in rows.iter().zip(values) {
+        assert_eq!(row[..], [name, &value]);
     }
 }

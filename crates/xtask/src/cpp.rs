@@ -4,6 +4,8 @@
 //! - `bindings/cpp/include/kmipkit/generated/client_ops.inc`
 //! - `bindings/cpp/include/kmipkit/generated/async_pool_ops.inc`
 //! - `bindings/cpp/include/kmipkit/generated/batch_ops.inc`
+//! - `bindings/cpp/include/kmipkit/generated/client_starts.inc` and `async_pool_starts.inc`
+//! - `bindings/cpp/src/generated/started.inc`
 //! - `bindings/cpp/src/generated/constants.cpp`
 //! - `bindings/cpp/src/generated/operations.cpp`
 //! - `bindings/cpp/src/generated/c_names.cpp`
@@ -21,6 +23,7 @@ use crate::attributes::{self, Kind};
 use crate::codegen::Spec;
 use crate::ffi::{self, Field, Operation, Payload, load};
 use crate::ident;
+use crate::starts;
 
 mod types;
 
@@ -31,6 +34,9 @@ const OPERATIONS_HPP: &str = "bindings/cpp/include/kmipkit/generated/operations.
 const CLIENT_OPS_INC: &str = "bindings/cpp/include/kmipkit/generated/client_ops.inc";
 const ASYNC_POOL_OPS_INC: &str = "bindings/cpp/include/kmipkit/generated/async_pool_ops.inc";
 const BATCH_OPS_INC: &str = "bindings/cpp/include/kmipkit/generated/batch_ops.inc";
+const CLIENT_STARTS_INC: &str = "bindings/cpp/include/kmipkit/generated/client_starts.inc";
+const ASYNC_POOL_STARTS_INC: &str = "bindings/cpp/include/kmipkit/generated/async_pool_starts.inc";
+const STARTED_INC: &str = "bindings/cpp/src/generated/started.inc";
 const ATTRIBUTES_INC: &str = "bindings/cpp/include/kmipkit/generated/attributes.inc";
 const ATTRIBUTES_CPP: &str = "bindings/cpp/src/generated/attributes.cpp";
 const CONSTANTS_CPP: &str = "bindings/cpp/src/generated/constants.cpp";
@@ -39,6 +45,7 @@ const TYPES_HPP: &str = "bindings/cpp/include/kmipkit/generated/types.hpp";
 const MESSAGE_EXTENSION_HPP: &str = "bindings/cpp/include/kmipkit/generated/message_extension.hpp";
 const TYPES_CPP: &str = "bindings/cpp/src/generated/types.cpp";
 const TYPES_FIELDS_HPP: &str = "bindings/cpp/tests/types_fields.hpp";
+const OPERATIONS_FIELDS_HPP: &str = "bindings/cpp/tests/operations_fields.hpp";
 const C_NAMES_CPP: &str = "bindings/cpp/src/generated/c_names.cpp";
 
 const HEADERS: &str = "crates/kmipkit-ffi/include";
@@ -56,6 +63,7 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
     let client_ops_inc = generate_client_ops_inc(&operations, &spec)?;
     let async_pool_ops_inc = generate_async_pool_ops_inc(&operations, &spec)?;
     let batch_ops_inc = generate_batch_ops_inc(&operations, &spec)?;
+    let operations_fields_hpp = generate_operations_fields_hpp(&operations, &spec)?;
     let operations_cpp = generate_operations_cpp(&operations, &spec, &names)?;
     let c_names_cpp = generate_c_names_cpp(root, &operations, &kmip_types, &spec)?;
 
@@ -82,12 +90,22 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         (CLIENT_OPS_INC, client_ops_inc),
         (ASYNC_POOL_OPS_INC, async_pool_ops_inc),
         (BATCH_OPS_INC, batch_ops_inc),
+        (
+            CLIENT_STARTS_INC,
+            generate_starts_inc(&operations, &spec, &names, false)?,
+        ),
+        (
+            ASYNC_POOL_STARTS_INC,
+            generate_starts_inc(&operations, &spec, &names, true)?,
+        ),
+        (STARTED_INC, generate_started_inc(&operations, &spec)?),
         (CONSTANTS_CPP, constants_cpp),
         (OPERATIONS_CPP, operations_cpp),
         (TYPES_HPP, types::header(&kmip_types, &names)?),
         (MESSAGE_EXTENSION_HPP, types::alone(&kmip_types, &names)?),
         (TYPES_CPP, types::source(&kmip_types, &names)?),
         (TYPES_FIELDS_HPP, types::test_header(&kmip_types)),
+        (OPERATIONS_FIELDS_HPP, operations_fields_hpp),
         (C_NAMES_CPP, c_names_cpp),
     ];
 
@@ -116,7 +134,7 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
     }
     if check {
         println!(
-            "cpp: the generated C++ is up to date ({} operations, 11 files)",
+            "cpp: the generated C++ is up to date ({} operations, 12 files)",
             operations.len()
         );
     }
@@ -1014,6 +1032,20 @@ fn write_payload_struct(
              \x20   [[nodiscard]] static {name} from_poll(const PollResponse& polled, Version version);"
         );
     }
+    let (what, title, refused) = if is_response {
+        ("response", "Response", "InvalidArgumentError")
+    } else {
+        ("request", "Request", "InvalidRequestError")
+    };
+    let _ = writeln!(
+        out,
+        "\n    /// The payload of this {what} as an item (*{title} Payload*), as `version` writes it. Throws\n\
+         \x20   /// `{refused}` if that version cannot say it. From 1.6.0 on.\n\
+         \x20   [[nodiscard]] Item to_item(Version version) const;\n\n\
+         \x20   /// Reads this {what} from its payload, an item of `version`. Throws `InvalidArgumentError`\n\
+         \x20   /// if it is not the payload of that operation in that version. From 1.6.0 on.\n\
+         \x20   [[nodiscard]] static {name} from_item(const Item& payload, Version version);"
+    );
     let _ = writeln!(
         out,
         "\n    static constexpr spec::Operation operation = spec::Operation::{op_pascal};\n\n\
@@ -1058,6 +1090,146 @@ fn generate_async_pool_ops_inc(operations: &[Operation], spec: &Spec) -> Result<
     Ok(out)
 }
 
+/// The starts of the Rust client that the shortcuts written by hand leave out
+/// ([`starts`]), as members of `Client`, or of `AsyncPool`.
+///
+/// The first argument is of a template, so that what a program writes between
+/// braces (`client.check({.unique_identifier = id})`) is still the request.
+fn generate_starts_inc(
+    operations: &[Operation],
+    spec: &Spec,
+    names: &Names,
+    asynchronous: bool,
+) -> Result<String, String> {
+    let mut out = format!("{NOTICE}\n");
+    let op_names = operation_names(operations, spec)?;
+    for operation in operations {
+        let Some(start) = starts::of(&operation.snake)? else {
+            continue;
+        };
+        let (pascal, spec_name, method) = &op_names[&operation.snake];
+        let request = payload_name(&operation.request, operation, pascal);
+        let response = payload_name(&operation.response, operation, pascal);
+        let result = if asynchronous {
+            format!("std::future<{response}>")
+        } else {
+            response
+        };
+        let fields = cpp_fields(&operation.request, names)?;
+        let mut taken = Vec::new();
+        for name in start.takes {
+            let field = fields.iter().find(|each| each.field.name == *name);
+            let field = field.ok_or_else(|| format!("{}: no field {name}", operation.snake))?;
+            let cpp = field.crossing.cpp_type.as_str();
+            // One that is not said is not given: `with` leaves a field out.
+            let cpp = cpp
+                .strip_prefix("std::optional<")
+                .and_then(|inner| inner.strip_suffix('>'))
+                .unwrap_or(cpp);
+            let parameter = match starts::parameter(&operation.snake, name) {
+                "function" => "number",
+                other => other,
+            };
+            let first = taken.is_empty();
+            let given = |cpp: &str, value: String| (parameter, cpp.to_string(), value);
+            taken.push(
+                if cpp == "Id" || (operation.snake.as_str(), *name) == starts::ONE {
+                    let one = format!("detail::given_id(std::forward<Given>({parameter}))");
+                    if first {
+                        vec![given("Id", one)]
+                    } else {
+                        vec![
+                            given(
+                                "std::string_view",
+                                format!("{{Id::of(std::string({parameter}))}}"),
+                            ),
+                            given("Id", format!("{{std::move({parameter})}}")),
+                        ]
+                    }
+                } else if first {
+                    vec![given(cpp, format!("std::forward<Given>({parameter})"))]
+                } else if cpp == "OperationData" {
+                    vec![
+                        given(
+                            "std::span<const std::uint8_t>",
+                            format!("OperationData::of({parameter})"),
+                        ),
+                        given("detail::GivenData", format!("std::move({parameter})")),
+                    ]
+                } else if *name == "attribute_reference" {
+                    let reference = format!("Structures::attribute_reference({parameter})");
+                    vec![
+                        given("Tag", reference.clone()),
+                        given("VendorAttributeName", reference),
+                        given("Item", format!("std::move({parameter})")),
+                    ]
+                } else {
+                    vec![given(cpp, format!("std::move({parameter})"))]
+                },
+            );
+        }
+        for given in starts::choices(&taken) {
+            out.push('\n');
+            let _ = writeln!(
+                out,
+                "    /// Starts *{spec_name}*: `with` sets any other field. From 1.6.0 on."
+            );
+            let mut parameters = Vec::new();
+            let mut sets = String::new();
+            // First, for an argument is moved into the request.
+            match start.fills {
+                None => {}
+                Some((field, starts::Fill::TypeOf(object))) => {
+                    let _ = writeln!(sets, "        request.{field} = detail::type_of({object});");
+                }
+                Some((field, starts::Fill::Value(table, value))) => {
+                    let _ = writeln!(
+                        sets,
+                        "        request.{field} = spec::{}::{};",
+                        cpp_pascal(table)?,
+                        cpp_pascal(value)?
+                    );
+                }
+            }
+            for (at, ((parameter, cpp, value), name)) in given.iter().zip(start.takes).enumerate() {
+                if at == 0 {
+                    let concept = if cpp == "Id" {
+                        "detail::GivenId".to_string()
+                    } else {
+                        format!("std::convertible_to<{cpp}>")
+                    };
+                    let _ = writeln!(out, "    template <{concept} Given>");
+                    parameters.push(format!("Given&& {parameter}"));
+                } else {
+                    parameters.push(format!("{cpp} {parameter}"));
+                }
+                let _ = writeln!(sets, "        request.{} = {value};", member(name));
+            }
+            let _ = writeln!(
+                out,
+                "    [[nodiscard]] OperationCall<{request}, {result}> {method}({}) {{\n        \
+                 {request} request{{}};\n{sets}        return started(std::move(request));\n    }}",
+                parameters.join(", ")
+            );
+        }
+    }
+    Ok(out)
+}
+
+/// What makes the call of each start, for the `.cpp` of the shortcuts.
+fn generate_started_inc(operations: &[Operation], spec: &Spec) -> Result<String, String> {
+    let mut out = format!("{NOTICE}\n\n");
+    let op_names = operation_names(operations, spec)?;
+    for operation in operations {
+        if starts::of(&operation.snake)?.is_some() {
+            let request =
+                payload_name(&operation.request, operation, &op_names[&operation.snake].0);
+            let _ = writeln!(out, "KMIPKIT_CPP_STARTED({request})");
+        }
+    }
+    Ok(out)
+}
+
 fn generate_batch_ops_inc(operations: &[Operation], spec: &Spec) -> Result<String, String> {
     let mut out = format!("{NOTICE}\n\n");
     let op_names = operation_names(operations, spec)?;
@@ -1071,6 +1243,87 @@ fn generate_batch_ops_inc(operations: &[Operation], spec: &Spec) -> Result<Strin
              \x20   Receipt<{res_name}> add_{method}(const {req_name}& request);"
         );
     }
+    Ok(out)
+}
+
+/// What the test of the operations needs to go over them, as C++ cannot by itself.
+fn generate_operations_fields_hpp(operations: &[Operation], spec: &Spec) -> Result<String, String> {
+    let mut out = format!(
+        "{NOTICE}\n\n\
+         #pragma once\n\n\
+         #include <optional>\n\
+         #include <stdexcept>\n\
+         #include <string_view>\n\n\
+         #include <kmipkit/kmipkit.hpp>\n\n\
+         namespace kmipkit::test {{\n"
+    );
+    let mut uses = String::new();
+    let op_names = operation_names(operations, spec)?;
+    for operation in operations {
+        let (pascal, _, method) = &op_names[&operation.snake];
+        let request = payload_name(&operation.request, operation, pascal);
+        for payload in [&operation.request, &operation.response] {
+            let name = payload_name(payload, operation, pascal);
+            let _ = writeln!(
+                out,
+                "\ntemplate <typename Visit>\n\
+                 void each_field([[maybe_unused]] {name}& value, [[maybe_unused]] Visit&& visit) {{"
+            );
+            for field in &payload.fields {
+                let member = types::name_of(field);
+                let _ = writeln!(out, "    visit(\"{}\", value.{member});", field.name);
+            }
+            out.push_str("}\n");
+        }
+        // The shortcut of the operation, with the values of a request that has them all.
+        let shortcut = match starts::of(&operation.snake)? {
+            None => "nullptr".to_string(),
+            Some(start) => {
+                let mut given = Vec::new();
+                for name in start.takes {
+                    let field = operation.request.fields.iter();
+                    let field = field.clone().find(|field| field.name == *name);
+                    let field = field.ok_or_else(|| format!("{method}: no field {name}"))?;
+                    let member = types::name_of(field);
+                    given.push(if (operation.snake.as_str(), *name) == starts::ONE {
+                        format!("request.{member}.at(0)")
+                    } else {
+                        format!("said(request.{member})")
+                    });
+                }
+                format!(
+                    "[](auto& on, [[maybe_unused]] const {request}& request) {{ return on.{method}({}); }}",
+                    given.join(", ")
+                )
+            }
+        };
+        let _ = writeln!(
+            uses,
+            "    if (name == \"{}\") {{\n\
+             \x20       return use({request}{{}},\n\
+             \x20           [](auto& on, const {request}& request) {{ return on.{method}(request); }},\n\
+             \x20           [](Batch& batch, const {request}& request) {{ return batch.add_{method}(request); }},\n\
+             \x20           {shortcut});\n\
+             \x20   }}",
+            operation.variant
+        );
+    }
+    let _ = writeln!(
+        out,
+        "\n/// What a field has, which may be one that can be absent.\n\
+         template <typename T>\n\
+         T said(const T& value) {{\n    return value;\n}}\n\
+         template <typename T>\n\
+         T said(const std::optional<T>& value) {{\n    return value.value();\n}}\n\n\
+         /// Calls `use` with an empty request of the operation named, what calls its method of a\n\
+         /// client or of an asynchronous pool, what adds it to a batch, and what calls its\n\
+         /// shortcut with the values of a request (null for those that are written by hand).\n\
+         template <typename Use>\n\
+         void with_operation(std::string_view name, Use&& use) {{\n\
+         {uses}\
+         \x20   throw std::runtime_error(\"no operation \" + std::string(name));\n}}\n\n\
+         }} // namespace kmipkit::test"
+    );
     Ok(out)
 }
 
@@ -1141,6 +1394,20 @@ fn generate_operations_cpp(
              }\n",
         );
 
+        // response to_c: what is not of the payload stays out
+        let _ = writeln!(
+            out,
+            "\nkmip_{snake}_response* to_c(const {res_name}& value, Arena& arena) {{\n\
+             \x20   auto* c = arena.alloc<kmip_{snake}_response>();\n\
+             \x20   c->size = sizeof(kmip_{snake}_response);"
+        );
+        for f in &res_fields {
+            let v = format!("value.{}", member(&f.field.name));
+            let expr = f.crossing.put.replace("{v}", &v);
+            let _ = writeln!(out, "    c->{} = {expr};", f.field.name);
+        }
+        out.push_str("    c->extensions = arena.items(value.info.extensions);\n    return c;\n}\n");
+
         // request from_c (for server-to-client requests if needed)
         let _ = writeln!(
             out,
@@ -1184,6 +1451,44 @@ fn generate_operations_cpp(
          \x20   read.info.raw_json = polled.info.raw_json;\n\
          \x20   read.info.raw_xml = polled.info.raw_xml;\n\
          \x20   return read;\n\
+         }\n\n\
+         /// The payload of a request or of a response, which `to_item` makes from its structure.\n\
+         template <typename Payload, typename ToItem>\n\
+         Item payload_to_item(\n\
+         \x20   const Payload& payload, spec::Operation operation, Version version, ToItem to_item) {\n\
+         \x20   Arena arena;\n\
+         \x20   const auto* c = to_c(payload, arena);\n\
+         \x20   kmip_item* made = nullptr;\n\
+         \x20   kmip_error* error = nullptr;\n\
+         \x20   check(to_item(spec::to_raw(operation), c, static_cast<std::uint32_t>(version), &made, &error), &error);\n\
+         \x20   return owned_item(made, \"the payload\");\n\
+         }\n\n\
+         /// The request `C` of `operation` that `payload` says.\n\
+         template <typename C>\n\
+         auto request_from_item(const Item& payload, spec::Operation operation, Version version) {\n\
+         \x20   const ItemPtr given = to_c_item(payload);\n\
+         \x20   C request{};\n\
+         \x20   request.size = sizeof(request);\n\
+         \x20   kmip_owner* owner = nullptr;\n\
+         \x20   kmip_error* error = nullptr;\n\
+         \x20   check(kmip_request_from_item(spec::to_raw(operation), given.get(),\n\
+         \x20             static_cast<std::uint32_t>(version), &request, &owner, &error),\n\
+         \x20       &error);\n\
+         \x20   const Owned<kmip_owner, kmip_owner_free> owned(owner);\n\
+         \x20   return from_c(request);\n\
+         }\n\n\
+         /// The response `C` of `operation` that `payload` says.\n\
+         template <typename C>\n\
+         auto response_from_item(const Item& payload, spec::Operation operation, Version version) {\n\
+         \x20   const ItemPtr given = to_c_item(payload);\n\
+         \x20   C response{};\n\
+         \x20   response.size = sizeof(response);\n\
+         \x20   const ResponseGuard guard(&response);\n\
+         \x20   kmip_error* error = nullptr;\n\
+         \x20   check(kmip_response_from_item(spec::to_raw(operation), given.get(),\n\
+         \x20             static_cast<std::uint32_t>(version), &response, &error),\n\
+         \x20       &error);\n\
+         \x20   return from_c(response);\n\
          }\n\n} // namespace detail\n",
     );
 
@@ -1205,6 +1510,18 @@ fn generate_operations_cpp(
         let _ = writeln!(out, "\nvoid {res_name}::wipe() noexcept {{");
         write_wipe_body(&mut out, &res_fields, true);
         out.push_str("}\n");
+
+        for (name, what) in [(&req_name, "request"), (&res_name, "response")] {
+            let _ = writeln!(
+                out,
+                "\nItem {name}::to_item(Version version) const {{\n\
+                 \x20   return detail::payload_to_item(*this, operation, version, kmip_{what}_to_item);\n\
+                 }}\n\n\
+                 {name} {name}::from_item(const Item& payload, Version version) {{\n\
+                 \x20   return detail::{what}_from_item<kmip_{snake}_{what}>(payload, operation, version);\n\
+                 }}"
+            );
+        }
 
         if snake != "poll" {
             let _ = writeln!(
@@ -1663,6 +1980,21 @@ fn generate_c_names_cpp(
         ("kmip_profile_load_text", "Profile::from_string"),
         ("kmip_vendor_load_file", "load_vendor"),
         ("kmip_vendor_load_text", "load_vendor_text"),
+        ("kmip_vendor_validate", "validate_vendor"),
+        ("kmip_error_problem_at", "Error::problems"),
+        ("kmip_error_sent", "Error::sent"),
+        ("kmip_load_problem", "LoadProblem"),
+        ("kmip_sent", "Sent"),
+        ("kmip_settings_naming", "Settings::naming"),
+        ("kmip_tag_from_name", "tag_from_name"),
+        ("kmip_tag_wire_name", "tag_wire_name"),
+        ("kmip_tag_count", "all_tags"),
+        ("kmip_tag_at", "all_tags"),
+        ("kmip_value_wire_name", "value_wire_name"),
+        ("kmip_value_count", "values_of"),
+        ("kmip_value_at", "values_of"),
+        ("kmip_value_from_name", "value_from_name"),
+        ("kmip_value_in_version", "value_in_version"),
         ("kmip_profile_validate", "Profile::validate"),
         ("kmip_probe_run", "Probe::run"),
         ("kmip_probe_cleanup", "Probe::cleanup"),
@@ -1813,6 +2145,17 @@ fn generate_c_names_cpp(
         ("KMIP_TIME_STAMP_NOW", "TimeStamp::Now"),
         ("KMIP_TIME_STAMP_AT", "TimeStamp::At"),
         ("KMIP_IDENTIFIER_CHECK_OFF", "IdentifierCheck::Off"),
+        ("KMIP_ID_TEXT", "IdKind::Text"),
+        ("KMIP_ID_REFERENCE", "IdKind::Reference"),
+        ("KMIP_ID_NAME", "IdKind::Name"),
+        ("KMIP_ID_PLACEHOLDER", "IdKind::Placeholder"),
+        ("KMIP_ID_INDEX", "IdKind::Index"),
+        // `KMIP_DATA_*`: the messages say it of the kind, not of KMIP's own `Data`,
+        // whose constants begin alike.
+        ("KMIP_DATA_", "DataKind::"),
+        ("KMIP_DATA_BYTES", "DataKind::Bytes"),
+        ("KMIP_DATA_OUTPUT_OF", "DataKind::OutputOf"),
+        ("KMIP_DATA_INDEX", "DataKind::Index"),
         ("KMIP_CLOUD_AWS", "Cloud::Aws"),
         ("KMIP_CLOUD_AZURE", "Cloud::Azure"),
         ("KMIP_CLOUD_GOOGLE", "Cloud::Google"),

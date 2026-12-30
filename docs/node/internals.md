@@ -73,6 +73,7 @@ them and the tests do not call cargo.
 | `tests/library.test.ts` | Loading: the order, the checks of ABI and functions, a library without a feature, the OpenSSL that is used; every function of the headers is bound; CommonJS |
 | `tests/codec.test.ts` | Items in every type and encoding, attributes, structures, the vendors, `Version` as text |
 | `tests/client.test.ts` | Against the test servers, which every binding shares (`crates/kmipkit-test-server`): operations, refusals, batches, the settings and what they change on the wire, transports of the program, pools, hooks, secrets that are erased, closing |
+| `tests/operations.test.ts` | Every operation with every field, from `crates/kmipkit-ffi/tests/operations.txt`, in every form of a call ([testing](../testing.md#every-operation-with-every-field)) |
 | `tests/async_client.test.ts` | `AsyncClient`: several requests over one connection, one nobody waits for or lost goes back, closing it in a function of the library and with its pool. A message already encoded, a payload of the program for an operation of KMIP, and the payload of every answer of a batch |
 | `tests/worker.test.ts` | Workers that end during a call, with the memory they free overwritten |
 | `tests/hints.test.ts` | Every hint of the library read in JavaScript: no name of C or Rust in them |

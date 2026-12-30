@@ -23,9 +23,15 @@ var noWrapper = map[string]string{
 	"kmip_envelope_key":                      "Envelope.Key gives what NewEnvelope was given",
 	"kmip_listener_is_closed":                "Listener.Closed says whether Close was called",
 	"kmip_listener_options_verifies_clients": "ListenerOptions.VerifiesClients reads its field",
-	"kmip_pool_close":                        "Pool.Close closes the clients that Go lent",
+	"kmip_pool_close_and_wait":               "Pool.Close waits for the calls of the clients that Go lent",
+	"kmip_pool_is_closed":                    "Pool.Closed knows it by itself",
+	"kmip_async_pool_is_closed":              "AsyncPool.Closed knows it by itself",
+	"kmip_async_pool_new":                    "kmip_async_pool_open with a null opening is the same",
+	"kmip_async_reply_fail":                  "kmip_async_reply_fail_with with KMIP_STATUS_CONNECTION is the same",
+	"kmip_respond_with":                      "kmip_respond_within with 0 items is the same",
 	"kmip_client_copy_tls_detail":            "Client.TLSDetails asks for the three at once",
 	"kmip_error_set_later_request":           "kmipkit-agility sets Error.NothingWasSent",
+	"kmip_settings_naming":                   "Settings.Naming fills a Naming in Go",
 	"kmip_refusal_accept":                    "a function of Go is not ended before its first line",
 
 	// An Item is a Go value, read from the library's tree whole: there is
@@ -81,6 +87,7 @@ var noWrapper = map[string]string{
 	"kmip_create_request_set_symmetric_key":      "NewSymmetricKeyRequest fills the Go CreateRequest",
 	"kmip_create_request_set_aes_key":            "NewAESKeyRequest fills the Go CreateRequest",
 	"kmip_create_key_pair_request_set_algorithm": "NewCreateKeyPairRequest fills the Go CreateKeyPairRequest",
+	"kmip_item_link":                             "LinkAttribute gives the identifier to kmip_item_link_to",
 	"kmip_register_request_set_object":           "NewRegisterRequest fills the Go RegisterRequest, its type from kmip_item_object_type",
 }
 

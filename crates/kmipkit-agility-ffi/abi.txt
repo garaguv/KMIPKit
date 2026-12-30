@@ -15,6 +15,16 @@ number KMIP_AGILITY_CHECK_DENIED 3
 number KMIP_AGILITY_CHECK_INVALID 2
 number KMIP_AGILITY_CHECK_UNKNOWN 4
 number KMIP_AGILITY_CHECK_VALID 1
+number KMIP_AGILITY_DEFAULT_EVERY_MS 1000
+number KMIP_AGILITY_DEFAULT_HANDSHAKES 64
+number KMIP_AGILITY_DEFAULT_HANDSHAKES_PER_ADDRESS 8
+number KMIP_AGILITY_DEFAULT_HANDSHAKE_TIMEOUT_MS 5000
+number KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS 2048
+number KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS_PER_CLIENT 256
+number KMIP_AGILITY_DEFAULT_MAX_MESSAGE_SIZE 2097152
+number KMIP_AGILITY_DEFAULT_PING_MS 10000
+number KMIP_AGILITY_DEFAULT_RECONNECT_LONGEST_MS 300000
+number KMIP_AGILITY_DEFAULT_RECONNECT_SHORTEST_MS 1000
 number KMIP_AGILITY_EXPORT_CBOM 2
 number KMIP_AGILITY_EXPORT_CSV 1
 number KMIP_AGILITY_FINDING_FILLED 3
@@ -41,6 +51,7 @@ number KMIP_AGILITY_PROBLEM_NOT_MARKED 16
 number KMIP_AGILITY_PROBLEM_OTHER_NAMES 256
 number KMIP_AGILITY_PROBLEM_REPLACED_NOT_ACTIVE 8
 number KMIP_AGILITY_PROBLEM_UNREAD 32
+number KMIP_AGILITY_SHORTEST_INTERVAL_MS 10
 number KMIP_AGILITY_STATUS_EXPIRED 129
 number KMIP_AGILITY_STATUS_FAILED 124
 number KMIP_AGILITY_STATUS_INVALID_POLICY 120
@@ -111,6 +122,15 @@ struct-sized kmip_agility_central_options
     size_t max_message_size
     size_t max_depth
     size_t max_connections_per_client
+    const char * crl_file
+    kmip_bytes crl_pem
+    const char *const * server_names
+    size_t server_names_count
+    size_t max_message_items
+    const char *const * ca_files
+    size_t ca_files_count
+    const char *const * crl_files
+    size_t crl_files_count
 function kmip_agility_central_policies(const kmip_agility_central *, kmip_agility_strings **, kmip_agility_strings **, kmip_agility_error **) -> kmip_status
 function kmip_agility_central_port(const kmip_agility_central *) -> uint16_t
 function kmip_agility_central_refresh(const kmip_agility_central *, kmip_agility_strings **, kmip_agility_error **) -> kmip_status
@@ -132,6 +152,7 @@ function kmip_agility_check_with_server(const char *, const char *, const char *
 function-type kmip_agility_connect_function(void *user, kmip_agility_connecting *connecting) -> void
 opaque kmip_agility_connecting
 function kmip_agility_connecting_fail(kmip_agility_connecting *, const char *, kmip_agility_error **) -> kmip_status
+function kmip_agility_connecting_relay(kmip_agility_connecting *, const kmip_relay *, kmip_agility_error **) -> kmip_status
 function kmip_agility_connecting_use(kmip_agility_connecting *, const kmip_agility_connection *, kmip_agility_error **) -> kmip_status
 struct-sized kmip_agility_connection
     size_t size
@@ -222,6 +243,9 @@ struct-sized kmip_agility_key_request
     uint8_t * public_key_attributes
     size_t public_key_attributes_len
 function kmip_agility_key_request_free(kmip_agility_key_request *) -> void
+function kmip_agility_loaded(uint32_t, const char *) -> void
+function kmip_agility_log_level() -> uint32_t
+function kmip_agility_log_set(uint32_t, kmip_log_function, void *) -> kmip_status
 struct-sized kmip_agility_old_key
     size_t size
     kmip_id unique_identifier
@@ -347,6 +371,8 @@ opaque kmip_agility_trusted_key
 function kmip_agility_trusted_key_free(kmip_agility_trusted_key *) -> void
 function kmip_agility_trusted_key_from_pem(const uint8_t *, size_t, kmip_agility_trusted_key **, kmip_agility_error **) -> kmip_status
 function kmip_agility_validate(const char *, const char *, const kmip_agility_trusted_key *const *, size_t, const char *, kmip_agility_strings **, kmip_agility_error **) -> kmip_status
+function kmip_agility_vendor_load_file(const char *, kmip_agility_error **) -> kmip_status
+function kmip_agility_vendor_load_text(const char *, kmip_agility_error **) -> kmip_status
 struct kmip_bytes
     const uint8_t * data
     size_t len

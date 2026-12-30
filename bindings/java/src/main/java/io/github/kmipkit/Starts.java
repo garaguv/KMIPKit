@@ -46,22 +46,20 @@ final class Starts {
 
     /** Rust's {@code register(object)}: the object, and its type read from it. */
     static RegisterRequest register(Item object) {
-        Objects.requireNonNull(object, "object");
-        MemorySegment item = object.toNative();
-        int objectType;
-        try {
-            objectType = Native.kmip_item_object_type(item);
-        } finally {
-            Native.kmip_item_free(item);
-        }
+        return new RegisterRequest().objectType(objectTypeOf(object)).object(object);
+    }
+
+    /** The <em>Object Type</em> of a managed object, read from it. */
+    static int objectTypeOf(Item object) {
+        int objectType = Objects.requireNonNull(object, "object").objectType().orElse(0);
         if (objectType == 0) {
             String tag = Kmip.tagName(object.tag());
-            throw KmipException.ofBinding(ErrorKind.INVALID_ARGUMENT, "register(object): the object is not a managed "
+            throw KmipException.ofBinding(ErrorKind.INVALID_ARGUMENT, "the object is not a managed "
                 + "object (a Symmetric Key, a Certificate, a Secret Data...) but "
                 + (tag != null ? tag : String.format("the tag 0x%06X", object.tag()))
                 + "; build it with Structures (symmetricKey, privateKey, certificate...)");
         }
-        return new RegisterRequest().objectType(objectType).object(object);
+        return objectType;
     }
 
     /** Rust's {@code locate()}: no condition yet. */
@@ -176,7 +174,7 @@ final class Starts {
             .macData(Objects.requireNonNull(mac, "mac"));
     }
 
-    private static Id required(Id id) {
+    static Id required(Id id) {
         return Objects.requireNonNull(id, "id");
     }
 

@@ -1,0 +1,4 @@
+format: 1
+product: Acme KMS
+short_name: char32_t
+#! 3:13 short_name: "char32_t" is not right

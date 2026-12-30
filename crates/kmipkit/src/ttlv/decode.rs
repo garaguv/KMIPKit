@@ -99,6 +99,7 @@ impl Default for Limits {
 pub fn decode(bytes: &[u8]) -> Result<Ttlv, DecodeError> {
     let limits = Limits {
         max_message_size: usize::MAX,
+        max_message_items: usize::MAX,
         ..Limits::default()
     };
     decode_with(bytes, &limits)
@@ -184,9 +185,19 @@ pub enum DecodeErrorKind {
     StructureOverrun,
     /// The message does not start with a structure.
     NotAStructure,
+    /// What a transport of the program says is wrong with the answer, in its
+    /// words: the library read nothing of it. From 1.6.0 on.
+    Other(String),
 }
 
 impl DecodeError {
+    /// What a transport of the program found wrong in an answer, in its words:
+    /// for the [`Framing`](crate::transport::Error::Framing) it fails with.
+    /// From 1.6.0 on.
+    pub fn other(reason: impl Into<String>) -> DecodeError {
+        DecodeError::at(0, DecodeErrorKind::Other(reason.into()))
+    }
+
     fn at(offset: usize, kind: DecodeErrorKind) -> DecodeError {
         DecodeError { offset, kind }
     }
@@ -194,7 +205,9 @@ impl DecodeError {
 
 impl fmt::Display for DecodeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "invalid TTLV at byte {}: ", self.offset)?;
+        if !matches!(self.kind, DecodeErrorKind::Other(_)) {
+            write!(f, "invalid TTLV at byte {}: ", self.offset)?;
+        }
         match &self.kind {
             DecodeErrorKind::Truncated => f.write_str("input ends in the middle of an item"),
             DecodeErrorKind::TrailingBytes => f.write_str("unexpected bytes after the item"),
@@ -212,6 +225,7 @@ impl fmt::Display for DecodeError {
                 f.write_str("structure contents do not match its length")
             }
             DecodeErrorKind::NotAStructure => f.write_str("a message must be a structure"),
+            DecodeErrorKind::Other(reason) => f.write_str(reason),
         }
     }
 }

@@ -173,6 +173,7 @@ shown as its size only.
 | `error_kind` | The kind of error (`KMIP_STATUS_*`) the call failed with; 0 if it succeeded. From 1.2.0 on. | `KMIP_EVENT_CALL` |
 | `result_reason` | The server's *Result Reason* as KMIP names it (`Item Not Found`), or null. From 1.2.0 on. | `KMIP_EVENT_CALL` |
 | `call_user` | The request of an asynchronous pool the event is of: the `user` given with its completion function. Null in the events of a client. From 1.4.0 on. | All, in an asynchronous pool. |
+| `nothing_was_sent` | Of a call that was cancelled (`error_kind` is `KMIP_STATUS_CANCELLED`), whether it is certain that nothing of it was sent. False: the server may have done it. In every other event it is false, and says nothing. From 1.6.0 on. | `KMIP_EVENT_CALL` |
 
 A field that is not set for an event is null or 0.
 
@@ -453,7 +454,7 @@ them; `tests/logs.rs`, the rules above.
 ## Which library is loaded
 
 `kmip_library_version()` is the version of the library the program runs
-with (`"1.5.1"`), and `kmip_abi_version()` the number of its binary
+with (`"1.6.0"`), and `kmip_abi_version()` the number of its binary
 interface (`2`). The header has no version of its own; it has the ABI it
 describes, `KMIP_ABI_VERSION`. A program that compares the two at start
 finds a library it cannot use before its first call

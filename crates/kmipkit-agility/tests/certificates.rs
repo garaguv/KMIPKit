@@ -502,10 +502,20 @@ fn x509_of(
     from: i64,
     until: i64,
 ) -> Vec<u8> {
-    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
-    let day = |days: i64| now.as_ref().unwrap().as_secs() as i64 + days * DAY as i64;
+    let day = |days: i64| today() + days * DAY as i64;
+    x509_between(public, signer, hosts, day(from), day(until))
+}
+
+/// The same, valid from and until those seconds since 1970.
+fn x509_between(
+    public: &PKey<Public>,
+    signer: &PKey<Private>,
+    hosts: &[&str],
+    from: i64,
+    until: i64,
+) -> Vec<u8> {
     let subject = authority::subject(hosts[0]);
-    let made = authority::certificate(&subject, hosts, public, day(until));
+    let made = authority::certificate(&subject, hosts, public, until);
     let made = X509::from_der(&made).unwrap();
     // The authority of the tests begins every one a day ago.
     let mut again = X509::builder().unwrap();
@@ -514,7 +524,7 @@ fn x509_of(
     again.set_subject_name(made.subject_name()).unwrap();
     again.set_issuer_name(made.issuer_name()).unwrap();
     again.set_pubkey(public).unwrap();
-    let begin = Asn1Time::from_unix(day(from)).unwrap();
+    let begin = Asn1Time::from_unix(from).unwrap();
     again.set_not_before(&begin).unwrap();
     again.set_not_after(made.not_after()).unwrap();
     let mut names = SubjectAlternativeName::new();
@@ -1654,4 +1664,140 @@ fn a_problem_of_a_renewal_is_on_one_line() {
 fn today() -> i64 {
     let now = SystemTime::now().duration_since(UNIX_EPOCH);
     now.unwrap().as_secs() as i64
+}
+
+/// A renewal that stopped is not gone on with for a pair that was *Compromised*
+/// meanwhile.
+#[test]
+fn a_key_compromised_since_does_not_get_the_names() {
+    for own in [true, false] {
+        for private in [true, false] {
+            let (mut client, shared) = connected(Version::V2_1);
+            let old = id_of(&mut client, "web");
+            let web = within(&mut client, 0);
+            let public = match own {
+                true => named(&web, "web").public_key.clone().unwrap(),
+                false => new_pair(&mut client),
+            };
+            let options = match own {
+                true => RenewOptions::default(),
+                false => RenewOptions::default().public_key(public.clone()),
+            };
+            shared.0.lock().unwrap().refuses = vec![Operation::Activate];
+            let first = renew_certificate(&mut client, &old, &options).unwrap();
+            // A Re-certify leaves it Active.
+            let left = if own {
+                &[][..]
+            } else {
+                &[RotationProblemKind::NotActive]
+            };
+            assert_eq!(kinds(&first), left);
+            shared.0.lock().unwrap().refuses.clear();
+            let mut revoked = public.clone();
+            if private {
+                let links = keys::read(&mut client, &public, Tag::Link);
+                let private = links.iter().find_map(|link| match link {
+                    Attribute::Link(link) if link.link_type == LinkType::PrivateKeyLink => {
+                        Some(link.linked_object.clone())
+                    }
+                    _ => None,
+                });
+                revoked = private.unwrap();
+            }
+            let reason = RevocationReason::new(RevocationReasonCode::KeyCompromise);
+            client.revoke(&revoked, reason).send().unwrap();
+            shared.0.lock().unwrap().received.clear();
+            let why = renew_certificate(&mut client, &old, &options);
+            assert!(is_refused(&why, "is Compromised"), "{why:?}");
+            let reads = [Operation::Get, Operation::GetAttributes, Operation::Locate];
+            assert!(sent(&shared).iter().all(|it| reads.contains(it)));
+        }
+    }
+}
+
+/// One asked for with an *Activation Date* waits for it, as with an *Offset*.
+#[test]
+fn with_an_activation_date_the_new_one_waits() {
+    // Valid already, or from then on.
+    for from in [-1, 2] {
+        let (mut client, _) = connected(Version::V2_1);
+        let own = ["own.example.com"];
+        let old = register(&mut client, "own", x509(&authority::key(), &own, -1, 1));
+        client.activate(&old).send().unwrap();
+        let public = new_pair(&mut client);
+        let key = public_of(&mut client, &public);
+        // As if the server had made it so, and the answer had been lost.
+        let made = x509_of(&key, &authority::key(), &own, from, 300);
+        let made = register(&mut client, "own-renewing", made);
+        let link = |kind: LinkType, to: &Identifier| {
+            Attribute::Link(Link {
+                link_type: kind.into(),
+                linked_object: to.clone(),
+            })
+        };
+        add(&mut client, &made, link(LinkType::PublicKeyLink, &public));
+        add(&mut client, &public, link(LinkType::CertificateLink, &made));
+        let options = |date| {
+            let options = RenewOptions::default().public_key(public.clone());
+            options.attribute(Attribute::ActivationDate(date))
+        };
+        let later = options(today() + 2 * DAY as i64);
+        let renewed = renew_certificate(&mut client, &old, &later).unwrap();
+        assert_eq!(renewed.problems, [], "{from}");
+        assert_eq!(renewed.created.unique_identifier, made);
+        assert_eq!(renewed.created.state, Some(State::PreActive));
+        assert_eq!(renewed.created.names, ["own"]);
+        // The date has come.
+        if from < 0 {
+            let come = options(today() - 60);
+            let renewed = renew_certificate(&mut client, &old, &come).unwrap();
+            assert_eq!(renewed.problems, []);
+            assert_eq!(renewed.created.state, Some(State::Active));
+        }
+    }
+}
+
+/// One that ends before it begins is valid at no time.
+#[test]
+fn one_that_ends_before_it_begins_does_not_take_the_name() {
+    let (mut client, _) = connected(Version::V2_1);
+    let own = ["own.example.com"];
+    let old = register(&mut client, "own", x509(&authority::key(), &own, -1, 1));
+    client.activate(&old).send().unwrap();
+    let public = new_pair(&mut client);
+    let key = public_of(&mut client, &public);
+    // Within what two clocks may be apart.
+    let (from, until) = (today() + 200, today() + 100);
+    let made = x509_between(&key, &authority::key(), &own, from, until);
+    register(&mut client, "own-renewing", made);
+    let options = RenewOptions::default().public_key(public);
+    let renewed = renew_certificate(&mut client, &old, &options).unwrap();
+    assert_eq!(kinds(&renewed), [RotationProblemKind::Dates]);
+    assert_eq!(renewed.replaced.names, ["own"]);
+    assert_eq!(renewed.created.state, Some(State::PreActive));
+}
+
+/// The name it had until then does not stay, whoever gave it the other: it would
+/// be one to move in the next renewal.
+#[test]
+fn the_name_of_a_renewal_is_taken_away_at_its_end() {
+    for old_has in [true, false] {
+        let (mut client, shared) = connected(Version::V2_1);
+        shared.0.lock().unwrap().repeats_names = true;
+        let old = id_of(&mut client, "web");
+        let options = RenewOptions::default();
+        let first = renew_certificate(&mut client, &old, &options).unwrap();
+        let new = &first.created.unique_identifier;
+        add(&mut client, new, Attribute::Name(Name::new("web-renewing")));
+        if old_has {
+            add(&mut client, &old, Attribute::Name(Name::new("web")));
+        }
+        let again = renew_certificate(&mut client, &old, &options).unwrap();
+        is_in_place(&mut client, &again, &old, "web");
+        // One that the server does not take away is not a problem.
+        add(&mut client, new, Attribute::Name(Name::new("web-renewing")));
+        shared.0.lock().unwrap().refuses = vec![Operation::DeleteAttribute];
+        let again = renew_certificate(&mut client, &old, &options).unwrap();
+        assert_eq!(again.problems, []);
+    }
 }

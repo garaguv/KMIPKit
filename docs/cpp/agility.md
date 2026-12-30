@@ -100,7 +100,7 @@ core's ([where](install.md#runtime-library-path)).
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees, also [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on). |
 | `certificates`, `renew_certificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `Connection`, `Store`, `StoreOptions`, `Change`, `Stored` | Policies kept outside the program, kept up to date. |
-| `load_profile(path)`, `load_profile_text(text)` | A [server profile](../profiles/format.md) loaded into the agility library, for `Connection::profile_product`. Each library has its own: one loaded with the core's `Profile::load` is not seen here, so a program that needs one in both loads it in both. |
+| `load_profile(path)`, `load_profile_text(text)` | A [server profile](../profiles/format.md) loaded into the agility library, for `Connection::profile_product`. From 1.6.0 on one loaded with the core's `Profile::load` is there too, and needs no call of this. |
 | `CentralServer`, `ClientReport`, `Delivery`, `CentralOptions`, `validate`, `deprecate`, `restore`, `check_with_server` | The central server and its commands. |
 | `KmsReport`, `CheckAnswer` | [Whether a KMS can make the keys](#whether-a-kms-can-make-the-keys) of a policy, and what each program of a central server answered. |
 | `AgilityError` | What went wrong. It derives from `std::runtime_error`, not from `kmipkit::Error`: its `status()` (`Status::InvalidPolicy`, `Io`, `Signature`, `Unavailable`, `Failed`, `Refused`, `Configuration`, `InvalidArgument`, `InvalidRequest`, `Internal`, [those of a rotation](#keys-by-name-rotation-and-the-inventory), [those of a migration](#migration-re-encryption-and-two-signatures)), and for a policy that cannot be read, its `line()`, `column()` and `key()`. What the server or the connection says is one of the core's errors. |
@@ -358,6 +358,39 @@ does not wait for the request under way. `create_key_async`, `rotate_async`,
 the server had already made the new key, or the new certificate, the future does
 not throw, and gives it, with what was left to do in its `problems`. If it is that
 request that fails, the future throws its error: the server may have made it.
+
+### A request at a time
+
+From 1.6.0 on, each task has another pair, with `_steps` at the end, which takes the version of KMIP in place of the
+client and gives a `Steps`. It sends nothing: the program does, [its own way](../agility.md#a-task-a-request-at-a-time).
+
+| With a `Client` | A request at a time |
+|---|---|
+| `guard.key`, `guard.rotate`, `guard.rotate_if_due` | `guard.key_steps`, `guard.rotate_steps`, `guard.rotate_if_due_steps` |
+| `guard.inventory`, `guard.migrate`, `guard.reencrypt` | `guard.inventory_steps`, `guard.migrate_steps`, `guard.reencrypt_steps` |
+| `guard.sign_dual`, `guard.verify_dual` | `guard.sign_dual_steps`, `guard.verify_dual_steps` |
+| `agility::inventory`, `agility::certificates`, `agility::renew_certificate` | `agility::inventory_steps`, `agility::certificates_steps`, `agility::renew_certificate_steps` |
+
+```cpp
+agility::Steps<agility::Rotated> steps = guard.rotate_steps(client.version(), "orders-dek", "orders");
+for (std::vector<agility::Step> asked = steps.next(); !asked.empty(); asked = steps.next()) {
+    try {
+        steps.answer(std::visit(
+            [&](const auto& request) { return client.send_raw(request); }, asked.front().request));
+    } catch (const kmipkit::Error&) {
+        steps.fail(); // With the exception being handled.
+    }
+}
+std::cout << "the new key is " << steps.result().created.unique_identifier.text << "\n";
+```
+
+The `request` of a `Step` is an `AnyRequest`, a `std::variant` of all there may be. Of these tasks only
+`reencrypt_steps` gives several at once. Send them in one `Batch`, in their order, with
+`batch.ephemeral` on those that are `ephemeral`, and call `steps.answer` with the `DecryptResponse` or the
+`EncryptResponse` of each, or `steps.fail` once if the batch fails. `next` throws
+`Status::InvalidArgument`, and changes nothing, if an answer is missing. `close`, or the destructor, stops
+the task before its end: `result` gives the new key if there is one, and otherwise throws a
+`CancelledError`.
 
 ## Certificates that expire, and their renewal
 
@@ -854,9 +887,10 @@ client.set_request_hook(store.guard(agility::Mode::Enforce).hook());
 `Connection::options` takes the `ClientOptions` of the core, and nothing
 else beside it: the whole of a connection, over HTTPS, in JSON or XML, with
 a certificate from memory or in PKCS#12, credentials, a profile. The store
-reads the policies with it, and `Store::check_with` checks a KMS with it. A
-trace and a request hook are of a client, and are refused here. A profile is
-one that the crypto-agility library knows. A central server speaks TTLV over
+reads the policies with it, and `Store::check_with` checks a KMS with it. It may
+have a trace and a request hook, from 1.6.0 on: the store makes
+[a client](#a-client-of-the-program) of it each time. A profile and a vendor are
+ones that the crypto-agility library knows. A central server speaks TTLV over
 TLS only. From 1.4.0 on.
 
 ```cpp
@@ -920,6 +954,36 @@ const agility::Store store(agility::Source::kmip(of_now, {"payments"}));
   replaces it. What it refers to has to live until then.
 - The copies the library makes of a password are wiped, and a `Secret` wipes
   itself ([secrets](../secrets.md)).
+
+#### A client of the program
+
+`Connection::client`, in that function, makes the store use a client of the
+core, connected already: any, also one over a transport of the program
+(`Client::over`), with its trace, its request hook, its credentials and its
+retries. The requests of the store are requests of that client. From 1.6.0 on.
+
+```cpp
+// A client of the program, with its trace, for each connection of the store.
+const auto with_a_trace = [] {
+    ClientOptions server;
+    server.host = "policies.example.com";
+    server.ca_file = "ca.pem";
+    server.certificate_file = "client.pem";
+    server.key_file = "client.key";
+    server.trace = [](const TraceEvent& event) { std::cout << event.text << '\n'; };
+    agility::Connection made;
+    made.client = std::make_shared<Client>(Client::connect(server));
+    return made;
+};
+const agility::Store store(agility::Source::central(with_a_trace));
+```
+
+- **The client is the store's**, which closes it: give a new one each time. To the
+  program it is closed from then on.
+- **For a central server** it is one that `Client::serve` would take: not over HTTPS,
+  nor with a connection for each request.
+- Its functions are called on the thread that uses the connection, the program's or
+  one of the library's, and maybe a moment after the store is closed.
 
 A folder, changed while the program runs
 ([`store.cpp`](../../bindings/cpp-agility/examples/store.cpp)):
@@ -1191,7 +1255,7 @@ the clients, in one of two or in both:
 | `certificate_pem`, `key_pem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, as the rows below. |
 | `pkcs12`, `pkcs12_password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (none: an empty one). |
 | `key_passphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
-| `ca_file`, `ca_pem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
+| `ca_file`, `ca_files`, `ca_pem` | The authorities of the clients' certificates: a PEM file, more files (from 1.6.0 on), PEM in memory, or several of these: all count. |
 
 The other options are those of [a listener](server-requests.md): which
 TLS it accepts (unset, TLS 1.2 or later with the default cipher suites),
@@ -1207,7 +1271,16 @@ and numbers above:
 | `max_message_size` | 0: 2 MiB | The largest answer of a program to a [check](#whether-a-kms-can-make-the-keys) that is read, in bytes. Anything else that a program sends has 64 KiB at most, whatever this says (from 1.6.0 on). |
 | `max_depth` | 0: 64 | The deepest nesting accepted, at most 128. |
 | `max_connections_per_client` | 0: 256 | How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on. |
+| `crl_file`, `crl_files`, `crl_pem` | none: nothing is looked for | The certificate revocation lists (CRL), PEM, in a file, in more files or in memory (all count), in which the certificate of each client and those of its chain are looked for: a revoked one is not let in. A file is read again for each connection, and while it cannot be used, or its *Next Update* has passed, nobody is let in ([revoked certificates](../tls-recipes.md#revoked-certificates)). A connection already open goes on. From 1.6.0 on, as the two rows below. |
+| `server_names` | none: any certificate of the authorities | Lets in only the clients whose certificate is for one of these names, a host name or an IP address. |
+| `max_message_items` | 0: 16,384 | The most items of a message of a client, counting each structure and each field. |
 | `message_timeout` | 0: 120 seconds, or `timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on; before, `Status::InvalidArgument`). From 1.2.0 on. |
+
+The defaults have names, from 1.6.0 on. Those of a central server: `kDefaultEvery`, `kDefaultPing`,
+`kDefaultHandshakes`, `kDefaultHandshakesPerAddress`, `kDefaultHandshakeTimeout`,
+`kDefaultMaxConnections`, `kDefaultMaxConnectionsPerClient`, `kDefaultMaxMessageSize`,
+`kClientsFile`, `kStateFolder` and `kStatusFile`. Those of a store: `kDefaultReconnectShortest`,
+`kDefaultReconnectLongest` and `kShortestInterval`, the last one for both.
 
 A central server and a program of the same process that listens to it
 ([`central.cpp`](../../bindings/cpp-agility/examples/central.cpp)):
@@ -1444,6 +1517,9 @@ for (const auto& answer : answers) {
     }
 }
 ```
+
+The `json` of a `KmsReport`, of a `CheckAnswer` and of a `ClientReport` is the document that [every language gives](../agility.md#the-reports-as-json)
+(from 1.6.0 on).
 
 ## Running the examples
 

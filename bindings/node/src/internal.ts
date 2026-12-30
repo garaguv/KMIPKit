@@ -7,6 +7,7 @@
  */
 
 export { Client } from './client.ts';
+export { relay } from './client.ts';
 export * from './convert.ts';
 export {
   attempt,
@@ -22,6 +23,7 @@ export {
 export * as ffi from './ffi.ts';
 export { Item, takeBuffer, takeText, withBuffer } from './item.ts';
 export * from './life.ts';
+export { logsToo } from './logs.ts';
 export * from './native.ts';
 export * from './options.ts';
 export { AsyncPool, Pool } from './pool.ts';

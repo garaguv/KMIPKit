@@ -192,6 +192,42 @@ fn a_name_gives_the_one_active_key_or_an_error() {
     }
 }
 
+/// It may give one at a time and not say how many there are.
+#[test]
+fn a_key_is_the_only_one_with_its_name_if_that_is_known() {
+    let (mut client, shared, guard) = connected(Version::V2_1);
+    let first = active(&mut client, &shared, &guard, "dek", "k").unique_identifier;
+    shared.0.lock().unwrap().longest_page = 1;
+    let locates = |shared: &Shared| {
+        let sent = sent(shared);
+        sent.iter().filter(|of| **of == Operation::Locate).count()
+    };
+    for (says, asked) in [(true, 1), (false, 2)] {
+        let mut server = shared.0.lock().unwrap();
+        server.says_located_items = says;
+        server.received.clear();
+        drop(server);
+        assert_eq!(guard.key(&mut client, "k").unwrap(), first);
+        assert_eq!(locates(&shared), asked);
+    }
+    // The same one again: it may not be the only one.
+    shared.0.lock().unwrap().ignores_offset_items = true;
+    let error = guard.key(&mut client, "k").unwrap_err();
+    assert!(matches!(error, KeyError::NotKnown(_)), "{error:?}");
+    let error = rotate(&guard, &mut client, "dek").unwrap_err();
+    assert!(matches!(error, KeyError::NotKnown(_)), "{error:?}");
+    assert!(!sent(&shared).contains(&Operation::ReKey));
+
+    let mut server = shared.0.lock().unwrap();
+    (server.ignores_offset_items, server.repeats_names) = (false, true);
+    server.longest_page = usize::MAX;
+    drop(server);
+    active(&mut client, &shared, &guard, "dek", "k");
+    shared.0.lock().unwrap().longest_page = 1;
+    let error = guard.key(&mut client, "k").unwrap_err();
+    assert!(matches!(error, KeyError::Several(_)), "{error:?}");
+}
+
 #[test]
 fn a_rotation_moves_the_name_and_leaves_the_old_key() {
     for version in Version::ALL {
@@ -1057,4 +1093,20 @@ fn what_a_server_calls_a_key_is_on_one_line() {
     let why = why.unwrap_err().to_string();
     assert!(why.contains("9\\nanother line"), "{why}");
     assert!(!why.contains('\n'), "{why:?}");
+}
+
+/// What keeps a key in the server and cannot be read is not what a server does
+/// not say.
+#[test]
+fn whether_a_key_may_leave_the_server_has_to_be_readable() {
+    for tag in [Tag::Sensitive, Tag::Extractable] {
+        let (mut client, shared, guard) = connected(Version::V2_1);
+        guard.set_policy(kept_in(1));
+        active(&mut client, &shared, &guard, "dek", "k");
+        shared.0.lock().unwrap().garbles = vec![tag];
+        shared.0.lock().unwrap().received.clear();
+        let why = rotate(&guard, &mut client, "dek").unwrap_err();
+        assert!(matches!(why, KeyError::NotKnown(_)), "{why:?}");
+        assert!(!sent(&shared).contains(&Operation::ReKey));
+    }
 }

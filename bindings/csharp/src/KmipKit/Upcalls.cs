@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.IO;
 using System.Linq;
+using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -123,6 +125,7 @@ internal static unsafe class Upcalls
                 DurationUs = e.DurationUs,
                 ErrorKind = e.ErrorKind == 0 ? null : ErrorKindExtensions.FromStatus(e.ErrorKind),
                 ResultReason = NativeRead.Text(e.ResultReason),
+                NothingWasSent = e.NothingWasSent != 0,
             };
             try
             {
@@ -364,15 +367,29 @@ internal static unsafe class Upcalls
 
     private static void FailReply(nint reply, Exception failure)
     {
-        string reason = string.IsNullOrEmpty(failure.Message) ? failure.ToString() : failure.Message;
-        if (!SentNothing(failure))
-        {
-            FailReply(reply, reason);
-            return;
-        }
         using var arena = new MarshalArena();
-        Native.kmip_reply_fail_unsent(reply, arena.WriteMessage(reason));
+        nint reason = arena.WriteMessage(ReasonOf(failure));
+        if (SentNothing(failure))
+        {
+            Native.kmip_reply_fail_unsent(reply, reason);
+        }
+        else
+        {
+            Native.kmip_reply_fail_with(reply, StatusOf(failure), reason);
+        }
     }
+
+    private static string ReasonOf(Exception failure) =>
+        string.IsNullOrEmpty(failure.Message) ? failure.ToString() : failure.Message;
+
+    /// <summary>The kind of failure that what a transport threw says, for the library.</summary>
+    private static uint StatusOf(Exception? failure) =>
+        (uint)((failure as KmipException)?.Kind ?? (IsTimeout(failure) ? ErrorKind.Timeout : ErrorKind.Connection));
+
+    /// <summary>Whether it is a time-out of .NET, or what a stream or an HttpClient throws for one.</summary>
+    private static bool IsTimeout(Exception? failure) =>
+        failure is TimeoutException or SocketException { SocketErrorCode: SocketError.TimedOut }
+        || (failure is IOException or OperationCanceledException && IsTimeout(failure.InnerException));
 
     private static void FailReply(nint reply, string reason)
     {
@@ -385,9 +402,10 @@ internal static unsafe class Upcalls
     {
         Guarded(() =>
         {
-            if (Take(user) is ITransport transport)
+            // A transport of the program, or a client that another library is done with.
+            if (Take(user) is IDisposable closed)
             {
-                transport.Dispose();
+                closed.Dispose();
             }
         });
     }
@@ -537,12 +555,11 @@ internal static unsafe class Upcalls
             }
         }
 
-        internal void Fail(Exception failure) => Give(
-            null, () => string.IsNullOrEmpty(failure.Message) ? failure.ToString() : failure.Message, SentNothing(failure));
+        internal void Fail(Exception failure) => Give(null, () => ReasonOf(failure), failure);
 
         internal void Fail(string reason) => Give(null, () => reason);
 
-        private void Give(byte[]? response, Func<string> reason, bool unsent = false)
+        private void Give(byte[]? response, Func<string> reason, Exception? failure = null)
         {
             nint waiting = Interlocked.Exchange(ref _reply, 0);
             if (waiting == 0)
@@ -563,13 +580,13 @@ internal static unsafe class Upcalls
                 {
                     nint text = arena.WriteMessage(reason());
                     given = true;
-                    if (unsent)
+                    if (failure is not null && SentNothing(failure))
                     {
                         Native.kmip_async_reply_fail_unsent(waiting, text);
                     }
                     else
                     {
-                        Native.kmip_async_reply_fail(waiting, text);
+                        Native.kmip_async_reply_fail_with(waiting, StatusOf(failure), text);
                     }
                 }
             }

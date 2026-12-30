@@ -14,7 +14,7 @@
 
 use std::collections::VecDeque;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 
 use openssl::asn1::Asn1Time;
 use openssl::ex_data::Index;
@@ -62,20 +62,39 @@ pub(super) struct Server {
     pub(super) name: String,
 }
 
+/// A moment, by the clock of the system, which may be set back, and by the one that
+/// never is, which may stand still while the computer sleeps.
+#[derive(Clone, Copy, PartialEq, Debug)]
+struct Moment {
+    clock: SystemTime,
+    steady: Instant,
+}
+
+impl Moment {
+    fn now() -> Moment {
+        Moment {
+            clock: SystemTime::now(),
+            steady: Instant::now(),
+        }
+    }
+}
+
 /// The whole handshake a session comes from.
 #[derive(Clone)]
 struct Checked {
     /// When it began.
-    at: SystemTime,
+    at: Moment,
     /// The certificates it accepted.
     chain: Vec<X509>,
 }
 
 impl Checked {
-    /// Whether another whole handshake can still be spared.
-    fn holds(&self) -> bool {
-        // A clock that was set back gives an error: too old.
-        self.at.elapsed().is_ok_and(|age| age < LONGEST)
+    /// Whether another whole handshake can still be spared: not once either clock
+    /// says that the time is over, nor if that of the system went back beyond it.
+    fn holds(&self, now: Moment) -> bool {
+        let young = |age: Option<Duration>| age.is_some_and(|age| age < LONGEST);
+        young(now.clock.duration_since(self.at.clock).ok())
+            && young(now.steady.checked_duration_since(self.at.steady))
             && Asn1Time::days_from_now(0)
                 .is_ok_and(|now| self.chain.iter().all(|one| one.not_after() > now))
     }
@@ -84,7 +103,7 @@ impl Checked {
 /// What a connection under way knows of itself.
 struct Connection {
     server: Server,
-    began: SystemTime,
+    began: Moment,
     /// The handshake that the session it offered comes from.
     offered: Option<Checked>,
 }
@@ -148,7 +167,7 @@ pub(super) fn begin(ssl: &mut Ssl, server: Server, may_offer: bool) -> bool {
     let did = offered.is_some();
     let connection = Connection {
         server,
-        began: SystemTime::now(),
+        began: Moment::now(),
         offered,
     };
     ssl.set_ex_data(index, connection);
@@ -157,10 +176,10 @@ pub(super) fn begin(ssl: &mut Ssl, server: Server, may_offer: bool) -> bool {
 
 fn take(ssl: &SslRef, server: &Server) -> Option<(SslSession, Checked)> {
     let mut sessions = of(ssl)?;
-    let process = std::process::id();
+    let (process, now) = (std::process::id(), Moment::now());
     sessions
         .kept
-        .retain(|one| one.checked.holds() && one.process == process);
+        .retain(|one| one.checked.holds(now) && one.process == process);
     let at = sessions
         .kept
         .iter()
@@ -198,8 +217,8 @@ mod tests {
 
     use super::*;
 
-    /// What a whole handshake checked is trusted for five minutes, not once the
-    /// clock was set back, and not beyond the end of a certificate.
+    /// What a whole handshake checked is trusted for five minutes, however the clock
+    /// is set, and not beyond the end of a certificate.
     #[test]
     fn what_was_checked_holds_for_a_while() {
         let ending_in = |days| {
@@ -208,13 +227,28 @@ mod tests {
             certificate.set_not_after(&end).unwrap();
             certificate.build()
         };
-        let now = SystemTime::now();
-        let holds = |at, chain| Checked { at, chain }.holds();
-        assert!(holds(now, vec![ending_in(1)]));
-        assert!(holds(now - LONGEST / 2, vec![]));
-        assert!(!holds(now - LONGEST, vec![]));
-        assert!(!holds(now + LONGEST, vec![]));
-        assert!(!holds(now, vec![ending_in(1), ending_in(0)]));
+        let at = Moment::now();
+        // As long after by each clock.
+        let holds = |clock, steady, chain| {
+            let now = Moment {
+                clock: at.clock + clock,
+                steady: at.steady + steady,
+            };
+            Checked { at, chain }.holds(now)
+        };
+        let (none, half) = (Duration::ZERO, LONGEST / 2);
+        assert!(holds(none, none, vec![ending_in(1)]));
+        assert!(holds(half, half, vec![]));
+        assert!(!holds(LONGEST, LONGEST, vec![]));
+        // The clock was set back in between, and the computer slept.
+        assert!(!holds(half, LONGEST, vec![]));
+        assert!(!holds(LONGEST, half, vec![]));
+        let earlier = Moment {
+            clock: at.clock - LONGEST,
+            ..at
+        };
+        assert!(!Checked { at, chain: vec![] }.holds(earlier));
+        assert!(!holds(none, none, vec![ending_in(1), ending_in(0)]));
     }
 
     /// A server that keeps sessions, with a certificate that nobody checks.
@@ -276,7 +310,10 @@ mod tests {
 
             let first = connection(&client, &server);
             assert!(!first.ssl().session_reused());
-            let earlier = SystemTime::now() - LONGEST / 2;
+            let earlier = Moment {
+                clock: SystemTime::now() - LONGEST / 2,
+                ..Moment::now()
+            };
             let given = {
                 let mut sessions = of(first.ssl()).unwrap();
                 for one in &mut sessions.kept {
@@ -305,7 +342,7 @@ mod tests {
             // Too old: a whole one.
             connection(&client, &server);
             for one in &mut of(second.ssl()).unwrap().kept {
-                one.checked.at = SystemTime::now() - LONGEST;
+                one.checked.at.clock -= LONGEST;
             }
             let last = connection(&client, &server);
             assert!(!last.ssl().session_reused());

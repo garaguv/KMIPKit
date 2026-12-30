@@ -27,7 +27,7 @@ cargo tree -p kmipkit -e normal --locked
 ```
 
 ```text
-kmipkit v1.5.1
+kmipkit v1.6.0
 ├── foreign-types v0.3.2
 │   └── foreign-types-shared v0.1.1
 ├── log v0.4.35
@@ -184,8 +184,8 @@ cargo tree -p kmipkit-ffi -e normal --locked --target x86_64-unknown-linux-gnu
 ```
 
 ```text
-kmipkit-ffi v1.5.1
-├── kmipkit v1.5.1
+kmipkit-ffi v1.6.0
+├── kmipkit v1.6.0
 │   ├── foreign-types v0.3.2
 │   │   └── foreign-types-shared v0.1.1
 │   ├── log v0.4.35
@@ -238,8 +238,8 @@ kmipkit-ffi v1.5.1
 │   │   ├── openssl-sys v0.9.119 (*)
 │   │   └── tokio v1.55.0 (*)
 │   └── zeroize v1.9.2
-├── kmipkit-probe v1.5.1
-│   ├── kmipkit v1.5.1
+├── kmipkit-probe v1.6.0
+│   ├── kmipkit v1.6.0
 │   ├── log v0.4.35
 │   ├── nix v0.32.0 (*)
 │   ├── openssl v0.10.83 (*)
@@ -269,7 +269,7 @@ cargo tree -p kmipkit-ffi -e normal,build --locked --features vendored-openssl
 
 ### What is in `Cargo.lock` and not in the library
 
-`Cargo.lock` lists 151 packages: the 12 of this workspace and 139 from
+`Cargo.lock` lists 152 packages: the 12 of this workspace and 140 from
 crates.io. More than the trees above, because it also holds:
 
 - **the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they
@@ -302,7 +302,9 @@ crates.io. More than the trees above, because it also holds:
   already lists (`saphyr-parser` behind the library's feature `profile-files`), and a
   program that does not use them gets neither;
 - **what only the [PKCS#11 module](#what-is-in-the-pkcs11-module) and its tests
-  use**: `cryptoki-sys`, `cryptoki`, `libloading` and `secrecy`;
+  use**: `cryptoki-sys`, `cryptoki`, `libloading` 0.8 and `secrecy`;
+- **what a test of the C library of crypto-agility uses** to load and unload it:
+  `libloading` 0.9;
 - **what only other systems use**: `windows-sys`, `wasi`;
 - **what only the build with OpenSSL inside uses**: `openssl-src`
   ([above](#the-native-library-of-the-other-languages)).
@@ -499,7 +501,7 @@ git rev-parse HEAD
 ```
 
 Record that commit (or check out the tag of a release, such as
-`c-v1.5.1`): it is the version you reviewed. Then, with the
+`c-v1.6.0`): it is the version you reviewed. Then, with the
 dependencies exactly as locked:
 
 ```bash
@@ -509,7 +511,7 @@ cargo build --release --locked -p kmipkit-ffi
 leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and
 `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step:
 it depends on the crate (from crates.io, whose `.crate` file is the one
-of the release `v1.5.1`; or as a `git` dependency, the commit in its
+of the release `v1.6.0`; or as a `git` dependency, the commit in its
 `Cargo.lock`; or on a clone by path), and cargo builds it with the
 program.
 

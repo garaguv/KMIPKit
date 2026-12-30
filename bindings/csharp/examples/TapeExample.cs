@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
 using KmipKit.Spec;
 
 namespace KmipKit.Examples;
@@ -49,5 +50,6 @@ internal static class TapeExample
         }
         byte[] key = client.KeyBytes(client.Get(keys[0]).Send().Object!);
         Console.WriteLine($"found the key of the tape: {key.Length * 8} bits");
+        CryptographicOperations.ZeroMemory(key);
     }
 }

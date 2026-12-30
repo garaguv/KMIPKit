@@ -37,6 +37,25 @@ public final class Incoming implements AutoCloseable {
     }
 
     /**
+     * The socket of the connection, for an option of it that the listener has
+     * no setting for: a file descriptor or, on Windows, a {@code SOCKET}. It is
+     * for the system's own {@code setsockopt}, called with
+     * {@code java.lang.foreign}: Java has no socket made from a number. It stays
+     * the library's: do not close, read nor write it, and do not use it once
+     * this is closed or has made the handshake. From 1.6.0 on.
+     *
+     * @return the number of the socket
+     * @throws IllegalStateException if this is closed, or its handshake was made
+     */
+    public long socket() {
+        try {
+            return Native.kmip_incoming_socket(handle.get("incoming connection"));
+        } finally {
+            Reference.reachabilityFence(this);
+        }
+    }
+
+    /**
      * Reads the next {@code length} bytes of what comes before the TLS
      * handshake: the header by which a balancer tells who connected (the PROXY
      * protocol). It takes that many from the connection, and none beyond. Call

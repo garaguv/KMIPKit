@@ -26,7 +26,10 @@ use kmipkit::spec::{Enumeration, LinkType, Tag};
 use kmipkit::ttlv::{TagId, Ttlv, Value};
 use kmipkit::vendors::cosmian;
 
-use crate::convert::Context;
+use crate::convert::{
+    Context, KMIP_ID_INDEX, KMIP_ID_NAME, KMIP_ID_PLACEHOLDER, KMIP_ID_REFERENCE, KMIP_ID_TEXT,
+    get, kmip_id,
+};
 use crate::item::kmip_item;
 use crate::memory::{self, kmip_bytes, kmip_owner};
 use crate::operations::Structure;
@@ -95,8 +98,8 @@ pub unsafe extern "C" fn kmip_item_revocation_reason(
 /// (`KMIP_TAG_STATE`...) or one with a tag of a vendor (Rust's
 /// `AttributeReference::Standard`). What *Delete Attribute* and
 /// *Adjust Attribute* take, and each of the `attribute_references` of
-/// *Get Attributes*. A vendor's attribute named by its vendor and name is
-/// a structure built as any item (docs/vendors.md). Null if
+/// *Get Attributes*. For a vendor's attribute named by its vendor and name,
+/// `kmip_item_vendor_attribute_reference` (kmipkit_operations.h). Null if
 /// `attribute_tag` is not a tag, or is of no attribute in any version.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_attribute_reference(attribute_tag: u32) -> *mut kmip_item {
@@ -152,9 +155,32 @@ pub unsafe extern "C" fn kmip_item_link(
         let link_type = LinkType::from_value(link_type)?;
         // SAFETY: the caller's promise.
         let linked_object = unsafe { memory::text(linked_object) }.ok()??;
-        let link = Link::new(link_type, linked_object.as_str());
-        let attribute = link.to_attribute(version).ok()?;
-        attribute.encode(version).ok().map(give)
+        linked(link_type, linked_object.into(), version)
+    })
+}
+
+fn linked(link_type: LinkType, to: Identifier, version: Version) -> Option<*mut kmip_item> {
+    let attribute = Link::new(link_type, to).to_attribute(version).ok()?;
+    attribute.encode(version).ok().map(give)
+}
+
+/// `kmip_item_link` to an identifier of any kind (`KMIP_ID_*`): in KMIP 3.0, a
+/// *Reference* or, with `KMIP_ID_NAME`, the *Name* of the object. Null too if
+/// `version` has not that kind. From 1.6.0 on.
+///
+/// # Safety
+/// `linked_object` is null or an identifier of the caller.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_item_link_to(
+    link_type: u32,
+    linked_object: *const kmip_id,
+    version: u32,
+) -> *mut kmip_item {
+    guard_pointer(|| {
+        let version = crate::client::version(version).ok()?;
+        let link_type = LinkType::from_value(link_type)?;
+        let to = get::given_id(linked_object, "linked_object").ok()?;
+        linked(link_type, to, version)
     })
 }
 
@@ -194,6 +220,44 @@ pub unsafe extern "C" fn kmip_item_copy_linked_object(attribute: *const kmip_ite
             }
             _ => ptr::null_mut(),
         }
+    })
+}
+
+/// `kmip_item_copy_linked_object`, with the kind of the identifier
+/// (`KMIP_ID_*`), which tells the *Name* of an object (KMIP 3.0) from its
+/// identifier. `id->text` is for the caller to free with `kmip_string_free`: null
+/// for the kinds that have a `number` instead. False, and `id` untouched, if the
+/// attribute is not such a link, or its identifier has a zero byte. From 1.6.0
+/// on.
+///
+/// # Safety
+/// `attribute` is null or an item of this library; `id` null or a place for one.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_item_copy_linked_id(
+    attribute: *const kmip_item,
+    id: *mut kmip_id,
+) -> bool {
+    guard_value(false, || {
+        let Some(link) = link_of(attribute).filter(|_| !id.is_null()) else {
+            return false;
+        };
+        let (kind, text, number) = match &link.linked_object {
+            Identifier::Id(text) => (KMIP_ID_TEXT, Some(text), 0),
+            Identifier::Reference(text) => (KMIP_ID_REFERENCE, Some(text), 0),
+            Identifier::Name(text) => (KMIP_ID_NAME, Some(text), 0),
+            Identifier::Placeholder(value) => {
+                (KMIP_ID_PLACEHOLDER, None, value.value().cast_signed())
+            }
+            Identifier::Index(index) => (KMIP_ID_INDEX, None, *index),
+            _ => return false,
+        };
+        if text.is_some_and(|text| text.contains('\0')) {
+            return false;
+        }
+        let text = text.map_or(ptr::null_mut(), |text| memory::owned_text(text));
+        // SAFETY: the caller gave a place for one.
+        unsafe { id.write(kmip_id { text, kind, number }) };
+        true
     })
 }
 

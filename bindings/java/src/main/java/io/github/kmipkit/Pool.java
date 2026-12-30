@@ -212,7 +212,8 @@ public final class Pool implements AutoCloseable {
     }
 
     /**
-     * How many connections are open and not in use.
+     * How many connections nobody is using. One that was closed, after a failure, a cancelled
+     * request or each request, counts too: its next request opens it again.
      *
      * @return how many
      */
@@ -295,9 +296,28 @@ public final class Pool implements AutoCloseable {
     }
 
     /**
+     * {@link #close()} without waiting for the calls under way, which end as
+     * they would: what the pool has is freed then, on another thread. Every
+     * other call, of the clients it lent too, throws
+     * {@link IllegalStateException} from now on, and a {@link #get} that waits
+     * for a connection a {@link KmipException} of kind
+     * {@link ErrorKind#CONFIGURATION}. A {@link #close()} after it waits. From
+     * 1.6.0 on.
+     *
+     * @throws IllegalStateException as {@link #close()}
+     */
+    public void closeNow() {
+        refuseReentry("close it");
+        closing = true;
+        handle.ifOpen(Native::kmip_pool_close);
+        Handle.closeLater(this);
+    }
+
+    /**
      * Closes the clients it lent (waiting for a call one of them is making),
      * then the pool. A {@link #get} that waits in another thread throws
      * {@link IllegalStateException}. Closing twice does nothing.
+     * {@link #closeNow()} does not wait.
      *
      * @throws IllegalStateException if called from a function the library
      *     calls (the pool's trace) while this thread takes a connection of the

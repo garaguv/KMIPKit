@@ -24,19 +24,13 @@
 #include "detail/call.hpp"
 #include "kmipkit/agility/error.hpp"
 #include "kmipkit/agility/keys.hpp"
+#include "kmipkit/agility/steps.hpp"
 
 namespace kmipkit::agility::detail {
 
 // Keys by name, rotation, the inventory, the migration and the certificates: the library says each
 // request and what the answers mean, and the program's client sends it (decisions 0039, 0040 and
 // 0059).
-
-/// Every request the library may ask for.
-using AnyRequest = std::variant<
-    LocateRequest, GetAttributesRequest, ActivateRequest, ReKeyRequest, ReKeyKeyPairRequest,
-    AddAttributeRequest, ModifyAttributeRequest, DeleteAttributeRequest, CreateRequest,
-    CreateKeyPairRequest, EncryptRequest, DecryptRequest, SignRequest, SignatureVerifyRequest,
-    GetRequest, CertifyRequest, ReCertifyRequest>;
 
 /// How the requests are sent: those of a client of KMIP `version`.
 struct Sender {
@@ -56,6 +50,10 @@ struct AsyncSender {
     std::function<Batch()> batch;
     std::function<void(Batch&, std::function<void(BatchResults)>, OnError)> send_batch;
     std::stop_token stop;
+    /// With `by_hand`, in place of the three functions: where the program finds the requests, and
+    /// leaves the answers.
+    std::weak_ptr<Mail> mail{};
+    bool by_hand{false};
 };
 
 /// `stop` if it asks already, or none: a token given with a request abandons it, and the answer to
@@ -134,6 +132,34 @@ struct Later {
             },
             [promise](std::exception_ptr why) { promise->set_exception(std::move(why)); });
         return future;
+    }
+};
+
+/// Where a task leaves its requests, for the program to send them.
+std::shared_ptr<Mail> new_mail();
+AsyncSender sender_of(Version version, const std::shared_ptr<Mail>& mail);
+
+/// Does it a request at a time, which the program sends: a `Steps`.
+struct Stepwise {
+    Version version;
+
+    template <typename Read>
+    auto operator()(bool makes, const Start& start, const Read& read) const {
+        using Result = decltype(read(Done{}));
+        auto mail = new_mail();
+        const auto promise = std::make_shared<std::promise<Result>>();
+        auto future = promise->get_future();
+        begin(
+            sender_of(version, mail), makes, start,
+            [promise, read](Done done) {
+                try {
+                    promise->set_value(read(std::move(done)));
+                } catch (...) {
+                    promise->set_exception(std::current_exception());
+                }
+            },
+            [promise](std::exception_ptr why) { promise->set_exception(std::move(why)); });
+        return Steps<Result>(std::move(mail), std::move(future));
     }
 };
 

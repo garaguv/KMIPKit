@@ -69,6 +69,36 @@ test('common_pool_sends_by_itself', async () => {
   assert.deepEqual([refusing.idle, refusing.inUse], [1, 0]);
 });
 
+test('common_pool_closed_at_once', async () => {
+  for (const waits of [false, true]) {
+    const asked = Promise.withResolvers<void>();
+    const goesOn = Promise.withResolvers<void>();
+    const requestHook = async (): Promise<k.Verdict> => {
+      asked.resolve();
+      await goesOn.promise;
+      return 'send';
+    };
+    const pool = await Pool.connect({ ...server.options(), requestHook }, 1);
+    const client = await pool.get();
+    let answered = false;
+    const sending = client.discoverVersions().then(() => (answered = true));
+    await asked.promise;
+    let closed = false;
+    let closing: Promise<unknown> = Promise.resolve();
+    if (waits) closing = pool.close().then(() => (closed = true));
+    else pool.closeNow();
+    assert.ok(pool.closed);
+    await assert.rejects(pool.get(), k.StateError);
+    await assert.rejects(client.discoverVersions(), k.StateError);
+    await sleep(200);
+    assert.deepEqual([answered, closed], [false, false]);
+    goesOn.resolve();
+    await sending;
+    await closing;
+    await pool.close();
+  }
+});
+
 test('the life of a key', async () => {
   const { uniqueIdentifier } = await client.createAesKey(256, { name: 'life', usage: USAGE });
   assert.equal(typeof uniqueIdentifier, 'string');
@@ -1163,6 +1193,23 @@ test('an identifier or data left out is an error', async () => {
   assert.equal(batch.length, 5);
 });
 
+test('a trace that throws is told although the stack of its error is no text', async () => {
+  const warned = new Promise<Error & { detail?: string }>((resolve) => {
+    process.on('warning', function heard(warning) {
+      if (!warning.message.includes('no text')) return;
+      process.off('warning', heard);
+      resolve(warning);
+    });
+  });
+  const thrown = Object.assign(new Error('no text'), { stack: [{ frame: 1 }] });
+  const trace = (): unknown => Promise.reject(thrown);
+  const one = closing(await Client.connect(server.options({ trace })));
+  await one.discoverVersions();
+  const { message, detail } = await warned;
+  assert.equal(message, 'a trace failed; the call goes on: no text');
+  assert.ok(!detail);
+});
+
 test('a trace that throws is told in the words of every language, on one line', async () => {
   const warned = new Promise<Error & { detail?: string }>((resolve) => {
     process.on('warning', function heard(warning) {
@@ -1211,14 +1258,17 @@ test('common_revocation_lists_from_text', async () => {
   await (await Client.connect(server.options({ crlPem }))).close();
   const both = server.options({ crlPem, crlFile: server.file('ca.crl') });
   await (await Client.connect(both)).close();
-  const revoked = server.options({ crlPem: readFileSync(server.file('revoked.crl')) });
-  await assert.rejects(Client.connect(revoked), (error: Error) => {
-    assert.ok(
-      error instanceof k.TlsError && error.message.includes('certificate revoked'),
-      error.message,
-    );
-    return true;
-  });
+  await (await Client.connect(server.options({ crlFiles: [server.file('ca.crl')] }))).close();
+  const revoked = server.file('revoked.crl');
+  for (const lists of [{ crlPem: readFileSync(revoked) }, { crlFiles: [revoked] }]) {
+    await assert.rejects(Client.connect(server.options(lists)), (error: Error) => {
+      assert.ok(
+        error instanceof k.TlsError && error.message.includes('certificate revoked'),
+        error.message,
+      );
+      return true;
+    });
+  }
 });
 
 test('common_tls_session_reused', async () => {

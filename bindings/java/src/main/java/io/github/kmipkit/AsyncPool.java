@@ -3,6 +3,7 @@ package io.github.kmipkit;
 import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_BOOLEAN;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
+import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Cleaner;
@@ -73,8 +74,10 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      * send again (and must then fail, not wait for the lock).
      */
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
-    /** Set, under the write lock, when the pool starts closing. */
-    private boolean closing;
+    /** Set, under the write lock, when the pool starts closing. The clients taken from it read it with no lock. */
+    private volatile boolean closing;
+    /** The pool a client was taken from; else null. */
+    private final AsyncPool from;
 
     /** The functions it has: the cleaner of the pool must not, for they may refer to it. */
     private final Functions functions;
@@ -159,6 +162,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         this.pointer = pointer;
         this.requests = pointer;
         this.version = KmipVersion.of(Native.kmip_async_pool_version(pointer));
+        this.from = null;
     }
 
     /** The one connection a client taken from {@code pool} is. */
@@ -169,6 +173,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         this.pointer = Native.kmip_async_client_pool(client);
         this.requests = pool.pointer;
         this.version = pool.version;
+        this.from = pool;
     }
 
     /** The future of a request: cancelling it cancels the request. */
@@ -246,18 +251,93 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      * @throws IllegalArgumentException if {@code size} is negative
      */
     public static AsyncPool open(ClientOptions options, int size, Executor executor) {
+        return open(options, size, executor, MemorySegment.NULL);
+    }
+
+    private static AsyncPool open(ClientOptions options, int size, Executor executor, MemorySegment opening) {
         Objects.requireNonNull(executor, "executor");
         Functions given = new Functions(new Registered(options.trace()), new Registered(options.requestHook()));
         try (Marshal marshal = new Marshal()) {
             MemorySegment out = marshal.pointer();
             MemorySegment error = marshal.pointer();
-            KmipException.check(Native.kmip_async_pool_new(
+            KmipException.check(Native.kmip_async_pool_open(
                 options.write(marshal, given.trace.user, given.hook.user),
-                Marshal.size(size, "size"), out, error), error);
+                Marshal.size(size, "size"), opening, out, error), error);
             return new AsyncPool(out.get(ADDRESS, 0), given, executor);
         } catch (Throwable failure) {
             given.release();
             throw failure;
+        }
+    }
+
+    /**
+     * {@link #open(ClientOptions, int)} without holding this thread: it is
+     * opened on one of its own. Cancelling the future ends the opening. From
+     * 1.6.0 on.
+     *
+     * @param options where and how to connect, not to be changed until the
+     *     future ends
+     * @param size the most connections at once
+     * @return the pool, once its first connection is open, or a future that
+     *     failed with what {@code open} throws
+     */
+    public static CompletableFuture<AsyncPool> openAsync(ClientOptions options, int size) {
+        return openAsync(options, size, ForkJoinPool.commonPool());
+    }
+
+    /**
+     * The same, with the futures of the pool completed on {@code executor}, as
+     * {@link #open(ClientOptions, int, Executor)}. From 1.6.0 on.
+     *
+     * @param options where and how to connect, not to be changed until the
+     *     future ends
+     * @param size the most connections at once
+     * @param executor where the futures of the requests are completed
+     * @return the pool, once its first connection is open, or a future that
+     *     failed with what {@code open} throws
+     */
+    public static CompletableFuture<AsyncPool> openAsync(ClientOptions options, int size, Executor executor) {
+        Objects.requireNonNull(options, "options");
+        Objects.requireNonNull(executor, "executor");
+        Opening opening = new Opening();
+        Thread thread = new Thread(() -> opening.run(options, size, executor), "kmipkit-open");
+        thread.setDaemon(true);
+        thread.start();
+        return opening;
+    }
+
+    /** A pool being opened: cancelling it ends that. */
+    private static final class Opening extends CompletableFuture<AsyncPool> {
+        /** Null once it ended. */
+        private MemorySegment opening = Native.kmip_async_opening_new();
+
+        void run(ClientOptions options, int size, Executor executor) {
+            AsyncPool pool = null;
+            Throwable failure = null;
+            try {
+                pool = open(options, size, executor, opening);
+            } catch (Throwable failed) {
+                failure = failed;
+            }
+            synchronized (this) {
+                Native.kmip_async_opening_free(opening);
+                opening = null;
+            }
+            if (failure != null) {
+                completeExceptionally(failure);
+            } else if (!complete(pool)) {
+                pool.closeNow();
+            }
+        }
+
+        @Override
+        public boolean cancel(boolean mayInterruptIfRunning) {
+            synchronized (this) {
+                if (opening != null) {
+                    Native.kmip_async_opening_cancel(opening);
+                }
+            }
+            return super.cancel(mayInterruptIfRunning);
         }
     }
 
@@ -311,6 +391,8 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
                 Upcalls.Carrier.TLS_DETAILS);
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "limit_next_exchange"),
                 Upcalls.Carrier.LIMIT);
+            structure.set(JAVA_LONG, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "exchange_timeout_ms"),
+                ClientOptions.millis(ClientOptions.notZero(transport.exchangeTimeout(), "exchangeTimeout")));
             MemorySegment out = marshal.pointer();
             MemorySegment error = marshal.pointer();
             int status = Native.kmip_async_pool_over(structure, version == null ? 0 : version.number(), out, error);
@@ -327,7 +409,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         Registered hook = functions.hook;
         lock.readLock().lock();
         try {
-            if (closing) {
+            if (isClosed()) {
                 throw new IllegalStateException("the asynchronous pool is closed");
             }
             return body.apply(pointer);
@@ -1031,7 +1113,8 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
-     * How many connections are open and waiting to be used.
+     * How many connections nobody is using. One that was closed, after a failure, a cancelled
+     * request or each request, counts too: its next request opens it again.
      *
      * @return how many
      */
@@ -1054,12 +1137,27 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      * @return whether it is closed
      */
     public boolean isClosed() {
-        lock.readLock().lock();
-        try {
-            return closing;
-        } finally {
-            lock.readLock().unlock();
+        return closing || from != null && from.closing;
+    }
+
+    /**
+     * {@link #close()} without waiting. The requests under way end as they
+     * would, and what the pool has is freed then, on another thread; those that
+     * wait for a connection fail with a {@link KmipException} of kind
+     * {@link ErrorKind#CONFIGURATION}, and are not sent; those made from now on
+     * fail with {@link IllegalStateException}. A {@link #close()} after it
+     * waits. It may be called on the library's thread, but not by the pool's own
+     * request hook. From 1.6.0 on.
+     *
+     * @throws IllegalStateException if called by its own request hook
+     */
+    public void closeNow() {
+        if (inCall()) {
+            throw new IllegalStateException("an asynchronous pool cannot be closed by its own request hook");
         }
+        shut();
+        handle.ifOpen(open -> Native.kmip_async_pool_close(pointer));
+        Handle.closeLater(this);
     }
 
     /**
@@ -1068,7 +1166,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      * connections and stops the library's thread. From the moment it starts,
      * a request sent (also from what is chained to a future of the pool)
      * fails with {@link IllegalStateException}. Closing twice does nothing;
-     * the second waits for the first.
+     * the second waits for the first. {@link #closeNow()} does not wait.
      *
      * @throws IllegalStateException if called on the library's thread, of
      *     this pool or of another (from a future completed there, a trace, a
@@ -1116,7 +1214,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     public String toString() {
         lock.readLock().lock();
         try {
-            if (closing || handle.isClosed()) {
+            if (isClosed() || handle.isClosed()) {
                 return name() + "[closed]";
             }
         } finally {

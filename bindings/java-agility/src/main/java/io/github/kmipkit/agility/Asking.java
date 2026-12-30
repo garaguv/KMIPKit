@@ -3,6 +3,8 @@ package io.github.kmipkit.agility;
 import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
+import io.github.kmipkit.Client;
+import io.github.kmipkit.NativeLibraries;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
@@ -90,6 +92,12 @@ final class Asking {
                 Connection connection = asking.call();
                 if (connection == null) {
                     throw new NullPointerException("it returned null, not a Connection");
+                }
+                Client client = connection.ofAClient();
+                if (client != null) {
+                    NativeLibraries.relay(client, relay -> Native.check(arena, error ->
+                        (int) Native.CONNECTING_RELAY.invokeExact(connecting, relay, error)));
+                    return;
                 }
                 connection.with(arena, given -> Native.check(arena, error ->
                     (int) Native.CONNECTING_USE.invokeExact(connecting, given, error)));

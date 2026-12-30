@@ -146,6 +146,29 @@ fn the_request_hook_lets_it_go_or_refuses_it() {
     assert_eq!(server.0.lock().unwrap().received.len(), sent);
 }
 
+/// What says how to read an answer has nothing to read here.
+#[test]
+fn what_is_of_an_answer_that_is_read_is_refused() {
+    use kmipkit::client::{IdentifierCheck, UnreadableAttributes};
+    let (mut client, server, _) = traced();
+    let query = message(Operation::Query, vec![]);
+    for options in [
+        CallOptions::new().identifier_check(IdentifierCheck::Match),
+        CallOptions::new().unreadable_attributes(UnreadableAttributes::Keep),
+    ] {
+        let refused = client.exchange_message(&query, &options).unwrap_err();
+        assert_eq!(refused.kind(), ErrorKind::InvalidRequest, "{refused}");
+        assert!(refused.nothing_was_sent());
+    }
+    assert!(server.0.lock().unwrap().received.is_empty());
+    // What is so anyway is no reason to refuse it.
+    let kept = CallOptions::new()
+        .keep_unread_answer(64)
+        .identifier_check(IdentifierCheck::Off)
+        .unreadable_attributes(UnreadableAttributes::Fail);
+    client.exchange_message(&query, &kept).unwrap();
+}
+
 /// On a connection in JSON or XML the program still writes and reads TTLV;
 /// what is not TTLV cannot be translated, and nothing is sent.
 #[test]

@@ -498,8 +498,8 @@ msgid "The trait with one reading method per tag, named `<short name>_<tag>`."
 msgstr "每个标签有一个读取方法的 trait，方法名为 `<short name>_<tag>`。"
 
 #: docs/vendors.md
-msgid "A program can use a product that KMIPKit does not have, or that may not be published, without waiting for anybody: it reads the same `vendor.yaml`, with the same checks, when it runs. A file that is refused says all that is wrong, each with its line, in the text of one error. The file goes with the program, or the program has its text inside."
-msgstr "程序可以使用 KMIPKit 没有的或不能公开的产品，而不必等待任何人：它在运行时读取同样的 `vendor.yaml`，进行同样的检查。遭到拒绝的文件会在一个错误的文本中指出所有错误，每个都带有所在行。文件可以随程序一起提供，也可以把其文本放在程序内部。"
+msgid "A program can use a product that KMIPKit does not have, or that may not be published, without waiting for anybody: it reads the same `vendor.yaml`, with the same checks, when it runs. A file that is refused says all that is wrong, each with its line, in the text of one error and as values. The file goes with the program, or the program has its text inside."
+msgstr "程序可以使用 KMIPKit 没有的或不能公开的产品，而不必等待任何人：它在运行时读取同样的 `vendor.yaml`，进行同样的检查。遭到拒绝的文件会在一个错误的文本中并以值的形式指出所有错误，每个都带有所在行。文件可以随程序一起提供，也可以把其文本放在程序内部。"
 
 #: docs/vendors.md
 msgid "From a file"
@@ -510,12 +510,16 @@ msgid "From its text"
 msgstr "从文本"
 
 #: docs/vendors.md
+msgid "Checked without loading it"
+msgstr "检查但不加载"
+
+#: docs/vendors.md
 msgid "[Rust](1) (feature `profile-files`)"
 msgstr "[Rust](1)（feature `profile-files`）"
 
 #: docs/vendors.md
-msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded ([the versions of the format](1))."
-msgstr "它给出产品的名称，从此库就用该名称识别这个产品，与识别 Cosmian KMS 一样：它在 JSON 和 XML 中的名称、供人阅读的消息文本、版本检查。程序得不到的是常量：它按名称请求编号（`vendor_tag`、`vendor_value`），或自己书写。Rust 程序也可以在自己的代码中用库的类型描述该产品。为 KMIPKit 1.5.0 编写的文件仍可加载（[格式的各个版本](1)）。"
+msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded ([the versions of the format](1)). Loaded once, it also serves [crypto-agility](2), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`)."
+msgstr "它给出产品的名称，从此库就用该名称识别这个产品，与识别 Cosmian KMS 一样：它在 JSON 和 XML 中的名称、供人阅读的消息文本、版本检查。程序得不到的是常量：它按名称请求编号（`vendor_tag`、`vendor_value`），或自己书写。Rust 程序也可以在自己的代码中用库的类型描述该产品。为 KMIPKit 1.5.0 编写的文件仍可加载（[格式的各个版本](1)）。加载一次之后，自 1.6.0 起它也用于[密码敏捷性](2)，无论先使用两个库中的哪一个（在 C 中，需要先调用一次 `kmip_loaded_also(kmip_agility_loaded)`）。"
 
 #: docs/vendors.md
 msgid "What is included"
@@ -674,8 +678,8 @@ msgid "On a key of an HSM"
 msgstr "在 HSM 的密钥上"
 
 #: docs/vendors.md
-msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked ([interop.md](1)). One vendor attribute, `hsm-label`, was `introduced` in 5.31.0."
-msgstr "Cosmian 的各行在 5.30.0 中为 `verified`：它们是从该 Git 标签的源代码中读取的，没有检查更早的版本（[interop.md](1)）。有一个厂商属性 `hsm-label` 是在 5.31.0 中 `introduced` 的。"
+msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked ([interop.md](1)). One vendor attribute, `hsm-label`, was `introduced` in 5.31.0. The product documents its vendor attributes in [a page of its own](2), which is of its version in development: it also has some that 5.31.0 does not have, or that no request of a client uses, and those are not here."
+msgstr "Cosmian 的各行在 5.30.0 中为 `verified`：它们是从该 Git 标签的源代码中读取的，没有检查更早的版本（[interop.md](1)）。有一个厂商属性 `hsm-label` 是在 5.31.0 中 `introduced` 的。该产品在[自己的页面](2)中记录其厂商属性，该页面针对其开发中的版本：其中还有一些是 5.31.0 所没有的，或没有任何客户端请求会使用的，这些不列在这里。"
 
 #: docs/vendors.md
 msgid "Vendor items are kept at two places: the fields of a response payload and the attributes. A vendor field inside another structure of KMIP (a *Key Block*, for example) is still an unexpected field."
@@ -1898,8 +1902,8 @@ msgid "the same, with `version` null"
 msgstr "同上，`version` 为空指针"
 
 #: docs/profiles/format.md
-msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. [docs/profiles.md](1) says more."
-msgstr "在程序运行期间，已加载的 profile 一直属于库：`find` 和检测能像看到内置 profile 一样看到它。两次加载同一个 profile，得到的是第一个；如果库已有某个产品和版本的 profile，则会拒绝同一产品和版本的另一个，除非两者内容完全相同（加载内置 profile 的文件，得到的是内置的）；一个程序最多加载 256 个 profile 文件。详见 [docs/profiles.md](1)。"
+msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. Loaded once, it also serves [crypto-agility](1), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) says more."
+msgstr "在程序运行期间，已加载的 profile 一直属于库：`find` 和检测能像看到内置 profile 一样看到它。两次加载同一个 profile，得到的是第一个；如果库已有某个产品和版本的 profile，则会拒绝同一产品和版本的另一个，除非两者内容完全相同（加载内置 profile 的文件，得到的是内置的）；一个程序最多加载 256 个 profile 文件。加载一次之后，自 1.6.0 起它也用于[密码敏捷性](1)，无论先使用两个库中的哪一个（在 C 中，需要先调用一次 `kmip_loaded_also(kmip_agility_loaded)`）。详见 [docs/profiles.md](2)。"
 
 #: docs/probe.md
 msgid "The profile probe: `kmipkit-probe`"
@@ -2190,8 +2194,8 @@ msgid "An object found by its name is the probe's only if the server, asked for 
 msgstr "按名称找到的对象，只有在向服务器询问该标识符的 *Name* 和 *Object Type*（*Get Attributes*）时，响应恰好是所查找的名称而没有其他名称，并且类型是探测工具用该名称创建的类型，才属于探测工具。如果名称或类型不同、没有名称、名称无法读取，或返回错误，则不触及该对象。每个名称最多询问四个对象。"
 
 #: docs/probe.md
-msgid "The run makes one object with each name. If more than one has it, or *Locate* says that there are more than it gives, none of those that were found is touched, and the name is reported: they may be of another run with the same `--run`."
-msgstr "每次运行对每个名称只创建一个对象。如果有多个对象使用它，或 *Locate* 说有的比给出的多，则不触及找到的任何一个，并报告该名称：它们可能属于使用同一个 `--run` 的另一次运行。"
+msgid "The run makes one object with each name. If more than one has it, or *Locate* says that there are more than it gives, or gives the same ones again when it is asked for the next ones without saying how many there are, none of those that were found is touched, and the name is reported: they may be of another run with the same `--run`."
+msgstr "每次运行对每个名称只创建一个对象。如果有多个对象使用它，或 *Locate* 说有的比给出的多，或在请求后续对象时再次给出相同的对象而不说明共有多少个，则不触及找到的任何一个，并报告该名称：它们可能属于使用同一个 `--run` 的另一次运行。"
 
 #: docs/probe.md
 msgid "The port of TLS and the port of HTTPS may lead to two servers. An object is destroyed at the port it was made at."

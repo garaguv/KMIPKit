@@ -38,9 +38,6 @@ __all__ = ["EncryptedBytes", "EncryptedString", "fingerprint_of"]
 if not issubclass(KmipError, DontWrapMixin):  # the module may be loaded again
     KmipError.__bases__ = (*KmipError.__bases__, DontWrapMixin)
 
-# Each engine has its dialect: those of the engines with a column of these types.
-_dialects: WeakSet[Dialect] = WeakSet()
-
 
 def _as_given(context: ExceptionContext) -> bool:
     """Whether the parameters of an error are those the program gave: it came
@@ -55,7 +52,6 @@ def _as_given(context: ExceptionContext) -> bool:
     return context.parameters is not sent and context.parameters is not sent[0]
 
 
-@event.listens_for(Engine, "handle_error", insert=True)
 def _hide_what_was_not_sealed(context: ExceptionContext) -> None:
     """Takes out of an error the parameters that were not sealed."""
     error = context.sqlalchemy_exception
@@ -67,6 +63,14 @@ def _hide_what_was_not_sealed(context: ExceptionContext) -> None:
     ):
         error.params = None
         error.add_detail("without its parameters, which were not sealed yet")
+
+
+# If the module is loaded again, both stay: a statement that an engine already compiled does not
+# ask for the type of its columns, and so would not note its dialect again.
+if "_dialects" not in globals():
+    # Each engine has its dialect: those of the engines with a column of these types.
+    _dialects: WeakSet[Dialect] = WeakSet()
+    event.listen(Engine, "handle_error", _hide_what_was_not_sealed, insert=True)
 
 
 _T = TypeVar("_T")

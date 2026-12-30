@@ -203,7 +203,8 @@ may answer *Locate* with every object the client can see. So:
   read, or an error, the object is not touched. At most four are asked for
   each name.
 - The run makes one object with each name. If more than one has it, or
-  *Locate* says that there are more than it gives, none of those that were
+  *Locate* says that there are more than it gives, or gives the same ones again when
+  it is asked for the next ones without saying how many there are, none of those that were
   found is touched, and the name is reported: they may be of another run with
   the same `--run`.
 - The port of TLS and the port of HTTPS may lead to two servers. An object is

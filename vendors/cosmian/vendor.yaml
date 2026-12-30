@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=https://garaguv.github.io/KMIPKit/docs/schemas/kmip-vendor.schema.json
 #
 # What Cosmian KMS adds to KMIP. The format is vendors/README.md.
+# Its maker documents the vendor attributes, for the version in development, in
+# https://github.com/Cosmian/kms/blob/develop/documentation/docs/kmip_support/vendor_attributes.md
 format: 1
 product: Cosmian KMS
 short_name: cosmian

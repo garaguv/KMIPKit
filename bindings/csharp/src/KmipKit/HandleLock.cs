@@ -65,20 +65,25 @@ internal sealed class HandleLock
     private nint _handle;
     private int _calls;
     private int _held;
-    private bool _closing;
+    /// <summary>That of what lent this handle, which closes this one too; else null.</summary>
+    private readonly HandleLock? _from;
+    /// <summary>What <see cref="_from"/> is read for without its lock.</summary>
+    private volatile bool _closing;
     /// <summary>A callback closed it: it is freed when the call it is in ends.</summary>
     private bool _closeAfter;
     /// <summary>The thread that is freeing the handle; 0 for none.</summary>
     private int _freer;
 
     /// <summary><paramref name="nests"/>: a callback may use the handle of the call it is in.</summary>
-    internal HandleLock(nint handle, Action<nint> free, string what, bool oneAtATime = false, bool nests = false)
+    internal HandleLock(
+        nint handle, Action<nint> free, string what, bool oneAtATime = false, bool nests = false, HandleLock? from = null)
     {
         _handle = handle;
         _free = free;
         _what = what;
         _oneAtATime = oneAtATime;
         _nests = nests;
+        _from = from;
     }
 
     internal bool IsClosed
@@ -87,7 +92,7 @@ internal sealed class HandleLock
         {
             lock (_sync)
             {
-                return _handle == 0 || _closing;
+                return _handle == 0 || _closing || _from?._closing == true;
             }
         }
     }
@@ -121,7 +126,7 @@ internal sealed class HandleLock
             {
                 Monitor.Wait(_sync);
             }
-            if (_closing || _handle == 0)
+            if (_closing || _handle == 0 || _from?._closing == true)
             {
                 throw new ObjectDisposedException(_what, $"the {_what} is closed");
             }
@@ -228,6 +233,35 @@ internal sealed class HandleLock
     }
 
     /// <summary>
+    /// Refuses new calls, and runs <paramref name="tell"/> with the handle if nobody has freed it. It does not wait for
+    /// the calls under way.
+    /// </summary>
+    internal void Stop(Action<nint> tell)
+    {
+        nint handle;
+        lock (_sync)
+        {
+            _closing = true;
+            Monitor.PulseAll(_sync);
+            if (_handle == 0 || _freer != 0)
+            {
+                return;
+            }
+            handle = _handle;
+            _held++;
+        }
+        try
+        {
+            // Not under the lock: a log sink may use the pool.
+            tell(handle);
+        }
+        finally
+        {
+            Release();
+        }
+    }
+
+    /// <summary>
     /// Refuses new calls, waits for those under way and frees the handle. <paramref name="closeLent"/>
     /// closes what the handle has lent, which is waited for too. From a function that freeing it calls (the
     /// Dispose of a transport), it does nothing: it is being closed.
@@ -291,6 +325,23 @@ internal sealed class HandleLock
             }
         }
         return true;
+    }
+
+    /// <summary>The handle, whoever asks for it being who frees it from now on: to the program it is closed.</summary>
+    internal nint Take()
+    {
+        lock (_sync)
+        {
+            ObjectDisposedException.ThrowIf(_handle == 0 || _closing, _what);
+            if (_freer != 0 || _calls > 0 || _held > 0)
+            {
+                throw new InvalidOperationException($"the {_what} is in use");
+            }
+            nint taken = _handle;
+            _handle = 0;
+            Monitor.PulseAll(_sync);
+            return taken;
+        }
     }
 
     /// <summary>

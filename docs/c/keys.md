@@ -329,6 +329,10 @@ kmip_item_free(reference);
 To add a link, `kmip_attributes_add_item(attributes, kmip_item_link(type,
 id, version))`.
 
+In KMIP 3.0 a link may say the *Name* of the object instead of its identifier:
+`kmip_item_link_to` takes a `kmip_id` (`{.text = "new-key", .kind = KMIP_ID_NAME}`),
+and `kmip_item_copy_linked_id` gives one, with its kind. From 1.6.0 on.
+
 **Change.** Each of these takes the attribute as one item:
 
 | Operation | Function | Fields |

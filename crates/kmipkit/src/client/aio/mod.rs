@@ -18,11 +18,11 @@ use super::Retry;
 use super::Verdict;
 use super::batch::Sealed;
 use super::core::{self, Core};
-use super::failure_of;
 use super::hook::Hook;
 use super::trace::Tracer;
 use super::{Batch, BatchResults, Call, ClientBuilder, Connection, Error, Event, Requests};
 use super::{CallOptions, Negotiation, Settings, UnreadableAttributes};
+use super::{failure_of, not_connected};
 use crate::codec::Naming;
 use crate::logging::{self, Calls};
 use crate::profiles::Profile;
@@ -52,6 +52,8 @@ pub struct Client {
     sent: Arc<AtomicBool>,
     /// The pool that lent it, if one did.
     lent: Option<Arc<Lender>>,
+    /// Whether the pool has counted its request already (`Pool::send`).
+    taken: bool,
     /// Everything that is not the connection: the same as the synchronous
     /// client's.
     pub(crate) core: Core,
@@ -128,6 +130,7 @@ impl Client {
             connector: None,
             sent: Arc::default(),
             lent: None,
+            taken: false,
             core,
         }
     }
@@ -175,11 +178,7 @@ impl Client {
                 core::agreed(answer, allowed, negotiation)
             };
             client.core.end_call();
-            let later = |error: Error| match refusal {
-                Some(_) => error.after_sending(),
-                None => error,
-            };
-            match agreed.map_err(later)? {
+            match agreed.map_err(|error| error.having_sent(client.core.sent > 0))? {
                 Ok(shared) => {
                     client.core.version = shared;
                     return Ok(client);
@@ -409,7 +408,7 @@ impl Client {
     ) -> Result<Secret<Vec<u8>>, Error> {
         // A call whose future was dropped did not end its number.
         self.core.calls.forget();
-        let _running = Running::of(self.lent.as_ref())?;
+        let _running = Running::of(self.lent.as_ref(), self.taken)?;
         let asked = self.core.outgoing_encoded(message, options);
         // As in `round_trip`: a hook may cancel its request.
         if self.core.hook.is_some() {
@@ -490,7 +489,7 @@ impl Client {
     ) -> Result<(ResponseMessage, RawMessages), Error> {
         // A call whose future was dropped did not end its number.
         self.core.calls.forget();
-        let _running = Running::of(self.lent.as_ref())?;
+        let _running = Running::of(self.lent.as_ref(), self.taken)?;
         core::check_limit(limit)?;
         let asked = self.core.ask_hook(message);
         // A hook may cancel its request, which then has not left, whatever
@@ -523,13 +522,19 @@ impl Client {
     ) -> Result<Received, transport::Error> {
         let (mut failures, mut reached) = (0, None);
         loop {
-            let (error, sent) = match self.carry_once(request, naming, limit).await {
+            let exchanged = self.carry_once(request, naming, limit).await;
+            self.core.sent += u64::from(!matches!(&exchanged, Err((_, false))));
+            // After a failure that leaves it usable too.
+            let closes = self.core.connection == Connection::PerRequest
+                && self.connector.is_some()
+                && self.transport.is_some();
+            let (error, sent) = match exchanged {
                 Ok(Received { ttlv, text }) => {
                     // Erased if the future is dropped while the connection
                     // closes.
                     let mut ttlv = Zeroizing::new(ttlv);
                     let mut text = text.map(|(encoding, text)| (encoding, Zeroizing::new(text)));
-                    if self.core.connection == Connection::PerRequest && self.connector.is_some() {
+                    if closes {
                         self.close_after_request().await;
                     }
                     return Ok(Received {
@@ -539,7 +544,12 @@ impl Client {
                             .map(|(encoding, text)| (*encoding, take(&mut **text))),
                     });
                 }
-                Err(failure) => failure,
+                Err(failure) => {
+                    if closes {
+                        self.close_after_request().await;
+                    }
+                    failure
+                }
             };
             let may_repeat = self.connector.is_some() && (repeatable || !sent);
             match self.core.repeat_after(&error, may_repeat, &mut failures) {
@@ -635,31 +645,45 @@ impl Client {
 #[derive(Default)]
 struct Lender {
     closed: AtomicBool,
+    /// Whether it takes no more requests, and is closed when those it has end.
+    closing: AtomicBool,
     /// The requests not finished: those running, and the tasks waiting for a
     /// connection.
     running: AtomicUsize,
+    /// Told when there is none.
+    none: tokio::sync::Notify,
 }
 
 /// A request of a pool, counted while it is not finished.
 struct Running(Arc<Lender>);
 
 impl Running {
-    /// One more, unless the pool was closed. `None` for a client of no pool.
-    fn of(lender: Option<&Arc<Lender>>) -> Result<Option<Running>, Error> {
+    /// One more, unless the pool was closed. `None` for a client of no pool, and
+    /// for a request that is counted already (`taken`): that one goes on while the
+    /// pool closes.
+    fn of(lender: Option<&Arc<Lender>>, taken: bool) -> Result<Option<Running>, Error> {
         let Some(lender) = lender else {
             return Ok(None);
         };
-        if lender.closed.load(Ordering::SeqCst) {
+        // Counted first: whoever closes the pool and then finds none knows that
+        // no other is sent.
+        let running = (!taken).then(|| {
+            lender.running.fetch_add(1, Ordering::SeqCst);
+            Running(Arc::clone(lender))
+        });
+        if lender.closed.load(Ordering::SeqCst) || (!taken && lender.closing.load(Ordering::SeqCst))
+        {
             return Err(Error::PoolClosed);
         }
-        lender.running.fetch_add(1, Ordering::SeqCst);
-        Ok(Some(Running(Arc::clone(lender))))
+        Ok(running)
     }
 }
 
 impl Drop for Running {
     fn drop(&mut self) {
-        self.0.running.fetch_sub(1, Ordering::SeqCst);
+        if self.0.running.fetch_sub(1, Ordering::SeqCst) == 1 {
+            self.0.none.notify_waiters();
+        }
     }
 }
 
@@ -789,13 +813,18 @@ impl ClientBuilder {
     /// says, waiting without blocking the runtime.
     pub async fn connect_async(self) -> Result<Client, Error> {
         self.usable()?;
-        let mut failures = 0;
+        let (mut failures, mut reached) = (0, None);
         loop {
             match self.clone().connect_async_once().await {
                 Ok(client) => return Ok(client),
                 Err(error) => match self.connect_again_after(&error, &mut failures) {
-                    Some(pause) => tokio::time::sleep(pause).await,
-                    None => return Err(error),
+                    Some(pause) => {
+                        reached = Some(error)
+                            .filter(|error| !error.nothing_was_sent())
+                            .or(reached);
+                        tokio::time::sleep(pause).await;
+                    }
+                    None => return Err(not_connected(error, reached)),
                 },
             }
         }

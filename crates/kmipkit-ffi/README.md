@@ -23,14 +23,14 @@ request structure in, a response structure out, a `kmip_status` back.
 
 ## Status
 
-Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`,
+Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`,
 `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive
 per platform, built by CI, on GitHub
 ([releases](../../docs/releases.md)); no system package has it. What each
 changes is in the [changelog](CHANGELOG.md). The ABI number changes only when a program built
 against an older header could no longer use the library
 ([stability](../../docs/c/stability.md)). Tested against three real servers so
-far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](../../docs/interop.md)). It has one
+far, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](../../docs/interop.md)). It has one
 maintainer.
 
 ## Features
@@ -51,19 +51,19 @@ maintainer.
 ## Installing
 
 The GitHub release
-[`v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1)
+[`v1.6.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0)
 has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`,
-`macos-x86_64` (`kmipkit_c-1.5.1-<platform>.tar.gz`) and `windows-x86_64`
-(`kmipkit_c-1.5.1-windows-x86_64.zip`): the headers, the shared and the
+`macos-x86_64` (`kmipkit_c-1.6.0-<platform>.tar.gz`) and `windows-x86_64`
+(`kmipkit_c-1.6.0-windows-x86_64.zip`): the headers, the shared and the
 static library and, but on Windows, a `kmipkit.pc` that works wherever the
 archive is unpacked. The Linux ones use the system's OpenSSL 3; the
 others have it built in. No Rust is needed
 ([from a release archive](../../docs/c/building.md#from-a-release-archive)):
 
 ```bash
-tar -xzf kmipkit_c-1.5.1-linux-x86_64.tar.gz
-export PKG_CONFIG_PATH=$PWD/kmipkit_c-1.5.1-linux-x86_64/lib/pkgconfig
-cc -std=c11 program.c $(pkg-config --cflags --libs kmipkit) -Wl,-rpath,$PWD/kmipkit_c-1.5.1-linux-x86_64/lib
+tar -xzf kmipkit_c-1.6.0-linux-x86_64.tar.gz
+export PKG_CONFIG_PATH=$PWD/kmipkit_c-1.6.0-linux-x86_64/lib/pkgconfig
+cc -std=c11 program.c $(pkg-config --cflags --libs kmipkit) -Wl,-rpath,$PWD/kmipkit_c-1.6.0-linux-x86_64/lib
 ```
 
 ## Building

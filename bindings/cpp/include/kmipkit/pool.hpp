@@ -53,7 +53,8 @@ public:
     /// Maximum number of connections in the pool.
     [[nodiscard]] std::size_t size() const noexcept;
 
-    /// Number of currently idle connections in the pool.
+    /// How many connections nobody is using. One that was closed, after a failure, a cancelled
+    /// request or each request, counts too: its next request opens it again.
     [[nodiscard]] std::size_t idle() const noexcept;
     /// Number of connections lent and not given back yet. From 1.2.0 on.
     [[nodiscard]] std::size_t in_use() const noexcept;
@@ -73,8 +74,15 @@ public:
 
     /// Closes the clients it lent (waiting for a call another thread is making with one),
     /// then the pool. Closing twice does nothing. Throws `LibraryError` if this thread is in
-    /// a call of the pool or of a client it lent (from its trace, for one).
+    /// a call of the pool or of a client it lent (from its trace, for one). `close_now` does not
+    /// wait.
     void close();
+
+    /// `close` without waiting for the calls under way, which end as they would: what the pool has
+    /// is freed then, on a thread of its own. Every other call, of the clients it lent too, throws
+    /// `ClosedError` from now on, and a `get` that waits for a connection `ConfigurationError`. A
+    /// `close` after it waits. Throws as `close` in a call of this thread. From 1.6.0 on.
+    void close_now();
 
 private:
     explicit Pool(std::shared_ptr<detail::PoolState> state) noexcept;

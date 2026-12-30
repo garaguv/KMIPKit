@@ -280,8 +280,11 @@ with a line. The last three are for the tests of the probe:
 
 | Order | What it does | Answer |
 |---|---|---|
+| `operations` | Starts a server over TLS, in TTLV, JSON or XML, that has the whole answer of every operation and gives it to a request that is that of [the list](#every-operation-with-every-field) (`servers::serve_operations`). | `operations <port>` |
 | `deep LEVELS` | Starts a server over HTTPS whose every answer has that many levels of structures, in the encoding of the request (`servers::serve_deep`): what the tests of the [stack of the caller's thread](evaluating/stack.md) ask. | `deep <port>` |
 | `garbles TAG...` | Has the servers of `--identity` answer *Get Attributes* with a value of another type in those attributes (`State`), until the next such order; without any, as they were. | `garbles` |
+| `watch HOW` | Starts a server that keeps what it saw of each connection, over TLS or HTTPS, in the encoding of the request; it has one object, the policy `orders`. `HOW` is `plain`, or what it does wrong: `silent`, `closes-2`... (`watching::How`). The tests of the settings of a connection use it. | `watch <port>` |
+| `seen PORT WHAT` | Asks such a server what it saw: `connections`, `requests`, `asked HEX` (whether a request had those bytes), or what the last *ClientHello* offered (`versions`, `suites`, `ciphers`, `groups`, `signatures`, `name`, `session`). | `seen <answer>` |
 | `probe WORDS` | Starts a server, over TLS and over HTTPS, that departs from KMIP in the ways `WORDS` says: those of the line `server` of a scenario ([below](#the-profile-probe)). | `probe <tls port> <https port>` |
 | `state <tls port>` | Says what that server holds: whether the objects that were there before are as they were, how many objects of the probe can still be used, how many records of destroyed ones there are, and the operations it was asked for. | `state <untouched or TOUCHED> <live> <records> <operations>` |
 | `replay DIRECTORY` | Plays back the transcript of Cosmian KMS with the Rust library and writes `profile.yaml` and `report.md` in the directory, for the command of each language to be compared with. | `replayed` |
@@ -590,6 +593,38 @@ KMIP will do. The last ones are not tests of a package but checks of the
 look for them here. What only repeats a decision of the C library, which seven
 languages share, needs no case: a test of the C library is enough.
 
+### Every operation, with every field
+
+Five of the common tests go over all the operations of KMIP 2.0, 2.1 and 3.0.
+What they send and read is in one list,
+[`operations.txt`](../crates/kmipkit-ffi/tests/operations.txt): for each
+operation and version, the fields of the request and of the response, one to a
+line, with a value for each; the payload that Rust writes with them; and the
+fields that the version does not have, with what the error says.
+
+Each language makes the request with its own class and sends it, with its
+client, its pool, its asynchronous pool and in a batch, to the server
+`operations` of the [test server](#the-fake-server). That server
+gives the whole answer only to a request that is byte for byte that of the
+list. Then every field of the answer has to have the value of the list. The same
+is done in JSON and in XML, and with the answer of a *Poll*. Without a server,
+each payload is made an item, and read from one.
+
+The [shortcuts](shortcuts.md) that `crates/xtask/src/starts.rs` lists are called
+with the values of the same requests, and what they make, with the other fields,
+goes the same ways.
+
+`cargo xtask ffi` chooses the fields and the values, from the types of the
+operations: a new operation, or a new field, comes into the list by itself, and
+the test of a language that does not have it fails. The bytes are written by
+Rust:
+
+```sh
+cargo xtask ffi
+for binding in cpp java csharp go; do cargo xtask $binding; done
+KMIPKIT_WRITE_TYPES=1 cargo test -p kmipkit-ffi --lib every_operation
+```
+
 ## Continuous integration
 
 Fifteen workflows in [`.github/workflows/`](../.github/workflows) check
@@ -642,7 +677,7 @@ request with the file of a vendor alone, which the others ignore
 [`terraform.yml`](../.github/workflows/terraform.yml), the
 [Terraform provider](terraform.md#build-and-test-it): its tests, with the oldest
 and the newest Terraform and OpenTofu, and its program for each platform, built
-as it is released (`terraform-build.yml`, which the release workflow calls too)
+as it is released (all in `terraform-build.yml`, which the release workflow calls too)
 and tried with Terraform on Linux, macOS and Windows;
 [`kubernetes.yml`](../.github/workflows/kubernetes.yml), what runs in
 [Kubernetes](kubernetes.md#build-and-test-it): its tests, and its image, built as it

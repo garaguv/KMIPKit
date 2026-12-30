@@ -365,7 +365,7 @@ behind a firewall where others than the servers can reach it. From 1.6.0 on.
 | `key_passphrase` | null: an encrypted PEM key is `KMIP_STATUS_CONFIGURATION` | The passphrase of the private key, if it is encrypted. Nothing asks for it on the terminal. |
 | `ca_file`, `ca_files` (a list of more files), `ca_pem` | none: required | The authorities whose servers are accepted: those of all of them. A revocation list in them is refused by `kmip_listener_bind`: nobody would look at it. |
 | `server_names` (a list) | none: every certificate of the authorities | The names of the servers accepted: host names or IP addresses. From 1.6.0 on. |
-| `crl_file`, `crl_pem` | null: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on. |
+| `crl_file`, `crl_files` (a list of more files), `crl_pem` | null: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on. |
 | `max_handshakes`, `max_handshakes_per_address` | 0: 64 and 16 | How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). `SIZE_MAX`: no limit. From 1.6.0 on. |
 | `encoding` | TTLV | The encoding of the messages, straight over TLS: a `KMIP_ENCODING_*`. |
 | `https`, `https_path` | straight over TLS; `/kmip` | Messages arrive as HTTPS `POST` requests to that path. A path turns `https` on by itself. |
@@ -394,6 +394,7 @@ In the four times a 0 is one not given: its default. A negative one is no limit.
 | `kmip_listener_incoming` | The first half of `kmip_listener_accept`: waits for a server to connect and gives a `kmip_incoming`, before the TLS handshake. From 1.4.0 on. |
 | `kmip_incoming_peer` | The address that server connected from, to free with `kmip_string_free`. |
 | `kmip_incoming_read_exactly` | The next bytes of what comes before the TLS handshake, as many as asked for ([behind a balancer](#behind-a-balancer)). From 1.5.0 on. |
+| `kmip_incoming_socket` | The number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake. From 1.6.0 on. |
 | `kmip_incoming_handshake` | The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread. |
 | `kmip_incoming_free` | Closes the connection of a server whose handshake was not made. |
 | `kmip_connection_peer` | The address of the server that connected, to free with `kmip_string_free`. Any thread may ask, also while the connection serves (from 1.3.0 on). |
@@ -689,8 +690,8 @@ since 1970 (null: now), and the largest size and the deepest nesting of the
 request (0: 16 MiB and 64 levels). A request over them is answered with
 *Invalid Message*.
 The request may have 262,144 items, or one for each 64 bytes of
-`max_message_size` if that is more, which this call does not change. From
-1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of
+`max_message_size` if that is more. `kmip_respond_within`, from 1.6.0 on, takes
+the most items too, in `max_message_items` (0: those). From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of
 the request says, and at most `max_message_size`, or 64 KiB if that is more:
 what does not fit is refused with *Response Too Large*.
 

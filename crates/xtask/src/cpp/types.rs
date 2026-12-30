@@ -186,7 +186,7 @@ fn structure(out: &mut String, each: &Type, names: &Names) -> Result<(), String>
 }
 
 /// A member with the name C has, which C++ can have too.
-fn name_of(field: &ffi::Field) -> String {
+pub(super) fn name_of(field: &ffi::Field) -> String {
     member(&field.c_name()).to_string()
 }
 

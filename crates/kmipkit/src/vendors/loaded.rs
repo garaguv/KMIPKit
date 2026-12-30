@@ -83,14 +83,34 @@ pub fn load_str(text: &str) -> Result<&'static Vendor, LoadError> {
 
 /// Loads the tables in the file at `path`, as [`load_str`] does.
 pub fn load_file(path: impl AsRef<Path>) -> Result<&'static Vendor, LoadError> {
-    let path = path.as_ref();
-    load(&read(WHAT, path)?, Some(path))
+    load_file_and_text(path).map(|(vendor, _)| vendor)
 }
 
-/// All that is wrong in `text` for a `vendor.yaml` of the repository, in the
-/// format of now: what `kmipkit vendor check` says, without loading it. The
-/// tables of a product the library has may say something else: they are newer.
+/// The same, with the text of the file, which is read once: it may be a pipe.
 #[doc(hidden)]
+pub fn load_file_and_text(path: impl AsRef<Path>) -> Result<(&'static Vendor, String), LoadError> {
+    let path = path.as_ref();
+    let text = read(WHAT, path)?;
+    Ok((load(&text, Some(path))?, text))
+}
+
+/// Checks the `vendor.yaml` in `text` without loading it, as
+/// `kmipkit vendor check` does: the error has all that is wrong, the first
+/// problem and its [`others`](LoadError::others).
+///
+/// It is stricter than [`load_str`] in one thing: the file has to be in the
+/// format of now, and one of KMIPKit 1.5.0, without `format`, is refused. It is
+/// not compared with the tables the library has of that product, which may be
+/// older.
+///
+/// ```
+/// use kmipkit::vendors;
+///
+/// vendors::check("format: 1\nproduct: Example KMS\n")?;
+/// let refused = vendors::check("format: 1\nproduct: 5\ntag: []\n").unwrap_err();
+/// assert_eq!(refused.others.len(), 1);
+/// # Ok::<(), vendors::LoadError>(())
+/// ```
 pub fn check(text: &str) -> Result<(), LoadError> {
     let known: Vec<(String, String)> = (crate::profiles::VENDORS.iter())
         .map(|(name, vendor)| ((*name).to_string(), vendor.product.to_string()))

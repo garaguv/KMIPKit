@@ -5,6 +5,7 @@ import static java.lang.foreign.ValueLayout.JAVA_INT;
 import static java.lang.foreign.ValueLayout.JAVA_LONG;
 import static java.lang.foreign.ValueLayout.JAVA_SHORT;
 
+import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.NativeLibraries;
@@ -25,6 +26,7 @@ import java.util.function.Consumer;
 public final class Connection {
     private final String host;
     private final ClientOptions options;
+    private final Client client;
     private int port;
     private Path caFile;
     private Path certificateFile;
@@ -42,6 +44,7 @@ public final class Connection {
     public Connection(String host) {
         this.host = Objects.requireNonNull(host, "host");
         this.options = null;
+        this.client = null;
     }
 
     /**
@@ -56,6 +59,47 @@ public final class Connection {
     public Connection(ClientOptions options) {
         this.host = null;
         this.options = Objects.requireNonNull(options, "options");
+        this.client = null;
+    }
+
+    /**
+     * A client of the core, connected already, for the function that gives each
+     * connection: any, also one over a transport of the program
+     * ({@link Client#over}), with its trace, its request hook and its
+     * credentials. The client is the store's, which closes it: it has to be a new
+     * one each time, and to the program it is closed from then on. For a central
+     * server it is one that {@link Client#serve} would take: not over HTTPS, nor
+     * with a connection for each request. Everything else is the client's.
+     *
+     * @param client the client, which nothing is using
+     * @since 1.6.0
+     */
+    public Connection(Client client) {
+        this.host = null;
+        this.options = null;
+        this.client = Objects.requireNonNull(client, "client");
+    }
+
+    /** Whether only a client of the core can do what the options say: it calls a trace or a request hook. */
+    boolean needsAClient() {
+        return options != null && NativeLibraries.needAClient(options);
+    }
+
+    /** The client a store uses, a new one if it is made of the options; null if it opens the connection itself. */
+    Client ofAClient() {
+        if (client == null && !needsAClient()) {
+            return null;
+        }
+        refuseMore();
+        return client != null ? client : Client.connect(options);
+    }
+
+    private void refuseMore() {
+        if (port != 0 || caFile != null || certificateFile != null || keyFile != null || version != null
+            || profileProduct != null || profileVersion != null || timeout != null) {
+            throw new IllegalStateException(
+                "a Connection of ClientOptions, or of a Client, takes everything from them");
+        }
     }
 
     /**
@@ -139,14 +183,15 @@ public final class Connection {
 
     /** Calls {@code use} with the kmip_agility_connection of it, which lives until it returns. */
     void with(Arena arena, Consumer<MemorySegment> use) {
+        if (client != null) {
+            throw new IllegalStateException(
+                "a Client is for one connection, and a store opens several: give a function that makes one each time");
+        }
         if (options == null) {
             use.accept(toNative(arena));
             return;
         }
-        if (port != 0 || caFile != null || certificateFile != null || keyFile != null || version != null
-            || profileProduct != null || profileVersion != null || timeout != null) {
-            throw new IllegalStateException("a Connection of ClientOptions takes everything from them");
-        }
+        refuseMore();
         NativeLibraries.withOptions(options, (given, credentials) -> {
             MemorySegment connection = arena.allocate(Native.CONNECTION);
             connection.set(JAVA_LONG, 0, Native.CONNECTION.byteSize());

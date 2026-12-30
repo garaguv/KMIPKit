@@ -106,9 +106,9 @@ on) that carry it, for Linux x86-64 and arm64 (glibc 2.34 or newer, OpenSSL 3: R
 9, Debian 12, Ubuntu 22.04 and newer), macOS arm64 and x86-64 (11 or
 newer) and Windows x86-64. [releases.md](releases.md#what-a-release-contains)
 has the table and which OpenSSL each uses. Every release publishes them
-(the latest, 1.5.1): the archives `kmipkit_c-1.5.1-<platform>.tar.gz`
+(the latest, 1.6.0): the archives `kmipkit_c-1.6.0-<platform>.tar.gz`
 (`.zip` on Windows) on the GitHub release
-[`v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1),
+[`v1.6.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0),
 and the packages on their registries
 ([which](releases.md#registries)). The programs
 [`kmipkit-probe`](probe.md) and [`kmipkit`](cli.md) and the

@@ -19,12 +19,14 @@ use crate::attributes::{self, Kind};
 use crate::codegen::Spec;
 use crate::ffi::{self, Field, Operation, Payload, load};
 use crate::ident;
+use crate::starts;
 
 const CONSTANTS_OUT: &str = "bindings/go/constants_gen.go";
 const OPERATIONS_OUT: &str = "bindings/go/operations_gen.go";
 const TYPES_OUT: &str = "bindings/go/types_gen.go";
 const ATTRIBUTES_OUT: &str = "bindings/go/attributes_gen.go";
 const TYPES_TEST_OUT: &str = "bindings/go/types_gen_test.go";
+const STARTS_TEST_OUT: &str = "bindings/go/operations_gen_test.go";
 const HINTS_OUT: &str = "bindings/go/hints_gen.go";
 const HEADERS: &str = "crates/kmipkit-ffi/include";
 
@@ -120,6 +122,10 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         (
             TYPES_TEST_OUT.to_string(),
             types::test_file(&kmip_types, &names),
+        ),
+        (
+            STARTS_TEST_OUT.to_string(),
+            starts_test_file(&operations, &spec, &names)?,
         ),
         (HINTS_OUT.to_string(), hints_text),
     ];
@@ -847,6 +853,106 @@ fn go_fields<'a>(payload: &'a Payload, names: &Names) -> Result<Vec<GoField<'a>>
         .collect()
 }
 
+/// The constructor of a request that takes what the call of the Rust client does:
+/// those of the other operations are written by hand (shortcuts.go).
+fn go_start(
+    out: &mut String,
+    start: &starts::Start,
+    request_type: &str,
+    spec_name: &str,
+    fields: &[GoField<'_>],
+) -> Result<(), String> {
+    let mut parameters = Vec::new();
+    let mut sets = Vec::new();
+    for name in start.takes {
+        let field = fields.iter().find(|each| each.field.name == *name);
+        let field = field.ok_or_else(|| format!("{}: no field {name}", start.operation))?;
+        let parameter = match starts::parameter(start.operation, name) {
+            "id" => "id".to_string(),
+            "function" => "function".to_string(),
+            other => {
+                let go = field_name(other);
+                go[..1].to_ascii_lowercase() + &go[1..]
+            }
+        };
+        let (go, value) = match field.crossing.go.as_str() {
+            "[]ID" if (start.operation, *name) == starts::ONE => {
+                ("ID", format!("[]ID{{given({parameter})}}"))
+            }
+            "ID" => ("ID", format!("given({parameter})")),
+            "OperationData" => ("[]byte", format!("DataBytes({parameter})")),
+            _ if *name == "attribute_reference" => {
+                ("AttributeReference", format!("referenceOf({parameter})"))
+            }
+            go => (go, parameter.clone()),
+        };
+        parameters.push(format!("{parameter} {go}"));
+        sets.push(format!("{}: {value}", field.go_name));
+    }
+    match start.fills {
+        None => {}
+        Some((field, starts::Fill::TypeOf(object))) => {
+            sets.push(format!("{}: objectTypeOf({object})", field_name(field)))
+        }
+        Some((field, starts::Fill::Value(table, value))) => sets.push(format!(
+            "{}: {}{}",
+            field_name(field),
+            go_camel(table)?,
+            go_camel(value)?
+        )),
+    }
+    let _ = writeln!(
+        out,
+        "\n// New{request_type} is a *{spec_name}* with these fields; the others are set in what it\n\
+         // returns. From 1.6.0 on.\n//\n// Rust: `client.{}`.\n\
+         func New{request_type}({}) *{request_type} {{\n\treturn &{request_type}{{{}}}\n}}",
+        start.operation,
+        parameters.join(", "),
+        sets.join(", ")
+    );
+    Ok(())
+}
+
+/// What the test of the operations calls each constructor of [`go_start`] with.
+fn starts_test_file(
+    operations: &[Operation],
+    spec: &Spec,
+    names: &Names,
+) -> Result<String, String> {
+    let go_names = operation_names(operations, spec)?;
+    let mut cases = String::new();
+    for operation in operations {
+        let Some(start) = starts::of(&operation.snake)? else {
+            continue;
+        };
+        let request = payload_name(&operation.request, operation, &go_names[&operation.snake].0);
+        let fields = go_fields(&operation.request, names)?;
+        let mut given = Vec::new();
+        for name in start.takes {
+            let field = fields.iter().find(|each| each.field.name == *name);
+            let field = field.ok_or_else(|| format!("{}: no field {name}", start.operation))?;
+            let value = format!("r.{}", field.go_name);
+            given.push(match field.crossing.go.as_str() {
+                "[]ID" if (start.operation, *name) == starts::ONE => value + "[0]",
+                "OperationData" => value + ".Bytes",
+                _ if *name == "attribute_reference" => format!("referenceIn({value})"),
+                _ => value,
+            });
+        }
+        let call = format!("return kmipkit.New{request}({})", given.join(", "));
+        let _ = writeln!(cases, "\tcase *kmipkit.{request}:\n\t\t{call}");
+    }
+    Ok(format!(
+        "{NOTICE}\n\n\
+         package kmipkit_test\n\n\
+         import kmipkit \"github.com/garaguv/KMIPKit/bindings/go\"\n\n\
+         // startOf is the request that the shortcut of the operation makes with the\n\
+         // values of one that has every field; nil for those that are written by hand.\n\
+         func startOf(request kmipkit.Request) kmipkit.Request {{\n\
+         \tswitch r := request.(type) {{\n{cases}\t}}\n\treturn nil\n}}\n"
+    ))
+}
+
 fn operations_file(operations: &[Operation], spec: &Spec, names: &Names) -> Result<String, String> {
     let mut out = format!(
         "{NOTICE}\n\n\
@@ -896,6 +1002,9 @@ fn operations_file(operations: &[Operation], spec: &Spec, names: &Names) -> Resu
              \treturn response, nil\n\
              }}"
         );
+        if let Some(start) = starts::of(&operation.snake)? {
+            go_start(&mut out, start, &request_type, spec_name, &request)?;
+        }
         constants.push((constant, request_type.clone(), response_type.clone()));
     }
     out.push_str(
@@ -953,6 +1062,32 @@ fn go_structure(
          func (*{name}) {kind}Of() Operation {{\n\treturn {constant}\n}}\n"
     );
     getters(out, name, fields);
+    let (title, status) = if response {
+        ("Response", "StatusInvalidArgument")
+    } else {
+        ("Request", "StatusInvalidRequest")
+    };
+    let read = if response {
+        "responseFromItem(r, payload, version)".to_string()
+    } else {
+        format!(
+            "requestFromItem({constant}, payload, version, C.sizeof_kmip_{}_request, r.fromC)",
+            operation.snake
+        )
+    };
+    let _ = writeln!(
+        out,
+        "// ToItem is the payload of the {kind} as an item (*{title} Payload*), as the\n\
+         // version writes it. It fails with {status} if that version\n\
+         // cannot say it. From 1.6.0 on.\n\
+         func (r *{name}) ToItem(version Version) (*Item, error) {{\n\
+         \treturn {kind}ToItem({constant}, version, r.toC)\n}}\n\n\
+         // FromItem reads the {kind} from its payload, an item of the version. It fails\n\
+         // with StatusInvalidArgument if it is not the payload of that operation in that\n\
+         // version, and the {kind} is then as it was. From 1.6.0 on.\n\
+         func (r *{name}) FromItem(payload *Item, version Version) error {{\n\
+         \treturn {read}\n}}\n"
+    );
     // Written into C memory the arena of the call owns.
     let _ = writeln!(
         out,

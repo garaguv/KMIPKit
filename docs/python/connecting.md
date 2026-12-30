@@ -292,7 +292,7 @@ From 1.6.0 on.
 
 `Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing.
 Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its
-configuration:
+configuration. The host may be left out, from 1.6.0 on:
 
 ```python
 from kmipkit import ConfigurationError
@@ -797,6 +797,11 @@ def through(send: Callable[[bytes], bytes]) -> Client:
   `raise kmipkit.ConfigurationError(why)`. The call raises one too, whose
   `nothing_was_sent` is true. The transport is not closed: the next call uses
   it. From 1.5.0 on.
+- Whatever else `exchange` raises is a `ConnectionFailure` in the call, and the
+  transport is closed. An error of the library of another kind that a connection
+  fails with is that of the call too, from 1.6.0 on: `TimeoutFailure`,
+  `TlsError` (the handshake failed, so that nothing was sent), `HttpError` and
+  `InvalidResponse`. A `TimeoutError`, `socket.timeout` too, is a `TimeoutFailure`.
 
 A transport may have more than `exchange` and `close`. From 1.4.0 on.
 

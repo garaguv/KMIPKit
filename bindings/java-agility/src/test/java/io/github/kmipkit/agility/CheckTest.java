@@ -199,6 +199,31 @@ class CheckTest {
         }
     }
 
+    @Test
+    void theReportsAreWrittenAsTheLibraryDoes() {
+        String answers = """
+            [{"cn": "a", "connection": null, "trouble": true, "outcome": {"state": "not connected"}},
+             {"cn": "b", "connection": 1, "trouble": true, "outcome": {"state": "invalid", "why": "a \\"rule\\""}},
+             {"cn": "c", "connection": 7, "trouble": false, "outcome": {"state": "checked", "connections": [
+               {"name": "gone", "error": "no\\nway"},
+               {"name": "main", "vendor": "v", "server": null, "product": null, "server_version": null,
+                "kmip": "2.1", "measured": {"product": "P", "version": "1"},
+                "recipes": [{"recipe": "dek", "can": "no", "why": "w"}]}]}}]
+            """;
+        assertEquals(Json.read(answers),
+            CheckAnswer.all(answers).stream().map(answer -> Json.read(answer.json())).toList());
+        String clients = """
+            [{"number": 1, "identity": "CN=a", "address": null, "connected": false, "listening": false,
+              "policies": null, "deliveries": []},
+             {"number": 2, "identity": "CN=b", "address": "127.0.0.1:1", "connected": true, "listening": true,
+              "policies": ["p"], "deliveries": [
+                {"policy": "p", "object": "p-1", "answer": "applied", "why": null},
+                {"policy": "q", "object": "q-1", "answer": "refused", "why": "old"}]}]
+            """;
+        assertEquals(Json.read(clients),
+            ClientReport.all(clients).stream().map(client -> Json.read(client.json())).toList());
+    }
+
     /** The words are those of {@code crates/kmipkit-agility/src/check.rs}. */
     @Test
     void everyWordOfTheLibraryIsKnown() {

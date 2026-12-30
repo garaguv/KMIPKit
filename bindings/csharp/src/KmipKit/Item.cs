@@ -139,9 +139,66 @@ public sealed class Item : IEquatable<Item>
     public static Item Link(uint linkType, string linkedObject, KmipVersion version)
     {
         ArgumentNullException.ThrowIfNull(linkedObject);
+        return Link(linkType, Id.Of(linkedObject), version);
+    }
+
+    /// <summary>
+    /// <see cref="Link(uint, string, KmipVersion)"/> with an identifier of any kind: in KMIP 3.0, an
+    /// <see cref="Id.Reference"/> or, with <see cref="Id.Name"/>, the Name of the object. From 1.6.0 on.
+    /// </summary>
+    public static Item Link(uint linkType, Id linkedObject, KmipVersion version)
+    {
+        ArgumentNullException.ThrowIfNull(linkedObject);
         using var arena = new MarshalArena();
-        nint ptr = Native.kmip_item_link(linkType, arena.WriteText(linkedObject, "linkedObject"), (uint)version);
+        nint ptr = Native.kmip_item_link_to(linkType, arena.IdPointer(linkedObject, "linkedObject"), (uint)version);
         return TakeNative(ptr, "invalid Link");
+    }
+
+    /// <summary>
+    /// The identifier of the object that this attribute, a link, points to, with its kind, which tells the Name of the
+    /// object (KMIP 3.0) from its identifier. Null for what is not a link to <see cref="AsLink"/>. From 1.6.0 on.
+    /// </summary>
+    public unsafe Id? LinkedId()
+    {
+        nint ptr = ToNative();
+        try
+        {
+            KmipId id = default;
+            if (!Native.kmip_item_copy_linked_id(ptr, (nint)(&id)))
+            {
+                return null;
+            }
+            try
+            {
+                return NativeRead.Id(id);
+            }
+            finally
+            {
+                Native.kmip_string_free(id.Text);
+            }
+        }
+        finally
+        {
+            Native.kmip_item_free(ptr);
+        }
+    }
+
+    /// <summary>
+    /// The Object Type (<see cref="Spec.ObjectType"/>) of this item as a managed object (a Symmetric Key, a
+    /// Certificate...), read from its tag; null if it is not one. From 1.6.0 on.
+    /// </summary>
+    public uint? ObjectType()
+    {
+        nint ptr = ToNative();
+        try
+        {
+            uint type = Native.kmip_item_object_type(ptr);
+            return type == 0 ? null : type;
+        }
+        finally
+        {
+            Native.kmip_item_free(ptr);
+        }
     }
 
     public ItemLink? AsLink()

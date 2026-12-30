@@ -375,7 +375,8 @@ static void zero_byte(kmip_client *client, const kmip_agility_guard *guard)
 static void by_reference(kmip_client *client, const kmip_agility_guard *guard)
 {
     static const uint8_t answer[] = {
-        0x42, 0x00, 0x7C, 0x01, 0, 0, 0, 16, /* Response Payload */
+        0x42, 0x00, 0x7C, 0x01, 0, 0, 0, 32, /* Response Payload */
+        0x42, 0x00, 0xD5, 0x02, 0, 0, 0, 4, 0, 0, 0, 1, 0, 0, 0, 0, /* Located Items */
         0x42, 0x00, 0x94, 0x0D, 0, 0, 0, 1, '7', 0, 0, 0, 0, 0, 0, 0,
     };
     kmip_agility_task task = KMIP_AGILITY_TASK_INIT;

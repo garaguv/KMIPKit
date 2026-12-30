@@ -42,7 +42,7 @@ class ToNewKms {
 | `TransferOptions` | Default | |
 |---|---|---|
 | `dryRun(boolean)` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
-| `only(List<String>)` | All the client can see | Only these objects, by their identifier in the source. An empty list moves none |
+| `only(List<String>)` | All the client can see | Only these objects, by their identifier in the source. An empty list moves none, and a note of the report says so |
 | `wrappingKey(inSource, inTarget)` | None | The AES key, in both servers, that wraps the others on the way |
 | `allowClearMaterial(boolean)` | `false` | Secret material may pass through the memory of this process in clear |
 | `registerOnly(boolean)` | `false` | *Register* also where the target has *Import* |

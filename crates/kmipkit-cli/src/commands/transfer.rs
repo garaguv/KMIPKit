@@ -1,11 +1,11 @@
 //! The objects of a server moved to another.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use kmipkit::transfer::{TransferOptions, transfer};
 use serde_json::Value;
 
-use super::{DRY_RUN, replace};
+use super::{DRY_RUN, place_of, replace};
 use crate::args::{Args, Command, Flag, Run, command, flag};
 use crate::connection::Settings;
 use crate::{Done, Failure, plain};
@@ -77,17 +77,6 @@ pub const COMMANDS: &[Command] = &[command(
     Run::Settings(move_objects),
 )];
 
-/// Where a file is, or will be.
-fn place_of(path: &str) -> Option<PathBuf> {
-    let path = Path::new(path);
-    path.canonicalize().ok().or_else(|| {
-        let folder = path.parent()?;
-        let here = folder.as_os_str().is_empty();
-        let folder = if here { Path::new(".") } else { folder };
-        Some(folder.canonicalize().ok()?.join(path.file_name()?))
-    })
-}
-
 /// The table is written over in each run, but not over a file that is another
 /// thing.
 fn may_write(table: &str) -> Result<(), Failure> {
@@ -138,7 +127,9 @@ fn move_objects(args: &Args, settings: &Settings) -> Result<Done, Failure> {
         ));
     }
     if let Some(table) = args.value("table") {
-        if place_of(table) == place_of(journal) {
+        let place = |path: &str| place_of(Path::new(path)).ok();
+        // Two that cannot be found are not one.
+        if place(table).is_some_and(|table| Some(table) == place(journal)) {
             return Err(Failure::Usage(
                 "--table and --journal name the same file".into(),
             ));

@@ -6,9 +6,13 @@ written here. The format is
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) by
 compatibility: of its settings and its actions.
 
-A change to the plugin adds a line under **Unreleased** in the same commit.
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
 
 ## [Unreleased]
+
+## [1.6.0] - 2026-12-30
 
 ### Added
 
@@ -26,9 +30,6 @@ A change to the plugin adds a line under **Unreleased** in the same commit.
 
 - The schema of the configuration file of `kmipkit` says that the settings of a server are for its `host`
   alone.
-
-### Changed
-
 - The snippet that encrypts in C takes the whole `kmip_id` of the key, and not its text: a server
   of KMIP 3.0 may name it by a *Reference*, and take nothing else back.
 - The snippet that encrypts says the *IV Length* too, which KMIP asks for with GCM as it does the
@@ -83,7 +84,8 @@ A change to the plugin adds a line under **Unreleased** in the same commit.
   validate`, with the tool's path in *Settings | Tools | KMIPKit*. Nothing
   runs in a project that is not trusted.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/jetbrains-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/jetbrains-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.2.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/jetbrains-v1.2.0

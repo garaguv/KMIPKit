@@ -90,7 +90,6 @@ pub use crate::transport::UnreadAnswer;
 use std::fmt;
 use std::io;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use self::core::Core;
@@ -485,11 +484,6 @@ impl fmt::Display for Message<'_> {
     }
 }
 
-/// How the text of an [`Error::Key`], an [`Error::Envelope`] or an
-/// [`Error::Transfer`] ends if nothing was sent ([`Error::before_sending`]).
-// shortcut: these variants hold a text and nothing else, a field of their own in a major version
-const BEFORE_SENDING: &str = "; nothing was sent";
-
 impl Error {
     /// What may fix the error, when the library can tell: a setting to
     /// check, an option to turn on, a question to ask the server. `None`
@@ -653,77 +647,64 @@ impl Error {
     /// cannot have done anything, and asking again is safe whatever the
     /// operation.
     ///
-    /// It is what [`ErrorKind::nothing_was_sent`] says of the kind, but for
-    /// five. It is false for an [`Error::Byok`], and for an [`Error::Key`], an
-    /// [`Error::Envelope`] or an [`Error::Transfer`] that comes after the KMS
-    /// was asked, or may (from 1.6.0 on; before, it was true). It is false for
-    /// an [`Error::LaterRequest`], of a call that had sent others. It is
-    /// also true of a connection that could not be opened at all: nothing
+    /// It is what a program decides by, and not [`ErrorKind::nothing_was_sent`],
+    /// which knows the kind and not the call. The two differ in some. It is
+    /// false for an [`Error::Byok`] and for an [`Error::LaterRequest`], of
+    /// a call that had sent others, and for an [`Error::Key`], an
+    /// [`Error::Envelope`] or an [`Error::Transfer`], which may come after a
+    /// request (from 1.6.0 on; before, it was true). It is
+    /// also true of a connection that this library could not open: nothing
     /// listened at the address (*connection refused*), the name of the
     /// host has no address, or connecting or the TLS handshake took longer
     /// than it may; and of a client made by [`Client::over`] whose
     /// connection an earlier failure closed. A connection that was open and
     /// timed out or was lost may have carried the request, so those are
-    /// false. Of a request that was sent more than once ([`Retry`]) it is
+    /// false; and so is any [`transport::Error::Io`] of a transport of the
+    /// program, whatever its [`std::io::ErrorKind`] (from 1.6.0 on). Of a request that was sent more than once ([`Retry`]) it is
     /// true only if no attempt may have reached the server: when one did and
     /// the server could not be reached again, the error is that attempt's.
     ///
     /// ```
-    /// use std::io;
-    /// use kmipkit::{Error, ErrorKind, transport};
+    /// use kmipkit::{Client, ErrorKind};
     ///
-    /// let refused = Error::Transport(transport::Error::Io(io::ErrorKind::ConnectionRefused.into()));
+    /// // Nothing listens at port 1.
+    /// let refused = Client::builder("127.0.0.1").port(1).connect().unwrap_err();
     /// assert_eq!(refused.kind(), ErrorKind::Connection);
     /// assert!(!refused.kind().nothing_was_sent()); // a lost connection is a Connection too
     /// assert!(refused.nothing_was_sent());
     /// ```
     pub fn nothing_was_sent(&self) -> bool {
         match self {
-            // The requests before the one that failed were.
-            Error::Byok { .. } | Error::LaterRequest(_) => return false,
-            Error::Key(what) | Error::Envelope(what) | Error::Transfer(what) => {
-                return what.ends_with(BEFORE_SENDING);
+            // Those of a text do not say when they came.
+            Error::Byok { .. }
+            | Error::LaterRequest(_)
+            | Error::Key(_)
+            | Error::Envelope(_)
+            | Error::Transfer(_) => false,
+            Error::Transport(transport::Error::Io(error)) => {
+                transport::is_opening(error) || core::is_connection_lost(error)
             }
-            _ => {}
-        }
-        self.kind().nothing_was_sent()
-            || matches!(
-                self,
-                Error::Transport(transport::Error::Io(error)) if never_connected(error)
-            )
-    }
-
-    /// The same error, of what was refused before anything was sent: of one
-    /// that may come after a request too, only so marked does
-    /// [`Error::nothing_was_sent`] say that nothing was.
-    pub(crate) fn before_sending(self) -> Error {
-        let marked = |what: String| match what.ends_with(BEFORE_SENDING) {
-            true => what,
-            false => what + BEFORE_SENDING,
-        };
-        match self {
-            Error::Key(what) => Error::Key(marked(what)),
-            Error::Envelope(what) => Error::Envelope(marked(what)),
-            Error::Transfer(what) => Error::Transfer(marked(what)),
-            other => other,
+            error => error.kind().nothing_was_sent(),
         }
     }
 
-    /// The same error, of a call that had sent another request before: it does
-    /// not say that nothing was sent.
-    pub(crate) fn after_sending(self) -> Error {
-        // Of those that say it in their text, that is all there is to take back.
-        let unmarked = |what: String| match what.strip_suffix(BEFORE_SENDING) {
-            Some(what) => what.to_string(),
-            None => what,
-        };
+    /// The error of a whole call, with whether any request of it may have
+    /// left: the one place that says it of a call. [`Client::whole_call`]
+    /// knows it.
+    pub(crate) fn having_sent(self, sent: bool) -> Error {
         match self {
-            Error::Key(what) => Error::Key(unmarked(what)),
-            Error::Envelope(what) => Error::Envelope(unmarked(what)),
-            Error::Transfer(what) => Error::Transfer(unmarked(what)),
-            error if error.nothing_was_sent() => Error::LaterRequest(Box::new(error)),
+            error if sent && error.nothing_was_sent() => Error::LaterRequest(Box::new(error)),
             error => error,
         }
+    }
+
+    /// Whether the server says that it did not do what it was asked: it failed,
+    /// or was undone. Any other status is not known to be a no.
+    pub(crate) fn is_refusal(&self) -> bool {
+        matches!(self, Error::Server { status, .. } if matches!(
+            status.known(),
+            Some(ResultStatus::OperationFailed | ResultStatus::OperationUndone)
+        ))
     }
 
     /// The start of an answer that arrived whole and could not be read
@@ -878,16 +859,6 @@ pub(crate) fn is_closed_client(error: &io::Error) -> bool {
     core::is_connection_lost(error)
 }
 
-/// Whether a failure of the connection is one that only opening it can
-/// have: the request was never written.
-fn never_connected(error: &io::Error) -> bool {
-    matches!(
-        error.kind(),
-        io::ErrorKind::ConnectionRefused | io::ErrorKind::NotFound
-    ) || transport::is_opening(error)
-        || core::is_connection_lost(error)
-}
-
 /// The error of a request none of whose attempts was answered. `last` is that
 /// of the last one, `sent` whether it may have reached the server, and
 /// `reached` the error of the one before it that may have. If only an earlier
@@ -910,6 +881,15 @@ fn failure_of(
             );
             reached
         }
+        _ => last,
+    }
+}
+
+/// As [`failure_of`], of the attempts to connect, which may ask for the version
+/// of KMIP.
+pub(crate) fn not_connected(last: Error, reached: Option<Error>) -> Error {
+    match reached {
+        Some(reached) if last.nothing_was_sent() => reached,
         _ => last,
     }
 }
@@ -1619,8 +1599,8 @@ pub struct Client {
     closed_tls: Option<transport::tls::TlsDetails>,
     /// How the connection was opened, if the client did it.
     connector: Option<Box<ClientBuilder>>,
-    /// Whether the pool that lent it was closed (`Pool::close`).
-    pool_closed: Option<Arc<AtomicBool>>,
+    /// The pool that lent it, which may be closed (`Pool::close`).
+    lender: Option<Arc<pool::Lender>>,
     /// Everything that is not the connection.
     pub(crate) core: Core,
 }
@@ -1719,7 +1699,7 @@ impl Client {
             transport: Some(Box::new(transport)),
             closed_tls: None,
             connector: None,
-            pool_closed: None,
+            lender: None,
             core,
         }
     }
@@ -1770,11 +1750,7 @@ impl Client {
                 core::agreed(answer, allowed, negotiation)
             };
             client.core.end_call();
-            let later = |error: Error| match refusal {
-                Some(_) => error.after_sending(),
-                None => error,
-            };
-            match agreed.map_err(later)? {
+            match agreed.map_err(|error| error.having_sent(client.core.sent > 0))? {
                 Ok(shared) => {
                     client.core.version = shared;
                     return Ok(client);
@@ -1891,6 +1867,17 @@ impl Client {
         self.transport = None;
     }
 
+    /// Runs `call`, which may send any number of requests, and gives its error
+    /// what it says of them ([`Error::nothing_was_sent`]): the client counted
+    /// those that may have left.
+    pub(crate) fn whole_call<T>(
+        &mut self,
+        call: impl FnOnce(&mut Client) -> Result<T, Error>,
+    ) -> Result<T, Error> {
+        let before = self.core.sent;
+        call(self).map_err(|error| error.having_sent(self.core.sent != before))
+    }
+
     /// Exchanges roles with the server (*Set Endpoint Role*) and answers the
     /// requests it then sends on this connection: objects it pushes,
     /// notifications, queries (see [`s2c`]).
@@ -1902,12 +1889,37 @@ impl Client {
     /// timeout of the transport; set it to
     /// `None` to wait for as long as it takes.
     pub fn serve(&mut self, handler: &mut dyn s2c::Handler) -> Result<s2c::End, Error> {
-        let one_way = || {
-            let reason = "this transport cannot receive requests from the server";
-            Error::Transport(transport::Error::Configuration(reason.into()))
-        };
+        self.can_receive()?;
+        let role = EndpointRole::Server;
+        let accepted = self.set_endpoint_role(role).send()?.endpoint_role;
+        if accepted != role {
+            return Err(Error::UnexpectedResponse(format!(
+                "the server took the role {accepted} instead of exchanging roles"
+            )));
+        }
+        let naming = self.core.naming_for(&Settings::new());
+        // Out of the client while the roles are exchanged: it goes back only
+        // if the server gives the role back. Closed, or failed with the
+        // roles as they are, it is of no use for a request.
+        let gone = || one_way().having_sent(true);
+        let mut transport = self.transport.take().ok_or_else(gone)?;
+        let connection = transport.responder().ok_or_else(gone)?;
+        connection.set_naming(naming);
+        // What arrives here are the server's requests, not responses: one
+        // that is not KMIP in its JSON or XML stays the transport's error.
+        let end = s2c::serve(connection, handler)
+            .map_err(|error| Error::Transport(error).having_sent(true))?;
+        if end == s2c::End::RolesRestored {
+            self.transport = Some(transport);
+        }
+        Ok(end)
+    }
+
+    /// Whether the server can send requests on the connection of this client:
+    /// an error, and nothing sent, if not.
+    fn can_receive(&mut self) -> Result<(), Error> {
         // A connection closed after a failure is opened again by the
-        // request below, or the request says that it cannot be.
+        // request that changes roles, or that request says that it cannot be.
         if let Some(transport) = &mut self.transport
             && transport.responder().is_none()
         {
@@ -1923,28 +1935,90 @@ impl Client {
         if https || self.core.connection == Connection::PerRequest {
             return Err(one_way());
         }
-        let role = EndpointRole::Server;
-        let accepted = self.set_endpoint_role(role).send()?.endpoint_role;
-        if accepted != role {
-            return Err(Error::UnexpectedResponse(format!(
-                "the server took the role {accepted} instead of exchanging roles"
-            )));
+        Ok(())
+    }
+
+    /// Sends the one request of `message`, a whole message in TTLV that another
+    /// client wrote, as a request of this one, and gives the server's message
+    /// in TTLV, a refusal too. The header is written again: the version, the
+    /// credentials and the fields are those of this client, whose trace and
+    /// request hook are told of the request. For the C libraries: a store of
+    /// `kmipkit-agility` uses a client of the program so. Not part of the API.
+    #[doc(hidden)]
+    pub fn relay(&mut self, message: &[u8]) -> Result<Secret<Vec<u8>>, Error> {
+        let started = Instant::now();
+        let wrong = |why: &dyn fmt::Display| {
+            Error::UnexpectedResponse(format!("the message to relay is not one request: {why}"))
+        };
+        let message = ttlv::decode(message).map_err(|why| wrong(&why))?;
+        let mut message = RequestMessage::decode(&message).map_err(|why| wrong(&why))?;
+        let (Some(item), true) = (message.batch_items.pop(), message.batch_items.is_empty()) else {
+            return Err(wrong(&"it has several"));
+        };
+        if item.operation == spec::Operation::SetEndpointRole {
+            self.can_receive()?;
         }
+        let (operation, options) = (item.operation, CallOptions::new());
+        let mut message = self
+            .core
+            .message_of(operation, item.payload, true, &options)?;
+        let mut answer = None;
+        let told = self
+            .round_trip(&mut message, &options.settings, None)
+            .and_then(|(response, _)| {
+                // Whoever wrote the request reads the refusal; the trace is told.
+                let whole = response.encode().map_err(Error::InvalidResponse)?;
+                answer = Some(Secret::new(ttlv::encode(&whole)?));
+                self.core.payload(&message, &response, &options.settings)
+            });
+        let told = self
+            .core
+            .traced(told, &options.settings, &operation, started);
+        match (answer, told) {
+            (Some(answer), _) => Ok(answer),
+            (None, Err(error)) => Err(error),
+            (None, Ok(_)) => Err(wrong(&"it has no answer")),
+        }
+    }
+
+    /// The next request of the server, once the two ends exchanged roles
+    /// ([`relay`](Client::relay) of a *Set Endpoint Role*); `None` if it closed
+    /// the connection. Not part of the API.
+    #[doc(hidden)]
+    pub fn relay_receive(&mut self) -> Result<Option<Secret<Vec<u8>>>, Error> {
         let naming = self.core.naming_for(&Settings::new());
-        // Out of the client while the roles are exchanged: it goes back only
-        // if the server gives the role back. Closed, or failed with the
-        // roles as they are, it is of no use for a request.
-        let gone = || one_way().after_sending();
-        let mut transport = self.transport.take().ok_or_else(gone)?;
+        let gone = || one_way().having_sent(true);
+        let transport = self.transport.as_mut().ok_or_else(gone)?;
         let connection = transport.responder().ok_or_else(gone)?;
         connection.set_naming(naming);
-        // What arrives here are the server's requests, not responses: one
-        // that is not KMIP in its JSON or XML stays the transport's error.
-        let end = s2c::serve(connection, handler).map_err(Error::Transport)?;
-        if end == s2c::End::RolesRestored {
-            self.transport = Some(transport);
-        }
-        Ok(end)
+        let request = connection.receive();
+        request
+            .map(|request| request.map(Secret::new))
+            .map_err(|error| Error::Transport(error).having_sent(true))
+    }
+
+    /// Sends the answer to the request that
+    /// [`relay_receive`](Client::relay_receive) gave. Not part of the API.
+    #[doc(hidden)]
+    pub fn relay_reply(&mut self, response: &[u8]) -> Result<(), Error> {
+        let gone = || one_way().having_sent(true);
+        let transport = self.transport.as_mut().ok_or_else(gone)?;
+        let connection = transport.responder().ok_or_else(gone)?;
+        connection
+            .reply(response)
+            .map_err(|error| Error::Transport(error).having_sent(true))
+    }
+
+    /// Whether this client keeps the attributes it cannot read, and whether it
+    /// checks that an answer is about the object asked for: whoever reads the
+    /// answers of [`relay`](Client::relay) does the same. Not part of the API.
+    #[doc(hidden)]
+    pub fn relay_reads(&self) -> (UnreadableAttributes, IdentifierCheck) {
+        let settings = Settings::new();
+        (
+            self.core.unreadable(&settings),
+            self.core.identifier_check(&settings),
+        )
     }
 
     /// Sends one request and returns its response, or the server's refusal
@@ -2110,8 +2184,10 @@ impl Client {
     /// ([`ClientBuilder::request_hook`]), and may only let it go or refuse
     /// it: one it would add fields to, or that is not a request it can be
     /// shown, is not sent ([`Error::Refused`]). Of `options`, only the
-    /// timeout and the settings of JSON and XML are for such a message:
-    /// anything else fails with [`Error::InvalidRequest`].
+    /// timeout, the settings of JSON and XML and
+    /// [`keep_unread_answer`](CallOptions::keep_unread_answer) are for such a message:
+    /// anything else fails with [`Error::InvalidRequest`], but for what is so anyway
+    /// ([`IdentifierCheck::Off`], [`UnreadableAttributes::Fail`]).
     ///
     /// ```no_run
     /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
@@ -2144,7 +2220,7 @@ impl Client {
         message: &[u8],
         options: &CallOptions,
     ) -> Result<Secret<Vec<u8>>, Error> {
-        self.not_closed()?;
+        let _running = pool::Running::of(self.lender.as_ref())?;
         let sent = self.core.outgoing_encoded(message, options)?;
         let naming = self.core.naming_for(&options.settings);
         let received = {
@@ -2208,14 +2284,6 @@ impl Client {
             .answer::<O>(&message, &response, &raw, &options.settings)
     }
 
-    /// Fails if the pool that lent it was closed.
-    fn not_closed(&self) -> Result<(), Error> {
-        match &self.pool_closed {
-            Some(closed) if closed.load(Ordering::SeqCst) => Err(Error::PoolClosed),
-            _ => Ok(()),
-        }
-    }
-
     /// Sends a message and returns the server's, whatever it says, read and
     /// as it arrived. Everything but carrying the bytes is the [`Core`]'s.
     /// `message` is left as it was sent, with what the request hook added.
@@ -2228,7 +2296,7 @@ impl Client {
         settings: &Settings,
         limit: Option<Option<Duration>>,
     ) -> Result<(ResponseMessage, RawMessages), Error> {
-        self.not_closed()?;
+        let _running = pool::Running::of(self.lender.as_ref())?;
         core::check_limit(limit)?;
         self.core.ask_hook(message)?;
         let outgoing = self.core.outgoing(message)?;
@@ -2261,13 +2329,17 @@ impl Client {
     ) -> Result<transport::Received, transport::Error> {
         let (mut failures, mut reached) = (0, None);
         loop {
-            let (error, sent) = match self.carry_once(request, naming, limit) {
-                Ok(received) => {
-                    if self.core.connection == Connection::PerRequest && self.connector.is_some() {
-                        self.close_after_request();
-                    }
-                    return Ok(received);
-                }
+            let exchanged = self.carry_once(request, naming, limit);
+            self.core.sent += u64::from(!matches!(&exchanged, Err((_, false))));
+            // After a failure that leaves it usable too.
+            if self.core.connection == Connection::PerRequest
+                && self.connector.is_some()
+                && self.transport.is_some()
+            {
+                self.close_after_request();
+            }
+            let (error, sent) = match exchanged {
+                Ok(received) => return Ok(received),
                 Err(failure) => failure,
             };
             let may_repeat = self.connector.is_some() && (repeatable || !sent);
@@ -2342,14 +2414,26 @@ impl Client {
     }
 }
 
+/// The error of a client whose server cannot send it requests.
+fn one_way() -> Error {
+    let reason = "this transport cannot receive requests from the server";
+    Error::Transport(transport::Error::Configuration(reason.into()))
+}
+
 /// The fields of the payload with which the server answered a request of
 /// the operation `asked` in `item`, as they arrived; or why there is no answer: a
 /// refusal, a pending operation, the result of another operation.
 fn payload(item: &ResponseBatchItem, asked: Enumerated<spec::Operation>) -> Result<&[Ttlv], Error> {
-    if item.result_status == ResultStatus::OperationPending
-        && let Some(correlation_value) = &item.asynchronous_correlation_value
-    {
-        return Err(Error::Pending(correlation_value.clone()));
+    if item.result_status == ResultStatus::OperationPending {
+        return Err(match &item.asynchronous_correlation_value {
+            Some(correlation_value) => Error::Pending(correlation_value.clone()),
+            // It is not a refusal: the server may do it, and there is no value
+            // to ask for the result with.
+            None => Error::InvalidResponse(protocol::Error::Missing {
+                parent: spec::Tag::BatchItem.into(),
+                tag: spec::Tag::AsynchronousCorrelationValue,
+            }),
+        });
     }
     if !item.is_success() {
         return Err(Error::Server {
@@ -3119,13 +3203,18 @@ impl ClientBuilder {
     /// not at all.
     pub fn connect(self) -> Result<Client, Error> {
         self.usable()?;
-        let mut failures = 0;
+        let (mut failures, mut reached) = (0, None);
         loop {
             match self.clone().connect_once() {
                 Ok(client) => return Ok(client),
                 Err(error) => match self.connect_again_after(&error, &mut failures) {
-                    Some(pause) => std::thread::sleep(pause),
-                    None => return Err(error),
+                    Some(pause) => {
+                        reached = Some(error)
+                            .filter(|error| !error.nothing_was_sent())
+                            .or(reached);
+                        std::thread::sleep(pause);
+                    }
+                    None => return Err(not_connected(error, reached)),
                 },
             }
         }

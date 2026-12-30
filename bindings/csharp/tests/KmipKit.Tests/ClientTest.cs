@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using KmipKit.Spec;
 using KmipKit.Vendors;
@@ -33,6 +34,46 @@ public sealed class ClientTest
             Assert.Contains("by-the-pool", refused.Message);
             Assert.Equal((1, 0), (pool.Idle, pool.InUse));
         }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CommonPoolClosedAtOnce(bool waits)
+    {
+        using var asked = new ManualResetEventSlim();
+        using var goesOn = new ManualResetEventSlim();
+        Pool pool = Pool.Open(
+            TestServer.Get().Options().WithRequestHook(_ =>
+            {
+                asked.Set();
+                Assert.True(goesOn.Wait(TimeSpan.FromSeconds(30)));
+                return Verdict.Send();
+            }),
+            1);
+        Client client = pool.Get();
+        Task<DiscoverVersionsResponse> sending = Task.Run(() => client.DiscoverVersions(new DiscoverVersionsRequest()));
+        Assert.True(asked.Wait(TimeSpan.FromSeconds(30)));
+        Task closed = Task.CompletedTask;
+        if (waits)
+        {
+            closed = Task.Run(pool.Dispose);
+            Assert.True(SpinWait.SpinUntil(() => pool.IsClosed, TimeSpan.FromSeconds(30)));
+        }
+        else
+        {
+            pool.CloseNow();
+        }
+        Assert.True(pool.IsClosed);
+        Assert.Throws<ObjectDisposedException>(pool.Get);
+        await Task.Delay(200);
+        Assert.False(sending.IsCompleted);
+        Assert.Equal(!waits, closed.IsCompleted);
+        goesOn.Set();
+        Assert.NotEmpty((await sending).ProtocolVersions!);
+        await closed;
+        Assert.Throws<ObjectDisposedException>(() => client.DiscoverVersions(new DiscoverVersionsRequest()));
+        pool.Dispose();
     }
 
     [Fact]
@@ -322,11 +363,15 @@ public sealed class ClientTest
         byte[] nothing = File.ReadAllBytes(server.FilePath("ca.crl"));
         Client.Connect(server.Options().WithCrlPem(nothing)).Dispose();
         Client.Connect(server.Options().WithCrlPem(nothing).WithCrlFile(server.FilePath("ca.crl"))).Dispose();
-        byte[] revoked = File.ReadAllBytes(server.FilePath("revoked.crl"));
-        var refused = Assert.Throws<KmipLibraryException>(
-            () => Client.Connect(server.Options().WithCrlPem(revoked)));
-        Assert.Equal(ErrorKind.Tls, refused.Kind);
-        Assert.Contains("certificate revoked", refused.Message);
+        Client.Connect(server.Options().WithCrlFiles(server.FilePath("ca.crl"))).Dispose();
+        string revoked = server.FilePath("revoked.crl");
+        foreach (ClientOptions options in (ClientOptions[])
+            [server.Options().WithCrlPem(File.ReadAllBytes(revoked)), server.Options().WithCrlFiles(revoked)])
+        {
+            var refused = Assert.Throws<KmipLibraryException>(() => Client.Connect(options));
+            Assert.Equal(ErrorKind.Tls, refused.Kind);
+            Assert.Contains("certificate revoked", refused.Message);
+        }
     }
 
     [Fact]

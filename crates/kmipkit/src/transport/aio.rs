@@ -21,12 +21,13 @@ use std::future::Future;
 use std::io;
 use std::pin::Pin;
 use std::task::Poll;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use tokio::io::{
     AsyncBufRead, AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWriteExt, BufReader, ReadBuf,
 };
 use tokio::net::TcpStream;
+use tokio::task::coop::has_budget_remaining;
 use tokio_openssl::SslStream;
 use zeroize::Zeroizing;
 
@@ -36,7 +37,9 @@ use super::https::{
     request_head, status, text_line, too_large,
 };
 use super::lines::without_query;
-use super::tls::{DEFAULT_EXCHANGE_TIMEOUT, LOOK, LOOKS, TlsConfig, TlsDetails, with_verification};
+use super::tls::{
+    DEFAULT_EXCHANGE_TIMEOUT, LOOK, LOOK_TIME, LOOKS, TlsConfig, TlsDetails, with_verification,
+};
 use super::{Encoding, Error, Received, lines, sessions};
 use crate::codec::Naming;
 use crate::ttlv::{self, Limits};
@@ -175,11 +178,29 @@ async fn still_open(stream: &mut SslStream<TcpStream>, encoding: Encoding) -> bo
     // and a runtime that was doing something else (or nothing, between two
     // `block_on`) has not looked: it does when a task yields.
     tokio::task::yield_now().await;
+    still_open_within(stream, encoding, LOOK_TIME).await
+}
+
+async fn still_open_within(
+    stream: &mut SslStream<TcpStream>,
+    encoding: Encoding,
+    limit: Duration,
+) -> bool {
+    let started = Instant::now();
     let mut bytes = Zeroizing::new([0; LOOK]);
     std::future::poll_fn(|context| {
         for _ in 0..LOOKS {
             let mut read = ReadBuf::new(&mut bytes[..]);
             match Pin::new(&mut *stream).poll_read(context, &mut read) {
+                // The runtime lets a task read only so many times before it yields,
+                // which is also what stops OpenSSL here: nothing was seen yet.
+                Poll::Pending if !has_budget_remaining() => {
+                    if started.elapsed() >= limit {
+                        return Poll::Ready(false);
+                    }
+                    context.waker().wake_by_ref();
+                    return Poll::Pending;
+                }
                 Poll::Pending => return Poll::Ready(true),
                 Poll::Ready(Ok(()))
                     if !read.filled().is_empty() && encoding.may_follow(read.filled()) => {}
@@ -267,7 +288,8 @@ async fn connect_tcp_once(
 async fn open(host: &str, port: u16, config: &TlsConfig) -> Result<SslStream<TcpStream>, Error> {
     let mut offered = true;
     let mut opened = open_once(host, port, config, &mut offered).await;
-    if let (true, Err(error @ Error::Handshake(_))) = (offered, &opened) {
+    // Whatever the failure is, one of time too: some servers never answer.
+    if let (true, Err(error)) = (offered, &opened) {
         lines::whole_handshake(host, port, error);
         opened = open_once(host, port, config, &mut false)
             .await
@@ -290,9 +312,10 @@ async fn open_once(
     let timeout = config.time_allowed();
     let tcp = connect_tcp(host, port, config.time_to_connect()).await?;
     tcp.set_nodelay(true)?;
+    // Before a session is chosen: the program's logger may take its time.
+    config.log_handshaking(host, port);
     *offer = sessions::begin(&mut session, config.server(host, port), may_offer);
     let mut stream = SslStream::new(session, tcp).map_err(|e| super::tls::refused_settings(&e))?;
-    config.log_handshaking(host, port);
     let handshake = Pin::new(&mut stream).connect();
     let done = match timeout {
         None => handshake.await,
@@ -800,6 +823,45 @@ mod tests {
         ) -> Poll<io::Result<()>> {
             self.most = self.most.max(out.remaining());
             Pin::new(&mut self.sent).poll_read(context, out)
+        }
+    }
+
+    /// One that is quiet is open also for a task that has no reads left, as one of
+    /// many calls awaited together; the time ends a look that never sees the end.
+    #[tokio::test]
+    async fn a_look_at_a_connection_has_a_time() {
+        use crate::transport::tls::tests::with_a_key;
+        use openssl::ssl::SslMethod;
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let tcp = TcpStream::connect(listener.local_addr().unwrap()).await;
+        let accepted = listener.accept().await.unwrap().0;
+        let mut client = SslStream::new(with_a_key(SslMethod::tls_client()), tcp.unwrap()).unwrap();
+        let mut server = SslStream::new(with_a_key(SslMethod::tls_server()), accepted).unwrap();
+        let (connected, served) = tokio::join!(
+            Pin::new(&mut client).connect(),
+            Pin::new(&mut server).accept()
+        );
+        connected.unwrap();
+        served.unwrap();
+
+        for (limit, open) in [(LOOK_TIME, true), (Duration::ZERO, false)] {
+            tokio::task::yield_now().await;
+            std::future::poll_fn(|context| {
+                while has_budget_remaining() {
+                    let step = std::pin::pin!(tokio::task::coop::consume_budget());
+                    let _ = step.poll(context);
+                }
+                Poll::Ready(())
+            })
+            .await;
+            let found = still_open_within(&mut client, Encoding::Ttlv, limit).await;
+            assert_eq!(found, open, "{limit:?}");
+        }
+        drop(server);
+        let until = Instant::now() + Duration::from_secs(10);
+        while still_open(&mut client, Encoding::Ttlv).await {
+            assert!(Instant::now() < until, "still open");
+            tokio::time::sleep(Duration::from_millis(5)).await;
         }
     }
 

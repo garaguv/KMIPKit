@@ -11,7 +11,7 @@ from typing import Any
 
 from kmipkit import Client, Id, Item
 from kmipkit.aio import AsyncPool
-from kmipkit.constants import State, Tag
+from kmipkit.constants import State, Tag, Version
 
 from . import _ffi
 from ._ffi import identifier, lib
@@ -28,6 +28,7 @@ from .rotation import (
     run_steps,
     state_of,
 )
+from .steps import Steps
 
 #: What is added to the name of a certificate while `renew_certificate` has a
 #: *Certify* make the new one.
@@ -134,6 +135,18 @@ async def certificates_async(
     return await _certificates(pool, within, page_size, time_limit)
 
 
+def certificates_steps(
+    version: Version,
+    within: timedelta,
+    page_size: int = 500,
+    *,
+    time_limit: timedelta | None = None,
+) -> Steps[CertificateInventory]:
+    """`certificates` a request at a time, which the program sends with a client of
+    KMIP `version`. From 1.6.0 on."""
+    return Steps(version, lambda by: _certificates(by, within, page_size, time_limit))
+
+
 async def _certificates(
     client: Sender, within: timedelta, page_size: int, time_limit: timedelta | None
 ) -> CertificateInventory:
@@ -204,6 +217,25 @@ async def renew_certificate_async(
     `CancelledError` has the attribute `renewed`."""
     return await _renew_certificate(
         pool, certificate, offset, public_key, certificate_request, attributes
+    )
+
+
+def renew_certificate_steps(
+    version: Version,
+    certificate: str | Id,
+    *,
+    offset: int | None = None,
+    public_key: str | Id | None = None,
+    certificate_request: bytes | None = None,
+    attributes: list[Item] | None = None,
+) -> Steps[Renewed]:
+    """`renew_certificate` a request at a time, which the program sends with a client of
+    KMIP `version`. From 1.6.0 on."""
+    return Steps(
+        version,
+        lambda by: _renew_certificate(
+            by, certificate, offset, public_key, certificate_request, attributes
+        ),
     )
 
 

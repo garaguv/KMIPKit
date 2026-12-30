@@ -412,6 +412,9 @@ def test_common_revocation_lists_from_text(servers: Servers) -> None:
     Client(options(servers, crl_pem=nothing, crl_file=lists / "ca.crl")).close()
     with pytest.raises(kmipkit.TlsError, match="certificate revoked"):
         Client(options(servers, crl_pem=(lists / "revoked.crl").read_bytes()))
+    Client(options(servers, crl_files=[lists / "ca.crl"])).close()
+    with pytest.raises(kmipkit.TlsError, match="certificate revoked"):
+        Client(options(servers, crl_files=[lists / "revoked.crl"]))
 
 
 def test_common_tls_session_reused(servers: Servers) -> None:
@@ -942,8 +945,10 @@ def test_common_listener_that_looks_for_what_was_revoked(
             assert answer == (GOOD if good else "closed")
             assert good or (refused is not None and "certificate revoked" in refused)
     for content, good in ((none, True), (revoked, False)):
-        with Listener(listening(servers, https=True, crl_pem=content)) as listener:
-            assert (posted(servers, listener)[0] == GOOD) == good
+        lists.write_bytes(content)
+        for given in ({"crl_pem": content}, {"crl_files": [lists]}):
+            with Listener(listening(servers, https=True, **given)) as listener:
+                assert (posted(servers, listener)[0] == GOOD) == good
     both = pathlib.Path(servers.ca).read_bytes() + none
     with pytest.raises(kmipkit.ConfigurationError) as wrong:
         Listener(listening(servers, ca_file=None, ca_pem=both))
@@ -1041,7 +1046,7 @@ def test_common_listener_that_nobody_holds(servers: Servers) -> None:
         posting = threading.Thread(target=lambda: said.append(servers.posts(port, "silent")))
         posting.start()
         while posting.is_alive():
-            # Its time ends, although a handshake is under way.
+            # Its time ends, or the handshake of the one that says nothing.
             with pytest.raises((kmipkit.TimeoutFailure, kmipkit.TlsError)):
                 listener.accept()
         assert said == ["closed"]
@@ -1377,6 +1382,8 @@ def test_common_listener_behind_a_balancer(
         posting = threading.Thread(target=lambda: said.append(servers.posts(port, what)))
         posting.start()
         incoming = listener.incoming()
+        with socket.socket(fileno=socket.dup(incoming.fileno())) as tcp:
+            assert tcp.getsockname()[1] == port
         assert incoming.read_exactly(0) == b""
         with pytest.raises((ValueError, OverflowError)):
             incoming.read_exactly(-1)
@@ -1393,8 +1400,42 @@ def test_common_listener_behind_a_balancer(
             incoming.close()
         with pytest.raises(kmipkit.ClosedError):
             incoming.read_exactly(1)
+        with pytest.raises(kmipkit.ClosedError):
+            incoming.fileno()
         posting.join(30)
         assert said == [answers]
+
+
+@pytest.mark.parametrize("waits", [False, True])
+def test_common_pool_closed_at_once(servers: Servers, waits: bool) -> None:
+    asked, goes_on = threading.Event(), threading.Event()
+
+    def hook(message: Item) -> kmipkit.Send:
+        asked.set()
+        assert goes_on.wait(30)
+        return kmipkit.Send()
+
+    pool = Pool(options(servers, request_hook=hook), 1)
+    answers: list[object] = []
+    client = pool.get()
+    sending = threading.Thread(target=lambda: answers.append(client.discover_versions()))
+    sending.start()
+    assert asked.wait(30)
+    if waits:
+        threading.Timer(0.2, goes_on.set).start()
+        pool.close()
+        assert goes_on.is_set()
+    else:
+        pool.close_now()
+        assert sending.is_alive() and not answers
+    assert pool.closed
+    for refused in (pool.get, client.discover_versions):
+        with pytest.raises(kmipkit.ClosedError):
+            refused()
+    goes_on.set()
+    sending.join(30)
+    assert len(answers) == 1
+    pool.close()
 
 
 @pytest.mark.parametrize("session", ["ticket-1.3", "ticket-1.2", "id-1.2"])
@@ -2130,6 +2171,9 @@ def test_message_extensions_of_the_server() -> None:
     ]
     # One it does not understand and is critical refuses the message; so does a failure.
     assert answered(acme, "other", True) == (ResultReason.UNKNOWN_MESSAGE_EXTENSION, [])
+    # Without words of its own, the refusal has those of the library.
+    said = Item.decode(kmipkit.respond(acme, extended("other", True))[0]).find(Tag.RESULT_MESSAGE)
+    assert said is not None and "critical Message Extension" in (said.get_text() or "")
     assert answered(acme, "broken", False) == (ResultReason.GENERAL_FAILURE, [])
     # Without the method none is understood, and that of "acme" is critical.
     assert answered(Handler(), "other", False) == (ResultReason.UNKNOWN_MESSAGE_EXTENSION, [])

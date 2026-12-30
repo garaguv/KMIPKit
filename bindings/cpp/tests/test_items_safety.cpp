@@ -88,6 +88,16 @@ int main() {
             KMIP_CHECK(spec::has(mask, spec::CryptographicUsageMask::Encrypt));
             KMIP_CHECK(!spec::has(mask, spec::CryptographicUsageMask::Sign));
             KMIP_CHECK(spec::to_string(mask).find("Encrypt") != std::string::npos);
+            KMIP_CHECK(spec::has(spec::ObjectClassMask::User, spec::ObjectClassMask::User));
+            using Protection = spec::ProtectionStorageMask;
+            KMIP_CHECK(!spec::has(Protection::None, Protection::Software));
+            using Storage = spec::StorageStatusMask;
+            KMIP_CHECK(!spec::has(Storage::None, Storage::OnLineStorage));
+            KMIP_CHECK_EQ(spec::to_raw(spec::Data::Encrypt), 2u);
+            KMIP_CHECK_EQ(spec::to_raw(spec::Ephemeral::Empty), 2u);
+            KMIP_CHECK_EQ(spec::to_raw(spec::ItemType::Integer), 2u);
+            KMIP_CHECK_EQ(spec::to_raw(spec::PKCS11Function::CFinalize), 2u);
+            KMIP_CHECK_EQ(spec::to_raw(spec::PKCS11ReturnCode::Cancel), 1u);
 
             auto vendors = vendor_products();
             KMIP_CHECK(!vendors.empty());

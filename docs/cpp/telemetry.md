@@ -26,7 +26,7 @@ what it counts is guarded by a lock.
 ## The connections of a pool
 
 `Pool::in_use()` says how many connections the pool has lent and not had
-back, `idle()` how many are open and unused, and `size()` the most it
+back, `idle()` how many nobody is using, and `size()` the most it
 opens; `AsyncPool` has the same three, and `in_flight()`, how many requests
 and batches sent with it have not finished. A program reads them when its
 metrics are collected.

@@ -615,6 +615,16 @@ fn the_objects_of_a_server_moved_to_another() {
     assert!(ran.err.contains("name the same file"), "{}", ran.err);
     std::fs::remove_file(&table).unwrap();
     assert_eq!(lab.server.state.lock().unwrap().received.len(), asked);
+    // Two files in folders that are not there are not one.
+    let (no, nor) = (lab.path("no/a.journal"), lab.path("nor/a.csv"));
+    let args = [
+        &["transfer", "old", "--config", &config, "--server", "old"],
+        &wrapped[..],
+        &["--journal", &no, "--table", &nor],
+    ];
+    let ran = lab.bare(&args.concat(), &[]);
+    assert_eq!(ran.code, 1, "{}", ran.err);
+    assert!(ran.err.contains("a.journal"), "{}", ran.err);
 
     // One server, whatever way it is written: over HTTPS the port is the same.
     let same = "servers:\n  a:\n    host: kms.example\n  b:\n    host: KMS.example\n    port: 5696\n  \
@@ -692,6 +702,34 @@ fn the_objects_of_a_server_moved_to_another() {
     let note = report["notes"].as_array().unwrap().last().unwrap().clone();
     assert!(note.as_str().unwrap().contains("no-such-folder"), "{note}");
     assert_eq!(held(), after);
+}
+
+/// A reader that goes away, as `head`, is no failure of a plaintext either.
+#[test]
+fn a_plaintext_that_nobody_reads_whole_is_no_failure() {
+    let lab = Lab::new("pipe");
+    let made = lab.ok(&["key", "create", "--activate", "--json"]);
+    let id = made["id"].as_str().unwrap();
+    let (clear, sealed) = (lab.path("clear"), lab.path("sealed"));
+    std::fs::write(&clear, vec![b'x'; 1 << 20]).unwrap();
+    let ran = lab.run(&["encrypt", &clear, "--key-id", id, "--out", &sealed]);
+    assert_eq!(ran.code, 0, "{}", ran.err);
+    let mut child = Command::new(env!("CARGO_BIN_EXE_kmipkit"))
+        .args(["decrypt", &sealed, "--key-id", id, "--show"])
+        .args(["--host", "localhost", "--port"])
+        .arg(lab.server.port.to_string())
+        .args(["--ca", &lab.path("ca.pem")])
+        .args(["--cert", &lab.path("client.pem")])
+        .args(["--key", &lab.path("client.key")])
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    drop(child.stdout.take());
+    let ended = child.wait_with_output().unwrap();
+    let said = String::from_utf8_lossy(&ended.stderr);
+    assert_eq!((ended.status.code(), &*said), (Some(0), ""));
 }
 
 #[test]
@@ -1836,6 +1874,31 @@ fn run_program(lab: &Lab, env: &[(&str, &str)], script: &str) -> Ran {
         ["sh", "-c"]
     };
     lab.bare(&["run", "--", shell[0], shell[1], script], &all)
+}
+
+/// A server of KMIP 3.0 may take an object back only by the *Reference* it gave.
+#[test]
+fn what_a_server_lists_by_references_is_asked_for_so() {
+    use kmipkit::protocol::objects::{ManagedObject, OpaqueObject};
+    let lab = Lab::with("references", servers::serve_references);
+    let policy = "format: 1\n";
+    let object = ManagedObject::OpaqueObject(OpaqueObject {
+        opaque_data_type: 0x8000_0001,
+        opaque_data_value: policy.as_bytes().into(),
+    });
+    lab.client().register(object).name("token").send().unwrap();
+    let print = if cfg!(windows) {
+        "echo %DB_PASSWORD%"
+    } else {
+        r#"printf %s "$DB_PASSWORD""#
+    };
+    let ran = run_program(&lab, &[("DB_PASSWORD", "kmip@name=token")], print);
+    assert!(ran.out.contains("format: 1"), "{}{}", ran.out, ran.err);
+    // It is read, and is no policy.
+    let ran = lab.run(&["policy", "fetch", "token"]);
+    assert_eq!(ran.code, 3, "{}{}", ran.out, ran.err);
+    let listed = lab.ok(&["key", "list", "--name", "token", "--json"]);
+    assert_eq!(listed["keys"][0]["names"][0], "token", "{listed}");
 }
 
 #[test]

@@ -37,7 +37,7 @@ that is evidence, not a certificate: OASIS certifies no product.
 ## When not to use it
 
 - **You need something mature and supported today.** 1.0.0 was
-  the first stable release, 1.5.1 is the latest. Its history is short, all of December 2026 (C# and
+  the first stable release, 1.6.0 is the latest. Its history is short, all of December 2026 (C# and
   C++ start at 1.0.0), and it has one maintainer
   ([governance](governance.md), [releases](../releases.md)). If your policy needs a supplier, a
   contract or a stable branch, this is not it yet.
@@ -158,7 +158,7 @@ enum ServiceError {
 
 impl From<Error> for ServiceError {
     fn from(error: Error) -> ServiceError {
-        if error.kind().nothing_was_sent() {
+        if error.nothing_was_sent() {
             ServiceError::NotSent(error.to_string())
         } else {
             ServiceError::Failed(error.to_string())

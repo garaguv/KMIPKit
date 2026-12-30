@@ -6,9 +6,13 @@ All notable changes to the NuGet package `KmipKit.AspNetCore`
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) by
 compatibility: of its types and of the names of its settings.
 
-A change to the package adds a line under **Unreleased** in the same commit.
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
 
 ## [Unreleased]
+
+## [1.6.0] - 2026-12-30
 
 ### Added
 
@@ -22,6 +26,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
+- Breaking: every page that the KMS gives for the name of a secret is read, and it is an error if they may not be all:
+  the KMS says that it has more, or gives the same ones again when it is asked for the next. Only the first page was
+  looked at. The time to go through them counts the pages after the first
+  ([docs/config-secrets.md](../../docs/config-secrets.md#how-a-secret-is-named)).
 - `AddKmipSecrets` goes through the objects that the KMS gives for the name of a secret for as long as
   `KmipKit:ExchangeTimeout` at most (120 seconds unless it is set), and no further than the second that has the name. After that time it is
   as if the KMS did not answer, also if the answer about the last of them comes late.
@@ -143,7 +151,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `AddDataProtection().ProtectKeysWithKmip()`, the key ring sealed with the
   envelope, keys of former KMS keys opened through `Envelope:Accept`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-aspnetcore-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-aspnetcore-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

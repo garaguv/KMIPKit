@@ -180,12 +180,31 @@ export class Life {
     }
   }
 
+  /** The handle, and how it is freed with what was given with it: both are of whoever takes them, and
+   * to the program it is closed from now on. */
+  take(): { handle: Pointer; free: () => Promise<unknown> } {
+    this.outside();
+    const { handle } = this;
+    if (this.#calls > 0) throw new StateError(`the ${this.#what} is in use`);
+    this.#handle = null;
+    this.#closing = Promise.resolve();
+    forgotten.unregister(this);
+    const free = this.#free;
+    return { handle, free: () => free(handle) };
+  }
+
   /** Closes it once the calls in progress end. From a function that one of them waits for, it
    * rejects: it would wait for itself. */
   async close(): Promise<void> {
     this.outside();
     this.#closing ??= this.#end();
     await this.#closing;
+  }
+
+  /** Runs `body`, which must not wait, with the handle, also while this waits for the calls in
+   * progress to free it; nothing once it is being freed. */
+  whileOpen(body: (handle: Pointer) => unknown): void {
+    if (this.#handle !== null) body(this.#handle);
   }
 
   /** `close` from such a function: it does not wait for the call that waits for it. */
@@ -221,11 +240,10 @@ export function tell<A extends unknown[]>(
   const failed = (error: unknown) => {
     const said = what.includes(' failed') ? what : `${what} failed`;
     const reason = reasonOf(error);
-    const stack = error instanceof Error ? (error.stack ?? '') : '';
     // Node.js writes both as they are, and the reason may quote the server: it stays on its line.
     process.emitWarning(`${said}: ${onOneLine(reason)}`, {
       type: 'KmipkitWarning',
-      detail: stack.replace(reason, onOneLine).split('\n').map(onOneLine).join('\n'),
+      detail: stackOf(error).replace(reason, onOneLine).split('\n').map(onOneLine).join('\n'),
     });
   };
   try {
@@ -233,6 +251,16 @@ export function tell<A extends unknown[]>(
     if (returned instanceof Promise) returned.catch(failed);
   } catch (error) {
     failed(error);
+  }
+}
+
+/** The stack of what was thrown, if it is a text: `Error.prepareStackTrace` makes it anything. */
+function stackOf(error: unknown): string {
+  try {
+    const stack: unknown = error instanceof Error ? error.stack : undefined;
+    return typeof stack === 'string' ? stack : '';
+  } catch {
+    return '';
   }
 }
 
@@ -250,7 +278,7 @@ function onOneLine(text: string): string {
 export function reasonOf(error: unknown): string {
   let said: string;
   try {
-    said = error instanceof Error ? error.message || error.name : String(error);
+    said = String(error instanceof Error ? error.message || error.name : error);
   } catch {
     said = 'an error without a text';
   }

@@ -152,6 +152,12 @@ for (const attribute of attributes ?? []) {
 }
 ```
 
+In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too
+(`Id.byName('new-key')`), and `item.linkedId()` tells one from the other. From 1.6.0 on.
+
+`item.objectType()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...),
+from its tag. From 1.6.0 on.
+
 ## Locate
 
 *Locate* finds the objects that have the attributes given:

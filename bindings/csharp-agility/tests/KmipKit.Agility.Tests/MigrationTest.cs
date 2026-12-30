@@ -258,6 +258,10 @@ public sealed class MigrationTest
         Assert.Null(signed[0].CryptographicParameters);
         Assert.Equal(sha256, signed[1].CryptographicParameters);
         Assert.Equal(good, States(on.Guard.VerifyDual(on.Client, Order, signed)));
+        KmipVersion version = on.Client.Version;
+        IReadOnlyList<KeySignature> again =
+            CommonCasesTest.ByHand(on.Guard.SignDualSteps(version, [one, two], Order), on.Client);
+        Assert.Equal(good, States(CommonCasesTest.ByHand(on.Guard.VerifyDualSteps(version, Order, again), on.Client)));
 
         KeySignature[] altered = [signed[0], signed[1] with { Signature = new byte[2] }];
         AgilityException why = Fails(AgilityStatus.NotVerified, () => on.Guard.VerifyDual(on.Client, Order, altered));

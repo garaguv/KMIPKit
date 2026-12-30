@@ -175,6 +175,58 @@ private:
 
 Json Json::read(std::string_view text) { return JsonReader(text).whole(); }
 
+std::string json_text(std::string_view text) {
+    constexpr std::string_view kDigits = "0123456789abcdef";
+    std::string out = "\"";
+    for (const char each : text) {
+        const auto byte = static_cast<unsigned char>(each);
+        if (each == '"' || each == '\\') {
+            out += '\\';
+            out += each;
+        } else if (byte < 0x20) {
+            out += "\\u00";
+            out += kDigits[byte >> 4];
+            out += kDigits[byte & 15];
+        } else {
+            out += each;
+        }
+    }
+    return out + '"';
+}
+
+std::string Json::write(std::string_view without) const {
+    const auto joined = [](const auto& values, char open, char close, const auto& each) {
+        std::string out(1, open);
+        for (const auto& value : values) {
+            const std::string text = each(value);
+            if (!text.empty() && out.size() > 1) {
+                out += ',';
+            }
+            out += text;
+        }
+        return out + close;
+    };
+    if (is_null()) {
+        return "null";
+    }
+    if (const bool* value = std::get_if<bool>(&value_)) {
+        return *value ? "true" : "false";
+    }
+    if (const auto* value = std::get_if<std::uint64_t>(&value_)) {
+        return std::to_string(*value);
+    }
+    if (const auto* value = std::get_if<std::string>(&value_)) {
+        return json_text(*value);
+    }
+    if (const auto* values = std::get_if<std::vector<Json>>(&value_)) {
+        return joined(*values, '[', ']', [](const Json& value) { return value.write(); });
+    }
+    return joined(as<Object>(), '{', '}', [&](const auto& field) {
+        return field.first == without && !without.empty() ? std::string()
+                                                          : json_text(field.first) + ':' + field.second.write();
+    });
+}
+
 void Json::unexpected() {
     fail(Status::Internal, "the library's JSON does not have what this package expects");
 }

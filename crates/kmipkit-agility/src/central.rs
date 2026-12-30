@@ -20,6 +20,7 @@ use kmipkit::protocol::Enumerated;
 use kmipkit::protocol::attributes::{Attribute, Digest, Name};
 use kmipkit::protocol::message::{
     RequestBatchItem, RequestMessage, ResponseBatchItem, ResponseHeader, ResponseMessage,
+    request_version,
 };
 use kmipkit::protocol::objects::{ManagedObject, OpaqueObject};
 use kmipkit::protocol::operations::{
@@ -30,9 +31,9 @@ use kmipkit::protocol::operations::{
 };
 use kmipkit::s2c::{Refusal, default_message_extensions};
 use kmipkit::spec::{
-    BatchErrorContinuationOption, EndpointRole, HashingAlgorithm, Mask as _, ObjectClassMask,
-    ObjectType, Operation, PutFunction, QueryFunction, ResultReason, ResultStatus,
-    StorageStatusMask,
+    BatchErrorContinuationOption, EndpointRole, Enumeration as _, HashingAlgorithm, Mask as _,
+    ObjectClassMask, ObjectType, Operation, PutFunction, QueryFunction, ResultReason, ResultStatus,
+    StorageStatusMask, Tag,
 };
 use kmipkit::transport::listener::{self, Connection, Listener, ListenerConfig};
 use kmipkit::transport::{self, Responder, Transport};
@@ -108,11 +109,11 @@ pub const DEFAULT_MAX_CONNECTIONS: usize = 2048;
 /// Common Name: the copies of a program share theirs.
 pub const DEFAULT_MAX_CONNECTIONS_PER_CLIENT: usize = 256;
 
-/// The largest answer of a program to a check that the program
-/// `kmipkit-agility-server` reads, unless told otherwise (`--max-message-size`):
-/// twice the largest there is. A [`CentralServer`] in a program reads what the
-/// [`limits`](ListenerConfig::limits) of its listener say: give it this one. What
-/// a client sends without being asked has 64 KiB at most, whatever they say.
+/// The largest answer of a program to a check that a [`CentralServer`] reads,
+/// unless told otherwise: with the [`limits`](ListenerConfig::limits) of its
+/// listener, or `--max-message-size` of the program `kmipkit-agility-server`. It
+/// is twice the largest there is. What a client sends without being asked has 64
+/// KiB at most, whatever they say.
 pub const DEFAULT_MAX_MESSAGE_SIZE: usize = 2 * 1024 * 1024;
 
 /// How many connections are open at once of the clients without a line in the
@@ -1220,8 +1221,11 @@ impl CentralBuilder {
             .to_socket_addrs()
             .map_err(transport::Error::from)?
             .collect::<Vec<_>>();
+        let mut limits = Limits::default();
+        limits.max_message_size = DEFAULT_MAX_MESSAGE_SIZE;
         let listener = self
             .listener
+            .limits_unless_said(limits)
             .zero_is_the_default()
             .handshake_timeout(Some(self.handshake_timeout))
             .max_handshakes(self.handshakes)
@@ -1535,13 +1539,21 @@ fn ends(certificate: Option<&[u8]>) -> Option<i64> {
     Some(i64::from(left.days) * 86_400 + i64::from(left.secs))
 }
 
-/// How long until the certificate that ends then does: `None` if it has.
+/// How long until the certificate that ends then does: `None` if it has. In that
+/// very second it has, as for the handshake.
 fn valid_for(ends: Option<i64>) -> Option<Duration> {
     let left = ends.unwrap_or(i64::MAX).saturating_sub(now());
-    // Of one second, the whole of it is within.
-    u64::try_from(left)
-        .ok()
-        .map(|left| Duration::from_secs(left + 1))
+    let left = u64::try_from(left).ok().filter(|left| *left > 0);
+    left.map(Duration::from_secs)
+}
+
+/// [`valid_for`], said in the log of the connection `number` if it has ended.
+fn still_valid(number: u64, ends: Option<i64>) -> Option<Duration> {
+    let left = valid_for(ends);
+    if left.is_none() {
+        log::warn!(target: LOG_TARGET, "connection {number}: the certificate of the client ended; closed");
+    }
+    left
 }
 
 /// The subject of the certificate in DER, `CN=..., O=...`.
@@ -1600,8 +1612,7 @@ fn serve(
         if state.stopped.load(Ordering::SeqCst) {
             return;
         }
-        if valid_for(ends).is_none() {
-            log::warn!(target: LOG_TARGET, "connection {number}: the certificate of the client ended; closed");
+        if still_valid(number, ends).is_none() {
             return;
         }
         let assigned = state.assigned(cn);
@@ -1705,7 +1716,10 @@ fn push(
     orders: &Receiver<Order>,
 ) {
     let mut client = Client::over(connection.clone(), version);
-    let mut sent = Sent::default();
+    let mut sent = Sent {
+        ends,
+        ..Sent::default()
+    };
     let mut names = state.assigned(cn).unwrap_or_default();
     names.sort();
     for name in names {
@@ -1720,8 +1734,7 @@ fn push(
     let mut checks: VecDeque<Asked> = VecDeque::new();
     loop {
         checks.retain(Asked::in_time);
-        let Some(left) = valid_for(ends) else {
-            log::warn!(target: LOG_TARGET, "connection {number}: the certificate of the client ended; closed");
+        let Some(left) = still_valid(number, ends) else {
             return;
         };
         let wait = checks
@@ -1729,7 +1742,12 @@ fn push(
             .map_or(state.ping, |asked| asked.wait().min(state.ping))
             .min(left);
         // Orders first: a check never keeps a policy waiting.
-        match orders.recv_timeout(wait) {
+        let order = orders.recv_timeout(wait);
+        // It may have waited until the end of the certificate.
+        if still_valid(number, ends).is_none() {
+            return;
+        }
+        match order {
             Ok(Order::Push(name)) => {
                 if !send(state, number, cn, &mut client, &mut sent, &name) {
                     return;
@@ -1780,6 +1798,8 @@ fn push(
 /// What was sent on a connection.
 #[derive(Default)]
 struct Sent {
+    /// When the certificate of the client ends: nothing is sent after it.
+    ends: Option<i64>,
     /// The version last sent of each policy.
     versions: HashMap<String, String>,
     /// The policies whose version last sent the client refused.
@@ -1833,6 +1853,9 @@ fn send(
     let same = last.as_ref() == Some(&published.id);
     if same && !sent.refused.iter().any(|refused| refused == name) {
         return true;
+    }
+    if still_valid(number, sent.ends).is_none() {
+        return false;
     }
     let replaced = last.filter(|_| !same);
     let put = PutRequest {
@@ -1889,6 +1912,9 @@ fn withdraw(state: &State, number: u64, client: &mut Client, sent: &mut Sent, na
     let Some(id) = sent.versions.remove(name) else {
         return true;
     };
+    if still_valid(number, sent.ends).is_none() {
+        return false;
+    }
     let notify = NotifyRequest {
         unique_identifier: id.clone().into(),
         attributes: Some(vec![Attribute::LastChangeDate(now())]),
@@ -1938,23 +1964,28 @@ fn respond(
     assigned: Option<&[String]>,
     cn: Option<&str>,
 ) -> (Vec<u8>, Option<Version>, bool) {
-    // One who has nothing to ask for here is told so before it is read.
-    let mut denied = assigned.is_none() && request.len() > LARGEST_WITHOUT_LINE;
-    let message = if denied {
-        Err((ResultReason::PermissionDenied, no_line(cn)))
+    // One who has nothing to ask for here is told so before it is read, and also
+    // if it cannot be: it does not ask who the server is.
+    let message = if assigned.is_none() && request.len() > LARGEST_WITHOUT_LINE {
+        Err(String::new())
     } else {
         ttlv::decode_with(request, limits)
             .map_err(|error| error.to_string())
             .and_then(|tree| RequestMessage::decode(&tree).map_err(|error| error.to_string()))
-            .map_err(|why| (ResultReason::InvalidMessage, why))
     };
+    let mut denied = assigned.is_none() && message.is_err();
+    let message = message.map_err(|why| match denied {
+        true => (ResultReason::PermissionDenied, no_line(cn)),
+        false => (ResultReason::InvalidMessage, why),
+    });
     let mut handed = None;
     // The answers are more than fits in the response.
     let mut over = false;
     // What the client takes (KMIP 2.1, Maximum Response Size), and the server.
     let asked = message.as_ref().ok();
     let asked = asked.and_then(|message| message.header.maximum_response_size);
-    let room = asked.and_then(|size| usize::try_from(size).ok());
+    // In a negative number of bytes nothing fits, as in none.
+    let room = asked.map(|size| usize::try_from(size).unwrap_or(0));
     let most = room.unwrap_or(usize::MAX).min(largest);
     let response = match message {
         Ok(message) => {
@@ -1982,7 +2013,16 @@ fn respond(
             let mut room = most;
             let mut items = Vec::new();
             for item in &message.batch_items {
+                // Who it is may be asked without a line; nothing else.
+                let asks_who = matches!(
+                    item.operation.known(),
+                    Some(Operation::DiscoverVersions | Operation::Query)
+                );
                 let answered = match (&rejected, assigned) {
+                    (_, None) if !asks_who => {
+                        denied = true;
+                        Err((ResultReason::PermissionDenied, no_line(cn)))
+                    }
                     (Some(refusal), _) => Err((refusal.reason, refusal.message.clone())),
                     (None, Some(assigned)) => answer(
                         state,
@@ -1993,25 +2033,25 @@ fn respond(
                         room,
                         assigned,
                     ),
-                    // Who it is may be asked; nothing else.
-                    (None, None)
-                        if matches!(
-                            item.operation.known(),
-                            Some(Operation::DiscoverVersions | Operation::Query)
-                        ) =>
-                    {
+                    (None, None) => {
                         let (handed, placeholder) = (&mut handed, &mut placeholder);
                         answer(state, item, version, handed, placeholder, room, &[])
-                    }
-                    (None, None) => {
-                        denied = true;
-                        Err((ResultReason::PermissionDenied, no_line(cn)))
                     }
                 };
                 let failed = answered.is_err();
                 let mut response = match answered {
                     Ok(payload) => ResponseBatchItem::success(item.operation, payload),
-                    Err((reason, why)) => failure(Some(item.operation), reason, why),
+                    Err((reason, why)) => {
+                        // One that the version does not have can only be written by
+                        // its number.
+                        let operation = match item.operation {
+                            Enumerated::Known(known) if !known.is_defined_in(version) => {
+                                Enumerated::Unknown(known.value())
+                            }
+                            operation => operation,
+                        };
+                        failure(Some(operation), reason, why)
+                    }
                 };
                 response.unique_batch_item_id = item.unique_batch_item_id.clone();
                 // Each, whatever it says: a small request may have an answer of
@@ -2038,7 +2078,7 @@ fn respond(
             }
         }
         Err((reason, why)) => ResponseMessage {
-            header: ResponseHeader::new(Version::LATEST, now()),
+            header: ResponseHeader::new(version_of(request), now()),
             batch_items: vec![failure(None, reason, why)],
         },
     };
@@ -2067,6 +2107,19 @@ fn respond(
         ttlv::encode(&tree).expect("a failure without an operation can always be written")
     });
     (reply, handed, denied)
+}
+
+/// The version in the header of `request`, of which nothing else is read; the
+/// newest if it is not said. It is the first of the header, which is the first of
+/// the message: after the 8 bytes that each begins with, 8 and two of 16.
+fn version_of(request: &[u8]) -> Version {
+    let said = request.get(16..56);
+    let said = said.and_then(|bytes| ttlv::decode(bytes).ok()).map(|said| {
+        let header = Ttlv::structure(Tag::RequestHeader, vec![said]);
+        Ttlv::structure(Tag::RequestMessage, vec![header])
+    });
+    said.and_then(|request| request_version(&request))
+        .unwrap_or(Version::LATEST)
 }
 
 fn failure(

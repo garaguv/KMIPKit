@@ -953,6 +953,13 @@ wrapped in another error. The call fails with that kind and its
 `NothingWasSent` is true. The transport is not closed: the next call uses it.
 From 1.5.0 on.
 
+Whatever else `exchange` returns as its error is the kind `StatusConnection` in
+the call, and the transport is closed. A `*kmipkit.Error` of another kind that a
+connection fails with is that of the call too, from 1.6.0 on: `StatusTimeout`,
+`StatusTLS` (the handshake failed, so that nothing was sent), `StatusHTTP` and
+`StatusInvalidResponse`. A time-out of Go (a `net.Error` whose `Timeout` is
+true, as `context.DeadlineExceeded`), alone or wrapped, is `StatusTimeout`.
+
 `Exchange` runs on the goroutine that called the client, inside the call:
 [what such a function may do](safety.md#functions-the-library-calls).
 

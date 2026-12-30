@@ -88,8 +88,7 @@ it, `kmipkit.PlaceholderID(...)` in a batch
 ## Every starting call
 
 The 24 calls every binding has ([the list](../rust/shortcuts.md#starting-calls)).
-The other operations have no shortcut in Go: their request is written with
-its fields ([every operation](operations.md)).
+Those of the other operations have no options ([below](#the-other-operations)).
 
 | Rust | Go | Options |
 |---|---|---|
@@ -124,6 +123,63 @@ specification as an `*Item` (built with the typed structures:
 `RevocationReason{...}.Item()`, `SymmetricKey{...}.Item()`,
 `CryptographicParameters{...}.Item()`; [items](requests.md#items-any-structure-of-kmip)),
 an algorithm as a `CryptographicAlgorithm`, a tag as a `Tag`.
+
+## The other operations
+
+From 1.6.0 on there is one for each other operation too, which takes what Rust's
+takes. It has no options: the other fields are set in the request it
+returns.
+
+| Rust | Go |
+|---|---|
+| `derive_key(object_type, id, derivation_method, derivation_parameters)` | `kmipkit.NewDeriveKeyRequest(objectType, id, derivationMethod, derivationParameters)` |
+| `re_certify(id)` | `kmipkit.NewReCertifyRequest(id)` |
+| `check(id)` | `kmipkit.NewCheckRequest(id)` |
+| `get_attribute_list(id)` | `kmipkit.NewGetAttributeListRequest(id)` |
+| `obtain_lease(id)` | `kmipkit.NewObtainLeaseRequest(id)` |
+| `get_usage_allocation(id, usage_limits_count)` | `kmipkit.NewGetUsageAllocationRequest(id, usageLimitsCount)` |
+| `archive(id)` | `kmipkit.NewArchiveRequest(id)` |
+| `recover(id)` | `kmipkit.NewRecoverRequest(id)` |
+| `validate()` | `kmipkit.NewValidateRequest()` |
+| `query(query_functions)` | `kmipkit.NewQueryRequest(queryFunctions)` |
+| `cancel(correlation_value)` | `kmipkit.NewCancelRequest(correlationValue)` |
+| `poll(correlation_value)` | `kmipkit.NewPollRequest(correlationValue)` |
+| `put(id, object)` | `kmipkit.NewPutRequest(id, object)` |
+| `notify(id, attributes)` | `kmipkit.NewNotifyRequest(id, attributes)` |
+| `discover_versions()` | `kmipkit.NewDiscoverVersionsRequest()` |
+| `rng_retrieve(data_length)` | `kmipkit.NewRNGRetrieveRequest(dataLength)` |
+| `rng_seed(data)` | `kmipkit.NewRNGSeedRequest(data)` |
+| `hash(cryptographic_parameters, data)` | `kmipkit.NewHashRequest(cryptographicParameters, data)` |
+| `create_split_key(split_key_parts, split_key_threshold, split_key_method)` | `kmipkit.NewCreateSplitKeyRequest(splitKeyParts, splitKeyThreshold, splitKeyMethod)` |
+| `join_split_key(object_type, unique_identifiers)` | `kmipkit.NewJoinSplitKeyRequest(objectType, uniqueIdentifiers)` |
+| `import(id, object)` | `kmipkit.NewImportRequest(id, object)` |
+| `export(id)` | `kmipkit.NewExportRequest(id)` |
+| `log(log_message)` | `kmipkit.NewLogRequest(logMessage)` |
+| `login()` | `kmipkit.NewLoginRequest()` |
+| `logout(ticket)` | `kmipkit.NewLogoutRequest(ticket)` |
+| `delegated_login(rights)` | `kmipkit.NewDelegatedLoginRequest(rights)` |
+| `adjust_attribute(id, attribute_reference, adjustment_type)` | `kmipkit.NewAdjustAttributeRequest(id, attributeReference, adjustmentType)` |
+| `set_endpoint_role(endpoint_role)` | `kmipkit.NewSetEndpointRoleRequest(endpointRole)` |
+| `pkcs11(function)` | `kmipkit.NewPKCS11Request(function)` |
+| `interop(interop_function, interop_identifier)` | `kmipkit.NewInteropRequest(interopFunction, interopIdentifier)` |
+| `re_provision()` | `kmipkit.NewReProvisionRequest()` |
+| `set_defaults(defaults_information)` | `kmipkit.NewSetDefaultsRequest(defaultsInformation)` |
+| `set_constraints(constraints)` | `kmipkit.NewSetConstraintsRequest(constraints)` |
+| `get_constraints()` | `kmipkit.NewGetConstraintsRequest()` |
+| `query_asynchronous_requests()` | `kmipkit.NewQueryAsynchronousRequestsRequest()` |
+| `process(correlation_value)` | `kmipkit.NewProcessRequest(correlationValue)` |
+| `ping()` | `kmipkit.NewPingRequest()` |
+| `obliterate(id)` | `kmipkit.NewObliterateRequest(id)` |
+| `create_user()` | `kmipkit.NewCreateUserRequest()` |
+| `create_group()` | `kmipkit.NewCreateGroupRequest()` |
+| `create_credential(credential_type, credential)` | `kmipkit.NewCreateCredentialRequest(credentialType, credential)` |
+| `deactivate(id)` | `kmipkit.NewDeactivateRequest(id)` |
+| `encapsulate(id)` | `kmipkit.NewEncapsulateRequest(id)` |
+| `decapsulate(id, data)` | `kmipkit.NewDecapsulateRequest(id, data)` |
+
+The *Object Type* of `NewImportRequest` is read from the object, that of
+`NewCreateSplitKeyRequest` is *Split Key*, and the *Put Function* of
+`NewPutRequest` is *New*.
 
 ## Every refinement
 

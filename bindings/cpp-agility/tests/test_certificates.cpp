@@ -99,6 +99,8 @@ void the_same_key_and_a_new_one() {
     const Id id = renewed.created.unique_identifier;
     KMIP_CHECK_EQ(renewed.replaced.replaced_by.value(), id);
     KMIP_CHECK_EQ(renew_certificate(client, old).created.unique_identifier, id);
+    const auto again = by_hand(renew_certificate_steps(client.version(), old), client);
+    KMIP_CHECK_EQ(again.created.unique_identifier, id);
 
     const std::string key = client.create_key_pair(spec::CryptographicAlgorithm::EC, 256)
                                 .send()
@@ -179,6 +181,9 @@ void the_same_over_an_asynchronous_pool() {
     KMIP_CHECK(renewed.problems.empty());
     KMIP_CHECK_EQ(renewed.replaced.unique_identifier, old);
     KMIP_CHECK_EQ(renewed.created.unique_identifier, named(client, "web").unique_identifier);
+    // By its identifier as a text: the one it has already.
+    const Renewed again = renew_certificate_async(pool, old.text).get();
+    KMIP_CHECK_EQ(again.created.unique_identifier, renewed.created.unique_identifier);
 }
 
 /// It asks for nothing more: it has one problem, and not one for each thing not read.

@@ -14,4 +14,11 @@ public record KmsCheck(String name, KmsReport report, String error) {
         String error = (String) json.get("error");
         return new KmsCheck((String) json.get("name"), error == null ? KmsReport.of(json) : null, error);
     }
+
+    /** It as the library's JSON has it. */
+    Map<String, Object> written() {
+        Map<String, Object> json = report == null ? Json.object("error", error) : report.written();
+        json.put("name", name);
+        return json;
+    }
 }

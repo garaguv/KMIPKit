@@ -8,8 +8,24 @@
 
 import { inspect } from 'node:util';
 
-import { Encoding, ItemType, Tag } from './constants.ts';
-import type { LinkType, Version } from './constants.ts';
+import {
+  Encoding,
+  EnumerationNames,
+  ExtensionNames,
+  IdKind,
+  ItemType,
+  JsonDateTimes,
+  JsonNumbers,
+  MaskNames,
+  StructureTypes,
+  Tag,
+  TagNames,
+  TextReading,
+  XmlNamespace,
+} from './constants.ts';
+import type { LinkType, ObjectType, Version } from './constants.ts';
+import { Id } from './core.ts';
+import type { Settings } from './core.ts';
 import { attempt, constantName, withArena } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Owned } from './life.ts';
@@ -104,6 +120,28 @@ export interface Naming {
   strictReading?: boolean | undefined;
 }
 
+/** How a client with `settings` writes and reads JSON and XML, the standard for what they do not say:
+ * for an item (`Item.encode`) or a listener (`ListenerOptions.naming`) that should do as the client
+ * does. `vendors` are the products whose names are understood (`Naming.vendors`), which are not in the
+ * settings. From 1.6.0 on.
+ *
+ *     const names = settingsNaming(await client.settings(), ['Cosmian KMS']);
+ */
+export function settingsNaming(settings: Settings, vendors: readonly string[] = []): Naming {
+  return {
+    vendors,
+    vendorNames: settings.extensionNames === ExtensionNames.BY_NAME,
+    hexadecimalEnumerations: settings.enumerationNames === EnumerationNames.HEXADECIMAL,
+    hexadecimalTags: settings.tagNames === TagNames.HEXADECIMAL,
+    maskNumbers: settings.maskNames === MaskNames.NUMBER,
+    hexadecimalNumbers: settings.jsonNumbers === JsonNumbers.HEXADECIMAL,
+    hexadecimalDateTimes: settings.jsonDateTimes === JsonDateTimes.HEXADECIMAL,
+    structureTypes: settings.structureTypes === StructureTypes.WRITTEN,
+    xmlNamespace: settings.xmlNamespace === XmlNamespace.WRITTEN,
+    strictReading: settings.textReading === TextReading.STRICT,
+  };
+}
+
 const NAMING_FLAGS = [
   'vendorNames',
   'hexadecimalEnumerations',
@@ -196,21 +234,23 @@ function vendorValueOf(value: VendorAttributeValue): Item {
  */
 export class Item {
   readonly #owned: Owned;
+  /** About how many bytes it takes in the library, as the collector was told. */
+  readonly #kept = { bytes: 0 };
 
   private constructor(handle: Pointer) {
-    let kept = 0;
+    const kept = this.#kept; // What frees it must not refer to it.
     this.#owned = new Owned(
       this,
       handle,
       (freed) => {
         lib().kmip_item_free(freed);
-        addon().kept(-kept);
+        addon().kept(-kept.bytes);
       },
       'item',
     );
     // An item of many bytes is a small object of JavaScript, which would collect it too late.
-    kept = lib().kmip_item_memory(handle);
-    addon().kept(kept);
+    kept.bytes = lib().kmip_item_memory(handle);
+    addon().kept(kept.bytes);
   }
 
   /** The item of a handle the caller gives away. @internal */
@@ -417,12 +457,21 @@ export class Item {
 
   /** A link to the object `linkedObject` as an attribute of KMIP `version`: a *Link* of type
    * `linkType` in 2.0 and 2.1, and in 3.0, which has an attribute for each kind of link, the one
-   * of that kind (*Replacement Object Link*...). A `RangeError` for a type 3.0 does not have. */
-  static link(linkType: LinkType, linkedObject: string, version: Version): Item {
+   * of that kind (*Replacement Object Link*...). From 1.6.0 on it takes an `Id` too: in 3.0,
+   * `Id.reference(...)` or, with `Id.byName(...)`, the *Name* of the object. A `RangeError` for a type
+   * 3.0 does not have, or a kind of identifier that `version` does not have. */
+  static link(linkType: LinkType, linkedObject: string | Id, version: Version): Item {
     const type = number(linkType, 'uint32_t', 'the link type');
-    const linked = text(linkedObject, 'the linked object');
+    const linked =
+      linkedObject instanceof Id
+        ? linkedObject
+        : new Id(IdKind.TEXT, text(linkedObject, 'the linked object'));
     const of = number(version, 'uint32_t', 'the version');
-    const made = withArena((arena) => lib().kmip_item_link(type, arena.text(linked), of));
+    const made = withArena((arena) => {
+      const id = arena.struct(ffi.kmip_id).set('kind', linked.kind).set('number', linked.number);
+      if (linked.text !== null) id.set('text', arena.text(linked.text));
+      return lib().kmip_item_link_to(type, id.address, of);
+    });
     if (made === null) {
       throw new RangeError(
         `no attribute is a link of type 0x${type.toString(16)} in KMIP ${of >> 8}.${of & 0xff}`,
@@ -499,6 +548,9 @@ export class Item {
         const why = 'it is not a structure, or the item is nested too deep';
         throw new RangeError(`cannot add to ${inspect(this)}: ${why}`);
       }
+      const more = child.#kept.bytes;
+      this.#kept.bytes += more;
+      addon().kept(more);
     }
     return this;
   }
@@ -561,6 +613,25 @@ export class Item {
     if (linkType === 0) return null;
     const linkedObject = takeText(lib().kmip_item_copy_linked_object(this.handle));
     return linkedObject === null ? null : { linkType, linkedObject };
+  }
+
+  /** The identifier of the object that this attribute, a link, points to: a string, or an `Id` for a
+   * kind that is not a text, which tells the *Name* of the object (KMIP 3.0) from its identifier.
+   * Null for what is not a link to `asLink`. From 1.6.0 on. */
+  linkedId(): string | Id | null {
+    return withArena((arena) => {
+      const id = arena.struct(ffi.kmip_id);
+      if (!lib().kmip_item_copy_linked_id(this.handle, id.address)) return null;
+      const linked = takeText(id.get('text'));
+      const kind = id.get('kind');
+      return kind === IdKind.TEXT ? linked : new Id(kind, linked, id.get('number'));
+    });
+  }
+
+  /** The *Object Type* of this item as a managed object (a *Symmetric Key*, a *Certificate*...), read
+   * from its tag; null if it is not one. From 1.6.0 on. */
+  objectType(): ObjectType | null {
+    return lib().kmip_item_object_type(this.handle) || null;
   }
 
   /** The value of an Integer, or null if it is not one. */
@@ -816,6 +887,70 @@ export function valueName(tag: number, value: number): string | null {
   return readText(lib().kmip_value_name(tagOf(tag), given));
 }
 
+/** The name of a tag in JSON and XML (`'UniqueIdentifier'`), or null if the standard does not define
+ * it. From 1.6.0 on. */
+export function tagWireName(tag: number): string | null {
+  return readText(lib().kmip_tag_wire_name(tagOf(tag)));
+}
+
+/** The name in JSON and XML of a value of the enumeration the tag holds (`'SymmetricKey'`), or of one
+ * bit of the mask it holds; null as `valueName`. Those of a *PKCS#11 Function* and a *PKCS#11 Return
+ * Code* are read in a message, and the library writes their number. From 1.6.0 on. */
+export function valueWireName(tag: number, value: number): string | null {
+  const given = number(value, 'uint32_t', 'the value');
+  return readText(lib().kmip_value_wire_name(tagOf(tag), given));
+}
+
+/** The tags of KMIP 2.0, 2.1 and 3.0, in the order of their numbers; `tagInVersion` says which
+ * versions have each. From 1.6.0 on. */
+export function allTags(): number[] {
+  return Array.from({ length: lib().kmip_tag_count() }, (_, at) => lib().kmip_tag_at(at));
+}
+
+/** The values of the enumeration the tag holds, or the bits of the mask it holds, in KMIP 2.0, 2.1 and
+ * 3.0 together, in the order of their numbers (`valueInVersion` says which versions have each); none if
+ * it holds neither. From 1.6.0 on. */
+export function valuesOf(tag: number): number[] {
+  const of = tagOf(tag);
+  return withArena((arena) => {
+    const value = arena.cell('u');
+    return Array.from({ length: lib().kmip_value_count(of) }, (_, at) => {
+      lib().kmip_value_at(of, at, value.address);
+      return value.get('value');
+    });
+  });
+}
+
+/** The tag with a name, as a program reads it from a configuration: the one of the specification
+ * (`'Unique Identifier'`) or the one of JSON and XML (`'UniqueIdentifier'`), written as they are; null
+ * if the standard has none called so. For those of a vendor, `vendorTag`. From 1.6.0 on. */
+export function tagFromName(name: string): number | null {
+  const given = text(name, 'the name of a tag');
+  return withArena((arena) => lib().kmip_tag_from_name(arena.text(given)) || null);
+}
+
+/** The value of the enumeration the tag holds, or the bit of the mask it holds, with a name: the one
+ * of the specification (`'SHA-256'`, for `Tag.HASHING_ALGORITHM`) or the one of JSON and XML
+ * (`'SHA_256'`), written as they are; null if the tag holds neither or the standard has no value called
+ * so. For those of a vendor, `vendorValue`. From 1.6.0 on. */
+export function valueFromName(tag: number, name: string): number | null {
+  const given = text(name, 'the name of a value');
+  return withArena((arena) => {
+    const value = arena.cell('u');
+    const found = lib().kmip_value_from_name(tagOf(tag), arena.text(given), value.address);
+    return found ? value.get('value') : null;
+  });
+}
+
+/** Whether the specification of `version` defines that value of the enumeration the tag holds, or that
+ * bit of the mask it holds. False for a value that the standard does not define, which says nothing of
+ * one of a vendor. From 1.6.0 on. */
+export function valueInVersion(tag: number, value: number, version: Version): boolean {
+  const given = number(value, 'uint32_t', 'the value');
+  const of = number(version, 'uint32_t', 'the version');
+  return lib().kmip_value_in_version(tagOf(tag), given, of);
+}
+
 /** The bits of a mask by their names, joined with `' | '`; null if the tag does not hold a mask. */
 export function maskDescribe(tag: number, bits: number): string | null {
   const given = number(bits, 'uint32_t', 'the mask');
@@ -833,7 +968,7 @@ export function statusName(status: number): string | null {
   return readText(lib().kmip_status_name(number(status, 'uint32_t', 'the status')));
 }
 
-/** The version of the C library (`'1.5.1'`), for information: which release of `kmipkit_c` was
+/** The version of the C library (`'1.6.0'`), for information: which release of `kmipkit_c` was
  * loaded. Whether the package can use it is `abiVersion()`. */
 export function libraryVersion(): string {
   return readText(lib().kmip_library_version())!;
@@ -937,6 +1072,18 @@ export function loadVendorText(source: string): string {
   return loadedVendor((arena, out, error) =>
     lib().kmip_vendor_load_text(arena.text(given), out, error),
   );
+}
+
+/** Checks the text of a `vendor.yaml` without loading it, as the command `kmipkit vendor check` does: an
+ * `InvalidArgument`, whose `problems` are all that is wrong, if it is refused. It is stricter than
+ * `loadVendorText` in one thing: the file has to be in the format of now, and one of KMIPKit 1.5.0,
+ * without `format`, is refused. It is not compared with the table the library has of that product. From
+ * 1.6.0 on. */
+export function validateVendor(source: string): void {
+  const given = text(source, 'text');
+  withArena((arena) => {
+    attempt(arena, (error) => lib().kmip_vendor_validate(arena.text(given), error));
+  });
 }
 
 function loadedVendor(load: (arena: Arena, out: Pointer, error: Pointer) => number): string {

@@ -678,6 +678,15 @@ fn what_the_data_says_of_itself_is_not_believed() {
                     }),
                     "has to be whole",
                 ),
+                // Neither shorter nor longer than the 16 bytes it says.
+                (
+                    with(&|data| data.authenticated_encryption_tag = Some(vec![1; 12])),
+                    "12 bytes",
+                ),
+                (
+                    with(&|data| data.authenticated_encryption_tag = Some(vec![1; 20])),
+                    "20 bytes",
+                ),
                 (
                     with(&|data| {
                         data.cryptographic_parameters = None;
@@ -744,6 +753,26 @@ fn an_old_key_is_given_with_the_parameters_of_its_data() {
     let options = knowing(ReencryptOptions::default(), &cut);
     let why = refused(&mut client, &shared, &guard, &cut, &options);
     assert!(why.contains("12 bytes"), "{why}");
+    // A length that is none does not leave the tag out.
+    for length in [0, -1] {
+        let mut without = data.clone();
+        without.authenticated_encryption_tag = None;
+        without
+            .cryptographic_parameters
+            .as_mut()
+            .unwrap()
+            .tag_length = Some(length);
+        let options = knowing(ReencryptOptions::default(), &without);
+        let why = refused(&mut client, &shared, &guard, &without, &options);
+        assert!(why.contains("no Authenticated Encryption Tag"), "{why}");
+    }
+    // They leave it out, and the key says it.
+    let own = Attribute::CryptographicParameters(gcm());
+    set(&mut client, &data.unique_identifier, own);
+    cut.cryptographic_parameters.as_mut().unwrap().tag_length = None;
+    let options = knowing(ReencryptOptions::default(), &cut);
+    let why = refused(&mut client, &shared, &guard, &cut, &options);
+    assert!(why.contains("12 bytes"), "{why}");
     // One of several lines will do, and nothing is asked of the server for it.
     let options = ReencryptOptions::default()
         .old_key(old())
@@ -775,5 +804,67 @@ fn an_older_key_is_known_by_the_links_of_those_after_it() {
         shared.0.lock().unwrap().unreadable.push(before.to_string());
         let why = refused(&mut client, &shared, &guard, &data, &options);
         assert!(why.contains("no link of the server says"), "{why}");
+    }
+}
+
+/// What a rule requires has to be said, by the parameters or by the key; and the
+/// key is one that the rules would let be made now, also in what its recipe does
+/// not say.
+#[test]
+fn what_the_rules_ask_of_the_key_in_use_is_asked_when_encrypting() {
+    let mode = "operations: [Encrypt]
+    when: {Cryptographic Algorithm: AES}
+    field: Block Cipher Mode
+    require: true";
+    let length = "operations: [Create]
+    field: Cryptographic Length
+    allow: {at_least: 512}";
+    for (rule, own, asked, is_said) in [
+        (mode, None, None, false),
+        (mode, Some(gcm()), None, true),
+        (mode, None, Some(gcm()), true),
+        // The server may take it from the key: it is not known that nobody says it.
+        (
+            mode,
+            Some(gcm()),
+            Some(CryptographicParameters::default()),
+            true,
+        ),
+        (length, None, None, false),
+        (&length.replace("512", "256"), None, None, true),
+    ] {
+        let (mut client, shared, guard, data) = encrypted(Version::V2_1);
+        if let Some(own) = own {
+            let key = guard.key(&mut client, "k").unwrap();
+            let own = Attribute::CryptographicParameters(own);
+            set(&mut client, &key, own);
+        }
+        let text = format!(
+            "format: 1
+name: payments
+recipes:
+  dek:
+    object_type: Symmetric Key
+    attributes: {{Cryptographic Algorithm: AES}}
+rules:
+  - rule: asked
+    {rule}
+"
+        );
+        guard.set_policy(Policy::from_yaml(&text).unwrap());
+        shared.0.lock().unwrap().received.clear();
+        let mut options = through();
+        options.cryptographic_parameters = asked;
+        let new = guard.reencrypt(&mut client, "dek", "k", &data, &options);
+        if is_said {
+            assert!(new.unwrap().is_some(), "{rule}");
+            continue;
+        }
+        assert!(is_refused(&new, "asked"), "{rule}: {new:?}");
+        let used = [Operation::Decrypt, Operation::Encrypt];
+        assert!(!sent(&shared).iter().any(|sent| used.contains(sent)));
+        guard.set_mode(Mode::Warn);
+        let new = guard.reencrypt(&mut client, "dek", "k", &data, &options);
+        assert!(new.unwrap().is_some(), "{rule}");
     }
 }

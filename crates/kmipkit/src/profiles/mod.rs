@@ -71,7 +71,7 @@ pub(crate) mod loaded;
 pub use detect::{Detected, identify};
 pub use generated::*;
 #[cfg(feature = "profile-files")]
-pub use loaded::{MAX_LOADED, load_file, load_str, validate};
+pub use loaded::{MAX_LOADED, load_file, load_file_and_text, load_str, validate};
 
 /// One choice a profile makes, with the value it chooses.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

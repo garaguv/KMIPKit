@@ -131,6 +131,20 @@ public final class ValidateRequest extends Request<ValidateResponse> {
         return request;
     }
 
+    /**
+     * Reads this request from its payload, an item (<em>Request Payload</em>). From 1.6.0 on.
+     *
+     * @param payload the item
+     * @param version the version of KMIP it is written in
+     * @return the request
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is not the payload of that
+     *     operation in that version: the message names the field
+     */
+    public static ValidateRequest of(Item payload, KmipVersion version) {
+        return Sending.requestOf(
+            payload, io.github.kmipkit.spec.Operation.VALIDATE, version, LAYOUT, ValidateRequest::fromNative);
+    }
+
     @Override
     StructLayout responseLayout() {
         return ValidateResponse.LAYOUT;

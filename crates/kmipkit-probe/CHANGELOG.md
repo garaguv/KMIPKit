@@ -6,9 +6,13 @@ are written here. The format is
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) by
 compatibility.
 
-A change to the crate adds a line under **Unreleased** in the same commit.
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
 
 ## [Unreleased]
+
+## [1.6.0] - 2026-12-30
 
 ### Added
 
@@ -37,8 +41,10 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - A *Locate* that gives hundreds of thousands of objects takes no longer than its answer takes to read.
 - A server of KMIP 3.0 that names its objects by a *Reference* is measured with an object too, and the object is destroyed. A ledger
   with such an identifier is not read by an earlier `kmipkit-probe`.
-- What `--cleanup` says of a ledger of another server has no digest of the query of the HTTPS path, and the `{:?}` of
-  `Options` has not the query.
+- What `--cleanup` says of a ledger of another server has no digest of the query of the HTTPS path, and the
+  `{:?}` of `Options` does not have the query.
+- The cleanup reads every page of what *Locate* gives for a name, and touches nothing if the server may have more
+  objects with it than it gives ([docs/probe.md](../../docs/probe.md)).
 
 ## [1.5.1] - 2026-12-28
 
@@ -250,7 +256,8 @@ script that runs the command, is a MAJOR version. The breaking changes since
   program over the C library: off by default, to the standard error or to a
   file ([guide](../../docs/probe.md#running-it)).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/probe-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/probe-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.1.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

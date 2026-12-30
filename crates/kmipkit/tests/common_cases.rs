@@ -11,7 +11,7 @@ use std::io;
 use certificates::Certificates;
 use fake::Shared;
 use kmipkit::byok::{self, Cloud};
-use kmipkit::client::{CallOptions, Event, HeaderFields, Retry, Verdict};
+use kmipkit::client::{CallOptions, Event, HeaderFields, Retry, TimeStamp, Verdict};
 #[cfg(feature = "profile-files")]
 use kmipkit::codec::Naming;
 use kmipkit::codec::describe;
@@ -21,21 +21,26 @@ use kmipkit::jws::JwsKey;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{
     AlternativeName, ApplicationSpecificInformation, Attribute, CryptographicDomainParameters,
-    Link, Name, RevocationReason, VendorAttribute, WithAttributes,
+    CryptographicParameters, Link, Name, RevocationReason, VendorAttribute, WithAttributes,
 };
 use kmipkit::protocol::credential::Credential;
-use kmipkit::protocol::message::{MessageExtension, RequestMessage};
+use kmipkit::protocol::message::{
+    MessageExtension, RequestBatchItem, RequestMessage, ResponseMessage,
+};
 use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{
-    AttributeReference, DestroyRequest, DiscoverVersionsRequest, GetRequest, NotifyRequest,
-    PutRequest, QueryRequest, RegisterRequest,
+    AttributeReference, CreateRequest, DerivationParameters, DestroyRequest, DestroyResponse,
+    DiscoverVersionsRequest, EncryptRequest, EncryptResponse, GetRequest, GetResponse,
+    NotifyRequest, Payload, PutRequest, QueryRequest, RegisterRequest,
 };
 use kmipkit::protocol::{self, Item};
 use kmipkit::s2c::{self, Handler, Refusal};
 use kmipkit::spec::{
-    AlternativeNameType, BatchErrorContinuationOption, CertificateType, CryptographicAlgorithm,
-    CryptographicUsageMask, LinkType, Operation, QueryFunction, RevocationReasonCode,
-    SecretDataType, Tag,
+    AdjustmentType, AlternativeNameType, AsynchronousIndicator, AttestationType,
+    BatchErrorContinuationOption, CertificateType, CryptographicAlgorithm, CryptographicUsageMask,
+    DerivationMethod, Enumeration, HashingAlgorithm, InteropFunction, LinkType, ObjectType,
+    Operation, QueryFunction, ResultStatus, RevocationReasonCode, SecretDataType, SplitKeyMethod,
+    Tag, value_from_name, value_in_version, value_name, value_wire_name, values_of,
 };
 use kmipkit::tape::{self, TapeFormat};
 use kmipkit::transport::tls::TlsDetails;
@@ -108,6 +113,12 @@ fn value(kind: &str, value: &str) -> Value {
         "integer" => Value::Integer(value.parse().unwrap()),
         "long" => Value::LongInteger(value.parse().unwrap()),
         "big" => Value::BigInteger(hex(value)),
+        "number" => {
+            let bytes = value.parse::<i64>().unwrap().to_be_bytes();
+            let sign = |two: &&[u8]| matches!(two, [0, 0..=0x7f] | [0xff, 0x80..=0xff]);
+            let spare = bytes.windows(2).take_while(sign).count();
+            Value::BigInteger(bytes[spare..].to_vec())
+        }
         "enumeration" => Value::Enumeration(value.parse().unwrap()),
         "boolean" => Value::Boolean(value == "true"),
         "text" => Value::TextString(text(value)),
@@ -183,6 +194,30 @@ fn common_item_shown_to_a_person() {
 }
 
 #[test]
+fn common_respond_to_so_many_items() {
+    let request = hex(rows("respond_to_so_many_items")[0][0]);
+    for (items, refused) in [(2, true), (0, false)] {
+        let mut limits = Limits::default();
+        limits.max_message_items = items;
+        let answer = s2c::respond_with(&mut Nobody, &request, 0, &limits).message;
+        let text = describe(&ttlv::decode(&answer).unwrap());
+        assert_eq!(text.contains("item limit"), refused, "{text}");
+        assert_eq!(text.contains("OperationFailed"), refused, "{text}");
+    }
+}
+
+struct Nobody;
+
+impl Handler for Nobody {
+    fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+        unreachable!()
+    }
+    fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+        unreachable!()
+    }
+}
+
+#[test]
 fn common_message_of_too_many_items() {
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
@@ -222,15 +257,6 @@ fn common_message_of_too_many_items() {
             self.1
         }
     }
-    struct Nobody;
-    impl Handler for Nobody {
-        fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
-            unreachable!()
-        }
-        fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
-            unreachable!()
-        }
-    }
     let request = hex(rows("message_of_too_many_items")[0][0]);
     for (limits, refused) in [(few, true), (Limits::default(), false)] {
         let (answered, answers) = mpsc::channel();
@@ -263,6 +289,155 @@ fn common_item_of_pkcs11_by_its_name() {
         };
         assert!(written.unwrap().contains(row[3]), "{text}");
     }
+}
+
+#[test]
+fn common_payload_as_an_item() {
+    fn there_and_back<P: Payload>(item: &Ttlv, id: impl Fn(&P) -> Identifier) -> Ttlv {
+        let Value::Structure(fields) = &item.value else {
+            panic!("not a structure")
+        };
+        let read = P::decode(fields, Version::V2_1).unwrap();
+        assert_eq!(id(&read), "a-key".into());
+        Ttlv::structure(
+            Tag::from_value(item.tag.raw()).unwrap(),
+            read.encode(Version::V2_1).unwrap(),
+        )
+    }
+    let rows = rows("payload_as_an_item");
+    for row in &rows {
+        let item = ttlv::decode(&hex(row[1])).unwrap();
+        let made = match row[0] {
+            "get-request" => {
+                there_and_back(&item, |r: &GetRequest| r.unique_identifier.clone().unwrap())
+            }
+            "encrypt-request" => there_and_back(&item, |r: &EncryptRequest| {
+                r.unique_identifier.clone().unwrap()
+            }),
+            "get-response" => there_and_back(&item, |r: &GetResponse| r.unique_identifier.clone()),
+            _ => there_and_back(&item, |r: &EncryptResponse| {
+                r.unique_identifier.clone().unwrap()
+            }),
+        };
+        assert_eq!(ttlv::encode(&made).unwrap(), hex(row[1]));
+    }
+    // A payload is given by its fields here: the tag of the item is the program's.
+    let first = ttlv::decode(&hex(rows[0][1])).unwrap();
+    let Value::Structure(fields) = &first.value else {
+        panic!("not a structure")
+    };
+    assert!(CreateRequest::decode(fields, Version::V2_1).is_err());
+    assert!(GetResponse::decode(fields, Version::V2_1).is_err());
+    let by_name = GetRequest {
+        unique_identifier: Some(Identifier::Name("a name".into())),
+        ..GetRequest::default()
+    };
+    assert!(matches!(
+        by_name.encode(Version::V2_1),
+        Err(protocol::Error::NotInVersion { .. })
+    ));
+}
+
+#[test]
+fn common_names_of_the_standard() {
+    for row in rows("names_of_the_standard") {
+        let name = String::from_utf8(hex(row[1])).unwrap();
+        let expected = u32::from_str_radix(row[2], 16).ok();
+        if row[0] == "tag" {
+            let tag = Tag::from_name(&name).or_else(|| Tag::from_wire_name(&name));
+            assert_eq!(tag.map(|tag| tag.value()), expected, "{name}");
+            continue;
+        }
+        let tag = Tag::from_value(u32::from_str_radix(row[0], 16).unwrap()).unwrap();
+        assert_eq!(value_from_name(tag, &name), expected, "{name}");
+        if let Some(value) = expected {
+            for version in Version::ALL {
+                let has = row[3].split(',').any(|each| each == version.to_string());
+                assert_eq!(value_in_version(tag, value, version), has, "{name}");
+            }
+        }
+        assert!(!value_in_version(tag, 0x7777, Version::V3_0));
+    }
+}
+
+#[test]
+fn common_names_in_json_and_xml() {
+    let numbers = |text: &str| -> Vec<u32> {
+        let each = text.split(',').filter(|text| *text != "-");
+        each.map(|text| u32::from_str_radix(text, 16).unwrap())
+            .collect()
+    };
+    for row in rows("names_in_json_and_xml") {
+        if row[0] == "list" {
+            let tag = Tag::from_value(numbers(row[1])[0]).unwrap();
+            assert_eq!(values_of(tag).collect::<Vec<_>>(), numbers(row[2]));
+            continue;
+        }
+        let name = |text| String::from_utf8(hex(text)).unwrap();
+        let expected = (row[2] != "-").then(|| (name(row[2]), name(row[3])));
+        let number = numbers(row[1])[0];
+        let found = if row[0] == "tag" {
+            Tag::from_value(number).map(|tag| (tag.name(), tag.wire_name()))
+        } else {
+            let tag = Tag::from_value(numbers(row[0])[0]).unwrap();
+            value_name(tag, number).zip(value_wire_name(tag, number))
+        };
+        let found = found.map(|(name, wire_name)| (name.into(), wire_name.into()));
+        assert_eq!(found, expected);
+    }
+    assert!(Tag::ENTRIES.is_sorted_by(|one, next| one.value < next.value));
+    for tag in Tag::ENTRIES.iter().map(|entry| entry.item) {
+        assert_eq!(Tag::from_wire_name(tag.wire_name()), Some(tag));
+        for value in values_of(tag) {
+            let name = value_wire_name(tag, value).unwrap();
+            assert_eq!(value_from_name(tag, name), Some(value), "{name}");
+        }
+    }
+}
+
+#[test]
+fn common_message_with_its_header() {
+    let lines = rows("message_with_its_header");
+    let payload = destroy("a-key").encode(Version::V2_1).unwrap();
+    let mut item = RequestBatchItem::new(Operation::Destroy, payload);
+    item.unique_batch_item_id = Some(vec![1]);
+    let mut request = RequestMessage::new(Version::V2_1, vec![item]);
+    let header = &mut request.header;
+    header.maximum_response_size = Some(4096);
+    header.client_correlation_value = Some("a-call".into());
+    header.server_correlation_value = Some("a-log".into());
+    header.asynchronous_indicator = Some(AsynchronousIndicator::Optional.into());
+    header.attestation_capable_indicator = Some(true);
+    header.attestation_types = vec![AttestationType::TpmQuote.into()];
+    header.credentials = vec![Credential::UsernameAndPassword {
+        username: "ana".into(),
+        password: Some("a-word".to_string().into()),
+    }];
+    header.batch_error_continuation_option = Some(BatchErrorContinuationOption::Continue.into());
+    header.batch_order_option = Some(true);
+    header.time_stamp = Some(1_700_000_000);
+    let written = ttlv::encode(&request.encode().unwrap()).unwrap();
+    assert_eq!(written, hex(lines[0][0]));
+
+    let response = ResponseMessage::decode(&ttlv::decode(&hex(lines[1][0])).unwrap()).unwrap();
+    let header = &response.header;
+    assert_eq!(header.version, Version::V2_1);
+    assert_eq!(header.time_stamp, 1_700_000_000);
+    let nonce = header.nonce.as_ref().unwrap();
+    assert_eq!((&nonce.id[..], &nonce.value[..]), (&[10][..], &[11][..]));
+    assert_eq!(header.server_hashed_password.as_ref().unwrap()[..], [12]);
+    assert_eq!(header.attestation_types, [AttestationType::TpmQuote]);
+    assert_eq!(header.client_correlation_value.as_deref(), Some("a-call"));
+    assert_eq!(header.server_correlation_value.as_deref(), Some("a-log"));
+    let [item] = &response.batch_items[..] else {
+        panic!("{response:?}");
+    };
+    assert_eq!(item.operation, Some(Operation::Destroy.into()));
+    assert_eq!(item.unique_batch_item_id.as_deref(), Some(&[1][..]));
+    assert_eq!(item.result_status, ResultStatus::Success);
+    let payload = item.payload.as_ref().unwrap();
+    let destroyed = DestroyResponse::decode(payload, Version::V2_1).unwrap();
+    assert_eq!(destroyed.unique_identifier, "a-key".into());
 }
 
 #[test]
@@ -349,6 +524,19 @@ fn common_message_extensions() {
         criticality_indicator: critical,
         vendor_extension: vec![Ttlv::new(TagId::new(tag).unwrap(), value)],
     };
+    // A text of C would end there.
+    let cut = || extension("Acme\0Other", false, 0x54_0001, Value::from("gold"));
+    let shared = Shared::new(&[Version::V2_1]);
+    let mut client = Client::over(shared.clone(), Version::V2_1);
+    let refused = client.destroy("key").message_extension(cut()).send();
+    let mut batch = client.batch();
+    let one = batch.add(&destroy("key")).unwrap();
+    batch.message_extensions(&one, vec![cut()]).unwrap();
+    for refused in [refused.unwrap_err(), batch.send().unwrap_err()] {
+        assert_eq!(refused.kind(), ErrorKind::InvalidRequest, "{refused}");
+        assert!(refused.to_string().contains("zero byte"), "{refused}");
+    }
+    assert!(received(&shared).is_empty());
     let gold = extension("example", false, 0x54_0001, Value::from("gold"));
     let seven = extension("acme", true, 0x54_0002, Value::Integer(7));
     for (kind, read) in [("read", true), ("critical", false)] {
@@ -415,6 +603,63 @@ fn common_vendor_of_the_program() {
         wrong.contains("420001") && wrong.contains("00000002"),
         "{wrong}"
     );
+}
+
+#[cfg(feature = "profile-files")]
+#[test]
+fn common_vendor_file_that_is_checked() {
+    use kmipkit::vendors;
+
+    let text = include_str!("../../../vendors/example.yaml");
+    let text = text.replace("product: Acme KMS", "product: Acme KMS that is checked");
+    vendors::check(&text).unwrap();
+    assert!((vendors::all().iter()).all(|vendor| !vendor.product.contains("checked")));
+    let wrong = (text.replace("\"54A001\"", "\"420001\"")).replace("8000A002", "00000002");
+    let loaded = vendors::load_str(&wrong).unwrap_err();
+    for refused in [vendors::check(&wrong).unwrap_err(), loaded] {
+        let problems: Vec<_> = std::iter::once(&refused).chain(&refused.others).collect();
+        let rows = rows("vendor_file_that_is_checked");
+        assert_eq!(problems.len(), rows.len());
+        assert!(problems[0].line < problems[1].line);
+        for (problem, row) in problems.into_iter().zip(rows) {
+            assert!(problem.column > 0);
+            assert_eq!(problem.key, row[0]);
+            assert!(problem.message.contains(row[1]), "{}", problem.message);
+        }
+    }
+}
+
+#[cfg(feature = "profile-files")]
+#[test]
+fn common_settings_as_a_naming() {
+    use kmipkit::client::{
+        EnumerationNames, ExtensionNames, JsonDateTimes, JsonNumbers, MaskNames, Settings,
+        StructureTypes, TagNames, TextReading, XmlNamespace,
+    };
+
+    let settings = Settings::new()
+        .tag_names(TagNames::Hexadecimal)
+        .enumeration_names(EnumerationNames::Hexadecimal)
+        .mask_names(MaskNames::Number)
+        .json_numbers(JsonNumbers::Hexadecimal)
+        .json_date_times(JsonDateTimes::Hexadecimal)
+        .extension_names(ExtensionNames::ByName)
+        .structure_types(StructureTypes::Written)
+        .xml_namespace(XmlNamespace::Written)
+        .text_reading(TextReading::Strict);
+    let cosmian = kmipkit::vendors::find("Cosmian KMS").unwrap();
+    let names = settings.naming(&[cosmian.into()]);
+    let row = &rows("settings_as_a_naming")[0];
+    let item = ttlv::decode(&hex(row[0])).unwrap();
+    let text = |hexadecimal| String::from_utf8(hex(hexadecimal)).unwrap();
+    assert_eq!(json::encode_naming(&item, &names).unwrap(), text(row[1]));
+    assert_eq!(xml::encode_naming(&item, &names).unwrap(), text(row[2]));
+    let plain = Settings::new().naming(&[]);
+    assert_eq!(json::encode_naming(&item, &plain), json::encode(&item));
+    let username = r#"{"tag":"username","type":"TextString","value":"x"}"#;
+    let limits = Limits::default();
+    assert!(json::decode_naming(username, &limits, &names).is_err());
+    assert!(json::decode_naming(username, &limits, &plain).is_ok());
 }
 
 #[cfg(feature = "profile-files")]
@@ -532,12 +777,56 @@ fn common_helpers_take_a_reference() {
 
 #[test]
 fn common_attribute_reference_of_a_tag() {
-    let row = &rows("attribute_reference_of_a_tag")[0];
-    let reference = AttributeReference::from(Tag::State);
-    let item = reference
-        .encode(Tag::AttributeReference, Version::V2_1)
-        .unwrap();
-    assert_eq!(ttlv::encode(&item).unwrap(), hex(row[0]));
+    let lines = rows("attribute_reference_of_a_tag");
+    let of_a_vendor = AttributeReference::from(("example", "tier"));
+    for (row, reference) in lines.iter().zip([Tag::State.into(), of_a_vendor]) {
+        let item = reference
+            .encode(Tag::AttributeReference, Version::V2_1)
+            .unwrap();
+        assert_eq!(ttlv::encode(&item).unwrap(), hex(row[0]));
+    }
+}
+
+#[test]
+fn common_link_to_a_name() {
+    let link = |to| Link::new(LinkType::ReplacementObjectLink, to);
+    let to_a_name = link(Identifier::Name("new-key".into()));
+    let attribute = to_a_name.to_attribute(Version::V3_0).unwrap();
+    let written = attribute.encode(Version::V3_0).unwrap();
+    assert_eq!(
+        ttlv::encode(&written).unwrap(),
+        hex(rows("link_to_a_name")[0][0])
+    );
+    let read = Attribute::decode(&written, Version::V3_0).unwrap();
+    assert_eq!(read.as_link(), Some(to_a_name.clone()));
+    let to_an_id = link("new-key".into());
+    let attribute = to_an_id.to_attribute(Version::V2_1).unwrap();
+    assert_eq!(attribute.as_link(), Some(to_an_id));
+    let refused = to_a_name.to_attribute(Version::V2_1);
+    assert!(refused.and_then(|link| link.encode(Version::V2_1)).is_err());
+}
+
+#[test]
+fn common_object_type_of_an_item() {
+    let of = ManagedObject::object_type_of;
+    assert_eq!(of(Tag::SymmetricKey), Some(ObjectType::SymmetricKey));
+    assert_eq!(of(Tag::Name), None);
+}
+
+#[test]
+fn common_header_fields_over_others() {
+    let first = HeaderFields::new()
+        .maximum_response_size(4096)
+        .time_stamp(TimeStamp::Now);
+    let rest = HeaderFields::new()
+        .attestation_capable(true)
+        .attestation_type(AttestationType::TpmQuote)
+        .server_correlation_value("srv-1");
+    let others = rest.clone().maximum_response_size(512);
+    let others = others.time_stamp(TimeStamp::At(7));
+    let both = rest.maximum_response_size(4096).time_stamp(TimeStamp::Now);
+    assert_eq!(first.clone().or(&others), both);
+    assert_eq!(HeaderFields::new().or(&first), first);
 }
 
 #[test]
@@ -652,6 +941,39 @@ fn common_trace_that_throws() {
     client.send(&DiscoverVersionsRequest::default()).unwrap();
 }
 
+/// Fails with what a line says, over either transport.
+#[cfg(feature = "tokio")]
+struct Failing(&'static str);
+
+#[cfg(feature = "tokio")]
+impl Failing {
+    fn error(&self) -> transport::Error {
+        let gone = "the tunnel is gone";
+        match self.0 {
+            "timeout" => io::Error::new(io::ErrorKind::TimedOut, gone).into(),
+            "tls" => transport::Error::Handshake(gone.into()),
+            "http" => transport::Error::Http(gone.into()),
+            "invalid_response" => transport::Error::Framing(ttlv::DecodeError::other(gone)),
+            "connection" => io::Error::other(gone).into(),
+            other => panic!("{other}"),
+        }
+    }
+}
+
+#[cfg(feature = "tokio")]
+impl Transport for Failing {
+    fn exchange(&mut self, _: &[u8]) -> Result<Vec<u8>, transport::Error> {
+        Err(self.error())
+    }
+}
+
+#[cfg(feature = "tokio")]
+fn is_said(line: &str, error: &Error) {
+    assert_eq!(error.kind().name().to_lowercase(), line);
+    let said = all_it_says(error);
+    assert!(said.contains("the tunnel is gone"), "{said}");
+}
+
 struct Gone;
 
 impl Transport for Gone {
@@ -690,6 +1012,20 @@ fn common_retry_without_a_wait() {
     assert_eq!(error.kind(), ErrorKind::Connection);
     assert_eq!(*retries.lock().unwrap(), 3);
     assert!(started.elapsed() < Duration::from_secs(30));
+    let never = Retry::times(0).delay(Duration::ZERO).backoff(2);
+    let count = Arc::clone(&retries);
+    let error = Client::builder("127.0.0.1")
+        .port(1)
+        .connect_retry(never.max_delay(Duration::from_secs(30)))
+        .trace(move |event| {
+            if matches!(event, Event::Retrying { .. }) {
+                *count.lock().unwrap() += 1;
+            }
+        })
+        .connect()
+        .unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::Connection);
+    assert_eq!(*retries.lock().unwrap(), 3);
 }
 
 #[test]
@@ -724,6 +1060,12 @@ fn common_unread_answer_says_its_encoding() {
         assert_eq!(error.unread_encoding(), Some(Encoding::Json));
         assert_eq!(error.unread_answer().is_some(), kept > 0);
     }
+    for kept in [1, 0] {
+        client.set_settings(kmipkit::client::Settings::new().keep_unread_answer(kept));
+        let settings = client.settings();
+        assert_eq!(settings.keep_unread_answer, Some(kept));
+        client.set_settings(settings);
+    }
     let nobody = Client::builder("127.0.0.1").port(1).connect().unwrap_err();
     assert_eq!(nobody.unread_encoding(), None);
 }
@@ -756,6 +1098,40 @@ fn common_tls_details_of_one_connection() {
         assert_eq!(details.cipher_suite.as_deref(), Some(of));
         assert_eq!(details.group.as_deref(), Some(of));
     }
+}
+
+#[test]
+fn common_refusal_says_how_it_was_sent() {
+    use kmipkit::client::{MaskNames, Settings};
+
+    struct Refuses;
+    impl Transport for Refuses {
+        fn exchange(&mut self, _: &[u8]) -> Result<Vec<u8>, transport::Error> {
+            // The messages are TTLV here: this is what the transport says it carries.
+            let text = String::from_utf8(hex(rows("refusal_says_how_it_was_sent")[0][0])).unwrap();
+            Ok(ttlv::encode(&json::decode(&text).unwrap()).unwrap())
+        }
+
+        fn encoding(&self) -> Option<Encoding> {
+            Some(Encoding::Json)
+        }
+    }
+    let mut client = Client::over(Refuses, Version::V2_1);
+    let get = GetRequest {
+        unique_identifier: Some("nothing".into()),
+        ..GetRequest::default()
+    };
+    let options = CallOptions::new().mask_names(MaskNames::Number);
+    let Err(Error::Server { sent, .. }) = client.send_with(&get, &options) else {
+        panic!("not refused by the server")
+    };
+    let sent = sent.unwrap();
+    assert_eq!(sent.operation, Some(Operation::Get.into()));
+    assert_eq!(sent.encoding, Encoding::Json);
+    assert_eq!(sent.settings, Settings::new().mask_names(MaskNames::Number));
+    assert_eq!(sent.profile, None);
+    let nobody = Client::builder("127.0.0.1").port(1).connect().unwrap_err();
+    assert!(!matches!(nobody, Error::Server { .. }));
 }
 
 #[test]
@@ -856,9 +1232,10 @@ fn common_batch_with_the_receipt_of_another() {
 fn common_batch_is_sent_once() {
     let (mut client, shared) = in_memory();
     let mut batch = client.batch();
-    batch.add(&DiscoverVersionsRequest::default()).unwrap();
+    let receipt = batch.add(&DiscoverVersionsRequest::default()).unwrap();
     batch.send().unwrap();
     batch.send().unwrap_err();
+    batch.extensions(&receipt, Vec::new()).unwrap_err();
     assert_eq!(received(&shared).len(), 1);
 }
 
@@ -897,6 +1274,62 @@ fn common_batch_that_is_empty() {
     let (mut client, shared) = in_memory();
     client.batch().send().unwrap_err();
     assert!(received(&shared).is_empty());
+}
+
+#[test]
+fn common_shortcut_of_each_operation() {
+    let rows = rows("shortcut_of_each_operation");
+    for row in &rows {
+        let sent = Arc::<Mutex<Vec<Vec<u8>>>>::default();
+        let mut client = Client::over(Canned(Vec::new(), Arc::clone(&sent)), Version::V3_0);
+        let certificate = || {
+            ManagedObject::Certificate(Certificate {
+                certificate_type: CertificateType::X509.into(),
+                certificate_value: b"der".to_vec(),
+            })
+        };
+        // It is not answered: what is sent is what matters.
+        let _ = match row[0] {
+            "hash" => {
+                let parameters = CryptographicParameters {
+                    hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
+                    ..CryptographicParameters::default()
+                };
+                client.hash(parameters, b"abc").send().err()
+            }
+            "check" => client.check("k").send().err(),
+            "encapsulate" => client.encapsulate("k").send().err(),
+            "derive_key" => {
+                let parameters = DerivationParameters {
+                    derivation_data: vec![b"d".to_vec().into()],
+                    ..DerivationParameters::default()
+                };
+                let (of, method) = (ObjectType::SecretData, DerivationMethod::Hmac);
+                client.derive_key(of, "k", method, parameters).send().err()
+            }
+            "import" => client.import("k", certificate()).send().err(),
+            "put" => client.put("k", certificate()).send().err(),
+            "create_split_key" => client
+                .create_split_key(3, 2, SplitKeyMethod::Xor)
+                .send()
+                .err(),
+            "query" => client.query([QueryFunction::QueryOperations]).send().err(),
+            "adjust_attribute" => client
+                .adjust_attribute("k", Tag::UsageLimitsCount, AdjustmentType::Increment)
+                .send()
+                .err(),
+            "interop" => client.interop(InteropFunction::Begin, "m1").send().err(),
+            "get_usage_allocation" => client.get_usage_allocation("k", 5).send().err(),
+            "ping" => client.ping().send().err(),
+            other => panic!("{other}"),
+        };
+        let message = ttlv::decode(&sent.lock().unwrap()[0]).unwrap();
+        let payload = message
+            .child(Tag::BatchItem)
+            .and_then(|item| item.child(Tag::RequestPayload))
+            .unwrap();
+        assert_eq!(ttlv::encode(payload).unwrap(), hex(row[1]), "{}", row[0]);
+    }
 }
 
 // Pools.
@@ -964,18 +1397,182 @@ fn common_pool_checks_without_a_connection() {
 #[cfg(feature = "tokio")]
 mod asynchronous {
     use super::*;
+    use kmipkit::aio::{AsyncTransport, Exchange, Pool};
+    use tokio::sync::Notify;
+
+    impl AsyncTransport for Failing {
+        fn exchange_keeping_text<'a>(&'a mut self, _: &'a [u8]) -> Exchange<'a> {
+            Box::pin(async { Err(self.error()) })
+        }
+    }
+
+    #[tokio::test]
+    async fn common_transport_that_says_its_error() {
+        for row in rows("transport_that_says_its_error") {
+            let mut client = Client::over(Failing(row[0]), Version::V2_1);
+            is_said(row[0], &client.destroy("a-key").send().unwrap_err());
+            let pool = Pool::over(Failing(row[0]), Version::V2_1);
+            is_said(row[0], &pool.send(&destroy("a-key")).await.unwrap_err());
+        }
+    }
+
+    /// Answers once it is told to, and says when it was asked.
+    #[derive(Clone)]
+    struct Told {
+        to: Shared,
+        asked: Arc<Notify>,
+        answers: Arc<Notify>,
+        limit: Duration,
+    }
+
+    impl Told {
+        fn new() -> Told {
+            Told {
+                to: Shared::new(&[Version::V2_1]),
+                asked: Arc::default(),
+                answers: Arc::default(),
+                limit: Duration::from_secs(60),
+            }
+        }
+    }
+
+    impl AsyncTransport for Told {
+        fn exchange_keeping_text<'a>(&'a mut self, request: &'a [u8]) -> Exchange<'a> {
+            Box::pin(async move {
+                self.asked.notify_one();
+                self.answers.notified().await;
+                let ttlv = self.to.exchange(request)?;
+                Ok(transport::Received { ttlv, text: None })
+            })
+        }
+
+        fn exchange_timeout(&self) -> Option<Duration> {
+            Some(self.limit)
+        }
+    }
+
+    #[tokio::test]
+    async fn common_async_transport_with_a_time_of_its_own() {
+        let mut never = Told::new();
+        never.limit = Duration::from_millis(50);
+        let started = Instant::now();
+        let error = Pool::over(never, Version::V2_1)
+            .send(&destroy("a-key"))
+            .await
+            .unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::Timeout);
+        assert!(started.elapsed() < Duration::from_secs(20));
+    }
+
+    #[tokio::test]
+    async fn common_trace_of_a_cancelled_call() {
+        let told = Told::new();
+        let pool = Pool::over(told.clone(), Version::V2_1);
+        let (events, seen) = mpsc::channel();
+        pool.set_trace(move |event| {
+            if let Event::Cancelled { sent, .. } = event {
+                events.send(*sent).unwrap();
+            }
+        });
+        let judged = Arc::new(Notify::new());
+        let hook = Arc::clone(&judged);
+        pool.set_request_hook(move |_| {
+            hook.notify_one();
+            Verdict::Send
+        });
+        let request = DiscoverVersionsRequest::default();
+        tokio::select! {
+            biased;
+            () = judged.notified() => {}
+            _ = pool.send(&request) => panic!("it ended"),
+        }
+        pool.clear_request_hook();
+        tokio::select! {
+            biased;
+            () = told.asked.notified() => {}
+            _ = pool.send(&request) => panic!("it ended"),
+        }
+        assert_eq!(seen.try_iter().collect::<Vec<_>>(), [false, true]);
+    }
+
+    #[tokio::test]
+    async fn common_async_pool_closed_at_once() {
+        for waits in [false, true] {
+            let told = Told::new();
+            let pool = Pool::over(told.clone(), Version::V2_1);
+            let give = || {
+                let pool = pool.clone();
+                tokio::spawn(async move { pool.send(&DiscoverVersionsRequest::default()).await })
+            };
+            let first = give();
+            told.asked.notified().await;
+            let second = give();
+            while pool.in_flight() < 2 {
+                tokio::task::yield_now().await;
+            }
+            let closing = pool.clone();
+            let closed = tokio::spawn(async move {
+                if waits {
+                    closing.close_and_wait().await;
+                } else {
+                    closing.close();
+                }
+            });
+            while !pool.is_closed() {
+                tokio::task::yield_now().await;
+            }
+            let refused = pool.send(&destroy("a-key")).await.unwrap_err();
+            assert!(matches!(refused, Error::PoolClosed), "{refused:?}");
+            assert_eq!(closed.is_finished(), !waits);
+            told.answers.notify_one();
+            first.await.unwrap().unwrap();
+            if waits {
+                told.asked.notified().await;
+                assert!(!closed.is_finished());
+                told.answers.notify_one();
+                second.await.unwrap().unwrap();
+            } else {
+                let error = second.await.unwrap().unwrap_err();
+                assert!(matches!(error, Error::PoolClosed), "{error:?}");
+            }
+            closed.await.unwrap();
+            assert_eq!(pool.in_flight(), 0);
+        }
+        let pool = Pool::over(Told::new(), Version::V2_1);
+        let mut client = pool.get().await.unwrap();
+        pool.close();
+        let refused = client.send(&destroy("a-key")).await.unwrap_err();
+        assert!(matches!(refused, Error::PoolClosed), "{refused:?}");
+    }
+
+    /// An opening is ended as any other future: it is dropped.
+    #[tokio::test]
+    async fn common_async_pool_opening_that_is_ended() {
+        let silent = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let minute = Some(Duration::from_secs(60));
+        let opening = Client::builder("127.0.0.1")
+            .port(silent.local_addr().unwrap().port())
+            .connect_timeout(minute)
+            .timeout(minute)
+            .pool_async(1);
+        let started = Instant::now();
+        tokio::time::timeout(Duration::from_millis(200), opening)
+            .await
+            .unwrap_err();
+        assert!(started.elapsed() < Duration::from_secs(20));
+    }
 
     struct NeverAsked;
 
-    impl kmipkit::aio::AsyncTransport for NeverAsked {
-        fn exchange_keeping_text<'a>(&'a mut self, _: &'a [u8]) -> kmipkit::aio::Exchange<'a> {
+    impl AsyncTransport for NeverAsked {
+        fn exchange_keeping_text<'a>(&'a mut self, _: &'a [u8]) -> Exchange<'a> {
             panic!("it was asked")
         }
     }
 
     #[test]
     fn common_async_pool_says_its_version() {
-        let pool = kmipkit::aio::Pool::over(NeverAsked, Version::V2_0);
+        let pool = Pool::over(NeverAsked, Version::V2_0);
         assert_eq!(pool.version(), Version::V2_0);
     }
 }
@@ -1142,6 +1739,8 @@ fn common_tape_key_refused() {
     }
     let empty = tape::attributes_to_create(TapeFormat::Lto4, &[1], &[2], "");
     refused(empty.unwrap_err(), "the barcode of the tape is empty");
+    let zero = tape::attributes_to_create(TapeFormat::Lto4, &[1], &[2], "XXA\x00012A1");
+    refused(zero.unwrap_err(), "zero byte");
 }
 
 #[test]

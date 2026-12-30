@@ -7,12 +7,13 @@ compatibility: MAJOR when a program that uses it has to change, MINOR when
 something is added (an operation, a setting, a KMIP version), PATCH for a
 fix.
 
-A change to the crate adds a line under **Unreleased** in the same commit. A
-release moves those lines under a heading with its version and date, and
-bumps the version in `Cargo.toml`; the tag `rust-vX.Y.Z` and the GitHub release are
-then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
 
 ## [Unreleased]
+
+## [1.6.0] - 2026-12-30
 
 ### Added
 
@@ -36,9 +37,9 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   ([the format](../../vendors/README.md)), which `vendors::load_file` and `vendors::load_str` read. Only the
   name of the product is asked for beside the rows; `source` is `evidence`, `note` is `description`, and they and the
   versions are optional. A file of 1.5.0, without `format`, is still loaded.
-- `Limits::max_message_items`: the most items a message may have, counting each
-  structure and each field, in TTLV, JSON and XML. 0 is the default: 262,144, or one for
-  each 64 bytes of `max_message_size` if that is more.
+- `Limits::max_message_items`: the largest number of items a message may have, counting
+  each structure and each field, in TTLV, JSON and XML. 0 is the default: 262,144, or
+  one for each 64 bytes of `max_message_size` if that is more.
   ([docs/configuration.md](../../docs/configuration.md#what-is-accepted))
 - `ListenerConfig::server_name`: the names of the servers that a listener accepts, host names or
   IP addresses. Without them every certificate of the authorities given is accepted
@@ -48,8 +49,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   connection, and while it cannot be used nobody is accepted.
 - `ListenerConfig::max_handshakes` and `max_handshakes_per_address`: how many servers may be
   between connecting to a listener and the end of their TLS handshake at once, 64 in all and 16
-  from one address unless told otherwise. Who connects past it is closed, and the listener goes
-  on.
+  from one address unless told otherwise. A connection past either limit is closed, and the
+  listener goes on.
 - The sealed key of a blind index can be of one column: `BlindIndex::new_key_for` makes it with
   the name of the column, and it opens for no other. One that opens for any, as every one of 1.5,
   is still read by `BlindIndex::open`, which says so in the logs; `BlindIndex::bind_key` seals it
@@ -66,36 +67,34 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - An enumeration of a vendor's own: its values, under the name of its tag, are read and written by name in
   JSON and XML. `Vendor::value_of` and `Vendor::value_of_named` take the tag of the vendor, as
   `Vendor::value` and `Vendor::value_named` take one of KMIP.
+- A value of an enumeration or a bit of a mask from its name, as a program reads it from its configuration
+  (`"SHA-256"`, or `"SHA_256"`), and whether a version of KMIP has it; in the languages other than Rust, also
+  a tag from its name. In C, `kmip_value_from_name`, `kmip_value_in_version` and `kmip_tag_from_name`.
+- `vendors::check` is documented: it checks the text of the file of a vendor without loading it, as
+  `kmipkit vendor check` does.
+- `spec::value_wire_name` and `spec::values_of`: the name in JSON and XML of a value of the enumeration or the
+  mask that a tag holds, and all of its values, for a tag that is known only when the program runs.
+- `Pool::close_and_wait`, of the synchronous pool and of the one of `aio`: it closes
+  the pool and waits for the calls under way
+  ([concurrency](../../docs/rust/concurrency.md)).
+- `DecodeError::other`: what a transport of the program found wrong in an answer, for
+  the `Error::Framing` it fails with.
 
 ### Changed
 
-- The text of an `Error::Key`, an `Error::Envelope` and an `Error::Transfer` that come before anything
-  is sent ends with `; nothing was sent`.
-- Breaking: a text of a request with a zero byte is refused with `Error::InvalidRequest`, and nothing is
-  sent: an identifier, a link, a name, a credential, a *Client Correlation Value*. A text of C ends at
-  that byte, so another program would name another object; the other languages refused it already, and so
-  did an envelope. Use a text without it. To send one all the same, make the item: the payload of
-  `send_operation`, a field of a vendor, the *Attribute Value* of a vendor attribute or a
-  `Credential::Other`.
-- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
-  it must be and an example. `LoadError::others` has those after the first.
-- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
-  that of its attributes did.
+- Breaking: a text of a request with a zero byte is refused with `Error::InvalidRequest`, and nothing is sent:
+  an identifier, a link, a name, a credential, a *Client Correlation Value*, the vendor of a *Message
+  Extension*. A text of C ends at that byte: the other languages refused it already, and so did an envelope.
+  Use a text without it. To send one all the same, make the item: the payload of `send_operation`, a field of
+  a vendor, the *Attribute Value* of a vendor attribute or a `Credential::Other`.
 - Breaking: a message with more than 262,144 items is refused, unless `max_message_size`
-  was raised (one more for each 64 bytes) or the program sets the new limit. An item
-  takes 8 bytes of a message and up to some 180 of memory once it is read.
-  `DecodeErrorKind::TooManyItems` says it of TTLV.
-- Breaking: `codec::describe`, a trace and a preview hide a text or a number that KMIP
-  does not say what it is, as `(hidden)`: the value of a vendor's attribute, and what is
-  under a tag that is not KMIP's. `{:?}` of a response hides the same. The message as it
-  arrived has them
+  was raised (one more for each 64 bytes) or the program sets the new limit.
+  `DecodeErrorKind::TooManyItems` reports it for TTLV.
+- Breaking: `codec::describe`, a trace and a preview hide a text or a number whose
+  meaning KMIP does not define, as `(hidden)`: the value of a vendor's attribute, and
+  what is under a tag that is not KMIP's. `{:?}` of a response hides the same. The
+  message as it arrived has them
   ([docs/diagnostics.md](../../docs/diagnostics.md#what-a-trace-never-shows)).
-- The text of an item or a message for a person is cut at 1 MiB, and its last line says
-  how many items are not shown whole.
-- `Client::serve`, `s2c::serve` and `s2c::respond` answer a server with at most the
-  bytes its *Maximum Response Size* says, and at most those of a message they would read
-  (never fewer than 64 KiB). The first request whose answer does not fit is refused with
-  *Response Too Large*, and those after it are neither performed nor answered.
 - Breaking: an XML message is refused if an element has more than four attributes, those
   KMIP writes, or is in more than 32 declarations of namespaces, its own and those of
   the elements around it.
@@ -118,8 +117,6 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   `transfer`, stopped by the request hook at its second request; and also wrapping a key for a cloud (BYOK),
   sealing a file that grew meanwhile, and agreeing on a version of KMIP. `Error::nothing_was_sent` is false for
   it; it was true. `kind` answers as before, and a `match` on the variant looks at `cause()`.
-- On Linux and macOS the crate depends on `nix`, to open and rename files in a folder that is open
-  ([supply chain](../../docs/evaluating/supply-chain.md#the-dependency-tree)).
 - Breaking: a file or a text of authorities with a revocation list in it is refused, for a
   client and for a listener, with a configuration error that says where the list goes
   (`crl_file` or `crl_pem`). A revocation list is read only where
@@ -127,9 +124,24 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - Breaking: the whole TLS handshake with a listener has 30 seconds at most unless
   `ListenerConfig::handshake_timeout` says otherwise. It was the `timeout` of the listener, also
   when that is longer, or none.
+- Breaking: a message that the program encoded itself is refused, and not sent, if the call has an option for an
+  answer that the library reads: `Match`, which compares its identifier, or `Keep`, which keeps the attributes that
+  cannot be read. They were ignored. `Off` and `Fail` are taken, since that is what happens anyway.
+- A file of a vendor that is refused says all that is wrong, and not only the first thing, each with its
+  line, what it must be and an example. `LoadError::others` has those after the first.
+- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
+  that of its attributes did.
+- The text of an item or a message for a person is cut at 1 MiB, and its last line says
+  how many items are not shown whole.
+- `Client::serve`, `s2c::serve` and `s2c::respond` answer a server with at most the
+  bytes its *Maximum Response Size* says, and at most those of a message they would read
+  (never fewer than 64 KiB). The first request whose answer does not fit is refused with
+  *Response Too Large*, and those after it are neither performed nor answered.
+- On Linux and macOS the crate depends on `nix`, to open and rename files in a folder that is open
+  ([supply chain](../../docs/evaluating/supply-chain.md#the-dependency-tree)).
 - `Listener::accept` makes the handshakes of several servers beside each other: one that
-  connects and says nothing holds no other. Closing the listener closes the ones under way
-  instead of finishing one of them.
+  connects and says nothing does not hold up the others. Closing the listener closes the
+  ones under way instead of finishing one of them.
 - `{:?}` of a `transport::Received` shows the lengths of what it has, and not the bytes.
 - The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, since
   the server chooses its number: a backend keeps a series for each value. The span still has the
@@ -137,12 +149,18 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - `{:?}` of an `Attribute::Vendor`, an `Attribute::Other`, a `ServerInformation` and a `CallOptions`
   shows the byte strings of a vendor's items as how many bytes they have, and hides their passwords, as
   that of a response does ([docs/rust/safety.md](../../docs/rust/safety.md#secrets)).
+- The feature `tokio` needs version 1.47 of the crate `tokio`, or a later 1.x.
+- The name of a value of *PKCS#11 Function* and of *PKCS#11 Return Code*, asked for by its tag, is that of
+  PKCS#11 (`"C_Initialize"`, `"OK"`), and its number is found from it; until now they had none. A message
+  has their number as before ([the values of PKCS#11](../../docs/codegen.md#the-values-of-pkcs11)).
+- A transfer with no object chosen (an empty list, and in Go neither `Everything` nor `Only`) says
+  so in the notes of its report ([moving keys](../../docs/transfer.md)). It moves nothing, as before.
 
 ### Fixed
 
 - `Error::nothing_was_sent` is false for an `Error::Key`, an `Error::Envelope` and an
-  `Error::Transfer` that come after the KMS was asked, or may: a signature that cannot be checked here,
-  a file that cannot be written once its data key was wrapped. It was true for all of them.
+  `Error::Transfer`: they may come after the server was asked, as when a signature cannot be checked
+  here. An error that comes before any request does not say it either.
 - `UnreadAnswer::text` writes a zero as U+FFFD: in the other languages, whose texts are of C, the
   text ended there.
 - In a JSON message, an object is never read as a number: one was, if its member had the name that the
@@ -152,29 +170,29 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - `ttlv::encode`, and the encoders of JSON and XML, refuse an item whose tag is none of KMIP, with the
   new `EncodeError::InvalidTag`: one could be made, of a constant that is not in the documentation, and
   what was written could not be read.
-- The README counts the crates it depends on as they are, eight: `openssl-sys` and `foreign-types`, which
-  `openssl` already brought, were not in it. The example `async_pool` says when the first connection is
-  opened.
+- The README names every crate it depends on: `openssl-sys` and `foreign-types`, which `openssl` already
+  brought, were not in it. The example `async_pool` says when the first connection is opened.
 - A transfer does not copy an *Alternative Name* of the source that is the mark of another
-  transfer (`kmipkit-transfer:`): it is told under `lost`.
+  transfer (`kmipkit-transfer:`): it is reported under `lost`.
 - A transfer without its journal looks for what is archived or destroyed in the target too, so
-  that what somebody destroyed there is not made again. If the target refuses to, or has too many
-  to read each, a note of the report says so.
+  that what somebody destroyed there is not made again. If the target refuses to, has too many
+  to read each, or gives a list that may not be whole, a note of the report says so.
 - In the table of a transfer, what a spreadsheet would run as a formula has a `'` before it also
   after blanks, a `;`, a tab or the end of a line inside a cell; and an object with a zero byte in
   one of its identifiers has no line, since it would be read as another: it is in the JSON.
-- A transfer of an object with thousands of attributes compares them at once, and a server that
-  lists more than 64 MiB of identifiers is told as one whose list does not end.
+- A transfer of an object with thousands of attributes no longer takes long to compare them,
+  and a server that lists more than 64 MiB of identifiers is reported as one whose list does
+  not end.
 - The error of a request that was sent, and could not be sent again after the connection was lost,
-  is that of the attempt that may have reached the server: `Error::nothing_was_sent` is false of
+  is that of the attempt that may have reached the server: `Error::nothing_was_sent` is false for
   it.
 - `Listener::accept` passes over a connection that its other end gave up before it was accepted,
   which some systems report as an error, and while the system has no descriptor for another
   connection it waits and writes a line in the log.
 - The error of an HTTP message that cannot be read says how long the wrong line is, and quotes
   it only if it has at most 24 characters: it can be a piece of a message.
-- Looking whether an open connection can be used again takes a second at most, whatever the
-  server sends.
+- Checking whether an open connection can be used again takes a second at most, whatever
+  the server sends.
 - The loop in the documentation of the module `transport::listener` goes on after a server that
   is not accepted, and after a connection that fails.
 - The message of an error about an answer for another object has the first 128
@@ -193,6 +211,23 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - The name of the server is looked for in the same places of its certificate with every version of OpenSSL.
   With OpenSSL 4.1 or later, a certificate that has it only in the *Common Name* was refused, and with an older
   one it was not.
+- `Error::nothing_was_sent` is false for an `io::Error` of a transport of the program, whatever its kind. Of
+  *connection refused* and *not found* it was true, and a batch could be sent again after an answer that was
+  not found. It is still true for a connection that the library could not open.
+- An answer that says an operation is pending, without the *Asynchronous Correlation Value* that KMIP
+  requires, is an invalid response, and not a refusal of the server: the operation may still be done. A
+  transfer does not ask for the object again after such an answer.
+- With a connection for each request, the connection is also closed after an answer that cannot be read or a
+  request that cannot be written. It stayed open for the next request.
+- In a batch, the check that an answer is about the object of an earlier request compares the *References* of
+  KMIP 3.0 too, as that of a request alone did.
+- An error no longer says that nothing was sent when something may have been: of the task that answers the
+  requests of a server, once the roles were exchanged; and of connecting, when an attempt that asked for the version
+  of KMIP lost its answer and the next could not connect.
+- A request of a server that its version of KMIP does not have, such as a *Ping* in KMIP 2.0, is refused by
+  itself with *Operation Not Supported*, and the others of its batch are answered as they went. The whole
+  message was answered with one *General Failure*, even if some had been performed. The same happened if the
+  answer to one could not be written.
 
 ## [1.5.1] - 2026-12-28
 
@@ -1387,7 +1422,8 @@ a MINOR release may change the interface
   *Vendor Attribute* by the vendor and name of an
   `AttributeReference::Vendor`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

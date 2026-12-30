@@ -7,8 +7,11 @@ import static java.lang.foreign.ValueLayout.ADDRESS;
 import java.lang.foreign.MemorySegment;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.OptionalInt;
+import java.util.stream.IntStream;
 
 /**
  * What the library knows without a connection: the names the specification
@@ -20,7 +23,7 @@ public final class Kmip {
     private Kmip() {}
 
     /**
-     * The version of the native library ({@code "1.5.1"}), for information:
+     * The version of the native library ({@code "1.6.0"}), for information:
      * which release of {@code kmipkit_c} was loaded. Whether this jar can use
      * it is decided by {@link #abiVersion()}.
      *
@@ -169,6 +172,112 @@ public final class Kmip {
     }
 
     /**
+     * The name of a tag in JSON and XML ({@code "UniqueIdentifier"}). From
+     * 1.6.0 on.
+     *
+     * @param tag the tag ({@link io.github.kmipkit.spec.Tag})
+     * @return the name, or null if the standard does not define it
+     */
+    public static String tagWireName(int tag) {
+        return Read.cText(Native.kmip_tag_wire_name(tag));
+    }
+
+    /**
+     * The name in JSON and XML of a value of the enumeration the tag holds
+     * ({@code "SymmetricKey"}), or of one bit of the mask it holds. Those of a
+     * <em>PKCS#11 Function</em> and a <em>PKCS#11 Return Code</em> are read in a
+     * message, and the library writes their number. From 1.6.0 on.
+     *
+     * @param tag the tag that says which enumeration or mask
+     * @param value the value
+     * @return the name, or null as {@link #valueName}
+     */
+    public static String valueWireName(int tag, int value) {
+        return Read.cText(Native.kmip_value_wire_name(tag, value));
+    }
+
+    /**
+     * All the tags of KMIP 2.0, 2.1 and 3.0. From 1.6.0 on.
+     *
+     * @return the tags, in the order of their numbers; {@link #tagInVersion}
+     *     says which versions have each
+     */
+    public static List<Integer> allTags() {
+        return IntStream.range(0, (int) Native.kmip_tag_count()).mapToObj(at -> Native.kmip_tag_at(at)).toList();
+    }
+
+    /**
+     * All the values of the enumeration the tag holds, or all the bits of the
+     * mask it holds, in KMIP 2.0, 2.1 and 3.0 together. From 1.6.0 on.
+     *
+     * @param tag the tag that says which enumeration or mask
+     * @return the values, in the order of their numbers ({@link
+     *     #valueInVersion} says which versions have each); none if the tag holds
+     *     neither
+     */
+    public static List<Integer> valuesOf(int tag) {
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment value = marshal.allocate(JAVA_INT);
+            List<Integer> values = new ArrayList<>();
+            for (long at = 0; Native.kmip_value_at(tag, at, value); at++) {
+                values.add(value.get(JAVA_INT, 0));
+            }
+            return Collections.unmodifiableList(values);
+        }
+    }
+
+    /**
+     * The number of a tag from its name, as a program reads it from a
+     * configuration: the one of the specification ({@code "Unique
+     * Identifier"}) or the one of JSON and XML ({@code "UniqueIdentifier"}),
+     * written as they are. From 1.6.0 on.
+     *
+     * @param name the name
+     * @return the tag, or 0 if the standard has none called so; for those of a
+     *     vendor, {@link #vendorTag}
+     */
+    public static int tagFromName(String name) {
+        try (Marshal marshal = new Marshal()) {
+            return Native.kmip_tag_from_name(marshal.cText(Objects.requireNonNull(name, "name"), "the name"));
+        }
+    }
+
+    /**
+     * The number of a value of the enumeration the tag holds, or of one bit of
+     * the mask it holds, from its name: the one of the specification ({@code
+     * "SHA-256"}, for {@code Tag.HASHING_ALGORITHM}) or the one of JSON and XML
+     * ({@code "SHA_256"}), written as they are. From 1.6.0 on.
+     *
+     * @param tag the tag that says which enumeration or mask
+     * @param name the name
+     * @return the value; empty if the tag holds neither or the standard has no
+     *     value called so; for those of a vendor, {@link #vendorValue}
+     */
+    public static OptionalInt valueFromName(int tag, String name) {
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment value = marshal.allocate(JAVA_INT);
+            boolean found = Native.kmip_value_from_name(
+                tag, marshal.cText(Objects.requireNonNull(name, "name"), "the name"), value);
+            return found ? OptionalInt.of(value.get(JAVA_INT, 0)) : OptionalInt.empty();
+        }
+    }
+
+    /**
+     * Whether the specification of {@code version} defines that value of the
+     * enumeration the tag holds, or that bit of the mask it holds. From 1.6.0
+     * on.
+     *
+     * @param tag the tag that says which enumeration or mask
+     * @param value the value
+     * @param version the version
+     * @return whether it does; false for a value that the standard does not
+     *     define, which says nothing of one of a vendor
+     */
+    public static boolean valueInVersion(int tag, int value, KmipVersion version) {
+        return Native.kmip_value_in_version(tag, value, version.number());
+    }
+
+    /**
      * The bits of a mask by the names the specification gives them, joined
      * with {@code " | "} ({@code "Encrypt | Decrypt"}); a bit the standard
      * does not define is written as its number, and no bit at all as
@@ -254,6 +363,23 @@ public final class Kmip {
                 marshal.cText(Objects.requireNonNull(text, "text"), "text"), product, error), error);
             return Read.cText(product.get(ADDRESS, 0));
         }
+    }
+
+    /**
+     * Checks the text of a {@code vendor.yaml} without loading it, as the
+     * command {@code kmipkit vendor check} does. It is stricter than
+     * {@link #loadVendorText} in one thing: the file has to be in the format of
+     * now, and one of KMIPKit 1.5.0, without {@code format}, is refused. It is
+     * not compared with the table the library has of that product. From 1.6.0
+     * on.
+     *
+     * @param text the text
+     * @throws KmipException of kind {@link ErrorKind#INVALID_ARGUMENT}, whose
+     *     {@link KmipException#problems()} are all that is wrong
+     */
+    public static void validateVendor(String text) {
+        Objects.requireNonNull(text, "text");
+        Sending.validate((marshal, error) -> Native.kmip_vendor_validate(marshal.cText(text, "text"), error));
     }
 
     /**
@@ -442,8 +568,30 @@ public final class Kmip {
      */
     public static Reply respond(Handler handler, byte[] request, java.time.Instant timeStamp,
                                 long maxMessageSize, long maxDepth) {
+        return respond(handler, request, timeStamp, maxMessageSize, maxDepth, 0);
+    }
+
+    /**
+     * The same, with the most items of the request too. From 1.6.0 on.
+     *
+     * @param handler what to answer
+     * @param request the message, in TTLV
+     * @param timeStamp the <em>Time Stamp</em> of the response, to the second;
+     *     null is now
+     * @param maxMessageSize the largest request read, in bytes; 0: 16 MiB
+     * @param maxDepth the deepest nesting read; 0: 64 levels
+     * @param maxMessageItems the most items read, counting each structure and
+     *     each field; 0: 262,144, or one for each 64 bytes of
+     *     {@code maxMessageSize} if that is more
+     * @return the response and the role after it
+     * @throws KmipException if it cannot answer
+     * @throws IllegalArgumentException if a limit is negative
+     */
+    public static Reply respond(Handler handler, byte[] request, java.time.Instant timeStamp,
+                                long maxMessageSize, long maxDepth, long maxMessageItems) {
         long size = Marshal.size(maxMessageSize, "maxMessageSize");
         long depth = Marshal.size(maxDepth, "maxDepth");
+        long items = Marshal.size(maxMessageItems, "maxMessageItems");
         return respond(handler, request, (message, structure, reply, role, error) -> {
             try (Marshal marshal = new Marshal()) {
                 MemorySegment time = MemorySegment.NULL;
@@ -451,7 +599,8 @@ public final class Kmip {
                     time = marshal.allocate(JAVA_LONG);
                     time.set(JAVA_LONG, 0, timeStamp.getEpochSecond());
                 }
-                return Native.kmip_respond_with(structure, message, time, size, depth, reply, role, error);
+                return Native.kmip_respond_within(
+                    structure, message, time, size, depth, items, reply, role, error);
             }
         });
     }

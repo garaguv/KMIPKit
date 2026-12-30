@@ -54,8 +54,8 @@ msgid "A KMIP server or proxy. A cryptography library: the server computes. What
 msgstr "Ein KMIP-Server oder -Proxy. Eine Kryptografiebibliothek: Der Server rechnet. Was im Programm berechnet wird, sind [Envelope-Verschlüsselung und der Blind Index](1), die Prüfung jeder für ein [Token](2) oder mit einem [privaten Schlüssel des KMS](3) erzeugten Signatur und der Hash einer langen zu signierenden Nachricht. Durch und durch reines Python: Das Protokoll läuft in nativem Code."
 
 #: docs/python.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "Version 1.5.1 (das erste stabile Release war 1.0.0): auf PyPI als `kmipkit` (`pip install kmipkit`), mit dem Tag `python-v1.5.1`, mit einem [Changelog](1) ([Releases](2)). Nur eine MAJOR-Version macht ein Programm inkompatibel, auch wenn [eine MINOR strikter sein darf](3). Bisher gegen drei wirkliche Server getestet ([was getestet wurde](4)). Siehe [Stabilität](5)."
+msgid "Version 1.6.0 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.6.0`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgstr "Version 1.6.0 (das erste stabile Release war 1.0.0): auf PyPI als `kmipkit` (`pip install kmipkit`), mit dem Tag `python-v1.6.0`, mit einem [Changelog](1) ([Releases](2)). Nur eine MAJOR-Version macht ein Programm inkompatibel, auch wenn [eine MINOR strikter sein darf](3). Bisher gegen drei wirkliche Server getestet ([was getestet wurde](4)). Siehe [Stabilität](5)."
 
 #: docs/python.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Go](6), [Node.js](7)."
@@ -390,8 +390,8 @@ msgid "Into the virtual environment of a project:"
 msgstr "In die virtuelle Umgebung eines Projekts:"
 
 #: docs/python/install.md
-msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.5.1 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
-msgstr "Der Release-Workflow veröffentlicht das Paket mit jedem Release `python-vX.Y.Z` auf PyPI, das erste war 0.1.0, das neueste ist 1.5.1 ([Releases](1)): das sdist und fünf Wheels. pip nimmt das Wheel des Rechners, wenn es eines gibt:"
+msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.6.0 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
+msgstr "Der Release-Workflow veröffentlicht das Paket mit jedem Release `python-vX.Y.Z` auf PyPI, das erste war 0.1.0, das neueste ist 1.6.0 ([Releases](1)): das sdist und fünf Wheels. pip nimmt das Wheel des Rechners, wenn es eines gibt:"
 
 #: docs/python/install.md
 msgid "Wheel tag"
@@ -426,8 +426,8 @@ msgid "The wheel's OpenSSL is the one built into its library, fixed only by a ne
 msgstr "Das OpenSSL des Wheels ist das in seine Bibliothek eingebaute, das nur ein neues Release des Pakets korrigiert; `kmipkit.openssl_version()` (ab 1.1.0) sagt, welches es ist. Ein Wheel kann keine gegen das OpenSSL des Systems gelinkte Bibliothek enthalten, wie es die Jars und die NuGet-Pakete unter Linux tun: Die `manylinux`-Regeln lassen es nicht gegen `libssl` linken. Um das OpenSSL des Systems zu verwenden (seine Updates, seine Konfiguration, [einen FIPS-Provider](1)), nennen Sie in `KMIPKIT_LIBRARY` eine Bibliothek, die dagegen linkt, wie die aus dem Linux-Archiv eines C-Releases oder eine aus dem Quelltext gebaute: Sie kommt vor der des Wheels ([wie die Bibliothek gefunden wird](2))."
 
 #: docs/python/install.md
-msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.5.1` for the package 1.5.1), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
-msgstr "Überall sonst (Linux mit musl, eine glibc älter als 2.34, ein anderer Prozessor) nimmt pip das sdist, `kmipkit-X.Y.Z.tar.gz`. Es installiert das Paket und keine Bibliothek: `import kmipkit` funktioniert, und der erste `Client` oder `load_library()` löst `OSError` aus, bis eine `kmipkit_c` mit der ABI des Pakets [gefunden](1) wird. Die Archive eines C-Releases werden für dieselben Systeme gebaut wie die Wheels, dort wird die Bibliothek also aus dem Quelltext gebaut ([unten](2)), vom Tag des Releases (`c-v1.5.1` für das Paket 1.5.1), und `KMIPKIT_LIBRARY` nennt die Datei ([das Paket und die Bibliothek](3))."
+msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.6.0` for the package 1.6.0), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
+msgstr "Überall sonst (Linux mit musl, eine glibc älter als 2.34, ein anderer Prozessor) nimmt pip das sdist, `kmipkit-X.Y.Z.tar.gz`. Es installiert das Paket und keine Bibliothek: `import kmipkit` funktioniert, und der erste `Client` oder `load_library()` löst `OSError` aus, bis eine `kmipkit_c` mit der ABI des Pakets [gefunden](1) wird. Die Archive eines C-Releases werden für dieselben Systeme gebaut wie die Wheels, dort wird die Bibliothek also aus dem Quelltext gebaut ([unten](2)), vom Tag des Releases (`c-v1.6.0` für das Paket 1.6.0), und `KMIPKIT_LIBRARY` nennt die Datei ([das Paket und die Bibliothek](3))."
 
 #: docs/python/install.md
 msgid "Building the library"
@@ -494,8 +494,8 @@ msgid "Installs that commit. Tried with uv 0.13.13."
 msgstr "Installiert diesen Commit. Ausprobiert mit uv 0.13.13."
 
 #: docs/python/install.md
-msgid "The same address with a release's tag, `...KMIPKit@python-v1.5.1#subdirectory=bindings/python`"
-msgstr "Dieselbe Adresse mit dem Tag eines Releases, `...KMIPKit@python-v1.5.1#subdirectory=bindings/python`"
+msgid "The same address with a release's tag, `...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
+msgstr "Dieselbe Adresse mit dem Tag eines Releases, `...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
 
 #: docs/python/install.md
 msgid "expected"
@@ -522,8 +522,8 @@ msgid "that every function the package needs is there, and refuses a library tha
 msgstr "dass jede Funktion da ist, die das Paket braucht, und lehnt eine Bibliothek ab, der eine fehlt: `... has no function kmip_...: it is not the KMIPKit library this package was generated for`."
 
 #: docs/python/install.md
-msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.5.1 (the C release `c-v1.5.1`, ABI 2) fits the package 1.5.1. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
-msgstr "Ein Paket und eine Bibliothek funktionieren zusammen, wenn sie dieselbe ABI haben und die Bibliothek das Release ist, gegen das das Paket generiert wurde, oder ein neueres ([Releases](1)). Jedes der beiden hat seine eigene Version, und sie müssen nicht gleich sein. Ein Wheel eines Releases enthält eine solche Bibliothek; zum sdist, dem Paket 1.5.1, passt `kmipkit_c` 1.5.1 (das C-Release `c-v1.5.1`, ABI 2). Aus einem Klon beide aus demselben Checkout zu bauen ist der einfache Weg dazu. Die Prüfung kann eine Bibliothek nicht erkennen, die die ABI des Pakets angibt und eine Struktur anders anordnet (eine getrennt aus geändertem Quelltext gebaute): Bauen Sie beide aus einem Klon."
+msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.6.0 (the C release `c-v1.6.0`, ABI 2) fits the package 1.6.0. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
+msgstr "Ein Paket und eine Bibliothek funktionieren zusammen, wenn sie dieselbe ABI haben und die Bibliothek das Release ist, gegen das das Paket generiert wurde, oder ein neueres ([Releases](1)). Jedes der beiden hat seine eigene Version, und sie müssen nicht gleich sein. Ein Wheel eines Releases enthält eine solche Bibliothek; zum sdist, dem Paket 1.6.0, passt `kmipkit_c` 1.6.0 (das C-Release `c-v1.6.0`, ABI 2). Aus einem Klon beide aus demselben Checkout zu bauen ist der einfache Weg dazu. Die Prüfung kann eine Bibliothek nicht erkennen, die die ABI des Pakets angibt und eine Struktur anders anordnet (eine getrennt aus geändertem Quelltext gebaute): Bauen Sie beide aus einem Klon."
 
 #: docs/python/install.md
 msgid "The library is loaded the first time something needs it (the first `Client`, `Item`, `Attributes`...), once per process. It is looked for in this order. A path that was given (1 or 2) is the only one tried; without one, the first of 3 and 4 that loads is used:"
@@ -554,8 +554,8 @@ msgid "`load_library()` with no argument loads it now from where it is looked fo
 msgstr "`load_library()` ohne Argument lädt sie jetzt von dort, wo sie gesucht wird, damit ein Programm es beim Start erfährt und nicht bei seiner ersten Anfrage; mit einem Pfad verwendet es diese Datei und sonst nichts. Einmal geladen, bleibt die Bibliothek für das Leben des Prozesses: Ein erneutes `load_library(path)` löst `RuntimeError` aus (`the KMIPKit library is already loaded`), und ein erneutes `load_library()` tut nichts."
 
 #: docs/python/install.md
-msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.5.1`; they are released apart and need not be."
-msgstr "`kmipkit.__version__` ist die Version des Pakets (die in `pyproject.toml`), `library_version()` die der Bibliothek und `abi_version()` die ABI der Bibliothek. Die beiden Versionen sind hier gleich, weil beide bei `1.5.1` sind; sie werden getrennt veröffentlicht und müssen es nicht sein."
+msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.6.0`; they are released apart and need not be."
+msgstr "`kmipkit.__version__` ist die Version des Pakets (die in `pyproject.toml`), `library_version()` die der Bibliothek und `abi_version()` die ABI der Bibliothek. Die beiden Versionen sind hier gleich, weil beide bei `1.6.0` sind; sie werden getrennt veröffentlicht und müssen es nicht sein."
 
 #: docs/python/install.md
 msgid "On Windows, the directory of the library is added to the DLL search path (`os.add_dll_directory`) before it is loaded, so that DLLs next to it (OpenSSL's) are found. On Linux and macOS the library finds OpenSSL as any program does."
@@ -582,8 +582,8 @@ msgid "Installing a wheel file you have"
 msgstr "Eine vorhandene Wheel-Datei installieren"
 
 #: docs/python/install.md
-msgid "A wheel is one file (`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
-msgstr "Ein Wheel ist eine Datei (`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`): aus einem Release, aus den Artefakten des Workflows oder wie oben gebaut. Installieren Sie es über seinen Pfad in die virtuelle Umgebung des Projekts:"
+msgid "A wheel is one file (`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
+msgstr "Ein Wheel ist eine Datei (`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`): aus einem Release, aus den Artefakten des Workflows oder wie oben gebaut. Installieren Sie es über seinen Pfad in die virtuelle Umgebung des Projekts:"
 
 #: docs/python/install.md
 msgid "(`uv pip install <file>.whl` and `uv add <file>.whl` do the same.) pip refuses a wheel whose platform tag is not the machine's (\"is not a supported wheel on this platform\"): take the one of your system."
@@ -690,8 +690,8 @@ msgid "The package and the C library it calls, from the root of the repository:"
 msgstr "Das Paket und die C-Bibliothek, die es aufruft, aus dem Wurzelverzeichnis des Repositorys:"
 
 #: bindings/python/examples/README.md
-msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.5.1`): those of this directory on `main` may use what is not released yet."
-msgstr "`KMIPKIT_LIBRARY` nennt die Datei der Bibliothek (`kmipkit_c.dll` unter Windows, `libkmipkit_c.dylib` unter macOS); ohne sie sucht das Paket nach einer eigenen Kopie und dann nach einer auf dem System installierten ([wie die Bibliothek gefunden wird](1)). Mit dem Paket von PyPI (`pip install kmipkit`, ein Wheel mit der Bibliothek darin) sind stattdessen weder cargo noch `KMIPKIT_LIBRARY` nötig, aber nehmen Sie die Beispiele vom Tag dieses Releases (`python-v1.5.1`): Die dieses Verzeichnisses auf `main` können verwenden, was noch nicht veröffentlicht ist."
+msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.6.0`): those of this directory on `main` may use what is not released yet."
+msgstr "`KMIPKIT_LIBRARY` nennt die Datei der Bibliothek (`kmipkit_c.dll` unter Windows, `libkmipkit_c.dylib` unter macOS); ohne sie sucht das Paket nach einer eigenen Kopie und dann nach einer auf dem System installierten ([wie die Bibliothek gefunden wird](1)). Mit dem Paket von PyPI (`pip install kmipkit`, ein Wheel mit der Bibliothek darin) sind stattdessen weder cargo noch `KMIPKIT_LIBRARY` nötig, aber nehmen Sie die Beispiele vom Tag dieses Releases (`python-v1.6.0`): Die dieses Verzeichnisses auf `main` können verwenden, was noch nicht veröffentlicht ist."
 
 #: bindings/python/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Cosmian's own structure. For `profiles.py`: the profile of the second server; the first has none."
@@ -754,8 +754,8 @@ msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 a
 msgstr "Ein Client des Key Management Interoperability Protocol (KMIP 2.0, 2.1 und 3.0) für Python 3.10 und neuer: jede Operation der Spezifikation, über TLS oder HTTPS, in TTLV, JSON oder XML, mit Batches, einem Verbindungspool für Threads, einem asynchronen Pool für `asyncio` und Antworten auf das, was ein Server an den Client sendet. Er schreibt standardmäßig, was KMIP sagt; ein Server, der nur einige der von KMIP erlaubten Formen liest, bekommt sie durch sein **Profil** (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`) oder durch eine Einstellung der Verbindung, eines Aufrufs oder eines Batches, ein Programm spricht also mit demselben Code mit mehreren Servern; `client.detect_profile()` fragt einen Server, welches Profil er braucht, und ein Profil, das die Bibliothek nicht hat, wird zur Laufzeit aus einer Datei geladen. Es ist die native Bibliothek von KMIPKit (Rust, mit einer C-Schnittstelle), aufgerufen über `ctypes`; das Paket hat keine andere Abhängigkeit."
 
 #: bindings/python/README.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.5.1` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
-msgstr "Version 1.5.1 (das erste stabile Release war 1.0.0), mit einem Maintainer. Veröffentlicht als `python-v1.5.1` auf GitHub, von wo der Release-Workflow das sdist und die Wheels hier veröffentlicht ([Releases](1)); was sich ändert, steht im [Changelog](2). Nur eine MAJOR-Version macht ein Programm inkompatibel, auch wenn eine MINOR strikter sein darf ([Stabilität](3))."
+msgid "Version 1.6.0 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.6.0` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
+msgstr "Version 1.6.0 (das erste stabile Release war 1.0.0), mit einem Maintainer. Veröffentlicht als `python-v1.6.0` auf GitHub, von wo der Release-Workflow das sdist und die Wheels hier veröffentlicht ([Releases](1)); was sich ändert, steht im [Changelog](2). Nur eine MAJOR-Version macht ein Programm inkompatibel, auch wenn eine MINOR strikter sein darf ([Stabilität](3))."
 
 #: bindings/python/README.md
 msgid "A wheel carries the native library, with OpenSSL built in, for:"
@@ -906,8 +906,8 @@ msgid "An `AsyncPool` has it too (`pool.tls_details`, from 1.4.0 on): what was a
 msgstr "Auch ein `AsyncPool` hat es (`pool.tls_details`, ab 1.4.0): was für seine zuletzt verwendete Verbindung vereinbart wurde, was bekannt ist, sobald der Pool erzeugt ist. Es ist `None` bei einem Pool über einem eigenen Transport des Programms, der seine `tls_details` nicht sagt ([eigene Transporte](1))."
 
 #: docs/python/connecting.md
-msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr "`Options.check_tls` liest die Dateien und gibt alles an OpenSSL, wie es das Verbinden tut, und behält nichts. Es wird nichts gesendet und kein Name aufgelöst, ein Programm kann also bei seinem Start sagen, was an seiner Konfiguration falsch ist:"
+msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration. The host may be left out, from 1.6.0 on:"
+msgstr "`Options.check_tls` liest die Dateien und gibt alles an OpenSSL, wie es das Verbinden tut, und behält nichts. Es wird nichts gesendet und kein Name aufgelöst, ein Programm kann also bei seinem Start sagen, was an seiner Konfiguration falsch ist. Der Host darf ab 1.6.0 weggelassen werden:"
 
 #: docs/python/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"
@@ -1116,6 +1116,10 @@ msgstr "`exchange` kann den Client nicht verwenden, der es aufgerufen hat (`Runt
 #: docs/python/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `raise kmipkit.ConfigurationError(why)`. The call raises one too, whose `nothing_was_sent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
 msgstr "Ein Transport, der, bevor er etwas schreibt, feststellt, dass er nicht senden kann (eine zu große Nachricht für den Tunnel, ein Tunnel, der noch nicht steht), sagt es mit `raise kmipkit.ConfigurationError(why)`. Auch der Aufruf löst einen aus, dessen `nothing_was_sent` true ist. Der Transport wird nicht geschlossen: Der nächste Aufruf verwendet ihn. Ab 1.5.0."
+
+#: docs/python/connecting.md
+msgid "Whatever else `exchange` raises is a `ConnectionFailure` in the call, and the transport is closed. An error of the library of another kind that a connection fails with is that of the call too, from 1.6.0 on: `TimeoutFailure`, `TlsError` (the handshake failed, so that nothing was sent), `HttpError` and `InvalidResponse`. A `TimeoutError`, `socket.timeout` too, is a `TimeoutFailure`."
+msgstr "Löst `exchange` irgendetwas anderes aus, ist das im Aufruf ein `ConnectionFailure`, und der Transport wird geschlossen. Ein Fehler der Bibliothek einer anderen Art, an der eine Verbindung scheitern kann, behält ab 1.6.0 auch im Aufruf seine Art: `TimeoutFailure`, `TlsError` (der Handshake ist fehlgeschlagen, es wurde also nichts gesendet), `HttpError` und `InvalidResponse`. Ein `TimeoutError`, auch `socket.timeout`, ist ein `TimeoutFailure`."
 
 #: docs/python/connecting.md
 msgid "Attribute or method"
@@ -1666,6 +1670,22 @@ msgid "Whether the specification of that version defines the tag."
 msgstr "Ob die Spezifikation dieser Version das Tag definiert."
 
 #: docs/python/requests.md
+msgid "The tag with that name, of the specification (`\"Unique Identifier\"`) or of JSON and XML (`\"UniqueIdentifier\"`), as it is written there, or `None`: for a name read from a configuration. From 1.6.0 on."
+msgstr "Das Tag mit diesem Namen, dem der Spezifikation (`\"Unique Identifier\"`) oder dem von JSON und XML (`\"UniqueIdentifier\"`), so wie er dort geschrieben ist, oder `None`: für einen aus einer Konfiguration gelesenen Namen. Ab 1.6.0."
+
+#: docs/python/requests.md
+msgid "The same of a value: `value_from_name(Tag.HASHING_ALGORITHM, \"SHA-256\")`, or `\"SHA_256\"`. From 1.6.0 on."
+msgstr "Dasselbe für einen Wert: `value_from_name(Tag.HASHING_ALGORITHM, \"SHA-256\")` oder `\"SHA_256\"`. Ab 1.6.0."
+
+#: docs/python/requests.md
+msgid "The names of `tag_name` and `value_name` as JSON and XML have them (`\"UniqueIdentifier\"`, `\"SymmetricKey\"`), or `None`. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11. From 1.6.0 on."
+msgstr "Die Namen von `tag_name` und `value_name`, wie sie in JSON und XML stehen (`\"UniqueIdentifier\"`, `\"SymmetricKey\"`), oder `None`. Eine *PKCS#11 Function* und ein *PKCS#11 Return Code* haben die Namen von PKCS#11. Ab 1.6.0."
+
+#: docs/python/requests.md
+msgid "Every value of the enumeration the tag holds, or every bit of its mask; none if it holds neither. From 1.6.0 on."
+msgstr "Jeder Wert der Enumeration, die zum Tag gehört, oder jedes Bit seiner Maske; keiner, wenn es weder das eine noch das andere hat. Ab 1.6.0."
+
+#: docs/python/requests.md
 msgid "The name of a `Status` (`\"TIMEOUT\"`)."
 msgstr "Der Name eines `Status` (`\"TIMEOUT\"`)."
 
@@ -2078,6 +2098,14 @@ msgid "A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Ty
 msgstr "Eine Verknüpfung mit einem anderen Objekt ist in KMIP 2.0 und 2.1 ein *Link* mit einem *Link Type* und in 3.0 ein Attribut für jede Art von Verknüpfung (*Replacement Object Link* …). `Item.link_tag(link_type, version)` ist das Tag der Verknüpfung in einer Version, `Item.link(link_type, id, version)` erzeugt das Attribut, und `item.as_link()` liest eines in beiden Formen, als `(link_type, id)`:"
 
 #: docs/python/keys.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too (`Id.name(\"new-key\")`), and `item.linked_id()` tells one from the other. From 1.6.0 on."
+msgstr "In KMIP 3.0 darf ein Link statt der Kennung des Objekts dessen *Name* nennen: `Item.link` nimmt auch eine `Id` (`Id.name(\"new-key\")`), und `item.linked_id()` unterscheidet das eine vom anderen. Ab 1.6.0."
+
+#: docs/python/keys.md
+msgid "`item.object_type()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
+msgstr "`item.object_type()` sagt anhand des Tags den *Object Type* eines verwalteten Objekts, das als Item gebaut ist (ein *Symmetric Key*, ein *Certificate* …). Ab 1.6.0."
+
+#: docs/python/keys.md
 msgid "`maximum_items` and `offset_items` page through many results; `located_items` says how many there are, if the server tells."
 msgstr "`maximum_items` und `offset_items` blättern durch viele Ergebnisse; `located_items` sagt, wie viele es gibt, wenn der Server es mitteilt."
 
@@ -2298,8 +2326,8 @@ msgid "A setting cannot be used: a file that is not there, a certificate or key 
 msgstr "Eine Einstellung lässt sich nicht verwenden: eine Datei, die es nicht gibt, ein Zertifikat oder Schlüssel, der sich nicht lesen lässt, eine Chiffrenliste, die OpenSSL ablehnt, ein Host, der nicht nur ein Name oder eine Adresse ist (`kms.example.com:5696`)."
 
 #: docs/python/errors.md
-msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothing_was_sent` says (from 1.6.0 on)"
-msgstr "Nein, außer bei einem Schlüssel, der nicht signiert, einer Signatur, die sich hier nicht prüfen lässt, oder einem [Envelope](1) oder einer [Übertragung](2), die nach ihrer ersten Anfrage fehlschlagen: `nothing_was_sent` sagt es (ab 1.6.0)"
+msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothing_was_sent` is false, whenever it came (from 1.6.0 on)."
+msgstr "Nein, außer bei einem Schlüssel, der nicht signiert, einer Signatur, die sich hier nicht prüfen lässt, oder einem [Envelope](1) oder einer [Übertragung](2), die nach ihrer ersten Anfrage fehlschlagen. Bei einem Schlüssel, einem Envelope, einer Cloud oder einer Übertragung ist `nothing_was_sent` false, wann auch immer der Fehler kam (ab 1.6.0)."
 
 #: docs/python/errors.md
 msgid "The server cannot be reached (name not found, connection refused), or the connection broke."
@@ -2366,8 +2394,8 @@ msgid "The request hook (`Options.request_hook`) refused the request, or gave ba
 msgstr "Der Anfrage-Hook (`Options.request_hook`) hat die Anfrage abgelehnt oder eine zurückgegeben, die ändert, was das Programm geschrieben hat; sein Grund steht in der Meldung ([Anfragen prüfen](1))."
 
 #: docs/python/errors.md
-msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
-msgstr "Nein, außer bei einem Aufruf, der mehrere Anfragen sendet (`retire`, `rewrap`, eine Übertragung, eine Aufgabe der [Kryptoagilität](1)) und nach der ersten abgelehnt wird: `nothing_was_sent` sagt es (ab 1.6.0)"
+msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)."
+msgstr "Nein, außer bei einem Aufruf, der mehrere Anfragen sendet (`retire`, `rewrap`, eine Übertragung, eine Aufgabe der [Kryptoagilität](1)) und nach der ersten abgelehnt wird: `nothing_was_sent` sagt es (ab 1.6.0)."
 
 #: docs/python/errors.md
 msgid "*Decrypt* of the data key, perhaps, which changes nothing"
@@ -2432,6 +2460,14 @@ msgstr "Ob die Anfrage verwendet, was die KMIP-Version der Verbindung nicht hat.
 #: docs/python/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `\"1.4\"`), `waited_ms` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `None`, empty or 0. `None` if the failure has none of them."
 msgstr "Was der Fehler als Werte weiß, ein `ErrorValues`, damit ein Programm sie nicht im Text sucht: `requested_identifier` und `answered_identifier` (eine Antwort zu einem anderen Objekt; sie sind vollständig, und die Meldung enthält von jeder die ersten 128 Zeichen), `unreadable_attributes` (die Tags der nicht gelesenen Attribute), `server_versions` (die, die der Server angeboten hat, wenn es keine gemeinsame gibt, als `\"1.4\"`), `waited_ms` (auf einen Pool, dessen Verbindungen alle in Verwendung waren; in ganzen Millisekunden, was weniger als eine ist, wird weggelassen), `item_name` mit `kmip_version` oder mit `product` und `product_version` (was dieser Version von KMIP oder des Produkts eines Herstellers fehlt), `product_versions` (die, die ein Profil kennt, wenn es nach einer anderen gefragt wird), `tag`, `parent_tag`, `expected_tag`, `expected_type` und `found_type` (das Item einer Nachricht, das nicht ist, wie KMIP es definiert, die Struktur, in der es steht, und was erwartet wurde), `missing` und `unexpected` (ob dieser Struktur das Item fehlt oder sie es hat und nicht haben sollte oder öfter, als KMIP erlaubt), `ttlv_problem` (ein `TtlvProblem`), `ttlv_offset` und `ttlv_value` (was am TTLV falsch ist, bei welchem Byte, und die Zahl, um die es geht), `item_path` (wo ein JSON- oder XML-Dokument falsch ist), `problem` (was an einem Wert, einem Dokument oder einem Profil falsch ist, ohne wo), `step` (was das Verpacken eines Schlüssels für eine Cloud gerade tat) und `profile_file`, `profile_line`, `profile_column` und `profile_key` (wo ein Profil falsch ist). `setting` ist die TLS-Einstellung, die sich nicht verwenden lässt, mit [einem Wort, das in jeder Sprache dasselbe ist](1) (ab 1.5.0). Was nicht zum Fehler gehört, ist `None`, leer oder 0. `None`, wenn der Fehler nichts davon hat."
+
+#: docs/python/errors.md
+msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A tuple of `LoadProblem`."
+msgstr "Alles, was an der abgelehnten Datei eines Herstellers falsch ist ([Ihr eigener Hersteller](1)), eines nach dem anderen: seine Zeile, seine Spalte, sein Schlüssel und was es ist; bei einem Profil nur das Erste. Ab 1.6.0. Ein Tupel von `LoadProblem`."
+
+#: docs/python/errors.md
+msgid "A `Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `None` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr "Ein `Sent`: wie die vom Server abgelehnte Anfrage geschrieben war: ihre Operation, die Kodierung, die verwendeten Einstellungen (die des Aufrufs, dann die der Verbindung, dann die ihres Profils) und das Profil. Daran lässt sich sehen, ob eine Einstellung der Grund sein kann. `None`, wenn die Anfrage nicht vom Server abgelehnt oder nicht von der Bibliothek geschrieben wurde. Ab 1.6.0."
 
 #: docs/python/errors.md
 msgid "For an `InvalidResponse` whose answer arrived whole but could not be read, its start as an [`UnreadAnswer`](1), if the client was told to keep it (`keep_unread_answer`); `None` otherwise. It can hold secrets."
@@ -2998,6 +3034,10 @@ msgid "`None`: nothing is checked"
 msgstr "`None`: Es wird nichts geprüft"
 
 #: docs/python/settings.md
+msgid "A list of more such files, each read again for each connection: the lists of all of them count. From 1.6.0 on."
+msgstr "Eine Liste weiterer solcher Dateien, jede für jede Verbindung neu gelesen: Die Listen aus allen zählen. Ab 1.6.0."
+
+#: docs/python/settings.md
 msgid "How to use them: [connecting](1)."
 msgstr "Wie sie zu verwenden sind: [verbinden](1)."
 
@@ -3482,6 +3522,10 @@ msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` wit
 msgstr "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW` oder `TimeStamp.AT` mit `time_stamp_at`."
 
 #: docs/python/settings.md
+msgid "`fields.or_(others)` gives these fields, and those of `others` for what these do not say. From 1.6.0 on."
+msgstr "`fields.or_(others)` liefert diese Felder und für das, was sie nicht sagen, die von `others`. Ab 1.6.0."
+
+#: docs/python/settings.md
 msgid "The same choices as flags, as the C library's `kmip_naming` has them: for a listener (`ListenerOptions.naming`, [answering the server](1)) and for `Item.encode` and `Item.decode` ([vendors](2)). A frozen dataclass; every flag is `False` by default, the standard's form."
 msgstr "Dieselben Auswahlen als Flags, wie `kmip_naming` der C-Bibliothek sie hat: für einen Listener (`ListenerOptions.naming`, [dem Server antworten](1)) und für `Item.encode` und `Item.decode` ([Hersteller](2)). Eine unveränderliche Dataclass; jedes Flag ist standardmäßig `False`, die Form des Standards."
 
@@ -3520,6 +3564,10 @@ msgstr "Nur JSON: Werte vom Typ Date-Time werden hexadezimal geschrieben."
 #: docs/python/settings.md
 msgid "Only the forms the KMIP Profiles define are read."
 msgstr "Nur die Formen, die die KMIP-Profile definieren, werden gelesen."
+
+#: docs/python/settings.md
+msgid "`client.settings().naming([\"Cosmian KMS\"])` gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr "`client.settings().naming([\"Cosmian KMS\"])` liefert ein solches Objekt, das nach den Einstellungen eines Clients schreibt und liest, wie dieser es tut, mit den Produkten, deren Namen verstanden werden. Ab 1.6.0."
 
 #: docs/python/settings.md
 msgid "The package reads one: `KMIPKIT_LIBRARY`, the path of the native library ([install](1)). The native library reads two, once, when it is first used: `KMIPKIT_LOG`, the level of its logs, and `KMIPKIT_LOG_FILE`, the file they go to instead of the standard error ([the library's logs](2)). The command `kmipkit-probe` reads its options from `KMIPKIT_PROBE_...` too ([the probe](3)). The examples read their own (`KMIP_HOST`, `KMIP_PORT`, `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY`, ...; [examples](4)), and the tests read `KMIPKIT_TEST_SERVER` ([internals](5)). OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) when no authority is given."
@@ -3842,8 +3890,8 @@ msgid "Gives the connection back."
 msgstr "Gibt die Verbindung zurück."
 
 #: docs/python/concurrency.md
-msgid "How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
-msgstr "Wie viele Verbindungen er haben darf; wie viele offen und nicht ausgeliehen sind; wie viele ausgeliehen sind (ab 1.2.0). An einem geschlossenen Pool ein `ClosedError`."
+msgid "How many connections it may have; how many nobody is using; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
+msgstr "Wie viele Verbindungen er haben darf; wie viele niemand verwendet; wie viele ausgeliehen sind (ab 1.2.0). An einem geschlossenen Pool ein `ClosedError`."
 
 #: docs/python/concurrency.md
 msgid "`pool.close()`, or the end of its `with`"
@@ -3852,6 +3900,10 @@ msgstr "`pool.close()` oder das Ende seines `with`"
 #: docs/python/concurrency.md
 msgid "Closes the clients it lent, each after the call it is in, waits for a `get` in progress, and closes the connections."
 msgstr "Schließt die Clients, die er ausgeliehen hat, jeden nach dem Aufruf, in dem er ist, wartet auf ein laufendes `get` und schließt die Verbindungen."
+
+#: docs/python/concurrency.md
+msgid "The same without waiting, from 1.6.0 on: the calls in progress end as they would, and what the pool has is freed then, on another thread. Every other call of the pool and of its clients raises `ClosedError`."
+msgstr "Dasselbe, ohne zu warten, ab 1.6.0: Die laufenden Aufrufe enden, wie sie es sonst täten, und was der Pool hat, wird danach freigegeben, in einem anderen Thread. Jeder andere Aufruf des Pools und seiner Clients löst `ClosedError` aus."
 
 #: docs/python/concurrency.md
 msgid "A client whose connection failed is not thrown away: it reconnects when next used."
@@ -3882,8 +3934,8 @@ msgid "How it works: the pool has a thread of its own, started by the native lib
 msgstr "Wie es funktioniert: Der Pool hat einen eigenen Thread, von der nativen Bibliothek gestartet, in dem jede laufende Anfrage vorankommt (hundert Anfragen sind ein Thread, nicht hundert). Eine Koroutine übergibt ihre Anfrage diesem Thread und kehrt sofort zur Ereignisschleife zurück; kommt die Antwort an, wird sie im Thread des Pools gelesen, nach Python umgewandelt und der Ereignisschleife übergeben, die auf sie wartet (`loop.call_soon_threadsafe`). Nichts von der Ereignisschleife ist währenddessen blockiert."
 
 #: docs/python/concurrency.md
-msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking."
-msgstr "Erzeugt den Pool und öffnet seine erste Verbindung (mit dem Vereinbaren der Version) in einem anderen Thread. `AsyncPool(options, size)` tut dasselbe, blockierend."
+msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking. If the task that awaits `connect` is cancelled, the opening ends, from 1.6.0 on."
+msgstr "Erzeugt den Pool und öffnet seine erste Verbindung (mit dem Vereinbaren der Version) in einem anderen Thread. `AsyncPool(options, size)` tut dasselbe, blockierend. Wird der Task abgebrochen, der auf `connect` wartet, endet ab 1.6.0 das Öffnen."
 
 #: docs/python/concurrency.md
 msgid "The same [over a transport of yours](1)."
@@ -3922,8 +3974,8 @@ msgid "As for a client, in the version the pool speaks. They need no connection:
 msgstr "Wie bei einem Client, in der Version, die der Pool spricht. Sie brauchen keine Verbindung: Sie öffnen keine und warten auf keine, senden nichts und kehren sofort zurück."
 
 #: docs/python/concurrency.md
-msgid "The version agreed; the most connections; those open and unused; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
-msgstr "Die vereinbarte Version; die meisten Verbindungen; die offenen und unbenutzten; die an eine Anfrage ausgeliehenen (ab 1.2.0); die angenommenen und noch nicht abgeschlossenen Anfragen."
+msgid "The version agreed; the most connections; those nobody is using; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
+msgstr "Die vereinbarte Version; die meisten Verbindungen; die, die niemand verwendet; die an eine Anfrage ausgeliehenen (ab 1.2.0); die angenommenen und noch nicht abgeschlossenen Anfragen."
 
 #: docs/python/concurrency.md
 msgid "`await pool.aclose()`, or the end of `async with`"
@@ -3932,6 +3984,10 @@ msgstr "`await pool.aclose()` oder das Ende von `async with`"
 #: docs/python/concurrency.md
 msgid "Closes the clients taken with `acquire`, waits for every request in flight (on another thread), closes the connections and stops the pool's thread. `close()` is the same, blocking."
 msgstr "Schließt die mit `acquire` genommenen Clients, wartet auf jede laufende Anfrage (in einem anderen Thread), schließt die Verbindungen und beendet den Thread des Pools. `close()` ist dasselbe, blockierend."
+
+#: docs/python/concurrency.md
+msgid "Closes it without waiting, in a coroutine or not, from 1.6.0 on. The requests under way end as they would; those that wait for a connection raise `ConfigurationError` and are not sent; those made later raise `ClosedError`."
+msgstr "Schließt ihn, ohne zu warten, in einer Koroutine oder nicht, ab 1.6.0. Die laufenden Anfragen enden, wie sie es sonst täten; die, die auf eine Verbindung warten, lösen `ConfigurationError` aus und werden nicht gesendet; die später gestellten lösen `ClosedError` aus."
 
 #: docs/python/concurrency.md
 msgid "A pool can be used from several threads and several event loops at once."
@@ -4006,8 +4062,8 @@ msgid "A `ConfigurationError` that `exchange` raises says that nothing was sent:
 msgstr "Ein `ConfigurationError`, den `exchange` auslöst, sagt, dass nichts gesendet wurde: Auch die Anfrage löst einen aus, sein `nothing_was_sent` ist true, und der Transport bleibt für die nächste."
 
 #: docs/python/concurrency.md
-msgid "An exchange that is not answered in 120 seconds, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
-msgstr "Ein Austausch, der nicht in 120 Sekunden oder im `exchange_timeout_ms` seines `Call` beantwortet wird, löst `TimeoutFailure` aus, und die Koroutine wird abgebrochen. Ein Transport, der die Grenze eines Aufrufs weitergibt, definiert `limit_next_exchange(timeout_ms)`, das vor `exchange` in einem Thread des Pools aufgerufen wird."
+msgid "An exchange that is not answered in the time that `exchange_timeout_ms` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit) says, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
+msgstr "Ein Austausch, der nicht in der von `exchange_timeout_ms` des Transports angegebenen Zeit (ab 1.6.0; ohne diese Angabe oder bei 0 120 Sekunden; negativ kein Limit) oder im `exchange_timeout_ms` seines `Call` beantwortet wird, löst `TimeoutFailure` aus, und die Koroutine wird abgebrochen. Ein Transport, der die Grenze eines Aufrufs weitergibt, definiert `limit_next_exchange(timeout_ms)`, das vor `exchange` in einem Thread des Pools aufgerufen wird."
 
 #: docs/python/concurrency.md
 msgid "`close()` is called once: when an exchange fails or runs out of time, before its request is answered on that loop, or when the pool is closed (on the loop, or on the thread that closes the pool if the loop is not running)."
@@ -4322,6 +4378,10 @@ msgid "empty: every certificate of the authorities"
 msgstr "leer: jedes Zertifikat der Zertifizierungsstellen"
 
 #: docs/python/server-requests.md
+msgid "`crl_file`, `crl_files` (a list), `crl_pem`"
+msgstr "`crl_file`, `crl_files` (eine Liste), `crl_pem`"
+
+#: docs/python/server-requests.md
 msgid "`0`: 64 and 16"
 msgstr "`0`: 64 und 16"
 
@@ -4446,6 +4506,10 @@ msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `
 msgstr "`incoming` schlägt fehl wie `accept`, bis auf den Handshake. `close` eines `Incoming`, dessen Handshake nicht gemacht wurde, schließt seine Verbindung."
 
 #: docs/python/server-requests.md
+msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=socket.dup(incoming.fileno()))` has the methods. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
+msgstr "`incoming.fileno()`, ab 1.6.0, ist die Nummer seines Sockets, für eine Option, für die der Listener keine Einstellung hat: `socket.socket(fileno=socket.dup(incoming.fileno()))` hat die Methoden. Der Socket bleibt Eigentum der Bibliothek: Schließen Sie ihn nicht, lesen Sie nicht daraus, schreiben Sie nicht hinein, und verwenden Sie ihn nach dem Handshake nicht mehr."
+
+#: docs/python/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshake_timeout_ms`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
 msgstr "Das erste dieser Lesen startet die Zeit des Handshakes (`handshake_timeout_ms`), die für sie alle und den Handshake zusammen gilt. Darüber hinaus schlägt das Lesen mit einem `TimeoutFailure` fehl; schließt die andere Seite die Verbindung vorher, mit einem `ConnectionFailure`. Nach beidem ist die Verbindung unbrauchbar: Schließen Sie sie."
 
@@ -4474,8 +4538,8 @@ msgid "`respond(handler, message)` answers one request message (TTLV bytes) of a
 msgstr "`respond(handler, message)` beantwortet eine Anfragenachricht (TTLV-Bytes) eines Servers und gibt die Antwortnachricht und die Rolle zurück, die der Client danach hat (`EndpointRole`): für ein Programm, das die Nachrichten auf eigene Weise empfängt. Hier beantwortet es die Nachrichten eines Clients im selben Prozess, wie ein [Transport](1) sie übertragen würde:"
 
 #: docs/python/server-requests.md
-msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`respond` nimmt auch `time_stamp`, den *Time Stamp* der Antwort in Sekunden seit 1970 (`None`: jetzt), und `max_message_size` und `max_depth`, die Grenzen, mit denen die Anfrage gelesen wird (0: 16 MiB und 64 Ebenen). Eine Anfrage darüber wird mit *Invalid Message* beantwortet. Die Anfrage darf 262 144 Items haben oder, wenn das mehr ist, eines pro 64 Bytes von `max_message_size`; das ändert dieser Aufruf nicht. Ab 1.6.0 hat die Antwort höchstens so viele Bytes, wie die *Maximum Response Size* der Anfrage sagt, und höchstens `max_message_size` oder, wenn das mehr ist, 64 KiB: Was nicht hineinpasst, wird mit *Response Too Large* abgelehnt."
+msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more. `max_message_items`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgstr "`respond` nimmt auch `time_stamp`, den *Time Stamp* der Antwort in Sekunden seit 1970 (`None`: jetzt), und `max_message_size` und `max_depth`, die Grenzen, mit denen die Anfrage gelesen wird (0: 16 MiB und 64 Ebenen). Eine Anfrage darüber wird mit *Invalid Message* beantwortet. Die Anfrage darf 262 144 Items haben oder, wenn das mehr ist, eines pro 64 Bytes von `max_message_size`. `max_message_items`, ab 1.6.0, setzt diese Zahl. Ab 1.6.0 hat die Antwort höchstens so viele Bytes, wie die *Maximum Response Size* der Anfrage sagt, und höchstens `max_message_size` oder, wenn das mehr ist, 64 KiB: Was nicht hineinpasst, wird mit *Response Too Large* abgelehnt."
 
 #: docs/python/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns `None` when the server closed the connection. The times and the limits are those of the listener."
@@ -4530,8 +4594,8 @@ msgid "**What is an exception.** Only options that cannot be: `InvalidArgument` 
 msgstr "**Was eine Exception ist.** Nur unmögliche Optionen: `InvalidArgument`, bevor etwas gesendet wird, `TypeError` oder `ValueError` bei einem Wert eines anderen Typs. Eine Einstellung, die der Server ablehnt, ein Server, der nicht antwortet, und ein angehaltener Lauf sind Ergebnisse: `result.exit` sagt, wie er endete, und `result.problems`, warum."
 
 #: docs/python/probe.md
-msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr "`Options` mit `host`, den Feldern für TLS, dem Warten (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` und `credentials`, `https_path` und in `versions` den zu messenden Versionen. Alles andere entscheidet die Sonde selbst: Jedes andere gesetzte Feld wird abgelehnt, mit seinem Namen."
+msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, `connection` (`Connection.PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
+msgstr "`Options` mit `host`, den Feldern für TLS, dem Warten (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` und `credentials`, `https_path`, `connection` (`Connection.PER_REQUEST`, ab 1.6.0, für einen Server, der die Verbindung nach seiner Antwort schließt) und in `versions` den zu messenden Versionen. Alles andere entscheidet die Sonde selbst: Jedes andere gesetzte Feld wird abgelehnt, mit seinem Namen."
 
 #: docs/python/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4730,6 +4794,10 @@ msgid "A product the library does not have is described in a file, a `vendor.yam
 msgstr "Ein Produkt, das die Bibliothek nicht hat, wird in einer Datei beschrieben, einer `vendor.yaml` in [dem Format der eigenen Tabellen der Bibliothek](1), die `load_vendor` für den Rest des Programms liest (`load_vendor_text` ihren Text). Von da an nimmt die Bibliothek den Namen des Produkts überall, wo sie einen nimmt:"
 
 #: docs/python/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `problems` of the error. And `validate_vendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr "Jeder der Fehler ist auch ein Wert, mit seiner Zeile, seiner Spalte, seinem Schlüssel und dem, was falsch ist: `problems` des Fehlers. Und `validate_vendor(text)` prüft den Text einer Datei, ohne sie zu laden, wie es `kmipkit vendor check` tut: Dort wird eine Datei ohne `format` abgelehnt. Beides ab 1.6.0."
+
+#: docs/python/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `vendor_value(acme, vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
 msgstr "Eine eigene Enumeration des Produkts hat den Namen ihres Tags, und ihre Werte werden mit diesem Tag abgefragt, wie die von KMIP mit dem Tag von KMIP: `vendor_value(acme, vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. Ab 1.6.0."
 
@@ -4802,8 +4870,8 @@ msgid "A call ended, after its `FAILED` if it failed: what metrics are made of (
 msgstr "Ein Aufruf hat geendet, nach seinem `FAILED`, wenn er fehlgeschlagen ist: woraus Metriken gemacht werden ([Metriken und Traces](1)). Ab 1.2.0."
 
 #: docs/python/diagnostics.md
-msgid "`operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number)"
-msgstr "`operation`, `duration_us`, `error_kind`, `result_reason` (ein Text, `Item Not Found`; der eines `KmipError` ist eine Zahl)"
+msgid "`operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number); `nothing_was_sent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent"
+msgstr "`operation`, `duration_us`, `error_kind`, `result_reason` (ein Text, `Item Not Found`; der eines `KmipError` ist eine Zahl); `nothing_was_sent` (ab 1.6.0), bei einem abgebrochenen Aufruf, ob sicher ist, dass nichts davon gesendet wurde"
 
 #: docs/python/diagnostics.md
 msgid "`event.text` is the event in one line, then the message if there is one: what the examples above write."
@@ -5594,12 +5662,12 @@ msgid "What can be relied on today, and what can change. The project's releases 
 msgstr "Worauf man sich heute verlassen kann und was sich ändern kann. Die Releases des Projekts und die Zusagen, die für jede Sprache gelten, stehen in [Releases](1) und [governance](2); die C-Schnittstelle, auf der das Paket aufbaut, hat ihre eigene Seite, [C-Stabilität](3), und alles, was dort gesagt ist, gilt hier."
 
 #: docs/python/stability.md
-msgid "`1.5.1`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.5.1` today) and its ABI (`kmipkit.abi_version()`, `2`)."
-msgstr "`1.5.1`: `kmipkit.__version__` und `version` in `pyproject.toml` (`cargo xtask check` schlägt fehl, wenn sie sich unterscheiden). Die eigene des Pakets: Die native Bibliothek hat ihre eigene Version (`kmipkit.library_version()`, heute `1.5.1`) und ihre ABI (`kmipkit.abi_version()`, `2`)."
+msgid "`1.6.0`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.6.0` today) and its ABI (`kmipkit.abi_version()`, `2`)."
+msgstr "`1.6.0`: `kmipkit.__version__` und `version` in `pyproject.toml` (`cargo xtask check` schlägt fehl, wenn sie sich unterscheiden). Die eigene des Pakets: Die native Bibliothek hat ihre eigene Version (`kmipkit.library_version()`, heute `1.6.0`) und ihre ABI (`kmipkit.abi_version()`, `2`)."
 
 #: docs/python/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `python-v1.5.1`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
-msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 und 1.5.1, mit dem Tag `python-v1.5.1`. Der Release-Workflow baut jedes: das sdist und ein Wheel je Plattform mit der Bibliothek darin ([Releases](1)), und veröffentlicht sie auf PyPI, von wo `pip install kmipkit` sie nimmt ([Installieren](2))."
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `python-v1.6.0`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 und 1.6.0, mit dem Tag `python-v1.6.0`. Der Release-Workflow baut jedes: das sdist und ein Wheel je Plattform mit der Bibliothek darin ([Releases](1)), und veröffentlicht sie auf PyPI, von wo `pip install kmipkit` sie nimmt ([Installieren](2))."
 
 #: docs/python/stability.md
 msgid "Classifier"
@@ -5610,8 +5678,8 @@ msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is n
 msgstr "[`bindings/python/CHANGELOG.md`](1): ein Abschnitt je Release, und was noch nicht veröffentlicht ist, steht unter *Unreleased* und in [`docs/changes`](2)."
 
 #: docs/python/stability.md
-msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
-msgstr "Semantic Versioning nach Kompatibilität. Ab 1.0.0 macht nur eine MAJOR-Version ein Programm inkompatibel: Eine MINOR fügt hinzu, eine PATCH behebt, und was veraltet ist, wird eine MINOR vor dem Entfernen gesagt ([was eine Versionsnummer sagt](1)). Eine Ausnahme: Eine MINOR darf die Bibliothek dort strikter machen, wo das ein Programm sicherer macht ([wo](2)). 1.5.0 ist die eine Version, die weiter ging ([warum](3), [was zu ändern ist](4)). Zwischen zwei Releases können sich die Namen, die Signaturen und das Verhalten von `main` von einem Commit zum nächsten ändern."
+msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)), and 1.6.0 changed how two items [are compared](5). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
+msgstr "Semantic Versioning nach Kompatibilität. Ab 1.0.0 macht nur eine MAJOR-Version ein Programm inkompatibel: Eine MINOR fügt hinzu, eine PATCH behebt, und was veraltet ist, wird eine MINOR vor dem Entfernen gesagt ([was eine Versionsnummer sagt](1)). Eine Ausnahme: Eine MINOR darf die Bibliothek dort strikter machen, wo das ein Programm sicherer macht ([wo](2)). 1.5.0 ist die eine Version, die weiter ging ([warum](3), [was zu ändern ist](4)), und 1.6.0 hat geändert, wie zwei Items [verglichen werden](5). Zwischen zwei Releases können sich die Namen, die Signaturen und das Verhalten von `main` von einem Commit zum nächsten ändern."
 
 #: docs/python/stability.md
 msgid "Maintainers"
@@ -5626,8 +5694,8 @@ msgid "The package describes every function and structure of the native library 
 msgstr "Das Paket beschreibt `ctypes` jede Funktion und Struktur der nativen Bibliothek aus einer Tabelle, die aus den C-Headern generiert wird ([Interna](1)), für eine Binärschnittstelle der Bibliothek, ihre ABI (`kmipkit._ffi.KMIP_ABI_VERSION`, `2`). Wenn es eine Bibliothek lädt, prüft es, dass deren ABI (`kmip_abi_version()`) die des Pakets ist und dass jede Funktion da ist, die es braucht, und lehnt eine Bibliothek mit einer anderen ABI oder eine, der eine Funktion fehlt, ab (`load_library(check_abi=False)` nimmt eine Bibliothek mit einer anderen ABI trotzdem) ([Fehlerbehebung](2))."
 
 #: docs/python/stability.md
-msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.5.1, the tag `c-v1.5.1`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
-msgstr "Ein Paket und eine Bibliothek funktionieren zusammen, wenn sie dieselbe ABI haben und die Bibliothek das Release ist, gegen das das Paket generiert wurde, oder ein neueres ([Releases](1)). Ein Wheel eines Releases enthält eine solche Bibliothek. Beim sdist oder aus einem Klon **installieren Sie das Paket und bauen die Bibliothek aus demselben Checkout** (beim sdist von 1.5.1 aus dem Tag `c-v1.5.1`), und bauen Sie beide gemeinsam neu. Eine Bibliothek, die die ABI des Pakets angibt und eine Struktur anders anordnet (getrennt aus geändertem Quelltext gebaut oder mit ausgeschalteter Prüfung geladen), lässt sich laden und liest oder schreibt den Speicher dann falsch; nichts kann das prüfen."
+msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.6.0, the tag `c-v1.6.0`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
+msgstr "Ein Paket und eine Bibliothek funktionieren zusammen, wenn sie dieselbe ABI haben und die Bibliothek das Release ist, gegen das das Paket generiert wurde, oder ein neueres ([Releases](1)). Ein Wheel eines Releases enthält eine solche Bibliothek. Beim sdist oder aus einem Klon **installieren Sie das Paket und bauen die Bibliothek aus demselben Checkout** (beim sdist von 1.6.0 aus dem Tag `c-v1.6.0`), und bauen Sie beide gemeinsam neu. Eine Bibliothek, die die ABI des Pakets angibt und eine Struktur anders anordnet (getrennt aus geändertem Quelltext gebaut oder mit ausgeschalteter Prüfung geladen), lässt sich laden und liest oder schreibt den Speicher dann falsch; nichts kann das prüfen."
 
 #: docs/python/stability.md
 msgid "The numbers of `Status` and the exception class of each"

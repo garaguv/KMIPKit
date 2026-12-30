@@ -40,6 +40,8 @@ ABI = _ffi.KMIP_ABI_VERSION
 
 _lock = threading.Lock()
 _library: ctypes.CDLL | None = None
+#: What other libraries are given what is loaded into this one with, until it is.
+_loaded_too: list[Any] = []
 #: The features of the library that the loaded one was built without.
 _missing: frozenset[str] = frozenset()
 
@@ -193,6 +195,9 @@ def load_library(path: str | os.PathLike[str] | None = None, *, check_abi: bool 
                 raise OSError(f"{library._name}: {problem}")
             _missing = _declare(library)
             _library = library
+            # The program loaded nothing yet: this calls none of them.
+            for function in _loaded_too:
+                library.kmip_loaded_also(function)
             return
         raise OSError(
             "the KMIPKit C library (kmipkit_c) cannot be loaded; build it with "
@@ -211,6 +216,17 @@ def lib() -> Any:
 def loaded() -> Any:
     """The library if it is loaded, without loading it: None if not."""
     return _library
+
+
+def loaded_too(function: Any) -> None:
+    """Gives another library of KMIPKit, by its `kmip_loaded_function`, the server
+    profiles and the vendors that the program has loaded into this one, and from
+    now on each that it loads."""
+    with _lock:
+        if _library is None:
+            _loaded_too.append(function)
+            return
+    _library.kmip_loaded_also(function)
 
 
 def has_async() -> bool:

@@ -9,6 +9,17 @@ object's `close()` waits for the calls in progress on it.
 
 from ._ffi import load_library
 from .central import (
+    CLIENTS_FILE,
+    DEFAULT_EVERY,
+    DEFAULT_HANDSHAKE_TIMEOUT,
+    DEFAULT_HANDSHAKES,
+    DEFAULT_HANDSHAKES_PER_ADDRESS,
+    DEFAULT_MAX_CONNECTIONS,
+    DEFAULT_MAX_CONNECTIONS_PER_CLIENT,
+    DEFAULT_MAX_MESSAGE_SIZE,
+    DEFAULT_PING,
+    STATE_FOLDER,
+    STATUS_FILE,
     CentralServer,
     CentralStatus,
     ClientReport,
@@ -80,8 +91,10 @@ from .renewal import (
     Renewed,
     certificates,
     certificates_async,
+    certificates_steps,
     renew_certificate,
     renew_certificate_async,
+    renew_certificate_steps,
 )
 from .rotation import (
     Created,
@@ -96,8 +109,12 @@ from .rotation import (
     RulesToday,
     inventory,
     inventory_async,
+    inventory_steps,
 )
+from .steps import Step, Steps
 from .store import (
+    DEFAULT_RECONNECT,
+    SHORTEST_INTERVAL,
     Change,
     ChangeKind,
     Connection,
@@ -110,7 +127,17 @@ from .store import (
 )
 
 __all__ = [
+    "CLIENTS_FILE",
     "CONFIGURATION",
+    "DEFAULT_EVERY",
+    "DEFAULT_HANDSHAKES",
+    "DEFAULT_HANDSHAKES_PER_ADDRESS",
+    "DEFAULT_HANDSHAKE_TIMEOUT",
+    "DEFAULT_MAX_CONNECTIONS",
+    "DEFAULT_MAX_CONNECTIONS_PER_CLIENT",
+    "DEFAULT_MAX_MESSAGE_SIZE",
+    "DEFAULT_PING",
+    "DEFAULT_RECONNECT",
     "EXPIRED",
     "FAILED",
     "INTERNAL",
@@ -128,7 +155,10 @@ __all__ = [
     "REFUSED",
     "RENEWING_SUFFIX",
     "SEVERAL",
+    "SHORTEST_INTERVAL",
     "SIGNATURE",
+    "STATE_FOLDER",
+    "STATUS_FILE",
     "TAG_ATTRIBUTE",
     "TAG_NAMESPACE",
     "TAG_VENDOR",
@@ -185,6 +215,8 @@ __all__ = [
     "SigningKey",
     "Source",
     "StandingState",
+    "Step",
+    "Steps",
     "Store",
     "Stored",
     "TrustedKey",
@@ -192,17 +224,20 @@ __all__ = [
     "Unfinished",
     "certificates",
     "certificates_async",
+    "certificates_steps",
     "check_with_server",
     "deprecate",
     "inventory",
     "inventory_async",
+    "inventory_steps",
     "load_library",
     "load_profile",
     "load_profile_text",
     "renew_certificate",
     "renew_certificate_async",
+    "renew_certificate_steps",
     "restore",
     "validate",
 ]
 
-__version__ = "1.5.1"
+__version__ = "1.6.0"

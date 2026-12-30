@@ -58,8 +58,8 @@ msgid "A KMIP server or proxy. A package for the browser. A cryptography library
 msgstr "Ein KMIP-Server oder -Proxy. Ein Paket für den Browser. Eine Kryptografiebibliothek: Der Server rechnet, außer beim [Envelope](1), der im Programm verschlüsselt."
 
 #: docs/node.md
-msgid "Version 1.5.1 (the first release was 1.3.0): on npm as [`kmipkit`](1) ([install](2)), tagged `node-v1.5.1`, with a [changelog](3). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](4))."
-msgstr "Version 1.5.1 (das erste Release war 1.3.0): auf npm als [`kmipkit`](1) ([Installieren](2)), mit dem Tag `node-v1.5.1`, mit einem [Changelog](3). Soweit wir wissen, hat es noch niemand in der Produktion verwendet. Die Rust-Bibliothek darunter ist seit 1.0.0 stabil ([Stabilität](4))."
+msgid "Version 1.6.0 (the first release was 1.3.0): on npm as [`kmipkit`](1) ([install](2)), tagged `node-v1.6.0`, with a [changelog](3). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](4))."
+msgstr "Version 1.6.0 (das erste Release war 1.3.0): auf npm als [`kmipkit`](1) ([Installieren](2)), mit dem Tag `node-v1.6.0`, mit einem [Changelog](3). Soweit wir wissen, hat es noch niemand in der Produktion verwendet. Die Rust-Bibliothek darunter ist seit 1.0.0 stabil ([Stabilität](4))."
 
 #: docs/node.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7)."
@@ -386,8 +386,8 @@ msgid "**One package for every system.** It is about 35 MB to download and has t
 msgstr "**Ein Paket für jedes System.** Der Download ist etwa 35 MB groß und enthält die Bibliotheken der fünf Plattformen, eine Lock-Datei, ein Cache oder ein `node_modules` von einem System taugt also auch für ein anderes ([warum](1)). Ein Image für eine Plattform darf die anderen Ordner von `node_modules/kmipkit/prebuilt/` löschen."
 
 #: docs/node/install.md
-msgid "**The file of a release** can be installed as well, without a connection to npm or to check where it was made: `npm install ./kmipkit-1.5.1.tgz`, downloaded from the GitHub release [`v1.5.1`](1) ([how to check it](2)). It is the same file. That of `kmipkit-agility` is there too."
-msgstr "**Auch die Datei eines Releases** lässt sich installieren, ohne Verbindung zu npm oder um zu prüfen, wo sie gemacht wurde: `npm install ./kmipkit-1.5.1.tgz`, vom GitHub-Release [`v1.5.1`](1) heruntergeladen ([wie sie zu prüfen ist](2)). Es ist dieselbe Datei. Die von `kmipkit-agility` ist auch dort."
+msgid "**The file of a release** can be installed as well, without a connection to npm or to check where it was made: `npm install ./kmipkit-1.6.0.tgz`, downloaded from the GitHub release [`v1.6.0`](1) ([how to check it](2)). It is the same file. That of `kmipkit-agility` is there too."
+msgstr "**Auch die Datei eines Releases** lässt sich installieren, ohne Verbindung zu npm oder um zu prüfen, wo sie gemacht wurde: `npm install ./kmipkit-1.6.0.tgz`, vom GitHub-Release [`v1.6.0`](1) heruntergeladen ([wie sie zu prüfen ist](2)). Es ist dieselbe Datei. Die von `kmipkit-agility` ist auch dort."
 
 #: docs/node/install.md
 msgid "ES modules and CommonJS"
@@ -842,8 +842,8 @@ msgid "The file needs the list of **every** authority of the chain, the root's i
 msgstr "Die Datei braucht die Liste **jeder** Zertifizierungsstelle der Kette, auch die der Wurzel. Mit einem Zertifikat, das widerrufen wurde, kommt keine Verbindung zustande (`TlsError`), und ebenso wenig mit einem, dessen Zertifizierungsstelle dort keine Liste hat oder nur eine, die veraltet oder von jemand anderem signiert ist. Alle TLS-Dateien werden dann für jede geöffnete Verbindung gelesen, eine neue Liste braucht also keinen Neustart; eine bereits offene Verbindung wird nicht noch einmal geprüft. Die Bibliothek lädt nie eine Liste herunter, und mit `insecureSkipVerification` wird nichts geprüft: [wie die Datei aktuell bleibt](1). Ab 1.5.0."
 
 #: docs/node/connecting.md
-msgid "`checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr "`checkTls` liest die Dateien und gibt alles an OpenSSL, wie es das Verbinden tut, und behält nichts. Es wird nichts gesendet und kein Name aufgelöst, ein Programm kann also bei seinem Start sagen, was an seiner Konfiguration falsch ist:"
+msgid "`checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration. The host may be left out, from 1.6.0 on:"
+msgstr "`checkTls` liest die Dateien und gibt alles an OpenSSL, wie es das Verbinden tut, und behält nichts. Es wird nichts gesendet und kein Name aufgelöst, ein Programm kann also bei seinem Start sagen, was an seiner Konfiguration falsch ist. Der Host darf ab 1.6.0 weggelassen werden:"
 
 #: docs/node/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may take KMIP in HTTPS requests too, perhaps on another port, and in JSON or XML:"
@@ -1060,6 +1060,10 @@ msgstr "Nichts wird zweimal gesendet, und nichts wird wieder geöffnet. Sobald e
 #: docs/node/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `throw new ConfigurationError(why)`. The call fails with one too, whose `nothingWasSent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
 msgstr "Ein Transport, der, bevor er etwas schreibt, feststellt, dass er nicht senden kann (eine zu große Nachricht für den Tunnel, ein Tunnel, der noch nicht steht), sagt es mit `throw new ConfigurationError(why)`. Auch der Aufruf schlägt mit einem fehl, dessen `nothingWasSent` true ist. Der Transport wird nicht geschlossen: Der nächste Aufruf verwendet ihn. Ab 1.5.0."
+
+#: docs/node/connecting.md
+msgid "Whatever else `exchange` throws is a `ConnectionFailure` in the call, and the transport is closed. An error of the library of another kind that a connection fails with is that of the call too, from 1.6.0 on: `TimeoutFailure`, `TlsError` (the handshake failed, so that nothing was sent), `HttpError` and `InvalidResponse`. An error with the code `ETIMEDOUT`, and that of `AbortSignal.timeout`, is a `TimeoutFailure`."
+msgstr "Wirft `exchange` irgendetwas anderes, ist das im Aufruf ein `ConnectionFailure`, und der Transport wird geschlossen. Ein Fehler der Bibliothek einer anderen Art, an der eine Verbindung scheitern kann, behält ab 1.6.0 auch im Aufruf seine Art: `TimeoutFailure`, `TlsError` (der Handshake ist fehlgeschlagen, es wurde also nichts gesendet), `HttpError` und `InvalidResponse`. Ein Fehler mit dem Code `ETIMEDOUT` und der von `AbortSignal.timeout` ist ein `TimeoutFailure`."
 
 #: docs/node/connecting.md
 msgid "`exchange` cannot use the client that called it: a `StateError`."
@@ -1446,6 +1450,30 @@ msgid "Whether that version has the tag"
 msgstr "Ob diese Version das Tag hat"
 
 #: docs/node/requests.md
+msgid "The same of a value of the enumeration, or of one bit of the mask. From 1.6.0 on"
+msgstr "Dasselbe für einen Wert der Enumeration oder für ein Bit der Maske. Ab 1.6.0"
+
+#: docs/node/requests.md
+msgid "The tag with that name, of the specification (`'Unique Identifier'`) or of JSON and XML (`'UniqueIdentifier'`), as it is written there, or `null`: for a name read from a configuration. From 1.6.0 on"
+msgstr "Das Tag mit diesem Namen, dem der Spezifikation (`'Unique Identifier'`) oder dem von JSON und XML (`'UniqueIdentifier'`), so wie er dort geschrieben ist, oder `null`: für einen aus einer Konfiguration gelesenen Namen. Ab 1.6.0"
+
+#: docs/node/requests.md
+msgid "The same of a value: `valueFromName(Tag.HASHING_ALGORITHM, 'SHA-256')`, or `'SHA_256'`. From 1.6.0 on"
+msgstr "Dasselbe für einen Wert: `valueFromName(Tag.HASHING_ALGORITHM, 'SHA-256')` oder `'SHA_256'`. Ab 1.6.0"
+
+#: docs/node/requests.md
+msgid "The names of `tagName` and `valueName` as JSON and XML have them (`'UniqueIdentifier'`, `'SymmetricKey'`), or `null`. From 1.6.0 on"
+msgstr "Die Namen von `tagName` und `valueName`, wie sie in JSON und XML stehen (`'UniqueIdentifier'`, `'SymmetricKey'`), oder `null`. Ab 1.6.0"
+
+#: docs/node/requests.md
+msgid "Every tag of KMIP 2.0, 2.1 and 3.0, in the order of their numbers. From 1.6.0 on"
+msgstr "Jedes Tag von KMIP 2.0, 2.1 und 3.0, in der Reihenfolge ihrer Nummern. Ab 1.6.0"
+
+#: docs/node/requests.md
+msgid "Every value of the enumeration that the tag holds, or every bit of its mask; none if it holds neither. From 1.6.0 on"
+msgstr "Jeder Wert der Enumeration, die zum Tag gehört, oder jedes Bit seiner Maske; keiner, wenn es weder das eine noch das andere hat. Ab 1.6.0"
+
+#: docs/node/requests.md
 msgid "`'2.1'` for `Version.V2_1`; of a version the library does not speak too"
 msgstr "`'2.1'` für `Version.V2_1`; auch einer Version, die die Bibliothek nicht spricht"
 
@@ -1456,6 +1484,10 @@ msgstr "Der Name eines `Status` (`'TIMEOUT'`)"
 #: docs/node/requests.md
 msgid "The name of a member in any table of this page: `enumName(State, 2)` is `'ACTIVE'`"
 msgstr "Der Name eines Members in einer beliebigen Tabelle dieser Seite: `enumName(State, 2)` ist `'ACTIVE'`"
+
+#: docs/node/requests.md
+msgid "A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), from 1.6.0 on: a message has their number."
+msgstr "Eine *PKCS#11 Function* und ein *PKCS#11 Return Code* haben ab 1.6.0 die Namen von PKCS#11 (`C_Initialize`, `OK`): In einer Nachricht steht ihre Nummer."
 
 #: docs/node/requests.md
 msgid "`libraryVersion()`, `abiVersion()`, `opensslVersion()` and `libraryPath()` say which library is loaded ([installation](1)). A vendor's tags and values are in [vendors](2)."
@@ -1734,6 +1766,10 @@ msgid "A link to another object is a *Link* with a *Link Type* in KMIP 2.0 and 2
 msgstr "Eine Verknüpfung mit einem anderen Objekt ist in KMIP 2.0 und 2.1 ein *Link* mit einem *Link Type* und in 3.0 ein Attribut für jede Art von Verknüpfung. `Item.linkTag` und `asLink` verbergen den Unterschied:"
 
 #: docs/node/keys.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too (`Id.byName('new-key')`), and `item.linkedId()` tells one from the other. From 1.6.0 on."
+msgstr "In KMIP 3.0 darf ein Link statt der Kennung des Objekts dessen *Name* nennen: `Item.link` nimmt auch eine `Id` (`Id.byName('new-key')`), und `item.linkedId()` unterscheidet das eine vom anderen. Ab 1.6.0."
+
+#: docs/node/keys.md
 msgid "`maximumItems` and `offsetItems` page through many results; `locatedItems` says how many there are, if the server tells. Nothing found is not an error: `uniqueIdentifiers` is `null` or empty."
 msgstr "`maximumItems` und `offsetItems` blättern durch viele Ergebnisse; `locatedItems` sagt, wie viele es gibt, wenn der Server es mitteilt. Nichts gefunden ist kein Fehler: `uniqueIdentifiers` ist `null` oder leer."
 
@@ -1874,8 +1910,8 @@ msgid "A setting cannot be used: a file that is not there, a key that cannot be 
 msgstr "Eine Einstellung lässt sich nicht verwenden: eine Datei, die es nicht gibt, ein Schlüssel, der sich nicht lesen lässt, ein Host, der nicht nur ein Name oder eine Adresse ist"
 
 #: docs/node/errors.md
-msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothingWasSent` says (from 1.6.0 on)"
-msgstr "Nein, außer bei einem Schlüssel, der nicht signiert, einer Signatur, die sich hier nicht prüfen lässt, oder einem [Envelope](1) oder einer [Übertragung](2), die nach ihrer ersten Anfrage fehlschlagen: `nothingWasSent` sagt es (ab 1.6.0)"
+msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothingWasSent` is false, whenever it came (from 1.6.0 on)."
+msgstr "Nein, außer bei einem Schlüssel, der nicht signiert, einer Signatur, die sich hier nicht prüfen lässt, oder einem [Envelope](1) oder einer [Übertragung](2), die nach ihrer ersten Anfrage fehlschlagen. Bei einem Schlüssel, einem Envelope, einer Cloud oder einer Übertragung ist `nothingWasSent` false, wann auch immer der Fehler kam (ab 1.6.0)."
 
 #: docs/node/errors.md
 msgid "The server cannot be reached, or the connection broke"
@@ -1942,8 +1978,8 @@ msgid "The [request hook](1) refused the request; its reason is in the message"
 msgstr "Der [Anfrage-Hook](1) hat die Anfrage abgelehnt; sein Grund steht in der Meldung"
 
 #: docs/node/errors.md
-msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothingWasSent` says (from 1.6.0 on)"
-msgstr "Nein, außer bei einem Aufruf, der mehrere Anfragen sendet (`retire`, `rewrap`, eine Übertragung, eine Aufgabe der [Kryptoagilität](1)) und nach der ersten abgelehnt wird: `nothingWasSent` sagt es (ab 1.6.0)"
+msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothingWasSent` says (from 1.6.0 on)."
+msgstr "Nein, außer bei einem Aufruf, der mehrere Anfragen sendet (`retire`, `rewrap`, eine Übertragung, eine Aufgabe der [Kryptoagilität](1)) und nach der ersten abgelehnt wird: `nothingWasSent` sagt es (ab 1.6.0)."
 
 #: docs/node/errors.md
 msgid "Sealed data of the [envelope](1) does not open: it was changed, or the context or the key is another. One message for all, which does not say which."
@@ -2008,6 +2044,14 @@ msgstr "Ob eine `AcceptedConnection` endete, weil dieses Programm sie geschlosse
 #: docs/node/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waitedMs` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about, a `bigint` that `JSON.stringify` writes as a text), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `null`, empty or 0. `null` if the failure has none of them."
 msgstr "Was der Fehler als Werte weiß, ein `ErrorValues`, damit ein Programm sie nicht im Text sucht: `requestedIdentifier` und `answeredIdentifier` (eine Antwort zu einem anderen Objekt; sie sind vollständig, und die Meldung enthält von jeder die ersten 128 Zeichen), `unreadableAttributes` (die Tags der nicht gelesenen Attribute), `serverVersions` (die, die der Server angeboten hat, wenn es keine gemeinsame gibt, als `\"1.4\"`), `waitedMs` (auf einen Pool, dessen Verbindungen alle in Verwendung waren; in ganzen Millisekunden, was weniger als eine ist, wird weggelassen), `itemName` mit `kmipVersion` oder mit `product` und `productVersion` (was dieser Version von KMIP oder des Produkts eines Herstellers fehlt), `productVersions` (die, die ein Profil kennt, wenn es nach einer anderen gefragt wird), `tag`, `parentTag`, `expectedTag`, `expectedType` und `foundType` (das Item einer Nachricht, das nicht ist, wie KMIP es definiert, die Struktur, in der es steht, und was erwartet wurde), `missing` und `unexpected` (ob dieser Struktur das Item fehlt oder sie es hat und nicht haben sollte oder öfter, als KMIP erlaubt), `ttlvProblem` (ein `TtlvProblem`), `ttlvOffset` und `ttlvValue` (was am TTLV falsch ist, bei welchem Byte, und die Zahl, um die es geht, ein `bigint`, das `JSON.stringify` als Text schreibt), `itemPath` (wo ein JSON- oder XML-Dokument falsch ist), `problem` (was an einem Wert, einem Dokument oder einem Profil falsch ist, ohne wo), `step` (was das Verpacken eines Schlüssels für eine Cloud gerade tat) und `profileFile`, `profileLine`, `profileColumn` und `profileKey` (wo ein Profil falsch ist). `setting` ist die TLS-Einstellung, die sich nicht verwenden lässt, mit [einem Wort, das in jeder Sprache dasselbe ist](1) (ab 1.5.0). Was nicht zum Fehler gehört, ist `null`, leer oder 0. `null`, wenn der Fehler nichts davon hat."
+
+#: docs/node/errors.md
+msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. An array of `LoadProblem`."
+msgstr "Alles, was an der abgelehnten Datei eines Herstellers falsch ist ([Ihr eigener Hersteller](1)), eines nach dem anderen: seine Zeile, seine Spalte, sein Schlüssel und was es ist; bei einem Profil nur das Erste. Ab 1.6.0. Ein Array von `LoadProblem`."
+
+#: docs/node/errors.md
+msgid "A `SentRequest`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `null` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr "Ein `SentRequest`: wie die vom Server abgelehnte Anfrage geschrieben war: ihre Operation, die Kodierung, die verwendeten Einstellungen (die des Aufrufs, dann die der Verbindung, dann die ihres Profils) und das Profil. Daran lässt sich sehen, ob eine Einstellung der Grund sein kann. `null`, wenn die Anfrage nicht vom Server abgelehnt oder nicht von der Bibliothek geschrieben wurde. Ab 1.6.0."
 
 #: docs/node/errors.md
 msgid "[Below](1); or `null`"
@@ -2406,6 +2450,10 @@ msgid "The key exchange groups to offer ([post-quantum TLS](1))"
 msgstr "Die anzubietenden Schlüsselaustauschgruppen ([Post-Quanten-TLS](1))"
 
 #: docs/node/settings.md
+msgid "A list of more such files, each read again for each connection: the lists of all of them count. From 1.6.0 on"
+msgstr "Eine Liste weiterer solcher Dateien, jede für jede Verbindung neu gelesen: Die Listen aus allen zählen. Ab 1.6.0"
+
+#: docs/node/settings.md
 msgid "Send the messages in HTTPS POST requests, not straight over TLS"
 msgstr "Die Nachrichten in HTTPS-POST-Anfragen senden, nicht direkt über TLS"
 
@@ -2722,6 +2770,10 @@ msgid "Only the forms the KMIP Profiles define are read"
 msgstr "Nur die Formen, die die KMIP-Profile definieren, werden gelesen"
 
 #: docs/node/settings.md
+msgid "`settingsNaming(settings, ['Cosmian KMS'])`, with the `Settings` of a client, gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr "`settingsNaming(settings, ['Cosmian KMS'])`, mit den `Settings` eines Clients, liefert ein solches Objekt, das nach den Einstellungen dieses Clients schreibt und liest, wie er es tut, mit den Produkten, deren Namen verstanden werden. Ab 1.6.0."
+
+#: docs/node/settings.md
 msgid "the package, when it loads the library"
 msgstr "dem Paket, wenn es die Bibliothek lädt"
 
@@ -2946,8 +2998,8 @@ msgid "[`async-pool.ts`](1) is a whole program."
 msgstr "[`async-pool.ts`](1) ist ein ganzes Programm."
 
 #: docs/node/concurrency.md
-msgid "`AsyncPool.connect` opens the first connection and agrees on the version; the others are opened when they are needed, and opened again when they are lost."
-msgstr "`AsyncPool.connect` öffnet die erste Verbindung und vereinbart die Version; die anderen werden geöffnet, wenn sie gebraucht werden, und wieder geöffnet, wenn sie verloren gehen."
+msgid "`AsyncPool.connect` opens the first connection and agrees on the version; the others are opened when they are needed, and opened again when they are lost. `AsyncPool.connect(options, 8, { signal })`, from 1.6.0 on, ends with a `CancelledError` when the `AbortSignal` is aborted."
+msgstr "`AsyncPool.connect` öffnet die erste Verbindung und vereinbart die Version; die anderen werden geöffnet, wenn sie gebraucht werden, und wieder geöffnet, wenn sie verloren gehen. `AsyncPool.connect(options, 8, { signal })`, ab 1.6.0, endet mit einem `CancelledError`, wenn das `AbortSignal` abgebrochen wird."
 
 #: docs/node/concurrency.md
 msgid "A few connections serve many requests: start with 4 to 8, and look at how long requests wait (`EventKind.POOL_WAITED` of the [trace](1), or the [metrics](2)) before asking for more. A server may limit how many it accepts."
@@ -2974,6 +3026,10 @@ msgid "`close()` closes the clients taken with `acquire`, and waits for every re
 msgstr "`close()` schließt die mit `acquire` genommenen Clients und wartet auf jede laufende Anfrage."
 
 #: docs/node/concurrency.md
+msgid "`closeNow()`, from 1.6.0 on, does not wait. The requests under way end as they would; those that wait for a connection reject with a `ConfigurationError` and are not sent; those made later, with a `StateError`."
+msgstr "`closeNow()`, ab 1.6.0, wartet nicht. Die laufenden Anfragen enden, wie sie es sonst täten; die, die auf eine Verbindung warten, werden mit einem `ConfigurationError` abgewiesen und nicht gesendet; die später gestellten mit einem `StateError`."
+
+#: docs/node/concurrency.md
 msgid "In `Promise.all`, the first request that fails rejects, and the others go on: `Promise.allSettled` tells the outcome of each."
 msgstr "In `Promise.all` lässt die erste Anfrage, die fehlschlägt, das Ganze fehlschlagen, und die anderen laufen weiter: `Promise.allSettled` sagt das Ergebnis von jeder."
 
@@ -2998,8 +3054,8 @@ msgid "`setSettings`, `setUnreadableAttributes`, `addCredential`, `removeCredent
 msgstr "`setSettings`, `setUnreadableAttributes`, `addCredential`, `removeCredential`, `addVendor`, `setTrace` und `setRequestHook` wirken sofort, ohne Promise, auf die Anfragen, die danach eine Verbindung nehmen. `settings()` liefert die Einstellungen, ebenfalls ohne Promise."
 
 #: docs/node/concurrency.md
-msgid "`AsyncPool.over(transport, version)`, with the same `Transport` as a client ([connecting](1)). It has one connection. The `signal` that `exchange` receives is aborted when nobody waits for the answer any more. An exchange may take 120 seconds, or the `exchangeTimeoutMs` of its call, which `limitNextExchange` is told before it. A `ConfigurationError` that `exchange` throws says that nothing was sent, and the transport stays for the next request."
-msgstr "`AsyncPool.over(transport, version)`, mit demselben `Transport` wie ein Client ([verbinden](1)). Er hat eine Verbindung. Das `signal`, das `exchange` bekommt, wird abgebrochen, wenn niemand mehr auf die Antwort wartet. Ein Austausch darf 120 Sekunden dauern oder so lange wie das `exchangeTimeoutMs` seines Aufrufs, das `limitNextExchange` davor mitgeteilt wird. Ein `ConfigurationError`, den `exchange` wirft, sagt, dass nichts gesendet wurde, und der Transport bleibt für die nächste Anfrage."
+msgid "`AsyncPool.over(transport, version)`, with the same `Transport` as a client ([connecting](1)). It has one connection. The `signal` that `exchange` receives is aborted when nobody waits for the answer any more. An exchange may take what `exchangeTimeoutMs` of the transport (from 1.6.0 on; not given, or 0, 120 seconds; negative, no limit) says, or the `exchangeTimeoutMs` of its call, which `limitNextExchange` is told before it. A `ConfigurationError` that `exchange` throws says that nothing was sent, and the transport stays for the next request."
+msgstr "`AsyncPool.over(transport, version)`, mit demselben `Transport` wie ein Client ([verbinden](1)). Er hat eine Verbindung. Das an `exchange` übergebene `signal` wird abgebrochen, wenn niemand mehr auf die Antwort wartet. Ein Austausch darf so lange dauern, wie `exchangeTimeoutMs` des Transports sagt (ab 1.6.0; nicht angegeben oder 0: 120 Sekunden; negativ: kein Limit), oder so lange wie das `exchangeTimeoutMs` seines Aufrufs, das `limitNextExchange` davor mitgeteilt wird. Ein `ConfigurationError`, den `exchange` wirft, sagt, dass nichts gesendet wurde, und der Transport bleibt für die nächste Anfrage."
 
 #: docs/node/concurrency.md
 msgid "A pool that lends clients"
@@ -3022,8 +3078,8 @@ msgid "`await pool.validateRequest(request)` and `await pool.previewRequest(requ
 msgstr "`await pool.validateRequest(request)` und `await pool.previewRequest(request)` (ab 1.4.0) prüfen und zeigen eine Anfrage ohne einen Client des Pools: Sie brauchen keine Verbindung und senden nichts. Die Anfrage wird für die KMIP-Version geprüft, die die erste Verbindung vereinbart hat; bevor es eine gibt, für die neueste aus `Options.versions` ([Diagnose](1))."
 
 #: docs/node/concurrency.md
-msgid "`pool.close()` closes the clients it lent, each after the call it is in, and waits for them. On a closed pool `size`, `idle` and `inUse` throw a `StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is waiting for (a request hook): it is a `StateError`."
-msgstr "`pool.close()` schließt die Clients, die er ausgeliehen hat, jeden nach dem Aufruf, in dem er ist, und wartet auf sie. An einem geschlossenen Pool werfen `size`, `idle` und `inUse` einen `StateError`; ein `get`, das auf einen Client wartet, schlägt mit einem `StateError` fehl. Rufen Sie weder es noch `get` in einer Funktion auf, auf die ein Aufruf wartet (einem Anfrage-Hook): Das ist ein `StateError`."
+msgid "`pool.close()` closes the clients it lent, each after the call it is in, and waits for them. On a closed pool `size`, `idle` and `inUse` throw a `StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is waiting for (a request hook): it is a `StateError`. `pool.closeNow()`, from 1.6.0 on, does not wait: the calls under way end as they would, and every other rejects with a `StateError`."
+msgstr "`pool.close()` schließt die Clients, die er ausgeliehen hat, jeden nach dem Aufruf, in dem er ist, und wartet auf sie. An einem geschlossenen Pool werfen `size`, `idle` und `inUse` einen `StateError`; ein `get`, das auf einen Client wartet, schlägt mit einem `StateError` fehl. Rufen Sie weder es noch `get` in einer Funktion auf, auf die ein Aufruf wartet (einem Anfrage-Hook): Das ist ein `StateError`. `pool.closeNow()`, ab 1.6.0, wartet nicht: Die laufenden Aufrufe enden, wie sie es sonst täten, und jeder andere wird mit einem `StateError` abgewiesen."
 
 #: docs/node/concurrency.md
 msgid "One client from several places"
@@ -3124,6 +3180,10 @@ msgstr "`serve(handler)` liefert ein `ServeEnd`: Der Server hat die Verbindung g
 #: docs/node/server-requests.md
 msgid "`listener.close()` ends the `accept` that waits, and releases the port. The connections accepted before go on: `connection.close()` ends each. Its `serve` fails with a `ConnectionFailure` whose `closedHere` is true: the program closed the connection, it was not lost. A function of the handler may call it for its own connection: it does not wait, and `serve` fails when that function has ended. `listener.closed` and `connection.closed` say whether `close` was called."
 msgstr "`listener.close()` beendet das wartende `accept` und gibt den Port frei. Die vorher angenommenen Verbindungen laufen weiter: `connection.close()` beendet jede. Ihr `serve` schlägt mit einem `ConnectionFailure` fehl, dessen `closedHere` true ist: Das Programm hat die Verbindung geschlossen, sie ging nicht verloren. Eine Funktion des Handlers darf es für ihre eigene Verbindung aufrufen: Es wartet nicht, und `serve` schlägt fehl, wenn diese Funktion geendet hat. `listener.closed` und `connection.closed` sagen, ob `close` aufgerufen wurde."
+
+#: docs/node/server-requests.md
+msgid "`incoming.socket`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. It is for a native module: Node.js sets no option of a socket it did not open. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
+msgstr "`incoming.socket`, ab 1.6.0, ist die Nummer seines Sockets (ein Dateideskriptor oder, unter Windows, ein `SOCKET`), für eine Option, für die der Listener keine Einstellung hat. Sie ist für ein natives Modul gedacht: Node.js setzt keine Option eines Sockets, den es nicht selbst geöffnet hat. Der Socket bleibt Eigentum der Bibliothek: Schließen Sie ihn nicht, lesen Sie nicht daraus, schreiben Sie nicht hinein, und verwenden Sie ihn nach dem Handshake nicht mehr."
 
 #: docs/node/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeoutMs`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
@@ -3234,8 +3294,12 @@ msgid "The names of the servers accepted: host names or IP addresses. From 1.6.0
 msgstr "Die Namen der Server, die angenommen werden: Hostnamen oder IP-Adressen. Ab 1.6.0"
 
 #: docs/node/server-requests.md
-msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on"
-msgstr "Die Sperrlisten, in denen das Zertifikat dessen, der sich verbindet, und seine Kette gesucht werden. Mit beiden zählt jede Liste. Ab 1.6.0"
+msgid "`crlFile`, `crlFiles` (a list), `crlPem`"
+msgstr "`crlFile`, `crlFiles` (eine Liste), `crlPem`"
+
+#: docs/node/server-requests.md
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on"
+msgstr "Die Sperrlisten, in denen das Zertifikat dessen, der sich verbindet, und seine Kette gesucht werden. Die Listen aus allen dreien zählen. Ab 1.6.0"
 
 #: docs/node/server-requests.md
 msgid "How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default. From 1.6.0 on"
@@ -3326,8 +3390,8 @@ msgid "A server may ask a client for the roles to be exchanged (*Set Endpoint Ro
 msgstr "Ein Server kann einen Client bitten, die Rollen zu tauschen (*Set Endpoint Role*), und dann seine Anfragen über dieselbe Verbindung senden. `client.serve(handler)` tut das und liefert das `ServeEnd`. Es braucht eine Verbindung direkt über TLS, die offen bleibt: über HTTPS, mit `Connection.PER_REQUEST` oder über einem [Transport des Programms](1) ohne `receive` und `reply` ist es ein `ConfigurationError`, bevor etwas gesendet wird. Für das Warten auf jede Anfrage gilt der Timeout des Clients (30 Sekunden): Verbinden Sie sich mit einem negativen `timeoutMs`, um so lange zu warten, wie es dauert."
 
 #: docs/node/server-requests.md
-msgid "`respond(handler, message)` answers one request message (TTLV) and gives `response`, the message to send back, and `role`, the `EndpointRole` that the client has after it: for a program that receives the messages in its own way. A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the response in seconds since 1970 (not given: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (not given: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`respond(handler, message)` beantwortet eine Anfragenachricht (TTLV) und liefert `response`, die zurückzusendende Nachricht, und `role`, die `EndpointRole`, die der Client danach hat: für ein Programm, das die Nachrichten auf eigene Weise empfängt. Ein drittes Argument, `RespondOptions`, hat `timeStamp`, den *Time Stamp* der Antwort in Sekunden seit 1970 (nicht angegeben: jetzt), und `maxMessageSize` und `maxDepth`, die Grenzen, mit denen die Anfrage gelesen wird (nicht angegeben: 16 MiB und 64 Ebenen). Eine Anfrage darüber wird mit *Invalid Message* beantwortet. Die Anfrage darf 262 144 Items haben oder, wenn das mehr ist, eines pro 64 Bytes von `maxMessageSize`; das ändert dieser Aufruf nicht. Ab 1.6.0 hat die Antwort höchstens so viele Bytes, wie die *Maximum Response Size* der Anfrage sagt, und höchstens `maxMessageSize` oder, wenn das mehr ist, 64 KiB: Was nicht hineinpasst, wird mit *Response Too Large* abgelehnt."
+msgid "`respond(handler, message)` answers one request message (TTLV) and gives `response`, the message to send back, and `role`, the `EndpointRole` that the client has after it: for a program that receives the messages in its own way. A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the response in seconds since 1970 (not given: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (not given: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more. `maxMessageItems`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgstr "`respond(handler, message)` beantwortet eine Anfragenachricht (TTLV) und liefert `response`, die zurückzusendende Nachricht, und `role`, die `EndpointRole`, die der Client danach hat: für ein Programm, das die Nachrichten auf eigene Weise empfängt. Ein drittes Argument, `RespondOptions`, hat `timeStamp`, den *Time Stamp* der Antwort in Sekunden seit 1970 (nicht angegeben: jetzt), und `maxMessageSize` und `maxDepth`, die Grenzen, mit denen die Anfrage gelesen wird (nicht angegeben: 16 MiB und 64 Ebenen). Eine Anfrage darüber wird mit *Invalid Message* beantwortet. Die Anfrage darf 262 144 Items haben oder, wenn das mehr ist, eines pro 64 Bytes von `maxMessageSize`. `maxMessageItems`, ab 1.6.0, setzt diese Zahl. Ab 1.6.0 hat die Antwort höchstens so viele Bytes, wie die *Maximum Response Size* der Anfrage sagt, und höchstens `maxMessageSize` oder, wenn das mehr ist, 64 KiB: Was nicht hineinpasst, wird mit *Response Too Large* abgelehnt."
 
 #: docs/node/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` gives null when the server closed the connection. The times and the limits are those of the listener."
@@ -3386,8 +3450,8 @@ msgid "**What is an error**: only options that cannot be, before anything is sen
 msgstr "**Was ein Fehler ist**: nur unmögliche Optionen, bevor etwas gesendet wird. Ein Server, der nicht antwortet, und ein angehaltener Lauf sind Ergebnisse: `exit` sagt, wie er endete, und `problems`, warum."
 
 #: docs/node/probe.md
-msgid "`Options` with the host, TLS, the times, `maxMessageSize`, `maxDepth`, the credentials, `httpsPath`, and in `versions` those to measure. Any other field is refused, by its name: the probe decides it."
-msgstr "`Options` mit dem Host, TLS, den Zeiten, `maxMessageSize`, `maxDepth`, den Zugangsdaten, `httpsPath` und in `versions` den zu messenden. Jedes andere Feld wird abgelehnt, mit seinem Namen: Die Sonde entscheidet es."
+msgid "`Options` with the host, TLS, the times, `maxMessageSize`, `maxDepth`, the credentials, `httpsPath`, `connection` (`Connection.PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` those to measure. Any other field is refused, by its name: the probe decides it."
+msgstr "`Options` mit dem Host, TLS, den Zeiten, `maxMessageSize`, `maxDepth`, den Zugangsdaten, `httpsPath`, `connection` (`Connection.PER_REQUEST`, ab 1.6.0, für einen Server, der die Verbindung nach seiner Antwort schließt) und in `versions` den zu messenden. Jedes andere Feld wird abgelehnt, mit seinem Namen: Die Sonde entscheidet es."
 
 #: docs/node/probe.md
 msgid "The ports of KMIP over TLS and over HTTPS"
@@ -3574,6 +3638,10 @@ msgid "A product the library does not have is described in a file, a `vendor.yam
 msgstr "Ein Produkt, das die Bibliothek nicht hat, wird in einer Datei beschrieben, einer `vendor.yaml` in [dem Format der eigenen Tabellen der Bibliothek](1), die `loadVendor` für den Rest des Programms liest (`loadVendorText` ihren Text). Von da an nimmt die Bibliothek den Namen des Produkts überall, wo sie einen nimmt:"
 
 #: docs/node/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `problems` of the error. And `validateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr "Jeder der Fehler ist auch ein Wert, mit seiner Zeile, seiner Spalte, seinem Schlüssel und dem, was falsch ist: `problems` des Fehlers. Und `validateVendor(text)` prüft den Text einer Datei, ohne sie zu laden, wie es `kmipkit vendor check` tut: Dort wird eine Datei ohne `format` abgelehnt. Beides ab 1.6.0."
+
+#: docs/node/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `vendorValue(acme, vendorTag(acme, 'RackColor'), 'DarkRed')`. From 1.6.0 on."
 msgstr "Eine eigene Enumeration des Produkts hat den Namen ihres Tags, und ihre Werte werden mit diesem Tag abgefragt, wie die von KMIP mit dem Tag von KMIP: `vendorValue(acme, vendorTag(acme, 'RackColor'), 'DarkRed')`. Ab 1.6.0."
 
@@ -3636,6 +3704,10 @@ msgstr "Ein Aufruf ist fehlgeschlagen"
 #: docs/node/diagnostics.md
 msgid "A call ended, well or not: what [metrics](1) are made of"
 msgstr "Ein Aufruf hat geendet, gut oder nicht: woraus [Metriken](1) gemacht werden"
+
+#: docs/node/diagnostics.md
+msgid "`operation`, `durationUs`, `errorKind`, `resultReason`; `nothingWasSent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent"
+msgstr "`operation`, `durationUs`, `errorKind`, `resultReason`; `nothingWasSent` (ab 1.6.0), bei einem abgebrochenen Aufruf, ob sicher ist, dass nichts davon gesendet wurde"
 
 #: docs/node/diagnostics.md
 msgid "A call waited for a connection of a pool"
@@ -4182,8 +4254,8 @@ msgid "Option (`TransferOptions`)"
 msgstr "Option (`TransferOptions`)"
 
 #: docs/node/transfer.md
-msgid "Only these objects, by their identifier in the source. An empty array moves none"
-msgstr "Nur diese Objekte, nach ihrer Kennung in der Quelle. Ein leeres Array überträgt keines"
+msgid "Only these objects, by their identifier in the source. An empty array moves none, and a note of the report says so"
+msgstr "Nur diese Objekte, nach ihrer Kennung in der Quelle. Ein leeres Array überträgt keines, und eine Anmerkung des Berichts sagt es"
 
 #: docs/node/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way: its identifier in the `source` and that in the `target`"
@@ -4378,8 +4450,8 @@ msgid "**A library named by the environment** (`KMIPKIT_LIBRARY`) runs in the pr
 msgstr "**Eine von der Umgebung genannte Bibliothek** (`KMIPKIT_LIBRARY`) läuft im Prozess: Wer die Variable setzen oder die Datei schreiben kann, führt aus, was er will. Ein Programm, das mehr Rechte hat als derjenige, der es gestartet hat, liest die Variable nicht ([wie die Bibliothek gefunden wird](1))."
 
 #: docs/node/stability.md
-msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
-msgstr "Das Paket ist neu. Seine Schnittstelle folgt ab seiner ersten Version, 1.3.0, Semantic Versioning: Nur eine MAJOR macht ein Programm inkompatibel ([was eine Versionsnummer sagt](1)), mit einer Ausnahme: Eine MINOR darf die Bibliothek dort strikter machen, wo das ein Programm sicherer macht ([wo](2)). 1.5.0 ist die eine Version, die weiter ging ([warum](3), [was zu ändern ist](4)). Was darunter ist, die Rust-Bibliothek und ihre C-ABI, ist das, was jedes Binding verwendet, seit 1.0.0 stabil; das JavaScript hat dieselben Tests wie die anderen Sprachen, aber soweit wir wissen, hat es noch niemand in der Produktion verwendet. Es hat einen Maintainer."
+msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)), and 1.6.0 changed how two items [are compared](5). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
+msgstr "Das Paket ist neu. Seine Schnittstelle folgt ab seiner ersten Version, 1.3.0, Semantic Versioning: Nur eine MAJOR macht ein Programm inkompatibel ([was eine Versionsnummer sagt](1)), mit einer Ausnahme: Eine MINOR darf die Bibliothek dort strikter machen, wo das ein Programm sicherer macht ([wo](2)). 1.5.0 ist die eine Version, die weiter ging ([warum](3), [was zu ändern ist](4)), und 1.6.0 hat geändert, wie zwei Items [verglichen werden](5). Was darunter ist, die Rust-Bibliothek und ihre C-ABI, ist das, was jedes Binding verwendet, seit 1.0.0 stabil; das JavaScript hat dieselben Tests wie die anderen Sprachen, aber soweit wir wissen, hat es noch niemand in der Produktion verwendet. Es hat einen Maintainer."
 
 #: docs/node/stability.md
 msgid "The classes of errors, their `code` and their `kind`"

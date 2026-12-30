@@ -433,8 +433,26 @@ static void whole(void)
     connection.options = NULL;
     CHECK(kmip_agility_source_central(&connection, &source, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     connection.options = &server;
+    /* A null that counts something is a mistake, not nothing given. */
     connection.credentials.data = NULL;
+    CHECK(kmip_agility_source_central(&connection, &source, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    connection.options = NULL;
+    connection.host = "localhost";
+    CHECK(kmip_agility_source_central(&connection, &source, &error)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(strstr(kmip_agility_error_message(error), "credentials") != NULL);
+    kmip_agility_error_free(error);
+    error = NULL;
+    connection.host = NULL;
+    connection.options = &server;
     connection.credentials.len = 0;
+    server.vendors.count = 1;
+    CHECK(kmip_agility_source_central(&connection, &source, &error)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(strstr(kmip_agility_error_message(error), "vendors") != NULL);
+    kmip_agility_error_free(error);
+    error = NULL;
+    server.vendors.count = 0;
     server.credentials.count = 1;
     CHECK(kmip_agility_source_central(&connection, &source, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     server.credentials.count = 0;

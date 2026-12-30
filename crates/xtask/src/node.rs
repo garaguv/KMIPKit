@@ -719,8 +719,8 @@ const BUILT: &[&str] = &[
 fn node_names(python: &BTreeMap<String, String>) -> BTreeMap<String, String> {
     python
         .iter()
-        // `fromPoll` is of each response, which have no class in common here.
-        .filter(|(c, _)| !c.starts_with("kmip_from_poll"))
+        // `fromPoll` and `fromItem` are of each request or response, not of their base class.
+        .filter(|(c, python)| !c.starts_with("kmip_from_poll") && !python.ends_with(".from_item"))
         .map(|(c, python)| (c.clone(), node_name(c, python)))
         // Which Python has in asyncio, not in the package.
         .chain([("kmip_async_pool_cancel".into(), "Call.signal".into())])
@@ -743,10 +743,12 @@ fn node_name(c: &str, python: &str) -> String {
         "kmip_probe_stop_now" => return "AbortController.abort".into(),
         "kmip_options_check_tls" => return "checkTls".into(),
         "kmip_connect" => return "Client.connect".into(),
+        "kmip_incoming_socket" => return "Incoming.socket".into(),
         "kmip_pool_new" => return "Pool.connect".into(),
         "kmip_async_pool_new" => return "AsyncPool.connect".into(),
         "kmip_blind_index_open" => return "BlindIndex.open".into(),
         "kmip_jws_key_read" => return "JwsKey.read".into(),
+        // `fileno` is of the files of Python.
         // A constant, which Node names as Python does.
         _ if c.starts_with("KMIP_") => return python.into(),
         _ => {}
@@ -769,6 +771,8 @@ fn node_name(c: &str, python: &str) -> String {
     // `Connection` is an enumeration of KMIP here, exported beside it.
     let class = if c.starts_with("kmip_connection") {
         "AcceptedConnection"
+    } else if class == "Sent" {
+        "SentRequest"
     } else if class == "AsyncTransport" {
         "Transport"
     } else {
@@ -1256,7 +1260,7 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
         out,
         "}} from './constants.ts';\n\
          import type {{ Answer, Call, DataSource, Identifier, Sent }} from './core.ts';\n\
-         import {{ responseFromPoll }} from './convert.ts';\n\
+         import {{\n  payloadToItem,\n  requestFromItem,\n  responseFromItem,\n  responseFromPoll,\n}} from './convert.ts';\n\
          import {{ Request, Response, split }} from './core.ts';\n\
          import * as ffi from './ffi.ts';\n\
          import type {{ Item, VendorAttributeName }} from './item.ts';\n\
@@ -1330,10 +1334,30 @@ fn request_class(out: &mut String, operation: &Operation) -> Result<(), String> 
     specification(out, &operation.snake, "request", payload);
     let _ = writeln!(
         out,
-        "  }} as const;\n  constructor(fields: {v}Fields = {{}}) {{\n    super(fields);\n  }}\n}}\n\
-         export interface {v}Request extends {v}Fields {{}}\n"
+        "  }} as const;\n  constructor(fields: {v}Fields = {{}}) {{\n    super(fields);\n  }}\n"
+    );
+    items(out, v, "Request", &operation.member);
+    let _ = writeln!(
+        out,
+        "}}\nexport interface {v}Request extends {v}Fields {{}}\n"
     );
     Ok(())
+}
+
+/// The payload of a request or of a response as an item, and back.
+fn items(out: &mut String, variant: &str, kind: &str, operation: &str) {
+    let _ = writeln!(
+        out,
+        "\n  /** The payload of this {what} as an item (*{kind} Payload*), as `version` writes it; an error\n   \
+         * if that version cannot say it. From 1.6.0 on. */\n  \
+         toItem(version: Version): Item {{\n    \
+         return payloadToItem(this, Operation.{operation}, version);\n  }}\n\n  \
+         /** Reads this {what} from its payload, an item of `version`: an `InvalidArgument` if it is not\n   \
+         * the payload of that operation in that version. From 1.6.0 on. */\n  \
+         static fromItem(payload: Item, version: Version): {variant}{kind} {{\n    \
+         return {what}FromItem({variant}{kind}, Operation.{operation}, payload, version);\n  }}",
+        what = kind.to_lowercase(),
+    );
 }
 
 fn response_class(out: &mut String, operation: &Operation) -> Result<(), String> {
@@ -1346,6 +1370,7 @@ fn response_class(out: &mut String, operation: &Operation) -> Result<(), String>
     );
     specification(out, snake, "response", payload);
     out.push_str("  } as const;\n");
+    items(out, v, "Response", &operation.member);
     if snake != "poll" {
         let _ = writeln!(
             out,

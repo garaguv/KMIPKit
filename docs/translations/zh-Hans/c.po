@@ -42,16 +42,16 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr "KMIP 服务器或代理、密钥存储，或密码库：由服务器创建和使用其密钥，而在程序中计算的内容（TLS、[信封加密](1)及其盲索引、检查签名）由 OpenSSL 完成。对于 C++，有一个基于它的[绑定](2)；C++ 也可以包含 C 头文件。"
 
 #: docs/c-abi.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
-msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0），ABI 为 2，在 1.5.0 之前为 1（`KMIP_ABI_VERSION`）。发布版本的 Git 标签为 `c-vX.Y.Z`，在 GitHub 上带有用于 Linux、macOS 和 Windows 的预构建库；没有任何系统软件包或 C 包管理器提供它。每个发布版本在[变更日志](1)中都有相应的部分（[发布版本](2)）；只有当针对旧头文件构建的程序不再能使用该库时，ABI 编号才会改变（[稳定性](3)）。目前针对三台真实的服务器测试过（[测试了什么](4)）。"
+msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
+msgstr "版本 1.6.0（第一个稳定发布版本为 1.0.0），ABI 为 2，在 1.5.0 之前为 1（`KMIP_ABI_VERSION`）。发布版本的 Git 标签为 `c-vX.Y.Z`，在 GitHub 上带有用于 Linux、macOS 和 Windows 的预构建库；没有任何系统软件包或 C 包管理器提供它。每个发布版本在[变更日志](1)中都有相应的部分（[发布版本](2)）；只有当针对旧头文件构建的程序不再能使用该库时，ABI 编号才会改变（[稳定性](3)）。目前针对三台真实的服务器测试过（[测试了什么](4)）。"
 
 #: docs/c-abi.md
 msgid "Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
 msgstr "从 Rust、Java、C#、C++、Python、Go 或 Node.js 使用它：[rust.md](1)、[java.md](2)、[csharp.md](3)、[cpp.md](4)、[python.md](5)、[go.md](6)、[node.md](7)。"
 
 #: docs/c-abi.md
-msgid "The GitHub release [`v1.5.1`](1) has a prebuilt archive per platform: `kmipkit_c-1.5.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.1-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
-msgstr "GitHub 发布页 [`v1.5.1`](1) 为每个平台提供一个预构建的归档：`linux-x86_64`、`linux-aarch64`、`macos-arm64` 和 `macos-x86_64` 的 `kmipkit_c-1.5.1-<platform>.tar.gz`，以及 `kmipkit_c-1.5.1-windows-x86_64.zip`。每个都含有三个头文件、共享库和静态库，除 Windows 外还有 `lib/pkgconfig/kmipkit.pc`（[它含有什么，以及在哪些系统上运行](2)）。不需要 Rust。在 Linux x86-64 上："
+msgid "The GitHub release [`v1.6.0`](1) has a prebuilt archive per platform: `kmipkit_c-1.6.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.6.0-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
+msgstr "GitHub 发布页 [`v1.6.0`](1) 为每个平台提供一个预构建的归档：`linux-x86_64`、`linux-aarch64`、`macos-arm64` 和 `macos-x86_64` 的 `kmipkit_c-1.6.0-<platform>.tar.gz`，以及 `kmipkit_c-1.6.0-windows-x86_64.zip`。每个都含有三个头文件、共享库和静态库，除 Windows 外还有 `lib/pkgconfig/kmipkit.pc`（[它含有什么，以及在哪些系统上运行](2)）。不需要 Rust。在 Linux x86-64 上："
 
 #: docs/c-abi.md
 msgid "A program is then built with what pkg-config says. The archive's `kmipkit.pc` finds the rest from where it is unpacked and adds no rpath, so the command names the directory the program finds the library in when it runs ([from a release archive](1)):"
@@ -140,6 +140,10 @@ msgstr "由多个线程共用的连接。"
 #: docs/c-abi.md
 msgid "Connections for requests that do not block."
 msgstr "用于不阻塞的请求的连接。"
+
+#: docs/c-abi.md
+msgid "What ends the opening of one from another thread."
+msgstr "用于从另一个线程结束其打开过程的对象。"
 
 #: docs/c-abi.md
 msgid "Several operations in one message, and their results."
@@ -342,6 +346,10 @@ msgid "A value of every type, and the bytes Rust writes for it: what the tests o
 msgstr "每个类型的一个值，以及 Rust 为它写出的字节：各绑定的测试用来与自己的比较。"
 
 #: docs/c-abi.md
+msgid "A request and a response of every operation in each version, with every field, and the bytes Rust writes for them: what the tests of each binding send to a server that compares them, and read ([testing](1))."
+msgstr "每个版本中每个操作的请求和响应，带有每个字段，以及 Rust 为它们写出的字节：即各绑定的测试发送给进行比较的服务器的内容，以及它们所读取的内容（[测试](1)）。"
+
+#: docs/c-abi.md
 msgid "Envelope encryption and the blind index."
 msgstr "信封加密和盲索引。"
 
@@ -486,8 +494,8 @@ msgid "Building, installing and linking"
 msgstr "构建、安装和链接"
 
 #: docs/c/building.md
-msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.5.1`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
-msgstr "[C 指南](1)的一部分。C 库的每个发布版本（`c-vX.Y.Z`，最新的为 `c-v1.5.1`）为每个平台带有一个预构建的归档，内容就是 `make dist` 所生成的：解压后不需要构建（[来自发布归档](2)）。本页还说明如何用 cargo 从克隆的仓库构建库，以及 C 程序如何链接到两者之一。没有任何系统软件包（deb、rpm、Homebrew）或 C 包管理器提供它（[发布版本](3)）。"
+msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.6.0`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
+msgstr "[C 指南](1)的一部分。C 库的每个发布版本（`c-vX.Y.Z`，最新的为 `c-v1.6.0`）为每个平台带有一个预构建的归档，内容就是 `make dist` 所生成的：解压后不需要构建（[来自发布归档](2)）。本页还说明如何用 cargo 从克隆的仓库构建库，以及 C 程序如何链接到两者之一。没有任何系统软件包（deb、rpm、Homebrew）或 C 包管理器提供它（[发布版本](3)）。"
 
 #: docs/c/building.md
 msgid "1.94 or later, with cargo"
@@ -702,8 +710,8 @@ msgid "The systems each runs on are in [releases](1); why the OpenSSL differs, i
 msgstr "每个归档可以在哪些系统上运行，见[发布版本](1)；为什么使用的 OpenSSL 不同，见[预构建库中的 OpenSSL](2)。请将其解压到任何位置，并使 pkg-config 指向它："
 
 #: docs/c/building.md
-msgid "`gh release download v1.5.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.1` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
-msgstr "`gh release download v1.5.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.1` 会获取同样的两个文件；`gh attestation verify` 说明由哪个工作流运行构建了该归档（[检查下载内容](1)）。"
+msgid "`gh release download v1.6.0 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.6.0-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.0` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
+msgstr "`gh release download v1.6.0 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.6.0-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.0` 会获取同样的两个文件；`gh attestation verify` 说明由哪个工作流运行构建了该归档（[检查下载内容](1)）。"
 
 #: docs/c/building.md
 msgid "Its `kmipkit.pc` gives where the headers and the library are, not where the program finds the library when it runs: pkg-config files do not carry an rpath, so `--libs` adds none. Without `-Wl,-rpath,<archive>/lib` the program links and then stops when it starts, as below; any fix of the next section works, with `<archive>/lib` as the directory. A program that is shipped carries the library with it (next to it, with `-Wl,-rpath,'$ORIGIN'` on Linux or `@executable_path` on macOS) or installs it where the system's loader looks."
@@ -882,8 +890,8 @@ msgid "Checking what you built"
 msgstr "检查所构建的内容"
 
 #: docs/c/building.md
-msgid "prints `KMIPKit 1.5.1`. The version is the C library's own (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`); `kmip_abi_version()` gives the number of its binary interface, `2`, which a program can compare with `KMIP_ABI_VERSION` of the header it was compiled with. A build from a clone of what is not released is identified by the commit of the clone ([stability](1), [releases](2))."
-msgstr "输出 `KMIPKit 1.5.1`。该版本是 C 库自己的版本（`crates/kmipkit-ffi/Cargo.toml`，以 `c-vX.Y.Z` 发布）；`kmip_abi_version()` 给出其二进制接口的编号 `2`，程序可以把它与编译时所用头文件的 `KMIP_ABI_VERSION` 比较。从克隆的仓库构建的尚未发布的内容，由克隆仓库的提交标识（[稳定性](1)、[发布版本](2)）。"
+msgid "prints `KMIPKit 1.6.0`. The version is the C library's own (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`); `kmip_abi_version()` gives the number of its binary interface, `2`, which a program can compare with `KMIP_ABI_VERSION` of the header it was compiled with. A build from a clone of what is not released is identified by the commit of the clone ([stability](1), [releases](2))."
+msgstr "输出 `KMIPKit 1.6.0`。该版本是 C 库自己的版本（`crates/kmipkit-ffi/Cargo.toml`，以 `c-vX.Y.Z` 发布）；`kmip_abi_version()` 给出其二进制接口的编号 `2`，程序可以把它与编译时所用头文件的 `KMIP_ABI_VERSION` 比较。从克隆的仓库构建的尚未发布的内容，由克隆仓库的提交标识（[稳定性](1)、[发布版本](2)）。"
 
 #: docs/c/building.md
 msgid "If something on this page does not work, see [troubleshooting](1)."
@@ -1110,8 +1118,8 @@ msgid "Every operation of KMIP 2.0, 2.1 and 3.0 is a function of that shape: a r
 msgstr "KMIP 2.0、2.1 和 3.0 的每个操作都是这种形式的函数：输入请求结构，输出响应结构，并返回 `kmip_status`。"
 
 #: crates/kmipkit-ffi/README.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
-msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0），ABI 为 2，在 1.5.0 之前为 1（`KMIP_ABI_VERSION`、`kmip_abi_version()`）。发布版本的 Git 标签为 `c-vX.Y.Z`，在 GitHub 上为每个平台带有一个由 CI 构建的归档（[发布版本](1)）；没有任何系统软件包提供它。每个版本更改了什么，见[变更日志](2)。只有当针对旧头文件构建的程序不再能使用该库时，ABI 编号才会改变（[稳定性](3)）。目前针对三台真实的服务器测试过：Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9 和 PQCToday KMIP 服务器 0.17.0（[互操作](4)）。它有一名维护者。"
+msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
+msgstr "版本 1.6.0（第一个稳定发布版本为 1.0.0），ABI 为 2，在 1.5.0 之前为 1（`KMIP_ABI_VERSION`、`kmip_abi_version()`）。发布版本的 Git 标签为 `c-vX.Y.Z`，在 GitHub 上为每个平台带有一个由 CI 构建的归档（[发布版本](1)）；没有任何系统软件包提供它。每个版本更改了什么，见[变更日志](2)。只有当针对旧头文件构建的程序不再能使用该库时，ABI 编号才会改变（[稳定性](3)）。目前针对三台真实的服务器测试过：Cosmian KMS 5.31.0、Utimaco ESKM 8.54.9 和 PQCToday KMIP 服务器 0.17.0（[互操作](4)）。它有一名维护者。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). The client speaks the first version of the server's list, its order of preference, that it also has."
@@ -1162,8 +1170,8 @@ msgid "`include/kmipkit.h`, which includes `kmipkit_operations.h` and `kmipkit_c
 msgstr "`include/kmipkit.h`，它包含 `kmipkit_operations.h` 和 `kmipkit_constants.h`。适用于 C99 和 C++11。由 `cargo xtask ffi` 根据 Rust 源代码生成：绝不手工编辑。"
 
 #: crates/kmipkit-ffi/README.md
-msgid "The GitHub release [`v1.5.1`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.5.1-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.5.1-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
-msgstr "GitHub 发布页 [`v1.5.1`](1) 有用于 `linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64`（`kmipkit_c-1.5.1-<platform>.tar.gz`）和 `windows-x86_64`（`kmipkit_c-1.5.1-windows-x86_64.zip`）的预构建归档：各头文件、共享库和静态库，除 Windows 外还有无论归档解压到哪里都可用的 `kmipkit.pc`。Linux 的归档使用系统的 OpenSSL 3；其他的内置 OpenSSL。不需要 Rust（[来自发布归档](2)）："
+msgid "The GitHub release [`v1.6.0`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.6.0-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.6.0-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
+msgstr "GitHub 发布页 [`v1.6.0`](1) 有用于 `linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64`（`kmipkit_c-1.6.0-<platform>.tar.gz`）和 `windows-x86_64`（`kmipkit_c-1.6.0-windows-x86_64.zip`）的预构建归档：各头文件、共享库和静态库，除 Windows 外还有无论归档解压到哪里都可用的 `kmipkit.pc`。Linux 的归档使用系统的 OpenSSL 3；其他的内置 OpenSSL。不需要 Rust（[来自发布归档](2)）："
 
 #: crates/kmipkit-ffi/README.md
 msgid "From source, it needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler. On Linux and macOS:"
@@ -1522,8 +1530,8 @@ msgid "An answer that does not fit in `response` has to fail (`tunnel_exchange` 
 msgstr "`response` 中容纳不下的响应必须失败（`tunnel_exchange` 返回另一个数字），绝不能截断。"
 
 #: docs/c/connecting.md
-msgid "Called by the thread that uses the client, once for each message. It calls `kmip_reply_set`, `kmip_reply_fail` or `kmip_reply_fail_unsent` before returning."
-msgstr "由使用客户端的线程调用，每条消息一次。它在返回之前调用 `kmip_reply_set`、`kmip_reply_fail` 或 `kmip_reply_fail_unsent`。"
+msgid "Called by the thread that uses the client, once for each message. It calls `kmip_reply_set`, `kmip_reply_fail`, `kmip_reply_fail_with` or `kmip_reply_fail_unsent` before returning."
+msgstr "由使用客户端的线程调用，每条消息一次。它在返回之前调用 `kmip_reply_set`、`kmip_reply_fail`、`kmip_reply_fail_with` 或 `kmip_reply_fail_unsent`。"
 
 #: docs/c/connecting.md
 msgid "Called once: when the client is freed; when an exchange fails (`kmip_reply_fail`, or no reply), so that a late answer is never read as the answer to the next request; or by `kmip_client_over` itself if it fails after taking the transport (agreeing the version, for one). Not called if the structure is refused (a `size` not set, no `exchange`): the program still owns `user` then. May be null."
@@ -1572,6 +1580,10 @@ msgstr "从 `KMIP_TRANSPORT_INIT` 开始，它设置其 `size`。在 `kmip_clien
 #: docs/c/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `kmip_reply_fail_unsent(reply, why)`. The call fails with `KMIP_STATUS_CONFIGURATION`, `kmip_error_nothing_was_sent` is true, and the transport is not closed: the next call uses it. From 1.5.0 on."
 msgstr "如果传输在写入任何内容之前发现无法发送（消息对隧道来说过大、隧道尚未建立），则用 `kmip_reply_fail_unsent(reply, why)` 说明。调用以 `KMIP_STATUS_CONFIGURATION` 失败，`kmip_error_nothing_was_sent` 为 true，并且不关闭该传输：下一个调用会使用它。自 1.5.0 起。"
+
+#: docs/c/connecting.md
+msgid "After any other failure the transport is closed. The call fails with `KMIP_STATUS_CONNECTION`, or with the kind that `kmip_reply_fail_with(reply, status, why)` says, from 1.6.0 on, as a connection of the library's own does: `KMIP_STATUS_TIMEOUT` (the time of `limit_next_exchange` was over), `KMIP_STATUS_TLS` (the handshake failed, so that nothing was sent), `KMIP_STATUS_HTTP` or `KMIP_STATUS_INVALID_RESPONSE`."
+msgstr "发生其他任何失败之后，都会关闭传输。调用以 `KMIP_STATUS_CONNECTION` 失败，或自 1.6.0 起以 `kmip_reply_fail_with(reply, status, why)` 所说的类别失败，与库自己的连接相同：`KMIP_STATUS_TIMEOUT`（`limit_next_exchange` 的时间已用完）、`KMIP_STATUS_TLS`（握手失败，因此没有发送任何内容）、`KMIP_STATUS_HTTP` 或 `KMIP_STATUS_INVALID_RESPONSE`。"
 
 #: docs/c/connecting.md
 msgid "Such a client is not a TLS connection, so the settings of `kmip_options` do not apply to it; the transport does its own waiting. The client cannot open the transport again and repeats nothing: once an exchange has failed and `close` has been called, every later call fails with `KMIP_STATUS_CONNECTION` without sending anything. Free it and make a new client over a new transport. A reply given with `kmip_reply_set` keeps the transport even when it cannot be read: the call fails with `KMIP_STATUS_INVALID_RESPONSE`, and the next one uses the same transport."
@@ -1898,6 +1910,14 @@ msgid "The name of a value of the enumeration the tag holds: `kmip_value_name(KM
 msgstr "标签所含枚举的某个值的名称：`kmip_value_name(KMIP_TAG_STATE, KMIP_STATE_ACTIVE)` 为 `\"Active\"`。操作的枚举为 `KMIP_TAG_OPERATION`；*Result Reason* 的枚举为 `KMIP_TAG_RESULT_REASON`。对于标准没有定义的值为空指针。"
 
 #: docs/c/messages.md
+msgid "The same names as JSON and XML have them: `\"UniqueIdentifier\"`, `\"SymmetricKey\"`. From 1.6.0 on."
+msgstr "同样的名称在 JSON 和 XML 中的写法：`\"UniqueIdentifier\"`、`\"SymmetricKey\"`。自 1.6.0 起。"
+
+#: docs/c/messages.md
+msgid "Every value of the enumeration the tag holds, or every bit of its mask. False beyond the last. From 1.6.0 on."
+msgstr "标签所含枚举的每个值，或其掩码的每个位。超出最后一个时为 false。自 1.6.0 起。"
+
+#: docs/c/messages.md
 msgid "Every bit of a mask by name: `\"Encrypt \\| Decrypt\"`. To free with `kmip_string_free`."
 msgstr "掩码每个位的名称：`\"Encrypt \\| Decrypt\"`。用 `kmip_string_free` 释放。"
 
@@ -1906,8 +1926,24 @@ msgid "Whether a KMIP version (`KMIP_VERSION_*`) has the tag."
 msgstr "某个 KMIP 版本（`KMIP_VERSION_*`）是否具有该标签。"
 
 #: docs/c/messages.md
-msgid "Those are the names of the specification, with spaces. A trace, a preview and `kmip_item_describe` write the names of the JSON and XML encodings instead, without spaces: `SymmetricKey`."
-msgstr "这些是规范中的名称，带有空格。跟踪、预览和 `kmip_item_describe` 所写的则是 JSON 和 XML 编码的名称，没有空格：`SymmetricKey`。"
+msgid "The tag with that name, of the specification (`\"Unique Identifier\"`) or of JSON and XML (`\"UniqueIdentifier\"`), as it is written there; 0 if there is none. For a name read from a configuration. From 1.6.0 on."
+msgstr "具有该名称的标签，名称可以是规范中的（`\"Unique Identifier\"`），也可以是 JSON 和 XML 中的（`\"UniqueIdentifier\"`），写法须与其中完全一致；没有则为 0。用于从配置中读取的名称。自 1.6.0 起。"
+
+#: docs/c/messages.md
+msgid "The same of a value: `kmip_value_from_name(KMIP_TAG_HASHING_ALGORITHM, \"SHA-256\", &value)`, or `\"SHA_256\"`. False if there is none: 0 is a value, that of `Success`. From 1.6.0 on."
+msgstr "对值做同样的事：`kmip_value_from_name(KMIP_TAG_HASHING_ALGORITHM, \"SHA-256\", &value)`，或 `\"SHA_256\"`。没有则为 false：0 是一个值，即 `Success` 的值。自 1.6.0 起。"
+
+#: docs/c/messages.md
+msgid "A program that offers a list to a person goes through one and names each:"
+msgstr "向用户提供列表的程序会遍历它，并给出每一项的名称："
+
+#: docs/c/messages.md
+msgid "A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`\"C_Initialize\"`, `\"OK\"`), from 1.6.0 on: a message has their number, which is how the library writes them."
+msgstr "自 1.6.0 起，*PKCS#11 Function* 和 *PKCS#11 Return Code* 使用 PKCS#11 的名称（`\"C_Initialize\"`、`\"OK\"`）：消息中含有的是它们的编号，库也按编号书写它们。"
+
+#: docs/c/messages.md
+msgid "The names of `kmip_tag_name` and `kmip_value_name` are those of the specification, with spaces. A trace, a preview and `kmip_item_describe` write the names of the JSON and XML encodings instead, without spaces: `SymmetricKey`."
+msgstr "`kmip_tag_name` 和 `kmip_value_name` 的名称是规范中的名称，带有空格。跟踪、预览和 `kmip_item_describe` 所写的则是 JSON 和 XML 编码的名称，没有空格：`SymmetricKey`。"
 
 #: docs/c/messages.md
 msgid "An attribute is a value with the tag that says which attribute it is. The attributes of a request are a list, a `kmip_attributes`, built with the tag and the value:"
@@ -2385,6 +2421,30 @@ msgstr "`kmip_client_exchange` 通过客户端的连接发送一条由程序编�
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an error. What is of the connection holds: its limits of size, its time limits (`kmip_call.exchange_timeout_ms` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `kmip_async_exchange` does it without waiting: the `response` of its completion function is a `const kmip_bytes *`, lent for the call."
 msgstr "**不会加上客户端的凭据**：消息必须带有自己的凭据，或服务器必须能通过证书识别客户端。消息按原样发送，对响应不作判断：服务器的拒绝与其他任何响应一样是响应，而不是错误。属于连接的内容仍然有效：它的大小限制、时间限制（针对该消息为 `kmip_call.exchange_timeout_ms`）、编码（使用 JSON 或 XML 的连接会转换两者）、丢失时重新打开，以及跟踪。可能已到达服务器的消息绝不会再次发送。[请求钩子](1)会看到它，并放行或拒绝它。`kmip_async_exchange` 不等待地做这件事：其完成函数的 `response` 是 `const kmip_bytes *`，在该次调用期间借出。"
 
+#: docs/c/messages.md
+msgid "The payload that goes in such a message is made from the structure of the request, and the one of an answer is read into the structure of the response, both in the version of the message. From 1.6.0 on."
+msgstr "这种消息中的载荷由请求的结构生成，响应的载荷则读取到响应的结构中，两者都使用消息的版本。自 1.6.0 起。"
+
+#: docs/c/messages.md
+msgid "The *Request Payload* of a request, to free with `kmip_item_free`. What the version cannot say is a `KMIP_STATUS_INVALID_REQUEST`."
+msgstr "请求的 *Request Payload*，用 `kmip_item_free` 释放。版本无法表达的内容为 `KMIP_STATUS_INVALID_REQUEST`。"
+
+#: docs/c/messages.md
+msgid "Fills a request with what an item says: what a transport of the program gets, or a [request hook](1) sees. What its fields point to is of `owner`, to free with `kmip_owner_free`."
+msgstr "用条目所说的内容填写请求：即程序的传输所得到的内容，或[请求钩子](1)所看到的内容。其各字段所指向的内容属于 `owner`，用 `kmip_owner_free` 释放。"
+
+#: docs/c/messages.md
+msgid "Fills a response with what an item says, to free with `kmip_response_free`."
+msgstr "用条目所说的内容填写响应，用 `kmip_response_free` 释放。"
+
+#: docs/c/messages.md
+msgid "The *Response Payload* of a response, with its `extensions`, for a transport that answers by itself."
+msgstr "响应的 *Response Payload*，带有其 `extensions`，用于自行响应的传输。"
+
+#: docs/c/messages.md
+msgid "They are for every operation (`KMIP_OPERATION_*`). An item that is not the payload of that operation is a `KMIP_STATUS_INVALID_ARGUMENT` that names the field. The rest of the message, its header and its batch items, is reached [by its tags](1)."
+msgstr "它们适用于每个操作（`KMIP_OPERATION_*`）。不是该操作载荷的条目为 `KMIP_STATUS_INVALID_ARGUMENT`，并指明字段。消息的其余部分，即消息头和各批处理项，[按标签](1)访问。"
+
 #: docs/c/memory.md
 msgid "Memory: who frees what"
 msgstr "内存：由谁释放什么"
@@ -2430,8 +2490,8 @@ msgid "**Rule 2: what belongs to the library is never freed.** It lives as long 
 msgstr "**规则 2：属于库的内容绝不释放。** 它与程序存在的时间相同："
 
 #: docs/c/memory.md
-msgid "the text that `kmip_status_name`, `kmip_tag_name`, `kmip_value_name`, `kmip_version_name`, `kmip_library_version`, `kmip_openssl_version`, `kmip_vendor_product` and `kmip_vendor_product_at` return;"
-msgstr "`kmip_status_name`、`kmip_tag_name`、`kmip_value_name`、`kmip_version_name`、`kmip_library_version`、`kmip_openssl_version`、`kmip_vendor_product` 和 `kmip_vendor_product_at` 所返回的文本；"
+msgid "the text that `kmip_status_name`, `kmip_tag_name`, `kmip_tag_wire_name`, `kmip_value_name`, `kmip_value_wire_name`, `kmip_version_name`, `kmip_library_version`, `kmip_openssl_version`, `kmip_vendor_product` and `kmip_vendor_product_at` return;"
+msgstr "`kmip_status_name`、`kmip_tag_name`、`kmip_tag_wire_name`、`kmip_value_name`、`kmip_value_wire_name`、`kmip_version_name`、`kmip_library_version`、`kmip_openssl_version`、`kmip_vendor_product` 和 `kmip_vendor_product_at` 所返回的文本；"
 
 #: docs/c/memory.md
 msgid "the entries that `kmip_vendor_tag_at` and `kmip_vendor_value_at` return;"
@@ -2674,6 +2734,10 @@ msgid "**A `char *` is text.** It is freed with `kmip_string_free`. These functi
 msgstr "**`char *` 是文本。** 用 `kmip_string_free` 释放。以下函数会返回它："
 
 #: docs/c/memory.md
+msgid "`kmip_item_describe`, `kmip_item_describe_naming`, `kmip_item_copy_text`, `kmip_item_copy_linked_object`, the text of `kmip_item_copy_linked_id`, `kmip_attributes_copy_name`, `kmip_mask_describe`"
+msgstr "`kmip_item_describe`、`kmip_item_describe_naming`、`kmip_item_copy_text`、`kmip_item_copy_linked_object`、`kmip_item_copy_linked_id` 的文本、`kmip_attributes_copy_name`、`kmip_mask_describe`"
+
+#: docs/c/memory.md
 msgid "`kmip_buffer_free` overwrites the bytes with zeros before releasing them, because a buffer may hold a key. `kmip_string_free` does too, from 1.6.0 on: most of the texts returned this way are names, descriptions and previews, in which the library has already masked what may be secret, but `kmip_item_copy_text` copies whatever text the item holds, and that may be the *Password* of a credential. With an older library, overwrite that copy yourself before freeing it."
 msgstr "`kmip_buffer_free` 在释放之前用零覆盖字节，因为缓冲区可能含有密钥。自 1.6.0 起，`kmip_string_free` 也会这样做：以这种方式返回的文本大多是名称、描述和预览，库已隐去其中可能是机密的内容，但 `kmip_item_copy_text` 会复制条目所含的任何文本，而它可能是凭据的 *Password*。使用更旧的库时，请在释放之前自行覆盖该副本。"
 
@@ -2790,16 +2854,20 @@ msgid "`kmip_async_pool_free`, which waits for what is in flight"
 msgstr "`kmip_async_pool_free`，它会等待正在进行的内容"
 
 #: docs/c/memory.md
+msgid "`kmip_async_opening_free`, once the `kmip_async_pool_open` it was given to has returned"
+msgstr "`kmip_async_opening_free`，在得到它的 `kmip_async_pool_open` 返回之后"
+
+#: docs/c/memory.md
 msgid "The library, for each `exchange` of a `kmip_async_transport`"
 msgstr "库，针对 `kmip_async_transport` 的每次 `exchange`"
 
 #: docs/c/memory.md
-msgid "`kmip_async_reply_set`, `kmip_async_reply_fail` or `kmip_async_reply_fail_unsent`, also when the pool is gone"
-msgstr "`kmip_async_reply_set`、`kmip_async_reply_fail` 或 `kmip_async_reply_fail_unsent`，在连接池已不存在时也是如此"
+msgid "`kmip_async_reply_set`, `kmip_async_reply_fail`, `kmip_async_reply_fail_with` or `kmip_async_reply_fail_unsent`, also when the pool is gone"
+msgstr "`kmip_async_reply_set`、`kmip_async_reply_fail`、`kmip_async_reply_fail_with` 或 `kmip_async_reply_fail_unsent`，在连接池已不存在时也是如此"
 
 #: docs/c/memory.md
-msgid "`kmip_item_structure` and the other makers, `kmip_item_clone`, `kmip_item_decode`, `kmip_item_decode_naming`, `kmip_item_decode_with`, `kmip_send_raw`"
-msgstr "`kmip_item_structure` 以及其他创建函数、`kmip_item_clone`、`kmip_item_decode`、`kmip_item_decode_naming`、`kmip_item_decode_with`、`kmip_send_raw`"
+msgid "`kmip_item_structure` and the other makers, `kmip_item_clone`, `kmip_item_decode`, `kmip_item_decode_naming`, `kmip_item_decode_with`, `kmip_send_raw`, `kmip_request_to_item`, `kmip_response_to_item`"
+msgstr "`kmip_item_structure` 以及其他创建函数、`kmip_item_clone`、`kmip_item_decode`、`kmip_item_decode_naming`、`kmip_item_decode_with`、`kmip_send_raw`、`kmip_request_to_item`、`kmip_response_to_item`"
 
 #: docs/c/memory.md
 msgid "`kmip_item_free`, unless it was added to a structure or a list"
@@ -2810,8 +2878,12 @@ msgid "A response (`kmip_*_response`)"
 msgstr "响应（`kmip_*_response`）"
 
 #: docs/c/memory.md
-msgid "Any `kmip_<operation>`, `kmip_send`, `kmip_send_with`, `kmip_batch_get`"
-msgstr "任何 `kmip_<operation>`、`kmip_send`、`kmip_send_with`、`kmip_batch_get`"
+msgid "Any `kmip_<operation>`, `kmip_send`, `kmip_send_with`, `kmip_batch_get`, `kmip_response_from_item`"
+msgstr "任何 `kmip_<operation>`、`kmip_send`、`kmip_send_with`、`kmip_batch_get`、`kmip_response_from_item`"
+
+#: docs/c/memory.md
+msgid "What a request read from an item points to (`kmip_owner`)"
+msgstr "从条目读取的请求所指向的内容（`kmip_owner`）"
 
 #: docs/c/memory.md
 msgid "A call that fails; `kmip_error_clone`"
@@ -3218,12 +3290,20 @@ msgid "the type has no attribute in 3.0, or the version is not known (0)"
 msgstr "该类型在 3.0 中没有属性，或版本未知（0）"
 
 #: docs/c/shortcuts.md
-msgid "the attribute of a link for a version"
-msgstr "适用于某个版本的链接属性"
+msgid "the attribute of a link for a version, to an identifier or to one of any kind"
+msgstr "链接在某个版本中的属性，指向一个标识符或任何类别的标识符"
 
 #: docs/c/shortcuts.md
 msgid "as above (null)"
 msgstr "同上（空指针）"
+
+#: docs/c/shortcuts.md
+msgid "the linked object with the kind of its identifier"
+msgstr "所链接的对象，带有其标识符的类别"
+
+#: docs/c/shortcuts.md
+msgid "as below (false)"
+msgstr "同下（false）"
 
 #: docs/c/shortcuts.md
 msgid "the *Link Type* and the linked object of a link attribute, in either form"
@@ -3352,6 +3432,10 @@ msgstr "**链接。** 指向另一个对象的链接，在 KMIP 2.0 和 2.1 中�
 #: docs/c/keys.md
 msgid "To add a link, `kmip_attributes_add_item(attributes, kmip_item_link(type, id, version))`."
 msgstr "要增加链接，使用 `kmip_attributes_add_item(attributes, kmip_item_link(type, id, version))`。"
+
+#: docs/c/keys.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `kmip_item_link_to` takes a `kmip_id` (`{.text = \"new-key\", .kind = KMIP_ID_NAME}`), and `kmip_item_copy_linked_id` gives one, with its kind. From 1.6.0 on."
+msgstr "在 KMIP 3.0 中，链接可以用对象的 *Name* 而不是其标识符来指明对象：`kmip_item_link_to` 接受 `kmip_id`（`{.text = \"new-key\", .kind = KMIP_ID_NAME}`），`kmip_item_copy_linked_id` 给出标识符及其类别。自 1.6.0 起。"
 
 #: docs/c/keys.md
 msgid "**Change.** Each of these takes the attribute as one item:"
@@ -3618,8 +3702,8 @@ msgid "A setting cannot be used: a certificate or key that cannot be read, a cip
 msgstr "无法使用某项设置：无法读取的证书或密钥、遭到拒绝的密码套件列表、不是单独名称或地址的主机（`kms.example.com:5696`）。来自[信封](1)时：超出界限的设置、它不接受的 KMS 密钥、无法读取或写入的文件或流。"
 
 #: docs/c/errors.md
-msgid "`kmip_error_nothing_was_sent` says. No for a setting, and for an argument that a key, an envelope or a cloud does not take. Yes, or perhaps, when a signature cannot be checked here, the server gave something that is not a public key, or an [envelope](1) or a [transfer](2) fails after its first request: it says false (true before 1.6.0)."
-msgstr "由 `kmip_error_nothing_was_sent` 说明。对于设置，以及密钥、信封或云不接受的参数，为否。如果签名无法在此处检查、服务器给出的内容不是公钥，或者[信封](1)或[转移](2)在第一个请求之后失败，则为是或可能：它会给出 false（1.6.0 之前为 true）。"
+msgid "No for a setting. Perhaps for a key, an [envelope](1), a cloud or a [transfer](2), which may fail after their first request, as when a signature cannot be checked here: `kmip_error_nothing_was_sent` is false of them, whenever it came (true before 1.6.0)."
+msgstr "对于设置，否。对于密钥、[信封](1)、云或[转移](2)，可能：它们可能在第一个请求之后失败，例如签名无法在此处检查时。对于它们，无论错误在何时发生，`kmip_error_nothing_was_sent` 都为 false（1.6.0 之前为 true）。"
 
 #: docs/c/errors.md
 msgid "The connection could not be opened, or was lost."
@@ -3804,6 +3888,18 @@ msgstr "供人阅读的同一响应的文本：JSON 和 XML 按原样，TTLV 为
 #: docs/c/errors.md
 msgid "What the error knows as values, a `kmip_error_values` ([below](1)). From 1.4.0 on."
 msgstr "错误以值的形式所知道的内容，即 `kmip_error_values`（[见下文](1)）。自 1.4.0 起。"
+
+#: docs/c/errors.md
+msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. Each is a `kmip_load_problem`."
+msgstr "遭到拒绝的厂商文件（[你自己的厂商](1)）中的所有错误，逐项列出：所在行、列、键以及错误内容；对于 profile，只有第一个错误。自 1.6.0 起。每一项为一个 `kmip_load_problem`。"
+
+#: docs/c/errors.md
+msgid "0, and null."
+msgstr "0 和空指针。"
+
+#: docs/c/errors.md
+msgid "A `kmip_sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. Null if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr "一个 `kmip_sent`，说明服务器所拒绝的请求是如何写出的：它的操作、编码、所使用的设置（先是调用的设置，再是连接的设置，然后是其 profile 的设置）以及 profile。由此可以判断原因是否可能在于某项设置。如果服务器没有拒绝该请求，或该请求不是由库写出的，则为空指针。自 1.6.0 起。"
 
 #: docs/c/errors.md
 msgid "A copy, to keep an error that is only lent."
@@ -4786,6 +4882,10 @@ msgid "`TlsConfig::minimum_version`. The other is `KMIP_TLS_1_3`."
 msgstr "`TlsConfig::minimum_version`。另一个值为 `KMIP_TLS_1_3`。"
 
 #: docs/c/options.md
+msgid "`crl_file`, `crl_files` (a list of more files; from 1.6.0 on)"
+msgstr "`crl_file`、`crl_files`（更多文件的列表；自 1.6.0 起）"
+
+#: docs/c/options.md
 msgid "`false`: a later connection offers the TLS session of an earlier one"
 msgstr "`false`：之后的连接会提供先前连接的 TLS 会话"
 
@@ -5234,6 +5334,10 @@ msgid "Whether only the forms of the Profiles are read ([profiles.md](1))."
 msgstr "是否只读取 Profiles 的各形式（[profiles.md](1)）。"
 
 #: docs/c/options.md
+msgid "`kmip_settings_naming(&settings, &naming, &error)` fills all of them but `vendors` from the settings of a client (`kmip_client_settings`), for an item or a listener that should do as the client does. From 1.6.0 on."
+msgstr "`kmip_settings_naming(&settings, &naming, &error)` 根据客户端的设置（`kmip_client_settings`）填写除 `vendors` 以外的全部字段，用于应与客户端行为一致的条目或监听器。自 1.6.0 起。"
+
+#: docs/c/options.md
 msgid "A listener: `kmip_listener_options`"
 msgstr "监听器：`kmip_listener_options`"
 
@@ -5586,8 +5690,8 @@ msgid "How many connections the pool may have."
 msgstr "连接池可以有多少个连接。"
 
 #: docs/c/pools.md
-msgid "How many are open and not in use."
-msgstr "有多少个已打开而没有使用。"
+msgid "How many nobody is using. One that was closed, after a failure, a cancelled request or each request, counts too: its next request opens it again."
+msgstr "当前没有人使用的连接数。在失败、取消请求或每个请求之后关闭的连接也计算在内：它的下一个请求会重新打开它。"
 
 #: docs/c/pools.md
 msgid "How many it has lent and not had back. From 1.2.0 on."
@@ -5598,8 +5702,16 @@ msgid "Check and describe a request as a client of the pool would send it ([diag
 msgstr "按连接池的客户端会发送的样子检查和描述请求（[诊断](1)），不需要连接：既不打开连接也不等待连接。KMIP 版本为第一个连接所协商的版本；在此之前为 `versions` 中最新的。自 1.4.0 起。"
 
 #: docs/c/pools.md
-msgid "Closes the pool and the clients it lent, each after the call it is in, from any thread. From then on `kmip_pool_get`, one that waits too, and every call of those clients fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. The clients, and then the pool, are still to be freed. From 1.5.0 on."
-msgstr "从任何线程关闭连接池及其借出的客户端，每个都在进行中的调用之后关闭。从那时起，`kmip_pool_get`（包括正在等待的）以及这些客户端的每个调用都以 `KMIP_STATUS_CONFIGURATION` 失败，并且不发送任何内容。仍需要释放各客户端，然后释放连接池。自 1.5.0 起。"
+msgid "Closes the pool and the clients it lent, each after the call it is in, from any thread. From then on `kmip_pool_get`, one that waits too, and every call of those clients fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. The clients, and then the pool, are still to be freed. It does not wait for the calls under way. From 1.5.0 on."
+msgstr "从任何线程关闭连接池及其借出的客户端，每个都在进行中的调用之后关闭。从那时起，`kmip_pool_get`（包括正在等待的）以及这些客户端的每个调用都以 `KMIP_STATUS_CONFIGURATION` 失败，并且不发送任何内容。仍需要释放各客户端，然后释放连接池。它不等待进行中的调用。自 1.5.0 起。"
+
+#: docs/c/pools.md
+msgid "The same, and returns once no request of the clients it lent is under way. Not from a function that a request waits for (a trace, a request hook, a transport). From 1.6.0 on."
+msgstr "同样，但在借出的客户端不再有进行中的请求之后才返回。不能从某个请求所等待的函数（跟踪、请求钩子、传输）中调用。自 1.6.0 起。"
+
+#: docs/c/pools.md
+msgid "Whether it was closed. From 1.6.0 on."
+msgstr "它是否已关闭。自 1.6.0 起。"
 
 #: docs/c/pools.md
 msgid "Closes the pool, as `kmip_pool_close` does, and frees it: no other call may be using the pool. A client it lent may be freed before or after; until then its calls fail with `KMIP_STATUS_CONFIGURATION`."
@@ -5710,8 +5822,12 @@ msgid "It waits for the pool, which is waiting for the function. `kmip_async_req
 msgstr "后者会等待连接池，而连接池正在等待该函数。`kmip_async_request_validate`、`kmip_async_request_preview` 以及[更改连接池](1)的各函数则可以调用：它们不需要连接。"
 
 #: docs/c/pools.md
-msgid "Makes the pool and starts its thread. It opens the first connection now, to agree the KMIP version: if the server cannot be reached, this is what fails."
-msgstr "创建连接池并启动其线程。它此时就打开第一个连接，以协商 KMIP 版本：如果无法连接服务器，失败的就是它。"
+msgid "Makes the pool and starts its thread. It opens the first connection now, to agree the KMIP version: if the server cannot be reached, this is what fails. It holds the thread that calls it until then: a program that must not wait calls it in another."
+msgstr "创建连接池并启动其线程。它此时就打开第一个连接，以协商 KMIP 版本：如果无法连接服务器，失败的就是它。在此之前，它会占用调用它的线程：不得等待的程序要在另一个线程中调用它。"
+
+#: docs/c/pools.md
+msgid "The same, and another thread can end it: it takes a `kmip_async_opening`, from `kmip_async_opening_new`. After `kmip_async_opening_cancel` it fails with `KMIP_STATUS_CANCELLED`, also if it is called later. While the system looks for the address of the host it returns once the system has answered. `kmip_async_opening_free` frees the opening, once `kmip_async_pool_open` has returned. From 1.6.0 on."
+msgstr "同样，但另一个线程可以结束它：它接受由 `kmip_async_opening_new` 得到的 `kmip_async_opening`。在 `kmip_async_opening_cancel` 之后，它以 `KMIP_STATUS_CANCELLED` 失败，之后才调用它时也是如此。如果系统正在查询主机的地址，则在系统应答之后才返回。`kmip_async_opening_free` 在 `kmip_async_pool_open` 返回之后释放该打开对象。自 1.6.0 起。"
 
 #: docs/c/pools.md
 msgid "The same over [a transport of yours](1)."
@@ -5722,6 +5838,14 @@ msgid "Waits until every request given has been answered and its function has re
 msgstr "等待所给的每个请求都得到响应并且其函数已返回，然后关闭各连接并停止线程。程序就是这样等待所发送的一切的。"
 
 #: docs/c/pools.md
+msgid "Closes the pool and does not wait, from any thread, a completion function too. The requests under way end as they would. Those that wait for a connection, and every one given later, fail with `KMIP_STATUS_CONFIGURATION` and are not sent. The pool is still to be freed, and `kmip_async_pool_free` waits for the requests under way. From 1.6.0 on."
+msgstr "关闭连接池而不等待，可以从任何线程调用，包括从完成函数。进行中的请求照常结束。正在等待连接的请求，以及之后给出的每个请求，都以 `KMIP_STATUS_CONFIGURATION` 失败，并且不会发送。仍需要释放连接池，`kmip_async_pool_free` 会等待进行中的请求。自 1.6.0 起。"
+
+#: docs/c/pools.md
+msgid "Whether `kmip_async_pool_close` was called. From 1.6.0 on."
+msgstr "是否已调用 `kmip_async_pool_close`。自 1.6.0 起。"
+
+#: docs/c/pools.md
 msgid "Cancels the requests in flight given with a `user` ([below](1)). From 1.4.0 on."
 msgstr "取消随某个 `user` 给出的进行中的请求（[见下文](1)）。自 1.4.0 起。"
 
@@ -5730,8 +5854,8 @@ msgid "The KMIP version the pool speaks."
 msgstr "连接池所使用的 KMIP 版本。"
 
 #: docs/c/pools.md
-msgid "How many connections it may have, how many are open and free, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives."
-msgstr "它可以有多少个连接，有多少个已打开并空闲，目前有多少个借给请求（自 1.2.0 起），以及有多少个请求没有完成：请求一直计入，直到其完成函数返回，而不仅仅是响应到达。"
+msgid "How many connections it may have, how many nobody is using, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives."
+msgstr "它可以有多少个连接，有多少个没有人使用，目前有多少个借给请求（自 1.2.0 起），以及有多少个请求没有完成：请求一直计入，直到其完成函数返回，而不仅仅是响应到达。"
 
 #: docs/c/pools.md
 msgid "What every `kmip_async_<operation>` calls: the operation as a number, and with a `kmip_call` ([more than the fields of a request](1))."
@@ -5898,12 +6022,20 @@ msgid "Live only until `exchange` returns. Copy what is needed later, and erase 
 msgstr "只存在到 `exchange` 返回。请复制之后需要的内容，并擦除该副本：其中可能带有密钥或密码。"
 
 #: docs/c/pools.md
-msgid "Yours from the moment `exchange` is called. Give it back **exactly once**, with `kmip_async_reply_set`, `kmip_async_reply_fail` or `kmip_async_reply_fail_unsent`, inside `exchange` or later, from any thread. They free it."
-msgstr "从调用 `exchange` 的那一刻起归你所有。请用 `kmip_async_reply_set`、`kmip_async_reply_fail` 或 `kmip_async_reply_fail_unsent` **恰好交还一次**，在 `exchange` 内部或之后，从任何线程。它们会释放它。"
+msgid "Yours from the moment `exchange` is called. Give it back **exactly once**, with `kmip_async_reply_set`, `kmip_async_reply_fail`, `kmip_async_reply_fail_with` or `kmip_async_reply_fail_unsent`, inside `exchange` or later, from any thread. They free it."
+msgstr "从调用 `exchange` 的那一刻起归你所有。请用 `kmip_async_reply_set`、`kmip_async_reply_fail`、`kmip_async_reply_fail_with` 或 `kmip_async_reply_fail_unsent` **恰好交还一次**，在 `exchange` 内部或之后，从任何线程。它们会释放它。"
 
 #: docs/c/pools.md
 msgid "`kmip_async_reply_fail_unsent` says it, for what the transport finds before it writes: the call fails with `KMIP_STATUS_CONFIGURATION`, and the pool keeps the transport for the next one. From 1.5.0 on."
 msgstr "`kmip_async_reply_fail_unsent` 用于传输在写入之前所发现的问题：调用以 `KMIP_STATUS_CONFIGURATION` 失败，连接池为下一个调用保留该传输。自 1.5.0 起。"
+
+#: docs/c/pools.md
+msgid "Another kind of failure"
+msgstr "其他类别的失败"
+
+#: docs/c/pools.md
+msgid "`kmip_async_reply_fail` is `KMIP_STATUS_CONNECTION`. `kmip_async_reply_fail_with` says another, as [`kmip_reply_fail_with`](1) does for a client. The pool closes the transport after either. From 1.6.0 on."
+msgstr "`kmip_async_reply_fail` 是 `KMIP_STATUS_CONNECTION`。`kmip_async_reply_fail_with` 则指明其他类别，与 [`kmip_reply_fail_with`](1) 对客户端所做的相同。无论使用哪一个，连接池随后都会关闭传输。自 1.6.0 起。"
 
 #: docs/c/pools.md
 msgid "An answer that comes late"
@@ -5918,8 +6050,8 @@ msgid "An answer that never comes"
 msgstr "永远不来的响应"
 
 #: docs/c/pools.md
-msgid "The call fails with `KMIP_STATUS_TIMEOUT` after 120 seconds, or after the `exchange_timeout_ms` of its `kmip_call`. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free."
-msgstr "调用在 120 秒之后，或在其 `kmip_call` 的 `exchange_timeout_ms` 之后，以 `KMIP_STATUS_TIMEOUT` 失败。在此之前，`kmip_async_pool_free` 会等待它。没有限制（负数）的调用会一直等到给出回复，释放也是如此。"
+msgid "The call fails with `KMIP_STATUS_TIMEOUT` after the `exchange_timeout_ms` of its `kmip_call`; if that says none, after that of the transport (from 1.6.0 on); and if neither does, after 120 seconds. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free."
+msgstr "调用在其 `kmip_call` 的 `exchange_timeout_ms` 之后以 `KMIP_STATUS_TIMEOUT` 失败；如果其中没有指定，则在传输所指定的时间（自 1.6.0 起）之后；如果两者都没有指定，则在 120 秒之后。在此之前，`kmip_async_pool_free` 会等待它。没有限制（负数）的调用会一直等到给出回复，释放也是如此。"
 
 #: docs/c/pools.md
 msgid "Called once, when no more messages will be given: when an exchange fails, runs out of time or is cancelled, before that request's completion function; when the pool is freed, before `kmip_async_pool_free` returns; or by `kmip_async_pool_over` when it fails after taking the transport. It runs on the pool's thread, or on the one that frees or makes the pool. Not called if the structure is refused (a `size` not set, no `exchange`). May be null."
@@ -5940,6 +6072,10 @@ msgstr "与 `kmip_transport` 中相同：每次在没有进行中的请求时由
 #: docs/c/pools.md
 msgid "Told, before the `exchange` of a call with an `exchange_timeout_ms` of its own, the milliseconds that exchange may take (negative: no limit). For a transport that passes it on: the pool ends the exchange by itself. On the pool's thread; it must not block. May be null. From 1.5.0 on."
 msgstr "对于有自己 `exchange_timeout_ms` 的调用，在其 `exchange` 之前得知该次交互可以使用的毫秒数（负数：没有限制）。用于继续传递该限制的传输：连接池自身会结束该次交互。在连接池的线程上运行；不得阻塞。可以为空指针。自 1.5.0 起。"
+
+#: docs/c/pools.md
+msgid "How long an exchange may take if its call does not say. 0: 120 seconds; negative: no limit. From 1.6.0 on."
+msgstr "如果交互的调用没有指定，该交互可以用多长时间。0：120 秒；负数：没有限制。自 1.6.0 起。"
 
 #: docs/c/pools.md
 msgid "With 0, `kmip_async_pool_over` asks the server and waits for the answer: it must not depend on the thread that made the call (an event loop of yours, for one)."
@@ -6058,6 +6194,10 @@ msgid "The authorities whose servers are accepted: those of all of them. A revoc
 msgstr "所接受的服务器的 CA：接受其中所有 CA 的服务器。如果其中有吊销列表，`kmip_listener_bind` 会拒绝：因为不会有任何环节查看它。"
 
 #: docs/c/server-requests.md
+msgid "`crl_file`, `crl_files` (a list of more files), `crl_pem`"
+msgstr "`crl_file`、`crl_files`（更多文件的列表）、`crl_pem`"
+
+#: docs/c/server-requests.md
 msgid "The encoding of the messages, straight over TLS: a `KMIP_ENCODING_*`."
 msgstr "直接基于 TLS 时消息的编码：一个 `KMIP_ENCODING_*`。"
 
@@ -6152,6 +6292,10 @@ msgstr "该服务器连接时所用的地址，用 `kmip_string_free` 释放。"
 #: docs/c/server-requests.md
 msgid "The next bytes of what comes before the TLS handshake, as many as asked for ([behind a balancer](1)). From 1.5.0 on."
 msgstr "TLS 握手之前到达的内容的后续字节，数量由你指定（[在负载均衡器之后](1)）。自 1.5.0 起。"
+
+#: docs/c/server-requests.md
+msgid "The number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake. From 1.6.0 on."
+msgstr "其套接字的编号（文件描述符，在 Windows 上为 `SOCKET`），用于以 `setsockopt` 设置监听器没有相应设置的内容。套接字仍归库所有：不要关闭、读取或写入它，也不要在握手之后使用它。自 1.6.0 起。"
 
 #: docs/c/server-requests.md
 msgid "The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread."
@@ -6254,8 +6398,8 @@ msgid "A request the library cannot read is still answered: the reply is then a 
 msgstr "对库无法读取的请求仍会作出响应：这时回复是给服务器的 KMIP 错误响应，而该调用成功。"
 
 #: docs/c/server-requests.md
-msgid "`kmip_respond_with` also takes the *Time Stamp* of the response, in seconds since 1970 (null: now), and the largest size and the deepest nesting of the request (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`kmip_respond_with` 还接受响应的 *Time Stamp*，为自 1970 年起的秒数（空指针：当前时间），以及请求的最大大小和最深嵌套（0：16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。请求可以有 262,144 个条目，如果按 `max_message_size` 每 64 字节一个计算得出的数更大，则为该数；此调用不会更改它。自 1.6.0 起，响应的字节数最多为请求的 *Maximum Response Size* 所说的数，并且最多为 `max_message_size`，如果 64 KiB 更大则为 64 KiB：放不下的内容会以 *Response Too Large* 拒绝。"
+msgid "`kmip_respond_with` also takes the *Time Stamp* of the response, in seconds since 1970 (null: now), and the largest size and the deepest nesting of the request (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more. `kmip_respond_within`, from 1.6.0 on, takes the most items too, in `max_message_items` (0: those). From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgstr "`kmip_respond_with` 还接受响应的 *Time Stamp*，为自 1970 年起的秒数（空指针：当前时间），以及请求的最大大小和最深嵌套（0：16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。请求可以有 262,144 个条目，如果按 `max_message_size` 每 64 字节一个计算得出的数更大，则为该数。`kmip_respond_within`（自 1.6.0 起）还在 `max_message_items` 中接受最大条目数（0：上述数值）。自 1.6.0 起，响应的字节数最多为请求的 *Maximum Response Size* 所说的数，并且最多为 `max_message_size`，如果 64 KiB 更大则为 64 KiB：放不下的内容会以 *Response Too Large* 拒绝。"
 
 #: docs/c/server-requests.md
 msgid "On a connection of a listener, `kmip_connection_receive` and `kmip_connection_reply` do what `kmip_connection_serve` does, one message at a time: for a program that does something between two of them. The `data` of the request is null when the server closed the connection. The times and the limits are those of the listener."
@@ -6322,8 +6466,8 @@ msgid "`kmip_probe_options`, from `KMIP_PROBE_OPTIONS_INIT`:"
 msgstr "`kmip_probe_options`，从 `KMIP_PROBE_OPTIONS_INIT` 开始："
 
 #: docs/c/probe.md
-msgid "A `kmip_options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr "一个 `kmip_options`，含有 `host`、TLS 的各字段、各等待时间（`timeout_ms`、`connect_timeout_ms`、`exchange_timeout_ms`）、`max_message_size`、`max_depth`、`username`、`password` 和 `credentials`、`https_path`，并在 `versions` 中含有要实测的版本。其他一切由探测工具自行决定：设置了其他任何字段都会遭到拒绝，并指明其名称。"
+msgid "A `kmip_options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, `connection` (`KMIP_CONNECTION_PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
+msgstr "`kmip_options`，含有 `host`、TLS 的各字段、各等待时间（`timeout_ms`、`connect_timeout_ms`、`exchange_timeout_ms`）、`max_message_size`、`max_depth`、`username`、`password` 和 `credentials`、`https_path`、`connection`（`KMIP_CONNECTION_PER_REQUEST`，自 1.6.0 起，用于在响应之后关闭连接的服务器），并在 `versions` 中含有要实测的版本。其他一切由探测工具自行决定：设置了其他任何字段都会遭到拒绝，并指明其名称。"
 
 #: docs/c/probe.md
 msgid "Which ways of talking to the server to measure: `KMIP_PROBE_TRANSPORT_TTLV_TLS`, `KMIP_PROBE_TRANSPORT_TTLV_HTTPS`, `KMIP_PROBE_TRANSPORT_JSON_HTTPS`, `KMIP_PROBE_TRANSPORT_XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -6682,6 +6826,10 @@ msgid "The names in JSON and XML, the text for a person and the check of the pro
 msgstr "之后，JSON 和 XML 中的名称、供人阅读的文本以及对产品版本的检查，都与其他任何产品相同。再次加载同一个文件不会改变任何内容。如果文件不符合格式，就会遭到拒绝，并在一个错误的文本中给出全部有误之处，每一处都带有行号以及应为什么内容（`kmipkit vendor check` 会[在程序运行之前](1)说明同样的内容）；如果其内容与库已有的该产品的表不一致，也会遭到拒绝：`KMIP_STATUS_INVALID_ARGUMENT`。文件中的厂商属性会接受检查，但不会保留：它们不需要表（[按厂商和名称](2)）。自 1.5.0 起；当时没有 `format` 的文件仍可加载。"
 
 #: docs/c/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `kmip_error_problem_at(error, index)` (a `kmip_load_problem`; `kmip_error_problem_count` says how many). And `kmip_vendor_validate(text, &error)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr "每一项错误也是一个值，含有所在行、列、键以及错误内容：`kmip_error_problem_at(error, index)`（一个 `kmip_load_problem`；`kmip_error_problem_count` 说明有多少项）。`kmip_vendor_validate(text, &error)` 检查文件的文本但不加载它，与 `kmipkit vendor check` 相同：在这项检查中，没有 `format` 的文件会遭到拒绝。两者都自 1.6.0 起。"
+
+#: docs/c/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `kmip_vendor_value(acme, kmip_vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
 msgstr "产品自有的枚举使用其标签的名称，它的值通过该标签取得，就像 KMIP 的值通过 KMIP 的标签取得一样：`kmip_vendor_value(acme, kmip_vendor_tag(acme, \"RackColor\"), \"DarkRed\")`。自 1.6.0 起。"
 
@@ -6848,6 +6996,10 @@ msgstr "该事件所属的异步连接池请求：随其完成函数给出的 `u
 #: docs/c/diagnostics.md
 msgid "All, in an asynchronous pool."
 msgstr "全部，在异步连接池中。"
+
+#: docs/c/diagnostics.md
+msgid "Of a call that was cancelled (`error_kind` is `KMIP_STATUS_CANCELLED`), whether it is certain that nothing of it was sent. False: the server may have done it. In every other event it is false, and says nothing. From 1.6.0 on."
+msgstr "对于已取消的调用（`error_kind` 为 `KMIP_STATUS_CANCELLED`），说明是否可以确定没有发送其任何内容。false：服务器可能已经执行了它。在其他每个事件中都为 false，不说明任何内容。自 1.6.0 起。"
 
 #: docs/c/diagnostics.md
 msgid "A field that is not set for an event is null or 0."
@@ -7058,8 +7210,8 @@ msgid "Which library is loaded"
 msgstr "加载的是哪个库"
 
 #: docs/c/diagnostics.md
-msgid "`kmip_library_version()` is the version of the library the program runs with (`\"1.5.1\"`), and `kmip_abi_version()` the number of its binary interface (`2`). The header has no version of its own; it has the ABI it describes, `KMIP_ABI_VERSION`. A program that compares the two at start finds a library it cannot use before its first call ([the ABI](1), [stability](2)). `kmip_openssl_version()` (from 1.1.0 on) is the OpenSSL it runs with, as OpenSSL names itself (`\"OpenSSL 3.5.5 27 Jan 2026\"`): the system's or the one built in, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](3))."
-msgstr "`kmip_library_version()` 是程序运行时所用的库的版本（`\"1.5.1\"`），`kmip_abi_version()` 是其二进制接口的编号（`2`）。头文件没有自己的版本；它具有自己所描述的 ABI，即 `KMIP_ABI_VERSION`。在启动时比较两者的程序，可以在第一次调用之前发现无法使用的库（[ABI](1)、[稳定性](2)）。`kmip_openssl_version()`（自 1.1.0 起）是它运行时所用的 OpenSSL，使用 OpenSSL 自己的名称（`\"OpenSSL 3.5.5 27 Jan 2026\"`）：系统的或内置的，用于得知 OpenSSL 的某个安全公告是否涉及该程序（[OpenSSL](3)）。"
+msgid "`kmip_library_version()` is the version of the library the program runs with (`\"1.6.0\"`), and `kmip_abi_version()` the number of its binary interface (`2`). The header has no version of its own; it has the ABI it describes, `KMIP_ABI_VERSION`. A program that compares the two at start finds a library it cannot use before its first call ([the ABI](1), [stability](2)). `kmip_openssl_version()` (from 1.1.0 on) is the OpenSSL it runs with, as OpenSSL names itself (`\"OpenSSL 3.5.5 27 Jan 2026\"`): the system's or the one built in, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](3))."
+msgstr "`kmip_library_version()` 是程序运行时所用的库的版本（`\"1.6.0\"`），`kmip_abi_version()` 是其二进制接口的编号（`2`）。头文件没有自己的版本；它具有自己所描述的 ABI，即 `KMIP_ABI_VERSION`。在启动时比较两者的程序，可以在第一次调用之前发现无法使用的库（[ABI](1)、[稳定性](2)）。`kmip_openssl_version()`（自 1.1.0 起）是它运行时所用的 OpenSSL，使用 OpenSSL 自己的名称（`\"OpenSSL 3.5.5 27 Jan 2026\"`）：系统的或内置的，用于得知 OpenSSL 的某个安全公告是否涉及该程序（[OpenSSL](3)）。"
 
 #: docs/c/diagnostics.md
 msgid "From 1.5.0 on, `kmip_copy_fips_state()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module. Each place may be null; the two texts are freed with `kmip_string_free`."
@@ -7090,8 +7242,8 @@ msgid "The texts live only during the call of the trace function: a program that
 msgstr "各文本只在跟踪函数的调用期间存在：要把文本保留为标签的程序需复制它。使用该连接池的客户端的每个线程都会调用该函数，可能同时调用：它所计数的内容要用锁保护。"
 
 #: docs/c/telemetry.md
-msgid "`kmip_pool_in_use(pool)` says how many connections the pool has lent and not had back, `kmip_pool_idle(pool)` how many are open and unused, and `kmip_pool_size(pool)` the most it opens. `kmip_async_pool_in_use`, `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an asynchronous pool. A program reads them when its metrics are collected."
-msgstr "`kmip_pool_in_use(pool)` 说明连接池借出而尚未收回的连接数，`kmip_pool_idle(pool)` 说明已打开而没有使用的连接数，`kmip_pool_size(pool)` 说明它最多打开的连接数。对于异步连接池，同样的函数为 `kmip_async_pool_in_use`、`kmip_async_pool_idle` 和 `kmip_async_pool_size`。程序在收集其指标时读取它们。"
+msgid "`kmip_pool_in_use(pool)` says how many connections the pool has lent and not had back, `kmip_pool_idle(pool)` how many nobody is using, and `kmip_pool_size(pool)` the most it opens. `kmip_async_pool_in_use`, `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an asynchronous pool. A program reads them when its metrics are collected."
+msgstr "`kmip_pool_in_use(pool)` 说明连接池借出而尚未收回的连接数，`kmip_pool_idle(pool)` 说明没有人使用的连接数，`kmip_pool_size(pool)` 说明它最多打开的连接数。对于异步连接池，同样的函数为 `kmip_async_pool_in_use`、`kmip_async_pool_idle` 和 `kmip_async_pool_size`。程序在收集其指标时读取它们。"
 
 #: docs/c/telemetry.md
 msgid "OpenTelemetry has no library for C, so the adapter uses the one for C++, [opentelemetry-cpp](1), 1.12 or later. It is a header that has its own source, `kmipkit_otel.h`, beside `kmipkit.h`. The library does not depend on it: a program that does not include it needs nothing."
@@ -7374,8 +7526,8 @@ msgid "`NULL` items: all the client can see"
 msgstr "`NULL` 条目：客户端能看到的全部对象"
 
 #: docs/c/transfer.md
-msgid "Only these objects, by their identifier in the source. A list of none moves none"
-msgstr "只转移这些对象，按其在源服务器中的标识符。没有任何条目的列表不转移任何对象"
+msgid "Only these objects, by their identifier in the source. A list of none moves none, and a note of the report says so"
+msgstr "只转移这些对象，按其在源服务器中的标识符。没有任何条目的列表不转移任何对象，并由报告中的一条说明指出"
 
 #: docs/c/transfer.md
 msgid "Of the report"
@@ -8070,8 +8222,8 @@ msgid "Part of the [C guide](1). What can be relied on today, what can change, a
 msgstr "[C 指南](1)的一部分。目前可以依赖什么，什么可能会改变，以及头文件如何为日后的扩充而编写。项目的发布版本以及适用于每种语言的承诺见[治理](2)。"
 
 #: docs/c/stability.md
-msgid "`1.5.1`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](1))."
-msgstr "`1.5.1`：`kmip_library_version()`，以及 `kmipkit.pc` 中的 `Version`。它有自己的版本线，以 `c-vX.Y.Z` 发布（[发布版本](1)）。"
+msgid "`1.6.0`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](1))."
+msgstr "`1.6.0`：`kmip_library_version()`，以及 `kmipkit.pc` 中的 `Version`。它有自己的版本线，以 `c-vX.Y.Z` 发布（[发布版本](1)）。"
 
 #: docs/c/stability.md
 msgid "ABI"
@@ -8082,8 +8234,8 @@ msgid "`2` from 1.5.0 on, `1` before: `KMIP_ABI_VERSION` in `kmipkit.h`, `kmip_a
 msgstr "自 1.5.0 起为 `2`，之前为 `1`：头文件 `kmipkit.h` 中的 `KMIP_ABI_VERSION`，库中的 `kmip_abi_version()`。"
 
 #: docs/c/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, [`v1.5.1`](1). 1.5.0 and 1.5.1 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
-msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0 和 1.5.1，[`v1.5.1`](1)。1.5.0 和 1.5.1 属于 ABI 2，之前的属于 ABI 1。由 CI 构建：每个平台一个归档，含有各头文件、共享库和静态库以及 `kmipkit.pc`，并带有校验和、SBOM 和来源证明（[发布版本包含什么](2)）。也可以从克隆的仓库构建库（[构建](3)）。没有系统软件包。"
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, [`v1.6.0`](1). 1.5.0, 1.5.1 and 1.6.0 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1 和 1.6.0，[`v1.6.0`](1)。1.5.0、1.5.1 和 1.6.0 属于 ABI 2，之前的属于 ABI 1。由 CI 构建：每个平台一个归档，含有各头文件、共享库和静态库以及 `kmipkit.pc`，并带有校验和、SBOM 和来源证明（[发布版本包含什么](2)）。也可以从克隆的仓库构建库（[构建](3)）。没有系统软件包。"
 
 #: docs/c/stability.md
 msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](2)."
@@ -8342,8 +8494,8 @@ msgid "Initialisation"
 msgstr "初始化"
 
 #: docs/c/bindings.md
-msgid "None: nothing to call first, nothing to call at exit. Two parts of a process share only the logs (`kmip_log_set`) and the server profiles it loads (`kmip_profile_load_file`)."
-msgstr "没有：不需要先调用任何内容，退出时也不需要调用任何内容。一个进程的两个部分只共用日志（`kmip_log_set`）和所加载的服务器 profile（`kmip_profile_load_file`）。"
+msgid "None: nothing to call first, nothing to call at exit. Two parts of a process share only the logs (`kmip_log_set`) and the server profiles and the vendors it loads (`kmip_profile_load_file`, `kmip_vendor_load_file`)."
+msgstr "没有：不需要先调用任何内容，退出时也不需要调用任何内容。一个进程的两个部分只共用日志（`kmip_log_set`）和所加载的服务器 profile 和厂商（`kmip_profile_load_file`、`kmip_vendor_load_file`）。"
 
 #: docs/c/bindings.md
 msgid "Calling convention"
@@ -8610,8 +8762,8 @@ msgid "`on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions` 
 msgstr "`kmip_handler` 的 `on_put`、`on_notify`、`on_query`、`on_message`、`on_message_extensions`"
 
 #: docs/c/bindings.md
-msgid "The thread inside `kmip_connection_serve`, `kmip_client_serve`, `kmip_respond` or `kmip_respond_with`."
-msgstr "处于 `kmip_connection_serve`、`kmip_client_serve`、`kmip_respond` 或 `kmip_respond_with` 内部的线程。"
+msgid "The thread inside `kmip_connection_serve`, `kmip_client_serve`, `kmip_respond`, `kmip_respond_with` or `kmip_respond_within`."
+msgstr "处于 `kmip_connection_serve`、`kmip_client_serve`、`kmip_respond`、`kmip_respond_with` 或 `kmip_respond_within` 内部的线程。"
 
 #: docs/c/bindings.md
 msgid "That call returns."

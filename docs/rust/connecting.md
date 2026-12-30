@@ -654,7 +654,10 @@ drops the transport, and every later call fails at once with kind
 a request that could not be written, or a JSON or XML answer that arrived
 whole but is not KMIP leaves the connection as it was, and the client keeps
 it. So does an `Error::Configuration` of the transport itself, which says that it sent
-nothing (a message too large for the tunnel, a tunnel that is not up yet). The asynchronous
+nothing (a message too large for the tunnel, a tunnel that is not up yet). The error of
+the transport says the kind of the call's: an `Error::Io` of kind `TimedOut` is `Timeout`,
+and any other `Connection`; `Error::Handshake` is `Tls`, `Error::Http` is `Http`, and
+`Error::Framing(DecodeError::other(why))`, from 1.6.0 on, is `InvalidResponse`. The asynchronous
 counterpart is `kmipkit::aio::AsyncTransport`, given to
 `aio::Client::over` or, for several tasks, to
 [`aio::Pool::over`](concurrency.md#a-pool-over-a-transport-of-your-own).

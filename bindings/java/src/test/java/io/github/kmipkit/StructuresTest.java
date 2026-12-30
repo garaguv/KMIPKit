@@ -19,9 +19,14 @@ import io.github.kmipkit.spec.SecretDataType;
 import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.vendors.Cosmian;
 import java.lang.foreign.MemorySegment;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 /** The structures built from named fields, and what the library checks before sending. */
@@ -113,6 +118,24 @@ class StructuresTest {
     }
 
     @Test
+    void eachCosmianCertificateAttributeHasAPlaceOfItsOwn() throws ReflectiveOperationException {
+        Set<Integer> places = new HashSet<>();
+        for (Method setter : Cosmian.CertificateAttributes.class.getMethods()) {
+            if (Modifier.isStatic(setter.getModifiers())
+                || setter.getReturnType() != Cosmian.CertificateAttributes.class) {
+                continue;
+            }
+            Object attributes = setter.invoke(new Cosmian.CertificateAttributes(), "a value");
+            Item item = ((Cosmian.CertificateAttributes) attributes).item();
+            List<Integer> given = IntStream.range(0, item.count())
+                .filter(at -> item.at(at).textValue().equals("a value")).boxed().toList();
+            assertEquals(1, given.size(), setter.getName());
+            places.addAll(given);
+        }
+        assertEquals(24, places.size());
+    }
+
+    @Test
     void cosmianCertificateAttributesAreThoseOfC() {
         Item subject = new Cosmian.CertificateAttributes()
             .subjectCn("backup-signer")
@@ -185,5 +208,7 @@ class StructuresTest {
             assertEquals(java.util.Optional.of(new Item.Link(replacement, "new-key")), link.asLink());
         }
         assertTrue(Item.text(Tag.NAME, "x").asLink().isEmpty());
+        assertEquals(Id.of("new-key"),
+            new io.github.kmipkit.types.Link().linkedObject("new-key").linkedObject());
     }
 }

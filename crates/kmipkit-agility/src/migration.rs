@@ -26,8 +26,8 @@ use crate::rotation::{
     unread,
 };
 use crate::{
-    Created, Guard, KeyError, KeyRequest, PUBLIC_SUFFIX, Recipe, Rotated, RotationProblem,
-    RotationProblemKind,
+    Created, Guard, KeyError, KeyRequest, LOG_TARGET, PUBLIC_SUFFIX, Recipe, Rotated,
+    RotationProblem, RotationProblemKind,
 };
 
 /// What is added to the name of a key to name the one a
@@ -190,9 +190,19 @@ fn not_linked(
     old: (&Identifier, &GetAttributesResponse),
     new: (&Identifier, &GetAttributesResponse),
 ) -> Option<String> {
+    wrongly_linked(old, new, false)
+}
+
+/// [`not_linked`], or, with `yet`, why it never will be: the links that are not
+/// there can still be written.
+fn wrongly_linked(
+    old: (&Identifier, &GetAttributesResponse),
+    new: (&Identifier, &GetAttributesResponse),
+    yet: bool,
+) -> Option<String> {
     let wrong = |from: (&Identifier, &GetAttributesResponse), kind, to: &Identifier| {
         let has = links(from.1, kind);
-        (has != [to.to_string()]).then(|| {
+        (has != [to.to_string()] && !(yet && has.is_empty())).then(|| {
             format!(
                 "the {} of {} has to be {to}, and is {has:?}",
                 kind.name(),
@@ -419,6 +429,27 @@ impl Half {
         }
     }
 
+    /// Takes away the name the new key had until it got its own, if it is still
+    /// among its `names`: the next one is made with that name. It is of no harm to
+    /// this one, so a server that does not is only told of in the log.
+    async fn waits_no_more(&self, client: &mut AnyClient<'_>, names: &[String]) {
+        if !names.contains(&self.waiting) {
+            return;
+        }
+        let request = DeleteAttributeRequest {
+            unique_identifier: Some(self.new.clone()),
+            current_attribute: Some(name_of(&self.waiting)),
+            attribute_reference: None,
+        };
+        if let Err(why) = client.send(&request).await {
+            let line = one_line(&format!(
+                "{} is still named {:?} too: take that name away before the next one is made ({why})",
+                self.new, self.waiting
+            ));
+            log::warn!(target: LOG_TARGET, "{line}");
+        }
+    }
+
     /// Takes the name from the old key and gives it to the new one. An error
     /// says which key has it.
     pub(crate) async fn move_name(
@@ -430,6 +461,7 @@ impl Half {
         let old_names = if ready.old_has {
             self.take(client).await?
         } else if ready.names.contains(name) {
+            self.waits_no_more(client, &ready.names).await;
             return Ok(());
         } else if taken(client, name).await.map_err(|why| why.to_string())? {
             return Err(format!(
@@ -440,6 +472,7 @@ impl Half {
         };
         // Both had it.
         if ready.names.contains(name) {
+            self.waits_no_more(client, &ready.names).await;
             return Ok(());
         }
         let given = if ready.names.contains(&self.waiting) {
@@ -459,6 +492,7 @@ impl Half {
             )
         })?;
         if names.contains(name) {
+            self.waits_no_more(client, &names).await;
             return Ok(());
         }
         // A name nobody has stops every program that asks by it.
@@ -918,7 +952,18 @@ impl Guard {
             return Err(KeyError::NotFound(none.unwrap_or_default()));
         }
         let (old, public_read) = whole_both_ways(client, id, &read, pair).await?;
-        let (new, _) = whole_both_ways(client, next.clone(), next_read, pair).await?;
+        let (new, new_public) = whole_both_ways(client, next.clone(), next_read, pair).await?;
+        // The links of the public keys are written after those of the private ones.
+        if let (Some(id), Some(new_public)) = (&new.public_key, &new_public) {
+            let kind = ObjectType::PublicKey;
+            as_recipe(new_public, recipe, kind, place, version, &id.to_string())
+                .map_err(|why| unfinished(why.to_string()))?;
+            if let (Some(old), Some(read)) = (&old.public_key, &public_read)
+                && let Some(why) = wrongly_linked((old, read), (id, new_public), true)
+            {
+                return Err(unfinished(why));
+            }
+        }
         if nobody {
             // Found by a link, and not by its name: the same is asked of it.
             let public = old.public_key.iter().zip(&public_read);

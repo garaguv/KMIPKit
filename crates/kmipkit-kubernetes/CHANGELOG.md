@@ -8,9 +8,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) by
 compatibility, with one exception while the resources are `v1alpha1`: a MINOR
 may change them, and says how to go on.
 
-A change to the package adds a line under **Unreleased** in the same commit.
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
 
 ## [Unreleased]
+
+## [1.6.0] - 2026-12-30
 
 ### Added
 
@@ -40,13 +44,13 @@ A change to the package adds a line under **Unreleased** in the same commit.
   compared them.
 - Breaking: the reason of a `secretData` whose Secret is there and has not its key, or has it empty, is `InvalidSecret`. It was
   `SecretNotFound`, which is now only of a Secret that is not there.
-- Breaking: a name whose objects the KMS may not give all is not used, and the reason is `Incomplete`: a KMS that gives
-  the same objects again when it is asked for the next ones, and does not say how many there are (*Located Items*). Another
-  object may have the same name.
-- The message of a KMS that refuses a request says the operation, its *Result Reason* and what may fix it, and
-  not what the KMS says in words of its own: it goes to the status, the events and the log.
+- Breaking: a name whose objects the KMS may not give all is not used, and the reason is `Incomplete`: a KMS
+  that gives the same ones again when it is asked for the next, and does not say how many there are (*Located
+  Items*). Another object may have the same name.
 - Breaking: `deletionPolicy: Destroy` does not let the resource go while its object is in the KMS and has lost its name: the
   reason is `Renamed`. Destroy the object in the KMS, give it its name back, or set `Retain`.
+- The message of a KMS that refuses a request says the operation, its *Result Reason* and what may fix it, and
+  not what the KMS says in words of its own: it goes to the status, the events and the log.
 - The operator looks at 2 resources of a kind of one namespace at once, and at 8 in all. It was 4 in all.
 - A volume that the driver gave up asks nothing more of the KMS, and more than 16 volumes of a namespace that wait for the
   KMS are told `Busy`: the kubelet asks again.
@@ -56,6 +60,11 @@ A change to the package adds a line under **Unreleased** in the same commit.
   reason is `KmipInvalidResponse`.
 - A message of a status, of an event or of the log has at most 1024 characters of what a KMS says, and is one line
   of the log. An identifier that a KMS gives has 1024 characters at most: a longer one is refused.
+
+### Fixed
+
+- Over KMIP 3.0, a `KmipObject` that goes with `deletionPolicy: Destroy` asks for its object as a text and as a
+  *Reference* before it takes it for gone: a status written by 1.5.1 does not say which one it is.
 
 ## [1.5.1] - 2026-12-28
 
@@ -134,7 +143,8 @@ The first release.
   KMS as files. The operator reads no Secret until it is let into a namespace,
   and no key or secret is in a status, an event or a log.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/kubernetes-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/kubernetes-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

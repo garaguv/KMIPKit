@@ -358,14 +358,30 @@ public final class Item {
      * @throws KmipException for a type 3.0 does not have, or an identifier with a NUL
      */
     public static Item link(int linkType, String linkedObject, KmipVersion version) {
+        return link(linkType, Id.of(java.util.Objects.requireNonNull(linkedObject, "linkedObject")), version);
+    }
+
+    /**
+     * {@link #link(int, String, KmipVersion)} with an identifier of any kind: in
+     * 3.0, an {@link Id#reference} or, with {@link Id#name}, the <em>Name</em> of the
+     * object. From 1.6.0 on.
+     *
+     * @param linkType the <em>Link Type</em> ({@code LinkType})
+     * @param linkedObject the identifier of the object it points to
+     * @param version the version of KMIP
+     * @return the attribute
+     * @throws KmipException for a type 3.0 does not have, or a kind of identifier that
+     *     {@code version} does not have
+     */
+    public static Item link(int linkType, Id linkedObject, KmipVersion version) {
         java.util.Objects.requireNonNull(linkedObject, "linkedObject");
         java.util.Objects.requireNonNull(version, "version");
         try (Marshal marshal = new Marshal()) {
-            MemorySegment made = Native.kmip_item_link(linkType, marshal.cText(linkedObject, "linkedObject"),
+            MemorySegment made = Native.kmip_item_link_to(linkType, marshal.cId(linkedObject, "linkedObject"),
                 version.number());
             if (made.equals(MemorySegment.NULL)) {
                 throw KmipException.ofBinding(ErrorKind.INVALID_ARGUMENT, String.format(
-                    "no attribute is a link of type 0x%08X in %s", linkType, version));
+                    "no attribute is a link of type 0x%08X to %s in %s", linkType, linkedObject, version));
             }
             return owned(made, "the link");
         }
@@ -392,6 +408,47 @@ public final class Item {
                 return java.util.Optional.empty();
             }
             return java.util.Optional.of(new Link(linkType, Read.ownedText(linked)));
+        } finally {
+            Native.kmip_item_free(item);
+        }
+    }
+
+    /**
+     * The identifier of the object that this attribute, a link, points to, with its
+     * kind, which tells the <em>Name</em> of the object (3.0) from its identifier.
+     * Empty for what {@link #asLink} is not a link. From 1.6.0 on.
+     *
+     * @return the identifier, or empty
+     */
+    public java.util.Optional<Id> linkedId() {
+        MemorySegment item = toNative();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment id = arena.allocate(Structs.KMIP_ID);
+            if (!Native.kmip_item_copy_linked_id(item, id)) {
+                return java.util.Optional.empty();
+            }
+            try {
+                return java.util.Optional.of(Read.id(id, 0));
+            } finally {
+                Native.kmip_string_free(id.get(ADDRESS, Read.ID_TEXT));
+            }
+        } finally {
+            Native.kmip_item_free(item);
+        }
+    }
+
+    /**
+     * The <em>Object Type</em> ({@code ObjectType}) of this item as a managed object (a
+     * <em>Symmetric Key</em>, a <em>Certificate</em>...), read from its tag. Empty if it
+     * is not one. Rust: {@code ManagedObject::object_type_of}. From 1.6.0 on.
+     *
+     * @return the type, or empty
+     */
+    public java.util.OptionalInt objectType() {
+        MemorySegment item = toNative();
+        try {
+            int type = Native.kmip_item_object_type(item);
+            return type == 0 ? java.util.OptionalInt.empty() : java.util.OptionalInt.of(type);
         } finally {
             Native.kmip_item_free(item);
         }

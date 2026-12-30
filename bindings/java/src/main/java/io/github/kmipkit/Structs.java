@@ -69,6 +69,18 @@ final class Structs {
         JAVA_LONG.withName("len"));
 
     /**
+     * One thing that is wrong in the file of a profile or of a vendor
+     * ({@code kmip_error_problem_at}). The library makes it, and it belongs to the
+     * error; a later release may add fields at its end.
+     */
+    static final StructLayout KMIP_LOAD_PROBLEM = Layouts.struct("kmip_load_problem",
+        JAVA_LONG.withName("size"),
+        JAVA_LONG.withName("line"),
+        JAVA_LONG.withName("column"),
+        ADDRESS.withName("key"),
+        ADDRESS.withName("message"));
+
+    /**
      * What an error knows as values, apart from its text: null, empty or 0
      * where the failure has no such detail. The library makes it, and it
      * belongs to the error; a later release may add fields at its end.
@@ -287,7 +299,8 @@ final class Structs {
         JAVA_LONG.withName("duration_us"),
         JAVA_INT.withName("error_kind"),
         ADDRESS.withName("result_reason"),
-        ADDRESS.withName("call_user"));
+        ADDRESS.withName("call_user"),
+        JAVA_BOOLEAN.withName("nothing_was_sent"));
 
     /**
      * Everything that can be said of a connection. Only {@code host} is required:
@@ -357,7 +370,8 @@ final class Structs {
         Structs.KMIP_BYTES.withName("crl_pem"),
         JAVA_LONG.withName("max_message_items"),
         JAVA_BOOLEAN.withName("disable_tls_session_reuse"),
-        JAVA_BOOLEAN.withName("require_subject_alt_name"));
+        JAVA_BOOLEAN.withName("require_subject_alt_name"),
+        Structs.KMIP_TEXT_LIST.withName("crl_files"));
 
     /**
      * The settings of a connection, a call or a profile as one value: what a
@@ -404,6 +418,19 @@ final class Structs {
         ADDRESS.withName("reason"),
         ADDRESS.withName("standard"),
         ADDRESS.withName("tested"));
+
+    /**
+     * How a request was written that the server refused ({@code kmip_error_sent}):
+     * what tells whether a setting of the connection may be why. The library
+     * makes it, and it belongs to the error; a later release may add fields at
+     * its end.
+     */
+    static final StructLayout KMIP_SENT = Layouts.struct("kmip_sent",
+        JAVA_LONG.withName("size"),
+        JAVA_INT.withName("operation"),
+        JAVA_INT.withName("encoding"),
+        ADDRESS.withName("settings"),
+        ADDRESS.withName("profile"));
 
     /**
      * How a server says it is the product of a profile, in its answer to
@@ -494,7 +521,8 @@ final class Structs {
         ADDRESS.withName("tls_cipher_suite"),
         ADDRESS.withName("tls_group"),
         ADDRESS.withName("tls_details"),
-        ADDRESS.withName("limit_next_exchange"));
+        ADDRESS.withName("limit_next_exchange"),
+        JAVA_LONG.withName("exchange_timeout_ms"));
 
     /**
      * What to do with what a server sends. Each function returns 0 to accept
@@ -547,7 +575,8 @@ final class Structs {
         Structs.KMIP_BYTES.withName("crl_pem"),
         JAVA_LONG.withName("max_handshakes"),
         JAVA_LONG.withName("max_handshakes_per_address"),
-        JAVA_LONG.withName("max_message_items"));
+        JAVA_LONG.withName("max_message_items"),
+        Structs.KMIP_TEXT_LIST.withName("crl_files"));
 
     /**
      * What sealed data says of itself, read without the KMS
@@ -670,5 +699,22 @@ final class Structs {
         JAVA_LONG.withName("size"),
         Structs.KMIP_TEXT_LIST.withName("names"),
         ADDRESS.withName("why"));
+
+    /**
+     * What another library of KMIPKit needs to use a client of this one: filled by
+     * {@code kmip_client_relay} and given to {@code kmip_agility_connecting_relay}
+     * ({@code kmipkit_agility.h}). A program calls none of its functions.
+     */
+    static final StructLayout KMIP_RELAY = Layouts.struct("kmip_relay",
+        JAVA_LONG.withName("size"),
+        ADDRESS.withName("client"),
+        JAVA_INT.withName("version"),
+        JAVA_INT.withName("unreadable_attributes"),
+        JAVA_INT.withName("identifier_check"),
+        ADDRESS.withName("exchange"),
+        ADDRESS.withName("receive"),
+        ADDRESS.withName("reply"),
+        ADDRESS.withName("close"),
+        ADDRESS.withName("close_user"));
 
 }

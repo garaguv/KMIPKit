@@ -7,6 +7,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include "kmipkit/attributes.hpp"
@@ -372,6 +373,16 @@ void say_tls(const Carrier& transport, kmip_tls_details* details) noexcept {
     } catch (...) {
         // Not said.
     }
+}
+
+/// The kind of failure that what a transport threw says.
+[[nodiscard]] inline ErrorKind kind_of(const std::exception& failure) {
+    if (const auto* error = dynamic_cast<const Error*>(&failure)) {
+        return error->kind();
+    }
+    const auto* system = dynamic_cast<const std::system_error*>(&failure);
+    return system != nullptr && system->code() == std::errc::timed_out ? ErrorKind::Timeout
+                                                                       : ErrorKind::Connection;
 }
 
 /// Why nothing was sent, if that is what `failure` of a transport says; or null.

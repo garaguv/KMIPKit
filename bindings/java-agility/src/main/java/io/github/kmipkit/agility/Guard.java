@@ -463,6 +463,17 @@ public final class Guard extends Owned {
         return key(Sender.of(pool), name);
     }
 
+    /**
+     * {@link #key} a request at a time, that the program sends. From 1.6.0 on.
+     *
+     * @param version the version of KMIP of the client that sends them
+     * @param name the key's name
+     * @return the task, with nothing sent yet
+     */
+    public Steps<Id> keySteps(KmipVersion version, String name) {
+        return Steps.of(version, sender -> key(sender, name));
+    }
+
     private CompletableFuture<Id> key(Sender sender, String name) {
         return Steps.start(this, sender, Steps.KEY, null, name, null).then(Steps.Done::key);
     }
@@ -524,6 +535,19 @@ public final class Guard extends Owned {
         return rotated(Sender.of(pool), Steps.ROTATE, recipe, name, offset);
     }
 
+    /**
+     * {@link #rotate(Client, String, String, Duration)} a request at a time, that the program sends. From 1.6.0 on.
+     *
+     * @param version the version of KMIP of the client that sends them
+     * @param recipe the recipe the key was made by
+     * @param name the key's name
+     * @param offset how long until the new key is <em>Active</em>; null for at once
+     * @return the task, with nothing sent yet
+     */
+    public Steps<Rotated> rotateSteps(KmipVersion version, String recipe, String name, Duration offset) {
+        return Steps.of(version, sender -> rotated(sender, Steps.ROTATE, recipe, name, offset));
+    }
+
     /** A task that replaces a key: what it did, or null if the key is as it should be. */
     private CompletableFuture<Rotated> rotated(Sender sender, int kind, String recipe, String name, Duration offset) {
         return Steps.start(this, sender, kind, recipe, name, offset(offset))
@@ -572,6 +596,19 @@ public final class Guard extends Owned {
      */
     public CompletableFuture<Rotated> rotateIfDueAsync(AsyncPool pool, String recipe, String name, Duration offset) {
         return rotated(Sender.of(pool), Steps.ROTATE_IF_DUE, recipe, name, offset);
+    }
+
+    /**
+     * {@link #rotateIfDue(Client, String, String, Duration)} a request at a time, that the program sends. From 1.6.0 on.
+     *
+     * @param version the version of KMIP of the client that sends them
+     * @param recipe the recipe the key was made by
+     * @param name the key's name
+     * @param offset how long until the new key is <em>Active</em>; null for at once
+     * @return the task, with nothing sent yet
+     */
+    public Steps<Rotated> rotateIfDueSteps(KmipVersion version, String recipe, String name, Duration offset) {
+        return Steps.of(version, sender -> rotated(sender, Steps.ROTATE_IF_DUE, recipe, name, offset));
     }
 
     /** What gives a task its <em>Offset</em>, in seconds as an unsigned number; null for null. */
@@ -656,6 +693,18 @@ public final class Guard extends Owned {
     }
 
     /**
+     * {@link #inventory(Client, int, Duration)} a request at a time, that the program sends. From 1.6.0 on.
+     *
+     * @param version the version of KMIP of the client that sends them
+     * @param pageSize how many each <em>Locate</em> asks for; 0 for 500
+     * @param timeLimit how long it may take in all; null or zero for an hour, and negative for as long as it takes
+     * @return the task, with nothing sent yet
+     */
+    public Steps<Inventory> inventorySteps(KmipVersion version, int pageSize, Duration timeLimit) {
+        return Steps.of(version, sender -> Steps.inventory(this, sender, pageSize, timeLimit));
+    }
+
+    /**
      * Replaces the <em>Active</em> key named {@code name} with a new one,
      * made as the recipe says now, if it is not what the recipe says (its
      * algorithm, length or usage mask, of either key of a pair). The old key
@@ -694,6 +743,18 @@ public final class Guard extends Owned {
      */
     public CompletableFuture<Rotated> migrateAsync(AsyncPool pool, String recipe, String name) {
         return rotated(Sender.of(pool), Steps.MIGRATE, recipe, name, null);
+    }
+
+    /**
+     * {@link #migrate} a request at a time, that the program sends. From 1.6.0 on.
+     *
+     * @param version the version of KMIP of the client that sends them
+     * @param recipe the recipe of the new key
+     * @param name the key's name
+     * @return the task, with nothing sent yet
+     */
+    public Steps<Rotated> migrateSteps(KmipVersion version, String recipe, String name) {
+        return Steps.of(version, sender -> rotated(sender, Steps.MIGRATE, recipe, name, null));
     }
 
     /**
@@ -756,6 +817,21 @@ public final class Guard extends Owned {
         return reencrypt(Sender.of(pool), recipe, name, data, options);
     }
 
+    /**
+     * {@link #reencrypt(Client, String, String, Encrypted, ReencryptOptions)} a request at a time, that the program sends. From 1.6.0 on.
+     *
+     * @param version the version of KMIP of the client that sends them
+     * @param recipe the recipe of the key in use
+     * @param name the key's name
+     * @param data the data, which an old key encrypted
+     * @param options how it is done
+     * @return the task, with nothing sent yet
+     */
+    public Steps<Encrypted> reencryptSteps(KmipVersion version, String recipe, String name, Encrypted data,
+            ReencryptOptions options) {
+        return Steps.of(version, sender -> reencrypt(sender, recipe, name, data, options));
+    }
+
     private CompletableFuture<Encrypted> reencrypt(Sender sender, String recipe, String name, Encrypted data,
             ReencryptOptions options) {
         return Steps.start(this, sender, Steps.REENCRYPT, recipe, name, (arena, task) -> {
@@ -801,6 +877,18 @@ public final class Guard extends Owned {
      */
     public CompletableFuture<List<KeySignature>> signDualAsync(AsyncPool pool, List<SignWith> keys, byte[] data) {
         return signDual(Sender.of(pool), keys, data);
+    }
+
+    /**
+     * {@link #signDual} a request at a time, that the program sends. From 1.6.0 on.
+     *
+     * @param version the version of KMIP of the client that sends them
+     * @param keys the two keys
+     * @param data what is signed
+     * @return the task, with nothing sent yet
+     */
+    public Steps<List<KeySignature>> signDualSteps(KmipVersion version, List<SignWith> keys, byte[] data) {
+        return Steps.of(version, sender -> signDual(sender, keys, data));
     }
 
     private CompletableFuture<List<KeySignature>> signDual(Sender sender, List<SignWith> keys, byte[] data) {
@@ -856,6 +944,20 @@ public final class Guard extends Owned {
     public CompletableFuture<List<SignatureCheck>> verifyDualAsync(AsyncPool pool, byte[] data,
             List<KeySignature> signatures, VerifyOptions options) {
         return verifyDual(Sender.of(pool), data, signatures, options);
+    }
+
+    /**
+     * {@link #verifyDual(Client, byte[], List, VerifyOptions)} a request at a time, that the program sends. From 1.6.0 on.
+     *
+     * @param version the version of KMIP of the client that sends them
+     * @param data what was signed
+     * @param signatures the two signatures
+     * @param options what is asked for
+     * @return the task, with nothing sent yet
+     */
+    public Steps<List<SignatureCheck>> verifyDualSteps(KmipVersion version, byte[] data,
+            List<KeySignature> signatures, VerifyOptions options) {
+        return Steps.of(version, sender -> verifyDual(sender, data, signatures, options));
     }
 
     private CompletableFuture<List<SignatureCheck>> verifyDual(Sender sender, byte[] data,

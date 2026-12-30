@@ -71,6 +71,7 @@ from .rotation import (
     run,
     stopping,
 )
+from .steps import Steps
 
 #: The namespace of the mark in an *Application Specific Information*.
 TAG_NAMESPACE = "kmipkit-agility"
@@ -363,6 +364,11 @@ class Guard(Owned):
         """`key` over the connections of `pool`, without blocking the event loop."""
         return await self._key(pool, name)
 
+    def key_steps(self, version: Version, name: str) -> Steps[str | Id]:
+        """`key` a request at a time, which the program sends with a client of
+        KMIP `version`. From 1.6.0 on."""
+        return Steps(version, lambda by: self._key(by, name))
+
     async def _key(self, client: Sender, name: str) -> str | Id:
         return (await run(self, client, KEY, name=name)).key or ""
 
@@ -397,6 +403,13 @@ class Guard(Owned):
         as what a signal raises in `rotate`."""
         return await self._rotate(pool, recipe, name, offset)
 
+    def rotate_steps(
+        self, version: Version, recipe: str, name: str, offset: int | None = None
+    ) -> Steps[Rotated]:
+        """`rotate` a request at a time, which the program sends with a client of
+        KMIP `version`. From 1.6.0 on."""
+        return Steps(version, lambda by: self._rotate(by, recipe, name, offset))
+
     async def _rotate(
         self, client: Sender, recipe: str, name: str, offset: int | None = None
     ) -> Rotated:
@@ -416,6 +429,13 @@ class Guard(Owned):
     ) -> Rotated | None:
         """`rotate_if_due` over the connections of `pool`, without blocking the event loop."""
         return await self._rotate_if_due(pool, recipe, name, offset)
+
+    def rotate_if_due_steps(
+        self, version: Version, recipe: str, name: str, offset: int | None = None
+    ) -> Steps[Rotated | None]:
+        """`rotate_if_due` a request at a time, which the program sends with a client of
+        KMIP `version`. From 1.6.0 on."""
+        return Steps(version, lambda by: self._rotate_if_due(by, recipe, name, offset))
 
     async def _rotate_if_due(
         self, client: Sender, recipe: str, name: str, offset: int | None = None
@@ -451,6 +471,11 @@ class Guard(Owned):
         made the new key, its `CancelledError` has the attribute `rotated`,
         as what a signal raises in `migrate`."""
         return await self._migrate(pool, recipe, name)
+
+    def migrate_steps(self, version: Version, recipe: str, name: str) -> Steps[Rotated | None]:
+        """`migrate` a request at a time, which the program sends with a client of
+        KMIP `version`. From 1.6.0 on."""
+        return Steps(version, lambda by: self._migrate(by, recipe, name))
 
     async def _migrate(self, client: Sender, recipe: str, name: str) -> Rotated | None:
         done = await run(self, client, MIGRATE, recipe=recipe, name=name)
@@ -523,6 +548,32 @@ class Guard(Owned):
             old_keys=old_keys,
         )
 
+    def reencrypt_steps(
+        self,
+        version: Version,
+        recipe: str,
+        name: str,
+        data: Encrypted,
+        *,
+        cryptographic_parameters: Item | None = None,
+        through_the_client: bool = False,
+        old_keys: Iterable[OldKey] = (),
+    ) -> Steps[Encrypted | None]:
+        """`reencrypt` a request at a time, which the program sends with a client of
+        KMIP `version`. From 1.6.0 on."""
+        return Steps(
+            version,
+            lambda by: self._reencrypt(
+                by,
+                recipe,
+                name,
+                data,
+                cryptographic_parameters=cryptographic_parameters,
+                through_the_client=through_the_client,
+                old_keys=old_keys,
+            ),
+        )
+
     async def _reencrypt(
         self,
         client: Sender,
@@ -564,6 +615,13 @@ class Guard(Owned):
     ) -> tuple[KeySignature, KeySignature]:
         """`sign_dual` over the connections of `pool`, without blocking the event loop."""
         return await self._sign_dual(pool, keys, data)
+
+    def sign_dual_steps(
+        self, version: Version, keys: tuple[SignWith, SignWith], data: bytes
+    ) -> Steps[tuple[KeySignature, KeySignature]]:
+        """`sign_dual` a request at a time, which the program sends with a client of
+        KMIP `version`. From 1.6.0 on."""
+        return Steps(version, lambda by: self._sign_dual(by, keys, data))
 
     async def _sign_dual(
         self, client: Sender, keys: tuple[SignWith, SignWith], data: bytes
@@ -629,6 +687,30 @@ class Guard(Owned):
             without_private_key=without_private_key,
         )
 
+    def verify_dual_steps(
+        self,
+        version: Version,
+        data: bytes,
+        signatures: tuple[KeySignature, KeySignature],
+        *,
+        one_is_enough: bool = False,
+        accept_denied: bool = False,
+        without_private_key: bool = False,
+    ) -> Steps[tuple[SignatureCheck, SignatureCheck]]:
+        """`verify_dual` a request at a time, which the program sends with a client of
+        KMIP `version`. From 1.6.0 on."""
+        return Steps(
+            version,
+            lambda by: self._verify_dual(
+                by,
+                data,
+                signatures,
+                one_is_enough=one_is_enough,
+                accept_denied=accept_denied,
+                without_private_key=without_private_key,
+            ),
+        )
+
     async def _verify_dual(
         self,
         client: Sender,
@@ -679,6 +761,13 @@ class Guard(Owned):
     ) -> Inventory:
         """`inventory` over the connections of `pool`, without blocking the event loop."""
         return await read_inventory(pool, page_size, time_limit, self)
+
+    def inventory_steps(
+        self, version: Version, page_size: int = 500, *, time_limit: timedelta | None = None
+    ) -> Steps[Inventory]:
+        """`inventory` a request at a time, which the program sends with a client of
+        KMIP `version`. From 1.6.0 on."""
+        return Steps(version, lambda by: read_inventory(by, page_size, time_limit, self))
 
     def close(self) -> None:
         """Frees it, once the calls in progress on it end; its listener is

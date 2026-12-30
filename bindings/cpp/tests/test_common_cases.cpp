@@ -6,12 +6,20 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <fstream>
+#include <future>
 #include <iterator>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
+#include <sstream>
+#include <stop_token>
 #include <string>
+#include <system_error>
+#include <thread>
+#include <utility>
 #include <vector>
 
 using namespace kmipkit;
@@ -67,6 +75,59 @@ TapeFormat tape_format(const std::string& name) {
     return formats.at(name);
 }
 
+/// What a `Tunnel` was asked, and the answer it gives when it is told to.
+struct Told {
+    std::mutex mutex;
+    std::condition_variable changed;
+    int asked = 0;
+    bool answers = false;
+    std::vector<std::pair<AsyncReply, Bytes>> waiting;
+
+    void ask(AsyncReply reply, Bytes response) {
+        {
+            const std::lock_guard<std::mutex> lock(mutex);
+            ++asked;
+            if (!answers) {
+                waiting.emplace_back(std::move(reply), std::move(response));
+                changed.notify_all();
+                return;
+            }
+        }
+        reply.set(response);
+    }
+
+    void wait_asked(int times) {
+        std::unique_lock<std::mutex> lock(mutex);
+        changed.wait(lock, [&] { return asked >= times; });
+    }
+
+    void answer() {
+        std::vector<std::pair<AsyncReply, Bytes>> now;
+        {
+            const std::lock_guard<std::mutex> lock(mutex);
+            answers = true;
+            now.swap(waiting);
+        }
+        for (const auto& [reply, response] : now) {
+            reply.set(response);
+        }
+    }
+};
+
+/// A transport of the program that answers when it is told to.
+struct Tunnel : AsyncTransport {
+    std::shared_ptr<Told> told;
+    std::chrono::milliseconds limit{0};
+
+    explicit Tunnel(std::shared_ptr<Told> by) : told(std::move(by)) {}
+
+    void exchange(std::span<const std::uint8_t> request, AsyncReply reply) override {
+        told->ask(std::move(reply), answered(request));
+    }
+
+    [[nodiscard]] std::chrono::milliseconds exchange_timeout() const override { return limit; }
+};
+
 DestroyRequest destroy(std::optional<std::string> identifier) {
     DestroyRequest request{};
     if (identifier) {
@@ -89,6 +150,14 @@ Item make(const std::string& type, const std::string& value) {
     if (type == "integer") return Item::integer(tag, std::stoi(value));
     if (type == "long") return Item::long_integer(tag, std::stoll(value));
     if (type == "big") return Item::big_integer(tag, unhex_bytes(value));
+    if (type == "number") {
+        const std::int64_t number = std::stoll(value);
+        Bytes digits{static_cast<std::uint8_t>(number)};
+        for (std::int64_t rest = number >> 7; rest != 0 && rest != -1; rest >>= 8) {
+            digits.insert(digits.begin(), static_cast<std::uint8_t>(rest >> 1));
+        }
+        return Item::big_integer(tag, digits);
+    }
     if (type == "enumeration") return Item::enumeration(tag, static_cast<std::uint32_t>(std::stoull(value)));
     if (type == "boolean") return Item::boolean(tag, value == "true");
     if (type == "text") return Item::text(tag, unhex(value));
@@ -214,6 +283,143 @@ int main() {
             Connected on;
             (void)error_of([&] { (void)on.client.destroy("a\xff").send(); });
             KMIP_CHECK(on.sent->empty());
+        }},
+        {"common_payload_as_an_item", [] {
+            const auto there_and_back = []<typename Payload>(const Item& item, Payload read) {
+                (void)item;
+                KMIP_CHECK(read.unique_identifier == Id::of("a-key"));
+                return hex(read.to_item(Version::V2_1).encode(Encoding::Ttlv));
+            };
+            for (const auto& row : rows("payload_as_an_item")) {
+                const Item item = Item::decode(Encoding::Ttlv, unhex_bytes(row[1]));
+                const Version version = Version::V2_1;
+                std::string made;
+                if (row[0] == "get-request") {
+                    made = there_and_back(item, GetRequest::from_item(item, version));
+                    (void)error_of<InvalidArgumentError>(
+                        [&] { (void)CreateRequest::from_item(item, version); }, ErrorKind::InvalidArgument);
+                    (void)error_of<InvalidArgumentError>(
+                        [&] { (void)GetResponse::from_item(item, version); }, ErrorKind::InvalidArgument);
+                } else if (row[0] == "encrypt-request") {
+                    made = there_and_back(item, EncryptRequest::from_item(item, version));
+                } else if (row[0] == "get-response") {
+                    made = there_and_back(item, GetResponse::from_item(item, version));
+                } else {
+                    made = there_and_back(item, EncryptResponse::from_item(item, version));
+                }
+                KMIP_CHECK_EQ(made, row[1]);
+            }
+            GetRequest by_name{};
+            by_name.unique_identifier = Id::by_name("a name");
+            const auto refused = error_of<InvalidRequestError>(
+                [&] { (void)by_name.to_item(Version::V2_1); }, ErrorKind::InvalidRequest);
+            KMIP_CHECK(refused.is_not_in_version());
+        }},
+        {"common_names_of_the_standard", [] {
+            for (const auto& row : rows("names_of_the_standard")) {
+                const std::string name = unhex(row[1]);
+                std::optional<std::uint32_t> expected;
+                if (row[2] != "-") {
+                    expected = static_cast<std::uint32_t>(std::stoul(row[2], nullptr, 16));
+                }
+                if (row[0] == "tag") {
+                    const auto tag = tag_from_name(name);
+                    KMIP_CHECK_EQ(tag.has_value(), expected.has_value());
+                    KMIP_CHECK(!tag || spec::to_raw(*tag) == *expected);
+                    continue;
+                }
+                const Tag tag = spec::tag_from_raw(static_cast<std::uint32_t>(std::stoul(row[0], nullptr, 16)));
+                KMIP_CHECK(value_from_name(tag, name) == expected);
+                for (const auto& [written, version] : {std::pair{"2.0", Version::V2_0},
+                         std::pair{"2.1", Version::V2_1}, std::pair{"3.0", Version::V3_0}}) {
+                    if (expected) {
+                        KMIP_CHECK_EQ(value_in_version(tag, *expected, version),
+                            row[3].find(written) != std::string::npos);
+                    }
+                    KMIP_CHECK(!value_in_version(tag, 0x7777, version));
+                }
+            }
+        }},
+        {"common_names_in_json_and_xml", [] {
+            const auto number = [](const std::string& text) {
+                return static_cast<std::uint32_t>(std::stoul(text, nullptr, 16));
+            };
+            for (const auto& row : rows("names_in_json_and_xml")) {
+                const std::uint32_t of = number(row[1]);
+                if (row[0] == "list") {
+                    std::vector<std::uint32_t> expected;
+                    std::istringstream list(row[2] == "-" ? "" : row[2]);
+                    for (std::string each; std::getline(list, each, ',');) {
+                        expected.push_back(number(each));
+                    }
+                    KMIP_CHECK(values_of(spec::tag_from_raw(of)) == expected);
+                    continue;
+                }
+                const bool is_tag = row[0] == "tag";
+                const Tag tag = spec::tag_from_raw(is_tag ? of : number(row[0]));
+                // An empty text is that there is none.
+                const std::string name = row[2] == "-" ? "" : unhex(row[2]);
+                const std::string wire_name = row[3] == "-" ? "" : unhex(row[3]);
+                KMIP_CHECK_EQ(is_tag ? tag_name(tag) : value_name(tag, of), name);
+                KMIP_CHECK_EQ(is_tag ? tag_wire_name(tag) : value_wire_name(tag, of), wire_name);
+            }
+            std::uint32_t last = 0;
+            for (const Tag tag : all_tags()) {
+                KMIP_CHECK(spec::to_raw(tag) > last && tag_from_name(tag_wire_name(tag)) == tag);
+                last = spec::to_raw(tag);
+                for (const std::uint32_t value : values_of(tag)) {
+                    KMIP_CHECK(value_from_name(tag, value_wire_name(tag, value)) == value);
+                }
+            }
+            KMIP_CHECK(last != 0);
+        }},
+        {"common_message_with_its_header", [] {
+            const auto lines = rows("message_with_its_header");
+            types::CredentialUsernameAndPassword ana{};
+            ana.username = "ana";
+            ana.password = Secret(std::string_view("a-word"));
+            const Item header = Item::structure(Tag::RequestHeader,
+                {Item::structure(Tag::ProtocolVersion, {Item::integer(Tag::ProtocolVersionMajor, 2),
+                                                           Item::integer(Tag::ProtocolVersionMinor, 1)}),
+                    Item::integer(Tag::MaximumResponseSize, 4096),
+                    Item::text(Tag::ClientCorrelationValue, "a-call"),
+                    Item::text(Tag::ServerCorrelationValue, "a-log"),
+                    Item::enumeration(Tag::AsynchronousIndicator, spec::AsynchronousIndicator::Optional),
+                    Item::boolean(Tag::AttestationCapableIndicator, true),
+                    Item::enumeration(Tag::AttestationType, spec::AttestationType::TPMQuote),
+                    Item::structure(Tag::Authentication, {ana.to_item()}),
+                    Item::enumeration(
+                        Tag::BatchErrorContinuationOption, spec::BatchErrorContinuationOption::Continue),
+                    Item::boolean(Tag::BatchOrderOption, true),
+                    Item::date_time(Tag::TimeStamp, std::int64_t{1700000000}),
+                    Item::integer(Tag::BatchCount, 1)});
+            const Item batch_item = Item::structure(Tag::BatchItem,
+                {Item::enumeration(Tag::Operation, spec::Operation::Destroy),
+                    Item::bytes(Tag::UniqueBatchItemID, Bytes{1}), destroy("a-key").to_item(Version::V2_1)});
+            const Item message = Item::structure(Tag::RequestMessage, {header, batch_item});
+            KMIP_CHECK_EQ(hex(message.encode(Encoding::Ttlv)), lines.at(0).at(0));
+
+            const Item answer = Item::decode(Encoding::Ttlv, unhex_bytes(lines.at(1).at(0)));
+            const Item& said = *answer.child(Tag::ResponseHeader);
+            const auto one = [](const Item* item) { return hex(item->as_bytes().value()); };
+            const auto version = said.child(Tag::ProtocolVersion)->as_protocol_version();
+            KMIP_CHECK(version && version->major == 2 && version->minor == 1);
+            KMIP_CHECK(said.child(Tag::TimeStamp)->as_date_time() == 1700000000);
+            const auto nonce = types::Nonce::from_item(*said.child(Tag::Nonce));
+            KMIP_CHECK(nonce.id == Bytes{10} && nonce.value == Bytes{11});
+            KMIP_CHECK_EQ(one(said.child(Tag::ServerHashedPassword)), "0c");
+            KMIP_CHECK(said.child(Tag::AttestationType)->as_enumeration() ==
+                static_cast<std::uint32_t>(spec::AttestationType::TPMQuote));
+            KMIP_CHECK(said.child(Tag::ClientCorrelationValue)->as_text() == "a-call");
+            KMIP_CHECK(said.child(Tag::ServerCorrelationValue)->as_text() == "a-log");
+            const Item& result = *answer.child(Tag::BatchItem);
+            KMIP_CHECK(result.child(Tag::Operation)->as_enumeration() ==
+                static_cast<std::uint32_t>(spec::Operation::Destroy));
+            KMIP_CHECK_EQ(one(result.child(Tag::UniqueBatchItemID)), "01");
+            KMIP_CHECK(result.child(Tag::ResultStatus)->as_enumeration() ==
+                static_cast<std::uint32_t>(spec::ResultStatus::Success));
+            const auto destroyed = DestroyResponse::from_item(*result.child(Tag::ResponsePayload), Version::V2_1);
+            KMIP_CHECK(destroyed.unique_identifier == Id::of("a-key"));
         }},
         {"common_structure_missing_or_unexpected", [] {
             for (const auto& row : rows("structure_missing_or_unexpected")) {
@@ -348,6 +554,58 @@ int main() {
             KMIP_CHECK(refused().find("420001") != std::string::npos);
             KMIP_CHECK(refused().find("00000002") != std::string::npos);
         }},
+        {"common_vendor_file_that_is_checked", [] {
+            std::ifstream file("vendors/example.yaml");
+            std::string text{std::istreambuf_iterator<char>(file), {}};
+            text.replace(text.find("product: Acme KMS"), 17, "product: Test KMS");
+            const auto known = vendor_products();
+            validate_vendor(text);
+            KMIP_CHECK(vendor_products() == known);
+            text.replace(text.find("\"54A001\""), 8, "\"420001\"");
+            text.replace(text.find("8000A002"), 8, "00000002");
+            const auto expected = rows("vendor_file_that_is_checked");
+            for (const bool load : {false, true}) {
+                const auto refused = error_of<InvalidArgumentError>(
+                    [&] { load ? (void)load_vendor_text(text) : validate_vendor(text); },
+                    ErrorKind::InvalidArgument);
+                const auto& problems = refused.problems();
+                KMIP_CHECK_EQ(problems.size(), expected.size());
+                KMIP_CHECK(problems.at(0).line < problems.at(1).line);
+                for (std::size_t at = 0; at < problems.size(); ++at) {
+                    KMIP_CHECK(problems[at].line > 0 && problems[at].column > 0);
+                    KMIP_CHECK_EQ(problems[at].key, expected[at][0]);
+                    KMIP_CHECK(problems[at].message.find(expected[at][1]) != std::string::npos);
+                }
+            }
+            const auto other = error_of<InvalidArgumentError>(
+                [] { (void)Item::decode(Encoding::Json, Bytes{}); }, ErrorKind::InvalidArgument);
+            KMIP_CHECK(other.problems().empty());
+        }},
+        {"common_settings_as_a_naming", [] {
+            Settings settings{};
+            settings.tag_names = TagNames::Hexadecimal;
+            settings.enumeration_names = EnumerationNames::Hexadecimal;
+            settings.mask_names = MaskNames::Number;
+            settings.extension_names = ExtensionNames::ByName;
+            settings.json_numbers = JsonNumbers::Hexadecimal;
+            settings.json_date_times = JsonDateTimes::Hexadecimal;
+            settings.structure_types = StructureTypes::Written;
+            settings.xml_namespace = XmlNamespace::Written;
+            settings.text_reading = TextReading::Strict;
+            const Naming names = settings.naming({"Cosmian KMS"});
+            const Naming plain = Settings{}.naming();
+            for (const auto& row : rows("settings_as_a_naming")) {
+                const Item item = Item::decode(Encoding::Ttlv, unhex_bytes(row[0]));
+                KMIP_CHECK_EQ(hex(item.encode(Encoding::Json, &names)), row[1]);
+                KMIP_CHECK_EQ(hex(item.encode(Encoding::Xml, &names)), row[2]);
+                KMIP_CHECK(item.encode(Encoding::Json) == item.encode(Encoding::Json, &plain));
+            }
+            const std::string text = R"({"tag":"username","type":"TextString","value":"x"})";
+            const Bytes username(text.begin(), text.end());
+            (void)error_of<InvalidArgumentError>(
+                [&] { (void)Item::decode(Encoding::Json, username, &names); }, ErrorKind::InvalidArgument);
+            KMIP_CHECK(Item::decode(Encoding::Json, username, &plain).tag() == Tag::Username);
+        }},
         {"common_profile_that_is_refused", [] {
             for (const auto& row : rows("profile_that_is_refused")) {
                 const auto refused = error_of<InvalidArgumentError>(
@@ -425,8 +683,44 @@ int main() {
             }
         }},
         {"common_attribute_reference_of_a_tag", [] {
-            const Bytes bytes = unhex_bytes(rows("attribute_reference_of_a_tag").at(0).at(0));
-            KMIP_CHECK(Structures::attribute_reference(Tag::State).encode(Encoding::Ttlv) == bytes);
+            const auto lines = rows("attribute_reference_of_a_tag");
+            KMIP_CHECK(Structures::attribute_reference(Tag::State).encode(Encoding::Ttlv) ==
+                unhex_bytes(lines.at(0).at(0)));
+            KMIP_CHECK(Structures::attribute_reference(VendorAttributeName{"example", "tier"}).encode(Encoding::Ttlv) ==
+                unhex_bytes(lines.at(1).at(0)));
+        }},
+        {"common_link_to_a_name", [] {
+            const auto type = spec::LinkType::ReplacementObjectLink;
+            const Item named = Structures::link_to(type, Id::by_name("new-key"), Version::V3_0);
+            KMIP_CHECK(named.encode(Encoding::Ttlv) == unhex_bytes(rows("link_to_a_name").at(0).at(0)));
+            KMIP_CHECK(Structures::linked_id_of(named) == Id::by_name("new-key"));
+            KMIP_CHECK(Structures::linked_object_of(named) == std::string("new-key"));
+            const Item plain = Structures::link(type, "new-key", Version::V2_1);
+            KMIP_CHECK(Structures::linked_id_of(plain) == Id::of("new-key"));
+            KMIP_CHECK(!Structures::linked_id_of(Structures::name("new-key")).has_value());
+            fails([&] { (void)Structures::link_to(type, Id::by_name("new-key"), Version::V2_1); });
+        }},
+        {"common_object_type_of_an_item", [] {
+            KMIP_CHECK(Structures::object_type_of(Item::structure(Tag::SymmetricKey)) == spec::ObjectType::SymmetricKey);
+            KMIP_CHECK(!Structures::object_type_of(Structures::name("a-key")).has_value());
+        }},
+        {"common_header_fields_over_others", [] {
+            HeaderFields first{};
+            first.maximum_response_size = 4096;
+            first.time_stamp = TimeStamp::Now;
+            HeaderFields others{};
+            others.maximum_response_size = 512;
+            others.attestation_capable = true;
+            others.attestation_types = {spec::AttestationType::TPMQuote};
+            others.server_correlation_value = "srv-1";
+            others.time_stamp = TimeStamp::At;
+            others.time_stamp_at = std::chrono::sys_seconds(std::chrono::seconds(7));
+            HeaderFields both = others;
+            both.maximum_response_size = 4096;
+            both.time_stamp = TimeStamp::Now;
+            both.time_stamp_at = {};
+            KMIP_CHECK(first.or_else(others) == both);
+            KMIP_CHECK(HeaderFields{}.or_else(first) == first);
         }},
         {"common_structure_with_a_zero", [] {
             for (const std::optional<std::int32_t> length : {std::optional<std::int32_t>(0), std::optional<std::int32_t>()}) {
@@ -498,6 +792,74 @@ int main() {
                 [&] { (void)on.client.discover_versions({}); }, ErrorKind::Connection);
             KMIP_CHECK(std::string(failed.what()).find("the tunnel is gone") != std::string::npos);
         }},
+        {"common_transport_that_says_its_error", [] {
+            const std::map<std::string, ErrorKind> kinds{{"timeout", ErrorKind::Timeout},
+                {"tls", ErrorKind::Tls}, {"http", ErrorKind::Http},
+                {"invalid_response", ErrorKind::InvalidResponse}, {"connection", ErrorKind::Connection}};
+            struct Gone : AsyncTransport {
+                ErrorKind kind{};
+                bool throws = false;
+                bool platform = false;
+                void exchange(std::span<const std::uint8_t>, AsyncReply reply) override {
+                    if (platform) {
+                        throw std::system_error(
+                            std::make_error_code(std::errc::timed_out), "the tunnel is gone");
+                    }
+                    if (throws) {
+                        throw LibraryError(kind, "the tunnel is gone");
+                    }
+                    reply.fail(kind, "the tunnel is gone");
+                }
+            };
+            const auto says = [](const Error& failed) {
+                return (failed.message() + failed.detail()).find("the tunnel is gone") !=
+                    std::string::npos;
+            };
+            for (const auto& row : rows("transport_that_says_its_error")) {
+                const ErrorKind kind = kinds.at(row.at(0));
+                const bool platform = row.size() > 1 && row.at(1) == "platform";
+                Connected on([kind, platform](std::span<const std::uint8_t>) -> Bytes {
+                    if (platform) {
+                        throw std::system_error(
+                            std::make_error_code(std::errc::timed_out), "the tunnel is gone");
+                    }
+                    throw LibraryError(kind, "the tunnel is gone");
+                });
+                KMIP_CHECK(says(error_of<Error>([&] { (void)on.client.discover_versions({}); }, kind)));
+                for (const bool throws : {false, true}) {
+                    auto transport = std::make_unique<Gone>();
+                    transport->kind = kind;
+                    transport->throws = throws;
+                    transport->platform = platform;
+                    auto pool = AsyncPool::over(std::move(transport), Version::V2_1);
+                    KMIP_CHECK(says(error_of<Error>(
+                        [&] { (void)pool.send(DiscoverVersionsRequest{}).get(); }, kind)));
+                }
+            }
+        }},
+        {"common_respond_to_so_many_items", [] {
+            for (const auto& row : rows("respond_to_so_many_items")) {
+                for (const std::size_t most : {std::size_t{2}, std::size_t{0}}) {
+                    RespondOptions options{};
+                    options.max_message_items = most;
+                    const auto answer = respond(Handler{}, unhex_bytes(row.at(0)), options).response;
+                    const std::string text = Item::decode(Encoding::Ttlv, answer).describe();
+                    KMIP_CHECK_EQ(text.find("item limit") != std::string::npos, most == 2);
+                    KMIP_CHECK_EQ(text.find("OperationFailed") != std::string::npos, most == 2);
+                }
+            }
+        }},
+        {"common_probe_with_a_connection_for_each_request", [] {
+            ProbeOptions options{};
+            options.connection.host = "127.0.0.1";
+            options.connection.connection = ConnectionMode::PerRequest;
+            options.tls_port = 1;
+            options.https_port = 1;
+            KMIP_CHECK(Probe::run(options).exit == ProbeExit::Failed);
+            options.connection.mask_names = MaskNames::Number;
+            const auto refused = error_of([&] { (void)Probe::run(options); });
+            KMIP_CHECK(std::string(refused.what()).find("mask_names") != std::string::npos);
+        }},
         {"common_retry_without_a_wait", [] {
             std::atomic<int> retries{0};
             ClientOptions options = nobody();
@@ -511,6 +873,14 @@ int main() {
             (void)error_of<ConnectionError>([&] { (void)Client::connect(options); }, ErrorKind::Connection);
             KMIP_CHECK_EQ(retries.load(), 3);
             KMIP_CHECK(std::chrono::steady_clock::now() - started < std::chrono::seconds(30));
+            retry = RetryPolicy{};
+            retry.attempts = 0;
+            retry.delay = std::chrono::milliseconds(0);
+            retry.backoff = 2;
+            retry.max_delay = std::chrono::seconds(30);
+            options.connect_retry = retry;
+            (void)error_of<ConnectionError>([&] { (void)Client::connect(options); }, ErrorKind::Connection);
+            KMIP_CHECK_EQ(retries.load(), 3);
         }},
         {"common_tls_suite_that_openssl_does_not_have", [] {
             const std::string good = "TLS_AES_256_GCM_SHA384";
@@ -557,9 +927,42 @@ int main() {
                 KMIP_CHECK(unread.unread_encoding() == Encoding::Json);
                 KMIP_CHECK_EQ(unread.unread_answer().has_value(), kept > 0);
             }
+            for (const std::int64_t kept : {1, 0}) {
+                Settings settings{};
+                settings.keep_unread_answer = kept;
+                client.set_settings(settings);
+                settings = client.settings();
+                KMIP_CHECK(settings.keep_unread_answer == kept);
+                client.set_settings(settings);
+            }
             const auto failed = error_of<ConnectionError>(
                 [] { (void)Client::connect(nobody()); }, ErrorKind::Connection);
             KMIP_CHECK(!failed.unread_encoding().has_value());
+        }},
+        {"common_refusal_says_how_it_was_sent", [] {
+            struct RefusesInJson : CustomTransport {
+                Bytes exchange(std::span<const std::uint8_t>) override {
+                    return unhex_bytes(rows("refusal_says_how_it_was_sent").at(0)[0]);
+                }
+                [[nodiscard]] Encoding encoding() const override { return Encoding::Json; }
+            };
+            auto client = Client::over(std::make_unique<RefusesInJson>(), Version::V2_1);
+            GetRequest request{};
+            request.unique_identifier = Id::of("nothing");
+            CallOptions call{};
+            call.mask_names = MaskNames::Number;
+            const auto refused =
+                error_of<ServerError>([&] { (void)client.send(request, call); }, ErrorKind::Server);
+            const Sent& sent = refused.sent().value();
+            KMIP_CHECK(sent.operation == spec::Operation::Get);
+            KMIP_CHECK(sent.encoding == Encoding::Json);
+            Settings expected{};
+            expected.mask_names = MaskNames::Number;
+            KMIP_CHECK(sent.settings == expected);
+            KMIP_CHECK(!sent.profile.has_value());
+            const auto failed = error_of<ConnectionError>(
+                [] { (void)Client::connect(nobody()); }, ErrorKind::Connection);
+            KMIP_CHECK(!failed.sent().has_value());
         }},
         {"common_tls_details_of_one_connection", [] {
             struct Renewed : CustomTransport {
@@ -627,9 +1030,10 @@ int main() {
         {"common_batch_is_sent_once", [] {
             Connected on;
             Batch batch = on.client.batch();
-            (void)batch.add(DiscoverVersionsRequest{});
+            const auto receipt = batch.add(DiscoverVersionsRequest{});
             (void)batch.send();
             fails([&] { (void)batch.send(); });
+            fails([&] { batch.extensions(receipt, {}); });
             KMIP_CHECK_EQ(on.sent->size(), 1u);
         }},
         {"common_batch_setting_taken_back", [] {
@@ -698,6 +1102,145 @@ int main() {
                 KMIP_CHECK(pool.version() == Version::V2_0);
             }
             KMIP_CHECK_EQ(asked->load(), 0);
+        }},
+
+        {"common_async_pool_closed_at_once", [] {
+            for (const bool waits : {false, true}) {
+                const auto told = std::make_shared<Told>();
+                auto pool = AsyncPool::over(std::make_unique<Tunnel>(told), Version::V2_1);
+                auto first = pool.send(DiscoverVersionsRequest{});
+                told->wait_asked(1);
+                auto second = pool.send(DiscoverVersionsRequest{});
+                std::future<void> closed;
+                if (waits) {
+                    closed = std::async(std::launch::async, [&] { pool.close(); });
+                    while (pool.is_open()) {
+                        std::this_thread::yield();
+                    }
+                } else {
+                    pool.close_now();
+                    const auto refused = error_of<ConfigurationError>(
+                        [&] { (void)second.get(); }, ErrorKind::Configuration);
+                    KMIP_CHECK(refused.nothing_was_sent());
+                }
+                KMIP_CHECK(!pool.is_open());
+                fails([&] { (void)pool.send(DiscoverVersionsRequest{}).get(); });
+                KMIP_CHECK(first.wait_for(std::chrono::milliseconds(50)) == std::future_status::timeout);
+                KMIP_CHECK(!waits || closed.wait_for(std::chrono::seconds(0)) == std::future_status::timeout);
+                if (!waits) {
+                    // Its end does not wait either: the request is still under way.
+                    const AsyncPool gone = std::move(pool);
+                }
+                told->answer();
+                (void)first.get();
+                if (waits) {
+                    (void)second.get();
+                    closed.get();
+                }
+            }
+            auto pool = AsyncPool::over(
+                std::make_unique<Tunnel>(std::make_shared<Told>()), Version::V2_1);
+            auto client = pool.get().get();
+            pool.close_now();
+            KMIP_CHECK(!client.is_open());
+            try {
+                (void)client.send(DiscoverVersionsRequest{}).get();
+                KMIP_CHECK(false);
+            } catch (const ClosedError&) {
+            }
+        }},
+        {"common_async_transport_with_a_time_of_its_own", [] {
+            const auto told = std::make_shared<Told>();
+            auto transport = std::make_unique<Tunnel>(told);
+            transport->limit = std::chrono::milliseconds(50);
+            auto pool = AsyncPool::over(std::move(transport), Version::V2_1);
+            const auto started = std::chrono::steady_clock::now();
+            (void)error_of<TimeoutError>(
+                [&] { (void)pool.send(DiscoverVersionsRequest{}).get(); }, ErrorKind::Timeout);
+            KMIP_CHECK(std::chrono::steady_clock::now() - started < std::chrono::seconds(20));
+        }},
+        {"common_trace_of_a_cancelled_call", [] {
+            const auto told = std::make_shared<Told>();
+            std::vector<bool> unsent;
+            bool only_cancelled = true;
+            {
+                auto pool = AsyncPool::over(std::make_unique<Tunnel>(told), Version::V2_1);
+                pool.set_trace([&](const TraceEvent& event) {
+                    if (event.kind == EventKind::Call) {
+                        only_cancelled = only_cancelled && event.error_kind == ErrorKind::Cancelled;
+                        unsent.push_back(event.nothing_was_sent);
+                    }
+                });
+                std::stop_source in_hook;
+                // Once the call has the token: stopped before, it is a request that is sent.
+                std::promise<void> given;
+                pool.set_request_hook([&](const Item&) {
+                    given.get_future().wait();
+                    in_hook.request_stop();
+                    return Verdict::send();
+                });
+                auto judged = pool.send(DiscoverVersionsRequest{}, {}, in_hook.get_token());
+                given.set_value();
+                fails([&] { (void)judged.get(); });
+                pool.set_request_hook({});
+                std::stop_source under_way;
+                auto request = pool.send(DiscoverVersionsRequest{}, {}, under_way.get_token());
+                told->wait_asked(1);
+                under_way.request_stop();
+                fails([&] { (void)request.get(); });
+            }
+            KMIP_CHECK(only_cancelled);
+            KMIP_CHECK(unsent == (std::vector<bool>{true, false}));
+        }},
+
+        {"common_shortcut_of_each_operation", [] {
+            for (const auto& row : rows("shortcut_of_each_operation")) {
+                const auto bytes = unhex_bytes(row.at(1));
+                const Item payload = Item::decode(Encoding::Ttlv, bytes);
+                const auto child = [&](Tag tag) { return *payload.child(tag); };
+                Connected on(answered, Version::V3_0);
+                Client& client = on.client;
+                const Bytes abc{'a', 'b', 'c'};
+                const std::map<std::string, std::function<void()>> starts{
+                    {"hash", [&] { (void)client.hash(child(Tag::CryptographicParameters), abc).send(); }},
+                    {"check", [&] { (void)client.check("k").send(); }},
+                    {"encapsulate", [&] { (void)client.encapsulate(Id::of("k")).send(); }},
+                    {"derive_key", [&] {
+                         (void)client.derive_key(spec::ObjectType::SecretData, "k",
+                             spec::DerivationMethod::HMAC, child(Tag::DerivationParameters)).send();
+                     }},
+                    {"import", [&] { (void)client.import_object("k", child(Tag::Certificate)).send(); }},
+                    {"put", [&] { (void)client.put("k", child(Tag::Certificate)).send(); }},
+                    {"create_split_key", [&] {
+                         (void)client.create_split_key(3, 2, spec::SplitKeyMethod::XOR).send();
+                     }},
+                    {"query", [&] {
+                         (void)client.query(std::vector{spec::QueryFunction::QueryOperations}).send();
+                     }},
+                    {"adjust_attribute", [&] {
+                         (void)client.adjust_attribute(
+                             "k", Tag::UsageLimitsCount, spec::AdjustmentType::Increment).send();
+                     }},
+                    {"interop", [&] { (void)client.interop(spec::InteropFunction::Begin, "m1").send(); }},
+                    {"get_usage_allocation", [&] { (void)client.get_usage_allocation("k", 5).send(); }},
+                    {"ping", [&] { (void)client.ping().send(); }},
+                };
+                try {
+                    starts.at(row.at(0))();
+                } catch (const ServerError&) {
+                    // What is sent is what matters: some have no answer here.
+                }
+                const Item* sent = on.sent->at(0).child(Tag::BatchItem)->child(Tag::RequestPayload);
+                KMIP_CHECK_EQ(hex(sent->encode(Encoding::Ttlv)), row.at(1));
+            }
+            // What is between braces is the request, as it was before there were shortcuts.
+            Connected on;
+            KMIP_CHECK(on.client.check("k")
+                           .with([](CheckRequest& request) { request.usage_limits_count = 1; })
+                           .request()
+                           .usage_limits_count == 1);
+            (void)on.client.discover_versions({});
+            (void)on.client.query({});
         }},
 
         // The envelope.

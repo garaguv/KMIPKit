@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <span>
@@ -20,10 +21,18 @@
 #include "kmipkit/transport.hpp"
 #include "kmipkit/types.hpp"
 
+struct kmip_relay;
+
 namespace kmipkit {
+
+class Client;
 
 namespace detail {
 struct ClientState;
+
+/// Gives `client` to another library of KMIPKit (`kmipkit::agility`), which closes it: `take` is given
+/// its `kmip_relay`. Not for programs. Throws if it is closed, or in a call on this thread.
+void relay(Client client, const std::function<void(const kmip_relay*)>& take);
 } // namespace detail
 
 /// Synchronous KMIP client connected to a KMIP 2.0, 2.1, or 3.0 server.
@@ -180,6 +189,10 @@ public:
 
 #include "kmipkit/generated/client_ops.inc"
 
+    // ---- Generated shortcuts of the operations that the fluent ones below leave out ----
+
+#include "kmipkit/generated/client_starts.inc"
+
     // ---- 24 fluent shortcuts (parity with Rust/Java/Python/Go) ----
 
     [[nodiscard]] CreateCall<CreateResponse> create(spec::ObjectType object_type);
@@ -291,6 +304,7 @@ public:
 
 private:
     friend class Pool;
+    friend void detail::relay(Client client, const std::function<void(const kmip_relay*)>& take);
     friend class Envelope;
     friend class BlindIndex;
     friend class Byok;
@@ -298,6 +312,11 @@ private:
     friend class KmipKey;
     friend class Transfer;
     friend class detail::Bound<Client>;
+
+    /// The call of a generated shortcut.
+    template <typename Request>
+    OperationCall<Request, typename OperationTraits<Request>::response_type> started(
+        Request request);
 
     explicit Client(std::shared_ptr<detail::ClientState> state) noexcept;
 

@@ -7,9 +7,13 @@ are written here. The format is
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) by
 compatibility: of its classes and of the names of its settings.
 
-A change to the package adds a line under **Unreleased** in the same commit.
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
 
 ## [Unreleased]
+
+## [1.6.0] - 2026-12-30
 
 ### Added
 
@@ -28,6 +32,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - Breaking: a secret of the KMS that has `#{` in it is given as it is to `@ConfigurationProperties` and to
   the settings of Spring Boot, and is an error in an `@Value` and in `Environment.getProperty`: bind it with
   `@ConfigurationProperties`.
+- Breaking: every page that the KMS gives for the name of a secret is read, and it is an error if they may not be all:
+  the KMS says that it has more, or gives the same ones again when it is asked for the next. Only the first page was
+  looked at. The time to go through them counts the pages after the first
+  ([docs/config-secrets.md](../../docs/config-secrets.md#how-a-secret-is-named)).
 - The objects that the KMS gives for the name of a secret are gone through for as long as
   `kmipkit.exchange-timeout` at most (120 seconds unless it is set), and no further than the second that has the name. After that time it is
   as if the KMS did not answer.
@@ -157,7 +165,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   code; the health indicator `kmipkit` with Actuator. A wrong setting stops
   the start with its name.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-spring-boot-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-spring-boot-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

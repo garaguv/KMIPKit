@@ -50,6 +50,16 @@ internal unsafe struct KmipBuffer
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipLoadProblem
+{
+    public nuint Size;
+    public nuint Line;
+    public nuint Column;
+    public nint Key;
+    public nint Message;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal unsafe struct KmipErrorValues
 {
     public nuint Size;
@@ -245,6 +255,7 @@ internal unsafe struct KmipEvent
     public uint ErrorKind;
     public nint ResultReason;
     public nint CallUser;
+    public byte NothingWasSent;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -314,6 +325,7 @@ internal unsafe struct KmipOptions
     public nuint MaxMessageItems;
     public byte DisableTlsSessionReuse;
     public byte RequireSubjectAltName;
+    public KmipTextList CrlFiles;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -348,6 +360,16 @@ internal unsafe struct KmipProfileEntry
     public nint Reason;
     public nint Standard;
     public nint Tested;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipSent
+{
+    public nuint Size;
+    public uint Operation;
+    public uint Encoding;
+    public nint Settings;
+    public nint Profile;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -433,6 +455,7 @@ internal unsafe struct KmipAsyncTransport
     public nint TlsGroup;
     public nint TlsDetails;
     public nint LimitNextExchange;
+    public long ExchangeTimeoutMs;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -484,6 +507,7 @@ internal unsafe struct KmipListenerOptions
     public nuint MaxHandshakes;
     public nuint MaxHandshakesPerAddress;
     public nuint MaxMessageItems;
+    public KmipTextList CrlFiles;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -592,5 +616,20 @@ internal unsafe struct KmipProbeLost
     public nuint Size;
     public KmipTextList Names;
     public nint Why;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipRelay
+{
+    public nuint Size;
+    public nint Client;
+    public uint Version;
+    public uint UnreadableAttributes;
+    public uint IdentifierCheck;
+    public nint Exchange;
+    public nint Receive;
+    public nint Reply;
+    public nint Close;
+    public nint CloseUser;
 }
 

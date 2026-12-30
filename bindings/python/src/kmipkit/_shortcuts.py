@@ -111,8 +111,8 @@ def object_type(given: int, object: Item | None) -> int:
     as Rust's `client.register(object)` reads it."""
     if given or not isinstance(object, Item):
         return given
-    found: int = _lib().kmip_item_object_type(object._handle)
-    if not found:
+    found = object.object_type()
+    if found is None:
         raise ValueError(
             f"{object!r} is not a managed object (a Symmetric Key, a Certificate...): "
             "give its object_type"

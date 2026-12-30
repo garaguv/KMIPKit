@@ -2,10 +2,6 @@ msgid ""
 msgstr "Language: ko\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
 
 #: README.md
-msgid "The documentation in **English** · [Español](1) · [Français](2) · [Italiano](3) · [Deutsch](4) · [Português (Brasil)](5) · [Русский](6) · [简体中文](7) · [日本語](8) · [한국어](9)"
-msgstr "문서는 **English** · [Español](1) · [Français](2) · [Italiano](3) · [Deutsch](4) · [Português (Brasil)](5) · [Русский](6) · [简体中文](7) · [日本語](8) · [한국어](9)로 볼 수 있습니다"
-
-#: README.md
 msgid "A client library for **KMIP**, the OASIS Key Management Interoperability Protocol: the protocol key managers and HSMs speak, so that an application can create, find, use and retire keys that never leave the server ([what KMIP is, in one page](1))."
 msgstr "OASIS의 Key Management Interoperability Protocol인 **KMIP**의 클라이언트 라이브러리입니다. KMIP는 키 관리 서버와 HSM이 사용하는 프로토콜입니다. 애플리케이션은 이 프로토콜로 서버를 절대 떠나지 않는 키를 만들고, 찾고, 사용하고, 사용을 종료할 수 있습니다([한 페이지로 보는 KMIP](1))."
 
@@ -14,8 +10,8 @@ msgid "One library written in Rust, and the same library from **C**, **Java**, *
 msgstr "Rust로 작성한 라이브러리 하나를 **C**, **Java**, **C#**, **C++**, **Python**, **Go**, **Node.js**에서도 똑같이 사용합니다."
 
 #: README.md
-msgid "**Status: version 1.5.1; the first stable release was 1.0.0.** Each package (Rust, C, Java, C#, C++, Python, Go, Node.js) has its own version, changelog and tag, and CI builds and publishes its releases ([versions and releases](1)); 1.3.0 is the first of Node.js. Every operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS test cases are read and written: they cover 56 of the 64 a client sends ([testing](2)); three real servers have been tested so far (Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface is settled: only a MAJOR version breaks a program, though [a MINOR may be stricter](3); 1.5.0 is the one that went further ([why](4), [what to change](5)). [What exists and what does not](6) is written down for those who have to approve it."
-msgstr "**상태: 버전 1.5.1이며, 첫 안정 릴리스는 1.0.0이었습니다.** 패키지(Rust, C, Java, C#, C++, Python, Go, Node.js)마다 버전, 변경 이력, 태그가 따로 있고, CI가 릴리스를 빌드하고 게시합니다([버전과 릴리스](1)). Node.js는 1.3.0이 첫 릴리스입니다. KMIP 2.0, 2.1, 3.0의 모든 작업을 구현하고 테스트했으며, OASIS 테스트 케이스를 읽고 씁니다. 이 케이스들은 클라이언트가 보내는 작업 64개 중 56개를 다룹니다([테스트](2)). 지금까지 실제 서버 세 가지를 테스트했습니다(Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, KMIP 3.0용 PQCToday KMIP 서버 0.17.0). 인터페이스는 확정되었습니다. MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3). 이보다 더 나아간 버전은 1.5.0 하나입니다([이유](4), [바꿀 것](5)). 승인해야 하는 사람을 위해 [있는 것과 없는 것](6)을 적어 두었습니다."
+msgid "**Status: version 1.6.0; the first stable release was 1.0.0.** Each package (Rust, C, Java, C#, C++, Python, Go, Node.js) has its own version, changelog and tag, and CI builds and publishes its releases ([versions and releases](1)); 1.3.0 is the first of Node.js. Every operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS test cases are read and written: they cover 56 of the 64 a client sends ([testing](2)); three real servers have been tested so far (Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface is settled: only a MAJOR version breaks a program, though [a MINOR may be stricter](3); 1.5.0 is the one that went further ([why](4), [what to change](5)). [What exists and what does not](6) is written down for those who have to approve it."
+msgstr "**상태: 버전 1.6.0이며, 첫 안정 릴리스는 1.0.0이었습니다.** 패키지(Rust, C, Java, C#, C++, Python, Go, Node.js)마다 버전, 변경 이력, 태그가 따로 있고, CI가 릴리스를 빌드하고 게시합니다([버전과 릴리스](1)). Node.js는 1.3.0이 첫 릴리스입니다. KMIP 2.0, 2.1, 3.0의 모든 작업을 구현하고 테스트했으며, OASIS 테스트 케이스를 읽고 씁니다. 이 케이스들은 클라이언트가 보내는 작업 64개 중 56개를 다룹니다([테스트](2)). 지금까지 실제 서버 세 가지를 테스트했습니다(Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, KMIP 3.0용 PQCToday KMIP 서버 0.17.0). 인터페이스는 확정되었습니다. MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3). 이보다 더 나아간 버전은 1.5.0 하나입니다([이유](4), [바꿀 것](5)). 승인해야 하는 사람을 위해 [있는 것과 없는 것](6)을 적어 두었습니다."
 
 #: README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is still a draft at OASIS). The client speaks the first version in the server's list, its order of preference, that it also has. KMIP 1.x is not supported."
@@ -134,8 +130,8 @@ msgid "A C11 compiler"
 msgstr "C11 컴파일러"
 
 #: README.md
-msgid "A prebuilt archive of the [release `v1.5.1`](1)"
-msgstr "[릴리스 `v1.5.1`](1)의 미리 빌드된 아카이브"
+msgid "A prebuilt archive of the [release `v1.6.0`](1)"
+msgstr "[릴리스 `v1.6.0`](1)의 미리 빌드된 아카이브"
 
 #: README.md
 msgid "[docs/c-abi.md](1)"
@@ -174,8 +170,8 @@ msgid "A C++20 compiler, CMake 3.21+"
 msgstr "C++20 컴파일러, CMake 3.21 이상"
 
 #: README.md
-msgid "The sources of the [release `v1.5.1`](1), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on)"
-msgstr "CMake로 빌드하는 [릴리스 `v1.5.1`](1)의 소스와 C 라이브러리(1.1.0부터 `-DKMIPKIT_CPP_FETCH_C=ON`이 내려받습니다)"
+msgid "The sources of the [release `v1.6.0`](1), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on)"
+msgstr "CMake로 빌드하는 [릴리스 `v1.6.0`](1)의 소스와 C 라이브러리(1.1.0부터 `-DKMIPKIT_CPP_FETCH_C=ON`이 내려받습니다)"
 
 #: README.md
 msgid "[docs/cpp.md](1)"
@@ -198,8 +194,8 @@ msgid "Go 1.24 or later, with cgo"
 msgstr "Go 1.24 이상, cgo 필요"
 
 #: README.md
-msgid "`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on)"
-msgstr "`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`과 C 라이브러리(1.1.0부터 `go run .../cmd/kmipkit-library`가 내려받습니다)"
+msgid "`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on)"
+msgstr "`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`과 C 라이브러리(1.1.0부터 `go run .../cmd/kmipkit-library`가 내려받습니다)"
 
 #: README.md
 msgid "[docs/go.md](1)"
@@ -598,8 +594,8 @@ msgid "Everything written about KMIPKit, by who reads it. The [README](1) at the
 msgstr "KMIPKit에 관해 쓴 모든 것을 읽는 사람별로 정리했습니다. 루트의 [README](1)는 1분 분량의 요약입니다. 같은 페이지를 사이드바와 검색이 있는 웹사이트에서도 볼 수 있습니다: <https://garaguv.github.io/KMIPKit/>([만드는 방법](2)). 웹사이트에는 다른 아홉 개 언어의 페이지도 있으며, 위쪽 막대의 메뉴로 언어를 바꿉니다([번역](3)). 원본은 영어이며, 기준이 되는 것은 영어 페이지입니다. 아직 원어민이 번역을 검토하지 않았습니다."
 
 #: docs/README.md
-msgid "These pages describe the branch `main`, which can be ahead of the last release: the changelog of each package says, under *Unreleased*, what is not in a release yet, with [the files of `docs/changes`](1), which the website shows there too. For the pages of a release, open its tag on GitHub (`rust-v1.5.1`, `c-v1.5.1`, `java-v1.5.1`, `csharp-v1.5.1`, `cpp-v1.5.1`, `python-v1.5.1`, `bindings/go/v1.5.1`, `node-v1.5.1`, `probe-v1.5.1`, `cli-v1.5.1`; for crypto-agility, `rust-agility-v1.5.1` and so on; [all of them](2))."
-msgstr "이 페이지들은 `main` 브랜치를 설명하며, 마지막 릴리스보다 앞서 있을 수 있습니다. 아직 릴리스에 없는 것은 패키지마다 변경 이력의 *Unreleased* 아래와 [`docs/changes`의 파일들](1)에 있으며, 웹사이트는 이 파일들도 거기에 보여 줍니다. 특정 릴리스의 페이지를 보려면 GitHub에서 그 태그를 여세요(`rust-v1.5.1`, `c-v1.5.1`, `java-v1.5.1`, `csharp-v1.5.1`, `cpp-v1.5.1`, `python-v1.5.1`, `bindings/go/v1.5.1`, `node-v1.5.1`, `probe-v1.5.1`, `cli-v1.5.1`, 암호 민첩성은 `rust-agility-v1.5.1` 등. [모든 태그](2))."
+msgid "These pages describe the branch `main`, which can be ahead of the last release: the changelog of each package says, under *Unreleased*, what is not in a release yet, with [the files of `docs/changes`](1), which the website shows there too. For the pages of a release, open its tag on GitHub (`rust-v1.6.0`, `c-v1.6.0`, `java-v1.6.0`, `csharp-v1.6.0`, `cpp-v1.6.0`, `python-v1.6.0`, `bindings/go/v1.6.0`, `node-v1.6.0`, `probe-v1.6.0`, `cli-v1.6.0`; for crypto-agility, `rust-agility-v1.6.0` and so on; [all of them](2))."
+msgstr "이 페이지들은 `main` 브랜치를 설명하며, 마지막 릴리스보다 앞서 있을 수 있습니다. 아직 릴리스에 없는 것은 패키지마다 변경 이력의 *Unreleased* 아래와 [`docs/changes`의 파일들](1)에 있으며, 웹사이트는 이 파일들도 거기에 보여 줍니다. 특정 릴리스의 페이지를 보려면 GitHub에서 그 태그를 여세요(`rust-v1.6.0`, `c-v1.6.0`, `java-v1.6.0`, `csharp-v1.6.0`, `cpp-v1.6.0`, `python-v1.6.0`, `bindings/go/v1.6.0`, `node-v1.6.0`, `probe-v1.6.0`, `cli-v1.6.0`, 암호 민첩성은 `rust-agility-v1.6.0` 등. [모든 태그](2))."
 
 #: docs/README.md
 msgid "The website has the same order: **Introduction**, a guide for each language (with its own introduction, the **basic** tasks, a page for each **operation** and the **advanced** ones), what is advanced and the same in every language, and **others**: the servers tested, evaluating, releases, contributing. Straight to what is yours:"
@@ -2142,8 +2138,8 @@ msgid "Prebuilt libraries of a release"
 msgstr "릴리스의 미리 빌드된 라이브러리"
 
 #: docs/platforms.md
-msgid "The release workflow builds the C library, and the Python wheels, the jars and the NuGet packages (from 1.1.0 on) and the npm packages (from 1.3.0 on) that carry it, for Linux x86-64 and arm64 (glibc 2.34 or newer, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 and newer), macOS arm64 and x86-64 (11 or newer) and Windows x86-64. [releases.md](1) has the table and which OpenSSL each uses. Every release publishes them (the latest, 1.5.1): the archives `kmipkit_c-1.5.1-<platform>.tar.gz` (`.zip` on Windows) on the GitHub release [`v1.5.1`](2), and the packages on their registries ([which](3)). The programs [`kmipkit-probe`](4) and [`kmipkit`](5) and the [PKCS#11 module](6) have archives for the same five platforms on their own releases (the module two for each Linux, from 1.5.0 on); the [Terraform provider](7) and the [image for Kubernetes](8) say theirs. A program finds out which OpenSSL it runs with by asking the library (`kmip_openssl_version()` and its counterpart in each language, from 1.1.0 on)."
-msgstr "릴리스 워크플로는 C 라이브러리와, 이를 담은 Python 휠, jar와 NuGet 패키지(1.1.0부터), npm 패키지(1.3.0부터)를 빌드합니다. 대상은 Linux x86-64와 arm64(glibc 2.34 이상, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 이상), macOS arm64와 x86-64(11 이상), Windows x86-64입니다. 전체 표와 각각이 사용하는 OpenSSL은 [releases.md](1)에 있습니다. 릴리스마다 이것들을 게시합니다(최신은 1.5.1). `kmipkit_c-1.5.1-<platform>.tar.gz` 아카이브(Windows에서는 `.zip`)는 GitHub 릴리스 [`v1.5.1`](2)에, 패키지는 각 레지스트리에 있습니다([목록](3)). 프로그램 [`kmipkit-probe`](4)와 [`kmipkit`](5), [PKCS#11 모듈](6)은 자체 릴리스에 같은 다섯 플랫폼의 아카이브가 있습니다(모듈은 1.5.0부터 Linux마다 두 개). [Terraform 프로바이더](7)와 [Kubernetes용 이미지](8)의 대상은 각 페이지에 있습니다. 프로그램은 어떤 OpenSSL로 실행 중인지 라이브러리에 물어볼 수 있습니다(1.1.0부터 `kmip_openssl_version()`과 언어마다 대응하는 함수)."
+msgid "The release workflow builds the C library, and the Python wheels, the jars and the NuGet packages (from 1.1.0 on) and the npm packages (from 1.3.0 on) that carry it, for Linux x86-64 and arm64 (glibc 2.34 or newer, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 and newer), macOS arm64 and x86-64 (11 or newer) and Windows x86-64. [releases.md](1) has the table and which OpenSSL each uses. Every release publishes them (the latest, 1.6.0): the archives `kmipkit_c-1.6.0-<platform>.tar.gz` (`.zip` on Windows) on the GitHub release [`v1.6.0`](2), and the packages on their registries ([which](3)). The programs [`kmipkit-probe`](4) and [`kmipkit`](5) and the [PKCS#11 module](6) have archives for the same five platforms on their own releases (the module two for each Linux, from 1.5.0 on); the [Terraform provider](7) and the [image for Kubernetes](8) say theirs. A program finds out which OpenSSL it runs with by asking the library (`kmip_openssl_version()` and its counterpart in each language, from 1.1.0 on)."
+msgstr "릴리스 워크플로는 C 라이브러리와, 이를 담은 Python 휠, jar와 NuGet 패키지(1.1.0부터), npm 패키지(1.3.0부터)를 빌드합니다. 대상은 Linux x86-64와 arm64(glibc 2.34 이상, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 이상), macOS arm64와 x86-64(11 이상), Windows x86-64입니다. 전체 표와 각각이 사용하는 OpenSSL은 [releases.md](1)에 있습니다. 릴리스마다 이것들을 게시합니다(최신은 1.6.0). `kmipkit_c-1.6.0-<platform>.tar.gz` 아카이브(Windows에서는 `.zip`)는 GitHub 릴리스 [`v1.6.0`](2)에, 패키지는 각 레지스트리에 있습니다([목록](3)). 프로그램 [`kmipkit-probe`](4)와 [`kmipkit`](5), [PKCS#11 모듈](6)은 자체 릴리스에 같은 다섯 플랫폼의 아카이브가 있습니다(모듈은 1.5.0부터 Linux마다 두 개). [Terraform 프로바이더](7)와 [Kubernetes용 이미지](8)의 대상은 각 페이지에 있습니다. 프로그램은 어떤 OpenSSL로 실행 중인지 라이브러리에 물어볼 수 있습니다(1.1.0부터 `kmip_openssl_version()`과 언어마다 대응하는 함수)."
 
 #: docs/platforms.md
 msgid "The systems are GitHub's hosted runners `ubuntu-latest`, `macos-latest` and `windows-latest`: at the time of writing, Linux on x86-64, macOS on arm64 and Windows on x86-64."
@@ -2598,8 +2594,8 @@ msgid "A Message Extension of a request, and those of its answer"
 msgstr "요청의 Message Extension과 그 응답의 Message Extension"
 
 #: docs/languages.md
-msgid "An operation of a vendor (`8XXXXXXX`), or a header field that only the program can say, such as *Maximum Response Size*"
-msgstr "벤더의 작업(`8XXXXXXX`), 또는 *Maximum Response Size*처럼 프로그램만 지정할 수 있는 헤더 필드"
+msgid "An operation of a vendor (`8XXXXXXX`), or a header field that only the program can say, such as *Maximum Response Size* [(32)](1)"
+msgstr "벤더의 작업(`8XXXXXXX`), 또는 *Maximum Response Size*처럼 프로그램만 지정할 수 있는 헤더 필드 [(32)](1)"
 
 #: docs/languages.md
 msgid "The answer as the server wrote it, beside the typed one, in TTLV, JSON or XML"
@@ -2624,6 +2620,14 @@ msgstr "*Key Block*의 길이와 도메인 매개변수의 *Qlength*에서 0과 
 #: docs/languages.md
 msgid "Finding an item in another by its tag, at any depth"
 msgstr "어떤 깊이에서든 태그로 항목 안의 다른 항목 찾기"
+
+#: docs/languages.md
+msgid "The payload of any request or response as an item, and an item as a request or a response"
+msgstr "항목으로 된 모든 요청이나 응답의 페이로드, 그리고 요청이나 응답으로 된 항목"
+
+#: docs/languages.md
+msgid "A whole message, with its header, written and read by the program ([how in each](1))"
+msgstr "프로그램이 쓰고 읽는, 헤더를 포함한 메시지 전체([언어마다의 방법](1))"
 
 #: docs/languages.md
 msgid "An item whose text has a zero character, read and written again in TTLV and JSON"
@@ -2656,6 +2660,26 @@ msgstr "자체 타입이 없는 것은 항목입니다. 항목은 태그와 값�
 #: docs/languages.md
 msgid "The 414 tags and the 771 values of the 70 enumerations and masks of KMIP 2.0, 2.1 and 3.0"
 msgstr "KMIP 2.0, 2.1, 3.0의 태그 414개와, 열거형과 마스크 70개의 값 771개"
+
+#: docs/languages.md
+msgid "A tag of KMIP, and a value of an enumeration or a bit of a mask, from its name"
+msgstr "KMIP의 태그, 그리고 열거형의 값이나 마스크의 비트를 이름으로 얻기"
+
+#: docs/languages.md
+msgid "Whether a version of KMIP has a value of an enumeration or a bit of a mask"
+msgstr "열거형의 값이나 마스크의 비트가 KMIP의 어떤 버전에 있는지"
+
+#: docs/languages.md
+msgid "The name in JSON and XML of a tag, and of a value of an enumeration or a bit of a mask"
+msgstr "태그의 이름, 그리고 열거형의 값이나 마스크의 비트의 이름을 JSON과 XML에 있는 대로"
+
+#: docs/languages.md
+msgid "All the tags of KMIP, and all the values of an enumeration or the bits of a mask, as a list"
+msgstr "KMIP의 모든 태그, 그리고 열거형의 모든 값이나 마스크의 모든 비트를 목록으로"
+
+#: docs/languages.md
+msgid "The names of the functions and of the return codes of PKCS#11, asked for by their tag, as those of an enumeration of KMIP"
+msgstr "PKCS#11의 함수와 반환 코드의 이름. KMIP 열거형의 이름처럼 태그로 요청함"
 
 #: docs/languages.md
 msgid "A number KMIP does not define, sent and read"
@@ -2838,6 +2862,14 @@ msgid "Closing a pool closes the clients it lent, each after its call [(10)](1)"
 msgstr "풀을 닫으면 빌려준 클라이언트가 각각 호출을 마친 뒤 닫힘 [(10)](1)"
 
 #: docs/languages.md
+msgid "Closing a pool without waiting, or waiting, for the calls under way [(28)](1)"
+msgstr "진행 중인 호출을 기다리지 않고, 또는 기다리고 풀 닫기 [(28)](1)"
+
+#: docs/languages.md
+msgid "Opening an asynchronous pool without holding the thread, and ending it [(29)](1)"
+msgstr "스레드를 붙잡지 않고 비동기 풀 열기, 그리고 여는 것을 끝내기 [(29)](1)"
+
+#: docs/languages.md
 msgid "The attempts of a retry, without a wait between them [(11)](1)"
 msgstr "사이에 기다리지 않는 재시도 횟수 [(11)](1)"
 
@@ -2848,6 +2880,10 @@ msgstr "처리 중인 요청 취소하기 [(12)](1)"
 #: docs/languages.md
 msgid "What was cancelled says whether it had been sent [(13)](1)"
 msgstr "취소된 것이 이미 전송되었는지 알려 주기 [(13)](1)"
+
+#: docs/languages.md
+msgid "Whether a cancelled call was sent, in the trace"
+msgstr "취소된 호출이 보내졌는지를 트레이스에서 알기"
 
 #: docs/languages.md
 msgid "One client of an asynchronous pool kept for several calls"
@@ -2866,6 +2902,14 @@ msgid "A transport of the program that says that nothing was sent, and is kept"
 msgstr "아무것도 보내지 않았다고 알리고 계속 사용되는, 프로그램의 전송 계층"
 
 #: docs/languages.md
+msgid "The kind of error of a transport of the program: out of time, of TLS, of HTTP, or an answer that is not KMIP"
+msgstr "프로그램의 전송 계층에서 난 오류의 종류: 시간 초과, TLS, HTTP, 또는 KMIP가 아닌 응답"
+
+#: docs/languages.md
+msgid "The time of an exchange of an asynchronous transport of the program, if its call does not say"
+msgstr "호출이 말하지 않을 때 프로그램의 비동기 전송 계층에서 교환에 걸리는 시간"
+
+#: docs/languages.md
 msgid "The size of the TTLV message that starts with a header, for a transport over a stream"
 msgstr "스트림 위의 전송 계층을 위해, 헤더로 시작하는 TTLV 메시지의 크기 알아내기"
 
@@ -2876,6 +2920,10 @@ msgstr "표준과 다르게 동작하는 서버"
 #: docs/languages.md
 msgid "The settings of [server compatibility](1), for a connection, a batch or one call"
 msgstr "연결, 배치, 호출 하나에 지정하는 [서버 호환성](1) 설정"
+
+#: docs/languages.md
+msgid "How a client writes and reads JSON and XML, for an item or a listener, from its settings"
+msgstr "항목이나 리스너를 위해, 클라이언트가 JSON과 XML을 쓰고 읽는 방식을 그 설정에서 얻기"
 
 #: docs/languages.md
 msgid "The profiles of the servers known, one from a file or a text, and finding which fits"
@@ -2892,6 +2940,14 @@ msgstr "라이브러리가 모르는 벤더를 파일로 지정하기"
 #: docs/languages.md
 msgid "All that is wrong in the file of a vendor, in one error"
 msgstr "벤더 파일의 잘못된 것을 모두 오류 하나에 담기"
+
+#: docs/languages.md
+msgid "All that is wrong in the file of a vendor, one by one, as values"
+msgstr "벤더 파일의 잘못된 것을 모두 하나씩 값으로 얻기"
+
+#: docs/languages.md
+msgid "Checking the file of a vendor without loading it"
+msgstr "벤더 파일을 불러오지 않고 확인하기"
 
 #: docs/languages.md
 msgid "The values of an enumeration of a vendor's own, by name"
@@ -2936,6 +2992,10 @@ msgstr "TLS 핸드셰이크와 따로 연결 수락하기, 리스너의 전체 �
 #: docs/languages.md
 msgid "Reading what comes before the TLS handshake, for the header of a balancer"
 msgstr "로드 밸런서의 헤더를 위해 TLS 핸드셰이크 앞에 오는 것 읽기"
+
+#: docs/languages.md
+msgid "The socket of a connection that came in, before its TLS handshake [(30)](1)"
+msgstr "들어온 연결의, TLS 핸드셰이크 전의 소켓 [(30)](1)"
 
 #: docs/languages.md
 msgid "A client that comes back to a listener and offers it a TLS session, let in by a whole handshake"
@@ -2996,6 +3056,10 @@ msgstr "필드로 제공하는 모든 세부 정보: 제안된 버전, 읽지 �
 #: docs/languages.md
 msgid "Whether a field of a structure is missing or not expected, as values"
 msgstr "구조체의 필드가 빠졌는지, 예상하지 않은 것인지를 값으로 제공"
+
+#: docs/languages.md
+msgid "The operation, the encoding, the settings and the profile of a request that the server refused, as values"
+msgstr "서버가 거부한 요청의 작업, 인코딩, 설정, 프로필을 값으로"
 
 #: docs/languages.md
 msgid "A cancelled call told from one that ran out of time [(12)](1)"
@@ -3122,6 +3186,14 @@ msgid "A function of the program for each connection of a store, or of a check t
 msgstr "저장소의 연결마다, 또는 중앙 서버가 요청하는 검사마다 호출하는 프로그램의 함수: 매번 다른 비밀번호, 인증서, 호스트 지정"
 
 #: docs/languages.md
+msgid "A store with a client of the program: its trace, its request hook, its credentials, its transport [(31)](1)"
+msgstr "프로그램의 클라이언트를 쓰는 저장소: 그 트레이스, 요청 훅, 자격 증명, 전송 계층 [(31)](1)"
+
+#: docs/languages.md
+msgid "A vendor or a server profile that the program loaded, in the connection of a store: a file is loaded once, for the core and for crypto-agility"
+msgstr "프로그램이 불러온 벤더나 서버 프로필을 저장소의 연결에서 사용하기: 파일을 한 번만 불러오면 코어와 암호 민첩성에 모두 쓰임"
+
+#: docs/languages.md
 msgid "Refusing or reporting what the policy does not allow; tagging what is made [(14)](1)"
 msgstr "정책이 허용하지 않는 것을 거부하거나 보고하기, 만든 것에 태그 붙이기 [(14)](1)"
 
@@ -3146,8 +3218,12 @@ msgid "The certificates that end soon, and renewing them"
 msgstr "곧 만료되는 인증서와 그 갱신"
 
 #: docs/languages.md
-msgid "These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits [(21)](1)"
-msgstr "인증서와 다음 행을 포함한 이 작업들을, 기다리는 스레드 없이 비동기 풀로 하기 [(21)](1)"
+msgid "These tasks, the certificates included, and whether a server can make the keys of a policy, over the asynchronous pool, without a thread that waits [(21)](1)"
+msgstr "인증서와 서버가 정책의 키를 만들 수 있는지를 포함한 이 작업들을, 기다리는 스레드 없이 비동기 풀로 하기 [(21)](1)"
+
+#: docs/languages.md
+msgid "The same tasks a request at a time, which the program sends its own way: in a queue of its own, or the next one later ([how](1))"
+msgstr "같은 작업을 요청 하나씩. 프로그램이 자체 방식으로 보냄: 자체 큐로, 또는 다음 요청은 나중에([방법](1))"
 
 #: docs/languages.md
 msgid "A task that is cancelled once the server made the key says which [(22)](1)"
@@ -3178,12 +3254,20 @@ msgid "Whether a server can make the keys of a policy"
 msgstr "서버가 정책의 키를 만들 수 있는지 여부"
 
 #: docs/languages.md
+msgid "The report of a KMS, the answers of the programs, what a central server knows of a connection, and the keys and the certificates of a server, each as [the same JSON](1)"
+msgstr "KMS의 보고서, 프로그램의 응답, 중앙 서버가 연결에 대해 아는 것, 서버의 키와 인증서를 각각 [같은 JSON](1)으로"
+
+#: docs/languages.md
 msgid "The central server of policies, its commands and its state"
 msgstr "중앙 정책 서버, 그 명령과 상태"
 
 #: docs/languages.md
 msgid "How many connections one client may have with a central server, and when the server wrote its status"
 msgstr "한 클라이언트가 중앙 서버에 열 수 있는 연결의 수, 그리고 서버가 상태를 쓴 시각"
+
+#: docs/languages.md
+msgid "Whom a central server lets in: the revocation lists, the names of the certificates; and the most items of a message"
+msgstr "중앙 서버가 들어오게 하는 상대: 폐기 목록, 인증서의 이름. 그리고 메시지의 최대 항목 수"
 
 #: docs/languages.md
 msgid "Its certificate in PKCS#12 or from memory"
@@ -3200,6 +3284,14 @@ msgstr "필드별로 제공하는 중앙 서버의 상태와, 사람이 필요�
 #: docs/languages.md
 msgid "A time, a number or a size of zero is the default, as if it were not given, in the options of a store, of a central server (those of its listener too) and of an inventory"
 msgstr "저장소, 중앙 서버(그 리스너의 것도), 인벤토리의 옵션에서 시간, 숫자, 크기가 0이면 지정하지 않은 것처럼 기본값을 사용함"
+
+#: docs/languages.md
+msgid "The defaults of a store and of a central server, by name"
+msgstr "저장소와 중앙 서버의 기본값을 이름으로"
+
+#: docs/languages.md
+msgid "The log of crypto-agility, where that of the library goes"
+msgstr "라이브러리의 로그가 가는 곳으로 가는 암호 민첩성의 로그"
 
 #: docs/languages.md
 msgid "How long an inventory, or the list of the certificates, may take in all"
@@ -3242,8 +3334,8 @@ msgid "A mistake of the program: a value that cannot be, or an object that is cl
 msgstr "프로그램의 실수: 있을 수 없는 값, 또는 닫힌 객체"
 
 #: docs/languages.md
-msgid "Python and Node.js use the exceptions of the platform, which are no `KmipError`, for nearly all. Java and C# use them for an object that is closed and for a value out of its range, and a `KmipException` of the kind `InvalidArgument` for a field left out or a text that C cannot hold. In C, C++ and Go it is an error of the library, of the kind `InvalidArgument`; in C a pool that is closed, and the clients it lent, give `Configuration`. In Rust most do not compile."
-msgstr "Python과 Node.js는 거의 모든 경우에 `KmipError`가 아닌 플랫폼의 예외를 사용합니다. Java와 C#은 닫힌 객체와 범위를 벗어난 값에는 플랫폼의 예외를, 빠진 필드나 C가 담을 수 없는 텍스트에는 종류가 `InvalidArgument`인 `KmipException`을 사용합니다. C, C++, Go에서는 종류가 `InvalidArgument`인 라이브러리의 오류입니다. C에서 닫힌 풀과 그 풀이 빌려준 클라이언트는 `Configuration`을 반환합니다. Rust에서는 대부분 컴파일되지 않습니다."
+msgid "Python and Node.js use the exceptions of the platform, which are no `KmipError`, for nearly all. Java and C# use them for an object that is closed and for a value out of its range, and a `KmipException` of the kind `InvalidArgument` for a field left out or a text that C cannot hold. In C, C++ and Go it is an error of the library, of the kind `InvalidArgument`; in C a pool that is closed, and the clients it lent, give `Configuration`. In Rust most do not compile, and what it sees only when it runs, as a KAD longer than its tape allows, is `InvalidRequest`."
+msgstr "Python과 Node.js는 거의 모든 경우에 `KmipError`가 아닌 플랫폼의 예외를 사용합니다. Java와 C#은 닫힌 객체와 범위를 벗어난 값에는 플랫폼의 예외를, 빠진 필드나 C가 담을 수 없는 텍스트에는 종류가 `InvalidArgument`인 `KmipException`을 사용합니다. C, C++, Go에서는 종류가 `InvalidArgument`인 라이브러리의 오류입니다. C에서 닫힌 풀과 그 풀이 빌려준 클라이언트는 `Configuration`을 반환합니다. Rust에서는 대부분 컴파일되지 않으며, 테이프가 허용하는 것보다 긴 KAD처럼 실행할 때만 알 수 있는 것은 `InvalidRequest`입니다."
 
 #: docs/languages.md
 msgid "Do not count on one class to catch them: the page of errors of each language has the list"
@@ -3274,6 +3366,18 @@ msgid "Read it before closing"
 msgstr "닫기 전에 읽으세요"
 
 #: docs/languages.md
+msgid "What `close` of a pool waits for"
+msgstr "풀의 `close`가 기다리는 것"
+
+#: docs/languages.md
+msgid "Rust and C (`kmip_pool_close`, `kmip_async_pool_close`): nothing. The others: the calls under way and, in an asynchronous pool, those that wait for a connection."
+msgstr "Rust와 C(`kmip_pool_close`, `kmip_async_pool_close`): 아무것도 기다리지 않음. 나머지: 진행 중인 호출, 그리고 비동기 풀에서는 연결을 기다리는 호출도."
+
+#: docs/languages.md
+msgid "Each has the other way too [(28)](1)"
+msgstr "언어마다 다른 방식도 있습니다 [(28)](1)"
+
+#: docs/languages.md
 msgid "The hash of the mask of RSA-OAEP, if nothing says it"
 msgstr "지정하지 않았을 때 RSA-OAEP 마스크의 해시"
 
@@ -3286,6 +3390,30 @@ msgid "Say it: [Java](1)"
 msgstr "지정하세요: [Java](1)"
 
 #: docs/languages.md
+msgid "The type of a whole message"
+msgstr "메시지 전체의 타입"
+
+#: docs/languages.md
+msgid "Rust: `RequestMessage` and `ResponseMessage`, with their header and its batch items, which refuse a message that is not well formed. The rest: the message is an item. Its parts have a type: the payload ([`to_item` and `from_item`](1), or as each language names them), the credentials of *Authentication*, the *Nonce* and the *Message Extension*; the other fields of the header are a number, a text or a date each, added and read by its tag."
+msgstr "Rust: 헤더와 배치 항목이 있는 `RequestMessage`와 `ResponseMessage`. 형식이 올바르지 않은 메시지를 거부합니다. 나머지: 메시지는 항목입니다. 그 부분에는 타입이 있습니다: 페이로드([`to_item`과 `from_item`](1), 또는 언어마다의 이름), *Authentication*의 자격 증명, *Nonce*, *Message Extension*. 헤더의 다른 필드는 각각 숫자, 텍스트, 날짜이며, 태그로 추가하고 읽습니다."
+
+#: docs/languages.md
+msgid "To write one: a *Request Header* with the *Protocol Version* and the fields it needs, in the order of the specification, with the *Batch Count* (KMIP 2.x) last, and a *Batch Item* for each request, with its *Operation* and its payload. To read one: `child` with the tag of each field; a field that is not there is null, and it is the program that says whether it was needed. The common test `message_with_its_header` of each language does both with every field"
+msgstr "쓰려면: *Protocol Version*과 필요한 필드를 명세의 순서로 담고 마지막에 *Batch Count*(KMIP 2.x)를 둔 *Request Header*, 그리고 요청마다 *Operation*과 페이로드가 있는 *Batch Item*. 읽으려면: 필드마다 그 태그로 `child`를 호출합니다. 없는 필드는 null이며, 그 필드가 필요했는지는 프로그램이 판단합니다. 언어마다 있는 공통 테스트 `message_with_its_header`가 모든 필드로 둘 다 합니다"
+
+#: docs/languages.md
+msgid "A request hook that waits for something else"
+msgstr "다른 것을 기다리는 요청 훅"
+
+#: docs/languages.md
+msgid "Node.js: the hook may be `async`, and the request waits for it without holding the event loop. The rest: the hook answers before it returns, on the thread of the request or, in an asynchronous pool, on the one of the pool."
+msgstr "Node.js: 훅은 `async`일 수 있으며, 요청은 이벤트 루프를 붙잡지 않고 이를 기다립니다. 나머지: 훅은 반환하기 전에 답합니다. 요청의 스레드에서, 비동기 풀에서는 풀의 스레드에서 실행됩니다."
+
+#: docs/languages.md
+msgid "Get what has to be waited for before the request: a hook that waits in an asynchronous pool stops the others"
+msgstr "기다려야 하는 것은 요청 전에 얻으세요. 비동기 풀에서 기다리는 훅은 다른 요청을 멈추게 합니다"
+
+#: docs/languages.md
 msgid "When a guard or a store calls its listener"
 msgstr "가드나 저장소가 리스너를 호출하는 시점"
 
@@ -3296,6 +3424,54 @@ msgstr "Node.js: 원인이 된 호출보다 조금 뒤. 나머지: 그 호출이
 #: docs/languages.md
 msgid "Do not count on having been told when the call returns"
 msgstr "호출이 반환되었을 때 이미 통지받았다고 생각하지 마세요"
+
+#: docs/languages.md
+msgid "What a transfer moves, if nothing says it"
+msgstr "아무것도 지정하지 않았을 때 이전하는 것"
+
+#: docs/languages.md
+msgid "Go: nothing, and a note of the report says that no object was chosen. The rest: all that the client of the source can see. An empty list moves nothing in any language, with the same note"
+msgstr "Go: 아무것도 이전하지 않으며, 객체를 선택하지 않았다고 보고서의 참고 사항이 알려 줍니다. 나머지: 원본의 클라이언트가 볼 수 있는 모든 것. 빈 목록은 어느 언어에서도 아무것도 이전하지 않으며, 같은 참고 사항이 나옵니다"
+
+#: docs/languages.md
+msgid "In Go say `Everything: true`, or `Only`: [the options in Go](1)"
+msgstr "Go에서는 `Everything: true`나 `Only`를 지정하세요: [Go의 옵션](1)"
+
+#: docs/languages.md
+msgid "A mistake in what begins a task [a request at a time](1), such as a guard that is closed"
+msgstr "닫힌 가드처럼, [요청 하나씩](1) 하는 작업을 시작하는 데 쓰는 것의 잘못"
+
+#: docs/languages.md
+msgid "Go and Rust: the function that begins the task gives no error. In Go the first `Next` gives no request, and `Result` has the error; in Rust `next` gives it. The rest: the function that begins the task fails."
+msgstr "Go와 Rust: 작업을 시작하는 함수는 오류를 주지 않습니다. Go에서는 첫 `Next`가 요청을 주지 않고 `Result`에 오류가 있으며, Rust에서는 `next`가 오류를 줍니다. 나머지: 작업을 시작하는 함수가 실패합니다."
+
+#: docs/languages.md
+msgid "In Go look at `Result` as soon as `Next` gives no request"
+msgstr "Go에서는 `Next`가 요청을 주지 않으면 바로 `Result`를 확인하세요"
+
+#: docs/languages.md
+msgid "The vendor tables (`vendor`) of a cleanup of the [probe](1)"
+msgstr "[프로브](1) 정리의 벤더 표(`vendor`)"
+
+#: docs/languages.md
+msgid "Rust, and the command, read the answers with them. The rest do not look at the field: a C program may have freed what it points at."
+msgstr "Rust와 명령은 이 표로 응답을 읽습니다. 나머지는 이 필드를 보지 않습니다. C 프로그램은 필드가 가리키는 것을 이미 해제했을 수 있습니다."
+
+#: docs/languages.md
+msgid "Nothing: a cleanup only asks for objects of the probe's own, which have none of a vendor's items but the attributes that a server adds. If a server that speaks only JSON or XML adds one and its answer is not read, use `kmipkit-probe --cleanup --vendor`"
+msgstr "할 일은 없습니다. 정리는 프로브 자신의 객체만 요청하며, 여기에는 서버가 추가하는 속성 말고는 벤더의 항목이 없습니다. JSON이나 XML만 쓰는 서버가 그런 속성을 추가해서 응답을 읽지 못하면 `kmipkit-probe --cleanup --vendor`를 사용하세요"
+
+#: docs/languages.md
+msgid "The whole command `kmipkit-probe`, inside a program"
+msgstr "프로그램 안에서 실행하는 `kmipkit-probe` 명령 전체"
+
+#: docs/languages.md
+msgid "Rust (`kmipkit_probe::command::run`) and C (`kmip_probe_command`), for a program that has a command of its own. The rest have the functions that measure and clean up, with their options."
+msgstr "자체 명령이 있는 프로그램을 위해 Rust(`kmipkit_probe::command::run`)와 C(`kmip_probe_command`)에 있습니다. 나머지에는 측정하고 정리하는 함수와 그 옵션이 있습니다."
+
+#: docs/languages.md
+msgid "Run the command `kmipkit-probe`, which every system can have"
+msgstr "모든 시스템에 설치할 수 있는 `kmipkit-probe` 명령을 실행하세요"
 
 #: docs/languages.md
 msgid "Where the native library is looked for, if the program names none"
@@ -3318,20 +3494,36 @@ msgid "The [common tests](1) are the same in the eight languages, under the same
 msgstr "[공통 테스트](1)는 여덟 언어에서 같은 이름으로 똑같이 있습니다. 어떤 서버로도 할 수 있는 것은 여덟 개의 [검증 프로그램](2)의 검사입니다. 다음 테스트가 아래의 행을 보장합니다. 나머지 행은 언어마다 자체 방식으로 테스트합니다."
 
 #: docs/languages.md
+msgid "*RNG Retrieve*: `operations_in_every_form`."
+msgstr "*RNG Retrieve*: `operations_in_every_form`."
+
+#: docs/languages.md
+msgid "*RNG Seed*: `operations_in_every_form`."
+msgstr "*RNG Seed*: `operations_in_every_form`."
+
+#: docs/languages.md
 msgid "*Re-Provision*: `request_of_re_provision`."
 msgstr "*Re-Provision*: `request_of_re_provision`."
 
 #: docs/languages.md
-msgid "One call for each operation, with the client and with the asynchronous pool: `async_pool_with_many_at_once`."
-msgstr "작업마다 호출 하나, 클라이언트와 비동기 풀에서: `async_pool_with_many_at_once`."
+msgid "*Ping*: `operations_in_every_form`."
+msgstr "*Ping*: `operations_in_every_form`."
+
+#: docs/languages.md
+msgid "One call for each operation, with the client and with the asynchronous pool: `operations_in_every_form`, `operations_refused_by_a_version`, `operations_in_json_and_xml`, `operations_polled`, `async_pool_with_many_at_once`."
+msgstr "작업마다 호출 하나, 클라이언트와 비동기 풀에서: `operations_in_every_form`, `operations_refused_by_a_version`, `operations_in_json_and_xml`, `operations_polled`, `async_pool_with_many_at_once`."
 
 #: docs/languages.md
 msgid "A request sent by the blocking pool itself: `pool_sends_by_itself`."
 msgstr "블로킹 풀이 직접 보내는 요청: `pool_sends_by_itself`."
 
 #: docs/languages.md
-msgid "Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_is_empty`."
-msgstr "메시지 하나에 담는 여러 요청: `batch_each_request_has_its_answer`, `batch_that_is_empty`."
+msgid "Each common request from the few values it needs: `shortcut_of_each_operation`."
+msgstr "필요한 몇 가지 값만으로 만드는 자주 쓰는 요청: `shortcut_of_each_operation`."
+
+#: docs/languages.md
+msgid "Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_names_by_index`, `batch_that_is_empty`."
+msgstr "메시지 하나에 담는 여러 요청: `batch_each_request_has_its_answer`, `batch_that_names_by_index`, `batch_that_is_empty`."
 
 #: docs/languages.md
 msgid "The payload of an answer of a batch that could not be read: `batch_answer_that_cannot_be_read`."
@@ -3350,8 +3542,8 @@ msgid "A batch is sent once: `batch_is_sent_once`."
 msgstr "배치는 한 번만 전송됨: `batch_is_sent_once`."
 
 #: docs/languages.md
-msgid "The settings of a batch taken back: `batch_setting_taken_back`."
-msgstr "배치의 설정을 되돌림: `batch_setting_taken_back`."
+msgid "The settings of a batch taken back: `batch_setting_taken_back`, `batch_that_may_be_answered_later`."
+msgstr "배치의 설정을 되돌림: `batch_setting_taken_back`, `batch_that_may_be_answered_later`."
 
 #: docs/languages.md
 msgid "An identifier that is an empty text is sent: `request_with_an_empty_identifier`."
@@ -3374,6 +3566,10 @@ msgid "A Message Extension of a request, and those of its answer: `message_exten
 msgstr "요청의 Message Extension과 그 응답의 Message Extension: `message_extensions`."
 
 #: docs/languages.md
+msgid "An operation of a vendor: `header_fields_over_others`."
+msgstr "벤더의 작업: `header_fields_over_others`."
+
+#: docs/languages.md
 msgid "An item read from TTLV, JSON or XML within limits: `item_read_within_limits`."
 msgstr "한도 안에서 TTLV, JSON, XML로부터 읽은 항목: `item_read_within_limits`."
 
@@ -3388,6 +3584,14 @@ msgstr "이름으로 읽은 PKCS#11 함수나 반환 코드: `item_of_pkcs11_by_
 #: docs/languages.md
 msgid "A 0 told from a value that is not there, in the length of a *Key Block*: `structure_with_a_zero`."
 msgstr "*Key Block*의 길이에서 0과 없는 값의 구별: `structure_with_a_zero`."
+
+#: docs/languages.md
+msgid "The payload of any request or response as an item, and an item as a request or a response: `operations_as_items`, `payload_as_an_item`."
+msgstr "항목으로 된 모든 요청이나 응답의 페이로드, 그리고 요청이나 응답으로 된 항목: `operations_as_items`, `payload_as_an_item`."
+
+#: docs/languages.md
+msgid "A whole message, with its header, written and read by the program: `message_with_its_header`."
+msgstr "프로그램이 쓰고 읽는, 헤더를 포함한 메시지 전체: `message_with_its_header`."
 
 #: docs/languages.md
 msgid "An item whose text has a zero character: `item_written_and_read`, `request_with_a_zero_in_a_text`."
@@ -3410,6 +3614,22 @@ msgid "The same with a pool for threads, without a connection: `pool_checks_with
 msgstr "위와 같음, 스레드용 풀에서 연결 없이: `pool_checks_without_a_connection`."
 
 #: docs/languages.md
+msgid "A tag of KMIP, and a value of an enumeration or a bit of a mask, from its name: `names_of_the_standard`."
+msgstr "KMIP의 태그, 그리고 열거형의 값이나 마스크의 비트를 이름으로 얻기: `names_of_the_standard`."
+
+#: docs/languages.md
+msgid "Whether a version of KMIP has a value of an enumeration or a bit of a mask: `names_of_the_standard`."
+msgstr "열거형의 값이나 마스크의 비트가 KMIP의 어떤 버전에 있는지: `names_of_the_standard`."
+
+#: docs/languages.md
+msgid "The name in JSON and XML of a tag, and of a value of an enumeration or a bit of a mask: `names_in_json_and_xml`."
+msgstr "태그의 이름, 그리고 열거형의 값이나 마스크의 비트의 이름을 JSON과 XML에 있는 대로: `names_in_json_and_xml`."
+
+#: docs/languages.md
+msgid "All the tags of KMIP, and all the values of an enumeration or the bits of a mask: `names_in_json_and_xml`."
+msgstr "KMIP의 모든 태그, 그리고 열거형의 모든 값이나 마스크의 모든 비트: `names_in_json_and_xml`."
+
+#: docs/languages.md
 msgid "A number KMIP does not define: `item_written_and_read`."
 msgstr "KMIP가 정의하지 않은 숫자: `item_written_and_read`."
 
@@ -3422,12 +3642,24 @@ msgid "Any object or structure, as items: `item_text_that_is_no_text`."
 msgstr "항목으로 다루는 모든 객체나 구조체: `item_text_that_is_no_text`."
 
 #: docs/languages.md
+msgid "The same: *Name*, *Link*: `link_to_a_name`, `object_type_of_an_item`."
+msgstr "위와 같은 것: *Name*, *Link*: `link_to_a_name`, `object_type_of_an_item`."
+
+#: docs/languages.md
 msgid "The same: *Attribute Reference*: `attribute_reference_of_a_tag`."
 msgstr "위와 같음, *Attribute Reference*: `attribute_reference_of_a_tag`."
 
 #: docs/languages.md
 msgid "A user name goes before: `credentials_in_their_order`."
 msgstr "사용자 이름이 먼저 옴: `credentials_in_their_order`."
+
+#: docs/languages.md
+msgid "Any, added to an open client or asynchronous pool, and taken away: `client_changed_while_open`."
+msgstr "열려 있는 클라이언트나 비동기 풀에 추가하고 제거하는 모든 자격 증명: `client_changed_while_open`."
+
+#: docs/languages.md
+msgid "TTLV, JSON and XML: `naming_of_an_item`."
+msgstr "TTLV, JSON, XML: `naming_of_an_item`."
 
 #: docs/languages.md
 msgid "Lowest and highest version of TLS, ciphers, groups: `tls_suite_that_openssl_does_not_have`."
@@ -3454,8 +3686,12 @@ msgid "The version, the cipher and the group, the three of one connection: `tls_
 msgstr "버전, 암호 스위트, 그룹, 한 연결의 세 가지: `tls_details_of_one_connection`."
 
 #: docs/languages.md
-msgid "Limits of the size, the depth and the items of a message: `message_of_too_many_items`, `listener_that_takes_so_many_items`."
-msgstr "메시지의 크기, 깊이, 항목 수의 한도: `message_of_too_many_items`, `listener_that_takes_so_many_items`."
+msgid "Opening the connection again, and retrying what is safe to send again: `retry_as_it_was_said`."
+msgstr "연결을 다시 열고, 다시 보내도 안전한 것을 재시도하기: `retry_as_it_was_said`."
+
+#: docs/languages.md
+msgid "Limits of the size, the depth and the items of a message: `message_of_too_many_items`, `respond_to_so_many_items`, `listener_that_takes_so_many_items`."
+msgstr "메시지의 크기, 깊이, 항목 수의 한도: `message_of_too_many_items`, `respond_to_so_many_items`, `listener_that_takes_so_many_items`."
 
 #: docs/languages.md
 msgid "A pool of connections: `pool_shared_by_threads`."
@@ -3478,6 +3714,14 @@ msgid "Closing a pool closes the clients it lent: `pool_closed_with_a_client_len
 msgstr "풀을 닫으면 풀이 빌려준 클라이언트도 닫힘: `pool_closed_with_a_client_lent`."
 
 #: docs/languages.md
+msgid "Closing a pool without waiting, or waiting: `pool_closed_at_once`, `async_pool_closed_at_once`."
+msgstr "기다리지 않고, 또는 기다리고 풀 닫기: `pool_closed_at_once`, `async_pool_closed_at_once`."
+
+#: docs/languages.md
+msgid "Opening an asynchronous pool without holding the thread, and ending it: `async_pool_opening_that_is_ended`."
+msgstr "스레드를 붙잡지 않고 비동기 풀 열기, 그리고 여는 것을 끝내기: `async_pool_opening_that_is_ended`."
+
+#: docs/languages.md
 msgid "The attempts of a retry, without a wait between them: `retry_without_a_wait`."
 msgstr "사이에 기다리지 않는 재시도: `retry_without_a_wait`."
 
@@ -3486,8 +3730,28 @@ msgid "Cancelling a request that is under way: `async_pool_after_a_cancel`."
 msgstr "처리 중인 요청 취소하기: `async_pool_after_a_cancel`."
 
 #: docs/languages.md
+msgid "Whether a cancelled call was sent, in the trace: `trace_of_a_cancelled_call`."
+msgstr "취소된 호출이 보내졌는지를 트레이스에서 알기: `trace_of_a_cancelled_call`."
+
+#: docs/languages.md
 msgid "A transport of the program's own: `transport_that_throws`."
 msgstr "프로그램이 직접 만든 전송 방식: `transport_that_throws`."
+
+#: docs/languages.md
+msgid "The kind of error of a transport of the program: `transport_that_says_its_error`."
+msgstr "프로그램의 전송 계층에서 난 오류의 종류: `transport_that_says_its_error`."
+
+#: docs/languages.md
+msgid "The time of an exchange of an asynchronous transport of the program: `async_transport_with_a_time_of_its_own`."
+msgstr "프로그램의 비동기 전송 계층에서 교환에 걸리는 시간: `async_transport_with_a_time_of_its_own`."
+
+#: docs/languages.md
+msgid "The settings of [server compatibility](1): `settings_in_each_place`."
+msgstr "[서버 호환성](1)의 설정: `settings_in_each_place`."
+
+#: docs/languages.md
+msgid "How a client writes and reads JSON and XML, for an item or a listener: `settings_as_a_naming`."
+msgstr "항목이나 리스너를 위해, 클라이언트가 JSON과 XML을 쓰고 읽는 방식: `settings_as_a_naming`."
 
 #: docs/languages.md
 msgid "The profiles of the servers known, one from a file or a text: `profile_that_is_refused`."
@@ -3502,6 +3766,14 @@ msgid "All that is wrong in the file of a vendor, in one error: `vendor_of_the_p
 msgstr "벤더 파일의 모든 잘못을 오류 하나로 알려 주기: `vendor_of_the_program`."
 
 #: docs/languages.md
+msgid "All that is wrong in the file of a vendor, one by one: `vendor_file_that_is_checked`."
+msgstr "벤더 파일의 잘못된 것을 모두 하나씩: `vendor_file_that_is_checked`."
+
+#: docs/languages.md
+msgid "Checking the file of a vendor without loading it: `vendor_file_that_is_checked`."
+msgstr "벤더 파일을 불러오지 않고 확인하기: `vendor_file_that_is_checked`."
+
+#: docs/languages.md
 msgid "The values of an enumeration of a vendor's own, by name: `vendor_of_the_program`."
 msgstr "벤더 자체 열거형의 값을 이름으로 쓰기: `vendor_of_the_program`."
 
@@ -3510,8 +3782,8 @@ msgid "An item as text for a person: `item_shown_to_a_person`."
 msgstr "사람이 읽을 텍스트로 나타낸 항목: `item_shown_to_a_person`."
 
 #: docs/languages.md
-msgid "Measuring what a server needs: `probe_scenarios`."
-msgstr "서버에 필요한 것 측정하기: `probe_scenarios`."
+msgid "Measuring what a server needs: `probe_scenarios`, `probe_with_a_connection_for_each_request`."
+msgstr "서버에 필요한 것 측정하기: `probe_scenarios`, `probe_with_a_connection_for_each_request`."
 
 #: docs/languages.md
 msgid "The encoding of each request of a listener over HTTPS: `listener_that_reads_what_it_cannot`."
@@ -3546,8 +3818,8 @@ msgid "The encoding of an answer that cannot be read: `unread_answer_says_its_en
 msgstr "읽을 수 없는 응답의 인코딩: `unread_answer_says_its_encoding`."
 
 #: docs/languages.md
-msgid "An error of what the server gave: `key_error_after_the_server_was_asked`."
-msgstr "서버가 준 것의 오류: `key_error_after_the_server_was_asked`."
+msgid "An error of what the server gave: `key_error_after_the_server_was_asked`, `transfer_that_cannot_begin`."
+msgstr "서버가 준 것의 오류: `key_error_after_the_server_was_asked`, `transfer_that_cannot_begin`."
 
 #: docs/languages.md
 msgid "Every detail as a field: `error_of_the_server`."
@@ -3556,6 +3828,10 @@ msgstr "필드로 제공하는 모든 세부 정보: `error_of_the_server`."
 #: docs/languages.md
 msgid "Whether a field of a structure is missing or not expected: `structure_missing_or_unexpected`."
 msgstr "구조체의 필드가 빠졌는지, 예상하지 않은 것인지 여부: `structure_missing_or_unexpected`."
+
+#: docs/languages.md
+msgid "The operation, the encoding, the settings and the profile of a request that the server refused: `refusal_says_how_it_was_sent`."
+msgstr "서버가 거부한 요청의 작업, 인코딩, 설정, 프로필: `refusal_says_how_it_was_sent`."
 
 #: docs/languages.md
 msgid "A cancelled call told from one that ran out of time: `async_pool_after_a_cancel`."
@@ -3570,8 +3846,8 @@ msgid "A log, and an event for each call and each wait: `trace_that_throws`."
 msgstr "로그, 그리고 호출마다와 대기마다의 이벤트: `trace_that_throws`."
 
 #: docs/languages.md
-msgid "Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`."
-msgstr "봉투 암호화, 값: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`."
+msgid "Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`, `envelope_rewrapped_alone`."
+msgstr "봉투 암호화, 값: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`, `envelope_rewrapped_alone`."
 
 #: docs/languages.md
 msgid "Its limits as constants: `envelope_limits`."
@@ -3602,12 +3878,24 @@ msgid "Moving keys from a server to another: `transfer_of_a_key`."
 msgstr "서버의 키를 다른 서버로 이전하기: `transfer_of_a_key`."
 
 #: docs/languages.md
-msgid "Policies in YAML: `agility_name_with_a_zero`, `agility_empty_list_of_signers`."
-msgstr "YAML 정책: `agility_name_with_a_zero`, `agility_empty_list_of_signers`."
+msgid "Policies in YAML: `agility_name_with_a_zero`, `agility_values_of_a_rule`, `agility_empty_list_of_signers`."
+msgstr "YAML 정책: `agility_name_with_a_zero`, `agility_values_of_a_rule`, `agility_empty_list_of_signers`."
 
 #: docs/languages.md
 msgid "A store that remembers the serials of its policies: `agility_serials_of_each_key`."
 msgstr "정책의 일련번호를 기억하는 저장소: `agility_serials_of_each_key`."
+
+#: docs/languages.md
+msgid "Reading them from a KMS over any connection: `agility_settings_of_a_connection`."
+msgstr "어떤 연결로든 KMS에서 정책 읽기: `agility_settings_of_a_connection`."
+
+#: docs/languages.md
+msgid "A store with a client of the program: `agility_store_with_a_client_of_the_program`."
+msgstr "프로그램의 클라이언트를 쓰는 저장소: `agility_store_with_a_client_of_the_program`."
+
+#: docs/languages.md
+msgid "A vendor or a server profile that the program loaded, in the connection of a store: a file is loaded once, for the core and for crypto-agility: `agility_vendor_of_the_program`."
+msgstr "프로그램이 불러온 벤더나 서버 프로필을 저장소의 연결에서 사용하기: 파일을 한 번만 불러오면 코어와 암호 민첩성에 모두 쓰임: `agility_vendor_of_the_program`."
 
 #: docs/languages.md
 msgid "Refusing or reporting what the policy does not allow: `agility_listener_that_throws`."
@@ -3626,6 +3914,10 @@ msgid "The CSV and the CBOM of an inventory that the program filtered: `agility_
 msgstr "프로그램이 거른 인벤토리의 CSV와 CBOM: `agility_inventory_as_it_is_now`."
 
 #: docs/languages.md
+msgid "The same tasks a request at a time: `agility_task_a_request_at_a_time`."
+msgstr "같은 작업을 요청 하나씩: `agility_task_a_request_at_a_time`."
+
+#: docs/languages.md
 msgid "A task that is cancelled once the server made the key: `agility_cancelled_rotation_keeps_the_new_key`."
 msgstr "서버가 키를 만든 뒤에 취소된 작업: `agility_cancelled_rotation_keeps_the_new_key`."
 
@@ -3634,12 +3926,24 @@ msgid "A task over the asynchronous pool that makes nothing: `agility_cancelled_
 msgstr "비동기 풀에서 하는, 아무것도 만들지 않는 작업: `agility_cancelled_check_ends_its_request`."
 
 #: docs/languages.md
-msgid "The key to verify, decrypt or renew with: `agility_reference_stays_one`."
-msgstr "검증, 복호화, 갱신에 쓸 키: `agility_reference_stays_one`."
+msgid "The key to verify, decrypt or renew with: `agility_reference_stays_one`, `agility_renewal_of_a_reference`."
+msgstr "검증, 복호화, 갱신에 쓸 키: `agility_reference_stays_one`, `agility_renewal_of_a_reference`."
 
 #: docs/languages.md
 msgid "The certificate, the key or the pair that a link of KMIP 3.0 leads to by a *Name Reference*: `agility_link_by_name`."
 msgstr "KMIP 3.0의 링크가 *Name Reference*로 가리키는 인증서, 키, 키 쌍: `agility_link_by_name`."
+
+#: docs/languages.md
+msgid "The report of a KMS, the answers of the programs: `agility_reports_as_json`."
+msgstr "KMS의 보고서, 프로그램의 응답: `agility_reports_as_json`."
+
+#: docs/languages.md
+msgid "Whom a central server lets in: `agility_central_that_looks_at_who_comes`."
+msgstr "중앙 서버가 들어오게 하는 상대: `agility_central_that_looks_at_who_comes`."
+
+#: docs/languages.md
+msgid "Its limits: the time to read or write: `agility_central_server_with_a_depth`."
+msgstr "중앙 서버의 한도: 읽기나 쓰기 시간: `agility_central_server_with_a_depth`."
 
 #: docs/languages.md
 msgid "Its status, field by field: `agility_status_that_needs_a_person`."
@@ -3648,6 +3952,14 @@ msgstr "필드별로 제공하는 중앙 서버의 상태: `agility_status_that_
 #: docs/languages.md
 msgid "A time, a number or a size of zero is the default: `agility_page_of_size_zero`, `agility_listener_with_times_of_zero`."
 msgstr "시간, 숫자, 크기가 0이면 기본값을 사용함: `agility_page_of_size_zero`, `agility_listener_with_times_of_zero`."
+
+#: docs/languages.md
+msgid "The defaults of a store and of a central server, by name: `agility_defaults_by_name`."
+msgstr "저장소와 중앙 서버의 기본값을 이름으로: `agility_defaults_by_name`."
+
+#: docs/languages.md
+msgid "The log of crypto-agility: `agility_log_of_the_program`."
+msgstr "암호 민첩성의 로그: `agility_log_of_the_program`."
 
 #: docs/languages.md
 msgid "How long an inventory: `agility_inventory_ends_in_time`."
@@ -3662,8 +3974,8 @@ msgid "**(1)** It takes a client, sends, and gives it back, also after an error.
 msgstr "**(1)** 클라이언트를 꺼내서 보내고, 오류가 난 뒤에도 돌려줍니다. C에서는 `kmip_send_with`처럼 작업 번호를 받는 `kmip_pool_send_with`입니다. Go에서는 풀에도 작업마다 메서드가 있습니다. 요청 여러 개를 연달아 보낼 때는 클라이언트를 꺼내서 쓰세요."
 
 #: docs/languages.md
-msgid "**(2)** In the others there is a method for each, on the client. In Go there is a function for each that makes the request, as `NewEncryptRequest`, and the method of its operation sends it ([shortcuts](1)). In C the program fills the structure of the request. There is a function for each one that fills more than its arguments ([shortcuts](2))."
-msgstr "**(2)** 나머지 언어에서는 요청마다 클라이언트에 메서드가 있습니다. Go에서는 `NewEncryptRequest`처럼 요청을 만드는 함수가 하나씩 있고, 그 작업의 메서드가 요청을 보냅니다([단축 호출](1)). C에서는 프로그램이 요청의 구조체를 채웁니다. 인수로 받은 것보다 더 많이 채우는 요청에는 저마다 함수가 있습니다([단축 호출](2))."
+msgid "**(2)** In the others there is a method for each, on the client. In Go there is a function for each that makes the request, as `NewEncryptRequest`, and the method of its operation sends it ([shortcuts](1)). In C the program fills the structure of the request, for every operation, which is as short. There is a function only for each one that fills more than its arguments ([shortcuts](2))."
+msgstr "**(2)** 나머지 언어에서는 요청마다 클라이언트에 메서드가 있습니다. Go에서는 `NewEncryptRequest`처럼 요청을 만드는 함수가 하나씩 있고, 그 작업의 메서드가 요청을 보냅니다([단축 호출](1)). C에서는 모든 작업에서 프로그램이 요청의 구조체를 채우며, 그만큼 짧습니다. 인수로 받은 것보다 더 많이 채우는 요청에만 저마다 함수가 있습니다([단축 호출](2))."
 
 #: docs/languages.md
 msgid "**(3)** In C++, Python and Node.js `get` gives it too, for a request added by the number of its operation. In the others only the function of the payload does."
@@ -3738,8 +4050,8 @@ msgid "**(20)** In C an inventory is its JSON, which the program filters: `kmip_
 msgstr "**(20)** C에서 인벤토리는 JSON이며 프로그램이 이를 거릅니다. `kmip_agility_inventory_export`는 받은 JSON을 씁니다. 나머지에서는 값에 들어 있는 키를 씁니다."
 
 #: docs/languages.md
-msgid "**(21)** In C the program sends each request of the task with the pool, and gives its answer: `kmip_agility_steps_next` and `kmip_agility_steps_answer`. In the others one call does it."
-msgstr "**(21)** C에서는 프로그램이 작업의 요청을 하나씩 풀로 보내고 그 응답을 넘깁니다: `kmip_agility_steps_next`와 `kmip_agility_steps_answer`. 나머지에서는 호출 하나가 이를 모두 합니다."
+msgid "**(21)** In C the end comes to a function of the program: `kmip_agility_run_async` does those of a guard, and the inventory, the certificates and the renewal of one have their own."
+msgstr "**(21)** C에서는 끝났다는 것이 프로그램의 함수로 옵니다. 가드의 작업은 `kmip_agility_run_async`로 하고, 인벤토리, 인증서, 인증서 하나의 갱신에는 각각 자체 함수가 있습니다."
 
 #: docs/languages.md
 msgid "**(22)** In a task that makes a key or a certificate the request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust a future that is dropped waits for nothing: the function given to `Guard::on_new_key` has the new key of a rotation or a migration once the server has answered it, and does not say what was left to do. Dropped before that answer, [nobody knows](1), and the key is looked for by its name."
@@ -3766,6 +4078,26 @@ msgid "**(27)** A *Big Integer* is its bytes: `01` is not `00 01`, though TTLV m
 msgstr "**(27)** *Big Integer*는 바이트로 비교합니다. TTLV가 둘을 똑같이 쓸 수 있더라도 `01`은 `00 01`이 아닙니다."
 
 #: docs/languages.md
+msgid "**(28)** In Rust, `Pool::close` does not wait and `Pool::close_and_wait` does, and the same in `aio`. In C, `kmip_pool_close` and `kmip_pool_close_and_wait`; of an asynchronous pool, `kmip_async_pool_close` does not wait and `kmip_async_pool_free` does. In the others `close` (`Dispose` in C#) waits, and `closeNow`, as each language writes it, does not. Without waiting, the calls under way end as they would, and those that wait for a connection are not sent."
+msgstr "**(28)** Rust에서 `Pool::close`는 기다리지 않고 `Pool::close_and_wait`는 기다립니다. `aio`에서도 같습니다. C에서는 `kmip_pool_close`와 `kmip_pool_close_and_wait`입니다. 비동기 풀에서는 `kmip_async_pool_close`가 기다리지 않고 `kmip_async_pool_free`가 기다립니다. 나머지에서 `close`(C#에서는 `Dispose`)는 기다리고, 언어마다의 표기로 쓴 `closeNow`는 기다리지 않습니다. 기다리지 않으면 진행 중인 호출은 원래대로 끝나고, 연결을 기다리는 호출은 보내지 않습니다."
+
+#: docs/languages.md
+msgid "**(29)** In Rust the opening is a future, and dropping it ends it. In C the program calls `kmip_async_pool_open` in a thread of its own, and `kmip_async_opening_cancel` ends it. In Java it is `AsyncPool.openAsync`, whose future is cancelled; in C#, `OpenAsync` with its token; in C++, `open_async` with a `std::stop_token`; in Python, `AsyncPool.connect`, whose task is cancelled; in Go, `NewAsyncPoolContext`, in a goroutine; in Node.js, `AsyncPool.connect` with a `signal`. While the system looks for the address of the host, the thread that opens it goes on until the system answers."
+msgstr "**(29)** Rust에서 여는 것은 future이며, 드롭하면 끝납니다. C에서는 프로그램이 자체 스레드에서 `kmip_async_pool_open`을 호출하고, `kmip_async_opening_cancel`로 끝냅니다. Java에서는 `AsyncPool.openAsync`이며 그 future를 취소합니다. C#에서는 토큰을 받는 `OpenAsync`, C++에서는 `std::stop_token`을 받는 `open_async`, Python에서는 태스크를 취소하는 `AsyncPool.connect`, Go에서는 고루틴에서 호출하는 `NewAsyncPoolContext`, Node.js에서는 `signal`을 받는 `AsyncPool.connect`입니다. 시스템이 호스트의 주소를 찾는 동안에는, 여는 스레드가 시스템이 응답할 때까지 계속됩니다."
+
+#: docs/languages.md
+msgid "**(30)** In Rust it is the `TcpStream`. In the others it is its number, for what sets an option of a socket: Python, Go, C# and C++ have it (`socket.socket(fileno=...)`, `syscall.SetsockoptInt`, `Socket`, `setsockopt`). Java and Node.js have none for a socket they did not open: in Java, `setsockopt` is called with `java.lang.foreign`; in Node.js, from a native module."
+msgstr "**(30)** Rust에서는 `TcpStream`입니다. 나머지에서는 소켓의 옵션을 설정하는 것에 넘길 소켓의 번호입니다. Python, Go, C#, C++에는 그런 것이 있습니다(`socket.socket(fileno=...)`, `syscall.SetsockoptInt`, `Socket`, `setsockopt`). Java와 Node.js에는 자신이 열지 않은 소켓을 위한 것이 없습니다. Java에서는 `setsockopt`를 `java.lang.foreign`으로 호출하고, Node.js에서는 네이티브 모듈에서 호출합니다."
+
+#: docs/languages.md
+msgid "**(31)** The function that gives each connection gives a client. In C, with `kmip_agility_connecting_client`; in the other languages a trace and a request hook may also be in the options of the store, which makes such a client of them each time. The client may be used, and closed, a moment after the store is closed. In Rust it is a client like any other, since there is only one library."
+msgstr "**(31)** 연결마다 주는 함수가 클라이언트를 줍니다. C에서는 `kmip_agility_connecting_client`로 합니다. 다른 언어에서는 트레이스와 요청 훅을 저장소의 옵션에 둘 수도 있으며, 저장소는 매번 이것으로 그런 클라이언트를 만듭니다. 저장소가 닫히고 잠시 뒤에 클라이언트를 사용하고 닫을 수도 있습니다. Rust에서는 라이브러리가 하나뿐이므로 다른 것과 같은 클라이언트입니다."
+
+#: docs/languages.md
+msgid "**(32)** In C and Node.js the fields of a header are a structure and a plain object, and the program joins two of them by itself: field by field in C, and `{ ...others, ...fields }` in Node.js."
+msgstr "**(32)** C와 Node.js에서 헤더의 필드는 구조체와 일반 객체이며, 둘을 합치는 것은 프로그램이 직접 합니다. C에서는 필드마다, Node.js에서는 `{ ...others, ...fields }`로 합칩니다."
+
+#: docs/languages.md
 msgid "How it is known"
 msgstr "확인한 방법"
 
@@ -3778,8 +4110,8 @@ msgid "**The operations, their fields, the tags and the values**: a script took 
 msgstr "**작업, 그 필드, 태그, 값**: 스크립트가 [`spec/`](1)의 표와 Rust 타입에서 가져와 여덟 언어의 공개 소스에서 하나씩 찾았습니다. 빠진 것은 없습니다."
 
 #: docs/languages.md
-msgid "**That they go out**: the 66 requests were made with the Python binding and sent through the C library, which the seven languages share, to a transport that kept the bytes. Each had the number of its operation. The other languages were not run for this."
-msgstr "**실제로 전송되는지**: 요청 66개를 Python 바인딩으로 만들어, 일곱 언어가 공유하는 C 라이브러리를 통해, 바이트를 보관하는 전송 방식으로 보냈습니다. 요청마다 해당 작업의 번호가 있었습니다. 나머지 언어로는 이 확인을 실행하지 않았습니다."
+msgid "**That they go out, and are read**: each of the eight languages sends every request, with every field that each version of KMIP has, to a server of the tests that answers only to the bytes that are expected, and looks at every field of the answer ([every operation, with every field](1)). The bytes are those that the Rust library writes: it is not a real server, nor another implementation of KMIP."
+msgstr "**내보내고 읽는다는 것**: 여덟 언어 모두, KMIP의 각 버전에 있는 모든 필드와 함께 모든 요청을, 기대한 바이트에만 응답하는 테스트 서버에 보내고 응답의 모든 필드를 확인합니다([모든 작업을 모든 필드와 함께](1)). 이 바이트는 Rust 라이브러리가 쓰는 것입니다. 테스트 서버는 실제 서버도, KMIP의 다른 구현도 아닙니다."
 
 #: docs/languages.md
 msgid "**The behaviour of the rows [above](1)**: tests of the same name in the eight languages, or the same check in the eight verification programs ([the common tests](2))."
@@ -3958,8 +4290,8 @@ msgid "A request should fail instead of queueing behind the others."
 msgstr "요청이 다른 요청 뒤에서 기다리는 것보다 실패하는 편이 나을 때."
 
 #: docs/configuration.md
-msgid "One call can have its own `exchange_timeout`, instead of the connection's: `Call::timeout` and `Batch::timeout` in Rust, `exchange_timeout_ms` of `kmip_call` in C, `Call.exchangeTimeout` in Java, `Call.WithExchangeTimeout` in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Python, `CallOptions.ExchangeTimeout` in Go and `exchangeTimeoutMs` of the `call` in Node.js. For a health check that must end in two seconds on a client whose other calls may take minutes, or for one slow operation. A transport of the program's own limits one exchange only if it can (`limit_next_exchange`, with the case of each language): over another, a call that asks for it fails before it is sent. An asynchronous transport needs nothing: the client ends an exchange over it after the time of the call, or after 120 seconds."
-msgstr "호출 하나에 연결의 값 대신 자체 `exchange_timeout`을 줄 수 있습니다. Rust는 `Call::timeout`과 `Batch::timeout`, C는 `kmip_call`의 `exchange_timeout_ms`, Java는 `Call.exchangeTimeout`, C#은 `Call.WithExchangeTimeout`, C++는 `CallOptions::exchange_timeout`, Python은 `Call.exchange_timeout_ms`, Go는 `CallOptions.ExchangeTimeout`, Node.js는 `call`의 `exchangeTimeoutMs`입니다. 다른 호출은 몇 분씩 걸릴 수 있는 클라이언트에서 2초 안에 끝나야 하는 상태 확인이나, 느린 작업 하나에 사용합니다. 프로그램이 직접 만든 전송 방식은 가능할 때만 교환 하나를 제한합니다(`limit_next_exchange`, 표기는 언어마다 다름). 그렇지 못한 전송 방식에서 이를 요구하는 호출은 보내기 전에 실패합니다. 비동기 전송 방식에는 아무것도 필요 없습니다. 클라이언트가 호출의 시간이 지나면, 또는 120초가 지나면 교환을 끝냅니다."
+msgid "One call can have its own `exchange_timeout`, instead of the connection's: `Call::timeout` and `Batch::timeout` in Rust, `exchange_timeout_ms` of `kmip_call` in C, `Call.exchangeTimeout` in Java, `Call.WithExchangeTimeout` in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Python, `CallOptions.ExchangeTimeout` in Go and `exchangeTimeoutMs` of the `call` in Node.js. For a health check that must end in two seconds on a client whose other calls may take minutes, or for one slow operation. A transport of the program's own limits one exchange only if it can (`limit_next_exchange`, with the case of each language): over another, a call that asks for it fails before it is sent. An asynchronous transport needs nothing: the client ends an exchange over it after the time of the call, or after the time that the transport says, 120 seconds unless told otherwise: `AsyncTransport::exchange_timeout` in Rust and, from 1.6.0 on, `exchange_timeout_ms` of `kmip_async_transport` in C, `AsyncTransport.exchangeTimeout` in Java, `IAsyncTransport.ExchangeTimeout` in C#, `AsyncTransport::exchange_timeout` in C++, `exchange_timeout_ms` of the transport in Python, its `ExchangeTimeout` in Go and its `exchangeTimeoutMs` in Node.js."
+msgstr "호출 하나에 연결의 값 대신 자체 `exchange_timeout`을 줄 수 있습니다. Rust는 `Call::timeout`과 `Batch::timeout`, C는 `kmip_call`의 `exchange_timeout_ms`, Java는 `Call.exchangeTimeout`, C#은 `Call.WithExchangeTimeout`, C++는 `CallOptions::exchange_timeout`, Python은 `Call.exchange_timeout_ms`, Go는 `CallOptions.ExchangeTimeout`, Node.js는 `call`의 `exchangeTimeoutMs`입니다. 다른 호출은 몇 분씩 걸릴 수 있는 클라이언트에서 2초 안에 끝나야 하는 상태 확인이나, 느린 작업 하나에 사용합니다. 프로그램이 직접 만든 전송 방식은 가능할 때만 교환 하나를 제한합니다(`limit_next_exchange`, 표기는 언어마다 다름). 그렇지 못한 전송 방식에서 이를 요구하는 호출은 보내기 전에 실패합니다. 비동기 전송 방식에는 아무것도 필요 없습니다. 클라이언트가 호출의 시간이 지나면, 또는 전송 계층이 말하는 시간이 지나면 교환을 끝냅니다. 따로 지정하지 않으면 120초입니다. 지정하는 곳은 Rust의 `AsyncTransport::exchange_timeout`이며, 1.6.0부터는 C에서 `kmip_async_transport`의 `exchange_timeout_ms`, Java의 `AsyncTransport.exchangeTimeout`, C#의 `IAsyncTransport.ExchangeTimeout`, C++의 `AsyncTransport::exchange_timeout`, Python에서 전송 계층의 `exchange_timeout_ms`, Go에서 그 `ExchangeTimeout`, Node.js에서 그 `exchangeTimeoutMs`입니다."
 
 #: docs/configuration.md
 msgid "In Rust the three timeouts are also settings of `TlsConfig`, for a transport used on its own; which one counts on a builder is in [Rust settings](1) ([timeouts](2))."
@@ -4246,8 +4578,8 @@ msgid "A policy names them ([settings for CNSA 2.0, ACM, BSI and ANSSI](1))."
 msgstr "정책이 서명 알고리즘을 지정할 때([CNSA 2.0, ACM, BSI, ANSSI용 설정](1))."
 
 #: docs/configuration.md
-msgid "A PEM file with the revocation lists that the certificate of the server and its chain are looked for in. It is read for each connection. From 1.5.0 on."
-msgstr "폐기 목록이 담긴 PEM 파일입니다. 서버의 인증서와 그 체인을 이 목록에서 찾습니다. 연결할 때마다 파일을 읽습니다. 1.5.0부터."
+msgid "A PEM file with the revocation lists that the certificate of the server and its chain are looked for in. It is read for each connection. For several files it is called once for each; the other languages have a list, `crl_files` (`crlFiles`, `CrlFiles`, `CRLFiles`), from 1.6.0 on. From 1.5.0 on."
+msgstr "폐기 목록이 담긴 PEM 파일입니다. 서버의 인증서와 그 체인을 이 목록에서 찾습니다. 연결할 때마다 파일을 읽습니다. 파일이 여러 개면 파일마다 한 번씩 호출합니다. 다른 언어에는 1.6.0부터 목록인 `crl_files`(`crlFiles`, `CrlFiles`, `CRLFiles`)가 있습니다. 1.5.0부터."
 
 #: docs/configuration.md
 msgid "You have to refuse a KMS whose certificate was revoked ([how to keep the file](1))."
@@ -4654,8 +4986,8 @@ msgid "Always, unless the authority signs nothing but the certificates of those 
 msgstr "인증 기관이 그 서버들의 인증서에만 서명하는 경우가 아니면 항상. 같은 인증 기관의 인증서가 있는 KMS의 다른 클라이언트가 프로그램에 키를 보낼 수 있기 때문입니다."
 
 #: docs/configuration.md
-msgid "nothing is checked; C, C++ and Python `crl_file` / `crl_pem`, Java and Node.js `crlFile` / `crlPem`, C# `CrlFile` / `CrlPem`, Go `CRLFile` / `CRLPEM`"
-msgstr "아무것도 확인하지 않음. C, C++, Python `crl_file` / `crl_pem`. Java, Node.js `crlFile` / `crlPem`. C# `CrlFile` / `CrlPem`. Go `CRLFile` / `CRLPEM`"
+msgid "nothing is checked; C, C++ and Python `crl_file` / `crl_files` / `crl_pem`, Java and Node.js `crlFile` / `crlFiles` / `crlPem`, C# `CrlFile` / `CrlFiles` / `CrlPem`, Go `CRLFile` / `CRLFiles` / `CRLPEM`"
+msgstr "아무것도 확인하지 않음. C, C++, Python `crl_file` / `crl_files` / `crl_pem`. Java, Node.js `crlFile` / `crlFiles` / `crlPem`. C# `CrlFile` / `CrlFiles` / `CrlPem`. Go `CRLFile` / `CRLFiles` / `CRLPEM`"
 
 #: docs/configuration.md
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in, as [for a client](1). The file is read again for each connection. While it cannot be used, or once it has ended, nobody is accepted. From 1.6.0 on."
@@ -5130,8 +5462,32 @@ msgid "Many programs share one central server."
 msgstr "많은 프로그램이 중앙 서버 하나를 함께 쓸 때."
 
 #: docs/configuration.md
-msgid "The settings of the central server, the program `kmipkit-agility-server`, are on [its page](1). A central server inside a program also chooses its minimum TLS version, its cipher list, its cipher suites, how long it waits for each read and write and for a connection, how long a whole message may take, and the largest message and the deepest nesting it accepts, with the names and the defaults of [a listener](2): in Rust, in the `ListenerConfig` it is given; in the other languages, in its own options. From 1.6.0 on, what a client sends has 64 KiB at most, and the largest message is that of its answer to a [check](3): 2 MiB by default in the program and in the languages but Rust, where the listener is given it (`limits`, with `max_message_size` at `DEFAULT_MAX_MESSAGE_SIZE`). How many connections one client may have open is `max_connections_per_client`, 256 by default, and `--max-connections-per-client` in the program: the copies of a program that share a certificate are one client."
-msgstr "중앙 서버인 `kmipkit-agility-server` 프로그램의 설정은 [해당 페이지](1)에 있습니다. 프로그램 안에서 실행하는 중앙 서버도 최소 TLS 버전, 암호 목록, 암호 스위트, 읽기와 쓰기마다의 대기 시간과 연결을 기다리는 시간, 메시지 전체에 걸릴 수 있는 시간, 받아들이는 가장 큰 메시지와 가장 깊은 중첩을 [리스너](2)와 같은 이름과 기본값으로 정합니다. Rust에서는 넘겨받은 `ListenerConfig`로, 나머지 언어에서는 자체 옵션으로 정합니다. 1.6.0부터 클라이언트가 보내는 것은 최대 64 KiB이고, 가장 큰 메시지는 [확인](3)에 대한 응답입니다. 프로그램과 Rust가 아닌 언어에서 기본값은 2 MiB입니다. Rust에서는 리스너에 지정합니다(`max_message_size`가 `DEFAULT_MAX_MESSAGE_SIZE`인 `limits`). 한 클라이언트가 열 수 있는 연결의 수는 `max_connections_per_client`이며 기본값은 256입니다. 프로그램에서는 `--max-connections-per-client`입니다. 인증서를 함께 쓰는 프로그램의 여러 사본은 한 클라이언트입니다."
+msgid "The settings of the central server, the program `kmipkit-agility-server`, are on [its page](1). A central server inside a program also chooses its minimum TLS version, its cipher list, its cipher suites, how long it waits for each read and write and for a connection, how long a whole message may take, and the largest message and the deepest nesting it accepts, with the names and the defaults of [a listener](2): in Rust, in the `ListenerConfig` it is given; in the other languages, in its own options. From 1.6.0 on, in every language, also:"
+msgstr "중앙 서버인 `kmipkit-agility-server` 프로그램의 설정은 [해당 페이지](1)에 있습니다. 프로그램 안에서 실행하는 중앙 서버도 최소 TLS 버전, 암호 목록, 암호 스위트, 읽기와 쓰기마다의 대기 시간과 연결을 기다리는 시간, 메시지 전체에 걸릴 수 있는 시간, 받아들이는 가장 큰 메시지와 가장 깊은 중첩을 [리스너](2)와 같은 이름과 기본값으로 정합니다. Rust에서는 넘겨받은 `ListenerConfig`로, 나머지 언어에서는 자체 옵션으로 정합니다. 1.6.0부터는 모든 언어에서 다음도 정합니다:"
+
+#: docs/configuration.md
+msgid "more files of the authorities of its clients (`ca_files`);"
+msgstr "클라이언트의 인증 기관이 담긴 추가 파일(`ca_files`)."
+
+#: docs/configuration.md
+msgid "the revocation lists in which its clients are looked for (`crl_file`, `crl_files`, `crl_pem`): without them, a program whose certificate was revoked is let in. With one that cannot be used, or whose *Next Update* has passed, nobody is;"
+msgstr "클라이언트의 인증서를 찾아볼 폐기 목록(`crl_file`, `crl_files`, `crl_pem`). 없으면 인증서가 폐기된 프로그램도 들어올 수 있습니다. 사용할 수 없거나 *Next Update*가 지난 목록이 있으면 아무도 들어올 수 없습니다."
+
+#: docs/configuration.md
+msgid "the names that the certificate of a client may be for (`server_names`): without them, any certificate of the authorities is let in;"
+msgstr "클라이언트의 인증서가 가질 수 있는 이름(`server_names`). 없으면 인증 기관의 어떤 인증서든 들어올 수 있습니다."
+
+#: docs/configuration.md
+msgid "the most items of a message of a client (`max_message_items`), 16,384 by default."
+msgstr "클라이언트 메시지의 최대 항목 수(`max_message_items`). 기본값은 16,384입니다."
+
+#: docs/configuration.md
+msgid "It speaks TTLV over TLS and asks every client for its certificate, so the rest of a listener (another encoding, HTTPS, accepting anyone) is not for it. What a client sends has 64 KiB at most, and the largest message is that of its answer to a [check](1): 2 MiB by default, in the program and in every language (in Rust, unless the listener is given its `limits`). How many connections one client may have open is `max_connections_per_client`, 256 by default, and `--max-connections-per-client` in the program: the copies of a program that share a certificate are one client."
+msgstr "중앙 서버는 TLS를 통한 TTLV를 쓰고 모든 클라이언트에 인증서를 요구합니다. 따라서 리스너의 나머지(다른 인코딩, HTTPS, 누구나 받아들이기)는 해당하지 않습니다. 클라이언트가 보내는 것은 최대 64 KiB이고, 가장 큰 메시지는 [확인](1)에 대한 응답입니다. 기본값은 프로그램과 모든 언어에서 2 MiB입니다(Rust에서는 리스너에 `limits`를 지정하지 않았을 때). 한 클라이언트가 열 수 있는 연결의 수는 `max_connections_per_client`이며 기본값은 256입니다. 프로그램에서는 `--max-connections-per-client`입니다. 인증서를 함께 쓰는 프로그램의 여러 사본은 한 클라이언트입니다."
+
+#: docs/configuration.md
+msgid "These defaults, those of the waits of a store and the shortest interval are constants in every language: `DEFAULT_EVERY`, `DEFAULT_MAX_CONNECTIONS`, `SHORTEST_INTERVAL`... in Rust, and the same in the form of each of the others from 1.6.0 on."
+msgstr "이 기본값들, 저장소의 대기 시간의 기본값, 가장 짧은 간격은 모든 언어에서 상수입니다. Rust에서는 `DEFAULT_EVERY`, `DEFAULT_MAX_CONNECTIONS`, `SHORTEST_INTERVAL` 등이며, 나머지 언어에는 1.6.0부터 언어마다의 표기로 같은 것이 있습니다."
 
 #: docs/configuration.md
 msgid "**Zero, and not given**, are the same in these settings, in every language: a time, a number or a size of zero is the default (in Rust too for the times of the `ListenerConfig` of a central server, from 1.6.0 on), and an interval of zero for `StoreBuilder::every` is no periodic refresh. An interval above zero and under 10 ms is 10 ms."
@@ -6010,12 +6366,16 @@ msgid "The programs [`kmipkit-probe`](1) and [`kmipkit-verify`](2)"
 msgstr "[`kmipkit-probe`](1)와 [`kmipkit-verify`](2) 프로그램"
 
 #: docs/diagnostics.md
-msgid "The C library of [crypto-agility](1), `kmipkit_agility_c`"
-msgstr "[암호 민첩성](1)의 C 라이브러리, `kmipkit_agility_c`"
+msgid "[Crypto-agility](1) (from 1.6.0 on)"
+msgstr "[암호 민첩성](1)(1.6.0부터)"
 
 #: docs/diagnostics.md
-msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when it is first used. The core's `kmip_log_set` does not reach it."
-msgstr "`KMIPKIT_LOG=debug`와 `KMIPKIT_LOG_FILE`. 처음 사용할 때 읽습니다. 코어의 `kmip_log_set`은 여기에 영향을 주지 않습니다."
+msgid "Rust: the same logger. C: `kmip_agility_log_set`, as `kmip_log_set`, which does not reach it: a program calls both. The other languages: the call above, whose lines are then those of both. The target is `kmipkit::agility` (in Java `io.github.kmipkit.agility`, in C# `KmipKit.agility`, in Python `kmipkit.agility`)."
+msgstr "Rust: 같은 로거. C: `kmip_agility_log_set`. `kmip_log_set`과 같지만, 코어의 이 함수는 여기에 영향을 주지 않으므로 프로그램은 둘 다 호출합니다. 다른 언어: 위의 호출이며, 그 줄은 이제 둘 모두의 것입니다. 대상(target)은 `kmipkit::agility`입니다(Java에서는 `io.github.kmipkit.agility`, C#에서는 `KmipKit.agility`, Python에서는 `kmipkit.agility`)."
+
+#: docs/diagnostics.md
+msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when its library is first used."
+msgstr "`KMIPKIT_LOG=debug`. `KMIPKIT_LOG_FILE`. 그 라이브러리를 처음 사용할 때 읽습니다."
 
 #: docs/diagnostics.md
 msgid "The [PKCS#11 module](1)"
@@ -6144,6 +6504,10 @@ msgstr "게이지(내보낼 때 읽는 up-down counter)"
 #: docs/telemetry.md
 msgid "`kmip.pool.name`, `kmip.client.connection.state` = `used` or `idle`"
 msgstr "`kmip.pool.name`, `kmip.client.connection.state` = `used` 또는 `idle`"
+
+#: docs/telemetry.md
+msgid "`idle` counts the connections of the pool that nobody is using. One that was closed, after a failure, a cancelled request or each request (`PerRequest`), counts too: its next request opens it again."
+msgstr "`idle`은 풀의 연결 가운데 아무도 사용하지 않는 것을 셉니다. 실패나 취소된 요청 뒤에, 또는 요청마다(`PerRequest`) 닫힌 연결도 셉니다. 다음 요청이 이를 다시 엽니다."
 
 #: docs/telemetry.md
 msgid "The two histograms have buckets in seconds, from 0.1 ms to one minute, those the conventions give for `rpc.client.call.duration`: 0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60. In Rust, Java, Python, Go and Node.js the library asks the SDK for them, and a view of the program's own comes before. In [C](1), [C#](2) and [C++](3), OpenTelemetry has no way to ask: the program gives them, with a view."
@@ -7038,10 +7402,6 @@ msgid "Not a public key, or one that is not in the table above; a hash, a paddin
 msgstr "공개 키가 아니거나 위의 표에 없는 키. 표에 없는 해시, 패딩, 솔트. 키 자료 요청"
 
 #: docs/platform-keys.md
-msgid "`Configuration`: nothing was sent"
-msgstr "`Configuration`: 아무것도 보내지 않음"
-
-#: docs/platform-keys.md
 msgid "The signature is not of the public key: the private key is of another pair, or the server signs in another way"
 msgstr "서명이 그 공개 키의 것이 아닐 때. 개인 키가 다른 쌍의 것이거나, 서버가 다른 방식으로 서명한 것입니다"
 
@@ -7514,8 +7874,8 @@ msgid "two empty KADs, which identify nothing;"
 msgstr "아무것도 식별하지 못하는, 둘 다 비어 있는 KAD"
 
 #: docs/tape.md
-msgid "an empty barcode."
-msgstr "비어 있는 바코드"
+msgid "a barcode that is empty, or has a zero byte."
+msgstr "비어 있거나 0 바이트가 있는 바코드."
 
 #: docs/tape.md
 msgid "What is left to the program"
@@ -7786,8 +8146,8 @@ msgid "What was cut in the middle is looked for in the target, and finished."
 msgstr "중간에 끊긴 것은 대상에서 찾아서 마저 끝냅니다."
 
 #: docs/transfer.md
-msgid "What somebody destroyed in the target is not made again. Without the journal, from 1.6.0 on, the target is asked for destroyed and archived objects too. If it refuses to look for them, or it does not search by *Alternative Name* and has 500 of them or more, a note of the report says that they were not looked at: do not lose the journal there."
-msgstr "누군가 대상에서 파기한 것은 다시 만들지 않습니다. 1.6.0부터는 저널이 없으면 대상에 파기된 객체와 보관 처리된 객체도 묻습니다. 대상이 이들을 찾기를 거부하거나, *Alternative Name*으로 검색하지 않는데 그런 객체가 500개 이상이면, 보고서의 메모가 이들을 확인하지 않았다고 말합니다. 그런 곳에서는 저널을 잃어버리지 마세요."
+msgid "What somebody destroyed in the target is not made again. Without the journal, from 1.6.0 on, the target is asked for destroyed and archived objects too. If it refuses to look for them, or it does not search by *Alternative Name* and has 500 of them or more, or its list may not be whole, a note of the report says that they were not all looked at: do not lose the journal there."
+msgstr "누군가 대상에서 파기한 것은 다시 만들지 않습니다. 1.6.0부터는 저널이 없으면 대상에 파기된 객체와 보관 처리된 객체도 묻습니다. 대상이 이들을 찾기를 거부하거나, *Alternative Name*으로 검색하지 않는데 그런 객체가 500개 이상이거나, 목록이 온전하지 않을 수 있으면, 보고서의 메모가 이들을 모두 확인하지는 않았다고 말합니다. 그런 곳에서는 저널을 잃어버리지 마세요."
 
 #: docs/transfer.md
 msgid "**Without the journal**, an object is known by its *Alternative Name*, `kmipkit-transfer:NAME:OLD-IDENTIFIER`, where NAME is the name you gave the source. A name does not show that it is the same key: from 1.6.0 on it is `already_there` only if its *Digest*, or its use with `--check-use`, does; if nothing does, it `differs`, and the reason says so. Use always the same name for the same server. Two sources into one target take two names and two journals; one source into two targets, two journals. If the target keeps the name, an object of the journal that does not have it is told as not moved."
@@ -8270,20 +8630,20 @@ msgid "What it does, in this order"
 msgstr "하는 일과 그 순서"
 
 #: docs/certificates.md
-msgid "It reads the old certificate. If it cannot, it stops: nobody could say whether the new one is right. The same if its *State* cannot be read: it may be *Compromised*, and that key is not to be used again. From 1.6.0 on it reads too the *State* of the public key the new one is for, and of its private key, if the server links them: *Revoke* changes one object, not the certificate of its pair. If one is *Compromised*, nothing is asked for: renew it for another pair. What the server does not say of them is in the log. A certificate with more than 64 names is not renewed."
-msgstr "이전 인증서를 읽습니다. 읽을 수 없으면 멈춥니다. 새 인증서가 맞는지 아무도 알 수 없기 때문입니다. *State*를 읽을 수 없을 때도 마찬가지입니다. *Compromised*일 수 있고, 그런 키는 다시 사용해서는 안 됩니다. 1.6.0부터는 새 인증서가 쓰일 공개 키의 *State*도 읽고, 서버가 링크를 가지고 있으면 그 개인 키의 것도 읽습니다. *Revoke*는 객체 하나를 바꾸며, 그 키 쌍의 인증서는 바꾸지 않기 때문입니다. 하나라도 *Compromised*이면 아무것도 요청하지 않습니다. 다른 키 쌍으로 갱신하세요. 서버가 이들에 대해 말하지 않는 것은 로그에 있습니다. 이름이 64개를 넘는 인증서는 갱신하지 않습니다."
+msgid "It reads the old certificate. If it cannot, it stops: nobody could say whether the new one is right. The same if its *State* cannot be read: it may be *Compromised*, and that key is not to be used again. From 1.6.0 on it reads too the *State* of the public key the new one is for, and of its private key, if the server links them: *Revoke* changes one object, not the certificate of its pair. If one is *Compromised*, nothing is asked for, nor is a renewal that stopped gone on with: renew it for another pair. What the server does not say of them is in the log. A certificate with more than 64 names is not renewed."
+msgstr "이전 인증서를 읽습니다. 읽을 수 없으면 멈춥니다. 새 인증서가 맞는지 아무도 알 수 없기 때문입니다. *State*를 읽을 수 없을 때도 마찬가지입니다. *Compromised*일 수 있고, 그런 키는 다시 사용해서는 안 됩니다. 1.6.0부터는 새 인증서가 쓰일 공개 키의 *State*도 읽고, 서버가 링크를 가지고 있으면 그 개인 키의 것도 읽습니다. *Revoke*는 객체 하나를 바꾸며, 그 키 쌍의 인증서는 바꾸지 않기 때문입니다. 하나라도 *Compromised*이면 아무것도 요청하지 않으며, 멈춘 갱신을 이어서 하지도 않습니다. 다른 키 쌍으로 갱신하세요. 서버가 이들에 대해 말하지 않는 것은 로그에 있습니다. 이름이 64개를 넘는 인증서는 갱신하지 않습니다."
 
 #: docs/certificates.md
 msgid "It asks the server for the new one. **Until here an error is an error**, and nothing has changed."
 msgstr "서버에 새 인증서를 요청합니다. **여기까지는 오류가 오류이며**, 아무것도 바뀌지 않았습니다."
 
 #: docs/certificates.md
-msgid "It reads the new one, and compares it: the same subject, at least the same alternative names, the key it had to be of, valid now (or once `offset` has passed) and not ended by then. The key is the one inside the certificate: for a new public key it is compared with that key as the server gives it (*Get*; from 1.6.0 on), and only if that cannot be read is the *Certificate Link* of the public key enough."
-msgstr "새 인증서를 읽고 비교합니다. 주체가 같은지, 대체 이름이 적어도 같은 만큼 있는지, 있어야 할 키의 것인지, 지금(또는 `offset`이 지나면) 유효한지, 그때까지 만료되지 않는지 봅니다. 키는 인증서 안에 있는 것입니다. 새 공개 키이면 서버가 주는 그 키와 비교하며(*Get*, 1.6.0부터), 그 키를 읽을 수 없을 때만 공개 키의 *Certificate Link*로 충분합니다."
+msgid "It reads the new one, and compares it: the same subject, at least the same alternative names, the key it had to be of, valid now (or once `offset` has passed, or at the *Activation Date* given among the attributes) and not ended by then. The key is the one inside the certificate: for a new public key it is compared with that key as the server gives it (*Get*; from 1.6.0 on), and only if that cannot be read is the *Certificate Link* of the public key enough."
+msgstr "새 인증서를 읽고 비교합니다. 주체가 같은지, 대체 이름이 적어도 같은 만큼 있는지, 있어야 할 키의 것인지, 지금(또는 `offset`이 지나면, 또는 속성에 준 *Activation Date*에) 유효한지, 그때까지 만료되지 않는지 봅니다. 키는 인증서 안에 있는 것입니다. 새 공개 키이면 서버가 주는 그 키와 비교하며(*Get*, 1.6.0부터), 그 키를 읽을 수 없을 때만 공개 키의 *Certificate Link*로 충분합니다."
 
 #: docs/certificates.md
-msgid "It activates it if the server did not, and it does not have to wait (`offset`)."
-msgstr "서버가 활성화하지 않았고 기다릴 필요(`offset`)가 없으면 활성화합니다."
+msgid "It activates it if the server did not, and it does not have to wait (`offset`, or an *Activation Date* to come)."
+msgstr "서버가 활성화하지 않았고 기다릴 필요(`offset`이나 아직 오지 않은 *Activation Date*)가 없으면 활성화합니다."
 
 #: docs/certificates.md
 msgid "It writes the links KMIP gives a replacement (*Replacement Object Link*, *Replaced Object Link*) if the server did not, and moves the names of the old one to it, so that a program that looks for the certificate by name finds the new one. A server of KMIP 3.0 may say in a link the *Name* of the object it leads to, in place of its identifier: the object that has that name at that moment is looked for, with a *Locate*, here and in every step."
@@ -8342,12 +8702,12 @@ msgid "Dates"
 msgstr "날짜"
 
 #: docs/certificates.md
-msgid "It has ended already, it is not valid yet, or it does not last longer than the old one: many authorities end a certificate when they end themselves."
-msgstr "이미 만료되었거나, 아직 유효하지 않거나, 이전 것보다 오래 유효하지 않습니다. 많은 인증 기관은 자신이 만료될 때 인증서도 만료되게 합니다."
+msgid "It has ended already, it ends before it begins, it is not valid yet, or it does not last longer than the old one: many authorities end a certificate when they end themselves."
+msgstr "이미 만료되었거나, 유효 기간이 시작되기 전에 끝나거나, 아직 유효하지 않거나, 이전 것보다 오래 유효하지 않습니다. 많은 인증 기관은 자신이 만료될 때 인증서도 만료되게 합니다."
 
 #: docs/certificates.md
-msgid "Look at `not_before` and `not_after`. If it is not valid yet, call it again when it is. If it had ended, or ends before it is *Active*, [undo it](1). If it only ends too soon, the renewal went on."
-msgstr "`not_before`와 `not_after`를 살펴보세요. 아직 유효하지 않으면, 유효해졌을 때 다시 호출하세요. 이미 만료되었거나 *Active*가 되기 전에 만료된다면 [되돌리세요](1). 너무 일찍 만료되는 것뿐이라면 갱신은 계속 진행된 것입니다."
+msgid "Look at `not_before` and `not_after`. If it is not valid yet, call it again when it is. If it had ended, or ends before it begins or is *Active*, [undo it](1). If it only ends too soon, the renewal went on."
+msgstr "`not_before`와 `not_after`를 살펴보세요. 아직 유효하지 않으면, 유효해졌을 때 다시 호출하세요. 이미 만료되었거나 유효 기간이 시작되거나 *Active*가 되기 전에 만료된다면 [되돌리세요](1). 너무 일찍 만료되는 것뿐이라면 갱신은 계속 진행된 것입니다."
 
 #: docs/certificates.md
 msgid "Not active"
@@ -8830,8 +9190,12 @@ msgid "Rewrapping keeps, from 1.2.0 on, what the target had: its permissions, it
 msgstr "다시 래핑할 때는 1.2.0부터 대상에 있던 권한, 소유자, 그룹을 유지합니다(Unix에서). 파일을 다른 사용자에게 줄 수 있는 것은 root뿐이고, 다른 사용자는 자신이 속한 그룹에만 줄 수 있습니다. 소유자를 유지할 수 없거나, 권한이 있는 그룹을 유지할 수 없는 파일은 **원래대로 두고** 호출이 실패하며(`rewrap_files`에서는 그 파일이 실패한 것에 포함됩니다), 어느 사용자로 실행해야 하는지 알려 줍니다. 그러지 않으면 파일을 쓰던 사람이 더 이상 열 수 없게 되기 때문입니다. 접근 목록과 확장 속성은 유지하지 않습니다. 없던 대상은 소유자만의 것이 됩니다."
 
 #: docs/envelope.md
-msgid "Rewrapping in place (the target is the source) follows a link once: the file it leads to is read, and replaced in the folder where it is, whatever the path leads to by then. On Unix, if another file has taken its place when it ends, that file **is left as it is** and the call fails. From 1.6.0 on, any other target that is a link is an error: give the file it leads to."
-msgstr "그 자리에서 다시 래핑하면(대상이 원본임) 링크를 한 번 따라갑니다. 링크가 가리키는 파일을 읽고, 그때 경로가 어디를 가리키든 그 파일이 있는 폴더에서 바꿉니다. Unix에서는 끝날 때 다른 파일이 그 자리를 차지하고 있으면 그 파일을 **그대로 두고** 호출이 실패합니다. 1.6.0부터 링크인 다른 모든 대상은 오류입니다. 링크가 가리키는 파일을 지정하세요."
+msgid "Rewrapping in place (the target is the source) follows a link once: the file it leads to is read, and replaced in the folder where it is, whatever the path leads to by then. On Unix the name is looked at again just before the rename: if another file has taken its place, that file **is left as it is** and the call fails. From 1.6.0 on, any other target that is a link is an error: give the file it leads to."
+msgstr "그 자리에서 다시 래핑하면(대상이 원본임) 링크를 한 번 따라갑니다. 링크가 가리키는 파일을 읽고, 그때 경로가 어디를 가리키든 그 파일이 있는 폴더에서 바꿉니다. Unix에서는 이름을 바꾸기 직전에 그 이름을 다시 봅니다. 다른 파일이 그 자리를 차지했으면 그 파일을 **그대로 두고** 호출이 실패합니다. 1.6.0부터 링크인 다른 모든 대상은 오류입니다. 링크가 가리키는 파일을 지정하세요."
+
+#: docs/envelope.md
+msgid "**There is no lock: programs that write the same file have to take turns.** Of two that rewrap it at once, the one that ends later usually fails, and the file is whole and under its new key. No system looks and renames in one step, so if both do it in the same instant the later one replaces the other: two rewraps have the same data, for the key of the later, but what another program had just put there is lost."
+msgstr "**잠금은 없습니다. 같은 파일에 쓰는 프로그램들은 차례를 지켜야 합니다.** 둘이 같은 파일을 동시에 다시 래핑하면 보통 나중에 끝나는 쪽이 실패하며, 파일은 온전하고 새 키로 되어 있습니다. 확인과 이름 변경을 한 단계로 하는 시스템은 없으므로, 둘이 같은 순간에 그렇게 하면 나중 것이 다른 것을 대체합니다. 둘 다 다시 래핑한 것이면 데이터는 같고 나중 것의 키로 되어 있지만, 다른 프로그램이 방금 거기에 둔 것은 잃게 됩니다."
 
 #: docs/envelope.md
 msgid "What is opened or rewrapped, and what `info_file` reads, is a regular file: from 1.6.0 on a pipe or a device is an error, and is not waited for. Use the streams for one. `seal_file` takes a pipe as its source."
@@ -10446,6 +10810,10 @@ msgid "A server may give more objects than those with the name, and each is aske
 msgstr "서버는 그 이름을 가진 객체보다 많은 객체를 줄 수 있으며, 각각에 대해 묻습니다. 1.6.0부터 Spring Boot와 ASP.NET Core는 요청 하나에 허용된 시간(`kmipkit.exchange-timeout`, `KmipKit:ExchangeTimeout`: 기본값 120초) 동안 이들을 살펴봅니다. 그 뒤에는 KMS가 응답하지 않은 것과 같습니다."
 
 #: docs/config-secrets.md
+msgid "From 1.6.0 on it is an error too if the KMS may have more objects with the name than it gives: it says so (*Located Items*), or it does not, and gives the same ones again when it is asked for the next (*Offset Items*). Name the secret by its identifier then."
+msgstr "1.6.0부터는 KMS에 그 이름의 객체가 주는 것보다 많을 수 있을 때도 오류입니다. KMS가 그렇다고 말하거나(*Located Items*), 말하지 않으면서 다음 것을 요청했을 때(*Offset Items*) 같은 것을 다시 주는 경우입니다. 그럴 때는 시크릿을 식별자로 지정하세요."
+
+#: docs/config-secrets.md
 msgid "What it may be"
 msgstr "사용할 수 있는 객체"
 
@@ -10802,8 +11170,8 @@ msgid "How many more times it is tried when the connection cannot be opened or i
 msgstr "연결을 열 수 없거나 연결이 끊겼을 때 몇 번 더 시도하는지. 1초, 2초, 4초... 뒤에 시도하며 30초를 넘지 않습니다. SECONDS를 붙이면 첫 대기 시간입니다(`5,0`: 기다리지 않음). 무언가를 바꿨을 수 있는 요청은 두 번 보내지 않습니다. 기본값: 한 번, 열려 있던 연결일 때만. `0`: 절대 다시 시도하지 않음. 1.6.0부터."
 
 #: docs/cli.md
-msgid "**The password** is never a flag and never in the configuration file: a flag is seen by every user of the machine (`ps`), and a configuration file is copied and shared. It comes from `KMIP_PASSWORD`, else from the password file, which must be readable by its owner only (`chmod 600`; the tool refuses it otherwise), else it is asked on the terminal without echo, and not asked if the terminal cannot stop the echo (on Windows the prompt echoes it: use the variable or the file there). Without a terminal and without those, no password is sent. If `--server NAME` names a server of the configuration file that has its own `password-file`, a `KMIP_PASSWORD` or a `KMIP_PASSWORD_FILE` may be that of another one, so with both the command stops and sends neither (from 1.6.0 on; the same for the *Device* password, and for a `KMIP_CREDENTIAL_FILE` and a server that has its own `credential-file`). Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins."
-msgstr "**비밀번호**는 절대 플래그로 넘기거나 구성 파일에 넣지 않습니다. 플래그는 컴퓨터의 모든 사용자에게 보이고(`ps`), 구성 파일은 복사하고 공유하기 때문입니다. 비밀번호는 `KMIP_PASSWORD`에서 가져옵니다. 없으면 비밀번호 파일에서 가져오며, 이 파일은 소유자만 읽을 수 있어야 합니다(`chmod 600`. 그러지 않으면 도구가 거부합니다). 그것도 없으면 터미널에서 화면에 표시하지 않고 물으며, 터미널이 화면 표시를 끌 수 없으면 묻지 않습니다(Windows에서는 프롬프트에 표시되므로 변수나 파일을 사용하세요). 터미널도 없고 이것들도 없으면 비밀번호를 보내지 않습니다. `--server NAME`이 구성 파일에서 자체 `password-file`이 있는 서버를 가리키면 `KMIP_PASSWORD`나 `KMIP_PASSWORD_FILE`은 다른 서버의 것일 수 있습니다. 그래서 둘 다 있으면 명령은 멈추고 어느 것도 보내지 않습니다(1.6.0부터. *Device* 비밀번호도, 그리고 `KMIP_CREDENTIAL_FILE`과 자체 `credential-file`이 있는 서버의 경우도 같음). 변수를 해제하거나, 서버를 `KMIP_SERVER`로 지정하세요. 그러면 변수가 우선합니다."
+msgid "**The password** is never a flag and never in the configuration file: a flag is seen by every user of the machine (`ps`), and a configuration file is copied and shared. It comes from `KMIP_PASSWORD`, else from the password file, which must be readable by its owner only (`chmod 600`; the tool refuses it otherwise), else it is asked on the terminal, which does not show it as you type it. From 1.6.0 on, if the terminal cannot hide it, it is not asked: the command stops with an error that names the variable and the file. On Windows it is always so: use one of the two there. Without a terminal and without those, no password is sent. If `--server NAME` names a server of the configuration file that has its own `password-file`, a `KMIP_PASSWORD` or a `KMIP_PASSWORD_FILE` may be that of another one, so with both the command stops and sends neither (from 1.6.0 on; the same for the *Device* password, and for a `KMIP_CREDENTIAL_FILE` and a server that has its own `credential-file`). Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins."
+msgstr "**비밀번호**는 절대 플래그로 넘기거나 구성 파일에 넣지 않습니다. 플래그는 컴퓨터의 모든 사용자에게 보이고(`ps`), 구성 파일은 복사하고 공유하기 때문입니다. 비밀번호는 `KMIP_PASSWORD`에서 가져옵니다. 없으면 비밀번호 파일에서 가져오며, 이 파일은 소유자만 읽을 수 있어야 합니다(`chmod 600`. 그러지 않으면 도구가 거부합니다). 그것도 없으면 터미널에서 물으며, 입력하는 동안 화면에 표시하지 않습니다. 1.6.0부터는 터미널이 이를 숨길 수 없으면 묻지 않고, 명령은 변수와 파일을 알려 주는 오류로 멈춥니다. Windows에서는 항상 그러므로, 거기서는 둘 중 하나를 사용하세요. 터미널도 없고 이것들도 없으면 비밀번호를 보내지 않습니다. `--server NAME`이 구성 파일에서 자체 `password-file`이 있는 서버를 가리키면 `KMIP_PASSWORD`나 `KMIP_PASSWORD_FILE`은 다른 서버의 것일 수 있습니다. 그래서 둘 다 있으면 명령은 멈추고 어느 것도 보내지 않습니다(1.6.0부터. *Device* 비밀번호도, 그리고 `KMIP_CREDENTIAL_FILE`과 자체 `credential-file`이 있는 서버의 경우도 같음). 변수를 해제하거나, 서버를 `KMIP_SERVER`로 지정하세요. 그러면 변수가 우선합니다."
 
 #: docs/cli.md
 msgid "The other three secrets are the same, but nobody asks for them on the terminal: `KMIP_KEY_PASSPHRASE`, `KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`, else their files."
@@ -11002,7 +11370,7 @@ msgid "From 1.6.0 on, a command whose operand is `ID|-` is done for each line of
 msgstr "1.6.0부터, 피연산자가 `ID|-`인 명령에 `-`를 넘기면 표준 입력의 줄마다 연결 하나로 실행합니다:"
 
 #: docs/cli.md
-msgid "Each line is an identifier as it is, its spaces too; an empty one is nothing. One that fails, or that is wrong, does not stop the others: the output says why, and the exit status is 1, whatever its place. It is 2 only if every one is wrong usage: nothing was done. If the server does not answer any more, the rest are not tried, and it says so. What asks for a `yes` cannot ask there: it needs `--yes`, or `--dry-run`."
+msgid "Each line is an identifier as it is, its spaces too; an empty line is ignored. One that fails, or that is wrong, does not stop the others: the output says why, and the exit status is 1, whatever its place. It is 2 only if every one is wrong usage: nothing was done. If the server does not answer any more, the rest are not tried, and it says so. What asks for a `yes` cannot ask there: it needs `--yes`, or `--dry-run`."
 msgstr "줄마다 빈칸까지 그대로 식별자 하나이며, 빈 줄은 무시합니다. 하나가 실패하거나 잘못되어도 나머지는 계속합니다. 이유는 출력에 있고, 그것이 몇 번째이든 종료 코드는 1입니다. 모두가 잘못된 사용법일 때만 2이며, 이때는 아무것도 하지 않은 것입니다. 서버가 더 이상 응답하지 않으면 나머지는 시도하지 않으며 그렇다고 알려 줍니다. `yes`를 묻는 명령은 이때 물을 수 없으므로 `--yes`나 `--dry-run`이 필요합니다."
 
 #: docs/cli.md
@@ -11278,8 +11646,8 @@ msgid "It is a fact, not a certificate, and speaks of this program, not of yours
 msgstr "이것은 사실이지 인증서가 아니며, 사용자의 프로그램이 아니라 이 프로그램에 대한 것입니다: [읽는 방법](1). 답이 무엇이든 종료 코드는 0입니다. 스크립트는 `--json`의 `in_use`를 보세요."
 
 #: docs/cli/server.md
-msgid "The version of the program, `kmipkit 1.5.1`, and nothing else. Also `-V`. From 1.4.0 on."
-msgstr "프로그램의 버전인 `kmipkit 1.5.1`만 출력합니다. `-V`도 같습니다. 1.4.0부터."
+msgid "The version of the program, `kmipkit 1.6.0`, and nothing else. Also `-V`. From 1.4.0 on."
+msgstr "프로그램의 버전인 `kmipkit 1.6.0`만 출력합니다. `-V`도 같습니다. 1.4.0부터."
 
 #: docs/cli/server.md
 msgid "A completion script for `bash`, `zsh`, `fish` or `powershell` ([Install](1))."
@@ -11710,12 +12078,12 @@ msgid "AES by default for raw bytes. Of PEM and DER the file says it, but for th
 msgstr "원시 바이트이면 기본값은 AES. PEM과 DER는 파일이 말하지만, 가장 새로운 알고리즘은 말하지 않으므로 지정해야 합니다"
 
 #: docs/cli/objects.md
-msgid "From 1.6.0 on. That of the file if it is not given"
-msgstr "1.6.0부터. 지정하지 않으면 파일의 것"
+msgid "From 1.6.0 on. That of the file if it is not given. Of raw bytes it has to be the one they have, but for DES and 3DES, whose bytes have parity"
+msgstr "1.6.0부터. 지정하지 않으면 파일의 길이. 원시 바이트이면 그 바이트의 길이여야 함. 단, 바이트에 패리티가 있는 DES와 3DES는 예외"
 
 #: docs/cli/objects.md
-msgid "As in `key create`. The usage of a public key is `verify` by default"
-msgstr "`key create`와 같음. 공개 키의 용도는 기본적으로 `verify`입니다"
+msgid "As in `key create`. The usage of a public key is `verify` by default. An algorithm or a length in `--attribute` that is not that of the key is wrong usage"
+msgstr "`key create`와 같음. 공개 키의 용도는 기본적으로 `verify`입니다. `--attribute`의 알고리즘이나 길이가 키의 것과 다르면 잘못된 사용법입니다"
 
 #: docs/cli/objects.md
 msgid "From 1.6.0 on. The passphrase of an encrypted private key, in a file that only its owner can read"
@@ -12830,16 +13198,16 @@ msgid "A new folder to write them in, for `--policy` and the other commands of t
 msgstr "`--policy`와 이 페이지의 다른 명령에 쓸 정책을 쓸 새 폴더"
 
 #: docs/cli/policy.md
-msgid "The longest that reading them all may take. Default: 3600"
-msgstr "모두 읽는 데 걸릴 수 있는 최대 시간. 기본값: 3600"
+msgid "The longest that finding and reading them all may take. Default: 3600"
+msgstr "모두 찾고 읽는 데 걸릴 수 있는 최대 시간. 기본값: 3600"
 
 #: docs/cli/policy.md
 msgid "It reads 1024 objects at most, and 16 MiB of policies: more is an error. So is a server that has more objects than it gives, or of which that is not known, and two policies of the same name to write."
 msgstr "객체는 최대 1024개, 정책은 최대 16 MiB까지 읽습니다. 더 많으면 오류입니다. 서버가 주는 것보다 많은 객체를 가지고 있거나 그런지 알 수 없을 때도, 쓸 정책 중 이름이 같은 것이 두 개일 때도 오류입니다."
 
 #: docs/cli/policy.md
-msgid "If one is not good, nothing is written and the exit status is 3: a part of the policies would let through what the others refuse. The folder is there once it has them all. Of an object that is no policy it says the line, and not what is there: it may be a secret of another program."
-msgstr "하나라도 올바르지 않으면 아무것도 쓰지 않고 종료 코드는 3입니다. 정책의 일부만 있으면 나머지가 거부하는 것을 통과시키게 되기 때문입니다. 폴더는 정책이 모두 들어간 뒤에야 생깁니다. 정책이 아닌 객체에 대해서는 줄만 말하고 거기에 있는 내용은 말하지 않습니다. 다른 프로그램의 시크릿일 수 있기 때문입니다."
+msgid "If one is not good, nothing is written and the exit status is 3: a part of the policies would let through what the others refuse. The folder is there once it has them all. Of an object that is not a valid policy it says the line and the column where the problem is, and never shows its text: it may be a secret of another program."
+msgstr "하나라도 올바르지 않으면 아무것도 쓰지 않고 종료 코드는 3입니다. 정책의 일부만 있으면 나머지가 거부하는 것을 통과시키게 되기 때문입니다. 폴더는 정책이 모두 들어간 뒤에야 생깁니다. 유효한 정책이 아닌 객체에 대해서는 문제가 있는 줄과 열을 말하며, 그 텍스트는 절대 보여 주지 않습니다. 다른 프로그램의 시크릿일 수 있기 때문입니다."
 
 #: docs/cli/policy.md
 msgid "Whether the KMS can make what each recipe of the policies asks ([Can the KMS do it](1)): `yes`, `no` or `unknown`, with why. Exit status 3 when one is not `yes`."
@@ -13014,6 +13382,10 @@ msgid "The [revocation lists](1) of `--ca`: a program whose certificate is in on
 msgstr "`--ca`의 [폐기 목록](1): 인증서가 목록에 있는 프로그램은 들어올 수 없습니다. 연결마다 다시 읽으며, 사용할 수 없는 동안에는 아무도 들어올 수 없습니다"
 
 #: docs/cli/central.md
+msgid "A name, a host or an address, that the certificate of a program has to be for, among its *Subject Alternative Names*: another is not let in. Given several times, one of them is enough. Default: any certificate of `--ca` is let in, and `clients.yaml` says what it gets"
+msgstr "프로그램의 인증서가 *Subject Alternative Name*에 가지고 있어야 하는 이름(호스트나 주소). 다른 인증서는 들어올 수 없습니다. 여러 번 지정하면 그중 하나로 충분합니다. 기본값: `--ca`의 어떤 인증서든 들어올 수 있으며, 무엇을 받는지는 `clients.yaml`이 정합니다"
+
+#: docs/cli/central.md
 msgid "The longest wait for a read, a write or the next request of a program. Default here: 10"
 msgstr "읽기, 쓰기, 프로그램의 다음 요청을 기다리는 최대 시간. 여기에서의 기본값: 10"
 
@@ -13072,6 +13444,10 @@ msgstr "그중 하나의 Common Name으로 열 수 있는 최대 수. 인증서�
 #: docs/cli/central.md
 msgid "The largest answer to a [`check`](1) that is read. Default: 2097152, 2 MiB. Any other message has 64 KiB at most"
 msgstr "[`check`](1)에 대한 응답 중 읽을 수 있는 가장 큰 크기. 기본값: 2097152, 2 MiB. 다른 모든 메시지는 최대 64 KiB입니다"
+
+#: docs/cli/central.md
+msgid "The most items of a message of a program. Default: 16384"
+msgstr "프로그램 메시지의 최대 항목 수. 기본값: 16384"
 
 #: docs/cli/central.md
 msgid "The default of an option is what it is without it: a zero is refused."
@@ -13146,8 +13522,8 @@ msgid "`kmipkit run -- PROGRAM [ARGUMENT...]` runs a program with secrets of the
 msgstr "`kmipkit run -- PROGRAM [ARGUMENT...]`는 KMS의 시크릿을 환경에 넣어 프로그램을 실행합니다(1.3.0부터). 값이 `kmip@name=NAME`이나 `kmip@ID`인 변수에는 그 객체의 값이 들어가고, 나머지 환경은 그대로 넘어갑니다."
 
 #: docs/cli/run.md
-msgid "It reads a *Secret Data*, an *Opaque Object* or a certificate, as text ([what is accepted](1)). If one cannot be read, the program does not run and the exit status is 1. So it is if two objects have the name, or if the server has more with it than it gives, or it is not known that it has not: `kmip@ID` needs no search. After that, on Linux and macOS, `kmipkit` *becomes* the program: the same process, with its signals and its exit status. On Windows it waits for it and ends with its status. If no variable names a secret, the program runs and the KMS is not asked. Write the `--`: without it, the options of the program are taken for those of `kmipkit`."
-msgstr "*Secret Data*, *Opaque Object*, 인증서를 텍스트로 읽습니다([받아들이는 것](1)). 하나라도 읽을 수 없으면 프로그램을 실행하지 않으며 종료 코드는 1입니다. 그 이름을 가진 객체가 두 개이거나, 서버가 그 이름의 객체를 주는 것보다 많이 가지고 있거나, 그렇지 않다는 것을 알 수 없을 때도 마찬가지입니다. `kmip@ID`는 검색이 필요 없습니다. 그다음 Linux와 macOS에서는 `kmipkit`이 그 프로그램이 *됩니다*. 시그널과 종료 코드까지 같은 프로세스입니다. Windows에서는 프로그램을 기다렸다가 그 종료 코드로 끝납니다. 시크릿을 지정하는 변수가 없으면 KMS에 묻지 않고 프로그램을 실행합니다. `--`를 쓰세요. 없으면 프로그램의 옵션을 `kmipkit`의 옵션으로 받아들입니다."
+msgid "It reads a *Secret Data*, an *Opaque Object* or a certificate, as text ([what is accepted](1)). If one cannot be read, the program does not run and the exit status is 1. It is the same if two objects have the name, if the server has more objects with it than it gives, or if the server does not let `kmipkit` know whether it gave them all: `kmip@ID` needs no search. After that, on Linux and macOS, `kmipkit` *becomes* the program: the same process, with its signals and its exit status. On Windows it waits for it and ends with its status. If no variable names a secret, the program runs and the KMS is not asked. Write the `--`: without it, the options of the program are taken for those of `kmipkit`."
+msgstr "*Secret Data*, *Opaque Object*, 인증서를 텍스트로 읽습니다([받아들이는 것](1)). 하나라도 읽을 수 없으면 프로그램을 실행하지 않으며 종료 코드는 1입니다. 그 이름을 가진 객체가 두 개이거나, 서버가 그 이름의 객체를 주는 것보다 많이 가지고 있거나, 모두 주었는지를 서버가 `kmipkit`에 알려 주지 않을 때도 마찬가지입니다. `kmip@ID`는 검색이 필요 없습니다. 그다음 Linux와 macOS에서는 `kmipkit`이 그 프로그램이 *됩니다*. 시그널과 종료 코드까지 같은 프로세스입니다. Windows에서는 프로그램을 기다렸다가 그 종료 코드로 끝납니다. 시크릿을 지정하는 변수가 없으면 KMS에 묻지 않고 프로그램을 실행합니다. `--`를 쓰세요. 없으면 프로그램의 옵션을 `kmipkit`의 옵션으로 받아들입니다."
 
 #: docs/cli/run.md
 msgid "**What an environment variable exposes.** It can be read by the same user and by root while the program runs (`/proc/PID/environ`, `ps e`), every process the program starts inherits it, and many tools print it: error pages, crash reports, `env` in a script. It does not change until the program restarts. Prefer that the program reads the secret [itself](1), or a file only it can read (`kmipkit key export ID --out FILE`, for a *Secret Data* or a key; not for an *Opaque Object* or a certificate); use this for a program you cannot change that takes only variables. The variables `KMIP_...` go to the program too: for the password of the connection, use `--password-file`."
@@ -13446,6 +13822,10 @@ msgid "`kmipkit async poll` with `--out` or `--show`"
 msgstr "`--out`이나 `--show`를 쓴 `kmipkit async poll`"
 
 #: docs/cli/coverage.md
+msgid "An operation of a vendor (`8XXXXXXX`), or a header field that only the program can say, such as *Maximum Response Size*"
+msgstr "벤더의 작업(`8XXXXXXX`), 또는 *Maximum Response Size*처럼 프로그램만 지정할 수 있는 헤더 필드"
+
+#: docs/cli/coverage.md
 msgid "`kmipkit send` with `--as` and `--show` or `--out`"
 msgstr "`--as`와, `--show`나 `--out`을 쓴 `kmipkit send`"
 
@@ -13456,6 +13836,18 @@ msgstr "명령줄에는 해당 없음: 읽는 것은 사용자의 파일이나 �
 #: docs/cli/coverage.md
 msgid "Not for a command line: a function to read an answer in a program; a script has `--json`"
 msgstr "명령줄에는 해당 없음: 프로그램에서 응답을 읽는 함수입니다. 스크립트에는 `--json`이 있습니다"
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: for a program that writes or carries the messages itself. `kmipkit send` takes the fields and `--json` gives them"
+msgstr "명령줄에는 해당 없음: 메시지를 직접 쓰거나 전달하는 프로그램을 위한 것입니다. `kmipkit send`는 필드를 받고 `--json`은 필드를 줍니다"
+
+#: docs/cli/coverage.md
+msgid "A whole message, with its header, written and read by the program (how in each)"
+msgstr "프로그램이 쓰고 읽는, 헤더를 포함한 메시지 전체(언어마다의 방법)"
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: for a program that writes or carries the messages itself"
+msgstr "명령줄에는 해당 없음: 메시지를 직접 쓰거나 전달하는 프로그램을 위한 것입니다"
 
 #: docs/cli/coverage.md
 msgid "The same text as an identifier, in a link or in an option is refused, and nothing is sent"
@@ -13476,6 +13868,26 @@ msgstr "명령줄에는 해당 없음: 프로그램에서 두 항목을 비교�
 #: docs/cli/coverage.md
 msgid "Every command takes them by name; `kmipkit send` takes all of them"
 msgstr "모든 명령이 이름으로 받습니다. `kmipkit send`는 모두 받습니다"
+
+#: docs/cli/coverage.md
+msgid "Every command takes them by name"
+msgstr "모든 명령이 이름으로 받습니다"
+
+#: docs/cli/coverage.md
+msgid "Every command, which does not send what the version does not have, and says so"
+msgstr "모든 명령. 버전에 없는 것은 보내지 않고 그렇다고 알립니다"
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: for a program that writes those names or offers a list of them. `--json` gives the names of the specification"
+msgstr "명령줄에는 해당 없음: 그 이름을 쓰거나 목록으로 보여 주는 프로그램을 위한 것입니다. `--json`은 명세의 이름을 줍니다"
+
+#: docs/cli/coverage.md
+msgid "Not for a command line, as the row above"
+msgstr "위의 행처럼 명령줄에는 해당 없음"
+
+#: docs/cli/coverage.md
+msgid "`--json` gives them in an answer"
+msgstr "`--json`이 응답에서 이 이름을 줍니다"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute delete` with `VENDOR:NAME`"
@@ -13550,6 +13962,14 @@ msgid "Closing a pool closes the clients it lent, each after its call"
 msgstr "풀을 닫으면 빌려준 클라이언트가 각각 호출을 마친 뒤 닫힘"
 
 #: docs/cli/coverage.md
+msgid "Closing a pool without waiting, or waiting, for the calls under way"
+msgstr "진행 중인 호출을 기다리지 않고, 또는 기다리고 풀 닫기"
+
+#: docs/cli/coverage.md
+msgid "Opening an asynchronous pool without holding the thread, and ending it"
+msgstr "스레드를 붙잡지 않고 비동기 풀 열기, 그리고 여는 것을 끝내기"
+
+#: docs/cli/coverage.md
 msgid "The attempts of a retry, without a wait between them"
 msgstr "사이에 기다리지 않는 재시도 횟수"
 
@@ -13576,6 +13996,10 @@ msgstr "명령줄에는 해당 없음: 프로그램의 코드입니다"
 #: docs/cli/coverage.md
 msgid "The settings of server compatibility, for a connection, a batch or one call"
 msgstr "연결, 배치, 호출 하나에 지정하는 서버 호환성 설정"
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: for a program that encodes an item or listens"
+msgstr "명령줄에는 해당 없음: 항목을 인코딩하거나 연결을 수신하는 프로그램을 위한 것입니다"
 
 #: docs/cli/coverage.md
 msgid "`--profile`, `--profile-file`; `kmipkit info` finds which fits; `kmipkit profile list`, `kmipkit profile show`, `kmipkit profile check`"
@@ -13610,6 +14034,14 @@ msgid "Not for a command line: it is for a server behind a balancer, which lives
 msgstr "명령줄에는 해당 없음: 로드 밸런서 뒤에서 계속 실행되는 서버를 위한 것입니다"
 
 #: docs/cli/coverage.md
+msgid "The socket of a connection that came in, before its TLS handshake"
+msgstr "들어온 연결의, TLS 핸드셰이크 전의 소켓"
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: it is for a program that sets an option of the socket"
+msgstr "명령줄에는 해당 없음: 소켓의 옵션을 설정하는 프로그램을 위한 것입니다"
+
+#: docs/cli/coverage.md
 msgid "Not for a command line: it is what a listener that lives does by itself"
 msgstr "명령줄에는 해당 없음: 계속 실행되는 리스너가 스스로 하는 일입니다"
 
@@ -13642,8 +14074,8 @@ msgid "Not for a command line: it is the one the command was told to speak"
 msgstr "명령줄에는 해당 없음: 명령에 사용하라고 지정한 버전입니다"
 
 #: docs/cli/coverage.md
-msgid "Every command: the message of an error that comes before anything is sent ends with `; nothing was sent`"
-msgstr "모든 명령: 무언가를 보내기 전에 나온 오류의 메시지는 `; nothing was sent`로 끝남"
+msgid "Not for a command line: it has no such question, and the message says what failed"
+msgstr "명령줄에는 해당 없음: 명령줄에는 그런 질문이 없으며, 메시지가 무엇이 실패했는지 말합니다"
 
 #: docs/cli/coverage.md
 msgid "Every command, in its message"
@@ -13726,6 +14158,14 @@ msgid "Not for a command line: it is code of the program; a command connects onc
 msgstr "명령줄에는 해당 없음: 프로그램의 코드입니다. 명령은 한 번만 연결합니다"
 
 #: docs/cli/coverage.md
+msgid "A store with a client of the program: its trace, its request hook, its credentials, its transport"
+msgstr "프로그램의 클라이언트를 쓰는 저장소: 그 트레이스, 요청 훅, 자격 증명, 전송 계층"
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: it is code of the program; `--trace` shows the requests of any command"
+msgstr "명령줄에는 해당 없음: 프로그램의 코드입니다. `--trace`는 모든 명령의 요청을 보여 줍니다"
+
+#: docs/cli/coverage.md
 msgid "Refusing or reporting what the policy does not allow; tagging what is made"
 msgstr "정책이 허용하지 않는 것을 거부하거나 보고하기, 만든 것에 태그 붙이기"
 
@@ -13750,8 +14190,16 @@ msgid "Not for a command line: a script filters the JSON or the CSV itself"
 msgstr "명령줄에는 해당 없음: 스크립트가 JSON이나 CSV를 직접 거릅니다"
 
 #: docs/cli/coverage.md
-msgid "These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits"
-msgstr "인증서와 다음 행을 포함한 이 작업들을, 기다리는 스레드 없이 비동기 풀로 하기"
+msgid "These tasks, the certificates included, and whether a server can make the keys of a policy, over the asynchronous pool, without a thread that waits"
+msgstr "인증서와 서버가 정책의 키를 만들 수 있는지를 포함한 이 작업들을, 기다리는 스레드 없이 비동기 풀로 하기"
+
+#: docs/cli/coverage.md
+msgid "The same tasks a request at a time, which the program sends its own way: in a queue of its own, or the next one later (how)"
+msgstr "같은 작업을 요청 하나씩. 프로그램이 자체 방식으로 보냄: 자체 큐로, 또는 다음 요청은 나중에(방법)"
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: a command does the task to its end"
+msgstr "명령줄에는 해당 없음: 명령은 작업을 끝까지 합니다"
 
 #: docs/cli/coverage.md
 msgid "A task that is cancelled once the server made the key says which"
@@ -13766,12 +14214,24 @@ msgid "`kmipkit certificate renew` with `--public-key`"
 msgstr "`--public-key`를 쓴 `kmipkit certificate renew`"
 
 #: docs/cli/coverage.md
+msgid "The report of a KMS, the answers of the programs, what a central server knows of a connection, and the keys and the certificates of a server, each as the same JSON"
+msgstr "KMS의 보고서, 프로그램의 응답, 중앙 서버가 연결에 대해 아는 것, 서버의 키와 인증서를 각각 같은 JSON으로"
+
+#: docs/cli/coverage.md
+msgid "`--json` of `kmipkit policy check`, `kmipkit policy server check`, `kmipkit policy inventory` and `kmipkit certificate expiring`; what a central server knows of a connection is for a program, and a command gives its status"
+msgstr "`kmipkit policy check`, `kmipkit policy server check`, `kmipkit policy inventory`, `kmipkit certificate expiring`의 `--json`. 중앙 서버가 연결에 대해 아는 것은 프로그램을 위한 것이며, 명령은 그 상태를 줍니다"
+
+#: docs/cli/coverage.md
 msgid "`kmipkit policy server`; `kmipkit-agility-server`, a [program of its own](1)"
 msgstr "`kmipkit policy server`. [별도의 프로그램](1)인 `kmipkit-agility-server`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit policy server` with `--max-connections-per-client`, and `kmipkit policy server status`"
 msgstr "`--max-connections-per-client`를 쓴 `kmipkit policy server`, 그리고 `kmipkit policy server status`"
+
+#: docs/cli/coverage.md
+msgid "`kmipkit policy server` with `--crl-file`, `--client-name` and `--max-message-items`"
+msgstr "`--crl-file`, `--client-name`, `--max-message-items`를 쓰는 `kmipkit policy server`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit policy server` with `--pkcs12`; from memory is for a program"
@@ -13788,6 +14248,14 @@ msgstr "필드별로 제공하는 중앙 서버의 상태와, 사람이 필요�
 #: docs/cli/coverage.md
 msgid "`kmipkit policy server`: an option that is not given is the default, and a zero is refused"
 msgstr "`kmipkit policy server`: 지정하지 않은 옵션은 기본값이며, 0은 거부합니다"
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: the page of [`kmipkit policy server`](1) says the default of each option"
+msgstr "명령줄에는 해당 없음: 옵션마다의 기본값은 [`kmipkit policy server`](1) 페이지에 있습니다"
+
+#: docs/cli/coverage.md
+msgid "`KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, for both"
+msgstr "둘 모두에 `KMIPKIT_LOG`와 `KMIPKIT_LOG_FILE`"
 
 #: docs/cli/coverage.md
 msgid "`--time-limit`, in every command that lists them"
@@ -13882,8 +14350,8 @@ msgid "Without the registry"
 msgstr "레지스트리 없이 설치하기"
 
 #: docs/terraform.md
-msgid "Until it is there, or on a machine with no Internet, put the zip of your platform, from the [GitHub release `v1.5.1`](1), in one of the directories Terraform looks in, with this path and without unpacking it:"
-msgstr "레지스트리에 올라갈 때까지, 또는 인터넷이 없는 컴퓨터에서는 [GitHub 릴리스 `v1.5.1`](1)에서 플랫폼에 맞는 zip을 받아, Terraform이 찾는 디렉터리 중 하나에 다음 경로로, 압축을 풀지 않고 넣으세요:"
+msgid "Until it is there, or on a machine with no Internet, put the zip of your platform, from the [GitHub release `v1.6.0`](1), in one of the directories Terraform looks in, with this path and without unpacking it:"
+msgstr "레지스트리에 올라갈 때까지, 또는 인터넷이 없는 컴퓨터에서는 [GitHub 릴리스 `v1.6.0`](1)에서 플랫폼에 맞는 zip을 받아, Terraform이 찾는 디렉터리 중 하나에 다음 경로로, 압축을 풀지 않고 넣으세요:"
 
 #: docs/terraform.md
 msgid "(On Windows, `%APPDATA%\\terraform.d\\plugins`; for OpenTofu, `registry.opentofu.org` in place of `registry.terraform.io`.) How to check a download: [releases.md](1)."
@@ -13958,8 +14426,8 @@ msgid "A server of KMIP 3.0 may name its objects by a *Reference* and take nothi
 msgstr "KMIP 3.0 서버는 객체를 *Reference*로 가리키고 다른 형식은 다시 받아 주지 않을 수 있습니다. 1.6.0부터 프로바이더는 이를 상태(state)와 함께 보관합니다. 직접 쓴 식별자나 이전 버전의 상태(state)에 있는 식별자는 먼저 *Identifier*로 요청하고, 서버에 없으면 *Reference*로 요청합니다."
 
 #: docs/terraform.md
-msgid "A search by name, here and in the data source `kmip_object`, asks the server for the objects with the name and reads each. From 1.6.0 on it is left after 20 minutes, or if the identifiers the server gives are more than 16 MiB: the error says to give the Unique Identifier, which needs no search."
-msgstr "여기와 데이터 소스 `kmip_object`에서 이름으로 검색하면, 그 이름을 가진 객체를 서버에 묻고 각각 읽습니다. 1.6.0부터는 20분이 지나거나 서버가 주는 식별자가 16 MiB를 넘으면 그만둡니다. 오류는 검색이 필요 없는 Unique Identifier를 지정하라고 말합니다."
+msgid "A search by name, here and in the data source `kmip_object`, asks the server for the objects with the name and reads each. From 1.6.0 on it is left after 20 minutes, or if the identifiers the server gives are more than 16 MiB: the error says to give the Unique Identifier, which needs no search. So does the error if the server may have more objects with the name than it gives: it says so, or gives the same ones again when it is asked for the next (*Offset Items*)."
+msgstr "여기와 데이터 소스 `kmip_object`에서 이름으로 검색하면, 그 이름을 가진 객체를 서버에 묻고 각각 읽습니다. 1.6.0부터는 20분이 지나거나 서버가 주는 식별자가 16 MiB를 넘으면 그만둡니다. 오류는 검색이 필요 없는 Unique Identifier를 지정하라고 말합니다. 서버에 그 이름의 객체가 주는 것보다 많을 수 있을 때의 오류도 그렇게 말합니다. 서버가 그렇다고 말하거나, 다음 것을 요청했을 때(*Offset Items*) 같은 것을 다시 주는 경우입니다."
 
 #: docs/terraform.md
 msgid "If an apply fails because the answer of the server did not arrive (a timeout, a connection that dropped), the server may have made the object, and the state does not have it. The error says so. Look for its name on the server before applying again, which would make a second object with the same name, and import it if it is there."
@@ -14114,8 +14582,8 @@ msgid "Kubernetes 1.33 or later, on Linux nodes (amd64 or arm64):"
 msgstr "Linux 노드(amd64 또는 arm64)의 Kubernetes 1.33 이상이 필요합니다:"
 
 #: docs/kubernetes.md
-msgid "They are plain files, for `kubectl`, Kustomize, Argo CD or Flux. Those of a release name the image by its digest. The image of a release is on `ghcr.io` a little after its files; while pulling it answers `denied`, copy `kmipkit-kubernetes-1.5.1-image.tar` of the release to a registry of yours, and name it there in the `image:` of the last two. Those of the repository ([`manifests/`](1)) name it by its version."
-msgstr "`kubectl`, Kustomize, Argo CD, Flux에서 쓸 수 있는 일반 파일입니다. 릴리스의 파일은 이미지를 다이제스트로 지정합니다. 릴리스의 이미지는 파일보다 조금 늦게 `ghcr.io`에 올라갑니다. 이미지를 받을 때 `denied`라고 응답하는 동안에는, 릴리스의 `kmipkit-kubernetes-1.5.1-image.tar`를 자체 레지스트리로 복사하고 마지막 두 파일의 `image:`에 그것을 지정하세요. 저장소의 파일([`manifests/`](1))은 이미지를 버전으로 지정합니다."
+msgid "They are plain files, for `kubectl`, Kustomize, Argo CD or Flux. Those of a release name the image by its digest. The image of a release is on `ghcr.io` a little after its files; while pulling it answers `denied`, copy `kmipkit-kubernetes-1.6.0-image.tar` of the release to a registry of yours, and name it there in the `image:` of the last two. Those of the repository ([`manifests/`](1)) name it by its version."
+msgstr "`kubectl`, Kustomize, Argo CD, Flux에서 쓸 수 있는 일반 파일입니다. 릴리스의 파일은 이미지를 다이제스트로 지정합니다. 릴리스의 이미지는 파일보다 조금 늦게 `ghcr.io`에 올라갑니다. 이미지를 받을 때 `denied`라고 응답하는 동안에는, 릴리스의 `kmipkit-kubernetes-1.6.0-image.tar`를 자체 레지스트리로 복사하고 마지막 두 파일의 `image:`에 그것을 지정하세요. 저장소의 파일([`manifests/`](1))은 이미지를 버전으로 지정합니다."
 
 #: docs/kubernetes.md
 msgid "Let it into a namespace"
@@ -14522,8 +14990,8 @@ msgid "Check the image"
 msgstr "이미지 확인하기"
 
 #: docs/kubernetes.md
-msgid "The [release](1) has the SBOM and the image as a file, `kmipkit-kubernetes-1.5.1-image.tar`, for a cluster without Internet. The image has one program, linked whole, with OpenSSL inside, and its licences: no shell and no package. A fix of OpenSSL comes with a new version of the image ([releases](2))."
-msgstr "[릴리스](1)에는 SBOM과, 인터넷이 없는 클러스터를 위한 파일 형태의 이미지 `kmipkit-kubernetes-1.5.1-image.tar`가 있습니다. 이미지에는 OpenSSL을 포함해 전체를 링크한 프로그램 하나와 그 라이선스가 있으며, 셸도 패키지도 없습니다. OpenSSL의 수정은 이미지의 새 버전으로 제공됩니다([릴리스](2))."
+msgid "The [release](1) has the SBOM and the image as a file, `kmipkit-kubernetes-1.6.0-image.tar`, for a cluster without Internet. The image has one program, linked whole, with OpenSSL inside, and its licences: no shell and no package. A fix of OpenSSL comes with a new version of the image ([releases](2))."
+msgstr "[릴리스](1)에는 SBOM과, 인터넷이 없는 클러스터를 위한 파일 형태의 이미지 `kmipkit-kubernetes-1.6.0-image.tar`가 있습니다. 이미지에는 OpenSSL을 포함해 전체를 링크한 프로그램 하나와 그 라이선스가 있으며, 셸도 패키지도 없습니다. OpenSSL의 수정은 이미지의 새 버전으로 제공됩니다([릴리스](2))."
 
 #: docs/kubernetes.md
 msgid "A Helm chart, certificates issued by the KMS, keys made elsewhere (other than `secretData`), rotation started by the operator, a connection for several namespaces, conversion of formats (DER to PEM), a private key of the client with a passphrase, metrics, and more than one replica of the operator: while it restarts, nothing changes in the Secrets that are there. If you need one, open an [issue](1)."
@@ -14630,8 +15098,8 @@ msgid "The same file is also a [provider of OpenSSL](1), from 1.4.0 on: a TLS se
 msgstr "1.4.0부터 같은 파일이 [OpenSSL의 프로바이더](1)이기도 합니다. 이를 쓰면 Python이나 Node.js로 만든 TLS 서버의 키를 KMS에 둘 수 있으며, Windows와 macOS에서도 됩니다."
 
 #: docs/pkcs11.md
-msgid "Take the file of your platform from the [release `v1.5.1`](1), `kmipkit-pkcs11-1.5.1-<platform>.tar.gz` (`.zip` on Windows):"
-msgstr "[릴리스 `v1.5.1`](1)에서 플랫폼에 맞는 파일 `kmipkit-pkcs11-1.5.1-<platform>.tar.gz`(Windows에서는 `.zip`)를 받으세요:"
+msgid "Take the file of your platform from the [release `v1.6.0`](1), `kmipkit-pkcs11-1.6.0-<platform>.tar.gz` (`.zip` on Windows):"
+msgstr "[릴리스 `v1.6.0`](1)에서 플랫폼에 맞는 파일 `kmipkit-pkcs11-1.6.0-<platform>.tar.gz`(Windows에서는 `.zip`)를 받으세요:"
 
 #: docs/pkcs11.md
 msgid "The module"
@@ -14790,8 +15258,12 @@ msgid "From 1.6.0 on. A search is many requests: the pages of a list, and up to 
 msgstr "1.6.0부터. 검색은 요청 여러 개입니다. 목록의 페이지마다 하나, 그리고 모듈이 본 적 없는 객체마다 최대 네 개입니다. 각각 위의 시간 제한이 적용되지만, 요청마다 제때 응답하는 KMS도 목록을 영영 끝내지 않을 수 있습니다. `find-timeout`은 이를 위한 것입니다. 모두 `C_FindObjectsInit` 안에서 이루어지는 검색 전체의 시간이며, 모듈이 [OpenSSL의 프로바이더](1)일 때 키를 찾는 검색의 시간이기도 합니다."
 
 #: docs/pkcs11.md
-msgid "**When it passes, the search is an error and gives nothing**: `CKR_DEVICE_ERROR`, and the log says that it was `find-timeout`. A list that is not whole is never given as if it were. The objects that it had read are remembered, so the next search has fewer to read."
-msgstr "**시간이 지나면 검색은 오류이며 아무것도 주지 않습니다**: `CKR_DEVICE_ERROR`이고, 로그는 `find-timeout` 때문이라고 말합니다. 온전하지 않은 목록을 온전한 것처럼 주는 일은 절대 없습니다. 읽은 객체는 기억하므로 다음 검색에서는 읽을 것이 더 적습니다."
+msgid "**When it passes, the search is an error and gives nothing**: `CKR_DEVICE_ERROR`, and the log says that it was `find-timeout`. The part that it had read is not given. The objects that it had read are remembered, so the next search has fewer to read."
+msgstr "**시간이 지나면 검색은 오류이며 아무것도 주지 않습니다**: `CKR_DEVICE_ERROR`이고, 로그는 `find-timeout` 때문이라고 말합니다. 그때까지 읽은 부분은 주지 않습니다. 읽은 객체는 기억하므로 다음 검색에서는 읽을 것이 더 적습니다."
+
+#: docs/pkcs11.md
+msgid "**A search by a label is an error too if the KMS may have more objects with it** than it gives: it says so (*Located Items*), or gives the same ones again when it is asked for the next (*Offset Items*). A program takes the first that it is given, and another may have the label. Look the key up by its `CKA_ID` (`id=`) then. A search without a label gives what there is, and the log has a warning."
+msgstr "**레이블로 하는 검색은 KMS에 그 레이블의 객체가 주는 것보다 많을 수 있을 때도 오류입니다.** KMS가 그렇다고 말하거나(*Located Items*), 다음 것을 요청했을 때(*Offset Items*) 같은 것을 다시 주는 경우입니다. 프로그램은 받은 첫 번째 것을 사용하는데, 다른 객체에도 그 레이블이 있을 수 있습니다. 그럴 때는 키를 `CKA_ID`(`id=`)로 찾으세요. 레이블 없는 검색은 있는 것을 주며, 로그에 경고가 있습니다."
 
 #: docs/pkcs11.md
 msgid "**The default is above what a token that works takes.** The most that one can hold, some 850,000 pairs of EC keys, is read with four million requests: 70 minutes if each takes a millisecond, and 23 hours if it takes 20."
@@ -16242,8 +16714,8 @@ msgid "Shortcuts in each language"
 msgstr "언어마다의 단축 호출"
 
 #: docs/shortcuts.md
-msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have 24 of them, the starts programs write most, with the refinements of each; for the other operations, and for any field a shortcut does not cover, they use the request form, which has everything. [rust/shortcuts.md](1) lists every call and refinement of the Rust client and says which the bindings have."
-msgstr "Rust 클라이언트에는 클라이언트가 보내는 작업 64개마다 호출이 있습니다. 바인딩에는 그중 24개가 있습니다. 프로그램이 가장 많이 쓰는 시작점이며, 각각의 세부 지정도 있습니다. 나머지 작업과 단축 호출이 다루지 않는 모든 필드에는 모든 것이 있는 요청 형식을 사용합니다. [rust/shortcuts.md](1)에는 Rust 클라이언트의 모든 호출과 세부 지정, 그리고 바인딩에 어느 것이 있는지가 있습니다."
+msgid "The Rust client has a call for each operation, and from 1.6.0 on so do Java, C#, C++ and Go. The 24 that programs write most have refinements of their own; the others take what Rust's take, and any other field is set with `with` (in Go, in the request that the function gives). In Python and Node.js the method of each operation takes every field. C has functions for four requests, and the program fills the structure of the rest. [rust/shortcuts.md](1) lists every call and refinement of the Rust client and says which the bindings have."
+msgstr "Rust 클라이언트에는 작업마다 호출이 있으며, 1.6.0부터는 Java, C#, C++, Go에도 있습니다. 프로그램이 가장 많이 쓰는 24개에는 자체 세부 지정이 있습니다. 나머지는 Rust의 것과 같은 것을 받으며, 다른 필드는 `with`로 지정합니다(Go에서는 함수가 주는 요청에서). Python과 Node.js에서는 작업마다 있는 메서드가 모든 필드를 받습니다. C에는 요청 네 가지를 위한 함수가 있고, 나머지는 프로그램이 구조체를 채웁니다. [rust/shortcuts.md](1)에 Rust 클라이언트의 모든 호출과 세부 지정, 그리고 그중 바인딩에 있는 것이 나와 있습니다."
 
 #: docs/shortcuts.md
 msgid "A batch in every language"
@@ -17842,6 +18314,10 @@ msgid "Java, Node.js"
 msgstr "Java, Node.js"
 
 #: docs/tls-recipes.md
+msgid "`crl_files`, a list of more files, from 1.6.0 on. In Rust, `crl_file` again"
+msgstr "추가 파일의 목록인 `crl_files`, 1.6.0부터. Rust에서는 `crl_file`을 다시 호출"
+
+#: docs/tls-recipes.md
 msgid "The name of the server"
 msgstr "서버의 이름"
 
@@ -17922,8 +18398,8 @@ msgid "**A session is only for the same settings.** It belongs to a client or a 
 msgstr "**세션은 같은 설정에만 쓰입니다.** 세션은 클라이언트나 풀 하나(Rust에서는 `ClientBuilder`와 그 사본)의 것이고, 호스트, 포트, 서버의 이름 하나씩에 대한 것입니다. 인증서, 키, 인증 기관, 암호 스위트가 다른 클라이언트에는 자신의 세션이 있습니다. 디스크에서 갱신한 인증서는 새 클라이언트가 사용하며, 그 첫 핸드셰이크는 전체입니다."
 
 #: docs/tls-recipes.md
-msgid "**A server that does not know the session**, because it was started again or is another one behind the same address, makes a whole handshake in the same connection. The program does not notice. If the server fails instead, the client connects once more, without a session, and offers it none again."
-msgstr "다시 시작했거나 같은 주소 뒤의 다른 서버여서 **세션을 모르는 서버**는 같은 연결에서 전체 핸드셰이크를 합니다. 프로그램은 알아차리지 못합니다. 서버가 그러지 않고 실패하면, 클라이언트는 세션 없이 한 번 더 연결하고, 그 서버에는 다시 세션을 제시하지 않습니다."
+msgid "**A server that does not know the session**, because it was started again or is another one behind the same address, makes a whole handshake in the same connection. The program does not notice. If the server fails instead, or does not answer in the `timeout`, the client connects once more, without a session and with the same time again. If that works, it offers it none again."
+msgstr "다시 시작했거나 같은 주소 뒤의 다른 서버여서 **세션을 모르는 서버**는 같은 연결에서 전체 핸드셰이크를 합니다. 프로그램은 알아차리지 못합니다. 서버가 그러지 않고 실패하거나 `timeout` 안에 응답하지 않으면, 클라이언트는 세션 없이, 다시 같은 시간을 두고 한 번 더 연결합니다. 이것이 성공하면 그 서버에는 다시 세션을 제시하지 않습니다."
 
 #: docs/tls-recipes.md
 msgid "A ticket of TLS 1.3 is used once. No request is ever sent before the handshake ends (0-RTT)."
@@ -18186,8 +18662,8 @@ msgid "Each of the seven (Rust, C, Java, C#, C++, Python, Go)"
 msgstr "일곱 언어 각각(Rust, C, Java, C#, C++, Python, Go)"
 
 #: SECURITY.md
-msgid "Its latest release: 1.5.1"
-msgstr "최신 릴리스: 1.5.1"
+msgid "Its latest release: 1.6.0"
+msgstr "최신 릴리스: 1.6.0"
 
 #: SECURITY.md
 msgid "Node.js (`kmipkit` and `kmipkit-agility` of npm)"
@@ -18210,8 +18686,8 @@ msgid "The plugins of the editors"
 msgstr "편집기의 플러그인"
 
 #: SECURITY.md
-msgid "Their latest release: 1.5.0"
-msgstr "최신 릴리스: 1.5.0"
+msgid "Their latest release: 1.6.0"
+msgstr "최신 릴리스: 1.6.0"
 
 #: SECURITY.md
 msgid "The Terraform provider"
@@ -19478,8 +19954,12 @@ msgid "Upgrading from 1.5 to 1.6.0"
 msgstr "1.5에서 1.6.0으로 업그레이드"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "1.6.0 puts limits on what a program takes from a server, a file or the environment, and refuses what it cannot trust or check. **Most programs change nothing.** This page has what one may meet, and what to do then. The whole list is in the changelog of each package, under *Changed*, first word *Breaking*."
-msgstr "1.6.0은 프로그램이 서버, 파일, 환경에서 받는 것에 한도를 두고, 신뢰하거나 확인할 수 없는 것을 거부합니다. **대부분의 프로그램은 아무것도 바꾸지 않아도 됩니다.** 이 페이지에는 프로그램이 만날 수 있는 것과 그때 할 일이 있습니다. 전체 목록은 패키지마다의 변경 이력에서 *Changed* 아래에 *Breaking*으로 시작하는 항목입니다."
+msgid "1.6.0 brings [most of what the library does](1) to the command line `kmipkit`, TLS sessions that are used again, more control of a listener, the keys of tapes, and one format for the file of a vendor. What only some of the eight languages had is now in [all of them](2): a shortcut for each operation, the payload of a message as an item, pools that open and close without waiting, and the tasks of crypto-agility a request at a time. It also puts limits on what a program takes from a server, a file or the environment, and refuses what it cannot trust or check: **most programs change nothing** for it."
+msgstr "1.6.0은 명령줄 `kmipkit`에 [라이브러리가 하는 일 대부분](1)을 더하고, 다시 사용하는 TLS 세션, 리스너에 대한 더 많은 제어, 테이프의 키, 벤더 파일의 단일 형식을 제공합니다. 여덟 언어 중 일부에만 있던 것이 이제 [모든 언어](2)에 있습니다: 작업마다의 단축 호출, 항목으로 된 메시지의 페이로드, 기다리지 않고 열고 닫는 풀, 요청 하나씩 하는 암호 민첩성 작업. 또한 프로그램이 서버, 파일, 환경에서 받는 것에 한도를 두고, 신뢰하거나 확인할 수 없는 것은 거부합니다. **대부분의 프로그램은 이 때문에 바꿀 것이 없습니다.**"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "This page has what a program may meet, and what to do then. Each row is in the changelog of its package, under *Changed*, first word *Breaking*, except where the row says otherwise and in [the last table](1)."
+msgstr "이 페이지에는 프로그램이 만날 수 있는 것과 그때 할 일이 있습니다. 각 행은 해당 패키지의 변경 이력에, *Changed* 아래에 *Breaking*으로 시작하는 항목으로 있습니다. 단, 행에 다르게 적혀 있는 경우와 [마지막 표](1)는 예외입니다."
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Only a MAJOR version breaks a program, though [a MINOR may be stricter where that makes a program safer](1): these changes are that."
@@ -19490,8 +19970,8 @@ msgid "What 1.x stored is still read: envelopes, sealed files and columns, the s
 msgstr "1.x가 저장한 것은 여전히 읽습니다: 봉투, 봉인한 파일과 컬럼, 블라인드 인덱스의 봉인한 키, 서명된 정책, 정책 저장소의 일련번호 파일, 중앙 서버의 저널, 그리고 소유자만 쓸 수 있는 이전의 저널. 반대로, 1.6.0이 [한 컬럼용으로](1) 만든 블라인드 인덱스의 키는 1.5의 프로그램이 열지 못합니다. 그 컬럼을 사용하는 모든 프로그램을 먼저 업데이트하세요."
 
 #: docs/upgrading-to-1.6.0.md
-msgid "**Update every package of KMIPKit that a program uses together**, crypto-agility too."
-msgstr "암호 민첩성을 포함해 **프로그램이 함께 사용하는 KMIPKit의 모든 패키지를 업데이트하세요**."
+msgid "**Update every package of KMIPKit that a program uses together**, crypto-agility too, and the C library where it is installed apart: the C++ and the Go of 1.6.0 do not compile with the headers of an earlier one."
+msgstr "**프로그램이 함께 사용하는 KMIPKit의 패키지는 모두 함께 업데이트하세요.** 암호 민첩성도, 따로 설치한 곳에서는 C 라이브러리도 마찬가지입니다. 1.6.0의 C++와 Go는 이전 버전의 헤더로 컴파일되지 않습니다."
 
 #: docs/upgrading-to-1.6.0.md
 msgid "In every language"
@@ -19526,8 +20006,8 @@ msgid "An item, a trace or a preview, as text"
 msgstr "텍스트로 나타낸 항목, 트레이스, 미리 보기"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "A text or a number that KMIP does not say what it is, such as the value of a vendor's attribute, is `(hidden)`; the text is cut at 1 MiB"
-msgstr "벤더 속성의 값처럼 KMIP가 무엇인지 말해 주지 않는 텍스트나 숫자는 `(hidden)`입니다. 텍스트는 1 MiB에서 자릅니다"
+msgid "A text or a number whose meaning KMIP does not define, such as the value of a vendor's attribute, is `(hidden)`; the text is cut at 1 MiB"
+msgstr "벤더 속성의 값처럼 KMIP가 의미를 정의하지 않는 텍스트나 숫자는 `(hidden)`입니다. 텍스트는 1 MiB에서 자릅니다"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Read the value from the item, and not from its text ([what a trace never shows](1))"
@@ -19570,8 +20050,8 @@ msgid "The journal of a transfer"
 msgstr "이전의 저널"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "Not read if it is a link or, on Unix, if it is of another user or others can write it. A disk without permissions, as `/mnt/c` in WSL, is one"
-msgstr "링크이거나, Unix에서 다른 사용자의 것이거나 다른 사용자가 쓸 수 있으면 읽지 않습니다. WSL의 `/mnt/c`처럼 권한이 없는 디스크에 있는 저널이 그렇습니다"
+msgid "Not read if it is a link or, on Unix, if it is of another user or others can write it. On a disk without permissions, as `/mnt/c` in WSL, others can always write it"
+msgstr "링크이거나, Unix에서 다른 사용자의 것이거나 다른 사용자가 쓸 수 있으면 읽지 않습니다. WSL의 `/mnt/c`처럼 권한이 없는 디스크에서는 다른 사용자가 항상 쓸 수 있습니다"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`chmod 600`, or keep it on another disk ([stopping and going on](1))"
@@ -19594,12 +20074,48 @@ msgid "A request that the program's own hook refuses, or the library, when the c
 msgstr "호출이 그 전에 다른 요청들을 보낸 뒤에, 프로그램 자체의 훅이나 라이브러리가 거부한 요청: `retire`, `rewrap`, `transfer`, 클라우드를 위한 키 래핑, 암호 민첩성 작업"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself says ends in `(the call had sent others before)`. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before"
-msgstr "전에는 true였던 `nothing_was_sent`가 false이며, 라이브러리가 스스로 말하는 텍스트는 `(the call had sent others before)`로 끝납니다. Rust에서 오류는 원래 오류가 안에 든 `Error::LaterRequest`입니다. 종류는 전과 같습니다"
+msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself refuses ends in `(the call had sent others before)`. In a task of crypto-agility, the languages other than Rust add those words only to what the task itself refuses, and not to the error of a request that the hook or the client refuses. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before. It is *Breaking* in the changelogs of Rust; in those of the other languages it is under *Fixed*"
+msgstr "전에는 true였던 `nothing_was_sent`가 false이며, 라이브러리가 스스로 거부할 때의 텍스트는 `(the call had sent others before)`로 끝납니다. 암호 민첩성 작업에서 Rust 외의 언어는 작업 자체가 거부하는 것에만 이 말을 덧붙이고, 훅이나 클라이언트가 거부하는 요청의 오류에는 덧붙이지 않습니다. Rust에서 오류는 원래 오류가 안에 든 `Error::LaterRequest`입니다. 종류는 전과 같습니다. Rust의 변경 이력에는 *Breaking*으로 있고, 다른 언어의 변경 이력에는 *Fixed* 아래에 있습니다"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Before the call is made again, look at what the first one did. In Rust, a `match` on the variant looks at `error.cause()`, or decides by `error.kind()`"
 msgstr "호출을 다시 하기 전에 첫 호출이 무엇을 했는지 살펴보세요. Rust에서 variant에 대한 `match`는 `error.cause()`를 보거나 `error.kind()`로 판단하세요"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "A transport of the program that throws an error of the library of the kind `TIMEOUT`, `TLS`, `HTTP` or `INVALID_RESPONSE`, or the time-out of its platform, such as `TimeoutError` or `SocketTimeoutException` (not Rust, nor C)"
+msgstr "종류가 `TIMEOUT`, `TLS`, `HTTP`, `INVALID_RESPONSE`인 라이브러리의 오류나, `TimeoutError`, `SocketTimeoutException`처럼 플랫폼의 타임아웃을 던지는 프로그램의 전송 계층(Rust와 C는 제외)"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "The call fails with that kind. It was a lost connection, as any other error still is"
+msgstr "호출이 그 종류로 실패합니다. 전에는 끊긴 연결이었으며, 다른 모든 오류는 지금도 그렇습니다"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Where the program looks for a lost connection of that transport, look for that kind too"
+msgstr "프로그램이 그 전송 계층의 끊긴 연결을 확인하는 곳에서 그 종류도 확인하세요"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "A message that the program encoded itself, sent with an option of the call for an answer that the library reads: `Match`, which compares its identifier, or `Keep`, which keeps the attributes that cannot be read"
+msgstr "프로그램이 직접 인코딩한 메시지를, 라이브러리가 읽는 응답을 위한 호출 옵션과 함께 보낸 것: 식별자를 비교하는 `Match`나, 읽을 수 없는 속성을 남기는 `Keep`"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Is refused, and not sent. The option was ignored"
+msgstr "거부하며 보내지 않습니다. 전에는 옵션을 무시했습니다"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Leave the option out, and look at the answer in the program; or send the request with the library, which does what the option says"
+msgstr "옵션을 빼고 프로그램에서 응답을 살펴보세요. 또는 라이브러리로 요청을 보내세요. 라이브러리는 옵션이 말하는 대로 합니다"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "`header_fields` in the connection of a [probe](1) (not Rust)"
+msgstr "[프로브](1)의 연결에 있는 `header_fields`(Rust는 제외)"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Is refused, as every other setting that is not for it. It was ignored"
+msgstr "프로브에 해당하지 않는 다른 모든 설정처럼 거부합니다. 전에는 무시했습니다"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Leave it out: it did nothing"
+msgstr "빼세요. 아무 효과도 없었습니다"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A TLS handshake with a listener"
@@ -19638,7 +20154,7 @@ msgid "C# on Windows"
 msgstr "Windows의 C#"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "`PATH` is not looked in"
+msgid "`PATH` is not searched"
 msgstr "`PATH`에서 찾지 않습니다"
 
 #: docs/upgrading-to-1.6.0.md
@@ -19674,7 +20190,7 @@ msgid "An empty list of trusted keys, for a store, a central server or `validate
 msgstr "저장소, 중앙 서버, `validate`에 준, 신뢰하는 키의 빈 목록(Rust와 C++는 제외)"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "Give none at all to ask for no signature. Where the keys are read from somewhere, look that there is one"
+msgid "Give none at all to ask for no signature. Where the keys are read from somewhere, check that there is one"
 msgstr "서명을 요구하지 않으려면 목록을 아예 주지 마세요. 키를 어딘가에서 읽는다면 하나라도 있는지 확인하세요"
 
 #: docs/upgrading-to-1.6.0.md
@@ -19714,18 +20230,6 @@ msgid "Give the old key and the *Cryptographic Parameters* of its data: `old_key
 msgstr "이전 키와 그 데이터의 *Cryptographic Parameters*를 지정하세요: `old_keys`([거부하는 것](1))"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "The file of serials of a store, and the journal of a central server"
-msgstr "저장소의 일련번호 파일과, 중앙 서버의 저널"
-
-#: docs/upgrading-to-1.6.0.md
-msgid "Have the highest serial of each key that signed, and only those of the keys trusted now count. What 1.5 wrote counts whatever the keys"
-msgstr "서명한 키마다 가장 높은 일련번호가 있으며, 지금 신뢰하는 키의 것만 셉니다. 1.5가 쓴 것은 키와 관계없이 셉니다"
-
-#: docs/upgrading-to-1.6.0.md
-msgid "Nothing. After a signing key was stolen, delete once the file of serials that 1.5 wrote ([signed policies](1)), or move the journal away once ([what the server keeps](2))"
-msgstr "할 일이 없습니다. 서명 키를 도난당한 뒤라면 1.5가 쓴 일련번호 파일을 한 번 삭제하거나([서명된 정책](1)), 저널을 한 번 다른 곳으로 옮기세요([서버가 보관하는 것](2))"
-
-#: docs/upgrading-to-1.6.0.md
 msgid "A rule on a field of bytes or on a Big Integer"
 msgstr "바이트 필드나 Big Integer에 대한 규칙"
 
@@ -19738,24 +20242,72 @@ msgid "Look at the rules that name one ([the format](1))"
 msgstr "그런 필드를 지정하는 규칙을 살펴보세요([형식](1))"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "An inventory, or the list of the certificates"
-msgstr "인벤토리나 인증서 목록"
+msgid "A rule on *Attribute Reference*"
+msgstr "*Attribute Reference*에 대한 규칙"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "Takes an hour at most"
-msgstr "최대 한 시간 걸립니다"
+msgid "Is applied also where a request of KMIP 3.0 names the attribute with a text, as in what to wrap with a key"
+msgstr "키로 래핑할 것을 지정할 때처럼, KMIP 3.0의 요청이 속성을 텍스트로 지정하는 곳에도 적용합니다"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "Give it another `time_limit`"
-msgstr "다른 `time_limit`을 지정하세요"
+msgid "Look at the rules that name it"
+msgstr "이를 지정하는 규칙을 살펴보세요"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Signing with two keys, and `reencrypt`, with a guard that enforces"
+msgstr "강제하는 가드가 있을 때, 키 두 개로 서명하기와 `reencrypt`"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Are refused also if a rule requires a field of the *Cryptographic Parameters* that neither the parameters nor the key say, or refuses the algorithm, the length or the curve of the key in use"
+msgstr "규칙이 *Cryptographic Parameters*의 필드를 요구하는데 매개변수도 키도 이를 말하지 않거나, 규칙이 사용 중인 키의 알고리즘, 길이, 곡선을 거부할 때도 거부합니다"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Say the field in the parameters, or [migrate the key](1)"
+msgstr "매개변수에 그 필드를 지정하거나 [키를 마이그레이션하세요](1)"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Verifying two signatures that do not say their *Cryptographic Parameters*"
+msgstr "*Cryptographic Parameters*를 말하지 않는 두 서명의 검증"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Looks at those of the private key too: those of the public key do not stand for them"
+msgstr "개인 키의 것도 봅니다. 공개 키의 것이 이를 대신하지 않습니다"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Give each signature its parameters ([two signatures](1))"
+msgstr "서명마다 매개변수를 지정하세요([이중 서명](1))"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "What a program writes where the mark of the policies goes, and is not a mark"
+msgstr "정책의 표시가 들어가는 자리에 프로그램이 쓴, 표시가 아닌 것"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Is the program's: the rules see it, and the object is not marked, which the guard reports"
+msgstr "프로그램의 것입니다. 규칙이 이를 보고, 객체에는 표시하지 않으며, 가드가 표시하지 않았다고 보고합니다"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Write it in another attribute ([the mark](1))"
+msgstr "다른 속성에 쓰세요([표시](1))"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "A recipe with a `rotate_every` of more than 106,751 days, some 292 years"
+msgstr "106,751일(약 292년)을 넘는 `rotate_every`가 있는 레시피"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "The policy is not valid. It was read, though Go could not give the recipe"
+msgstr "정책이 유효하지 않습니다. 전에는 읽었지만, Go는 그 레시피를 줄 수 없었습니다"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Leave `rotate_every` out: the key is never due ([recipes](1))"
+msgstr "`rotate_every`를 빼세요. 그러면 키는 기한이 되는 일이 절대 없습니다([레시피](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Very large sources"
 msgstr "아주 큰 원본"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "1,024 policies and 16 MiB for each source; 65,536 recipes times rules, and a name of 1,024 bytes, for a policy; 256 MiB of text in an inventory; 64 names on a certificate that is renewed"
-msgstr "원본마다 정책 1,024개와 16 MiB. 정책마다 레시피 수와 규칙 수의 곱 65,536과 이름 1,024바이트. 인벤토리의 텍스트 256 MiB. 갱신하는 인증서의 이름 64개"
+msgid "1,024 policies and 16 MiB for each source, which a server has ten minutes to give; 65,536 recipes times rules, and a name of 1,024 bytes, for a policy; 256 MiB of text in an inventory; 64 names on a certificate that is renewed"
+msgstr "원본마다 정책 1,024개와 16 MiB이며, 서버는 이를 10분 안에 주어야 합니다. 정책마다 레시피 수와 규칙 수의 곱 65,536과 이름 1,024바이트. 인벤토리의 텍스트 256 MiB. 갱신하는 인증서의 이름 64개"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Divide them"
@@ -19782,8 +20334,8 @@ msgid "What a client sends"
 msgstr "클라이언트가 보내는 것"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "64 KiB at most; the answer to a check, 2 MiB, or what `max_message_size` says"
-msgstr "최대 64 KiB. 확인에 대한 응답은 2 MiB, 또는 `max_message_size`가 말하는 만큼"
+msgid "64 KiB and 16,384 items at most; the answer to a check, 2 MiB, or what `max_message_size` says (in Rust, the `limits` of the `ListenerConfig`, which were 16 MiB if it did not say them)"
+msgstr "최대 64 KiB와 항목 16,384개. 확인에 대한 응답은 2 MiB, 또는 `max_message_size`가 말하는 만큼(Rust에서는 `ListenerConfig`의 `limits`가 말하는 만큼. 전에는 말하지 않으면 16 MiB였음)"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Nothing: the library sends less"
@@ -19798,7 +20350,7 @@ msgid "True also when the status was written over 60 seconds ago"
 msgstr "상태를 쓴 지 60초가 넘었을 때도 참입니다"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "Look whether the server runs, and whether it can write its state folder"
+msgid "Check that the server runs, and that it can write its state folder"
 msgstr "서버가 실행 중인지, 상태 폴더에 쓸 수 있는지 확인하세요"
 
 #: docs/upgrading-to-1.6.0.md
@@ -19858,12 +20410,24 @@ msgid "`KMIP_PASSWORD` or `KMIP_PASSWORD_FILE`, with `--server NAME` and a serve
 msgstr "`--server NAME`과, 자체 `password-file`이 있는 서버를 쓸 때의 `KMIP_PASSWORD`나 `KMIP_PASSWORD_FILE`"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "Is wrong usage, and no password is sent. The same for `KMIP_DEVICE_PASSWORD` and `KMIP_DEVICE_PASSWORD_FILE`"
-msgstr "잘못된 사용법이며 비밀번호를 보내지 않습니다. `KMIP_DEVICE_PASSWORD`와 `KMIP_DEVICE_PASSWORD_FILE`도 마찬가지입니다"
+msgid "Is wrong usage, and no password is sent. The same for `KMIP_DEVICE_PASSWORD` and `KMIP_DEVICE_PASSWORD_FILE`, and for `KMIP_CREDENTIAL_FILE` and a server that has its own `credential-file`"
+msgstr "잘못된 사용법이며 비밀번호를 보내지 않습니다. `KMIP_DEVICE_PASSWORD`와 `KMIP_DEVICE_PASSWORD_FILE`도, `KMIP_CREDENTIAL_FILE`과 자체 `credential-file`이 있는 서버의 경우도 마찬가지입니다"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins ([the connection](1))"
 msgstr "변수를 해제하거나, 서버를 `KMIP_SERVER`로 지정하세요. 그러면 변수가 우선합니다([연결](1))"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "A user name without a password, at a terminal of Windows, or at one that cannot hide what is typed"
+msgstr "Windows의 터미널이나, 입력하는 것을 숨길 수 없는 터미널에서, 비밀번호 없이 준 사용자 이름"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "The password is not asked for, since it would be seen: it is an error"
+msgstr "비밀번호가 보이게 되므로 묻지 않습니다. 오류입니다"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "`KMIP_PASSWORD`, or `--password-file` ([the connection](1))"
+msgstr "`KMIP_PASSWORD`나 `--password-file`([연결](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`-` as the identifier of `key show`, `activate`, `revoke`, `destroy` and `rotate`, or as the file of `key import`"
@@ -19902,8 +20466,8 @@ msgid "Give the client a server or a user that lists them all, and run it again"
 msgstr "키를 모두 나열하는 서버나 사용자를 클라이언트에 지정하고 다시 실행하세요"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "`kmipkit run` with `kmip@name=NAME`, if the server has more objects with that name than it gives, or does not look at *Offset Items* nor say how many there are"
-msgstr "서버가 그 이름의 객체를 주는 것보다 많이 가지고 있거나, *Offset Items*를 보지 않고 몇 개인지도 말하지 않을 때, `kmip@name=NAME`을 쓴 `kmipkit run`"
+msgid "`kmipkit run` with `kmip@name=NAME`, if the server may have more objects with that name than it gives: it says so, or gives the same ones again when it is asked for the next, and does not say how many there are"
+msgstr "서버에 그 이름의 객체가 주는 것보다 많을 수 있을 때, `kmip@name=NAME`을 쓴 `kmipkit run`: 서버가 그렇다고 말하거나, 다음 것을 요청했을 때 같은 것을 다시 주면서 몇 개인지 말하지 않는 경우"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Is an error, and the program does not run"
@@ -19934,28 +20498,8 @@ msgid "Is an error, and the file is left as it was"
 msgstr "오류이며 파일은 원래대로 남습니다"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "Another name, or delete the file"
-msgstr "다른 이름을 쓰거나 그 파일을 삭제하세요"
-
-#: docs/upgrading-to-1.6.0.md
-msgid "A text of the server or of a file, in what a command writes for people"
-msgstr "명령이 사람을 위해 쓰는 출력에 있는, 서버나 파일의 텍스트"
-
-#: docs/upgrading-to-1.6.0.md
-msgid "Is on one line: a line break is `\\n`, and a tab is escaped too"
-msgstr "한 줄로 나옵니다. 줄 바꿈은 `\\n`이고 탭도 이스케이프합니다"
-
-#: docs/upgrading-to-1.6.0.md
-msgid "Read `--json` in a script"
-msgstr "스크립트에서는 `--json`을 읽으세요"
-
-#: docs/upgrading-to-1.6.0.md
-msgid "An output that cannot be written (a full disk)"
-msgstr "쓸 수 없는 출력(가득 찬 디스크)"
-
-#: docs/upgrading-to-1.6.0.md
-msgid "The exit status is 1. A reader that went away, as `head`, is still 0"
-msgstr "종료 코드는 1입니다. `head`처럼 읽는 쪽이 먼저 끝난 경우는 여전히 0입니다"
+msgid "Give the table another name. Never delete the journal: it is what lets the transfer go on. A table that was left half written may be deleted"
+msgstr "표에 다른 이름을 지정하세요. 저널은 절대 삭제하지 마세요. 이전을 이어서 할 수 있게 하는 것이 저널입니다. 쓰다 만 채로 남은 표는 삭제해도 됩니다"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "In one package only"
@@ -19978,8 +20522,8 @@ msgid "A verification asks the KMS for the state of the key: one request each"
 msgstr "검증할 때 키의 상태를 KMS에 묻습니다: 검증마다 요청 하나"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "Count on the KMS to answer"
-msgstr "KMS가 응답해야 한다는 점을 고려하세요"
+msgid "Nothing, but a verification now needs the KMS to answer"
+msgstr "할 일이 없습니다. 단, 이제 검증하려면 KMS가 응답해야 합니다"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The objects of a volume have 1 MiB, all together"
@@ -20006,22 +20550,6 @@ msgid "Look for both reasons, where a script or an alert looks for one"
 msgstr "스크립트나 알림이 한 사유를 찾는 곳에서 두 사유를 모두 찾으세요"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "A name is not used if the KMS may have more objects than it gives: asked for the next ones it gives the same again, and it does not say how many there are. The reason is `Incomplete`"
-msgstr "KMS가 주는 것보다 많은 객체를 가지고 있을 수 있으면 이름을 사용하지 않습니다. 다음 것을 요청하면 같은 것을 다시 주면서 몇 개인지 말하지 않는 경우입니다. 사유는 `Incomplete`입니다"
-
-#: docs/upgrading-to-1.6.0.md
-msgid "Name the object by its `uniqueIdentifier`, or use a KMS that looks at *Offset Items* or gives *Located Items*"
-msgstr "객체를 `uniqueIdentifier`로 지정하거나, *Offset Items*를 보거나 *Located Items*를 주는 KMS를 쓰세요"
-
-#: docs/upgrading-to-1.6.0.md
-msgid "The message of a request that the KMS refused has the operation, its *Result Reason* and what may fix it, and not the words of the KMS"
-msgstr "KMS가 거부한 요청의 메시지에는 작업, *Result Reason*, 해결할 수 있는 방법이 있고, KMS의 말은 없습니다"
-
-#: docs/upgrading-to-1.6.0.md
-msgid "Read those in the log of the KMS"
-msgstr "KMS의 말은 KMS의 로그에서 읽으세요"
-
-#: docs/upgrading-to-1.6.0.md
 msgid "With `deletionPolicy: Destroy`, a resource stays while its object is in the KMS without its name: `Renamed`"
 msgstr "`deletionPolicy: Destroy`이면, 객체가 이름 없이 KMS에 있는 동안 리소스가 남습니다: `Renamed`"
 
@@ -20030,16 +20558,16 @@ msgid "Destroy the object, give it its name back, or set `Retain`"
 msgstr "객체를 파기하거나, 이름을 되돌려 주거나, `Retain`으로 지정하세요"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "Spring Boot and ASP.NET Core"
-msgstr "Spring Boot와 ASP.NET Core"
+msgid "Crypto-agility in every language, Terraform, Kubernetes, the PKCS#11 module, Spring Boot and ASP.NET Core"
+msgstr "모든 언어의 암호 민첩성, Terraform, Kubernetes, PKCS#11 모듈, Spring Boot, ASP.NET Core"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "The search of a secret by its name takes 120 seconds at most, and then it is as if the KMS did not answer"
-msgstr "이름으로 시크릿을 찾는 데 최대 120초가 걸리며, 그 뒤에는 KMS가 응답하지 않은 것과 같습니다"
+msgid "An object is not taken by its name (or its label) if the server may have others with it: it says that it has more than it gives, or gives the same ones again when it is asked for the next, and does not say how many there are. In Kubernetes the reason is `Incomplete`"
+msgstr "서버에 이름(또는 레이블)이 같은 다른 객체가 있을 수 있으면 객체를 그 이름으로 사용하지 않습니다. 서버가 주는 것보다 많이 가지고 있다고 말하거나, 다음 것을 요청했을 때 같은 것을 다시 주면서 몇 개인지 말하지 않는 경우입니다. Kubernetes에서는 사유가 `Incomplete`입니다"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "`kmipkit.exchange-timeout`, or `KmipKit:ExchangeTimeout`"
-msgstr "`kmipkit.exchange-timeout` 또는 `KmipKit:ExchangeTimeout`"
+msgid "Name the object by its identifier, or use a server that looks at *Offset Items* or gives *Located Items*"
+msgstr "객체를 식별자로 지정하거나, *Offset Items*를 보거나 *Located Items*를 주는 서버를 쓰세요"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A secret with `#{` in it is an error in an `@Value` and in `Environment.getProperty`"
@@ -20050,16 +20578,16 @@ msgid "Bind it with `@ConfigurationProperties` ([the starter](1))"
 msgstr "`@ConfigurationProperties`로 바인딩하세요([스타터](1))"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "A text of a request with a zero byte is refused, and nothing is sent, as in the other languages: an identifier, a link, a name, a credential, a correlation value. In C a text ends there, and would name another object"
-msgstr "요청에 0 바이트가 있는 텍스트가 있으면 다른 언어에서처럼 거부하고 아무것도 보내지 않습니다: 식별자, 링크, 이름, 자격 증명, 상관 값. C에서는 거기에서 텍스트가 끝나므로 다른 객체를 가리키게 되기 때문입니다"
+msgid "A text of a request with a zero byte is refused, and nothing is sent, as in the other languages: an identifier, a link, a name, a credential, a correlation value, the vendor of a *Message Extension*. A text of C ends there"
+msgstr "요청에 0 바이트가 있는 텍스트가 있으면 다른 언어에서처럼 거부하고 아무것도 보내지 않습니다: 식별자, 링크, 이름, 자격 증명, 상관 값, *Message Extension*의 벤더. C의 텍스트는 거기에서 끝납니다"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Use a text without it. To send one all the same, [make the item](1)"
 msgstr "0 바이트가 없는 텍스트를 쓰세요. 그래도 보내려면 [항목을 만드세요](1)"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "Bytes with a length and a null pointer are refused, as a list already was, and in crypto-agility a list too: before, a revocation list or a field given so was left out without a word"
-msgstr "길이가 있고 포인터가 널인 바이트는, 목록이 이미 그랬던 것처럼 거부합니다. 암호 민첩성에서는 목록도 거부합니다. 전에는 이렇게 준 폐기 목록이나 필드를 아무 말 없이 뺐습니다"
+msgid "Bytes with a length and a null pointer are refused, as a list already was, and in crypto-agility a list too: before, what was given so was left out without a word"
+msgstr "길이가 있고 포인터가 널인 바이트는, 목록이 이미 그랬던 것처럼 거부합니다. 암호 민첩성에서는 목록도 거부합니다. 전에는 이렇게 준 것을 아무 말 없이 뺐습니다"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Give 0 as the length of what is not given"
@@ -20094,8 +20622,100 @@ msgid "Send a number that fits"
 msgstr "들어가는 숫자를 보내세요"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "Changelogs: [Rust](1) and [its crypto-agility](2), [C](3) and [its](4), [Java](5) and [its](6), [C#](7) and [its](8), [C++](9) and [its](10), [Python](11) and [its](12), [Go](13) and [its](14), [Node.js](15) and [its](16), [Spring Boot](17), [the command line](18), [the PKCS#11 module](19), [Kubernetes](20)."
-msgstr "변경 이력: [Rust](1)와 [암호 민첩성](2), [C](3)와 [암호 민첩성](4), [Java](5)와 [암호 민첩성](6), [C#](7)과 [암호 민첩성](8), [C++](9)와 [암호 민첩성](10), [Python](11)과 [암호 민첩성](12), [Go](13)와 [암호 민첩성](14), [Node.js](15)와 [암호 민첩성](16), [Spring Boot](17), [명령줄](18), [PKCS#11 모듈](19), [Kubernetes](20)."
+msgid "Different, and nothing to change"
+msgstr "달라졌지만 바꿀 것이 없는 것"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "These are in the changelogs without the word *Breaking*: a limit far above what a program does, or a correction."
+msgstr "이것들은 변경 이력에 *Breaking*이라는 단어 없이 있습니다. 프로그램이 하는 것보다 훨씬 높은 한도이거나 수정입니다."
+
+#: docs/upgrading-to-1.6.0.md
+msgid "If it matters"
+msgstr "문제가 된다면"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "An error of the kind `Configuration` of a signing key, an envelope, a wrapping for a cloud or a transfer: a file that cannot be read, a hash that the key does not take, a name that cannot be used"
+msgstr "서명 키, 봉투, 클라우드용 래핑, 이전에서 나온 `Configuration` 종류의 오류: 읽을 수 없는 파일, 키가 받지 않는 해시, 사용할 수 없는 이름"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "`nothing_was_sent` is false, also when the call ended before it sent anything, since the error does not say when it came. It was true. The error is the same as before"
+msgstr "`nothing_was_sent`가 false입니다. 호출이 무언가를 보내기 전에 끝났을 때도 그렇습니다. 오류가 언제 나온 것인지 말하지 않기 때문입니다. 전에는 true였습니다. 오류는 전과 같습니다"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Nothing, unless the program made the call again for that answer: correct first what the message says"
+msgstr "할 일이 없습니다. 단, 프로그램이 그 답을 보고 호출을 다시 했다면, 먼저 메시지가 말하는 것을 바로잡으세요"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Crypto-agility: the file of serials of a store, and the journal of a central server"
+msgstr "암호 민첩성: 저장소의 일련번호 파일과, 중앙 서버의 저널"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "They have the highest serial of each key that signed, and only those of the keys trusted now count. What 1.5 wrote counts whatever the keys"
+msgstr "서명한 키마다 가장 높은 일련번호가 있으며, 지금 신뢰하는 키의 것만 셉니다. 1.5가 쓴 것은 키와 관계없이 셉니다"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "After a signing key was stolen, delete once the file of serials that 1.5 wrote ([signed policies](1)), or move the journal away once ([what the server keeps](2))"
+msgstr "서명 키를 도난당한 뒤라면 1.5가 쓴 일련번호 파일을 한 번 삭제하거나([서명된 정책](1)), 저널을 한 번 다른 곳으로 옮기세요([서버가 보관하는 것](2))"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Crypto-agility and the command line: an inventory, or the list of the certificates"
+msgstr "암호 민첩성과 명령줄: 인벤토리나 인증서 목록"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Takes an hour at most"
+msgstr "최대 한 시간 걸립니다"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Give it another `time_limit`, or `--time-limit`"
+msgstr "다른 `time_limit`이나 `--time-limit`을 지정하세요"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Spring Boot and ASP.NET Core: a secret looked for by its name"
+msgstr "Spring Boot와 ASP.NET Core: 이름으로 찾는 시크릿"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "The search takes 120 seconds at most, and then it is as if the KMS did not answer"
+msgstr "검색은 최대 120초가 걸리며, 그 뒤에는 KMS가 응답하지 않은 것과 같습니다"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "`kmipkit.exchange-timeout`, or `KmipKit:ExchangeTimeout`"
+msgstr "`kmipkit.exchange-timeout` 또는 `KmipKit:ExchangeTimeout`"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Kubernetes: a request that the KMS refused"
+msgstr "Kubernetes: KMS가 거부한 요청"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "The message has the operation, its *Result Reason* and what may fix it, and not the words of the KMS"
+msgstr "메시지에는 작업, *Result Reason*, 해결할 수 있는 방법이 있고, KMS의 말은 없습니다"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Read those in the log of the KMS"
+msgstr "KMS의 말은 KMS의 로그에서 읽으세요"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "`kmipkit`: a text of the server or of a file, in what a command writes for people"
+msgstr "`kmipkit`: 명령이 사람을 위해 쓰는 출력에 있는, 서버나 파일의 텍스트"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Is on one line: a line break is `\\n`, and a tab is escaped too"
+msgstr "한 줄로 나옵니다. 줄 바꿈은 `\\n`이고 탭도 이스케이프합니다"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Read `--json` in a script"
+msgstr "스크립트에서는 `--json`을 읽으세요"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "`kmipkit`: an output that cannot be written (a full disk)"
+msgstr "`kmipkit`: 쓸 수 없는 출력(가득 찬 디스크)"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "The exit status is 1. A reader that went away, as `head`, is still 0"
+msgstr "종료 코드는 1입니다. `head`처럼 읽는 쪽이 먼저 끝난 경우는 여전히 0입니다"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Changelogs: [Rust](1) and [its crypto-agility](2), [C](3) and [its](4), [Java](5) and [its](6), [C#](7) and [its](8), [C++](9) and [its](10), [Python](11) and [its](12), [Go](13) and [its](14), [Node.js](15) and [its](16), [Spring Boot](17), [the command line](18), [ASP.NET Core](19), [the PKCS#11 module](20), [Terraform](21), [Kubernetes](22)."
+msgstr "변경 이력: [Rust](1)와 [암호 민첩성](2), [C](3)와 [암호 민첩성](4), [Java](5)와 [암호 민첩성](6), [C#](7)과 [암호 민첩성](8), [C++](9)와 [암호 민첩성](10), [Python](11)과 [암호 민첩성](12), [Go](13)와 [암호 민첩성](14), [Node.js](15)와 [암호 민첩성](16), [Spring Boot](17), [명령줄](18), [ASP.NET Core](19), [PKCS#11 모듈](20), [Terraform](21), [Kubernetes](22)."
 
 #: bindings/README.md
 msgid "Language bindings"
@@ -20194,40 +20814,40 @@ msgid "**One ABI, checked when the library is loaded.** Each binding is generate
 msgstr "**ABI는 하나이며, 라이브러리를 불러올 때 확인합니다.** 바인딩은 `kmipkit_c`의 바이너리 인터페이스 하나(`KMIP_ABI_VERSION`)에 맞춰 생성되며, 다른 인터페이스의 라이브러리는 파일과 두 숫자를 알려 주면서 거부합니다. 바인딩은 생성할 때 기준으로 삼은 릴리스의 라이브러리나, ABI가 같은 더 새로운 라이브러리와 동작합니다([릴리스](1))."
 
 #: bindings/README.md
-msgid "Each has its own version, changelog and tag (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), released by CI. The latest release of each is 1.5.1 ([registries](1)):"
-msgstr "각각 자체 버전, 변경 이력, 태그(`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`)가 있으며 CI가 릴리스합니다. 각각의 최신 릴리스는 1.5.1입니다([레지스트리](1)):"
+msgid "Each has its own version, changelog and tag (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), released by CI. The latest release of each is 1.6.0 ([registries](1)):"
+msgstr "각각 자체 버전, 변경 이력, 태그(`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`)가 있으며 CI가 릴리스합니다. 각각의 최신 릴리스는 1.6.0입니다([레지스트리](1)):"
 
 #: bindings/README.md
 msgid "Published as"
 msgstr "게시 형태"
 
 #: bindings/README.md
-msgid "`io.github.kmipkit:kmipkit:1.5.1` on Maven Central"
-msgstr "Maven Central의 `io.github.kmipkit:kmipkit:1.5.1`"
+msgid "`io.github.kmipkit:kmipkit:1.6.0` on Maven Central"
+msgstr "Maven Central의 `io.github.kmipkit:kmipkit:1.6.0`"
 
 #: bindings/README.md
-msgid "Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
-msgstr "jar 안에 있으며, Python의 휠과 같은 다섯 플랫폼용입니다. 다른 곳에서는 C 릴리스 [`v1.5.1`](1)의 아카이브이거나 소스에서 빌드한 것입니다"
+msgid "Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`v1.6.0`](1), or built from source"
+msgstr "jar 안에 있으며, Python의 휠과 같은 다섯 플랫폼용입니다. 다른 곳에서는 C 릴리스 [`v1.6.0`](1)의 아카이브이거나 소스에서 빌드한 것입니다"
 
 #: bindings/README.md
-msgid "`KmipKit` 1.5.1 on NuGet"
-msgstr "NuGet의 `KmipKit` 1.5.1"
+msgid "`KmipKit` 1.6.0 on NuGet"
+msgstr "NuGet의 `KmipKit` 1.6.0"
 
 #: bindings/README.md
-msgid "Inside the package, for the same five platforms; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
-msgstr "패키지 안에 있으며, 같은 다섯 플랫폼용입니다. 다른 곳에서는 C 릴리스 [`v1.5.1`](1)의 아카이브이거나 소스에서 빌드한 것입니다"
+msgid "Inside the package, for the same five platforms; elsewhere, an archive of the C release [`v1.6.0`](1), or built from source"
+msgstr "패키지 안에 있으며, 같은 다섯 플랫폼용입니다. 다른 곳에서는 C 릴리스 [`v1.6.0`](1)의 아카이브이거나 소스에서 빌드한 것입니다"
 
 #: bindings/README.md
-msgid "`kmipkit-cpp-1.5.1.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`v1.5.1`](1)"
-msgstr "GitHub 릴리스 [`v1.5.1`](1)에 있는, CMake와 `pkg-config`용 소스 `kmipkit-cpp-1.5.1.tar.gz`"
+msgid "`kmipkit-cpp-1.6.0.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`v1.6.0`](1)"
+msgstr "GitHub 릴리스 [`v1.6.0`](1)에 있는, CMake와 `pkg-config`용 소스 `kmipkit-cpp-1.6.0.tar.gz`"
 
 #: bindings/README.md
-msgid "An archive of the C release [`v1.5.1`](1), or built from source"
-msgstr "C 릴리스 [`v1.5.1`](1)의 아카이브이거나 소스에서 빌드한 것"
+msgid "An archive of the C release [`v1.6.0`](1), or built from source"
+msgstr "C 릴리스 [`v1.6.0`](1)의 아카이브이거나 소스에서 빌드한 것"
 
 #: bindings/README.md
-msgid "`kmipkit` 1.5.1 on PyPI"
-msgstr "PyPI의 `kmipkit` 1.5.1"
+msgid "`kmipkit` 1.6.0 on PyPI"
+msgstr "PyPI의 `kmipkit` 1.6.0"
 
 #: bindings/README.md
 msgid "Inside the wheel on Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); elsewhere pip takes the sdist, and the library is built from source"
@@ -20238,8 +20858,8 @@ msgid "An archive of the C release, or built from source, found with pkg-config"
 msgstr "C 릴리스의 아카이브이거나 소스에서 빌드한 것. pkg-config로 찾습니다"
 
 #: bindings/README.md
-msgid "[`kmipkit`](1) on npm, from 1.3.0 on ([install](2)); the same file, `kmipkit-1.5.1.tgz`, is on the GitHub release [`v1.5.1`](3)"
-msgstr "npm의 [`kmipkit`](1), 1.3.0부터([설치](2)). 같은 파일인 `kmipkit-1.5.1.tgz`가 GitHub 릴리스 [`v1.5.1`](3)에 있습니다"
+msgid "[`kmipkit`](1) on npm, from 1.3.0 on ([install](2)); the same file, `kmipkit-1.6.0.tgz`, is on the GitHub release [`v1.6.0`](3)"
+msgstr "npm의 [`kmipkit`](1), 1.3.0부터([설치](2)). 같은 파일인 `kmipkit-1.6.0.tgz`가 GitHub 릴리스 [`v1.6.0`](3)에 있습니다"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, built from source, with the addon"

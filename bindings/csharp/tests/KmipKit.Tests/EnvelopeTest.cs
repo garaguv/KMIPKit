@@ -53,6 +53,7 @@ public sealed class EnvelopeTest
         Assert.Equal(
             @"SealedInfo { Key = k\nkey: \u{2028}x, SegmentSize = 1, HeaderSize = 2, SealedSize = 3, PlaintextSize = 4 }",
             new SealedInfo("k\nkey: \u2028x", 1, 2, 3, 4).ToString());
+        Assert.StartsWith("SealedInfo { Key = , ", new SealedInfo(null!, 1, 2, 3, 4).ToString(), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -11,6 +11,7 @@ import atexit
 import contextlib
 import logging
 import threading
+from collections.abc import Callable
 from ctypes import c_void_p
 from typing import Any
 
@@ -108,6 +109,21 @@ def _in_python(level: int, line: str) -> str:
 _FUNCTION = _ffi.kmip_log_function(_line)
 _NO_FUNCTION = _ffi.kmip_log_function(0)
 
+#: What the program said last, for a library that is loaded later; None if
+#: nothing, and then it is the environment that says.
+_said: tuple[LogLevel, Any] | None = None
+#: The `kmip_log_set` of the other libraries of KMIPKit in the program.
+_others: list[Callable[[int, Any], object]] = []
+
+
+def also(log_set: Callable[[int, Any], object]) -> None:
+    """The logs of another library of KMIPKit, `kmipkit_agility_c`, go where
+    these do, from now on: `log_set` is given the level and the function."""
+    with _setting():
+        _others.append(log_set)
+        if _said is not None:
+            log_set(int(_said[0]), _said[1])
+
 
 def _number(level: int | str) -> LogLevel:
     if isinstance(level, bool) or not isinstance(level, (int, str)):
@@ -128,7 +144,8 @@ def enable_logging(level: int | str = logging.DEBUG) -> None:
     """Turns the library's logs on: each line, from `level` up, goes to the
     logger of its part of the library (`kmipkit.client`,
     `kmipkit.transport`, `kmipkit.pool`, `kmipkit.profiles`,
-    `kmipkit.listener`, `kmipkit.ffi`), all under `kmipkit`.
+    `kmipkit.listener`, `kmipkit.ffi`, and `kmipkit.agility` for those of
+    `kmipkit-agility`, from 1.6.0 on), all under `kmipkit`.
 
         logging.basicConfig()                 # where the program's logs go
         kmipkit.enable_logging(logging.DEBUG)
@@ -203,7 +220,11 @@ def _setting() -> contextlib.AbstractContextManager[Any]:
 
 
 def _set(level: LogLevel, function: Any) -> None:
+    global _said  # noqa: PLW0603 - the logs of the process
     check(_library.lib().kmip_log_set(int(level), function, None), c_void_p())
+    _said = (level, function)
+    for log_set in _others:
+        log_set(int(level), function)
 
 
 def _quiet() -> None:
@@ -214,3 +235,5 @@ def _quiet() -> None:
     if library is not None:
         with _lock:
             library.kmip_log_set(int(LogLevel.OFF), _NO_FUNCTION, None)
+            for log_set in _others:
+                log_set(int(LogLevel.OFF), _NO_FUNCTION)

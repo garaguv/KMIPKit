@@ -29,7 +29,7 @@ type Connection struct {
 	// Version is the KMIP version; 0: the library's default.
 	Version kmipkit.Version
 	// ProfileProduct and ProfileVersion name the server profile
-	// (docs/profiles.md), built in or loaded with LoadProfileFile; "":
+	// (docs/profiles.md), built in or loaded with kmipkit.LoadProfileFile; "":
 	// none.
 	ProfileProduct string
 	ProfileVersion string
@@ -37,11 +37,33 @@ type Connection struct {
 	Timeout time.Duration
 	// Options are the whole options of a client of the core, in place of
 	// every other field: HTTPS, JSON, XML, a certificate from memory or in
-	// PKCS #12, a user name and a password, and the rest. They have neither a
-	// Trace nor a RequestHook, which are of a client. Their Profile is one
-	// built in, or loaded with LoadProfileFile.
+	// PKCS #12, a user name and a password, and the rest. They may have a Trace
+	// and a RequestHook, from 1.6.0 on: a client is made of them for each
+	// connection. Their Profile and their Vendors are those built in, or loaded
+	// with LoadProfileFile and LoadVendor of the core.
 	Options *kmipkit.Options
+	// Client is a client of the core, connected already, in place of every other
+	// field, for the function that gives each connection (SourceKMIPFunc,
+	// SourceCentralFunc, CheckWithFunc): any, also one over a transport of the
+	// program (kmipkit.ClientOver), with its trace, its request hook and its
+	// credentials. The client is the store's, which closes it: it has to be a new
+	// one each time, and to the program it is closed from then on. For a central
+	// server it is one that Client.Serve would take: not over HTTPS, nor with a
+	// connection for each request. From 1.6.0 on.
+	Client *kmipkit.Client
 }
+
+const (
+	// ShortestInterval is the shortest interval of a store or a central server:
+	// one above zero and under it is it.
+	ShortestInterval = 10 * time.Millisecond
+	// DefaultReconnectShortest is StoreOptions.ReconnectShortest, unless told
+	// otherwise.
+	DefaultReconnectShortest = time.Second
+	// DefaultReconnectLongest is StoreOptions.ReconnectLongest, unless told
+	// otherwise.
+	DefaultReconnectLongest = 5 * time.Minute
+)
 
 // Format writes the connection for every verb of fmt: its Options, if it has
 // them, with their secrets as <redacted>.
@@ -54,9 +76,40 @@ func (c Connection) Format(f fmt.State, verb rune) {
 	_, _ = fmt.Fprintf(f, fmt.FormatString(f, verb), fields(c))
 }
 
+// needsAClient is whether only a client of the core can do what the options say: it
+// calls a trace or a request hook.
+func (c *Connection) needsAClient() bool {
+	return c.Options != nil && (c.Options.Trace != nil || c.Options.RequestHook != nil)
+}
+
+// itself is the function that gives c each time.
+func (c Connection) itself() (Connection, error) { return c, nil }
+
+// ofAClient is the client a store uses, a new one if it is made of the options; nil
+// if the library opens the connection itself.
+func (c *Connection) ofAClient() (*kmipkit.Client, error) {
+	if c.Client != nil {
+		if *c != (Connection{Client: c.Client}) {
+			return nil, argument("a Connection with a Client takes everything from it")
+		}
+		return c.Client, nil
+	}
+	if !c.needsAClient() {
+		return nil, nil
+	}
+	if *c != (Connection{Options: c.Options}) {
+		return nil, argument("a Connection with Options takes everything from them")
+	}
+	return kmipkit.Connect(c.Options)
+}
+
 // withC calls use with c as the library takes it, which lives until use
 // returns.
 func (c *Connection) withC(texts *cstrings, use func(*C.kmip_agility_connection) error) error {
+	if c.Client != nil {
+		return argument("a Client is for one connection, and a store opens several: " +
+			"give a function that makes one each time")
+	}
 	if c.Options == nil {
 		connection, err := c.toC(texts)
 		if err != nil {
@@ -108,9 +161,8 @@ func (c *Connection) toC(texts *cstrings) (C.kmip_agility_connection, error) {
 
 // LoadProfileFile loads the server profile in the file at path
 // (docs/profiles/format.md) into the agility library, so that a Connection
-// may name it, as the core's kmipkit.LoadProfileFile loads it into the
-// core's: each library has its own profiles, and a program that needs one
-// in both loads it in both. An *Error of StatusInvalidArgument says why
+// may name it. From 1.6.0 on one loaded with the core's kmipkit.LoadProfileFile
+// is here too, and needs no call of this. An *Error of StatusInvalidArgument says why
 // it is refused.
 func LoadProfileFile(path string) error {
 	var texts cstrings
@@ -178,6 +230,9 @@ func SourceFolder(path string) (*Source, error) {
 
 // SourceKMIP is the policies names, kept as Opaque Objects of that name in a KMS.
 func SourceKMIP(connection Connection, names []string) (*Source, error) {
+	if connection.needsAClient() {
+		return SourceKMIPFunc(connection.itself, names)
+	}
 	var texts cstrings
 	defer texts.free()
 	var out *C.kmip_agility_source
@@ -246,6 +301,9 @@ func sourceKMIP(c *C.kmip_agility_connection, names []string) (*C.kmip_agility_s
 // SourceCentral is the policies a central server gives this program's
 // certificate, pushed to it as they change (docs/agility/central-server.md).
 func SourceCentral(connection Connection) (*Source, error) {
+	if connection.needsAClient() {
+		return SourceCentralFunc(connection.itself)
+	}
 	var texts cstrings
 	defer texts.free()
 	var out *C.kmip_agility_source

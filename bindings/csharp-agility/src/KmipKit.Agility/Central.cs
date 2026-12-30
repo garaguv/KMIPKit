@@ -10,11 +10,45 @@ namespace KmipKit.Agility;
 /// <summary>
 /// How a <see cref="CentralServer"/> starts. It needs a certificate, given in one of three ways (<see cref="CertificateFile"/>
 /// and <see cref="KeyFile"/>, <see cref="CertificatePem"/> and <see cref="KeyPem"/>, or <see cref="Pkcs12"/>), and the
-/// authorities of the clients (<see cref="CaFile"/>, <see cref="CaPem"/> or both). Every other setting has a default.
+/// authorities of the clients (<see cref="CaFile"/>, <see cref="CaFiles"/>, <see cref="CaPem"/> or several). Every other setting has a
+/// default.
 /// </summary>
 /// <param name="folder">The folder of the policies.</param>
 public sealed class CentralOptions(string folder)
 {
+    /// <summary><see cref="Every"/>, unless told otherwise.</summary>
+    public static readonly TimeSpan DefaultEvery = TimeSpan.FromSeconds(1);
+
+    /// <summary><see cref="PingEvery"/>, unless told otherwise.</summary>
+    public static readonly TimeSpan DefaultPing = TimeSpan.FromSeconds(10);
+
+    /// <summary><see cref="HandshakeTimeout"/>, unless told otherwise.</summary>
+    public static readonly TimeSpan DefaultHandshakeTimeout = TimeSpan.FromSeconds(5);
+
+    /// <summary><see cref="Handshakes"/>, unless told otherwise.</summary>
+    public const int DefaultHandshakes = 64;
+
+    /// <summary><see cref="HandshakesPerAddress"/>, unless told otherwise.</summary>
+    public const int DefaultHandshakesPerAddress = 8;
+
+    /// <summary><see cref="MaxConnections"/>, unless told otherwise.</summary>
+    public const int DefaultMaxConnections = 2048;
+
+    /// <summary><see cref="MaxConnectionsPerClient"/>, unless told otherwise.</summary>
+    public const int DefaultMaxConnectionsPerClient = 256;
+
+    /// <summary><see cref="MaxMessageSize"/>, unless told otherwise.</summary>
+    public const int DefaultMaxMessageSize = 2 * 1024 * 1024;
+
+    /// <summary>The file of <see cref="Clients"/> in the folder of the policies, unless told otherwise.</summary>
+    public const string ClientsFile = "clients.yaml";
+
+    /// <summary>The folder of <see cref="State"/> in the folder of the policies, unless told otherwise.</summary>
+    public const string StateFolder = ".state";
+
+    /// <summary>The file of the status, in the state folder.</summary>
+    public const string StatusFile = "status.json";
+
     /// <summary>With the certificate, its key and the authorities in PEM files.</summary>
     /// <param name="folder">The folder of the policies.</param>
     /// <param name="certificateFile">The server's certificate, PEM.</param>
@@ -66,6 +100,9 @@ public sealed class CentralOptions(string folder)
 
     /// <summary>The authorities of the clients' certificates, a PEM file: every client shows a certificate.</summary>
     public string? CaFile { get; init; }
+
+    /// <summary>More files like <see cref="CaFile"/>: the authorities of all of them count. From 1.6.0 on.</summary>
+    public IReadOnlyList<string>? CaFiles { get; init; }
 
     /// <summary>Where it listens; <c>0.0.0.0:5696</c> by default. Port 0 is any free port.</summary>
     public string? Address { get; init; }
@@ -133,6 +170,31 @@ public sealed class CentralOptions(string folder)
     /// program that share a certificate are one client. From 1.6.0 on.
     /// </summary>
     public int MaxConnectionsPerClient { get; init; }
+
+    /// <summary>
+    /// The certificate revocation lists (CRL), a PEM file, in which the certificate of each client, and those of its chain,
+    /// are looked for: a revoked one is not let in. The file is read again for each connection, and while it cannot be used,
+    /// or its <em>Next Update</em> has passed, nobody is let in. Null, the default: nothing is looked for. From 1.6.0 on, as
+    /// the three settings after it; as those of <see cref="ListenerOptions"/>.
+    /// </summary>
+    public string? CrlFile { get; init; }
+
+    /// <summary>
+    /// More files like <see cref="CrlFile"/>, each read again as it is: the lists of all of them count. From 1.6.0 on.
+    /// </summary>
+    public IReadOnlyList<string>? CrlFiles { get; init; }
+
+    /// <summary>The lists in memory (PEM), those of the server while it runs; with <see cref="CrlFile"/>, all count.</summary>
+    public byte[]? CrlPem { get; init; }
+
+    /// <summary>
+    /// Lets in only the clients whose certificate is for one of these names, a host name or an IP address; null or empty, the
+    /// default: any that the authorities signed.
+    /// </summary>
+    public IReadOnlyList<string>? ServerNames { get; init; }
+
+    /// <summary>The most items of a message of a client, counting each structure and field; 16,384 by default (or 0).</summary>
+    public int MaxMessageItems { get; init; }
 
     /// <summary>
     /// The oldest TLS accepted from whoever connects: one that offers only older versions fails the handshake.
@@ -222,9 +284,26 @@ public sealed unsafe class CentralServer : NativeObject
         made.MaxMessageSize = size;
         made.MaxDepth = depth;
         made.MaxConnectionsPerClient = Count(options.MaxConnectionsPerClient);
+        made.CrlFile = arena.WriteText(options.CrlFile, nameof(options.CrlFile));
+        made.CrlPem = arena.WriteBytes(options.CrlPem);
+        made.MaxMessageItems = Count(options.MaxMessageItems);
+        (made.ServerNames, made.ServerNamesCount) = Texts(arena, options.ServerNames);
+        (made.CaFiles, made.CaFilesCount) = Texts(arena, options.CaFiles);
+        (made.CrlFiles, made.CrlFilesCount) = Texts(arena, options.CrlFiles);
         AgilityException.Check(
             AgilityNative.kmip_agility_central_start((nint)(&made), out nint server, out nint error), error);
         return new CentralServer(server);
+    }
+
+    private static unsafe (nint, nuint) Texts(MarshalArena arena, IReadOnlyList<string>? texts)
+    {
+        int count = texts?.Count ?? 0;
+        nint* array = arena.AllocArray<nint>(count);
+        for (int index = 0; index < count; index++)
+        {
+            array[index] = arena.Required(texts![index]);
+        }
+        return (count == 0 ? 0 : (nint)array, (nuint)count);
     }
 
     private static nuint Count(int count, [CallerArgumentExpression(nameof(count))] string name = "")

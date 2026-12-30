@@ -152,6 +152,27 @@ fn what_cannot_be_sent_is_an_error_before_anything_travels() {
     assert!(matches!(results.get(&kept), Err(Error::Server { .. })));
 }
 
+/// The transport of a program may not find the answer to what it sent.
+#[test]
+fn a_batch_whose_answer_is_not_found_was_sent() {
+    struct LosesTheAnswer(Shared);
+    impl Transport for LosesTheAnswer {
+        fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, transport::Error> {
+            self.0.exchange(request)?;
+            Err(std::io::Error::from(std::io::ErrorKind::NotFound).into())
+        }
+    }
+    let shared = Shared::new(&[Version::V2_1]);
+    let mut client = Client::over(LosesTheAnswer(shared.clone()), Version::V2_1);
+    let create = client.create_aes_key(128).into_request();
+    let mut batch = client.batch();
+    batch.add(&create).unwrap();
+    assert!(!batch.send().unwrap_err().nothing_was_sent());
+    let again = batch.send().unwrap_err().to_string();
+    assert!(again.contains("was sent already"), "{again}");
+    assert_eq!(shared.0.lock().unwrap().stored(), 1);
+}
+
 #[test]
 fn a_batch_is_sent_once_and_stays_as_it_was_if_nothing_was_sent() {
     let shared = Shared::new(&[Version::V2_1]);

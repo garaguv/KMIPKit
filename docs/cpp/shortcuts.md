@@ -90,8 +90,67 @@ The six cryptographic ones work in parts too: `first_part()` on the first
 request (*Init Indicator*), `correlation_value(bytes)` with the value the
 answer before gave, and `last_part()` on the last (*Final Indicator*).
 
-For any other field, take the request with `.into_request()`, change it and
-send it with `client.send(req)`.
+For any other field, `.with([](auto& request) { ... })` changes the request, from
+1.6.0 on; or take it with `.into_request()`, change it and send it with
+`client.send(req)`.
+
+## The other operations
+
+From 1.6.0 on there is one for each other operation too, which takes what Rust's
+takes. It gives an `OperationCall`: any other field is set with
+`.with([](auto& request) { ... })`.
+
+| Rust | C++ |
+|---|---|
+| `derive_key(object_type, id, derivation_method, derivation_parameters)` | `derive_key(object_type, id, derivation_method, derivation_parameters)` |
+| `re_certify(id)` | `re_certify(id)` |
+| `check(id)` | `check(id)` |
+| `get_attribute_list(id)` | `get_attribute_list(id)` |
+| `obtain_lease(id)` | `obtain_lease(id)` |
+| `get_usage_allocation(id, usage_limits_count)` | `get_usage_allocation(id, usage_limits_count)` |
+| `archive(id)` | `archive(id)` |
+| `recover(id)` | `recover(id)` |
+| `validate()` | `validate()` |
+| `query(query_functions)` | `query(query_functions)` |
+| `cancel(correlation_value)` | `cancel(correlation_value)` |
+| `poll(correlation_value)` | `poll(correlation_value)` |
+| `put(id, object)` | `put(id, object)` |
+| `notify(id, attributes)` | `notify(id, attributes)` |
+| `discover_versions()` | `discover_versions()` |
+| `rng_retrieve(data_length)` | `rng_retrieve(data_length)` |
+| `rng_seed(data)` | `rng_seed(data)` |
+| `hash(cryptographic_parameters, data)` | `hash(cryptographic_parameters, data)` |
+| `create_split_key(split_key_parts, split_key_threshold, split_key_method)` | `create_split_key(split_key_parts, split_key_threshold, split_key_method)` |
+| `join_split_key(object_type, unique_identifiers)` | `join_split_key(object_type, unique_identifiers)` |
+| `import(id, object)` | `import_object(id, object)` |
+| `export(id)` | `export_object(id)` |
+| `log(log_message)` | `log(log_message)` |
+| `login()` | `login()` |
+| `logout(ticket)` | `logout(ticket)` |
+| `delegated_login(rights)` | `delegated_login(rights)` |
+| `adjust_attribute(id, attribute_reference, adjustment_type)` | `adjust_attribute(id, attribute_reference, adjustment_type)` |
+| `set_endpoint_role(endpoint_role)` | `set_endpoint_role(endpoint_role)` |
+| `pkcs11(function)` | `pkcs11(number)` |
+| `interop(interop_function, interop_identifier)` | `interop(interop_function, interop_identifier)` |
+| `re_provision()` | `re_provision()` |
+| `set_defaults(defaults_information)` | `set_defaults(defaults_information)` |
+| `set_constraints(constraints)` | `set_constraints(constraints)` |
+| `get_constraints()` | `get_constraints()` |
+| `query_asynchronous_requests()` | `query_asynchronous_requests()` |
+| `process(correlation_value)` | `process(correlation_value)` |
+| `ping()` | `ping()` |
+| `obliterate(id)` | `obliterate(id)` |
+| `create_user()` | `create_user()` |
+| `create_group()` | `create_group()` |
+| `create_credential(credential_type, credential)` | `create_credential(credential_type, credential)` |
+| `deactivate(id)` | `deactivate(id)` |
+| `encapsulate(id)` | `encapsulate(id)` |
+| `decapsulate(id, data)` | `decapsulate(id, data)` |
+
+The *Object Type* of `import_object` is read from the object, that of
+`create_split_key` is *Split Key*, and the *Put Function* of `put` is *New*. The
+first argument has its type written: what is only between braces,
+`client.check({...})`, is the request.
 
 ## Retiring an object
 

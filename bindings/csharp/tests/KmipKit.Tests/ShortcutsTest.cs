@@ -1,7 +1,12 @@
 #nullable enable
 
 using System;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Reflection;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using KmipKit.Spec;
 using Xunit;
 
@@ -130,5 +135,101 @@ public sealed class ShortcutsTest
 
         Assert.Throws<ArgumentNullException>(() => client.Encrypt("k", null!));
         Assert.Throws<ArgumentNullException>(() => client.Encrypt("k", (OperationData)null!));
+    }
+
+    /// <summary>A client of the program that writes only how a request is sent has a method for each operation.</summary>
+    [Fact]
+    public void AClientOfTheProgramHasAMethodForEachOperation()
+    {
+        var one = new Sends();
+        using var cancel = new CancellationTokenSource();
+        foreach (Type of in new[] { typeof(IOperations), typeof(IAsyncOperations) })
+        {
+            MethodInfo[] methods = of.GetMethods().Where(each => !each.IsAbstract).ToArray();
+            Assert.Equal(66, methods.Length);
+            foreach (MethodInfo method in methods)
+            {
+                object request = Activator.CreateInstance(method.GetParameters()[0].ParameterType)!;
+                bool waits = of == typeof(IOperations);
+                method.Invoke(one, waits ? [request] : [request, cancel.Token]);
+                Assert.Same(request, one.Last);
+                Assert.Equal(waits ? default : cancel.Token, one.Token);
+            }
+        }
+    }
+
+    private sealed class Sends : IOperations, IAsyncOperations
+    {
+        internal object? Last { get; private set; }
+        internal CancellationToken Token { get; private set; }
+
+        public TResponse Send<TResponse>(Request<TResponse> request)
+            where TResponse : Response
+        {
+            (Last, Token) = (request, default);
+            return null!;
+        }
+
+        public Task<TResponse> SendAsync<TResponse>(Request<TResponse> request, CancellationToken cancellationToken = default)
+            where TResponse : Response
+        {
+            (Last, Token) = (request, cancellationToken);
+            return Task.FromResult<TResponse>(null!);
+        }
+    }
+
+    /// <summary>
+    /// What a client of the program has of the shortcuts whose data is an OperationData, if it writes only the others.
+    /// </summary>
+    [Fact]
+    public void AClientOfTheProgramHasTheShortcutsOfAnOperationData()
+    {
+        var server = TestServer.Get();
+        using var client = Client.Connect(server.Options());
+        using var pool = AsyncPool.Open(server.Options(), 1);
+        Assert.Equal(12, HasItsOwn<IShortcuts>(client));
+        Assert.Equal(12, HasItsOwn<IAsyncShortcuts>(pool));
+    }
+
+    private static int HasItsOwn<T>(T real) where T : class
+    {
+        T other = DispatchProxy.Create<T, Forwards>();
+        ((Forwards)(object)other).To = real;
+        int seen = 0;
+        foreach (MethodInfo method in typeof(T).GetMethods().Where(each => !each.IsAbstract))
+        {
+            object?[] arguments = method.GetParameters().Select(each => (object?)(each.ParameterType.Name switch
+            {
+                "String" => "a-key",
+                "Id" => Id.Of("a-key"),
+                "OperationData" => OperationData.Of([1, 2, 3]),
+                _ => new byte[] { 4, 5 },
+            })).ToArray();
+            Assert.Equal(Request(method.Invoke(real, arguments)!), Request(ItsOwn(method, other, arguments)));
+            arguments[1] = null;
+            Assert.IsType<ArgumentNullException>(
+                Assert.Throws<TargetInvocationException>(() => ItsOwn(method, other, arguments)).InnerException);
+            seen++;
+        }
+        return seen;
+
+        static string Request(object call) => call.GetType().GetProperty("Request")!.GetValue(call)!.ToString()!;
+    }
+
+    /// <summary>Calls the method that the interface writes, and not that of the class of <paramref name="on"/>.</summary>
+    private static object ItsOwn(MethodInfo method, object on, object?[] arguments)
+    {
+        Type type = Expression.GetDelegateType([.. method.GetParameters().Select(each => each.ParameterType), method.ReturnType]);
+        var body = (Delegate)Activator.CreateInstance(type, on, method.MethodHandle.GetFunctionPointer())!;
+        return body.DynamicInvoke(arguments)!;
+    }
+
+    /// <summary>Gives each call to another.</summary>
+    public class Forwards : DispatchProxy
+    {
+        internal object To { get; set; } = null!;
+
+        protected override object? Invoke(MethodInfo? method, object?[]? arguments) =>
+            method!.Invoke(To, BindingFlags.DoNotWrapExceptions, null, arguments, null);
     }
 }

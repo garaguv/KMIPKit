@@ -92,6 +92,12 @@ internal static unsafe partial class Native
     internal static partial nint kmip_error_get_values(nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_error_problem_count(nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_error_problem_at(nint error, nuint index);
+
+    [LibraryImport(LibraryName)]
     internal static partial nint kmip_error_clone(nint error);
 
     [LibraryImport(LibraryName)]
@@ -265,8 +271,38 @@ internal static unsafe partial class Native
     internal static partial nint kmip_tag_name(uint tag);
 
     [LibraryImport(LibraryName)]
+    internal static partial nint kmip_tag_wire_name(uint tag);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_tag_count();
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_tag_at(nuint index);
+
+    [LibraryImport(LibraryName)]
     [return: MarshalAs(UnmanagedType.U1)]
     internal static partial bool kmip_tag_in_version(uint tag, uint version);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_tag_from_name(nint name);
+
+    [LibraryImport(LibraryName)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_value_from_name(uint tag, nint name, nint value);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_value_wire_name(uint tag, uint value);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_value_count(uint tag);
+
+    [LibraryImport(LibraryName)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_value_at(uint tag, nuint index, nint value);
+
+    [LibraryImport(LibraryName)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_value_in_version(uint tag, uint value, uint version);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_abi_version();
@@ -303,10 +339,17 @@ internal static unsafe partial class Native
     internal static partial nint kmip_item_link(uint linkType, nint linkedObject, uint version);
 
     [LibraryImport(LibraryName)]
+    internal static partial nint kmip_item_link_to(uint linkType, nint linkedObject, uint version);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_item_link_type(nint attribute);
 
     [LibraryImport(LibraryName)]
     internal static partial nint kmip_item_copy_linked_object(nint attribute);
+
+    [LibraryImport(LibraryName)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_item_copy_linked_id(nint attribute, nint id);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_item_object_type(nint @object);
@@ -440,6 +483,9 @@ internal static unsafe partial class Native
     internal static partial uint kmip_profile_check(nint product, nint version, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial nint kmip_error_sent(nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial nuint kmip_profile_count();
 
     [LibraryImport(LibraryName)]
@@ -488,6 +534,9 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_profile_settings(nint profile, nint settings, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_settings_naming(nint settings, nint naming, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_profile_negotiation(nint profile);
@@ -557,6 +606,13 @@ internal static unsafe partial class Native
     internal static partial void kmip_pool_close(nint poolPointer);
 
     [LibraryImport(LibraryName)]
+    internal static partial void kmip_pool_close_and_wait(nint poolPointer);
+
+    [LibraryImport(LibraryName)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_pool_is_closed(nint poolPointer);
+
+    [LibraryImport(LibraryName)]
     internal static partial void kmip_pool_free(nint pool);
 
     [LibraryImport(LibraryName)]
@@ -564,6 +620,9 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial void kmip_reply_fail(nint reply, nint message);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_reply_fail_with(nint reply, uint status, nint message);
 
     [LibraryImport(LibraryName)]
     internal static partial void kmip_reply_fail_unsent(nint reply, nint message);
@@ -582,6 +641,9 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_vendor_load_text(nint text, nint product, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_vendor_validate(nint text, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial nuint kmip_vendor_product_count();
@@ -621,6 +683,21 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_from_poll(nint polled, uint operation, uint version, nint response, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_request_to_item(uint operation, nint request, uint version, nint payload, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_request_from_item(uint operation, nint payload, uint version, nint request, nint owner, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_owner_free(nint owner);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_response_to_item(uint operation, nint response, uint version, nint payload, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_response_from_item(uint operation, nint payload, uint version, nint response, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_send_operation(nint client, uint operation, nint payload, nint call, nint responsePayload, nint error);
@@ -701,6 +778,18 @@ internal static unsafe partial class Native
     internal static partial uint kmip_async_pool_new(nint options, nuint size, nint poolOut, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial nint kmip_async_opening_new();
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_async_opening_cancel(nint opening);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_async_opening_free(nint opening);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_async_pool_open(nint options, nuint size, nint opening, nint poolOut, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_async_pool_version(nint poolPointer);
 
     [LibraryImport(LibraryName)]
@@ -708,6 +797,13 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial nuint kmip_async_pool_cancel(nint poolPointer, nint user);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_async_pool_close(nint poolPointer);
+
+    [LibraryImport(LibraryName)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_async_pool_is_closed(nint poolPointer);
 
     [LibraryImport(LibraryName)]
     internal static partial nuint kmip_async_pool_size(nint poolPointer);
@@ -765,6 +861,9 @@ internal static unsafe partial class Native
     internal static partial void kmip_async_reply_fail(nint reply, nint message);
 
     [LibraryImport(LibraryName)]
+    internal static partial void kmip_async_reply_fail_with(nint reply, uint status, nint message);
+
+    [LibraryImport(LibraryName)]
     internal static partial void kmip_async_reply_fail_unsent(nint reply, nint message);
 
     [LibraryImport(LibraryName)]
@@ -817,6 +916,12 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_respond_with(nint handlerPointer, KmipBytes request, nint timeStamp, nuint maxMessageSize, nuint maxDepth, nint reply, nint role, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_respond_within(nint handlerPointer, KmipBytes request, nint timeStamp, nuint maxMessageSize, nuint maxDepth, nuint maxMessageItems, nint reply, nint role, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial long kmip_incoming_socket(nint incoming);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_listener_bind(nint options, nint listener, nint error);
@@ -1222,6 +1327,12 @@ internal static unsafe partial class Native
     [LibraryImport(LibraryName)]
     internal static partial void kmip_probe_result_free(nint result);
 
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_loaded_also(nint function);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_client_relay(nint client, nint relay, nint error);
+
     internal static readonly string[] Functions =
     [
         "kmip_buffer_free",
@@ -1248,6 +1359,8 @@ internal static unsafe partial class Native
         "kmip_error_has_unread_answer",
         "kmip_error_unread_answer_text",
         "kmip_error_get_values",
+        "kmip_error_problem_count",
+        "kmip_error_problem_at",
         "kmip_error_clone",
         "kmip_error_free",
         "kmip_status_name",
@@ -1303,7 +1416,16 @@ internal static unsafe partial class Native
         "kmip_item_describe_naming",
         "kmip_mask_describe",
         "kmip_tag_name",
+        "kmip_tag_wire_name",
+        "kmip_tag_count",
+        "kmip_tag_at",
         "kmip_tag_in_version",
+        "kmip_tag_from_name",
+        "kmip_value_from_name",
+        "kmip_value_wire_name",
+        "kmip_value_count",
+        "kmip_value_at",
+        "kmip_value_in_version",
         "kmip_abi_version",
         "kmip_library_version",
         "kmip_openssl_version",
@@ -1315,8 +1437,10 @@ internal static unsafe partial class Native
         "kmip_item_attribute_reference",
         "kmip_link_tag",
         "kmip_item_link",
+        "kmip_item_link_to",
         "kmip_item_link_type",
         "kmip_item_copy_linked_object",
+        "kmip_item_copy_linked_id",
         "kmip_item_object_type",
         "kmip_item_cryptographic_domain_parameters",
         "kmip_item_cryptographic_parameters",
@@ -1356,6 +1480,7 @@ internal static unsafe partial class Native
         "kmip_verdict_refuse",
         "kmip_verdict_fill",
         "kmip_profile_check",
+        "kmip_error_sent",
         "kmip_profile_count",
         "kmip_profile_at",
         "kmip_profile_find",
@@ -1372,6 +1497,7 @@ internal static unsafe partial class Native
         "kmip_profile_load_text",
         "kmip_profile_validate",
         "kmip_profile_settings",
+        "kmip_settings_naming",
         "kmip_profile_negotiation",
         "kmip_options_check_tls",
         "kmip_connect",
@@ -1394,15 +1520,19 @@ internal static unsafe partial class Native
         "kmip_pool_idle",
         "kmip_pool_in_use",
         "kmip_pool_close",
+        "kmip_pool_close_and_wait",
+        "kmip_pool_is_closed",
         "kmip_pool_free",
         "kmip_reply_set",
         "kmip_reply_fail",
+        "kmip_reply_fail_with",
         "kmip_reply_fail_unsent",
         "kmip_tls_details_set",
         "kmip_client_over",
         "kmip_vendor_product",
         "kmip_vendor_load_file",
         "kmip_vendor_load_text",
+        "kmip_vendor_validate",
         "kmip_vendor_product_count",
         "kmip_vendor_product_at",
         "kmip_vendor_tag_count",
@@ -1416,6 +1546,11 @@ internal static unsafe partial class Native
         "kmip_pool_send_with",
         "kmip_send_raw",
         "kmip_from_poll",
+        "kmip_request_to_item",
+        "kmip_request_from_item",
+        "kmip_owner_free",
+        "kmip_response_to_item",
+        "kmip_response_from_item",
         "kmip_send_operation",
         "kmip_client_exchange",
         "kmip_request_validate",
@@ -1442,9 +1577,15 @@ internal static unsafe partial class Native
         "kmip_batch_results_raw",
         "kmip_batch_results_free",
         "kmip_async_pool_new",
+        "kmip_async_opening_new",
+        "kmip_async_opening_cancel",
+        "kmip_async_opening_free",
+        "kmip_async_pool_open",
         "kmip_async_pool_version",
         "kmip_async_pool_in_flight",
         "kmip_async_pool_cancel",
+        "kmip_async_pool_close",
+        "kmip_async_pool_is_closed",
         "kmip_async_pool_size",
         "kmip_async_pool_idle",
         "kmip_async_pool_copy_tls_details",
@@ -1463,6 +1604,7 @@ internal static unsafe partial class Native
         "kmip_async_client_free",
         "kmip_async_reply_set",
         "kmip_async_reply_fail",
+        "kmip_async_reply_fail_with",
         "kmip_async_reply_fail_unsent",
         "kmip_async_pool_over",
         "kmip_async_send",
@@ -1481,6 +1623,8 @@ internal static unsafe partial class Native
         "kmip_client_serve",
         "kmip_respond",
         "kmip_respond_with",
+        "kmip_respond_within",
+        "kmip_incoming_socket",
         "kmip_listener_bind",
         "kmip_listener_port",
         "kmip_listener_address",
@@ -1613,15 +1757,23 @@ internal static unsafe partial class Native
         "kmip_probe_result_report",
         "kmip_probe_result_transcript",
         "kmip_probe_result_replay_mismatch",
-        "kmip_probe_result_free"
+        "kmip_probe_result_free",
+        "kmip_loaded_also",
+        "kmip_client_relay"
     ];
 
     internal static readonly (string Name, string Feature)[] OptionalFunctions =
     [
         ("kmip_async_pool_new", "async"),
+        ("kmip_async_opening_new", "async"),
+        ("kmip_async_opening_cancel", "async"),
+        ("kmip_async_opening_free", "async"),
+        ("kmip_async_pool_open", "async"),
         ("kmip_async_pool_version", "async"),
         ("kmip_async_pool_in_flight", "async"),
         ("kmip_async_pool_cancel", "async"),
+        ("kmip_async_pool_close", "async"),
+        ("kmip_async_pool_is_closed", "async"),
         ("kmip_async_pool_size", "async"),
         ("kmip_async_pool_idle", "async"),
         ("kmip_async_pool_copy_tls_details", "async"),
@@ -1640,6 +1792,7 @@ internal static unsafe partial class Native
         ("kmip_async_client_free", "async"),
         ("kmip_async_reply_set", "async"),
         ("kmip_async_reply_fail", "async"),
+        ("kmip_async_reply_fail_with", "async"),
         ("kmip_async_reply_fail_unsent", "async"),
         ("kmip_async_pool_over", "async"),
         ("kmip_async_send", "async"),

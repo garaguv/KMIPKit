@@ -532,6 +532,35 @@ fn credentials_round_trip() {
     }
 }
 
+/// A zero byte in a text keeps a credential as it came, and hides nothing that
+/// is wrong in it.
+#[test]
+fn a_credential_with_a_zero_byte_is_read_as_any_other() {
+    let of = |kind: CredentialType, fields: Vec<Ttlv>| {
+        let kind = Ttlv::new(Tag::CredentialType, Value::Enumeration(kind.value()));
+        let value = Ttlv::structure(Tag::CredentialValue, fields);
+        Ttlv::structure(Tag::Credential, vec![kind, value])
+    };
+    let text = |tag, text: &str| Ttlv::new(tag, Value::TextString(text.into()));
+    let (user, password) = (text(Tag::Username, "a"), text(Tag::Password, "p\0w"));
+    let whole = vec![user, password.clone()];
+    for version in Version::ALL {
+        let tree = of(CredentialType::UsernameAndPassword, whole.clone());
+        let read = Credential::decode(&tree, version).unwrap();
+        assert!(matches!(read, Credential::Other { .. }));
+        assert_eq!(read.encode(version), Ok(tree));
+        let without_user = of(CredentialType::UsernameAndPassword, vec![password.clone()]);
+        assert!(matches!(
+            Credential::decode(&without_user, version),
+            Err(Error::Missing { .. })
+        ));
+    }
+    let tree = of(CredentialType::Password, vec![password]);
+    let read = Credential::decode(&tree, Version::V3_0).unwrap();
+    assert!(matches!(read, Credential::Other { .. }));
+    assert_eq!(read.encode(Version::V3_0), Ok(tree));
+}
+
 #[test]
 fn credential_types_without_a_layout_are_kept_whole() {
     // KMIP 3.0 defines the Password credential type but no value layout: one

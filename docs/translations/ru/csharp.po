@@ -42,8 +42,8 @@ msgid "Pure managed C#. A key store, or a provider that `SslStream` could use: t
 msgstr "Чистый управляемый C#. Хранилище ключей или провайдер, которым мог бы пользоваться `SslStream`: операции выполняет сервер. Два класса `System.Security.Cryptography`, [`KmipRsa` и `KmipECDsa`](1), используют ключи, которые остаются в KMS. В программе вычисляются [конвертное шифрование и слепой индекс](2), то, для чего нужен только открытый ключ этих двух классов, `KmipEd25519` или [`JwsKey`](3), и хеш длинного подписываемого сообщения. Ключ Ed25519, для которого в .NET нет класса, — это [`KmipEd25519`](4). Сервер KMIP."
 
 #: docs/csharp.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.5.1`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "Версия 1.5.1 (первый стабильный релиз — 1.0.0): в NuGet как `KmipKit`, с тегом `csharp-v1.5.1` и [журналом изменений](1). Для пакета нужна `kmipkit_c` с тем же ABI (`Abi.AbiVersion`, 2), которая выпускается отдельно как `c-v1.5.1` ([релизы](2)). Совместимость программы нарушает только версия MAJOR, хотя [версия MINOR может быть строже](3). Пока проверено на трёх реальных серверах ([что проверено](4)). См. [стабильность](5)."
+msgid "Version 1.6.0 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.6.0`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgstr "Версия 1.6.0 (первый стабильный релиз — 1.0.0): в NuGet как `KmipKit`, с тегом `csharp-v1.6.0` и [журналом изменений](1). Для пакета нужна `kmipkit_c` с тем же ABI (`Abi.AbiVersion`, 2), которая выпускается отдельно как `c-v1.6.0` ([релизы](2)). Совместимость программы нарушает только версия MAJOR, хотя [версия MINOR может быть строже](3). Пока проверено на трёх реальных серверах ([что проверено](4)). См. [стабильность](5)."
 
 #: docs/csharp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
@@ -286,8 +286,8 @@ msgid "In a .NET project"
 msgstr "В проекте .NET"
 
 #: docs/csharp/install.md
-msgid "The NuGet package ID is **`KmipKit`**, published to NuGet by the release workflow with the release `csharp-vX.Y.Z` ([releases](1)). The latest is 1.5.1."
-msgstr "Идентификатор пакета NuGet — **`KmipKit`**; в NuGet его публикует workflow выпуска вместе с релизом `csharp-vX.Y.Z` ([релизы](1)). Последний — 1.5.1."
+msgid "The NuGet package ID is **`KmipKit`**, published to NuGet by the release workflow with the release `csharp-vX.Y.Z` ([releases](1)). The latest is 1.6.0."
+msgstr "Идентификатор пакета NuGet — **`KmipKit`**; в NuGet его публикует workflow выпуска вместе с релизом `csharp-vX.Y.Z` ([релизы](1)). Последний — 1.6.0."
 
 #: docs/csharp/install.md
 msgid "From 1.1.0 on the package's library goes to the build output by itself (`runtimes/<rid>/native/`, or next to the program for a build for one runtime identifier). With 1.0.0, or [a library of your own](1), the program is given `kmipkit_c` from a C release archive or a build."
@@ -302,8 +302,8 @@ msgid "[The release of KMIPKit](1) has the NuGet package and the native library,
 msgstr "В [релизе KMIPKit](1) есть пакет NuGet и нативная библиотека, у каждого — своя версия ([что содержит релиз](2)); до 1.3.0 включительно у каждого был собственный релиз, `csharp-vX.Y.Z` и `c-vA.B.C`. Сначала проверьте скачанное по контрольным суммам и аттестациям ([проверка скачанного](3))."
 
 #: docs/csharp/install.md
-msgid "**The native library.** From 1.1.0 on the package has it, and this is needed only for [a library of your own](1) (and for 1.0.0). It is the one in the same release, or a newer one of its ABI. For `KmipKit` 1.5.1 it is `c-v1.5.1`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or `windows-x86_64`:"
-msgstr "**Нативная библиотека.** Начиная с 1.1.0 она есть в пакете, и это нужно только для [собственной библиотеки](1) (и для 1.0.0). Это та, что в том же релизе, или более новая с её ABI. Для `KmipKit` 1.5.1 это `c-v1.5.1`. Распакуйте `kmipkit_c-A.B.C-<platform>.tar.gz` (в Windows — `.zip`) для `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` или `windows-x86_64`:"
+msgid "**The native library.** From 1.1.0 on the package has it, and this is needed only for [a library of your own](1) (and for 1.0.0). It is the one in the same release, or a newer one of its ABI. For `KmipKit` 1.6.0 it is `c-v1.6.0`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or `windows-x86_64`:"
+msgstr "**Нативная библиотека.** Начиная с 1.1.0 она есть в пакете, и это нужно только для [собственной библиотеки](1) (и для 1.0.0). Это та, что в том же релизе, или более новая с её ABI. Для `KmipKit` 1.6.0 это `c-v1.6.0`. Распакуйте `kmipkit_c-A.B.C-<platform>.tar.gz` (в Windows — `.zip`) для `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` или `windows-x86_64`:"
 
 #: docs/csharp/install.md
 msgid "The headers, the static library and `kmipkit.pc` of the archive are for C programs: C# needs none of them."
@@ -666,8 +666,8 @@ msgid "**The guide is [`docs/csharp.md`](1)**: what it needs, a first request in
 msgstr "**Руководство — [`docs/csharp.md`](1)**: что ей нужно, первый запрос за пять минут, по странице на задачу, все настройки, все исключения, параллельная работа, устранение неполадок. Примеры, по одному на задачу, — в [`examples`](2)."
 
 #: bindings/csharp/README.md
-msgid "Add the NuGet package `KmipKit` (released as `csharp-vX.Y.Z`: [releases](1)). The latest is 1.5.1."
-msgstr "Добавьте пакет NuGet `KmipKit` (выпускается как `csharp-vX.Y.Z`: [релизы](1)). Последний — 1.5.1."
+msgid "Add the NuGet package `KmipKit` (released as `csharp-vX.Y.Z`: [releases](1)). The latest is 1.6.0."
+msgstr "Добавьте пакет NuGet `KmipKit` (выпускается как `csharp-vX.Y.Z`: [релизы](1)). Последний — 1.6.0."
 
 #: bindings/csharp/README.md
 msgid "From 1.1.0 on it carries the native library `kmipkit_c` for `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` and `win-x64`; on Linux it uses the system's OpenSSL 3 when there is one, its own otherwise. Up to 1.0.0 it had none: `kmipkit_c` came from the archive of a C release, or was built from source ([installing](1))."
@@ -990,6 +990,10 @@ msgid "A transport that finds, before it writes anything, that it cannot send (a
 msgstr "Транспорт, который до записи чего бы то ни было обнаруживает, что отправить не может (сообщение слишком велико для туннеля, туннель ещё не поднят), говорит об этом через `new KmipException(ErrorKind.Configuration, why)`. Вызов завершается с этим видом, и `NothingWasSent` равно true. Транспорт не закрывается: им пользуется следующий вызов. Начиная с 1.5.0."
 
 #: docs/csharp/connecting.md
+msgid "Whatever else `exchange` throws is `ErrorKind.Connection` in the call, and the transport is closed. `new KmipException(kind, why)` of another kind that a connection fails with is that of the call too, from 1.6.0 on: `Timeout`, `Tls` (the handshake failed, so that nothing was sent), `Http` and `InvalidResponse`. A `TimeoutException`, or a `SocketException` of `SocketError.TimedOut`, alone or inside what a stream or an `HttpClient` throws for it, is `Timeout`."
+msgstr "Всё остальное, что выбрасывает `exchange`, в вызове становится `ErrorKind.Connection`, а транспорт закрывается. Если соединение завершается с `new KmipException(kind, why)` другого вида, этот вид получает и вызов, начиная с 1.6.0: `Timeout`, `Tls` (рукопожатие TLS не удалось, поэтому ничего не отправлено), `Http` и `InvalidResponse`. `TimeoutException` или `SocketException` с `SocketError.TimedOut`, сами по себе или внутри того, что выбрасывает из-за них поток данных или `HttpClient`, — это `Timeout`."
+
+#: docs/csharp/connecting.md
 msgid "A client created with `Client.Over` cannot reconnect or retry on its own. `Exchange` runs synchronously on the calling thread inside the native call ([what such a callback may do](1))."
 msgstr "Клиент, созданный через `Client.Over`, сам не может ни подключиться снова, ни повторить запрос. `Exchange` выполняется синхронно в вызывающем потоке, внутри нативного вызова ([что можно делать такому колбэку](1))."
 
@@ -1056,10 +1060,6 @@ msgstr "Часть [руководства по C#](1). Как выглядят 
 #: docs/csharp/requests.md
 msgid "This page covers the request form: a request class per operation, with a property and fluent `With...` setter per field, passed to the operation's method on `Client` or `AsyncPool`. The [shortcuts](1) (`client.CreateAesKey(256).WithName(\"k\").Send()`) build the same request objects for the 22 operations programs write most. Use the request form when:"
 msgstr "Эта страница — о форме с запросом: класс запроса на каждую операцию, со свойством и соединяемым в цепочку методом `With...` для каждого поля, который передают методу операции у `Client` или `AsyncPool`. [Краткие вызовы](1) (`client.CreateAesKey(256).WithName(\"k\").Send()`) строят те же объекты запросов для 22 операций, которые программы пишут чаще всего. Используйте форму с запросом, когда:"
-
-#: docs/csharp/requests.md
-msgid "calling an operation with no shortcut (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"
-msgstr "вызываете операцию без краткого вызова (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"
 
 #: docs/csharp/requests.md
 msgid "setting a field no shortcut covers, when `.With(req => ...)` on a shortcut is not simpler;"
@@ -1186,8 +1186,8 @@ msgid "Requests are plain mutable C# objects: you can build one once and send it
 msgstr "Запросы — это простые изменяемые объекты C#: можно построить запрос один раз и отправить несколько раз или изменить между вызовами. Ответы — полностью управляемые копии: ничто в ответе не указывает на нативную память, и он остаётся действительным после освобождения клиента."
 
 #: docs/csharp/requests.md
-msgid "Enumerations and masks are `uint` constants rather than C# `enum`s so that values the binding does not know yet (vendor extensions or newer KMIP editions) pass through unchanged. `Kmip.ValueName(Tag.State, value)` returns the specification name of a value, `Kmip.TagName(tag)` returns the name of a tag, and `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` formats mask bits joined by `\" | \"`."
-msgstr "Перечисления и маски — это константы `uint`, а не `enum` из C#, чтобы значения, которых биндинг ещё не знает (расширения производителей или более новые редакции KMIP), проходили без изменений. `Kmip.ValueName(Tag.State, value)` возвращает имя значения из спецификации, `Kmip.TagName(tag)` — имя тега, а `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` записывает биты маски, соединённые `\" | \"`."
+msgid "Enumerations and masks are `uint` constants rather than C# `enum`s so that values the binding does not know yet (vendor extensions or newer KMIP editions) pass through unchanged. `Kmip.ValueName(Tag.State, value)` returns the specification name of a value, `Kmip.TagName(tag)` returns the name of a tag, and `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` formats mask bits joined by `\" | \"`. The other way round, for a name that a program reads from its configuration, `Kmip.ValueFromName(Tag.HashingAlgorithm, \"SHA-256\")` and `Kmip.TagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `Kmip.ValueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `Kmip.TagInVersion` does of a tag. `Kmip.TagWireName(tag)` and `Kmip.ValueWireName(tag, value)` give the name of JSON and XML; `Kmip.AllTags()` is every tag, and `Kmip.ValuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. `Kmip.ValueName`, `Kmip.TagName`, `Kmip.MaskDescribe` and `Kmip.TagInVersion` were there before; the rest is from 1.6.0 on."
+msgstr "Перечисления и маски — это константы `uint`, а не `enum` из C#, чтобы значения, которых биндинг ещё не знает (расширения производителей или более новые редакции KMIP), проходили без изменений. `Kmip.ValueName(Tag.State, value)` возвращает имя значения из спецификации, `Kmip.TagName(tag)` — имя тега, а `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` записывает биты маски, соединённые `\" | \"`. И наоборот, для имени, которое программа читает из своей конфигурации, `Kmip.ValueFromName(Tag.HashingAlgorithm, \"SHA-256\")` и `Kmip.TagFromName(\"Unique Identifier\")` принимают имя из спецификации или из JSON и XML (`SHA_256`, `UniqueIdentifier`), написанное точно так же, как там; `Kmip.ValueInVersion(tag, value, version)` говорит, есть ли значение в данной версии KMIP, как `Kmip.TagInVersion` говорит это о теге. `Kmip.TagWireName(tag)` и `Kmip.ValueWireName(tag, value)` дают имя из JSON и XML; `Kmip.AllTags()` — это все теги, а `Kmip.ValuesOf(tag)` — все значения перечисления, содержащегося в теге, или все биты его маски. *PKCS#11 Function* и *PKCS#11 Return Code* носят имена из PKCS#11 (`C_Initialize`, `OK`), а в сообщении стоит их номер. `Kmip.ValueName`, `Kmip.TagName`, `Kmip.MaskDescribe` и `Kmip.TagInVersion` были и раньше; остальное — начиная с 1.6.0."
 
 #: docs/csharp/requests.md
 msgid "An identifier is normally a text assigned by the server (`Id.Of(\"...\")`, or a plain `string` via implicit conversion). Where KMIP supports other forms, `Id` provides static factories:"
@@ -1346,6 +1346,10 @@ msgid "*Attribute Reference*"
 msgstr "*Attribute Reference*"
 
 #: docs/csharp/requests.md
+msgid "`Structures.AttributeReference(attributeTag)`; for a vendor attribute, `Structures.AttributeReference((\"example\", \"tier\"))`, from 1.6.0 on"
+msgstr "`Structures.AttributeReference(attributeTag)`; для атрибута производителя — `Structures.AttributeReference((\"example\", \"tier\"))`, начиная с 1.6.0"
+
+#: docs/csharp/requests.md
 msgid "`Structures.CryptographicDomainParameters(recommendedCurve, qlength)` (`qlength` defaults to `0`)"
 msgstr "`Structures.CryptographicDomainParameters(recommendedCurve, qlength)` (`qlength` по умолчанию `0`)"
 
@@ -1450,6 +1454,10 @@ msgid "**The credentials of the client are not added**: the message has to have 
 msgstr "**Учётные данные клиента не добавляются**: в сообщении должны быть собственные, или сервер должен узнавать клиента по сертификату. Сообщение отправляется как есть, и ответ не оценивается: отказ сервера — такой же ответ, как любой другой, а не исключение. То, что относится к соединению, действует: ограничения размера, ограничения по времени (для этого сообщения — `Call.WithExchangeTimeout`), кодировка (соединение в JSON или XML переводит оба сообщения), повторное открытие после потери и трассировка. Сообщение, которое могло дойти до сервера, никогда не отправляется снова. [Хуку запросов](1) его показывают, и он пропускает его или отклоняет. `AsyncPool.ExchangeAsync` делает это без ожидания."
 
 #: docs/csharp/requests.md
+msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `Extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `InvalidRequest`, and an item that is not the payload of that operation an `InvalidArgument`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
+msgstr "Это работает для каждой операции и в обе стороны: есть и запрос из его элемента, каким его получает транспорт программы или видит [хук запросов](1), и элемент ответа, для транспорта, который отвечает сам. Вместе с ответом передаются его `Extensions`, и больше ничего из того, что его окружает. Запрос, который нельзя выразить в этой версии, — это `InvalidRequest`, а элемент, который не является полезной нагрузкой этой операции, — `InvalidArgument`. К остальной части сообщения, его заголовку и элементам батча, обращаются [по их тегам](2)."
+
+#: docs/csharp/requests.md
 msgid "All identifiers follow C# PascalCase derived from the KMIP specification:"
 msgstr "Все идентификаторы — в PascalCase из C#, по спецификации KMIP:"
 
@@ -1538,8 +1546,12 @@ msgid "**an *Attribute Reference* `Item`**, sent as given."
 msgstr "***Attribute Reference* в виде `Item`**, который отправляется как есть."
 
 #: docs/csharp/shortcuts.md
-msgid "Operations without shortcuts (*Query*, *Export*, *Import*, *Derive Key*...) use the request form (`client.Query(new QueryRequest()...)`), listed in [operations](1)."
-msgstr "Операции без кратких вызовов (*Query*, *Export*, *Import*, *Derive Key*...) пишутся в форме с запросом (`client.Query(new QueryRequest()...)`) и перечислены в разделе [операции](1)."
+msgid "From 1.6.0 on there is one for each other operation too, which takes what Rust's takes. They are extension methods of `Client` and `AsyncPool`, in `OperationShortcuts`, and give an `OperationCall`: any other field is set with `.With(request => ...)`."
+msgstr "Начиная с 1.6.0 краткий вызов есть и для каждой из остальных операций; он принимает то же, что и вызов в Rust. Это методы расширения для `Client` и `AsyncPool`, в `OperationShortcuts`, и дают они `OperationCall`: любое другое поле задают через `.With(request => ...)`."
+
+#: docs/csharp/shortcuts.md
+msgid "The *Object Type* of `Import` is read from the object, that of `CreateSplitKey` is *Split Key*, and the *Put Function* of `Put` is *New*."
+msgstr "*Object Type* для `Import` берётся из объекта, для `CreateSplitKey` — это *Split Key*, а *Put Function* для `Put` — это *New*."
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithName(text)` (*Uninterpreted Text String* *Name*)"
@@ -1650,8 +1662,8 @@ msgid "**Any field on the request**: `.With(req => req.WithStorageStatusMask(...
 msgstr "**Любое поле запроса**: `.With(req => req.WithStorageStatusMask(...))`."
 
 #: docs/csharp/shortcuts.md
-msgid "**An operation without a shortcut**: use the request form directly."
-msgstr "**Операция без краткого вызова**: используйте прямо форму с запросом."
+msgid "**The whole request**: the request form."
+msgstr "**Запрос целиком**: форма с запросом."
 
 #: docs/csharp/shortcuts.md
 msgid "Role"
@@ -1766,6 +1778,14 @@ msgid "**Links.** A link to another object is a *Link* structure in KMIP 2.0 and
 msgstr "**Связи.** Связь с другим объектом в KMIP 2.0 и 2.1 — это структура *Link* (с *Link Type*), а в KMIP 3.0 — отдельный атрибут для каждого вида связи (*Replacement Object Link*...). `Item.LinkTag(linkType, version)` возвращает тег для данной версии, `Item.Link(linkType, linkedObject, version)` создаёт атрибут, а `item.AsLink()` декодирует любую форму как `ItemLink?` (`LinkType`, `LinkedObject`):"
 
 #: docs/csharp/keys.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.Link` takes an `Id` too (`Id.Name(\"new-key\")`), and `item.LinkedId()` gives the `Id`, with its kind. From 1.6.0 on."
+msgstr "В KMIP 3.0 связь может называть *Name* объекта вместо его идентификатора: `Item.Link` принимает и `Id` (`Id.Name(\"new-key\")`), а `item.LinkedId()` даёт `Id`, с его видом. Начиная с 1.6.0."
+
+#: docs/csharp/keys.md
+msgid "`item.ObjectType()` says the Object Type of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
+msgstr "`item.ObjectType()` говорит Object Type управляемого объекта, созданного как элемент (*Symmetric Key*, *Certificate*...), по его тегу. Начиная с 1.6.0."
+
+#: docs/csharp/keys.md
 msgid "Read-only attributes (algorithm, length) are rejected by the server with `ResultReason.AttributeReadOnly` or `ResultReason.PermissionDenied`."
 msgstr "Атрибуты, доступные только для чтения (алгоритм, длина), сервер отклоняет с `ResultReason.AttributeReadOnly` или `ResultReason.PermissionDenied`."
 
@@ -1866,8 +1886,8 @@ msgid "Every operation on this page is a request to the server: neither the libr
 msgstr "Каждая операция на этой странице — это запрос к серверу: ни библиотека, ни `System.Security.Cryptography` ничего из этого не вычисляют. Какие есть алгоритмы и режимы, решает сервер (`client.Query(...)`, в разделе [подключение](1)). В программе шифрует [конвертное шифрование](2); как дать ключ KMS тому, что принимает `RSA` или `ECDsa`, см. [ключи платформ](3)."
 
 #: docs/csharp/cryptography.md
-msgid "The fragments assume a connected `client` and an Active `key` ([the life of a key](1)). Each starts with a [shortcut](2); operations without shortcuts (*Hash*, *RNG Retrieve*, *Encapsulate*, *Decapsulate*) use the [request form](3)."
-msgstr "Фрагменты предполагают подключённый `client` и `key` в состоянии Active ([жизненный цикл ключа](1)). Каждый начинается с [краткого вызова](2); операции без кратких вызовов (*Hash*, *RNG Retrieve*, *Encapsulate*, *Decapsulate*) пишутся в [форме с запросом](3)."
+msgid "The fragments assume a connected `client` and an Active `key` ([the life of a key](1)). Each starts with a [shortcut](2), but those of *Hash*, *RNG Retrieve*, *Encapsulate* and *Decapsulate*, which use the [request form](3)."
+msgstr "Фрагменты предполагают подключённый `client` и `key` в состоянии Active ([жизненный цикл ключа](1)). Каждый начинается с [краткого вызова](2), кроме фрагментов для *Hash*, *RNG Retrieve*, *Encapsulate* и *Decapsulate*, в которых используется [форма с запросом](3)."
 
 #: docs/csharp/cryptography.md
 msgid "Program: [`Encrypt.cs`](1)."
@@ -2004,6 +2024,10 @@ msgstr "`true`, если чего-то нет в согласованной ве
 #: docs/csharp/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `\"1.4\"`), `Waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `ItemName` with `KmipVersion`, or with `Product` and `ProductVersion` (what that version of KMIP or of a vendor's product lacks), `ProductVersions` (those a profile knows, when it is asked for another), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `Missing` and `Unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `TtlvProblem` (a `TtlvProblem`; a number without a name is one of a newer kmipkit_c), `TtlvOffset` and `TtlvValue` (what is wrong with the TTLV, at which byte, and the number it is about), `ItemPath` (where a JSON or XML document is wrong), `Problem` (what is wrong with a value, a document or a profile, without where), `Step` (what the wrapping of a key for a cloud was doing), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). `Setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is null, empty or 0 (`TtlvOffset` is then -1). `null` if the failure has none of them."
 msgstr "То, что ошибка знает в виде значений, `ErrorValues`, чтобы программа не искала этого в тексте: `RequestedIdentifier` и `AnsweredIdentifier` (ответ о другом объекте; здесь они целиком, а в сообщении — первые 128 символов каждого), `UnreadableAttributes` (теги непрочитанных атрибутов), `ServerVersions` (версии, которые предложил сервер, если общей нет, как `\"1.4\"`), `Waited` (для пула, у которого были заняты все соединения; в целых миллисекундах, меньшее отбрасывается), `ItemName` с `KmipVersion` или с `Product` и `ProductVersion` (чего нет в этой версии KMIP или продукта производителя), `ProductVersions` (версии, которые знает профиль, если запрошена другая), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` и `FoundType` (элемент сообщения, который не таков, каким его определяет KMIP, структура, в которой он находится, и что ожидалось), `Missing` и `Unexpected` (не хватает ли этого элемента в структуре или он там есть, хотя быть его не должно, или встречается больше раз, чем допускает KMIP), `TtlvProblem` (`TtlvProblem`; число без имени — из более новой kmipkit_c), `TtlvOffset` и `TtlvValue` (что не так с TTLV, на каком байте и к какому числу это относится), `ItemPath` (где неверен документ JSON или XML), `Problem` (что неверно в значении, документе или профиле, без указания места), `Step` (что выполнялось при обёртывании ключа для облака), а также `ProfileFile`, `ProfileLine`, `ProfileColumn` и `ProfileKey` (где неверен профиль). `Setting` — это настройка TLS, которую использовать нельзя, названная [словом, одинаковым на каждом языке](1) (начиная с 1.5.0). То, что к сбою не относится, равно null, пусто или 0 (`TtlvOffset` тогда равно -1). `null`, если у сбоя ничего из этого нет."
+
+#: docs/csharp/errors.md
+msgid "A `Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `null` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr "`Sent`: как был записан запрос, отклонённый сервером: его операция, кодировка, действовавшие настройки (из вызова, затем из соединения, затем из его профиля) и профиль. По нему видно, может ли причина быть в настройке. `null`, если отклонил его не сервер или если записала его не библиотека. Начиная с 1.6.0."
 
 #: docs/csharp/errors.md
 msgid "`UnreadAnswer?` for `ErrorKind.InvalidResponse` when `KeepUnreadAnswer` was enabled; `null` otherwise."
@@ -3210,6 +3234,10 @@ msgid "Enforce strict JSON/XML reading."
 msgstr "Читает JSON и XML строго."
 
 #: docs/csharp/settings.md
+msgid "`client.Settings().ToNaming(\"Cosmian KMS\")` gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr "`client.Settings().ToNaming(\"Cosmian KMS\")` даёт набор форм, с которым запись и чтение идут так же, как у клиента, по его настройкам, с продуктами, имена которых понимаются. Начиная с 1.6.0."
+
+#: docs/csharp/settings.md
 msgid "What `ToString()` shows"
 msgstr "Что показывает `ToString()`"
 
@@ -3518,12 +3546,16 @@ msgid "Mutations on a lent `Client` (`SetSettings`, `AddCredential`, `AddVendor`
 msgstr "Изменения у выданного `Client` (`SetSettings`, `AddCredential`, `AddVendor`, `SetTrace`, `SetRequestHook`, `SetUnreadableAttributes`) действуют только до его освобождения, то есть возврата в пул."
 
 #: docs/csharp/concurrency.md
-msgid "`pool.Size` is the maximum capacity; `pool.Idle` is the number of currently open idle connections, and `pool.InUse` (from 1.2.0 on) that of the lent ones. On a closed pool the three throw `ObjectDisposedException`."
-msgstr "`pool.Size` — это наибольшая вместимость; `pool.Idle` — число открытых свободных соединений, а `pool.InUse` (начиная с 1.2.0) — число выданных. У закрытого пула все три выбрасывают `ObjectDisposedException`."
+msgid "`pool.Size` is the maximum capacity; `pool.Idle` is the number of those that nobody is using, closed and to be opened again or not, and `pool.InUse` (from 1.2.0 on) that of the lent ones. On a closed pool the three throw `ObjectDisposedException`."
+msgstr "`pool.Size` — это наибольшая вместимость; `pool.Idle` — число соединений, которые никто не использует, открытых или закрытых (такие открываются снова), а `pool.InUse` (начиная с 1.2.0) — число выданных. У закрытого пула все три выбрасывают `ObjectDisposedException`."
 
 #: docs/csharp/concurrency.md
 msgid "`pool.Dispose()` closes the clients it lent, waiting for a call one of them is making, then the pool. Using such a client afterwards throws `ObjectDisposedException`; disposing it does nothing. A `pool.Get()` that waits in another thread throws `ObjectDisposedException` too."
 msgstr "`pool.Dispose()` закрывает выданных клиентов, ожидая вызова, который выполняет один из них, а затем пул. Использование такого клиента после этого выбрасывает `ObjectDisposedException`; его освобождение ничего не делает. `pool.Get()`, который ждёт в другом потоке, тоже выбрасывает `ObjectDisposedException`."
+
+#: docs/csharp/concurrency.md
+msgid "`pool.CloseNow()`, from 1.6.0 on, closes it without waiting: the calls under way end as they would, and what the pool has is freed then, on the thread pool. Every other call of the pool and of its clients throws `ObjectDisposedException`. A `Dispose()` after it waits."
+msgstr "`pool.CloseNow()`, начиная с 1.6.0, закрывает его без ожидания: выполняющиеся вызовы заканчиваются как обычно, и лишь тогда, в пуле потоков, освобождается то, что есть у пула. Любой другой вызов пула и его клиентов выбрасывает `ObjectDisposedException`. `Dispose()` после него ждёт."
 
 #: docs/csharp/concurrency.md
 msgid "Program: [`AsyncPoolExample.cs`](1)."
@@ -3564,6 +3596,14 @@ msgstr "**Счётчики.** `pool.Version`, `pool.Size`, `pool.Idle`, `pool.In
 #: docs/csharp/concurrency.md
 msgid "**Closing safely (`Dispose` / `DisposeAsync`).** `Dispose()` gives back the clients taken with `GetAsync()`, waits for all in-flight operations to finish, closes every connection, and stops the native worker thread. Use `await using` (`DisposeAsync()`) in async methods so shutdown does not block the caller's thread."
 msgstr "**Безопасное закрытие (`Dispose` / `DisposeAsync`).** `Dispose()` возвращает клиентов, взятых через `GetAsync()`, ждёт, пока закончатся все выполняющиеся операции, закрывает все соединения и останавливает нативный рабочий поток. В асинхронных методах используйте `await using` (`DisposeAsync()`), чтобы завершение не блокировало вызывающий поток."
+
+#: docs/csharp/concurrency.md
+msgid "**Closing without waiting (`CloseNow`).** From 1.6.0 on, and from any function. The requests under way end as they would; those that wait for a connection fail with `ErrorKind.Configuration` and are not sent; those sent later fault with `ObjectDisposedException`."
+msgstr "**Закрытие без ожидания (`CloseNow`).** Начиная с 1.6.0, и из любой функции. Выполняющиеся запросы заканчиваются как обычно; те, что ждут соединения, завершаются с `ErrorKind.Configuration` и не отправляются; отправленные позже завершаются с `ObjectDisposedException`."
+
+#: docs/csharp/concurrency.md
+msgid "**Ending an opening.** Cancelling the token of `OpenAsync` ends the opening of the first connection too, from 1.6.0 on, and the task is cancelled."
+msgstr "**Как прервать открытие.** Отмена токена, переданного `OpenAsync`, прерывает и открытие первого соединения, начиная с 1.6.0, а задача отменяется."
 
 #: docs/csharp/concurrency.md
 msgid "**Avoiding deadlocks on the pool thread.** `AsyncPool.Dispose()` and `DisposeAsync()` throw `InvalidOperationException` if called from a function that an `AsyncPool` calls, this or another: its trace, its request hook (also when `ValidateRequest` or `PreviewRequest` asks it) or its transport; or from a `LogSink`, which may run on the pool's native thread. So they do in what the transport of the pool does after an `await`, or in a task it started, while its exchange is not answered. It could wait for itself. Any other function, such as a trace of a `Client`, may close it."
@@ -3610,8 +3650,8 @@ msgid "If that is a `KmipException` with `ErrorKind.Configuration`, it says that
 msgstr "Если это `KmipException` с `ErrorKind.Configuration`, оно говорит, что ничего не отправлено: запрос завершается с этим видом, `NothingWasSent` равно true, а транспорт остаётся для следующего."
 
 #: docs/csharp/concurrency.md
-msgid "An exchange that is not answered in 120 seconds, or in the `WithExchangeTimeout` of its `Call`, fails with `ErrorKind.Timeout`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `LimitNextExchange(timeout)`, which is called before `ExchangeAsync`."
-msgstr "Обмен, на который нет ответа за 120 секунд или за `WithExchangeTimeout` из его `Call`, завершается с `ErrorKind.Timeout`. Более поздний ответ отбрасывается. Транспорт, который передаёт ограничение вызова дальше, реализует `LimitNextExchange(timeout)`, который вызывается перед `ExchangeAsync`."
+msgid "An exchange that is not answered in the time that `ExchangeTimeout` of the transport (from 1.6.0 on; null: 120 seconds; negative: no limit) says, or in the `WithExchangeTimeout` of its `Call`, fails with `ErrorKind.Timeout`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `LimitNextExchange(timeout)`, which is called before `ExchangeAsync`."
+msgstr "Обмен, на который нет ответа за время, указанное в `ExchangeTimeout` транспорта (начиная с 1.6.0; null — 120 секунд; отрицательное — без ограничения), или за `WithExchangeTimeout` из его `Call`, завершается с `ErrorKind.Timeout`. Более поздний ответ отбрасывается. Транспорт, который передаёт ограничение вызова дальше, реализует `LimitNextExchange(timeout)`, который вызывается перед `ExchangeAsync`."
 
 #: docs/csharp/concurrency.md
 msgid "The array `ExchangeAsync` is given is filled with zeros when the task ends, or when the transport is closed."
@@ -3842,6 +3882,10 @@ msgid "`Incoming()` fails as `Accept()` does, but for the handshake. Disposing a
 msgstr "`Incoming()` завершается ошибкой так же, как `Accept()`, кроме рукопожатия. Освобождение `Incoming`, рукопожатие для которого не выполнено, закрывает его соединение, а нельзя ли уже выполнить рукопожатие, говорит `IsClosed`."
 
 #: docs/csharp/server-requests.md
+msgid "`incoming.SocketHandle`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `new Socket(new SafeSocketHandle(incoming.SocketHandle, ownsHandle: false))` has the methods. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
+msgstr "`incoming.SocketHandle`, начиная с 1.6.0, — это номер его сокета, для параметра, для которого у слушателя нет настройки: нужные методы есть у `new Socket(new SafeSocketHandle(incoming.SocketHandle, ownsHandle: false))`. Сокет остаётся у библиотеки: его нельзя закрывать, читать из него или писать в него, а также использовать после рукопожатия."
+
+#: docs/csharp/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.ReadExactly(length)` gives the program the next bytes of the connection, as many as it asks for and none beyond."
 msgstr "Балансировщик, который передаёт TLS дальше, может сообщить, кто подключился, в заголовке, который он отправляет перед рукопожатием TLS (протокол PROXY). Библиотека этот заголовок не читает. Начиная с 1.5.0, `incoming.ReadExactly(length)` отдаёт программе следующие байты соединения: столько, сколько она запросила, и ни одного сверх того."
 
@@ -3874,8 +3918,8 @@ msgid "`Kmip.Respond(handler, requestBytes)` handles a single raw TTLV server-to
 msgstr "`Kmip.Respond(handler, requestBytes)` обрабатывает одно необработанное сообщение TTLV с запросом сервера без всякого сокета и возвращает `Reply` с `Bytes` и получившейся `Role` (`KmipKit.Spec.EndpointRole`):"
 
 #: docs/csharp/server-requests.md
-msgid "It also takes `timeStamp`, the *Time Stamp* of the response (null: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "Он принимает ещё `timeStamp`, *Time Stamp* ответа (null: сейчас), а также `maxMessageSize` и `maxDepth`, пределы, в которых читается запрос (0: 16 MiB и 64 уровня). На запрос сверх этих пределов отвечает *Invalid Message*. В запросе может быть 262,144 элемента или по одному на каждые 64 байта `maxMessageSize`, если это больше; этот вызов такого предела не меняет. Начиная с 1.6.0, в ответе не больше байтов, чем говорит *Maximum Response Size* запроса, и не больше `maxMessageSize` или 64 KiB, если это больше: то, что не помещается, отклоняется с *Response Too Large*."
+msgid "It also takes `timeStamp`, the *Time Stamp* of the response (null: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more. The overload with `maxMessageItems`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgstr "Он принимает ещё `timeStamp`, *Time Stamp* ответа (null: сейчас), а также `maxMessageSize` и `maxDepth`, пределы, в которых читается запрос (0: 16 MiB и 64 уровня). На запрос сверх этих пределов отвечает *Invalid Message*. В запросе может быть 262,144 элемента или по одному на каждые 64 байта `maxMessageSize`, если это больше. Этот предел задаёт перегрузка с `maxMessageItems`, начиная с 1.6.0. Начиная с 1.6.0, в ответе не больше байтов, чем говорит *Maximum Response Size* запроса, и не больше `maxMessageSize` или 64 KiB, если это больше: то, что не помещается, отклоняется с *Response Too Large*."
 
 #: docs/csharp/server-requests.md
 msgid "On a connection of a listener, `Receive()` and `Reply(response)` do what `Serve` does, one message at a time: for a program that does something between two of them. `Receive()` returns null when the server closed the connection. The times and the limits are those of the listener."
@@ -4434,8 +4478,8 @@ msgid "Property / fluent setter"
 msgstr "Свойство / метод"
 
 #: docs/csharp/probe.md
-msgid "Connection options (`Host`, TLS, timeouts, `MaxMessageSize`, `MaxDepth`, `WithCredential` (once for each), `HttpsPath`, `Versions`). Any other setting on `Connection` is refused because the probe controls it."
-msgstr "Параметры соединения (`Host`, TLS, тайм-ауты, `MaxMessageSize`, `MaxDepth`, `WithCredential` (по разу на каждые), `HttpsPath`, `Versions`). Любая другая настройка в `Connection` отклоняется, потому что ею управляет зонд."
+msgid "Connection options (`Host`, TLS, timeouts, `MaxMessageSize`, `MaxDepth`, `WithCredential` (once for each), `HttpsPath`, `Versions` and, from 1.6.0 on, `Connection`: `ConnectionMode.PerRequest` is for a server that closes the connection after its answer). Any other setting on `Connection` is refused because the probe controls it."
+msgstr "Параметры соединения (`Host`, TLS, тайм-ауты, `MaxMessageSize`, `MaxDepth`, `WithCredential` (по разу на каждые), `HttpsPath`, `Versions` и, начиная с 1.6.0, `Connection`: `ConnectionMode.PerRequest` — для сервера, который закрывает соединение после своего ответа). Любая другая настройка в `Connection` отклоняется, потому что ею управляет зонд."
 
 #: docs/csharp/probe.md
 msgid "KMIP-over-TLS and HTTPS ports."
@@ -4682,6 +4726,10 @@ msgid "The names in JSON and XML, the text for a person and the check of the pro
 msgstr "Имена в JSON и XML, текст для человека и проверка версии продукта тогда такие же, как у любого другого продукта. Повторная загрузка того же файла ничего не меняет. Файл, который не соответствует формату, отклоняется со всем, что в нём неверно: о каждой ошибке сказано, в какой она строке и как должно быть, и всё это — в тексте одной ошибки (`kmipkit vendor check` говорит то же [раньше, чем это сделает программа](1)); отклоняется и файл, который говорит не то, что таблицы этого продукта, которые есть в библиотеке: `KmipException` вида `InvalidArgument`. Атрибуты производителя из файла проверяются, но не сохраняются: таблица им не нужна ([по производителю и имени](2)). Начиная с 1.5.0; файл того времени, без `format`, по-прежнему загружается."
 
 #: docs/csharp/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `KmipException.Problems`. And `Kmip.ValidateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr "Каждая из ошибок — это ещё и значение, со строкой, столбцом, ключом и описанием: `KmipException.Problems`. А `Kmip.ValidateVendor(text)` проверяет текст файла, не загружая его, как это делает `kmipkit vendor check`: при этом файл без `format` отклоняется. И то и другое — начиная с 1.6.0."
+
+#: docs/csharp/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.VendorValue(acme, Kmip.VendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
 msgstr "У собственного перечисления продукта — имя его тега, и его значения запрашивают с этим тегом, как значения KMIP — с тегом KMIP: `Kmip.VendorValue(acme, Kmip.VendorTag(acme, \"RackColor\"), \"DarkRed\")`. Начиная с 1.6.0."
 
@@ -4828,6 +4876,10 @@ msgstr "Когда обмен не удался."
 #: docs/csharp/diagnostics.md
 msgid "When a call ends, once, retries included ([metrics and traces](1)). From 1.2.0 on."
 msgstr "Когда вызов заканчивается, один раз, вместе с повторами ([метрики и трассировки](1)). Начиная с 1.2.0."
+
+#: docs/csharp/diagnostics.md
+msgid "`Operation`, `DurationUs`, `ErrorKind`, `ResultReason`; `NothingWasSent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent."
+msgstr "`Operation`, `DurationUs`, `ErrorKind`, `ResultReason`; `NothingWasSent` (начиная с 1.6.0) для отменённого вызова говорит, точно ли известно, что ничего из него не отправлено."
 
 #: docs/csharp/diagnostics.md
 msgid "When a call had to wait for a connection of a full pool. From 1.2.0 on."
@@ -5662,16 +5714,16 @@ msgid "Part of the [C# guide](1). What can be relied on today, what can change, 
 msgstr "Часть [руководства по C#](1). На что можно полагаться сегодня, что может измениться и как выпускаются релизы `KmipKit` для .NET. Правила выпуска для всего проекта — в разделах [релизы](2) и [управление проектом](3)."
 
 #: docs/csharp/stability.md
-msgid "`1.5.1` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](1))."
-msgstr "`1.5.1` (первый релиз — 1.0.0), в `bindings/csharp/src/KmipKit/KmipKit.csproj`, независимо от версии библиотеки C ([релизы](1))."
+msgid "`1.6.0` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](1))."
+msgstr "`1.6.0` (первый релиз — 1.0.0), в `bindings/csharp/src/KmipKit/KmipKit.csproj`, независимо от версии библиотеки C ([релизы](1))."
 
 #: docs/csharp/stability.md
 msgid "Release line"
 msgstr "Линия версий"
 
 #: docs/csharp/stability.md
-msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.5.1`](1) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](2))."
-msgstr "С тегом `csharp-vX.Y.Z` (последний — [`csharp-v1.5.1`](1)). Workflow выпуска собирает `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), прикрепляет его к релизу на GitHub и публикует в NuGet ([релизы](2))."
+msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.6.0`](1) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](2))."
+msgstr "С тегом `csharp-vX.Y.Z` (последний — [`csharp-v1.6.0`](1)). Workflow выпуска собирает `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), прикрепляет его к релизу на GitHub и публикует в NuGet ([релизы](2))."
 
 #: docs/csharp/stability.md
 msgid "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog format, with unreleased work under *Unreleased* and in [`docs/changes`](2)."

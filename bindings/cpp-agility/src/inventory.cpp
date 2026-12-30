@@ -138,4 +138,9 @@ Policy Policy::under(const Policy& floor) const {
     return Policy(policy);
 }
 
+Steps<Inventory> inventory_steps(
+    Version version, std::uint32_t page_size, std::chrono::milliseconds time_limit) {
+    return inventory_by(detail::Stepwise{version}, page_size, time_limit);
+}
+
 } // namespace kmipkit::agility

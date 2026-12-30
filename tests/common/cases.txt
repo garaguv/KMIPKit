@@ -21,6 +21,46 @@
 #   data <fields>   One input and what comes out of it. Every language reads
 #                   them from here. Bytes and texts are in hexadecimal; - is empty.
 
+# Every operation, with every field (crates/kmipkit-ffi/tests/operations.txt).
+
+case operations_in_every_form
+row *Ping*
+row *RNG Seed*
+row *RNG Retrieve*
+row One call for each operation, with the client and with the asynchronous pool
+server test
+file crates/kmipkit-ffi/tests/operations.txt
+do In each version of KMIP, makes the request of each operation that the version has, with the fields of the file and the classes of the language, and sends it to the server `operations` with the call of that operation: with a client, a pool, an asynchronous pool and twice in a batch.
+then The server got the bytes of the file, or it answers with an error; and each field of each answer has the value of the file.
+
+case operations_refused_by_a_version
+row One call for each operation, with the client and with the asynchronous pool
+server test
+file crates/kmipkit-ffi/tests/operations.txt
+do Sends each operation that a version of KMIP does not have with a client of that version, and each of the others with a field that the version does not have.
+then Each is an error of an invalid request, which says what the file does.
+
+case operations_in_json_and_xml
+row One call for each operation, with the client and with the asynchronous pool
+server test
+file crates/kmipkit-ffi/tests/operations.txt
+do The same as `operations_in_every_form` with a client that speaks JSON, and with one that speaks XML.
+then The same.
+
+case operations_polled
+row One call for each operation, with the client and with the asynchronous pool
+server test
+file crates/kmipkit-ffi/tests/operations.txt
+do Polls the server `operations` with the name of each operation as the correlation value, and reads the answer as the response of that operation.
+then Each field has the value of the file.
+
+case operations_as_items
+row The payload of any request or response as an item, and an item as a request or a response
+server none
+file crates/kmipkit-ffi/tests/operations.txt
+do In each version of KMIP, makes the item of the request of each operation that the version has, with the fields of the file. Then reads the payload of the file, of the request and of the response, as the class of the operation, and makes the item of what was read.
+then Each item has the bytes of the file.
+
 # Items, structures and requests.
 
 case item_written_and_read
@@ -76,7 +116,7 @@ data name-reference 610062 4200fd0e000000036100620000000000
 case item_equal_to_another
 row Whether two items are equal
 server none
-do Makes the two items of each line, of the tag Comment and each of its type and its value, as in `item_written_and_read`; and two structures, each with one of them inside.
+do Makes the two items of each line, of the tag Comment and each of its type and its value, as in `item_written_and_read`; `number` is a Big Integer made of that number, where the language has numbers of any size, and elsewhere of the fewest bytes of its two's complement; and two structures, each with one of them inside.
 then The two items are equal where the line says `equal`, and so are the two structures; where it says `other`, neither is.
 data integer 1 integer 1 equal
 data integer 1 integer 2 other
@@ -86,6 +126,14 @@ data boolean true boolean true equal
 data big 01 big 01 equal
 data big 01 big 0001 other
 data big ff big ffff other
+data number 0 big 00 equal
+data number 127 big 7f equal
+data number 128 big 0080 equal
+data number -1 big ff equal
+data number -128 big 80 equal
+data number -128 big ff80 other
+data number -129 big ff7f equal
+data number -32768 big 8000 equal
 data text 61 text 61 equal
 data text 610062 text 6100 other
 data text - bytes - other
@@ -157,6 +205,83 @@ except rust 9
 do Makes an item, and an identifier of a request, of a text that cannot be written in UTF-8: a byte ff, or a surrogate alone where a text is made of UTF-16.
 then Each is refused, at the latest when it is written. Another text is never written in its place.
 
+case payload_as_an_item
+row The payload of any request or response as an item, and an item as a request or a response
+server none
+do Reads the item of each line, the payload of a Get or of an Encrypt, as the typed request or response of KMIP 2.1, and makes the item of what was read. Reads the first one as a request of Create, and as the response of a Get. Makes the item of a request of Get in KMIP 2.1 whose identifier is a Name Reference, which is of KMIP 3.0.
+then The Unique Identifier that was read is `a-key`, and the item made has the bytes of the line. The two that are not what they are read as are an error of the kind InvalidArgument; the last request is one of the kind InvalidRequest, which says that the version does not have it.
+data get-request 42007901000000104200940700000005612d6b6579000000
+data encrypt-request 42007901000000504200940700000005612d6b657900000042002b0100000010420011050000000400000009000000004200c20800000005706c61696e00000042003d080000000c00000000000000000000000000000000
+data get-response 42007c0100000080420057050000000400000002000000004200940700000005612d6b657900000042008f010000005842004001000000504200420500000004000000010000000042004501000000184200430800000010000102030405060708090a0b0c0d0e0f4200280500000004000000030000000042002a02000000040000008000000000
+data encrypt-response 42007c01000000304200940700000005612d6b65790000004200c20800000006636970686572000054a00107000000046d6f726500000000
+
+case names_of_the_standard
+row A tag of KMIP, and a value of an enumeration or a bit of a mask, from its name
+row Whether a version of KMIP has a value of an enumeration or a bit of a mask
+server none
+do Asks for the tag, or for the value of the enumeration or the mask of a tag, with the name of each line, in hexadecimal; and then in which of KMIP 2.0, 2.1 and 3.0 each value is.
+then The number is the one of the line, and `-` is that there is none. The versions are those of the line. A value that KMIP does not define is in none.
+data tag 556e69717565204964656e746966696572 420094
+data tag 556e697175654964656e746966696572 420094
+data tag 756e69717565206964656e746966696572 -
+data 420038 5348412d323536 6 2.0,2.1,3.0
+data 420038 5348415f323536 6 2.0,2.1,3.0
+data 420057 53796d6d6574726963204b6579 2 2.0,2.1,3.0
+data 420057 55736572 b 3.0
+data 42002c 456e6372797074 4 2.0,2.1,3.0
+data 42007f 53756363657373 0 2.0,2.1,3.0
+data 42015a 435f496e697469616c697a65 1 2.0,2.1,3.0
+data 42015d 4f4b 0 2.0,2.1,3.0
+data 420057 4e6f7468696e67 -
+data 420094 612d6b6579 -
+
+case names_in_json_and_xml
+row The name in JSON and XML of a tag, and of a value of an enumeration or a bit of a mask
+row All the tags of KMIP, and all the values of an enumeration or the bits of a mask
+server none
+do Asks for the two names of the tag, or of the value of a tag, of each line, in hexadecimal: the one of the specification and the one of JSON and XML; and in the lines of `list`, for all the values of the tag. Then asks for all the tags and for all the values of each, and for the number of each from its name in JSON and XML.
+then The names and the lists are those of the lines, and `-` is that there is none. The tags are in the order of their numbers, each once, and every name gives back the number it was asked for. The names of a function and of a return code of PKCS#11 are there as the rest.
+data tag 420094 556e69717565204964656e746966696572 556e697175654964656e746966696572
+data tag 420001 41637469766174696f6e2044617465 41637469766174696f6e44617465
+data tag 54ffff - -
+data 420057 2 53796d6d6574726963204b6579 53796d6d65747269634b6579
+data 420038 6 5348412d323536 5348415f323536
+data 42002c 4 456e6372797074 456e6372797074
+data 42007f 0 53756363657373 53756363657373
+data 42015a 1 435f496e697469616c697a65 435f496e697469616c697a65
+data 42015d 150 4255464645525f544f4f5f534d414c4c 4255464645525f544f4f5f534d414c4c
+data 420057 7777 - -
+data 420094 1 494420506c616365686f6c646572 4944506c616365686f6c646572
+data 420055 1 - -
+data list 420007 1,2,3
+data list 42008e 1,2,4
+data list 42007f 0,1,2,3
+data list 420055 -
+
+case message_with_its_header
+row A whole message, with its header, written and read by the program
+server none
+do Writes the first line, a request of KMIP 2.1 with every field its header may have (the sizes, the correlation values, the indicators, a credential, the options of a batch and the time) and a Destroy of `a-key`. Reads the second, a response with every field of its header (a nonce, a hashed password).
+then The bytes written are those of the line. Of the response, each field of the header is read, the result of its only operation, and its payload as the response of a Destroy, of `a-key`.
+data 42007801000001584200770100000110420069010000002042006a0200000004000000020000000042006b02000000040000000100000000420050020000000400001000000000004201050700000006612d63616c6c00004201060700000005612d6c6f67000000420007050000000400000002000000004200d3060000000800000000000000014200c70500000004000000010000000042000c010000004042002301000000384200240500000004000000010000000042002501000000204200990700000003616e6100000000004200a10700000006612d776f7264000042000e05000000040000000100000000420010060000000800000000000000014200920900000008000000006553f10042000d0200000004000000010000000042000f010000003842005c050000000400000014000000004200930800000001010000000000000042007901000000104200940700000005612d6b6579000000
+data 42007b010000010842007a01000000b0420069010000002042006a0200000004000000020000000042006b020000000400000001000000004200920900000008000000006553f1004200c801000000204200c908000000010a000000000000004200ca08000000010b0000000000000042015508000000010c000000000000004200c7050000000400000001000000004201050700000006612d63616c6c00004201060700000005612d6c6f6700000042000d0200000004000000010000000042000f010000004842005c050000000400000014000000004200930800000001010000000000000042007f0500000004000000000000000042007c01000000104200940700000005612d6b6579000000
+
+case naming_of_an_item
+row TTLV, JSON and XML
+server none
+do Reads the item of each line, in TTLV, and writes it in the encoding of the line with the naming that it says, one at a time (`vendor_names` with those of Cosmian KMS), and with none. Reads what it wrote, with the same naming. For `strict_reading`, reads the text with it and without it.
+then What was written with the naming has the text of the line, and without it has not. What is read is the item. With `strict_reading` the text is refused, and without it it is the item.
+data mask_numbers json 42002c02000000040000000c00000000 2276616c7565223a31327d
+data mask_numbers xml 42002c02000000040000000c00000000 76616c75653d22313222
+data hexadecimal_date_times json 42000109000000080000000000000007 2230783030303030303030303030303030303722
+data hexadecimal_tags json 42002a02000000040000010000000000 7b22746167223a22307834323030324122
+data hexadecimal_enumerations xml 42005705000000040000000200000000 76616c75653d223078303030303030303222
+data hexadecimal_numbers json 42002a02000000040000010000000000 223078303030303031303022
+data structure_types json 4200080100000000 2274797065223a2253747275637475726522
+data xml_namespace xml 4200080100000000 786d6c6e733d2275726e3a6f617369733a74633a6b6d69703a786d6c6e7322
+data vendor_names json 5400010100000000 2243657274696669636174654174747269627574657322
+data strict_reading json 42005705000000040000000200000000 7b22746167223a226f626a65637474797065222c2274797065223a22456e756d65726174696f6e222c2276616c7565223a2253796d6d65747269634b6579227d
+
 case structure_missing_or_unexpected
 row Whether a field of a structure is missing or not expected
 server none
@@ -201,6 +326,22 @@ data 42005c05000000048000a00100000000 Tokenize
 data 42002c02000000040100000400000000 Tokenize
 data 54a00405000000048000000100000000 DarkRed
 
+case vendor_file_that_is_checked
+row All that is wrong in the file of a vendor, one by one
+row Checking the file of a vendor without loading it
+server none
+do Checks the text of vendors/example.yaml with another name for its product; and that text with `420001` for the number of a tag and `00000002` for that of an operation, which it then loads too.
+then The first is right, and the library knows no product more. The other is refused both times with two problems, each with its line, its column, its key and what is wrong, in the order of the file: the first says `420001` and the second `00000002`. The keys are those of the lines. A refusal of anything else has none.
+data tags[0].value 420001
+data enumerations.Operation[1].value 00000002
+
+case settings_as_a_naming
+row How a client writes and reads JSON and XML, for an item or a listener
+server none
+do Makes the naming of settings that say tags, enumerations, masks, numbers and dates in hexadecimal, the items of a vendor by name, the types of the structures, the namespace of XML and a strict reading, with the product `Cosmian KMS`; and that of settings that say nothing. Writes the item of the line with each.
+then With the first it is the JSON and the XML of the line, and an item with the tag `username` is not read. With the other it is what is written with no naming, and `username` is read.
+data 42012501000000484200570500000004000000020000000042002c02000000040000000c0000000042002a020000000400000100000000004200010900000008000000006553f1005400010100000000 7b22746167223a223078343230313235222c2274797065223a22537472756374757265222c2276616c7565223a5b7b22746167223a223078343230303537222c2274797065223a22456e756d65726174696f6e222c2276616c7565223a2230783030303030303032227d2c7b22746167223a223078343230303243222c2274797065223a22496e7465676572222c2276616c7565223a2230783030303030303043227d2c7b22746167223a223078343230303241222c2274797065223a22496e7465676572222c2276616c7565223a2230783030303030313030227d2c7b22746167223a223078343230303031222c2274797065223a224461746554696d65222c2276616c7565223a22307830303030303030303635353346313030227d2c7b22746167223a22436572746966696361746541747472696275746573222c2274797065223a22537472756374757265222c2276616c7565223a5b5d7d5d7d 3c54544c5620786d6c6e733d2275726e3a6f617369733a74633a6b6d69703a786d6c6e7322207461673d2230783432303132352220747970653d22537472756374757265223e0a20203c54544c56207461673d2230783432303035372220747970653d22456e756d65726174696f6e222076616c75653d2230783030303030303032222f3e0a20203c54544c56207461673d2230783432303032432220747970653d22496e7465676572222076616c75653d223132222f3e0a20203c54544c56207461673d2230783432303032412220747970653d22496e7465676572222076616c75653d22323536222f3e0a20203c54544c56207461673d2230783432303030312220747970653d224461746554696d65222076616c75653d22323032332d31312d31345432323a31333a32302b30303a3030222f3e0a20203c43657274696669636174654174747269627574657320747970653d22537472756374757265222f3e0a3c2f54544c563e0a
+
 case profile_that_is_refused
 row The profiles of the servers known, one from a file or a text
 server none
@@ -240,18 +381,71 @@ do In KMIP 3.0, over a transport of the program, gives the Reference `k1` to ret
 then The first message of each names the object by a Reference, `k1`. The envelope says the same of its key.
 data 30820122300d06092a864886f70d01010105000382010f003082010a0282010100ad280de87bf7bdfefe0ea867631850e652ea7e8879c14ac03876234e2d463e3e6a7362ebc2c60132e7ba19f5284e325e7fcbf27e4003e09a883e1ec86bc68ff2dcf5bb8a5e583c13ba4f5793eda115094b8dc5358373b09edf950ea6b075ee21048a13b59fc274a38b4b83e197770c3e44775e4541ff359151a0a083caedaa5781b55e8d5aaba647aca09682e83ae302f675fecd4607984df3ca9b08e0ba005583ae56b98045a6b83fb9bf1aed6943a6b043c318f0b298a945c9c62eee47ae8bae70ba6e455713422589717a47c964b3209b9db772c05c7944e0a8c06b6aad69ff357b3b2ca0ecca42fa0953f137482a7ece849e473067e37ba9fc78d6edd8450203010001
 
+case transport_that_says_its_error
+row The kind of error of a transport of the program
+server none
+do For each line, sends a request over a transport of the program that fails with the error of the library of the kind of the line and the words `the tunnel is gone`; and then with an asynchronous pool over one. Where the line says `platform`, it fails with each of the errors that the language, or its standard library, has for that kind.
+then Both fail with that kind and say the words.
+data timeout
+data timeout platform
+data tls
+data http
+data invalid_response
+data connection
+
+case async_transport_with_a_time_of_its_own
+row The time of an exchange of an asynchronous transport of the program
+server none
+do Sends a request with an asynchronous pool over a transport of the program that says 50 milliseconds as the time of an exchange, and never answers.
+then It fails with the kind Timeout in less than 20 seconds.
+
+case trace_of_a_cancelled_call
+row Whether a cancelled call was sent, in the trace
+server none
+do With an asynchronous pool over a transport of the program that never answers, cancels a request in its request hook; and then another, once the transport has it.
+then The trace is told of each as one call that was cancelled. It says of the first that nothing was sent, and does not say it of the second.
+
+case retry_as_it_was_said
+row Opening the connection again, and retrying what is safe to send again
+server test
+do For each line, with a retry of its attempts, its delay, its backoff and its longest delay in milliseconds (0 is one not given): sends a Locate, in KMIP 2.1, to a server that loses its first two answers (`watch loses-2`), and connects to one that closes its first two connections (`watch closes-2`) with the same retry for connecting. Then sends a Create to a server that loses its first answer, with a retry of one attempt, and with one that is also for Create.
+then The Locate and the connection of each line end well, no sooner than the milliseconds of its end and in less than twenty seconds. The first Create is an error, and the second makes the key.
+data 2:100:5:0 600
+data 2:100:1000:200 300
+
 case retry_without_a_wait
 row The attempts of a retry, without a wait between them
 server none
-do Connects to port 1 of 127.0.0.1, where nobody listens, with three attempts more, a delay of a minute and a longest wait of zero. In C and Go, where a zero is one not given, with no delay.
-then It fails after three retries, which the trace tells, in less than 30 seconds.
+do Connects to port 1 of 127.0.0.1, where nobody listens, with three attempts more, a delay of a minute and a longest wait of zero. In C and Go, where a zero is one not given, with no delay. Then with a retry that says no attempts, no delay, a backoff of 2 and a longest wait of 30 seconds, which is what one that says nothing has.
+then It fails after three retries, which the trace tells, in less than 30 seconds. The second time, after none.
 
 case attribute_reference_of_a_tag
 row The same: *Attribute Reference*
 server none
-do Makes the Attribute Reference of the attribute State from its tag, with the function or the type that is for it, and writes it in TTLV.
-then The bytes are those of the line.
+do Makes the Attribute Reference of the attribute State from its tag, and that of the attribute `tier` of the vendor `example` from its name, with the function or the type that is for it, and writes them in TTLV.
+then The bytes are those of the lines.
 data 42013b05000000040042008d00000000
+data 42013b010000002042009d07000000076578616d706c650042000a07000000047469657200000000
+
+case link_to_a_name
+row The same: *Name*, *Link*
+server none
+do Makes, with the function or the type that is for it, a link of the type Replacement Object to the object whose Name is `new-key`, in KMIP 3.0, and writes it in TTLV; and one to the identifier `new-key`, in KMIP 2.1. Reads the identifier of each. Then makes the first one in KMIP 2.1.
+then The bytes are those of the line. The first identifier is the Name `new-key`, and the second the text. The last is refused.
+data 42019c0e000000076e65772d6b657900
+
+case object_type_of_an_item
+row The same: *Name*, *Link*
+server none
+do Asks the Object Type of a Symmetric Key and of a Name, each built as an item.
+then That of the first is Symmetric Key. The second has none.
+
+case header_fields_over_others
+row An operation of a vendor
+server none
+except c,node 32
+do Puts header fields that say a Maximum Response Size of 4096 and the Time Stamp of the moment over others that say 512, that the client is able to produce an attestation, the Attestation Type TPM Quote, the Server Correlation Value `srv-1` and the Time Stamp of the second 7 of 1970.
+then Those of both are 4096, that it is able, TPM Quote, `srv-1` and the Time Stamp of the moment. Put over the first, those that say nothing are the first.
 
 case structure_with_a_zero
 row A 0 told from a value that is not there, in the length of a *Key Block*
@@ -316,8 +510,15 @@ then It is an error of the kind Connection that says that nothing was sent.
 case unread_answer_says_its_encoding
 row The encoding of an answer that cannot be read
 server none
-do Sends a Discover Versions over a transport of the program that carries JSON and answers `{}`; and another that is told to keep 1 byte of an answer that cannot be read. Then connects to port 1 of 127.0.0.1, where nobody listens.
-then The first two are an error of the kind InvalidResponse that says JSON, and only the second one has an answer. The last one says no encoding.
+do Sends a Discover Versions over a transport of the program that carries JSON and answers `{}`; and another that is told to keep 1 byte of an answer that cannot be read. Then tells the client, which says that it keeps 1 byte, to keep nothing, and gives it the settings that it says that it has. Then connects to port 1 of 127.0.0.1, where nobody listens.
+then The first two are an error of the kind InvalidResponse that says JSON, and only the second one has an answer. The client takes its settings, which say that nothing is kept. The last one says no encoding.
+
+case refusal_says_how_it_was_sent
+row The operation, the encoding, the settings and the profile of a request that the server refused
+server none
+do Sends a Get over a transport of the program that carries JSON and answers the message of the line, with the masks as numbers for that call. Then connects to port 1 of 127.0.0.1, where nobody listens.
+then The first is an error of the server that says Get, JSON, the masks as numbers and nothing else of the settings, and no profile. The other does not say how a request was sent.
+data 7b22746167223a22526573706f6e73654d657373616765222c2276616c7565223a5b7b22746167223a22526573706f6e7365486561646572222c2276616c7565223a5b7b22746167223a2250726f746f636f6c56657273696f6e222c2276616c7565223a5b7b22746167223a2250726f746f636f6c56657273696f6e4d616a6f72222c2274797065223a22496e7465676572222c2276616c7565223a327d2c7b22746167223a2250726f746f636f6c56657273696f6e4d696e6f72222c2274797065223a22496e7465676572222c2276616c7565223a317d5d7d2c7b22746167223a2254696d655374616d70222c2274797065223a224461746554696d65222c2276616c7565223a22323032332d31312d31345432323a31333a32302b30303a3030227d2c7b22746167223a224261746368436f756e74222c2274797065223a22496e7465676572222c2276616c7565223a317d5d7d2c7b22746167223a2242617463684974656d222c2276616c7565223a5b7b22746167223a224f7065726174696f6e222c2274797065223a22456e756d65726174696f6e222c2276616c7565223a22476574227d2c7b22746167223a22526573756c74537461747573222c2274797065223a22456e756d65726174696f6e222c2276616c7565223a224f7065726174696f6e4661696c6564227d2c7b22746167223a22526573756c74526561736f6e222c2274797065223a22456e756d65726174696f6e222c2276616c7565223a224974656d4e6f74466f756e64227d2c7b22746167223a22526573756c744d657373616765222c2274797065223a2254657874537472696e67222c2276616c7565223a226e6f7468696e672069732063616c6c656420736f227d5d7d5d7d
 
 case error_with_a_long_identifier
 row The kind of error, whose it is
@@ -365,14 +566,29 @@ then It is an error.
 case batch_is_sent_once
 row A batch is sent once
 server none
-do Sends a batch over a transport of the program that counts, and sends the same batch again.
-then The second time is an error, or cannot be written in the language, and nothing more was sent.
+do Sends a batch over a transport of the program that counts, sends the same batch again, and adds an empty list of extensions to its request.
+then The last two are an error, or cannot be written in the language, and nothing more was sent.
 
 case batch_setting_taken_back
 row The settings of a batch taken back
 server none
 do Sends a batch of a Destroy, over a transport of the program, with the Client Correlation Value `first`, told to continue on an error and in any order, and with a request hook that refuses. Then lets the hook pass, takes back the three settings and sends the same batch.
 then The first time it is an error of the kind Refused, and nothing was sent. The message that is sent has no Client Correlation Value, no Batch Error Continuation Option and no Batch Order Option.
+
+case batch_that_may_be_answered_later
+row The settings of a batch taken back
+server none
+do Over a transport of the program, sends in KMIP 2.1 a batch of a Destroy that asks to be answered later (the Asynchronous Indicator Mandatory), and another that does not.
+then The message of the first has the bytes of the line, and that of the second has not.
+data 42000705000000040000000100000000
+
+case batch_that_names_by_index
+row Several requests in one message (*Batch*)
+server none
+do Over a transport of the program, sends in KMIP 2.1 a batch of a Destroy of the second identifier of the batch, and an Encrypt of the first data of the batch.
+then The message has the bytes of both lines: the Unique Identifier 2, and the Data 1.
+data 420094020000000400000002
+data 4200c2020000000400000001
 
 case batch_that_is_empty
 row Several requests in one message
@@ -392,14 +608,14 @@ case tls_suite_that_openssl_does_not_have
 row Checking the settings of TLS without connecting
 row Lowest and highest version of TLS, ciphers, groups
 server none
-do Checks the settings of TLS with two suites of TLS 1.3, `TLS_AES_256_GCM_SHA384` and the same misspelt, `TLS_AES_256_GCM_SHA348`; and with the first alone.
+do Checks the settings of TLS, without saying a host, with two suites of TLS 1.3, `TLS_AES_256_GCM_SHA384` and the same misspelt, `TLS_AES_256_GCM_SHA348`; and with the first alone.
 then The two are a configuration error that names the misspelt one, whose value `setting` is `cipher_suites`. The first alone passes.
 
 case revocation_lists_from_text
 row Signature algorithms of TLS; the lists of revoked certificates
 server test
-do Connects with the lists in memory: one that revokes nothing, the same and that of a file, and one that revokes the certificate of the server.
-then The first two connect. The last is a TLS error that says `certificate revoked`.
+do Connects with the lists in memory: one that revokes nothing, the same and that of a file, and one that revokes the certificate of the server. Then with the first and with the last as a file of the list of more files (`crl_files`).
+then The first two connect. The last is a TLS error that says `certificate revoked`. As files of the list it is the same.
 
 case tls_details_of_one_connection
 row The version, the cipher and the group, the three of one connection
@@ -417,7 +633,33 @@ server test
 do Connects, by its address and with the name `kms.example.com`, to a server whose certificate has that name in the Common Name and no Subject Alternative Name; then with the setting that asks for the second.
 then The first connects, whatever version of OpenSSL there is. The second is a TLS error that says `Subject Alternative Name`.
 
+case settings_in_each_place
+row The settings of [server compatibility](configuration.md#server-compatibility)
+server test
+do Says each setting, one by one and in a `Settings`, in each place that takes it: the options of a client, a client that is open, a batch and one call (and, in the languages that have it, the call of one operation made in parts, of the client and of the asynchronous pool). In the encoding of a line that ends in hexadecimal, sends to the server `echo` a Create of an AES key of 256 bits for Encrypt and Decrypt, whose Activation Date is the second 7 of 1970, with a field of its own that is a Certificate Attributes of Cosmian KMS, which the client knows as its server. For the others, starts the server `watch` of the third word, and asks it in JSON for the attributes of the object `fake-1`.
+then The request that arrived has the text of the line, which it does not have without the setting. Of the others, the answer is `taken`, or an error (`refused`), and without the setting it is the other way round; `kept` is an error that has the answer, with `hunter2` in it, and without the setting has none.
+data tag_names hexadecimal json 7b22746167223a22307834323030373822
+data enumeration_names hexadecimal json 2276616c7565223a223078303030303030303122
+data mask_names number json 2276616c7565223a3132
+data mask_names number xml 76616c75653d22313222
+data extension_names by-name json 22746167223a2243657274696669636174654174747269627574657322
+data json_numbers hexadecimal json 223078303030303031303022
+data json_date_times hexadecimal json 2230783030303030303030303030303030303722
+data structure_types written json 2274797065223a2253747275637475726522
+data xml_namespace written xml 786d6c6e733d2275726e3a6f617369733a74633a6b6d69703a786d6c6e7322
+data text_reading strict loose refused
+data unreadable_attributes keep given taken
+data identifier_check off other-identifier taken
+data keep_unread_answer 4096 unreadable kept
+
 # Listeners.
+
+case respond_to_so_many_items
+row Limits of the size, the depth and the items of a message
+server none
+do Answers the request of the line, a Discover Versions of 9 items (`respond`), with 2 as its most items, and then saying none.
+then The first answer is a failure whose text has `item limit`; the second is not.
+data 42007801000000604200770100000038420069010000002042006a0200000004000000020000000042006b0200000004000000010000000042000d0200000004000000010000000042000f010000001842005c05000000040000001e000000004200790100000000
 
 case listener_that_reads_what_it_cannot
 row The encoding of each request of a listener over HTTPS
@@ -428,8 +670,8 @@ then With the option each of the first two is an error for the program, which re
 case listener_behind_a_balancer
 row Reading what comes before the TLS handshake
 server test
-do Connects to a listener over HTTPS, sends the 28 bytes of a header of version 2 of the PROXY protocol, makes the TLS handshake and posts a request. Then sends four bytes of that header and closes; and sends it a byte each 50 milliseconds, to a listener whose handshake may take 300.
-then The program reads 16 bytes, and then as many as those say, before the handshake; the request is answered. The second is a lost connection, and the third a time that is over.
+do Connects to a listener over HTTPS, sends the 28 bytes of a header of version 2 of the PROXY protocol, makes the TLS handshake and posts a request. The program asks for the socket of the connection before that handshake. Then sends four bytes of that header and closes; and sends it a byte each 50 milliseconds, to a listener whose handshake may take 300.
+then The program reads 16 bytes, and then as many as those say, before the handshake; the request is answered. The socket is one of the port of the listener, or where the platform cannot ask it that, a number that is not negative. The second is a lost connection, and the third a time that is over.
 
 case listener_whose_client_comes_back
 row A client that comes back to a listener and offers it a TLS session
@@ -446,20 +688,39 @@ then The first two answer it. In the third the program that accepts has an error
 case listener_that_looks_for_what_was_revoked
 row The revocation lists of a listener
 server test
-do Posts a request to a listener over HTTPS whose file of revocation lists has a list with nothing in it, puts in that file a list with the certificate of the client, posts another, and puts the first list again for a third. Then posts one to a listener with each of the two lists in memory. Then binds one whose text of authorities has a list in it.
-then The first and the third are answered; the second is an error of TLS that says `certificate revoked`, and the client is closed. From memory it is the same. The last is a configuration error whose value `setting` is `ca_pem`.
+do Posts a request to a listener over HTTPS whose file of revocation lists has a list with nothing in it, puts in that file a list with the certificate of the client, posts another, and puts the first list again for a third. Then posts one to a listener with each of the two lists in memory, and to one with each in a file of the list of more files (`crl_files`). Then binds one whose text of authorities has a list in it.
+then The first and the third are answered; the second is an error of TLS that says `certificate revoked`, and the client is closed. From memory, and from the list of files, it is the same. The last is a configuration error whose value `setting` is `ca_pem`.
 
 case listener_that_nobody_holds
 row A server that connects to a listener and says nothing
 server test
 do Connects to a listener over HTTPS and says nothing, and with that connection open posts a request over another. Then the same to a listener that takes one handshake at a time from each address.
-then The program accepts the one that posts, and answers it, with the silent one still there. In the second listener the one that posts is closed, and `accept` ends with its time.
+then The program accepts the one that posts, and answers it, with the silent one still there. In the second listener the one that posts is closed, and `accept` ends with its time or with the handshake of the silent one.
 
 case listener_that_takes_so_many_items
 row Limits of the size, the depth and the items of a message
 server test
 do Posts a request in TTLV to a listener over HTTPS with 2 as the most items of a request, and the same to one that says none.
 then Both are answered. The program is told of the message by the second one only.
+
+case shortcut_of_each_operation
+row Each common request from the few values it needs
+server none
+except c 2
+do For each line starts its operation with the values that its payload has, but for what the shortcut fills by itself (an Object Type, the Put Function), and sends it over a transport of the program in KMIP 3.0. Python and Node.js, whose methods take every field, are given that too.
+then The payload that is sent is the one of the line.
+data hash 420079010000002842002b0100000010420038050000000400000006000000004200c208000000036162630000000000
+data check 42007901000000104200940c000000016b00000000000000
+data encapsulate 42007901000000104200940c000000016b00000000000000
+data derive_key 4200790100000050420057050000000400000007000000004200940c000000016b00000000000000420031050000000400000003000000004200320100000010420030080000000164000000000000004201250100000000
+data import 42007901000000504200940c000000016b00000000000000420057050000000400000001000000004201250100000000420013010000002042001d0500000004000000010000000042001e08000000036465720000000000
+data put 42007901000000484200940c000000016b0000000000000042007005000000040000000100000000420013010000002042001d0500000004000000010000000042001e08000000036465720000000000
+data create_split_key 42007901000000484200570500000004000000050000000042008b0200000004000000030000000042008c0200000004000000020000000042008a050000000400000001000000004201250100000000
+data query 420079010000001042007405000000040000000100000000
+data adjust_attribute 42007901000000304200940c000000016b0000000000000042013b0500000004004200960000000042015805000000040000000100000000
+data interop 42007901000000204201600500000004000000010000000042016107000000026d31000000000000
+data get_usage_allocation 42007901000000204200940c000000016b0000000000000042009603000000080000000000000005
+data ping 4200790100000000
 
 # Pools.
 
@@ -468,6 +729,12 @@ row A pool of size zero is refused
 server none
 do Makes a pool of size zero, and an asynchronous one.
 then Each is an error when it is made.
+
+case client_changed_while_open
+row Any, added to an open client or asynchronous pool, and taken away
+server test
+do With a client, and with an asynchronous pool, that are open: adds a Device Credential of the serial number SN-0042, and takes it away twice; says that the server is Cosmian KMS to one that writes the names of vendors by name; and sends each time to the server `echo`, in JSON, a Create with a field that is a Certificate Attributes of that product. Then, on the server `watch given`, asks for the attributes of the object `fake-1`; says that what cannot be read is kept, and asks again; and that it is an error, and asks again. Says that masks are written as numbers, and reads the settings.
+then The request has SN-0042 only between the first two changes; taking it away gives that it was there, and then that it was not. The field is written with its name only once the product is known, and before as 0x540001. The attributes are read only while what cannot be read is kept. The settings have what was said.
 
 case credentials_in_their_order
 row A user name goes before
@@ -516,6 +783,24 @@ server any
 verify client-cancel Cancel: the pool goes on after it
 do With an asynchronous pool of 1 connection, starts 6 Discover Versions, cancels 3 of them, one yes and one no, and waits for all. Then sends another.
 then Each that was cancelled ended as the language ends what is cancelled, and never as out of time, or has its answer if that came first. The others and the last one have their answers. Then no connection is in use.
+
+case pool_closed_at_once
+row Closing a pool without waiting, or waiting
+server test
+do Sends a request with a pool of 1 connection whose request hook waits, and meanwhile closes the pool without waiting. Then the same with another pool, which it closes waiting, and lets the hook go on 200 milliseconds after.
+then The first close returns with the request under way; the pool says that it is closed, and another request with it is the error of what is closed. The second returns once the request has ended. Both requests are answered.
+
+case async_pool_closed_at_once
+row Closing a pool without waiting, or waiting
+server none
+do Gives two requests to an asynchronous pool over a transport of the program that answers when it is told to, and with the first in the transport closes the pool without waiting; then the transport answers. Then the same with another pool, which it closes waiting. Last, takes a client of a third one, and closes that pool without waiting.
+then The first pool says that it is closed, the request that waited for the connection is not sent and is the error of what is closed, and the other is answered. With the second pool both are answered before it is closed. The client is closed as soon as its pool is: a request with it is the error of what is closed.
+
+case async_pool_opening_that_is_ended
+row Opening an asynchronous pool without holding the thread, and ending it
+server none
+do Opens an asynchronous pool, with 60 seconds for each time limit, to a port of 127.0.0.1 where somebody listens and never says anything, and ends the opening after 200 milliseconds.
+then It ends in less than 20 seconds, as the language ends what is cancelled.
 
 case async_pool_says_its_version
 row The version an asynchronous pool speaks
@@ -621,6 +906,12 @@ except rust,c 16
 do Tells an envelope to reuse a data key, and to keep the opened ones, for minus a second.
 then Each is refused as a wrong argument.
 
+case envelope_rewrapped_alone
+row Envelope encryption: values
+server test
+do Seals a file with one key of the KMS, and moves it to another key with the call for one file, into a second file and then in its place.
+then Both files say that their key is the second one, and open with an envelope of it to what was sealed.
+
 case envelope_limits
 row Its limits as constants
 server none
@@ -668,7 +959,7 @@ case key_error_after_the_server_was_asked
 row An error of what the server gave
 server test
 do Makes an AES key that encrypts and decrypts, activates it, and seals `data` with an envelope of it. Then reads the key as the public key of a signer of tokens; rewraps what was sealed for a key whose identifier is 1025 letters `a`; wraps the key for AWS (BYOK) with the text `none` in place of the public key of the cloud; and seals `data` with an envelope of that identifier of 1025 letters.
-then The four are an error of the kind Configuration. The first two do not say that nothing was sent, and the last two do.
+then The four are an error of the kind Configuration. None says that nothing was sent, also the last two, which come before any request.
 
 case tape_key_attributes
 row The attributes of the key of a tape
@@ -707,12 +998,24 @@ verify transfer-servers Transfer: a key, within the server
 do Makes an AES key, and moves only that one to another server, in clear, with Register. A KMS that is given is the source and the target.
 then The report is complete and has that object only; the new one has the same bytes.
 
+case transfer_that_cannot_begin
+row An error of what the server gave
+server test
+do Transfers the objects of one server to another (`transfer import`), with a wrapping key of the source that does not exist.
+then It is an error of the kind Configuration, that names the key, and does not say that nothing was sent: both servers were asked. The target has one object, as before.
+
 case probe_scenarios
 row Measuring what a server needs
 server test
 file crates/kmipkit-probe/tests/scenarios
 do Probes the server of each scenario.
 then The result is the one of the scenario, and the server is left as it was.
+
+case probe_with_a_connection_for_each_request
+row Measuring what a server needs
+server none
+do Probes port 1 of 127.0.0.1, where nobody listens, with a connection for each request; and then with a setting that is not for a probe, the names of masks.
+then The first is a probe that found no server. The second is an error of the program, which names the setting; in Rust there is no such setting.
 
 # Crypto-agility.
 
@@ -745,11 +1048,32 @@ data refused 7b22706f6c6963696573223a5b5d2c2270726f626c656d73223a5b5d2c22636c696
 data refused 7b22706f6c6963696573223a5b5d2c2270726f626c656d73223a5b5d2c22636c69656e7473223a5b5d2c227772697474656e223a312e357d
 data false 7b22706f6c6963696573223a5b5d2c2270726f626c656d73223a5b5d2c22636c69656e7473223a5b5d2c227772697474656e223a6e756c6c7d
 
+case agility_reports_as_json
+row The report of a KMS, the answers of the programs
+server none
+do Reads the policy of each line, which it has in YAML after the version of KMIP, and takes what it says of a KMS that gave the Response Payload that follows to a Query; asks for the JSON of that report.
+then It is the document at the end of the line, whatever the order of its keys.
+data 2.1 666f726d61743a20310a6e616d653a206f72646572730a726563697065733a0a202064656b3a0a202020206f626a6563745f747970653a2053796d6d6574726963204b65790a20202020617474726962757465733a207b43727970746f6772617068696320416c676f726974686d3a204145532c2043727970746f67726170686963204c656e6774683a203235367d0a20207369676e696e673a0a202020206f626a6563745f747970653a204b657920506169720a20202020617474726962757465733a207b43727970746f6772617068696320416c676f726974686d3a204d4c2d4453412d36357d0a 42007c01000000a042005c0500000004000000010000000042005c0500000004000000020000000042005705000000040000000200000000420057050000000400000003000000004200570500000004000000040000000042009d070000000441636d6500000000420088010000003842012d07000000097661756c74202231220000000000000042013107000000074578616d706c650042012f0700000003322e300000000000 7b2276656e646f72223a2241636d65222c22736572766572223a227661756c74205c22315c22222c2270726f64756374223a224578616d706c65222c227365727665725f76657273696f6e223a22322e30222c226b6d6970223a22322e31222c226d65617375726564223a6e756c6c2c2272656369706573223a5b7b22726563697065223a2264656b222c2263616e223a22756e6b6e6f776e222c22776879223a227468652073657276657220646f6573206e6f742073617920697420697320612070726f64756374207468617420776173207665726966696564227d2c7b22726563697065223a227369676e696e67222c2263616e223a226e6f222c22776879223a224b4d495020322e3120646f6573206e6f7420686176652043727970746f6772617068696320416c676f726974686d204d4c2d4453412d36353a20746865206c69627261727920646f6573206e6f742073656e64206974227d5d7d
+data 3.0 666f726d61743a20310a6e616d653a206f72646572730a726563697065733a0a202064656b3a0a202020206f626a6563745f747970653a2053796d6d6574726963204b65790a20202020617474726962757465733a207b43727970746f6772617068696320416c676f726974686d3a204145532c2043727970746f67726170686963204c656e6774683a203235367d0a20207369676e696e673a0a202020206f626a6563745f747970653a204b657920506169720a20202020617474726962757465733a207b43727970746f6772617068696320416c676f726974686d3a204d4c2d4453412d36357d0a 42007c01000000a042005c0500000004000000010000000042005c0500000004000000020000000042005705000000040000000200000000420057050000000400000003000000004200570500000004000000040000000042009d070000000441636d6500000000420088010000003842012d07000000097661756c74202231220000000000000042013107000000074578616d706c650042012f0700000003322e300000000000 7b2276656e646f72223a2241636d65222c22736572766572223a227661756c74205c22315c22222c2270726f64756374223a224578616d706c65222c227365727665725f76657273696f6e223a22322e30222c226b6d6970223a22332e30222c226d65617375726564223a6e756c6c2c2272656369706573223a5b7b22726563697065223a2264656b222c2263616e223a22756e6b6e6f776e222c22776879223a227468652073657276657220646f6573206e6f742073617920697420697320612070726f64756374207468617420776173207665726966696564227d2c7b22726563697065223a227369676e696e67222c2263616e223a22756e6b6e6f776e222c22776879223a227468652073657276657220646f6573206e6f742073617920697420697320612070726f64756374207468617420776173207665726966696564227d5d7d
+data 2.1 666f726d61743a20310a6e616d653a206f72646572730a726563697065733a0a202064656b3a0a202020206f626a6563745f747970653a2053796d6d6574726963204b65790a20202020617474726962757465733a207b43727970746f6772617068696320416c676f726974686d3a204145532c2043727970746f67726170686963204c656e6774683a203235367d0a20207369676e696e673a0a202020206f626a6563745f747970653a204b657920506169720a20202020617474726962757465733a207b43727970746f6772617068696320416c676f726974686d3a204d4c2d4453412d36357d0a 42007c010000001042005c05000000040000000a00000000 7b2276656e646f72223a6e756c6c2c22736572766572223a6e756c6c2c2270726f64756374223a6e756c6c2c227365727665725f76657273696f6e223a6e756c6c2c226b6d6970223a22322e31222c226d65617375726564223a6e756c6c2c2272656369706573223a5b7b22726563697065223a2264656b222c2263616e223a226e6f222c22776879223a227468652073657276657220646f6573206e6f74206c6973742043726561746520696e2069747320616e7377657220746f205175657279227d2c7b22726563697065223a227369676e696e67222c2263616e223a226e6f222c22776879223a227468652073657276657220646f6573206e6f74206c69737420437265617465204b6579205061697220696e2069747320616e7377657220746f205175657279227d5d7d
+
 case agility_name_with_a_zero
 row Policies in YAML
 server none
 do Reads the policy `format: 1`, `name: "a\0b"`, where `\0` is the escape of YAML.
 then It is an error of the kind InvalidPolicy that says `zero character`: it is not the policy `a`.
+
+case agility_values_of_a_rule
+row Policies in YAML
+server none
+do Reads the policy of each line. The first lists the bytes of an IV, in hexadecimal, of digits alone and with letters; the second a whole number and one in hexadecimal; the third a number and a word, of a field whose type the library does not know; the fourth something else than a number, of a field that holds one; the fifth and the sixth a recipe that is rotated every 106751 days, the most there may be, and every 106752.
+then It is read, if the line says `taken`; if it says `refused`, it is an error of the kind InvalidPolicy.
+data taken 666f726d61743a20310a6e616d653a20610a72756c65733a0a20202d2072756c653a20610a202020206669656c643a2049562f436f756e7465722f4e6f6e63650a2020202064656e793a205b2230303030303030303030303030303031222c202230303030303030303030303030303061225d0a
+data taken 666f726d61743a20310a6e616d653a20610a72756c65733a0a20202d2072756c653a20610a202020206669656c643a205075626c6963204578706f6e656e740a2020202064656e793a205b332c202230783131225d0a
+data refused 666f726d61743a20310a6e616d653a20610a72756c65733a0a20202d2072756c653a20610a202020206669656c643a204170706c69636174696f6e20446174610a2020202064656e793a205b342c206162635d0a
+data refused 666f726d61743a20310a6e616d653a20610a72756c65733a0a20202d2072756c653a20610a202020206669656c643a20546167204c656e6774680a2020202064656e793a205b342c2038625d0a
+data taken 666f726d61743a20310a6e616d653a20610a726563697065733a0a2020613a0a202020206f626a6563745f747970653a2053796d6d6574726963204b65790a20202020726f746174655f65766572793a2031303637353120646179730a
+data refused 666f726d61743a20310a6e616d653a20610a726563697065733a0a2020613a0a202020206f626a6563745f747970653a2053796d6d6574726963204b65790a20202020726f746174655f65766572793a2031303637353220646179730a
 
 case agility_empty_list_of_signers
 row Policies in YAML
@@ -782,13 +1106,15 @@ data two two 4 taken
 case agility_old_keys_of_a_reencryption
 row Encrypting again only what the program, or the links of the server, say
 server test
-do Encrypts a text with AES-GCM under the key of a recipe, and migrates that key to a longer one; makes another active key. For each line, asks to encrypt the text again, with AES-GCM: its data says first the key that encrypted it (`its`) or the `other` one; second, the parameters it was encrypted with (`its`), or CTR and no tag (`ctr`); and the list of old keys has what the line says third: nothing (`none`), its key and its parameters (`its`), or the other key with its parameters (`other`).
+do Encrypts a text with AES-GCM under the key of a recipe, and migrates that key to a longer one; makes another active key. For each line, asks to encrypt the text again, with AES-GCM: its data says first the key that encrypted it (`its`) or the `other` one; second, the parameters it was encrypted with (`its`), the same with the tag cut to 12 bytes of its 16 (`cut`), or CTR and no tag (`ctr`); and the list of old keys has what the line says third: nothing (`none`), its key and its parameters (`its`), or the other key with its parameters (`other`).
 then It is encrypted again, if the line says `done`; if it says `refused`, the error is of the kind Refused.
 data its its none done
 data other its none refused
 data its ctr none refused
+data its cut none refused
 data its its its done
 data its ctr its refused
+data its cut its refused
 data its its other refused
 
 case agility_two_policies_do_not_sign_together
@@ -814,6 +1140,12 @@ row The certificate, the key or the pair that a link of KMIP 3.0 leads to by a *
 server test
 do On a server of KMIP 3.0 whose links say the Name of the object they lead to, renews the certificate named `web`, and then asks for it again.
 then Both renewals have no problem and give the same new certificate, which the old one says replaces it, of the same public key.
+
+case agility_task_a_request_at_a_time
+row The same tasks a request at a time
+server test
+do Encrypts a text with AES-GCM under the key of a recipe. Rotates that key by its name a request at a time, sending each with the client, and once asks for the next one without having given the answer. Encrypts the text again in the same way, where two requests go in one message. Reads the inventory without policies in the same way, and says of the first request for a key that it failed. Then begins another rotation, and says of its first request that it failed. In the languages other than Rust and C, asks in the same way for its rotation if it is due, and for the inventory with the policies. Last, begins with another guard to ask for the key by its name, closes that guard, and does the task to its end.
+then To ask without the answer is an error that changes nothing. The name leads to the new key, and the text is under it. The inventory is whole, and one key has as its error what the program said. The last rotation ends with the failure that the program gave (in Rust and C, with the one that says that a request failed), and there is no new key. A rotation that is not due makes nothing, and the inventory has the key with its recipe. The task that had begun gives the key without its guard.
 
 case agility_cancelled_check_ends_its_request
 row A task over the asynchronous pool that makes nothing
@@ -851,3 +1183,122 @@ row A task that is cancelled once the server made the key
 server test
 do Rotates a key by its name over the asynchronous pool, and cancels it while the Re-key is on its way. In Rust, drops it as soon as the server has answered the Re-key.
 then The program is told the new key, and, except in Rust, what was left to do in its problems.
+
+case agility_central_that_looks_at_who_comes
+row Whom a central server lets in
+server test
+do Starts a central server that gives a policy to the client `client`, and reads it with a store, once for each: a file of revocation lists with nothing in it and the names `kms.example.com` and `client`; `kms.example.com` alone; a file of lists with the certificate of the client in it; each of the two lists in memory; the authorities in the list of more files (`ca_files`), with each of the two lists in that of more files of theirs (`crl_files`); and 2 as the most items of a message.
+then The store has the policy with the first server, with the empty list in memory and with it in the list of files. With the others it says that its policies cannot be had.
+
+case agility_vendor_of_the_program
+row A vendor or a server profile that the program loaded, in the connection of a store: a file is loaded once, for the core and for crypto-agility
+server none
+do Makes a source of a central server with the options of a client that name the product `Acme KMS`, and one of a connection with the profile of `Common KMS` 1.0.0. Loads vendors/example.yaml and the text of that profile into the core, once each, and makes both again. In C, tells the core before what the library of crypto-agility loads with. In Rust, where there is one list, makes only the last ones, with a client. Then loads into the core a profile of `Cosmian KMS` that is known by the vendor `acme`, and asks a policy what a server that answers a Query with that vendor can do; in Java, C#, Python and Node.js, in a program of its own that has read the policy before anything else, and makes no connection.
+then The first two are refused, and the last two are taken. The report is that of a server measured as `Cosmian KMS`.
+
+case agility_log_of_the_program
+row The log of crypto-agility
+server test
+do Turns the logs on for warnings, as those of the library are, and starts a central server whose folder has a file, broken.yaml, that is not a policy. Then turns them off and starts another.
+then The program is given a line of the target `kmipkit::agility` that names `broken.yaml`, and nothing after the logs are off.
+
+case agility_store_with_a_client_of_the_program
+row A store with a client of the program
+server test
+do Reads with a store the policy of a central server, by a function that gives a client with a trace and a request hook, and changes the policy. Then reads it by its name with a client over a transport of the program, which carries the messages with another client; and again with a request hook that refuses each Get.
+then The first store has the policy, its trace is told of the Get, its hook is asked, and the change reaches it. The second has it too. The third says that its policies cannot be had, with the reason of the hook.
+
+case agility_defaults_by_name
+row The defaults of a store and of a central server, by name
+server none
+do Looks at the constant of each line, whose times are in milliseconds.
+then It has the value of the line.
+data every 1000
+data ping 10000
+data handshakes 64
+data handshakes_per_address 8
+data handshake_timeout 5000
+data max_connections 2048
+data max_connections_per_client 256
+data max_message_size 2097152
+data reconnect_shortest 1000
+data reconnect_longest 300000
+data shortest_interval 10
+data clients_file clients.yaml
+data state_folder .state
+data status_file status.json
+
+case agility_settings_of_a_connection
+row Reading them from a KMS over any connection
+server test
+do For each line, starts the server `watch` of the second word, whose only object is the policy `orders`, and takes a guard of a store that reads it from there as an Opaque Object (from a central server, if that word is `given`), and that fails if it cannot be had. The store connects as `client.pem` to `localhost`, trusting `ca.pem`, with the settings of the first word over these, in their order. Each has the name that it has in C; a file is one of the test server, `-` takes the setting away, `yes` for a passphrase is that of the test server, `retry` is its attempts, its delay, its backoff and its longest delay, with 0 for one not given, `vendors=cosmian` is Cosmian KMS, `profile` its version, `credentials` a Device Credential with that serial number, `time_stamp` a number of seconds or the time it is, and 192.0.2.1 an address where nobody answers (RFC 5737). Then asks the server for the fourth word (`seen`), where a `:` is a space.
+then The guard is there, or not, as the third word says, in less than twenty seconds, and the server says the last word. Four settings are not here, for nothing of a store shows them: `mask_names`, `extension_names`, `keep_unread_answer` and `pool_wait_ms`.
+data ca_file=-,ca_pem=ca.pem plain taken - -
+data ca_file=-,ca_files=ca.pem plain taken - -
+data ca_file=-,insecure_skip_verification=yes plain taken - -
+data certificate_file=-,key_file=-,certificate_pem=client.pem,key_pem=client.key plain taken - -
+data certificate_file=-,key_file=-,pkcs12_password=yes,pkcs12=server.p12 plain taken - -
+data key_file=client-encrypted.key,key_passphrase=yes plain taken - -
+data host=127.0.0.1,server_name=localhost plain taken name localhost
+data server_name=kms.example.com,require_subject_alt_name=yes common-name refused - -
+data cipher_list=ECDHE-ECDSA-AES128-GCM-SHA256 plain taken ciphers c02b
+data cipher_suites=TLS_AES_256_GCM_SHA384 plain taken suites 1302
+data groups=P-256 plain taken groups 0017
+data signature_algorithms=ECDSA+SHA256 plain taken signatures 0403
+data minimum_tls_version=1.3 plain taken versions 0304
+data maximum_tls_version=1.2 plain taken versions 0303
+data crl_file=revoked.crl plain refused - -
+data crl_files=revoked.crl plain refused - -
+data crl_pem=revoked.crl plain refused - -
+data connection=per-request plain taken connections 4
+data connection=per-request,disable_tls_session_reuse=yes sessions taken session no
+data https=yes plain taken asked:504f5354202f6b6d697020485454502f312e310d0a yes
+data https_path=/keys plain taken asked:504f5354202f6b65797320485454502f312e310d0a yes
+data encoding=json plain taken asked:7b22746167223a22526571756573744d65737361676522 yes
+data encoding=xml plain taken asked:3c526571756573744d6573736167653e yes
+data version=2.0 plain taken asked:42005c05000000040000001e00000000 no
+data versions=2.0 plain taken asked:42006a0200000004000000020000000042006b02000000040000000100000000 no
+data timeout_ms=500 silent refused - -
+data timeout_ms=500 mute refused - -
+data host=192.0.2.1,connect_timeout_ms=500 plain refused - -
+data exchange_timeout_ms=300 trickles refused - -
+data max_message_size=128 plain refused - -
+data max_depth=2 plain refused - -
+data max_message_items=4 plain refused - -
+data username=alice plain taken asked:616c696365 yes
+data username=alice,password=wonder plain taken asked:776f6e646572 yes
+data credentials=SN-0042 plain taken asked:534e2d30303432 yes
+data version=2.0,retry=2:0:0:0 loses-2 taken - -
+data version=2.0,retry=0:0:0:0 loses-1 refused - -
+data version=2.0,retry=3:1:1000000:20 loses-3 taken - -
+data connect_retry=2:0:0:0 closes-2 taken - -
+data negotiation=only-refusals unreadable-version refused - -
+data encoding=json,text_reading=strict loose refused - -
+data encoding=json,vendors=cosmian vendor taken - -
+data unreadable_attributes=keep given taken - -
+data identifier_check=off other-identifier taken - -
+data encoding=json,profile=5.30.0 plain taken asked:223078303030303030303822 yes
+data encoding=json,tag_names=hexadecimal plain taken asked:7b22746167223a22307834323030373822 yes
+data encoding=json,enumeration_names=hexadecimal plain taken asked:223078303030303030303822 yes
+data encoding=json,json_numbers=hexadecimal plain taken asked:223078303030303030303222 yes
+data encoding=json,time_stamp=7,json_date_times=hexadecimal plain taken asked:2230783030303030303030303030303030303722 yes
+data encoding=json,structure_types=written plain taken asked:7b22746167223a22526571756573744d657373616765222c2274797065223a2253747275637475726522 yes
+data encoding=xml,xml_namespace=written plain taken asked:3c526571756573744d65737361676520786d6c6e733d2275726e3a6f617369733a74633a6b6d69703a786d6c6e7322 yes
+data maximum_response_size=1048576 plain taken asked:42005002000000040010000000000000 yes
+data attestation_capable=yes plain taken asked:4200d306000000080000000000000001 yes
+data attestation_type=1 plain taken asked:4200c7050000000400000001 yes
+data server_correlation_value=answer-1 plain taken asked:616e737765722d31 yes
+data time_stamp=7 plain taken asked:42009209000000080000000000000007 yes
+data time_stamp=now plain taken asked:4200920900000008 yes
+
+case agility_central_server_with_a_depth
+row Its limits: the time to read or write
+server test
+do Starts a central server that reads messages of at most 1 level, and another that says no limit, and connects to each.
+then Only the second answers.
+
+case agility_renewal_of_a_reference
+row The key to verify, decrypt or renew with
+server test
+do On a server of KMIP 3.0 that names by reference what it finds (`links-by-name`), looks for the certificate named `web`, and makes a key pair, whose identifiers are references; then renews the certificate for the active public key of the pair, first with its identifier as a text, and then as it came.
+then The first is an error that says `reference`. The second gives a new certificate of that public key, without a problem.

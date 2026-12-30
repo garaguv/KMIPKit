@@ -196,13 +196,14 @@ so its text is not that of an object made through the hook.
   in Warn mode, never, because the policies were not applied. A key made
   by recipe is marked in any mode: it was made as the recipe says. Never
   in a *Locate*, which it would narrow.
-- **Never over the program's.** A request that has a mark of this
-  namespace already, in any of its lists of attributes, keeps it. A
-  *Description* is a mark only if it is exactly the JSON object above. Rules do not see the mark: a rule on
+- **Never over the program's.** A request that has a mark already, in any of
+  its lists of attributes, keeps it. In each of its places, a text is a mark only
+  if it is exactly the JSON object above: another one, also with this namespace, is
+  the program's. Rules do not see the mark: a rule on
   *Application Specific Information* applies to the program's only.
 - **Not marked when the program wrote the attribute.** A request that
   makes an object with an *Application Specific Information* of the
-  program's own (another namespace), or, with the mark in a *Vendor
+  program's own, or, with the mark in a *Vendor
   Attribute*, a vendor attribute of its own, is sent unmarked: a request
   hook may add fields, never a second one of a field the program wrote,
   and KMIPKit refuses a hook that does. It is neither refused nor
@@ -238,6 +239,11 @@ A program asks for a key by its *Name*, and gets the identifier of the one
 that is *Active*. If none is, or more than one is, that is an error: the
 library does not choose. The two keys of a pair have a name each.
 
+From 1.6.0 on, it is an error too if the server may have another key with the name that
+it does not give. One that says how many it found (*Located Items*) is asked once; one that does
+not, a second time, for those after the first (*Offset Items*). If it gives the same key
+again, nothing says that it is the only one: use its identifier with such a server.
+
 A key just made is *Pre-Active*: the program activates it (*Activate*),
 each key of a pair, before it is found by name. Nothing is remembered: a
 program that asks again after a rotation gets the new key.
@@ -257,7 +263,7 @@ it in one step.
   refused and the error says both values: *Re-key* does not change them. So
   it is if the server does not say one of them. And, from 1.6.0 on, if the recipe
   says `Sensitive: true` or `Extractable: false` and the server says that the key is
-  not so: the new one could leave the server too. The way out is a
+  not so, or says it in a way that cannot be read: the new one could leave the server too. The way out is a
   [migration](#replacing-a-key), which makes a new key by the recipe.
 - If its mark names another recipe, the rotation is refused too. A key
   without a mark, or whose mark names no recipe, is compared only by its
@@ -343,6 +349,8 @@ it was there. Some things to know when reading it:
 
 - The `fill` rules are run too: a rule that requires a field another one
   fills in does not refuse the key, although the key does not have it.
+- A rule limited by `when` to a field that the key does not have (*Block Cipher Mode*, of a
+  key without *Cryptographic Parameters*) is not about that key.
 - A rule limited by `names` looks at the names the key has. It does not apply
   to a replaced key, which has none, nor to the public key of a pair, unless
   a name of the rule is also its own (`orders-*`, or `orders-public`).
@@ -494,6 +502,36 @@ kmipkit policy rotate policies/ --dry-run
 kmipkit key create --policy policies/ --recipe payments-dek --name payments --activate
 ```
 
+### A task a request at a time
+
+A rotation, an inventory, a migration and the other tasks are several requests, and each one depends on
+the answer to the one before. The calls above send them with your client, or with your asynchronous
+pool. A program that has to send them its own way (in a queue that others fill too, a few each second, the
+next one tomorrow) asks for them one at a time: the task says the next request, the program sends it and
+gives its answer, until there are no more. The requests and the result are those of the call.
+
+1. Ask for what comes next. It is one request, or several that go in **one message** (a batch): they
+   decrypt and encrypt again, and one names the output of the other, so that the plaintext does not
+   leave the server. Those that say so go with *Ephemeral*.
+2. Send it with a client whose hook is the guard, as always, and of the KMIP version you said when you
+   began.
+3. Give the answer, or why there is none. **Give every failure**: some requests have to be
+   refused (a tag that is not right, to know that the server looks at it), and once the server made a new
+   key a failure does not end the task: the result has the new key, with what was left to do.
+4. When there is nothing more, ask for the result.
+
+A task that is not run to its end is closed. If the server had already made a new key, the result
+has it, as when the call is cancelled. The task lives in the memory of the program: if the program ends in the
+middle, begin again. A rotation that was cut is seen by looking for the key by its name. A migration that was cut stays as it
+is until the program begins it again, and then goes on with the [new key it had made](#replacing-a-key), if it can.
+
+The requests may have a plaintext: do not log them, nor write them to a disk.
+
+How, in [Rust](rust/agility.md#a-task-a-request-at-a-time), [C](c/agility.md#keys-by-name-rotation-and-the-inventory),
+[Java](java/agility.md#a-request-at-a-time), [C#](csharp/agility.md#a-request-at-a-time),
+[C++](cpp/agility.md#a-request-at-a-time), [Python](python/agility.md#a-request-at-a-time),
+[Go](go/agility.md#a-request-at-a-time) and [Node.js](node/agility.md#a-request-at-a-time).
+
 ## Another algorithm: migration
 
 In [Rust](rust/agility.md#migration-re-encryption-and-two-signatures),
@@ -555,7 +593,7 @@ Things to know:
   be the replacement: what the recipe says now, and linked both ways. If not,
   it changes nothing and fails as *unfinished*. That happens if the
   connection was lost before both keys were linked, or if the recipe changed
-  or went back before the end.
+  or went back before the end. Of a pair, the public key is looked at too.
 - **Unfinished has the keys apart**: the one with the name, the old one and
   the new one. **The old one has the data: never destroy it.** If the recipe
   changed, put the one of the new key back and migrate again. If not, and no
@@ -618,7 +656,8 @@ way with Cosmian KMS 5.30.0.
 - **What the data says of its key and its parameters is not believed** (from 1.6.0 on), since the
   new data has a good tag whatever the old was. The data is decrypted only if its key is the
   one in use, or one it replaced, and it has a tag that the server checks (GCM, CCM,
-  ChaCha20-Poly1305), whole or of 12 bytes at least. If neither the data nor its key says the
+  ChaCha20-Poly1305), of 12 bytes at least and, if the parameters of the data or the
+  key's own say a *Tag Length*, of exactly that length. If neither the data nor its key says the
   mode, the server chooses it, and the tag has to be there: to say the mode yourself, give the
   old key with its parameters, as below. Other data is refused, and no
   *Decrypt* is sent. Which keys it replaced, the *Replaced Object Link* of each says, from the key in
@@ -629,7 +668,8 @@ way with Cosmian KMS 5.30.0.
   of a server that does not keep the links, or of a mode that does not authenticate (CBC,
   CTR). Write the list from what the program knows, and not from what it
   kept with the data, unless something else says that nobody changed it. If the mode
-  authenticates, the tag has to be there all the same, as long as the *Tag Length* says.
+  authenticates, the tag has to be there all the same, as long as the *Tag Length* says: that
+  of the parameters or, if they leave it out, the key's own.
 - The parameters of the new data are the program's to say, or the key's own.
   They cannot be written in a recipe. What those of the program leave out,
   the server may take from the key's own: a rule that refuses what those say
@@ -666,7 +706,8 @@ a rule on the hash, whoever sends them chooses it.
 **How a rule on the parameters is applied.** A request names a key and no
 more. Here the rules see also the type, the names, the algorithm and the
 length of the real key, so `object_types`, `names` and `when` work. If the
-signature has no parameters, they are the key's own. The rules see:
+signature has no parameters, they are the key's own: those of the public key and those of the
+private one, which signed. The rules see:
 
 - the *Hashing Algorithm* and the *Padding Method* that are written, and
   those in the name of the *Digital Signature Algorithm* (*SHA-1 with RSA
@@ -694,7 +735,11 @@ both keys by the policies in force when it is called: a refresh meanwhile does
 not mix two versions of them. `reencrypt`
 does not encrypt with parameters, written or the key's own, that a rule
 refuses; if nobody says the mode, it is not refused, as in any *Encrypt*. A
-rule on what nobody says is for `require`.
+rule on what nobody says is for `require`: here it sees the real key too, so
+with `when: {Cryptographic Algorithm: AES}` and `require: true` on *Block Cipher Mode*, a mode
+that neither the parameters nor the key say is refused. If only the key says it, and other
+parameters are given, the answer is "unknown". Neither uses a key with an algorithm, a length
+or a curve that the rules would not let be made now, also if its recipe does not say it.
 
 A rule limited to some names is about a key that has one. A migrated key has
 none, so if the rule would refuse it with a name, the answer is "unknown".
@@ -779,7 +824,8 @@ policy, or a KMS's every *Opaque Object* would be read.
   never be put in force (not signed, say). Of why a version was refused, 4,096 bytes are kept.
 - **When the policies cannot be had** (the folder or the server cannot be
   read, the folder holds none, two objects have one name, or the server says
-  it found more objects than it gave; from a
+  it found more objects than it gives, or gives the same ones again when it is
+  asked for the next and does not say how many there are; from a
   folder, also a policy whose file is gone or cannot be read, or that two
   files say), the store keeps the last valid ones in force, by default, or
   refuses every request until they are back (the guards that enforce; one that
@@ -844,10 +890,12 @@ version before publishing it, and accepts none over the network.
   policies as from any KMIP server, and listens on a connection of its own.
   A lost connection is opened again after a wait that grows.
 - It runs as a program, `kmipkit-agility-server`, or inside a Rust program.
-- **One trusted certificate can hold every connection.** The server limits the
-  connections open in all, not those of one program: whoever has a certificate
-  of its authority can take them all, and the other programs get no new
-  version meanwhile. Give it an authority of its own.
+- **Many trusted certificates can hold every connection.** The server limits the
+  connections open in all, and those of one Common Name: 256 unless told
+  otherwise, and 32 for all the clients without a line in `clients.yaml`,
+  together (from 1.6.0 on). Whoever has certificates of its authority with
+  enough names that have a line can still take them all, and the other programs
+  get no new version meanwhile. Give it an authority of its own.
 
 [How to run it, and what it does](agility/central-server.md).
 
@@ -897,6 +945,53 @@ How, in [Rust](rust/agility.md#whether-a-kms-can-make-the-keys),
 [Go](go/agility.md#whether-a-kms-can-make-the-keys) and
 [Node.js](node/agility.md#whether-a-kms-can-make-the-keys). A program that
 registers no KMS answers that it has none to check.
+
+## The reports as JSON
+
+A program that keeps the reports, or hands them to another one, has each as one JSON document. It is
+the same in the eight languages, and [the C library](c/agility.md) gives nothing else. A later version
+may add a field, and does not change one; the order of the fields says nothing. No document has the bytes of a cryptographic key, a password or a PIN. The texts of a
+server and of a program are in them as they came: JSON has their control characters escaped, and
+whoever shows them has to do it again.
+
+| Report | What it is |
+|---|---|
+| `KmsReport` | [What a KMS can do of a policy](#can-the-kms-do-it) (from 1.6.0 on) |
+| `CheckAnswer` | What a program answered to the check of a central server (from 1.6.0 on) |
+| `ClientReport` | What a [central server](#the-central-server) knows of a connection (from 1.6.0 on) |
+| `Inventory` | [The keys of a server](#the-inventory) |
+| `CertificateInventory` | [Its certificates](certificates.md) |
+
+It is `to_json()` in Rust, `json()` in Java, `Json` in C#, `json` in C++, Python and Node.js, and
+`JSON` in Go, where the first one is a `KMSReport`. In Rust, and in the first three of Java, it is
+written from the fields that the value has; elsewhere it is what the library gave, and in a value that
+the program made it is empty or null. The
+[CSV and the CBOM](#the-inventory) of an inventory that the program filtered have the keys that remain in it, in every language.
+
+A `KmsReport`:
+
+```json
+{"kmip":"2.1","measured":{"product":"Cosmian KMS","version":"5.30.0"},"product":"KMS","recipes":[{"can":"no","recipe":"legacy","why":"the server does not say that it does Create"}],"server":null,"server_version":"5.30.0","vendor":"Cosmian"}
+```
+
+| Key | |
+|---|---|
+| `kmip` | The version of KMIP of the connection |
+| `vendor`, `server`, `product`, `server_version` | What the server says it is, or null |
+| `measured` | The product and the version that the recipes were compared with, or null |
+| `recipes` | Of each recipe, in the order of the policy: its name, `can` (`yes`, `no` or `unknown`) and `why` |
+
+A `CheckAnswer` has `cn`, `connection` (a number, or null), `trouble` (what `has_trouble` says) and
+`outcome`: its `state` (`checked`, `no connections`, `invalid`, `unsupported`, `not connected`,
+`no answer` or `failed`), with `connections` if it is `checked`, each a `KmsReport` with the `name` of
+the connection, or the `name` and an `error`; and with `why` if it is `invalid` or `failed`.
+
+A `ClientReport` has `number`, `identity`, `address` (or null), `connected`, `listening`, `policies`
+(or null) and `deliveries`, each with `policy`, `object`, `answer` (`applied`, `refused`, `failed` or
+`kept`) and `why` (or null).
+
+The two inventories have `complete` and `keys`, or `certificates`; what is in each of them is
+[in the header of the C library](../crates/kmipkit-agility-ffi/include/kmipkit_agility.h).
 
 ## In each language
 

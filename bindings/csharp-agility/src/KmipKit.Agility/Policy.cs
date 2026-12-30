@@ -304,8 +304,8 @@ public sealed class TrustedKey : NativeObject
 
 /// <summary>
 /// Server profiles (docs/profiles/format.md) loaded into the agility library, for
-/// <see cref="ServerConnection.ProfileProduct"/>. Each library has its own: a profile loaded with the core's
-/// <see cref="Profile"/> is not seen here, so a program that needs one in both loads it in both.
+/// <see cref="ServerConnection.ProfileProduct"/>. From 1.6.0 on a profile loaded with the core's
+/// <see cref="Profile"/> is here too, and needs no call of this.
 /// </summary>
 public static class Profiles
 {

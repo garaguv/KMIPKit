@@ -20,6 +20,7 @@ use crate::codegen::Spec;
 use crate::ffi;
 use crate::ffi_header;
 use crate::ident;
+use crate::starts;
 
 const HEADER: &str = "crates/kmipkit-ffi/include/kmipkit.h";
 const OPERATIONS_HEADER: &str = "crates/kmipkit-ffi/include/kmipkit_operations.h";
@@ -243,6 +244,15 @@ fn generate(root: &Path) -> Result<Vec<(String, String)>, String> {
     files.push((
         "IAsyncOperations.g.cs".into(),
         operations_interface(&operations, true),
+    ));
+    files.push((
+        "OperationShortcuts.g.cs".into(),
+        operation_shortcuts(&operations)?,
+    ));
+
+    files.push((
+        "../../../tests/KmipKit.Tests/OperationStarts.g.cs".into(),
+        operation_starts(&operations)?,
     ));
 
     let attributes = attributes::load(root)?;
@@ -1386,6 +1396,7 @@ fn request(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, 
         let _ = writeln!(out, "            {prop} = {expr},");
     }
     out.push_str("        };\n    }\n\n");
+    from_item(&mut out, &class, "request", "FromNative", &op_const);
 
     let _ = writeln!(
         out,
@@ -1404,6 +1415,20 @@ fn request(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, 
             .collect::<String>()
     );
     Ok(out)
+}
+
+/// The `FromItem` of a request or of a response, which reads its payload.
+fn from_item(out: &mut String, class: &str, what: &str, read: &str, operation: &str) {
+    let title = upper_camel(what);
+    let _ = writeln!(
+        out,
+        "    /// <summary>Reads this {what} from its payload, an item (<em>{title} Payload</em>). From 1.6.0 on.</summary>\n\
+         \x20   /// <param name=\"payload\">The item.</param>\n\
+         \x20   /// <param name=\"version\">The version of KMIP it is written in.</param>\n\
+         \x20   /// <exception cref=\"KmipException\">It is not the payload of that operation in that version.</exception>\n\
+         \x20   public static unsafe {class} FromItem(Item payload, KmipVersion version) =>\n\
+         \x20       FromItem(payload, Spec.Operation.{operation}, version, (nuint)sizeof(NativeStruct), {read});\n",
+    );
 }
 
 fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, String> {
@@ -1509,6 +1534,19 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
             of = upper_camel(&operation.snake),
         );
     }
+
+    let op_const = operation.spec_constant()?;
+    from_item(&mut out, &class, "response", "Read", &op_const);
+    let _ = writeln!(
+        out,
+        "    /// <summary>\n\
+         \x20   /// The payload of this response as an item (<em>Response Payload</em>), as <paramref name=\"version\"/>\n\
+         \x20   /// writes it, with its extensions: for a transport of the program that answers by itself. From 1.6.0 on.\n\
+         \x20   /// </summary>\n\
+         \x20   /// <exception cref=\"KmipException\">That version cannot say it.</exception>\n\
+         \x20   public unsafe Item ToItem(KmipVersion version) =>\n\
+         \x20       ToItem(Spec.Operation.{op_const}, version, (nuint)sizeof(NativeStruct), Write);\n",
+    );
 
     // Read from native struct.
     let _ = writeln!(
@@ -1945,6 +1983,171 @@ fn operations_interface(operations: &[Operation], asynchronous: bool) -> String 
     }
     out.push_str("}\n");
     out
+}
+
+/// What the test of the operations calls each shortcut of [`operation_shortcuts`] with.
+fn operation_starts(operations: &[Operation]) -> Result<String, String> {
+    let mut cases = String::new();
+    for operation in operations {
+        let Some(start) = starts::of(&operation.snake)? else {
+            continue;
+        };
+        let mut given = Vec::new();
+        for name in start.takes {
+            let field = operation.request.fields.iter().find(|f| f.name == *name);
+            let field = field.ok_or_else(|| format!("{}: no field {name}", operation.snake))?;
+            let value = format!("r.{}", upper_camel(name));
+            given.push(match field.kind {
+                Kind::Ids if (operation.snake.as_str(), *name) == starts::ONE => value + "![0]",
+                _ if field.kind.csharp_type().ends_with('?') => value + "!",
+                _ => value,
+            });
+        }
+        let _ = writeln!(
+            cases,
+            "        {}{} => on.{}({}),",
+            operation.request_class(),
+            if given.is_empty() { "" } else { " r" },
+            operation.method(),
+            given.join(", ")
+        );
+    }
+    let mut out = file_start(&[], "KmipKit.Tests");
+    out.push_str(
+        "/// <summary>The shortcut of each operation, called with the values of a request that has every field.</summary>\n\
+         internal static class OperationStarts\n{\n",
+    );
+    for on in ["Client", "AsyncPool"] {
+        let _ = writeln!(
+            out,
+            "    /// <summary>Null for those that are written by hand.</summary>\n    \
+             internal static object? Of({on} on, object request) => request switch\n    {{\n{cases}        \
+             _ => null,\n    }};{}",
+            if on == "Client" { "\n" } else { "" }
+        );
+    }
+    out.push_str("}\n");
+    Ok(out)
+}
+
+/// `OperationShortcuts`: the starts of the Rust client that `IShortcuts` does not
+/// have ([`starts`]). Extension methods, which are looked at last: a program that
+/// writes `client.Check(new() { ... })` goes on calling the method of the request.
+fn operation_shortcuts(operations: &[Operation]) -> Result<String, String> {
+    let mut out = file_start(
+        &["System.Collections.Generic", "System.Threading.Tasks"],
+        NAMESPACE,
+    );
+    out.push_str(
+        "/// <summary>\n\
+         /// The shortcuts of the operations that <see cref=\"IShortcuts\"/> has no class for, on a <see cref=\"Client\"/> and on\n\
+         /// an <see cref=\"AsyncPool\"/>: each takes what the Rust client's call of the same name takes, and gives an\n\
+         /// <see cref=\"OperationCall{TRequest, TResult}\"/>, whose <c>With</c> sets any other field:\n\
+         /// <c>client.Check(id).With(request =&gt; request.LeaseTime = 60).Send()</c>. docs/csharp/shortcuts.md has the list. From\n\
+         /// 1.6.0 on.\n\
+         /// </summary>\n\
+         public static class OperationShortcuts\n{\n",
+    );
+    let mut first = true;
+    for operation in operations {
+        let Some(start) = starts::of(&operation.snake)? else {
+            continue;
+        };
+        let class = operation.request_class();
+        let mut taken = Vec::new();
+        for name in start.takes {
+            let field = operation.request.fields.iter().find(|f| f.name == *name);
+            let field = field.ok_or_else(|| format!("{}: no field {name}", operation.snake))?;
+            let parameter = lower_camel_param(starts::parameter(&operation.snake, name));
+            let given = |cs: &str, value: String| (parameter.clone(), cs.to_string(), value);
+            taken.push(match field.kind {
+                Kind::Ids if (operation.snake.as_str(), *name) == starts::ONE => {
+                    vec![given(
+                        "Id",
+                        format!("[ShortcutStarts.RequireId({parameter})]"),
+                    )]
+                }
+                Kind::Id => vec![given(
+                    "Id",
+                    format!("ShortcutStarts.RequireId({parameter})"),
+                )],
+                Kind::Item if *name == "attribute_reference" => {
+                    ["uint", "VendorAttributeName", "Item"]
+                        .map(|cs| {
+                            given(
+                                cs,
+                                format!("ShortcutStarts.AttributeReference({parameter})"),
+                            )
+                        })
+                        .to_vec()
+                }
+                kind if field.absent => vec![given(kind.csharp_type(), parameter.clone())],
+                kind => vec![given(
+                    kind.csharp_type().trim_end_matches('?'),
+                    parameter.clone(),
+                )],
+            });
+        }
+        let fills = match start.fills {
+            None => None,
+            Some((field, starts::Fill::TypeOf(object))) => Some(format!(
+                "{} = ShortcutStarts.ObjectTypeOf({})",
+                upper_camel(field),
+                lower_camel_param(object)
+            )),
+            Some((field, starts::Fill::Value(table, value))) => Some(format!(
+                "{} = Spec.{}.{}",
+                upper_camel(field),
+                ident::camel(table, table)?,
+                ident::camel(table, value)?
+            )),
+        };
+        for given in starts::choices(&taken) {
+            let sets: Vec<String> = given
+                .iter()
+                .zip(start.takes)
+                .map(|((_, _, value), name)| format!("{} = {value}", upper_camel(name)))
+                .chain(fills.clone())
+                .collect();
+            let request = if sets.is_empty() {
+                format!("new {class}()")
+            } else {
+                format!("new {class} {{ {} }}", sets.join(", "))
+            };
+            for (owner, result, via) in [
+                (
+                    "Client client",
+                    operation.response_class(),
+                    "client.SyncVia",
+                ),
+                (
+                    "AsyncPool pool",
+                    format!("Task<{}>", operation.response_class()),
+                    "pool.AsyncVia",
+                ),
+            ] {
+                let call = format!("OperationCall<{class}, {result}>");
+                let parameters: String = given
+                    .iter()
+                    .map(|(parameter, cs, _)| format!(", {cs} {parameter}"))
+                    .collect();
+                if !std::mem::take(&mut first) {
+                    out.push('\n');
+                }
+                let _ = writeln!(
+                    out,
+                    "    /// <summary>Starts {}: <see cref=\"{class}\"/> with these fields.</summary>\n    \
+                     public static {call} {}(this {owner}{parameters}) =>\n        \
+                     new({request}, {via}<{class}, {}, {call}>());",
+                    xml_escape(&operation.title),
+                    operation.method(),
+                    operation.response_class(),
+                );
+            }
+        }
+    }
+    out.push_str("}\n");
+    Ok(out)
 }
 
 // ---------------------------------------------------------------------------
@@ -2561,6 +2764,13 @@ fn c_names(
     }
     // Not `AsyncPool.CancelAsync()`, the operation.
     names.insert("kmip_async_pool_cancel".into(), "CancellationToken".into());
+    for (c, csharp) in [
+        ("kmip_settings_naming", "Settings.ToNaming()"),
+        ("kmip_error_problem_at", "KmipException.Problems"),
+        ("kmip_vendor_validate", "Kmip.ValidateVendor()"),
+    ] {
+        names.insert(c.into(), csharp.into());
+    }
     // Not `AsyncPool.Get()`, the operation.
     names.insert("kmip_async_pool_get".into(), "AsyncPool.GetAsync()".into());
 

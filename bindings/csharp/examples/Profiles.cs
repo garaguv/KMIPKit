@@ -79,7 +79,9 @@ internal static class Profiles
             GetResponse got = client.Send(
                 new GetRequest().WithUniqueIdentifier(key).WithKeyFormatType(KeyFormatType.Raw),
                 new Call().WithUnreadableAttributes(UnreadableAttributes.Keep));
-            Console.WriteLine($"  created a key of {8 * client.KeyBytes(got.Object!).Length} bits and read it back");
+            byte[] material = client.KeyBytes(got.Object!);
+            Console.WriteLine($"  created a key of {8 * material.Length} bits and read it back");
+            System.Security.Cryptography.CryptographicOperations.ZeroMemory(material);
         }
         finally
         {

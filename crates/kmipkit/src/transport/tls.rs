@@ -603,7 +603,8 @@ impl TlsConfig {
     pub(super) fn open(&self, host: &str, port: u16) -> Result<SslStream<Socket>, Error> {
         let mut offered = true;
         let mut opened = self.open_once(host, port, &mut offered);
-        if let (true, Err(error @ Error::Handshake(_))) = (offered, &opened) {
+        // Whatever the failure is, one of time too: some servers never answer.
+        if let (true, Err(error)) = (offered, &opened) {
             lines::whole_handshake(host, port, error);
             opened = self
                 .open_once(host, port, &mut false)
@@ -1437,7 +1438,7 @@ pub(super) const LOOKS: usize = 2;
 
 /// The most it takes: OpenSSL goes on for as long as the other end sends what is
 /// not data.
-const LOOK_TIME: Duration = Duration::from_secs(1);
+pub(super) const LOOK_TIME: Duration = Duration::from_secs(1);
 
 /// Whether the connection can carry another request, as far as can be seen
 /// without waiting: it was not closed, and no bytes but those that
@@ -1732,6 +1733,8 @@ pub(super) struct Socket {
     deadline: Option<Deadline>,
     /// How long after the next byte that arrives the deadline is.
     from_next_byte: Option<Duration>,
+    /// [`has_moved`](Socket::has_moved).
+    moved: bool,
 }
 
 /// When the exchange under way must end, and the timeouts of each read and
@@ -1760,7 +1763,13 @@ impl Socket {
             write,
             deadline: None,
             from_next_byte: None,
+            moved: false,
         }
+    }
+
+    /// Whether a byte came or went since this was last asked.
+    pub(super) fn has_moved(&mut self) -> bool {
+        std::mem::take(&mut self.moved)
     }
 
     /// The connection, for whoever may shut it down from another thread.
@@ -1938,6 +1947,7 @@ impl Read for Socket {
             self.wait_to_read()?;
         }
         let read = self.uninterrupted(TcpStream::read_timeout, |mut tcp| tcp.read(buffer))?;
+        self.moved |= read > 0;
         if read > 0
             && let Some(limit) = self.from_next_byte
         {
@@ -1950,10 +1960,12 @@ impl Read for Socket {
 impl Write for Socket {
     fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
         self.within_deadline(false)?;
-        if self.waits_in_steps() {
-            return self.write_in_steps(bytes);
-        }
-        self.uninterrupted(TcpStream::write_timeout, |mut tcp| tcp.write(bytes))
+        let written = match self.waits_in_steps() {
+            true => self.write_in_steps(bytes),
+            false => self.uninterrupted(TcpStream::write_timeout, |mut tcp| tcp.write(bytes)),
+        }?;
+        self.moved |= written > 0;
+        Ok(written)
     }
 
     fn flush(&mut self) -> io::Result<()> {
@@ -2171,7 +2183,7 @@ impl fmt::Debug for TlsTransport {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
 
     /// A word that is the option of no language tells a program nothing.
@@ -2234,36 +2246,37 @@ mod tests {
         }
     }
 
+    /// One end of a connection without certificates: a key that both have.
+    pub(in crate::transport) fn with_a_key(method: SslMethod) -> Ssl {
+        const KEY: [u8; 16] = [7; 16];
+        let mut context = SslContextBuilder::new(method).unwrap();
+        context
+            .set_max_proto_version(Some(SslVersion::TLS1_2))
+            .unwrap();
+        context.set_cipher_list("PSK-AES128-GCM-SHA256").unwrap();
+        context.set_psk_server_callback(|_, _, key| {
+            key[..KEY.len()].copy_from_slice(&KEY);
+            Ok(KEY.len())
+        });
+        context.set_psk_client_callback(|_, _, name, key| {
+            name[..2].copy_from_slice(b"a\0");
+            key[..KEY.len()].copy_from_slice(&KEY);
+            Ok(KEY.len())
+        });
+        Ssl::new(&context.build()).unwrap()
+    }
+
     /// The records that are not data are read by OpenSSL, as many as there are:
     /// what ends the look is the time of the reads.
     #[test]
     fn a_look_at_a_connection_has_a_time() {
-        const KEY: [u8; 16] = [7; 16];
-        // Without certificates: a key that both have.
-        let context = |method| {
-            let mut context = SslContextBuilder::new(method).unwrap();
-            context
-                .set_max_proto_version(Some(SslVersion::TLS1_2))
-                .unwrap();
-            context.set_cipher_list("PSK-AES128-GCM-SHA256").unwrap();
-            context.set_psk_server_callback(|_, _, key| {
-                key[..KEY.len()].copy_from_slice(&KEY);
-                Ok(KEY.len())
-            });
-            context.set_psk_client_callback(|_, _, name, key| {
-                name[..2].copy_from_slice(b"a\0");
-                key[..KEY.len()].copy_from_slice(&KEY);
-                Ok(KEY.len())
-            });
-            Ssl::new(&context.build()).unwrap()
-        };
         let connected = || {
             let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
             let tcp = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
             let accepted = listener.accept().unwrap().0;
-            let server = context(SslMethod::tls_server());
+            let server = with_a_key(SslMethod::tls_server());
             let serving = std::thread::spawn(move || server.accept(accepted).unwrap());
-            let client = context(SslMethod::tls_client());
+            let client = with_a_key(SslMethod::tls_client());
             let client = client.connect(Socket::new(tcp)).unwrap();
             (client, serving.join().unwrap())
         };

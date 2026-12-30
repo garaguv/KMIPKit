@@ -40,10 +40,19 @@ SOURCE = Path(kmipkit.__file__).parent
 
 # Functions of the ABI the binding has no use for, and why.
 NOT_WRAPPED = {
+    "kmip_loaded_also": "kmipkit-agility calls it, with its own function",
     # kmip_send_with with no call is the same, and the binding always passes one.
     "kmip_send": "kmip_send_with with a null call",
     "kmip_pool_send_with": "Pool.send takes a client and sends with it",
     "kmip_async_send": "kmip_async_send_with with a null call",
+    # Pool.close waits by closing the clients it lent, and both pools know
+    # whether they are closed.
+    "kmip_pool_close_and_wait": "Pool.close",
+    "kmip_pool_is_closed": "Pool.closed",
+    "kmip_async_pool_is_closed": "AsyncPool.closed",
+    "kmip_async_pool_new": "kmip_async_pool_open with a null opening",
+    "kmip_respond": "kmip_respond_within with neither a time nor limits",
+    "kmip_respond_with": "kmip_respond_within with 0 items",
     # An error is copied into the exception at once: nothing is lent to keep.
     "kmip_error_clone": "errors are copied into a KmipError",
     # The class of an error says it (test_origin_and_logs.py compares them).
@@ -73,6 +82,7 @@ NOT_WRAPPED = {
     "kmip_item_at_mut": "items read from an Item are copies",
     # What the binding knows without asking the library.
     "kmip_pool_close": "Pool.close closes its clients itself",
+    "kmip_settings_naming": "Settings.naming makes a Naming of Python",
     "kmip_listener_is_closed": "Listener.closed says whether close was called",
     "kmip_envelope_key": "Envelope.key gives what it was made with",
     "kmip_listener_options_verifies_clients": "ListenerOptions.verifies_clients reads its field",
@@ -346,6 +356,9 @@ def test_every_type_of_item() -> None:
     assert Item.long_integer(Tag.USAGE_LIMITS_TOTAL, 1 << 40).get_long_integer() == 1 << 40
     assert Item.big_integer(Tag.MODULUS, 65537).get_bytes() == b"\x01\x00\x01"
     assert Item.big_integer(Tag.MODULUS, -1).get_bytes() == b"\xff"
+    # The fewest bytes here; a multiple of eight, with its sign, when it is written.
+    assert Item.big_integer(Tag.MODULUS, -128).get_bytes() == b"\x80"
+    assert Item.big_integer(Tag.MODULUS, -128).encode()[7:] == b"\x08" + b"\xff" * 7 + b"\x80"
     assert Item.boolean(Tag.SENSITIVE, True).get_boolean() is True
     assert Item.text(Tag.OBJECT_GROUP, "group").get_text() == "group"
     assert Item.bytes(Tag.KEY_MATERIAL, b"\x00\x01").get_bytes() == b"\x00\x01"

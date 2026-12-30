@@ -117,7 +117,7 @@ recipes:
 | `attributes` | no | The attributes of the object; for a key pair, of both keys (*Common Attributes*). |
 | `private_key_attributes` | no | For a `Key Pair` only: the attributes of the private key. |
 | `public_key_attributes` | no | For a `Key Pair` only: the attributes of the public key. |
-| `rotate_every` | no | How old a key may be before [`rotate_if_due`](../agility.md#rotating-a-key) rotates it: a whole number, 1 or more, one space, and `days` or `hours` (`day` and `hour` too): `90 days`, `12 hours`. Without it the key is never due. Not for `Secret Data`, which KMIP has no operation to rotate. A program with a version of the library that does not know this key refuses the whole policy: upgrade the programs first, then publish it. |
+| `rotate_every` | no | How old a key may be before [`rotate_if_due`](../agility.md#rotating-a-key) rotates it: a whole number, 1 or more, one space, and `days` or `hours` (`day` and `hour` too): `90 days`, `12 hours`. At most 106,751 days, some 292 years, which is what every language can hold. Without it the key is never due. Not for `Secret Data`, which KMIP has no operation to rotate. A program with a version of the library that does not know this key refuses the whole policy: upgrade the programs first, then publish it. |
 
 `rotate_every` is for the program: it rotates nothing by itself, and is not
 sent to the server. To have the server rotate the key, if it does that,
@@ -375,7 +375,7 @@ key made by recipe has one already, and a `fill` of it adds nothing.
 | a number | one number, a list, or a range | `warn: 128`, `allow: [128, 256]`, `allow: {at_least: 256}`, `deny: {at_most: 2047}`, `allow: {at_least: 2048, at_most: 4096}` |
 | a text | one text, or a list; `*` stands for any text | `deny: [test-*]` |
 | the identifier of an object (*Unique Identifier*, *Public Key Link*) | a text, as above, or the name of a value of the *Unique Identifier* enumeration | `deny: [root-*]`, `deny: ID Placeholder` |
-| an attribute (*Attribute Reference*) | its name, as a value of an enumeration | `deny: [Name]` |
+| an attribute (*Attribute Reference*) | its name, as a value of an enumeration. A request of KMIP 3.0 that names it with a text (what to wrap with a key) is seen too | `deny: [Name]` |
 | a boolean | `true`, `false` | `allow: false` |
 
 The type is the field's: the one the library reads the attribute with
@@ -384,7 +384,8 @@ mistake), or, for a field inside one, the one it reads it with there
 (*Tag Length*, inside *Cryptographic Parameters*, is a number). For a
 field whose type the library cannot tell (*Application Data*, which it
 does not read alone), the values say it, and must all be of one type:
-`[4, abc]` is a mistake; a number or `true` so written also matches a
+`[4, abc]` is a mistake (not so bytes and Big Integers, `["01", "0a"]` or `[3, 0x11]`: they are
+written with digits alone or with letters too); a number or `true` so written also matches a
 text that is written the same, so `"007"` matches the text `007` and not `7`. A range takes `at_least`, `at_most` or
 both, is for numbers only (not for a field whose type the library cannot
 tell), and may not be empty.
@@ -476,9 +477,10 @@ later one, and a policy it applied is not dropped because its file or its
 object is gone: the source counts as unavailable until it is given again,
 unless its last version taken was a deprecation. Off by default, since the library writes no file it was not
 asked for: a store that asks for signatures says at `warn` that it has none.
-The processes of one program may share the file (from 1.6.0 on): each keeps the
-higher serials that the others wrote, and they take turns with a file beside it,
-of the same name and `.lock`. Two programs need two files, since each asks its
+The processes of one program may share the file (from 1.6.0 on): before each new version,
+a process reads it again, takes nothing older than what the others took, and keeps
+their higher serials. They take turns with a file beside it,
+of the same name and `.lock`, which cannot be a link on Linux and macOS. Two programs need two files, since each asks its
 source for every policy of its file.
 Without the file the [local floor](../agility.md#where-policies-are-kept-the-store)
 stays the defence of what must never be allowed. A deprecation is a

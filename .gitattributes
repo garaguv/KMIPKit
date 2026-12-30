@@ -8,6 +8,8 @@ crates/kmipkit-ffi/tests/*.txt text eol=lf
 crates/kmipkit-probe/tests/transcripts/*.jsonl text eol=lf
 # What a run of the probe must give, compared as a text by every language.
 crates/kmipkit-probe/tests/scenarios/*.txt text eol=lf
+# The example of a profile, in which tests replace whole lines.
+crates/kmipkit/tests/profile-files/*.yaml text eol=lf
 # The version of a policy is a hash of its bytes, and the documentation shows it.
 docs/agility/samples/*.yaml text eol=lf
 # The vectors of an envelope, and the texts of the verification programs.

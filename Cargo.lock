@@ -134,7 +134,7 @@ checksum = "625cf4599c43d69a16996ce2573fc80745a0b0300c962f0bfa11d55b6cab2b2d"
 dependencies = [
  "bitflags",
  "cryptoki-sys",
- "libloading",
+ "libloading 0.8.9",
  "log",
  "secrecy",
 ]
@@ -145,7 +145,7 @@ version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f1fd850498411e4057f1cba79e6e2bc7cbe960544c1046ab46d4685c403a1121"
 dependencies = [
- "libloading",
+ "libloading 0.8.9",
 ]
 
 [[package]]
@@ -379,7 +379,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit"
-version = "1.5.1"
+version = "1.6.0"
 dependencies = [
  "foreign-types",
  "josekit",
@@ -401,7 +401,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit-agility"
-version = "1.5.1"
+version = "1.6.0"
 dependencies = [
  "kmipkit",
  "libc",
@@ -414,11 +414,11 @@ dependencies = [
 
 [[package]]
 name = "kmipkit-agility-ffi"
-version = "1.5.1"
+version = "1.6.0"
 dependencies = [
  "kmipkit",
  "kmipkit-agility",
- "libloading",
+ "libloading 0.9.1",
  "log",
  "openssl",
  "zeroize",
@@ -435,7 +435,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit-cli"
-version = "1.5.1"
+version = "1.6.0"
 dependencies = [
  "kmipkit",
  "kmipkit-agility",
@@ -449,7 +449,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit-ffi"
-version = "1.5.1"
+version = "1.6.0"
 dependencies = [
  "josekit",
  "kmipkit",
@@ -474,7 +474,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit-pkcs11"
-version = "1.5.1"
+version = "1.6.0"
 dependencies = [
  "cryptoki",
  "cryptoki-sys",
@@ -488,7 +488,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit-probe"
-version = "1.5.1"
+version = "1.6.0"
 dependencies = [
  "kmipkit",
  "log",
@@ -521,6 +521,7 @@ dependencies = [
  "log",
  "openssl",
  "rustls",
+ "serde_json",
  "tokio",
 ]
 
@@ -535,6 +536,16 @@ name = "libloading"
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d7c4b02199fee7c5d21a5ae7d8cfa79a6ef5bb2fc834d6e9058e89c825efdc55"
+dependencies = [
+ "cfg-if",
+ "windows-link 0.2.1",
+]
+
+[[package]]
+name = "libloading"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a1832accd5a4ca2795ace4d05d15c4039be15b62d3b950eff99746a990e3cc10"
 dependencies = [
  "cfg-if",
  "windows-link 0.2.1",

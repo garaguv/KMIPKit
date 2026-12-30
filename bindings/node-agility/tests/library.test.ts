@@ -1,32 +1,16 @@
 // The library the package opens, and that all of it is bound.
 
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { pathToFileURL } from 'node:url';
 
 import { openLibrary } from 'kmipkit/internal';
 
-import { ROOT } from './helpers.ts';
+import { alone, ROOT } from './helpers.ts';
 import * as ffi from '../src/ffi.ts';
+import * as agility from '../src/index.ts';
 import { lib, library } from '../src/library.ts';
-
-const INDEX = pathToFileURL(join(import.meta.dirname, '../src/index.ts')).href;
-
-/** Runs `code`, a module, in a process of its own, where no library is loaded. */
-function alone(code: string, environment: Record<string, string> = {}): string {
-  return execFileSync(
-    process.execPath,
-    ['--input-type=module', '-e', `const agility = await import('${INDEX}');\n${code}`],
-    {
-      env: { ...process.env, ...environment },
-      encoding: 'utf8',
-      cwd: join(import.meta.dirname, '..'),
-    },
-  ).trim();
-}
 
 test('every function of the header is bound, and found in the library', () => {
   const header = join(ROOT, 'crates/kmipkit-agility-ffi/include/kmipkit_agility.h');
@@ -82,4 +66,29 @@ test('loadLibrary takes a path, once', () => {
     { KMIPKIT_AGILITY_LIBRARY: '' },
   );
   assert.equal(said, 'the kmipkit-agility library is already loaded');
+});
+
+test('what `using` ends is what `dispose` and `close` end', async () => {
+  const ended: string[] = [];
+  for (const [name, one] of Object.entries(agility)) {
+    if (typeof one !== 'function') continue;
+    const made = one.prototype as Partial<Disposable & AsyncDisposable> | undefined;
+    if (made === undefined) continue;
+    const calls: string[] = [];
+    const each = {
+      dispose: () => calls.push('dispose'),
+      close: () => {
+        calls.push('close');
+        return Promise.resolve();
+      },
+    };
+    const now = made[Symbol.dispose];
+    const later = made[Symbol.asyncDispose];
+    if (now === undefined && later === undefined) continue;
+    now?.call(each as unknown as Disposable);
+    await later?.call(each as unknown as AsyncDisposable);
+    assert.equal(calls.length, 1, name);
+    ended.push(name);
+  }
+  assert.ok(ended.length >= 5, ended.join(' '));
 });

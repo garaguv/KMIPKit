@@ -42,8 +42,8 @@ msgid "A cryptographic provider or HSM implementation: cryptographic operations 
 msgstr "암호 프로바이더나 HSM 구현: 암호 작업은 KMIP 서버에서 실행됩니다. 프로그램에서 실행되는 [봉투 암호화와 블라인드 인덱스](1), 서명 확인은 예외입니다. KMIP 서버가 아닙니다."
 
 #: docs/cpp.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "버전 1.5.1(첫 안정 릴리스는 1.0.0). 태그는 [`cpp-v1.5.1`](1)입니다. `kmipkit-cpp`로 패키징되며(`find_package(kmipkit-cpp)`와 `pkg-config`) [변경 이력](2)이 있습니다. MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3). 지금까지 실제 서버 세 개를 상대로 테스트했습니다([테스트한 것](4)). [안정성](5)을 참고하세요."
+msgid "Version 1.6.0 (the first stable release was 1.0.0), tagged [`cpp-v1.6.0`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgstr "버전 1.6.0(첫 안정 릴리스는 1.0.0). 태그는 [`cpp-v1.6.0`](1)입니다. `kmipkit-cpp`로 패키징되며(`find_package(kmipkit-cpp)`와 `pkg-config`) [변경 이력](2)이 있습니다. MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3). 지금까지 실제 서버 세 개를 상대로 테스트했습니다([테스트한 것](4)). [안정성](5)을 참고하세요."
 
 #: docs/cpp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [Python](5), [Go](6), [Node.js](7)."
@@ -286,8 +286,8 @@ msgid "or in a project that adds the binding with `add_subdirectory` or `FetchCo
 msgstr "또는 `add_subdirectory`나 `FetchContent`로 바인딩을 추가하는 프로젝트에서 그 앞에 `set(KMIPKIT_CPP_FETCH_C ON)`. 이미 찾은 라이브러리(`KMIPKIT_C_LIBRARY`, 저장소의 `target/`, 시스템의 것)가 있으면 대신 그것을 사용합니다. Linux에서 아카이브의 라이브러리는 시스템의 OpenSSL 3(`libssl.so.3`)을 사용하며, 이것이 설치되어 있어야 합니다. Windows에서는 프로그램을 실행할 때 그 `bin/`이 `PATH`에 있어야 합니다. `cmake --install`은 C 라이브러리를 설치하지 않습니다. 설치된 바인딩이면 (`build/_kmipkit/`이나 아래의 아카이브에서) 같은 접두사의 `lib` 폴더에 복사하거나, 프로그램을 구성할 때 `-DKMIPKIT_C_LIBRARY`로 지정하세요. 프로그램이 어떤 OpenSSL을 사용하는지는 `kmipkit::openssl_version()`이 말하고, FIPS 프로바이더로 실행하는 방법은 [FIPS 140](1)에 있습니다. `KMIPKIT_AGILITY_CPP_FETCH_C`는 [암호 민첩성](2)에 대해, 복제본에서는 코어의 라이브러리에 대해서도 같은 일을 합니다."
 
 #: docs/cpp/install.md
-msgid "Download the C library archive for your platform from the GitHub release [`v1.5.1`](1) and the C++ source archive `kmipkit-cpp-1.5.1.tar.gz` from the same one:"
-msgstr "GitHub 릴리스 [`v1.5.1`](1)에서 플랫폼에 맞는 C 라이브러리 아카이브와, 같은 릴리스에서 C++ 소스 아카이브 `kmipkit-cpp-1.5.1.tar.gz`를 내려받으세요:"
+msgid "Download the C library archive for your platform from the GitHub release [`v1.6.0`](1) and the C++ source archive `kmipkit-cpp-1.6.0.tar.gz` from the same one:"
+msgstr "GitHub 릴리스 [`v1.6.0`](1)에서 플랫폼에 맞는 C 라이브러리 아카이브와, 같은 릴리스에서 C++ 소스 아카이브 `kmipkit-cpp-1.6.0.tar.gz`를 내려받으세요:"
 
 #: docs/cpp/install.md
 msgid "Verify downloads against their checksums as described in [releases.md](1)."
@@ -622,8 +622,8 @@ msgid "**No other dependencies**: builds with CMake 3.21+ and a C++20 compiler a
 msgstr "**다른 의존성 없음**: CMake 3.21 이상과 C++20 컴파일러로 `kmipkit_c`를 상대로 빌드합니다. GCC, Apple Clang, MSVC로 테스트합니다([어디서](1))."
 
 #: bindings/cpp/README.md
-msgid "The release [`v1.5.1`](1) has the sources, `kmipkit-cpp-1.5.1.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
-msgstr "릴리스 [`v1.5.1`](1)에는 소스 `kmipkit-cpp-1.5.1.tar.gz`와 플랫폼에 맞는 라이브러리 `kmipkit_c`가 있습니다. CMake로 전자를 후자를 상대로 빌드하세요([방법](2)). 1.1.0부터 `-DKMIPKIT_CPP_FETCH_C=ON`은 CMake가 후자를 직접 내려받아 확인하게 합니다([방법](3))."
+msgid "The release [`v1.6.0`](1) has the sources, `kmipkit-cpp-1.6.0.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
+msgstr "릴리스 [`v1.6.0`](1)에는 소스 `kmipkit-cpp-1.6.0.tar.gz`와 플랫폼에 맞는 라이브러리 `kmipkit_c`가 있습니다. CMake로 전자를 후자를 상대로 빌드하세요([방법](2)). 1.1.0부터 `-DKMIPKIT_CPP_FETCH_C=ON`은 CMake가 후자를 직접 내려받아 확인하게 합니다([방법](3))."
 
 #: bindings/cpp/README.md
 msgid "From the repository root:"
@@ -724,6 +724,10 @@ msgstr "`Client::over(transport, version)`은 TLS 대신 `kmipkit::CustomTranspo
 #: docs/cpp/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `throw kmipkit::LibraryError(kmipkit::ErrorKind::Configuration, why)`. The call fails with a `ConfigurationError` whose `nothing_was_sent()` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
 msgstr "무언가를 쓰기 전에 보낼 수 없음을 알게 된 전송 계층(터널에 너무 큰 메시지, 아직 열리지 않은 터널)은 `throw kmipkit::LibraryError(kmipkit::ErrorKind::Configuration, why)`로 그렇다고 알립니다. 호출은 `nothing_was_sent()`가 참인 `ConfigurationError`로 실패합니다. 전송 계층은 닫지 않으며 다음 호출이 이를 사용합니다. 1.5.0부터."
+
+#: docs/cpp/connecting.md
+msgid "Whatever else `exchange` throws is a `ConnectionError` in the call, and the transport is closed. `kmipkit::LibraryError(kind, why)` of another kind that a connection fails with is that of the call too, from 1.6.0 on: `Timeout`, `Tls` (the handshake failed, so that nothing was sent), `Http` and `InvalidResponse`. A `std::system_error` of `std::errc::timed_out` is `Timeout`."
+msgstr "`exchange`가 던지는 다른 모든 것은 호출에서 `ConnectionError`이며, 전송 계층을 닫습니다. 연결이 실패하면서 던지는 다른 종류의 `kmipkit::LibraryError(kind, why)`는 1.6.0부터 호출의 종류도 됩니다: `Timeout`, `Tls`(핸드셰이크가 실패하여 아무것도 보내지 않음), `Http`, `InvalidResponse`. `std::errc::timed_out`인 `std::system_error`는 `Timeout`입니다."
 
 #: docs/cpp/connecting.md
 msgid "Besides `exchange` and `close`, a transport may override these. From 1.4.0 on."
@@ -894,8 +898,8 @@ msgid "Use `kmipkit::Structures` helpers for common KMIP objects (`key_block`, `
 msgstr "흔한 KMIP 객체에는 `kmipkit::Structures` 도우미(`key_block`, `symmetric_key`, `public_key`, `private_key`, `certificate`, `secret_data`, `opaque_object`, `revocation_reason`, `link`, `name`, `attribute_reference`, `vendor_attribute`, `unique_identifier`, `username_password_credential`, `key_wrapping_specification`, `cryptographic_domain_parameters`)를, 암호, 해시, 패딩의 매개변수에는 `kmipkit::CryptographicParameters`를 사용하세요. 안에 식별자가 있는 것(`link`, `unique_identifier`, `key_wrapping_specification`)은 어느 KMIP 버전으로 쓸지인 `client.version()`을 받습니다. `client.unique_identifier(tag, text)`는 그 클라이언트의 버전으로, 다른 태그의 식별자를 만듭니다."
 
 #: docs/cpp/requests.md
-msgid "Three more read an item: `object_type_of(object)` says which type of object it is, and `link_type_of(link)` and `linked_object_of(link)`, the type of a *Link* and the object it names. Each is empty if the item does not say."
-msgstr "세 가지가 더 항목을 읽습니다: `object_type_of(object)`는 어떤 타입의 객체인지, `link_type_of(link)`와 `linked_object_of(link)`는 *Link*의 타입과 지정하는 객체를 말합니다. 항목이 말하지 않으면 각각 비어 있습니다."
+msgid "Three more read an item: `object_type_of(object)` says which type of object it is, and `link_type_of(link)` and `linked_object_of(link)`, the type of a *Link* and the object it names. Each is empty if the item does not say. In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `link_to` takes an `Id` (`Id::by_name(\"new-key\")`), and `linked_id_of(link)` gives one, with its kind. From 1.6.0 on."
+msgstr "세 가지가 더 항목을 읽습니다: `object_type_of(object)`는 어떤 타입의 객체인지, `link_type_of(link)`와 `linked_object_of(link)`는 *Link*의 타입과 지정하는 객체를 말합니다. 항목이 말하지 않으면 각각 비어 있습니다. KMIP 3.0에서 링크는 객체의 식별자 대신 *Name*을 말할 수 있습니다. `link_to`는 `Id`(`Id::by_name(\"new-key\")`)를 받고, `linked_id_of(link)`는 종류와 함께 이를 줍니다. 1.6.0부터."
 
 #: docs/cpp/requests.md
 msgid "The identifiers of KMIP 3.0 have types of their own (`Item::identifier`, `Item::reference`, `Item::name_reference`); `as_text()` reads them as it reads a Text String. Two items are equal (`==`) if their tag, type and value are; a *Big Integer* is its bytes, so `01` is not `00 01`."
@@ -954,12 +958,12 @@ msgid "`client.key_bytes(object)` gives the key or secret of an object that *Get
 msgstr "`client.key_bytes(object)`는 *Get*이 반환한 객체의 키나 시크릿을 `Secret`으로 주며, `Structures::key_bytes(object, version)`은 클라이언트 없이 이를 합니다. 객체에 바이트로 된 키가 없으면(래핑된 키, 인증서) 이유를 말하며 `InvalidArgumentError`를 던집니다."
 
 #: docs/cpp/requests.md
-msgid "The names of the specification"
-msgstr "명세의 이름"
-
-#: docs/cpp/requests.md
 msgid "`tag_name`, `value_name`, `mask_describe`, `version_name` and `link_tag` (`kmipkit/version.hpp`) say how the specification calls a number, `tag_in_version(tag, version)` whether a version of KMIP has a tag, and `library_version()` and `abi_version()` which `kmipkit_c` is running, and `openssl_version()` (from 1.1.0 on) which OpenSSL it runs with, and `fips_state()` (from 1.5.0 on) whether [its FIPS module is in use](1)."
 msgstr "`tag_name`, `value_name`, `mask_describe`, `version_name`, `link_tag`(`kmipkit/version.hpp`)는 명세가 숫자를 어떻게 부르는지, `tag_in_version(tag, version)`은 KMIP의 한 버전에 태그가 있는지, `library_version()`과 `abi_version()`은 어떤 `kmipkit_c`가 실행 중인지, `openssl_version()`(1.1.0부터)은 그것이 어떤 OpenSSL을 사용하는지, `fips_state()`(1.5.0부터)는 [그 FIPS 모듈을 사용 중인지](1) 말합니다."
+
+#: docs/cpp/requests.md
+msgid "For a name that a program reads from its configuration, `value_from_name(Tag::HashingAlgorithm, \"SHA-256\")` and `tag_from_name(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there, and give nothing if there is none; `value_in_version(tag, value, version)` says whether a version of KMIP has a value. `tag_wire_name(tag)` and `value_wire_name(tag, value)` give the name of JSON and XML; `all_tags()` is every tag, and `values_of(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on."
+msgstr "프로그램이 구성에서 읽는 이름을 위해, `value_from_name(Tag::HashingAlgorithm, \"SHA-256\")`과 `tag_from_name(\"Unique Identifier\")`는 명세의 이름이나 JSON과 XML의 이름(`SHA_256`, `UniqueIdentifier`)을 거기에 쓰인 그대로 받으며, 없으면 비어 있는 값을 줍니다. `value_in_version(tag, value, version)`은 KMIP의 버전에 값이 있는지 알려 줍니다. `tag_wire_name(tag)`와 `value_wire_name(tag, value)`는 JSON과 XML의 이름을 줍니다. `all_tags()`는 모든 태그이고, `values_of(tag)`는 태그가 담는 열거형의 모든 값, 또는 마스크의 모든 비트입니다. *PKCS#11 Function*과 *PKCS#11 Return Code*에는 PKCS#11의 이름(`C_Initialize`, `OK`)이 있으며, 메시지에는 그 번호로 들어갑니다. 이 모두는 1.6.0부터입니다."
 
 #: docs/cpp/requests.md
 msgid "More than the fields: a call"
@@ -976,6 +980,10 @@ msgstr "필드는 받은 그대로 보냅니다. 라이브러리는 어느 것�
 #: docs/cpp/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`CallOptions::exchange_timeout` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool::exchange` does it without waiting."
 msgstr "**클라이언트의 자격 증명은 추가하지 않습니다.** 메시지에 자체 자격 증명이 있거나, 서버가 인증서로 클라이언트를 알아야 합니다. 메시지는 그대로 보내고 응답은 판단하지 않습니다. 서버의 거부는 예외가 아니라 다른 것과 같은 응답입니다. 연결에 속한 것은 그대로 적용됩니다: 크기 한도, 시간 제한(이 메시지에는 `CallOptions::exchange_timeout`), 인코딩(JSON이나 XML인 연결은 둘 다 변환함), 끊겼을 때 다시 열기, 트레이스. 서버에 도달했을 수 있는 메시지는 절대 다시 보내지 않습니다. [요청 훅](1)은 이를 보고 통과시키거나 거부합니다. `AsyncPool::exchange`는 기다리지 않고 이를 합니다."
+
+#: docs/cpp/requests.md
+msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `info.extensions` of a response go with it, and nothing else of its `info`. A request that the version cannot say is an `InvalidRequestError`, and an item that is not the payload of that operation an `InvalidArgumentError`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
+msgstr "모든 작업에서 양방향으로 동작합니다. 프로그램의 전송 계층이 받거나 [요청 훅](1)이 보는 항목에서 요청을 만들 수도 있고, 스스로 응답하는 전송 계층을 위해 응답의 항목을 만들 수도 있습니다. 응답의 `info.extensions`는 함께 들어가지만, `info`의 다른 것은 들어가지 않습니다. 버전이 나타낼 수 없는 요청은 `InvalidRequestError`이고, 그 작업의 페이로드가 아닌 항목은 `InvalidArgumentError`입니다. 메시지의 나머지인 헤더와 배치 항목은 [태그로](2) 접근합니다."
 
 #: docs/cpp/requests.md
 msgid "`client.send_raw(req)` and `client.send_raw(req, call)` execute any operation and return the raw response payload as a `kmipkit::Item` without parsing it into a typed response struct. The same method exists on `AsyncPool`."
@@ -1110,8 +1118,16 @@ msgid "The six cryptographic ones work in parts too: `first_part()` on the first
 msgstr "암호에 관한 여섯 개는 여러 파트로도 동작합니다: 첫 요청에 `first_part()`(*Init Indicator*), 앞의 응답이 준 값으로 `correlation_value(bytes)`, 마지막 요청에 `last_part()`(*Final Indicator*)."
 
 #: docs/cpp/shortcuts.md
-msgid "For any other field, take the request with `.into_request()`, change it and send it with `client.send(req)`."
-msgstr "다른 필드에는 `.into_request()`로 요청을 꺼내 바꾸고 `client.send(req)`로 보내세요."
+msgid "For any other field, `.with([](auto& request) { ... })` changes the request, from 1.6.0 on; or take it with `.into_request()`, change it and send it with `client.send(req)`."
+msgstr "다른 필드에는 1.6.0부터 `.with([](auto& request) { ... })`로 요청을 바꾸거나, `.into_request()`로 요청을 꺼내 바꾸고 `client.send(req)`로 보내세요."
+
+#: docs/cpp/shortcuts.md
+msgid "From 1.6.0 on there is one for each other operation too, which takes what Rust's takes. It gives an `OperationCall`: any other field is set with `.with([](auto& request) { ... })`."
+msgstr "1.6.0부터는 다른 작업마다 하나씩 있으며, Rust의 것과 같은 것을 받습니다. `OperationCall`을 주며, 다른 필드는 `.with([](auto& request) { ... })`로 지정합니다."
+
+#: docs/cpp/shortcuts.md
+msgid "The *Object Type* of `import_object` is read from the object, that of `create_split_key` is *Split Key*, and the *Put Function* of `put` is *New*. The first argument has its type written: what is only between braces, `client.check({...})`, is the request."
+msgstr "`import_object`의 *Object Type*은 객체에서 읽고, `create_split_key`의 것은 *Split Key*이며, `put`의 *Put Function*은 *New*입니다. 첫 번째 인수에는 타입을 씁니다. 중괄호만 쓴 `client.check({...})`는 요청입니다."
 
 #: docs/cpp/shortcuts.md
 msgid "`client.retire(id, reason)` (and `async_pool.retire(id, reason)`) is a compound helper that safely takes a key out of service regardless of its current state:"
@@ -1326,8 +1342,8 @@ msgid "`correlation_value()`: asynchronous correlation token on `PendingError`."
 msgstr "`correlation_value()`: `PendingError`의 비동기 상관 토큰."
 
 #: docs/cpp/errors.md
-msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one (from 1.6.0 on)."
-msgstr "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: 재시도와 버전에 관한 술어. 첫 번째 것은 `ConfigurationError`에서는 키, 봉투, 이전이 첫 요청 뒤에 실패하면 false이고, 어떤 오류에서든 요청을 여러 개 보내는 호출(`retire`, `rewrap`, 이전, [암호 민첩성](1) 작업)이 요청을 하나라도 보낸 뒤에는 false입니다(1.6.0부터)."
+msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError` of a key, an envelope, a cloud or a transfer, the first is false, whenever it came; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one (from 1.6.0 on)."
+msgstr "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: 재시도와 버전에 관한 술어. 첫 번째 것은 키, 봉투, 클라우드, 이전의 `ConfigurationError`에서는 언제 나온 것이든 false이고, 어떤 오류에서든 요청을 여러 개 보내는 호출(`retire`, `rewrap`, 이전, [암호 민첩성](1) 작업)이 요청을 하나라도 보낸 뒤에는 false입니다(1.6.0부터)."
 
 #: docs/cpp/errors.md
 msgid "`closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
@@ -1344,6 +1360,14 @@ msgstr "`unread_answer()`: `keep_unread_answer`로 요청했으면, 읽을 수 �
 #: docs/cpp/errors.md
 msgid "`unread_encoding()`: the encoding that answer arrived in, kept or not; `std::nullopt` for any other error. From 1.6.0 on."
 msgstr "`unread_encoding()`: 그 응답이 도착한 인코딩. 응답을 보관했는지와는 관계없습니다. 다른 오류이면 `std::nullopt`입니다. 1.6.0부터."
+
+#: docs/cpp/errors.md
+msgid "`problems()`: all that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A vector of `LoadProblem`."
+msgstr "`problems()`: 거부된 벤더 파일([직접 만드는 벤더](1))에서 잘못된 것 모두를 하나씩: 줄, 열, 키, 그리고 무엇이 잘못되었는지. 프로필이면 첫 번째 것만. 1.6.0부터. `LoadProblem`의 벡터."
+
+#: docs/cpp/errors.md
+msgid "`sent()`: a `Sent`, how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `std::nullopt` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr "`sent()`: `Sent`. 서버가 거부한 요청을 어떻게 썼는지: 작업, 인코딩, 사용한 설정(호출의 것, 그다음 연결의 것, 그다음 프로필의 것), 프로필. 설정이 원인일 수 있는지 알려 줍니다. 서버가 거부한 것이 아니거나 라이브러리가 요청을 쓰지 않았으면 `std::nullopt`. 1.6.0부터."
 
 #: docs/cpp/errors.md
 msgid "After a failed *Create* or *Destroy*, what matters is whether the server may have done it:"
@@ -2058,6 +2082,10 @@ msgid "*Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now`, or `TimeStamp::At` 
 msgstr "*Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now`, 또는 `time_stamp_at`과 함께 쓰는 `TimeStamp::At`."
 
 #: docs/cpp/settings.md
+msgid "`fields.or_else(others)` gives these fields, and those of `others` for what these do not say. From 1.6.0 on."
+msgstr "`fields.or_else(others)`는 이 필드들과, 이것이 말하지 않는 것에 대해서는 `others`의 필드를 줍니다. 1.6.0부터."
+
+#: docs/cpp/settings.md
 msgid "Given to `Listener::bind` ([answering the server](1)). Zero in `timeout`, `handshake_timeout` or `message_timeout` is refused (`InvalidArgumentError`). `lopts.wipe()` overwrites its secrets with zeros."
 msgstr "`Listener::bind`에 줍니다([서버에 응답하기](1)). `timeout`, `handshake_timeout`, `message_timeout`의 0은 거부합니다(`InvalidArgumentError`). `lopts.wipe()`는 그 시크릿을 0으로 덮어씁니다."
 
@@ -2106,8 +2134,8 @@ msgid "How long the whole TLS handshake may take. Negative: no bound beyond `tim
 msgstr "TLS 핸드셰이크 전체에 걸릴 수 있는 시간. 음수: 읽기와 쓰기마다의 `timeout` 외에 제한 없음."
 
 #: docs/cpp/settings.md
-msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The file is read again for each connection. From 1.6.0 on."
-msgstr "연결하는 쪽의 인증서와 그 체인을 찾아볼 폐기 목록. 파일은 연결마다 다시 읽습니다. 1.6.0부터."
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in: all count. A file is read again for each connection. From 1.6.0 on."
+msgstr "연결하는 쪽의 인증서와 그 체인을 찾아볼 폐기 목록. 모두 적용됩니다. 파일은 연결마다 다시 읽습니다. 1.6.0부터."
 
 #: docs/cpp/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve()` throws `TimeoutError` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout`. Negative: no bound beyond `timeout` for each read and write. From 1.2.0 on."
@@ -2172,6 +2200,10 @@ msgstr "JSON만: 숫자와 날짜가 16진수 문자열입니다."
 #: docs/cpp/settings.md
 msgid "Only the forms of the Profiles are read."
 msgstr "프로필(Profiles) 명세의 형식만 읽습니다."
+
+#: docs/cpp/settings.md
+msgid "`client.settings().naming({\"Cosmian KMS\"})` gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr "`client.settings().naming({\"Cosmian KMS\"})`는 클라이언트의 설정에서, 클라이언트처럼 쓰고 읽는 것을 만들어 줍니다. 이름을 이해할 제품을 함께 지정합니다. 1.6.0부터."
 
 #: docs/cpp/settings.md
 msgid "The binding reads none. `kmipkit_c` reads two, once, when it is first used: `KMIPKIT_LOG`, the level of its logs, and `KMIPKIT_LOG_FILE`, the file they go to instead of the standard error ([the library's logs](1)). `Probe::command` reads the options of the command from `KMIPKIT_PROBE_...` too ([the probe](2)). OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the authorities of the system. The examples read `KMIP_HOST` and its like ([examples](3))."
@@ -2346,8 +2378,8 @@ msgid "`kmipkit::Pool` manages a bounded pool of `Client` connections. Any threa
 msgstr "`kmipkit::Pool`은 개수가 제한된 `Client` 연결의 풀을 관리합니다. 어느 스레드든 `pool.get()`(또는 블록하지 않는 `pool.try_get()`)으로 `Client`를 빌릴 수 있습니다. 빌린 `Client`는 소멸하거나 닫힐 때 자동으로 연결을 풀에 돌려줍니다:"
 
 #: docs/cpp/concurrency.md
-msgid "Inspect capacity and idle connections with `pool.size()` and `pool.idle()`, how many are lent with `pool.in_use()` (from 1.2.0 on) and whether the pool is open with `pool.is_open()` (from 1.3.0 on), and close the pool early with `pool.close()`: it waits for the calls in progress, and closes the clients still borrowed; `size`, `idle` and `in_use` are 0 from then on. `pool_wait` is how long `get()` waits for a free connection; with zero, and with `try_get()`, it does not wait."
-msgstr "용량과 사용 중이 아닌 연결은 `pool.size()`와 `pool.idle()`로, 빌려준 수는 `pool.in_use()`(1.2.0부터)로, 풀이 열려 있는지는 `pool.is_open()`(1.3.0부터)으로 살펴보고, `pool.close()`로 풀을 일찍 닫으세요. 이는 진행 중인 호출을 기다리고 아직 빌려 간 클라이언트를 닫습니다. 그때부터 `size`, `idle`, `in_use`는 0입니다. `pool_wait`는 `get()`이 비어 있는 연결을 기다리는 시간입니다. 0이거나 `try_get()`이면 기다리지 않습니다."
+msgid "Inspect capacity and idle connections with `pool.size()` and `pool.idle()`, how many are lent with `pool.in_use()` (from 1.2.0 on) and whether the pool is open with `pool.is_open()` (from 1.3.0 on), and close the pool early with `pool.close()`: it waits for the calls in progress, and closes the clients still borrowed; `size`, `idle` and `in_use` are 0 from then on. `pool.close_now()`, from 1.6.0 on, does not wait: the calls in progress end as they would, and what the pool has is freed then, on a thread of its own; every other call of the pool and of its clients throws `ClosedError`. `pool_wait` is how long `get()` waits for a free connection; with zero, and with `try_get()`, it does not wait."
+msgstr "용량과 사용 중이 아닌 연결은 `pool.size()`와 `pool.idle()`로, 빌려준 수는 `pool.in_use()`(1.2.0부터)로, 풀이 열려 있는지는 `pool.is_open()`(1.3.0부터)으로 살펴보고, `pool.close()`로 풀을 일찍 닫으세요. 이는 진행 중인 호출을 기다리고 아직 빌려 간 클라이언트를 닫습니다. 그때부터 `size`, `idle`, `in_use`는 0입니다. 1.6.0부터 있는 `pool.close_now()`는 기다리지 않습니다. 진행 중인 호출은 원래대로 끝나고, 풀이 가진 것은 그때 자체 스레드에서 해제합니다. 풀과 그 클라이언트의 다른 모든 호출은 `ClosedError`를 던집니다. `pool_wait`는 `get()`이 비어 있는 연결을 기다리는 시간입니다. 0이거나 `try_get()`이면 기다리지 않습니다."
 
 #: docs/cpp/concurrency.md
 msgid "`pool.send(request)` and `pool.send(request, call)` (from 1.5.0 on) send one request without taking a client: the pool takes one for it and has it back at the end. For several requests one after another, or for the shortcuts (`client.encrypt(...)`), take a client."
@@ -2414,6 +2446,18 @@ msgid "Once `close()` has begun, they throw `ClosedError`, as on a closed pool."
 msgstr "`close()`가 시작된 뒤에는 닫힌 풀에서처럼 `ClosedError`를 던집니다."
 
 #: docs/cpp/concurrency.md
+msgid "Opening and closing it without waiting"
+msgstr "기다리지 않고 열고 닫기"
+
+#: docs/cpp/concurrency.md
+msgid "`AsyncPool::open_async(options, size, stop)` gives a `std::future` of the pool, which is opened on a thread of its own. A `std::stop_token` ends the opening, with a `CancelledError`; `AsyncPool::open` takes one too."
+msgstr "`AsyncPool::open_async(options, size, stop)`는 풀의 `std::future`를 주며, 풀은 자체 스레드에서 엽니다. `std::stop_token`으로 여는 것을 끝낼 수 있으며, 그러면 `CancelledError`가 됩니다. `AsyncPool::open`도 이를 받습니다."
+
+#: docs/cpp/concurrency.md
+msgid "`pool.close()` waits for every request given, and so does the destructor. `pool.close_now()` does not, nor the destructor after it. The requests under way end as they would; those that wait for a connection fail with a `ConfigurationError` and are not sent; those sent later fail with a `ClosedError`. It may be called from anywhere, a function that the pool calls included."
+msgstr "`pool.close()`는 넘긴 모든 요청을 기다리며, 소멸자도 그렇습니다. `pool.close_now()`는 기다리지 않으며, 그 뒤의 소멸자도 기다리지 않습니다. 진행 중인 요청은 원래대로 끝납니다. 연결을 기다리는 요청은 `ConfigurationError`로 실패하며 보내지 않습니다. 나중에 보낸 요청은 `ClosedError`로 실패합니다. 풀이 호출하는 함수를 포함해 어디에서든 호출할 수 있습니다."
+
+#: docs/cpp/concurrency.md
 msgid "`AsyncPool::over(transport, version)` is [`Client::over`](1) for an `AsyncPool`. The transport is a `kmipkit::AsyncTransport`: `exchange` starts sending the message and returns, and the answer is given to its `AsyncReply`."
 msgstr "`AsyncPool::over(transport, version)`은 `AsyncPool`을 위한 [`Client::over`](1)입니다. 전송 계층은 `kmipkit::AsyncTransport`이며, `exchange`는 메시지 보내기를 시작하고 반환하며, 응답은 그 `AsyncReply`에 줍니다."
 
@@ -2434,8 +2478,8 @@ msgid "`reply.fail_unsent(why)`, or throwing an error of the kind `ErrorKind::Co
 msgstr "`reply.fail_unsent(why)`, 또는 종류가 `ErrorKind::Configuration`인 오류를 던지는 것은 아무것도 보내지 않았다는 뜻입니다. 요청은 `ConfigurationError`로 실패하고, 그 `nothing_was_sent()`는 참이며, 전송 계층은 다음 요청을 위해 남습니다."
 
 #: docs/cpp/concurrency.md
-msgid "An exchange that is not answered in 120 seconds, or in the `exchange_timeout` of its `CallOptions`, fails with a `TimeoutError`. An answer that comes later, even after the pool was closed, is dropped. With no limit (a negative one), an answer that never comes holds up `pool.close()` for ever. A transport that passes the limit of a call on overrides `limit_next_exchange(timeout)`, which is called before `exchange`."
-msgstr "120초 안에, 또는 `CallOptions`의 `exchange_timeout` 안에 응답받지 못한 교환은 `TimeoutError`로 실패합니다. 나중에 온 응답은 풀을 닫은 뒤라도 버립니다. 제한이 없으면(음수) 절대 오지 않는 응답이 `pool.close()`를 영원히 붙잡습니다. 호출의 제한을 전달하는 전송 계층은 `exchange` 전에 호출되는 `limit_next_exchange(timeout)`을 재정의합니다."
+msgid "An exchange that is not answered in the time that `exchange_timeout()` of the transport (from 1.6.0 on; 0: 120 seconds; negative: no limit) says, or in the `exchange_timeout` of its `CallOptions`, fails with a `TimeoutError`. An answer that comes later, even after the pool was closed, is dropped. With no limit (a negative one), an answer that never comes holds up `pool.close()` for ever. A transport that passes the limit of a call on overrides `limit_next_exchange(timeout)`, which is called before `exchange`."
+msgstr "전송 계층의 `exchange_timeout()`이 말하는 시간(1.6.0부터. 0: 120초, 음수: 제한 없음) 안에, 또는 `CallOptions`의 `exchange_timeout` 안에 응답받지 못한 교환은 `TimeoutError`로 실패합니다. 나중에 온 응답은 풀을 닫은 뒤라도 버립니다. 제한이 없으면(음수) 절대 오지 않는 응답이 `pool.close()`를 영원히 붙잡습니다. 호출의 제한을 전달하는 전송 계층은 `exchange` 전에 호출되는 `limit_next_exchange(timeout)`을 재정의합니다."
 
 #: docs/cpp/concurrency.md
 msgid "`close` is called once: when an exchange fails, runs out of time or is cancelled, before its future is ready, or else when the pool is closed. The pool cannot open the transport again: after a failed exchange every request fails with a `ConnectionError`, without sending anything. Make a new pool over a new one."
@@ -2498,8 +2542,8 @@ msgid "To read them (from 1.5.0 on), set `on_message_extensions` of the `Handler
 msgstr "이를 읽으려면(1.5.0부터) `Handler`의 `on_message_extensions`를 설정하세요. 메시지의 어떤 요청도 수행하기 전에, 확장이 있는 요청마다 한 번 호출됩니다. 작업, 확장의 벡터(각각 *Vendor Identification*, *Criticality Indicator*, *Vendor Extension*이 있는 `types::MessageExtension`), KMIP 버전을 받고, 응답에 넣을 확장을, 없으면 `{}`를 반환합니다. 필수(critical)인 것을 이해하지 못하면 `ResultReason::UnknownMessageExtension`이 있는 `Refusal`을 던지며, 메시지 전체를 거부합니다. 필수인 것이 하나도 없을 때 같은 거부는 확장을 무시한다는 뜻입니다. 다른 거부는 메시지 전체를 거부합니다."
 
 #: docs/cpp/server-requests.md
-msgid "A program that carries the messages on its own calls `kmipkit::respond(handler, request)`: it returns the `response` and the `role` this side has after it (`Client` once the server gives the roles back). A third argument, a `kmipkit::RespondOptions`, has `time_stamp`, the *Time Stamp* of the response (none: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "메시지를 직접 전달하는 프로그램은 `kmipkit::respond(handler, request)`를 호출합니다. 이 함수는 `response`와, 그 뒤에 이쪽이 맡는 `role`(서버가 역할을 돌려주면 `Client`)을 반환합니다. 세 번째 인수인 `kmipkit::RespondOptions`에서 `time_stamp`는 응답의 *Time Stamp*(없으면 지금)이고, `max_message_size`와 `max_depth`는 요청을 읽을 때의 한도(0: 16 MiB와 64단계)입니다. 이를 넘는 요청에는 *Invalid Message*로 응답합니다. 요청에는 항목이 262,144개까지, 또는 `max_message_size`의 64바이트마다 하나씩 센 값이 더 크면 그만큼까지 있을 수 있으며, 이 호출은 이를 바꾸지 않습니다. 1.6.0부터 응답은 요청의 *Maximum Response Size*가 말하는 바이트를 넘지 않고, `max_message_size`(64 KiB가 더 크면 64 KiB)도 넘지 않습니다. 들어가지 않는 것은 *Response Too Large*로 거부합니다."
+msgid "A program that carries the messages on its own calls `kmipkit::respond(handler, request)`: it returns the `response` and the `role` this side has after it (`Client` once the server gives the roles back). A third argument, a `kmipkit::RespondOptions`, has `time_stamp`, the *Time Stamp* of the response (none: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more. `max_message_items`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgstr "메시지를 직접 전달하는 프로그램은 `kmipkit::respond(handler, request)`를 호출합니다. 이 함수는 `response`와, 그 뒤에 이쪽이 맡는 `role`(서버가 역할을 돌려주면 `Client`)을 반환합니다. 세 번째 인수인 `kmipkit::RespondOptions`에서 `time_stamp`는 응답의 *Time Stamp*(없으면 지금)이고, `max_message_size`와 `max_depth`는 요청을 읽을 때의 한도(0: 16 MiB와 64단계)입니다. 이를 넘는 요청에는 *Invalid Message*로 응답합니다. 요청에는 항목이 262,144개까지, 또는 `max_message_size`의 64바이트마다 하나씩 센 값이 더 크면 그만큼까지 있을 수 있습니다. 1.6.0부터 `max_message_items`로 이를 정합니다. 1.6.0부터 응답은 요청의 *Maximum Response Size*가 말하는 바이트를 넘지 않고, `max_message_size`(64 KiB가 더 크면 64 KiB)도 넘지 않습니다. 들어가지 않는 것은 *Response Too Large*로 거부합니다."
 
 #: docs/cpp/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns none when the server closed the connection. The times and the limits are those of the listener."
@@ -2558,6 +2602,10 @@ msgid "`lopts.message_timeout` does the same for each whole message after it, re
 msgstr "`lopts.message_timeout`은 그 뒤에 받거나 보내는 메시지 전체마다 같은 일을 합니다. 설정하지 않으면 120초이고, `lopts.timeout`이 더 길면 그 값이며, 그것이 꺼져 있으면 제한이 없습니다. 이를 넘으면 `serve()`가 `kmipkit::TimeoutError`를 던지고 연결을 닫습니다. 다음 메시지를 기다리는 시간은 여기에 들어가지 않으며, 그것은 `lopts.timeout`입니다."
 
 #: docs/cpp/server-requests.md
+msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
+msgstr "1.6.0부터 있는 `incoming.socket()`은 소켓의 번호(파일 디스크립터, Windows에서는 `SOCKET`)입니다. 리스너에 설정이 없는 것을 `setsockopt`로 지정하기 위한 것입니다. 소켓은 계속 라이브러리의 것입니다. 닫거나 읽거나 쓰지 말고, 핸드셰이크 뒤에는 사용하지 마세요."
+
+#: docs/cpp/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`lopts.handshake_timeout`), which is for all of them and the handshake together. Past it, the read fails with `kmipkit::TimeoutError`; if the other end closes the connection before, with `kmipkit::ConnectionError`. After either the connection is of no use: let it go."
 msgstr "이 읽기 중 첫 번째가 핸드셰이크의 시간(`lopts.handshake_timeout`)을 시작하며, 이 시간은 읽기 전부와 핸드셰이크를 합친 것입니다. 이를 넘으면 읽기는 `kmipkit::TimeoutError`로, 그 전에 상대방이 연결을 닫으면 `kmipkit::ConnectionError`로 실패합니다. 어느 쪽이든 그 뒤에는 연결을 쓸 수 없으므로 놓아주세요."
 
@@ -2594,8 +2642,8 @@ msgid "Field of `ProbeOptions`"
 msgstr "`ProbeOptions`의 필드"
 
 #: docs/cpp/probe.md
-msgid "The host, TLS, the waiting, `max_message_size`, `max_depth`, the credentials, and in `versions` the versions to measure."
-msgstr "호스트, TLS, 대기 시간, `max_message_size`, `max_depth`, 자격 증명, 그리고 `versions`에 측정할 버전."
+msgid "The host, TLS, the waiting, `max_message_size`, `max_depth`, the credentials, `connection` (`ConnectionMode::PerRequest`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` the versions to measure."
+msgstr "호스트, TLS, 대기 시간, `max_message_size`, `max_depth`, 자격 증명, `connection`(1.6.0부터. `ConnectionMode::PerRequest`는 응답한 뒤에 연결을 닫는 서버를 위한 것), 그리고 `versions`에 측정할 버전."
 
 #: docs/cpp/probe.md
 msgid "`host` is required."
@@ -2750,6 +2798,10 @@ msgid "The names in JSON and XML, the text for a person and the check of the pro
 msgstr "그다음에는 JSON과 XML의 이름, 사람이 읽는 텍스트, 제품 버전 검사가 다른 제품과 똑같이 동작합니다. 같은 파일을 다시 불러와도 바뀌는 것은 없습니다. 형식에 맞지 않는 파일은 잘못된 것을 모두, 각각 줄과 무엇이어야 하는지와 함께 오류 하나의 텍스트에서 말하며 거부합니다(`kmipkit vendor check`는 [프로그램보다 먼저](1) 같은 것을 알려 줌). 라이브러리에 있는 그 제품의 표와 다른 것을 말하는 파일도 거부합니다: `InvalidArgumentError`. 파일의 벤더 속성은 확인하지만 보관하지 않습니다. 표가 필요 없기 때문입니다([벤더와 이름으로](2)). 1.5.0부터. `format`이 없는 그때의 파일도 여전히 불러옵니다."
 
 #: docs/cpp/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `problems()` of the error. And `validate_vendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr "잘못된 것 각각은 줄, 열, 키, 무엇이 잘못되었는지를 담은 값이기도 합니다: 오류의 `problems()`. 그리고 `validate_vendor(text)`는 `kmipkit vendor check`처럼 파일의 텍스트를 불러오지 않고 확인합니다. 여기서는 `format`이 없는 파일을 거부합니다. 둘 다 1.6.0부터."
+
+#: docs/cpp/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client::send_operation` (or `AsyncPool::send_operation` and `send_operation_then`). What comes back is the *Response Payload* as the server sent it:"
 msgstr "번호가 `0x80000000`에서 `0x8FFFFFFF`인, KMIP가 정의하지 않는 작업은 그 번호와 *Request Payload*의 필드로 `Client::send_operation`(또는 `AsyncPool::send_operation`과 `send_operation_then`)을 사용해 요청합니다. 돌아오는 것은 서버가 보낸 그대로의 *Response Payload*입니다:"
 
@@ -2870,6 +2922,10 @@ msgid "The server's *Result Reason* as KMIP names it, or empty. From 1.2.0 on."
 msgstr "KMIP가 부르는 이름으로 된 서버의 *Result Reason*, 또는 비어 있음. 1.2.0부터."
 
 #: docs/cpp/diagnostics.md
+msgid "Of a call that was cancelled, whether it is certain that nothing of it was sent. False in every other event, where it says nothing. From 1.6.0 on."
+msgstr "취소된 호출에서, 아무것도 보내지 않은 것이 확실한지. 다른 모든 이벤트에서는 거짓이며 아무 의미도 없습니다. 1.6.0부터."
+
+#: docs/cpp/diagnostics.md
 msgid "A probe has no trace: `Probe::run` refuses one."
 msgstr "프로브에는 트레이스가 없습니다. `Probe::run`은 이를 거부합니다."
 
@@ -2910,8 +2966,8 @@ msgid "The clients of a pool call the trace from several threads, perhaps at onc
 msgstr "풀의 클라이언트들은 여러 스레드에서, 어쩌면 동시에 트레이스를 호출하므로, 세는 것은 잠금으로 보호합니다."
 
 #: docs/cpp/telemetry.md
-msgid "`Pool::in_use()` says how many connections the pool has lent and not had back, `idle()` how many are open and unused, and `size()` the most it opens; `AsyncPool` has the same three, and `in_flight()`, how many requests and batches sent with it have not finished. A program reads them when its metrics are collected."
-msgstr "`Pool::in_use()`는 풀이 빌려주고 돌려받지 않은 연결의 수, `idle()`은 열려 있고 사용 중이 아닌 수, `size()`는 여는 최대 수입니다. `AsyncPool`에도 같은 셋이 있으며, `in_flight()`는 이것으로 보내서 아직 끝나지 않은 요청과 배치의 수입니다. 프로그램은 메트릭을 수집할 때 이를 읽습니다."
+msgid "`Pool::in_use()` says how many connections the pool has lent and not had back, `idle()` how many nobody is using, and `size()` the most it opens; `AsyncPool` has the same three, and `in_flight()`, how many requests and batches sent with it have not finished. A program reads them when its metrics are collected."
+msgstr "`Pool::in_use()`는 풀이 빌려주고 돌려받지 않은 연결의 수, `idle()`은 아무도 사용하지 않는 수, `size()`는 여는 최대 수입니다. `AsyncPool`에도 같은 셋이 있으며, `in_flight()`는 이것으로 보내서 아직 끝나지 않은 요청과 배치의 수입니다. 프로그램은 메트릭을 수집할 때 이를 읽습니다."
 
 #: docs/cpp/telemetry.md
 msgid "`kmipkit::Telemetry`, of `<kmipkit/telemetry.hpp>`, uses [opentelemetry-cpp](1), 1.12 or later. `<kmipkit/kmipkit.hpp>` does not include it, and the library does not depend on it: a program that includes it links opentelemetry-cpp itself."

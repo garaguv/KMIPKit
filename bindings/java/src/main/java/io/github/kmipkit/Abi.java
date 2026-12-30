@@ -698,4 +698,29 @@ public final class Abi {
      */
     public static final int PROBE_VERDICT_UNCLEAR = 4;
 
+    /**
+     * What a {@code kmip_relay_give} is given is a message, in TTLV.
+     */
+    public static final int RELAY_MESSAGE = 1;
+
+    /**
+     * It is nothing: the server closed the connection.
+     */
+    public static final int RELAY_CLOSED = 2;
+
+    /**
+     * It is why there is no message, in UTF-8.
+     */
+    public static final int RELAY_FAILED = 3;
+
+    /**
+     * What a {@code kmip_loaded_function} is given is a server profile.
+     */
+    public static final int LOADED_PROFILE = 1;
+
+    /**
+     * It is the file of a vendor.
+     */
+    public static final int LOADED_VENDOR = 2;
+
 }

@@ -2,15 +2,31 @@ package io.github.kmipkit.agility;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.kmipkit.Batch;
+import io.github.kmipkit.BatchResults;
 import io.github.kmipkit.Client;
+import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.CryptographicParameters;
+import io.github.kmipkit.DecryptRequest;
+import io.github.kmipkit.DecryptResponse;
+import io.github.kmipkit.Encoding;
+import io.github.kmipkit.EncryptRequest;
+import io.github.kmipkit.EncryptResponse;
 import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.GetAttributesRequest;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
+import io.github.kmipkit.Kmip;
 import io.github.kmipkit.KmipException;
+import io.github.kmipkit.KmipVersion;
+import io.github.kmipkit.Profile;
+import io.github.kmipkit.Receipt;
+import io.github.kmipkit.Transport;
+import io.github.kmipkit.Vendor;
 import io.github.kmipkit.Verdict;
 import io.github.kmipkit.spec.BlockCipherMode;
 import io.github.kmipkit.spec.Operation;
@@ -22,10 +38,21 @@ import java.nio.file.Path;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.logging.Handler;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
@@ -36,7 +63,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class CommonCasesTest {
     /** The fields of each {@code data} line of the case {@code name}. */
-    private static List<String[]> rows(String name) throws IOException {
+    static List<String[]> rows(String name) throws IOException {
         String list = Files.readString(TestServer.repository().resolve("tests/common/cases.txt")).replace("\r\n", "\n");
         List<String[]> rows = list.split("\ncase " + name + "\n", 2)[1].split("\ncase ", 2)[0].lines()
             .filter(line -> line.startsWith("data ")).map(line -> line.substring("data ".length()).split(" ")).toList();
@@ -62,6 +89,18 @@ class CommonCasesTest {
             List<String> lines = new Inventory(List.of(named), true).csv().lines().toList();
             assertEquals(2, lines.size());
             assertTrue(lines.get(1).contains(utf8(row[1])), lines.get(1));
+        }
+    }
+
+    @Test
+    void commonAgilityReportsAsJson() throws IOException {
+        for (String[] row : rows("agility_reports_as_json")) {
+            KmipVersion version = row[0].equals("2.1") ? KmipVersion.V2_1 : KmipVersion.V3_0;
+            try (Policy policy = Policy.fromYaml(utf8(row[1]))) {
+                KmsReport report = policy.checkAnswer(
+                    Item.decode(Encoding.TTLV, HexFormat.of().parseHex(row[2])), version);
+                assertEquals(Json.read(utf8(row[3])), Json.read(report.json()));
+            }
         }
     }
 
@@ -92,6 +131,18 @@ class CommonCasesTest {
             List<Policy> policies = guard.policies();
             assertEquals(List.of("orders"), policies.stream().map(Policy::name).toList());
             policies.forEach(Policy::close);
+        }
+    }
+
+    @Test
+    void commonAgilityValuesOfARule() throws IOException {
+        for (String[] row : rows("agility_values_of_a_rule")) {
+            if (row[0].equals("taken")) {
+                Policy.fromYaml(utf8(row[1])).close();
+            } else {
+                assertEquals(AgilityException.INVALID_POLICY, assertThrows(AgilityException.class,
+                    () -> Policy.fromYaml(utf8(row[1]))).status());
+            }
         }
     }
 
@@ -182,8 +233,10 @@ class CommonCasesTest {
                 "other", List.of(new OldKey(other, gcm)));
             for (String[] row : rows("agility_old_keys_of_a_reencryption")) {
                 boolean stream = row[1].equals("ctr");
+                byte[] tag = kept.authenticatedEncryptionTag();
+                tag = row[1].equals("cut") ? Arrays.copyOf(tag, 12) : tag;
                 Encrypted data = new Encrypted(row[0].equals("other") ? other : kept.id(), kept.data(),
-                    kept.ivCounterNonce(), stream ? null : kept.authenticatedEncryptionTag(),
+                    kept.ivCounterNonce(), stream ? null : tag,
                     kept.authenticatedEncryptionAdditionalData(), stream ? ctr : gcm);
                 ReencryptOptions options =
                     new ReencryptOptions().cryptographicParameters(gcm).oldKeys(lists.get(row[2]));
@@ -194,6 +247,105 @@ class CommonCasesTest {
                         () -> on.guard.reencrypt(on.client, "dek", "java-common-old-keys", data, options)).status());
                 }
             }
+        }
+    }
+
+    /** Does the task to its end with {@code client}. */
+    static <T> T byHand(Steps<T> steps, Client client) {
+        for (List<Steps.Step> asked = steps.next(); !asked.isEmpty(); asked = steps.next()) {
+            if (asked.size() == 1) {
+                try {
+                    steps.answer(client.sendRaw(asked.get(0).request()));
+                } catch (KmipException why) {
+                    steps.fail(why); // The server may have to refuse it.
+                }
+                continue;
+            }
+            try (Batch batch = client.batch()) {
+                List<Consumer<BatchResults>> answers = new ArrayList<>();
+                for (Steps.Step step : asked) {
+                    Receipt<?> added;
+                    if (step.request() instanceof DecryptRequest decrypt) {
+                        Receipt<DecryptResponse> receipt = batch.add(decrypt);
+                        answers.add(results -> steps.answer(results.get(receipt)));
+                        added = receipt;
+                    } else {
+                        Receipt<EncryptResponse> receipt = batch.add((EncryptRequest) step.request());
+                        answers.add(results -> steps.answer(results.get(receipt)));
+                        added = receipt;
+                    }
+                    if (step.ephemeral()) {
+                        batch.ephemeral(added);
+                    }
+                }
+                BatchResults results = batch.send();
+                answers.forEach(answer -> answer.accept(results));
+            }
+        }
+        return steps.result();
+    }
+
+    @Test
+    void commonAgilityTaskARequestAtATime() {
+        String name = "java-common-steps";
+        try (MigrationTest.Connected on = new MigrationTest.Connected(TestServer.get().pairs)) {
+            KmipVersion version = on.client.version();
+            Encrypted kept = on.encrypted(name);
+            Steps<Rotated> steps = on.guard.rotateSteps(version, "dek", name, null);
+            assertThrows(IllegalStateException.class, () -> steps.answer(MigrationTest.gcm()));
+            List<Steps.Step> first = steps.next();
+            assertThrows(IllegalStateException.class, steps::next);
+            assertThrows(IllegalStateException.class, steps::result);
+            steps.answer(on.client.sendRaw(first.get(0).request()));
+            Rotated rotated = byHand(steps, on.client);
+            assertEquals(List.of(), rotated.problems());
+            Id newer = on.guard.key(on.client, name);
+            assertEquals(newer, rotated.created().uniqueIdentifier());
+            assertTrue(!newer.equals(kept.id()));
+
+            Encrypted again = byHand(on.guard.reencryptSteps(version, "dek", name, kept,
+                new ReencryptOptions().cryptographicParameters(MigrationTest.gcm())), on.client);
+            assertEquals(newer, again.id());
+            assertEquals(kept.data().length, again.data().length);
+
+            Steps<Inventory> listing = Inventory.readSteps(version, 0, null);
+            List<Steps.Step> asked = listing.next();
+            for (; !(asked.get(0).request() instanceof GetAttributesRequest); asked = listing.next()) {
+                listing.answer(on.client.sendRaw(asked.get(0).request()));
+            }
+            listing.fail(new IllegalStateException("not today"));
+            Inventory listed = byHand(listing, on.client);
+            assertTrue(listed.complete());
+            assertEquals(List.of("not today"),
+                listed.keys().stream().map(InventoryKey::error).filter(Objects::nonNull).toList());
+
+            Steps<Rotated> failed = on.guard.rotateSteps(version, "dek", name, null);
+            assertEquals(1, failed.next().size());
+            IllegalStateException why = new IllegalStateException("not today");
+            failed.fail(why);
+            assertEquals(List.of(), failed.next());
+            assertEquals(why, assertThrows(IllegalStateException.class, failed::result));
+
+            Steps<Rotated> closed = on.guard.rotateSteps(version, "dek", name, null);
+            closed.next();
+            closed.close();
+            assertEquals(List.of(), closed.next());
+            assertThrows(CancellationException.class, closed::result);
+            assertEquals(newer, on.guard.key(on.client, name));
+
+            // What needs no guard, and what a task gives when there is nothing to do.
+            assertTrue(byHand(Inventory.readSteps(version, 0, null), on.client).complete());
+            assertTrue(byHand(Certificates.listSteps(version, Duration.ZERO, 0, null), on.client).complete());
+            assertNull(byHand(on.guard.migrateSteps(version, "dek", name), on.client));
+            assertNull(byHand(on.guard.rotateIfDueSteps(version, "dek", name, null), on.client));
+            assertEquals(List.of("dek"), byHand(on.guard.inventorySteps(version, 0, null), on.client).keys()
+                .stream().filter(key -> key.uniqueIdentifier().equals(newer)).map(InventoryKey::recipe).toList());
+
+            Steps<Id> begun;
+            try (Policy policy = Policy.fromYaml(AgilityTest.POLICY); Guard guard = Guard.of(policy, Mode.ENFORCE)) {
+                begun = guard.keySteps(version, name);
+            }
+            assertEquals(newer, byHand(begun, on.client));
         }
     }
 
@@ -248,5 +400,235 @@ class CommonCasesTest {
             assertNotNull(client.send(AgilityTest.aes(128)).uniqueIdentifier());
         }
         assertEquals(1, told.get());
+    }
+
+    /** What starts a central server that gives the policy payments, of its folder, to the program "client". */
+    private static CentralServer.Builder central(Path folder, int serial) throws IOException {
+        put(folder, serial);
+        Files.writeString(folder.resolve("clients.yaml"),
+            "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+        TestServer server = TestServer.get();
+        return CentralServer.builder(folder, server.file("server.pem"), server.file("server.key"),
+            server.file("ca.pem")).address("127.0.0.1:0");
+    }
+
+    private static void put(Path folder, int serial) throws IOException {
+        Files.writeString(folder.resolve("payments.yaml"), "format: 1\nname: payments\nserial: " + serial
+            + "\nrules:\n  - {rule: only-aes-256, field: Cryptographic Length, allow: [256]}\n");
+    }
+
+    private static long serial(Guard guard) {
+        List<Policy> policies = guard.policies();
+        try {
+            return policies.isEmpty() ? 0 : policies.get(0).serial();
+        } finally {
+            policies.forEach(Policy::close);
+        }
+    }
+
+    private static void until(BooleanSupplier happened) throws InterruptedException {
+        for (int times = 0; times < 1000; times++) {
+            if (happened.getAsBoolean()) {
+                return;
+            }
+            Thread.sleep(10);
+        }
+        throw new AssertionError("it did not happen in 10 seconds");
+    }
+
+    @Test
+    void commonAgilityCentralThatLooksAtWhoComes(@TempDir Path folder) throws IOException {
+        TestServer server = TestServer.get();
+        Path none = server.file("ca.crl");
+        Path withClient = server.file("revoked.crl");
+        String elsewhere = "kms.example.com";
+        Map<CentralServer.Builder, Boolean> cases = new LinkedHashMap<>();
+        cases.put(central(folder, 1).crlFile(none).serverNames(List.of(elsewhere, "client")), true);
+        cases.put(central(folder, 1).serverNames(List.of(elsewhere)), false);
+        cases.put(central(folder, 1).crlFile(withClient), false);
+        cases.put(central(folder, 1).crlPem(Files.readAllBytes(none)), true);
+        cases.put(central(folder, 1).crlPem(Files.readAllBytes(withClient)), false);
+        Path authorities = server.file("ca.pem");
+        cases.put(central(folder, 1).caFile(null).caFiles(authorities).crlFiles(none), true);
+        cases.put(central(folder, 1).caFile(null).caFiles(authorities).crlFiles(withClient), false);
+        cases.put(central(folder, 1).maxMessageItems(2), false);
+        for (Map.Entry<CentralServer.Builder, Boolean> each : cases.entrySet()) {
+            try (CentralServer central = each.getKey().start();
+                Store store = Store.of(Source.central(server.connection(central.port())))) {
+                if (each.getValue()) {
+                    try (Guard guard = store.guard(Mode.ENFORCE)) {
+                        assertEquals(1, serial(guard));
+                    }
+                } else {
+                    assertEquals(AgilityException.UNAVAILABLE,
+                        assertThrows(AgilityException.class, () -> store.guard(Mode.ENFORCE)).status());
+                }
+            }
+        }
+    }
+
+    @Test
+    void commonAgilityVendorOfTheProgram() throws Exception {
+        Connection vendor = new Connection(new ClientOptions().host("kms.example.com")
+            .vendor(Vendor.of("Acme KMS")));
+        Connection profile = new Connection("kms.example.com").profile("Common KMS", "1.0.0")
+            .identityFiles(Path.of("client.pem"), Path.of("client.key"));
+        assertTrue(assertThrows(AgilityException.class, () -> Source.central(vendor)).getMessage()
+            .contains("Acme KMS"));
+        assertTrue(assertThrows(AgilityException.class, () -> Source.central(profile)).getMessage()
+            .contains("Common KMS"));
+        Kmip.loadVendor(TestServer.repository().resolve("vendors/example.yaml"));
+        Profile.loadText("format: 1\nproduct: Common KMS\nversions: [1.0.0]\nsource: by hand\nsettings: []\n");
+        Source.central(vendor).close();
+        Source.central(profile).close();
+        assertEquals("Cosmian KMS", LoadingTest.measured());
+    }
+
+    @Test
+    void commonAgilityLogOfTheProgram(@TempDir Path folder) throws IOException {
+        Files.writeString(folder.resolve("broken.yaml"), "format: 1\nname: broken\nrules: 7\n");
+        List<LogRecord> told = new CopyOnWriteArrayList<>();
+        Handler keeps = new Handler() {
+            @Override
+            public void publish(LogRecord line) {
+                if (line.getMessage().contains("broken.yaml")) {
+                    told.add(line);
+                }
+            }
+
+            @Override
+            public void flush() {}
+
+            @Override
+            public void close() {}
+        };
+        Logger logger = Logger.getLogger("io.github.kmipkit.agility");
+        logger.addHandler(keeps);
+        try {
+            Kmip.enableLogging(System.Logger.Level.WARNING);
+            central(folder, 1).start().close();
+            Kmip.disableLogging();
+            assertTrue(!told.isEmpty());
+            assertEquals(java.util.logging.Level.WARNING, told.get(0).getLevel());
+            told.clear();
+            central(folder, 1).start().close();
+            assertEquals(List.of(), told);
+        } finally {
+            Kmip.disableLogging();
+            logger.removeHandler(keeps);
+        }
+    }
+
+    /** A transport of the program: another client carries its messages. */
+    private record Through(Client client) implements Transport {
+        @Override
+        public byte[] exchange(byte[] request) {
+            return client.exchange(request);
+        }
+
+        @Override
+        public void close() {
+            client.close();
+        }
+    }
+
+    @Test
+    void commonAgilityStoreWithAClientOfTheProgram(@TempDir Path folder) throws Exception {
+        AtomicInteger gets = new AtomicInteger();
+        AtomicInteger asked = new AtomicInteger();
+        try (CentralServer central = central(folder, 1).every(Duration.ofMillis(50)).start()) {
+            ClientOptions plain = TestServer.get().options().port(central.port());
+            ClientOptions both = TestServer.get().options().port(central.port())
+                .trace(event -> {
+                    if ("Get".equals(event.operation())) {
+                        gets.incrementAndGet();
+                    }
+                })
+                .requestHook(message -> {
+                    asked.incrementAndGet();
+                    return Verdict.send();
+                });
+            // A function that gives a client, and the options themselves.
+            List<Source> sources = List.of(Source.central(() -> new Connection(Client.connect(both))),
+                Source.central(new Connection(both)));
+            int serial = 1;
+            for (Source source : sources) {
+                gets.set(0);
+                asked.set(0);
+                try (Store store = Store.of(source); Guard guard = store.guard(Mode.ENFORCE)) {
+                    assertEquals(serial, serial(guard));
+                    assertEquals(1, gets.get());
+                    assertTrue(asked.get() > 1);
+                    until(() -> central.clients().stream().anyMatch(ClientReport::listening));
+                    int next = ++serial;
+                    put(folder, next);
+                    until(() -> serial(guard) == next);
+                }
+            }
+            for (boolean refuses : new boolean[] {false, true}) {
+                Source source = Source.kmip(() -> {
+                    Client under = Client.connect(plain);
+                    Client over = Client.over(new Through(under), under.version());
+                    if (refuses) {
+                        over.setRequestHook(message -> message.child(Tag.BATCH_ITEM).child(Tag.OPERATION)
+                            .enumerationValue() == Operation.GET
+                                ? Verdict.refuse("no Get today") : Verdict.send());
+                    }
+                    return new Connection(over);
+                }, List.of("payments"));
+                try (Store store = Store.of(source)) {
+                    if (refuses) {
+                        String why = assertThrows(AgilityException.class, () -> store.guard(Mode.ENFORCE)).getMessage();
+                        assertTrue(why.contains("no Get today"), why);
+                    } else {
+                        try (Guard guard = store.guard(Mode.ENFORCE)) {
+                            assertEquals(3, serial(guard));
+                        }
+                    }
+                }
+            }
+            // To the program it is closed; and one that is closed is not taken.
+            Client kept = Client.connect(plain);
+            for (int times = 0; times < 2; times++) {
+                try (Store store = Store.of(Source.kmip(() -> new Connection(kept), List.of("payments")))) {
+                    if (times == 0) {
+                        try (Guard guard = store.guard(Mode.ENFORCE)) {
+                            assertTrue(kept.isClosed());
+                            kept.close();
+                            store.refresh();
+                            assertEquals(3, serial(guard));
+                        }
+                    } else {
+                        String why = assertThrows(AgilityException.class, () -> store.guard(Mode.ENFORCE)).getMessage();
+                        assertTrue(why.contains("closed"), why);
+                    }
+                }
+            }
+            assertThrows(IllegalStateException.class, () -> Source.central(new Connection(kept)));
+        }
+    }
+
+    @Test
+    void commonAgilityDefaultsByName() throws IOException {
+        Map<String, Object> values = Map.ofEntries(
+            Map.entry("every", CentralServer.DEFAULT_EVERY.toMillis()),
+            Map.entry("ping", CentralServer.DEFAULT_PING.toMillis()),
+            Map.entry("handshakes", CentralServer.DEFAULT_HANDSHAKES),
+            Map.entry("handshakes_per_address", CentralServer.DEFAULT_HANDSHAKES_PER_ADDRESS),
+            Map.entry("handshake_timeout", CentralServer.DEFAULT_HANDSHAKE_TIMEOUT.toMillis()),
+            Map.entry("max_connections", CentralServer.DEFAULT_MAX_CONNECTIONS),
+            Map.entry("max_connections_per_client", CentralServer.DEFAULT_MAX_CONNECTIONS_PER_CLIENT),
+            Map.entry("max_message_size", CentralServer.DEFAULT_MAX_MESSAGE_SIZE),
+            Map.entry("reconnect_shortest", Store.DEFAULT_RECONNECT_SHORTEST.toMillis()),
+            Map.entry("reconnect_longest", Store.DEFAULT_RECONNECT_LONGEST.toMillis()),
+            Map.entry("shortest_interval", Store.SHORTEST_INTERVAL.toMillis()),
+            Map.entry("clients_file", CentralServer.CLIENTS_FILE),
+            Map.entry("state_folder", CentralServer.STATE_FOLDER),
+            Map.entry("status_file", CentralServer.STATUS_FILE));
+        List<String[]> rows = rows("agility_defaults_by_name");
+        assertEquals(values.size(), rows.size());
+        for (String[] row : rows) {
+            assertEquals(row[1], String.valueOf(values.get(row[0])), row[0]);
+        }
     }
 }

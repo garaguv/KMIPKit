@@ -367,13 +367,20 @@ func LinkTag(linkType LinkType, version Version) Tag {
 //
 // Rust: `Link::new(link_type, id).to_attribute(version)`.
 func LinkAttribute(linkType LinkType, linkedObject string, version Version) (*Item, error) {
+	return LinkAttributeTo(linkType, TextID(linkedObject), version)
+}
+
+// LinkAttributeTo is LinkAttribute with an identifier of any kind: in KMIP 3.0, a
+// ReferenceID or, with NameID, the Name of the object. It fails for a kind that
+// version does not have. From 1.6.0 on.
+func LinkAttributeTo(linkType LinkType, linkedObject ID, version Version) (*Item, error) {
 	a := newArena()
 	defer a.free()
-	cLinked := a.text(linkedObject)
+	cLinked := a.idPointer(linkedObject)
 	if a.err != nil {
 		return nil, a.err
 	}
-	item := ownedByC(C.kmip_item_link(C.uint32_t(linkType), cLinked, C.uint32_t(version)))
+	item := ownedByC(C.kmip_item_link_to(C.uint32_t(linkType), cLinked, C.uint32_t(version)))
 	if item == nil {
 		return nil, argumentError("no attribute is a link of type %v in KMIP %v", linkType, version)
 	}
@@ -406,3 +413,27 @@ func (i *Item) Link() (linkType LinkType, linkedObject string, ok bool) {
 	}
 	return linkType, takeText(text), true
 }
+
+// LinkedID is the identifier of the object that this attribute, a link, points to,
+// with its kind, which tells the Name of the object (KMIP 3.0) from its identifier.
+// ok is false for what is not a link to Link. From 1.6.0 on.
+func (i *Item) LinkedID() (linkedObject ID, ok bool) {
+	if i == nil {
+		return ID{}, false
+	}
+	a := newArena()
+	defer a.free()
+	item := a.item(i)
+	var id C.kmip_id
+	if a.err != nil || !bool(C.kmip_item_copy_linked_id(item, &id)) {
+		return ID{}, false
+	}
+	defer C.kmip_string_free(id.text)
+	return getID(id), true
+}
+
+// ObjectType is the Object Type of this item as a managed object (a Symmetric Key, a
+// Certificate...), read from its tag; 0 if it is not one. From 1.6.0 on.
+//
+// Rust: `ManagedObject::object_type_of`.
+func (i *Item) ObjectType() ObjectType { return objectTypeOf(i) }

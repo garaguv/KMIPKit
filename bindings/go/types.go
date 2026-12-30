@@ -33,6 +33,83 @@ func typeToItem(a *arena, kind C.uint32_t, value unsafe.Pointer) (*Item, error) 
 	return ownedByC(item), nil
 }
 
+// payloadToItem is the payload of a request or of a response, which toC
+// writes, as an item in a version: convert is the function of C that makes it.
+func payloadToItem(version Version, toC func(a *arena) unsafe.Pointer,
+	convert func(c unsafe.Pointer, version C.uint32_t, item **C.kmip_item, failure **C.kmip_error) C.kmip_status) (*Item, error) {
+	a := newArena()
+	defer a.free()
+	c := toC(a)
+	if a.err != nil {
+		return nil, a.err
+	}
+	var item *C.kmip_item
+	var failure *C.kmip_error
+	if status := convert(c, C.uint32_t(version), &item, &failure); status != C.KMIP_STATUS_OK {
+		return nil, newError(status, failure)
+	}
+	return ownedByC(item), nil
+}
+
+func requestToItem(operation Operation, version Version, toC func(a *arena) unsafe.Pointer) (*Item, error) {
+	return payloadToItem(version, toC,
+		func(c unsafe.Pointer, version C.uint32_t, item **C.kmip_item, failure **C.kmip_error) C.kmip_status {
+			return C.kmip_request_to_item(C.uint32_t(operation), c, version, item, failure)
+		})
+}
+
+func responseToItem(operation Operation, version Version, toC func(a *arena) unsafe.Pointer) (*Item, error) {
+	return payloadToItem(version, toC,
+		func(c unsafe.Pointer, version C.uint32_t, item **C.kmip_item, failure **C.kmip_error) C.kmip_status {
+			return C.kmip_response_to_item(C.uint32_t(operation), c, version, item, failure)
+		})
+}
+
+// requestFromItem reads the payload of a request into c, its structure with its
+// size set, and that with fromC.
+func requestFromItem(operation Operation, payload *Item, version Version, size C.size_t,
+	fromC func(p unsafe.Pointer)) error {
+	if payload == nil {
+		return argumentError("no item to read")
+	}
+	a := newArena()
+	defer a.free()
+	given, c := a.item(payload), a.alloc(size)
+	if a.err != nil {
+		return a.err
+	}
+	*(*C.size_t)(c) = size
+	var owner *C.kmip_owner
+	var failure *C.kmip_error
+	status := C.kmip_request_from_item(C.uint32_t(operation), given, C.uint32_t(version), c, &owner, &failure)
+	if status != C.KMIP_STATUS_OK {
+		return newError(status, failure)
+	}
+	defer C.kmip_owner_free(owner)
+	fromC(c)
+	return nil
+}
+
+func responseFromItem(response Response, payload *Item, version Version) error {
+	if payload == nil {
+		return argumentError("no item to read")
+	}
+	a := newArena()
+	defer a.free()
+	given, c := a.item(payload), response.newC(a)
+	if a.err != nil {
+		return a.err
+	}
+	var failure *C.kmip_error
+	status := C.kmip_response_from_item(C.uint32_t(response.responseOf()), given, C.uint32_t(version), c, &failure)
+	if status != C.KMIP_STATUS_OK {
+		return newError(status, failure)
+	}
+	defer C.kmip_response_free(c)
+	response.fromC(c)
+	return nil
+}
+
 // structureOfC is a structure that is read from its form in C.
 type structureOfC[T, C any] interface {
 	*T

@@ -6,8 +6,8 @@ import contextlib
 import json
 import os
 from collections.abc import Sequence
-from ctypes import addressof, byref, c_bool, c_size_t, c_void_p, sizeof
-from dataclasses import dataclass
+from ctypes import addressof, byref, c_bool, c_char_p, c_size_t, c_void_p, sizeof
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 from pathlib import Path
@@ -18,9 +18,32 @@ from ._ffi import lib
 from ._owned import Owned, c_bytes, expect, made, owned_text, strings, whole, wipe
 from ._owned import c_text as _c
 from ._owned import ms as _ms
-from .checks import CheckAnswer, answers_of, asked, wait_ms
+from .checks import CheckAnswer, answers_of, asked, wait_ms, written
 from .errors import check
 from .policy import SigningKey, TrustedKey, keys_array, signers
+
+#: What `CentralServer` does unless told otherwise. How often it reads its folder.
+DEFAULT_EVERY = timedelta(seconds=1)
+#: How often it asks each client whether it is there.
+DEFAULT_PING = timedelta(seconds=10)
+#: Its TLS handshakes at once.
+DEFAULT_HANDSHAKES = 64
+#: Those from one address.
+DEFAULT_HANDSHAKES_PER_ADDRESS = 8
+#: How long a handshake may take.
+DEFAULT_HANDSHAKE_TIMEOUT = timedelta(seconds=5)
+#: Its connections open at once.
+DEFAULT_MAX_CONNECTIONS = 2048
+#: Those with one Common Name.
+DEFAULT_MAX_CONNECTIONS_PER_CLIENT = 256
+#: The largest answer to a check it reads, in bytes.
+DEFAULT_MAX_MESSAGE_SIZE = 2 * 1024 * 1024
+#: The file of the assignments, in the folder of the policies.
+CLIENTS_FILE = "clients.yaml"
+#: Its own folder, in the folder of the policies.
+STATE_FOLDER = ".state"
+#: The file of its status, in its own folder.
+STATUS_FILE = "status.json"
 
 
 class DeliveryAnswer(Enum):
@@ -202,7 +225,8 @@ class ClientReport:
     not known); whether it is open (`connected`) and new versions are pushed
     on it (`listening`); the `policies` clients.yaml gives it (None if no
     line matches it: it is refused); and the last version of each policy
-    sent, `deliveries`."""
+    sent, `deliveries`. `json` is the library's JSON of it, as it was read
+    (from 1.6.0 on)."""
 
     number: int
     identity: str
@@ -211,6 +235,8 @@ class ClientReport:
     listening: bool
     policies: list[str] | None
     deliveries: list[Delivery]
+    #: Not compared nor shown: it says the same as the others again.
+    json: str | None = field(default=None, compare=False, repr=False)
 
 
 class CentralServer(Owned):
@@ -250,6 +276,12 @@ class CentralServer(Owned):
         max_message_size: int = 0,
         max_depth: int = 0,
         max_connections_per_client: int = 0,
+        crl_file: str | os.PathLike[str] | None = None,
+        crl_pem: bytes | bytearray | memoryview | None = None,
+        server_names: Sequence[str] = (),
+        max_message_items: int = 0,
+        ca_files: Sequence[str | os.PathLike[str]] = (),
+        crl_files: Sequence[str | os.PathLike[str]] = (),
     ) -> None:
         """Starts a server of the policies of `folder`, with its certificate
         and key, accepting the clients `ca_file` signs. `address`: where it
@@ -287,7 +319,7 @@ class CentralServer(Owned):
         The certificate is required, in one of three ways: `certificate_file`
         and `key_file`; the same in memory, `certificate_pem` and `key_pem`;
         or `pkcs12`, an archive, with its `pkcs12_password`. So are the
-        authorities of the clients: `ca_file`, `ca_pem` or both.
+        authorities of the clients: `ca_file`, `ca_files`, `ca_pem` or several.
         `key_passphrase` is that of an encrypted key: without it, one is an
         error. All but the files are from 1.4.0 on.
 
@@ -298,6 +330,17 @@ class CentralServer(Owned):
         negative: for as long as it takes); `max_message_size`, in bytes (0:
         2 MiB; 16 MiB before 1.6.0); and `max_depth`, the deepest nesting accepted (0: 64; at most
         128).
+
+        From 1.6.0 on, as those of a `kmipkit.Listener`: `crl_file`, `crl_pem`
+        or both, the revocation lists (PEM) in which the certificate of each
+        client, and those of its chain, are looked for: a revoked one is not let
+        in. The file is read again for each connection, and while it cannot be
+        used, or its *Next Update* has passed, nobody is let in.
+        `server_names`: only clients whose certificate is for one of these names
+        are let in (none: any that the authorities signed). `max_message_items`:
+        the most items of a message of a client (0: 16,384). `ca_files` and
+        `crl_files`: more files like `ca_file` and like `crl_file`, each read
+        again as those are: what is in all of them counts.
 
         A time or a number of zero is the default of each."""
         total, per_address = handshakes if handshakes is not None else (0, 0)
@@ -329,7 +372,19 @@ class CentralServer(Owned):
             max_connections_per_client=whole(
                 max_connections_per_client, "max_connections_per_client", size_t
             ),
+            crl_file=_c(crl_file),
+            max_message_items=whole(max_message_items, "max_message_items", size_t),
         )
+        for name, texts in (
+            ("server_names", server_names),
+            ("ca_files", ca_files),
+            ("crl_files", crl_files),
+        ):
+            if isinstance(texts, (str, os.PathLike)):
+                raise TypeError(f"{name} is a sequence, not one alone")
+            each = [_c(text) for text in texts]
+            setattr(options, name, (c_char_p * len(each))(*each))
+            setattr(options, f"{name}_count", len(each))
         options.pkcs12_password = _c(pkcs12_password, "pkcs12_password")
         options.key_passphrase = _c(key_passphrase, "key_passphrase")
         copies = []
@@ -339,6 +394,7 @@ class CentralServer(Owned):
                 ("key_pem", key_pem),
                 ("pkcs12", pkcs12),
                 ("ca_pem", ca_pem),
+                ("crl_pem", crl_pem),
             ):
                 if given is not None:
                     array, length = c_bytes(given)
@@ -414,6 +470,7 @@ class CentralServer(Owned):
                     )
                     for sent in client["deliveries"]
                 ],
+                written(client),
             )
             for client in clients
         ]

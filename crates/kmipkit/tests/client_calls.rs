@@ -29,155 +29,158 @@ use kmipkit::transport::{self, Encoding, Transport};
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, ErrorKind, Version, ttlv};
 
-/// Sends one call of every kind, ignoring the answers.
-fn call_everything(client: &mut Client) {
-    let key = || {
-        ManagedObject::SymmetricKey(KeyBlock::raw(vec![7; 16], CryptographicAlgorithm::Aes, 128))
-    };
-    let parameters = CryptographicParameters::default;
-    let ticket = Ticket {
-        ticket_type: TicketType::Login.into(),
-        ticket_value: vec![1].into(),
-    };
-    let reason = RevocationReason {
-        code: RevocationReasonCode::KeyCompromise.into(),
-        message: None,
-    };
-    let sign = CryptographicUsageMask::SIGN;
-    let verify = CryptographicUsageMask::VERIFY;
+/// Sends one call of every kind, ignoring the answers: with a blocking
+/// client, or with an asynchronous one and `.await`.
+macro_rules! call_everything {
+    ($client:ident $($wait:tt)*) => {{
+        let key = || {
+            ManagedObject::SymmetricKey(KeyBlock::raw(vec![7; 16], CryptographicAlgorithm::Aes, 128))
+        };
+        let parameters = CryptographicParameters::default;
+        let ticket = Ticket {
+            ticket_type: TicketType::Login.into(),
+            ticket_value: vec![1].into(),
+        };
+        let reason = RevocationReason {
+            code: RevocationReasonCode::KeyCompromise.into(),
+            message: None,
+        };
+        let sign = CryptographicUsageMask::SIGN;
+        let verify = CryptographicUsageMask::VERIFY;
 
-    // Objects.
-    let _ = client.create_aes_key(128).name("k").usage(sign).send();
-    let _ = client
-        .create_key_pair(CryptographicAlgorithm::Rsa, 2048)
-        .usage(sign, verify)
-        .send();
-    let _ = client.register(key()).name("k").usage(sign).send();
-    let _ = client.import("id", key()).replace_existing().send();
-    let _ = client.get("id").send();
-    let _ = client.export("id").send();
-    let _ = client
-        .locate()
-        .maximum_items(5)
-        .offset_items(1)
-        .name("k")
-        .send();
-    let _ = client.check("id").usage(sign).send();
-    let _ = client.get_usage_allocation("id", 10).send();
-    let _ = client.activate("id").send();
-    let _ = client.revoke("id", reason).compromised_at(1).send();
-    let _ = client.deactivate("id").send();
-    let _ = client.destroy("id").send();
-    let _ = client.obliterate("id").send();
-    let _ = client.archive("id").send();
-    let _ = client.recover("id").send();
-    let _ = client.obtain_lease("id").send();
-    let _ = client.re_key("id").name("k2").send();
-    let _ = client.re_key_key_pair("id").send();
-    let _ = client.certify("id").send();
-    let _ = client.re_certify("id").send();
-    let _ = client
-        .derive_key(
-            ObjectType::SymmetricKey,
-            "id",
-            DerivationMethod::Hash,
-            DerivationParameters::default(),
-        )
-        .attribute(Attribute::CryptographicLength(128))
-        .send();
-    let _ = client
-        .create_split_key(3, 2, SplitKeyMethod::Xor)
-        .of("id")
-        .send();
-    let _ = client
-        .join_split_key(ObjectType::SymmetricKey, ["a", "b"])
-        .send();
-    let _ = client
-        .validate()
-        .with(|r| r.unique_identifiers.push("id".into()))
-        .send();
-    let _ = client.re_provision().send();
-    let _ = client.create_user().name("ana").send();
-    let _ = client.create_group().name("admins").send();
-    let _ = client
-        .create_credential(
-            CredentialType::UsernameAndPassword,
-            ManagedObject::PasswordCredential(PasswordCredential {
-                password: Some("hunter2".into()),
-                password_salt: None,
-                password_salt_algorithm: None,
-                salted_password: None,
-                iteration_count: None,
-            }),
-        )
-        .send();
+        // Objects.
+        let _ = $client.create_aes_key(128).name("k").usage(sign).send()$($wait)*;
+        let _ = $client
+            .create_key_pair(CryptographicAlgorithm::Rsa, 2048)
+            .usage(sign, verify)
+            .send()$($wait)*;
+        let _ = $client.register(key()).name("k").usage(sign).send()$($wait)*;
+        let _ = $client.import("id", key()).replace_existing().send()$($wait)*;
+        let _ = $client.get("id").send()$($wait)*;
+        let _ = $client.export("id").send()$($wait)*;
+        let _ = $client
+            .locate()
+            .maximum_items(5)
+            .offset_items(1)
+            .name("k")
+            .send()$($wait)*;
+        let _ = $client.check("id").usage(sign).send()$($wait)*;
+        let _ = $client.get_usage_allocation("id", 10).send()$($wait)*;
+        let _ = $client.activate("id").send()$($wait)*;
+        let _ = $client.revoke("id", reason).compromised_at(1).send()$($wait)*;
+        let _ = $client.deactivate("id").send()$($wait)*;
+        let _ = $client.destroy("id").send()$($wait)*;
+        let _ = $client.obliterate("id").send()$($wait)*;
+        let _ = $client.archive("id").send()$($wait)*;
+        let _ = $client.recover("id").send()$($wait)*;
+        let _ = $client.obtain_lease("id").send()$($wait)*;
+        let _ = $client.re_key("id").name("k2").send()$($wait)*;
+        let _ = $client.re_key_key_pair("id").send()$($wait)*;
+        let _ = $client.certify("id").send()$($wait)*;
+        let _ = $client.re_certify("id").send()$($wait)*;
+        let _ = $client
+            .derive_key(
+                ObjectType::SymmetricKey,
+                "id",
+                DerivationMethod::Hash,
+                DerivationParameters::default(),
+            )
+            .attribute(Attribute::CryptographicLength(128))
+            .send()$($wait)*;
+        let _ = $client
+            .create_split_key(3, 2, SplitKeyMethod::Xor)
+            .of("id")
+            .send()$($wait)*;
+        let _ = $client
+            .join_split_key(ObjectType::SymmetricKey, ["a", "b"])
+            .send()$($wait)*;
+        let _ = $client
+            .validate()
+            .with(|r| r.unique_identifiers.push("id".into()))
+            .send()$($wait)*;
+        let _ = $client.re_provision().send()$($wait)*;
+        let _ = $client.create_user().name("ana").send()$($wait)*;
+        let _ = $client.create_group().name("admins").send()$($wait)*;
+        let _ = $client
+            .create_credential(
+                CredentialType::UsernameAndPassword,
+                ManagedObject::PasswordCredential(PasswordCredential {
+                    password: Some("hunter2".into()),
+                    password_salt: None,
+                    password_salt_algorithm: None,
+                    salted_password: None,
+                    iteration_count: None,
+                }),
+            )
+            .send()$($wait)*;
 
-    // Attributes.
-    let _ = client.get_attributes("id").attribute(Tag::State).send();
-    let _ = client.get_attribute_list("id").send();
-    let length = || Attribute::CryptographicLength(128);
-    let _ = client.add_attribute("id", length()).send();
-    let _ = client.set_attribute("id", length()).send();
-    let _ = client
-        .modify_attribute("id", length())
-        .replacing(length())
-        .send();
-    let _ = client.delete_attribute("id", Tag::Name).send();
-    let _ = client
-        .adjust_attribute("id", Tag::CryptographicLength, AdjustmentType::Increment)
-        .by(AdjustmentValue::Integer(8))
-        .send();
+        // Attributes.
+        let _ = $client.get_attributes("id").attribute(Tag::State).send()$($wait)*;
+        let _ = $client.get_attribute_list("id").send()$($wait)*;
+        let length = || Attribute::CryptographicLength(128);
+        let _ = $client.add_attribute("id", length()).send()$($wait)*;
+        let _ = $client.set_attribute("id", length()).send()$($wait)*;
+        let _ = $client
+            .modify_attribute("id", length())
+            .replacing(length())
+            .send()$($wait)*;
+        let _ = $client.delete_attribute("id", Tag::Name).send()$($wait)*;
+        let _ = $client
+            .adjust_attribute("id", Tag::CryptographicLength, AdjustmentType::Increment)
+            .by(AdjustmentValue::Integer(8))
+            .send()$($wait)*;
 
-    // Cryptography.
-    let data = &b"data"[..];
-    let _ = client
-        .encrypt("id", data)
-        .parameters(parameters())
-        .iv([0; 12])
-        .additional_data([1])
-        .send();
-    let _ = client
-        .decrypt("id", data)
-        .iv([0; 12])
-        .additional_data([1])
-        .tag([2])
-        .send();
-    let _ = client.sign("id", data).first_part().send();
-    let _ = client
-        .signature_verify("id", data, [3])
-        .next_part([9])
-        .last_part()
-        .send();
-    let _ = client.mac("id", data).send();
-    let _ = client.mac_verify("id", data, [4]).send();
-    let _ = client.hash(parameters(), data).send();
-    let _ = client.rng_retrieve(16).send();
-    let _ = client.rng_seed([5]).send();
-    let _ = client.encapsulate("id").send();
-    let _ = client.decapsulate("id", [6]).send();
+        // Cryptography.
+        let data = &b"data"[..];
+        let _ = $client
+            .encrypt("id", data)
+            .parameters(parameters())
+            .iv([0; 12])
+            .additional_data([1])
+            .send()$($wait)*;
+        let _ = $client
+            .decrypt("id", data)
+            .iv([0; 12])
+            .additional_data([1])
+            .tag([2])
+            .send()$($wait)*;
+        let _ = $client.sign("id", data).first_part().send()$($wait)*;
+        let _ = $client
+            .signature_verify("id", data, [3])
+            .next_part([9])
+            .last_part()
+            .send()$($wait)*;
+        let _ = $client.mac("id", data).send()$($wait)*;
+        let _ = $client.mac_verify("id", data, [4]).send()$($wait)*;
+        let _ = $client.hash(parameters(), data).send()$($wait)*;
+        let _ = $client.rng_retrieve(16).send()$($wait)*;
+        let _ = $client.rng_seed([5]).send()$($wait)*;
+        let _ = $client.encapsulate("id").send()$($wait)*;
+        let _ = $client.decapsulate("id", [6]).send()$($wait)*;
 
-    // The server.
-    let _ = client.discover_versions().send();
-    let _ = client.query([QueryFunction::QueryOperations]).send();
-    let _ = client.ping().send();
-    let _ = client.log("hello").send();
-    let _ = client
-        .login()
-        .lease_time(LeaseTime::Interval(60))
-        .request_count(3)
-        .send();
-    let _ = client.delegated_login(Rights::default()).send();
-    let _ = client.logout(ticket).send();
-    let _ = client.set_defaults(None).send();
-    let _ = client.set_constraints(None).send();
-    let _ = client.get_constraints().send();
-    let _ = client.set_endpoint_role(EndpointRole::Server).send();
-    let _ = client.pkcs11(1).input([0]).correlation_value([1]).send();
-    let _ = client.interop(InteropFunction::Begin, "TC-1").send();
-    let _ = client.poll([1]).send();
-    let _ = client.cancel([1]).send();
-    let _ = client.process([1]).send();
-    let _ = client.query_asynchronous_requests().send();
+        // The server.
+        let _ = $client.discover_versions().send()$($wait)*;
+        let _ = $client.query([QueryFunction::QueryOperations]).send()$($wait)*;
+        let _ = $client.ping().send()$($wait)*;
+        let _ = $client.log("hello").send()$($wait)*;
+        let _ = $client
+            .login()
+            .lease_time(LeaseTime::Interval(60))
+            .request_count(3)
+            .send()$($wait)*;
+        let _ = $client.delegated_login(Rights::default()).send()$($wait)*;
+        let _ = $client.logout(ticket).send()$($wait)*;
+        let _ = $client.set_defaults(None).send()$($wait)*;
+        let _ = $client.set_constraints(None).send()$($wait)*;
+        let _ = $client.get_constraints().send()$($wait)*;
+        let _ = $client.set_endpoint_role(EndpointRole::Server).send()$($wait)*;
+        let _ = $client.pkcs11(1).input([0]).correlation_value([1]).send()$($wait)*;
+        let _ = $client.interop(InteropFunction::Begin, "TC-1").send()$($wait)*;
+        let _ = $client.poll([1]).send()$($wait)*;
+        let _ = $client.cancel([1]).send()$($wait)*;
+        let _ = $client.process([1]).send()$($wait)*;
+        let _ = $client.query_asynchronous_requests().send()$($wait)*;
+    }};
 }
 
 #[test]
@@ -185,7 +188,7 @@ fn every_client_to_server_operation_has_a_call() {
     for version in Version::ALL {
         let shared = Shared::new(&[version]);
         let mut client = Client::over(shared.clone(), version);
-        call_everything(&mut client);
+        call_everything!(client);
 
         // What reached the server: the calls of operations the version lacks
         // fail before sending.
@@ -214,6 +217,30 @@ fn every_client_to_server_operation_has_a_call() {
             missing.is_empty() && extra.is_empty(),
             "{version}: missing {missing:?}, extra {extra:?}"
         );
+    }
+}
+
+/// The fake server as a transport of the asynchronous client.
+#[cfg(feature = "tokio")]
+impl kmipkit::aio::AsyncTransport for Shared {
+    fn exchange_keeping_text<'a>(&'a mut self, request: &'a [u8]) -> kmipkit::aio::Exchange<'a> {
+        let ttlv = self.0.lock().unwrap().handle(request);
+        Box::pin(async { Ok(transport::Received { ttlv, text: None }) })
+    }
+}
+
+#[cfg(feature = "tokio")]
+#[tokio::test]
+async fn every_call_of_the_asynchronous_client_sends_what_the_blocking_one_does() {
+    for version in Version::ALL {
+        let (blocking, asynchronous) = (Shared::new(&[version]), Shared::new(&[version]));
+        let mut client = Client::over(blocking.clone(), version);
+        call_everything!(client);
+        let mut client = kmipkit::aio::Client::over(asynchronous.clone(), version);
+        call_everything!(client.await);
+        let (blocking, asynchronous) = (blocking.0.lock().unwrap(), asynchronous.0.lock().unwrap());
+        assert!(blocking.received.len() >= 50);
+        assert_eq!(asynchronous.received, blocking.received, "{version}");
     }
 }
 
@@ -295,6 +322,24 @@ fn a_pending_result_gives_the_value_to_poll_with() {
         Err(Error::Pending(correlation_value)) => assert_eq!(correlation_value, [0xAB]),
         other => panic!("{other:?}"),
     }
+}
+
+/// It may still be done, and nothing says how to ask: it is not a refusal, after
+/// which a program could ask again.
+#[test]
+fn a_pending_result_without_its_value_is_not_a_refusal() {
+    let version = Version::V2_1;
+    let mut pending = ResponseBatchItem::success(Operation::Create, vec![]);
+    pending.result_status = ResultStatus::OperationPending.into();
+    pending.payload = None;
+    let mut client = Client::over(Canned(response(version, pending)), version);
+    let error = client.create_aes_key(256).send().unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::InvalidResponse, "{error}");
+    assert!(!error.nothing_was_sent() && !error.is_server());
+    assert!(
+        error.to_string().contains("Asynchronous Correlation Value"),
+        "{error}"
+    );
 }
 
 #[test]
@@ -752,11 +797,16 @@ fn errors_say_what_may_fix_them() {
     }
     let unknown_host = io(std::io::ErrorKind::NotFound);
     assert!(unknown_host.hint().unwrap().contains("DNS"));
-    // A connection that never opened carried nothing.
-    assert!(unknown_host.nothing_was_sent());
-    assert!(io(std::io::ErrorKind::ConnectionRefused).nothing_was_sent());
-    assert!(!io(std::io::ErrorKind::TimedOut).nothing_was_sent());
-    assert!(!io(std::io::ErrorKind::ConnectionReset).nothing_was_sent());
+    // Of a transport of the program the kind does not say when it came: only of
+    // a connection that this library did not open is it known.
+    for kind in [
+        std::io::ErrorKind::NotFound,
+        std::io::ErrorKind::ConnectionRefused,
+        std::io::ErrorKind::TimedOut,
+        std::io::ErrorKind::ConnectionReset,
+    ] {
+        assert!(!io(kind).nothing_was_sent(), "{kind:?}");
+    }
 }
 
 #[test]

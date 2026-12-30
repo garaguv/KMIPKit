@@ -1540,6 +1540,7 @@ counter_length	CryptographicParameters.counterLength
 credential_information	QueryResponse.credentialInformation()
 credential_type	CreateCredentialRequest.credentialType
 crl_file	ClientOptions.crlFile
+crl_files	ClientOptions.crlFiles
 crl_pem	ClientOptions.crlPem
 cryptographic_algorithm	CryptographicParameters.cryptographicAlgorithm
 cryptographic_parameters	cryptographicParameters
@@ -1652,12 +1653,15 @@ kmip_async_poll	AsyncPool.poll
 kmip_async_pool_add_credential	AsyncPool.addCredential
 kmip_async_pool_add_vendor	AsyncPool.addVendor
 kmip_async_pool_cancel	CompletableFuture.cancel
+kmip_async_pool_close	AsyncPool.close()
 kmip_async_pool_copy_tls_details	AsyncPool.tlsDetails()
 kmip_async_pool_get	AsyncPool.get()
 kmip_async_pool_idle	AsyncPool.idle()
 kmip_async_pool_in_flight	AsyncPool.inFlight()
 kmip_async_pool_in_use	AsyncPool.inUse()
+kmip_async_pool_is_closed	AsyncPool.isClosed()
 kmip_async_pool_new	AsyncPool.open
+kmip_async_pool_open	AsyncPool.open
 kmip_async_pool_over	AsyncPool.over
 kmip_async_pool_remove_credential	AsyncPool.removeCredential
 kmip_async_pool_set_request_hook	AsyncPool.setRequestHook
@@ -1696,6 +1700,7 @@ kmip_async_signature_verify	AsyncPool.signatureVerify
 kmip_async_transport	AsyncTransport
 kmip_async_transport.close	AsyncTransport.close()
 kmip_async_transport.encoding	AsyncTransport.encoding()
+kmip_async_transport.exchange_timeout_ms	AsyncTransport.exchangeTimeout()
 kmip_async_transport.limit_next_exchange	AsyncTransport.limitNextExchange
 kmip_async_transport.tls_details	AsyncTransport.tlsDetails()
 kmip_async_validate	AsyncPool.validate
@@ -2021,9 +2026,11 @@ kmip_error_is_connection_failure	KmipException.isConnectionFailure()
 kmip_error_is_not_in_version	KmipException.isNotInVersion()
 kmip_error_nothing_was_sent	KmipException.nothingWasSent()
 kmip_error_origin	KmipException.origin()
+kmip_error_problem_at	KmipException.problems()
 kmip_error_result_message	KmipException.resultMessage()
 kmip_error_result_reason	KmipException.resultReason()
 kmip_error_result_status	KmipException.resultStatus()
+kmip_error_sent	KmipException.sent()
 kmip_error_set_later_request	KmipException.setLaterRequest()
 kmip_error_status	KmipException.status()
 kmip_error_unread_answer	KmipException.unreadAnswer()
@@ -2066,6 +2073,7 @@ kmip_event.hint	Event.hint()
 kmip_event.host	Event.host()
 kmip_event.kind	Event.kind()
 kmip_event.message	Event.message()
+kmip_event.nothing_was_sent	Event.nothingWasSent()
 kmip_event.operation	Event.operation()
 kmip_event.port	Event.port()
 kmip_event.result_reason	Event.resultReason()
@@ -2115,6 +2123,7 @@ kmip_import_response	ImportResponse
 kmip_incoming_handshake	Incoming.handshake()
 kmip_incoming_peer	Incoming.peer()
 kmip_incoming_read_exactly	Incoming.readExactly
+kmip_incoming_socket	Incoming.socket()
 kmip_interop	Client.interop
 kmip_interop_request	InteropRequest
 kmip_interop_response	InteropResponse
@@ -2142,6 +2151,7 @@ kmip_item_link	Item.link
 kmip_item_long_integer	Item.longInteger
 kmip_item_mask	Item.mask
 kmip_item_name_reference	Item.nameReference
+kmip_item_object_type	Item.objectType()
 kmip_item_reference	Item.reference
 kmip_item_structure	Item.structure
 kmip_item_tag	Item.tag()
@@ -2174,6 +2184,7 @@ kmip_listener_options.certificate_pem	ListenerOptions.certificatePem
 kmip_listener_options.cipher_list	ListenerOptions.cipherList
 kmip_listener_options.cipher_suites	ListenerOptions.cipherSuites
 kmip_listener_options.crl_file	ListenerOptions.crlFile
+kmip_listener_options.crl_files	ListenerOptions.crlFiles
 kmip_listener_options.crl_pem	ListenerOptions.crlPem
 kmip_listener_options.encoding	ListenerOptions.encoding
 kmip_listener_options.hand_over_unreadable	ListenerOptions.handOverUnreadable
@@ -2195,6 +2206,9 @@ kmip_listener_options.pkcs12	ListenerOptions.pkcs12
 kmip_listener_options.server_names	ListenerOptions.serverNames
 kmip_listener_options.timeout_ms	ListenerOptions.timeout
 kmip_listener_port	Listener.port()
+kmip_load_problem	LoadProblem
+kmip_load_problem.line	LoadProblem.line()
+kmip_load_problem.message	LoadProblem.message()
 kmip_locate	Client.locate
 kmip_locate_request	LocateRequest
 kmip_locate_response	LocateResponse
@@ -2261,6 +2275,7 @@ kmip_options.connect_timeout_ms	ClientOptions.connectTimeout
 kmip_options.connection	ClientOptions.connection
 kmip_options.credentials	ClientOptions.credential
 kmip_options.crl_file	ClientOptions.crlFile
+kmip_options.crl_files	ClientOptions.crlFiles
 kmip_options.crl_pem	ClientOptions.crlPem
 kmip_options.disable_tls_session_reuse	ClientOptions.disableTlsSessionReuse
 kmip_options.encoding	ClientOptions.encoding
@@ -2321,6 +2336,7 @@ kmip_pool_close	Pool.close()
 kmip_pool_get	Pool.get()
 kmip_pool_idle	Pool.idle()
 kmip_pool_in_use	Pool.inUse()
+kmip_pool_is_closed	Pool.isClosed()
 kmip_pool_new	Pool.open
 kmip_pool_send_with	Pool.send
 kmip_pool_size	Pool.size()
@@ -2436,6 +2452,8 @@ kmip_send	Client.send
 kmip_send_operation	Client.sendOperation
 kmip_send_raw	Client.sendRaw
 kmip_send_with	Client.send
+kmip_sent	Sent
+kmip_sent.profile	Sent.profile()
 kmip_server_information	ServerInformation
 kmip_set_attribute	Client.setAttribute
 kmip_set_attribute_request	SetAttributeRequest
@@ -2462,6 +2480,7 @@ kmip_settings.tag_names	Settings.tagNames
 kmip_settings.text_reading	Settings.textReading
 kmip_settings.unreadable_attributes	Settings.unreadableAttributes
 kmip_settings.xml_namespace	Settings.xmlNamespace
+kmip_settings_naming	Settings.naming
 kmip_sign	Client.sign
 kmip_sign_request	SignRequest
 kmip_sign_response	SignResponse
@@ -2471,8 +2490,10 @@ kmip_signature_verify_response	SignatureVerifyResponse
 kmip_split_key	SplitKey
 kmip_status_name	Kmip.statusName
 kmip_symmetric_key	SymmetricKey
+kmip_tag_from_name	Kmip.tagFromName
 kmip_tag_in_version	Kmip.tagInVersion
 kmip_tag_name	Kmip.tagName
+kmip_tag_wire_name	Kmip.tagWireName
 kmip_ticket	Ticket
 kmip_transfer_options	TransferOptions
 kmip_transfer_options.allow_clear_material	TransferOptions.allowClearMaterial
@@ -2504,7 +2525,10 @@ kmip_validate	Client.validate
 kmip_validate_request	ValidateRequest
 kmip_validate_response	ValidateResponse
 kmip_validation_information	ValidationInformation
+kmip_value_from_name	Kmip.valueFromName
+kmip_value_in_version	Kmip.valueInVersion
 kmip_value_name	Kmip.valueName
+kmip_value_wire_name	Kmip.valueWireName
 kmip_vendor	Vendor
 kmip_vendor.patch	Vendor.patch()
 kmip_vendor.product	Vendor.product()
@@ -2522,6 +2546,7 @@ kmip_vendor_entry.value	VendorEntry.value()
 kmip_vendor_entry.wire_name	VendorEntry.wireName()
 kmip_vendor_product	Kmip.vendorProduct
 kmip_vendor_tag	Kmip.vendorTag
+kmip_vendor_validate	Kmip.validateVendor
 kmip_vendor_value	Kmip.vendorValue
 kmip_x509_certificate_identifier	X509CertificateIdentifier
 kmip_x509_certificate_issuer	X509CertificateIssuer

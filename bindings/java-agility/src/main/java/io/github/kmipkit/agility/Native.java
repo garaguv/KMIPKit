@@ -314,7 +314,11 @@ final class Native {
         BYTES.withName("key_pem"), BYTES.withName("pkcs12"), ADDRESS.withName("pkcs12_password"),
         ADDRESS.withName("key_passphrase"), BYTES.withName("ca_pem"), JAVA_LONG.withName("timeout_ms"),
         JAVA_LONG.withName("accept_timeout_ms"), JAVA_LONG.withName("max_message_size"),
-        JAVA_LONG.withName("max_depth"), JAVA_LONG.withName("max_connections_per_client"));
+        JAVA_LONG.withName("max_depth"), JAVA_LONG.withName("max_connections_per_client"),
+        ADDRESS.withName("crl_file"), BYTES.withName("crl_pem"), ADDRESS.withName("server_names"),
+        JAVA_LONG.withName("server_names_count"), JAVA_LONG.withName("max_message_items"),
+        ADDRESS.withName("ca_files"), JAVA_LONG.withName("ca_files_count"),
+        ADDRESS.withName("crl_files"), JAVA_LONG.withName("crl_files_count"));
 
     /** The offset of the field {@code name} of {@code layout}. */
     static long offset(StructLayout layout, String name) {
@@ -648,6 +652,8 @@ final class Native {
         function("kmip_agility_source_central", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle CONNECTING_USE =
         function("kmip_agility_connecting_use", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+    static final MethodHandle CONNECTING_RELAY =
+        function("kmip_agility_connecting_relay", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle CONNECTING_FAIL =
         function("kmip_agility_connecting_fail", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle SOURCE_FREE = function("kmip_agility_source_free", ofVoid(ADDRESS));
@@ -719,4 +725,19 @@ final class Native {
     static final MethodHandle CHECK_WITH_SERVER = function(
         "kmip_agility_check_with_server", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
     static final MethodHandle CENTRAL_FREE = function("kmip_agility_central_free", ofVoid(ADDRESS));
+
+    static {
+        if (LOOKUP != null) {
+            MethodHandle set = function("kmip_agility_log_set", of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+            NativeLibraries.logsToo((function, level) -> {
+                try {
+                    int status = (int) set.invokeExact(level, function, MemorySegment.NULL);
+                } catch (Throwable failure) {
+                    throw new IllegalStateException(failure);
+                }
+            });
+            // The profiles and the vendors that the program loads into the core are in this library too.
+            NativeLibraries.loadedToo(LOOKUP.find("kmip_agility_loaded").orElseThrow());
+        }
+    }
 }

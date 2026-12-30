@@ -362,6 +362,10 @@ void Incoming::Free::operator()(kmip_incoming* incoming) const noexcept {
     kmip_incoming_free(incoming);
 }
 
+std::int64_t Incoming::socket() const noexcept {
+    return kmip_incoming_socket(handle_.get());
+}
+
 std::vector<std::uint8_t> Incoming::read_exactly(std::size_t length) {
     if (!handle_) {
         detail::throw_closed("Incoming");
@@ -410,18 +414,14 @@ RespondResult respond(
     detail::Buffer out_buf;
     std::uint32_t role = 0u;
     kmip_error* err = nullptr;
-    kmip_status st{};
-    if (options.time_stamp || options.max_message_size != 0 || options.max_depth != 0) {
-        std::int64_t time = 0;
-        if (options.time_stamp) {
-            time = std::chrono::floor<std::chrono::seconds>(options.time_stamp->time_since_epoch())
-                       .count();
-        }
-        st = kmip_respond_with(&c_handler, in, options.time_stamp ? &time : nullptr,
-            options.max_message_size, options.max_depth, &out_buf.value, &role, &err);
-    } else {
-        st = kmip_respond(&c_handler, in, &out_buf.value, &role, &err);
+    std::int64_t time = 0;
+    if (options.time_stamp) {
+        time = std::chrono::floor<std::chrono::seconds>(options.time_stamp->time_since_epoch())
+                   .count();
     }
+    const kmip_status st = kmip_respond_within(&c_handler, in,
+        options.time_stamp ? &time : nullptr, options.max_message_size, options.max_depth,
+        options.max_message_items, &out_buf.value, &role, &err);
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);
     }

@@ -26,7 +26,7 @@ use crate::transport;
 /// assert_eq!(error.kind().code(), 9);
 /// assert_eq!(ErrorKind::from_code(9), Some(ErrorKind::NotPerformed));
 ///
-/// // Nothing left the program, so the request can be made again safely.
+/// // Such a request never left. Of a whole call, ask `Error::nothing_was_sent`.
 /// assert!(ErrorKind::Tls.nothing_was_sent());
 /// assert!(!ErrorKind::Timeout.nothing_was_sent());
 /// ```
@@ -178,12 +178,11 @@ impl ErrorKind {
         }
     }
 
-    /// Whether an error of this kind means that the request never left:
-    /// the server cannot have done anything, and asking again is safe
-    /// whatever the operation. An error may know better than its kind:
-    /// [`Error::nothing_was_sent`] tells it of an [`Error::Key`], an
-    /// [`Error::Envelope`] and an [`Error::Transfer`], which come before the
-    /// KMS was asked or after, and of an [`Error::LaterRequest`].
+    /// Whether a request that failed with an error of this kind never left. It
+    /// knows the kind and not the call, which may have sent other requests
+    /// before that one ([`Client::retire`](super::Client::retire)): to
+    /// decide whether to make a call again, ask the error
+    /// ([`Error::nothing_was_sent`]).
     pub const fn nothing_was_sent(self) -> bool {
         matches!(
             self,

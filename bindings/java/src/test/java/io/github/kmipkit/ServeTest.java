@@ -482,6 +482,7 @@ class ServeTest {
                 String command = "posts " + listener.port() + " " + each[0];
                 CompletableFuture<String> posting = CompletableFuture.supplyAsync(() -> test.ask(command));
                 Incoming incoming = listener.incoming();
+                assertTrue(incoming.socket() >= 0);
                 assertEquals(0, incoming.readExactly(0).length);
                 assertThrows(IllegalArgumentException.class, () -> incoming.readExactly(-1));
                 if (each[0].equals("balanced")) {
@@ -498,6 +499,7 @@ class ServeTest {
                     incoming.close();
                 }
                 assertThrows(IllegalStateException.class, () -> incoming.readExactly(1));
+                assertThrows(IllegalStateException.class, incoming::socket);
                 assertEquals("posts " + each[1], posting.get(30, TimeUnit.SECONDS));
             }
         }
@@ -588,6 +590,12 @@ class ServeTest {
         try (Listener listener = Listener.bind(listening(test).https(null).crlPem(revoked))) {
             assertEquals("posts closed", posted(test, listener, "once", refused));
         }
+        for (String file : new String[] {"ca.crl", "revoked.crl"}) {
+            try (Listener listener = Listener.bind(listening(test).https(null).crlFiles(test.file(file)))) {
+                assertEquals(file.equals("ca.crl") ? POSTED : "posts closed",
+                    posted(test, listener, "once", refused));
+            }
+        }
         ByteArrayOutputStream both = new ByteArrayOutputStream();
         both.write(Files.readAllBytes(test.file("ca.pem")));
         both.write(none);
@@ -610,7 +618,7 @@ class ServeTest {
             String command = "posts " + listener.port() + " silent";
             CompletableFuture<String> posting = CompletableFuture.supplyAsync(() -> test.ask(command));
             while (!posting.isDone()) {
-                // Its time ends, although a handshake is under way.
+                // Its time ends, or the handshake of the one that says nothing.
                 KmipException ended = assertThrows(KmipException.class, listener::accept);
                 assertTrue(ended.kind() == ErrorKind.TIMEOUT || ended.kind() == ErrorKind.TLS, ended.toString());
             }

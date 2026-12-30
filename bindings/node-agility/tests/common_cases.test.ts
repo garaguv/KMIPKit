@@ -3,31 +3,43 @@
 // other files.
 
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 
+import type { LogLine } from 'kmipkit';
 import {
   AsyncPool,
   BlockCipherMode,
   Client,
   cryptographicParameters,
+  disableLogging,
+  enableLogging,
+  GetAttributesRequest,
+  Item,
+  loadVendor,
+  Profile,
   Refused,
   Status,
   Tag,
+  Version,
 } from 'kmipkit';
 
 import { rows, unhex } from '../../node/tests/cases.ts';
+import type { CentralOptions } from '../src/index.ts';
+import * as agility from '../src/index.ts';
 import {
   AgilityError,
   AgilityStatus,
   CentralServer,
   CentralStatus,
   certificates,
+  certificatesSteps,
   encryptedOf,
   Guard,
   Inventory,
   inventory,
+  inventorySteps,
   Mode,
   Policy,
   SigningKey,
@@ -38,6 +50,7 @@ import {
 } from '../src/index.ts';
 import {
   aes,
+  alone,
   closing,
   connected,
   connection,
@@ -47,7 +60,10 @@ import {
   make,
   Operation,
   options,
+  ROOT,
   Server,
+  until,
+  byHand,
 } from './helpers.ts';
 
 const policy = (days = '90') => `\
@@ -78,6 +94,15 @@ test('common_agility_inventory_as_it_is_now', async () => {
   }
 });
 
+test('common_agility_reports_as_json', () => {
+  for (const [version, yaml, payload, document] of rows('agility_reports_as_json')) {
+    const read = Policy.fromYaml(unhex(yaml!).toString());
+    const answer = Item.decode(unhex(payload!));
+    const report = read.checkAnswer(answer, version === '2.1' ? Version.V2_1 : Version.V3_0);
+    assert.deepEqual(JSON.parse(report.json), JSON.parse(unhex(document!).toString()));
+  }
+});
+
 test('common_agility_status_that_needs_a_person', async () => {
   for (const [said, json] of rows('agility_status_that_needs_a_person')) {
     const status = unhex(json!).toString();
@@ -104,6 +129,14 @@ test('common_agility_empty_list_of_signers', async () => {
     guard.policies().map(({ name }) => name),
     ['orders'],
   );
+});
+
+test('common_agility_values_of_a_rule', () => {
+  for (const [said, yaml] of rows('agility_values_of_a_rule')) {
+    const read = () => Policy.fromYaml(unhex(yaml!).toString());
+    if (said === 'taken') read().dispose();
+    else assert.throws(read, { status: AgilityStatus.INVALID_POLICY });
+  }
 });
 
 test('common_agility_interval_of_a_recipe', () => {
@@ -253,6 +286,83 @@ test('common_agility_serials_of_each_key', async () => {
   }
 });
 
+test('common_agility_task_a_request_at_a_time', async () => {
+  const name = 'node-common-steps';
+  const { guard, client } = await connected(server, policy(), server.identity[2]);
+  const { version } = client;
+  const gcm = cryptographicParameters({
+    blockCipherMode: BlockCipherMode.GCM,
+    tagLength: 16,
+    randomIv: true,
+  });
+  const old = await make(guard, client, 'dek', name);
+  const kept = encryptedOf(
+    await client.encrypt(old, Buffer.from('a text'), { cryptographicParameters: gcm }),
+    { cryptographicParameters: gcm },
+  );
+  const steps = guard.rotateSteps(version, 'dek', name);
+  assert.throws(() => steps.answer(gcm), /no request to answer/);
+  const [first] = await steps.next();
+  await assert.rejects(steps.next(), /as many answers/);
+  await assert.rejects(steps.result(), /has not ended/);
+  steps.answer(await client.sendRaw(first!.request));
+  const rotated = await byHand(steps, client);
+  const newer = await guard.key(client, name);
+  assert.deepEqual([rotated.problems, rotated.created.uniqueIdentifier], [[], newer]);
+  assert.notEqual(newer, old);
+
+  const again = await byHand(
+    guard.reencryptSteps(version, 'dek', name, kept, { cryptographicParameters: gcm }),
+    client,
+  );
+  assert.deepEqual([again?.uniqueIdentifier, again?.data.length], [newer, kept.data.length]);
+
+  const listing = inventorySteps(version);
+  let [asked] = await listing.next();
+  while (!(asked!.request instanceof GetAttributesRequest)) {
+    listing.answer(await client.sendRaw(asked!.request));
+    [asked] = await listing.next();
+  }
+  listing.fail(new Error('not today'));
+  const listed = await byHand(listing, client);
+  assert.ok(listed.complete);
+  assert.deepEqual(
+    listed.keys.map(({ error }) => error).filter((error) => error !== null),
+    ['not today'],
+  );
+
+  const failed = guard.rotateSteps(version, 'dek', name);
+  assert.equal((await failed.next()).length, 1);
+  const why = new Error('not today');
+  failed.fail(why);
+  assert.deepEqual(await failed.next(), []);
+  await assert.rejects(failed.result(), (error) => error === why);
+
+  const closed = guard.rotateSteps(version, 'dek', name);
+  await closed.next();
+  await closed.close();
+  assert.deepEqual(await closed.next(), []);
+  await assert.rejects(closed.result(), { name: 'CancelledError' });
+  assert.equal(await guard.key(client, name), newer);
+
+  // What needs no guard, and what a task gives when there is nothing to do.
+  assert.ok((await byHand(inventorySteps(version), client)).complete);
+  assert.ok((await byHand(certificatesSteps(version, 0), client)).complete);
+  assert.equal(await byHand(guard.migrateSteps(version, 'dek', name), client), null);
+  assert.equal(await byHand(guard.rotateIfDueSteps(version, 'dek', name), client), null);
+  const { keys } = await byHand(guard.inventorySteps(version), client);
+  const its = keys.filter(({ uniqueIdentifier }) => uniqueIdentifier === newer);
+  assert.deepEqual(
+    its.map(({ recipe }) => recipe),
+    ['dek'],
+  );
+
+  const other = new Guard(Policy.fromYaml('format: 1\nname: orders\n'), Mode.ENFORCE);
+  const begun = other.keySteps(version, name);
+  other.dispose();
+  assert.equal(await byHand(begun, client), newer);
+});
+
 test('common_agility_old_keys_of_a_reencryption', async () => {
   const name = 'node-common-old-keys';
   const { guard, client } = await connected(server, policy(), server.identity[2]);
@@ -279,10 +389,206 @@ test('common_agility_old_keys_of_a_reencryption', async () => {
       ...kept,
       ...(key === 'other' ? { uniqueIdentifier: other } : {}),
       ...(its === 'ctr' ? { cryptographicParameters: ctr, authenticatedEncryptionTag: null } : {}),
+      ...(its === 'cut'
+        ? { authenticatedEncryptionTag: kept.authenticatedEncryptionTag!.subarray(0, 12) }
+        : {}),
     };
     const oldKeys = lists[listed as keyof typeof lists];
     const again = () => guard.reencrypt(client, 'dek', name, data, { ...more, oldKeys });
     if (said === 'done') assert.ok(await again(), row.join(' '));
     else await failed(again, AgilityStatus.REFUSED);
   }
+});
+
+/** A central server that gives the policy payments, of `where`, to the program "client". */
+async function central(where: string, more: Partial<CentralOptions> = {}): Promise<CentralServer> {
+  put(where, 1);
+  writeFileSync(
+    join(where, 'clients.yaml'),
+    'format: 1\nclients:\n  - cn: client\n    policies: [payments]\n',
+  );
+  return closing(
+    await CentralServer.start({
+      folder: where,
+      certificateFile: server.file('server.pem'),
+      keyFile: server.file('server.key'),
+      caFile: server.file('ca.pem'),
+      address: '127.0.0.1:0',
+      ...more,
+    }),
+  );
+}
+
+function put(where: string, serial: number): void {
+  const text = `format: 1\nname: payments\nserial: ${String(serial)}\n`;
+  writeFileSync(join(where, '.new'), text);
+  renameSync(join(where, '.new'), join(where, 'payments.yaml'));
+}
+
+const serialOf = (guard: Guard): bigint => {
+  const policies = guard.policies();
+  const serial = policies[0]?.serial ?? 0n;
+  for (const each of policies) each.dispose();
+  return serial;
+};
+
+test('common_agility_central_that_looks_at_who_comes', async () => {
+  const [none, withClient] = [server.file('ca.crl'), server.file('revoked.crl')];
+  const elsewhere = 'kms.example.com';
+  const cases: [Partial<CentralOptions>, boolean][] = [
+    [{ crlFile: none, serverNames: [elsewhere, 'client'] }, true],
+    [{ serverNames: [elsewhere] }, false],
+    [{ crlFile: withClient }, false],
+    [{ crlPem: readFileSync(none) }, true],
+    [{ crlPem: readFileSync(withClient) }, false],
+    [{ caFile: null, caFiles: [server.file('ca.pem')], crlFiles: [none] }, true],
+    [{ caFile: null, caFiles: [server.file('ca.pem')], crlFiles: [withClient] }, false],
+    [{ maxMessageItems: 2 }, false],
+  ];
+  for (const [settings, letIn] of cases) {
+    const started = await central(folder(), settings);
+    const store = closing(new Store(Source.central(connection(server, started.port))));
+    if (letIn) assert.equal(serialOf(await store.guard(Mode.ENFORCE)), 1n);
+    else await failed(() => store.guard(Mode.ENFORCE), AgilityStatus.UNAVAILABLE);
+    await store.close();
+    await started.close();
+  }
+});
+
+test('common_agility_vendor_of_the_program', () => {
+  const vendor = { options: { host: 'kms.example.com', vendors: ['Acme KMS'] } };
+  const profile = {
+    host: 'kms.example.com',
+    certificateFile: 'client.pem',
+    keyFile: 'client.key',
+    profile: ['Common KMS', '1.0.0'] as const,
+  };
+  assert.throws(() => Source.central(vendor), /Acme KMS/);
+  assert.throws(() => Source.central(profile), /Common KMS/);
+  loadVendor(join(ROOT, 'vendors/example.yaml'));
+  Profile.loadText(
+    'format: 1\nproduct: Common KMS\nversions: [1.0.0]\nsource: by hand\nsettings: []\n',
+  );
+  Source.central(vendor).dispose();
+  Source.central(profile).dispose();
+
+  const said = alone(
+    `const { Item, Profile, Tag, Version } = await import('kmipkit');
+     const policy = agility.Policy.fromYaml('format: 1\\nname: orders\\n');
+     Profile.loadText('format: 1\\nproduct: Cosmian KMS\\nidentifies:\\n  vendor_identification: acme\\n  version_from: server_version\\n' +
+       'versions: [9.9.9]\\nsource: by hand\\nsettings: []\\n');
+     const answer = Item.structure(Tag.RESPONSE_PAYLOAD, Item.text(Tag.VENDOR_IDENTIFICATION, 'acme'));
+     console.log(policy.checkAnswer(answer, Version.V2_1).measured?.product);`,
+  );
+  assert.equal(said, 'Cosmian KMS');
+});
+
+test('common_agility_log_of_the_program', async () => {
+  const where = folder();
+  writeFileSync(join(where, 'broken.yaml'), 'format: 1\nname: broken\nrules: 7\n');
+  const told: LogLine[] = [];
+  const broken = () =>
+    told.filter(
+      ({ level, target, text }) =>
+        level === 'warn' && target === 'kmipkit::agility' && text.includes('broken.yaml'),
+    );
+  enableLogging('warn', (line) => {
+    told.push(line);
+  });
+  await (await central(where)).close();
+  await until(() => broken().length > 0);
+  disableLogging();
+  told.length = 0;
+  await (await central(where)).close();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(told, []);
+});
+
+test('common_agility_store_with_a_client_of_the_program', async () => {
+  const where = folder();
+  const started = await central(where, { everyMs: 50 });
+  const plain = options(server, { port: started.port });
+  let [gets, asked] = [0, 0];
+  const both = options(server, {
+    port: started.port,
+    trace: ({ operation }) => {
+      if (operation === 'Get') gets += 1;
+    },
+    requestHook: () => {
+      asked += 1;
+      return 'send';
+    },
+  });
+  let serial = 1;
+  // A function that gives a client, and the options themselves.
+  for (const given of [async () => ({ client: await Client.connect(both) }), { options: both }]) {
+    [gets, asked] = [0, 0];
+    const store = closing(new Store(Source.central(given)));
+    const guard = await store.guard(Mode.ENFORCE);
+    assert.equal(serialOf(guard), BigInt(serial));
+    await until(() => gets === 1);
+    assert.ok(asked > 1);
+    await until(async () => (await started.clients()).some(({ listening }) => listening));
+    serial += 1;
+    put(where, serial);
+    await until(() => serialOf(guard) === BigInt(serial));
+    await store.close();
+  }
+
+  for (const refuses of [false, true]) {
+    const over = async () => {
+      const under = await Client.connect(plain);
+      // A transport of the program: another client carries its messages.
+      const through = {
+        exchange: (request: Buffer) => under.exchange(request),
+        close: () => under.close(),
+      };
+      const client = await Client.over(through, under.version);
+      await client.setRequestHook((message) =>
+        refuses && message.child(Tag.BATCH_ITEM)?.child(Tag.OPERATION)?.value === Operation.GET
+          ? { refuse: 'no Get today' }
+          : 'send',
+      );
+      return { client };
+    };
+    const store = closing(new Store(Source.kmip(over, ['payments'])));
+    if (refuses) await assert.rejects(store.guard(Mode.ENFORCE), /no Get today/);
+    else assert.equal(serialOf(await store.guard(Mode.ENFORCE)), 3n);
+    await store.close();
+  }
+
+  // To the program it is closed; and one that is closed is not taken.
+  const kept = await Client.connect(plain);
+  const store = closing(new Store(Source.kmip(() => ({ client: kept }), ['payments'])));
+  const guard = await store.guard(Mode.ENFORCE);
+  assert.ok(kept.closed);
+  await kept.close();
+  await store.refresh();
+  assert.equal(serialOf(guard), 3n);
+  await store.close();
+  const none = closing(new Store(Source.kmip(() => ({ client: kept }), ['payments'])));
+  await assert.rejects(none.guard(Mode.ENFORCE), /closed/);
+  // @ts-expect-error: a client is for a function.
+  assert.throws(() => Source.central({ client: kept }), TypeError);
+});
+
+test('common_agility_defaults_by_name', () => {
+  const values: Record<string, string | number> = {
+    every: agility.DEFAULT_EVERY_MS,
+    ping: agility.DEFAULT_PING_MS,
+    handshakes: agility.DEFAULT_HANDSHAKES,
+    handshakes_per_address: agility.DEFAULT_HANDSHAKES_PER_ADDRESS,
+    handshake_timeout: agility.DEFAULT_HANDSHAKE_TIMEOUT_MS,
+    max_connections: agility.DEFAULT_MAX_CONNECTIONS,
+    max_connections_per_client: agility.DEFAULT_MAX_CONNECTIONS_PER_CLIENT,
+    max_message_size: agility.DEFAULT_MAX_MESSAGE_SIZE,
+    reconnect_shortest: agility.DEFAULT_RECONNECT_MS[0],
+    reconnect_longest: agility.DEFAULT_RECONNECT_MS[1],
+    shortest_interval: agility.SHORTEST_INTERVAL_MS,
+    clients_file: agility.CLIENTS_FILE,
+    state_folder: agility.STATE_FOLDER,
+    status_file: agility.STATUS_FILE,
+  };
+  const written = Object.entries(values).map(([name, value]) => [name, String(value)]);
+  assert.deepEqual(written, rows('agility_defaults_by_name'));
 });

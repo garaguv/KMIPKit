@@ -316,9 +316,9 @@ mod values {
         let of_vendor = Syntax::Xml;
         let read = value_from_text(return_code, ItemType::Enumeration, "OK", of_vendor, &own);
         assert_eq!(read, Ok(value));
-        // They are not names of KMIP's.
-        assert_eq!(crate::spec::value_name(Tag::Pkcs11Function, 1), None);
-        assert_eq!(crate::spec::value_name(Tag::Pkcs11ReturnCode, 0), None);
+        // A program that asks for the name has it.
+        let name = crate::spec::value_name(Tag::Pkcs11Function, 1);
+        assert_eq!(name, Some("C_Initialize"));
     }
 
     #[test]

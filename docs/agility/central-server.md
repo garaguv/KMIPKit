@@ -84,6 +84,7 @@ kmipkit-agility-server --folder /etc/kmipkit/policies --certificate server.pem -
 | `--key <file>` | Its private key in PEM | required |
 | `--ca <file>` | The authorities the programs' certificates must be signed by, in PEM. A file with a revocation list in it is an error (from 1.6.0 on): that goes in `--crl-file` | required |
 | `--crl-file <file>` | The revocation lists (CRL) of those authorities, in PEM: a program whose certificate, or one of its chain, is in them is not let in. The file is read again for each connection, and **while it cannot be used, or a list in it has ended, no program is let in**. A connection already open goes on. From 1.6.0 on | nothing is checked |
+| `--client-name <name>` | A name, a host or an address, that the certificate of a program has to be for, among its *Subject Alternative Names*: another is not let in. Can be given more than once, and one of them is enough. From 1.6.0 on | any certificate of `--ca` is let in |
 | `--address <host:port>` | Where to listen | `0.0.0.0:5696` |
 | `--every <seconds>` | How often the folder is read | 1 |
 | `--ping <seconds>` | How often each store that listens is asked whether it is there | 10 |
@@ -97,6 +98,7 @@ kmipkit-agility-server --folder /etc/kmipkit/policies --certificate server.pem -
 | `--max-connections <number>` | How many connections are kept open at once; past it, new ones wait | 2048 |
 | `--max-connections-per-client <number>` | How many of them of one client: past it, a new one is closed, with a line in the log. A client is a Common Name, so the copies of a program that share a certificate are one: give more for more than some 200 copies. From 1.6.0 on | 256 |
 | `--max-message-size <bytes>` | The largest answer of a program to a [check](#asking-what-the-kmss-can-do) that is read. Anything else that a program sends has 64 KiB at most, whatever this says. Past it, the connection is closed. From 1.6.0 on | 2097152 (2 MiB) |
+| `--max-message-items <number>` | The most items of a message of a program. Past it, the connection is closed. From 1.6.0 on | 16384 |
 | `--trusted <public.pem>` | Publish only policies signed by this key; can be given more than once | none: no signature asked for |
 | `--help` | The options | |
 
@@ -127,7 +129,7 @@ kmipkit-agility-server check next.yaml --cn 'pay-*' --state /var/lib/kmipkit
 | Command | What it does | Exit code |
 |---|---|---|
 | `validate --folder <f> [--clients <file>] [--trusted <key>]... [--state <s>]` | Checks the folder as the server would publish it: each file (format, names, rules, recipes, and the signature with `--trusted`), two files with one `name:`, `clients.yaml` and that each policy it names exists, each set of policies it gives a program (two recipes of one name, a recipe another policy refuses), and, with `--state`, that no serial goes below the one published last. It writes nothing, not even in `--state`. One line per mistake, as a compiler writes them (`policies/payments.yaml:14:17: rules[0].deny: "ECD" is not a value of ...`): for CI, before publishing | 0 if all is valid, 1 if not |
-| `deprecate <policy> --folder <f> [--sign-with <key>] [--state <s>]` | Writes a new version of the file whose `name:` is the policy: `serial` raised by one (refused at the largest serial there is), `deprecated: true` added; its rules and recipes stay. A signed file is signed again with `--sign-with`, which it then needs: the key that signed it, since what the file says is checked against its signature first. With `--sign-with`, a file not signed by that key, or changed since, is refused: read it, and sign it yourself if it is right. So is a version older than the one published last, as the journal in `--state` says (`<folder>/.state` by default, if there is one): signed again, it would come after it. Written whole, and the serial it has now is said; the server in force sees it at its next read | 0, or 2 with why |
+| `deprecate <policy> --folder <f> [--sign-with <key>] [--state <s>]` | Writes a new version of the file whose `name:` is the policy: `serial` raised by one (refused at the largest serial there is), `deprecated: true` added; its rules and recipes stay. A signed file is signed again with `--sign-with`, which it then needs: the key that signed it, since what the file says is checked against its signature first. With `--sign-with`, a file not signed by that key, or changed since, is refused: read it, and sign it yourself if it is right. So is a version older than the last one published, as the journal in `--state` says (`<folder>/.state` by default, if there is one): signed again, it would come after it. With `--sign-with`, the last one published is the last that the same key signed. Written whole, and the serial it has now is said; the server in force sees it at its next read | 0, or 2 with why |
 | `restore <policy> --folder <f> [--sign-with <key>] [--state <s>]` | The same, taking `deprecated` away | 0, or 2 with why |
 | `status (--state <s> \| --folder <f>)` | Shows what the running server knows (its `status.json`): each policy, each program and where it stands with each policy it is given, and what is wrong | 1 if a version or a program was refused, something is wrong, or the server has not written it for 60 seconds, since it does not run or cannot write there: ready for an alarm |
 | `check <file.yaml> --cn <pattern> (--state <s> \| --folder <f>) [--wait <seconds>]` | Has the running server ask the programs whose Common Name matches the pattern (`*` for any text) whether their KMSs can make the keys of the policy ([below](#asking-what-the-kmss-can-do)). `--wait` is how long to wait for them: 30 seconds by default, an hour at most | 0 if every program asked answered and no answer is *no*; 1 if not, if no program matches, or if no server runs; 2 if the policy is not valid |
@@ -403,7 +405,7 @@ opened by the program, so that firewalls and NAT are no obstacle.
   are under way at once; a problem in its status is cut at 4,096 characters, and a line of
   the log of `kmipkit-agility-server` at 8,192.
 - **A connection ends with the certificate** of the program that opened it,
-  as a new one would be refused.
+  as a new one would be refused: nothing is sent on it from then on.
 - **A connection that says nothing is closed**: within 5 seconds if its
   TLS handshake has not ended (`--handshake-timeout`, all told, however
   its bytes are spread), within 10 if it has and sends no request

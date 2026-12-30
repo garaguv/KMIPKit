@@ -34,8 +34,8 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr "KMIP 서버나 프록시, 키 저장소, 암호 라이브러리: 키는 서버가 만들고 사용하며, 프로그램에서 계산하는 것(TLS, [봉투 암호화](1), 서명 확인)은 OpenSSL의 것입니다."
 
 #: docs/rust.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against three real servers so far ([what was tested](5)). See [stability](6)."
-msgstr "버전 1.5.1(첫 안정 릴리스는 1.0.0), [crates.io](1)에 있습니다. 릴리스에는 `rust-vX.Y.Z` 태그를 붙여 crates.io에 게시하며, 각각 [변경 이력](2)에 절이 있습니다([릴리스](3)). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](4). 지금까지 실제 서버 세 개에서 테스트했습니다([테스트한 내용](5)). [안정성](6)을 참고하세요."
+msgid "Version 1.6.0 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against three real servers so far ([what was tested](5)). See [stability](6)."
+msgstr "버전 1.6.0(첫 안정 릴리스는 1.0.0), [crates.io](1)에 있습니다. 릴리스에는 `rust-vX.Y.Z` 태그를 붙여 crates.io에 게시하며, 각각 [변경 이력](2)에 절이 있습니다([릴리스](3)). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](4). 지금까지 실제 서버 세 개에서 테스트했습니다([테스트한 내용](5)). [안정성](6)을 참고하세요."
 
 #: docs/rust.md
 msgid "Using it from C, Java, C#, C++, Python, Go or Node.js: [c-abi.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
@@ -46,8 +46,8 @@ msgid "The crate is on crates.io:"
 msgstr "크레이트는 crates.io에 있습니다:"
 
 #: docs/rust.md
-msgid "That writes `kmipkit = \"1.5.1\"` under `[dependencies]`, which takes any later 1.x as well. For the asynchronous client, `cargo add kmipkit --features tokio`. The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler; on Debian and Ubuntu:"
-msgstr "그러면 `[dependencies]` 아래에 `kmipkit = \"1.5.1\"`이 쓰이며, 이후의 모든 1.x도 받습니다. 비동기 클라이언트에는 `cargo add kmipkit --features tokio`를 쓰세요. 빌드에는 Rust 1.94 이상, 헤더가 있는 OpenSSL 3.0 이상, C 컴파일러가 필요합니다. Debian과 Ubuntu에서는 다음과 같습니다:"
+msgid "That writes `kmipkit = \"1.6.0\"` under `[dependencies]`, which takes any later 1.x as well. For the asynchronous client, `cargo add kmipkit --features tokio`. The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler; on Debian and Ubuntu:"
+msgstr "그러면 `[dependencies]` 아래에 `kmipkit = \"1.6.0\"`이 쓰이며, 이후의 모든 1.x도 받습니다. 비동기 클라이언트에는 `cargo add kmipkit --features tokio`를 쓰세요. 빌드에는 Rust 1.94 이상, 헤더가 있는 OpenSSL 3.0 이상, C 컴파일러가 필요합니다. Debian과 Ubuntu에서는 다음과 같습니다:"
 
 #: docs/rust.md
 msgid "[Installation](1) has the rest: what is not released yet from Git or a clone, the `.crate` file of a release, and what each system needs."
@@ -322,8 +322,8 @@ msgid "It writes the dependency into `Cargo.toml`:"
 msgstr "`Cargo.toml`에 의존성을 씁니다:"
 
 #: docs/rust/install.md
-msgid "`\"1.5.1\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, though [a MINOR may be stricter](1), and never a 2.0 ([stability](2)). The release workflow publishes each release there ([releases](3)), and docs.rs builds its reference: [docs.rs/kmipkit](4)."
-msgstr "`\"1.5.1\"`은 (`\"1\"`처럼) 이후의 모든 1.x를 받습니다. 1.x는 추가하고 고치지만 프로그램의 호환성을 깨지 않으며(단, [MINOR가 더 엄격해질 수는 있습니다](1)), 2.0은 절대 받지 않습니다([안정성](2)). 릴리스 워크플로가 릴리스마다 거기에 게시하고([릴리스](3)), docs.rs가 레퍼런스를 빌드합니다: [docs.rs/kmipkit](4)."
+msgid "`\"1.6.0\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, though [a MINOR may be stricter](1), and never a 2.0 ([stability](2)). The release workflow publishes each release there ([releases](3)), and docs.rs builds its reference: [docs.rs/kmipkit](4)."
+msgstr "`\"1.6.0\"`은 (`\"1\"`처럼) 이후의 모든 1.x를 받습니다. 1.x는 추가하고 고치지만 프로그램의 호환성을 깨지 않으며(단, [MINOR가 더 엄격해질 수는 있습니다](1)), 2.0은 절대 받지 않습니다([안정성](2)). 릴리스 워크플로가 릴리스마다 거기에 게시하고([릴리스](3)), docs.rs가 레퍼런스를 빌드합니다: [docs.rs/kmipkit](4)."
 
 #: docs/rust/install.md
 msgid "From Git"
@@ -334,8 +334,8 @@ msgid "For a change on `main` that is not released yet, cargo takes the crate fr
 msgstr "`main`에 있고 아직 릴리스되지 않은 변경이라면 cargo가 GitHub의 저장소에서 크레이트를 가져옵니다:"
 
 #: docs/rust/install.md
-msgid "Cargo finds the crate `kmipkit` inside the repository by its name, fetches the default branch, and records the commit in `Cargo.lock`. Add `rev = \"<commit>\"` to name the commit yourself, or `branch = \"main\"` to say which branch. Each form works from an empty project: with cargo 1.100.1, no `rev`, `rev`, `branch` and `features = [\"tokio\"]`; with cargo 1.94.1, the oldest the crate supports, no `rev`; and `cargo fetch` with `net.git-fetch-with-cli = true`, which uses the system's `git` ([what was tried](1)). `tag = \"rust-v1.5.1\"` names a release the same way."
-msgstr "cargo는 저장소 안에서 이름으로 크레이트 `kmipkit`을 찾고, 기본 브랜치를 가져오고, 커밋을 `Cargo.lock`에 기록합니다. 커밋을 직접 지정하려면 `rev = \"<commit>\"`을, 어느 브랜치인지 말하려면 `branch = \"main\"`을 추가하세요. 형식마다 빈 프로젝트에서 동작합니다: cargo 1.100.1로 `rev` 없음, `rev`, `branch`, `features = [\"tokio\"]`. 크레이트가 지원하는 가장 오래된 cargo 1.94.1로 `rev` 없음. 그리고 시스템의 `git`을 사용하는 `net.git-fetch-with-cli = true`로 `cargo fetch`([시험한 것](1)). `tag = \"rust-v1.5.1\"`은 같은 방법으로 릴리스를 지정합니다."
+msgid "Cargo finds the crate `kmipkit` inside the repository by its name, fetches the default branch, and records the commit in `Cargo.lock`. Add `rev = \"<commit>\"` to name the commit yourself, or `branch = \"main\"` to say which branch. Each form works from an empty project: with cargo 1.100.1, no `rev`, `rev`, `branch` and `features = [\"tokio\"]`; with cargo 1.94.1, the oldest the crate supports, no `rev`; and `cargo fetch` with `net.git-fetch-with-cli = true`, which uses the system's `git` ([what was tried](1)). `tag = \"rust-v1.6.0\"` names a release the same way."
+msgstr "cargo는 저장소 안에서 이름으로 크레이트 `kmipkit`을 찾고, 기본 브랜치를 가져오고, 커밋을 `Cargo.lock`에 기록합니다. 커밋을 직접 지정하려면 `rev = \"<commit>\"`을, 어느 브랜치인지 말하려면 `branch = \"main\"`을 추가하세요. 형식마다 빈 프로젝트에서 동작합니다: cargo 1.100.1로 `rev` 없음, `rev`, `branch`, `features = [\"tokio\"]`. 크레이트가 지원하는 가장 오래된 cargo 1.94.1로 `rev` 없음. 그리고 시스템의 `git`을 사용하는 `net.git-fetch-with-cli = true`로 `cargo fetch`([시험한 것](1)). `tag = \"rust-v1.6.0\"`은 같은 방법으로 릴리스를 지정합니다."
 
 #: docs/rust/install.md
 msgid "Clone the repository next to your project and depend on the clone by path, which is what to do to work on the crate itself:"
@@ -346,8 +346,8 @@ msgid "[The GitHub release](1) has `kmipkit-X.Y.Z.crate` among its files ([relea
 msgstr "[GitHub 릴리스](1)의 파일 중에 `kmipkit-X.Y.Z.crate`가 있으며([릴리스](2)), crates.io가 그 버전에 제공하는 파일입니다. `cargo add kmipkit`이 일반적인 방법이며 같은 파일을 가져옵니다. crates.io가 없는 경우(접근할 수 없는 컴퓨터), `.crate`는 크레이트 소스의 gzip으로 압축한 tar입니다. 프로젝트 안에 풀고 경로로 의존하세요."
 
 #: docs/rust/install.md
-msgid "Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first ([checking a download](1)). cargo takes no `.crate` from a URL or a file directly. The crate's own dependencies still come from crates.io, or from a mirror or a `cargo vendor` directory configured in `.cargo/config.toml` (`[source]`); a project that already depends on `kmipkit` from crates.io or git can point it at the unpacked copy with `[patch.crates-io]` or `[patch.\"<git url>\"]` instead of changing the dependency. A new project builds against the unpacked `kmipkit-1.5.1.crate` of `cargo package` with `cargo build --offline` and the dependencies in cargo's cache ([what was tried](2))."
-msgstr "먼저 체크섬인 `SHA256SUMS-rust-X.Y.Z`로 파일을 확인하세요([다운로드 확인하기](1)). cargo는 URL이나 파일에서 직접 `.crate`를 받지 않습니다. 크레이트 자체의 의존성은 여전히 crates.io에서, 또는 `.cargo/config.toml`에 구성한(`[source]`) 미러나 `cargo vendor` 디렉터리에서 옵니다. 이미 crates.io나 git에서 `kmipkit`에 의존하는 프로젝트는 의존성을 바꾸는 대신 `[patch.crates-io]`나 `[patch.\"<git url>\"]`로 풀어 놓은 사본을 가리킬 수 있습니다. 새 프로젝트는 `cargo package`의 `kmipkit-1.5.1.crate`를 푼 것을 상대로, 의존성이 cargo의 캐시에 있을 때 `cargo build --offline`으로 빌드됩니다([시험한 것](2))."
+msgid "Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first ([checking a download](1)). cargo takes no `.crate` from a URL or a file directly. The crate's own dependencies still come from crates.io, or from a mirror or a `cargo vendor` directory configured in `.cargo/config.toml` (`[source]`); a project that already depends on `kmipkit` from crates.io or git can point it at the unpacked copy with `[patch.crates-io]` or `[patch.\"<git url>\"]` instead of changing the dependency. A new project builds against the unpacked `kmipkit-1.6.0.crate` of `cargo package` with `cargo build --offline` and the dependencies in cargo's cache ([what was tried](2))."
+msgstr "먼저 체크섬인 `SHA256SUMS-rust-X.Y.Z`로 파일을 확인하세요([다운로드 확인하기](1)). cargo는 URL이나 파일에서 직접 `.crate`를 받지 않습니다. 크레이트 자체의 의존성은 여전히 crates.io에서, 또는 `.cargo/config.toml`에 구성한(`[source]`) 미러나 `cargo vendor` 디렉터리에서 옵니다. 이미 crates.io나 git에서 `kmipkit`에 의존하는 프로젝트는 의존성을 바꾸는 대신 `[patch.crates-io]`나 `[patch.\"<git url>\"]`로 풀어 놓은 사본을 가리킬 수 있습니다. 새 프로젝트는 `cargo package`의 `kmipkit-1.6.0.crate`를 푼 것을 상대로, 의존성이 cargo의 캐시에 있을 때 `cargo build --offline`으로 빌드됩니다([시험한 것](2))."
 
 #: docs/rust/install.md
 msgid "The `tokio` feature"
@@ -574,8 +574,8 @@ msgid "Every operation is a call of that shape: a method of `Client` starts it, 
 msgstr "모든 작업은 이런 형태의 호출입니다. `Client`의 메서드가 시작하고, 다른 메서드들이 세부 지정하고, `send()`가 주고받으며, 응답은 명세가 그 작업에 정한 필드가 있는 타입입니다."
 
 #: crates/kmipkit/README.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](1)). Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](2)); what each changes is in the [changelog](3). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
-msgstr "버전 1.5.1(첫 안정 릴리스는 1.0.0). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, MINOR가 더 엄격해질 수는 있습니다([안정성](1)). 릴리스에는 `rust-vX.Y.Z` 태그를 붙이고 CI가 빌드해 crates.io에 게시합니다([릴리스](2)). 각각 바뀐 것은 [변경 이력](3)에 있습니다. OASIS가 게시하는 테스트 케이스와, 실제 서버 세 개인 Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9, PQCToday KMIP 서버 0.17.0에서 테스트합니다. 관리자는 한 명입니다."
+msgid "Version 1.6.0 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](1)). Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](2)); what each changes is in the [changelog](3). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
+msgstr "버전 1.6.0(첫 안정 릴리스는 1.0.0). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, MINOR가 더 엄격해질 수는 있습니다([안정성](1)). 릴리스에는 `rust-vX.Y.Z` 태그를 붙이고 CI가 빌드해 crates.io에 게시합니다([릴리스](2)). 각각 바뀐 것은 [변경 이력](3)에 있습니다. OASIS가 게시하는 테스트 케이스와, 실제 서버 세 개인 Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, PQCToday KMIP 서버 0.17.0에서 테스트합니다. 관리자는 한 명입니다."
 
 #: crates/kmipkit/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). Not 1.x. The client speaks the first version of the server's list, its order of preference, that it also has."
@@ -642,8 +642,8 @@ msgid "Usage"
 msgstr "사용법"
 
 #: crates/kmipkit/README.md
-msgid "That is `kmipkit = \"1.5.1\"` under `[dependencies]`. What is on `main` and not released yet can be taken from Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, or from a clone by path ([installation](1))."
-msgstr "`[dependencies]` 아래의 `kmipkit = \"1.5.1\"`입니다. `main`에 있고 아직 릴리스되지 않은 것은 Git에서 `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`로, 또는 경로로 지정한 복제본에서 가져올 수 있습니다([설치](1))."
+msgid "That is `kmipkit = \"1.6.0\"` under `[dependencies]`. What is on `main` and not released yet can be taken from Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, or from a clone by path ([installation](1))."
+msgstr "`[dependencies]` 아래의 `kmipkit = \"1.6.0\"`입니다. `main`에 있고 아직 릴리스되지 않은 것은 Git에서 `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`로, 또는 경로로 지정한 복제본에서 가져올 수 있습니다([설치](1))."
 
 #: crates/kmipkit/README.md
 msgid "1.94 or later."
@@ -902,8 +902,8 @@ msgid "`Client::builder` covers TLS and HTTPS. For anything else (a tunnel, a te
 msgstr "`Client::builder`는 TLS와 HTTPS를 다룹니다. 다른 것(터널, 테스트 대역, 라이브러리에 없는 전송 계층)에는 `kmipkit::transport::Transport`를 구현하세요. 인코딩된 요청을 받아 인코딩된 응답을 반환하는 메서드 하나입니다. 이를 `Client::over`(KMIP 버전을 지정함)나 `Client::negotiate`(버전을 물음)에 주세요:"
 
 #: docs/rust/connecting.md
-msgid "A client made this way was given its connection and cannot open another: it does not reconnect and repeats nothing. After a failure that leaves the connection in an unknown state (a timeout, a lost connection, an answer that could not be framed), or an asynchronous call cancelled half way, it drops the transport, and every later call fails at once with kind `Connection` and nothing sent: make a new client. A refusal of the server, a request that could not be written, or a JSON or XML answer that arrived whole but is not KMIP leaves the connection as it was, and the client keeps it. So does an `Error::Configuration` of the transport itself, which says that it sent nothing (a message too large for the tunnel, a tunnel that is not up yet). The asynchronous counterpart is `kmipkit::aio::AsyncTransport`, given to `aio::Client::over` or, for several tasks, to [`aio::Pool::over`](1)."
-msgstr "이렇게 만든 클라이언트는 연결을 받은 것이므로 다른 연결을 열 수 없습니다. 다시 연결하지 않고 아무것도 되풀이하지 않습니다. 연결의 상태를 알 수 없게 되는 실패(타임아웃, 끊긴 연결, 경계를 알 수 없는 응답) 뒤나 비동기 호출이 도중에 취소된 뒤에는 전송 계층을 버리며, 이후의 모든 호출은 아무것도 보내지 않고 바로 종류 `Connection`으로 실패합니다. 새 클라이언트를 만드세요. 서버의 거부, 쓸 수 없었던 요청, 온전히 도착했지만 KMIP가 아닌 JSON이나 XML 응답은 연결을 그대로 두며, 클라이언트는 이를 유지합니다. 아무것도 보내지 않았다고 말하는 전송 계층 자체의 `Error::Configuration`(터널에 너무 큰 메시지, 아직 열리지 않은 터널)도 그렇습니다. 비동기 쪽에서 이에 해당하는 것은 `kmipkit::aio::AsyncTransport`이며, `aio::Client::over`에, 또는 여러 태스크를 위해 [`aio::Pool::over`](1)에 줍니다."
+msgid "A client made this way was given its connection and cannot open another: it does not reconnect and repeats nothing. After a failure that leaves the connection in an unknown state (a timeout, a lost connection, an answer that could not be framed), or an asynchronous call cancelled half way, it drops the transport, and every later call fails at once with kind `Connection` and nothing sent: make a new client. A refusal of the server, a request that could not be written, or a JSON or XML answer that arrived whole but is not KMIP leaves the connection as it was, and the client keeps it. So does an `Error::Configuration` of the transport itself, which says that it sent nothing (a message too large for the tunnel, a tunnel that is not up yet). The error of the transport says the kind of the call's: an `Error::Io` of kind `TimedOut` is `Timeout`, and any other `Connection`; `Error::Handshake` is `Tls`, `Error::Http` is `Http`, and `Error::Framing(DecodeError::other(why))`, from 1.6.0 on, is `InvalidResponse`. The asynchronous counterpart is `kmipkit::aio::AsyncTransport`, given to `aio::Client::over` or, for several tasks, to [`aio::Pool::over`](1)."
+msgstr "이렇게 만든 클라이언트는 연결을 받은 것이므로 다른 연결을 열 수 없습니다. 다시 연결하지 않고 아무것도 되풀이하지 않습니다. 연결의 상태를 알 수 없게 되는 실패(타임아웃, 끊긴 연결, 경계를 알 수 없는 응답) 뒤나 비동기 호출이 도중에 취소된 뒤에는 전송 계층을 버리며, 이후의 모든 호출은 아무것도 보내지 않고 바로 종류 `Connection`으로 실패합니다. 새 클라이언트를 만드세요. 서버의 거부, 쓸 수 없었던 요청, 온전히 도착했지만 KMIP가 아닌 JSON이나 XML 응답은 연결을 그대로 두며, 클라이언트는 이를 유지합니다. 아무것도 보내지 않았다고 말하는 전송 계층 자체의 `Error::Configuration`(터널에 너무 큰 메시지, 아직 열리지 않은 터널)도 그렇습니다. 호출의 오류 종류는 전송 계층의 오류가 정합니다. 종류가 `TimedOut`인 `Error::Io`는 `Timeout`이고, 그 밖의 종류이면 `Connection`입니다. `Error::Handshake`는 `Tls`, `Error::Http`는 `Http`이고, `Error::Framing(DecodeError::other(why))`는 1.6.0부터 `InvalidResponse`입니다. 비동기 쪽에서 이에 해당하는 것은 `kmipkit::aio::AsyncTransport`이며, `aio::Client::over`에, 또는 여러 태스크를 위해 [`aio::Pool::over`](1)에 줍니다."
 
 #: docs/rust/connecting.md
 msgid "A transport may also say which encoding its messages travel in (`Transport::encoding`; the library's own say it, and so does the C transport of `kmip_client_over`). The client then knows how a refused request was written, and the [hint](1) of a refusal fits it; one that does not say gets a hint that covers every encoding. What TLS agreed on (`Transport::tls_details`) is a `TlsDetails::new(version)`, with its other two fields set after."
@@ -1070,6 +1070,10 @@ msgid "It is also the way to send a text with a zero byte. In the fields of a re
 msgstr "0 바이트가 있는 텍스트를 보내는 방법이기도 합니다. 요청의 필드(식별자, 링크, 이름), 자격 증명, *Client Correlation Value*에 그런 텍스트가 있으면 다른 언어에서처럼 `Error::InvalidRequest`이며 아무것도 보내지 않습니다. C로 작성된 것은 거기에서 텍스트를 끝내므로 다른 객체를 가리키게 되기 때문입니다. 1.6.0부터."
 
 #: docs/rust/requests.md
+msgid "Each tag and each value of an enumeration has its two names: `name()`, that of the specification (`\"Symmetric Key\"`), and `wire_name()`, that of JSON and XML (`\"SymmetricKey\"`); `Enumeration::ENTRIES` and `Mask::FLAGS` are the lists of all. For a tag that is known only when the program runs, `kmipkit::spec` has the same by the tag: `value_name`, `value_wire_name`, `value_from_name`, `value_in_version` and `values_of`. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. The last four, and those names, from 1.6.0 on."
+msgstr "태그와 열거형의 값에는 저마다 이름이 두 개 있습니다. `name()`은 명세의 이름(`\"Symmetric Key\"`)이고, `wire_name()`은 JSON과 XML의 이름(`\"SymmetricKey\"`)입니다. `Enumeration::ENTRIES`와 `Mask::FLAGS`는 전체의 목록입니다. 프로그램이 실행될 때만 알 수 있는 태그에 대해서는 `kmipkit::spec`에 태그로 찾는 같은 것이 있습니다: `value_name`, `value_wire_name`, `value_from_name`, `value_in_version`, `values_of`. *PKCS#11 Function*과 *PKCS#11 Return Code*에는 PKCS#11의 이름(`C_Initialize`, `OK`)이 있으며, 메시지에는 그 번호로 들어갑니다. 마지막 네 개와 이 이름들은 1.6.0부터입니다."
+
+#: docs/rust/requests.md
 msgid "`Client::exchange_message` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
 msgstr "`Client::exchange_message`는 프로그램이 TTLV로 인코딩한 요청 메시지 전체를 클라이언트의 연결로 보내고, 응답을 TTLV로 돌려줍니다. 보관해 둔 메시지를 다시 보내거나, 유효하지 않은 메시지에 서버가 어떻게 반응하는지 볼 때 사용합니다. 1.5.0부터."
 
@@ -1086,8 +1090,8 @@ msgid "A shortcut builds the same request the request form builds ([requests](1)
 msgstr "단축 호출은 요청 형식이 만드는 것과 같은 요청을 만듭니다([요청](1)). 인수 외에 각각 채우는 것은 모든 언어에서 같으며 [shortcuts.md](2)에 있습니다. 각각 C, Java, C#, C++, Python, Go, Node.js에서 쓰는 방법은 [shortcuts.md](3)에 있습니다."
 
 #: docs/rust/shortcuts.md
-msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have the 24 starts below, the ones programs write most (marked \"all\"); for the other operations, and for any field a shortcut does not cover, they use the request form, which has everything. Every call, with the arguments it always needs, is in [operations](1), and in the rustdoc of `kmipkit::Client`."
-msgstr "Rust 클라이언트에는 클라이언트가 보내는 64개 작업마다 호출이 있습니다. 바인딩에는 프로그램이 가장 많이 쓰는 아래의 시작 호출 24개가 있습니다(\"모두\"로 표시). 다른 작업과 단축 호출이 다루지 않는 필드에는 모든 것이 있는 요청 형식을 사용합니다. 모든 호출은 항상 필요한 인수와 함께 [작업](1)에, 그리고 `kmipkit::Client`의 rustdoc에 있습니다."
+msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have the 24 starts below, the ones programs write most (marked \"all\"), with their refinements. Java, C#, C++ and Go have the other calls too, from 1.6.0 on, with the same arguments; in Python and Node.js the method of each operation takes every field. Every call, with the arguments it always needs, is in [operations](1), and in the rustdoc of `kmipkit::Client`."
+msgstr "Rust 클라이언트에는 클라이언트가 보내는 64개 작업마다 호출이 있습니다. 바인딩에는 프로그램이 가장 많이 쓰는 아래의 시작 호출 24개가 있습니다(\"모두\"로 표시). 이 호출들의 세부 지정도 있습니다. Java, C#, C++, Go에는 1.6.0부터 다른 호출도 같은 인수로 있습니다. Python과 Node.js에서는 작업마다 있는 메서드가 모든 필드를 받습니다. 모든 호출은 항상 필요한 인수와 함께 [작업](1)에, 그리고 `kmipkit::Client`의 rustdoc에 있습니다."
 
 #: docs/rust/shortcuts.md
 msgid "Builds"
@@ -1510,8 +1514,24 @@ msgid "`ErrorKind` is the stable part: fifteen kinds, each with a number that ne
 msgstr "`ErrorKind`는 안정된 부분입니다: 열다섯 종류이며, 각각 절대 바뀌지 않는 번호가 있고(`kind.code()`), 모든 언어에서 같습니다. 먼저 종류로 판단하고, 종류가 말하지 않는 것이 필요할 때만 오류 안을 보세요."
 
 #: docs/rust/errors.md
-msgid "`error.nothing_was_sent()` is what the kind says (`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), and also true of a connection that never opened: nothing listened at the address, the host name has no address, or connecting or the TLS handshake took too long. Those are of the kind `Connection` or `Timeout`, like a connection lost half way, which may have carried the request. It is true too of every call of a client made with `Client::over` after an earlier failure closed its connection. It is never true of `Error::Byok`, whatever its kind: the requests before the one that failed may have been sent. Of an `Error::Key`, an `Error::Envelope` and an `Error::Transfer`, of the kind `Configuration`, it is true only if they come before the KMS was asked, as for a hash that the key does not take, and their text then ends with `; nothing was sent`. For a signature that cannot be checked here, or a file that cannot be written once its data key was wrapped, it is false (from 1.6.0 on; it was true). And it is false of `Error::LaterRequest`: a request that never left, of a call that had sent others before it (`retire`, `rewrap`, `transfer`). Its `kind()` is that of the error inside, which `cause()` gives."
-msgstr "`error.nothing_was_sent()`는 종류가 말하는 것이며(`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), 열린 적 없는 연결에도 참입니다: 그 주소에서 수신하는 것이 없었거나, 호스트 이름에 주소가 없거나, 연결이나 TLS 핸드셰이크가 너무 오래 걸린 경우. 이들의 종류는 요청을 전달했을 수 있는, 도중에 끊긴 연결처럼 `Connection`이나 `Timeout`입니다. `Client::over`로 만든 클라이언트에서, 앞선 실패로 연결이 닫힌 뒤의 모든 호출에도 참입니다. 종류가 무엇이든 `Error::Byok`에는 절대 참이 아닙니다. 실패한 요청 앞의 요청들은 보냈을 수 있기 때문입니다. 종류가 `Configuration`인 `Error::Key`, `Error::Envelope`, `Error::Transfer`에서는, 키가 받지 않는 해시처럼 KMS에 묻기 전에 나온 경우에만 참이며, 이때 텍스트는 `; nothing was sent`로 끝납니다. 여기에서 확인할 수 없는 서명이나, 데이터 키를 래핑한 뒤에 쓸 수 없었던 파일이면 거짓입니다(1.6.0부터. 전에는 참이었음). `Error::LaterRequest`에서도 거짓입니다. 이것은 앞서 다른 요청들을 보낸 호출(`retire`, `rewrap`, `transfer`)의, 나가지 못한 요청입니다. 그 `kind()`는 안에 있는 오류의 것이며, `cause()`가 그 오류를 줍니다."
+msgid "`error.nothing_was_sent()` is what the kind says (`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), and also true of a connection that never opened: nothing listened at the address, the host name has no address, or connecting or the TLS handshake took too long. Those are of the kind `Connection` or `Timeout`, like a connection lost half way, which may have carried the request. It is true too of every call of a client made with `Client::over` after an earlier failure closed its connection. It is never true of `Error::Byok`, whatever its kind: the requests before the one that failed may have been sent. Nor of an error of input and output of a transport of the program: its `io::ErrorKind` does not say when it came (from 1.6.0 on; before, it was true of a connection refused and of what is not found)."
+msgstr "`error.nothing_was_sent()`는 종류가 말하는 것이며(`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), 열린 적 없는 연결에도 참입니다: 그 주소에서 수신하는 것이 없었거나, 호스트 이름에 주소가 없거나, 연결이나 TLS 핸드셰이크가 너무 오래 걸린 경우. 이들의 종류는 요청을 전달했을 수 있는, 도중에 끊긴 연결처럼 `Connection`이나 `Timeout`입니다. `Client::over`로 만든 클라이언트에서, 앞선 실패로 연결이 닫힌 뒤의 모든 호출에도 참입니다. 종류가 무엇이든 `Error::Byok`에는 절대 참이 아닙니다. 실패한 요청 앞의 요청들은 보냈을 수 있기 때문입니다. 프로그램 자체 전송 계층의 입출력 오류에도 참이 아닙니다. 그 `io::ErrorKind`는 언제 나온 것인지 말하지 않기 때문입니다(1.6.0부터. 전에는 연결 거부와 찾을 수 없는 것이면 참이었음)."
+
+#: docs/rust/errors.md
+msgid "Of a call that sends several requests the kind does not say it, and the error does, from 1.6.0 on. The library counts the requests that may have left, and"
+msgstr "요청을 여러 개 보내는 호출에서는 종류가 이를 말하지 않고 오류가 말합니다(1.6.0부터). 라이브러리는 나갔을 수 있는 요청을 세며, 다음과 같습니다:"
+
+#: docs/rust/errors.md
+msgid "a request that never left, of a call that had sent others before it (`retire`, `rewrap`, `transfer`), is an `Error::LaterRequest`, and it is false;"
+msgstr "앞서 다른 요청들을 보낸 호출(`retire`, `rewrap`, `transfer`)의, 나가지 못한 요청은 `Error::LaterRequest`이며 거짓입니다."
+
+#: docs/rust/errors.md
+msgid "an `Error::Key`, an `Error::Envelope` or an `Error::Transfer` may have come after a request, as for a signature that cannot be checked here, and does not say when it came: it is false, also when the call ended before it sent anything, as for a hash that the key does not take."
+msgstr "`Error::Key`, `Error::Envelope`, `Error::Transfer`는 여기에서 확인할 수 없는 서명처럼 요청 뒤에 나온 것일 수 있고, 언제 나온 것인지 말하지 않습니다. 그래서 거짓입니다. 키가 받지 않는 해시처럼, 호출이 무언가를 보내기 전에 끝났을 때도 그렇습니다."
+
+#: docs/rust/errors.md
+msgid "The `kind()` of an `Error::LaterRequest` is that of the error inside, which `cause()` gives: a `match` on the variant looks at `error.cause()`."
+msgstr "`Error::LaterRequest`의 `kind()`는 안에 있는 오류의 것이며, `cause()`가 그 오류를 줍니다. 변형에 대한 `match`에서는 `error.cause()`를 보세요."
 
 #: docs/rust/errors.md
 msgid "The library already repeats what is safe to repeat ([connections.md](1)): an error that reaches the program is one it did not, or could not, retry."
@@ -1578,8 +1598,8 @@ msgid "An envelope cannot do what was asked: a setting out of its bounds, a KMS 
 msgstr "봉투가 요청받은 것을 할 수 없습니다: 범위를 벗어난 설정, 받아들이지 않는 KMS 키, 읽거나 쓸 수 없는 파일이나 스트림. 1.1.0부터."
 
 #: docs/rust/errors.md
-msgid "The key read to [sign tokens](1) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](2), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](3) does not import. `nothing_was_sent()` says whether the KMS was asked. From 1.3.0 on."
-msgstr "[토큰에 서명](1)하려고 읽은 키로 할 수 없습니다: 공개 키가 아니거나, JOSE에 이 키를 위한 알고리즘이 없거나, 너무 짧습니다. [`SigningKey`](2)도 마찬가지이며, 없는 해시나 패딩을 요청했을 때도 그렇습니다. [클라우드](3)가 가져오지 않는 키도 그렇습니다. KMS에 물었는지는 `nothing_was_sent()`가 알려 줍니다. 1.3.0부터."
+msgid "The key read to [sign tokens](1) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](2), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](3) does not import. `nothing_was_sent()` is false of it, whether the KMS was asked or not (from 1.6.0 on). From 1.3.0 on."
+msgstr "[토큰에 서명](1)하려고 읽은 키로 할 수 없습니다: 공개 키가 아니거나, JOSE에 이 키를 위한 알고리즘이 없거나, 너무 짧습니다. [`SigningKey`](2)도 마찬가지이며, 없는 해시나 패딩을 요청했을 때도 그렇습니다. [클라우드](3)가 가져오지 않는 키도 그렇습니다. KMS에 물었든 묻지 않았든 `nothing_was_sent()`는 거짓입니다(1.6.0부터). 1.3.0부터."
 
 #: docs/rust/errors.md
 msgid "That of `error`"
@@ -2406,6 +2426,10 @@ msgid "`pool.close()` closes the pool, for all its clones, and the clients it le
 msgstr "`pool.close()`는 모든 클론에 대해 풀을 닫고, 빌려준 클라이언트도 각각 진행 중인 호출이 끝난 뒤에 닫습니다(1.5.0부터). 그때부터 `get`(기다리고 있던 것도)과 그 클라이언트들의 모든 호출이 `Error::PoolClosed`로 실패하며 아무것도 보내지 않습니다. 빌려준 클라이언트의 연결은 클라이언트를 드롭할 때 닫힙니다. `pool.is_closed()`가 닫혔는지 말합니다. 모든 클론을 드롭해도 풀이 닫히지만, 빌려준 클라이언트는 드롭할 때까지 계속 동작합니다."
 
 #: docs/rust/concurrency.md
+msgid "`pool.close()` does not wait for the calls under way. `pool.close_and_wait()`, from 1.6.0 on, does, and not for the clients to be dropped. In `aio` it is awaited, and the requests of `send` that wait for a connection are sent too."
+msgstr "`pool.close()`는 진행 중인 호출을 기다리지 않습니다. 1.6.0부터 있는 `pool.close_and_wait()`는 진행 중인 호출을 기다리지만, 클라이언트가 드롭되기를 기다리지는 않습니다. `aio`에서는 이를 await하며, 연결을 기다리는 `send`의 요청도 보냅니다."
+
+#: docs/rust/concurrency.md
 msgid "What holds for every pool, in every language (the first connection agrees the version, a broken connection is opened again, a client is held for one unit of work) is in [connections.md](1)."
 msgstr "모든 언어의 모든 풀에 적용되는 것(첫 연결이 버전을 협상함, 끊긴 연결은 다시 엶, 클라이언트는 작업 단위 하나 동안 가지고 있음)은 [connections.md](1)에 있습니다."
 
@@ -3026,6 +3050,10 @@ msgid "The file is loaded for the rest of the program, and `vendors::find` and `
 msgstr "파일은 프로그램이 끝날 때까지 불러온 상태로 있으며, `vendors::find`와 `vendors::all`에도 있습니다. 같은 파일을 다시 불러와도 바뀌는 것은 없습니다. 형식에 맞지 않는 파일은 잘못된 것을 모두, 각각 줄과 무엇이어야 하는지와 함께 말하며 거부합니다. `vendors::LoadError`이며, 텍스트에 모두 있고 `others`는 첫 번째 뒤의 것들입니다(`kmipkit vendor check`는 [프로그램보다 먼저](1) 같은 것을 알려 줌). 라이브러리에 있는 그 제품의 표와 다른 것을 말하는 파일도 거부합니다. 벤더 속성은 확인하지만 보관하지 않습니다. 표가 필요 없기 때문입니다([벤더와 이름으로](2)). 1.5.0부터. `format`이 없는 그때의 파일도 여전히 불러옵니다."
 
 #: docs/rust/vendors.md
+msgid "`vendors::check(text)` checks the text of a file without loading it, as `kmipkit vendor check` does, and gives the same `LoadError`: there, a file without `format` is refused. From 1.6.0 on."
+msgstr "`vendors::check(text)`는 `kmipkit vendor check`처럼 파일의 텍스트를 불러오지 않고 확인하며, 같은 `LoadError`를 줍니다. 여기서는 `format`이 없는 파일을 거부합니다. 1.6.0부터."
+
+#: docs/rust/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag: `acme.value_named(tag.id(), \"DarkRed\")`, `tag` being the one that `acme.tag_named(\"RackColor\")` gives. From 1.6.0 on."
 msgstr "제품 자체의 열거형은 이름이 그 태그의 이름이며, 값은 그 태그로 요청합니다: `acme.value_named(tag.id(), \"DarkRed\")`. `tag`는 `acme.tag_named(\"RackColor\")`가 주는 것입니다. 1.6.0부터."
 
@@ -3382,8 +3410,8 @@ msgid "The asynchronous client has the same two methods; its hook is called from
 msgstr "비동기 클라이언트에도 같은 두 메서드가 있습니다. 그 훅은 호출하는 태스크에서 부르며, 태스크를 블록해서는 안 됩니다. [`aio::Pool`](1)에도 있으며 어느 태스크에서든 쓸 수 있고, `aio::Pool::over`로 만든 것도 그렇습니다. 그때부터 가져가는 모든 클라이언트에 적용되며, 이미 빌려준 클라이언트는 원래 있던 훅에 계속 묻습니다."
 
 #: docs/rust/request-hook.md
-msgid "`error.kind()` is `ErrorKind::Refused` (number 14), `error.kind().nothing_was_sent()` is true, and the message starts with `KMIPKit: the request was refused before it was sent: ` and the reason."
-msgstr "`error.kind()`는 `ErrorKind::Refused`(번호 14)이고, `error.kind().nothing_was_sent()`는 참이며, 메시지는 `KMIPKit: the request was refused before it was sent: `와 이유로 시작합니다."
+msgid "`error.kind()` is `ErrorKind::Refused` (number 14), `error.nothing_was_sent()` is true, and the message starts with `KMIPKit: the request was refused before it was sent: ` and the reason."
+msgstr "`error.kind()`는 `ErrorKind::Refused`(번호 14)이고, `error.nothing_was_sent()`는 참이며, 메시지는 `KMIPKit: the request was refused before it was sent: `와 이유로 시작합니다."
 
 #: docs/rust/envelope.md
 msgid "Part of the [Rust guide](1). From 1.1.0 on. Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key with one of its keys. What it is, when to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). This page is the Rust of it: the module [`kmipkit::envelope`](4)."
@@ -3754,12 +3782,12 @@ msgid "Part of the [Rust guide](1). What can be relied on today, what can change
 msgstr "[Rust 가이드](1)의 일부입니다. 지금 의지할 수 있는 것, 바뀔 수 있는 것, 이에 대처하는 방법을 설명합니다. 모든 언어에 적용되는 프로젝트의 릴리스, 버전, 약속은 [릴리스](2)와 [거버넌스](3)에 있습니다. 이 페이지는 Rust 프로그램에 어떤 의미인지입니다."
 
 #: docs/rust/stability.md
-msgid "`1.5.1` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](1))."
-msgstr "`crates/kmipkit/Cargo.toml`의 `1.5.1`. 크레이트 자체의 것이며, C 라이브러리와 바인딩에는 각자의 버전이 있습니다([릴리스](1))."
+msgid "`1.6.0` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](1))."
+msgstr "`crates/kmipkit/Cargo.toml`의 `1.6.0`. 크레이트 자체의 것이며, C 라이브러리와 바인딩에는 각자의 버전이 있습니다([릴리스](1))."
 
 #: docs/rust/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](1) ([releases](2)), from where docs.rs builds its documentation ([docs.rs/kmipkit](3))."
-msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1. 릴리스 워크플로가 각각 `rust-vX.Y.Z` 태그를 붙여 `.crate` 파일과 SBOM과 함께 빌드하고, 크레이트를 [crates.io](1)에 게시합니다([릴리스](2)). docs.rs는 거기에서 문서를 빌드합니다([docs.rs/kmipkit](3))."
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](1) ([releases](2)), from where docs.rs builds its documentation ([docs.rs/kmipkit](3))."
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0. 릴리스 워크플로가 각각 `rust-vX.Y.Z` 태그를 붙여 `.crate` 파일과 SBOM과 함께 빌드하고, 크레이트를 [crates.io](1)에 게시합니다([릴리스](2)). docs.rs는 거기에서 문서를 빌드합니다([docs.rs/kmipkit](3))."
 
 #: docs/rust/stability.md
 msgid "[`crates/kmipkit/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](2)."

@@ -2845,6 +2845,11 @@ static void common_listener_behind_a_balancer(void)
         pthread_create(&thread, NULL, post, &posting);
         kmip_incoming *incoming = NULL;
         OK(kmip_listener_incoming(listener, &incoming, &error));
+        struct sockaddr_in local;
+        socklen_t local_size = sizeof local;
+        CHECK(getsockname((int)kmip_incoming_socket(incoming), (struct sockaddr *)&local,
+                          &local_size) == 0);
+        CHECK(ntohs(local.sin_port) == posting.port && kmip_incoming_socket(NULL) == -1);
         uint8_t header[28];
         OK(kmip_incoming_read_exactly(incoming, NULL, 0, &error));
         CHECK(kmip_incoming_read_exactly(NULL, header, 16, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
@@ -2984,6 +2989,18 @@ static void common_listener_that_looks_for_what_was_revoked(void)
     posted(listener, "once", "closed", "certificate revoked");
     kmip_listener_free(listener);
 
+    listen.crl_pem = (kmip_bytes){NULL, 0};
+    const char *files[] = {env("KMIP_TEST_CRL")};
+    listen.crl_files.items = files;
+    listen.crl_files.count = 1;
+    OK(kmip_listener_bind(&listen, &listener, &error));
+    posted(listener, "once", good_post, NULL);
+    kmip_listener_free(listener);
+    files[0] = env("KMIP_TEST_REVOKED_CRL");
+    OK(kmip_listener_bind(&listen, &listener, &error));
+    posted(listener, "once", "closed", "certificate revoked");
+    kmip_listener_free(listener);
+
     /* A list among the authorities, where nobody would look at it. */
     memcpy(ca + ca_length, none, none_length);
     listen = listener_options();
@@ -3031,7 +3048,7 @@ static void common_listener_that_nobody_holds(void)
     pthread_t thread;
     pthread_create(&thread, NULL, post_apart, &apart);
     while (!atomic_load(&apart.done)) {
-        /* Its time ends, although a handshake is under way. */
+        /* Its time ends, or the handshake of the one that says nothing. */
         kmip_connection *connection = NULL;
         kmip_error *ended = NULL;
         kmip_status status = kmip_listener_accept(listener, &connection, &ended);
@@ -5400,6 +5417,168 @@ static void test_async_answer_too_large(void)
     outcomes_end(&outcomes);
 }
 
+static void common_async_pool_closed_at_once(void)
+{
+    CHECK(kmip_async_pool_is_closed(NULL));
+    kmip_async_pool_close(NULL);
+    for (int waits = 0; waits < 2; waits++) {
+        struct outcomes first, second, late;
+        struct tunnel tunnel;
+        outcomes_start(&first);
+        outcomes_start(&second);
+        outcomes_start(&late);
+        tunnel_start(&tunnel, HELD);
+        kmip_async_pool *pool = pool_over(&tunnel, KMIP_VERSION_2_1);
+        CHECK(!kmip_async_pool_is_closed(pool));
+        ask_versions(pool, NULL, &first);
+        wait_asked(&tunnel, 1);
+        ask_versions(pool, NULL, &second);
+        if (!waits) {
+            kmip_async_pool_close(pool);
+            CHECK(kmip_async_pool_is_closed(pool));
+            CHECK(outcome(&second, 1) == KMIP_STATUS_CONFIGURATION && second.nothing_was_sent);
+            ask_versions(pool, NULL, &late);
+            CHECK(outcome(&late, 1) == KMIP_STATUS_CONFIGURATION && first.arrived == 0);
+            answer_kept(&tunnel);
+        } else {
+            /* The next is answered at once: to close it is to free it. */
+            tunnel.how = AT_ONCE;
+            pthread_create(&tunnel.thread, NULL, answer_later, &tunnel);
+        }
+        kmip_async_pool_free(pool);
+        if (waits) {
+            pthread_join(tunnel.thread, NULL);
+            CHECK(outcome(&second, 1) == KMIP_STATUS_OK);
+        }
+        CHECK(outcome(&first, 1) == KMIP_STATUS_OK);
+        CHECK(tunnel.asked == 1 + waits && tunnel.closed == 1);
+        tunnel_end(&tunnel);
+        outcomes_end(&late);
+        outcomes_end(&second);
+        outcomes_end(&first);
+    }
+
+    struct taken taken = {.arrived = 0};
+    pthread_mutex_init(&taken.lock, NULL);
+    pthread_cond_init(&taken.done, NULL);
+    struct outcomes late;
+    outcomes_start(&late);
+    struct tunnel tunnel;
+    tunnel_start(&tunnel, HELD);
+    kmip_async_pool *pool = pool_over(&tunnel, KMIP_VERSION_2_1);
+    kmip_async_client *client = take(pool, &taken);
+    kmip_async_pool_close(pool);
+    ask_versions(kmip_async_client_pool(client), NULL, &late);
+    CHECK(outcome(&late, 1) == KMIP_STATUS_CONFIGURATION && tunnel.asked == 0);
+    kmip_async_client_free(client);
+    kmip_async_pool_free(pool);
+    tunnel_end(&tunnel);
+    outcomes_end(&late);
+    pthread_cond_destroy(&taken.done);
+    pthread_mutex_destroy(&taken.lock);
+}
+
+static void *cancel_later(void *opening)
+{
+    pause_ms(200);
+    kmip_async_opening_cancel(opening);
+    return NULL;
+}
+
+static void common_async_pool_opening_that_is_ended(void)
+{
+    /* Nobody accepts what connects to it. */
+    struct sockaddr_in address = relay_address(0);
+    socklen_t size = sizeof address;
+    const int silent = socket(AF_INET, SOCK_STREAM, 0);
+    CHECK(bind(silent, (struct sockaddr *)&address, sizeof address) == 0);
+    CHECK(listen(silent, 4) == 0);
+    CHECK(getsockname(silent, (struct sockaddr *)&address, &size) == 0);
+    kmip_options opts = KMIP_OPTIONS_INIT;
+    opts.host = "127.0.0.1";
+    opts.port = ntohs(address.sin_port);
+    opts.connect_timeout_ms = opts.timeout_ms = 60000;
+    kmip_async_opening *opening = kmip_async_opening_new();
+    pthread_t thread;
+    pthread_create(&thread, NULL, cancel_later, opening);
+    kmip_async_pool *pool = NULL;
+    const time_t started = time(NULL);
+    kmip_error *error = NULL;
+    CHECK(kmip_async_pool_open(&opts, 1, opening, &pool, &error) == KMIP_STATUS_CANCELLED);
+    CHECK(pool == NULL && difftime(time(NULL), started) < 20);
+    kmip_error_free(error);
+    error = NULL;
+    pthread_join(thread, NULL);
+    /* One given after it was cancelled ends too. */
+    CHECK(kmip_async_pool_open(&opts, 1, opening, &pool, &error) == KMIP_STATUS_CANCELLED);
+    kmip_error_free(error);
+    kmip_async_opening_free(opening);
+    kmip_async_opening_cancel(NULL);
+    kmip_async_opening_free(NULL);
+    close(silent);
+}
+
+static void common_async_transport_with_a_time_of_its_own(void)
+{
+    struct outcomes outcomes;
+    struct tunnel tunnel;
+    outcomes_start(&outcomes);
+    tunnel_start(&tunnel, HELD);
+    kmip_async_transport transport = tunnel_transport(&tunnel);
+    transport.exchange_timeout_ms = 50;
+    kmip_async_pool *pool = NULL;
+    OK(kmip_async_pool_over(&transport, KMIP_VERSION_2_1, &pool, &error));
+    const time_t started = time(NULL);
+    ask_versions(pool, NULL, &outcomes);
+    CHECK(outcome(&outcomes, 1) == KMIP_STATUS_TIMEOUT);
+    CHECK(difftime(time(NULL), started) < 20);
+    answer_kept(&tunnel);
+    kmip_async_pool_free(pool);
+    tunnel_end(&tunnel);
+    outcomes_end(&outcomes);
+}
+
+/* What a trace is told of the calls that were cancelled. */
+struct cancelled {
+    _Atomic int unsent, sent;
+};
+
+static void on_cancelled(void *user, const kmip_event *event)
+{
+    struct cancelled *cancelled = user;
+    if (event->kind == KMIP_EVENT_CALL && event->error_kind == KMIP_STATUS_CANCELLED) {
+        ++*(event->nothing_was_sent ? &cancelled->unsent : &cancelled->sent);
+    } else {
+        CHECK(!event->nothing_was_sent);
+    }
+}
+
+static void common_trace_of_a_cancelled_call(void)
+{
+    struct outcomes outcomes;
+    struct tunnel tunnel;
+    struct cancelled cancelled = {0};
+    outcomes_start(&outcomes);
+    tunnel_start(&tunnel, HELD);
+    kmip_async_pool *pool = pool_over(&tunnel, KMIP_VERSION_2_1);
+    struct canceller canceller = {.pool = pool, .of = &outcomes, .hook_cancels = true};
+    OK(kmip_async_pool_set_trace(pool, on_cancelled, &cancelled, &error));
+    OK(kmip_async_pool_set_request_hook(pool, cancel_when_asked, &canceller, &error));
+    ask_versions(pool, NULL, &outcomes);
+    CHECK(outcome(&outcomes, 1) == KMIP_STATUS_CANCELLED);
+    CHECK(cancelled.unsent == 1 && cancelled.sent == 0);
+    OK(kmip_async_pool_set_request_hook(pool, NULL, NULL, &error));
+    ask_versions(pool, NULL, &outcomes);
+    wait_asked(&tunnel, 1);
+    CHECK(kmip_async_pool_cancel(pool, &outcomes) == 1);
+    CHECK(outcome(&outcomes, 2) == KMIP_STATUS_CANCELLED);
+    CHECK(cancelled.unsent == 1 && cancelled.sent == 1);
+    answer_kept(&tunnel);
+    kmip_async_pool_free(pool);
+    tunnel_end(&tunnel);
+    outcomes_end(&outcomes);
+}
+
 /* What the trace of an asynchronous pool was told, and of which request. */
 struct whose {
     pthread_mutex_t lock;
@@ -6108,6 +6287,81 @@ static void common_pool_sends_by_itself(void)
     kmip_error_free(error);
     CHECK(kmip_pool_idle(pool) == 1 && kmip_pool_in_use(pool) == 0);
     kmip_pool_free(pool);
+}
+
+/* A request that its hook holds, of a pool that is being closed. */
+struct holding {
+    const kmip_pool *pool;
+    _Atomic bool held, goes_on, answered;
+};
+
+static void hold_it(void *user, const uint8_t *message, size_t len, kmip_verdict *verdict)
+{
+    struct holding *holding = user;
+    (void)message, (void)len, (void)verdict;
+    holding->held = true;
+    while (!holding->goes_on) {
+        pause_ms(1);
+    }
+}
+
+static void *send_one(void *argument)
+{
+    struct holding *holding = argument;
+    const kmip_discover_versions_request discover = KMIP_DISCOVER_VERSIONS_REQUEST_INIT;
+    kmip_discover_versions_response versions = KMIP_DISCOVER_VERSIONS_RESPONSE_INIT;
+    OK(kmip_pool_send_with(holding->pool, KMIP_OPERATION_DISCOVER_VERSIONS, &discover, NULL,
+                           &versions, &error));
+    kmip_response_free(&versions);
+    holding->answered = true;
+    return NULL;
+}
+
+static void *go_on_later(void *argument)
+{
+    pause_ms(200);
+    ((struct holding *)argument)->goes_on = true;
+    return NULL;
+}
+
+static void common_pool_closed_at_once(void)
+{
+    CHECK(kmip_pool_is_closed(NULL));
+    kmip_pool_close_and_wait(NULL);
+    for (int waits = 0; waits < 2; waits++) {
+        struct holding holding = {0};
+        kmip_options opts = options();
+        opts.version = KMIP_VERSION_2_1;
+        opts.request_hook = hold_it;
+        opts.request_hook_user = &holding;
+        kmip_pool *pool = NULL;
+        OK(kmip_pool_new(&opts, 1, &pool, &error));
+        holding.pool = pool;
+        CHECK(!kmip_pool_is_closed(pool));
+        pthread_t sending, telling;
+        pthread_create(&sending, NULL, send_one, &holding);
+        while (!holding.held) {
+            pause_ms(1);
+        }
+        if (waits) {
+            pthread_create(&telling, NULL, go_on_later, &holding);
+            kmip_pool_close_and_wait(pool);
+            CHECK(holding.goes_on);
+            pthread_join(telling, NULL);
+        } else {
+            kmip_pool_close(pool);
+            CHECK(!holding.answered);
+            holding.goes_on = true;
+        }
+        CHECK(kmip_pool_is_closed(pool));
+        kmip_client *client = NULL;
+        kmip_error *error = NULL;
+        CHECK(kmip_pool_get(pool, &client, &error) == KMIP_STATUS_CONFIGURATION);
+        kmip_error_free(error);
+        pthread_join(sending, NULL);
+        CHECK(holding.answered);
+        kmip_pool_free(pool);
+    }
 }
 
 /* What a list or a structure refused is in the error of the call that uses it,
@@ -7463,6 +7717,11 @@ int main(void)
     test_connection_close();
     test_client_correlation_value();
     common_pool_sends_by_itself();
+    common_pool_closed_at_once();
+    common_async_pool_closed_at_once();
+    common_async_pool_opening_that_is_ended();
+    common_async_transport_with_a_time_of_its_own();
+    common_trace_of_a_cancelled_call();
     test_header_fields();
     test_vendor_operation();
     test_numbered_operation();

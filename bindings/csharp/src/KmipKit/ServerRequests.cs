@@ -9,7 +9,7 @@ namespace KmipKit;
 
 /// <summary>
 /// Callbacks answering server-to-client KMIP requests (<c>kmip_handler</c> in C):
-/// used with <see cref="Client.Serve"/>, <see cref="Connection.Serve"/>, and <see cref="Kmip.Respond"/>.
+/// used with <see cref="Client.Serve"/>, <see cref="Connection.Serve"/>, and <see cref="Kmip.Respond(Handler, byte[], DateTimeOffset?, nuint, nuint)"/>.
 /// Throw <see cref="KmipRefusal"/> to refuse a request with a specific Result Reason and message;
 /// any other exception is written to <see cref="System.Diagnostics.Trace"/> and turned into a generic General Failure without leaking details.
 /// </summary>
@@ -190,6 +190,11 @@ public sealed class ListenerOptions
     public string? CrlFile { get; set; }
 
     /// <summary>
+    /// More files like <see cref="CrlFile"/>, each read again as it is: the lists of all of them count. From 1.6.0 on.
+    /// </summary>
+    public IReadOnlyList<string> CrlFiles { get; private set; } = [];
+
+    /// <summary>
     /// The same lists as those of <see cref="CrlFile"/>, in memory: they are those of the listener while it lives. With
     /// both, every list counts. From 1.6.0 on.
     /// </summary>
@@ -327,6 +332,9 @@ public sealed class ListenerOptions
     /// <summary>Sets <see cref="CrlFile"/>.</summary>
     public ListenerOptions WithCrlFile(string? path) { CrlFile = path; return this; }
 
+    /// <summary>Sets <see cref="CrlFiles"/>.</summary>
+    public ListenerOptions WithCrlFiles(params string[] paths) { CrlFiles = [.. paths ?? []]; return this; }
+
     /// <summary>Sets <see cref="CrlPem"/>.</summary>
     public ListenerOptions WithCrlPem(byte[]? pem) { CrlPem = pem; return this; }
 
@@ -393,6 +401,7 @@ public sealed class ListenerOptions
         o->MinimumTlsVersion = (uint)(MinimumTlsVersion ?? 0);
         o->ServerNames = arena.WriteTexts(ServerNames, "ListenerOptions.ServerNames");
         o->CrlFile = arena.WriteText(CrlFile, "ListenerOptions.CrlFile");
+        o->CrlFiles = arena.WriteTexts(CrlFiles, "ListenerOptions.CrlFiles");
         o->CrlPem = arena.WriteBytes(_crlPem);
         o->MaxHandshakes = MaxHandshakes;
         o->MaxHandshakesPerAddress = MaxHandshakesPerAddress;
@@ -430,6 +439,7 @@ public sealed class ListenerOptions
         "HandOverUnreadable", HandOverUnreadable ? true : null,
         "ServerNames", ServerNames.Count == 0 ? null : ServerNames,
         "CrlFile", CrlFile,
+        "CrlFiles", CrlFiles.Count == 0 ? null : CrlFiles,
         "CrlPem", _crlPem,
         "MaxHandshakes", MaxHandshakes == 0 ? null : MaxHandshakes,
         "MaxHandshakesPerAddress", MaxHandshakesPerAddress == 0 ? null : MaxHandshakesPerAddress,
@@ -593,6 +603,26 @@ public sealed class Incoming : IDisposable
     public string? Peer { get; }
 
     /// <summary>
+    /// The socket of the connection, for an option of it that the listener has no setting for: a file descriptor or, on
+    /// Windows, a <c>SOCKET</c>. <c>new Socket(new SafeSocketHandle(incoming.SocketHandle, ownsHandle: false))</c> has the
+    /// methods for its options. It stays the library's: do not close, read nor write it, and do not use it once this is
+    /// disposed or has made the handshake. From 1.6.0 on.
+    /// </summary>
+    public nint SocketHandle
+    {
+        get
+        {
+            lock (_reading)
+            {
+                ObjectDisposedException.ThrowIf(_handle == 0, this);
+                nint socket = (nint)Native.kmip_incoming_socket(_handle);
+                GC.KeepAlive(this);
+                return socket;
+            }
+        }
+    }
+
+    /// <summary>
     /// Reads the next <paramref name="length"/> bytes of what comes before the TLS handshake: the header by which a
     /// balancer tells who connected (the PROXY protocol). It takes that many from the connection, and none beyond. Call
     /// it as many times as the header needs, and ask for no byte that is not of it: ONE BYTE TOO MANY AND THE HANDSHAKE
@@ -732,7 +762,7 @@ public sealed class Connection : IDisposable
 
     /// <summary>
     /// Waits for the next request message of the server, for a program that answers them one by one instead of with
-    /// <see cref="Serve"/>: with <see cref="Kmip.Respond"/> and <see cref="Reply"/>. In TTLV whatever the encoding of
+    /// <see cref="Serve"/>: with <see cref="Kmip.Respond(Handler, byte[], DateTimeOffset?, nuint, nuint)"/> and <see cref="Reply"/>. In TTLV whatever the encoding of
     /// the connection; null if the server closed the connection. The times and the limits are those of the listener's
     /// options. After an exception the connection is of no more use, but for a request that cannot be read with
     /// <see cref="ListenerOptions.HandOverUnreadable"/>: <see cref="Reply"/> answers that one. Over HTTPS, one whose head

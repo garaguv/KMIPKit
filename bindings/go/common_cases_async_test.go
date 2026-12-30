@@ -5,7 +5,14 @@ package kmipkit_test
 // The common tests (tests/common/cases.txt) that need the asynchronous pool.
 
 import (
+	"context"
+	"errors"
+	"fmt"
+	"net"
+	"os"
+	"strings"
 	"testing"
+	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
@@ -24,4 +31,174 @@ func TestCommonAsyncPoolSaysItsVersion(t *testing.T) {
 	pool := must(kmipkit.AsyncPoolOver(transport, kmipkit.Version20))
 	defer pool.Close()
 	expect(t, pool.Version() == kmipkit.Version20 && transport.exchanges == 0, pool.Version().String())
+}
+
+// failing is a transport that fails with an error of the library.
+type failing struct {
+	kind kmipkit.Status
+	err  error
+}
+
+func (f failing) Exchange([]byte) ([]byte, error) {
+	return nil, fmt.Errorf("the relay: the tunnel is gone: %w", f.err)
+}
+
+func TestCommonTransportThatSaysItsError(t *testing.T) {
+	kinds := map[string]kmipkit.Status{"timeout": kmipkit.StatusTimeout, "tls": kmipkit.StatusTLS, "http": kmipkit.StatusHTTP,
+		"invalid_response": kmipkit.StatusInvalidResponse, "connection": kmipkit.StatusConnection}
+	for _, row := range commonRows(t, "transport_that_says_its_error") {
+		kind := kinds[row[0]]
+		failures := []error{&kmipkit.Error{Kind: kind, Message: "said by the program"}}
+		if len(row) > 1 && row[1] == "platform" {
+			failures = []error{os.ErrDeadlineExceeded, context.DeadlineExceeded,
+				&net.OpError{Op: "read", Net: "tcp", Err: os.ErrDeadlineExceeded}}
+		}
+		for _, failure := range failures {
+			saysItsError(t, failing{kind, failure})
+		}
+	}
+}
+
+func saysItsError(t *testing.T, transport failing) {
+	t.Helper()
+	client := must(kmipkit.ClientOver(transport, kmipkit.Version21))
+	defer client.Close()
+	pool := must(kmipkit.AsyncPoolOver(transport, kmipkit.Version21))
+	defer pool.Close()
+	_, one := client.DiscoverVersions(t.Context(), &kmipkit.DiscoverVersionsRequest{})
+	_, other := pool.DiscoverVersions(t.Context(), &kmipkit.DiscoverVersionsRequest{})
+	for _, err := range []error{one, other} {
+		expect(t, transport.kind != 0 && errors.Is(err, transport.kind), fmt.Sprint(transport.kind, ": ", err))
+		var said *kmipkit.Error
+		expect(t, errors.As(err, &said) && strings.Contains(said.Message+said.Detail(), "the tunnel is gone"), fmt.Sprint(err))
+	}
+}
+
+// toldTransport answers when it is told to.
+type toldTransport struct {
+	loopBack
+	asked, answers chan struct{}
+	limit          time.Duration
+}
+
+func newTold() *toldTransport {
+	return &toldTransport{loopBack: loopBack{handler: &kmipkit.Handler{}},
+		asked: make(chan struct{}, 8), answers: make(chan struct{})}
+}
+
+func (o *toldTransport) Exchange(request []byte) ([]byte, error) {
+	o.asked <- struct{}{}
+	<-o.answers
+	return o.loopBack.Exchange(request)
+}
+
+func (o *toldTransport) ExchangeTimeout() time.Duration { return o.limit }
+
+func TestCommonAsyncPoolClosedAtOnce(t *testing.T) {
+	for _, waits := range []bool{false, true} {
+		transport := newTold()
+		pool := must(kmipkit.AsyncPoolOver(transport, kmipkit.Version21))
+		send := func() *kmipkit.Pending {
+			return must(pool.Go(&kmipkit.DiscoverVersionsRequest{}, nil, nil, nil))
+		}
+		first := send()
+		<-transport.asked
+		second := send()
+		closed := make(chan error, 1)
+		if waits {
+			go func() { closed <- pool.Close() }()
+			for !pool.Closed() {
+				time.Sleep(time.Millisecond)
+			}
+		} else {
+			pool.CloseNow()
+			err := (<-second.Done).Err
+			var said *kmipkit.Error
+			expect(t, errors.Is(err, kmipkit.StatusConfiguration) && errors.As(err, &said) && said.NothingWasSent, fmt.Sprint(err))
+		}
+		expect(t, pool.Closed(), "it says so")
+		_, err := pool.DiscoverVersions(t.Context(), &kmipkit.DiscoverVersionsRequest{})
+		expect(t, errors.Is(err, kmipkit.ErrClosed), fmt.Sprint(err))
+		time.Sleep(50 * time.Millisecond)
+		expect(t, len(first.Done) == 0 && len(closed) == 0, "the request is under way")
+		close(transport.answers)
+		expect(t, (<-first.Done).Err == nil, "the first is answered")
+		if waits {
+			expect(t, (<-second.Done).Err == nil, "the second is answered")
+			expect(t, <-closed == nil, "it closed")
+		}
+		expect(t, pool.Close() == nil, "closing again")
+	}
+	pool := must(kmipkit.AsyncPoolOver(newTold(), kmipkit.Version21))
+	client := must(pool.Acquire(t.Context()))
+	pool.CloseNow()
+	expect(t, client.Closed() && client.Size() == 0 && pool.Size() == 0, "the client is closed with its pool")
+	_, err := client.DiscoverVersions(t.Context(), &kmipkit.DiscoverVersionsRequest{})
+	expect(t, errors.Is(err, kmipkit.ErrClosed), fmt.Sprint(err))
+	for _, closed := range []*kmipkit.AsyncPool{pool, &client.AsyncPool} {
+		expect(t, errors.Is(closed.SetTrace(nil), kmipkit.ErrClosed), "its trace")
+		expect(t, errors.Is(closed.SetRequestHook(nil), kmipkit.ErrClosed), "its hook")
+	}
+	expect(t, pool.Close() == nil, "closing after")
+}
+
+func TestCommonAsyncPoolOpeningThatIsEnded(t *testing.T) {
+	silent := must(net.Listen("tcp", "127.0.0.1:0"))
+	defer silent.Close()
+	options := &kmipkit.Options{Host: "127.0.0.1", Port: uint16(silent.Addr().(*net.TCPAddr).Port),
+		Timeout: time.Minute, ConnectTimeout: time.Minute}
+	ending, cancel := context.WithTimeout(t.Context(), 200*time.Millisecond)
+	defer cancel()
+	started := time.Now()
+	_, err := kmipkit.NewAsyncPoolContext(ending, options, 1)
+	expect(t, errors.Is(err, kmipkit.StatusCancelled) && errors.Is(err, context.DeadlineExceeded), fmt.Sprint(err))
+	expect(t, time.Since(started) < 20*time.Second, "at once")
+	_, err = kmipkit.NewAsyncPoolContext(ending, options, 1)
+	expect(t, errors.Is(err, kmipkit.StatusCancelled), fmt.Sprint("one that had ended: ", err))
+}
+
+func TestCommonAsyncTransportWithATimeOfItsOwn(t *testing.T) {
+	transport := newTold()
+	transport.limit = 50 * time.Millisecond
+	pool := must(kmipkit.AsyncPoolOver(transport, kmipkit.Version21))
+	defer pool.Close()
+	defer close(transport.answers)
+	started := time.Now()
+	_, err := pool.DiscoverVersions(t.Context(), &kmipkit.DiscoverVersionsRequest{})
+	expect(t, errors.Is(err, kmipkit.StatusTimeout) && time.Since(started) < 20*time.Second, fmt.Sprint(err))
+}
+
+func TestCommonTraceOfACancelledCall(t *testing.T) {
+	transport := newTold()
+	pool := must(kmipkit.AsyncPoolOver(transport, kmipkit.Version21))
+	defer pool.Close()
+	defer close(transport.answers)
+	unsent := make(chan bool, 8)
+	expect(t, pool.SetTrace(func(event kmipkit.Event) {
+		if event.Kind == kmipkit.EventCall {
+			expect(t, event.ErrorKind == kmipkit.StatusCancelled, event.Text)
+			unsent <- event.NothingWasSent
+		}
+	}) == nil, "the trace")
+	send := func() *kmipkit.Pending {
+		return must(pool.Go(&kmipkit.DiscoverVersionsRequest{}, nil, nil, nil))
+	}
+	judged, goesOn := make(chan struct{}), make(chan struct{})
+	expect(t, pool.SetRequestHook(func(*kmipkit.Item) kmipkit.Verdict {
+		close(judged)
+		<-goesOn
+		return kmipkit.Send()
+	}) == nil, "the hook")
+	pending := send()
+	<-judged
+	expect(t, pending.Cancel(), "cancelled in its hook")
+	close(goesOn)
+	expect(t, errors.Is((<-pending.Done).Err, kmipkit.StatusCancelled), "cancelled")
+	expect(t, <-unsent, "nothing was sent")
+	expect(t, pool.SetRequestHook(nil) == nil, "no hook")
+	pending = send()
+	<-transport.asked
+	expect(t, pending.Cancel(), "cancelled under way")
+	expect(t, errors.Is((<-pending.Done).Err, kmipkit.StatusCancelled), "cancelled")
+	expect(t, !<-unsent, "it was sent")
 }

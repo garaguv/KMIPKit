@@ -56,10 +56,19 @@ final class TestServer {
     }
 
     /** The port of a new one of {@code kind}. */
-    synchronized int another(String kind) throws IOException {
-        in.write(kind + "\n");
+    int another(String kind) throws IOException {
+        return Integer.parseInt(say(kind, kind));
+    }
+
+    /** What the server answers to {@code words}, after the word {@code answer}. */
+    synchronized String say(String words, String answer) throws IOException {
+        in.write(words + "\n");
         in.flush();
-        return Integer.parseInt(out.readLine().substring(kind.length() + 1));
+        String said = out.readLine();
+        if (said == null || !said.startsWith(answer + " ")) {
+            throw new IOException(words + " was answered with " + said);
+        }
+        return said.substring(answer.length() + 1);
     }
 
     static synchronized TestServer get() {

@@ -117,6 +117,8 @@ class CertificatesTest {
             Id id = renewed.created().uniqueIdentifier();
             assertEquals(id, renewed.replaced().replacedBy());
             assertEquals(id, Certificates.renew(client, old).created().uniqueIdentifier());
+            assertEquals(id, CommonCasesTest.byHand(
+                Certificates.renewSteps(client.version(), old, new RenewOptions()), client).created().uniqueIdentifier());
 
             String key = client.createKeyPair(CryptographicAlgorithm.EC, 256).send()
                 .publicKeyUniqueIdentifier().toString();

@@ -6,6 +6,7 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import gc
+import json
 import os
 import pickle
 import queue
@@ -223,12 +224,9 @@ def test_what_is_inside_a_recipe() -> None:
     ]
     assert key.makes.attributes[1].value == 256
     assert pair.rotate_every is None
-    # A time that a timedelta cannot hold is not said as another, nor an OverflowError.
-    with (
-        Policy.from_yaml(text.replace("90 days", "4000000000 days")) as slow,
-        pytest.raises(AgilityError, match="does not fit") as longest,
-    ):
-        slow.recipe("payments-dek")
+    # A time that a language cannot hold is refused with the policy.
+    with pytest.raises(AgilityError, match="at most 106751 days") as longest:
+        Policy.from_yaml(text.replace("90 days", "4000000000 days"))
     assert longest.value.status == agility.INVALID_POLICY
     assert isinstance(pair.makes, CreateKeyPairRequest)
     for attributes, mask in (
@@ -503,6 +501,10 @@ def test_the_central_server(tmp_path: Path, server: Server) -> None:
         assert listening.address and listening.address.startswith("127.0.0.1:")
         assert listening.connected and listening.number > 0
         assert listening.policies == ["payments"]
+        assert listening.json is not None
+        said = json.loads(listening.json)
+        assert (said["number"], said["address"]) == (listening.number, listening.address)
+        assert said["policies"] == ["payments"] and "deliveries" in said
 
         # Deprecated: no longer applied.
         written = agility.deprecate(tmp_path, "payments")
@@ -835,10 +837,10 @@ def test_what_cannot_cross_is_refused(tmp_path: Path, server: Server) -> None:
     files = [server.file(name) for name in ("server.pem", "server.key", "ca.pem")]
     for name in ("key_passphrase", "pkcs12_password"):
         password: Any = {name: "a password\udcff"}
-        with pytest.raises(ValueError, match=f"^{name} is not valid Unicode text$") as raised:
+        why = f"^{name} is not valid Unicode text$"
+        with pytest.raises(UnicodeEncodeError, match=why) as raised:
             CentralServer(tmp_path, *files, **password)
-        assert type(raised.value) is ValueError
-        assert raised.value.__context__ is None
+        assert raised.value.object == "" and raised.value.__context__ is None
     # Every connection is mutual TLS; a port is a port.
     with pytest.raises(ValueError, match="mutual TLS"):
         Connection("localhost", certificate_file=server.file("client.pem"), key_file=None)  # type: ignore[arg-type]
@@ -1402,8 +1404,6 @@ def test_a_policy_kept_in_a_kms(server: Server) -> None:
         ):
             assert [held.name for held in guard.policies()] == ["kept-in-the-kms"]
             assert serial(guard) == 5
-    with pytest.raises(ValueError, match="trace"):
-        Source.central(dataclasses.replace(https, trace=lambda event: None))
     wrong = [Item.text(Tag.USERNAME, "not a credential")]
     with pytest.raises(AgilityError, match=r"connection\.credentials"):
         Source.central(dataclasses.replace(https, credentials=wrong))
@@ -1460,7 +1460,6 @@ def test_a_function_gives_each_connection(tmp_path: Path, server: Server) -> Non
         (lambda: dataclasses.replace(good, key_passphrase="of yesterday"), "cannot connect"),
         (lambda: dataclasses.replace(good, crl_file="no-such.crl"), "no-such.crl"),
         (lambda: connection(server, 1), "cannot connect"),
-        (lambda: dataclasses.replace(good, trace=lambda event: None), "trace"),
         (misuses, None),
     ]
     calls = 0

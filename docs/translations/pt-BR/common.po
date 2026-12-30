@@ -2830,6 +2830,10 @@ msgid "A payload you write yourself"
 msgstr "Um conteúdo que você mesmo escreve"
 
 #: docs/rust/requests.md
+msgid "The names of the specification"
+msgstr "Os nomes da especificação"
+
+#: docs/rust/requests.md
 msgid "A message already encoded"
 msgstr "Uma mensagem já codificada"
 
@@ -3982,8 +3986,8 @@ msgid "All the client can see"
 msgstr "Tudo o que o cliente pode ver"
 
 #: docs/rust/transfer.md
-msgid "Only these objects, by their identifier in the source. An empty list moves none"
-msgstr "Só estes objetos, por seu identificador na origem. Uma lista vazia não move nenhum"
+msgid "Only these objects, by their identifier in the source. An empty list moves none, and a note of the report says so"
+msgstr "Só estes objetos, por seu identificador na origem. Uma lista vazia não move nenhum, e uma nota do relatório o diz"
 
 #: docs/rust/transfer.md
 msgid "None"
@@ -4446,6 +4450,14 @@ msgid "Tag"
 msgstr "Tag"
 
 #: docs/c/messages.md
+msgid "Every tag of KMIP 2.0, 2.1 and 3.0, in the order of their numbers. From 1.6.0 on."
+msgstr "Cada tag do KMIP 2.0, 2.1 e 3.0, na ordem de seus números. A partir da 1.6.0."
+
+#: docs/c/messages.md
+msgid "The same of a value of the enumeration, or of one bit of the mask. From 1.6.0 on."
+msgstr "O mesmo de um valor da enumeração, ou de um bit da máscara. A partir da 1.6.0."
+
+#: docs/c/messages.md
 msgid "Every attribute by its name"
 msgstr "Cada atributo por seu nome"
 
@@ -4472,6 +4484,10 @@ msgstr "O que saber sobre elas ([decisão 0065](1)):"
 #: docs/c/messages.md
 msgid "**The version is not asked for.** An item is written as KMIP 2.1 writes it, or as 3.0 if it has something only 3.0 has, and a request sends it as its connection's version does, or fails if that version cannot say it. One of a response is read whatever its version."
 msgstr "**A versão não é pedida.** Um item é escrito como o KMIP 2.1 o escreve, ou como o 3.0 se tem algo que só o 3.0 tem, e uma requisição o envia como faz a versão de sua conexão, ou falha se essa versão não puder dizê-lo. Um item de uma resposta é lido seja qual for sua versão."
+
+#: docs/c/messages.md
+msgid "The payload as an item"
+msgstr "O conteúdo como um item"
 
 #: docs/c/memory.md
 msgid "What you give"
@@ -4886,8 +4902,8 @@ msgid "null: nothing is checked"
 msgstr "null: não se verifica nada"
 
 #: docs/c/server-requests.md
-msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on."
-msgstr "As listas de revogação em que se procura o certificado de quem se conecta, e sua cadeia. Com as duas, valem todas as listas. A partir da 1.6.0."
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on."
+msgstr "As listas de revogação em que se procura o certificado de quem se conecta, e sua cadeia. Valem as listas das três. A partir da 1.6.0."
 
 #: docs/c/server-requests.md
 msgid "0: 64 and 16"
@@ -5250,8 +5266,8 @@ msgid "A request is started with a shortcut, refined, and sent:"
 msgstr "Uma requisição é iniciada com um atalho, ajustada e enviada:"
 
 #: docs/java.md
-msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
-msgstr "A forma com requisição é para uma operação sem atalho (*Query*, *Export*, *Derive Key*...), um campo que nenhum atalho cobre, e código que trata requisições de qualquer operação ([requisições](1))."
+msgid "The request form is for a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
+msgstr "A forma com requisição é para um campo que nenhum atalho cobre, e código que trata requisições de qualquer operação ([requisições](1))."
 
 #: docs/java.md
 msgid "[Installing and running](1)"
@@ -5658,6 +5674,10 @@ msgid "`client.exchange` sends a whole request message that the program encoded,
 msgstr "`client.exchange` envia uma mensagem de requisição inteira que o programa codificou, em TTLV, pela conexão do cliente, e entrega a resposta em TTLV: para enviar de novo uma mensagem que foi guardada, ou para ver o que um servidor faz com uma que não é válida. A partir da 1.5.0."
 
 #: docs/java/requests.md
+msgid "The payload that goes in such a message is made from the typed request, and the one of an answer is read as the typed response, both in the version of the message. From 1.6.0 on."
+msgstr "O conteúdo que vai em uma mensagem assim é feito a partir da requisição com tipos, e o de uma resposta é lido como a resposta com tipos, os dois na versão da mensagem. A partir da 1.6.0."
+
+#: docs/java/requests.md
 msgid "The operation *Re-key Key Pair*"
 msgstr "A operação *Re-key Key Pair*"
 
@@ -5680,6 +5700,10 @@ msgstr "O bit *Encrypt* de *Cryptographic Usage Mask*"
 #: docs/java/shortcuts.md
 msgid "How a shortcut is shaped"
 msgstr "A forma de um atalho"
+
+#: docs/java/shortcuts.md
+msgid "The other operations"
+msgstr "As outras operações"
 
 #: docs/java/shortcuts.md
 msgid "The refinements"
@@ -5725,6 +5749,10 @@ msgstr "Classe"
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.deactivate(...)`), which 2.0 and 2.1 do not have. `client.retire(...)` sends the one that is due in the version of the connection."
 msgstr "**No KMIP 3.0, *Revoke* sempre deixa o objeto Compromised**, seja qual for o motivo (§6.1.51). Para encerrar o uso de uma chave que não está comprometida existe *Deactivate* (`client.deactivate(...)`), que a 2.0 e a 2.1 não têm. `client.retire(...)` envia a que cabe na versão da conexão."
 
+#: docs/java/keys.md
+msgid "`item.objectType()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
+msgstr "`item.objectType()` diz o *Object Type* de um objeto gerenciado montado como um item (uma *Symmetric Key*, um *Certificate*...), a partir de sua tag. A partir da 1.6.0."
+
 #: docs/java/errors.md
 msgid "Exceptions"
 msgstr "Exceções"
@@ -5740,6 +5768,10 @@ msgstr "Se foi a conexão que falhou."
 #: docs/java/errors.md
 msgid "Whether the request uses what the connection's KMIP version lacks."
 msgstr "Se a requisição usa algo que falta à versão do KMIP da conexão."
+
+#: docs/java/errors.md
+msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A list of `LoadProblem`."
+msgstr "Tudo o que está errado no arquivo de um fabricante que foi recusado ([seu próprio fabricante](1)), uma coisa por vez: sua linha, sua coluna, sua chave e o que é; de um perfil, só a primeira coisa. A partir da 1.6.0. Uma lista de `LoadProblem`."
 
 #: docs/java/errors.md
 msgid "The answer that could not be read"
@@ -6034,6 +6066,10 @@ msgid "A PEM file with the revocation lists of every authority of the server's c
 msgstr "Um arquivo PEM com as listas de revogação de todas as autoridades certificadoras da cadeia do servidor; com um certificado que foi revogado, ou que não pode ser verificado, não se conecta ([certificados revogados](1)). A partir da 1.5.0."
 
 #: docs/java/settings.md
+msgid "More such files, each read again for each connection: the lists of all of them count. From 1.6.0 on."
+msgstr "Mais arquivos assim, cada um lido de novo a cada conexão: valem as listas de todos eles. A partir da 1.6.0."
+
+#: docs/java/settings.md
 msgid "The same lists, in memory. With `crlFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
 msgstr "As mesmas listas, na memória. Com `crlFile` também, valem as listas de ambos. Elas não mudam enquanto o cliente ou o pool vive. A partir da 1.5.0."
 
@@ -6134,8 +6170,8 @@ msgid "The names of the servers accepted: host names or IP addresses ([who gets 
 msgstr "Os nomes dos servidores aceitos: nomes de host ou endereços IP ([quem entra](1)). A partir da 1.6.0."
 
 #: docs/java/settings.md
-msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in: a PEM file, read again for each connection, and the same in memory. From 1.6.0 on."
-msgstr "As listas de revogação em que se procura o certificado de quem se conecta, e sua cadeia: um arquivo PEM, lido de novo a cada conexão, e o mesmo em memória. A partir da 1.6.0."
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in: a PEM file and more of them, read again for each connection, and the same in memory. From 1.6.0 on."
+msgstr "As listas de revogação em que se procura o certificado de quem se conecta, e sua cadeia: um arquivo PEM e mais arquivos, lidos de novo a cada conexão, e o mesmo em memória. A partir da 1.6.0."
 
 #: docs/java/settings.md
 msgid "How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default. From 1.6.0 on."
@@ -6946,8 +6982,8 @@ msgid "`client.Exchange` sends a whole request message that the program encoded,
 msgstr "`client.Exchange` envia uma mensagem de requisição inteira que o programa codificou, em TTLV, pela conexão do cliente, e entrega a resposta em TTLV: para enviar de novo uma mensagem que foi guardada, ou para ver o que um servidor faz com uma que não é válida. A partir da 1.5.0."
 
 #: docs/csharp/errors.md
-msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `NothingWasSent` says (from 1.6.0 on)."
-msgstr "Não, salvo com uma chave que não assina, uma assinatura que não pode ser verificada aqui, ou um [envelope](1) ou uma [transferência](2) que falha depois de sua primeira requisição: `NothingWasSent` o diz (a partir da 1.6.0)."
+msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `NothingWasSent` is false, whenever it came (from 1.6.0 on)."
+msgstr "Não, salvo com uma chave que não assina, uma assinatura que não pode ser verificada aqui, ou um [envelope](1) ou uma [transferência](2) que falha depois de sua primeira requisição. Com uma chave, um envelope, uma nuvem ou uma transferência, `NothingWasSent` é false, seja qual for o momento em que o erro veio (a partir da 1.6.0)."
 
 #: docs/csharp/errors.md
 msgid "No, but for a call that sends several requests (`Retire`, `Rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `NothingWasSent` says (from 1.6.0 on)."
@@ -6976,6 +7012,10 @@ msgstr "O máximo de itens que uma resposta pode ter, contando cada estrutura e 
 #: docs/csharp/settings.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch.MessageExtensions` gives them to one request. From 1.5.0 on."
 msgstr "O que um fabricante permite que um cliente diga de uma requisição além de seu conteúdo ([vendors.md](1)). Um lote as recusa: `Batch.MessageExtensions` as dá a uma requisição. A partir da 1.5.0."
+
+#: docs/csharp/settings.md
+msgid "`fields.Or(others)` gives these fields, and those of `others` for what these do not say. From 1.6.0 on."
+msgstr "`fields.Or(others)` dá estes campos, e os de `others` para o que estes não dizem. A partir da 1.6.0."
 
 #: docs/csharp/concurrency.md
 msgid "The old trace may still be called by the requests sent before `SetTrace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
@@ -7613,6 +7653,10 @@ msgstr "Método de `Client`"
 msgid "Other fields of the request header, such as the *Maximum Response Size* ([settings](1))."
 msgstr "Outros campos do cabeçalho da requisição, como o *Maximum Response Size* ([configurações](1))."
 
+#: docs/python/requests.md
+msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `InvalidRequest`, and an item that is not the payload of that operation an `InvalidArgument`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
+msgstr "Funciona para todas as operações, nos dois sentidos: também uma requisição a partir de seu item, como a recebe um transporte do programa ou a vê um [hook de requisições](1), e o item de uma resposta, para um transporte que responde por conta própria. As `extensions` de uma resposta vão com ele, e nada mais do que a rodeia. Uma requisição que a versão não consegue expressar é um `InvalidRequest`, e um item que não é o conteúdo dessa operação, um `InvalidArgument`. Ao resto da mensagem, seu cabeçalho e seus itens do lote, chega-se [por suas tags](2)."
+
 #: docs/python/shortcuts.md
 msgid "*Create* of a *Symmetric Key*"
 msgstr "*Create* de uma *Symmetric Key*"
@@ -8228,6 +8272,10 @@ msgstr "Escreve-se"
 #: docs/agility.md
 msgid "Answer"
 msgstr "Resposta"
+
+#: docs/agility.md
+msgid "Report"
+msgstr "Relatório"
 
 #: docs/agility.md
 msgid "In each language"

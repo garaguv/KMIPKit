@@ -16,7 +16,7 @@ import (
 // CentralOptions is how a central server starts. Folder is required; so is a
 // certificate, in one of three ways (CertificateFile and KeyFile,
 // CertificatePEM and KeyPEM, or PKCS12), and the authorities of the clients
-// (CAFile, CAPEM or both). The zero value of every other field is its default.
+// (CAFile, CAFiles, CAPEM or several). The zero value of every other field is its default.
 type CentralOptions struct {
 	// Folder is the folder of its policies and clients.yaml.
 	Folder string
@@ -26,6 +26,9 @@ type CentralOptions struct {
 	KeyFile         string
 	// CAFile is the authority the programs' certificates are signed by.
 	CAFile string
+	// CAFiles are more files like it: the authorities of all of them count. From
+	// 1.6.0 on.
+	CAFiles []string
 	// Address is where it listens; "": 0.0.0.0:5696. Port 0 is any free port.
 	Address string
 	// Every is how often it reads the folder; 0: every second.
@@ -102,7 +105,55 @@ type CentralOptions struct {
 	// Name; 0: 256. Past it, a new one is closed. The copies of a program that
 	// share a certificate are one client. From 1.6.0 on.
 	MaxConnectionsPerClient int
+	// CRLFile are the certificate revocation lists (CRL), a PEM file, in which the
+	// certificate of each client, and those of its chain, are looked for: a revoked
+	// one is not let in. The file is read again for each connection, and while it
+	// cannot be used, or its Next Update has passed, nobody is let in. "": nothing is
+	// looked for. From 1.6.0 on, as the four fields after it.
+	CRLFile string
+	// CRLFiles are more files like it, each read again as it is: the lists of all of
+	// them count.
+	CRLFiles []string
+	// CRLPEM are the lists in memory, those of the server while it runs; with
+	// CRLFile, all count.
+	CRLPEM []byte
+	// ServerNames lets in only the clients whose certificate is for one of these
+	// names, a host name or an IP address; none: any that the authorities signed.
+	ServerNames []string
+	// MaxMessageItems is the most items of a message of a client, counting each
+	// structure and each field; 0: 16,384.
+	MaxMessageItems int
 }
+
+const (
+	// DefaultEvery is CentralOptions.Every, unless told otherwise.
+	DefaultEvery = time.Second
+	// DefaultPing is CentralOptions.PingEvery, unless told otherwise.
+	DefaultPing = 10 * time.Second
+	// DefaultHandshakes is CentralOptions.Handshakes, unless told otherwise.
+	DefaultHandshakes = 64
+	// DefaultHandshakesPerAddress is CentralOptions.HandshakesPerAddress, unless
+	// told otherwise.
+	DefaultHandshakesPerAddress = 8
+	// DefaultHandshakeTimeout is CentralOptions.HandshakeTimeout, unless told
+	// otherwise.
+	DefaultHandshakeTimeout = 5 * time.Second
+	// DefaultMaxConnections is CentralOptions.MaxConnections, unless told
+	// otherwise.
+	DefaultMaxConnections = 2048
+	// DefaultMaxConnectionsPerClient is CentralOptions.MaxConnectionsPerClient,
+	// unless told otherwise.
+	DefaultMaxConnectionsPerClient = 256
+	// DefaultMaxMessageSize is CentralOptions.MaxMessageSize, unless told
+	// otherwise.
+	DefaultMaxMessageSize = 2 * 1024 * 1024
+	// ClientsFile is the file of the assignments, in the folder of the policies.
+	ClientsFile = "clients.yaml"
+	// StateFolder is the state folder, in the folder of the policies.
+	StateFolder = ".state"
+	// StatusFile is the file of the status, in the state folder.
+	StatusFile = "status.json"
+)
 
 // CentralServer is a central server of policies
 // (docs/agility/central-server.md): it reads a folder, and gives each
@@ -145,6 +196,10 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 	if err != nil {
 		return nil, err
 	}
+	items, err := count("MaxMessageItems", options.MaxMessageItems)
+	if err != nil {
+		return nil, err
+	}
 	keys, release, err := signers(options.SignedBy, "SignedBy")
 	if err != nil {
 		return nil, err
@@ -154,6 +209,20 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 	defer free()
 	var texts cstrings
 	defer texts.free()
+	list := func(given []string) (**C.char, C.size_t, func()) {
+		each := make([]*C.char, len(given))
+		for index, one := range given {
+			each[index] = texts.text(one)
+		}
+		array, free := pointers(each)
+		return array, C.size_t(len(each)), free
+	}
+	serverNames, serverNamesCount, freeNames := list(options.ServerNames)
+	defer freeNames()
+	authorities, authoritiesCount, freeAuthorities := list(options.CAFiles)
+	defer freeAuthorities()
+	lists, listsCount, freeLists := list(options.CRLFiles)
+	defer freeLists()
 	c := C.kmip_agility_central_options{
 		size:                   C.size_t(unsafe.Sizeof(C.kmip_agility_central_options{})),
 		folder:                 texts.of(options.Folder),
@@ -187,6 +256,16 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 		max_depth:              depth,
 
 		max_connections_per_client: perClient,
+
+		crl_file:           texts.of(options.CRLFile),
+		crl_pem:            texts.bytes(options.CRLPEM),
+		server_names:       serverNames,
+		server_names_count: serverNamesCount,
+		max_message_items:  items,
+		ca_files:           authorities,
+		ca_files_count:     authoritiesCount,
+		crl_files:          lists,
+		crl_files_count:    listsCount,
 	}
 	if texts.err != nil {
 		return nil, texts.err
@@ -448,6 +527,16 @@ type ClientReport struct {
 	Policies []string `json:"policies"`
 	// Deliveries are the last version of each policy sent, and the answer.
 	Deliveries []Delivery `json:"deliveries"`
+	// JSON is the library's JSON of it, as it was read: the document that every
+	// language gives. "" in one that a program made. From 1.6.0 on.
+	JSON string `json:"-"`
+}
+
+// UnmarshalJSON reads what the library says.
+func (r *ClientReport) UnmarshalJSON(data []byte) error {
+	type plain ClientReport // without this method
+	r.JSON = string(data)
+	return json.Unmarshal(data, (*plain)(r))
 }
 
 // Delivery is the last version of a policy that a central server sent to a

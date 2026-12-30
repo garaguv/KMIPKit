@@ -147,7 +147,7 @@ kmip: call Get took 421.302us: SERVER (Item Not Found)
 | `RECONNECTING` | The connection is opened again. | `host()`, `port()`. |
 | `RETRYING` | A request is sent again ([what is](../connections.md#what-is-sent-again-and-what-is-not)), or connecting is tried again (`connectRetry`). | `attempt()`, `attempts()`, `error()`. |
 | `FAILED` | A request failed. | `error()`, `hint()`. |
-| `CALL` | A call ended, once, retries included ([metrics and traces](telemetry.md)). From 1.2.0 on. | `operation()`, `durationMicros()`, `errorKind()`, `resultReason()`. |
+| `CALL` | A call ended, once, retries included ([metrics and traces](telemetry.md)). From 1.2.0 on. | `operation()`, `durationMicros()`, `errorKind()`, `resultReason()`; `nothingWasSent()` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent. |
 | `POOL_WAITED` | A call waited for a connection of a pool that had every one in use. From 1.2.0 on. | `durationMicros()`. |
 | `OTHER` | An event of a newer native library that this jar does not know. | `text()` says what. |
 
@@ -329,7 +329,7 @@ done ([secrets](safety.md#secrets)).
 Three things need no connection at all:
 
 ```java
-System.out.println(Kmip.libraryVersion());                        // the native library loaded, "1.5.1"
+System.out.println(Kmip.libraryVersion());                        // the native library loaded, "1.6.0"
 System.out.println(Kmip.tagName(Tag.CRYPTOGRAPHIC_LENGTH));        // "Cryptographic Length"
 System.out.println(Kmip.valueName(Tag.STATE, State.PRE_ACTIVE));  // "Pre-Active"
 ```

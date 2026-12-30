@@ -61,7 +61,15 @@ import { DestroyResponse, Operations } from './operations.ts';
 import type { Event, Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import { DetectedProfile, settingsFromC } from './profiles.ts';
-import { bytes, callable, checkSignal, number, spoken, whenAborted } from './values.ts';
+import {
+  bytes,
+  callable,
+  checkSignal,
+  milliseconds,
+  number,
+  spoken,
+  whenAborted,
+} from './values.ts';
 
 /** Gives a request to the library, which says whether it took it. */
 type Give = (pool: Pointer, completion: Pointer, user: Pointer, error: Pointer) => number;
@@ -281,7 +289,8 @@ export class Pool {
     return lib().kmip_pool_size(this.#life.handle);
   }
 
-  /** How many connections are open and not in use. */
+  /** How many connections nobody is using. One that was closed, after a failure, a cancelled
+   * request or each request, counts too: its next request opens it again. */
   get idle(): number {
     return lib().kmip_pool_idle(this.#life.handle);
   }
@@ -326,13 +335,22 @@ export class Pool {
     });
   }
 
-  /** Whether `close` was called. */
+  /** Whether `close` was called, or `closeNow`. */
   get closed(): boolean {
     return this.#life.closed;
   }
 
+  /** `close` for who does not wait for the calls under way: they end as they would, and what the pool
+   * has is freed then. From now on every other fails with a `StateError`, those of the clients it lent
+   * too. `close` after it waits. From 1.6.0 on. */
+  closeNow(): void {
+    this.#outside();
+    this.#life.whileOpen((pool) => lib().kmip_pool_close(pool));
+    this.close().catch(() => undefined);
+  }
+
   /** Closes the pool: the clients it lent are given back, each after the calls it is in, and a `get`
-   * that waits fails with a `StateError`. Closing again does nothing more. */
+   * that waits fails with a `StateError`. Closing again does nothing more. `closeNow` does not wait. */
   async close(): Promise<void> {
     this.#outside();
     const closed = this.#life.close();
@@ -368,6 +386,7 @@ const waited = (ms: number): Event => ({
   durationUs: Math.round(ms * 1000),
   errorKind: null,
   resultReason: null,
+  nothingWasSent: false,
 });
 
 /** What an `AsyncClient` is made with besides what a pool is. */
@@ -460,21 +479,36 @@ export class AsyncPool extends Operations<'client'> {
   }
 
   /** A pool of at most `size` connections, the first of which is opened now, to agree with the server
-   * on the KMIP version. */
-  static async connect(options: Options, size: number): Promise<AsyncPool> {
+   * on the KMIP version. When `signal` is aborted the opening ends with a `CancelledError`: from
+   * 1.6.0 on. */
+  static async connect(
+    options: Options,
+    size: number,
+    { signal }: Pick<Call, 'signal'> = {},
+  ): Promise<AsyncPool> {
     AsyncPool.#needed();
+    heed(signal);
     const count = number(size, 'size_t', 'size');
     const life = {};
     return await keeping(async (keep) => {
       const { address, callbacks } = optionsToC(options, keep, life);
       const out = keep.cell('p');
+      const opening = lib().kmip_async_opening_new();
+      const ignoreSignal = whenAborted(signal, () => {
+        lib().kmip_async_opening_cancel(opening);
+      });
       try {
-        await attemptOff(keep, (error) =>
-          off().kmip_async_pool_new(address, count, out.address, error),
+        await attemptOff(
+          keep,
+          (error) => off().kmip_async_pool_open(address, count, opening, out.address, error),
+          () => signal?.reason as unknown,
         );
       } catch (error) {
         for (const each of callbacks) each.release();
         throw error;
+      } finally {
+        ignoreSignal();
+        lib().kmip_async_opening_free(opening);
       }
       return new AsyncPool(out.get('value')!, callbacks, life, Boolean(options.trace));
     });
@@ -503,6 +537,7 @@ export class AsyncPool extends Operations<'client'> {
             exchangeWith(transport, request, closed.signal, answer, {
               set: (at, size) => lib().kmip_async_reply_set(reply, at, size),
               fail: (reason) => lib().kmip_async_reply_fail(reply, reason),
+              failWith: (status, reason) => lib().kmip_async_reply_fail_with(reply, status, reason),
               failUnsent: (reason) => lib().kmip_async_reply_fail_unsent(reply, reason),
             }),
           );
@@ -528,6 +563,9 @@ export class AsyncPool extends Operations<'client'> {
       const out = keep.cell('p');
       try {
         sayCarried(transport, loose(c));
+        const { exchangeTimeoutMs = 0 } = transport;
+        const limit = milliseconds(exchangeTimeoutMs, 'int64_t', 'Transport.exchangeTimeoutMs');
+        c.set('exchange_timeout_ms', limit);
         await attemptOff(keep, (error) =>
           off().kmip_async_pool_over(c.address, of, out.address, error),
         );
@@ -542,9 +580,18 @@ export class AsyncPool extends Operations<'client'> {
 
   // ---- Life --------------------------------------------------------------
 
+  /** `close` for who does not wait: the requests under way end as they would, and what the pool has
+   * is freed then; those that wait for a connection fail with a `ConfigurationError`, and are not
+   * sent; those made from now on, with a `StateError`. `close` after it waits. From 1.6.0 on. */
+  closeNow(): void {
+    this.#life.outside();
+    this.#life.whileOpen((pool) => lib().kmip_async_pool_close(pool));
+    this.close().catch(() => undefined);
+  }
+
   /** Closes the clients taken from it (`acquire`), waits until every request has been answered, and
    * closes the connections. Calls that start meanwhile fail with a `StateError`. Closing again does
-   * nothing more. */
+   * nothing more. `closeNow` does not wait. */
   async close(): Promise<void> {
     this.#life.outside();
     const closed = this.#life.close();
@@ -556,7 +603,7 @@ export class AsyncPool extends Operations<'client'> {
     return this.close();
   }
 
-  /** Whether `close` was called. */
+  /** Whether `close` was called, or `closeNow`. */
   get closed(): boolean {
     return this.#life.closed;
   }
@@ -587,7 +634,8 @@ export class AsyncPool extends Operations<'client'> {
     return lib().kmip_async_pool_size(this.#life.handle);
   }
 
-  /** How many connections are open and waiting to be used. */
+  /** How many connections nobody is using. One that was closed, after a failure, a cancelled
+   * request or each request, counts too: its next request opens it again. */
   get idle(): number {
     return lib().kmip_async_pool_idle(this.#life.handle);
   }

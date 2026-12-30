@@ -12,7 +12,9 @@
 
 #include "kmipkit/enums.hpp"
 #include "kmipkit/generated/constants.hpp"
+#include "kmipkit/profile.hpp"
 #include "kmipkit/secret.hpp"
+#include "kmipkit/types.hpp"
 
 namespace kmipkit {
 
@@ -147,6 +149,32 @@ struct ErrorValues {
     std::string setting{};
 };
 
+/// One thing that is wrong in the file of a vendor or of a profile (`Error::problems`). From 1.6.0 on.
+struct LoadProblem {
+    /// The line, from 1; 0 when it is about the whole file.
+    std::size_t line{0};
+    /// The column, from 1; 0 with no line.
+    std::size_t column{0};
+    /// The key it is in: `"tags[0].value"`. Empty if none.
+    std::string key{};
+    /// What is wrong.
+    std::string message{};
+};
+
+/// How a request was written that the server refused (`Error::sent`): what tells whether a setting of
+/// the connection may be why. From 1.6.0 on.
+struct Sent {
+    /// The operation refused; empty if it is not known.
+    std::optional<spec::Operation> operation{};
+    /// The encoding of the connection.
+    Encoding encoding{Encoding::Ttlv};
+    /// The settings that wrote the request: the call's, then the connection's, then its profile's.
+    /// What none says is the standard's.
+    Settings settings{};
+    /// The profile of the connection, if it has one.
+    std::optional<Profile> profile{};
+};
+
 class Error;
 
 namespace detail {
@@ -175,6 +203,8 @@ public:
         std::optional<ErrorValues> values;
         bool closed_here{false};
         std::optional<Encoding> unread_encoding;
+        std::vector<LoadProblem> problems{};
+        std::optional<Sent> sent{};
     };
 
     explicit Error(Fields fields);
@@ -211,6 +241,16 @@ public:
     [[nodiscard]] const std::optional<ErrorValues>& values() const noexcept {
         return fields_.values;
     }
+    /// All that is wrong in the file of a vendor that was refused (`load_vendor`, `validate_vendor`),
+    /// in the order of the file; of a profile that was, the first thing only. Empty for any other
+    /// error. From 1.6.0 on.
+    [[nodiscard]] const std::vector<LoadProblem>& problems() const noexcept {
+        return fields_.problems;
+    }
+    /// How the request that the server refused was written: its operation, the encoding, the settings
+    /// in use and the profile. None if the server did not refuse it, or if this library did not write
+    /// it. From 1.6.0 on.
+    [[nodiscard]] const std::optional<Sent>& sent() const noexcept { return fields_.sent; }
     [[nodiscard]] const std::optional<UnreadAnswer>& unread_answer() const noexcept {
         return fields_.unread_answer;
     }

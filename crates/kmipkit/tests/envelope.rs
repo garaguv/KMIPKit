@@ -544,6 +544,54 @@ fn a_file_that_grows_is_sealed_whole_and_counts() {
 }
 
 /// The same, when the second *Encrypt* is refused: the first was sent.
+/// What the program says in an error of its own is only a text.
+#[test]
+fn a_writer_does_not_say_whether_something_was_sent() {
+    struct Full;
+    impl std::io::Write for Full {
+        fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+            Err(std::io::Error::other("write failed; nothing was sent"))
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    let (mut client, _) = connected();
+    let envelope = Envelope::new(kms_key(&mut client));
+    let error = envelope.seal_stream(&mut client, &b"data"[..], Full, CONTEXT);
+    let error = error.unwrap_err();
+    assert!(matches!(error, Error::Envelope(_)), "{error}");
+    assert!(!error.nothing_was_sent(), "{error}");
+}
+
+/// `report/` is a folder, and not the file `report`.
+#[test]
+fn a_target_that_ends_as_a_folder_does_not_replace_a_file() {
+    let (mut client, _) = connected();
+    let key = kms_key(&mut client);
+    let envelope = Envelope::new(&key);
+    let directory = std::env::temp_dir().join(format!("kmipkit-slash-{}", std::process::id()));
+    fs::create_dir_all(&directory).unwrap();
+    let (source, report) = (directory.join("source"), directory.join("report"));
+    fs::write(&source, "data").unwrap();
+    let sealed = envelope.seal(&mut client, b"data", CONTEXT).unwrap();
+    fs::write(&report, &sealed).unwrap();
+    for end in ["/", "/."] {
+        let target = format!("{}{end}", report.display());
+        for refused in [
+            envelope.seal_file(&mut client, &source, &target, CONTEXT),
+            envelope.open_file(&mut client, &report, &target, CONTEXT),
+            envelope.rewrap_file(&mut client, &report, &target, &key),
+        ] {
+            let why = refused.unwrap_err();
+            assert!(why.to_string().contains("is not a file"), "{why}");
+        }
+    }
+    assert_eq!(fs::read(&report).unwrap(), sealed);
+    assert_eq!(fs::read_dir(&directory).unwrap().count(), 2);
+    fs::remove_dir_all(&directory).unwrap();
+}
+
 #[test]
 fn a_file_that_grows_and_is_refused_does_not_say_that_nothing_was_sent() {
     let (mut client, _) = connected();
@@ -1165,6 +1213,7 @@ fn a_kms_key_named_by_a_reference_seals_and_opens() {
     let name = Envelope::new(Identifier::Name("k".into()));
     let error = name.seal(&mut client, b"data", CONTEXT).unwrap_err();
     assert!(matches!(error, Error::Envelope(_)), "{error}");
+    assert!(!error.nothing_was_sent(), "{error}");
     let place = Envelope::new(Identifier::placeholder());
     let error = place.seal(&mut client, b"data", CONTEXT).unwrap_err();
     assert!(matches!(error, Error::InvalidRequest(_)), "{error}");

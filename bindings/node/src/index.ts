@@ -65,9 +65,10 @@ export {
   TlsError,
   UnreadAnswer,
 } from './errors.ts';
-export type { ErrorValues, KmipErrorFields } from './errors.ts';
+export type { ErrorValues, KmipErrorFields, LoadProblem, SentRequest } from './errors.ts';
 export {
   abiVersion,
+  allTags,
   enumName,
   fipsState,
   Item,
@@ -79,9 +80,17 @@ export {
   maskDescribe,
   opensslVersion,
   statusName,
+  settingsNaming,
+  tagFromName,
   tagInVersion,
   tagName,
+  tagWireName,
+  validateVendor,
+  valueFromName,
+  valueInVersion,
   valueName,
+  valuesOf,
+  valueWireName,
   vendorProduct,
   vendorProducts,
   vendorTags,

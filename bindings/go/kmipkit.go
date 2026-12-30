@@ -302,6 +302,15 @@ type Error struct {
 	// identifiers of an answer about another object, the versions the server
 	// offered, where a profile is wrong... Nil if it has none of them.
 	Values *ErrorValues
+	// Problems are all that is wrong in the file of a vendor that was refused
+	// (LoadVendor, ValidateVendor), in the order of the file; of a profile that
+	// was, the first thing only. None for any other failure. From 1.6.0 on.
+	Problems []LoadProblem
+	// Sent is how the request that the server refused was written: its
+	// operation, the encoding, the settings in use and the profile. Nil if the
+	// server did not refuse it, or if this library did not write it. From 1.6.0
+	// on.
+	Sent *Sent
 
 	// unread is what UnreadAnswer gives: unexported, so that no verb of
 	// fmt and no encoding/json shows it.
@@ -315,6 +324,58 @@ type Error struct {
 	closed bool
 	// cause is what Unwrap gives.
 	cause error
+}
+
+// LoadProblem is one thing that is wrong in the file of a vendor or of a
+// profile (Error.Problems). From 1.6.0 on.
+type LoadProblem struct {
+	// Line is the line, from 1; 0 when it is about the whole file.
+	Line int
+	// Column is the column, from 1; 0 with no line.
+	Column int
+	// Key is the key it is in: "tags[0].value"; empty if none.
+	Key string
+	// Message says what is wrong.
+	Message string
+}
+
+// Sent is how a request was written that the server refused (Error.Sent): what
+// tells whether a setting of the connection may be why. From 1.6.0 on.
+type Sent struct {
+	// Operation is the operation refused; 0 if it is not known.
+	Operation Operation
+	// Encoding is the encoding of the connection.
+	Encoding Encoding
+	// Settings are those that wrote the request: the call's, then the
+	// connection's, then its profile's. What none says is the standard's.
+	Settings Settings
+	// Profile is the profile of the connection; nil if it has none.
+	Profile *Profile
+}
+
+func getProblems(failure *C.kmip_error) []LoadProblem {
+	var problems []LoadProblem
+	for n := range C.kmip_error_problem_count(failure) {
+		c := C.kmip_error_problem_at(failure, n)
+		problems = append(problems, LoadProblem{
+			Line: int(c.line), Column: int(c.column), Key: goText(c.key), Message: goText(c.message),
+		})
+	}
+	return problems
+}
+
+func getSent(failure *C.kmip_error) *Sent {
+	c := C.kmip_error_sent(failure)
+	if c == nil {
+		return nil
+	}
+	sent := &Sent{
+		Operation: Operation(c.operation), Encoding: Encoding(c.encoding), Settings: settingsFromC(c.settings),
+	}
+	if c.profile != nil {
+		sent.Profile = profileOf(c.profile)
+	}
+	return sent
 }
 
 // ErrorValues is what an error knows as values, apart from its text
@@ -672,6 +733,8 @@ func readError(status C.kmip_status, failure *C.kmip_error) *Error {
 		NotInVersion:      bool(C.kmip_error_is_not_in_version(failure)),
 		ClosedHere:        bool(C.kmip_error_closed_here(failure)),
 		Values:            getErrorValues(failure),
+		Problems:          getProblems(failure),
+		Sent:              getSent(failure),
 		unread:            getUnreadAnswer(failure),
 		isUnread:          bool(C.kmip_error_has_unread_answer(failure)),
 		unreadEncoding:    Encoding(C.kmip_error_unread_encoding(failure)),
@@ -725,7 +788,7 @@ func takeBuffer(buffer *C.kmip_buffer) []byte {
 	return goBytes(unsafe.Pointer(buffer.data), buffer.len)
 }
 
-// LibraryVersion is the version of the C library ("1.5.1"), for
+// LibraryVersion is the version of the C library ("1.6.0"), for
 // information: which release of kmipkit_c the program runs with. Whether this
 // package can use it is [ABIVersion].
 func LibraryVersion() string { return goText(C.kmip_library_version()) }

@@ -312,6 +312,7 @@ def respond(
     time_stamp: int | None = None,
     max_message_size: int = 0,
     max_depth: int = 0,
+    max_message_items: int = 0,
 ) -> tuple[bytes, EndpointRole]:
     """The answer to one request message of a server (TTLV), for who carries
     the messages on its own: the response message, and the role the client
@@ -321,7 +322,9 @@ def respond(
     Unix epoch (None: now). `max_message_size` and `max_depth` are the largest
     request read, in bytes, and its deepest nesting (0: 16 MiB and 64 levels):
     one over them is answered with *Invalid Message*. The three are from 1.5.0
-    on."""
+    on. `max_message_items`, from 1.6.0 on, is its most items, counting each
+    structure and each field (0: 262,144, or one for each 64 bytes of
+    `max_message_size` if that is more)."""
     functions = _Functions(handler)
     keep = _convert.Keep()
     given = keep.data(request, True, "request")
@@ -329,26 +332,22 @@ def respond(
     role = c_uint32()
     error = c_void_p()
     try:
-        if time_stamp is None and not max_message_size and not max_depth:
-            status = _lib().kmip_respond(
-                byref(functions.c), given, byref(reply), byref(role), byref(error)
-            )
-        else:
-            time = (
-                None
-                if time_stamp is None
-                else byref(c_int64(_convert._number(time_stamp, c_int64, "time_stamp")))
-            )
-            status = _library.lib().kmip_respond_with(
-                byref(functions.c),
-                given,
-                time,
-                _convert._number(max_message_size, c_size_t, "max_message_size"),
-                _convert._number(max_depth, c_size_t, "max_depth"),
-                byref(reply),
-                byref(role),
-                byref(error),
-            )
+        time = (
+            None
+            if time_stamp is None
+            else byref(c_int64(_convert._number(time_stamp, c_int64, "time_stamp")))
+        )
+        status = _library.lib().kmip_respond_within(
+            byref(functions.c),
+            given,
+            time,
+            _convert._number(max_message_size, c_size_t, "max_message_size"),
+            _convert._number(max_depth, c_size_t, "max_depth"),
+            _convert._number(max_message_items, c_size_t, "max_message_items"),
+            byref(reply),
+            byref(role),
+            byref(error),
+        )
     finally:
         keep.wipe()
         functions.answer.wipe()
@@ -478,6 +477,8 @@ class ListenerOptions:
             BE USED, OR ITS *Next Update* HAS PASSED, NOBODY IS ACCEPTED: each
             handshake fails, and says why. None, the default: nothing is
             checked. From 1.6.0 on.
+        crl_files: More files like it, each read again as it is: the lists of
+            all of them count. From 1.6.0 on.
         crl_pem: The same lists as those of `crl_file`, in memory: they are those
             of the listener while it lives. With both, every list counts. From
             1.6.0 on.
@@ -522,6 +523,7 @@ class ListenerOptions:
     hand_over_unreadable: bool = False
     server_names: Sequence[str] = field(default_factory=tuple)
     crl_file: str | os.PathLike[str] | None = None
+    crl_files: Sequence[str | os.PathLike[str]] = field(default_factory=tuple)
     crl_pem: bytes | None = None
     max_handshakes: int = 0
     max_handshakes_per_address: int = 0
@@ -557,6 +559,7 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
     for name in ("certificate_file", "key_file", "ca_file", "crl_file"):
         setattr(c, name, _path(getattr(options, name), keep, f"ListenerOptions.{name}"))
     c.ca_files = _paths(options.ca_files, keep, "ListenerOptions.ca_files")
+    c.crl_files = _paths(options.crl_files, keep, "ListenerOptions.crl_files")
     what = "ListenerOptions.server_names"
     names = [keep.text(name, what) for name in _convert._sequence(options.server_names, what)]
     if names:
@@ -767,6 +770,17 @@ class Incoming(Uncopied):
         incoming._listener = listener
         incoming.peer = _take_string(_lib().kmip_incoming_peer(handle))
         return incoming
+
+    def fileno(self) -> int:
+        """The socket of the connection, for an option of it that the listener
+        has no setting for: a file descriptor or, on Windows, a `SOCKET`. It
+        stays the library's: do not close, read nor write it, and do not use it
+        once this is closed or has made the handshake.
+        `socket.socket(fileno=socket.dup(incoming.fileno()))` has the methods for
+        its options. From 1.6.0 on."""
+        with self._life.call() as handle:
+            number: int = _library.lib().kmip_incoming_socket(handle)
+        return number
 
     def read_exactly(self, length: int) -> bytes:
         """The next `length` bytes of what comes before the TLS handshake: the

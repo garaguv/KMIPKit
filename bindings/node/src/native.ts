@@ -364,17 +364,23 @@ export function loadLibrary(path?: string, options: { checkAbi?: boolean } = {})
     throw new LibraryError('the KMIPKit library is already loaded');
   }
   core = openLibrary(CORE, path, checkAbi);
+  for (const function_ of others) core.now.kmip_loaded_also(function_);
+}
+
+/** The `kmip_loaded_function` of the other libraries of KMIPKit in the program. */
+const others: Memory[] = [];
+
+/** Another library of KMIPKit is given, by its `kmip_loaded_function`, the server profiles and the
+ * vendors that the program has loaded into this one, and from now on each that it loads. */
+export function loadedToo(function_: Memory): void {
+  others.push(function_);
+  core?.now.kmip_loaded_also(function_);
 }
 
 /** The library, loaded the first time. */
 export function library(): Library<ffi.Functions> {
   if (core === undefined) loadLibrary();
   return core!;
-}
-
-/** The library if it is loaded, without loading it. */
-export function loadedLibrary(): Library<ffi.Functions> | undefined {
-  return core;
 }
 
 /** The functions of `kmipkit.h` on this thread: only what never waits. */

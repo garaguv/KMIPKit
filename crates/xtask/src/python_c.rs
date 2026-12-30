@@ -97,7 +97,13 @@ fn read_into(path: &Path, out: &mut Vec<Declaration>) -> Result<(), String> {
             if directive.starts_with("ifdef __cplusplus") {
                 frames.push(Frame::Skip);
             } else if let Some(feature) = crate::ffi_header::feature_of(line) {
-                frames.push(Frame::Feature(feature));
+                // In that of crypto-agility, whose library uses no pool, it is inline C.
+                let inline = name == "kmipkit_agility.h";
+                frames.push(if inline {
+                    Frame::Skip
+                } else {
+                    Frame::Feature(feature)
+                });
             } else if directive.starts_with("ifndef") || directive.starts_with("if") {
                 frames.push(Frame::Keep);
             } else if directive.starts_with("else") {

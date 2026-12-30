@@ -27,7 +27,7 @@ from .constants import (
 )
 
 if TYPE_CHECKING:
-    from .item import Item
+    from .item import Item, Naming
     from .operations import PollResponse
     from .structures import MessageExtension
 
@@ -140,6 +140,25 @@ class HeaderFields:
     server_correlation_value: str | None = None
     time_stamp: int = 0
     time_stamp_at: int = 0
+
+    def or_(self, fallback: HeaderFields) -> HeaderFields:
+        """These fields, and those of `fallback` for what these do not say
+        (`HeaderFields::or` in Rust): a call's fields over a connection's. From
+        1.6.0 on."""
+        if not isinstance(fallback, HeaderFields):
+            raise TypeError(f"expected HeaderFields, not {type(fallback).__name__}")
+        said: dict[str, Any] = {}
+        if self.maximum_response_size is not None:
+            said["maximum_response_size"] = self.maximum_response_size
+        if self.attestation_capable is not None:
+            said["attestation_capable"] = self.attestation_capable
+        if self.attestation_types:
+            said["attestation_types"] = self.attestation_types
+        if self.server_correlation_value is not None:
+            said["server_correlation_value"] = self.server_correlation_value
+        if self.time_stamp:
+            said.update(time_stamp=self.time_stamp, time_stamp_at=self.time_stamp_at)
+        return dataclasses.replace(fallback, **said)
 
 
 @dataclass(kw_only=True)
@@ -328,6 +347,30 @@ class Settings:
             raise TypeError(f"expected Settings, not {type(fallback).__name__}")
         return dataclasses.replace(fallback, **_given(self))
 
+    def naming(self, vendors: Sequence[str] = ()) -> Naming:
+        """How a client with these settings writes and reads JSON and XML, the
+        standard for what they do not say: for an item (`Item.encode`) or a
+        listener (`ListenerOptions.naming`) that should do as the client does.
+        `vendors` are the products whose names are understood (`Naming.vendors`),
+        which are not in the settings. From 1.6.0 on.
+
+            names = client.settings().naming(["Cosmian KMS"])
+        """
+        from .item import Naming
+
+        return Naming(
+            vendors=vendors,
+            vendor_names=self.extension_names == ExtensionNames.BY_NAME,
+            hexadecimal_enumerations=self.enumeration_names == EnumerationNames.HEXADECIMAL,
+            hexadecimal_tags=self.tag_names == TagNames.HEXADECIMAL,
+            mask_numbers=self.mask_names == MaskNames.NUMBER,
+            hexadecimal_numbers=self.json_numbers == JsonNumbers.HEXADECIMAL,
+            hexadecimal_date_times=self.json_date_times == JsonDateTimes.HEXADECIMAL,
+            structure_types=self.structure_types == StructureTypes.WRITTEN,
+            xml_namespace=self.xml_namespace == XmlNamespace.WRITTEN,
+            strict_reading=self.text_reading == TextReading.STRICT,
+        )
+
 
 def _given(settings: Settings) -> dict[str, Any]:
     """What `settings` says: its fields that are not 0, or None."""
@@ -356,6 +399,7 @@ def read_settings(c: Any) -> Settings:
 
 
 _R = TypeVar("_R", bound="Response | Item")
+_Q = TypeVar("_Q", bound="Request[Any]")
 
 
 @dataclass(kw_only=True)
@@ -372,6 +416,25 @@ class Request(Generic[_R]):
         if name in ("OPERATION", "_RESPONSE", "_C", "_FIELDS"):
             raise AttributeError(f"{name} is of the class of the request, and does not change")
         super().__setattr__(name, value)
+
+    def to_item(self, version: int) -> Item:
+        """The payload of this request as an item (*Request Payload*), as `version`
+        writes it: what goes in the *Batch Item* of a message the program writes
+        itself (`Client.exchange`). Nothing is sent. Raises `InvalidRequest` if
+        that version cannot say it. From 1.6.0 on."""
+        from . import _convert
+
+        return _convert.request_to_item(self, version)
+
+    @classmethod
+    def from_item(cls: type[_Q], payload: Item, version: int) -> _Q:
+        """The request that `payload` says, an item of `version`, as in
+        `GetRequest.from_item(item, Version.V2_1)`: that of a request hook, or of a
+        message a transport of the program carries. Raises `InvalidArgument` if
+        it is not the payload of that operation in that version. From 1.6.0 on."""
+        from . import _convert
+
+        return _convert.request_from_item(cls, payload, version)
 
 
 @dataclass(kw_only=True)
@@ -418,6 +481,24 @@ class Response:
         from . import _convert
 
         return _convert.response_from_poll(cls, polled, version)
+
+    def to_item(self, version: int) -> Item:
+        """The payload of this response as an item (*Response Payload*), as
+        `version` writes it, with its `extensions`: for a transport of the program
+        that answers by itself. Raises `InvalidArgument` if that version cannot say
+        it. From 1.6.0 on."""
+        from . import _convert
+
+        return _convert.response_to_item(self, version)
+
+    @classmethod
+    def from_item(cls: type[_R], payload: Item, version: int) -> _R:
+        """The response that `payload` says, an item of `version`, as in
+        `GetResponse.from_item(item, Version.V2_1)`. Raises `InvalidArgument` if it
+        is not the payload of that operation in that version. From 1.6.0 on."""
+        from . import _convert
+
+        return _convert.response_from_item(cls, payload, version)
 
 
 @dataclass(frozen=True)

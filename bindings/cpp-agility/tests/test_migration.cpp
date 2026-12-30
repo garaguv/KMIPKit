@@ -146,7 +146,7 @@ void a_migration_stopped_at_each_request_goes_on() {
             const bool serious = from % 2 == 1;
             const detail::Sender through = detail::sender_of(on.client);
             detail::Sender sender = through;
-            sender.send = [&](const detail::AnyRequest& request) {
+            sender.send = [&](const AnyRequest& request) {
                 if (serious && on.sent.size() >= from) {
                     throw std::string("the program stopped");
                 }
@@ -304,6 +304,10 @@ void two_signatures() {
     KMIP_CHECK(pair[1].cryptographic_parameters == sha256);
     const States good{State::Valid, State::Valid};
     KMIP_CHECK(states(on.guard.verify_dual(on.client, order, pair)) == good);
+    const Version version = on.client.version();
+    const auto again = by_hand(on.guard.sign_dual_steps(version, {one, two}, order), on.client);
+    KMIP_CHECK(
+        states(by_hand(on.guard.verify_dual_steps(version, order, again), on.client)) == good);
 
     auto altered = pair;
     altered[1].signature = {0, 0};
@@ -391,7 +395,7 @@ void a_serious_failure_ends_the_others_and_a_guard_closed_does_not() {
 
     on.old("dek", "cpp-closed");
     sender = through;
-    sender.send = [&](const detail::AnyRequest& request) {
+    sender.send = [&](const AnyRequest& request) {
         Item answer = through.send(request);
         if (std::holds_alternative<CreateRequest>(request)) {
             on.guard.close();

@@ -30,6 +30,15 @@ public interface Transport {
      * the call fails with that kind, {@link KmipException#nothingWasSent()} is
      * true, and the transport is kept for the next call. From 1.5.0 on.
      *
+     * <p>What else it throws is a failure of kind {@link ErrorKind#CONNECTION},
+     * but for a {@link KmipException} of one of the other kinds a connection
+     * fails with, which is that of the call too: {@link ErrorKind#TIMEOUT},
+     * {@link ErrorKind#TLS} (the handshake failed, so that nothing was sent),
+     * {@link ErrorKind#HTTP} and {@link ErrorKind#INVALID_RESPONSE}; and for a
+     * time-out of Java ({@code SocketTimeoutException}, {@code TimeoutException},
+     * {@code HttpTimeoutException}), which is {@link ErrorKind#TIMEOUT}. From 1.6.0
+     * on.
+     *
      * @param request the message, valid until this returns
      * @return the response; null is a failed exchange
      * @throws Exception if it could not be carried: the request fails with

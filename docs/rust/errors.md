@@ -97,13 +97,21 @@ the kind `Connection` or `Timeout`, like a connection lost half way, which may
 have carried the request. It is true too of every call of a client made with
 `Client::over` after an earlier failure closed its connection. It is never true
 of `Error::Byok`, whatever its kind: the requests before the one that failed
-may have been sent. Of an `Error::Key`, an `Error::Envelope` and an `Error::Transfer`,
-of the kind `Configuration`, it is true only if they come before the KMS was asked, as
-for a hash that the key does not take, and their text then ends with `; nothing was
-sent`. For a signature that cannot be checked here, or a file that cannot be written once
-its data key was wrapped, it is false (from 1.6.0 on; it was true). And it is false of
-`Error::LaterRequest`: a request that never left, of a call that had sent others before it
-(`retire`, `rewrap`, `transfer`). Its `kind()` is that of the error inside, which `cause()` gives.
+may have been sent. Nor of an error of input and output of a transport of the program: its
+`io::ErrorKind` does not say when it came (from 1.6.0 on; before, it was true of a
+connection refused and of what is not found).
+
+Of a call that sends several requests the kind does not say it, and the error does, from
+1.6.0 on. The library counts the requests that may have left, and
+
+- a request that never left, of a call that had sent others before it (`retire`, `rewrap`,
+  `transfer`), is an `Error::LaterRequest`, and it is false;
+- an `Error::Key`, an `Error::Envelope` or an `Error::Transfer` may have come after a request, as for a
+  signature that cannot be checked here, and does not say when it came: it is false, also when the
+  call ended before it sent anything, as for a hash that the key does not take.
+
+The `kind()` of an `Error::LaterRequest` is that of the error inside, which `cause()` gives: a `match` on the
+variant looks at `error.cause()`.
 
 The library already repeats what is safe to repeat
 ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)):
@@ -162,7 +170,7 @@ can be added without breaking programs.
 | `Refused(String)` | `Refused` | The request hook ([`ClientBuilder::request_hook`](request-hook.md)) refused the request, with this reason, or gave back one that changes what the program wrote. Nothing was sent. |
 | `Integrity(String)` | `Integrity` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is another, or it is not sealed data. From 1.1.0 on. |
 | `Envelope(String)` | `Configuration` | An envelope cannot do what was asked: a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. From 1.1.0 on. |
-| `Key(String)` | `Configuration` | The key read to [sign tokens](jwt.md) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](platform-keys.md), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](byok.md) does not import. `nothing_was_sent()` says whether the KMS was asked. From 1.3.0 on. |
+| `Key(String)` | `Configuration` | The key read to [sign tokens](jwt.md) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](platform-keys.md), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](byok.md) does not import. `nothing_was_sent()` is false of it, whether the KMS was asked or not (from 1.6.0 on). From 1.3.0 on. |
 | `Byok { step, hint, error }` | That of `error` | Wrapping a key [for a cloud](byok.md) stopped at one of its requests. `step` says which, and what is left in the KMS, if anything; `error` is what failed, and `cause()` gives it. From 1.3.0 on. |
 | `Transfer(String)` | `Configuration` | [Moving the objects of a server to another](transfer.md) cannot begin: the name of the source, the journal or the wrapping key cannot be used, or the target makes no objects. From 1.3.0 on. |
 | `LaterRequest(error)` | That of `error` | A request that was refused before it was sent, of a call that had sent others: `retire`, `rewrap`, `transfer`, and those of [crypto-agility](agility.md) on keys and certificates. `error` is what an only request would give, and `cause()` gives it. From 1.6.0 on. |

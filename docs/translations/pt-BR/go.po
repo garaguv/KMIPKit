@@ -42,8 +42,8 @@ msgid "Pure Go: `CGO_ENABLED=0` does not build it ([cgo, what it costs](1)). A c
 msgstr "Go puro: `CGO_ENABLED=0` não o compila ([cgo, o que custa](1)). Uma biblioteca de criptografia: quem calcula é o servidor, menos os dados que um [envelope](2) sela e as impressões digitais de um [índice cego](3), que são feitos no programa. Um servidor KMIP."
 
 #: docs/go.md
-msgid "Version 1.5.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.5.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "Versão 1.5.1 (`kmipkit.ModuleVersion`; a primeira release estável foi a 1.0.0): a tag `bindings/go/v1.5.1`, que `go get` baixa ([instalar](1)). Cada release é uma tag `bindings/go/vX.Y.Z`, com um [registro de mudanças](2); um programa precisa de uma `kmipkit_c` da ABI para a qual foi compilado ([releases](3)). Testado até agora contra três servidores reais ([o que foi testado](4)). Veja [estabilidade](5)."
+msgid "Version 1.6.0 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.0`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgstr "Versão 1.6.0 (`kmipkit.ModuleVersion`; a primeira release estável foi a 1.0.0): a tag `bindings/go/v1.6.0`, que `go get` baixa ([instalar](1)). Cada release é uma tag `bindings/go/vX.Y.Z`, com um [registro de mudanças](2); um programa precisa de uma `kmipkit_c` da ABI para a qual foi compilado ([releases](3)). Testado até agora contra três servidores reais ([o que foi testado](4)). Veja [estabilidade](5)."
 
 #: docs/go.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Node.js](7)."
@@ -330,8 +330,8 @@ msgid "The package imports nothing outside the standard library: `go.mod` has no
 msgstr "O pacote não importa nada fora da biblioteca padrão: `go.mod` não tem nenhum `require`."
 
 #: docs/go/install.md
-msgid "The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of its repository); the first was `bindings/go/v0.1.0`, the latest is `bindings/go/v1.5.1`. Two things are needed: the Go package, which `go get` fetches, and the native library `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it without making every download of the repository heavy). From 1.1.0 on one command fetches it:"
-msgstr "O módulo é publicado com tags `bindings/go/vX.Y.Z` (a forma que Go exige de um módulo em um subdiretório de seu repositório); a primeira foi `bindings/go/v0.1.0`, a última é `bindings/go/v1.5.1`. São necessárias duas coisas: o pacote de Go, que `go get` baixa, e a biblioteca nativa `kmipkit_c`, que `go get` não baixa (um módulo de Go não pode levá-la sem tornar pesado cada download do repositório). A partir da 1.1.0 um comando a baixa:"
+msgid "The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of its repository); the first was `bindings/go/v0.1.0`, the latest is `bindings/go/v1.6.0`. Two things are needed: the Go package, which `go get` fetches, and the native library `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it without making every download of the repository heavy). From 1.1.0 on one command fetches it:"
+msgstr "O módulo é publicado com tags `bindings/go/vX.Y.Z` (a forma que Go exige de um módulo em um subdiretório de seu repositório); a primeira foi `bindings/go/v0.1.0`, a última é `bindings/go/v1.6.0`. São necessárias duas coisas: o pacote de Go, que `go get` baixa, e a biblioteca nativa `kmipkit_c`, que `go get` não baixa (um módulo de Go não pode levá-la sem tornar pesado cada download do repositório). A partir da 1.1.0 um comando a baixa:"
 
 #: docs/go/install.md
 msgid "On Linux the library uses the system's OpenSSL 3 (`libssl.so.3`), which must be installed; on macOS and Windows it carries its own. To run with a FIPS provider: [FIPS 140](1). `kmipkit.OpenSSLVersion()` returns which OpenSSL the program runs with."
@@ -374,8 +374,8 @@ msgid "It is written with the standard library only, and builds without cgo and 
 msgstr "Está escrito só com a biblioteca padrão, e compila sem cgo e sem a biblioteca C. O que ele faz, à mão, é a próxima seção."
 
 #: docs/go/install.md
-msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.5.1`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.5.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.1-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.5.1 are of ABI 2, the ABI the module 1.5.1 is built for: it does not compile against the headers of a library before 1.5.0, of ABI 1. Take the library 1.5.1. That of 1.5.0 works too, without what 1.5.1 [corrects in it](4). No Rust, cargo or clone is needed:"
-msgstr "Cada release da biblioteca C, `c-vX.Y.Z` (a última é `c-v1.5.1`), tem um pacote compactado por plataforma em sua [release do GitHub](1): `kmipkit_c-1.5.1-<platform>.tar.gz` para `linux-x86_64`, `linux-aarch64`, `macos-arm64` e `macos-x86_64`, e `kmipkit_c-1.5.1-windows-x86_64.zip` ([o que contém](2), [como verificar um download](3)). Os pacotes compactados da 1.5.1 são da ABI 2, a ABI para a qual o módulo 1.5.1 é compilado: ele não compila com os headers de uma biblioteca anterior à 1.5.0, da ABI 1. Tome a biblioteca 1.5.1. A da 1.5.0 também funciona, sem o que a 1.5.1 [corrige nela](4). Não é preciso nem Rust, nem cargo, nem um clone:"
+msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.6.0`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.6.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.6.0-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.6.0 are of ABI 2, the ABI the module 1.6.0 is built for. The module does not compile against the headers of an earlier library, which has not all the functions it calls. No Rust, cargo or clone is needed:"
+msgstr "Cada release da biblioteca C, `c-vX.Y.Z` (a última é `c-v1.6.0`), tem um pacote compactado por plataforma em sua [release do GitHub](1): `kmipkit_c-1.6.0-<platform>.tar.gz` para `linux-x86_64`, `linux-aarch64`, `macos-arm64` e `macos-x86_64`, e `kmipkit_c-1.6.0-windows-x86_64.zip` ([o que contém](2), [como verificar um download](3)). Os pacotes compactados da 1.6.0 são da ABI 2, a ABI para a qual o módulo 1.6.0 é compilado. O módulo não compila com os headers de uma biblioteca anterior, que não tem todas as funções que ele chama. Não é preciso nem Rust, nem cargo, nem um clone:"
 
 #: docs/go/install.md
 msgid "Unpack it anywhere, and point pkg-config at its `lib/pkgconfig`. Its `kmipkit.pc` finds the headers and the library from where it is, but adds no rpath, so the program must also be told where the library is when it runs: with an rpath written into it when it is linked, or, on Linux, with `LD_LIBRARY_PATH` each time it runs. On macOS the library is named `@rpath/libkmipkit_c.2.dylib`, so the rpath is the way. With `<archive>` the directory it was unpacked into:"
@@ -390,8 +390,8 @@ msgid "The Linux archives link the system's OpenSSL 3 (`libssl.so.3`), which mus
 msgstr "Os pacotes compactados de Linux são linkados com o OpenSSL 3 do sistema (`libssl.so.3`), que tem que estar instalado; os de macOS e Windows levam o OpenSSL. O de Windows não tem `kmipkit.pc`: compile com a tag `kmipkit_manual`, como [no Windows](1), com seu `include/` em `CGO_CFLAGS`, seu `bin/kmipkit_c.dll` em `CGO_LDFLAGS` e `bin/` em `PATH` (não experimentado com o pacote compactado; a CI compila a biblioteca no Windows com o cargo). Depois de mudar de onde vem a biblioteca, compile uma vez com `go build -a` ([o cache de compilação](2))."
 
 #: docs/go/install.md
-msgid "For a platform without an archive, a library with other features, or a change not released yet: build it from a clone, at the tag of a release (`c-v1.5.1`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
-msgstr "Para uma plataforma sem um pacote compactado, uma biblioteca com outras features, ou uma mudança que ainda não foi publicada: compile-a a partir de um clone, na tag de uma release (`c-v1.5.1`) ou em `main`. Precisa de Rust 1.94 ou posterior e do OpenSSL 3 com seus headers ([platforms.md](1))."
+msgid "For a platform without an archive, a library with other features, or a change not released yet: build it from a clone, at the tag of a release (`c-v1.6.0`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
+msgstr "Para uma plataforma sem um pacote compactado, uma biblioteca com outras features, ou uma mudança que ainda não foi publicada: compile-a a partir de um clone, na tag de uma release (`c-v1.6.0`) ou em `main`. Precisa de Rust 1.94 ou posterior e do OpenSSL 3 com seus headers ([platforms.md](1))."
 
 #: docs/go/install.md
 msgid "`make install` builds the library for release with cargo and installs the headers, the shared library named for its ABI (`libkmipkit_c.so.2`, and the link `libkmipkit_c.so`; macOS `libkmipkit_c.2.dylib` and `libkmipkit_c.dylib`), `libkmipkit_c.a`, and `lib/pkgconfig/kmipkit.pc` ([the C guide](1) has the details). With the default `PREFIX=/usr/local` (and `sudo`), pkg-config and the system's loader already look there; under another prefix, say where:"
@@ -402,8 +402,8 @@ msgid "The package, with go get"
 msgstr "O pacote, com go get"
 
 #: docs/go/install.md
-msgid "`@v1.5.1` is the tag `bindings/go/v1.5.1`, published with 1.5.1. When it made the tag, the release workflow asked proxy.golang.org for the version, so that the proxy keeps it and pkg.go.dev lists it ([releases](1)). With no version, `go get` takes the newest release. `@main`, or `@<commit>`, takes a commit that is not released, as a pseudo-version (for a commit after the tag, `v1.4.1-0.<date and time>-<commit>`), and needs a native library built from the same commit."
-msgstr "`@v1.5.1` é a tag `bindings/go/v1.5.1`, publicada com a 1.5.1. Quando criou a tag, o workflow de publicação pediu a versão a proxy.golang.org, para que o proxy a mantenha e pkg.go.dev a liste ([releases](1)). Sem uma versão, `go get` toma a release mais nova. `@main`, ou `@<commit>`, toma um commit que não foi publicado, como uma pseudoversão (para um commit posterior à tag, `v1.4.1-0.<date and time>-<commit>`), e precisa de uma biblioteca nativa compilada a partir do mesmo commit."
+msgid "`@v1.6.0` is the tag `bindings/go/v1.6.0`, published with 1.6.0. When it made the tag, the release workflow asked proxy.golang.org for the version, so that the proxy keeps it and pkg.go.dev lists it ([releases](1)). With no version, `go get` takes the newest release. `@main`, or `@<commit>`, takes a commit that is not released, as a pseudo-version (for a commit after the tag, `v1.4.1-0.<date and time>-<commit>`), and needs a native library built from the same commit."
+msgstr "`@v1.6.0` é a tag `bindings/go/v1.6.0`, publicada com a 1.6.0. Quando criou a tag, o workflow de publicação pediu a versão a proxy.golang.org, para que o proxy a mantenha e pkg.go.dev a liste ([releases](1)). Sem uma versão, `go get` toma a release mais nova. `@main`, ou `@<commit>`, toma um commit que não foi publicado, como uma pseudoversão (para um commit posterior à tag, `v1.4.1-0.<date and time>-<commit>`), e precisa de uma biblioteca nativa compilada a partir do mesmo commit."
 
 #: docs/go/install.md
 msgid "`go get` brings only the Go package: until the native library is installed, `go build` stops with `Package kmipkit was not found in the pkg-config search path` ([troubleshooting](1))."
@@ -978,8 +978,8 @@ msgid "The guide is [`docs/go.md`](1); the examples, one program per task, are i
 msgstr "O guia é [`docs/go.md`](1); os exemplos, um programa por tarefa, estão em [`examples`](2); `go doc` tem a referência de cada tipo e função."
 
 #: bindings/go/README.md
-msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.5.1`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
-msgstr "Duas partes: o pacote de Go, que `go get` baixa, e a biblioteca nativa `kmipkit_c`, da ABI 2: o pacote compactado de uma release da biblioteca C (`c-v1.5.1`, para Linux x86-64 e arm64, macOS arm64 e x86-64, e Windows x86-64), ou compilada a partir de um clone do repositório (Rust 1.94 e OpenSSL 3 com seus headers). É encontrada com pkg-config (`kmipkit.pc`), ou com a tag de compilação `kmipkit_manual` e `CGO_CFLAGS`/`CGO_LDFLAGS`. É preciso um compilador de C, como para qualquer pacote de cgo: sem um, Go desativa cgo, e a compilação se interrompe com `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
+msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.6.0`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
+msgstr "Duas partes: o pacote de Go, que `go get` baixa, e a biblioteca nativa `kmipkit_c`, da ABI 2: o pacote compactado de uma release da biblioteca C (`c-v1.6.0`, para Linux x86-64 e arm64, macOS arm64 e x86-64, e Windows x86-64), ou compilada a partir de um clone do repositório (Rust 1.94 e OpenSSL 3 com seus headers). É encontrada com pkg-config (`kmipkit.pc`), ou com a tag de compilação `kmipkit_manual` e `CGO_CFLAGS`/`CGO_LDFLAGS`. É preciso um compilador de C, como para qualquer pacote de cgo: sem um, Go desativa cgo, e a compilação se interrompe com `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
 
 #: bindings/go/README.md
 msgid "From 1.1.0 on the command `kmipkit-library` fetches that archive for your platform, checks it against the release's `SHA256SUMS`, unpacks it in your cache and prints what to set (it needs neither cgo nor the library):"
@@ -990,16 +990,16 @@ msgid "The archive can also be taken by hand ([installing](1))."
 msgstr "O pacote compactado também pode ser baixado à mão ([instalar](1))."
 
 #: bindings/go/README.md
-msgid "`go get` fetches the tag `bindings/go/v1.5.1`, through the default module proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It brings only the Go package: `go build` needs the native library above, found with pkg-config. The library built from source, and a clone with a `replace` for changes not released yet, work as well. All of it, with Windows, the build tags, static linking, cross-compiling and the race detector, is in [installing and building](1)."
-msgstr "`go get` baixa a tag `bindings/go/v1.5.1`, através do proxy de módulos padrão ou do próprio Git (`GOPROXY=direct`), com Go 1.24 e posteriores. Só traz o pacote de Go: `go build` precisa da biblioteca nativa acima, encontrada com pkg-config. Também funcionam a biblioteca compilada a partir do código-fonte, e um clone com um `replace` para mudanças que ainda não foram publicadas. Tudo isso, com o Windows, as tags de compilação, a linkagem estática, a compilação cruzada e o detector de corridas, está em [instalar e compilar](1)."
+msgid "`go get` fetches the tag `bindings/go/v1.6.0`, through the default module proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It brings only the Go package: `go build` needs the native library above, found with pkg-config. The library built from source, and a clone with a `replace` for changes not released yet, work as well. All of it, with Windows, the build tags, static linking, cross-compiling and the race detector, is in [installing and building](1)."
+msgstr "`go get` baixa a tag `bindings/go/v1.6.0`, através do proxy de módulos padrão ou do próprio Git (`GOPROXY=direct`), com Go 1.24 e posteriores. Só traz o pacote de Go: `go build` precisa da biblioteca nativa acima, encontrada com pkg-config. Também funcionam a biblioteca compilada a partir do código-fonte, e um clone com um `replace` para mudanças que ainda não foram publicadas. Tudo isso, com o Windows, as tags de compilação, a linkagem estática, a compilação cruzada e o detector de corridas, está em [instalar e compilar](1)."
 
 #: bindings/go/README.md
 msgid "`operations_gen.go`, `constants_gen.go` and `hints_gen.go` are generated by `cargo xtask go`, from the same source as the C header and from the headers: never edit them. The tests start the fake servers with the workspace's `crates/kmipkit-test-server`, which they build with cargo."
 msgstr "`operations_gen.go`, `constants_gen.go` e `hints_gen.go` são gerados por `cargo xtask go`, a partir da mesma origem que o header de C e a partir dos headers: nunca os edite. Os testes iniciam os servidores simulados com o `crates/kmipkit-test-server` do workspace, que eles compilam com o cargo."
 
 #: bindings/go/README.md
-msgid "The module has its own version, `ModuleVersion` in [`version.go`](1) (1.5.1), released as a tag `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of the repository) by CI ([releases](2)); what changes is in the [changelog](3). The first release was 0.1.0, the latest is 1.5.1. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program run with a library of another ABI stops when it starts ([stability](4)). Apache-2.0, by the KMIPKit contributors ([`LICENSE`](5))."
-msgstr "O módulo tem sua própria versão, `ModuleVersion` em [`version.go`](1) (1.5.1), que a CI publica como uma tag `bindings/go/vX.Y.Z` (a forma que Go exige de um módulo em um subdiretório do repositório) ([releases](2)); o que muda está no [registro de mudanças](3). A primeira release foi a 0.1.0, a última é a 1.5.1. A biblioteca C tem sua própria versão; o que tem que coincidir é sua ABI (`kmipkit.ABI`, 2): um programa executado com uma biblioteca de outra ABI se interrompe quando inicia ([estabilidade](4)). Apache-2.0, dos colaboradores do KMIPKit ([`LICENSE`](5))."
+msgid "The module has its own version, `ModuleVersion` in [`version.go`](1) (1.6.0), released as a tag `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of the repository) by CI ([releases](2)); what changes is in the [changelog](3). The first release was 0.1.0, the latest is 1.6.0. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program run with a library of another ABI stops when it starts ([stability](4)). Apache-2.0, by the KMIPKit contributors ([`LICENSE`](5))."
+msgstr "O módulo tem sua própria versão, `ModuleVersion` em [`version.go`](1) (1.6.0), que a CI publica como uma tag `bindings/go/vX.Y.Z` (a forma que Go exige de um módulo em um subdiretório do repositório) ([releases](2)); o que muda está no [registro de mudanças](3). A primeira release foi a 0.1.0, a última é a 1.6.0. A biblioteca C tem sua própria versão; o que tem que coincidir é sua ABI (`kmipkit.ABI`, 2): um programa executado com uma biblioteca de outra ABI se interrompe quando inicia ([estabilidade](4)). Apache-2.0, dos colaboradores do KMIPKit ([`LICENSE`](5))."
 
 #: docs/go/connecting.md
 msgid "Part of the [Go guide](1). The program to start from is [`examples/connect`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
@@ -1278,6 +1278,10 @@ msgid "A transport that finds, before it writes anything, that it cannot send (a
 msgstr "Um transporte que descobre, antes de escrever qualquer coisa, que não pode enviar (uma mensagem grande demais para o túnel, um túnel que ainda não está levantado) o diz com `&kmipkit.Error{Kind: kmipkit.StatusConfiguration, Message: why}`, sozinho ou envolvido em outro erro. A chamada falha com esse tipo e seu `NothingWasSent` é verdadeiro. O transporte não é fechado: a próxima chamada o usa. A partir da 1.5.0."
 
 #: docs/go/connecting.md
+msgid "Whatever else `exchange` returns as its error is the kind `StatusConnection` in the call, and the transport is closed. A `*kmipkit.Error` of another kind that a connection fails with is that of the call too, from 1.6.0 on: `StatusTimeout`, `StatusTLS` (the handshake failed, so that nothing was sent), `StatusHTTP` and `StatusInvalidResponse`. A time-out of Go (a `net.Error` whose `Timeout` is true, as `context.DeadlineExceeded`), alone or wrapped, is `StatusTimeout`."
+msgstr "Qualquer outra coisa que `exchange` retorne como seu erro é o tipo `StatusConnection` na chamada, e o transporte é fechado. Um `*kmipkit.Error` de outro dos tipos com que uma conexão falha é também o erro da chamada, a partir da 1.6.0: `StatusTimeout`, `StatusTLS` (o handshake falhou, de modo que nada foi enviado), `StatusHTTP` e `StatusInvalidResponse`. Um timeout de Go (um `net.Error` cujo `Timeout` é verdadeiro, como `context.DeadlineExceeded`), sozinho ou envolvido em outro erro, é `StatusTimeout`."
+
+#: docs/go/connecting.md
 msgid "`Exchange` runs on the goroutine that called the client, inside the call: [what such a function may do](1)."
 msgstr "`Exchange` é executado na goroutine que chamou o cliente, dentro da chamada: [o que uma função assim pode fazer](1)."
 
@@ -1400,10 +1404,6 @@ msgstr "Os atalhos são as 24 requisições que os programas mais escrevem, com 
 #: docs/go/requests.md
 msgid "**A field no shortcut covers**: `ProtectionStorageMasks` of *Create*, `StorageStatusMask` and `ObjectGroupMember` of *Locate*, `Offset` of *Re-key*, a *Certificate Request* for *Certify*, data an earlier item of a batch produced. Either set it on the request a shortcut returned, or write the request whole."
 msgstr "**Um campo que nenhum atalho cobre**: `ProtectionStorageMasks` de *Create*, `StorageStatusMask` e `ObjectGroupMember` de *Locate*, `Offset` de *Re-key*, um *Certificate Request* para *Certify*, uns dados que um item anterior de um lote produziu. Ou se define na requisição que um atalho retornou, ou se escreve a requisição inteira."
-
-#: docs/go/requests.md
-msgid "**An operation without a shortcut**: *Export*, *Check*, *Derive Key*, *Query*, *Hash*, *RNG Retrieve* and every other operation that is not among the 24 ([which have one](1))."
-msgstr "**Uma operação sem um atalho**: *Export*, *Check*, *Derive Key*, *Query*, *Hash*, *RNG Retrieve* e todas as outras operações que não estão entre as 24 ([quais têm um](1))."
 
 #: docs/go/requests.md
 msgid "**A request built from data**, or by code that handles requests of any operation ([Send](1))."
@@ -1734,6 +1734,14 @@ msgid "A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Ty
 msgstr "Um link para outro objeto é um *Link* no KMIP 2.0 e 2.1, com um *Link Type*, e no 3.0 um atributo para cada tipo de link (*Replacement Object Link*...). `kmipkit.LinkTag(linkType, version)` é a tag do link em uma versão, `kmipkit.LinkAttribute(linkType, id, version)` cria o atributo, e `item.Link()` lê um em qualquer das duas formas:"
 
 #: docs/go/requests.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `LinkAttributeTo` takes an `ID` (`kmipkit.NameID(\"new-key\")`), and `item.LinkedID()` gives the `ID`, with its kind. From 1.6.0 on."
+msgstr "No KMIP 3.0 um link pode dizer o *Name* do objeto em vez de seu identificador: `LinkAttributeTo` recebe um `ID` (`kmipkit.NameID(\"new-key\")`), e `item.LinkedID()` dá o `ID`, com seu tipo. A partir da 1.6.0."
+
+#: docs/go/requests.md
+msgid "`item.ObjectType()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
+msgstr "`item.ObjectType()` diz o *Object Type* de um objeto gerenciado montado como um item (uma *Symmetric Key*, um *Certificate*...), a partir de sua tag. A partir da 1.6.0."
+
+#: docs/go/requests.md
 msgid "Reading one: `Child(tag)` is the first item with the tag directly inside, `Children(tag)` all of them, `Find(tag)` searches the whole tree; each is `nil` (or empty) when there is none, and a method of a `nil` item returns nothing. `Equal(other)` is whether two items are the same, with all that is inside; a *Big Integer* is its bytes, so `01` is not `00 01` (from 1.6.0 on). A path reads in one line:"
 msgstr "Ler um: `Child(tag)` é o primeiro item com a tag diretamente dentro, `Children(tag)` todos eles, `Find(tag)` procura na árvore inteira; cada um é `nil` (ou vazio) quando não há nenhum, e um método de um item `nil` não retorna nada. `Equal(other)` diz se dois itens são iguais, com tudo o que está dentro; um *Big Integer* é seus bytes, portanto `01` não é `00 01` (a partir da 1.6.0). Um caminho se lê em uma linha:"
 
@@ -1862,6 +1870,10 @@ msgid "**The credentials of the client are not added**: the message has to have 
 msgstr "**As credenciais do cliente não são acrescentadas**: a mensagem tem que ter as suas, ou o servidor tem que conhecer o cliente por seu certificado. A mensagem é enviada como está, e a resposta não é julgada: uma recusa do servidor é uma resposta como qualquer outra, não um erro. O que é da conexão vale: seus limites de tamanho, seus limites de tempo (`CallOptions.ExchangeTimeout` para esta mensagem), sua codificação (uma conexão em JSON ou XML traduz as duas), abri-la de novo quando se perdeu, e o trace. Uma mensagem que pode ter chegado ao servidor nunca é enviada de novo. Ela é mostrada ao [hook de requisições](1), que a deixa passar ou a recusa. `AsyncPool.GoExchange` o faz sem esperar."
 
 #: docs/go/requests.md
+msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `Extensions` of a response go with it, and nothing else of its `ResponseInfo`. A request that the version cannot say is a `StatusInvalidRequest`, and an item that is not the payload of that operation a `StatusInvalidArgument`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
+msgstr "Funciona para todas as operações, nos dois sentidos: também uma requisição a partir de seu item, como a recebe um transporte do programa ou a vê um [hook de requisições](1), e o item de uma resposta, para um transporte que responde por conta própria. As `Extensions` de uma resposta vão com ele, e nada mais de seu `ResponseInfo`. Uma requisição que a versão não consegue expressar é um `StatusInvalidRequest`, e um item que não é o conteúdo dessa operação, um `StatusInvalidArgument`. Ao resto da mensagem, seu cabeçalho e seus itens do lote, chega-se [por suas tags](2)."
+
+#: docs/go/requests.md
 msgid "A server that does not follow KMIP may answer something the response struct cannot hold, and the call fails with `StatusInvalidResponse`. `SendRaw` sends the request as always and returns the *Response Payload* as an item, unread. Nothing is set apart or rewritten: with `UnreadableAttributesKeep` in the call or the connection, the attributes a typed response would put in `UnreadAttributes` are still where the server put them ([profiles](1)):"
 msgstr "Um servidor que não segue o KMIP pode responder algo que a struct de resposta não pode conter, e a chamada falha com `StatusInvalidResponse`. `SendRaw` envia a requisição como sempre e retorna o *Response Payload* como um item, sem interpretar. Nada é posto à parte nem reescrito: com `UnreadableAttributesKeep` na chamada ou na conexão, os atributos que uma resposta com tipo poria em `UnreadAttributes` continuam onde o servidor os pôs ([perfis](1)):"
 
@@ -1890,8 +1902,12 @@ msgid "Every mask is a type whose bits combine with `|`: `CryptographicUsageMask
 msgstr "Cada máscara é um tipo cujos bits se combinam com `|`: `CryptographicUsageMaskEncrypt | CryptographicUsageMaskDecrypt`, que é impressa como `Encrypt | Decrypt`."
 
 #: docs/go/requests.md
-msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. `LibraryVersion()` is the version of the native library (`1.5.1`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
-msgstr "Em tempo de execução, `ValueName(tag, value)` nomeia um valor da enumeração (ou um bit da máscara) que uma tag contém, e `DescribeMask(tag, bits)` nomeia cada bit, os dois a partir de um número. `LibraryVersion()` é a versão da biblioteca nativa (`1.5.1`), `LibraryPath()` (a partir da 1.3.0) seu arquivo, `ABIVersion()` sua interface binária (`2`, que tem que ser `ABI`), e `ModuleVersion` a versão deste módulo."
+msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. The other way round, for a name that a program reads from its configuration, `ValueFromName(TagHashingAlgorithm, \"SHA-256\")` and `TagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `ValueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `tag.InVersion(version)` does of a tag. `tag.WireName()` and `ValueWireName(tag, value)` give the name of JSON and XML; `AllTags()` is every tag, and `ValuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. `ValueName`, `DescribeMask` and `tag.InVersion` were there before; the rest is from 1.6.0 on."
+msgstr "Em tempo de execução, `ValueName(tag, value)` nomeia um valor da enumeração (ou um bit da máscara) que uma tag contém, e `DescribeMask(tag, bits)` nomeia cada bit, os dois a partir de um número. No sentido contrário, para um nome que um programa lê de sua configuração, `ValueFromName(TagHashingAlgorithm, \"SHA-256\")` e `TagFromName(\"Unique Identifier\")` recebem o nome da especificação ou o de JSON e XML (`SHA_256`, `UniqueIdentifier`), tal como se escreve ali; `ValueInVersion(tag, value, version)` diz se uma versão do KMIP tem um valor, como `tag.InVersion(version)` o diz de uma tag. `tag.WireName()` e `ValueWireName(tag, value)` dão o nome de JSON e XML; `AllTags()` são todas as tags, e `ValuesOf(tag)` todos os valores da enumeração que uma tag contém, ou todos os bits de sua máscara. Uma *PKCS#11 Function* e um *PKCS#11 Return Code* têm os nomes de PKCS#11 (`C_Initialize`, `OK`), que uma mensagem tem como seu número. `ValueName`, `DescribeMask` e `tag.InVersion` já existiam antes; o resto é a partir da 1.6.0."
+
+#: docs/go/requests.md
+msgid "`LibraryVersion()` is the version of the native library (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
+msgstr "`LibraryVersion()` é a versão da biblioteca nativa (`1.6.0`), `LibraryPath()` (a partir da 1.3.0) seu arquivo, `ABIVersion()` sua interface binária (`2`, que tem que ser `ABI`), e `ModuleVersion` a versão deste módulo."
 
 #: docs/go/shortcuts.md
 msgid "Shortcuts: the Rust calls in Go"
@@ -1942,8 +1958,8 @@ msgid "Every starting call"
 msgstr "Todas as chamadas de início"
 
 #: docs/go/shortcuts.md
-msgid "The 24 calls every binding has ([the list](1)). The other operations have no shortcut in Go: their request is written with its fields ([every operation](2))."
-msgstr "As 24 chamadas que todo binding tem ([a lista](1)). As outras operações não têm atalho em Go: sua requisição é escrita com seus campos ([todas as operações](2))."
+msgid "The 24 calls every binding has ([the list](1)). Those of the other operations have no options ([below](2))."
+msgstr "As 24 chamadas que todos os bindings têm ([a lista](1)). As das outras operações não têm opções ([abaixo](2))."
 
 #: docs/go/shortcuts.md
 msgid "`kmipkit.NewSymmetricKeyRequest(algorithm, length, ...)`; sent at once: `client.CreateSymmetricKey(ctx, algorithm, length, ...)`"
@@ -1960,6 +1976,14 @@ msgstr "`kmipkit.NewDeleteAttributeRequest(id, attribute)`: uma `Tag` ou um item
 #: docs/go/shortcuts.md
 msgid "The arguments have the types of the fields they fill: an `ID`, data and signatures as `[]byte`, an attribute, a reason, an object or a wrapping specification as an `*Item` (built with the typed structures: `RevocationReason{...}.Item()`, `SymmetricKey{...}.Item()`, `CryptographicParameters{...}.Item()`; [items](1)), an algorithm as a `CryptographicAlgorithm`, a tag as a `Tag`."
 msgstr "Os argumentos têm os tipos dos campos que preenchem: um `ID`, os dados e as assinaturas como `[]byte`, um atributo, um motivo, um objeto ou uma especificação de empacotamento como um `*Item` (montado com as estruturas com tipo: `RevocationReason{...}.Item()`, `SymmetricKey{...}.Item()`, `CryptographicParameters{...}.Item()`; [itens](1)), um algoritmo como um `CryptographicAlgorithm`, uma tag como uma `Tag`."
+
+#: docs/go/shortcuts.md
+msgid "From 1.6.0 on there is one for each other operation too, which takes what Rust's takes. It has no options: the other fields are set in the request it returns."
+msgstr "A partir da 1.6.0 há um também para cada uma das outras operações, que recebe o que recebe o de Rust. Não tem opções: os outros campos se definem na requisição que ele retorna."
+
+#: docs/go/shortcuts.md
+msgid "The *Object Type* of `NewImportRequest` is read from the object, that of `NewCreateSplitKeyRequest` is *Split Key*, and the *Put Function* of `NewPutRequest` is *New*."
+msgstr "O *Object Type* de `NewImportRequest` é lido do objeto, o de `NewCreateSplitKeyRequest` é *Split Key*, e a *Put Function* de `NewPutRequest` é *New*."
 
 #: docs/go/shortcuts.md
 msgid "Every refinement"
@@ -2146,8 +2170,8 @@ msgid "`client.Retire` is a convenience of this library over standard operations
 msgstr "`client.Retire` é uma conveniência desta biblioteca sobre operações do padrão KMIP, não uma operação do KMIP: *Get Attributes* do *State* do objeto (só se lê o estado: um atributo da resposta que a biblioteca não consegue ler é posto à parte, digam as opções o que disserem), *Revoke* só se o estado é *Active* (no KMIP 3.0, *Deactivate* a menos que o motivo seja um comprometimento), e *Destroy*, cada uma em uma mensagem própria. `kmipkit.WithState(kmipkit.StateDeactivated)` dá o estado que o programa conhece e poupa o *Get Attributes*. A primeira requisição que falha é o erro, e o que foi feito fica feito ([aposentar um objeto](1))."
 
 #: docs/go/keys.md
-msgid "The other operations of an object's life: *Archive* and *Recover* move it to and from storage the server keeps apart, *Obliterate* (KMIP 3.0) removes even its record, *Check* asks whether it may be used for something, and *Obtain Lease* asks for a lease to use it. All are methods with the same shape, written with the request form as they have no shortcut ([every operation](1)). A key that was compromised is revoked with `kmipkit.RevocationReasonCodeKeyCompromise` and the date it happened, `kmipkit.WithCompromisedAt(seconds)`."
-msgstr "As outras operações da vida de um objeto: *Archive* e *Recover* o levam para um armazenamento que o servidor mantém à parte e o trazem dele, *Obliterate* (KMIP 3.0) remove até seu registro, *Check* pergunta se ele pode ser usado para algo, e *Obtain Lease* pede uma concessão para usá-lo. Todas são métodos com a mesma forma, escritas com a forma com requisição, já que não têm atalho ([todas as operações](1)). Uma chave que foi comprometida é revogada com `kmipkit.RevocationReasonCodeKeyCompromise` e a data em que isso aconteceu, `kmipkit.WithCompromisedAt(seconds)`."
+msgid "The other operations of an object's life: *Archive* and *Recover* move it to and from storage the server keeps apart, *Obliterate* (KMIP 3.0) removes even its record, *Check* asks whether it may be used for something, and *Obtain Lease* asks for a lease to use it. All are methods with the same shape ([every operation](1)). A key that was compromised is revoked with `kmipkit.RevocationReasonCodeKeyCompromise` and the date it happened, `kmipkit.WithCompromisedAt(seconds)`."
+msgstr "As outras operações da vida de um objeto: *Archive* e *Recover* o levam para um armazenamento que o servidor mantém à parte e o trazem dele, *Obliterate* (KMIP 3.0) remove até seu registro, *Check* pergunta se ele pode ser usado para algo, e *Obtain Lease* pede uma concessão para usá-lo. Todas são métodos com a mesma forma ([todas as operações](1)). Uma chave que foi comprometida é revogada com `kmipkit.RevocationReasonCodeKeyCompromise` e a data em que isso aconteceu, `kmipkit.WithCompromisedAt(seconds)`."
 
 #: docs/go/keys.md
 msgid "A key pair is created in one request, with attributes for both halves and for each: the algorithm and the length, and `WithAttribute`, go in the common attributes; `WithKeyPairName(private, public)`, `WithKeyPairUsage(private, public)`, `WithPrivateKeyAttribute` and `WithPublicKeyAttribute` in those of one key. In KMIP a name is of one object only, so each key has its own:"
@@ -2336,6 +2360,14 @@ msgstr "Se é certo que o servidor não recebeu nada. False depois que uma chama
 #: docs/go/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `\"1.4\"`), `Waited` (for a pool whose connections were all in use; in whole milliseconds: 0 if it was less than one, and negative for any other failure), `ItemName` with `KMIPVersion`, or with `Product` and `ProductVersion` (what that version of KMIP or of a vendor's product lacks), `ProductVersions` (those a profile knows, when it is asked for another), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `Missing` and `Unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `TTLVProblem` (a `TTLVProblem`), `TTLVOffset` and `TTLVValue` (what is wrong with the TTLV, at which byte, and the number it is about), `ItemPath` (where a JSON or XML document is wrong), `Problem` (what is wrong with a value, a document or a profile, without where), `Step` (what the wrapping of a key for a cloud was doing), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). `Setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is empty or 0 (`TTLVOffset` is then -1). Nil if the failure has none of them."
 msgstr "O que o erro sabe como valores, uns `ErrorValues`, para que um programa não o procure no texto: `RequestedIdentifier` e `AnsweredIdentifier` (uma resposta sobre outro objeto; estão inteiros, e a mensagem tem os primeiros 128 caracteres de cada um), `UnreadableAttributes` (as tags dos atributos não lidos), `ServerVersions` (as que o servidor ofereceu quando não há nenhuma em comum, como `\"1.4\"`), `Waited` (para um pool cujas conexões estavam todas em uso; em milissegundos inteiros: 0 se foi menos de um, e negativo para qualquer outra falha), `ItemName` com `KMIPVersion`, ou com `Product` e `ProductVersion` (o que falta a essa versão do KMIP ou do produto de um fabricante), `ProductVersions` (as que um perfil conhece, quando se lhe pede outra), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` e `FoundType` (o item de uma mensagem que não é como o KMIP o define, a estrutura em que está, e o que se esperava), `Missing` e `Unexpected` (se a essa estrutura falta o item, ou se ela o tem e não deveria, ou mais vezes do que o KMIP permite), `TTLVProblem` (um `TTLVProblem`), `TTLVOffset` e `TTLVValue` (o que está errado no TTLV, em qual byte, e o número de que se trata), `ItemPath` (onde um documento JSON ou XML está errado), `Problem` (o que está errado em um valor, um documento ou um perfil, sem onde), `Step` (o que estava fazendo o empacotamento de uma chave para uma nuvem), e `ProfileFile`, `ProfileLine`, `ProfileColumn` e `ProfileKey` (onde um perfil está errado). `Setting` é a configuração de TLS que não pode ser usada, por [uma palavra que é a mesma em todas as linguagens](1) (a partir da 1.5.0). O que não é da falha está vazio ou é 0 (`TTLVOffset` é então -1). Nil se a falha não tem nenhum deles."
+
+#: docs/go/errors.md
+msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A slice of `LoadProblem`."
+msgstr "Tudo o que está errado no arquivo de um fabricante que foi recusado ([seu próprio fabricante](1)), uma coisa por vez: sua linha, sua coluna, sua chave e o que é; de um perfil, só a primeira coisa. A partir da 1.6.0. Um slice de `LoadProblem`."
+
+#: docs/go/errors.md
+msgid "A `*Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `nil` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr "Um `*Sent`: como foi escrita a requisição que o servidor recusou: sua operação, a codificação, as configurações em uso (as da chamada, depois as da conexão, depois as de seu perfil) e o perfil. Permite saber se a causa pode ser uma configuração. `nil` se o servidor não a recusou, ou se não foi a biblioteca que a escreveu. A partir da 1.6.0."
 
 #: docs/go/errors.md
 msgid "The message is larger than MaxMessageSize, or an item to send than 4 GiB."
@@ -3014,8 +3046,8 @@ msgid "A panic of the Rust library is not a crash: it becomes an error of the ki
 msgstr "Um panic da biblioteca Rust não é uma quebra do programa: torna-se um erro do tipo `INTERNAL`."
 
 #: docs/go/troubleshooting.md
-msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.5.1`, or a pseudo-version for a commit not released)."
-msgstr "A versão e a ABI da biblioteca nativa, `kmipkit.LibraryVersion()` e `kmipkit.ABIVersion()`; de onde veio a biblioteca (o pacote compactado de uma release de C, com sua plataforma, ou o commit a partir do qual foi compilada: `git rev-parse HEAD` no clone); e a versão do módulo como a tem `go.mod` (`v1.5.1`, ou uma pseudoversão para um commit que não foi publicado)."
+msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.6.0`, or a pseudo-version for a commit not released)."
+msgstr "A versão e a ABI da biblioteca nativa, `kmipkit.LibraryVersion()` e `kmipkit.ABIVersion()`; de onde veio a biblioteca (o pacote compactado de uma release de C, com sua plataforma, ou o commit a partir do qual foi compilada: `git rev-parse HEAD` no clone); e a versão do módulo como a tem `go.mod` (`v1.6.0`, ou uma pseudoversão para um commit que não foi publicado)."
 
 #: docs/go/troubleshooting.md
 msgid "`go version`, `go env CGO_ENABLED CC`, the system and processor, the OpenSSL the library runs with (`kmipkit.OpenSSLVersion()`), and from 1.3.0 on the file that was loaded (`kmipkit.LibraryPath()`)."
@@ -3826,6 +3858,10 @@ msgid "Reads only the forms the KMIP Profiles define (`TextReadingStrict`)."
 msgstr "Só lê as formas que os KMIP Profiles definem (`TextReadingStrict`)."
 
 #: docs/go/settings.md
+msgid "`settings.Naming(\"Cosmian KMS\")`, of the `Settings` that `client.Settings()` gives, gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr "`settings.Naming(\"Cosmian KMS\")`, das `Settings` que `client.Settings()` dá, dá as convenções de nomes com que um cliente escreve e lê, segundo suas configurações, com os produtos cujos nomes são entendidos. A partir da 1.6.0."
+
+#: docs/go/settings.md
 msgid "What printing shows"
 msgstr "O que se mostra ao imprimir"
 
@@ -4234,8 +4270,8 @@ msgid "**`Close` of a lent client gives its connection back.** A client that is 
 msgstr "**O `Close` de um cliente emprestado devolve sua conexão.** Um cliente que nunca é fechado é devolvido quando o coletor de lixo o encontra, o que pode ser muito depois: até então o pool tem uma conexão a menos."
 
 #: docs/go/concurrency.md
-msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many are open and free, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
-msgstr "**`Size`** é o máximo de conexões que o pool pode ter, **`Idle`** quantas estão abertas e livres, e **`InUse`** (a partir da 1.2.0) quantas estão emprestadas. Os três são 0 uma vez fechado o pool. **`Closed`** (a partir da 1.3.0) é se ele está."
+msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many nobody is using, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
+msgstr "**`Size`** é o máximo de conexões que o pool pode ter, **`Idle`** quantas ninguém está usando, e **`InUse`** (a partir da 1.2.0) quantas estão emprestadas. Os três são 0 uma vez fechado o pool. **`Closed`** (a partir da 1.3.0) é se ele está."
 
 #: docs/go/concurrency.md
 msgid "**`ValidateRequest` and `PreviewRequest`** are those of a client ([diagnostics](1)) for a request that would go through the pool. They take no connection, send nothing and do not wait: the request is checked for the version the pool's first connection agreed on."
@@ -4244,6 +4280,10 @@ msgstr "**`ValidateRequest` e `PreviewRequest`** são os de um cliente ([diagnó
 #: docs/go/concurrency.md
 msgid "**`Pool.Close`** closes the pool and the clients it lent, each after the call it is in, which it waits for. Every later call of theirs fails with `kmipkit.ErrClosed`, as an `Acquire` that was waiting does, and nothing is sent."
 msgstr "**`Pool.Close`** fecha o pool e os clientes que ele emprestou, cada um depois da chamada em que está, pela qual espera. Toda chamada posterior deles falha com `kmipkit.ErrClosed`, como também um `Acquire` que esperava, e nada é enviado."
+
+#: docs/go/concurrency.md
+msgid "**`Pool.CloseNow`**, from 1.6.0 on, does not wait: the calls under way end as they would, and what the pool has is freed then, in another goroutine. Every other call fails with `kmipkit.ErrClosed`. A `Close` after it waits."
+msgstr "**`Pool.CloseNow`**, a partir da 1.6.0, não espera: as chamadas em andamento terminam normalmente, e o que o pool tem é liberado então, em outra goroutine. Qualquer outra chamada falha com `kmipkit.ErrClosed`. Um `Close` depois dele espera."
 
 #: docs/go/concurrency.md
 msgid "**What is changed on a lent client** (`SetSettings`, `SetTrace`, `SetRequestHook`, `AddCredential`...) is that borrower's until `Close`: the next one gets the connection as the pool's `Options` say. The pool itself, which all its goroutines share, has no settings to change once made; a request that needs others says so in its `CallOptions` ([settings](1))."
@@ -4302,6 +4342,14 @@ msgid "**`Close`** closes the clients taken with `Acquire`, and waits for the re
 msgstr "**`Close`** fecha os clientes tomados com `Acquire`, e espera que se responda às requisições em andamento ou que elas falhem: mais que `Options.Timeout`, que limita cada leitura e escrita, já que uma requisição pode esperar por uma conexão, demorar até seu `ExchangeTimeout`, e ser [enviada de novo](1). Depois fecha as conexões e interrompe a thread. Uma requisição dada depois de `Close` falha com `the asynchronous pool is closed`."
 
 #: docs/go/concurrency.md
+msgid "**`CloseNow`**, from 1.6.0 on, does not wait, and may be called from anywhere. The requests under way end as they would; those that wait for a connection fail with the kind `StatusConfiguration` and are not sent; those given later, with `kmipkit.ErrClosed`."
+msgstr "**`CloseNow`**, a partir da 1.6.0, não espera, e pode ser chamado de qualquer lugar. As requisições em andamento terminam normalmente; as que esperam por uma conexão falham com o tipo `StatusConfiguration` e não são enviadas; as que se dão depois, com `kmipkit.ErrClosed`."
+
+#: docs/go/concurrency.md
+msgid "**`kmipkit.NewAsyncPoolContext(ctx, options, size)`**, from 1.6.0 on, is `NewAsyncPool` until `ctx` ends: then the opening ends too, with an error of kind `StatusCancelled` in which `errors.Is` finds that of `ctx`."
+msgstr "**`kmipkit.NewAsyncPoolContext(ctx, options, size)`**, a partir da 1.6.0, é `NewAsyncPool` até que `ctx` termine: então a abertura também é encerrada, com um erro do tipo `StatusCancelled` em que `errors.Is` encontra o de `ctx`."
+
+#: docs/go/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.Acquire(ctx)` gives an `AsyncClient`. `Close` it to give the connection back. From 1.5.0 on."
 msgstr "Cada requisição toma a conexão que esteja livre. Para várias que têm que ir pela mesma, como uma sessão que o servidor vincula a sua conexão, `pool.Acquire(ctx)` dá um `AsyncClient`. Faça `Close` dele para devolver a conexão. A partir da 1.5.0."
 
@@ -4334,8 +4382,8 @@ msgid "The pool has one connection. `Exchange` is called for one request at a ti
 msgstr "O pool tem uma conexão. `Exchange` é chamado para uma requisição por vez, em uma goroutine própria, portanto pode bloquear: as outras goroutines continuam. Não pode fechar o pool, que espera por ele: `Close` é ali um erro. A slice que recebe é apagada quando ele retorna."
 
 #: docs/go/concurrency.md
-msgid "An exchange that is not answered in 120 seconds, or in the `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`. `Exchange` is not interrupted: the transport's `Close` should make it return. What it returns then is dropped. `LimitNextExchange`, if the transport has it, is told that limit before `Exchange`, on the pool's thread."
-msgstr "Uma troca a que não se responde em 120 segundos, ou no `ExchangeTimeout` de suas `CallOptions`, falha com `StatusTimeout`. `Exchange` não é interrompido: o `Close` do transporte deveria fazê-lo retornar. O que ele retorna então é descartado. A `LimitNextExchange`, se o transporte o tem, se diz esse limite antes de `Exchange`, na thread do pool."
+msgid "An exchange that is not answered in the time that `ExchangeTimeout() time.Duration` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit) says, or in the `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`. `Exchange` is not interrupted: the transport's `Close` should make it return. What it returns then is dropped. `LimitNextExchange`, if the transport has it, is told that limit before `Exchange`, on the pool's thread."
+msgstr "Uma troca a que não se responde no tempo que diz o `ExchangeTimeout() time.Duration` do transporte (a partir da 1.6.0; sem ele, ou 0, 120 segundos; negativo, sem limite), ou no `ExchangeTimeout` de suas `CallOptions`, falha com `StatusTimeout`. `Exchange` não é interrompido: o `Close` do transporte deveria fazê-lo retornar. O que ele retorna então é descartado. A `LimitNextExchange`, se o transporte o tem, se diz esse limite antes de `Exchange`, na thread do pool."
 
 #: docs/go/concurrency.md
 msgid "An `*Error` of kind `StatusConfiguration` that `Exchange` returns says that nothing was sent: the request fails with that kind, its `NothingWasSent` is true, and the transport stays for the next one. From 1.5.0 on."
@@ -4550,6 +4598,10 @@ msgid "`Incoming` fails as `Accept` does, but for the handshake. `Close` of an `
 msgstr "`Incoming` falha como `Accept`, menos pelo handshake. O `Close` de um `*Incoming` cujo handshake não foi feito fecha sua conexão, e `Closed()` diz se o handshake já não pode ser feito."
 
 #: docs/go/server-requests.md
+msgid "`incoming.Fd()`, from 1.6.0 on, is the number of its socket, for `syscall.SetsockoptInt` of what the listener has no setting for. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
+msgstr "`incoming.Fd()`, a partir da 1.6.0, é o número de seu socket, para o `syscall.SetsockoptInt` daquilo para que o listener não tem uma configuração. O socket continua sendo da biblioteca: não o feche, não leia dele nem escreva nele, nem o use depois do handshake."
+
+#: docs/go/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.ReadExactly(n)` gives the program the next bytes of the connection, as many as it asks for and none beyond."
 msgstr "Um balanceador que repassa o TLS pode dizer quem se conectou, em um cabeçalho que ele envia antes do handshake TLS (o protocolo PROXY). A biblioteca não lê esse cabeçalho. A partir da 1.5.0, `incoming.ReadExactly(n)` entrega ao programa os próximos bytes da conexão, tantos quantos ele pedir e nenhum além."
 
@@ -4582,8 +4634,8 @@ msgid "For a program that carries the messages itself, `kmipkit.Respond(handler,
 msgstr "Para um programa que transporta ele mesmo as mensagens, `kmipkit.Respond(handler, request)` transforma uma mensagem de requisição, em TTLV, em sua mensagem de resposta, sem tocar em uma conexão:"
 
 #: docs/go/server-requests.md
-msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `MaxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `MaxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`kmipkit.RespondWith` também recebe umas `*kmipkit.RespondOptions`: `TimeStamp`, o *Time Stamp* da resposta (zero: agora), e `MaxMessageSize` e `MaxDepth`, os limites com que se lê a requisição (0: 16 MiB e 64 níveis). A uma requisição que passa deles se responde com *Invalid Message*. A requisição pode ter 262,144 itens, ou um para cada 64 bytes de `MaxMessageSize` se isso for mais, o que esta chamada não muda. A partir da 1.6.0 a resposta tem no máximo os bytes que diz o *Maximum Response Size* da requisição, e no máximo `MaxMessageSize`, ou 64 KiB se isso for mais: o que não cabe é recusado com *Response Too Large*."
+msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `MaxMessageSize` if that is more. `MaxMessageItems`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `MaxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgstr "`kmipkit.RespondWith` também recebe umas `*kmipkit.RespondOptions`: `TimeStamp`, o *Time Stamp* da resposta (zero: agora), e `MaxMessageSize` e `MaxDepth`, os limites com que se lê a requisição (0: 16 MiB e 64 níveis). A uma requisição que passa deles se responde com *Invalid Message*. A requisição pode ter 262,144 itens, ou um para cada 64 bytes de `MaxMessageSize` se isso for mais. `MaxMessageItems`, a partir da 1.6.0, define esse máximo. A partir da 1.6.0 a resposta tem no máximo os bytes que diz o *Maximum Response Size* da requisição, e no máximo `MaxMessageSize`, ou 64 KiB se isso for mais: o que não cabe é recusado com *Response Too Large*."
 
 #: docs/go/server-requests.md
 msgid "On a connection of a listener, `Receive()` and `Reply(response)` do what `Serve` does, one message at a time: for a program that does something between two of them. `Receive` returns nil when the server closed the connection. The times and the limits are those of the listener."
@@ -4646,8 +4698,8 @@ msgid "Zero value"
 msgstr "Valor zero"
 
 #: docs/go/probe.md
-msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr "`Options` com `Host`, os campos do TLS, as esperas (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` e `Credentials`, `HTTPSPath`, e em `Versions` as versões a medir. Todo o resto a própria sonda decide: qualquer outro campo que se define é recusado, por seu nome."
+msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, `Connection` (`ConnectionPerRequest`, from 1.6.0 on, for a server that closes the connection after its answer), and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
+msgstr "`Options` com `Host`, os campos do TLS, as esperas (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` e `Credentials`, `HTTPSPath`, `Connection` (`ConnectionPerRequest`, a partir da 1.6.0, para um servidor que fecha a conexão depois de sua resposta), e em `Versions` as versões a medir. Todo o resto a própria sonda decide: qualquer outro campo que se define é recusado, por seu nome."
 
 #: docs/go/probe.md
 msgid "Which ways of talking to the server to measure (`ProbeTransport`): `ProbeTransportTTLVTLS`, `ProbeTransportTTLVHTTPS`, `ProbeTransportJSONHTTPS`, `ProbeTransportXMLHTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4846,6 +4898,10 @@ msgid "The names in JSON and XML, the text for a person and the check of the pro
 msgstr "Os nomes em JSON e XML, o texto para uma pessoa e a verificação da versão do produto são então os de qualquer outro produto. O mesmo arquivo carregado de novo não muda nada. Um que não está no formato é recusado com tudo o que está errado, cada coisa com sua linha e o que ela tem que ser, no texto de um só erro (`kmipkit vendor check` diz o mesmo [antes que um programa o faça](1)); também se recusa um que diz algo diferente das tabelas que a biblioteca tem desse produto: um erro do tipo `StatusInvalidArgument`. Os atributos de fabricante do arquivo são verificados e não são guardados: não precisam de tabela ([por fabricante e nome](2)). A partir da 1.5.0; um arquivo daquela época, sem `format`, continua sendo carregado."
 
 #: docs/go/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `Problems` of the error. And `ValidateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr "Cada uma das coisas que estão erradas é também um valor, com sua linha, sua coluna, sua chave e o que é: `Problems` do erro. E `ValidateVendor(text)` verifica o texto de um arquivo sem carregá-lo, como faz `kmipkit vendor check`: ali um arquivo sem `format` é recusado. Os dois, a partir da 1.6.0."
+
+#: docs/go/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperation` and `AsyncPool.GoOperation`). What comes back is the *Response Payload* as the server sent it:"
 msgstr "Uma operação que o KMIP não define, cujo número é de `0x80000000` a `0x8FFFFFFF`, é pedida por seu número e os campos de seu *Request Payload*, com `Client.SendOperation` (ou `AsyncPool.SendOperation` e `AsyncPool.GoOperation`). O que volta é o *Response Payload* como o servidor o enviou:"
 
@@ -4936,6 +4992,10 @@ msgstr "`Message`; `Elapsed`, quanto o servidor levou."
 #: docs/go/diagnostics.md
 msgid "A request is sent again ([what is](1)), or connecting is tried again (`ConnectRetry`)."
 msgstr "Uma requisição é enviada de novo ([o que é](1)), ou se tenta conectar de novo (`ConnectRetry`)."
+
+#: docs/go/diagnostics.md
+msgid "`Operation`, `Duration`, `ErrorKind`, `ResultReason`; `NothingWasSent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent."
+msgstr "`Operation`, `Duration`, `ErrorKind`, `ResultReason`; `NothingWasSent` (a partir da 1.6.0), de uma chamada que foi cancelada, se é certo que nada dela foi enviado."
 
 #: docs/go/diagnostics.md
 msgid "An event of a newer native library that this package does not know has a `Kind` of its own number; its `Text` still says what."
@@ -5234,12 +5294,12 @@ msgid "`Transfer` takes a client of each server, a name for the source that you 
 msgstr "`Transfer` recebe um cliente de cada servidor, um nome para a origem que você escolhe e mantém, o arquivo do diário e as opções, e dá um relatório:"
 
 #: docs/go/transfer.md
-msgid "All the client can see. An error with `Only`"
-msgstr "Tudo o que o cliente pode ver. Um erro com `Only`"
+msgid "All the client can see, which in the other languages is what a transfer does if nothing says what. An error with `Only`"
+msgstr "Tudo o que o cliente consegue ver, que nas outras linguagens é o que faz uma transferência se nada diz o quê. Um erro com `Only`"
 
 #: docs/go/transfer.md
-msgid "Only these objects, by their identifier in the source"
-msgstr "Só estes objetos, por seu identificador na origem"
+msgid "Only these objects, by their identifier in the source. With neither of the two nothing is moved, and a note of the report says so (from 1.6.0 on)"
+msgstr "Só estes objetos, por seu identificador na origem. Sem nenhum dos dois não se move nada, e uma nota do relatório o diz (a partir da 1.6.0)"
 
 #: docs/go/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way: a `TextID`. An empty text is refused, and is not \"no key\""
@@ -5926,12 +5986,12 @@ msgid "Part of the [Go guide](1). What can be relied on today, what can change, 
 msgstr "Parte do [guia de Go](1). Com o que se pode contar hoje, o que pode mudar, e como conviver com isso. As releases, as versões e as promessas do projeto que valem para todas as linguagens estão em [releases](2) e [governança](3); esta página é o que elas significam para um programa em Go."
 
 #: docs/go/stability.md
-msgid "`1.5.1`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.5.1` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.5.1` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
-msgstr "`1.5.1`, a do próprio módulo: `ModuleVersion` em `bindings/go/version.go`, publicada como a tag `bindings/go/v1.5.1` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [instalar](1)). A biblioteca nativa tem sua própria versão (`kmipkit.LibraryVersion()`, hoje `1.5.1`) e sua ABI (`kmipkit.ABIVersion()`, `2`)."
+msgid "`1.6.0`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.6.0` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.6.0` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
+msgstr "`1.6.0`, a do próprio módulo: `ModuleVersion` em `bindings/go/version.go`, publicada como a tag `bindings/go/v1.6.0` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`: [instalar](1)). A biblioteca nativa tem sua própria versão (`kmipkit.LibraryVersion()`, hoje `1.6.0`) e sua ABI (`kmipkit.ABIVersion()`, `2`)."
 
 #: docs/go/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
-msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 e 1.5.1. O workflow de publicação põe no módulo a tag `bindings/go/vX.Y.Z` (a forma que Go exige de um módulo em um subdiretório) e cria uma release do GitHub cujas notas dizem de qual `kmipkit_c` e de qual ABI ele precisa. `go get ...@vX.Y.Z` a baixa; nenhum registro intervém. Depois da tag, o workflow pede a versão nova a proxy.golang.org, para que o proxy a mantenha e pkg.go.dev fique sabendo dela ([releases](1))."
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 e 1.6.0. O workflow de publicação põe no módulo a tag `bindings/go/vX.Y.Z` (a forma que Go exige de um módulo em um subdiretório) e cria uma release do GitHub cujas notas dizem de qual `kmipkit_c` e de qual ABI ele precisa. `go get ...@vX.Y.Z` a baixa; nenhum registro intervém. Depois da tag, o workflow pede a versão nova a proxy.golang.org, para que o proxy a mantenha e pkg.go.dev fique sabendo dela ([releases](1))."
 
 #: docs/go/stability.md
 msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
@@ -5950,8 +6010,8 @@ msgid "Compiled against the C headers, for their ABI (`kmipkit.ABI`, `2`). When 
 msgstr "Compilado com os headers de C, para sua ABI (`kmipkit.ABI`, `2`). Quando o programa inicia, uma biblioteca de outra ABI o interrompe ([solução de problemas](1)). Funcionam juntos quando têm a mesma ABI e a biblioteca é a release dos headers ou mais nova."
 
 #: docs/go/stability.md
-msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.5.1`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.5.1` for 1.5.1), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
-msgstr "Um programa que usa uma release tem sua versão em `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.5.1`), e é executado com uma `kmipkit_c` de sua ABI: a release de C que suas notas nomeiam (`c-v1.5.1` para a 1.5.1), ou uma mais nova dessa ABI. Um programa que usa um commit que não foi publicado tem em vez disso uma pseudoversão em `go.mod`, e precisa da biblioteca nativa compilada a partir desse mesmo commit:"
+msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.6.0`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.6.0` for 1.6.0), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
+msgstr "Um programa que usa uma release tem sua versão em `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.6.0`), e é executado com uma `kmipkit_c` de sua ABI: a release de C que suas notas nomeiam (`c-v1.6.0` para a 1.6.0), ou uma mais nova dessa ABI. Um programa que usa um commit que não foi publicado tem em vez disso uma pseudoversão em `go.mod`, e precisa da biblioteca nativa compilada a partir desse mesmo commit:"
 
 #: docs/go/stability.md
 msgid "Keep the two the same, and write the commit down where a reviewer reads it (the project's README, the image's labels)."

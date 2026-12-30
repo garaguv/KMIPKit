@@ -126,9 +126,14 @@ func TestEveryPage(t *testing.T) {
 		t.Fatal("longer than the most")
 	}
 	// The same page again, of a server that does not look at Offset Items: they
-	// are all, unless it says that it has more.
+	// may be all or not, and only the number of them says it.
 	same := &kmipkit.LocateResponse{UniqueIdentifiers: []kmipkit.ID{kmipkit.TextID("a"), kmipkit.TextID("b")}}
 	again := func(int) (*kmipkit.LocateResponse, error) { return same, nil }
+	if ids, err := everyPage(again); err == nil {
+		t.Fatalf("%v, and nobody said they are all", ids)
+	}
+	count = 2
+	same.LocatedItems = &count
 	if ids, err := everyPage(again); err != nil || len(ids) != 2 {
 		t.Fatalf("%v, %v", ids, err)
 	}
@@ -147,6 +152,28 @@ func TestEveryPage(t *testing.T) {
 	})
 	if err == nil {
 		t.Fatalf("%v, and the server said it has four", ids)
+	}
+}
+
+// What was made over KMIP 3.0 and named by a Reference is found, and destroyed,
+// over a version that has none.
+func TestAReferenceOverAnEarlierVersion(t *testing.T) {
+	kms := startFake(t)
+	c := kms.core(t, kms.tls)
+	state := c.make(symmetric, aes("was-a-reference"))
+	id := kmipkit.ReferenceID(state.text(t, "id"))
+	other := kms.client(t, kms.tls)
+	if f := must(other.read(t.Context(), id))(t); f == nil {
+		t.Fatal("it is there")
+	}
+	if err := other.destroy(t.Context(), id); err != nil {
+		t.Fatal(err)
+	}
+	if f := must(other.read(t.Context(), id))(t); f != nil {
+		t.Fatal("it was destroyed")
+	}
+	if err := other.rename(t.Context(), id, "was-a-reference", "b"); err == nil || !strings.Contains(err.Error(), "has no object") {
+		t.Fatal(err)
 	}
 }
 
@@ -300,5 +327,18 @@ func equal(t *testing.T, what, got, wanted string) {
 	t.Helper()
 	if got != wanted {
 		t.Fatalf("%s: %q, not %q", what, got, wanted)
+	}
+}
+
+// A server that says that it makes the object later may make it, and one that
+// refuses does not.
+func TestAnObjectThatIsMadeLater(t *testing.T) {
+	for _, kind := range []kmipkit.Status{kmipkit.StatusPending, kmipkit.StatusServer} {
+		var diagnostics diag.Diagnostics
+		failMaking(&diagnostics, "The key was not made", &kmipkit.Error{Kind: kind, Message: "said"})
+		told := strings.Contains(diagnostics[0].Detail(), "terraform import")
+		if told != (kind == kmipkit.StatusPending) {
+			t.Error(kind, diagnostics[0].Detail())
+		}
 	}
 }

@@ -150,6 +150,7 @@ pub struct kmip_options {
     pub max_message_items: usize,
     pub disable_tls_session_reuse: bool,
     pub require_subject_alt_name: bool,
+    pub crl_files: kmip_list<*const c_char>,
 }
 
 /// The text at `pointer` of the field `field`, or `None` if it is null.
@@ -211,7 +212,11 @@ fn not_one_of(field: &str, constants: &str) -> Failure {
 }
 
 /// One of a pair of constants, 1 and 2; 0 is not given.
-fn choice<T>(number: u32, field: &str, [first, second]: [T; 2]) -> Result<Option<T>, Failure> {
+pub(crate) fn choice<T>(
+    number: u32,
+    field: &str,
+    [first, second]: [T; 2],
+) -> Result<Option<T>, Failure> {
     match number {
         0 => Ok(None),
         1 => Ok(Some(first)),
@@ -295,6 +300,11 @@ unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure> {
     }
     if let Some(path) = text(options.crl_file, "crl_file")? {
         tls = tls.crl_file(path);
+    }
+    // SAFETY: a list of the caller.
+    for path in unsafe { values(&options.crl_files, "crl_files") }? {
+        let path = text(*path, "crl_files")?;
+        tls = tls.crl_file(path.ok_or_else(|| Failure::argument("options.crl_files is null"))?);
     }
     if let Some(pem) = bytes(options.crl_pem, "crl_pem")? {
         tls = tls.crl_pem(pem);
@@ -419,11 +429,21 @@ unsafe fn retry_of(given: *const kmip_retry, field: &str) -> Result<Option<Retry
 /// `vendors` has as many elements as it says.
 unsafe fn products_of(vendors: &kmip_list<kmip_vendor>) -> Result<Vec<Product>, Failure> {
     let mut products = Vec::new();
-    if vendors.items.is_null() || vendors.count == 0 {
+    if vendors.count == 0 {
         return Ok(products);
+    }
+    if vendors.items.is_null() {
+        return Err(Failure::argument("options.vendors is null"));
     }
     // SAFETY: a list of the caller, of structures that start with their size.
     let step = unsafe { vendors.items.cast::<usize>().read() };
+    // Before anything is stepped over.
+    if step < size_of::<usize>() || vendors.count > isize::MAX as usize / step {
+        return Err(Failure::argument(
+            "options.vendors: its count, or the size of its first element, is not one: start each \
+             from its _INIT macro",
+        ));
+    }
     for index in 0..vendors.count {
         // SAFETY: the same: each is `step` bytes after the one before.
         let vendor = unsafe {
@@ -506,8 +526,8 @@ pub(crate) unsafe fn builder(
         .ok_or_else(|| Failure::argument("options is null"))?;
     if options.trace.is_some() || options.request_hook.is_some() {
         return Err(Failure::argument(
-            "options.trace and request_hook are not for the connection of a store: nobody calls \
-             them",
+            "options.trace and request_hook are not for the options of a store, where nobody calls \
+             them: give a client that has them, in connection.connect",
         ));
     }
     if options.credentials.count != 0 {
@@ -684,6 +704,10 @@ mod tests {
             assert_eq!(fields(ours, name), fields(core, name), "{name}");
             assert!(!fields(ours, name).is_empty());
         }
+        let core = include_str!("../../kmipkit-ffi/src/relay.rs");
+        let ours = include_str!("store.rs");
+        assert_eq!(fields(ours, "kmip_relay"), fields(core, "kmip_relay"));
+        assert_eq!(fields(ours, "kmip_relay").len(), 10);
     }
 
     /// The fields of the header are read, whole, and an unknown time is said.
@@ -716,6 +740,82 @@ mod tests {
         // SAFETY: null is none.
         let none = unsafe { header_fields_of(std::ptr::null()) };
         assert_eq!(none.ok(), Some(HeaderFields::new()));
+    }
+
+    /// The fields that nothing of a store shows: the others are looked at from
+    /// outside, by `agility_settings_of_a_connection` in every language.
+    #[test]
+    fn what_a_store_does_not_show_is_read_too() {
+        let also = [Operation::Create.value(), 99];
+        let retry = |backoff, count| kmip_retry {
+            size: size_of::<kmip_retry>(),
+            attempts: 3,
+            delay_ms: 5,
+            backoff,
+            max_delay_ms: 700,
+            also: kmip_list {
+                items: also.as_ptr(),
+                count,
+            },
+        };
+        let (whole, wrong) = (retry(9, 1), retry(9, 2));
+        let read = |change: &dyn Fn(&mut kmip_options)| {
+            // SAFETY: all zero is KMIP_OPTIONS_INIT without its size.
+            let mut options: kmip_options = unsafe { std::mem::zeroed() };
+            options.size = size_of::<kmip_options>();
+            options.host = c"kms.example.com".as_ptr();
+            change(&mut options);
+            let none = kmip_bytes {
+                data: std::ptr::null(),
+                len: 0,
+            };
+            // SAFETY: what they point to lives until the end of the test.
+            let read = unsafe { builder(&options, none) };
+            read.map(|(builder, _)| format!("{builder:?}"))
+                .unwrap_or_else(|_| "refused".into())
+        };
+        let plain = read(&|_| {});
+        type Change<'a> = &'a dyn Fn(&mut kmip_options);
+        let changes: [(Change<'_>, &str); 9] = [
+            (&|o| o.mask_names = 1, "mask_names: Some(ByName)"),
+            (&|o| o.mask_names = 2, "mask_names: Some(Number)"),
+            (&|o| o.extension_names = 1, "extension_names: Some(ByName)"),
+            (
+                &|o| o.extension_names = 2,
+                "extension_names: Some(Hexadecimal)",
+            ),
+            (
+                &|o| o.keep_unread_answer = -1,
+                "keep_unread_answer: Some(0)",
+            ),
+            (
+                &|o| o.keep_unread_answer = 64,
+                "keep_unread_answer: Some(64)",
+            ),
+            (&|o| o.connection = 1, "connection: Persistent"),
+            (
+                &|o| o.negotiation = 1,
+                "negotiation: Some(UnreadableIsRefusal)",
+            ),
+            (&|o| o.retry = &raw const whole, "backoff: 9"),
+        ];
+        for (change, says) in changes {
+            let read = read(change);
+            assert!(read.contains(says), "{says}: {read}");
+            assert!(read != plain || says == "connection: Persistent", "{says}");
+        }
+        assert!(read(&|o| o.retry = &raw const whole).contains("Create"));
+        let refused: [Change<'_>; 6] = [
+            &|o| o.mask_names = 3,
+            &|o| o.negotiation = 3,
+            &|o| o.connection = 3,
+            &|o| o.encoding = 3,
+            &|o| o.minimum_tls_version = 11,
+            &|o| o.retry = &raw const wrong,
+        ];
+        for change in refused {
+            assert_eq!(read(change), "refused");
+        }
     }
 
     /// The credentials given apart are the builder's, after the user name.

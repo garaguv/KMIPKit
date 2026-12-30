@@ -27,12 +27,15 @@ reading; nothing is a plan.
   operation, TTLV, JSON and XML, over TLS and HTTPS, from Rust, C, Java,
   C#, C++, Python, Go and Node.js. Not a server, not KMIP 1.x, not a cryptographic library
   ([scope](adoption.md#what-it-is-and-what-it-is-not)).
-- **Maturity.** Complete against the specification and its 609 OASIS test
-  cases; young in every other way. Version 1.5.1 (the first stable
-  release was 1.0.0); history since 2026-12-07, three real servers tested
-  ([interop](../interop/README.md)). The interface is settled: from 1.0.0 on,
-  only a MAJOR release breaks a program, though
-  [a MINOR may be stricter](../releases.md#where-a-minor-may-be-stricter)
+- **Maturity.** The 66 operations of KMIP 2.0, 2.1 and 3.0 are tested in the
+  eight languages, with every field, against a server of the tests
+  ([how](../testing.md#every-operation-with-every-field)), and the 609 OASIS
+  test cases are read and written in Rust. Real servers do not have them all,
+  and were tried with fewer. Young in every other way. Version 1.6.0 (the
+  first stable release was 1.0.0); history since 2026-12-07, three real
+  servers tested ([interop](../interop/README.md)). The interface is settled:
+  from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be
+  stricter](../releases.md#where-a-minor-may-be-stricter)
   ([stability](governance.md#stability)).
 - **Cost to learn.** One call shape for every operation, a guide per
   language that starts from a program that runs, a program per task
@@ -144,16 +147,16 @@ reading; nothing is a plan.
 - **Support.** The issue tracker, best effort. No contract, no response
   times ([support](governance.md#support)).
 - **Releases.** Seventeen packages, and eight of crypto-agility, each with its
-  own version, changelog and tag, built and published by CI. Ten releases of
-  five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.5.0, besides
-  fixes; five of the profile probe, and a fix; six of C# and C++ and of the
-  crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and five of the
-  crypto-agility of Rust, C and Go, which has no 1.4.0; five of the command line, and
-  four of the integrations with frameworks, besides fixes, from 1.1.0 on; three
-  of the plugins of the editors, 1.1.0, 1.2.0 and 1.5.0, and a fix; four, from 1.3.0 to
-  1.5.1, of Node.js and its crypto-agility and of the PKCS#11 module; two,
-  1.3.0 and 1.5.0, and a fix of the Terraform provider and the image for Kubernetes. The last is 1.5.1, a fix
-  of all but the plugins of the editors ([releases](governance.md#releases-and-versions)).
+  own version, changelog and tag, built and published by CI. Eleven releases of
+  five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.6.0, besides
+  fixes; six of the profile probe, and two fixes; seven of C# and C++ and of the
+  crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and six of the
+  crypto-agility of Rust, C and Go, which has no 1.4.0; six of the command line, and
+  five of the integrations with frameworks, besides fixes, from 1.1.0 on; four
+  of the plugins of the editors, 1.1.0, 1.2.0, 1.5.0 and 1.6.0, and a fix; four, from 1.3.0 to
+  1.6.0, of Node.js and its crypto-agility and of the PKCS#11 module, and a fix; three,
+  1.3.0, 1.5.0 and 1.6.0, and two fixes, of the Terraform provider and the image for Kubernetes. 1.5.1 was a fix
+  of all but the plugins of the editors, and the last, 1.6.0, is of every package ([releases](governance.md#releases-and-versions)).
 - **Telemetry.** None. It connects only to the server it is given, and
   reads and writes only the files it is given
   ([privacy](governance.md#privacy-and-telemetry)).
@@ -168,7 +171,7 @@ the current state is described.
 
 | A reviewer will look for | State today |
 |---|---|
-| A release, a tag | 1.5.1, of all but the plugins of the editors. Before it, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](governance.md#releases-and-versions) |
+| A release, a tag | 1.6.0 of every package. Before it, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](governance.md#releases-and-versions) |
 | Packages on crates.io, Maven Central, PyPI, NuGet, npm; a Go module tag | Published with each release: the crate `kmipkit`, `io.github.kmipkit:kmipkit`, the Python `kmipkit`, the NuGet `KmipKit`, the npm `kmipkit` (from 1.3.0 on, that one by hand), the Go module by its tag; the C library, and the sources of the C++ binding, as archives on their GitHub releases. No system package (deb, rpm, Homebrew). [Releases](../releases.md#registries) |
 | Signed artifacts, checksums, an SBOM, SLSA provenance | Every release has checksums, a build provenance attestation signed by GitHub and an SBOM (the two editor plugins, after 1.2.0); PyPI's files an attestation each; the jars on Maven Central a GPG signature by the project's release key. SLSA Build L2 by the project's own reading. [Supply chain](supply-chain.md#slsa) |
 | A second maintainer; an organisation; adopters | None named. [Governance](governance.md#who-maintains-it) |
@@ -180,7 +183,7 @@ the current state is described.
 | A record of vulnerabilities handled | None yet to show. |
 | FIPS 140 validation | None: the module is OpenSSL's. Tests with its FIPS provider, on Linux; what is not an approved service. [FIPS 140](../fips.md) |
 | A statement of conformance to a KMIP profile | The project's own, for clients, clause by clause and with the test of each; nobody else has checked it. [The KMIP client profiles](../client-profiles.md) |
-| More than two real servers tested | Three: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only. [Interop](../interop/README.md) |
+| More than two real servers tested | Three: Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only. [Interop](../interop/README.md) |
 | Tests against XML, or against KMIP 3.0 over JSON or HTTPS, on a real server | None: KMIP 3.0 met two servers (Utimaco ESKM and PQCToday), over TTLV; no server tested offers XML. |
 | Benchmarks | On two small machines of AWS (2 processors each): the library's own time, and the transports, profiles, batches, connections and concurrency against a server that answers at once and against Cosmian KMS 5.30.0. Not yet for C nor the Java, C#, C++, Python, Go and Node.js bindings, nor on machines big enough to find the library's own limit with many connections. [Performance](../performance.md) |
 | A `NOTICE` file, copyright headers, a contributor licence agreement | None; contributions are signed off under the DCO instead. [Licensing](licensing.md#the-licence-of-kmipkit) |

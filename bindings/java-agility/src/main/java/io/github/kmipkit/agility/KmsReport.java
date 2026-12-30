@@ -39,4 +39,23 @@ public record KmsReport(String vendorIdentification, String serverName, String p
         return new KmsReport((String) json.get("vendor"), (String) json.get("server"),
             (String) json.get("product"), (String) json.get("server_version"), version, measured, recipes);
     }
+
+    /**
+     * It as JSON: the document that every language gives (docs/agility.md, "The reports as JSON"). From 1.6.0 on.
+     *
+     * @return the JSON
+     */
+    public String json() {
+        return Json.write(written());
+    }
+
+    /** The same, to write it. */
+    Map<String, Object> written() {
+        return Json.object("vendor", vendorIdentification, "server", serverName, "product", productName,
+            "server_version", serverVersion, "kmip", version == null ? null : version.toString(),
+            "measured", measured == null ? null
+                : Json.object("product", measured.product(), "version", measured.version()),
+            "recipes", recipes.stream().map(recipe -> Json.object("recipe", recipe.recipe(),
+                "can", recipe.can().word(), "why", recipe.why())).toList());
+    }
 }

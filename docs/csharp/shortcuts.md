@@ -109,9 +109,62 @@ GetAttributesResponse read = client.GetAttributes(key)
 client.DeleteAttribute(key, tier).Send();
 ```
 
-Operations without shortcuts (*Query*, *Export*, *Import*, *Derive Key*...) use
-the request form (`client.Query(new QueryRequest()...)`), listed in
-[operations](operations.md).
+## The other operations
+
+From 1.6.0 on there is one for each other operation too, which takes what Rust's
+takes. They are extension methods of `Client` and `AsyncPool`, in
+`OperationShortcuts`, and give an `OperationCall`: any other field is set with
+`.With(request => ...)`.
+
+| Rust | C# |
+|---|---|
+| `derive_key(object_type, id, derivation_method, derivation_parameters)` | `DeriveKey(objectType, id, derivationMethod, derivationParameters)` |
+| `re_certify(id)` | `ReCertify(id)` |
+| `check(id)` | `Check(id)` |
+| `get_attribute_list(id)` | `GetAttributeList(id)` |
+| `obtain_lease(id)` | `ObtainLease(id)` |
+| `get_usage_allocation(id, usage_limits_count)` | `GetUsageAllocation(id, usageLimitsCount)` |
+| `archive(id)` | `Archive(id)` |
+| `recover(id)` | `Recover(id)` |
+| `validate()` | `Validate()` |
+| `query(query_functions)` | `Query(queryFunctions)` |
+| `cancel(correlation_value)` | `Cancel(correlationValue)` |
+| `poll(correlation_value)` | `Poll(correlationValue)` |
+| `put(id, object)` | `Put(id, object)` |
+| `notify(id, attributes)` | `Notify(id, attributes)` |
+| `discover_versions()` | `DiscoverVersions()` |
+| `rng_retrieve(data_length)` | `RngRetrieve(dataLength)` |
+| `rng_seed(data)` | `RngSeed(data)` |
+| `hash(cryptographic_parameters, data)` | `Hash(cryptographicParameters, data)` |
+| `create_split_key(split_key_parts, split_key_threshold, split_key_method)` | `CreateSplitKey(splitKeyParts, splitKeyThreshold, splitKeyMethod)` |
+| `join_split_key(object_type, unique_identifiers)` | `JoinSplitKey(objectType, uniqueIdentifiers)` |
+| `import(id, object)` | `Import(id, object)` |
+| `export(id)` | `Export(id)` |
+| `log(log_message)` | `Log(logMessage)` |
+| `login()` | `Login()` |
+| `logout(ticket)` | `Logout(ticket)` |
+| `delegated_login(rights)` | `DelegatedLogin(rights)` |
+| `adjust_attribute(id, attribute_reference, adjustment_type)` | `AdjustAttribute(id, attributeReference, adjustmentType)` |
+| `set_endpoint_role(endpoint_role)` | `SetEndpointRole(endpointRole)` |
+| `pkcs11(function)` | `Pkcs11(function)` |
+| `interop(interop_function, interop_identifier)` | `Interop(interopFunction, interopIdentifier)` |
+| `re_provision()` | `ReProvision()` |
+| `set_defaults(defaults_information)` | `SetDefaults(defaultsInformation)` |
+| `set_constraints(constraints)` | `SetConstraints(constraints)` |
+| `get_constraints()` | `GetConstraints()` |
+| `query_asynchronous_requests()` | `QueryAsynchronousRequests()` |
+| `process(correlation_value)` | `Process(correlationValue)` |
+| `ping()` | `Ping()` |
+| `obliterate(id)` | `Obliterate(id)` |
+| `create_user()` | `CreateUser()` |
+| `create_group()` | `CreateGroup()` |
+| `create_credential(credential_type, credential)` | `CreateCredential(credentialType, credential)` |
+| `deactivate(id)` | `Deactivate(id)` |
+| `encapsulate(id)` | `Encapsulate(id)` |
+| `decapsulate(id, data)` | `Decapsulate(id, data)` |
+
+The *Object Type* of `Import` is read from the object, that of `CreateSplitKey` is
+*Split Key*, and the *Put Function* of `Put` is *New*.
 
 ## The refinements
 
@@ -231,7 +284,7 @@ Three options, from shortest to most general:
 
 - **Any object attribute**: `.WithAttribute(item)`.
 - **Any field on the request**: `.With(req => req.WithStorageStatusMask(...))`.
-- **An operation without a shortcut**: use the request form directly.
+- **The whole request**: the request form.
 
 ```csharp
 CreateResponse created = client.CreateAesKey(256)

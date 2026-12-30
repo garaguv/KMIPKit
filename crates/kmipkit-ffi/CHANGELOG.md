@@ -7,10 +7,9 @@ compatibility: MAJOR when a program that uses it has to change, MINOR when
 something is added (an operation, a setting, a KMIP version), PATCH for a
 fix.
 
-A change to the library or its headers adds a line under **Unreleased** in the same commit. A
-release moves those lines under a heading with its version and date, and
-bumps the version in `crates/kmipkit-ffi/Cargo.toml`; the tag `c-vX.Y.Z` and the GitHub release are
-then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
 
 The binary interface has a number of its own, `KMIP_ABI_VERSION`
 (`kmip_abi_version()`), which changes only when a program built against an
@@ -18,6 +17,8 @@ older header can no longer use the library. Every entry that changes it
 says so, and the heading of the release gives the new number.
 
 ## [Unreleased]
+
+## [1.6.0] - 2026-12-30
 
 ### Added
 
@@ -55,11 +56,10 @@ says so, and the heading of the release gives the new number.
   ([docs/c/request-hook.md](../../docs/c/request-hook.md#the-rules-in-c)).
 - `kmip_item_memory`: about how much memory an item takes, for a binding that tells its garbage
   collector ([docs/c/bindings.md](../../docs/c/bindings.md#memory-across-the-boundary)).
-- `max_message_items` of `kmip_options`, of `kmip_transport` and of `kmip_listener_options`: the most items a
-  message may have, counting each structure and each field, in TTLV, JSON and XML. 0 is
-  the default: 262,144, or one for each 64 bytes of `max_message_size` if that is more.
-  `kmip_item_decode_within` reads an item with it.
-  ([docs/c/options.md](../../docs/c/options.md#what-is-accepted))
+- `max_message_items` of `kmip_options`, of `kmip_transport` and of `kmip_listener_options`: the largest
+  number of items a message may have, counting each structure and each field, in TTLV, JSON and XML. 0 is the
+  default: 262,144, or one for each 64 bytes of `max_message_size` if that is more. `kmip_item_decode_within`
+  reads an item with it. ([docs/c/options.md](../../docs/c/options.md#what-is-accepted))
 - `server_names` of `kmip_listener_options`: the names of the servers that a listener accepts,
   host names or IP addresses. Without them every certificate of the authorities given is
   accepted
@@ -69,8 +69,8 @@ says so, and the heading of the release gives the new number.
   each connection, and while it cannot be used nobody is accepted.
 - `max_handshakes` and `max_handshakes_per_address` of `kmip_listener_options`: how many servers
   may be between connecting to a listener and the end of their TLS handshake at once, 64 in all
-  and 16 from one address unless told otherwise. Who connects past it is closed, and the
-  listener goes on.
+  and 16 from one address unless told otherwise. A connection past either limit is closed, and
+  the listener goes on.
 - `confirms` of `kmip_handler`, and `kmip_refusal_accept`: what a function of the handler returns, 0
   or a reason, counts only if it said so. It is for a language whose runtime can end a function
   before its first line, and leave any number for it.
@@ -84,34 +84,80 @@ says so, and the heading of the release gives the new number.
   earlier one, and the handshake is shorter: for five minutes at most, only with the same settings, and
   never with `crl_file` or `crl_pem`. `kmip_options.disable_tls_session_reuse` makes a whole handshake for every
   connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
-- `kmip_options.require_subject_alt_name`: the name of the server is looked for only in the
-  *Subject Alternative Name* of its certificate, as RFC 9525 asks, and a certificate without a host name there
-  is `KMIP_STATUS_TLS` that says so. Without it, as before, the *Common Name* of such a certificate counts
-  ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
+- `kmip_options.require_subject_alt_name`: the name of the server is looked for only in the *Subject
+  Alternative Name* of its certificate, as RFC 9525 asks, and a certificate without a host name there is an
+  error of `KMIP_STATUS_TLS` that says so. Without it, as before, the *Common Name* of such a certificate
+  counts ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
 - `kmip_error_has_unread_answer` and `kmip_error_unread_encoding`: whether an answer arrived whole
   and could not be read, and the encoding it arrived in, kept or not.
+- `kmip_client_relay` and `kmip_relay`: what the library of crypto-agility needs to use a client of this
+  one. A program uses them by `kmip_agility_connecting_client`
+  ([a client of the program](../../docs/c/agility.md#a-client-of-the-program)).
+- The file of a vendor or of a server profile that a program loads serves crypto-agility too, in the
+  connection of a store ([your own vendor](../../docs/vendors.md#defining-your-own-vendor)) and where a policy is
+  compared with what a server says it is, whichever of the two is used first. The library of
+  crypto-agility did not know what was loaded into the other. In C the program says it once,
+  `kmip_loaded_also(kmip_agility_loaded)`; and `kmip_agility_vendor_load_file` and `_text` load a vendor
+  into that library alone.
+- A value of an enumeration or a bit of a mask from its name, as a program reads it from its configuration
+  (`"SHA-256"`, or `"SHA_256"`), and whether a version of KMIP has it; in the languages other than Rust, also
+  a tag from its name. In C, `kmip_value_from_name`, `kmip_value_in_version` and `kmip_tag_from_name`.
+- The payload of any request or response as an item, and an item as the typed request or response, in the
+  version of KMIP of the message: for a message that the program writes itself, what a request hook
+  sees, and a transport of the program that answers
+  ([Java](../../docs/java/requests.md#the-payload-as-an-item), and the same page of each language). In C,
+  `kmip_request_to_item`, `kmip_request_from_item` with `kmip_owner_free`, `kmip_response_to_item` and
+  `kmip_response_from_item`.
+- An error of the server says how the request it refused was written, as values: the operation, the encoding,
+  the settings in use and the profile. In C, `kmip_error_sent`.
+- The naming of JSON and XML that a client uses, from its settings, for an item or a listener that should do the
+  same. In C, `kmip_settings_naming`.
+- All that is wrong in the file of a vendor that is refused, one by one, as values: the line, the column,
+  the key and what it is. And checking the text of such a file without loading it, as
+  `kmipkit vendor check` does ([your own vendor](../../docs/vendors.md#defining-your-own-vendor)). In C,
+  `kmip_error_problem_count`, `kmip_error_problem_at` and `kmip_vendor_validate`.
+- The name in JSON and XML of a tag, and of a value of an enumeration or a bit of a mask (`"SymmetricKey"`);
+  and all the tags of KMIP, and all the values that a tag may have, as a list
+  ([Java](../../docs/java/requests.md), and the same page of each language). In C, `kmip_tag_wire_name`,
+  `kmip_value_wire_name`, `kmip_tag_count`, `kmip_tag_at`, `kmip_value_count` and `kmip_value_at`.
+- `kmip_pool_close_and_wait`, `kmip_pool_is_closed`, `kmip_async_pool_close` and
+  `kmip_async_pool_is_closed`: a pool is closed waiting for the calls under way or
+  without waiting, and says whether it was closed ([pools](../../docs/c/pools.md)).
+- `kmip_async_pool_open` and `kmip_async_opening_cancel`: another thread can end the
+  opening of an asynchronous pool ([pools](../../docs/c/pools.md)).
+- The options of the connection of a probe may ask for a connection for each request,
+  for a server that closes it after its answer ([probe](../../docs/probe.md)).
+- `respond` takes the largest number of items that the request may have, as a
+  listener does. In C it is `kmip_respond_within`.
+- The socket of a connection that came in to a listener, before its TLS handshake, for
+  an option that the listener has no setting for
+  ([what each language has](../../docs/languages.md#notes)).
+- The trace says of a cancelled call whether it is certain that nothing of it was sent
+  ([diagnostics](../../docs/diagnostics.md)).
+- `kmip_reply_fail_with` and `kmip_async_reply_fail_with`: why a transport of the
+  program has no answer, with the kind of error the call fails with
+  ([custom transports](../../docs/c/connecting.md#custom-transports)).
+- An asynchronous transport of the program can say how long an exchange may take
+  when its call does not. It was always 120 seconds, which is still the default
+  ([time limits](../../docs/configuration.md#timeouts)).
+- Revocation lists from several files, each read again for each connection: `crl_files`, in the form of each
+  language, beside `crl_file`, in the options of a client, of a pool and of a listener. Rust had it
+  ([revoked certificates](../../docs/tls-recipes.md#revoked-certificates)).
+- A link of KMIP 3.0 to the *Name* of an object: it is made from an identifier of any kind, and read with
+  its kind. Before, one to a name was read as if it were to an identifier
+  ([what each language has](../../docs/languages.md)).
 
 ### Changed
 
-- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
-  it must be and an example.
-- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
-  that of its attributes did.
+- Breaking: the probe refuses fields for the header (`header_fields`, in the form of each language)
+  in its connection, as it does every other setting that is not for it. They were ignored.
 - Breaking: a message with more than 262,144 items is refused, unless `max_message_size`
-  was raised (one more for each 64 bytes) or the program sets the new limit. An item
-  takes 8 bytes of a message and up to some 180 of memory once it is read.
-  `KMIP_TTLV_PROBLEM_TOO_MANY_ITEMS` says it of TTLV.
-- Breaking: `kmip_item_describe`, a trace and a preview hide a text or a number that
-  KMIP does not say what it is, as `(hidden)`: the value of a vendor's attribute, and
+  was raised (one more for each 64 bytes) or the program sets the new limit.
+  `KMIP_TTLV_PROBLEM_TOO_MANY_ITEMS` reports it for TTLV.
+- Breaking: `kmip_item_describe`, a trace and a preview hide a text or a number whose
+  meaning KMIP does not define, as `(hidden)`: the value of a vendor's attribute, and
   what is under a tag that is not KMIP's. The message as it arrived has them
   ([docs/diagnostics.md](../../docs/diagnostics.md#what-a-trace-never-shows)).
-- The text of an item or a message for a person is cut at 1 MiB, and its last line says
-  how many items are not shown whole.
-- `kmip_client_serve`, `kmip_connection_serve` and `kmip_respond` answer a server with
-  at most the bytes its *Maximum Response Size* says, and at most those of a message
-  they would read (never fewer than 64 KiB). The first request whose answer does not fit
-  is refused with *Response Too Large*, and those after it are neither performed nor
-  answered.
 - Breaking: an XML message is refused if an element has more than four attributes, those
   KMIP writes, or is in more than 32 declarations of namespaces, its own and those of
   the elements around it.
@@ -136,26 +182,45 @@ says so, and the heading of the release gives the new number.
   it is given as one.
 - Breaking: the whole TLS handshake with a listener has 30 seconds at most unless `handshake_timeout_ms`
   says otherwise. It was the `timeout` of the listener, also when that is longer, or none.
+- Breaking: bytes with a length and a null pointer are refused with `KMIP_STATUS_INVALID_ARGUMENT`,
+  as a list was already: a certificate, a revocation list, a key or a field of a request that the
+  program meant to give was left out without a word. Of bytes that are not given, the length is 0.
+- Breaking: a message that the program encoded itself is refused, and not sent, if the call has an option for an
+  answer that the library reads: `Match`, which compares its identifier, or `Keep`, which keeps the attributes that
+  cannot be read. They were ignored. `Off` and `Fail` are taken, since that is what happens anyway.
+- A file of a vendor that is refused says all that is wrong, and not only the first thing, each with its
+  line, what it must be and an example.
+- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
+  that of its attributes did.
+- The text of an item or a message for a person is cut at 1 MiB, and its last line says
+  how many items are not shown whole.
+- `kmip_client_serve`, `kmip_connection_serve` and `kmip_respond` answer a server with
+  at most the bytes its *Maximum Response Size* says, and at most those of a message
+  they would read (never fewer than 64 KiB). The first request whose answer does not fit
+  is refused with *Response Too Large*, and those after it are neither performed nor
+  answered.
 - `kmip_listener_accept` makes the handshakes of several servers beside each other: one that
-  connects and says nothing holds no other. Closing the listener closes the ones under way
-  instead of finishing one of them.
+  connects and says nothing does not hold up the others. Closing the listener closes the
+  ones under way instead of finishing one of them.
 - `kmip_listener_free` does not wait for a handshake that `kmip_listener_accept` was making.
 - The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, since
   the server chooses its number: a backend keeps a series for each value. The span still has the
   number ([docs/telemetry.md](../../docs/telemetry.md#names)).
 - `kmip_string_free` erases the text before it frees it, and no other copy of it is made: that of
   `kmip_item_copy_text` may be a password ([docs/c/memory.md](../../docs/c/memory.md#buffers-and-text)).
-- Breaking: bytes with a length and a null pointer are refused with `KMIP_STATUS_INVALID_ARGUMENT`,
-  as a list was already: a certificate, a revocation list, a key or a field of a request that the
-  program meant to give was left out without a word. Of bytes that are not given, the length is 0.
+- The name of a value of *PKCS#11 Function* and of *PKCS#11 Return Code*, asked for by its tag, is that of
+  PKCS#11 (`"C_Initialize"`, `"OK"`), and its number is found from it; until now they had none. A message
+  has their number as before ([the values of PKCS#11](../../docs/codegen.md#the-values-of-pkcs11)).
+- A transfer with no object chosen (an empty list, and in Go neither `Everything` nor `Only`) says
+  so in the notes of its report ([moving keys](../../docs/transfer.md)). It moves nothing, as before.
 
 ### Fixed
 
-- `kmip_error_nothing_was_sent` is false for a `KMIP_STATUS_CONFIGURATION` that comes after the server
-  was asked, or may: an object that is not a public key, a signature that cannot be checked here, an
-  envelope whose file cannot be written once its data key was wrapped, a transfer that stops after
-  asking the servers. It was true. The message of one that comes before ends with `; nothing was sent`.
-- `kmip_error_unread_answer_text` does not end at a zero of the answer: it is U+FFFD.
+- `kmip_error_nothing_was_sent` is false for a `KMIP_STATUS_CONFIGURATION` of a signing key, an envelope, a
+  wrapping for a cloud or a transfer: it may come after the server was asked, as when a signature cannot be
+  checked here. It was true. An error that comes before any request does not say it either.
+- `kmip_error_unread_answer_text` does not end at a zero byte of the answer, which is
+  written U+FFFD.
 - In a JSON message, an object is never read as a number: one was, if its member had the name that the
   parser of JSON gives to numbers of its own.
 - The documentation of `kmip_attributes_get_vendor_attribute` says what it does: it gives the value of the first
@@ -163,27 +228,28 @@ says so, and the heading of the release gives the new number.
 - An item that refused what was added to it can never be written as part of a message: the
   encoders refuse its mark too, which the functions that take an item already did.
 - A transfer does not copy an *Alternative Name* of the source that is the mark of another
-  transfer (`kmipkit-transfer:`): it is told under `lost`.
+  transfer (`kmipkit-transfer:`): it is reported under `lost`.
 - A transfer without its journal looks for what is archived or destroyed in the target too, so
-  that what somebody destroyed there is not made again. If the target refuses to, or has too many
-  to read each, a note of the report says so.
+  that what somebody destroyed there is not made again. If the target refuses to, has too many
+  to read each, or gives a list that may not be whole, a note of the report says so.
 - In the table of a transfer, what a spreadsheet would run as a formula has a `'` before it also
   after blanks, a `;`, a tab or the end of a line inside a cell; and an object with a zero byte in
   one of its identifiers has no line, since it would be read as another: it is in the JSON.
 - An object of the report of a transfer with a zero byte in one of its identifiers is given
   without that identifier, and the reason says why.
-- A transfer of an object with thousands of attributes compares them at once, and a server that
-  lists more than 64 MiB of identifiers is told as one whose list does not end.
+- A transfer of an object with thousands of attributes no longer takes long to compare them,
+  and a server that lists more than 64 MiB of identifiers is reported as one whose list does
+  not end.
 - The error of a request that was sent, and could not be sent again after the connection was lost,
   is that of the attempt that may have reached the server: `kmip_error_nothing_was_sent` is false
-  of it.
+  for it.
 - `kmip_listener_accept` passes over a connection that its other end gave up before it was
   accepted, which some systems report as an error, and while the system has no descriptor for
   another connection it waits and writes a line in the log.
 - The error of an HTTP message that cannot be read says how long the wrong line is, and quotes
   it only if it has at most 24 characters: it can be a piece of a message.
-- Looking whether an open connection can be used again takes a second at most, whatever the
-  server sends.
+- Checking whether an open connection can be used again takes a second at most, whatever
+  the server sends.
 - The message of an error about an answer for another object has the first 128
   characters of each identifier and, if it has more, how many. `requested_identifier`
   and `answered_identifier` of `kmip_error_values` are
@@ -215,6 +281,20 @@ says so, and the heading of the release gives the new number.
   meanwhile, and agreeing on a version of KMIP. It was true.
 - A program may unload the library (`dlclose`) while a thread that called it is alive: the library stays in
   memory once it was used. With OpenSSL inside, the program ended when that thread did.
+- An answer that says an operation is pending, without the *Asynchronous Correlation Value* that KMIP
+  requires, is an invalid response, and not a refusal of the server: the operation may still be done. A
+  transfer does not ask for the object again after such an answer.
+- With a connection for each request, the connection is also closed after an answer that cannot be read or a
+  request that cannot be written. It stayed open for the next request.
+- In a batch, the check that an answer is about the object of an earlier request compares the *References* of
+  KMIP 3.0 too, as that of a request alone did.
+- An error no longer says that nothing was sent when something may have been: of the task that answers the
+  requests of a server, once the roles were exchanged; and of connecting, when an attempt that asked for the version
+  of KMIP lost its answer and the next could not connect.
+- A request of a server that its version of KMIP does not have, such as a *Ping* in KMIP 2.0, is refused by
+  itself with *Operation Not Supported*, and the others of its batch are answered as they went. The whole
+  message was answered with one *General Failure*, even if some had been performed. The same happened if the
+  answer to one could not be written.
 
 ## [1.5.1] - 2026-12-28
 
@@ -1377,7 +1457,8 @@ server, Cosmian KMS 5.30.0.
   rpath, so the program is linked with `-Wl,-rpath,<archive>/lib`
   (docs/c/building.md).
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/c-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

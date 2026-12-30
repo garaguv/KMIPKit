@@ -13,7 +13,7 @@ from datetime import timedelta
 from enum import IntEnum
 from typing import Any
 
-from kmipkit import Item, Options
+from kmipkit import Client, Item, Options
 from kmipkit._convert import Keep
 from kmipkit.client import options_to_c, reason_of
 from kmipkit.constants import Tag, Version
@@ -26,6 +26,13 @@ from ._owned import ms as _ms
 from .errors import INVALID_ARGUMENT, AgilityError, check
 from .guard import Guard, Mode, _text
 from .policy import Policy, TrustedKey, keys_array, signers
+
+#: The shortest interval of a store or a central server: one above zero and under
+#: it is it.
+SHORTEST_INTERVAL = timedelta(milliseconds=10)
+#: The shortest and the longest wait of a store before it opens a lost connection to
+#: a central server again, unless told otherwise.
+DEFAULT_RECONNECT = (timedelta(seconds=1), timedelta(minutes=5))
 
 
 @dataclass(frozen=True)
@@ -88,7 +95,15 @@ class Connection:
 #: in its error and in the logs: it must hold no password. The store waits for it,
 #: also to close: give a limit to what it waits for. Inside it, its store cannot be
 #: read nor closed (`AgilityError` with `INVALID_ARGUMENT`). From 1.5.0 on.
-Reached = Connection | Options | Callable[[], Connection | Options]
+#:
+#: From 1.6.0 on it may give a `kmipkit.Client`, connected already: any, also one
+#: over a transport of the program (`Client.over`), with its trace, its request hook
+#: and its credentials. The client is the store's from then on, which closes it: it
+#: has to be a new one each time, and to the program it is closed. For a central
+#: server it is one that `Client.serve` would take: not over HTTPS, nor with a
+#: connection for each request. `Options` with a trace or a request hook are such a
+#: function: a client is made of them each time.
+Reached = Connection | Options | Callable[[], Connection | Options | Client]
 
 
 #: Whether this thread is in a function that gives a connection: `now`.
@@ -107,6 +122,15 @@ def _ask(number: int | None, connecting: int) -> None:
                 connection: Any = function.call()
         finally:
             _asking.now = outer
+        if isinstance(connection, Options) and _is_of_a_client(connection):
+            connection = Client(connection)
+        if isinstance(connection, Client):
+            connection._relay(
+                lambda relay: check(
+                    lambda error: lib().kmip_agility_connecting_relay(connecting, relay, error)
+                )
+            )
+            return
         with _described(connection) as given:
             check(lambda error: lib().kmip_agility_connecting_use(connecting, given, error))
     except BaseException as error:
@@ -121,10 +145,18 @@ def _ask(number: int | None, connecting: int) -> None:
 _ASK = _ffi.ConnectFunction(_ask)
 
 
+def _is_of_a_client(options: Options) -> bool:
+    """Whether they have what only a client of the core calls."""
+    return options.trace is not None or options.request_hook is not None
+
+
 @contextlib.contextmanager
 def _reached(connection: Reached) -> Iterator[tuple[Any, Called | None]]:
     """The `kmip_agility_connection` of `connection`, which lives until the end
     of the block, and the function to keep while the library may call it."""
+    if isinstance(connection, Options) and _is_of_a_client(connection):
+        options = connection
+        connection = lambda: options  # noqa: E731 - a function that gives them each time
     if isinstance(connection, (Connection, Options)) or not callable(connection):
         with _described(connection) as given:
             yield given, None
@@ -142,8 +174,6 @@ def _described(connection: Connection | Options) -> Iterator[Any]:
         return
     if not isinstance(connection, Options):
         raise TypeError(f"expected Connection or Options, not {type(connection).__name__}")
-    if connection.trace is not None or connection.request_hook is not None:
-        raise ValueError("a trace or a request hook is of a client: nobody would call it here")
     keep = Keep()
     try:
         given = _ffi.Connection(size=sizeof(_ffi.Connection))
@@ -163,10 +193,9 @@ def _described(connection: Connection | Options) -> Iterator[Any]:
 def load_profile(path: str | os.PathLike[str]) -> None:
     """Loads the server profile in the file at `path`
     (docs/profiles/format.md) into the agility library, so that a
-    `Connection` may name it, as the core's `Profile.load` loads it into the
-    core's: each library has its own profiles, and a program that needs one
-    in both loads it in both. `AgilityError` with `INVALID_ARGUMENT` says
-    why it is refused."""
+    `Connection` may name it. From 1.6.0 on one loaded with the core's
+    `Profile.load` is here too, and needs no call of this. `AgilityError`
+    with `INVALID_ARGUMENT` says why it is refused."""
     check(lambda error: lib().kmip_agility_profile_load_file(_c(path), error))
 
 

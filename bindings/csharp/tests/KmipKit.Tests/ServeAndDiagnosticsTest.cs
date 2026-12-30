@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Threading;
@@ -313,6 +314,10 @@ public sealed class ServeAndDiagnosticsTest
         string command = $"posts {listener.Port} {what}";
         var posting = Task.Run(() => server.Ask(command));
         using var incoming = listener.Incoming();
+        using (var tcp = new Socket(new SafeSocketHandle(incoming.SocketHandle, ownsHandle: false)))
+        {
+            Assert.Equal(listener.Port, ((IPEndPoint)tcp.LocalEndPoint!).Port);
+        }
         Assert.Empty(incoming.ReadExactly(0));
         Assert.Throws<ArgumentOutOfRangeException>(() => incoming.ReadExactly(-1));
         if (failure is null)
@@ -330,6 +335,7 @@ public sealed class ServeAndDiagnosticsTest
             incoming.Dispose();
         }
         Assert.Throws<ObjectDisposedException>(() => incoming.ReadExactly(1));
+        Assert.Throws<ObjectDisposedException>(() => incoming.SocketHandle);
         Assert.Equal($"posts {answers}", await posting.WaitAsync(TimeSpan.FromSeconds(30)));
     }
 
@@ -428,6 +434,12 @@ public sealed class ServeAndDiagnosticsTest
         {
             Assert.Equal("posts closed", (await Post(server, listener, "once")).Answer);
         }
+        foreach ((string file, string expected) in new[] { ("ca.crl", Posted), ("revoked.crl", "posts closed") })
+        {
+            using var listener =
+                Listener.Bind(Listening(server, 10, 10).WithHttps().WithCrlFiles(server.FilePath(file)));
+            Assert.Equal(expected, (await Post(server, listener, "once")).Answer);
+        }
         byte[] both = [.. File.ReadAllBytes(server.FilePath("ca.pem")), .. none];
         var wrong = Assert.ThrowsAny<KmipException>(
             () => Listener.Bind(Listening(server, 10, 10).WithCaFile(null).WithCaPem(both)));
@@ -452,7 +464,7 @@ public sealed class ServeAndDiagnosticsTest
         var posting = Task.Run(() => server.Ask(command));
         while (!posting.IsCompleted)
         {
-            // Its time ends, although a handshake is under way.
+            // Its time ends, or the handshake of the one that says nothing.
             var ended = Assert.ThrowsAny<KmipException>(limited.Accept);
             Assert.True(ended.Kind is ErrorKind.Timeout or ErrorKind.Tls, ended.ToString());
         }

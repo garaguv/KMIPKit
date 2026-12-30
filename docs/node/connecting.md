@@ -222,7 +222,7 @@ From 1.6.0 on.
 
 `checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing.
 Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its
-configuration:
+configuration. The host may be left out, from 1.6.0 on:
 
 ```ts
 import { checkTls, ConfigurationError } from 'kmipkit';
@@ -563,6 +563,12 @@ await overTunnel.close();
   `throw new ConfigurationError(why)`. The call fails with one too, whose
   `nothingWasSent` is true. The transport is not closed: the next call uses it.
   From 1.5.0 on.
+- Whatever else `exchange` throws is a `ConnectionFailure` in the call, and the
+  transport is closed. An error of the library of another kind that a connection
+  fails with is that of the call too, from 1.6.0 on: `TimeoutFailure`,
+  `TlsError` (the handshake failed, so that nothing was sent), `HttpError` and
+  `InvalidResponse`. An error with the code `ETIMEDOUT`, and that of
+  `AbortSignal.timeout`, is a `TimeoutFailure`.
 - `exchange` cannot use the client that called it: a `StateError`.
 - `request` is the whole message, key material included: the transport owns
   it, and can erase it.

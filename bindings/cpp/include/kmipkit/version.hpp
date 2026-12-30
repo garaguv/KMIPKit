@@ -12,12 +12,12 @@
 namespace kmipkit {
 
 /// Version of the KMIPKit C++ binding.
-inline constexpr std::string_view kBindingVersion = "1.5.1";
+inline constexpr std::string_view kBindingVersion = "1.6.0";
 
 /// Expected C ABI version of `kmipkit_c` that this binding was built against.
 inline constexpr std::uint32_t kExpectedAbiVersion = 2u;
 
-/// Returns the version of the loaded `kmipkit_c` library (`"1.5.1"`), for information: whether
+/// Returns the version of the loaded `kmipkit_c` library (`"1.6.0"`), for information: whether
 /// this binding can use it is `check_abi()`.
 std::string library_version();
 
@@ -70,12 +70,45 @@ bool has_probe() noexcept;
 /// Returns the specification name of a KMIP tag, or empty string if unknown.
 std::string tag_name(Tag tag);
 
+/// The name of a KMIP tag in JSON and XML (`"UniqueIdentifier"`), or empty string if unknown. From 1.6.0 on.
+std::string tag_wire_name(Tag tag);
+
+/// All the tags of KMIP 2.0, 2.1 and 3.0, in the order of their numbers; `tag_in_version` says which
+/// versions have each. From 1.6.0 on.
+std::vector<Tag> all_tags();
+
 /// Returns whether a KMIP tag exists in the given KMIP protocol version.
 bool tag_in_version(Tag tag, Version version) noexcept;
 
 /// Returns the specification name of a value in the enumeration associated with `tag`,
 /// or empty string if unknown.
 std::string value_name(Tag tag, std::uint32_t value);
+
+/// The name in JSON and XML of a value of the enumeration `tag` holds (`"SymmetricKey"`), or of one bit
+/// of the mask it holds; empty string if unknown. Those of a *PKCS#11 Function* and a *PKCS#11 Return
+/// Code* are read in a message, and the library writes their number. From 1.6.0 on.
+std::string value_wire_name(Tag tag, std::uint32_t value);
+
+/// All the values of the enumeration `tag` holds, or all the bits of the mask it holds, in KMIP 2.0, 2.1
+/// and 3.0 together, in the order of their numbers (`value_in_version` says which versions have each);
+/// none if it holds neither. From 1.6.0 on.
+std::vector<std::uint32_t> values_of(Tag tag);
+
+/// The tag with a name, as a program reads it from a configuration: the one of the specification
+/// (`"Unique Identifier"`) or the one of JSON and XML (`"UniqueIdentifier"`), written as they are.
+/// Empty if the standard has none called so; for those of a vendor, `vendor_tag`. From 1.6.0 on.
+std::optional<Tag> tag_from_name(std::string_view name);
+
+/// The value of the enumeration `tag` holds, or the bit of the mask it holds, with a name: the one of
+/// the specification (`"SHA-256"`, for `Tag::HashingAlgorithm`) or the one of JSON and XML
+/// (`"SHA_256"`), written as they are. Empty if the tag holds neither or the standard has no value
+/// called so; for those of a vendor, `vendor_value`. From 1.6.0 on.
+std::optional<std::uint32_t> value_from_name(Tag tag, std::string_view name);
+
+/// Returns whether that value of the enumeration `tag` holds, or that bit of the mask it holds,
+/// exists in the given KMIP protocol version. False for a value that the standard does not define,
+/// which says nothing of one of a vendor. From 1.6.0 on.
+bool value_in_version(Tag tag, std::uint32_t value, Version version) noexcept;
 
 /// Returns the bits of a mask by the names of the specification (`"Encrypt | Decrypt"`); a bit it
 /// does not define is written as its number. Empty if `tag` does not hold a mask.
@@ -107,6 +140,13 @@ std::string load_vendor(std::string_view path);
 /// Loads what a vendor's product adds to KMIP from the text of a `vendor.yaml`, as `load_vendor`
 /// does from a file. From 1.5.0 on.
 std::string load_vendor_text(std::string_view yaml);
+
+/// Checks the text of a `vendor.yaml` without loading it, as the command `kmipkit vendor check` does;
+/// throws an error of kind `InvalidArgument`, whose `problems()` are all that is wrong. It is stricter
+/// than `load_vendor_text` in one thing: the file has to be in the format of now, and one of KMIPKit
+/// 1.5.0, without `format`, is refused. It is not compared with the table the library has of that
+/// product. From 1.6.0 on.
+void validate_vendor(std::string_view yaml);
 
 /// Returns the names of the products the library has the tables of.
 std::vector<std::string> vendor_products();

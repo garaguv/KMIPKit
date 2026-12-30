@@ -32,7 +32,7 @@ void move_keys(kmipkit::Client& old_kms, kmipkit::Client& new_kms) {
 | `TransferOptions` | Default | |
 |---|---|---|
 | `dry_run` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
-| `only` | All the client can see | Only these objects, by their identifier in the source. An empty list moves none |
+| `only` | All the client can see | Only these objects, by their identifier in the source. An empty list moves none, and a note of the report says so |
 | `wrapping_key_in_source`, `wrapping_key_in_target` | None | The AES key, in both servers, that wraps the others on the way |
 | `allow_clear_material` | `false` | Secret material may pass through the memory of this process in clear |
 | `register_only` | `false` | *Register* also where the target has *Import* |

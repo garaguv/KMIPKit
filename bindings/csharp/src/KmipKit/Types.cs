@@ -236,6 +236,13 @@ public sealed record Event(
     /// <summary>The server's Result Reason as KMIP names it (<c>Item Not Found</c>), or null
     /// (<see cref="EventKind.Call"/>). From 1.2.0 on.</summary>
     public string? ResultReason { get; init; }
+
+    /// <summary>
+    /// Of a call that was cancelled (<see cref="EventKind.Call"/>, with an <see cref="ErrorKind"/> of
+    /// <see cref="KmipKit.ErrorKind.Cancelled"/>), whether it is certain that nothing of it was sent: false if the server
+    /// may have done it. In every other event it is false, and says nothing. From 1.6.0 on.
+    /// </summary>
+    public bool NothingWasSent { get; init; }
 }
 
 /// <summary>Retry policy for lost connections or initial connection attempts.</summary>
@@ -342,6 +349,24 @@ public sealed class HeaderFields
 
     /// <summary>The time of <see cref="KmipKit.TimeStamp.At"/>, to the second.</summary>
     public DateTimeOffset TimeStampAt { get; set; } = DateTimeOffset.UnixEpoch;
+
+    /// <summary>
+    /// These fields, and those of <paramref name="fallback"/> for what these do not say, as the fields of a call over
+    /// those of its connection. From 1.6.0 on.
+    /// </summary>
+    public HeaderFields Or(HeaderFields fallback)
+    {
+        ArgumentNullException.ThrowIfNull(fallback);
+        return new HeaderFields
+        {
+            MaximumResponseSize = MaximumResponseSize ?? fallback.MaximumResponseSize,
+            AttestationCapable = AttestationCapable ?? fallback.AttestationCapable,
+            AttestationTypes = AttestationTypes is null or [] ? fallback.AttestationTypes : AttestationTypes,
+            ServerCorrelationValue = ServerCorrelationValue ?? fallback.ServerCorrelationValue,
+            TimeStamp = TimeStamp ?? fallback.TimeStamp,
+            TimeStampAt = TimeStamp is null ? fallback.TimeStampAt : TimeStampAt,
+        };
+    }
 }
 
 /// <summary>Wire compatibility and decoding settings for a connection or profile.</summary>
@@ -439,6 +464,36 @@ public sealed class Settings
         else if (fallback._keepUnreadAnswerDisabled) merged.WithKeepUnreadAnswer(0);
         else if (fallback._keepUnreadAnswer.HasValue) merged.WithKeepUnreadAnswer(fallback._keepUnreadAnswer);
         return merged;
+    }
+
+    /// <summary>
+    /// How a client with these settings writes and reads JSON and XML, the standard for what they do not say: for an
+    /// item (<see cref="Item.Encode(Encoding, Naming)"/>) or a listener (<see cref="ListenerOptions.Naming"/>) that
+    /// should do as the client does. From 1.6.0 on.
+    /// </summary>
+    /// <param name="products">
+    /// The products whose names are understood, which are not in the settings (<see cref="Naming.WithVendor"/>).
+    /// </param>
+    public Naming ToNaming(params string[] products)
+    {
+        ArgumentNullException.ThrowIfNull(products);
+        var naming = new Naming
+        {
+            VendorNames = ExtensionNames == KmipKit.ExtensionNames.ByName,
+            HexadecimalEnumerations = EnumerationNames == KmipKit.EnumerationNames.Hexadecimal,
+            HexadecimalTags = TagNames == KmipKit.TagNames.Hexadecimal,
+            MaskNumbers = MaskNames == KmipKit.MaskNames.Number,
+            HexadecimalNumbers = JsonNumbers == KmipKit.JsonNumbers.Hexadecimal,
+            HexadecimalDateTimes = JsonDateTimes == KmipKit.JsonDateTimes.Hexadecimal,
+            StructureTypes = StructureTypes == KmipKit.StructureTypes.Written,
+            XmlNamespace = XmlNamespace == KmipKit.XmlNamespace.Written,
+            StrictReading = TextReading == KmipKit.TextReading.Strict,
+        };
+        foreach (string product in products)
+        {
+            naming.WithVendor(product);
+        }
+        return naming;
     }
 
     internal static Settings FromNative(KmipSettings s)
@@ -633,6 +688,47 @@ public abstract class Request
     public abstract uint Operation { get; }
 
     internal abstract nint Write(MarshalArena arena);
+
+    /// <summary>
+    /// The payload of this request as an item (<em>Request Payload</em>), as <paramref name="version"/> writes it: what
+    /// goes in the <em>Batch Item</em> of a message the program writes itself (<see cref="Client.Exchange"/>).
+    /// Nothing is sent. The <c>FromItem</c> of each request reads one. From 1.6.0 on.
+    /// </summary>
+    /// <exception cref="KmipException">
+    /// Of kind <see cref="ErrorKind.InvalidRequest"/>: that version cannot say the request.
+    /// </exception>
+    public unsafe Item ToItem(KmipVersion version)
+    {
+        using var arena = new MarshalArena();
+        nint made = arena.AllocPointer();
+        nint error = arena.AllocPointer();
+        KmipException.Check(
+            Native.kmip_request_to_item(Operation, Write(arena), (uint)version, made, error), error);
+        return Item.TakeNative(*(nint*)made, $"invalid {GetType().Name}");
+    }
+
+    /// <summary>Reads the payload of a request of <paramref name="operation"/>.</summary>
+    private protected static unsafe T FromItem<T>(
+        Item payload, uint operation, KmipVersion version, nuint size, Func<nint, T> read)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        using var arena = new MarshalArena();
+        nint request = arena.Alloc(size);
+        *(nuint*)request = size;
+        nint owner = arena.AllocPointer();
+        nint error = arena.AllocPointer();
+        KmipException.Check(
+            Native.kmip_request_from_item(operation, arena.WriteItem(payload), (uint)version, request, owner, error),
+            error);
+        try
+        {
+            return read(request);
+        }
+        finally
+        {
+            Native.kmip_owner_free(*(nint*)owner);
+        }
+    }
 }
 
 /// <summary>Base type of a KMIP operation request expecting <typeparamref name="TResponse"/>.</summary>
@@ -680,6 +776,44 @@ public abstract class Response
         {
             Native.kmip_response_free(response);
         }
+    }
+
+    /// <summary>Reads the payload of a response of <paramref name="operation"/>.</summary>
+    private protected static unsafe T FromItem<T>(
+        Item payload, uint operation, KmipVersion version, nuint size, Func<nint, T> read)
+        where T : Response
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        using var arena = new MarshalArena();
+        nint response = arena.Alloc(size);
+        *(nuint*)response = size;
+        nint error = arena.AllocPointer();
+        KmipException.Check(
+            Native.kmip_response_from_item(operation, arena.WriteItem(payload), (uint)version, response, error),
+            error);
+        try
+        {
+            return read(response);
+        }
+        finally
+        {
+            Native.kmip_response_free(response);
+        }
+    }
+
+    /// <summary>The payload of a response of <paramref name="operation"/>, which <paramref name="write"/> writes.</summary>
+    private protected static unsafe Item ToItem(
+        uint operation, KmipVersion version, nuint size, Action<MarshalArena, nint> write)
+    {
+        using var arena = new MarshalArena();
+        nint response = arena.Alloc(size);
+        *(nuint*)response = size;
+        write(arena, response);
+        nint made = arena.AllocPointer();
+        nint error = arena.AllocPointer();
+        KmipException.Check(
+            Native.kmip_response_to_item(operation, response, (uint)version, made, error), error);
+        return Item.TakeNative(*(nint*)made, "invalid response");
     }
 
     protected Response(
@@ -744,6 +878,13 @@ public interface ITransport : IDisposable
     /// <see cref="KmipException"/> with <see cref="ErrorKind.Configuration"/>, for what the transport finds before it
     /// writes anything. The call fails with that kind, <see cref="KmipException.NothingWasSent"/> is true, and the
     /// transport is kept for the next call. From 1.5.0 on.
+    /// <para>
+    /// The kind of the failure is <see cref="ErrorKind.Connection"/>, but for a <see cref="KmipException"/> of one of the
+    /// other kinds a connection fails with, which is that of the call too: <see cref="ErrorKind.Timeout"/>,
+    /// <see cref="ErrorKind.Tls"/> (the handshake failed, so that nothing was sent), <see cref="ErrorKind.Http"/> and
+    /// <see cref="ErrorKind.InvalidResponse"/>; and for a time-out of .NET (<see cref="TimeoutException"/>, or a
+    /// <c>SocketException</c> of <c>TimedOut</c>), which is <see cref="ErrorKind.Timeout"/>. From 1.6.0 on.
+    /// </para>
     /// </remarks>
     byte[] Exchange(byte[] request);
 
@@ -831,7 +972,8 @@ public interface IAsyncTransport : IDisposable
     /// </summary>
     /// <remarks>
     /// An exception, a task that fails or is cancelled, or a null fails the request with
-    /// <see cref="ErrorKind.Connection"/>. An exchange not answered in 120 seconds, or in the
+    /// <see cref="ErrorKind.Connection"/>, or with the kind of a <see cref="KmipException"/>, as
+    /// <see cref="ITransport.Exchange"/> says. An exchange not answered in <see cref="ExchangeTimeout"/>, or in the
     /// <see cref="Call.WithExchangeTimeout"/> of its request, fails with <see cref="ErrorKind.Timeout"/>; what the task
     /// gives later is dropped. A <see cref="KmipException"/> with <see cref="ErrorKind.Configuration"/>, thrown or from
     /// the task, says that nothing was sent: the request fails with that kind,
@@ -864,6 +1006,12 @@ public interface IAsyncTransport : IDisposable
     /// not block. By default nothing. From 1.5.0 on.
     /// </summary>
     void LimitNextExchange(TimeSpan timeout) { }
+
+    /// <summary>
+    /// How long an exchange may take if its call does not say. Null, the default: 120 seconds; negative: no limit. Asked
+    /// once, by <see cref="AsyncPool.Over"/>. From 1.6.0 on.
+    /// </summary>
+    TimeSpan? ExchangeTimeout => null;
 
     /// <summary>Closes the transport. Default implementation does nothing.</summary>
     void IDisposable.Dispose() { }

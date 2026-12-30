@@ -11,7 +11,6 @@ import { Attributes } from './attributes.ts';
 import { Tag } from './constants.ts';
 import { Item } from './item.ts';
 import type { VendorAttributeName } from './item.ts';
-import { lib } from './native.ts';
 import { kindOf, list } from './values.ts';
 
 /** The attributes of a request: those the shortcut adds, first, then a copy of `given`. `given`
@@ -102,8 +101,8 @@ export function objectType(
   object: Item | null | undefined,
 ): number | null | undefined {
   if (given || !(object instanceof Item)) return given;
-  const found = lib().kmip_item_object_type(object.handle);
-  if (found === 0) {
+  const found = object.objectType();
+  if (found === null) {
     throw new RangeError(
       `${object.toString()} is not a managed object (a Symmetric Key, a Certificate...): give its ` +
         'objectType',

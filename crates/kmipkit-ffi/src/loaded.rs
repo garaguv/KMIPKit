@@ -8,12 +8,26 @@
 //! itself go on after what they serve was freed (the connections of a central
 //! server), and their code would no longer be there.
 
-/// Keeps the library loaded from its first call on.
+#[cfg(any(target_os = "macos", windows, test))]
+use std::sync::atomic::{AtomicBool, Ordering};
+
+/// Keeps the library loaded from its first call on. If the system refuses, the call
+/// goes on, since a program that never closes the library loses nothing, and the next
+/// one asks again: so does the one that starts a central server.
 pub(crate) fn stay() {
     #[cfg(any(target_os = "macos", windows))]
     {
-        static ONCE: std::sync::Once = std::sync::Once::new();
-        ONCE.call_once(system::stay);
+        static STAYS: AtomicBool = AtomicBool::new(false);
+        until_done(&STAYS, system::stay);
+    }
+}
+
+/// Calls `ask` unless it did what it is for once, which `done` says. Two threads may
+/// both call it: to ask twice does no harm.
+#[cfg(any(target_os = "macos", windows, test))]
+fn until_done(done: &AtomicBool, ask: impl FnOnce() -> bool) {
+    if !done.load(Ordering::Acquire) && ask() {
+        done.store(true, Ordering::Release);
     }
 }
 
@@ -31,16 +45,17 @@ mod system {
         fn GetModuleHandleExW(flags: u32, name: *const u16, module: *mut *mut c_void) -> i32;
     }
 
-    pub(super) fn stay() {
+    /// Whether it stays.
+    pub(super) fn stay() -> bool {
         let mut module = null_mut();
         // SAFETY: with these flags the name is an address of this library, and
         // the library stays until the process ends; a place for its handle.
         unsafe {
             GetModuleHandleExW(
                 GET_MODULE_HANDLE_EX_FLAG_PIN | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS,
-                (stay as fn()) as *const u16,
+                (stay as fn() -> bool) as *const u16,
                 &mut module,
-            );
+            ) != 0
         }
     }
 }
@@ -69,18 +84,36 @@ mod system {
         fn dlopen(file: *const c_char, mode: c_int) -> *mut c_void;
     }
 
-    pub(super) fn stay() {
+    /// Whether it stays.
+    pub(super) fn stay() -> bool {
         let mut info = MaybeUninit::<Info>::uninit();
         // SAFETY: an address of this library and a place for the answer, which is
         // whole if it is not 0; the name lives as long as the library, which is
         // loaded: it is only asked for again, and never given back.
         unsafe {
-            if dladdr((stay as fn()) as *const c_void, info.as_mut_ptr()) != 0 {
-                dlopen(
+            dladdr((stay as fn() -> bool) as *const c_void, info.as_mut_ptr()) != 0
+                && !dlopen(
                     info.assume_init_ref().file,
                     RTLD_LAZY | RTLD_NOLOAD | RTLD_NODELETE,
-                );
-            }
+                )
+                .is_null()
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_was_refused_is_asked_again() {
+        let (done, mut asked) = (AtomicBool::new(false), 0);
+        for answer in [false, true, true] {
+            until_done(&done, || {
+                asked += 1;
+                answer
+            });
+        }
+        assert_eq!(asked, 2);
     }
 }

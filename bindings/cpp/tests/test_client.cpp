@@ -3,6 +3,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <future>
 #include <optional>
 #include <thread>
 #include <utility>
@@ -514,9 +515,17 @@ int main() {
             options.crl_file = (server.dir / "ca.crl").string();
             KMIP_CHECK(Client::connect(options).tls_details().has_value());
             options.crl_file.reset();
+            const auto revoked = [&] {
+                const auto refused = error_of<TlsError>([&] { (void)Client::connect(options); }, ErrorKind::Tls);
+                return std::string(refused.what()).find("certificate revoked") != std::string::npos;
+            };
             options.crl_pem = read_file_bytes(server.dir / "revoked.crl");
-            const auto revoked = error_of<TlsError>([&] { (void)Client::connect(options); }, ErrorKind::Tls);
-            KMIP_CHECK(std::string(revoked.what()).find("certificate revoked") != std::string::npos);
+            KMIP_CHECK(revoked());
+            options.crl_pem.reset();
+            options.crl_files = {(server.dir / "ca.crl").string()};
+            KMIP_CHECK(Client::connect(options).tls_details().has_value());
+            options.crl_files = {(server.dir / "revoked.crl").string()};
+            KMIP_CHECK(revoked());
         }},
         {"common_tls_session_reused", [&] {
             const auto number = [&](const std::string& line) {
@@ -906,6 +915,52 @@ int main() {
             }
             KMIP_CHECK(echoed.find("by-the-pool") != std::string::npos);
             KMIP_CHECK(pool.idle() == 1 && pool.in_use() == 0);
+        }},
+        {"common_pool_closed_at_once", [&] {
+            for (const bool waits : {false, true}) {
+                std::promise<void> asked;
+                std::promise<void> goes_on;
+                auto told = goes_on.get_future();
+                auto options = server.tls_options();
+                options.request_hook = [&](const Item&) {
+                    asked.set_value();
+                    told.wait();
+                    return Verdict::send();
+                };
+                auto pool = Pool::open(options, 1);
+                auto client = pool.get();
+                auto sending = std::async(std::launch::async,
+                    [&] { return client.discover_versions({}).protocol_versions.size(); });
+                asked.get_future().wait();
+                std::future<void> closed;
+                if (waits) {
+                    closed = std::async(std::launch::async, [&] { pool.close(); });
+                    while (pool.is_open()) {
+                        std::this_thread::yield();
+                    }
+                } else {
+                    pool.close_now();
+                }
+                KMIP_CHECK(!pool.is_open());
+                const auto refused = [](const auto& use) {
+                    try {
+                        use();
+                    } catch (const ClosedError&) {
+                        return true;
+                    }
+                    return false;
+                };
+                KMIP_CHECK(refused([&] { (void)pool.get(); }));
+                KMIP_CHECK(sending.wait_for(std::chrono::milliseconds(200)) == std::future_status::timeout);
+                KMIP_CHECK(!waits || closed.wait_for(std::chrono::seconds(0)) == std::future_status::timeout);
+                goes_on.set_value();
+                KMIP_CHECK(sending.get() > 0);
+                if (waits) {
+                    closed.get();
+                }
+                KMIP_CHECK(refused([&] { (void)client.discover_versions({}); }));
+                pool.close();
+            }
         }},
         {"the_settings_of_a_batch_add_up", [&] {
             auto options = server.tls_options(server.echo_port);

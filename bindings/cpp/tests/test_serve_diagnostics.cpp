@@ -262,7 +262,8 @@ int main() {
             opts.ca_file = (server.dir / "ca.pem").string();
             opts.accept_timeout = std::chrono::milliseconds(150);
 
-            auto listener = Listener::bind(opts);
+            auto bound = Listener::bind(opts);
+            Listener listener(std::move(bound)); // It is the same after it moves.
             KMIP_CHECK(listener.port() > 0);
 
             bool timed_out = false;
@@ -291,6 +292,22 @@ int main() {
                 [&] { (void)waited.accept(); }, ErrorKind::ListenerClosed);
             KMIP_CHECK(waited.port() != 0);
             waited.close();
+        }},
+        {"common_async_pool_opening_that_is_ended", [&] {
+            // Nobody accepts what connects to it.
+            const auto silent = Listener::bind(listening(server));
+            ClientOptions options{};
+            options.host = "127.0.0.1";
+            options.port = silent.port();
+            options.timeout = std::chrono::minutes(1);
+            options.connect_timeout = std::chrono::minutes(1);
+            std::stop_source ending;
+            const auto started = std::chrono::steady_clock::now();
+            auto opening = AsyncPool::open_async(options, 1, ending.get_token());
+            KMIP_CHECK(opening.wait_for(std::chrono::milliseconds(200)) == std::future_status::timeout);
+            ending.request_stop();
+            (void)error_of<CancelledError>([&] { (void)opening.get(); }, ErrorKind::Cancelled);
+            KMIP_CHECK(std::chrono::steady_clock::now() - started < std::chrono::seconds(20));
         }},
         {"the_handshake_timeout_bounds_a_silent_server", [&] {
             ListenerOptions opts{};
@@ -526,6 +543,13 @@ int main() {
                         "posts " + std::to_string(listener.port()) + " " + what);
                 });
                 auto incoming = listener.incoming();
+#ifndef _WIN32
+                sockaddr_in local{};
+                socklen_t local_size = sizeof(local);
+                KMIP_CHECK_EQ(getsockname(static_cast<int>(incoming.socket()),
+                                  reinterpret_cast<sockaddr*>(&local), &local_size), 0);
+                KMIP_CHECK_EQ(ntohs(local.sin_port), listener.port());
+#endif
                 KMIP_CHECK(incoming.read_exactly(0).empty());
                 const auto start = [&] { return incoming.read_exactly(16); };
                 if (what == "balanced") {
@@ -551,6 +575,7 @@ int main() {
                     closed = true;
                 }
                 KMIP_CHECK(closed);
+                KMIP_CHECK_EQ(incoming.socket(), -1);
                 KMIP_CHECK_EQ(posting.get(), what == "balanced"
                                                  ? "posts 200:application/octet-stream"
                                                  : "posts closed");
@@ -627,6 +652,11 @@ int main() {
             KMIP_CHECK_EQ(posted(server, Listener::bind(options), "once"), POSTED);
             options.crl_pem = revoked;
             KMIP_CHECK_EQ(posted(server, Listener::bind(options), "once"), "posts closed");
+            options.crl_pem.reset();
+            options.crl_files = {(server.dir / "ca.crl").string()};
+            KMIP_CHECK_EQ(posted(server, Listener::bind(options), "once"), POSTED);
+            options.crl_files = {(server.dir / "revoked.crl").string()};
+            KMIP_CHECK_EQ(posted(server, Listener::bind(options), "once"), "posts closed");
             auto both = file_bytes(server.dir / "ca.pem");
             both.insert(both.end(), none.begin(), none.end());
             auto wrong = listening(server);
@@ -653,7 +683,7 @@ int main() {
                 return server.ask_server("posts " + std::to_string(listener.port()) + " silent");
             });
             while (posting.wait_for(std::chrono::seconds(0)) != std::future_status::ready) {
-                // Its time ends, although a handshake is under way.
+                // Its time ends, or the handshake of the one that says nothing.
                 bool ended = false;
                 try {
                     (void)listener.accept();

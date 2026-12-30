@@ -27,11 +27,14 @@ from ctypes import (
     c_uint32,
     c_uint64,
     c_void_p,
+    cast,
 )
 from pathlib import Path
 from typing import Any
 
-from kmipkit import Id
+from kmipkit import Id, _logs
+from kmipkit import _ffi as _core
+from kmipkit import _library as _library_of_the_core
 from kmipkit._library import from_environment, installed, open_library
 from kmipkit.constants import IdKind
 
@@ -273,6 +276,15 @@ class CentralOptions(Structure):
         ("max_message_size", c_size_t),
         ("max_depth", c_size_t),
         ("max_connections_per_client", c_size_t),
+        ("crl_file", c_char_p),
+        ("crl_pem", Bytes),
+        ("server_names", POINTER(c_char_p)),
+        ("server_names_count", c_size_t),
+        ("max_message_items", c_size_t),
+        ("ca_files", POINTER(c_char_p)),
+        ("ca_files_count", c_size_t),
+        ("crl_files", POINTER(c_char_p)),
+        ("crl_files_count", c_size_t),
     ]
 
 
@@ -286,6 +298,7 @@ _S = c_uint32
 #: Every function: its result and its arguments.
 FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_abi_version": (c_uint32, ()),
+    "kmip_agility_log_set": (_S, (c_uint32, _P, _P)),
     "kmip_agility_error_status": (c_uint32, (_P,)),
     "kmip_agility_error_message": (c_char_p, (_P,)),
     "kmip_agility_error_line": (c_size_t, (_P,)),
@@ -354,7 +367,9 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_steps_free": (None, (_P,)),
     "kmip_agility_profile_load_file": (_S, (c_char_p, _PP)),
     "kmip_agility_profile_load_text": (_S, (c_char_p, _PP)),
+    "kmip_agility_loaded": (None, (c_uint32, c_char_p)),
     "kmip_agility_connecting_use": (_S, (_P, POINTER(Connection), _PP)),
+    "kmip_agility_connecting_relay": (_S, (_P, _P, _PP)),
     "kmip_agility_connecting_fail": (_S, (_P, c_char_p, _PP)),
     "kmip_agility_source_folder": (_S, (c_char_p, _PP, _PP)),
     "kmip_agility_source_kmip": (_S, (POINTER(Connection), POINTER(c_char_p), c_size_t, _PP, _PP)),
@@ -465,7 +480,13 @@ def load_library(path: str | os.PathLike[str] | None = None) -> ctypes.CDLL:
             function.restype = result
             function.argtypes = list(arguments)
         _library = library
-        return library
+    # Out of the lock: a handler that is given a line may use this package.
+    _logs.also(
+        lambda level, function: library.kmip_agility_log_set(level, cast(function, _P), None)
+    )
+    # The profiles and the vendors that the program loads into the core are here too.
+    _library_of_the_core.loaded_too(cast(library.kmip_agility_loaded, _core.kmip_loaded_function))
+    return library
 
 
 def lib() -> Any:

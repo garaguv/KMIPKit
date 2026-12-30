@@ -178,8 +178,7 @@ impl SigningKey {
             return Err(Error::Key(format!(
                 "{} bytes are not a digest of {hash:?}",
                 digest.len()
-            ))
-            .before_sending());
+            )));
         }
         self.signed(client, scheme, Input::Digest(digest))
     }
@@ -203,15 +202,14 @@ impl SigningKey {
     ) -> Result<Secret<Vec<u8>>, Error> {
         use HashingAlgorithm::{Sha1, Sha256, Sha384, Sha512};
         if self.public.key.id() != Id::RSA {
-            return Err(Error::Key("only an RSA key decrypts".into()).before_sending());
+            return Err(Error::Key("only an RSA key decrypts".into()));
         }
         let mask = mask.unwrap_or(hash);
         for hash in [hash, mask] {
             if !matches!(hash, Sha1 | Sha256 | Sha384 | Sha512) {
                 return Err(Error::Key(format!(
                     "RSA-OAEP takes SHA-1, SHA-256, SHA-384 or SHA-512, not {hash:?}"
-                ))
-                .before_sending());
+                )));
             }
         }
         let answer = client.send(&DecryptRequest {
@@ -276,8 +274,7 @@ impl SigningKey {
                             "an EC key takes SHA-256, SHA-384 or SHA-512, and no padding",
                         _ => "an Ed25519 key takes neither, and signs messages, not digests",
                     }
-                ))
-                .before_sending());
+                )));
             }
         })
     }

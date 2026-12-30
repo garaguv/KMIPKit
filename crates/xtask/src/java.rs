@@ -22,6 +22,7 @@ use crate::codegen::Spec;
 use crate::ffi;
 use crate::ffi_header;
 use crate::ident;
+use crate::starts;
 
 const HEADER: &str = "crates/kmipkit-ffi/include/kmipkit.h";
 const OPERATIONS_HEADER: &str = "crates/kmipkit-ffi/include/kmipkit_operations.h";
@@ -42,6 +43,8 @@ const PACKAGE: &str = "io.github.kmipkit";
 /// Where the generated files that are not Java go (`resources/...` in the
 /// list of generated files): the resources of the jar.
 const MAIN: &str = "bindings/java/src/main";
+/// Where the tests live: what is generated for them starts with `test/`.
+const TEST: &str = "bindings/java/src/test/java/io/github/kmipkit";
 
 /// The constants of the specification and of the vendors, as C names them.
 const CONSTANTS_HEADER: &str = "crates/kmipkit-ffi/include/kmipkit_constants.h";
@@ -111,7 +114,9 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
     let mut stale = Vec::new();
     let mut wanted = BTreeSet::new();
     for (name, text) in &files {
-        let path = if name.starts_with("resources/") {
+        let path = if let Some(test) = name.strip_prefix("test/") {
+            root.join(TEST).join(test)
+        } else if name.starts_with("resources/") {
             root.join(MAIN).join(name)
         } else {
             out.join(name)
@@ -213,6 +218,14 @@ fn generate(root: &Path) -> Result<Vec<(String, String)>, String> {
         "AsyncOperations.java".into(),
         operations_interface(&operations, true),
     ));
+    files.push((
+        "OperationShortcuts.java".into(),
+        operation_shortcuts(&operations, false)?,
+    ));
+    files.push((
+        "AsyncOperationShortcuts.java".into(),
+        operation_shortcuts(&operations, true)?,
+    ));
     let types = ffi::load_types(root)?;
     for each in &types {
         // Written by hand: a version is compared, and printed as people do.
@@ -268,6 +281,10 @@ fn generate(root: &Path) -> Result<Vec<(String, String)>, String> {
         *text = in_java_names(text, &names);
     }
     files.push(("resources/io/github/kmipkit/c-names.txt".into(), names));
+    files.push((
+        "test/OperationStarts.java".into(),
+        operation_starts(&operations)?,
+    ));
     Ok(files)
 }
 
@@ -645,6 +662,13 @@ fn c_names(
         "kmip_async_pool_cancel".into(),
         "CompletableFuture.cancel".into(),
     );
+    for (c, java) in [
+        ("kmip_settings_naming", "Settings.naming"),
+        ("kmip_error_problem_at", "KmipException.problems()"),
+        ("kmip_vendor_validate", "Kmip.validateVendor"),
+    ] {
+        names.insert(c.into(), java.into());
+    }
     // A vendor's structure from named fields, `kmip_item_<vendor>_<structure>`:
     // the `item()` of the class inside the product's
     // (`kmip_item_cosmian_certificate_attributes` is
@@ -691,7 +715,12 @@ fn c_names(
             if let Some(shorter) = field.name.strip_suffix('s') {
                 methods.push(lower_camel(shorter));
             }
-            let Some(java) = methods.iter().find_map(|m| member(&sources, &class, m)) else {
+            let found: Vec<String> = (methods.iter())
+                .filter_map(|method| member(&sources, &class, method))
+                .collect();
+            // What says it, before what only reads it.
+            let says = found.iter().find(|name| !name.ends_with("()"));
+            let Some(java) = says.or(found.first()).cloned() else {
                 continue;
             };
             names.insert(format!("{}.{}", structure.name, field.name), java.clone());
@@ -2096,6 +2125,13 @@ fn request(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, 
         );
     }
     out.push_str("        return request;\n    }\n\n");
+    payload_of(
+        &mut out,
+        &class,
+        "request",
+        "fromNative",
+        &operation.constant,
+    );
     let _ = writeln!(
         out,
         "    @Override\n    StructLayout responseLayout() {{\n        return {response}.LAYOUT;\n    }}\n\n    \
@@ -2115,6 +2151,29 @@ fn request(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, 
             .collect::<String>()
     );
     Ok(out)
+}
+
+/// The `of` of a request or of a response, which reads its payload from an item.
+fn payload_of(out: &mut String, class: &str, what: &str, read: &str, operation: &str) {
+    let title = if what == "request" {
+        "Request"
+    } else {
+        "Response"
+    };
+    let _ = writeln!(
+        out,
+        "    /**\n     \
+         * Reads this {what} from its payload, an item (<em>{title} Payload</em>). From 1.6.0 on.\n     *\n     \
+         * @param payload the item\n     \
+         * @param version the version of KMIP it is written in\n     \
+         * @return the {what}\n     \
+         * @throws KmipException ({{@link ErrorKind#INVALID_ARGUMENT}}) if it is not the payload of that\n     \
+         *     operation in that version: the message names the field\n     \
+         */\n    \
+         public static {class} of(Item payload, KmipVersion version) {{\n        \
+         return Sending.{what}Of(\n            \
+         payload, io.github.kmipkit.spec.Operation.{operation}, version, LAYOUT, {class}::{read});\n    }}\n"
+    );
 }
 
 /// The line of `write` that writes one field. The writers of text also get
@@ -2275,6 +2334,21 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
             of = operation.constant,
         );
     }
+    payload_of(&mut out, &class, "response", "read", &operation.constant);
+    let _ = writeln!(
+        out,
+        "    /**\n     \
+         * The payload of this response as an item (<em>Response Payload</em>), as {{@code version}}\n     \
+         * writes it, with its {{@code extensions}}: for a transport of the program that answers by\n     \
+         * itself. From 1.6.0 on.\n     *\n     \
+         * @param version the version of KMIP\n     \
+         * @return the item\n     \
+         * @throws KmipException ({{@link ErrorKind#INVALID_ARGUMENT}}) if that version cannot say it\n     \
+         */\n    \
+         public Item item(KmipVersion version) {{\n        \
+         return Sending.item(io.github.kmipkit.spec.Operation.{of}, version, LAYOUT, this::write);\n    }}\n",
+        of = operation.constant,
+    );
     let _ = writeln!(
         out,
         "    /** Reads the C structure the library filled. */\n    \
@@ -2669,6 +2743,171 @@ fn operations_interface(operations: &[Operation], asynchronous: bool) -> String 
     }
     out.push_str("}\n");
     out
+}
+
+/// `OperationShortcuts` or `AsyncOperationShortcuts`: the starts of the Rust
+/// client that `Shortcuts` does not have ([`starts`]).
+fn operation_shortcuts(operations: &[Operation], asynchronous: bool) -> Result<String, String> {
+    let (prefix, returns, by, owner) = if asynchronous {
+        (
+            "Async",
+            "CompletableFuture<R>",
+            "AsyncShortcuts",
+            "AsyncPool",
+        )
+    } else {
+        ("", "R", "Shortcuts", "Client")
+    };
+    let mut imports = vec![
+        "io.github.kmipkit.spec.ObjectType",
+        "io.github.kmipkit.spec.PutFunction",
+        "java.util.List",
+    ];
+    if asynchronous {
+        imports.push("java.util.concurrent.CompletableFuture");
+    }
+    let mut out = file_start(&imports, PACKAGE);
+    let _ = writeln!(
+        out,
+        "/**\n * The shortcuts of the operations that {{@link {by}}} has no class for: each takes\n \
+         * what the Rust client's call of the same name takes, and gives an\n \
+         * {{@link OperationCall}}, whose {{@code with}} sets any other field:\n \
+         * {{@code client.check(id).with(request -> request.leaseTime(60)).send()}}.\n \
+         * docs/java/shortcuts.md has the list. From 1.6.0 on.\n */\n\
+         public sealed interface {prefix}OperationShortcuts permits {by} {{\n    \
+         /**\n     * {{@link {owner}#send(Request, Call)}}.\n     *\n     \
+         * @param <R> the response of the operation\n     * @param request the request\n     \
+         * @param call what it is sent with, or null\n     * @return the response\n     */\n    \
+         <R extends Response> {returns} send(Request<R> request, Call call);\n\n    \
+         /**\n     * {{@link {owner}#validateRequest(Request, Call)}}.\n     *\n     \
+         * @param request the request\n     * @param call what it would be sent with, or null\n     */\n    \
+         void validateRequest(Request<?> request, Call call);\n\n    \
+         /**\n     * {{@link {owner}#previewRequest(Request, Call)}}.\n     *\n     \
+         * @param request the request\n     * @param call what it would be sent with, or null\n     \
+         * @return the message as text\n     */\n    \
+         String previewRequest(Request<?> request, Call call);\n"
+    );
+    for operation in operations {
+        let Some(start) = starts::of(&operation.snake)? else {
+            continue;
+        };
+        let class = operation.request_class();
+        let mut taken = Vec::new();
+        for name in start.takes {
+            let field = operation.request.fields.iter().find(|f| f.name == *name);
+            let field = field.ok_or_else(|| format!("{}: no field {name}", operation.snake))?;
+            let parameter = lower_camel(starts::parameter(&operation.snake, name));
+            let given = |java: &str, value: String| (parameter.clone(), java.to_string(), value);
+            taken.push(match field.kind {
+                Kind::Ids if (operation.snake.as_str(), *name) == starts::ONE => vec![
+                    given("String", format!("List.of(Id.of({parameter}))")),
+                    given("Id", format!("List.of({parameter})")),
+                ],
+                Kind::Id => vec![
+                    given("String", format!("Id.of({parameter})")),
+                    given("Id", format!("Starts.required({parameter})")),
+                ],
+                Kind::Data => vec![
+                    given("byte[]", format!("Starts.data({parameter})")),
+                    given("OperationData", parameter.clone()),
+                ],
+                Kind::Item if *name == "attribute_reference" => {
+                    ["int", "VendorAttributeName", "Item"]
+                        .map(|java| given(java, format!("Starts.attributeReference({parameter})")))
+                        .to_vec()
+                }
+                kind => vec![given(kind.java(), parameter.clone())],
+            });
+        }
+        let fills = match start.fills {
+            None => String::new(),
+            Some((field, starts::Fill::TypeOf(object))) => format!(
+                "\n            .{}(Starts.objectTypeOf({}))",
+                lower_camel(field),
+                lower_camel(object)
+            ),
+            Some((field, starts::Fill::Value(table, value))) => format!(
+                "\n            .{}({}.{})",
+                lower_camel(field),
+                ident::camel(table, table)?,
+                screaming(value)
+            ),
+        };
+        for given in starts::choices(&taken) {
+            let mut docs = format!(
+                "    /**\n     * Starts <em>{}</em>.\n     *\n",
+                operation.title
+            );
+            let mut sets = String::new();
+            let mut parameters = Vec::new();
+            for ((parameter, java, value), name) in given.iter().zip(start.takes) {
+                let _ = writeln!(
+                    docs,
+                    "     * @param {parameter} {{@link {class}#{}}}",
+                    lower_camel(name)
+                );
+                let _ = write!(sets, "\n            .{}({value})", lower_camel(name));
+                parameters.push(format!("{java} {parameter}"));
+            }
+            docs.push_str("     * @return the shortcut, to refine and {@code send()}\n     */\n");
+            let result = if asynchronous {
+                format!("CompletableFuture<{}>", operation.response_class())
+            } else {
+                operation.response_class()
+            };
+            let _ = write!(
+                out,
+                "\n{docs}    default OperationCall<{class}, {result}> {}({}) {{\n        \
+                 return new OperationCall<>(new {class}(){sets}{fills},\n            \
+                 new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));\n    }}\n",
+                operation.method(),
+                parameters.join(", "),
+            );
+        }
+    }
+    out.push_str("}\n");
+    Ok(out)
+}
+
+/// What the test of the operations calls each shortcut of [`operation_shortcuts`] with.
+fn operation_starts(operations: &[Operation]) -> Result<String, String> {
+    let mut cases = String::new();
+    for operation in operations {
+        let Some(start) = starts::of(&operation.snake)? else {
+            continue;
+        };
+        let given: Vec<String> = start
+            .takes
+            .iter()
+            .map(|name| {
+                let one = (operation.snake.as_str(), *name) == starts::ONE;
+                let get = if one { ".get(0)" } else { "" };
+                format!("r.{}(){get}", lower_camel(name))
+            })
+            .collect();
+        let _ = writeln!(
+            cases,
+            "            case {} r -> on.{}({});",
+            operation.request_class(),
+            operation.method(),
+            given.join(", ")
+        );
+    }
+    let mut out = file_start(&[], PACKAGE);
+    out.push_str(
+        "/** The shortcut of each operation, called with the values of a request that has every field. */\n\
+         final class OperationStarts {\n    private OperationStarts() {}\n",
+    );
+    for on in ["Client", "AsyncPool"] {
+        let _ = write!(
+            out,
+            "\n    /** Null for those that are written by hand. */\n    \
+             static Shortcut<?, ?, ?> of({on} on, Request<?> request) {{\n        \
+             return switch (request) {{\n{cases}            default -> null;\n        }};\n    }}\n"
+        );
+    }
+    out.push_str("}\n");
+    Ok(out)
 }
 
 // ---------------------------------------------------------------------------

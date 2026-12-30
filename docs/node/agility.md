@@ -45,7 +45,7 @@ a commit that is not released, build it from the repository, as the
 | `certificates`, `renewCertificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal). |
 | `inventory`, `Inventory` | The keys a client sees, [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on) or [against those of a guard](#keys-by-name-rotation-and-the-inventory). |
 | `CentralServer`, `ClientReport`, `Delivery`, `DeliveryAnswer`, `CentralOptions`, `validate`, `deprecate`, `restore`, `checkWithServer` | [The central server](#a-central-server), and its commands. |
-| `loadProfile(path)`, `loadProfileText(text)` | Load a [server profile](../profiles/format.md) for the `profile` of a `Connection`. Each library has its own: one loaded with the core's `Profile.load` is not seen here. |
+| `loadProfile(path)`, `loadProfileText(text)` | Load a [server profile](../profiles/format.md) for the `profile` of a `Connection`. From 1.6.0 on one loaded with the core's `Profile.load` is there too, and needs no call of this. |
 | `AgilityError`, `AgilityStatus` | What went wrong: `status`, the same as text in `code` (`KMIP_AGILITY_INVALID_POLICY`), and for a policy that cannot be read, its `line`, `column` and `key` (`AgilityErrorFields`). What the server or the connection says is a `KmipError` of the core. |
 
 Of the statuses, `CONFIGURATION` is a setting that cannot be used,
@@ -273,6 +273,41 @@ for it with both, within its [time limit](settings.md): its answer may be the id
 key. If the server had made the key, or the certificate, they do not fail: they
 give it, with what was left to do in its `problems`. If it is that request that
 fails, they fail with its error: the server may have made it.
+
+### A request at a time
+
+From 1.6.0 on, each task has another pair, with `Steps` at the end, which takes the version of KMIP in place of the
+client and gives a `Steps`. It sends nothing: the program does, [its own way](../agility.md#a-task-a-request-at-a-time).
+
+| With a `Client` or an `AsyncPool` | A request at a time |
+|---|---|
+| `guard.key`, `guard.rotate`, `guard.rotateIfDue` | `guard.keySteps`, `guard.rotateSteps`, `guard.rotateIfDueSteps` |
+| `guard.inventory`, `guard.migrate`, `guard.reencrypt` | `guard.inventorySteps`, `guard.migrateSteps`, `guard.reencryptSteps` |
+| `guard.signDual`, `guard.verifyDual` | `guard.signDualSteps`, `guard.verifyDualSteps` |
+| `inventory`, `certificates`, `renewCertificate` | `inventorySteps`, `certificatesSteps`, `renewCertificateSteps` |
+
+```ts
+import type { Client } from 'kmipkit';
+import type { Guard, Rotated } from 'kmipkit-agility';
+
+async function rotateByHand(client: Client, guard: Guard): Promise<Rotated> {
+  const steps = guard.rotateSteps(client.version, 'orders-dek', 'orders');
+  for (let asked = await steps.next(); asked.length > 0; asked = await steps.next()) {
+    try {
+      steps.answer(await client.sendRaw(asked[0]!.request));
+    } catch (error) {
+      steps.fail(error);
+    }
+  }
+  return await steps.result();
+}
+```
+
+Of these tasks only `reencryptSteps` gives several `Step` at once. Send them in one batch, in their
+order, with `batch.ephemeral` on those that are `ephemeral`, and call `steps.answer` with what
+`results.get` gives for each, or `steps.fail` once if the batch fails. `next` fails with an `Error`, and
+changes nothing, if an answer is missing. `close` before the end stops the task: `result` gives the new key if
+there is one, and otherwise fails with a `CancelledError`.
 
 ## Certificates that expire, and their renewal
 
@@ -706,9 +741,10 @@ Instead of a `Connection`, an `OptionsConnection`, `{ options }`, takes the
 `Options` of the core, and nothing else beside it: the whole of a
 connection, over HTTPS, in JSON or XML, with a certificate from memory or in
 PKCS#12, credentials, a profile. The store reads the policies with it, and
-`store.checkWith` checks a KMS with it. A trace and a request hook are of a
-client, and are refused here. A profile is one that the crypto-agility
-library knows. A central server speaks TTLV over TLS only. From 1.4.0 on.
+`store.checkWith` checks a KMS with it. It may
+have a trace and a request hook, from 1.6.0 on: the store makes
+[a client](#a-client-of-the-program) of it each time. A profile and a vendor are
+ones that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on.
 
 ```ts
 import { Encoding } from 'kmipkit';
@@ -775,6 +811,38 @@ const store = new Store(Source.kmip(ofNow, ['payments']));
   and `close()` fail with `ERR_KMIP_REENTRANT`.
 - The copies the library makes of a password are wiped. A text of JavaScript
   cannot be ([secrets](../secrets.md)).
+
+#### A client of the program
+
+A `ClientConnection`, `{ client }`, from that function, makes the store use a client of the
+core, connected already: any, also one over a transport of the program
+(`Client.over`), with its trace, its request hook, its credentials and its
+retries. The requests of the store are requests of that client. From 1.6.0 on.
+
+```ts
+import { Client } from 'kmipkit';
+import { Source, Store } from 'kmipkit-agility';
+
+// A client of the program, with its trace, for each connection of the store.
+const withATrace = async () => ({
+  client: await Client.connect({
+    host: 'policies.example.com',
+    caFile: 'ca.pem',
+    certificateFile: 'client.pem',
+    keyFile: 'client.key',
+    trace: ({ text }) => {
+      console.log(text);
+    },
+  }),
+});
+const store = new Store(Source.central(withATrace));
+```
+
+- **The client is the store's**, which closes it: give a new one each time. To the
+  program it is closed from then on.
+- **For a central server** it is one that `Client.serve` would take: not over HTTPS,
+  nor with a connection for each request.
+- Its functions run on the event loop, and maybe a moment after the store is closed.
 
 A folder, changed while the program runs
 ([`store.ts`](../../bindings/node-agility/examples/store.ts)):
@@ -1008,9 +1076,18 @@ its commands.
 | `maxMessageSize` | 2 MiB | The largest answer of a program to a [check](#whether-a-kms-can-make-the-keys) that is read, in bytes. Anything else that a program sends has 64 KiB at most, whatever this says (from 1.6.0 on). |
 | `maxDepth` | 64 | The deepest nesting accepted, at most 128 |
 | `maxConnectionsPerClient` | 256 | How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on. |
+| `crlFile`, `crlFiles`, `crlPem` | none: nothing is looked for | The certificate revocation lists (CRL), PEM, in a file, in more files or in memory (all count), in which the certificate of each client and those of its chain are looked for: a revoked one is not let in. A file is read again for each connection, and while it cannot be used, or its *Next Update* has passed, nobody is let in ([revoked certificates](../tls-recipes.md#revoked-certificates)). A connection already open goes on. From 1.6.0 on, as the two rows below. |
+| `serverNames` | none: any certificate of the authorities | Lets in only the clients whose certificate is for one of these names, a host name or an IP address. |
+| `maxMessageItems` | 0: 16,384 | The most items of a message of a client, counting each structure and each field. |
 | `messageTimeoutMs` | 120 s, or `timeoutMs` if that is longer or for ever | How long a whole message may take, however its bytes are spread; negative, no limit but `timeoutMs` (from 1.4.0 on) |
 | `minimumTlsVersion` | TLS 1.2 | The oldest TLS accepted |
 | `cipherList`, `cipherSuites` | Mozilla's "intermediate" list for servers; the three suites of TLS 1.3 | The TLS 1.2 ciphers accepted and the TLS 1.3 ones, in OpenSSL's syntax. KMIP Profiles 2.1 (3.1.2) requires `'AES256-SHA256:AES128-SHA256'` of TLS 1.2, which the default leaves out. |
+
+The defaults have names, from 1.6.0 on. Those of a central server: `DEFAULT_EVERY_MS`,
+`DEFAULT_PING_MS`, `DEFAULT_HANDSHAKES`, `DEFAULT_HANDSHAKES_PER_ADDRESS`,
+`DEFAULT_HANDSHAKE_TIMEOUT_MS`, `DEFAULT_MAX_CONNECTIONS`, `DEFAULT_MAX_CONNECTIONS_PER_CLIENT`,
+`DEFAULT_MAX_MESSAGE_SIZE`, `CLIENTS_FILE`, `STATE_FOLDER` and `STATUS_FILE`. Those of a store:
+`DEFAULT_RECONNECT_MS` and `SHORTEST_INTERVAL_MS`, the last one for both.
 
 Zero is the default of each.
 
@@ -1023,7 +1100,7 @@ the clients, in one of two or in both:
 | `certificatePem`, `keyPem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, as the rows below. |
 | `pkcs12`, `pkcs12Password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (not given: an empty one). |
 | `keyPassphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
-| `caFile`, `caPem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
+| `caFile`, `caFiles`, `caPem` | The authorities of the clients' certificates: a PEM file, more files (from 1.6.0 on), PEM in memory, or several of these: all count. |
 
 `central.clients()` gives what it knows of each connection, those open and the last
 256 that ended, a `ClientReport` for each: `number`, `identity` (the subject of its
@@ -1252,3 +1329,6 @@ for (const { cn, outcome } of answers) {
 }
 guard.dispose();
 ```
+
+The `json` of a `KmsReport`, of a `CheckAnswer` and of a `ClientReport` is the document that [every language gives](../agility.md#the-reports-as-json)
+(from 1.6.0 on).

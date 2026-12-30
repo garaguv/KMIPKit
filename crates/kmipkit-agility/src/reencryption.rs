@@ -4,17 +4,17 @@
 //! and the plaintext reaches the program's memory only if it says so, in
 //! [`Secret`]s that are erased.
 
-use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::operations::{
     Data, DecryptRequest, EncryptRequest, EncryptResponse, GetAttributesResponse,
 };
+use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
     self, BlockCipherMode, CryptographicAlgorithm, Enumeration, LinkType, Operation, Tag,
 };
 use kmipkit::{Client, Error, Secret};
 
-use crate::inventory::Against;
+use crate::inventory::{Against, of_the_kind};
 use crate::migration::links;
 use crate::rotation::{
     AnyClient, Failed, as_recipe, ends, find, is_pair, kind_of, linked, now, today, unread,
@@ -276,9 +276,17 @@ async fn accepted(
     } else if of_the_key.is_none() {
         of_the_key = Some(replaced(client, id, key, read).await?);
     }
-    // The parameters win over the key's own, which are read only if needed.
+    use BlockCipherMode::{Aead, Ccm, Gcm};
+    let with_a_tag =
+        |mode: Enumerated<BlockCipherMode>| matches!(mode.known(), Some(Gcm | Ccm | Aead));
+    // The parameters win over the key's own, which are read only if needed: for
+    // the mode, or for the length of its tag.
+    let enough = said.is_some_and(|said| {
+        said.block_cipher_mode
+            .is_some_and(|mode| !with_a_tag(mode) || said.tag_length.is_some())
+    });
     let wanted = [Tag::CryptographicParameters, Tag::CryptographicAlgorithm];
-    if of_the_key.is_none() && said.is_none_or(|said| said.block_cipher_mode.is_none()) {
+    if of_the_key.is_none() && !enough {
         of_the_key = match client.attributes(id, wanted.map(Into::into)).await {
             Err(why) if why.lost() => return Err(why.into()),
             read => read.ok(),
@@ -302,19 +310,18 @@ async fn accepted(
     });
     let algorithm = algorithm.and_then(|found| found.known());
     let mode = all.iter().flatten().find_map(|one| one.block_cipher_mode);
-    use BlockCipherMode::{Aead, Ccm, Gcm};
     let authenticates = match mode {
-        Some(mode) => matches!(mode.known(), Some(Gcm | Ccm | Aead)),
+        Some(mode) => with_a_tag(mode),
         None => algorithm == Some(CryptographicAlgorithm::ChaCha20Poly1305),
     };
     let tag = data.authenticated_encryption_tag.as_ref();
     let tag = tag.map_or(0, Vec::len);
-    // Only who gave the key can say that a tag may be shorter.
-    let length = all.iter().flatten().find_map(|one| one.tag_length);
-    let length = length.map(|length| usize::try_from(length).unwrap_or(0));
-    let whole = match length {
-        Some(length) if listed => length == tag,
-        length => tag.min(length.unwrap_or(tag)) >= SHORTEST_TAG,
+    // As long as they say. Only who gave the key can say that it may be shorter
+    // than the shortest, and nobody that there is none.
+    let whole = match all.iter().flatten().find_map(|one| one.tag_length) {
+        Some(length) if usize::try_from(length) != Ok(tag) => false,
+        Some(_) if listed => tag > 0,
+        _ => tag >= SHORTEST_TAG,
     };
     let why = match (authenticates, mode) {
         (true, _) if whole => return Ok(()),
@@ -681,17 +688,22 @@ impl Guard {
         }
         // The hook sees what an Encrypt writes, which is not the key's type,
         // its name nor its own parameters. As there, what nobody says is not
-        // refused.
-        if let RulesToday::Refused {
-            policy,
-            rule,
-            message,
-        } = against.rules_to_use(Operation::Encrypt, kind, &read, parameters)
-            && policies.mode() == Mode::Enforce
-        {
-            return Err(KeyError::Client(Error::Refused(format!(
-                "{who} does not encrypt so: policy {policy:?}, rule {rule:?}: {message}"
-            ))));
+        // refused. Nor does the recipe say all of the key that a rule may refuse.
+        for rules in [
+            against.rules(kind, &read, of_the_kind),
+            against.rules_to_use(Operation::Encrypt, kind, &read, parameters),
+        ] {
+            if let RulesToday::Refused {
+                policy,
+                rule,
+                message,
+            } = rules
+                && policies.mode() == Mode::Enforce
+            {
+                return Err(KeyError::Client(Error::Refused(format!(
+                    "{who} does not encrypt so: policy {policy:?}, rule {rule:?}: {message}"
+                ))));
+            }
         }
         let data = &data.without_empty();
         accepted(client, data, options, &key, &read).await?;

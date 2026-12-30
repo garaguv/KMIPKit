@@ -42,8 +42,8 @@ msgid "Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations 
 msgstr "Reines Java. Ein `KeyStore` oder ein Provider für jeden `Cipher`: Die Operationen sind die des Servers. Der eine Provider der JCA, [`KmipProvider`](1), signiert und entschlüsselt RSA mit OAEP, mit Schlüsseln, die im KMS bleiben. Was im Programm berechnet wird, sind [Envelope-Verschlüsselung und der Blind Index](2) und der Hash einer langen zu signierenden Nachricht. Ein KMIP-Server."
 
 #: docs/java.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.5.1`, tagged `java-v1.5.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "Version 1.5.1 (das erste stabile Release war 1.0.0): auf Maven Central als `io.github.kmipkit:kmipkit:1.5.1`, mit dem Tag `java-v1.5.1`, mit einem [Changelog](1). Das Jar braucht eine `kmipkit_c` derselben ABI, getrennt als `c-v1.5.1` veröffentlicht ([Releases](2)). Nur eine MAJOR-Version macht ein Programm inkompatibel, auch wenn [eine MINOR strikter sein darf](3). Bisher gegen drei wirkliche Server getestet ([was getestet wurde](4)). Siehe [Stabilität](5)."
+msgid "Version 1.6.0 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.0`, tagged `java-v1.6.0`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgstr "Version 1.6.0 (das erste stabile Release war 1.0.0): auf Maven Central als `io.github.kmipkit:kmipkit:1.6.0`, mit dem Tag `java-v1.6.0`, mit einem [Changelog](1). Das Jar braucht eine `kmipkit_c` derselben ABI, getrennt als `c-v1.6.0` veröffentlicht ([Releases](2)). Nur eine MAJOR-Version macht ein Programm inkompatibel, auch wenn [eine MINOR strikter sein darf](3). Bisher gegen drei wirkliche Server getestet ([was getestet wurde](4)). Siehe [Stabilität](5)."
 
 #: docs/java.md
 msgid "Using it from another language: [Rust](1), [C](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
@@ -54,8 +54,8 @@ msgid "The jar from Maven Central, which from 1.1.0 on carries the native librar
 msgstr "Das Jar von Maven Central, das ab 1.1.0 die native Bibliothek für Linux (x86-64, arm64), macOS (arm64, x86-64) und Windows (x86-64) enthält. Maven:"
 
 #: docs/java.md
-msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.5.1\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
-msgstr "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.5.1\")`, mit `repositories { mavenCentral() }` ([beide, mit den JVM-Flags](1))."
+msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
+msgstr "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`, mit `repositories { mavenCentral() }` ([beide, mit den JVM-Flags](1))."
 
 #: docs/java.md
 msgid "The JVM is allowed native access, and nothing else is needed:"
@@ -99,7 +99,7 @@ msgstr "**In einem eigenen Projekt** fügen Sie die Abhängigkeit aus [Installat
 
 #: docs/java.md
 msgid "The shortcuts are the Rust client's calls, with the same names in Java's case (`create_aes_key` is `createAesKey`), for the 24 requests programs write most ([shortcuts](1)). Under each is the request form, which every one of the sixty-odd operations has: a request class per operation, with a setter per field of KMIP, given to the method of its operation. The shortcut above builds exactly this request:"
-msgstr "Die Kurzformen sind die Aufrufe des Rust-Clients, mit denselben Namen in der Schreibweise von Java (`create_aes_key` ist `createAesKey`), für die 24 Anfragen, die Programme am häufigsten schreiben ([Kurzformen](1)). Unter jeder liegt die Anfrageform, die jede der gut sechzig Operationen hat: eine Anfrageklasse je Operation, mit einem Setter je Feld von KMIP, der Methode ihrer Operation übergeben. Die Kurzform oben baut genau diese Anfrage:"
+msgstr "Die Kurzformen sind die Aufrufe des Rust-Clients, mit denselben Namen in der Schreibweise von Java (`create_aes_key` ist `createAesKey`), für die 24 Anfragen, die in Programmen am häufigsten vorkommen ([Kurzformen](1)). Unter jeder liegt die Anfrageform, die jede der gut sechzig Operationen hat: eine Anfrageklasse je Operation, mit einem Setter je Feld von KMIP, der Methode ihrer Operation übergeben. Die Kurzform oben baut genau diese Anfrage:"
 
 #: docs/java.md
 msgid "**`Client`** is one connection to one server. It is made by `Client.connect(options)`; `ClientOptions` is where everything about the connection is said, once ([every setting](1)). It is `AutoCloseable`."
@@ -218,8 +218,8 @@ msgid "The Javadoc, below"
 msgstr "Das Javadoc, unten"
 
 #: docs/java.md
-msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.5.1-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.5.1`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
-msgstr "Das Javadoc ist die Referenz zum Durchsuchen: Jede Operation ist eine Methode von `Client` (das Interface `Operations`), jede Kurzform auch (das Interface `Shortcuts`, die Klassen, die es zurückgibt), jede Anfrage und Antwort eine Klasse von `io.github.kmipkit`, jedes Tag, jede Aufzählung und jede Maske der Spezifikation eine Konstante von `io.github.kmipkit.spec`. Es wird mit dem Jar veröffentlicht, als `kmipkit-1.5.1-javadoc.jar` auf Maven Central (und im GitHub-Release `java-v1.5.1`), das eine IDE von selbst anhängt, wie sie es mit dem Quelltext-Jar tut. Das Projekt betreibt keine Website mit dem Javadoc. Um es in einem Browser zu lesen, bauen Sie es aus einem Klon und öffnen `bindings/java/target/reports/apidocs/index.html`:"
+msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.6.0-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.6.0`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
+msgstr "Das Javadoc ist die Referenz zum Durchsuchen: Jede Operation ist eine Methode von `Client` (das Interface `Operations`), jede Kurzform auch (das Interface `Shortcuts`, die Klassen, die es zurückgibt), jede Anfrage und Antwort eine Klasse von `io.github.kmipkit`, jedes Tag, jede Aufzählung und jede Maske der Spezifikation eine Konstante von `io.github.kmipkit.spec`. Es wird mit dem Jar veröffentlicht, als `kmipkit-1.6.0-javadoc.jar` auf Maven Central (und im GitHub-Release `java-v1.6.0`), das eine IDE von selbst anhängt, wie sie es mit dem Quelltext-Jar tut. Das Projekt betreibt keine Website mit dem Javadoc. Um es in einem Browser zu lesen, bauen Sie es aus einem Klon und öffnen `bindings/java/target/reports/apidocs/index.html`:"
 
 #: docs/java.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`encrypt`, `decrypt`, `newKey`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as `byte[]`. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
@@ -238,8 +238,8 @@ msgid "`Kmip.libraryVersion()` and `Kmip.openSslVersion()` say which library and
 msgstr "`Kmip.libraryVersion()` und `Kmip.openSslVersion()` sagen, mit welcher Bibliothek und welchem OpenSSL das Programm läuft. Was im Jar ist und wie stattdessen eine eigene Bibliothek zu verwenden ist, steht [unten](1)."
 
 #: docs/java/install.md
-msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.5.1, the latest C library 1.5.1, of ABI 2."
-msgstr "Das Binding besteht aus zwei Teilen: den Java-Klassen (keine Abhängigkeit außer dem Modul `java.base`; nur [`Telemetry`](1) braucht eine, die das Programm hinzufügt) und der Bibliothek selbst, in Rust, hinter ihrer C-ABI (`libkmipkit_c.so` unter Linux, `libkmipkit_c.dylib` unter macOS, `kmipkit_c.dll` unter Windows), ein Build je System und Prozessor. Das Jar braucht eine Bibliothek der Binärschnittstelle, für die es generiert wurde (seine ABI, `Kmip.abiVersion()`; [die Bibliothek und das Jar](2)). Bis 1.0.0 hatte das Jar keine Bibliothek: Sie kam aus dem Archiv eines C-Releases oder einem Build, und der JVM wurde gesagt, wo sie war ([eine eigene Bibliothek](3)). Das Jar hat das Tag `java-vX.Y.Z`, die C-Bibliothek `c-vX.Y.Z`, jedes mit seiner eigenen Version; das neueste Jar ist 1.5.1, die neueste C-Bibliothek 1.5.1, mit ABI 2."
+msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.6.0, the latest C library 1.6.0, of ABI 2."
+msgstr "Das Binding besteht aus zwei Teilen: den Java-Klassen (keine Abhängigkeit außer dem Modul `java.base`; nur [`Telemetry`](1) braucht eine, die das Programm hinzufügt) und der Bibliothek selbst, in Rust, hinter ihrer C-ABI (`libkmipkit_c.so` unter Linux, `libkmipkit_c.dylib` unter macOS, `kmipkit_c.dll` unter Windows), ein Build je System und Prozessor. Das Jar braucht eine Bibliothek der Binärschnittstelle, für die es generiert wurde (seine ABI, `Kmip.abiVersion()`; [die Bibliothek und das Jar](2)). Bis 1.0.0 hatte das Jar keine Bibliothek: Sie kam aus dem Archiv eines C-Releases oder einem Build, und der JVM wurde gesagt, wo sie war ([eine eigene Bibliothek](3)). Das Jar hat das Tag `java-vX.Y.Z`, die C-Bibliothek `c-vX.Y.Z`, jedes mit seiner eigenen Version; das neueste Jar ist 1.6.0, die neueste C-Bibliothek 1.6.0, mit ABI 2."
 
 #: docs/java/install.md
 msgid "A Java runtime"
@@ -342,8 +342,8 @@ msgid "`--release` is the build to deploy: about a tenth of the size of the debu
 msgstr "`--release` ist der Build zum Ausliefern: etwa ein Zehntel der Größe des Debug-Builds, den `cargo build -p kmipkit-ffi` in `target/debug/` hinterlässt und der unter Linux über 100 MB groß ist. Beide verhalten sich gleich."
 
 #: docs/java/install.md
-msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.5.1/`):"
-msgstr "`mvn install` kompiliert die Klassen, erzeugt drei Jars in `bindings/java/target/` und kopiert sie in das lokale Maven-Repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.5.1/`):"
+msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`):"
+msgstr "`mvn install` kompiliert die Klassen, erzeugt drei Jars in `bindings/java/target/` und kopiert sie in das lokale Maven-Repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`):"
 
 #: docs/java/install.md
 msgid "Its sources, for the IDE."
@@ -434,8 +434,8 @@ msgid "`argLine`, `jvmArgs`: [above](1)."
 msgstr "`argLine`, `jvmArgs`: [oben](1)."
 
 #: docs/java/install.md
-msgid "The manifest of `kmipkit-1.5.1.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
-msgstr "Auch das Manifest von `kmipkit-1.5.1.jar` enthält `Enable-Native-Access: ALL-UNNAMED`, aber Java liest dieses Attribut nur aus dem Jar, das `java -jar` gegeben wird: Es dient dem Befehl des Jars ([die Sonde](1)), und für eine Bibliothek auf dem Klassenpfad ändert es nichts."
+msgid "The manifest of `kmipkit-1.6.0.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
+msgstr "Auch das Manifest von `kmipkit-1.6.0.jar` enthält `Enable-Native-Access: ALL-UNNAMED`, aber Java liest dieses Attribut nur aus dem Jar, das `java -jar` gegeben wird: Es dient dem Befehl des Jars ([die Sonde](1)), und für eine Bibliothek auf dem Klassenpfad ändert es nichts."
 
 #: docs/java/install.md
 msgid "The library is loaded the first time a class of the binding needs it, once per JVM. It is looked for in this order:"
@@ -534,8 +534,8 @@ msgid "The jar is generated for one binary interface of the C library, its ABI (
 msgstr "Das Jar ist für eine Binärschnittstelle der C-Bibliothek generiert, ihre ABI (`Abi.ABI_VERSION`, heute `2`). Wenn die Bibliothek geladen wird, fragt das Jar sie nach ihrer ABI (`kmip_abi_version()`) und lehnt eine mit einer anderen ab, es sei denn, die System-Property `kmipkit.library.checkAbi` ist `false` ([Fehlerbehebung](1)). `Kmip.abiVersion()` liefert die ABI der geladenen Bibliothek, `Kmip.libraryVersion()` ihre Version und `Kmip.libraryPath()` (ab 1.3.0) ihre Datei ([Diagnose](2)), zur Information."
 
 #: docs/java/install.md
-msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.5.1` and the library of `c-v1.5.1` are such a pair, and so are a jar and a library built from the same commit."
-msgstr "Ein Jar und eine Bibliothek funktionieren zusammen, wenn sie dieselbe ABI haben und die Bibliothek das Release ist, gegen das das Jar generiert wurde, oder ein neueres ([Releases](1)). Das Jar von `java-v1.5.1` und die Bibliothek von `c-v1.5.1` sind ein solches Paar, ebenso ein Jar und eine Bibliothek, die aus demselben Commit gebaut sind."
+msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.6.0` and the library of `c-v1.6.0` are such a pair, and so are a jar and a library built from the same commit."
+msgstr "Ein Jar und eine Bibliothek funktionieren zusammen, wenn sie dieselbe ABI haben und die Bibliothek das Release ist, gegen das das Jar generiert wurde, oder ein neueres ([Releases](1)). Das Jar von `java-v1.6.0` und die Bibliothek von `c-v1.6.0` sind ein solches Paar, ebenso ein Jar und eine Bibliothek, die aus demselben Commit gebaut sind."
 
 #: docs/java/install.md
 msgid "The module path"
@@ -783,15 +783,15 @@ msgstr "Ein Client des Key Management Interoperability Protocol (KMIP 2.0, 2.1 u
 
 #: bindings/java/README.md
 msgid "The calls are the Rust client's, with the same names in Java's case (`create_aes_key` is `createAesKey`): the [shortcuts](1) start the requests programs write most. Every operation of KMIP also has its request class (`connected.create(new CreateRequest()...)`), with a setter for every field."
-msgstr "Die Aufrufe sind die des Rust-Clients, mit denselben Namen in der Schreibweise von Java (`create_aes_key` ist `createAesKey`): Die [Kurzformen](1) beginnen die Anfragen, die Programme am häufigsten schreiben. Jede Operation von KMIP hat auch ihre Anfrageklasse (`connected.create(new CreateRequest()...)`), mit einem Setter für jedes Feld."
+msgstr "Die Aufrufe sind die des Rust-Clients, mit denselben Namen in der Schreibweise von Java (`create_aes_key` ist `createAesKey`): Die [Kurzformen](1) beginnen die Anfragen, die in Programmen am häufigsten vorkommen. Jede Operation von KMIP hat auch ihre Anfrageklasse (`connected.create(new CreateRequest()...)`), mit einem Setter für jedes Feld."
 
 #: bindings/java/README.md
 msgid "**The guide is [`docs/java.md`](1)**: what it needs, a first request in five minutes, a page per task, every setting, every exception, threads, troubleshooting. The examples, one program per task, are in [`examples`](2)."
 msgstr "**Die Anleitung ist [`docs/java.md`](1)**: was es braucht, eine erste Anfrage in fünf Minuten, eine Seite je Aufgabe, jede Einstellung, jede Exception, Threads, Fehlerbehebung. Die Beispiele, ein Programm je Aufgabe, sind in [`examples`](2)."
 
 #: bindings/java/README.md
-msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.5.1` (released as `java-v1.5.1`: [releases](1)):"
-msgstr "Das Jar ist auf Maven Central als `io.github.kmipkit:kmipkit:1.5.1` (veröffentlicht als `java-v1.5.1`: [Releases](1)):"
+msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.6.0` (released as `java-v1.6.0`: [releases](1)):"
+msgstr "Das Jar ist auf Maven Central als `io.github.kmipkit:kmipkit:1.6.0` (veröffentlicht als `java-v1.6.0`: [Releases](1)):"
 
 #: bindings/java/README.md
 msgid "From 1.1.0 on it carries the native library for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); on Linux it uses the system's OpenSSL 3 when there is one, its own otherwise. Up to 1.0.0 the library came from the archive of a C release, or was built from source ([installing](1))."
@@ -842,8 +842,8 @@ msgid "One program per task."
 msgstr "Ein Programm je Aufgabe."
 
 #: bindings/java/README.md
-msgid "Licence: Apache-2.0. Version 1.5.1 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
-msgstr "Lizenz: Apache-2.0. Version 1.5.1 (das erste stabile Release war 1.0.0) ([Stabilität](1), [Changelog](2)). Das Jar braucht eine native Bibliothek mit der ABI, für die es generiert wurde (`Abi.ABI_VERSION`, 2), und lehnt beim Laden eine mit einer anderen ab."
+msgid "Licence: Apache-2.0. Version 1.6.0 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
+msgstr "Lizenz: Apache-2.0. Version 1.6.0 (das erste stabile Release war 1.0.0) ([Stabilität](1), [Changelog](2)). Das Jar braucht eine native Bibliothek mit der ABI, für die es generiert wurde (`Abi.ABI_VERSION`, 2), und lehnt beim Laden eine mit einer anderen ab."
 
 #: docs/java/connecting.md
 msgid "Part of the [Java guide](1). The program to start from is [`Connect.java`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
@@ -1078,6 +1078,10 @@ msgid "A transport that finds, before it writes anything, that it cannot send (a
 msgstr "Ein Transport, der, bevor er etwas schreibt, feststellt, dass er nicht senden kann (eine zu große Nachricht für den Tunnel, ein Tunnel, der noch nicht steht), sagt es mit `new KmipException(ErrorKind.CONFIGURATION, why)`. Der Aufruf schlägt mit dieser Art fehl, und `nothingWasSent()` ist true. Der Transport wird nicht geschlossen: Der nächste Aufruf verwendet ihn. Ab 1.5.0."
 
 #: docs/java/connecting.md
+msgid "Whatever else `exchange` throws is the kind `CONNECTION` in the call, and the transport is closed. `new KmipException(kind, why)` of another kind that a connection fails with is that of the call too, from 1.6.0 on: `TIMEOUT`, `TLS` (the handshake failed, so that nothing was sent), `HTTP` and `INVALID_RESPONSE`. A `SocketTimeoutException`, a `TimeoutException` or an `HttpTimeoutException` is `TIMEOUT`."
+msgstr "Wirft `exchange` irgendetwas anderes, ist das im Aufruf die Art `CONNECTION`, und der Transport wird geschlossen. `new KmipException(kind, why)` einer anderen Art, an der eine Verbindung scheitern kann, behält ab 1.6.0 auch im Aufruf seine Art: `TIMEOUT`, `TLS` (der Handshake ist fehlgeschlagen, es wurde also nichts gesendet), `HTTP` und `INVALID_RESPONSE`. Eine `SocketTimeoutException`, eine `TimeoutException` oder eine `HttpTimeoutException` ist `TIMEOUT`."
+
+#: docs/java/connecting.md
 msgid "The method runs on the thread that called the client, inside the call: [what such a function may do](1)."
 msgstr "Die Methode läuft in dem Thread, der den Client aufgerufen hat, innerhalb des Aufrufs: [was eine solche Funktion tun darf](1)."
 
@@ -1139,11 +1143,7 @@ msgstr "Teil der [Java-Anleitung](1). Wie die Dinge von KMIP in Java aussehen: d
 
 #: docs/java/requests.md
 msgid "This page is the request form: a request object per operation, with a setter per field, given to the method of its operation. The [shortcuts](1) (`client.createAesKey(256).name(\"k\").send()`) build the same objects for the 24 requests programs write most, and are what the other pages start with. The request form is the one to use:"
-msgstr "Diese Seite ist die Anfrageform: ein Anfrageobjekt je Operation, mit einem Setter je Feld, der Methode seiner Operation übergeben. Die [Kurzformen](1) (`client.createAesKey(256).name(\"k\").send()`) bauen dieselben Objekte für die 24 Anfragen, die Programme am häufigsten schreiben, und mit ihnen beginnen die anderen Seiten. Die Anfrageform ist zu verwenden:"
-
-#: docs/java/requests.md
-msgid "for an operation that has no shortcut (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"
-msgstr "für eine Operation, die keine Kurzform hat (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll* …);"
+msgstr "Diese Seite ist die Anfrageform: ein Anfrageobjekt je Operation, mit einem Setter je Feld, der Methode seiner Operation übergeben. Die [Kurzformen](1) (`client.createAesKey(256).name(\"k\").send()`) bauen dieselben Objekte für die 24 Anfragen, die in Programmen am häufigsten vorkommen, und mit ihnen beginnen die anderen Seiten. Die Anfrageform ist zu verwenden:"
 
 #: docs/java/requests.md
 msgid "for a field no shortcut sets, when `.with(request -> ...)` on the shortcut is not simpler;"
@@ -1278,8 +1278,8 @@ msgid "A request is a plain object. It can be built first and sent later, sent t
 msgstr "Eine Anfrage ist ein einfaches Objekt. Sie lässt sich zuerst bauen und später senden, zweimal senden oder zwischen zwei Sendungen ändern: Was sie enthält, wird beim Senden kopiert. Eine Antwort ist ein Record, dessen Werte beim Eintreffen nach Java kopiert wurden: Nichts darin zeigt in die Bibliothek, und sie bleibt gültig, nachdem der Client geschlossen ist."
 
 #: docs/java/requests.md
-msgid "Enumerations are `int`, not Java `enum`s, so that a value the binding does not know (a vendor's, a later KMIP's) can be sent and received as it is. `Kmip.valueName(Tag.STATE, value)` gives the name of a value, and `Kmip.tagName(tag)` of a tag; both return null for a number they do not know."
-msgstr "Aufzählungen sind `int`, keine `enum`s von Java, damit ein Wert, den das Binding nicht kennt (der eines Herstellers, eines späteren KMIP), gesendet und empfangen werden kann, wie er ist. `Kmip.valueName(Tag.STATE, value)` liefert den Namen eines Werts und `Kmip.tagName(tag)` den eines Tags; beide geben bei einer Nummer, die sie nicht kennen, null zurück."
+msgid "Enumerations are `int`, not Java `enum`s, so that a value the binding does not know (a vendor's, a later KMIP's) can be sent and received as it is. `Kmip.valueName(Tag.STATE, value)` gives the name of a value, and `Kmip.tagName(tag)` of a tag; both return null for a number they do not know. The other way round, for a name that a program reads from its configuration, `Kmip.valueFromName(Tag.HASHING_ALGORITHM, \"SHA-256\")` and `Kmip.tagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `Kmip.valueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `Kmip.tagInVersion` does of a tag. `Kmip.tagWireName(tag)` and `Kmip.valueWireName(tag, value)` give the name of JSON and XML; `Kmip.allTags()` is every tag, and `Kmip.valuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. `Kmip.valueName`, `Kmip.tagName` and `Kmip.tagInVersion` were there before; the rest is from 1.6.0 on."
+msgstr "Enumerationen sind `int` und keine `enum`s von Java, damit sich ein Wert, den das Binding nicht kennt (der eines Herstellers, der eines späteren KMIP), so senden und empfangen lässt, wie er ist. `Kmip.valueName(Tag.STATE, value)` liefert den Namen eines Werts und `Kmip.tagName(tag)` den eines Tags; beide geben null für eine Nummer zurück, die sie nicht kennen. Umgekehrt, für einen Namen, den ein Programm aus seiner Konfiguration liest, nehmen `Kmip.valueFromName(Tag.HASHING_ALGORITHM, \"SHA-256\")` und `Kmip.tagFromName(\"Unique Identifier\")` den Namen der Spezifikation oder den von JSON und XML (`SHA_256`, `UniqueIdentifier`), so wie er dort geschrieben ist; `Kmip.valueInVersion(tag, value, version)` sagt, ob es einen Wert in einer Version von KMIP gibt, wie `Kmip.tagInVersion` es für ein Tag sagt. `Kmip.tagWireName(tag)` und `Kmip.valueWireName(tag, value)` liefern den Namen von JSON und XML; `Kmip.allTags()` ist jedes Tag und `Kmip.valuesOf(tag)` jeder Wert der Enumeration, die zu einem Tag gehört, oder jedes Bit seiner Maske. Eine *PKCS#11 Function* und ein *PKCS#11 Return Code* haben die Namen von PKCS#11 (`C_Initialize`, `OK`); in einer Nachricht stehen sie als Nummer. `Kmip.valueName`, `Kmip.tagName` und `Kmip.tagInVersion` gab es schon vorher; der Rest ist ab 1.6.0."
 
 #: docs/java/requests.md
 msgid "An identifier is a text the server chose. Where KMIP allows other forms, an `Id` says which:"
@@ -1518,6 +1518,10 @@ msgid "**The credentials of the client are not added**: the message has to have 
 msgstr "**Die Zugangsdaten des Clients werden nicht hinzugefügt**: Die Nachricht muss ihre eigenen haben, oder der Server muss den Client an seinem Zertifikat erkennen. Die Nachricht wird gesendet, wie sie ist, und die Antwort wird nicht beurteilt: Eine Ablehnung des Servers ist eine Antwort wie jede andere, keine Exception. Was zur Verbindung gehört, gilt: ihre Größengrenzen, ihre Zeitlimits (`Call.exchangeTimeout` für diese Nachricht), ihre Kodierung (eine Verbindung in JSON oder XML übersetzt die beiden), das Wiederöffnen, wenn sie verloren ging, und der Trace. Eine Nachricht, die den Server erreicht haben kann, wird nie erneut gesendet. Der [Anfrage-Hook](1) bekommt sie zu sehen und lässt sie durch oder lehnt sie ab. `AsyncPool.exchange` tut es, ohne zu warten."
 
 #: docs/java/requests.md
+msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `INVALID_REQUEST`, and an item that is not the payload of that operation an `INVALID_ARGUMENT`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
+msgstr "Es funktioniert für jede Operation, in beide Richtungen: auch eine Anfrage aus ihrem Item, wie es bei einem Transport des Programms ankommt oder in einem [Anfrage-Hook](1) zu sehen ist, und das Item einer Antwort, für einen Transport, der von sich aus antwortet. Die `extensions` einer Antwort gehen mit, und sonst nichts von dem, was um das Payload herum steht. Eine Anfrage, die sich in der Version nicht ausdrücken lässt, ergibt `INVALID_REQUEST`, und ein Item, das nicht das Payload dieser Operation ist, `INVALID_ARGUMENT`. Der Rest der Nachricht, ihr Header und ihre Batch-Elemente, ist [über seine Tags](2) erreichbar."
+
+#: docs/java/requests.md
 msgid "The names are the specification's, in Java's case."
 msgstr "Die Namen sind die der Spezifikation, in der Schreibweise von Java."
 
@@ -1550,8 +1554,8 @@ msgid "The shortcut builds that same `CreateRequest`, and what is sent is the sa
 msgstr "Die Kurzform baut denselben `CreateRequest`, und was gesendet wird, ist Byte für Byte dasselbe. Was jede Kurzform außer ihren Argumenten in ihre Anfrage legt (hier den Objekttyp, den Algorithmus und die Länge, zuerst in der Liste), ist in jeder Sprache dasselbe und einmal in [shortcuts.md](1) aufgeführt."
 
 #: docs/java/shortcuts.md
-msgid "The [request form](1) stays: it has every field of every operation, and it is what to use for an operation or a field no shortcut covers ([below](2))."
-msgstr "Die [Anfrageform](1) bleibt: Sie hat jedes Feld jeder Operation, und sie ist für eine Operation oder ein Feld zu verwenden, das keine Kurzform abdeckt ([unten](2))."
+msgid "The [request form](1) stays: it has every field of every operation, and it is what to use for a field no shortcut covers ([below](2))."
+msgstr "Die [Anfrageform](1) bleibt: Sie hat jedes Feld jeder Operation, und sie ist für ein Feld zu verwenden, das keine Kurzform abdeckt ([unten](2))."
 
 #: docs/java/shortcuts.md
 msgid "**A start** is a method of `Client` (from the interface `Shortcuts`) and of `AsyncPool` (from `AsyncShortcuts`), next to the method of the same operation that takes a request: `client.get(key)` beside `client.get(new GetRequest()...)`. A `Pool` lends `Client`s, which have them."
@@ -1575,7 +1579,7 @@ msgstr "Eine Kurzform lässt sich noch einmal senden oder ändern und noch einma
 
 #: docs/java/shortcuts.md
 msgid "The 24 of [the Rust shortcuts](1), the requests programs write most. Each takes Rust's arguments in Rust's order; where Rust takes an identifier, Java takes a `String` or an `Id`. None takes `null`: it throws `NullPointerException` before anything is sent."
-msgstr "Die 24 von [den Rust-Kurzformen](1), die Anfragen, die Programme am häufigsten schreiben. Jede nimmt die Argumente von Rust in der Reihenfolge von Rust; wo Rust eine Kennung nimmt, nimmt Java einen `String` oder eine `Id`. Keine nimmt `null`: Es wirft `NullPointerException`, bevor etwas gesendet wird."
+msgstr "Die 24 von [den Rust-Kurzformen](1), die Anfragen, die in Programmen am häufigsten vorkommen. Jede nimmt die Argumente von Rust in der Reihenfolge von Rust; wo Rust eine Kennung nimmt, nimmt Java einen `String` oder eine `Id`. Keine nimmt `null`: Es wirft `NullPointerException`, bevor etwas gesendet wird."
 
 #: docs/java/shortcuts.md
 msgid "A start has the name of the operation's method of the request form when Rust's call does (`register(Item)` and `register(RegisterRequest)`, `get(String)`, `get(Id)` and `get(GetRequest)`): Java chooses by the type of the argument, so the common calls are written as in Rust. A `null` written as is has no type to choose by, and `client.register(null)` does not compile (*reference to register is ambiguous*); neither method would take it anyway. A variable that may be null has its type, and chooses: `client.register(object)` with `Item object` is the shortcut."
@@ -1618,8 +1622,12 @@ msgid "**the *Attribute Reference* itself**, an `Item`, sent as it is."
 msgstr "**die *Attribute Reference* selbst**, ein `Item`, gesendet, wie es ist."
 
 #: docs/java/shortcuts.md
-msgid "The other operations of KMIP (*Query*, *Export*, *Derive Key*...) have no shortcut in Java: Rust's calls for them, and for the starts above, are in [rust/operations.md](1); in Java they are the request form, `client.query(new QueryRequest()...)`, as [operations](2) lists."
-msgstr "Die anderen Operationen von KMIP (*Query*, *Export*, *Derive Key* …) haben in Java keine Kurzform: Die Aufrufe von Rust dafür und für die Anfänge oben stehen in [rust/operations.md](1); in Java sind sie die Anfrageform, `client.query(new QueryRequest()...)`, wie [Operationen](2) sie aufführt."
+msgid "From 1.6.0 on there is one for each other operation too, which takes what Rust's takes. It gives an `OperationCall`, which has what every shortcut has: any other field is set with `.with(request -> ...)`."
+msgstr "Ab 1.6.0 gibt es auch für jede andere Operation eine, mit denselben Argumenten wie in Rust. Sie liefert einen `OperationCall`, der hat, was jede Kurzform hat: Jedes andere Feld wird mit `.with(request -> ...)` gesetzt."
+
+#: docs/java/shortcuts.md
+msgid "The *Object Type* of `import_` is read from the object, that of `createSplitKey` is *Split Key*, and the *Put Function* of `put` is *New*."
+msgstr "Der *Object Type* von `import_` wird aus dem Objekt gelesen, der von `createSplitKey` ist *Split Key*, und die *Put Function* von `put` ist *New*."
 
 #: docs/java/shortcuts.md
 msgid "What adds to a request. Each is on the classes of the Rust calls that have it, and nowhere else."
@@ -1778,8 +1786,8 @@ msgid "**Any field** of the request is `.with(request -> ...)`, which gets the r
 msgstr "**Jedes Feld** der Anfrage ist `.with(request -> ...)`, das die Anfrage selbst bekommt: Jeder Setter der [Anfrageform](1) ist da."
 
 #: docs/java/shortcuts.md
-msgid "**An operation with no shortcut** is the request form."
-msgstr "**Eine Operation ohne Kurzform** ist die Anfrageform."
+msgid "**An operation of a vendor** is [`sendOperation`](1)."
+msgstr "**Eine Operation eines Herstellers** ist [`sendOperation`](1)."
 
 #: docs/java/shortcuts.md
 msgid "Is"
@@ -1878,8 +1886,8 @@ msgid "`.privateKeyAttribute(item)` and `.publicKeyAttribute(item)` add an attri
 msgstr "`.privateKeyAttribute(item)` und `.publicKeyAttribute(item)` fügen ein Attribut nur für einen Schlüssel hinzu."
 
 #: docs/java/keys.md
-msgid "A key derived from another, here with PBKDF2 from a secret the server holds (*Derive Key* has no shortcut: the request form):"
-msgstr "Ein aus einem anderen abgeleiteter Schlüssel, hier mit PBKDF2 aus einem Geheimnis, das der Server hält (*Derive Key* hat keine Kurzform: die Anfrageform):"
+msgid "A key derived from another, here with PBKDF2 from a secret the server holds (*Derive Key*, in the request form):"
+msgstr "Ein aus einem anderen abgeleiteter Schlüssel, hier mit PBKDF2 aus einem Geheimnis, das der Server hält (*Derive Key*, in der Anfrageform):"
 
 #: docs/java/keys.md
 msgid "A secret that is not a key (a password, a seed) is a *Secret Data* object, stored with [*Register*](1). Split keys are `client.createSplitKey` and `client.joinSplitKey`. Which algorithms, lengths and curves a server has is the server's to say: [what was tested](2) lists them for the servers this project tests against."
@@ -1892,6 +1900,10 @@ msgstr "Wie `Attributes` und `Item` gebaut und gelesen werden, steht unter [Anfr
 #: docs/java/keys.md
 msgid "**Links.** A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Type*, and in 3.0 an attribute for each kind of link (*Replacement Object Link*...). `Item.linkTag(linkType, version)` is the tag of the link in a version, `Item.link(linkType, id, version)` makes the attribute, and `item.asLink()` reads one in either form, as an `Item.Link`:"
 msgstr "**Verknüpfungen.** Eine Verknüpfung mit einem anderen Objekt ist in KMIP 2.0 und 2.1 ein *Link* mit einem *Link Type* und in 3.0 ein Attribut für jede Art von Verknüpfung (*Replacement Object Link* …). `Item.linkTag(linkType, version)` ist das Tag der Verknüpfung in einer Version, `Item.link(linkType, id, version)` erzeugt das Attribut, und `item.asLink()` liest eines in beiden Formen, als `Item.Link`:"
+
+#: docs/java/keys.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too (`Id.name(\"new-key\")`), and `item.linkedId()` gives the `Id`, with its kind. From 1.6.0 on."
+msgstr "In KMIP 3.0 darf ein Link statt der Kennung des Objekts dessen *Name* nennen: `Item.link` nimmt auch eine `Id` (`Id.name(\"new-key\")`), und `item.linkedId()` liefert die `Id` mit ihrer Art. Ab 1.6.0."
 
 #: docs/java/keys.md
 msgid "**Changing them.** The attribute is an item with the attribute's own tag:"
@@ -2106,6 +2118,10 @@ msgid "What the error knows as values, an `ErrorValues`, so that a program does 
 msgstr "Was der Fehler als Werte weiß, ein `ErrorValues`, damit ein Programm sie nicht im Text sucht: `requestedIdentifier` und `answeredIdentifier` (eine Antwort zu einem anderen Objekt; sie sind vollständig, und die Meldung enthält von jeder die ersten 128 Zeichen), `unreadableAttributes` (die Tags der nicht gelesenen Attribute), `serverVersions` (die, die der Server angeboten hat, wenn es keine gemeinsame gibt, als `\"1.4\"`), `waited` (auf einen Pool, dessen Verbindungen alle in Verwendung waren; in ganzen Millisekunden, was weniger als eine ist, wird weggelassen), `itemName` mit `kmipVersion` oder mit `product` und `productVersion` (was dieser Version von KMIP oder des Produkts eines Herstellers fehlt), `productVersions` (die, die ein Profil kennt, wenn es nach einer anderen gefragt wird), `tag`, `parentTag`, `expectedTag`, `expectedType` und `foundType` (das Item einer Nachricht, das nicht ist, wie KMIP es definiert, die Struktur, in der es steht, und was erwartet wurde), `missing` und `unexpected` (ob dieser Struktur das Item fehlt oder sie es hat und nicht haben sollte oder öfter, als KMIP erlaubt), `ttlvProblem` (ein `TtlvProblem`; `UNKNOWN` ist eines einer neueren kmipkit_c), `ttlvOffset` und `ttlvValue` (was am TTLV falsch ist, bei welchem Byte, und die Zahl, um die es geht), `itemPath` (wo ein JSON- oder XML-Dokument falsch ist), `problem` (was an einem Wert, einem Dokument oder einem Profil falsch ist, ohne wo), `step` (was das Verpacken eines Schlüssels für eine Cloud gerade tat) und `profileFile`, `profileLine`, `profileColumn` und `profileKey` (wo ein Profil falsch ist). `setting` ist die TLS-Einstellung, die sich nicht verwenden lässt, mit [einem Wort, das in jeder Sprache dasselbe ist](1) (ab 1.5.0). Was nicht zum Fehler gehört, ist null, leer oder 0 (`ttlvOffset` ist dann -1). Leer, wenn der Fehler nichts davon hat."
 
 #: docs/java/errors.md
+msgid "A `Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. Empty if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr "Ein `Sent`: wie die vom Server abgelehnte Anfrage geschrieben war: ihre Operation, die Kodierung, die verwendeten Einstellungen (die des Aufrufs, dann die der Verbindung, dann die ihres Profils) und das Profil. Daran lässt sich sehen, ob eine Einstellung der Grund sein kann. Leer, wenn die Anfrage nicht vom Server abgelehnt oder nicht von der Bibliothek geschrieben wurde. Ab 1.6.0."
+
+#: docs/java/errors.md
 msgid "For the kind `INVALID_RESPONSE`, the start of the answer that could not be read, if the call was told to keep it ([below](1)); empty otherwise. It can hold secrets."
 msgstr "Bei der Art `INVALID_RESPONSE` der Anfang der Antwort, die sich nicht lesen ließ, wenn dem Aufruf gesagt wurde, ihn zu behalten ([unten](1)); sonst leer. Er kann Geheimnisse enthalten."
 
@@ -2170,8 +2186,8 @@ msgid "A setting cannot be used: a file that cannot be read, a certificate or ke
 msgstr "Eine Einstellung lässt sich nicht verwenden: eine Datei, die sich nicht lesen lässt, ein Zertifikat oder Schlüssel, der kein PEM ist, eine Chiffrenliste, die OpenSSL ablehnt, ein Host, der nicht nur ein Name oder eine Adresse ist (`kms.example.com:5696`)."
 
 #: docs/java/errors.md
-msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothingWasSent()` says (from 1.6.0 on)."
-msgstr "Nein, außer bei einem Schlüssel, der nicht signiert, einer Signatur, die sich hier nicht prüfen lässt, oder einem [Envelope](1) oder einer [Übertragung](2), die nach ihrer ersten Anfrage fehlschlagen: `nothingWasSent()` sagt es (ab 1.6.0)."
+msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothingWasSent()` is false, whenever it came (from 1.6.0 on)."
+msgstr "Nein, außer bei einem Schlüssel, der nicht signiert, einer Signatur, die sich hier nicht prüfen lässt, oder einem [Envelope](1) oder einer [Übertragung](2), die nach ihrer ersten Anfrage fehlschlagen. Bei einem Schlüssel, einem Envelope, einer Cloud oder einer Übertragung ist `nothingWasSent()` false, wann auch immer der Fehler kam (ab 1.6.0)."
 
 #: docs/java/errors.md
 msgid "The connection could not be opened, or was lost while in use."
@@ -3302,6 +3318,10 @@ msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `timeStampAt(Insta
 msgstr "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW` oder `timeStampAt(Instant)`."
 
 #: docs/java/settings.md
+msgid "`fields.or(others)` gives these fields, and those of `others` for what these do not say. What was said is read with the same names without a value (`maximumResponseSize()`). From 1.6.0 on."
+msgstr "`fields.or(others)` liefert diese Felder und für das, was sie nicht sagen, die von `others`. Was gesagt wurde, lässt sich mit denselben Namen ohne Wert lesen (`maximumResponseSize()`). Ab 1.6.0."
+
+#: docs/java/settings.md
 msgid "`ListenerOptions` is for a program that receives what a server sends ([answering the server](1)). Its constructor takes the address to listen on: `new ListenerOptions(\"0.0.0.0:5696\")`; port 0 lets the system choose one, which `listener.port()` then says."
 msgstr "`ListenerOptions` ist für ein Programm, das empfängt, was ein Server sendet ([dem Server antworten](1)). Sein Konstruktor nimmt die Adresse, an der gelauscht wird: `new ListenerOptions(\"0.0.0.0:5696\")`; Port 0 lässt das System einen wählen, den dann `listener.port()` sagt."
 
@@ -3412,6 +3432,10 @@ msgstr "Nur XML: setzt das Wurzelelement in den Namensraum von KMIP."
 #: docs/java/settings.md
 msgid "Reads only the forms the KMIP Profiles define."
 msgstr "Liest nur die Formen, die die KMIP Profiles definieren."
+
+#: docs/java/settings.md
+msgid "`client.settings().naming(\"Cosmian KMS\")` gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr "`client.settings().naming(\"Cosmian KMS\")` liefert ein solches Objekt, das nach den Einstellungen eines Clients schreibt und liest, wie dieser es tut, mit den Produkten, deren Namen verstanden werden. Ab 1.6.0."
 
 #: docs/java/settings.md
 msgid "What `toString()` shows"
@@ -3690,12 +3714,16 @@ msgid "What is changed on a lent client (`setSettings`, `addCredential`, `addVen
 msgstr "Was an einem ausgeliehenen Client geändert wird (`setSettings`, `addCredential`, `addVendor`, `setTrace`, `setRequestHook`, `setUnreadableAttributes`), gilt, bis er zurückgegeben wird: Wer ihn als Nächstes ausleiht, hat die Einstellungen des Pools. Am Pool selbst ist nach dem Öffnen keine Einstellung zu ändern: Seine Threads teilen sie, und eine Anfrage, die andere braucht, sagt es mit einem `Call`. Ein `AsyncPool` [lässt sich ändern](1)."
 
 #: docs/java/concurrency.md
-msgid "`pool.size()` is the most connections it may have; `pool.idle()` how many are open and not in use; `pool.inUse()` (from 1.2.0 on) how many are lent. On a closed pool the three throw `IllegalStateException`."
-msgstr "`pool.size()` ist, wie viele Verbindungen er höchstens haben darf; `pool.idle()`, wie viele offen und nicht in Verwendung sind; `pool.inUse()` (ab 1.2.0), wie viele ausgeliehen sind. An einem geschlossenen Pool werfen die drei `IllegalStateException`."
+msgid "`pool.size()` is the most connections it may have; `pool.idle()` how many nobody is using, closed and to be opened again or not; `pool.inUse()` (from 1.2.0 on) how many are lent. On a closed pool the three throw `IllegalStateException`."
+msgstr "`pool.size()` ist, wie viele Verbindungen er höchstens haben darf; `pool.idle()`, wie viele niemand verwendet, ob geschlossen und wieder zu öffnen oder nicht; `pool.inUse()` (ab 1.2.0), wie viele ausgeliehen sind. An einem geschlossenen Pool werfen die drei `IllegalStateException`."
 
 #: docs/java/concurrency.md
 msgid "Closing the pool closes the clients it lent first, waiting for a request one of them is making. Using one afterwards throws `IllegalStateException`, and so does a `pool.get()` that waits in another thread when the pool is closed."
 msgstr "Den Pool zu schließen schließt zuerst die Clients, die er ausgeliehen hat, und wartet dabei auf eine Anfrage, die einer davon gerade macht. Einen danach zu verwenden wirft `IllegalStateException`, und ebenso ein `pool.get()`, das in einem anderen Thread wartet, wenn der Pool geschlossen wird."
+
+#: docs/java/concurrency.md
+msgid "`pool.closeNow()`, from 1.6.0 on, closes it without waiting: the calls under way end as they would, and what the pool has is freed then, on another thread. Every other call of the pool and of its clients throws `IllegalStateException`. A `close()` after it waits."
+msgstr "`pool.closeNow()`, ab 1.6.0, schließt ihn, ohne zu warten: Die laufenden Aufrufe enden, wie sie es sonst täten, und was der Pool hat, wird danach freigegeben, in einem anderen Thread. Jeder andere Aufruf des Pools und seiner Clients wirft `IllegalStateException`. Ein `close()` danach wartet."
 
 #: docs/java/concurrency.md
 msgid "How many connections: as many as requests should be in flight at once. More threads than connections is fine with platform threads; the others wait in `pool.get()`."
@@ -3786,8 +3814,16 @@ msgid "**Counters.** `pool.inFlight()` is how many requests have not been answer
 msgstr "**Zähler.** `pool.inFlight()` ist, wie viele Anfragen noch nicht beantwortet sind; `pool.size()`, `pool.idle()` und `pool.inUse()` sind wie bei `Pool`."
 
 #: docs/java/concurrency.md
+msgid "**Opening without waiting**: `AsyncPool.openAsync(options, size)`, from 1.6.0 on, gives a future of the pool, opened on a thread of its own. Cancelling the future ends the opening."
+msgstr "**Öffnen, ohne zu warten**: `AsyncPool.openAsync(options, size)`, ab 1.6.0, liefert ein Future des Pools, der in einem eigenen Thread geöffnet wird. Das Future abzubrechen beendet das Öffnen."
+
+#: docs/java/concurrency.md
 msgid "**Closing waits** for every answer, then stops the library's thread. The clients taken with [`pool.get()`](1) are closed. From the moment closing starts, a request sent through the pool (also from what is chained to its futures) fails with `IllegalStateException` instead of waiting. Closing it on the library's thread (in a function chained with `Runnable::run`, a trace, a request hook or a transport of this or of another `AsyncPool`), or in the request hook its own `validateRequest` or `previewRequest` asks, throws `IllegalStateException`, since it would wait for itself. Any other function, such as a trace of a `Client`, may close it."
 msgstr "**Das Schließen wartet** auf jede Antwort und beendet dann den Thread der Bibliothek. Die mit [`pool.get()`](1) genommenen Clients werden geschlossen. Von dem Moment an, in dem das Schließen beginnt, schlägt eine über den Pool gesendete Anfrage (auch aus dem, was an seine Futures gehängt ist) mit `IllegalStateException` fehl, statt zu warten. Ihn im Thread der Bibliothek zu schließen (in einer mit `Runnable::run` angehängten Funktion, einem Trace, einem Anfrage-Hook oder einem Transport dieses oder eines anderen `AsyncPool`) oder in dem Anfrage-Hook, den sein eigenes `validateRequest` oder `previewRequest` befragt, wirft `IllegalStateException`, da es auf sich selbst warten würde. Jede andere Funktion, etwa ein Trace eines `Client`, darf ihn schließen."
+
+#: docs/java/concurrency.md
+msgid "**`pool.closeNow()`**, from 1.6.0 on, does not wait, and may be called on the library's thread. The requests under way end as they would; those that wait for a connection fail with the kind `CONFIGURATION` and are not sent; those sent later fail with `IllegalStateException`."
+msgstr "**`pool.closeNow()`**, ab 1.6.0, wartet nicht und darf im Thread der Bibliothek aufgerufen werden. Die laufenden Anfragen enden, wie sie es sonst täten; die, die auf eine Verbindung warten, schlagen mit der Art `CONFIGURATION` fehl und werden nicht gesendet; die später gesendeten schlagen mit `IllegalStateException` fehl."
 
 #: docs/java/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.get()` gives an `AsyncClient`. Close it to give the connection back. From 1.5.0 on."
@@ -3834,8 +3870,8 @@ msgid "If that failure is a `KmipException` of the kind `CONFIGURATION`, it says
 msgstr "Ist dieser Fehler eine `KmipException` der Art `CONFIGURATION`, sagt sie, dass nichts gesendet wurde: Die Anfrage schlägt mit dieser Art fehl, `nothingWasSent()` ist true, und der Transport bleibt für die nächste."
 
 #: docs/java/concurrency.md
-msgid "An exchange that is not answered in 120 seconds, or in the `exchangeTimeout` of its `Call`, fails with the kind `TIMEOUT`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `limitNextExchange(timeout)`, which is called before `exchange`."
-msgstr "Ein Austausch, der nicht in 120 Sekunden oder im `exchangeTimeout` seines `Call` beantwortet wird, schlägt mit der Art `TIMEOUT` fehl. Eine Antwort, die später kommt, wird verworfen. Ein Transport, der die Grenze eines Aufrufs weitergibt, implementiert `limitNextExchange(timeout)`, das vor `exchange` aufgerufen wird."
+msgid "An exchange that is not answered in the time that `exchangeTimeout()` of the transport (from 1.6.0 on; null: 120 seconds; negative: no limit) says, or in the `exchangeTimeout` of its `Call`, fails with the kind `TIMEOUT`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `limitNextExchange(timeout)`, which is called before `exchange`."
+msgstr "Ein Austausch, der nicht in der von `exchangeTimeout()` des Transports angegebenen Zeit (ab 1.6.0; null: 120 Sekunden; negativ: kein Limit) oder im `exchangeTimeout` seines `Call` beantwortet wird, schlägt mit der Art `TIMEOUT` fehl. Eine Antwort, die später kommt, wird verworfen. Ein Transport, der die Grenze eines Aufrufs weitergibt, implementiert `limitNextExchange(timeout)`, das vor `exchange` aufgerufen wird."
 
 #: docs/java/concurrency.md
 msgid "The array `exchange` is given is filled with zeros when the stage ends, or when the transport is closed."
@@ -4090,6 +4126,10 @@ msgid "`incoming()` fails as `accept()` does, but for the handshake. Closing an 
 msgstr "`incoming()` schlägt fehl wie `accept()`, bis auf den Handshake. Ein `Incoming` zu schließen, dessen Handshake nicht gemacht wurde, schließt seine Verbindung, und `isClosed()` sagt, ob sich der Handshake nicht mehr machen lässt."
 
 #: docs/java/server-requests.md
+msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. Java has no socket made from a number: the system's `setsockopt` is called with `java.lang.foreign`. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
+msgstr "`incoming.socket()`, ab 1.6.0, ist die Nummer seines Sockets (ein Dateideskriptor oder, unter Windows, ein `SOCKET`), für eine Option, für die der Listener keine Einstellung hat. Java kann keinen Socket aus einer Nummer erzeugen: Das `setsockopt` des Systems wird mit `java.lang.foreign` aufgerufen. Der Socket bleibt Eigentum der Bibliothek: Schließen Sie ihn nicht, lesen Sie nicht daraus, schreiben Sie nicht hinein, und verwenden Sie ihn nach dem Handshake nicht mehr."
+
+#: docs/java/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeout`), which is for all of them and the handshake together. Past it, the read fails with a `KmipException` of kind `TIMEOUT`; if the other end closes the connection before, with one of kind `CONNECTION`. After either the connection is of no use: close it."
 msgstr "Das erste dieser Lesen startet die Zeit des Handshakes (`handshakeTimeout`), die für sie alle und den Handshake zusammen gilt. Darüber hinaus schlägt das Lesen mit einer `KmipException` der Art `TIMEOUT` fehl; schließt die andere Seite die Verbindung vorher, mit einer der Art `CONNECTION`. Nach beidem ist die Verbindung unbrauchbar: Schließen Sie sie."
 
@@ -4118,8 +4158,8 @@ msgid "For a program that carries the messages itself, `Kmip.respond(handler, re
 msgstr "Für ein Programm, das die Nachrichten selbst überträgt, macht `Kmip.respond(handler, requestBytes)` aus einer Anfragenachricht in TTLV ihre Antwortnachricht, ohne eine Verbindung anzufassen:"
 
 #: docs/java/server-requests.md
-msgid "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` says the *Time Stamp* of the response (null: now) and the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` gibt den *Time Stamp* der Antwort an (null: jetzt) und die Grenzen, mit denen die Anfrage gelesen wird (0: 16 MiB und 64 Ebenen). Eine Anfrage darüber wird mit *Invalid Message* beantwortet. Die Anfrage darf 262 144 Items haben oder, wenn das mehr ist, eines pro 64 Bytes von `maxMessageSize`; das ändert dieser Aufruf nicht. Ab 1.6.0 hat die Antwort höchstens so viele Bytes, wie die *Maximum Response Size* der Anfrage sagt, und höchstens `maxMessageSize` oder, wenn das mehr ist, 64 KiB: Was nicht hineinpasst, wird mit *Response Too Large* abgelehnt."
+msgid "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` says the *Time Stamp* of the response (null: now) and the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more. `respond` with `maxMessageItems` too, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgstr "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` gibt den *Time Stamp* der Antwort an (null: jetzt) und die Grenzen, mit denen die Anfrage gelesen wird (0: 16 MiB und 64 Ebenen). Eine Anfrage darüber wird mit *Invalid Message* beantwortet. Die Anfrage darf 262 144 Items haben oder, wenn das mehr ist, eines pro 64 Bytes von `maxMessageSize`. Das `respond`, das auch `maxMessageItems` nimmt, ab 1.6.0, setzt diese Zahl. Ab 1.6.0 hat die Antwort höchstens so viele Bytes, wie die *Maximum Response Size* der Anfrage sagt, und höchstens `maxMessageSize` oder, wenn das mehr ist, 64 KiB: Was nicht hineinpasst, wird mit *Response Too Large* abgelehnt."
 
 #: docs/java/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns null when the server closed the connection. The times and the limits are those of the listener."
@@ -4178,8 +4218,8 @@ msgid "Setter"
 msgstr "Setter"
 
 #: docs/java/probe.md
-msgid "`ClientOptions` with `host`, the setters of TLS, the waiting (`timeout`, `connectTimeout`, `exchangeTimeout`), the limits of an answer (`maxMessageSize`, `maxDepth`), `credential` (once for each), `httpsPath`, and in `versions` the versions to measure. The probe decides everything else itself: any other that is set is refused, by its name."
-msgstr "`ClientOptions` mit `host`, den Settern für TLS, dem Warten (`timeout`, `connectTimeout`, `exchangeTimeout`), den Grenzen einer Antwort (`maxMessageSize`, `maxDepth`), `credential` (einmal für jede), `httpsPath` und in `versions` den zu messenden Versionen. Alles andere entscheidet die Sonde selbst: Jede andere gesetzte Einstellung wird abgelehnt, mit ihrem Namen."
+msgid "`ClientOptions` with `host`, the setters of TLS, the waiting (`timeout`, `connectTimeout`, `exchangeTimeout`), the limits of an answer (`maxMessageSize`, `maxDepth`), `credential` (once for each), `httpsPath`, `connection` (`ConnectionMode.PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` the versions to measure. The probe decides everything else itself: any other that is set is refused, by its name."
+msgstr "`ClientOptions` mit `host`, den Settern für TLS, dem Warten (`timeout`, `connectTimeout`, `exchangeTimeout`), den Grenzen einer Antwort (`maxMessageSize`, `maxDepth`), `credential` (einmal für jede), `httpsPath`, `connection` (`ConnectionMode.PER_REQUEST`, ab 1.6.0, für einen Server, der die Verbindung nach seiner Antwort schließt) und in `versions` den zu messenden Versionen. Alles andere entscheidet die Sonde selbst: Jede andere gesetzte Einstellung wird abgelehnt, mit ihrem Namen."
 
 #: docs/java/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4334,6 +4374,10 @@ msgid "The names in JSON and XML, the text for a person and the check of the pro
 msgstr "Die Namen in JSON und XML, der Text für Menschen und die Prüfung der Produktversion sind dann wie bei jedem anderen Produkt. Dieselbe Datei erneut zu laden ändert nichts. Eine, die nicht dem Format entspricht, wird mit allem abgelehnt, was falsch ist, jedes mit seiner Zeile und dem, was es sein muss, im Text eines einzigen Fehlers (`kmipkit vendor check` sagt dasselbe, [bevor ein Programm es tut](1)); eine, die etwas anderes sagt als die Tabellen, die die Bibliothek zu diesem Produkt hat, wird auch abgelehnt: eine `KmipException` der Art `INVALID_ARGUMENT`. Die Herstellerattribute der Datei werden geprüft und nicht behalten: Sie brauchen keine Tabelle ([nach Hersteller und Name](2)). Ab 1.5.0; eine Datei von damals, ohne `format`, wird weiterhin geladen."
 
 #: docs/java/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `KmipException.problems()`. And `Kmip.validateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr "Jeder der Fehler ist auch ein Wert, mit seiner Zeile, seiner Spalte, seinem Schlüssel und dem, was falsch ist: `KmipException.problems()`. Und `Kmip.validateVendor(text)` prüft den Text einer Datei, ohne sie zu laden, wie es `kmipkit vendor check` tut: Dort wird eine Datei ohne `format` abgelehnt. Beides ab 1.6.0."
+
+#: docs/java/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
 msgstr "Eine eigene Enumeration des Produkts hat den Namen ihres Tags, und ihre Werte werden mit diesem Tag abgefragt, wie die von KMIP mit dem Tag von KMIP: `Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`. Ab 1.6.0."
 
@@ -4428,6 +4472,10 @@ msgstr "`message()`; `elapsedMicros()`, wie lange der Server gebraucht hat."
 #: docs/java/diagnostics.md
 msgid "A request is sent again ([what is](1)), or connecting is tried again (`connectRetry`)."
 msgstr "Eine Anfrage wird erneut gesendet ([welche](1)), oder das Verbinden wird erneut versucht (`connectRetry`)."
+
+#: docs/java/diagnostics.md
+msgid "`operation()`, `durationMicros()`, `errorKind()`, `resultReason()`; `nothingWasSent()` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent."
+msgstr "`operation()`, `durationMicros()`, `errorKind()`, `resultReason()`; `nothingWasSent()` (ab 1.6.0), bei einem abgebrochenen Aufruf, ob sicher ist, dass nichts davon gesendet wurde."
 
 #: docs/java/diagnostics.md
 msgid "An event of a newer native library that this jar does not know."
@@ -5814,12 +5862,12 @@ msgid "Part of the [Java guide](1). What can be relied on today, what can change
 msgstr "Teil der [Java-Anleitung](1). Worauf heute Verlass ist, was sich ändern kann und wie damit umzugehen ist. Die Releases des Projekts, die Versionen und Zusagen, die für jede Sprache gelten, stehen unter [Releases](2) und [Governance](3); diese Seite ist, was sie für ein Java-Programm bedeuten."
 
 #: docs/java/stability.md
-msgid "`1.5.1` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
-msgstr "`1.5.1` in `bindings/java/pom.xml`, die eigene des Jars: Die C-Bibliothek hat ihre eigene Version ([Releases](1))."
+msgid "`1.6.0` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
+msgstr "`1.6.0` in `bindings/java/pom.xml`, die eigene des Jars: Die C-Bibliothek hat ihre eigene Version ([Releases](1))."
 
 #: docs/java/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `java-v1.5.1`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
-msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 und 1.5.1, mit dem Tag `java-v1.5.1`. Der Release-Workflow baut jedes, mit dem Jar, seinen Quelltexten, seinem Javadoc und der pom, und veröffentlicht diese Dateien signiert auf Maven Central, als `io.github.kmipkit:kmipkit:X.Y.Z` ([Releases](1)). Das Javadoc ist das damit veröffentlichte `-javadoc.jar`; das Projekt betreibt keine Website mit dem Javadoc."
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `java-v1.6.0`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 und 1.6.0, mit dem Tag `java-v1.6.0`. Der Release-Workflow baut jedes, mit dem Jar, seinen Quelltexten, seinem Javadoc und der pom, und veröffentlicht diese Dateien signiert auf Maven Central, als `io.github.kmipkit:kmipkit:X.Y.Z` ([Releases](1)). Das Javadoc ist das damit veröffentlichte `-javadoc.jar`; das Projekt betreibt keine Website mit dem Javadoc."
 
 #: docs/java/stability.md
 msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
@@ -5838,8 +5886,8 @@ msgid "Two files, released apart. The jar is generated for one ABI of the C libr
 msgstr "Zwei Dateien, getrennt veröffentlicht. Das Jar ist für eine ABI der C-Bibliothek generiert (`Abi.ABI_VERSION`, `2`) und lehnt beim Laden eine Bibliothek mit einer anderen ab (`-Dkmipkit.library.checkAbi=false` schaltet das aus). Sie funktionieren zusammen, wenn sie dieselbe ABI haben und die Bibliothek das Release ist, gegen das das Jar generiert wurde, oder ein neueres ([die Bibliothek und das Jar](1))."
 
 #: docs/java/stability.md
-msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.5.1 also says `1.5.1`. For such a build, the commit it was built from is what tells it apart from the release:"
-msgstr "Ein aus einem Klon gebautes Jar nennt die Version seiner `pom.xml`, die die des letzten Releases bleibt, bis das nächste Release vorbereitet wird: Auch ein Build von `main` nach 1.5.1 sagt `1.5.1`. Bei einem solchen Build unterscheidet ihn der Commit, aus dem er gebaut wurde, vom Release:"
+msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.6.0 also says `1.6.0`. For such a build, the commit it was built from is what tells it apart from the release:"
+msgstr "Ein aus einem Klon gebautes Jar nennt die Version seiner `pom.xml`, die die des letzten Releases bleibt, bis das nächste Release vorbereitet wird: Auch ein Build von `main` nach 1.6.0 sagt `1.6.0`. Bei einem solchen Build unterscheidet ihn der Commit, aus dem er gebaut wurde, vom Release:"
 
 #: docs/java/stability.md
 msgid "Write it down where a reviewer reads it (the project's README, the image's labels), since the jar in the local Maven repository does not carry it."

@@ -277,6 +277,44 @@ fn an_encrypted_key_needs_its_passphrase() {
     assert_eq!(raw.code, 2, "{}", raw.out);
 }
 
+/// Nor is a key registered with attributes that are not of it.
+#[test]
+fn a_key_is_not_imported_as_another() {
+    let lab = Lab::new("import-other");
+    let raw = lab.secret("raw.key", "0123456789abcdef0123456789abcdef");
+    let import = |more: &[&str]| lab.run(&[&["key", "import", &raw][..], more].concat());
+    for (more, why) in [
+        (
+            ["--attribute", "cryptographic length=128"],
+            "the length 256",
+        ),
+        (
+            ["--attribute", "cryptographic algorithm=hmac-sha256"],
+            "the algorithm AES",
+        ),
+        (["--length", "128"], "has 256 bits"),
+    ] {
+        let ran = import(&more);
+        assert_eq!(ran.code, 2, "{more:?}: {}{}", ran.out, ran.err);
+        assert!(ran.err.contains(why), "{}", ran.err);
+    }
+    assert_eq!(lab.server.state.lock().unwrap().stored(), 0);
+    let same = import(&["--attribute", "cryptographic length=256"]);
+    assert_eq!(same.code, 0, "{}", same.err);
+    // Three keys of 56 bits, each byte with one of parity.
+    let des = lab.secret("des.key", "0123456789abcdef01234567");
+    let des = [
+        "key",
+        "import",
+        &des,
+        "--algorithm",
+        "3des",
+        "--length",
+        "168",
+    ];
+    assert_eq!(lab.run(&des).code, 0);
+}
+
 #[test]
 fn a_key_leaves_wrapped_and_comes_wrapped() {
     let lab = Lab::new("wrapped");

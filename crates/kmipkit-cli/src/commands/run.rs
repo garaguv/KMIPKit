@@ -101,8 +101,7 @@ fn secret(client: &mut Client, reference: &str) -> Result<Secret<String>, Failur
     let mut candidates = match name {
         Some(name) => {
             let hint = "kmip@ID names one without a search";
-            let ids = all_located(client, hint, |call| call.name(name))?;
-            ids.into_iter().map(Identifier::from).collect()
+            all_located(client, hint, None, |call| call.name(name))?
         }
         None => vec![Identifier::from(reference)],
     };

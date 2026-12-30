@@ -54,6 +54,7 @@ public final class ClientOptions {
     private static final long GROUPS = offset("groups");
     private static final long SIGNATURE_ALGORITHMS = offset("signature_algorithms");
     private static final long CRL_FILE = offset("crl_file");
+    private static final long CRL_FILES = offset("crl_files");
     private static final long CRL_PEM = offset("crl_pem");
     private static final long DISABLE_TLS_SESSION_REUSE = offset("disable_tls_session_reuse");
     private static final long MINIMUM_TLS = offset("minimum_tls_version");
@@ -123,6 +124,7 @@ public final class ClientOptions {
     private String groups;
     private String signatureAlgorithms;
     private Path crlFile;
+    private List<Path> crlFiles = List.of();
     private byte[] crlPem;
     private boolean disableTlsSessionReuse;
     private TlsVersion minimumTlsVersion;
@@ -415,6 +417,18 @@ public final class ClientOptions {
     }
 
     /**
+     * More files like {@link #crlFile}, each read again as it is: the lists of
+     * all of them count. It needs {@code kmipkit_c} 1.6.0.
+     *
+     * @param files the files
+     * @return these options
+     */
+    public ClientOptions crlFiles(Path... files) {
+        this.crlFiles = List.of(files);
+        return this;
+    }
+
+    /**
      * The same as {@link #crlFile}, in memory: one list or several, one after
      * another. With both, the lists of both count. They are those of the client,
      * or of the pool, for as long as it lives: with new ones the program makes
@@ -433,7 +447,7 @@ public final class ClientOptions {
      * connections of a client, or of a pool, after the first offer the server a
      * TLS session of the ones before, for five minutes at most, and the
      * handshake is shorter. A session is only for the same server and these same
-     * options, and with {@link #crlFile} or {@link #crlPem} none is offered.
+     * options, and with a revocation list none is offered.
      * From 1.6.0 on.
      *
      * @param disable true to offer none; false by default
@@ -1133,6 +1147,7 @@ public final class ClientOptions {
         o.set(ADDRESS, SIGNATURE_ALGORITHMS,
             marshal.cText(signatureAlgorithms, "ClientOptions.signatureAlgorithms"));
         o.set(ADDRESS, CRL_FILE, marshal.cText(path(crlFile), "ClientOptions.crlFile"));
+        marshal.texts(o, CRL_FILES, crlFiles.stream().map(Path::toString).toList(), "ClientOptions.crlFiles");
         marshal.bytes(o, CRL_PEM, crlPem);
         o.set(JAVA_BOOLEAN, DISABLE_TLS_SESSION_REUSE, disableTlsSessionReuse);
         o.set(JAVA_INT, MINIMUM_TLS, minimumTlsVersion == null ? 0 : minimumTlsVersion.number());
@@ -1227,6 +1242,7 @@ public final class ClientOptions {
             "groups", groups,
             "signatureAlgorithms", signatureAlgorithms,
             "crlFile", crlFile,
+            "crlFiles", crlFiles.isEmpty() ? null : crlFiles,
             "crlPem", crlPem,
             "disableTlsSessionReuse", disableTlsSessionReuse ? true : null,
             "minimumTlsVersion", minimumTlsVersion,

@@ -91,6 +91,9 @@ func TestNamesAndStatuses(t *testing.T) {
 	expect(t, ok && mask == "Encrypt | Decrypt", "DescribeMask")
 	expect(t, (kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt).String() == "Encrypt | Decrypt", "mask String")
 	expect(t, kmipkit.CryptographicUsageMask(0).String() == "0", "empty mask")
+	expect(t, (kmipkit.ObjectClassMaskUser|kmipkit.ObjectClassMaskSystem).String() == "User | System", "object class mask")
+	expect(t, kmipkit.ProtectionStorageMask(0).String() == "0", "empty protection storage mask")
+	expect(t, kmipkit.StorageStatusMask(0).String() == "0", "empty storage status mask")
 	_, ok = kmipkit.DescribeMask(kmipkit.TagObjectType, 1)
 	expect(t, !ok, "no mask")
 }
@@ -620,6 +623,11 @@ func TestCommonRevocationListsFromText(t *testing.T) {
 	options.CRLFile, options.CRLPEM = "", read("revoked.crl")
 	_, err := kmipkit.Connect(options)
 	expect(t, errors.Is(err, kmipkit.StatusTLS) && strings.Contains(err.Error(), "certificate revoked"), "revoked")
+	options.CRLPEM, options.CRLFiles = nil, []string{s.file("ca.crl")}
+	s.connect(t, options).Close()
+	options.CRLFiles = []string{s.file("revoked.crl")}
+	_, err = kmipkit.Connect(options)
+	expect(t, errors.Is(err, kmipkit.StatusTLS) && strings.Contains(err.Error(), "certificate revoked"), "revoked, by file")
 }
 
 func TestCommonTlsSessionReused(t *testing.T) {
@@ -828,6 +836,50 @@ func TestCommonPoolSendsByItself(t *testing.T) {
 		&kmipkit.GetResponse{}, &kmipkit.CallOptions{ClientCorrelationValue: "by-the-pool"})
 	expect(t, errors.Is(err, kmipkit.StatusServer) && strings.Contains(err.Error(), "by-the-pool"), fmt.Sprint(err))
 	expect(t, pool.Idle() == 1 && pool.InUse() == 0, "the connection is back after an error")
+}
+
+func TestCommonPoolClosedAtOnce(t *testing.T) {
+	s := needServer(t)
+	for _, waits := range []bool{false, true} {
+		asked, goesOn := make(chan struct{}, 1), make(chan struct{})
+		options := s.options()
+		options.RequestHook = func(*kmipkit.Item) kmipkit.Verdict {
+			asked <- struct{}{}
+			<-goesOn
+			return kmipkit.Send()
+		}
+		pool := must(kmipkit.NewPool(options, 1))
+		client := must(pool.Acquire(ctx))
+		discover := func() error {
+			_, err := client.DiscoverVersions(ctx, &kmipkit.DiscoverVersionsRequest{})
+			return err
+		}
+		answered := make(chan error, 1)
+		go func() { answered <- discover() }()
+		<-asked
+		closed := make(chan error, 1)
+		if waits {
+			go func() { closed <- pool.Close() }()
+			for !pool.Closed() {
+				time.Sleep(time.Millisecond)
+			}
+		} else {
+			pool.CloseNow()
+		}
+		expect(t, pool.Closed(), "it says so")
+		_, err := pool.Acquire(ctx)
+		expect(t, errors.Is(err, kmipkit.ErrClosed), fmt.Sprint(err))
+		time.Sleep(200 * time.Millisecond)
+		expect(t, len(answered) == 0 && len(closed) == 0, "the request is under way")
+		close(goesOn)
+		expect(t, <-answered == nil, "it is answered")
+		if waits {
+			expect(t, <-closed == nil, "it closed")
+		}
+		err = discover()
+		expect(t, errors.Is(err, kmipkit.ErrClosed), fmt.Sprint(err))
+		expect(t, pool.Close() == nil, "closing again")
+	}
 }
 
 func TestAnAcquireThatWaitsWhileThePoolIsClosedFails(t *testing.T) {

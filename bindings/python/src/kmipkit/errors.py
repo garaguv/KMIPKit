@@ -33,11 +33,15 @@ import re
 import threading
 from ctypes import c_void_p, string_at
 from dataclasses import dataclass
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from . import _ffi, _library, constants
 from ._names import CONSTANT_PREFIXES, NAMES
 from .constants import Encoding, Origin, Status, TtlvProblem
+
+if TYPE_CHECKING:
+    from ._core import Settings
+    from .client import Profile
 
 
 class ClosedError(ValueError):
@@ -137,6 +141,44 @@ class ErrorValues:
     setting: str | None = None
 
 
+@dataclass(frozen=True, kw_only=True)
+class LoadProblem:
+    """One thing that is wrong in the file of a vendor or of a profile
+    (`KmipError.problems`). From 1.6.0 on.
+
+    Attributes:
+        line: The line, from 1; 0 when it is about the whole file.
+        column: The column, from 1; 0 with no line.
+        key: The key it is in: `"tags[0].value"`; None if none.
+        message: What is wrong.
+    """
+
+    line: int
+    column: int
+    key: str | None
+    message: str
+
+
+@dataclass(frozen=True, kw_only=True)
+class Sent:
+    """How a request was written that the server refused (`KmipError.sent`):
+    what tells whether a setting of the connection may be why. From 1.6.0 on.
+
+    Attributes:
+        operation: The operation refused (`Operation`, or the number of a
+            vendor's); None if it is not known.
+        encoding: The encoding of the connection.
+        settings: The settings that wrote the request: the call's, then the
+            connection's, then its profile's. What none says is the standard's.
+        profile: The profile of the connection, or None if it has none.
+    """
+
+    operation: int | None
+    encoding: Encoding
+    settings: Settings
+    profile: Profile | None
+
+
 @dataclass(frozen=True, kw_only=True, repr=False)
 class UnreadAnswer:
     """The start of an answer that arrived whole and could not be read (TTLV
@@ -229,6 +271,14 @@ class KmipError(Exception):
             (`ErrorValues`): the identifiers of an answer about another
             object, the versions the server offered, where a profile is
             wrong... None if it has none of them.
+        problems: All that is wrong in the file of a vendor that was refused
+            (`load_vendor`, `validate_vendor`), in the order of the file; of a
+            profile that was, the first thing only. Empty for any other error.
+            From 1.6.0 on.
+        sent: How the request that the server refused was written (`Sent`): its
+            operation, the encoding, the settings in use and the profile. None if
+            the server did not refuse it, or if this library did not write it.
+            From 1.6.0 on.
         unread_answer: The start of an answer that arrived whole and could
             not be read (`InvalidResponse`), if the client was told to keep
             it (`keep_unread_answer`); None otherwise. It can hold secrets:
@@ -259,6 +309,8 @@ class KmipError(Exception):
     unread_answer: UnreadAnswer | None
     unread_encoding: Encoding | None
     values: ErrorValues | None
+    problems: tuple[LoadProblem, ...]
+    sent: Sent | None
 
     #: The kind of an error a program makes without saying which.
     _kind: ClassVar[Status] = Status.INVALID_ARGUMENT
@@ -281,6 +333,8 @@ class KmipError(Exception):
         values: ErrorValues | None = None,
         closed_here: bool = False,
         unread_encoding: Encoding | None = None,
+        problems: tuple[LoadProblem, ...] = (),
+        sent: Sent | None = None,
     ) -> None:
         super().__init__(message)
         if kind is None:
@@ -309,6 +363,8 @@ class KmipError(Exception):
         self.unread_answer = unread_answer
         self.unread_encoding = unread_encoding
         self.values = values
+        self.problems = problems
+        self.sent = sent
 
     @property
     def origin(self) -> Origin:
@@ -603,6 +659,45 @@ def _values(c: Any, handle: int) -> ErrorValues | None:
     )
 
 
+def _problems(c: Any, handle: int) -> tuple[LoadProblem, ...]:
+    """A copy of all that was wrong in a file."""
+    problems = (
+        c.kmip_error_problem_at(handle, index).contents
+        for index in range(c.kmip_error_problem_count(handle))
+    )
+    return tuple(
+        LoadProblem(
+            line=each.line,
+            column=each.column,
+            key=_text(each.key),
+            message=_text(each.message) or "",
+        )
+        for each in problems
+    )
+
+
+def _sent(c: Any, handle: int) -> Sent | None:
+    """A copy of how the request was written."""
+    pointer = c.kmip_error_sent(handle)
+    if not pointer:
+        return None
+    from ._core import read_settings
+    from .client import _profile_of
+    from .constants import Operation
+
+    sent = pointer.contents
+    try:
+        operation = Operation(sent.operation) if sent.operation else None
+    except ValueError:  # Of a vendor.
+        operation = sent.operation
+    return Sent(
+        operation=operation,
+        encoding=Encoding(sent.encoding),
+        settings=read_settings(sent.settings.contents),
+        profile=_profile_of(sent.profile) if sent.profile else None,
+    )
+
+
 def error_from(status: int, handle: int | None) -> KmipError:
     """The exception of a failed call, read from its `kmip_error` (which is
     not freed here; it may be null)."""
@@ -642,6 +737,8 @@ def error_from(status: int, handle: int | None) -> KmipError:
         if c.kmip_error_has_unread_answer(handle)
         else None,
         values=_values(c, handle),
+        problems=_problems(c, handle),
+        sent=_sent(c, handle),
     )
 
 
@@ -685,11 +782,13 @@ __all__ = [
     "KmipLibraryError",
     "KmipServerError",
     "ListenerClosed",
+    "LoadProblem",
     "NoCommonVersion",
     "NotPerformed",
     "Pending",
     "PoolTimeout",
     "Refused",
+    "Sent",
     "ServerError",
     "TimeoutFailure",
     "TlsError",

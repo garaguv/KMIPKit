@@ -30,6 +30,14 @@ struct ActivateRequest {
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ActivateRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Activate;
 
     /// Overwrites secret fields in place with zeros.
@@ -47,6 +55,14 @@ struct ActivateResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static ActivateResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ActivateResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Activate;
 
@@ -72,6 +88,14 @@ struct AddAttributeRequest {
     /// The item of one attribute.
     Item new_attribute{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static AddAttributeRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::AddAttribute;
 
     /// Overwrites secret fields in place with zeros.
@@ -89,6 +113,14 @@ struct AddAttributeResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static AddAttributeResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static AddAttributeResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::AddAttribute;
 
@@ -119,6 +151,14 @@ struct AdjustAttributeRequest {
     /// An item with tag `Tag::AdjustmentValue`; `std::nullopt` if absent.
     std::optional<Item> adjustment_value{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static AdjustAttributeRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::AdjustAttribute;
 
     /// Overwrites secret fields in place with zeros.
@@ -136,6 +176,14 @@ struct AdjustAttributeResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static AdjustAttributeResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static AdjustAttributeResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::AdjustAttribute;
 
@@ -158,6 +206,14 @@ struct ArchiveRequest {
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ArchiveRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Archive;
 
     /// Overwrites secret fields in place with zeros.
@@ -175,6 +231,14 @@ struct ArchiveResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static ArchiveResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ArchiveResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Archive;
 
@@ -195,6 +259,14 @@ struct CancelRequest {
     /// *Asynchronous Correlation Value* of the request to cancel.
     std::vector<std::uint8_t> asynchronous_correlation_value{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static CancelRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Cancel;
 
     /// Overwrites secret fields in place with zeros.
@@ -214,6 +286,14 @@ struct CancelResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static CancelResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static CancelResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Cancel;
 
@@ -250,6 +330,14 @@ struct CertifyRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static CertifyRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Certify;
 
     /// Overwrites secret fields in place with zeros.
@@ -267,6 +355,14 @@ struct CertifyResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static CertifyResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static CertifyResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Certify;
 
@@ -297,6 +393,14 @@ struct CheckRequest {
     /// *Lease Time* the client wants, in seconds.
     /// `std::nullopt` if absent.
     std::optional<std::uint32_t> lease_time{};
+
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static CheckRequest from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Check;
 
@@ -329,6 +433,14 @@ struct CheckResponse {
     /// operation, or not as that version writes it.
     [[nodiscard]] static CheckResponse from_poll(const PollResponse& polled, Version version);
 
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static CheckResponse from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Check;
 
     /// Overwrites secret fields in place with zeros.
@@ -354,6 +466,14 @@ struct CreateRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static CreateRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Create;
 
     /// Overwrites secret fields in place with zeros.
@@ -373,6 +493,14 @@ struct CreateResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static CreateResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static CreateResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Create;
 
@@ -399,6 +527,14 @@ struct CreateCredentialRequest {
     /// An item whose tag is the type of the object.
     Item credential{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static CreateCredentialRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::CreateCredential;
 
     /// Overwrites secret fields in place with zeros.
@@ -416,6 +552,14 @@ struct CreateCredentialResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static CreateCredentialResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static CreateCredentialResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::CreateCredential;
 
@@ -436,6 +580,14 @@ struct CreateGroupRequest {
     /// *Attributes* of the new object.
     Attributes attributes{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static CreateGroupRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::CreateGroup;
 
     /// Overwrites secret fields in place with zeros.
@@ -453,6 +605,14 @@ struct CreateGroupResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static CreateGroupResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static CreateGroupResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::CreateGroup;
 
@@ -494,6 +654,14 @@ struct CreateKeyPairRequest {
     /// `std::nullopt` if absent.
     std::optional<Secret> seed{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static CreateKeyPairRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::CreateKeyPair;
 
     /// Overwrites secret fields in place with zeros.
@@ -513,6 +681,14 @@ struct CreateKeyPairResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static CreateKeyPairResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static CreateKeyPairResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::CreateKeyPair;
 
@@ -552,6 +728,14 @@ struct CreateSplitKeyRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static CreateSplitKeyRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::CreateSplitKey;
 
     /// Overwrites secret fields in place with zeros.
@@ -569,6 +753,14 @@ struct CreateSplitKeyResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static CreateSplitKeyResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static CreateSplitKeyResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::CreateSplitKey;
 
@@ -589,6 +781,14 @@ struct CreateUserRequest {
     /// *Attributes* of the new object.
     Attributes attributes{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static CreateUserRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::CreateUser;
 
     /// Overwrites secret fields in place with zeros.
@@ -606,6 +806,14 @@ struct CreateUserResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static CreateUserResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static CreateUserResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::CreateUser;
 
@@ -633,6 +841,14 @@ struct DeactivateRequest {
     /// `std::nullopt` if absent.
     std::optional<std::int64_t> deactivation_date{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static DeactivateRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Deactivate;
 
     /// Overwrites secret fields in place with zeros.
@@ -650,6 +866,14 @@ struct DeactivateResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static DeactivateResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static DeactivateResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Deactivate;
 
@@ -679,6 +903,14 @@ struct DecapsulateRequest {
     /// `std::nullopt` if absent.
     std::optional<Attributes> attributes{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static DecapsulateRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Decapsulate;
 
     /// Overwrites secret fields in place with zeros.
@@ -696,6 +928,14 @@ struct DecapsulateResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static DecapsulateResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static DecapsulateResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Decapsulate;
 
@@ -748,6 +988,14 @@ struct DecryptRequest {
     /// `std::nullopt` if absent.
     std::optional<std::vector<std::uint8_t>> authenticated_encryption_tag{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static DecryptRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Decrypt;
 
     /// Overwrites secret fields in place with zeros.
@@ -774,6 +1022,14 @@ struct DecryptResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static DecryptResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static DecryptResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Decrypt;
 
@@ -804,6 +1060,14 @@ struct DelegatedLoginRequest {
     /// An item with tag `Tag::Rights`.
     Item rights{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static DelegatedLoginRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::DelegatedLogin;
 
     /// Overwrites secret fields in place with zeros.
@@ -822,6 +1086,14 @@ struct DelegatedLoginResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static DelegatedLoginResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static DelegatedLoginResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::DelegatedLogin;
 
@@ -851,6 +1123,14 @@ struct DeleteAttributeRequest {
     /// An item with tag `Tag::AttributeReference`; `std::nullopt` if absent.
     std::optional<Item> attribute_reference{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static DeleteAttributeRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::DeleteAttribute;
 
     /// Overwrites secret fields in place with zeros.
@@ -868,6 +1148,14 @@ struct DeleteAttributeResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static DeleteAttributeResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static DeleteAttributeResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::DeleteAttribute;
 
@@ -897,6 +1185,14 @@ struct DeriveKeyRequest {
     /// *Attributes* of the new object; its length must be among them.
     Attributes attributes{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static DeriveKeyRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::DeriveKey;
 
     /// Overwrites secret fields in place with zeros.
@@ -914,6 +1210,14 @@ struct DeriveKeyResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static DeriveKeyResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static DeriveKeyResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::DeriveKey;
 
@@ -936,6 +1240,14 @@ struct DestroyRequest {
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static DestroyRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Destroy;
 
     /// Overwrites secret fields in place with zeros.
@@ -953,6 +1265,14 @@ struct DestroyResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static DestroyResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static DestroyResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Destroy;
 
@@ -976,6 +1296,14 @@ struct DiscoverVersionsRequest {
     /// Items with tag `Tag::ProtocolVersion`.
     std::vector<Item> protocol_versions{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static DiscoverVersionsRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::DiscoverVersions;
 
     /// Overwrites secret fields in place with zeros.
@@ -995,6 +1323,14 @@ struct DiscoverVersionsResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static DiscoverVersionsResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static DiscoverVersionsResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::DiscoverVersions;
 
@@ -1022,6 +1358,14 @@ struct EncapsulateRequest {
     /// `std::nullopt` if absent.
     std::optional<Attributes> attributes{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static EncapsulateRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Encapsulate;
 
     /// Overwrites secret fields in place with zeros.
@@ -1041,6 +1385,14 @@ struct EncapsulateResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static EncapsulateResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static EncapsulateResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Encapsulate;
 
@@ -1090,6 +1442,14 @@ struct EncryptRequest {
     /// `std::nullopt` if absent.
     std::optional<std::vector<std::uint8_t>> authenticated_encryption_additional_data{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static EncryptRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Encrypt;
 
     /// Overwrites secret fields in place with zeros.
@@ -1122,6 +1482,14 @@ struct EncryptResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static EncryptResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static EncryptResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Encrypt;
 
@@ -1157,6 +1525,14 @@ struct ExportRequest {
     /// An item with tag `Tag::KeyWrappingSpecification`; `std::nullopt` if absent.
     std::optional<Item> key_wrapping_specification{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ExportRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Export;
 
     /// Overwrites secret fields in place with zeros.
@@ -1181,6 +1557,14 @@ struct ExportResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static ExportResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ExportResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Export;
 
@@ -1216,6 +1600,14 @@ struct GetRequest {
     /// An item with tag `Tag::KeyWrappingSpecification`; `std::nullopt` if absent.
     std::optional<Item> key_wrapping_specification{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static GetRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Get;
 
     /// Overwrites secret fields in place with zeros.
@@ -1239,6 +1631,14 @@ struct GetResponse {
     /// operation, or not as that version writes it.
     [[nodiscard]] static GetResponse from_poll(const PollResponse& polled, Version version);
 
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static GetResponse from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Get;
 
     /// Overwrites secret fields in place with zeros.
@@ -1260,6 +1660,14 @@ struct GetAttributeListRequest {
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static GetAttributeListRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::GetAttributeList;
 
     /// Overwrites secret fields in place with zeros.
@@ -1280,6 +1688,14 @@ struct GetAttributeListResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static GetAttributeListResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static GetAttributeListResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::GetAttributeList;
 
@@ -1306,6 +1722,14 @@ struct GetAttributesRequest {
     /// Items with tag `Tag::AttributeReference`.
     std::vector<Item> attribute_references{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static GetAttributesRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::GetAttributes;
 
     /// Overwrites secret fields in place with zeros.
@@ -1327,6 +1751,14 @@ struct GetAttributesResponse {
     /// operation, or not as that version writes it.
     [[nodiscard]] static GetAttributesResponse from_poll(const PollResponse& polled, Version version);
 
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static GetAttributesResponse from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::GetAttributes;
 
     /// Overwrites secret fields in place with zeros.
@@ -1343,6 +1775,14 @@ struct OperationTraits<GetAttributesRequest> {
 
 /// The request payload of *Get Constraints*.
 struct GetConstraintsRequest {
+
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static GetConstraintsRequest from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::GetConstraints;
 
@@ -1362,6 +1802,14 @@ struct GetConstraintsResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static GetConstraintsResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static GetConstraintsResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::GetConstraints;
 
@@ -1387,6 +1835,14 @@ struct GetUsageAllocationRequest {
     /// the object's *Usage Limits*.
     std::int64_t usage_limits_count{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static GetUsageAllocationRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::GetUsageAllocation;
 
     /// Overwrites secret fields in place with zeros.
@@ -1404,6 +1860,14 @@ struct GetUsageAllocationResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static GetUsageAllocationResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static GetUsageAllocationResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::GetUsageAllocation;
 
@@ -1440,6 +1904,14 @@ struct HashRequest {
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static HashRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Hash;
 
     /// Overwrites secret fields in place with zeros.
@@ -1462,6 +1934,14 @@ struct HashResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static HashResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static HashResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Hash;
 
@@ -1497,6 +1977,14 @@ struct ImportRequest {
     /// An item whose tag is the type of the object.
     Item object{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ImportRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Import;
 
     /// Overwrites secret fields in place with zeros.
@@ -1514,6 +2002,14 @@ struct ImportResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static ImportResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ImportResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Import;
 
@@ -1536,6 +2032,14 @@ struct InteropRequest {
     /// *Interop Identifier*: the name of the test case.
     std::string interop_identifier{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static InteropRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Interop;
 
     /// Overwrites secret fields in place with zeros.
@@ -1551,6 +2055,14 @@ struct InteropResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static InteropResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static InteropResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Interop;
 
@@ -1583,6 +2095,14 @@ struct JoinSplitKeyRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static JoinSplitKeyRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::JoinSplitKey;
 
     /// Overwrites secret fields in place with zeros.
@@ -1600,6 +2120,14 @@ struct JoinSplitKeyResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static JoinSplitKeyResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static JoinSplitKeyResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::JoinSplitKey;
 
@@ -1639,6 +2167,14 @@ struct LocateRequest {
     /// empty.
     Attributes attributes{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static LocateRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Locate;
 
     /// Overwrites secret fields in place with zeros.
@@ -1661,6 +2197,14 @@ struct LocateResponse {
     /// operation, or not as that version writes it.
     [[nodiscard]] static LocateResponse from_poll(const PollResponse& polled, Version version);
 
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static LocateResponse from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Locate;
 
     /// Overwrites secret fields in place with zeros.
@@ -1680,6 +2224,14 @@ struct LogRequest {
     /// *Log Message*: the message.
     std::string log_message{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static LogRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Log;
 
     /// Overwrites secret fields in place with zeros.
@@ -1695,6 +2247,14 @@ struct LogResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static LogResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static LogResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Log;
 
@@ -1722,6 +2282,14 @@ struct LoginRequest {
     /// An item with tag `Tag::UsageLimits`; `std::nullopt` if absent.
     std::optional<Item> usage_limits{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static LoginRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Login;
 
     /// Overwrites secret fields in place with zeros.
@@ -1740,6 +2308,14 @@ struct LoginResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static LoginResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static LoginResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Login;
 
@@ -1761,6 +2337,14 @@ struct LogoutRequest {
     /// An item with tag `Tag::Ticket`.
     Item ticket{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static LogoutRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Logout;
 
     /// Overwrites secret fields in place with zeros.
@@ -1776,6 +2360,14 @@ struct LogoutResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static LogoutResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static LogoutResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Logout;
 
@@ -1817,6 +2409,14 @@ struct MACRequest {
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static MACRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::MAC;
 
     /// Overwrites secret fields in place with zeros.
@@ -1843,6 +2443,14 @@ struct MACResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static MACResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static MACResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::MAC;
 
@@ -1887,6 +2495,14 @@ struct MACVerifyRequest {
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static MACVerifyRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::MACVerify;
 
     /// Overwrites secret fields in place with zeros.
@@ -1913,6 +2529,14 @@ struct MACVerifyResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static MACVerifyResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static MACVerifyResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::MACVerify;
 
@@ -1942,6 +2566,14 @@ struct ModifyAttributeRequest {
     /// The item of one attribute.
     Item new_attribute{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ModifyAttributeRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::ModifyAttribute;
 
     /// Overwrites secret fields in place with zeros.
@@ -1959,6 +2591,14 @@ struct ModifyAttributeResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static ModifyAttributeResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ModifyAttributeResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::ModifyAttribute;
 
@@ -1986,6 +2626,14 @@ struct NotifyRequest {
     /// Items with tag `Tag::AttributeReference`.
     std::vector<Item> deleted_attributes{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static NotifyRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Notify;
 
     /// Overwrites secret fields in place with zeros.
@@ -2001,6 +2649,14 @@ struct NotifyResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static NotifyResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static NotifyResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Notify;
 
@@ -2021,6 +2677,14 @@ struct ObliterateRequest {
     /// *Unique Identifier* of the object to obliterate.
     Id unique_identifier{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ObliterateRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Obliterate;
 
     /// Overwrites secret fields in place with zeros.
@@ -2036,6 +2700,14 @@ struct ObliterateResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static ObliterateResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ObliterateResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Obliterate;
 
@@ -2057,6 +2729,14 @@ struct ObtainLeaseRequest {
     /// 2.x, means the ID Placeholder.
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
+
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ObtainLeaseRequest from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::ObtainLease;
 
@@ -2082,6 +2762,14 @@ struct ObtainLeaseResponse {
     /// operation, or not as that version writes it.
     [[nodiscard]] static ObtainLeaseResponse from_poll(const PollResponse& polled, Version version);
 
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ObtainLeaseResponse from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::ObtainLease;
 
     /// Overwrites secret fields in place with zeros.
@@ -2099,6 +2787,14 @@ struct OperationTraits<ObtainLeaseRequest> {
 /// The request payload of *Ping*.
 struct PingRequest {
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static PingRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Ping;
 
     /// Overwrites secret fields in place with zeros.
@@ -2114,6 +2810,14 @@ struct PingResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static PingResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static PingResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Ping;
 
@@ -2145,6 +2849,14 @@ struct PKCS11Request {
     /// *PKCS#11 Input Parameters*, encoded as the PKCS#11 profile says.
     /// `std::nullopt` if absent.
     std::optional<Secret> input_parameters{};
+
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static PKCS11Request from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::PKCS11;
 
@@ -2178,6 +2890,14 @@ struct PKCS11Response {
     /// operation, or not as that version writes it.
     [[nodiscard]] static PKCS11Response from_poll(const PollResponse& polled, Version version);
 
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static PKCS11Response from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::PKCS11;
 
     /// Overwrites secret fields in place with zeros.
@@ -2197,6 +2917,14 @@ struct PollRequest {
     /// *Asynchronous Correlation Value* of the request polled.
     std::vector<std::uint8_t> asynchronous_correlation_value{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static PollRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Poll;
 
     /// Overwrites secret fields in place with zeros.
@@ -2210,6 +2938,14 @@ struct PollResponse {
     std::vector<Item> fields{};
     /// Raw response bytes, vendor extensions and unreadable attributes.
     ResponseInfo info{};
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static PollResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Poll;
 
@@ -2230,6 +2966,14 @@ struct ProcessRequest {
     /// *Asynchronous Correlation Value* of the request to process.
     std::vector<std::uint8_t> asynchronous_correlation_value{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ProcessRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Process;
 
     /// Overwrites secret fields in place with zeros.
@@ -2248,6 +2992,14 @@ struct ProcessResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static ProcessResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ProcessResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Process;
 
@@ -2280,6 +3032,14 @@ struct PutRequest {
     /// `std::nullopt` if absent.
     std::optional<Attributes> attributes{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static PutRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Put;
 
     /// Overwrites secret fields in place with zeros.
@@ -2295,6 +3055,14 @@ struct PutResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static PutResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static PutResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Put;
 
@@ -2317,6 +3085,14 @@ struct QueryRequest {
     /// *Object Groups*: answer for the members of these groups only.
     /// An item with tag `Tag::ObjectGroups`; `std::nullopt` if absent.
     std::optional<Item> object_groups{};
+
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static QueryRequest from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Query;
 
@@ -2376,6 +3152,14 @@ struct QueryResponse {
     /// operation, or not as that version writes it.
     [[nodiscard]] static QueryResponse from_poll(const PollResponse& polled, Version version);
 
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static QueryResponse from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Query;
 
     /// Overwrites secret fields in place with zeros.
@@ -2399,6 +3183,14 @@ struct QueryAsynchronousRequestsRequest {
     /// An item with tag `Tag::Operations`; `std::nullopt` if absent.
     std::optional<Item> operations{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static QueryAsynchronousRequestsRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::QueryAsynchronousRequests;
 
     /// Overwrites secret fields in place with zeros.
@@ -2417,6 +3209,14 @@ struct QueryAsynchronousRequestsResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static QueryAsynchronousRequestsResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static QueryAsynchronousRequestsResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::QueryAsynchronousRequests;
 
@@ -2461,6 +3261,14 @@ struct ReCertifyRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ReCertifyRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::ReCertify;
 
     /// Overwrites secret fields in place with zeros.
@@ -2478,6 +3286,14 @@ struct ReCertifyResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static ReCertifyResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ReCertifyResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::ReCertify;
 
@@ -2511,6 +3327,14 @@ struct ReKeyRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ReKeyRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::ReKey;
 
     /// Overwrites secret fields in place with zeros.
@@ -2528,6 +3352,14 @@ struct ReKeyResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static ReKeyResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ReKeyResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::ReKey;
 
@@ -2573,6 +3405,14 @@ struct ReKeyKeyPairRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> public_protection_storage_masks{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ReKeyKeyPairRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::ReKeyKeyPair;
 
     /// Overwrites secret fields in place with zeros.
@@ -2592,6 +3432,14 @@ struct ReKeyKeyPairResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static ReKeyKeyPairResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ReKeyKeyPairResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::ReKeyKeyPair;
 
@@ -2616,6 +3464,14 @@ struct ReProvisionRequest {
     /// An item with tag `Tag::Certificate`; `std::nullopt` if absent.
     std::optional<Item> certificate{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ReProvisionRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::ReProvision;
 
     /// Overwrites secret fields in place with zeros.
@@ -2634,6 +3490,14 @@ struct ReProvisionResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static ReProvisionResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ReProvisionResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::ReProvision;
 
@@ -2656,6 +3520,14 @@ struct RecoverRequest {
     /// `std::nullopt` if absent.
     std::optional<Id> unique_identifier{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static RecoverRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Recover;
 
     /// Overwrites secret fields in place with zeros.
@@ -2673,6 +3545,14 @@ struct RecoverResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static RecoverResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static RecoverResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Recover;
 
@@ -2702,6 +3582,14 @@ struct RegisterRequest {
     /// `std::nullopt` if absent, which is not the same as empty.
     std::optional<std::vector<spec::ProtectionStorageMask>> protection_storage_masks{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static RegisterRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Register;
 
     /// Overwrites secret fields in place with zeros.
@@ -2719,6 +3607,14 @@ struct RegisterResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static RegisterResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static RegisterResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Register;
 
@@ -2749,6 +3645,14 @@ struct RevokeRequest {
     /// `std::nullopt` if absent.
     std::optional<std::int64_t> compromise_occurrence_date{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static RevokeRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Revoke;
 
     /// Overwrites secret fields in place with zeros.
@@ -2766,6 +3670,14 @@ struct RevokeResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static RevokeResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static RevokeResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Revoke;
 
@@ -2786,6 +3698,14 @@ struct RNGRetrieveRequest {
     /// *Data Length*: how many bytes.
     std::int32_t data_length{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static RNGRetrieveRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::RNGRetrieve;
 
     /// Overwrites secret fields in place with zeros.
@@ -2803,6 +3723,14 @@ struct RNGRetrieveResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static RNGRetrieveResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static RNGRetrieveResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::RNGRetrieve;
 
@@ -2823,6 +3751,14 @@ struct RNGSeedRequest {
     /// *Data*: the seed material.
     Secret data{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static RNGSeedRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::RNGSeed;
 
     /// Overwrites secret fields in place with zeros.
@@ -2840,6 +3776,14 @@ struct RNGSeedResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static RNGSeedResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static RNGSeedResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::RNGSeed;
 
@@ -2865,6 +3809,14 @@ struct SetAttributeRequest {
     /// The item of one attribute.
     Item new_attribute{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static SetAttributeRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::SetAttribute;
 
     /// Overwrites secret fields in place with zeros.
@@ -2882,6 +3834,14 @@ struct SetAttributeResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static SetAttributeResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static SetAttributeResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::SetAttribute;
 
@@ -2903,6 +3863,14 @@ struct SetConstraintsRequest {
     /// An item with tag `Tag::Constraints`; `std::nullopt` if absent.
     std::optional<Item> constraints{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static SetConstraintsRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::SetConstraints;
 
     /// Overwrites secret fields in place with zeros.
@@ -2918,6 +3886,14 @@ struct SetConstraintsResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static SetConstraintsResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static SetConstraintsResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::SetConstraints;
 
@@ -2940,6 +3916,14 @@ struct SetDefaultsRequest {
     /// An item with tag `Tag::DefaultsInformation`; `std::nullopt` if absent.
     std::optional<Item> defaults_information{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static SetDefaultsRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::SetDefaults;
 
     /// Overwrites secret fields in place with zeros.
@@ -2955,6 +3939,14 @@ struct SetDefaultsResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static SetDefaultsResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static SetDefaultsResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::SetDefaults;
 
@@ -2975,6 +3967,14 @@ struct SetEndpointRoleRequest {
     /// *Endpoint Role* the receiver should take.
     spec::EndpointRole endpoint_role{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static SetEndpointRoleRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::SetEndpointRole;
 
     /// Overwrites secret fields in place with zeros.
@@ -2992,6 +3992,14 @@ struct SetEndpointRoleResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static SetEndpointRoleResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static SetEndpointRoleResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::SetEndpointRole;
 
@@ -3036,6 +4044,14 @@ struct SignRequest {
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static SignRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Sign;
 
     /// Overwrites secret fields in place with zeros.
@@ -3062,6 +4078,14 @@ struct SignResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static SignResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static SignResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Sign;
 
@@ -3109,6 +4133,14 @@ struct SignatureVerifyRequest {
     /// `std::nullopt` if absent.
     std::optional<bool> final_indicator{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static SignatureVerifyRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::SignatureVerify;
 
     /// Overwrites secret fields in place with zeros.
@@ -3140,6 +4172,14 @@ struct SignatureVerifyResponse {
     /// operation, or not as that version writes it.
     [[nodiscard]] static SignatureVerifyResponse from_poll(const PollResponse& polled, Version version);
 
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static SignatureVerifyResponse from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::SignatureVerify;
 
     /// Overwrites secret fields in place with zeros.
@@ -3166,6 +4206,14 @@ struct ValidateRequest {
     /// `std::nullopt` if absent.
     std::optional<std::int64_t> validity_date{};
 
+    /// The payload of this request as an item (*Request Payload*), as `version` writes it. Throws
+    /// `InvalidRequestError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this request from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ValidateRequest from_item(const Item& payload, Version version);
+
     static constexpr spec::Operation operation = spec::Operation::Validate;
 
     /// Overwrites secret fields in place with zeros.
@@ -3183,6 +4231,14 @@ struct ValidateResponse {
     /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
     /// operation, or not as that version writes it.
     [[nodiscard]] static ValidateResponse from_poll(const PollResponse& polled, Version version);
+
+    /// The payload of this response as an item (*Response Payload*), as `version` writes it. Throws
+    /// `InvalidArgumentError` if that version cannot say it. From 1.6.0 on.
+    [[nodiscard]] Item to_item(Version version) const;
+
+    /// Reads this response from its payload, an item of `version`. Throws `InvalidArgumentError`
+    /// if it is not the payload of that operation in that version. From 1.6.0 on.
+    [[nodiscard]] static ValidateResponse from_item(const Item& payload, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Validate;
 

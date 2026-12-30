@@ -25,9 +25,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.ToIntFunction;
 import org.junit.jupiter.api.AfterAll;
@@ -317,11 +320,14 @@ class ClientTest {
         byte[] nothing = Files.readAllBytes(server.file("ca.crl"));
         Client.connect(server.options().crlPem(nothing)).close();
         Client.connect(server.options().crlPem(nothing).crlFile(server.file("ca.crl"))).close();
-        byte[] revoked = Files.readAllBytes(server.file("revoked.crl"));
-        KmipException refused = assertThrows(KmipException.class,
-            () -> Client.connect(server.options().crlPem(revoked)));
-        assertEquals(ErrorKind.TLS, refused.kind());
-        assertTrue(refused.getMessage().contains("certificate revoked"), refused.getMessage());
+        Client.connect(server.options().crlFiles(server.file("ca.crl"))).close();
+        Path revoked = server.file("revoked.crl");
+        for (ClientOptions options : List.of(server.options().crlPem(Files.readAllBytes(revoked)),
+            server.options().crlFiles(revoked))) {
+            KmipException refused = assertThrows(KmipException.class, () -> Client.connect(options));
+            assertEquals(ErrorKind.TLS, refused.kind());
+            assertTrue(refused.getMessage().contains("certificate revoked"), refused.getMessage());
+        }
     }
 
     @Test
@@ -432,6 +438,46 @@ class ClientTest {
             assertEquals(ErrorKind.SERVER, refused.kind());
             assertTrue(refused.getMessage().contains("by-the-pool"));
             assertEquals(List.of(1, 0), List.of(pool.idle(), pool.inUse()));
+        }
+    }
+
+    @Test
+    void commonPoolClosedAtOnce() throws Exception {
+        for (boolean waits : new boolean[] {false, true}) {
+            CountDownLatch asked = new CountDownLatch(1);
+            CountDownLatch goesOn = new CountDownLatch(1);
+            Pool pool = Pool.open(TestServer.get().options().requestHook(message -> {
+                asked.countDown();
+                try {
+                    assertTrue(goesOn.await(30, TimeUnit.SECONDS));
+                } catch (InterruptedException interrupted) {
+                    throw new IllegalStateException(interrupted);
+                }
+                return Verdict.send();
+            }), 1);
+            Client client = pool.get();
+            CompletableFuture<DiscoverVersionsResponse> sending =
+                CompletableFuture.supplyAsync(() -> client.discoverVersions(new DiscoverVersionsRequest()));
+            assertTrue(asked.await(30, TimeUnit.SECONDS));
+            CompletableFuture<Void> closed = CompletableFuture.completedFuture(null);
+            if (waits) {
+                closed = CompletableFuture.runAsync(pool::close);
+                while (!pool.isClosed()) {
+                    Thread.sleep(1);
+                }
+            } else {
+                pool.closeNow();
+            }
+            assertTrue(pool.isClosed());
+            assertThrows(IllegalStateException.class, pool::get);
+            Thread.sleep(200);
+            assertFalse(sending.isDone());
+            assertEquals(!waits, closed.isDone());
+            goesOn.countDown();
+            assertFalse(sending.get(30, TimeUnit.SECONDS).protocolVersions().isEmpty());
+            closed.get(30, TimeUnit.SECONDS);
+            assertThrows(IllegalStateException.class, () -> client.discoverVersions(new DiscoverVersionsRequest()));
+            pool.close();
         }
     }
 

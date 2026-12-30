@@ -237,7 +237,6 @@ language is, from `status`.
 4. Translate them, one catalogue after another. `common` is first: it has the
    sidebar and the words of the website. Then `guides`, where a reader
    begins.
-5. Add the language to the line of languages at the top of the [README](../README.md).
 
 ## What a catalogue may have
 

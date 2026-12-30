@@ -76,7 +76,16 @@ func (s *server) read(ctx context.Context, id kmipkit.ID, custom ...string) (*fa
 		return nil, err
 	}
 	defer client.Close()
-	return s.readWith(ctx, client, id, custom...)
+	return s.readWith(ctx, client, asSent(client, id), custom...)
+}
+
+// asSent is id as the connection can write it: only KMIP 3.0 has a Reference, and
+// the provider may speak another version than when the state kept that it is one.
+func asSent(client *kmipkit.Client, id kmipkit.ID) kmipkit.ID {
+	if id.Kind == kmipkit.IDReference && client.Version() != kmipkit.Version30 {
+		return kmipkit.TextID(id.Text)
+	}
+	return id
 }
 
 // ofUnknownKind says whether id may also be a Reference: nobody kept that it is.
@@ -218,9 +227,10 @@ var longest = 20 * time.Minute
 // wanted may be one that is missing.
 func everyPage(page func(received int) (*kmipkit.LocateResponse, error)) ([]kmipkit.ID, error) {
 	var ids []kmipkit.ID
-	known := map[string]bool{}
+	known := map[kmipkit.ID]bool{}
 	received, size := 0, 0
-	count := -1 // the most the server has said there are
+	count := -1    // the most the server has said there are
+	again := false // whether the last page brought nothing new
 	for {
 		located, err := page(received)
 		if err != nil {
@@ -232,8 +242,8 @@ func everyPage(page func(received int) (*kmipkit.LocateResponse, error)) ([]kmip
 			if err := ofObject(id); err != nil {
 				return nil, err
 			}
-			if !known[id.Text] {
-				known[id.Text] = true
+			if !known[id] {
+				known[id] = true
 				ids = append(ids, id)
 				size += len(id.Text)
 			}
@@ -251,15 +261,24 @@ func everyPage(page func(received int) (*kmipkit.LocateResponse, error)) ([]kmip
 		if count >= 0 && len(ids) >= count {
 			return ids, nil
 		}
-		// The last page is the one that brings nothing new: an empty one, or the
-		// first one again, of a server that does not look at Offset Items. Such a
-		// server gave them all at once, unless it says that it has more.
-		if len(ids) == before {
-			if count >= 0 && (len(located.UniqueIdentifiers) > 0 || received < count) {
-				return nil, fmt.Errorf("the server says that %d objects have the name, and gives %d", count, len(ids))
-			}
+		empty := len(located.UniqueIdentifiers) == 0
+		// One that comes twice may be counted twice too.
+		if empty && received >= count {
 			return ids, nil
 		}
+		// A page with nothing new proves nothing: it is of a server that does not
+		// look at Offset Items, or that gives each object twice, and has others after
+		// it. One is let pass, and not two together.
+		repeated := again
+		again = len(ids) == before
+		if !empty && !(again && repeated) {
+			continue
+		}
+		if count >= 0 {
+			return nil, fmt.Errorf("the server says that %d objects have the name, and gives %d", count, len(ids))
+		}
+		return nil, fmt.Errorf("more objects than the %d that the server gives may have the name: "+
+			"asked for the next ones, it gave the same again. Give the identifier of the object", len(ids))
 	}
 }
 
@@ -347,13 +366,14 @@ func (s *server) rename(ctx context.Context, id kmipkit.ID, before, wanted strin
 	if err != nil {
 		return err
 	}
-	if f != nil {
-		id = f.id
+	if f == nil {
+		return fmt.Errorf("the server says it has no object %s", shown(id.Text))
 	}
-	if f != nil && slices.Contains(f.names, wanted) {
+	id = f.id
+	if slices.Contains(f.names, wanted) {
 		return nil
 	}
-	if f != nil && slices.Contains(f.names, before) {
+	if slices.Contains(f.names, before) {
 		_, err = s.ModifyAttribute(ctx, kmipkit.NewModifyAttributeRequest(id, kmipkit.Name(wanted),
 			kmipkit.WithReplacing(kmipkit.Name(before))))
 		return err
@@ -418,6 +438,7 @@ func (s *server) destroy(ctx context.Context, id kmipkit.ID) error {
 		return err
 	}
 	defer client.Close()
+	id = asSent(client, id)
 	_, err = client.Retire(ctx, id, reason.Item())
 	if gone(err) && ofUnknownKind(client, id) {
 		_, err = client.Retire(ctx, kmipkit.ReferenceID(id.Text), reason.Item())
@@ -503,7 +524,7 @@ func fail(diagnostics *diag.Diagnostics, summary string, err error) {
 // there, and nothing in the state says so.
 func failMaking(diagnostics *diag.Diagnostics, summary string, err error) {
 	var failure *kmipkit.Error
-	if errors.As(err, &failure) && (failure.NothingWasSent || failure.Origin() == kmipkit.OriginServer) {
+	if errors.As(err, &failure) && (failure.NothingWasSent || failure.Kind == kmipkit.StatusServer) {
 		fail(diagnostics, summary, err)
 		return
 	}

@@ -12,6 +12,7 @@ use kmipkit::spec::{Enumeration, ResultStatus};
 use kmipkit::ttlv::{self, DecodeErrorKind};
 use kmipkit::{Error, ErrorKind, Origin, Secret, codec, protocol, transport};
 
+use crate::client::Sent;
 use crate::memory::{self, kmip_bytes, kmip_list};
 
 /// What a function returns: `0` if it worked, the number of an
@@ -64,6 +65,27 @@ pub struct kmip_error {
     /// The details that are values, if the failure has any. Shared by the
     /// copies of the error: its pointers point to what it keeps itself.
     fields: Option<Arc<Fields>>,
+    /// How the request a server refused was written, if it is known.
+    pub(crate) sent: Option<Arc<Sent>>,
+}
+
+/// One thing that is wrong in the file of a profile or of a vendor
+/// (`kmip_error_problem_at`). The library makes it, and it belongs to the
+/// error; a later release may add fields at its end.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct kmip_load_problem {
+    /// `sizeof(kmip_load_problem)` of the library that made it: a field that
+    /// does not fit in it is not there.
+    pub size: usize,
+    /// The line, from 1; 0 when it is about the whole file.
+    pub line: usize,
+    /// The column, from 1; 0 with no line.
+    pub column: usize,
+    /// The key it is in (`"tags.rows[2].value"`), or null.
+    pub key: *const c_char,
+    /// What is wrong.
+    pub message: *const c_char,
 }
 
 /// What an error knows as values, apart from its text: null, empty or 0
@@ -187,6 +209,7 @@ pub(crate) struct Fields {
     texts: Vec<CString>,
     lists: Vec<Vec<*const c_char>>,
     tags: Vec<u32>,
+    problems: Vec<kmip_load_problem>,
 }
 
 // SAFETY: the pointers are to what the same value keeps, which nothing
@@ -239,6 +262,7 @@ impl Fields {
             texts: Vec::new(),
             lists: Vec::new(),
             tags: Vec::new(),
+            problems: Vec::new(),
         };
         error.fill(&mut fields).then(|| Arc::new(fields))
     }
@@ -462,6 +486,16 @@ impl Details for profiles::Error {
                 fields.c.profile_column = error.column;
                 fields.c.profile_key = fields.some_text(&error.key);
                 fields.c.problem = fields.text(&error.message);
+                for problem in std::iter::once(error).chain(&error.others) {
+                    let problem = kmip_load_problem {
+                        size: size_of::<kmip_load_problem>(),
+                        line: problem.line,
+                        column: problem.column,
+                        key: fields.some_text(&problem.key),
+                        message: fields.text(&problem.message),
+                    };
+                    fields.problems.push(problem);
+                }
             }
             _ => return false,
         }
@@ -635,6 +669,7 @@ impl kmip_error {
             unread_encoding: None,
             unread_answer: None,
             fields: None,
+            sent: None,
         }
     }
 
@@ -658,8 +693,9 @@ impl kmip_error {
                 status,
                 reason,
                 message,
-                ..
+                sent,
             } => {
+                details.sent = sent.as_deref().map(|sent| Arc::new(Sent::of(sent)));
                 details.result_status = status.value();
                 details.result_reason = reason.map_or(0, |reason| reason.value());
                 details.server_message = message.as_deref().map(memory::c_string);
@@ -913,7 +949,7 @@ pub(crate) fn guard_void(body: impl FnOnce()) {
     let _ = run(body);
 }
 
-fn details<'a>(error: *const kmip_error) -> Option<&'a kmip_error> {
+pub(crate) fn details<'a>(error: *const kmip_error) -> Option<&'a kmip_error> {
     // SAFETY: null, or an error this library returned and nobody freed.
     unsafe { error.as_ref() }
 }
@@ -1160,6 +1196,34 @@ pub unsafe extern "C" fn kmip_error_get_values(
     })
 }
 
+/// How many things are wrong in the file of a profile or of a vendor that was
+/// refused; 0 for any other error. Only the file of a vendor says more than
+/// one, all of them. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_error_problem_count(error: *const kmip_error) -> usize {
+    guard_value(0, || problems(error).len())
+}
+
+/// The problem at `index` (from 0 to `kmip_error_problem_count() - 1`), in the
+/// order of the file, or null beyond. The first is the one of
+/// `kmip_error_get_values` too. It belongs to the error. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_error_problem_at(
+    error: *const kmip_error,
+    index: usize,
+) -> *const kmip_load_problem {
+    guard_value(std::ptr::null(), || {
+        problems(error)
+            .get(index)
+            .map_or(ptr::null(), ptr::from_ref)
+    })
+}
+
+fn problems<'a>(error: *const kmip_error) -> &'a [kmip_load_problem] {
+    let fields = details(error).and_then(|error| error.fields.as_ref());
+    fields.map_or(&[], |fields| &fields.problems)
+}
+
 /// A copy of an error, to keep one that is only lent (the one a completion
 /// function receives). For the caller to free with `kmip_error_free`. Null
 /// if `error` is null.
@@ -1226,10 +1290,13 @@ mod tests {
         let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
         let (mut functions, mut unguarded) = (0, Vec::new());
         for entry in std::fs::read_dir(&directory).unwrap() {
+            let path = entry.unwrap().path();
+            // `logs/`, which exports nothing: the other library has it too.
+            if path.is_dir() {
+                continue;
+            }
             // Checked out with CRLF on Windows.
-            let source = std::fs::read_to_string(entry.unwrap().path())
-                .unwrap()
-                .replace("\r\n", "\n");
+            let source = std::fs::read_to_string(path).unwrap().replace("\r\n", "\n");
             for (at, _) in source.match_indices(EXPORTED) {
                 functions += 1;
                 let rest = &source[at + EXPORTED.len()..];
@@ -1657,15 +1724,21 @@ mod tests {
         }
     }
 
-    /// A connection refused, or a host without an address: nothing left.
+    /// Nothing left if it was this library that could not open the connection;
+    /// the kind of an error of a transport does not say when it came.
     #[test]
     fn a_connection_that_never_opened_sent_nothing() {
-        for kind in [io::ErrorKind::ConnectionRefused, io::ErrorKind::NotFound] {
+        let refused = kmipkit::Client::builder("127.0.0.1").port(1).connect();
+        let error = kmip_error::of(&refused.unwrap_err());
+        assert!(error.nothing_was_sent && error.connection_failure);
+        for kind in [
+            io::ErrorKind::ConnectionRefused,
+            io::ErrorKind::NotFound,
+            io::ErrorKind::ConnectionReset,
+        ] {
             let error = kmip_error::of(&Error::Transport(transport::Error::Io(kind.into())));
-            assert!(error.nothing_was_sent, "{kind:?}");
+            assert!(!error.nothing_was_sent, "{kind:?}");
             assert!(error.connection_failure, "{kind:?}");
         }
-        let lost = Error::Transport(transport::Error::Io(io::ErrorKind::ConnectionReset.into()));
-        assert!(!kmip_error::of(&lost).nothing_was_sent);
     }
 }

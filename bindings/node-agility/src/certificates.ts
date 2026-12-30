@@ -1,7 +1,7 @@
 // The certificates of a server: which end soon, and their renewal
 // (docs/certificates.md). They need no `Guard`.
 
-import type { AsyncPool, Client, Identifier, State } from 'kmipkit';
+import type { AsyncPool, Client, Identifier, State, Version } from 'kmipkit';
 import { Item, Tag } from 'kmipkit';
 import type { Arena, Pointer } from 'kmipkit/internal';
 import { fields, list, milliseconds, number, present } from 'kmipkit/internal';
@@ -12,6 +12,7 @@ import { lib } from './library.ts';
 import { bare, identifierFromC, identifierIn, lendBytes, namedToC } from './migration.ts';
 import type { RotationProblem } from './rotation.ts';
 import { listing, problemsOf, runSteps } from './rotation.ts';
+import { Steps } from './steps.ts';
 
 /** What is added to the name of a certificate while `renewCertificate` has a *Certify* make the new
  * one. */
@@ -116,6 +117,16 @@ export async function certificates(
   return Object.defineProperty(found, 'json', { value: json });
 }
 
+/** `certificates` a request at a time, which the program sends with a client of KMIP `version`. From
+ * 1.6.0 on. */
+export function certificatesSteps(
+  version: Version,
+  withinMs: number,
+  options: Omit<CertificatesOptions, 'signal'> = {},
+): Steps<CertificateInventory> {
+  return new Steps(version, (by, signal) => certificates(by, withinMs, { ...options, signal }));
+}
+
 /** How `renewCertificate` renews one. */
 export interface RenewalOptions {
   /** After how many seconds the new one is *Active* in the server; at once by default. */
@@ -187,6 +198,18 @@ export async function renewCertificate(
     replaced: certificateOf(answer.replaced),
     problems: problemsOf(answer.problems),
   };
+}
+
+/** `renewCertificate` a request at a time, which the program sends with a client of KMIP `version`. From
+ * 1.6.0 on. */
+export function renewCertificateSteps(
+  version: Version,
+  certificate: Identifier,
+  options: Omit<RenewalOptions, 'signal'> = {},
+): Steps<Renewed> {
+  return new Steps(version, (by, signal) =>
+    renewCertificate(by, certificate, { ...options, signal }),
+  );
 }
 
 interface CertificateJson {

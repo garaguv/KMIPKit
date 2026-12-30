@@ -158,6 +158,46 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
         }
     }
 
+    /**
+     * Gives this client to another library of KMIPKit, which closes it: {@code take}
+     * is given its {@code kmip_relay}. To the program it is closed from here on.
+     */
+    void relay(Consumer<MemorySegment> take) {
+        refuseReentry();
+        lock.lock();
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment pointer = handle.take("client");
+            MemorySegment relay = marshal.sized(Structs.KMIP_RELAY);
+            MemorySegment error = marshal.pointer();
+            Relayed relayed = new Relayed(this, pointer);
+            try {
+                KmipException.check(Native.kmip_client_relay(pointer, relay, error), error);
+            } catch (Throwable failure) {
+                relayed.close();
+                throw failure;
+            }
+            relay.set(ADDRESS, Layouts.offset(Structs.KMIP_RELAY, "close"), Upcalls.Transports.CLOSE);
+            relay.set(ADDRESS, Layouts.offset(Structs.KMIP_RELAY, "close_user"), Upcalls.register(relayed));
+            take.accept(relay);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * A client that another library has: what it calls to close it, and until then
+     * what keeps the client, and so its trace and its request hook.
+     */
+    record Relayed(Client client, MemorySegment pointer) {
+        void close() {
+            Native.kmip_client_free(pointer);
+            client.holder.release();
+            if (client.pool != null) {
+                client.pool.returned(client);
+            }
+        }
+    }
+
     /** A client a pool lent. */
     static Client lent(MemorySegment pointer, Pool pool) {
         return new Client(pointer, new Upcalls.Given(null), new Upcalls.Given(null), pool);
@@ -198,6 +238,9 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     }
 
     MemorySegment pointer() {
+        if (pool != null && pool.isClosed()) {
+            throw new IllegalStateException("the client is closed: its pool was");
+        }
         return handle.get("client");
     }
 

@@ -6,12 +6,19 @@ package agility_test
 // other files.
 
 import (
+	"context"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
+	"reflect"
+	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -50,6 +57,26 @@ func TestCommonAgilityInventoryAsItIsNow(t *testing.T) {
 	}
 }
 
+func TestCommonAgilityReportsAsJson(t *testing.T) {
+	read := func(text string) (value any) {
+		check(t, json.Unmarshal([]byte(text), &value))
+		return value
+	}
+	for _, row := range commonRows(t, "agility_reports_as_json") {
+		version := kmipkit.Version30
+		if row[0] == "2.1" {
+			version = kmipkit.Version21
+		}
+		policy := must(agility.PolicyFromYAML(commonText(row[1])))
+		answer := must(kmipkit.Decode(kmipkit.EncodingTTLV, []byte(commonText(row[2]))))
+		report := must(policy.CheckAnswer(answer, version))
+		check(t, policy.Close())
+		if !reflect.DeepEqual(read(report.JSON), read(commonText(row[3]))) {
+			t.Error(report.JSON)
+		}
+	}
+}
+
 func TestCommonAgilityStatusThatNeedsAPerson(t *testing.T) {
 	for _, row := range commonRows(t, "agility_status_that_needs_a_person") {
 		status, err := agility.CentralStatusOf(commonText(row[1]))
@@ -84,6 +111,17 @@ func TestCommonAgilityEmptyListOfSigners(t *testing.T) {
 	policies := must(guard.Policies())
 	if len(policies) != 1 || policies[0].Name() != "orders" {
 		t.Errorf("policies %v", policies)
+	}
+}
+
+func TestCommonAgilityValuesOfARule(t *testing.T) {
+	for _, row := range commonRows(t, "agility_values_of_a_rule") {
+		policy, err := agility.PolicyFromYAML(commonText(row[1]))
+		if row[0] == "taken" && err == nil {
+			policy.Close()
+		} else if row[0] == "taken" || kindOf(err) != agility.StatusInvalidPolicy {
+			t.Errorf("%v: %v", row, err)
+		}
 	}
 }
 
@@ -192,6 +230,154 @@ func TestCommonAgilitySerialsOfEachKey(t *testing.T) {
 	}
 }
 
+// byHand does the task to its end with client.
+func byHand[T any](t *testing.T, steps *agility.Steps[T], client *kmipkit.Client) (T, error) {
+	t.Helper()
+	for {
+		asked := must(steps.Next())
+		if len(asked) == 0 {
+			return steps.Result()
+		}
+		if len(asked) == 1 {
+			payload, err := client.SendRaw(context.Background(), asked[0].Request, nil)
+			if err != nil {
+				check(t, steps.Fail(err)) // The server may have to refuse it.
+			} else {
+				check(t, steps.Answer(payload))
+			}
+			continue
+		}
+		batch, responses := client.NewBatch(), make([]kmipkit.Response, len(asked))
+		for index, step := range asked {
+			responses[index] = &kmipkit.EncryptResponse{}
+			if _, is := step.Request.(*kmipkit.DecryptRequest); is {
+				responses[index] = &kmipkit.DecryptResponse{}
+			}
+			receipt := must(batch.Add(step.Request, responses[index]))
+			if step.Ephemeral {
+				check(t, batch.Ephemeral(receipt))
+			}
+		}
+		must(client.SendBatch(context.Background(), batch))
+		for _, response := range responses {
+			check(t, steps.AnswerWith(response))
+		}
+	}
+}
+
+func TestCommonAgilityTaskARequestAtATime(t *testing.T) {
+	const name = "go-common-steps"
+	on := connect(t, needServer(t).pairs)
+	version := on.client.Version()
+	kept := on.encrypted(name)
+	steps := on.guard.RotateSteps(version, "dek", name, nil)
+	if err := steps.Answer(gcm()); kindOf(err) != agility.StatusInvalidArgument {
+		t.Errorf("an answer to nothing: %v", err)
+	}
+	first := must(steps.Next())
+	if _, err := steps.Next(); kindOf(err) != agility.StatusInvalidArgument {
+		t.Errorf("no answer: %v", err)
+	}
+	if _, err := steps.Result(); kindOf(err) != agility.StatusInvalidArgument {
+		t.Errorf("not ended: %v", err)
+	}
+	check(t, steps.Answer(must(on.client.SendRaw(context.Background(), first[0].Request, nil))))
+	rotated := must(byHand(t, steps, on.client))
+	newer := must(on.guard.Key(context.Background(), on.client, name))
+	if len(rotated.Problems) != 0 || rotated.Created.UniqueIdentifier != newer || newer.Text == kept.UniqueIdentifier {
+		t.Errorf("%+v, and the key is %v", rotated, newer)
+	}
+
+	again := must(byHand(t, on.guard.ReencryptSteps(version, "dek", name, kept,
+		&agility.ReencryptOptions{CryptographicParameters: gcm()}), on.client))
+	if again.UniqueIdentifier != newer.Text || len(again.Data) != len(kept.Data) {
+		t.Errorf("%+v", again)
+	}
+
+	listing := agility.ReadInventorySteps(version, nil)
+	for {
+		asked := must(listing.Next())
+		if _, is := asked[0].Request.(*kmipkit.GetAttributesRequest); is {
+			break
+		}
+		check(t, listing.Answer(must(on.client.SendRaw(context.Background(), asked[0].Request, nil))))
+	}
+	check(t, listing.Fail(errors.New("not today")))
+	listed, without := must(byHand(t, listing, on.client)), 0
+	for _, key := range listed.Keys {
+		if key.Failure != "" {
+			without++
+			if key.Failure != "not today" {
+				t.Error(key.Failure)
+			}
+		}
+	}
+	if !listed.Complete || without != 1 {
+		t.Errorf("%d keys without an answer: %+v", without, listed)
+	}
+
+	failed := on.guard.RotateSteps(version, "dek", name, nil)
+	must(failed.Next())
+	why := errors.New("not today")
+	check(t, failed.Fail(why))
+	if left := must(failed.Next()); len(left) != 0 {
+		t.Errorf("%+v", left)
+	}
+	if _, err := failed.Result(); err != why {
+		t.Errorf("%v", err)
+	}
+
+	closed := on.guard.RotateSteps(version, "dek", name, nil)
+	must(closed.Next())
+	check(t, closed.Close())
+	if left := must(closed.Next()); len(left) != 0 {
+		t.Errorf("%+v", left)
+	}
+	if _, err := closed.Result(); !errors.Is(err, context.Canceled) {
+		t.Errorf("%v", err)
+	}
+	if same := must(on.guard.Key(context.Background(), on.client, name)); same != newer {
+		t.Errorf("%v is not %v", same, newer)
+	}
+
+	// What needs no guard, and what a task gives when there is nothing to do.
+	if keys := must(byHand(t, agility.ReadInventorySteps(version, nil), on.client)); !keys.Complete {
+		t.Errorf("%+v", keys)
+	}
+	if none := must(byHand(t, agility.CertificatesSteps(version, 0, nil), on.client)); !none.Complete {
+		t.Errorf("%+v", none)
+	}
+	if none, err := byHand(t, on.guard.MigrateSteps(version, "dek", name), on.client); none != nil || err != nil {
+		t.Errorf("%+v %v", none, err)
+	}
+	if none, err := byHand(t, on.guard.RotateIfDueSteps(version, "dek", name, nil), on.client); none != nil || err != nil {
+		t.Errorf("%+v %v", none, err)
+	}
+	judged := false
+	for _, key := range must(byHand(t, on.guard.InventorySteps(version, nil), on.client)).Keys {
+		judged = judged || key.UniqueIdentifier == newer && key.Recipe == "dek"
+	}
+	if !judged {
+		t.Error("the inventory of the guard has not the key of the recipe")
+	}
+
+	policy := must(agility.PolicyFromYAML("format: 1\nname: orders\n"))
+	defer policy.Close()
+	other := must(agility.NewGuard(policy, agility.ModeEnforce))
+	begun, never := other.KeySteps(version, name), other.KeySteps(version, name)
+	check(t, other.Close())
+	if same := must(byHand(t, begun, on.client)); same != newer {
+		t.Errorf("%v is not %v", same, newer)
+	}
+	check(t, never.Close())
+	if _, err := never.Result(); !errors.Is(err, context.Canceled) {
+		t.Errorf("%v", err)
+	}
+	if _, err := other.KeySteps(version, name).Result(); !errors.Is(err, agility.ErrClosed) {
+		t.Errorf("%v", err)
+	}
+}
+
 func TestCommonAgilityOldKeysOfAReencryption(t *testing.T) {
 	on := connect(t, needServer(t).pairs)
 	kept := on.encrypted("go-common-old-keys")
@@ -208,12 +394,282 @@ func TestCommonAgilityOldKeysOfAReencryption(t *testing.T) {
 		}
 		if row[1] == "ctr" {
 			data.CryptographicParameters, data.AuthenticatedEncryptionTag = ctr, nil
+		} else if row[1] == "cut" {
+			data.AuthenticatedEncryptionTag = data.AuthenticatedEncryptionTag[:12]
 		}
 		moved, err := on.reencrypt("go-common-old-keys", data,
 			&agility.ReencryptOptions{CryptographicParameters: gcm(), OldKeys: lists[row[2]]})
 		if row[3] == "done" && (err != nil || moved == nil) ||
 			row[3] == "refused" && kindOf(err) != agility.StatusRefused {
 			t.Errorf("%v: %v", row, err)
+		}
+	}
+}
+
+// centralOf is what starts a central server that gives the policy payments, of folder,
+// to the program "client".
+func centralOf(t *testing.T, folder string) *agility.CentralOptions {
+	t.Helper()
+	s := needServer(t)
+	write(t, folder, version(1, "DES"))
+	check(t, os.WriteFile(filepath.Join(folder, "clients.yaml"), []byte("format: 1\nclients:\n  - cn: client\n    policies: [payments]\n"), 0o600))
+	return &agility.CentralOptions{
+		Folder: folder, CertificateFile: s.file("server.pem"), KeyFile: s.file("server.key"), CAFile: s.file("ca.pem"),
+		Address: "127.0.0.1:0",
+	}
+}
+
+func eventually(t *testing.T, happened func() bool) {
+	t.Helper()
+	for range 1000 {
+		if happened() {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatal("it did not happen in 10 seconds")
+}
+
+func TestCommonAgilityCentralThatLooksAtWhoComes(t *testing.T) {
+	s := needServer(t)
+	none, withClient, elsewhere := s.file("ca.crl"), s.file("revoked.crl"), "kms.example.com"
+	for _, each := range []struct {
+		say   func(*agility.CentralOptions)
+		letIn bool
+	}{
+		{func(o *agility.CentralOptions) { o.CRLFile, o.ServerNames = none, []string{elsewhere, "client"} }, true},
+		{func(o *agility.CentralOptions) { o.ServerNames = []string{elsewhere} }, false},
+		{func(o *agility.CentralOptions) { o.CRLFile = withClient }, false},
+		{func(o *agility.CentralOptions) { o.CRLPEM = must(os.ReadFile(none)) }, true},
+		{func(o *agility.CentralOptions) { o.CRLPEM = must(os.ReadFile(withClient)) }, false},
+		{func(o *agility.CentralOptions) {
+			o.CAFile, o.CAFiles, o.CRLFiles = "", []string{s.file("ca.pem")}, []string{none}
+		}, true},
+		{func(o *agility.CentralOptions) {
+			o.CAFile, o.CAFiles, o.CRLFiles = "", []string{s.file("ca.pem")}, []string{withClient}
+		}, false},
+		{func(o *agility.CentralOptions) { o.MaxMessageItems = 2 }, false},
+	} {
+		options := centralOf(t, t.TempDir())
+		each.say(options)
+		central := must(agility.StartCentral(options))
+		store := must(agility.NewStore(must(agility.SourceCentral(s.connection(central.Port()))), nil))
+		guard, err := store.Guard(agility.ModeEnforce)
+		if each.letIn {
+			check(t, err)
+			if serial(t, guard) != 1 {
+				t.Error(serial(t, guard))
+			}
+			check(t, guard.Close())
+		} else if kindOf(err) != agility.StatusUnavailable {
+			t.Errorf("%+v: %v", options.ServerNames, err)
+		}
+		check(t, store.Close())
+		check(t, central.Close())
+	}
+}
+
+func TestCommonAgilityVendorOfTheProgram(t *testing.T) {
+	connections := map[string]agility.Connection{
+		"Acme KMS": {Options: &kmipkit.Options{
+			Host: "kms.example.com", Vendors: []kmipkit.Vendor{{Product: "Acme KMS"}},
+		}},
+		"Common KMS": {
+			Host: "kms.example.com", CertificateFile: "client.pem", KeyFile: "client.key",
+			ProfileProduct: "Common KMS", ProfileVersion: "1.0.0",
+		},
+	}
+	for product, connection := range connections {
+		if _, err := agility.SourceCentral(connection); err == nil || !strings.Contains(err.Error(), product) {
+			t.Fatalf("%s, which nobody loaded: %v", product, err)
+		}
+	}
+	must(kmipkit.LoadVendor("../../vendors/example.yaml"))
+	check(t, kmipkit.LoadProfileText("format: 1\nproduct: Common KMS\nversions: [1.0.0]\nsource: by hand\nsettings: []\n"))
+	for _, connection := range connections {
+		check(t, must(agility.SourceCentral(connection)).Close())
+	}
+
+	check(t, kmipkit.LoadProfileText("format: 1\nproduct: Cosmian KMS\nidentifies:\n  vendor_identification: acme\n  version_from: server_version\n"+
+		"versions: [9.9.9]\nsource: by hand\nsettings: []\n"))
+	policy := must(agility.PolicyFromYAML("format: 1\nname: orders\n"))
+	defer policy.Close()
+	answer := kmipkit.Structure(kmipkit.TagResponsePayload, kmipkit.Text(kmipkit.TagVendorIdentification, "acme"))
+	if report := must(policy.CheckAnswer(answer, kmipkit.Version21)); report.Measured == nil || report.Measured.Product != "Cosmian KMS" {
+		t.Errorf("%+v", report)
+	}
+}
+
+// commonLines keeps the records that a logger is given.
+type commonLines struct {
+	mu    sync.Mutex
+	lines []string
+}
+
+func (l *commonLines) Write(line []byte) (int, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.lines = append(l.lines, string(line))
+	return len(line), nil
+}
+
+func TestCommonAgilityLogOfTheProgram(t *testing.T) {
+	folder := t.TempDir()
+	options := centralOf(t, folder)
+	check(t, os.WriteFile(filepath.Join(folder, "broken.yaml"), []byte("format: 1\nname: broken\nrules: 7\n"), 0o600))
+	var told commonLines
+	kmipkit.EnableLogging(slog.LevelWarn, slog.New(slog.NewTextHandler(&told, nil)))
+	central, err := agility.StartCentral(options)
+	kmipkit.DisableLogging()
+	check(t, err)
+	check(t, central.Close())
+	if !slices.ContainsFunc(told.lines, func(line string) bool {
+		return strings.Contains(line, "level=WARN") && strings.Contains(line, "target=kmipkit::agility") &&
+			strings.Contains(line, "broken.yaml")
+	}) {
+		t.Error(told.lines)
+	}
+	told.lines = nil
+	check(t, must(agility.StartCentral(options)).Close())
+	if len(told.lines) != 0 {
+		t.Error(told.lines)
+	}
+}
+
+// through is a transport of the program: another client carries its messages.
+type through struct{ client *kmipkit.Client }
+
+func (o through) Exchange(request []byte) ([]byte, error) {
+	return o.client.Exchange(context.Background(), request, nil)
+}
+
+func (o through) Close() error { return o.client.Close() }
+
+func TestCommonAgilityStoreWithAClientOfTheProgram(t *testing.T) {
+	folder := t.TempDir()
+	options := centralOf(t, folder)
+	options.Every = 50 * time.Millisecond
+	central := must(agility.StartCentral(options))
+	defer central.Close()
+	plain := needServer(t).options(nil)
+	plain.Port = central.Port()
+	var gets, asked atomic.Int32
+	both := *plain
+	both.Trace = func(event kmipkit.Event) {
+		if event.Operation == "Get" {
+			gets.Add(1)
+		}
+	}
+	both.RequestHook = func(*kmipkit.Item) kmipkit.Verdict {
+		asked.Add(1)
+		return kmipkit.Send()
+	}
+	now := uint64(1)
+	// A function that gives a client, and the options themselves.
+	for _, source := range []*agility.Source{
+		must(agility.SourceCentralFunc(func() (agility.Connection, error) {
+			client, err := kmipkit.Connect(&both)
+			return agility.Connection{Client: client}, err
+		})),
+		must(agility.SourceCentral(agility.Connection{Options: &both})),
+	} {
+		gets.Store(0)
+		asked.Store(0)
+		store := must(agility.NewStore(source, nil))
+		guard := must(store.Guard(agility.ModeEnforce))
+		if serial(t, guard) != now || gets.Load() != 1 || asked.Load() < 2 {
+			t.Fatal(serial(t, guard), gets.Load(), asked.Load())
+		}
+		eventually(t, func() bool {
+			return slices.ContainsFunc(must(central.Clients()), func(client agility.ClientReport) bool { return client.Listening })
+		})
+		now++
+		write(t, folder, version(int(now), "DES"))
+		eventually(t, func() bool { return serial(t, guard) == now })
+		check(t, guard.Close())
+		check(t, store.Close())
+	}
+	byName := func(connect func() (agility.Connection, error)) (*agility.Store, *agility.Guard, error) {
+		store := must(agility.NewStore(must(agility.SourceKMIPFunc(connect, []string{"payments"})), nil))
+		guard, err := store.Guard(agility.ModeEnforce)
+		return store, guard, err
+	}
+	for _, refuses := range []bool{false, true} {
+		store, guard, err := byName(func() (agility.Connection, error) {
+			under := must(kmipkit.Connect(plain))
+			client := must(kmipkit.ClientOver(through{under}, under.Version()))
+			err := client.SetRequestHook(func(message *kmipkit.Item) kmipkit.Verdict {
+				operation, _ := message.Child(kmipkit.TagBatchItem).Child(kmipkit.TagOperation).AsEnumeration()
+				if refuses && operation == uint32(kmipkit.OperationGet) {
+					return kmipkit.Refuse("no Get today")
+				}
+				return kmipkit.Send()
+			})
+			return agility.Connection{Client: client}, err
+		})
+		if refuses {
+			if err == nil || !strings.Contains(err.Error(), "no Get today") {
+				t.Error(err)
+			}
+		} else {
+			check(t, err)
+			if serial(t, guard) != 3 {
+				t.Error(serial(t, guard))
+			}
+			check(t, guard.Close())
+		}
+		check(t, store.Close())
+	}
+	// To the program it is closed; and one that is closed is not taken.
+	kept := must(kmipkit.Connect(plain))
+	give := func() (agility.Connection, error) { return agility.Connection{Client: kept}, nil }
+	store, guard, err := byName(give)
+	check(t, err)
+	if !kept.Closed() {
+		t.Error("the client is still the program's")
+	}
+	check(t, kept.Close())
+	must(store.Refresh())
+	if serial(t, guard) != 3 {
+		t.Error(serial(t, guard))
+	}
+	check(t, guard.Close())
+	check(t, store.Close())
+	store, _, err = byName(give)
+	if err == nil || !strings.Contains(err.Error(), "closed") {
+		t.Error(err)
+	}
+	check(t, store.Close())
+	if _, err := agility.SourceCentral(agility.Connection{Client: kept}); kindOf(err) != agility.StatusInvalidArgument {
+		t.Error(err)
+	}
+}
+
+func TestCommonAgilityDefaultsByName(t *testing.T) {
+	ms := func(time time.Duration) string { return fmt.Sprint(time.Milliseconds()) }
+	values := map[string]string{
+		"every":                      ms(agility.DefaultEvery),
+		"ping":                       ms(agility.DefaultPing),
+		"handshakes":                 fmt.Sprint(agility.DefaultHandshakes),
+		"handshakes_per_address":     fmt.Sprint(agility.DefaultHandshakesPerAddress),
+		"handshake_timeout":          ms(agility.DefaultHandshakeTimeout),
+		"max_connections":            fmt.Sprint(agility.DefaultMaxConnections),
+		"max_connections_per_client": fmt.Sprint(agility.DefaultMaxConnectionsPerClient),
+		"max_message_size":           fmt.Sprint(agility.DefaultMaxMessageSize),
+		"reconnect_shortest":         ms(agility.DefaultReconnectShortest),
+		"reconnect_longest":          ms(agility.DefaultReconnectLongest),
+		"shortest_interval":          ms(agility.ShortestInterval),
+		"clients_file":               agility.ClientsFile,
+		"state_folder":               agility.StateFolder,
+		"status_file":                agility.StatusFile,
+	}
+	rows := commonRows(t, "agility_defaults_by_name")
+	if len(rows) != len(values) {
+		t.Error(len(rows))
+	}
+	for _, row := range rows {
+		if values[row[0]] != row[1] {
+			t.Errorf("%v: %s", row, values[row[0]])
 		}
 	}
 }

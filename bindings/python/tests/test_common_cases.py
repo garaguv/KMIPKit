@@ -8,6 +8,8 @@ import asyncio
 import base64
 import contextlib
 import dataclasses
+import socket
+import threading
 import time
 import traceback
 from collections.abc import Callable
@@ -39,36 +41,64 @@ from kmipkit import (
     Name,
     Options,
     Pool,
+    ProbeOptions,
     Refuse,
     Refused,
     Retry,
     SecretData,
     TlsDetails,
     byok,
+    probe,
     tape,
 )
 from kmipkit.constants import (
+    AdjustmentType,
     AlternativeNameType,
+    AsynchronousIndicator,
+    AttestationType,
     BatchErrorContinuationOption,
     CertificateType,
     Cloud,
     CryptographicAlgorithm,
+    DerivationMethod,
     Encoding,
+    EnumerationNames,
     EventKind,
+    ExtensionNames,
+    InteropFunction,
+    JsonDateTimes,
+    JsonNumbers,
     KeyFormatType,
     LinkType,
+    MaskNames,
     ObjectType,
     Operation,
+    ProbeExit,
+    PutFunction,
     QueryFunction,
+    ResultStatus,
     RevocationReasonCode,
     SecretDataType,
+    SplitKeyMethod,
+    Status,
+    StructureTypes,
     Tag,
+    TagNames,
     TapeFormat,
+    TextReading,
+    TimeStamp,
     Version,
+    XmlNamespace,
 )
+from kmipkit.constants import Connection as ConnectionMode
 from kmipkit.operations import (
+    CreateRequest,
     DestroyRequest,
+    DestroyResponse,
+    EncryptRequest,
+    EncryptResponse,
     GetRequest,
+    GetResponse,
     QueryRequest,
     RegisterRequest,
 )
@@ -77,6 +107,7 @@ from kmipkit.structures import (
     CredentialDevice,
     CredentialUsernameAndPassword,
     MessageExtension,
+    Nonce,
     RevocationReason,
 )
 
@@ -117,6 +148,7 @@ MAKE: dict[str, Callable[[str], Item]] = {
     "integer": lambda value: Item.integer(Tag.COMMENT, int(value)),
     "long": lambda value: Item.long_integer(Tag.COMMENT, int(value)),
     "big": lambda value: Item.big_integer(Tag.COMMENT, unhex(value)),
+    "number": lambda value: Item.big_integer(Tag.COMMENT, int(value)),
     "enumeration": lambda value: Item.enumeration(Tag.COMMENT, int(value)),
     "boolean": lambda value: Item.boolean(Tag.COMMENT, value == "true"),
     "text": lambda value: Item.text(Tag.COMMENT, unhex(value).decode()),
@@ -204,6 +236,117 @@ def test_common_item_text_that_is_no_text() -> None:
     with client, pytest.raises(ValueError):
         client.destroy("a\ud800")
     assert not sent
+
+
+def test_common_payload_as_an_item() -> None:
+    classes: dict[str, Any] = {
+        "get-request": GetRequest,
+        "encrypt-request": EncryptRequest,
+        "get-response": GetResponse,
+        "encrypt-response": EncryptResponse,
+    }
+    version = Version.V2_1
+    for name, data in rows("payload_as_an_item"):
+        item = Item.decode(unhex(data))
+        read = classes[name].from_item(item, version)
+        assert read.unique_identifier == "a-key"
+        assert read.to_item(version).encode() == unhex(data)
+    first = Item.decode(unhex(rows("payload_as_an_item")[0][1]))
+    for other in (CreateRequest, GetResponse):
+        with pytest.raises(InvalidArgument):
+            other.from_item(first, version)
+    with pytest.raises(InvalidRequest) as refused:
+        GetRequest(unique_identifier=Id.name("a name")).to_item(version)
+    assert refused.value.is_not_in_version
+
+
+def test_common_names_of_the_standard() -> None:
+    versions = {"2.0": Version.V2_0, "2.1": Version.V2_1, "3.0": Version.V3_0}
+    for of, name, number, *has in rows("names_of_the_standard"):
+        written = unhex(name).decode()
+        expected = None if number == "-" else int(number, 16)
+        if of == "tag":
+            assert kmipkit.tag_from_name(written) == expected
+            continue
+        tag = int(of, 16)
+        assert kmipkit.value_from_name(tag, written) == expected
+        for shown, version in versions.items():
+            if expected is not None:
+                there = shown in has[0].split(",")
+                assert kmipkit.value_in_version(tag, expected, version) == there
+            assert not kmipkit.value_in_version(tag, 0x7777, version)
+
+
+def test_common_names_in_json_and_xml() -> None:
+    for of, number, *expected in rows("names_in_json_and_xml"):
+        if of == "list":
+            values = [f"{value:x}" for value in kmipkit.values_of(int(number, 16))]
+            assert (",".join(values) or "-") == expected[0]
+            continue
+        value = int(number, 16)
+        if of == "tag":
+            names = [kmipkit.tag_name(value), kmipkit.tag_wire_name(value)]
+        else:
+            tag = int(of, 16)
+            names = [kmipkit.value_name(tag, value), kmipkit.value_wire_name(tag, value)]
+        assert names == [None if each == "-" else unhex(each).decode() for each in expected]
+    tags = kmipkit.all_tags()
+    assert tags
+    assert tags == sorted(set(tags))
+    for tag in tags:
+        assert kmipkit.tag_from_name(kmipkit.tag_wire_name(tag) or "") == tag
+        for value in kmipkit.values_of(tag):
+            name = kmipkit.value_wire_name(tag, value)
+            assert kmipkit.value_from_name(tag, name or "") == value
+
+
+def test_common_message_with_its_header() -> None:
+    [[request], [response]] = rows("message_with_its_header")
+    header = Item.structure(
+        Tag.REQUEST_HEADER,
+        Item.protocol_version(Version.V2_1),
+        Item.integer(Tag.MAXIMUM_RESPONSE_SIZE, 4096),
+        Item.text(Tag.CLIENT_CORRELATION_VALUE, "a-call"),
+        Item.text(Tag.SERVER_CORRELATION_VALUE, "a-log"),
+        Item.enumeration(Tag.ASYNCHRONOUS_INDICATOR, AsynchronousIndicator.OPTIONAL),
+        Item.boolean(Tag.ATTESTATION_CAPABLE_INDICATOR, True),
+        Item.enumeration(Tag.ATTESTATION_TYPE, AttestationType.TPM_QUOTE),
+        Item.structure(
+            Tag.AUTHENTICATION,
+            CredentialUsernameAndPassword(username="ana", password="a-word").to_item(),
+        ),
+        Item.enumeration(
+            Tag.BATCH_ERROR_CONTINUATION_OPTION, BatchErrorContinuationOption.CONTINUE
+        ),
+        Item.boolean(Tag.BATCH_ORDER_OPTION, True),
+        Item.date_time(Tag.TIME_STAMP, 1_700_000_000),
+        Item.integer(Tag.BATCH_COUNT, 1),
+    )
+    batch_item = Item.structure(
+        Tag.BATCH_ITEM,
+        Item.enumeration(Tag.OPERATION, Operation.DESTROY),
+        Item.bytes(Tag.UNIQUE_BATCH_ITEM_ID, b"\x01"),
+        DestroyRequest(unique_identifier="a-key").to_item(Version.V2_1),
+    )
+    message = Item.structure(Tag.REQUEST_MESSAGE, header, batch_item)
+    assert message.encode() == unhex(request)
+
+    answer = Item.decode(unhex(response))
+    fields = {item.tag: item for item in answer[0]}
+    version = fields[Tag.PROTOCOL_VERSION].get_protocol_version()
+    assert version == Version.V2_1
+    assert fields[Tag.TIME_STAMP].get_date_time() == 1_700_000_000
+    assert Nonce.from_item(fields[Tag.NONCE]) == Nonce(id=b"\x0a", value=b"\x0b")
+    assert fields[Tag.SERVER_HASHED_PASSWORD].get_bytes() == b"\x0c"
+    assert fields[Tag.ATTESTATION_TYPE].get_enumeration() == AttestationType.TPM_QUOTE
+    assert fields[Tag.CLIENT_CORRELATION_VALUE].get_text() == "a-call"
+    assert fields[Tag.SERVER_CORRELATION_VALUE].get_text() == "a-log"
+    result = {item.tag: item for item in answer[1]}
+    assert result[Tag.OPERATION].get_enumeration() == Operation.DESTROY
+    assert result[Tag.UNIQUE_BATCH_ITEM_ID].get_bytes() == b"\x01"
+    assert result[Tag.RESULT_STATUS].get_enumeration() == ResultStatus.SUCCESS
+    destroyed = DestroyResponse.from_item(result[Tag.RESPONSE_PAYLOAD], version)
+    assert destroyed.unique_identifier == "a-key"
 
 
 def test_common_structure_missing_or_unexpected() -> None:
@@ -328,6 +471,51 @@ def test_common_vendor_of_the_program() -> None:
     assert "420001" in str(refused.value) and "00000002" in str(refused.value)
 
 
+def test_common_vendor_file_that_is_checked() -> None:
+    text = (LIST.parents[2] / "vendors" / "example.yaml").read_text("utf-8")
+    text = text.replace("product: Acme KMS", "product: Acme KMS that is checked")
+    known = kmipkit.vendor_products()
+    kmipkit.validate_vendor(text)
+    assert kmipkit.vendor_products() == known
+    wrong = text.replace('"54A001"', '"420001"').replace("8000A002", "00000002")
+    expected = rows("vendor_file_that_is_checked")
+    for check in (kmipkit.validate_vendor, kmipkit.load_vendor_text):
+        with pytest.raises(InvalidArgument) as refused:
+            check(wrong)
+        problems = refused.value.problems
+        assert [each.key for each in problems] == [key for key, _ in expected]
+        assert all(word in each.message for each, (_, word) in zip(problems, expected, strict=True))
+        assert 0 < problems[0].line < problems[1].line
+        assert all(each.column > 0 for each in problems)
+    with pytest.raises(InvalidArgument) as other:
+        Item.decode(b"", Encoding.JSON)
+    assert other.value.problems == ()
+
+
+def test_common_settings_as_a_naming() -> None:
+    settings = kmipkit.Settings(
+        tag_names=TagNames.HEXADECIMAL,
+        enumeration_names=EnumerationNames.HEXADECIMAL,
+        mask_names=MaskNames.NUMBER,
+        extension_names=ExtensionNames.BY_NAME,
+        json_numbers=JsonNumbers.HEXADECIMAL,
+        json_date_times=JsonDateTimes.HEXADECIMAL,
+        structure_types=StructureTypes.WRITTEN,
+        xml_namespace=XmlNamespace.WRITTEN,
+        text_reading=TextReading.STRICT,
+    )
+    names, plain = settings.naming(["Cosmian KMS"]), kmipkit.Settings().naming()
+    for data, json, xml in rows("settings_as_a_naming"):
+        item = Item.decode(unhex(data))
+        assert item.encode(Encoding.JSON, names) == unhex(json)
+        assert item.encode(Encoding.XML, names) == unhex(xml)
+        assert item.encode(Encoding.JSON, plain) == item.encode(Encoding.JSON)
+    username = b'{"tag":"username","type":"TextString","value":"x"}'
+    with pytest.raises(InvalidArgument):
+        Item.decode(username, Encoding.JSON, names)
+    assert Item.decode(username, Encoding.JSON, plain).value == "x"
+
+
 def test_common_profile_that_is_refused() -> None:
     for text, shown in rows("profile_that_is_refused"):
         with pytest.raises(InvalidArgument) as refused:
@@ -402,12 +590,44 @@ def test_common_helpers_take_a_reference() -> None:
 
 
 def test_common_attribute_reference_of_a_tag() -> None:
-    bytes_ = unhex(rows("attribute_reference_of_a_tag")[0][0])
-    assert Item.attribute_reference(Tag.STATE).encode() == bytes_
-    tier = Item.attribute_reference(("example", "tier")).child(Tag.ATTRIBUTE_NAME)
-    assert tier is not None and tier.value == "tier"
+    standard, vendors = (unhex(row[0]) for row in rows("attribute_reference_of_a_tag"))
+    assert Item.attribute_reference(Tag.STATE).encode() == standard
+    assert Item.attribute_reference(("example", "tier")).encode() == vendors
     with pytest.raises(ValueError, match="is not a tag"):
         Item.attribute_reference(0x12)
+
+
+def test_common_link_to_a_name() -> None:
+    kind = LinkType.REPLACEMENT_OBJECT_LINK
+    named = Item.link(kind, Id.name("new-key"), Version.V3_0)
+    assert named.encode() == unhex(rows("link_to_a_name")[0][0])
+    assert named.linked_id() == Id.name("new-key")
+    assert named.as_link() == (kind, "new-key")
+    assert Item.link(kind, "new-key", Version.V2_1).linked_id() == "new-key"
+    assert Item.text(Tag.NAME, "new-key").linked_id() is None
+    with pytest.raises(ValueError):
+        Item.link(kind, Id.name("new-key"), Version.V2_1)
+
+
+def test_common_object_type_of_an_item() -> None:
+    assert Item.structure(Tag.SYMMETRIC_KEY).object_type() == ObjectType.SYMMETRIC_KEY
+    assert Item.text(Tag.NAME, "a-key").object_type() is None
+
+
+def test_common_header_fields_over_others() -> None:
+    first = HeaderFields(maximum_response_size=4096, time_stamp=TimeStamp.NOW)
+    others = HeaderFields(
+        maximum_response_size=512,
+        attestation_capable=True,
+        attestation_types=[AttestationType.TPM_QUOTE],
+        server_correlation_value="srv-1",
+        time_stamp=TimeStamp.AT,
+        time_stamp_at=7,
+    )
+    assert first.or_(others) == dataclasses.replace(
+        others, maximum_response_size=4096, time_stamp=TimeStamp.NOW, time_stamp_at=0
+    )
+    assert HeaderFields().or_(first) == first
 
 
 def test_common_request_with_a_zero_in_a_text() -> None:
@@ -491,6 +711,53 @@ def test_common_transport_that_throws() -> None:
     assert "the tunnel is gone" in "".join(traceback.format_exception(None, failed.value, None))
 
 
+GONE = "the tunnel is gone"
+
+
+def failure_of(kind: str) -> KmipError:
+    return {
+        "timeout": kmipkit.TimeoutFailure,
+        "tls": kmipkit.TlsError,
+        "http": kmipkit.HttpError,
+        "invalid_response": InvalidResponse,
+        "connection": ConnectionFailure,
+    }[kind](GONE)
+
+
+@pytest.mark.parametrize(
+    ("kind", "error"),
+    [
+        (row[0], error)
+        for row in rows("transport_that_says_its_error")
+        for error in (
+            [TimeoutError(GONE), asyncio.TimeoutError(GONE)]
+            if row[1:] == ["platform"]
+            else [failure_of(row[0])]
+        )
+    ],
+)
+def test_common_transport_that_says_its_error(kind: str, error: Exception) -> None:
+    class Gone:
+        def exchange(self, request: bytes) -> bytes:
+            raise error
+
+    class AsyncGone:
+        async def exchange(self, request: bytes) -> bytes:
+            raise error
+
+    async def main() -> None:
+        async with await AsyncPool.over(AsyncGone(), Version.V2_1) as pool:
+            await pool.discover_versions()
+
+    with Client.over(Gone(), Version.V2_1) as client, pytest.raises(KmipError) as failed:
+        client.discover_versions()
+    with pytest.raises(KmipError) as failed_too:
+        asyncio.run(main())
+    for said in (failed.value, failed_too.value):
+        assert type(said) is type(failure_of(kind))
+        assert GONE in f"{said.message} {said.detail}"
+
+
 def test_common_retry_without_a_wait() -> None:
     kinds: list[int] = []
     retry = Retry(attempts=3, delay_ms=60_000, max_delay_ms=0)
@@ -506,15 +773,26 @@ def test_common_retry_without_a_wait() -> None:
         )
     assert kinds.count(EventKind.RETRYING) == 3
     assert time.monotonic() - started < 30
+    never = Retry(attempts=0, delay_ms=0, backoff=2, max_delay_ms=30_000)
+    with pytest.raises(ConnectionFailure):
+        Client(
+            Options(
+                host="127.0.0.1",
+                port=1,
+                connect_retry=never,
+                trace=lambda event: kinds.append(event.kind),
+            )
+        )
+    assert kinds.count(EventKind.RETRYING) == 3
 
 
 def test_common_tls_suite_that_openssl_does_not_have() -> None:
     good = "TLS_AES_256_GCM_SHA384"
     with pytest.raises(kmipkit.ConfigurationError, match="TLS_AES_256_GCM_SHA348") as refused:
-        Options(host="h", cipher_suites=f"{good}:TLS_AES_256_GCM_SHA348").check_tls()
+        Options(cipher_suites=f"{good}:TLS_AES_256_GCM_SHA348").check_tls()
     assert refused.value.values is not None
     assert refused.value.values.setting == "cipher_suites"
-    Options(host="h", cipher_suites=good).check_tls()
+    Options(cipher_suites=good).check_tls()
 
 
 def test_common_nobody_listens() -> None:
@@ -533,6 +811,10 @@ def test_common_unread_answer_says_its_encoding() -> None:
                 client.discover_versions(call=Call(keep_unread_answer=kept))
             assert unread.value.unread_encoding == Encoding.JSON
             assert (unread.value.unread_answer is None) == (kept is None)
+        for keeps in (1, 0):
+            client.set_settings(kmipkit.Settings(keep_unread_answer=keeps))
+            assert client.settings().keep_unread_answer == keeps
+            client.set_settings(client.settings())
     with pytest.raises(ConnectionFailure) as nobody_there:
         Client(Options(host="127.0.0.1", port=1))
     assert nobody_there.value.unread_encoding is None
@@ -549,6 +831,27 @@ def test_common_tls_details_of_one_connection() -> None:
     asked = iter(of)
     with Client.over(Renewed(), Version.V2_1) as client:
         assert [client.tls_details, client.tls_details] == of
+
+
+def test_common_refusal_says_how_it_was_sent() -> None:
+    class RefusesInJson(Canned):
+        encoding = Encoding.JSON
+
+    answer = unhex(rows("refusal_says_how_it_was_sent")[0][0])
+    with (
+        Client.over(RefusesInJson(answer), Version.V2_1) as client,
+        pytest.raises(KmipServerError) as refused,
+    ):
+        client.get("nothing", call=Call(mask_names=MaskNames.NUMBER))
+    assert refused.value.sent == kmipkit.Sent(
+        operation=Operation.GET,
+        encoding=Encoding.JSON,
+        settings=kmipkit.Settings(mask_names=MaskNames.NUMBER),
+        profile=None,
+    )
+    with pytest.raises(ConnectionFailure) as nobody_there:
+        Client(Options(host="127.0.0.1", port=1))
+    assert nobody_there.value.sent is None
 
 
 def test_common_error_with_a_long_identifier() -> None:
@@ -642,11 +945,13 @@ def test_common_batch_with_the_receipt_of_another() -> None:
 def test_common_batch_is_sent_once() -> None:
     client, sent = in_memory()
     batch = client.batch()
-    batch.discover_versions()
+    receipt = batch.discover_versions()
     with client:
         client.send_batch(batch)
         with pytest.raises(InvalidRequest):
             client.send_batch(batch)
+        with pytest.raises(InvalidRequest):
+            batch.extensions(receipt, [])
     assert len(sent) == 1
 
 
@@ -705,6 +1010,199 @@ def test_common_async_pool_says_its_version() -> None:
 
     asyncio.run(main())
     assert not asked
+
+
+class Told:
+    """A transport of the program that answers when it is told to."""
+
+    exchange_timeout_ms = 0
+
+    def __init__(self) -> None:
+        self.asked = asyncio.Semaphore(0)
+        self.answers = asyncio.Semaphore(0)
+
+    async def exchange(self, request: bytes) -> bytes:
+        self.asked.release()
+        await self.answers.acquire()
+        return kmipkit.respond(kmipkit.Handler(), request)[0]
+
+
+@pytest.mark.parametrize("waits", [False, True])
+def test_common_async_pool_closed_at_once(waits: bool) -> None:
+    async def main() -> None:
+        told = Told()
+        pool = await AsyncPool.over(told, Version.V2_1)
+        first = asyncio.create_task(pool.discover_versions())
+        await told.asked.acquire()
+        second = asyncio.create_task(pool.discover_versions())
+        while pool.in_flight < 2:
+            await asyncio.sleep(0)
+        closing = asyncio.create_task(pool.aclose()) if waits else None
+        if not waits:
+            pool.close_now()
+        while not pool.closed:
+            await asyncio.sleep(0)
+        with pytest.raises(kmipkit.ClosedError):
+            await pool.discover_versions()
+        if not waits:
+            with pytest.raises(kmipkit.ConfigurationError) as refused:
+                await second
+            assert refused.value.nothing_was_sent
+        assert not first.done() and (closing is None or not closing.done())
+        told.answers.release()
+        told.answers.release()
+        await first
+        if closing is not None:
+            await second
+            await closing
+        await pool.aclose()
+        pool = await AsyncPool.over(Told(), Version.V2_1)
+        client = await pool.acquire()
+        pool.close_now()
+        assert client.closed
+        with pytest.raises(kmipkit.ClosedError):
+            await client.discover_versions()
+        await pool.aclose()
+
+    asyncio.run(main())
+
+
+def test_common_async_pool_opening_that_is_ended() -> None:
+    async def main(port: int) -> None:
+        minute = 60_000
+        silent = Options(host="127.0.0.1", port=port, timeout_ms=minute, connect_timeout_ms=minute)
+        opening = asyncio.create_task(AsyncPool.connect(silent, 1))
+        await asyncio.sleep(0.2)
+        opening.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await opening
+
+    # Its end waits for the thread that was opening it.
+    started = time.monotonic()
+    with socket.create_server(("127.0.0.1", 0)) as listening:
+        asyncio.run(main(listening.getsockname()[1]))
+    assert time.monotonic() - started < 20
+
+
+def test_common_async_transport_with_a_time_of_its_own() -> None:
+    async def main() -> None:
+        told = Told()
+        told.exchange_timeout_ms = 50
+        async with await AsyncPool.over(told, Version.V2_1) as pool:
+            await pool.discover_versions()
+
+    started = time.monotonic()
+    with pytest.raises(kmipkit.TimeoutFailure):
+        asyncio.run(main())
+    assert time.monotonic() - started < 20
+
+
+def test_common_trace_of_a_cancelled_call() -> None:
+    unsent: list[bool] = []
+
+    def trace(event: kmipkit.Event) -> None:
+        if event.kind == EventKind.CALL:
+            assert event.error_kind == Status.CANCELLED
+            unsent.append(event.nothing_was_sent)
+
+    async def main() -> None:
+        loop = asyncio.get_running_loop()
+        told, judged = Told(), asyncio.Event()
+
+        def hook(message: Item) -> kmipkit.Send:
+            # On the thread of the pool, which waits for the task to be cancelled.
+            loop.call_soon_threadsafe(judged.set)
+            assert cancelled.wait(30)
+            return kmipkit.Send()
+
+        async with await AsyncPool.over(told, Version.V2_1) as pool:
+            cancelled = threading.Event()
+            pool.set_trace(trace)
+            pool.set_request_hook(hook)
+            request = asyncio.create_task(pool.discover_versions())
+            await judged.wait()
+            request.cancel()
+            # The library is told by a function of the loop.
+            loop.call_soon(lambda: loop.call_soon(cancelled.set))
+            with pytest.raises(asyncio.CancelledError):
+                await request
+            pool.set_request_hook(None)
+            request = asyncio.create_task(pool.discover_versions())
+            await told.asked.acquire()
+            request.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await request
+
+    asyncio.run(main())
+    assert unsent == [True, False]
+
+
+@pytest.mark.parametrize("request_", [row[0] for row in rows("respond_to_so_many_items")])
+def test_common_respond_to_so_many_items(request_: str) -> None:
+    for most in (2, 0):
+        answer, _ = kmipkit.respond(kmipkit.Handler(), unhex(request_), max_message_items=most)
+        text = str(Item.decode(answer).describe())
+        assert ("item limit" in text) == (most == 2)
+        assert ("OperationFailed" in text) == (most == 2)
+
+
+def test_common_probe_with_a_connection_for_each_request() -> None:
+    connection = Options(host="127.0.0.1", connection=ConnectionMode.PER_REQUEST)
+    probed = probe.run(ProbeOptions(connection=connection, tls_port=1, https_port=1))
+    assert probed.exit == ProbeExit.FAILED
+    connection = dataclasses.replace(connection, mask_names=MaskNames.NUMBER)
+    with pytest.raises(InvalidArgument, match="mask_names"):
+        probe.run(ProbeOptions(connection=connection, tls_port=1, https_port=1))
+
+
+@pytest.mark.parametrize("row", rows("shortcut_of_each_operation"), ids=lambda row: row[0])
+def test_common_shortcut_of_each_operation(row: list[str]) -> None:
+    client, sent = in_memory(Version.V3_0)
+    payload = Item.decode(unhex(row[1]))
+    certificate, certificate_type = payload.child(Tag.CERTIFICATE), ObjectType.CERTIFICATE
+    starts: dict[str, Callable[[], object]] = {
+        "hash": lambda: client.hash(
+            cryptographic_parameters=payload.child(Tag.CRYPTOGRAPHIC_PARAMETERS), data=b"abc"
+        ),
+        "check": lambda: client.check(unique_identifier="k"),
+        "encapsulate": lambda: client.encapsulate(unique_identifier="k"),
+        "derive_key": lambda: client.derive_key(
+            object_type=ObjectType.SECRET_DATA,
+            unique_identifiers=["k"],
+            derivation_method=DerivationMethod.HMAC,
+            derivation_parameters=payload.child(Tag.DERIVATION_PARAMETERS),
+        ),
+        "import": lambda: client.import_(
+            unique_identifier="k", object_type=certificate_type, object=certificate
+        ),
+        "put": lambda: client.put(
+            unique_identifier="k", put_function=PutFunction.NEW, object=certificate
+        ),
+        "create_split_key": lambda: client.create_split_key(
+            object_type=ObjectType.SPLIT_KEY,
+            split_key_parts=3,
+            split_key_threshold=2,
+            split_key_method=SplitKeyMethod.XOR,
+        ),
+        "query": lambda: client.query(query_functions=[QueryFunction.QUERY_OPERATIONS]),
+        "adjust_attribute": lambda: client.adjust_attribute(
+            unique_identifier="k",
+            attribute_reference=Item.attribute_reference(Tag.USAGE_LIMITS_COUNT),
+            adjustment_type=AdjustmentType.INCREMENT,
+        ),
+        "interop": lambda: client.interop(
+            interop_function=InteropFunction.BEGIN, interop_identifier="m1"
+        ),
+        "get_usage_allocation": lambda: client.get_usage_allocation(
+            unique_identifier="k", usage_limits_count=5
+        ),
+        "ping": client.ping,
+    }
+    with client, contextlib.suppress(KmipServerError):
+        starts[row[0]]()
+    item = sent[0].child(Tag.BATCH_ITEM)
+    written = None if item is None else item.child(Tag.REQUEST_PAYLOAD)
+    assert written is not None and written.encode() == unhex(row[1])
 
 
 # The envelope.

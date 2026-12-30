@@ -1,12 +1,13 @@
 //! A token: a KMIP server, and the objects of it that PKCS#11 has a form for.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use std::{fmt, io};
 
 use cryptoki_sys::*;
 use kmipkit::client::{ClientBuilder, ErrorKind, Pool, PooledClient, UnreadableAttributes};
+use kmipkit::pages::{After, Pages};
 use kmipkit::protocol::attributes::{Attribute as Kmip, Link, Name};
 use kmipkit::protocol::objects::{KeyMaterial, KeyValue, ManagedObject};
 use kmipkit::protocol::{Enumerated, Identifier};
@@ -25,7 +26,7 @@ use openssl::pkey::{PKey, Public};
 use openssl::rsa::Rsa;
 use openssl::x509::X509;
 
-use crate::config::{self, Server, every_page};
+use crate::config::{self, Server};
 use crate::memory::{Attribute, Rv, ulong};
 use crate::module::lock;
 use crate::operation::Job;
@@ -515,7 +516,9 @@ impl Search<'_> {
     }
 
     /// The identifiers of the objects of a class, with a name if it is given,
-    /// however many the server gives at a time.
+    /// however many the server gives at a time. With a name, not to know that they are
+    /// all is an error: who looks for one takes the one that comes, or that there is
+    /// none, and another may have it.
     fn locate(&mut self, class: CK_OBJECT_CLASS, label: Option<&str>) -> Rv<Vec<Identifier>> {
         let kind = match class {
             CKO_PRIVATE_KEY => ObjectType::PrivateKey,
@@ -523,7 +526,7 @@ impl Search<'_> {
             CKO_CERTIFICATE => ObjectType::Certificate,
             _ => ObjectType::SymmetricKey,
         };
-        every_one(|received| {
+        let (uids, part) = every_one(|received| {
             let failed = |why| failed("Locate", &self.token.name, &why);
             let time = self.time().map_err(failed)?;
             let mut call = self
@@ -535,11 +538,20 @@ impl Search<'_> {
                 call = call.attribute(Kmip::Name(Name::new(label)));
             }
             if received > 0 {
-                call = call.offset_items(i32::try_from(received).unwrap_or(i32::MAX));
+                call = call.offset_items(received);
             }
             let answer = call.send().map_err(failed)?;
             Ok((answer.unique_identifiers, answer.located_items))
-        })
+        })?;
+        match (part, label) {
+            (Some(why), Some(label)) => {
+                log::error!("{}: the search for {label:?}: {why}", self.token.name);
+                return Err(CKR_DEVICE_ERROR);
+            }
+            (Some(why), None) => log::warn!("{}: a list is not whole: {why}", self.token.name),
+            (None, _) => {}
+        }
+        Ok(uids)
     }
 
     /// The object `uid`, if it is one of the module's: as it was seen before,
@@ -806,46 +818,36 @@ fn linked(to: Identifier, of: &Identifier) -> Option<Identifier> {
     }
 }
 
-/// The identifiers of every page. `page` is as in [`every_page`].
+/// The identifiers of every page and, if they are not known to be all
+/// ([`Pages`]), why. `page` is given how many came in the pages before, and gives the
+/// next one and, if the server says it, how many there are in all.
 fn every_one(
-    mut page: impl FnMut(usize) -> Rv<(Vec<Identifier>, Option<i32>)>,
-) -> Rv<Vec<Identifier>> {
-    let mut bytes = 0;
-    let mut references = HashSet::new();
-    let (all, more) = every_page(MOST, |received| {
+    mut page: impl FnMut(i32) -> Rv<(Vec<Identifier>, Option<i32>)>,
+) -> Rv<(Vec<Identifier>, Option<String>)> {
+    let (mut pages, mut received) = (Pages::default(), 0);
+    loop {
         let (uids, located) = page(received)?;
-        let mut texts = Vec::with_capacity(uids.len());
-        for uid in uids {
-            texts.push(match uid {
-                Identifier::Id(uid) => uid,
-                Identifier::Reference(uid) => {
-                    references.insert(uid.clone());
-                    uid
-                }
-                other => {
-                    log::error!(
-                        "the KMS lists {other:?}, which is not the identifier of an object"
-                    );
-                    return Err(CKR_DEVICE_ERROR);
-                }
-            });
+        let other =
+            |uid: &&Identifier| !matches!(uid, Identifier::Id(_) | Identifier::Reference(_));
+        if let Some(other) = uids.iter().find(other) {
+            log::error!("the KMS lists {other:?}, which is not the identifier of an object");
+            return Err(CKR_DEVICE_ERROR);
         }
-        bytes += texts.iter().map(String::len).sum::<usize>();
-        if bytes > MOST_LISTED {
+        let after = pages.add(uids, located);
+        if pages.bytes > MOST_LISTED {
             log::error!("the KMS lists identifiers of more than {MOST_LISTED} bytes in all");
             return Err(CKR_DEVICE_ERROR);
         }
-        Ok((texts, located))
-    })?;
-    if more == Some(true) && all.len() == MOST {
-        log::error!("the KMS lists more than {MOST} objects of a class, and does not end");
-        return Err(CKR_DEVICE_ERROR);
+        if pages.ids.len() > MOST {
+            log::error!("the KMS lists more than {MOST} objects of a class, and does not end");
+            return Err(CKR_DEVICE_ERROR);
+        }
+        match after {
+            After::Ask(next) => received = next,
+            After::Whole => return Ok((pages.ids, None)),
+            After::Part(why) => return Ok((pages.ids, Some(why))),
+        }
     }
-    let of_kind = |uid| match references.contains(&uid) {
-        true => Identifier::Reference(uid),
-        false => Identifier::Id(uid),
-    };
-    Ok(all.into_iter().map(of_kind).collect())
 }
 
 /// The attributes of an object, as the server says them.
@@ -1178,6 +1180,10 @@ mod tests {
     fn a_list_without_an_end_is_an_error() {
         let endless = every_one(|received| Ok((vec![received.to_string().into()], None)));
         assert_eq!(endless, Err(CKR_DEVICE_ERROR));
+        // The same page again is an end, and not that they are all.
+        let (some, why) = every_one(|_| Ok((vec!["1".into()], None))).unwrap();
+        assert_eq!(some, ["1".into()]);
+        assert!(why.is_some());
     }
 
     #[test]
@@ -1186,7 +1192,7 @@ mod tests {
         let reference = Identifier::Reference("2".into());
         let list = |ids: &[Identifier]| every_one(|_| Ok((ids.to_vec(), Some(ids.len() as i32))));
         let both = [id.clone(), reference.clone()];
-        assert_eq!(list(&both), Ok(both.to_vec()));
+        assert_eq!(list(&both), Ok((both.to_vec(), None)));
         for other in [Identifier::Index(1), Identifier::Name("1".into())] {
             assert_eq!(list(&[id.clone(), other]), Err(CKR_DEVICE_ERROR));
         }

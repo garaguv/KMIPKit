@@ -433,6 +433,38 @@ public final class Settings {
             identifiers == 0 ? null : IdentifierCheck.of(identifiers));
     }
 
+    /**
+     * How a client with these settings writes and reads JSON and XML, the
+     * standard for what they do not say: for an item ({@link
+     * Item#encode(Encoding, Naming)}) or a listener ({@link
+     * ListenerOptions#naming(Naming)}) that should do as the client does. From
+     * 1.6.0 on.
+     *
+     * <pre>{@code
+     * Naming names = client.settings().naming("Cosmian KMS");
+     * }</pre>
+     *
+     * @param products the products whose names are understood, which are not
+     *     in the settings ({@link Naming#vendor})
+     * @return a new naming
+     */
+    public Naming naming(String... products) {
+        Naming naming = new Naming()
+            .vendorNames(extensionNames == ExtensionNames.BY_NAME)
+            .hexadecimalEnumerations(enumerationNames == EnumerationNames.HEXADECIMAL)
+            .hexadecimalTags(tagNames == TagNames.HEXADECIMAL)
+            .maskNumbers(maskNames == MaskNames.NUMBER)
+            .hexadecimalNumbers(jsonNumbers == JsonNumbers.HEXADECIMAL)
+            .hexadecimalDateTimes(jsonDateTimes == JsonDateTimes.HEXADECIMAL)
+            .structureTypes(structureTypes == StructureTypes.WRITTEN)
+            .xmlNamespace(xmlNamespace == XmlNamespace.WRITTEN)
+            .strictReading(textReading == TextReading.STRICT);
+        for (String product : products) {
+            naming.vendor(product);
+        }
+        return naming;
+    }
+
     @Override
     public boolean equals(Object other) {
         return other instanceof Settings that

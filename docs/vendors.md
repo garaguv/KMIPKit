@@ -398,19 +398,19 @@ generate` makes the code after a change, and CI fails if one is not as the other
 A program can use a product that KMIPKit does not have, or that may not be
 published, without waiting for anybody: it reads the same `vendor.yaml`, with the
 same checks, when it runs. A file that is refused says all that is wrong, each
-with its line, in the text of one error. The file goes with the program, or the program has its
+with its line, in the text of one error and as values. The file goes with the program, or the program has its
 text inside.
 
-| | From a file | From its text |
-|---|---|---|
-| [Rust](rust/vendors.md#defining-your-own-vendor) (feature `profile-files`) | `vendors::load_file` | `vendors::load_str` |
-| [C](c/vendors.md#defining-your-own-vendor) | `kmip_vendor_load_file` | `kmip_vendor_load_text` |
-| [Java](java/vendors.md#defining-your-own-vendor) | `Kmip.loadVendor` | `Kmip.loadVendorText` |
-| [C#](csharp/vendors.md#defining-your-own-vendor) | `Kmip.LoadVendor` | `Kmip.LoadVendorText` |
-| [C++](cpp/vendors.md#defining-your-own-vendor) | `load_vendor` | `load_vendor_text` |
-| [Python](python/vendors.md#defining-your-own-vendor) | `load_vendor` | `load_vendor_text` |
-| [Go](go/vendors.md#defining-your-own-vendor) | `LoadVendor` | `ParseVendor` |
-| [Node.js](node/vendors.md#defining-your-own-vendor) | `loadVendor` | `loadVendorText` |
+| | From a file | From its text | Checked without loading it |
+|---|---|---|---|
+| [Rust](rust/vendors.md#defining-your-own-vendor) (feature `profile-files`) | `vendors::load_file` | `vendors::load_str` | `vendors::check` |
+| [C](c/vendors.md#defining-your-own-vendor) | `kmip_vendor_load_file` | `kmip_vendor_load_text` | `kmip_vendor_validate` |
+| [Java](java/vendors.md#defining-your-own-vendor) | `Kmip.loadVendor` | `Kmip.loadVendorText` | `Kmip.validateVendor` |
+| [C#](csharp/vendors.md#defining-your-own-vendor) | `Kmip.LoadVendor` | `Kmip.LoadVendorText` | `Kmip.ValidateVendor` |
+| [C++](cpp/vendors.md#defining-your-own-vendor) | `load_vendor` | `load_vendor_text` | `validate_vendor` |
+| [Python](python/vendors.md#defining-your-own-vendor) | `load_vendor` | `load_vendor_text` | `validate_vendor` |
+| [Go](go/vendors.md#defining-your-own-vendor) | `LoadVendor` | `ParseVendor` | `ValidateVendor` |
+| [Node.js](node/vendors.md#defining-your-own-vendor) | `loadVendor` | `loadVendorText` | `validateVendor` |
 
 It gives the name of the product, and from then on the library knows the product
 by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a
@@ -419,6 +419,8 @@ constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or
 writes its own. A Rust program can also describe the product with the types of
 the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded
 ([the versions of the format](../vendors/README.md#the-versions-of-the-format)).
+Loaded once, it also serves [crypto-agility](agility.md), from 1.6.0 on, whichever of the two libraries is used first
+(in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`).
 
 ## What is included
 
@@ -452,7 +454,10 @@ Their *Vendor Identification* is `cosmian`.
 
 Cosmian's rows are `verified` in 5.30.0: they were read from its sources
 at that tag and no older version was checked ([interop.md](interop.md)). One vendor
-attribute, `hsm-label`, was `introduced` in 5.31.0.
+attribute, `hsm-label`, was `introduced` in 5.31.0. The product documents its vendor attributes in
+[a page of its own](https://github.com/Cosmian/kms/blob/develop/documentation/docs/kmip_support/vendor_attributes.md),
+which is of its version in development: it also has some that 5.31.0 does not have, or that no request of a
+client uses, and those are not here.
 
 ## Limits
 

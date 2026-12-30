@@ -207,6 +207,15 @@ identifier, a link, a name), in a credential and in a *Client Correlation Value*
 `Error::InvalidRequest`, and nothing is sent, as in the other languages: what is
 written in C ends the text there, and would name another object. From 1.6.0 on.
 
+## The names of the specification
+
+Each tag and each value of an enumeration has its two names: `name()`, that of the specification
+(`"Symmetric Key"`), and `wire_name()`, that of JSON and XML (`"SymmetricKey"`); `Enumeration::ENTRIES` and
+`Mask::FLAGS` are the lists of all. For a tag that is known only when the program runs, `kmipkit::spec` has
+the same by the tag: `value_name`, `value_wire_name`, `value_from_name`, `value_in_version` and `values_of`. A
+*PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a
+message has as their number. The last four, and those names, from 1.6.0 on.
+
 ## A message already encoded
 
 `Client::exchange_message` sends a whole request message that the program

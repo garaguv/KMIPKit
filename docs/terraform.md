@@ -48,13 +48,13 @@ terraform {
 ### Without the registry
 
 Until it is there, or on a machine with no Internet, put the zip of your
-platform, from the [GitHub release `v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1),
+platform, from the [GitHub release `v1.6.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0),
 in one of the directories Terraform looks in, with this path and without
 unpacking it:
 
 ```sh
 mkdir -p ~/.terraform.d/plugins/registry.terraform.io/kmipkit/kmip
-cp terraform-provider-kmip_1.5.1_linux_amd64.zip ~/.terraform.d/plugins/registry.terraform.io/kmipkit/kmip/
+cp terraform-provider-kmip_1.6.0_linux_amd64.zip ~/.terraform.d/plugins/registry.terraform.io/kmipkit/kmip/
 ```
 
 (On Windows, `%APPDATA%\terraform.d\plugins`; for OpenTofu,
@@ -168,6 +168,8 @@ keeps that with the state. Of an identifier that you write, or of a state of an 
 A search by name, here and in the data source `kmip_object`, asks the server for the objects with
 the name and reads each. From 1.6.0 on it is left after 20 minutes, or if the identifiers the server
 gives are more than 16 MiB: the error says to give the Unique Identifier, which needs no search.
+So does the error if the server may have more objects with the name than it gives: it says so, or gives the same ones
+again when it is asked for the next (*Offset Items*).
 
 If an apply fails because the answer of the server did not arrive (a timeout, a
 connection that dropped), the server may have made the object, and the state

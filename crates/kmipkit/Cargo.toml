@@ -5,7 +5,7 @@ readme = "README.md"
 keywords = ["kmip", "key-management", "kms", "cryptography"]
 categories = ["cryptography", "network-programming"]
 # Its own version, released as `rust-vX.Y.Z` (docs/releases.md).
-version = "1.5.1"
+version = "1.6.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -31,7 +31,7 @@ serde_json = { version = "1", features = ["unbounded_depth"] }
 serde_core = { version = "1", default-features = false }
 # The reader of profile files loaded at run time (`profile-files`).
 saphyr-parser = { version = "0.4.1", optional = true }
-tokio = { version = "1", default-features = false, features = ["rt", "net", "time", "io-util", "sync"], optional = true }
+tokio = { version = "1.47", default-features = false, features = ["rt", "net", "time", "io-util", "sync"], optional = true }
 tokio-openssl = { version = "0.6", optional = true }
 zeroize = { version = "1", default-features = false, features = ["alloc"] }
 

@@ -6,6 +6,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use kmipkit::pages::{After, Pages};
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::message::RequestBatchItem;
 use kmipkit::protocol::operations::{AttributeReference, GetAttributesResponse, LocateRequest};
@@ -304,47 +305,28 @@ pub(crate) async fn locate(
     let mut kept = 0;
     let mut complete = true;
     for &kind in kinds {
-        let mut of_kind = HashSet::new();
-        let mut offset = 0;
-        // The most the server has said there are.
-        let mut total = None;
+        let (mut of_kind, mut offset) = (Pages::default(), None);
         loop {
             let page = client
                 .send(&LocateRequest {
                     maximum_items: Some(page_size),
-                    offset_items: (offset > 0).then_some(offset),
+                    offset_items: offset,
                     storage_status_mask: None,
                     object_group_member: None,
                     object_class_mask: None,
                     attributes: vec![Attribute::ObjectType(kind.into())],
                 })
                 .await?;
-            total = total.max(page.located_items);
-            let all = |known: usize| {
-                // A number below 0 says nothing: not that it is all.
-                total.map(|total| usize::try_from(total).is_ok_and(|total| known >= total))
-            };
-            // A page may be short because of a limit of the server's: only
-            // an empty one is past the end.
-            if page.unique_identifiers.is_empty() {
-                complete &= all(of_kind.len()).unwrap_or(true);
-                break;
-            }
-            let before = of_kind.len();
-            let count = i32::try_from(page.unique_identifiers.len()).unwrap_or(i32::MAX);
-            for id in page.unique_identifiers {
+            let before = of_kind.ids.len();
+            let after = of_kind.add(page.unique_identifiers, page.located_items);
+            for id in &of_kind.ids[before..] {
                 let text = id.to_string();
                 keep(&mut kept, [&text])?;
-                if known.insert(text.clone()) {
-                    found.push((kind, id));
+                if known.insert(text) {
+                    found.push((kind, id.clone()));
                 }
-                of_kind.insert(text);
             }
-            if of_kind.len() == before {
-                complete &= all(of_kind.len()).unwrap_or(false);
-                break;
-            }
-            if of_kind.len() > MOST {
+            if of_kind.ids.len() > MOST {
                 let reason = format!(
                     "the server lists more than {MOST} objects of the type {}, and does not end",
                     kind.name()
@@ -354,7 +336,14 @@ pub(crate) async fn locate(
                     Error::InvalidResponse(protocol::Error::Invalid { tag, reason }).into(),
                 );
             }
-            offset = offset.saturating_add(count);
+            match after {
+                After::Ask(next) => offset = Some(next),
+                After::Whole => break,
+                After::Part(_) => {
+                    complete = false;
+                    break;
+                }
+            }
         }
     }
     Ok((found, complete))
@@ -372,11 +361,17 @@ pub(crate) fn of_the_kind(rule: &Rule) -> bool {
 }
 
 /// Whether `rule` refuses a kind of key, or a way of using one: a field of
-/// the *Cryptographic Parameters*.
+/// the *Cryptographic Parameters*. What a rule requires of the rest of a request
+/// is not looked for among them.
 fn of_a_use(rule: &Rule) -> bool {
     let parameter =
         rule.field == Tag::DigitalSignatureAlgorithm || !names::is_attribute(rule.field);
-    of_the_kind(rule) || (parameter && matches!(rule.effect, Effect::Allow(_) | Effect::Deny(_)))
+    let refuses = match rule.effect {
+        Effect::Allow(_) | Effect::Deny(_) => true,
+        Effect::Require => names::is_parameter(rule.field),
+        Effect::Warn(_) | Effect::Fill(_) => false,
+    };
+    of_the_kind(rule) || (parameter && refuses)
 }
 
 /// The hash and the algorithm each *Digital Signature Algorithm* has in its
@@ -479,7 +474,7 @@ fn meant(
 
 /// `given`, with what it leaves out and `own` says. `None` if they are not of
 /// this version of KMIP.
-fn with_own(
+pub(crate) fn with_own(
     given: &CryptographicParameters,
     own: &CryptographicParameters,
     version: Version,
@@ -531,6 +526,26 @@ fn signs_with(
     }
 }
 
+/// Whether a rule that requires `field` is about a signature of a key of
+/// `algorithm`: what [`signs_with`] says, and the fields that nobody has to say, since
+/// there is a value for who does not, but that the algorithm uses.
+fn requires_of_a_signature(
+    field: Tag,
+    algorithm: Option<CryptographicAlgorithm>,
+    paddings: [Option<Enumerated<PaddingMethod>>; 2],
+) -> bool {
+    use CryptographicAlgorithm::{Dsa, Ec, Ecdh, Ecdsa, Ecmqv, Ed448, Ed25519, Rsa};
+    match field {
+        Tag::CryptographicAlgorithm | Tag::KeyRoleType => true,
+        Tag::ContextString | Tag::Internal => {
+            !matches!(algorithm, Some(Rsa | Dsa | Ecdsa | Ec | Ecdh | Ecmqv))
+        }
+        Tag::Deterministic | Tag::Random => !matches!(algorithm, Some(Rsa | Ed25519 | Ed448)),
+        Tag::ExternalMu => algorithm.is_none_or(|found| found.name().contains("ML-DSA-")),
+        field => signs_with(field, algorithm, paddings),
+    }
+}
+
 /// What the keys are compared with: one picture for all of them.
 pub(crate) struct Against {
     policy: Arc<Policy>,
@@ -572,6 +587,11 @@ impl Against {
             version,
             judged,
         }
+    }
+
+    /// The version of KMIP of the connection.
+    pub(crate) fn version(&self) -> Version {
+        self.version
     }
 
     /// Whether a policy is in force: one of the members, or a store's floor,
@@ -706,6 +726,14 @@ impl Against {
                     && (NOT_READ.contains(&field)
                         || (structure_not_read && !names::is_attribute(field))))
         };
+        let own_says = |field: Tag| {
+            own.is_some_and(|own| {
+                let own = Attribute::CryptographicParameters(own.clone());
+                own.encode(self.version)
+                    .is_ok_and(|item| engine::has(&[item], field))
+            })
+        };
+        let signs = matches!(operation, Operation::Sign | Operation::SignatureVerify);
         let request = RequestBatchItem::new(operation, items.clone());
         let item = engine::Item::of(&request, Some(self.version));
         let mut unknown = None;
@@ -723,6 +751,17 @@ impl Against {
                 continue;
             }
             let refused = engine::refusal(&rule, &item);
+            if refused.is_some() && matches!(rule.effect, Effect::Require) {
+                // The algorithm has no use for it, as a hash for Ed25519.
+                if signs && !requires_of_a_signature(rule.field, algorithm, paddings) {
+                    continue;
+                }
+                // The key may say it, or says it and the server may take it from
+                // there.
+                if own_unread || own_says(rule.field) {
+                    missing = missing.or(Some(rule.field));
+                }
+            }
             match (refused, missing) {
                 (Some(message), None) => {
                     return RulesToday::Refused {
@@ -863,16 +902,12 @@ impl Against {
                 }
             };
             // What the key does say may be enough to leave the rule out, and
-            // so may an attribute it does not have, unless another rule fills
-            // it in.
+            // so may what it does not have, an attribute or a field of one,
+            // unless another rule fills it in.
             let absent = |field: Tag| {
                 let fills = |rule: &Rule| matches!(rule.effect, Effect::Fill(_));
-                names::is_attribute(field)
-                    && !self
-                        .policy
-                        .rules
-                        .iter()
-                        .any(|rule| rule.field == field && fills(rule))
+                let mut rules = self.policy.rules.iter();
+                !rules.any(|rule| rule.field == field && fills(rule))
             };
             let mut known = rule.clone();
             known.when.retain(|(field, _)| {
@@ -1376,6 +1411,12 @@ fn cbom_of(inventory: &serde_json::Value, certificates: Option<&serde_json::Valu
 }
 
 impl Inventory {
+    /// As JSON (from 1.6.0 on): what the C library gives its callers. Its
+    /// format is in `kmipkit_agility.h`: a key may be added, not changed.
+    pub fn to_json(&self) -> String {
+        crate::steps::inventory_json(self).to_string()
+    }
+
     /// The inventory as CSV (RFC 4180, from 1.1.0 on): a header and one
     /// row for each key; names are joined by `;`, and a cell that a
     /// spreadsheet would take for a formula begins with `'`, as does a name

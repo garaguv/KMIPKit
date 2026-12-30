@@ -152,6 +152,7 @@ of a file, and with `crl_pem` in those the program has in memory, for the certif
 | Rust, C, C++, Python | Java, Node.js | C# | Go |
 |---|---|---|---|
 | `crl_file` | `crlFile` | `CrlFile` | `CRLFile` |
+| `crl_files`, a list of more files, from 1.6.0 on. In Rust, `crl_file` again | `crlFiles` | `CrlFiles` | `CRLFiles` |
 | `crl_pem` | `crlPem` | `CrlPem` | `CRLPEM` |
 
 ## The name of the server
@@ -194,8 +195,8 @@ The certificate of the KMS is not shown in such a handshake, so this is what hol
   port and name of the server. A client with another certificate, key, authority or cipher has its own. A certificate that was
   renewed on disk is used by a new client, whose first handshake is whole.
 - **A server that does not know the session**, because it was started again or is another one behind the same address, makes a whole
-  handshake in the same connection. The program does not notice. If the server fails instead, the client connects once more,
-  without a session, and offers it none again.
+  handshake in the same connection. The program does not notice. If the server fails instead, or does not answer in the `timeout`,
+  the client connects once more, without a session and with the same time again. If that works, it offers it none again.
 - A ticket of TLS 1.3 is used once. No request is ever sent before the handshake ends (0-RTT).
 - With TLS 1.2 a connection that reuses a session has no key exchange of its own. If your policy asks for one in every
   connection, turn reuse off or ask for TLS 1.3, which makes one each time.

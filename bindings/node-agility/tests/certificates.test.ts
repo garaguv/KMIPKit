@@ -24,8 +24,9 @@ import {
   inventory,
   RENEWING_SUFFIX,
   renewCertificate,
+  renewCertificateSteps,
 } from '../src/index.ts';
-import { Between, closing, failed, options, Server } from './helpers.ts';
+import { Between, byHand, closing, failed, options, Server } from './helpers.ts';
 
 const DAY = 86_400_000;
 const MONTH = 30 * DAY;
@@ -116,6 +117,8 @@ test('it is renewed for the same key and for a new one', async () => {
   const fresh = renewed.created.uniqueIdentifier;
   assert.equal(renewed.replaced.replacedBy, fresh);
   assert.equal((await renewCertificate(client, old)).created.uniqueIdentifier, fresh);
+  const again = await byHand(renewCertificateSteps(client.version, old), client);
+  assert.equal(again.created.uniqueIdentifier, fresh);
 
   const pair = await client.createKeyPair(CryptographicAlgorithm.EC, 256);
   const publicKey = String(pair.publicKeyUniqueIdentifier);

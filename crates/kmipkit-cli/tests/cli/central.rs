@@ -267,6 +267,32 @@ fn a_folder_is_checked_and_a_policy_deprecated_and_restored() {
     assert_eq!(server(&["restore", "nobody", "--folder", &folder]).code, 1);
 }
 
+/// Whether the server at `port` answers a program of the lab.
+fn asks(lab: &Lab, port: u16) -> bool {
+    let builder = Client::builder("127.0.0.1").port(port);
+    let tls = lab.certificates.config().server_name("localhost");
+    let client = builder.version(Version::V2_1).tls(tls).connect();
+    client.and_then(|mut client| client.locate().send()).is_ok()
+}
+
+/// A program is let in by one of the names of its certificate, with no more items than it may have.
+#[test]
+fn only_the_names_and_the_items_it_was_told() {
+    let lab = Lab::new("central-names");
+    let folder = folder(&lab);
+    for (more, let_in) in [
+        (
+            &["--client-name", "a.example", "--client-name", "client"][..],
+            true,
+        ),
+        (&["--client-name", "a.example"][..], false),
+        (&["--max-message-items", "2"][..], false),
+    ] {
+        let server = start(&lab, &[&["--folder", &folder], more].concat());
+        assert_eq!(asks(&lab, server.port), let_in, "{more:?}");
+    }
+}
+
 /// A program whose certificate was revoked is given nothing.
 #[test]
 fn a_revoked_program_is_not_let_in() {
@@ -274,12 +300,6 @@ fn a_revoked_program_is_not_let_in() {
     let folder = folder(&lab);
     let list = lab.path("ca.crl");
     let authority = &lab.certificates.authority;
-    let asks = |port: u16| {
-        let builder = Client::builder("127.0.0.1").port(port);
-        let tls = lab.certificates.config().server_name("localhost");
-        let client = builder.version(Version::V2_1).tls(tls).connect();
-        client.and_then(|mut client| client.locate().send()).is_ok()
-    };
     let more = [
         "--folder",
         &folder,
@@ -290,11 +310,11 @@ fn a_revoked_program_is_not_let_in() {
     ];
     std::fs::write(&list, authority.revocation_list(&[], 7)).unwrap();
     let server = start(&lab, &more);
-    assert!(asks(server.port));
+    assert!(asks(&lab, server.port));
     // It is read again for each connection.
     let revoked = authority.revocation_list(&[&lab.certificates.client], 7);
     std::fs::write(&list, revoked).unwrap();
-    assert!(!asks(server.port));
+    assert!(!asks(&lab, server.port));
 }
 
 /// What the state folder knows is asked before a file is written, and is read only if it is a file.
@@ -362,6 +382,7 @@ fn a_server_that_cannot_run_says_why() {
             "--max-connections-per-client",
         ),
         (with(&["--max-message-size", "0"]), "--max-message-size"),
+        (with(&["--max-message-items", "0"]), "--max-message-items"),
         (with(&["--insecure"]), "--insecure"),
         (with(&["--handshakes", "0"]), "--handshakes"),
         (with(&["--every", "0"]), "--every"),

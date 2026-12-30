@@ -20,7 +20,7 @@ use super::{CentralServer, Order, Reversed, State, cut, lock, received};
 use crate::LOG_TARGET;
 use crate::admin::write_whole;
 use crate::check::{self, Capability, CheckOutcome, KmsCheck};
-use crate::folder::read_file;
+use crate::folder::{read_file, read_no_link};
 use crate::names::glob;
 use crate::policy::{Policy, PolicyError};
 use crate::store::hex;
@@ -603,11 +603,11 @@ fn is_leftover(entry: &std::fs::DirEntry) -> bool {
 /// The policy, the Common Names and the wait of the question in `path`.
 fn read_question(path: &Path) -> Result<(String, String, Duration), String> {
     let metadata = std::fs::symlink_metadata(path).map_err(|error| error.to_string())?;
-    // Nor a link to one.
+    // Nor a link to one, nor then if it is put there now.
     if !metadata.is_file() {
         return Err("not a file".into());
     }
-    let bytes = read_file(path, check::MAX_QUESTION).map_err(|error| error.to_string())?;
+    let bytes = read_no_link(path, check::MAX_QUESTION).map_err(|error| error.to_string())?;
     let question: Json = serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;
     let text = |key: &str| question[key].as_str().map(ToString::to_string);
     text("policy")

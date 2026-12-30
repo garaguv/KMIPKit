@@ -128,3 +128,15 @@ the *ID Placeholder* and a place in a batch, in one place for all of them
 (`Identifier::outside_a_batch`). Where the identifier comes from a file or a
 setting (transfer, the secrets of a configuration, field encryption, Terraform)
 it is still a text.
+
+## Later: a start for each operation (2026-12-29, 1.6.0)
+
+The calls of Rust for the other 44 operations are in Java, C#, C++ and Go too. Their generators write them, from one table of what each takes
+(`crates/xtask/src/starts.rs`): they fill what Rust fills, and have no
+refinements of their own. An operation that is added needs its line there, or the
+generators stop. They do not change what a program already wrote means. In C# they
+are extension methods, looked at after the methods of the client, and in C++ their
+first argument is of a template, so that `client.Check(new() { ... })` and
+`client.check({...})` are still the request. Python and Node.js had them: their
+methods take every field. In C the structure of the request is the way, as short as
+a function with the same arguments.

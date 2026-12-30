@@ -136,3 +136,58 @@ public sealed record ErrorValues(
     /// <summary>A zero is a value when it is what is wrong, and no value otherwise.</summary>
     private static uint? Said(uint value, bool wrong) => value != 0 || wrong ? value : null;
 }
+
+/// <summary>
+/// One thing that is wrong in the file of a vendor or of a profile (<see cref="KmipException.Problems"/>). From 1.6.0 on.
+/// </summary>
+/// <param name="Line">The line, from 1; 0 when it is about the whole file.</param>
+/// <param name="Column">The column, from 1; 0 with no line.</param>
+/// <param name="Key">The key it is in: <c>"tags[0].value"</c>; null if none.</param>
+/// <param name="Message">What is wrong.</param>
+public sealed record LoadProblem(int Line, int Column, string? Key, string Message)
+{
+    /// <summary>A copy of those of an error.</summary>
+    internal static unsafe IReadOnlyList<LoadProblem> List(nint error)
+    {
+        var problems = new LoadProblem[checked((int)Native.kmip_error_problem_count(error))];
+        for (int i = 0; i < problems.Length; i++)
+        {
+            var p = *(KmipLoadProblem*)Native.kmip_error_problem_at(error, (nuint)i);
+            problems[i] = new LoadProblem(
+                (int)p.Line, (int)p.Column, NativeRead.Text(p.Key), NativeRead.Text(p.Message) ?? string.Empty);
+        }
+        return Array.AsReadOnly(problems);
+    }
+}
+
+/// <summary>
+/// How a request was written that the server refused (<see cref="KmipException.Sent"/>): what tells whether a setting of
+/// the connection may be why. From 1.6.0 on.
+/// </summary>
+/// <param name="Operation">
+/// The operation refused (<see cref="Spec.Operation"/>, or the number of a vendor's); 0 if it is not known.
+/// </param>
+/// <param name="Encoding">The encoding of the connection.</param>
+/// <param name="Settings">
+/// The settings that wrote the request: the call's, then the connection's, then its profile's. What none says is the
+/// standard's.
+/// </param>
+/// <param name="Profile">The profile of the connection, or null if it has none.</param>
+public sealed record Sent(uint Operation, Encoding Encoding, Settings Settings, Profile? Profile)
+{
+    /// <summary>A copy of what the error says, or null.</summary>
+    internal static unsafe Sent? Of(nint error)
+    {
+        nint pointer = Native.kmip_error_sent(error);
+        if (pointer == 0)
+        {
+            return null;
+        }
+        var sent = *(KmipSent*)pointer;
+        return new Sent(
+            sent.Operation,
+            (Encoding)sent.Encoding,
+            Settings.FromNative(*(KmipSettings*)sent.Settings),
+            sent.Profile == 0 ? null : new Profile(sent.Profile));
+    }
+}

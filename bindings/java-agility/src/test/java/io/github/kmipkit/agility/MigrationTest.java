@@ -17,6 +17,7 @@ import io.github.kmipkit.EncryptRequest;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
+import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.Request;
 import io.github.kmipkit.RequestHook;
 import io.github.kmipkit.RevokeRequest;
@@ -324,6 +325,11 @@ class MigrationTest {
             assertEquals(sha256, signed.get(1).cryptographicParameters());
             List<State> good = List.of(State.VALID, State.VALID);
             assertEquals(good, states(on.guard.verifyDual(on.client, ORDER, signed)));
+            KmipVersion version = on.client.version();
+            List<KeySignature> again = CommonCasesTest.byHand(
+                on.guard.signDualSteps(version, List.of(one, two), ORDER), on.client);
+            assertEquals(good, states(CommonCasesTest.byHand(
+                on.guard.verifyDualSteps(version, ORDER, again, new VerifyOptions()), on.client)));
 
             List<KeySignature> altered =
                 List.of(first, new KeySignature(signed.get(1).publicKey(), new byte[2], sha256));

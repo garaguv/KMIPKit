@@ -42,8 +42,8 @@ msgid "Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations 
 msgstr "純粋な Java でも、`KeyStore` でも、すべての `Cipher` のプロバイダーでもありません。操作はサーバーのものです。唯一の JCA のプロバイダー [`KmipProvider`](1) は、KMS に留まる鍵で署名し、OAEP の RSA を復号します。プログラムの中で計算するのは、[エンベロープ暗号化とブラインドインデックス](2)、そして署名する長いメッセージのハッシュです。KMIP サーバーでもありません。"
 
 #: docs/java.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.5.1`, tagged `java-v1.5.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "バージョン 1.5.1（最初の安定版リリースは 1.0.0）: Maven Central の `io.github.kmipkit:kmipkit:1.5.1` で、タグは `java-v1.5.1`、[変更履歴](1)があります。jar には、同じ ABI の `kmipkit_c` が必要で、別に `c-v1.5.1` としてリリースされます（[リリース](2)）。プログラムを壊すのは MAJOR バージョンだけですが、[MINOR がより厳しくなることはあります](3)。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
+msgid "Version 1.6.0 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.0`, tagged `java-v1.6.0`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgstr "バージョン 1.6.0（最初の安定版リリースは 1.0.0）: Maven Central の `io.github.kmipkit:kmipkit:1.6.0` で、タグは `java-v1.6.0`、[変更履歴](1)があります。jar には、同じ ABI の `kmipkit_c` が必要で、別に `c-v1.6.0` としてリリースされます（[リリース](2)）。プログラムを壊すのは MAJOR バージョンだけですが、[MINOR がより厳しくなることはあります](3)。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
 
 #: docs/java.md
 msgid "Using it from another language: [Rust](1), [C](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
@@ -54,8 +54,8 @@ msgid "The jar from Maven Central, which from 1.1.0 on carries the native librar
 msgstr "Maven Central の jar です。1.1.0 以降、Linux（x86-64、arm64）、macOS（arm64、x86-64）、Windows（x86-64）用のネイティブライブラリが入っています。Maven:"
 
 #: docs/java.md
-msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.5.1\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
-msgstr "Gradle: `repositories { mavenCentral() }` と `implementation(\"io.github.kmipkit:kmipkit:1.5.1\")`（[JVM のフラグも含む両方](1)）。"
+msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
+msgstr "Gradle: `repositories { mavenCentral() }` と `implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`（[JVM のフラグも含む両方](1)）。"
 
 #: docs/java.md
 msgid "The JVM is allowed native access, and nothing else is needed:"
@@ -218,8 +218,8 @@ msgid "The Javadoc, below"
 msgstr "Javadoc（下記）"
 
 #: docs/java.md
-msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.5.1-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.5.1`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
-msgstr "検索するためのリファレンスは Javadoc です。すべての操作が `Client`（インターフェイス `Operations`）のメソッド、すべてのショートカットも同じ（インターフェイス `Shortcuts` と、それが返すクラス）、すべてのリクエストとレスポンスが `io.github.kmipkit` のクラス、仕様のすべてのタグ、列挙型、マスクが `io.github.kmipkit.spec` の定数です。jar とともに、Maven Central（と GitHub のリリース `java-v1.5.1`）の `kmipkit-1.5.1-javadoc.jar` として公開され、ソースの jar と同じように、IDE が自動的に関連付けます。プロジェクトは Javadoc のウェブサイトを公開していません。ブラウザーで読むには、クローンからビルドし、`bindings/java/target/reports/apidocs/index.html` を開いてください。"
+msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.6.0-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.6.0`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
+msgstr "検索するためのリファレンスは Javadoc です。すべての操作が `Client`（インターフェイス `Operations`）のメソッド、すべてのショートカットも同じ（インターフェイス `Shortcuts` と、それが返すクラス）、すべてのリクエストとレスポンスが `io.github.kmipkit` のクラス、仕様のすべてのタグ、列挙型、マスクが `io.github.kmipkit.spec` の定数です。jar とともに、Maven Central（と GitHub のリリース `java-v1.6.0`）の `kmipkit-1.6.0-javadoc.jar` として公開され、ソースの jar と同じように、IDE が自動的に関連付けます。プロジェクトは Javadoc のウェブサイトを公開していません。ブラウザーで読むには、クローンからビルドし、`bindings/java/target/reports/apidocs/index.html` を開いてください。"
 
 #: docs/java.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`encrypt`, `decrypt`, `newKey`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as `byte[]`. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
@@ -238,8 +238,8 @@ msgid "`Kmip.libraryVersion()` and `Kmip.openSslVersion()` say which library and
 msgstr "プログラムがどのライブラリと OpenSSL を使っているかは、`Kmip.libraryVersion()` と `Kmip.openSslVersion()` で分かります。jar の中に何があるかと、代わりに独自のライブラリを使う方法は、[下記](1)にあります。"
 
 #: docs/java/install.md
-msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.5.1, the latest C library 1.5.1, of ABI 2."
-msgstr "バインディングは 2 つの部分からなります: Java のクラス（モジュール `java.base` のほかに依存関係はありません。[`Telemetry`](1) だけに 1 つ必要で、プログラムが追加します）と、Rust で書かれ、C ABI の後ろにあるライブラリ自体です（Linux では `libkmipkit_c.so`、macOS では `libkmipkit_c.dylib`、Windows では `kmipkit_c.dll`）。後者は、システムとプロセッサーごとに 1 つのビルドがあります。jar には、生成したときのバイナリインターフェイスのライブラリが必要です（その ABI、`Kmip.abiVersion()`。[ライブラリと jar](2)）。1.0.0 までは jar にライブラリがなく、C のリリースのアーカイブまたはビルドから取り、場所を JVM に指定していました（[独自のライブラリ](3)）。jar のタグは `java-vX.Y.Z`、C ライブラリのタグは `c-vX.Y.Z` で、それぞれに独自のバージョンがあります。最新の jar は 1.5.1、最新の C ライブラリは 1.5.1、ABI 2 です。"
+msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.6.0, the latest C library 1.6.0, of ABI 2."
+msgstr "バインディングは 2 つの部分からなります: Java のクラス（モジュール `java.base` のほかに依存関係はありません。[`Telemetry`](1) だけに 1 つ必要で、プログラムが追加します）と、Rust で書かれ、C ABI の後ろにあるライブラリ自体です（Linux では `libkmipkit_c.so`、macOS では `libkmipkit_c.dylib`、Windows では `kmipkit_c.dll`）。後者は、システムとプロセッサーごとに 1 つのビルドがあります。jar には、生成したときのバイナリインターフェイスのライブラリが必要です（その ABI、`Kmip.abiVersion()`。[ライブラリと jar](2)）。1.0.0 までは jar にライブラリがなく、C のリリースのアーカイブまたはビルドから取り、場所を JVM に指定していました（[独自のライブラリ](3)）。jar のタグは `java-vX.Y.Z`、C ライブラリのタグは `c-vX.Y.Z` で、それぞれに独自のバージョンがあります。最新の jar は 1.6.0、最新の C ライブラリは 1.6.0、ABI 2 です。"
 
 #: docs/java/install.md
 msgid "A Java runtime"
@@ -342,8 +342,8 @@ msgid "`--release` is the build to deploy: about a tenth of the size of the debu
 msgstr "デプロイするのは `--release` のビルドです。`cargo build -p kmipkit-ffi` が `target/debug/` に残すデバッグビルドは Linux で 100 MB を超え、その約 10 分の 1 のサイズです。動作はどちらも同じです。"
 
 #: docs/java/install.md
-msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.5.1/`):"
-msgstr "`mvn install` は、クラスをコンパイルし、`bindings/java/target/` に 3 つの jar を作り、ローカルの Maven リポジトリ（`~/.m2/repository/io/github/kmipkit/kmipkit/1.5.1/`）にコピーします。"
+msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`):"
+msgstr "`mvn install` は、クラスをコンパイルし、`bindings/java/target/` に 3 つの jar を作り、ローカルの Maven リポジトリ（`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`）にコピーします。"
 
 #: docs/java/install.md
 msgid "Its sources, for the IDE."
@@ -434,8 +434,8 @@ msgid "`argLine`, `jvmArgs`: [above](1)."
 msgstr "`argLine`、`jvmArgs`: [上記](1)。"
 
 #: docs/java/install.md
-msgid "The manifest of `kmipkit-1.5.1.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
-msgstr "`kmipkit-1.5.1.jar` のマニフェストにも `Enable-Native-Access: ALL-UNNAMED` がありますが、Java がこの属性を読み取るのは、`java -jar` に指定した jar からだけです。jar のコマンド（[プローブ](1)）には役立ちますが、クラスパス上のライブラリでは何も変わりません。"
+msgid "The manifest of `kmipkit-1.6.0.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
+msgstr "`kmipkit-1.6.0.jar` のマニフェストにも `Enable-Native-Access: ALL-UNNAMED` がありますが、Java がこの属性を読み取るのは、`java -jar` に指定した jar からだけです。jar のコマンド（[プローブ](1)）には役立ちますが、クラスパス上のライブラリでは何も変わりません。"
 
 #: docs/java/install.md
 msgid "The library is loaded the first time a class of the binding needs it, once per JVM. It is looked for in this order:"
@@ -534,8 +534,8 @@ msgid "The jar is generated for one binary interface of the C library, its ABI (
 msgstr "jar は、C ライブラリの 1 つのバイナリインターフェイス、つまり ABI（`Abi.ABI_VERSION`、今日は `2`）のために生成されます。ライブラリを読み込むとき、jar はその ABI を尋ね（`kmip_abi_version()`）、システムプロパティ `kmipkit.library.checkAbi` が `false` でない限り、別のものを拒否します（[トラブルシューティング](1)）。情報として、`Kmip.abiVersion()` は読み込んだライブラリの ABI を、`Kmip.libraryVersion()` はそのバージョンを、`Kmip.libraryPath()`（1.3.0 以降）はそのファイルを返します（[診断](2)）。"
 
 #: docs/java/install.md
-msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.5.1` and the library of `c-v1.5.1` are such a pair, and so are a jar and a library built from the same commit."
-msgstr "jar とライブラリは、ABI が同じで、ライブラリが、jar を生成したときのリリースか、より新しいものである場合に、一緒に動作します（[リリース](1)）。`java-v1.5.1` の jar と `c-v1.5.1` のライブラリはそのような組で、同じコミットからビルドした jar とライブラリも同じです。"
+msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.6.0` and the library of `c-v1.6.0` are such a pair, and so are a jar and a library built from the same commit."
+msgstr "jar とライブラリは、ABI が同じで、ライブラリが、jar を生成したときのリリースか、より新しいものである場合に、一緒に動作します（[リリース](1)）。`java-v1.6.0` の jar と `c-v1.6.0` のライブラリはそのような組で、同じコミットからビルドした jar とライブラリも同じです。"
 
 #: docs/java/install.md
 msgid "The module path"
@@ -790,8 +790,8 @@ msgid "**The guide is [`docs/java.md`](1)**: what it needs, a first request in f
 msgstr "**ガイドは [`docs/java.md`](1) です**: 必要なもの、5 分での最初のリクエスト、作業ごとのページ、すべての設定、すべての例外、スレッド、トラブルシューティング。作業ごとに 1 つのプログラムのサンプルは、[`examples`](2) にあります。"
 
 #: bindings/java/README.md
-msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.5.1` (released as `java-v1.5.1`: [releases](1)):"
-msgstr "jar は Maven Central に `io.github.kmipkit:kmipkit:1.5.1` としてあります（`java-v1.5.1` としてリリース: [リリース](1)）。"
+msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.6.0` (released as `java-v1.6.0`: [releases](1)):"
+msgstr "jar は Maven Central に `io.github.kmipkit:kmipkit:1.6.0` としてあります（`java-v1.6.0` としてリリース: [リリース](1)）。"
 
 #: bindings/java/README.md
 msgid "From 1.1.0 on it carries the native library for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); on Linux it uses the system's OpenSSL 3 when there is one, its own otherwise. Up to 1.0.0 the library came from the archive of a C release, or was built from source ([installing](1))."
@@ -842,8 +842,8 @@ msgid "One program per task."
 msgstr "作業ごとに 1 つのプログラム。"
 
 #: bindings/java/README.md
-msgid "Licence: Apache-2.0. Version 1.5.1 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
-msgstr "ライセンス: Apache-2.0。バージョン 1.5.1（最初の安定版リリースは 1.0.0）（[安定性](1)、[変更履歴](2)）。jar には、生成したときの ABI（`Abi.ABI_VERSION`、2）のネイティブライブラリが必要で、読み込むときに別のものを拒否します。"
+msgid "Licence: Apache-2.0. Version 1.6.0 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
+msgstr "ライセンス: Apache-2.0。バージョン 1.6.0（最初の安定版リリースは 1.0.0）（[安定性](1)、[変更履歴](2)）。jar には、生成したときの ABI（`Abi.ABI_VERSION`、2）のネイティブライブラリが必要で、読み込むときに別のものを拒否します。"
 
 #: docs/java/connecting.md
 msgid "Part of the [Java guide](1). The program to start from is [`Connect.java`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
@@ -1078,6 +1078,10 @@ msgid "A transport that finds, before it writes anything, that it cannot send (a
 msgstr "何かを書き出す前に、送信できないと分かったトランスポート（トンネルには大きすぎるメッセージ、まだ確立していないトンネル）は、`new KmipException(ErrorKind.CONFIGURATION, why)` でそれを示します。呼び出しはその種類で失敗し、`nothingWasSent()` は true です。トランスポートは閉じられません。次の呼び出しがそれを使います。1.5.0 以降。"
 
 #: docs/java/connecting.md
+msgid "Whatever else `exchange` throws is the kind `CONNECTION` in the call, and the transport is closed. `new KmipException(kind, why)` of another kind that a connection fails with is that of the call too, from 1.6.0 on: `TIMEOUT`, `TLS` (the handshake failed, so that nothing was sent), `HTTP` and `INVALID_RESPONSE`. A `SocketTimeoutException`, a `TimeoutException` or an `HttpTimeoutException` is `TIMEOUT`."
+msgstr "`exchange` がほかのものをスローすると、呼び出しでは 種類 `CONNECTION` になり、トランスポートは閉じられます。接続が失敗したときの、別の種類の `new KmipException(kind, why)` は、1.6.0 以降、呼び出しのエラーの種類にもなります: `TIMEOUT`、`TLS`（ハンドシェイクが失敗し、何も送信されなかった）、`HTTP`、`INVALID_RESPONSE`。`SocketTimeoutException`、`TimeoutException`、`HttpTimeoutException` は `TIMEOUT` です。"
+
+#: docs/java/connecting.md
 msgid "The method runs on the thread that called the client, inside the call: [what such a function may do](1)."
 msgstr "メソッドは、クライアントを呼び出したスレッドで、呼び出しの中で実行されます: [そのような関数が行ってよいこと](1)。"
 
@@ -1140,10 +1144,6 @@ msgstr "[Java のガイド](1)の一部です。KMIP のものが Java でどう
 #: docs/java/requests.md
 msgid "This page is the request form: a request object per operation, with a setter per field, given to the method of its operation. The [shortcuts](1) (`client.createAesKey(256).name(\"k\").send()`) build the same objects for the 24 requests programs write most, and are what the other pages start with. The request form is the one to use:"
 msgstr "このページはリクエスト形式です。操作ごとに、フィールドごとのセッターを持つリクエストオブジェクトがあり、その操作のメソッドに渡します。[ショートカット](1)（`client.createAesKey(256).name(\"k\").send()`）は、プログラムが最もよく書く 24 のリクエストについて同じオブジェクトを組み立て、ほかのページはそれで始めています。リクエスト形式を使うのは、次の場合です。"
-
-#: docs/java/requests.md
-msgid "for an operation that has no shortcut (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"
-msgstr "ショートカットのない操作（*Query*、*Export*、*Import*、*Derive Key*、*Check*、*Poll* など）。"
 
 #: docs/java/requests.md
 msgid "for a field no shortcut sets, when `.with(request -> ...)` on the shortcut is not simpler;"
@@ -1278,8 +1278,8 @@ msgid "A request is a plain object. It can be built first and sent later, sent t
 msgstr "リクエストは普通のオブジェクトです。先に組み立てて後で送信することも、2 回送信することも、2 回の送信の間に変えることもできます。持っているものは、送信するときにコピーされます。レスポンスは、届いたときに値を Java にコピーしたレコードです。中にライブラリを指すものはなく、クライアントを閉じた後も有効です。"
 
 #: docs/java/requests.md
-msgid "Enumerations are `int`, not Java `enum`s, so that a value the binding does not know (a vendor's, a later KMIP's) can be sent and received as it is. `Kmip.valueName(Tag.STATE, value)` gives the name of a value, and `Kmip.tagName(tag)` of a tag; both return null for a number they do not know."
-msgstr "列挙型は、Java の `enum` ではなく `int` です。バインディングが知らない値（ベンダーのもの、後の KMIP のもの）を、そのまま送受信できるようにするためです。`Kmip.valueName(Tag.STATE, value)` は値の名前を、`Kmip.tagName(tag)` はタグの名前を返します。どちらも、知らない番号では null を返します。"
+msgid "Enumerations are `int`, not Java `enum`s, so that a value the binding does not know (a vendor's, a later KMIP's) can be sent and received as it is. `Kmip.valueName(Tag.STATE, value)` gives the name of a value, and `Kmip.tagName(tag)` of a tag; both return null for a number they do not know. The other way round, for a name that a program reads from its configuration, `Kmip.valueFromName(Tag.HASHING_ALGORITHM, \"SHA-256\")` and `Kmip.tagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `Kmip.valueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `Kmip.tagInVersion` does of a tag. `Kmip.tagWireName(tag)` and `Kmip.valueWireName(tag, value)` give the name of JSON and XML; `Kmip.allTags()` is every tag, and `Kmip.valuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. `Kmip.valueName`, `Kmip.tagName` and `Kmip.tagInVersion` were there before; the rest is from 1.6.0 on."
+msgstr "列挙型は、Java の `enum` ではなく `int` です。バインディングが知らない値（ベンダーのもの、より新しい KMIP のもの）を、そのまま送信し、受信できるようにするためです。`Kmip.valueName(Tag.STATE, value)` は値の名前を、`Kmip.tagName(tag)` はタグの名前を返します。知らない番号では、どちらも null を返します。逆に、設定から読み取った名前のために、`Kmip.valueFromName(Tag.HASHING_ALGORITHM, \"SHA-256\")` と `Kmip.tagFromName(\"Unique Identifier\")` は、仕様の名前、または JSON と XML の名前（`SHA_256`、`UniqueIdentifier`）を、そこに書かれているとおりの形で受け取ります。`Kmip.valueInVersion(tag, value, version)` は、`Kmip.tagInVersion` がタグについて示すように、KMIP のあるバージョンに値があるかどうかを示します。`Kmip.tagWireName(tag)` と `Kmip.valueWireName(tag, value)` は JSON と XML の名前を返します。`Kmip.allTags()` はすべてのタグ、`Kmip.valuesOf(tag)` は、タグが持つ列挙型のすべての値、またはそのマスクのすべてのビットです。*PKCS#11 Function* と *PKCS#11 Return Code* の名前は PKCS#11 のもの（`C_Initialize`、`OK`）で、メッセージにはその番号が入ります。`Kmip.valueName`、`Kmip.tagName`、`Kmip.tagInVersion` は以前からあり、ほかは 1.6.0 以降です。"
 
 #: docs/java/requests.md
 msgid "An identifier is a text the server chose. Where KMIP allows other forms, an `Id` says which:"
@@ -1518,6 +1518,10 @@ msgid "**The credentials of the client are not added**: the message has to have 
 msgstr "**クライアントの認証情報は追加されません**。メッセージが独自のものを持つか、サーバーが証明書でクライアントを識別しなければなりません。メッセージはそのまま送信され、レスポンスは判定されません。サーバーの拒否も、ほかと同じレスポンスで、例外ではありません。接続に属するものは有効です: サイズの上限、時間制限（このメッセージには `Call.exchangeTimeout`）、エンコーディング（JSON または XML の接続は両方を変換します）、失われたときに開き直すこと、トレース。サーバーに届いた可能性のあるメッセージは、決して再送されません。[リクエストフック](1)にはこれが示され、フックは通すか拒否します。`AsyncPool.exchange` は、待たずに行います。"
 
 #: docs/java/requests.md
+msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `INVALID_REQUEST`, and an item that is not the payload of that operation an `INVALID_ARGUMENT`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
+msgstr "どの操作でも、両方の向きで使えます。リクエストをそのアイテムから得ることもできます。プログラムのトランスポートが受け取るリクエストや、[リクエストフック](1)が見るリクエストのためです。レスポンスのアイテムを得ることもでき、自分で応答するトランスポートのためです。レスポンスの `extensions` は一緒に入りますが、それを囲むほかのものは入りません。バージョンで表せないリクエストは `INVALID_REQUEST` に、その操作のペイロードではないアイテムは `INVALID_ARGUMENT` になります。メッセージの残り、つまりヘッダーとバッチの項目は、[タグで](2)扱います。"
+
+#: docs/java/requests.md
 msgid "The names are the specification's, in Java's case."
 msgstr "名前は、仕様の名前を Java の表記にしたものです。"
 
@@ -1550,8 +1554,8 @@ msgid "The shortcut builds that same `CreateRequest`, and what is sent is the sa
 msgstr "ショートカットは同じ `CreateRequest` を組み立て、送信されるものは 1 バイトも違いません。それぞれのショートカットが引数のほかにリクエストに入れるもの（ここでは、オブジェクトの種類と、リストの先頭のアルゴリズムと長さ）は、すべての言語で同じで、[shortcuts.md](1) に 1 度だけ一覧があります。"
 
 #: docs/java/shortcuts.md
-msgid "The [request form](1) stays: it has every field of every operation, and it is what to use for an operation or a field no shortcut covers ([below](2))."
-msgstr "[リクエスト形式](1)も残ります。すべての操作のすべてのフィールドがあり、ショートカットにない操作またはフィールドには、それを使います（[下記](2)）。"
+msgid "The [request form](1) stays: it has every field of every operation, and it is what to use for a field no shortcut covers ([below](2))."
+msgstr "[リクエスト形式](1)も残ります。すべての操作のすべてのフィールドがあり、ショートカットにないフィールドには、それを使います（[下記](2)）。"
 
 #: docs/java/shortcuts.md
 msgid "**A start** is a method of `Client` (from the interface `Shortcuts`) and of `AsyncPool` (from `AsyncShortcuts`), next to the method of the same operation that takes a request: `client.get(key)` beside `client.get(new GetRequest()...)`. A `Pool` lends `Client`s, which have them."
@@ -1618,8 +1622,12 @@ msgid "**the *Attribute Reference* itself**, an `Item`, sent as it is."
 msgstr "**_Attribute Reference_ 自体**。そのまま送信する `Item` です。"
 
 #: docs/java/shortcuts.md
-msgid "The other operations of KMIP (*Query*, *Export*, *Derive Key*...) have no shortcut in Java: Rust's calls for them, and for the starts above, are in [rust/operations.md](1); in Java they are the request form, `client.query(new QueryRequest()...)`, as [operations](2) lists."
-msgstr "KMIP のほかの操作（*Query*、*Export*、*Derive Key* など）に、Java のショートカットはありません。それらと、上の始め方の、Rust の呼び出しは [rust/operations.md](1) にあります。Java では、[操作](2)に一覧があるとおり、リクエスト形式 `client.query(new QueryRequest()...)` です。"
+msgid "From 1.6.0 on there is one for each other operation too, which takes what Rust's takes. It gives an `OperationCall`, which has what every shortcut has: any other field is set with `.with(request -> ...)`."
+msgstr "1.6.0 以降、ほかの操作にもそれぞれショートカットがあり、Rust のものと同じ引数を受け取ります。どのショートカットにもあるものを持つ `OperationCall` を返します。ほかのフィールドは `.with(request -> ...)` で指定します。"
+
+#: docs/java/shortcuts.md
+msgid "The *Object Type* of `import_` is read from the object, that of `createSplitKey` is *Split Key*, and the *Put Function* of `put` is *New*."
+msgstr "`import_` の *Object Type* はオブジェクトから読み取り、`createSplitKey` のものは *Split Key*、`put` の *Put Function* は *New* です。"
 
 #: docs/java/shortcuts.md
 msgid "What adds to a request. Each is on the classes of the Rust calls that have it, and nowhere else."
@@ -1778,8 +1786,8 @@ msgid "**Any field** of the request is `.with(request -> ...)`, which gets the r
 msgstr "リクエストの **任意のフィールド** は `.with(request -> ...)` です。リクエスト自体を受け取るので、[リクエスト形式](1)のすべてのセッターを使えます。"
 
 #: docs/java/shortcuts.md
-msgid "**An operation with no shortcut** is the request form."
-msgstr "**ショートカットのない操作** は、リクエスト形式です。"
+msgid "**An operation of a vendor** is [`sendOperation`](1)."
+msgstr "**ベンダーの操作** には [`sendOperation`](1) を使います。"
 
 #: docs/java/shortcuts.md
 msgid "Is"
@@ -1878,8 +1886,8 @@ msgid "`.privateKeyAttribute(item)` and `.publicKeyAttribute(item)` add an attri
 msgstr "`.privateKeyAttribute(item)` と `.publicKeyAttribute(item)` は、一方の鍵だけに属性を加えます。"
 
 #: docs/java/keys.md
-msgid "A key derived from another, here with PBKDF2 from a secret the server holds (*Derive Key* has no shortcut: the request form):"
-msgstr "別の鍵から導出した鍵。ここでは、サーバーが保管するシークレットから PBKDF2 で導出します（*Derive Key* にショートカットはなく、リクエスト形式です）。"
+msgid "A key derived from another, here with PBKDF2 from a secret the server holds (*Derive Key*, in the request form):"
+msgstr "別の鍵から導出した鍵。ここでは、サーバーが保管するシークレットから PBKDF2 で導出します（*Derive Key*。リクエスト形式です）。"
 
 #: docs/java/keys.md
 msgid "A secret that is not a key (a password, a seed) is a *Secret Data* object, stored with [*Register*](1). Split keys are `client.createSplitKey` and `client.joinSplitKey`. Which algorithms, lengths and curves a server has is the server's to say: [what was tested](2) lists them for the servers this project tests against."
@@ -1892,6 +1900,10 @@ msgstr "`Attributes` と `Item` の組み立て方と読み取り方は、[リ�
 #: docs/java/keys.md
 msgid "**Links.** A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Type*, and in 3.0 an attribute for each kind of link (*Replacement Object Link*...). `Item.linkTag(linkType, version)` is the tag of the link in a version, `Item.link(linkType, id, version)` makes the attribute, and `item.asLink()` reads one in either form, as an `Item.Link`:"
 msgstr "**リンク。** 別のオブジェクトへのリンクは、KMIP 2.0 と 2.1 では *Link Type* を持つ *Link*、3.0 ではリンクの種類ごとの属性（*Replacement Object Link* など）です。`Item.linkTag(linkType, version)` はあるバージョンでのリンクのタグを返し、`Item.link(linkType, id, version)` は属性を作り、`item.asLink()` はどちらの形も `Item.Link` として読み取ります。"
+
+#: docs/java/keys.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too (`Id.name(\"new-key\")`), and `item.linkedId()` gives the `Id`, with its kind. From 1.6.0 on."
+msgstr "KMIP 3.0 では、リンクは、識別子の代わりにオブジェクトの *Name* を示すことがあります。`Item.link` は `Id`（`Id.name(\"new-key\")`）も受け取り、`item.linkedId()` は `Id` を種類とともに返します。1.6.0 以降。"
 
 #: docs/java/keys.md
 msgid "**Changing them.** The attribute is an item with the attribute's own tag:"
@@ -2106,6 +2118,10 @@ msgid "What the error knows as values, an `ErrorValues`, so that a program does 
 msgstr "プログラムがテキストの中を探さなくて済むように、エラーが値として知っているもの、`ErrorValues`: `requestedIdentifier` と `answeredIdentifier`（別のオブジェクトについてのレスポンス。ここには全体があり、メッセージにはそれぞれの最初の 128 文字があります）、`unreadableAttributes`（読み取れなかった属性のタグ）、`serverVersions`（共通のものがないときに、サーバーが提供したもの。`\"1.4\"` のように）、`waited`（すべての接続が使われていたプールの場合。ミリ秒単位で、1 ミリ秒未満は切り捨て）、`itemName` と `kmipVersion`、または `product` と `productVersion`（KMIP の、またはベンダーの製品のそのバージョンにないもの）、`productVersions`（別のものを求められたときに、プロファイルが知っているもの）、`tag`、`parentTag`、`expectedTag`、`expectedType`、`foundType`（KMIP の定義と異なるメッセージのアイテム、それが入っている構造体、求められていたもの）、`missing` と `unexpected`（その構造体にアイテムがないのか、あるべきではないのにあるか、KMIP が許すより多くあるのか）、`ttlvProblem`（`TtlvProblem`。`UNKNOWN` はより新しい kmipkit_c のもの）、`ttlvOffset` と `ttlvValue`（TTLV の何が、どのバイトで誤っているかと、関係する数値）、`itemPath`（JSON または XML の文書のどこが誤っているか）、`problem`（値、文書、プロファイルの何が誤っているか。場所は示さない）、`step`（クラウド用の鍵のラップが何をしていたか）、`profileFile`、`profileLine`、`profileColumn`、`profileKey`（プロファイルのどこが誤っているか）。`setting` は使えない TLS の設定で、[すべての言語で同じ語](1)で示します（1.5.0 以降）。その失敗のものではないものは、null、空、0 です（`ttlvOffset` は -1）。失敗にどれもなければ空です。"
 
 #: docs/java/errors.md
+msgid "A `Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. Empty if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr "`Sent`。サーバーに拒否されたリクエストが、どのように書かれたかを示します: 操作、エンコーディング、有効な設定（呼び出し、次に接続、次にそのプロファイルのもの）、プロファイル。設定が原因かもしれないかどうかが分かります。サーバーが拒否したのではない場合と、ライブラリが書いたリクエストではない場合は空です。1.6.0 以降。"
+
+#: docs/java/errors.md
 msgid "For the kind `INVALID_RESPONSE`, the start of the answer that could not be read, if the call was told to keep it ([below](1)); empty otherwise. It can hold secrets."
 msgstr "種類 `INVALID_RESPONSE` の場合の、読み取れなかったレスポンスの先頭部分。保持するよう呼び出しに指定した場合だけです（[下記](1)）。ほかの場合は空。シークレットを含むことがあります。"
 
@@ -2170,8 +2186,8 @@ msgid "A setting cannot be used: a file that cannot be read, a certificate or ke
 msgstr "設定を使えません: 読み取れないファイル、PEM ではない証明書または鍵、OpenSSL が拒否する暗号のリスト、名前またはアドレスだけではないホスト（`kms.example.com:5696`）。"
 
 #: docs/java/errors.md
-msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothingWasSent()` says (from 1.6.0 on)."
-msgstr "いいえ。ただし、署名しない鍵、ここでは検証できない署名、最初のリクエストの後に失敗した[エンベロープ](1)または[移送](2)は別です。`nothingWasSent()` が示します（1.6.0 以降）。"
+msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothingWasSent()` is false, whenever it came (from 1.6.0 on)."
+msgstr "いいえ。ただし、署名しない鍵、ここでは検証できない署名、最初のリクエストの後に失敗した[エンベロープ](1)または[移送](2)は別です。鍵、エンベロープ、クラウド、移送のエラーでは、いつ起きたかにかかわらず、`nothingWasSent()` は false です（1.6.0 以降）。"
 
 #: docs/java/errors.md
 msgid "The connection could not be opened, or was lost while in use."
@@ -3302,6 +3318,10 @@ msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `timeStampAt(Insta
 msgstr "*Time Stamp*: `TimeStamp.OMITTED`、`TimeStamp.NOW`、または `timeStampAt(Instant)`。"
 
 #: docs/java/settings.md
+msgid "`fields.or(others)` gives these fields, and those of `others` for what these do not say. What was said is read with the same names without a value (`maximumResponseSize()`). From 1.6.0 on."
+msgstr "`fields.or(others)` は、これらのフィールドと、これらが指定していないものについては `others` のフィールドを返します。指定した値は、同じ名前の、値を渡さない形（`maximumResponseSize()`）で読み取れます。1.6.0 以降。"
+
+#: docs/java/settings.md
 msgid "`ListenerOptions` is for a program that receives what a server sends ([answering the server](1)). Its constructor takes the address to listen on: `new ListenerOptions(\"0.0.0.0:5696\")`; port 0 lets the system choose one, which `listener.port()` then says."
 msgstr "`ListenerOptions` は、サーバーが送るものを受け取るプログラムのためのものです（[サーバーへの応答](1)）。コンストラクターは、待ち受けるアドレスを受け取ります: `new ListenerOptions(\"0.0.0.0:5696\")`。ポート 0 ではシステムが選び、その後 `listener.port()` で分かります。"
 
@@ -3412,6 +3432,10 @@ msgstr "XML だけ: ルート要素を KMIP の名前空間に入れます。"
 #: docs/java/settings.md
 msgid "Reads only the forms the KMIP Profiles define."
 msgstr "KMIP Profiles が定める形式だけを読み取ります。"
+
+#: docs/java/settings.md
+msgid "`client.settings().naming(\"Cosmian KMS\")` gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr "`client.settings().naming(\"Cosmian KMS\")` は、クライアントの設定から、そのクライアントと同じように書き、読み取るものを返します。名前を認識する製品も指定します。1.6.0 以降。"
 
 #: docs/java/settings.md
 msgid "What `toString()` shows"
@@ -3690,12 +3714,16 @@ msgid "What is changed on a lent client (`setSettings`, `addCredential`, `addVen
 msgstr "貸し出したクライアントで変えたもの（`setSettings`、`addCredential`、`addVendor`、`setTrace`、`setRequestHook`、`setUnreadableAttributes`）は、戻すまで有効です。次に借りる側には、プールの設定があります。プール自体には、開いた後に変える設定はありません。スレッドが共有するためで、ほかの設定が必要なリクエストは `Call` で指定します。`AsyncPool` は[変更できます](1)。"
 
 #: docs/java/concurrency.md
-msgid "`pool.size()` is the most connections it may have; `pool.idle()` how many are open and not in use; `pool.inUse()` (from 1.2.0 on) how many are lent. On a closed pool the three throw `IllegalStateException`."
-msgstr "`pool.size()` は持てる接続の最大の数、`pool.idle()` は開いていて使われていない数、`pool.inUse()`（1.2.0 以降）は貸し出している数です。閉じたプールでは、3 つとも `IllegalStateException` をスローします。"
+msgid "`pool.size()` is the most connections it may have; `pool.idle()` how many nobody is using, closed and to be opened again or not; `pool.inUse()` (from 1.2.0 on) how many are lent. On a closed pool the three throw `IllegalStateException`."
+msgstr "`pool.size()` は持てる接続の最大の数、`pool.idle()` は誰も使っていない接続の数（閉じられていて開き直されるものも含む）、`pool.inUse()`（1.2.0 以降）は貸し出している数です。閉じたプールでは、3 つとも `IllegalStateException` をスローします。"
 
 #: docs/java/concurrency.md
 msgid "Closing the pool closes the clients it lent first, waiting for a request one of them is making. Using one afterwards throws `IllegalStateException`, and so does a `pool.get()` that waits in another thread when the pool is closed."
 msgstr "プールを閉じると、先に、貸し出したクライアントを、その 1 つが行っているリクエストを待って閉じます。その後に使うと `IllegalStateException` がスローされ、プールを閉じたときに別のスレッドで待っていた `pool.get()` も同じです。"
+
+#: docs/java/concurrency.md
+msgid "`pool.closeNow()`, from 1.6.0 on, closes it without waiting: the calls under way end as they would, and what the pool has is freed then, on another thread. Every other call of the pool and of its clients throws `IllegalStateException`. A `close()` after it waits."
+msgstr "1.6.0 以降の `pool.closeNow()` は、待たずにプールを閉じます。実行中の呼び出しは通常どおりに終わり、プールが持つものは、その後で別のスレッドで解放されます。プールとそのクライアントのほかの呼び出しは、すべて `IllegalStateException` をスローします。その後の `close()` は待ちます。"
 
 #: docs/java/concurrency.md
 msgid "How many connections: as many as requests should be in flight at once. More threads than connections is fine with platform threads; the others wait in `pool.get()`."
@@ -3786,8 +3814,16 @@ msgid "**Counters.** `pool.inFlight()` is how many requests have not been answer
 msgstr "**カウンター。** `pool.inFlight()` は、まだ応答のないリクエストの数です。`pool.size()`、`pool.idle()`、`pool.inUse()` は `Pool` と同じです。"
 
 #: docs/java/concurrency.md
+msgid "**Opening without waiting**: `AsyncPool.openAsync(options, size)`, from 1.6.0 on, gives a future of the pool, opened on a thread of its own. Cancelling the future ends the opening."
+msgstr "**待たずに開く**: 1.6.0 以降の `AsyncPool.openAsync(options, size)` は、専用のスレッドで開くプールの future を返します。future を取り消すと、開く処理が終わります。"
+
+#: docs/java/concurrency.md
 msgid "**Closing waits** for every answer, then stops the library's thread. The clients taken with [`pool.get()`](1) are closed. From the moment closing starts, a request sent through the pool (also from what is chained to its futures) fails with `IllegalStateException` instead of waiting. Closing it on the library's thread (in a function chained with `Runnable::run`, a trace, a request hook or a transport of this or of another `AsyncPool`), or in the request hook its own `validateRequest` or `previewRequest` asks, throws `IllegalStateException`, since it would wait for itself. Any other function, such as a trace of a `Client`, may close it."
 msgstr "**閉じるときは**、すべてのレスポンスを **待ち**、その後にライブラリのスレッドを止めます。[`pool.get()`](1) で取り出したクライアントは閉じられます。閉じ始めた時点から、プールを通して送信するリクエストは（future につないだものからも）、待つ代わりに `IllegalStateException` で失敗します。ライブラリのスレッドで（`Runnable::run` でつないだ関数、このまたは別の `AsyncPool` のトレース、リクエストフック、トランスポートの中で）、またはプール自身の `validateRequest` か `previewRequest` が問い合わせるリクエストフックの中で閉じると、自分自身を待つことになるので、`IllegalStateException` がスローされます。`Client` のトレースなど、ほかの関数からは閉じてもかまいません。"
+
+#: docs/java/concurrency.md
+msgid "**`pool.closeNow()`**, from 1.6.0 on, does not wait, and may be called on the library's thread. The requests under way end as they would; those that wait for a connection fail with the kind `CONFIGURATION` and are not sent; those sent later fail with `IllegalStateException`."
+msgstr "1.6.0 以降の **`pool.closeNow()`** は待たず、ライブラリのスレッドで呼び出してもかまいません。進行中のリクエストは、通常どおりに終わります。接続を待っているものは種類 `CONFIGURATION` で失敗し、送信されません。後から送るものは `IllegalStateException` で失敗します。"
 
 #: docs/java/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.get()` gives an `AsyncClient`. Close it to give the connection back. From 1.5.0 on."
@@ -3834,8 +3870,8 @@ msgid "If that failure is a `KmipException` of the kind `CONFIGURATION`, it says
 msgstr "その失敗が種類 `CONFIGURATION` の `KmipException` なら、何も送信されなかったことを示します。リクエストはその種類で失敗し、`nothingWasSent()` は true で、トランスポートは次のために残ります。"
 
 #: docs/java/concurrency.md
-msgid "An exchange that is not answered in 120 seconds, or in the `exchangeTimeout` of its `Call`, fails with the kind `TIMEOUT`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `limitNextExchange(timeout)`, which is called before `exchange`."
-msgstr "120 秒以内、またはその `Call` の `exchangeTimeout` 以内に応答のないやり取りは、種類 `TIMEOUT` で失敗します。後から来たレスポンスは捨てられます。呼び出しの制限をさらに伝えるトランスポートは、`exchange` の前に呼び出される `limitNextExchange(timeout)` を実装します。"
+msgid "An exchange that is not answered in the time that `exchangeTimeout()` of the transport (from 1.6.0 on; null: 120 seconds; negative: no limit) says, or in the `exchangeTimeout` of its `Call`, fails with the kind `TIMEOUT`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `limitNextExchange(timeout)`, which is called before `exchange`."
+msgstr "トランスポートの `exchangeTimeout()` が示す時間（1.6.0 以降。null: 120 秒。負の値: 無制限）以内、またはその `Call` の `exchangeTimeout` 以内に応答のないやり取りは、種類 `TIMEOUT` で失敗します。後から来たレスポンスは捨てられます。呼び出しの制限をさらに伝えるトランスポートは、`exchange` の前に呼び出される `limitNextExchange(timeout)` を実装します。"
 
 #: docs/java/concurrency.md
 msgid "The array `exchange` is given is filled with zeros when the stage ends, or when the transport is closed."
@@ -4090,6 +4126,10 @@ msgid "`incoming()` fails as `accept()` does, but for the handshake. Closing an 
 msgstr "`incoming()` は、ハンドシェイクを除いて、`accept()` と同じように失敗します。ハンドシェイクを行わなかった `Incoming` を閉じると、その接続が閉じられます。`isClosed()` は、もうハンドシェイクを行えないかどうかを示します。"
 
 #: docs/java/server-requests.md
+msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. Java has no socket made from a number: the system's `setsockopt` is called with `java.lang.foreign`. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
+msgstr "1.6.0 以降の `incoming.socket()` は、そのソケットの番号（ファイル記述子、Windows では `SOCKET`）で、リスナーに設定がないオプションのためのものです。Java には、番号からソケットを作る方法がないので、システムの `setsockopt` を `java.lang.foreign` で呼び出します。ソケットは引き続きライブラリのものです。閉じたり、読み書きしたり、ハンドシェイクの後に使ったりしないでください。"
+
+#: docs/java/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeout`), which is for all of them and the handshake together. Past it, the read fails with a `KmipException` of kind `TIMEOUT`; if the other end closes the connection before, with one of kind `CONNECTION`. After either the connection is of no use: close it."
 msgstr "これらの最初の読み取りで、ハンドシェイクの時間（`handshakeTimeout`）が始まります。それは、すべての読み取りとハンドシェイクを合わせたものです。過ぎると、読み取りは、種類 `TIMEOUT` の `KmipException` で失敗します。その前に相手が接続を閉じると、種類 `CONNECTION` で失敗します。どちらの後も、接続はもう使えません。閉じてください。"
 
@@ -4118,8 +4158,8 @@ msgid "For a program that carries the messages itself, `Kmip.respond(handler, re
 msgstr "自分でメッセージを運ぶプログラムのために、`Kmip.respond(handler, requestBytes)` は、接続には触れずに、TTLV の 1 つのリクエストメッセージを、そのレスポンスメッセージに変えます。"
 
 #: docs/java/server-requests.md
-msgid "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` says the *Time Stamp* of the response (null: now) and the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` では、レスポンスの *Time Stamp*（null: 現在）と、リクエストを読み取る上限（0: 16 MiB と 64 階層）を指定します。それを超えるリクエストには、*Invalid Message* で応答します。リクエストのアイテムは 262,144 個、または `maxMessageSize` の 64 バイトごとに 1 個（そのほうが多い場合）までで、この呼び出しでは変えられません。1.6.0 以降、レスポンスのバイト数は、リクエストの *Maximum Response Size* が示す値まで、かつ `maxMessageSize`（64 KiB のほうが大きければ 64 KiB）までです。収まらないものは *Response Too Large* で拒否されます。"
+msgid "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` says the *Time Stamp* of the response (null: now) and the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more. `respond` with `maxMessageItems` too, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgstr "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` では、レスポンスの *Time Stamp*（null: 現在）と、リクエストを読み取る上限（0: 16 MiB と 64 階層）を指定します。それを超えるリクエストには、*Invalid Message* で応答します。リクエストのアイテムは 262,144 個、または `maxMessageSize` の 64 バイトごとに 1 個（そのほうが多い場合）までで、1.6.0 以降は、`maxMessageItems` も受け取る `respond` で指定できます。1.6.0 以降、レスポンスのバイト数は、リクエストの *Maximum Response Size* が示す値まで、かつ `maxMessageSize`（64 KiB のほうが大きければ 64 KiB）までです。収まらないものは *Response Too Large* で拒否されます。"
 
 #: docs/java/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns null when the server closed the connection. The times and the limits are those of the listener."
@@ -4178,8 +4218,8 @@ msgid "Setter"
 msgstr "セッター"
 
 #: docs/java/probe.md
-msgid "`ClientOptions` with `host`, the setters of TLS, the waiting (`timeout`, `connectTimeout`, `exchangeTimeout`), the limits of an answer (`maxMessageSize`, `maxDepth`), `credential` (once for each), `httpsPath`, and in `versions` the versions to measure. The probe decides everything else itself: any other that is set is refused, by its name."
-msgstr "`ClientOptions`。`host`、TLS のセッター、待ち時間（`timeout`、`connectTimeout`、`exchangeTimeout`）、レスポンスの上限（`maxMessageSize`、`maxDepth`）、`credential`（それぞれ 1 回ずつ）、`httpsPath`、そして `versions` に、測定するバージョンを指定します。ほかはすべてプローブが自分で決めます。ほかのものを設定すると、その名前を示して拒否されます。"
+msgid "`ClientOptions` with `host`, the setters of TLS, the waiting (`timeout`, `connectTimeout`, `exchangeTimeout`), the limits of an answer (`maxMessageSize`, `maxDepth`), `credential` (once for each), `httpsPath`, `connection` (`ConnectionMode.PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` the versions to measure. The probe decides everything else itself: any other that is set is refused, by its name."
+msgstr "`ClientOptions`。`host`、TLS のセッター、待ち時間（`timeout`、`connectTimeout`、`exchangeTimeout`）、レスポンスの上限（`maxMessageSize`、`maxDepth`）、`credential`（それぞれ 1 回ずつ）、`httpsPath`、`connection`（`ConnectionMode.PER_REQUEST`。1.6.0 以降。レスポンスの後に接続を閉じるサーバーのためのもの）、そして `versions` に、測定するバージョンを指定します。ほかはすべてプローブが自分で決めます。ほかのものを設定すると、その名前を示して拒否されます。"
 
 #: docs/java/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4334,6 +4374,10 @@ msgid "The names in JSON and XML, the text for a person and the check of the pro
 msgstr "これで、JSON と XML での名前、人が読むためのテキスト、製品のバージョンの確認は、ほかの製品と同じになります。同じファイルをもう一度読み込んでも、何も変わりません。形式に合わないファイルは、すべての誤りについて、それぞれの行と、どうでなければならないかを、1 つのエラーのテキストで示して拒否されます（`kmipkit vendor check` が、[プログラムより先に](1)同じことを示します）。その製品についてライブラリが持つ表と異なることを述べるファイルも、種類 `INVALID_ARGUMENT` の `KmipException` で拒否されます。ファイルのベンダー属性は、検査されますが保持されません。表が必要ないからです（[ベンダーと名前で指定](2)）。1.5.0 以降。当時の、`format` のないファイルも、まだ読み込めます。"
 
 #: docs/java/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `KmipException.problems()`. And `Kmip.validateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr "それぞれの誤りは、行、列、キー、誤りの内容を持つ値としても得られます: `KmipException.problems()`。また、`Kmip.validateVendor(text)` は、`kmipkit vendor check` と同じように、ファイルのテキストを、読み込まずに検査します。その場合、`format` のないファイルは拒否されます。どちらも 1.6.0 以降です。"
+
+#: docs/java/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
 msgstr "製品独自の列挙型は、そのタグの名前を持ちます。KMIP の列挙型の値を KMIP のタグで求めるのと同じように、その値はそのタグで求めます: `Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`。1.6.0 以降。"
 
@@ -4428,6 +4472,10 @@ msgstr "`message()`。`elapsedMicros()`、サーバーがかかった時間。"
 #: docs/java/diagnostics.md
 msgid "A request is sent again ([what is](1)), or connecting is tried again (`connectRetry`)."
 msgstr "リクエストを再送するか（[何を再送するか](1)）、接続を再試行します（`connectRetry`）。"
+
+#: docs/java/diagnostics.md
+msgid "`operation()`, `durationMicros()`, `errorKind()`, `resultReason()`; `nothingWasSent()` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent."
+msgstr "`operation()`、`durationMicros()`、`errorKind()`、`resultReason()`。`nothingWasSent()`（1.6.0 以降）は、取り消された呼び出しについて、その何も送信されなかったことが確実かどうか。"
 
 #: docs/java/diagnostics.md
 msgid "An event of a newer native library that this jar does not know."
@@ -5814,12 +5862,12 @@ msgid "Part of the [Java guide](1). What can be relied on today, what can change
 msgstr "[Java のガイド](1)の一部です。今日頼れるもの、変わる可能性のあるもの、それにどう対応するかを説明します。すべての言語に共通の、プロジェクトのリリース、バージョン、約束は、[リリース](2)と[ガバナンス](3)にあります。このページは、それらが Java のプログラムにとって何を意味するかです。"
 
 #: docs/java/stability.md
-msgid "`1.5.1` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
-msgstr "`bindings/java/pom.xml` の `1.5.1`。jar 自身のもので、C ライブラリには独自のバージョンがあります（[リリース](1)）。"
+msgid "`1.6.0` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
+msgstr "`bindings/java/pom.xml` の `1.6.0`。jar 自身のもので、C ライブラリには独自のバージョンがあります（[リリース](1)）。"
 
 #: docs/java/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `java-v1.5.1`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
-msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1。タグは `java-v1.5.1` です。リリースのワークフローが、jar、そのソース、Javadoc、pom とともにそれぞれをビルドし、署名して、`io.github.kmipkit:kmipkit:X.Y.Z` として Maven Central に公開します（[リリース](1)）。Javadoc は、一緒に公開される `-javadoc.jar` です。プロジェクトは Javadoc のウェブサイトを公開していません。"
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `java-v1.6.0`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1、1.6.0。タグは `java-v1.6.0` です。リリースのワークフローが、jar、そのソース、Javadoc、pom とともにそれぞれをビルドし、署名して、`io.github.kmipkit:kmipkit:X.Y.Z` として Maven Central に公開します（[リリース](1)）。Javadoc は、一緒に公開される `-javadoc.jar` です。プロジェクトは Javadoc のウェブサイトを公開していません。"
 
 #: docs/java/stability.md
 msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
@@ -5838,8 +5886,8 @@ msgid "Two files, released apart. The jar is generated for one ABI of the C libr
 msgstr "別々にリリースされる 2 つのファイルです。jar は、C ライブラリの 1 つの ABI（`Abi.ABI_VERSION`、`2`）のために生成され、読み込むときに別のもののライブラリを拒否します（`-Dkmipkit.library.checkAbi=false` で無効にできます）。ABI が同じで、ライブラリが、jar を生成したときのリリースか、より新しいものである場合に、一緒に動作します（[ライブラリと jar](1)）。"
 
 #: docs/java/stability.md
-msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.5.1 also says `1.5.1`. For such a build, the commit it was built from is what tells it apart from the release:"
-msgstr "クローンからビルドした jar のバージョンは `pom.xml` のもので、次のリリースが準備されるまでは最後のリリースのものです。1.5.1 の後の `main` のビルドも `1.5.1` と示します。そのようなビルドをリリースと区別するのは、ビルドしたコミットです。"
+msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.6.0 also says `1.6.0`. For such a build, the commit it was built from is what tells it apart from the release:"
+msgstr "クローンからビルドした jar のバージョンは `pom.xml` のもので、次のリリースが準備されるまでは最後のリリースのものです。1.6.0 の後の `main` のビルドも `1.6.0` と示します。そのようなビルドをリリースと区別するのは、ビルドしたコミットです。"
 
 #: docs/java/stability.md
 msgid "Write it down where a reviewer reads it (the project's README, the image's labels), since the jar in the local Maven repository does not carry it."

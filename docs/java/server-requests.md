@@ -63,7 +63,7 @@ export KMIP_LISTEN=127.0.0.1:15696
 export KMIP_CERT=client.pem KMIP_KEY=client.key KMIP_CA=kms-ca.pem
 java --enable-native-access=ALL-UNNAMED \
      -Dkmipkit.library.path=target/release/libkmipkit_c.so \
-     -cp bindings/java/target/kmipkit-1.5.1.jar \
+     -cp bindings/java/target/kmipkit-1.6.0.jar \
      bindings/java/examples/ListenerExample.java
 ```
 
@@ -345,6 +345,12 @@ class HandshakeApart {
 `Incoming` whose handshake was not made closes its connection, and
 `isClosed()` says whether the handshake can no longer be made.
 
+`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file
+descriptor or, on Windows, a `SOCKET`), for an option that the listener has no
+setting for. Java has no socket made from a number: the system's `setsockopt` is
+called with `java.lang.foreign`. The socket stays the library's: do not close it, read from it or write to it,
+nor use it after the handshake.
+
 ### Behind a balancer
 
 A balancer that passes the TLS on can say who connected, in a header that it
@@ -502,8 +508,8 @@ says the *Time Stamp* of the response (null: now) and the limits the request is
 read with (0: 16 MiB and 64 levels). A request over them is answered with
 *Invalid Message*.
 The request may have 262,144 items, or one for each 64 bytes of
-`maxMessageSize` if that is more, which this call does not change. From 1.6.0
-on the answer has at most the bytes that the *Maximum Response Size* of the
+`maxMessageSize` if that is more. `respond` with `maxMessageItems` too, from 1.6.0 on, sets it. From 1.6.0 on the
+answer has at most the bytes that the *Maximum Response Size* of the
 request says, and at most `maxMessageSize`, or 64 KiB if that is more: what
 does not fit is refused with *Response Too Large*.
 

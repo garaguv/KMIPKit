@@ -153,6 +153,15 @@ internal static unsafe partial class Steps
             sender.Cancelled.ThrowIfCancellationRequested();
             // The answer that names a new object is waited for: without it the object is lost.
             CancellationToken during = makes ? default : sender.Cancelled;
+            if (sender.Ask is { } ask)
+            {
+                var asked = new List<Step>();
+                for (KmipAgilityStep* part = step; part is not null; part = (KmipAgilityStep*)part->Next)
+                {
+                    asked.Add(new(Request(*part), part->Ephemeral != 0));
+                }
+                return ask(asked);
+            }
             return step->Next == 0 && step->Ephemeral == 0
                 ? Then(sender.Send(Request(*step), during), answer => new List<Answer> { new(answer.Encode(Encoding.Ttlv), null) })
                 : Together(step, sender, during);
@@ -195,32 +204,37 @@ internal static unsafe partial class Steps
         }
     }
 
+    /// <summary>What the library reads of the answer of <paramref name="receipt"/>, or it throws why there is none.</summary>
+    private static byte[] Payload(BatchResults results, Receipt receipt) => receipt is Receipt<DecryptResponse> decrypt
+        ? Payload(results.Get(decrypt))
+        : Payload(results.Get((Receipt<EncryptResponse>)receipt));
+
     /// <summary>
-    /// The answer of a <i>Decrypt</i> or an <i>Encrypt</i> of a batch as a payload: what the library reads of it, which is
-    /// all but the identifier it asked with.
+    /// The answer of a <i>Decrypt</i> of a batch as a payload: what the library reads of it, which is all but the identifier
+    /// it asked with.
     /// </summary>
-    private static byte[] Payload(BatchResults results, Receipt receipt)
+    internal static byte[] Payload(DecryptResponse decrypted)
+    {
+        byte[] payload = Payload((Tag.Data, decrypted.Data));
+        CryptographicOperations.ZeroMemory(decrypted.Data);
+        return payload;
+    }
+
+    /// <summary>The same of an <i>Encrypt</i>.</summary>
+    internal static byte[] Payload(EncryptResponse encrypted) => Payload(
+        (Tag.Data, encrypted.Data),
+        (Tag.IvCounterNonce, encrypted.IvCounterNonce),
+        (Tag.AuthenticatedEncryptionTag, encrypted.AuthenticatedEncryptionTag));
+
+    private static byte[] Payload(params (uint Tag, byte[]? Value)[] given)
     {
         var fields = new List<Item>();
-        void Add(uint tag, byte[]? value)
+        foreach ((uint tag, byte[]? value) in given)
         {
             if (value is not null)
             {
                 fields.Add(Item.Bytes(tag, value));
             }
-        }
-        if (receipt is Receipt<DecryptResponse> decrypt)
-        {
-            byte[]? data = results.Get(decrypt).Data;
-            Add(Tag.Data, data);
-            CryptographicOperations.ZeroMemory(data);
-        }
-        else
-        {
-            EncryptResponse encrypted = results.Get((Receipt<EncryptResponse>)receipt);
-            Add(Tag.Data, encrypted.Data);
-            Add(Tag.IvCounterNonce, encrypted.IvCounterNonce);
-            Add(Tag.AuthenticatedEncryptionTag, encrypted.AuthenticatedEncryptionTag);
         }
         return Item.Structure(Tag.ResponsePayload, fields).Encode(Encoding.Ttlv);
     }
@@ -396,7 +410,7 @@ internal static unsafe partial class Steps
 internal static partial class Steps
 {
     /// <summary>The payload of the answer of a request, or why there is none.</summary>
-    private readonly record struct Answer(byte[]? Payload, Exception? Failure);
+    internal readonly record struct Answer(byte[]? Payload, Exception? Failure);
 
     /// <summary>
     /// How the requests of a task are sent: each has its answer at once, from a client, or later, from an asynchronous pool.
@@ -408,6 +422,12 @@ internal static partial class Steps
         Func<Batch, CancellationToken, Task<BatchResults>> Together,
         CancellationToken Cancelled = default)
     {
+        /// <summary>
+        /// In place of the three functions, gives the requests of a step to the program, who has them answered; null if it
+        /// does not send them itself.
+        /// </summary>
+        internal Func<IReadOnlyList<Step>, Task<List<Answer>>>? Ask { get; init; }
+
         internal static Sender Of(Client client)
         {
             ArgumentNullException.ThrowIfNull(client);
@@ -494,6 +514,9 @@ internal static partial class Steps
                 ExceptionDispatchInfo? serious = failure?.SourceException switch
                 {
                     null => null,
+                    // What the program says of a request it sent itself is an answer, whatever it is.
+                    not (OperationCanceledException or OutOfMemoryException)
+                        when sender.Ask is not null && !sender.Cancelled.IsCancellationRequested => null,
                     KmipException or ObjectDisposedException when !sender.Cancelled.IsCancellationRequested => null,
                     // It was stopped, whatever else its last request failed with.
                     KmipException or ObjectDisposedException => ExceptionDispatchInfo.Capture(new OperationCanceledException(

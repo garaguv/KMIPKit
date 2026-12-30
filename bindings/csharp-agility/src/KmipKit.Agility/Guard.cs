@@ -433,6 +433,12 @@ public sealed unsafe class Guard : NativeObject
         AsyncPool pool, string name, CancellationToken cancellationToken = default) =>
         KeyWith(Steps.Sender.Of(pool, cancellationToken), name);
 
+    /// <summary>
+    /// <see cref="Key"/> a request at a time, which the program sends with a client of KMIP <paramref name="version"/>. From
+    /// 1.6.0 on.
+    /// </summary>
+    public Steps<Id> KeySteps(KmipVersion version, string name) => new(version, sender => KeyWith(sender, name));
+
     private Task<Id> KeyWith(Steps.Sender sender, string name) =>
         Steps.Start(this, sender, Steps.Key, null, name).Then(done => done.Key!);
 
@@ -468,6 +474,13 @@ public sealed unsafe class Guard : NativeObject
         RotatedWith(Steps.Sender.Of(pool, cancellationToken), Steps.Rotate, recipe, name, offset).Then(rotated => rotated!);
 
     /// <summary>
+    /// <see cref="Rotate"/> a request at a time, which the program sends with a client of KMIP <paramref name="version"/>. From
+    /// 1.6.0 on.
+    /// </summary>
+    public Steps<Rotated> RotateSteps(KmipVersion version, string recipe, string name, TimeSpan? offset = null) =>
+        new(version, sender => RotatedWith(sender, Steps.Rotate, recipe, name, offset).Then(rotated => rotated!));
+
+    /// <summary>
     /// <see cref="Rotate"/> if the key is older than the <c>rotate_every</c> of its recipe; null if it is not, or its
     /// recipe has none. Nothing calls it by itself: call it from one program, or one scheduled task.
     /// </summary>
@@ -484,6 +497,13 @@ public sealed unsafe class Guard : NativeObject
     public Task<Rotated?> RotateIfDueAsync(
         AsyncPool pool, string recipe, string name, TimeSpan? offset = null, CancellationToken cancellationToken = default) =>
         RotatedWith(Steps.Sender.Of(pool, cancellationToken), Steps.RotateIfDue, recipe, name, offset);
+
+    /// <summary>
+    /// <see cref="RotateIfDue"/> a request at a time, which the program sends with a client of KMIP <paramref name="version"/>. From
+    /// 1.6.0 on.
+    /// </summary>
+    public Steps<Rotated?> RotateIfDueSteps(KmipVersion version, string recipe, string name, TimeSpan? offset = null) =>
+        new(version, sender => RotatedWith(sender, Steps.RotateIfDue, recipe, name, offset));
 
     /// <summary>A task that replaces a key: what it did, or null if the key is as it should be.</summary>
     private Task<Rotated?> RotatedWith(
@@ -542,6 +562,13 @@ public sealed unsafe class Guard : NativeObject
         Steps.ReadInventory(this, Steps.Sender.Of(pool, cancellationToken), pageSize, timeLimit);
 
     /// <summary>
+    /// <see cref="Inventory(Client, int, TimeSpan)"/> a request at a time, which the program sends with a client of KMIP <paramref name="version"/>. From
+    /// 1.6.0 on.
+    /// </summary>
+    public Steps<Inventory> InventorySteps(KmipVersion version, int pageSize = 0, TimeSpan timeLimit = default) =>
+        new(version, sender => Steps.ReadInventory(this, sender, pageSize, timeLimit));
+
+    /// <summary>
     /// Replaces the <i>Active</i> key named <paramref name="name"/> with a new one, made as the recipe says now, if it is
     /// not what the recipe says (its algorithm, length or usage mask, of either key of a pair); null if it is. The old key
     /// is left <i>Active</i> and without the name, for the data under it (<see cref="Reencrypt"/>); nothing here revokes
@@ -570,6 +597,13 @@ public sealed unsafe class Guard : NativeObject
     public Task<Rotated?> MigrateAsync(
         AsyncPool pool, string recipe, string name, CancellationToken cancellationToken = default) =>
         RotatedWith(Steps.Sender.Of(pool, cancellationToken), Steps.Migrate, recipe, name);
+
+    /// <summary>
+    /// <see cref="Migrate"/> a request at a time, which the program sends with a client of KMIP <paramref name="version"/>. From
+    /// 1.6.0 on.
+    /// </summary>
+    public Steps<Rotated?> MigrateSteps(KmipVersion version, string recipe, string name) =>
+        new(version, sender => RotatedWith(sender, Steps.Migrate, recipe, name));
 
     /// <summary>
     /// Encrypts <paramref name="data"/>, which an old key did, under the key in use named <paramref name="name"/>, which
@@ -603,6 +637,14 @@ public sealed unsafe class Guard : NativeObject
         ReencryptOptions? options = null,
         CancellationToken cancellationToken = default) =>
         ReencryptWith(Steps.Sender.Of(pool, cancellationToken), recipe, name, data, options);
+
+    /// <summary>
+    /// <see cref="Reencrypt"/> a request at a time, which the program sends with a client of KMIP <paramref name="version"/>. From
+    /// 1.6.0 on.
+    /// </summary>
+    public Steps<Encrypted?> ReencryptSteps(
+        KmipVersion version, string recipe, string name, Encrypted data, ReencryptOptions? options = null) =>
+        new(version, sender => ReencryptWith(sender, recipe, name, data, options));
 
     private Task<Encrypted?> ReencryptWith(
         Steps.Sender sender, string recipe, string name, Encrypted data, ReencryptOptions? options)
@@ -644,6 +686,14 @@ public sealed unsafe class Guard : NativeObject
         AsyncPool pool, IReadOnlyList<SignWith> keys, byte[] data, CancellationToken cancellationToken = default) =>
         SignDualWith(Steps.Sender.Of(pool, cancellationToken), keys, data);
 
+    /// <summary>
+    /// <see cref="SignDual"/> a request at a time, which the program sends with a client of KMIP <paramref name="version"/>. From
+    /// 1.6.0 on.
+    /// </summary>
+    public Steps<IReadOnlyList<KeySignature>> SignDualSteps(
+        KmipVersion version, IReadOnlyList<SignWith> keys, byte[] data) =>
+        new(version, sender => SignDualWith(sender, keys, data));
+
     private Task<IReadOnlyList<KeySignature>> SignDualWith(
         Steps.Sender sender, IReadOnlyList<SignWith> keys, byte[] data)
     {
@@ -681,6 +731,14 @@ public sealed unsafe class Guard : NativeObject
         VerifyOptions? options = null,
         CancellationToken cancellationToken = default) =>
         VerifyDualWith(Steps.Sender.Of(pool, cancellationToken), data, signatures, options);
+
+    /// <summary>
+    /// <see cref="VerifyDual"/> a request at a time, which the program sends with a client of KMIP <paramref name="version"/>. From
+    /// 1.6.0 on.
+    /// </summary>
+    public Steps<IReadOnlyList<SignatureCheck>> VerifyDualSteps(
+        KmipVersion version, byte[] data, IReadOnlyList<KeySignature> signatures, VerifyOptions? options = null) =>
+        new(version, sender => VerifyDualWith(sender, data, signatures, options));
 
     private Task<IReadOnlyList<SignatureCheck>> VerifyDualWith(
         Steps.Sender sender, byte[] data, IReadOnlyList<KeySignature> signatures, VerifyOptions? options)

@@ -3,6 +3,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using KmipKit.Spec;
 using KmipKit.Vendors;
@@ -300,6 +301,18 @@ public sealed class ItemsStructuresSafetyTest
             .WithIssuerCn("Example CA")
             .ToItem();
         Assert.Equal(Cosmian.Tag.CertificateAttributes, cosmianCert.Tag);
+
+        // Each of its methods sets its own property, and the item has them all.
+        var every = new Cosmian.CertificateAttributes();
+        var properties = typeof(Cosmian.CertificateAttributes).GetProperties();
+        foreach (var property in properties)
+        {
+            var with = typeof(Cosmian.CertificateAttributes).GetMethod("With" + property.Name)!;
+            Assert.Same(every, with.Invoke(every, [property.Name]));
+        }
+        Assert.All(properties, property => Assert.Equal(property.Name, property.GetValue(every)));
+        Assert.Equal(properties.Select(property => property.Name).Order(),
+            every.ToItem().Children.Select(each => each.TextValue!).Order());
     }
 
     [Fact]
@@ -320,6 +333,7 @@ public sealed class ItemsStructuresSafetyTest
         var nulEx = Assert.Throws<KmipLibraryException>(() =>
             Client.Connect(new ClientOptions("bad\0host")));
         Assert.Equal(ErrorKind.InvalidArgument, nulEx.Kind);
+        Assert.Equal(nulEx.Kind, ErrorKindExtensions.FromStatus(nulEx.Kind.Number()));
 
         // Secrets are redacted in ToString()
         var opts = new ClientOptions("kms.example.com")

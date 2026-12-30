@@ -53,6 +53,14 @@ private:
     Pointer source_;
 };
 
+/// The shortest interval of a store or a central server: one above zero and under it is it.
+inline constexpr std::chrono::milliseconds kShortestInterval{10};
+/// The shortest wait before a lost connection to a central server is opened again, unless
+/// `StoreOptions::reconnect_shortest` says another.
+inline constexpr std::chrono::milliseconds kDefaultReconnectShortest{1000};
+/// The longest one.
+inline constexpr std::chrono::milliseconds kDefaultReconnectLongest{300'000};
+
 /// How a store reads; every setting has a default.
 struct StoreOptions {
     /// What a store does when a policy cannot be had.

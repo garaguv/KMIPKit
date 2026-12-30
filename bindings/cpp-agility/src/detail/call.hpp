@@ -122,6 +122,13 @@ private:
     kmip_agility_connection value_ = KMIP_AGILITY_CONNECTION_INIT;
 };
 
+/// Whether only a client of the core can do what its options say: it calls a trace or a request hook.
+bool needs_a_client(const Connection& connection);
+
+/// The client that a store uses for `connection`, a new one if it is made of its options; none if the
+/// library opens the connection itself.
+std::optional<Client> client_of(const Connection& connection);
+
 /// Calls `use` with the `kmip_agility_connection` of `connection`, which lives until it returns.
 void with_connection(
     const Connection& connection,

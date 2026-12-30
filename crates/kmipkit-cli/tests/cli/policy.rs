@@ -413,6 +413,36 @@ fn a_key_that_is_not_what_its_recipe_says_is_migrated() {
     assert_eq!(lab.run(&gone).code, 1);
 }
 
+/// Its time is also for what it asks of each key after the list.
+#[test]
+fn a_key_that_takes_long_to_compare_is_given_up() {
+    let lab = Lab::new("policy-migrate-time");
+    let policy = write(&lab, "new.yaml", POLICY);
+    lab.ok(&[
+        "key",
+        "create",
+        "--policy",
+        &policy,
+        "--recipe",
+        "dek",
+        "--name",
+        "data",
+        "--activate",
+        "--json",
+    ]);
+    // The list takes one of these, and leaves less than another.
+    lab.server.state.lock().unwrap().attributes_take = std::time::Duration::from_millis(1200);
+    let ran = lab.run(&[
+        "policy",
+        "migrate",
+        &policy,
+        "--dry-run",
+        "--time-limit",
+        "2",
+    ]);
+    assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
+}
+
 /// One that stopped before the new key had the name is gone on with.
 #[test]
 fn a_migration_that_stopped_is_found() {
@@ -895,6 +925,25 @@ fn all_the_policies_are_fetched_or_none() {
     let left = |name: &str| name.contains("never") || name.contains(".kmipkit-");
     let mut names = entries.map(|one| one.unwrap().file_name().into_string().unwrap());
     assert!(names.all(|name| !left(&name)));
+}
+
+/// Its time is also for the pages of the list, however many come.
+#[test]
+fn a_list_of_policies_that_does_not_end_is_given_up() {
+    let lab = Lab::new("policy-fetch-time");
+    lab.server.state.lock().unwrap().lists_for_ever =
+        Some(|_| std::time::Duration::from_millis(200));
+    let began = std::time::Instant::now();
+    let ran = lab.run(&["policy", "fetch", "--time-limit", "1"]);
+    assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
+    assert!(began.elapsed().as_secs() < 60, "{}", ran.err);
+    // One page that takes longer than what is left does not hold it either.
+    lab.server.state.lock().unwrap().lists_for_ever = Some(|_| std::time::Duration::from_secs(90));
+    // Far from both: a machine of the CI can take seconds to begin a program.
+    let began = std::time::Instant::now();
+    let ran = lab.run(&["policy", "fetch", "--time-limit", "2"]);
+    assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
+    assert!(began.elapsed().as_secs() < 60, "{}", ran.err);
 }
 
 /// What says that it is a policy may be of another program.

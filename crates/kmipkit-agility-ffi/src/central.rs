@@ -9,14 +9,16 @@ use std::time::Duration;
 
 use kmipkit::transport::listener::ListenerConfig;
 use kmipkit::transport::tls::TlsVersion;
-use kmipkit_agility::{CentralServer, CheckAnswer, ClientReport, SigningKey, Status};
+use kmipkit_agility::{
+    CentralServer, CheckAnswer, ClientReport, DEFAULT_MAX_MESSAGE_SIZE, SigningKey, Status,
+};
 use zeroize::Zeroizing;
 
 use crate::options::{limits, wait};
 use crate::steps::kmip_bytes;
 use crate::store::optional;
 use crate::{
-    Failure, call, guard_value, guard_void, kmip_agility_error, kmip_agility_signing_key,
+    Failure, array_at, call, guard_value, guard_void, kmip_agility_error, kmip_agility_signing_key,
     kmip_agility_trusted_key, kmip_status, required, signers, sized, str_at, text,
 };
 
@@ -26,10 +28,6 @@ const FAILED: kmip_status = 124;
 /// The core's `KMIP_TLS_1_2` and `KMIP_TLS_1_3` (`kmipkit.h`).
 const TLS_1_2: u32 = 12;
 const TLS_1_3: u32 = 13;
-
-/// The largest message a central server accepts by default, as its program: a
-/// client sends it no policy.
-const MESSAGE: usize = 2 * 1024 * 1024;
 
 /// A list of texts (`kmip_agility_strings`).
 pub struct kmip_agility_strings {
@@ -309,6 +307,29 @@ pub struct kmip_agility_central_options {
     pub max_depth: usize,
     /// Connections open at once with one Common Name; 0: 256.
     pub max_connections_per_client: usize,
+    /// The certificate revocation lists the clients' certificates are looked
+    /// for in, a PEM file, read again for each connection; null: none.
+    pub crl_file: *const c_char,
+    /// Revocation lists, PEM in memory.
+    pub crl_pem: kmip_bytes,
+    /// Accept only clients whose certificate is for one of these names; none:
+    /// any that an authority signed.
+    pub server_names: *const *const c_char,
+    /// How many.
+    pub server_names_count: usize,
+    /// The most items of a message read; 0: 16,384, and in the answer to a
+    /// check too.
+    pub max_message_items: usize,
+    /// More files of authorities, PEM: those of all of them, of `ca_file` and of
+    /// `ca_pem` count.
+    pub ca_files: *const *const c_char,
+    /// How many.
+    pub ca_files_count: usize,
+    /// More files of revocation lists, PEM, each read again for each connection:
+    /// those of all of them, of `crl_file` and of `crl_pem` count.
+    pub crl_files: *const *const c_char,
+    /// How many.
+    pub crl_files_count: usize,
 }
 
 /// The listener with the certificate of `options`, given in one of the three
@@ -359,16 +380,55 @@ unsafe fn identity(options: &kmip_agility_central_options) -> Result<ListenerCon
     if let Some(passphrase) = passphrase {
         listener = listener.key_passphrase(passphrase);
     }
-    if ca_file.is_none() && ca_pem.is_none() {
+    // SAFETY: the header says each has its count of texts.
+    let (ca_files, crl_files) = unsafe {
+        (
+            array_at(options.ca_files, options.ca_files_count, "options.ca_files"),
+            array_at(
+                options.crl_files,
+                options.crl_files_count,
+                "options.crl_files",
+            ),
+        )
+    };
+    let (ca_files, crl_files) = (ca_files?, crl_files?);
+    if ca_file.is_none() && ca_pem.is_none() && ca_files.is_empty() {
         return Err(Failure::argument(
-            "options.ca_file or options.ca_pem is required: every client shows a certificate",
+            "options.ca_file, ca_files or ca_pem is required: every client shows a certificate",
         ));
     }
     if let Some(path) = ca_file {
         listener = listener.ca_file(path);
     }
+    for path in ca_files {
+        // SAFETY: each is a text of the caller.
+        listener = listener.ca_file(unsafe { str_at(*path, "a file of ca_files") }?);
+    }
     if let Some(pem) = ca_pem {
         listener = listener.ca_pem(pem);
+    }
+    // SAFETY: the header's contract for the text.
+    if let Some(path) = unsafe { optional(options.crl_file, "options.crl_file") }? {
+        listener = listener.crl_file(path);
+    }
+    for path in crl_files {
+        // SAFETY: each is a text of the caller.
+        listener = listener.crl_file(unsafe { str_at(*path, "a file of crl_files") }?);
+    }
+    if let Some(pem) = given(options.crl_pem, "crl_pem")? {
+        listener = listener.crl_pem(pem);
+    }
+    // SAFETY: the header says `server_names` has `server_names_count` texts.
+    let names = unsafe {
+        array_at(
+            options.server_names,
+            options.server_names_count,
+            "options.server_names",
+        )
+    }?;
+    for name in names {
+        // SAFETY: each is a text of the caller.
+        listener = listener.server_name(unsafe { str_at(*name, "a name of server_names") }?);
     }
     Ok(listener)
 }
@@ -446,10 +506,11 @@ pub unsafe extern "C" fn kmip_agility_central_start(
             listener = listener.accept_timeout(accept);
         }
         let largest = match options.max_message_size {
-            0 => MESSAGE,
+            0 => DEFAULT_MAX_MESSAGE_SIZE,
             given => given,
         };
-        if let Some(limits) = limits(largest, options.max_depth) {
+        if let Some(mut limits) = limits(largest, options.max_depth) {
+            limits.max_message_items = options.max_message_items;
             listener = listener.limits(limits);
         }
         // An option at zero is its default.

@@ -13,6 +13,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, mpsc};
 use std::thread;
 
+use kmipkit::client::Connection;
 use kmipkit::transport::tls::TlsConfig;
 use kmipkit_probe::{
     Channel, Checked, Cleanup, Exit, Finding, Lost, Observation, Options, Outcome, Probe, Progress,
@@ -20,7 +21,8 @@ use kmipkit_probe::{
 };
 
 use crate::client::{
-    credentials_of, host_of, kmip_options, limits, tls_of, version_number, versions_said, wait,
+    self, credentials_of, host_of, kmip_options, limits, tls_of, version_number, versions_said,
+    wait,
 };
 use crate::memory::{self, kmip_list, kmip_owner};
 use crate::status::{Failure, guard, guard_pointer, guard_value, guard_void};
@@ -108,7 +110,8 @@ pub struct kmip_probe_options {
     /// `signature_algorithms`, `crl_*`, `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
     /// `connect_timeout_ms`, `exchange_timeout_ms`), `username`,
     /// `password` and `credentials`, `https_path`, `max_message_size`, `max_depth`,
-    /// `max_message_items`, and in
+    /// `max_message_items`, `connection` (from 1.6.0 on: `KMIP_CONNECTION_PER_REQUEST`
+    /// for a server that closes the connection after its answer), and in
     /// `versions` the versions of KMIP to measure (none: every one the server answers in), or
     /// in `version` the only one, whatever `versions` says. The probe opens
     /// every connection and tries every setting itself, so any other field
@@ -396,7 +399,6 @@ fn not_of_a_probe(options: &kmip_options) -> Option<&'static str> {
         (options.enumeration_names != 0, "enumeration_names"),
         (options.unreadable_attributes != 0, "unreadable_attributes"),
         (!options.retry.is_null(), "retry"),
-        (options.connection != 0, "connection"),
         (options.trace.is_some(), "trace"),
         (options.request_hook.is_some(), "request_hook"),
         (options.tag_names != 0, "tag_names"),
@@ -412,6 +414,7 @@ fn not_of_a_probe(options: &kmip_options) -> Option<&'static str> {
         (options.keep_unread_answer != 0, "keep_unread_answer"),
         (!options.connect_retry.is_null(), "connect_retry"),
         (options.identifier_check != 0, "identifier_check"),
+        (!options.header_fields.is_null(), "header_fields"),
     ];
     set.into_iter().find(|(set, _)| *set).map(|(_, name)| name)
 }
@@ -463,6 +466,8 @@ unsafe fn read_shared(options: &kmip_probe_options) -> Result<Options, Failure> 
     let mut read = Options::new(unsafe { host_of(&connection) }?);
     // SAFETY: the same.
     read.tls = bounded(unsafe { tls_of(&connection) }?, &connection);
+    read.per_request = client::connection_of(&connection).map_err(|f| f.at("connection"))?
+        == Some(Connection::PerRequest);
     // SAFETY: the same.
     read.credentials = unsafe { credentials_of(&connection) }?;
     // SAFETY: the same.

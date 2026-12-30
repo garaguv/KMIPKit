@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unsafe"
 )
 
 // LevelTrace is the level of the library's most detailed lines, below
@@ -59,11 +60,41 @@ var destinations struct {
 	begun, changing int
 }
 
+// otherLogs are the kmip_log_set of the other libraries of KMIPKit in the program,
+// and what the program said last, for one that comes later. With destinations.mu.
+var otherLogs struct {
+	sets   []unsafe.Pointer
+	said   bool
+	number uint32
+	handle cgo.Handle
+}
+
+// LogsToo has the logs of another library of KMIPKit go where these do, now and
+// whenever EnableLogging or DisableLogging is called: set is its kmip_log_set. It is
+// not for programs. From 1.6.0 on.
+func LogsToo(set unsafe.Pointer) {
+	destinations.mu.Lock()
+	otherLogs.sets = append(otherLogs.sets, set)
+	last := otherLogs
+	destinations.mu.Unlock()
+	if last.said {
+		C.kmipkit_go_log_set_of(set, C.uint32_t(last.number), C.uintptr_t(last.handle))
+	}
+}
+
+// LoadedToo gives another library of KMIPKit the server profiles and the vendors
+// that the program has loaded into this one, and from now on each that it loads:
+// function is its kmip_loaded_function. It is not for programs. From 1.6.0 on.
+func LoadedToo(function unsafe.Pointer) {
+	C.kmip_loaded_also(C.kmip_loaded_function(function))
+}
+
 // EnableLogging turns the library's logs on: each line, from level up, goes
 // to logger, or to slog.Default() (the one at the time of the line) if
 // logger is nil. The line is the message of the record; its attribute
 // "target" is the part of the library that wrote it ("kmipkit::client",
-// "kmipkit::transport", "kmipkit::pool"...).
+// "kmipkit::transport", "kmipkit::pool"..., and "kmipkit::agility" for the module of
+// crypto-agility, from 1.6.0 on).
 //
 //	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelDebug}))
 //	kmipkit.EnableLogging(slog.LevelDebug, logger)
@@ -108,9 +139,14 @@ func EnableLogging(level slog.Level, to *slog.Logger) {
 	d.begun++
 	begun, alone := d.begun, d.changing == 0
 	d.changing++
+	otherLogs.said, otherLogs.number, otherLogs.handle = true, number, handle
+	others := otherLogs.sets
 	d.mu.Unlock()
 
 	C.kmipkit_go_log_set(C.uint32_t(number), C.uintptr_t(handle))
+	for _, set := range others {
+		C.kmipkit_go_log_set_of(set, C.uint32_t(number), C.uintptr_t(handle))
+	}
 
 	d.mu.Lock()
 	defer d.mu.Unlock()

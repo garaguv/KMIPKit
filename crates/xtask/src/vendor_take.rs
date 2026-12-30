@@ -94,6 +94,9 @@ fn sent(root: &Path, base: &str, head: &str) -> Result<Sent, String> {
     };
     let commits = git(root, &["rev-list", "--reverse", "--no-merges", &range])?;
     let commits: Vec<String> = commits.lines().map(str::to_string).collect();
+    if commits.is_empty() {
+        return Err("only a merge has the file: ask for one commit with the file alone".into());
+    }
     for commit in &commits {
         let show = |format: &str| {
             let format = format!("--format={format}");
@@ -172,7 +175,21 @@ fn take(
     git(root, &["switch", "--quiet", "--create", &branch])?;
     let mut pick = vec!["cherry-pick"];
     pick.extend(sent.commits.iter().map(String::as_str));
-    git(root, &pick)?;
+    let picked = git(root, &pick);
+    // What a merge of the vendor's changed is in the file that was checked, and
+    // not in the commits.
+    let made = picked.and_then(|_| git(root, &["show", &format!("HEAD:{}", sent.path)]));
+    if made.as_ref() != Ok(&text) {
+        // One that stopped is left half done; there is none if they all went in.
+        let _ = git(root, &["cherry-pick", "--abort"]);
+        git(root, &["switch", "--quiet", "-"])?;
+        git(root, &["branch", "--quiet", "-D", &branch])?;
+        return Err(format!(
+            "the commits of the pull request, on `main`, do not make the {} it ends with: ask for one \
+             commit with the file, on the `main` of now",
+            sent.path
+        ));
+    }
     generate(root)?;
     git(root, &["add", "--all"])?;
     let changed = git(root, &["diff", "--cached", "--name-only", "--no-renames"])?;
@@ -385,6 +402,66 @@ mod tests {
         repository.git(&["switch", "-q", "main"]);
         let error = repository.take("9").unwrap_err();
         assert!(error.contains("touches build.rs"), "{error}");
+
+        // A merge of `main` that changes the file: no commit but the merge has it.
+        repository.pull("11", &good, signed);
+        repository.write("main.txt", "main\n");
+        repository.git(&["add", "."]);
+        repository.git(&["commit", "-q", "-m", "Meanwhile"]);
+        repository.git(&["switch", "-q", "--detach", "refs/pull/11/head"]);
+        repository.git(&["merge", "-q", "--no-commit", "--no-ff", "main"]);
+        repository.write(file, &MINIMAL.replace("54A001", "54A002"));
+        repository.git(&["add", "."]);
+        repository.git(&["commit", "-q", "-m", signed]);
+        repository.git(&["update-ref", "refs/pull/11/head", "HEAD"]);
+        repository.git(&["switch", "-q", "main"]);
+        let error = repository.take("11").unwrap_err();
+        assert!(
+            error.contains("do not make the vendors/acme_kms"),
+            "{error}"
+        );
+        assert_eq!(repository.git(&["branch", "--show-current"]).trim(), "main");
+        assert_eq!(repository.git(&["branch", "--list", "feature/*"]), "");
+
+        let own = "Vendors: Acme KMS\n\nSigned-off-by: The Maintainer <maintainer@localhost>";
+        // A file that goes, and comes back in a merge: the commits leave none.
+        repository.git(&["switch", "-q", "--detach", "main~1"]);
+        repository.write(file, MINIMAL);
+        repository.git(&["add", "."]);
+        repository.git(&["commit", "-q", "-m", own]);
+        repository.git(&["rm", "-q", file]);
+        repository.git(&["commit", "-q", "-m", own]);
+        let bring_back = |number: &str| {
+            repository.git(&["merge", "-q", "--no-commit", "--no-ff", "main"]);
+            repository.write(file, MINIMAL);
+            repository.git(&["add", "."]);
+            repository.git(&["commit", "-q", "-m", own]);
+            repository.git(&["update-ref", &format!("refs/pull/{number}/head"), "HEAD"]);
+            repository.git(&["switch", "-q", "main"]);
+        };
+        bring_back("12");
+        // One that only a merge has.
+        repository.git(&["switch", "-q", "--detach", "main~1"]);
+        bring_back("13");
+        // A commit that has nothing to add stops the cherry-pick.
+        repository.git(&["switch", "-q", "--detach", "main"]);
+        repository.write(file, MINIMAL);
+        repository.git(&["add", "."]);
+        repository.git(&["commit", "-q", "-m", own]);
+        repository.git(&["commit", "-q", "--allow-empty", "-m", own]);
+        repository.git(&["update-ref", "refs/pull/14/head", "HEAD"]);
+        repository.git(&["switch", "-q", "main"]);
+        for (number, says) in [
+            ("12", "do not make"),
+            ("13", "only a merge"),
+            ("14", "do not make"),
+        ] {
+            let error = repository.take(number).unwrap_err();
+            assert!(error.contains(says), "{number}: {error}");
+            assert_eq!(repository.git(&["branch", "--show-current"]).trim(), "main");
+            assert_eq!(repository.git(&["branch", "--list", "feature/*"]), "");
+            assert_eq!(repository.git(&["status", "--porcelain"]), "");
+        }
 
         repository.pull("10", &good, signed);
         // `main` goes on meanwhile.

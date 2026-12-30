@@ -9,15 +9,16 @@ use std::path::Path;
 use std::process::{Child, Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
-use kmipkit::Version;
+use kmipkit::codec::{describe, json, xml};
 use kmipkit::profiles::Profile;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
 use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, HashingAlgorithm, ObjectType, RecommendedCurve,
-    SecretDataType, State,
+    SecretDataType, State, Tag,
 };
+use kmipkit::ttlv::Ttlv;
 use openssl::bn::BigNum;
 use openssl::ecdsa::EcdsaSig;
 use openssl::pkey::PKey;
@@ -105,6 +106,11 @@ impl Drop for Killed {
         let _ = self.0.kill();
         let _ = self.0.wait();
     }
+}
+
+/// Something this program could not write or read.
+fn told(why: impl std::fmt::Display) -> Fail {
+    Fail::wrong(why.to_string())
 }
 
 fn not_run(why: &str) -> Fail {
@@ -195,7 +201,7 @@ fn private_file(path: &Path, contents: &[u8]) -> Checked {
     )
 }
 
-/// That the server has not this object any more.
+/// That the server has not this object any more. A refusal says it only if its reason does.
 fn is_gone(s: &mut Session, id: &Identifier) -> Checked {
     match kit::state(s, id) {
         Ok(state) => ensure(
@@ -203,7 +209,11 @@ fn is_gone(s: &mut Session, id: &Identifier) -> Checked {
                 .contains(&state.known().unwrap_or(State::Active)),
             || format!("the key was destroyed, and the server says that it is {state}"),
         ),
-        Err(Fail(Outcome::Refused { .. })) => Ok(()),
+        Err(Fail(Outcome::Refused { reason, .. }))
+            if ["Item Not Found", "Object Destroyed"].contains(&reason.as_str()) =>
+        {
+            Ok(())
+        }
         Err(other) => Err(other),
     }
 }
@@ -390,25 +400,17 @@ fn command_line(s: &mut Session) {
         needs,
         |s| {
             let folder = Folder::new(s)?;
-            let id = kit::active_aes(s, 256, kit::cipher_usage())?.to_string();
-            // KMIP 3.0 has a type for what names an object.
-            let kind = match s.version() {
-                Version::V3_0 => "Identifier",
-                _ => "TextString",
-            };
+            let id = kit::active_aes(s, 256, kit::cipher_usage())?;
+            let asked = id
+                .encode(Tag::UniqueIdentifier, s.version())
+                .map_err(told)?;
+            // As the answer writes it, whichever type the server gives it.
+            let shown = describe(&asked);
+            let shown = shown.split_once(": ").map_or("", |(_, id)| id.trim_end());
+            let request = Ttlv::structure(Tag::RequestPayload, vec![asked]);
             let written = [
-                (
-                    "request.json",
-                    format!(
-                        r#"{{"tag":"RequestPayload","value":[{{"tag":"UniqueIdentifier","type":"{kind}","value":"{id}"}}]}}"#
-                    ),
-                ),
-                (
-                    "request.xml",
-                    format!(
-                        r#"<RequestPayload><UniqueIdentifier type="{kind}" value="{id}"/></RequestPayload>"#
-                    ),
-                ),
+                ("request.json", json::encode(&request).map_err(told)?),
+                ("request.xml", xml::encode(&request).map_err(told)?),
             ];
             for (name, text) in written {
                 let file = folder.file(name);
@@ -416,7 +418,7 @@ fn command_line(s: &mut Session) {
                 let file = file.to_string_lossy();
                 let send = ["send", &file, "--operation", "Get Attributes"];
                 let said = kmipkit(s, &folder, &send, |_| {})?;
-                ensure(said.contains(&id), || {
+                ensure(said.contains(shown), || {
                     format!("the answer does not name the key: {said}")
                 })?;
             }
@@ -567,9 +569,11 @@ fn command_line(s: &mut Session) {
             let id_text = id.to_string();
             let backup = ["object", "backup", &id_text, "--out", &file];
             kmipkit(s, &folder, &backup, |_| {})?;
-            let restore = ["object", "restore", &file, "--replace", "--yes"];
+            let restore = ["object", "restore", &file, "--replace", "--yes", "--json"];
             let said = kmipkit(s, &folder, &restore, |_| {})?;
-            let back = said.split_once(": ").map_or("", |(id, _)| id);
+            let said: serde_json::Value = serde_json::from_str(&said).map_err(told)?;
+            let back = said["id"].as_str();
+            let back = back.ok_or_else(|| Fail::wrong(format!("it says no identifier: {said}")))?;
             let back = Identifier::from(back);
             // A server may give it another one.
             s.track(&back);

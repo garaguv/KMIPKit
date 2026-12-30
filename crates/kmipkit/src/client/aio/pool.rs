@@ -255,7 +255,12 @@ impl Pool {
     /// ([`ClientBuilder::pool_wait`]); then, after that long, it fails with
     /// [`Error::PoolTimeout`].
     pub async fn get(&self) -> Result<PooledClient, Error> {
-        let _running = Running::of(Some(&self.shared.lender))?;
+        let _running = Running::of(Some(&self.shared.lender), false)?;
+        self.take().await
+    }
+
+    /// [`get`](Pool::get), for a request already counted.
+    async fn take(&self) -> Result<PooledClient, Error> {
         // A permit free now is taken without waiting, and without telling
         // the trace.
         if let Ok(permit) = Arc::clone(&self.shared.permits).try_acquire_owned() {
@@ -303,7 +308,7 @@ impl Pool {
         let idle = {
             let mut state = self.shared.state();
             // Closed since it was given the permit: it opens no connection.
-            if self.is_closed() {
+            if self.closed() {
                 return Err(Error::PoolClosed);
             }
             state.idle.pop()
@@ -330,7 +335,7 @@ impl Pool {
                 client
             }
         };
-        if self.is_closed() {
+        if self.closed() {
             return Err(Error::PoolClosed);
         }
         // A pool of `kept` lends a client that another pool lent before.
@@ -371,7 +376,7 @@ impl Pool {
     /// [`get`](Pool::get) and given back at the end:
     /// [`aio::Client::send`](Client::send). From 1.5.0 on.
     pub async fn send<O: Operation>(&self, request: &O) -> Result<O::Response, Error> {
-        self.get().await?.send(request).await
+        self.send_with(request, &CallOptions::new()).await
     }
 
     /// [`send`](Pool::send) with what the request is sent with besides its
@@ -381,7 +386,11 @@ impl Pool {
         request: &O,
         options: &CallOptions,
     ) -> Result<O::Response, Error> {
-        self.get().await?.send_with(request, options).await
+        // One request, also while it waits: `close_and_wait` lets it end.
+        let _running = Running::of(Some(&self.shared.lender), false)?;
+        let mut client = self.take().await?;
+        client.taken = true;
+        client.send_with(request, options).await
     }
 
     /// Closes the pool, for every clone of it, and the clients it lent, each
@@ -390,7 +399,8 @@ impl Pool {
     /// Then [`get`](Pool::get), one that waits for a connection too, and
     /// every call of a client lent before fail with [`Error::PoolClosed`],
     /// and nothing is sent. The connections nobody uses are closed now, and
-    /// that of each client lent when it is dropped. It does not wait. Closing
+    /// that of each client lent when it is dropped. It does not wait
+    /// ([`close_and_wait`](Pool::close_and_wait) does). Closing
     /// twice does nothing.
     ///
     /// Dropping every clone of a pool closes it too, but a client it lent
@@ -406,6 +416,30 @@ impl Pool {
         self.shared.log_closed(idle.len());
     }
 
+    /// Closes the pool once the requests given to it have ended: those of
+    /// [`send`](Pool::send) that wait for a connection are sent too. Every other
+    /// fails with [`Error::PoolClosed`] from the moment this is called, those of a
+    /// client lent before included. It does not wait for those clients to be
+    /// dropped.
+    ///
+    /// Nothing happens until it is awaited. If its future is dropped, or if
+    /// [`close`](Pool::close) is not to wait any more, that one closes the pool at
+    /// once. Not to be awaited by what a request waits for (a transport). From
+    /// 1.6.0 on.
+    pub async fn close_and_wait(&self) {
+        let lender = &self.shared.lender;
+        lender.closing.store(true, Ordering::SeqCst);
+        loop {
+            // Made before it looks, so as not to miss the last.
+            let none = lender.none.notified();
+            if self.in_flight() == 0 {
+                break;
+            }
+            none.await;
+        }
+        self.close();
+    }
+
     /// Ends with [`Error::PoolClosed`] every [`get`](Pool::get), also one that
     /// waits, and leaves the rest as it is: for the C library, which closes
     /// the pool once its requests have ended.
@@ -414,8 +448,14 @@ impl Pool {
         self.shared.permits.close();
     }
 
-    /// Whether [`close`](Pool::close) was called. From 1.5.0 on.
+    /// Whether it is closed, or being closed ([`close`](Pool::close),
+    /// [`close_and_wait`](Pool::close_and_wait)). From 1.5.0 on.
     pub fn is_closed(&self) -> bool {
+        self.shared.lender.closing.load(Ordering::SeqCst) || self.closed()
+    }
+
+    /// Whether it lends no connection any more.
+    fn closed(&self) -> bool {
         self.shared.lender.closed.load(Ordering::SeqCst)
     }
 
@@ -430,7 +470,10 @@ impl Pool {
         self.shared.size
     }
 
-    /// How many connections the pool has opened and nobody is using now.
+    /// How many connections the pool has opened and nobody is using now. One that
+    /// was closed, after a failure, a call whose future was dropped or each request
+    /// ([`Connection::PerRequest`](crate::client::Connection::PerRequest)), counts too: its
+    /// next request opens it again.
     pub fn idle(&self) -> usize {
         self.shared.state().idle.len()
     }
@@ -706,6 +749,7 @@ impl Drop for PooledClient {
             client.core.tracer = None;
             client.core.hook = None;
             client.core.credentials.clear();
+            client.taken = false;
             let mut state = self.shared.state();
             if self.shared.lender.closed.load(Ordering::SeqCst) {
                 // `client`, and its connection, end here, after the lock.

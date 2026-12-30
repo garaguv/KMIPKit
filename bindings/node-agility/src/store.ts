@@ -1,7 +1,7 @@
 // The store: policies kept outside the program, read again while it runs.
 
 import type { Options, Version } from 'kmipkit';
-import { Item, Tag } from 'kmipkit';
+import { Client, Item, Tag } from 'kmipkit';
 import type { Arena, Callback, Pointer } from 'kmipkit/internal';
 import {
   callback,
@@ -16,6 +16,7 @@ import {
   readSized,
   readText,
   reasonOf,
+  relay,
   StateError,
   text,
   Turns,
@@ -45,10 +46,19 @@ export function limit(value: number | null | undefined, what: string): bigint {
 
 /** Any other connection than a `Connection`: the whole options of a client of the core, with HTTPS,
  * JSON, XML, a certificate from memory or in PKCS #12, a user name and a password, and the rest. They
- * have neither a trace nor a request hook, which are of a client. Their profile is one built in, or
- * loaded with `loadProfile`. */
+ * may have a trace and a request hook, from 1.6.0 on: a client is made of them for each connection.
+ * Their profile and their vendors are those built in, or loaded with `Profile.load` and `loadVendor` of the core. */
 export interface OptionsConnection {
   readonly options: Options;
+}
+
+/** A client of the core, connected already, for a `ConnectionFunction`: any, also one over a transport
+ * of the program (`Client.over`), with its trace, its request hook and its credentials. The client is
+ * the store's, which closes it: it has to be a new one each time, and to the program it is closed from
+ * then on. For a central server it is one that `Client.serve` would take: not over HTTPS, nor with a
+ * connection for each request. From 1.6.0 on. */
+export interface ClientConnection {
+  readonly client: Client;
 }
 
 /** How a store reaches a KMS or a central server: mutual TLS, in TTLV. See `OptionsConnection` for any
@@ -75,8 +85,9 @@ export interface Connection {
  * rejects, the store does not connect, and says why with the text of the error, also in its logs: it
  * must have no password. The store waits for it, and so do `refresh` and `close`: give a limit to
  * what it waits for. Inside it, every call of its store fails (`ERR_KMIP_REENTRANT`). From 1.5.0 on. */
-export type ConnectionFunction = () =>
-  Connection | OptionsConnection | Promise<Connection | OptionsConnection>;
+export type ConnectionFunction = () => Given | Promise<Given>;
+
+type Given = Connection | OptionsConnection | ClientConnection;
 
 /** What `Source.kmip`, `Source.central` and `Store.checkWith` connect with. */
 export type AnyConnection = Connection | OptionsConnection | ConnectionFunction;
@@ -95,7 +106,16 @@ function asked(give: ConnectionFunction, of: Asked['of']): Asked {
       // It has not started: whoever closes the store does not wait for it.
       if (of.life?.closed === true) throw new StateError('the store is closed');
       const connection = await (of.life === undefined ? give() : of.life.during(give));
+      const client = await clientOf(connection);
       withArena((arena) => {
+        if (client !== undefined) {
+          relay(client, arena, (given) => {
+            attempt(arena, (error) =>
+              lib().kmip_agility_connecting_relay(connecting, given, error),
+            );
+          });
+          return;
+        }
         attempt(arena, (error) =>
           lib().kmip_agility_connecting_use(connecting, connectionToC(connection, arena), error),
         );
@@ -110,6 +130,27 @@ function asked(give: ConnectionFunction, of: Asked['of']): Asked {
   return { callback: callback('kmip_agility_connect_function', answer, true), of };
 }
 
+/** Whether only a client of the core can do what its options say: it calls a trace or a request hook. */
+function needsAClient(connection: Given): connection is OptionsConnection {
+  if (typeof connection !== 'object' || connection === null || !('options' in connection)) {
+    return false;
+  }
+  const { options } = connection;
+  return present(options?.trace) || present(options?.requestHook);
+}
+
+/** The client a store uses, a new one if it is made of the options; none if the library opens the
+ * connection itself. */
+async function clientOf(connection: Given): Promise<Client | undefined> {
+  if (typeof connection === 'object' && connection !== null && 'client' in connection) {
+    const { client } = fields(connection, new Set(['client']), 'a Connection with a client');
+    return expect(Client, client, 'client');
+  }
+  if (!needsAClient(connection)) return undefined;
+  const { options } = fields(connection, new Set(['options']), 'a Connection with options');
+  return await Client.connect(options);
+}
+
 /** Calls `call` with `connection` for the library; and, if it is a function, how it is asked, which
  * is whoever made this call's to release, unless it fails. */
 function reach(
@@ -117,8 +158,10 @@ function reach(
   arena: Arena,
   of: Asked['of'],
 ): { c: Pointer; asked?: Asked } {
-  if (typeof connection !== 'function') return { c: connectionToC(connection, arena) };
-  const made = asked(connection, of);
+  if (typeof connection !== 'function' && !needsAClient(connection)) {
+    return { c: connectionToC(connection, arena) };
+  }
+  const made = asked(typeof connection === 'function' ? connection : () => connection, of);
   const c = arena
     .struct(ffi.kmip_agility_connection)
     .set('connect', made.callback.function)
@@ -137,13 +180,15 @@ const CONNECTION: ReadonlySet<string> = new Set([
   'timeoutMs',
 ]);
 
-function connectionToC(connection: Connection | OptionsConnection, arena: Arena): Pointer {
+function connectionToC(connection: Given, arena: Arena): Pointer {
+  if (typeof connection === 'object' && connection !== null && 'client' in connection) {
+    throw new TypeError(
+      'a client is for one connection, and a store opens several: give a function that makes one each time',
+    );
+  }
   if (typeof connection === 'object' && connection !== null && 'options' in connection) {
     const { options } = connection;
     fields(connection, new Set(['options']), 'a Connection with options');
-    if (present(options?.trace) || present(options?.requestHook)) {
-      throw new TypeError('a trace or a request hook is of a client: nobody would call it here');
-    }
     const struct = arena.struct(ffi.kmip_agility_connection);
     // The credentials are items of the other library: this one takes them in TTLV.
     const { credentials, ...rest } = options ?? {};
@@ -178,9 +223,8 @@ function connectionToC(connection: Connection | OptionsConnection, arena: Arena)
 }
 
 /** Loads the server profile in the file at `path` (docs/profiles/format.md) into the agility library,
- * on this thread, so that a `Connection` may name it, as the core's `Profile.load` loads it into the
- * core's: each library has its own profiles, and a program that needs one in both loads it in both.
- * `AgilityError` with `INVALID_ARGUMENT` says why it is refused. */
+ * on this thread, so that a `Connection` may name it. From 1.6.0 on one loaded with the core's
+ * `Profile.load` is here too, and needs no call of this. `AgilityError` with `INVALID_ARGUMENT` says why it is refused. */
 export function loadProfile(path: string): void {
   const given = text(path, 'the path of a profile');
   withArena((arena) => {
@@ -314,6 +358,15 @@ export interface Stored {
   readonly policy: Policy;
   readonly fingerprint: string;
 }
+
+/** The shortest interval of a store or a central server, in milliseconds: one above zero and under it
+ * is it. */
+export const SHORTEST_INTERVAL_MS: number = ffi.KMIP_AGILITY_SHORTEST_INTERVAL_MS;
+/** `StoreOptions.reconnectMs`, unless told otherwise. */
+export const DEFAULT_RECONNECT_MS: readonly [shortest: number, longest: number] = [
+  ffi.KMIP_AGILITY_DEFAULT_RECONNECT_SHORTEST_MS,
+  ffi.KMIP_AGILITY_DEFAULT_RECONNECT_LONGEST_MS,
+];
 
 /** What a store does besides reading its source. */
 export interface StoreOptions {

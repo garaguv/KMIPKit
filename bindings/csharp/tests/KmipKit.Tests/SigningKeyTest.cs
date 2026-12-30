@@ -112,6 +112,7 @@ public sealed class SigningKeyTest : IDisposable
             }
         }
         Assert.False(key.TrySignData([1], new byte[255], HashAlgorithmName.SHA256, RSASignaturePadding.Pss, out _));
+        Assert.Throws<NotSupportedException>(() => key.ImportParameters(other.ExportParameters(false)));
     }
 
     [Fact]
@@ -123,6 +124,18 @@ public sealed class SigningKeyTest : IDisposable
             using ECDsa other = ECDsa.Create();
             other.ImportSubjectPublicKeyInfo(key.ExportSubjectPublicKeyInfo(), out _);
             Assert.Equal(size, key.KeySize);
+            // It is a key of the KMS: it takes no other, makes no other, and gives only its public part.
+            Assert.Throws<NotSupportedException>(() => key.ImportParameters(other.ExportParameters(false)));
+            Assert.Throws<NotSupportedException>(() => key.GenerateKey(ECCurve.NamedCurves.nistP256));
+            Assert.Throws<CryptographicException>(() => key.ExportExplicitParameters(true));
+            if (OperatingSystem.IsMacOS())
+            {
+                Assert.Throws<PlatformNotSupportedException>(() => key.ExportExplicitParameters(false));
+            }
+            else
+            {
+                Assert.Equal(other.ExportParameters(false).Q.X, key.ExportExplicitParameters(false).Q.X);
+            }
             // R and S are short once in 128 times or so.
             foreach (byte[] message in Enumerable.Range(0, 100).Select(BitConverter.GetBytes).Append(new byte[(1 << 20) + 1]))
             {

@@ -22,7 +22,7 @@ public sealed unsafe class BlindIndex : IDisposable
 
     /// <summary>The index of one column, with one <em>Decrypt</em>. The envelope and the client are not needed after
     /// this. Throws <see cref="KmipException"/> of kind <see cref="ErrorKind.Integrity"/> if it is not such a
-    /// key. One of no column opens for any, and a line of the logs says so: <see cref="OpenBound"/> takes none.</summary>
+    /// key. One of no column opens for any, and a line of the logs says so: <see cref="OpenBound(Envelope, Client, ReadOnlySpan{byte}, ReadOnlySpan{byte})"/> takes none.</summary>
     /// <param name="envelope">The envelope that sealed the key, or that accepts its KMS key.</param>
     /// <param name="client">The client, its own or one of a pool.</param>
     /// <param name="sealedKey">What <see cref="NewKey(Envelope, Client, ReadOnlySpan{byte})"/> gave.</param>
@@ -66,7 +66,7 @@ public sealed unsafe class BlindIndex : IDisposable
 
     /// <summary>The index with a key that is of the column <paramref name="context"/> names, and no other: one of no
     /// column, as every key before 1.6.0, throws a <see cref="KmipException"/> of kind
-    /// <see cref="ErrorKind.Integrity"/> until <see cref="BindKey"/> binds it. From 1.6.0 on.</summary>
+    /// <see cref="ErrorKind.Integrity"/> until <see cref="BindKey(Envelope, Client, ReadOnlySpan{byte}, ReadOnlySpan{byte})"/> binds it. From 1.6.0 on.</summary>
     /// <param name="envelope">The envelope that sealed the key, or that accepts its KMS key.</param>
     /// <param name="client">The client, its own or one of a pool.</param>
     /// <param name="sealedKey">The sealed key of the column.</param>
@@ -74,6 +74,12 @@ public sealed unsafe class BlindIndex : IDisposable
     public static BlindIndex OpenBound(
         Envelope envelope, Client client, ReadOnlySpan<byte> sealedKey, ReadOnlySpan<byte> context) =>
         new(envelope, client, sealedKey, context, bound: true);
+
+    /// <inheritdoc cref="OpenBound(Envelope, Client, ReadOnlySpan{byte}, ReadOnlySpan{byte})"/>
+    /// <exception cref="ArgumentNullException"><paramref name="sealedKey"/> is null: what is missing is not empty.</exception>
+    public static BlindIndex OpenBound(
+        Envelope envelope, Client client, byte[] sealedKey, ReadOnlySpan<byte> context) =>
+        OpenBound(envelope, client, (sealedKey ?? throw new ArgumentNullException(nameof(sealedKey))).AsSpan(), context);
 
     /// <summary>
     /// A new random key for the fingerprints of the column that <paramref name="context"/> names, sealed by
@@ -116,6 +122,11 @@ public sealed unsafe class BlindIndex : IDisposable
                 Native.kmip_blind_index_bind_key(sealer, handle, sp, (nuint)sl, cp, (nuint)cl, buffer, error));
         }
     }
+
+    /// <inheritdoc cref="BindKey(Envelope, Client, ReadOnlySpan{byte}, ReadOnlySpan{byte})"/>
+    /// <exception cref="ArgumentNullException"><paramref name="sealedKey"/> is null: what is missing is not empty.</exception>
+    public static byte[] BindKey(Envelope envelope, Client client, byte[] sealedKey, ReadOnlySpan<byte> context) =>
+        BindKey(envelope, client, (sealedKey ?? throw new ArgumentNullException(nameof(sealedKey))).AsSpan(), context);
 
     private static byte[] Sealed(Envelope envelope, Client client, Func<nint, nint, nint, nint, uint> seal)
     {

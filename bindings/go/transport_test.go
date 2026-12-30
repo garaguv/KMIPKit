@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync/atomic"
+	"syscall"
 	"testing"
 	"time"
 
@@ -419,6 +420,9 @@ func TestCommonListenerBehindABalancer(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		local, err := syscall.Getsockname(descriptor(incoming.Fd()))
+		address, ok := local.(*syscall.SockaddrInet4)
+		expect(t, err == nil && ok && address.Port == int(listener.Port()), fmt.Sprint("its socket: ", local, err))
 		none, err := incoming.ReadExactly(0)
 		expect(t, len(none) == 0 && err == nil, fmt.Sprint("nothing: ", err))
 		_, err = incoming.ReadExactly(-1)
@@ -595,6 +599,10 @@ func TestCommonListenerThatLooksForWhatWasRevoked(t *testing.T) {
 	expect(t, answer == goodPost, fmt.Sprint(answer, err))
 	answer, _ = posted(t, s, listen(func(o *kmipkit.ListenerOptions) { o.CRLPEM = revoked }), "once")
 	expect(t, answer == "posts closed", answer)
+	for file, good := range map[string]string{"ca.crl": goodPost, "revoked.crl": "posts closed"} {
+		answer, _ = posted(t, s, listen(func(o *kmipkit.ListenerOptions) { o.CRLFiles = []string{s.file(file)} }), "once")
+		expect(t, answer == good, file+": "+answer)
+	}
 
 	options := listening(s, 0)
 	options.CAFile, options.CAPEM = "", append(read("ca.pem"), none...)
@@ -656,7 +664,7 @@ func TestCommonListenerThatNobodyHolds(t *testing.T) {
 	posting := make(chan string, 1)
 	go func() { posting <- s.ask(t, fmt.Sprint("posts ", limited.Port(), " silent")) }()
 	for answer = ""; answer == ""; {
-		// Its time ends, although a handshake is under way.
+		// Its time ends, or the handshake of the one that says nothing.
 		_, err := limited.Accept()
 		expect(t, errors.Is(err, kmipkit.StatusTimeout) || errors.Is(err, kmipkit.StatusTLS), fmt.Sprint(err))
 		select {

@@ -62,6 +62,9 @@ every language.
 | `kmip.client.connection.count` | Gauge (an up-down counter read when exported) | `{connection}` | `kmip.pool.name`, `kmip.client.connection.state` = `used` or `idle` |
 | `kmip.client.connection.max` | The same | `{connection}` | `kmip.pool.name` |
 
+`idle` counts the connections of the pool that nobody is using. One that was closed, after a failure, a
+cancelled request or each request (`PerRequest`), counts too: its next request opens it again.
+
 The two histograms have buckets in seconds, from 0.1 ms to one minute, those the conventions give for `rpc.client.call.duration`: 0.0001,
 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1,
 2.5, 5, 10, 30, 60. In Rust, Java, Python, Go and Node.js the

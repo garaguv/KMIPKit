@@ -13,17 +13,19 @@ use std::time::{Duration, Instant};
 
 use certificates::Certificates;
 use common::{folder, policy, write};
+use kmipkit::client::CallOptions;
 use kmipkit::protocol::message::{
     MessageExtension, RequestBatchItem, RequestMessage, ResponseMessage,
 };
-use kmipkit::protocol::operations::{Payload, QueryRequest};
+use kmipkit::protocol::operations::{Payload, QueryRequest, QueryResponse};
 use kmipkit::spec::{Operation, ResultReason};
 use kmipkit::transport::Transport;
 use kmipkit::transport::listener::ListenerConfig;
 use kmipkit::transport::tls::TlsTransport;
 use kmipkit::{Client, Version, ttlv};
 use kmipkit_agility::{
-    Answer, CentralServer, ChangeKind, ClientReport, Policy, Source, Store, WhenUnavailable,
+    Answer, CentralServer, ChangeKind, ClientReport, Policy, Source, Store, StoreError,
+    WhenUnavailable,
 };
 use serving::{builder, eventually, store, store_as};
 
@@ -1081,7 +1083,7 @@ fn a_response_is_not_larger_than_it_may_be() {
     );
     // What the client says it takes.
     let mut message = RequestMessage::new(Version::V2_1, many[..1].to_vec());
-    for (most, fits) in [(1000, false), (300 * 1024, true)] {
+    for (most, fits) in [(1000, false), (300 * 1024, true), (-1, false)] {
         message.header.maximum_response_size = Some(most);
         let answer = exchange(&mut transport, &message);
         assert_eq!(answer.batch_items[0].is_success(), fits);
@@ -1105,6 +1107,35 @@ fn too_large(answer: &ResponseMessage) -> bool {
     let reason = answer.batch_items[0].result_reason;
     answer.batch_items.len() == 1
         && reason.and_then(|reason| reason.known()) == Some(ResultReason::ResponseTooLarge)
+}
+
+/// An operation of a later version is refused by its number, and the rest of the
+/// batch is answered.
+#[test]
+fn an_operation_that_the_version_does_not_have_is_refused_alone() {
+    use kmipkit::spec::Enumeration as _;
+    let certificates = Certificates::new();
+    let folder = folder("later-operation");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    let server = server(&certificates, &folder);
+    let port = server.local_addr().port();
+    let mut transport = TlsTransport::connect("localhost", port, &certificates.config()).unwrap();
+    // It is of KMIP 3.0, and the message of 2.1: written by its number.
+    let later = Operation::Obliterate.value();
+    let mut item = RequestBatchItem::new(Operation::Obliterate, Vec::new());
+    item.operation = kmipkit::protocol::Enumerated::Unknown(later);
+    let mut message = talkative(vec![item]);
+    message.header.batch_error_continuation_option =
+        Some(kmipkit::spec::BatchErrorContinuationOption::Continue.into());
+    let answer = exchange(&mut transport, &message);
+    assert_eq!(answer.batch_items.len(), 31);
+    let refused = &answer.batch_items[0];
+    assert_eq!(
+        refused.operation.map(|operation| operation.value()),
+        Some(later)
+    );
+    assert!(!refused.is_success());
+    assert!(answer.batch_items[1..].iter().all(|item| item.is_success()));
 }
 
 #[test]
@@ -1557,8 +1588,8 @@ fn clients_without_a_line_have_a_few_connections_and_short_messages() {
         let filling = ttlv::Ttlv::new(Tag::Comment, ttlv::Value::ByteString(vec![0; bytes]));
         ttlv::encode(&ttlv::Ttlv::structure(Tag::RequestMessage, vec![filling])).unwrap()
     };
-    let mut said = |bytes: usize| {
-        let answer = open[0].exchange(&long(bytes)).unwrap();
+    let said = |transport: &mut TlsTransport, bytes: usize| {
+        let answer = transport.exchange(&long(bytes)).unwrap();
         let answer = ResponseMessage::decode(&ttlv::decode(&answer).unwrap()).unwrap();
         let item = &answer.batch_items[0];
         (
@@ -1566,11 +1597,12 @@ fn clients_without_a_line_have_a_few_connections_and_short_messages() {
             item.result_message.clone().unwrap(),
         )
     };
-    assert_eq!(said(100).0, ResultReason::InvalidMessage);
-    let (reason, why) = said(8000);
-    assert_eq!(reason, ResultReason::PermissionDenied);
-    assert!(why.contains("has no line"), "{why}");
-    assert!(versions(&mut open[0]).is_none(), "closed");
+    for (at, bytes) in [100, 8000].into_iter().enumerate() {
+        let (reason, why) = said(&mut open[at], bytes);
+        assert_eq!(reason, ResultReason::PermissionDenied);
+        assert!(why.contains("has no line"), "{why}");
+        assert!(versions(&mut open[at]).is_none(), "closed");
+    }
 
     // One with a line may send more, but not more than any request takes.
     let mut pay = connect("pay");
@@ -1840,4 +1872,303 @@ fn the_journal_has_the_serials_of_each_key() {
         lines.lines().last().unwrap().contains("\"key\":\""),
         "{lines}"
     );
+}
+
+/// Whatever a client without a line asks for in a message, but who the server is,
+/// it is told that it has none, in the version of its message, and the connection
+/// is closed.
+#[test]
+fn a_client_without_a_line_is_answered_in_its_version_and_closed() {
+    use kmipkit::spec::{BatchErrorContinuationOption, Tag};
+    let certificates = Certificates::new();
+    let folder = folder("answered-without-line");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    assign(&folder, "  - cn: pay\n    policies: [payments]\n");
+    let server = server(&certificates, &folder);
+    let connect = |cn: &str| connection_as(&certificates, &server, cn).unwrap();
+    let ask = |transport: &mut TlsTransport, request: &ttlv::Ttlv| {
+        let answer = transport.exchange(&ttlv::encode(request).unwrap()).unwrap();
+        let answer = ResponseMessage::decode(&ttlv::decode(&answer).unwrap()).unwrap();
+        let reason = answer.batch_items[0].result_reason.unwrap();
+        (answer.header.version, reason.known().unwrap())
+    };
+    for version in Version::ALL {
+        let message = |undo: bool, more: usize| {
+            let filling = ttlv::Ttlv::new(Tag::Comment, ttlv::Value::ByteString(vec![0; more]));
+            let payload = if more > 0 { vec![filling] } else { Vec::new() };
+            let item = RequestBatchItem::new(Operation::Locate, payload);
+            let mut message = RequestMessage::new(version, vec![item]);
+            message.header.batch_error_continuation_option =
+                undo.then(|| BatchErrorContinuationOption::Undo.into());
+            message.encode().unwrap()
+        };
+        // Without its batch items: a header that can be read, and no request.
+        let mut cut = message(false, 0);
+        let ttlv::Value::Structure(parts) = &mut cut.value else {
+            unreachable!()
+        };
+        parts.truncate(1);
+        for request in [message(true, 0), message(false, 5000), cut.clone()] {
+            let mut transport = connect("nobody");
+            let denied = (version, ResultReason::PermissionDenied);
+            assert_eq!(ask(&mut transport, &request), denied);
+            assert!(versions(&mut transport).is_none(), "closed");
+        }
+        // With a line, what is wrong is said, in the same version.
+        let mut transport = connect("pay");
+        let invalid = (version, ResultReason::InvalidMessage);
+        assert_eq!(ask(&mut transport, &cut), invalid);
+        let undo = (version, ResultReason::FeatureNotSupported);
+        assert_eq!(ask(&mut transport, &message(true, 0)), undo);
+    }
+}
+
+/// Once the certificate of a client that listens has ended, nothing more is asked
+/// of it: the server wakes up then to close the connection.
+#[test]
+fn nothing_is_sent_once_the_certificate_has_ended() {
+    use kmipkit::protocol::operations::{NotifyRequest, PutRequest, QueryRequest, QueryResponse};
+    use kmipkit::s2c::{Handler, Refusal};
+    struct Counts(Arc<std::sync::atomic::AtomicUsize>);
+    impl Handler for Counts {
+        fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_query(&mut self, _: QueryRequest, _: Version) -> Result<QueryResponse, Refusal> {
+            self.0.fetch_add(1, Ordering::SeqCst);
+            Ok(QueryResponse::default())
+        }
+    }
+    let certificates = Certificates::new();
+    let folder = folder("asked-after-the-end");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    everyone(&folder, &["payments"]);
+    // It would ask in an hour: whatever it asks before is for the certificate.
+    let server = builder(&certificates, &folder)
+        .ping_every(Duration::from_secs(3600))
+        .start()
+        .unwrap();
+    let program = certificates::ending_in("brief", &certificates.authority, 10);
+    let config = kmipkit::transport::tls::TlsConfig::new()
+        .ca_pem(certificates.authority.certificate_pem())
+        .identity_pem(program.certificate_pem(), program.key_pem())
+        .timeout(Some(Duration::from_secs(60)));
+    let mut client = Client::builder("localhost")
+        .port(server.local_addr().port())
+        .tls(config)
+        .connect()
+        .unwrap();
+    let asked = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let mut counts = Counts(Arc::clone(&asked));
+    let serving = std::thread::spawn(move || client.serve(&mut counts).map(drop));
+    eventually("the policy is taken", || {
+        let clients = server.clients();
+        clients
+            .iter()
+            .any(|one| !one.deliveries.is_empty())
+            .then_some(())
+    });
+    eventually("it is closed", || {
+        server
+            .clients()
+            .iter()
+            .all(|one| !one.connected)
+            .then_some(())
+    });
+    let _ = serving.join().unwrap();
+    assert_eq!(asked.load(Ordering::SeqCst), 0);
+}
+
+/// Without limits of its own a central server answers with 2 MiB at most, and with
+/// those that its program says, what they say.
+#[test]
+fn a_central_server_that_is_told_no_limit_has_that_of_every_language() {
+    use kmipkit::protocol::Identifier;
+    use kmipkit::protocol::operations::GetRequest;
+    use kmipkit_agility::DEFAULT_MAX_MESSAGE_SIZE;
+    let certificates = Certificates::new();
+    let folder = folder("two-mebibytes");
+    let mut large = policy("payments", "DES", "AES");
+    large.push_str(&format!("# {}\n", "x".repeat(1000)).repeat(200));
+    write(&folder, "payments", &large);
+    everyone(&folder, &["payments"]);
+    assert!(20 * large.len() > DEFAULT_MAX_MESSAGE_SIZE);
+    for (limits, answered) in [(None, false), (Some(ttlv::Limits::default()), true)] {
+        let mut listener = ListenerConfig::new()
+            .identity_pem(
+                certificates.server.certificate_pem(),
+                certificates.server.key_pem(),
+            )
+            .ca_pem(certificates.authority.certificate_pem());
+        if let Some(limits) = limits {
+            listener = listener.limits(limits);
+        }
+        let server = CentralServer::builder(&folder, listener);
+        let server = server.address("127.0.0.1:0").start().unwrap();
+        let get = GetRequest {
+            unique_identifier: Some(Identifier::from(version_of(&server, "payments"))),
+            ..GetRequest::default()
+        };
+        let get = RequestBatchItem::new(Operation::Get, get.encode(Version::V2_1).unwrap());
+        let message = RequestMessage::new(Version::V2_1, vec![get; 20]);
+        let port = server.local_addr().port();
+        let mut transport =
+            TlsTransport::connect("localhost", port, &certificates.config()).unwrap();
+        let answer = exchange(&mut transport, &message);
+        let whole = answer.batch_items.len() == 20;
+        assert_eq!(whole, answered, "{:?}", answer.batch_items.last());
+    }
+}
+
+#[test]
+fn common_agility_central_that_looks_at_who_comes() {
+    let certificates = Certificates::new();
+    let folder = folder("who-comes");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    assign(&folder, "  - cn: client\n    policies: [payments]\n");
+    let list = |revoked: &[_]| certificates.authority.revocation_list(revoked, 7);
+    let (none, with_client) = (list(&[]), list(&[&certificates.client]));
+    let file = |name: &str, list: &[u8]| {
+        let path = folder.join(name);
+        std::fs::write(&path, list).unwrap();
+        path
+    };
+    let (none_file, client_file) = (file("ca.crl", &none), file("revoked.crl", &with_client));
+    let mut two = ttlv::Limits::default();
+    two.max_message_items = 2;
+    let new = || {
+        ListenerConfig::new()
+            .identity_pem(
+                certificates.server.certificate_pem(),
+                certificates.server.key_pem(),
+            )
+            .ca_pem(certificates.authority.certificate_pem())
+    };
+    let elsewhere = || new().server_name("kms.example.com");
+    for (listener, let_in) in [
+        (elsewhere().server_name("client").crl_file(none_file), true),
+        (elsewhere(), false),
+        (new().crl_file(client_file), false),
+        (new().crl_pem(none), true),
+        (new().crl_pem(with_client), false),
+        (new().limits(two), false),
+    ] {
+        let server = CentralServer::builder(&folder, listener);
+        let server = server.address("localhost:0").start().unwrap();
+        let store = store(&certificates, &server).build();
+        let guard = store.guard(kmipkit_agility::Mode::Enforce);
+        assert_eq!(guard.is_ok(), let_in);
+        if let Err(error) = guard {
+            assert!(matches!(error, StoreError::Unavailable(_)), "{error}");
+        }
+    }
+}
+
+/// There is one list of vendors in Rust, that of the library.
+#[test]
+fn common_agility_vendor_of_the_program() {
+    let certificates = Certificates::new();
+    let folder = folder("vendor");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    let server = server(&certificates, &folder);
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../vendors/example.yaml");
+    let acme = kmipkit::vendors::load_file(path).unwrap();
+    let (port, config) = (server.local_addr().port(), certificates.config());
+    let store = Store::builder(Source::central(move || {
+        let builder = Client::builder("localhost").port(port);
+        builder.tls(config.clone()).vendor(acme).connect()
+    }));
+    let guard = store.build().guard(kmipkit_agility::Mode::Enforce).unwrap();
+    assert_eq!(guard.policies().len(), 1);
+    let refused = kmipkit::vendors::load_str("product: Acme KMS\n").unwrap_err();
+    assert!(!refused.to_string().is_empty());
+
+    kmipkit::profiles::load_str(
+        "format: 1\nproduct: Cosmian KMS\nidentifies:\n  vendor_identification: acme\n  version_from: server_version\nversions: [9.9.9]\nsource: by hand\nsettings: []\n",
+    )
+    .unwrap();
+    let answer = QueryResponse {
+        vendor_identification: Some("acme".into()),
+        ..QueryResponse::default()
+    };
+    let orders = Policy::from_yaml("format: 1\nname: orders\n").unwrap();
+    let measured = orders.check_answer(&answer, Version::V2_1).measured;
+    assert_eq!(measured.unwrap().product, "Cosmian KMS");
+}
+
+/// A transport of the program: another client carries its messages.
+struct Through(Client);
+
+impl Transport for Through {
+    fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, kmipkit::transport::Error> {
+        let answer = self.0.exchange_message(request, &CallOptions::new());
+        let answer = answer.map_err(|error| std::io::Error::other(error.to_string()))?;
+        Ok(answer.to_vec())
+    }
+}
+
+#[test]
+fn common_agility_store_with_a_client_of_the_program() {
+    use kmipkit::client::{Event, Verdict};
+    let certificates = Certificates::new();
+    let folder = folder("own-client");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    let server = server(&certificates, &folder);
+    let (port, config) = (server.local_addr().port(), certificates.config());
+    let plain = move || {
+        Client::builder("localhost")
+            .port(port)
+            .tls(config.clone())
+            .connect()
+    };
+    let (gets, asked) = (Arc::new(AtomicU16::new(0)), Arc::new(AtomicU16::new(0)));
+    let connect = {
+        let (gets, asked, plain) = (Arc::clone(&gets), Arc::clone(&asked), plain.clone());
+        move || {
+            let (gets, asked) = (Arc::clone(&gets), Arc::clone(&asked));
+            let mut client = plain()?;
+            client.set_trace(move |event| {
+                if matches!(event, Event::Call { operation, .. } if operation == "Get") {
+                    gets.fetch_add(1, Ordering::SeqCst);
+                }
+            });
+            client.set_request_hook(move |_| {
+                asked.fetch_add(1, Ordering::SeqCst);
+                Verdict::Send
+            });
+            Ok(client)
+        }
+    };
+    let store = Store::builder(Source::central(connect)).build();
+    let guard = store.guard(kmipkit_agility::Mode::Enforce).unwrap();
+    assert_eq!(gets.load(Ordering::SeqCst), 1);
+    assert!(asked.load(Ordering::SeqCst) > 1);
+    eventually("the store listens", || listening(&server));
+    write(&folder, "payments", &policy("payments", "DES, RC4", "AES"));
+    server.refresh();
+    eventually("the change", || guard_refuses_rc4(&guard).then_some(()));
+
+    for refuses in [false, true] {
+        let plain = plain.clone();
+        let over = move || {
+            let under = plain()?;
+            let version = under.version();
+            let mut client = Client::over(Through(under), version);
+            if refuses {
+                client.set_request_hook(|message| match message.batch_items[0].operation.known() {
+                    Some(Operation::Get) => Verdict::Refuse("no Get today".into()),
+                    _ => Verdict::Send,
+                });
+            }
+            Ok(client)
+        };
+        let store = Store::builder(Source::kmip(over, ["payments"])).build();
+        match store.guard(kmipkit_agility::Mode::Enforce) {
+            Ok(guard) => assert!(!refuses && guard.policies().len() == 1),
+            Err(error) => assert!(refuses && error.to_string().contains("no Get today")),
+        }
+    }
 }

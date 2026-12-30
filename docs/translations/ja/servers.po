@@ -498,8 +498,8 @@ msgid "The trait with one reading method per tag, named `<short name>_<tag>`."
 msgstr "タグごとに 1 つの読み取りメソッド（名前は `<short name>_<tag>`）を持つトレイト。"
 
 #: docs/vendors.md
-msgid "A program can use a product that KMIPKit does not have, or that may not be published, without waiting for anybody: it reads the same `vendor.yaml`, with the same checks, when it runs. A file that is refused says all that is wrong, each with its line, in the text of one error. The file goes with the program, or the program has its text inside."
-msgstr "プログラムは、KMIPKit にない製品や、公開してはならない製品も、誰かを待たずに使えます。実行時に、同じ `vendor.yaml` を、同じ検査とともに読み取ります。拒否されたファイルについては、すべての誤りが、行とともに、1 つのエラーのテキストに示されます。ファイルをプログラムに添えるか、そのテキストをプログラムの中に入れてください。"
+msgid "A program can use a product that KMIPKit does not have, or that may not be published, without waiting for anybody: it reads the same `vendor.yaml`, with the same checks, when it runs. A file that is refused says all that is wrong, each with its line, in the text of one error and as values. The file goes with the program, or the program has its text inside."
+msgstr "プログラムは、KMIPKit にない製品や、公開してはならない製品も、誰かを待たずに使えます。実行時に、同じ `vendor.yaml` を、同じ検査とともに読み取ります。拒否されたファイルについては、すべての誤りが、行とともに、1 つのエラーのテキストと、値として示されます。ファイルをプログラムに添えるか、そのテキストをプログラムの中に入れてください。"
 
 #: docs/vendors.md
 msgid "From a file"
@@ -510,12 +510,16 @@ msgid "From its text"
 msgstr "テキストから"
 
 #: docs/vendors.md
+msgid "Checked without loading it"
+msgstr "読み込まずに検査する"
+
+#: docs/vendors.md
 msgid "[Rust](1) (feature `profile-files`)"
 msgstr "[Rust](1)（機能 `profile-files`）"
 
 #: docs/vendors.md
-msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded ([the versions of the format](1))."
-msgstr "製品の名前が返されます。以後、ライブラリは、Cosmian KMS と同じように、その製品を名前で認識します。JSON と XML での名前、人のためのメッセージのテキスト、バージョンの検査です。プログラムが得られないのは定数です。名前で番号を求めるか（`vendor_tag`、`vendor_value`）、自分で書いてください。Rust のプログラムは、自分のコードで、ライブラリの型を使って製品を記述することもできます。KMIPKit 1.5.0 用に書いたファイルも、まだ読み込めます（[形式のバージョン](1)）。"
+msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded ([the versions of the format](1)). Loaded once, it also serves [crypto-agility](2), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`)."
+msgstr "製品の名前が返されます。以後、ライブラリは、Cosmian KMS と同じように、その製品を名前で認識します。JSON と XML での名前、人のためのメッセージのテキスト、バージョンの検査です。プログラムが得られないのは定数です。名前で番号を求めるか（`vendor_tag`、`vendor_value`）、自分で書いてください。Rust のプログラムは、自分のコードで、ライブラリの型を使って製品を記述することもできます。KMIPKit 1.5.0 用に書いたファイルも、まだ読み込めます（[形式のバージョン](1)）。1.6.0 以降は、1 回読み込めば、2 つのライブラリのどちらを先に使っても、[クリプトアジリティ](2)でも使えます（C では、`kmip_loaded_also(kmip_agility_loaded)` を 1 回呼び出した後）。"
 
 #: docs/vendors.md
 msgid "What is included"
@@ -674,8 +678,8 @@ msgid "On a key of an HSM"
 msgstr "HSM の鍵に付く"
 
 #: docs/vendors.md
-msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked ([interop.md](1)). One vendor attribute, `hsm-label`, was `introduced` in 5.31.0."
-msgstr "Cosmian の行は 5.30.0 で `verified` です。そのタグのソースから読み取ったもので、それより古いバージョンは確認していません（[interop.md](1)）。ベンダー属性の 1 つ `hsm-label` は、5.31.0 で `introduced` です。"
+msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked ([interop.md](1)). One vendor attribute, `hsm-label`, was `introduced` in 5.31.0. The product documents its vendor attributes in [a page of its own](2), which is of its version in development: it also has some that 5.31.0 does not have, or that no request of a client uses, and those are not here."
+msgstr "Cosmian の行は 5.30.0 で `verified` です。そのタグのソースから読み取ったもので、それより古いバージョンは確認していません（[interop.md](1)）。ベンダー属性の 1 つ `hsm-label` は、5.31.0 で `introduced` です。製品は、ベンダー属性を[専用のページ](2)で説明していますが、そのページは開発中のバージョンのものです。5.31.0 にないものや、クライアントのどのリクエストも使わないものもあり、それらはここにはありません。"
 
 #: docs/vendors.md
 msgid "Vendor items are kept at two places: the fields of a response payload and the attributes. A vendor field inside another structure of KMIP (a *Key Block*, for example) is still an unexpected field."
@@ -1898,8 +1902,8 @@ msgid "the same, with `version` null"
 msgstr "同じもの。`version` は null"
 
 #: docs/profiles/format.md
-msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. [docs/profiles.md](1) says more."
-msgstr "読み込んだプロファイルは、プログラムが動作している間、ライブラリのものです。`find` と検出は、組み込みのものと同じように扱います。同じプロファイルを 2 回読み込むと、最初のものが得られます。ライブラリにすでにある製品とバージョンのプロファイルは、まったく同じ内容でない限り拒否されます（組み込みのプロファイルのファイルを読み込むと、組み込みのものが得られます）。1 つのプログラムで読み込めるのは、最大 256 個のプロファイルのファイルです。詳しくは [docs/profiles.md](1) にあります。"
+msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. Loaded once, it also serves [crypto-agility](1), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) says more."
+msgstr "読み込んだプロファイルは、プログラムが動作している間、ライブラリのものです。`find` と検出は、組み込みのものと同じように扱います。同じプロファイルを 2 回読み込むと、最初のものが得られます。ライブラリにすでにある製品とバージョンのプロファイルは、まったく同じ内容でない限り拒否されます（組み込みのプロファイルのファイルを読み込むと、組み込みのものが得られます）。1 つのプログラムで読み込めるのは、最大 256 個のプロファイルのファイルです。1.6.0 以降は、1 回読み込めば、2 つのライブラリのどちらを先に使っても、[クリプトアジリティ](1)でも使えます（C では、`kmip_loaded_also(kmip_agility_loaded)` を 1 回呼び出した後）。詳しくは [docs/profiles.md](2) にあります。"
 
 #: docs/probe.md
 msgid "The profile probe: `kmipkit-probe`"
@@ -2190,8 +2194,8 @@ msgid "An object found by its name is the probe's only if the server, asked for 
 msgstr "名前で見つかったオブジェクトをプローブのものとみなすのは、その識別子の *Name* と *Object Type* を尋ね（*Get Attributes*）、サーバーが、探している名前だけをそのとおりに返し、プローブがその名前で作る種類を返した場合だけです。別の名前や種類、名前や種類がないもの、読み取れないもの、エラーの場合、オブジェクトには触れません。尋ねるのは、それぞれの名前について最大 4 つです。"
 
 #: docs/probe.md
-msgid "The run makes one object with each name. If more than one has it, or *Locate* says that there are more than it gives, none of those that were found is touched, and the name is reported: they may be of another run with the same `--run`."
-msgstr "1 回の実行で、それぞれの名前のオブジェクトを 1 つ作ります。同じ名前のものが 2 つ以上あるか、返したものより多くあると *Locate* が述べた場合、見つかったもののどれにも触れず、名前を報告します。同じ `--run` を使った別の実行のものである可能性があるためです。"
+msgid "The run makes one object with each name. If more than one has it, or *Locate* says that there are more than it gives, or gives the same ones again when it is asked for the next ones without saying how many there are, none of those that were found is touched, and the name is reported: they may be of another run with the same `--run`."
+msgstr "1 回の実行で、それぞれの名前のオブジェクトを 1 つ作ります。同じ名前のものが 2 つ以上あるか、返したものより多くあると *Locate* が述べた場合、または、いくつあるかを示さず、続きを求めると同じものをもう一度返す場合、見つかったもののどれにも触れず、名前を報告します。同じ `--run` を使った別の実行のものである可能性があるためです。"
 
 #: docs/probe.md
 msgid "The port of TLS and the port of HTTPS may lead to two servers. An object is destroyed at the port it was made at."

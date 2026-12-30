@@ -150,7 +150,7 @@ What is sent again and what is not:
 | `cipher_list`, `cipher_suites` | OpenSSL's | `TlsConfig::cipher_list`, `cipher_suites` |
 | `groups` | OpenSSL's | `TlsConfig::groups` |
 | `signature_algorithms` | OpenSSL's | `TlsConfig::signature_algorithms` |
-| `crl_file` | nothing is checked | `TlsConfig::crl_file` |
+| `crl_file`, `crl_files` (a list of more files; from 1.6.0 on) | nothing is checked | `TlsConfig::crl_file` |
 | `crl_pem` | nothing is checked | `TlsConfig::crl_pem` |
 | `disable_tls_session_reuse` | `false`: a later connection offers the TLS session of an earlier one | `TlsConfig::disable_session_reuse` |
 
@@ -460,6 +460,9 @@ the names of the specification only ([vendors](vendors.md#json-and-xml)).
 | `structure_types` | `false` | Whether structures are written with their type. |
 | `xml_namespace` | `false` | XML only: whether the root element is in KMIP's namespace. |
 | `strict_reading` | `false`: lenient | Whether only the forms of the Profiles are read ([profiles.md](../profiles.md#how-a-response-is-read)). |
+
+`kmip_settings_naming(&settings, &naming, &error)` fills all of them but `vendors` from the settings of a
+client (`kmip_client_settings`), for an item or a listener that should do as the client does. From 1.6.0 on.
 
 ## A listener: `kmip_listener_options`
 

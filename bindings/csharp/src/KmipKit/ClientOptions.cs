@@ -134,6 +134,11 @@ public sealed class ClientOptions
     public string? CrlFile { get; set; }
 
     /// <summary>
+    /// More files like <see cref="CrlFile"/>, each read again as it is: the lists of all of them count. From 1.6.0 on.
+    /// </summary>
+    public IReadOnlyList<string> CrlFiles { get; private set; } = [];
+
+    /// <summary>
     /// The same as <see cref="CrlFile"/>, in memory: one list or several, one after another. With both, the lists of
     /// both count. They are those of the client, or of the pool, for as long as it lives: with new ones the program
     /// makes another. From 1.5.0 on.
@@ -147,8 +152,8 @@ public sealed class ClientOptions
     /// <summary>
     /// Makes a whole TLS handshake for every connection. By default, the connections of a client, or of a pool, after
     /// the first offer the server a TLS session of the ones before, for five minutes at most, and the handshake is
-    /// shorter. A session is only for the same server and these same options, and with <see cref="CrlFile"/> or
-    /// <see cref="CrlPem"/> none is offered. From 1.6.0 on.
+    /// shorter. A session is only for the same server and these same options, and with a revocation list
+    /// none is offered. From 1.6.0 on.
     /// </summary>
     public bool DisableTlsSessionReuse { get; set; }
 
@@ -359,6 +364,9 @@ public sealed class ClientOptions
 
     /// <summary>Sets <see cref="CrlFile"/>.</summary>
     public ClientOptions WithCrlFile(string? path) { CrlFile = path; return this; }
+
+    /// <summary>Sets <see cref="CrlFiles"/>.</summary>
+    public ClientOptions WithCrlFiles(params string[] paths) { CrlFiles = [.. paths ?? []]; return this; }
 
     /// <summary>Sets <see cref="CrlPem"/>.</summary>
     public ClientOptions WithCrlPem(byte[]? pem) { CrlPem = pem; return this; }
@@ -642,6 +650,7 @@ public sealed class ClientOptions
         o->Groups = arena.WriteText(Groups, "ClientOptions.Groups");
         o->SignatureAlgorithms = arena.WriteText(SignatureAlgorithms, "ClientOptions.SignatureAlgorithms");
         o->CrlFile = arena.WriteText(CrlFile, "ClientOptions.CrlFile");
+        o->CrlFiles = arena.WriteTexts(CrlFiles, "ClientOptions.CrlFiles");
         o->CrlPem = arena.WriteBytes(_crlPem);
         o->DisableTlsSessionReuse = DisableTlsSessionReuse ? (byte)1 : (byte)0;
         o->MinimumTlsVersion = (uint)(MinimumTlsVersion ?? 0);
@@ -734,6 +743,7 @@ public sealed class ClientOptions
         "Groups", Groups,
         "SignatureAlgorithms", SignatureAlgorithms,
         "CrlFile", CrlFile,
+        "CrlFiles", CrlFiles.Count == 0 ? null : CrlFiles,
         "CrlPem", _crlPem,
         "DisableTlsSessionReuse", DisableTlsSessionReuse ? true : null,
         "MinimumTlsVersion", MinimumTlsVersion,

@@ -118,7 +118,8 @@ pub struct kmip_handler {
     /// It returns 0 if it understood every one that is critical. It returns
     /// `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION` if it did not, or if it
     /// understands none: they are ignored if none is critical, and the whole
-    /// message is refused if one is, as KMIP asks. Any other reason refuses
+    /// message is refused if one is, as KMIP asks, with the words of the library
+    /// if the refusal has no message or an empty one. Any other reason refuses
     /// the whole message: nothing of it is performed. Null: none is
     /// understood. From 1.5.0 on.
     pub on_message_extensions: Option<
@@ -278,7 +279,9 @@ impl Handler for Foreign {
             )
         };
         confirmed(reason, &refusal, self.handler.confirms)?;
-        if reason == ResultReason::UnknownMessageExtension.value() && refusal.message.is_none() {
+        if reason == ResultReason::UnknownMessageExtension.value()
+            && refusal.message.as_deref().is_none_or(str::is_empty)
+        {
             return s2c::default_message_extensions(extensions);
         }
         if reason == ResultReason::UnknownMessageExtension.value()
@@ -406,6 +409,38 @@ pub unsafe extern "C" fn kmip_respond_with(
     role: *mut u32,
     error: *mut *mut kmip_error,
 ) -> kmip_status {
+    // SAFETY: the caller's promise, which is the same.
+    unsafe {
+        kmip_respond_within(
+            handler_pointer,
+            request,
+            time_stamp,
+            max_message_size,
+            max_depth,
+            0,
+            reply,
+            role,
+            error,
+        )
+    }
+}
+
+/// `kmip_respond_with`, with the most items of the request too:
+/// `max_message_items`, counting each structure and each field, as that of
+/// `kmip_listener_options`; 0 is the default. From 1.6.0 on.
+#[unsafe(no_mangle)]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "C" fn kmip_respond_within(
+    handler_pointer: *const kmip_handler,
+    request: kmip_bytes,
+    time_stamp: *const i64,
+    max_message_size: usize,
+    max_depth: usize,
+    max_message_items: usize,
+    reply: *mut kmip_buffer,
+    role: *mut u32,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
     guard(error, || {
         let mut handler = handler(handler_pointer, Version::LATEST)?;
         // Erased when dropped, as `kmip_connection_serve` does: a Put
@@ -422,7 +457,8 @@ pub unsafe extern "C" fn kmip_respond_with(
             .map_err(|failure| failure.at("reply"))?;
         // SAFETY: null or a number of the caller (kmipkit.h).
         let time_stamp = unsafe { time_stamp.as_ref() }.copied().unwrap_or_else(now);
-        let limits = client::limits(max_message_size, max_depth);
+        let mut limits = client::limits(max_message_size, max_depth);
+        limits.max_message_items = max_message_items;
         let answered = s2c::respond_with(&mut handler, &request, time_stamp, &limits);
         // SAFETY: as above, and `role` is null or a place for a number.
         unsafe {
@@ -576,6 +612,10 @@ pub struct kmip_listener_options {
     /// 0: the default, 262,144, or one for each 64 bytes of `max_message_size` if
     /// that is more. From 1.6.0 on.
     pub max_message_items: usize,
+    /// More files with revocation lists, in PEM, each read again as `crl_file` is:
+    /// those of all of them, of `crl_file` and of `crl_pem` count. None by default. A
+    /// null text in the list is refused. From 1.6.0 on.
+    pub crl_files: kmip_list<*const c_char>,
 }
 
 /// A port servers connect to. Can be used by several threads at once.
@@ -680,6 +720,26 @@ impl kmip_connection {
 /// be the one that accepted it.
 pub struct kmip_incoming(Incoming);
 
+/// The socket of the connection, for an option of it that this library has no
+/// setting for: a file descriptor or, on Windows, a `SOCKET`. It is the
+/// library's: do not close it, read from it or write to it, nor use it once
+/// `incoming` is freed or given to `kmip_incoming_handshake`. A time limit set on
+/// it is that of the whole connection (`timeout_ms`). -1 if `incoming` is null.
+/// From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_incoming_socket(incoming: *const kmip_incoming) -> i64 {
+    guard_value(-1, || {
+        // SAFETY: null or what this library returned (kmipkit.h).
+        unsafe { incoming.as_ref() }.map_or(-1, |incoming| {
+            #[cfg(windows)]
+            let socket = std::os::windows::io::AsRawSocket::as_raw_socket(incoming.0.stream());
+            #[cfg(not(windows))]
+            let socket = std::os::fd::AsRawFd::as_raw_fd(incoming.0.stream());
+            socket as i64
+        })
+    })
+}
+
 /// Starts listening.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_listener_bind(
@@ -747,6 +807,10 @@ pub unsafe extern "C" fn kmip_listener_bind(
             config = config.server_name(name);
         }
         if let Some(path) = text(options.crl_file)? {
+            config = config.crl_file(path);
+        }
+        // SAFETY: as above.
+        for path in unsafe { memory::texts(&options.crl_files) }.map_err(|f| f.at("crl_files"))? {
             config = config.crl_file(path);
         }
         if let Some(pem) = bytes(options.crl_pem).map_err(|f| f.at("crl_pem"))? {
@@ -1482,6 +1546,32 @@ mod tests {
             let answered =
                 foreign.on_message_extensions(Operation::Put.into(), &[extension], Version::V2_1);
             assert_eq!(answered.err().map(|refusal| refusal.reason), reason);
+        }
+        // Without words of its own, not even with an empty message, the refusal has the library's.
+        for confirms in [false, true] {
+            let mut accepts = (unknown, confirms);
+            let mut foreign = Foreign {
+                handler: kmip_handler {
+                    size: size_of::<kmip_handler>(),
+                    user: (&raw mut accepts).cast(),
+                    on_put: None,
+                    on_notify: None,
+                    on_query: None,
+                    on_message: None,
+                    on_message_extensions: Some(confirm_extensions),
+                    confirms,
+                },
+                version: Version::V2_1,
+            };
+            let critical = [MessageExtension {
+                vendor_identification: "example".into(),
+                criticality_indicator: true,
+                vendor_extension: Vec::new(),
+            }];
+            let answered =
+                foreign.on_message_extensions(Operation::Put.into(), &critical, Version::V2_1);
+            let words = s2c::default_message_extensions(&critical).unwrap_err();
+            assert_eq!(answered.unwrap_err().message, words.message);
         }
     }
 

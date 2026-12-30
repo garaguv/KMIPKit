@@ -16,6 +16,8 @@ mod fake;
 mod fips;
 #[path = "../../kmipkit/tests/servers/mod.rs"]
 mod servers;
+#[path = "../../kmipkit/tests/watching/mod.rs"]
+mod watching;
 
 use std::env;
 use std::fs;
@@ -715,7 +717,7 @@ fn the_example_of_a_central_server_runs() {
 fn the_example_of_an_asynchronous_pool_runs() {
     let printed = run_example("policy_async");
     let lines: Vec<&str> = printed.lines().collect();
-    assert_eq!(lines.len(), 2, "{printed}");
+    assert_eq!(lines.len(), 3, "{printed}");
     assert!(
         lines[0].starts_with("made ") && lines[0].ends_with(" as the recipe payments-dek says"),
         "{printed}"
@@ -724,6 +726,7 @@ fn the_example_of_an_asynchronous_pool_runs() {
         lines[1].starts_with("refused: ") && lines[1].contains("no-des"),
         "{printed}"
     );
+    assert_eq!(lines[2], "the name leads to another key: yes", "{printed}");
 }
 
 /// `examples/policy_tag.c`: the mark of a key, read back and looked for.
@@ -945,9 +948,64 @@ fn the_store() {
     );
     let logs = String::from_utf8_lossy(&output.stderr);
     assert!(
-        logs.contains("kmipkit_agility_c: conn=- call=- logs at info"),
+        logs.contains("kmipkit::agility: conn=- call=- logs at info"),
         "{logs}"
     );
+}
+
+/// Every setting of the connection of a store (`tests/c/connection.c`), and the
+/// same ones of a client of the other library, which reads them with code of its
+/// own: a server for each, that says what it saw.
+#[test]
+fn the_settings_of_a_connection() {
+    // The crate openssl writes no archive without the MAC that provider refuses.
+    if fips::refuses("the settings of a connection in C, one of which is a PKCS#12 archive") {
+        return;
+    }
+    let certificates = Certificates::new();
+    let cases = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/common/cases.txt");
+    let text = fs::read_to_string(&cases).unwrap();
+    let lines: Vec<[&str; 5]> = (text.lines())
+        .skip_while(|line| *line != "case agility_settings_of_a_connection")
+        .skip(1)
+        .take_while(|line| !line.starts_with("case "))
+        .filter_map(|line| line.strip_prefix("data "))
+        .map(|line| line.split(' ').collect::<Vec<_>>()[..].try_into().unwrap())
+        .collect();
+    let start = |line: &[&str; 5]| watching::watch(&certificates, watching::How::named(line[1]));
+    let watched: Vec<_> = (lines.iter())
+        .map(|line| [start(line), start(line)])
+        .collect();
+    let ports: Vec<String> = (watched.iter().flatten())
+        .map(|server| server.port.to_string())
+        .collect();
+    let directory = Path::new(env!("CARGO_TARGET_TMPDIR")).join("agility-connection");
+    fs::create_dir_all(&directory).unwrap();
+    watching::write_files(&certificates, &directory);
+    let program = directory.join("connection");
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/c/connection.c");
+    compile(&source, &program, &shared(&library_dir()));
+    let output = Command::new(&program)
+        .env("KMIP_TEST_CASES", &cases)
+        .env("KMIP_TEST_FILES", &directory)
+        .env("KMIP_TEST_WATCH", ports.join(" "))
+        .output()
+        .unwrap();
+    let printed = String::from_utf8_lossy(&output.stdout);
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert!(output.status.success(), "{printed}{errors}");
+    assert_eq!(printed.lines().count(), lines.len(), "{printed}{errors}");
+    for ((line, watched), came) in lines.iter().zip(&watched).zip(printed.lines()) {
+        let [_, _, result, what, wanted] = line;
+        assert_eq!(came, format!("{result} {result}"), "{line:?}");
+        for (server, who) in watched.iter().zip(["store", "client"]) {
+            // The client asks for one thing less than the store.
+            if *what != "-" && !(who == "client" && *what == "connections") {
+                let seen = server.seen(&what.replace(':', " "));
+                assert_eq!(seen, *wanted, "{who}: {line:?}");
+            }
+        }
+    }
 }
 
 /// The central server from C (`tests/c/central.c`), with a store of the
@@ -1024,6 +1082,23 @@ fn the_central_server() {
             write("encrypted.key", certificates.server.encrypted_key_pem()),
         )
         .env("KMIP_TEST_SERVER_PKCS12", write("server.p12", archive))
+        .env(
+            "KMIP_TEST_CRL",
+            write("ca.crl", certificates.authority.revocation_list(&[], 7)),
+        )
+        .env(
+            "KMIP_TEST_CRL_WITH_CLIENT",
+            write(
+                "revoked.crl",
+                certificates
+                    .authority
+                    .revocation_list(&[&certificates.client], 7),
+            ),
+        )
+        .env(
+            "KMIP_TEST_VENDOR",
+            crate_dir.join("../../vendors/example.yaml"),
+        )
         .env(
             "ASAN_OPTIONS",
             if cfg!(target_os = "linux") {

@@ -68,7 +68,7 @@ Before anything is sent, and as each language says that an argument is wrong:
 
 - a KAD longer than its format allows;
 - two empty KADs, which identify nothing;
-- an empty barcode.
+- a barcode that is empty, or has a zero byte.
 
 ## What is left to the program
 

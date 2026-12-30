@@ -10,7 +10,7 @@ use std::time::Duration;
 use zeroize::Zeroizing;
 
 use kmipkit::client::{
-    ClientBuilder, Connection, EnumerationNames, Event, ExtensionNames, HeaderFields,
+    ClientBuilder, Connection, EnumerationNames, ErrorKind, Event, ExtensionNames, HeaderFields,
     IdentifierCheck, JsonDateTimes, JsonNumbers, MaskNames, Negotiation, Pool, PooledClient, Retry,
     Settings, StructureTypes, TagNames, TextReading, TimeStamp, UnreadableAttributes, Verdict,
     XmlNamespace,
@@ -23,12 +23,13 @@ use kmipkit::protocol::message::RequestMessage;
 use kmipkit::spec::{self, Enumeration};
 use kmipkit::transport::tls::{TlsConfig, TlsDetails, TlsVersion};
 use kmipkit::transport::{self, Encoding, Received, Responder, Transport};
-use kmipkit::ttlv::{self, Limits, TagId};
+use kmipkit::ttlv::{self, DecodeError, Limits, TagId};
 use kmipkit::vendors::{self, Product, ProductVersion, Vendor};
 use kmipkit::{Client, Secret, Version};
 
-use crate::item::{self, kmip_item};
+use crate::item::{self, kmip_item, kmip_naming};
 use crate::memory::{self, kmip_bytes, kmip_list};
+use crate::relay::{KMIP_LOADED_PROFILE, KMIP_LOADED_VENDOR, also_loaded};
 use crate::status::{
     Failure, guard, guard_pointer, guard_value, guard_void, kmip_error, kmip_status,
 };
@@ -274,6 +275,12 @@ pub struct kmip_event {
     /// request it was: where it was made, and under which span. From 1.4.0
     /// on.
     pub call_user: *mut c_void,
+    /// Of a call that was cancelled (`KMIP_EVENT_CALL`, with an `error_kind` of
+    /// `KMIP_STATUS_CANCELLED`): whether it is certain that nothing of it was
+    /// sent, as `kmip_error_nothing_was_sent` says of its error. False: the
+    /// server may have done it. In every other event it is false, and says
+    /// nothing. From 1.6.0 on.
+    pub nothing_was_sent: bool,
 }
 
 /// The trace function: called with the `trace_user` given with it and an
@@ -540,7 +547,7 @@ pub struct kmip_options {
     /// connections of a client, or of a pool, after the first offer the server a
     /// TLS session of the ones before, for five minutes at most, and the
     /// handshake is shorter. A session is only for the same server and these
-    /// same options, and with `crl_file` or `crl_pem` none is offered. From
+    /// same options, and with a list of revoked certificates none is offered. From
     /// 1.6.0 on.
     pub disable_tls_session_reuse: bool,
     /// Look for the name of the server only in the *Subject Alternative Name*
@@ -548,6 +555,10 @@ pub struct kmip_options {
     /// host name there is taken by its *Common Name*. With it, such a certificate
     /// fails with `KMIP_STATUS_TLS`, and the message says so. From 1.6.0 on.
     pub require_subject_alt_name: bool,
+    /// More files with revocation lists, in PEM, each read again when the client
+    /// connects: those of all of them, of `crl_file` and of `crl_pem` count. None by
+    /// default. A null text in the list is refused. From 1.6.0 on.
+    pub crl_files: kmip_list<*const c_char>,
 }
 
 /// KMIP 2.0.
@@ -684,6 +695,18 @@ pub(crate) fn wait(milliseconds: i64) -> Option<Option<Duration>> {
         0 => None,
         negative if negative < 0 => Some(None),
         positive => Some(Some(Duration::from_millis(positive as u64))),
+    }
+}
+
+/// What `connection` says, or `None` if it says nothing.
+pub(crate) fn connection_of(options: &kmip_options) -> Result<Option<Connection>, Failure> {
+    match options.connection {
+        0 => Ok(None),
+        KMIP_CONNECTION_PERSISTENT => Ok(Some(Connection::Persistent)),
+        KMIP_CONNECTION_PER_REQUEST => Ok(Some(Connection::PerRequest)),
+        _ => Err(Failure::argument(
+            "connection is not one of KMIP_CONNECTION_*",
+        )),
     }
 }
 
@@ -881,6 +904,7 @@ impl Tracer {
             error_kind: 0,
             result_reason: ptr::null(),
             call_user: ptr::with_exposed_provenance_mut(CALL_USER.get()),
+            nothing_was_sent: false,
         };
         match event {
             Event::Request { message: sent } => {
@@ -934,12 +958,13 @@ impl Tracer {
             Event::Cancelled {
                 operation: called,
                 duration,
-                ..
+                sent,
             } => {
                 told.kind = KMIP_EVENT_CALL;
                 operation = optional(Some(called));
                 told.duration_us = duration.as_micros() as u64;
                 told.error_kind = crate::status::KMIP_STATUS_CANCELLED;
+                told.nothing_was_sent = !sent;
             }
             Event::PoolWaited { waited } => {
                 told.kind = KMIP_EVENT_POOL_WAITED;
@@ -1427,7 +1452,7 @@ impl kmip_settings {
     }
 
     /// The numbers of `settings`: 0 for what they do not say.
-    fn of(settings: &Settings) -> kmip_settings {
+    pub(crate) fn of(settings: &Settings) -> kmip_settings {
         // The first of the two choices of each is 1, the second 2.
         fn number<T: PartialEq>(value: Option<T>, first: T) -> u32 {
             match value {
@@ -1510,6 +1535,78 @@ pub struct kmip_profile_entry {
     /// What shows it: the test that shows what the setting does without the
     /// server, or the request that measured it.
     pub tested: *const c_char,
+}
+
+/// How a request was written that the server refused (`kmip_error_sent`):
+/// what tells whether a setting of the connection may be why. The library
+/// makes it, and it belongs to the error; a later release may add fields at
+/// its end.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct kmip_sent {
+    /// `sizeof(kmip_sent)` of the library that made it: a field that does not
+    /// fit in it is not there.
+    pub size: usize,
+    /// The operation refused (`KMIP_OPERATION_*`, or the number of a
+    /// vendor's); 0 if it is not known.
+    pub operation: u32,
+    /// The encoding of the connection (`KMIP_ENCODING_*`).
+    pub encoding: u32,
+    /// The settings that wrote the request: the call's, then the
+    /// connection's, then its profile's. 0 where none says anything: the
+    /// standard's.
+    pub settings: *const kmip_settings,
+    /// The profile of the connection, or null if it has none.
+    pub profile: *const kmip_profile,
+}
+
+/// A `kmip_sent` and the settings it points to, in a vector for the pointer to
+/// stay good when this moves.
+pub(crate) struct Sent {
+    c: kmip_sent,
+    _settings: Vec<kmip_settings>,
+}
+
+// SAFETY: the pointers are to what the same value keeps and to a profile that is
+// never freed, and nothing changes them.
+unsafe impl Send for Sent {}
+// SAFETY: as above.
+unsafe impl Sync for Sent {}
+
+impl Sent {
+    pub(crate) fn of(sent: &kmipkit::client::Sent) -> Sent {
+        let settings = vec![kmip_settings::of(&sent.settings)];
+        let profile = (sent.profile).and_then(|profile| profile_of(profile).ok());
+        Sent {
+            c: kmip_sent {
+                size: size_of::<kmip_sent>(),
+                operation: sent.operation.map_or(0, |operation| operation.value()),
+                encoding: item::encoding_number(sent.encoding),
+                settings: settings.as_ptr(),
+                profile: profile.map_or(ptr::null(), ptr::from_ref),
+            },
+            _settings: settings,
+        }
+    }
+}
+
+impl std::fmt::Debug for Sent {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Sent").finish_non_exhaustive()
+    }
+}
+
+/// How the request that the server refused was written: its operation, the
+/// encoding, the settings in use and the profile. Null if the error is not a
+/// refusal of the server (`KMIP_STATUS_SERVER`), or if the library did not
+/// write the request. It belongs to the error. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_error_sent(error: *const kmip_error) -> *const kmip_sent {
+    guard_value(std::ptr::null(), || {
+        crate::status::details(error)
+            .and_then(|error| error.sent.as_ref())
+            .map_or(ptr::null(), |sent| ptr::from_ref(&sent.c))
+    })
 }
 
 /// The number of a setting of a profile (1 the first choice, 2 the second)
@@ -1810,13 +1907,6 @@ pub unsafe extern "C" fn kmip_profile_identifies(
     })
 }
 
-/// A profile file loaded, or the reason it was refused.
-fn loaded(
-    result: Result<&'static profiles::Table, profiles::Error>,
-) -> Result<&'static profiles::Table, Failure> {
-    Ok(result?)
-}
-
 /// The version a profile is loaded at, read before anything is loaded: an
 /// argument that is wrong (a version that is not UTF-8, or one without a
 /// place for the profile) loads nothing.
@@ -1888,7 +1978,8 @@ pub unsafe extern "C" fn kmip_profile_load_file(
             unsafe { memory::text(path) }?.ok_or_else(|| Failure::argument("path is required"))?;
         // SAFETY: C text of the caller (kmipkit.h).
         let version = unsafe { version_to_load(version, profile) }?;
-        let table = loaded(profiles::load_file(path))?;
+        let (table, text) = profiles::load_file_and_text(path)?;
+        also_loaded(KMIP_LOADED_PROFILE, table, &text);
         // SAFETY: the caller's promise (kmipkit.h).
         unsafe { loaded_at(table, version, profile) }
     })
@@ -1909,7 +2000,8 @@ pub unsafe extern "C" fn kmip_profile_load_text(
             unsafe { memory::text(text) }?.ok_or_else(|| Failure::argument("text is required"))?;
         // SAFETY: C text of the caller (kmipkit.h).
         let version = unsafe { version_to_load(version, profile) }?;
-        let table = loaded(profiles::load_str(&text))?;
+        let table = profiles::load_str(&text)?;
+        also_loaded(KMIP_LOADED_PROFILE, table, &text);
         // SAFETY: the caller's promise (kmipkit.h).
         unsafe { loaded_at(table, version, profile) }
     })
@@ -1943,6 +2035,31 @@ pub unsafe extern "C" fn kmip_profile_settings(
         let profile = known(profile).ok_or_else(|| Failure::argument("profile is required"))?;
         // SAFETY: a structure of the caller that starts with its size.
         unsafe { memory::write_sized(settings, &kmip_settings::of(&profile.profile.settings())) }
+    })
+}
+
+/// Fills `naming` with how a client with these settings writes and reads JSON
+/// and XML, for a codec (`kmip_item_encode_naming`...) or a listener
+/// (`kmip_listener_options.naming`) that should do as it does: `settings` are
+/// those of the client (`kmip_client_settings`), and what they do not say is
+/// the standard's. All of `naming` is written but its `vendors`, which stay as
+/// they were: the products are not in the settings. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_settings_naming(
+    settings: *const kmip_settings,
+    naming: *mut kmip_naming,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: a structure of the caller that starts with its size.
+        let settings = unsafe { memory::sized(settings) }
+            .and_then(|settings| settings.numbers().settings())
+            .map_err(|failure| failure.at("settings"))?;
+        // SAFETY: as above.
+        let given = unsafe { memory::sized(naming) }.map_err(|failure| failure.at("naming"))?;
+        let filled = given.with(&settings.naming(&[]));
+        // SAFETY: as above.
+        unsafe { memory::write_sized(naming, &filled) }
     })
 }
 
@@ -2034,6 +2151,10 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
         tls = tls.signature_algorithms(algorithms);
     }
     if let Some(path) = text(options.crl_file)? {
+        tls = tls.crl_file(path);
+    }
+    // SAFETY: that many pointers, each null or C text (kmipkit.h).
+    for path in unsafe { memory::texts(&options.crl_files) }.map_err(|f| f.at("crl_files"))? {
         tls = tls.crl_file(path);
     }
     if let Some(pem) = bytes(options.crl_pem).map_err(|f| f.at("crl_pem"))? {
@@ -2266,16 +2387,9 @@ pub(crate) unsafe fn builder(options: *const kmip_options) -> Result<ClientBuild
     if let Some(retry) = unsafe { retry_of(options.connect_retry, "connect_retry") }? {
         builder = builder.connect_retry(retry);
     }
-    builder = match options.connection {
-        0 => builder,
-        KMIP_CONNECTION_PERSISTENT => builder.connection(Connection::Persistent),
-        KMIP_CONNECTION_PER_REQUEST => builder.connection(Connection::PerRequest),
-        _ => {
-            return Err(Failure::argument(
-                "connection is not one of KMIP_CONNECTION_*",
-            ));
-        }
-    };
+    if let Some(connection) = connection_of(&options)? {
+        builder = builder.connection(connection);
+    }
     if let Some(trace) = tracer(options.trace, options.trace_user) {
         builder = builder.trace(trace);
     }
@@ -2695,7 +2809,8 @@ pub unsafe extern "C" fn kmip_pool_size(pool_pointer: *const kmip_pool) -> usize
     guard_value(0, || pool(pool_pointer).map_or(0, Pool::size))
 }
 
-/// How many connections are open and not in use.
+/// How many connections nobody is using. One that was closed, after a failure, a cancelled
+/// request or each request, counts too: its next request opens it again.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_pool_idle(pool_pointer: *const kmip_pool) -> usize {
     guard_value(0, || pool(pool_pointer).map_or(0, Pool::idle))
@@ -2715,8 +2830,8 @@ pub unsafe extern "C" fn kmip_pool_in_use(pool_pointer: *const kmip_pool) -> usi
 /// of a client lent before fail with `KMIP_STATUS_CONFIGURATION`, and nothing
 /// is sent. The connections nobody uses are closed now, and that of each
 /// client lent when it is freed. The clients and the pool are still to be
-/// freed. Closing twice does nothing. Null is accepted. From
-/// 1.5.0 on.
+/// freed. Closing twice does nothing. Null is accepted. It does not wait for
+/// the calls under way: `kmip_pool_close_and_wait` does. From 1.5.0 on.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_pool_close(pool_pointer: *const kmip_pool) {
     guard_void(|| {
@@ -2724,6 +2839,26 @@ pub unsafe extern "C" fn kmip_pool_close(pool_pointer: *const kmip_pool) {
             pool.close();
         }
     })
+}
+
+/// `kmip_pool_close`, and waits until no request of the clients it lent is
+/// under way. It does not wait for those clients to be freed. Not to be called
+/// from a function that a request waits for (a trace, a request hook, a
+/// `kmip_transport`): it would wait for itself. Null is accepted. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_pool_close_and_wait(pool_pointer: *const kmip_pool) {
+    guard_void(|| {
+        if let Ok(pool) = pool(pool_pointer) {
+            pool.close_and_wait();
+        }
+    })
+}
+
+/// Whether the pool was closed (`kmip_pool_close`, `kmip_pool_close_and_wait`).
+/// True if `pool` is null. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_pool_is_closed(pool_pointer: *const kmip_pool) -> bool {
+    guard_value(true, || pool(pool_pointer).map_or(true, Pool::is_closed))
 }
 
 /// Closes the pool, as `kmip_pool_close` does, and frees it. No other call may
@@ -2798,7 +2933,8 @@ pub unsafe extern "C" fn kmip_reply_set(reply: *mut kmip_reply, data: *const u8,
 /// Says why there is no answer: the exchange fails, also if an answer was
 /// given, with `KMIP_STATUS_CONNECTION`, and the transport is closed.
 /// `message` is copied, and may be null. If nothing was sent and the
-/// connection is as it was, `kmip_reply_fail_unsent`.
+/// connection is as it was, `kmip_reply_fail_unsent`; to say another kind of
+/// error, `kmip_reply_fail_with`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_reply_fail(reply: *mut kmip_reply, message: *const c_char) {
     guard_void(|| {
@@ -2807,6 +2943,28 @@ pub unsafe extern "C" fn kmip_reply_fail(reply: *mut kmip_reply, message: *const
             // SAFETY: as above.
             let message = unsafe { memory::reason(message) };
             reply.failure = Some(failed(message));
+        }
+    })
+}
+
+/// `kmip_reply_fail` with the kind of error the call fails with, as those of the
+/// library's own connections: `KMIP_STATUS_TIMEOUT` (the time of
+/// `limit_next_exchange` was over), `KMIP_STATUS_TLS` (the TLS handshake
+/// failed, so that nothing was sent), `KMIP_STATUS_HTTP` or
+/// `KMIP_STATUS_INVALID_RESPONSE`. Any other `status` is
+/// `KMIP_STATUS_CONNECTION`. The transport is closed. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_reply_fail_with(
+    reply: *mut kmip_reply,
+    status: kmip_status,
+    message: *const c_char,
+) {
+    guard_void(|| {
+        // SAFETY: the reply given to the function of the transport; C text.
+        if let Some(reply) = unsafe { reply.as_mut() } {
+            // SAFETY: as above.
+            let message = unsafe { memory::reason(message) };
+            reply.failure = Some(failed_with(status, message));
         }
     })
 }
@@ -2872,7 +3030,7 @@ pub struct kmip_transport {
     /// Sends one request message (in TTLV, or in `encoding`) and leaves the
     /// response, written in the same, in `reply`
     /// with `kmip_reply_set`, or the reason there is none with
-    /// `kmip_reply_fail`.
+    /// `kmip_reply_fail` or `kmip_reply_fail_with`.
     pub exchange: Option<unsafe extern "C" fn(*mut c_void, *const u8, usize, *mut kmip_reply)>,
     /// Called once: when the client is freed; when an exchange fails (the
     /// function said `kmip_reply_fail`, or gave no answer), since a late
@@ -3076,6 +3234,22 @@ pub(crate) fn failed(why: Option<String>) -> transport::Error {
     transport::Error::Io(io::Error::other(why.unwrap_or_else(|| NO_RESPONSE.into())))
 }
 
+/// The error of a transport that says its kind, which decides that of the call.
+pub(crate) fn failed_with(status: kmip_status, why: Option<String>) -> transport::Error {
+    const TIMEOUT: u32 = ErrorKind::Timeout.code();
+    const TLS: u32 = ErrorKind::Tls.code();
+    const HTTP: u32 = ErrorKind::Http.code();
+    const INVALID_RESPONSE: u32 = ErrorKind::InvalidResponse.code();
+    let said = |why: Option<String>| why.unwrap_or_else(|| NO_RESPONSE.into());
+    match status {
+        TIMEOUT => transport::Error::Io(io::Error::new(io::ErrorKind::TimedOut, said(why))),
+        TLS => transport::Error::Handshake(said(why)),
+        HTTP => transport::Error::Http(said(why)),
+        INVALID_RESPONSE => transport::Error::Framing(DecodeError::other(said(why))),
+        _ => failed(why),
+    }
+}
+
 /// The error of a transport that sent nothing and can be used again.
 pub(crate) fn unsent(why: Option<String>) -> transport::Error {
     transport::Error::Configuration(match why {
@@ -3274,7 +3448,7 @@ pub unsafe extern "C" fn kmip_vendor_product(name: *const c_char) -> *const c_ch
 ///
 /// The same table loaded again is the one loaded first. The file is refused,
 /// with all that is wrong in the message of the error, each with its line and
-/// key (`KMIP_STATUS_INVALID_ARGUMENT`), if it is not in the format, if it uses a
+/// key (`KMIP_STATUS_INVALID_ARGUMENT`; as values, `kmip_error_problem_at`), if it is not in the format, if it uses a
 /// number or a name KMIP does not leave to vendors, if it says something else
 /// than the table the library has of that product, or if the program has
 /// loaded as many as it may (256). Its `attributes` are checked and not kept:
@@ -3289,8 +3463,10 @@ pub unsafe extern "C" fn kmip_vendor_load_file(
         // SAFETY: C text of the caller (kmipkit.h).
         let path =
             unsafe { memory::text(path) }?.ok_or_else(|| Failure::argument("path is required"))?;
+        let (vendor, text) = vendors::load_file_and_text(path).map_err(profiles::Error::Load)?;
+        also_loaded(KMIP_LOADED_VENDOR, vendor, &text);
         // SAFETY: the caller's promise (kmipkit.h).
-        unsafe { vendor_loaded(vendors::load_file(path), product) }
+        unsafe { vendor_loaded(vendor, product) }
     })
 }
 
@@ -3306,8 +3482,29 @@ pub unsafe extern "C" fn kmip_vendor_load_text(
         // SAFETY: C text of the caller (kmipkit.h).
         let text =
             unsafe { memory::text(text) }?.ok_or_else(|| Failure::argument("text is required"))?;
+        let vendor = vendors::load_str(&text).map_err(profiles::Error::Load)?;
+        also_loaded(KMIP_LOADED_VENDOR, vendor, &text);
         // SAFETY: the caller's promise (kmipkit.h).
-        unsafe { vendor_loaded(vendors::load_str(&text), product) }
+        unsafe { vendor_loaded(vendor, product) }
+    })
+}
+
+/// Checks the text of a `vendor.yaml` without loading it, as the command
+/// `kmipkit vendor check` does: `KMIP_STATUS_OK`, or the error has all that is
+/// wrong (`kmip_error_problem_at`). It is stricter than `kmip_vendor_load_text`
+/// in one thing: the file has to be in the format of now, and one of KMIPKit
+/// 1.5.0, without `format`, is refused. It is not compared with the tables the
+/// library has of that product. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_vendor_validate(
+    text: *const c_char,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: C text of the caller (kmipkit.h).
+        let text =
+            unsafe { memory::text(text) }?.ok_or_else(|| Failure::argument("text is required"))?;
+        Ok(vendors::check(&text).map_err(profiles::Error::Load)?)
     })
 }
 
@@ -3316,10 +3513,9 @@ pub unsafe extern "C" fn kmip_vendor_load_text(
 /// # Safety
 /// `product` is null or a place to write a pointer.
 unsafe fn vendor_loaded(
-    vendor: Result<&'static Vendor, vendors::LoadError>,
+    vendor: &'static Vendor,
     product: *mut *const c_char,
 ) -> Result<(), Failure> {
-    let vendor = vendor.map_err(profiles::Error::Load)?;
     if !product.is_null() {
         // SAFETY: the caller's promise.
         unsafe { product.write(memory::static_text(vendor.product)) };
@@ -3537,6 +3733,22 @@ mod tests {
     use super::*;
 
     static TOLD: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+    /// The profile and the settings are those of the connection.
+    #[test]
+    fn a_refusal_says_the_profile_the_request_was_written_with() {
+        let profile = profiles::cosmian_kms("5.30.0").unwrap();
+        let settings = Settings::new().mask_names(MaskNames::Number);
+        let sent = kmipkit::client::Sent::new(Encoding::Json, settings, Some(profile))
+            .with_operation(spec::Operation::Get);
+        let sent = Sent::of(&sent);
+        // SAFETY: what `sent` keeps, and a profile that is never freed.
+        let (settings, profile) = unsafe { (&*sent.c.settings, &*sent.c.profile) };
+        assert_eq!(settings.mask_names, KMIP_MASK_NAMES_NUMBER);
+        assert_eq!(settings.tag_names, 0);
+        assert_eq!(profile.profile.product_name(), "Cosmian KMS");
+        assert_eq!(sent.c.operation, spec::Operation::Get.value());
+    }
 
     /// A transport that gives an answer and then says that it failed, or
     /// gives none after all, did not answer.

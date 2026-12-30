@@ -7,9 +7,13 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) by
 compatibility: of the program, its options, its exit status and the shapes of
 its `--json`, which scripts depend on.
 
-A change to the crate adds a line under **Unreleased** in the same commit.
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
 
 ## [Unreleased]
+
+## [1.6.0] - 2026-12-30
 
 ### Added
 
@@ -119,12 +123,6 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
-- `kmipkit key create --algorithm DSA` without `--length` is wrong usage: it asked for 256 bits, which is no DSA key.
-- The help of `kmipkit encrypt` and `kmipkit decrypt` says when to use `kmipkit crypto encrypt` and
-  `kmipkit crypto decrypt`.
-- `kmipkit key export --json` always has `key_hex`, null without `--show`.
-- With a user name and a device, the user name goes first in each request, as in every language.
-  KMIP gives the order no meaning.
 - Breaking: `kmipkit rewrap` needs `--from ID`, the KMS key the file is sealed with, as `rewrap-all`
   does. A file that names another key is refused and left as it was
   ([docs/cli/envelope.md](../../docs/cli/envelope.md#kmipkit-rewrap-file)).
@@ -140,6 +138,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   that is set is wrong usage, and no password is sent; the same for `device-password-file` and `KMIP_DEVICE_PASSWORD` or
   `KMIP_DEVICE_PASSWORD_FILE`, and for `credential-file` and `KMIP_CREDENTIAL_FILE`.
   With `KMIP_SERVER` the variable wins, as before ([docs/cli.md](../../docs/cli.md#the-connection)).
+- Breaking: the password is asked for on a terminal only once it does not show what is typed. If the terminal
+  cannot hide it, and always on Windows, it is an error: give the password with `KMIP_PASSWORD` or
+  `--password-file` ([docs/cli.md](../../docs/cli.md#the-connection)).
 - Breaking: `-` is the standard input for `key show`, `activate`, `revoke`, `destroy` and `rotate`, which took it for an
   identifier, and for `key import`, which took it for the name of a file. Such a file is `./-`, and such an object is
   named by a line `-` of the standard input. `key revoke` and `key destroy` need `--yes` with it
@@ -148,18 +149,27 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   with `--policy`: a request that a rule refuses is not sent ([docs/cli/policy.md](../../docs/cli/policy.md)).
 - Breaking: `kmipkit policy rotate` ends with exit status 1 if the server does not give all its keys, and says so, also in the
   `complete` of `--json`.
-- Breaking: `kmipkit run` with `kmip@name=NAME` asks for every page of the objects with that name. If the server has more than
-  it gives, or that is not known, the program does not run ([docs/cli/run.md](../../docs/cli/run.md)).
+- Breaking: `kmipkit run` with `kmip@name=NAME` asks for every page of the objects with that name. If the
+  server may have more of them than it gives, the program does not run
+  ([docs/cli/run.md](../../docs/cli/run.md)).
 - Breaking: `kmipkit key create --recipe` with `--algorithm`, `--length`, `--usage` or `--group` is wrong usage. They did
   nothing: the recipe says what the key is.
 - Breaking: `kmipkit transfer --table` does not take the file of `--journal`, nor one that has only a part of the first line
   of a table. A table of an earlier run is replaced once the new one is whole.
+- `kmipkit key create --algorithm DSA` without `--length` is wrong usage: it asked for 256 bits, which is no DSA key.
+- The help of `kmipkit encrypt` and `kmipkit decrypt` says when to use `kmipkit crypto encrypt` and
+  `kmipkit crypto decrypt`.
+- `kmipkit key export --json` always has `key_hex`, null without `--show`.
+- With a user name and a device, the user name goes first in each request, as in every language.
+  KMIP gives the order no meaning.
 - `kmipkit key list` takes identifiers of up to 64 MiB in all: more is an error
   ([docs/cli/key.md](../../docs/cli/key.md#kmipkit-key-list)).
 - What reads every key or certificate of the server (`kmipkit inventory`, `kmipkit policy inventory`,
   `kmipkit policy rotate`, `kmipkit policy migrate` and `kmipkit certificate expiring`) takes an hour at most, or what
   `--time-limit SECONDS` says ([docs/cli/policy.md](../../docs/cli/policy.md#kmipkit-inventory)). If the server has not ended
   its list by then, it is an error; what was listed and not read yet has its error in its line.
+- A transfer with no object chosen (an empty list, and in Go neither `Everything` nor `Only`) says
+  so in the notes of its report ([moving keys](../../docs/transfer.md)). It moves nothing, as before.
 
 ### Fixed
 
@@ -171,7 +181,6 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   is shown as `\n`, and a tab and the line separators of Unicode are escaped. Some commands did it already.
 - An output that cannot be written, as on a full disk, ends with exit status 1. A reader that went away (`| head`) is still no
   failure.
-- The password is asked for on a terminal only once it does not show what is typed.
 - The error of an option that does not exist has the name of the option, and not its value.
 - The commands that `kmipkit key create --activate` suggests when the key is not activated have its
   identifier only if it is of letters, digits and `-_.:`; if not, they say `ID`.
@@ -392,7 +401,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   from `KMIP_PASSWORD`, a file only its owner reads, or asked without echo.
   Output for people or `--json`; exit status 0, 1, 2 or 3.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/cli-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

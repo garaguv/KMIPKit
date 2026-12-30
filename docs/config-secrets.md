@@ -42,6 +42,10 @@ A server may give more objects than those with the name, and each is asked about
 (`kmipkit.exchange-timeout`, `KmipKit:ExchangeTimeout`: 120 seconds by default). After that it
 is as if the KMS did not answer.
 
+From 1.6.0 on it is an error too if the KMS may have more objects with the name than it gives: it
+says so (*Located Items*), or it does not, and gives the same ones again when it is asked for the next
+(*Offset Items*). Name the secret by its identifier then.
+
 ## What it may be
 
 | Object | The setting gets |

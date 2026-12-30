@@ -116,7 +116,7 @@ test('an RSA key decrypts with OAEP', async () => {
   ] as const) {
     await assert.rejects(
       key.decrypt(Buffer.alloc(256), { hashingAlgorithm }),
-      (error) => error instanceof ConfigurationError && error.nothingWasSent,
+      (error) => error instanceof ConfigurationError && !error.nothingWasSent,
     );
   }
   await assert.rejects(rsa.decrypt(MESSAGE, {} as never), TypeError);
@@ -137,7 +137,7 @@ test('what would not verify is refused', async () => {
   for (const [key, data, options] of refused) {
     await assert.rejects(
       key.sign(data, options),
-      (error) => error instanceof ConfigurationError && error.nothingWasSent,
+      (error) => error instanceof ConfigurationError && !error.nothingWasSent,
       JSON.stringify(options),
     );
   }

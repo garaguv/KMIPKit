@@ -7,9 +7,13 @@ written here. The format is
 configuration, of what the objects and their attributes are, and of the functions and
 mechanisms.
 
-A change to the module adds a line under **Unreleased** in the same commit.
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
 
 ## [Unreleased]
+
+## [1.6.0] - 2026-12-30
 
 ### Added
 
@@ -32,15 +36,19 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
-- With a user name (or a PIN) and a device, the user name goes first in each request, as in every
-  language. KMIP gives the order no meaning.
-- A search has 86,400 seconds, a day, if `find-timeout` does not say. It had no limit, and the largest token that
-  the module holds takes less.
 - Breaking: as a provider of OpenSSL, the module uses only the keys that `keys` names, in the section of `openssl.cnf`
   that names the module: `keys = pkcs11:token=default;object=web;type=private`, with commas between several. Without it no
   key is used. `keys = *` is any ([docs/pkcs11.md](../../docs/pkcs11.md#as-a-provider-of-openssl)).
 - Breaking: `C_VerifyInit` asks the KMS for the *State* and the *Cryptographic Usage Mask* that the public key has then. It is one
   request for each verification, which needs the KMS to answer.
+- Breaking: a search by `CKA_LABEL`, or for the key of `object=` as a provider of OpenSSL, is `CKR_DEVICE_ERROR` if
+  the KMS may have more objects with that label than it gives: it says so, or gives the same ones again when it is
+  asked for the next. It gave those it had. The log says which, and a list without a label is given with a
+  warning there ([docs/pkcs11.md](../../docs/pkcs11.md#how-long-a-search-may-take)).
+- With a user name (or a PIN) and a device, the user name goes first in each request, as in every
+  language. KMIP gives the order no meaning.
+- A search has 86,400 seconds, a day, if `find-timeout` does not say. It had no limit, and the largest token that
+  the module holds takes less.
 - The identifiers of a search take up to 64 MiB, and the objects that a token remembers up to 512 MiB. More is
   `CKR_DEVICE_ERROR`. Those that `remember-labels` keeps take up to 64 MiB too: when they do not fit,
   they are forgotten, and the KMS is asked again.
@@ -153,7 +161,8 @@ The first release.
   made, changed or destroyed. What a child of `fork` keeps of its parent is in
   docs/pkcs11.md, *Safety*.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/pkcs11-v1.5.1...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/pkcs11-v1.6.0...HEAD
+[1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0

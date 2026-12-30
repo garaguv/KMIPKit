@@ -440,8 +440,12 @@ If it was the *Re-key* that failed, and not because the server or the hook
 refused it, the server may have made the key: before trying again, ask for it
 by name ([why](../agility.md#rotating-a-key)).
 
-In a function that returns the library's `Error`, `?` makes one of it: that
-of `Client`, or an `Error::Refused` with the text, in an `Error::LaterRequest` (from 1.6.0 on).
+In a function that returns the library's `Error`, `?` makes one of the `KeyError`:
+
+- of `Client(error)`, that same `error`;
+- of a `NotVerified` whose `nothing_was_sent` is true (as when the same key or the same signature
+  is given twice), an `Error::Refused` with its text;
+- of any other, an `Error::LaterRequest` (from 1.6.0 on) that has inside an `Error::Refused` with its text.
 
 `inventory` returns the `keys`, each an
 `InventoryKey`, and `complete`, `false` if the server did not give every
@@ -639,6 +643,24 @@ fn example(
     Ok(())
 }
 ```
+
+### A task a request at a time
+
+A program that sends the requests [its own way](../agility.md#a-task-a-request-at-a-time) begins the
+task with `guard.steps(asked, version)`: `asked` is an `Asked` (`Key`, `Rotate`, `Inventory`, `Migrate`,
+`Reencrypt`, `SignDual` or `VerifyDual`). `Steps::inventory`, `Steps::certificates` and
+`Steps::renew_certificate` need no guard. `next(None)` gives the first `Next`, and
+`next(Some(answer))` the one after it:
+
+| `Next` | What to do |
+|---|---|
+| `Send(step)` | Send the `Step`: its `operation`, and its fields as KMIP writes them. The answer is `SendAnswer::Payload`, its *Response Payload* in TTLV, or `SendAnswer::Failed` |
+| `SendTogether(steps)` | Send them in one batch, with *Ephemeral* on those that are `ephemeral`. The answer is `SendAnswer::Together`, with that of each, or one `Failed` for all |
+| `Done(done)` | It ended: `done` has the key, the problems, and the result as JSON |
+
+`StepsError::Sending` is the failure that the program gave, `StepsError::Key` one of the task, and
+`StepsError::Misused` an answer that is missing, which changes nothing. To stop, drop it; if there may be a
+new key, give a `Failed` for each request until `Done`, which has it.
 
 ## Certificates that expire, and their renewal
 
@@ -845,7 +867,7 @@ They fail with a `KeyError`, which has four more:
 | `Unfinished` | Of `migrate`: there are keys of an earlier migration it does not go on with. It has an `Unfinished`: `named` (the key with the name, if any), `replaced` (the old keys: **the data is under them**), `waiting` (the new ones) and a `message` that says what to do. |
 | `PlaintextNeeded` | Of `reencrypt`: the server cannot do it without giving the plaintext, and the program did not allow it. |
 | `WrongData` | Of `reencrypt`: what the server encrypted does not decrypt to the same, or has no tag. Keep the old data. |
-| `NotVerified { message, checks }` | Of `verify_dual`: the signatures are not what was asked for. `checks` is what each is; `None` if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length. |
+| `NotVerified { message, checks, nothing_was_sent }` | Of `verify_dual`: the signatures are not what was asked for. `checks` is what each is; `None` if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length. `nothing_was_sent` (from 1.6.0 on) is true if it was refused before any request. |
 
 With the feature `tokio`, each has its `_async`.
 
@@ -1731,9 +1753,10 @@ The rest of the listener is in the `ListenerConfig` the server is given: how
 long to wait for each read and write (`timeout`) and for a connection
 (`accept_timeout`), how long a whole message may take (`message_timeout`), and
 the largest message and the deepest nesting accepted (`limits`)
-([the settings of a listener](../configuration.md#listeners)). A central server
-needs no message over 2 MiB: give its listener limits with `max_message_size` at
-`DEFAULT_MAX_MESSAGE_SIZE`, as the program does.
+([the settings of a listener](../configuration.md#listeners)); and whom it lets in:
+the revocation lists (`crl_file`, `crl_pem`) and the names of the certificates
+(`server_name`). A listener that says no `limits` has those of a central server, from
+1.6.0 on: 2 MiB (`DEFAULT_MAX_MESSAGE_SIZE`), 64 levels and 16,384 items.
 
 What it does is logged under `kmipkit::agility`: versions published at
 `info`, files left out and versions refused at `warn`.
@@ -2256,3 +2279,6 @@ kmipkit  connection 2
 trouble: true
 in force: ["payments"]
 ```
+
+`to_json()` of a `KmsReport`, of a `CheckAnswer`, of a `ClientReport`, of an `Inventory` and of a `CertificateInventory` is the document that [every language gives](../agility.md#the-reports-as-json)
+(from 1.6.0 on).

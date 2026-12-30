@@ -5,8 +5,10 @@ import java.lang.foreign.MemorySegment;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.ref.WeakReference;
+import java.net.SocketTimeoutException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
@@ -282,6 +284,17 @@ final class Upcalls {
         return failure instanceof KmipException error && error.kind() == ErrorKind.CONFIGURATION;
     }
 
+    /** The kind of failure that what a transport threw says. */
+    private static ErrorKind kindOf(Throwable failure) {
+        if (failure instanceof KmipException error) {
+            return error.kind();
+        }
+        // Those of java.net.http by their names: a runtime may not have that module.
+        return failure instanceof SocketTimeoutException || failure instanceof TimeoutException
+            || failure != null && failure.getClass().getName().matches("java\\.net\\.http\\.Http(Connect)?TimeoutException")
+            ? ErrorKind.TIMEOUT : ErrorKind.CONNECTION;
+    }
+
     /** A transport of the caller ({@link Transport}). */
     static final class Transports {
         static final MemorySegment EXCHANGE =
@@ -368,13 +381,14 @@ final class Upcalls {
         }
 
         private static void fail(MemorySegment reply, Throwable failure) {
-            String reason = failure.getMessage() != null ? failure.getMessage() : failure.toString();
-            if (sentNothing(failure)) {
-                try (Marshal marshal = new Marshal()) {
-                    Native.kmip_reply_fail_unsent(reply, marshal.cText(reason));
+            try (Marshal marshal = new Marshal()) {
+                MemorySegment reason = marshal.cText(
+                    failure.getMessage() != null ? failure.getMessage() : failure.toString());
+                if (sentNothing(failure)) {
+                    Native.kmip_reply_fail_unsent(reply, reason);
+                } else {
+                    Native.kmip_reply_fail_with(reply, kindOf(failure).number(), reason);
                 }
-            } else {
-                fail(reply, reason);
             }
         }
 
@@ -389,6 +403,8 @@ final class Upcalls {
                 Object target = TARGETS.remove(user.address());
                 if (target instanceof Transport transport) {
                     transport.close();
+                } else if (target instanceof Client.Relayed relayed) {
+                    relayed.close();
                 }
             });
         }
@@ -477,19 +493,19 @@ final class Upcalls {
             if (failure != null) {
                 Throwable cause = failure instanceof java.util.concurrent.CompletionException
                     && failure.getCause() != null ? failure.getCause() : failure;
-                give(null, sentNothing(cause),
+                give(null, cause,
                     () -> cause.getMessage() != null ? cause.getMessage() : cause.toString());
             } else {
-                give(response, false, () -> "the stage of AsyncTransport.exchange gave null: it gives the response "
+                give(response, null, () -> "the stage of AsyncTransport.exchange gave null: it gives the response "
                     + "message, or fails to say there is none");
             }
         }
 
         void fail(String reason) {
-            give(null, false, () -> reason);
+            give(null, null, () -> reason);
         }
 
-        private void give(byte[] response, boolean unsent, Supplier<String> reason) {
+        private void give(byte[] response, Throwable failure, Supplier<String> reason) {
             MemorySegment waiting = reply.getAndSet(null);
             if (waiting == null) {
                 return;
@@ -503,10 +519,10 @@ final class Upcalls {
                 } else {
                     MemorySegment text = marshal.cText(reason.get());
                     given = true;
-                    if (unsent) {
+                    if (sentNothing(failure)) {
                         Native.kmip_async_reply_fail_unsent(waiting, text);
                     } else {
-                        Native.kmip_async_reply_fail(waiting, text);
+                        Native.kmip_async_reply_fail_with(waiting, kindOf(failure).number(), text);
                     }
                 }
             } finally {

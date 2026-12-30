@@ -42,8 +42,8 @@ msgid "Pure Go: `CGO_ENABLED=0` does not build it ([cgo, what it costs](1)). A c
 msgstr "純粋な Go ではありません。`CGO_ENABLED=0` ではビルドできません（[cgo とその代償](1)）。暗号ライブラリでもなく、計算するのはサーバーです。例外は、プログラムの中で作る、[エンベロープ](2)がシールするデータと、[ブラインドインデックス](3)のフィンガープリントです。KMIP サーバーでもありません。"
 
 #: docs/go.md
-msgid "Version 1.5.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.5.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "バージョン 1.5.1（`kmipkit.ModuleVersion`。最初の安定版は 1.0.0）: `go get` が取得するタグ `bindings/go/v1.5.1` です（[インストール](1)）。それぞれのリリースはタグ `bindings/go/vX.Y.Z` で、[変更履歴](2)があります。プログラムには、ビルドの対象の ABI の `kmipkit_c` が必要です（[リリース](3)）。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
+msgid "Version 1.6.0 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.0`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgstr "バージョン 1.6.0（`kmipkit.ModuleVersion`。最初の安定版は 1.0.0）: `go get` が取得するタグ `bindings/go/v1.6.0` です（[インストール](1)）。それぞれのリリースはタグ `bindings/go/vX.Y.Z` で、[変更履歴](2)があります。プログラムには、ビルドの対象の ABI の `kmipkit_c` が必要です（[リリース](3)）。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
 
 #: docs/go.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Node.js](7)."
@@ -330,8 +330,8 @@ msgid "The package imports nothing outside the standard library: `go.mod` has no
 msgstr "パッケージは、標準ライブラリのほかに何もインポートしません。`go.mod` に `require` はありません。"
 
 #: docs/go/install.md
-msgid "The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of its repository); the first was `bindings/go/v0.1.0`, the latest is `bindings/go/v1.5.1`. Two things are needed: the Go package, which `go get` fetches, and the native library `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it without making every download of the repository heavy). From 1.1.0 on one command fetches it:"
-msgstr "モジュールは、タグ `bindings/go/vX.Y.Z`（リポジトリのサブディレクトリにあるモジュールに Go が求める形）でリリースされます。最初は `bindings/go/v0.1.0`、最新は `bindings/go/v1.5.1` です。必要なものは 2 つです: `go get` が取得する Go のパッケージと、`go get` が取得しないネイティブライブラリ `kmipkit_c`（Go モジュールに入れると、リポジトリのダウンロードがすべて重くなってしまいます）。1.1.0 以降は、1 つのコマンドで取得できます。"
+msgid "The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of its repository); the first was `bindings/go/v0.1.0`, the latest is `bindings/go/v1.6.0`. Two things are needed: the Go package, which `go get` fetches, and the native library `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it without making every download of the repository heavy). From 1.1.0 on one command fetches it:"
+msgstr "モジュールは、タグ `bindings/go/vX.Y.Z`（リポジトリのサブディレクトリにあるモジュールに Go が求める形）でリリースされます。最初は `bindings/go/v0.1.0`、最新は `bindings/go/v1.6.0` です。必要なものは 2 つです: `go get` が取得する Go のパッケージと、`go get` が取得しないネイティブライブラリ `kmipkit_c`（Go モジュールに入れると、リポジトリのダウンロードがすべて重くなってしまいます）。1.1.0 以降は、1 つのコマンドで取得できます。"
 
 #: docs/go/install.md
 msgid "On Linux the library uses the system's OpenSSL 3 (`libssl.so.3`), which must be installed; on macOS and Windows it carries its own. To run with a FIPS provider: [FIPS 140](1). `kmipkit.OpenSSLVersion()` returns which OpenSSL the program runs with."
@@ -374,8 +374,8 @@ msgid "It is written with the standard library only, and builds without cgo and 
 msgstr "標準ライブラリだけで書かれていて、cgo も C ライブラリもなしでビルドできます。行うことを手で行う方法は、次の節にあります。"
 
 #: docs/go/install.md
-msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.5.1`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.5.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.1-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.5.1 are of ABI 2, the ABI the module 1.5.1 is built for: it does not compile against the headers of a library before 1.5.0, of ABI 1. Take the library 1.5.1. That of 1.5.0 works too, without what 1.5.1 [corrects in it](4). No Rust, cargo or clone is needed:"
-msgstr "C ライブラリのそれぞれのリリース `c-vX.Y.Z`（最新は `c-v1.5.1`）には、[GitHub のリリース](1)に、プラットフォームごとのアーカイブがあります: `linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64` 用の `kmipkit_c-1.5.1-<platform>.tar.gz` と、`kmipkit_c-1.5.1-windows-x86_64.zip`（[入っているもの](2)、[ダウンロードの照合方法](3)）。1.5.1 のアーカイブの ABI は 2 で、モジュール 1.5.1 のビルドの対象の ABI です。1.5.0 より前の、ABI 1 のライブラリのヘッダーではコンパイルできません。ライブラリ 1.5.1 を使ってください。1.5.0 のものも動作しますが、1.5.1 が[その中で修正したもの](4)は含まれません。Rust も cargo もクローンも必要ありません。"
+msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.6.0`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.6.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.6.0-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.6.0 are of ABI 2, the ABI the module 1.6.0 is built for. The module does not compile against the headers of an earlier library, which has not all the functions it calls. No Rust, cargo or clone is needed:"
+msgstr "C ライブラリのそれぞれのリリース `c-vX.Y.Z`（最新は `c-v1.6.0`）には、[GitHub のリリース](1)に、プラットフォームごとのアーカイブがあります: `linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64` 用の `kmipkit_c-1.6.0-<platform>.tar.gz` と、`kmipkit_c-1.6.0-windows-x86_64.zip`（[入っているもの](2)、[ダウンロードの照合方法](3)）。1.6.0 のアーカイブの ABI は 2 で、モジュール 1.6.0 のビルドの対象の ABI です。以前のライブラリには、モジュールが呼び出す関数がすべてはないので、そのヘッダーではコンパイルできません。Rust も cargo もクローンも必要ありません。"
 
 #: docs/go/install.md
 msgid "Unpack it anywhere, and point pkg-config at its `lib/pkgconfig`. Its `kmipkit.pc` finds the headers and the library from where it is, but adds no rpath, so the program must also be told where the library is when it runs: with an rpath written into it when it is linked, or, on Linux, with `LD_LIBRARY_PATH` each time it runs. On macOS the library is named `@rpath/libkmipkit_c.2.dylib`, so the rpath is the way. With `<archive>` the directory it was unpacked into:"
@@ -390,8 +390,8 @@ msgid "The Linux archives link the system's OpenSSL 3 (`libssl.so.3`), which mus
 msgstr "Linux のアーカイブはシステムの OpenSSL 3（`libssl.so.3`）にリンクするので、インストールされていなければなりません。macOS と Windows のアーカイブは OpenSSL を内蔵しています。Windows のアーカイブに `kmipkit.pc` はありません。[Windows の場合](1)のようにタグ `kmipkit_manual` でビルドし、`include/` を `CGO_CFLAGS` に、`bin/kmipkit_c.dll` を `CGO_LDFLAGS` に、`bin/` を `PATH` に指定してください（アーカイブでは試していません。CI は、Windows で cargo を使ってライブラリをビルドします）。ライブラリの取得元を変えた後は、`go build -a` で 1 回ビルドしてください（[ビルドキャッシュ](2)）。"
 
 #: docs/go/install.md
-msgid "For a platform without an archive, a library with other features, or a change not released yet: build it from a clone, at the tag of a release (`c-v1.5.1`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
-msgstr "アーカイブのないプラットフォーム、ほかの機能を持つライブラリ、まだリリースされていない変更では、クローンから、リリースのタグ（`c-v1.5.1`）または `main` でビルドしてください。Rust 1.94 以降と、ヘッダーを含む OpenSSL 3 が必要です（[platforms.md](1)）。"
+msgid "For a platform without an archive, a library with other features, or a change not released yet: build it from a clone, at the tag of a release (`c-v1.6.0`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
+msgstr "アーカイブのないプラットフォーム、ほかの機能を持つライブラリ、まだリリースされていない変更では、クローンから、リリースのタグ（`c-v1.6.0`）または `main` でビルドしてください。Rust 1.94 以降と、ヘッダーを含む OpenSSL 3 が必要です（[platforms.md](1)）。"
 
 #: docs/go/install.md
 msgid "`make install` builds the library for release with cargo and installs the headers, the shared library named for its ABI (`libkmipkit_c.so.2`, and the link `libkmipkit_c.so`; macOS `libkmipkit_c.2.dylib` and `libkmipkit_c.dylib`), `libkmipkit_c.a`, and `lib/pkgconfig/kmipkit.pc` ([the C guide](1) has the details). With the default `PREFIX=/usr/local` (and `sudo`), pkg-config and the system's loader already look there; under another prefix, say where:"
@@ -402,8 +402,8 @@ msgid "The package, with go get"
 msgstr "go get によるパッケージ"
 
 #: docs/go/install.md
-msgid "`@v1.5.1` is the tag `bindings/go/v1.5.1`, published with 1.5.1. When it made the tag, the release workflow asked proxy.golang.org for the version, so that the proxy keeps it and pkg.go.dev lists it ([releases](1)). With no version, `go get` takes the newest release. `@main`, or `@<commit>`, takes a commit that is not released, as a pseudo-version (for a commit after the tag, `v1.4.1-0.<date and time>-<commit>`), and needs a native library built from the same commit."
-msgstr "`@v1.5.1` は、1.5.1 とともに公開されたタグ `bindings/go/v1.5.1` です。タグを作ったとき、リリースのワークフローが proxy.golang.org にそのバージョンを求めたので、プロキシがそれを保持し、pkg.go.dev に載ります（[リリース](1)）。バージョンを指定しなければ、`go get` は最新のリリースを使います。`@main` または `@<commit>` は、リリースされていないコミットを擬似バージョン（タグの後のコミットでは `v1.4.1-0.<date and time>-<commit>`）として使い、同じコミットからビルドしたネイティブライブラリが必要です。"
+msgid "`@v1.6.0` is the tag `bindings/go/v1.6.0`, published with 1.6.0. When it made the tag, the release workflow asked proxy.golang.org for the version, so that the proxy keeps it and pkg.go.dev lists it ([releases](1)). With no version, `go get` takes the newest release. `@main`, or `@<commit>`, takes a commit that is not released, as a pseudo-version (for a commit after the tag, `v1.4.1-0.<date and time>-<commit>`), and needs a native library built from the same commit."
+msgstr "`@v1.6.0` は、1.6.0 とともに公開されたタグ `bindings/go/v1.6.0` です。タグを作ったとき、リリースのワークフローが proxy.golang.org にそのバージョンを求めたので、プロキシがそれを保持し、pkg.go.dev に載ります（[リリース](1)）。バージョンを指定しなければ、`go get` は最新のリリースを使います。`@main` または `@<commit>` は、リリースされていないコミットを擬似バージョン（タグの後のコミットでは `v1.4.1-0.<date and time>-<commit>`）として使い、同じコミットからビルドしたネイティブライブラリが必要です。"
 
 #: docs/go/install.md
 msgid "`go get` brings only the Go package: until the native library is installed, `go build` stops with `Package kmipkit was not found in the pkg-config search path` ([troubleshooting](1))."
@@ -978,8 +978,8 @@ msgid "The guide is [`docs/go.md`](1); the examples, one program per task, are i
 msgstr "ガイドは [`docs/go.md`](1)、作業ごとに 1 つのプログラムのサンプルは [`examples`](2) にあります。すべての型と関数のリファレンスは `go doc` にあります。"
 
 #: bindings/go/README.md
-msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.5.1`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
-msgstr "2 つの部分があります: `go get` が取得する Go のパッケージと、ABI 2 のネイティブライブラリ `kmipkit_c`。後者は、C ライブラリのリリースのアーカイブ（`c-v1.5.1`。Linux x86-64 と arm64、macOS arm64 と x86-64、Windows x86-64 用）、またはリポジトリのクローンからビルドしたもの（Rust 1.94 と、ヘッダーを含む OpenSSL 3）です。pkg-config（`kmipkit.pc`）、またはビルドタグ `kmipkit_manual` と `CGO_CFLAGS`/`CGO_LDFLAGS` で見つけます。ほかの cgo パッケージと同じく、C コンパイラーが必要です。なければ Go は cgo を無効にし、ビルドは `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler` で止まります。"
+msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.6.0`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
+msgstr "2 つの部分があります: `go get` が取得する Go のパッケージと、ABI 2 のネイティブライブラリ `kmipkit_c`。後者は、C ライブラリのリリースのアーカイブ（`c-v1.6.0`。Linux x86-64 と arm64、macOS arm64 と x86-64、Windows x86-64 用）、またはリポジトリのクローンからビルドしたもの（Rust 1.94 と、ヘッダーを含む OpenSSL 3）です。pkg-config（`kmipkit.pc`）、またはビルドタグ `kmipkit_manual` と `CGO_CFLAGS`/`CGO_LDFLAGS` で見つけます。ほかの cgo パッケージと同じく、C コンパイラーが必要です。なければ Go は cgo を無効にし、ビルドは `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler` で止まります。"
 
 #: bindings/go/README.md
 msgid "From 1.1.0 on the command `kmipkit-library` fetches that archive for your platform, checks it against the release's `SHA256SUMS`, unpacks it in your cache and prints what to set (it needs neither cgo nor the library):"
@@ -990,16 +990,16 @@ msgid "The archive can also be taken by hand ([installing](1))."
 msgstr "アーカイブは手で取得することもできます（[インストール](1)）。"
 
 #: bindings/go/README.md
-msgid "`go get` fetches the tag `bindings/go/v1.5.1`, through the default module proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It brings only the Go package: `go build` needs the native library above, found with pkg-config. The library built from source, and a clone with a `replace` for changes not released yet, work as well. All of it, with Windows, the build tags, static linking, cross-compiling and the race detector, is in [installing and building](1)."
-msgstr "`go get` は、Go 1.24 以降で、デフォルトのモジュールプロキシ、または Git 自体（`GOPROXY=direct`）から、タグ `bindings/go/v1.5.1` を取得します。入るのは Go のパッケージだけです。`go build` には、pkg-config で見つかる、上のネイティブライブラリが必要です。ソースからビルドしたライブラリと、まだリリースされていない変更のために `replace` を使うクローンも動作します。Windows、ビルドタグ、静的リンク、クロスコンパイル、レースディテクターも含めて、すべて[インストールとビルド](1)にあります。"
+msgid "`go get` fetches the tag `bindings/go/v1.6.0`, through the default module proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It brings only the Go package: `go build` needs the native library above, found with pkg-config. The library built from source, and a clone with a `replace` for changes not released yet, work as well. All of it, with Windows, the build tags, static linking, cross-compiling and the race detector, is in [installing and building](1)."
+msgstr "`go get` は、Go 1.24 以降で、デフォルトのモジュールプロキシ、または Git 自体（`GOPROXY=direct`）から、タグ `bindings/go/v1.6.0` を取得します。入るのは Go のパッケージだけです。`go build` には、pkg-config で見つかる、上のネイティブライブラリが必要です。ソースからビルドしたライブラリと、まだリリースされていない変更のために `replace` を使うクローンも動作します。Windows、ビルドタグ、静的リンク、クロスコンパイル、レースディテクターも含めて、すべて[インストールとビルド](1)にあります。"
 
 #: bindings/go/README.md
 msgid "`operations_gen.go`, `constants_gen.go` and `hints_gen.go` are generated by `cargo xtask go`, from the same source as the C header and from the headers: never edit them. The tests start the fake servers with the workspace's `crates/kmipkit-test-server`, which they build with cargo."
 msgstr "`operations_gen.go`、`constants_gen.go`、`hints_gen.go` は、C のヘッダーと同じソースとヘッダーから `cargo xtask go` が生成します。決して編集しないでください。テストは、cargo でビルドする、ワークスペースの `crates/kmipkit-test-server` で擬似サーバーを起動します。"
 
 #: bindings/go/README.md
-msgid "The module has its own version, `ModuleVersion` in [`version.go`](1) (1.5.1), released as a tag `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of the repository) by CI ([releases](2)); what changes is in the [changelog](3). The first release was 0.1.0, the latest is 1.5.1. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program run with a library of another ABI stops when it starts ([stability](4)). Apache-2.0, by the KMIPKit contributors ([`LICENSE`](5))."
-msgstr "モジュールには独自のバージョン、[`version.go`](1) の `ModuleVersion`（1.5.1）があり、CI がタグ `bindings/go/vX.Y.Z`（リポジトリのサブディレクトリにあるモジュールに Go が求める形）としてリリースします（[リリース](2)）。変更は[変更履歴](3)にあります。最初のリリースは 0.1.0、最新は 1.5.1 です。C ライブラリには独自のバージョンがあり、一致しなければならないのは ABI（`kmipkit.ABI`、2）です。別の ABI のライブラリで実行したプログラムは、起動時に止まります（[安定性](4)）。Apache-2.0、KMIPKit contributors によるものです（[`LICENSE`](5)）。"
+msgid "The module has its own version, `ModuleVersion` in [`version.go`](1) (1.6.0), released as a tag `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of the repository) by CI ([releases](2)); what changes is in the [changelog](3). The first release was 0.1.0, the latest is 1.6.0. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program run with a library of another ABI stops when it starts ([stability](4)). Apache-2.0, by the KMIPKit contributors ([`LICENSE`](5))."
+msgstr "モジュールには独自のバージョン、[`version.go`](1) の `ModuleVersion`（1.6.0）があり、CI がタグ `bindings/go/vX.Y.Z`（リポジトリのサブディレクトリにあるモジュールに Go が求める形）としてリリースします（[リリース](2)）。変更は[変更履歴](3)にあります。最初のリリースは 0.1.0、最新は 1.6.0 です。C ライブラリには独自のバージョンがあり、一致しなければならないのは ABI（`kmipkit.ABI`、2）です。別の ABI のライブラリで実行したプログラムは、起動時に止まります（[安定性](4)）。Apache-2.0、KMIPKit contributors によるものです（[`LICENSE`](5)）。"
 
 #: docs/go/connecting.md
 msgid "Part of the [Go guide](1). The program to start from is [`examples/connect`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
@@ -1278,6 +1278,10 @@ msgid "A transport that finds, before it writes anything, that it cannot send (a
 msgstr "何かを書き出す前に、送信できないと分かったトランスポート（トンネルには大きすぎるメッセージ、まだ確立していないトンネル）は、`&kmipkit.Error{Kind: kmipkit.StatusConfiguration, Message: why}`（単独で、または別のエラーに包んで）でそれを示します。呼び出しはその種類で失敗し、その `NothingWasSent` は true です。トランスポートは閉じられません。次の呼び出しがそれを使います。1.5.0 以降。"
 
 #: docs/go/connecting.md
+msgid "Whatever else `exchange` returns as its error is the kind `StatusConnection` in the call, and the transport is closed. A `*kmipkit.Error` of another kind that a connection fails with is that of the call too, from 1.6.0 on: `StatusTimeout`, `StatusTLS` (the handshake failed, so that nothing was sent), `StatusHTTP` and `StatusInvalidResponse`. A time-out of Go (a `net.Error` whose `Timeout` is true, as `context.DeadlineExceeded`), alone or wrapped, is `StatusTimeout`."
+msgstr "`exchange` がエラーとしてほかのものを返すと、呼び出しでは種類 `StatusConnection` になり、トランスポートは閉じられます。接続が失敗したときの、別の種類の `*kmipkit.Error` は、1.6.0 以降、呼び出しのエラーの種類にもなります: `StatusTimeout`、`StatusTLS`（ハンドシェイクが失敗し、何も送信されなかった）、`StatusHTTP`、`StatusInvalidResponse`。Go のタイムアウト（`context.DeadlineExceeded` のように、`Timeout` が true の `net.Error`）は、単独でも、ラップされていても、`StatusTimeout` です。"
+
+#: docs/go/connecting.md
 msgid "`Exchange` runs on the goroutine that called the client, inside the call: [what such a function may do](1)."
 msgstr "`Exchange` は、クライアントを呼び出した goroutine で、呼び出しの中で実行されます: [そのような関数が行ってよいこと](1)。"
 
@@ -1400,10 +1404,6 @@ msgstr "ショートカットは、プログラムが最もよく書く 24 の�
 #: docs/go/requests.md
 msgid "**A field no shortcut covers**: `ProtectionStorageMasks` of *Create*, `StorageStatusMask` and `ObjectGroupMember` of *Locate*, `Offset` of *Re-key*, a *Certificate Request* for *Certify*, data an earlier item of a batch produced. Either set it on the request a shortcut returned, or write the request whole."
 msgstr "**ショートカットが扱わないフィールド**: *Create* の `ProtectionStorageMasks`、*Locate* の `StorageStatusMask` と `ObjectGroupMember`、*Re-key* の `Offset`、*Certify* の *Certificate Request*、バッチの前の項目が生成したデータ。ショートカットが返したリクエストで設定するか、リクエストの全体を書きます。"
-
-#: docs/go/requests.md
-msgid "**An operation without a shortcut**: *Export*, *Check*, *Derive Key*, *Query*, *Hash*, *RNG Retrieve* and every other operation that is not among the 24 ([which have one](1))."
-msgstr "**ショートカットのない操作**: *Export*、*Check*、*Derive Key*、*Query*、*Hash*、*RNG Retrieve* など、24 に含まれないすべての操作（[ある操作](1)）。"
 
 #: docs/go/requests.md
 msgid "**A request built from data**, or by code that handles requests of any operation ([Send](1))."
@@ -1734,6 +1734,14 @@ msgid "A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Ty
 msgstr "別のオブジェクトへのリンクは、KMIP 2.0 と 2.1 では *Link Type* を持つ *Link*、3.0 ではリンクの種類ごとの属性（*Replacement Object Link* など）です。`kmipkit.LinkTag(linkType, version)` はあるバージョンでのリンクのタグを返し、`kmipkit.LinkAttribute(linkType, id, version)` は属性を作り、`item.Link()` はどちらの形も読み取ります。"
 
 #: docs/go/requests.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `LinkAttributeTo` takes an `ID` (`kmipkit.NameID(\"new-key\")`), and `item.LinkedID()` gives the `ID`, with its kind. From 1.6.0 on."
+msgstr "KMIP 3.0 では、リンクは、識別子の代わりにオブジェクトの *Name* を示すことがあります。`LinkAttributeTo` は `ID`（`kmipkit.NameID(\"new-key\")`）を受け取り、`item.LinkedID()` は `ID` を種類とともに返します。1.6.0 以降。"
+
+#: docs/go/requests.md
+msgid "`item.ObjectType()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
+msgstr "`item.ObjectType()` は、アイテムとして組み立てた管理対象オブジェクト（*Symmetric Key*、*Certificate* など）の *Object Type* を、そのタグから示します。1.6.0 以降。"
+
+#: docs/go/requests.md
 msgid "Reading one: `Child(tag)` is the first item with the tag directly inside, `Children(tag)` all of them, `Find(tag)` searches the whole tree; each is `nil` (or empty) when there is none, and a method of a `nil` item returns nothing. `Equal(other)` is whether two items are the same, with all that is inside; a *Big Integer* is its bytes, so `01` is not `00 01` (from 1.6.0 on). A path reads in one line:"
 msgstr "読み取り: `Child(tag)` は、直接の中にあるそのタグの最初のアイテム、`Children(tag)` はそのすべてで、`Find(tag)` はツリー全体を探します。なければそれぞれ `nil`（または空）で、`nil` のアイテムのメソッドは何も返しません。`Equal(other)` は、中にあるすべてのものも含めて、2 つのアイテムが同じかどうかです。*Big Integer* はそのバイト列なので、`01` は `00 01` ではありません（1.6.0 以降）。経路は 1 行で読み取れます。"
 
@@ -1862,6 +1870,10 @@ msgid "**The credentials of the client are not added**: the message has to have 
 msgstr "**クライアントの認証情報は追加されません**。メッセージが独自のものを持つか、サーバーが証明書でクライアントを識別しなければなりません。メッセージはそのまま送信され、レスポンスは判定されません。サーバーの拒否も、ほかと同じレスポンスで、エラーではありません。接続に属するものは有効です: サイズの上限、時間制限（このメッセージには `CallOptions.ExchangeTimeout`）、エンコーディング（JSON または XML の接続は両方を変換します）、失われたときに開き直すこと、トレース。サーバーに届いた可能性のあるメッセージは、決して再送されません。[リクエストフック](1)にはこれが示され、フックは通すか拒否します。`AsyncPool.GoExchange` は、待たずに行います。"
 
 #: docs/go/requests.md
+msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `Extensions` of a response go with it, and nothing else of its `ResponseInfo`. A request that the version cannot say is a `StatusInvalidRequest`, and an item that is not the payload of that operation a `StatusInvalidArgument`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
+msgstr "どの操作でも、両方の向きで使えます。リクエストをそのアイテムから得ることもできます。プログラムのトランスポートが受け取るリクエストや、[リクエストフック](1)が見るリクエストのためです。レスポンスのアイテムを得ることもでき、自分で応答するトランスポートのためです。レスポンスの `Extensions` は一緒に入りますが、`ResponseInfo` のほかのものは入りません。バージョンで表せないリクエストは `StatusInvalidRequest` に、その操作のペイロードではないアイテムは `StatusInvalidArgument` になります。メッセージの残り、つまりヘッダーとバッチの項目は、[タグで](2)扱います。"
+
+#: docs/go/requests.md
 msgid "A server that does not follow KMIP may answer something the response struct cannot hold, and the call fails with `StatusInvalidResponse`. `SendRaw` sends the request as always and returns the *Response Payload* as an item, unread. Nothing is set apart or rewritten: with `UnreadableAttributesKeep` in the call or the connection, the attributes a typed response would put in `UnreadAttributes` are still where the server put them ([profiles](1)):"
 msgstr "KMIP に従わないサーバーは、レスポンスの構造体に入らないもので応答することがあり、その場合、呼び出しは `StatusInvalidResponse` で失敗します。`SendRaw` は、いつもどおりリクエストを送信し、*Response Payload* を読み取らずにアイテムとして返します。別にされるものも、書き換えられるものもありません。呼び出しまたは接続で `UnreadableAttributesKeep` を指定していても、型付きのレスポンスなら `UnreadAttributes` に入る属性は、サーバーが置いたところにそのままあります（[プロファイル](1)）。"
 
@@ -1890,8 +1902,12 @@ msgid "Every mask is a type whose bits combine with `|`: `CryptographicUsageMask
 msgstr "すべてのマスクは、ビットを `|` で組み合わせる型です: `CryptographicUsageMaskEncrypt | CryptographicUsageMaskDecrypt` は `Encrypt | Decrypt` と表示されます。"
 
 #: docs/go/requests.md
-msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. `LibraryVersion()` is the version of the native library (`1.5.1`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
-msgstr "実行時には、`ValueName(tag, value)` が、タグが持つ列挙型の値（またはマスクのビット）の名前を、`DescribeMask(tag, bits)` がすべてのビットの名前を、どちらも番号から返します。`LibraryVersion()` はネイティブライブラリのバージョン（`1.5.1`）、`LibraryPath()`（1.3.0 以降）はそのファイル、`ABIVersion()` はそのバイナリインターフェイス（`2`。`ABI` と等しくなければなりません）、`ModuleVersion` はこのモジュールのバージョンです。"
+msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. The other way round, for a name that a program reads from its configuration, `ValueFromName(TagHashingAlgorithm, \"SHA-256\")` and `TagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `ValueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `tag.InVersion(version)` does of a tag. `tag.WireName()` and `ValueWireName(tag, value)` give the name of JSON and XML; `AllTags()` is every tag, and `ValuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. `ValueName`, `DescribeMask` and `tag.InVersion` were there before; the rest is from 1.6.0 on."
+msgstr "実行時には、`ValueName(tag, value)` が、タグが持つ列挙型の値（またはマスクのビット）の名前を、`DescribeMask(tag, bits)` がすべてのビットの名前を、どちらも番号から返します。逆に、設定から読み取った名前のために、`ValueFromName(TagHashingAlgorithm, \"SHA-256\")` と `TagFromName(\"Unique Identifier\")` は、仕様の名前、または JSON と XML の名前（`SHA_256`、`UniqueIdentifier`）を、そこに書かれているとおりの形で受け取ります。`ValueInVersion(tag, value, version)` は、`tag.InVersion(version)` がタグについて示すように、KMIP のあるバージョンに値があるかどうかを示します。`tag.WireName()` と `ValueWireName(tag, value)` は JSON と XML の名前を返します。`AllTags()` はすべてのタグ、`ValuesOf(tag)` は、タグが持つ列挙型のすべての値、またはそのマスクのすべてのビットです。*PKCS#11 Function* と *PKCS#11 Return Code* の名前は PKCS#11 のもの（`C_Initialize`、`OK`）で、メッセージにはその番号が入ります。`ValueName`、`DescribeMask`、`tag.InVersion` は以前からあり、ほかは 1.6.0 以降です。"
+
+#: docs/go/requests.md
+msgid "`LibraryVersion()` is the version of the native library (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
+msgstr "`LibraryVersion()` はネイティブライブラリのバージョン（`1.6.0`）、`LibraryPath()`（1.3.0 以降）はそのファイル、`ABIVersion()` はそのバイナリインターフェイス（`2`。`ABI` と等しくなければなりません）、`ModuleVersion` はこのモジュールのバージョンです。"
 
 #: docs/go/shortcuts.md
 msgid "Shortcuts: the Rust calls in Go"
@@ -1942,8 +1958,8 @@ msgid "Every starting call"
 msgstr "すべての始め方"
 
 #: docs/go/shortcuts.md
-msgid "The 24 calls every binding has ([the list](1)). The other operations have no shortcut in Go: their request is written with its fields ([every operation](2))."
-msgstr "すべてのバインディングにある 24 の呼び出しです（[一覧](1)）。ほかの操作には、Go のショートカットはありません。リクエストをフィールドで書きます（[すべての操作](2)）。"
+msgid "The 24 calls every binding has ([the list](1)). Those of the other operations have no options ([below](2))."
+msgstr "すべてのバインディングにある 24 の呼び出し（[一覧](1)）。ほかの操作のものにはオプションがありません（[下記](2)）。"
 
 #: docs/go/shortcuts.md
 msgid "`kmipkit.NewSymmetricKeyRequest(algorithm, length, ...)`; sent at once: `client.CreateSymmetricKey(ctx, algorithm, length, ...)`"
@@ -1960,6 +1976,14 @@ msgstr "`kmipkit.NewDeleteAttributeRequest(id, attribute)`: `Tag`、または *A
 #: docs/go/shortcuts.md
 msgid "The arguments have the types of the fields they fill: an `ID`, data and signatures as `[]byte`, an attribute, a reason, an object or a wrapping specification as an `*Item` (built with the typed structures: `RevocationReason{...}.Item()`, `SymmetricKey{...}.Item()`, `CryptographicParameters{...}.Item()`; [items](1)), an algorithm as a `CryptographicAlgorithm`, a tag as a `Tag`."
 msgstr "引数の型は、入るフィールドのものです: `ID`、データと署名は `[]byte`、属性、理由、オブジェクト、ラップの指定は `*Item`（型付きの構造体で組み立てます: `RevocationReason{...}.Item()`、`SymmetricKey{...}.Item()`、`CryptographicParameters{...}.Item()`。[アイテム](1)）、アルゴリズムは `CryptographicAlgorithm`、タグは `Tag`。"
+
+#: docs/go/shortcuts.md
+msgid "From 1.6.0 on there is one for each other operation too, which takes what Rust's takes. It has no options: the other fields are set in the request it returns."
+msgstr "1.6.0 以降、ほかの操作にもそれぞれショートカットがあり、Rust のものと同じ引数を受け取ります。オプションはありません。ほかのフィールドは、返されたリクエストに設定します。"
+
+#: docs/go/shortcuts.md
+msgid "The *Object Type* of `NewImportRequest` is read from the object, that of `NewCreateSplitKeyRequest` is *Split Key*, and the *Put Function* of `NewPutRequest` is *New*."
+msgstr "`NewImportRequest` の *Object Type* はオブジェクトから読み取り、`NewCreateSplitKeyRequest` のものは *Split Key*、`NewPutRequest` の *Put Function* は *New* です。"
 
 #: docs/go/shortcuts.md
 msgid "Every refinement"
@@ -2146,8 +2170,8 @@ msgid "`client.Retire` is a convenience of this library over standard operations
 msgstr "`client.Retire` は、KMIP の操作ではなく、標準の操作の上に作った、このライブラリの便利な機能です: オブジェクトの *State* の *Get Attributes*（読み取るのは状態だけです。ライブラリが読み取れないレスポンスの属性は、オプションにかかわらず別にします）、状態が *Active* の場合だけ *Revoke*（KMIP 3.0 では、理由が危殆化の場合を除き *Deactivate*）、そして *Destroy* を、それぞれ別のメッセージで送信します。`kmipkit.WithState(kmipkit.StateDeactivated)` でプログラムが知っている状態を渡すと、*Get Attributes* を省けます。最初に失敗したリクエストがエラーになり、それまでに行われたことはそのまま残ります（[オブジェクトの廃止](1)）。"
 
 #: docs/go/keys.md
-msgid "The other operations of an object's life: *Archive* and *Recover* move it to and from storage the server keeps apart, *Obliterate* (KMIP 3.0) removes even its record, *Check* asks whether it may be used for something, and *Obtain Lease* asks for a lease to use it. All are methods with the same shape, written with the request form as they have no shortcut ([every operation](1)). A key that was compromised is revoked with `kmipkit.RevocationReasonCodeKeyCompromise` and the date it happened, `kmipkit.WithCompromisedAt(seconds)`."
-msgstr "オブジェクトの存続期間のほかの操作: *Archive* と *Recover* は、サーバーが別に持つ保管場所との間で移し、*Obliterate*（KMIP 3.0）はその記録さえも取り除き、*Check* はあることに使ってよいかを尋ね、*Obtain Lease* は使うためのリースを求めます。すべて同じ形のメソッドで、ショートカットがないのでリクエスト形式で書きます（[すべての操作](1)）。危殆化した鍵は、`kmipkit.RevocationReasonCodeKeyCompromise` と、それが起こった日時 `kmipkit.WithCompromisedAt(seconds)` を指定して失効させます。"
+msgid "The other operations of an object's life: *Archive* and *Recover* move it to and from storage the server keeps apart, *Obliterate* (KMIP 3.0) removes even its record, *Check* asks whether it may be used for something, and *Obtain Lease* asks for a lease to use it. All are methods with the same shape ([every operation](1)). A key that was compromised is revoked with `kmipkit.RevocationReasonCodeKeyCompromise` and the date it happened, `kmipkit.WithCompromisedAt(seconds)`."
+msgstr "オブジェクトの存続期間のほかの操作: *Archive* と *Recover* は、サーバーが別に持つ保管場所との間で移し、*Obliterate*（KMIP 3.0）はその記録さえも取り除き、*Check* はあることに使ってよいかを尋ね、*Obtain Lease* は使うためのリースを求めます。すべて同じ形のメソッドです（[すべての操作](1)）。危殆化した鍵は、`kmipkit.RevocationReasonCodeKeyCompromise` と、それが起こった日時 `kmipkit.WithCompromisedAt(seconds)` を指定して失効させます。"
 
 #: docs/go/keys.md
 msgid "A key pair is created in one request, with attributes for both halves and for each: the algorithm and the length, and `WithAttribute`, go in the common attributes; `WithKeyPairName(private, public)`, `WithKeyPairUsage(private, public)`, `WithPrivateKeyAttribute` and `WithPublicKeyAttribute` in those of one key. In KMIP a name is of one object only, so each key has its own:"
@@ -2336,6 +2360,14 @@ msgstr "サーバーが何も受け取らなかったことが確実かどうか
 #: docs/go/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `\"1.4\"`), `Waited` (for a pool whose connections were all in use; in whole milliseconds: 0 if it was less than one, and negative for any other failure), `ItemName` with `KMIPVersion`, or with `Product` and `ProductVersion` (what that version of KMIP or of a vendor's product lacks), `ProductVersions` (those a profile knows, when it is asked for another), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `Missing` and `Unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `TTLVProblem` (a `TTLVProblem`), `TTLVOffset` and `TTLVValue` (what is wrong with the TTLV, at which byte, and the number it is about), `ItemPath` (where a JSON or XML document is wrong), `Problem` (what is wrong with a value, a document or a profile, without where), `Step` (what the wrapping of a key for a cloud was doing), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). `Setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is empty or 0 (`TTLVOffset` is then -1). Nil if the failure has none of them."
 msgstr "プログラムがテキストの中を探さなくて済むように、エラーが値として知っているもの、`ErrorValues`: `RequestedIdentifier` と `AnsweredIdentifier`（別のオブジェクトについてのレスポンス。ここには全体があり、メッセージにはそれぞれの最初の 128 文字があります）、`UnreadableAttributes`（読み取れなかった属性のタグ）、`ServerVersions`（共通のものがないときに、サーバーが提供したもの。`\"1.4\"` のように）、`Waited`（すべての接続が使われていたプールの場合。ミリ秒単位の整数で、1 ミリ秒未満なら 0、ほかの失敗では負の値）、`ItemName` と `KMIPVersion`、または `Product` と `ProductVersion`（KMIP の、またはベンダーの製品のそのバージョンにないもの）、`ProductVersions`（別のものを求められたときに、プロファイルが知っているもの）、`Tag`、`ParentTag`、`ExpectedTag`、`ExpectedType`、`FoundType`（KMIP の定義と異なるメッセージのアイテム、それが入っている構造体、求められていたもの）、`Missing` と `Unexpected`（その構造体にアイテムがないのか、あるべきではないのにあるか、KMIP が許すより多くあるのか）、`TTLVProblem`（`TTLVProblem`）、`TTLVOffset` と `TTLVValue`（TTLV の何が、どのバイトで誤っているかと、関係する数値）、`ItemPath`（JSON または XML の文書のどこが誤っているか）、`Problem`（値、文書、プロファイルの何が誤っているか。場所は示さない）、`Step`（クラウド用の鍵のラップが何をしていたか）、`ProfileFile`、`ProfileLine`、`ProfileColumn`、`ProfileKey`（プロファイルのどこが誤っているか）。`Setting` は使えない TLS の設定で、[すべての言語で同じ語](1)で示します（1.5.0 以降）。その失敗のものではないものは、空または 0 です（`TTLVOffset` は -1）。失敗にどれもなければ nil です。"
+
+#: docs/go/errors.md
+msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A slice of `LoadProblem`."
+msgstr "拒否されたベンダーのファイル（[独自のベンダー](1)）の誤りすべてを、1 つずつ示します: 行、列、キー、誤りの内容。プロファイルについては、最初の誤りだけです。1.6.0 以降。`LoadProblem` のスライスです。"
+
+#: docs/go/errors.md
+msgid "A `*Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `nil` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr "`*Sent`。サーバーに拒否されたリクエストが、どのように書かれたかを示します: 操作、エンコーディング、有効な設定（呼び出し、次に接続、次にそのプロファイルのもの）、プロファイル。設定が原因かもしれないかどうかが分かります。サーバーが拒否したのではない場合と、ライブラリが書いたリクエストではない場合は `nil` です。1.6.0 以降。"
 
 #: docs/go/errors.md
 msgid "The message is larger than MaxMessageSize, or an item to send than 4 GiB."
@@ -3014,8 +3046,8 @@ msgid "A panic of the Rust library is not a crash: it becomes an error of the ki
 msgstr "Rust ライブラリのパニックはクラッシュではなく、種類 `INTERNAL` のエラーになります。"
 
 #: docs/go/troubleshooting.md
-msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.5.1`, or a pseudo-version for a commit not released)."
-msgstr "ネイティブライブラリのバージョンと ABI、`kmipkit.LibraryVersion()` と `kmipkit.ABIVersion()`。ライブラリの出どころ（C のリリースのアーカイブとそのプラットフォーム、またはビルドしたコミット: クローンで `git rev-parse HEAD`）。`go.mod` にあるモジュールのバージョン（`v1.5.1`、またはリリースされていないコミットの擬似バージョン）。"
+msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.6.0`, or a pseudo-version for a commit not released)."
+msgstr "ネイティブライブラリのバージョンと ABI、`kmipkit.LibraryVersion()` と `kmipkit.ABIVersion()`。ライブラリの出どころ（C のリリースのアーカイブとそのプラットフォーム、またはビルドしたコミット: クローンで `git rev-parse HEAD`）。`go.mod` にあるモジュールのバージョン（`v1.6.0`、またはリリースされていないコミットの擬似バージョン）。"
 
 #: docs/go/troubleshooting.md
 msgid "`go version`, `go env CGO_ENABLED CC`, the system and processor, the OpenSSL the library runs with (`kmipkit.OpenSSLVersion()`), and from 1.3.0 on the file that was loaded (`kmipkit.LibraryPath()`)."
@@ -3826,6 +3858,10 @@ msgid "Reads only the forms the KMIP Profiles define (`TextReadingStrict`)."
 msgstr "KMIP Profiles が定める形だけを読み取ります（`TextReadingStrict`）。"
 
 #: docs/go/settings.md
+msgid "`settings.Naming(\"Cosmian KMS\")`, of the `Settings` that `client.Settings()` gives, gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr "`client.Settings()` が返す `Settings` の `settings.Naming(\"Cosmian KMS\")` は、クライアントの設定から、そのクライアントと同じように書き、読み取るものを返します。名前を認識する製品も指定します。1.6.0 以降。"
+
+#: docs/go/settings.md
 msgid "What printing shows"
 msgstr "表示されるもの"
 
@@ -4234,8 +4270,8 @@ msgid "**`Close` of a lent client gives its connection back.** A client that is 
 msgstr "**貸し出されたクライアントの `Close` は、接続を戻します。** 決して閉じられないクライアントは、ガベージコレクターが見つけたときに戻りますが、それはずっと後のことがあります。それまで、プールの接続は 1 つ少なくなります。"
 
 #: docs/go/concurrency.md
-msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many are open and free, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
-msgstr "**`Size`** はプールが持てる最大の接続の数、**`Idle`** は開いていて空いている数、**`InUse`**（1.2.0 以降）は貸し出している数です。プールが閉じられると、3 つとも 0 です。**`Closed`**（1.3.0 以降）は、閉じられているかどうかです。"
+msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many nobody is using, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
+msgstr "**`Size`** はプールが持てる最大の接続の数、**`Idle`** は誰も使っていない数、**`InUse`**（1.2.0 以降）は貸し出している数です。プールが閉じられると、3 つとも 0 です。**`Closed`**（1.3.0 以降）は、閉じられているかどうかです。"
 
 #: docs/go/concurrency.md
 msgid "**`ValidateRequest` and `PreviewRequest`** are those of a client ([diagnostics](1)) for a request that would go through the pool. They take no connection, send nothing and do not wait: the request is checked for the version the pool's first connection agreed on."
@@ -4244,6 +4280,10 @@ msgstr "**`ValidateRequest` と `PreviewRequest`** は、プールを通るは�
 #: docs/go/concurrency.md
 msgid "**`Pool.Close`** closes the pool and the clients it lent, each after the call it is in, which it waits for. Every later call of theirs fails with `kmipkit.ErrClosed`, as an `Acquire` that was waiting does, and nothing is sent."
 msgstr "**`Pool.Close`** は、プールと、貸し出したクライアントを、それぞれ実行中の呼び出しを待って、その後に閉じます。以後のクライアントのすべての呼び出しは、待っていた `Acquire` と同じように `kmipkit.ErrClosed` で失敗し、何も送信されません。"
+
+#: docs/go/concurrency.md
+msgid "**`Pool.CloseNow`**, from 1.6.0 on, does not wait: the calls under way end as they would, and what the pool has is freed then, in another goroutine. Every other call fails with `kmipkit.ErrClosed`. A `Close` after it waits."
+msgstr "1.6.0 以降の **`Pool.CloseNow`** は待ちません。実行中の呼び出しは通常どおりに終わり、プールが持つものは、その後で別の goroutine で解放されます。ほかの呼び出しは、すべて `kmipkit.ErrClosed` で失敗します。その後の `Close` は待ちます。"
 
 #: docs/go/concurrency.md
 msgid "**What is changed on a lent client** (`SetSettings`, `SetTrace`, `SetRequestHook`, `AddCredential`...) is that borrower's until `Close`: the next one gets the connection as the pool's `Options` say. The pool itself, which all its goroutines share, has no settings to change once made; a request that needs others says so in its `CallOptions` ([settings](1))."
@@ -4302,6 +4342,14 @@ msgid "**`Close`** closes the clients taken with `Acquire`, and waits for the re
 msgstr "**`Close`** は、`Acquire` で取り出したクライアントを閉じ、処理中のリクエストに応答があるか、失敗するまで待ちます。リクエストは、接続を待ち、`ExchangeTimeout` までかかり、[再送される](1)ことがあるので、それぞれの読み書きを制限する `Options.Timeout` より長くなることがあります。その後、接続を閉じ、スレッドを止めます。`Close` の後に渡したリクエストは、`the asynchronous pool is closed` で失敗します。"
 
 #: docs/go/concurrency.md
+msgid "**`CloseNow`**, from 1.6.0 on, does not wait, and may be called from anywhere. The requests under way end as they would; those that wait for a connection fail with the kind `StatusConfiguration` and are not sent; those given later, with `kmipkit.ErrClosed`."
+msgstr "1.6.0 以降の **`CloseNow`** は待たず、どこからでも呼び出せます。進行中のリクエストは、通常どおりに終わります。接続を待っているものは種類 `StatusConfiguration` で失敗し、送信されません。後から渡すものは `kmipkit.ErrClosed` で失敗します。"
+
+#: docs/go/concurrency.md
+msgid "**`kmipkit.NewAsyncPoolContext(ctx, options, size)`**, from 1.6.0 on, is `NewAsyncPool` until `ctx` ends: then the opening ends too, with an error of kind `StatusCancelled` in which `errors.Is` finds that of `ctx`."
+msgstr "1.6.0 以降の **`kmipkit.NewAsyncPoolContext(ctx, options, size)`** は、`ctx` が終了するまでは `NewAsyncPool` と同じです。終了すると、開く処理も、種類 `StatusCancelled` のエラーで終わります。そのエラーの中に、`errors.Is` は `ctx` のエラーを見つけます。"
+
+#: docs/go/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.Acquire(ctx)` gives an `AsyncClient`. `Close` it to give the connection back. From 1.5.0 on."
 msgstr "それぞれのリクエストは、空いている接続のどれかを使います。サーバーが接続に結び付けるセッションのように、同じ接続を通さなければならない複数のリクエストには、`pool.Acquire(ctx)` が `AsyncClient` を返します。`Close` すると接続が戻されます。1.5.0 以降。"
 
@@ -4334,8 +4382,8 @@ msgid "The pool has one connection. `Exchange` is called for one request at a ti
 msgstr "プールの接続は 1 つです。`Exchange` は、一度に 1 つのリクエストについて、専用の goroutine で呼び出されるので、ブロックしてもかまいません。ほかの goroutine は続きます。それを待つプールを閉じることはできません。そこでの `Close` はエラーです。渡されるスライスは、戻るときに消去されます。"
 
 #: docs/go/concurrency.md
-msgid "An exchange that is not answered in 120 seconds, or in the `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`. `Exchange` is not interrupted: the transport's `Close` should make it return. What it returns then is dropped. `LimitNextExchange`, if the transport has it, is told that limit before `Exchange`, on the pool's thread."
-msgstr "120 秒以内、またはその `CallOptions` の `ExchangeTimeout` 以内に応答のないやり取りは、`StatusTimeout` で失敗します。`Exchange` は中断されません。トランスポートの `Close` が、それを戻らせるべきです。その場合、返したものは捨てられます。トランスポートに `LimitNextExchange` があれば、`Exchange` の前に、プールのスレッドで、その制限が伝えられます。"
+msgid "An exchange that is not answered in the time that `ExchangeTimeout() time.Duration` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit) says, or in the `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`. `Exchange` is not interrupted: the transport's `Close` should make it return. What it returns then is dropped. `LimitNextExchange`, if the transport has it, is told that limit before `Exchange`, on the pool's thread."
+msgstr "トランスポートの `ExchangeTimeout() time.Duration` が示す時間（1.6.0 以降。ないか 0 の場合: 120 秒。負の値: 無制限）以内、またはその `CallOptions` の `ExchangeTimeout` 以内に応答のないやり取りは、`StatusTimeout` で失敗します。`Exchange` は中断されません。トランスポートの `Close` が、それを戻らせるべきです。その場合、返したものは捨てられます。トランスポートに `LimitNextExchange` があれば、`Exchange` の前に、プールのスレッドで、その制限が伝えられます。"
 
 #: docs/go/concurrency.md
 msgid "An `*Error` of kind `StatusConfiguration` that `Exchange` returns says that nothing was sent: the request fails with that kind, its `NothingWasSent` is true, and the transport stays for the next one. From 1.5.0 on."
@@ -4550,6 +4598,10 @@ msgid "`Incoming` fails as `Accept` does, but for the handshake. `Close` of an `
 msgstr "`Incoming` は、ハンドシェイクを除いて、`Accept` と同じように失敗します。ハンドシェイクを行わなかった `*Incoming` を `Close` すると、その接続が閉じられます。`Closed()` は、もうハンドシェイクを行えないかどうかを示します。"
 
 #: docs/go/server-requests.md
+msgid "`incoming.Fd()`, from 1.6.0 on, is the number of its socket, for `syscall.SetsockoptInt` of what the listener has no setting for. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
+msgstr "1.6.0 以降の `incoming.Fd()` は、そのソケットの番号です。リスナーに設定がないものを `syscall.SetsockoptInt` で指定するためのものです。ソケットは引き続きライブラリのものです。閉じたり、読み書きしたり、ハンドシェイクの後に使ったりしないでください。"
+
+#: docs/go/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.ReadExactly(n)` gives the program the next bytes of the connection, as many as it asks for and none beyond."
 msgstr "TLS をそのまま通すロードバランサーは、接続してきた相手を、TLS ハンドシェイクの前に送るヘッダーで伝えられます（PROXY プロトコル）。ライブラリはそのヘッダーを読み取りません。1.5.0 以降、`incoming.ReadExactly(n)` は、接続の次のバイトを、求めた数だけプログラムに渡します。それより先は読み取りません。"
 
@@ -4582,8 +4634,8 @@ msgid "For a program that carries the messages itself, `kmipkit.Respond(handler,
 msgstr "自分でメッセージを運ぶプログラムのために、`kmipkit.Respond(handler, request)` は、接続には触れずに、TTLV の 1 つのリクエストメッセージを、そのレスポンスメッセージに変えます。"
 
 #: docs/go/server-requests.md
-msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `MaxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `MaxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`kmipkit.RespondWith` は `*kmipkit.RespondOptions` も受け取ります: レスポンスの *Time Stamp* である `TimeStamp`（ゼロ: 現在）と、リクエストを読み取る上限である `MaxMessageSize` と `MaxDepth`（0: 16 MiB と 64 階層）。それを超えるリクエストには、*Invalid Message* で応答します。リクエストのアイテムは 262,144 個、または `MaxMessageSize` の 64 バイトごとに 1 個（そのほうが多い場合）までで、この呼び出しでは変えられません。1.6.0 以降、レスポンスのバイト数は、リクエストの *Maximum Response Size* が示す値まで、かつ `MaxMessageSize`（64 KiB のほうが大きければ 64 KiB）までです。収まらないものは *Response Too Large* で拒否されます。"
+msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `MaxMessageSize` if that is more. `MaxMessageItems`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `MaxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgstr "`kmipkit.RespondWith` は `*kmipkit.RespondOptions` も受け取ります: レスポンスの *Time Stamp* である `TimeStamp`（ゼロ: 現在）と、リクエストを読み取る上限である `MaxMessageSize` と `MaxDepth`（0: 16 MiB と 64 階層）。それを超えるリクエストには、*Invalid Message* で応答します。リクエストのアイテムは 262,144 個、または `MaxMessageSize` の 64 バイトごとに 1 個（そのほうが多い場合）までで、1.6.0 以降は `MaxMessageItems` で指定できます。1.6.0 以降、レスポンスのバイト数は、リクエストの *Maximum Response Size* が示す値まで、かつ `MaxMessageSize`（64 KiB のほうが大きければ 64 KiB）までです。収まらないものは *Response Too Large* で拒否されます。"
 
 #: docs/go/server-requests.md
 msgid "On a connection of a listener, `Receive()` and `Reply(response)` do what `Serve` does, one message at a time: for a program that does something between two of them. `Receive` returns nil when the server closed the connection. The times and the limits are those of the listener."
@@ -4646,8 +4698,8 @@ msgid "Zero value"
 msgstr "ゼロ値"
 
 #: docs/go/probe.md
-msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr "`Options`。`Host`、TLS のフィールド、待ち時間（`Timeout`、`ConnectTimeout`、`ExchangeTimeout`）、`MaxMessageSize`、`MaxDepth`、`Username`、`Password` と `Credentials`、`HTTPSPath`、そして `Versions` に、測定するバージョンを指定します。ほかはすべてプローブが自分で決めます。ほかのフィールドを設定すると、その名前を示して拒否されます。"
+msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, `Connection` (`ConnectionPerRequest`, from 1.6.0 on, for a server that closes the connection after its answer), and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
+msgstr "`Options`。`Host`、TLS のフィールド、待ち時間（`Timeout`、`ConnectTimeout`、`ExchangeTimeout`）、`MaxMessageSize`、`MaxDepth`、`Username`、`Password` と `Credentials`、`HTTPSPath`、`Connection`（`ConnectionPerRequest`。1.6.0 以降。レスポンスの後に接続を閉じるサーバーのためのもの）、そして `Versions` に、測定するバージョンを指定します。ほかはすべてプローブが自分で決めます。ほかのフィールドを設定すると、その名前を示して拒否されます。"
 
 #: docs/go/probe.md
 msgid "Which ways of talking to the server to measure (`ProbeTransport`): `ProbeTransportTTLVTLS`, `ProbeTransportTTLVHTTPS`, `ProbeTransportJSONHTTPS`, `ProbeTransportXMLHTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4846,6 +4898,10 @@ msgid "The names in JSON and XML, the text for a person and the check of the pro
 msgstr "これで、JSON と XML での名前、人が読むためのテキスト、製品のバージョンの確認は、ほかの製品と同じになります。同じファイルをもう一度読み込んでも、何も変わりません。形式に合わないファイルは、すべての誤りについて、それぞれの行と、どうでなければならないかを、1 つのエラーのテキストで示して拒否されます（`kmipkit vendor check` が、[プログラムより先に](1)同じことを示します）。その製品についてライブラリが持つ表と異なることを述べるファイルも、種類 `StatusInvalidArgument` のエラーで拒否されます。ファイルのベンダー属性は、検査されますが保持されません。表が必要ないからです（[ベンダーと名前で指定](2)）。1.5.0 以降。当時の、`format` のないファイルも、まだ読み込めます。"
 
 #: docs/go/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `Problems` of the error. And `ValidateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr "それぞれの誤りは、行、列、キー、誤りの内容を持つ値としても得られます: エラーの `Problems`。また、`ValidateVendor(text)` は、`kmipkit vendor check` と同じように、ファイルのテキストを、読み込まずに検査します。その場合、`format` のないファイルは拒否されます。どちらも 1.6.0 以降です。"
+
+#: docs/go/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperation` and `AsyncPool.GoOperation`). What comes back is the *Response Payload* as the server sent it:"
 msgstr "KMIP が定義していない操作は、番号が `0x80000000` から `0x8FFFFFFF` で、その番号と *Request Payload* のフィールドを `Client.SendOperation`（または `AsyncPool.SendOperation` と `AsyncPool.GoOperation`）に渡して要求します。返るのは、サーバーが送ったとおりの *Response Payload* です。"
 
@@ -4936,6 +4992,10 @@ msgstr "`Message`。`Elapsed`、サーバーがかかった時間。"
 #: docs/go/diagnostics.md
 msgid "A request is sent again ([what is](1)), or connecting is tried again (`ConnectRetry`)."
 msgstr "リクエストを再送するか（[何を再送するか](1)）、接続を再試行します（`ConnectRetry`）。"
+
+#: docs/go/diagnostics.md
+msgid "`Operation`, `Duration`, `ErrorKind`, `ResultReason`; `NothingWasSent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent."
+msgstr "`Operation`、`Duration`、`ErrorKind`、`ResultReason`。`NothingWasSent`（1.6.0 以降）は、取り消された呼び出しについて、その何も送信されなかったことが確実かどうか。"
 
 #: docs/go/diagnostics.md
 msgid "An event of a newer native library that this package does not know has a `Kind` of its own number; its `Text` still says what."
@@ -5234,12 +5294,12 @@ msgid "`Transfer` takes a client of each server, a name for the source that you 
 msgstr "`Transfer` は、それぞれのサーバーのクライアント、自分で選んで変えずに使う移送元の名前、ジャーナルのファイル、オプションを受け取り、レポートを返します。"
 
 #: docs/go/transfer.md
-msgid "All the client can see. An error with `Only`"
-msgstr "クライアントに見えるすべて。`Only` を指定するとエラー"
+msgid "All the client can see, which in the other languages is what a transfer does if nothing says what. An error with `Only`"
+msgstr "クライアントに見えるすべてのもの。ほかの言語では、何を移すかを指定しない移送は、これを行います。`Only` と一緒に指定するとエラーになります"
 
 #: docs/go/transfer.md
-msgid "Only these objects, by their identifier in the source"
-msgstr "移送元での識別子で指定した、これらのオブジェクトだけ"
+msgid "Only these objects, by their identifier in the source. With neither of the two nothing is moved, and a note of the report says so (from 1.6.0 on)"
+msgstr "移送元での識別子で指定したオブジェクトだけ。2 つのどちらも指定しなければ、何も移さず、レポートの注記でそのことが示されます（1.6.0 以降）"
 
 #: docs/go/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way: a `TextID`. An empty text is refused, and is not \"no key\""
@@ -5926,12 +5986,12 @@ msgid "Part of the [Go guide](1). What can be relied on today, what can change, 
 msgstr "[Go のガイド](1)の一部です。今日頼れるもの、変わる可能性のあるもの、それにどう対応するかを説明します。すべての言語に共通の、プロジェクトのリリース、バージョン、約束は、[リリース](2)と[ガバナンス](3)にあります。このページは、それらが Go のプログラムにとって何を意味するかです。"
 
 #: docs/go/stability.md
-msgid "`1.5.1`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.5.1` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.5.1` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
-msgstr "モジュール自身の `1.5.1`: `bindings/go/version.go` の `ModuleVersion` で、タグ `bindings/go/v1.5.1` としてリリースされます（`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [インストール](1)）。ネイティブライブラリには、独自のバージョン（`kmipkit.LibraryVersion()`、今日は `1.5.1`）と ABI（`kmipkit.ABIVersion()`、`2`）があります。"
+msgid "`1.6.0`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.6.0` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.6.0` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
+msgstr "モジュール自身の `1.6.0`: `bindings/go/version.go` の `ModuleVersion` で、タグ `bindings/go/v1.6.0` としてリリースされます（`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`: [インストール](1)）。ネイティブライブラリには、独自のバージョン（`kmipkit.LibraryVersion()`、今日は `1.6.0`）と ABI（`kmipkit.ABIVersion()`、`2`）があります。"
 
 #: docs/go/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
-msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1。リリースのワークフローは、モジュールにタグ `bindings/go/vX.Y.Z`（サブディレクトリにあるモジュールに Go が求める形）を付け、GitHub のリリースを作ります。そのノートが、どの `kmipkit_c` とどの ABI が必要かを示します。`go get ...@vX.Y.Z` が取得し、レジストリは関係しません。タグの後、ワークフローは proxy.golang.org に新しいバージョンを求めるので、プロキシがそれを保持し、pkg.go.dev がそこから知ります（[リリース](1)）。"
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1、1.6.0。リリースのワークフローは、モジュールにタグ `bindings/go/vX.Y.Z`（サブディレクトリにあるモジュールに Go が求める形）を付け、GitHub のリリースを作ります。そのノートが、どの `kmipkit_c` とどの ABI が必要かを示します。`go get ...@vX.Y.Z` が取得し、レジストリは関係しません。タグの後、ワークフローは proxy.golang.org に新しいバージョンを求めるので、プロキシがそれを保持し、pkg.go.dev がそこから知ります（[リリース](1)）。"
 
 #: docs/go/stability.md
 msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
@@ -5950,8 +6010,8 @@ msgid "Compiled against the C headers, for their ABI (`kmipkit.ABI`, `2`). When 
 msgstr "C のヘッダーに対し、その ABI（`kmipkit.ABI`、`2`）のためにコンパイルされます。プログラムの起動時に、別の ABI のライブラリはプログラムを止めます（[トラブルシューティング](1)）。ABI が同じで、ライブラリがヘッダーのリリースか、より新しいものであれば、一緒に動作します。"
 
 #: docs/go/stability.md
-msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.5.1`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.5.1` for 1.5.1), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
-msgstr "リリースを使うプログラムは、`go.mod` にそのバージョンを持ち（`github.com/garaguv/KMIPKit/bindings/go v1.5.1`）、その ABI の `kmipkit_c` で動作します: ノートが示す C のリリース（1.5.1 では `c-v1.5.1`）、またはその ABI のより新しいもの。リリースされていないコミットを使うプログラムは、代わりに `go.mod` に擬似バージョンを持ち、同じコミットからビルドしたネイティブライブラリが必要です。"
+msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.6.0`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.6.0` for 1.6.0), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
+msgstr "リリースを使うプログラムは、`go.mod` にそのバージョンを持ち（`github.com/garaguv/KMIPKit/bindings/go v1.6.0`）、その ABI の `kmipkit_c` で動作します: ノートが示す C のリリース（1.6.0 では `c-v1.6.0`）、またはその ABI のより新しいもの。リリースされていないコミットを使うプログラムは、代わりに `go.mod` に擬似バージョンを持ち、同じコミットからビルドしたネイティブライブラリが必要です。"
 
 #: docs/go/stability.md
 msgid "Keep the two the same, and write the commit down where a reviewer reads it (the project's README, the image's labels)."

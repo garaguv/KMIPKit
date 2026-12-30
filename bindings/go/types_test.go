@@ -169,6 +169,7 @@ func TestEveryStructureIsWrittenAsRustDoesAndReadBack(t *testing.T) {
 		}
 		t.Run(name, func(t *testing.T) {
 			made := buildStructure(t, samples, name)
+			checkGetters(t, made)
 			item, err := made.ToItem()
 			if err != nil {
 				t.Fatal(err)

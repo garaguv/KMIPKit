@@ -79,10 +79,10 @@ public static class KmipFieldEncryption
     /// <param name="envelope">The envelope that sealed <paramref name="indexKey"/>; the model keeps it.</param>
     /// <param name="pool">The pool a client is taken from, once, for the first value; the model keeps it.</param>
     /// <param name="indexKey">What <see cref="BlindIndex.NewKey(Envelope, Client, ReadOnlySpan{byte})"/> or
-    /// <see cref="BlindIndex.BindKey"/> gave.</param>
+    /// <see cref="BlindIndex.BindKey(Envelope, Client, ReadOnlySpan{byte}, ReadOnlySpan{byte})"/> gave.</param>
     /// <param name="context">The name of the column, such as <c>customers.iban</c>.</param>
     /// <param name="bound">True: a key of no column, as every one before 1.6.0, does not open
-    /// (<see cref="BlindIndex.OpenBound"/>).</param>
+    /// (<see cref="BlindIndex.OpenBound(Envelope, Client, ReadOnlySpan{byte}, ReadOnlySpan{byte})"/>).</param>
     /// <returns><paramref name="property"/>.</returns>
     /// <exception cref="ArgumentException">The property holds a value of its own.</exception>
     public static PropertyBuilder<string> IsFingerprintedWithKmip(
@@ -110,10 +110,10 @@ public static class KmipFieldEncryption
     /// <param name="envelope">The envelope that sealed <paramref name="indexKey"/>; the model keeps it.</param>
     /// <param name="pool">The pool a client is taken from, once, for the first value; the model keeps it.</param>
     /// <param name="indexKey">What <see cref="BlindIndex.NewKey(Envelope, Client, ReadOnlySpan{byte})"/> or
-    /// <see cref="BlindIndex.BindKey"/> gave.</param>
+    /// <see cref="BlindIndex.BindKey(Envelope, Client, ReadOnlySpan{byte}, ReadOnlySpan{byte})"/> gave.</param>
     /// <param name="context">The name of the column, such as <c>customers.document</c>.</param>
     /// <param name="bound">True: a key of no column, as every one before 1.6.0, does not open
-    /// (<see cref="BlindIndex.OpenBound"/>).</param>
+    /// (<see cref="BlindIndex.OpenBound(Envelope, Client, ReadOnlySpan{byte}, ReadOnlySpan{byte})"/>).</param>
     /// <returns><paramref name="property"/>.</returns>
     /// <exception cref="ArgumentException">The property holds a value of its own.</exception>
     public static PropertyBuilder<byte[]> IsFingerprintedWithKmip(

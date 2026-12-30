@@ -54,8 +54,8 @@ msgid "A KMIP server or proxy. A cryptography library: the server computes. What
 msgstr "KMIP 服务器或代理；密码库：由服务器进行计算。在程序中计算的是[信封加密和盲索引](1)、对为[令牌](2)或用 [KMS 的私钥](3)制作的每个签名的检查，以及要签名的长消息的哈希。完全用纯 Python 实现的内容：协议在本机代码中运行。"
 
 #: docs/python.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0）：在 PyPI 上为 `kmipkit`（`pip install kmipkit`），Git 标签为 `python-v1.5.1`，并有[变更日志](1)（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
+msgid "Version 1.6.0 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.6.0`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgstr "版本 1.6.0（第一个稳定发布版本为 1.0.0）：在 PyPI 上为 `kmipkit`（`pip install kmipkit`），Git 标签为 `python-v1.6.0`，并有[变更日志](1)（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
 
 #: docs/python.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Go](6), [Node.js](7)."
@@ -390,8 +390,8 @@ msgid "Into the virtual environment of a project:"
 msgstr "安装到项目的虚拟环境中："
 
 #: docs/python/install.md
-msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.5.1 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
-msgstr "发布工作流随每个发布版本 `python-vX.Y.Z` 把软件包发布到 PyPI，第一个为 0.1.0，最新的为 1.5.1（[发布版本](1)）：包括 sdist 和五个 wheel。如果有适用于该机器的 wheel，pip 就使用它："
+msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.6.0 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
+msgstr "发布工作流随每个发布版本 `python-vX.Y.Z` 把软件包发布到 PyPI，第一个为 0.1.0，最新的为 1.6.0（[发布版本](1)）：包括 sdist 和五个 wheel。如果有适用于该机器的 wheel，pip 就使用它："
 
 #: docs/python/install.md
 msgid "Wheel tag"
@@ -426,8 +426,8 @@ msgid "The wheel's OpenSSL is the one built into its library, fixed only by a ne
 msgstr "wheel 的 OpenSSL 是内置在其库中的，只有通过软件包的新发布版本才能修正；`kmipkit.openssl_version()`（自 1.1.0 起）说明是哪一个。wheel 不能像 Linux 上的 jar 和 NuGet 软件包那样带有链接到系统 OpenSSL 的库：`manylinux` 的规则不允许它链接 `libssl`。要使用系统的 OpenSSL（它的更新、配置、[FIPS provider](1)），请用 `KMIPKIT_LIBRARY` 指向链接到它的库，C 发布版本的 Linux 归档或从源代码构建的库就是如此：它优先于 wheel 的库（[如何找到库](2)）。"
 
 #: docs/python/install.md
-msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.5.1` for the package 1.5.1), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
-msgstr "在其他任何系统上（使用 musl 的 Linux、比 2.34 更旧的 glibc、其他处理器），pip 使用 sdist，即 `kmipkit-X.Y.Z.tar.gz`。它安装软件包而不安装库：`import kmipkit` 可以工作，而第一个 `Client` 或 `load_library()` 会引发 `OSError`，直到[找到](1)具有软件包的 ABI 的 `kmipkit_c`。C 发布版本的归档是为与 wheel 相同的系统构建的，因此在那里要从源代码构建库（[见下文](2)），使用发布版本的 Git 标签（对于软件包 1.5.1 为 `c-v1.5.1`），并由 `KMIPKIT_LIBRARY` 指明该文件（[软件包和库](3)）。"
+msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.6.0` for the package 1.6.0), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
+msgstr "在其他任何系统上（使用 musl 的 Linux、比 2.34 更旧的 glibc、其他处理器），pip 使用 sdist，即 `kmipkit-X.Y.Z.tar.gz`。它安装软件包而不安装库：`import kmipkit` 可以工作，而第一个 `Client` 或 `load_library()` 会引发 `OSError`，直到[找到](1)具有软件包的 ABI 的 `kmipkit_c`。C 发布版本的归档是为与 wheel 相同的系统构建的，因此在那里要从源代码构建库（[见下文](2)），使用发布版本的 Git 标签（对于软件包 1.6.0 为 `c-v1.6.0`），并由 `KMIPKIT_LIBRARY` 指明该文件（[软件包和库](3)）。"
 
 #: docs/python/install.md
 msgid "Building the library"
@@ -494,8 +494,8 @@ msgid "Installs that commit. Tried with uv 0.13.13."
 msgstr "安装该提交。用 uv 0.13.13 试用过。"
 
 #: docs/python/install.md
-msgid "The same address with a release's tag, `...KMIPKit@python-v1.5.1#subdirectory=bindings/python`"
-msgstr "带有发布版本的 Git 标签的同样地址，`...KMIPKit@python-v1.5.1#subdirectory=bindings/python`"
+msgid "The same address with a release's tag, `...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
+msgstr "带有发布版本的 Git 标签的同样地址，`...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
 
 #: docs/python/install.md
 msgid "expected"
@@ -522,8 +522,8 @@ msgid "that every function the package needs is there, and refuses a library tha
 msgstr "软件包所需的每个函数是否都存在，并拒绝缺少某个函数的库：`... has no function kmip_...: it is not the KMIPKit library this package was generated for`。"
 
 #: docs/python/install.md
-msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.5.1 (the C release `c-v1.5.1`, ABI 2) fits the package 1.5.1. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
-msgstr "当软件包和库的 ABI 相同，并且库是软件包生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。两者各有自己的版本，不必相同。发布版本的 wheel 带有这样的库；对于 sdist，`kmipkit_c` 1.5.1（C 发布版本 `c-v1.5.1`，ABI 2）适用于软件包 1.5.1。使用克隆的仓库时，从同一个检出构建两者是做到这一点的简单方式。该检查无法发现声称具有软件包的 ABI 而某个结构的布局不同的库（从修改过的源代码单独构建的库）：请从同一个克隆的仓库构建两者。"
+msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.6.0 (the C release `c-v1.6.0`, ABI 2) fits the package 1.6.0. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
+msgstr "当软件包和库的 ABI 相同，并且库是软件包生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。两者各有自己的版本，不必相同。发布版本的 wheel 带有这样的库；对于 sdist，`kmipkit_c` 1.6.0（C 发布版本 `c-v1.6.0`，ABI 2）适用于软件包 1.6.0。使用克隆的仓库时，从同一个检出构建两者是做到这一点的简单方式。该检查无法发现声称具有软件包的 ABI 而某个结构的布局不同的库（从修改过的源代码单独构建的库）：请从同一个克隆的仓库构建两者。"
 
 #: docs/python/install.md
 msgid "The library is loaded the first time something needs it (the first `Client`, `Item`, `Attributes`...), once per process. It is looked for in this order. A path that was given (1 or 2) is the only one tried; without one, the first of 3 and 4 that loads is used:"
@@ -554,8 +554,8 @@ msgid "`load_library()` with no argument loads it now from where it is looked fo
 msgstr "不带参数的 `load_library()` 立即从查找它的位置加载库，使程序在启动时就发现问题，而不是在第一个请求时；带有路径时，它只使用该文件而不使用其他任何内容。加载之后，库在进程的整个生命周期内保留：再次调用 `load_library(path)` 会引发 `RuntimeError`（`the KMIPKit library is already loaded`），再次调用 `load_library()` 则没有任何作用。"
 
 #: docs/python/install.md
-msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.5.1`; they are released apart and need not be."
-msgstr "`kmipkit.__version__` 是软件包的版本（即 `pyproject.toml` 中的版本），`library_version()` 是库的版本，`abi_version()` 是库的 ABI。这里两个版本相同，因为两者都为 `1.5.1`；它们分别发布，不必相同。"
+msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.6.0`; they are released apart and need not be."
+msgstr "`kmipkit.__version__` 是软件包的版本（即 `pyproject.toml` 中的版本），`library_version()` 是库的版本，`abi_version()` 是库的 ABI。这里两个版本相同，因为两者都为 `1.6.0`；它们分别发布，不必相同。"
 
 #: docs/python/install.md
 msgid "On Windows, the directory of the library is added to the DLL search path (`os.add_dll_directory`) before it is loaded, so that DLLs next to it (OpenSSL's) are found. On Linux and macOS the library finds OpenSSL as any program does."
@@ -582,8 +582,8 @@ msgid "Installing a wheel file you have"
 msgstr "安装你已有的 wheel 文件"
 
 #: docs/python/install.md
-msgid "A wheel is one file (`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
-msgstr "wheel 是一个文件（`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`）：来自发布版本、工作流的产物，或按上述方式构建。请按其路径安装到项目的虚拟环境中："
+msgid "A wheel is one file (`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
+msgstr "wheel 是一个文件（`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`）：来自发布版本、工作流的产物，或按上述方式构建。请按其路径安装到项目的虚拟环境中："
 
 #: docs/python/install.md
 msgid "(`uv pip install <file>.whl` and `uv add <file>.whl` do the same.) pip refuses a wheel whose platform tag is not the machine's (\"is not a supported wheel on this platform\"): take the one of your system."
@@ -690,8 +690,8 @@ msgid "The package and the C library it calls, from the root of the repository:"
 msgstr "软件包及其所调用的 C 库，在仓库的根目录中构建："
 
 #: bindings/python/examples/README.md
-msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.5.1`): those of this directory on `main` may use what is not released yet."
-msgstr "`KMIPKIT_LIBRARY` 指明库文件（在 Windows 上为 `kmipkit_c.dll`，在 macOS 上为 `libkmipkit_c.dylib`）；没有它时，软件包会查找自己的副本，然后查找安装在系统中的库（[如何找到库](1)）。如果改用来自 PyPI 的软件包（`pip install kmipkit`，即内含库的 wheel），则不需要 cargo，也不需要 `KMIPKIT_LIBRARY`，但请从该发布版本的 Git 标签（`python-v1.5.1`）取得示例：`main` 上该目录中的示例可能使用尚未发布的内容。"
+msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.6.0`): those of this directory on `main` may use what is not released yet."
+msgstr "`KMIPKIT_LIBRARY` 指明库文件（在 Windows 上为 `kmipkit_c.dll`，在 macOS 上为 `libkmipkit_c.dylib`）；没有它时，软件包会查找自己的副本，然后查找安装在系统中的库（[如何找到库](1)）。如果改用来自 PyPI 的软件包（`pip install kmipkit`，即内含库的 wheel），则不需要 cargo，也不需要 `KMIPKIT_LIBRARY`，但请从该发布版本的 Git 标签（`python-v1.6.0`）取得示例：`main` 上该目录中的示例可能使用尚未发布的内容。"
 
 #: bindings/python/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Cosmian's own structure. For `profiles.py`: the profile of the second server; the first has none."
@@ -754,8 +754,8 @@ msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 a
 msgstr "用于 Python 3.10 及更高版本的密钥管理互操作性协议（KMIP 2.0、2.1 和 3.0）客户端：规范的每个操作，基于 TLS 或 HTTPS，采用 TTLV、JSON 或 XML，具有批处理、用于线程的连接池、用于 `asyncio` 的异步连接池，并对服务器发送给客户端的内容作出响应。它默认按 KMIP 的规定书写；对于只能读取 KMIP 所允许的部分形式的服务器，通过其 **profile**（`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`）或连接、单个调用或批处理的设置使用这些形式，这样一个程序可以用同样的代码与多台服务器通信；`client.detect_profile()` 询问服务器需要哪个 profile，库所没有的 profile 在运行时从文件加载。它是通过 `ctypes` 调用的 KMIPKit 本机库（用 Rust 编写，具有 C 接口）；软件包没有其他依赖项。"
 
 #: bindings/python/README.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.5.1` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
-msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0），有一名维护者。在 GitHub 上以 `python-v1.5.1` 发布，并由发布工作流从那里把 sdist 和各 wheel 发布到这里（[发布版本](1)）；更改内容见[变更日志](2)。只有 MAJOR 版本会破坏程序，不过 MINOR 版本可能更严格（[稳定性](3)）。"
+msgid "Version 1.6.0 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.6.0` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
+msgstr "版本 1.6.0（第一个稳定发布版本为 1.0.0），有一名维护者。在 GitHub 上以 `python-v1.6.0` 发布，并由发布工作流从那里把 sdist 和各 wheel 发布到这里（[发布版本](1)）；更改内容见[变更日志](2)。只有 MAJOR 版本会破坏程序，不过 MINOR 版本可能更严格（[稳定性](3)）。"
 
 #: bindings/python/README.md
 msgid "A wheel carries the native library, with OpenSSL built in, for:"
@@ -906,8 +906,8 @@ msgid "An `AsyncPool` has it too (`pool.tls_details`, from 1.4.0 on): what was a
 msgstr "`AsyncPool` 也有它（`pool.tls_details`，自 1.4.0 起）：为其最近使用的连接所协商的内容，从创建连接池的那一刻起就已知。对于基于程序自己的传输、而该传输没有说明其 `tls_details` 的连接池，为 `None`（[自定义传输](1)）。"
 
 #: docs/python/connecting.md
-msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr "`Options.check_tls` 会像连接时那样读取文件并把一切交给 OpenSSL，但不保留任何内容。不发送任何内容，也不查询任何名称，因此程序可以在启动时说明其配置中哪里有误："
+msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration. The host may be left out, from 1.6.0 on:"
+msgstr "`Options.check_tls` 会像连接时那样读取文件并把一切交给 OpenSSL，但不保留任何内容。不发送任何内容，也不查询任何名称，因此程序可以在启动时说明其配置中哪里有误。自 1.6.0 起，可以不给出主机："
 
 #: docs/python/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"
@@ -1116,6 +1116,10 @@ msgstr "`exchange` 不能使用调用它的客户端（`RuntimeError`）。"
 #: docs/python/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `raise kmipkit.ConfigurationError(why)`. The call raises one too, whose `nothing_was_sent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
 msgstr "如果传输在写入任何内容之前发现无法发送（消息对隧道来说过大、隧道尚未建立），则用 `raise kmipkit.ConfigurationError(why)` 说明。该调用也会引发它，其 `nothing_was_sent` 为 true。不关闭该传输：下一个调用会使用它。自 1.5.0 起。"
+
+#: docs/python/connecting.md
+msgid "Whatever else `exchange` raises is a `ConnectionFailure` in the call, and the transport is closed. An error of the library of another kind that a connection fails with is that of the call too, from 1.6.0 on: `TimeoutFailure`, `TlsError` (the handshake failed, so that nothing was sent), `HttpError` and `InvalidResponse`. A `TimeoutError`, `socket.timeout` too, is a `TimeoutFailure`."
+msgstr "`exchange` 引发的其他任何内容，在调用中都是 `ConnectionFailure`，并且会关闭传输。自 1.6.0 起，如果引发的是库的错误，且为连接失败时可能有的其他类别，则调用也使用该类别：`TimeoutFailure`、`TlsError`（握手失败，因此没有发送任何内容）、`HttpError` 和 `InvalidResponse`。`TimeoutError`（包括 `socket.timeout`）是 `TimeoutFailure`。"
 
 #: docs/python/connecting.md
 msgid "Attribute or method"
@@ -1666,6 +1670,22 @@ msgid "Whether the specification of that version defines the tag."
 msgstr "该版本的规范是否定义了该标签。"
 
 #: docs/python/requests.md
+msgid "The tag with that name, of the specification (`\"Unique Identifier\"`) or of JSON and XML (`\"UniqueIdentifier\"`), as it is written there, or `None`: for a name read from a configuration. From 1.6.0 on."
+msgstr "具有该名称的标签，名称可以是规范中的（`\"Unique Identifier\"`），也可以是 JSON 和 XML 中的（`\"UniqueIdentifier\"`），写法须与其中完全一致；没有则为 `None`：用于从配置中读取的名称。自 1.6.0 起。"
+
+#: docs/python/requests.md
+msgid "The same of a value: `value_from_name(Tag.HASHING_ALGORITHM, \"SHA-256\")`, or `\"SHA_256\"`. From 1.6.0 on."
+msgstr "对值做同样的事：`value_from_name(Tag.HASHING_ALGORITHM, \"SHA-256\")`，或 `\"SHA_256\"`。自 1.6.0 起。"
+
+#: docs/python/requests.md
+msgid "The names of `tag_name` and `value_name` as JSON and XML have them (`\"UniqueIdentifier\"`, `\"SymmetricKey\"`), or `None`. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11. From 1.6.0 on."
+msgstr "`tag_name` 和 `value_name` 的名称在 JSON 和 XML 中的写法（`\"UniqueIdentifier\"`、`\"SymmetricKey\"`），或 `None`。*PKCS#11 Function* 和 *PKCS#11 Return Code* 使用 PKCS#11 的名称。自 1.6.0 起。"
+
+#: docs/python/requests.md
+msgid "Every value of the enumeration the tag holds, or every bit of its mask; none if it holds neither. From 1.6.0 on."
+msgstr "标签所含枚举的每个值，或其掩码的每个位；如果两者都不含，则没有任何内容。自 1.6.0 起。"
+
+#: docs/python/requests.md
 msgid "The name of a `Status` (`\"TIMEOUT\"`)."
 msgstr "`Status` 的名称（`\"TIMEOUT\"`）。"
 
@@ -2078,6 +2098,14 @@ msgid "A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Ty
 msgstr "到另一个对象的链接在 KMIP 2.0 和 2.1 中为 *Link*，带有 *Link Type*；在 3.0 中则每种链接有一个属性（*Replacement Object Link*……）。`Item.link_tag(link_type, version)` 是链接在某个版本中的标签，`Item.link(link_type, id, version)` 创建该属性，`item.as_link()` 以 `(link_type, id)` 形式读取两种形式中的任何一种："
 
 #: docs/python/keys.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too (`Id.name(\"new-key\")`), and `item.linked_id()` tells one from the other. From 1.6.0 on."
+msgstr "在 KMIP 3.0 中，链接可以用对象的 *Name* 而不是其标识符来指明对象：`Item.link` 也接受 `Id`（`Id.name(\"new-key\")`），`item.linked_id()` 可以区分两者。自 1.6.0 起。"
+
+#: docs/python/keys.md
+msgid "`item.object_type()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
+msgstr "`item.object_type()` 根据标签说明以条目形式构造的托管对象（*Symmetric Key*、*Certificate*……）的 *Object Type*。自 1.6.0 起。"
+
+#: docs/python/keys.md
 msgid "`maximum_items` and `offset_items` page through many results; `located_items` says how many there are, if the server tells."
 msgstr "`maximum_items` 和 `offset_items` 对大量结果分页；`located_items` 说明有多少个，如果服务器给出。"
 
@@ -2298,8 +2326,8 @@ msgid "A setting cannot be used: a file that is not there, a certificate or key 
 msgstr "无法使用某个设置：不存在的文件，无法读取的证书或密钥，OpenSSL 拒绝的密码套件列表，不是单独的名称或地址的主机（`kms.example.com:5696`）。"
 
 #: docs/python/errors.md
-msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothing_was_sent` says (from 1.6.0 on)"
-msgstr "否，但以下情况除外：密钥不能签名、签名无法在此处检查，或者[信封](1)或[转移](2)在第一个请求之后失败：由 `nothing_was_sent` 说明（自 1.6.0 起）"
+msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothing_was_sent` is false, whenever it came (from 1.6.0 on)."
+msgstr "否，但以下情况除外：密钥不能签名、签名无法在此处检查，或者[信封](1)或[转移](2)在第一个请求之后失败。对于密钥、信封、云或转移的错误，无论它在何时发生，`nothing_was_sent` 都为 false（自 1.6.0 起）。"
 
 #: docs/python/errors.md
 msgid "The server cannot be reached (name not found, connection refused), or the connection broke."
@@ -2366,8 +2394,8 @@ msgid "The request hook (`Options.request_hook`) refused the request, or gave ba
 msgstr "请求钩子（`Options.request_hook`）拒绝了请求，或交回了一个更改程序所写内容的请求；其原因在消息中（[检查请求](1)）。"
 
 #: docs/python/errors.md
-msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
-msgstr "否，但发送多个请求的调用（`retire`、`rewrap`、转移、[密码敏捷性](1)的任务）在第一个请求之后遭到拒绝时除外：由 `nothing_was_sent` 说明（自 1.6.0 起）"
+msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)."
+msgstr "否，但发送多个请求的调用（`retire`、`rewrap`、转移、[密码敏捷性](1)的任务）在第一个请求之后遭到拒绝时除外：由 `nothing_was_sent` 说明（自 1.6.0 起）。"
 
 #: docs/python/errors.md
 msgid "*Decrypt* of the data key, perhaps, which changes nothing"
@@ -2432,6 +2460,14 @@ msgstr "请求是否使用了连接的 KMIP 版本所没有的内容。"
 #: docs/python/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `\"1.4\"`), `waited_ms` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `None`, empty or 0. `None` if the failure has none of them."
 msgstr "错误以值的形式所知道的内容，即 `ErrorValues`，使程序不必在文本中查找：`requested_identifier` 和 `answered_identifier`（涉及另一个对象的响应；两者都是完整的，消息中有每个标识符的前 128 个字符）；`unreadable_attributes`（没有读取的属性的标签）；`server_versions`（没有共同版本时服务器所提供的版本，例如 `\"1.4\"`）；`waited_ms`（用于全部连接都在使用中的连接池；以整毫秒计，不足一毫秒的部分略去）；`item_name` 及 `kmip_version`，或及 `product` 和 `product_version`（该 KMIP 版本或厂商产品的该版本缺少什么）；`product_versions`（要求 profile 的另一个版本时，它所知道的版本）；`tag`、`parent_tag`、`expected_tag`、`expected_type` 和 `found_type`（消息中不符合 KMIP 定义的条目、它所在的结构以及所期望的内容）；`missing` 和 `unexpected`（该结构是否缺少该条目，或是否不应有却有，或出现次数超过 KMIP 所允许的）；`ttlv_problem`（一个 `TtlvProblem`）、`ttlv_offset` 和 `ttlv_value`（TTLV 有什么错误、在哪个字节以及所涉及的数字）；`item_path`（JSON 或 XML 文档有误的位置）；`problem`（值、文档或 profile 有什么错误，不含位置）；`step`（为云包装密钥时正在做什么）；以及 `profile_file`、`profile_line`、`profile_column` 和 `profile_key`（profile 有误的位置）。`setting` 是无法使用的 TLS 设置，用[在每种语言中都相同的词](1)表示（自 1.5.0 起）。不属于该失败的内容为 `None`、空或 0。如果该失败没有其中任何内容，则为 `None`。"
+
+#: docs/python/errors.md
+msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A tuple of `LoadProblem`."
+msgstr "遭到拒绝的厂商文件（[你自己的厂商](1)）中的所有错误，逐项列出：所在行、列、键以及错误内容；对于 profile，只有第一个错误。自 1.6.0 起。为 `LoadProblem` 的元组。"
+
+#: docs/python/errors.md
+msgid "A `Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `None` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr "一个 `Sent`，说明服务器所拒绝的请求是如何写出的：它的操作、编码、所使用的设置（先是调用的设置，再是连接的设置，然后是其 profile 的设置）以及 profile。由此可以判断原因是否可能在于某项设置。如果服务器没有拒绝该请求，或该请求不是由库写出的，则为 `None`。自 1.6.0 起。"
 
 #: docs/python/errors.md
 msgid "For an `InvalidResponse` whose answer arrived whole but could not be read, its start as an [`UnreadAnswer`](1), if the client was told to keep it (`keep_unread_answer`); `None` otherwise. It can hold secrets."
@@ -2998,6 +3034,10 @@ msgid "`None`: nothing is checked"
 msgstr "`None`：不作任何检查"
 
 #: docs/python/settings.md
+msgid "A list of more such files, each read again for each connection: the lists of all of them count. From 1.6.0 on."
+msgstr "更多这样的文件的列表，每个连接都会重新读取每个文件：所有文件中的列表都算数。自 1.6.0 起。"
+
+#: docs/python/settings.md
 msgid "How to use them: [connecting](1)."
 msgstr "如何使用它们：[连接](1)。"
 
@@ -3482,6 +3522,10 @@ msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` wit
 msgstr "*Time Stamp*：`TimeStamp.OMITTED`、`TimeStamp.NOW`，或使用 `time_stamp_at` 的 `TimeStamp.AT`。"
 
 #: docs/python/settings.md
+msgid "`fields.or_(others)` gives these fields, and those of `others` for what these do not say. From 1.6.0 on."
+msgstr "`fields.or_(others)` 给出这些字段，其中没有指定的取自 `others`。自 1.6.0 起。"
+
+#: docs/python/settings.md
 msgid "The same choices as flags, as the C library's `kmip_naming` has them: for a listener (`ListenerOptions.naming`, [answering the server](1)) and for `Item.encode` and `Item.decode` ([vendors](2)). A frozen dataclass; every flag is `False` by default, the standard's form."
 msgstr "以标志表示的同样选择，与 C 库的 `kmip_naming` 相同：用于监听器（`ListenerOptions.naming`，[响应服务器](1)）以及 `Item.encode` 和 `Item.decode`（[厂商](2)）。为冻结的 dataclass；每个标志默认都为 `False`，即标准的形式。"
 
@@ -3520,6 +3564,10 @@ msgstr "只用于 JSON：Date-Time 值以十六进制书写。"
 #: docs/python/settings.md
 msgid "Only the forms the KMIP Profiles define are read."
 msgstr "只读取 KMIP Profiles 所定义的各形式。"
+
+#: docs/python/settings.md
+msgid "`client.settings().naming([\"Cosmian KMS\"])` gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr "`client.settings().naming([\"Cosmian KMS\"])` 给出与客户端读写方式相同的命名设置：它依据客户端的设置，并能识别所列产品的名称。自 1.6.0 起。"
 
 #: docs/python/settings.md
 msgid "The package reads one: `KMIPKIT_LIBRARY`, the path of the native library ([install](1)). The native library reads two, once, when it is first used: `KMIPKIT_LOG`, the level of its logs, and `KMIPKIT_LOG_FILE`, the file they go to instead of the standard error ([the library's logs](2)). The command `kmipkit-probe` reads its options from `KMIPKIT_PROBE_...` too ([the probe](3)). The examples read their own (`KMIP_HOST`, `KMIP_PORT`, `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY`, ...; [examples](4)), and the tests read `KMIPKIT_TEST_SERVER` ([internals](5)). OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) when no authority is given."
@@ -3842,8 +3890,8 @@ msgid "Gives the connection back."
 msgstr "归还连接。"
 
 #: docs/python/concurrency.md
-msgid "How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
-msgstr "它最多可以有多少个连接；有多少个已打开而没有借出；借出了多少个（自 1.2.0 起）。在已关闭的连接池上为 `ClosedError`。"
+msgid "How many connections it may have; how many nobody is using; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
+msgstr "它最多可以有多少个连接；有多少个没有人使用；借出了多少个（自 1.2.0 起）。在已关闭的连接池上为 `ClosedError`。"
 
 #: docs/python/concurrency.md
 msgid "`pool.close()`, or the end of its `with`"
@@ -3852,6 +3900,10 @@ msgstr "`pool.close()`，或其 `with` 结束"
 #: docs/python/concurrency.md
 msgid "Closes the clients it lent, each after the call it is in, waits for a `get` in progress, and closes the connections."
 msgstr "关闭它所借出的客户端，每个都在其所处的调用之后关闭，等待正在进行的 `get`，并关闭各连接。"
+
+#: docs/python/concurrency.md
+msgid "The same without waiting, from 1.6.0 on: the calls in progress end as they would, and what the pool has is freed then, on another thread. Every other call of the pool and of its clients raises `ClosedError`."
+msgstr "同样，但不等待，自 1.6.0 起：正在进行的调用照常结束，随后在另一个线程上释放连接池所拥有的内容。连接池及其客户端的其他每个调用都引发 `ClosedError`。"
 
 #: docs/python/concurrency.md
 msgid "A client whose connection failed is not thrown away: it reconnects when next used."
@@ -3882,8 +3934,8 @@ msgid "How it works: the pool has a thread of its own, started by the native lib
 msgstr "工作方式：连接池有一个自己的线程，由本机库启动，所有进行中的请求都在其中推进（一百个请求使用一个线程，而不是一百个）。协程把其请求交给该线程，并立即返回到事件循环；响应到达时，在连接池的线程上读取它并转换到 Python 中，然后交给等待它的事件循环（`loop.call_soon_threadsafe`）。在此期间，不会阻塞事件循环的任何内容。"
 
 #: docs/python/concurrency.md
-msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking."
-msgstr "在另一个线程上创建连接池并打开其第一个连接（协商版本）。`AsyncPool(options, size)` 做同样的事，但会阻塞。"
+msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking. If the task that awaits `connect` is cancelled, the opening ends, from 1.6.0 on."
+msgstr "在另一个线程上创建连接池并打开其第一个连接（协商版本）。`AsyncPool(options, size)` 做同样的事，但会阻塞。自 1.6.0 起，如果等待 `connect` 的任务被取消，打开过程就会结束。"
 
 #: docs/python/concurrency.md
 msgid "The same [over a transport of yours](1)."
@@ -3922,8 +3974,8 @@ msgid "As for a client, in the version the pool speaks. They need no connection:
 msgstr "与客户端的相同，采用连接池所使用的版本。它们不需要连接：既不打开连接，也不等待连接，不发送任何内容，并立即返回。"
 
 #: docs/python/concurrency.md
-msgid "The version agreed; the most connections; those open and unused; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
-msgstr "所协商的版本；最多的连接数；已打开而没有使用的连接数；借给请求的连接数（自 1.2.0 起）；已接受而尚未完成的请求数。"
+msgid "The version agreed; the most connections; those nobody is using; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
+msgstr "所协商的版本；最多的连接数；没有人使用的连接数；借给请求的连接数（自 1.2.0 起）；已接受而尚未完成的请求数。"
 
 #: docs/python/concurrency.md
 msgid "`await pool.aclose()`, or the end of `async with`"
@@ -3932,6 +3984,10 @@ msgstr "`await pool.aclose()`，或 `async with` 结束"
 #: docs/python/concurrency.md
 msgid "Closes the clients taken with `acquire`, waits for every request in flight (on another thread), closes the connections and stops the pool's thread. `close()` is the same, blocking."
 msgstr "关闭用 `acquire` 取得的客户端，等待每个进行中的请求（在另一个线程上），关闭各连接，并停止连接池的线程。`close()` 与此相同，但会阻塞。"
+
+#: docs/python/concurrency.md
+msgid "Closes it without waiting, in a coroutine or not, from 1.6.0 on. The requests under way end as they would; those that wait for a connection raise `ConfigurationError` and are not sent; those made later raise `ClosedError`."
+msgstr "关闭它而不等待，无论是否在协程中，自 1.6.0 起。进行中的请求照常结束；正在等待连接的请求引发 `ConfigurationError`，并且不会发送；之后发出的请求引发 `ClosedError`。"
 
 #: docs/python/concurrency.md
 msgid "A pool can be used from several threads and several event loops at once."
@@ -4006,8 +4062,8 @@ msgid "A `ConfigurationError` that `exchange` raises says that nothing was sent:
 msgstr "`exchange` 所引发的 `ConfigurationError` 表示没有发送任何内容：请求也会引发它，其 `nothing_was_sent` 为 true，并为下一个请求保留该传输。"
 
 #: docs/python/concurrency.md
-msgid "An exchange that is not answered in 120 seconds, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
-msgstr "在 120 秒之内，或在其 `Call` 的 `exchange_timeout_ms` 之内没有得到响应的交互，会引发 `TimeoutFailure`，并取消协程。继续传递调用限制的传输要定义 `limit_next_exchange(timeout_ms)`，它在 `exchange` 之前、在连接池的线程上调用。"
+msgid "An exchange that is not answered in the time that `exchange_timeout_ms` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit) says, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
+msgstr "在传输的 `exchange_timeout_ms`（自 1.6.0 起；没有它或为 0 时为 120 秒；负数表示没有限制）所说的时间之内，或在其 `Call` 的 `exchange_timeout_ms` 之内没有得到响应的交互，会引发 `TimeoutFailure`，并取消协程。继续传递调用限制的传输要定义 `limit_next_exchange(timeout_ms)`，它在 `exchange` 之前、在连接池的线程上调用。"
 
 #: docs/python/concurrency.md
 msgid "`close()` is called once: when an exchange fails or runs out of time, before its request is answered on that loop, or when the pool is closed (on the loop, or on the thread that closes the pool if the loop is not running)."
@@ -4322,6 +4378,10 @@ msgid "empty: every certificate of the authorities"
 msgstr "空：接受这些 CA 签发的每个证书"
 
 #: docs/python/server-requests.md
+msgid "`crl_file`, `crl_files` (a list), `crl_pem`"
+msgstr "`crl_file`、`crl_files`（列表）、`crl_pem`"
+
+#: docs/python/server-requests.md
 msgid "`0`: 64 and 16"
 msgstr "`0`：64 和 16"
 
@@ -4446,6 +4506,10 @@ msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `
 msgstr "除握手之外，`incoming` 的失败方式与 `accept` 相同。对没有进行握手的 `Incoming` 调用 `close` 会关闭其连接。"
 
 #: docs/python/server-requests.md
+msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=socket.dup(incoming.fileno()))` has the methods. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
+msgstr "`incoming.fileno()`（自 1.6.0 起）是其套接字的编号，用于监听器没有相应设置的选项：`socket.socket(fileno=socket.dup(incoming.fileno()))` 具有所需的方法。套接字仍归库所有：不要关闭、读取或写入它，也不要在握手之后使用它。"
+
+#: docs/python/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshake_timeout_ms`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
 msgstr "其中第一次读取会开始计算握手的时间（`handshake_timeout_ms`），该时间由所有这些读取和握手共用。超过之后，读取以 `TimeoutFailure` 失败；如果对端在此之前关闭了连接，则为 `ConnectionFailure`。发生其中任何一种之后，该连接都不再有用：请将其关闭。"
 
@@ -4474,8 +4538,8 @@ msgid "`respond(handler, message)` answers one request message (TTLV bytes) of a
 msgstr "`respond(handler, message)` 对服务器的一条请求消息（TTLV 字节）作出响应，并返回响应消息以及客户端在其后所具有的角色（`EndpointRole`）：用于以自己的方式接收消息的程序。这里它对同一进程中的客户端的消息作出响应，就像由[传输](1)传送它们一样："
 
 #: docs/python/server-requests.md
-msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`respond` 还接受 `time_stamp`，即响应的 *Time Stamp*，为自 1970 年起的秒数（`None`：当前时间），以及 `max_message_size` 和 `max_depth`，即读取请求时的限制（0：16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。请求可以有 262,144 个条目，如果按 `max_message_size` 每 64 字节一个计算得出的数更大，则为该数；此调用不会更改它。自 1.6.0 起，响应的字节数最多为请求的 *Maximum Response Size* 所说的数，并且最多为 `max_message_size`，如果 64 KiB 更大则为 64 KiB：放不下的内容会以 *Response Too Large* 拒绝。"
+msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more. `max_message_items`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgstr "`respond` 还接受 `time_stamp`，即响应的 *Time Stamp*，为自 1970 年起的秒数（`None`：当前时间），以及 `max_message_size` 和 `max_depth`，即读取请求时的限制（0：16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。请求可以有 262,144 个条目，如果按 `max_message_size` 每 64 字节一个计算得出的数更大，则为该数。`max_message_items`（自 1.6.0 起）可以设置该数。自 1.6.0 起，响应的字节数最多为请求的 *Maximum Response Size* 所说的数，并且最多为 `max_message_size`，如果 64 KiB 更大则为 64 KiB：放不下的内容会以 *Response Too Large* 拒绝。"
 
 #: docs/python/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns `None` when the server closed the connection. The times and the limits are those of the listener."
@@ -4530,8 +4594,8 @@ msgid "**What is an exception.** Only options that cannot be: `InvalidArgument` 
 msgstr "**什么是异常。** 只有不可能成立的选项：在发送任何内容之前为 `InvalidArgument`，对于其他类型的值为 `TypeError` 或 `ValueError`。服务器拒绝的设置、不响应的服务器和已停止的运行都是结果：`result.exit` 说明它如何结束，`result.problems` 说明原因。"
 
 #: docs/python/probe.md
-msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr "`Options`，含有 `host`、TLS 的各字段、各等待时间（`timeout_ms`、`connect_timeout_ms`、`exchange_timeout_ms`）、`max_message_size`、`max_depth`、`username`、`password` 和 `credentials`、`https_path`，并在 `versions` 中含有要实测的版本。其他一切由探测工具自行决定：设置了其他任何字段都会遭到拒绝，并指明其名称。"
+msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, `connection` (`Connection.PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
+msgstr "`Options`，含有 `host`、TLS 的各字段、各等待时间（`timeout_ms`、`connect_timeout_ms`、`exchange_timeout_ms`）、`max_message_size`、`max_depth`、`username`、`password` 和 `credentials`、`https_path`、`connection`（`Connection.PER_REQUEST`，自 1.6.0 起，用于在响应之后关闭连接的服务器），并在 `versions` 中含有要实测的版本。其他一切由探测工具自行决定：设置了其他任何字段都会遭到拒绝，并指明其名称。"
 
 #: docs/python/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4730,6 +4794,10 @@ msgid "A product the library does not have is described in a file, a `vendor.yam
 msgstr "库所没有的产品在文件中描述，即采用[库自身的表的格式](1)的 `vendor.yaml`，由 `load_vendor` 为程序的其余部分读取（`load_vendor_text` 读取其文本）。从那时起，凡是接受产品名称的地方，库都接受该产品的名称："
 
 #: docs/python/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `problems` of the error. And `validate_vendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr "每一项错误也是一个值，含有所在行、列、键以及错误内容：错误的 `problems`。`validate_vendor(text)` 检查文件的文本但不加载它，与 `kmipkit vendor check` 相同：在这项检查中，没有 `format` 的文件会遭到拒绝。两者都自 1.6.0 起。"
+
+#: docs/python/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `vendor_value(acme, vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
 msgstr "产品自有的枚举使用其标签的名称，它的值通过该标签取得，就像 KMIP 的值通过 KMIP 的标签取得一样：`vendor_value(acme, vendor_tag(acme, \"RackColor\"), \"DarkRed\")`。自 1.6.0 起。"
 
@@ -4802,8 +4870,8 @@ msgid "A call ended, after its `FAILED` if it failed: what metrics are made of (
 msgstr "某个调用结束，失败时在其 `FAILED` 之后：各指标由它构成（[指标和跟踪](1)）。自 1.2.0 起。"
 
 #: docs/python/diagnostics.md
-msgid "`operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number)"
-msgstr "`operation`、`duration_us`、`error_kind`、`result_reason`（文本，`Item Not Found`；`KmipError` 的则为数字）"
+msgid "`operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number); `nothing_was_sent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent"
+msgstr "`operation`、`duration_us`、`error_kind`、`result_reason`（文本，`Item Not Found`；`KmipError` 的则为数字）；`nothing_was_sent`（自 1.6.0 起）对于已取消的调用，说明是否可以确定没有发送其任何内容"
 
 #: docs/python/diagnostics.md
 msgid "`event.text` is the event in one line, then the message if there is one: what the examples above write."
@@ -5594,12 +5662,12 @@ msgid "What can be relied on today, and what can change. The project's releases 
 msgstr "目前可以依赖什么，以及什么可能改变。项目的发布版本以及对每种语言都有效的承诺，见[发布版本](1)和[治理](2)；软件包所基于的 C 接口有自己的页面，即 [C 稳定性](3)，那里所说的一切在这里都有效。"
 
 #: docs/python/stability.md
-msgid "`1.5.1`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.5.1` today) and its ABI (`kmipkit.abi_version()`, `2`)."
-msgstr "`1.5.1`：`kmipkit.__version__`，以及 `pyproject.toml` 中的 `version`（如果两者不同，`cargo xtask check` 会失败）。这是软件包自己的版本：本机库有自己的版本（`kmipkit.library_version()`，目前为 `1.5.1`）和 ABI（`kmipkit.abi_version()`，`2`）。"
+msgid "`1.6.0`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.6.0` today) and its ABI (`kmipkit.abi_version()`, `2`)."
+msgstr "`1.6.0`：`kmipkit.__version__`，以及 `pyproject.toml` 中的 `version`（如果两者不同，`cargo xtask check` 会失败）。这是软件包自己的版本：本机库有自己的版本（`kmipkit.library_version()`，目前为 `1.6.0`）和 ABI（`kmipkit.abi_version()`，`2`）。"
 
 #: docs/python/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `python-v1.5.1`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
-msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0 和 1.5.1，Git 标签为 `python-v1.5.1`。发布工作流构建每个发布版本：sdist，以及每个平台一个内含库的 wheel（[发布版本](1)），并将它们发布到 PyPI，`pip install kmipkit` 从那里取得它们（[安装](2)）。"
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `python-v1.6.0`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1 和 1.6.0，Git 标签为 `python-v1.6.0`。发布工作流构建每个发布版本：sdist，以及每个平台一个内含库的 wheel（[发布版本](1)），并将它们发布到 PyPI，`pip install kmipkit` 从那里取得它们（[安装](2)）。"
 
 #: docs/python/stability.md
 msgid "Classifier"
@@ -5610,8 +5678,8 @@ msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is n
 msgstr "[`bindings/python/CHANGELOG.md`](1)：每个发布版本一个部分，尚未发布的内容在 *Unreleased* 之下和 [`docs/changes`](2) 中。"
 
 #: docs/python/stability.md
-msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
-msgstr "按兼容性采用语义化版本。自 1.0.0 起，只有 MAJOR 版本会破坏程序：MINOR 增加内容，PATCH 进行修正，弃用的内容会在移除之前的一个 MINOR 版本中说明（[版本号说明什么](1)）。有一个例外：MINOR 版本可以在能使程序更安全的地方让库更严格（[在哪些地方](2)）。1.5.0 是唯一超出这一范围的版本（[原因](3)、[需要更改什么](4)）。在两个发布版本之间，`main` 的名称、函数签名和行为可能在各提交之间改变。"
+msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)), and 1.6.0 changed how two items [are compared](5). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
+msgstr "按兼容性采用语义化版本。自 1.0.0 起，只有 MAJOR 版本会破坏程序：MINOR 增加内容，PATCH 进行修正，弃用的内容会在移除之前的一个 MINOR 版本中说明（[版本号说明什么](1)）。有一个例外：MINOR 版本可以在能使程序更安全的地方让库更严格（[在哪些地方](2)）。1.5.0 是唯一超出这一范围的版本（[原因](3)、[需要更改什么](4)），而 1.6.0 改变了两个条目[如何比较](5)。在两个发布版本之间，`main` 的名称、函数签名和行为可能在各提交之间改变。"
 
 #: docs/python/stability.md
 msgid "Maintainers"
@@ -5626,8 +5694,8 @@ msgid "The package describes every function and structure of the native library 
 msgstr "软件包根据由 C 头文件生成的表（[内部结构](1)），向 `ctypes` 描述本机库的每个函数和结构，针对库的一个二进制接口，即其 ABI（`kmipkit._ffi.KMIP_ABI_VERSION`，`2`）。加载库时，它检查库的 ABI（`kmip_abi_version()`）是否就是软件包的 ABI，以及所需的每个函数是否都存在，并拒绝具有另一个 ABI 或缺少某个函数的库（`load_library(check_abi=False)` 仍会接受具有另一个 ABI 的库）（[故障排查](2)）。"
 
 #: docs/python/stability.md
-msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.5.1, the tag `c-v1.5.1`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
-msgstr "当软件包和库的 ABI 相同，并且库是软件包生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。发布版本的 wheel 内含这样的库。使用 sdist 或克隆的仓库时，**请从同一个检出安装软件包并构建库**（对于 1.5.1 的 sdist，为 Git 标签 `c-v1.5.1`），并一起重新构建两者。声称具有软件包的 ABI 而某个结构的布局不同的库（从修改过的源代码单独构建，或在关闭检查的情况下加载）会得到加载，然后错误地读取或写入内存；没有任何内容能够检查这一点。"
+msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.6.0, the tag `c-v1.6.0`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
+msgstr "当软件包和库的 ABI 相同，并且库是软件包生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。发布版本的 wheel 内含这样的库。使用 sdist 或克隆的仓库时，**请从同一个检出安装软件包并构建库**（对于 1.6.0 的 sdist，为 Git 标签 `c-v1.6.0`），并一起重新构建两者。声称具有软件包的 ABI 而某个结构的布局不同的库（从修改过的源代码单独构建，或在关闭检查的情况下加载）会得到加载，然后错误地读取或写入内存；没有任何内容能够检查这一点。"
 
 #: docs/python/stability.md
 msgid "The numbers of `Status` and the exception class of each"

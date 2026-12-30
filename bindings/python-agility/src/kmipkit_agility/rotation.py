@@ -55,6 +55,7 @@ from ._ffi import identifier, identifier_of, lib
 from ._owned import Owned, bare, c_text, known, made, ms, owned_text, read_item, whole
 from .errors import INTERNAL, SENDING, AgilityError, SignatureCheck, check, checks_of
 from .migration import Encrypted, KeySignature, encrypted_of, signature_of
+from .steps import Asked, ByHand, Step, Steps
 
 if TYPE_CHECKING:
     from .renewal import CertificateInventory
@@ -355,6 +356,14 @@ async def inventory_async(
     return await read_inventory(pool, page_size, time_limit)
 
 
+def inventory_steps(
+    version: Version, page_size: int = 500, *, time_limit: timedelta | None = None
+) -> Steps[Inventory]:
+    """`inventory` a request at a time, which the program sends with a client of
+    KMIP `version`. From 1.6.0 on."""
+    return Steps(version, lambda by: read_inventory(by, page_size, time_limit))
+
+
 def inventory_options(page_size: int, time_limit: timedelta | None) -> _ffi.InventoryOptions:
     """How an inventory, or the certificates, are read, for the library."""
     return _ffi.InventoryOptions(
@@ -534,6 +543,8 @@ async def _run(
     failure: BaseException | None = None
     sent = False  # whether the server may have a request of the task
     try:
+        if isinstance(client, ByHand):
+            await client.begun()
         while True:
             step = _next(steps, failure)
             try:
@@ -599,6 +610,8 @@ async def _exchange(
     """Sends the request of `step`, or all in one message if there are
     several, and tells the library their answers, or what was raised instead:
     that of the first that failed is returned."""
+    if isinstance(client, ByHand):
+        return await _by_hand(steps, step)
     try:
         if not step.next and not step.ephemeral:
             answer = await answered(client, "_raw", _request(step), stops, makes)
@@ -626,6 +639,28 @@ async def _exchange(
     for payload, failure in zip(payloads, failures, strict=True):
         _tell(steps, payload, failure)
     return next(filter(None, failures), None)
+
+
+async def _by_hand(steps: c_void_p, step: _ffi.Step) -> BaseException | None:
+    """`_exchange` with a program that sends the requests itself (`Steps`)."""
+    try:
+        asked = []
+        part = pointer(step)
+        while part:
+            asked.append(Step(_request(part.contents), bool(part.contents.ephemeral)))
+            part = part.contents.next
+        given = [
+            (None, one)
+            if isinstance(one, BaseException)
+            else (one.encode() if isinstance(one, Item) else _payload(one), None)
+            for one in await Asked(asked)
+        ]
+    except BaseException as why:  # noqa: BLE001 - told to the library, and raised by `run`
+        _tell(steps, None, why)
+        return why
+    for payload, failure in given:
+        _tell(steps, payload, failure)
+    return next((failure for _, failure in given if failure is not None), None)
 
 
 def _payload(response: Any) -> bytes:

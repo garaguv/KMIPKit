@@ -16,12 +16,14 @@ from __future__ import annotations
 
 import contextvars
 import dataclasses
+import itertools
 import logging
 import os
 import threading
 import weakref
 from collections.abc import Callable, Sequence
 from ctypes import (
+    CFUNCTYPE,
     addressof,
     byref,
     c_bool,
@@ -51,7 +53,7 @@ from ._core import (
     read_settings,
 )
 from ._core import _given as _given_settings
-from ._life import Life, Uncopied, received, taken
+from ._life import Life, Uncopied, closed_meanwhile, received, taken
 from ._values import buffer, kept, limit, number, set_field, spoken, wipe
 from ._values import text as c_text
 from .constants import (
@@ -68,6 +70,7 @@ from .errors import (
     ClosedError,
     ConfigurationError,
     InvalidArgument,
+    KmipError,
     check,
     in_python,
     stopped,
@@ -152,6 +155,10 @@ class Event:
             None if it succeeded (`CALL`). From 1.2.0 on.
         result_reason: The server's Result Reason as KMIP names it
             (`Item Not Found`), or None (`CALL`). From 1.2.0 on.
+        nothing_was_sent: Of a call that was cancelled (`CALL`, with an
+            `error_kind` of `CANCELLED`), whether it is certain that nothing of
+            it was sent: False if the server may have done it. In every other
+            event it is False, and says nothing. From 1.6.0 on.
     """
 
     kind: EventKind
@@ -168,6 +175,7 @@ class Event:
     duration_us: int = 0
     error_kind: Status | None = None
     result_reason: str | None = None
+    nothing_was_sent: bool = False
 
 
 Trace = Callable[[Event], None]
@@ -675,8 +683,8 @@ def _read_detected(handle: int) -> DetectedProfile:
 
 @dataclass(kw_only=True)
 class Options:
-    """Everything that can be said of a connection. Only `host` is required:
-    what is 0, empty or None is the default of the library
+    """Everything that can be said of a connection. Only `host` is required
+    (from 1.6.0 on, not by `check_tls`): what is 0, empty or None is the default of the library
     (docs/configuration.md and docs/python/settings.md in the repository).
 
     Attributes:
@@ -733,6 +741,8 @@ class Options:
             each connection that is opened; the library never downloads a
             list. With `insecure_skip_verification` nothing is checked. From
             1.5.0 on.
+        crl_files: More files like it, each read again as it is: the lists of
+            all of them count. From 1.6.0 on.
         crl_pem: The same as `crl_file`, in memory: one list or several, one
             after another. With both, the lists of both count. They are those
             of the client, or of the pool, for as long as it lives: with new
@@ -742,7 +752,7 @@ class Options:
             after the first offer the server a TLS session of the ones
             before, for five minutes at most, and the handshake is shorter.
             A session is only for the same server and these same options, and
-            with `crl_file` or `crl_pem` none is offered. From 1.6.0 on.
+            with a revocation list none is offered. From 1.6.0 on.
         minimum_tls_version: `TlsVersion.TLS_1_2` or `TLS_1_3`. 0: TLS 1.2.
         maximum_tls_version: The newest TLS offered, to see whether a server
             accepts an older one. 0: the newest OpenSSL has. Older than
@@ -847,7 +857,7 @@ class Options:
             (`HeaderFields`), but those that agree on the version; a call or
             a batch may say others. None, the default: none. From 1.4.0 on."""
 
-    host: str
+    host: str = ""
     port: int | None = None
     ca_file: str | os.PathLike[str] | None = None
     ca_files: Sequence[str | os.PathLike[str]] = field(default_factory=tuple)
@@ -902,6 +912,7 @@ class Options:
     header_fields: HeaderFields | None = None
     signature_algorithms: str | None = None
     crl_file: str | os.PathLike[str] | None = None
+    crl_files: Sequence[str | os.PathLike[str]] = field(default_factory=tuple)
     crl_pem: bytes | None = None
     version: int | None = None
     max_message_items: int = 0
@@ -1059,6 +1070,7 @@ def _trace_function(
             duration_us=e.duration_us,
             error_kind=failed,
             result_reason=text(e.result_reason),
+            nothing_was_sent=e.nothing_was_sent,
         )
         try:
             if context is None:
@@ -1165,6 +1177,7 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
     for name in ("ca_file", "certificate_file", "key_file", "crl_file"):
         setattr(c, name, _path(getattr(options, name), keep, f"Options.{name}"))
     c.ca_files = _paths(options.ca_files, keep, "Options.ca_files")
+    c.crl_files = _paths(options.crl_files, keep, "Options.crl_files")
     for name, secret in (
         ("ca_pem", False),
         ("certificate_pem", False),
@@ -1269,6 +1282,13 @@ class Transport(Protocol):
     raises one too, with its `nothing_was_sent`, and the next call uses the
     transport. From 1.5.0 on.
 
+    The call fails with a `ConnectionFailure`, whatever `exchange` raises, but
+    for the errors of this library that say what else a connection fails of:
+    a `TimeoutFailure`, a `TlsError` (the handshake failed, so that nothing was
+    sent), an `HttpError` and an `InvalidResponse` are those of the call too.
+    `raise TimeoutFailure(why)` is enough, and a `TimeoutError` of Python is one
+    too. From 1.6.0 on.
+
     It may also have these, from 1.4.0 on:
 
     - `encoding`, an `Encoding`: what the messages are written in, TTLV
@@ -1319,14 +1339,24 @@ def reason_of(error: BaseException) -> bytes:
     return message.replace("\0", " ").encode("utf-8", "replace")
 
 
-def fail_reply(reply: int | None, error: BaseException, failed: str, unsent: str) -> None:
+def fail_reply(reply: int | None, error: BaseException, failed: str) -> None:
     """Says to C, with `kmip_reply_fail` or `kmip_async_reply_fail` (`failed`), why
-    there is no answer; and that nothing was sent, if a transport says so."""
-    if isinstance(error, ConfigurationError):
-        why = error.message.removeprefix(LIBRARY_PREFIX).replace("\0", " ")
-        getattr(_lib(), unsent)(reply, why.encode("utf-8", "replace"))
-    else:
+    there is no answer; its kind too, if it is an error of the library or the
+    time-out of the platform (`kmip_reply_fail_with`,
+    `kmip_async_reply_fail_with`), and that nothing was sent, if a transport
+    says so (`kmip_reply_fail_unsent`, `kmip_async_reply_fail_unsent`)."""
+    # By its name too: that of asyncio is another class before Python 3.11.
+    if isinstance(error, TimeoutError) or type(error).__name__ == "TimeoutError":
+        getattr(_lib(), f"{failed}_with")(reply, Status.TIMEOUT, reason_of(error))
+        return
+    if not isinstance(error, KmipError):
         getattr(_lib(), failed)(reply, reason_of(error))
+        return
+    why = error.message.removeprefix(LIBRARY_PREFIX).replace("\0", " ").encode("utf-8", "replace")
+    if isinstance(error, ConfigurationError):
+        getattr(_lib(), f"{failed}_unsent")(reply, why)
+    else:
+        getattr(_lib(), f"{failed}_with")(reply, error.kind, why)
 
 
 def say_carried(c: Any, transport: object) -> None:
@@ -1365,7 +1395,7 @@ def _transport_functions(transport: Transport) -> Any:
                     return
                 array, size = buffer(response, f"what Transport.{what} returns")
             except BaseException as error:  # noqa: BLE001
-                fail_reply(reply, error, "kmip_reply_fail", "kmip_reply_fail_unsent")
+                fail_reply(reply, error, "kmip_reply_fail")
                 return
             try:
                 _lib().kmip_reply_set(reply, array, size)
@@ -1511,6 +1541,26 @@ class _Changeable(Uncopied):
         return read_settings(c)
 
 
+#: The clients that another library of KMIPKit has: what frees each, its handle and
+#: what C calls for it.
+_relayed: dict[int, tuple[Life, int, object]] = {}
+_relayed_numbers = itertools.count(1)
+
+
+def _relay_closed(number: int | None) -> None:
+    """The other library is done with a client."""
+    try:
+        life, handle, kept = _relayed.pop(number or 0)
+        life.free(handle)
+        del kept  # until here
+    except Exception as error:  # noqa: BLE001 - nothing may be raised into the library
+        _log.error("a client of a store could not be closed", exc_info=error)
+
+
+#: Kept for the life of the program: the library holds its address.
+_RELAY_CLOSED = CFUNCTYPE(None, c_void_p)(_relay_closed)
+
+
 class Client(_Changeable, Operations):
     """A connection to a KMIP server.
 
@@ -1609,6 +1659,31 @@ class Client(_Changeable, Operations):
             # C calls them no more, and a closed client keeps nothing.
             for held in (self._keep_alive, self._traces, self._hooks):
                 held.clear()
+
+    def _relay(self, take: Callable[[Any], None]) -> None:
+        """Gives this client to another library of KMIPKit: `take` is given the
+        `kmip_relay` of it, and whoever has it closes it. To the program it is
+        closed from here on."""
+        self._life.refuse_inside()
+        self._life.stop()
+        handle = self._life.take()
+        if handle is None:
+            raise ClosedError("the client is closed, or in use: a store takes one that is free")
+        self._finalizer.detach()
+        number = next(_relayed_numbers)
+        relay, error = _ffi.kmip_relay(size=sizeof(_ffi.kmip_relay)), c_void_p()
+        try:
+            check(_lib().kmip_client_relay(handle, byref(relay), byref(error)), error)
+        except BaseException:
+            self._life.free(handle)
+            raise
+        # What C calls lives until the client is freed, whatever the program does
+        # with this object.
+        kept = (self._keep_alive, self._traces, self._hooks)
+        self._keep_alive, self._traces, self._hooks = [], [], []
+        _relayed[number] = (self._life, handle, kept)
+        relay.close, relay.close_user = _RELAY_CLOSED, number
+        take(byref(relay))
 
     @property
     def closed(self) -> bool:
@@ -2067,7 +2142,11 @@ class Pool(Uncopied):
 
     @property
     def idle(self) -> int:
-        """How many connections are open and not in use."""
+        """How many connections nobody is using.
+
+        One that was closed, after a failure, a cancelled request or each
+        request, counts too: its next request opens it again.
+        """
         with self._life.call() as pool:
             idle: int = _lib().kmip_pool_idle(pool)
         return idle
@@ -2132,15 +2211,29 @@ class Pool(Uncopied):
 
     @property
     def closed(self) -> bool:
-        """Whether `close` was called. From 1.3.0 on."""
+        """Whether `close` was called (or `close_now`). From 1.3.0 on."""
         return self._life.closed
+
+    def close_now(self) -> None:
+        """`close` without waiting for the calls in progress, which end as they
+        would: their connections are closed then, on another thread. Calls that
+        start from now on raise `ClosedError`, those of the clients it lent too,
+        and a `get` that waits for a connection raises `ConfigurationError`.
+        `close` after it waits. Not from a function that one of its clients
+        calls: `RuntimeError`, and the pool stays open. From 1.6.0 on."""
+        self._not_in_a_call("close the pool")
+        self._life.stop_with(_lib().kmip_pool_close)
+        for client in self._not_back():
+            client._life.stop()
+        closed_meanwhile(self.close)
 
     def close(self) -> None:
         """Closes the pool. Calls that start from now on raise `ClosedError`;
         the clients it lent are given back (each after the call it is in),
         a `get` in progress is waited for, and what it gets is given back.
-        Closing again does nothing. Not from a function that one of its
-        clients calls: `RuntimeError`, and the pool stays open."""
+        Closing again does nothing. `close_now` does not wait. Not from a
+        function that one of its clients calls: `RuntimeError`, and the pool
+        stays open."""
         self._not_in_a_call("close the pool")
         self._life.stop()
         while lent := self._not_back():

@@ -446,7 +446,7 @@ impl Steps {
             let client = &mut AnyClient::of_steps(version, &mail);
             let inventory = keys_of(client, None, options).await?;
             Ok(Done {
-                json: Some(inventory_json(&inventory).to_string()),
+                json: Some(inventory.to_json()),
                 ..Done::default()
             })
         })
@@ -459,7 +459,7 @@ impl Steps {
             let client = &mut AnyClient::of_steps(version, &mail);
             let found = certificates_of(client, within, options).await?;
             Ok(Done {
-                json: Some(certificates_json(&found).to_string()),
+                json: Some(found.to_json()),
                 ..Done::default()
             })
         })
@@ -524,11 +524,8 @@ impl Steps {
             Some(answer) => failed(answer).into_iter().collect(),
             None => Vec::new(),
         };
-        let done = |answer: &SendAnswer<'_>| matches!(answer, SendAnswer::Payload(_));
-        self.sent |= match &answer {
-            Some(SendAnswer::Together(all)) => all.iter().any(done),
-            answer => answer.as_ref().is_some_and(done),
-        };
+        // One that failed too: nothing says that it did not reach the server.
+        self.sent |= answer.is_some();
         self.mail.open().answer = answer.map(|answer| match answer {
             SendAnswer::Together(all) => Ok(all.iter().map(one).collect()),
             SendAnswer::Payload(_) => Ok(vec![one(&answer)]),
@@ -554,10 +551,7 @@ impl Steps {
                         KeyError::Client(Error::Refused(message)) if told.contains(&message) => {
                             StepsError::Sending
                         }
-                        KeyError::Client(why) if self.sent && why.nothing_was_sent() => {
-                            StepsError::Key(Error::LaterRequest(Box::new(why)).into())
-                        }
-                        error => StepsError::Key(error),
+                        error => StepsError::Key(error.after(self.sent)),
                     })
             }
         }
@@ -603,7 +597,8 @@ impl Guard {
     /// [`inventory`](Guard::inventory),
     /// [`migrate`](Guard::migrate), [`reencrypt`](Guard::reencrypt),
     /// [`sign_dual`](Guard::sign_dual) and
-    /// [`verify_dual`](Guard::verify_dual). A program in Rust calls those.
+    /// [`verify_dual`](Guard::verify_dual). A program in Rust calls those, unless it
+    /// sends each request its own way.
     pub fn steps(&self, asked: Asked, version: Version) -> Steps {
         let guard = self.clone();
         Steps::new(|mail| async move {
@@ -666,7 +661,7 @@ impl Guard {
                 Asked::Inventory(options) => {
                     let inventory = guard.inventory_of(client, options).await?;
                     Ok(Done {
-                        json: Some(inventory_json(&inventory).to_string()),
+                        json: Some(inventory.to_json()),
                         ..Done::default()
                     })
                 }

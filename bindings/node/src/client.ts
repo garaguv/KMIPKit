@@ -1,7 +1,7 @@
 // Connections to a server: `Client`.
 
 import type { ServeEnd, State, UnreadableAttributes } from './constants.ts';
-import { Encoding, Version } from './constants.ts';
+import { Encoding, Status, Version } from './constants.ts';
 import type { Call, Id, Request, Response, Settings } from './core.ts';
 import { SETTINGS } from './core.ts';
 import type { BatchOptions, BatchResults } from './batch.ts';
@@ -20,12 +20,19 @@ import {
   vendorPayload,
   vendorPayloadToC,
 } from './convert.ts';
-import { attempt, attemptOff, ConfigurationError, LIBRARY_PREFIX, withArena } from './errors.ts';
+import {
+  attempt,
+  attemptOff,
+  ConfigurationError,
+  KmipError,
+  LIBRARY_PREFIX,
+  withArena,
+} from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item, takeBuffer, takeText } from './item.ts';
 import { keptBy, Life, reasonOf, tell, Turns } from './life.ts';
-import type { Callback, Pointer } from './native.ts';
-import { callbacks as callbacksOf, lib, off, readBytes } from './native.ts';
+import type { Arena, Callback, Pointer } from './native.ts';
+import { callback, callbacks as callbacksOf, lib, off, readBytes } from './native.ts';
 import { DestroyResponse, Operations } from './operations.ts';
 import type { Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
@@ -77,6 +84,12 @@ export interface Transport {
    * writes anything: the call fails with one whose `nothingWasSent` is true, and the next one uses the
    * transport. From 1.5.0 on.
    *
+   * What else it throws is a `ConnectionFailure` of the call, but for the errors of this library that
+   * say what else a connection fails of: a `TimeoutFailure`, a `TlsError` (the handshake failed, so
+   * that nothing was sent), an `HttpError` and an `InvalidResponse` are those of the call too:
+   * `throw new TimeoutFailure(why)`. An error with the code `ETIMEDOUT`, and that of
+   * `AbortSignal.timeout`, is a `TimeoutFailure` too. From 1.6.0 on.
+   *
    * `request` is the whole message, key material included: the package erases its own copies of it,
    * and this one is the transport's, which can erase it (`request.fill(0)`) when it is done. The
    * same holds of what this returns. `signal` is aborted when nobody waits for the answer any more:
@@ -97,10 +110,15 @@ export interface Transport {
   /** Called before `exchange` for a call of a `Client` with an `exchangeTimeoutMs` of its own, with
    * what the next exchange, and only that one, may take, in milliseconds; negative is no limit. The
    * transport keeps it: the library cannot interrupt `exchange`. False, or no such method: the call
-   * is a `ConfigurationError` and nothing is sent. An `AsyncPool` keeps the time itself (120 seconds,
+   * is a `ConfigurationError` and nothing is sent. An `AsyncPool` keeps the time itself (`exchangeTimeoutMs`,
    * without a limit of the call): there it is only told, whatever it returns. From 1.4.0 on; an
    * `AsyncPool`, from 1.5.0. */
   limitNextExchange?(timeoutMs: number): boolean | Promise<boolean>;
+  /** How long an exchange of an `AsyncPool` may take if its call does not say
+   * (`Call.exchangeTimeoutMs`), in milliseconds: past it the call is a `TimeoutFailure` and the
+   * transport is closed. Not given, or 0: 120 seconds; negative: no limit. Read once, by
+   * `AsyncPool.over`; a `Client` does not look at it. From 1.6.0 on. */
+  readonly exchangeTimeoutMs?: number;
   /** The largest message `receive` may give, in bytes: a larger one ends `serve`. Read once, by
    * `over`. Not given, or 0: 16 MiB. From 1.5.0 on. */
   readonly maxMessageSize?: number;
@@ -166,6 +184,7 @@ export async function exchangeWith(
   give: {
     set(at: Pointer, length: number): void;
     fail(reason: Pointer): void;
+    failWith(status: number, reason: Pointer): void;
     failUnsent(reason: Pointer): void;
   },
 ): Promise<void> {
@@ -176,15 +195,25 @@ export async function exchangeWith(
     );
     give.set(keep.bytes(answer), answer.length);
   } catch (error) {
-    if (error instanceof ConfigurationError) {
-      const said = reasonOf(error);
-      give.failUnsent(
-        keep.text(said.startsWith(LIBRARY_PREFIX) ? said.slice(LIBRARY_PREFIX.length) : said),
+    const said = reasonOf(error);
+    if (error instanceof KmipError) {
+      const reason = keep.text(
+        said.startsWith(LIBRARY_PREFIX) ? said.slice(LIBRARY_PREFIX.length) : said,
       );
+      if (error instanceof ConfigurationError) give.failUnsent(reason);
+      else give.failWith(error.kind, reason);
+    } else if (isTimeout(error)) {
+      give.failWith(Status.TIMEOUT, keep.text(said));
     } else {
-      give.fail(keep.text(reasonOf(error)));
+      give.fail(keep.text(said));
     }
   }
+}
+
+/** Whether it is a time-out of the platform: of a socket, or of `AbortSignal.timeout`. */
+function isTimeout(error: unknown): boolean {
+  const { code, name } = (error ?? {}) as { code?: unknown; name?: unknown };
+  return code === 'ETIMEDOUT' || name === 'TimeoutError';
 }
 
 /** What a transport says of itself, in its C structure. */
@@ -306,6 +335,7 @@ export class Client extends Operations<'client'> {
             await exchangeWith(transport, request, closed.signal, answer, {
               set: (at, size) => lib().kmip_reply_set(reply, at, size),
               fail: (reason) => lib().kmip_reply_fail(reply, reason),
+              failWith: (status, reason) => lib().kmip_reply_fail_with(reply, status, reason),
               failUnsent: (reason) => lib().kmip_reply_fail_unsent(reply, reason),
             });
           }),
@@ -410,6 +440,30 @@ export class Client extends Operations<'client'> {
     body: (handle: Pointer, keep: Keep) => T | Promise<T>,
   ): Promise<T> {
     return client.#call(body);
+  }
+
+  /** Gives `client` to another library of KMIPKit, which closes it: `take` is given its `kmip_relay`,
+   * for as long as it runs. To the program it is closed from here on. @internal */
+  static relay(client: Client, arena: Arena, take: (relay: Pointer) => void): void {
+    const { handle, free } = client.#life.take();
+    const relay = arena.struct(ffi.kmip_relay);
+    const closed = (): void => {
+      // It keeps the client, and so what C calls for it, until here.
+      keptBy.delete(client);
+      free().catch(() => undefined);
+    };
+    try {
+      attempt(arena, (error) => lib().kmip_client_relay(handle, relay.address, error));
+    } catch (error) {
+      closed();
+      throw error;
+    }
+    const made = callback('kmip_relay.close', () => {
+      made.release();
+      closed();
+    });
+    relay.set('close', made.function).set('close_user', made.user);
+    take(relay.address);
   }
 
   /** Makes a call, once those before it have ended. */
@@ -785,4 +839,9 @@ export class Client extends Operations<'client'> {
       serveWith(handler, (c, how, error) => off().kmip_client_serve(handle, c, how, error)),
     );
   }
+}
+
+/** `Client.relay`, for `kmipkit-agility`. */
+export function relay(client: Client, arena: Arena, take: (relay: Pointer) => void): void {
+  Client.relay(client, arena, take);
 }

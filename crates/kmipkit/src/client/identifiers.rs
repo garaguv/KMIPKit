@@ -64,11 +64,12 @@ pub(crate) enum Named {
     Nothing,
 }
 
-/// The identifier `item` carries as text: a Text String (KMIP 2.x) or an
-/// Identifier (3.0).
+/// The identifier `item` carries as text: a Text String (KMIP 2.x), or an
+/// Identifier or a Reference (3.0). A Name Reference is not one: a name may
+/// pass to another object.
 fn text(item: &Ttlv) -> Option<&str> {
     match &item.value {
-        Value::TextString(id) | Value::Identifier(id) => Some(id),
+        Value::TextString(id) | Value::Identifier(id) | Value::Reference(id) => Some(id),
         _ => None,
     }
 }
@@ -148,7 +149,7 @@ pub(crate) fn given(fields: &[Ttlv]) -> impl Iterator<Item = &str> {
 fn shown(fields: &[Ttlv]) -> String {
     let shown: Vec<_> = identifiers(fields)
         .map(|item| match &item.value {
-            Value::Reference(id) | Value::NameReference(id) => id,
+            Value::NameReference(id) => id,
             value => text(item).unwrap_or_else(|| value.item_type().name()),
         })
         .collect();
@@ -173,16 +174,12 @@ pub(crate) fn same_object<'a>(
         requested,
         answered: shown(fields),
     };
-    // A Reference of KMIP 3.0 is the identifier too.
-    let is = |item: &Ttlv, id: &str| {
-        text(item) == Some(id) || matches!(&item.value, Value::Reference(other) if other == id)
-    };
     match named {
         Named::Id(id) => {
             let mut all = identifiers(fields);
             match (all.next(), all.next()) {
                 (None, _) => Ok(()),
-                (Some(only), None) if is(only, id) => Ok(()),
+                (Some(only), None) if text(only) == Some(id) => Ok(()),
                 _ => Err(mismatch(id.clone())),
             }
         }
@@ -247,6 +244,15 @@ mod tests {
             assert_eq!(activate, Named::Earlier);
             assert!(same_object(&activate, &[id("a")], || vec!["a"]).is_ok());
             assert!(same_object(&activate, &[id("b")], || vec!["a"]).is_err());
+            // A Reference of KMIP 3.0 is the identifier too, on both sides.
+            let item = |value| [Ttlv::new(Tag::UniqueIdentifier, value)];
+            let created = item(Value::Reference("a".into()));
+            let earlier = || given(&created).collect::<Vec<_>>();
+            assert!(same_object(&activate, &[id("a")], earlier).is_ok());
+            assert!(same_object(&activate, &[id("b")], earlier).is_err());
+            let answered = item(Value::Reference("b".into()));
+            assert!(same_object(&activate, &answered, || vec!["a"]).is_err());
+            assert!(same_object(&activate, &answered, || vec!["b"]).is_ok());
             // Alone, or after requests that named nothing: not compared.
             assert!(same_object(&activate, &[id("b")], Vec::new).is_ok());
         }

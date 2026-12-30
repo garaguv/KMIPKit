@@ -66,7 +66,12 @@ for one slow operation. A transport of the program's own limits one exchange
 only if it can (`limit_next_exchange`, with the case of each language): over
 another, a call that asks for it fails before it is sent. An asynchronous
 transport needs nothing: the client ends an exchange over it after the time of
-the call, or after 120 seconds.
+the call, or after the time that the transport says, 120 seconds unless told otherwise:
+`AsyncTransport::exchange_timeout` in Rust and, from 1.6.0 on, `exchange_timeout_ms` of
+`kmip_async_transport` in C, `AsyncTransport.exchangeTimeout` in Java,
+`IAsyncTransport.ExchangeTimeout` in C#, `AsyncTransport::exchange_timeout` in C++,
+`exchange_timeout_ms` of the transport in Python, its `ExchangeTimeout` in Go and its
+`exchangeTimeoutMs` in Node.js.
 
 In Rust the three timeouts are also settings of `TlsConfig`, for a
 transport used on its own; which one counts on a builder is in
@@ -142,7 +147,7 @@ it*: the library cannot know, so it does not assume it.
 | `TlsConfig::cipher_list` / `cipher_suites` | OpenSSL's | The TLS 1.2 cipher suites and the TLS 1.3 ones. A suite of TLS 1.3 that this OpenSSL does not have is refused by its name, from 1.5.0 on; before, it was passed over if another was known. | A policy names the suites allowed. |
 | `TlsConfig::groups` | OpenSSL's | The key exchange groups to offer, such as the hybrid post-quantum `X25519MLKEM768`; `client.tls_details()` says which one was agreed on. | A policy requires a post-quantum key exchange ([settings for CNSA 2.0, ACM, BSI and ANSSI](tls-recipes.md)). |
 | `TlsConfig::signature_algorithms` | OpenSSL's | The signature algorithms of the handshake, of the server and of the client, by OpenSSL's names. From 1.5.0 on. | A policy names them ([settings for CNSA 2.0, ACM, BSI and ANSSI](tls-recipes.md)). |
-| `TlsConfig::crl_file` | nothing is checked | A PEM file with the revocation lists that the certificate of the server and its chain are looked for in. It is read for each connection. From 1.5.0 on. | You have to refuse a KMS whose certificate was revoked ([how to keep the file](tls-recipes.md#revoked-certificates)). |
+| `TlsConfig::crl_file` | nothing is checked | A PEM file with the revocation lists that the certificate of the server and its chain are looked for in. It is read for each connection. For several files it is called once for each; the other languages have a list, `crl_files` (`crlFiles`, `CrlFiles`, `CRLFiles`), from 1.6.0 on. From 1.5.0 on. | You have to refuse a KMS whose certificate was revoked ([how to keep the file](tls-recipes.md#revoked-certificates)). |
 | `TlsConfig::crl_pem` | nothing is checked | The same lists, as text. With both, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on. | The program has no disk to keep the file in, as in a container with its *Secrets* in memory. |
 | `TlsConfig::disable_session_reuse()` | sessions are reused | Makes a whole TLS handshake for every connection. By default the connections after the first offer the server the TLS session of an earlier one, for five minutes at most and never with revocation lists ([what is kept](tls-recipes.md#reusing-sessions)). From 1.6.0 on. | The certificate has to be checked in every connection, or the server refuses the second connection of a client and not the first. |
 | `TlsConfig::ca_file`, `server_name`, `insecure_skip_verification` | the system's authorities; the host; verify | How the server's certificate is verified. | See [the first table](#server-address-and-client-identity). |
@@ -280,7 +285,7 @@ These are decisions with a default like those above:
 | `ListenerConfig::max_handshakes(n)` | 64 (`listener::DEFAULT_MAX_HANDSHAKES`), and with 0; C, C++ and Python `max_handshakes`, Java and Node.js `maxHandshakes`, C# and Go `MaxHandshakes` | How many servers may be between connecting and the end of their TLS handshake at once: those `accept` is dealing with, and each one that `incoming` gave until its handshake ends. Who connects past it is closed at once, and the listener goes on. The connections accepted are not counted. `usize::MAX`: no limit. From 1.6.0 on. | More servers than that connect at the same moment. |
 | `ListenerConfig::max_handshakes_per_address(n)` | 16 (`listener::DEFAULT_MAX_HANDSHAKES_PER_ADDRESS`), and with 0; C, C++ and Python `max_handshakes_per_address`, Java and Node.js `maxHandshakesPerAddress`, C# and Go `MaxHandshakesPerAddress` | How many of them may come from one address, or from one network of 64 bits of IPv6. From 1.6.0 on. | The servers come through a balancer or a NAT, all from one address: as many as `max_handshakes`. |
 | `ListenerConfig::server_name(name)` | none: every certificate of the authorities given is accepted; C, C++ and Python `server_names`, Java and Node.js `serverNames`, C# and Go `ServerNames` | The names of the servers accepted, host names or IP addresses: whose certificate is for none of them does not get in. From 1.6.0 on. | Always, unless the authority signs nothing but the certificates of those servers: another client of the KMS with a certificate of the same authority could push keys to the program. |
-| `ListenerConfig::crl_file` / `crl_pem` | nothing is checked; C, C++ and Python `crl_file` / `crl_pem`, Java and Node.js `crlFile` / `crlPem`, C# `CrlFile` / `CrlPem`, Go `CRLFile` / `CRLPEM` | The revocation lists that the certificate of whoever connects, and its chain, is looked for in, as [for a client](tls-recipes.md#revoked-certificates). The file is read again for each connection. While it cannot be used, or once it has ended, nobody is accepted. From 1.6.0 on. | You have to refuse a server whose certificate was revoked. |
+| `ListenerConfig::crl_file` / `crl_pem` | nothing is checked; C, C++ and Python `crl_file` / `crl_files` / `crl_pem`, Java and Node.js `crlFile` / `crlFiles` / `crlPem`, C# `CrlFile` / `CrlFiles` / `CrlPem`, Go `CRLFile` / `CRLFiles` / `CRLPEM` | The revocation lists that the certificate of whoever connects, and its chain, is looked for in, as [for a client](tls-recipes.md#revoked-certificates). The file is read again for each connection. While it cannot be used, or once it has ended, nobody is accepted. From 1.6.0 on. | You have to refuse a server whose certificate was revoked. |
 | `ListenerConfig::minimum_version(TlsVersion::...)` | TLS 1.2; C `minimum_tls_version` 0, Java `minimumTlsVersion` null, C# `MinimumTlsVersion` null, C++ `minimum_tls_version` empty, Python `minimum_tls_version` 0, Go `MinimumTLSVersion` 0, Node.js `minimumTlsVersion` left out | The oldest TLS the listener accepts from whoever connects. KMIP allows none older than 1.2, so none is offered. | Only TLS 1.3 is allowed. |
 | `ListenerConfig::cipher_list` / `cipher_suites` | the list of Mozilla's "intermediate" configuration for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305) and the three suites of TLS 1.3 of OpenSSL; C, C++ and Python `cipher_list` / `cipher_suites`, Java and Node.js `cipherList` / `cipherSuites`, C# and Go `CipherList` / `CipherSuites` (unset: the default) | The TLS 1.2 cipher suites the listener accepts and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as for the client. Whoever connects and shares none fails the handshake. | A policy or a profile names the suites: KMIP Profiles 2.1 (3.1.2) requires `AES256-SHA256` and `AES128-SHA256` for TLS 1.2, which the default leaves out. |
 | `ListenerConfig::key_passphrase(text)` | none: an encrypted PEM key is an error of `bind` | The passphrase of the listener's encrypted PEM key. | As for the client. |
@@ -406,13 +411,28 @@ cipher suites, how long it waits for each read and write and for a connection,
 how long a whole message may take, and the largest message and the deepest
 nesting it accepts, with the names and the defaults of
 [a listener](#listeners): in Rust, in the `ListenerConfig` it is given; in
-the other languages, in its own options. From 1.6.0 on, what a client sends has
+the other languages, in its own options. From 1.6.0 on, in every language, also:
+
+- more files of the authorities of its clients (`ca_files`);
+- the revocation lists in which its clients are looked for (`crl_file`, `crl_files`, `crl_pem`):
+  without them, a program whose certificate was revoked is let in. With one that cannot
+  be used, or whose *Next Update* has passed, nobody is;
+- the names that the certificate of a client may be for (`server_names`): without them,
+  any certificate of the authorities is let in;
+- the most items of a message of a client (`max_message_items`), 16,384 by default.
+
+It speaks TTLV over TLS and asks every client for its certificate, so the rest of a
+listener (another encoding, HTTPS, accepting anyone) is not for it. What a client sends has
 64 KiB at most, and the largest message is that of its answer to a
-[check](agility/central-server.md#asking-what-the-kmss-can-do): 2 MiB by default in the
-program and in the languages but Rust, where the listener is given it (`limits`, with
-`max_message_size` at `DEFAULT_MAX_MESSAGE_SIZE`). How many connections one client may
+[check](agility/central-server.md#asking-what-the-kmss-can-do): 2 MiB by default, in the
+program and in every language (in Rust, unless the listener is given its `limits`). How many
+connections one client may
 have open is `max_connections_per_client`, 256 by default, and `--max-connections-per-client`
 in the program: the copies of a program that share a certificate are one client.
+
+These defaults, those of the waits of a store and the shortest interval are constants in every
+language: `DEFAULT_EVERY`, `DEFAULT_MAX_CONNECTIONS`, `SHORTEST_INTERVAL`... in Rust, and the same
+in the form of each of the others from 1.6.0 on.
 
 **Zero, and not given**, are the same in these settings, in every language: a
 time, a number or a size of zero is the default (in Rust too for the times of the

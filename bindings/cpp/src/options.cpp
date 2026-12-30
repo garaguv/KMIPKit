@@ -204,6 +204,7 @@ kmip_options Arena::build_options(
     c.groups = optional_text(opts.groups);
     c.signature_algorithms = optional_text(opts.signature_algorithms);
     c.crl_file = optional_text(opts.crl_file);
+    c.crl_files = texts(opts.crl_files);
     c.crl_pem = optional_bytes(opts.crl_pem);
     c.disable_tls_session_reuse = opts.disable_tls_session_reuse;
     if (opts.minimum_tls_version) {
@@ -338,6 +339,7 @@ kmip_listener_options Arena::build_listener_options(const ListenerOptions& opts)
     c.hand_over_unreadable = opts.hand_over_unreadable;
     c.server_names = texts(opts.server_names);
     c.crl_file = optional_text(opts.crl_file);
+    c.crl_files = texts(opts.crl_files);
     c.crl_pem = optional_bytes(opts.crl_pem);
     c.max_handshakes = opts.max_handshakes;
     c.max_handshakes_per_address = opts.max_handshakes_per_address;

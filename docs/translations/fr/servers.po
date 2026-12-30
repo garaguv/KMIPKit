@@ -498,8 +498,8 @@ msgid "The trait with one reading method per tag, named `<short name>_<tag>`."
 msgstr "Le trait avec une méthode de lecture par tag, nommée `<short name>_<tag>`."
 
 #: docs/vendors.md
-msgid "A program can use a product that KMIPKit does not have, or that may not be published, without waiting for anybody: it reads the same `vendor.yaml`, with the same checks, when it runs. A file that is refused says all that is wrong, each with its line, in the text of one error. The file goes with the program, or the program has its text inside."
-msgstr "Un programme peut utiliser un produit que KMIPKit n'a pas, ou qui ne peut pas être publié, sans attendre personne : il lit le même `vendor.yaml`, avec les mêmes vérifications, quand il s'exécute. Un fichier refusé dit tout ce qui ne va pas, chaque chose avec sa ligne, dans le texte d'une seule erreur. Le fichier accompagne le programme, ou le programme en contient le texte."
+msgid "A program can use a product that KMIPKit does not have, or that may not be published, without waiting for anybody: it reads the same `vendor.yaml`, with the same checks, when it runs. A file that is refused says all that is wrong, each with its line, in the text of one error and as values. The file goes with the program, or the program has its text inside."
+msgstr "Un programme peut utiliser un produit que KMIPKit n'a pas, ou qui ne peut pas être publié, sans attendre personne : il lit le même `vendor.yaml`, avec les mêmes vérifications, quand il s'exécute. Un fichier refusé dit tout ce qui ne va pas, chaque chose avec sa ligne, dans le texte d'une seule erreur et sous forme de valeurs. Le fichier accompagne le programme, ou le programme en contient le texte."
 
 #: docs/vendors.md
 msgid "From a file"
@@ -510,12 +510,16 @@ msgid "From its text"
 msgstr "À partir de son texte"
 
 #: docs/vendors.md
+msgid "Checked without loading it"
+msgstr "Vérifié sans le charger"
+
+#: docs/vendors.md
 msgid "[Rust](1) (feature `profile-files`)"
 msgstr "[Rust](1) (feature `profile-files`)"
 
 #: docs/vendors.md
-msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded ([the versions of the format](1))."
-msgstr "Cela donne le nom du produit, et à partir de là la bibliothèque connaît le produit par ce nom comme elle connaît Cosmian KMS : ses noms en JSON et en XML, le texte d'un message pour une personne, la vérification de la version. Ce que le programme n'obtient pas, ce sont des constantes : il demande un nombre par son nom (`vendor_tag`, `vendor_value`), ou écrit les siennes. Un programme Rust peut aussi décrire le produit avec les types de la bibliothèque, dans son propre code. Un fichier écrit pour KMIPKit 1.5.0 se charge toujours ([les versions du format](1))."
+msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded ([the versions of the format](1)). Loaded once, it also serves [crypto-agility](2), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`)."
+msgstr "Cela donne le nom du produit, et à partir de là la bibliothèque connaît le produit par ce nom comme elle connaît Cosmian KMS : ses noms en JSON et en XML, le texte d'un message pour une personne, la vérification de la version. Ce que le programme n'obtient pas, ce sont des constantes : il demande un nombre par son nom (`vendor_tag`, `vendor_value`), ou écrit les siennes. Un programme Rust peut aussi décrire le produit avec les types de la bibliothèque, dans son propre code. Un fichier écrit pour KMIPKit 1.5.0 se charge toujours ([les versions du format](1)). Chargé une seule fois, il sert aussi à la [crypto-agilité](2), à partir de la 1.6.0, quelle que soit celle des deux bibliothèques qui est utilisée en premier (en C, après un appel de `kmip_loaded_also(kmip_agility_loaded)`)."
 
 #: docs/vendors.md
 msgid "What is included"
@@ -674,8 +678,8 @@ msgid "On a key of an HSM"
 msgstr "Sur une clé d'un HSM"
 
 #: docs/vendors.md
-msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked ([interop.md](1)). One vendor attribute, `hsm-label`, was `introduced` in 5.31.0."
-msgstr "Les lignes de Cosmian sont `verified` dans la 5.30.0 : elles ont été lues dans ses sources à ce tag et aucune version plus ancienne n'a été vérifiée ([interop.md](1)). Un attribut de fournisseur, `hsm-label`, a été `introduced` dans la 5.31.0."
+msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked ([interop.md](1)). One vendor attribute, `hsm-label`, was `introduced` in 5.31.0. The product documents its vendor attributes in [a page of its own](2), which is of its version in development: it also has some that 5.31.0 does not have, or that no request of a client uses, and those are not here."
+msgstr "Les lignes de Cosmian sont `verified` dans la 5.30.0 : elles ont été lues dans ses sources à ce tag et aucune version plus ancienne n'a été vérifiée ([interop.md](1)). Un attribut de fournisseur, `hsm-label`, a été `introduced` dans la 5.31.0. Le produit documente ses attributs de fournisseur dans [une page à lui](2), qui est celle de sa version en développement : elle en a aussi que la 5.31.0 n'a pas, ou qu'aucune requête d'un client n'utilise, et ceux-là ne sont pas ici."
 
 #: docs/vendors.md
 msgid "Vendor items are kept at two places: the fields of a response payload and the attributes. A vendor field inside another structure of KMIP (a *Key Block*, for example) is still an unexpected field."
@@ -1898,8 +1902,8 @@ msgid "the same, with `version` null"
 msgstr "la même chose, avec `version` à null"
 
 #: docs/profiles/format.md
-msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. [docs/profiles.md](1) says more."
-msgstr "Un profil chargé appartient à la bibliothèque aussi longtemps que le programme s'exécute : `find` et la détection le voient comme elles voient les profils intégrés. Charger deux fois le même profil donne le premier ; un profil d'un produit et d'une version que la bibliothèque a déjà est refusé, sauf s'il dit exactement la même chose (le fichier d'un profil intégré, chargé, donne le profil intégré) ; un programme charge au plus 256 fichiers de profil. [docs/profiles.md](1) en dit plus."
+msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. Loaded once, it also serves [crypto-agility](1), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) says more."
+msgstr "Un profil chargé appartient à la bibliothèque aussi longtemps que le programme s'exécute : `find` et la détection le voient comme elles voient les profils intégrés. Charger deux fois le même profil donne le premier ; un profil d'un produit et d'une version que la bibliothèque a déjà est refusé, sauf s'il dit exactement la même chose (le fichier d'un profil intégré, chargé, donne le profil intégré) ; un programme charge au plus 256 fichiers de profil. Chargé une seule fois, il sert aussi à la [crypto-agilité](1), à partir de la 1.6.0, quelle que soit celle des deux bibliothèques qui est utilisée en premier (en C, après un appel de `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) en dit plus."
 
 #: docs/probe.md
 msgid "The profile probe: `kmipkit-probe`"
@@ -2190,8 +2194,8 @@ msgid "An object found by its name is the probe's only if the server, asked for 
 msgstr "Un objet trouvé par son nom n'est celui de la sonde que si le serveur, interrogé sur le *Name* et l'*Object Type* de cet identifiant (*Get Attributes*), répond exactement le nom cherché et aucun autre, et le type que la sonde crée avec ce nom. Avec un autre nom ou un autre type, aucun, un nom ou un type qui ne peut pas être lu, ou une erreur, elle ne touche pas à l'objet. Quatre au plus sont interrogés pour chaque nom."
 
 #: docs/probe.md
-msgid "The run makes one object with each name. If more than one has it, or *Locate* says that there are more than it gives, none of those that were found is touched, and the name is reported: they may be of another run with the same `--run`."
-msgstr "L'exécution crée un seul objet avec chaque nom. Si plus d'un le porte, ou si *Locate* dit qu'il y en a plus qu'il n'en donne, elle ne touche à aucun de ceux qui ont été trouvés, et le nom est signalé : ils sont peut-être d'une autre exécution avec le même `--run`."
+msgid "The run makes one object with each name. If more than one has it, or *Locate* says that there are more than it gives, or gives the same ones again when it is asked for the next ones without saying how many there are, none of those that were found is touched, and the name is reported: they may be of another run with the same `--run`."
+msgstr "L'exécution crée un seul objet avec chaque nom. Si plus d'un le porte, ou si *Locate* dit qu'il y en a plus qu'il n'en donne, ou s'il redonne les mêmes quand on lui demande les suivants sans dire combien il y en a, elle ne touche à aucun de ceux qui ont été trouvés, et le nom est signalé : ils sont peut-être d'une autre exécution avec le même `--run`."
 
 #: docs/probe.md
 msgid "The port of TLS and the port of HTTPS may lead to two servers. An object is destroyed at the port it was made at."

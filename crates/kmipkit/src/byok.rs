@@ -88,19 +88,21 @@ pub fn wrap(
     cloud: Cloud<'_>,
     wrapping_key: &[u8],
 ) -> Result<Vec<u8>, Error> {
-    let key = key.into();
-    key.outside_a_batch().map_err(Error::InvalidRequest)?;
-    let wrapping_key = public_key(cloud, wrapping_key)?;
-    if let Cloud::Azure { kek_id } = cloud {
-        check_kek_id(kek_id)?;
-    }
-    let target = Target::read(client, &key, cloud)?;
-    let mut run = Run {
-        client,
-        made: Vec::new(),
-    };
-    let wrapped = run.wrap(&target, cloud, &wrapping_key);
-    run.clean(wrapped)
+    client.whole_call(|client| {
+        let key = key.into();
+        key.outside_a_batch().map_err(Error::InvalidRequest)?;
+        let wrapping_key = public_key(cloud, wrapping_key)?;
+        if let Cloud::Azure { kek_id } = cloud {
+            check_kek_id(kek_id)?;
+        }
+        let target = Target::read(client, &key, cloud)?;
+        let mut run = Run {
+            client,
+            made: Vec::new(),
+        };
+        let wrapped = run.wrap(&target, cloud, &wrapping_key);
+        run.clean(wrapped)
+    })
 }
 
 impl Cloud<'_> {
@@ -180,7 +182,6 @@ fn public_key(cloud: Cloud<'_>, given: &[u8]) -> Result<PKey<Public>, Error> {
                  the command line of AWS prints is in base64, and is decoded first"
                     .into(),
             )
-            .before_sending()
         })?;
     let lengths: &[u32] = match cloud {
         Cloud::Google => &[3072, 4096],
@@ -194,8 +195,7 @@ fn public_key(cloud: Cloud<'_>, given: &[u8]) -> Result<PKey<Public>, Error> {
                 Cloud::Google => "3072 or 4096",
                 _ => "2048, 3072 or 4096",
             }
-        ))
-        .before_sending());
+        )));
     }
     Ok(key)
 }
@@ -220,8 +220,7 @@ fn check_kek_id(kek_id: &str) -> Result<(), Error> {
             "the identifier of the key exchange key is not one of Azure: it is the `kid` that \
              `az keyvault key create` prints, https://VAULT.vault.azure.net/keys/NAME/VERSION"
                 .into(),
-        )
-        .before_sending()),
+        )),
     }
 }
 
@@ -285,7 +284,7 @@ impl<'a> Target<'a> {
                     });
                 }
                 Err(error) if error.is_server() => {}
-                Err(error) => return Err(error.after_sending()),
+                Err(error) => return Err(error),
             }
         }
         let imported = match (kind.and_then(|kind| kind.known()), known) {
@@ -479,7 +478,7 @@ impl Run<'_> {
     ) -> Result<Identifier, Error> {
         let id = made.map_err(|error| {
             // Its answer did not come: whether it was made is not known.
-            let lost = (!error.is_server() && !error.nothing_was_sent()).then(|| {
+            let lost = (!error.is_refusal() && !error.nothing_was_sent()).then(|| {
                 format!(
                     "the KMS may have made an object named {name}, which is of no use: destroy it"
                 )

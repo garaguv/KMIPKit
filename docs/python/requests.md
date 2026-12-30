@@ -550,6 +550,12 @@ Names at run time, from the library's tables:
 | `value_name(tag, value)` | The name of a value of the enumeration the tag holds (`"Active"` for `Tag.STATE`, `State.ACTIVE`), or of one bit of its mask; `None` if not defined. |
 | `mask_describe(tag, bits)` | The bits of a mask by name, joined with `" \| "`. |
 | `tag_in_version(tag, version)` | Whether the specification of that version defines the tag. |
+| `value_in_version(tag, value, version)` | The same of a value of the enumeration, or of one bit of the mask. From 1.6.0 on. |
+| `tag_from_name(name)` | The tag with that name, of the specification (`"Unique Identifier"`) or of JSON and XML (`"UniqueIdentifier"`), as it is written there, or `None`: for a name read from a configuration. From 1.6.0 on. |
+| `value_from_name(tag, name)` | The same of a value: `value_from_name(Tag.HASHING_ALGORITHM, "SHA-256")`, or `"SHA_256"`. From 1.6.0 on. |
+| `tag_wire_name(tag)`, `value_wire_name(tag, value)` | The names of `tag_name` and `value_name` as JSON and XML have them (`"UniqueIdentifier"`, `"SymmetricKey"`), or `None`. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11. From 1.6.0 on. |
+| `all_tags()` | Every tag of KMIP 2.0, 2.1 and 3.0, in the order of their numbers. From 1.6.0 on. |
+| `values_of(tag)` | Every value of the enumeration the tag holds, or every bit of its mask; none if it holds neither. From 1.6.0 on. |
 | `status_name(status)` | The name of a `Status` (`"TIMEOUT"`). |
 | `library_version()` | The version of the native library. |
 | `library_path()` | The file it was loaded from, or only its name when the system's loader found it. From 1.3.0 on. |
@@ -685,6 +691,29 @@ its encoding (a connection in JSON or XML translates the two), opening it again
 when it was lost, and the trace. A message that may have reached the server is
 never sent again. The [request hook](request-hook.md) is shown it, and lets it
 go or refuses it. `AsyncPool.exchange` does it without waiting.
+
+### The payload as an item
+
+The payload that goes in such a message is made from the typed request, and the one of an answer
+is read as the typed response, both in the version of the message. From 1.6.0 on.
+
+```python
+from kmipkit import Client
+from kmipkit.constants import Operation
+from kmipkit.operations import GetRequest, GetResponse
+
+
+def get(client: Client, key: str) -> GetResponse:
+    payload = GetRequest(unique_identifier=key).to_item(client.version)
+    answer = client.send_operation(Operation.GET, list(payload))
+    return GetResponse.from_item(answer, client.version)
+```
+
+It works for every operation, both ways: a request from its item too, as a transport of the program
+gets one or a [request hook](request-hook.md) sees one, and the item of a response, for a transport that
+answers by itself. The `extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `InvalidRequest`, and an
+item that is not the payload of that operation an `InvalidArgument`. The rest of the message, its header and its batch
+items, is reached [by its tags](#items).
 
 ## Without a server
 

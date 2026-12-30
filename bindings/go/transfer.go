@@ -94,8 +94,10 @@ func named[T ~uint32](value T, names map[T]string) string {
 }
 
 // TransferOptions is how a [Transfer] is done (kmip_transfer_options in C). The
-// zero value moves nothing: say what with Everything or Only, and how secret
-// material may travel with the wrapping key or AllowClearMaterial.
+// zero value moves nothing, and the Notes of the report say so (from 1.6.0 on): say
+// what with Everything or Only, and how secret material may travel with the
+// wrapping key or AllowClearMaterial. In the other languages all is moved if
+// nothing says what.
 type TransferOptions struct {
 	// DryRun is a rehearsal: it asks both servers and says what would happen to
 	// each object. Nothing is written in either, nor is the journal written.

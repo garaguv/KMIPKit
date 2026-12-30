@@ -58,6 +58,21 @@ public sealed class GetUsageAllocationResponse : Response, IEquatable<GetUsageAl
     public static unsafe GetUsageAllocationResponse FromPoll(PollResponse polled, KmipVersion version) =>
         FromPoll(polled, Spec.Operation.GetUsageAllocation, version, (nuint)sizeof(NativeStruct), Read);
 
+    /// <summary>Reads this response from its payload, an item (<em>Response Payload</em>). From 1.6.0 on.</summary>
+    /// <param name="payload">The item.</param>
+    /// <param name="version">The version of KMIP it is written in.</param>
+    /// <exception cref="KmipException">It is not the payload of that operation in that version.</exception>
+    public static unsafe GetUsageAllocationResponse FromItem(Item payload, KmipVersion version) =>
+        FromItem(payload, Spec.Operation.GetUsageAllocation, version, (nuint)sizeof(NativeStruct), Read);
+
+    /// <summary>
+    /// The payload of this response as an item (<em>Response Payload</em>), as <paramref name="version"/>
+    /// writes it, with its extensions: for a transport of the program that answers by itself. From 1.6.0 on.
+    /// </summary>
+    /// <exception cref="KmipException">That version cannot say it.</exception>
+    public unsafe Item ToItem(KmipVersion version) =>
+        ToItem(Spec.Operation.GetUsageAllocation, version, (nuint)sizeof(NativeStruct), Write);
+
     internal static unsafe GetUsageAllocationResponse Read(nint pointer)
     {
         var native = *(NativeStruct*)pointer;

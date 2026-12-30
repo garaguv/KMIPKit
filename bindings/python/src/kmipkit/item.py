@@ -47,13 +47,16 @@ from ctypes import (
 )
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, NamedTuple, NoReturn
+from typing import TYPE_CHECKING, Any, NamedTuple, NoReturn
 
 from . import _ffi, _library
 from ._life import received, taken
 from ._values import buffer, flag, number, text, utf8, wipe
-from .constants import Encoding, ItemType, LinkType, Tag, Version
+from .constants import Encoding, ItemType, LinkType, ObjectType, Tag, Version
 from .errors import check
+
+if TYPE_CHECKING:
+    from ._core import Id
 
 
 def _lib() -> Any:
@@ -301,7 +304,8 @@ class Item:
         """A Big Integer: the bytes of its two's complement, big endian, or an
         `int`."""
         if isinstance(value, int) and not isinstance(value, bool):
-            length = max(1, (value.bit_length() + 8) // 8)
+            # The fewest bytes: -128 is `80`, where `(-128).bit_length()` is 8.
+            length = (value if value >= 0 else ~value).bit_length() // 8 + 1
             value = value.to_bytes(length, "big", signed=True)
         tag = _tag(tag)
         return cls._own(
@@ -469,15 +473,19 @@ class Item:
         )
 
     @classmethod
-    def link(cls, link_type: int, linked_object: str, version: int) -> Item:
+    def link(cls, link_type: int, linked_object: str | Id, version: int) -> Item:
         """A link to the object `linked_object` as an attribute of KMIP
         `version`: a *Link* of type `link_type` (`LinkType`) in 2.0 and 2.1,
         and in 3.0, which has an attribute for each kind of link, the one of
-        that kind (*Replacement Object Link*...). Raises `ValueError` for a
-        type 3.0 does not have."""
-        made = _lib().kmip_item_link(
+        that kind (*Replacement Object Link*...). From 1.6.0 on it takes an
+        `Id` too: in 3.0, `Id.reference(...)` or, with `Id.name(...)`, the *Name*
+        of the object. Raises `ValueError` for a type 3.0 does not have, or a
+        kind of identifier that `version` does not have."""
+        from ._convert import id_pointer
+
+        made = _lib().kmip_item_link_to(
             number(link_type, c_uint32, "the link type"),
-            _text(linked_object, "the linked object"),
+            id_pointer(linked_object, "the linked object"),
             number(version, c_uint32, "the version"),
         )
         if not made:
@@ -516,6 +524,34 @@ class Item:
             return LinkType(found), linked
         except ValueError:
             return found, linked
+
+    def linked_id(self) -> str | Id | None:
+        """The identifier of the object that this attribute, a link, points
+        to: a str, or an `Id` for a kind that is not a text, which tells the
+        *Name* of the object (KMIP 3.0) from its identifier. None for what is
+        not a link to `as_link`. From 1.6.0 on."""
+        from ._convert import _read_id
+
+        out = _ffi.kmip_id()
+        with self._lock:
+            if not _lib().kmip_item_copy_linked_id(self._handle, byref(out)):
+                return None
+        try:
+            return _read_id(out)
+        finally:
+            # Where the text is, which `out.text` copies.
+            _lib().kmip_string_free(c_void_p.from_buffer(out, _ffi.kmip_id.text.offset))
+
+    def object_type(self) -> int | None:
+        """The *Object Type* (`ObjectType`) of this item as a managed object (a
+        *Symmetric Key*, a *Certificate*...), read from its tag; None if it is
+        not one. From 1.6.0 on."""
+        with self._lock:
+            found: int = _lib().kmip_item_object_type(self._handle)
+        try:
+            return ObjectType(found) if found else None
+        except ValueError:
+            return found
 
     @classmethod
     def decode(
@@ -888,6 +924,72 @@ def value_name(tag: int, value: int) -> str | None:
     return None if name is None else bytes(name).decode("utf-8")
 
 
+def tag_wire_name(tag: int) -> str | None:
+    """The name of a tag in JSON and XML (`"UniqueIdentifier"`), or None if the
+    standard does not define it. From 1.6.0 on."""
+    name = _lib().kmip_tag_wire_name(_tag(tag))
+    return None if name is None else bytes(name).decode("utf-8")
+
+
+def value_wire_name(tag: int, value: int) -> str | None:
+    """The name in JSON and XML of a value of the enumeration the tag holds
+    (`"SymmetricKey"`), or of one bit of the mask it holds; None as
+    `value_name`. Those of a *PKCS#11 Function* and a *PKCS#11 Return Code* are
+    read in a message, and the library writes their number. From 1.6.0 on."""
+    name = _lib().kmip_value_wire_name(_tag(tag), number(value, c_uint32, "the value"))
+    return None if name is None else bytes(name).decode("utf-8")
+
+
+def all_tags() -> list[int]:
+    """The tags of KMIP 2.0, 2.1 and 3.0, in the order of their numbers;
+    `tag_in_version` says which versions have each. From 1.6.0 on."""
+    lib = _lib()
+    return [lib.kmip_tag_at(index) for index in range(lib.kmip_tag_count())]
+
+
+def values_of(tag: int) -> list[int]:
+    """The values of the enumeration the tag holds, or the bits of the mask it
+    holds, in KMIP 2.0, 2.1 and 3.0 together, in the order of their numbers
+    (`value_in_version` says which versions have each); none if it holds
+    neither. From 1.6.0 on."""
+    lib, of, value = _lib(), _tag(tag), c_uint32()
+    found = []
+    for index in range(lib.kmip_value_count(of)):
+        lib.kmip_value_at(of, index, byref(value))
+        found.append(value.value)
+    return found
+
+
+def tag_from_name(name: str) -> int | None:
+    """The tag with a name, as a program reads it from a configuration: the one
+    of the specification (`"Unique Identifier"`) or the one of JSON and XML
+    (`"UniqueIdentifier"`), written as they are. None if the standard has none
+    called so; for those of a vendor, `vendor_tag`. From 1.6.0 on."""
+    tag: int = _lib().kmip_tag_from_name(_text(name))
+    return tag or None
+
+
+def value_from_name(tag: int, name: str) -> int | None:
+    """The value of the enumeration the tag holds, or the bit of the mask it
+    holds, with a name: the one of the specification (`"SHA-256"`, for
+    `Tag.HASHING_ALGORITHM`) or the one of JSON and XML (`"SHA_256"`), written as
+    they are. None if the tag holds neither or the standard has no value called
+    so; for those of a vendor, `vendor_value`. From 1.6.0 on."""
+    value = c_uint32()
+    found = _lib().kmip_value_from_name(_tag(tag), _text(name), byref(value))
+    return value.value if found else None
+
+
+def value_in_version(tag: int, value: int, version: int) -> bool:
+    """Whether the specification of `version` defines that value of the
+    enumeration the tag holds, or that bit of the mask it holds. False for a
+    value that the standard does not define, which says nothing of one of a
+    vendor. From 1.6.0 on."""
+    given = number(value, c_uint32, "the value")
+    of = number(version, c_uint32, "the version")
+    return bool(_lib().kmip_value_in_version(_tag(tag), given, of))
+
+
 def mask_describe(tag: int, bits: int) -> str | None:
     """The bits of a mask by their names, joined with `" | "`; None if the tag
     does not hold a mask."""
@@ -906,7 +1008,7 @@ def status_name(status: int) -> str | None:
 
 
 def library_version() -> str:
-    """The version of the C library (`"1.5.1"`), for information: which release
+    """The version of the C library (`"1.6.0"`), for information: which release
     of `kmipkit_c` was loaded. Whether the package can use it is
     `abi_version()`."""
     return bytes(_lib().kmip_library_version()).decode("utf-8")
@@ -1017,6 +1119,17 @@ def load_vendor_text(text: str) -> str:
     """Loads what a vendor's product adds to KMIP from the text of a
     `vendor.yaml`, as `load_vendor` does from a file. From 1.5.0 on."""
     return _loaded_vendor("kmip_vendor_load_text", _text(text))
+
+
+def validate_vendor(text: str) -> None:
+    """Checks the text of a `vendor.yaml` without loading it, as the command
+    `kmipkit vendor check` does: `InvalidArgument`, whose `problems` are all that
+    is wrong, if it is refused. It is stricter than `load_vendor_text` in one
+    thing: the file has to be in the format of now, and one of KMIPKit 1.5.0,
+    without `format`, is refused. It is not compared with the table the library
+    has of that product. From 1.6.0 on."""
+    error = c_void_p()
+    check(_lib().kmip_vendor_validate(_text(text), byref(error)), error)
 
 
 def _loaded_vendor(function: str, given: bytes) -> str:
@@ -1143,14 +1256,22 @@ __all__ = [
     "VendorAttributeName",
     "VendorEntry",
     "abi_version",
+    "all_tags",
     "library_version",
     "load_vendor",
     "load_vendor_text",
     "mask_describe",
     "status_name",
+    "tag_from_name",
     "tag_in_version",
     "tag_name",
+    "tag_wire_name",
+    "validate_vendor",
+    "value_from_name",
+    "value_in_version",
     "value_name",
+    "value_wire_name",
+    "values_of",
     "vendor_product",
     "vendor_products",
     "vendor_tag",

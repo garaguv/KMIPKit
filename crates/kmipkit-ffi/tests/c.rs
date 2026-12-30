@@ -41,6 +41,8 @@ mod receiver;
 mod returning;
 #[path = "../../kmipkit/tests/servers/mod.rs"]
 mod servers;
+#[path = "../../kmipkit/tests/watching/mod.rs"]
+mod watching;
 
 use std::env;
 use std::fs;
@@ -1097,6 +1099,73 @@ fn the_common_tests_pass_from_c() {
                 "KMIP_TEST_VENDOR",
                 root().join("vendors/example.yaml").display().to_string(),
             ),
+        ],
+    );
+    assert_eq!(printed, "ok\n");
+}
+
+/// More of them (`tests/c/common_rest.c`), with servers that say what they saw.
+#[test]
+fn the_rest_of_the_common_tests_pass_from_c() {
+    let ground = Ground::new("c-common-rest");
+    let certificates = &ground.certificates;
+    let watched: Vec<(&str, watching::Watched)> = [
+        "loose",
+        "given",
+        "given",
+        "other-identifier",
+        "unreadable",
+        "loses-2",
+        "loses-2",
+        "closes-2",
+        "closes-2",
+        "loses-1",
+        "loses-1",
+    ]
+    .into_iter()
+    .map(|how| {
+        (
+            how,
+            watching::watch(certificates, watching::How::named(how)),
+        )
+    })
+    .collect();
+    let watch: Vec<String> = (watched.iter())
+        .map(|(how, server)| format!("{how}={}", server.port))
+        .collect();
+    let envelope = servers::serve_envelope_vectors(certificates);
+    let moves = fake::moving::Moves::ExportAndImport;
+    let (source, target) = servers::serve_transfer(certificates, moves);
+    let printed = ground.run_test_program_with(
+        "common_rest",
+        &[
+            (
+                "KMIP_TEST_CASES",
+                root().join("tests/common/cases.txt").display().to_string(),
+            ),
+            ("KMIP_TEST_FOLDER", ground.directory.display().to_string()),
+            ("KMIP_TEST_WATCH", watch.join(" ")),
+            ("KMIP_TEST_ENVELOPE_PORT", envelope.port.to_string()),
+            (
+                "KMIP_TEST_TRANSFER_PORTS",
+                format!("{} {}", source.port, target.port),
+            ),
+        ],
+    );
+    assert_eq!(printed, "ok\n");
+}
+
+/// Every operation with every field, in every form of a call (`tests/c/operations.c`).
+#[test]
+fn every_operation_is_written_and_read_from_c() {
+    let ground = Ground::new("c-operations");
+    let port = servers::serve_operations(&ground.certificates);
+    let lists = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
+    let printed = ground.run_test_program_with(
+        "operations",
+        &[
+            ("KMIP_TEST_PORT", port.to_string()),
+            ("KMIP_TEST_LISTS", lists.display().to_string()),
         ],
     );
     assert_eq!(printed, "ok\n");

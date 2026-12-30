@@ -3,7 +3,7 @@
 name = "kmipkit-agility-ffi"
 description = "The C ABI of kmipkit-agility: policies kept outside the program, behind a C header."
 # The version of the C library of agility, released as `c-agility-vX.Y.Z`.
-version = "1.5.1"
+version = "1.6.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -44,5 +44,5 @@ all = { level = "warn", priority = -1 }
 
 [dev-dependencies]
 # Loads the two libraries and unloads them (tests/unload.rs).
-libloading = "0.8"
+libloading = "0.9"
 openssl = "0.10"

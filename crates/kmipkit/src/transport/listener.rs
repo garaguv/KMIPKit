@@ -122,7 +122,8 @@ pub struct ListenerConfig {
     /// `None`: [`DEFAULT_MESSAGE_TIMEOUT`], or the `timeout` if it is longer.
     message_timeout: Option<Option<Duration>>,
     accept_timeout: Option<Duration>,
-    limits: Limits,
+    /// `None`: not said.
+    limits: Option<Limits>,
     names: Naming,
     hand_over_unreadable: bool,
     minimum_version: TlsVersion,
@@ -154,7 +155,7 @@ impl ListenerConfig {
             max_handshakes_per_address: DEFAULT_MAX_HANDSHAKES_PER_ADDRESS,
             message_timeout: None,
             accept_timeout: Some(DEFAULT_ACCEPT_TIMEOUT),
-            limits: Limits::default(),
+            limits: None,
             names: Naming::default(),
             hand_over_unreadable: false,
             minimum_version: TlsVersion::Tls12,
@@ -431,9 +432,18 @@ impl ListenerConfig {
     ///
     /// The handshake with a server that connected is not part of this
     /// time: it has its own
-    /// ([`handshake_timeout`](ListenerConfig::handshake_timeout)).
+    /// ([`handshake_timeout`](ListenerConfig::handshake_timeout)), and
+    /// `accept` waits for it.
     pub fn accept_timeout(mut self, timeout: Option<Duration>) -> ListenerConfig {
         self.accept_timeout = timeout;
+        self
+    }
+
+    /// The same settings, with `limits` unless the program said its own: for a
+    /// central server of policies, whose clients send little.
+    #[doc(hidden)]
+    pub fn limits_unless_said(mut self, limits: Limits) -> ListenerConfig {
+        self.limits.get_or_insert(limits);
         self
     }
 
@@ -456,7 +466,7 @@ impl ListenerConfig {
 
     /// The largest request accepted (see [`Limits`]).
     pub fn limits(mut self, limits: Limits) -> ListenerConfig {
-        self.limits = limits;
+        self.limits = Some(limits);
         self
     }
 
@@ -617,7 +627,7 @@ impl fmt::Debug for ListenerConfig {
             )
             .field("message_timeout", &self.message_timeout)
             .field("accept_timeout", &self.accept_timeout)
-            .field("limits", &self.limits)
+            .field("limits", &self.limits.unwrap_or_default())
             .field("names", &self.names)
             .field("hand_over_unreadable", &self.hand_over_unreadable)
             .field("minimum_version", &self.minimum_version)
@@ -664,7 +674,7 @@ pub struct Listener {
     /// The handshakes that `accept` makes. Whoever is in it takes all of them
     /// out, looks at each without the lock, for a line of the log may bring the
     /// program back here, gives the first that ends, and leaves the others.
-    shaking: Mutex<VecDeque<Shaking>>,
+    shaking: Mutex<Handshakes>,
     /// The connections whose handshake an `accept` waits in, for it has no time
     /// of its own: `close` ends them.
     waiting: Mutex<Vec<Weak<TcpStream>>>,
@@ -730,7 +740,14 @@ impl Listener {
     /// # Ok::<(), Error>(())
     /// ```
     pub fn close(&self) {
-        if !self.closed.swap(true, Ordering::SeqCst) {
+        let before = self.closed.swap(true, Ordering::SeqCst);
+        // After the mark: with the lock, `accept` looks at it before it leaves any.
+        locked(&self.shaking).all.clear();
+        for tcp in locked(&self.waiting).iter().filter_map(Weak::upgrade) {
+            let _ = tcp.shutdown(Shutdown::Both);
+        }
+        // The last: the program may wait in its logger for who was in `accept`.
+        if !before {
             crate::logging::log_line_of!(
                 info,
                 crate::logging::LISTENER,
@@ -741,11 +758,6 @@ impl Listener {
                     |address| address.to_string()
                 )
             );
-        }
-        // After the mark: with the lock, `accept` looks at it before it leaves any.
-        locked(&self.shaking).clear();
-        for tcp in locked(&self.waiting).iter().filter_map(Weak::upgrade) {
-            let _ = tcp.shutdown(Shutdown::Both);
         }
     }
 
@@ -766,7 +778,8 @@ impl Listener {
     /// [`Error::Handshake`]; no server
     /// in the [`accept_timeout`](ListenerConfig::accept_timeout) (5 minutes
     /// unless told otherwise) is an [`Error::Io`] of kind `TimedOut`
-    /// ([`is_accept_timeout`]). THE LISTENER IS STILL USABLE AFTER EITHER:
+    /// ([`is_accept_timeout`]): one that connected in it is waited for until its
+    /// handshake ends. THE LISTENER IS STILL USABLE AFTER EITHER:
     /// a loop that serves servers accepts again. A listener that was
     /// [closed](Listener::close), before or while this waits, is
     /// [`Error::ListenerClosed`]: the end of accepting.
@@ -774,7 +787,7 @@ impl Listener {
     /// The handshakes of several servers go on beside each other, and the first
     /// that ends is the one returned: a server that connects and says nothing
     /// holds no other (from 1.6.0 on). Those that did not end wait for the next
-    /// `accept`, and their time with them.
+    /// `accept`, and their time stops until then.
     ///
     /// A connection that its other end gave up before it was accepted is passed
     /// over. While the system has no descriptor for another connection this
@@ -789,39 +802,48 @@ impl Listener {
             // `close` marks it first: either this sees it, or it sees the connection.
             let ended = match self.is_closed() {
                 true => Err(Error::ListenerClosed),
-                false => incoming.handshake(),
+                false => incoming.shake(),
             };
-            locked(&self.waiting).retain(|one| !one.ptr_eq(&tcp));
-            return match ended {
-                Err(_) if self.is_closed() => Err(Error::ListenerClosed),
-                ended => ended,
+            let closed = {
+                let mut waiting = locked(&self.waiting);
+                waiting.retain(|one| !one.ptr_eq(&tcp));
+                self.is_closed()
             };
+            // `close` may have shut it down, also one whose handshake ended.
+            if closed {
+                return Err(Error::ListenerClosed);
+            }
+            return ended.inspect(Connection::log_connected);
         };
         let started = Instant::now();
+        let _accepting = Accepting::new(&self.shaking);
         loop {
             if self.is_closed() {
                 return Err(Error::ListenerClosed);
             }
-            let mut shaking = std::mem::take(&mut *locked(&self.shaking));
+            let mut shaking = std::mem::take(&mut locked(&self.shaking).all);
             let looked = self.look(&mut shaking, limit);
-            // One that has just begun is waited for although the time of `accept`
-            // is over: it is a server that connected in it.
+            // They are waited for although the time of `accept` is over: they are of
+            // servers that connected. It is no longer than one handshake may take,
+            // since the first that ends, or whose time does, ends this.
+            let going = !shaking.is_empty();
             let soon = shaking.iter().any(|one| one.took < JUST_BEGUN);
             {
-                let mut all = locked(&self.shaking);
+                let mut shared = locked(&self.shaking);
                 if !self.is_closed() {
-                    all.append(&mut shaking);
+                    shared.all.append(&mut shaking);
                 }
             }
             match looked? {
-                Looked::Ended(connection) => return Ok(connection),
-                Looked::Another => continue,
-                Looked::Nobody => {}
-            }
-            if soon {
-                std::thread::sleep(HANDSHAKE_INTERVAL);
-            } else {
-                self.wait(started)?;
+                Looked::Ended(connection) => {
+                    connection.log_connected();
+                    return Ok(connection);
+                }
+                Looked::Another if going => {}
+                Looked::Another => self.after_one_gone(started)?,
+                Looked::Nobody if soon => std::thread::sleep(HANDSHAKE_INTERVAL),
+                Looked::Nobody if going => std::thread::sleep(POLL_INTERVAL),
+                Looked::Nobody => self.wait(started)?,
             }
         }
     }
@@ -859,7 +881,7 @@ impl Listener {
         loop {
             match self.came()? {
                 Came::Taken(incoming) => return Ok(incoming),
-                Came::Gone => {}
+                Came::Gone => self.after_one_gone(started)?,
                 Came::Nobody => self.wait(started)?,
             }
         }
@@ -916,19 +938,31 @@ impl Listener {
     /// Waits before looking again for who connects, unless the time of
     /// `accept`, which `started` then, is over.
     fn wait(&self, started: Instant) -> Result<(), Error> {
-        let mut pause = POLL_INTERVAL;
-        if let Some(limit) = self.config.accept_timeout {
-            let waited = started.elapsed();
-            if waited >= limit {
-                return Err(Error::Io(std::io::Error::new(
-                    std::io::ErrorKind::TimedOut,
-                    NoServerConnected(limit),
-                )));
-            }
-            pause = pause.min(limit - waited);
-        }
-        std::thread::sleep(pause);
+        let left = self.left(started, Duration::ZERO)?;
+        std::thread::sleep(POLL_INTERVAL.min(left));
         Ok(())
+    }
+
+    /// Whether to look at once for another after one that is gone, or was closed. An
+    /// `accept` that does not wait passes over some too: who comes behind is there.
+    fn after_one_gone(&self, started: Instant) -> Result<(), Error> {
+        self.left(started, POLL_INTERVAL).map(drop)
+    }
+
+    /// What is left of the time of `accept`, which `started` then, and is `least` at
+    /// least: its timeout if nothing is.
+    fn left(&self, started: Instant, least: Duration) -> Result<Duration, Error> {
+        let Some(limit) = self.config.accept_timeout else {
+            return Ok(Duration::MAX);
+        };
+        let waited = started.elapsed();
+        if waited >= limit.max(least) {
+            return Err(Error::Io(std::io::Error::new(
+                std::io::ErrorKind::TimedOut,
+                NoServerConnected(limit),
+            )));
+        }
+        Ok(limit.saturating_sub(waited))
     }
 }
 
@@ -1044,12 +1078,48 @@ fn locked<T>(shared: &Mutex<T>) -> MutexGuard<'_, T> {
         .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
+/// The handshakes of [`Listener::accept`], and how many threads are in it.
+#[derive(Default)]
+struct Handshakes {
+    all: VecDeque<Shaking>,
+    accepting: usize,
+}
+
+/// While it is there, a thread is in `accept`. With none a handshake cannot go on,
+/// and its time stops: it is not of who connected.
+struct Accepting<'a>(&'a Mutex<Handshakes>);
+
+impl Accepting<'_> {
+    fn new(shaking: &Mutex<Handshakes>) -> Accepting<'_> {
+        let mut now = locked(shaking);
+        if now.accepting == 0 {
+            for one in &mut now.all {
+                one.seen = Instant::now();
+            }
+        }
+        now.accepting += 1;
+        Accepting(shaking)
+    }
+}
+
+impl Drop for Accepting<'_> {
+    fn drop(&mut self) {
+        let mut now = locked(self.0);
+        now.accepting -= 1;
+        if now.accepting == 0 {
+            now.all.iter_mut().for_each(Shaking::count);
+        }
+    }
+}
+
 /// A handshake that [`Listener::accept`] makes beside others: its socket does not
 /// wait, and it goes on each time it is looked at.
 struct Shaking {
     stage: Stage,
-    /// How long it has taken, and when it was last looked at.
+    /// How long it has taken, how much of it since a byte last came or went, and
+    /// up to when that is counted.
     took: Duration,
+    still: Duration,
     seen: Instant,
     config: Arc<ListenerConfig>,
     _place: Place,
@@ -1061,20 +1131,33 @@ enum Stage {
 }
 
 impl Shaking {
+    /// Counts the time that passed since it was last counted.
+    fn count(&mut self) {
+        let now = Instant::now();
+        let passed = now - self.seen;
+        self.took += passed;
+        self.still += passed;
+        self.seen = now;
+    }
+
     /// Goes on with it as far as it goes without waiting.
     fn go_on(mut self, limit: Duration) -> ControlFlow<Result<Connection, Error>, Shaking> {
-        // While nobody was in `accept` it could not go on: that time is not of who
-        // connected.
-        self.took += self.seen.elapsed().min(10 * POLL_INTERVAL);
-        self.seen = Instant::now();
+        let late = || ControlFlow::Break(Err(Error::Handshake(HANDSHAKE_IN_TIME.into())));
+        self.count();
         if self.took >= limit {
-            return ControlFlow::Break(Err(Error::Handshake(HANDSHAKE_IN_TIME.into())));
+            return late();
         }
         let shaken = match self.stage {
             Stage::New(ssl, socket) => ssl.accept(socket),
             Stage::Going(stream) => stream.handshake(),
         };
-        if let Err(HandshakeError::WouldBlock(stream)) = shaken {
+        if let Err(HandshakeError::WouldBlock(mut stream)) = shaken {
+            // The time of each read and write, which a socket that waits has itself.
+            if stream.get_mut().has_moved() {
+                self.still = Duration::ZERO;
+            } else if self.config.timeout.is_some_and(|each| self.still >= each) {
+                return late();
+            }
             self.stage = Stage::Going(stream);
             return ControlFlow::Continue(self);
         }
@@ -1104,7 +1187,8 @@ const POLL_INTERVAL: Duration = Duration::from_millis(10);
 /// of it waits for the look.
 const HANDSHAKE_INTERVAL: Duration = Duration::from_millis(1);
 
-/// The time in which a server that has something to say ends its handshake.
+/// The time in which a server that has something to say ends its handshake: who
+/// takes longer is looked at every [`POLL_INTERVAL`].
 const JUST_BEGUN: Duration = Duration::from_secs(1);
 
 /// What [`Listener::accept`] fails with when no server connected in the
@@ -1359,7 +1443,12 @@ impl Incoming {
     /// [`handshake_timeout`](ListenerConfig::handshake_timeout) all told. A
     /// server that is not accepted, or not in time, is
     /// [`Error::Handshake`].
-    pub fn handshake(mut self) -> Result<Connection, Error> {
+    pub fn handshake(self) -> Result<Connection, Error> {
+        self.shake().inspect(Connection::log_connected)
+    }
+
+    /// The same, without its line of the log.
+    fn shake(mut self) -> Result<Connection, Error> {
         self.start()?;
         let ssl = self.session()?;
         Connection::shaken(ssl.accept(self.socket), &self.config)
@@ -1374,6 +1463,7 @@ impl Incoming {
         Ok(Shaking {
             stage: Stage::New(ssl, self.socket),
             took: Duration::ZERO,
+            still: Duration::ZERO,
             seen: Instant::now(),
             config: self.config,
             _place: self.place,
@@ -1492,17 +1582,6 @@ impl Connection {
             .get_ref()
             .set_nonblocking(false)
             .map_err(|error| Error::Handshake(error.to_string()))?;
-        crate::logging::log_line_of!(
-            debug,
-            crate::logging::LISTENER,
-            crate::logging::Ids::NONE,
-            "a server connected from {}: {}",
-            stream.get_ref().peer_addr().map_or_else(
-                |_| "an unknown address".to_string(),
-                |address| address.to_string()
-            ),
-            stream.ssl().version_str()
-        );
         Ok(Connection {
             encoding: match config.framing {
                 Framing::Tls(encoding) => encoding,
@@ -1512,13 +1591,29 @@ impl Connection {
             ahead: Ahead::default(),
             message_timeout: config.message_limit(),
             framing: config.framing.clone(),
-            limits: config.limits,
+            limits: config.limits.unwrap_or_default(),
             names: config.names.clone(),
             hand_over_unreadable: config.hand_over_unreadable,
             pending: None,
             open: true,
             closed: Arc::default(),
         })
+    }
+
+    /// Says that it was accepted: once the listener has nothing more to do with it,
+    /// for the program may close the listener from its logger.
+    fn log_connected(&self) {
+        crate::logging::log_line_of!(
+            debug,
+            crate::logging::LISTENER,
+            crate::logging::Ids::NONE,
+            "a server connected from {}: {}",
+            self.peer_addr().map_or_else(
+                |_| "an unknown address".to_string(),
+                |address| address.to_string()
+            ),
+            self.stream.ssl().version_str()
+        );
     }
 
     /// The address of the server.

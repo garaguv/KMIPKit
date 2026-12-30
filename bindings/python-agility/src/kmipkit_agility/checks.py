@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from ctypes import byref, c_void_p
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import timedelta
 from enum import Enum
 from typing import Any
@@ -86,7 +86,8 @@ class KmsReport:
     (None for what it does not say), the `version` of KMIP of the
     connection, what its recipes were compared with (`measured`: None if the
     product is not recognised, or was not verified over this version of
-    KMIP), and the `recipes`, in the policy's order."""
+    KMIP), and the `recipes`, in the policy's order. `json` is the library's
+    JSON of it, as it was read (from 1.6.0 on)."""
 
     vendor_identification: str | None
     server_name: str | None
@@ -95,6 +96,8 @@ class KmsReport:
     version: Version
     measured: MeasuredOn | None
     recipes: list[RecipeCheck]
+    #: Not compared nor shown: it says the same as the others again.
+    json: str | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass(frozen=True)
@@ -125,12 +128,20 @@ class CheckAnswer:
     server's status (None if it is not connected), and its `outcome`.
     `has_trouble`: it did not answer, or one of its KMSs could not be asked
     or cannot make the key of a recipe. A recipe not known, or a program
-    without connections to check, is not trouble."""
+    without connections to check, is not trouble. `json` is the library's JSON
+    of it, as it was read (from 1.6.0 on)."""
 
     cn: str
     connection: int | None
     outcome: CheckOutcome
     has_trouble: bool
+    #: Not compared nor shown: it says the same as the others again.
+    json: str | None = field(default=None, compare=False, repr=False)
+
+
+def written(value: dict[str, Any]) -> str:
+    """A part of the library's JSON, as the library writes it."""
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
 def report_of(value: dict[str, Any]) -> KmsReport:
@@ -148,6 +159,8 @@ def report_of(value: dict[str, Any]) -> KmsReport:
             RecipeCheck(recipe["recipe"], Capability(recipe["can"]), recipe["why"])
             for recipe in value["recipes"]
         ],
+        # In the answer of a program it has the name of its connection too.
+        written({key: said for key, said in value.items() if key != "name"}),
     )
 
 
@@ -165,7 +178,11 @@ def answers_of(value: list[dict[str, Any]]) -> list[CheckAnswer]:
     """The answers the library's JSON says."""
     return [
         CheckAnswer(
-            answer["cn"], answer["connection"], _outcome(answer["outcome"]), answer["trouble"]
+            answer["cn"],
+            answer["connection"],
+            _outcome(answer["outcome"]),
+            answer["trouble"],
+            written(answer),
         )
         for answer in value
     ]

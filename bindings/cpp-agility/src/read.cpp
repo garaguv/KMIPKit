@@ -262,6 +262,8 @@ KmsReport report_of(const Json& json) {
             {recipe["recipe"].text(), value_of(kCapabilities, recipe["can"], Capability::Unknown),
              recipe["why"].text()});
     }
+    // In the answer of a program it has the name of its connection too.
+    report.json = json.write("name");
     return report;
 }
 
@@ -275,6 +277,7 @@ std::vector<CheckAnswer> answers_of(const Json& json) {
         }
         answer.outcome = outcome_of(said["outcome"]);
         answer.has_trouble = said["trouble"].boolean();
+        answer.json = said.write();
         answers.push_back(std::move(answer));
     }
     return answers;
@@ -309,6 +312,7 @@ std::vector<ClientReport> clients_of(const Json& json) {
                 .why = sent["why"].optional_text(),
             });
         }
+        client.json = said.write();
         clients.push_back(std::move(client));
     }
     return clients;
@@ -360,21 +364,7 @@ CentralStatus status_of(const Json& json) {
 
 namespace {
 
-std::string written(std::string_view text) {
-    constexpr std::string_view kDigits = "0123456789abcdef";
-    std::string out = "\"";
-    for (const char each : text) {
-        const auto byte = static_cast<unsigned char>(each);
-        if (byte < 0x20 || each == '"' || each == '\\') {
-            out += "\\u00";
-            out += kDigits[byte >> 4];
-            out += kDigits[byte & 15];
-        } else {
-            out += each;
-        }
-    }
-    return out + '"';
-}
+std::string written(std::string_view text) { return json_text(text); }
 
 std::string written(const std::string& text) { return written(std::string_view(text)); }
 

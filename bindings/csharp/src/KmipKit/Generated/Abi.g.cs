@@ -697,4 +697,29 @@ public static class Abi
     /// </summary>
     public const uint ProbeVerdictUnclear = 4u;
 
+    /// <summary>
+    /// What a <c>kmip_relay_give</c> is given is a message, in TTLV.
+    /// </summary>
+    public const uint RelayMessage = 1u;
+
+    /// <summary>
+    /// It is nothing: the server closed the connection.
+    /// </summary>
+    public const uint RelayClosed = 2u;
+
+    /// <summary>
+    /// It is why there is no message, in UTF-8.
+    /// </summary>
+    public const uint RelayFailed = 3u;
+
+    /// <summary>
+    /// What a <c>kmip_loaded_function</c> is given is a server profile.
+    /// </summary>
+    public const uint LoadedProfile = 1u;
+
+    /// <summary>
+    /// It is the file of a vendor.
+    /// </summary>
+    public const uint LoadedVendor = 2u;
+
 }

@@ -10,10 +10,12 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <shared_mutex>
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "kmipkit.h"
 
@@ -37,6 +39,15 @@ Callback g_callback;
 // The number of the last change begun, and how many are in progress.
 std::uintptr_t g_begun = 0;
 unsigned g_changing = 0;
+// The `kmip_log_set` of the other libraries of KMIPKit in the program, and what they are given: what
+// the program said last, if it said anything.
+std::vector<detail::LogSet> g_others;
+struct Said {
+    std::uint32_t level;
+    void (*function)(void*, std::uint32_t, const char*, const char*);
+    void* number;
+};
+std::optional<Said> g_said;
 // Held while the callback has a line of the binding's own, for which kmip_log_set does not wait.
 std::shared_mutex g_own_line;
 
@@ -112,8 +123,20 @@ void set_logger(LogLevel level, LogCallback callback) {
         number = ++g_begun;
         alone = g_changing++ == 0;
     }
-    const kmip_status st = kmip_log_set(
-        static_cast<std::uint32_t>(level), function, reinterpret_cast<void*>(number));
+    const Said said{static_cast<std::uint32_t>(level), function, reinterpret_cast<void*>(number)};
+    const kmip_status st = kmip_log_set(said.level, said.function, said.number);
+    if (st == KMIP_STATUS_OK) {
+        std::vector<detail::LogSet> others;
+        {
+            const std::lock_guard<std::mutex> lock(g_callback_mutex);
+            g_said = said;
+            others = g_others;
+        }
+        // Before the callbacks replaced are let go: these had them too.
+        for (const detail::LogSet set : others) {
+            set(said.level, said.function, said.number);
+        }
+    }
     {
         const std::lock_guard<std::mutex> lock(g_callback_mutex);
         --g_changing;
@@ -133,6 +156,18 @@ void set_logger(LogLevel level, LogCallback callback) {
     }
     if (setting.owns_lock()) {
         const std::lock_guard<std::shared_mutex> no_line_in_progress(g_own_line);
+    }
+}
+
+void detail::logs_too(LogSet set) {
+    std::optional<Said> said;
+    {
+        const std::lock_guard<std::mutex> lock(g_callback_mutex);
+        g_others.push_back(set);
+        said = g_said;
+    }
+    if (said) {
+        set(said->level, said->function, said->number);
     }
 }
 
@@ -272,6 +307,7 @@ TraceEvent event_from_c(const kmip_event& ev) {
     out.operation = get_text(ev.operation);
     out.duration = std::chrono::microseconds(ev.duration_us);
     out.error_kind = static_cast<ErrorKind>(ev.error_kind);
+    out.nothing_was_sent = ev.nothing_was_sent;
     out.result_reason = get_text(ev.result_reason);
     return out;
 }

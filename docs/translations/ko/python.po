@@ -54,8 +54,8 @@ msgid "A KMIP server or proxy. A cryptography library: the server computes. What
 msgstr "KMIP 서버나 프록시. 암호 라이브러리: 계산은 서버가 합니다. 프로그램에서 계산하는 것은 [봉투 암호화와 블라인드 인덱스](1), [토큰](2)을 위해 또는 [KMS의 개인 키](3)로 만든 서명마다의 확인, 그리고 서명할 긴 메시지의 해시입니다. 끝까지 순수한 Python: 프로토콜은 네이티브 코드에서 실행됩니다."
 
 #: docs/python.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "버전 1.5.1(첫 안정 릴리스는 1.0.0): PyPI에 `kmipkit`으로 있으며(`pip install kmipkit`), 태그는 `python-v1.5.1`이고 [변경 이력](1)이 있습니다([릴리스](2)). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3). 지금까지 실제 서버 세 개를 상대로 테스트했습니다([테스트한 것](4)). [안정성](5)을 참고하세요."
+msgid "Version 1.6.0 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.6.0`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgstr "버전 1.6.0(첫 안정 릴리스는 1.0.0): PyPI에 `kmipkit`으로 있으며(`pip install kmipkit`), 태그는 `python-v1.6.0`이고 [변경 이력](1)이 있습니다([릴리스](2)). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3). 지금까지 실제 서버 세 개를 상대로 테스트했습니다([테스트한 것](4)). [안정성](5)을 참고하세요."
 
 #: docs/python.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Go](6), [Node.js](7)."
@@ -390,8 +390,8 @@ msgid "Into the virtual environment of a project:"
 msgstr "프로젝트의 가상 환경에:"
 
 #: docs/python/install.md
-msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.5.1 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
-msgstr "릴리스 워크플로는 릴리스 `python-vX.Y.Z`마다 패키지를 PyPI에 게시하며, 처음은 0.1.0이고 최신은 1.5.1입니다([릴리스](1)): sdist와 휠 다섯 개. 컴퓨터에 맞는 휠이 있으면 pip이 이를 사용합니다:"
+msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.6.0 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
+msgstr "릴리스 워크플로는 릴리스 `python-vX.Y.Z`마다 패키지를 PyPI에 게시하며, 처음은 0.1.0이고 최신은 1.6.0입니다([릴리스](1)): sdist와 휠 다섯 개. 컴퓨터에 맞는 휠이 있으면 pip이 이를 사용합니다:"
 
 #: docs/python/install.md
 msgid "Wheel tag"
@@ -426,8 +426,8 @@ msgid "The wheel's OpenSSL is the one built into its library, fixed only by a ne
 msgstr "휠의 OpenSSL은 그 라이브러리에 내장된 것이며 패키지의 새 릴리스로만 수정됩니다. 어느 것인지는 `kmipkit.openssl_version()`(1.1.0부터)이 말합니다. jar와 NuGet 패키지가 Linux에서 하는 것과 달리, 휠에는 시스템의 OpenSSL에 링크한 라이브러리를 넣을 수 없습니다. `manylinux` 규칙이 `libssl`에 링크하는 것을 허용하지 않기 때문입니다. 시스템의 OpenSSL(그 업데이트, 구성, [FIPS 프로바이더](1))을 사용하려면, C 릴리스의 Linux 아카이브의 것이나 소스에서 빌드한 것처럼 그것에 링크하는 라이브러리를 `KMIPKIT_LIBRARY`가 가리키게 하세요. 휠의 것보다 우선합니다([라이브러리를 찾는 방법](2))."
 
 #: docs/python/install.md
-msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.5.1` for the package 1.5.1), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
-msgstr "다른 곳(musl의 Linux, 2.34보다 오래된 glibc, 다른 프로세서)에서 pip은 sdist인 `kmipkit-X.Y.Z.tar.gz`를 사용합니다. 패키지만 설치하고 라이브러리는 설치하지 않습니다. `import kmipkit`은 동작하지만, 첫 `Client`나 `load_library()`는 패키지의 ABI인 `kmipkit_c`를 [찾을](1) 때까지 `OSError`를 일으킵니다. C 릴리스의 아카이브는 휠과 같은 시스템용으로 빌드하므로, 거기서는 릴리스의 태그(패키지 1.5.1에는 `c-v1.5.1`)에서 라이브러리를 소스로 빌드하고([아래](2)) `KMIPKIT_LIBRARY`로 파일을 지정합니다([패키지와 라이브러리](3))."
+msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.6.0` for the package 1.6.0), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
+msgstr "다른 곳(musl의 Linux, 2.34보다 오래된 glibc, 다른 프로세서)에서 pip은 sdist인 `kmipkit-X.Y.Z.tar.gz`를 사용합니다. 패키지만 설치하고 라이브러리는 설치하지 않습니다. `import kmipkit`은 동작하지만, 첫 `Client`나 `load_library()`는 패키지의 ABI인 `kmipkit_c`를 [찾을](1) 때까지 `OSError`를 일으킵니다. C 릴리스의 아카이브는 휠과 같은 시스템용으로 빌드하므로, 거기서는 릴리스의 태그(패키지 1.6.0에는 `c-v1.6.0`)에서 라이브러리를 소스로 빌드하고([아래](2)) `KMIPKIT_LIBRARY`로 파일을 지정합니다([패키지와 라이브러리](3))."
 
 #: docs/python/install.md
 msgid "Building the library"
@@ -494,8 +494,8 @@ msgid "Installs that commit. Tried with uv 0.13.13."
 msgstr "그 커밋을 설치합니다. uv 0.13.13으로 시도했습니다."
 
 #: docs/python/install.md
-msgid "The same address with a release's tag, `...KMIPKit@python-v1.5.1#subdirectory=bindings/python`"
-msgstr "릴리스의 태그가 있는 같은 주소, `...KMIPKit@python-v1.5.1#subdirectory=bindings/python`"
+msgid "The same address with a release's tag, `...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
+msgstr "릴리스의 태그가 있는 같은 주소, `...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
 
 #: docs/python/install.md
 msgid "expected"
@@ -522,8 +522,8 @@ msgid "that every function the package needs is there, and refuses a library tha
 msgstr "패키지에 필요한 모든 함수가 있는지 확인하고, 하나라도 없는 라이브러리를 거부합니다: `... has no function kmip_...: it is not the KMIPKit library this package was generated for`."
 
 #: docs/python/install.md
-msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.5.1 (the C release `c-v1.5.1`, ABI 2) fits the package 1.5.1. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
-msgstr "패키지와 라이브러리는 ABI가 같고 라이브러리가 패키지의 생성에 쓴 릴리스이거나 더 새로운 것이면 함께 동작합니다([릴리스](1)). 둘의 버전은 각자의 것이며 같을 필요가 없습니다. 릴리스의 휠에는 그런 라이브러리가 들어 있습니다. sdist에서는 `kmipkit_c` 1.5.1(C 릴리스 `c-v1.5.1`, ABI 2)이 패키지 1.5.1과 맞습니다. 복제본에서는 둘 다 같은 체크아웃에서 빌드하는 것이 간단한 방법입니다. 패키지의 ABI라고 하면서 구조체의 레이아웃이 다른 라이브러리(고친 소스에서 따로 빌드한 것)는 이 확인으로 알 수 없습니다. 둘 다 한 복제본에서 빌드하세요."
+msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.6.0 (the C release `c-v1.6.0`, ABI 2) fits the package 1.6.0. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
+msgstr "패키지와 라이브러리는 ABI가 같고 라이브러리가 패키지의 생성에 쓴 릴리스이거나 더 새로운 것이면 함께 동작합니다([릴리스](1)). 둘의 버전은 각자의 것이며 같을 필요가 없습니다. 릴리스의 휠에는 그런 라이브러리가 들어 있습니다. sdist에서는 `kmipkit_c` 1.6.0(C 릴리스 `c-v1.6.0`, ABI 2)이 패키지 1.6.0과 맞습니다. 복제본에서는 둘 다 같은 체크아웃에서 빌드하는 것이 간단한 방법입니다. 패키지의 ABI라고 하면서 구조체의 레이아웃이 다른 라이브러리(고친 소스에서 따로 빌드한 것)는 이 확인으로 알 수 없습니다. 둘 다 한 복제본에서 빌드하세요."
 
 #: docs/python/install.md
 msgid "The library is loaded the first time something needs it (the first `Client`, `Item`, `Attributes`...), once per process. It is looked for in this order. A path that was given (1 or 2) is the only one tried; without one, the first of 3 and 4 that loads is used:"
@@ -554,8 +554,8 @@ msgid "`load_library()` with no argument loads it now from where it is looked fo
 msgstr "인수 없는 `load_library()`는 찾는 곳에서 지금 로드하므로, 프로그램이 첫 요청이 아니라 시작할 때 알게 됩니다. 경로가 있으면 그 파일만 사용합니다. 로드한 라이브러리는 프로세스가 끝날 때까지 남습니다. `load_library(path)`를 다시 호출하면 `RuntimeError`(`the KMIPKit library is already loaded`)를 일으키고, `load_library()`를 다시 호출하면 아무 일도 하지 않습니다."
 
 #: docs/python/install.md
-msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.5.1`; they are released apart and need not be."
-msgstr "`kmipkit.__version__`은 패키지의 버전(`pyproject.toml`에 있는 것), `library_version()`은 라이브러리의 버전, `abi_version()`은 라이브러리의 ABI입니다. 여기서 두 버전이 같은 것은 둘 다 `1.5.1`이기 때문입니다. 따로 릴리스하므로 같을 필요가 없습니다."
+msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.6.0`; they are released apart and need not be."
+msgstr "`kmipkit.__version__`은 패키지의 버전(`pyproject.toml`에 있는 것), `library_version()`은 라이브러리의 버전, `abi_version()`은 라이브러리의 ABI입니다. 여기서 두 버전이 같은 것은 둘 다 `1.6.0`이기 때문입니다. 따로 릴리스하므로 같을 필요가 없습니다."
 
 #: docs/python/install.md
 msgid "On Windows, the directory of the library is added to the DLL search path (`os.add_dll_directory`) before it is loaded, so that DLLs next to it (OpenSSL's) are found. On Linux and macOS the library finds OpenSSL as any program does."
@@ -582,8 +582,8 @@ msgid "Installing a wheel file you have"
 msgstr "가지고 있는 휠 파일 설치하기"
 
 #: docs/python/install.md
-msgid "A wheel is one file (`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
-msgstr "휠은 파일 하나입니다(`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`). 릴리스나 워크플로의 아티팩트에서 가져왔거나 위처럼 빌드한 것입니다. 경로로 프로젝트의 가상 환경에 설치하세요:"
+msgid "A wheel is one file (`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
+msgstr "휠은 파일 하나입니다(`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`). 릴리스나 워크플로의 아티팩트에서 가져왔거나 위처럼 빌드한 것입니다. 경로로 프로젝트의 가상 환경에 설치하세요:"
 
 #: docs/python/install.md
 msgid "(`uv pip install <file>.whl` and `uv add <file>.whl` do the same.) pip refuses a wheel whose platform tag is not the machine's (\"is not a supported wheel on this platform\"): take the one of your system."
@@ -690,8 +690,8 @@ msgid "The package and the C library it calls, from the root of the repository:"
 msgstr "저장소의 루트에서, 패키지와 그것이 호출하는 C 라이브러리:"
 
 #: bindings/python/examples/README.md
-msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.5.1`): those of this directory on `main` may use what is not released yet."
-msgstr "`KMIPKIT_LIBRARY`는 라이브러리 파일을 지정합니다(Windows에서는 `kmipkit_c.dll`, macOS에서는 `libkmipkit_c.dylib`). 없으면 패키지는 자신의 사본을 찾은 다음 시스템에 설치된 것을 찾습니다([라이브러리를 찾는 방법](1)). 대신 PyPI의 패키지(`pip install kmipkit`, 안에 라이브러리가 있는 휠)를 쓰면 cargo도 `KMIPKIT_LIBRARY`도 필요 없지만, 예제는 그 릴리스의 태그(`python-v1.5.1`)에서 가져오세요. `main`에 있는 이 디렉터리의 예제는 아직 릴리스되지 않은 것을 사용할 수 있습니다."
+msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.6.0`): those of this directory on `main` may use what is not released yet."
+msgstr "`KMIPKIT_LIBRARY`는 라이브러리 파일을 지정합니다(Windows에서는 `kmipkit_c.dll`, macOS에서는 `libkmipkit_c.dylib`). 없으면 패키지는 자신의 사본을 찾은 다음 시스템에 설치된 것을 찾습니다([라이브러리를 찾는 방법](1)). 대신 PyPI의 패키지(`pip install kmipkit`, 안에 라이브러리가 있는 휠)를 쓰면 cargo도 `KMIPKIT_LIBRARY`도 필요 없지만, 예제는 그 릴리스의 태그(`python-v1.6.0`)에서 가져오세요. `main`에 있는 이 디렉터리의 예제는 아직 릴리스되지 않은 것을 사용할 수 있습니다."
 
 #: bindings/python/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Cosmian's own structure. For `profiles.py`: the profile of the second server; the first has none."
@@ -754,8 +754,8 @@ msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 a
 msgstr "Python 3.10 이상을 위한 Key Management Interoperability Protocol(KMIP 2.0, 2.1, 3.0) 클라이언트: TLS나 HTTPS로, TTLV, JSON, XML로 하는 명세의 모든 작업, 배치, 스레드를 위한 연결 풀, `asyncio`를 위한 비동기 풀, 서버가 클라이언트에 보내는 것에 대한 응답. 기본적으로 KMIP가 정한 대로 씁니다. KMIP가 허용하는 형식 중 일부만 읽는 서버에는 그 **프로필**(`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`)이나 연결, 호출 하나, 배치의 설정으로 맞추므로, 한 프로그램이 같은 코드로 여러 서버와 통신합니다. `client.detect_profile()`은 서버에 어떤 프로필이 필요한지 묻고, 라이브러리에 없는 프로필은 실행 중에 파일에서 불러옵니다. KMIPKit의 네이티브 라이브러리(C 인터페이스가 있는 Rust)를 `ctypes`로 호출하며, 패키지에 다른 의존성은 없습니다."
 
 #: bindings/python/README.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.5.1` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
-msgstr "버전 1.5.1(첫 안정 릴리스는 1.0.0), 유지 관리자 한 명. GitHub에 `python-v1.5.1`로 릴리스되며, 거기서 릴리스 워크플로가 sdist와 휠을 여기에 게시합니다([릴리스](1)). 바뀌는 것은 [변경 이력](2)에 있습니다. MAJOR 버전만 프로그램의 호환성을 깹니다. 단, MINOR가 더 엄격해질 수는 있습니다([안정성](3))."
+msgid "Version 1.6.0 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.6.0` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
+msgstr "버전 1.6.0(첫 안정 릴리스는 1.0.0), 유지 관리자 한 명. GitHub에 `python-v1.6.0`로 릴리스되며, 거기서 릴리스 워크플로가 sdist와 휠을 여기에 게시합니다([릴리스](1)). 바뀌는 것은 [변경 이력](2)에 있습니다. MAJOR 버전만 프로그램의 호환성을 깹니다. 단, MINOR가 더 엄격해질 수는 있습니다([안정성](3))."
 
 #: bindings/python/README.md
 msgid "A wheel carries the native library, with OpenSSL built in, for:"
@@ -906,8 +906,8 @@ msgid "An `AsyncPool` has it too (`pool.tls_details`, from 1.4.0 on): what was a
 msgstr "`AsyncPool`에도 있습니다(`pool.tls_details`, 1.4.0부터): 마지막에 사용한 연결에서 합의한 것이며, 풀을 만든 순간부터 알 수 있습니다. `tls_details`를 말하지 않는, 프로그램 자체의 전송 계층 위의 풀이면 `None`입니다([사용자 지정 전송 계층](1))."
 
 #: docs/python/connecting.md
-msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr "`Options.check_tls`는 연결할 때처럼 파일을 읽고 모두 OpenSSL에 넘기며 아무것도 보관하지 않습니다. 아무것도 보내지 않고 이름도 조회하지 않으므로, 프로그램은 시작할 때 구성에서 잘못된 것을 알릴 수 있습니다:"
+msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration. The host may be left out, from 1.6.0 on:"
+msgstr "`Options.check_tls`는 연결할 때처럼 파일을 읽고 모두 OpenSSL에 넘기며 아무것도 보관하지 않습니다. 아무것도 보내지 않고 이름도 조회하지 않으므로, 프로그램은 시작할 때 구성에서 잘못된 것을 알릴 수 있습니다. 1.6.0부터는 호스트를 생략할 수 있습니다:"
 
 #: docs/python/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"
@@ -1116,6 +1116,10 @@ msgstr "`exchange`는 자신을 호출한 클라이언트를 사용할 수 없�
 #: docs/python/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `raise kmipkit.ConfigurationError(why)`. The call raises one too, whose `nothing_was_sent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
 msgstr "무언가를 쓰기 전에 보낼 수 없음을 알게 된 전송 계층(터널에 너무 큰 메시지, 아직 열리지 않은 터널)은 `raise kmipkit.ConfigurationError(why)`로 그렇다고 알립니다. 호출도 `nothing_was_sent`가 참인 것을 일으킵니다. 전송 계층은 닫지 않으며 다음 호출이 이를 사용합니다. 1.5.0부터."
+
+#: docs/python/connecting.md
+msgid "Whatever else `exchange` raises is a `ConnectionFailure` in the call, and the transport is closed. An error of the library of another kind that a connection fails with is that of the call too, from 1.6.0 on: `TimeoutFailure`, `TlsError` (the handshake failed, so that nothing was sent), `HttpError` and `InvalidResponse`. A `TimeoutError`, `socket.timeout` too, is a `TimeoutFailure`."
+msgstr "`exchange`가 발생시키는 다른 모든 것은 호출에서 `ConnectionFailure`이며, 전송 계층을 닫습니다. 연결이 실패하면서 발생시키는 라이브러리의 다른 종류의 오류는 1.6.0부터 호출의 오류도 됩니다: `TimeoutFailure`, `TlsError`(핸드셰이크가 실패하여 아무것도 보내지 않음), `HttpError`, `InvalidResponse`. `TimeoutError`는 `TimeoutFailure`이며, `socket.timeout`도 그렇습니다."
 
 #: docs/python/connecting.md
 msgid "Attribute or method"
@@ -1666,6 +1670,22 @@ msgid "Whether the specification of that version defines the tag."
 msgstr "그 버전의 명세가 태그를 정의하는지."
 
 #: docs/python/requests.md
+msgid "The tag with that name, of the specification (`\"Unique Identifier\"`) or of JSON and XML (`\"UniqueIdentifier\"`), as it is written there, or `None`: for a name read from a configuration. From 1.6.0 on."
+msgstr "그 이름의 태그. 명세의 이름(`\"Unique Identifier\"`)이나 JSON과 XML의 이름(`\"UniqueIdentifier\"`)을 거기에 쓰인 그대로 받습니다. 없으면 `None`. 구성에서 읽은 이름을 위한 것입니다. 1.6.0부터."
+
+#: docs/python/requests.md
+msgid "The same of a value: `value_from_name(Tag.HASHING_ALGORITHM, \"SHA-256\")`, or `\"SHA_256\"`. From 1.6.0 on."
+msgstr "값에 대해 같은 일을 합니다: `value_from_name(Tag.HASHING_ALGORITHM, \"SHA-256\")`, 또는 `\"SHA_256\"`. 1.6.0부터."
+
+#: docs/python/requests.md
+msgid "The names of `tag_name` and `value_name` as JSON and XML have them (`\"UniqueIdentifier\"`, `\"SymmetricKey\"`), or `None`. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11. From 1.6.0 on."
+msgstr "`tag_name`과 `value_name`의 이름을 JSON과 XML에 있는 대로(`\"UniqueIdentifier\"`, `\"SymmetricKey\"`), 또는 `None`. *PKCS#11 Function*과 *PKCS#11 Return Code*에는 PKCS#11의 이름이 있습니다. 1.6.0부터."
+
+#: docs/python/requests.md
+msgid "Every value of the enumeration the tag holds, or every bit of its mask; none if it holds neither. From 1.6.0 on."
+msgstr "태그가 담는 열거형의 모든 값, 또는 마스크의 모든 비트. 둘 다 담지 않으면 없음. 1.6.0부터."
+
+#: docs/python/requests.md
 msgid "The name of a `Status` (`\"TIMEOUT\"`)."
 msgstr "`Status`의 이름(`\"TIMEOUT\"`)."
 
@@ -2078,6 +2098,14 @@ msgid "A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Ty
 msgstr "다른 객체로 가는 링크는 KMIP 2.0과 2.1에서는 *Link Type*이 있는 *Link*이고, 3.0에서는 링크 종류마다 속성 하나입니다(*Replacement Object Link*...). `Item.link_tag(link_type, version)`은 한 버전에서 링크의 태그이고, `Item.link(link_type, id, version)`은 속성을 만들며, `item.as_link()`는 어느 형식이든 `(link_type, id)`로 읽습니다:"
 
 #: docs/python/keys.md
+msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too (`Id.name(\"new-key\")`), and `item.linked_id()` tells one from the other. From 1.6.0 on."
+msgstr "KMIP 3.0에서 링크는 객체의 식별자 대신 *Name*을 말할 수 있습니다. `Item.link`는 `Id`(`Id.name(\"new-key\")`)도 받고, `item.linked_id()`로 둘을 구별합니다. 1.6.0부터."
+
+#: docs/python/keys.md
+msgid "`item.object_type()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
+msgstr "`item.object_type()`은 항목으로 만든 관리 객체(*Symmetric Key*, *Certificate* 등)의 *Object Type*을 그 태그에서 알아내 알려 줍니다. 1.6.0부터."
+
+#: docs/python/keys.md
 msgid "`maximum_items` and `offset_items` page through many results; `located_items` says how many there are, if the server tells."
 msgstr "`maximum_items`와 `offset_items`는 많은 결과를 페이지로 나눕니다. 서버가 알려 주면 `located_items`는 몇 개인지 말합니다."
 
@@ -2298,8 +2326,8 @@ msgid "A setting cannot be used: a file that is not there, a certificate or key 
 msgstr "설정을 사용할 수 없습니다: 없는 파일, 읽을 수 없는 인증서나 키, OpenSSL이 거부하는 암호 목록, 이름이나 주소만이 아닌 호스트(`kms.example.com:5696`)."
 
 #: docs/python/errors.md
-msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothing_was_sent` says (from 1.6.0 on)"
-msgstr "아니요. 단, 서명하지 못하는 키, 여기에서 확인할 수 없는 서명, 첫 요청 뒤에 실패한 [봉투](1)나 [이전](2)은 예외입니다. `nothing_was_sent`가 알려 줍니다(1.6.0부터)"
+msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothing_was_sent` is false, whenever it came (from 1.6.0 on)."
+msgstr "아니요. 단, 서명하지 못하는 키, 여기에서 확인할 수 없는 서명, 첫 요청 뒤에 실패한 [봉투](1)나 [이전](2)은 예외입니다. 키, 봉투, 클라우드, 이전의 오류이면 언제 나온 것이든 `nothing_was_sent`가 거짓입니다(1.6.0부터)."
 
 #: docs/python/errors.md
 msgid "The server cannot be reached (name not found, connection refused), or the connection broke."
@@ -2366,8 +2394,8 @@ msgid "The request hook (`Options.request_hook`) refused the request, or gave ba
 msgstr "요청 훅(`Options.request_hook`)이 요청을 거부했거나, 프로그램이 쓴 것을 바꾸는 요청을 돌려주었습니다. 그 이유는 메시지에 있습니다([요청 확인하기](1))."
 
 #: docs/python/errors.md
-msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
-msgstr "아니요. 단, 요청을 여러 개 보내는 호출(`retire`, `rewrap`, 이전, [암호 민첩성](1) 작업)이 첫 요청 뒤에 거부된 경우는 예외입니다. `nothing_was_sent`가 알려 줍니다(1.6.0부터)"
+msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)."
+msgstr "아니요. 단, 요청을 여러 개 보내는 호출(`retire`, `rewrap`, 이전, [암호 민첩성](1) 작업)이 첫 요청 뒤에 거부된 경우는 예외입니다. `nothing_was_sent`가 알려 줍니다(1.6.0부터)."
 
 #: docs/python/errors.md
 msgid "*Decrypt* of the data key, perhaps, which changes nothing"
@@ -2432,6 +2460,14 @@ msgstr "요청이 연결의 KMIP 버전에 없는 것을 사용하는지."
 #: docs/python/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `\"1.4\"`), `waited_ms` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `None`, empty or 0. `None` if the failure has none of them."
 msgstr "프로그램이 텍스트에서 찾지 않아도 되도록 오류가 아는 것을 값으로 담은 `ErrorValues`: `requested_identifier`와 `answered_identifier`(다른 객체에 관한 응답. 값은 전체이고, 메시지에는 각각의 처음 128자가 있음), `unreadable_attributes`(읽지 못한 속성의 태그), `server_versions`(공통된 것이 없을 때 서버가 제공한 버전. `\"1.4\"`처럼), `waited_ms`(모든 연결이 사용 중인 풀에서. 밀리초 단위의 정수이며 1보다 작은 부분은 버림), `kmip_version`과 함께, 또는 `product`와 `product_version`과 함께 `item_name`(그 KMIP 버전이나 벤더 제품의 버전에 없는 것), `product_versions`(다른 것을 요청했을 때 프로필이 아는 버전), `tag`, `parent_tag`, `expected_tag`, `expected_type`, `found_type`(KMIP가 정의한 대로가 아닌 메시지의 항목, 그것이 든 구조체, 기대한 것), `missing`과 `unexpected`(그 구조체에 항목이 없는지, 또는 있어서는 안 되는데 있거나 KMIP가 허용하는 것보다 많이 있는지), `ttlv_problem`(`TtlvProblem`), `ttlv_offset`과 `ttlv_value`(TTLV에서 잘못된 것, 몇 번째 바이트인지, 관련된 숫자), `item_path`(JSON이나 XML 문서에서 잘못된 곳), `problem`(값, 문서, 프로필에서 잘못된 것. 위치는 없음), `step`(클라우드를 위한 키 래핑이 하고 있던 일), `profile_file`, `profile_line`, `profile_column`, `profile_key`(프로필에서 잘못된 곳). `setting`은 사용할 수 없는 TLS 설정이며, [모든 언어에서 같은 단어](1)로 나타냅니다(1.5.0부터). 그 실패와 관련 없는 것은 `None`, 빈 값, 0입니다. 실패에 이 중 하나도 없으면 `None`."
+
+#: docs/python/errors.md
+msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A tuple of `LoadProblem`."
+msgstr "거부된 벤더 파일([직접 만드는 벤더](1))에서 잘못된 것 모두를 하나씩: 줄, 열, 키, 그리고 무엇이 잘못되었는지. 프로필이면 첫 번째 것만. 1.6.0부터. `LoadProblem`의 튜플."
+
+#: docs/python/errors.md
+msgid "A `Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `None` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
+msgstr "`Sent`: 서버가 거부한 요청을 어떻게 썼는지: 작업, 인코딩, 사용한 설정(호출의 것, 그다음 연결의 것, 그다음 프로필의 것), 프로필. 설정이 원인일 수 있는지 알려 줍니다. 서버가 거부한 것이 아니거나 라이브러리가 요청을 쓰지 않았으면 `None`. 1.6.0부터."
 
 #: docs/python/errors.md
 msgid "For an `InvalidResponse` whose answer arrived whole but could not be read, its start as an [`UnreadAnswer`](1), if the client was told to keep it (`keep_unread_answer`); `None` otherwise. It can hold secrets."
@@ -2998,6 +3034,10 @@ msgid "`None`: nothing is checked"
 msgstr "`None`: 아무것도 확인하지 않음"
 
 #: docs/python/settings.md
+msgid "A list of more such files, each read again for each connection: the lists of all of them count. From 1.6.0 on."
+msgstr "이런 파일을 더 담은 목록. 각각 연결마다 다시 읽으며, 이 모두에 있는 목록이 적용됩니다. 1.6.0부터."
+
+#: docs/python/settings.md
 msgid "How to use them: [connecting](1)."
 msgstr "사용하는 방법: [연결](1)."
 
@@ -3482,6 +3522,10 @@ msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` wit
 msgstr "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, 또는 `time_stamp_at`과 함께 쓰는 `TimeStamp.AT`."
 
 #: docs/python/settings.md
+msgid "`fields.or_(others)` gives these fields, and those of `others` for what these do not say. From 1.6.0 on."
+msgstr "`fields.or_(others)`는 이 필드들과, 이것이 말하지 않는 것에 대해서는 `others`의 필드를 줍니다. 1.6.0부터."
+
+#: docs/python/settings.md
 msgid "The same choices as flags, as the C library's `kmip_naming` has them: for a listener (`ListenerOptions.naming`, [answering the server](1)) and for `Item.encode` and `Item.decode` ([vendors](2)). A frozen dataclass; every flag is `False` by default, the standard's form."
 msgstr "C 라이브러리의 `kmip_naming`에 있는 대로, 플래그로 된 같은 선택입니다. 리스너(`ListenerOptions.naming`, [서버에 응답하기](1))와 `Item.encode`, `Item.decode`([벤더](2))를 위한 것입니다. 고정된(frozen) 데이터 클래스이며, 모든 플래그는 기본적으로 표준의 형식인 `False`입니다."
 
@@ -3520,6 +3564,10 @@ msgstr "JSON만: Date-Time 값을 16진수로 씁니다."
 #: docs/python/settings.md
 msgid "Only the forms the KMIP Profiles define are read."
 msgstr "KMIP Profiles가 정의하는 형식만 읽습니다."
+
+#: docs/python/settings.md
+msgid "`client.settings().naming([\"Cosmian KMS\"])` gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
+msgstr "`client.settings().naming([\"Cosmian KMS\"])`는 클라이언트의 설정에서, 클라이언트처럼 쓰고 읽는 것을 만들어 줍니다. 이름을 이해할 제품을 함께 지정합니다. 1.6.0부터."
 
 #: docs/python/settings.md
 msgid "The package reads one: `KMIPKIT_LIBRARY`, the path of the native library ([install](1)). The native library reads two, once, when it is first used: `KMIPKIT_LOG`, the level of its logs, and `KMIPKIT_LOG_FILE`, the file they go to instead of the standard error ([the library's logs](2)). The command `kmipkit-probe` reads its options from `KMIPKIT_PROBE_...` too ([the probe](3)). The examples read their own (`KMIP_HOST`, `KMIP_PORT`, `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY`, ...; [examples](4)), and the tests read `KMIPKIT_TEST_SERVER` ([internals](5)). OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) when no authority is given."
@@ -3842,8 +3890,8 @@ msgid "Gives the connection back."
 msgstr "연결을 돌려줍니다."
 
 #: docs/python/concurrency.md
-msgid "How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
-msgstr "있을 수 있는 연결의 수. 열려 있고 빌려주지 않은 수. 빌려준 수(1.2.0부터). 닫힌 풀에서는 `ClosedError`."
+msgid "How many connections it may have; how many nobody is using; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
+msgstr "있을 수 있는 연결의 수. 아무도 사용하지 않는 수. 빌려준 수(1.2.0부터). 닫힌 풀에서는 `ClosedError`."
 
 #: docs/python/concurrency.md
 msgid "`pool.close()`, or the end of its `with`"
@@ -3852,6 +3900,10 @@ msgstr "`pool.close()`, 또는 그 `with`의 끝"
 #: docs/python/concurrency.md
 msgid "Closes the clients it lent, each after the call it is in, waits for a `get` in progress, and closes the connections."
 msgstr "빌려준 클라이언트를 각각 하고 있는 호출 뒤에 닫고, 진행 중인 `get`을 기다리고, 연결을 닫습니다."
+
+#: docs/python/concurrency.md
+msgid "The same without waiting, from 1.6.0 on: the calls in progress end as they would, and what the pool has is freed then, on another thread. Every other call of the pool and of its clients raises `ClosedError`."
+msgstr "기다리지 않고 같은 일을 합니다. 1.6.0부터. 진행 중인 호출은 원래대로 끝나고, 풀이 가진 것은 그때 다른 스레드에서 해제합니다. 풀과 그 클라이언트의 다른 모든 호출은 `ClosedError`를 일으킵니다."
 
 #: docs/python/concurrency.md
 msgid "A client whose connection failed is not thrown away: it reconnects when next used."
@@ -3882,8 +3934,8 @@ msgid "How it works: the pool has a thread of its own, started by the native lib
 msgstr "동작하는 방식: 풀에는 네이티브 라이브러리가 시작한 자체 스레드가 있으며, 처리 중인 모든 요청이 거기서 진행됩니다(요청 백 개는 스레드 백 개가 아니라 하나입니다). 코루틴은 요청을 그 스레드에 넘기고 바로 이벤트 루프로 돌아갑니다. 응답이 도착하면 풀의 스레드에서 읽어 Python으로 바꾸고, 이를 기다리는 이벤트 루프에 넘깁니다(`loop.call_soon_threadsafe`). 그동안 이벤트 루프는 전혀 블록되지 않습니다."
 
 #: docs/python/concurrency.md
-msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking."
-msgstr "풀을 만들고 다른 스레드에서 첫 연결을 엽니다(버전을 협상함). `AsyncPool(options, size)`는 블록하면서 같은 일을 합니다."
+msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking. If the task that awaits `connect` is cancelled, the opening ends, from 1.6.0 on."
+msgstr "풀을 만들고 다른 스레드에서 첫 연결을 엽니다(버전을 협상함). `AsyncPool(options, size)`는 블록하면서 같은 일을 합니다. `connect`를 기다리는(await) 태스크를 취소하면, 1.6.0부터는 여는 것도 끝납니다."
 
 #: docs/python/concurrency.md
 msgid "The same [over a transport of yours](1)."
@@ -3922,8 +3974,8 @@ msgid "As for a client, in the version the pool speaks. They need no connection:
 msgstr "풀이 쓰는 버전으로, 클라이언트에서와 같음. 연결이 필요 없습니다. 연결을 열지도 기다리지도 않고, 아무것도 보내지 않으며, 바로 반환합니다."
 
 #: docs/python/concurrency.md
-msgid "The version agreed; the most connections; those open and unused; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
-msgstr "협상한 버전. 최대 연결 수. 열려 있고 사용 중이 아닌 것. 요청에 빌려준 것(1.2.0부터). 받았고 아직 끝나지 않은 요청."
+msgid "The version agreed; the most connections; those nobody is using; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
+msgstr "협상한 버전. 최대 연결 수. 아무도 사용하지 않는 것. 요청에 빌려준 것(1.2.0부터). 받았고 아직 끝나지 않은 요청."
 
 #: docs/python/concurrency.md
 msgid "`await pool.aclose()`, or the end of `async with`"
@@ -3932,6 +3984,10 @@ msgstr "`await pool.aclose()`, 또는 `async with`의 끝"
 #: docs/python/concurrency.md
 msgid "Closes the clients taken with `acquire`, waits for every request in flight (on another thread), closes the connections and stops the pool's thread. `close()` is the same, blocking."
 msgstr "`acquire`로 가져간 클라이언트를 닫고, 처리 중인 모든 요청을 (다른 스레드에서) 기다리고, 연결을 닫고, 풀의 스레드를 멈춥니다. `close()`는 블록하면서 같은 일을 합니다."
+
+#: docs/python/concurrency.md
+msgid "Closes it without waiting, in a coroutine or not, from 1.6.0 on. The requests under way end as they would; those that wait for a connection raise `ConfigurationError` and are not sent; those made later raise `ClosedError`."
+msgstr "코루틴 안에서든 밖에서든, 기다리지 않고 닫습니다. 1.6.0부터. 진행 중인 요청은 원래대로 끝납니다. 연결을 기다리는 요청은 `ConfigurationError`를 일으키며 보내지 않습니다. 나중에 만든 요청은 `ClosedError`를 일으킵니다."
 
 #: docs/python/concurrency.md
 msgid "A pool can be used from several threads and several event loops at once."
@@ -4006,8 +4062,8 @@ msgid "A `ConfigurationError` that `exchange` raises says that nothing was sent:
 msgstr "`exchange`가 일으킨 `ConfigurationError`는 아무것도 보내지 않았다는 뜻입니다. 요청도 같은 것을 일으키고, 그 `nothing_was_sent`는 참이며, 전송 계층은 다음 요청을 위해 남습니다."
 
 #: docs/python/concurrency.md
-msgid "An exchange that is not answered in 120 seconds, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
-msgstr "120초 안에, 또는 `Call`의 `exchange_timeout_ms` 안에 응답받지 못한 교환은 `TimeoutFailure`를 일으키고 코루틴은 취소됩니다. 호출의 제한을 전달하는 전송 계층은 `exchange` 전에 풀의 스레드에서 호출되는 `limit_next_exchange(timeout_ms)`를 정의합니다."
+msgid "An exchange that is not answered in the time that `exchange_timeout_ms` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit) says, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
+msgstr "전송 계층의 `exchange_timeout_ms`가 말하는 시간(1.6.0부터. 없거나 0: 120초, 음수: 제한 없음) 안에, 또는 `Call`의 `exchange_timeout_ms` 안에 응답받지 못한 교환은 `TimeoutFailure`를 일으키고 코루틴은 취소됩니다. 호출의 제한을 전달하는 전송 계층은 `exchange` 전에 풀의 스레드에서 호출되는 `limit_next_exchange(timeout_ms)`를 정의합니다."
 
 #: docs/python/concurrency.md
 msgid "`close()` is called once: when an exchange fails or runs out of time, before its request is answered on that loop, or when the pool is closed (on the loop, or on the thread that closes the pool if the loop is not running)."
@@ -4322,6 +4378,10 @@ msgid "empty: every certificate of the authorities"
 msgstr "비어 있음: 인증 기관의 모든 인증서"
 
 #: docs/python/server-requests.md
+msgid "`crl_file`, `crl_files` (a list), `crl_pem`"
+msgstr "`crl_file`, `crl_files`(목록), `crl_pem`"
+
+#: docs/python/server-requests.md
 msgid "`0`: 64 and 16"
 msgstr "`0`: 64와 16"
 
@@ -4446,6 +4506,10 @@ msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `
 msgstr "`incoming`은 핸드셰이크를 제외하고 `accept`처럼 실패합니다. 핸드셰이크를 하지 않은 `Incoming`의 `close`는 그 연결을 닫습니다."
 
 #: docs/python/server-requests.md
+msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=socket.dup(incoming.fileno()))` has the methods. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
+msgstr "1.6.0부터 있는 `incoming.fileno()`는 소켓의 번호입니다. 리스너에 설정이 없는 옵션을 위한 것입니다. `socket.socket(fileno=socket.dup(incoming.fileno()))`에 그 메서드가 있습니다. 소켓은 계속 라이브러리의 것입니다. 닫거나 읽거나 쓰지 말고, 핸드셰이크 뒤에는 사용하지 마세요."
+
+#: docs/python/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshake_timeout_ms`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
 msgstr "이 읽기 중 첫 번째가 핸드셰이크의 시간(`handshake_timeout_ms`)을 시작하며, 이 시간은 읽기 전부와 핸드셰이크를 합친 것입니다. 이를 넘으면 읽기는 `TimeoutFailure`로, 그 전에 상대방이 연결을 닫으면 `ConnectionFailure`로 실패합니다. 어느 쪽이든 그 뒤에는 연결을 쓸 수 없으므로 닫으세요."
 
@@ -4474,8 +4538,8 @@ msgid "`respond(handler, message)` answers one request message (TTLV bytes) of a
 msgstr "`respond(handler, message)`는 서버의 요청 메시지 하나(TTLV 바이트)에 응답하고, 응답 메시지와 그 뒤에 클라이언트가 가지는 역할(`EndpointRole`)을 반환합니다. 메시지를 자체 방식으로 받는 프로그램을 위한 것입니다. 여기서는 [전송 계층](1)이 전달하듯이, 같은 프로세스에 있는 클라이언트의 메시지에 응답합니다:"
 
 #: docs/python/server-requests.md
-msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`respond`는 다음도 받습니다. `time_stamp`는 응답의 *Time Stamp*(1970년부터의 초. `None`이면 지금)이고, `max_message_size`와 `max_depth`는 요청을 읽을 때의 한도(0: 16 MiB와 64단계)입니다. 이를 넘는 요청에는 *Invalid Message*로 응답합니다. 요청에는 항목이 262,144개까지, 또는 `max_message_size`의 64바이트마다 하나씩 센 값이 더 크면 그만큼까지 있을 수 있으며, 이 호출은 이를 바꾸지 않습니다. 1.6.0부터 응답은 요청의 *Maximum Response Size*가 말하는 바이트를 넘지 않고, `max_message_size`(64 KiB가 더 크면 64 KiB)도 넘지 않습니다. 들어가지 않는 것은 *Response Too Large*로 거부합니다."
+msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more. `max_message_items`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
+msgstr "`respond`는 다음도 받습니다. `time_stamp`는 응답의 *Time Stamp*(1970년부터의 초. `None`이면 지금)이고, `max_message_size`와 `max_depth`는 요청을 읽을 때의 한도(0: 16 MiB와 64단계)입니다. 이를 넘는 요청에는 *Invalid Message*로 응답합니다. 요청에는 항목이 262,144개까지, 또는 `max_message_size`의 64바이트마다 하나씩 센 값이 더 크면 그만큼까지 있을 수 있습니다. 1.6.0부터 `max_message_items`로 이를 정합니다. 1.6.0부터 응답은 요청의 *Maximum Response Size*가 말하는 바이트를 넘지 않고, `max_message_size`(64 KiB가 더 크면 64 KiB)도 넘지 않습니다. 들어가지 않는 것은 *Response Too Large*로 거부합니다."
 
 #: docs/python/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns `None` when the server closed the connection. The times and the limits are those of the listener."
@@ -4530,8 +4594,8 @@ msgid "**What is an exception.** Only options that cannot be: `InvalidArgument` 
 msgstr "**예외인 것.** 있을 수 없는 옵션뿐입니다: 무언가를 보내기 전의 `InvalidArgument`, 다른 타입의 값이면 `TypeError`나 `ValueError`. 서버가 거부하는 설정, 응답하지 않는 서버, 멈춘 실행은 결과입니다. 어떻게 끝났는지는 `result.exit`이, 이유는 `result.problems`가 말합니다."
 
 #: docs/python/probe.md
-msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr "`host`, TLS의 필드, 대기 시간(`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password`, `credentials`, `https_path`, 그리고 `versions`에 측정할 버전이 있는 `Options`. 나머지는 모두 프로브가 스스로 정합니다. 설정한 다른 필드는 그 이름을 말하며 거부합니다."
+msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, `connection` (`Connection.PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
+msgstr "`host`, TLS의 필드, 대기 시간(`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password`, `credentials`, `https_path`, `connection`(1.6.0부터. `Connection.PER_REQUEST`는 응답한 뒤에 연결을 닫는 서버를 위한 것), 그리고 `versions`에 측정할 버전이 있는 `Options`. 나머지는 모두 프로브가 스스로 정합니다. 설정한 다른 필드는 그 이름을 말하며 거부합니다."
 
 #: docs/python/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4730,6 +4794,10 @@ msgid "A product the library does not have is described in a file, a `vendor.yam
 msgstr "라이브러리에 없는 제품은 [라이브러리 자체 표의 형식](1)으로 된 `vendor.yaml` 파일에 기술하며, `load_vendor`가 프로그램이 끝날 때까지 쓰도록 이를 읽습니다(`load_vendor_text`는 그 텍스트를 읽음). 그때부터 라이브러리는 제품의 이름을 받는 곳이면 어디서든 이 제품의 이름을 받습니다:"
 
 #: docs/python/vendors.md
+msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `problems` of the error. And `validate_vendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
+msgstr "잘못된 것 각각은 줄, 열, 키, 무엇이 잘못되었는지를 담은 값이기도 합니다: 오류의 `problems`. 그리고 `validate_vendor(text)`는 `kmipkit vendor check`처럼 파일의 텍스트를 불러오지 않고 확인합니다. 여기서는 `format`이 없는 파일을 거부합니다. 둘 다 1.6.0부터."
+
+#: docs/python/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `vendor_value(acme, vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
 msgstr "제품 자체의 열거형은 이름이 그 태그의 이름이며, KMIP의 값을 KMIP의 태그로 요청하는 것처럼 값은 그 태그로 요청합니다: `vendor_value(acme, vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. 1.6.0부터."
 
@@ -4802,8 +4870,8 @@ msgid "A call ended, after its `FAILED` if it failed: what metrics are made of (
 msgstr "호출이 끝났습니다. 실패했으면 그 `FAILED` 뒤입니다. 메트릭은 이것으로 만듭니다([메트릭과 트레이스](1)). 1.2.0부터."
 
 #: docs/python/diagnostics.md
-msgid "`operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number)"
-msgstr "`operation`, `duration_us`, `error_kind`, `result_reason`(텍스트인 `Item Not Found`. `KmipError`의 것은 숫자)"
+msgid "`operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number); `nothing_was_sent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent"
+msgstr "`operation`, `duration_us`, `error_kind`, `result_reason`(텍스트인 `Item Not Found`. `KmipError`의 것은 숫자). 1.6.0부터 `nothing_was_sent`: 취소된 호출에서, 아무것도 보내지 않은 것이 확실한지"
 
 #: docs/python/diagnostics.md
 msgid "`event.text` is the event in one line, then the message if there is one: what the examples above write."
@@ -5594,12 +5662,12 @@ msgid "What can be relied on today, and what can change. The project's releases 
 msgstr "지금 의지할 수 있는 것과 바뀔 수 있는 것을 설명합니다. 프로젝트의 릴리스와 모든 언어에 적용되는 약속은 [릴리스](1)와 [거버넌스](2)에 있습니다. 패키지의 바탕인 C 인터페이스에는 자체 페이지인 [C의 안정성](3)이 있으며, 거기서 말하는 모든 것이 여기에도 적용됩니다."
 
 #: docs/python/stability.md
-msgid "`1.5.1`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.5.1` today) and its ABI (`kmipkit.abi_version()`, `2`)."
-msgstr "`1.5.1`: `kmipkit.__version__`과 `pyproject.toml`의 `version`(다르면 `cargo xtask check`가 실패함). 패키지 자체의 것입니다. 네이티브 라이브러리에는 자체 버전(`kmipkit.library_version()`, 현재 `1.5.1`)과 ABI(`kmipkit.abi_version()`, `2`)가 있습니다."
+msgid "`1.6.0`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.6.0` today) and its ABI (`kmipkit.abi_version()`, `2`)."
+msgstr "`1.6.0`: `kmipkit.__version__`과 `pyproject.toml`의 `version`(다르면 `cargo xtask check`가 실패함). 패키지 자체의 것입니다. 네이티브 라이브러리에는 자체 버전(`kmipkit.library_version()`, 현재 `1.6.0`)과 ABI(`kmipkit.abi_version()`, `2`)가 있습니다."
 
 #: docs/python/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `python-v1.5.1`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
-msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1. 태그는 `python-v1.5.1`. 릴리스 워크플로가 각각 sdist와, 안에 라이브러리가 있는 플랫폼마다의 휠을 빌드하고([릴리스](1)) PyPI에 게시하며, `pip install kmipkit`이 거기서 가져옵니다([설치](2))."
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `python-v1.6.0`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0. 태그는 `python-v1.6.0`. 릴리스 워크플로가 각각 sdist와, 안에 라이브러리가 있는 플랫폼마다의 휠을 빌드하고([릴리스](1)) PyPI에 게시하며, `pip install kmipkit`이 거기서 가져옵니다([설치](2))."
 
 #: docs/python/stability.md
 msgid "Classifier"
@@ -5610,8 +5678,8 @@ msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is n
 msgstr "[`bindings/python/CHANGELOG.md`](1): 릴리스마다 절 하나. 아직 릴리스되지 않은 것은 *Unreleased* 아래와 [`docs/changes`](2)에 있습니다."
 
 #: docs/python/stability.md
-msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
-msgstr "호환성에 따른 Semantic Versioning. 1.0.0부터 MAJOR 버전만 프로그램의 호환성을 깹니다. MINOR는 추가하고, PATCH는 고치며, 사용 중단 예정인 것은 제거하기 한 MINOR 전에 알립니다([버전 번호의 의미](1)). 예외가 하나 있습니다. 프로그램이 더 안전해지는 곳에서는 MINOR가 라이브러리를 더 엄격하게 만들 수 있습니다([어디에서 그런지](2)). 이보다 더 나아간 버전은 1.5.0 하나입니다([이유](3), [바꿀 것](4)). 두 릴리스 사이에는 `main`의 이름, 시그니처, 동작이 커밋마다 바뀔 수 있습니다."
+msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)), and 1.6.0 changed how two items [are compared](5). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
+msgstr "호환성에 따른 Semantic Versioning. 1.0.0부터 MAJOR 버전만 프로그램의 호환성을 깹니다. MINOR는 추가하고, PATCH는 고치며, 사용 중단 예정인 것은 제거하기 한 MINOR 전에 알립니다([버전 번호의 의미](1)). 예외가 하나 있습니다. 프로그램이 더 안전해지는 곳에서는 MINOR가 라이브러리를 더 엄격하게 만들 수 있습니다([어디에서 그런지](2)). 이보다 더 나아간 버전은 1.5.0 하나입니다([이유](3), [바꿀 것](4)). 그리고 1.6.0은 두 항목을 [비교하는 방법](5)을 바꾸었습니다. 두 릴리스 사이에는 `main`의 이름, 시그니처, 동작이 커밋마다 바뀔 수 있습니다."
 
 #: docs/python/stability.md
 msgid "Maintainers"
@@ -5626,8 +5694,8 @@ msgid "The package describes every function and structure of the native library 
 msgstr "패키지는 라이브러리의 한 바이너리 인터페이스, 즉 ABI(`kmipkit._ffi.KMIP_ABI_VERSION`, `2`)를 위해, C 헤더에서 생성한 표로 네이티브 라이브러리의 모든 함수와 구조체를 `ctypes`에 기술합니다([내부 구조](1)). 라이브러리를 로드할 때 그 ABI(`kmip_abi_version()`)가 패키지의 것인지와 필요한 모든 함수가 있는지 확인하고, ABI가 다르거나 함수가 없는 라이브러리를 거부합니다(`load_library(check_abi=False)`는 다른 ABI의 라이브러리도 받아들임)([문제 해결](2))."
 
 #: docs/python/stability.md
-msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.5.1, the tag `c-v1.5.1`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
-msgstr "패키지와 라이브러리는 ABI가 같고 라이브러리가 패키지의 생성에 쓴 릴리스이거나 더 새로운 것이면 함께 동작합니다([릴리스](1)). 릴리스의 휠 안에는 그런 라이브러리가 들어 있습니다. sdist나 복제본을 쓰면 **패키지의 설치와 라이브러리의 빌드를 같은 체크아웃에서 하고**(sdist 1.5.1에는 태그 `c-v1.5.1`), 둘 다 함께 다시 빌드하세요. 패키지의 ABI라고 하면서 구조체의 레이아웃이 다른 라이브러리(고친 소스에서 따로 빌드했거나 확인을 끄고 로드한 것)는 로드된 다음 메모리를 잘못 읽거나 씁니다. 이를 확인할 수 있는 것은 없습니다."
+msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.6.0, the tag `c-v1.6.0`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
+msgstr "패키지와 라이브러리는 ABI가 같고 라이브러리가 패키지의 생성에 쓴 릴리스이거나 더 새로운 것이면 함께 동작합니다([릴리스](1)). 릴리스의 휠 안에는 그런 라이브러리가 들어 있습니다. sdist나 복제본을 쓰면 **패키지의 설치와 라이브러리의 빌드를 같은 체크아웃에서 하고**(sdist 1.6.0에는 태그 `c-v1.6.0`), 둘 다 함께 다시 빌드하세요. 패키지의 ABI라고 하면서 구조체의 레이아웃이 다른 라이브러리(고친 소스에서 따로 빌드했거나 확인을 끄고 로드한 것)는 로드된 다음 메모리를 잘못 읽거나 씁니다. 이를 확인할 수 있는 것은 없습니다."
 
 #: docs/python/stability.md
 msgid "The numbers of `Status` and the exception class of each"

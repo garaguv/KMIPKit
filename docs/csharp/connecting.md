@@ -609,6 +609,13 @@ message too large for the tunnel, a tunnel that is not up yet) says so with
 kind and `NothingWasSent` is true. The transport is not closed: the next call
 uses it. From 1.5.0 on.
 
+Whatever else `exchange` throws is `ErrorKind.Connection` in the call, and the
+transport is closed. `new KmipException(kind, why)` of another kind that a
+connection fails with is that of the call too, from 1.6.0 on: `Timeout`, `Tls`
+(the handshake failed, so that nothing was sent), `Http` and `InvalidResponse`. A
+`TimeoutException`, or a `SocketException` of `SocketError.TimedOut`, alone or inside what a
+stream or an `HttpClient` throws for it, is `Timeout`.
+
 A client created with `Client.Over` cannot reconnect or retry on its own.
 `Exchange` runs synchronously on the calling thread inside the native call
 ([what such a callback may do](safety.md#functions-the-library-calls)).

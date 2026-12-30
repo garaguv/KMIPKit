@@ -2,7 +2,14 @@
 // `kmipkit`), through the same addon.
 
 import type { Library, Waiting } from 'kmipkit/internal';
-import { kindOf, LibraryError, librariesOf, openLibrary } from 'kmipkit/internal';
+import {
+  kindOf,
+  LibraryError,
+  librariesOf,
+  loadedToo,
+  logsToo,
+  openLibrary,
+} from 'kmipkit/internal';
 
 import * as ffi from './ffi.ts';
 
@@ -40,6 +47,8 @@ export function loadLibrary(path?: string, options: { checkAbi?: boolean } = {})
     throw new LibraryError('the kmipkit-agility library is already loaded');
   }
   opened = openLibrary(WANTED, path, checkAbi);
+  logsToo(opened.now.kmip_agility_log_set);
+  loadedToo(opened.address('kmip_agility_loaded'));
 }
 
 /** The library, loaded the first time. */

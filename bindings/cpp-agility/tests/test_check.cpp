@@ -355,6 +355,25 @@ void what_a_newer_library_answers_is_not_lost() {
     fails(Status::Internal, [] { (void)detail::answers_of(Json::read("[{\"cn\":1}]")); });
 }
 
+void each_report_has_its_json() {
+    const std::string answer =
+        R"({"cn":"a","connection":7,"trouble":false,"outcome":{"state":"checked","connections":[)"
+        R"({"kmip":"2.1","measured":null,"name":"main","recipes":[{"recipe":"a\u0001\"","can":"no","why":"w"}]}]}})";
+    const auto answers = detail::answers_of(Json::read('[' + answer + ']'));
+    KMIP_CHECK_EQ(answers.at(0).json, answer);
+    KMIP_CHECK_EQ(
+        answers.at(0).outcome.connections.at(0).report->json,
+        R"({"kmip":"2.1","measured":null,"recipes":[{"recipe":"a\u0001\"","can":"no","why":"w"}]})");
+    CheckAnswer made = answers.at(0);
+    made.json.clear();
+    KMIP_CHECK(made == answers.at(0));
+    made.cn = "b";
+    KMIP_CHECK(!(made == answers.at(0)));
+    const std::string client =
+        R"({"number":1,"identity":"CN=a","address":null,"connected":true,"listening":false,"policies":["p","q"],"deliveries":[]})";
+    KMIP_CHECK_EQ(detail::clients_of(Json::read('[' + client + ']')).at(0).json, client);
+}
+
 /// The words are those of `crates/kmipkit-agility/src/check.rs`.
 void every_word_of_the_library_is_known() {
     using State = CheckOutcome::State;
@@ -398,6 +417,7 @@ int main() {
          {"an_answer_the_program_has", an_answer_the_program_has},
          {"common_agility_cancelled_check_ends_its_request", common_agility_cancelled_check_ends_its_request},
          {"what_a_newer_library_answers_is_not_lost", what_a_newer_library_answers_is_not_lost},
+         {"each_report_has_its_json", each_report_has_its_json},
          {"every_word_of_the_library_is_known", every_word_of_the_library_is_known},
          {"a_moved_policy_asks_nothing", a_moved_policy_asks_nothing},
          {"common_agility_name_with_a_zero", common_agility_name_with_a_zero},

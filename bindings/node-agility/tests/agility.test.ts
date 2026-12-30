@@ -566,8 +566,6 @@ test('a policy kept in a KMS', async () => {
     );
     assert.equal(serial(guard), 5);
   }
-  const traced = { options: { ...https, trace: () => undefined } };
-  assert.throws(() => Source.central(traced), TypeError);
   const both = { ...kms, options: https };
   assert.throws(() => Source.central(both), TypeError);
   const wrong = { ...https, credentials: [Item.text(Tag.USERNAME, 'not a credential')] };
@@ -718,6 +716,8 @@ test('the central server gives its policies to a store', async () => {
   assert.match(listening.identity, /client/);
   assert.match(listening.address!, /^127\.0\.0\.1:/);
   assert.ok(listening.connected && listening.number > 0);
+  const { deliveries: _, ...said } = JSON.parse(listening.json) as typeof listening;
+  assert.deepEqual({ ...said, deliveries: listening.deliveries }, listening);
   assert.deepEqual(listening.policies, ['payments']);
 
   // Deprecated: no longer applied.

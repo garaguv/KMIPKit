@@ -72,10 +72,16 @@ class Server:
 
     def another(self, kind: str) -> int:
         """The port of a new server of `kind`."""
+        return int(self.ask(kind, kind))
+
+    def ask(self, line: str, answer: str) -> str:
+        """What the server answers to `line`, after the word `answer`."""
         assert self.process.stdin is not None and self.process.stdout is not None
-        self.process.stdin.write(kind + "\n")
+        self.process.stdin.write(line + "\n")
         self.process.stdin.flush()
-        return int(self.process.stdout.readline().removeprefix(kind))
+        said = self.process.stdout.readline().rstrip("\n")
+        assert said.startswith(answer + " "), said
+        return said.removeprefix(answer + " ")
 
 
 @pytest.fixture(scope="session")

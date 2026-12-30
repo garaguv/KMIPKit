@@ -23,7 +23,8 @@ import (
 // The pool has one connection: Exchange is called for one request at a time,
 // in a goroutine of its own, so it may block; it must not wait for a request of
 // the pool, and the pool's Close fails in it. An exchange that is not
-// answered in 120 seconds, or in the ExchangeTimeout of its call, fails with
+// answered in 120 seconds, or in the ExchangeTimeout of the transport or of its
+// call, fails with
 // an error of kind StatusTimeout, and the transport is closed. Exchange may
 // still be running then: Close should make it return. Close is called on the
 // thread of the pool, or on the one that closes the pool, and must not wait.
@@ -48,8 +49,10 @@ func AsyncPoolOver(transport Transport, version Version) (*AsyncPool, error) {
 	var pool *C.kmip_async_pool
 	var failure *C.kmip_error
 	if status := C.kmipkit_go_async_pool_over(C.uintptr_t(handle), carried, C.uint32_t(version), &pool, &failure); status != C.KMIP_STATUS_OK {
-		// The library has called close, which deleted the handle, as for
-		// ClientOver.
+		// As for ClientOver. Nothing of the pool runs any more.
+		if !marked.letGo.Load() {
+			handle.Delete()
+		}
 		return nil, newError(status, failure)
 	}
 	p := newAsyncPool(pool, optionHandles{})
@@ -62,6 +65,8 @@ func AsyncPoolOver(transport Transport, version Version) (*AsyncPool, error) {
 type asyncTransport struct {
 	Transport
 	thread atomic.Uintptr
+	// letGo is whether the library has called close, which deletes the handle.
+	letGo atomic.Bool
 }
 
 func (t *asyncTransport) Exchange(request []byte) ([]byte, error) {
@@ -76,6 +81,7 @@ func (t *asyncTransport) given() Transport { return t.Transport }
 
 // Close is called by the library.
 func (t *asyncTransport) Close() error {
+	t.letGo.Store(true)
 	closeTransport(t.Transport)
 	return nil
 }
@@ -106,6 +112,7 @@ func answerExchange(transport Transport, message []byte, reply *C.kmip_async_rep
 	var response []byte
 	answered := false
 	reason, unsent := "the transport ended its goroutine without an answer", false
+	kind := C.kmip_status(C.KMIP_STATUS_CONNECTION)
 	defer func() {
 		a := newArena()
 		defer a.free()
@@ -114,7 +121,7 @@ func answerExchange(transport Transport, message []byte, reply *C.kmip_async_rep
 			return
 		}
 		if !answered {
-			C.kmip_async_reply_fail(reply, a.cMessage(reason))
+			C.kmip_async_reply_fail_with(reply, kind, a.cMessage(reason))
 			return
 		}
 		bytes := a.bytes(nonNil(response))
@@ -128,7 +135,7 @@ func answerExchange(transport Transport, message []byte, reply *C.kmip_async_rep
 	got, err := transport.Exchange(message)
 	if err != nil {
 		if reason, unsent = notSent(err); !unsent {
-			reason = err.Error()
+			reason, kind = unprefixed(err), kindOf(err)
 		}
 		return
 	}

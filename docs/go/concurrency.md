@@ -239,7 +239,7 @@ takes the requests the others build, as a `Client` does.
   never closed is given back when the garbage collector finds it, which
   may be much later: until then the pool has one connection fewer.
 - **`Size`** is the most connections the pool may have, **`Idle`** how
-  many are open and free, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed.
+  many nobody is using, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed.
   **`Closed`** (from 1.3.0 on) is whether it is.
 - **`ValidateRequest` and `PreviewRequest`** are those of a client
   ([diagnostics](diagnostics.md#checking-and-previewing-a-request))
@@ -250,6 +250,9 @@ takes the requests the others build, as a `Client` does.
   it is in, which it waits for. Every later call of theirs fails with
   `kmipkit.ErrClosed`, as an `Acquire` that was waiting does, and nothing is
   sent.
+- **`Pool.CloseNow`**, from 1.6.0 on, does not wait: the calls under way end as
+  they would, and what the pool has is freed then, in another goroutine. Every
+  other call fails with `kmipkit.ErrClosed`. A `Close` after it waits.
 - **What is changed on a lent client** (`SetSettings`, `SetTrace`,
   `SetRequestHook`, `AddCredential`...) is that borrower's until `Close`: the next one gets
   the connection as the pool's `Options` say. The pool itself, which all
@@ -360,6 +363,13 @@ func encryptAll(pool *kmipkit.AsyncPool, key kmipkit.ID, messages [][]byte) ([][
   connections and stops the thread.
   A request given after `Close` fails with
   `the asynchronous pool is closed`.
+- **`CloseNow`**, from 1.6.0 on, does not wait, and may be called from anywhere.
+  The requests under way end as they would; those that wait for a connection
+  fail with the kind `StatusConfiguration` and are not sent; those given later,
+  with `kmipkit.ErrClosed`.
+- **`kmipkit.NewAsyncPoolContext(ctx, options, size)`**, from 1.6.0 on, is
+  `NewAsyncPool` until `ctx` ends: then the opening ends too, with an error of
+  kind `StatusCancelled` in which `errors.Is` finds that of `ctx`.
 
 ### Keeping one connection
 
@@ -444,7 +454,8 @@ func poolOver(tunnel kmipkit.Transport) (*kmipkit.AsyncPool, error) {
 - The pool has one connection. `Exchange` is called for one request at a
   time, in a goroutine of its own, so it may block: the other goroutines go
   on. It cannot close the pool, which waits for it: `Close` is an error there. The slice it is given is erased when it returns.
-- An exchange that is not answered in 120 seconds, or in the
+- An exchange that is not answered in the time that `ExchangeTimeout() time.Duration` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit)
+  says, or in the
   `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`.
   `Exchange` is not interrupted: the transport's `Close` should make it
   return. What it returns then is dropped. `LimitNextExchange`, if the
