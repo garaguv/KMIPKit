@@ -30,11 +30,17 @@ public sealed class SecretData : KmipStructure
     /// </summary>
     public uint SecretDataType { get; set; }
 
+    /// <summary>Sets <see cref="SecretDataType"/> and returns this instance for fluent chaining.</summary>
+    public SecretData WithSecretDataType(uint value) { SecretDataType = value; return this; }
+
     /// <summary>
     /// *Key Block*.
     /// Required.
     /// </summary>
     public KeyBlock KeyBlock { get; set; } = null!;
+
+    /// <summary>Sets <see cref="KeyBlock"/> and returns this instance for fluent chaining.</summary>
+    public SecretData WithKeyBlock(KeyBlock value) { KeyBlock = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

@@ -30,11 +30,17 @@ public sealed class TransparentEcPrivateKey : KmipStructure
     /// </summary>
     public uint RecommendedCurve { get; set; }
 
+    /// <summary>Sets <see cref="RecommendedCurve"/> and returns this instance for fluent chaining.</summary>
+    public TransparentEcPrivateKey WithRecommendedCurve(uint value) { RecommendedCurve = value; return this; }
+
     /// <summary>
     /// *D*, big-endian bytes in two's complement.
     /// Required.
     /// </summary>
     public byte[] D { get; set; } = null!;
+
+    /// <summary>Sets <see cref="D"/> and returns this instance for fluent chaining.</summary>
+    public TransparentEcPrivateKey WithD(byte[] value) { D = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

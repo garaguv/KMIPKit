@@ -33,11 +33,17 @@ public sealed class DerivationParameters : KmipStructure
     /// </summary>
     public CryptographicParameters? CryptographicParameters { get; set; }
 
+    /// <summary>Sets <see cref="CryptographicParameters"/> and returns this instance for fluent chaining.</summary>
+    public DerivationParameters WithCryptographicParameters(CryptographicParameters? value) { CryptographicParameters = value; return this; }
+
     /// <summary>
     /// *Initialization Vector*.
     /// Null if absent.
     /// </summary>
     public byte[]? InitializationVector { get; set; }
+
+    /// <summary>Sets <see cref="InitializationVector"/> and returns this instance for fluent chaining.</summary>
+    public DerivationParameters WithInitializationVector(byte[]? value) { InitializationVector = value; return this; }
 
     /// <summary>
     /// *Derivation Data*: data to derive from, unless it is in secret
@@ -46,17 +52,26 @@ public sealed class DerivationParameters : KmipStructure
     /// </summary>
     public IReadOnlyList<byte[]> DerivationData { get; set; } = [];
 
+    /// <summary>Sets <see cref="DerivationData"/> and returns this instance for fluent chaining.</summary>
+    public DerivationParameters WithDerivationData(IReadOnlyList<byte[]> value) { DerivationData = value; return this; }
+
     /// <summary>
     /// *Salt*, for PBKDF2.
     /// Null if absent.
     /// </summary>
     public byte[]? Salt { get; set; }
 
+    /// <summary>Sets <see cref="Salt"/> and returns this instance for fluent chaining.</summary>
+    public DerivationParameters WithSalt(byte[]? value) { Salt = value; return this; }
+
     /// <summary>
     /// *Iteration Count*, for PBKDF2.
     /// Null if absent.
     /// </summary>
     public int? IterationCount { get; set; }
+
+    /// <summary>Sets <see cref="IterationCount"/> and returns this instance for fluent chaining.</summary>
+    public DerivationParameters WithIterationCount(int? value) { IterationCount = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

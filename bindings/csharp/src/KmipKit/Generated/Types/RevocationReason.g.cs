@@ -30,11 +30,17 @@ public sealed class RevocationReason : KmipStructure
     /// </summary>
     public uint Code { get; set; }
 
+    /// <summary>Sets <see cref="Code"/> and returns this instance for fluent chaining.</summary>
+    public RevocationReason WithCode(uint value) { Code = value; return this; }
+
     /// <summary>
     /// *Revocation Message*.
     /// Null if absent.
     /// </summary>
     public string? Message { get; set; }
+
+    /// <summary>Sets <see cref="Message"/> and returns this instance for fluent chaining.</summary>
+    public RevocationReason WithMessage(string? value) { Message = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

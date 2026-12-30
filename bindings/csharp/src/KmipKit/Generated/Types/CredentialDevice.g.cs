@@ -34,11 +34,17 @@ public sealed class CredentialDevice : KmipStructure
     /// </summary>
     public string? DeviceSerialNumber { get; set; }
 
+    /// <summary>Sets <see cref="DeviceSerialNumber"/> and returns this instance for fluent chaining.</summary>
+    public CredentialDevice WithDeviceSerialNumber(string? value) { DeviceSerialNumber = value; return this; }
+
     /// <summary>
     /// *Password*.
     /// Null if absent.
     /// </summary>
     public string? Password { get; set; }
+
+    /// <summary>Sets <see cref="Password"/> and returns this instance for fluent chaining.</summary>
+    public CredentialDevice WithPassword(string? value) { Password = value; return this; }
 
     /// <summary>
     /// *Device Identifier*.
@@ -46,11 +52,17 @@ public sealed class CredentialDevice : KmipStructure
     /// </summary>
     public string? DeviceIdentifier { get; set; }
 
+    /// <summary>Sets <see cref="DeviceIdentifier"/> and returns this instance for fluent chaining.</summary>
+    public CredentialDevice WithDeviceIdentifier(string? value) { DeviceIdentifier = value; return this; }
+
     /// <summary>
     /// *Network Identifier*.
     /// Null if absent.
     /// </summary>
     public string? NetworkIdentifier { get; set; }
+
+    /// <summary>Sets <see cref="NetworkIdentifier"/> and returns this instance for fluent chaining.</summary>
+    public CredentialDevice WithNetworkIdentifier(string? value) { NetworkIdentifier = value; return this; }
 
     /// <summary>
     /// *Machine Identifier*.
@@ -58,11 +70,17 @@ public sealed class CredentialDevice : KmipStructure
     /// </summary>
     public string? MachineIdentifier { get; set; }
 
+    /// <summary>Sets <see cref="MachineIdentifier"/> and returns this instance for fluent chaining.</summary>
+    public CredentialDevice WithMachineIdentifier(string? value) { MachineIdentifier = value; return this; }
+
     /// <summary>
     /// *Media Identifier*.
     /// Null if absent.
     /// </summary>
     public string? MediaIdentifier { get; set; }
+
+    /// <summary>Sets <see cref="MediaIdentifier"/> and returns this instance for fluent chaining.</summary>
+    public CredentialDevice WithMediaIdentifier(string? value) { MediaIdentifier = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

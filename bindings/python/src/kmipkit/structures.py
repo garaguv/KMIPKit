@@ -45,6 +45,28 @@ from .item import Item
 
 
 @dataclass(frozen=True, repr=False)
+class ProtocolVersion(Structure):
+    """A *Protocol Version*: any version of KMIP, including those this
+    library does not support (a server may list KMIP 1.x).
+
+    Attributes:
+        major: *Protocol Version Major*.
+        minor: *Protocol Version Minor*.
+    """
+
+    _TYPE: ClassVar[int] = 1
+    _C: ClassVar[Any] = _ffi.kmip_protocol_version
+    _FIELDS: ClassVar[tuple[tuple[str, str], ...]] = (
+        ("major", "value:int32_t"),
+        ("minor", "value:int32_t"),
+    )
+
+    _: KW_ONLY
+    major: int
+    minor: int
+
+
+@dataclass(frozen=True, repr=False)
 class Name(Structure):
     """*Name*: a name people use for an object.
 
@@ -2176,6 +2198,7 @@ __all__ = [
     "PrivateKey",
     "ProfileInformation",
     "ProfileVersion",
+    "ProtocolVersion",
     "PublicKey",
     "RevocationReason",
     "Right",

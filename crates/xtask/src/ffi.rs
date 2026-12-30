@@ -1377,6 +1377,7 @@ fn operations_header(
          #ifdef __cplusplus\nextern \"C\" {{\n#endif\n\n"
     );
     c_types(&mut out, types)?;
+    out.push_str(C_TYPE_HELPERS);
     out.push_str(&attributes::c(attributes));
     let mut from_poll =
         String::from("\n/* ---- The answer of Poll, as that of the operation polled ---- */\n");
@@ -1715,6 +1716,141 @@ pub(crate) fn in_order(types: &[Type]) -> Vec<&Type> {
     order.retain(|each| each.payload.name != "ProtocolVersion");
     order
 }
+
+/// Static inline C constructor helpers for common compound structures and
+/// auxiliary groups (keys, usage limits, wrapping, derivation, references).
+const C_TYPE_HELPERS: &str = r#"
+/* ---- typed structure helpers --------------------------------------------- */
+
+/*
+ * Builds a Usage Limits structure for object creation (count left NULL so the
+ * server initializes the remaining balance to `total`).
+ */
+static inline kmip_usage_limits kmip_usage_limits_create(int64_t total, uint32_t unit)
+{
+    kmip_usage_limits limits = KMIP_USAGE_LIMITS_INIT;
+    limits.total = total;
+    limits.unit = unit;
+    return limits;
+}
+
+/*
+ * Builds a plaintext Raw Key Block pointing to caller-owned bytes.
+ */
+static inline kmip_key_block kmip_key_block_raw(
+    const uint8_t *bytes,
+    size_t len,
+    uint32_t cryptographic_algorithm,
+    const int32_t *cryptographic_length)
+{
+    kmip_key_block block = KMIP_KEY_BLOCK_INIT;
+    block.key_format_type = KMIP_KEY_FORMAT_TYPE_RAW;
+    block.key_material.data = bytes;
+    block.key_material.len = len;
+    block.cryptographic_algorithm = cryptographic_algorithm;
+    block.cryptographic_length = cryptographic_length;
+    return block;
+}
+
+/*
+ * Builds a wrapped Key Block pointing to caller-owned ciphertext and wrapping data.
+ */
+static inline kmip_key_block kmip_key_block_wrapped(
+    uint32_t key_format_type,
+    const uint8_t *wrapped_bytes,
+    size_t len,
+    const kmip_key_wrapping_data *wrapping_data)
+{
+    kmip_key_block block = KMIP_KEY_BLOCK_INIT;
+    block.key_format_type = key_format_type;
+    block.wrapped_key_value.data = wrapped_bytes;
+    block.wrapped_key_value.len = len;
+    block.key_wrapping_data = wrapping_data;
+    return block;
+}
+
+/*
+ * Builds a text Unique Identifier.
+ */
+static inline kmip_id kmip_id_of_text(const char *text)
+{
+    kmip_id id;
+    id.text = text;
+    id.kind = KMIP_ID_TEXT;
+    id.number = 0;
+    return id;
+}
+
+/*
+ * Builds a Key Information structure referencing a key by its text ID.
+ */
+static inline kmip_key_information kmip_key_information_for(
+    const char *unique_identifier,
+    const kmip_cryptographic_parameters *parameters)
+{
+    kmip_key_information info = KMIP_KEY_INFORMATION_INIT;
+    info.unique_identifier = kmip_id_of_text(unique_identifier);
+    info.cryptographic_parameters = parameters;
+    return info;
+}
+
+/*
+ * Builds a Key Wrapping Specification for Encrypt wrapping.
+ */
+static inline kmip_key_wrapping_specification kmip_key_wrapping_specification_encrypt(
+    const kmip_key_information *encryption_key_information)
+{
+    kmip_key_wrapping_specification spec = KMIP_KEY_WRAPPING_SPECIFICATION_INIT;
+    spec.wrapping_method = KMIP_WRAPPING_METHOD_ENCRYPT;
+    spec.encryption_key_information = encryption_key_information;
+    return spec;
+}
+
+/*
+ * Builds a standard Attribute Reference item from a KMIP_TAG_* value.
+ * For the caller to free with kmip_item_free.
+ */
+static inline kmip_item *kmip_item_standard_attribute_reference(uint32_t attribute_tag)
+{
+    return kmip_item_enumeration(KMIP_TAG_ATTRIBUTE_REFERENCE, attribute_tag);
+}
+
+/*
+ * Builds a Name Reference identifier (KMIP 3.0).
+ */
+static inline kmip_id kmip_id_by_name(const char *name)
+{
+    kmip_id id;
+    id.text = name;
+    id.kind = KMIP_ID_NAME;
+    id.number = 0;
+    return id;
+}
+
+/*
+ * Builds a batch ID Placeholder identifier.
+ */
+static inline kmip_id kmip_id_placeholder(void)
+{
+    kmip_id id;
+    id.text = NULL;
+    id.kind = KMIP_ID_PLACEHOLDER;
+    id.number = (int32_t)KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER;
+    return id;
+}
+
+/*
+ * Builds a relative batch index identifier.
+ */
+static inline kmip_id kmip_id_index(int32_t index)
+{
+    kmip_id id;
+    id.text = NULL;
+    id.kind = KMIP_ID_INDEX;
+    id.number = index;
+    return id;
+}
+"#;
 
 #[cfg(test)]
 mod tests {

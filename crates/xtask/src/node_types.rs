@@ -77,7 +77,10 @@ pub(super) fn module(types: &[Type]) -> Result<String, String> {
         let _ = writeln!(
             body,
             "}}\n\n/** How a `{name}` becomes an item and is read from one. */\n\
-             export const {js} = structure<{name}>('{js}', {number}, ffi.kmip_{snake}, [\n{fields}]);",
+             export const {js} = structure<{name}>('{js}', {number}, ffi.kmip_{snake}, [\n{fields}]);\n\n\
+             /** Typed factory helper for `{name}` with runtime validation on conversion. */\n\
+             export function make{name}(fields: Given<{name}>): Given<{name}> {{\n\
+             \x20 return fields;\n}}",
             js = lower_first(name),
             number = each.number,
         );

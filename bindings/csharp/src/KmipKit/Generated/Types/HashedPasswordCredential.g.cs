@@ -32,17 +32,26 @@ public sealed class HashedPasswordCredential : KmipStructure
     /// </summary>
     public uint HashingAlgorithm { get; set; }
 
+    /// <summary>Sets <see cref="HashingAlgorithm"/> and returns this instance for fluent chaining.</summary>
+    public HashedPasswordCredential WithHashingAlgorithm(uint value) { HashingAlgorithm = value; return this; }
+
     /// <summary>
     /// *Hashed Username Password*: the hash of username then password.
     /// Required.
     /// </summary>
     public byte[] HashedUsernamePassword { get; set; } = null!;
 
+    /// <summary>Sets <see cref="HashedUsernamePassword"/> and returns this instance for fluent chaining.</summary>
+    public HashedPasswordCredential WithHashedUsernamePassword(byte[] value) { HashedUsernamePassword = value; return this; }
+
     /// <summary>
     /// *Hashed Password Username*: the hash of password then username.
     /// Required.
     /// </summary>
     public byte[] HashedPasswordUsername { get; set; } = null!;
+
+    /// <summary>Sets <see cref="HashedPasswordUsername"/> and returns this instance for fluent chaining.</summary>
+    public HashedPasswordCredential WithHashedPasswordUsername(byte[] value) { HashedPasswordUsername = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

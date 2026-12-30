@@ -30,12 +30,18 @@ public sealed class AlternativeName : KmipStructure
     /// </summary>
     public string Value { get; set; } = null!;
 
+    /// <summary>Sets <see cref="Value"/> and returns this instance for fluent chaining.</summary>
+    public AlternativeName WithValue(string value) { Value = value; return this; }
+
     /// <summary>
     /// *Alternative Name Type*.
     /// Values of <c>KmipKit.Spec.AlternativeNameType</c>.
     /// Required: 0 is none.
     /// </summary>
     public uint NameType { get; set; }
+
+    /// <summary>Sets <see cref="NameType"/> and returns this instance for fluent chaining.</summary>
+    public AlternativeName WithNameType(uint value) { NameType = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

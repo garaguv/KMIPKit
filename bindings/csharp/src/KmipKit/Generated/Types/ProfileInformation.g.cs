@@ -32,11 +32,17 @@ public sealed class ProfileInformation : KmipStructure
     /// </summary>
     public uint ProfileName { get; set; }
 
+    /// <summary>Sets <see cref="ProfileName"/> and returns this instance for fluent chaining.</summary>
+    public ProfileInformation WithProfileName(uint value) { ProfileName = value; return this; }
+
     /// <summary>
     /// *Profile Version*.
     /// Null if absent.
     /// </summary>
     public ProfileVersion? ProfileVersion { get; set; }
+
+    /// <summary>Sets <see cref="ProfileVersion"/> and returns this instance for fluent chaining.</summary>
+    public ProfileInformation WithProfileVersion(ProfileVersion? value) { ProfileVersion = value; return this; }
 
     /// <summary>
     /// *Server URI* where the profile is served.
@@ -44,11 +50,17 @@ public sealed class ProfileInformation : KmipStructure
     /// </summary>
     public string? ServerUri { get; set; }
 
+    /// <summary>Sets <see cref="ServerUri"/> and returns this instance for fluent chaining.</summary>
+    public ProfileInformation WithServerUri(string? value) { ServerUri = value; return this; }
+
     /// <summary>
     /// *Server Port* where the profile is served.
     /// Null if absent.
     /// </summary>
     public int? ServerPort { get; set; }
+
+    /// <summary>Sets <see cref="ServerPort"/> and returns this instance for fluent chaining.</summary>
+    public ProfileInformation WithServerPort(int? value) { ServerPort = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

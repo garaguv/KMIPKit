@@ -30,11 +30,17 @@ public sealed class TransparentEcPublicKey : KmipStructure
     /// </summary>
     public uint RecommendedCurve { get; set; }
 
+    /// <summary>Sets <see cref="RecommendedCurve"/> and returns this instance for fluent chaining.</summary>
+    public TransparentEcPublicKey WithRecommendedCurve(uint value) { RecommendedCurve = value; return this; }
+
     /// <summary>
     /// *Q String*: the public point, as a Byte String.
     /// Required.
     /// </summary>
     public byte[] QString { get; set; } = null!;
+
+    /// <summary>Sets <see cref="QString"/> and returns this instance for fluent chaining.</summary>
+    public TransparentEcPublicKey WithQString(byte[] value) { QString = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

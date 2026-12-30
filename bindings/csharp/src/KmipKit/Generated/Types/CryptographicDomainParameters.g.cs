@@ -30,12 +30,18 @@ public sealed class CryptographicDomainParameters : KmipStructure
     /// </summary>
     public int? Qlength { get; set; }
 
+    /// <summary>Sets <see cref="Qlength"/> and returns this instance for fluent chaining.</summary>
+    public CryptographicDomainParameters WithQlength(int? value) { Qlength = value; return this; }
+
     /// <summary>
     /// *Recommended Curve*, for elliptic curve keys.
     /// Values of <c>KmipKit.Spec.RecommendedCurve</c>.
     /// 0 if absent.
     /// </summary>
     public uint RecommendedCurve { get; set; }
+
+    /// <summary>Sets <see cref="RecommendedCurve"/> and returns this instance for fluent chaining.</summary>
+    public CryptographicDomainParameters WithRecommendedCurve(uint value) { RecommendedCurve = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

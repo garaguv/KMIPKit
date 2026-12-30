@@ -9,8 +9,8 @@
 | PR | Branch | Base | Phase | Status |
 |---|---|---|---|---|
 | 1 | `feat/zero-kmip-phase-0` | `origin/main` | Phase 0 — Protocol Model & Generators | Done (committed) |
-| 2 | `feat/zero-kmip-phase-3` | `feat/zero-kmip-phase-0` | Phase 3 — Compound Types, Alternatives & Objects | In progress |
-| 3 | `feat/zero-kmip-phase-4` | `feat/zero-kmip-phase-3` | Phase 4 — 122 Attributes, Metadata Policy & 19 Containers | Pending |
+| 2 | `feat/zero-kmip-phase-3` | `feat/zero-kmip-phase-0` | Phase 3 — Compound Types, Alternatives & Objects | Done (committed) |
+| 3 | `feat/zero-kmip-phase-4` | `feat/zero-kmip-phase-3` | Phase 4 — 122 Attributes, Metadata Policy & 19 Containers | In progress |
 | 4 | `feat/zero-kmip-phase-2` | `feat/zero-kmip-phase-4` | Phase 2 — 66 Operations, 187 Contracts & Typed Responses | Pending |
 | 5 | `feat/zero-kmip-phase-4b` | `feat/zero-kmip-phase-2` | Phase 4B — Messages, Batches, Auth & 5 S→C Handlers | Pending |
 | 6 | `feat/zero-kmip-phase-1` | `feat/zero-kmip-phase-4b` | Phase 1 — 83 Level-1 Zero-KMIP Shortcuts & PQC/Migration | Pending |
@@ -54,7 +54,7 @@
 | Phase 0 — Model & Generators | 21 | 10 | 11 | 0 | 0 | 0 | 47.6% |
 | Phase 1 — Level 1 Shortcuts (83 × 8) | 664 | 0 | 0 | 0 | 664 | 0 | 0.0% |
 | Phase 2 — Operations (66 × 8) | 528 | 0 | 0 | 200 | 328 | 0 | 0.0% |
-| Phase 3 — Types & Aux Groups (81 × 8) | 648 | 0 | 0 | 241 | 407 | 0 | 0.0% |
+| Phase 3 — Types & Aux Groups (81 × 8) | 648 | 567 | 81 | 0 | 0 | 0 | 87.5% |
 | Phase 4 — Attributes & Containers (24 × 8) | 192 | 0 | 0 | 33 | 159 | 0 | 0.0% |
 | Phase 4B — Messages & S→C (12 × 8) | 96 | 0 | 0 | 9 | 87 | 0 | 0.0% |
 | Phase 5 — V1–V13 Suites (13 × 8) | 104 | 0 | 0 | 0 | 104 | 0 | 0.0% |
@@ -73,7 +73,7 @@
 | Go | — | `go` binary not installed in environment |
 
 ## Next Concrete Task
-Execute Phase 3 on `feat/zero-kmip-phase-3` (stacked on `feat/zero-kmip-phase-0`):
-1. Add fluent constructors & builders on all 76 compound types in Rust (`protocol/attributes/structures.rs`, `protocol/objects.rs`, `protocol/credential.rs`, `protocol/operations/*.rs`), including `UsageLimits::new(total, unit)` separating creation input from read state (`count`).
-2. Add fluent builders / chaining / constructors across all 7 binding generators (`java.rs`, `csharp.rs`, `cpp/types.rs`, `go_types.rs`, `python.rs`, `node_types.rs`, `ffi_header.rs`) + `KeyBlock` typed wrappers + 5 auxiliary groups (`ProtectionStorageMasks`, `KeyValue`, `AttributeReference`, `NewAttribute`/`CurrentAttribute`, `ObjectReference`/`BatchIdRef`).
-3. Regenerate all 8 languages, run `cargo xtask check`, `cargo xtask generate --check`, and tests.
+Execute Phase 4 on `feat/zero-kmip-phase-4` (stacked on `feat/zero-kmip-phase-3`):
+1. Complete `WithAttributes` on ALL 19 attribute-container operations in Rust (adding `Encapsulate`, `Decapsulate`, `ReKeyKeyPair` 3 scopes, `Put`, `Notify`) and add typed `DeleteAttribute` single-instance vs all-instances + `AdjustAttribute` 6-type helpers.
+2. Expose fluent attribute container builders & typed 5 attribute operations across Java, C#, C++, Go, Python, Node.js, and C via `crates/xtask/src/attributes.rs` and the binding generators.
+3. Add Phase 4 tests (V7) across 122 attributes, 19 containers, and 5 attribute modification operations, regenerate, and verify.

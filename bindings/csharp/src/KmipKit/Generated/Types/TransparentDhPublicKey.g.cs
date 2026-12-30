@@ -33,11 +33,17 @@ public sealed class TransparentDhPublicKey : KmipStructure
     /// </summary>
     public byte[] P { get; set; } = null!;
 
+    /// <summary>Sets <see cref="P"/> and returns this instance for fluent chaining.</summary>
+    public TransparentDhPublicKey WithP(byte[] value) { P = value; return this; }
+
     /// <summary>
     /// *Q*.
     /// Null if absent.
     /// </summary>
     public byte[]? Q { get; set; }
+
+    /// <summary>Sets <see cref="Q"/> and returns this instance for fluent chaining.</summary>
+    public TransparentDhPublicKey WithQ(byte[]? value) { Q = value; return this; }
 
     /// <summary>
     /// *G*.
@@ -45,17 +51,26 @@ public sealed class TransparentDhPublicKey : KmipStructure
     /// </summary>
     public byte[] G { get; set; } = null!;
 
+    /// <summary>Sets <see cref="G"/> and returns this instance for fluent chaining.</summary>
+    public TransparentDhPublicKey WithG(byte[] value) { G = value; return this; }
+
     /// <summary>
     /// *J*.
     /// Null if absent.
     /// </summary>
     public byte[]? J { get; set; }
 
+    /// <summary>Sets <see cref="J"/> and returns this instance for fluent chaining.</summary>
+    public TransparentDhPublicKey WithJ(byte[]? value) { J = value; return this; }
+
     /// <summary>
     /// *Y*.
     /// Required.
     /// </summary>
     public byte[] Y { get; set; } = null!;
+
+    /// <summary>Sets <see cref="Y"/> and returns this instance for fluent chaining.</summary>
+    public TransparentDhPublicKey WithY(byte[] value) { Y = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

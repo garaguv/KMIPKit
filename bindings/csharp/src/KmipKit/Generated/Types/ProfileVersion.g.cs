@@ -28,10 +28,16 @@ public sealed class ProfileVersion : KmipStructure
     /// </summary>
     public int Major { get; set; }
 
+    /// <summary>Sets <see cref="Major"/> and returns this instance for fluent chaining.</summary>
+    public ProfileVersion WithMajor(int value) { Major = value; return this; }
+
     /// <summary>
     /// *Profile Version Minor*.
     /// </summary>
     public int Minor { get; set; }
+
+    /// <summary>Sets <see cref="Minor"/> and returns this instance for fluent chaining.</summary>
+    public ProfileVersion WithMinor(int value) { Minor = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

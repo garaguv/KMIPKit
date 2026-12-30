@@ -30,17 +30,26 @@ public sealed class CredentialOneTimePassword : KmipStructure
     /// </summary>
     public string Username { get; set; } = null!;
 
+    /// <summary>Sets <see cref="Username"/> and returns this instance for fluent chaining.</summary>
+    public CredentialOneTimePassword WithUsername(string value) { Username = value; return this; }
+
     /// <summary>
     /// *Password*.
     /// Null if absent.
     /// </summary>
     public string? Password { get; set; }
 
+    /// <summary>Sets <see cref="Password"/> and returns this instance for fluent chaining.</summary>
+    public CredentialOneTimePassword WithPassword(string? value) { Password = value; return this; }
+
     /// <summary>
     /// *One Time Password*.
     /// Required.
     /// </summary>
     public string OneTimePassword { get; set; } = null!;
+
+    /// <summary>Sets <see cref="OneTimePassword"/> and returns this instance for fluent chaining.</summary>
+    public CredentialOneTimePassword WithOneTimePassword(string value) { OneTimePassword = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

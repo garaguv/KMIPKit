@@ -31,11 +31,17 @@ public sealed class VendorAttribute : KmipStructure
     /// </summary>
     public string VendorIdentification { get; set; } = null!;
 
+    /// <summary>Sets <see cref="VendorIdentification"/> and returns this instance for fluent chaining.</summary>
+    public VendorAttribute WithVendorIdentification(string value) { VendorIdentification = value; return this; }
+
     /// <summary>
     /// *Attribute Name*.
     /// Required.
     /// </summary>
     public string AttributeName { get; set; } = null!;
+
+    /// <summary>Sets <see cref="AttributeName"/> and returns this instance for fluent chaining.</summary>
+    public VendorAttribute WithAttributeName(string value) { AttributeName = value; return this; }
 
     /// <summary>
     /// *Attribute Value*, of any type: only its value is used, whatever its
@@ -43,6 +49,9 @@ public sealed class VendorAttribute : KmipStructure
     /// Null if absent.
     /// </summary>
     public Item? AttributeValue { get; set; }
+
+    /// <summary>Sets <see cref="AttributeValue"/> and returns this instance for fluent chaining.</summary>
+    public VendorAttribute WithAttributeValue(Item? value) { AttributeValue = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

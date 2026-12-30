@@ -30,17 +30,26 @@ public sealed class MessageExtension : KmipStructure
     /// </summary>
     public string VendorIdentification { get; set; } = null!;
 
+    /// <summary>Sets <see cref="VendorIdentification"/> and returns this instance for fluent chaining.</summary>
+    public MessageExtension WithVendorIdentification(string value) { VendorIdentification = value; return this; }
+
     /// <summary>
     /// *Criticality Indicator*: if true, a receiver that does not understand
     /// the extension must reject the whole message.
     /// </summary>
     public bool CriticalityIndicator { get; set; }
 
+    /// <summary>Sets <see cref="CriticalityIndicator"/> and returns this instance for fluent chaining.</summary>
+    public MessageExtension WithCriticalityIndicator(bool value) { CriticalityIndicator = value; return this; }
+
     /// <summary>
     /// The fields of the *Vendor Extension* structure.
     /// Empty if there are none.
     /// </summary>
     public IReadOnlyList<Item> VendorExtension { get; set; } = [];
+
+    /// <summary>Sets <see cref="VendorExtension"/> and returns this instance for fluent chaining.</summary>
+    public MessageExtension WithVendorExtension(IReadOnlyList<Item> value) { VendorExtension = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

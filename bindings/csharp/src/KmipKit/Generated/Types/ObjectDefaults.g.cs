@@ -37,11 +37,17 @@ public sealed class ObjectDefaults : KmipStructure
     /// </summary>
     public uint ObjectType { get; set; }
 
+    /// <summary>Sets <see cref="ObjectType"/> and returns this instance for fluent chaining.</summary>
+    public ObjectDefaults WithObjectType(uint value) { ObjectType = value; return this; }
+
     /// <summary>
     /// *Object Types* the defaults are for.
     /// Null if absent.
     /// </summary>
     public ObjectTypes? ObjectTypes { get; set; }
+
+    /// <summary>Sets <see cref="ObjectTypes"/> and returns this instance for fluent chaining.</summary>
+    public ObjectDefaults WithObjectTypes(ObjectTypes? value) { ObjectTypes = value; return this; }
 
     /// <summary>
     /// *Attributes*: the defaults.
@@ -49,11 +55,17 @@ public sealed class ObjectDefaults : KmipStructure
     /// </summary>
     public Attributes? Attributes { get; set; }
 
+    /// <summary>Sets <see cref="Attributes"/> and returns this instance for fluent chaining.</summary>
+    public ObjectDefaults WithAttributes(Attributes? value) { Attributes = value; return this; }
+
     /// <summary>
     /// *Object Groups* whose members the defaults are for.
     /// Null if absent.
     /// </summary>
     public ObjectGroups? ObjectGroups { get; set; }
+
+    /// <summary>Sets <see cref="ObjectGroups"/> and returns this instance for fluent chaining.</summary>
+    public ObjectDefaults WithObjectGroups(ObjectGroups? value) { ObjectGroups = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

@@ -32,6 +32,9 @@ public sealed class AsynchronousRequest : KmipStructure
     /// </summary>
     public byte[] AsynchronousCorrelationValue { get; set; } = null!;
 
+    /// <summary>Sets <see cref="AsynchronousCorrelationValue"/> and returns this instance for fluent chaining.</summary>
+    public AsynchronousRequest WithAsynchronousCorrelationValue(byte[] value) { AsynchronousCorrelationValue = value; return this; }
+
     /// <summary>
     /// *Operation* requested.
     /// Values of <c>KmipKit.Spec.Operation</c>.
@@ -39,11 +42,17 @@ public sealed class AsynchronousRequest : KmipStructure
     /// </summary>
     public uint Operation { get; set; }
 
+    /// <summary>Sets <see cref="Operation"/> and returns this instance for fluent chaining.</summary>
+    public AsynchronousRequest WithOperation(uint value) { Operation = value; return this; }
+
     /// <summary>
     /// *Submission Date*: when the server received the request, in
     /// microseconds since the Unix epoch.
     /// </summary>
     public long SubmissionDate { get; set; }
+
+    /// <summary>Sets <see cref="SubmissionDate"/> and returns this instance for fluent chaining.</summary>
+    public AsynchronousRequest WithSubmissionDate(long value) { SubmissionDate = value; return this; }
 
     /// <summary>
     /// *Processing Stage*: how far the request is.
@@ -51,6 +60,9 @@ public sealed class AsynchronousRequest : KmipStructure
     /// Required: 0 is none.
     /// </summary>
     public uint ProcessingStage { get; set; }
+
+    /// <summary>Sets <see cref="ProcessingStage"/> and returns this instance for fluent chaining.</summary>
+    public AsynchronousRequest WithProcessingStage(uint value) { ProcessingStage = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

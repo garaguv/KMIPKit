@@ -156,6 +156,7 @@ pub(super) fn file(types: &[Type], names: &Names) -> Result<String, String> {
             getters(&mut out, &name, &fields);
         }
         crossings(&mut out, each, &name, &fields);
+        fluent_setters(&mut out, &name, &fields);
         for field in &each.payload.fields {
             if matches!(field.kind()?, Kind::NestedList) {
                 lists.insert(ffi::element(&field.rust_type));
@@ -229,6 +230,22 @@ fn crossings(out: &mut String, each: &Type, name: &str, fields: &[GoField<'_>]) 
     );
     wipe_fields(out, fields);
     out.push_str("}\n");
+}
+
+/// Fluent chainable setters on `*Type` for every field, preserving distinction
+/// between omitted (nil) and explicit zero values.
+fn fluent_setters(out: &mut String, name: &str, fields: &[GoField<'_>]) {
+    for field in fields {
+        let go_name = &field.go_name;
+        let go_type = &field.crossing.go;
+        let _ = writeln!(
+            out,
+            "\n// With{go_name} sets {go_name} and returns the receiver for fluent chaining.\n\
+             func (r *{name}) With{go_name}(value {go_type}) *{name} {{\n\
+             \tr.{go_name} = value\n\
+             \treturn r\n}}"
+        );
+    }
 }
 
 /// The types by the name Rust gives them, for the test that goes over them.

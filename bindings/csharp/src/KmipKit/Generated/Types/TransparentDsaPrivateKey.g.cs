@@ -32,11 +32,17 @@ public sealed class TransparentDsaPrivateKey : KmipStructure
     /// </summary>
     public byte[] P { get; set; } = null!;
 
+    /// <summary>Sets <see cref="P"/> and returns this instance for fluent chaining.</summary>
+    public TransparentDsaPrivateKey WithP(byte[] value) { P = value; return this; }
+
     /// <summary>
     /// *Q*.
     /// Required.
     /// </summary>
     public byte[] Q { get; set; } = null!;
+
+    /// <summary>Sets <see cref="Q"/> and returns this instance for fluent chaining.</summary>
+    public TransparentDsaPrivateKey WithQ(byte[] value) { Q = value; return this; }
 
     /// <summary>
     /// *G*.
@@ -44,11 +50,17 @@ public sealed class TransparentDsaPrivateKey : KmipStructure
     /// </summary>
     public byte[] G { get; set; } = null!;
 
+    /// <summary>Sets <see cref="G"/> and returns this instance for fluent chaining.</summary>
+    public TransparentDsaPrivateKey WithG(byte[] value) { G = value; return this; }
+
     /// <summary>
     /// *X*.
     /// Required.
     /// </summary>
     public byte[] X { get; set; } = null!;
+
+    /// <summary>Sets <see cref="X"/> and returns this instance for fluent chaining.</summary>
+    public TransparentDsaPrivateKey WithX(byte[] value) { X = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

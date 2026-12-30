@@ -35,11 +35,17 @@ public sealed class CredentialPassword : KmipStructure
     /// </summary>
     public string? Password { get; set; }
 
+    /// <summary>Sets <see cref="Password"/> and returns this instance for fluent chaining.</summary>
+    public CredentialPassword WithPassword(string? value) { Password = value; return this; }
+
     /// <summary>
     /// *Password Salt*.
     /// Null if absent.
     /// </summary>
     public byte[]? PasswordSalt { get; set; }
+
+    /// <summary>Sets <see cref="PasswordSalt"/> and returns this instance for fluent chaining.</summary>
+    public CredentialPassword WithPasswordSalt(byte[]? value) { PasswordSalt = value; return this; }
 
     /// <summary>
     /// *Password Salt Algorithm*.
@@ -48,17 +54,26 @@ public sealed class CredentialPassword : KmipStructure
     /// </summary>
     public uint PasswordSaltAlgorithm { get; set; }
 
+    /// <summary>Sets <see cref="PasswordSaltAlgorithm"/> and returns this instance for fluent chaining.</summary>
+    public CredentialPassword WithPasswordSaltAlgorithm(uint value) { PasswordSaltAlgorithm = value; return this; }
+
     /// <summary>
     /// *Salted Password*.
     /// Null if absent.
     /// </summary>
     public byte[]? SaltedPassword { get; set; }
 
+    /// <summary>Sets <see cref="SaltedPassword"/> and returns this instance for fluent chaining.</summary>
+    public CredentialPassword WithSaltedPassword(byte[]? value) { SaltedPassword = value; return this; }
+
     /// <summary>
     /// *Iteration Count*; 100 if absent.
     /// Null if absent.
     /// </summary>
     public int? IterationCount { get; set; }
+
+    /// <summary>Sets <see cref="IterationCount"/> and returns this instance for fluent chaining.</summary>
+    public CredentialPassword WithIterationCount(int? value) { IterationCount = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

@@ -67,6 +67,18 @@ func (r *ObjectName) Wipe() {
 	}
 }
 
+// WithValue sets Value and returns the receiver for fluent chaining.
+func (r *ObjectName) WithValue(value string) *ObjectName {
+	r.Value = value
+	return r
+}
+
+// WithNameType sets NameType and returns the receiver for fluent chaining.
+func (r *ObjectName) WithNameType(value NameType) *ObjectName {
+	r.NameType = value
+	return r
+}
+
 // RotateName is *Rotate Name*: the name shared by the successive keys of a rotation
 // (KMIP 2.1 and 3.0).
 //
@@ -120,6 +132,18 @@ func (r *RotateName) Wipe() {
 	}
 }
 
+// WithValue sets Value and returns the receiver for fluent chaining.
+func (r *RotateName) WithValue(value string) *RotateName {
+	r.Value = value
+	return r
+}
+
+// WithNameType sets NameType and returns the receiver for fluent chaining.
+func (r *RotateName) WithNameType(value RotateNameType) *RotateName {
+	r.NameType = value
+	return r
+}
+
 // AlternativeName is *Alternative Name*: another way to identify an object (a URI, an e-mail
 // address, a DNS name, ...).
 type AlternativeName struct {
@@ -169,6 +193,18 @@ func (r *AlternativeName) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithValue sets Value and returns the receiver for fluent chaining.
+func (r *AlternativeName) WithValue(value string) *AlternativeName {
+	r.Value = value
+	return r
+}
+
+// WithNameType sets NameType and returns the receiver for fluent chaining.
+func (r *AlternativeName) WithNameType(value AlternativeNameType) *AlternativeName {
+	r.NameType = value
+	return r
 }
 
 // ApplicationSpecificInformation is *Application Specific Information*: data an application attaches to an
@@ -232,6 +268,18 @@ func (r *ApplicationSpecificInformation) Wipe() {
 	}
 }
 
+// WithNamespace sets Namespace and returns the receiver for fluent chaining.
+func (r *ApplicationSpecificInformation) WithNamespace(value string) *ApplicationSpecificInformation {
+	r.Namespace = value
+	return r
+}
+
+// WithData sets Data and returns the receiver for fluent chaining.
+func (r *ApplicationSpecificInformation) WithData(value *string) *ApplicationSpecificInformation {
+	r.Data = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r CryptographicDomainParameters) ToItem() (*Item, error) {
@@ -271,6 +319,18 @@ func (r *CryptographicDomainParameters) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithQLength sets QLength and returns the receiver for fluent chaining.
+func (r *CryptographicDomainParameters) WithQLength(value *int32) *CryptographicDomainParameters {
+	r.QLength = value
+	return r
+}
+
+// WithRecommendedCurve sets RecommendedCurve and returns the receiver for fluent chaining.
+func (r *CryptographicDomainParameters) WithRecommendedCurve(value RecommendedCurve) *CryptographicDomainParameters {
+	r.RecommendedCurve = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -362,6 +422,156 @@ func (r *CryptographicParameters) Wipe() {
 	r.Random.Wipe()
 }
 
+// WithBlockCipherMode sets BlockCipherMode and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithBlockCipherMode(value BlockCipherMode) *CryptographicParameters {
+	r.BlockCipherMode = value
+	return r
+}
+
+// WithPaddingMethod sets PaddingMethod and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithPaddingMethod(value PaddingMethod) *CryptographicParameters {
+	r.PaddingMethod = value
+	return r
+}
+
+// WithHashingAlgorithm sets HashingAlgorithm and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithHashingAlgorithm(value HashingAlgorithm) *CryptographicParameters {
+	r.HashingAlgorithm = value
+	return r
+}
+
+// WithKeyRoleType sets KeyRoleType and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithKeyRoleType(value KeyRoleType) *CryptographicParameters {
+	r.KeyRoleType = value
+	return r
+}
+
+// WithDigitalSignatureAlgorithm sets DigitalSignatureAlgorithm and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithDigitalSignatureAlgorithm(value DigitalSignatureAlgorithm) *CryptographicParameters {
+	r.DigitalSignatureAlgorithm = value
+	return r
+}
+
+// WithCryptographicAlgorithm sets CryptographicAlgorithm and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithCryptographicAlgorithm(value CryptographicAlgorithm) *CryptographicParameters {
+	r.CryptographicAlgorithm = value
+	return r
+}
+
+// WithRandomIV sets RandomIV and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithRandomIV(value *bool) *CryptographicParameters {
+	r.RandomIV = value
+	return r
+}
+
+// WithIVLength sets IVLength and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithIVLength(value *int32) *CryptographicParameters {
+	r.IVLength = value
+	return r
+}
+
+// WithTagLength sets TagLength and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithTagLength(value *int32) *CryptographicParameters {
+	r.TagLength = value
+	return r
+}
+
+// WithFixedFieldLength sets FixedFieldLength and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithFixedFieldLength(value *int32) *CryptographicParameters {
+	r.FixedFieldLength = value
+	return r
+}
+
+// WithInvocationFieldLength sets InvocationFieldLength and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithInvocationFieldLength(value *int32) *CryptographicParameters {
+	r.InvocationFieldLength = value
+	return r
+}
+
+// WithCounterLength sets CounterLength and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithCounterLength(value *int32) *CryptographicParameters {
+	r.CounterLength = value
+	return r
+}
+
+// WithInitialCounterValue sets InitialCounterValue and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithInitialCounterValue(value *int32) *CryptographicParameters {
+	r.InitialCounterValue = value
+	return r
+}
+
+// WithSaltLength sets SaltLength and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithSaltLength(value *int32) *CryptographicParameters {
+	r.SaltLength = value
+	return r
+}
+
+// WithMaskGenerator sets MaskGenerator and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithMaskGenerator(value MaskGenerator) *CryptographicParameters {
+	r.MaskGenerator = value
+	return r
+}
+
+// WithMaskGeneratorHashingAlgorithm sets MaskGeneratorHashingAlgorithm and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithMaskGeneratorHashingAlgorithm(value HashingAlgorithm) *CryptographicParameters {
+	r.MaskGeneratorHashingAlgorithm = value
+	return r
+}
+
+// WithPSource sets PSource and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithPSource(value []byte) *CryptographicParameters {
+	r.PSource = value
+	return r
+}
+
+// WithTrailerField sets TrailerField and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithTrailerField(value *int32) *CryptographicParameters {
+	r.TrailerField = value
+	return r
+}
+
+// WithKEMAlgorithm sets KEMAlgorithm and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithKEMAlgorithm(value KEMAlgorithm) *CryptographicParameters {
+	r.KEMAlgorithm = value
+	return r
+}
+
+// WithDeterministic sets Deterministic and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithDeterministic(value *bool) *CryptographicParameters {
+	r.Deterministic = value
+	return r
+}
+
+// WithContextString sets ContextString and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithContextString(value []byte) *CryptographicParameters {
+	r.ContextString = value
+	return r
+}
+
+// WithInputKeyMaterial sets InputKeyMaterial and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithInputKeyMaterial(value Secret) *CryptographicParameters {
+	r.InputKeyMaterial = value
+	return r
+}
+
+// WithInternal sets Internal and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithInternal(value *bool) *CryptographicParameters {
+	r.Internal = value
+	return r
+}
+
+// WithExternalMu sets ExternalMu and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithExternalMu(value *bool) *CryptographicParameters {
+	r.ExternalMu = value
+	return r
+}
+
+// WithRandom sets Random and returns the receiver for fluent chaining.
+func (r *CryptographicParameters) WithRandom(value Secret) *CryptographicParameters {
+	r.Random = value
+	return r
+}
+
 // Digest is *Digest*: a hash of the object's key material or content.
 type Digest struct {
 	// *Hashing Algorithm*.
@@ -420,6 +630,24 @@ func (r *Digest) Wipe() {
 	}
 }
 
+// WithHashingAlgorithm sets HashingAlgorithm and returns the receiver for fluent chaining.
+func (r *Digest) WithHashingAlgorithm(value HashingAlgorithm) *Digest {
+	r.HashingAlgorithm = value
+	return r
+}
+
+// WithDigestValue sets DigestValue and returns the receiver for fluent chaining.
+func (r *Digest) WithDigestValue(value []byte) *Digest {
+	r.DigestValue = value
+	return r
+}
+
+// WithKeyFormatType sets KeyFormatType and returns the receiver for fluent chaining.
+func (r *Digest) WithKeyFormatType(value KeyFormatType) *Digest {
+	r.KeyFormatType = value
+	return r
+}
+
 // KeyValueLocation is *Key Value Location*: where the key material is, when the server does not
 // hold it.
 type KeyValueLocation struct {
@@ -469,6 +697,18 @@ func (r *KeyValueLocation) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithValue sets Value and returns the receiver for fluent chaining.
+func (r *KeyValueLocation) WithValue(value string) *KeyValueLocation {
+	r.Value = value
+	return r
+}
+
+// WithLocationType sets LocationType and returns the receiver for fluent chaining.
+func (r *KeyValueLocation) WithLocationType(value KeyValueLocationType) *KeyValueLocation {
+	r.LocationType = value
+	return r
 }
 
 // Link is *Link* (KMIP 2.0 and 2.1): a typed link from one object to another.
@@ -522,6 +762,18 @@ func (r *Link) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithLinkType sets LinkType and returns the receiver for fluent chaining.
+func (r *Link) WithLinkType(value LinkType) *Link {
+	r.LinkType = value
+	return r
+}
+
+// WithLinkedObject sets LinkedObject and returns the receiver for fluent chaining.
+func (r *Link) WithLinkedObject(value ID) *Link {
+	r.LinkedObject = value
+	return r
 }
 
 // RNGParameters is *RNG Parameters*: a random number generator. It is the value of the
@@ -637,6 +889,60 @@ func (r *RNGParameters) Wipe() {
 	}
 }
 
+// WithRNGAlgorithm sets RNGAlgorithm and returns the receiver for fluent chaining.
+func (r *RNGParameters) WithRNGAlgorithm(value RNGAlgorithm) *RNGParameters {
+	r.RNGAlgorithm = value
+	return r
+}
+
+// WithCryptographicAlgorithm sets CryptographicAlgorithm and returns the receiver for fluent chaining.
+func (r *RNGParameters) WithCryptographicAlgorithm(value CryptographicAlgorithm) *RNGParameters {
+	r.CryptographicAlgorithm = value
+	return r
+}
+
+// WithCryptographicLength sets CryptographicLength and returns the receiver for fluent chaining.
+func (r *RNGParameters) WithCryptographicLength(value *int32) *RNGParameters {
+	r.CryptographicLength = value
+	return r
+}
+
+// WithHashingAlgorithm sets HashingAlgorithm and returns the receiver for fluent chaining.
+func (r *RNGParameters) WithHashingAlgorithm(value HashingAlgorithm) *RNGParameters {
+	r.HashingAlgorithm = value
+	return r
+}
+
+// WithDRBGAlgorithm sets DRBGAlgorithm and returns the receiver for fluent chaining.
+func (r *RNGParameters) WithDRBGAlgorithm(value DRBGAlgorithm) *RNGParameters {
+	r.DRBGAlgorithm = value
+	return r
+}
+
+// WithRecommendedCurve sets RecommendedCurve and returns the receiver for fluent chaining.
+func (r *RNGParameters) WithRecommendedCurve(value RecommendedCurve) *RNGParameters {
+	r.RecommendedCurve = value
+	return r
+}
+
+// WithFIPS186Variation sets FIPS186Variation and returns the receiver for fluent chaining.
+func (r *RNGParameters) WithFIPS186Variation(value FIPS186Variation) *RNGParameters {
+	r.FIPS186Variation = value
+	return r
+}
+
+// WithPredictionResistance sets PredictionResistance and returns the receiver for fluent chaining.
+func (r *RNGParameters) WithPredictionResistance(value *bool) *RNGParameters {
+	r.PredictionResistance = value
+	return r
+}
+
+// WithTag sets Tag and returns the receiver for fluent chaining.
+func (r *RNGParameters) WithTag(value Tag) *RNGParameters {
+	r.Tag = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r RevocationReason) ToItem() (*Item, error) {
@@ -676,6 +982,18 @@ func (r *RevocationReason) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithCode sets Code and returns the receiver for fluent chaining.
+func (r *RevocationReason) WithCode(value RevocationReasonCode) *RevocationReason {
+	r.Code = value
+	return r
+}
+
+// WithMessage sets Message and returns the receiver for fluent chaining.
+func (r *RevocationReason) WithMessage(value string) *RevocationReason {
+	r.Message = value
+	return r
 }
 
 // DeactivationReason is *Deactivation Reason*: why an object was deactivated. KMIP 3.0.
@@ -736,6 +1054,18 @@ func (r *DeactivationReason) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithCode sets Code and returns the receiver for fluent chaining.
+func (r *DeactivationReason) WithCode(value DeactivationReasonCode) *DeactivationReason {
+	r.Code = value
+	return r
+}
+
+// WithMessage sets Message and returns the receiver for fluent chaining.
+func (r *DeactivationReason) WithMessage(value *string) *DeactivationReason {
+	r.Message = value
+	return r
 }
 
 // UsageLimits is *Usage Limits*: how much data or how many objects a key may still protect.
@@ -808,6 +1138,24 @@ func (r *UsageLimits) Wipe() {
 	}
 }
 
+// WithTotal sets Total and returns the receiver for fluent chaining.
+func (r *UsageLimits) WithTotal(value int64) *UsageLimits {
+	r.Total = value
+	return r
+}
+
+// WithCount sets Count and returns the receiver for fluent chaining.
+func (r *UsageLimits) WithCount(value *int64) *UsageLimits {
+	r.Count = value
+	return r
+}
+
+// WithUnit sets Unit and returns the receiver for fluent chaining.
+func (r *UsageLimits) WithUnit(value UsageLimitsUnit) *UsageLimits {
+	r.Unit = value
+	return r
+}
+
 // X509CertificateIdentifier is *X.509 Certificate Identifier*: the issuer and serial number of a
 // certificate, DER-encoded.
 type X509CertificateIdentifier struct {
@@ -857,6 +1205,18 @@ func (r *X509CertificateIdentifier) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithIssuerDistinguishedName sets IssuerDistinguishedName and returns the receiver for fluent chaining.
+func (r *X509CertificateIdentifier) WithIssuerDistinguishedName(value []byte) *X509CertificateIdentifier {
+	r.IssuerDistinguishedName = value
+	return r
+}
+
+// WithCertificateSerialNumber sets CertificateSerialNumber and returns the receiver for fluent chaining.
+func (r *X509CertificateIdentifier) WithCertificateSerialNumber(value []byte) *X509CertificateIdentifier {
+	r.CertificateSerialNumber = value
+	return r
 }
 
 // X509CertificateIssuer is *X.509 Certificate Issuer*, DER-encoded.
@@ -909,6 +1269,18 @@ func (r *X509CertificateIssuer) Wipe() {
 	}
 }
 
+// WithIssuerDistinguishedName sets IssuerDistinguishedName and returns the receiver for fluent chaining.
+func (r *X509CertificateIssuer) WithIssuerDistinguishedName(value []byte) *X509CertificateIssuer {
+	r.IssuerDistinguishedName = value
+	return r
+}
+
+// WithIssuerAlternativeNames sets IssuerAlternativeNames and returns the receiver for fluent chaining.
+func (r *X509CertificateIssuer) WithIssuerAlternativeNames(value [][]byte) *X509CertificateIssuer {
+	r.IssuerAlternativeNames = value
+	return r
+}
+
 // X509CertificateSubject is *X.509 Certificate Subject*, DER-encoded.
 type X509CertificateSubject struct {
 	// *Subject Distinguished Name*; may be empty.
@@ -957,6 +1329,18 @@ func (r *X509CertificateSubject) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithSubjectDistinguishedName sets SubjectDistinguishedName and returns the receiver for fluent chaining.
+func (r *X509CertificateSubject) WithSubjectDistinguishedName(value []byte) *X509CertificateSubject {
+	r.SubjectDistinguishedName = value
+	return r
+}
+
+// WithSubjectAlternativeNames sets SubjectAlternativeNames and returns the receiver for fluent chaining.
+func (r *X509CertificateSubject) WithSubjectAlternativeNames(value [][]byte) *X509CertificateSubject {
+	r.SubjectAlternativeNames = value
+	return r
 }
 
 // VendorAttribute is an attribute of a vendor: its value is an item, whose type is that of
@@ -1018,6 +1402,24 @@ func (r *VendorAttribute) Wipe() {
 	r.AttributeValue.Wipe()
 }
 
+// WithVendorIdentification sets VendorIdentification and returns the receiver for fluent chaining.
+func (r *VendorAttribute) WithVendorIdentification(value string) *VendorAttribute {
+	r.VendorIdentification = value
+	return r
+}
+
+// WithAttributeName sets AttributeName and returns the receiver for fluent chaining.
+func (r *VendorAttribute) WithAttributeName(value string) *VendorAttribute {
+	r.AttributeName = value
+	return r
+}
+
+// WithAttributeValue sets AttributeValue and returns the receiver for fluent chaining.
+func (r *VendorAttribute) WithAttributeValue(value *Item) *VendorAttribute {
+	r.AttributeValue = value
+	return r
+}
+
 // KeyInformation is *Encryption Key Information* and *MAC/Signature Key Information*: a key
 // and the parameters to use it with.
 type KeyInformation struct {
@@ -1076,6 +1478,24 @@ func (r *KeyInformation) Wipe() {
 		return
 	}
 	r.CryptographicParameters.Wipe()
+}
+
+// WithUniqueIdentifier sets UniqueIdentifier and returns the receiver for fluent chaining.
+func (r *KeyInformation) WithUniqueIdentifier(value ID) *KeyInformation {
+	r.UniqueIdentifier = value
+	return r
+}
+
+// WithCryptographicParameters sets CryptographicParameters and returns the receiver for fluent chaining.
+func (r *KeyInformation) WithCryptographicParameters(value *CryptographicParameters) *KeyInformation {
+	r.CryptographicParameters = value
+	return r
+}
+
+// WithTag sets Tag and returns the receiver for fluent chaining.
+func (r *KeyInformation) WithTag(value Tag) *KeyInformation {
+	r.Tag = value
+	return r
 }
 
 // KeyWrappingData is *Key Wrapping Data*: how a wrapped key value was wrapped.
@@ -1156,6 +1576,42 @@ func (r *KeyWrappingData) Wipe() {
 	r.MACSignatureKeyInformation.Wipe()
 }
 
+// WithWrappingMethod sets WrappingMethod and returns the receiver for fluent chaining.
+func (r *KeyWrappingData) WithWrappingMethod(value WrappingMethod) *KeyWrappingData {
+	r.WrappingMethod = value
+	return r
+}
+
+// WithEncryptionKeyInformation sets EncryptionKeyInformation and returns the receiver for fluent chaining.
+func (r *KeyWrappingData) WithEncryptionKeyInformation(value *KeyInformation) *KeyWrappingData {
+	r.EncryptionKeyInformation = value
+	return r
+}
+
+// WithMACSignatureKeyInformation sets MACSignatureKeyInformation and returns the receiver for fluent chaining.
+func (r *KeyWrappingData) WithMACSignatureKeyInformation(value *KeyInformation) *KeyWrappingData {
+	r.MACSignatureKeyInformation = value
+	return r
+}
+
+// WithMACSignature sets MACSignature and returns the receiver for fluent chaining.
+func (r *KeyWrappingData) WithMACSignature(value []byte) *KeyWrappingData {
+	r.MACSignature = value
+	return r
+}
+
+// WithIVCounterNonce sets IVCounterNonce and returns the receiver for fluent chaining.
+func (r *KeyWrappingData) WithIVCounterNonce(value []byte) *KeyWrappingData {
+	r.IVCounterNonce = value
+	return r
+}
+
+// WithEncodingOption sets EncodingOption and returns the receiver for fluent chaining.
+func (r *KeyWrappingData) WithEncodingOption(value EncodingOption) *KeyWrappingData {
+	r.EncodingOption = value
+	return r
+}
+
 // KeyWrappingSpecification is *Key Wrapping Specification*: how the server must wrap a key it returns.
 //
 // The names of the attributes to wrap with the key are *Attribute Name*
@@ -1231,6 +1687,36 @@ func (r *KeyWrappingSpecification) Wipe() {
 	r.MACSignatureKeyInformation.Wipe()
 }
 
+// WithWrappingMethod sets WrappingMethod and returns the receiver for fluent chaining.
+func (r *KeyWrappingSpecification) WithWrappingMethod(value WrappingMethod) *KeyWrappingSpecification {
+	r.WrappingMethod = value
+	return r
+}
+
+// WithEncryptionKeyInformation sets EncryptionKeyInformation and returns the receiver for fluent chaining.
+func (r *KeyWrappingSpecification) WithEncryptionKeyInformation(value *KeyInformation) *KeyWrappingSpecification {
+	r.EncryptionKeyInformation = value
+	return r
+}
+
+// WithMACSignatureKeyInformation sets MACSignatureKeyInformation and returns the receiver for fluent chaining.
+func (r *KeyWrappingSpecification) WithMACSignatureKeyInformation(value *KeyInformation) *KeyWrappingSpecification {
+	r.MACSignatureKeyInformation = value
+	return r
+}
+
+// WithAttributeNames sets AttributeNames and returns the receiver for fluent chaining.
+func (r *KeyWrappingSpecification) WithAttributeNames(value []string) *KeyWrappingSpecification {
+	r.AttributeNames = value
+	return r
+}
+
+// WithEncodingOption sets EncodingOption and returns the receiver for fluent chaining.
+func (r *KeyWrappingSpecification) WithEncodingOption(value EncodingOption) *KeyWrappingSpecification {
+	r.EncodingOption = value
+	return r
+}
+
 // TransparentSymmetricKey is *Transparent Symmetric Key*, a *Key Material*.
 type TransparentSymmetricKey struct {
 	// *Key*.
@@ -1275,6 +1761,12 @@ func (r *TransparentSymmetricKey) Wipe() {
 		return
 	}
 	r.Key.Wipe()
+}
+
+// WithKey sets Key and returns the receiver for fluent chaining.
+func (r *TransparentSymmetricKey) WithKey(value Secret) *TransparentSymmetricKey {
+	r.Key = value
+	return r
 }
 
 // TransparentDSAPrivateKey is *Transparent DSA Private Key*, a *Key Material*. Its numbers are
@@ -1339,6 +1831,30 @@ func (r *TransparentDSAPrivateKey) Wipe() {
 	r.X.Wipe()
 }
 
+// WithP sets P and returns the receiver for fluent chaining.
+func (r *TransparentDSAPrivateKey) WithP(value []byte) *TransparentDSAPrivateKey {
+	r.P = value
+	return r
+}
+
+// WithQ sets Q and returns the receiver for fluent chaining.
+func (r *TransparentDSAPrivateKey) WithQ(value []byte) *TransparentDSAPrivateKey {
+	r.Q = value
+	return r
+}
+
+// WithG sets G and returns the receiver for fluent chaining.
+func (r *TransparentDSAPrivateKey) WithG(value []byte) *TransparentDSAPrivateKey {
+	r.G = value
+	return r
+}
+
+// WithX sets X and returns the receiver for fluent chaining.
+func (r *TransparentDSAPrivateKey) WithX(value Secret) *TransparentDSAPrivateKey {
+	r.X = value
+	return r
+}
+
 // TransparentDSAPublicKey is *Transparent DSA Public Key*, a *Key Material*. Its numbers are
 // big-endian bytes in two's complement.
 type TransparentDSAPublicKey struct {
@@ -1398,6 +1914,30 @@ func (r *TransparentDSAPublicKey) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithP sets P and returns the receiver for fluent chaining.
+func (r *TransparentDSAPublicKey) WithP(value []byte) *TransparentDSAPublicKey {
+	r.P = value
+	return r
+}
+
+// WithQ sets Q and returns the receiver for fluent chaining.
+func (r *TransparentDSAPublicKey) WithQ(value []byte) *TransparentDSAPublicKey {
+	r.Q = value
+	return r
+}
+
+// WithG sets G and returns the receiver for fluent chaining.
+func (r *TransparentDSAPublicKey) WithG(value []byte) *TransparentDSAPublicKey {
+	r.G = value
+	return r
+}
+
+// WithY sets Y and returns the receiver for fluent chaining.
+func (r *TransparentDSAPublicKey) WithY(value []byte) *TransparentDSAPublicKey {
+	r.Y = value
+	return r
 }
 
 // TransparentRSAPrivateKey is *Transparent RSA Private Key*, a *Key Material*. Its numbers are
@@ -1494,6 +2034,54 @@ func (r *TransparentRSAPrivateKey) Wipe() {
 	r.CRTCoefficient.Wipe()
 }
 
+// WithModulus sets Modulus and returns the receiver for fluent chaining.
+func (r *TransparentRSAPrivateKey) WithModulus(value []byte) *TransparentRSAPrivateKey {
+	r.Modulus = value
+	return r
+}
+
+// WithPrivateExponent sets PrivateExponent and returns the receiver for fluent chaining.
+func (r *TransparentRSAPrivateKey) WithPrivateExponent(value Secret) *TransparentRSAPrivateKey {
+	r.PrivateExponent = value
+	return r
+}
+
+// WithPublicExponent sets PublicExponent and returns the receiver for fluent chaining.
+func (r *TransparentRSAPrivateKey) WithPublicExponent(value []byte) *TransparentRSAPrivateKey {
+	r.PublicExponent = value
+	return r
+}
+
+// WithP sets P and returns the receiver for fluent chaining.
+func (r *TransparentRSAPrivateKey) WithP(value Secret) *TransparentRSAPrivateKey {
+	r.P = value
+	return r
+}
+
+// WithQ sets Q and returns the receiver for fluent chaining.
+func (r *TransparentRSAPrivateKey) WithQ(value Secret) *TransparentRSAPrivateKey {
+	r.Q = value
+	return r
+}
+
+// WithPrimeExponentP sets PrimeExponentP and returns the receiver for fluent chaining.
+func (r *TransparentRSAPrivateKey) WithPrimeExponentP(value Secret) *TransparentRSAPrivateKey {
+	r.PrimeExponentP = value
+	return r
+}
+
+// WithPrimeExponentQ sets PrimeExponentQ and returns the receiver for fluent chaining.
+func (r *TransparentRSAPrivateKey) WithPrimeExponentQ(value Secret) *TransparentRSAPrivateKey {
+	r.PrimeExponentQ = value
+	return r
+}
+
+// WithCRTCoefficient sets CRTCoefficient and returns the receiver for fluent chaining.
+func (r *TransparentRSAPrivateKey) WithCRTCoefficient(value Secret) *TransparentRSAPrivateKey {
+	r.CRTCoefficient = value
+	return r
+}
+
 // TransparentRSAPublicKey is *Transparent RSA Public Key*, a *Key Material*. Its numbers are
 // big-endian bytes in two's complement.
 type TransparentRSAPublicKey struct {
@@ -1543,6 +2131,18 @@ func (r *TransparentRSAPublicKey) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithModulus sets Modulus and returns the receiver for fluent chaining.
+func (r *TransparentRSAPublicKey) WithModulus(value []byte) *TransparentRSAPublicKey {
+	r.Modulus = value
+	return r
+}
+
+// WithPublicExponent sets PublicExponent and returns the receiver for fluent chaining.
+func (r *TransparentRSAPublicKey) WithPublicExponent(value []byte) *TransparentRSAPublicKey {
+	r.PublicExponent = value
+	return r
 }
 
 // TransparentDHPrivateKey is *Transparent DH Private Key*, a *Key Material*. Its numbers are
@@ -1614,6 +2214,36 @@ func (r *TransparentDHPrivateKey) Wipe() {
 	r.X.Wipe()
 }
 
+// WithP sets P and returns the receiver for fluent chaining.
+func (r *TransparentDHPrivateKey) WithP(value []byte) *TransparentDHPrivateKey {
+	r.P = value
+	return r
+}
+
+// WithQ sets Q and returns the receiver for fluent chaining.
+func (r *TransparentDHPrivateKey) WithQ(value []byte) *TransparentDHPrivateKey {
+	r.Q = value
+	return r
+}
+
+// WithG sets G and returns the receiver for fluent chaining.
+func (r *TransparentDHPrivateKey) WithG(value []byte) *TransparentDHPrivateKey {
+	r.G = value
+	return r
+}
+
+// WithJ sets J and returns the receiver for fluent chaining.
+func (r *TransparentDHPrivateKey) WithJ(value []byte) *TransparentDHPrivateKey {
+	r.J = value
+	return r
+}
+
+// WithX sets X and returns the receiver for fluent chaining.
+func (r *TransparentDHPrivateKey) WithX(value Secret) *TransparentDHPrivateKey {
+	r.X = value
+	return r
+}
+
 // TransparentDHPublicKey is *Transparent DH Public Key*, a *Key Material*. Its numbers are
 // big-endian bytes in two's complement.
 type TransparentDHPublicKey struct {
@@ -1682,6 +2312,36 @@ func (r *TransparentDHPublicKey) Wipe() {
 	}
 }
 
+// WithP sets P and returns the receiver for fluent chaining.
+func (r *TransparentDHPublicKey) WithP(value []byte) *TransparentDHPublicKey {
+	r.P = value
+	return r
+}
+
+// WithQ sets Q and returns the receiver for fluent chaining.
+func (r *TransparentDHPublicKey) WithQ(value []byte) *TransparentDHPublicKey {
+	r.Q = value
+	return r
+}
+
+// WithG sets G and returns the receiver for fluent chaining.
+func (r *TransparentDHPublicKey) WithG(value []byte) *TransparentDHPublicKey {
+	r.G = value
+	return r
+}
+
+// WithJ sets J and returns the receiver for fluent chaining.
+func (r *TransparentDHPublicKey) WithJ(value []byte) *TransparentDHPublicKey {
+	r.J = value
+	return r
+}
+
+// WithY sets Y and returns the receiver for fluent chaining.
+func (r *TransparentDHPublicKey) WithY(value []byte) *TransparentDHPublicKey {
+	r.Y = value
+	return r
+}
+
 // TransparentECPrivateKey is *Transparent EC Private Key*, a *Key Material*.
 type TransparentECPrivateKey struct {
 	// *Recommended Curve*.
@@ -1733,6 +2393,18 @@ func (r *TransparentECPrivateKey) Wipe() {
 	r.D.Wipe()
 }
 
+// WithRecommendedCurve sets RecommendedCurve and returns the receiver for fluent chaining.
+func (r *TransparentECPrivateKey) WithRecommendedCurve(value RecommendedCurve) *TransparentECPrivateKey {
+	r.RecommendedCurve = value
+	return r
+}
+
+// WithD sets D and returns the receiver for fluent chaining.
+func (r *TransparentECPrivateKey) WithD(value Secret) *TransparentECPrivateKey {
+	r.D = value
+	return r
+}
+
 // TransparentECPublicKey is *Transparent EC Public Key*, a *Key Material*.
 type TransparentECPublicKey struct {
 	// *Recommended Curve*.
@@ -1781,6 +2453,18 @@ func (r *TransparentECPublicKey) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithRecommendedCurve sets RecommendedCurve and returns the receiver for fluent chaining.
+func (r *TransparentECPublicKey) WithRecommendedCurve(value RecommendedCurve) *TransparentECPublicKey {
+	r.RecommendedCurve = value
+	return r
+}
+
+// WithQString sets QString and returns the receiver for fluent chaining.
+func (r *TransparentECPublicKey) WithQString(value []byte) *TransparentECPublicKey {
+	r.QString = value
+	return r
 }
 
 // SeedPrivateKey is *Seed Private Key*, a *Key Material*: the seed a private key is
@@ -1836,6 +2520,18 @@ func (r *SeedPrivateKey) Wipe() {
 	}
 	r.Seed.Wipe()
 	r.Key.Wipe()
+}
+
+// WithSeed sets Seed and returns the receiver for fluent chaining.
+func (r *SeedPrivateKey) WithSeed(value Secret) *SeedPrivateKey {
+	r.Seed = value
+	return r
+}
+
+// WithKey sets Key and returns the receiver for fluent chaining.
+func (r *SeedPrivateKey) WithKey(value Secret) *SeedPrivateKey {
+	r.Key = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -1898,6 +2594,60 @@ func (r *KeyBlock) Wipe() {
 	r.KeyWrappingData.Wipe()
 }
 
+// WithKeyFormatType sets KeyFormatType and returns the receiver for fluent chaining.
+func (r *KeyBlock) WithKeyFormatType(value KeyFormatType) *KeyBlock {
+	r.KeyFormatType = value
+	return r
+}
+
+// WithKeyCompressionType sets KeyCompressionType and returns the receiver for fluent chaining.
+func (r *KeyBlock) WithKeyCompressionType(value KeyCompressionType) *KeyBlock {
+	r.KeyCompressionType = value
+	return r
+}
+
+// WithKeyMaterial sets KeyMaterial and returns the receiver for fluent chaining.
+func (r *KeyBlock) WithKeyMaterial(value Secret) *KeyBlock {
+	r.KeyMaterial = value
+	return r
+}
+
+// WithKeyMaterialStructure sets KeyMaterialStructure and returns the receiver for fluent chaining.
+func (r *KeyBlock) WithKeyMaterialStructure(value *Item) *KeyBlock {
+	r.KeyMaterialStructure = value
+	return r
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *KeyBlock) WithAttributes(value *Attributes) *KeyBlock {
+	r.Attributes = value
+	return r
+}
+
+// WithWrappedKeyValue sets WrappedKeyValue and returns the receiver for fluent chaining.
+func (r *KeyBlock) WithWrappedKeyValue(value Secret) *KeyBlock {
+	r.WrappedKeyValue = value
+	return r
+}
+
+// WithCryptographicAlgorithm sets CryptographicAlgorithm and returns the receiver for fluent chaining.
+func (r *KeyBlock) WithCryptographicAlgorithm(value CryptographicAlgorithm) *KeyBlock {
+	r.CryptographicAlgorithm = value
+	return r
+}
+
+// WithCryptographicLength sets CryptographicLength and returns the receiver for fluent chaining.
+func (r *KeyBlock) WithCryptographicLength(value *int32) *KeyBlock {
+	r.CryptographicLength = value
+	return r
+}
+
+// WithKeyWrappingData sets KeyWrappingData and returns the receiver for fluent chaining.
+func (r *KeyBlock) WithKeyWrappingData(value *KeyWrappingData) *KeyBlock {
+	r.KeyWrappingData = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r Certificate) ToItem() (*Item, error) {
@@ -1937,6 +2687,18 @@ func (r *Certificate) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithCertificateType sets CertificateType and returns the receiver for fluent chaining.
+func (r *Certificate) WithCertificateType(value CertificateType) *Certificate {
+	r.CertificateType = value
+	return r
+}
+
+// WithCertificateValue sets CertificateValue and returns the receiver for fluent chaining.
+func (r *Certificate) WithCertificateValue(value []byte) *Certificate {
+	r.CertificateValue = value
+	return r
 }
 
 // CertificateRequest is *Certificate Request*.
@@ -1987,6 +2749,18 @@ func (r *CertificateRequest) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithCertificateRequestType sets CertificateRequestType and returns the receiver for fluent chaining.
+func (r *CertificateRequest) WithCertificateRequestType(value CertificateRequestType) *CertificateRequest {
+	r.CertificateRequestType = value
+	return r
+}
+
+// WithCertificateRequestValue sets CertificateRequestValue and returns the receiver for fluent chaining.
+func (r *CertificateRequest) WithCertificateRequestValue(value []byte) *CertificateRequest {
+	r.CertificateRequestValue = value
+	return r
 }
 
 // OpaqueObject is *Opaque Object*.
@@ -2041,6 +2815,18 @@ func (r *OpaqueObject) Wipe() {
 	r.OpaqueDataValue.Wipe()
 }
 
+// WithOpaqueDataType sets OpaqueDataType and returns the receiver for fluent chaining.
+func (r *OpaqueObject) WithOpaqueDataType(value uint32) *OpaqueObject {
+	r.OpaqueDataType = value
+	return r
+}
+
+// WithOpaqueDataValue sets OpaqueDataValue and returns the receiver for fluent chaining.
+func (r *OpaqueObject) WithOpaqueDataValue(value Secret) *OpaqueObject {
+	r.OpaqueDataValue = value
+	return r
+}
+
 // PGPKey is *PGP Key*.
 type PGPKey struct {
 	// *PGP Key Version*.
@@ -2092,6 +2878,18 @@ func (r *PGPKey) Wipe() {
 	r.KeyBlock.Wipe()
 }
 
+// WithPGPKeyVersion sets PGPKeyVersion and returns the receiver for fluent chaining.
+func (r *PGPKey) WithPGPKeyVersion(value int32) *PGPKey {
+	r.PGPKeyVersion = value
+	return r
+}
+
+// WithKeyBlock sets KeyBlock and returns the receiver for fluent chaining.
+func (r *PGPKey) WithKeyBlock(value KeyBlock) *PGPKey {
+	r.KeyBlock = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r PrivateKey) ToItem() (*Item, error) {
@@ -2130,6 +2928,12 @@ func (r *PrivateKey) Wipe() {
 		return
 	}
 	r.KeyBlock.Wipe()
+}
+
+// WithKeyBlock sets KeyBlock and returns the receiver for fluent chaining.
+func (r *PrivateKey) WithKeyBlock(value KeyBlock) *PrivateKey {
+	r.KeyBlock = value
+	return r
 }
 
 // ToItem is its item. It fails if a required field is not set, or if the
@@ -2172,6 +2976,12 @@ func (r *PublicKey) Wipe() {
 	r.KeyBlock.Wipe()
 }
 
+// WithKeyBlock sets KeyBlock and returns the receiver for fluent chaining.
+func (r *PublicKey) WithKeyBlock(value KeyBlock) *PublicKey {
+	r.KeyBlock = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r SecretData) ToItem() (*Item, error) {
@@ -2212,6 +3022,18 @@ func (r *SecretData) Wipe() {
 		return
 	}
 	r.KeyBlock.Wipe()
+}
+
+// WithSecretDataType sets SecretDataType and returns the receiver for fluent chaining.
+func (r *SecretData) WithSecretDataType(value SecretDataType) *SecretData {
+	r.SecretDataType = value
+	return r
+}
+
+// WithKeyBlock sets KeyBlock and returns the receiver for fluent chaining.
+func (r *SecretData) WithKeyBlock(value KeyBlock) *SecretData {
+	r.KeyBlock = value
+	return r
 }
 
 // SplitKey is *Split Key*.
@@ -2286,6 +3108,42 @@ func (r *SplitKey) Wipe() {
 	r.KeyBlock.Wipe()
 }
 
+// WithSplitKeyParts sets SplitKeyParts and returns the receiver for fluent chaining.
+func (r *SplitKey) WithSplitKeyParts(value int32) *SplitKey {
+	r.SplitKeyParts = value
+	return r
+}
+
+// WithKeyPartIdentifier sets KeyPartIdentifier and returns the receiver for fluent chaining.
+func (r *SplitKey) WithKeyPartIdentifier(value int32) *SplitKey {
+	r.KeyPartIdentifier = value
+	return r
+}
+
+// WithSplitKeyThreshold sets SplitKeyThreshold and returns the receiver for fluent chaining.
+func (r *SplitKey) WithSplitKeyThreshold(value int32) *SplitKey {
+	r.SplitKeyThreshold = value
+	return r
+}
+
+// WithSplitKeyMethod sets SplitKeyMethod and returns the receiver for fluent chaining.
+func (r *SplitKey) WithSplitKeyMethod(value SplitKeyMethod) *SplitKey {
+	r.SplitKeyMethod = value
+	return r
+}
+
+// WithPrimeFieldSize sets PrimeFieldSize and returns the receiver for fluent chaining.
+func (r *SplitKey) WithPrimeFieldSize(value []byte) *SplitKey {
+	r.PrimeFieldSize = value
+	return r
+}
+
+// WithKeyBlock sets KeyBlock and returns the receiver for fluent chaining.
+func (r *SplitKey) WithKeyBlock(value KeyBlock) *SplitKey {
+	r.KeyBlock = value
+	return r
+}
+
 // ToItem is its item. It fails if a required field is not set, or if the
 // fields cannot go together.
 func (r SymmetricKey) ToItem() (*Item, error) {
@@ -2324,6 +3182,12 @@ func (r *SymmetricKey) Wipe() {
 		return
 	}
 	r.KeyBlock.Wipe()
+}
+
+// WithKeyBlock sets KeyBlock and returns the receiver for fluent chaining.
+func (r *SymmetricKey) WithKeyBlock(value KeyBlock) *SymmetricKey {
+	r.KeyBlock = value
+	return r
 }
 
 // PasswordCredential is *Password Credential*: a password a server stores for a user, in the clear
@@ -2415,6 +3279,36 @@ func (r *PasswordCredential) Wipe() {
 	}
 	r.Password = nil
 	r.SaltedPassword.Wipe()
+}
+
+// WithPassword sets Password and returns the receiver for fluent chaining.
+func (r *PasswordCredential) WithPassword(value *SecretText) *PasswordCredential {
+	r.Password = value
+	return r
+}
+
+// WithPasswordSalt sets PasswordSalt and returns the receiver for fluent chaining.
+func (r *PasswordCredential) WithPasswordSalt(value []byte) *PasswordCredential {
+	r.PasswordSalt = value
+	return r
+}
+
+// WithPasswordSaltAlgorithm sets PasswordSaltAlgorithm and returns the receiver for fluent chaining.
+func (r *PasswordCredential) WithPasswordSaltAlgorithm(value CryptographicAlgorithm) *PasswordCredential {
+	r.PasswordSaltAlgorithm = value
+	return r
+}
+
+// WithSaltedPassword sets SaltedPassword and returns the receiver for fluent chaining.
+func (r *PasswordCredential) WithSaltedPassword(value Secret) *PasswordCredential {
+	r.SaltedPassword = value
+	return r
+}
+
+// WithIterationCount sets IterationCount and returns the receiver for fluent chaining.
+func (r *PasswordCredential) WithIterationCount(value *int32) *PasswordCredential {
+	r.IterationCount = value
+	return r
 }
 
 // DeviceCredential is *Device Credential*: what identifies a device. KMIP 3.0.
@@ -2532,6 +3426,36 @@ func (r *DeviceCredential) Wipe() {
 	}
 }
 
+// WithDeviceSerialNumber sets DeviceSerialNumber and returns the receiver for fluent chaining.
+func (r *DeviceCredential) WithDeviceSerialNumber(value *string) *DeviceCredential {
+	r.DeviceSerialNumber = value
+	return r
+}
+
+// WithDeviceIdentifier sets DeviceIdentifier and returns the receiver for fluent chaining.
+func (r *DeviceCredential) WithDeviceIdentifier(value *string) *DeviceCredential {
+	r.DeviceIdentifier = value
+	return r
+}
+
+// WithNetworkIdentifier sets NetworkIdentifier and returns the receiver for fluent chaining.
+func (r *DeviceCredential) WithNetworkIdentifier(value *string) *DeviceCredential {
+	r.NetworkIdentifier = value
+	return r
+}
+
+// WithMachineIdentifier sets MachineIdentifier and returns the receiver for fluent chaining.
+func (r *DeviceCredential) WithMachineIdentifier(value *string) *DeviceCredential {
+	r.MachineIdentifier = value
+	return r
+}
+
+// WithMediaIdentifier sets MediaIdentifier and returns the receiver for fluent chaining.
+func (r *DeviceCredential) WithMediaIdentifier(value *string) *DeviceCredential {
+	r.MediaIdentifier = value
+	return r
+}
+
 // OTPCredential is *One Time Password Credential*: the parameters of a one-time password
 // generator. KMIP 3.0.
 type OTPCredential struct {
@@ -2636,6 +3560,42 @@ func (r *OTPCredential) Wipe() {
 	r.OTPSeed.Wipe()
 }
 
+// WithOTPAlgorithm sets OTPAlgorithm and returns the receiver for fluent chaining.
+func (r *OTPCredential) WithOTPAlgorithm(value OTPAlgorithm) *OTPCredential {
+	r.OTPAlgorithm = value
+	return r
+}
+
+// WithOTPDigest sets OTPDigest and returns the receiver for fluent chaining.
+func (r *OTPCredential) WithOTPDigest(value CryptographicAlgorithm) *OTPCredential {
+	r.OTPDigest = value
+	return r
+}
+
+// WithOTPSerial sets OTPSerial and returns the receiver for fluent chaining.
+func (r *OTPCredential) WithOTPSerial(value *string) *OTPCredential {
+	r.OTPSerial = value
+	return r
+}
+
+// WithOTPSeed sets OTPSeed and returns the receiver for fluent chaining.
+func (r *OTPCredential) WithOTPSeed(value Secret) *OTPCredential {
+	r.OTPSeed = value
+	return r
+}
+
+// WithOTPInterval sets OTPInterval and returns the receiver for fluent chaining.
+func (r *OTPCredential) WithOTPInterval(value *uint32) *OTPCredential {
+	r.OTPInterval = value
+	return r
+}
+
+// WithOTPDigits sets OTPDigits and returns the receiver for fluent chaining.
+func (r *OTPCredential) WithOTPDigits(value *int32) *OTPCredential {
+	r.OTPDigits = value
+	return r
+}
+
 // HashedPasswordCredential is *Hashed Password Credential*: the two hashes a server compares a hashed
 // password credential against. KMIP 3.0.
 type HashedPasswordCredential struct {
@@ -2695,6 +3655,24 @@ func (r *HashedPasswordCredential) Wipe() {
 	r.HashedPasswordUsername.Wipe()
 }
 
+// WithHashingAlgorithm sets HashingAlgorithm and returns the receiver for fluent chaining.
+func (r *HashedPasswordCredential) WithHashingAlgorithm(value HashingAlgorithm) *HashedPasswordCredential {
+	r.HashingAlgorithm = value
+	return r
+}
+
+// WithHashedUsernamePassword sets HashedUsernamePassword and returns the receiver for fluent chaining.
+func (r *HashedPasswordCredential) WithHashedUsernamePassword(value Secret) *HashedPasswordCredential {
+	r.HashedUsernamePassword = value
+	return r
+}
+
+// WithHashedPasswordUsername sets HashedPasswordUsername and returns the receiver for fluent chaining.
+func (r *HashedPasswordCredential) WithHashedPasswordUsername(value Secret) *HashedPasswordCredential {
+	r.HashedPasswordUsername = value
+	return r
+}
+
 // Nonce is a *Nonce*: issued by the server in a response header and returned by the
 // client in an attestation credential.
 type Nonce struct {
@@ -2746,6 +3724,18 @@ func (r *Nonce) Wipe() {
 	}
 }
 
+// WithId sets Id and returns the receiver for fluent chaining.
+func (r *Nonce) WithId(value []byte) *Nonce {
+	r.Id = value
+	return r
+}
+
+// WithValue sets Value and returns the receiver for fluent chaining.
+func (r *Nonce) WithValue(value []byte) *Nonce {
+	r.Value = value
+	return r
+}
+
 // Ticket is a *Ticket*, returned by the *Login* operation.
 type Ticket struct {
 	// *Ticket Type*.
@@ -2795,6 +3785,18 @@ func (r *Ticket) Wipe() {
 		return
 	}
 	r.TicketValue.Wipe()
+}
+
+// WithTicketType sets TicketType and returns the receiver for fluent chaining.
+func (r *Ticket) WithTicketType(value TicketType) *Ticket {
+	r.TicketType = value
+	return r
+}
+
+// WithTicketValue sets TicketValue and returns the receiver for fluent chaining.
+func (r *Ticket) WithTicketValue(value Secret) *Ticket {
+	r.TicketValue = value
+	return r
 }
 
 // CredentialUsernameAndPassword is a *Credential* of type *Username and Password*.
@@ -2856,6 +3858,18 @@ func (r *CredentialUsernameAndPassword) Wipe() {
 		return
 	}
 	r.Password = nil
+}
+
+// WithUsername sets Username and returns the receiver for fluent chaining.
+func (r *CredentialUsernameAndPassword) WithUsername(value string) *CredentialUsernameAndPassword {
+	r.Username = value
+	return r
+}
+
+// WithPassword sets Password and returns the receiver for fluent chaining.
+func (r *CredentialUsernameAndPassword) WithPassword(value *SecretText) *CredentialUsernameAndPassword {
+	r.Password = value
+	return r
 }
 
 // CredentialDevice is a *Credential* of type *Device*: identifies a device rather than a
@@ -2990,6 +4004,42 @@ func (r *CredentialDevice) Wipe() {
 	r.Password = nil
 }
 
+// WithDeviceSerialNumber sets DeviceSerialNumber and returns the receiver for fluent chaining.
+func (r *CredentialDevice) WithDeviceSerialNumber(value *string) *CredentialDevice {
+	r.DeviceSerialNumber = value
+	return r
+}
+
+// WithPassword sets Password and returns the receiver for fluent chaining.
+func (r *CredentialDevice) WithPassword(value *SecretText) *CredentialDevice {
+	r.Password = value
+	return r
+}
+
+// WithDeviceIdentifier sets DeviceIdentifier and returns the receiver for fluent chaining.
+func (r *CredentialDevice) WithDeviceIdentifier(value *string) *CredentialDevice {
+	r.DeviceIdentifier = value
+	return r
+}
+
+// WithNetworkIdentifier sets NetworkIdentifier and returns the receiver for fluent chaining.
+func (r *CredentialDevice) WithNetworkIdentifier(value *string) *CredentialDevice {
+	r.NetworkIdentifier = value
+	return r
+}
+
+// WithMachineIdentifier sets MachineIdentifier and returns the receiver for fluent chaining.
+func (r *CredentialDevice) WithMachineIdentifier(value *string) *CredentialDevice {
+	r.MachineIdentifier = value
+	return r
+}
+
+// WithMediaIdentifier sets MediaIdentifier and returns the receiver for fluent chaining.
+func (r *CredentialDevice) WithMediaIdentifier(value *string) *CredentialDevice {
+	r.MediaIdentifier = value
+	return r
+}
+
 // CredentialAttestation is a *Credential* of type *Attestation*: proof of the state of the
 // client's platform.
 type CredentialAttestation struct {
@@ -3052,6 +4102,30 @@ func (r *CredentialAttestation) Wipe() {
 		return
 	}
 	r.Nonce.Wipe()
+}
+
+// WithNonce sets Nonce and returns the receiver for fluent chaining.
+func (r *CredentialAttestation) WithNonce(value Nonce) *CredentialAttestation {
+	r.Nonce = value
+	return r
+}
+
+// WithAttestationType sets AttestationType and returns the receiver for fluent chaining.
+func (r *CredentialAttestation) WithAttestationType(value AttestationType) *CredentialAttestation {
+	r.AttestationType = value
+	return r
+}
+
+// WithAttestationMeasurement sets AttestationMeasurement and returns the receiver for fluent chaining.
+func (r *CredentialAttestation) WithAttestationMeasurement(value []byte) *CredentialAttestation {
+	r.AttestationMeasurement = value
+	return r
+}
+
+// WithAttestationAssertion sets AttestationAssertion and returns the receiver for fluent chaining.
+func (r *CredentialAttestation) WithAttestationAssertion(value []byte) *CredentialAttestation {
+	r.AttestationAssertion = value
+	return r
 }
 
 // CredentialOneTimePassword is a *Credential* of type *One Time Password*.
@@ -3121,6 +4195,24 @@ func (r *CredentialOneTimePassword) Wipe() {
 	r.OneTimePassword = ""
 }
 
+// WithUsername sets Username and returns the receiver for fluent chaining.
+func (r *CredentialOneTimePassword) WithUsername(value string) *CredentialOneTimePassword {
+	r.Username = value
+	return r
+}
+
+// WithPassword sets Password and returns the receiver for fluent chaining.
+func (r *CredentialOneTimePassword) WithPassword(value *SecretText) *CredentialOneTimePassword {
+	r.Password = value
+	return r
+}
+
+// WithOneTimePassword sets OneTimePassword and returns the receiver for fluent chaining.
+func (r *CredentialOneTimePassword) WithOneTimePassword(value SecretText) *CredentialOneTimePassword {
+	r.OneTimePassword = value
+	return r
+}
+
 // CredentialHashedPassword is a *Credential* of type *Hashed Password*.
 type CredentialHashedPassword struct {
 	// *Username*.
@@ -3183,6 +4275,30 @@ func (r *CredentialHashedPassword) Wipe() {
 	r.HashedPassword.Wipe()
 }
 
+// WithUsername sets Username and returns the receiver for fluent chaining.
+func (r *CredentialHashedPassword) WithUsername(value string) *CredentialHashedPassword {
+	r.Username = value
+	return r
+}
+
+// WithTimeStamp sets TimeStamp and returns the receiver for fluent chaining.
+func (r *CredentialHashedPassword) WithTimeStamp(value int64) *CredentialHashedPassword {
+	r.TimeStamp = value
+	return r
+}
+
+// WithHashingAlgorithm sets HashingAlgorithm and returns the receiver for fluent chaining.
+func (r *CredentialHashedPassword) WithHashingAlgorithm(value HashingAlgorithm) *CredentialHashedPassword {
+	r.HashingAlgorithm = value
+	return r
+}
+
+// WithHashedPassword sets HashedPassword and returns the receiver for fluent chaining.
+func (r *CredentialHashedPassword) WithHashedPassword(value Secret) *CredentialHashedPassword {
+	r.HashedPassword = value
+	return r
+}
+
 // CredentialTicket is a *Credential* of type *Ticket*: a ticket obtained from a previous
 // *Login*.
 type CredentialTicket struct {
@@ -3228,6 +4344,12 @@ func (r *CredentialTicket) Wipe() {
 		return
 	}
 	r.Ticket.Wipe()
+}
+
+// WithTicket sets Ticket and returns the receiver for fluent chaining.
+func (r *CredentialTicket) WithTicket(value Ticket) *CredentialTicket {
+	r.Ticket = value
+	return r
 }
 
 // CredentialPassword is a *Credential* of type *Password*: a password alone, in the clear or
@@ -3323,6 +4445,36 @@ func (r *CredentialPassword) Wipe() {
 	r.SaltedPassword.Wipe()
 }
 
+// WithPassword sets Password and returns the receiver for fluent chaining.
+func (r *CredentialPassword) WithPassword(value *SecretText) *CredentialPassword {
+	r.Password = value
+	return r
+}
+
+// WithPasswordSalt sets PasswordSalt and returns the receiver for fluent chaining.
+func (r *CredentialPassword) WithPasswordSalt(value []byte) *CredentialPassword {
+	r.PasswordSalt = value
+	return r
+}
+
+// WithPasswordSaltAlgorithm sets PasswordSaltAlgorithm and returns the receiver for fluent chaining.
+func (r *CredentialPassword) WithPasswordSaltAlgorithm(value CryptographicAlgorithm) *CredentialPassword {
+	r.PasswordSaltAlgorithm = value
+	return r
+}
+
+// WithSaltedPassword sets SaltedPassword and returns the receiver for fluent chaining.
+func (r *CredentialPassword) WithSaltedPassword(value Secret) *CredentialPassword {
+	r.SaltedPassword = value
+	return r
+}
+
+// WithIterationCount sets IterationCount and returns the receiver for fluent chaining.
+func (r *CredentialPassword) WithIterationCount(value *int32) *CredentialPassword {
+	r.IterationCount = value
+	return r
+}
+
 // CredentialCertificate is a *Credential* of type *Certificate*: the certificate of who sends the
 // request. KMIP 3.0, which names the type and gives its value no layout:
 // these are the fields of the *Certificate* object.
@@ -3374,6 +4526,18 @@ func (r *CredentialCertificate) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithCertificateType sets CertificateType and returns the receiver for fluent chaining.
+func (r *CredentialCertificate) WithCertificateType(value CertificateType) *CredentialCertificate {
+	r.CertificateType = value
+	return r
+}
+
+// WithCertificateValue sets CertificateValue and returns the receiver for fluent chaining.
+func (r *CredentialCertificate) WithCertificateValue(value []byte) *CredentialCertificate {
+	r.CertificateValue = value
+	return r
 }
 
 // DerivationParameters is *Derivation Parameters*: the inputs of a key derivation besides the
@@ -3460,6 +4624,36 @@ func (r *DerivationParameters) Wipe() {
 	}
 }
 
+// WithCryptographicParameters sets CryptographicParameters and returns the receiver for fluent chaining.
+func (r *DerivationParameters) WithCryptographicParameters(value *CryptographicParameters) *DerivationParameters {
+	r.CryptographicParameters = value
+	return r
+}
+
+// WithInitializationVector sets InitializationVector and returns the receiver for fluent chaining.
+func (r *DerivationParameters) WithInitializationVector(value []byte) *DerivationParameters {
+	r.InitializationVector = value
+	return r
+}
+
+// WithDerivationData sets DerivationData and returns the receiver for fluent chaining.
+func (r *DerivationParameters) WithDerivationData(value []Secret) *DerivationParameters {
+	r.DerivationData = value
+	return r
+}
+
+// WithSalt sets Salt and returns the receiver for fluent chaining.
+func (r *DerivationParameters) WithSalt(value []byte) *DerivationParameters {
+	r.Salt = value
+	return r
+}
+
+// WithIterationCount sets IterationCount and returns the receiver for fluent chaining.
+func (r *DerivationParameters) WithIterationCount(value *int32) *DerivationParameters {
+	r.IterationCount = value
+	return r
+}
+
 // Operations is *Operations*: a list of operations.
 type Operations struct {
 	// *Operation*, once for each.
@@ -3505,6 +4699,12 @@ func (r *Operations) Wipe() {
 	}
 }
 
+// WithOperations sets Operations and returns the receiver for fluent chaining.
+func (r *Operations) WithOperations(value []Operation) *Operations {
+	r.Operations = value
+	return r
+}
+
 // ObjectTypes is *Object Types*: a list of object types.
 type ObjectTypes struct {
 	// *Object Type*, once for each.
@@ -3548,6 +4748,12 @@ func (r *ObjectTypes) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithObjectTypes sets ObjectTypes and returns the receiver for fluent chaining.
+func (r *ObjectTypes) WithObjectTypes(value []ObjectType) *ObjectTypes {
+	r.ObjectTypes = value
+	return r
 }
 
 // ObjectGroups is *Object Groups*: a list of object groups.
@@ -3598,6 +4804,12 @@ func (r *ObjectGroups) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithGroups sets Groups and returns the receiver for fluent chaining.
+func (r *ObjectGroups) WithGroups(value []ID) *ObjectGroups {
+	r.Groups = value
+	return r
 }
 
 // ObjectDefaults is *Object Defaults*: the attributes the server gives to new objects of
@@ -3671,6 +4883,30 @@ func (r *ObjectDefaults) Wipe() {
 	r.ObjectGroups.Wipe()
 }
 
+// WithObjectType sets ObjectType and returns the receiver for fluent chaining.
+func (r *ObjectDefaults) WithObjectType(value ObjectType) *ObjectDefaults {
+	r.ObjectType = value
+	return r
+}
+
+// WithObjectTypes sets ObjectTypes and returns the receiver for fluent chaining.
+func (r *ObjectDefaults) WithObjectTypes(value *ObjectTypes) *ObjectDefaults {
+	r.ObjectTypes = value
+	return r
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *ObjectDefaults) WithAttributes(value *Attributes) *ObjectDefaults {
+	r.Attributes = value
+	return r
+}
+
+// WithObjectGroups sets ObjectGroups and returns the receiver for fluent chaining.
+func (r *ObjectDefaults) WithObjectGroups(value *ObjectGroups) *ObjectDefaults {
+	r.ObjectGroups = value
+	return r
+}
+
 // DefaultsInformation is *Defaults Information*: the defaults of the server.
 type DefaultsInformation struct {
 	// *Object Defaults*, once for each set of object types.
@@ -3717,6 +4953,12 @@ func (r *DefaultsInformation) Wipe() {
 	for i := range r.ObjectDefaults {
 		r.ObjectDefaults[i].Wipe()
 	}
+}
+
+// WithObjectDefaults sets ObjectDefaults and returns the receiver for fluent chaining.
+func (r *DefaultsInformation) WithObjectDefaults(value []ObjectDefaults) *DefaultsInformation {
+	r.ObjectDefaults = value
+	return r
 }
 
 // Constraint is *Constraint*: attribute values the server requires of some objects.
@@ -3780,6 +5022,24 @@ func (r *Constraint) Wipe() {
 	r.Attributes.Wipe()
 }
 
+// WithObjectTypes sets ObjectTypes and returns the receiver for fluent chaining.
+func (r *Constraint) WithObjectTypes(value *ObjectTypes) *Constraint {
+	r.ObjectTypes = value
+	return r
+}
+
+// WithObjectGroups sets ObjectGroups and returns the receiver for fluent chaining.
+func (r *Constraint) WithObjectGroups(value *ObjectGroups) *Constraint {
+	r.ObjectGroups = value
+	return r
+}
+
+// WithAttributes sets Attributes and returns the receiver for fluent chaining.
+func (r *Constraint) WithAttributes(value *Attributes) *Constraint {
+	r.Attributes = value
+	return r
+}
+
 // Constraints is *Constraints*: the constraints the server applies.
 type Constraints struct {
 	// *Constraint*, once for each.
@@ -3828,6 +5088,12 @@ func (r *Constraints) Wipe() {
 	}
 }
 
+// WithConstraints sets Constraints and returns the receiver for fluent chaining.
+func (r *Constraints) WithConstraints(value []Constraint) *Constraints {
+	r.Constraints = value
+	return r
+}
+
 // Objects is *Objects*: a list of managed objects.
 type Objects struct {
 	// *Unique Identifier*, once for each.
@@ -3871,6 +5137,12 @@ func (r *Objects) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithUniqueIdentifiers sets UniqueIdentifiers and returns the receiver for fluent chaining.
+func (r *Objects) WithUniqueIdentifiers(value []ID) *Objects {
+	r.UniqueIdentifiers = value
+	return r
 }
 
 // Right is *Right*: something the holder of a ticket may do.
@@ -3941,6 +5213,30 @@ func (r *Right) Wipe() {
 	r.ObjectGroups.Wipe()
 }
 
+// WithUsageLimits sets UsageLimits and returns the receiver for fluent chaining.
+func (r *Right) WithUsageLimits(value *UsageLimits) *Right {
+	r.UsageLimits = value
+	return r
+}
+
+// WithOperations sets Operations and returns the receiver for fluent chaining.
+func (r *Right) WithOperations(value *Operations) *Right {
+	r.Operations = value
+	return r
+}
+
+// WithObjects sets Objects and returns the receiver for fluent chaining.
+func (r *Right) WithObjects(value *Objects) *Right {
+	r.Objects = value
+	return r
+}
+
+// WithObjectGroups sets ObjectGroups and returns the receiver for fluent chaining.
+func (r *Right) WithObjectGroups(value *ObjectGroups) *Right {
+	r.ObjectGroups = value
+	return r
+}
+
 // Rights is *Rights*: what the holder of a ticket may do.
 type Rights struct {
 	// *Right*, once for each.
@@ -3987,6 +5283,12 @@ func (r *Rights) Wipe() {
 	for i := range r.Rights {
 		r.Rights[i].Wipe()
 	}
+}
+
+// WithRights sets Rights and returns the receiver for fluent chaining.
+func (r *Rights) WithRights(value []Right) *Rights {
+	r.Rights = value
+	return r
 }
 
 // ServerInformation is *Server Information*: what a server says about itself. All of it is for
@@ -4161,6 +5463,66 @@ func (r *ServerInformation) Wipe() {
 	wipeItems(r.VendorSpecific)
 }
 
+// WithServerName sets ServerName and returns the receiver for fluent chaining.
+func (r *ServerInformation) WithServerName(value *string) *ServerInformation {
+	r.ServerName = value
+	return r
+}
+
+// WithServerSerialNumber sets ServerSerialNumber and returns the receiver for fluent chaining.
+func (r *ServerInformation) WithServerSerialNumber(value *string) *ServerInformation {
+	r.ServerSerialNumber = value
+	return r
+}
+
+// WithServerVersion sets ServerVersion and returns the receiver for fluent chaining.
+func (r *ServerInformation) WithServerVersion(value *string) *ServerInformation {
+	r.ServerVersion = value
+	return r
+}
+
+// WithServerLoad sets ServerLoad and returns the receiver for fluent chaining.
+func (r *ServerInformation) WithServerLoad(value *string) *ServerInformation {
+	r.ServerLoad = value
+	return r
+}
+
+// WithProductName sets ProductName and returns the receiver for fluent chaining.
+func (r *ServerInformation) WithProductName(value *string) *ServerInformation {
+	r.ProductName = value
+	return r
+}
+
+// WithBuildLevel sets BuildLevel and returns the receiver for fluent chaining.
+func (r *ServerInformation) WithBuildLevel(value *string) *ServerInformation {
+	r.BuildLevel = value
+	return r
+}
+
+// WithBuildDate sets BuildDate and returns the receiver for fluent chaining.
+func (r *ServerInformation) WithBuildDate(value *string) *ServerInformation {
+	r.BuildDate = value
+	return r
+}
+
+// WithClusterInfo sets ClusterInfo and returns the receiver for fluent chaining.
+func (r *ServerInformation) WithClusterInfo(value *string) *ServerInformation {
+	r.ClusterInfo = value
+	return r
+}
+
+// WithAlternateFailoverEndpoints sets AlternateFailoverEndpoints and returns the receiver for fluent chaining.
+func (r *ServerInformation) WithAlternateFailoverEndpoints(value []string) *ServerInformation {
+	r.AlternateFailoverEndpoints = value
+	return r
+}
+
+// WithVendorSpecific sets VendorSpecific and returns the receiver for fluent chaining.
+func (r *ServerInformation) WithVendorSpecific(value []*Item) *ServerInformation {
+	r.VendorSpecific = value
+	return r
+}
+
 // ExtensionInformation is *Extension Information*: an item a vendor added to the protocol.
 type ExtensionInformation struct {
 	// *Extension Name*.
@@ -4289,6 +5651,48 @@ func (r *ExtensionInformation) Wipe() {
 	}
 }
 
+// WithExtensionName sets ExtensionName and returns the receiver for fluent chaining.
+func (r *ExtensionInformation) WithExtensionName(value string) *ExtensionInformation {
+	r.ExtensionName = value
+	return r
+}
+
+// WithExtensionTag sets ExtensionTag and returns the receiver for fluent chaining.
+func (r *ExtensionInformation) WithExtensionTag(value *int32) *ExtensionInformation {
+	r.ExtensionTag = value
+	return r
+}
+
+// WithExtensionType sets ExtensionType and returns the receiver for fluent chaining.
+func (r *ExtensionInformation) WithExtensionType(value ItemType) *ExtensionInformation {
+	r.ExtensionType = value
+	return r
+}
+
+// WithExtensionEnumeration sets ExtensionEnumeration and returns the receiver for fluent chaining.
+func (r *ExtensionInformation) WithExtensionEnumeration(value *int32) *ExtensionInformation {
+	r.ExtensionEnumeration = value
+	return r
+}
+
+// WithExtensionAttribute sets ExtensionAttribute and returns the receiver for fluent chaining.
+func (r *ExtensionInformation) WithExtensionAttribute(value *bool) *ExtensionInformation {
+	r.ExtensionAttribute = value
+	return r
+}
+
+// WithExtensionParentStructureTag sets ExtensionParentStructureTag and returns the receiver for fluent chaining.
+func (r *ExtensionInformation) WithExtensionParentStructureTag(value *int32) *ExtensionInformation {
+	r.ExtensionParentStructureTag = value
+	return r
+}
+
+// WithExtensionDescription sets ExtensionDescription and returns the receiver for fluent chaining.
+func (r *ExtensionInformation) WithExtensionDescription(value *string) *ExtensionInformation {
+	r.ExtensionDescription = value
+	return r
+}
+
 // ProfileVersion is *Profile Version*.
 type ProfileVersion struct {
 	// *Profile Version Major*.
@@ -4337,6 +5741,18 @@ func (r *ProfileVersion) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithMajor sets Major and returns the receiver for fluent chaining.
+func (r *ProfileVersion) WithMajor(value int32) *ProfileVersion {
+	r.Major = value
+	return r
+}
+
+// WithMinor sets Minor and returns the receiver for fluent chaining.
+func (r *ProfileVersion) WithMinor(value int32) *ProfileVersion {
+	r.Minor = value
+	return r
 }
 
 // ProfileInformation is *Profile Information*: a profile the server conforms to.
@@ -4419,6 +5835,30 @@ func (r *ProfileInformation) Wipe() {
 		return
 	}
 	r.ProfileVersion.Wipe()
+}
+
+// WithProfileName sets ProfileName and returns the receiver for fluent chaining.
+func (r *ProfileInformation) WithProfileName(value ProfileName) *ProfileInformation {
+	r.ProfileName = value
+	return r
+}
+
+// WithProfileVersion sets ProfileVersion and returns the receiver for fluent chaining.
+func (r *ProfileInformation) WithProfileVersion(value *ProfileVersion) *ProfileInformation {
+	r.ProfileVersion = value
+	return r
+}
+
+// WithServerURI sets ServerURI and returns the receiver for fluent chaining.
+func (r *ProfileInformation) WithServerURI(value *string) *ProfileInformation {
+	r.ServerURI = value
+	return r
+}
+
+// WithServerPort sets ServerPort and returns the receiver for fluent chaining.
+func (r *ProfileInformation) WithServerPort(value *int32) *ProfileInformation {
+	r.ServerPort = value
+	return r
 }
 
 // ValidationInformation is *Validation Information*: a formal validation of the server, such as
@@ -4575,6 +6015,72 @@ func (r *ValidationInformation) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithValidationAuthorityType sets ValidationAuthorityType and returns the receiver for fluent chaining.
+func (r *ValidationInformation) WithValidationAuthorityType(value ValidationAuthorityType) *ValidationInformation {
+	r.ValidationAuthorityType = value
+	return r
+}
+
+// WithValidationAuthorityCountry sets ValidationAuthorityCountry and returns the receiver for fluent chaining.
+func (r *ValidationInformation) WithValidationAuthorityCountry(value *string) *ValidationInformation {
+	r.ValidationAuthorityCountry = value
+	return r
+}
+
+// WithValidationAuthorityURI sets ValidationAuthorityURI and returns the receiver for fluent chaining.
+func (r *ValidationInformation) WithValidationAuthorityURI(value *string) *ValidationInformation {
+	r.ValidationAuthorityURI = value
+	return r
+}
+
+// WithValidationVersionMajor sets ValidationVersionMajor and returns the receiver for fluent chaining.
+func (r *ValidationInformation) WithValidationVersionMajor(value int32) *ValidationInformation {
+	r.ValidationVersionMajor = value
+	return r
+}
+
+// WithValidationVersionMinor sets ValidationVersionMinor and returns the receiver for fluent chaining.
+func (r *ValidationInformation) WithValidationVersionMinor(value *int32) *ValidationInformation {
+	r.ValidationVersionMinor = value
+	return r
+}
+
+// WithValidationType sets ValidationType and returns the receiver for fluent chaining.
+func (r *ValidationInformation) WithValidationType(value ValidationType) *ValidationInformation {
+	r.ValidationType = value
+	return r
+}
+
+// WithValidationLevel sets ValidationLevel and returns the receiver for fluent chaining.
+func (r *ValidationInformation) WithValidationLevel(value int32) *ValidationInformation {
+	r.ValidationLevel = value
+	return r
+}
+
+// WithValidationCertificateIdentifier sets ValidationCertificateIdentifier and returns the receiver for fluent chaining.
+func (r *ValidationInformation) WithValidationCertificateIdentifier(value *string) *ValidationInformation {
+	r.ValidationCertificateIdentifier = value
+	return r
+}
+
+// WithValidationCertificateURI sets ValidationCertificateURI and returns the receiver for fluent chaining.
+func (r *ValidationInformation) WithValidationCertificateURI(value *string) *ValidationInformation {
+	r.ValidationCertificateURI = value
+	return r
+}
+
+// WithValidationVendorURI sets ValidationVendorURI and returns the receiver for fluent chaining.
+func (r *ValidationInformation) WithValidationVendorURI(value *string) *ValidationInformation {
+	r.ValidationVendorURI = value
+	return r
+}
+
+// WithValidationProfiles sets ValidationProfiles and returns the receiver for fluent chaining.
+func (r *ValidationInformation) WithValidationProfiles(value []string) *ValidationInformation {
+	r.ValidationProfiles = value
+	return r
 }
 
 // CapabilityInformation is *Capability Information*: optional behaviour the server has.
@@ -4746,6 +6252,72 @@ func (r *CapabilityInformation) Wipe() {
 	}
 }
 
+// WithStreamingCapability sets StreamingCapability and returns the receiver for fluent chaining.
+func (r *CapabilityInformation) WithStreamingCapability(value *bool) *CapabilityInformation {
+	r.StreamingCapability = value
+	return r
+}
+
+// WithAsynchronousCapability sets AsynchronousCapability and returns the receiver for fluent chaining.
+func (r *CapabilityInformation) WithAsynchronousCapability(value *bool) *CapabilityInformation {
+	r.AsynchronousCapability = value
+	return r
+}
+
+// WithAttestationCapability sets AttestationCapability and returns the receiver for fluent chaining.
+func (r *CapabilityInformation) WithAttestationCapability(value *bool) *CapabilityInformation {
+	r.AttestationCapability = value
+	return r
+}
+
+// WithBatchUndoCapability sets BatchUndoCapability and returns the receiver for fluent chaining.
+func (r *CapabilityInformation) WithBatchUndoCapability(value *bool) *CapabilityInformation {
+	r.BatchUndoCapability = value
+	return r
+}
+
+// WithBatchContinueCapability sets BatchContinueCapability and returns the receiver for fluent chaining.
+func (r *CapabilityInformation) WithBatchContinueCapability(value *bool) *CapabilityInformation {
+	r.BatchContinueCapability = value
+	return r
+}
+
+// WithUnwrapMode sets UnwrapMode and returns the receiver for fluent chaining.
+func (r *CapabilityInformation) WithUnwrapMode(value UnwrapMode) *CapabilityInformation {
+	r.UnwrapMode = value
+	return r
+}
+
+// WithDestroyAction sets DestroyAction and returns the receiver for fluent chaining.
+func (r *CapabilityInformation) WithDestroyAction(value DestroyAction) *CapabilityInformation {
+	r.DestroyAction = value
+	return r
+}
+
+// WithShreddingAlgorithm sets ShreddingAlgorithm and returns the receiver for fluent chaining.
+func (r *CapabilityInformation) WithShreddingAlgorithm(value ShreddingAlgorithm) *CapabilityInformation {
+	r.ShreddingAlgorithm = value
+	return r
+}
+
+// WithRNGMode sets RNGMode and returns the receiver for fluent chaining.
+func (r *CapabilityInformation) WithRNGMode(value RNGMode) *CapabilityInformation {
+	r.RNGMode = value
+	return r
+}
+
+// WithQuantumSafeCapability sets QuantumSafeCapability and returns the receiver for fluent chaining.
+func (r *CapabilityInformation) WithQuantumSafeCapability(value *bool) *CapabilityInformation {
+	r.QuantumSafeCapability = value
+	return r
+}
+
+// WithPerformsCRLChecks sets PerformsCRLChecks and returns the receiver for fluent chaining.
+func (r *CapabilityInformation) WithPerformsCRLChecks(value *bool) *CapabilityInformation {
+	r.PerformsCRLChecks = value
+	return r
+}
+
 // CredentialInformation is *Credential Information*: the credentials the server accepts.
 // KMIP 3.0.
 type CredentialInformation struct {
@@ -4792,6 +6364,12 @@ func (r *CredentialInformation) Wipe() {
 	}
 }
 
+// WithCredentialTypes sets CredentialTypes and returns the receiver for fluent chaining.
+func (r *CredentialInformation) WithCredentialTypes(value []CredentialType) *CredentialInformation {
+	r.CredentialTypes = value
+	return r
+}
+
 // AsynchronousCorrelationValues is *Asynchronous Correlation Values*: a list of them.
 type AsynchronousCorrelationValues struct {
 	// *Asynchronous Correlation Value*, once for each.
@@ -4835,6 +6413,12 @@ func (r *AsynchronousCorrelationValues) Wipe() {
 	if r == nil {
 		return
 	}
+}
+
+// WithValues sets Values and returns the receiver for fluent chaining.
+func (r *AsynchronousCorrelationValues) WithValues(value [][]byte) *AsynchronousCorrelationValues {
+	r.Values = value
+	return r
 }
 
 // AsynchronousRequest is *Asynchronous Request*: the state of a request the server is
@@ -4899,6 +6483,30 @@ func (r *AsynchronousRequest) Wipe() {
 	}
 }
 
+// WithAsynchronousCorrelationValue sets AsynchronousCorrelationValue and returns the receiver for fluent chaining.
+func (r *AsynchronousRequest) WithAsynchronousCorrelationValue(value []byte) *AsynchronousRequest {
+	r.AsynchronousCorrelationValue = value
+	return r
+}
+
+// WithOperation sets Operation and returns the receiver for fluent chaining.
+func (r *AsynchronousRequest) WithOperation(value Operation) *AsynchronousRequest {
+	r.Operation = value
+	return r
+}
+
+// WithSubmissionDate sets SubmissionDate and returns the receiver for fluent chaining.
+func (r *AsynchronousRequest) WithSubmissionDate(value int64) *AsynchronousRequest {
+	r.SubmissionDate = value
+	return r
+}
+
+// WithProcessingStage sets ProcessingStage and returns the receiver for fluent chaining.
+func (r *AsynchronousRequest) WithProcessingStage(value ProcessingStage) *AsynchronousRequest {
+	r.ProcessingStage = value
+	return r
+}
+
 // MessageExtension is a *Message Extension*: vendor-specific data attached to a batch item.
 type MessageExtension struct {
 	// *Vendor Identification*.
@@ -4954,6 +6562,24 @@ func (r *MessageExtension) Wipe() {
 		return
 	}
 	wipeItems(r.VendorExtension)
+}
+
+// WithVendorIdentification sets VendorIdentification and returns the receiver for fluent chaining.
+func (r *MessageExtension) WithVendorIdentification(value string) *MessageExtension {
+	r.VendorIdentification = value
+	return r
+}
+
+// WithCriticalityIndicator sets CriticalityIndicator and returns the receiver for fluent chaining.
+func (r *MessageExtension) WithCriticalityIndicator(value bool) *MessageExtension {
+	r.CriticalityIndicator = value
+	return r
+}
+
+// WithVendorExtension sets VendorExtension and returns the receiver for fluent chaining.
+func (r *MessageExtension) WithVendorExtension(value []*Item) *MessageExtension {
+	r.VendorExtension = value
+	return r
 }
 
 func listOfObjectDefaults(a *arena, list []ObjectDefaults) C.kmip_object_defaults_list {

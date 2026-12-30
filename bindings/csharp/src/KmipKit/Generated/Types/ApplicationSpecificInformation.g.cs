@@ -30,11 +30,17 @@ public sealed class ApplicationSpecificInformation : KmipStructure
     /// </summary>
     public string Namespace { get; set; } = null!;
 
+    /// <summary>Sets <see cref="Namespace"/> and returns this instance for fluent chaining.</summary>
+    public ApplicationSpecificInformation WithNamespace(string value) { Namespace = value; return this; }
+
     /// <summary>
     /// *Application Data*; if absent in a request, the server generates it.
     /// Null if absent.
     /// </summary>
     public string? Data { get; set; }
+
+    /// <summary>Sets <see cref="Data"/> and returns this instance for fluent chaining.</summary>
+    public ApplicationSpecificInformation WithData(string? value) { Data = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

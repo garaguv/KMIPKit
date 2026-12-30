@@ -31,10 +31,16 @@ public sealed class CredentialHashedPassword : KmipStructure
     /// </summary>
     public string Username { get; set; } = null!;
 
+    /// <summary>Sets <see cref="Username"/> and returns this instance for fluent chaining.</summary>
+    public CredentialHashedPassword WithUsername(string value) { Username = value; return this; }
+
     /// <summary>
     /// *Timestamp*, in microseconds since the Unix epoch.
     /// </summary>
     public long Timestamp { get; set; }
+
+    /// <summary>Sets <see cref="Timestamp"/> and returns this instance for fluent chaining.</summary>
+    public CredentialHashedPassword WithTimestamp(long value) { Timestamp = value; return this; }
 
     /// <summary>
     /// *Hashing Algorithm*; SHA-256 if absent.
@@ -43,11 +49,17 @@ public sealed class CredentialHashedPassword : KmipStructure
     /// </summary>
     public uint HashingAlgorithm { get; set; }
 
+    /// <summary>Sets <see cref="HashingAlgorithm"/> and returns this instance for fluent chaining.</summary>
+    public CredentialHashedPassword WithHashingAlgorithm(uint value) { HashingAlgorithm = value; return this; }
+
     /// <summary>
     /// *Hashed Password*.
     /// Required.
     /// </summary>
     public byte[] HashedPassword { get; set; } = null!;
+
+    /// <summary>Sets <see cref="HashedPassword"/> and returns this instance for fluent chaining.</summary>
+    public CredentialHashedPassword WithHashedPassword(byte[] value) { HashedPassword = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

@@ -37,11 +37,17 @@ public sealed class KeyWrappingSpecification : KmipStructure
     /// </summary>
     public uint WrappingMethod { get; set; }
 
+    /// <summary>Sets <see cref="WrappingMethod"/> and returns this instance for fluent chaining.</summary>
+    public KeyWrappingSpecification WithWrappingMethod(uint value) { WrappingMethod = value; return this; }
+
     /// <summary>
     /// *Encryption Key Information*: the key to encrypt with.
     /// Null if absent.
     /// </summary>
     public KeyInformation? EncryptionKeyInformation { get; set; }
+
+    /// <summary>Sets <see cref="EncryptionKeyInformation"/> and returns this instance for fluent chaining.</summary>
+    public KeyWrappingSpecification WithEncryptionKeyInformation(KeyInformation? value) { EncryptionKeyInformation = value; return this; }
 
     /// <summary>
     /// *MAC/Signature Key Information*: the key to MAC or sign with.
@@ -49,11 +55,17 @@ public sealed class KeyWrappingSpecification : KmipStructure
     /// </summary>
     public KeyInformation? MacSignatureKeyInformation { get; set; }
 
+    /// <summary>Sets <see cref="MacSignatureKeyInformation"/> and returns this instance for fluent chaining.</summary>
+    public KeyWrappingSpecification WithMacSignatureKeyInformation(KeyInformation? value) { MacSignatureKeyInformation = value; return this; }
+
     /// <summary>
     /// The names of the attributes to wrap together with the key material.
     /// Empty if there are none.
     /// </summary>
     public IReadOnlyList<string> AttributeNames { get; set; } = [];
+
+    /// <summary>Sets <see cref="AttributeNames"/> and returns this instance for fluent chaining.</summary>
+    public KeyWrappingSpecification WithAttributeNames(IReadOnlyList<string> value) { AttributeNames = value; return this; }
 
     /// <summary>
     /// *Encoding Option*: how to encode the key value before wrapping (TTLV
@@ -62,6 +74,9 @@ public sealed class KeyWrappingSpecification : KmipStructure
     /// 0 if absent.
     /// </summary>
     public uint EncodingOption { get; set; }
+
+    /// <summary>Sets <see cref="EncodingOption"/> and returns this instance for fluent chaining.</summary>
+    public KeyWrappingSpecification WithEncodingOption(uint value) { EncodingOption = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

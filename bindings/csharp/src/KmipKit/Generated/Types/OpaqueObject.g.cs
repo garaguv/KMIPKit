@@ -29,11 +29,17 @@ public sealed class OpaqueObject : KmipStructure
     /// </summary>
     public uint OpaqueDataType { get; set; }
 
+    /// <summary>Sets <see cref="OpaqueDataType"/> and returns this instance for fluent chaining.</summary>
+    public OpaqueObject WithOpaqueDataType(uint value) { OpaqueDataType = value; return this; }
+
     /// <summary>
     /// *Opaque Data Value*.
     /// Required.
     /// </summary>
     public byte[] OpaqueDataValue { get; set; } = null!;
+
+    /// <summary>Sets <see cref="OpaqueDataValue"/> and returns this instance for fluent chaining.</summary>
+    public OpaqueObject WithOpaqueDataValue(byte[] value) { OpaqueDataValue = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

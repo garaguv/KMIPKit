@@ -32,11 +32,17 @@ public sealed class DeviceCredential : KmipStructure
     /// </summary>
     public string? DeviceSerialNumber { get; set; }
 
+    /// <summary>Sets <see cref="DeviceSerialNumber"/> and returns this instance for fluent chaining.</summary>
+    public DeviceCredential WithDeviceSerialNumber(string? value) { DeviceSerialNumber = value; return this; }
+
     /// <summary>
     /// *Device Identifier*.
     /// Null if absent.
     /// </summary>
     public string? DeviceIdentifier { get; set; }
+
+    /// <summary>Sets <see cref="DeviceIdentifier"/> and returns this instance for fluent chaining.</summary>
+    public DeviceCredential WithDeviceIdentifier(string? value) { DeviceIdentifier = value; return this; }
 
     /// <summary>
     /// *Network Identifier*.
@@ -44,17 +50,26 @@ public sealed class DeviceCredential : KmipStructure
     /// </summary>
     public string? NetworkIdentifier { get; set; }
 
+    /// <summary>Sets <see cref="NetworkIdentifier"/> and returns this instance for fluent chaining.</summary>
+    public DeviceCredential WithNetworkIdentifier(string? value) { NetworkIdentifier = value; return this; }
+
     /// <summary>
     /// *Machine Identifier*.
     /// Null if absent.
     /// </summary>
     public string? MachineIdentifier { get; set; }
 
+    /// <summary>Sets <see cref="MachineIdentifier"/> and returns this instance for fluent chaining.</summary>
+    public DeviceCredential WithMachineIdentifier(string? value) { MachineIdentifier = value; return this; }
+
     /// <summary>
     /// *Media Identifier*.
     /// Null if absent.
     /// </summary>
     public string? MediaIdentifier { get; set; }
+
+    /// <summary>Sets <see cref="MediaIdentifier"/> and returns this instance for fluent chaining.</summary>
+    public DeviceCredential WithMediaIdentifier(string? value) { MediaIdentifier = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

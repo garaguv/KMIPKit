@@ -83,6 +83,11 @@ export const name = structure<Name>('name', 2, ffi.kmip_name, [
   ['nameType', 'name_type', 'enumeration'],
 ]);
 
+/** Typed factory helper for `Name` with runtime validation on conversion. */
+export function makeName(fields: Given<Name>): Given<Name> {
+  return fields;
+}
+
 /**
  * *Rotate Name*: the name shared by the successive keys of a rotation
  * (KMIP 2.1 and 3.0).
@@ -102,6 +107,11 @@ export const rotateName = structure<RotateName>('rotateName', 3, ffi.kmip_rotate
   ['nameType', 'name_type', 'enumeration'],
 ]);
 
+/** Typed factory helper for `RotateName` with runtime validation on conversion. */
+export function makeRotateName(fields: Given<RotateName>): Given<RotateName> {
+  return fields;
+}
+
 /**
  * *Alternative Name*: another way to identify an object (a URI, an e-mail
  * address, a DNS name, ...).
@@ -118,6 +128,11 @@ export const alternativeName = structure<AlternativeName>('alternativeName', 4, 
   ['value', 'value', 'text'],
   ['nameType', 'name_type', 'enumeration'],
 ]);
+
+/** Typed factory helper for `AlternativeName` with runtime validation on conversion. */
+export function makeAlternativeName(fields: Given<AlternativeName>): Given<AlternativeName> {
+  return fields;
+}
 
 /**
  * *Application Specific Information*: data an application attaches to an
@@ -136,6 +151,11 @@ export const applicationSpecificInformation = structure<ApplicationSpecificInfor
   ['data', 'data', 'optional_text'],
 ]);
 
+/** Typed factory helper for `ApplicationSpecificInformation` with runtime validation on conversion. */
+export function makeApplicationSpecificInformation(fields: Given<ApplicationSpecificInformation>): Given<ApplicationSpecificInformation> {
+  return fields;
+}
+
 /**
  * *Cryptographic Domain Parameters*: parameters for generating an asymmetric
  * key pair.
@@ -152,6 +172,11 @@ export const cryptographicDomainParameters = structure<CryptographicDomainParame
   ['qlength', 'qlength', 'optional:int32_t'],
   ['recommendedCurve', 'recommended_curve', 'optional_enumeration'],
 ]);
+
+/** Typed factory helper for `CryptographicDomainParameters` with runtime validation on conversion. */
+export function makeCryptographicDomainParameters(fields: Given<CryptographicDomainParameters>): Given<CryptographicDomainParameters> {
+  return fields;
+}
 
 /**
  * *Cryptographic Parameters*: how a key is used in a cryptographic
@@ -240,6 +265,11 @@ export const cryptographicParameters = structure<CryptographicParameters>('crypt
   ['random', 'random', 'optional_bytes', true],
 ]);
 
+/** Typed factory helper for `CryptographicParameters` with runtime validation on conversion. */
+export function makeCryptographicParameters(fields: Given<CryptographicParameters>): Given<CryptographicParameters> {
+  return fields;
+}
+
 /** *Digest*: a hash of the object's key material or content. */
 export interface Digest {
   /** *Hashing Algorithm*. */
@@ -260,6 +290,11 @@ export const digest = structure<Digest>('digest', 8, ffi.kmip_digest, [
   ['keyFormatType', 'key_format_type', 'optional_enumeration'],
 ]);
 
+/** Typed factory helper for `Digest` with runtime validation on conversion. */
+export function makeDigest(fields: Given<Digest>): Given<Digest> {
+  return fields;
+}
+
 /**
  * *Key Value Location*: where the key material is, when the server does not
  * hold it.
@@ -276,6 +311,11 @@ export const keyValueLocation = structure<KeyValueLocation>('keyValueLocation', 
   ['value', 'value', 'text'],
   ['locationType', 'location_type', 'enumeration'],
 ]);
+
+/** Typed factory helper for `KeyValueLocation` with runtime validation on conversion. */
+export function makeKeyValueLocation(fields: Given<KeyValueLocation>): Given<KeyValueLocation> {
+  return fields;
+}
 
 /**
  * *Link* (KMIP 2.0 and 2.1): a typed link from one object to another.
@@ -295,6 +335,11 @@ export const link = structure<Link>('link', 10, ffi.kmip_link, [
   ['linkType', 'link_type', 'enumeration'],
   ['linkedObject', 'linked_object', 'id'],
 ]);
+
+/** Typed factory helper for `Link` with runtime validation on conversion. */
+export function makeLink(fields: Given<Link>): Given<Link> {
+  return fields;
+}
 
 /**
  * *RNG Parameters*: a random number generator. It is the value of the
@@ -337,6 +382,11 @@ export const rngParameters = structure<RngParameters>('rngParameters', 11, ffi.k
   ['tag', 'tag', 'optional_enumeration'],
 ]);
 
+/** Typed factory helper for `RngParameters` with runtime validation on conversion. */
+export function makeRngParameters(fields: Given<RngParameters>): Given<RngParameters> {
+  return fields;
+}
+
 /** *Revocation Reason*: why an object was revoked. */
 export interface RevocationReason {
   /** *Revocation Reason Code*. */
@@ -351,6 +401,11 @@ export const revocationReason = structure<RevocationReason>('revocationReason', 
   ['message', 'message', 'optional_text'],
 ]);
 
+/** Typed factory helper for `RevocationReason` with runtime validation on conversion. */
+export function makeRevocationReason(fields: Given<RevocationReason>): Given<RevocationReason> {
+  return fields;
+}
+
 /** *Deactivation Reason*: why an object was deactivated. KMIP 3.0. */
 export interface DeactivationReason {
   /** *Deactivation Reason Code*. */
@@ -364,6 +419,11 @@ export const deactivationReason = structure<DeactivationReason>('deactivationRea
   ['code', 'code', 'enumeration'],
   ['message', 'message', 'optional_text'],
 ]);
+
+/** Typed factory helper for `DeactivationReason` with runtime validation on conversion. */
+export function makeDeactivationReason(fields: Given<DeactivationReason>): Given<DeactivationReason> {
+  return fields;
+}
 
 /**
  * *Usage Limits*: how much data or how many objects a key may still protect.
@@ -389,6 +449,11 @@ export const usageLimits = structure<UsageLimits>('usageLimits', 14, ffi.kmip_us
   ['unit', 'unit', 'enumeration'],
 ]);
 
+/** Typed factory helper for `UsageLimits` with runtime validation on conversion. */
+export function makeUsageLimits(fields: Given<UsageLimits>): Given<UsageLimits> {
+  return fields;
+}
+
 /**
  * *X.509 Certificate Identifier*: the issuer and serial number of a
  * certificate, DER-encoded.
@@ -406,6 +471,11 @@ export const x509CertificateIdentifier = structure<X509CertificateIdentifier>('x
   ['certificateSerialNumber', 'certificate_serial_number', 'bytes'],
 ]);
 
+/** Typed factory helper for `X509CertificateIdentifier` with runtime validation on conversion. */
+export function makeX509CertificateIdentifier(fields: Given<X509CertificateIdentifier>): Given<X509CertificateIdentifier> {
+  return fields;
+}
+
 /** *X.509 Certificate Issuer*, DER-encoded. */
 export interface X509CertificateIssuer {
   /** *Issuer Distinguished Name*. */
@@ -420,6 +490,11 @@ export const x509CertificateIssuer = structure<X509CertificateIssuer>('x509Certi
   ['issuerAlternativeNames', 'issuer_alternative_names', 'bytes_list'],
 ]);
 
+/** Typed factory helper for `X509CertificateIssuer` with runtime validation on conversion. */
+export function makeX509CertificateIssuer(fields: Given<X509CertificateIssuer>): Given<X509CertificateIssuer> {
+  return fields;
+}
+
 /** *X.509 Certificate Subject*, DER-encoded. */
 export interface X509CertificateSubject {
   /** *Subject Distinguished Name*; may be empty. */
@@ -433,6 +508,11 @@ export const x509CertificateSubject = structure<X509CertificateSubject>('x509Cer
   ['subjectDistinguishedName', 'subject_distinguished_name', 'bytes'],
   ['subjectAlternativeNames', 'subject_alternative_names', 'bytes_list'],
 ]);
+
+/** Typed factory helper for `X509CertificateSubject` with runtime validation on conversion. */
+export function makeX509CertificateSubject(fields: Given<X509CertificateSubject>): Given<X509CertificateSubject> {
+  return fields;
+}
 
 /**
  * An attribute of a vendor: its value is an item, whose type is that of
@@ -457,6 +537,11 @@ export const vendorAttribute = structure<VendorAttribute>('vendorAttribute', 18,
   ['attributeValue', 'attribute_value', 'optional_structure'],
 ]);
 
+/** Typed factory helper for `VendorAttribute` with runtime validation on conversion. */
+export function makeVendorAttribute(fields: Given<VendorAttribute>): Given<VendorAttribute> {
+  return fields;
+}
+
 /**
  * *Encryption Key Information* and *MAC/Signature Key Information*: a key
  * and the parameters to use it with.
@@ -479,6 +564,11 @@ export const keyInformation = structure<KeyInformation>('keyInformation', 19, ff
   ['cryptographicParameters', 'cryptographic_parameters', 'nested', false, cryptographicParameters],
   ['tag', 'tag', 'optional_enumeration'],
 ]);
+
+/** Typed factory helper for `KeyInformation` with runtime validation on conversion. */
+export function makeKeyInformation(fields: Given<KeyInformation>): Given<KeyInformation> {
+  return fields;
+}
 
 /** *Key Wrapping Data*: how a wrapped key value was wrapped. */
 export interface KeyWrappingData {
@@ -508,6 +598,11 @@ export const keyWrappingData = structure<KeyWrappingData>('keyWrappingData', 20,
   ['ivCounterNonce', 'iv_counter_nonce', 'optional_bytes'],
   ['encodingOption', 'encoding_option', 'optional_enumeration'],
 ]);
+
+/** Typed factory helper for `KeyWrappingData` with runtime validation on conversion. */
+export function makeKeyWrappingData(fields: Given<KeyWrappingData>): Given<KeyWrappingData> {
+  return fields;
+}
 
 /**
  * *Key Wrapping Specification*: how the server must wrap a key it returns.
@@ -541,6 +636,11 @@ export const keyWrappingSpecification = structure<KeyWrappingSpecification>('key
   ['encodingOption', 'encoding_option', 'optional_enumeration'],
 ]);
 
+/** Typed factory helper for `KeyWrappingSpecification` with runtime validation on conversion. */
+export function makeKeyWrappingSpecification(fields: Given<KeyWrappingSpecification>): Given<KeyWrappingSpecification> {
+  return fields;
+}
+
 /** *Transparent Symmetric Key*, a *Key Material*. */
 export interface TransparentSymmetricKey {
   /** *Key*. */
@@ -551,6 +651,11 @@ export interface TransparentSymmetricKey {
 export const transparentSymmetricKey = structure<TransparentSymmetricKey>('transparentSymmetricKey', 22, ffi.kmip_transparent_symmetric_key, [
   ['key', 'key', 'bytes', true],
 ]);
+
+/** Typed factory helper for `TransparentSymmetricKey` with runtime validation on conversion. */
+export function makeTransparentSymmetricKey(fields: Given<TransparentSymmetricKey>): Given<TransparentSymmetricKey> {
+  return fields;
+}
 
 /**
  * *Transparent DSA Private Key*, a *Key Material*. Its numbers are
@@ -575,6 +680,11 @@ export const transparentDsaPrivateKey = structure<TransparentDsaPrivateKey>('tra
   ['x', 'x', 'bytes', true],
 ]);
 
+/** Typed factory helper for `TransparentDsaPrivateKey` with runtime validation on conversion. */
+export function makeTransparentDsaPrivateKey(fields: Given<TransparentDsaPrivateKey>): Given<TransparentDsaPrivateKey> {
+  return fields;
+}
+
 /**
  * *Transparent DSA Public Key*, a *Key Material*. Its numbers are
  * big-endian bytes in two's complement.
@@ -597,6 +707,11 @@ export const transparentDsaPublicKey = structure<TransparentDsaPublicKey>('trans
   ['g', 'g', 'bytes'],
   ['y', 'y', 'bytes'],
 ]);
+
+/** Typed factory helper for `TransparentDsaPublicKey` with runtime validation on conversion. */
+export function makeTransparentDsaPublicKey(fields: Given<TransparentDsaPublicKey>): Given<TransparentDsaPublicKey> {
+  return fields;
+}
 
 /**
  * *Transparent RSA Private Key*, a *Key Material*. Its numbers are
@@ -633,6 +748,11 @@ export const transparentRsaPrivateKey = structure<TransparentRsaPrivateKey>('tra
   ['crtCoefficient', 'crt_coefficient', 'optional_bytes', true],
 ]);
 
+/** Typed factory helper for `TransparentRsaPrivateKey` with runtime validation on conversion. */
+export function makeTransparentRsaPrivateKey(fields: Given<TransparentRsaPrivateKey>): Given<TransparentRsaPrivateKey> {
+  return fields;
+}
+
 /**
  * *Transparent RSA Public Key*, a *Key Material*. Its numbers are
  * big-endian bytes in two's complement.
@@ -649,6 +769,11 @@ export const transparentRsaPublicKey = structure<TransparentRsaPublicKey>('trans
   ['modulus', 'modulus', 'bytes'],
   ['publicExponent', 'public_exponent', 'bytes'],
 ]);
+
+/** Typed factory helper for `TransparentRsaPublicKey` with runtime validation on conversion. */
+export function makeTransparentRsaPublicKey(fields: Given<TransparentRsaPublicKey>): Given<TransparentRsaPublicKey> {
+  return fields;
+}
 
 /**
  * *Transparent DH Private Key*, a *Key Material*. Its numbers are
@@ -676,6 +801,11 @@ export const transparentDhPrivateKey = structure<TransparentDhPrivateKey>('trans
   ['x', 'x', 'bytes', true],
 ]);
 
+/** Typed factory helper for `TransparentDhPrivateKey` with runtime validation on conversion. */
+export function makeTransparentDhPrivateKey(fields: Given<TransparentDhPrivateKey>): Given<TransparentDhPrivateKey> {
+  return fields;
+}
+
 /**
  * *Transparent DH Public Key*, a *Key Material*. Its numbers are
  * big-endian bytes in two's complement.
@@ -702,6 +832,11 @@ export const transparentDhPublicKey = structure<TransparentDhPublicKey>('transpa
   ['y', 'y', 'bytes'],
 ]);
 
+/** Typed factory helper for `TransparentDhPublicKey` with runtime validation on conversion. */
+export function makeTransparentDhPublicKey(fields: Given<TransparentDhPublicKey>): Given<TransparentDhPublicKey> {
+  return fields;
+}
+
 /** *Transparent EC Private Key*, a *Key Material*. */
 export interface TransparentEcPrivateKey {
   /** *Recommended Curve*. */
@@ -716,6 +851,11 @@ export const transparentEcPrivateKey = structure<TransparentEcPrivateKey>('trans
   ['d', 'd', 'bytes', true],
 ]);
 
+/** Typed factory helper for `TransparentEcPrivateKey` with runtime validation on conversion. */
+export function makeTransparentEcPrivateKey(fields: Given<TransparentEcPrivateKey>): Given<TransparentEcPrivateKey> {
+  return fields;
+}
+
 /** *Transparent EC Public Key*, a *Key Material*. */
 export interface TransparentEcPublicKey {
   /** *Recommended Curve*. */
@@ -729,6 +869,11 @@ export const transparentEcPublicKey = structure<TransparentEcPublicKey>('transpa
   ['recommendedCurve', 'recommended_curve', 'enumeration'],
   ['qString', 'q_string', 'bytes'],
 ]);
+
+/** Typed factory helper for `TransparentEcPublicKey` with runtime validation on conversion. */
+export function makeTransparentEcPublicKey(fields: Given<TransparentEcPublicKey>): Given<TransparentEcPublicKey> {
+  return fields;
+}
 
 /**
  * *Seed Private Key*, a *Key Material*: the seed a private key is
@@ -746,6 +891,11 @@ export const seedPrivateKey = structure<SeedPrivateKey>('seedPrivateKey', 31, ff
   ['seed', 'seed', 'optional_bytes', true],
   ['key', 'key', 'optional_bytes', true],
 ]);
+
+/** Typed factory helper for `SeedPrivateKey` with runtime validation on conversion. */
+export function makeSeedPrivateKey(fields: Given<SeedPrivateKey>): Given<SeedPrivateKey> {
+  return fields;
+}
 
 /**
  * *Key Block*: a key with what is needed to use it. The key is one of
@@ -795,6 +945,11 @@ export const keyBlock = structure<KeyBlock>('keyBlock', 32, ffi.kmip_key_block, 
   ['keyWrappingData', 'key_wrapping_data', 'nested', false, keyWrappingData],
 ]);
 
+/** Typed factory helper for `KeyBlock` with runtime validation on conversion. */
+export function makeKeyBlock(fields: Given<KeyBlock>): Given<KeyBlock> {
+  return fields;
+}
+
 /** *Certificate*. */
 export interface Certificate {
   /** *Certificate Type*. */
@@ -812,6 +967,11 @@ export const certificate = structure<Certificate>('certificate', 33, ffi.kmip_ce
   ['certificateValue', 'certificate_value', 'bytes'],
 ]);
 
+/** Typed factory helper for `Certificate` with runtime validation on conversion. */
+export function makeCertificate(fields: Given<Certificate>): Given<Certificate> {
+  return fields;
+}
+
 /** *Certificate Request*. */
 export interface CertificateRequest {
   /** *Certificate Request Type*. */
@@ -825,6 +985,11 @@ export const certificateRequest = structure<CertificateRequest>('certificateRequ
   ['certificateRequestType', 'certificate_request_type', 'enumeration'],
   ['certificateRequestValue', 'certificate_request_value', 'bytes'],
 ]);
+
+/** Typed factory helper for `CertificateRequest` with runtime validation on conversion. */
+export function makeCertificateRequest(fields: Given<CertificateRequest>): Given<CertificateRequest> {
+  return fields;
+}
 
 /** *Opaque Object*. */
 export interface OpaqueObject {
@@ -843,6 +1008,11 @@ export const opaqueObject = structure<OpaqueObject>('opaqueObject', 35, ffi.kmip
   ['opaqueDataValue', 'opaque_data_value', 'bytes', true],
 ]);
 
+/** Typed factory helper for `OpaqueObject` with runtime validation on conversion. */
+export function makeOpaqueObject(fields: Given<OpaqueObject>): Given<OpaqueObject> {
+  return fields;
+}
+
 /** *PGP Key*. */
 export interface PgpKey {
   /** *PGP Key Version*. */
@@ -857,6 +1027,11 @@ export const pgpKey = structure<PgpKey>('pgpKey', 36, ffi.kmip_pgp_key, [
   ['keyBlock', 'key_block', 'nested', false, keyBlock],
 ]);
 
+/** Typed factory helper for `PgpKey` with runtime validation on conversion. */
+export function makePgpKey(fields: Given<PgpKey>): Given<PgpKey> {
+  return fields;
+}
+
 /** *Private Key*: the private half of an asymmetric key pair. */
 export interface PrivateKey {
   /** *Key Block*. */
@@ -868,6 +1043,11 @@ export const privateKey = structure<PrivateKey>('privateKey', 37, ffi.kmip_priva
   ['keyBlock', 'key_block', 'nested', false, keyBlock],
 ]);
 
+/** Typed factory helper for `PrivateKey` with runtime validation on conversion. */
+export function makePrivateKey(fields: Given<PrivateKey>): Given<PrivateKey> {
+  return fields;
+}
+
 /** *Public Key*: the public half of an asymmetric key pair. */
 export interface PublicKey {
   /** *Key Block*. */
@@ -878,6 +1058,11 @@ export interface PublicKey {
 export const publicKey = structure<PublicKey>('publicKey', 38, ffi.kmip_public_key, [
   ['keyBlock', 'key_block', 'nested', false, keyBlock],
 ]);
+
+/** Typed factory helper for `PublicKey` with runtime validation on conversion. */
+export function makePublicKey(fields: Given<PublicKey>): Given<PublicKey> {
+  return fields;
+}
 
 /** *Secret Data*. */
 export interface SecretData {
@@ -892,6 +1077,11 @@ export const secretData = structure<SecretData>('secretData', 39, ffi.kmip_secre
   ['secretDataType', 'secret_data_type', 'enumeration'],
   ['keyBlock', 'key_block', 'nested', false, keyBlock],
 ]);
+
+/** Typed factory helper for `SecretData` with runtime validation on conversion. */
+export function makeSecretData(fields: Given<SecretData>): Given<SecretData> {
+  return fields;
+}
 
 /** *Split Key*. */
 export interface SplitKey {
@@ -919,6 +1109,11 @@ export const splitKey = structure<SplitKey>('splitKey', 40, ffi.kmip_split_key, 
   ['keyBlock', 'key_block', 'nested', false, keyBlock],
 ]);
 
+/** Typed factory helper for `SplitKey` with runtime validation on conversion. */
+export function makeSplitKey(fields: Given<SplitKey>): Given<SplitKey> {
+  return fields;
+}
+
 /** *Symmetric Key*. */
 export interface SymmetricKey {
   /** *Key Block*. */
@@ -929,6 +1124,11 @@ export interface SymmetricKey {
 export const symmetricKey = structure<SymmetricKey>('symmetricKey', 41, ffi.kmip_symmetric_key, [
   ['keyBlock', 'key_block', 'nested', false, keyBlock],
 ]);
+
+/** Typed factory helper for `SymmetricKey` with runtime validation on conversion. */
+export function makeSymmetricKey(fields: Given<SymmetricKey>): Given<SymmetricKey> {
+  return fields;
+}
 
 /**
  * *Password Credential*: a password a server stores for a user, in the clear
@@ -956,6 +1156,11 @@ export const passwordCredential = structure<PasswordCredential>('passwordCredent
   ['iterationCount', 'iteration_count', 'optional:int32_t'],
 ]);
 
+/** Typed factory helper for `PasswordCredential` with runtime validation on conversion. */
+export function makePasswordCredential(fields: Given<PasswordCredential>): Given<PasswordCredential> {
+  return fields;
+}
+
 /** *Device Credential*: what identifies a device. KMIP 3.0. */
 export interface DeviceCredential {
   /** *Device Serial Number*. */
@@ -978,6 +1183,11 @@ export const deviceCredential = structure<DeviceCredential>('deviceCredential', 
   ['machineIdentifier', 'machine_identifier', 'optional_text'],
   ['mediaIdentifier', 'media_identifier', 'optional_text'],
 ]);
+
+/** Typed factory helper for `DeviceCredential` with runtime validation on conversion. */
+export function makeDeviceCredential(fields: Given<DeviceCredential>): Given<DeviceCredential> {
+  return fields;
+}
 
 /**
  * *One Time Password Credential*: the parameters of a one-time password
@@ -1008,6 +1218,11 @@ export const otpCredential = structure<OtpCredential>('otpCredential', 44, ffi.k
   ['otpDigits', 'otp_digits', 'optional:int32_t'],
 ]);
 
+/** Typed factory helper for `OtpCredential` with runtime validation on conversion. */
+export function makeOtpCredential(fields: Given<OtpCredential>): Given<OtpCredential> {
+  return fields;
+}
+
 /**
  * *Hashed Password Credential*: the two hashes a server compares a hashed
  * password credential against. KMIP 3.0.
@@ -1028,6 +1243,11 @@ export const hashedPasswordCredential = structure<HashedPasswordCredential>('has
   ['hashedPasswordUsername', 'hashed_password_username', 'bytes', true],
 ]);
 
+/** Typed factory helper for `HashedPasswordCredential` with runtime validation on conversion. */
+export function makeHashedPasswordCredential(fields: Given<HashedPasswordCredential>): Given<HashedPasswordCredential> {
+  return fields;
+}
+
 /**
  * A *Nonce*: issued by the server in a response header and returned by the
  * client in an attestation credential.
@@ -1045,6 +1265,11 @@ export const nonce = structure<Nonce>('nonce', 46, ffi.kmip_nonce, [
   ['value', 'value', 'bytes'],
 ]);
 
+/** Typed factory helper for `Nonce` with runtime validation on conversion. */
+export function makeNonce(fields: Given<Nonce>): Given<Nonce> {
+  return fields;
+}
+
 /** A *Ticket*, returned by the *Login* operation. */
 export interface Ticket {
   /** *Ticket Type*. */
@@ -1059,6 +1284,11 @@ export const ticket = structure<Ticket>('ticket', 47, ffi.kmip_ticket, [
   ['ticketValue', 'ticket_value', 'bytes', true],
 ]);
 
+/** Typed factory helper for `Ticket` with runtime validation on conversion. */
+export function makeTicket(fields: Given<Ticket>): Given<Ticket> {
+  return fields;
+}
+
 /** A *Credential* of type *Username and Password*. */
 export interface CredentialUsernameAndPassword {
   /** *Username*. */
@@ -1072,6 +1302,11 @@ export const credentialUsernameAndPassword = structure<CredentialUsernameAndPass
   ['username', 'username', 'text'],
   ['password', 'password', 'optional_text', true],
 ]);
+
+/** Typed factory helper for `CredentialUsernameAndPassword` with runtime validation on conversion. */
+export function makeCredentialUsernameAndPassword(fields: Given<CredentialUsernameAndPassword>): Given<CredentialUsernameAndPassword> {
+  return fields;
+}
 
 /**
  * A *Credential* of type *Device*: identifies a device rather than a
@@ -1102,6 +1337,11 @@ export const credentialDevice = structure<CredentialDevice>('credentialDevice', 
   ['mediaIdentifier', 'media_identifier', 'optional_text'],
 ]);
 
+/** Typed factory helper for `CredentialDevice` with runtime validation on conversion. */
+export function makeCredentialDevice(fields: Given<CredentialDevice>): Given<CredentialDevice> {
+  return fields;
+}
+
 /**
  * A *Credential* of type *Attestation*: proof of the state of the
  * client's platform.
@@ -1125,6 +1365,11 @@ export const credentialAttestation = structure<CredentialAttestation>('credentia
   ['attestationAssertion', 'attestation_assertion', 'optional_bytes'],
 ]);
 
+/** Typed factory helper for `CredentialAttestation` with runtime validation on conversion. */
+export function makeCredentialAttestation(fields: Given<CredentialAttestation>): Given<CredentialAttestation> {
+  return fields;
+}
+
 /** A *Credential* of type *One Time Password*. */
 export interface CredentialOneTimePassword {
   /** *Username*. */
@@ -1141,6 +1386,11 @@ export const credentialOneTimePassword = structure<CredentialOneTimePassword>('c
   ['password', 'password', 'optional_text', true],
   ['oneTimePassword', 'one_time_password', 'text', true],
 ]);
+
+/** Typed factory helper for `CredentialOneTimePassword` with runtime validation on conversion. */
+export function makeCredentialOneTimePassword(fields: Given<CredentialOneTimePassword>): Given<CredentialOneTimePassword> {
+  return fields;
+}
 
 /** A *Credential* of type *Hashed Password*. */
 export interface CredentialHashedPassword {
@@ -1162,6 +1412,11 @@ export const credentialHashedPassword = structure<CredentialHashedPassword>('cre
   ['hashedPassword', 'hashed_password', 'bytes', true],
 ]);
 
+/** Typed factory helper for `CredentialHashedPassword` with runtime validation on conversion. */
+export function makeCredentialHashedPassword(fields: Given<CredentialHashedPassword>): Given<CredentialHashedPassword> {
+  return fields;
+}
+
 /**
  * A *Credential* of type *Ticket*: a ticket obtained from a previous
  * *Login*.
@@ -1175,6 +1430,11 @@ export interface CredentialTicket {
 export const credentialTicket = structure<CredentialTicket>('credentialTicket', 53, ffi.kmip_credential_ticket, [
   ['ticket', 'ticket', 'nested', false, ticket],
 ]);
+
+/** Typed factory helper for `CredentialTicket` with runtime validation on conversion. */
+export function makeCredentialTicket(fields: Given<CredentialTicket>): Given<CredentialTicket> {
+  return fields;
+}
 
 /**
  * A *Credential* of type *Password*: a password alone, in the clear or
@@ -1204,6 +1464,11 @@ export const credentialPassword = structure<CredentialPassword>('credentialPassw
   ['iterationCount', 'iteration_count', 'optional:int32_t'],
 ]);
 
+/** Typed factory helper for `CredentialPassword` with runtime validation on conversion. */
+export function makeCredentialPassword(fields: Given<CredentialPassword>): Given<CredentialPassword> {
+  return fields;
+}
+
 /**
  * A *Credential* of type *Certificate*: the certificate of who sends the
  * request. KMIP 3.0, which names the type and gives its value no layout:
@@ -1224,6 +1489,11 @@ export const credentialCertificate = structure<CredentialCertificate>('credentia
   ['certificateType', 'certificate_type', 'enumeration'],
   ['certificateValue', 'certificate_value', 'bytes'],
 ]);
+
+/** Typed factory helper for `CredentialCertificate` with runtime validation on conversion. */
+export function makeCredentialCertificate(fields: Given<CredentialCertificate>): Given<CredentialCertificate> {
+  return fields;
+}
 
 /**
  * *Derivation Parameters*: the inputs of a key derivation besides the
@@ -1254,6 +1524,11 @@ export const derivationParameters = structure<DerivationParameters>('derivationP
   ['iterationCount', 'iteration_count', 'optional:int32_t'],
 ]);
 
+/** Typed factory helper for `DerivationParameters` with runtime validation on conversion. */
+export function makeDerivationParameters(fields: Given<DerivationParameters>): Given<DerivationParameters> {
+  return fields;
+}
+
 /** *Operations*: a list of operations. */
 export interface Operations {
   /** *Operation*, once for each. */
@@ -1265,6 +1540,11 @@ export const operations = structure<Operations>('operations', 57, ffi.kmip_opera
   ['operations', 'operations', 'enumerations'],
 ]);
 
+/** Typed factory helper for `Operations` with runtime validation on conversion. */
+export function makeOperations(fields: Given<Operations>): Given<Operations> {
+  return fields;
+}
+
 /** *Object Types*: a list of object types. */
 export interface ObjectTypes {
   /** *Object Type*, once for each. */
@@ -1275,6 +1555,11 @@ export interface ObjectTypes {
 export const objectTypes = structure<ObjectTypes>('objectTypes', 58, ffi.kmip_object_types, [
   ['objectTypes', 'object_types', 'enumerations'],
 ]);
+
+/** Typed factory helper for `ObjectTypes` with runtime validation on conversion. */
+export function makeObjectTypes(fields: Given<ObjectTypes>): Given<ObjectTypes> {
+  return fields;
+}
 
 /**
  * *Object Groups*: a list of object groups.
@@ -1293,6 +1578,11 @@ export interface ObjectGroups {
 export const objectGroups = structure<ObjectGroups>('objectGroups', 59, ffi.kmip_object_groups, [
   ['groups', 'groups', 'ids'],
 ]);
+
+/** Typed factory helper for `ObjectGroups` with runtime validation on conversion. */
+export function makeObjectGroups(fields: Given<ObjectGroups>): Given<ObjectGroups> {
+  return fields;
+}
 
 /**
  * *Object Defaults*: the attributes the server gives to new objects of
@@ -1321,6 +1611,11 @@ export const objectDefaults = structure<ObjectDefaults>('objectDefaults', 60, ff
   ['objectGroups', 'object_groups', 'nested', false, objectGroups],
 ]);
 
+/** Typed factory helper for `ObjectDefaults` with runtime validation on conversion. */
+export function makeObjectDefaults(fields: Given<ObjectDefaults>): Given<ObjectDefaults> {
+  return fields;
+}
+
 /** *Defaults Information*: the defaults of the server. */
 export interface DefaultsInformation {
   /** *Object Defaults*, once for each set of object types. */
@@ -1331,6 +1626,11 @@ export interface DefaultsInformation {
 export const defaultsInformation = structure<DefaultsInformation>('defaultsInformation', 61, ffi.kmip_defaults_information, [
   ['objectDefaults', 'object_defaults', 'nested_list', false, objectDefaults],
 ]);
+
+/** Typed factory helper for `DefaultsInformation` with runtime validation on conversion. */
+export function makeDefaultsInformation(fields: Given<DefaultsInformation>): Given<DefaultsInformation> {
+  return fields;
+}
 
 /** *Constraint*: attribute values the server requires of some objects. */
 export interface Constraint {
@@ -1349,6 +1649,11 @@ export const constraint = structure<Constraint>('constraint', 62, ffi.kmip_const
   ['attributes', 'attributes', 'optional_attributes'],
 ]);
 
+/** Typed factory helper for `Constraint` with runtime validation on conversion. */
+export function makeConstraint(fields: Given<Constraint>): Given<Constraint> {
+  return fields;
+}
+
 /** *Constraints*: the constraints the server applies. */
 export interface Constraints {
   /** *Constraint*, once for each. */
@@ -1360,6 +1665,11 @@ export const constraints = structure<Constraints>('constraints', 63, ffi.kmip_co
   ['constraints', 'constraints', 'nested_list', false, constraint],
 ]);
 
+/** Typed factory helper for `Constraints` with runtime validation on conversion. */
+export function makeConstraints(fields: Given<Constraints>): Given<Constraints> {
+  return fields;
+}
+
 /** *Objects*: a list of managed objects. */
 export interface Objects {
   /** *Unique Identifier*, once for each. */
@@ -1370,6 +1680,11 @@ export interface Objects {
 export const objects = structure<Objects>('objects', 64, ffi.kmip_objects, [
   ['uniqueIdentifiers', 'unique_identifiers', 'ids'],
 ]);
+
+/** Typed factory helper for `Objects` with runtime validation on conversion. */
+export function makeObjects(fields: Given<Objects>): Given<Objects> {
+  return fields;
+}
 
 /** *Right*: something the holder of a ticket may do. */
 export interface Right {
@@ -1391,6 +1706,11 @@ export const right = structure<Right>('right', 65, ffi.kmip_right, [
   ['objectGroups', 'object_groups', 'nested', false, objectGroups],
 ]);
 
+/** Typed factory helper for `Right` with runtime validation on conversion. */
+export function makeRight(fields: Given<Right>): Given<Right> {
+  return fields;
+}
+
 /** *Rights*: what the holder of a ticket may do. */
 export interface Rights {
   /** *Right*, once for each. */
@@ -1401,6 +1721,11 @@ export interface Rights {
 export const rights = structure<Rights>('rights', 66, ffi.kmip_rights, [
   ['rights', 'rights', 'nested_list', false, right],
 ]);
+
+/** Typed factory helper for `Rights` with runtime validation on conversion. */
+export function makeRights(fields: Given<Rights>): Given<Rights> {
+  return fields;
+}
 
 /**
  * *Server Information*: what a server says about itself. All of it is for
@@ -1443,6 +1768,11 @@ export const serverInformation = structure<ServerInformation>('serverInformation
   ['vendorSpecific', 'vendor_specific', 'items'],
 ]);
 
+/** Typed factory helper for `ServerInformation` with runtime validation on conversion. */
+export function makeServerInformation(fields: Given<ServerInformation>): Given<ServerInformation> {
+  return fields;
+}
+
 /** *Extension Information*: an item a vendor added to the protocol. */
 export interface ExtensionInformation {
   /** *Extension Name*. */
@@ -1478,6 +1808,11 @@ export const extensionInformation = structure<ExtensionInformation>('extensionIn
   ['extensionDescription', 'extension_description', 'optional_text'],
 ]);
 
+/** Typed factory helper for `ExtensionInformation` with runtime validation on conversion. */
+export function makeExtensionInformation(fields: Given<ExtensionInformation>): Given<ExtensionInformation> {
+  return fields;
+}
+
 /** *Profile Version*. */
 export interface ProfileVersion {
   /** *Profile Version Major*. */
@@ -1491,6 +1826,11 @@ export const profileVersion = structure<ProfileVersion>('profileVersion', 69, ff
   ['major', 'major', 'value:int32_t'],
   ['minor', 'minor', 'value:int32_t'],
 ]);
+
+/** Typed factory helper for `ProfileVersion` with runtime validation on conversion. */
+export function makeProfileVersion(fields: Given<ProfileVersion>): Given<ProfileVersion> {
+  return fields;
+}
 
 /** *Profile Information*: a profile the server conforms to. */
 export interface ProfileInformation {
@@ -1511,6 +1851,11 @@ export const profileInformation = structure<ProfileInformation>('profileInformat
   ['serverUri', 'server_uri', 'optional_text'],
   ['serverPort', 'server_port', 'optional:int32_t'],
 ]);
+
+/** Typed factory helper for `ProfileInformation` with runtime validation on conversion. */
+export function makeProfileInformation(fields: Given<ProfileInformation>): Given<ProfileInformation> {
+  return fields;
+}
 
 /**
  * *Validation Information*: a formal validation of the server, such as
@@ -1556,6 +1901,11 @@ export const validationInformation = structure<ValidationInformation>('validatio
   ['validationProfiles', 'validation_profiles', 'texts'],
 ]);
 
+/** Typed factory helper for `ValidationInformation` with runtime validation on conversion. */
+export function makeValidationInformation(fields: Given<ValidationInformation>): Given<ValidationInformation> {
+  return fields;
+}
+
 /** *Capability Information*: optional behaviour the server has. */
 export interface CapabilityInformation {
   /** *Streaming Capability*: multi-part cryptographic operations. */
@@ -1597,6 +1947,11 @@ export const capabilityInformation = structure<CapabilityInformation>('capabilit
   ['performsCrlChecks', 'performs_crl_checks', 'optional:bool'],
 ]);
 
+/** Typed factory helper for `CapabilityInformation` with runtime validation on conversion. */
+export function makeCapabilityInformation(fields: Given<CapabilityInformation>): Given<CapabilityInformation> {
+  return fields;
+}
+
 /**
  * *Credential Information*: the credentials the server accepts.
  * KMIP 3.0.
@@ -1611,6 +1966,11 @@ export const credentialInformation = structure<CredentialInformation>('credentia
   ['credentialTypes', 'credential_types', 'enumerations'],
 ]);
 
+/** Typed factory helper for `CredentialInformation` with runtime validation on conversion. */
+export function makeCredentialInformation(fields: Given<CredentialInformation>): Given<CredentialInformation> {
+  return fields;
+}
+
 /** *Asynchronous Correlation Values*: a list of them. */
 export interface AsynchronousCorrelationValues {
   /** *Asynchronous Correlation Value*, once for each. */
@@ -1621,6 +1981,11 @@ export interface AsynchronousCorrelationValues {
 export const asynchronousCorrelationValues = structure<AsynchronousCorrelationValues>('asynchronousCorrelationValues', 74, ffi.kmip_asynchronous_correlation_values, [
   ['values', 'values', 'bytes_list'],
 ]);
+
+/** Typed factory helper for `AsynchronousCorrelationValues` with runtime validation on conversion. */
+export function makeAsynchronousCorrelationValues(fields: Given<AsynchronousCorrelationValues>): Given<AsynchronousCorrelationValues> {
+  return fields;
+}
 
 /**
  * *Asynchronous Request*: the state of a request the server is
@@ -1648,6 +2013,11 @@ export const asynchronousRequest = structure<AsynchronousRequest>('asynchronousR
   ['processingStage', 'processing_stage', 'enumeration'],
 ]);
 
+/** Typed factory helper for `AsynchronousRequest` with runtime validation on conversion. */
+export function makeAsynchronousRequest(fields: Given<AsynchronousRequest>): Given<AsynchronousRequest> {
+  return fields;
+}
+
 /** A *Message Extension*: vendor-specific data attached to a batch item. */
 export interface MessageExtension {
   /** *Vendor Identification*. */
@@ -1667,3 +2037,8 @@ export const messageExtension = structure<MessageExtension>('messageExtension', 
   ['criticalityIndicator', 'criticality_indicator', 'value:bool'],
   ['vendorExtension', 'vendor_extension', 'items'],
 ]);
+
+/** Typed factory helper for `MessageExtension` with runtime validation on conversion. */
+export function makeMessageExtension(fields: Given<MessageExtension>): Given<MessageExtension> {
+  return fields;
+}

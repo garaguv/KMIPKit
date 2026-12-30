@@ -30,12 +30,18 @@ public sealed class KeyValueLocation : KmipStructure
     /// </summary>
     public string Value { get; set; } = null!;
 
+    /// <summary>Sets <see cref="Value"/> and returns this instance for fluent chaining.</summary>
+    public KeyValueLocation WithValue(string value) { Value = value; return this; }
+
     /// <summary>
     /// *Key Value Location Type*.
     /// Values of <c>KmipKit.Spec.KeyValueLocationType</c>.
     /// Required: 0 is none.
     /// </summary>
     public uint LocationType { get; set; }
+
+    /// <summary>Sets <see cref="LocationType"/> and returns this instance for fluent chaining.</summary>
+    public KeyValueLocation WithLocationType(uint value) { LocationType = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

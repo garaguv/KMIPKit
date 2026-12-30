@@ -3,6 +3,7 @@
 #pragma once
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "kmipkit/item.hpp"
@@ -18,6 +19,13 @@ struct MessageExtension {
     bool criticality_indicator{};
     /// The fields of the *Vendor Extension* structure.
     std::vector<Item> vendor_extension{};
+
+    /// Sets `vendor_identification` and returns `*this` for fluent chaining.
+    MessageExtension& with_vendor_identification(std::string value) { vendor_identification = std::move(value); return *this; }
+    /// Sets `criticality_indicator` and returns `*this` for fluent chaining.
+    MessageExtension& with_criticality_indicator(bool value) { criticality_indicator = std::move(value); return *this; }
+    /// Sets `vendor_extension` and returns `*this` for fluent chaining.
+    MessageExtension& with_vendor_extension(std::vector<Item> value) { vendor_extension = std::move(value); return *this; }
 
     /// Its item. Throws `InvalidArgumentError` if a required field is unset, or
     /// `InvalidRequestError` if the fields cannot go together.

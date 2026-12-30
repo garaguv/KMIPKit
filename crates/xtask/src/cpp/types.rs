@@ -118,6 +118,7 @@ pub(super) fn header(types: &[Type], names: &Names) -> Result<String, String> {
          #include <cstdint>\n\
          #include <optional>\n\
          #include <string>\n\
+         #include <utility>\n\
          #include <vector>\n\n\
          #include \"kmipkit/attributes.hpp\"\n\
          #include \"kmipkit/generated/constants.hpp\"\n\
@@ -149,6 +150,7 @@ pub(super) fn alone(types: &[Type], names: &Names) -> Result<String, String> {
         "{NOTICE}\n\n\
          #pragma once\n\n\
          #include <string>\n\
+         #include <utility>\n\
          #include <vector>\n\n\
          #include \"kmipkit/item.hpp\"\n\n\
          namespace kmipkit::types {{\n"
@@ -165,11 +167,22 @@ fn structure(out: &mut String, each: &Type, names: &Names) -> Result<(), String>
     out.push('\n');
     doc_comment(out, "", &each.payload.docs);
     let _ = writeln!(out, "struct {name} {{");
-    for TypeField { field, crossing } in &type_fields(each, names)? {
+    let fields = type_fields(each, names)?;
+    for TypeField { field, crossing } in &fields {
         let mut docs = field.docs.clone();
         docs.extend(crossing.note.clone());
         doc_comment(out, "    ", &docs);
         let _ = writeln!(out, "    {} {}{{}};", crossing.cpp_type, name_of(field));
+    }
+    out.push('\n');
+    for TypeField { field, crossing } in &fields {
+        let member = name_of(field);
+        let _ = writeln!(
+            out,
+            "    /// Sets `{member}` and returns `*this` for fluent chaining.\n    \
+             {name}& with_{member}({} value) {{ {member} = std::move(value); return *this; }}",
+            crossing.cpp_type
+        );
     }
     let _ = writeln!(
         out,

@@ -30,11 +30,17 @@ public sealed class CertificateRequest : KmipStructure
     /// </summary>
     public uint CertificateRequestType { get; set; }
 
+    /// <summary>Sets <see cref="CertificateRequestType"/> and returns this instance for fluent chaining.</summary>
+    public CertificateRequest WithCertificateRequestType(uint value) { CertificateRequestType = value; return this; }
+
     /// <summary>
     /// *Certificate Request Value*.
     /// Required.
     /// </summary>
     public byte[] CertificateRequestValue { get; set; } = null!;
+
+    /// <summary>Sets <see cref="CertificateRequestValue"/> and returns this instance for fluent chaining.</summary>
+    public CertificateRequest WithCertificateRequestValue(byte[] value) { CertificateRequestValue = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

@@ -2146,10 +2146,6 @@ field of KMIP 3.0 makes a request of an older version fail when it is sent.
     let mut names = vec!["Structure".to_string()];
     for each in types {
         let class = &each.payload.name;
-        // `Item.protocol_version` and `Version`, written by hand.
-        if class == "ProtocolVersion" {
-            continue;
-        }
         names.push(class.clone());
         structure_class(&mut out, each, declarations).map_err(|e| format!("{class}: {e}"))?;
     }
@@ -2399,9 +2395,6 @@ pub(crate) fn names_module(
     // fields and the function that makes the item of each.
     for each in c_abi::load_types(root)? {
         let class = &each.payload.name;
-        if class == "ProtocolVersion" {
-            continue;
-        }
         let python = if package.exported.contains(class) {
             class.clone()
         } else {

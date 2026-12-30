@@ -2248,3 +2248,195 @@ mod phase0 {
         assert!(require_kem_usage_policy(None).is_err());
     }
 }
+
+mod phase3 {
+    use crate::Version;
+    use crate::protocol::attributes::{
+        AlternativeName, ApplicationSpecificInformation, Attribute, CryptographicDomainParameters,
+        CryptographicParameters, DeactivationReason, Digest, KeyValueLocation, Link, Name,
+        RevocationReason, RngParameters, RotateName, UsageLimits, X509CertificateIdentifier,
+        X509CertificateIssuer, X509CertificateSubject,
+    };
+    use crate::protocol::credential::{Credential, Nonce, Ticket};
+    use crate::protocol::message::MessageExtension;
+    use crate::protocol::objects::{
+        Certificate, CertificateRequest, DeviceCredential, HashedPasswordCredential, KeyBlock,
+        KeyInformation, KeyWrappingData, ManagedObject, OpaqueObject, OtpCredential,
+        PasswordCredential, PgpKey, SecretData, SplitKey,
+    };
+    use crate::protocol::operations::{
+        AsynchronousCorrelationValues, AsynchronousRequest, AttributeReference,
+        CapabilityInformation, Constraint, Constraints, CredentialInformation, DefaultsInformation,
+        DerivationParameters, ExtensionInformation, KeyWrappingSpecification, ObjectDefaults,
+        ObjectGroups, ObjectTypes, Objects, Operations, ProfileInformation, ProfileVersion,
+        ProtocolVersion, Right, Rights, ServerInformation, ValidationInformation,
+    };
+    use crate::protocol::{Identifier, Item};
+    use crate::spec::{
+        AlternativeNameType, AttestationType, BlockCipherMode, CertificateRequestType,
+        CertificateType, CredentialType, CryptographicAlgorithm, DeactivationReasonCode,
+        EncodingOption, HashingAlgorithm, KeyCompressionType, KeyFormatType, KeyValueLocationType,
+        LinkType, NameType, ObjectType, Operation, OtpAlgorithm, ProcessingStage, ProfileName,
+        RecommendedCurve, RevocationReasonCode, RngAlgorithm, RotateNameType, SecretDataType,
+        SplitKeyMethod, Tag, TicketType, UsageLimitsUnit, ValidationAuthorityType, ValidationType,
+        WrappingMethod,
+    };
+
+    #[test]
+    fn phase3_fluent_builders_cover_all_compound_types_and_auxiliary_groups() {
+        // 3.1 Structured attributes
+        let _ = Name::new("k").with_type(NameType::UninterpretedTextString);
+        let _ = RotateName::new("r").with_type(RotateNameType::UninterpretedTextString);
+        let _ = AlternativeName::new("a@example.com", AlternativeNameType::EmailAddress);
+        let _ = ApplicationSpecificInformation::new("ns").data("v");
+        let _ = CryptographicDomainParameters::default()
+            .with_qlength(256)
+            .with_curve(RecommendedCurve::P256);
+        let _ = Digest::new(HashingAlgorithm::Sha256)
+            .digest_value(vec![1; 32])
+            .key_format_type(KeyFormatType::Raw);
+        let _ = KeyValueLocation::new("uri://x", KeyValueLocationType::Uri);
+        let _ = Link::new(LinkType::PublicKeyLink, "pub-1");
+        let _ = RngParameters::new(RngAlgorithm::Drbg)
+            .cryptographic_algorithm(CryptographicAlgorithm::Aes)
+            .cryptographic_length(256)
+            .hashing_algorithm(HashingAlgorithm::Sha256)
+            .prediction_resistance(true);
+        let _ = RevocationReason::new(RevocationReasonCode::KeyCompromise).message("leaked");
+        let _ = DeactivationReason::new(DeactivationReasonCode::DeactivationDate).message("done");
+        let ul = UsageLimits::new(1000, UsageLimitsUnit::Object);
+        assert_eq!(ul.count, None);
+        assert_eq!(ul.clone().with_count(500).count, Some(500));
+        let _ = X509CertificateIdentifier::new(vec![1], vec![2]);
+        let _ = X509CertificateIssuer::new(vec![1]).alternative_name(vec![2]);
+        let _ = X509CertificateSubject::new(vec![1]).alternative_name(vec![2]);
+
+        // 3.2 Keys & wrapping
+        let ki = KeyInformation::new("kek-1").cryptographic_parameters(
+            CryptographicParameters::new().block_cipher_mode(BlockCipherMode::NISTKeyWrap),
+        );
+        let kwd = KeyWrappingData::new(WrappingMethod::Encrypt)
+            .encryption_key_information(ki.clone())
+            .encoding_option(EncodingOption::NoEncoding);
+        let kws = KeyWrappingSpecification::new(WrappingMethod::Encrypt)
+            .encryption_key_information(ki)
+            .attribute_name("Name")
+            .encoding_option(EncodingOption::NoEncoding);
+        assert!(kws.encode(Tag::KeyWrappingSpecification, Version::V2_1).is_ok());
+        assert!(kws.encode(Tag::KeyWrappingSpecification, Version::V3_0).is_ok());
+
+        let kb_raw = KeyBlock::raw(vec![0u8; 32], CryptographicAlgorithm::Aes, 256)
+            .key_compression_type(KeyCompressionType::EcPublicKeyTypeUncompressed);
+        assert!(kb_raw.encode(Tag::KeyBlock, Version::V3_0).is_ok());
+        let kb_wrapped = KeyBlock::wrapped(KeyFormatType::Raw, vec![1u8; 40], kwd);
+        assert!(kb_wrapped.encode(Tag::KeyBlock, Version::V3_0).is_ok());
+        let kb_empty = KeyBlock::without_value(KeyFormatType::Raw);
+        assert!(kb_empty.encode(Tag::KeyBlock, Version::V3_0).is_ok());
+        let kb_seed = KeyBlock::seed_private_key(Some(vec![7u8; 32].into()), None);
+        assert!(kb_seed.encode(Tag::KeyBlock, Version::V3_0).is_ok());
+
+        // 3.3 Object bodies & credentials
+        let _ = ManagedObject::symmetric_key(kb_raw);
+        let _ = ManagedObject::certificate(Certificate::new(CertificateType::X509, vec![0x30]));
+        let _ = ManagedObject::certificate_request(CertificateRequest::new(
+            CertificateRequestType::Pkcs10,
+            vec![0x30],
+        ));
+        let _ = ManagedObject::opaque_object(OpaqueObject::new(0x8000_0001, vec![1, 2]));
+        let _ = ManagedObject::pgp_key(PgpKey::new(4, KeyBlock::opaque(vec![1])));
+        let _ = ManagedObject::secret_data(SecretData::new(
+            SecretDataType::Password,
+            KeyBlock::new(KeyFormatType::Raw, vec![1, 2]),
+        ));
+        let _ = ManagedObject::split_key(
+            SplitKey::new(
+                3,
+                1,
+                2,
+                SplitKeyMethod::Xor,
+                KeyBlock::new(KeyFormatType::Raw, vec![1]),
+            )
+            .prime_field_size(vec![0xFF]),
+        );
+        let _ = PasswordCredential::from_password("pw");
+        let _ = DeviceCredential::new().device_serial_number("sn-1");
+        let _ = OtpCredential::new(OtpAlgorithm::Totp).otp_digits(6);
+        let _ = HashedPasswordCredential::new(vec![0u8; 32], vec![1u8; 32])
+            .hashing_algorithm(HashingAlgorithm::Sha256);
+
+        // 3.4 Auth, nonce & tickets
+        let ticket = Ticket::new(TicketType::Login, vec![1, 2, 3]);
+        let nonce = Nonce::new(vec![1], vec![2]);
+        let _ = Credential::username_and_password("alice", Some("pw".into()));
+        let _ = Credential::device(Some("sn".into()), None);
+        let _ = Credential::attestation(nonce, AttestationType::TpmQuote, None, None);
+        let _ = Credential::one_time_password("alice", None, "123456");
+        let _ = Credential::hashed_password("alice", 1000, None, vec![0u8; 32]);
+        let _ = Credential::ticket(ticket);
+
+        // 3.5 Derivation, rights, constraints, defaults
+        let _ = DerivationParameters::new()
+            .salt(vec![1, 2])
+            .iteration_count(1000)
+            .derivation_data(vec![3, 4]);
+        let ops = Operations::new([Operation::Encrypt, Operation::Decrypt]);
+        let ots = ObjectTypes::new([ObjectType::SymmetricKey]);
+        let ogs = ObjectGroups::new(["g1"]);
+        let _ = DefaultsInformation::new([ObjectDefaults::for_type(
+            ObjectType::SymmetricKey,
+            vec![Attribute::Extractable(false)],
+        )
+        .object_groups(ogs.clone())]);
+        let _ = Constraints::new([Constraint::new(vec![Attribute::Sensitive(true)])
+            .object_types(ots)
+            .object_groups(ogs.clone())]);
+        let _ = Rights::new([Right::new()
+            .usage_limits(ul)
+            .operations(ops)
+            .objects(Objects::new(["k1"]))
+            .object_groups(ogs)]);
+
+        // 3.6 Versions, capabilities, extensions & async
+        assert_eq!(ProtocolVersion::new(3, 0).supported(), Some(Version::V3_0));
+        let _ = ServerInformation::new()
+            .server_name("kms")
+            .alternate_failover_endpoint("kms2:5696");
+        let _ = ExtensionInformation::new("ext").extension_attribute(true);
+        let _ = ProfileInformation::new(ProfileName::SymmetricKeyLifecycleClient)
+            .profile_version(ProfileVersion::new(2, 1));
+        let _ = ValidationInformation::new(
+            ValidationAuthorityType::NistCmvp,
+            140,
+            ValidationType::Hardware,
+            3,
+        )
+        .validation_profile("L3");
+        let _ = CapabilityInformation::new()
+            .streaming(true)
+            .asynchronous(true)
+            .quantum_safe(true)
+            .performs_crl_checks(true);
+        let _ = CredentialInformation::new([CredentialType::Password]);
+        let _ = AsynchronousCorrelationValues::new([vec![1, 2]]);
+        let _ = AsynchronousRequest::new(
+            vec![1, 2],
+            Operation::Create,
+            1000,
+            ProcessingStage::Submitted,
+        );
+        let _ = MessageExtension::new("x.vendor", false, Vec::new());
+
+        // 3.7 Auxiliary groups: Identifier & AttributeReference
+        assert_eq!(Identifier::by_name("my-key"), Identifier::Name("my-key".into()));
+        assert_eq!(Identifier::reference("id-1"), Identifier::Reference("id-1".into()));
+        assert_eq!(Identifier::batch_index(-1), Identifier::Index(-1));
+        assert_eq!(
+            AttributeReference::standard(Tag::Name),
+            AttributeReference::from(Tag::Name)
+        );
+        assert_eq!(
+            AttributeReference::vendor("x.v", "tier"),
+            AttributeReference::from(("x.v", "tier"))
+        );
+    }
+}

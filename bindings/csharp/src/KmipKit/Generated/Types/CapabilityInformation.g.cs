@@ -38,11 +38,17 @@ public sealed class CapabilityInformation : KmipStructure
     /// </summary>
     public bool? StreamingCapability { get; set; }
 
+    /// <summary>Sets <see cref="StreamingCapability"/> and returns this instance for fluent chaining.</summary>
+    public CapabilityInformation WithStreamingCapability(bool? value) { StreamingCapability = value; return this; }
+
     /// <summary>
     /// *Asynchronous Capability*: asynchronous operations.
     /// Null if absent.
     /// </summary>
     public bool? AsynchronousCapability { get; set; }
+
+    /// <summary>Sets <see cref="AsynchronousCapability"/> and returns this instance for fluent chaining.</summary>
+    public CapabilityInformation WithAsynchronousCapability(bool? value) { AsynchronousCapability = value; return this; }
 
     /// <summary>
     /// *Attestation Capability*.
@@ -50,17 +56,26 @@ public sealed class CapabilityInformation : KmipStructure
     /// </summary>
     public bool? AttestationCapability { get; set; }
 
+    /// <summary>Sets <see cref="AttestationCapability"/> and returns this instance for fluent chaining.</summary>
+    public CapabilityInformation WithAttestationCapability(bool? value) { AttestationCapability = value; return this; }
+
     /// <summary>
     /// *Batch Undo Capability*: undoing a batch that fails.
     /// Null if absent.
     /// </summary>
     public bool? BatchUndoCapability { get; set; }
 
+    /// <summary>Sets <see cref="BatchUndoCapability"/> and returns this instance for fluent chaining.</summary>
+    public CapabilityInformation WithBatchUndoCapability(bool? value) { BatchUndoCapability = value; return this; }
+
     /// <summary>
     /// *Batch Continue Capability*: continuing a batch after a failure.
     /// Null if absent.
     /// </summary>
     public bool? BatchContinueCapability { get; set; }
+
+    /// <summary>Sets <see cref="BatchContinueCapability"/> and returns this instance for fluent chaining.</summary>
+    public CapabilityInformation WithBatchContinueCapability(bool? value) { BatchContinueCapability = value; return this; }
 
     /// <summary>
     /// *Unwrap Mode*: when the server unwraps the keys it is given.
@@ -69,12 +84,18 @@ public sealed class CapabilityInformation : KmipStructure
     /// </summary>
     public uint UnwrapMode { get; set; }
 
+    /// <summary>Sets <see cref="UnwrapMode"/> and returns this instance for fluent chaining.</summary>
+    public CapabilityInformation WithUnwrapMode(uint value) { UnwrapMode = value; return this; }
+
     /// <summary>
     /// *Destroy Action*: what destroying key material does.
     /// Values of <c>KmipKit.Spec.DestroyAction</c>.
     /// 0 if absent.
     /// </summary>
     public uint DestroyAction { get; set; }
+
+    /// <summary>Sets <see cref="DestroyAction"/> and returns this instance for fluent chaining.</summary>
+    public CapabilityInformation WithDestroyAction(uint value) { DestroyAction = value; return this; }
 
     /// <summary>
     /// *Shredding Algorithm*.
@@ -83,6 +104,9 @@ public sealed class CapabilityInformation : KmipStructure
     /// </summary>
     public uint ShreddingAlgorithm { get; set; }
 
+    /// <summary>Sets <see cref="ShreddingAlgorithm"/> and returns this instance for fluent chaining.</summary>
+    public CapabilityInformation WithShreddingAlgorithm(uint value) { ShreddingAlgorithm = value; return this; }
+
     /// <summary>
     /// *RNG Mode*.
     /// Values of <c>KmipKit.Spec.RngMode</c>.
@@ -90,17 +114,26 @@ public sealed class CapabilityInformation : KmipStructure
     /// </summary>
     public uint RngMode { get; set; }
 
+    /// <summary>Sets <see cref="RngMode"/> and returns this instance for fluent chaining.</summary>
+    public CapabilityInformation WithRngMode(uint value) { RngMode = value; return this; }
+
     /// <summary>
     /// *Quantum Safe Capability*.
     /// Null if absent.
     /// </summary>
     public bool? QuantumSafeCapability { get; set; }
 
+    /// <summary>Sets <see cref="QuantumSafeCapability"/> and returns this instance for fluent chaining.</summary>
+    public CapabilityInformation WithQuantumSafeCapability(bool? value) { QuantumSafeCapability = value; return this; }
+
     /// <summary>
     /// *Performs CRL Checks*. KMIP 3.0.
     /// Null if absent.
     /// </summary>
     public bool? PerformsCrlChecks { get; set; }
+
+    /// <summary>Sets <see cref="PerformsCrlChecks"/> and returns this instance for fluent chaining.</summary>
+    public CapabilityInformation WithPerformsCrlChecks(bool? value) { PerformsCrlChecks = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

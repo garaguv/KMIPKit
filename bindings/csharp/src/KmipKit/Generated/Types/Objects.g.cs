@@ -28,6 +28,9 @@ public sealed class Objects : KmipStructure
     /// </summary>
     public IReadOnlyList<Id> UniqueIdentifiers { get; set; } = [];
 
+    /// <summary>Sets <see cref="UniqueIdentifiers"/> and returns this instance for fluent chaining.</summary>
+    public Objects WithUniqueIdentifiers(IReadOnlyList<Id> value) { UniqueIdentifiers = value; return this; }
+
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field
     /// or has one this class has no place for: the message names it.</exception>

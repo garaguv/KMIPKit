@@ -36,11 +36,17 @@ public sealed class TransparentRsaPrivateKey : KmipStructure
     /// </summary>
     public byte[] Modulus { get; set; } = null!;
 
+    /// <summary>Sets <see cref="Modulus"/> and returns this instance for fluent chaining.</summary>
+    public TransparentRsaPrivateKey WithModulus(byte[] value) { Modulus = value; return this; }
+
     /// <summary>
     /// *Private Exponent*.
     /// Null if absent.
     /// </summary>
     public byte[]? PrivateExponent { get; set; }
+
+    /// <summary>Sets <see cref="PrivateExponent"/> and returns this instance for fluent chaining.</summary>
+    public TransparentRsaPrivateKey WithPrivateExponent(byte[]? value) { PrivateExponent = value; return this; }
 
     /// <summary>
     /// *Public Exponent*.
@@ -48,11 +54,17 @@ public sealed class TransparentRsaPrivateKey : KmipStructure
     /// </summary>
     public byte[]? PublicExponent { get; set; }
 
+    /// <summary>Sets <see cref="PublicExponent"/> and returns this instance for fluent chaining.</summary>
+    public TransparentRsaPrivateKey WithPublicExponent(byte[]? value) { PublicExponent = value; return this; }
+
     /// <summary>
     /// *P*.
     /// Null if absent.
     /// </summary>
     public byte[]? P { get; set; }
+
+    /// <summary>Sets <see cref="P"/> and returns this instance for fluent chaining.</summary>
+    public TransparentRsaPrivateKey WithP(byte[]? value) { P = value; return this; }
 
     /// <summary>
     /// *Q*.
@@ -60,11 +72,17 @@ public sealed class TransparentRsaPrivateKey : KmipStructure
     /// </summary>
     public byte[]? Q { get; set; }
 
+    /// <summary>Sets <see cref="Q"/> and returns this instance for fluent chaining.</summary>
+    public TransparentRsaPrivateKey WithQ(byte[]? value) { Q = value; return this; }
+
     /// <summary>
     /// *Prime Exponent P*.
     /// Null if absent.
     /// </summary>
     public byte[]? PrimeExponentP { get; set; }
+
+    /// <summary>Sets <see cref="PrimeExponentP"/> and returns this instance for fluent chaining.</summary>
+    public TransparentRsaPrivateKey WithPrimeExponentP(byte[]? value) { PrimeExponentP = value; return this; }
 
     /// <summary>
     /// *Prime Exponent Q*.
@@ -72,11 +90,17 @@ public sealed class TransparentRsaPrivateKey : KmipStructure
     /// </summary>
     public byte[]? PrimeExponentQ { get; set; }
 
+    /// <summary>Sets <see cref="PrimeExponentQ"/> and returns this instance for fluent chaining.</summary>
+    public TransparentRsaPrivateKey WithPrimeExponentQ(byte[]? value) { PrimeExponentQ = value; return this; }
+
     /// <summary>
     /// *CRT Coefficient*.
     /// Null if absent.
     /// </summary>
     public byte[]? CrtCoefficient { get; set; }
+
+    /// <summary>Sets <see cref="CrtCoefficient"/> and returns this instance for fluent chaining.</summary>
+    public TransparentRsaPrivateKey WithCrtCoefficient(byte[]? value) { CrtCoefficient = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

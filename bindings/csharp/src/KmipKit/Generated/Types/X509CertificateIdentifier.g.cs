@@ -30,11 +30,17 @@ public sealed class X509CertificateIdentifier : KmipStructure
     /// </summary>
     public byte[] IssuerDistinguishedName { get; set; } = null!;
 
+    /// <summary>Sets <see cref="IssuerDistinguishedName"/> and returns this instance for fluent chaining.</summary>
+    public X509CertificateIdentifier WithIssuerDistinguishedName(byte[] value) { IssuerDistinguishedName = value; return this; }
+
     /// <summary>
     /// *Certificate Serial Number*.
     /// Required.
     /// </summary>
     public byte[] CertificateSerialNumber { get; set; } = null!;
+
+    /// <summary>Sets <see cref="CertificateSerialNumber"/> and returns this instance for fluent chaining.</summary>
+    public X509CertificateIdentifier WithCertificateSerialNumber(byte[] value) { CertificateSerialNumber = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

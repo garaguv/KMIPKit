@@ -38,6 +38,9 @@ public sealed class RngParameters : KmipStructure
     /// </summary>
     public uint RngAlgorithm { get; set; }
 
+    /// <summary>Sets <see cref="RngAlgorithm"/> and returns this instance for fluent chaining.</summary>
+    public RngParameters WithRngAlgorithm(uint value) { RngAlgorithm = value; return this; }
+
     /// <summary>
     /// *Cryptographic Algorithm*.
     /// Values of <c>KmipKit.Spec.CryptographicAlgorithm</c>.
@@ -45,11 +48,17 @@ public sealed class RngParameters : KmipStructure
     /// </summary>
     public uint CryptographicAlgorithm { get; set; }
 
+    /// <summary>Sets <see cref="CryptographicAlgorithm"/> and returns this instance for fluent chaining.</summary>
+    public RngParameters WithCryptographicAlgorithm(uint value) { CryptographicAlgorithm = value; return this; }
+
     /// <summary>
     /// *Cryptographic Length*.
     /// Null if absent.
     /// </summary>
     public int? CryptographicLength { get; set; }
+
+    /// <summary>Sets <see cref="CryptographicLength"/> and returns this instance for fluent chaining.</summary>
+    public RngParameters WithCryptographicLength(int? value) { CryptographicLength = value; return this; }
 
     /// <summary>
     /// *Hashing Algorithm*.
@@ -58,12 +67,18 @@ public sealed class RngParameters : KmipStructure
     /// </summary>
     public uint HashingAlgorithm { get; set; }
 
+    /// <summary>Sets <see cref="HashingAlgorithm"/> and returns this instance for fluent chaining.</summary>
+    public RngParameters WithHashingAlgorithm(uint value) { HashingAlgorithm = value; return this; }
+
     /// <summary>
     /// *DRBG Algorithm*.
     /// Values of <c>KmipKit.Spec.DrbgAlgorithm</c>.
     /// 0 if absent.
     /// </summary>
     public uint DrbgAlgorithm { get; set; }
+
+    /// <summary>Sets <see cref="DrbgAlgorithm"/> and returns this instance for fluent chaining.</summary>
+    public RngParameters WithDrbgAlgorithm(uint value) { DrbgAlgorithm = value; return this; }
 
     /// <summary>
     /// *Recommended Curve*.
@@ -72,6 +87,9 @@ public sealed class RngParameters : KmipStructure
     /// </summary>
     public uint RecommendedCurve { get; set; }
 
+    /// <summary>Sets <see cref="RecommendedCurve"/> and returns this instance for fluent chaining.</summary>
+    public RngParameters WithRecommendedCurve(uint value) { RecommendedCurve = value; return this; }
+
     /// <summary>
     /// *FIPS186 Variation*.
     /// Values of <c>KmipKit.Spec.Fips186Variation</c>.
@@ -79,11 +97,17 @@ public sealed class RngParameters : KmipStructure
     /// </summary>
     public uint Fips186Variation { get; set; }
 
+    /// <summary>Sets <see cref="Fips186Variation"/> and returns this instance for fluent chaining.</summary>
+    public RngParameters WithFips186Variation(uint value) { Fips186Variation = value; return this; }
+
     /// <summary>
     /// *Prediction Resistance*.
     /// Null if absent.
     /// </summary>
     public bool? PredictionResistance { get; set; }
+
+    /// <summary>Sets <see cref="PredictionResistance"/> and returns this instance for fluent chaining.</summary>
+    public RngParameters WithPredictionResistance(bool? value) { PredictionResistance = value; return this; }
 
     /// <summary>
     /// The tag of its item: <c>RngParameters</c> if absent, or <c>RandomNumberGenerator</c>.
@@ -92,6 +116,9 @@ public sealed class RngParameters : KmipStructure
     /// 0 if absent.
     /// </summary>
     public uint Tag { get; set; }
+
+    /// <summary>Sets <see cref="Tag"/> and returns this instance for fluent chaining.</summary>
+    public RngParameters WithTag(uint value) { Tag = value; return this; }
 
     /// <summary>What an item says: a field of a response, an attribute, an object.</summary>
     /// <exception cref="KmipException">The item is another structure, lacks a required field

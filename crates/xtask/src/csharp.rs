@@ -1862,6 +1862,13 @@ fn type_class(each: &ffi::Type, classes: &BTreeSet<String>) -> Result<String, St
             "    public {} {} {{ get; set; }}{}\n",
             field.csharp, field.property, field.unset
         );
+        let _ = writeln!(
+            out,
+            "    /// <summary>Sets <see cref=\"{prop}\"/> and returns this instance for fluent chaining.</summary>\n    \
+             public {class} With{prop}({ty} value) {{ {prop} = value; return this; }}\n",
+            prop = field.property,
+            ty = field.csharp,
+        );
     }
     let _ = writeln!(
         out,
