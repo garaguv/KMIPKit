@@ -24,6 +24,14 @@ public sealed class Handler
     /// <summary>Callback invoked for a server-to-client Query request.</summary>
     public Func<QueryRequest, KmipVersion, QueryResponse, QueryResponse?>? QueryHandler { get; set; }
 
+    /// <summary>Callback invoked for a server-to-client DiscoverVersions request.</summary>
+    public Func<DiscoverVersionsRequest, KmipVersion, DiscoverVersionsResponse, DiscoverVersionsResponse?>?
+        DiscoverVersionsHandler { get; set; }
+
+    /// <summary>Callback invoked for a server-to-client SetEndpointRole request.</summary>
+    public Func<SetEndpointRoleRequest, KmipVersion, SetEndpointRoleResponse, SetEndpointRoleResponse?>?
+        SetEndpointRoleHandler { get; set; }
+
     /// <summary>Callback invoked when each server message arrives, before its items are dispatched.</summary>
     public Action<KmipVersion>? MessageHandler { get; set; }
 
@@ -50,6 +58,22 @@ public sealed class Handler
     public Handler OnQuery(Func<QueryRequest, KmipVersion, QueryResponse, QueryResponse?>? handler)
     {
         QueryHandler = handler;
+        return this;
+    }
+
+    /// <summary>Fluent setter for <see cref="DiscoverVersionsHandler"/>.</summary>
+    public Handler OnDiscoverVersions(
+        Func<DiscoverVersionsRequest, KmipVersion, DiscoverVersionsResponse, DiscoverVersionsResponse?>? handler)
+    {
+        DiscoverVersionsHandler = handler;
+        return this;
+    }
+
+    /// <summary>Fluent setter for <see cref="SetEndpointRoleHandler"/>.</summary>
+    public Handler OnSetEndpointRole(
+        Func<SetEndpointRoleRequest, KmipVersion, SetEndpointRoleResponse, SetEndpointRoleResponse?>? handler)
+    {
+        SetEndpointRoleHandler = handler;
         return this;
     }
 
@@ -90,6 +114,10 @@ public sealed class Handler
             h->OnPut = set.PutHandler is null ? 0 : Upcalls.OnPutPtr;
             h->OnNotify = set.NotifyHandler is null ? 0 : Upcalls.OnNotifyPtr;
             h->OnQuery = set.QueryHandler is null ? 0 : Upcalls.OnQueryPtr;
+            h->OnDiscoverVersions =
+                set.DiscoverVersionsHandler is null ? 0 : Upcalls.OnDiscoverVersionsPtr;
+            h->OnSetEndpointRole =
+                set.SetEndpointRoleHandler is null ? 0 : Upcalls.OnSetEndpointRolePtr;
             h->OnMessage = set.MessageHandler is null ? 0 : Upcalls.OnMessagePtr;
             h->OnMessageExtensions = set.MessageExtensionsHandler is null ? 0 : Upcalls.OnMessageExtensionsPtr;
             return action(arena, (nint)h);

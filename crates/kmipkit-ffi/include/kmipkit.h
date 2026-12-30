@@ -5784,6 +5784,19 @@ typedef struct kmip_handler {
      * reason that nobody gave. False: what it returns is enough. From 1.6.0 on.
      */
     bool confirms;
+    /**
+     * A *Discover Versions* from the server. The response arrives filled with
+     * the library's default intersection; the function may modify it in place
+     * (keeping any pointed-to memory alive until the next callback or the end
+     * of serving). Null: the library's default answer.
+     */
+    uint32_t (*on_discover_versions)(void *, const kmip_discover_versions_request *, uint32_t, kmip_discover_versions_response *, kmip_refusal *);
+    /**
+     * A *Set Endpoint Role* from the server. The response arrives filled with
+     * the library's default echoed role; the function may modify it or refuse
+     * the transition. Null: the library's default answer.
+     */
+    uint32_t (*on_set_endpoint_role)(void *, const kmip_set_endpoint_role_request *, uint32_t, kmip_set_endpoint_role_response *, kmip_refusal *);
 } kmip_handler;
 
 /** A `kmip_handler` with nothing set. */

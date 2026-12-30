@@ -2098,11 +2098,13 @@ kmip_get_usage_allocation	Client.getUsageAllocation
 kmip_get_usage_allocation_request	GetUsageAllocationRequest
 kmip_get_usage_allocation_response	GetUsageAllocationResponse
 kmip_handler	Handler
+kmip_handler.on_discover_versions	Handler.onDiscoverVersions
 kmip_handler.on_message	Handler.onMessage
 kmip_handler.on_message_extensions	Handler.onMessageExtensions
 kmip_handler.on_notify	Handler.onNotify
 kmip_handler.on_put	Handler.onPut
 kmip_handler.on_query	Handler.onQuery
+kmip_handler.on_set_endpoint_role	Handler.onSetEndpointRole
 kmip_hash	Client.hash
 kmip_hash_request	HashRequest
 kmip_hash_response	HashResponse

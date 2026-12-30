@@ -9,7 +9,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use kmipkit::Version;
 use kmipkit::protocol::message::MessageExtension;
-use kmipkit::protocol::operations::{NotifyRequest, PutRequest, QueryRequest, QueryResponse};
+use kmipkit::protocol::operations::{
+    DiscoverVersionsRequest, DiscoverVersionsResponse, NotifyRequest, PutRequest, QueryRequest,
+    QueryResponse, SetEndpointRoleRequest, SetEndpointRoleResponse,
+};
 use kmipkit::protocol::{self, Enumerated, Item};
 use kmipkit::s2c::{self, End, Handler, Refusal};
 use kmipkit::spec::{Enumeration, Operation, ResultReason, Tag};
@@ -19,9 +22,15 @@ use kmipkit::transport::{self, Responder};
 
 use crate::client::{self, KMIP_NO_WAIT, KMIP_TLS_1_2, KMIP_TLS_1_3, kmip_client};
 use crate::convert::Context;
+use crate::generated::discover_versions::{
+    kmip_discover_versions_request, kmip_discover_versions_response,
+};
 use crate::generated::notify::kmip_notify_request;
 use crate::generated::put::kmip_put_request;
 use crate::generated::query::{kmip_query_request, kmip_query_response};
+use crate::generated::set_endpoint_role::{
+    kmip_set_endpoint_role_request, kmip_set_endpoint_role_response,
+};
 use crate::item::{self, kmip_item, kmip_naming};
 use crate::memory::{self, kmip_buffer, kmip_bytes, kmip_list, kmip_owner};
 use crate::operations::Structure;
@@ -141,6 +150,31 @@ pub struct kmip_handler {
     /// is not told that a key was taken by a program that never saw it, nor a
     /// reason that nobody gave. False: what it returns is enough. From 1.6.0 on.
     pub confirms: bool,
+    /// A *Discover Versions* from the server. The response arrives filled with
+    /// the library's default intersection; the function may modify it in place
+    /// (keeping any pointed-to memory alive until the next callback or the end
+    /// of serving). Null: the library's default answer.
+    pub on_discover_versions: Option<
+        unsafe extern "C" fn(
+            *mut c_void,
+            *const kmip_discover_versions_request,
+            u32,
+            *mut kmip_discover_versions_response,
+            *mut kmip_refusal,
+        ) -> u32,
+    >,
+    /// A *Set Endpoint Role* from the server. The response arrives filled with
+    /// the library's default echoed role; the function may modify it or refuse
+    /// the transition. Null: the library's default answer.
+    pub on_set_endpoint_role: Option<
+        unsafe extern "C" fn(
+            *mut c_void,
+            *const kmip_set_endpoint_role_request,
+            u32,
+            *mut kmip_set_endpoint_role_response,
+            *mut kmip_refusal,
+        ) -> u32,
+    >,
 }
 
 struct Foreign {
@@ -246,6 +280,68 @@ impl Handler for Foreign {
         };
         refused(reason, refusal, self.handler.confirms)?;
         response.read(self.context()).map_err(unwritable)
+    }
+
+    fn on_discover_versions(
+        &mut self,
+        request: DiscoverVersionsRequest,
+        version: Version,
+    ) -> Result<DiscoverVersionsResponse, Refusal> {
+        self.version = version;
+        let default = s2c::default_discover_versions(&request);
+        let Some(function) = self.handler.on_discover_versions else {
+            return Ok(default);
+        };
+        let (req, _req_owner) = self.given::<kmip_discover_versions_request>(&request)?;
+        let (mut resp, _resp_owner) = self.given::<kmip_discover_versions_response>(&default)?;
+        let mut refusal = kmip_refusal::default();
+        // SAFETY: the function the caller gave, with the user it gave.
+        let reason = unsafe {
+            function(
+                self.handler.user,
+                &req,
+                client::version_number(version),
+                &mut resp,
+                &mut refusal,
+            )
+        };
+        refused(reason, refusal, self.handler.confirms)?;
+        resp.read(self.context()).map_err(unwritable)
+    }
+
+    fn on_set_endpoint_role(
+        &mut self,
+        request: SetEndpointRoleRequest,
+        version: Version,
+    ) -> Result<SetEndpointRoleResponse, Refusal> {
+        self.version = version;
+        let Some(function) = self.handler.on_set_endpoint_role else {
+            return s2c::default_set_endpoint_role(&request);
+        };
+        let default = s2c::default_set_endpoint_role(&request).unwrap_or(SetEndpointRoleResponse {
+            endpoint_role: request.endpoint_role,
+            raw_ttlv: Default::default(),
+            raw_json: Default::default(),
+            raw_xml: Default::default(),
+            extensions: Vec::new(),
+            unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
+        });
+        let (req, _req_owner) = self.given::<kmip_set_endpoint_role_request>(&request)?;
+        let (mut resp, _resp_owner) = self.given::<kmip_set_endpoint_role_response>(&default)?;
+        let mut refusal = kmip_refusal::default();
+        // SAFETY: the function the caller gave, with the user it gave.
+        let reason = unsafe {
+            function(
+                self.handler.user,
+                &req,
+                client::version_number(version),
+                &mut resp,
+                &mut refusal,
+            )
+        };
+        refused(reason, refusal, self.handler.confirms)?;
+        resp.read(self.context()).map_err(unwritable)
     }
 
     fn on_message_extensions(
@@ -1403,6 +1499,8 @@ mod tests {
                 on_message: None,
                 on_message_extensions: None,
                 confirms: false,
+                on_discover_versions: None,
+                on_set_endpoint_role: None,
             },
             version: Version::V2_1,
         };
@@ -1483,6 +1581,8 @@ mod tests {
                     on_message: None,
                     on_message_extensions: None,
                     confirms,
+                    on_discover_versions: None,
+                    on_set_endpoint_role: None,
                 },
                 version: Version::V2_1,
             };
@@ -1535,6 +1635,8 @@ mod tests {
                     on_message: None,
                     on_message_extensions: Some(confirm_extensions),
                     confirms,
+                    on_discover_versions: None,
+                    on_set_endpoint_role: None,
                 },
                 version: Version::V2_1,
             };
@@ -1560,6 +1662,8 @@ mod tests {
                     on_message: None,
                     on_message_extensions: Some(confirm_extensions),
                     confirms,
+                    on_discover_versions: None,
+                    on_set_endpoint_role: None,
                 },
                 version: Version::V2_1,
             };
@@ -1615,6 +1719,8 @@ mod tests {
                 on_message: None,
                 on_message_extensions: Some(bottomless),
                 confirms: false,
+                on_discover_versions: None,
+                on_set_endpoint_role: None,
             },
             version: Version::V2_1,
         };
@@ -1647,5 +1753,91 @@ mod tests {
             unsafe { kmip_connection_peer_certificate(std::ptr::null_mut(), &mut out) };
             assert_eq!((out.data.is_null(), out.len), (!left, usize::from(left)));
         }
+    }
+
+    unsafe extern "C" fn custom_discover(
+        user: *mut c_void,
+        _: *const kmip_discover_versions_request,
+        _: u32,
+        response: *mut kmip_discover_versions_response,
+        _: *mut kmip_refusal,
+    ) -> u32 {
+        // SAFETY: counter and valid response pointer from Foreign.
+        unsafe {
+            *user.cast::<u32>() += 1;
+            (*response).protocol_versions.count = 0;
+            (*response).protocol_versions.items = std::ptr::null();
+        }
+        0
+    }
+
+    unsafe extern "C" fn refuse_role(
+        user: *mut c_void,
+        _: *const kmip_set_endpoint_role_request,
+        _: u32,
+        _: *mut kmip_set_endpoint_role_response,
+        refusal: *mut kmip_refusal,
+    ) -> u32 {
+        // SAFETY: counter and valid refusal pointer from Foreign.
+        unsafe {
+            *user.cast::<u32>() += 1;
+            kmip_refusal_set_message(refusal, c"role switch denied".as_ptr());
+        }
+        ResultReason::PermissionDenied.value()
+    }
+
+    #[test]
+    fn phase_4b_c_handler_supports_discover_versions_and_set_endpoint_role() {
+        let mut called = 0u32;
+        let mut foreign = Foreign {
+            handler: kmip_handler {
+                size: size_of::<kmip_handler>(),
+                user: (&raw mut called).cast(),
+                on_put: None,
+                on_notify: None,
+                on_query: None,
+                on_message: None,
+                on_message_extensions: None,
+                confirms: false,
+                on_discover_versions: Some(custom_discover),
+                on_set_endpoint_role: Some(refuse_role),
+            },
+            version: Version::V3_0,
+        };
+        let dv_item = RequestBatchItem::new(
+            Operation::DiscoverVersions,
+            DiscoverVersionsRequest::default()
+                .encode(Version::V3_0)
+                .unwrap(),
+        );
+        let req = RequestMessage::new(Version::V3_0, vec![dv_item]);
+        let wire = ttlv::encode(&req.encode().unwrap()).unwrap();
+        let reply = s2c::respond(&mut foreign, &wire, 0);
+        let decoded = ResponseMessage::decode(&ttlv::decode(&reply.message).unwrap()).unwrap();
+        assert!(decoded.batch_items[0].is_success());
+        let dv_resp = DiscoverVersionsResponse::decode(
+            decoded.batch_items[0].payload.as_deref().unwrap_or(&[]),
+            Version::V3_0,
+        )
+        .unwrap();
+        assert!(dv_resp.protocol_versions.is_empty());
+
+        let ser_item = RequestBatchItem::new(
+            Operation::SetEndpointRole,
+            SetEndpointRoleRequest {
+                endpoint_role: kmipkit::spec::EndpointRole::Client.into(),
+            }
+            .encode(Version::V3_0)
+            .unwrap(),
+        );
+        let req2 = RequestMessage::new(Version::V3_0, vec![ser_item]);
+        let wire2 = ttlv::encode(&req2.encode().unwrap()).unwrap();
+        let reply2 = s2c::respond(&mut foreign, &wire2, 0);
+        let decoded2 = ResponseMessage::decode(&ttlv::decode(&reply2.message).unwrap()).unwrap();
+        assert_eq!(
+            decoded2.batch_items[0].result_reason,
+            Some(ResultReason::PermissionDenied.into())
+        );
+        assert_eq!(called, 2);
     }
 }

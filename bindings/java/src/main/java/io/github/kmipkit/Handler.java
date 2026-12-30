@@ -37,6 +37,10 @@ public final class Handler {
     private static final long ON_PUT = Layouts.offset(Structs.KMIP_HANDLER, "on_put");
     private static final long ON_NOTIFY = Layouts.offset(Structs.KMIP_HANDLER, "on_notify");
     private static final long ON_QUERY = Layouts.offset(Structs.KMIP_HANDLER, "on_query");
+    private static final long ON_DISCOVER_VERSIONS =
+        Layouts.offset(Structs.KMIP_HANDLER, "on_discover_versions");
+    private static final long ON_SET_ENDPOINT_ROLE =
+        Layouts.offset(Structs.KMIP_HANDLER, "on_set_endpoint_role");
     private static final long ON_MESSAGE = Layouts.offset(Structs.KMIP_HANDLER, "on_message");
     private static final long ON_MESSAGE_EXTENSIONS =
         Layouts.offset(Structs.KMIP_HANDLER, "on_message_extensions");
@@ -53,6 +57,20 @@ public final class Handler {
          * @return the answer: {@code answer}, or another
          */
         QueryResponse query(QueryRequest request, KmipVersion version, QueryResponse answer);
+    }
+
+    /** What answers a DiscoverVersions request from the server. */
+    @FunctionalInterface
+    public interface OnDiscoverVersions {
+        DiscoverVersionsResponse discoverVersions(
+            DiscoverVersionsRequest request, KmipVersion version, DiscoverVersionsResponse answer);
+    }
+
+    /** What answers a SetEndpointRole request from the server. */
+    @FunctionalInterface
+    public interface OnSetEndpointRole {
+        SetEndpointRoleResponse setEndpointRole(
+            SetEndpointRoleRequest request, KmipVersion version, SetEndpointRoleResponse answer);
     }
 
     /** What reads the Message Extensions of a request. */
@@ -74,6 +92,8 @@ public final class Handler {
     private volatile Consumer<PutRequest> onPut;
     private volatile Consumer<NotifyRequest> onNotify;
     private volatile OnQuery onQuery;
+    private volatile OnDiscoverVersions onDiscoverVersions;
+    private volatile OnSetEndpointRole onSetEndpointRole;
     private volatile Consumer<KmipVersion> onMessage;
     private volatile OnMessageExtensions onMessageExtensions;
 
@@ -111,6 +131,28 @@ public final class Handler {
      */
     public Handler onQuery(OnQuery onQuery) {
         this.onQuery = onQuery;
+        return this;
+    }
+
+    /**
+     * What to answer to a <em>Discover Versions</em> request from the server.
+     *
+     * @param onDiscoverVersions the function
+     * @return this handler
+     */
+    public Handler onDiscoverVersions(OnDiscoverVersions onDiscoverVersions) {
+        this.onDiscoverVersions = onDiscoverVersions;
+        return this;
+    }
+
+    /**
+     * What to answer to a <em>Set Endpoint Role</em> request from the server.
+     *
+     * @param onSetEndpointRole the function
+     * @return this handler
+     */
+    public Handler onSetEndpointRole(OnSetEndpointRole onSetEndpointRole) {
+        this.onSetEndpointRole = onSetEndpointRole;
         return this;
     }
 
@@ -172,7 +214,9 @@ public final class Handler {
      */
     <T> T with(Use<T> use) {
         // The functions it has now: one changed while it serves is not used.
-        Handler set = new Handler().onPut(onPut).onNotify(onNotify).onQuery(onQuery).onMessage(onMessage)
+        Handler set = new Handler().onPut(onPut).onNotify(onNotify).onQuery(onQuery)
+            .onDiscoverVersions(onDiscoverVersions).onSetEndpointRole(onSetEndpointRole)
+            .onMessage(onMessage)
             .onMessageExtensions(onMessageExtensions);
         Session session = new Session(set);
         MemorySegment user = Upcalls.register(session);
@@ -182,6 +226,10 @@ public final class Handler {
             handler.set(ADDRESS, ON_PUT, set.onPut == null ? MemorySegment.NULL : Upcalls.Handlers.PUT);
             handler.set(ADDRESS, ON_NOTIFY, set.onNotify == null ? MemorySegment.NULL : Upcalls.Handlers.NOTIFY);
             handler.set(ADDRESS, ON_QUERY, set.onQuery == null ? MemorySegment.NULL : Upcalls.Handlers.QUERY);
+            handler.set(ADDRESS, ON_DISCOVER_VERSIONS,
+                set.onDiscoverVersions == null ? MemorySegment.NULL : Upcalls.Handlers.DISCOVER_VERSIONS);
+            handler.set(ADDRESS, ON_SET_ENDPOINT_ROLE,
+                set.onSetEndpointRole == null ? MemorySegment.NULL : Upcalls.Handlers.SET_ENDPOINT_ROLE);
             handler.set(ADDRESS, ON_MESSAGE, set.onMessage == null ? MemorySegment.NULL : Upcalls.Handlers.MESSAGE);
             handler.set(ADDRESS, ON_MESSAGE_EXTENSIONS,
                 set.onMessageExtensions == null ? MemorySegment.NULL : Upcalls.Handlers.MESSAGE_EXTENSIONS);
@@ -226,6 +274,38 @@ public final class Handler {
                 QueryResponse library = QueryResponse.read(structure);
                 QueryResponse given = function.query(
                     QueryRequest.fromNative(request.reinterpret(QueryRequest.LAYOUT.byteSize())),
+                    KmipVersion.of(version), library);
+                if (given != null && !given.equals(library)) {
+                    answered = new Marshal();
+                    given.write(answered, structure);
+                }
+            });
+        }
+
+        int discoverVersions(MemorySegment request, int version, MemorySegment response, MemorySegment refusal) {
+            OnDiscoverVersions function = handler.onDiscoverVersions;
+            release();
+            return answer(refusal, () -> {
+                MemorySegment structure = response.reinterpret(DiscoverVersionsResponse.LAYOUT.byteSize());
+                DiscoverVersionsResponse library = DiscoverVersionsResponse.read(structure);
+                DiscoverVersionsResponse given = function.discoverVersions(
+                    DiscoverVersionsRequest.fromNative(request.reinterpret(DiscoverVersionsRequest.LAYOUT.byteSize())),
+                    KmipVersion.of(version), library);
+                if (given != null && !given.equals(library)) {
+                    answered = new Marshal();
+                    given.write(answered, structure);
+                }
+            });
+        }
+
+        int setEndpointRole(MemorySegment request, int version, MemorySegment response, MemorySegment refusal) {
+            OnSetEndpointRole function = handler.onSetEndpointRole;
+            release();
+            return answer(refusal, () -> {
+                MemorySegment structure = response.reinterpret(SetEndpointRoleResponse.LAYOUT.byteSize());
+                SetEndpointRoleResponse library = SetEndpointRoleResponse.read(structure);
+                SetEndpointRoleResponse given = function.setEndpointRole(
+                    SetEndpointRoleRequest.fromNative(request.reinterpret(SetEndpointRoleRequest.LAYOUT.byteSize())),
                     KmipVersion.of(version), library);
                 if (given != null && !given.equals(library)) {
                     answered = new Marshal();

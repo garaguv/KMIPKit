@@ -28,7 +28,16 @@ import { Item, namingToC, takeBuffer, takeText, withBuffer } from './item.ts';
 import { Life, Owned, reasonOf, tell, Turns } from './life.ts';
 import type { Layout, Pointer } from './native.ts';
 import { callbacks, lib, off, readBytes, readSized, Struct, writeBytes } from './native.ts';
-import { NotifyRequest, PutRequest, QueryRequest, QueryResponse } from './operations.ts';
+import {
+  DiscoverVersionsRequest,
+  DiscoverVersionsResponse,
+  NotifyRequest,
+  PutRequest,
+  QueryRequest,
+  QueryResponse,
+  SetEndpointRoleRequest,
+  SetEndpointRoleResponse,
+} from './operations.ts';
 import { scalarsToC, textsToC } from './options.ts';
 import { messageExtension, type MessageExtension } from './types.ts';
 import { bytes, callable, fields, kindOf, long, number, present } from './values.ts';
@@ -76,6 +85,28 @@ export interface Handler {
     version: Version,
     response: QueryResponse,
   ): QueryResponse | null | undefined | void | Promise<QueryResponse | null | undefined | void>;
+  /** A *Discover Versions*: the server asks which KMIP versions the client supports. */
+  onDiscoverVersions?(
+    request: DiscoverVersionsRequest,
+    version: Version,
+    response: DiscoverVersionsResponse,
+  ):
+    | DiscoverVersionsResponse
+    | null
+    | undefined
+    | void
+    | Promise<DiscoverVersionsResponse | null | undefined | void>;
+  /** A *Set Endpoint Role*: the server asks to change the endpoint role. */
+  onSetEndpointRole?(
+    request: SetEndpointRoleRequest,
+    version: Version,
+    response: SetEndpointRoleResponse,
+  ):
+    | SetEndpointRoleResponse
+    | null
+    | undefined
+    | void
+    | Promise<SetEndpointRoleResponse | null | undefined | void>;
   /** Told the KMIP `version` of each message the server sends, before the functions above are called
    * for its requests: what they receive is written in that version. Nothing waits for it. */
   onMessage?(version: Version): unknown;
@@ -123,6 +154,12 @@ export async function serveWith<T extends number>(
     on_put: handler.onPut && callable(handler.onPut, 'Handler.onPut'),
     on_notify: handler.onNotify && callable(handler.onNotify, 'Handler.onNotify'),
     on_query: handler.onQuery && callable(handler.onQuery, 'Handler.onQuery'),
+    on_discover_versions:
+      handler.onDiscoverVersions &&
+      callable(handler.onDiscoverVersions, 'Handler.onDiscoverVersions'),
+    on_set_endpoint_role:
+      handler.onSetEndpointRole &&
+      callable(handler.onSetEndpointRole, 'Handler.onSetEndpointRole'),
     on_message: handler.onMessage && callable(handler.onMessage, 'Handler.onMessage'),
     on_message_extensions:
       handler.onMessageExtensions &&
@@ -237,6 +274,94 @@ export async function serveWith<T extends number>(
         answered.wipe();
         answered = keep;
       }),
+    'kmip_handler.on_discover_versions': (
+      request: Pointer,
+      version: number,
+      response: Pointer,
+      refusal: Pointer | null,
+    ) =>
+      answer(refusal, async () => {
+        const c = readSized(ffi.kmip_discover_versions_response, response);
+        const proposed = responseFromC(
+          DiscoverVersionsResponse as unknown as new (
+            values: ResponseValues,
+          ) => DiscoverVersionsResponse,
+          c,
+        );
+        const said = await handler.onDiscoverVersions?.(
+          requestFromC(DiscoverVersionsRequest, request),
+          version,
+          proposed,
+        );
+        if (said === undefined || said === null) return;
+        if (!(said instanceof DiscoverVersionsResponse)) {
+          throw new TypeError(
+            `onDiscoverVersions returns a DiscoverVersionsResponse, not ${kindOf(said)}`,
+          );
+        }
+        const keep = new Kept(true);
+        try {
+          const written = Buffer.alloc(ffi.kmip_discover_versions_response.size);
+          const made: Struct<Layout> = new Struct(
+            ffi.kmip_discover_versions_response,
+            written,
+            0,
+            response,
+          );
+          made.set('size', c.get('size')).set('owner', c.get('owner'));
+          responseToC(said, made, keep);
+          writeBytes(response, written.subarray(0, Math.min(c.get('size'), written.length)));
+        } catch (error) {
+          keep.wipe();
+          throw error;
+        }
+        answered.wipe();
+        answered = keep;
+      }),
+    'kmip_handler.on_set_endpoint_role': (
+      request: Pointer,
+      version: number,
+      response: Pointer,
+      refusal: Pointer | null,
+    ) =>
+      answer(refusal, async () => {
+        const c = readSized(ffi.kmip_set_endpoint_role_response, response);
+        const proposed = responseFromC(
+          SetEndpointRoleResponse as unknown as new (
+            values: ResponseValues,
+          ) => SetEndpointRoleResponse,
+          c,
+        );
+        const said = await handler.onSetEndpointRole?.(
+          requestFromC(SetEndpointRoleRequest, request),
+          version,
+          proposed,
+        );
+        if (said === undefined || said === null) return;
+        if (!(said instanceof SetEndpointRoleResponse)) {
+          throw new TypeError(
+            `onSetEndpointRole returns a SetEndpointRoleResponse, not ${kindOf(said)}`,
+          );
+        }
+        const keep = new Kept(true);
+        try {
+          const written = Buffer.alloc(ffi.kmip_set_endpoint_role_response.size);
+          const made: Struct<Layout> = new Struct(
+            ffi.kmip_set_endpoint_role_response,
+            written,
+            0,
+            response,
+          );
+          made.set('size', c.get('size')).set('owner', c.get('owner'));
+          responseToC(said, made, keep);
+          writeBytes(response, written.subarray(0, Math.min(c.get('size'), written.length)));
+        } catch (error) {
+          keep.wipe();
+          throw error;
+        }
+        answered.wipe();
+        answered = keep;
+      }),
   });
   try {
     return await keeping(async (keep) => {
@@ -245,6 +370,8 @@ export async function serveWith<T extends number>(
         'on_put',
         'on_notify',
         'on_query',
+        'on_discover_versions',
+        'on_set_endpoint_role',
         'on_message',
         'on_message_extensions',
       ] as const) {

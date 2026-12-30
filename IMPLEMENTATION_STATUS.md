@@ -12,8 +12,8 @@
 | 2 | `feat/zero-kmip-phase-3` | `feat/zero-kmip-phase-0` | Phase 3 — Compound Types, Alternatives & Objects | Done (committed) |
 | 3 | `feat/zero-kmip-phase-4` | `feat/zero-kmip-phase-3` | Phase 4 — 122 Attributes, Metadata Policy & 19 Containers | Done (committed) |
 | 4 | `feat/zero-kmip-phase-2` | `feat/zero-kmip-phase-4` | Phase 2 — 66 Operations, 187 Contracts & Typed Responses | Done (committed) |
-| 5 | `feat/zero-kmip-phase-4b` | `feat/zero-kmip-phase-2` | Phase 4B — Messages, Batches, Auth & 5 S→C Handlers | In progress |
-| 6 | `feat/zero-kmip-phase-1` | `feat/zero-kmip-phase-4b` | Phase 1 — 83 Level-1 Zero-KMIP Shortcuts & PQC/Migration | Pending |
+| 5 | `feat/zero-kmip-phase-4b` | `feat/zero-kmip-phase-2` | Phase 4B — Messages, Batches, Auth & 5 S→C Handlers | Done (committed) |
+| 6 | `feat/zero-kmip-phase-1` | `feat/zero-kmip-phase-4b` | Phase 1 — 83 Level-1 Zero-KMIP Shortcuts & PQC/Migration | In progress |
 | 7 | `feat/zero-kmip-phase-5` | `feat/zero-kmip-phase-1` | Phase 5 — V1–V13 Suites, Profiles Manifest & Docs/Examples | Pending |
 
 ## Baseline Audit Summary (vs `origin/main` `7675b1fdd`)
@@ -53,10 +53,10 @@
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Phase 0 — Model & Generators | 21 | 10 | 11 | 0 | 0 | 0 | 47.6% |
 | Phase 1 — Level 1 Shortcuts (83 × 8) | 664 | 0 | 0 | 0 | 664 | 0 | 0.0% |
-| Phase 2 — Operations (66 × 8) | 528 | 371 | 157 | 0 | 0 | 0 | 70.3% |
+| Phase 2 — Operations (66 × 8) | 528 | 396 | 132 | 0 | 0 | 0 | 75.0% |
 | Phase 3 — Types & Aux Groups (81 × 8) | 648 | 567 | 81 | 0 | 0 | 0 | 87.5% |
 | Phase 4 — Attributes & Containers (24 × 8) | 192 | 168 | 24 | 0 | 0 | 0 | 87.5% |
-| Phase 4B — Messages & S→C (12 × 8) | 96 | 0 | 0 | 9 | 87 | 0 | 0.0% |
+| Phase 4B — Messages & S→C (12 × 8) | 96 | 72 | 24 | 0 | 0 | 0 | 75.0% |
 | Phase 5 — V1–V13 Suites (13 × 8) | 104 | 0 | 0 | 0 | 104 | 0 | 0.0% |
 
 ## Local Environment Toolchains
@@ -73,7 +73,13 @@
 | Go | — | `go` binary not installed in environment |
 
 ## Next Concrete Task
-Execute Phase 4B on `feat/zero-kmip-phase-4b` (stacked on `feat/zero-kmip-phase-2`):
-1. Extend `kmip_handler` in `crates/kmipkit-ffi/src/serve.rs` (appending `on_discover_versions` and `on_set_endpoint_role` at the end to preserve `size`-prefixed C ABI backwards compatibility) and wire them into `Foreign` impl of `s2c::Handler`.
-2. Expose all 5 S→C handlers (`on_query`, `on_put`, `on_notify`, `on_discover_versions`, `on_set_endpoint_role`) + `on_message_extensions` across C, C++, C#, Java, Go, Python, and Node.js (updating `ASKED` table in `crates/xtask/src/node.rs`).
-3. Verify multi-credential auth, `HeaderFields`, `Batch` (`Ephemeral`, `BatchErrorContinuationOption`, `MessageExtension`, `BatchIdRef`), and S→C 11-field `QueryResponse` validation across all 8 languages; add V8 tests and regenerate.
+Execute Phase 1 on `feat/zero-kmip-phase-1` (stacked on `feat/zero-kmip-phase-4b`):
+1. Implement all 83 Level-1 Zero-KMIP shortcut groups in Rust (`crates/kmipkit/src/shortcuts/`):
+   - 1.1 (20 groups): `CryptographicParameters` presets (AES-GCM, CCM, CBC, CTR, XTS, KW/KWP, ChaCha20-Poly1305, FPE disabled/extension-gated, RSA-OAEP/PSS/PKCS1v15, ECDSA, EdDSA, HMAC, CMAC, ML-DSA, HashML-DSA, SLH-DSA, ML-KEM/DH-KEM/RSA-SVE).
+   - 1.2 (12 groups): Create & activate workflows (`active()`, AES, wrapping AES, HMAC, RSA, EC, Ed25519/448, X25519/448, ML-DSA, SLH-DSA, ML-KEM with explicit KEM usage policy, hybrid KEM).
+   - 1.3 (13 groups): Register & import workflows (raw AES/symmetric, X.509 DER/PEM, CSR DER/PEM, PKCS#8, PKCS#1, SEC1, SPKI, PKCS#12, SeedPrivateKey, wrapped key, SecretData, OpaqueObject).
+   - 1.4 (8 groups): Specialized operations (PKCS#11, HKDF/PBKDF2, ECDH/SP800-108, certificate chain validation, Certify CSR/ID, Encapsulate/Decapsulate with attributes, streaming, async wait).
+   - 1.5 (11 groups): Daily operations (AES-GCM/ChaCha20-Poly1305 encrypt/decrypt, KEM wrap/unwrap, verify preserving `ValidityIndicator`, `find_by_name`, `get_or_create_aes_key`, `rotate_key`/`rotate_key_pair`, PEM export, explicit raw/PKCS#8 extraction, wrapped export, `random_bytes`).
+   - 1.6 (19 groups): PQC & migration (`encapsulate/decapsulate_and_derive_aes_key`, ephemeral KEM bytes, `seal_pqc`/`open_pqc`, quantum-safe policy & NIST category, `SlhDsaSelector`, readiness check, seed create/import/export, external-mu/prehash ML-DSA, XMSS + remaining signatures, `ObjectRef::by_name`, `migrate_to_quantum_safe`, `deactivate_with_reason`, `purge_and_obliterate`, user/credential/group workflows).
+2. Expose Level-1 Zero-KMIP shortcut APIs across C, C++, C#, Java, Go, Python, and Node.js with shared Rust/FFI core and idiomatic binding wrappers.
+3. Verify V1, V2, V3, V11 tests against in-repo `kmipkit-test-server`, regenerate, and check all bindings.

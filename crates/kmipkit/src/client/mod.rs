@@ -2726,6 +2726,16 @@ impl ClientBuilder {
         self
     }
 
+    /// Sends all of these credentials in the request header's *Authentication*
+    /// structure, preserving their order.
+    pub fn credentials(
+        mut self,
+        credentials: impl IntoIterator<Item = Credential>,
+    ) -> ClientBuilder {
+        self.credentials.extend(credentials);
+        self
+    }
+
     /// [`credential`](ClientBuilder::credential), before those it has: for a
     /// program that knows its user after its device. A user name goes first
     /// in every language.

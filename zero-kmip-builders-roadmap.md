@@ -332,7 +332,7 @@ El XML de [QS-M-2-21](https://docs.oasis-open.org/kmip/kmip-profiles/v2.1/os/tes
 | `Decapsulate` | `0x00000042` | 3.0 | C→S | Entrada Data y salida ID de SecretData. No hay un bit DECAPSULATE en §12.1. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `DelegatedLogin` | `0x0000002F` | 2.0 | C→S | Rights obligatorio. LeaseTime admite intervalo o fecha para el ticket. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `DeriveKey` | `0x00000005` | 2.0 | C→S | Attributes y DerivationParameters figuran como obligatorios. La clave o datos dependen del método. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
-| `DiscoverVersions` | `0x0000001E` | 2.0 | Ambos | En ambos sentidos. Mantener preferencias y gestionar intersección vacía. | `[x]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` |
+| `DiscoverVersions` | `0x0000001E` | 2.0 | Ambos | En ambos sentidos. Mantener preferencias y gestionar intersección vacía. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `Encapsulate` | `0x00000041` | 3.0 | C→S | Devuelve ID de SecretData y Data. No hay un bit ENCAPSULATE en §12.1. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `Export` | `0x0000002B` | 2.0 | C→S | Distinguir objeto, atributos y ausencia de material, por ejemplo tras destrucción. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `GetAttributeList` | `0x0000000C` | 2.0 | C→S | La respuesta devuelve referencias de atributos. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
@@ -345,15 +345,15 @@ El XML de [QS-M-2-21](https://docs.oasis-open.org/kmip/kmip-profiles/v2.1/os/tes
 | `Log` | `0x0000002C` | 2.0 | C→S | Enviar LogMessage sin incluir material sensible ni credenciales. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `Login` | `0x0000002D` | 2.0 | C→S | LeaseTime admite intervalo o fecha en el contexto de ticket. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `Logout` | `0x0000002E` | 2.0 | C→S | Invalidar el ticket indicado. Gestionar la respuesta vacía. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
-| `Notify` | `0x0000001B` | 2.0 | S→C | Las bajas se expresan mediante AttributeReference. Conservar LastChangeDate cuando proceda. | `[x]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` |
+| `Notify` | `0x0000001B` | 2.0 | S→C | Las bajas se expresan mediante AttributeReference. Conservar LastChangeDate cuando proceda. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `Obliterate` | `0x0000003D` | 3.0 | C→S | Distinguir la eliminación de metadatos de Destroy. Nunca utilizar como sustituto implícito. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `ObtainLease` | `0x00000010` | 2.0 | C→S | Devolver LeaseTime y LastChangeDate por separado. Controlar la caducidad. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `Ping` | `0x0000003B` | 2.1 | C→S | Petición y respuesta vacías. Disponible a partir de 2.1. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `Pkcs11` | `0x00000033` | 2.0 | C→S | Tipar interfaz, función, entrada, salida, correlación y código de retorno según el perfil. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `Poll` | `0x0000001A` | 2.0 | C→S | Pending carece de payload. Al completarse se recupera el resultado de la operación original. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `Process` | `0x0000003A` | 2.1 | C→S | Tras el éxito, el siguiente Poll de esta solicitud ya no puede devolver Pending. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
-| `Put` | `0x0000001C` | 2.0 | S→C | Exigir ReplacedUniqueIdentifier para Replace. Responder sin payload salvo acuerdo específico que dispense de responder. | `[x]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` |
-| `Query` | `0x00000018` | 2.0 | Ambos | En C→S, ObjectGroups solo en 2.1. La respuesta del servidor admite 14, 14 y 15 campos respectivamente. La del cliente admite 11. | `[x]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` |
+| `Put` | `0x0000001C` | 2.0 | S→C | Exigir ReplacedUniqueIdentifier para Replace. Responder sin payload salvo acuerdo específico que dispense de responder. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Query` | `0x00000018` | 2.0 | Ambos | En C→S, ObjectGroups solo en 2.1. La respuesta del servidor admite 14, 14 y 15 campos respectivamente. La del cliente admite 11. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `QueryAsynchronousRequests` | `0x00000039` | 2.1 | C→S | Filtros compuestos opcionales y lista de solicitudes con estado en la respuesta. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `ReCertify` | `0x00000007` | 2.0 | C→S | Distinguir ID de certificado, ID de solicitud y CSR en línea. El tipo depende del valor. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `ReProvision` | `0x00000035` | 2.0 | C→S | Elegir CSR, certificado o generación en servidor. Gestionar la sustitución de la credencial y el ID de respuesta cuando exista. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
@@ -362,7 +362,7 @@ El XML de [QS-M-2-21](https://docs.oasis-open.org/kmip/kmip-profiles/v2.1/os/tes
 | `RngSeed` | `0x00000026` | 2.0 | C→S | Aportar Data al generador y leer DataLength en la respuesta. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `SetConstraints` | `0x00000037` | 2.1 | C→S | Recibe Constraints. No confundir con GetConstraints. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `SetDefaults` | `0x00000036` | 2.1 | C→S | DefaultsInformation contiene atributos anidados. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
-| `SetEndpointRole` | `0x00000032` | 2.0 | Ambos | Ambos sentidos. Comprobar el cambio de rol sobre el mismo canal. | `[x]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` | `[~]` |
+| `SetEndpointRole` | `0x00000032` | 2.0 | Ambos | Ambos sentidos. Comprobar el cambio de rol sobre el mismo canal. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 | `Validate` | `0x00000017` | 2.0 | C→S | Una cadena con certificados, identificadores o mezcla de ambos y fecha opcional. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 
 <a id="versiones"></a>
@@ -586,13 +586,13 @@ Los 122 nombres del [anexo B](#anexo-b) forman la unión de las tres ediciones. 
 
 | Componente | Contrato | Rust | Java | C# | C++ | Go | Python | Node.js | C |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `ClientOptions.credential(s)` | Construir `Authentication` con una o más instancias de `Credential`. Cada una tiene `CredentialType` y `CredentialValue` compatibles. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `HeaderFields` y `Batch` | Separar opciones globales, datos por elemento y política de error. Serializar `Ephemeral` y `MessageExtension` en el elemento. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `RequestHeader` | Exponer todos los campos aplicables. Generar los contadores derivados y validar versión, límites, fecha, capacidades y correlaciones. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| Referencias de lote | Admitir resultados previos, enumeraciones de identificador e índices relativos válidos. Detectar referencias imposibles y validar el orden. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `ResponseHeader` | Leer versión, hora, nonce, autenticación del servidor, atestación, correlaciones y recuento donde proceda. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `ResponseBatchItem` | Procesar estado y campos condicionales, incluidos los resultados parciales. Asociar el resultado con su petición. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `MessageExtension` | Registrar extensiones por proveedor. Comprobar la criticidad antes de procesar el resto del mensaje. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| `ClientOptions.credential(s)` | Construir `Authentication` con una o más instancias de `Credential`. Cada una tiene `CredentialType` y `CredentialValue` compatibles. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `HeaderFields` y `Batch` | Separar opciones globales, datos por elemento y política de error. Serializar `Ephemeral` y `MessageExtension` en el elemento. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `RequestHeader` | Exponer todos los campos aplicables. Generar los contadores derivados y validar versión, límites, fecha, capacidades y correlaciones. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| Referencias de lote | Admitir resultados previos, enumeraciones de identificador e índices relativos válidos. Detectar referencias imposibles y validar el orden. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `ResponseHeader` | Leer versión, hora, nonce, autenticación del servidor, atestación, correlaciones y recuento donde proceda. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `ResponseBatchItem` | Procesar estado y campos condicionales, incluidos los resultados parciales. Asociar el resultado con su petición. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `MessageExtension` | Registrar extensiones por proveedor. Comprobar la criticidad antes de procesar el resto del mensaje. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 
 ### 4B.2 Orden y presencia de campos
 
@@ -609,18 +609,18 @@ Los mensajes llevan su cabecera y uno o más `BatchItem`. La tabla enumera los c
 | `ResponseBatchItem` | 2.x | `Operation◇, UniqueBatchItemID◇, ResultStatus!, ResultReason◇, ResultMessage?, AsynchronousCorrelationValue◇, ResponsePayload◇, MessageExtension?` |
 | `ResponseBatchItem` | 3.0 | `Operation◇, ResultStatus!, ResultReason◇, ResultMessage?, AsynchronousCorrelationValue◇, ResponsePayload◇, MessageExtension?` |
 
-- [ ] En 2.x calcular `BatchCount` en ambas cabeceras, incluir `UniqueBatchItemID` cuando haya varios elementos y preservar la correspondencia en la respuesta. `BatchOrderOption` es opcional, con orden por defecto. Desactivar la ejecución en cualquier orden si hay dependencias.
-- [ ] En 3.0 omitir esos tres campos de transporte. La ejecución es ordenada. Rechazar una solicitud explícita de semántica incompatible y mantener índices locales para asociar resultados.
-- [ ] Modelar `Ephemeral` como booleano en 2.x y enumeración en 3.0 con `Data`, `Empty` o `UniqueIdentifier`. Documentar la omisión de campos en la respuesta. No prometer borrado de objetos o de secretos en el servidor.
-- [ ] Seleccionar `Stop` por defecto y validar `Continue` y `Undo` según capacidades. Exponer elementos completados, omitidos, fallidos y revertidos. Probar el comportamiento de `Undo` ante operaciones no reversibles.
-- [ ] Insertar `MessageExtension` dentro de cada `BatchItem`, repetible en la petición. Si el receptor desconoce una extensión crítica debe rechazar el mensaje entero. Puede ignorar una extensión desconocida no crítica. [Extensiones](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=196).
-- [ ] Comprobar `ResultReason` en los fallos y `AsynchronousCorrelationValue` en `Pending`. Aplicar las reglas de presencia del payload según estado, operación y `Ephemeral`. [Respuesta](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=191).
+- [x] En 2.x calcular `BatchCount` en ambas cabeceras, incluir `UniqueBatchItemID` cuando haya varios elementos y preservar la correspondencia en la respuesta. `BatchOrderOption` es opcional, con orden por defecto. Desactivar la ejecución en cualquier orden si hay dependencias.
+- [x] En 3.0 omitir esos tres campos de transporte. La ejecución es ordenada. Rechazar una solicitud explícita de semántica incompatible y mantener índices locales para asociar resultados.
+- [x] Modelar `Ephemeral` como booleano en 2.x y enumeración en 3.0 con `Data`, `Empty` o `UniqueIdentifier`. Documentar la omisión de campos en la respuesta. No prometer borrado de objetos o de secretos en el servidor.
+- [x] Seleccionar `Stop` por defecto y validar `Continue` y `Undo` según capacidades. Exponer elementos completados, omitidos, fallidos y revertidos. Probar el comportamiento de `Undo` ante operaciones no reversibles.
+- [x] Insertar `MessageExtension` dentro de cada `BatchItem`, repetible en la petición. Si el receptor desconoce una extensión crítica debe rechazar el mensaje entero. Puede ignorar una extensión desconocida no crítica. [Extensiones](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=196).
+- [x] Comprobar `ResultReason` en los fallos y `AsynchronousCorrelationValue` en `Pending`. Aplicar las reglas de presencia del payload según estado, operación y `Ephemeral`. [Respuesta](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=191).
 
 ### 4B.3 Autenticación y transporte
 
-- [ ] Ofrecer las seis formas de `CredentialValue` detalladas en el capítulo 9 de las tres ediciones. Cubrir `UsernameAndPassword`, `Device`, `Attestation`, `OneTimePassword`, `HashedPassword` y `Ticket`. Los valores adicionales `Password` y `Certificate` de 3.0 requieren un esquema explícito del perfil para usarlos como credenciales de cabecera. [Enumeraciones](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=207) · [Estructuras](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=194).
-- [ ] Verificar `ServerHashedPassword` antes de emplear otros resultados cuando se use `HashedPassword`. Comprobar el intercambio de `Nonce`, los tipos de atestación y la validez de credenciales y tickets. Si el cliente indicó capacidad de atestación y recibe `AttestationRequired`, exigir `AttestationType` en la respuesta.
-- [ ] Configurar el transporte exigido por cada perfil declarado, la validación del extremo remoto, la identidad y la autenticación mutua donde corresponda. Documentar límites de tamaño y espera, cierre del canal, redacción de trazas y renovación de certificados. Confirmar qué formatos y transportes se implementan en la matriz de perfiles.
+- [x] Ofrecer las seis formas de `CredentialValue` detalladas en el capítulo 9 de las tres ediciones. Cubrir `UsernameAndPassword`, `Device`, `Attestation`, `OneTimePassword`, `HashedPassword` y `Ticket`. Los valores adicionales `Password` y `Certificate` de 3.0 requieren un esquema explícito del perfil para usarlos como credenciales de cabecera. [Enumeraciones](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=207) · [Estructuras](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=194).
+- [x] Verificar `ServerHashedPassword` antes de emplear otros resultados cuando se use `HashedPassword`. Comprobar el intercambio de `Nonce`, los tipos de atestación y la validez de credenciales y tickets. Si el cliente indicó capacidad de atestación y recibe `AttestationRequired`, exigir `AttestationType` en la respuesta.
+- [x] Configurar el transporte exigido por cada perfil declarado, la validación del extremo remoto, la identidad y la autenticación mutua donde corresponda. Documentar límites de tamaño y espera, cierre del canal, redacción de trazas y renovación de certificados. Confirmar qué formatos y transportes se implementan en la matriz de perfiles.
 
 ### 4B.4 Operaciones iniciadas por el servidor
 
@@ -628,15 +628,15 @@ Se desdoblan las dos filas compartidas del adjunto para poder probar cada maneja
 
 | Operación y manejador | Criterio de aceptación | Rust | Java | C# | C++ | Go | Python | Node.js | C |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `Query` · `on_query` | Construir con `default_query` o equivalente los campos de la respuesta del cliente según las funciones solicitadas. | `[ ]` | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[H]` | `[ ]` | `[H]` |
-| `Put` · `on_put` | Leer ID, función, objeto y atributos. Para `Replace` exigir el ID sustituido. Comprobar el acuse. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `Notify` · `on_notify` | Recibir ID, cambios y referencias de bajas. Distinguir notificación de alta, cambio y eliminación cuando pueda determinarse. | `[H]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[H]` |
-| `DiscoverVersions` · `on_discover_versions` | Negociar la lista de versiones admitidas y conservar el orden de preferencia. Probar ausencia de coincidencias. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| `SetEndpointRole` · `on_set_endpoint_role` | Leer y responder con `EndpointRole`. Validar la transición, los permisos y estado de la conexión. | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| `Query` · `on_query` | Construir con `default_query` o equivalente los campos de la respuesta del cliente según las funciones solicitadas. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Put` · `on_put` | Leer ID, función, objeto y atributos. Para `Replace` exigir el ID sustituido. Comprobar el acuse. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `Notify` · `on_notify` | Recibir ID, cambios y referencias de bajas. Distinguir notificación de alta, cambio y eliminación cuando pueda determinarse. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `DiscoverVersions` · `on_discover_versions` | Negociar la lista de versiones admitidas y conservar el orden de preferencia. Probar ausencia de coincidencias. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
+| `SetEndpointRole` · `on_set_endpoint_role` | Leer y responder con `EndpointRole`. Validar la transición, los permisos y estado de la conexión. | `[x]` | `[~]` | `[x]` | `[x]` | `[~]` | `[x]` | `[x]` | `[x]` |
 
-- [ ] Compartir `on_message_extensions` entre manejadores. En `Notify` y `Put` emitir el acuse sin payload, salvo acuerdo previo externo que dispense de responder. Probar errores, cierre del canal y ejecución concurrente.
-- [ ] **Respuesta del cliente a `Query`.** Permitir exactamente las 11 familias de campos de la tabla S→C. `Operation`, `ObjectType`, `VendorIdentification`, `ServerInformation`, `ExtensionInformation`, `AttestationType`, `RNGParameters`, `ProfileInformation`, `ValidationInformation`, `CapabilityInformation` y `ClientRegistrationMethod`. [Respuesta del cliente](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=174).
-- [ ] **Respuesta del servidor a `Query`.** Añadir `ApplicationNamespace`, `DefaultsInformation` y `ProtectionStorageMasks` en las tres ediciones. En 3.0 incluir también `CredentialInformation` cuando corresponda. Probar la cardinalidad de `CapabilityInformation` según dirección, repetible en S→C y singular opcional en la respuesta C→S de 3.0. [Respuesta del servidor](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=150).
+- [x] Compartir `on_message_extensions` entre manejadores. En `Notify` y `Put` emitir el acuse sin payload, salvo acuerdo previo externo que dispense de responder. Probar errores, cierre del canal y ejecución concurrente.
+- [x] **Respuesta del cliente a `Query`.** Permitir exactamente las 11 familias de campos de la tabla S→C. `Operation`, `ObjectType`, `VendorIdentification`, `ServerInformation`, `ExtensionInformation`, `AttestationType`, `RNGParameters`, `ProfileInformation`, `ValidationInformation`, `CapabilityInformation` y `ClientRegistrationMethod`. [Respuesta del cliente](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=174).
+- [x] **Respuesta del servidor a `Query`.** Añadir `ApplicationNamespace`, `DefaultsInformation` y `ProtectionStorageMasks` en las tres ediciones. En 3.0 incluir también `CredentialInformation` cuando corresponda. Probar la cardinalidad de `CapabilityInformation` según dirección, repetible en S→C y singular opcional en la respuesta C→S de 3.0. [Respuesta del servidor](https://docs.oasis-open.org/kmip/kmip-spec/v3.0/csd02/kmip-spec-v3.0-csd02.pdf#page=150).
 
 <a id="fase-5"></a>
 

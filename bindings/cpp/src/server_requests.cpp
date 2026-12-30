@@ -21,6 +21,10 @@ PutRequest from_c(const kmip_put_request& c);
 NotifyRequest from_c(const kmip_notify_request& c);
 QueryRequest from_c(const kmip_query_request& c);
 QueryResponse from_c(const kmip_query_response& c);
+DiscoverVersionsRequest from_c(const kmip_discover_versions_request& c);
+DiscoverVersionsResponse from_c(const kmip_discover_versions_response& c);
+SetEndpointRoleRequest from_c(const kmip_set_endpoint_role_request& c);
+SetEndpointRoleResponse from_c(const kmip_set_endpoint_role_response& c);
 } // namespace detail
 
 namespace {
@@ -95,6 +99,40 @@ extern "C" std::uint32_t on_query_trampoline(
     });
 }
 
+extern "C" std::uint32_t on_discover_versions_trampoline(
+    void* user,
+    const kmip_discover_versions_request* req,
+    std::uint32_t version,
+    kmip_discover_versions_response* out,
+    kmip_refusal* refusal) {
+    auto* ctx = static_cast<HandlerContext*>(user);
+    return answer(refusal, [&] {
+        DiscoverVersionsResponse response = detail::from_c(*out);
+        ctx->handler.on_discover_versions(
+            detail::from_c(*req), static_cast<Version>(version), response);
+        kmip_discover_versions_response given = *out;
+        ctx->answered.emplace().write(response, given);
+        *out = given;
+    });
+}
+
+extern "C" std::uint32_t on_set_endpoint_role_trampoline(
+    void* user,
+    const kmip_set_endpoint_role_request* req,
+    std::uint32_t version,
+    kmip_set_endpoint_role_response* out,
+    kmip_refusal* refusal) {
+    auto* ctx = static_cast<HandlerContext*>(user);
+    return answer(refusal, [&] {
+        SetEndpointRoleResponse response = detail::from_c(*out);
+        ctx->handler.on_set_endpoint_role(
+            detail::from_c(*req), static_cast<Version>(version), response);
+        kmip_set_endpoint_role_response given = *out;
+        ctx->answered.emplace().write(response, given);
+        *out = given;
+    });
+}
+
 extern "C" std::uint32_t on_message_extensions_trampoline(
     void* user,
     std::uint32_t operation,
@@ -134,6 +172,12 @@ kmip_handler make_c_handler(HandlerContext& ctx) {
     if (ctx.handler.on_put) c.on_put = &on_put_trampoline;
     if (ctx.handler.on_notify) c.on_notify = &on_notify_trampoline;
     if (ctx.handler.on_query) c.on_query = &on_query_trampoline;
+    if (ctx.handler.on_discover_versions) {
+        c.on_discover_versions = &on_discover_versions_trampoline;
+    }
+    if (ctx.handler.on_set_endpoint_role) {
+        c.on_set_endpoint_role = &on_set_endpoint_role_trampoline;
+    }
     if (ctx.handler.on_message) c.on_message = &on_message_trampoline;
     if (ctx.handler.on_message_extensions) c.on_message_extensions = &on_message_extensions_trampoline;
     return c;

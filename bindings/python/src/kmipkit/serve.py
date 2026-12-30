@@ -54,7 +54,16 @@ from ._values import limit, set_field
 from .constants import Encoding, EndpointRole, ResultReason, ServeEnd, Version
 from .errors import LIBRARY_PREFIX, ClosedError, ListenerClosed, check
 from .item import Item, Naming, _new_buffer, _take_buffer, _take_string
-from .operations import NotifyRequest, PutRequest, QueryRequest, QueryResponse
+from .operations import (
+    DiscoverVersionsRequest,
+    DiscoverVersionsResponse,
+    NotifyRequest,
+    PutRequest,
+    QueryRequest,
+    QueryResponse,
+    SetEndpointRoleRequest,
+    SetEndpointRoleResponse,
+)
 from .structures import MessageExtension
 
 _log = logging.getLogger("kmipkit")
@@ -97,6 +106,29 @@ class Handler:
         `version` of the connection. `response` is the library's answer;
         return another (`dataclasses.replace(response, ...)`) to change it,
         or None to give it as it is."""
+        raise NotImplementedError
+
+    def on_discover_versions(
+        self,
+        request: DiscoverVersionsRequest,
+        version: Version,
+        response: DiscoverVersionsResponse,
+    ) -> DiscoverVersionsResponse | None:
+        """A *Discover Versions*: the server asks which KMIP versions the
+        client supports. `response` is the library's default intersection;
+        return another `DiscoverVersionsResponse` to replace it, or None to
+        keep it."""
+        raise NotImplementedError
+
+    def on_set_endpoint_role(
+        self,
+        request: SetEndpointRoleRequest,
+        version: Version,
+        response: SetEndpointRoleResponse,
+    ) -> SetEndpointRoleResponse | None:
+        """A *Set Endpoint Role*: the server asks to change the endpoint role.
+        `response` is the library's default answer; return another
+        `SetEndpointRoleResponse` to replace it, or None to keep it."""
         raise NotImplementedError
 
     def on_message(self, version: Version) -> None:
@@ -152,7 +184,15 @@ class _Functions:
         # the library reads it after the function returns. Kept until the
         # next answer, or the end of serving.
         self.answer = _convert.Keep()
-        for name in ("on_put", "on_notify", "on_query", "on_message", "on_message_extensions"):
+        for name in (
+            "on_put",
+            "on_notify",
+            "on_query",
+            "on_discover_versions",
+            "on_set_endpoint_role",
+            "on_message",
+            "on_message_extensions",
+        ):
             if inspect.iscoroutinefunction(getattr(handler, name)):
                 raise TypeError(f"{name} of a Handler is a function, not a coroutine function")
         fields: dict[str, Any] = {name: kind for name, kind, *_ in _ffi.kmip_handler._fields_}
@@ -165,6 +205,10 @@ class _Functions:
             self.c.on_notify = fields["on_notify"](self._notify)
         if _defines(handler, "on_query"):
             self.c.on_query = fields["on_query"](self._query)
+        if _defines(handler, "on_discover_versions"):
+            self.c.on_discover_versions = fields["on_discover_versions"](self._discover_versions)
+        if _defines(handler, "on_set_endpoint_role"):
+            self.c.on_set_endpoint_role = fields["on_set_endpoint_role"](self._set_endpoint_role)
         if _defines(handler, "on_message"):
             self.c.on_message = fields["on_message"](self._message)
         if _defines(handler, "on_message_extensions"):
@@ -291,6 +335,68 @@ class _Functions:
             self.answer = keep
 
         return self._answer(refusal, query)
+
+    def _discover_versions(
+        self, user: int | None, request: Any, version: int, response: Any, refusal: int | None
+    ) -> int:
+        del user
+
+        def handle() -> None:
+            given = _convert.payload_from_c(DiscoverVersionsResponse, response.contents)
+            answer = self.handler.on_discover_versions(
+                _convert.payload_from_c(DiscoverVersionsRequest, request.contents),
+                Version(version),
+                given,
+            )
+            if answer is None:
+                return
+            if not isinstance(answer, DiscoverVersionsResponse):
+                raise TypeError(
+                    "on_discover_versions returns a DiscoverVersionsResponse, "
+                    f"not {type(answer).__name__}"
+                )
+            keep = _convert.Keep()
+            keep.alive.append(given)
+            c = response.contents
+            size, owner = c.size, c.owner
+            memset(addressof(c), 0, min(size, sizeof(c)))
+            c.size, c.owner = size, owner
+            _convert.response_to_c(answer, c, keep)
+            self.answer.wipe()
+            self.answer = keep
+
+        return self._answer(refusal, handle)
+
+    def _set_endpoint_role(
+        self, user: int | None, request: Any, version: int, response: Any, refusal: int | None
+    ) -> int:
+        del user
+
+        def handle() -> None:
+            given = _convert.payload_from_c(SetEndpointRoleResponse, response.contents)
+            answer = self.handler.on_set_endpoint_role(
+                _convert.payload_from_c(SetEndpointRoleRequest, request.contents),
+                Version(version),
+                given,
+            )
+            if answer is None:
+                return
+            if not isinstance(answer, SetEndpointRoleResponse):
+                raise TypeError(
+                    "on_set_endpoint_role returns a SetEndpointRoleResponse, "
+                    f"not {type(answer).__name__}"
+                )
+            keep = _convert.Keep()
+            keep.alive.append(given)
+            c = response.contents
+            size, owner = c.size, c.owner
+            memset(addressof(c), 0, min(size, sizeof(c)))
+            c.size, c.owner = size, owner
+            _convert.response_to_c(answer, c, keep)
+            self.answer.wipe()
+            self.answer = keep
+
+        return self._answer(refusal, handle)
 
 
 def _serve_with(handler: Handler, serve: Callable[[Any, Any, Any], int]) -> ServeEnd:

@@ -35,6 +35,12 @@ operation!(PutRequest, Put, PutResponse);
 // Written by hand: the object is a field whose tag depends on its type.
 impl Payload for PutRequest {
     fn encode(&self, version: Version) -> Result<Vec<Ttlv>> {
+        if self.put_function == PutFunction::Replace && self.replaced_unique_identifier.is_none() {
+            return Err(crate::protocol::Error::Missing {
+                parent: Tag::RequestPayload.into(),
+                tag: Tag::ReplacedUniqueIdentifier,
+            });
+        }
         let mut request = Writer::new(Tag::RequestPayload, version)?;
         <Required<Typed<Identifier>>>::put(
             &mut request,
@@ -72,6 +78,14 @@ impl Payload for PutRequest {
             attributes: <Optional<Attributes>>::take(&mut request, Tag::Attributes)?,
         };
         request.finish()?;
+        if decoded.put_function == PutFunction::Replace
+            && decoded.replaced_unique_identifier.is_none()
+        {
+            return Err(crate::protocol::Error::Missing {
+                parent: Tag::RequestPayload.into(),
+                tag: Tag::ReplacedUniqueIdentifier,
+            });
+        }
         Ok(decoded)
     }
 }

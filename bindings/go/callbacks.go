@@ -383,6 +383,60 @@ func goOnQuery(user C.uintptr_t, request *C.kmip_query_request, version C.uint32
 	return 0
 }
 
+//export goOnDiscoverVersions
+func goOnDiscoverVersions(user C.uintptr_t, request *C.kmip_discover_versions_request, version C.uint32_t,
+	response *C.kmip_discover_versions_response, refusal *C.kmip_refusal) (reason C.uint32_t) {
+	state := cgo.Handle(user).Value().(*handlerState)
+	state.begin()
+	defer recovered(refusal, state, &reason)
+	req := new(DiscoverVersionsRequest)
+	req.fromC(unsafe.Pointer(request))
+	answer := new(DiscoverVersionsResponse)
+	answer.fromC(unsafe.Pointer(response))
+	if r := state.handler.OnDiscoverVersions(req, Version(version), answer); r != nil {
+		return refuse(refusal, state, r)
+	}
+	a := state.keep()
+	written := (*C.kmip_discover_versions_response)(answer.toC(a))
+	if a.err != nil {
+		return refuse(refusal, state, &Refusal{
+			Reason:  ResultReasonGeneralFailure,
+			Message: "the answer of OnDiscoverVersions cannot be written: " + unprefixed(a.err),
+		})
+	}
+	owner := response.owner
+	*response = *written
+	response.owner = owner
+	return 0
+}
+
+//export goOnSetEndpointRole
+func goOnSetEndpointRole(user C.uintptr_t, request *C.kmip_set_endpoint_role_request, version C.uint32_t,
+	response *C.kmip_set_endpoint_role_response, refusal *C.kmip_refusal) (reason C.uint32_t) {
+	state := cgo.Handle(user).Value().(*handlerState)
+	state.begin()
+	defer recovered(refusal, state, &reason)
+	req := new(SetEndpointRoleRequest)
+	req.fromC(unsafe.Pointer(request))
+	answer := new(SetEndpointRoleResponse)
+	answer.fromC(unsafe.Pointer(response))
+	if r := state.handler.OnSetEndpointRole(req, Version(version), answer); r != nil {
+		return refuse(refusal, state, r)
+	}
+	a := state.keep()
+	written := (*C.kmip_set_endpoint_role_response)(answer.toC(a))
+	if a.err != nil {
+		return refuse(refusal, state, &Refusal{
+			Reason:  ResultReasonGeneralFailure,
+			Message: "the answer of OnSetEndpointRole cannot be written: " + unprefixed(a.err),
+		})
+	}
+	owner := response.owner
+	*response = *written
+	response.owner = owner
+	return 0
+}
+
 // envelopeStreams are the streams of a call of Envelope.SealStream or
 // OpenStream, and what they failed with.
 type envelopeStreams struct {

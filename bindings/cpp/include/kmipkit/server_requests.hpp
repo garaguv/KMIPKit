@@ -59,6 +59,18 @@ struct Handler {
     /// Throw `Refusal` to reject. Without this function the library's answer is sent.
     std::function<void(const QueryRequest&, Version, QueryResponse& answer)> on_query{};
 
+    /// Called when the server sends *Discover Versions*, with the message's KMIP version and
+    /// the library's default intersection. Throw `Refusal` to reject.
+    std::function<void(
+        const DiscoverVersionsRequest&, Version, DiscoverVersionsResponse& answer)>
+        on_discover_versions{};
+
+    /// Called when the server sends *Set Endpoint Role*, with the message's KMIP version and
+    /// the library's default echoed role. Throw `Refusal` to reject.
+    std::function<void(
+        const SetEndpointRoleRequest&, Version, SetEndpointRoleResponse& answer)>
+        on_set_endpoint_role{};
+
     /// Told the version of KMIP of each message of the server, before the functions above are
     /// called for its requests.
     std::function<void(Version)> on_message{};

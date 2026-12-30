@@ -7943,6 +7943,23 @@ final class Native {
         FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
 
     /**
+     * A <em>Discover Versions</em> from the server. The response arrives filled with
+     * the library's default intersection; the function may modify it in place
+     * (keeping any pointed-to memory alive until the next callback or the end
+     * of serving). Null: the library's default answer.
+     */
+    static final FunctionDescriptor KMIP_HANDLER_ON_DISCOVER_VERSIONS =
+        FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
+
+    /**
+     * A <em>Set Endpoint Role</em> from the server. The response arrives filled with
+     * the library's default echoed role; the function may modify it or refuse
+     * the transition. Null: the library's default answer.
+     */
+    static final FunctionDescriptor KMIP_HANDLER_ON_SET_ENDPOINT_ROLE =
+        FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
+
+    /**
      * Sends a request of another client as one of this client, and gives the
      * message of the server. A request answered with nothing gives nothing.
      */

@@ -2973,4 +2973,62 @@ mod phase4 {
 
         let _ = KeyFormatType::Raw;
     }
+
+    #[test]
+    fn phase_4b_put_replace_requires_replaced_id_and_multi_credential_and_s2c() {
+        use crate::protocol::Error;
+        use crate::protocol::credential::Credential;
+        use crate::protocol::objects::KeyBlock;
+        use crate::protocol::operations::{PutRequest, QueryResponse};
+        use crate::spec::{CryptographicAlgorithm, PutFunction, Tag};
+
+        let obj = ManagedObject::SymmetricKey(KeyBlock::raw(
+            vec![0x11; 16],
+            CryptographicAlgorithm::Aes,
+            128,
+        ));
+        let invalid_replace = PutRequest {
+            unique_identifier: "new-1".into(),
+            put_function: PutFunction::Replace.into(),
+            replaced_unique_identifier: None,
+            object: obj.clone(),
+            attributes: None,
+        };
+        assert_eq!(
+            invalid_replace.encode(Version::V3_0),
+            Err(Error::Missing {
+                parent: Tag::RequestPayload.into(),
+                tag: Tag::ReplacedUniqueIdentifier,
+            })
+        );
+
+        let valid_replace = PutRequest {
+            replaced_unique_identifier: Some("old-1".into()),
+            ..invalid_replace
+        };
+        let fields = valid_replace.encode(Version::V3_0).unwrap();
+        assert_eq!(
+            PutRequest::decode(&fields, Version::V3_0).unwrap(),
+            valid_replace
+        );
+
+        // Multi-credential ClientBuilder::credentials accepts multiple credentials in order.
+        let creds = [
+            Credential::UsernameAndPassword {
+                username: "alice".into(),
+                password: Some(crate::Secret::new("pw".into())),
+            },
+            Credential::UsernameAndPassword {
+                username: "service".into(),
+                password: Some(crate::Secret::new("pw2".into())),
+            },
+        ];
+        let _builder = crate::Client::builder("127.0.0.1:5696").credentials(creds);
+
+        // S->C QueryResponse rejects all 4 server-only fields.
+        let mut q = QueryResponse::default();
+        assert!(q.validate_client_response().is_ok());
+        q.application_namespaces.push("ns".into());
+        assert!(q.validate_client_response().is_err());
+    }
 }

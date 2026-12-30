@@ -66,6 +66,14 @@ const ASKED: &[(&str, &str)] = &[
         "KMIP_RESULT_REASON_GENERAL_FAILURE",
     ),
     (
+        "kmip_handler.on_discover_versions",
+        "KMIP_RESULT_REASON_GENERAL_FAILURE",
+    ),
+    (
+        "kmip_handler.on_set_endpoint_role",
+        "KMIP_RESULT_REASON_GENERAL_FAILURE",
+    ),
+    (
         "kmip_handler.on_message_extensions",
         "KMIP_RESULT_REASON_GENERAL_FAILURE",
     ),

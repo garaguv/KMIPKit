@@ -119,6 +119,16 @@ void Arena::write(const QueryResponse& answer, kmip_query_response& c) {
     c.extensions = items(answer.info.extensions);
 }
 
+void Arena::write(const DiscoverVersionsResponse& answer, kmip_discover_versions_response& c) {
+    c.protocol_versions = items(answer.protocol_versions);
+    c.extensions = items(answer.info.extensions);
+}
+
+void Arena::write(const SetEndpointRoleResponse& answer, kmip_set_endpoint_role_response& c) {
+    c.endpoint_role = spec::to_raw(answer.endpoint_role);
+    c.extensions = items(answer.info.extensions);
+}
+
 } // namespace detail
 
 std::vector<Profile> Profile::all() {

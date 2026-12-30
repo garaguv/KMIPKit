@@ -641,6 +641,12 @@ internal static unsafe class Upcalls
     internal static nint OnQueryPtr =>
         (nint)(delegate* unmanaged[Cdecl]<nint, nint, uint, nint, nint, uint>)&OnQuery;
 
+    internal static nint OnDiscoverVersionsPtr =>
+        (nint)(delegate* unmanaged[Cdecl]<nint, nint, uint, nint, nint, uint>)&OnDiscoverVersions;
+
+    internal static nint OnSetEndpointRolePtr =>
+        (nint)(delegate* unmanaged[Cdecl]<nint, nint, uint, nint, nint, uint>)&OnSetEndpointRole;
+
     internal static nint OnMessagePtr =>
         (nint)(delegate* unmanaged[Cdecl]<nint, uint, void>)&OnMessage;
 
@@ -724,6 +730,82 @@ internal static unsafe class Upcalls
                 if (updated is not null && !ReferenceEquals(updated, current))
                 {
                     // Memory owned by state.QueryArena lives until the next callback or serve() ends.
+                    state.ResetQueryArena();
+                    updated.Write(state.QueryArena, responsePtr);
+                }
+                result = 0;
+            }
+            catch (KmipRefusal r)
+            {
+                SetRefusal(refusal, r.Message);
+                result = r.Reason;
+            }
+            catch (Exception failure)
+            {
+                result = Unexpected(refusal, failure);
+            }
+        });
+        return result;
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static uint OnDiscoverVersions(
+        nint user, nint requestPtr, uint version, nint responsePtr, nint refusal)
+    {
+        uint result = ResultReason.GeneralFailure;
+        Guarded(() =>
+        {
+            if (Get(user) is not HandlerState state || state.Handler.DiscoverVersionsHandler is null)
+            {
+                result = 0;
+                return;
+            }
+            try
+            {
+                var req = DiscoverVersionsRequest.FromNative(requestPtr);
+                var current = DiscoverVersionsResponse.Read(responsePtr);
+                var updated = state.Handler.DiscoverVersionsHandler(
+                    req, KmipVersionExtensions.FromNumber(version), current);
+                if (updated is not null && !ReferenceEquals(updated, current))
+                {
+                    state.ResetQueryArena();
+                    updated.Write(state.QueryArena, responsePtr);
+                }
+                result = 0;
+            }
+            catch (KmipRefusal r)
+            {
+                SetRefusal(refusal, r.Message);
+                result = r.Reason;
+            }
+            catch (Exception failure)
+            {
+                result = Unexpected(refusal, failure);
+            }
+        });
+        return result;
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static uint OnSetEndpointRole(
+        nint user, nint requestPtr, uint version, nint responsePtr, nint refusal)
+    {
+        uint result = ResultReason.GeneralFailure;
+        Guarded(() =>
+        {
+            if (Get(user) is not HandlerState state || state.Handler.SetEndpointRoleHandler is null)
+            {
+                result = 0;
+                return;
+            }
+            try
+            {
+                var req = SetEndpointRoleRequest.FromNative(requestPtr);
+                var current = SetEndpointRoleResponse.Read(responsePtr);
+                var updated = state.Handler.SetEndpointRoleHandler(
+                    req, KmipVersionExtensions.FromNumber(version), current);
+                if (updated is not null && !ReferenceEquals(updated, current))
+                {
                     state.ResetQueryArena();
                     updated.Write(state.QueryArena, responsePtr);
                 }

@@ -35,6 +35,12 @@ type Handler struct {
 	// OnQuery is asked what the client supports: response arrives filled
 	// with the library's answer, and the function changes what it wants.
 	OnQuery func(request *QueryRequest, version Version, response *QueryResponse) *Refusal
+	// OnDiscoverVersions handles server-initiated Discover Versions: response
+	// arrives filled with the library's default intersection.
+	OnDiscoverVersions func(request *DiscoverVersionsRequest, version Version, response *DiscoverVersionsResponse) *Refusal
+	// OnSetEndpointRole handles server-initiated Set Endpoint Role: response
+	// arrives filled with the library's default echoed role.
+	OnSetEndpointRole func(request *SetEndpointRoleRequest, version Version, response *SetEndpointRoleResponse) *Refusal
 	// OnMessage is told the version of KMIP of each message the server
 	// sends, before the functions above are called for its requests: what
 	// they receive is written in that version. A panic in it is logged and
@@ -142,7 +148,7 @@ func serving(h *Handler, f func(handler *C.kmip_handler) error) error {
 		}
 		return 0
 	}
-	C.kmipkit_go_handler(c, C.uintptr_t(handle), flag(h.OnPut != nil), flag(h.OnNotify != nil), flag(h.OnQuery != nil), flag(h.OnMessage != nil), flag(h.OnMessageExtensions != nil))
+	C.kmipkit_go_handler(c, C.uintptr_t(handle), flag(h.OnPut != nil), flag(h.OnNotify != nil), flag(h.OnQuery != nil), flag(h.OnDiscoverVersions != nil), flag(h.OnSetEndpointRole != nil), flag(h.OnMessage != nil), flag(h.OnMessageExtensions != nil))
 	return f(c)
 }
 
