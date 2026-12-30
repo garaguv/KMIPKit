@@ -34,10 +34,8 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr "KMIP 서버나 프록시, 키 저장소, 암호 라이브러리: 키는 서버가 만들고 사용하며, 프로그램에서 계산하는 것(TLS, [봉투 암호화](1), 서명 확인)은 OpenSSL의 것입니다."
 
 #: docs/rust.md
-#, fuzzy
-#| msgid "Version 1.6.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against three real servers so far ([what was tested](5)). See [stability](6)."
 msgid "Version 1.6.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against five servers so far ([what was tested](5)). See [stability](6)."
-msgstr "버전 1.6.1(첫 안정 릴리스는 1.0.0), [crates.io](1)에 있습니다. 릴리스에는 `rust-vX.Y.Z` 태그를 붙여 crates.io에 게시하며, 각각 [변경 이력](2)에 절이 있습니다([릴리스](3)). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](4). 지금까지 실제 서버 세 개에서 테스트했습니다([테스트한 내용](5)). [안정성](6)을 참고하세요."
+msgstr "버전 1.6.1(첫 안정 릴리스는 1.0.0), [crates.io](1)에 있습니다. 릴리스에는 `rust-vX.Y.Z` 태그를 붙여 crates.io에 게시하며, 각각 [변경 이력](2)에 절이 있습니다([릴리스](3)). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](4). 지금까지 서버 다섯 개에서 테스트했습니다([테스트한 내용](5)). [안정성](6)을 참고하세요."
 
 #: docs/rust.md
 msgid "Using it from C, Java, C#, C++, Python, Go or Node.js: [c-abi.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."

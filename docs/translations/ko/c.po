@@ -42,10 +42,8 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr "KMIP 서버나 프록시, 키 저장소, 암호 라이브러리: 키는 서버가 만들고 사용하며, 프로그램에서 계산하는 것(TLS, [봉투 암호화](1)와 그 블라인드 인덱스, 서명 확인)은 OpenSSL의 것입니다. C++에는 이 위에 있는 [바인딩](2)이 있습니다. C++에서 C 헤더를 포함할 수도 있습니다."
 
 #: docs/c-abi.md
-#, fuzzy
-#| msgid "Version 1.6.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
 msgid "Version 1.6.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against five servers so far ([what was tested](4))."
-msgstr "버전 1.6.1(첫 안정 릴리스는 1.0.0), ABI 2이며 1.5.0 전에는 1입니다(`KMIP_ABI_VERSION`). 릴리스에는 `c-vX.Y.Z` 태그를 붙이고 GitHub에 Linux, macOS, Windows용으로 미리 빌드한 라이브러리가 있습니다. 어떤 시스템 패키지나 C 패키지 관리자에도 없습니다. 릴리스마다 [변경 이력](1)에 절이 있습니다([릴리스](2)). ABI 번호는 이전 헤더로 빌드한 프로그램이 라이브러리를 더 이상 사용할 수 없게 될 때만 바뀝니다([안정성](3)). 지금까지 실제 서버 세 개에서 테스트했습니다([테스트한 내용](4))."
+msgstr "버전 1.6.1(첫 안정 릴리스는 1.0.0), ABI 2이며 1.5.0 전에는 1입니다(`KMIP_ABI_VERSION`). 릴리스에는 `c-vX.Y.Z` 태그를 붙이고 GitHub에 Linux, macOS, Windows용으로 미리 빌드한 라이브러리가 있습니다. 어떤 시스템 패키지나 C 패키지 관리자에도 없습니다. 릴리스마다 [변경 이력](1)에 절이 있습니다([릴리스](2)). ABI 번호는 이전 헤더로 빌드한 프로그램이 라이브러리를 더 이상 사용할 수 없게 될 때만 바뀝니다([안정성](3)). 지금까지 서버 다섯 개에서 테스트했습니다([테스트한 내용](4))."
 
 #: docs/c-abi.md
 msgid "Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."

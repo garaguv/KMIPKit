@@ -2282,10 +2282,8 @@ msgid "**OpenSSL built into the library.** The tests of the library and of the b
 msgstr "**라이브러리 안에 빌드한 OpenSSL.** 라이브러리와 바인딩의 테스트는 시스템의 OpenSSL에 링크합니다. PKCS#11 모듈, Terraform 프로바이더, Kubernetes용 이미지는 `vendored-openssl` feature로 빌드해서 테스트 서버로 시험합니다(위의 표). C 라이브러리와 이를 담은 패키지는 릴리스 워크플로만 이 feature로 빌드합니다. 이 워크플로는 어떤 서버에도 연결하지 않고, 결과물을 불러올 수 있는지만 검사합니다([릴리스](1)). 구체적으로는 아카이브마다 작은 C 프로그램을 빌드해서 실행하고(Windows에서는 DLL을 불러와 ABI를 묻고), Linux x86-64 휠을 설치해서 import합니다. jar, NuGet 패키지, npm 패키지는 빈 프로젝트에서, OpenSSL의 버전을 출력하고 정책을 읽는 프로그램으로 시험합니다. 대상은 Linux(x86-64와 arm64, `KMIPKIT_OPENSSL=bundled`로도), macOS arm64, Windows입니다. `kmipkit-probe`와 `kmipkit`은 서버가 필요 없는 일을 하나 실행합니다."
 
 #: docs/platforms.md
-#, fuzzy
-#| msgid "**Real KMIP servers, on each change.** The jobs run against the server of the tests. Of the [five servers tested](1), Eviden KMS (formerly Cosmian KMS) is tried every night, on Linux; the others, by hand."
 msgid "**Real KMIP servers, on each change.** The jobs run against the server of the tests. Of the [five servers tested](1), Eviden KMS (formerly Cosmian KMS), in the eight languages, and the PQCToday KMIP server, in Rust, are tried every night, on Linux; the others, by hand."
-msgstr "**변경마다 하는 실제 KMIP 서버 테스트.** 작업(job)은 테스트 서버에서 실행합니다. [테스트한 서버 다섯 가지](1) 중 Eviden KMS(구 Cosmian KMS)는 매일 밤 Linux에서 시험하고, 나머지는 수동으로 시험합니다."
+msgstr "**변경마다 하는 실제 KMIP 서버 테스트.** 작업(job)은 테스트 서버에서 실행합니다. [테스트한 서버 다섯 가지](1) 중 Eviden KMS(구 Cosmian KMS)는 여덟 언어로, PQCToday KMIP 서버는 Rust로 매일 밤 Linux에서 시험하고, 나머지는 수동으로 시험합니다."
 
 #: docs/platforms.md
 msgid "**The published packages themselves.** The tests run on the source of each commit. What a release publishes is tried only as the item above says, before it is published, and the crates and the jars that reach a registry are the files of the release ([releases](1), [governance](2))."
@@ -4692,10 +4690,8 @@ msgid "The server is a product the library has a profile for."
 msgstr "서버가 라이브러리에 프로필이 있는 제품일 때."
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask."
 msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is a number, as any Integer."
-msgstr "JSON과 XML에서 열거형 값을 이름으로 쓸지(`\"SymmetricKey\"`), 16진수로 쓸지(`\"0x00000002\"`)입니다. 둘 다 KMIP의 형식이며, 항상 둘 다 읽습니다. 1.6.1부터, 메시지의 버전보다 나중 버전의 KMIP만 정의하는 값은 항상 16진수로 씁니다. 메시지의 버전에는 그 값의 이름이 없습니다. 마스크의 비트도 마찬가지입니다."
+msgstr "JSON과 XML에서 열거형 값을 이름으로 쓸지(`\"SymmetricKey\"`), 16진수로 쓸지(`\"0x00000002\"`)입니다. 둘 다 KMIP의 형식이며, 항상 둘 다 읽습니다. 1.6.1부터, 메시지의 버전보다 나중 버전의 KMIP만 정의하는 값은 항상 16진수로 씁니다. 메시지의 버전에는 그 값의 이름이 없습니다. 마스크의 비트도 마찬가지입니다. 단, JSON에서 다른 비트가 없는 마스크는 다른 Integer처럼 숫자로 씁니다."
 
 #: docs/configuration.md
 msgid "A server does not read every name."
@@ -6142,10 +6138,8 @@ msgid "A larger pool, a longer wait, or clients given back sooner."
 msgstr "풀을 키우거나, 더 오래 기다리거나, 클라이언트를 더 빨리 돌려주세요."
 
 #: docs/diagnostics.md
-#, fuzzy
-#| msgid "The server is KMIP 1.x, or the client was limited to versions it lacks. From 1.6.1 on it is this error too when such a server refuses the question itself, with *Invalid Message* in its own version, which is then the one offered; before, it was `InvalidResponse`."
 msgid "The server is KMIP 1.x, or the client was limited to versions it lacks. From 1.6.1 on it is this error too when such a server refuses the question itself, with *Invalid Message* or *Unsupported Protocol Version* in its own version, which is then the one offered; before, it was `InvalidResponse`."
-msgstr "서버가 KMIP 1.x이거나, 클라이언트를 서버에 없는 버전으로 제한했습니다. 1.6.1부터는 그런 서버가 질문 자체를 자신의 버전에서 *Invalid Message*로 거부할 때도 이 오류이며, 이때는 그 버전이 서버가 제안한 버전이 됩니다. 그 전에는 `InvalidResponse`였습니다."
+msgstr "서버가 KMIP 1.x이거나, 클라이언트를 서버에 없는 버전으로 제한했습니다. 1.6.1부터는 그런 서버가 질문 자체를 자신의 버전에서 *Invalid Message*나 *Unsupported Protocol Version*으로 거부할 때도 이 오류이며, 이때는 그 버전이 서버가 제안한 버전이 됩니다. 그 전에는 `InvalidResponse`였습니다."
 
 #: docs/diagnostics.md
 msgid "The HTTPS request was not answered with a KMIP message: a status other than 200."
@@ -6732,10 +6726,8 @@ msgid "**ML-KEM does not say who sent it.** Anyone with the public key can encap
 msgstr "**ML-KEM은 누가 보냈는지 알려 주지 않습니다.** 공개 키가 있으면 누구나 캡슐화할 수 있습니다. 이것이 중요하다면 바이트에 서명하세요. 예를 들어 ML-DSA를 쓸 수 있습니다."
 
 #: docs/post-quantum.md
-#, fuzzy
-#| msgid "The examples derive with HMAC (SHA-256), which the three servers of [the reports](1) take; HKDF, only Eviden KMS 5.30.0."
 msgid "The examples derive with HMAC (SHA-256), which the first three servers of [the reports](1) take; HKDF, only Eviden KMS 5.30.0."
-msgstr "예제는 [보고서](1)의 서버 세 개가 모두 받아들이는 HMAC(SHA-256)으로 파생합니다. HKDF는 Eviden KMS 5.30.0만 받아들입니다."
+msgstr "예제는 [보고서](1)의 처음 세 서버가 모두 받아들이는 HMAC(SHA-256)으로 파생합니다. HKDF는 Eviden KMS 5.30.0만 받아들입니다."
 
 #: docs/post-quantum.md
 msgid "Running the example"
@@ -7078,10 +7070,8 @@ msgid "A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing
 msgstr "KMIP 3.0 서버는 키의 이름을 *Reference*로 붙이고, 다른 형식으로는 받지 않을 수 있습니다. 식별자를 서버가 준 그대로 넘기세요. 1.5.0부터 모든 언어가 이를 받습니다."
 
 #: docs/jwt.md
-#, fuzzy
-#| msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
 msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the first three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
-msgstr "**KMS는** 다이제스트가 아니라 **서명할 텍스트 전체를 받아** 해시합니다. KMIP에 *Digested Data*가 있지만, [보고서](1)의 서버 세 개 중 하나는 다이제스트를 다시 해시하고(Utimaco ESKM의 E5), 다른 하나(PQCToday)의 서명도 메시지의 서명이 아닙니다. 그래서 KMS는 토큰마다의 클레임을 보게 됩니다."
+msgstr "**KMS는** 다이제스트가 아니라 **서명할 텍스트 전체를 받아** 해시합니다. KMIP에 *Digested Data*가 있지만, [보고서](1)의 처음 세 서버 중 하나는 다이제스트를 다시 해시하고(Utimaco ESKM의 E5), 다른 하나(PQCToday)의 서명도 메시지의 서명이 아닙니다. 그래서 KMS는 토큰마다의 클레임을 보게 됩니다."
 
 #: docs/jwt.md
 msgid "**ECDSA is given as JWS wants it**: R and S, each of the size of the curve. A server may answer in DER, with integers that are shorter or longer, or with R and S already: both are taken."
@@ -19180,10 +19170,8 @@ msgid "When connecting, the client asks the server which versions it speaks (*Di
 msgstr "연결할 때 클라이언트는 서버에 어떤 버전을 사용하는지 묻고(*Discover Versions*), 서버의 목록에서 클라이언트도 사용하는 첫 번째 것을 고릅니다. 서버는 선호하는 순서로 나열합니다. Eviden KMS(구 Cosmian KMS) 5.30.0과 Utimaco ESKM 8.54.9는 최신 것부터 나열하므로, 이들과는 양쪽에 있는 최신 버전이 됩니다."
 
 #: docs/versioning.md
-#, fuzzy
-#| msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered; or the one in which it refused the question with *Invalid Message*, if that is a version that this library does not speak). Another refusal is the server's (`Error::Server`): it does not know the client, for one."
 msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered; or the one in which it refused the question with *Invalid Message* or *Unsupported Protocol Version*, if that is a version that this library does not speak). Another refusal is the server's (`Error::Server`): it does not know the client, for one."
-msgstr "서버에 그중 하나도 없으면 연결이 실패합니다(`Error::NoCommonVersion`, 서버가 제안한 버전 포함. 서버가 질문을 *Invalid Message*로 거부했고 그때 쓴 버전이 이 라이브러리가 사용하지 않는 것이면, 그 버전 포함). 다른 거부는 서버의 오류입니다(`Error::Server`). 예를 들어 서버가 클라이언트를 모르는 경우입니다."
+msgstr "서버에 그중 하나도 없으면 연결이 실패합니다(`Error::NoCommonVersion`, 서버가 제안한 버전 포함. 서버가 질문을 *Invalid Message*나 *Unsupported Protocol Version*으로 거부했고 그때 쓴 버전이 이 라이브러리가 사용하지 않는 것이면, 그 버전 포함). 다른 거부는 서버의 오류입니다(`Error::Server`). 예를 들어 서버가 클라이언트를 모르는 경우입니다."
 
 #: docs/versioning.md
 msgid "When the connection is lost and opened again, it speaks the version agreed the first time, without asking again. The connections of a pool all speak the version the first one agreed."

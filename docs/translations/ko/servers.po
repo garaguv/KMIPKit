@@ -1162,10 +1162,8 @@ msgid "**Loading the same profile twice gives the first.** The file of a built-i
 msgstr "**같은 프로필을 두 번 불러오면 첫 번째 것을 줍니다.** 내장 프로필의 파일을 불러오면 내장 프로필을 줍니다."
 
 #: docs/profiles.md
-#, fuzzy
-#| msgid "**One profile per product and version.** A profile of a product and version the library already has (built in or loaded) is refused, unless it says exactly the same: a loaded profile never replaces one. Another version of the same product is another profile, found by the same name."
 msgid "**One profile per product and version.** A profile of a product and version the library already has (built in or loaded) is refused, unless it says exactly the same: a loaded profile never replaces one. The exception, from 1.6.1 on, is a built-in profile that says nothing, as that of PyKMIP (no setting, no vendor and no way to identify the server): the one that the program loads wins, and it is what `find` gives. Another version of the same product is another profile, found by the same name."
-msgstr "**제품과 버전마다 프로필은 하나입니다.** 라이브러리에 이미 있는(내장된 것이든 불러온 것이든) 제품과 버전의 프로필은 정확히 같은 내용이 아니면 거부합니다. 불러온 프로필이 기존 것을 대체하는 일은 절대 없습니다. 같은 제품의 다른 버전은 다른 프로필이며 같은 이름으로 찾습니다."
+msgstr "**제품과 버전마다 프로필은 하나입니다.** 라이브러리에 이미 있는(내장된 것이든 불러온 것이든) 제품과 버전의 프로필은 정확히 같은 내용이 아니면 거부합니다. 불러온 프로필이 기존 것을 대체하는 일은 절대 없습니다. 1.6.1부터 예외가 하나 있습니다. PyKMIP의 것처럼 아무 내용이 없는(설정도, 벤더도, 서버를 알아보는 방법도 없는) 내장 프로필이면, 프로그램이 불러온 것이 우선하며 `find`도 그것을 줍니다. 같은 제품의 다른 버전은 다른 프로필이며 같은 이름으로 찾습니다."
 
 #: docs/profiles.md
 msgid "**At most 256 profile files** are loaded in one program, since none is freed."
@@ -1237,7 +1235,7 @@ msgstr "마스크(§5.4.1.6.4, §5.5.1.6.4)"
 
 #: docs/profiles.md
 msgid "the names of the bits: `\"Encrypt\\|Decrypt\"`, in XML `\"Encrypt Decrypt\"`; a bit without a name in the version of the message in hexadecimal, and a mask with no other in JSON as a number"
-msgstr ""
+msgstr "비트의 이름: `\"Encrypt\\|Decrypt\"`, XML에서는 `\"Encrypt Decrypt\"`. 메시지의 버전에 이름이 없는 비트는 16진수로, JSON에서 다른 비트가 없는 마스크는 숫자로"
 
 #: docs/profiles.md
 msgid "`mask_names`: `MaskNames::Number` writes `12`"
@@ -1936,10 +1934,8 @@ msgid "the same, with `version` null"
 msgstr "같은 것, `version`은 null"
 
 #: docs/profiles/format.md
-#, fuzzy
-#| msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. Loaded once, it also serves [crypto-agility](1), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) says more."
 msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one) or that one is built in and says nothing (no setting, no vendor, no `identifies`), and then the one loaded wins, from 1.6.1 on; a program loads at most 256 profile files. Loaded once, it also serves [crypto-agility](1), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) says more."
-msgstr "불러온 프로필은 프로그램이 실행되는 동안 라이브러리의 것입니다. `find`와 감지는 이를 내장된 것처럼 봅니다. 같은 프로필을 두 번 불러오면 첫 번째 것을 줍니다. 라이브러리에 이미 있는 제품과 버전의 프로필은 정확히 같은 내용이 아니면 거부합니다(내장 프로필의 파일을 불러오면 내장된 것을 줍니다). 프로그램 하나가 불러오는 프로필 파일은 최대 256개입니다. 한 번 불러오면 1.6.0부터는 두 라이브러리 중 어느 것을 먼저 사용하든 [암호 민첩성](1)에도 쓰입니다(C에서는 `kmip_loaded_also(kmip_agility_loaded)`를 한 번 호출한 뒤). 자세한 내용은 [docs/profiles.md](2)에 있습니다."
+msgstr "불러온 프로필은 프로그램이 실행되는 동안 라이브러리의 것입니다. `find`와 감지는 이를 내장된 것처럼 봅니다. 같은 프로필을 두 번 불러오면 첫 번째 것을 줍니다. 라이브러리에 이미 있는 제품과 버전의 프로필은 정확히 같은 내용이 아니면 거부합니다(내장 프로필의 파일을 불러오면 내장된 것을 줍니다). 단, 라이브러리에 있는 것이 아무 내용이 없는(설정도, 벤더도, `identifies`도 없는) 내장 프로필이면 1.6.1부터는 불러온 것이 우선합니다. 프로그램 하나가 불러오는 프로필 파일은 최대 256개입니다. 한 번 불러오면 1.6.0부터는 두 라이브러리 중 어느 것을 먼저 사용하든 [암호 민첩성](1)에도 쓰입니다(C에서는 `kmip_loaded_also(kmip_agility_loaded)`를 한 번 호출한 뒤). 자세한 내용은 [docs/profiles.md](2)에 있습니다."
 
 #: docs/probe.md
 msgid "The profile probe: `kmipkit-probe`"
@@ -2726,10 +2722,8 @@ msgid "[adding-a-server.md](1) has the whole way, with the server's preparation 
 msgstr "서버 준비와 나온 결과를 읽는 방법까지 전체 과정은 [adding-a-server.md](1)에 있습니다. 그다음 다른 사람들이 측정하지 않고도 쓸 수 있도록 [기여하세요](2)."
 
 #: docs/probe.md
-#, fuzzy
-#| msgid "If the library already has a profile of that product and version, it does not load another that says something else. The report says where the two differ. To try yours all the same, give it another name with `--product`."
 msgid "If the library already has a profile of that product and version, it does not load another that says something else, unless the built-in one sets nothing: then yours wins (from 1.6.1 on). The report says where the two differ. To try yours all the same, give it another name with `--product`."
-msgstr "라이브러리에 그 제품과 버전의 프로필이 이미 있으면, 다른 내용의 프로필은 불러오지 않습니다. 둘이 어디에서 다른지는 보고서에 있습니다. 그래도 자신의 것을 시험하려면 `--product`로 다른 이름을 붙이세요."
+msgstr "라이브러리에 그 제품과 버전의 프로필이 이미 있으면, 다른 내용의 프로필은 불러오지 않습니다. 단, 내장된 것이 아무것도 설정하지 않으면 사용자의 것이 우선합니다(1.6.1부터). 둘이 어디에서 다른지는 보고서에 있습니다. 그래도 자신의 것을 시험하려면 `--product`로 다른 이름을 붙이세요."
 
 #: docs/probe.md
 msgid "Those of the connection have the names of `kmipkit-verify`, and there are some more. Each can be given in the environment too: `--tls-port` is `KMIPKIT_PROBE_TLS_PORT`. A flag wins. The variable of an option without a value is `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`, in any case; with anything else, or empty, the command says so and does nothing. So it does with a variable `KMIPKIT_PROBE_...` of no option, or that is not UTF-8, and with an option that is missing its value (a value that begins with `--` is given as `--product=--x`): what was lost could be `--read-only`. A program with more rights than who started it (setuid) reads none of the variables, from 1.6.0 on."
@@ -3596,18 +3590,16 @@ msgid "TTLV over TLS; TTLV, JSON and XML over HTTPS"
 msgstr "TLS를 통한 TTLV. HTTPS를 통한 TTLV, JSON, XML"
 
 #: docs/interop.md
-#, fuzzy
-#| msgid "5444 of 6812 checks of the suite `kmip` pass, all the standard way, with the same outcome over the four transports. The first server that speaks XML to the library. [Report and analysis](1)."
 msgid "5432 of 6812 checks of the suite `kmip` pass, all the standard way, with the same outcome over the four transports. The first server that speaks XML to the library. [Report and analysis](1)."
-msgstr "테스트 모음 `kmip`의 검사 6812개 중 5444개가 모두 표준 방식으로 통과하며, 네 가지 전송 방식에서 결과가 같습니다. 라이브러리와 XML로 통신한 첫 서버입니다. [보고서와 분석](1)."
+msgstr "테스트 모음 `kmip`의 검사 6812개 중 5432개가 모두 표준 방식으로 통과하며, 네 가지 전송 방식에서 결과가 같습니다. 라이브러리와 XML로 통신한 첫 서버입니다. [보고서와 분석](1)."
 
 #: docs/interop.md
 msgid "Eviden KMS 5.31.0, the suite `kmip` in the eight languages with a build of KMIPKit 1.6.1, and the other suites in Rust"
-msgstr ""
+msgstr "Eviden KMS 5.31.0, KMIPKit 1.6.1의 빌드로 여덟 언어의 테스트 모음 `kmip`, 그리고 Rust의 다른 테스트 모음"
 
 #: docs/interop.md
 msgid "2577 of 3336 checks of the suite `kmip` pass (1756 the standard way), with the same outcome in the eight. [What changed since 1.5.0](1)."
-msgstr ""
+msgstr "테스트 모음 `kmip`의 검사 3336개 중 2577개가 통과하며(1756개는 표준 방식으로), 여덟 언어에서 결과가 같습니다. [1.5.0 이후 바뀐 것](1)."
 
 #: docs/interop.md
 msgid "No other server has been tested."
@@ -5514,10 +5506,8 @@ msgid "**PyKMIP 0.11.0**, in KMIP 2.0, over TTLV: of 535 checks, 118 pass, all t
 msgstr "**PyKMIP 0.11.0**, KMIP 2.0, TTLV로: 검사 535개 중 118개가 모두 표준 방식으로 통과합니다([분석](1)). [시작하는 방법](2)."
 
 #: verifications/README.md
-#, fuzzy
-#| msgid "**keytend-kmip-server 0.10.0-rc.1**, a server for tests, in KMIP 2.0, 2.1 and 3.0, over TTLV, JSON and XML: of 6812 checks, 5444 pass, all the standard way, on 2026-12-30 ([the analysis](1))."
 msgid "**keytend-kmip-server 0.10.0-rc.1**, a server for tests, in KMIP 2.0, 2.1 and 3.0, over TTLV, JSON and XML: of 6812 checks, 5432 pass, all the standard way, on 2026-12-30 ([the analysis](1))."
-msgstr "**keytend-kmip-server 0.10.0-rc.1**, 테스트용 서버, KMIP 2.0, 2.1, 3.0, TTLV, JSON, XML로: 2026-12-30에 검사 6812개 중 5444개가 모두 표준 방식으로 통과했습니다([분석](1))."
+msgstr "**keytend-kmip-server 0.10.0-rc.1**, 테스트용 서버, KMIP 2.0, 2.1, 3.0, TTLV, JSON, XML로: 2026-12-30에 검사 6812개 중 5432개가 모두 표준 방식으로 통과했습니다([분석](1))."
 
 #: verifications/README.md
 msgid "What another server shows to be an assumption about Eviden KMS in a check is a defect of the check ([decision 0016](1))."
@@ -5537,7 +5527,7 @@ msgstr "그다음 이 저장소에서, `C`를 그 인증서 폴더로 두고:"
 
 #: verifications/README.md
 msgid "The network has no way out, and this machine reaches the container by its address (on Linux). The store is in memory: it ends with the container."
-msgstr ""
+msgstr "네트워크에는 밖으로 나가는 길이 없으며, 이 컴퓨터는 컨테이너에 그 주소로 접근합니다(Linux에서). 저장소는 메모리에 있으며, 컨테이너와 함께 사라집니다."
 
 #: verifications/README.md
 msgid "Moving keys from another server"
@@ -6804,10 +6794,8 @@ msgid "The server of [PyKMIP](1) (Apache-2.0), set up as the published report of
 msgstr "[PyKMIP](1)(Apache-2.0)의 서버이며, 게시된 보고서([`docs/interop/pykmip-0.11.0.md`](2))를 만들 때와 같게 설정했습니다. PyPI의 PyKMIP 0.11.0을 컨테이너에서, 포트 5696으로, 클라이언트 인증서가 있는 TLS 1.2를 통한 TTLV로 실행합니다. 이 서버는 KMIP 1.0부터 1.4까지와 2.0을 지원합니다. KMIPKit은 2.0, 2.1, 3.0을 지원하므로 **KMIP 2.0만 시험할 수 있습니다**."
 
 #: verifications/pykmip/README.md
-#, fuzzy
-#| msgid "Builds the image, starts the server and waits until it is ready. Makes the certificates in `DIR` first if they are not there, with [`../cosmian/certs.sh`](1). `KMIPKIT_PYKMIP_PORT` is another port than 5696."
 msgid "Builds the image, starts the server and waits until it is ready. Makes the certificates in `DIR` first if they are not there, with [`../cosmian/certs.sh`](1). The container has the address 172.31.97.2, in a network with no way out, which only a Linux machine reaches."
-msgstr "이미지를 빌드하고 서버를 시작한 뒤 준비될 때까지 기다립니다. `DIR`에 인증서가 없으면 먼저 [`../cosmian/certs.sh`](1)로 만듭니다. `KMIPKIT_PYKMIP_PORT`는 5696이 아닌 다른 포트를 지정합니다."
+msgstr "이미지를 빌드하고 서버를 시작한 뒤 준비될 때까지 기다립니다. `DIR`에 인증서가 없으면 먼저 [`../cosmian/certs.sh`](1)로 만듭니다. 컨테이너의 주소는 172.31.97.2이며, 밖으로 나가는 길이 없고 Linux 컴퓨터에서만 접근할 수 있는 네트워크에 있습니다."
 
 #: verifications/pykmip/README.md
 msgid "Python 3.12 and PyKMIP 0.11.0, with a user that is not root."
@@ -6830,10 +6818,8 @@ msgid "`cargo xtask server-pages --report OUTPUT/rust/pykmip-0.11.0-results.md` 
 msgstr "`cargo xtask server-pages --report OUTPUT/rust/pykmip-0.11.0-results.md`는 Rust 보고서의 표와 검사를 [서버의 페이지](1)로 복사합니다."
 
 #: verifications/pykmip/README.md
-#, fuzzy
-#| msgid "What the server stores and its log (`/data/server.log`, which says why a request was not read) are in the container, and go with it. The container has no way out to the network. Never run it with another server on the same port."
 msgid "What the server stores and its log (`/data/server.log`, which says why a request was not read) are in the container, and go with it. The container has no way out to the network: `start.sh` makes an internal one, and starts nothing in one of the same name that is not."
-msgstr "서버가 저장하는 것과 로그(`/data/server.log`, 요청을 읽지 못한 이유가 있음)는 컨테이너 안에 있으며, 컨테이너와 함께 사라집니다. 컨테이너에서 네트워크로 나가는 길은 없습니다. 같은 포트에서 다른 서버와 함께 절대 실행하지 마세요."
+msgstr "서버가 저장하는 것과 로그(`/data/server.log`, 요청을 읽지 못한 이유가 있음)는 컨테이너 안에 있으며, 컨테이너와 함께 사라집니다. 컨테이너에서 네트워크로 나가는 길은 없습니다. `start.sh`는 내부 네트워크를 만들며, 이름이 같지만 내부가 아닌 네트워크에서는 아무것도 시작하지 않습니다."
 
 #: verifications/post-quantum/README.md
 msgid "A key pair of ML-DSA-65 and one of ML-KEM-768"

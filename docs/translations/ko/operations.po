@@ -1974,10 +1974,8 @@ msgid "**The attribute is not a number, an interval, a date or a Boolean**, or i
 msgstr "**속성이 숫자, 간격, 날짜, Boolean이 아니거나** 읽기 전용일 때."
 
 #: docs/rust/operations/adjust-attribute.md
-#, fuzzy
-#| msgid "**None of the servers tested carried it out**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refused it."
 msgid "**None of the servers tested carried it out**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9, PQCToday KMIP 0.17.0 and keytend-kmip-server 0.10.0-rc.1 refused it, and PyKMIP 0.11.0 cannot read it."
-msgstr "**테스트한 서버 중 이를 수행한 것은 없습니다.** Eviden KMS(구 Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9, PQCToday KMIP 0.17.0이 거부했습니다."
+msgstr "**테스트한 서버 중 이를 수행한 것은 없습니다.** Eviden KMS(구 Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9, PQCToday KMIP 0.17.0, keytend-kmip-server 0.10.0-rc.1은 거부했고, PyKMIP 0.11.0은 읽지 못합니다."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "[Set Attribute](1), [Modify Attribute](2), [Get Attributes](3)."
@@ -2692,10 +2690,8 @@ msgid "**It is too late**: KMIP has it refused when the current certificate was 
 msgstr "**너무 늦었을 때**: KMIP는 현재 인증서가 폐기되었거나 침해되었으면 거부하도록 정하고, 만료되었을 때도 그렇게 하도록 요구합니다."
 
 #: docs/rust/operations/re-provision.md
-#, fuzzy
-#| msgid "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 does; Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 refuse it."
 msgid "**Few servers have it**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse it. It was not tried against keytend-kmip-server nor PyKMIP."
-msgstr "**모든 서버에 있는 것은 아닙니다.** 테스트한 서버 중 PQCToday KMIP 0.17.0에는 있고, Eviden KMS(구 Cosmian KMS) 5.30.0과 Utimaco ESKM 8.54.9는 거부합니다."
+msgstr "**이 작업이 있는 서버는 거의 없습니다.** Eviden KMS(구 Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9, PQCToday KMIP 0.17.0은 거부합니다. keytend-kmip-server와 PyKMIP에 대해서는 시험하지 않았습니다."
 
 #: docs/rust/operations/re-provision.md
 msgid "[Certify](1), [Get](2)."
@@ -2990,10 +2986,8 @@ msgid "**The ticket is a credential**: send it by a safe way."
 msgstr "**티켓은 자격 증명입니다.** 안전한 방법으로 보내세요."
 
 #: docs/rust/operations/delegated-login.md
-#, fuzzy
-#| msgid "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 does; Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 refuse it."
 msgid "**Not every server has it**: of the servers tested, keytend-kmip-server 0.10.0-rc.1, a server for tests, carries it out; Eviden KMS (formerly Cosmian KMS) 5.30.0, PQCToday KMIP 0.17.0 and PyKMIP 0.11.0 do not have it, and Utimaco ESKM 8.54.9 denied it."
-msgstr "**모든 서버에 있는 것은 아닙니다.** 테스트한 서버 중 PQCToday KMIP 0.17.0에는 있고, Eviden KMS(구 Cosmian KMS) 5.30.0과 Utimaco ESKM 8.54.9는 거부합니다."
+msgstr "**모든 서버에 있는 것은 아닙니다.** 테스트한 서버 중 테스트용 서버인 keytend-kmip-server 0.10.0-rc.1은 이를 수행합니다. Eviden KMS(구 Cosmian KMS) 5.30.0, PQCToday KMIP 0.17.0, PyKMIP 0.11.0에는 없고, Utimaco ESKM 8.54.9는 거부했습니다."
 
 #: docs/rust/operations/delegated-login.md
 msgid "[Login](1), [Logout](2)."
@@ -3064,10 +3058,8 @@ msgid "**Nothing else can be sent meanwhile**: until the roles are exchanged bac
 msgstr "**그동안 다른 것은 보낼 수 없습니다.** 역할을 다시 바꿀 때까지 이쪽은 응답만 합니다."
 
 #: docs/rust/operations/set-endpoint-role.md
-#, fuzzy
-#| msgid "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 does; Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 refuse it."
 msgid "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 and keytend-kmip-server 0.10.0-rc.1 do; Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 refuse it, and PyKMIP 0.11.0 cannot read it."
-msgstr "**모든 서버에 있는 것은 아닙니다.** 테스트한 서버 중 PQCToday KMIP 0.17.0에는 있고, Eviden KMS(구 Cosmian KMS) 5.30.0과 Utimaco ESKM 8.54.9는 거부합니다."
+msgstr "**모든 서버에 있는 것은 아닙니다.** 테스트한 서버 중 PQCToday KMIP 0.17.0과 keytend-kmip-server 0.10.0-rc.1에는 있고, Eviden KMS(구 Cosmian KMS) 5.30.0과 Utimaco ESKM 8.54.9는 거부하며, PyKMIP 0.11.0은 읽지 못합니다."
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "[Put](1), [Notify](2), [Query](3)."
@@ -3242,10 +3234,8 @@ msgid "**The correlation value has to be sent back**: the one an answer brings g
 msgstr "**상관 값은 반드시 돌려보내야 합니다.** 응답에 있는 값을 다음 요청에 넣습니다."
 
 #: docs/rust/operations/pkcs11.md
-#, fuzzy
-#| msgid "**None of the servers tested carried it out**: Eviden KMS (formerly Cosmian KMS) 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 does not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP."
 msgid "**Not every server has it**: of the servers tested, keytend-kmip-server 0.10.0-rc.1, a server for tests, answers `C_Initialize`; Eviden KMS (formerly Cosmian KMS) 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 and PyKMIP 0.11.0 do not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP."
-msgstr "**테스트한 서버 중 이를 수행한 것은 없습니다.** Eviden KMS(구 Cosmian KMS) 5.30.0은 구성되지 않은 Crypto Officer를 요구하고, Utimaco ESKM 8.54.9에는 없으며, PQCToday KMIP 0.17.0의 응답은 유효한 KMIP가 아닙니다."
+msgstr "**모든 서버에 있는 것은 아닙니다.** 테스트한 서버 중 테스트용 서버인 keytend-kmip-server 0.10.0-rc.1은 `C_Initialize`에 응답합니다. Eviden KMS(구 Cosmian KMS) 5.30.0은 구성되지 않은 Crypto Officer를 요구하고, Utimaco ESKM 8.54.9와 PyKMIP 0.11.0에는 없으며, PQCToday KMIP 0.17.0의 응답은 유효한 KMIP가 아닙니다."
 
 #: docs/rust/operations/interop.md
 msgid "Interop (Rust)"

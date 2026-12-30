@@ -42,10 +42,8 @@ msgid "Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations 
 msgstr "순수한 Java, `KeyStore`, 모든 `Cipher`의 프로바이더가 아닙니다. 작업은 서버의 것입니다. JCA의 유일한 프로바이더인 [`KmipProvider`](1)는 KMS에 머무는 키로 서명하고, OAEP를 쓰는 RSA를 복호화합니다. 프로그램에서 계산하는 것은 [봉투 암호화와 블라인드 인덱스](2), 그리고 서명할 긴 메시지의 해시입니다. KMIP 서버도 아닙니다."
 
 #: docs/java.md
-#, fuzzy
-#| msgid "Version 1.6.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.1`, tagged `java-v1.6.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.1`, tagged `java-v1.6.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against five servers so far ([what was tested](4)). See [stability](5)."
-msgstr "버전 1.6.1(첫 안정 릴리스는 1.0.0): Maven Central에 `io.github.kmipkit:kmipkit:1.6.1`로 있고, 태그는 `java-v1.6.1`이며, [변경 이력](1)이 있습니다. jar에는 별도로 `c-v1.6.1`로 릴리스한, 같은 ABI의 `kmipkit_c`가 필요합니다([릴리스](2)). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3). 지금까지 실제 서버 세 개에서 테스트했습니다([테스트한 내용](4)). [안정성](5)을 참고하세요."
+msgstr "버전 1.6.1(첫 안정 릴리스는 1.0.0): Maven Central에 `io.github.kmipkit:kmipkit:1.6.1`로 있고, 태그는 `java-v1.6.1`이며, [변경 이력](1)이 있습니다. jar에는 별도로 `c-v1.6.1`로 릴리스한, 같은 ABI의 `kmipkit_c`가 필요합니다([릴리스](2)). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3). 지금까지 서버 다섯 개에서 테스트했습니다([테스트한 내용](4)). [안정성](5)을 참고하세요."
 
 #: docs/java.md
 msgid "Using it from another language: [Rust](1), [C](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
