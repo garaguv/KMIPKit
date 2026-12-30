@@ -8,7 +8,7 @@ can be tried**.
 
 | File | What it is |
 |---|---|
-| `start.sh DIR` | Builds the image, starts the server and waits until it is ready. Makes the certificates in `DIR` first if they are not there, with [`../cosmian/certs.sh`](../cosmian/certs.sh). `KMIPKIT_PYKMIP_PORT` is another port than 5696. |
+| `start.sh DIR` | Builds the image, starts the server and waits until it is ready. Makes the certificates in `DIR` first if they are not there, with [`../cosmian/certs.sh`](../cosmian/certs.sh). The container has the address 172.31.97.2, in a network with no way out, which only a Linux machine reaches. |
 | `Dockerfile` | Python 3.12 and PyKMIP 0.11.0, with a user that is not root. |
 | `server.conf` | The settings of the server: `auth_suite=TLS1.2`, without which it speaks TLS 1.0 only, and `enable_tls_client_auth=True`, which asks for *clientAuth* in the *Extended Key Usage* of the client certificate. |
 
@@ -17,9 +17,9 @@ From this repository:
 ```bash
 C=~/.cache/kmipkit-pykmip-certs
 verifications/pykmip/start.sh $C
-cargo xtask verify --host 127.0.0.1 --server-name localhost --ca $C/ca.crt --cert $C/client.crt --key $C/client.key \
+cargo xtask verify --host 172.31.97.2 --server-name localhost --ca $C/ca.crt --cert $C/client.crt --key $C/client.key \
     --versions 2.0 --timeout 2 --name pykmip-0.11.0
-docker rm -f kmipkit-pykmip
+docker rm -f kmipkit-pykmip; docker network rm kmipkit-pykmip
 ```
 
 `--timeout 2` because the server leaves some requests without an answer
@@ -32,5 +32,5 @@ checks of the report of Rust into
 [the page of the server](../../docs/interop/pykmip-0.11.0.md).
 
 What the server stores and its log (`/data/server.log`, which says why a request was not read) are in
-the container, and go with it. The container has no way out to the network. Never run it with another
-server on the same port.
+the container, and go with it. The container has no way out to the network: `start.sh` makes an internal one, and starts nothing in
+one of the same name that is not.
