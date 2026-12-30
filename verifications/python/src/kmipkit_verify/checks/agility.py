@@ -509,19 +509,21 @@ def _replacement_links(s: Session, argument: Any) -> bool:
     )
 
 
-def _replacements(s: Session, identifier: str) -> list[str] | None:
-    """The objects `identifier` links to as its replacement."""
-    found = kit.attributes(s, identifier, [kit.link_tag(s, LinkType.REPLACEMENT_OBJECT_LINK)])
+def _links(s: Session, identifier: str, kind: int) -> list[str] | None:
+    """The objects `identifier` links to as its replacement, or as the one it
+    replaced."""
+    tag = kit.link_tag(s, kind)
+    found = kit.attributes(s, identifier, [tag])
     if found is None:
         return None
     linked: list[str] = []
     for item in found:
         if item.tag == Tag.LINK:
-            if kit.child_enumeration(item, Tag.LINK_TYPE) == LinkType.REPLACEMENT_OBJECT_LINK:
+            if kit.child_enumeration(item, Tag.LINK_TYPE) == kind:
                 text = kit.child_text(item, Tag.LINKED_OBJECT_IDENTIFIER)
                 if text is not None:
                     linked.append(text)
-        elif item.tag == Tag.REPLACEMENT_OBJECT_LINK and item.get_text() is not None:
+        elif item.tag == tag and item.get_text() is not None:
             linked.append(str(item.get_text()))
     return linked
 
@@ -552,20 +554,29 @@ def _rotate_automatic(s: Session, argument: Any) -> bool:
     # Automatic and Rotate Interval), so every generation is followed and
     # destroyed with the rest; with an interval of 3 seconds the next is not
     # due before the cleanup.
-    replacements = _replacements(s, identifier)
+    # A server that has rotated a key links both ways, and only then is it of this check.
+    replacements = _links(s, identifier, LinkType.REPLACEMENT_OBJECT_LINK)
     if replacements is None:
         return False
-    pending = list(replacements)
+    pending = [(identifier, one) for one in replacements]
     seen = [identifier]
     while pending:
-        following = pending.pop()
+        before, following = pending.pop()
         if following in seen:
             continue
+        replaced = _links(s, following, LinkType.REPLACED_OBJECT_LINK)
+        if replaced is None:
+            return False
+        if before not in replaced:
+            s.note(
+                f"{following} has no Link to {before}, which it would replace: it is left as it was"
+            )
+            continue
         s.track(following)
-        more = _replacements(s, following)
+        more = _links(s, following, LinkType.REPLACEMENT_OBJECT_LINK)
         if more is None:
             return False
-        pending.extend(more)
+        pending.extend((following, one) for one in more)
         seen.append(following)
     generation = kit.attribute(s, identifier, Tag.ROTATE_GENERATION)
     if isinstance(generation, kit.Failed):

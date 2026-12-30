@@ -453,18 +453,19 @@ public final class Agility {
         Operations.expectLink(s, created, LinkType.REPLACED_OBJECT_LINK, old);
     }
 
-    /** The objects {@code id} links to as its replacement. */
-    private static List<String> replacements(Session s, String id) throws Fail {
+    /** The objects {@code id} links to as its replacement, or as the one it replaced. */
+    private static List<String> links(Session s, String id, int kind) throws Fail {
+        int tag = Kit.linkTag(s, kind);
         List<String> linked = new ArrayList<>();
-        for (Item item : Kit.attributes(s, id, Kit.linkTag(s, LinkType.REPLACEMENT_OBJECT_LINK))) {
+        for (Item item : Kit.attributes(s, id, tag)) {
             if (item.tag() == Tag.LINK) {
-                if (Kit.childEnumeration(item, Tag.LINK_TYPE) == LinkType.REPLACEMENT_OBJECT_LINK) {
+                if (Kit.childEnumeration(item, Tag.LINK_TYPE) == kind) {
                     String text = Kit.childText(item, Tag.LINKED_OBJECT_IDENTIFIER);
                     if (text != null) {
                         linked.add(text);
                     }
                 }
-            } else if (item.tag() == Tag.REPLACEMENT_OBJECT_LINK && item.textValue() != null) {
+            } else if (item.tag() == tag && item.textValue() != null) {
                 linked.add(item.textValue());
             }
         }
@@ -485,16 +486,25 @@ public final class Agility {
         // Rotate Automatic and Rotate Interval), so every generation is
         // followed and destroyed with the rest; with an interval of 3 seconds
         // the next is not due before the cleanup.
-        List<String> replacements = replacements(s, id);
-        List<String> pending = new ArrayList<>(replacements);
+        // A server that has rotated a key links both ways, and only then is it of this check.
+        List<String> replacements = links(s, id, LinkType.REPLACEMENT_OBJECT_LINK);
+        List<String[]> pending = new ArrayList<>();
+        replacements.forEach(next -> pending.add(new String[] {id, next}));
         List<String> seen = new ArrayList<>(List.of(id));
         while (!pending.isEmpty()) {
-            String next = pending.remove(pending.size() - 1);
+            String[] link = pending.remove(pending.size() - 1);
+            String before = link[0];
+            String next = link[1];
             if (seen.contains(next)) {
                 continue;
             }
+            if (!links(s, next, LinkType.REPLACED_OBJECT_LINK).contains(before)) {
+                s.note(next + " has no Link to " + before + ", which it would replace: it is left as it was");
+                continue;
+            }
             s.track(next);
-            pending.addAll(replacements(s, next));
+            links(s, next, LinkType.REPLACEMENT_OBJECT_LINK)
+                .forEach(more -> pending.add(new String[] {next, more}));
             seen.add(next);
         }
         Item generation = Kit.attribute(s, id, Tag.ROTATE_GENERATION);

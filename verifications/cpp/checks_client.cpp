@@ -605,6 +605,9 @@ void as_the_server_wrote_it(Session& s) {
         s.go_raw("Get Attributes", s.client().get_attributes(id).attribute(Tag::State).into_request());
     ensure(payload.child(Tag::UniqueIdentifier) != nullptr,
            "the payload has no Unique Identifier");
+    const auto attributes = payload.child(Tag::Attributes);
+    ensure(attributes != nullptr && attributes->child(Tag::State) != nullptr,
+           "the payload has no State");
 }
 
 void retired(Session& s) {
@@ -1056,7 +1059,7 @@ void checks_client(session* raw) {
     //     <AttributeReference type="Enumeration" value="State"/>
     //   </RequestPayload>
     s.check_if(AREA_CALLS, "Call: the answer as the server wrote it",
-               "the payload of a Get Attributes", "Create; Get Attributes (State)", attributes,
+               "the payload of a Get Attributes", "Create; Get Attributes (State), which the answer has to have", attributes,
                as_the_server_wrote_it);
     static constexpr const char* life[] = {"Create", "Activate", "Get Attributes", "Destroy",
                                            nullptr};

@@ -725,7 +725,7 @@ func symmetricEncryption(s *session) {
 	//   </RequestPayload>
 	s.check(areaEncryption, "AES-GCM", "AES-256, without Tag Length",
 		"Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length 16), which "+
-			"must work; Encrypt (the same, no Tag Length): it is refused, or the ciphertext and the tag are "+
+			"must work; Encrypt (another IV/Counter/Nonce, no Tag Length): it is refused, or the ciphertext and the tag are "+
 			"those OpenSSL computes", gcmWithoutTagLength)
 }
 
@@ -757,6 +757,12 @@ func gcmWithoutTagLength(s *session) bool {
 		return false
 	}
 	parameters.TagLength = nil
+	// A key takes an IV only once (NIST SP 800-38D, 8), so this has another.
+	iv = kitBytes(53, 12)
+	ciphertext, expected, sealed = localSeal(localCipher("AES-256-GCM"), material, iv, []byte{}, plaintext)
+	if !s.localOK(sealed) {
+		return false
+	}
 	encrypted, ok := encrypt()
 	if !ok {
 		if !s.wasRefused() {

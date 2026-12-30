@@ -482,15 +482,27 @@ fn replacing(s: &mut Session) {
             // copies Rotate Automatic and Rotate Interval), so every
             // generation is followed and destroyed with the rest; with an
             // interval of 3 seconds the next is not due before the cleanup.
-            let replacements = replacements(s, &id)?;
-            let mut pending = replacements.clone();
+            // A server that has rotated a key links both ways, and only then is it of this check.
+            let replacements = links(s, &id, LinkType::ReplacementObjectLink)?;
+            let of = |id: &Identifier, next: Vec<Identifier>| {
+                let id = id.clone();
+                next.into_iter().map(move |next| (id.clone(), next))
+            };
+            let mut pending: Vec<_> = of(&id, replacements.clone()).collect();
             let mut seen = vec![id.clone()];
-            while let Some(next) = pending.pop() {
+            while let Some((before, next)) = pending.pop() {
                 if seen.contains(&next) {
                     continue;
                 }
+                if !links(s, &next, LinkType::ReplacedObjectLink)?.contains(&before) {
+                    s.note(format!(
+                        "{next} has no Link to {before}, which it would replace: it is left as it was"
+                    ));
+                    continue;
+                }
                 s.track(&next);
-                pending.extend(self::replacements(s, &next)?);
+                let more = links(s, &next, LinkType::ReplacementObjectLink)?;
+                pending.extend(of(&next, more));
                 seen.push(next);
             }
             let generation = kit::attribute(s, &id, Tag::RotateGeneration)?;
@@ -505,16 +517,16 @@ fn replacing(s: &mut Session) {
     );
 }
 
-/// The objects `id` links to as its replacement.
-fn replacements(s: &mut Session, id: &Identifier) -> Checked<Vec<Identifier>> {
-    let (tag, _) = link_attribute(s.version(), LinkType::ReplacementObjectLink, id);
+/// The objects `id` links to as its replacement, or as the one it replaced.
+fn links(s: &mut Session, id: &Identifier, kind: LinkType) -> Checked<Vec<Identifier>> {
+    let (tag, _) = link_attribute(s.version(), kind, id);
     Ok(kit::attributes(s, id, &[tag])?
         .into_iter()
         .filter_map(|attribute| match attribute {
-            Attribute::Link(link) if link.link_type == LinkType::ReplacementObjectLink => {
-                Some(link.linked_object)
+            Attribute::Link(link) if link.link_type == kind => Some(link.linked_object),
+            Attribute::ReplacementObjectLink(linked) | Attribute::ReplacedObjectLink(linked) => {
+                Some(linked)
             }
-            Attribute::ReplacementObjectLink(linked) => Some(linked),
             _ => None,
         })
         .collect())

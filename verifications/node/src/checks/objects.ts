@@ -832,6 +832,18 @@ bhvrrAN3nhWtA15Fms+72Kq4CW9T3Jg0jrLAGYWURSLirvL9Xnt1kwhP007pHWsh
 =1heq
 -----END PGP PUBLIC KEY BLOCK-----`);
 
+/** The packets of an OpenPGP key, armored or not. A server may write the armor
+ * again: other lines, other headers, no checksum (RFC 9580, 6.1). */
+function openPgpPackets(key: Buffer): Buffer {
+  const armor = key.toString('latin1').trimStart();
+  if (!armor.startsWith('-----BEGIN PGP PUBLIC KEY BLOCK-----')) {
+    return key;
+  }
+  const lines = armor.split('\n').map((line) => line.trim());
+  const body = lines.filter((line) => !/^-----|^=|:/.test(line));
+  return Buffer.from(body.join(''), 'base64');
+}
+
 async function pgpRegisterMadeHere(s: Session): Promise<boolean> {
   const rsa = CryptographicAlgorithm.RSA;
   const item = Item.structure(
@@ -845,13 +857,17 @@ async function pgpRegisterMadeHere(s: Session): Promise<boolean> {
     return false;
   }
   const got = await kit.get(s, identifier);
-  if (got === null) {
+  if (got === null || !expectObject(s, got, Tag.PGP_KEY)) {
     return false;
   }
-  // A server may write the armor again, with other lines (KMIP 2.1, 2.4).
-  const own = OPENPGP.toString().split('\n').slice(1, -1).join('');
-  const found = (kit.keyBytes(s, got) ?? Buffer.alloc(0)).toString().replace(/\s/g, '');
-  return s.ensure(found.includes(own), 'the key returned is not the key that was stored');
+  const version = childInteger(got, Tag.PGP_KEY_VERSION);
+  if (!s.ensure(version === 4, `the key returned has PGP Key Version ${version}`)) {
+    return false;
+  }
+  return s.ensure(
+    openPgpPackets(kit.keyBytes(s, got) ?? Buffer.alloc(0)).equals(openPgpPackets(OPENPGP)),
+    'the key returned is not the key that was stored',
+  );
 }
 
 async function objectTypes(s: Session): Promise<void> {
@@ -3764,7 +3780,7 @@ async function pkcs12Import(s: Session): Promise<boolean> {
   // Cosmian KMS also makes a public key, which no Link of the private key
   // names: "<identifier>_pk".
   if (s.serverIs('cosmian')) {
-    s.track(`${newId}_pk`);
+    await trackLinked(s, `${newId}_pk`, made.certificate);
   }
   if (!(await getIsKey(s, imported, KeyFormatType.PKCS_8, 0, true, local.ecKey(CURVE)))) {
     return false;
@@ -3802,7 +3818,8 @@ async function pkcs12Import(s: Session): Promise<boolean> {
   );
 }
 
-/** Tracks an object that a Link of the imported key names if it is of the archive, its certificate or
+/** Tracks an object that a Link of the imported key names, or that the server may have made by another
+ * name, if it is of the archive, its certificate or
  * its public key: the server made it. Another is told, and never destroyed. */
 async function trackLinked(
   s: Session,
@@ -3811,6 +3828,10 @@ async function trackLinked(
 ): Promise<void> {
   let its = false;
   const found = await kit.get(s, identifier);
+  if (kit.wasGone(s)) {
+    s.forgive();
+    return;
+  }
   if (found?.tag === Tag.CERTIFICATE) {
     const value = kit.childBytes(found, Tag.CERTIFICATE_VALUE);
     its = value !== null && certificateDer(certificate).equals(value);
@@ -3821,7 +3842,7 @@ async function trackLinked(
   if (its) {
     s.track(identifier);
   } else {
-    s.note(`a Link names ${identifier}, which is not of the archive: it is left as it was`);
+    s.note(`the server has ${identifier}, which is not of the archive: it is left as it was`);
   }
 }
 
@@ -3835,7 +3856,7 @@ async function pkcs12ImportCosmian(s: Session): Promise<boolean> {
     return false;
   }
   const [newId, imported] = ids;
-  s.track(`${newId}_pk`);
+  await trackLinked(s, `${newId}_pk`, made.certificate);
   const links = await kit.attributes(s, imported, [Tag.LINK]);
   if (links === null) {
     return false;

@@ -412,42 +412,55 @@ void replacement_links(Session& s) {
     expect_link(s, new_id, LinkType::ReplacedObjectLink, old);
 }
 
-/// The objects `id` links to as its replacement.
-std::vector<std::string> replacements_of(Session& s, const std::string& id) {
-    std::vector<std::string> replacements;
-    const Tag tag = kit::link_tag(s, LinkType::ReplacementObjectLink);
+/// The objects `id` links to as its replacement, or as the one it replaced.
+std::vector<std::string> links_of(Session& s, const std::string& id, LinkType kind) {
+    std::vector<std::string> objects;
+    const Tag tag = kit::link_tag(s, kind);
     for (const Item& link : kit::attributes(s, id, {tag})) {
         std::optional<std::string_view> linked;
         if (link.tag() == Tag::Link &&
-            kit::child_enumeration<LinkType>(link, Tag::LinkType) ==
-                LinkType::ReplacementObjectLink) {
+            kit::child_enumeration<LinkType>(link, Tag::LinkType) == kind) {
             linked = kit::child(link, Tag::LinkedObjectIdentifier).as_text();
-        } else if (link.tag() == Tag::ReplacementObjectLink) {
+        } else if (link.tag() == tag) {
             linked = link.as_text();
         }
         if (linked) {
-            replacements.emplace_back(*linked);
+            objects.emplace_back(*linked);
         }
     }
-    return replacements;
+    return objects;
 }
 
-/// Tracks every generation after `id`, whose replacements are `pending`: each replacement and,
-/// in turn, what replaced it. The list of those seen keeps a loop of links from going on forever.
-void track_generations(Session& s, const std::string& id, std::vector<std::string> pending) {
+/// Tracks every generation after `id`, whose replacements are `first`: each replacement and, in
+/// turn, what replaced it. A server that has rotated a key links both ways, and only then is it of
+/// this check. The list of those seen keeps a loop of links from going on forever. Whether there is
+/// any.
+bool track_generations(
+    Session& s, const std::string& id, const std::vector<std::string>& first) {
+    std::vector<std::pair<std::string, std::string>> pending;
+    for (const std::string& next : first) {
+        pending.emplace_back(id, next);
+    }
     std::vector<std::string> seen = {id};
     while (!pending.empty()) {
-        const std::string next = pending.back();
+        const auto [before, next] = pending.back();
         pending.pop_back();
         if (contains(seen, next)) {
             continue;
         }
+        if (!contains(links_of(s, next, LinkType::ReplacedObjectLink), before)) {
+            s.note(std::format(
+                "{} has no Link to {}, which it would replace: it is left as it was", next,
+                before));
+            continue;
+        }
         s.track(next);
-        for (const std::string& more : replacements_of(s, next)) {
-            pending.push_back(more);
+        for (const std::string& more : links_of(s, next, LinkType::ReplacementObjectLink)) {
+            pending.emplace_back(next, more);
         }
         seen.push_back(next);
     }
+    return seen.size() > 1;
 }
 
 void rotate_automatic(Session& s) {
@@ -463,14 +476,14 @@ void rotate_automatic(Session& s) {
     // Automatic and Rotate Interval), so every generation is followed and
     // destroyed with the rest; with an interval of 3 seconds the next is not
     // due before the cleanup.
-    const std::vector<std::string> replacements = replacements_of(s, id);
-    track_generations(s, id, replacements);
+    const std::vector<std::string> replacements = links_of(s, id, LinkType::ReplacementObjectLink);
+    const bool replaced = track_generations(s, id, replacements);
     s.note(std::format(
         "Rotate Generation of the key: {}; its replacements: {}",
         maybe_line(kit::attribute(s, id, Tag::RotateGeneration)), ids_line(replacements)));
     // Another than the key itself, which it may link to.
     ensure(
-        std::ranges::any_of(replacements, [&](const std::string& each) { return each != id; }),
+        replaced,
         "the key has no replacement 4 seconds later");
 }
 

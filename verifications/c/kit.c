@@ -598,8 +598,10 @@ bool is_sealed(session *s, kmip_bytes iv, kmip_bytes tag)
            ensure(s, iv.len > 0, "the IV/Counter/Nonce is empty");
 }
 
-void track_named(session *s, const kmip_locate_response *found, const char *name)
+bool track_named(session *s, const kmip_locate_response *found, const char *name,
+                 const char *wanted)
 {
+    bool own = false;
     static const uint32_t tag[] = {KMIP_TAG_NAME};
     outcome failure = set_aside(s);
     for (size_t i = 0; i < found->unique_identifiers.count; i++) {
@@ -616,12 +618,14 @@ void track_named(session *s, const kmip_locate_response *found, const char *name
         forgive(s);
         if (its) {
             track(s, id);
+            own = own || (wanted != NULL && strcmp(id, wanted) == 0);
         } else {
             note(s, "Locate gives %s too, which is not of this check: it is left as it was",
                  id != NULL ? id : "an object");
         }
     }
     fail_again(s, failure);
+    return own;
 }
 
 bool kit_state(session *s, const char *id, uint32_t *state)

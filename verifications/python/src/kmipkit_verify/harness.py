@@ -711,6 +711,11 @@ class Session:
         if isinstance(identifier, str):
             self._system.append(identifier)
 
+    def leave(self, name: str) -> None:
+        """Says that the server may have something, by a name: nothing is done
+        to it, since what has that name was not seen."""
+        self.left_behind.append(name)
+
     def note(self, text: str) -> None:
         """Adds a fact to the record of the running check."""
         self._notes.append(text)

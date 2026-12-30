@@ -563,24 +563,23 @@ async function replacementLinks(s: Session): Promise<boolean> {
   );
 }
 
-/** The objects `identifier` links to as its replacement. */
-async function replacementsOf(s: Session, identifier: string): Promise<string[] | null> {
-  const found = await kit.attributes(s, identifier, [
-    kit.linkTag(s, LinkType.REPLACEMENT_OBJECT_LINK),
-  ]);
+/** The objects `identifier` links to as its replacement, or as the one it replaced. */
+async function linksOf(s: Session, identifier: string, kind: number): Promise<string[] | null> {
+  const tag = kit.linkTag(s, kind);
+  const found = await kit.attributes(s, identifier, [tag]);
   if (found === null) {
     return null;
   }
   const linked: string[] = [];
   for (const item of found) {
     if (item.tag === Tag.LINK) {
-      if (kit.childEnumeration(item, Tag.LINK_TYPE) === LinkType.REPLACEMENT_OBJECT_LINK) {
+      if (kit.childEnumeration(item, Tag.LINK_TYPE) === kind) {
         const text = kit.childText(item, Tag.LINKED_OBJECT_IDENTIFIER);
         if (text !== null) {
           linked.push(text);
         }
       }
-    } else if (item.tag === Tag.REPLACEMENT_OBJECT_LINK && item.getText() !== null) {
+    } else if (item.tag === tag && item.getText() !== null) {
       linked.push(String(item.getText()));
     }
   }
@@ -615,22 +614,32 @@ async function rotateAutomatic(s: Session): Promise<boolean> {
   // Automatic and Rotate Interval), so every generation is followed and
   // destroyed with the rest; with an interval of 3 seconds the next is not
   // due before the cleanup.
-  const replacements = await replacementsOf(s, identifier);
+  // A server that has rotated a key links both ways, and only then is it of this check.
+  const replacements = await linksOf(s, identifier, LinkType.REPLACEMENT_OBJECT_LINK);
   if (replacements === null) {
     return false;
   }
-  const pending = [...replacements];
+  const pending = replacements.map((one) => ({ before: identifier, following: one }));
   const seen = [identifier];
-  for (let following = pending.pop(); following !== undefined; following = pending.pop()) {
+  for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+    const { before, following } = next;
     if (seen.includes(following)) {
       continue;
     }
+    const replaced = await linksOf(s, following, LinkType.REPLACED_OBJECT_LINK);
+    if (replaced === null) {
+      return false;
+    }
+    if (!replaced.includes(before)) {
+      s.note(`${following} has no Link to ${before}, which it would replace: it is left as it was`);
+      continue;
+    }
     s.track(following);
-    const more = await replacementsOf(s, following);
+    const more = await linksOf(s, following, LinkType.REPLACEMENT_OBJECT_LINK);
     if (more === null) {
       return false;
     }
-    pending.push(...more);
+    pending.push(...more.map((one) => ({ before: following, following: one })));
     seen.push(following);
   }
   const generation = await kit.attribute(s, identifier, Tag.ROTATE_GENERATION);

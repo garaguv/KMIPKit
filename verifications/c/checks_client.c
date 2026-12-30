@@ -1139,7 +1139,11 @@ static bool as_the_server_wrote_it(session *s, const void *argument)
     }
     keep_item(s, payload);
     return ensure(s, kmip_item_child(payload, KMIP_TAG_UNIQUE_IDENTIFIER) != NULL,
-                  "the payload has no Unique Identifier");
+                  "the payload has no Unique Identifier") &&
+           ensure(s,
+                  kmip_item_child(kmip_item_child(payload, KMIP_TAG_ATTRIBUTES), KMIP_TAG_STATE) !=
+                      NULL,
+                  "the payload has no State");
 }
 
 static bool retired(session *s, const void *argument)
@@ -1653,7 +1657,7 @@ void checks_client(session *s)
      *     <AttributeReference type="Enumeration" value="State"/>
      *   </RequestPayload> */
     check_if(s, AREA_CALLS, "Call: the answer as the server wrote it",
-             "the payload of a Get Attributes", "Create; Get Attributes (State)", attributes,
+             "the payload of a Get Attributes", "Create; Get Attributes (State), which the answer has to have", attributes,
              as_the_server_wrote_it, NULL);
     static const char *const life[] = {"Create", "Activate", "Get Attributes", "Destroy", NULL};
     /* [client-calls/an-object-retired]

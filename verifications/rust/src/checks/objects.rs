@@ -248,11 +248,28 @@ bhvrrAN3nhWtA15Fms+72Kq4CW9T3Jg0jrLAGYWURSLirvL9Xnt1kwhP007pHWsh\n\
 =1heq\n\
 -----END PGP PUBLIC KEY BLOCK-----";
 
+/// The packets of an OpenPGP key, armored or not. A server may write the armor
+/// again: other lines, other headers, no checksum (RFC 9580, 6.1).
+fn openpgp_packets(key: &[u8]) -> Vec<u8> {
+    let armor = String::from_utf8_lossy(key);
+    if !armor
+        .trim_start()
+        .starts_with("-----BEGIN PGP PUBLIC KEY BLOCK-----")
+    {
+        return key.to_vec();
+    }
+    let body = armor
+        .lines()
+        .map(str::trim)
+        .filter(|line| !(line.starts_with("-----") || line.starts_with('=') || line.contains(':')));
+    openssl::base64::decode_block(&body.collect::<String>()).unwrap_or_default()
+}
+
 /// The password of the archives of the checks.
 const PASSWORD: &str = "kmipkit-interop-password";
 
-/// Tracks an object that a *Link* of the imported key names if it is of the
-/// archive, its certificate or its public key: the server made it. Another is
+/// Tracks an object that a *Link* of the imported key names, or that the server
+/// may have made by another name, if it is of the archive, its certificate or its public key: the server made it. Another is
 /// told, and never destroyed.
 fn track_linked(s: &mut Session, id: &Identifier, archive: &[u8]) -> Checked {
     let archive = local::ok(Pkcs12::from_der(archive).and_then(|it| it.parse2(PASSWORD)))?;
@@ -265,13 +282,14 @@ fn track_linked(s: &mut Session, id: &Identifier, archive: &[u8]) -> Checked {
         Ok(ManagedObject::PublicKey(block)) => {
             public_of(&block).is_ok_and(|its| its.public_eq(&key))
         }
+        Err(Fail(Outcome::Refused { reason, .. })) if kit::is_gone(&reason) => return Ok(()),
         _ => false,
     };
     if its {
         s.track(id);
     } else {
         s.note(format!(
-            "a Link names {id}, which is not of the archive: it is left as it was"
+            "the server has {id}, which is not of the archive: it is left as it was"
         ));
     }
     Ok(())
@@ -1059,12 +1077,14 @@ fn object_types(s: &mut Session) {
             );
             let id = kit::register(s, ManagedObject::PgpKey(key), attributes)?;
             let got = kit::get(s, &id)?;
-            let got = String::from_utf8_lossy(got.key_bytes().unwrap_or_default()).into_owned();
-            // A server may write the armor again, with other lines (KMIP 2.1, 2.4).
-            let whole = |text: &str| -> String { text.split_whitespace().collect() };
-            let own = whole(OPENPGP).replace("-----BEGINPGPPUBLICKEYBLOCK-----", "");
-            let own = own.replace("-----ENDPGPPUBLICKEYBLOCK-----", "");
-            ensure(whole(&got).contains(&own), || {
+            let ManagedObject::PgpKey(key) = &got else {
+                return Err(Fail::wrong(format!("Get returned a {}", kit::describe(&got))));
+            };
+            ensure(key.pgp_key_version == 4, || {
+                format!("the key returned has PGP Key Version {}", key.pgp_key_version)
+            })?;
+            let got = openpgp_packets(got.key_bytes().unwrap_or_default());
+            ensure(got == openpgp_packets(OPENPGP.as_bytes()), || {
                 "the key returned is not the key that was stored".into()
             })
         },
@@ -3336,7 +3356,7 @@ fn other_formats(s: &mut Session) {
             // Cosmian KMS also makes a public key, which no Link of the
             // private key names: "<identifier>_pk".
             if s.server_is("cosmian") {
-                s.track(&format!("{new_id}_pk").as_str().into());
+                track_linked(s, &format!("{new_id}_pk").as_str().into(), &archive)?;
             }
             let block = kit::get_block(s, &imported.unique_identifier, Some(KeyFormatType::Pkcs8))?;
             same_key(&private_of(&block)?, key)?;
@@ -3420,7 +3440,7 @@ fn other_formats(s: &mut Session) {
                 }))
             })?;
             s.track(&imported.unique_identifier);
-            s.track(&format!("{new_id}_pk").as_str().into());
+            track_linked(s, &format!("{new_id}_pk").as_str().into(), &archive)?;
             let links = kit::attributes(s, &imported.unique_identifier, &[Tag::Link])?;
             for link in &links {
                 if let Attribute::Link(link) = link {

@@ -438,21 +438,22 @@ public static class Agility
         Operations.ExpectLink(s, created, LinkType.ReplacedObjectLink, old);
     }
 
-    /// <summary>The objects <paramref name="id"/> links to as its replacement.</summary>
-    private static List<string> Replacements(Session s, string id)
+    /// <summary>The objects <paramref name="id"/> links to as its replacement, or as the one it replaced.</summary>
+    private static List<string> Links(Session s, string id, uint kind)
     {
+        uint tag = Kit.LinkTag(s, kind);
         var linked = new List<string>();
-        foreach (Item item in Kit.GetAttributes(s, id, Kit.LinkTag(s, LinkType.ReplacementObjectLink)))
+        foreach (Item item in Kit.GetAttributes(s, id, tag))
         {
             string? text = null;
             if (item.Tag == Tag.Link)
             {
-                if (Kit.ChildEnumeration(item, Tag.LinkType) == LinkType.ReplacementObjectLink)
+                if (Kit.ChildEnumeration(item, Tag.LinkType) == kind)
                 {
                     text = Kit.ChildText(item, Tag.LinkedObjectIdentifier);
                 }
             }
-            else if (item.Tag == Tag.ReplacementObjectLink)
+            else if (item.Tag == tag)
             {
                 text = item.TextValue;
             }
@@ -476,19 +477,27 @@ public static class Agility
         // Rotate Automatic and Rotate Interval), so every generation is
         // followed and destroyed with the rest; with an interval of 3 seconds
         // the next is not due before the cleanup.
-        List<string> replacements = Replacements(s, id);
-        var pending = new Stack<string>(replacements);
+        // A server that has rotated a key links both ways, and only then is it of this check.
+        List<string> replacements = Links(s, id, LinkType.ReplacementObjectLink);
+        var pending = new Stack<(string Before, string Next)>(replacements.Select(next => (id, next)));
         var seen = new HashSet<string>(StringComparer.Ordinal) { id };
-        while (pending.TryPop(out string? next))
+        while (pending.TryPop(out (string Before, string Next) link))
         {
-            if (!seen.Add(next))
+            (string before, string next) = link;
+            if (seen.Contains(next))
             {
                 continue;
             }
-            s.Track(next);
-            foreach (string one in Replacements(s, next))
+            if (!Links(s, next, LinkType.ReplacedObjectLink).Contains(before))
             {
-                pending.Push(one);
+                s.Note($"{next} has no Link to {before}, which it would replace: it is left as it was");
+                continue;
+            }
+            s.Track(next);
+            seen.Add(next);
+            foreach (string one in Links(s, next, LinkType.ReplacementObjectLink))
+            {
+                pending.Push((next, one));
             }
         }
         Item? generation = Kit.GetAttribute(s, id, Tag.RotateGeneration);

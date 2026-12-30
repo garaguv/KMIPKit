@@ -12,6 +12,7 @@
 #include <openssl/core_names.h>
 #include <openssl/ec.h>
 #include <openssl/err.h>
+#include <openssl/evp.h>
 #include <openssl/objects.h>
 
 #include "checks.h"
@@ -669,32 +670,39 @@ static const char OPENPGP[] =
     "=1heq\n"
     "-----END PGP PUBLIC KEY BLOCK-----";
 
-/* Whether these bytes have the key of OPENPGP. A server may write the armor again,
- * with other lines (KMIP 2.1, 2.4): the lines between the first and the last are
- * looked for, without white space. */
-static bool is_same_armor(kmip_bytes got)
+/* The packets of an OpenPGP key, armored or not. A server may write the armor
+ * again: other lines, other headers, no checksum (RFC 9580, 6.1). */
+static kmip_bytes openpgp_packets(session *s, kmip_bytes key)
 {
-    const char *own = strchr(OPENPGP, '\n'), *end = strrchr(OPENPGP, '\n');
-    for (size_t from = 0; from < got.len; from++) {
-        const char *at = own;
-        size_t i = from;
-        while (at < end && i < got.len) {
-            if (isspace((unsigned char)*at)) {
-                at++;
-            } else if (isspace(got.data[i])) {
-                i++;
-            } else if (*at == (char)got.data[i]) {
-                at++;
-                i++;
-            } else {
-                break;
-            }
-        }
-        if (at == end) {
-            return true;
-        }
+    static const char BEGIN[] = "-----BEGIN PGP PUBLIC KEY BLOCK-----";
+    char *copy = keep_new(s, key.len + 1);
+    if (key.len > 0) {
+        memcpy(copy, key.data, key.len);
     }
-    return false;
+    copy[key.len] = '\0';
+    const char *text = copy;
+    text += strspn(text, " \t\r\n");
+    if (strncmp(text, BEGIN, sizeof BEGIN - 1) != 0) {
+        return key;
+    }
+    uint8_t *packets = keep_new(s, strlen(text) + 1);
+    int len = 0, more = 0;
+    EVP_ENCODE_CTX *decoder = EVP_ENCODE_CTX_new();
+    EVP_DecodeInit(decoder);
+    while (*text != '\0') {
+        text += strspn(text, " \t\r\n");
+        const size_t line = strcspn(text, "\r\n");
+        if (strncmp(text, "-----", 5) != 0 && *text != '=' && memchr(text, ':', line) == NULL &&
+            EVP_DecodeUpdate(decoder, packets + len, &more, (const uint8_t *)text, (int)line) >= 0) {
+            len += more;
+        }
+        text += line;
+    }
+    if (EVP_DecodeFinal(decoder, packets + len, &more) == 1) {
+        len += more;
+    }
+    EVP_ENCODE_CTX_free(decoder);
+    return (kmip_bytes){packets, (size_t)len};
 }
 
 static bool pgp_register_made_here(session *s, const void *argument)
@@ -709,8 +717,14 @@ static bool pgp_register_made_here(session *s, const void *argument)
     const kmip_item *got = NULL;
     kmip_bytes key;
     return kit_register(s, object, kit_key_attributes(s, rsa, 2048, VERIFY), &id) &&
-           kit_get(s, id, &got) && kit_key_bytes(s, got, &key) &&
-           ensure(s, is_same_armor(key), "the key returned is not the key that was stored");
+           kit_get(s, id, &got) && expect_object(s, got, KMIP_TAG_PGP_KEY) &&
+           ensure(s, child_integer(got, KMIP_TAG_PGP_KEY_VERSION) == 4,
+                  "the key returned has PGP Key Version %d",
+                  (int)child_integer(got, KMIP_TAG_PGP_KEY_VERSION)) &&
+           ensure(s,
+                  kit_key_bytes(s, got, &key) &&
+                      bytes_equal(openpgp_packets(s, key), openpgp_packets(s, made)),
+                  "the key returned is not the key that was stored");
 }
 
 static void object_types(session *s)
@@ -3099,8 +3113,8 @@ static const char *linked_object(session *s, const kmip_item *link)
     return linked != NULL ? keep_string(s, linked) : NULL;
 }
 
-/* Tracks an object that a Link of the imported key names if it is of the
- * archive, its certificate or its public key: the server made it. Another is
+/* Tracks an object that a Link of the imported key names, or that the server
+ * may have made by another name, if it is of the archive, its certificate or its public key: the server made it. Another is
  * told, and never destroyed. */
 static void track_linked(session *s, const char *id, kmip_bytes archive)
 {
@@ -3115,11 +3129,15 @@ static void track_linked(session *s, const char *id, kmip_bytes archive)
             its = same_key(s, public_of(s, kit_key_block(found)), local_ec(CURVE));
         }
     }
+    const bool gone = was_gone(s);
     forgive(s);
+    if (gone) {
+        return;
+    }
     if (its) {
         track(s, id);
     } else {
-        note(s, "a Link names %s, which is not of the archive: it is left as it was", id);
+        note(s, "the server has %s, which is not of the archive: it is left as it was", id);
     }
 }
 
@@ -3141,7 +3159,7 @@ static bool pkcs12_import(session *s, const void *argument)
     /* Cosmian KMS also makes a public key, which no Link of the private key
      * names: "<identifier>_pk". */
     if (server_is(s, "cosmian")) {
-        track(s, keep_format(s, "%s_pk", new_id));
+        track_linked(s, keep_format(s, "%s_pk", new_id), archive);
     }
     if (!get_is_key(s, imported, KMIP_KEY_FORMAT_TYPE_PKCS_8, 0, true, local_ec(CURVE))) {
         return false;
@@ -3190,7 +3208,7 @@ static bool pkcs12_import_cosmian(session *s, const void *argument)
                        &new_id, &imported)) {
         return false;
     }
-    track(s, keep_format(s, "%s_pk", new_id));
+    track_linked(s, keep_format(s, "%s_pk", new_id), archive);
     static const uint32_t link_tag[] = {KMIP_TAG_LINK};
     item_array links;
     if (!kit_attributes(s, imported, link_tag, 1, &links)) {

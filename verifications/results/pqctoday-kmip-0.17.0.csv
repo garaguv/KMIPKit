@@ -361,7 +361,6 @@ client-errors,Error: what the server refuses,an object that is not there,Get,202
 client-errors,Error: what was closed,"a client, a pool, an asynchronous pool and an envelope, closed twice",nothing,,,2026-12-28,2026-12-28,2026-12-28,2026-12-28,2026-12-28,2026-12-28
 client-calls,Call: what is shown is what is sent,a Create,Create; Destroy,2026-12-28,2026-12-28,2026-12-28,2026-12-28,2026-12-28,2026-12-28,2026-12-28,2026-12-28
 client-calls,Call: a message already encoded,written by the program in TTLV,Discover Versions,2026-12-28,2026-12-28,2026-12-28,2026-12-28,2026-12-28,2026-12-28,2026-12-28,2026-12-28
-client-calls,Call: the answer as the server wrote it,the payload of a Get Attributes,Create; Get Attributes (State),2026-12-28,2026-12-28,2026-12-28,2026-12-28,2026-12-28,2026-12-28,2026-12-28,2026-12-28
 client-calls,Call: an object retired,an Active key,"Create; Activate; Get Attributes (State); Revoke, or Deactivate in KMIP 3.0; Destroy",2026-12-28,2026-12-28,2026-12-28,2026-12-28,2026-12-28,2026-12-28,2026-12-28,2026-12-28
 load-operations,Query,Server Information,"Create, Activate; Query, again and again; Destroy",2026-12-28,,,,,,,
 load-operations,Get,an AES-256 key,"Create, Activate; Get, again and again; Destroy",2026-12-28,,,,,,,

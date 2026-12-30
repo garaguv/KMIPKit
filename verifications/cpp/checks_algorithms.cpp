@@ -856,8 +856,8 @@ void gcm_without_tag_length(Session& s) {
     const Bytes material = kit::bytes(50, 32);
     const std::string id = kit::register_symmetric(s, AES, material, kit::cipher_usage);
     const Bytes plaintext = kit::bytes(51, 45);
-    const Bytes iv = kit::bytes(52, 12);
-    const Sealed expected = seal(s, EVP_aes_256_gcm(), material, iv, {}, plaintext);
+    Bytes iv = kit::bytes(52, 12);
+    Sealed expected = seal(s, EVP_aes_256_gcm(), material, iv, {}, plaintext);
     const auto encrypt = [&](const std::optional<std::int32_t>& tag_length) {
         const CryptographicParameters parameters{
             .block_cipher_mode = BlockCipherMode::GCM,
@@ -877,6 +877,9 @@ void gcm_without_tag_length(Session& s) {
         same(whole.data, expected.ciphertext) &&
             whole.authenticated_encryption_tag == expected.tag,
         "with a Tag Length, it is not what OpenSSL computes");
+    // A key takes an IV only once (NIST SP 800-38D, 8), so this has another.
+    iv = kit::bytes(53, 12);
+    expected = seal(s, EVP_aes_256_gcm(), material, iv, {}, plaintext);
     EncryptResponse encrypted;
     try {
         encrypted = encrypt({});
@@ -966,7 +969,7 @@ void symmetric_encryption(Session& s) {
     s.check(
         AREA_ENCRYPTION, "AES-GCM", "AES-256, without Tag Length",
         "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag "
-        "Length 16), which must work; Encrypt (the same, no Tag Length): it is refused, or the "
+        "Length 16), which must work; Encrypt (another IV/Counter/Nonce, no Tag Length): it is refused, or the "
         "ciphertext and the tag are those OpenSSL computes",
         gcm_without_tag_length);
 }

@@ -335,13 +335,15 @@ public static class ClientChecks
         //     <AttributeReference type="Enumeration" value="State"/>
         //   </RequestPayload>
         s.CheckIf(Area.Calls, "Call: the answer as the server wrote it", "the payload of a Get Attributes",
-            "Create; Get Attributes (State)", ["Create", "Get Attributes", "Destroy"], s1 =>
+            "Create; Get Attributes (State), which the answer has to have", ["Create", "Get Attributes", "Destroy"], s1 =>
             {
                 string id = Kit.CreateAes(s1, 256, Kit.CipherUsage);
                 Item payload = s1.GoRaw("Get Attributes", new GetAttributesRequest().WithUniqueIdentifier(id)
                     .WithAttributeReferences([Kit.MakeReference(Tag.State)]));
                 Session.Ensure(payload.Child(Tag.UniqueIdentifier) is not null,
                     "the payload has no Unique Identifier");
+                Session.Ensure(payload.Child(Tag.Attributes)?.Child(Tag.State) is not null,
+                    "the payload has no State");
             });
         // [client-calls/an-object-retired]
         // One call takes an Active key out of use and destroys it, with the operations that the

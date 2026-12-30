@@ -418,11 +418,14 @@ public final class Clients {
         //     <AttributeReference type="Enumeration" value="State"/>
         //   </RequestPayload>
         s.checkIf(Area.CALLS, "Call: the answer as the server wrote it", "the payload of a Get Attributes",
-            "Create; Get Attributes (State)", List.of("Create", "Get Attributes", "Destroy"), s1 -> {
+            "Create; Get Attributes (State), which the answer has to have", List.of("Create", "Get Attributes", "Destroy"), s1 -> {
                 String id = Kit.createAes(s1, 256, Kit.CIPHER_USAGE);
                 Item payload = s1.goRaw("Get Attributes", new GetAttributesRequest().uniqueIdentifier(id)
                     .attributeReferences(List.of(Kit.makeReference(Tag.STATE))), null);
                 Session.ensure(payload.child(Tag.UNIQUE_IDENTIFIER) != null, "the payload has no Unique Identifier");
+                Item attributes = payload.child(Tag.ATTRIBUTES);
+                Session.ensure(attributes != null && attributes.child(Tag.STATE) != null,
+                    "the payload has no State");
             });
         // [client-calls/an-object-retired]
         // One call takes an Active key out of use and destroys it, with the operations that the

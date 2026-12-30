@@ -283,19 +283,22 @@ pub fn is_sealed(iv: &[u8], tag: &[u8]) -> Checked {
 }
 
 /// Tracks those of `found`, what *Locate* gives by a *Name* that only this
-/// check uses, that have it. A server may give others too, which are not of the
-/// check: they are told, and never destroyed.
-pub fn track_named(s: &mut Session, found: &[Identifier], name: &str) {
+/// check uses, that have it, and gives them. A server may give others too,
+/// which are not of the check: they are told, and never destroyed.
+pub fn track_named(s: &mut Session, found: &[Identifier], name: &str) -> Vec<Identifier> {
+    let mut own = Vec::new();
     for id in found {
         let has = |its: &Attribute| matches!(its, Attribute::Name(its) if its.value == name);
         if attributes(s, id, &[Tag::Name]).is_ok_and(|names| names.iter().any(has)) {
             s.track(id);
+            own.push(id.clone());
         } else {
             s.note(format!(
                 "Locate gives {id} too, which is not of this check: it is left as it was"
             ));
         }
     }
+    own
 }
 
 /// *Get Attributes*: the *State* of an object.

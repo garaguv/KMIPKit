@@ -598,11 +598,12 @@ public static class Kit
 
     /// <summary>
     /// Tracks those of <paramref name="found"/>, what Locate gives by a Name that
-    /// only this check uses, that have it. A server may give others too, which are
-    /// not of the check: they are told, and never destroyed.
+    /// only this check uses, that have it, and gives them. A server may give others
+    /// too, which are not of the check: they are told, and never destroyed.
     /// </summary>
-    public static void TrackNamed(Session s, IReadOnlyList<Id> found, string name)
+    public static List<string> TrackNamed(Session s, IReadOnlyList<Id> found, string name)
     {
+        var own = new List<string>();
         foreach (Id id in found)
         {
             bool its;
@@ -617,12 +618,14 @@ public static class Kit
             if (its)
             {
                 s.Track(id);
+                own.Add(id.Text!);
             }
             else
             {
                 s.Note($"Locate gives {id.Text} too, which is not of this check: it is left as it was");
             }
         }
+        return own;
     }
 
     /// <summary>Get Attributes: the State of an object.</summary>

@@ -174,7 +174,8 @@ State state(Session& s, const std::string& id);
 void is_sealed(std::span<const std::uint8_t> iv, std::span<const std::uint8_t> tag);
 /// Tracks those of `found`, what Locate gives by a Name that only this check uses, that have it. A
 /// server may give others too, which are not of the check: they are told, and never destroyed.
-void track_named(Session& s, const std::vector<Id>& found, const std::string& name);
+std::vector<Id> track_named(
+    Session& s, const std::vector<Id>& found, const std::string& name);
 /// Fails unless the object is in `expected` state.
 void expect_state(Session& s, const std::string& id, State expected);
 /// Revoke with this reason.

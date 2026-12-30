@@ -725,7 +725,7 @@ public static class Algorithms
         //   </RequestPayload>
         s.Check(Area.Encryption, "AES-GCM", "AES-256, without Tag Length",
             "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length 16), which "
-                + "must work; Encrypt (the same, no Tag Length): it is refused, or the ciphertext and the tag are "
+                + "must work; Encrypt (another IV/Counter/Nonce, no Tag Length): it is refused, or the ciphertext and the tag are "
                 + "those OpenSSL computes",
             WithoutTagLength);
     }
@@ -744,6 +744,9 @@ public static class Algorithms
         Session.Ensure(whole.Data.AsSpan().SequenceEqual(ciphertext)
             && whole.AuthenticatedEncryptionTag.AsSpan().SequenceEqual(expected),
             "with a Tag Length, it is not what OpenSSL computes");
+        // A key takes an IV only once (NIST SP 800-38D, 8), so this has another.
+        iv = Kit.Bytes(53, 12);
+        (ciphertext, expected) = Local.Seal(Local.Ciphers.Aes256Gcm, material, iv, NoBytes, plaintext);
         EncryptResponse encrypted;
         try
         {

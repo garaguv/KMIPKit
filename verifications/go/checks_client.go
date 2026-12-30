@@ -346,7 +346,7 @@ func checksClient(s *session) {
 	//     <AttributeReference type="Enumeration" value="State"/>
 	//   </RequestPayload>
 	s.checkIf(areaCalls, "Call: the answer as the server wrote it", "the payload of a Get Attributes",
-		"Create; Get Attributes (State)", []string{"Create", "Get Attributes", "Destroy"}, callRawAnswer)
+		"Create; Get Attributes (State), which the answer has to have", []string{"Create", "Get Attributes", "Destroy"}, callRawAnswer)
 	// [client-calls/an-object-retired]
 	// One call takes an Active key out of use and destroys it, with the operations that the version
 	// of KMIP has for it.
@@ -1140,7 +1140,8 @@ func callRawAnswer(s *session) bool {
 		AttributeReferences: []*kmipkit.Item{makeReference(kmipkit.TagState)},
 	}, nil)
 	return s.settle("Get Attributes", err) &&
-		s.ensure(payload.Child(kmipkit.TagUniqueIdentifier) != nil, "the payload has no Unique Identifier")
+		s.ensure(payload.Child(kmipkit.TagUniqueIdentifier) != nil, "the payload has no Unique Identifier") &&
+		s.ensure(payload.Child(kmipkit.TagAttributes).Child(kmipkit.TagState) != nil, "the payload has no State")
 }
 
 func callRetire(s *session) bool {

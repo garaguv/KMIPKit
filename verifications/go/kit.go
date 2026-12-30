@@ -649,9 +649,9 @@ func (s *session) isSealed(iv, tag []byte) bool {
 }
 
 // trackNamed tracks those of found, what Locate gives by a Name that only this
-// check uses, that have it. A server may give others too, which are not of the
-// check: they are told, and never destroyed.
-func (s *session) trackNamed(found []kmipkit.ID, name string) {
+// check uses, that have it, and gives them. A server may give others too, which
+// are not of the check: they are told, and never destroyed.
+func (s *session) trackNamed(found []kmipkit.ID, name string) (own []string) {
 	failed, before := s.failed, s.failure
 	for _, id := range found {
 		names, _ := s.attributes(id.Text, kmipkit.TagName)
@@ -662,11 +662,13 @@ func (s *session) trackNamed(found []kmipkit.ID, name string) {
 		}
 		if its {
 			s.track(id.Text)
+			own = append(own, id.Text)
 		} else {
 			s.note("Locate gives %s too, which is not of this check: it is left as it was", id.Text)
 		}
 	}
 	s.failed, s.failure = failed, before
+	return own
 }
 
 // state is Get Attributes: the State of an object.

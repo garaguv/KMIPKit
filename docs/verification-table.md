@@ -83,7 +83,7 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 | `signing` | 13 | 13 | 12 | 13 | 12 | 12 | 12 | 13 | 12 |
 | `transfer` | 13 | 13 | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
 | `client` | 22 | 18 | 18 | 19 | 19 | 19 | 19 | 19 | 19 |
-| `vendor` | 25 | 23 | 19 | 19 | 19 | 19 | 19 | 19 | 19 |
+| `vendor` | 25 | 23 | 22 | 22 | 22 | 22 | 22 | 22 | 22 |
 | `oasis` | 253 | — | — | — | — | — | — | — | — |
 | `security` | 20 | — | — | — | — | — | — | — | — |
 | `load` | 9 | 9 | — | — | — | — | — | — | — |
@@ -481,7 +481,7 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| AES-GCM: AES-256, without Tag Length | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30; P0.11 2026-12-30 |
+| AES-GCM: AES-256, without Tag Length | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust); K0.10 2026-12-30; P0.11 2026-12-30 |
 | AES-GCM: AES-128 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30; P0.17 2026-12-28; P0.11 2026-12-30; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | AES-GCM: AES-192 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30; P0.17 2026-12-28; P0.11 2026-12-30; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
 | AES-GCM: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30; P0.17 2026-12-28; P0.11 2026-12-30; U8.54 2026-12-23 (Rust, Python), 2026-12-17 (C++), 2026-12-16 (C, Java, C#, Go) |
@@ -971,60 +971,60 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Pool: shared by threads: --concurrency threads over 2 connections, 3 keys each | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
-| Pool: closed with a client lent: a pool of 2 connections | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
+| Pool: shared by threads: --concurrency threads over 2 connections, 3 keys each | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
+| Pool: closed with a client lent: a pool of 2 connections | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
 
 ### Client: the asynchronous pool
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Asynchronous pool: many calls at once: --concurrency calls over 2 connections | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
-| Asynchronous pool: one client kept for several calls: a key made, read and destroyed | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
+| Asynchronous pool: many calls at once: --concurrency calls over 2 connections | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
+| Asynchronous pool: one client kept for several calls: a key made, read and destroyed | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
 
 ### Client: cancelling
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Cancel: the pool goes on after it: 3 of 6 requests over 1 connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
+| Cancel: the pool goes on after it: 3 of 6 requests over 1 connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
 
 ### Client: batches
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Batch: each request has its answer: two keys of other lengths and, between them, an object that is not there | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
+| Batch: each request has its answer: two keys of other lengths and, between them, an object that is not there | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
 
 ### Client: a connection that is lost
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Retry: a connection that was closed is opened again: closed by the other end between two requests | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.11 2026-12-30 (Rust) |
-| Retry: a Get whose answer was lost is sent again: closed once the server has answered | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.11 2026-12-30 (Rust) |
-| Retry: a Create that may have arrived is not sent again: closed when it is sent, before the server has it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.11 2026-12-30 (Rust) |
+| Retry: a connection that was closed is opened again: closed by the other end between two requests | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30 (Rust); P0.11 2026-12-30 (Rust) |
+| Retry: a Get whose answer was lost is sent again: closed once the server has answered | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30 (Rust); P0.11 2026-12-30 (Rust) |
+| Retry: a Create that may have arrived is not sent again: closed when it is sent, before the server has it | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30 (Rust); P0.11 2026-12-30 (Rust) |
 
 ### Client: hooks, events and the log
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Hook: refuses a request: every Destroy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
-| Hook: fills a field: a Name in every Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
-| Telemetry: an event for each call: 4 calls, one of them refused | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
-| Log: no secret in it: a password registered and read, with everything logged | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
+| Hook: refuses a request: every Destroy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
+| Hook: fills a field: a Name in every Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
+| Telemetry: an event for each call: 4 calls, one of them refused | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
+| Log: no secret in it: a password registered and read, with everything logged | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
 
 ### Client: errors
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Error: what the server refuses: an object that is not there | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
-| Error: what was closed: a client, a pool, an asynchronous pool and an envelope, closed twice | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
+| Error: what the server refuses: an object that is not there | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
+| Error: what was closed: a client, a pool, an asynchronous pool and an envelope, closed twice | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; P0.17 2026-12-28 |
 
 ### Client: calls written by the program
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Call: what is shown is what is sent: a Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
-| Call: a message already encoded: written by the program in TTLV | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
-| Call: the answer as the server wrote it: the payload of a Get Attributes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
-| Call: an object retired: an Active key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
+| Call: what is shown is what is sent: a Create | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
+| Call: a message already encoded: written by the program in TTLV | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
+| Call: the answer as the server wrote it: the payload of a Get Attributes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (C, Java, C#, C++, Python, Go, Node.js); K0.10 2026-12-30 (Rust); P0.11 2026-12-30 (Rust) |
+| Call: an object retired: an Active key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30; K0.10 2026-12-30 (Rust); P0.17 2026-12-28; P0.11 2026-12-30 (Rust) |
 
 ### Client: requests of the server
 
@@ -1045,29 +1045,29 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 
 | Check | Rust | C | Java | C# | C++ | Python | Go | Node.js | Last passed |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| Certify: the subject in its Certificate Attributes: a public key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
-| Vendor Attribute: requested_validity_days: 7 days | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
-| Vendor Attribute: x509-extension: Basic Constraints | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
-| Import: a PKCS#12 with its password in the link: an EC P-256 key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
-| Vendor Attribute: tag: set, read and located by | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
-| Vendor Attribute: tag: deleted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
-| Opaque Data Type: Vendor: 100 bytes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
-| Recommended Curve: Curve Ed25519 and Curve Ed448: Ed25519 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
-| Recommended Curve: Curve Ed25519 and Curve Ed448: Ed448 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
-| AES-GCM-SIV: AES-256, Cosmian's Block Cipher Mode 0x80000002 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
-| AES-GMAC, the IV before the tag: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
+| Certify: the subject in its Certificate Attributes: a public key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| Vendor Attribute: requested_validity_days: 7 days | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| Vendor Attribute: x509-extension: Basic Constraints | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| Import: a PKCS#12 with its password in the link: an EC P-256 key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| Vendor Attribute: tag: set, read and located by | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| Vendor Attribute: tag: deleted | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| Opaque Data Type: Vendor: 100 bytes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| Recommended Curve: Curve Ed25519 and Curve Ed448: Ed25519 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| Recommended Curve: Curve Ed25519 and Curve Ed448: Ed448 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| AES-GCM-SIV: AES-256, Cosmian's Block Cipher Mode 0x80000002 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| AES-GMAC, the IV before the tag: AES-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
 | RSA-OAEP with AES-128-GCM (hybrid): an RSA key, Cryptographic Algorithm AES | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |  |
-| ECIES (NIST curves): P-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
-| ECIES (NIST curves): P-384 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
-| ECIES (NIST curves): P-521 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
-| ECIES (NIST curves): Get wrapped with a P-256 public key; Import it back with the private key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
-| Salsa sealed box (X25519): an X25519 pair | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
-| Salsa sealed box (X25519): Get wrapped with a X25519 public key; Import it back with the private key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
-| Key wrapping: AES-GCM, the IV inside the wrapped key: Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | C5.31 2026-12-30 |
-| Key wrapping: AES-GCM, the IV inside the wrapped key: Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | C5.31 2026-12-30 |
-| Key wrapping: AES-GCM, the IV inside the wrapped key: Register a key wrapped with OpenSSL; Get it unwrapped and as registered | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
-| Key wrapping: AES-GCM, the IV inside the wrapped key: Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 (Rust), 2026-12-28 (C, Java, C#, C++, Python, Go, Node.js) |
-| Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP): Get wrapped (Padding Method None, SHA-256); unwrap with OpenSSL | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | C5.31 2026-12-30 |
+| ECIES (NIST curves): P-256 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| ECIES (NIST curves): P-384 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| ECIES (NIST curves): P-521 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| ECIES (NIST curves): Get wrapped with a P-256 public key; Import it back with the private key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| Salsa sealed box (X25519): an X25519 pair | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| Salsa sealed box (X25519): Get wrapped with a X25519 public key; Import it back with the private key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| Key wrapping: AES-GCM, the IV inside the wrapped key: Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| Key wrapping: AES-GCM, the IV inside the wrapped key: Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| Key wrapping: AES-GCM, the IV inside the wrapped key: Register a key wrapped with OpenSSL; Get it unwrapped and as registered | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| Key wrapping: AES-GCM, the IV inside the wrapped key: Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
+| Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP): Get wrapped (Padding Method None, SHA-256); unwrap with OpenSSL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | C5.31 2026-12-30 |
 
 ### The cases in files
 

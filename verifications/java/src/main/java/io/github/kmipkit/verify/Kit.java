@@ -700,10 +700,11 @@ public final class Kit {
 
     /**
      * Tracks those of {@code found}, what Locate gives by a Name that only this
-     * check uses, that have it. A server may give others too, which are not of
-     * the check: they are told, and never destroyed.
+     * check uses, that have it, and gives them. A server may give others too,
+     * which are not of the check: they are told, and never destroyed.
      */
-    public static void trackNamed(Session s, List<Id> found, String name) {
+    public static List<String> trackNamed(Session s, List<Id> found, String name) {
+        List<String> own = new ArrayList<>();
         for (Id id : found) {
             boolean its;
             try {
@@ -713,10 +714,12 @@ public final class Kit {
             }
             if (its) {
                 s.track(id);
+                own.add(id.text());
             } else {
                 s.note("Locate gives " + id.text() + " too, which is not of this check: it is left as it was");
             }
         }
+        return own;
     }
 
     /** Get Attributes: the State of an object. */

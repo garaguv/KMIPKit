@@ -501,7 +501,7 @@ check encryption/aes-gcm
 tests With the Tag Length, the server gives the ciphertext and the tag that OpenSSL computes. Without it, which KMIP says has to be given with GCM, it refuses, or gives the same ciphertext and that tag, whole or its start.
 standard Encrypt; Cryptographic Parameters
 shows Encrypt
-row encryption | AES-GCM | AES-256, without Tag Length | Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length 16), which must work; Encrypt (the same, no Tag Length): it is refused, or the ciphertext and the tag are those OpenSSL computes
+row encryption | AES-GCM | AES-256, without Tag Length | Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length 16), which must work; Encrypt (another IV/Counter/Nonce, no Tag Length): it is refused, or the ciphertext and the tag are those OpenSSL computes
 request 2.1
   <Operation type="Enumeration" value="Encrypt"/>
   <RequestPayload>
@@ -2078,7 +2078,7 @@ request 2.1
 check client-calls/the-answer-as-the-server-wrote-it
 tests The library gives the payload of an answer as the items that the server wrote, without reading them.
 shows Get Attributes
-row client-calls | Call: the answer as the server wrote it | the payload of a Get Attributes | Create; Get Attributes (State)
+row client-calls | Call: the answer as the server wrote it | the payload of a Get Attributes | Create; Get Attributes (State), which the answer has to have
 request 2.1
   <Operation type="Enumeration" value="GetAttributes"/>
   <RequestPayload>

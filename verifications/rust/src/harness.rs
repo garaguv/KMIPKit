@@ -799,6 +799,12 @@ impl Session {
         self.system.push(id.clone());
     }
 
+    /// Says that the server may have something, by a name: nothing is done to
+    /// it, since what has that name was not seen.
+    pub fn leave(&mut self, name: &str) {
+        self.left_behind.push(name.into());
+    }
+
     /// Adds a fact to the record of the running check.
     pub fn note(&mut self, note: impl Into<String>) {
         self.notes.push(note.into());

@@ -681,6 +681,8 @@ const asTheServerWroteIt = checked(async (s) => {
   });
   const payload = await step(s, 'Get Attributes', (c) => c.sendRaw(request));
   ensure(s, payload.child(Tag.UNIQUE_IDENTIFIER) !== null, 'the payload has no Unique Identifier');
+  const state = payload.child(Tag.ATTRIBUTES)?.child(Tag.STATE) ?? null;
+  ensure(s, state !== null, 'the payload has no State');
 });
 
 const retired = checked(async (s) => {
@@ -1217,7 +1219,7 @@ export async function run(s: Session): Promise<void> {
     Area.CALLS,
     'Call: the answer as the server wrote it',
     'the payload of a Get Attributes',
-    'Create; Get Attributes (State)',
+    'Create; Get Attributes (State), which the answer has to have',
     asTheServerWroteIt,
     undefined,
     ['Create', 'Get Attributes', 'Destroy'],

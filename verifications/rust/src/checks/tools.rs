@@ -231,15 +231,13 @@ fn imported(s: &mut Session, folder: &Folder, command: &[&str], name: &str) -> C
     }
 }
 
-/// What has this name is of this check, whatever happened to the program.
+/// What has this name is of this check, whatever happened to the program. What
+/// the server gives and has not the name is not.
 fn track_named(s: &mut Session, name: &str) -> Checked<Vec<Identifier>> {
     let found = s
         .go("Locate", |c| c.locate().name(name))?
         .unique_identifiers;
-    for id in &found {
-        s.track(id);
-    }
-    Ok(found)
+    Ok(kit::track_named(s, &found, name))
 }
 
 // --- The command line ------------------------------------------------------

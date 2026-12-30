@@ -328,9 +328,9 @@ func (s *session) finish(name string, correlation []byte) (pending int, ok bool)
 	if unfinished || !located {
 		// The key may be there, or be made later: it is reported as left
 		// behind, by its name.
-		s.trackSystem(name)
+		s.leave(name)
 	}
-	s.trackNamed(found.UniqueIdentifiers, name)
+	own := s.trackNamed(found.UniqueIdentifiers, name)
 	if !ended || !located || !s.ensure(len(found.UniqueIdentifiers) == 1,
 		"Poll ended, and Locate finds %d keys with the Name", len(found.UniqueIdentifiers)) {
 		return 0, false
@@ -338,7 +338,8 @@ func (s *session) finish(name string, correlation []byte) (pending int, ok bool)
 	created := found.UniqueIdentifiers[0].Text
 	return pending, s.ensure(objectType == uint32(kmipkit.ObjectTypeSymmetricKey) && id == created,
 		"Poll answers with the %s %s, and the key created is %s",
-		enumName(kmipkit.TagObjectType, objectType), id, created)
+		enumName(kmipkit.TagObjectType, objectType), id, created) &&
+		s.ensure(slices.Contains(own, id), "Get Attributes does not give the key that Poll answers with the Name it was created with")
 }
 
 // sendThenFinish sends a request about a pending Create and then finishes the

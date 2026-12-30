@@ -320,9 +320,9 @@ public static class Versions
         {
             // The key may be there, or be made later: it is reported as left
             // behind, by its name.
-            s.TrackSystem(create.Name);
+            s.Leave(create.Name);
         }
-        Kit.TrackNamed(s, found, create.Name);
+        List<string> own = Kit.TrackNamed(s, found, create.Name);
         if (failure is not null)
         {
             throw failure;
@@ -332,6 +332,8 @@ public static class Versions
         Session.Ensure(type == ObjectType.SymmetricKey && key == found[0].Text,
             () => $"Poll answers with the {Kit.EnumName(Tag.ObjectType, type!.Value)} {key}, and the key created is "
                 + found[0].Text);
+        Session.Ensure(own.Contains(key!),
+            "Get Attributes does not give the key that Poll answers with the Name it was created with");
         return pending;
     }
 

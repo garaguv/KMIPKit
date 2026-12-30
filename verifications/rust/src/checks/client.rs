@@ -1117,7 +1117,7 @@ fn calls(s: &mut Session) {
         Area::Calls,
         "Call: the answer as the server wrote it",
         "the payload of a Get Attributes",
-        "Create; Get Attributes (State)",
+        "Create; Get Attributes (State), which the answer has to have",
         &["Create", "Get Attributes", "Destroy"],
         |s| {
             let id = kit::create_aes(s, 256, cipher_usage())?;
@@ -1126,7 +1126,10 @@ fn calls(s: &mut Session) {
             let payload = s.send_raw("Get Attributes", &request)?;
             ensure(payload.child(Tag::UniqueIdentifier).is_some(), || {
                 "the payload has no Unique Identifier".into()
-            })
+            })?;
+            let attributes = payload.child(Tag::Attributes);
+            let state = attributes.and_then(|its| its.child(Tag::State));
+            ensure(state.is_some(), || "the payload has no State".into())
         },
     );
     // [client-calls/an-object-retired]

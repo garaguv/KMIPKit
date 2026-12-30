@@ -723,6 +723,10 @@ func (s *session) trackSystem(id string) {
 	}
 }
 
+// leave says that the server may have something, by a name: nothing is done to
+// it, since what has that name was not seen.
+func (s *session) leave(name string) { s.leftBehind = append(s.leftBehind, name) }
+
 // note adds a fact to the record of the running check.
 func (s *session) note(format string, values ...any) {
 	s.notes = append(s.notes, fmt.Sprintf(format, values...))

@@ -445,7 +445,7 @@ static bool stop(session *s, const void *argument)
     if (!locate(s, wanted, NULL, NULL, &found)) {
         return false;
     }
-    track_named(s, &found, sent->last_name);
+    track_named(s, &found, sent->last_name, NULL);
     if (!ensure(s, found.unique_identifiers.count == 0,
                 "the server performed the request after the one that failed")) {
         return false;

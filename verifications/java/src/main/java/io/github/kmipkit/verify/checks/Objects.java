@@ -482,17 +482,36 @@ public final class Objects {
         "=1heq",
         "-----END PGP PUBLIC KEY BLOCK-----"));
 
+    /**
+     * The packets of an OpenPGP key, armored or not. A server may write the armor
+     * again: other lines, other headers, no checksum (RFC 9580, 6.1).
+     */
+    private static byte[] openPgpPackets(byte[] key) {
+        String armor = new String(key, java.nio.charset.StandardCharsets.ISO_8859_1).strip();
+        if (!armor.startsWith("-----BEGIN PGP PUBLIC KEY BLOCK-----")) {
+            return key;
+        }
+        String body = armor.lines().map(String::strip)
+            .filter(line -> !(line.startsWith("-----") || line.startsWith("=") || line.contains(":")))
+            .collect(java.util.stream.Collectors.joining());
+        try {
+            return java.util.Base64.getDecoder().decode(body);
+        } catch (IllegalArgumentException e) {
+            return new byte[0];
+        }
+    }
+
     private static void pgpRegisterMadeHere(Session s) throws Fail {
         int rsa = CryptographicAlgorithm.RSA;
         Item object = Item.structure(Tag.PGP_KEY, Item.integer(Tag.PGP_KEY_VERSION, 4),
             Kit.makeKeyBlock(KeyFormatType.RAW, OPENPGP, rsa, 2048));
         String id = Kit.register(s, object, Kit.keyAttributes(rsa, 2048, CryptographicUsageMask.VERIFY));
-        // A server may write the armor again, with other lines (KMIP 2.1, 2.4).
-        List<String> lines = new String(OPENPGP, java.nio.charset.StandardCharsets.US_ASCII).lines().toList();
-        String own = String.join("", lines.subList(1, lines.size() - 1));
-        byte[] key = Kit.keyBytes(s, Kit.get(s, id));
-        String got = key == null ? "" : new String(key, java.nio.charset.StandardCharsets.US_ASCII);
-        Session.ensure(got.replaceAll("\\s", "").contains(own),
+        Item found = Kit.get(s, id);
+        expectObject(found, Tag.PGP_KEY);
+        int version = childInteger(found, Tag.PGP_KEY_VERSION);
+        Session.ensure(version == 4, () -> "the key returned has PGP Key Version " + version);
+        byte[] key = Kit.keyBytes(s, found);
+        Session.ensure(key != null && Arrays.equals(openPgpPackets(key), openPgpPackets(OPENPGP)),
             "the key returned is not the key that was stored");
     }
 
@@ -2337,7 +2356,7 @@ public final class Objects {
         // Cosmian KMS also makes a public key, which no Link of the private
         // key names: "<identifier>_pk".
         if (s.serverIs("cosmian")) {
-            s.track(ids.asked() + "_pk");
+            trackLinked(s, ids.asked() + "_pk", archive);
         }
         getIsKey(s, ids.imported(), KeyFormatType.PKCS_8, 0, true, Local.ec(CURVE).getPrivate());
         int special = Kit.linkTag(s, LinkType.PKCS_12_CERTIFICATE_LINK);
@@ -2365,8 +2384,8 @@ public final class Objects {
     }
 
     /**
-     * Tracks an object that a Link of the imported key names if it is of the
-     * archive, its certificate or its public key: the server made it. Another is
+     * Tracks an object that a Link of the imported key names, or that the server
+     * may have made by another name, if it is of the archive, its certificate or its public key: the server made it. Another is
      * told, and never destroyed.
      */
     private static void trackLinked(Session s, String id, byte[] archive) {
@@ -2381,12 +2400,15 @@ public final class Objects {
                 its = true;
             }
         } catch (Fail f) {
+            if (Kit.isGone(f)) {
+                return;
+            }
             // It cannot be known, so it is not of the archive.
         }
         if (its) {
             s.track(id);
         } else {
-            s.note("a Link names " + id + ", which is not of the archive: it is left as it was");
+            s.note("the server has " + id + ", which is not of the archive: it is left as it was");
         }
     }
 
@@ -2394,7 +2416,7 @@ public final class Objects {
         byte[] archive = Local.pkcs12(Local.ec(CURVE), PKCS12_PASSWORD);
         Imported ids = importPkcs12(s, archive,
             Kit.makeLink(s, LinkType.PKCS_12_PASSWORD_LINK, PKCS12_PASSWORD));
-        s.track(ids.asked() + "_pk");
+        trackLinked(s, ids.asked() + "_pk", archive);
         for (Item link : Kit.attributes(s, ids.imported(), Tag.LINK)) {
             String linked = linkedObject(link);
             if (linked != null) {

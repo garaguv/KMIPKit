@@ -956,19 +956,14 @@ fn symmetric_encryption(s: &mut Session) {
         Area::Encryption,
         "AES-GCM",
         "AES-256, without Tag Length",
-        "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length 16), which must work; Encrypt (the same, no Tag Length): it is refused, or the ciphertext and the tag are those OpenSSL computes",
+        "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length 16), which must work; Encrypt (another IV/Counter/Nonce, no Tag Length): it is refused, or the ciphertext and the tag are those OpenSSL computes",
         |s| {
             let material = kit::bytes(50, 32);
             let id = kit::register_symmetric(s, A::Aes, &material, cipher_usage())?;
-            let (plaintext, iv) = (kit::bytes(51, 45), kit::bytes(52, 12));
-            let (ciphertext, expected) = local::ok(local::seal(
-                Cipher::aes_256_gcm(),
-                &material,
-                &iv,
-                &[],
-                &plaintext,
-            ))?;
-            let encrypt = |s: &mut Session, tag_length| {
+            let plaintext = kit::bytes(51, 45);
+            let seal =
+                |iv| local::ok(local::seal(Cipher::aes_256_gcm(), &material, iv, &[], &plaintext));
+            let encrypt = |s: &mut Session, iv: &[u8], tag_length| {
                 let parameters = CryptographicParameters {
                     tag_length,
                     ..kit::mode(A::Aes, M::Gcm, None)
@@ -976,17 +971,22 @@ fn symmetric_encryption(s: &mut Session) {
                 s.go("Encrypt", |c| {
                     c.encrypt(&id, plaintext.clone())
                         .parameters(parameters)
-                        .iv(iv.clone())
+                        .iv(iv)
                 })
             };
+            let iv = kit::bytes(52, 12);
+            let (ciphertext, expected) = seal(&iv)?;
             // Without this, a server that has no AES-GCM would pass.
-            let whole = encrypt(s, Some(16))?;
+            let whole = encrypt(s, &iv, Some(16))?;
             ensure(
                 whole.data.as_ref().is_some_and(|data| **data == ciphertext)
                     && whole.authenticated_encryption_tag.as_deref() == Some(&expected[..]),
                 || "with a Tag Length, it is not what OpenSSL computes".into(),
             )?;
-            let encrypted = match encrypt(s, None) {
+            // A key takes an IV only once (NIST SP 800-38D, 8), so this has another.
+            let iv = kit::bytes(53, 12);
+            let (ciphertext, expected) = seal(&iv)?;
+            let encrypted = match encrypt(s, &iv, None) {
                 Err(Fail(Outcome::Refused { reason, .. })) => {
                     s.note(format!(
                         "refused with {reason}: KMIP 2.1 (4.16) says that it SHALL be provided"
@@ -995,11 +995,11 @@ fn symmetric_encryption(s: &mut Session) {
                 }
                 encrypted => encrypted?,
             };
+            let tag = encrypted.authenticated_encryption_tag.unwrap_or_default();
+            s.note(format!("the server takes it, with a tag of {} bytes", tag.len()));
             ensure(encrypted.data.as_ref().is_some_and(|data| **data == ciphertext), || {
                 "the ciphertext is not the one OpenSSL computes".into()
             })?;
-            let tag = encrypted.authenticated_encryption_tag.unwrap_or_default();
-            s.note(format!("the server takes it, with a tag of {} bytes", tag.len()));
             ensure(tag.len() >= 4 && expected.starts_with(&tag), || {
                 "the tag is not the one OpenSSL computes".into()
             })
@@ -2946,6 +2946,9 @@ fn derivations(s: &mut Session) {
                 };
                 if method == DerivationMethod::Encrypt {
                     let key = derive(s, &base, method, parameters(data.clone()), 128)?;
+                    ensure(key.len() == 16, || {
+                        format!("the derived key has {} bytes", key.len())
+                    })?;
                     let expected = local::ok(local::crypt(
                         Cipher::aes_256_cbc(),
                         Mode::Encrypt,
@@ -2981,10 +2984,10 @@ fn repeatable(
             format!("the derived key has {} bytes", key.len())
         })?;
         keys.push(key);
+        ensure(keys.len() != 2 || keys[0] == keys[1], || {
+            "the same request gives another key".into()
+        })?;
     }
-    ensure(keys[0] == keys[1], || {
-        "the same request gives another key".into()
-    })?;
     ensure(keys[0] != keys[2], || {
         "other Derivation Data gives the same key".into()
     })

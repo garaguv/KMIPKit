@@ -777,7 +777,7 @@ public final class Algorithms {
         //   </RequestPayload>
         s.check(Area.ENCRYPTION, "AES-GCM", "AES-256, without Tag Length",
             "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length 16), which "
-                + "must work; Encrypt (the same, no Tag Length): it is refused, or the ciphertext and the tag are "
+                + "must work; Encrypt (another IV/Counter/Nonce, no Tag Length): it is refused, or the ciphertext and the tag are "
                 + "those OpenSSL computes",
             Algorithms::gcmWithoutTagLength);
     }
@@ -795,9 +795,12 @@ public final class Algorithms {
         Session.ensure(java.util.Arrays.equals(whole.data(), sealed.ciphertext())
             && java.util.Arrays.equals(whole.authenticatedEncryptionTag(), sealed.tag()),
             "with a Tag Length, it is not what OpenSSL computes");
+        // A key takes an IV only once (NIST SP 800-38D, 8), so this has another.
+        iv = Kit.bytes(53, 12);
+        sealed = Local.seal(Local.Ciphers.AES_256_GCM, material, iv, NO_BYTES, plaintext);
         EncryptResponse encrypted;
         try {
-            encrypted = s.go("Encrypt", request.cryptographicParameters(
+            encrypted = s.go("Encrypt", request.ivCounterNonce(iv).cryptographicParameters(
                 new Kit.Parameters().mode(BlockCipherMode.GCM).algorithm(AES).item()));
         } catch (Fail f) {
             if (!f.wasRefused()) {

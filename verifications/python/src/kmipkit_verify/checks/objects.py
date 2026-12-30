@@ -5,6 +5,7 @@ verifications/rust/src/checks/objects.rs: the same checks, in the same order.
 
 from __future__ import annotations
 
+import base64
 import warnings
 from dataclasses import dataclass, field
 from enum import Enum
@@ -751,6 +752,19 @@ _OPENPGP = (
 )
 
 
+def _openpgp_packets(key: bytes) -> bytes:
+    """The packets of an OpenPGP key, armored or not. A server may write the armor
+    again: other lines, other headers, no checksum (RFC 9580, 6.1)."""
+    if not key.lstrip().startswith(b"-----BEGIN PGP PUBLIC KEY BLOCK-----"):
+        return key
+    lines = [line.strip() for line in key.splitlines()]
+    body = [one for one in lines if not one.startswith((b"-----", b"=")) and b":" not in one]
+    try:
+        return base64.b64decode(b"".join(body), validate=True)
+    except ValueError:
+        return b""
+
+
 def _pgp_register_made_here(s: Session, argument: Any) -> bool:
     rsa = CryptographicAlgorithm.RSA
     item = Item.structure(
@@ -763,12 +777,16 @@ def _pgp_register_made_here(s: Session, argument: Any) -> bool:
     if identifier is None:
         return False
     got = kit.get(s, identifier)
-    if got is None:
+    if got is None or not _expect_object(s, got, Tag.PGP_KEY):
         return False
-    # A server may write the armor again, with other lines (KMIP 2.1, 2.4).
-    own = b"".join(b"".join(_OPENPGP.splitlines()[1:-1]).split())
-    found = b"".join((kit.key_bytes(s, got) or b"").split())
-    return s.ensure(own in found, "the key returned is not the key that was stored")
+    version = _child_integer(got, Tag.PGP_KEY_VERSION)
+    if not s.ensure(version == 4, f"the key returned has PGP Key Version {version}"):
+        return False
+    found = _openpgp_packets(kit.key_bytes(s, got) or b"")
+    return s.ensure(
+        found == _openpgp_packets(_OPENPGP),
+        "the key returned is not the key that was stored",
+    )
 
 
 def _object_types(s: Session) -> None:
@@ -3482,11 +3500,14 @@ def _linked_object(link: Item) -> str | None:
 
 
 def _track_linked(s: Session, identifier: str, archive: bytes) -> None:
-    """Tracks an object that a Link of the imported key names if it is of the
-    archive, its certificate or its public key: the server made it. Another is
+    """Tracks an object that a Link of the imported key names, or that the server
+    may have made by another name, if it is of the archive, its certificate or its public key: the server made it. Another is
     told, and never destroyed."""
     its = False
     found = kit.get(s, identifier)
+    if kit.was_gone(s):
+        s.forgive()
+        return
     if found is not None and found.tag == Tag.CERTIFICATE:
         certificate = local.pkcs12_certificate(archive, PKCS12_PASSWORD)
         value = found.child(Tag.CERTIFICATE_VALUE)
@@ -3501,7 +3522,7 @@ def _track_linked(s: Session, identifier: str, archive: bytes) -> None:
     if its:
         s.track(identifier)
     else:
-        s.note(f"a Link names {identifier}, which is not of the archive: it is left as it was")
+        s.note(f"the server has {identifier}, which is not of the archive: it is left as it was")
 
 
 def _pkcs12_import(s: Session, argument: Any) -> bool:
@@ -3518,7 +3539,7 @@ def _pkcs12_import(s: Session, argument: Any) -> bool:
     # Cosmian KMS also makes a public key, which no Link of the private key
     # names: "<identifier>_pk".
     if s.server_is("cosmian"):
-        s.track(f"{new_id}_pk")
+        _track_linked(s, f"{new_id}_pk", archive)
     if not _get_is_key(s, imported, KeyFormatType.PKCS_8, 0, True, local.ec_key(CURVE)):
         return False
     kinds = (LinkType.PKCS_12_CERTIFICATE_LINK, LinkType.CERTIFICATE_LINK)
@@ -3557,7 +3578,7 @@ def _pkcs12_import_cosmian(s: Session, argument: Any) -> bool:
     if ids is None:
         return False
     new_id, imported = ids
-    s.track(f"{new_id}_pk")
+    _track_linked(s, f"{new_id}_pk", archive)
     links = kit.attributes(s, imported, [Tag.LINK])
     if links is None:
         return False

@@ -932,6 +932,12 @@ def gcm_without_tag_length(s: Session, argument: None) -> bool:
     request.cryptographic_parameters = kit.make_parameters(
         replace(aes_mode(_M.GCM), tag_length=None)
     )
+    # A key takes an IV only once (NIST SP 800-38D, 8), so this has another.
+    request.iv_counter_nonce = iv = kit.kit_bytes(53, 12)
+    sealed = local.ok(s, local.seal("aes-256-gcm", material, iv, b"", plaintext))
+    if sealed is None:
+        return False
+    ciphertext, expected = sealed
     encrypted = s.go("Encrypt", request)
     if encrypted is None:
         if not s.was_refused():
@@ -1014,7 +1020,7 @@ def symmetric_encryption(s: Session) -> None:
         "AES-GCM",
         "AES-256, without Tag Length",
         "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length "
-        "16), which must work; Encrypt (the same, no Tag Length): it is refused, or the ciphertext "
+        "16), which must work; Encrypt (another IV/Counter/Nonce, no Tag Length): it is refused, or the ciphertext "
         "and the tag are those OpenSSL computes",
         gcm_without_tag_length,
     )

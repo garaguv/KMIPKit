@@ -93,6 +93,8 @@ static void ob_clear_error(void)
 import "C"
 
 import (
+	"bytes"
+	"encoding/base64"
 	"fmt"
 	"math/big"
 	"slices"
@@ -815,6 +817,23 @@ bhvrrAN3nhWtA15Fms+72Kq4CW9T3Jg0jrLAGYWURSLirvL9Xnt1kwhP007pHWsh
 =1heq
 -----END PGP PUBLIC KEY BLOCK-----`
 
+// openPGPPackets are the packets of an OpenPGP key, armored or not. A server may
+// write the armor again: other lines, other headers, no checksum (RFC 9580, 6.1).
+func openPGPPackets(key []byte) []byte {
+	if !bytes.HasPrefix(bytes.TrimSpace(key), []byte("-----BEGIN PGP PUBLIC KEY BLOCK-----")) {
+		return key
+	}
+	body := ""
+	for line := range strings.Lines(string(key)) {
+		line = strings.TrimSpace(line)
+		if !strings.HasPrefix(line, "-----") && !strings.HasPrefix(line, "=") && !strings.Contains(line, ":") {
+			body += line
+		}
+	}
+	packets, _ := base64.StdEncoding.DecodeString(body)
+	return packets
+}
+
 func objPGPRegisterMadeHere(s *session) bool {
 	object := kmipkit.Structure(kmipkit.TagPGPKey,
 		kmipkit.Integer(kmipkit.TagPGPKeyVersion, 4),
@@ -828,12 +847,14 @@ func objPGPRegisterMadeHere(s *session) bool {
 	if !ok {
 		return false
 	}
+	version := objChildInteger(got, kmipkit.TagPGPKeyVersion)
+	if !s.objExpectObject(got, kmipkit.TagPGPKey) ||
+		!s.ensure(version == 4, "the key returned has PGP Key Version %d", version) {
+		return false
+	}
 	key, ok := s.keyBytes(got)
-	// A server may write the armor again, with other lines (KMIP 2.1, 2.4).
-	whole := func(text string) string { return strings.Join(strings.Fields(text), "") }
-	lines := strings.Split(objOpenPGP, "\n")
-	own := whole(strings.Join(lines[1:len(lines)-1], "\n"))
-	return ok && s.ensure(strings.Contains(whole(string(key)), own), "the key returned is not the key that was stored")
+	return s.ensure(ok && bytes.Equal(openPGPPackets(key), openPGPPackets([]byte(objOpenPGP))),
+		"the key returned is not the key that was stored")
 }
 
 func objObjectTypes(s *session) {
@@ -3094,7 +3115,7 @@ func objPKCS12Import(s *session) bool {
 	// Cosmian KMS also makes a public key, which no Link of the private key
 	// names: "<identifier>_pk".
 	if vendorIs("cosmian") {
-		s.track(newID + "_pk")
+		s.trackLinked(newID+"_pk", archive)
 	}
 	if !s.objGetIsKey(imported, kmipkit.KeyFormatTypePKCS8, 0, true, localEC(objCurve)) {
 		return false
@@ -3134,12 +3155,17 @@ func objPKCS12Import(s *session) bool {
 		s.ensure(bytesEqual(got, expected), "the certificate it links to is not the one of the archive")
 }
 
-// trackLinked tracks an object that a Link of the imported key names if it is of
-// the archive, its certificate or its public key: the server made it. Another is
+// trackLinked tracks an object that a Link of the imported key names, or that the
+// server may have made by another name, if it is of the archive, its certificate or its public key: the server made it. Another is
 // told, and never destroyed.
 func (s *session) trackLinked(id string, archive []byte) {
 	its := false
-	if found, ok := s.get(id); ok && found != nil {
+	found, ok := s.get(id)
+	if s.wasGone() {
+		s.forgive()
+		return
+	}
+	if ok && found != nil {
 		switch found.Tag {
 		case kmipkit.TagCertificate:
 			certificate := s.localPKCS12Certificate(archive, objPKCS12Password)
@@ -3155,7 +3181,7 @@ func (s *session) trackLinked(id string, archive []byte) {
 	if its {
 		s.track(id)
 	} else {
-		s.note("a Link names %s, which is not of the archive: it is left as it was", id)
+		s.note("the server has %s, which is not of the archive: it is left as it was", id)
 	}
 }
 
@@ -3168,7 +3194,7 @@ func objPKCS12ImportCosmian(s *session) bool {
 	if !ok {
 		return false
 	}
-	s.track(newID + "_pk")
+	s.trackLinked(newID+"_pk", archive)
 	links, ok := s.attributes(imported, kmipkit.TagLink)
 	if !ok {
 		return false

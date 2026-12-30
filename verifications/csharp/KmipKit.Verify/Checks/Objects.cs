@@ -446,17 +446,40 @@ public static class Objects
         "=1heq",
         "-----END PGP PUBLIC KEY BLOCK-----"));
 
+    /// <summary>
+    /// The packets of an OpenPGP key, armored or not. A server may write the armor
+    /// again: other lines, other headers, no checksum (RFC 9580, 6.1).
+    /// </summary>
+    private static byte[] OpenPgpPackets(byte[] key)
+    {
+        string armor = System.Text.Encoding.Latin1.GetString(key).Trim();
+        if (!armor.StartsWith("-----BEGIN PGP PUBLIC KEY BLOCK-----", StringComparison.Ordinal))
+        {
+            return key;
+        }
+        IEnumerable<string> body = armor.Split('\n').Select(line => line.Trim()).Where(line =>
+            !line.StartsWith("-----", StringComparison.Ordinal) && !line.StartsWith('=') && !line.Contains(':'));
+        try
+        {
+            return Convert.FromBase64String(string.Concat(body));
+        }
+        catch (FormatException)
+        {
+            return [];
+        }
+    }
+
     private static void PgpRegisterMadeHere(Session s)
     {
         uint rsa = CryptographicAlgorithm.Rsa;
         Item obj = Item.Structure(Tag.PgpKey, Item.Integer(Tag.PgpKeyVersion, 4),
             Kit.MakeKeyBlock(KeyFormatType.Raw, OpenPgp, rsa, 2048));
         string id = Kit.Register(s, obj, Kit.KeyAttributes(rsa, 2048, CryptographicUsageMask.Verify));
-        // A server may write the armor again, with other lines (KMIP 2.1, 2.4).
-        string[] lines = System.Text.Encoding.ASCII.GetString(OpenPgp).Split('\n');
-        string own = string.Concat(lines[1..^1]);
-        string got = System.Text.Encoding.ASCII.GetString(Kit.KeyBytes(s, Kit.Get(s, id)) ?? []);
-        Session.Ensure(string.Concat(got.Where(c => !char.IsWhiteSpace(c))).Contains(own, StringComparison.Ordinal),
+        Item? key = Kit.Get(s, id);
+        ExpectObject(key, Tag.PgpKey);
+        int version = ChildInteger(key, Tag.PgpKeyVersion);
+        Session.Ensure(version == 4, () => $"the key returned has PGP Key Version {version}");
+        Session.Ensure(OpenPgpPackets(Kit.KeyBytes(s, key!) ?? []).AsSpan().SequenceEqual(OpenPgpPackets(OpenPgp)),
             "the key returned is not the key that was stored");
     }
 
@@ -2321,7 +2344,7 @@ public static class Objects
             Kit.MakeLinkAttribute(s, LinkType.Pkcs12PasswordLink, secret));
         if (s.ServerIs("cosmian"))
         {
-            s.Track(ids.Asked + "_pk");
+            TrackLinked(s, ids.Asked + "_pk", archive);
         }
         GetIsKey(s, ids.ImportedId, KeyFormatType.Pkcs8, 0, true, Local.EcPair(Curve).Private);
         uint special = Kit.LinkTag(s, LinkType.Pkcs12CertificateLink);
@@ -2351,8 +2374,8 @@ public static class Objects
     }
 
     /// <summary>
-    /// Tracks an object that a Link of the imported key names if it is of the
-    /// archive, its certificate or its public key: the server made it. Another is
+    /// Tracks an object that a Link of the imported key names, or that the server
+    /// may have made by another name, if it is of the archive, its certificate or its public key: the server made it. Another is
     /// told, and never destroyed.
     /// </summary>
     private static void TrackLinked(Session s, string id, byte[] archive)
@@ -2372,6 +2395,10 @@ public static class Objects
                 its = true;
             }
         }
+        catch (Fail f) when (Kit.IsGone(f))
+        {
+            return;
+        }
         catch (Fail)
         {
             // It cannot be known, so it is not of the archive.
@@ -2382,7 +2409,7 @@ public static class Objects
         }
         else
         {
-            s.Note($"a Link names {id}, which is not of the archive: it is left as it was");
+            s.Note($"the server has {id}, which is not of the archive: it is left as it was");
         }
     }
 
@@ -2391,7 +2418,7 @@ public static class Objects
         byte[] archive = Local.Pkcs12(Local.EcPair(Curve), Pkcs12Password);
         Imported ids = ImportPkcs12(s, archive,
             Kit.MakeLink(s, LinkType.Pkcs12PasswordLink, Pkcs12Password));
-        s.Track(ids.Asked + "_pk");
+        TrackLinked(s, ids.Asked + "_pk", archive);
         foreach (Item link in Kit.GetAttributes(s, ids.ImportedId, Tag.Link))
         {
             string? linked = LinkedObject(link);

@@ -736,6 +736,13 @@ static bool gcm_without_tag_length(session *s, const void *argument)
     }
     static const crypto_parameters without = AES_MODE(GCM);
     request.cryptographic_parameters = kit_parameters(s, &without);
+    /* A key takes an IV only once (NIST SP 800-38D, 8), so this has another. */
+    iv = kit_bytes(s, 53, 12);
+    request.iv_counter_nonce = iv;
+    if (!local_ok(s, local_seal(s, EVP_aes_256_gcm(), material, iv, NO_BYTES, plaintext,
+                                &ciphertext, &expected))) {
+        return false;
+    }
     kmip_encrypt_response encrypted = KMIP_ENCRYPT_RESPONSE_INIT;
     if (!GO(s, "Encrypt", kmip_encrypt, &request, &encrypted)) {
         if (!was_refused(s)) {
@@ -829,7 +836,7 @@ static void symmetric_encryption(session *s)
      *   </RequestPayload> */
     check(s, AREA_ENCRYPTION, "AES-GCM", "AES-256, without Tag Length",
           "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, "
-          "Tag Length 16), which must work; Encrypt (the same, no Tag Length): it is refused, or "
+          "Tag Length 16), which must work; Encrypt (another IV/Counter/Nonce, no Tag Length): it is refused, or "
           "the ciphertext and the tag are those OpenSSL computes",
           gcm_without_tag_length, NULL);
 }

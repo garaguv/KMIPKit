@@ -8,10 +8,13 @@
 
 #include <algorithm>
 #include <iterator>
+#include <memory>
+#include <sstream>
 #include <array>
 
 #include <openssl/core_names.h>
 #include <openssl/err.h>
+#include <openssl/evp.h>
 #include <openssl/objects.h>
 
 namespace kmipkit::verify {
@@ -522,6 +525,37 @@ bhvrrAN3nhWtA15Fms+72Kq4CW9T3Jg0jrLAGYWURSLirvL9Xnt1kwhP007pHWsh
 =1heq
 -----END PGP PUBLIC KEY BLOCK-----)";
 
+/// The packets of an OpenPGP key, armored or not. A server may write the armor
+/// again: other lines, other headers, no checksum (RFC 9580, 6.1).
+Bytes openpgp_packets(const Bytes& key) {
+    std::istringstream lines(std::string(key.begin(), key.end()));
+    std::string line, body;
+    bool armored = false;
+    while (lines >> std::ws && std::getline(lines, line)) {
+        if (!armored && !line.starts_with("-----BEGIN PGP PUBLIC KEY BLOCK-----")) {
+            return key;
+        }
+        armored = true;
+        if (!line.starts_with("-----") && !line.starts_with("=") &&
+            line.find(':') == std::string::npos) {
+            body += line.substr(0, line.find_last_not_of(" \t\r") + 1);
+        }
+    }
+    Bytes packets(body.size() + 1);
+    int length = 0, more = 0;
+    const std::unique_ptr<EVP_ENCODE_CTX, decltype(&EVP_ENCODE_CTX_free)> decoder(
+        EVP_ENCODE_CTX_new(), EVP_ENCODE_CTX_free);
+    EVP_DecodeInit(decoder.get());
+    EVP_DecodeUpdate(
+        decoder.get(), packets.data(), &length, reinterpret_cast<const std::uint8_t*>(body.data()),
+        static_cast<int>(body.size()));
+    if (EVP_DecodeFinal(decoder.get(), packets.data() + length, &more) == 1) {
+        length += more;
+    }
+    packets.resize(static_cast<std::size_t>(length));
+    return packets;
+}
+
 void pgp_register_made_here(Session& s) {
     constexpr auto rsa = CryptographicAlgorithm::RSA;
     const Bytes made(OPENPGP.begin(), OPENPGP.end());
@@ -530,19 +564,14 @@ void pgp_register_made_here(Session& s) {
                       kit::key_block(KeyFormatType::Raw, made, rsa, 2048)});
     const std::string id = kit::register_object(
         s, object, kit::key_attributes(rsa, 2048, CryptographicUsageMask::Verify));
-    // A server may write the armor again, with other lines (KMIP 2.1, 2.4).
-    const auto whole = [](const auto& text) {
-        std::string out;
-        std::copy_if(text.begin(), text.end(), std::back_inserter(out), [](auto c) {
-            return c != ' ' && c != '\n' && c != '\r' && c != '\t';
-        });
-        return out;
-    };
-    const std::string_view lines = OPENPGP.substr(OPENPGP.find('\n'));
-    const std::string own = whole(lines.substr(0, lines.rfind('\n')));
-    const Bytes got = kit::key_bytes(s, kit::get(s, id)).value_or(Bytes{});
+    const Item key = kit::get(s, id);
+    expect_object(key, Tag::PGPKey);
+    const std::int32_t version = child_integer(key, Tag::PGPKeyVersion);
+    ensure(version == 4, [&] {
+        return std::format("the key returned has PGP Key Version {}", version);
+    });
     ensure(
-        whole(got).find(own) != std::string::npos,
+        openpgp_packets(kit::key_bytes(s, key).value_or(Bytes{})) == openpgp_packets(made),
         "the key returned is not the key that was stored");
 }
 
@@ -2583,8 +2612,9 @@ Imported import_pkcs12(Session& s, const Bytes& archive, const Item& link) {
     return Imported{asked, imported};
 }
 
-/// Tracks an object that a Link of the imported key names if it is of the archive, its certificate
-/// or its public key: the server made it. Another is told, and never destroyed.
+/// Tracks an object that a Link of the imported key names, or that the server may have made by
+/// another name, if it is of the archive, its certificate or its public key: the server made it.
+/// Another is told, and never destroyed.
 void track_linked(Session& s, const std::string& id, const Bytes& archive) {
     bool its = false;
     try {
@@ -2596,13 +2626,16 @@ void track_linked(Session& s, const std::string& id, const Bytes& archive) {
             same_key(public_of(s, kit::key_block_of(found)), local_ec(CURVE));
             its = true;
         }
-    } catch (const Fail&) {
+    } catch (const Fail& f) {
+        if (kit::is_gone(f)) {
+            return;
+        }
         // It cannot be known, so it is not of the archive.
     }
     if (its) {
         s.track(id);
     } else {
-        s.note(std::format("a Link names {}, which is not of the archive: it is left as it was", id));
+        s.note(std::format("the server has {}, which is not of the archive: it is left as it was", id));
     }
 }
 
@@ -2614,7 +2647,7 @@ void pkcs12_import(Session& s) {
     // Cosmian KMS also makes a public key, which no Link of the private
     // key names: "<identifier>_pk".
     if (s.server_is("cosmian")) {
-        s.track(std::format("{}_pk", ids.asked));
+        track_linked(s, std::format("{}_pk", ids.asked), archive);
     }
     get_is_key(s, ids.imported, KeyFormatType::PKCS8, {}, true, local_ec(CURVE));
     // In 2.x both are in Link.
@@ -2649,7 +2682,7 @@ void pkcs12_import_cosmian(Session& s) {
     const auto archive = local(s, local_pkcs12, local_ec(CURVE), PKCS12_PASSWORD);
     const Imported ids = import_pkcs12(
         s, archive, kit::make_link(s, LinkType::PKCS12PasswordLink, PKCS12_PASSWORD));
-    s.track(std::format("{}_pk", ids.asked));
+    track_linked(s, std::format("{}_pk", ids.asked), archive);
     for (const Item& link : kit::attributes(s, ids.imported, {Tag::Link})) {
         const auto linked = Structures::linked_object_of(link);
         if (linked) {

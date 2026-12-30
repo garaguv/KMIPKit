@@ -372,10 +372,10 @@ public final class Versions {
         if (unfinished) {
             // The key may be there, or be made later: it is reported as left
             // behind, by its name.
-            s.trackSystem(create.name());
+            s.leave(create.name());
         }
         List<Id> found = located;
-        Kit.trackNamed(s, found, create.name());
+        List<String> own = Kit.trackNamed(s, found, create.name());
         if (failure != null) {
             throw failure;
         }
@@ -385,6 +385,8 @@ public final class Versions {
                 && key.textValue().equals(found.get(0).text()),
             () -> "Poll answers with the " + Kit.enumName(Tag.OBJECT_TYPE, type.enumerationValue()) + " "
                 + key.textValue() + ", and the key created is " + found.get(0).text());
+        Session.ensure(own.contains(key.textValue()),
+            "Get Attributes does not give the key that Poll answers with the Name it was created with");
         return pending;
     }
 

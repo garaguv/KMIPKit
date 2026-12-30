@@ -676,6 +676,12 @@ export class Session {
     if (typeof identifier === 'string') this.#system.push(identifier);
   }
 
+  /** Says that the server may have something, by a name: nothing is done to it, since what has that name
+   * was not seen. */
+  leave(name: string): void {
+    this.leftBehind.push(name);
+  }
+
   /** Adds a fact to the record of the running check. */
   note(text: string): void {
     this.#notes.push(text);

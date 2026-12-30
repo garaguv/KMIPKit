@@ -611,21 +611,24 @@ def is_sealed(s: Session, iv: bytes, tag: bytes) -> bool:
     ) and s.ensure(len(iv) > 0, "the IV/Counter/Nonce is empty")
 
 
-def track_named(s: Session, found: Sequence[str], name: str) -> None:
+def track_named(s: Session, found: Sequence[str], name: str) -> list[str]:
     """Tracks those of `found`, what Locate gives by a Name that only this check
-    uses, that have it. A server may give others too, which are not of the
-    check: they are told, and never destroyed."""
+    uses, that have it, and gives them. A server may give others too, which are
+    not of the check: they are told, and never destroyed."""
+    own: list[str] = []
     failure = s.set_aside()
     for identifier in found:
         names = attributes(s, identifier, [Tag.NAME]) or ()
         s.forgive()
         if any(name_text(its) == name for its in names):
             s.track(identifier)
+            own.append(identifier)
         else:
             s.note(
                 f"Locate gives {identifier} too, which is not of this check: it is left as it was"
             )
     s.put_back(failure)
+    return own
 
 
 def state(s: Session, identifier: str) -> int | None:

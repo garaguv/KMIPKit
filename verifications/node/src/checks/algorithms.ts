@@ -1338,11 +1338,13 @@ async function gcmWithoutTagLength(s: Session): Promise<boolean> {
   const identifier = await kit.registerSymmetric(s, AES, material, CIPHER_USAGE);
   if (identifier === null) return false;
   const plaintext = kit.kitBytes(51, 45);
-  const iv = kit.kitBytes(52, 12);
-  const sealed = local.ok(s, local.seal('aes-256-gcm', material, iv, Buffer.alloc(0), plaintext));
-  if (sealed === null) return false;
-  const [ciphertext, expected] = sealed;
   const none = Buffer.alloc(0);
+  const seal = (iv: Buffer) =>
+    local.ok(s, local.seal('aes-256-gcm', material, iv, none, plaintext));
+  let iv = kit.kitBytes(52, 12);
+  let sealed = seal(iv);
+  if (sealed === null) return false;
+  let [ciphertext, expected] = sealed;
   const { tagLength, ...without } = aesMode(M.GCM);
   const encrypt = (parameters: ReturnType<typeof aesMode>) =>
     s.go(
@@ -1366,6 +1368,11 @@ async function gcmWithoutTagLength(s: Session): Promise<boolean> {
   ) {
     return false;
   }
+  // A key takes an IV only once (NIST SP 800-38D, 8), so this has another.
+  iv = kit.kitBytes(53, 12);
+  sealed = seal(iv);
+  if (sealed === null) return false;
+  [ciphertext, expected] = sealed;
   const encrypted = await encrypt(without);
   if (encrypted === null) {
     if (!s.wasRefused()) return false;
@@ -1452,7 +1459,7 @@ async function symmetricEncryption(s: Session): Promise<void> {
     'AES-GCM',
     'AES-256, without Tag Length',
     'Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length ' +
-      '16), which must work; Encrypt (the same, no Tag Length): it is refused, or the ciphertext ' +
+      '16), which must work; Encrypt (another IV/Counter/Nonce, no Tag Length): it is refused, or the ciphertext ' +
       'and the tag are those OpenSSL computes',
     gcmWithoutTagLength,
   );

@@ -631,24 +631,28 @@ export function isSealed(s: Session, iv: Uint8Array, tag: Uint8Array): boolean {
   );
 }
 
-/** Tracks those of `found`, what Locate gives by a Name that only this check uses, that have it. A
- * server may give others too, which are not of the check: they are told, and never destroyed. */
+/** Tracks those of `found`, what Locate gives by a Name that only this check uses, that have it,
+ * and gives them. A server may give others too, which are not of the check: they are told, and never
+ * destroyed. */
 export async function trackNamed(
   s: Session,
   found: readonly string[],
   name: string,
-): Promise<void> {
+): Promise<string[]> {
+  const own: string[] = [];
   const failure = s.setAside();
   for (const identifier of found) {
     const names = (await attributes(s, identifier, [Tag.NAME])) ?? [];
     s.forgive();
     if (names.some((its) => nameText(its) === name)) {
       s.track(identifier);
+      own.push(identifier);
     } else {
       s.note(`Locate gives ${identifier} too, which is not of this check: it is left as it was`);
     }
   }
   s.putBack(failure);
+  return own;
 }
 
 /** Get Attributes: the State of an object. */

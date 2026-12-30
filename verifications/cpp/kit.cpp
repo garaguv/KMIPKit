@@ -330,7 +330,9 @@ void is_sealed(std::span<const std::uint8_t> iv, std::span<const std::uint8_t> t
     ensure(!iv.empty(), "the IV/Counter/Nonce is empty");
 }
 
-void track_named(Session& s, const std::vector<Id>& found, const std::string& name) {
+std::vector<Id> track_named(
+    Session& s, const std::vector<Id>& found, const std::string& name) {
+    std::vector<Id> own;
     for (const Id& id : found) {
         bool its = false;
         try {
@@ -342,11 +344,13 @@ void track_named(Session& s, const std::vector<Id>& found, const std::string& na
         }
         if (its) {
             s.track(id);
+            own.push_back(id);
         } else {
             s.note(std::format(
                 "Locate gives {} too, which is not of this check: it is left as it was", id.text));
         }
     }
+    return own;
 }
 
 State state(Session& s, const std::string& id) {

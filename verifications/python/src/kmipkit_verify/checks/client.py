@@ -697,6 +697,12 @@ def _as_the_server_wrote_it(s: Session) -> None:
         payload.child(Tag.UNIQUE_IDENTIFIER) is not None,
         "the payload has no Unique Identifier",
     )
+    attributes = payload.child(Tag.ATTRIBUTES)
+    ensure(
+        s,
+        attributes is not None and attributes.child(Tag.STATE) is not None,
+        "the payload has no State",
+    )
 
 
 def _retired(s: Session) -> None:
@@ -1215,7 +1221,7 @@ def run(s: Session) -> None:
         Area.CALLS,
         "Call: the answer as the server wrote it",
         "the payload of a Get Attributes",
-        "Create; Get Attributes (State)",
+        "Create; Get Attributes (State), which the answer has to have",
         _as_the_server_wrote_it,
         ("Create", "Get Attributes", "Destroy"),
     )

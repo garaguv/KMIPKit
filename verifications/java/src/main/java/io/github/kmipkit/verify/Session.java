@@ -265,6 +265,14 @@ public final class Session {
         }
     }
 
+    /**
+     * Says that the server may have something, by a name: nothing is done to
+     * it, since what has that name was not seen.
+     */
+    public void leave(String name) {
+        leftBehind.add(name);
+    }
+
     /** Adds a fact to the record of the running check. */
     public void note(String note) {
         notes.add(note);
