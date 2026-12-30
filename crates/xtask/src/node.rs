@@ -1120,7 +1120,7 @@ fn enumeration_of(field: &PayloadField) -> Option<&str> {
 
 /// The TypeScript type of a field, without what says that it may be absent;
 /// and whether it may be.
-fn field_type(field: &PayloadField, response: bool) -> Result<(String, bool), String> {
+fn field_type(field: &PayloadField, response: bool, strict_items: bool) -> Result<(String, bool), String> {
     let number = if field.c_type.contains("bool") {
         "boolean"
     } else if field.c_type.contains("int64_t") {
@@ -1134,6 +1134,7 @@ fn field_type(field: &PayloadField, response: bool) -> Result<(String, bool), St
     };
     let bytes = if response { "Buffer" } else { "Uint8Array" };
     let list = |of: &str| format!("readonly {of}[]");
+    let widen_items = !response && !strict_items;
     Ok(match field.crossing.as_str() {
         "id" => ("Identifier".into(), false),
         "optional_id" => ("Identifier".into(), true),
@@ -1146,11 +1147,11 @@ fn field_type(field: &PayloadField, response: bool) -> Result<(String, bool), St
         "texts" => (list("string"), true),
         "attributes" => ("Attributes".into(), false),
         "optional_attributes" => ("Attributes".into(), true),
-        "attribute" if !response => ("Item | Attributes | { toItem(): Item }".into(), false),
-        "optional_attribute" if !response => ("Item | Attributes | { toItem(): Item }".into(), true),
-        "object" | "structure" if !response => ("Item | { toItem(): Item }".into(), false),
-        "optional_structure" if !response => ("Item | { toItem(): Item }".into(), true),
-        "items" | "structures" if !response => (list("Item | { toItem(): Item }"), true),
+        "attribute" if widen_items => ("Item | Attributes | { toItem(): Item }".into(), false),
+        "optional_attribute" if widen_items => ("Item | Attributes | { toItem(): Item }".into(), true),
+        "object" | "structure" if widen_items => ("Item | { toItem(): Item }".into(), false),
+        "optional_structure" if widen_items => ("Item | { toItem(): Item }".into(), true),
+        "items" | "structures" if widen_items => (list("(Item | { toItem(): Item })"), true),
         "attribute" | "object" | "structure" => ("Item".into(), false),
         "optional_attribute" | "optional_structure" => ("Item".into(), true),
         "items" | "structures" => (list("Item"), true),
@@ -1297,10 +1298,10 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
 }
 
 /// The fields of a payload as members of an interface.
-fn members(out: &mut String, payload: &Payload, response: bool) -> Result<(), String> {
+fn members(out: &mut String, payload: &Payload, response: bool, strict_items: bool) -> Result<(), String> {
     for field in &payload.fields {
         comment(out, "  ", &field.docs);
-        let (kind, absent) = field_type(field, response)?;
+        let (kind, absent) = field_type(field, response, strict_items)?;
         let name = camel(&field.name);
         if response {
             let or = if absent { " | null" } else { "" };
@@ -1334,7 +1335,8 @@ fn request_class(out: &mut String, operation: &Operation) -> Result<(), String> 
         "/** The fields of a request of *{}*. */\nexport interface {v}Fields {{",
         operation.title
     );
-    members(out, payload, false)?;
+    let s2c = matches!(operation.snake.as_str(), "put" | "notify");
+    members(out, payload, false, s2c)?;
     out.push_str("}\n\n");
     comment(out, "", &payload.docs);
     let _ = writeln!(
@@ -1395,7 +1397,7 @@ fn response_class(out: &mut String, operation: &Operation) -> Result<(), String>
         );
     }
     let _ = writeln!(out, "}}\nexport interface {v}Response {{");
-    members(out, payload, true)?;
+    members(out, payload, true, true)?;
     out.push_str("}\n\n");
     Ok(())
 }
@@ -1436,7 +1438,7 @@ fn shortcut_code(
         let field = find(name)?;
         let kind = match accepted(name)? {
             Some(kind) => kind.to_string(),
-            None => match field_type(field, false)? {
+            None => match field_type(field, false, false)? {
                 (kind, true)
                     if python::refused_if_missing(name, fields)
                         .is_none_or(|(_, instead)| !instead.is_empty()) =>

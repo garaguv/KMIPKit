@@ -117,7 +117,12 @@ public final class NotifyRequest extends Request<NotifyResponse> {
         return this;
     }
 
-    /** The same, from typed {@link KmipStructure} instances. */
+    /**
+     * The same, from typed {@link KmipStructure} instances.
+     *
+     * @param values typed KMIP structures, or null
+     * @return this request
+     */
     public NotifyRequest deletedAttributes(KmipStructure... values) {
         if (values == null) {
             return deletedAttributes((List<Item>) null);

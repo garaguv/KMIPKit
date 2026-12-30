@@ -98,17 +98,32 @@ export function usageOf(
  * `client.register(object)` reads it. */
 export function objectType(
   given: number | null | undefined,
-  object: Item | null | undefined,
+  object: Item | { toItem(): Item } | null | undefined,
 ): number | null | undefined {
-  if (given || !(object instanceof Item)) return given;
-  const found = object.objectType();
-  if (found === null) {
-    throw new RangeError(
-      `${object.toString()} is not a managed object (a Symmetric Key, a Certificate...): give its ` +
-        'objectType',
-    );
+  if (given || object == null) return given;
+  if (object instanceof Item) {
+    const found = object.objectType();
+    if (found === null) {
+      throw new RangeError(
+        `${object.toString()} is not a managed object (a Symmetric Key, a Certificate...): give its ` +
+          'objectType',
+      );
+    }
+    return found;
   }
-  return found;
+  const built = object.toItem();
+  try {
+    const found = built.objectType();
+    if (found === null) {
+      throw new RangeError(
+        `${built.toString()} is not a managed object (a Symmetric Key, a Certificate...): give its ` +
+          'objectType',
+      );
+    }
+    return found;
+  } finally {
+    built.dispose();
+  }
 }
 
 /** An *Attribute Reference*: `attribute` itself if it is an item, or, if it is a tag (`Tag.STATE`),

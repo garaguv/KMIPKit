@@ -59,7 +59,12 @@ public final class DiscoverVersionsRequest extends Request<DiscoverVersionsRespo
         return this;
     }
 
-    /** The same, from typed {@link KmipStructure} instances. */
+    /**
+     * The same, from typed {@link KmipStructure} instances.
+     *
+     * @param values typed KMIP structures, or null
+     * @return this request
+     */
     public DiscoverVersionsRequest protocolVersions(KmipStructure... values) {
         if (values == null) {
             return protocolVersions((List<Item>) null);

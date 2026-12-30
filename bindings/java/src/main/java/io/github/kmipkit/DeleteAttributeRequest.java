@@ -113,7 +113,12 @@ public final class DeleteAttributeRequest extends Request<DeleteAttributeRespons
         return currentAttribute(value == null ? null : value.item());
     }
 
-    /** The same, from a single-entry {@link Attributes} builder. */
+    /**
+     * The same, from a single-entry {@link Attributes} builder.
+     *
+     * @param value single-entry attributes builder, or null
+     * @return this request
+     */
     public DeleteAttributeRequest currentAttribute(Attributes value) {
         return currentAttribute(value == null ? null : value.singleItem());
     }

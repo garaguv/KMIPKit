@@ -79,9 +79,14 @@ class OperationsTest {
             Class<?> type = Class.forName("io.github.kmipkit." + operation + "Request");
             Object request = type.getDeclaredConstructor().newInstance();
             for (TypesTest.Line line : lines) {
-                // The other method of the name takes the bytes of an OperationData.
+                // Filter out convenience overloads (byte[], KmipStructure, KmipStructure[], Attributes)
+                // when the sample line carries raw Item/List/OperationData.
                 List<Method> setters = TypesTest.setters(type, line.field()).stream()
-                    .filter(each -> !line.kind().equals("data") || each.getParameterTypes()[0] != byte[].class).toList();
+                    .filter(each -> !line.kind().equals("data") || each.getParameterTypes()[0] != byte[].class)
+                    .filter(each -> each.getParameterTypes()[0] != KmipStructure.class
+                        && each.getParameterTypes()[0] != KmipStructure[].class)
+                    .filter(each -> !line.kind().equals("attribute") || each.getParameterTypes()[0] != Attributes.class)
+                    .toList();
                 assertEquals(1, setters.size(), operation + "." + line.field());
                 setters.get(0).invoke(request, value(line, setters.get(0).getParameterTypes()[0]));
             }
@@ -108,7 +113,11 @@ class OperationsTest {
         Request<?> request = (Request<?>) started.request();
         for (TypesTest.Line line : lines) {
             Method setter = TypesTest.setters(request.getClass(), line.field()).stream()
-                .filter(each -> !line.kind().equals("data") || each.getParameterTypes()[0] != byte[].class).findFirst().orElseThrow();
+                .filter(each -> !line.kind().equals("data") || each.getParameterTypes()[0] != byte[].class)
+                .filter(each -> each.getParameterTypes()[0] != KmipStructure.class
+                    && each.getParameterTypes()[0] != KmipStructure[].class)
+                .filter(each -> !line.kind().equals("attribute") || each.getParameterTypes()[0] != Attributes.class)
+                .findFirst().orElseThrow();
             Object now = request.getClass().getMethod(setter.getName()).invoke(request);
             if (now == null || now.equals(0) || now.equals(0L)) {
                 setter.invoke(request, value(line, setter.getParameterTypes()[0]));

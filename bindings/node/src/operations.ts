@@ -1719,7 +1719,7 @@ export interface DiscoverVersionsFields {
    * its own.
    * Items with tag `ProtocolVersion`.
    */
-  protocolVersions?: readonly Item | { toItem(): Item }[] | null | undefined;
+  protocolVersions?: readonly (Item | { toItem(): Item })[] | null | undefined;
 }
 
 /** The request payload of *Discover Versions*. */
@@ -2300,7 +2300,7 @@ export interface GetAttributesFields {
    * empty.
    * Items with tag `AttributeReference`.
    */
-  attributeReferences?: readonly Item | { toItem(): Item }[] | null | undefined;
+  attributeReferences?: readonly (Item | { toItem(): Item })[] | null | undefined;
 }
 
 /** The request payload of *Get Attributes*. */
@@ -3500,7 +3500,7 @@ export interface NotifyFields {
    * *Attribute Reference*, once for each attribute that was deleted.
    * Items with tag `AttributeReference`.
    */
-  deletedAttributes?: readonly Item | { toItem(): Item }[] | null | undefined;
+  deletedAttributes?: readonly Item[] | null | undefined;
 }
 
 /** The request payload of *Notify*. */
@@ -4025,7 +4025,7 @@ export interface PutFields {
    * The object.
    * An item whose tag is the type of the object.
    */
-  object?: Item | { toItem(): Item } | null | undefined;
+  object?: Item | null | undefined;
   /** *Attributes* the server sends with the object. */
   attributes?: Attributes | null | undefined;
 }
@@ -5592,7 +5592,7 @@ export interface ValidateFields {
    * *Certificate*: certificates of the chain, given by value.
    * Items with tag `Certificate`.
    */
-  certificates?: readonly Item | { toItem(): Item }[] | null | undefined;
+  certificates?: readonly (Item | { toItem(): Item })[] | null | undefined;
   /** *Unique Identifier* of certificates of the chain the server holds. */
   uniqueIdentifiers?: readonly Identifier[] | null | undefined;
   /**

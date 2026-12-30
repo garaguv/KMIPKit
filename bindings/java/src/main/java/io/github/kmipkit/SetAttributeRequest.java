@@ -107,7 +107,12 @@ public final class SetAttributeRequest extends Request<SetAttributeResponse> {
         return newAttribute(value == null ? null : value.item());
     }
 
-    /** The same, from a single-entry {@link Attributes} builder. */
+    /**
+     * The same, from a single-entry {@link Attributes} builder.
+     *
+     * @param value single-entry attributes builder, or null
+     * @return this request
+     */
     public SetAttributeRequest newAttribute(Attributes value) {
         return newAttribute(value == null ? null : value.singleItem());
     }

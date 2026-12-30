@@ -197,7 +197,9 @@ int slhAlg = ZeroKmip.slhDsaAlgorithm(true, 5, true, false);
 
 ModifyAttributeRequest req = new ModifyAttributeRequest()
     .uniqueIdentifier("key-1")
-    .newAttribute(new Name("rotated-name"));
+    .newAttribute(new Name()
+        .value("rotated-name")
+        .nameType(io.github.kmipkit.spec.NameType.UNINTERPRETED_TEXT_STRING));
 
 Handler handler = new Handler()
     .onDiscoverVersions((dv, ver, ans) -> ans)

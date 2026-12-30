@@ -59,6 +59,7 @@ import type {
 import type { Identifier } from './core.ts';
 import * as ffi from './ffi.ts';
 import type { Item } from './item.ts';
+import type { Given } from './structure.ts';
 import { structure } from './structure.ts';
 
 export type { Given, Structure } from './structure.ts';

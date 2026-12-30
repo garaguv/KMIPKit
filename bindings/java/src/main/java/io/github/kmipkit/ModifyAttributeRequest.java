@@ -116,7 +116,12 @@ public final class ModifyAttributeRequest extends Request<ModifyAttributeRespons
         return currentAttribute(value == null ? null : value.item());
     }
 
-    /** The same, from a single-entry {@link Attributes} builder. */
+    /**
+     * The same, from a single-entry {@link Attributes} builder.
+     *
+     * @param value single-entry attributes builder, or null
+     * @return this request
+     */
     public ModifyAttributeRequest currentAttribute(Attributes value) {
         return currentAttribute(value == null ? null : value.singleItem());
     }
@@ -156,7 +161,12 @@ public final class ModifyAttributeRequest extends Request<ModifyAttributeRespons
         return newAttribute(value == null ? null : value.item());
     }
 
-    /** The same, from a single-entry {@link Attributes} builder. */
+    /**
+     * The same, from a single-entry {@link Attributes} builder.
+     *
+     * @param value single-entry attributes builder, or null
+     * @return this request
+     */
     public ModifyAttributeRequest newAttribute(Attributes value) {
         return newAttribute(value == null ? null : value.singleItem());
     }

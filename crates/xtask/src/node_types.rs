@@ -101,6 +101,7 @@ pub(super) fn module(types: &[Type]) -> Result<String, String> {
          import type { Identifier } from './core.ts';\n\
          import * as ffi from './ffi.ts';\n\
          import type { Item } from './item.ts';\n\
+         import type { Given } from './structure.ts';\n\
          import { structure } from './structure.ts';\n\n\
          export type { Given, Structure } from './structure.ts';\n",
     );

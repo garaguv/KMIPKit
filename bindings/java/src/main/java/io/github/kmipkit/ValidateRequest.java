@@ -61,7 +61,12 @@ public final class ValidateRequest extends Request<ValidateResponse> {
         return this;
     }
 
-    /** The same, from typed {@link KmipStructure} instances. */
+    /**
+     * The same, from typed {@link KmipStructure} instances.
+     *
+     * @param values typed KMIP structures, or null
+     * @return this request
+     */
     public ValidateRequest certificates(KmipStructure... values) {
         if (values == null) {
             return certificates((List<Item>) null);

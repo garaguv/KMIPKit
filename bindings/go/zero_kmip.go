@@ -100,6 +100,13 @@ func ParamsRSAPSS(hash HashingAlgorithm, saltLength int32) (*Item, error) {
 	})
 }
 
+// ParamsRSAPKCS1V15 returns RSA PKCS#1 v1.5 signing/verification parameters.
+func ParamsRSAPKCS1V15(hash HashingAlgorithm) (*Item, error) {
+	return takeParamsItem(func(o **C.kmip_item, e **C.kmip_error) C.kmip_status {
+		return C.kmip_params_rsa_pkcs1_v15(C.uint32_t(hash), o, e)
+	})
+}
+
 // ParamsECDSA returns ECDSA parameters.
 func ParamsECDSA(hash HashingAlgorithm) (*Item, error) {
 	return takeParamsItem(func(o **C.kmip_item, e **C.kmip_error) C.kmip_status {
@@ -107,10 +114,52 @@ func ParamsECDSA(hash HashingAlgorithm) (*Item, error) {
 	})
 }
 
+// ParamsEd25519 returns Ed25519 signature parameters.
+func ParamsEd25519() (*Item, error) {
+	return takeParamsItem(func(o **C.kmip_item, e **C.kmip_error) C.kmip_status {
+		return C.kmip_params_eddsa(C.bool(false), o, e)
+	})
+}
+
+// ParamsEd448 returns Ed448 signature parameters.
+func ParamsEd448() (*Item, error) {
+	return takeParamsItem(func(o **C.kmip_item, e **C.kmip_error) C.kmip_status {
+		return C.kmip_params_eddsa(C.bool(true), o, e)
+	})
+}
+
+// ParamsHMAC returns HMAC parameters for the given hashing algorithm.
+func ParamsHMAC(hash HashingAlgorithm) (*Item, error) {
+	return takeParamsItem(func(o **C.kmip_item, e **C.kmip_error) C.kmip_status {
+		return C.kmip_params_hmac(C.uint32_t(hash), o, e)
+	})
+}
+
+// ParamsCMAC returns CMAC parameters for the given block cipher.
+func ParamsCMAC(cipher CryptographicAlgorithm) (*Item, error) {
+	return takeParamsItem(func(o **C.kmip_item, e **C.kmip_error) C.kmip_status {
+		return C.kmip_params_cmac(C.uint32_t(cipher), o, e)
+	})
+}
+
 // ParamsMLKEM returns ML-KEM family parameters (KMIP 3.0).
 func ParamsMLKEM() (*Item, error) {
 	return takeParamsItem(func(o **C.kmip_item, e **C.kmip_error) C.kmip_status {
 		return C.kmip_params_kem(C.uint32_t(KEMAlgorithmMLKEM), o, e)
+	})
+}
+
+// ParamsDHKEM returns DH-KEM family parameters (KMIP 3.0).
+func ParamsDHKEM() (*Item, error) {
+	return takeParamsItem(func(o **C.kmip_item, e **C.kmip_error) C.kmip_status {
+		return C.kmip_params_kem(C.uint32_t(KEMAlgorithmDHKEM), o, e)
+	})
+}
+
+// ParamsRSASVE returns RSA-SVE KEM family parameters (KMIP 3.0).
+func ParamsRSASVE() (*Item, error) {
+	return takeParamsItem(func(o **C.kmip_item, e **C.kmip_error) C.kmip_status {
+		return C.kmip_params_kem(C.uint32_t(KEMAlgorithmRSASVE), o, e)
 	})
 }
 

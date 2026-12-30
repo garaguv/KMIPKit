@@ -2100,7 +2100,9 @@ fn request(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, 
         {
             let _ = writeln!(
                 out,
-                "    /** The same, from a single-entry {{@link Attributes}} builder. */\n    \
+                "    /**\n     * The same, from a single-entry {{@link Attributes}} builder.\n     *\n     \
+                 * @param value single-entry attributes builder, or null\n     \
+                 * @return this request\n     */\n    \
                  public {class} {name}(Attributes value) {{\n        \
                  return {name}(value == null ? null : value.singleItem());\n    }}\n"
             );
@@ -2108,7 +2110,9 @@ fn request(operation: &Operation, classes: &BTreeSet<String>) -> Result<String, 
         if field.kind == Kind::Items {
             let _ = writeln!(
                 out,
-                "    /** The same, from typed {{@link KmipStructure}} instances. */\n    \
+                "    /**\n     * The same, from typed {{@link KmipStructure}} instances.\n     *\n     \
+                 * @param values typed KMIP structures, or null\n     \
+                 * @return this request\n     */\n    \
                  public {class} {name}(KmipStructure... values) {{\n        \
                  if (values == null) {{\n            return {name}((List<Item>) null);\n        }}\n        \
                  java.util.ArrayList<Item> list = new java.util.ArrayList<>(values.length);\n        \

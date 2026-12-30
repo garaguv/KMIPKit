@@ -62,6 +62,14 @@ public final class Handler {
     /** What answers a DiscoverVersions request from the server. */
     @FunctionalInterface
     public interface OnDiscoverVersions {
+        /**
+         * The answer to a server-initiated Discover Versions request.
+         *
+         * @param request the versions offered by the server
+         * @param version the KMIP version of the message
+         * @param answer the default response prepared by the library
+         * @return the response to send back
+         */
         DiscoverVersionsResponse discoverVersions(
             DiscoverVersionsRequest request, KmipVersion version, DiscoverVersionsResponse answer);
     }
@@ -69,6 +77,14 @@ public final class Handler {
     /** What answers a SetEndpointRole request from the server. */
     @FunctionalInterface
     public interface OnSetEndpointRole {
+        /**
+         * The answer to a server-initiated Set Endpoint Role request.
+         *
+         * @param request the endpoint role requested by the server
+         * @param version the KMIP version of the message
+         * @param answer the default response prepared by the library
+         * @return the response to send back
+         */
         SetEndpointRoleResponse setEndpointRole(
             SetEndpointRoleRequest request, KmipVersion version, SetEndpointRoleResponse answer);
     }

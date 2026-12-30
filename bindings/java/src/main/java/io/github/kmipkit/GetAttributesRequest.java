@@ -98,7 +98,12 @@ public final class GetAttributesRequest extends Request<GetAttributesResponse> {
         return this;
     }
 
-    /** The same, from typed {@link KmipStructure} instances. */
+    /**
+     * The same, from typed {@link KmipStructure} instances.
+     *
+     * @param values typed KMIP structures, or null
+     * @return this request
+     */
     public GetAttributesRequest attributeReferences(KmipStructure... values) {
         if (values == null) {
             return attributeReferences((List<Item>) null);
