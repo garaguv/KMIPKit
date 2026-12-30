@@ -946,10 +946,8 @@ msgid "**The file is checked strictly**: it may come from anyone. A refusal is a
 msgstr "**对文件进行严格检查**：它可能来自任何人。拒绝为 `InvalidArgument`，指明文件、行、列和键。"
 
 #: docs/node/connecting.md
-#, fuzzy
-#| msgid "**A loaded profile stays** for as long as the program runs, and never replaces one the library has: the same product and version is refused unless it says exactly the same. At most 256 files are loaded."
 msgid "**A loaded profile stays** for as long as the program runs, and never replaces one the library has: the same product and version is refused unless it says exactly the same, or the one there is built in and sets nothing (from 1.6.1 on). At most 256 files are loaded."
-msgstr "**已加载的 profile 会保留**，在程序运行期间一直如此，并且绝不会替换库已有的 profile：同样的产品和版本会遭到拒绝，除非内容完全相同。最多加载 256 个文件。"
+msgstr "**已加载的 profile 会保留**，在程序运行期间一直如此，并且绝不会替换库已有的 profile：同样的产品和版本会遭到拒绝，除非内容完全相同，或已有的那个是内置的且不设置任何内容（自 1.6.1 起）。最多加载 256 个文件。"
 
 #: docs/node/connecting.md
 msgid "**It sets only [server compatibility](1)**: never TLS, credentials, the host or the port."

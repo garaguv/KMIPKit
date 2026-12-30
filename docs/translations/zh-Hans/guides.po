@@ -2282,10 +2282,8 @@ msgid "**OpenSSL built into the library.** The tests of the library and of the b
 msgstr "**构建到库中的 OpenSSL。** 库和绑定的测试链接的是系统的 OpenSSL。启用 feature `vendored-openssl` 时，会构建 PKCS#11 模块、Terraform provider 和 Kubernetes 镜像，并对测试服务器试用（见上表）。C 库以及内含它的包只由发布工作流以这种方式构建，而该工作流不连接任何服务器：它只检查结果能否加载（[发布](1)）。具体是：基于每个归档构建并运行一个小型 C 程序（在 Windows 上，加载 DLL 并询问其 ABI）；安装并导入 Linux x86-64 的 wheel；在空项目中试用 jar、NuGet 包和 npm 包，平台为 Linux（x86-64 和 arm64，还包括使用 `KMIPKIT_OPENSSL=bundled`）、macOS arm64 和 Windows，所用程序会输出 OpenSSL 的版本并读取一个策略；以及 `kmipkit-probe` 和 `kmipkit`，执行某项不需要服务器的功能。"
 
 #: docs/platforms.md
-#, fuzzy
-#| msgid "**Real KMIP servers, on each change.** The jobs run against the server of the tests. Of the [five servers tested](1), Eviden KMS (formerly Cosmian KMS) is tried every night, on Linux; the others, by hand."
 msgid "**Real KMIP servers, on each change.** The jobs run against the server of the tests. Of the [five servers tested](1), Eviden KMS (formerly Cosmian KMS), in the eight languages, and the PQCToday KMIP server, in Rust, are tried every night, on Linux; the others, by hand."
-msgstr "**每次变更时对真实 KMIP 服务器的测试。** 作业针对测试服务器运行。在[测试过的五台服务器](1)中，Eviden KMS（原名 Cosmian KMS）每晚在 Linux 上测试；其他的手动测试。"
+msgstr "**每次变更时对真实 KMIP 服务器的测试。** 作业针对测试服务器运行。在[测试过的五台服务器](1)中，Eviden KMS（原名 Cosmian KMS）用八种语言、PQCToday KMIP 服务器用 Rust，每晚在 Linux 上测试；其他的手动测试。"
 
 #: docs/platforms.md
 msgid "**The published packages themselves.** The tests run on the source of each commit. What a release publishes is tried only as the item above says, before it is published, and the crates and the jars that reach a registry are the files of the release ([releases](1), [governance](2))."
@@ -4692,10 +4690,8 @@ msgid "The server is a product the library has a profile for."
 msgstr "服务器是库已有 profile 的产品。"
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask."
 msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is a number, as any Integer."
-msgstr "在 JSON 和 XML 中，枚举值按名称（`\"SymmetricKey\"`）还是以十六进制（`\"0x00000002\"`）写出。两者都符合 KMIP；读取时始终两者都支持。自 1.6.1 起，如果某个值只在比消息所用版本更新的 KMIP 版本中才有定义，则始终以十六进制写出：它在消息所用的版本中没有名称。掩码的各个位也是如此。"
+msgstr "在 JSON 和 XML 中，枚举值按名称（`\"SymmetricKey\"`）还是以十六进制（`\"0x00000002\"`）写出。两者都符合 KMIP；读取时始终两者都支持。自 1.6.1 起，如果某个值只在比消息所用版本更新的 KMIP 版本中才有定义，则始终以十六进制写出：它在消息所用的版本中没有名称。掩码的各个位也是如此，但在 JSON 中，没有其他位的掩码写成数字，与任何 Integer 一样。"
 
 #: docs/configuration.md
 msgid "A server does not read every name."
@@ -6142,10 +6138,8 @@ msgid "A larger pool, a longer wait, or clients given back sooner."
 msgstr "更大的连接池、更长的等待时间，或更早归还客户端。"
 
 #: docs/diagnostics.md
-#, fuzzy
-#| msgid "The server is KMIP 1.x, or the client was limited to versions it lacks. From 1.6.1 on it is this error too when such a server refuses the question itself, with *Invalid Message* in its own version, which is then the one offered; before, it was `InvalidResponse`."
 msgid "The server is KMIP 1.x, or the client was limited to versions it lacks. From 1.6.1 on it is this error too when such a server refuses the question itself, with *Invalid Message* or *Unsupported Protocol Version* in its own version, which is then the one offered; before, it was `InvalidResponse`."
-msgstr "服务器是 KMIP 1.x，或客户端被限制为只使用服务器没有的版本。自 1.6.1 起，如果这样的服务器连询问版本的请求也拒绝，并用它自己的版本返回 *Invalid Message*，也是这个错误，此时该版本就作为服务器所提供的版本；在此之前是 `InvalidResponse`。"
+msgstr "服务器是 KMIP 1.x，或客户端被限制为只使用服务器没有的版本。自 1.6.1 起，如果这样的服务器连询问版本的请求也拒绝，并用它自己的版本返回 *Invalid Message* 或 *Unsupported Protocol Version*，也是这个错误，此时该版本就作为服务器所提供的版本；在此之前是 `InvalidResponse`。"
 
 #: docs/diagnostics.md
 msgid "The HTTPS request was not answered with a KMIP message: a status other than 200."
@@ -6732,10 +6726,8 @@ msgid "**ML-KEM does not say who sent it.** Anyone with the public key can encap
 msgstr "**ML-KEM 不说明是谁发送的。** 任何有公钥的人都能封装。如果这一点重要，请对这些字节签名，例如用 ML-DSA。"
 
 #: docs/post-quantum.md
-#, fuzzy
-#| msgid "The examples derive with HMAC (SHA-256), which the three servers of [the reports](1) take; HKDF, only Eviden KMS 5.30.0."
 msgid "The examples derive with HMAC (SHA-256), which the first three servers of [the reports](1) take; HKDF, only Eviden KMS 5.30.0."
-msgstr "示例使用 HMAC（SHA-256）派生，[各报告](1)中的三台服务器都接受；HKDF 只有 Eviden KMS 5.30.0 接受。"
+msgstr "示例使用 HMAC（SHA-256）派生，[各报告](1)中的前三台服务器都接受；HKDF 只有 Eviden KMS 5.30.0 接受。"
 
 #: docs/post-quantum.md
 msgid "Running the example"
@@ -7078,10 +7070,8 @@ msgid "A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing
 msgstr "KMIP 3.0 服务器可能用 *Reference* 来指定密钥，并且不接受其他形式：请按服务器给出的样子提供标识符，自 1.5.0 起每种语言都接受。"
 
 #: docs/jwt.md
-#, fuzzy
-#| msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
 msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the first three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
-msgstr "**KMS 收到的是要签名的完整文本**，而不是它的摘要，由 KMS 计算哈希。KMIP 中有 *Digested Data*，但在[各报告](1)的三台服务器中，有一台会对摘要再做一次哈希（Utimaco ESKM 的 E5），另一台（PQCToday）的签名也不是针对该消息的。因此 KMS 能看到每个令牌的声明。"
+msgstr "**KMS 收到的是要签名的完整文本**，而不是它的摘要，由 KMS 计算哈希。KMIP 中有 *Digested Data*，但在[各报告](1)的前三台服务器中，有一台会对摘要再做一次哈希（Utimaco ESKM 的 E5），另一台（PQCToday）的签名也不是针对该消息的。因此 KMS 能看到每个令牌的声明。"
 
 #: docs/jwt.md
 msgid "**ECDSA is given as JWS wants it**: R and S, each of the size of the curve. A server may answer in DER, with integers that are shorter or longer, or with R and S already: both are taken."
@@ -19180,10 +19170,8 @@ msgid "When connecting, the client asks the server which versions it speaks (*Di
 msgstr "连接时，客户端询问服务器支持哪些版本（*Discover Versions*），并采用服务器列表中第一个客户端也支持的版本。服务器按自己的偏好顺序列出：Eviden KMS（原名 Cosmian KMS）5.30.0 和 Utimaco ESKM 8.54.9 把最新的列在最前面，因此对它们来说，采用的就是双方都支持的最新版本。"
 
 #: docs/versioning.md
-#, fuzzy
-#| msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered; or the one in which it refused the question with *Invalid Message*, if that is a version that this library does not speak). Another refusal is the server's (`Error::Server`): it does not know the client, for one."
 msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered; or the one in which it refused the question with *Invalid Message* or *Unsupported Protocol Version*, if that is a version that this library does not speak). Another refusal is the server's (`Error::Server`): it does not know the client, for one."
-msgstr "如果服务器没有其中任何一个，连接会失败（`Error::NoCommonVersion`，带有服务器所提供的版本；如果服务器以 *Invalid Message* 拒绝了该询问，而它所用的版本是本库不支持的，则带有那个版本）。其他拒绝则是服务器的错误（`Error::Server`）：例如，它不认识该客户端。"
+msgstr "如果服务器没有其中任何一个，连接会失败（`Error::NoCommonVersion`，带有服务器所提供的版本；如果服务器以 *Invalid Message* 或 *Unsupported Protocol Version* 拒绝了该询问，而它所用的版本是本库不支持的，则带有那个版本）。其他拒绝则是服务器的错误（`Error::Server`）：例如，它不认识该客户端。"
 
 #: docs/versioning.md
 msgid "When the connection is lost and opened again, it speaks the version agreed the first time, without asking again. The connections of a pool all speak the version the first one agreed."

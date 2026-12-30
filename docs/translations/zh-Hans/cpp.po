@@ -42,10 +42,8 @@ msgid "A cryptographic provider or HSM implementation: cryptographic operations 
 msgstr "密码 provider 或 HSM 实现：密码运算在 KMIP 服务器上运行，只有[信封加密和盲索引](1)以及签名的检查在程序中运行。它也不是 KMIP 服务器。"
 
 #: docs/cpp.md
-#, fuzzy
-#| msgid "Version 1.6.1 (the first stable release was 1.0.0), tagged [`cpp-v1.6.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.1 (the first stable release was 1.0.0), tagged [`cpp-v1.6.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against five servers so far ([what was tested](4)). See [stability](5)."
-msgstr "版本 1.6.1（第一个稳定发布版本为 1.0.0），Git 标签为 [`cpp-v1.6.1`](1)。打包为 `kmipkit-cpp`（`find_package(kmipkit-cpp)` 和 `pkg-config`），并有[变更日志](2)。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
+msgstr "版本 1.6.1（第一个稳定发布版本为 1.0.0），Git 标签为 [`cpp-v1.6.1`](1)。打包为 `kmipkit-cpp`（`find_package(kmipkit-cpp)` 和 `pkg-config`），并有[变更日志](2)。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对五台服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
 
 #: docs/cpp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [Python](5), [Go](6), [Node.js](7)."
@@ -400,10 +398,8 @@ msgid "`windows-latest` (Windows x86-64, MSVC)"
 msgstr "`windows-latest`（Windows x86-64，MSVC）"
 
 #: docs/cpp/install.md
-#, fuzzy
-#| msgid "and builds the verification battery `verifications/cpp` on Linux. The battery runs against Eviden KMS (formerly Cosmian KMS) 5.30.0 every night, with those of the other languages ([interop](1))."
 msgid "and builds the verification battery `verifications/cpp` on Linux. The battery runs against Eviden KMS (formerly Cosmian KMS) 5.31.0 every night, with those of the other languages ([interop](1))."
-msgstr "并在 Linux 上构建验证用例集 `verifications/cpp`。该用例集每晚与其他语言的用例集一起针对 Eviden KMS（原名 Cosmian KMS）5.30.0 运行（[互操作](1)）。"
+msgstr "并在 Linux 上构建验证用例集 `verifications/cpp`。该用例集每晚与其他语言的用例集一起针对 Eviden KMS（原名 Cosmian KMS）5.31.0 运行（[互操作](1)）。"
 
 #: bindings/cpp/examples/README.md
 msgid "Examples in C++"

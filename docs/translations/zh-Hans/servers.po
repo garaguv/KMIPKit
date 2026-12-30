@@ -1162,10 +1162,8 @@ msgid "**Loading the same profile twice gives the first.** The file of a built-i
 msgstr "**两次加载同一个 profile，得到的是第一个。** 加载内置 profile 的文件，得到的是内置的 profile。"
 
 #: docs/profiles.md
-#, fuzzy
-#| msgid "**One profile per product and version.** A profile of a product and version the library already has (built in or loaded) is refused, unless it says exactly the same: a loaded profile never replaces one. Another version of the same product is another profile, found by the same name."
 msgid "**One profile per product and version.** A profile of a product and version the library already has (built in or loaded) is refused, unless it says exactly the same: a loaded profile never replaces one. The exception, from 1.6.1 on, is a built-in profile that says nothing, as that of PyKMIP (no setting, no vendor and no way to identify the server): the one that the program loads wins, and it is what `find` gives. Another version of the same product is another profile, found by the same name."
-msgstr "**每个产品的每个版本只有一个 profile。** 如果库已有某个产品和版本的 profile（内置的或已加载的），则会拒绝同一产品和版本的另一个，除非两者内容完全相同：已加载的 profile 绝不会替换另一个。同一产品的另一个版本是另一个 profile，用相同的名称可以找到。"
+msgstr "**每个产品的每个版本只有一个 profile。** 如果库已有某个产品和版本的 profile（内置的或已加载的），则会拒绝同一产品和版本的另一个，除非两者内容完全相同：已加载的 profile 绝不会替换另一个。自 1.6.1 起有一个例外，即不说明任何内容的内置 profile，例如 PyKMIP 的（没有设置，没有厂商，也没有识别服务器的方式）：以程序加载的那个为准，`find` 给出的也是它。同一产品的另一个版本是另一个 profile，用相同的名称可以找到。"
 
 #: docs/profiles.md
 msgid "**At most 256 profile files** are loaded in one program, since none is freed."
@@ -1237,7 +1235,7 @@ msgstr "掩码（§5.4.1.6.4、§5.5.1.6.4）"
 
 #: docs/profiles.md
 msgid "the names of the bits: `\"Encrypt\\|Decrypt\"`, in XML `\"Encrypt Decrypt\"`; a bit without a name in the version of the message in hexadecimal, and a mask with no other in JSON as a number"
-msgstr ""
+msgstr "各个位的名称：`\"Encrypt\\|Decrypt\"`，在 XML 中为 `\"Encrypt Decrypt\"`；在消息所用的版本中没有名称的位用十六进制，在 JSON 中，没有其他位的掩码用数字"
 
 #: docs/profiles.md
 msgid "`mask_names`: `MaskNames::Number` writes `12`"
@@ -1936,10 +1934,8 @@ msgid "the same, with `version` null"
 msgstr "同上，`version` 为空指针"
 
 #: docs/profiles/format.md
-#, fuzzy
-#| msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. Loaded once, it also serves [crypto-agility](1), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) says more."
 msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one) or that one is built in and says nothing (no setting, no vendor, no `identifies`), and then the one loaded wins, from 1.6.1 on; a program loads at most 256 profile files. Loaded once, it also serves [crypto-agility](1), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) says more."
-msgstr "在程序运行期间，已加载的 profile 一直属于库：`find` 和检测能像看到内置 profile 一样看到它。两次加载同一个 profile，得到的是第一个；如果库已有某个产品和版本的 profile，则会拒绝同一产品和版本的另一个，除非两者内容完全相同（加载内置 profile 的文件，得到的是内置的）；一个程序最多加载 256 个 profile 文件。加载一次之后，自 1.6.0 起它也用于[密码敏捷性](1)，无论先使用两个库中的哪一个（在 C 中，需要先调用一次 `kmip_loaded_also(kmip_agility_loaded)`）。详见 [docs/profiles.md](2)。"
+msgstr "在程序运行期间，已加载的 profile 一直属于库：`find` 和检测能像看到内置 profile 一样看到它。两次加载同一个 profile，得到的是第一个；如果库已有某个产品和版本的 profile，则会拒绝同一产品和版本的另一个，除非两者内容完全相同（加载内置 profile 的文件，得到的是内置的），或已有的那个是内置的且不说明任何内容（没有设置，没有厂商，没有 `identifies`），这时以加载的那个为准（自 1.6.1 起）；一个程序最多加载 256 个 profile 文件。加载一次之后，自 1.6.0 起它也用于[密码敏捷性](1)，无论先使用两个库中的哪一个（在 C 中，需要先调用一次 `kmip_loaded_also(kmip_agility_loaded)`）。详见 [docs/profiles.md](2)。"
 
 #: docs/probe.md
 msgid "The profile probe: `kmipkit-probe`"
@@ -2726,10 +2722,8 @@ msgid "[adding-a-server.md](1) has the whole way, with the server's preparation 
 msgstr "[adding-a-server.md](1) 有完整的过程，包括服务器的准备以及如何阅读结果。然后请[贡献它](2)，这样每个人不必实测就能拥有它。"
 
 #: docs/probe.md
-#, fuzzy
-#| msgid "If the library already has a profile of that product and version, it does not load another that says something else. The report says where the two differ. To try yours all the same, give it another name with `--product`."
 msgid "If the library already has a profile of that product and version, it does not load another that says something else, unless the built-in one sets nothing: then yours wins (from 1.6.1 on). The report says where the two differ. To try yours all the same, give it another name with `--product`."
-msgstr "如果库已有该产品和版本的 profile，就不会加载内容不同的另一个。报告会说明两者的不同之处。如果仍要试用你的，请用 `--product` 给它另一个名称。"
+msgstr "如果库已有该产品和版本的 profile，就不会加载内容不同的另一个，除非内置的那个不设置任何内容：这时以你的为准（自 1.6.1 起）。报告会说明两者的不同之处。如果仍要试用你的，请用 `--product` 给它另一个名称。"
 
 #: docs/probe.md
 msgid "Those of the connection have the names of `kmipkit-verify`, and there are some more. Each can be given in the environment too: `--tls-port` is `KMIPKIT_PROBE_TLS_PORT`. A flag wins. The variable of an option without a value is `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`, in any case; with anything else, or empty, the command says so and does nothing. So it does with a variable `KMIPKIT_PROBE_...` of no option, or that is not UTF-8, and with an option that is missing its value (a value that begins with `--` is given as `--product=--x`): what was lost could be `--read-only`. A program with more rights than who started it (setuid) reads none of the variables, from 1.6.0 on."
@@ -3596,18 +3590,16 @@ msgid "TTLV over TLS; TTLV, JSON and XML over HTTPS"
 msgstr "基于 TLS 的 TTLV；基于 HTTPS 的 TTLV、JSON 和 XML"
 
 #: docs/interop.md
-#, fuzzy
-#| msgid "5444 of 6812 checks of the suite `kmip` pass, all the standard way, with the same outcome over the four transports. The first server that speaks XML to the library. [Report and analysis](1)."
 msgid "5432 of 6812 checks of the suite `kmip` pass, all the standard way, with the same outcome over the four transports. The first server that speaks XML to the library. [Report and analysis](1)."
-msgstr "套件 `kmip` 的 6812 项检查中有 5444 项通过，全部以标准方式，四种传输方式的结果相同。这是第一台用 XML 与本库通信的服务器。[报告和分析](1)。"
+msgstr "套件 `kmip` 的 6812 项检查中有 5432 项通过，全部以标准方式，四种传输方式的结果相同。这是第一台用 XML 与本库通信的服务器。[报告和分析](1)。"
 
 #: docs/interop.md
 msgid "Eviden KMS 5.31.0, the suite `kmip` in the eight languages with a build of KMIPKit 1.6.1, and the other suites in Rust"
-msgstr ""
+msgstr "Eviden KMS 5.31.0，使用 KMIPKit 1.6.1 的一个构建：八种语言的套件 `kmip`，以及 Rust 的其他套件"
 
 #: docs/interop.md
 msgid "2577 of 3336 checks of the suite `kmip` pass (1756 the standard way), with the same outcome in the eight. [What changed since 1.5.0](1)."
-msgstr ""
+msgstr "套件 `kmip` 的 3336 项检查中有 2577 项通过（1756 项以标准方式），八种语言的结果相同。[自 1.5.0 以来的变化](1)。"
 
 #: docs/interop.md
 msgid "No other server has been tested."
@@ -5514,10 +5506,8 @@ msgid "**PyKMIP 0.11.0**, in KMIP 2.0, over TTLV: of 535 checks, 118 pass, all t
 msgstr "**PyKMIP 0.11.0**，在 KMIP 2.0 中，使用 TTLV：535 项检查中，118 项通过，全部以标准方式（[分析](1)）。[如何启动它](2)。"
 
 #: verifications/README.md
-#, fuzzy
-#| msgid "**keytend-kmip-server 0.10.0-rc.1**, a server for tests, in KMIP 2.0, 2.1 and 3.0, over TTLV, JSON and XML: of 6812 checks, 5444 pass, all the standard way, on 2026-12-30 ([the analysis](1))."
 msgid "**keytend-kmip-server 0.10.0-rc.1**, a server for tests, in KMIP 2.0, 2.1 and 3.0, over TTLV, JSON and XML: of 6812 checks, 5432 pass, all the standard way, on 2026-12-30 ([the analysis](1))."
-msgstr "**keytend-kmip-server 0.10.0-rc.1**，用于测试的服务器，在 KMIP 2.0、2.1 和 3.0 中，使用 TTLV、JSON 和 XML：6812 项检查中，5444 项通过，全部以标准方式，于 2026-12-30（[分析](1)）。"
+msgstr "**keytend-kmip-server 0.10.0-rc.1**，用于测试的服务器，在 KMIP 2.0、2.1 和 3.0 中，使用 TTLV、JSON 和 XML：6812 项检查中，5432 项通过，全部以标准方式，于 2026-12-30（[分析](1)）。"
 
 #: verifications/README.md
 msgid "What another server shows to be an assumption about Eviden KMS in a check is a defect of the check ([decision 0016](1))."
@@ -5537,7 +5527,7 @@ msgstr "然后，在本仓库中，以 `C` 表示那个证书文件夹："
 
 #: verifications/README.md
 msgid "The network has no way out, and this machine reaches the container by its address (on Linux). The store is in memory: it ends with the container."
-msgstr ""
+msgstr "该网络无法访问外部，本机通过容器的地址连接它（在 Linux 上）。存储在内存中：它随容器一起消失。"
 
 #: verifications/README.md
 msgid "Moving keys from another server"
@@ -6804,10 +6794,8 @@ msgid "The server of [PyKMIP](1) (Apache-2.0), set up as the published report of
 msgstr "[PyKMIP](1)（Apache-2.0）的服务器，按制作其已发布报告（[`docs/interop/pykmip-0.11.0.md`](2)）时的方式设置：来自 PyPI 的 PyKMIP 0.11.0，在容器中运行，端口 5696，基于 TLS 1.2 的 TTLV，使用客户端证书。它支持 KMIP 1.0 到 1.4 以及 2.0。KMIPKit 支持 2.0、2.1 和 3.0，因此**只能试用 KMIP 2.0**。"
 
 #: verifications/pykmip/README.md
-#, fuzzy
-#| msgid "Builds the image, starts the server and waits until it is ready. Makes the certificates in `DIR` first if they are not there, with [`../cosmian/certs.sh`](1). `KMIPKIT_PYKMIP_PORT` is another port than 5696."
 msgid "Builds the image, starts the server and waits until it is ready. Makes the certificates in `DIR` first if they are not there, with [`../cosmian/certs.sh`](1). The container has the address 172.31.97.2, in a network with no way out, which only a Linux machine reaches."
-msgstr "构建镜像，启动服务器，并等待它就绪。如果 `DIR` 中没有证书，会先用 [`../cosmian/certs.sh`](1) 创建。`KMIPKIT_PYKMIP_PORT` 用于指定 5696 以外的端口。"
+msgstr "构建镜像，启动服务器，并等待它就绪。如果 `DIR` 中没有证书，会先用 [`../cosmian/certs.sh`](1) 创建。容器的地址为 172.31.97.2，位于无法访问外部的网络中，只有 Linux 机器能够连接到它。"
 
 #: verifications/pykmip/README.md
 msgid "Python 3.12 and PyKMIP 0.11.0, with a user that is not root."
@@ -6830,10 +6818,8 @@ msgid "`cargo xtask server-pages --report OUTPUT/rust/pykmip-0.11.0-results.md` 
 msgstr "`cargo xtask server-pages --report OUTPUT/rust/pykmip-0.11.0-results.md` 把 Rust 报告的各表和各项检查复制到[该服务器的页面](1)。"
 
 #: verifications/pykmip/README.md
-#, fuzzy
-#| msgid "What the server stores and its log (`/data/server.log`, which says why a request was not read) are in the container, and go with it. The container has no way out to the network. Never run it with another server on the same port."
 msgid "What the server stores and its log (`/data/server.log`, which says why a request was not read) are in the container, and go with it. The container has no way out to the network: `start.sh` makes an internal one, and starts nothing in one of the same name that is not."
-msgstr "服务器存储的内容及其日志（`/data/server.log`，它说明请求为何没有被读取）都在容器中，并随容器一起消失。容器无法访问外部网络。绝不要让它与另一台服务器在同一个端口上运行。"
+msgstr "服务器存储的内容及其日志（`/data/server.log`，它说明请求为何没有被读取）都在容器中，并随容器一起消失。容器无法访问外部网络：`start.sh` 会创建一个内部网络；如果已有同名的网络而它不是内部网络，则不会在其中启动任何内容。"
 
 #: verifications/post-quantum/README.md
 msgid "A key pair of ML-DSA-65 and one of ML-KEM-768"

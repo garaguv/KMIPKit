@@ -42,10 +42,8 @@ msgid "Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations 
 msgstr "纯 Java 实现；`KeyStore`，或提供每个 `Cipher` 的 provider：各操作由服务器执行。唯一的 JCA provider [`KmipProvider`](1) 使用留在 KMS 中的密钥进行签名，以及用 OAEP 解密 RSA。在程序中计算的是[信封加密和盲索引](2)，以及要签名的长消息的哈希。KMIP 服务器。"
 
 #: docs/java.md
-#, fuzzy
-#| msgid "Version 1.6.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.1`, tagged `java-v1.6.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.1`, tagged `java-v1.6.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against five servers so far ([what was tested](4)). See [stability](5)."
-msgstr "版本 1.6.1（第一个稳定发布版本为 1.0.0）：在 Maven Central 上为 `io.github.kmipkit:kmipkit:1.6.1`，Git 标签为 `java-v1.6.1`，并有[变更日志](1)。该 jar 需要相同 ABI 的 `kmipkit_c`，后者单独以 `c-v1.6.1` 发布（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
+msgstr "版本 1.6.1（第一个稳定发布版本为 1.0.0）：在 Maven Central 上为 `io.github.kmipkit:kmipkit:1.6.1`，Git 标签为 `java-v1.6.1`，并有[变更日志](1)。该 jar 需要相同 ABI 的 `kmipkit_c`，后者单独以 `c-v1.6.1` 发布（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对五台服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
 
 #: docs/java.md
 msgid "Using it from another language: [Rust](1), [C](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."

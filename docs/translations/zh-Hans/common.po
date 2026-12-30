@@ -5558,10 +5558,8 @@ msgid "Load it, every version, without giving one: `Profile.find` names it after
 msgstr "加载它的全部版本，但不返回其中任何一个：之后用 `Profile.find` 按名称取得。"
 
 #: docs/java/connecting.md
-#, fuzzy
-#| msgid "**Loading the same profile twice gives the first**, an equal `Profile`. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one. At most 256 profile files are loaded in one program."
 msgid "**Loading the same profile twice gives the first**, an equal `Profile`. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one, but for a built-in one that sets nothing (from 1.6.1 on). At most 256 profile files are loaded in one program."
-msgstr "**同一个 profile 加载两次，得到的仍是第一次的那个**，即相等的 `Profile`。如果库已经有该产品和版本的 profile，加载会遭到拒绝，除非两者内容完全相同：加载的 profile 绝不会取代已有的 profile。一个程序最多可加载 256 个 profile 文件。"
+msgstr "**同一个 profile 加载两次，得到的仍是第一次的那个**，即相等的 `Profile`。如果库已经有该产品和版本的 profile，加载会遭到拒绝，除非两者内容完全相同：加载的 profile 绝不会取代已有的 profile，唯一的例外是不设置任何内容的内置 profile（自 1.6.1 起）。一个程序最多可加载 256 个 profile 文件。"
 
 #: docs/java/connecting.md
 msgid "Besides the certificate, a server may ask for a credential in every request. Given to the options, it is sent with each one:"

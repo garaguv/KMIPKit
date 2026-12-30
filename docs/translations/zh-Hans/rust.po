@@ -34,10 +34,8 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr "KMIP 服务器或代理、密钥存储，或密码库：由服务器创建和使用其密钥，而在程序中计算的内容（TLS、[信封加密](1)、检查签名）由 OpenSSL 完成。"
 
 #: docs/rust.md
-#, fuzzy
-#| msgid "Version 1.6.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against three real servers so far ([what was tested](5)). See [stability](6)."
 msgid "Version 1.6.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against five servers so far ([what was tested](5)). See [stability](6)."
-msgstr "版本 1.6.1（第一个稳定发布版本为 1.0.0），在 [crates.io](1) 上。发布版本的 Git 标签为 `rust-vX.Y.Z`，并发布到 crates.io，每个在[变更日志](2)中都有相应的部分（[发布版本](3)）。只有 MAJOR 版本才会破坏程序，不过 [MINOR 版本可能更严格](4)。目前针对三台真实的服务器测试过（[测试了什么](5)）。见[稳定性](6)。"
+msgstr "版本 1.6.1（第一个稳定发布版本为 1.0.0），在 [crates.io](1) 上。发布版本的 Git 标签为 `rust-vX.Y.Z`，并发布到 crates.io，每个在[变更日志](2)中都有相应的部分（[发布版本](3)）。只有 MAJOR 版本才会破坏程序，不过 [MINOR 版本可能更严格](4)。目前针对五台服务器测试过（[测试了什么](5)）。见[稳定性](6)。"
 
 #: docs/rust.md
 msgid "Using it from C, Java, C#, C++, Python, Go or Node.js: [c-abi.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."

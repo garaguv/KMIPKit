@@ -54,10 +54,8 @@ msgid "A KMIP server or proxy. A cryptography library: the server computes. What
 msgstr "KMIP 服务器或代理；密码库：由服务器进行计算。在程序中计算的是[信封加密和盲索引](1)、对为[令牌](2)或用 [KMS 的私钥](3)制作的每个签名的检查，以及要签名的长消息的哈希。完全用纯 Python 实现的内容：协议在本机代码中运行。"
 
 #: docs/python.md
-#, fuzzy
-#| msgid "Version 1.6.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.6.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.6.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against five servers so far ([what was tested](4)). See [stability](5)."
-msgstr "版本 1.6.1（第一个稳定发布版本为 1.0.0）：在 PyPI 上为 `kmipkit`（`pip install kmipkit`），Git 标签为 `python-v1.6.1`，并有[变更日志](1)（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
+msgstr "版本 1.6.1（第一个稳定发布版本为 1.0.0）：在 PyPI 上为 `kmipkit`（`pip install kmipkit`），Git 标签为 `python-v1.6.1`，并有[变更日志](1)（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对五台服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
 
 #: docs/python.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Go](6), [Node.js](7)."
@@ -524,10 +522,8 @@ msgid "that every function the package needs is there, and refuses a library tha
 msgstr "软件包所需的每个函数是否都存在，并拒绝缺少某个函数的库：`... has no function kmip_...: it is not the KMIPKit library this package was generated for`。"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.6.0 (the C release `c-v1.6.1`, ABI 2) fits the package 1.6.1. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.6.1 (the C release `c-v1.6.1`, ABI 2) fits the package 1.6.1. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
-msgstr "当软件包和库的 ABI 相同，并且库是软件包生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。两者各有自己的版本，不必相同。发布版本的 wheel 带有这样的库；对于 sdist，`kmipkit_c` 1.6.0（C 发布版本 `c-v1.6.1`，ABI 2）适用于软件包 1.6.1。使用克隆的仓库时，从同一个检出构建两者是做到这一点的简单方式。该检查无法发现声称具有软件包的 ABI 而某个结构的布局不同的库（从修改过的源代码单独构建的库）：请从同一个克隆的仓库构建两者。"
+msgstr "当软件包和库的 ABI 相同，并且库是软件包生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。两者各有自己的版本，不必相同。发布版本的 wheel 带有这样的库；对于 sdist，`kmipkit_c` 1.6.1（C 发布版本 `c-v1.6.1`，ABI 2）适用于软件包 1.6.1。使用克隆的仓库时，从同一个检出构建两者是做到这一点的简单方式。该检查无法发现声称具有软件包的 ABI 而某个结构的布局不同的库（从修改过的源代码单独构建的库）：请从同一个克隆的仓库构建两者。"
 
 #: docs/python/install.md
 msgid "The library is loaded the first time something needs it (the first `Client`, `Item`, `Attributes`...), once per process. It is looked for in this order. A path that was given (1 or 2) is the only one tried; without one, the first of 3 and 4 that loads is used:"
