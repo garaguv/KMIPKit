@@ -5622,18 +5622,16 @@ msgid "An elliptic curve pair is *unknown*, unless the algorithm says the curve 
 msgstr "Um par de curva elíptica é *não se sabe*, a menos que o algoritmo diga a curva (Ed25519): uma receita não pode nomear uma curva."
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "Of the servers verified, only Eviden KMS says what it is in a *Query*. Utimaco's ESKM and the PQCToday server do not, so what their *Query* does not settle is *unknown*."
 msgid "Of the servers verified, only Eviden KMS is recognised by its *Query*. Utimaco's ESKM and the PQCToday server do not say what they are, and keytend-kmip-server and PyKMIP do not say their version, so their profiles do not identify them. What the *Query* does not settle is *unknown*."
-msgstr "Dos servidores verificados, só o Eviden KMS diz o que ele é em um *Query*. O ESKM da Utimaco e o servidor do PQCToday não dizem, portanto o que o *Query* deles não resolve é *não se sabe*."
+msgstr "Dos servidores verificados, só o Eviden KMS é reconhecido por seu *Query*. O ESKM da Utimaco e o servidor do PQCToday não dizem o que são, e o keytend-kmip-server e o PyKMIP não dizem sua versão, portanto seus perfis não os identificam. O que o *Query* não resolve é *não se sabe*."
 
 #: docs/agility.md
 msgid "A program that knows its server can say it, with a [profile](1) that it loads. The profile has the product as the page of the server names it, and the *Vendor Identification* that the server answers. For PyKMIP, from 1.6.1 on:"
-msgstr ""
+msgstr "Um programa que conhece seu servidor pode dizê-lo, com um [perfil](1) que ele carrega. O perfil tem o produto como a página do servidor o nomeia, e a *Vendor Identification* que o servidor responde. Para o PyKMIP, a partir da 1.6.1:"
 
 #: docs/agility.md
 msgid "The check then compares with what was measured. With keytend-kmip-server, the *Vendor Identification* is the name of the product, and the version `\"0.10.0\"`."
-msgstr ""
+msgstr "A verificação compara então com o que foi medido. Com o keytend-kmip-server, a *Vendor Identification* é o nome do produto, e a versão, `\"0.10.0\"`."
 
 #: docs/agility.md
 msgid "How, in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). A program that registers no KMS answers that it has none to check."

@@ -42,10 +42,8 @@ msgid "Pure Go: `CGO_ENABLED=0` does not build it ([cgo, what it costs](1)). A c
 msgstr "Go puro: `CGO_ENABLED=0` não o compila ([cgo, o que custa](1)). Uma biblioteca de criptografia: quem calcula é o servidor, menos os dados que um [envelope](2) sela e as impressões digitais de um [índice cego](3), que são feitos no programa. Um servidor KMIP."
 
 #: docs/go.md
-#, fuzzy
-#| msgid "Version 1.6.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against five servers so far ([what was tested](4)). See [stability](5)."
-msgstr "Versão 1.6.1 (`kmipkit.ModuleVersion`; a primeira release estável foi a 1.0.0): a tag `bindings/go/v1.6.1`, que `go get` baixa ([instalar](1)). Cada release é uma tag `bindings/go/vX.Y.Z`, com um [registro de mudanças](2); um programa precisa de uma `kmipkit_c` da ABI para a qual foi compilado ([releases](3)). Testado até agora contra três servidores reais ([o que foi testado](4)). Veja [estabilidade](5)."
+msgstr "Versão 1.6.1 (`kmipkit.ModuleVersion`; a primeira release estável foi a 1.0.0): a tag `bindings/go/v1.6.1`, que `go get` baixa ([instalar](1)). Cada release é uma tag `bindings/go/vX.Y.Z`, com um [registro de mudanças](2); um programa precisa de uma `kmipkit_c` da ABI para a qual foi compilado ([releases](3)). Testado até agora contra cinco servidores ([o que foi testado](4)). Veja [estabilidade](5)."
 
 #: docs/go.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Node.js](7)."
@@ -1212,10 +1210,8 @@ msgid "**A loaded profile belongs to the library** for as long as the program ru
 msgstr "**Um perfil carregado é da biblioteca** enquanto o programa está em execução: `FindProfile`, `Profiles()` (depois dos incorporados), `Options.Profile`, `DetectProfile` e as dicas o conhecem como conhecem os incorporados, e ele nunca é liberado nem mudado. `BuiltIn()` é `false` para ele. Carregar é seguro a partir de qualquer goroutine."
 
 #: docs/go/connecting.md
-#, fuzzy
-#| msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one."
 msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one, but for a built-in one that sets nothing (from 1.6.1 on)."
-msgstr "**Carregar o mesmo perfil duas vezes dá o primeiro**, e o arquivo de um perfil incorporado dá o incorporado. Um perfil de um produto e uma versão que a biblioteca já tem é recusado a menos que diga exatamente o mesmo: um perfil carregado nunca substitui outro."
+msgstr "**Carregar o mesmo perfil duas vezes dá o primeiro**, e o arquivo de um perfil incorporado dá o incorporado. Um perfil de um produto e uma versão que a biblioteca já tem é recusado a menos que diga exatamente o mesmo: um perfil carregado nunca substitui outro, salvo um incorporado que não define nada (a partir da 1.6.1)."
 
 #: docs/go/connecting.md
 msgid "**The file is checked as strictly as a built-in one**: a file may come from anyone. It is refused with an error of kind `StatusInvalidArgument` if it is not in the format, if it sets what a profile never sets (TLS, credentials, the server's address, `IdentifierCheck`, `KeepUnreadAnswer`), or after the 256th file; the message says where (for a file, after its name):"

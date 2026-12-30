@@ -74,10 +74,8 @@ msgid "**What it is.** A KMIP client for KMIP 2.0, 2.1 and 3.0: every operation,
 msgstr "**O que é.** Um cliente KMIP para o KMIP 2.0, 2.1 e 3.0: todas as operações, TTLV, JSON e XML, sobre TLS e HTTPS, a partir de Rust, C, Java, C#, C++, Python, Go e Node.js. Não é um servidor, não é KMIP 1.x, não é uma biblioteca criptográfica ([alcance](1))."
 
 #: docs/evaluating/README.md
-#, fuzzy
-#| msgid "**Maturity.** The 66 operations of KMIP 2.0, 2.1 and 3.0 are tested in the eight languages, with every field, against a server of the tests ([how](1)), and the 609 OASIS test cases are read and written in Rust. Real servers do not have them all, and were tried with fewer. Young in every other way. Version 1.6.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](2)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](3) ([stability](4))."
 msgid "**Maturity.** The 66 operations of KMIP 2.0, 2.1 and 3.0 are tested in the eight languages, with every field, against a server of the tests ([how](1)), and the 609 OASIS test cases are read and written in Rust. Real servers do not have them all, and were tried with fewer. Young in every other way. Version 1.6.1 (the first stable release was 1.0.0); history since 2026-12-07, five servers tested ([interop](2)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](3) ([stability](4))."
-msgstr "**Maturidade.** As 66 operações do KMIP 2.0, 2.1 e 3.0 são testadas nas oito linguagens, com todos os campos, contra um servidor dos testes ([como](1)), e os 609 casos de teste da OASIS são lidos e escritos em Rust. Os servidores reais não têm todas elas, e foram testados com menos. Jovem em tudo o mais. Versão 1.6.1 (a primeira release estável foi a 1.0.0); histórico desde 2026-12-07, três servidores reais testados ([interoperabilidade](2)). A interface está assentada: a partir da 1.0.0, só uma release MAJOR quebra um programa, embora [uma MINOR possa ser mais estrita](3) ([estabilidade](4))."
+msgstr "**Maturidade.** As 66 operações do KMIP 2.0, 2.1 e 3.0 são testadas nas oito linguagens, com todos os campos, contra um servidor dos testes ([como](1)), e os 609 casos de teste da OASIS são lidos e escritos em Rust. Os servidores reais não têm todas elas, e foram testados com menos. Jovem em tudo o mais. Versão 1.6.1 (a primeira release estável foi a 1.0.0); histórico desde 2026-12-07, cinco servidores testados ([interoperabilidade](2)). A interface está assentada: a partir da 1.0.0, só uma release MAJOR quebra um programa, embora [uma MINOR possa ser mais estrita](3) ([estabilidade](4))."
 
 #: docs/evaluating/README.md
 msgid "**Cost to learn.** One call shape for every operation, a guide per language that starts from a program that runs, a program per task ([adoption](1))."
@@ -204,10 +202,8 @@ msgid "**Telemetry.** None. It connects only to the server it is given, and read
 msgstr "**Telemetria.** Nenhuma. Só se conecta ao servidor que lhe é dado, e só lê e escreve os arquivos que lhe são dados ([privacidade](1))."
 
 #: docs/evaluating/README.md
-#, fuzzy
-#| msgid "**Known to work with.** Three server products, with a report of each in this repository and every difference found; a program to produce the same report for yours ([interop](1))."
 msgid "**Known to work with.** Five servers, with a report of each in this repository and every difference found; a program to produce the same report for yours ([interop](1))."
-msgstr "**Com o que se sabe que funciona.** Três produtos de servidor, com um relatório de cada um neste repositório e cada diferença encontrada; um programa para produzir o mesmo relatório para o seu ([interoperabilidade](1))."
+msgstr "**Com o que se sabe que funciona.** Cinco servidores, com um relatório de cada um neste repositório e cada diferença encontrada; um programa para produzir o mesmo relatório para o seu ([interoperabilidade](1))."
 
 #: docs/evaluating/README.md
 msgid "In one place, so that nobody has to discover it. Each line links to where the current state is described."
