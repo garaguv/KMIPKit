@@ -41,8 +41,7 @@ use crate::protocol::attributes::CryptographicParameters;
 use crate::protocol::objects::{KeyMaterial, ManagedObject};
 use crate::protocol::operations::{Data, DecryptRequest, SignRequest};
 use crate::spec::{
-    CryptographicAlgorithm, DigitalSignatureAlgorithm, HashingAlgorithm, KeyFormatType,
-    MaskGenerator, PaddingMethod, RecommendedCurve,
+    CryptographicAlgorithm, HashingAlgorithm, KeyFormatType, PaddingMethod, RecommendedCurve,
 };
 use crate::{Client, Error, Secret};
 
@@ -214,14 +213,7 @@ impl SigningKey {
         }
         let answer = client.send(&DecryptRequest {
             unique_identifier: Some(self.private_key.clone()),
-            cryptographic_parameters: Some(CryptographicParameters {
-                padding_method: Some(PaddingMethod::Oaep.into()),
-                hashing_algorithm: Some(hash.into()),
-                cryptographic_algorithm: Some(CryptographicAlgorithm::Rsa.into()),
-                mask_generator: Some(MaskGenerator::Mgf1.into()),
-                mask_generator_hashing_algorithm: Some(mask.into()),
-                ..Default::default()
-            }),
+            cryptographic_parameters: Some(CryptographicParameters::rsa_oaep(hash, mask, [])),
             data: Some(Data::from(ciphertext)),
             ..Default::default()
         })?;
@@ -343,52 +335,17 @@ impl Scheme {
 
     /// What *Sign* is asked for; `None` for the keys that sign in one way.
     fn parameters(self) -> Option<CryptographicParameters> {
-        let asked = |algorithm: CryptographicAlgorithm, hash: Hash| CryptographicParameters {
-            cryptographic_algorithm: Some(algorithm.into()),
-            hashing_algorithm: Some(hash.kmip().into()),
-            ..Default::default()
-        };
-        // INTEROP 2026-12-22, Cosmian KMS 5.30.0 and PQCToday KMIP 0.17.0
-        // (docs/interop): the first takes PKCS#1 v1.5, and any hash of ECDSA
-        // but SHA-256, only from the Digital Signature Algorithm, and the
-        // second the hash only from the Hashing Algorithm. KMIP 2.1 §4.16 has
-        // both, so both are sent and say the same. PSS has no Digital
-        // Signature Algorithm here: Utimaco ESKM 8.54.9 refuses it.
-        Some(match self {
+        let made = match self {
             Scheme::Whole => return None,
-            Scheme::Ecdsa(hash, _) => CryptographicParameters {
-                digital_signature_algorithm: Some(
-                    match hash {
-                        Hash::Sha256 => DigitalSignatureAlgorithm::EcdsaWithSha256,
-                        Hash::Sha384 => DigitalSignatureAlgorithm::EcdsaWithSha384,
-                        Hash::Sha512 => DigitalSignatureAlgorithm::EcdsaWithSha512,
-                    }
-                    .into(),
-                ),
-                ..asked(CryptographicAlgorithm::Ecdsa, hash)
-            },
-            Scheme::Pkcs1(hash) => CryptographicParameters {
-                padding_method: Some(PaddingMethod::Pkcs1V1_5.into()),
-                digital_signature_algorithm: Some(
-                    match hash {
-                        Hash::Sha256 => DigitalSignatureAlgorithm::Sha256WithRsaEncryption,
-                        Hash::Sha384 => DigitalSignatureAlgorithm::Sha384WithRsaEncryption,
-                        Hash::Sha512 => DigitalSignatureAlgorithm::Sha512WithRsaEncryption,
-                    }
-                    .into(),
-                ),
-                ..asked(CryptographicAlgorithm::Rsa, hash)
-            },
-            // RFC 7518 §3.5 fixes the mask and the salt, and what KMIP takes
-            // when they are not said is something else (SHA-1).
-            Scheme::Pss(hash) => CryptographicParameters {
-                padding_method: Some(PaddingMethod::Pss.into()),
-                salt_length: Some(hash.digest().size() as i32),
-                mask_generator: Some(MaskGenerator::Mgf1.into()),
-                mask_generator_hashing_algorithm: Some(hash.kmip().into()),
-                ..asked(CryptographicAlgorithm::Rsa, hash)
-            },
-        })
+            Scheme::Ecdsa(hash, _) => CryptographicParameters::ecdsa(hash.kmip()),
+            Scheme::Pkcs1(hash) => CryptographicParameters::rsa_pkcs1_v15(hash.kmip()),
+            // RFC 7518 3.5 fixes the salt, and what KMIP takes when it is not
+            // said is something else.
+            Scheme::Pss(hash) => {
+                CryptographicParameters::rsa_pss(hash.kmip(), hash.digest().size() as i32)
+            }
+        };
+        Some(made.expect("KMIP signs with SHA-256, SHA-384 and SHA-512"))
     }
 }
 

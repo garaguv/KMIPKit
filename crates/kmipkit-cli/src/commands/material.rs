@@ -9,7 +9,7 @@ use kmipkit::protocol::objects::{
 use kmipkit::protocol::operations::KeyWrappingSpecification;
 use kmipkit::spec::{
     BlockCipherMode, CryptographicAlgorithm, EncodingOption, Enumeration, HashingAlgorithm,
-    KeyFormatType, MaskGenerator, PaddingMethod, WrappingMethod,
+    KeyFormatType, WrappingMethod,
 };
 use kmipkit::{Client, Secret};
 use openssl::error::ErrorStack;
@@ -347,15 +347,7 @@ pub fn wrapping(client: &mut Client, args: &Args) -> Result<Option<KeyInformatio
                 "--wrap-mode is of an AES key, and {id} is an RSA one"
             )));
         }
-        let sha256 = Some(HashingAlgorithm::Sha256.into());
-        CryptographicParameters {
-            cryptographic_algorithm: Some(CryptographicAlgorithm::Rsa.into()),
-            padding_method: Some(PaddingMethod::Oaep.into()),
-            hashing_algorithm: sha256,
-            mask_generator: Some(MaskGenerator::Mgf1.into()),
-            mask_generator_hashing_algorithm: sha256,
-            ..Default::default()
-        }
+        CryptographicParameters::rsa_oaep(HashingAlgorithm::Sha256, HashingAlgorithm::Sha256, [])
     } else {
         // Said by name: what a server does if it is not told may be another.
         CryptographicParameters {
