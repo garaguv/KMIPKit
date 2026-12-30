@@ -4690,10 +4690,8 @@ msgid "The server is a product the library has a profile for."
 msgstr "서버가 라이브러리에 프로필이 있는 제품일 때."
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is a number, as any Integer."
 msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is by default a number, as any Integer."
-msgstr "JSON과 XML에서 열거형 값을 이름으로 쓸지(`\"SymmetricKey\"`), 16진수로 쓸지(`\"0x00000002\"`)입니다. 둘 다 KMIP의 형식이며, 항상 둘 다 읽습니다. 1.6.1부터, 메시지의 버전보다 나중 버전의 KMIP만 정의하는 값은 항상 16진수로 씁니다. 메시지의 버전에는 그 값의 이름이 없습니다. 마스크의 비트도 마찬가지입니다. 단, JSON에서 다른 비트가 없는 마스크는 다른 Integer처럼 숫자로 씁니다."
+msgstr "JSON과 XML에서 열거형 값을 이름으로 쓸지(`\"SymmetricKey\"`), 16진수로 쓸지(`\"0x00000002\"`)입니다. 둘 다 KMIP의 형식이며, 항상 둘 다 읽습니다. 1.6.1부터, 메시지의 버전보다 나중 버전의 KMIP만 정의하는 값은 항상 16진수로 씁니다. 메시지의 버전에는 그 값의 이름이 없습니다. 마스크의 비트도 마찬가지입니다. 단, JSON에서 다른 비트가 없는 마스크는 다른 Integer처럼 기본적으로 숫자로 씁니다."
 
 #: docs/configuration.md
 msgid "A server does not read every name."

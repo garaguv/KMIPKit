@@ -922,10 +922,8 @@ msgid "**Process-wide**: once loaded, a profile lives for the rest of the proces
 msgstr "**프로세스 전체**: 불러온 프로필은 프로세스가 끝날 때까지 남으며, 어느 스레드에서든 `Profile.Find`, `Profile.All()`, `DetectProfile()`, 오류의 힌트에 보입니다."
 
 #: docs/csharp/connecting.md
-#, fuzzy
-#| msgid "**No silent overwrites**: loading an identical profile returns the first one; conflicting definitions for an existing product and version are refused. At most 256 profile files can be loaded per process."
 msgid "**No silent overwrites**: loading an identical profile returns the first one; conflicting definitions for an existing product and version are refused, but for a built-in one that sets nothing (from 1.6.1 on). At most 256 profile files can be loaded per process."
-msgstr "**말없이 덮어쓰지 않음**: 똑같은 프로필을 불러오면 첫 번째 것을 반환하고, 이미 있는 제품과 버전에 대한 충돌하는 정의는 거부합니다. 프로필 파일은 프로세스마다 최대 256개까지 불러올 수 있습니다."
+msgstr "**말없이 덮어쓰지 않음**: 똑같은 프로필을 불러오면 첫 번째 것을 반환하고, 이미 있는 제품과 버전에 대한 충돌하는 정의는 거부합니다. 단, 아무것도 설정하지 않는 내장 프로필은 예외입니다(1.6.1부터). 프로필 파일은 프로세스마다 최대 256개까지 불러올 수 있습니다."
 
 #: docs/csharp/connecting.md
 msgid "**Wire settings only**: a profile sets only the settings under [server compatibility](1) — never TLS, credentials, host, port, `IdentifierCheck` or `KeepUnreadAnswer`."
