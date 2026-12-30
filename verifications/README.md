@@ -634,8 +634,8 @@ program of Node.js came after: it has met Eviden KMS, [every night](#every-night
 where the eight said the same on 2026-12-26, and the two last servers of this list, where they said the same on 2026-12-30.
 
 - **Eviden KMS 5.31.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3336
-  checks of the suite `kmip`, 1770 pass the standard way and 813 more only the
-  flexible way, 425 are refused, 2 are library errors and 326 wrong results;
+  checks of the suite `kmip`, 1756 pass the standard way and 821 more only the
+  flexible way, 437 are refused, 2 are library errors and 320 wrong results;
   another 402 are not in the version (most of them, of KMIP 3.0). Over JSON almost every check passes
   only the flexible way, because the server refuses masks by name.
 - **Utimaco ESKM 8.54.9**, in KMIP 2.0, 2.1 and 3.0, over TTLV: of 1887
