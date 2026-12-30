@@ -42,7 +42,9 @@ msgid "Pure managed C#. A key store, or a provider that `SslStream` could use: t
 msgstr "순수한 관리 코드 C#. `SslStream`이 사용할 수 있는 키 저장소나 프로바이더: 작업은 서버의 것입니다. `System.Security.Cryptography`의 두 클래스인 [`KmipRsa`와 `KmipECDsa`](1)는 KMS에 머무는 키를 사용합니다. 프로그램에서 계산하는 것은 [봉투 암호화와 블라인드 인덱스](2), 그 두 클래스나 `KmipEd25519`나 [`JwsKey`](3)의 공개 키만 필요한 것, 그리고 서명할 긴 메시지의 해시입니다. .NET에 클래스가 없는 Ed25519 키는 [`KmipEd25519`](4)입니다. KMIP 서버."
 
 #: docs/csharp.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.6.0`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+#, fuzzy
+#| msgid "Version 1.6.0 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.6.0`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgid "Version 1.6.1 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.6.1`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgstr "버전 1.6.0(첫 안정 릴리스는 1.0.0): NuGet에 `KmipKit`으로 있으며, 태그는 `csharp-v1.6.0`이고 [변경 이력](1)이 있습니다. 패키지에는 따로 `c-v1.6.0`로 릴리스되는, ABI가 같은(`Abi.AbiVersion`, 2) `kmipkit_c`가 필요합니다([릴리스](2)). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3). 지금까지 실제 서버 세 개를 상대로 테스트했습니다([테스트한 것](4)). [안정성](5)을 참고하세요."
 
 #: docs/csharp.md
@@ -78,7 +80,9 @@ msgid "A whole program: connect, have the server make a key, read it back, destr
 msgstr "완전한 프로그램: 연결하고, 서버가 키를 만들게 하고, 다시 읽고, 파기합니다. [`examples/Quickstart.cs`](1)가 하는 일을 새 프로젝트의 `Program.cs`로 쓴 것입니다. 예제는 `KMIP_PROFILE`에서 서버의 프로필도 받습니다."
 
 #: docs/csharp.md
-msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Cosmian KMS 5.30.0, which writes some attributes and names its own way, pass it via `ClientOptions.WithProfile`:"
+#, fuzzy
+#| msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Cosmian KMS 5.30.0, which writes some attributes and names its own way, pass it via `ClientOptions.WithProfile`:"
+msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Eviden KMS (formerly Cosmian KMS) 5.30.0, which writes some attributes and names its own way, pass it via `ClientOptions.WithProfile`:"
 msgstr "**모든 점에서 KMIP를 따르지는 않는 서버**에는 프로필이 필요합니다. 라이브러리에 있는 그 제품과 버전의 설정이며, 덕분에 프로그램 자체는 표준으로 남습니다. 일부 속성과 이름을 자체 방식으로 쓰는 Cosmian KMS 5.30.0에는 `ClientOptions.WithProfile`로 넘기세요:"
 
 #: docs/csharp.md
@@ -286,7 +290,9 @@ msgid "In a .NET project"
 msgstr ".NET 프로젝트에서"
 
 #: docs/csharp/install.md
-msgid "The NuGet package ID is **`KmipKit`**, published to NuGet by the release workflow with the release `csharp-vX.Y.Z` ([releases](1)). The latest is 1.6.0."
+#, fuzzy
+#| msgid "The NuGet package ID is **`KmipKit`**, published to NuGet by the release workflow with the release `csharp-vX.Y.Z` ([releases](1)). The latest is 1.6.0."
+msgid "The NuGet package ID is **`KmipKit`**, published to NuGet by the release workflow with the release `csharp-vX.Y.Z` ([releases](1)). The latest is 1.6.1."
 msgstr "NuGet 패키지 ID는 **`KmipKit`** 이며, 릴리스 `csharp-vX.Y.Z`와 함께 릴리스 워크플로가 NuGet에 게시합니다([릴리스](1)). 최신은 1.6.0입니다."
 
 #: docs/csharp/install.md
@@ -302,7 +308,9 @@ msgid "[The release of KMIPKit](1) has the NuGet package and the native library,
 msgstr "[KMIPKit의 릴리스](1)에는 NuGet 패키지와 네이티브 라이브러리가 각각 자체 버전으로 있습니다([릴리스에 들어 있는 것](2)). 1.3.0까지는 각각 자체 릴리스인 `csharp-vX.Y.Z`와 `c-vA.B.C`가 있었습니다. 먼저 내려받은 것을 체크섬과 증명(attestation)으로 확인하세요([내려받은 것 확인하기](3))."
 
 #: docs/csharp/install.md
-msgid "**The native library.** From 1.1.0 on the package has it, and this is needed only for [a library of your own](1) (and for 1.0.0). It is the one in the same release, or a newer one of its ABI. For `KmipKit` 1.6.0 it is `c-v1.6.0`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or `windows-x86_64`:"
+#, fuzzy
+#| msgid "**The native library.** From 1.1.0 on the package has it, and this is needed only for [a library of your own](1) (and for 1.0.0). It is the one in the same release, or a newer one of its ABI. For `KmipKit` 1.6.0 it is `c-v1.6.0`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or `windows-x86_64`:"
+msgid "**The native library.** From 1.1.0 on the package has it, and this is needed only for [a library of your own](1) (and for 1.0.0). It is the one in the same release, or a newer one of its ABI. For `KmipKit` 1.6.1 it is `c-v1.6.1`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or `windows-x86_64`:"
 msgstr "**네이티브 라이브러리.** 1.1.0부터 패키지에 있으며, 이것은 [자체 라이브러리](1)(와 1.0.0)에만 필요합니다. 같은 릴리스에 있는 것이나 ABI가 같은 더 새로운 것입니다. `KmipKit` 1.6.0에는 `c-v1.6.0`입니다. `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`, `windows-x86_64`용 `kmipkit_c-A.B.C-<platform>.tar.gz`(Windows에서는 `.zip`)를 푸세요:"
 
 #: docs/csharp/install.md
@@ -618,6 +626,10 @@ msgid "HTTPS port of the server, for `ProbeExample`"
 msgstr "`ProbeExample`을 위한 서버의 HTTPS 포트"
 
 #: bindings/csharp/examples/README.md
+msgid "`5696` (Eviden KMS, formerly Cosmian KMS: `9998`)"
+msgstr ""
+
+#: bindings/csharp/examples/README.md
 msgid "Set to any non-empty value for `ProbeExample` to send only requests that change nothing"
 msgstr "비어 있지 않은 아무 값으로 설정하면 `ProbeExample`이 아무것도 바꾸지 않는 요청만 보냄"
 
@@ -666,7 +678,9 @@ msgid "**The guide is [`docs/csharp.md`](1)**: what it needs, a first request in
 msgstr "**가이드는 [`docs/csharp.md`](1)입니다**: 필요한 것, 5분 만에 하는 첫 요청, 작업마다 페이지 하나, 모든 설정, 모든 예외, 동시성, 문제 해결. 작업마다 하나씩인 예제는 [`examples`](2)에 있습니다."
 
 #: bindings/csharp/README.md
-msgid "Add the NuGet package `KmipKit` (released as `csharp-vX.Y.Z`: [releases](1)). The latest is 1.6.0."
+#, fuzzy
+#| msgid "Add the NuGet package `KmipKit` (released as `csharp-vX.Y.Z`: [releases](1)). The latest is 1.6.0."
+msgid "Add the NuGet package `KmipKit` (released as `csharp-vX.Y.Z`: [releases](1)). The latest is 1.6.1."
 msgstr "NuGet 패키지 `KmipKit`(`csharp-vX.Y.Z`로 릴리스: [릴리스](1))을 추가하세요. 최신은 1.6.0입니다."
 
 #: bindings/csharp/README.md
@@ -818,7 +832,9 @@ msgid "`ClientOptions.CheckTls` reads the files and gives everything to OpenSSL,
 msgstr "`ClientOptions.CheckTls`는 연결할 때처럼 파일을 읽고 모두 OpenSSL에 넘기며 아무것도 보관하지 않습니다. 아무것도 보내지 않고 이름도 조회하지 않으므로, 프로그램은 시작할 때 구성에서 잘못된 것을 알릴 수 있습니다:"
 
 #: docs/csharp/connecting.md
-msgid "The library sends any of the three encodings over either transport. Which combinations a server accepts depends on the server: Cosmian KMS 5.30.0, for example, accepts TTLV over both and JSON over HTTPS only ([interop.md](1)). An unsupported combination shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
+#, fuzzy
+#| msgid "The library sends any of the three encodings over either transport. Which combinations a server accepts depends on the server: Cosmian KMS 5.30.0, for example, accepts TTLV over both and JSON over HTTPS only ([interop.md](1)). An unsupported combination shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
+msgid "The library sends any of the three encodings over either transport. Which combinations a server accepts depends on the server: Eviden KMS 5.30.0, for example, accepts TTLV over both and JSON over HTTPS only ([interop.md](1)). An unsupported combination shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
 msgstr "라이브러리는 세 인코딩 모두를 두 전송 방식 모두로 보냅니다. 서버가 어떤 조합을 받아들이는지는 서버에 달려 있습니다. 예를 들어 Cosmian KMS 5.30.0은 TTLV는 둘 다로, JSON은 HTTPS로만 받아들입니다([interop.md](1)). 지원하지 않는 조합은 닫힌 연결, HTTP 상태, 타임아웃으로 나타납니다([문제 해결](2))."
 
 #: docs/csharp/connecting.md
@@ -1366,7 +1382,9 @@ msgid "`item.ProtocolVersionValue()` reads a `ProtocolVersion(Major, Minor)` fro
 msgstr "`item.ProtocolVersionValue()`는 *Discover Versions*에서 `ProtocolVersion(Major, Minor)`을 읽고, 그 `ToItem()`은 하나를 만듦"
 
 #: docs/csharp/requests.md
-msgid "Cosmian KMS *Certificate Attributes*"
+#, fuzzy
+#| msgid "Cosmian KMS *Certificate Attributes*"
+msgid "Eviden KMS (formerly Cosmian KMS) *Certificate Attributes*"
 msgstr "Cosmian KMS의 *Certificate Attributes*"
 
 #: docs/csharp/requests.md
@@ -1718,15 +1736,19 @@ msgid "Program: [`KeyLifecycle.cs`](1)."
 msgstr "프로그램: [`KeyLifecycle.cs`](1)."
 
 #: docs/csharp/keys.md
-msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(id, reason)` does the right thing in every state (below)."
-msgstr "키는 *Pre-Active*로 만들어지고(아직 아무도 사용할 수 없음), *Active*가 되며, 사용을 끝낼 때 폐기합니다(*Deactivated*나 *Compromised*). KMIP는 *Pre-Active*나 *Deactivated* 상태의 객체만 파기하고(KMIP 2.1 §6.1.15), *Compromised*인 것은 *Destroyed Compromised*가 됩니다(상태 모델, §4.57). 따라서 Active인 키는 먼저 사용을 끝냅니다(*Revoke*, 또는 KMIP 3.0에서는 *Deactivate*). 이렇게 하면 모든 서버에서 동작합니다. 라이브러리는 상태를 확인하지 않으며 서버가 확인합니다. 이 규칙을 강제하지 않는 서버도 있을 수 있습니다. Cosmian KMS 5.30.0은 강제합니다([검증](1)에서 *Wrong Key Lifecycle State*로 거부함). KMIP는 *Re-key*가 이전 키의 상태를 바꾼다고 정하지 않습니다. 어떤 서버는 Re-key 뒤에 이전 키를 Deactivated로 두며(Cosmian KMS 5.30.0이 그렇습니다), 그러면 폐기하지 않고 파기할 수 있습니다. Cosmian KMS 5.30.0은 사유가 침해가 아니면 아직 Pre-Active인 키의 폐기도 거부합니다. `client.Retire(id, reason)`은 모든 상태에서 올바른 일을 합니다(아래 참고)."
+#, fuzzy
+#| msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(id, reason)` does the right thing in every state (below)."
+msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Eviden KMS (formerly Cosmian KMS) 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Eviden KMS 5.30.0 does), and it can then be destroyed without revoking it. Eviden KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(id, reason)` does the right thing in every state (below)."
+msgstr "키는 *Pre-Active*로 만들어지고(아직 아무도 사용할 수 없음), *Active*가 되며, 사용을 끝낼 때 폐기합니다(*Deactivated*나 *Compromised*). KMIP는 *Pre-Active*나 *Deactivated* 상태의 객체만 파기하고(KMIP 2.1 §6.1.15), *Compromised*인 것은 *Destroyed Compromised*가 됩니다(상태 모델, §4.57). 따라서 Active인 키는 먼저 사용을 끝냅니다(*Revoke*, 또는 KMIP 3.0에서는 *Deactivate*). 이렇게 하면 모든 서버에서 동작합니다. 라이브러리는 상태를 확인하지 않으며 서버가 확인합니다. 이 규칙을 강제하지 않는 서버도 있을 수 있습니다. Cosmian KMS 5.30.0은 강제합니다([검증](1)에서 *Wrong Key Lifecycle State*로 거부함). KMIP는 *Re-key*가 이전 키의 상태를 바꾼다고 정하지 않습니다. 어떤 서버는 Re-key 뒤에 이전 키를 Deactivated로 두며(Cosmian KMS 5.30.0이 그렇습니다), 그러면 폐기하지 않고 파기할 수 있습니다. Cosmian KMS 5.30.0은 사유가 침해가 아니면 아직 Pre-Active인 키의 폐기도 거부합니다. `client.retire(id, reason)`은 모든 상태에서 올바른 일을 합니다(아래 참고)."
 
 #: docs/csharp/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.Deactivate(...)`), which 2.0 and 2.1 do not have. `client.Retire(...)` sends whichever is appropriate for the negotiated version."
 msgstr "**KMIP 3.0에서 *Revoke*는** 사유가 무엇이든 **항상 객체를 Compromised로 만듭니다**(§6.1.51). 침해되지 않은 키의 사용을 끝내려면 2.0과 2.1에는 없는 *Deactivate*(`client.Deactivate(...)`)가 있습니다. `client.Retire(...)`는 협상한 버전에 맞는 것을 보냅니다."
 
 #: docs/csharp/keys.md
-msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key (including the old key after a *Re-key*) with *Permission Denied*; `client.Export(...)` returns the key ([D17](1))."
+#, fuzzy
+#| msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key (including the old key after a *Re-key*) with *Permission Denied*; `client.Export(...)` returns the key ([D17](1))."
+msgid "Eviden KMS 5.30.0 refuses a *Get* of a Deactivated key (including the old key after a *Re-key*) with *Permission Denied*; `client.Export(...)` returns the key ([D17](1))."
 msgstr "Cosmian KMS 5.30.0은 Deactivated인 키(*Re-key* 뒤의 이전 키 포함)의 *Get*을 *Permission Denied*로 거부합니다. `client.Export(...)`는 키를 반환합니다([D17](1))."
 
 #: docs/csharp/keys.md
@@ -1862,7 +1884,9 @@ msgid "The DER bytes can be loaded directly into `new X509Certificate2(der)` if 
 msgstr "필요하면 DER 바이트를 `new X509Certificate2(der)`로 바로 불러올 수 있습니다."
 
 #: docs/csharp/keys.md
-msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed)."
+#, fuzzy
+#| msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed)."
+msgid "The request names no authority, and KMIP leaves to the server which one signs then. Eviden KMS 5.30.0 signs with the private key of the same pair (self-signed)."
 msgstr "요청은 인증 기관을 지정하지 않으며, 그때 어느 것이 서명할지는 KMIP가 서버에 맡깁니다. Cosmian KMS 5.30.0은 같은 쌍의 개인 키로 서명합니다(자체 서명)."
 
 #: docs/csharp/keys.md
@@ -1874,7 +1898,9 @@ msgid "An existing certificate is stored with `client.Register(Structures.Certif
 msgstr "기존 인증서는 `client.Register(Structures.Certificate(CertificateType.X509, der))`로 저장합니다."
 
 #: docs/csharp/keys.md
-msgid "Servers vary in how they accept certificate subjects. Cosmian KMS 5.30.0 requires its own *Certificate Attributes* vendor structure, built with `Cosmian.CertificateAttributes` ([vendor extensions](1))."
+#, fuzzy
+#| msgid "Servers vary in how they accept certificate subjects. Cosmian KMS 5.30.0 requires its own *Certificate Attributes* vendor structure, built with `Cosmian.CertificateAttributes` ([vendor extensions](1))."
+msgid "Servers vary in how they accept certificate subjects. Eviden KMS 5.30.0 requires its own *Certificate Attributes* vendor structure, built with `Cosmian.CertificateAttributes` ([vendor extensions](1))."
 msgstr "인증서의 주체를 받는 방식은 서버마다 다릅니다. Cosmian KMS 5.30.0은 `Cosmian.CertificateAttributes`로 만드는 자체 벤더 구조체 *Certificate Attributes*를 요구합니다([벤더 확장](1))."
 
 #: docs/csharp/cryptography.md
@@ -3366,7 +3392,9 @@ msgid "**Raw bytes.** `results.RawTtlv`, `results.RawJson`, `results.RawXml`, an
 msgstr "**원시 바이트.** `results.RawTtlv`, `results.RawJson`, `results.RawXml`, `results.Raw(encoding)`은 항목이 실패했어도 주고받은 메시지의 사본을 반환합니다."
 
 #: docs/csharp/batches.md
-msgid "**JSON and Cosmian KMS.** Cosmian KMS 5.30.0 requires hexadecimal enumerations for batch placeholders in JSON, which `Profile.Find(\"Cosmian KMS\", \"5.30.0\")` sets automatically."
+#, fuzzy
+#| msgid "**JSON and Cosmian KMS.** Cosmian KMS 5.30.0 requires hexadecimal enumerations for batch placeholders in JSON, which `Profile.Find(\"Cosmian KMS\", \"5.30.0\")` sets automatically."
+msgid "**JSON and Eviden KMS.** Eviden KMS 5.30.0 requires hexadecimal enumerations for batch placeholders in JSON, which `Profile.Find(\"Cosmian KMS\", \"5.30.0\")` sets automatically."
 msgstr "**JSON과 Cosmian KMS.** Cosmian KMS 5.30.0은 JSON에서 배치의 자리 표시자에 16진수 열거형을 요구하며, `Profile.Find(\"Cosmian KMS\", \"5.30.0\")`이 이를 자동으로 설정합니다."
 
 #: docs/csharp/batches.md
@@ -4622,11 +4650,15 @@ msgid "`Probe.Cleanup` can be retried safely and destroys only objects recorded 
 msgstr "`Probe.Cleanup`은 안전하게 다시 시도할 수 있으며, 프로브가 기록한 객체만 파기합니다. 생성 기록이 없으면 원래의 `.WithRun(runId)`를 넘겨, *Name*으로 하는 *Locate*를 지원하는 서버에서 이름의 접두사(`kmipkit-probe-`)로 찾을 수 있습니다. 남은 것이 없으면(`ProbeRemains.Left`가 없음) 생성 기록 파일을 삭제해도 됩니다."
 
 #: docs/csharp/vendors.md
-msgid "Part of the [C# guide](1). KMIP allows vendors to define custom tags and enumeration values. Programs using only standard KMIP need nothing on this page. [vendors.md](2) explains the cross-language rules and [what is included](3) (currently Cosmian KMS)."
+#, fuzzy
+#| msgid "Part of the [C# guide](1). KMIP allows vendors to define custom tags and enumeration values. Programs using only standard KMIP need nothing on this page. [vendors.md](2) explains the cross-language rules and [what is included](3) (currently Cosmian KMS)."
+msgid "Part of the [C# guide](1). KMIP allows vendors to define custom tags and enumeration values. Programs using only standard KMIP need nothing on this page. [vendors.md](2) explains the cross-language rules and [what is included](3) (currently Eviden KMS, formerly Cosmian KMS)."
 msgstr "[C# 가이드](1)의 일부입니다. KMIP에서는 벤더가 자체 태그와 열거형 값을 정의할 수 있습니다. 표준 KMIP만 사용하는 프로그램에는 이 페이지의 어떤 것도 필요 없습니다. 모든 언어에 적용되는 규칙과 [포함된 것](3)(현재 Cosmian KMS)은 [vendors.md](2)가 설명합니다."
 
 #: docs/csharp/vendors.md
-msgid "Cosmian KMS tags and enumeration values as `uint` constants, plus `Cosmian.Product` (`\"Cosmian KMS\"`). Generated from `vendors/`."
+#, fuzzy
+#| msgid "Cosmian KMS tags and enumeration values as `uint` constants, plus `Cosmian.Product` (`\"Cosmian KMS\"`). Generated from `vendors/`."
+msgid "Eviden KMS tags and enumeration values as `uint` constants, plus `Cosmian.Product` (`\"Cosmian KMS\"`). Generated from `vendors/`."
 msgstr "`uint` 상수로 된 Cosmian KMS의 태그와 열거형 값, 그리고 `Cosmian.Product`(`\"Cosmian KMS\"`). `vendors/`에서 생성합니다."
 
 #: docs/csharp/vendors.md
@@ -4638,7 +4670,9 @@ msgid "Registers the vendor product on a connection: a request that uses what th
 msgstr "연결에 벤더 제품을 등록합니다. 제품의 버전에 없는 것을 사용하는 요청은 보내지 않고 실패하며, JSON과 XML에서 제품의 이름을 읽습니다. 쓰는 것은 `ExtensionNames.ByName`일 때만입니다([아래](1))."
 
 #: docs/csharp/vendors.md
-msgid "Typed builder for Cosmian KMS's *Certificate Attributes* structure ([below](1))."
+#, fuzzy
+#| msgid "Typed builder for Cosmian KMS's *Certificate Attributes* structure ([below](1))."
+msgid "Typed builder for Eviden KMS's *Certificate Attributes* structure ([below](1))."
 msgstr "Cosmian KMS의 구조체 *Certificate Attributes*를 위한 타입이 있는 빌더([아래](1))."
 
 #: docs/csharp/vendors.md
@@ -4678,8 +4712,10 @@ msgid "Inside the class of the product, `Tag` has its tags (`Cosmian.Tag.Certifi
 msgstr "제품의 클래스 안에서 `Tag`에는 그 태그가 있고(`Cosmian.Tag.CertificateAttributes`), 표준 열거형의 이름인 클래스에는 거기에 추가하는 값이 있습니다(`Cosmian.CryptographicAlgorithm.Covercrypt`, `Cosmian.RecommendedCurve.CurveEd25519`). [`Certificate.cs`](1)는 `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`일 때 벤더 속성을 보내는 것을 보여 줍니다."
 
 #: docs/csharp/vendors.md
-msgid "A request with a list of attributes takes one with `.WithVendorAttribute(name, value)`, and `Attributes` with `AddVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr "속성 목록이 있는 요청은 `.WithVendorAttribute(name, value)`로, `Attributes`는 `AddVendorAttribute(name, value)`로 하나를 받습니다. Cosmian KMS의 이름은 각각 벤더가 있는 상수입니다([목록](1)). 1년 동안 유효한 인증서:"
+#, fuzzy
+#| msgid "A request with a list of attributes takes one with `.vendorAttribute(name, value)`, and `Attributes` with `addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+msgid "A request with a list of attributes takes one with `.WithVendorAttribute(name, value)`, and `Attributes` with `AddVendorAttribute(name, value)`. The names of Eviden KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+msgstr "속성 목록이 있는 요청은 `.vendorAttribute(name, value)`로, `Attributes`는 `addVendorAttribute(name, value)`로 하나를 받습니다. Cosmian KMS의 이름은 각각 벤더가 있는 상수입니다([목록](1)). 1년 동안 유효한 인증서:"
 
 #: docs/csharp/vendors.md
 msgid "`Item` with the tag `Tag.AttributeValue`"
@@ -4690,7 +4726,9 @@ msgid "For a server that was given another vendor, write the pair: `(\"other\", 
 msgstr "다른 벤더를 지정한 서버에는 쌍을 쓰세요: `(\"other\", Cosmian.Attribute.Tag.AttributeName)`."
 
 #: docs/csharp/vendors.md
-msgid "Standard KMIP passes certificate subject and issuer fields as individual attributes (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Cosmian KMS 5.30.0 expects its own *Certificate Attributes* structure (`Cosmian.Tag.CertificateAttributes`, `0x540001`) containing all 24 subject and issuer fields ([interop.md](1)). `Cosmian.CertificateAttributes` provides get/set properties and `With...` methods for all 24 fields (`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`) and `.ToItem()`:"
+#, fuzzy
+#| msgid "Standard KMIP passes certificate subject and issuer fields as individual attributes (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Cosmian KMS 5.30.0 expects its own *Certificate Attributes* structure (`Cosmian.Tag.CertificateAttributes`, `0x540001`) containing all 24 subject and issuer fields ([interop.md](1)). `Cosmian.CertificateAttributes` provides get/set properties and `With...` methods for all 24 fields (`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`) and `.ToItem()`:"
+msgid "Standard KMIP passes certificate subject and issuer fields as individual attributes (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Eviden KMS 5.30.0 expects its own *Certificate Attributes* structure (`Cosmian.Tag.CertificateAttributes`, `0x540001`) containing all 24 subject and issuer fields ([interop.md](1)). `Cosmian.CertificateAttributes` provides get/set properties and `With...` methods for all 24 fields (`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`) and `.ToItem()`:"
 msgstr "표준 KMIP는 인증서의 주체와 발급자 필드를 개별 속성으로 넘깁니다(`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Cosmian KMS 5.30.0은 주체와 발급자 필드 24개가 모두 있는 자체 구조체 *Certificate Attributes*(`Cosmian.Tag.CertificateAttributes`, `0x540001`)를 기대합니다([interop.md](1)). `Cosmian.CertificateAttributes`는 24개 필드 모두(`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`)의 읽고 쓸 수 있는 속성과 `With...` 메서드, 그리고 `.ToItem()`을 제공합니다:"
 
 #: docs/csharp/vendors.md
@@ -5714,7 +5752,9 @@ msgid "Part of the [C# guide](1). What can be relied on today, what can change, 
 msgstr "[C# 가이드](1)의 일부입니다. 지금 의지할 수 있는 것, 바뀔 수 있는 것, .NET의 `KmipKit`이 릴리스되는 방식을 설명합니다. 프로젝트 전체의 릴리스 정책은 [릴리스](2)와 [거버넌스](3)에 있습니다."
 
 #: docs/csharp/stability.md
-msgid "`1.6.0` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](1))."
+#, fuzzy
+#| msgid "`1.6.0` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](1))."
+msgid "`1.6.1` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](1))."
 msgstr "`bindings/csharp/src/KmipKit/KmipKit.csproj`의 `1.6.0`(첫 릴리스는 1.0.0). C 라이브러리의 버전과는 독립적입니다([릴리스](1))."
 
 #: docs/csharp/stability.md
@@ -5722,7 +5762,9 @@ msgid "Release line"
 msgstr "릴리스 계열"
 
 #: docs/csharp/stability.md
-msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.6.0`](1) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](2))."
+#, fuzzy
+#| msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.6.0`](1) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](2))."
+msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.6.1`](1) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](2))."
 msgstr "태그는 `csharp-vX.Y.Z`입니다(최신은 [`csharp-v1.6.0`](1)). 릴리스 워크플로가 `KmipKit.X.Y.Z.nupkg`를 빌드하고(`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), GitHub 릴리스에 첨부하고, NuGet에 게시합니다([릴리스](2))."
 
 #: docs/csharp/stability.md

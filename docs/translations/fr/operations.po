@@ -574,7 +574,9 @@ msgid "**A mask that asks too much**: a private key that signs and a public key 
 msgstr "**Un masque qui demande trop** : une clé privée qui signe et une clé publique qui vérifie ont chacune leur propre *Cryptographic Usage Mask* : un seul masque pour les deux demande à chaque clé ce que fait l'autre."
 
 #: docs/rust/operations/create-key-pair.md
-msgid "**An elliptic curve is missing**: with EC keys, give the *Recommended Curve* in the *Cryptographic Domain Parameters*. Cosmian KMS 5.30.0 gives an X25519 key for EC with the length 256 and no curve."
+#, fuzzy
+#| msgid "**An elliptic curve is missing**: with EC keys, give the *Recommended Curve* in the *Cryptographic Domain Parameters*. Cosmian KMS 5.30.0 gives an X25519 key for EC with the length 256 and no curve."
+msgid "**An elliptic curve is missing**: with EC keys, give the *Recommended Curve* in the *Cryptographic Domain Parameters*. Eviden KMS (formerly Cosmian KMS) 5.30.0 gives an X25519 key for EC with the length 256 and no curve."
 msgstr "**Il manque une courbe elliptique** : avec des clés EC, donnez la *Recommended Curve* dans les *Cryptographic Domain Parameters*. Cosmian KMS 5.30.0 donne une clé X25519 pour EC avec la longueur 256 et sans courbe."
 
 #: docs/rust/operations/create-key-pair.md
@@ -634,7 +636,9 @@ msgid "**The key crosses the network**, protected by TLS alone. To protect it fu
 msgstr "**La clé traverse le réseau**, protégée par TLS seulement. Pour la protéger davantage, enregistrez-la enveloppée avec une clé que les deux extrémités ont."
 
 #: docs/rust/operations/register.md
-msgid "**The type is refused**: not every server stores every object type, or every *Key Format Type* (Cosmian KMS 5.30.0 stores no *Certificate Request*). *Query* says which types it has."
+#, fuzzy
+#| msgid "**The type is refused**: not every server stores every object type, or every *Key Format Type* (Cosmian KMS 5.30.0 stores no *Certificate Request*). *Query* says which types it has."
+msgid "**The type is refused**: not every server stores every object type, or every *Key Format Type* (Eviden KMS 5.30.0, formerly Cosmian KMS, stores no *Certificate Request*). *Query* says which types it has."
 msgstr "**Le type est refusé** : tous les serveurs ne stockent pas tous les types d'objet, ni tous les *Key Format Type* (Cosmian KMS 5.30.0 ne stocke pas de *Certificate Request*). *Query* dit quels types il a."
 
 #: docs/rust/operations/register.md
@@ -762,7 +766,9 @@ msgid "**The length is missing**: the attributes of the new object have to give 
 msgstr "**Il manque la longueur** : les attributs du nouvel objet doivent donner sa *Cryptographic Length*, et son algorithme si c'est une clé symétrique."
 
 #: docs/rust/operations/derive-key.md
-msgid "**The method is not supported**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 all have PBKDF2, HASH and HMAC; of the three, only Cosmian has HKDF."
+#, fuzzy
+#| msgid "**The method is not supported**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 all have PBKDF2, HASH and HMAC; of the three, only Cosmian has HKDF."
+msgid "**The method is not supported**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 all have PBKDF2, HASH and HMAC; of the three, only Eviden KMS has HKDF."
 msgstr "**La méthode n'est pas prise en charge** : Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 et PQCToday KMIP 0.17.0 ont tous PBKDF2, HASH et HMAC ; des trois, seul Cosmian a HKDF."
 
 #: docs/rust/operations/derive-key.md
@@ -834,7 +840,9 @@ msgid "**The threshold and the method do not agree**: with XOR every part is nee
 msgstr "**Le seuil et la méthode ne s'accordent pas** : avec XOR il faut toutes les parts, donc le seuil est le nombre de parts."
 
 #: docs/rust/operations/create-split-key.md
-msgid "**The method is not supported**: Cosmian KMS 5.30.0 has XOR alone."
+#, fuzzy
+#| msgid "**The method is not supported**: Cosmian KMS 5.30.0 has XOR alone."
+msgid "**The method is not supported**: Eviden KMS (formerly Cosmian KMS) 5.30.0 has XOR alone."
 msgstr "**La méthode n'est pas prise en charge** : Cosmian KMS 5.30.0 n'a que XOR."
 
 #: docs/rust/operations/create-split-key.md
@@ -1122,7 +1130,9 @@ msgid "A server may also refuse the request instead of answering with the denied
 msgstr "Un serveur peut aussi refuser la requête au lieu de répondre avec la valeur refusée. `send` renvoie alors l'erreur."
 
 #: docs/rust/operations/check.md
-msgid "In a batch, *Check* protects the requests after it: the key is read only if it has at least 1000 units of its *Usage Limits* left and may encrypt. The requests after *Locate* use the key it found, so one message does all the work. The batch stops at the first failure, so a key that may not be used is not returned: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse a *Check* of a use the key does not have. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read (KMIP 2.1 §6.1.7): look at the answer to the *Check* before using the key."
+#, fuzzy
+#| msgid "In a batch, *Check* protects the requests after it: the key is read only if it has at least 1000 units of its *Usage Limits* left and may encrypt. The requests after *Locate* use the key it found, so one message does all the work. The batch stops at the first failure, so a key that may not be used is not returned: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse a *Check* of a use the key does not have. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read (KMIP 2.1 §6.1.7): look at the answer to the *Check* before using the key."
+msgid "In a batch, *Check* protects the requests after it: the key is read only if it has at least 1000 units of its *Usage Limits* left and may encrypt. The requests after *Locate* use the key it found, so one message does all the work. The batch stops at the first failure, so a key that may not be used is not returned: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse a *Check* of a use the key does not have. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read (KMIP 2.1 §6.1.7): look at the answer to the *Check* before using the key."
 msgstr "Dans un lot, *Check* protège les requêtes qui le suivent : la clé n'est lue que s'il lui reste au moins 1000 unités de ses *Usage Limits* et si elle peut chiffrer. Les requêtes après *Locate* utilisent la clé qu'il a trouvée : un seul message fait donc tout le travail. Le lot s'arrête au premier échec, donc une clé qui ne peut pas être utilisée n'est pas renvoyée : Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 et PQCToday KMIP 0.17.0 refusent un *Check* d'un usage que la clé n'a pas. KMIP a une autre réponse pour un usage refusé, un succès avec les valeurs refusées et sans identifiant, après quoi le *Get* n'a pas d'objet à lire (KMIP 2.1 §6.1.7) : regardez la réponse au *Check* avant d'utiliser la clé."
 
 #: docs/rust/operations/check.md
@@ -1162,7 +1172,9 @@ msgid "**A denial may come without an error**: look at the fields of the answer.
 msgstr "**Un refus peut venir sans erreur** : regardez les champs de la réponse. Celui qui répète une valeur de la requête lui dit non."
 
 #: docs/rust/operations/check.md
-msgid "**A refusal instead**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the operation (*Incompatible Cryptographic Usage Mask*) instead of answering with the values."
+#, fuzzy
+#| msgid "**A refusal instead**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the operation (*Incompatible Cryptographic Usage Mask*) instead of answering with the values."
+msgid "**A refusal instead**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the operation (*Incompatible Cryptographic Usage Mask*) instead of answering with the values."
 msgstr "**Une requête refusée à la place** : Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 et PQCToday KMIP 0.17.0 refusent l'opération (*Incompatible Cryptographic Usage Mask*) au lieu de répondre avec les valeurs."
 
 #: docs/rust/operations/check.md
@@ -1430,7 +1442,9 @@ msgid "**Later operations fail**: an archived object is not found by *Locate*, u
 msgstr "**Des opérations suivantes échouent** : un objet archivé n'est pas trouvé par *Locate*, sauf si on le demande, ni renvoyé par *Get*."
 
 #: docs/rust/operations/archive.md
-msgid "**Not every server has it**: Cosmian KMS 5.30.0 does not. *Query* lists the operations of a server."
+#, fuzzy
+#| msgid "**Not every server has it**: Cosmian KMS 5.30.0 does not. *Query* lists the operations of a server."
+msgid "**Not every server has it**: Eviden KMS (formerly Cosmian KMS) 5.30.0 does not. *Query* lists the operations of a server."
 msgstr "**Tous les serveurs ne l'ont pas** : Cosmian KMS 5.30.0 ne l'a pas. *Query* liste les opérations d'un serveur."
 
 #: docs/rust/operations/archive.md
@@ -1498,7 +1512,9 @@ msgid "The *Offset* counts from the *Initial Date* of the new key."
 msgstr "L'*Offset* se compte à partir de l'*Initial Date* de la nouvelle clé."
 
 #: docs/rust/operations/re-key.md
-msgid "Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the *Offset* passes."
+#, fuzzy
+#| msgid "Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the *Offset* passes."
+msgid "Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Eviden KMS 5.30.0, formerly Cosmian KMS, does): with them no key is Active until the *Offset* passes."
 msgstr "Certains serveurs laissent l'ancienne clé Deactivated après le Re-key, même avec un *Offset* (Cosmian KMS 5.30.0 le fait) : avec eux, aucune clé n'est Active jusqu'à ce que l'*Offset* soit passé."
 
 #: docs/rust/operations/re-key.md
@@ -1714,7 +1730,9 @@ msgid "**An attribute is missing**: the object does not have it, or the server d
 msgstr "**Il manque un attribut** : l'objet ne l'a pas, ou le serveur ne le prend pas en charge. La réponse est la même."
 
 #: docs/rust/operations/get-attributes.md
-msgid "**The server sends one that cannot be read**: Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 write some attributes otherwise than KMIP defines them. The library can keep them apart instead of failing (the setting *unreadable attributes*)."
+#, fuzzy
+#| msgid "**The server sends one that cannot be read**: Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 write some attributes otherwise than KMIP defines them. The library can keep them apart instead of failing (the setting *unreadable attributes*)."
+msgid "**The server sends one that cannot be read**: Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 write some attributes otherwise than KMIP defines them. The library can keep them apart instead of failing (the setting *unreadable attributes*)."
 msgstr "**Le serveur en envoie un qui ne peut pas être lu** : Cosmian KMS 5.30.0 et Utimaco ESKM 8.54.9 écrivent certains attributs autrement que KMIP ne les définit. La bibliothèque peut les mettre à part au lieu d'échouer (le paramètre *unreadable attributes*)."
 
 #: docs/rust/operations/get-attributes.md
@@ -1974,7 +1992,9 @@ msgid "**The attribute is not a number, an interval, a date or a Boolean**, or i
 msgstr "**L'attribut n'est ni un nombre, ni un intervalle, ni une date, ni un booléen**, ou il est en lecture seule."
 
 #: docs/rust/operations/adjust-attribute.md
-msgid "**None of the servers tested carried it out**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refused it."
+#, fuzzy
+#| msgid "**None of the servers tested carried it out**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refused it."
+msgid "**None of the servers tested carried it out**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refused it."
 msgstr "**Aucun des serveurs testés ne l'a exécutée** : Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 et PQCToday KMIP 0.17.0 l'ont refusée."
 
 #: docs/rust/operations/adjust-attribute.md
@@ -2554,7 +2574,9 @@ msgid "**No authority is configured** in the server, or this client may not use 
 msgstr "**Aucune autorité n'est configurée** sur le serveur, ou ce client ne peut pas l'utiliser."
 
 #: docs/rust/operations/certify.md
-msgid "**The subject is missing**: without a certificate request, it goes in the attributes. Cosmian KMS 5.30.0 reads it only from a structure of its own."
+#, fuzzy
+#| msgid "**The subject is missing**: without a certificate request, it goes in the attributes. Cosmian KMS 5.30.0 reads it only from a structure of its own."
+msgid "**The subject is missing**: without a certificate request, it goes in the attributes. Eviden KMS (formerly Cosmian KMS) 5.30.0 reads it only from a structure of its own."
 msgstr "**Il manque le sujet** : sans demande de certificat, il va dans les attributs. Cosmian KMS 5.30.0 ne le lit que dans une structure qui lui est propre."
 
 #: docs/rust/operations/certify.md
@@ -2690,7 +2712,9 @@ msgid "**It is too late**: KMIP has it refused when the current certificate was 
 msgstr "**Il est trop tard** : KMIP veut qu'elle soit refusée quand le certificat actuel a été révoqué ou compromis, et demande la même chose quand il a expiré."
 
 #: docs/rust/operations/re-provision.md
-msgid "**None of the servers tested has it**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse it."
+#, fuzzy
+#| msgid "**None of the servers tested has it**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse it."
+msgid "**None of the servers tested has it**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse it."
 msgstr "**Aucun des serveurs testés ne l'a** : Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 et PQCToday KMIP 0.17.0 la refusent."
 
 #: docs/rust/operations/re-provision.md
@@ -2946,7 +2970,9 @@ msgid "**The ticket is not sent by itself**: it goes as a credential in the requ
 msgstr "**Le ticket ne s'envoie pas tout seul** : il va comme information d'identification dans les requêtes qui suivent."
 
 #: docs/rust/operations/login.md
-msgid "**The ticket may not be what authenticates**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 give a ticket, and also do the request without any credential."
+#, fuzzy
+#| msgid "**The ticket may not be what authenticates**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 give a ticket, and also do the request without any credential."
+msgid "**The ticket may not be what authenticates**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 give a ticket, and also do the request without any credential."
 msgstr "**Ce n'est peut-être pas le ticket qui authentifie** : Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 et PQCToday KMIP 0.17.0 donnent un ticket, et exécutent aussi la requête sans aucune information d'identification."
 
 #: docs/rust/operations/login.md
@@ -2986,7 +3012,9 @@ msgid "**The ticket is a credential**: send it by a safe way."
 msgstr "**Le ticket est une information d'identification** : envoyez-le par un moyen sûr."
 
 #: docs/rust/operations/delegated-login.md
-msgid "**None of the servers tested carried it out**: Cosmian KMS 5.30.0 and PQCToday KMIP 0.17.0 do not have it, and Utimaco ESKM 8.54.9 denied it."
+#, fuzzy
+#| msgid "**None of the servers tested carried it out**: Cosmian KMS 5.30.0 and PQCToday KMIP 0.17.0 do not have it, and Utimaco ESKM 8.54.9 denied it."
+msgid "**None of the servers tested carried it out**: Eviden KMS (formerly Cosmian KMS) 5.30.0 and PQCToday KMIP 0.17.0 do not have it, and Utimaco ESKM 8.54.9 denied it."
 msgstr "**Aucun des serveurs testés ne l'a exécutée** : Cosmian KMS 5.30.0 et PQCToday KMIP 0.17.0 ne l'ont pas, et Utimaco ESKM 8.54.9 l'a refusée."
 
 #: docs/rust/operations/delegated-login.md
@@ -3058,7 +3086,9 @@ msgid "**Nothing else can be sent meanwhile**: until the roles are exchanged bac
 msgstr "**Rien d'autre ne peut être envoyé entre-temps** : jusqu'à ce que les rôles soient échangés de nouveau, cette extrémité ne fait que répondre."
 
 #: docs/rust/operations/set-endpoint-role.md
-msgid "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 does; Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 refuse it."
+#, fuzzy
+#| msgid "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 does; Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 refuse it."
+msgid "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 does; Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 refuse it."
 msgstr "**Tous les serveurs ne l'ont pas** : parmi les serveurs testés, PQCToday KMIP 0.17.0 l'a ; Cosmian KMS 5.30.0 et Utimaco ESKM 8.54.9 la refusent."
 
 #: docs/rust/operations/set-endpoint-role.md
@@ -3234,7 +3264,9 @@ msgid "**The correlation value has to be sent back**: the one an answer brings g
 msgstr "**La valeur de corrélation doit être renvoyée** : celle qu'apporte une réponse va dans la requête suivante."
 
 #: docs/rust/operations/pkcs11.md
-msgid "**None of the servers tested carried it out**: Cosmian KMS 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 does not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP."
+#, fuzzy
+#| msgid "**None of the servers tested carried it out**: Cosmian KMS 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 does not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP."
+msgid "**None of the servers tested carried it out**: Eviden KMS (formerly Cosmian KMS) 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 does not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP."
 msgstr "**Aucun des serveurs testés ne l'a exécutée** : Cosmian KMS 5.30.0 demande un Crypto Officer qui n'était pas configuré, Utimaco ESKM 8.54.9 ne l'a pas, et ce que répond PQCToday KMIP 0.17.0 n'est pas du KMIP valide."
 
 #: docs/rust/operations/interop.md
@@ -4130,7 +4162,9 @@ msgid "Asks whether a key may be used to encrypt. A denial can be a success that
 msgstr "Demande si une clé peut servir à chiffrer. Un refus peut être un succès qui renvoie l'usage qui n'est pas permis, ou un refus du serveur."
 
 #: docs/c/operations/check.md
-msgid "Finds a key by name, checks it and reads it, in one message. Each request works on the object of the one before it, the *ID Placeholder*, and the batch stops at the first failure: if the server refuses the *Check*, the key never reaches the program. Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse a *Check* of a use the key does not have. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read (KMIP 2.1 §6.1.7): the function looks at the answer to the *Check* and does not read the key."
+#, fuzzy
+#| msgid "Finds a key by name, checks it and reads it, in one message. Each request works on the object of the one before it, the *ID Placeholder*, and the batch stops at the first failure: if the server refuses the *Check*, the key never reaches the program. Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse a *Check* of a use the key does not have. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read (KMIP 2.1 §6.1.7): the function looks at the answer to the *Check* and does not read the key."
+msgid "Finds a key by name, checks it and reads it, in one message. Each request works on the object of the one before it, the *ID Placeholder*, and the batch stops at the first failure: if the server refuses the *Check*, the key never reaches the program. Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse a *Check* of a use the key does not have. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read (KMIP 2.1 §6.1.7): the function looks at the answer to the *Check* and does not read the key."
 msgstr "Trouve une clé par son nom, la vérifie et la lit, en un seul message. Chaque requête travaille sur l'objet de la précédente, l'*ID Placeholder*, et le lot s'arrête au premier échec : si le serveur refuse le *Check*, la clé n'arrive jamais au programme. Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 et PQCToday KMIP 0.17.0 refusent un *Check* d'un usage que la clé n'a pas. KMIP a une autre réponse pour un usage refusé, un succès avec les valeurs refusées et sans identifiant, après quoi le *Get* n'a pas d'objet à lire (KMIP 2.1 §6.1.7) : la fonction regarde la réponse au *Check* et ne lit pas la clé."
 
 #: docs/c/operations/check.md
@@ -5598,12 +5632,16 @@ msgid "Check (Java)"
 msgstr "Check (Java)"
 
 #: docs/java/operations/check.md
-msgid "Asks whether a key may be used to encrypt. The answer repeats a value of the request only if it is the reason to say no. A server may refuse instead, and then the call throws a `KmipServerException` (*Incompatible Cryptographic Usage Mask*): Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 do."
+#, fuzzy
+#| msgid "Asks whether a key may be used to encrypt. The answer repeats a value of the request only if it is the reason to say no. A server may refuse instead, and then the call throws a `KmipServerException` (*Incompatible Cryptographic Usage Mask*): Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 do."
+msgid "Asks whether a key may be used to encrypt. The answer repeats a value of the request only if it is the reason to say no. A server may refuse instead, and then the call throws a `KmipServerException` (*Incompatible Cryptographic Usage Mask*): Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 do."
 msgstr "Demande si une clé peut servir à chiffrer. La réponse ne répète une valeur de la requête que si c'est la raison de dire non. Un serveur peut refuser à la place, et l'appel lève alors une `KmipServerException` (*Incompatible Cryptographic Usage Mask*) : c'est ce que font Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 et PQCToday KMIP 0.17.0."
 
 #: docs/java/operations/check.md
-msgid "Finds a key by its name, checks that it may wrap, and reads it, all in one message. Each request acts on the object of the one before, the *ID Placeholder*. The batch stops at the first failure, so a key that may not be used is not returned: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
-msgstr "Trouve une clé par son nom, vérifie qu'elle peut envelopper, et la lit, le tout dans un seul message. Chaque requête agit sur l'objet de la précédente, l'*ID Placeholder*. Le lot s'arrête au premier échec, donc une clé qui ne peut pas être utilisée n'est pas renvoyée : Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 et PQCToday KMIP 0.17.0 refusent le *Check*. KMIP a une autre réponse pour un usage refusé, un succès avec les valeurs refusées et sans identifiant, après quoi le *Get* n'a pas d'objet à lire : regardez la réponse au *Check* avant d'utiliser la clé."
+#, fuzzy
+#| msgid "Finds a key by its name, checks it and reads it, in one message. Each request acts on the object of the one before it (the *ID Placeholder*). The batch stops at the first failure, so a key that may not be used is not returned: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
+msgid "Finds a key by its name, checks that it may wrap, and reads it, all in one message. Each request acts on the object of the one before, the *ID Placeholder*. The batch stops at the first failure, so a key that may not be used is not returned: Eviden KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
+msgstr "Trouve une clé par son nom, la vérifie et la lit, en un seul message. Chaque requête agit sur l'objet de la précédente (l'*ID Placeholder*). Le lot s'arrête au premier échec, donc une clé qui ne peut pas être utilisée n'est pas renvoyée : Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 et PQCToday KMIP 0.17.0 refusent le *Check*. KMIP a une autre réponse pour un usage refusé, un succès avec les valeurs refusées et sans identifiant, après quoi le *Get* n'a pas d'objet à lire : regardez la réponse au *Check* avant d'utiliser la clé."
 
 #: docs/java/operations/check.md
 msgid "`results.get(...)` throws the error of that request if it failed ([batches](1))."
@@ -5766,7 +5804,9 @@ msgid "Prepares today the key of tomorrow. The *Offset* is how many seconds pass
 msgstr "Prépare aujourd'hui la clé de demain. L'*Offset* est le nombre de secondes qui passent avant que la nouvelle clé devienne active, ce qui donne à chaque programme le temps de la connaître. La deuxième méthode va d'une ancienne clé à celle qui l'a remplacée, avec le lien que le serveur laisse."
 
 #: docs/java/operations/re-key.md
-msgid "The name moves to the new key at once, not when it becomes active. Until then, a program that looks for the key by its name has to ask for the one whose *State* is *Active* and, if there is none, follow with the old key. Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the *Offset* passes."
+#, fuzzy
+#| msgid "The name moves to the new key at once, not when it becomes active. Until then, a program that looks for the key by its name has to ask for the one whose *State* is *Active* and, if there is none, follow with the old key. Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the *Offset* passes."
+msgid "The name moves to the new key at once, not when it becomes active. Until then, a program that looks for the key by its name has to ask for the one whose *State* is *Active* and, if there is none, follow with the old key. Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Eviden KMS 5.30.0, formerly Cosmian KMS, does): with them no key is Active until the *Offset* passes."
 msgstr "Le nom passe à la nouvelle clé immédiatement, pas quand elle devient active. Jusque-là, un programme qui cherche la clé par son nom doit demander celle dont le *State* est *Active* et, s'il n'y en a pas, continuer avec l'ancienne. Certains serveurs laissent l'ancienne clé Deactivated après le Re-key, même avec un *Offset* (Cosmian KMS 5.30.0 le fait) : avec eux, aucune clé n'est Active jusqu'à ce que l'*Offset* soit passé."
 
 #: docs/java/operations/re-key-key-pair.md
@@ -7958,7 +7998,9 @@ msgid "Issue an X.509 certificate for a public key from a PKCS#10 CSR using the 
 msgstr "Émettre un certificat X.509 pour une clé publique à partir d'une CSR PKCS#10 avec le raccourci :"
 
 #: docs/cpp/operations/certify.md
-msgid "Certify a public key with explicit attributes and the subject as Cosmian KMS reads it (an attribute of its own) using `CertifyRequest`:"
+#, fuzzy
+#| msgid "Certify a public key with explicit attributes and the subject as Cosmian KMS reads it (an attribute of its own) using `CertifyRequest`:"
+msgid "Certify a public key with explicit attributes and the subject as Eviden KMS (formerly Cosmian KMS) reads it (an attribute of its own) using `CertifyRequest`:"
 msgstr "Certifier une clé publique avec des attributs explicites et le sujet tel que Cosmian KMS le lit (un attribut qui lui est propre), avec `CertifyRequest` :"
 
 #: docs/cpp/operations/certify.md
@@ -8738,8 +8780,10 @@ msgid "Asks whether a key may encrypt, without encrypting anything."
 msgstr "Demande si une clé peut chiffrer, sans rien chiffrer."
 
 #: docs/python/operations/check.md
-msgid "What *Check* was made for: find a key by its name, check it and read it, in one message. Each request works on the object of the one before (`Id.placeholder()`). The batch stops at the first failure, so a key that may not be used is not sent: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
-msgstr "Ce pour quoi *Check* a été fait : trouver une clé par son nom, la vérifier et la lire, en un seul message. Chaque requête travaille sur l'objet de la précédente (`Id.placeholder()`). Le lot s'arrête au premier échec, donc une clé qui ne peut pas être utilisée n'est pas envoyée : Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 et PQCToday KMIP 0.17.0 refusent le *Check*. KMIP a une autre réponse pour un usage refusé, un succès avec les valeurs refusées et sans identifiant, après quoi le *Get* n'a pas d'objet à lire : regardez la réponse au *Check* avant d'utiliser la clé."
+#, fuzzy
+#| msgid "What *Check* was made for: find a key by its name, check it and read it, in one message. Each request works on the object of the one before (`Id.placeholder()`). If the check fails, the key is not sent: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
+msgid "What *Check* was made for: find a key by its name, check it and read it, in one message. Each request works on the object of the one before (`Id.placeholder()`). The batch stops at the first failure, so a key that may not be used is not sent: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
+msgstr "Ce pour quoi *Check* a été fait : trouver une clé par son nom, la vérifier et la lire, en un seul message. Chaque requête travaille sur l'objet de la précédente (`Id.placeholder()`). Si la vérification échoue, la clé n'est pas envoyée : Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 et PQCToday KMIP 0.17.0 refusent le *Check*. KMIP a une autre réponse pour un usage refusé, un succès avec les valeurs refusées et sans identifiant, après quoi le *Get* n'a pas d'objet à lire : regardez la réponse au *Check* avant d'utiliser la clé."
 
 #: docs/python/operations/check.md
 msgid "The last line raises an error if the server did not return the key: `NotPerformed`, if it stopped before it."
@@ -8862,7 +8906,9 @@ msgid "Prepares the change of a key one week before. With *Offset*, the new key 
 msgstr "Prépare le changement d'une clé une semaine avant. Avec *Offset*, la nouvelle clé devient Active d'elle-même après ce temps, et le programme suit le *Link* de l'ancienne clé pour trouver sa remplaçante."
 
 #: docs/python/operations/re-key.md
-msgid "*Offset* counts from the moment the new key is made (its *Initial Date*). Until the week passes the new key is Pre-Active, and the old one is the one to encrypt with. Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the *Offset* passes."
+#, fuzzy
+#| msgid "*Offset* counts from the moment the new key is made (its *Initial Date*). Until the week passes the new key is Pre-Active, and the old one is the one to encrypt with. Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the *Offset* passes."
+msgid "*Offset* counts from the moment the new key is made (its *Initial Date*). Until the week passes the new key is Pre-Active, and the old one is the one to encrypt with. Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Eviden KMS 5.30.0, formerly Cosmian KMS, does): with them no key is Active until the *Offset* passes."
 msgstr "L'*Offset* se compte à partir du moment où la nouvelle clé est créée (son *Initial Date*). Jusqu'à la fin de la semaine, la nouvelle clé est Pre-Active, et c'est avec l'ancienne qu'il faut chiffrer. Certains serveurs laissent l'ancienne clé Deactivated après le Re-key, même avec un *Offset* (Cosmian KMS 5.30.0 le fait) : avec eux, aucune clé n'est Active jusqu'à ce que l'*Offset* soit passé."
 
 #: docs/python/operations/re-key-key-pair.md
@@ -9298,7 +9344,9 @@ msgid "Checks at the start that the server has what the program needs, so that i
 msgstr "Vérifie au début que le serveur a ce dont le programme a besoin, pour qu'il n'échoue pas au milieu de son travail."
 
 #: docs/python/operations/query.md
-msgid "Some servers do not say their profiles (Cosmian KMS 5.30.0 gives none), and a server may list an operation and refuse it to this client (Utimaco ESKM 8.54.9 does with *Obliterate*, in KMIP 3.0). Treat the answer as a help, and the error of the operation as what counts."
+#, fuzzy
+#| msgid "Some servers do not say their profiles (Cosmian KMS 5.30.0 gives none), and a server may list an operation and refuse it to this client (Utimaco ESKM 8.54.9 does with *Obliterate*, in KMIP 3.0). Treat the answer as a help, and the error of the operation as what counts."
+msgid "Some servers do not say their profiles (Eviden KMS 5.30.0, formerly Cosmian KMS, gives none), and a server may list an operation and refuse it to this client (Utimaco ESKM 8.54.9 does with *Obliterate*, in KMIP 3.0). Treat the answer as a help, and the error of the operation as what counts."
 msgstr "Certains serveurs ne disent pas leurs profils (Cosmian KMS 5.30.0 n'en donne aucun), et un serveur peut lister une opération et la refuser à ce client (Utimaco ESKM 8.54.9 le fait avec *Obliterate*, en KMIP 3.0). Prenez la réponse comme une aide, et l'erreur de l'opération comme ce qui compte."
 
 #: docs/python/operations/ping.md
@@ -9954,7 +10002,9 @@ msgid "Asks whether a key may encrypt. A server says no in one of two ways: with
 msgstr "Demande si une clé peut chiffrer. Un serveur dit non de deux façons : avec le masque dans la réponse, comme le dit KMIP, ou avec une erreur."
 
 #: docs/go/operations/check.md
-msgid "Finds a key by its name, checks it and reads it, in one message. Each request acts on the object of the one before it (the *ID Placeholder*). The batch stops at the first failure, so a key that may not be used is not returned: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
+#, fuzzy
+#| msgid "Finds a key by its name, checks it and reads it, in one message. Each request acts on the object of the one before it (the *ID Placeholder*). The batch stops at the first failure, so a key that may not be used is not returned: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
+msgid "Finds a key by its name, checks it and reads it, in one message. Each request acts on the object of the one before it (the *ID Placeholder*). The batch stops at the first failure, so a key that may not be used is not returned: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
 msgstr "Trouve une clé par son nom, la vérifie et la lit, en un seul message. Chaque requête agit sur l'objet de la précédente (l'*ID Placeholder*). Le lot s'arrête au premier échec, donc une clé qui ne peut pas être utilisée n'est pas renvoyée : Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 et PQCToday KMIP 0.17.0 refusent le *Check*. KMIP a une autre réponse pour un usage refusé, un succès avec les valeurs refusées et sans identifiant, après quoi le *Get* n'a pas d'objet à lire : regardez la réponse au *Check* avant d'utiliser la clé."
 
 #: docs/go/operations/activate.md
@@ -10082,7 +10132,9 @@ msgid "A rotation announced in advance: the new key is made today and becomes Ac
 msgstr "Une rotation annoncée à l'avance : la nouvelle clé est créée aujourd'hui et devient Active plus tard, quand chaque programme en a eu connaissance. Le serveur calcule la date à partir de l'*Offset*, en secondes."
 
 #: docs/go/operations/re-key.md
-msgid "Until that date, look the old key up by its identifier: its *Name* is already the new key's. Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the *Offset* passes."
+#, fuzzy
+#| msgid "Until that date, look the old key up by its identifier: its *Name* is already the new key's. Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the *Offset* passes."
+msgid "Until that date, look the old key up by its identifier: its *Name* is already the new key's. Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Eviden KMS 5.30.0, formerly Cosmian KMS, does): with them no key is Active until the *Offset* passes."
 msgstr "Jusqu'à cette date, cherchez l'ancienne clé par son identifiant : son *Name* est déjà celui de la nouvelle. Certains serveurs laissent l'ancienne clé Deactivated après le Re-key, même avec un *Offset* (Cosmian KMS 5.30.0 le fait) : avec eux, aucune clé n'est Active jusqu'à ce que l'*Offset* soit passé."
 
 #: docs/go/operations/re-key-key-pair.md
@@ -10270,7 +10322,9 @@ msgid "A record encrypted with additional data: here the number of the customer,
 msgstr "Un enregistrement chiffré avec des données additionnelles : ici le numéro du client, qui n'est pas secret mais ne doit pas être changé. Si l'enregistrement a été déplacé vers un autre client, ou modifié, le serveur le refuse, et le programme doit traiter ce cas à part d'un serveur qui ne répond pas."
 
 #: docs/go/operations/decrypt.md
-msgid "KMIP does not say which *Result Reason* this gets, of those it gives *Decrypt* (*Cryptographic Failure* is one, and the one Cosmian KMS 5.30.0 gives for other additional data). See which one your server gives before relying on it: with another, `decryptRecord` returns the server's error as it is. Whatever the *Result Reason* is, there is no data to use."
+#, fuzzy
+#| msgid "KMIP does not say which *Result Reason* this gets, of those it gives *Decrypt* (*Cryptographic Failure* is one, and the one Cosmian KMS 5.30.0 gives for other additional data). See which one your server gives before relying on it: with another, `decryptRecord` returns the server's error as it is. Whatever the *Result Reason* is, there is no data to use."
+msgid "KMIP does not say which *Result Reason* this gets, of those it gives *Decrypt* (*Cryptographic Failure* is one, and the one Eviden KMS 5.30.0, formerly Cosmian KMS, gives for other additional data). See which one your server gives before relying on it: with another, `decryptRecord` returns the server's error as it is. Whatever the *Result Reason* is, there is no data to use."
 msgstr "KMIP ne dit pas quelle *Result Reason* cela reçoit, parmi celles qu'il donne à *Decrypt* (*Cryptographic Failure* en est une, et celle que Cosmian KMS 5.30.0 donne pour d'autres données additionnelles). Regardez laquelle donne votre serveur avant de vous y fier : avec une autre, `decryptRecord` renvoie l'erreur du serveur telle quelle. Quelle que soit la *Result Reason*, il n'y a pas de données à utiliser."
 
 #: docs/go/operations/sign.md
@@ -10486,7 +10540,9 @@ msgid "A program that checks, when it starts, that the server has what it needs:
 msgstr "Un programme qui vérifie, au démarrage, que le serveur a ce qu'il lui faut : quelques opérations, un type d'objet et un profil. Il dit en une fois tout ce qui manque, pas à la première requête qui échoue."
 
 #: docs/go/operations/query.md
-msgid "A server may say nothing of its profiles (Cosmian KMS 5.30.0 does not): treat a missing profile as a warning if the program can work without it."
+#, fuzzy
+#| msgid "A server may say nothing of its profiles (Cosmian KMS 5.30.0 does not): treat a missing profile as a warning if the program can work without it."
+msgid "A server may say nothing of its profiles (Eviden KMS 5.30.0, formerly Cosmian KMS, does not): treat a missing profile as a warning if the program can work without it."
 msgstr "Un serveur peut ne rien dire de ses profils (Cosmian KMS 5.30.0 n'en dit rien) : traitez un profil manquant comme un avertissement si le programme peut fonctionner sans lui."
 
 #: docs/go/operations/query.md
@@ -11042,7 +11098,9 @@ msgid "Check (Node.js)"
 msgstr "Check (Node.js)"
 
 #: docs/node/operations/check.md
-msgid "What *Check* was made for: find a key by its name, check it and read it, in one message. Each request works on the object of the one before (`Id.placeholder()`). If the check fails, the key is not sent: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
+#, fuzzy
+#| msgid "What *Check* was made for: find a key by its name, check it and read it, in one message. Each request works on the object of the one before (`Id.placeholder()`). If the check fails, the key is not sent: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
+msgid "What *Check* was made for: find a key by its name, check it and read it, in one message. Each request works on the object of the one before (`Id.placeholder()`). If the check fails, the key is not sent: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
 msgstr "Ce pour quoi *Check* a été fait : trouver une clé par son nom, la vérifier et la lire, en un seul message. Chaque requête travaille sur l'objet de la précédente (`Id.placeholder()`). Si la vérification échoue, la clé n'est pas envoyée : Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 et PQCToday KMIP 0.17.0 refusent le *Check*. KMIP a une autre réponse pour un usage refusé, un succès avec les valeurs refusées et sans identifiant, après quoi le *Get* n'a pas d'objet à lire : regardez la réponse au *Check* avant d'utiliser la clé."
 
 #: docs/node/operations/check.md
@@ -11158,7 +11216,9 @@ msgid "Decrypt (Node.js)"
 msgstr "Decrypt (Node.js)"
 
 #: docs/node/operations/decrypt.md
-msgid "KMIP does not say which *Result Reason* a wrong tag gets, of those it gives *Decrypt* (*Cryptographic Failure* is one, and the one Cosmian KMS 5.30.0 gives for other additional data). See which one your server gives before relying on it: with another, `decryptRow` throws. Whatever the reason, an error means that there is no data: never use a part of it."
+#, fuzzy
+#| msgid "KMIP does not say which *Result Reason* a wrong tag gets, of those it gives *Decrypt* (*Cryptographic Failure* is one, and the one Cosmian KMS 5.30.0 gives for other additional data). See which one your server gives before relying on it: with another, `decryptRow` throws. Whatever the reason, an error means that there is no data: never use a part of it."
+msgid "KMIP does not say which *Result Reason* a wrong tag gets, of those it gives *Decrypt* (*Cryptographic Failure* is one, and the one Eviden KMS 5.30.0, formerly Cosmian KMS, gives for other additional data). See which one your server gives before relying on it: with another, `decryptRow` throws. Whatever the reason, an error means that there is no data: never use a part of it."
 msgstr "KMIP ne dit pas quelle *Result Reason* reçoit un tag incorrect, parmi celles qu'il donne à *Decrypt* (*Cryptographic Failure* en est une, et celle que Cosmian KMS 5.30.0 donne pour d'autres données additionnelles). Regardez laquelle donne votre serveur avant de vous y fier : avec une autre, `decryptRow` lève une erreur. Quelle que soit la raison, une erreur signifie qu'il n'y a pas de données : n'en utilisez jamais une partie."
 
 #: docs/node/operations/sign.md
@@ -11214,7 +11274,9 @@ msgid "Certify (Node.js)"
 msgstr "Certify (Node.js)"
 
 #: docs/node/operations/certify.md
-msgid "Who signs is the server's to say: Cosmian KMS 5.30.0 wants the issuer named in a *Link* to its private key, as here, and Utimaco ESKM 8.54.9 signs with an authority of its own. Read the certificate after issuing it, and look in the documentation of the server ([vendors](1))."
+#, fuzzy
+#| msgid "Who signs is the server's to say: Cosmian KMS 5.30.0 wants the issuer named in a *Link* to its private key, as here, and Utimaco ESKM 8.54.9 signs with an authority of its own. Read the certificate after issuing it, and look in the documentation of the server ([vendors](1))."
+msgid "Who signs is the server's to say: Eviden KMS (formerly Cosmian KMS) 5.30.0 wants the issuer named in a *Link* to its private key, as here, and Utimaco ESKM 8.54.9 signs with an authority of its own. Read the certificate after issuing it, and look in the documentation of the server ([vendors](1))."
 msgstr "C'est au serveur de dire qui signe : Cosmian KMS 5.30.0 veut que l'émetteur soit nommé dans un *Link* vers sa clé privée, comme ici, et Utimaco ESKM 8.54.9 signe avec une autorité à lui. Lisez le certificat après l'avoir émis, et regardez la documentation du serveur ([fournisseurs](1))."
 
 #: docs/node/operations/re-certify.md

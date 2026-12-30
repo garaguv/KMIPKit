@@ -42,7 +42,9 @@ msgid "Pure managed C#. A key store, or a provider that `SslStream` could use: t
 msgstr "C# gestito puro. Un archivio di chiavi, o un provider che `SslStream` possa usare: le operazioni sono del server. Due classi di `System.Security.Cryptography`, [`KmipRsa` e `KmipECDsa`](1), usano chiavi che restano nel KMS. Ciò che si calcola nel programma è la [cifratura envelope e il blind index](2), ciò che ha bisogno solo della chiave pubblica di quelle due classi, di una `KmipEd25519` o di una [`JwsKey`](3), e l'hash di un messaggio lungo da firmare. Una chiave Ed25519, per cui .NET non ha una classe, è una [`KmipEd25519`](4). Un server KMIP."
 
 #: docs/csharp.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.6.0`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+#, fuzzy
+#| msgid "Version 1.6.0 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.6.0`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgid "Version 1.6.1 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.6.1`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgstr "Versione 1.6.0 (la prima release stabile è stata la 1.0.0): su NuGet come `KmipKit`, con il tag `csharp-v1.6.0`, con un [changelog](1). Il pacchetto ha bisogno di una `kmipkit_c` dello stesso ABI (`Abi.AbiVersion`, 2), pubblicata a parte come `c-v1.6.0` ([release](2)). Solo una versione MAJOR rompe un programma, anche se [una MINOR può essere più rigorosa](3). Testata finora contro tre server reali ([cosa si è testato](4)). Vedi [stabilità](5)."
 
 #: docs/csharp.md
@@ -78,7 +80,9 @@ msgid "A whole program: connect, have the server make a key, read it back, destr
 msgstr "Un programma intero: connettersi, far creare una chiave al server, rileggerla, distruggerla. È ciò che fa [`examples/Quickstart.cs`](1), scritto qui come il `Program.cs` di un nuovo progetto; l'esempio prende anche il profilo del server da `KMIP_PROFILE`."
 
 #: docs/csharp.md
-msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Cosmian KMS 5.30.0, which writes some attributes and names its own way, pass it via `ClientOptions.WithProfile`:"
+#, fuzzy
+#| msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Cosmian KMS 5.30.0, which writes some attributes and names its own way, pass it via `ClientOptions.WithProfile`:"
+msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Eviden KMS (formerly Cosmian KMS) 5.30.0, which writes some attributes and names its own way, pass it via `ClientOptions.WithProfile`:"
 msgstr "**Un server che non segue KMIP in tutto** ha bisogno del suo profilo: le impostazioni che la libreria ha per quel prodotto e quella versione, perché il programma stesso resti standard. Per Cosmian KMS 5.30.0, che scrive a modo suo alcuni attributi e nomi, passalo con `ClientOptions.WithProfile`:"
 
 #: docs/csharp.md
@@ -286,7 +290,9 @@ msgid "In a .NET project"
 msgstr "In un progetto .NET"
 
 #: docs/csharp/install.md
-msgid "The NuGet package ID is **`KmipKit`**, published to NuGet by the release workflow with the release `csharp-vX.Y.Z` ([releases](1)). The latest is 1.6.0."
+#, fuzzy
+#| msgid "The NuGet package ID is **`KmipKit`**, published to NuGet by the release workflow with the release `csharp-vX.Y.Z` ([releases](1)). The latest is 1.6.0."
+msgid "The NuGet package ID is **`KmipKit`**, published to NuGet by the release workflow with the release `csharp-vX.Y.Z` ([releases](1)). The latest is 1.6.1."
 msgstr "L'ID del pacchetto NuGet è **`KmipKit`**, pubblicato su NuGet dal workflow di release con la release `csharp-vX.Y.Z` ([release](1)). L'ultima è la 1.6.0."
 
 #: docs/csharp/install.md
@@ -302,7 +308,9 @@ msgid "[The release of KMIPKit](1) has the NuGet package and the native library,
 msgstr "[La release di KMIPKit](1) ha il pacchetto NuGet e la libreria nativa, ognuno con la propria versione ([cosa contiene una release](2)); fino alla 1.3.0 ognuno aveva una release propria, `csharp-vX.Y.Z` e `c-vA.B.C`. Prima controlla ciò che scarichi con i suoi checksum e le sue attestazioni ([controllare un download](3))."
 
 #: docs/csharp/install.md
-msgid "**The native library.** From 1.1.0 on the package has it, and this is needed only for [a library of your own](1) (and for 1.0.0). It is the one in the same release, or a newer one of its ABI. For `KmipKit` 1.6.0 it is `c-v1.6.0`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or `windows-x86_64`:"
+#, fuzzy
+#| msgid "**The native library.** From 1.1.0 on the package has it, and this is needed only for [a library of your own](1) (and for 1.0.0). It is the one in the same release, or a newer one of its ABI. For `KmipKit` 1.6.0 it is `c-v1.6.0`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or `windows-x86_64`:"
+msgid "**The native library.** From 1.1.0 on the package has it, and this is needed only for [a library of your own](1) (and for 1.0.0). It is the one in the same release, or a newer one of its ABI. For `KmipKit` 1.6.1 it is `c-v1.6.1`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or `windows-x86_64`:"
 msgstr "**La libreria nativa.** Dalla 1.1.0 ce l'ha il pacchetto, e questo serve solo per [una tua libreria](1) (e per la 1.0.0). È quella della stessa release, o una più recente del suo ABI. Per `KmipKit` 1.6.0 è `c-v1.6.0`. Estrai `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` su Windows) per `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` o `windows-x86_64`:"
 
 #: docs/csharp/install.md
@@ -618,6 +626,10 @@ msgid "HTTPS port of the server, for `ProbeExample`"
 msgstr "La porta HTTPS del server, per `ProbeExample`"
 
 #: bindings/csharp/examples/README.md
+msgid "`5696` (Eviden KMS, formerly Cosmian KMS: `9998`)"
+msgstr ""
+
+#: bindings/csharp/examples/README.md
 msgid "Set to any non-empty value for `ProbeExample` to send only requests that change nothing"
 msgstr "Impostala a qualsiasi valore non vuoto perché `ProbeExample` invii solo richieste che non cambiano nulla"
 
@@ -666,7 +678,9 @@ msgid "**The guide is [`docs/csharp.md`](1)**: what it needs, a first request in
 msgstr "**La guida è [`docs/csharp.md`](1)**: di cosa ha bisogno, una prima richiesta in cinque minuti, una pagina per ogni attività, ogni impostazione, ogni eccezione, la concorrenza, la risoluzione dei problemi. Gli esempi, uno per ogni attività, sono in [`examples`](2)."
 
 #: bindings/csharp/README.md
-msgid "Add the NuGet package `KmipKit` (released as `csharp-vX.Y.Z`: [releases](1)). The latest is 1.6.0."
+#, fuzzy
+#| msgid "Add the NuGet package `KmipKit` (released as `csharp-vX.Y.Z`: [releases](1)). The latest is 1.6.0."
+msgid "Add the NuGet package `KmipKit` (released as `csharp-vX.Y.Z`: [releases](1)). The latest is 1.6.1."
 msgstr "Aggiungi il pacchetto NuGet `KmipKit` (pubblicato come `csharp-vX.Y.Z`: [release](1)). L'ultima è la 1.6.0."
 
 #: bindings/csharp/README.md
@@ -818,7 +832,9 @@ msgid "`ClientOptions.CheckTls` reads the files and gives everything to OpenSSL,
 msgstr "`ClientOptions.CheckTls` legge i file e dà tutto a OpenSSL, come quando ci si connette, e non conserva nulla. Non si invia nulla e non si cerca nessun nome, quindi un programma può dire al suo avvio cosa non va nella sua configurazione:"
 
 #: docs/csharp/connecting.md
-msgid "The library sends any of the three encodings over either transport. Which combinations a server accepts depends on the server: Cosmian KMS 5.30.0, for example, accepts TTLV over both and JSON over HTTPS only ([interop.md](1)). An unsupported combination shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
+#, fuzzy
+#| msgid "The library sends any of the three encodings over either transport. Which combinations a server accepts depends on the server: Cosmian KMS 5.30.0, for example, accepts TTLV over both and JSON over HTTPS only ([interop.md](1)). An unsupported combination shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
+msgid "The library sends any of the three encodings over either transport. Which combinations a server accepts depends on the server: Eviden KMS 5.30.0, for example, accepts TTLV over both and JSON over HTTPS only ([interop.md](1)). An unsupported combination shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
 msgstr "La libreria invia una qualsiasi delle tre codifiche su entrambi i trasporti. Quali combinazioni accetta un server dipende dal server: Cosmian KMS 5.30.0, per esempio, accetta TTLV su entrambi e JSON solo su HTTPS ([interop.md](1)). Una combinazione non supportata si vede come una connessione chiusa, uno stato HTTP o un timeout ([risoluzione dei problemi](2))."
 
 #: docs/csharp/connecting.md
@@ -1366,7 +1382,9 @@ msgid "`item.ProtocolVersionValue()` reads a `ProtocolVersion(Major, Minor)` fro
 msgstr "`item.ProtocolVersionValue()` legge una `ProtocolVersion(Major, Minor)` da *Discover Versions*, e il suo `ToItem()` ne crea uno"
 
 #: docs/csharp/requests.md
-msgid "Cosmian KMS *Certificate Attributes*"
+#, fuzzy
+#| msgid "Cosmian KMS *Certificate Attributes*"
+msgid "Eviden KMS (formerly Cosmian KMS) *Certificate Attributes*"
 msgstr "I *Certificate Attributes* di Cosmian KMS"
 
 #: docs/csharp/requests.md
@@ -1718,15 +1736,19 @@ msgid "Program: [`KeyLifecycle.cs`](1)."
 msgstr "Programma: [`KeyLifecycle.cs`](1)."
 
 #: docs/csharp/keys.md
-msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(id, reason)` does the right thing in every state (below)."
-msgstr "Una chiave si crea *Pre-Active* (non può ancora usarla nessuno), diventa *Active*, e si revoca (*Deactivated* o *Compromised*) quando si ritira. KMIP distrugge un oggetto solo nello stato *Pre-Active* o *Deactivated* (KMIP 2.1 §6.1.15), e uno *Compromised* diventa *Destroyed Compromised* (il modello degli stati, §4.57), quindi una chiave Active si ritira prima dall'uso (*Revoke*, o *Deactivate* in KMIP 3.0): questo funziona con ogni server. La libreria non controlla lo stato; lo fa il server. Un server può non far rispettare la regola; Cosmian KMS 5.30.0 lo fa (rifiuta con *Wrong Key Lifecycle State*, nella [verifica](1)). KMIP non dice che *Re-key* cambi lo stato della vecchia chiave: alcuni server la lasciano Deactivated dopo il Re-key (lo fa Cosmian KMS 5.30.0), e allora si può distruggere senza revocarla. Cosmian KMS 5.30.0 rifiuta anche di revocare una chiave che è ancora Pre-Active, a meno che il motivo non sia una compromissione. `client.Retire(id, reason)` fa la cosa giusta in ogni stato (qui sotto)."
+#, fuzzy
+#| msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(id, reason)` does the right thing in every state (below)."
+msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Eviden KMS (formerly Cosmian KMS) 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Eviden KMS 5.30.0 does), and it can then be destroyed without revoking it. Eviden KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(id, reason)` does the right thing in every state (below)."
+msgstr "Una chiave si crea *Pre-Active* (non può ancora usarla nessuno), diventa *Active*, e si revoca (*Deactivated* o *Compromised*) quando si ritira. KMIP distrugge un oggetto solo nello stato *Pre-Active* o *Deactivated* (KMIP 2.1 §6.1.15), e uno *Compromised* diventa *Destroyed Compromised* (il modello degli stati, §4.57), quindi una chiave Active si ritira prima dall'uso (*Revoke*, o *Deactivate* in KMIP 3.0): questo funziona con ogni server. La libreria non controlla lo stato; lo fa il server. Un server può non far rispettare la regola; Cosmian KMS 5.30.0 lo fa (rifiuta con *Wrong Key Lifecycle State*, nella [verifica](1)). KMIP non dice che *Re-key* cambi lo stato della vecchia chiave: alcuni server la lasciano Deactivated dopo il Re-key (lo fa Cosmian KMS 5.30.0), e allora si può distruggere senza revocarla. Cosmian KMS 5.30.0 rifiuta anche di revocare una chiave che è ancora Pre-Active, a meno che il motivo non sia una compromissione. `client.retire(id, reason)` fa la cosa giusta in ogni stato (qui sotto)."
 
 #: docs/csharp/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.Deactivate(...)`), which 2.0 and 2.1 do not have. `client.Retire(...)` sends whichever is appropriate for the negotiated version."
 msgstr "**In KMIP 3.0, *Revoke* rende sempre l'oggetto Compromised**, qualunque sia il motivo (§6.1.51). Per porre fine all'uso di una chiave che non è compromessa c'è *Deactivate* (`client.Deactivate(...)`), che la 2.0 e la 2.1 non hanno. `client.Retire(...)` invia quello giusto per la versione concordata."
 
 #: docs/csharp/keys.md
-msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key (including the old key after a *Re-key*) with *Permission Denied*; `client.Export(...)` returns the key ([D17](1))."
+#, fuzzy
+#| msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key (including the old key after a *Re-key*) with *Permission Denied*; `client.Export(...)` returns the key ([D17](1))."
+msgid "Eviden KMS 5.30.0 refuses a *Get* of a Deactivated key (including the old key after a *Re-key*) with *Permission Denied*; `client.Export(...)` returns the key ([D17](1))."
 msgstr "Cosmian KMS 5.30.0 rifiuta un *Get* di una chiave Deactivated (compresa la vecchia chiave dopo un *Re-key*) con *Permission Denied*; `client.Export(...)` restituisce la chiave ([D17](1))."
 
 #: docs/csharp/keys.md
@@ -1862,7 +1884,9 @@ msgid "The DER bytes can be loaded directly into `new X509Certificate2(der)` if 
 msgstr "Se serve, i byte DER si possono caricare direttamente in `new X509Certificate2(der)`."
 
 #: docs/csharp/keys.md
-msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed)."
+#, fuzzy
+#| msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed)."
+msgid "The request names no authority, and KMIP leaves to the server which one signs then. Eviden KMS 5.30.0 signs with the private key of the same pair (self-signed)."
 msgstr "La richiesta non indica nessuna autorità, e allora KMIP lascia al server quale firma. Cosmian KMS 5.30.0 firma con la chiave privata della stessa coppia (autofirmato)."
 
 #: docs/csharp/keys.md
@@ -1874,7 +1898,9 @@ msgid "An existing certificate is stored with `client.Register(Structures.Certif
 msgstr "Un certificato esistente si conserva con `client.Register(Structures.Certificate(CertificateType.X509, der))`."
 
 #: docs/csharp/keys.md
-msgid "Servers vary in how they accept certificate subjects. Cosmian KMS 5.30.0 requires its own *Certificate Attributes* vendor structure, built with `Cosmian.CertificateAttributes` ([vendor extensions](1))."
+#, fuzzy
+#| msgid "Servers vary in how they accept certificate subjects. Cosmian KMS 5.30.0 requires its own *Certificate Attributes* vendor structure, built with `Cosmian.CertificateAttributes` ([vendor extensions](1))."
+msgid "Servers vary in how they accept certificate subjects. Eviden KMS 5.30.0 requires its own *Certificate Attributes* vendor structure, built with `Cosmian.CertificateAttributes` ([vendor extensions](1))."
 msgstr "I server accettano i soggetti dei certificati in modi diversi. Cosmian KMS 5.30.0 richiede la propria struttura *Certificate Attributes*, costruita con `Cosmian.CertificateAttributes` ([estensioni dei produttori](1))."
 
 #: docs/csharp/cryptography.md
@@ -3366,7 +3392,9 @@ msgid "**Raw bytes.** `results.RawTtlv`, `results.RawJson`, `results.RawXml`, an
 msgstr "**I byte grezzi.** `results.RawTtlv`, `results.RawJson`, `results.RawXml` e `results.Raw(encoding)` restituiscono copie del messaggio arrivato anche quando degli item non sono riusciti."
 
 #: docs/csharp/batches.md
-msgid "**JSON and Cosmian KMS.** Cosmian KMS 5.30.0 requires hexadecimal enumerations for batch placeholders in JSON, which `Profile.Find(\"Cosmian KMS\", \"5.30.0\")` sets automatically."
+#, fuzzy
+#| msgid "**JSON and Cosmian KMS.** Cosmian KMS 5.30.0 requires hexadecimal enumerations for batch placeholders in JSON, which `Profile.Find(\"Cosmian KMS\", \"5.30.0\")` sets automatically."
+msgid "**JSON and Eviden KMS.** Eviden KMS 5.30.0 requires hexadecimal enumerations for batch placeholders in JSON, which `Profile.Find(\"Cosmian KMS\", \"5.30.0\")` sets automatically."
 msgstr "**JSON e Cosmian KMS.** Cosmian KMS 5.30.0 richiede enumerazioni in esadecimale per i placeholder di un batch in JSON, cosa che `Profile.Find(\"Cosmian KMS\", \"5.30.0\")` imposta automaticamente."
 
 #: docs/csharp/batches.md
@@ -4622,11 +4650,15 @@ msgid "`Probe.Cleanup` can be retried safely and destroys only objects recorded 
 msgstr "`Probe.Cleanup` si può ripetere in sicurezza e distrugge solo gli oggetti annotati dalla sonda. Senza un registro, puoi passare il `.WithRun(runId)` originale per cercare con il prefisso dei nomi (`kmipkit-probe-`) nei server che supportano *Locate* per *Name*. Quando non resta nulla (`ProbeRemains.Left` non c'è), puoi eliminare il file del registro."
 
 #: docs/csharp/vendors.md
-msgid "Part of the [C# guide](1). KMIP allows vendors to define custom tags and enumeration values. Programs using only standard KMIP need nothing on this page. [vendors.md](2) explains the cross-language rules and [what is included](3) (currently Cosmian KMS)."
+#, fuzzy
+#| msgid "Part of the [C# guide](1). KMIP allows vendors to define custom tags and enumeration values. Programs using only standard KMIP need nothing on this page. [vendors.md](2) explains the cross-language rules and [what is included](3) (currently Cosmian KMS)."
+msgid "Part of the [C# guide](1). KMIP allows vendors to define custom tags and enumeration values. Programs using only standard KMIP need nothing on this page. [vendors.md](2) explains the cross-language rules and [what is included](3) (currently Eviden KMS, formerly Cosmian KMS)."
 msgstr "Parte della [guida di C#](1). KMIP permette ai produttori di definire tag e valori di enumerazione propri. I programmi che usano solo KMIP standard non hanno bisogno di nulla di questa pagina. [vendors.md](2) spiega le regole comuni a tutti i linguaggi e [cosa è incluso](3) (attualmente Cosmian KMS)."
 
 #: docs/csharp/vendors.md
-msgid "Cosmian KMS tags and enumeration values as `uint` constants, plus `Cosmian.Product` (`\"Cosmian KMS\"`). Generated from `vendors/`."
+#, fuzzy
+#| msgid "Cosmian KMS tags and enumeration values as `uint` constants, plus `Cosmian.Product` (`\"Cosmian KMS\"`). Generated from `vendors/`."
+msgid "Eviden KMS tags and enumeration values as `uint` constants, plus `Cosmian.Product` (`\"Cosmian KMS\"`). Generated from `vendors/`."
 msgstr "I tag e i valori di enumerazione di Cosmian KMS come costanti `uint`, più `Cosmian.Product` (`\"Cosmian KMS\"`). Generati da `vendors/`."
 
 #: docs/csharp/vendors.md
@@ -4638,7 +4670,9 @@ msgid "Registers the vendor product on a connection: a request that uses what th
 msgstr "Registra il prodotto del produttore in una connessione: una richiesta che usa ciò che la versione del prodotto non ha dà un errore senza inviarsi, e si leggono i nomi del prodotto in JSON e XML; si scrivono solo con `ExtensionNames.ByName` ([qui sotto](1))."
 
 #: docs/csharp/vendors.md
-msgid "Typed builder for Cosmian KMS's *Certificate Attributes* structure ([below](1))."
+#, fuzzy
+#| msgid "Typed builder for Cosmian KMS's *Certificate Attributes* structure ([below](1))."
+msgid "Typed builder for Eviden KMS's *Certificate Attributes* structure ([below](1))."
 msgstr "Il builder tipizzato della struttura *Certificate Attributes* di Cosmian KMS ([qui sotto](1))."
 
 #: docs/csharp/vendors.md
@@ -4678,8 +4712,10 @@ msgid "Inside the class of the product, `Tag` has its tags (`Cosmian.Tag.Certifi
 msgstr "Dentro la classe del prodotto, `Tag` ha i suoi tag (`Cosmian.Tag.CertificateAttributes`), e una classe con il nome di un'enumerazione standard ha i valori che vi aggiunge (`Cosmian.CryptographicAlgorithm.Covercrypt`, `Cosmian.RecommendedCurve.CurveEd25519`). [`Certificate.cs`](1) mostra come inviare un attributo di un produttore quando `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`."
 
 #: docs/csharp/vendors.md
-msgid "A request with a list of attributes takes one with `.WithVendorAttribute(name, value)`, and `Attributes` with `AddVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr "Una richiesta con un elenco di attributi ne prende uno con `.WithVendorAttribute(name, value)`, e `Attributes` con `AddVendorAttribute(name, value)`. I nomi di Cosmian KMS sono costanti, ognuna con il suo produttore ([l'elenco](1)). Un certificato valido per un anno:"
+#, fuzzy
+#| msgid "A request with a list of attributes takes one with `.vendorAttribute(name, value)`, and `Attributes` with `addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+msgid "A request with a list of attributes takes one with `.WithVendorAttribute(name, value)`, and `Attributes` with `AddVendorAttribute(name, value)`. The names of Eviden KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+msgstr "Una richiesta con un elenco di attributi ne prende uno con `.vendorAttribute(name, value)`, e `Attributes` con `addVendorAttribute(name, value)`. I nomi di Cosmian KMS sono costanti, ognuna con il suo produttore ([l'elenco](1)). Un certificato valido per un anno:"
 
 #: docs/csharp/vendors.md
 msgid "`Item` with the tag `Tag.AttributeValue`"
@@ -4690,7 +4726,9 @@ msgid "For a server that was given another vendor, write the pair: `(\"other\", 
 msgstr "Per un server a cui si è dato un altro produttore, scrivi la coppia: `(\"other\", Cosmian.Attribute.Tag.AttributeName)`."
 
 #: docs/csharp/vendors.md
-msgid "Standard KMIP passes certificate subject and issuer fields as individual attributes (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Cosmian KMS 5.30.0 expects its own *Certificate Attributes* structure (`Cosmian.Tag.CertificateAttributes`, `0x540001`) containing all 24 subject and issuer fields ([interop.md](1)). `Cosmian.CertificateAttributes` provides get/set properties and `With...` methods for all 24 fields (`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`) and `.ToItem()`:"
+#, fuzzy
+#| msgid "Standard KMIP passes certificate subject and issuer fields as individual attributes (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Cosmian KMS 5.30.0 expects its own *Certificate Attributes* structure (`Cosmian.Tag.CertificateAttributes`, `0x540001`) containing all 24 subject and issuer fields ([interop.md](1)). `Cosmian.CertificateAttributes` provides get/set properties and `With...` methods for all 24 fields (`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`) and `.ToItem()`:"
+msgid "Standard KMIP passes certificate subject and issuer fields as individual attributes (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Eviden KMS 5.30.0 expects its own *Certificate Attributes* structure (`Cosmian.Tag.CertificateAttributes`, `0x540001`) containing all 24 subject and issuer fields ([interop.md](1)). `Cosmian.CertificateAttributes` provides get/set properties and `With...` methods for all 24 fields (`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`) and `.ToItem()`:"
 msgstr "KMIP standard passa i campi del soggetto e dell'emittente del certificato come attributi singoli (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Cosmian KMS 5.30.0 si aspetta la propria struttura *Certificate Attributes* (`Cosmian.Tag.CertificateAttributes`, `0x540001`) con tutti i 24 campi del soggetto e dell'emittente ([interop.md](1)). `Cosmian.CertificateAttributes` ha proprietà get/set e metodi `With...` per tutti i 24 campi (`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`) e `.ToItem()`:"
 
 #: docs/csharp/vendors.md
@@ -5714,7 +5752,9 @@ msgid "Part of the [C# guide](1). What can be relied on today, what can change, 
 msgstr "Parte della [guida di C#](1). Su cosa si può contare oggi, cosa può cambiare, e come funzionano le release di `KmipKit` in .NET. Le regole delle release dell'intero progetto sono in [release](2) e [governance](3)."
 
 #: docs/csharp/stability.md
-msgid "`1.6.0` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](1))."
+#, fuzzy
+#| msgid "`1.6.0` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](1))."
+msgid "`1.6.1` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](1))."
 msgstr "`1.6.0` (la prima release è stata la 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, indipendente dalla versione della libreria C ([release](1))."
 
 #: docs/csharp/stability.md
@@ -5722,7 +5762,9 @@ msgid "Release line"
 msgstr "Linea di release"
 
 #: docs/csharp/stability.md
-msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.6.0`](1) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](2))."
+#, fuzzy
+#| msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.6.0`](1) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](2))."
+msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.6.1`](1) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](2))."
 msgstr "Con il tag `csharp-vX.Y.Z` (l'ultima è [`csharp-v1.6.0`](1)). Il workflow di release compila `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), lo allega alla release di GitHub, e lo pubblica su NuGet ([release](2))."
 
 #: docs/csharp/stability.md

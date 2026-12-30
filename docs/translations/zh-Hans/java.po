@@ -42,7 +42,9 @@ msgid "Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations 
 msgstr "纯 Java 实现；`KeyStore`，或提供每个 `Cipher` 的 provider：各操作由服务器执行。唯一的 JCA provider [`KmipProvider`](1) 使用留在 KMS 中的密钥进行签名，以及用 OAEP 解密 RSA。在程序中计算的是[信封加密和盲索引](2)，以及要签名的长消息的哈希。KMIP 服务器。"
 
 #: docs/java.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.0`, tagged `java-v1.6.0`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+#, fuzzy
+#| msgid "Version 1.6.0 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.0`, tagged `java-v1.6.0`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgid "Version 1.6.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.1`, tagged `java-v1.6.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgstr "版本 1.6.0（第一个稳定发布版本为 1.0.0）：在 Maven Central 上为 `io.github.kmipkit:kmipkit:1.6.0`，Git 标签为 `java-v1.6.0`，并有[变更日志](1)。该 jar 需要相同 ABI 的 `kmipkit_c`，后者单独以 `c-v1.6.0` 发布（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
 
 #: docs/java.md
@@ -54,7 +56,9 @@ msgid "The jar from Maven Central, which from 1.1.0 on carries the native librar
 msgstr "来自 Maven Central 的 jar，自 1.1.0 起带有用于 Linux（x86-64、arm64）、macOS（arm64、x86-64）和 Windows（x86-64）的本机库。Maven："
 
 #: docs/java.md
-msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
+#, fuzzy
+#| msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
+msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.6.1\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
 msgstr "Gradle：`implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`，并使用 `repositories { mavenCentral() }`（[两者以及 JVM 标志](1)）。"
 
 #: docs/java.md
@@ -82,7 +86,9 @@ msgid "`java` compiles the source file in memory and runs it. `-cp` is the jar, 
 msgstr "`java` 在内存中编译源文件并运行它。`-cp` 是 jar，`-Dkmipkit.library.path` 是本机库，`--enable-native-access` 允许 jar 调用它。标识符由服务器选择；测试服务器给出的是 `fake-1`。"
 
 #: docs/java.md
-msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Cosmian KMS 5.30.0, which writes some attributes and names its own way, the quickstart takes it from the environment:"
+#, fuzzy
+#| msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Cosmian KMS 5.30.0, which writes some attributes and names its own way, the quickstart takes it from the environment:"
+msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Eviden KMS (formerly Cosmian KMS) 5.30.0, which writes some attributes and names its own way, the quickstart takes it from the environment:"
 msgstr "**并非在所有方面都遵循 KMIP 的服务器**需要其 profile：即库针对该产品和版本所具有的设置，这样程序本身仍符合标准。对于以自有方式书写某些属性和名称的 Cosmian KMS 5.30.0，快速入门从环境中取得它："
 
 #: docs/java.md
@@ -218,7 +224,9 @@ msgid "The Javadoc, below"
 msgstr "Javadoc，见下文"
 
 #: docs/java.md
-msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.6.0-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.6.0`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
+#, fuzzy
+#| msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.6.0-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.6.0`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
+msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.6.1-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.6.1`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
 msgstr "Javadoc 是供查找的参考：每个操作都是 `Client` 的一个方法（接口 `Operations`），每个快捷方法也是如此（接口 `Shortcuts`，以及它所返回的类），每个请求和响应都是 `io.github.kmipkit` 的一个类，规范的每个标签、枚举和掩码都是 `io.github.kmipkit.spec` 的一个常量。它与 jar 一起发布，在 Maven Central 上为 `kmipkit-1.6.0-javadoc.jar`（也在 GitHub 发布页 `java-v1.6.0` 中），IDE 会自行附加它，源代码 jar 也是如此。项目没有提供 Javadoc 网站。要在浏览器中阅读，请从克隆的仓库构建它，并打开 `bindings/java/target/reports/apidocs/index.html`："
 
 #: docs/java.md
@@ -238,7 +246,9 @@ msgid "`Kmip.libraryVersion()` and `Kmip.openSslVersion()` say which library and
 msgstr "`Kmip.libraryVersion()` 和 `Kmip.openSslVersion()` 说明程序运行时使用哪个库和哪个 OpenSSL。jar 中含有什么，以及如何改用你自己的库，见[下文](1)。"
 
 #: docs/java/install.md
-msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.6.0, the latest C library 1.6.0, of ABI 2."
+#, fuzzy
+#| msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.6.0, the latest C library 1.6.0, of ABI 2."
+msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.6.1, the latest C library 1.6.1, of ABI 2."
 msgstr "绑定由两部分组成：各 Java 类（除模块 `java.base` 外没有依赖项；只有 [`Telemetry`](1) 需要一个，由程序加入），以及用 Rust 编写的库本身，位于其 C ABI 之后（在 Linux 上为 `libkmipkit_c.so`，在 macOS 上为 `libkmipkit_c.dylib`，在 Windows 上为 `kmipkit_c.dll`），每种系统和处理器各有一个构建。该 jar 需要具有它生成时所针对的二进制接口的库（它的 ABI，`Kmip.abiVersion()`；[库和 jar](2)）。在 1.0.0 及之前，jar 中没有库：它来自 C 发布版本的归档或自行构建，并要告知 JVM 它在哪里（[你自己的库](3)）。jar 的 Git 标签为 `java-vX.Y.Z`，C 库的为 `c-vX.Y.Z`，各有自己的版本；最新的 jar 为 1.6.0，最新的 C 库为 1.6.0，属于 ABI 2。"
 
 #: docs/java/install.md
@@ -342,7 +352,9 @@ msgid "`--release` is the build to deploy: about a tenth of the size of the debu
 msgstr "`--release` 是用于部署的构建：大小约为 debug 构建的十分之一；后者由 `cargo build -p kmipkit-ffi` 放在 `target/debug/` 中，在 Linux 上超过 100 MB。两者的行为相同。"
 
 #: docs/java/install.md
-msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`):"
+#, fuzzy
+#| msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`):"
+msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.1/`):"
 msgstr "`mvn install` 编译各类，在 `bindings/java/target/` 中创建三个 jar，并把它们复制到本地 Maven 仓库（`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`）："
 
 #: docs/java/install.md
@@ -434,7 +446,9 @@ msgid "`argLine`, `jvmArgs`: [above](1)."
 msgstr "`argLine`、`jvmArgs`：[见上文](1)。"
 
 #: docs/java/install.md
-msgid "The manifest of `kmipkit-1.6.0.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
+#, fuzzy
+#| msgid "The manifest of `kmipkit-1.6.0.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
+msgid "The manifest of `kmipkit-1.6.1.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
 msgstr "`kmipkit-1.6.0.jar` 的清单中也有 `Enable-Native-Access: ALL-UNNAMED`，但 Java 只从交给 `java -jar` 的 jar 中读取该属性：它用于该 jar 的命令（[探测工具](1)），而对类路径上的库没有任何作用。"
 
 #: docs/java/install.md
@@ -534,7 +548,9 @@ msgid "The jar is generated for one binary interface of the C library, its ABI (
 msgstr "jar 是针对 C 库的一个二进制接口，即其 ABI（`Abi.ABI_VERSION`，目前为 `2`）生成的。加载库时，jar 会询问其 ABI（`kmip_abi_version()`），并拒绝 ABI 不同的库，除非系统属性 `kmipkit.library.checkAbi` 为 `false`（[故障排查](1)）。`Kmip.abiVersion()` 给出所加载的库的 ABI，`Kmip.libraryVersion()` 给出其版本，`Kmip.libraryPath()`（自 1.3.0 起）给出其文件（[诊断](2)），供参考。"
 
 #: docs/java/install.md
-msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.6.0` and the library of `c-v1.6.0` are such a pair, and so are a jar and a library built from the same commit."
+#, fuzzy
+#| msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.6.0` and the library of `c-v1.6.0` are such a pair, and so are a jar and a library built from the same commit."
+msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.6.1` and the library of `c-v1.6.1` are such a pair, and so are a jar and a library built from the same commit."
 msgstr "当 jar 和库的 ABI 相同，并且库是 jar 生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。`java-v1.6.0` 的 jar 和 `c-v1.6.0` 的库就是这样的一对，从同一个提交构建的 jar 和库也是如此。"
 
 #: docs/java/install.md
@@ -610,7 +626,9 @@ msgid "The asynchronous pool: requests in flight as `CompletableFuture`s, withou
 msgstr "异步连接池：以 `CompletableFuture` 形式进行的请求，不必让一个线程等待每个请求。"
 
 #: bindings/java/examples/README.md
-msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is, and which profile there is for it."
+#, fuzzy
+#| msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is, and which profile there is for it."
+msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Eviden KMS 5.30.0, formerly Cosmian KMS); one request with a setting of its own. Each server is asked which product it is, and which profile there is for it."
 msgstr "两台需要不同内容的服务器，使用同样的代码：一台按 KMIP 的规定，一台使用其服务器 profile（Cosmian KMS 5.30.0）；以及一个带有自己设置的请求。询问每台服务器是哪个产品，以及有哪个适用于它的 profile。"
 
 #: bindings/java/examples/README.md
@@ -658,8 +676,10 @@ msgid "`-Dkmipkit.library.path` names the library file (`libkmipkit_c.dylib` on 
 msgstr "`-Dkmipkit.library.path` 指明库文件（在 macOS 上为 `libkmipkit_c.dylib`，在 Windows 上为 `kmipkit_c.dll`）；环境变量 `KMIPKIT_LIBRARY` 的作用相同，两者都没有时，如果是已发布的 jar，绑定使用 jar 中的库，否则使用安装在系统中的库（[查找本机库](1)）。`--enable-native-access` 允许绑定调用库而不发出警告（[本机访问](2)）。"
 
 #: bindings/java/examples/README.md
-msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `Certificate.java` then sends the subject in Cosmian's own structure. For `Profiles.java`: the profile of the second server; the first has none."
-msgstr "服务器 profile 的产品和版本，对于该服务器为 `Cosmian KMS 5.30.0`（[profile](1)）：每个示例都使用它进行连接，这时 `Certificate.java` 会以 Cosmian 自有的结构发送主体。对于 `Profiles.java`：第二台服务器的 profile；第一台没有 profile。"
+#, fuzzy
+#| msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.rs` then sends the subject in Cosmian's own structure. For `profiles.rs`: the profile of the second server; the first has none."
+msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `Certificate.java` then sends the subject in Eviden KMS's own structure. For `Profiles.java`: the profile of the second server; the first has none."
+msgstr "服务器 profile 的产品和版本，对于该服务器为 `Cosmian KMS 5.30.0`（[profile](1)）：每个示例都使用它进行连接，这时 `certificate.rs` 会以 Cosmian 自有的结构发送主体。对于 `profiles.rs`：第二台服务器的 profile；第一台没有 profile。"
 
 #: bindings/java/examples/README.md
 msgid "none, standard KMIP (`Profiles.java`: `Cosmian KMS 5.30.0`)"
@@ -742,11 +762,15 @@ msgid "The tests of the binding (`ExamplesTest`) compile every example with ever
 msgstr "绑定的测试（`ExamplesTest`）编译每个示例，并把每个警告当作错误，检查上表是否列出了每个示例，并针对测试服务器运行 `Quickstart`、`BatchExample`、`ReencryptExample`、`RequestHookExample`、`Profiles`（以同一台服务器的 HTTPS 端口作为其第二台服务器）、`ListenerExample`、`JwtExample`、`TlsKeyExample` 和 `PostQuantumExample`（如果 OpenSSL 有 ML-DSA），每个都在自己的 JVM 中，并把它们的输出与指南所示的比较。还会运行 `EnvelopeExample`、`ByokExample`、`TapeExample`、`TransferExample`、`ProbeExample` 和 `ConfigSecret`，并查找每个必须输出的内容。其他示例需要真实的服务器：下表说明它们最后一次针对真实服务器运行的时间。"
 
 #: bindings/java/examples/README.md
-msgid "Why `Certificate.java` needs `KMIP_PROFILE` on Cosmian KMS"
+#, fuzzy
+#| msgid "Why `Certificate.java` needs `KMIP_PROFILE` on Cosmian KMS"
+msgid "Why `Certificate.java` needs `KMIP_PROFILE` on Eviden KMS"
 msgstr "为什么 `Certificate.java` 在 Cosmian KMS 上需要 `KMIP_PROFILE`"
 
 #: bindings/java/examples/README.md
-msgid "Without a vendor the example sends the standard request: Certify with the subject in the Certificate Subject attribute of KMIP. Cosmian KMS 5.30.0 ignores that attribute and reads the subject only from a structure of its own (`CertificateAttributes`, tag 0x540001), so it refuses the request. Run on 2026-12-08 without a vendor, it answered:"
+#, fuzzy
+#| msgid "Without a vendor the example sends the standard request: Certify with the subject in the Certificate Subject attribute of KMIP. Cosmian KMS 5.30.0 ignores that attribute and reads the subject only from a structure of its own (`CertificateAttributes`, tag 0x540001), so it refuses the request. Run on 2026-12-08 without a vendor, it answered:"
+msgid "Without a vendor the example sends the standard request: Certify with the subject in the Certificate Subject attribute of KMIP. Eviden KMS 5.30.0 ignores that attribute and reads the subject only from a structure of its own (`CertificateAttributes`, tag 0x540001), so it refuses the request. Run on 2026-12-08 without a vendor, it answered:"
 msgstr "没有指定厂商时，示例发送标准的请求：在 KMIP 的 Certificate Subject 属性中带有主体的 Certify。Cosmian KMS 5.30.0 会忽略该属性，只从自有的结构（`CertificateAttributes`，标签 0x540001）中读取主体，因此会拒绝该请求。2026-12-08 在没有指定厂商的情况下运行时，它的响应为："
 
 #: bindings/java/examples/README.md
@@ -762,11 +786,15 @@ msgid "`Quickstart` and `BatchExample` pass, on every run of the tests. They wer
 msgstr "`Quickstart` 和 `BatchExample` 在测试的每次运行中都通过。它们是在上述运行之后编写的，没有针对真实的服务器运行过。"
 
 #: bindings/java/examples/README.md
-msgid "The test server of this repository: TTLV over TLS, and JSON over HTTPS with the profile of Cosmian KMS 5.30.0"
+#, fuzzy
+#| msgid "The test server of this repository: TTLV over TLS, and JSON over HTTPS with the profile of Cosmian KMS 5.30.0"
+msgid "The test server of this repository: TTLV over TLS, and JSON over HTTPS with the profile of Eviden KMS 5.30.0"
 msgstr "本仓库的测试服务器：基于 TLS 的 TTLV，以及使用 Cosmian KMS 5.30.0 的 profile、基于 HTTPS 的 JSON"
 
 #: bindings/java/examples/README.md
-msgid "`Profiles` passes, on every run of the tests. It has not been run against a real Cosmian KMS."
+#, fuzzy
+#| msgid "`Profiles` passes, on every run of the tests. It has not been run against a real Cosmian KMS."
+msgid "`Profiles` passes, on every run of the tests. It has not been run against a real Eviden KMS."
 msgstr "`Profiles` 在测试的每次运行中都通过。它没有针对真实的 Cosmian KMS 运行过。"
 
 #: bindings/java/examples/README.md
@@ -790,7 +818,9 @@ msgid "**The guide is [`docs/java.md`](1)**: what it needs, a first request in f
 msgstr "**指南是 [`docs/java.md`](1)**：需要什么、五分钟内的第一个请求、每项任务一页、每个设置、每个异常、线程、故障排查。各示例（每项任务一个程序）在 [`examples`](2) 中。"
 
 #: bindings/java/README.md
-msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.6.0` (released as `java-v1.6.0`: [releases](1)):"
+#, fuzzy
+#| msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.6.0` (released as `java-v1.6.0`: [releases](1)):"
+msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.6.1` (released as `java-v1.6.1`: [releases](1)):"
 msgstr "该 jar 在 Maven Central 上为 `io.github.kmipkit:kmipkit:1.6.0`（以 `java-v1.6.0` 发布：[发布版本](1)）："
 
 #: bindings/java/README.md
@@ -842,7 +872,9 @@ msgid "One program per task."
 msgstr "每项任务一个程序。"
 
 #: bindings/java/README.md
-msgid "Licence: Apache-2.0. Version 1.6.0 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
+#, fuzzy
+#| msgid "Licence: Apache-2.0. Version 1.6.0 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
+msgid "Licence: Apache-2.0. Version 1.6.1 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
 msgstr "许可证：Apache-2.0。版本 1.6.0（第一个稳定发布版本为 1.0.0）（[稳定性](1)、[变更日志](2)）。该 jar 需要具有它生成时所针对的 ABI（`Abi.ABI_VERSION`，2）的本机库，并在加载时拒绝 ABI 不同的库。"
 
 #: docs/java/connecting.md
@@ -946,7 +978,9 @@ msgid "A program that talks to several servers makes one client for each, each w
 msgstr "与多台服务器通信的程序为每台创建一个客户端，各使用其服务器的 profile，同样的调用可以发给所有服务器：它从不询问自己在与哪台服务器通信。选项的设置优先于 profile，[`Call`](1) 或[批处理](2)优先于选项："
 
 #: docs/java/connecting.md
-msgid "A whole program that does this is [`examples/Profiles.java`](1): two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, the same code for both, and one request with a setting of its own. The second server is named by `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` and `KMIP_PROFILE` ([the examples](2)):"
+#, fuzzy
+#| msgid "A whole program that does this is [`examples/Profiles.java`](1): two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, the same code for both, and one request with a setting of its own. The second server is named by `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` and `KMIP_PROFILE` ([the examples](2)):"
+msgid "A whole program that does this is [`examples/Profiles.java`](1): two servers, one as KMIP says and one with the profile of Eviden KMS 5.30.0, the same code for both, and one request with a setting of its own. The second server is named by `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` and `KMIP_PROFILE` ([the examples](2)):"
 msgstr "完整演示这一点的程序是 [`examples/Profiles.java`](1)：两台服务器，一台按 KMIP 的规定，一台使用 Cosmian KMS 5.30.0 的 profile，两者使用同样的代码，以及一个带有自己设置的请求。第二台服务器由 `KMIP_PROFILE_PORT`、`KMIP_PROFILE_HTTPS` 和 `KMIP_PROFILE` 指明（[各示例](2)）："
 
 #: docs/java/connecting.md
@@ -1442,7 +1476,9 @@ msgid "`ProtocolVersion.all(response.protocolVersions())` reads those of *Discov
 msgstr "`ProtocolVersion.all(response.protocolVersions())` 读取 *Discover Versions* 的各版本；`toString()` 为 `\"2.1\"`；`new ProtocolVersion(2, 1).item()` 写出一个"
 
 #: docs/java/requests.md
-msgid "Cosmian KMS's *Certificate Attributes*"
+#, fuzzy
+#| msgid "Cosmian KMS *Certificate Attributes*"
+msgid "*Certificate Attributes* of Eviden KMS (formerly Cosmian KMS)"
 msgstr "Cosmian KMS 的 *Certificate Attributes*"
 
 #: docs/java/requests.md
@@ -1846,12 +1882,16 @@ msgid "Program: [`KeyLifecycle.java`](1)."
 msgstr "程序：[`KeyLifecycle.java`](1)。"
 
 #: docs/java/keys.md
-msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(id, reason)` does the right thing in every state (below)."
+#, fuzzy
+#| msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(id, reason)` does the right thing in every state (below)."
+msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Eviden KMS (formerly Cosmian KMS) 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Eviden KMS 5.30.0 does), and it can then be destroyed without revoking it. Eviden KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(id, reason)` does the right thing in every state (below)."
 msgstr "密钥创建时为 *Pre-Active*（还没有人可以使用它），之后变为 *Active*，并在退役时吊销（*Deactivated* 或 *Compromised*）。KMIP 只在 *Pre-Active* 或 *Deactivated* 状态下销毁对象（KMIP 2.1 §6.1.15），*Compromised* 的对象会变为 *Destroyed Compromised*（状态模型，§4.57），因此要先使 Active 的密钥停止使用（*Revoke*，或在 KMIP 3.0 中为 *Deactivate*）：这适用于每台服务器。库不检查状态；由服务器检查。服务器可能不强制执行该规则；Cosmian KMS 5.30.0 会强制执行（它以 *Wrong Key Lifecycle State* 拒绝，见[验证](1)）。KMIP 没有规定 *Re-key* 会更改旧密钥的状态：有些服务器在 Re-key 之后使其成为 Deactivated（Cosmian KMS 5.30.0 就是如此），这时不必吊销就可以销毁它。Cosmian KMS 5.30.0 还会拒绝吊销仍为 Pre-Active 的密钥，除非原因是泄露。`client.retire(id, reason)` 在每种状态下都会采取正确的做法（见下文）。"
 
 #: docs/java/keys.md
-msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(new ExportRequest().uniqueIdentifier(id))` gives the key ([D17](1))."
-msgstr "Cosmian KMS 5.30.0 会拒绝对 Deactivated 密钥的 *Get*，因此每次 Re-key 之后都会拒绝对旧密钥的 *Get*：*Permission Denied*，`DENIED`。这是服务器的策略，而不是客户端的身份问题，错误的提示会说明两者；`client.export(new ExportRequest().uniqueIdentifier(id))` 可以给出该密钥（[D17](1)）。"
+#, fuzzy
+#| msgid "Cosmian KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(&key)` gives the key ([D17](1))."
+msgid "Eviden KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(new ExportRequest().uniqueIdentifier(id))` gives the key ([D17](1))."
+msgstr "Cosmian KMS 5.30.0 还会拒绝对 Deactivated 密钥的 *Get*，因此每次 Re-key 之后对旧密钥的 *Get* 也会遭到拒绝：*Permission Denied*，`DENIED`。这是服务器的策略，而不是客户端的身份问题，错误的提示会说明这两种可能；`client.export(&key)` 可以给出该密钥（[D17](1)）。"
 
 #: docs/java/keys.md
 msgid "**Revoking** with the reason `KEY_COMPROMISE` (or `CA_COMPROMISE`) leaves the key *Compromised*; any other reason leaves it *Deactivated*, but in KMIP 3.0 *Compromised* too (above). `.compromisedAt(seconds)` (or an `Instant`) says when."
@@ -1974,7 +2014,9 @@ msgid "The DER bytes are what `java.security.cert.CertificateFactory` reads, for
 msgstr "对于需要 `X509Certificate` 的程序，这些 DER 字节就是 `java.security.cert.CertificateFactory` 所读取的内容。"
 
 #: docs/java/keys.md
-msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why the program makes that key with *Certificate Sign*."
+#, fuzzy
+#| msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why the program makes that key with *Certificate Sign*."
+msgid "The request names no authority, and KMIP leaves to the server which one signs then. Eviden KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why the program makes that key with *Certificate Sign*."
 msgstr "请求没有指明 CA，这时由哪个 CA 签名，KMIP 交由服务器决定。Cosmian KMS 5.30.0 用同一密钥对的私钥签名（自签名），因此程序在创建该密钥时使用了 *Certificate Sign*。"
 
 #: docs/java/keys.md
@@ -1986,7 +2028,9 @@ msgid "A certificate you already have is stored with `client.register(Structures
 msgstr "你已有的证书用 `client.register(Structures.certificate(CertificateType.X_509, der))` 存储。"
 
 #: docs/java/keys.md
-msgid "How a server reads the subject varies. Cosmian KMS 5.30.0 refuses the standard attributes above and reads the subject only from a structure of its own, which `Cosmian.CertificateAttributes` builds; the program shows that form too (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), and [vendor extensions](1) explains it."
+#, fuzzy
+#| msgid "How a server reads the subject varies. Cosmian KMS 5.30.0 refuses the standard attributes above and reads the subject only from a structure of its own, which `Cosmian.CertificateAttributes` builds; the program shows that form too (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), and [vendor extensions](1) explains it."
+msgid "How a server reads the subject varies. Eviden KMS 5.30.0 refuses the standard attributes above and reads the subject only from a structure of its own, which `Cosmian.CertificateAttributes` builds; the program shows that form too (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), and [vendor extensions](1) explains it."
 msgstr "各服务器读取主体的方式不同。Cosmian KMS 5.30.0 会拒绝上述标准属性，只从自有的结构中读取主体，由 `Cosmian.CertificateAttributes` 构造；程序也展示了该形式（`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`），说明见[厂商扩展](1)。"
 
 #: docs/java/cryptography.md
@@ -3534,7 +3578,9 @@ msgid "**The raw message.** `results.rawTtlv()` (or `rawJson()`, `rawXml()`) is 
 msgstr "**原始消息。** `results.rawTtlv()`（或 `rawJson()`、`rawXml()`）是到达时的响应消息，即使没有任何请求成功也可以读取。"
 
 #: docs/java/batches.md
-msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal ([interop.md](1)), which its profile does (`Profile.find(\"Cosmian KMS\", \"5.30.0\")`). In TTLV it does."
+#, fuzzy
+#| msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal ([interop.md](1)), which its profile does (`Profile.find(\"Cosmian KMS\", \"5.30.0\")`). In TTLV it does."
+msgid "**JSON and one server.** Eviden KMS (formerly Cosmian KMS) 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal ([interop.md](1)), which its profile does (`Profile.find(\"Cosmian KMS\", \"5.30.0\")`). In TTLV it does."
 msgstr "**JSON 与某一台服务器。** 除非客户端以十六进制书写枚举，否则 Cosmian KMS 5.30.0 不会读取 JSON 中的占位符（[interop.md](1)），而它的 profile 就是这样做的（`Profile.find(\"Cosmian KMS\", \"5.30.0\")`）。使用 TTLV 时它可以读取。"
 
 #: docs/java/batches.md
@@ -4298,7 +4344,9 @@ msgid "The ledger is the only file `Probe.run` and `Probe.cleanup` write. The ru
 msgstr "台账是 `Probe.run` 和 `Probe.cleanup` 写出的唯一文件。运行需要一个还没有文件的路径：如果无法创建该文件，则不进行任何实测，并以 `ProbeExit.FAILED` 结束。当不再留有任何内容时，可以删除该文件；库不会删除它。"
 
 #: docs/java/vendors.md
-msgid "Part of the [Java guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Java spells it."
+#, fuzzy
+#| msgid "Part of the [Java guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Java spells it."
+msgid "Part of the [Java guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Eviden KMS (formerly Cosmian KMS). This page is how Java spells it."
 msgstr "[Java 指南](1)的一部分。KMIP 允许厂商增加自己的标签和枚举值。只使用 KMIP 所定义内容的程序不需要本页的任何内容。[vendors.md](2) 含有各规则，它们在每种语言中都相同，以及[包括什么](3)：目前为一个产品 Cosmian KMS 的表。本页说明 Java 中的写法。"
 
 #: docs/java/vendors.md
@@ -4310,7 +4358,9 @@ msgid "Tells a client: from the start, or from now on. Either way a request that
 msgstr "告知客户端：从一开始，或从现在起。无论哪种情况，如果请求使用了产品的该版本所没有的内容，则不发送就失败，并会读取产品在 JSON 和 XML 中的名称（它的标签、枚举……）；只有使用 `ExtensionNames.BY_NAME` 时才会书写这些名称（[见下文](1)）。"
 
 #: docs/java/vendors.md
-msgid "Cosmian KMS's *Certificate Attributes*, the subject of *Certify* as that server reads it ([below](1))."
+#, fuzzy
+#| msgid "Cosmian KMS's *Certificate Attributes*, the subject of *Certify* as that server reads it ([below](1))."
+msgid "Eviden KMS's *Certificate Attributes*, the subject of *Certify* as that server reads it ([below](1))."
 msgstr "Cosmian KMS 的 *Certificate Attributes*，即该服务器所读取的 *Certify* 的主体（[见下文](1)）。"
 
 #: docs/java/vendors.md
@@ -4334,7 +4384,9 @@ msgid "The constants are inside the class of the product by their kind: a tag is
 msgstr "各常量按种类位于产品的类内部：标签在 `Cosmian.Tag` 中，值在它所扩展的标准枚举的类中（`Cosmian.CryptographicAlgorithm`、`Cosmian.KeyFormatType`）。[`Certificate.java`](1) 是发送厂商属性的完整程序（`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`）。"
 
 #: docs/java/vendors.md
-msgid "A request with a list of attributes takes one with `.vendorAttribute(name, value)`, and `Attributes` with `addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+#, fuzzy
+#| msgid "A request with a list of attributes takes one with `.vendorAttribute(name, value)`, and `Attributes` with `addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+msgid "A request with a list of attributes takes one with `.vendorAttribute(name, value)`, and `Attributes` with `addVendorAttribute(name, value)`. The names of Eviden KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
 msgstr "带有属性列表的请求用 `.vendorAttribute(name, value)` 接受它，`Attributes` 用 `addVendorAttribute(name, value)`。Cosmian KMS 的名称是常量，每个都带有其厂商（[列表](1)）。有效期为一年的证书："
 
 #: docs/java/vendors.md
@@ -4342,7 +4394,9 @@ msgid "For a server that was given another vendor, write the pair: `VendorAttrib
 msgstr "对于指定了另一个厂商的服务器，请写出这一对：`VendorAttributeName.of(\"other\", Cosmian.Attribute.TAG.attributeName())`。"
 
 #: docs/java/vendors.md
-msgid "KMIP gives the subject and the issuer of the certificate *Certify* makes as one attribute per field: *Certificate Subject CN*, *Certificate Subject O*... (`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [keys](1)). Cosmian KMS 5.30.0 refuses them (\"Certify from Subject: the subject name is not found in the attributes\") and reads the subject only from a structure of its own, *Certificate Attributes* (`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), with all of its 24 fields, the empty ones too ([interop.md](2)). `Cosmian.CertificateAttributes` builds it: one setter per field, named as the KMIP attribute (`subjectCn` is *Certificate Subject CN*, `issuerDnQualifier` is *Certificate Issuer DN Qualifier*), every field empty until set, and `item()` for the request:"
+#, fuzzy
+#| msgid "KMIP gives the subject and the issuer of the certificate *Certify* makes as one attribute per field: *Certificate Subject CN*, *Certificate Subject O*... (`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [keys](1)). Cosmian KMS 5.30.0 refuses them (\"Certify from Subject: the subject name is not found in the attributes\") and reads the subject only from a structure of its own, *Certificate Attributes* (`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), with all of its 24 fields, the empty ones too ([interop.md](2)). `Cosmian.CertificateAttributes` builds it: one setter per field, named as the KMIP attribute (`subjectCn` is *Certificate Subject CN*, `issuerDnQualifier` is *Certificate Issuer DN Qualifier*), every field empty until set, and `item()` for the request:"
+msgid "KMIP gives the subject and the issuer of the certificate *Certify* makes as one attribute per field: *Certificate Subject CN*, *Certificate Subject O*... (`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [keys](1)). Eviden KMS 5.30.0 refuses them (\"Certify from Subject: the subject name is not found in the attributes\") and reads the subject only from a structure of its own, *Certificate Attributes* (`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), with all of its 24 fields, the empty ones too ([interop.md](2)). `Cosmian.CertificateAttributes` builds it: one setter per field, named as the KMIP attribute (`subjectCn` is *Certificate Subject CN*, `issuerDnQualifier` is *Certificate Issuer DN Qualifier*), every field empty until set, and `item()` for the request:"
 msgstr "KMIP 以每个字段一个属性的形式给出 *Certify* 所创建证书的主体和签发者：*Certificate Subject CN*、*Certificate Subject O*……（`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`，[密钥](1)）。Cosmian KMS 5.30.0 会拒绝它们（“Certify from Subject: the subject name is not found in the attributes”），只从自有的结构 *Certificate Attributes*（`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`）中读取主体，并要求全部 24 个字段，包括空的字段（[interop.md](2)）。`Cosmian.CertificateAttributes` 构造它：每个字段一个设置方法，按 KMIP 属性命名（`subjectCn` 为 *Certificate Subject CN*，`issuerDnQualifier` 为 *Certificate Issuer DN Qualifier*），每个字段在设置之前都为空，并用 `item()` 交给请求："
 
 #: docs/java/vendors.md
@@ -5862,11 +5916,15 @@ msgid "Part of the [Java guide](1). What can be relied on today, what can change
 msgstr "[Java 指南](1)的一部分。目前可以依赖什么，什么可能会改变，以及如何应对。项目的发布版本、版本以及适用于每种语言的承诺见[发布版本](2)和[治理](3)；本页说明它们对 Java 程序的含义。"
 
 #: docs/java/stability.md
-msgid "`1.6.0` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
+#, fuzzy
+#| msgid "`1.6.0` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
+msgid "`1.6.1` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
 msgstr "`bindings/java/pom.xml` 中的 `1.6.0`，即 jar 自己的版本：C 库有自己的版本（[发布版本](1)）。"
 
 #: docs/java/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `java-v1.6.0`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
+#, fuzzy
+#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `java-v1.6.0`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1, tagged `java-v1.6.1`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
 msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1 和 1.6.0，Git 标签为 `java-v1.6.0`。发布工作流构建每个版本，包括 jar、它的源代码、Javadoc 和 pom，并把这些文件经签名后以 `io.github.kmipkit:kmipkit:X.Y.Z` 发布到 Maven Central（[发布版本](1)）。Javadoc 就是随之发布的 `-javadoc.jar`；项目没有提供 Javadoc 网站。"
 
 #: docs/java/stability.md
@@ -5886,7 +5944,9 @@ msgid "Two files, released apart. The jar is generated for one ABI of the C libr
 msgstr "两个文件，分别发布。jar 是针对 C 库的一个 ABI（`Abi.ABI_VERSION`，`2`）生成的，并在加载时拒绝 ABI 不同的库（用 `-Dkmipkit.library.checkAbi=false` 关闭该检查）。当两者的 ABI 相同，并且库是 jar 生成时所针对的发布版本或更新的版本时，两者可以一起工作（[库和 jar](1)）。"
 
 #: docs/java/stability.md
-msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.6.0 also says `1.6.0`. For such a build, the commit it was built from is what tells it apart from the release:"
+#, fuzzy
+#| msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.6.0 also says `1.6.0`. For such a build, the commit it was built from is what tells it apart from the release:"
+msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.6.1 also says `1.6.1`. For such a build, the commit it was built from is what tells it apart from the release:"
 msgstr "从克隆的仓库构建的 jar 会显示其 `pom.xml` 的版本，在准备下一个发布版本之前，它一直是上一个发布版本的版本：在 1.6.0 之后对 `main` 的构建同样显示 `1.6.0`。对于这样的构建，用来将其与发布版本区分的是构建时所用的提交："
 
 #: docs/java/stability.md

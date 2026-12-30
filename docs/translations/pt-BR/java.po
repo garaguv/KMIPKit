@@ -42,7 +42,9 @@ msgid "Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations 
 msgstr "Java puro. Um `KeyStore`, ou um provider de cada `Cipher`: as operações são do servidor. O único provider da JCA, [`KmipProvider`](1), assina, e descriptografa RSA com OAEP, com chaves que ficam no KMS. O que se calcula no programa é a [criptografia de envelope e o índice cego](2), e o hash de uma mensagem longa a assinar. Um servidor KMIP."
 
 #: docs/java.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.0`, tagged `java-v1.6.0`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+#, fuzzy
+#| msgid "Version 1.6.0 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.0`, tagged `java-v1.6.0`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgid "Version 1.6.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.1`, tagged `java-v1.6.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgstr "Versão 1.6.0 (a primeira release estável foi a 1.0.0): no Maven Central como `io.github.kmipkit:kmipkit:1.6.0`, com a tag `java-v1.6.0`, com um [registro de mudanças](1). O jar precisa de uma `kmipkit_c` da mesma ABI, publicada à parte como `c-v1.6.0` ([releases](2)). Só uma versão MAJOR quebra um programa, embora [uma MINOR possa ser mais estrita](3). Testado até agora contra três servidores reais ([o que foi testado](4)). Veja [estabilidade](5)."
 
 #: docs/java.md
@@ -54,7 +56,9 @@ msgid "The jar from Maven Central, which from 1.1.0 on carries the native librar
 msgstr "O jar do Maven Central, que a partir da 1.1.0 leva a biblioteca nativa para Linux (x86-64, arm64), macOS (arm64, x86-64) e Windows (x86-64). Maven:"
 
 #: docs/java.md
-msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
+#, fuzzy
+#| msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
+msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.6.1\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
 msgstr "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`, com `repositories { mavenCentral() }` ([os dois, com as flags da JVM](1))."
 
 #: docs/java.md
@@ -82,7 +86,9 @@ msgid "`java` compiles the source file in memory and runs it. `-cp` is the jar, 
 msgstr "`java` compila o arquivo-fonte na memória e o executa. `-cp` é o jar, `-Dkmipkit.library.path` a biblioteca nativa, e `--enable-native-access` deixa o jar chamá-la. O identificador é o que o servidor tenha escolhido; `fake-1` é o que o servidor de testes responde."
 
 #: docs/java.md
-msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Cosmian KMS 5.30.0, which writes some attributes and names its own way, the quickstart takes it from the environment:"
+#, fuzzy
+#| msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Cosmian KMS 5.30.0, which writes some attributes and names its own way, the quickstart takes it from the environment:"
+msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Eviden KMS (formerly Cosmian KMS) 5.30.0, which writes some attributes and names its own way, the quickstart takes it from the environment:"
 msgstr "**Um servidor que não segue o KMIP em tudo** precisa de seu perfil: as configurações que a biblioteca tem para esse produto e versão, para que o próprio programa continue conforme ao padrão KMIP. Para o Cosmian KMS 5.30.0, que escreve alguns atributos e nomes à sua maneira, o início rápido o toma do ambiente:"
 
 #: docs/java.md
@@ -218,7 +224,9 @@ msgid "The Javadoc, below"
 msgstr "O Javadoc, abaixo"
 
 #: docs/java.md
-msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.6.0-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.6.0`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
+#, fuzzy
+#| msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.6.0-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.6.0`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
+msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.6.1-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.6.1`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
 msgstr "O Javadoc é a referência em que procurar: cada operação é um método de `Client` (a interface `Operations`), cada atalho também (a interface `Shortcuts`, as classes que ela retorna), cada requisição e resposta uma classe de `io.github.kmipkit`, cada tag, enumeração e máscara da especificação uma constante de `io.github.kmipkit.spec`. É publicado com o jar, como `kmipkit-1.6.0-javadoc.jar` no Maven Central (e na release do GitHub `java-v1.6.0`), que um IDE associa sozinho, como faz com o jar dos fontes. O projeto não hospeda nenhum site do Javadoc. Para lê-lo em um navegador, gere-o a partir de um clone e abra `bindings/java/target/reports/apidocs/index.html`:"
 
 #: docs/java.md
@@ -238,7 +246,9 @@ msgid "`Kmip.libraryVersion()` and `Kmip.openSslVersion()` say which library and
 msgstr "`Kmip.libraryVersion()` e `Kmip.openSslVersion()` dizem com qual biblioteca e com qual OpenSSL o programa funciona. O que há dentro do jar, e como usar em vez disso uma biblioteca sua, está [abaixo](1)."
 
 #: docs/java/install.md
-msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.6.0, the latest C library 1.6.0, of ABI 2."
+#, fuzzy
+#| msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.6.0, the latest C library 1.6.0, of ABI 2."
+msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.6.1, the latest C library 1.6.1, of ABI 2."
 msgstr "O binding são duas partes: as classes de Java (sem outra dependência que o módulo `java.base`; só [`Telemetry`](1) precisa de uma, que o programa acrescenta) e a própria biblioteca, em Rust, atrás de sua ABI de C (`libkmipkit_c.so` em Linux, `libkmipkit_c.dylib` em macOS, `kmipkit_c.dll` no Windows), uma compilação por sistema e processador. O jar precisa de uma biblioteca da interface binária para a qual foi gerado (sua ABI, `Kmip.abiVersion()`; [a biblioteca e o jar](2)). Até a 1.0.0 o jar não tinha uma biblioteca: ela vinha do pacote compactado de uma release de C ou de uma compilação, e à JVM se dizia onde ela estava ([uma biblioteca sua](3)). O jar leva a tag `java-vX.Y.Z`, a biblioteca C `c-vX.Y.Z`, cada um com sua própria versão; o último jar é o 1.6.0, a última biblioteca C a 1.6.0, da ABI 2."
 
 #: docs/java/install.md
@@ -342,7 +352,9 @@ msgid "`--release` is the build to deploy: about a tenth of the size of the debu
 msgstr "`--release` é a compilação a implantar: cerca de um décimo do tamanho da compilação de depuração que `cargo build -p kmipkit-ffi` deixa em `target/debug/`, que passa de 100 MB em Linux. As duas se comportam do mesmo modo."
 
 #: docs/java/install.md
-msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`):"
+#, fuzzy
+#| msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`):"
+msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.1/`):"
 msgstr "`mvn install` compila as classes, cria três jars em `bindings/java/target/` e os copia para o repositório local do Maven (`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`):"
 
 #: docs/java/install.md
@@ -434,7 +446,9 @@ msgid "`argLine`, `jvmArgs`: [above](1)."
 msgstr "`argLine`, `jvmArgs`: [acima](1)."
 
 #: docs/java/install.md
-msgid "The manifest of `kmipkit-1.6.0.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
+#, fuzzy
+#| msgid "The manifest of `kmipkit-1.6.0.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
+msgid "The manifest of `kmipkit-1.6.1.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
 msgstr "O manifesto de `kmipkit-1.6.0.jar` também tem `Enable-Native-Access: ALL-UNNAMED`, mas Java só lê esse atributo do jar dado a `java -jar`: serve ao comando do jar ([a sonda](1)), e para uma biblioteca no class path não muda nada."
 
 #: docs/java/install.md
@@ -534,7 +548,9 @@ msgid "The jar is generated for one binary interface of the C library, its ABI (
 msgstr "O jar é gerado para uma interface binária da biblioteca C, sua ABI (`Abi.ABI_VERSION`, hoje `2`). Quando a biblioteca é carregada, o jar lhe pergunta sua ABI (`kmip_abi_version()`) e recusa uma de outra, a menos que a propriedade de sistema `kmipkit.library.checkAbi` seja `false` ([solução de problemas](1)). `Kmip.abiVersion()` dá a ABI da biblioteca carregada, `Kmip.libraryVersion()` sua versão, e `Kmip.libraryPath()` (a partir da 1.3.0) seu arquivo ([diagnóstico](2)), para informação."
 
 #: docs/java/install.md
-msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.6.0` and the library of `c-v1.6.0` are such a pair, and so are a jar and a library built from the same commit."
+#, fuzzy
+#| msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.6.0` and the library of `c-v1.6.0` are such a pair, and so are a jar and a library built from the same commit."
+msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.6.1` and the library of `c-v1.6.1` are such a pair, and so are a jar and a library built from the same commit."
 msgstr "Um jar e uma biblioteca funcionam juntos quando têm a mesma ABI e a biblioteca é a release com que o jar foi gerado, ou uma mais nova ([releases](1)). O jar de `java-v1.6.0` e a biblioteca de `c-v1.6.0` são um par assim, e também um jar e uma biblioteca compilados a partir do mesmo commit."
 
 #: docs/java/install.md
@@ -610,7 +626,9 @@ msgid "The asynchronous pool: requests in flight as `CompletableFuture`s, withou
 msgstr "O pool assíncrono: requisições em andamento como `CompletableFuture`s, sem uma thread esperando por cada uma."
 
 #: bindings/java/examples/README.md
-msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is, and which profile there is for it."
+#, fuzzy
+#| msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is, and which profile there is for it."
+msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Eviden KMS 5.30.0, formerly Cosmian KMS); one request with a setting of its own. Each server is asked which product it is, and which profile there is for it."
 msgstr "Dois servidores que precisam de coisas diferentes, com o mesmo código: um como diz o KMIP, um com seu perfil de servidor (Cosmian KMS 5.30.0); uma requisição com uma configuração própria. A cada servidor se pergunta qual produto ele é, e qual perfil há para ele."
 
 #: bindings/java/examples/README.md
@@ -658,8 +676,10 @@ msgid "`-Dkmipkit.library.path` names the library file (`libkmipkit_c.dylib` on 
 msgstr "`-Dkmipkit.library.path` nomeia o arquivo da biblioteca (`libkmipkit_c.dylib` em macOS, `kmipkit_c.dll` no Windows); a variável de ambiente `KMIPKIT_LIBRARY` faz o mesmo, e sem nenhuma das duas o binding usa a que está no jar, se é um publicado, ou uma instalada no sistema ([encontrar a biblioteca nativa](1)). `--enable-native-access` deixa o binding chamar a biblioteca sem um aviso ([acesso nativo](2))."
 
 #: bindings/java/examples/README.md
-msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `Certificate.java` then sends the subject in Cosmian's own structure. For `Profiles.java`: the profile of the second server; the first has none."
-msgstr "O produto e a versão do perfil do servidor, `Cosmian KMS 5.30.0` para esse servidor ([perfis](1)): todo exemplo se conecta com ele, e `Certificate.java` envia então o sujeito na estrutura própria da Cosmian. Para `Profiles.java`: o perfil do segundo servidor; o primeiro não tem nenhum."
+#, fuzzy
+#| msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.rs` then sends the subject in Cosmian's own structure. For `profiles.rs`: the profile of the second server; the first has none."
+msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `Certificate.java` then sends the subject in Eviden KMS's own structure. For `Profiles.java`: the profile of the second server; the first has none."
+msgstr "O produto e a versão do perfil do servidor, `Cosmian KMS 5.30.0` para esse servidor ([perfis](1)): todo exemplo se conecta com ele, e `certificate.rs` envia então o sujeito na estrutura própria da Cosmian. Para `profiles.rs`: o perfil do segundo servidor; o primeiro não tem nenhum."
 
 #: bindings/java/examples/README.md
 msgid "none, standard KMIP (`Profiles.java`: `Cosmian KMS 5.30.0`)"
@@ -742,11 +762,15 @@ msgid "The tests of the binding (`ExamplesTest`) compile every example with ever
 msgstr "Os testes do binding (`ExamplesTest`) compilam todos os exemplos com cada aviso tratado como um erro, verificam que a tabela acima liste cada um, e executam `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`, `Profiles` (com a porta HTTPS do mesmo servidor como seu segundo servidor), `ListenerExample`, `JwtExample`, `TlsKeyExample` e `PostQuantumExample` (se o OpenSSL tem ML-DSA) contra o servidor de testes, cada um em uma JVM própria, comparando o que imprimem com o que o guia mostra. Também executam `EnvelopeExample`, `ByokExample`, `TapeExample`, `TransferExample`, `ProbeExample` e `ConfigSecret`, e procuram o que cada um tem que dizer. Os outros precisam de um servidor real: a tabela abaixo é quando foram executados pela última vez contra um."
 
 #: bindings/java/examples/README.md
-msgid "Why `Certificate.java` needs `KMIP_PROFILE` on Cosmian KMS"
+#, fuzzy
+#| msgid "Why `Certificate.java` needs `KMIP_PROFILE` on Cosmian KMS"
+msgid "Why `Certificate.java` needs `KMIP_PROFILE` on Eviden KMS"
 msgstr "Por que `Certificate.java` precisa de `KMIP_PROFILE` no Cosmian KMS"
 
 #: bindings/java/examples/README.md
-msgid "Without a vendor the example sends the standard request: Certify with the subject in the Certificate Subject attribute of KMIP. Cosmian KMS 5.30.0 ignores that attribute and reads the subject only from a structure of its own (`CertificateAttributes`, tag 0x540001), so it refuses the request. Run on 2026-12-08 without a vendor, it answered:"
+#, fuzzy
+#| msgid "Without a vendor the example sends the standard request: Certify with the subject in the Certificate Subject attribute of KMIP. Cosmian KMS 5.30.0 ignores that attribute and reads the subject only from a structure of its own (`CertificateAttributes`, tag 0x540001), so it refuses the request. Run on 2026-12-08 without a vendor, it answered:"
+msgid "Without a vendor the example sends the standard request: Certify with the subject in the Certificate Subject attribute of KMIP. Eviden KMS 5.30.0 ignores that attribute and reads the subject only from a structure of its own (`CertificateAttributes`, tag 0x540001), so it refuses the request. Run on 2026-12-08 without a vendor, it answered:"
 msgstr "Sem um fabricante o exemplo envia a requisição do padrão KMIP: Certify com o sujeito no atributo Certificate Subject do KMIP. O Cosmian KMS 5.30.0 ignora esse atributo e só lê o sujeito de uma estrutura própria (`CertificateAttributes`, tag 0x540001), portanto recusa a requisição. Executado em 2026-12-08 sem um fabricante, respondeu:"
 
 #: bindings/java/examples/README.md
@@ -762,11 +786,15 @@ msgid "`Quickstart` and `BatchExample` pass, on every run of the tests. They wer
 msgstr "`Quickstart` e `BatchExample` passam, em cada execução dos testes. Foram escritos depois da execução acima e não foram executados contra um servidor real."
 
 #: bindings/java/examples/README.md
-msgid "The test server of this repository: TTLV over TLS, and JSON over HTTPS with the profile of Cosmian KMS 5.30.0"
+#, fuzzy
+#| msgid "The test server of this repository: TTLV over TLS, and JSON over HTTPS with the profile of Cosmian KMS 5.30.0"
+msgid "The test server of this repository: TTLV over TLS, and JSON over HTTPS with the profile of Eviden KMS 5.30.0"
 msgstr "O servidor de testes deste repositório: TTLV sobre TLS, e JSON sobre HTTPS com o perfil do Cosmian KMS 5.30.0"
 
 #: bindings/java/examples/README.md
-msgid "`Profiles` passes, on every run of the tests. It has not been run against a real Cosmian KMS."
+#, fuzzy
+#| msgid "`Profiles` passes, on every run of the tests. It has not been run against a real Cosmian KMS."
+msgid "`Profiles` passes, on every run of the tests. It has not been run against a real Eviden KMS."
 msgstr "`Profiles` passa, em cada execução dos testes. Não foi executado contra um Cosmian KMS real."
 
 #: bindings/java/examples/README.md
@@ -790,7 +818,9 @@ msgid "**The guide is [`docs/java.md`](1)**: what it needs, a first request in f
 msgstr "**O guia é [`docs/java.md`](1)**: o que ele precisa, uma primeira requisição em cinco minutos, uma página por tarefa, cada configuração, cada exceção, threads, solução de problemas. Os exemplos, um programa por tarefa, estão em [`examples`](2)."
 
 #: bindings/java/README.md
-msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.6.0` (released as `java-v1.6.0`: [releases](1)):"
+#, fuzzy
+#| msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.6.0` (released as `java-v1.6.0`: [releases](1)):"
+msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.6.1` (released as `java-v1.6.1`: [releases](1)):"
 msgstr "O jar está no Maven Central como `io.github.kmipkit:kmipkit:1.6.0` (publicado como `java-v1.6.0`: [releases](1)):"
 
 #: bindings/java/README.md
@@ -842,7 +872,9 @@ msgid "One program per task."
 msgstr "Um programa por tarefa."
 
 #: bindings/java/README.md
-msgid "Licence: Apache-2.0. Version 1.6.0 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
+#, fuzzy
+#| msgid "Licence: Apache-2.0. Version 1.6.0 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
+msgid "Licence: Apache-2.0. Version 1.6.1 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
 msgstr "Licença: Apache-2.0. Versão 1.6.0 (a primeira release estável foi a 1.0.0) ([estabilidade](1), [registro de mudanças](2)). O jar precisa de uma biblioteca nativa da ABI para a qual foi gerado (`Abi.ABI_VERSION`, 2), e recusa uma de outra quando a carrega."
 
 #: docs/java/connecting.md
@@ -946,7 +978,9 @@ msgid "A program that talks to several servers makes one client for each, each w
 msgstr "Um programa que fala com vários servidores cria um cliente para cada um, cada um com o perfil de seu servidor, e as mesmas chamadas vão a todos: ele nunca pergunta com qual servidor está falando. Uma configuração das opções prevalece sobre o perfil, e uma [`Call`](1) ou um [lote](2) sobre as opções:"
 
 #: docs/java/connecting.md
-msgid "A whole program that does this is [`examples/Profiles.java`](1): two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, the same code for both, and one request with a setting of its own. The second server is named by `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` and `KMIP_PROFILE` ([the examples](2)):"
+#, fuzzy
+#| msgid "A whole program that does this is [`examples/Profiles.java`](1): two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, the same code for both, and one request with a setting of its own. The second server is named by `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` and `KMIP_PROFILE` ([the examples](2)):"
+msgid "A whole program that does this is [`examples/Profiles.java`](1): two servers, one as KMIP says and one with the profile of Eviden KMS 5.30.0, the same code for both, and one request with a setting of its own. The second server is named by `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` and `KMIP_PROFILE` ([the examples](2)):"
 msgstr "Um programa inteiro que faz isto é [`examples/Profiles.java`](1): dois servidores, um como diz o KMIP e um com o perfil do Cosmian KMS 5.30.0, o mesmo código para os dois, e uma requisição com uma configuração própria. O segundo servidor é nomeado por `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` e `KMIP_PROFILE` ([os exemplos](2)):"
 
 #: docs/java/connecting.md
@@ -1442,7 +1476,9 @@ msgid "`ProtocolVersion.all(response.protocolVersions())` reads those of *Discov
 msgstr "`ProtocolVersion.all(response.protocolVersions())` lê as de *Discover Versions*; `toString()` é `\"2.1\"`; `new ProtocolVersion(2, 1).item()` escreve uma"
 
 #: docs/java/requests.md
-msgid "Cosmian KMS's *Certificate Attributes*"
+#, fuzzy
+#| msgid "Cosmian KMS *Certificate Attributes*"
+msgid "*Certificate Attributes* of Eviden KMS (formerly Cosmian KMS)"
 msgstr "*Certificate Attributes* do Cosmian KMS"
 
 #: docs/java/requests.md
@@ -1846,12 +1882,16 @@ msgid "Program: [`KeyLifecycle.java`](1)."
 msgstr "Programa: [`KeyLifecycle.java`](1)."
 
 #: docs/java/keys.md
-msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(id, reason)` does the right thing in every state (below)."
+#, fuzzy
+#| msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(id, reason)` does the right thing in every state (below)."
+msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Eviden KMS (formerly Cosmian KMS) 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Eviden KMS 5.30.0 does), and it can then be destroyed without revoking it. Eviden KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(id, reason)` does the right thing in every state (below)."
 msgstr "Uma chave é criada *Pre-Active* (ainda ninguém pode usá-la), passa a *Active*, e é revogada (*Deactivated* ou *Compromised*) quando é aposentada. O KMIP só destrói um objeto no estado *Pre-Active* ou *Deactivated* (KMIP 2.1 §6.1.15), e um *Compromised* passa a *Destroyed Compromised* (o modelo de estados, §4.57), portanto uma chave Active é antes tirada de uso (*Revoke*, ou *Deactivate* no KMIP 3.0): isso funciona com todos os servidores. A biblioteca não verifica o estado; o servidor sim. Um servidor pode não aplicar a regra; o Cosmian KMS 5.30.0 a aplica (recusa com *Wrong Key Lifecycle State*, na [verificação](1)). O KMIP não diz que *Re-key* mude o estado da chave antiga: alguns servidores a deixam Deactivated depois do Re-key (o Cosmian KMS 5.30.0 faz isso), e ela pode então ser destruída sem revogá-la. O Cosmian KMS 5.30.0 também se recusa a revogar uma chave que ainda está Pre-Active, a menos que o motivo seja um comprometimento. `client.retire(id, reason)` faz o correto em cada estado (abaixo)."
 
 #: docs/java/keys.md
-msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(new ExportRequest().uniqueIdentifier(id))` gives the key ([D17](1))."
-msgstr "O Cosmian KMS 5.30.0 recusa um *Get* de uma chave Deactivated, portanto da chave antiga depois de cada Re-key: *Permission Denied*, `DENIED`. É a política do servidor, não a identidade do cliente, e a dica do erro diz as duas coisas; `client.export(new ExportRequest().uniqueIdentifier(id))` dá a chave ([D17](1))."
+#, fuzzy
+#| msgid "Cosmian KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(&key)` gives the key ([D17](1))."
+msgid "Eviden KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(new ExportRequest().uniqueIdentifier(id))` gives the key ([D17](1))."
+msgstr "O Cosmian KMS 5.30.0 também recusa um *Get* de uma chave Deactivated, portanto da chave antiga depois de cada Re-key: *Permission Denied*, `DENIED`. É a política do servidor, não a identidade do cliente, e a dica do erro diz as duas coisas; `client.export(&key)` dá a chave ([D17](1))."
 
 #: docs/java/keys.md
 msgid "**Revoking** with the reason `KEY_COMPROMISE` (or `CA_COMPROMISE`) leaves the key *Compromised*; any other reason leaves it *Deactivated*, but in KMIP 3.0 *Compromised* too (above). `.compromisedAt(seconds)` (or an `Instant`) says when."
@@ -1974,7 +2014,9 @@ msgid "The DER bytes are what `java.security.cert.CertificateFactory` reads, for
 msgstr "Os bytes DER são o que `java.security.cert.CertificateFactory` lê, para um programa que quer um `X509Certificate`."
 
 #: docs/java/keys.md
-msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why the program makes that key with *Certificate Sign*."
+#, fuzzy
+#| msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why the program makes that key with *Certificate Sign*."
+msgid "The request names no authority, and KMIP leaves to the server which one signs then. Eviden KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why the program makes that key with *Certificate Sign*."
 msgstr "A requisição não nomeia nenhuma autoridade, e o KMIP deixa então ao servidor qual assina. O Cosmian KMS 5.30.0 assina com a chave privada do mesmo par (autoassinado), e é por isso que o programa cria essa chave com *Certificate Sign*."
 
 #: docs/java/keys.md
@@ -1986,7 +2028,9 @@ msgid "A certificate you already have is stored with `client.register(Structures
 msgstr "Um certificado que você já tem é guardado com `client.register(Structures.certificate(CertificateType.X_509, der))`."
 
 #: docs/java/keys.md
-msgid "How a server reads the subject varies. Cosmian KMS 5.30.0 refuses the standard attributes above and reads the subject only from a structure of its own, which `Cosmian.CertificateAttributes` builds; the program shows that form too (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), and [vendor extensions](1) explains it."
+#, fuzzy
+#| msgid "How a server reads the subject varies. Cosmian KMS 5.30.0 refuses the standard attributes above and reads the subject only from a structure of its own, which `Cosmian.CertificateAttributes` builds; the program shows that form too (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), and [vendor extensions](1) explains it."
+msgid "How a server reads the subject varies. Eviden KMS 5.30.0 refuses the standard attributes above and reads the subject only from a structure of its own, which `Cosmian.CertificateAttributes` builds; the program shows that form too (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), and [vendor extensions](1) explains it."
 msgstr "Como um servidor lê o sujeito varia. O Cosmian KMS 5.30.0 recusa os atributos do padrão KMIP acima e só lê o sujeito de uma estrutura própria, que `Cosmian.CertificateAttributes` monta; o programa também mostra essa forma (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), e [extensões de fabricante](1) a explica."
 
 #: docs/java/cryptography.md
@@ -3534,7 +3578,9 @@ msgid "**The raw message.** `results.rawTtlv()` (or `rawJson()`, `rawXml()`) is 
 msgstr "**A mensagem bruta.** `results.rawTtlv()` (ou `rawJson()`, `rawXml()`) é a mensagem de resposta como chegou, legível mesmo quando nenhuma requisição teve sucesso."
 
 #: docs/java/batches.md
-msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal ([interop.md](1)), which its profile does (`Profile.find(\"Cosmian KMS\", \"5.30.0\")`). In TTLV it does."
+#, fuzzy
+#| msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal ([interop.md](1)), which its profile does (`Profile.find(\"Cosmian KMS\", \"5.30.0\")`). In TTLV it does."
+msgid "**JSON and one server.** Eviden KMS (formerly Cosmian KMS) 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal ([interop.md](1)), which its profile does (`Profile.find(\"Cosmian KMS\", \"5.30.0\")`). In TTLV it does."
 msgstr "**JSON e um servidor.** O Cosmian KMS 5.30.0 não lê o placeholder em JSON a menos que o cliente escreva as enumerações em hexadecimal ([interop.md](1)), o que faz seu perfil (`Profile.find(\"Cosmian KMS\", \"5.30.0\")`). Em TTLV sim, lê."
 
 #: docs/java/batches.md
@@ -4298,7 +4344,9 @@ msgid "The ledger is the only file `Probe.run` and `Probe.cleanup` write. The ru
 msgstr "O registro é o único arquivo que `Probe.run` e `Probe.cleanup` escrevem. A execução precisa de um caminho em que ainda não haja um arquivo: se não consegue criar o arquivo, não mede nada e termina com `ProbeExit.FAILED`. Uma vez que não resta nada o arquivo pode ser apagado; a biblioteca não o apaga."
 
 #: docs/java/vendors.md
-msgid "Part of the [Java guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Java spells it."
+#, fuzzy
+#| msgid "Part of the [Java guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Java spells it."
+msgid "Part of the [Java guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Eviden KMS (formerly Cosmian KMS). This page is how Java spells it."
 msgstr "Parte do [guia de Java](1). O KMIP deixa um fabricante acrescentar tags e valores de enumerações próprios. Um programa que só usa o que o KMIP define não precisa de nada desta página. [vendors.md](2) tem as regras, que são as mesmas em todas as linguagens, e [o que está incluído](3): hoje, as tabelas de um produto, o Cosmian KMS. Esta página é como Java o escreve."
 
 #: docs/java/vendors.md
@@ -4310,7 +4358,9 @@ msgid "Tells a client: from the start, or from now on. Either way a request that
 msgstr "Dizem-no a um cliente: desde o início, ou a partir de agora. Nos dois casos uma requisição que usa o que a versão do produto não tem falha sem ser enviada, e se leem os nomes do produto em JSON e XML (suas tags, enumerações...); só são escritos com `ExtensionNames.BY_NAME` ([abaixo](1))."
 
 #: docs/java/vendors.md
-msgid "Cosmian KMS's *Certificate Attributes*, the subject of *Certify* as that server reads it ([below](1))."
+#, fuzzy
+#| msgid "Cosmian KMS's *Certificate Attributes*, the subject of *Certify* as that server reads it ([below](1))."
+msgid "Eviden KMS's *Certificate Attributes*, the subject of *Certify* as that server reads it ([below](1))."
 msgstr "Os *Certificate Attributes* do Cosmian KMS, o sujeito de *Certify* como esse servidor o lê ([abaixo](1))."
 
 #: docs/java/vendors.md
@@ -4334,7 +4384,9 @@ msgid "The constants are inside the class of the product by their kind: a tag is
 msgstr "As constantes estão dentro da classe do produto segundo seu tipo: uma tag está em `Cosmian.Tag`, e um valor na classe da enumeração do padrão KMIP que ele estende (`Cosmian.CryptographicAlgorithm`, `Cosmian.KeyFormatType`). [`Certificate.java`](1) é um programa inteiro que envia o atributo de um fabricante (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`)."
 
 #: docs/java/vendors.md
-msgid "A request with a list of attributes takes one with `.vendorAttribute(name, value)`, and `Attributes` with `addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+#, fuzzy
+#| msgid "A request with a list of attributes takes one with `.vendorAttribute(name, value)`, and `Attributes` with `addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+msgid "A request with a list of attributes takes one with `.vendorAttribute(name, value)`, and `Attributes` with `addVendorAttribute(name, value)`. The names of Eviden KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
 msgstr "Uma requisição com uma lista de atributos recebe um com `.vendorAttribute(name, value)`, e `Attributes` com `addVendorAttribute(name, value)`. Os nomes do Cosmian KMS são constantes, cada uma com seu fabricante ([a lista](1)). Um certificado que é válido por um ano:"
 
 #: docs/java/vendors.md
@@ -4342,7 +4394,9 @@ msgid "For a server that was given another vendor, write the pair: `VendorAttrib
 msgstr "Para um servidor a que se deu outro fabricante, escreva o par: `VendorAttributeName.of(\"other\", Cosmian.Attribute.TAG.attributeName())`."
 
 #: docs/java/vendors.md
-msgid "KMIP gives the subject and the issuer of the certificate *Certify* makes as one attribute per field: *Certificate Subject CN*, *Certificate Subject O*... (`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [keys](1)). Cosmian KMS 5.30.0 refuses them (\"Certify from Subject: the subject name is not found in the attributes\") and reads the subject only from a structure of its own, *Certificate Attributes* (`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), with all of its 24 fields, the empty ones too ([interop.md](2)). `Cosmian.CertificateAttributes` builds it: one setter per field, named as the KMIP attribute (`subjectCn` is *Certificate Subject CN*, `issuerDnQualifier` is *Certificate Issuer DN Qualifier*), every field empty until set, and `item()` for the request:"
+#, fuzzy
+#| msgid "KMIP gives the subject and the issuer of the certificate *Certify* makes as one attribute per field: *Certificate Subject CN*, *Certificate Subject O*... (`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [keys](1)). Cosmian KMS 5.30.0 refuses them (\"Certify from Subject: the subject name is not found in the attributes\") and reads the subject only from a structure of its own, *Certificate Attributes* (`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), with all of its 24 fields, the empty ones too ([interop.md](2)). `Cosmian.CertificateAttributes` builds it: one setter per field, named as the KMIP attribute (`subjectCn` is *Certificate Subject CN*, `issuerDnQualifier` is *Certificate Issuer DN Qualifier*), every field empty until set, and `item()` for the request:"
+msgid "KMIP gives the subject and the issuer of the certificate *Certify* makes as one attribute per field: *Certificate Subject CN*, *Certificate Subject O*... (`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [keys](1)). Eviden KMS 5.30.0 refuses them (\"Certify from Subject: the subject name is not found in the attributes\") and reads the subject only from a structure of its own, *Certificate Attributes* (`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), with all of its 24 fields, the empty ones too ([interop.md](2)). `Cosmian.CertificateAttributes` builds it: one setter per field, named as the KMIP attribute (`subjectCn` is *Certificate Subject CN*, `issuerDnQualifier` is *Certificate Issuer DN Qualifier*), every field empty until set, and `item()` for the request:"
 msgstr "O KMIP dá o sujeito e o emissor do certificado que *Certify* cria como um atributo por campo: *Certificate Subject CN*, *Certificate Subject O*... (`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [chaves](1)). O Cosmian KMS 5.30.0 os recusa (“Certify from Subject: the subject name is not found in the attributes”) e só lê o sujeito de uma estrutura própria, *Certificate Attributes* (`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), com todos os seus 24 campos, também os vazios ([interop.md](2)). `Cosmian.CertificateAttributes` a monta: um setter por campo, com o nome do atributo do KMIP (`subjectCn` é *Certificate Subject CN*, `issuerDnQualifier` é *Certificate Issuer DN Qualifier*), cada campo vazio até ser definido, e `item()` para a requisição:"
 
 #: docs/java/vendors.md
@@ -5862,11 +5916,15 @@ msgid "Part of the [Java guide](1). What can be relied on today, what can change
 msgstr "Parte do [guia de Java](1). Com o que se pode contar hoje, o que pode mudar, e como conviver com isso. As releases, as versões e as promessas do projeto que valem para todas as linguagens estão em [releases](2) e [governança](3); esta página é o que significam para um programa em Java."
 
 #: docs/java/stability.md
-msgid "`1.6.0` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
+#, fuzzy
+#| msgid "`1.6.0` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
+msgid "`1.6.1` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
 msgstr "`1.6.0` em `bindings/java/pom.xml`, a do próprio jar: a biblioteca C tem sua própria versão ([releases](1))."
 
 #: docs/java/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `java-v1.6.0`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
+#, fuzzy
+#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `java-v1.6.0`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1, tagged `java-v1.6.1`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
 msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 e 1.6.0, com a tag `java-v1.6.0`. O workflow de publicação compila cada uma, com o jar, seus fontes, seu Javadoc e o pom, e publica esses arquivos no Maven Central, assinados, como `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). O Javadoc é o `-javadoc.jar` publicado com ele; o projeto não hospeda nenhum site do Javadoc."
 
 #: docs/java/stability.md
@@ -5886,7 +5944,9 @@ msgid "Two files, released apart. The jar is generated for one ABI of the C libr
 msgstr "Dois arquivos, publicados à parte. O jar é gerado para uma ABI da biblioteca C (`Abi.ABI_VERSION`, `2`) e recusa uma biblioteca de outra quando a carrega (`-Dkmipkit.library.checkAbi=false` desativa isso). Funcionam juntos quando têm a mesma ABI e a biblioteca é a release com que o jar foi gerado ou mais nova ([a biblioteca e o jar](1))."
 
 #: docs/java/stability.md
-msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.6.0 also says `1.6.0`. For such a build, the commit it was built from is what tells it apart from the release:"
+#, fuzzy
+#| msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.6.0 also says `1.6.0`. For such a build, the commit it was built from is what tells it apart from the release:"
+msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.6.1 also says `1.6.1`. For such a build, the commit it was built from is what tells it apart from the release:"
 msgstr "Um jar compilado a partir de um clone diz a versão de seu `pom.xml`, que continua sendo a da última release até que se prepare a próxima: uma compilação de `main` posterior à 1.6.0 também diz `1.6.0`. Para uma compilação assim, o que a distingue da release é o commit a partir do qual foi compilada:"
 
 #: docs/java/stability.md

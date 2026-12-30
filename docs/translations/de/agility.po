@@ -230,7 +230,9 @@ msgid "From 1.1.0 on, `inventory.csv()` gives the inventory as CSV and `inventor
 msgstr "Ab 1.1.0 liefert `inventory.csv()` das Inventar als CSV und `inventory.cbom()` als CycloneDX-1.6-CBOM in JSON, beide als `String` ([die Formate](1))."
 
 #: docs/rust/agility.md
-msgid "What it prints against Cosmian KMS 5.30.0:"
+#, fuzzy
+#| msgid "What it prints against Cosmian KMS 5.30.0:"
+msgid "What it prints against Eviden KMS (formerly Cosmian KMS) 5.30.0:"
 msgstr "Was es gegen Cosmian KMS 5.30.0 ausgibt:"
 
 #: docs/rust/agility.md
@@ -406,6 +408,12 @@ msgid "With the feature `tokio`, each has its `_async`."
 msgstr "Mit dem Feature `tokio` hat jedes sein `_async`."
 
 #: docs/rust/agility.md
+#, fuzzy
+#| msgid "What it prints against Cosmian KMS 5.30.0:"
+msgid "What it prints against Eviden KMS 5.30.0:"
+msgstr "Was es gegen Cosmian KMS 5.30.0 ausgibt:"
+
+#: docs/rust/agility.md
 msgid "With a pool, and with the asynchronous client"
 msgstr "Mit einem Pool und mit dem asynchronen Client"
 
@@ -526,7 +534,9 @@ msgid "The policy is an *Opaque Object* on the server, here the KMS the keys are
 msgstr "Die Richtlinie ist ein *Opaque Object* auf dem Server, hier dem KMS, auf dem die Schlüssel erzeugt werden. Das Programm registriert sie, wie es die Person täte, die die Richtlinien verwaltet, und ersetzt sie: Das alte Objekt wird entfernt, dann ein neues mit demselben Namen hinzugefügt, weil Namen auf einem Server eindeutig sind. Der Speicher aktualisiert, wenn das Programm es sagt. Bevor ein Objekt entfernt wird, wird sein *Name* zurückgelesen, damit nichts entfernt wird, was jemand anderem gehört:"
 
 #: docs/rust/agility.md
-msgid "What it prints against Cosmian KMS 5.30.0 (the identifiers and the name change with each run):"
+#, fuzzy
+#| msgid "What it prints against Cosmian KMS 5.30.0 (the identifiers and the name change with each run):"
+msgid "What it prints against Eviden KMS 5.30.0 (the identifiers and the name change with each run):"
 msgstr "Was es gegen Cosmian KMS 5.30.0 ausgibt (die Kennungen und der Name ändern sich mit jedem Lauf):"
 
 #: docs/rust/agility.md
@@ -762,7 +772,9 @@ msgid "The example checks its own KMS, and then has a central server ask:"
 msgstr "Das Beispiel prüft sein eigenes KMS und lässt dann einen zentralen Server fragen:"
 
 #: docs/rust/agility.md
-msgid "What it prints against Cosmian KMS 5.31.0:"
+#, fuzzy
+#| msgid "What it prints against Cosmian KMS 5.31.0:"
+msgid "What it prints against Eviden KMS 5.31.0:"
 msgstr "Was es gegen Cosmian KMS 5.31.0 ausgibt:"
 
 #: docs/rust/agility.md
@@ -998,7 +1010,9 @@ msgid "[`policy_rotate.c`](1) does it all: it makes a key, encrypts, rotates it,
 msgstr "[`policy_rotate.c`](1) macht alles davon: Es erzeugt einen Schlüssel, verschlüsselt, rotiert ihn, liest, was der alte Schlüssel verschlüsselt hat, und sieht sich das Inventar an. Die Rotation:"
 
 #: docs/c/agility.md
-msgid "What it prints against Cosmian KMS 5.30.0, which deactivates the key it replaces (state 3):"
+#, fuzzy
+#| msgid "What it prints against Cosmian KMS 5.30.0, which deactivates the key it replaces (state 3):"
+msgid "What it prints against Eviden KMS (formerly Cosmian KMS) 5.30.0, which deactivates the key it replaces (state 3):"
 msgstr "Was es gegen Cosmian KMS 5.30.0 ausgibt, das den ersetzten Schlüssel deaktiviert (Zustand 3):"
 
 #: docs/c/agility.md
@@ -1178,7 +1192,9 @@ msgid "Two signatures, and whether both are good:"
 msgstr "Zwei Signaturen, und ob beide gut sind:"
 
 #: docs/c/agility.md
-msgid "What it prints against Cosmian KMS 5.30.0, which does not keep the plaintext between two requests of a message:"
+#, fuzzy
+#| msgid "What it prints against Cosmian KMS 5.30.0, which does not keep the plaintext between two requests of a message:"
+msgid "What it prints against Eviden KMS 5.30.0, which does not keep the plaintext between two requests of a message:"
 msgstr "Was es gegen Cosmian KMS 5.30.0 ausgibt, das den Klartext zwischen zwei Anfragen einer Nachricht nicht behält:"
 
 #: docs/c/agility.md
@@ -1878,7 +1894,9 @@ msgid "The texts of the problems and of the inventory come from the server: esca
 msgstr "Die Texte der Probleme und des Inventars kommen vom Server: Maskieren Sie sie, bevor sie an ein Terminal gehen, wie es das Beispiel tut ([`PolicyRotateExample.java`](1)):"
 
 #: docs/java/agility.md
-msgid "What it prints against Cosmian KMS 5.30.0, which deactivates the key it replaces (the order of the last two lines is the server's):"
+#, fuzzy
+#| msgid "What it prints against Cosmian KMS 5.30.0, which deactivates the key it replaces (the order of the last two lines is the server's):"
+msgid "What it prints against Eviden KMS (formerly Cosmian KMS) 5.30.0, which deactivates the key it replaces (the order of the last two lines is the server's):"
 msgstr "Was es gegen Cosmian KMS 5.30.0 ausgibt, das den ersetzten Schlüssel deaktiviert (die Reihenfolge der letzten beiden Zeilen bestimmt der Server):"
 
 #: docs/java/agility.md
@@ -2450,7 +2468,9 @@ msgid "The texts of the problems and of the inventory come from the server: esca
 msgstr "Die Texte der Probleme und des Inventars kommen vom Server: Maskieren Sie sie, bevor sie an ein Terminal gehen, wie es das Beispiel tut ([`PolicyRotateExample.cs`](1)):"
 
 #: docs/csharp/agility.md
-msgid "What it prints against the repository's test server. Cosmian KMS 5.30.0 deactivates the key it replaces, so there the old one is *Deactivated*; the order of the last two lines is the server's:"
+#, fuzzy
+#| msgid "What it prints against the repository's test server. Cosmian KMS 5.30.0 deactivates the key it replaces, so there the old one is *Deactivated*; the order of the last two lines is the server's:"
+msgid "What it prints against the repository's test server. Eviden KMS (formerly Cosmian KMS) 5.30.0 deactivates the key it replaces, so there the old one is *Deactivated*; the order of the last two lines is the server's:"
 msgstr "Was es gegen den Testserver des Repositorys ausgibt. Cosmian KMS 5.30.0 deaktiviert den ersetzten Schlüssel, dort ist der alte also *Deactivated*; die Reihenfolge der letzten beiden Zeilen bestimmt der Server:"
 
 #: docs/csharp/agility.md
@@ -2550,7 +2570,9 @@ msgid "[`PolicyMigrateExample.cs`](1) does it all, in a policy that asks for 256
 msgstr "[`PolicyMigrateExample.cs`](1) macht alles davon, mit einer Richtlinie, die 256 Bits verlangt, wo sie vorher 128 verlangte."
 
 #: docs/csharp/agility.md
-msgid "What it prints against a server that does not keep the plaintext between two requests of a message, as Cosmian KMS 5.30.0 (here, the repository's test server told to be one):"
+#, fuzzy
+#| msgid "What it prints against a server that does not keep the plaintext between two requests of a message, as Cosmian KMS 5.30.0 (here, the repository's test server told to be one):"
+msgid "What it prints against a server that does not keep the plaintext between two requests of a message, as Eviden KMS 5.30.0 (here, the repository's test server told to be one):"
 msgstr "Was es gegen einen Server ausgibt, der den Klartext zwischen zwei Anfragen einer Nachricht nicht behält, wie Cosmian KMS 5.30.0 (hier der Testserver des Repositorys, der sich wie einer verhalten soll):"
 
 #: docs/csharp/agility.md
@@ -4778,6 +4800,10 @@ msgid "**Elsewhere, or off.** For a server that refuses the attribute, the mark 
 msgstr "**Anderswo oder ausgeschaltet.** Für einen Server, der das Attribut ablehnt, kann die Markierung in ein *Vendor Attribute* (`kmipkit`, `agility-policy`) kommen, in die *Description* (nur wenn die Anfrage keine hat) oder nirgendwohin. Andernfalls schlägt die Erzeugung mit dem Fehler des Servers fehl: Es wird nichts ohne sie erneut versucht."
 
 #: docs/agility.md
+msgid "Eviden KMS (formerly Cosmian KMS) 5.30.0"
+msgstr ""
+
+#: docs/agility.md
 msgid "Works: written by *Create*, *Create Key Pair* (on both keys) and *Register*, read back, found by *Locate*, and given by *Re-key* to the new key (2026-12-13). The [examples of every language](1) run against it every night ([`agility-examples.sh`](2)). But it refuses **two** instances in one request (`duplicate field`), which KMIP allows. The guard never sends two: a program that writes its own gets no mark (see above), and a policy cannot `fill` one."
 msgstr "Funktioniert: von *Create*, *Create Key Pair* (bei beiden Schlüsseln) und *Register* geschrieben, zurückgelesen, von *Locate* gefunden und von *Re-key* dem neuen Schlüssel gegeben (2026-12-13). Die [Beispiele jeder Sprache](1) laufen jede Nacht dagegen ([`agility-examples.sh`](2)). Aber es lehnt **zwei** Instanzen in einer Anfrage ab (`duplicate field`), was KMIP erlaubt. Der Guard sendet nie zwei: Ein Programm, das seine eigene schreibt, bekommt keine Markierung (siehe oben), und eine Richtlinie kann keine mit `fill` ergänzen."
 
@@ -4834,7 +4860,9 @@ msgid "The new key ends *Active*, so the next program that asks by name uses it.
 msgstr "Der neue Schlüssel ist am Ende *Active*, das nächste Programm, das nach dem Namen fragt, verwendet ihn also."
 
 #: docs/agility.md
-msgid "The old key is left as the server leaves it. The library destroys and revokes nothing. KMIP leaves it as it was; Cosmian KMS 5.30.0 deactivates it at once, and it still decrypts."
+#, fuzzy
+#| msgid "The old key is left as the server leaves it. The library destroys and revokes nothing. KMIP leaves it as it was; Cosmian KMS 5.30.0 deactivates it at once, and it still decrypts."
+msgid "The old key is left as the server leaves it. The library destroys and revokes nothing. KMIP leaves it as it was; Eviden KMS 5.30.0 deactivates it at once, and it still decrypts."
 msgstr "Der alte Schlüssel bleibt, wie der Server ihn lässt. Die Bibliothek vernichtet und widerruft nichts. KMIP lässt ihn, wie er war; Cosmian KMS 5.30.0 deaktiviert ihn sofort, und er entschlüsselt weiterhin."
 
 #: docs/agility.md
@@ -4914,7 +4942,9 @@ msgid "Two cases stay open. If *Re-key* itself fails, and not because the server
 msgstr "Zwei Fälle bleiben offen. Schlägt *Re-key* selbst fehl, und nicht, weil der Server oder der Anfrage-Hook es abgelehnt hat, weiß niemand, ob es ausgeführt wurde: Die Verbindung ging verloren, die Zeit lief ab, oder die Antwort sagt, dass es aussteht, oder lässt sich nicht lesen. Bevor Sie es erneut versuchen, fragen Sie nach dem Schlüssel mit seinem Namen, und vergleichen Sie die Kennung. Und hält das Programm zwischen *Re-key* und *Activate* an, auf einem Server, der den neuen Schlüssel *Pre-Active* lässt, hat kein Schlüssel im Zustand *Active* den Namen: Der Fehler beim Fragen nach dem Namen enthält die Kennung des neuen Schlüssels, und das Programm aktiviert ihn. Die Bibliothek tut es dort nicht von selbst, weil ein Schlüssel, der auf seinen *Offset* wartet, genauso aussieht."
 
 #: docs/agility.md
-msgid "**An overlap.** With an *Offset*, in seconds, the new key becomes *Active* only when it passes. The name moves at once all the same, so until then no *Active* key has the name, and asking by name is an error: go on with the identifier of the old key. Cosmian KMS 5.30.0 deactivates the old key at once even so, which leaves **no key that encrypts** until the offset passes. Do not use an offset there. The answer says it as a problem."
+#, fuzzy
+#| msgid "**An overlap.** With an *Offset*, in seconds, the new key becomes *Active* only when it passes. The name moves at once all the same, so until then no *Active* key has the name, and asking by name is an error: go on with the identifier of the old key. Cosmian KMS 5.30.0 deactivates the old key at once even so, which leaves **no key that encrypts** until the offset passes. Do not use an offset there. The answer says it as a problem."
+msgid "**An overlap.** With an *Offset*, in seconds, the new key becomes *Active* only when it passes. The name moves at once all the same, so until then no *Active* key has the name, and asking by name is an error: go on with the identifier of the old key. Eviden KMS 5.30.0 deactivates the old key at once even so, which leaves **no key that encrypts** until the offset passes. Do not use an offset there. The answer says it as a problem."
 msgstr "**Eine Überlappung.** Mit einem *Offset*, in Sekunden, wird der neue Schlüssel erst *Active*, wenn dieser abgelaufen ist. Der Name wird trotzdem sofort verschoben, bis dahin hat ihn also kein Schlüssel im Zustand *Active*, und nach dem Namen zu fragen ist ein Fehler: Arbeiten Sie mit der Kennung des alten Schlüssels weiter. Cosmian KMS 5.30.0 deaktiviert den alten Schlüssel selbst dann sofort, womit **kein Schlüssel bleibt, der verschlüsselt**, bis der Offset abgelaufen ist. Verwenden Sie dort keinen Offset. Die Antwort sagt es als Problem."
 
 #: docs/agility.md
@@ -4990,7 +5020,9 @@ msgid "A key that cannot be read is listed with its error, and the others go on;
 msgstr "Ein Schlüssel, der sich nicht lesen lässt, wird mit seinem Fehler aufgelistet, und die anderen laufen weiter; geht die Verbindung mittendrin verloren oder wird der Client geschlossen, hat jeder übrige Schlüssel diesen Fehler. Das Inventar sagt, dass es nicht vollständig ist, wenn es weniger Schlüssel bekommen hat, als der Server nach eigener Angabe hat, oder immer wieder dieselbe Seite. Ein Schlüssel, den andere zwischen zwei Seiten vernichten, kann einen anderen verdecken: Bei einem Server, der nicht sagt, wie viele Schlüssel er hat, ist das nicht zu sehen. Archivierte Schlüssel werden nicht aufgelistet. Ein großer Server braucht eine Anfrage für jeden Schlüssel. Mehr als 1 048 576 Objekte eines Typs sind ein Fehler (ab 1.3.0, bei Rust, C und Go ab 1.2.0), weil ein Server, der auf jeder Seite andere liefert, nie enden würde; ebenso mehr als 256 MiB an Kennungen oder an Namen und dem Rest dessen, was aufgelistet wird (ab 1.6.0). Dasselbe gilt für die Liste der Zertifikate."
 
 #: docs/agility.md
-msgid "**An inventory, or the list of certificates, takes an hour at most** unless the program gives it another time limit (from 1.6.0 on). In an hour a server that answers in 10 ms gives 360,000 keys, and one far away that takes 50 ms, 72,000; a Cosmian KMS on the same machine gave some 300 each second, a million in an hour. The limit is looked at before each request, and the one under way has the time limits of the client. If the server has not ended its list by then, it is an error of the kind `InvalidResponse` that says so. If it has, the keys that were not read yet are listed with that error, as when the connection is lost, and they are not asked for: look at the `error` of each."
+#, fuzzy
+#| msgid "**An inventory, or the list of certificates, takes an hour at most** unless the program gives it another time limit (from 1.6.0 on). In an hour a server that answers in 10 ms gives 360,000 keys, and one far away that takes 50 ms, 72,000; a Cosmian KMS on the same machine gave some 300 each second, a million in an hour. The limit is looked at before each request, and the one under way has the time limits of the client. If the server has not ended its list by then, it is an error of the kind `InvalidResponse` that says so. If it has, the keys that were not read yet are listed with that error, as when the connection is lost, and they are not asked for: look at the `error` of each."
+msgid "**An inventory, or the list of certificates, takes an hour at most** unless the program gives it another time limit (from 1.6.0 on). In an hour a server that answers in 10 ms gives 360,000 keys, and one far away that takes 50 ms, 72,000; an Eviden KMS on the same machine gave some 300 each second, a million in an hour. The limit is looked at before each request, and the one under way has the time limits of the client. If the server has not ended its list by then, it is an error of the kind `InvalidResponse` that says so. If it has, the keys that were not read yet are listed with that error, as when the connection is lost, and they are not asked for: look at the `error` of each."
 msgstr "**Ein Inventar oder die Liste der Zertifikate dauert höchstens eine Stunde**, wenn das Programm kein anderes Zeitlimit angibt (ab 1.6.0). In einer Stunde liefert ein Server, der in 10 ms antwortet, 360 000 Schlüssel und ein weit entfernter, der 50 ms braucht, 72 000; ein Cosmian KMS auf derselben Maschine lieferte etwa 300 pro Sekunde, eine Million in einer Stunde. Das Limit wird vor jeder Anfrage geprüft, und für die laufende gelten die Zeitlimits des Clients. Hat der Server seine Liste bis dahin nicht beendet, ist das ein Fehler der Art `InvalidResponse`, der es sagt. Hat er sie beendet, werden die Schlüssel, die noch nicht gelesen wurden, mit diesem Fehler aufgelistet, wie bei einer verlorenen Verbindung, und sie werden nicht abgefragt: Sehen Sie sich das `error` jedes Schlüssels an."
 
 #: docs/agility.md
@@ -5218,7 +5250,9 @@ msgid "The program gives what it keeps (the data, the identifier of its key, the
 msgstr "Das Programm gibt an, was es aufbewahrt (die Daten, die Kennung ihres Schlüssels, den IV, das Tag, die zusätzlichen Daten und die Parameter), und bekommt dasselbe unter dem verwendeten Schlüssel. Die Bibliothek weiß nicht, wo die Daten sind: Das Programm geht sie durch, und das Inventar sagt, welche Schlüssel alt sind."
 
 #: docs/agility.md
-msgid "**The plaintext stays in the server** by default: *Decrypt* and *Encrypt* go in one message, and the server gives only the second answer. A server may not do it: PQCToday KMIP 0.17.0 does not ([P32](1)), and Cosmian KMS 5.30.0 says it did and encrypts something else ([D27](2)). So each call first tries it with random data and reads that back. If it is not the same, the call fails with an error of its own kind, and the program's data was not sent. The message of the program's data has the random data once more, in case another server answers at the same address."
+#, fuzzy
+#| msgid "**The plaintext stays in the server** by default: *Decrypt* and *Encrypt* go in one message, and the server gives only the second answer. A server may not do it: PQCToday KMIP 0.17.0 does not ([P32](1)), and Cosmian KMS 5.30.0 says it did and encrypts something else ([D27](2)). So each call first tries it with random data and reads that back. If it is not the same, the call fails with an error of its own kind, and the program's data was not sent. The message of the program's data has the random data once more, in case another server answers at the same address."
+msgid "**The plaintext stays in the server** by default: *Decrypt* and *Encrypt* go in one message, and the server gives only the second answer. A server may not do it: PQCToday KMIP 0.17.0 does not ([P32](1)), and Eviden KMS 5.30.0 says it did and encrypts something else ([D27](2)). So each call first tries it with random data and reads that back. If it is not the same, the call fails with an error of its own kind, and the program's data was not sent. The message of the program's data has the random data once more, in case another server answers at the same address."
 msgstr "**Der Klartext bleibt standardmäßig auf dem Server**: *Decrypt* und *Encrypt* gehen in einer Nachricht, und der Server liefert nur die zweite Antwort. Ein Server tut das vielleicht nicht: PQCToday KMIP 0.17.0 tut es nicht ([P32](1)), und Cosmian KMS 5.30.0 sagt, es habe es getan, und verschlüsselt etwas anderes ([D27](2)). Jeder Aufruf versucht es also zuerst mit zufälligen Daten und liest diese zurück. Sind es nicht dieselben, schlägt der Aufruf mit einem Fehler eigener Art fehl, und die Daten des Programms wurden nicht gesendet. Die Nachricht mit den Daten des Programms enthält die zufälligen Daten noch einmal, für den Fall, dass unter derselben Adresse ein anderer Server antwortet."
 
 #: docs/agility.md
@@ -5226,7 +5260,9 @@ msgid "**Store the new data whole before you let go of the old**, and keep the o
 msgstr "**Speichern Sie die neuen Daten ganz, bevor Sie die alten aufgeben**, und behalten Sie den alten Schlüssel, solange irgendwelche Daten unter ihm liegen. Was unter einem vernichteten Schlüssel lag, lässt sich nie wieder öffnen."
 
 #: docs/agility.md
-msgid "**Or it comes to the program, if the program allows it**: it is decrypted, encrypted again, decrypted once more and compared, and wiped. It is the only way with Cosmian KMS 5.30.0."
+#, fuzzy
+#| msgid "**Or it comes to the program, if the program allows it**: it is decrypted, encrypted again, decrypted once more and compared, and wiped. It is the only way with Cosmian KMS 5.30.0."
+msgid "**Or it comes to the program, if the program allows it**: it is decrypted, encrypted again, decrypted once more and compared, and wiped. It is the only way with Eviden KMS 5.30.0."
 msgstr "**Oder er kommt zum Programm, wenn das Programm es erlaubt**: Er wird entschlüsselt, wieder verschlüsselt, noch einmal entschlüsselt und verglichen und aus dem Speicher gelöscht. Mit Cosmian KMS 5.30.0 ist es der einzige Weg."
 
 #: docs/agility.md
@@ -5606,7 +5642,9 @@ msgid "The version verified may not be the server's. The report says both."
 msgstr "Die verifizierte Version ist vielleicht nicht die des Servers. Der Bericht nennt beide."
 
 #: docs/agility.md
-msgid "A *yes* may need the server's [profile](1): some keys were made only with it (🔧 in the tables of [its page](2)). On Cosmian KMS over JSON, a connection without the profile may be refused a key the check says *yes* to."
+#, fuzzy
+#| msgid "A *yes* may need the server's [profile](1): some keys were made only with it (🔧 in the tables of [its page](2)). On Cosmian KMS over JSON, a connection without the profile may be refused a key the check says *yes* to."
+msgid "A *yes* may need the server's [profile](1): some keys were made only with it (🔧 in the tables of [its page](2)). On Eviden KMS over JSON, a connection without the profile may be refused a key the check says *yes* to."
 msgstr "Ein *ja* braucht möglicherweise das [Profil](1) des Servers: Einige Schlüssel wurden nur damit erzeugt (🔧 in den Tabellen [seiner Seite](2)). Auf Cosmian KMS über JSON kann einer Verbindung ohne das Profil ein Schlüssel abgelehnt werden, zu dem die Prüfung *ja* sagt."
 
 #: docs/agility.md
@@ -5614,7 +5652,9 @@ msgid "An elliptic curve pair is *unknown*, unless the algorithm says the curve 
 msgstr "Ein Paar auf einer elliptischen Kurve ist *unbekannt*, es sei denn, der Algorithmus nennt die Kurve (Ed25519): Ein Rezept kann keine Kurve nennen."
 
 #: docs/agility.md
-msgid "Of the servers verified, only Cosmian KMS says what it is in a *Query*. Utimaco's ESKM and the PQCToday server do not, so what their *Query* does not settle is *unknown*."
+#, fuzzy
+#| msgid "Of the servers verified, only Cosmian KMS says what it is in a *Query*. Utimaco's ESKM and the PQCToday server do not, so what their *Query* does not settle is *unknown*."
+msgid "Of the servers verified, only Eviden KMS says what it is in a *Query*. Utimaco's ESKM and the PQCToday server do not, so what their *Query* does not settle is *unknown*."
 msgstr "Von den verifizierten Servern sagt nur Cosmian KMS in einem *Query*, was es ist. Utimacos ESKM und der PQCToday-Server tun es nicht, was ihr *Query* nicht klärt, ist also *unbekannt*."
 
 #: docs/agility.md
@@ -5754,7 +5794,9 @@ msgid "The same examples in every language"
 msgstr "Dieselben Beispiele in jeder Sprache"
 
 #: docs/agility.md
-msgid "Each is a whole program. In the seven languages on the C library, the tests of the package run it against the repository's test server; the nightly run against Cosmian KMS runs them in the eight:"
+#, fuzzy
+#| msgid "Each is a whole program. In the seven languages on the C library, the tests of the package run it against the repository's test server; the nightly run against Cosmian KMS runs them in the eight:"
+msgid "Each is a whole program. In the seven languages on the C library, the tests of the package run it against the repository's test server; the nightly run against Eviden KMS runs them in the eight:"
 msgstr "Jedes ist ein ganzes Programm. In den sieben Sprachen auf der C-Bibliothek führen die Tests des Pakets es gegen den Testserver des Repositorys aus; der nächtliche Lauf gegen Cosmian KMS führt sie in allen acht aus:"
 
 #: docs/agility.md
@@ -5958,7 +6000,9 @@ msgid "How old a key may be before [`rotate_if_due`](1) rotates it: a whole numb
 msgstr "Wie alt ein Schlüssel sein darf, bevor [`rotate_if_due`](1) ihn rotiert: eine ganze Zahl, 1 oder mehr, ein Leerzeichen und `days` oder `hours` (auch `day` und `hour`): `90 days`, `12 hours`. Höchstens 106 751 Tage, etwa 292 Jahre: So viel lässt sich in jeder Sprache fassen. Ohne es ist es bei dem Schlüssel nie Zeit. Nicht für `Secret Data`, für die KMIP keine Operation zum Rotieren hat. Ein Programm mit einer Version der Bibliothek, die diesen Schlüssel nicht kennt, lehnt die ganze Richtlinie ab: Aktualisieren Sie zuerst die Programme, und veröffentlichen Sie sie dann."
 
 #: docs/agility/policy-format.md
-msgid "`rotate_every` is for the program: it rotates nothing by itself, and is not sent to the server. To have the server rotate the key, if it does that, write its attributes in the recipe (`Rotate Automatic: true`, `Rotate Interval: 7776000`, of KMIP 2.1 and later), and not both: each would rotate the key in its own time. Cosmian KMS keeps those attributes and [does nothing with them by default](1)."
+#, fuzzy
+#| msgid "`rotate_every` is for the program: it rotates nothing by itself, and is not sent to the server. To have the server rotate the key, if it does that, write its attributes in the recipe (`Rotate Automatic: true`, `Rotate Interval: 7776000`, of KMIP 2.1 and later), and not both: each would rotate the key in its own time. Cosmian KMS keeps those attributes and [does nothing with them by default](1)."
+msgid "`rotate_every` is for the program: it rotates nothing by itself, and is not sent to the server. To have the server rotate the key, if it does that, write its attributes in the recipe (`Rotate Automatic: true`, `Rotate Interval: 7776000`, of KMIP 2.1 and later), and not both: each would rotate the key in its own time. Eviden KMS (formerly Cosmian KMS) keeps those attributes and [does nothing with them by default](1)."
 msgstr "`rotate_every` ist für das Programm: Es rotiert nichts von selbst und wird nicht an den Server gesendet. Damit der Server den Schlüssel rotiert, wenn er das tut, schreiben Sie seine Attribute in das Rezept (`Rotate Automatic: true`, `Rotate Interval: 7776000`, aus KMIP 2.1 und neuer), und nicht beides: Jedes würde den Schlüssel zu seiner eigenen Zeit rotieren. Cosmian KMS bewahrt diese Attribute auf und [tut standardmäßig nichts damit](1)."
 
 #: docs/agility/policy-format.md

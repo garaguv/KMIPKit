@@ -34,7 +34,9 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr "Un servidor KMIP ni un proxy, ni un almacén de claves, ni una biblioteca de criptografía: el servidor crea y usa sus claves, y lo que se calcula en el programa (TLS, el [cifrado de sobre](1), la comprobación de una firma) es de OpenSSL."
 
 #: docs/rust.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against three real servers so far ([what was tested](5)). See [stability](6)."
+#, fuzzy
+#| msgid "Version 1.6.0 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against three real servers so far ([what was tested](5)). See [stability](6)."
+msgid "Version 1.6.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against three real servers so far ([what was tested](5)). See [stability](6)."
 msgstr "Versión 1.6.0 (la primera versión estable fue la 1.0.0), en [crates.io](1). Las versiones se etiquetan `rust-vX.Y.Z` y se publican en crates.io, cada una con su apartado del [changelog](2) ([versiones](3)). Solo una versión MAJOR rompe un programa, aunque [una MINOR puede ser más estricta](4). Hasta ahora se ha probado con tres servidores reales ([qué se probó](5)). Véase [estabilidad](6)."
 
 #: docs/rust.md
@@ -46,7 +48,9 @@ msgid "The crate is on crates.io:"
 msgstr "El crate está en crates.io:"
 
 #: docs/rust.md
-msgid "That writes `kmipkit = \"1.6.0\"` under `[dependencies]`, which takes any later 1.x as well. For the asynchronous client, `cargo add kmipkit --features tokio`. The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler; on Debian and Ubuntu:"
+#, fuzzy
+#| msgid "That writes `kmipkit = \"1.6.0\"` under `[dependencies]`, which takes any later 1.x as well. For the asynchronous client, `cargo add kmipkit --features tokio`. The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler; on Debian and Ubuntu:"
+msgid "That writes `kmipkit = \"1.6.1\"` under `[dependencies]`, which takes any later 1.x as well. For the asynchronous client, `cargo add kmipkit --features tokio`. The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler; on Debian and Ubuntu:"
 msgstr "Eso escribe `kmipkit = \"1.6.0\"` en `[dependencies]`, que admite también cualquier 1.x posterior. Para el cliente asíncrono, `cargo add kmipkit --features tokio`. Para compilar hacen falta Rust 1.94 o posterior, OpenSSL 3.0 o posterior con sus cabeceras y un compilador de C; en Debian y Ubuntu:"
 
 #: docs/rust.md
@@ -322,7 +326,9 @@ msgid "It writes the dependency into `Cargo.toml`:"
 msgstr "Escribe la dependencia en `Cargo.toml`:"
 
 #: docs/rust/install.md
-msgid "`\"1.6.0\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, though [a MINOR may be stricter](1), and never a 2.0 ([stability](2)). The release workflow publishes each release there ([releases](3)), and docs.rs builds its reference: [docs.rs/kmipkit](4)."
+#, fuzzy
+#| msgid "`\"1.6.0\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, though [a MINOR may be stricter](1), and never a 2.0 ([stability](2)). The release workflow publishes each release there ([releases](3)), and docs.rs builds its reference: [docs.rs/kmipkit](4)."
+msgid "`\"1.6.1\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, though [a MINOR may be stricter](1), and never a 2.0 ([stability](2)). The release workflow publishes each release there ([releases](3)), and docs.rs builds its reference: [docs.rs/kmipkit](4)."
 msgstr "`\"1.6.0\"` (igual que `\"1\"`) admite cualquier 1.x posterior, que añade y corrige pero no rompe un programa, aunque [una MINOR puede ser más estricta](1), y nunca una 2.0 ([estabilidad](2)). El workflow de publicación sube allí cada versión ([versiones](3)), y docs.rs genera su referencia: [docs.rs/kmipkit](4)."
 
 #: docs/rust/install.md
@@ -334,7 +340,9 @@ msgid "For a change on `main` that is not released yet, cargo takes the crate fr
 msgstr "Para un cambio que está en `main` y todavía no se ha publicado, cargo toma el crate del repositorio de GitHub:"
 
 #: docs/rust/install.md
-msgid "Cargo finds the crate `kmipkit` inside the repository by its name, fetches the default branch, and records the commit in `Cargo.lock`. Add `rev = \"<commit>\"` to name the commit yourself, or `branch = \"main\"` to say which branch. Each form works from an empty project: with cargo 1.100.1, no `rev`, `rev`, `branch` and `features = [\"tokio\"]`; with cargo 1.94.1, the oldest the crate supports, no `rev`; and `cargo fetch` with `net.git-fetch-with-cli = true`, which uses the system's `git` ([what was tried](1)). `tag = \"rust-v1.6.0\"` names a release the same way."
+#, fuzzy
+#| msgid "Cargo finds the crate `kmipkit` inside the repository by its name, fetches the default branch, and records the commit in `Cargo.lock`. Add `rev = \"<commit>\"` to name the commit yourself, or `branch = \"main\"` to say which branch. Each form works from an empty project: with cargo 1.100.1, no `rev`, `rev`, `branch` and `features = [\"tokio\"]`; with cargo 1.94.1, the oldest the crate supports, no `rev`; and `cargo fetch` with `net.git-fetch-with-cli = true`, which uses the system's `git` ([what was tried](1)). `tag = \"rust-v1.6.0\"` names a release the same way."
+msgid "Cargo finds the crate `kmipkit` inside the repository by its name, fetches the default branch, and records the commit in `Cargo.lock`. Add `rev = \"<commit>\"` to name the commit yourself, or `branch = \"main\"` to say which branch. Each form works from an empty project: with cargo 1.100.1, no `rev`, `rev`, `branch` and `features = [\"tokio\"]`; with cargo 1.94.1, the oldest the crate supports, no `rev`; and `cargo fetch` with `net.git-fetch-with-cli = true`, which uses the system's `git` ([what was tried](1)). `tag = \"rust-v1.6.1\"` names a release the same way."
 msgstr "Cargo encuentra el crate `kmipkit` dentro del repositorio por su nombre, descarga la rama por defecto y apunta el commit en `Cargo.lock`. Añade `rev = \"<commit>\"` para decir tú el commit, o `branch = \"main\"` para decir qué rama. Cada forma funciona desde un proyecto vacío: con cargo 1.100.1, sin `rev`, con `rev`, con `branch` y con `features = [\"tokio\"]`; con cargo 1.94.1, el más antiguo que admite el crate, sin `rev`; y `cargo fetch` con `net.git-fetch-with-cli = true`, que usa el `git` del sistema ([qué se probó](1)). `tag = \"rust-v1.6.0\"` nombra una versión de la misma manera."
 
 #: docs/rust/install.md
@@ -346,7 +354,9 @@ msgid "[The GitHub release](1) has `kmipkit-X.Y.Z.crate` among its files ([relea
 msgstr "[La versión publicada en GitHub](1) tiene `kmipkit-X.Y.Z.crate` entre sus ficheros ([versiones](2)), el mismo que sirve crates.io para esa versión: lo normal es `cargo add kmipkit`, que toma ese fichero. Sin crates.io (una máquina que no tiene acceso), el `.crate` es un tar comprimido con gzip de las fuentes del crate: descomprímelo en el proyecto y depende de él por su ruta."
 
 #: docs/rust/install.md
-msgid "Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first ([checking a download](1)). cargo takes no `.crate` from a URL or a file directly. The crate's own dependencies still come from crates.io, or from a mirror or a `cargo vendor` directory configured in `.cargo/config.toml` (`[source]`); a project that already depends on `kmipkit` from crates.io or git can point it at the unpacked copy with `[patch.crates-io]` or `[patch.\"<git url>\"]` instead of changing the dependency. A new project builds against the unpacked `kmipkit-1.6.0.crate` of `cargo package` with `cargo build --offline` and the dependencies in cargo's cache ([what was tried](2))."
+#, fuzzy
+#| msgid "Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first ([checking a download](1)). cargo takes no `.crate` from a URL or a file directly. The crate's own dependencies still come from crates.io, or from a mirror or a `cargo vendor` directory configured in `.cargo/config.toml` (`[source]`); a project that already depends on `kmipkit` from crates.io or git can point it at the unpacked copy with `[patch.crates-io]` or `[patch.\"<git url>\"]` instead of changing the dependency. A new project builds against the unpacked `kmipkit-1.6.0.crate` of `cargo package` with `cargo build --offline` and the dependencies in cargo's cache ([what was tried](2))."
+msgid "Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first ([checking a download](1)). cargo takes no `.crate` from a URL or a file directly. The crate's own dependencies still come from crates.io, or from a mirror or a `cargo vendor` directory configured in `.cargo/config.toml` (`[source]`); a project that already depends on `kmipkit` from crates.io or git can point it at the unpacked copy with `[patch.crates-io]` or `[patch.\"<git url>\"]` instead of changing the dependency. A new project builds against the unpacked `kmipkit-1.6.1.crate` of `cargo package` with `cargo build --offline` and the dependencies in cargo's cache ([what was tried](2))."
 msgstr "Comprueba antes el fichero con sus sumas, `SHA256SUMS-rust-X.Y.Z` ([comprobar una descarga](1)). cargo no acepta directamente un `.crate` de una URL ni de un fichero. Las dependencias del propio crate siguen viniendo de crates.io, o de una réplica o un directorio de `cargo vendor` configurados en `.cargo/config.toml` (`[source]`); un proyecto que ya depende de `kmipkit` desde crates.io o git puede apuntar a la copia descomprimida con `[patch.crates-io]` o `[patch.\"<git url>\"]`, sin cambiar la dependencia. Un proyecto nuevo compila con el `kmipkit-1.6.0.crate` descomprimido de `cargo package`, con `cargo build --offline` y las dependencias en la caché de cargo ([qué se probó](2))."
 
 #: docs/rust/install.md
@@ -446,7 +456,9 @@ msgid "The server is named with environment variables. `connect.rs` and `quickst
 msgstr "El servidor se indica con variables de entorno. `connect.rs` y `quickstart.rs` crean su propio cliente: no leen `KMIP_TRACE` ni `KMIP_CONNECTION`, y `connect.rs` tampoco lee `KMIP_PROFILE`."
 
 #: crates/kmipkit/examples/README.md
-msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.rs` then sends the subject in Cosmian's own structure. For `profiles.rs`: the profile of the second server; the first has none."
+#, fuzzy
+#| msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.rs` then sends the subject in Cosmian's own structure. For `profiles.rs`: the profile of the second server; the first has none."
+msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.rs` then sends the subject in Eviden KMS's own structure. For `profiles.rs`: the profile of the second server; the first has none."
 msgstr "El producto y la versión del perfil del servidor, `Cosmian KMS 5.30.0` para ese servidor ([perfiles](1)): todos los ejemplos se conectan con él, y `certificate.rs` envía entonces el sujeto en la estructura propia de Cosmian. Para `profiles.rs`: el perfil del segundo servidor; el primero no tiene ninguno."
 
 #: crates/kmipkit/examples/README.md
@@ -538,7 +550,9 @@ msgid "The test server of this repository, its TLS port and its HTTPS port (JSON
 msgstr "El servidor de pruebas de este repositorio, su puerto TLS y su puerto HTTPS (JSON) como segundo servidor"
 
 #: crates/kmipkit/examples/README.md
-msgid "`profiles` passes. Written after the run against Cosmian KMS: not run against a real server yet."
+#, fuzzy
+#| msgid "`profiles` passes. Written after the run against Cosmian KMS: not run against a real server yet."
+msgid "`profiles` passes. Written after the run against Eviden KMS: not run against a real server yet."
 msgstr "`profiles` pasa. Se escribió después de la ejecución contra Cosmian KMS: todavía no se ha ejecutado contra un servidor real."
 
 #: crates/kmipkit/examples/README.md
@@ -574,7 +588,9 @@ msgid "Every operation is a call of that shape: a method of `Client` starts it, 
 msgstr "Todas las operaciones son una llamada con esa forma: un método de `Client` la empieza, otros métodos la concretan, `send()` la envía y recoge la respuesta, y la respuesta es un tipo con los campos que la especificación da a esa operación."
 
 #: crates/kmipkit/README.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](1)). Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](2)); what each changes is in the [changelog](3). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
+#, fuzzy
+#| msgid "Version 1.6.0 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](1)). Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](2)); what each changes is in the [changelog](3). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
+msgid "Version 1.6.1 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](1)). Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](2)); what each changes is in the [changelog](3). It is tested against the test cases OASIS publishes and against five servers, Eviden KMS (formerly Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9, the PQCToday KMIP server 0.17.0, PyKMIP 0.11.0 and keytend-kmip-server 0.10.0-rc.1. It has one maintainer."
 msgstr "Versión 1.6.0 (la primera versión estable fue la 1.0.0). Solo una versión MAJOR rompe un programa, aunque una MINOR puede ser más estricta ([estabilidad](1)). Las versiones se etiquetan `rust-vX.Y.Z`, las compila la CI y se publican en crates.io ([versiones](2)); lo que cambia cada una está en el [changelog](3). Se prueba con los casos de prueba que publica OASIS y con tres servidores reales: Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 y el servidor KMIP de PQCToday 0.17.0. La mantiene una sola persona."
 
 #: crates/kmipkit/README.md
@@ -642,7 +658,9 @@ msgid "Usage"
 msgstr "Uso"
 
 #: crates/kmipkit/README.md
-msgid "That is `kmipkit = \"1.6.0\"` under `[dependencies]`. What is on `main` and not released yet can be taken from Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, or from a clone by path ([installation](1))."
+#, fuzzy
+#| msgid "That is `kmipkit = \"1.6.0\"` under `[dependencies]`. What is on `main` and not released yet can be taken from Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, or from a clone by path ([installation](1))."
+msgid "That is `kmipkit = \"1.6.1\"` under `[dependencies]`. What is on `main` and not released yet can be taken from Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, or from a clone by path ([installation](1))."
 msgstr "Eso es `kmipkit = \"1.6.0\"` en `[dependencies]`. Lo que está en `main` y todavía no se ha publicado se puede tomar de Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, o de un clon por su ruta ([instalación](1))."
 
 #: crates/kmipkit/README.md
@@ -746,7 +764,9 @@ msgid "That is TTLV over TLS on port 5696, which every KMIP server offers. The r
 msgstr "Eso es TTLV sobre TLS en el puerto 5696, que ofrece todo servidor KMIP. El resto de esta página es lo que hay que añadir cuando el servidor quiere otra cosa. Todos los ajustes, con su valor por defecto, están en [configuration.md](1)."
 
 #: docs/rust/connecting.md
-msgid "When the server is a product the library has a profile for (today Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9), name it: the profile sets what that server needs beyond KMIP, each setting with its reason, and a server that follows KMIP needs none ([a server's profile](1))."
+#, fuzzy
+#| msgid "When the server is a product the library has a profile for (today Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9), name it: the profile sets what that server needs beyond KMIP, each setting with its reason, and a server that follows KMIP needs none ([a server's profile](1))."
+msgid "When the server is a product the library has a profile for (today Eviden KMS (formerly Cosmian KMS) 5.30.0, keytend-kmip-server 0.10.0, PyKMIP 0.11.0 and Utimaco ESKM 8.54.9), name it: the profile sets what that server needs beyond KMIP, each setting with its reason, and a server that follows KMIP needs none ([a server's profile](1))."
 msgstr "Cuando el servidor es un producto del que la biblioteca tiene un perfil (hoy, Cosmian KMS 5.30.0 y Utimaco ESKM 8.54.9), nómbralo: el perfil fija lo que ese servidor necesita más allá de KMIP, cada ajuste con su motivo. Un servidor que sigue KMIP no necesita ninguno ([el perfil de un servidor](1))."
 
 #: docs/rust/connecting.md
@@ -806,7 +826,9 @@ msgid "`TlsConfig::check` reads the files and gives everything to OpenSSL, as co
 msgstr "`TlsConfig::check` lee los ficheros y se lo da todo a OpenSSL, como al conectar, y no guarda nada. No se envía nada ni se resuelve ningún nombre, así que un programa puede decir al arrancar qué está mal en su configuración:"
 
 #: docs/rust/connecting.md
-msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line on the builder, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
+#, fuzzy
+#| msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line on the builder, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
+msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line on the builder, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Eviden KMS has HTTPS on 9998, as here:"
 msgstr "Un servidor puede aceptar los mensajes como peticiones HTTPS, y en JSON o XML en vez de TTLV. Cada cosa es una línea en el builder, y en el programa no cambia nada más. El puerto es el 5696 si no se dice, igual que sobre TLS; Cosmian KMS tiene HTTPS en el 9998, como aquí:"
 
 #: docs/rust/connecting.md
@@ -822,7 +844,9 @@ msgid "Which profile a server needs, the library can ask it: `client.detect_prof
 msgstr "Qué perfil necesita un servidor se lo puede preguntar la biblioteca: `client.detect_profile()` envía *Query Server Information* y nombra el perfil que hay para el producto y la versión que el servidor dice ser (`profiles::identify` hace lo mismo con una respuesta de *Query* que el programa ya tiene); no se aplica nada solo ([detectar](1)). Un servidor del que la biblioteca no tiene perfil recibe uno como fichero YAML, que se carga en ejecución con la feature `profile-files`: `Profile::from_file(path, version)`, o `profiles::load_file(path)` y después `profiles::find` ([cargar](2), [el formato](3))."
 
 #: docs/rust/connecting.md
-msgid "A program that talks to several servers makes one client for each, each with its server's profile, and the same calls go to all of them: it never asks which server it is talking to. `profiles.rs` does it with two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, and one request with a setting of its own. Against the test server of the repository, its HTTPS port as the second server (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`), it prints what the same program prints in every language ([C](1)):"
+#, fuzzy
+#| msgid "A program that talks to several servers makes one client for each, each with its server's profile, and the same calls go to all of them: it never asks which server it is talking to. `profiles.rs` does it with two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, and one request with a setting of its own. Against the test server of the repository, its HTTPS port as the second server (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`), it prints what the same program prints in every language ([C](1)):"
+msgid "A program that talks to several servers makes one client for each, each with its server's profile, and the same calls go to all of them: it never asks which server it is talking to. `profiles.rs` does it with two servers, one as KMIP says and one with the profile of Eviden KMS 5.30.0, and one request with a setting of its own. Against the test server of the repository, its HTTPS port as the second server (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`), it prints what the same program prints in every language ([C](1)):"
 msgstr "Un programa que habla con varios servidores crea un cliente para cada uno, cada cual con el perfil de su servidor, y las mismas llamadas van a todos: nunca pregunta con qué servidor está hablando. `profiles.rs` lo hace con dos servidores, uno como dice KMIP y otro con el perfil de Cosmian KMS 5.30.0, y con una petición que lleva un ajuste propio. Contra el servidor de pruebas del repositorio, con su puerto HTTPS como segundo servidor (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`), imprime lo mismo que imprime ese programa en todos los lenguajes ([C](1)):"
 
 #: docs/rust/connecting.md
@@ -1286,7 +1310,9 @@ msgid "Program: [`key_lifecycle.rs`](1)."
 msgstr "Programa: [`key_lifecycle.rs`](1)."
 
 #: docs/rust/keys.md
-msgid "An object on a KMIP server has a *state*, and KMIP has the server enforce the order: a key is created Pre-Active, must be activated before it is used, and must be taken out of use before it is destroyed. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first: *Revoke*, or *Deactivate* in KMIP 3.0. The library does not check the state; the server does, and a server may not enforce the rule. Cosmian KMS 5.30.0:"
+#, fuzzy
+#| msgid "An object on a KMIP server has a *state*, and KMIP has the server enforce the order: a key is created Pre-Active, must be activated before it is used, and must be taken out of use before it is destroyed. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first: *Revoke*, or *Deactivate* in KMIP 3.0. The library does not check the state; the server does, and a server may not enforce the rule. Cosmian KMS 5.30.0:"
+msgid "An object on a KMIP server has a *state*, and KMIP has the server enforce the order: a key is created Pre-Active, must be activated before it is used, and must be taken out of use before it is destroyed. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first: *Revoke*, or *Deactivate* in KMIP 3.0. The library does not check the state; the server does, and a server may not enforce the rule. Eviden KMS (formerly Cosmian KMS) 5.30.0:"
 msgstr "Un objeto en un servidor KMIP tiene un *estado*, y KMIP hace que el servidor imponga el orden: una clave se crea Pre-Active, hay que activarla antes de usarla, y hay que retirarla del uso antes de destruirla. KMIP solo destruye un objeto en el estado Pre-Active o Deactivated (KMIP 2.1 §6.1.15), y uno Compromised pasa a Destroyed Compromised (el modelo de estados, §4.57), así que una clave Active primero se saca de uso: *Revoke*, o *Deactivate* en KMIP 3.0. La biblioteca no comprueba el estado; lo hace el servidor, y puede haber servidores que no impongan la regla. Cosmian KMS 5.30.0:"
 
 #: docs/rust/keys.md
@@ -1298,7 +1324,9 @@ msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever t
 msgstr "**En KMIP 3.0, *Revoke* siempre deja el objeto Compromised**, sea cual sea el motivo (§6.1.51). Para terminar el uso de una clave que no está comprometida existe *Deactivate* (`client.deactivate(id)`), que 2.0 y 2.1 no tienen. `client.retire(id, reason)` envía la que corresponde en la versión de la conexión."
 
 #: docs/rust/keys.md
-msgid "Cosmian KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(&key)` gives the key ([D17](1))."
+#, fuzzy
+#| msgid "Cosmian KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(&key)` gives the key ([D17](1))."
+msgid "Eviden KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(&key)` gives the key ([D17](1))."
 msgstr "Cosmian KMS 5.30.0 también rechaza un *Get* de una clave Deactivated, y por tanto de la clave vieja después de cada Re-key: *Permission Denied*, `DENIED`. Es la política del servidor, no la identidad del cliente, y la pista del error dice las dos cosas; `client.export(&key)` da la clave ([D17](1))."
 
 #: docs/rust/keys.md
@@ -1426,7 +1454,9 @@ msgid "A certificate you already have is stored with `register`, as `ManagedObje
 msgstr "Un certificado que ya tienes se guarda con `register`, como `ManagedObject::Certificate`."
 
 #: docs/rust/keys.md
-msgid "How a server reads the subject varies. Cosmian KMS 5.30.0 reads it only from a structure of its own; the program shows that form too (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), and [vendors](1) explains it."
+#, fuzzy
+#| msgid "How a server reads the subject varies. Cosmian KMS 5.30.0 reads it only from a structure of its own; the program shows that form too (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), and [vendors](1) explains it."
+msgid "How a server reads the subject varies. Eviden KMS 5.30.0 reads it only from a structure of its own; the program shows that form too (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), and [vendors](1) explains it."
 msgstr "Cada servidor lee el sujeto a su manera. Cosmian KMS 5.30.0 solo lo lee de una estructura suya; el programa enseña también esa forma (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), y [fabricantes](1) la explica."
 
 #: docs/rust/cryptography.md
@@ -1738,7 +1768,9 @@ msgid "A hint of a refusal fits the connection it came on: the error carries how
 msgstr "La pista de un rechazo se ajusta a la conexión en la que llegó: el error lleva cómo se escribió la petición (`sent`). Cuando el servidor no pudo leer un valor, la pista solo nombra un ajuste de JSON y XML en una conexión en JSON o XML cuya petición se escribió así (`.mask_names(MaskNames::Number)`, `.enumeration_names(EnumerationNames::Hexadecimal)`), y el perfil del servidor, solo en una conexión que no tiene ninguno. Sobre TTLV, un valor de una enumeración que el servidor no conoce (*Unknown Enumeration*) es solo eso: la pista dice que se comprueben los valores dados. Cuando el servidor envía algo que KMIP no define (`UnreadableAttributes`, `InvalidResponse`, una respuesta en JSON o XML que no se puede leer), la pista nombra el ajuste que permite leer a pesar de ello, y los perfiles: un perfil fija todo lo que necesita un servidor conocido ([perfiles](1))."
 
 #: docs/rust/errors.md
-msgid "Some refusals have a hint of their own, whatever the encoding: *Wrong Key Lifecycle State* says what each state allows and names `client.revoke()` and `client.retire()`; *Permission Denied* names both causes, the client's identity and the object's state (Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, and gives it with `client.export()`); Cosmian KMS's refusal of a *Certify* subject names `cosmian::CertificateAttributes`, and the profile if the connection has none ([troubleshooting](1)). A mask refused by name is recognised whether it has one bit (`Encrypt`) or several (`Encrypt|Decrypt`)."
+#, fuzzy
+#| msgid "Some refusals have a hint of their own, whatever the encoding: *Wrong Key Lifecycle State* says what each state allows and names `client.revoke()` and `client.retire()`; *Permission Denied* names both causes, the client's identity and the object's state (Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, and gives it with `client.export()`); Cosmian KMS's refusal of a *Certify* subject names `cosmian::CertificateAttributes`, and the profile if the connection has none ([troubleshooting](1)). A mask refused by name is recognised whether it has one bit (`Encrypt`) or several (`Encrypt|Decrypt`)."
+msgid "Some refusals have a hint of their own, whatever the encoding: *Wrong Key Lifecycle State* says what each state allows and names `client.revoke()` and `client.retire()`; *Permission Denied* names both causes, the client's identity and the object's state (Eviden KMS 5.30.0, formerly Cosmian KMS, denies a *Get* of a Deactivated key, and gives it with `client.export()`); Eviden KMS's refusal of a *Certify* subject names `cosmian::CertificateAttributes`, and the profile if the connection has none ([troubleshooting](1)). A mask refused by name is recognised whether it has one bit (`Encrypt`) or several (`Encrypt|Decrypt`)."
 msgstr "Algunos rechazos tienen una pista propia, sea cual sea la codificación: *Wrong Key Lifecycle State* dice qué permite cada estado y nombra `client.revoke()` y `client.retire()`; *Permission Denied* nombra las dos causas, la identidad del cliente y el estado del objeto (Cosmian KMS 5.30.0 deniega un *Get* de una clave Deactivated, y la da con `client.export()`); el rechazo de Cosmian KMS al sujeto de un *Certify* nombra `cosmian::CertificateAttributes`, y el perfil si la conexión no tiene ninguno ([solución de problemas](1)). Una máscara rechazada por su nombre se reconoce tanto si tiene un bit (`Encrypt`) como si tiene varios (`Encrypt|Decrypt`)."
 
 #: docs/rust/errors.md
@@ -1950,11 +1982,15 @@ msgid "No server has every operation. [Ask it](1) what it has."
 msgstr "Ningún servidor tiene todas las operaciones. [Pregúntale](1) cuáles tiene."
 
 #: docs/rust/troubleshooting.md
-msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
+#, fuzzy
+#| msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
+msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Eviden KMS (formerly Cosmian KMS) 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
 msgstr "El usuario no puede hacer eso con ese objeto (por su certificado o su credencial), o el objeto es de otro usuario; o la política del servidor lo deniega en el estado del objeto: Cosmian KMS 5.30.0 deniega un *Get* de una clave Deactivated, como la que deja cada *Re-key*, y la da con `client.export(id)` ([D17](1)). La pista nombra las dos causas. Cuál de estos dos motivos da un servidor para un estado puede variar."
 
 #: docs/rust/troubleshooting.md
-msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `vendors::cosmian::CertificateAttributes`, given as an attribute (`.attribute(subject)`) ([vendors](1)). The hint says so, and names the profile if the connection has none."
+#, fuzzy
+#| msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `vendors::cosmian::CertificateAttributes`, given as an attribute (`.attribute(subject)`) ([vendors](1)). The hint says so, and names the profile if the connection has none."
+msgid "Eviden KMS 5.30.0 reads the subject of *Certify* only from its own structure, `vendors::cosmian::CertificateAttributes`, given as an attribute (`.attribute(subject)`) ([vendors](1)). The hint says so, and names the profile if the connection has none."
 msgstr "Cosmian KMS 5.30.0 solo lee el sujeto de *Certify* de su propia estructura, `vendors::cosmian::CertificateAttributes`, que se da como un atributo (`.attribute(subject)`) ([fabricantes](1)). La pista lo dice, y nombra el perfil si la conexión no tiene ninguno."
 
 #: docs/rust/troubleshooting.md
@@ -2298,7 +2334,9 @@ msgid "**Settings of the message.** A batch takes the settings of a call (`clien
 msgstr "**Ajustes del mensaje.** Un lote acepta los ajustes de una llamada (`client.batch().mask_names(MaskNames::Number)`), que tienen prioridad sobre los de la conexión y su perfil; los ajustes de las llamadas que se ponen en él no se llevan ([profiles.md](1))."
 
 #: docs/rust/batches.md
-msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([interop.md](1)). In TTLV it does."
+#, fuzzy
+#| msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([interop.md](1)). In TTLV it does."
+msgid "**JSON and one server.** Eviden KMS (formerly Cosmian KMS) 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([interop.md](1)). In TTLV it does."
 msgstr "**JSON y un servidor.** Cosmian KMS 5.30.0 no lee el *placeholder* en JSON si el cliente no escribe las enumeraciones en hexadecimal, que es lo que hace su perfil ([interop.md](1)). En TTLV sí lo lee."
 
 #: docs/rust/batches.md
@@ -2978,7 +3016,9 @@ msgid "What the crate has"
 msgstr "Qué tiene el crate"
 
 #: docs/rust/vendors.md
-msgid "`kmipkit::vendors` has a module per product the library has the tables of, generated from them: today one, `vendors::cosmian`, for Cosmian KMS ([what is included](1)). Each module has the product's tables as data (`VENDOR`), the product at a version (`version(major, minor, patch)`), its tags (`Tag`), one enum per enumeration it extends, and the trait `Extensions` that reads its items from a response ([the generated module](2))."
+#, fuzzy
+#| msgid "`kmipkit::vendors` has a module per product the library has the tables of, generated from them: today one, `vendors::cosmian`, for Cosmian KMS ([what is included](1)). Each module has the product's tables as data (`VENDOR`), the product at a version (`version(major, minor, patch)`), its tags (`Tag`), one enum per enumeration it extends, and the trait `Extensions` that reads its items from a response ([the generated module](2))."
+msgid "`kmipkit::vendors` has a module per product the library has the tables of, generated from them: today one, `vendors::cosmian`, for Eviden KMS (formerly Cosmian KMS) ([what is included](1)). Each module has the product's tables as data (`VENDOR`), the product at a version (`version(major, minor, patch)`), its tags (`Tag`), one enum per enumeration it extends, and the trait `Extensions` that reads its items from a response ([the generated module](2))."
 msgstr "`kmipkit::vendors` tiene un módulo por cada producto del que la biblioteca tiene las tablas, generado a partir de ellas: hoy uno, `vendors::cosmian`, para Cosmian KMS ([qué incluye](1)). Cada módulo tiene las tablas del producto como datos (`VENDOR`), el producto en una versión (`version(major, minor, patch)`), sus tags (`Tag`), un enum por cada enumeración que amplía, y el trait `Extensions`, que lee sus items de una respuesta ([el módulo generado](2))."
 
 #: docs/rust/vendors.md
@@ -3002,7 +3042,9 @@ msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Id
 msgstr "Un *Vendor Attribute* no tiene un tag propio: se nombra por su *Vendor Identification* y su *Attribute Name*, y los dos se comparan exactamente ([vendors.md](1)). El par es su nombre allí donde se recibe uno:"
 
 #: docs/rust/vendors.md
-msgid "`VendorAttribute::find` gives the *Attribute Value* of the first attribute with this name that has one, or `None` if none has. A request with a list of attributes takes one with `.vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+#, fuzzy
+#| msgid "`VendorAttribute::find` gives the *Attribute Value* of the first attribute with this name that has one, or `None` if none has. A request with a list of attributes takes one with `.vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+msgid "`VendorAttribute::find` gives the *Attribute Value* of the first attribute with this name that has one, or `None` if none has. A request with a list of attributes takes one with `.vendor_attribute(name, value)`. The names of Eviden KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
 msgstr "`VendorAttribute::find` da el *Attribute Value* del primer atributo con ese nombre que tenga uno, o `None` si no lo tiene ninguno. Una petición con una lista de atributos acepta uno con `.vendor_attribute(name, value)`. Los nombres de Cosmian KMS son constantes, cada una con su fabricante ([la lista](1)). Un certificado que vale un año:"
 
 #: docs/rust/vendors.md
@@ -3014,7 +3056,9 @@ msgid "A constant is of an enum, `cosmian::Attribute`: `name()` is the *Attribut
 msgstr "Una constante es de un enum, `cosmian::Attribute`: `name()` es el *Attribute Name*, y `cosmian::Attribute::VENDOR_IDENTIFICATION`, el fabricante. Para un servidor al que se dio otro fabricante, escribe el par: `(\"other\", cosmian::Attribute::Tag.name())`."
 
 #: docs/rust/vendors.md
-msgid "A vendor's structure that programs need often has a type of its own, written by hand next to the generated module (`crates/kmipkit/src/vendors/structures/`) and reached through it. Cosmian KMS has one: `cosmian::CertificateAttributes`, the subject and issuer of *Certify*, with the 24 fields of KMIP 2.1 §4.6 by name. The server refuses the structure unless every field is in it, the empty ones too; `to_ttlv()` writes them all ([interop.md](1))."
+#, fuzzy
+#| msgid "A vendor's structure that programs need often has a type of its own, written by hand next to the generated module (`crates/kmipkit/src/vendors/structures/`) and reached through it. Cosmian KMS has one: `cosmian::CertificateAttributes`, the subject and issuer of *Certify*, with the 24 fields of KMIP 2.1 §4.6 by name. The server refuses the structure unless every field is in it, the empty ones too; `to_ttlv()` writes them all ([interop.md](1))."
+msgid "A vendor's structure that programs need often has a type of its own, written by hand next to the generated module (`crates/kmipkit/src/vendors/structures/`) and reached through it. Eviden KMS has one: `cosmian::CertificateAttributes`, the subject and issuer of *Certify*, with the 24 fields of KMIP 2.1 §4.6 by name. The server refuses the structure unless every field is in it, the empty ones too; `to_ttlv()` writes them all ([interop.md](1))."
 msgstr "Una estructura de un fabricante que los programas necesitan a menudo tiene un tipo propio, escrito a mano junto al módulo generado (`crates/kmipkit/src/vendors/structures/`) y al que se llega a través de él. Cosmian KMS tiene una: `cosmian::CertificateAttributes`, el sujeto y el emisor de *Certify*, con los 24 campos de KMIP 2.1 §4.6 por su nombre. El servidor rechaza la estructura si no están todos los campos, también los vacíos; `to_ttlv()` los escribe todos ([interop.md](1))."
 
 #: docs/rust/vendors.md
@@ -3782,11 +3826,15 @@ msgid "Part of the [Rust guide](1). What can be relied on today, what can change
 msgstr "Parte de la [guía de Rust](1). En qué se puede confiar hoy, qué puede cambiar, y cómo convivir con ello. Las publicaciones del proyecto, las versiones y las promesas que valen para todos los lenguajes están en [versiones](2) y [gobierno del proyecto](3); esta página es lo que significan para un programa de Rust."
 
 #: docs/rust/stability.md
-msgid "`1.6.0` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](1))."
+#, fuzzy
+#| msgid "`1.6.0` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](1))."
+msgid "`1.6.1` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](1))."
 msgstr "`1.6.0` en `crates/kmipkit/Cargo.toml`, la del propio crate: la biblioteca de C y los bindings tienen las suyas ([versiones](1))."
 
 #: docs/rust/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](1) ([releases](2)), from where docs.rs builds its documentation ([docs.rs/kmipkit](3))."
+#, fuzzy
+#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](1) ([releases](2)), from where docs.rs builds its documentation ([docs.rs/kmipkit](3))."
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](1) ([releases](2)), from where docs.rs builds its documentation ([docs.rs/kmipkit](3))."
 msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 y 1.6.0. El workflow de publicación compila cada una, con la etiqueta `rust-vX.Y.Z`, con el fichero `.crate` y un SBOM, y publica el crate en [crates.io](1) ([versiones](2)), desde donde docs.rs genera su documentación ([docs.rs/kmipkit](3))."
 
 #: docs/rust/stability.md

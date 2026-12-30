@@ -230,7 +230,9 @@ msgid "From 1.1.0 on, `inventory.csv()` gives the inventory as CSV and `inventor
 msgstr "自 1.1.0 起，`inventory.csv()` 以 CSV 给出清单，`inventory.cbom()` 以 JSON 形式的 CycloneDX 1.6 CBOM 给出清单，两者都是 `String`（[格式](1)）。"
 
 #: docs/rust/agility.md
-msgid "What it prints against Cosmian KMS 5.30.0:"
+#, fuzzy
+#| msgid "What it prints against Cosmian KMS 5.30.0:"
+msgid "What it prints against Eviden KMS (formerly Cosmian KMS) 5.30.0:"
 msgstr "它针对 Cosmian KMS 5.30.0 输出的内容："
 
 #: docs/rust/agility.md
@@ -406,6 +408,12 @@ msgid "With the feature `tokio`, each has its `_async`."
 msgstr "使用 feature `tokio` 时，每个都有对应的 `_async`。"
 
 #: docs/rust/agility.md
+#, fuzzy
+#| msgid "What it prints against Cosmian KMS 5.30.0:"
+msgid "What it prints against Eviden KMS 5.30.0:"
+msgstr "它针对 Cosmian KMS 5.30.0 输出的内容："
+
+#: docs/rust/agility.md
 msgid "With a pool, and with the asynchronous client"
 msgstr "使用连接池，以及使用异步客户端"
 
@@ -526,7 +534,9 @@ msgid "The policy is an *Opaque Object* on the server, here the KMS the keys are
 msgstr "策略是服务器上的 *Opaque Object*，这里的服务器就是创建密钥的 KMS。程序像管理策略的人那样注册它，然后替换它：先移除旧对象，再增加一个同名的新对象，因为名称在一台服务器上是唯一的。存储在程序要求时刷新。在移除对象之前，会读回它的 *Name*，以免移除他人的任何内容："
 
 #: docs/rust/agility.md
-msgid "What it prints against Cosmian KMS 5.30.0 (the identifiers and the name change with each run):"
+#, fuzzy
+#| msgid "What it prints against Cosmian KMS 5.30.0 (the identifiers and the name change with each run):"
+msgid "What it prints against Eviden KMS 5.30.0 (the identifiers and the name change with each run):"
 msgstr "它针对 Cosmian KMS 5.30.0 输出的内容（标识符和名称在每次运行中都会改变）："
 
 #: docs/rust/agility.md
@@ -762,7 +772,9 @@ msgid "The example checks its own KMS, and then has a central server ask:"
 msgstr "该示例检查自己的 KMS，然后让中央服务器询问："
 
 #: docs/rust/agility.md
-msgid "What it prints against Cosmian KMS 5.31.0:"
+#, fuzzy
+#| msgid "What it prints against Cosmian KMS 5.31.0:"
+msgid "What it prints against Eviden KMS 5.31.0:"
 msgstr "它针对 Cosmian KMS 5.31.0 输出的内容："
 
 #: docs/rust/agility.md
@@ -998,7 +1010,9 @@ msgid "[`policy_rotate.c`](1) does it all: it makes a key, encrypts, rotates it,
 msgstr "[`policy_rotate.c`](1) 完成全部内容：它创建一个密钥，加密，轮换它，读取旧密钥所加密的内容，并查看清单。轮换："
 
 #: docs/c/agility.md
-msgid "What it prints against Cosmian KMS 5.30.0, which deactivates the key it replaces (state 3):"
+#, fuzzy
+#| msgid "What it prints against Cosmian KMS 5.30.0, which deactivates the key it replaces (state 3):"
+msgid "What it prints against Eviden KMS (formerly Cosmian KMS) 5.30.0, which deactivates the key it replaces (state 3):"
 msgstr "它针对 Cosmian KMS 5.30.0 输出的内容，该服务器会停用被替换的密钥（状态 3）："
 
 #: docs/c/agility.md
@@ -1178,7 +1192,9 @@ msgid "Two signatures, and whether both are good:"
 msgstr "两个签名，以及两者是否都有效："
 
 #: docs/c/agility.md
-msgid "What it prints against Cosmian KMS 5.30.0, which does not keep the plaintext between two requests of a message:"
+#, fuzzy
+#| msgid "What it prints against Cosmian KMS 5.30.0, which does not keep the plaintext between two requests of a message:"
+msgid "What it prints against Eviden KMS 5.30.0, which does not keep the plaintext between two requests of a message:"
 msgstr "它针对 Cosmian KMS 5.30.0 输出的内容，该服务器不会在一条消息的两个请求之间保留明文："
 
 #: docs/c/agility.md
@@ -1878,7 +1894,9 @@ msgid "The texts of the problems and of the inventory come from the server: esca
 msgstr "各问题和清单的文本来自服务器：在送往终端之前请对其转义，如示例所做的那样（[`PolicyRotateExample.java`](1)）："
 
 #: docs/java/agility.md
-msgid "What it prints against Cosmian KMS 5.30.0, which deactivates the key it replaces (the order of the last two lines is the server's):"
+#, fuzzy
+#| msgid "What it prints against Cosmian KMS 5.30.0, which deactivates the key it replaces (the order of the last two lines is the server's):"
+msgid "What it prints against Eviden KMS (formerly Cosmian KMS) 5.30.0, which deactivates the key it replaces (the order of the last two lines is the server's):"
 msgstr "它针对 Cosmian KMS 5.30.0 输出的内容，该服务器会停用被替换的密钥（最后两行的顺序由服务器决定）："
 
 #: docs/java/agility.md
@@ -2450,7 +2468,9 @@ msgid "The texts of the problems and of the inventory come from the server: esca
 msgstr "各问题和清单的文本来自服务器：在送往终端之前请对其转义，如示例所做的那样（[`PolicyRotateExample.cs`](1)）："
 
 #: docs/csharp/agility.md
-msgid "What it prints against the repository's test server. Cosmian KMS 5.30.0 deactivates the key it replaces, so there the old one is *Deactivated*; the order of the last two lines is the server's:"
+#, fuzzy
+#| msgid "What it prints against the repository's test server. Cosmian KMS 5.30.0 deactivates the key it replaces, so there the old one is *Deactivated*; the order of the last two lines is the server's:"
+msgid "What it prints against the repository's test server. Eviden KMS (formerly Cosmian KMS) 5.30.0 deactivates the key it replaces, so there the old one is *Deactivated*; the order of the last two lines is the server's:"
 msgstr "它针对仓库的测试服务器输出的内容。Cosmian KMS 5.30.0 会停用被替换的密钥，因此在那里旧密钥为 *Deactivated*；最后两行的顺序由服务器决定："
 
 #: docs/csharp/agility.md
@@ -2550,7 +2570,9 @@ msgid "[`PolicyMigrateExample.cs`](1) does it all, in a policy that asks for 256
 msgstr "[`PolicyMigrateExample.cs`](1) 完成全部内容，使用的策略把要求从 128 位改为 256 位。"
 
 #: docs/csharp/agility.md
-msgid "What it prints against a server that does not keep the plaintext between two requests of a message, as Cosmian KMS 5.30.0 (here, the repository's test server told to be one):"
+#, fuzzy
+#| msgid "What it prints against a server that does not keep the plaintext between two requests of a message, as Cosmian KMS 5.30.0 (here, the repository's test server told to be one):"
+msgid "What it prints against a server that does not keep the plaintext between two requests of a message, as Eviden KMS 5.30.0 (here, the repository's test server told to be one):"
 msgstr "它针对不会在一条消息的两个请求之间保留明文的服务器输出的内容，Cosmian KMS 5.30.0 就是这样（这里是设置为如此行事的仓库测试服务器）："
 
 #: docs/csharp/agility.md
@@ -4778,6 +4800,10 @@ msgid "**Elsewhere, or off.** For a server that refuses the attribute, the mark 
 msgstr "**放在其他位置，或关闭。** 对于拒绝该属性的服务器，标记可以放在 *Vendor Attribute*（`kmipkit`、`agility-policy`）中，放在 *Description* 中（只在请求没有它时），或不放在任何位置。否则创建会以服务器的错误失败：不会在去掉标记后重试。"
 
 #: docs/agility.md
+msgid "Eviden KMS (formerly Cosmian KMS) 5.30.0"
+msgstr ""
+
+#: docs/agility.md
 msgid "Works: written by *Create*, *Create Key Pair* (on both keys) and *Register*, read back, found by *Locate*, and given by *Re-key* to the new key (2026-12-13). The [examples of every language](1) run against it every night ([`agility-examples.sh`](2)). But it refuses **two** instances in one request (`duplicate field`), which KMIP allows. The guard never sends two: a program that writes its own gets no mark (see above), and a policy cannot `fill` one."
 msgstr "可用：由 *Create*、*Create Key Pair*（在两个密钥上）和 *Register* 写入，可以读回，可以用 *Locate* 找到，并由 *Re-key* 交给新密钥（2026-12-13）。[每种语言的示例](1)每晚都针对它运行（[`agility-examples.sh`](2)）。但它会拒绝一个请求中的**两个**实例（`duplicate field`），而 KMIP 允许这样。守卫绝不会发送两个：程序写入自己的内容时不会有标记（见上文），策略也不能用 `fill` 填写它。"
 
@@ -4834,7 +4860,9 @@ msgid "The new key ends *Active*, so the next program that asks by name uses it.
 msgstr "新密钥最终为 *Active*，因此下一个按名称请求的程序会使用它。"
 
 #: docs/agility.md
-msgid "The old key is left as the server leaves it. The library destroys and revokes nothing. KMIP leaves it as it was; Cosmian KMS 5.30.0 deactivates it at once, and it still decrypts."
+#, fuzzy
+#| msgid "The old key is left as the server leaves it. The library destroys and revokes nothing. KMIP leaves it as it was; Cosmian KMS 5.30.0 deactivates it at once, and it still decrypts."
+msgid "The old key is left as the server leaves it. The library destroys and revokes nothing. KMIP leaves it as it was; Eviden KMS 5.30.0 deactivates it at once, and it still decrypts."
 msgstr "旧密钥保持服务器所留下的状态。库不会销毁或吊销任何内容。KMIP 使它保持原样；Cosmian KMS 5.30.0 会立即停用它，而它仍可以解密。"
 
 #: docs/agility.md
@@ -4914,7 +4942,9 @@ msgid "Two cases stay open. If *Re-key* itself fails, and not because the server
 msgstr "有两种情况无法确定。如果 *Re-key* 自身失败，并且不是因为服务器或请求钩子拒绝了它，就没有人知道是否已经完成：连接丢失、超时，或响应说它待处理或无法读取。再次尝试之前，请按名称请求密钥并比较标识符。另外，在使新密钥处于 *Pre-Active* 状态的服务器上，如果程序在 *Re-key* 和 *Activate* 之间停止，则没有 *Active* 密钥具有该名称：按名称请求时的错误中有新密钥的标识符，由程序激活它。库在这里不会自行激活，因为正在等待 *Offset* 的密钥看起来也是一样的。"
 
 #: docs/agility.md
-msgid "**An overlap.** With an *Offset*, in seconds, the new key becomes *Active* only when it passes. The name moves at once all the same, so until then no *Active* key has the name, and asking by name is an error: go on with the identifier of the old key. Cosmian KMS 5.30.0 deactivates the old key at once even so, which leaves **no key that encrypts** until the offset passes. Do not use an offset there. The answer says it as a problem."
+#, fuzzy
+#| msgid "**An overlap.** With an *Offset*, in seconds, the new key becomes *Active* only when it passes. The name moves at once all the same, so until then no *Active* key has the name, and asking by name is an error: go on with the identifier of the old key. Cosmian KMS 5.30.0 deactivates the old key at once even so, which leaves **no key that encrypts** until the offset passes. Do not use an offset there. The answer says it as a problem."
+msgid "**An overlap.** With an *Offset*, in seconds, the new key becomes *Active* only when it passes. The name moves at once all the same, so until then no *Active* key has the name, and asking by name is an error: go on with the identifier of the old key. Eviden KMS 5.30.0 deactivates the old key at once even so, which leaves **no key that encrypts** until the offset passes. Do not use an offset there. The answer says it as a problem."
 msgstr "**重叠。** 使用以秒为单位的 *Offset* 时，新密钥在它过去之后才成为 *Active*。但名称仍会立即移动，因此在此之前没有 *Active* 密钥具有该名称，按名称请求会产生错误：请继续使用旧密钥的标识符。即使如此，Cosmian KMS 5.30.0 仍会立即停用旧密钥，这样在 *Offset* 过去之前就**没有能加密的密钥**。在那里请不要使用它。结果会把这一点作为问题说明。"
 
 #: docs/agility.md
@@ -4990,7 +5020,9 @@ msgid "A key that cannot be read is listed with its error, and the others go on;
 msgstr "无法读取的密钥会连同其错误一起列出，其他密钥继续处理；如果连接中途丢失，或客户端已关闭，则剩余的每个密钥都有该错误。如果得到的密钥少于服务器所说的数量，或反复得到同一页，清单会说明它不完整。在两页之间由他人销毁的密钥可能会使另一个密钥被漏掉：在不说明自己有多少密钥的服务器上，无法发现这一点。不列出已归档的密钥。对于大型服务器，每个密钥需要一个请求。同一类型的对象超过 1,048,576 个为错误（自 1.3.0 起，Rust、C 和 Go 自 1.2.0 起），因为每一页都给出不同对象的服务器会使它永不结束；标识符超过 256 MiB，或名称及所列的其他内容超过 256 MiB，也为错误（自 1.6.0 起）。证书列表也是如此。"
 
 #: docs/agility.md
-msgid "**An inventory, or the list of certificates, takes an hour at most** unless the program gives it another time limit (from 1.6.0 on). In an hour a server that answers in 10 ms gives 360,000 keys, and one far away that takes 50 ms, 72,000; a Cosmian KMS on the same machine gave some 300 each second, a million in an hour. The limit is looked at before each request, and the one under way has the time limits of the client. If the server has not ended its list by then, it is an error of the kind `InvalidResponse` that says so. If it has, the keys that were not read yet are listed with that error, as when the connection is lost, and they are not asked for: look at the `error` of each."
+#, fuzzy
+#| msgid "**An inventory, or the list of certificates, takes an hour at most** unless the program gives it another time limit (from 1.6.0 on). In an hour a server that answers in 10 ms gives 360,000 keys, and one far away that takes 50 ms, 72,000; a Cosmian KMS on the same machine gave some 300 each second, a million in an hour. The limit is looked at before each request, and the one under way has the time limits of the client. If the server has not ended its list by then, it is an error of the kind `InvalidResponse` that says so. If it has, the keys that were not read yet are listed with that error, as when the connection is lost, and they are not asked for: look at the `error` of each."
+msgid "**An inventory, or the list of certificates, takes an hour at most** unless the program gives it another time limit (from 1.6.0 on). In an hour a server that answers in 10 ms gives 360,000 keys, and one far away that takes 50 ms, 72,000; an Eviden KMS on the same machine gave some 300 each second, a million in an hour. The limit is looked at before each request, and the one under way has the time limits of the client. If the server has not ended its list by then, it is an error of the kind `InvalidResponse` that says so. If it has, the keys that were not read yet are listed with that error, as when the connection is lost, and they are not asked for: look at the `error` of each."
 msgstr "**清单或证书列表最多用一小时**，除非程序为它给出另一个时间限制（自 1.6.0 起）。在一小时内，10 ms 响应一次的服务器能给出 360,000 个密钥，需要 50 ms 的远程服务器能给出 72,000 个；同一台机器上的 Cosmian KMS 每秒给出约 300 个，一小时约一百万个。每个请求之前都会查看该限制，而正在进行的请求使用客户端的各时间限制。如果到那时服务器还没有给完列表，则为类别是 `InvalidResponse` 的错误，并说明这一点。如果已经给完，尚未读取的密钥会带着该错误列出，与连接丢失时相同，并且不会再请求它们：请查看每个密钥的 `error`。"
 
 #: docs/agility.md
@@ -5218,7 +5250,9 @@ msgid "The program gives what it keeps (the data, the identifier of its key, the
 msgstr "程序给出它所保存的内容（数据、密钥的标识符、IV、认证标签、附加认证数据和参数），并得到在正在使用的密钥之下的同样内容。库不知道数据在哪里：由程序逐一处理，清单会说明哪些是旧密钥。"
 
 #: docs/agility.md
-msgid "**The plaintext stays in the server** by default: *Decrypt* and *Encrypt* go in one message, and the server gives only the second answer. A server may not do it: PQCToday KMIP 0.17.0 does not ([P32](1)), and Cosmian KMS 5.30.0 says it did and encrypts something else ([D27](2)). So each call first tries it with random data and reads that back. If it is not the same, the call fails with an error of its own kind, and the program's data was not sent. The message of the program's data has the random data once more, in case another server answers at the same address."
+#, fuzzy
+#| msgid "**The plaintext stays in the server** by default: *Decrypt* and *Encrypt* go in one message, and the server gives only the second answer. A server may not do it: PQCToday KMIP 0.17.0 does not ([P32](1)), and Cosmian KMS 5.30.0 says it did and encrypts something else ([D27](2)). So each call first tries it with random data and reads that back. If it is not the same, the call fails with an error of its own kind, and the program's data was not sent. The message of the program's data has the random data once more, in case another server answers at the same address."
+msgid "**The plaintext stays in the server** by default: *Decrypt* and *Encrypt* go in one message, and the server gives only the second answer. A server may not do it: PQCToday KMIP 0.17.0 does not ([P32](1)), and Eviden KMS 5.30.0 says it did and encrypts something else ([D27](2)). So each call first tries it with random data and reads that back. If it is not the same, the call fails with an error of its own kind, and the program's data was not sent. The message of the program's data has the random data once more, in case another server answers at the same address."
 msgstr "默认情况下，**明文留在服务器中**：*Decrypt* 和 *Encrypt* 放在一条消息中，服务器只给出第二个响应。服务器可能不会这样做：PQCToday KMIP 0.17.0 就不会（[P32](1)），而 Cosmian KMS 5.30.0 说已完成，加密的却是其他内容（[D27](2)）。因此，每次调用都会先用随机数据试用并读回。如果不相同，调用会以专门类别的错误失败，并且没有发送程序的数据。发送程序数据的消息中会再次带有随机数据，以防在同一地址上响应的是另一台服务器。"
 
 #: docs/agility.md
@@ -5226,7 +5260,9 @@ msgid "**Store the new data whole before you let go of the old**, and keep the o
 msgstr "**在放弃旧数据之前，请先完整存储新数据**，并且只要还有任何数据在旧密钥之下，就请保留旧密钥。在已销毁的密钥之下的内容再也无法解开。"
 
 #: docs/agility.md
-msgid "**Or it comes to the program, if the program allows it**: it is decrypted, encrypted again, decrypted once more and compared, and wiped. It is the only way with Cosmian KMS 5.30.0."
+#, fuzzy
+#| msgid "**Or it comes to the program, if the program allows it**: it is decrypted, encrypted again, decrypted once more and compared, and wiped. It is the only way with Cosmian KMS 5.30.0."
+msgid "**Or it comes to the program, if the program allows it**: it is decrypted, encrypted again, decrypted once more and compared, and wiped. It is the only way with Eviden KMS 5.30.0."
 msgstr "**或者明文到达程序，如果程序允许**：解密，重新加密，再解密一次并比较，然后擦除。对于 Cosmian KMS 5.30.0，这是唯一的方式。"
 
 #: docs/agility.md
@@ -5606,7 +5642,9 @@ msgid "The version verified may not be the server's. The report says both."
 msgstr "验证过的版本可能不是该服务器的版本。报告会说明两者。"
 
 #: docs/agility.md
-msgid "A *yes* may need the server's [profile](1): some keys were made only with it (🔧 in the tables of [its page](2)). On Cosmian KMS over JSON, a connection without the profile may be refused a key the check says *yes* to."
+#, fuzzy
+#| msgid "A *yes* may need the server's [profile](1): some keys were made only with it (🔧 in the tables of [its page](2)). On Cosmian KMS over JSON, a connection without the profile may be refused a key the check says *yes* to."
+msgid "A *yes* may need the server's [profile](1): some keys were made only with it (🔧 in the tables of [its page](2)). On Eviden KMS over JSON, a connection without the profile may be refused a key the check says *yes* to."
 msgstr "*是*可能需要服务器的 [profile](1)：有些密钥只有使用它才能创建（[其页面](2)各表中的 🔧）。在使用 JSON 的 Cosmian KMS 上，没有该 profile 的连接，对于检查回答*是*的密钥也可能遭到拒绝。"
 
 #: docs/agility.md
@@ -5614,7 +5652,9 @@ msgid "An elliptic curve pair is *unknown*, unless the algorithm says the curve 
 msgstr "椭圆曲线密钥对为*未知*，除非算法说明了曲线（Ed25519）：配方不能指明曲线。"
 
 #: docs/agility.md
-msgid "Of the servers verified, only Cosmian KMS says what it is in a *Query*. Utimaco's ESKM and the PQCToday server do not, so what their *Query* does not settle is *unknown*."
+#, fuzzy
+#| msgid "Of the servers verified, only Cosmian KMS says what it is in a *Query*. Utimaco's ESKM and the PQCToday server do not, so what their *Query* does not settle is *unknown*."
+msgid "Of the servers verified, only Eviden KMS says what it is in a *Query*. Utimaco's ESKM and the PQCToday server do not, so what their *Query* does not settle is *unknown*."
 msgstr "在验证过的服务器中，只有 Cosmian KMS 会在 *Query* 中说明自己是什么。Utimaco 的 ESKM 和 PQCToday 服务器不会，因此它们的 *Query* 无法确定的内容为*未知*。"
 
 #: docs/agility.md
@@ -5754,7 +5794,9 @@ msgid "The same examples in every language"
 msgstr "每种语言中的相同示例"
 
 #: docs/agility.md
-msgid "Each is a whole program. In the seven languages on the C library, the tests of the package run it against the repository's test server; the nightly run against Cosmian KMS runs them in the eight:"
+#, fuzzy
+#| msgid "Each is a whole program. In the seven languages on the C library, the tests of the package run it against the repository's test server; the nightly run against Cosmian KMS runs them in the eight:"
+msgid "Each is a whole program. In the seven languages on the C library, the tests of the package run it against the repository's test server; the nightly run against Eviden KMS runs them in the eight:"
 msgstr "每个都是完整的程序。在基于 C 库的七种语言中，包的测试针对仓库的测试服务器运行它；每晚针对 Cosmian KMS 的运行则在八种语言中都运行它们："
 
 #: docs/agility.md
@@ -5958,7 +6000,9 @@ msgid "How old a key may be before [`rotate_if_due`](1) rotates it: a whole numb
 msgstr "密钥存在多久之后由 [`rotate_if_due`](1) 轮换：1 或更大的整数、一个空格，以及 `days` 或 `hours`（也可以是 `day` 和 `hour`）：`90 days`、`12 hours`。最多为 106,751 天，约 292 年，这是每种语言都能容纳的上限。没有它时，密钥永不到期。不能用于 `Secret Data`，KMIP 没有轮换它的操作。如果程序的库版本不认识该键，会拒绝整个策略：请先升级各程序，然后再发布它。"
 
 #: docs/agility/policy-format.md
-msgid "`rotate_every` is for the program: it rotates nothing by itself, and is not sent to the server. To have the server rotate the key, if it does that, write its attributes in the recipe (`Rotate Automatic: true`, `Rotate Interval: 7776000`, of KMIP 2.1 and later), and not both: each would rotate the key in its own time. Cosmian KMS keeps those attributes and [does nothing with them by default](1)."
+#, fuzzy
+#| msgid "`rotate_every` is for the program: it rotates nothing by itself, and is not sent to the server. To have the server rotate the key, if it does that, write its attributes in the recipe (`Rotate Automatic: true`, `Rotate Interval: 7776000`, of KMIP 2.1 and later), and not both: each would rotate the key in its own time. Cosmian KMS keeps those attributes and [does nothing with them by default](1)."
+msgid "`rotate_every` is for the program: it rotates nothing by itself, and is not sent to the server. To have the server rotate the key, if it does that, write its attributes in the recipe (`Rotate Automatic: true`, `Rotate Interval: 7776000`, of KMIP 2.1 and later), and not both: each would rotate the key in its own time. Eviden KMS (formerly Cosmian KMS) keeps those attributes and [does nothing with them by default](1)."
 msgstr "`rotate_every` 供程序使用：它自身不轮换任何内容，也不发送给服务器。如果服务器能够轮换密钥，要让它这样做，请在配方中写入它的属性（KMIP 2.1 及更高版本的 `Rotate Automatic: true`、`Rotate Interval: 7776000`），而不要两者都写：否则两者会各按自己的时间轮换密钥。Cosmian KMS 会保存这些属性，[默认不对它们做任何事](1)。"
 
 #: docs/agility/policy-format.md

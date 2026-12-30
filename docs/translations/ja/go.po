@@ -42,7 +42,9 @@ msgid "Pure Go: `CGO_ENABLED=0` does not build it ([cgo, what it costs](1)). A c
 msgstr "純粋な Go ではありません。`CGO_ENABLED=0` ではビルドできません（[cgo とその代償](1)）。暗号ライブラリでもなく、計算するのはサーバーです。例外は、プログラムの中で作る、[エンベロープ](2)がシールするデータと、[ブラインドインデックス](3)のフィンガープリントです。KMIP サーバーでもありません。"
 
 #: docs/go.md
-msgid "Version 1.6.0 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.0`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+#, fuzzy
+#| msgid "Version 1.6.0 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.0`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgid "Version 1.6.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgstr "バージョン 1.6.0（`kmipkit.ModuleVersion`。最初の安定版は 1.0.0）: `go get` が取得するタグ `bindings/go/v1.6.0` です（[インストール](1)）。それぞれのリリースはタグ `bindings/go/vX.Y.Z` で、[変更履歴](2)があります。プログラムには、ビルドの対象の ABI の `kmipkit_c` が必要です（[リリース](3)）。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
 
 #: docs/go.md
@@ -78,7 +80,9 @@ msgid "The identifier is whatever the server chose; `fake-1` is what the test se
 msgstr "識別子は、サーバーが選んだものです。`fake-1` は、テストサーバーが返すものです。`make` が書く `kmipkit.pc` は、`target/debug` のライブラリを指定し、その場所を記録するので（rpath）、プログラムは `LD_LIBRARY_PATH` なしで動作します。"
 
 #: docs/go.md
-msgid "**When the server is a product the library has a profile for** (today Cosmian KMS 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9), say so in the `Options`: the library then writes and reads what that product needs where it departs from KMIP, and nothing else changes in the program ([a server's profile](1)):"
+#, fuzzy
+#| msgid "**When the server is a product the library has a profile for** (today Cosmian KMS 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9), say so in the `Options`: the library then writes and reads what that product needs where it departs from KMIP, and nothing else changes in the program ([a server's profile](1)):"
+msgid "**When the server is a product the library has a profile for** (today Eviden KMS (formerly Cosmian KMS) 5.30.0, keytend-kmip-server 0.10.0, PyKMIP 0.11.0, Utimaco ESKM 8.50.0 and 8.54.9), say so in the `Options`: the library then writes and reads what that product needs where it departs from KMIP, and nothing else changes in the program ([a server's profile](1)):"
 msgstr "**サーバーが、ライブラリにプロファイルがある製品の場合**（今日は Cosmian KMS 5.30.0、Utimaco ESKM 8.50.0 と 8.54.9）は、`Options` で指定してください。ライブラリは、KMIP と異なるところで、その製品に必要なものを書き、読み取ります。プログラムのほかのところは何も変わりません（[サーバーのプロファイル](1)）。"
 
 #: docs/go.md
@@ -330,7 +334,9 @@ msgid "The package imports nothing outside the standard library: `go.mod` has no
 msgstr "パッケージは、標準ライブラリのほかに何もインポートしません。`go.mod` に `require` はありません。"
 
 #: docs/go/install.md
-msgid "The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of its repository); the first was `bindings/go/v0.1.0`, the latest is `bindings/go/v1.6.0`. Two things are needed: the Go package, which `go get` fetches, and the native library `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it without making every download of the repository heavy). From 1.1.0 on one command fetches it:"
+#, fuzzy
+#| msgid "The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of its repository); the first was `bindings/go/v0.1.0`, the latest is `bindings/go/v1.6.0`. Two things are needed: the Go package, which `go get` fetches, and the native library `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it without making every download of the repository heavy). From 1.1.0 on one command fetches it:"
+msgid "The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of its repository); the first was `bindings/go/v0.1.0`, the latest is `bindings/go/v1.6.1`. Two things are needed: the Go package, which `go get` fetches, and the native library `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it without making every download of the repository heavy). From 1.1.0 on one command fetches it:"
 msgstr "モジュールは、タグ `bindings/go/vX.Y.Z`（リポジトリのサブディレクトリにあるモジュールに Go が求める形）でリリースされます。最初は `bindings/go/v0.1.0`、最新は `bindings/go/v1.6.0` です。必要なものは 2 つです: `go get` が取得する Go のパッケージと、`go get` が取得しないネイティブライブラリ `kmipkit_c`（Go モジュールに入れると、リポジトリのダウンロードがすべて重くなってしまいます）。1.1.0 以降は、1 つのコマンドで取得できます。"
 
 #: docs/go/install.md
@@ -374,7 +380,9 @@ msgid "It is written with the standard library only, and builds without cgo and 
 msgstr "標準ライブラリだけで書かれていて、cgo も C ライブラリもなしでビルドできます。行うことを手で行う方法は、次の節にあります。"
 
 #: docs/go/install.md
-msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.6.0`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.6.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.6.0-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.6.0 are of ABI 2, the ABI the module 1.6.0 is built for. The module does not compile against the headers of an earlier library, which has not all the functions it calls. No Rust, cargo or clone is needed:"
+#, fuzzy
+#| msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.6.0`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.6.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.6.0-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.6.0 are of ABI 2, the ABI the module 1.6.0 is built for. The module does not compile against the headers of an earlier library, which has not all the functions it calls. No Rust, cargo or clone is needed:"
+msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.6.1`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.6.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.6.1-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.6.1 are of ABI 2, the ABI the module 1.6.1 is built for. The module does not compile against the headers of an earlier library, which has not all the functions it calls. No Rust, cargo or clone is needed:"
 msgstr "C ライブラリのそれぞれのリリース `c-vX.Y.Z`（最新は `c-v1.6.0`）には、[GitHub のリリース](1)に、プラットフォームごとのアーカイブがあります: `linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64` 用の `kmipkit_c-1.6.0-<platform>.tar.gz` と、`kmipkit_c-1.6.0-windows-x86_64.zip`（[入っているもの](2)、[ダウンロードの照合方法](3)）。1.6.0 のアーカイブの ABI は 2 で、モジュール 1.6.0 のビルドの対象の ABI です。以前のライブラリには、モジュールが呼び出す関数がすべてはないので、そのヘッダーではコンパイルできません。Rust も cargo もクローンも必要ありません。"
 
 #: docs/go/install.md
@@ -390,7 +398,9 @@ msgid "The Linux archives link the system's OpenSSL 3 (`libssl.so.3`), which mus
 msgstr "Linux のアーカイブはシステムの OpenSSL 3（`libssl.so.3`）にリンクするので、インストールされていなければなりません。macOS と Windows のアーカイブは OpenSSL を内蔵しています。Windows のアーカイブに `kmipkit.pc` はありません。[Windows の場合](1)のようにタグ `kmipkit_manual` でビルドし、`include/` を `CGO_CFLAGS` に、`bin/kmipkit_c.dll` を `CGO_LDFLAGS` に、`bin/` を `PATH` に指定してください（アーカイブでは試していません。CI は、Windows で cargo を使ってライブラリをビルドします）。ライブラリの取得元を変えた後は、`go build -a` で 1 回ビルドしてください（[ビルドキャッシュ](2)）。"
 
 #: docs/go/install.md
-msgid "For a platform without an archive, a library with other features, or a change not released yet: build it from a clone, at the tag of a release (`c-v1.6.0`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
+#, fuzzy
+#| msgid "For a platform without an archive, a library with other features, or a change not released yet: build it from a clone, at the tag of a release (`c-v1.6.0`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
+msgid "For a platform without an archive, a library with other features, or a change not released yet: build it from a clone, at the tag of a release (`c-v1.6.1`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
 msgstr "アーカイブのないプラットフォーム、ほかの機能を持つライブラリ、まだリリースされていない変更では、クローンから、リリースのタグ（`c-v1.6.0`）または `main` でビルドしてください。Rust 1.94 以降と、ヘッダーを含む OpenSSL 3 が必要です（[platforms.md](1)）。"
 
 #: docs/go/install.md
@@ -402,7 +412,9 @@ msgid "The package, with go get"
 msgstr "go get によるパッケージ"
 
 #: docs/go/install.md
-msgid "`@v1.6.0` is the tag `bindings/go/v1.6.0`, published with 1.6.0. When it made the tag, the release workflow asked proxy.golang.org for the version, so that the proxy keeps it and pkg.go.dev lists it ([releases](1)). With no version, `go get` takes the newest release. `@main`, or `@<commit>`, takes a commit that is not released, as a pseudo-version (for a commit after the tag, `v1.4.1-0.<date and time>-<commit>`), and needs a native library built from the same commit."
+#, fuzzy
+#| msgid "`@v1.6.0` is the tag `bindings/go/v1.6.0`, published with 1.6.0. When it made the tag, the release workflow asked proxy.golang.org for the version, so that the proxy keeps it and pkg.go.dev lists it ([releases](1)). With no version, `go get` takes the newest release. `@main`, or `@<commit>`, takes a commit that is not released, as a pseudo-version (for a commit after the tag, `v1.4.1-0.<date and time>-<commit>`), and needs a native library built from the same commit."
+msgid "`@v1.6.1` is the tag `bindings/go/v1.6.1`, published with 1.6.1. When it made the tag, the release workflow asked proxy.golang.org for the version, so that the proxy keeps it and pkg.go.dev lists it ([releases](1)). With no version, `go get` takes the newest release. `@main`, or `@<commit>`, takes a commit that is not released, as a pseudo-version (for a commit after the tag, `v1.4.1-0.<date and time>-<commit>`), and needs a native library built from the same commit."
 msgstr "`@v1.6.0` は、1.6.0 とともに公開されたタグ `bindings/go/v1.6.0` です。タグを作ったとき、リリースのワークフローが proxy.golang.org にそのバージョンを求めたので、プロキシがそれを保持し、pkg.go.dev に載ります（[リリース](1)）。バージョンを指定しなければ、`go get` は最新のリリースを使います。`@main` または `@<commit>` は、リリースされていないコミットを擬似バージョン（タグの後のコミットでは `v1.4.1-0.<date and time>-<commit>`）として使い、同じコミットからビルドしたネイティブライブラリが必要です。"
 
 #: docs/go/install.md
@@ -842,7 +854,9 @@ msgid "The asynchronous pool: many requests in flight, collected from a channel.
 msgstr "非同期プール: 多数のリクエストを同時に処理し、チャネルから受け取ります。"
 
 #: bindings/go/examples/README.md
-msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it (`client.DetectProfile()`), which it prints."
+#, fuzzy
+#| msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it (`client.DetectProfile()`), which it prints."
+msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Eviden KMS 5.30.0, formerly Cosmian KMS); one request with a setting of its own. Each server is asked which product it is and which profile there is for it (`client.DetectProfile()`), which it prints."
 msgstr "必要なものが異なる 2 台のサーバーを、同じコードで扱います。1 台は KMIP のとおりに、もう 1 台はサーバープロファイル（Cosmian KMS 5.30.0）で扱います。独自の設定を付けたリクエストも 1 つあります。それぞれのサーバーに、どの製品か、どのプロファイルがあるかを問い合わせ（`client.DetectProfile()`）、それを表示します。"
 
 #: bindings/go/examples/README.md
@@ -890,8 +904,10 @@ msgid "`async_pool` needs a library built with the asynchronous pool (the defaul
 msgstr "`async_pool` には非同期プールを含めてビルドしたライブラリ（デフォルト）が、`probe` にはプローブを含めてビルドしたもの（これもデフォルト）が必要です。タグ `kmipkit_no_async` と `kmipkit_no_probe` を指定すると除かれます。"
 
 #: bindings/go/examples/README.md
-msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate` then sends the subject in Cosmian's own structure. For `profiles`: the profile of the second server; the first has none."
-msgstr "サーバーのプロファイルの製品とバージョン。そのサーバーでは `Cosmian KMS 5.30.0`（[プロファイル](1)）: すべてのサンプルがこれを使って接続し、`certificate` は、Cosmian 独自の構造体で主体者を送ります。`profiles` では 2 つ目のサーバーのプロファイルで、1 つ目にはありません。"
+#, fuzzy
+#| msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.rs` then sends the subject in Cosmian's own structure. For `profiles.rs`: the profile of the second server; the first has none."
+msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate` then sends the subject in Eviden KMS's own structure. For `profiles`: the profile of the second server; the first has none."
+msgstr "サーバーのプロファイルの製品とバージョン。そのサーバーでは `Cosmian KMS 5.30.0`（[プロファイル](1)）: すべてのサンプルがこれを使って接続し、`certificate.rs` は、Cosmian 独自の構造体で主体者を送ります。`profiles.rs` では 2 つ目のサーバーのプロファイルで、1 つ目にはありません。"
 
 #: bindings/go/examples/README.md
 msgid "none, standard KMIP (`profiles`: `Cosmian KMS 5.30.0`)"
@@ -978,7 +994,9 @@ msgid "The guide is [`docs/go.md`](1); the examples, one program per task, are i
 msgstr "ガイドは [`docs/go.md`](1)、作業ごとに 1 つのプログラムのサンプルは [`examples`](2) にあります。すべての型と関数のリファレンスは `go doc` にあります。"
 
 #: bindings/go/README.md
-msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.6.0`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
+#, fuzzy
+#| msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.6.0`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
+msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.6.1`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
 msgstr "2 つの部分があります: `go get` が取得する Go のパッケージと、ABI 2 のネイティブライブラリ `kmipkit_c`。後者は、C ライブラリのリリースのアーカイブ（`c-v1.6.0`。Linux x86-64 と arm64、macOS arm64 と x86-64、Windows x86-64 用）、またはリポジトリのクローンからビルドしたもの（Rust 1.94 と、ヘッダーを含む OpenSSL 3）です。pkg-config（`kmipkit.pc`）、またはビルドタグ `kmipkit_manual` と `CGO_CFLAGS`/`CGO_LDFLAGS` で見つけます。ほかの cgo パッケージと同じく、C コンパイラーが必要です。なければ Go は cgo を無効にし、ビルドは `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler` で止まります。"
 
 #: bindings/go/README.md
@@ -990,7 +1008,9 @@ msgid "The archive can also be taken by hand ([installing](1))."
 msgstr "アーカイブは手で取得することもできます（[インストール](1)）。"
 
 #: bindings/go/README.md
-msgid "`go get` fetches the tag `bindings/go/v1.6.0`, through the default module proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It brings only the Go package: `go build` needs the native library above, found with pkg-config. The library built from source, and a clone with a `replace` for changes not released yet, work as well. All of it, with Windows, the build tags, static linking, cross-compiling and the race detector, is in [installing and building](1)."
+#, fuzzy
+#| msgid "`go get` fetches the tag `bindings/go/v1.6.0`, through the default module proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It brings only the Go package: `go build` needs the native library above, found with pkg-config. The library built from source, and a clone with a `replace` for changes not released yet, work as well. All of it, with Windows, the build tags, static linking, cross-compiling and the race detector, is in [installing and building](1)."
+msgid "`go get` fetches the tag `bindings/go/v1.6.1`, through the default module proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It brings only the Go package: `go build` needs the native library above, found with pkg-config. The library built from source, and a clone with a `replace` for changes not released yet, work as well. All of it, with Windows, the build tags, static linking, cross-compiling and the race detector, is in [installing and building](1)."
 msgstr "`go get` は、Go 1.24 以降で、デフォルトのモジュールプロキシ、または Git 自体（`GOPROXY=direct`）から、タグ `bindings/go/v1.6.0` を取得します。入るのは Go のパッケージだけです。`go build` には、pkg-config で見つかる、上のネイティブライブラリが必要です。ソースからビルドしたライブラリと、まだリリースされていない変更のために `replace` を使うクローンも動作します。Windows、ビルドタグ、静的リンク、クロスコンパイル、レースディテクターも含めて、すべて[インストールとビルド](1)にあります。"
 
 #: bindings/go/README.md
@@ -998,7 +1018,9 @@ msgid "`operations_gen.go`, `constants_gen.go` and `hints_gen.go` are generated 
 msgstr "`operations_gen.go`、`constants_gen.go`、`hints_gen.go` は、C のヘッダーと同じソースとヘッダーから `cargo xtask go` が生成します。決して編集しないでください。テストは、cargo でビルドする、ワークスペースの `crates/kmipkit-test-server` で擬似サーバーを起動します。"
 
 #: bindings/go/README.md
-msgid "The module has its own version, `ModuleVersion` in [`version.go`](1) (1.6.0), released as a tag `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of the repository) by CI ([releases](2)); what changes is in the [changelog](3). The first release was 0.1.0, the latest is 1.6.0. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program run with a library of another ABI stops when it starts ([stability](4)). Apache-2.0, by the KMIPKit contributors ([`LICENSE`](5))."
+#, fuzzy
+#| msgid "The module has its own version, `ModuleVersion` in [`version.go`](1) (1.6.0), released as a tag `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of the repository) by CI ([releases](2)); what changes is in the [changelog](3). The first release was 0.1.0, the latest is 1.6.0. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program run with a library of another ABI stops when it starts ([stability](4)). Apache-2.0, by the KMIPKit contributors ([`LICENSE`](5))."
+msgid "The module has its own version, `ModuleVersion` in [`version.go`](1) (1.6.1), released as a tag `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of the repository) by CI ([releases](2)); what changes is in the [changelog](3). The first release was 0.1.0, the latest is 1.6.1. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program run with a library of another ABI stops when it starts ([stability](4)). Apache-2.0, by the KMIPKit contributors ([`LICENSE`](5))."
 msgstr "モジュールには独自のバージョン、[`version.go`](1) の `ModuleVersion`（1.6.0）があり、CI がタグ `bindings/go/vX.Y.Z`（リポジトリのサブディレクトリにあるモジュールに Go が求める形）としてリリースします（[リリース](2)）。変更は[変更履歴](3)にあります。最初のリリースは 0.1.0、最新は 1.6.0 です。C ライブラリには独自のバージョンがあり、一致しなければならないのは ABI（`kmipkit.ABI`、2）です。別の ABI のライブラリで実行したプログラムは、起動時に止まります（[安定性](4)）。Apache-2.0、KMIPKit contributors によるものです（[`LICENSE`](5)）。"
 
 #: docs/go/connecting.md
@@ -1014,7 +1036,9 @@ msgid "That is TTLV over TLS on port 5696, which every KMIP server offers. The r
 msgstr "これは、すべての KMIP サーバーが提供する、ポート 5696 の TLS での TTLV です。このページの残りは、サーバーが別のものを求める場合に加えるものです。すべてのフィールドとそのデフォルトは[設定](1)に、それぞれをいつ変えるかは [configuration.md](2) にあります。"
 
 #: docs/go/connecting.md
-msgid "When the server is a product the library has a profile for (today Cosmian KMS 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9), the same `Options` says so, and the library then does what that product needs where it departs from KMIP ([a server's profile](1)):"
+#, fuzzy
+#| msgid "When the server is a product the library has a profile for (today Cosmian KMS 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9), the same `Options` says so, and the library then does what that product needs where it departs from KMIP ([a server's profile](1)):"
+msgid "When the server is a product the library has a profile for (today Eviden KMS (formerly Cosmian KMS) 5.30.0, keytend-kmip-server 0.10.0, PyKMIP 0.11.0, Utimaco ESKM 8.50.0 and 8.54.9), the same `Options` says so, and the library then does what that product needs where it departs from KMIP ([a server's profile](1)):"
 msgstr "サーバーが、ライブラリにプロファイルがある製品の場合（今日は Cosmian KMS 5.30.0、Utimaco ESKM 8.50.0 と 8.54.9）は、同じ `Options` で指定します。ライブラリは、KMIP と異なるところで、その製品に必要なことを行います（[サーバーのプロファイル](1)）。"
 
 #: docs/go/connecting.md
@@ -1110,8 +1134,10 @@ msgid "`Options.CheckTLS` reads the files and gives everything to OpenSSL, as co
 msgstr "`Options.CheckTLS` は、接続するときと同じようにファイルを読み取り、すべてを OpenSSL に渡し、何も保持しません。何も送信せず、名前の解決も行わないので、プログラムは、起動時に設定の誤りを示せます。"
 
 #: docs/go/connecting.md
-msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one field, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
-msgstr "サーバーは、メッセージを HTTPS リクエストとして、また TTLV の代わりに JSON や XML で受け付けることがあります。どれも 1 つのフィールドで指定でき、プログラムのほかの部分は変わりません。指定しない場合のポートは、TLS と同じ 5696 です。Cosmian KMS の HTTPS は、次の例のように 9998 です。"
+#, fuzzy
+#| msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line on the builder, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
+msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one field, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Eviden KMS has HTTPS on 9998, as here:"
+msgstr "サーバーは、メッセージを HTTPS リクエストとして、また TTLV の代わりに JSON や XML で受け付けることがあります。どれもビルダーの 1 行で指定でき、プログラムのほかの部分は変わりません。指定しない場合のポートは、TLS と同じ 5696 です。Cosmian KMS の HTTPS は、次の例のように 9998 です。"
 
 #: docs/go/connecting.md
 msgid "The HTTPS requests are made by the native library, not by `net/http`."
@@ -1138,7 +1164,9 @@ msgid "A program that talks to several servers makes one client for each, each w
 msgstr "複数のサーバーと通信するプログラムは、サーバーごとに、そのプロファイル（すべての形を読み取るサーバーでは、なし）を使ったクライアントを 1 つ作ります。どれにも同じ呼び出しを送り、どのサーバーと通信しているかを調べる必要は決してありません。"
 
 #: docs/go/connecting.md
-msgid "The same as a whole program, against two servers, is [`examples/profiles`](1): one as KMIP says, one with the profile of Cosmian KMS 5.30.0, and one request with a setting of its own. It also asks each server which product it is ([below](2)), and loads the profile in `KMIP_PROFILE_FILE` first if it is set:"
+#, fuzzy
+#| msgid "The same as a whole program, against two servers, is [`examples/profiles`](1): one as KMIP says, one with the profile of Cosmian KMS 5.30.0, and one request with a setting of its own. It also asks each server which product it is ([below](2)), and loads the profile in `KMIP_PROFILE_FILE` first if it is set:"
+msgid "The same as a whole program, against two servers, is [`examples/profiles`](1): one as KMIP says, one with the profile of Eviden KMS 5.30.0, and one request with a setting of its own. It also asks each server which product it is ([below](2)), and loads the profile in `KMIP_PROFILE_FILE` first if it is set:"
 msgstr "同じことを、2 つのサーバーに対する完全なプログラムにしたものが [`examples/profiles`](1) です: 1 つは KMIP のとおりに、もう 1 つは Cosmian KMS 5.30.0 のプロファイルで扱い、独自の設定を付けたリクエストも 1 つあります。それぞれのサーバーに、どの製品かも尋ね（[下記](2)）、`KMIP_PROFILE_FILE` が設定されていれば、先にそのプロファイルを読み込みます。"
 
 #: docs/go/connecting.md
@@ -1146,7 +1174,9 @@ msgid "Against the test server of the repository, with the variables of [the fir
 msgstr "リポジトリのテストサーバーに対し、[最初のリクエスト](1)の変数を使い、その HTTPS のポートを 2 つ目のサーバーとして（`KMIP_PROFILE_PORT=<https port> KMIP_PROFILE_HTTPS=1`）`go run ./examples/profiles` を実行すると、次のように表示します。"
 
 #: docs/go/connecting.md
-msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Cosmian KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0`."
+#, fuzzy
+#| msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Cosmian KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0`."
+msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Eviden KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0`."
 msgstr "これはテストサーバー（`kmipkit-test-server`）が伝える内容で、このサーバーは自分がどの製品かを伝えません。Cosmian KMS 5.30.0 は伝えるので、その行は `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` になります。"
 
 #: docs/go/connecting.md
@@ -1718,7 +1748,9 @@ msgid "`UniqueIdentifierItem(tag, id, client.Version())`: a Text String in 2.x, 
 msgstr "`UniqueIdentifierItem(tag, id, client.Version())`: 2.x では Text String、3.0 では Identifier"
 
 #: docs/go/requests.md
-msgid "Every structure of KMIP the Rust API has as a type is also a [struct with named fields](1). For the ones used most there is a shorter way, an `Item` that gives no error (it is `nil` if the fields cannot be written): `Name(value)` (Add and Modify Attribute), `RevocationReason`, `CryptographicParameters`, `CryptographicDomainParameters`, `KeyBlock` with `SymmetricKey`, `PrivateKey`, `PublicKey`, `SecretData` and `Certificate` (Register), and Cosmian KMS's `cosmian.CertificateAttributes` ([vendors](2)). `Item.AsProtocolVersion` reads a *Protocol Version*:"
+#, fuzzy
+#| msgid "Every structure of KMIP the Rust API has as a type is also a [struct with named fields](1). For the ones used most there is a shorter way, an `Item` that gives no error (it is `nil` if the fields cannot be written): `Name(value)` (Add and Modify Attribute), `RevocationReason`, `CryptographicParameters`, `CryptographicDomainParameters`, `KeyBlock` with `SymmetricKey`, `PrivateKey`, `PublicKey`, `SecretData` and `Certificate` (Register), and Cosmian KMS's `cosmian.CertificateAttributes` ([vendors](2)). `Item.AsProtocolVersion` reads a *Protocol Version*:"
+msgid "Every structure of KMIP the Rust API has as a type is also a [struct with named fields](1). For the ones used most there is a shorter way, an `Item` that gives no error (it is `nil` if the fields cannot be written): `Name(value)` (Add and Modify Attribute), `RevocationReason`, `CryptographicParameters`, `CryptographicDomainParameters`, `KeyBlock` with `SymmetricKey`, `PrivateKey`, `PublicKey`, `SecretData` and `Certificate` (Register), and `cosmian.CertificateAttributes`, of Eviden KMS (formerly Cosmian KMS) ([vendors](2)). `Item.AsProtocolVersion` reads a *Protocol Version*:"
 msgstr "Rust API に型としてある KMIP の各構造体は、[名前付きフィールドを持つ構造体](1)でもあります。最もよく使うものには、エラーを返さない `Item` という、より短い方法があります（フィールドを書けなければ `nil` です）: `Name(value)`（Add と Modify Attribute）、`RevocationReason`、`CryptographicParameters`、`CryptographicDomainParameters`、`SymmetricKey`、`PrivateKey`、`PublicKey`、`SecretData`、`Certificate` と一緒に使う `KeyBlock`（Register）、Cosmian KMS の `cosmian.CertificateAttributes`（[ベンダー](2)）。`Item.AsProtocolVersion` は *Protocol Version* を読み取ります。"
 
 #: docs/go/requests.md
@@ -1906,7 +1938,9 @@ msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or
 msgstr "実行時には、`ValueName(tag, value)` が、タグが持つ列挙型の値（またはマスクのビット）の名前を、`DescribeMask(tag, bits)` がすべてのビットの名前を、どちらも番号から返します。逆に、設定から読み取った名前のために、`ValueFromName(TagHashingAlgorithm, \"SHA-256\")` と `TagFromName(\"Unique Identifier\")` は、仕様の名前、または JSON と XML の名前（`SHA_256`、`UniqueIdentifier`）を、そこに書かれているとおりの形で受け取ります。`ValueInVersion(tag, value, version)` は、`tag.InVersion(version)` がタグについて示すように、KMIP のあるバージョンに値があるかどうかを示します。`tag.WireName()` と `ValueWireName(tag, value)` は JSON と XML の名前を返します。`AllTags()` はすべてのタグ、`ValuesOf(tag)` は、タグが持つ列挙型のすべての値、またはそのマスクのすべてのビットです。*PKCS#11 Function* と *PKCS#11 Return Code* の名前は PKCS#11 のもの（`C_Initialize`、`OK`）で、メッセージにはその番号が入ります。`ValueName`、`DescribeMask`、`tag.InVersion` は以前からあり、ほかは 1.6.0 以降です。"
 
 #: docs/go/requests.md
-msgid "`LibraryVersion()` is the version of the native library (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
+#, fuzzy
+#| msgid "`LibraryVersion()` is the version of the native library (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
+msgid "`LibraryVersion()` is the version of the native library (`1.6.1`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
 msgstr "`LibraryVersion()` はネイティブライブラリのバージョン（`1.6.0`）、`LibraryPath()`（1.3.0 以降）はそのファイル、`ABIVersion()` はそのバイナリインターフェイス（`2`。`ABI` と等しくなければなりません）、`ModuleVersion` はこのモジュールのバージョンです。"
 
 #: docs/go/shortcuts.md
@@ -2154,7 +2188,9 @@ msgid "Part of the [Go guide](1). What a program does with the objects on a serv
 msgstr "[Go のガイド](1)の一部です。プログラムがサーバーのオブジェクトで行うこと: 作る、見つける、属性を変える、使えるようにして廃止する、すでに持っている鍵を保管する、鍵を取り出す、証明書を発行させる。プログラムは [`key_lifecycle`](2)、[`wrap_export`](3)、[`certificate`](4) です。リクエストは[ショートカット](5)（Rust の呼び出し: `client.CreateAESKey` は `client.create_aes_key`）で書いています。ショートカットが扱わないフィールドのために、それぞれ、全体を書ける構造体である[リクエスト形式](6)もあります。"
 
 #: docs/go/keys.md
-msgid "A key on a KMIP server has a state. It is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP leaves a key that has been re-keyed in the state it had. Some servers leave it Deactivated (Cosmian KMS 5.30.0 does), and then it can be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(ctx, id, reason)` does the right thing in every state (below)."
+#, fuzzy
+#| msgid "A key on a KMIP server has a state. It is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP leaves a key that has been re-keyed in the state it had. Some servers leave it Deactivated (Cosmian KMS 5.30.0 does), and then it can be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(ctx, id, reason)` does the right thing in every state (below)."
+msgid "A key on a KMIP server has a state. It is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Eviden KMS (formerly Cosmian KMS) 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP leaves a key that has been re-keyed in the state it had. Some servers leave it Deactivated (Eviden KMS 5.30.0 does), and then it can be destroyed without revoking it. Eviden KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(ctx, id, reason)` does the right thing in every state (below)."
 msgstr "KMIP サーバーの鍵には状態があります。*Pre-Active*（まだ誰も使えない）で作られ、*Active* になり、廃止するときに失効します（*Deactivated* または *Compromised*）。KMIP がオブジェクトを破棄するのは、Pre-Active または Deactivated の状態だけで（KMIP 2.1 §6.1.15）、Compromised のものは Destroyed Compromised になります（状態モデル、§4.57）。そのため、Active の鍵は先に使えなくします（*Revoke*、または KMIP 3.0 では *Deactivate*）。これは、どのサーバーでも機能します。ライブラリは状態を検査しません。検査するのはサーバーです。サーバーがこの規則を強制しないこともありますが、Cosmian KMS 5.30.0 は強制します（*Wrong Key Lifecycle State* で拒否。[検証](1)）。KMIP では、Re-key された鍵は元の状態のままです。それを Deactivated にするサーバーもあり（Cosmian KMS 5.30.0 がそうです）、その場合は失効させずに破棄できます。Cosmian KMS 5.30.0 は、理由が危殆化でない限り、まだ Pre-Active の鍵の失効も拒否します。`client.Retire(ctx, id, reason)` は、どの状態でも正しいことを行います（下記）。"
 
 #: docs/go/keys.md
@@ -2162,8 +2198,10 @@ msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever t
 msgstr "**KMIP 3.0 では、理由が何であっても、*Revoke* は常にオブジェクトを Compromised にします**（§6.1.51）。危殆化していない鍵の使用を終えるには *Deactivate*（`client.Deactivate`）を使いますが、2.0 と 2.1 にはありません。`client.Retire` は、接続のバージョンに応じて適切なほうを送ります。"
 
 #: docs/go/keys.md
-msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.Export` gives the key ([D17](1))."
-msgstr "Cosmian KMS 5.30.0 は、Deactivated の鍵、つまりすべての Re-key の後の古い鍵の *Get* を拒否します: *Permission Denied*、`DENIED`。理由は、クライアントの身元ではなくサーバーのポリシーで、エラーのヒントが両方を示します。`client.Export` なら鍵を取得できます（[D17](1)）。"
+#, fuzzy
+#| msgid "Cosmian KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(&key)` gives the key ([D17](1))."
+msgid "Eviden KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.Export` gives the key ([D17](1))."
+msgstr "Cosmian KMS 5.30.0 は、Deactivated の鍵、つまりすべての Re-key の後の古い鍵の *Get* も拒否します: *Permission Denied*、`DENIED`。理由は、クライアントの身元ではなくサーバーのポリシーで、エラーのヒントが両方を示します。`client.export(&key)` なら鍵を取得できます（[D17](1)）。"
 
 #: docs/go/keys.md
 msgid "`client.Retire` is a convenience of this library over standard operations, not an operation of KMIP: *Get Attributes* of the object's *State* (only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say), *Revoke* only if the state is *Active* (in KMIP 3.0, *Deactivate* unless the reason is a compromise), and *Destroy*, each in a message of its own. `kmipkit.WithState(kmipkit.StateDeactivated)` gives the state the program knows and saves the *Get Attributes*. The first request that fails is the error, and what was done stays done ([retiring an object](1))."
@@ -2198,7 +2236,9 @@ msgid "*Locate* takes attributes and returns the identifiers of the objects that
 msgstr "*Locate* は、属性を受け取り、そのすべてを持つオブジェクトの識別子を返します。プログラムが保持するのは、普通、サーバーが選んだ識別子ではなく、鍵の名前です。"
 
 #: docs/go/keys.md
-msgid "`WithMaximumItems` and `WithOffsetItems` (the fields `MaximumItems` and `OffsetItems`) page through many results; `LocatedItems`, when the server says it, is how many there are in all. An empty result is not an error. How a server matches (a name exactly, a date as a range) is the specification's, and servers differ in what they search by: Cosmian KMS 5.30.0 ignores an attribute it does not index, so a *Locate* by it also finds objects that do not have it ([D12](1)). Check what is found before destroying it."
+#, fuzzy
+#| msgid "`WithMaximumItems` and `WithOffsetItems` (the fields `MaximumItems` and `OffsetItems`) page through many results; `LocatedItems`, when the server says it, is how many there are in all. An empty result is not an error. How a server matches (a name exactly, a date as a range) is the specification's, and servers differ in what they search by: Cosmian KMS 5.30.0 ignores an attribute it does not index, so a *Locate* by it also finds objects that do not have it ([D12](1)). Check what is found before destroying it."
+msgid "`WithMaximumItems` and `WithOffsetItems` (the fields `MaximumItems` and `OffsetItems`) page through many results; `LocatedItems`, when the server says it, is how many there are in all. An empty result is not an error. How a server matches (a name exactly, a date as a range) is the specification's, and servers differ in what they search by: Eviden KMS 5.30.0 ignores an attribute it does not index, so a *Locate* by it also finds objects that do not have it ([D12](1)). Check what is found before destroying it."
 msgstr "`WithMaximumItems` と `WithOffsetItems`（フィールド `MaximumItems` と `OffsetItems`）は、多数の結果をページに分けて取得します。`LocatedItems` は、サーバーが示す場合、全部でいくつあるかです。結果が空でもエラーではありません。サーバーがどう照合するか（名前は完全一致、日付は範囲）は仕様が定めますが、何で検索できるかはサーバーによって異なります。Cosmian KMS 5.30.0 は、索引を付けていない属性を無視するので、それによる *Locate* では、その属性を持たないオブジェクトも見つかります（[D12](1)）。破棄する前に、見つかったものを確認してください。"
 
 #: docs/go/keys.md
@@ -2246,7 +2286,9 @@ msgid "A server that is a certificate authority issues certificates for the publ
 msgstr "認証局であるサーバーは、持っている公開鍵の証明書を発行します。"
 
 #: docs/go/keys.md
-msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why `examples/certificate` makes that key with *Certificate Sign*. The DER is what `crypto/x509` reads and `pem.Encode` writes as PEM, as the example does. *Re-certify* renews one. How the subject is given differs between servers: KMIP 2.x has an attribute per field, as above; Cosmian KMS 5.30.0 reads it from a structure of its own ([discrepancy D13](1), [vendor extensions](2)); `examples/certificate` does either."
+#, fuzzy
+#| msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why `examples/certificate` makes that key with *Certificate Sign*. The DER is what `crypto/x509` reads and `pem.Encode` writes as PEM, as the example does. *Re-certify* renews one. How the subject is given differs between servers: KMIP 2.x has an attribute per field, as above; Cosmian KMS 5.30.0 reads it from a structure of its own ([discrepancy D13](1), [vendor extensions](2)); `examples/certificate` does either."
+msgid "The request names no authority, and KMIP leaves to the server which one signs then. Eviden KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why `examples/certificate` makes that key with *Certificate Sign*. The DER is what `crypto/x509` reads and `pem.Encode` writes as PEM, as the example does. *Re-certify* renews one. How the subject is given differs between servers: KMIP 2.x has an attribute per field, as above; Eviden KMS 5.30.0 reads it from a structure of its own ([discrepancy D13](1), [vendor extensions](2)); `examples/certificate` does either."
 msgstr "リクエストは認証局を指定せず、その場合にどれが署名するかを、KMIP はサーバーに任せています。Cosmian KMS 5.30.0 は、同じペアの秘密鍵で署名します（自己署名）。`examples/certificate` がその鍵を *Certificate Sign* 付きで作るのは、そのためです。DER は、`crypto/x509` が読み取るもので、サンプルと同じように `pem.Encode` が PEM で書きます。*Re-certify* は証明書を更新します。主体者の渡し方は、サーバーによって異なります。KMIP 2.x には、上のように、フィールドごとに属性があります。Cosmian KMS 5.30.0 は、独自の構造体から読み取ります（[相違 D13](1)、[ベンダー拡張](2)）。`examples/certificate` は、どちらも行えます。"
 
 #: docs/go/cryptography.md
@@ -3046,7 +3088,9 @@ msgid "A panic of the Rust library is not a crash: it becomes an error of the ki
 msgstr "Rust ライブラリのパニックはクラッシュではなく、種類 `INTERNAL` のエラーになります。"
 
 #: docs/go/troubleshooting.md
-msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.6.0`, or a pseudo-version for a commit not released)."
+#, fuzzy
+#| msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.6.0`, or a pseudo-version for a commit not released)."
+msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.6.1`, or a pseudo-version for a commit not released)."
 msgstr "ネイティブライブラリのバージョンと ABI、`kmipkit.LibraryVersion()` と `kmipkit.ABIVersion()`。ライブラリの出どころ（C のリリースのアーカイブとそのプラットフォーム、またはビルドしたコミット: クローンで `git rev-parse HEAD`）。`go.mod` にあるモジュールのバージョン（`v1.6.0`、またはリリースされていないコミットの擬似バージョン）。"
 
 #: docs/go/troubleshooting.md
@@ -3974,7 +4018,9 @@ msgid "**The raw message.** `results.Raw(kmipkit.EncodingTTLV)` (or JSON, XML) i
 msgstr "**生のメッセージ。** `results.Raw(kmipkit.EncodingTTLV)`（または JSON、XML）は、届いたままのレスポンスメッセージで、成功したリクエストがなくても読み取れます。`results.Wipe()` はそれを消去します。`results.Len()` はリクエストの数です。結果を表示すると、いくつ失敗したかを示し、中身は決して示しません。"
 
 #: docs/go/batches.md
-msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([connecting](1), [interop.md](2)). In TTLV it does."
+#, fuzzy
+#| msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([connecting](1), [interop.md](2)). In TTLV it does."
+msgid "**JSON and one server.** Eviden KMS (formerly Cosmian KMS) 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([connecting](1), [interop.md](2)). In TTLV it does."
 msgstr "**JSON と、あるサーバー。** Cosmian KMS 5.30.0 は、クライアントが列挙型を 16 進数で書かなければ、JSON でプレースホルダーを読み取りません。そのプロファイルは 16 進数で書きます（[接続](1)、[interop.md](2)）。TTLV では読み取ります。"
 
 #: docs/go/batches.md
@@ -4802,8 +4848,10 @@ msgid "The ledger is the only file `Probe` and `ProbeCleanup` write. The run nee
 msgstr "`Probe` と `ProbeCleanup` が書くファイルは、台帳だけです。実行には、まだファイルがないパスが必要です。ファイルを作れなければ、何も測定せず、`ProbeExitFailed` で終わります。何も残っていなければ、ファイルを削除してもかまいません。ライブラリは削除しません。"
 
 #: docs/go/vendors.md
-msgid "Part of the [Go guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Go spells it."
-msgstr "[Go のガイド](1)の一部です。KMIP では、ベンダーが独自のタグと列挙型の値を加えられます。KMIP が定めるものだけを使うプログラムには、このページの内容は必要ありません。すべての言語で同じ規則は [vendors.md](2) に、[含まれるもの](3)もそこにあります。今日は 1 つの製品、Cosmian KMS のテーブルです。このページは、Go での書き方です。"
+#, fuzzy
+#| msgid "Part of the [Java guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Java spells it."
+msgid "Part of the [Go guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Eviden KMS (formerly Cosmian KMS). This page is how Go spells it."
+msgstr "[Java のガイド](1)の一部です。KMIP では、ベンダーが独自のタグと列挙型の値を加えられます。KMIP が定めるものだけを使うプログラムには、このページの内容は必要ありません。すべての言語で同じ規則は [vendors.md](2) に、[含まれるもの](3)もそこにあります。今日は 1 つの製品、Cosmian KMS のテーブルです。このページは、Java での書き方です。"
 
 #: docs/go/vendors.md
 msgid "A vendor's tag, found by the name the product gives it, as a `kmipkit.Tag`."
@@ -4826,7 +4874,9 @@ msgid "Tells a client."
 msgstr "クライアントに伝えます。"
 
 #: docs/go/vendors.md
-msgid "Cosmian KMS's *Certificate Attributes*, with every field: the subject and issuer its *Certify* reads, as the Rust API's `vendors::cosmian::CertificateAttributes` writes it."
+#, fuzzy
+#| msgid "Cosmian KMS's *Certificate Attributes*, with every field: the subject and issuer its *Certify* reads, as the Rust API's `vendors::cosmian::CertificateAttributes` writes it."
+msgid "Eviden KMS's *Certificate Attributes*, with every field: the subject and issuer its *Certify* reads, as the Rust API's `vendors::cosmian::CertificateAttributes` writes it."
 msgstr "すべてのフィールドを持つ、Cosmian KMS の *Certificate Attributes*: その *Certify* が読み取る主体者と発行者。Rust API の `vendors::cosmian::CertificateAttributes` が書くものと同じです。"
 
 #: docs/go/vendors.md
@@ -4834,11 +4884,15 @@ msgid "A vendor's fields of a request, sent after the request's own."
 msgstr "リクエスト自身のフィールドの後に送る、リクエストのベンダーのフィールド。"
 
 #: docs/go/vendors.md
-msgid "Each product the library has tables for has a package of its own (`github.com/garaguv/KMIPKit/bindings/go/cosmian`) with its name (`cosmian.Product`) and a constant for each of its tags and values (`cosmian.TagCertificateAttributes`, `cosmian.CryptographicAlgorithmCovercrypt`...), generated from the same tables the library uses; `VendorTag` and `VendorValue` find the same numbers by name at run time, and return `false` for a name the product does not have. A vendor's structure that is more than a tag, and that a program needs to get right (every field, in the vendor's order), has a type of its own: today, Cosmian KMS's *Certificate Attributes*."
+#, fuzzy
+#| msgid "Each product the library has tables for has a package of its own (`github.com/garaguv/KMIPKit/bindings/go/cosmian`) with its name (`cosmian.Product`) and a constant for each of its tags and values (`cosmian.TagCertificateAttributes`, `cosmian.CryptographicAlgorithmCovercrypt`...), generated from the same tables the library uses; `VendorTag` and `VendorValue` find the same numbers by name at run time, and return `false` for a name the product does not have. A vendor's structure that is more than a tag, and that a program needs to get right (every field, in the vendor's order), has a type of its own: today, Cosmian KMS's *Certificate Attributes*."
+msgid "Each product the library has tables for has a package of its own (`github.com/garaguv/KMIPKit/bindings/go/cosmian`) with its name (`cosmian.Product`) and a constant for each of its tags and values (`cosmian.TagCertificateAttributes`, `cosmian.CryptographicAlgorithmCovercrypt`...), generated from the same tables the library uses; `VendorTag` and `VendorValue` find the same numbers by name at run time, and return `false` for a name the product does not have. A vendor's structure that is more than a tag, and that a program needs to get right (every field, in the vendor's order), has a type of its own: today, Eviden KMS's *Certificate Attributes*."
 msgstr "ライブラリがテーブルを持つそれぞれの製品には、専用のパッケージ（`github.com/garaguv/KMIPKit/bindings/go/cosmian`）があり、名前（`cosmian.Product`）と、それぞれのタグと値の定数（`cosmian.TagCertificateAttributes`、`cosmian.CryptographicAlgorithmCovercrypt` など）が、ライブラリが使うのと同じテーブルから生成されています。`VendorTag` と `VendorValue` は、実行時に同じ番号を名前で見つけ、製品にない名前では `false` を返します。単なるタグ以上のもので、プログラムが正しく組み立てる必要のある（すべてのフィールドを、ベンダーの順序で）ベンダーの構造体には、専用の型があります。今日は、Cosmian KMS の *Certificate Attributes* です。"
 
 #: docs/go/vendors.md
-msgid "The names are the ones the product writes in JSON and XML ([`wire_name`](1) of its file). [`examples/certificate`](2) is a whole program that sends a vendor's attribute (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`). The standard way, one attribute per field (`AddText(kmipkit.TagCertificateSubjectCN, ...)`), is what KMIP says; Cosmian KMS 5.30.0 refuses it ([discrepancy D13](3))."
+#, fuzzy
+#| msgid "The names are the ones the product writes in JSON and XML ([`wire_name`](1) of its file). [`examples/certificate`](2) is a whole program that sends a vendor's attribute (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`). The standard way, one attribute per field (`AddText(kmipkit.TagCertificateSubjectCN, ...)`), is what KMIP says; Cosmian KMS 5.30.0 refuses it ([discrepancy D13](3))."
+msgid "The names are the ones the product writes in JSON and XML ([`wire_name`](1) of its file). [`examples/certificate`](2) is a whole program that sends a vendor's attribute (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`). The standard way, one attribute per field (`AddText(kmipkit.TagCertificateSubjectCN, ...)`), is what KMIP says; Eviden KMS 5.30.0 refuses it ([discrepancy D13](3))."
 msgstr "名前は、製品が JSON と XML で書くもの（ファイルの [`wire_name`](1)）です。[`examples/certificate`](2) は、ベンダーの属性を送る完全なプログラムです（`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`）。標準の方法、つまりフィールドごとに 1 つの属性（`AddText(kmipkit.TagCertificateSubjectCN, ...)`）は、KMIP が定めるものです。Cosmian KMS 5.30.0 はそれを拒否します（[相違 D13](3)）。"
 
 #: docs/go/vendors.md
@@ -4846,7 +4900,9 @@ msgid "A vendor's field of a request (not an attribute) goes in `CallOptions.Ext
 msgstr "属性ではない、リクエストのベンダーのフィールドは `CallOptions.Extensions` に入れ、リクエスト自身のフィールドの後に送信されます: `client.SendWith(ctx, request, response, &kmipkit.CallOptions{Extensions: []*kmipkit.Item{field}})`。"
 
 #: docs/go/vendors.md
-msgid "A request with a list of attributes takes one with the option `WithVendorAttribute(name, value)`, and `Attributes` with `AddVendorAttribute(name, value)`: what is wrong with the value is then the error of the request. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+#, fuzzy
+#| msgid "A request with a list of attributes takes one with the option `WithVendorAttribute(name, value)`, and `Attributes` with `AddVendorAttribute(name, value)`: what is wrong with the value is then the error of the request. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+msgid "A request with a list of attributes takes one with the option `WithVendorAttribute(name, value)`, and `Attributes` with `AddVendorAttribute(name, value)`: what is wrong with the value is then the error of the request. The names of Eviden KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
 msgstr "属性のリストを持つリクエストはオプション `WithVendorAttribute(name, value)` で、`Attributes` は `AddVendorAttribute(name, value)` で受け取ります。値に問題があれば、リクエストのエラーになります。Cosmian KMS の名前は定数で、それぞれにベンダーが付いています（[一覧](1)）。1 年間有効な証明書:"
 
 #: docs/go/vendors.md
@@ -4882,7 +4938,9 @@ msgid "Nothing is interpreted until the program asks. A vendor's attribute arriv
 msgstr "プログラムが求めるまで、何も解釈されません。ベンダーの属性は、ほかのものの中に、アイテムとして届きます。レスポンスのベンダーのフィールドは レスポンスの `Extensions` にあります。"
 
 #: docs/go/vendors.md
-msgid "Printed, a vendor's tag is its number in hexadecimal (`0x540001` for Cosmian's *CertificateAttributes*): the description uses the names of the specification only. `EncodeNaming` writes the vendor's names."
+#, fuzzy
+#| msgid "Printed, a vendor's tag is its number in hexadecimal (`0x540001` for Cosmian's *CertificateAttributes*): the description uses the names of the specification only. `EncodeNaming` writes the vendor's names."
+msgid "Printed, a vendor's tag is its number in hexadecimal (`0x540001` for Eviden KMS's *CertificateAttributes*): the description uses the names of the specification only. `EncodeNaming` writes the vendor's names."
 msgstr "表示すると、ベンダーのタグは 16 進数の番号になります（Cosmian の *CertificateAttributes* では `0x540001`）。説明は、仕様の名前だけを使います。`EncodeNaming` は、ベンダーの名前を書きます。"
 
 #: docs/go/vendors.md
@@ -5986,11 +6044,15 @@ msgid "Part of the [Go guide](1). What can be relied on today, what can change, 
 msgstr "[Go のガイド](1)の一部です。今日頼れるもの、変わる可能性のあるもの、それにどう対応するかを説明します。すべての言語に共通の、プロジェクトのリリース、バージョン、約束は、[リリース](2)と[ガバナンス](3)にあります。このページは、それらが Go のプログラムにとって何を意味するかです。"
 
 #: docs/go/stability.md
-msgid "`1.6.0`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.6.0` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.6.0` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
+#, fuzzy
+#| msgid "`1.6.0`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.6.0` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.6.0` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
+msgid "`1.6.1`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.6.1` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.1`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.6.1` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
 msgstr "モジュール自身の `1.6.0`: `bindings/go/version.go` の `ModuleVersion` で、タグ `bindings/go/v1.6.0` としてリリースされます（`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`: [インストール](1)）。ネイティブライブラリには、独自のバージョン（`kmipkit.LibraryVersion()`、今日は `1.6.0`）と ABI（`kmipkit.ABIVersion()`、`2`）があります。"
 
 #: docs/go/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
+#, fuzzy
+#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
 msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1、1.6.0。リリースのワークフローは、モジュールにタグ `bindings/go/vX.Y.Z`（サブディレクトリにあるモジュールに Go が求める形）を付け、GitHub のリリースを作ります。そのノートが、どの `kmipkit_c` とどの ABI が必要かを示します。`go get ...@vX.Y.Z` が取得し、レジストリは関係しません。タグの後、ワークフローは proxy.golang.org に新しいバージョンを求めるので、プロキシがそれを保持し、pkg.go.dev がそこから知ります（[リリース](1)）。"
 
 #: docs/go/stability.md
@@ -6010,7 +6072,9 @@ msgid "Compiled against the C headers, for their ABI (`kmipkit.ABI`, `2`). When 
 msgstr "C のヘッダーに対し、その ABI（`kmipkit.ABI`、`2`）のためにコンパイルされます。プログラムの起動時に、別の ABI のライブラリはプログラムを止めます（[トラブルシューティング](1)）。ABI が同じで、ライブラリがヘッダーのリリースか、より新しいものであれば、一緒に動作します。"
 
 #: docs/go/stability.md
-msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.6.0`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.6.0` for 1.6.0), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
+#, fuzzy
+#| msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.6.0`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.6.0` for 1.6.0), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
+msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.6.1`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.6.1` for 1.6.1), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
 msgstr "リリースを使うプログラムは、`go.mod` にそのバージョンを持ち（`github.com/garaguv/KMIPKit/bindings/go v1.6.0`）、その ABI の `kmipkit_c` で動作します: ノートが示す C のリリース（1.6.0 では `c-v1.6.0`）、またはその ABI のより新しいもの。リリースされていないコミットを使うプログラムは、代わりに `go.mod` に擬似バージョンを持ち、同じコミットからビルドしたネイティブライブラリが必要です。"
 
 #: docs/go/stability.md

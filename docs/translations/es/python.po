@@ -54,7 +54,9 @@ msgid "A KMIP server or proxy. A cryptography library: the server computes. What
 msgstr "Un servidor KMIP o un proxy. Una biblioteca criptográfica: los cálculos los hace el servidor. En el programa solo se calculan el [cifrado de sobre y el índice ciego](1), la comprobación de cada firma hecha para un [token](2) o con una [clave privada del KMS](3), y el hash de un mensaje largo que hay que firmar. Python puro hasta el fondo: el protocolo se ejecuta en código nativo."
 
 #: docs/python.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.6.0`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+#, fuzzy
+#| msgid "Version 1.6.0 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.6.0`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgid "Version 1.6.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.6.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgstr "Versión 1.6.0 (la primera versión estable fue la 1.0.0): en PyPI como `kmipkit` (`pip install kmipkit`), con la etiqueta `python-v1.6.0` y un [changelog](1) ([versiones](2)). Solo una versión MAJOR rompe un programa, aunque [una MINOR puede ser más estricta](3). Hasta ahora se ha probado con tres servidores reales ([qué se probó](4)). Véase [estabilidad](5)."
 
 #: docs/python.md
@@ -90,7 +92,9 @@ msgid "A whole program: connect, have the server make a key, read it back, destr
 msgstr "Un programa completo: conecta, pide al servidor que cree una clave, la lee y la destruye. Es [`examples/quickstart.py`](1); no usa nada de los otros ejemplos, así que se puede copiar como primer fichero de un proyecto nuevo."
 
 #: docs/python.md
-msgid "A server that follows KMIP needs nothing more. One the library has a **profile** for (Cosmian KMS 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9) reads only some of the forms KMIP allows, or writes some of its own: the program says which server it is (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`, what `KMIP_PROFILE` sets above) and the library writes what that server reads ([connecting](1))."
+#, fuzzy
+#| msgid "A server that follows KMIP needs nothing more. One the library has a **profile** for (Cosmian KMS 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9) reads only some of the forms KMIP allows, or writes some of its own: the program says which server it is (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`, what `KMIP_PROFILE` sets above) and the library writes what that server reads ([connecting](1))."
+msgid "A server that follows KMIP needs nothing more. One whose **profile** sets something (Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9) reads only some of the forms KMIP allows, or writes some of its own: the program says which server it is (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`, what `KMIP_PROFILE` sets above) and the library writes what that server reads ([connecting](1))."
 msgstr "Un servidor que sigue KMIP no necesita nada más. Uno para el que la biblioteca tiene un **perfil** (Cosmian KMS 5.30.0, Utimaco ESKM 8.50.0 y 8.54.9) solo lee algunas de las formas que KMIP permite, o escribe algunas propias: el programa dice qué servidor es (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`, lo que pone arriba `KMIP_PROFILE`) y la biblioteca escribe lo que ese servidor lee ([conectar](1))."
 
 #: docs/python.md
@@ -390,7 +394,9 @@ msgid "Into the virtual environment of a project:"
 msgstr "En el entorno virtual de un proyecto:"
 
 #: docs/python/install.md
-msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.6.0 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
+#, fuzzy
+#| msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.6.0 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
+msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.6.1 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
 msgstr "El workflow de publicación sube el paquete a PyPI con cada versión `python-vX.Y.Z`; la primera fue la 0.1.0 y la última es la 1.6.0 ([versiones](1)): la sdist y cinco wheels. pip descarga la wheel de la máquina cuando la hay:"
 
 #: docs/python/install.md
@@ -426,7 +432,9 @@ msgid "The wheel's OpenSSL is the one built into its library, fixed only by a ne
 msgstr "El OpenSSL de la wheel es el que va compilado en su biblioteca, y solo cambia con una versión nueva del paquete; `kmipkit.openssl_version()` (desde la 1.1.0) dice cuál es. Una wheel no puede llevar una biblioteca enlazada con el OpenSSL del sistema, como hacen en Linux los jars y los paquetes NuGet: las reglas de `manylinux` no le dejan enlazar `libssl`. Para usar el OpenSSL del sistema (sus actualizaciones, su configuración, [un proveedor FIPS](1)), indica con `KMIPKIT_LIBRARY` una biblioteca que enlace con él, como la del archivo comprimido de Linux de una versión de C o una compilada desde las fuentes: tiene prioridad sobre la de la wheel ([cómo se encuentra la biblioteca](2))."
 
 #: docs/python/install.md
-msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.6.0` for the package 1.6.0), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
+#, fuzzy
+#| msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.6.0` for the package 1.6.0), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
+msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.6.1` for the package 1.6.1), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
 msgstr "En cualquier otro sistema (Linux con musl, una glibc anterior a la 2.34, otro procesador), pip descarga la sdist, `kmipkit-X.Y.Z.tar.gz`. Instala el paquete y ninguna biblioteca: `import kmipkit` funciona, y el primer `Client` o `load_library()` lanza `OSError` hasta que se [encuentra](1) una `kmipkit_c` de la ABI del paquete. Los archivos comprimidos de una versión de C se compilan para los mismos sistemas que las wheels, así que ahí la biblioteca se compila desde las fuentes ([más abajo](2)), en la etiqueta de la versión (`c-v1.6.0` para el paquete 1.6.0), y `KMIPKIT_LIBRARY` nombra el fichero ([el paquete y la biblioteca](3))."
 
 #: docs/python/install.md
@@ -494,7 +502,9 @@ msgid "Installs that commit. Tried with uv 0.13.13."
 msgstr "Instala ese commit. Probado con uv 0.13.13."
 
 #: docs/python/install.md
-msgid "The same address with a release's tag, `...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
+#, fuzzy
+#| msgid "The same address with a release's tag, `...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
+msgid "The same address with a release's tag, `...KMIPKit@python-v1.6.1#subdirectory=bindings/python`"
 msgstr "La misma dirección con la etiqueta de una versión, `...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
 
 #: docs/python/install.md
@@ -522,7 +532,9 @@ msgid "that every function the package needs is there, and refuses a library tha
 msgstr "que están todas las funciones que necesita el paquete, y rechaza una biblioteca a la que le falte alguna: `... has no function kmip_...: it is not the KMIPKit library this package was generated for`."
 
 #: docs/python/install.md
-msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.6.0 (the C release `c-v1.6.0`, ABI 2) fits the package 1.6.0. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
+#, fuzzy
+#| msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.6.0 (the C release `c-v1.6.0`, ABI 2) fits the package 1.6.0. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
+msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.6.0 (the C release `c-v1.6.1`, ABI 2) fits the package 1.6.1. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
 msgstr "Un paquete y una biblioteca funcionan juntos cuando tienen la misma ABI y la biblioteca es la versión con la que se generó el paquete, o una más nueva ([versiones](1)). Cada uno tiene su propia versión, y no hace falta que sean iguales. La wheel de una versión publicada lleva una biblioteca así; para la sdist, `kmipkit_c` 1.6.0 (la versión de C `c-v1.6.0`, ABI 2) sirve para el paquete 1.6.0. Desde un clon, lo sencillo es compilar los dos del mismo checkout. La comprobación no puede detectar una biblioteca que dice tener la ABI del paquete y coloca una estructura de otra forma (una compilada aparte de un código modificado): compila las dos cosas desde un mismo clon."
 
 #: docs/python/install.md
@@ -554,7 +566,9 @@ msgid "`load_library()` with no argument loads it now from where it is looked fo
 msgstr "`load_library()` sin argumento la carga en ese momento de donde se busca, para que un programa lo sepa al arrancar y no en su primera petición; con una ruta, usa ese fichero y nada más. Una vez cargada, la biblioteca se queda mientras dure el proceso: otra `load_library(path)` lanza `RuntimeError` (`the KMIPKit library is already loaded`), y otra `load_library()` no hace nada."
 
 #: docs/python/install.md
-msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.6.0`; they are released apart and need not be."
+#, fuzzy
+#| msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.6.0`; they are released apart and need not be."
+msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.6.1`; they are released apart and need not be."
 msgstr "`kmipkit.__version__` es la versión del paquete (la de `pyproject.toml`), `library_version()` la de la biblioteca, y `abi_version()` la ABI de la biblioteca. Las dos versiones son iguales aquí porque las dos están en la `1.6.0`; se publican por separado y no tienen por qué serlo."
 
 #: docs/python/install.md
@@ -582,7 +596,9 @@ msgid "Installing a wheel file you have"
 msgstr "Instalar un fichero wheel que ya tienes"
 
 #: docs/python/install.md
-msgid "A wheel is one file (`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
+#, fuzzy
+#| msgid "A wheel is one file (`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
+msgid "A wheel is one file (`kmipkit-1.6.1-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
 msgstr "Una wheel es un fichero (`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`): de una versión publicada, de los artefactos del workflow, o hecho como arriba. Instálalo por su ruta en el entorno virtual del proyecto:"
 
 #: docs/python/install.md
@@ -690,12 +706,16 @@ msgid "The package and the C library it calls, from the root of the repository:"
 msgstr "El paquete y la biblioteca de C a la que llama, desde la raíz del repositorio:"
 
 #: bindings/python/examples/README.md
-msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.6.0`): those of this directory on `main` may use what is not released yet."
+#, fuzzy
+#| msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.6.0`): those of this directory on `main` may use what is not released yet."
+msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.6.1`): those of this directory on `main` may use what is not released yet."
 msgstr "`KMIPKIT_LIBRARY` nombra el fichero de la biblioteca (`kmipkit_c.dll` en Windows, `libkmipkit_c.dylib` en macOS); sin ella, el paquete busca una copia propia y después una instalada en el sistema ([cómo se encuentra la biblioteca](1)). Con el paquete de PyPI (`pip install kmipkit`, una wheel con la biblioteca dentro) no hacen falta cargo ni `KMIPKIT_LIBRARY`, pero coge los ejemplos de la etiqueta de esa versión (`python-v1.6.0`): los de este directorio en `main` pueden usar algo que todavía no se ha publicado."
 
 #: bindings/python/examples/README.md
-msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Cosmian's own structure. For `profiles.py`: the profile of the second server; the first has none."
-msgstr "El producto y la versión del perfil del servidor, `Cosmian KMS 5.30.0` para ese servidor ([perfiles](1)): todos los ejemplos se conectan con él, y `certificate.py` envía entonces el sujeto en la estructura propia de Cosmian. Para `profiles.py`: el perfil del segundo servidor; el primero no tiene ninguno."
+#, fuzzy
+#| msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.rs` then sends the subject in Cosmian's own structure. For `profiles.rs`: the profile of the second server; the first has none."
+msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Eviden KMS's own structure. For `profiles.py`: the profile of the second server; the first has none."
+msgstr "El producto y la versión del perfil del servidor, `Cosmian KMS 5.30.0` para ese servidor ([perfiles](1)): todos los ejemplos se conectan con él, y `certificate.rs` envía entonces el sujeto en la estructura propia de Cosmian. Para `profiles.rs`: el perfil del segundo servidor; el primero no tiene ninguno."
 
 #: bindings/python/examples/README.md
 msgid "none, standard KMIP (`profiles.py`: `Cosmian KMS 5.30.0`)"
@@ -754,7 +774,9 @@ msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 a
 msgstr "Un cliente del Key Management Interoperability Protocol (KMIP 2.0, 2.1 y 3.0) para Python 3.10 y posteriores: todas las operaciones de la especificación, sobre TLS o HTTPS, en TTLV, JSON o XML, con lotes, un pool de conexiones para hilos, un pool asíncrono para `asyncio`, y respuestas a lo que un servidor envía al cliente. Por defecto escribe lo que dice KMIP; a un servidor que solo lee algunas de las formas que KMIP permite se le escriben con su **perfil** (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`) o con un ajuste de la conexión, de una llamada o de un lote, así que un programa habla con varios servidores con el mismo código; `client.detect_profile()` pregunta a un servidor qué perfil necesita, y un perfil que la biblioteca no tiene se carga de un fichero en ejecución. Es la biblioteca nativa de KMIPKit (Rust, con una interfaz de C), a la que se llama con `ctypes`; el paquete no tiene ninguna otra dependencia."
 
 #: bindings/python/README.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.6.0` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
+#, fuzzy
+#| msgid "Version 1.6.0 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.6.0` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
+msgid "Version 1.6.1 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.6.1` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
 msgstr "Versión 1.6.0 (la primera versión estable fue la 1.0.0), con una sola persona que la mantiene. Se publica como `python-v1.6.0` en GitHub, desde donde el workflow de publicación trae aquí la sdist y las wheels ([versiones](1)); lo que cambia está en el [changelog](2). Solo una versión MAJOR rompe un programa, aunque una MINOR puede ser más estricta ([estabilidad](3))."
 
 #: bindings/python/README.md
@@ -910,7 +932,9 @@ msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as c
 msgstr "`Options.check_tls` lee los ficheros y se lo da todo a OpenSSL, como al conectar, y no guarda nada. No se envía nada ni se resuelve ningún nombre, así que un programa puede decir al arrancar qué está mal en su configuración. El host se puede dejar sin poner, desde la 1.6.0:"
 
 #: docs/python/connecting.md
-msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"
+#, fuzzy
+#| msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"
+msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Eviden KMS, formerly Cosmian KMS: 9998):"
 msgstr "Por defecto los mensajes son TTLV, directamente sobre TLS. Un servidor puede ofrecer KMIP también en peticiones HTTPS, y en JSON o en XML. Si no se dice el puerto, es el 5696, como sobre TLS; un servidor puede tener otro para HTTPS (Cosmian KMS: 9998):"
 
 #: docs/python/connecting.md
@@ -942,7 +966,9 @@ msgid "Four levels decide what a message uses, the most specific first: a [`Call
 msgstr "Cuatro niveles deciden qué usa un mensaje, del más concreto al más general: un [`Call`](1) (o el [`Batch`](2)), después `Options`, después el perfil y después el estándar. Un campo de `Options` que se pone junto con un perfil tiene prioridad sobre lo que dice de él el perfil; `call=Call(mask_names=MaskNames.BY_NAME)` cambia una sola petición."
 
 #: docs/python/connecting.md
-msgid "The whole program, `examples/profiles.py`: two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, the same code for both, and one request with a setting of its own. It is the same program in every language ([profiles.md](1)), and runs against the test server of the repository, its HTTPS port as the second server ([the examples](2)):"
+#, fuzzy
+#| msgid "The whole program, `examples/profiles.py`: two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, the same code for both, and one request with a setting of its own. It is the same program in every language ([profiles.md](1)), and runs against the test server of the repository, its HTTPS port as the second server ([the examples](2)):"
+msgid "The whole program, `examples/profiles.py`: two servers, one as KMIP says and one with the profile of Eviden KMS 5.30.0, the same code for both, and one request with a setting of its own. It is the same program in every language ([profiles.md](1)), and runs against the test server of the repository, its HTTPS port as the second server ([the examples](2)):"
 msgstr "El programa completo, `examples/profiles.py`: dos servidores, uno tal como dice KMIP y otro con el perfil de Cosmian KMS 5.30.0, el mismo código para los dos, y una petición con un ajuste propio. Es el mismo programa en todos los lenguajes ([profiles.md](1)), y funciona contra el servidor de pruebas del repositorio, con su puerto HTTPS como segundo servidor ([los ejemplos](2)):"
 
 #: docs/python/connecting.md
@@ -2042,12 +2068,16 @@ msgid "Make a key pair (RSA, elliptic curve) or derive a key"
 msgstr "Crear un par de claves (RSA, curva elíptica) o derivar una clave"
 
 #: docs/python/keys.md
-msgid "A key on a KMIP server has a *state*. It is created Pre-Active (nobody can use it yet), becomes Active, and is revoked (Deactivated or Compromised) when it is retired. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(key_id, reason.to_item())` does the right thing in every state (below)."
+#, fuzzy
+#| msgid "A key on a KMIP server has a *state*. It is created Pre-Active (nobody can use it yet), becomes Active, and is revoked (Deactivated or Compromised) when it is retired. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(key_id, reason.to_item())` does the right thing in every state (below)."
+msgid "A key on a KMIP server has a *state*. It is created Pre-Active (nobody can use it yet), becomes Active, and is revoked (Deactivated or Compromised) when it is retired. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Eviden KMS (formerly Cosmian KMS) 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Eviden KMS 5.30.0 does), and it can then be destroyed without revoking it. Eviden KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(key_id, reason.to_item())` does the right thing in every state (below)."
 msgstr "En un servidor KMIP una clave tiene un *estado*. Se crea Pre-Active (todavía no la puede usar nadie), pasa a estar Active, y se revoca (Deactivated o Compromised) cuando se retira. KMIP solo destruye un objeto en el estado Pre-Active o Deactivated (KMIP 2.1 §6.1.15), y uno Compromised pasa a Destroyed Compromised (el modelo de estados, §4.57), así que una clave Active primero se saca de uso (*Revoke*, o *Deactivate* en KMIP 3.0): eso funciona con todos los servidores. La biblioteca no comprueba el estado; lo hace el servidor. Puede que un servidor no imponga la regla; Cosmian KMS 5.30.0 sí (rechaza la petición con *Wrong Key Lifecycle State*, en la [verificación](1)). KMIP no dice que *Re-key* cambie el estado de la clave vieja: algunos servidores la dejan Deactivated después del Re-key (Cosmian KMS 5.30.0 lo hace), y entonces se puede destruir sin revocarla. Cosmian KMS 5.30.0 rechaza además revocar una clave que todavía está Pre-Active, salvo que el motivo sea un compromiso. `client.retire(key_id, reason.to_item())` hace lo correcto en cada estado (más abajo)."
 
 #: docs/python/keys.md
-msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(unique_identifier=key_id)` gives the key ([D17](1))."
-msgstr "Cosmian KMS 5.30.0 rechaza un *Get* de una clave Deactivated, y por tanto de la clave vieja después de cada Re-key: *Permission Denied*, `DENIED`. Es la política del servidor, no la identidad del cliente, y la pista del error dice las dos cosas; `client.export(unique_identifier=key_id)` da la clave ([D17](1))."
+#, fuzzy
+#| msgid "Cosmian KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(&key)` gives the key ([D17](1))."
+msgid "Eviden KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(unique_identifier=key_id)` gives the key ([D17](1))."
+msgstr "Cosmian KMS 5.30.0 también rechaza un *Get* de una clave Deactivated, y por tanto de la clave vieja después de cada Re-key: *Permission Denied*, `DENIED`. Es la política del servidor, no la identidad del cliente, y la pista del error dice las dos cosas; `client.export(&key)` da la clave ([D17](1))."
 
 #: docs/python/keys.md
 msgid "Each call is a shortcut of the Rust client, with its name and its arguments ([shortcuts](1)): `create_aes_key` is a *Create* of a *Symmetric Key* whose attributes are *Cryptographic Algorithm* AES, *Cryptographic Length*, then the *Name* and the *Cryptographic Usage Mask*. `create_symmetric_key(algorithm, length)` is the same for any algorithm, and `create(object_type, attributes=...)` takes the attributes as a list ([how lists are built](2))."
@@ -2166,7 +2196,9 @@ msgid "A certificate is a managed object like a key. The server issues one for a
 msgstr "Un certificado es un objeto gestionado, igual que una clave. El servidor emite uno para una clave pública con *Certify*:"
 
 #: docs/python/keys.md
-msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why that key was made with *Certificate Sign*. A certificate request made elsewhere is given as `certificate_request_type` and `certificate_request_value` instead of the public key. Servers differ in how they read the subject: Cosmian KMS 5.30.0 refuses the attributes of KMIP for it and reads a structure of its own, `Cosmian.CertificateAttributes` of `kmipkit.vendors` ([vendors](1)), which [`certificate.py`](2) sends when `KMIP_PROFILE` names Cosmian KMS (`\"Cosmian KMS 5.30.0\"`)."
+#, fuzzy
+#| msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why that key was made with *Certificate Sign*. A certificate request made elsewhere is given as `certificate_request_type` and `certificate_request_value` instead of the public key. Servers differ in how they read the subject: Cosmian KMS 5.30.0 refuses the attributes of KMIP for it and reads a structure of its own, `Cosmian.CertificateAttributes` of `kmipkit.vendors` ([vendors](1)), which [`certificate.py`](2) sends when `KMIP_PROFILE` names Cosmian KMS (`\"Cosmian KMS 5.30.0\"`)."
+msgid "The request names no authority, and KMIP leaves to the server which one signs then. Eviden KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why that key was made with *Certificate Sign*. A certificate request made elsewhere is given as `certificate_request_type` and `certificate_request_value` instead of the public key. Servers differ in how they read the subject: Eviden KMS 5.30.0 refuses the attributes of KMIP for it and reads a structure of its own, `Cosmian.CertificateAttributes` of `kmipkit.vendors` ([vendors](1)), which [`certificate.py`](2) sends when `KMIP_PROFILE` names Eviden KMS (`\"Cosmian KMS 5.30.0\"`)."
 msgstr "La petición no nombra ninguna autoridad, y entonces KMIP deja que el servidor decida cuál firma. Cosmian KMS 5.30.0 firma con la clave privada del mismo par (autofirmado), y por eso esa clave se creó con *Certificate Sign*. Una petición de certificado hecha en otro sitio se da como `certificate_request_type` y `certificate_request_value` en lugar de la clave pública. Los servidores difieren en cómo leen el sujeto: Cosmian KMS 5.30.0 rechaza los atributos que tiene KMIP para él y lee una estructura propia, `Cosmian.CertificateAttributes` de `kmipkit.vendors` ([fabricantes](1)), que [`certificate.py`](2) envía cuando `KMIP_PROFILE` nombra a Cosmian KMS (`\"Cosmian KMS 5.30.0\"`)."
 
 #: docs/python/cryptography.md
@@ -2814,12 +2846,16 @@ msgid "No server has every operation. `client.query(query_functions=[QueryFuncti
 msgstr "Ningún servidor tiene todas las operaciones. `client.query(query_functions=[QueryFunction.QUERY_OPERATIONS])` da la lista de las que un servidor dice que hace ([conectar](1)); la [batería de verificación](2) las prueba."
 
 #: docs/python/troubleshooting.md
-msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(unique_identifier=key_id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
-msgstr "El usuario no puede hacer eso con ese objeto (por su certificado o su credencial), o el objeto es de otro usuario; o la política del servidor lo deniega en el estado del objeto: Cosmian KMS 5.30.0 deniega un *Get* de una clave Deactivated, como la que deja cada *Re-key*, y la da con `client.export(unique_identifier=key_id)` ([D17](1)). La pista nombra las dos causas. Cuál de estos dos motivos da un servidor para un estado puede variar."
+#, fuzzy
+#| msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
+msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Eviden KMS (formerly Cosmian KMS) 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(unique_identifier=key_id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
+msgstr "El usuario no puede hacer eso con ese objeto (por su certificado o su credencial), o el objeto es de otro usuario; o la política del servidor lo deniega en el estado del objeto: Cosmian KMS 5.30.0 deniega un *Get* de una clave Deactivated, como la que deja cada *Re-key*, y la da con `client.export(id)` ([D17](1)). La pista nombra las dos causas. Cuál de estos dos motivos da un servidor para un estado puede variar."
 
 #: docs/python/troubleshooting.md
-msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `kmipkit.vendors.Cosmian.CertificateAttributes(...).to_item()`, given as an attribute ([vendors](1)). The hint says so, and names the profile if the connection has none."
-msgstr "Cosmian KMS 5.30.0 solo lee el sujeto de *Certify* de su propia estructura, `kmipkit.vendors.Cosmian.CertificateAttributes(...).to_item()`, que se da como un atributo ([fabricantes](1)). La pista lo dice, y nombra el perfil si la conexión no tiene ninguno."
+#, fuzzy
+#| msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `vendors::cosmian::CertificateAttributes`, given as an attribute (`.attribute(subject)`) ([vendors](1)). The hint says so, and names the profile if the connection has none."
+msgid "Eviden KMS 5.30.0 reads the subject of *Certify* only from its own structure, `kmipkit.vendors.Cosmian.CertificateAttributes(...).to_item()`, given as an attribute ([vendors](1)). The hint says so, and names the profile if the connection has none."
+msgstr "Cosmian KMS 5.30.0 solo lee el sujeto de *Certify* de su propia estructura, `vendors::cosmian::CertificateAttributes`, que se da como un atributo (`.attribute(subject)`) ([fabricantes](1)). La pista lo dice, y nombra el perfil si la conexión no tiene ninguno."
 
 #: docs/python/troubleshooting.md
 msgid "How to read the reason in code: [exceptions](1)."
@@ -4694,7 +4730,9 @@ msgid "What the package has"
 msgstr "Qué tiene el paquete"
 
 #: docs/python/vendors.md
-msgid "`kmipkit.vendors` has a class per product the library has the tables of, generated from them (`vendors/` in the repository): today one, `Cosmian`, for Cosmian KMS (1 tag and 26 values in 7 enumerations, read from its sources at version 5.30.0)."
+#, fuzzy
+#| msgid "`kmipkit.vendors` has a class per product the library has the tables of, generated from them (`vendors/` in the repository): today one, `Cosmian`, for Cosmian KMS (1 tag and 26 values in 7 enumerations, read from its sources at version 5.30.0)."
+msgid "`kmipkit.vendors` has a class per product the library has the tables of, generated from them (`vendors/` in the repository): today one, `Cosmian`, for Eviden KMS (formerly Cosmian KMS) (1 tag and 26 values in 7 enumerations, read from its sources at version 5.30.0)."
 msgstr "`kmipkit.vendors` tiene una clase por cada producto del que la biblioteca tiene las tablas, generada a partir de ellas (`vendors/` en el repositorio): hoy una, `Cosmian`, para Cosmian KMS (1 tag y 26 valores en 7 enumeraciones, leídos de su código en la versión 5.30.0)."
 
 #: docs/python/vendors.md
@@ -4734,7 +4772,9 @@ msgid "`tag_name` and `value_name` name what the specification defines, so they 
 msgstr "`tag_name` y `value_name` dan nombre a lo que define la especificación, así que dan `None` para los números de un fabricante."
 
 #: docs/python/vendors.md
-msgid "A list of attributes takes one with `add_vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each a `VendorAttributeName`, a pair with its vendor ([the list](1)). A certificate that is valid for a year:"
+#, fuzzy
+#| msgid "A list of attributes takes one with `add_vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each a `VendorAttributeName`, a pair with its vendor ([the list](1)). A certificate that is valid for a year:"
+msgid "A list of attributes takes one with `add_vendor_attribute(name, value)`. The names of Eviden KMS are constants, each a `VendorAttributeName`, a pair with its vendor ([the list](1)). A certificate that is valid for a year:"
 msgstr "Una lista de atributos acepta uno con `add_vendor_attribute(name, value)`. Los nombres de Cosmian KMS son constantes, cada una un `VendorAttributeName`, una pareja con su fabricante ([la lista](1)). Un certificado que vale un año:"
 
 #: docs/python/vendors.md
@@ -4750,11 +4790,15 @@ msgid "For a server that was given another vendor, write the pair: `(\"other\", 
 msgstr "Para un servidor al que se le dio otro fabricante, escribe la pareja: `(\"other\", Cosmian.Attribute.TAG.attribute_name)`."
 
 #: docs/python/vendors.md
-msgid "*Certify* takes the subject and issuer of the certificate as attributes of KMIP, one per field (*Certificate Subject CN* and the others, KMIP 2.1 §4.6): what other servers read, and what `Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)` sends. Cosmian KMS 5.30.0 refuses them (\"the subject name is not found in the attributes\") and reads a structure of its own instead, its *Certificate Attributes* (tag `0x540001`) with all 24 fields. `Cosmian.CertificateAttributes` builds it: a field is a keyword argument named as the attribute of KMIP (`subject_cn`, `subject_o`, ..., `issuer_dn_qualifier`), each empty unless given, and `to_item()` gives the structure for `add_item`."
+#, fuzzy
+#| msgid "*Certify* takes the subject and issuer of the certificate as attributes of KMIP, one per field (*Certificate Subject CN* and the others, KMIP 2.1 §4.6): what other servers read, and what `Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)` sends. Cosmian KMS 5.30.0 refuses them (\"the subject name is not found in the attributes\") and reads a structure of its own instead, its *Certificate Attributes* (tag `0x540001`) with all 24 fields. `Cosmian.CertificateAttributes` builds it: a field is a keyword argument named as the attribute of KMIP (`subject_cn`, `subject_o`, ..., `issuer_dn_qualifier`), each empty unless given, and `to_item()` gives the structure for `add_item`."
+msgid "*Certify* takes the subject and issuer of the certificate as attributes of KMIP, one per field (*Certificate Subject CN* and the others, KMIP 2.1 §4.6): what other servers read, and what `Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)` sends. Eviden KMS 5.30.0 refuses them (\"the subject name is not found in the attributes\") and reads a structure of its own instead, its *Certificate Attributes* (tag `0x540001`) with all 24 fields. `Cosmian.CertificateAttributes` builds it: a field is a keyword argument named as the attribute of KMIP (`subject_cn`, `subject_o`, ..., `issuer_dn_qualifier`), each empty unless given, and `to_item()` gives the structure for `add_item`."
 msgstr "*Certify* recibe el sujeto y el emisor del certificado como atributos de KMIP, uno por campo (*Certificate Subject CN* y los demás, KMIP 2.1 §4.6): es lo que leen otros servidores, y lo que envía `Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)`. Cosmian KMS 5.30.0 los rechaza («the subject name is not found in the attributes») y lee en su lugar una estructura propia, sus *Certificate Attributes* (tag `0x540001`), con los 24 campos. La monta `Cosmian.CertificateAttributes`: un campo es un argumento con el nombre del atributo de KMIP (`subject_cn`, `subject_o`, ..., `issuer_dn_qualifier`), vacío si no se da, y `to_item()` da la estructura para `add_item`."
 
 #: docs/python/vendors.md
-msgid "[`certificate.py`](1) sends it when `KMIP_PROFILE` names Cosmian KMS (`\"Cosmian KMS 5.30.0\"`). It is the library's adaptation to one server, recorded with the others in [interop.md](2); nothing sends it unless the program does."
+#, fuzzy
+#| msgid "[`certificate.py`](1) sends it when `KMIP_PROFILE` names Cosmian KMS (`\"Cosmian KMS 5.30.0\"`). It is the library's adaptation to one server, recorded with the others in [interop.md](2); nothing sends it unless the program does."
+msgid "[`certificate.py`](1) sends it when `KMIP_PROFILE` names Eviden KMS (`\"Cosmian KMS 5.30.0\"`). It is the library's adaptation to one server, recorded with the others in [interop.md](2); nothing sends it unless the program does."
 msgstr "[`certificate.py`](1) la envía cuando `KMIP_PROFILE` nombra a Cosmian KMS (`\"Cosmian KMS 5.30.0\"`). Es la adaptación de la biblioteca a un servidor, anotada con las demás en [interop.md](2); nada la envía si no lo hace el programa."
 
 #: docs/python/vendors.md
@@ -4774,7 +4818,9 @@ msgid "with `extension_names=ExtensionNames.BY_NAME`, writes its items by name i
 msgstr "con `extension_names=ExtensionNames.BY_NAME`, escribir sus items por su nombre en JSON y XML (el valor por defecto, `ExtensionNames.HEXADECIMAL`, es la forma del estándar);"
 
 #: docs/python/vendors.md
-msgid "with a `version`, refuses before sending what that version of the product does not have (`InvalidRequest`). Cosmian's rows are all marked verified at 5.30.0, which says nothing of older versions, so none is refused for being older."
+#, fuzzy
+#| msgid "with a `version`, refuses before sending what that version of the product does not have (`InvalidRequest`). Cosmian's rows are all marked verified at 5.30.0, which says nothing of older versions, so none is refused for being older."
+msgid "with a `version`, refuses before sending what that version of the product does not have (`InvalidRequest`). Eviden KMS's rows are all marked verified at 5.30.0, which says nothing of older versions, so none is refused for being older."
 msgstr "con una `version`, rechazar antes de enviarlo lo que esa versión del producto no tiene (`InvalidRequest`). Todas las filas de Cosmian están marcadas como verificadas en la 5.30.0, lo que no dice nada de versiones más antiguas, así que ninguna se rechaza por ser más antigua."
 
 #: docs/python/vendors.md
@@ -5662,11 +5708,15 @@ msgid "What can be relied on today, and what can change. The project's releases 
 msgstr "En qué se puede confiar hoy, y qué puede cambiar. Las publicaciones del proyecto y las promesas que valen para todos los lenguajes están en [versiones](1) y [gobierno del proyecto](2); la interfaz de C sobre la que está hecho el paquete tiene su propia página, [estabilidad de C](3), y todo lo que se dice allí vale aquí."
 
 #: docs/python/stability.md
-msgid "`1.6.0`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.6.0` today) and its ABI (`kmipkit.abi_version()`, `2`)."
+#, fuzzy
+#| msgid "`1.6.0`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.6.0` today) and its ABI (`kmipkit.abi_version()`, `2`)."
+msgid "`1.6.1`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.6.1` today) and its ABI (`kmipkit.abi_version()`, `2`)."
 msgstr "`1.6.0`: `kmipkit.__version__`, y `version` en `pyproject.toml` (`cargo xtask check` falla si difieren). Es la del propio paquete: la biblioteca nativa tiene su propia versión (`kmipkit.library_version()`, hoy la `1.6.0`) y su ABI (`kmipkit.abi_version()`, `2`)."
 
 #: docs/python/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `python-v1.6.0`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
+#, fuzzy
+#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `python-v1.6.0`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1, tagged `python-v1.6.1`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
 msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 y 1.6.0, con la etiqueta `python-v1.6.0`. El workflow de publicación compila cada una: la sdist, y una wheel por plataforma con la biblioteca dentro ([versiones](1)), y las publica en PyPI, de donde las descarga `pip install kmipkit` ([instalación](2))."
 
 #: docs/python/stability.md
@@ -5694,7 +5744,9 @@ msgid "The package describes every function and structure of the native library 
 msgstr "El paquete describe a `ctypes` cada función y cada estructura de la biblioteca nativa con una tabla generada a partir de las cabeceras de C ([cómo es por dentro](1)), para una interfaz binaria de la biblioteca, su ABI (`kmipkit._ffi.KMIP_ABI_VERSION`, `2`). Cuando carga una biblioteca, comprueba que su ABI (`kmip_abi_version()`) es la del paquete y que están todas las funciones que necesita, y rechaza una biblioteca de otra ABI o a la que le falta una (`load_library(check_abi=False)` acepta de todas formas una biblioteca de otra ABI) ([solución de problemas](2))."
 
 #: docs/python/stability.md
-msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.6.0, the tag `c-v1.6.0`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
+#, fuzzy
+#| msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.6.0, the tag `c-v1.6.0`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
+msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.6.1, the tag `c-v1.6.1`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
 msgstr "Un paquete y una biblioteca funcionan juntos cuando tienen la misma ABI y la biblioteca es la versión con la que se generó el paquete, o una más nueva ([versiones](1)). La wheel de una versión publicada lleva dentro una biblioteca así. Con la sdist, o desde un clon, **instala el paquete y compila la biblioteca del mismo checkout** (para la sdist de la 1.6.0, la etiqueta `c-v1.6.0`), y vuelve a compilar los dos a la vez. Una biblioteca que dice tener la ABI del paquete y coloca una estructura de otra forma (compilada aparte de un código modificado, o cargada con la comprobación desactivada) se carga, y después lee o escribe mal la memoria; nada puede comprobar eso."
 
 #: docs/python/stability.md
