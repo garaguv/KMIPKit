@@ -42,10 +42,8 @@ msgid "Pure Go: `CGO_ENABLED=0` does not build it ([cgo, what it costs](1)). A c
 msgstr "Du Go pur : `CGO_ENABLED=0` ne le compile pas ([cgo, ce qu'il coûte](1)). Une bibliothèque de cryptographie : c'est le serveur qui calcule, sauf les données que scelle une [enveloppe](2) et les empreintes d'un [index aveugle](3), qui se font dans le programme. Un serveur KMIP."
 
 #: docs/go.md
-#, fuzzy
-#| msgid "Version 1.6.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against five servers so far ([what was tested](4)). See [stability](5)."
-msgstr "Version 1.6.1 (`kmipkit.ModuleVersion` ; la première version stable a été la 1.0.0) : le tag `bindings/go/v1.6.1`, que télécharge `go get` ([installer](1)). Chaque version publiée est un tag `bindings/go/vX.Y.Z`, avec un [changelog](2) ; un programme a besoin d'une `kmipkit_c` de l'ABI pour laquelle il a été compilé ([versions publiées](3)). Testé jusqu'ici avec trois vrais serveurs ([ce qui a été testé](4)). Voyez [stabilité](5)."
+msgstr "Version 1.6.1 (`kmipkit.ModuleVersion` ; la première version stable a été la 1.0.0) : le tag `bindings/go/v1.6.1`, que télécharge `go get` ([installer](1)). Chaque version publiée est un tag `bindings/go/vX.Y.Z`, avec un [changelog](2) ; un programme a besoin d'une `kmipkit_c` de l'ABI pour laquelle il a été compilé ([versions publiées](3)). Testé jusqu'ici avec cinq serveurs ([ce qui a été testé](4)). Voyez [stabilité](5)."
 
 #: docs/go.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Node.js](7)."
@@ -1212,10 +1210,8 @@ msgid "**A loaded profile belongs to the library** for as long as the program ru
 msgstr "**Un profil chargé appartient à la bibliothèque** aussi longtemps que s'exécute le programme : `FindProfile`, `Profiles()` (après ceux qui sont intégrés), `Options.Profile`, `DetectProfile` et les indications le connaissent comme elles connaissent ceux qui sont intégrés, et il n'est jamais libéré ni changé. `BuiltIn()` est `false` pour lui. Charger est sûr depuis n'importe quelle goroutine."
 
 #: docs/go/connecting.md
-#, fuzzy
-#| msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one."
 msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one, but for a built-in one that sets nothing (from 1.6.1 on)."
-msgstr "**Charger deux fois le même profil donne le premier**, et le fichier d'un profil intégré donne celui qui est intégré. Un profil d'un produit et d'une version que la bibliothèque a déjà est refusé sauf s'il dit exactement la même chose : un profil chargé n'en remplace jamais un autre."
+msgstr "**Charger deux fois le même profil donne le premier**, et le fichier d'un profil intégré donne celui qui est intégré. Un profil d'un produit et d'une version que la bibliothèque a déjà est refusé sauf s'il dit exactement la même chose : un profil chargé n'en remplace jamais un autre, sauf un profil intégré qui ne fixe rien (à partir de la 1.6.1)."
 
 #: docs/go/connecting.md
 msgid "**The file is checked as strictly as a built-in one**: a file may come from anyone. It is refused with an error of kind `StatusInvalidArgument` if it is not in the format, if it sets what a profile never sets (TLS, credentials, the server's address, `IdentifierCheck`, `KeepUnreadAnswer`), or after the 256th file; the message says where (for a file, after its name):"

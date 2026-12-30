@@ -946,10 +946,8 @@ msgid "**The file is checked strictly**: it may come from anyone. A refusal is a
 msgstr "**Le fichier est vérifié avec rigueur** : il peut venir de n'importe qui. Un refus est une `InvalidArgument` qui nomme le fichier, la ligne, la colonne et la clé."
 
 #: docs/node/connecting.md
-#, fuzzy
-#| msgid "**A loaded profile stays** for as long as the program runs, and never replaces one the library has: the same product and version is refused unless it says exactly the same. At most 256 files are loaded."
 msgid "**A loaded profile stays** for as long as the program runs, and never replaces one the library has: the same product and version is refused unless it says exactly the same, or the one there is built in and sets nothing (from 1.6.1 on). At most 256 files are loaded."
-msgstr "**Un profil chargé reste** aussi longtemps que s'exécute le programme, et n'en remplace jamais un qu'a la bibliothèque : le même produit et la même version sont refusés sauf s'ils disent exactement la même chose. Au plus 256 fichiers sont chargés."
+msgstr "**Un profil chargé reste** aussi longtemps que s'exécute le programme, et n'en remplace jamais un qu'a la bibliothèque : le même produit et la même version sont refusés sauf s'ils disent exactement la même chose, ou si celui qui existe est intégré et ne fixe rien (à partir de la 1.6.1). Au plus 256 fichiers sont chargés."
 
 #: docs/node/connecting.md
 msgid "**It sets only [server compatibility](1)**: never TLS, credentials, the host or the port."
