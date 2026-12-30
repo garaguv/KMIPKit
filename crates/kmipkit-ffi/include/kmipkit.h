@@ -2574,6 +2574,9 @@ bool kmip_attributes_add_mask(kmip_attributes *attributes, uint32_t tag, uint32_
  * be used for, the `KMIP_CRYPTOGRAPHIC_USAGE_MASK_*` it is given joined
  * with `|` (`ENCRYPT` and `DECRYPT`, for example). Rust's `.usage(mask)`
  * of a call (docs/shortcuts.md). False only if the list is null.
+ *
+ * An object has only one: it takes the place of the one that is in the list
+ * already, as after `kmip_create_request_set_aes_key_for`.
  */
 bool kmip_attributes_add_usage(kmip_attributes *attributes, uint32_t bits);
 
@@ -2586,7 +2589,12 @@ bool kmip_attributes_add_usage(kmip_attributes *attributes, uint32_t bits);
  * The answer does not have the state. If a server does not take the date as one
  * that has passed, the object is there and is *Pre-Active*: *Get Attributes*
  * with `kmip_item_attribute_reference(KMIP_TAG_STATE)` says so, and
- * `kmip_activate` activates it. False if `attributes` is null.
+ * `kmip_activate` activates it.
+ * A server may refuse the date instead, as PyKMIP 0.11.0 does (Invalid Field):
+ * nothing is made then, and the program asks again without it and sends an
+ * Activate. False if `attributes` is null.
+ *
+ * It takes the place of the *Activation Date* that is in the list already.
  */
 bool kmip_attributes_add_active(kmip_attributes *attributes);
 
@@ -6755,8 +6763,9 @@ kmip_status kmip_create_key_pair_request_set_rsa(
  * *Create Key Pair* of `curve` (`KMIP_RECOMMENDED_CURVE_P_256`...), with its
  * length, to sign (`KMIP_KEY_PURPOSE_SIGN`) or to agree on a secret
  * (`KMIP_KEY_PURPOSE_KEY_AGREEMENT`). A curve of less than 224 bits, or whose
- * name does not say its length, is refused: for Curve25519 and Curve448, see
- * `kmip_create_key_pair_request_set_algorithm_of`. The rest is as in
+ * name does not say its length, is refused: for Curve25519 and Curve448 in KMIP 3.0, see
+ * `kmip_create_key_pair_request_set_algorithm_of`; in 2.x a pair of *ECDH* of
+ * 256 bits with the curve is the way. The rest is as in
  * `kmip_create_key_pair_request_set_rsa`.
  */
 kmip_status kmip_create_key_pair_request_set_ec(

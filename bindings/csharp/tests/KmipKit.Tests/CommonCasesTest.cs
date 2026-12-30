@@ -904,6 +904,23 @@ public sealed class CommonCasesTest
         };
     }
 
+    private static async Task MakeTheKey(AsyncPool pool, string kind, string[] args)
+    {
+        uint first = args[0] == "-" ? 0 : uint.Parse(args[0], CultureInfo.InvariantCulture);
+        uint second = args.Length == 2 ? uint.Parse(args[1], CultureInfo.InvariantCulture) : 0;
+        Task sent = kind switch
+        {
+            "aes_key_for" => pool.CreateAesKeyFor((int)first, (KeyPurpose)second).WithActive().Send(),
+            "hmac_key" => pool.CreateHmacKey(first, (int)second).WithActive().Send(),
+            "rsa" => pool.CreateRsaKeyPair((int)first, (KeyPurpose)second).WithActive().Send(),
+            "ec" => pool.CreateEcKeyPair(first, (KeyPurpose)second).WithActive().Send(),
+            "algorithm_of" => pool.CreateKeyPairOf(first).WithActive().Send(),
+            _ => pool.Register(Structures.SymmetricKey(Structures.KeyBlock(
+                KeyFormatType.Raw, new byte[16], CryptographicAlgorithm.Aes, 128))).WithActive().Send(),
+        };
+        await sent;
+    }
+
     /// <summary>The payload, with its Activation Date, which has to be of one hour ago, as 0.</summary>
     private static string WithoutItsDate(byte[] payload)
     {
@@ -915,22 +932,56 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
-    public void CommonKeysMadeForOneThing()
+    public async Task CommonKeysMadeForOneThing()
     {
         foreach (string[] row in Rows("keys_made_for_one_thing"))
         {
-            (Client client, List<Item> sent) = Connected(version: Enum.Parse<KmipVersion>("V" + row[0].Replace('.', '_')));
+            var version = Enum.Parse<KmipVersion>("V" + row[0].Replace('.', '_'));
+            (Client client, List<Item> sent) = Connected(version: version);
             using Client open = client;
-            var failed = Assert.ThrowsAny<KmipException>(() => { MakeTheKey(client, row[1], row[2..^1]); });
-            bool refused = row[^1] == "refused";
-            Assert.True(refused == (failed.Kind == ErrorKind.InvalidRequest), string.Join(' ', row) + failed);
-            Assert.Equal(refused ? 0 : 1, sent.Count);
-            foreach (Item message in sent)
-            {
-                Item payload = message.Child(Tag.BatchItem)!.Child(Tag.RequestPayload)!;
-                Assert.Equal(row[^1], WithoutItsDate(payload.Encode(Encoding.Ttlv)));
-            }
+            CheckTheKey(row, Assert.ThrowsAny<KmipException>(() => { MakeTheKey(client, row[1], row[2..^1]); }), sent);
+            var transport = new InMemory();
+            await using var pool = AsyncPool.Over(transport, version);
+            CheckTheKey(
+                row,
+                await Assert.ThrowsAnyAsync<KmipException>(() => MakeTheKey(pool, row[1], row[2..^1])),
+                transport.Sent);
         }
+    }
+
+    private static void CheckTheKey(string[] row, KmipException failed, List<Item> sent)
+    {
+        bool refused = row[^1] == "refused";
+        Assert.True(refused == (failed.Kind == ErrorKind.InvalidRequest), string.Join(' ', row) + failed);
+        Assert.Equal(refused ? 0 : 1, sent.Count);
+        foreach (Item message in sent)
+        {
+            Item payload = message.Child(Tag.BatchItem)!.Child(Tag.RequestPayload)!;
+            Assert.Equal(row[^1], WithoutItsDate(payload.Encode(Encoding.Ttlv)));
+        }
+    }
+
+    [Fact]
+    public void CommonUsageAndDateSaidAgain()
+    {
+        (Client client, List<Item> sent) = Connected();
+        using Client open = client;
+        static Item Date(long seconds) => Item.DateTime(Tag.ActivationDate, seconds);
+        Assert.ThrowsAny<KmipException>(() => client.CreateAesKeyFor(256, KeyPurpose.Encrypt).WithActive()
+            .WithUsage(CryptographicUsageMask.Encrypt).WithAttribute(Date(1000)).Send());
+        Assert.ThrowsAny<KmipException>(() => client.CreateRsaKeyPair(3072, KeyPurpose.Sign)
+            .WithUsage(CryptographicUsageMask.Sign | CryptographicUsageMask.CertificateSign,
+                CryptographicUsageMask.Verify).Send());
+        Assert.ThrowsAny<KmipException>(() => client.Locate().WithAttribute(Date(1000)).WithAttribute(Date(2000)).Send());
+        Item List(int at, uint tag) => sent[at].Child(Tag.BatchItem)!.Child(Tag.RequestPayload)!.Child(tag)!;
+        static int?[] Masks(Item list) =>
+            [.. list.ChildrenWith(Tag.CryptographicUsageMask).Select(each => each.IntegerValue)];
+        static long?[] Dates(Item list) => [.. list.ChildrenWith(Tag.ActivationDate).Select(each => each.DateTimeValue)];
+        Assert.Equal([4], Masks(List(0, Tag.Attributes)));
+        Assert.Equal([1000], Dates(List(0, Tag.Attributes)));
+        Assert.Equal([4097], Masks(List(1, Tag.PrivateKeyAttributes)));
+        Assert.Equal([2], Masks(List(1, Tag.PublicKeyAttributes)));
+        Assert.Equal([1000, 2000], Dates(List(2, Tag.Attributes)));
     }
 
     // Functions of the program.

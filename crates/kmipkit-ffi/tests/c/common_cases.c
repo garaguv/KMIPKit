@@ -1753,7 +1753,8 @@ static bool is_the_payload(const kmip_item *payload, const char *digits)
                 written.data[byte] = 0;
             }
             const int64_t ago = (int64_t)time(NULL) - date;
-            CHECK(ago >= 3600 && ago < 3660);
+            /* time() may be a tick behind the clock of the library: a second less. */
+            CHECK(ago >= 3599 && ago < 3660);
             same = written.len == len && memcmp(written.data, expected, len) == 0;
             break;
         }
@@ -1803,6 +1804,50 @@ static void common_keys_made_for_one_thing(void)
           KMIP_STATUS_INVALID_ARGUMENT);
     kmip_attributes_free(common);
     kmip_attributes_free(own);
+}
+
+/* The only value of `tag` in the list; -1 if there is none, or more than one. */
+static int64_t only(const kmip_attributes *list, uint32_t tag)
+{
+    int64_t found = -1;
+    size_t times = 0;
+    for (size_t at = 0; at < kmip_attributes_count(list); at++) {
+        const kmip_item *each = kmip_attributes_at(list, at);
+        int32_t mask = 0;
+        if (kmip_item_tag(each) == tag) {
+            times++;
+            if (kmip_item_get_integer(each, &mask)) {
+                found = mask;
+            } else {
+                CHECK(kmip_item_get_date_time(each, &found));
+            }
+        }
+    }
+    return times == 1 ? found : -1;
+}
+
+static void common_usage_and_date_said_again(void)
+{
+    kmip_attributes *lists[3] = {kmip_attributes_new(), kmip_attributes_new(),
+                                 kmip_attributes_new()};
+    OK(kmip_create_request_set_aes_key_for(NULL, lists[0], 256, KMIP_KEY_PURPOSE_ENCRYPT, &error));
+    CHECK(kmip_attributes_add_usage(lists[0], KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT));
+    CHECK(only(lists[0], KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK) == 4);
+    CHECK(kmip_attributes_add_date_time(lists[0], KMIP_TAG_ACTIVATION_DATE, 1000));
+    CHECK(only(lists[0], KMIP_TAG_ACTIVATION_DATE) == 1000);
+    CHECK(kmip_attributes_add_active(lists[0]));
+    CHECK(only(lists[0], KMIP_TAG_ACTIVATION_DATE) > 1000);
+    kmip_attributes_free(lists[0]);
+    lists[0] = kmip_attributes_new();
+    OK(kmip_create_key_pair_request_set_rsa(NULL, lists[0], lists[1], lists[2], 3072,
+                                            KMIP_KEY_PURPOSE_SIGN, &error));
+    CHECK(kmip_attributes_add_usage(lists[1], KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN |
+                                                  KMIP_CRYPTOGRAPHIC_USAGE_MASK_CERTIFICATE_SIGN));
+    CHECK(only(lists[1], KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK) == 4097);
+    CHECK(only(lists[2], KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK) == 2);
+    for (size_t at = 0; at < 3; at++) {
+        kmip_attributes_free(lists[at]);
+    }
 }
 
 /* Functions of the program. */
@@ -2972,6 +3017,7 @@ int main(void)
     common_parameters_ready_to_use();
     common_parameters_in_a_request();
     common_keys_made_for_one_thing();
+    common_usage_and_date_said_again();
     common_message_of_too_many_items();
     common_answers_of_a_handler();
     common_respond_to_so_many_items();

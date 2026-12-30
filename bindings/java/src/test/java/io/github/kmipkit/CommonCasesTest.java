@@ -18,6 +18,7 @@ import io.github.kmipkit.spec.AttestationType;
 import io.github.kmipkit.spec.BatchErrorContinuationOption;
 import io.github.kmipkit.spec.CertificateType;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
+import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.spec.DerivationMethod;
 import io.github.kmipkit.spec.EndpointRole;
 import io.github.kmipkit.spec.InteropFunction;
@@ -905,6 +906,33 @@ class CommonCasesTest {
                     assertEquals(expected, withoutItsDate(payload.encode(Encoding.TTLV)), line);
                 }
             }
+        }
+    }
+
+    @Test
+    void commonUsageAndDateSaidAgain() {
+        try (InMemory on = new InMemory()) {
+            int encrypt = CryptographicUsageMask.ENCRYPT;
+            int signs = CryptographicUsageMask.SIGN | CryptographicUsageMask.CERTIFICATE_SIGN;
+            for (Shortcut<?, ?, ?> call : List.of(
+                on.client.createAesKeyFor(256, KeyPurpose.ENCRYPT).active().usage(encrypt)
+                    .attribute(Item.dateTime(Tag.ACTIVATION_DATE, 1000)),
+                on.client.createRsaKeyPair(3072, KeyPurpose.SIGN).usage(signs, CryptographicUsageMask.VERIFY),
+                on.client.locate().attribute(Item.dateTime(Tag.ACTIVATION_DATE, 1000))
+                    .attribute(Item.dateTime(Tag.ACTIVATION_DATE, 2000)))) {
+                assertThrows(KmipException.class, call::send);
+            }
+            List<Item> sent = on.sent.stream()
+                .map(message -> message.child(Tag.BATCH_ITEM).child(Tag.REQUEST_PAYLOAD)).toList();
+            Item key = sent.get(0).child(Tag.ATTRIBUTES);
+            assertEquals(List.of(4), key.childrenWith(Tag.CRYPTOGRAPHIC_USAGE_MASK).stream().map(Item::integerValue).toList());
+            assertEquals(List.of(1000L), key.childrenWith(Tag.ACTIVATION_DATE).stream().map(Item::dateTimeValue).toList());
+            assertEquals(List.of(4097), sent.get(1).child(Tag.PRIVATE_KEY_ATTRIBUTES)
+                .childrenWith(Tag.CRYPTOGRAPHIC_USAGE_MASK).stream().map(Item::integerValue).toList());
+            assertEquals(List.of(2), sent.get(1).child(Tag.PUBLIC_KEY_ATTRIBUTES)
+                .childrenWith(Tag.CRYPTOGRAPHIC_USAGE_MASK).stream().map(Item::integerValue).toList());
+            assertEquals(List.of(1000L, 2000L), sent.get(2).child(Tag.ATTRIBUTES)
+                .childrenWith(Tag.ACTIVATION_DATE).stream().map(Item::dateTimeValue).toList());
         }
     }
 

@@ -121,6 +121,23 @@ public final class Attributes extends StandardAttributes implements Iterable<Ite
         }
     }
 
+    /**
+     * An object has one <em>Cryptographic Usage Mask</em> and one
+     * <em>Activation Date</em>: if the last attribute is one of them, it takes the
+     * place of the one that was there.
+     */
+    Attributes settled() {
+        int tag = added.getLast().tag();
+        if (tag == Tag.CRYPTOGRAPHIC_USAGE_MASK || tag == Tag.ACTIVATION_DATE) {
+            for (int at = 0; at < added.size() - 1; at++) {
+                if (added.get(at).tag() == tag) {
+                    added.set(at, added.removeLast());
+                }
+            }
+        }
+        return this;
+    }
+
     /** What a list of the library has, as a list built here. */
     static Attributes copied(MemorySegment list) {
         Attributes made = new Attributes();

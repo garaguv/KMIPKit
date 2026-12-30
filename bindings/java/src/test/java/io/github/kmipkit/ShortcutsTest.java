@@ -87,7 +87,7 @@ class ShortcutsTest {
         "createEcKeyPair", new Object[] {RecommendedCurve.P_256, KeyPurpose.SIGN},
         "createKeyPairOf", new Object[] {CryptographicAlgorithm.ED25519});
 
-    /** The 29 starts marked "all" in docs/rust/shortcuts.md: Rust's name, then Java's arguments. */
+    /** The starts marked "all" in docs/rust/shortcuts.md: Rust's name, then Java's arguments. */
     private static final Map<String, List<Class<?>>> STARTS = new LinkedHashMap<>();
 
     static {

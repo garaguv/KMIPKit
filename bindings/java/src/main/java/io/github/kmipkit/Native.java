@@ -2466,6 +2466,9 @@ final class Native {
      * be used for, the {@code KMIP_CRYPTOGRAPHIC_USAGE_MASK_*} it is given joined
      * with {@code |} ({@code ENCRYPT} and {@code DECRYPT}, for example). Rust's {@code .usage(mask)}
      * of a call (docs/shortcuts.md). False only if the list is null.
+     *
+     * An object has only one: it takes the place of the one that is in the list
+     * already, as after {@code kmip_create_request_set_aes_key_for}.
      */
     static boolean kmip_attributes_add_usage(MemorySegment attributes, int bits) {
         try {
@@ -2487,7 +2490,12 @@ final class Native {
      * The answer does not have the state. If a server does not take the date as one
      * that has passed, the object is there and is <em>Pre-Active</em>: <em>Get Attributes</em>
      * with {@code kmip_item_attribute_reference(KMIP_TAG_STATE)} says so, and
-     * {@code kmip_activate} activates it. False if {@code attributes} is null.
+     * {@code kmip_activate} activates it.
+     * A server may refuse the date instead, as PyKMIP 0.11.0 does (Invalid Field):
+     * nothing is made then, and the program asks again without it and sends an
+     * Activate. False if {@code attributes} is null.
+     *
+     * It takes the place of the <em>Activation Date</em> that is in the list already.
      */
     static boolean kmip_attributes_add_active(MemorySegment attributes) {
         try {
@@ -6128,8 +6136,9 @@ final class Native {
      * <em>Create Key Pair</em> of {@code curve} ({@code KMIP_RECOMMENDED_CURVE_P_256}...), with its
      * length, to sign ({@code KMIP_KEY_PURPOSE_SIGN}) or to agree on a secret
      * ({@code KMIP_KEY_PURPOSE_KEY_AGREEMENT}). A curve of less than 224 bits, or whose
-     * name does not say its length, is refused: for Curve25519 and Curve448, see
-     * {@code kmip_create_key_pair_request_set_algorithm_of}. The rest is as in
+     * name does not say its length, is refused: for Curve25519 and Curve448 in KMIP 3.0, see
+     * {@code kmip_create_key_pair_request_set_algorithm_of}; in 2.x a pair of <em>ECDH</em> of
+     * 256 bits with the curve is the way. The rest is as in
      * {@code kmip_create_key_pair_request_set_rsa}.
      */
     static int kmip_create_key_pair_request_set_ec(MemorySegment request, MemorySegment commonAttributes, MemorySegment privateKeyAttributes, MemorySegment publicKeyAttributes, int curve, int purpose, MemorySegment error) {

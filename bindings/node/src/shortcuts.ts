@@ -29,14 +29,23 @@ export function attributes(
   },
   start?: Attributes,
 ): Attributes | null | undefined {
-  const { algorithm, length, name, usage } = add;
-  const active = flag(add.active ?? false, 'active');
+  const { algorithm, length, name } = add;
+  let { usage } = add;
+  let active = flag(add.active ?? false, 'active');
   const none = algorithm == null && length == null && name == null && usage == null && !active;
   if (none && start === undefined) return given;
   if (given != null && !(given instanceof Attributes)) {
     throw new TypeError(`attributes are Attributes, not ${kindOf(given)}`);
   }
-  const made = start ?? new Attributes();
+  let made = start ?? new Attributes();
+  // An object has only one of these: that of `given` is the last one said.
+  if (given?.has(Tag.CRYPTOGRAPHIC_USAGE_MASK)) {
+    usage = null;
+    const others = [...made].filter((each) => each.tag !== Tag.CRYPTOGRAPHIC_USAGE_MASK);
+    made = new Attributes();
+    for (const each of others) made.addItem(each);
+  }
+  if (given?.has(Tag.ACTIVATION_DATE)) active = false;
   if (algorithm != null) made.addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, algorithm);
   if (length != null) made.addInteger(Tag.CRYPTOGRAPHIC_LENGTH, length);
   if (name != null) made.addName(name);

@@ -55,7 +55,7 @@ func twoWays(ctx context.Context, client *kmipkit.Client) error {
 }
 ```
 
-The shortcuts are the 24 requests programs write most, with Rust's names
+The shortcuts are the requests programs write most, with Rust's names
 ([shortcuts](shortcuts.md)): the guides use them. The request form is for
 the rest:
 

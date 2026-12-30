@@ -106,7 +106,9 @@ export class Attributes extends StandardAttributes {
    *
    * The answer does not have the state. If a server does not take the date as one that has passed, the
    * object is there and is *Pre-Active*: its attribute *State* says so, and `client.activate` activates
-   * it. */
+   * it.
+   * A server may refuse the date instead, as PyKMIP 0.11.0 does (Invalid Field): nothing is
+   * made then, and the program asks again without it and sends an Activate. */
   addActive(): this {
     return this.#added(Tag.ACTIVATION_DATE, lib().kmip_attributes_add_active(this.handle));
   }

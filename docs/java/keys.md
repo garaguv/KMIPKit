@@ -180,21 +180,28 @@ CreateKeyPairResponse ofTomorrow = client.createKeyPairOf(CryptographicAlgorithm
 | `createEcKeyPair(curve, purpose)` | A pair of a curve of 224 bits or more, with its length, to sign or to agree on a secret |
 | `createKeyPairOf(algorithm)` | A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one |
 
+X25519, X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids need KMIP 3.0. In 2.0
+and 2.1 a pair of Curve25519 is a `createKeyPair` of *ECDH* and 256 bits, with
+the *Recommended Curve* CURVE25519 in the *Cryptographic Domain Parameters*.
+
+`.usage` and an *Activation Date* said after replace what is there.
+
 What is not of the table is a `KmipException` of the kind `INVALID_REQUEST`,
 and nothing is sent: an RSA pair of 1024 bits, an AES key to sign, a curve
 whose name does not say its length. `createSymmetricKey` and `createKeyPair`
 make any other key, with the usage that the program says.
 
 `.active()` makes the new object *Active*, ready to use, in the same request,
-so that no program finds it half made; it is also of the other calls that
-create, and of *Register*. It is an *Activation Date* that has passed, one hour
-ago (KMIP 2.1 §4.57). **The answer does not have the state.** If a server does
-not take the date as one that has passed, because its clock is more than an
-hour behind for example, the object is there and is *Pre-Active*, and using it
-fails with *Wrong Key Lifecycle State*.
-`client.getAttributes(id).attribute(Tag.STATE)` says its state, and
-`client.activate(id)` activates it. In the request form,
-`Attributes.addActive()` adds it.
+so that no program finds it half made; it is of *Create*, *Create Key Pair*
+and *Register*. It is an *Activation Date* that has passed, one hour ago (KMIP
+2.1 §4.57). **The answer does not have the state.** If a server does not take
+the date as one that has passed, because its clock is more than an hour behind
+for example, the object is there and is *Pre-Active*, and using it fails with
+*Wrong Key Lifecycle State*. `client.getAttributes(id).attribute(Tag.STATE)`
+says its state, and `client.activate(id)` activates it. In the request form,
+`Attributes.addActive()` adds it. A server may refuse the date instead, with
+*Invalid Field*, as PyKMIP 0.11.0 does: nothing is made then, and the program
+asks again without `.active()` and sends an *Activate*.
 
 - **X25519, X448 and the curves for a secret** have *Key Agreement* and *Derive
   Key*, the operation of KMIP that agrees on it.

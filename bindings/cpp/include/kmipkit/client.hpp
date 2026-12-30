@@ -193,7 +193,7 @@ public:
 
 #include "kmipkit/generated/client_starts.inc"
 
-    // ---- 29 fluent shortcuts (parity with Rust/Java/Python/Go) ----
+    // ---- Fluent shortcuts (parity with Rust/Java/Python/Go) ----
 
     [[nodiscard]] CreateCall<CreateResponse> create(spec::ObjectType object_type);
     [[nodiscard]] CreateCall<CreateResponse> create_symmetric_key(
@@ -215,6 +215,8 @@ public:
         std::int32_t length, KeyPurpose purpose);
     /// A pair of an elliptic curve of 224 bits or more, with its length, to sign or to agree on a
     /// secret. Another purpose, or a curve whose name does not say its length, is refused.
+    /// KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256 bits, with
+    /// the curve.
     [[nodiscard]] CreateKeyPairCall<CreateKeyPairResponse> create_ec_key_pair(
         spec::RecommendedCurve curve, KeyPurpose purpose);
     /// A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign;

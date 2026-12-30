@@ -12,6 +12,7 @@ use crate::spec::{
 /// What a new key is for, which decides its *Cryptographic Usage Mask*: what
 /// that needs, and nothing else.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum KeyPurpose {
     /// To encrypt and decrypt data. Of a pair, the public key encrypts and the
     /// private one decrypts.
@@ -55,7 +56,17 @@ fn length_of(algorithm: CryptographicAlgorithm) -> Option<i32> {
 /// (KMIP 3.0, *Create Key Pair*). `None` if its name is not of that kind.
 fn length_of_curve(curve: RecommendedCurve) -> Option<i32> {
     let of = |prefix: &&str| curve.name().strip_prefix(prefix);
-    let named = ["P-", "K-", "B-", "SECP", "SECT", "BRAINPOOLP"];
+    let named = [
+        "P-",
+        "K-",
+        "B-",
+        "SECP",
+        "SECT",
+        "BRAINPOOLP",
+        "ANSIX9P",
+        "ANSIX9C2PNB",
+        "ANSIX9C2TNB",
+    ];
     let number = named.iter().find_map(of)?;
     let end = number.find(|c: char| !c.is_ascii_digit());
     number[..end.unwrap_or(number.len())].parse().ok()
@@ -171,8 +182,9 @@ impl CreateKeyPairRequest {
     /// [`KeyAgreement`](KeyPurpose::KeyAgreement). It says the curve and the
     /// length, which is the number in its name. Fails for another purpose, for a
     /// curve of less than 224 bits (NIST SP 800-131A), and for one whose length
-    /// its name does not say: for Curve25519 and Curve448, see
-    /// [`of`](CreateKeyPairRequest::of).
+    /// its name does not say: for Curve25519 and Curve448 in KMIP 3.0, see
+    /// [`of`](CreateKeyPairRequest::of); in 2.x a pair of *ECDH* of 256 bits with
+    /// the curve is the way, with `create_key_pair`.
     pub fn ec(curve: RecommendedCurve, purpose: KeyPurpose) -> Result<CreateKeyPairRequest, Error> {
         use CryptographicUsageMask as U;
         let length = length_of_curve(curve).filter(|length| *length >= 224);

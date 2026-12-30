@@ -87,7 +87,7 @@ it, `kmipkit.PlaceholderID(...)` in a batch
 
 ## Every starting call
 
-The 29 calls every binding has ([the list](../rust/shortcuts.md#starting-calls)).
+The calls every binding has ([the list](../rust/shortcuts.md#starting-calls)).
 Those of the other operations have no options ([below](#the-other-operations)).
 
 | Rust | Go | Options |

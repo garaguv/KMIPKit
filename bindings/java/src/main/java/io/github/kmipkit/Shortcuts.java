@@ -160,6 +160,8 @@ public sealed interface Shortcuts extends OperationShortcuts permits Client {
      * A pair of an elliptic curve of 224 bits or more, with its length, to sign or to
      * agree on a secret. Another purpose, or a curve whose name does not say its
      * length, is refused.
+     * KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256
+     * bits, with the curve.
      * Rust: {@code client.create_ec_key_pair(curve, purpose)}.
      *
      * @param curve a value of {@link io.github.kmipkit.spec.RecommendedCurve}

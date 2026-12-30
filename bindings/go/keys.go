@@ -76,7 +76,10 @@ func pairRequest(options []CreateKeyPairOption, fill func(lists []*C.kmip_attrib
 // request, without an Activate: its Activation Date is one that has passed.
 // The answer does not have the state. If a server does not take the date as
 // one that has passed, the object is there and is Pre-Active: its attribute
-// State says so, and an Activate activates it. Of a pair, both keys.
+// State says so, and an Activate activates it.
+// A server may refuse the date instead, as PyKMIP 0.11.0 does (Invalid Field):
+// nothing is made then, and the program asks again without it and sends an
+// Activate. Of a pair, both keys.
 //
 // Rust: `.active()`.
 func WithActive() ActiveOption { return ActiveOption{} }
@@ -85,11 +88,11 @@ func WithActive() ActiveOption { return ActiveOption{} }
 // shortcuts), Create Key Pair and Register.
 type ActiveOption struct{}
 
-func (ActiveOption) applyCreate(r *CreateRequest) { grown(&r.Attributes).AddActive() }
+func (ActiveOption) applyCreate(r *CreateRequest) { grown(&r.Attributes).AddActive().settled() }
 func (ActiveOption) applyCreateKeyPair(r *CreateKeyPairRequest) {
 	grown(&r.CommonAttributes).AddActive()
 }
-func (ActiveOption) applyRegister(r *RegisterRequest) { grown(&r.Attributes).AddActive() }
+func (ActiveOption) applyRegister(r *RegisterRequest) { grown(&r.Attributes).AddActive().settled() }
 
 // AddActive adds an Activation Date that has passed (one hour ago), which makes
 // the new object Active in the one request that makes it: see WithActive.
@@ -175,6 +178,8 @@ func (o operations) CreateRSAKeyPair(ctx context.Context, length int32, purpose 
 // of 224 bits or more, with its length, to sign or to agree on a secret.
 // Another purpose, or a curve whose name does not say its length, is
 // refused.
+// KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256
+// bits, with the curve.
 //
 // Rust: `client.create_ec_key_pair(curve, purpose)`.
 func NewECKeyPairRequest(curve RecommendedCurve, purpose KeyPurpose, options ...CreateKeyPairOption) (*CreateKeyPairRequest, error) {

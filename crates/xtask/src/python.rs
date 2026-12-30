@@ -485,6 +485,51 @@ const fn plain(
     }
 }
 
+/// A key made for one thing: its method, its kind (`_shortcuts._KINDS`), what
+/// Rust's call takes, the same as parameters, and what its documentation says.
+macro_rules! made_key {
+    ($method:literal, $kind:literal, $takes:literal, [$($first:expr),*], [$($doc:literal),* $(,)?]) => {
+        Shortcut {
+            method: $method,
+            doc: &[$($doc,)* "`name=` and `active=True` are Rust's `.name(text)` and `.active()`."],
+            leading: &[$($first),*],
+            trailing: &[NAME, ACTIVE],
+            fills: &[
+                ("object_type", "ObjectType.SYMMETRIC_KEY"),
+                (
+                    "attributes",
+                    concat!("_shortcuts.key(\"", $kind, "\", (", $takes, "), attributes, name=name, active=active)"),
+                ),
+            ],
+            hidden: &["object_type"],
+            ..plain("create", concat!("client.", $method, "(", $takes, ")"), &[])
+        }
+    };
+}
+
+/// The same of a pair. `$pair` is the start of the call that makes one of its
+/// three lists of attributes, which its place follows.
+macro_rules! made_pair {
+    ($method:literal, $pair:literal, $takes:literal, [$($first:expr),*], [$($doc:literal),* $(,)?]) => {
+        Shortcut {
+            method: $method,
+            doc: &[
+                $($doc,)*
+                "`name=(private, public)` and `active=True` are Rust's `.name(private, public)`",
+                "and `.active()`.",
+            ],
+            leading: &[$($first),*],
+            trailing: &[NAMES, ACTIVE],
+            fills: &[
+                ("common_attributes", concat!($pair, "0, common_attributes, active=active)")),
+                ("private_key_attributes", concat!($pair, "1, private_key_attributes, name=_shortcuts.name_of(name, 0))")),
+                ("public_key_attributes", concat!($pair, "2, public_key_attributes, name=_shortcuts.name_of(name, 1))")),
+            ],
+            ..plain("create_key_pair", concat!("client.", $method, "(", $takes, ")"), &[])
+        }
+    };
+}
+
 /// The 29 starts of docs/rust/shortcuts.md, marked "all".
 pub(crate) const SHORTCUTS: &[Shortcut] = &[
     Shortcut {
@@ -601,140 +646,60 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
             &[],
         )
     },
-    Shortcut {
-        method: "create_aes_key_for",
-        doc: &[
+    made_key!(
+        "create_aes_key_for",
+        "aes_key_for",
+        "length, purpose",
+        [first("length"), first("purpose")],
+        [
             "An AES key of 128, 192 or 256 bits that can only do what `purpose` needs:",
             "`KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another is an `InvalidRequest`.",
-            "`name=` and `active=True` are Rust's `.name(text)` and `.active()`.",
-        ],
-        leading: &[first("length"), first("purpose")],
-        trailing: &[NAME, ACTIVE],
-        fills: &[
-            ("object_type", "ObjectType.SYMMETRIC_KEY"),
-            (
-                "attributes",
-                "_shortcuts.key(\"aes_key_for\", (length, purpose), attributes, name=name, active=active)",
-            ),
-        ],
-        hidden: &["object_type"],
-        ..plain("create", "client.create_aes_key_for(length, purpose)", &[])
-    },
-    Shortcut {
-        method: "create_hmac_key",
-        doc: &[
+        ]
+    ),
+    made_key!(
+        "create_hmac_key",
+        "hmac_key",
+        "hashing_algorithm, length",
+        [first("hashing_algorithm"), first("length")],
+        [
             "A key of `length` bits, 112 or more, to make and verify HMAC codes with a",
             "`HashingAlgorithm`. Another length is an `InvalidRequest`.",
-            "`name=` and `active=True` are Rust's `.name(text)` and `.active()`.",
-        ],
-        leading: &[first("hashing_algorithm"), first("length")],
-        trailing: &[NAME, ACTIVE],
-        fills: &[
-            ("object_type", "ObjectType.SYMMETRIC_KEY"),
-            (
-                "attributes",
-                "_shortcuts.key(\"hmac_key\", (hashing_algorithm, length), attributes, name=name, active=active)",
-            ),
-        ],
-        hidden: &["object_type"],
-        ..plain(
-            "create",
-            "client.create_hmac_key(hashing_algorithm, length)",
-            &[],
-        )
-    },
-    Shortcut {
-        method: "create_rsa_key_pair",
-        doc: &[
+        ]
+    ),
+    made_pair!(
+        "create_rsa_key_pair",
+        "_shortcuts.pair(\"rsa\", (length, purpose), ",
+        "length, purpose",
+        [first("length"), first("purpose")],
+        [
             "An RSA pair of 2048 bits or more, each of whose keys can only do its part of",
             "`purpose`: `KeyPurpose.SIGN`, `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another",
             "is an `InvalidRequest`.",
-            "`name=(private, public)` and `active=True` are Rust's `.name(private, public)`",
-            "and `.active()`.",
-        ],
-        leading: &[first("length"), first("purpose")],
-        trailing: &[NAMES, ACTIVE],
-        fills: &[
-            (
-                "common_attributes",
-                "_shortcuts.pair(\"rsa\", (length, purpose), 0, common_attributes, active=active)",
-            ),
-            (
-                "private_key_attributes",
-                "_shortcuts.pair(\"rsa\", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0))",
-            ),
-            (
-                "public_key_attributes",
-                "_shortcuts.pair(\"rsa\", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1))",
-            ),
-        ],
-        ..plain(
-            "create_key_pair",
-            "client.create_rsa_key_pair(length, purpose)",
-            &[],
-        )
-    },
-    Shortcut {
-        method: "create_ec_key_pair",
-        doc: &[
+        ]
+    ),
+    made_pair!(
+        "create_ec_key_pair",
+        "_shortcuts.pair(\"ec\", (curve, purpose), ",
+        "curve, purpose",
+        [first("curve"), first("purpose")],
+        [
             "A pair of a `RecommendedCurve` of 224 bits or more, with its length:",
             "`KeyPurpose.SIGN` or `KeyPurpose.KEY_AGREEMENT`. A curve whose length its name",
             "does not say is an `InvalidRequest`.",
-            "`name=(private, public)` and `active=True` are Rust's `.name(private, public)`",
-            "and `.active()`.",
-        ],
-        leading: &[first("curve"), first("purpose")],
-        trailing: &[NAMES, ACTIVE],
-        fills: &[
-            (
-                "common_attributes",
-                "_shortcuts.pair(\"ec\", (curve, purpose), 0, common_attributes, active=active)",
-            ),
-            (
-                "private_key_attributes",
-                "_shortcuts.pair(\"ec\", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0))",
-            ),
-            (
-                "public_key_attributes",
-                "_shortcuts.pair(\"ec\", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1))",
-            ),
-        ],
-        ..plain(
-            "create_key_pair",
-            "client.create_ec_key_pair(curve, purpose)",
-            &[],
-        )
-    },
-    Shortcut {
-        method: "create_key_pair_of",
-        doc: &[
+            "KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256",
+            "bits, with the curve.",
+        ]
+    ),
+    made_pair!(
+        "create_key_pair_of",
+        "_shortcuts.pair(\"algorithm_of\", (algorithm,), ",
+        "algorithm",
+        [first("algorithm")],
+        [
             "A pair of a `CryptographicAlgorithm` whose name says all: Ed25519, Ed448, X25519,",
             "X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids. Any other is an `InvalidRequest`.",
-            "`name=(private, public)` and `active=True` are Rust's `.name(private, public)`",
-            "and `.active()`.",
-        ],
-        leading: &[first("algorithm")],
-        trailing: &[NAMES, ACTIVE],
-        fills: &[
-            (
-                "common_attributes",
-                "_shortcuts.pair(\"algorithm_of\", (algorithm,), 0, common_attributes, active=active)",
-            ),
-            (
-                "private_key_attributes",
-                "_shortcuts.pair(\"algorithm_of\", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0))",
-            ),
-            (
-                "public_key_attributes",
-                "_shortcuts.pair(\"algorithm_of\", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1))",
-            ),
-        ],
-        ..plain(
-            "create_key_pair",
-            "client.create_key_pair_of(algorithm)",
-            &[],
-        )
-    },
+        ]
+    ),
     Shortcut {
         doc: &[
             "Without `object_type`, the *Object Type* is that of `object` (a",

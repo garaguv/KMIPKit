@@ -57,6 +57,24 @@ public sealed partial class Attributes : IEnumerable<Item>, IEquatable<Attribute
         }
     }
 
+    /// <summary>
+    /// An object has one Cryptographic Usage Mask and one Activation Date: if the last attribute is one of them, it takes
+    /// the place of the one that was there.
+    /// </summary>
+    internal Attributes Settled()
+    {
+        int last = _items.Count - 1;
+        uint tag = _items[last].Tag;
+        int there = _items.FindIndex(item => item.Tag == tag);
+        if (tag is Tag.CryptographicUsageMask or Tag.ActivationDate && there < last)
+        {
+            _items[there] = _items[last];
+            _items.RemoveAt(last);
+            _rawIndices.Remove(there);
+        }
+        return this;
+    }
+
     public Attributes AddLongInteger(uint tag, long value) { _items.Add(Item.LongInteger(tag, value)); return this; }
     public Attributes AddEnumeration(uint tag, uint value) { _items.Add(Item.Enumeration(tag, value)); return this; }
     public Attributes AddBoolean(uint tag, bool value) { _items.Add(Item.Bool(tag, value)); return this; }

@@ -1258,6 +1258,48 @@ fn common_keys_made_for_one_thing() {
     }
 }
 
+#[test]
+fn common_usage_and_date_said_again() {
+    use CryptographicUsageMask as U;
+    let (mut client, shared) = in_memory();
+    let key = client.create_aes_key_for(256, KeyPurpose::Encrypt).unwrap();
+    let _ = key.active().usage(U::ENCRYPT).activation_date(1000).send();
+    let pair = client.create_rsa_key_pair(3072, KeyPurpose::Sign).unwrap();
+    let _ = pair.usage(U::SIGN | U::CERTIFICATE_SIGN, U::VERIFY).send();
+    let _ = client
+        .locate()
+        .activation_date(1000)
+        .activation_date(2000)
+        .send();
+    let masks = |list: &Ttlv| -> Vec<_> {
+        let all = list.children().iter();
+        all.filter(|each| each.tag == Tag::CryptographicUsageMask)
+            .map(|each| each.value.clone())
+            .collect()
+    };
+    let dates = |list: &Ttlv| -> Vec<_> {
+        let all = list.children().iter();
+        all.filter(|each| each.tag == Tag::ActivationDate)
+            .map(|each| each.value.clone())
+            .collect()
+    };
+    let sent = received(&shared);
+    let list = |at: usize, tag: Tag| {
+        let message = sent[at].encode().unwrap();
+        let item = message.child(Tag::BatchItem).unwrap();
+        let payload = item.child(Tag::RequestPayload).unwrap();
+        payload.child(tag).unwrap().clone()
+    };
+    let key = list(0, Tag::Attributes);
+    assert_eq!(masks(&key), [Value::Integer(4)]);
+    assert_eq!(dates(&key), [Value::DateTime(1000)]);
+    let (private, public) = (Tag::PrivateKeyAttributes, Tag::PublicKeyAttributes);
+    assert_eq!(masks(&list(1, private)), [Value::Integer(4097)]);
+    assert_eq!(masks(&list(1, public)), [Value::Integer(2)]);
+    let range = [Value::DateTime(1000), Value::DateTime(2000)];
+    assert_eq!(dates(&list(2, Tag::Attributes)), range);
+}
+
 // Functions of the program.
 
 #[test]

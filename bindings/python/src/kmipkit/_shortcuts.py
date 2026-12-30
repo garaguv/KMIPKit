@@ -48,6 +48,12 @@ def attributes(
     if given is not None and not isinstance(given, Attributes):
         raise TypeError(f"attributes are Attributes, not {type(given).__name__}")
     made = Attributes() if made is None else made
+    # An object has only one of these: that of `given` is the last one said.
+    if given is not None and Tag.CRYPTOGRAPHIC_USAGE_MASK in given:
+        usage = None
+        made = Attributes(*(each for each in made if each.tag != Tag.CRYPTOGRAPHIC_USAGE_MASK))
+    if given is not None and Tag.ACTIVATION_DATE in given:
+        active = False
     if algorithm is not None:
         made.add_enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, algorithm)
     if length is not None:

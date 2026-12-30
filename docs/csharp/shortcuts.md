@@ -2,7 +2,7 @@
 
 Part of the [C# guide](../csharp.md). The Rust client starts a request with a
 method taking what the operation always needs, and adds optional fields with
-chained methods. `Client` and `AsyncPool` expose the same 29 shortcuts in C#
+chained methods. `Client` and `AsyncPool` expose the same shortcuts in C#
 PascalCase ([decision 0028](../decisions/0028-shortcuts-in-every-binding.md)):
 
 ```csharp
@@ -57,7 +57,7 @@ no shortcut covers ([below](#a-field-no-shortcut-covers)).
 
 ## Starting calls
 
-All 29 starts from [the Rust shortcuts](../rust/shortcuts.md#starting-calls),
+All the starts from [the Rust shortcuts](../rust/shortcuts.md#starting-calls),
 taking Rust's arguments in Rust's order. Passing `null` throws
 `ArgumentNullException` before anything is sent.
 

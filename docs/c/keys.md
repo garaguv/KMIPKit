@@ -298,6 +298,13 @@ kmip_attributes_free(open);
 | `kmip_create_key_pair_request_set_ec(...)` | A pair of a curve of 224 bits or more, with its length, to sign or to agree on a secret |
 | `kmip_create_key_pair_request_set_algorithm_of(...)` | A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one |
 
+X25519, X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids need KMIP 3.0. In 2.0
+and 2.1 a pair of Curve25519 is a `kmip_create_key_pair_request` of *ECDH* and
+256 bits, with the *Recommended Curve* CURVE25519 in the *Cryptographic Domain
+Parameters*.
+
+`kmip_attributes_add_usage` after it replaces the usage that is in the list.
+
 What is not of the table is `KMIP_STATUS_INVALID_REQUEST`, and nothing is sent:
 an RSA pair of 1024 bits, an AES key to sign, a curve whose name does not say
 its length. `kmip_create_request_set_symmetric_key` and
@@ -305,14 +312,16 @@ its length. `kmip_create_request_set_symmetric_key` and
 that the program says.
 
 `kmip_attributes_add_active` makes the new object *Active*, ready to use, in
-the same request, so that no program finds it half made; it is also of the
-other calls that create, and of *Register*. It is an *Activation Date* that has
-passed, one hour ago (KMIP 2.1 §4.57). **The answer does not have the state.**
-If a server does not take the date as one that has passed, because its clock is
+the same request, so that no program finds it half made; it is of *Create*,
+*Create Key Pair* and *Register*. It is an *Activation Date* that has passed,
+one hour ago (KMIP 2.1 §4.57). **The answer does not have the state.** If a
+server does not take the date as one that has passed, because its clock is
 more than an hour behind for example, the object is there and is *Pre-Active*,
-and using it fails with *Wrong Key Lifecycle State*. `kmip_get_attributes` with
-`kmip_item_attribute_reference(KMIP_TAG_STATE)` says its state, and
-`kmip_activate` activates it.
+and using it fails with *Wrong Key Lifecycle State*. `kmip_get_attributes`
+with `kmip_item_attribute_reference(KMIP_TAG_STATE)` says its state, and
+`kmip_activate` activates it. A server may refuse the date instead, with
+*Invalid Field*, as PyKMIP 0.11.0 does: nothing is made then, and the program
+asks again without `kmip_attributes_add_active` and sends an *Activate*.
 
 - **X25519, X448 and the curves for a secret** have *Key Agreement* and *Derive
   Key*, the operation of KMIP that agrees on it.

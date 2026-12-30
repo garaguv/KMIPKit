@@ -88,14 +88,18 @@ public static class KeyShortcuts
 
     /// <summary>
     /// A pair of an elliptic curve of 224 bits or more, with its length, to sign or to agree on a secret. Another
-    /// purpose, or a curve whose name does not say its length, is refused. Rust: <c>client.create_ec_key_pair</c>.
+    /// purpose, or a curve whose name does not say its length, is refused.
+    /// KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256 bits, with the curve. Rust:
+    /// <c>client.create_ec_key_pair</c>.
     /// </summary>
     public static CreateKeyPairCall<CreateKeyPairResponse> CreateEcKeyPair(this Client client, uint curve, KeyPurpose purpose) =>
         new(Starts.CreateEcKeyPair(curve, purpose), client.SyncVia<CreateKeyPairRequest, CreateKeyPairResponse, CreateKeyPairCall<CreateKeyPairResponse>>());
 
     /// <summary>
     /// A pair of an elliptic curve of 224 bits or more, with its length, to sign or to agree on a secret. Another
-    /// purpose, or a curve whose name does not say its length, is refused. Rust: <c>client.create_ec_key_pair</c>.
+    /// purpose, or a curve whose name does not say its length, is refused.
+    /// KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256 bits, with the curve. Rust:
+    /// <c>client.create_ec_key_pair</c>.
     /// </summary>
     public static CreateKeyPairCall<Task<CreateKeyPairResponse>> CreateEcKeyPair(this AsyncPool pool, uint curve, KeyPurpose purpose) =>
         new(Starts.CreateEcKeyPair(curve, purpose), pool.AsyncVia<CreateKeyPairRequest, CreateKeyPairResponse, CreateKeyPairCall<Task<CreateKeyPairResponse>>>());

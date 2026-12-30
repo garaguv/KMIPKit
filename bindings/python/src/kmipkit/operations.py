@@ -3390,6 +3390,8 @@ class Operations:
         A pair of a `RecommendedCurve` of 224 bits or more, with its length:
         `KeyPurpose.SIGN` or `KeyPurpose.KEY_AGREEMENT`. A curve whose length its name
         does not say is an `InvalidRequest`.
+        KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256
+        bits, with the curve.
         `name=(private, public)` and `active=True` are Rust's `.name(private, public)`
         and `.active()`.
         """
@@ -4399,6 +4401,8 @@ class AsyncOperations:
         A pair of a `RecommendedCurve` of 224 bits or more, with its length:
         `KeyPurpose.SIGN` or `KeyPurpose.KEY_AGREEMENT`. A curve whose length its name
         does not say is an `InvalidRequest`.
+        KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256
+        bits, with the curve.
         `name=(private, public)` and `active=True` are Rust's `.name(private, public)`
         and `.active()`.
         """
@@ -5390,6 +5394,8 @@ class BatchOperations:
         A pair of a `RecommendedCurve` of 224 bits or more, with its length:
         `KeyPurpose.SIGN` or `KeyPurpose.KEY_AGREEMENT`. A curve whose length its name
         does not say is an `InvalidRequest`.
+        KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256
+        bits, with the curve.
         `name=(private, public)` and `active=True` are Rust's `.name(private, public)`
         and `.active()`.
         """
@@ -6309,6 +6315,8 @@ def create_ec_key_pair_request(
     A pair of a `RecommendedCurve` of 224 bits or more, with its length:
     `KeyPurpose.SIGN` or `KeyPurpose.KEY_AGREEMENT`. A curve whose length its name
     does not say is an `InvalidRequest`.
+    KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256
+    bits, with the curve.
     `name=(private, public)` and `active=True` are Rust's `.name(private, public)`
     and `.active()`.
     """

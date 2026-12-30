@@ -49,6 +49,10 @@ public abstract class AttributesCall<Q extends Request<?>, T, S extends Attribut
      */
     public S attribute(Item attribute) {
         attributes().addItem(Objects.requireNonNull(attribute, "attribute"));
+        // Of what is looked for, two dates are a range.
+        if (!(this instanceof LocateCall)) {
+            attributes().settled();
+        }
         return self();
     }
 

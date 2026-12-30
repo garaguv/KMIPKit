@@ -62,7 +62,7 @@ covers ([below](#a-field-no-shortcut-covers)).
 
 ## Starting calls
 
-The 29 of [the Rust shortcuts](../rust/shortcuts.md#starting-calls), the requests
+Those of [the Rust shortcuts](../rust/shortcuts.md#starting-calls), the requests
 programs write most. Each takes Rust's arguments in Rust's order; where
 Rust takes an identifier, Java takes a `String` or an `Id`. None takes
 `null`: it throws `NullPointerException` before anything is sent.
@@ -381,7 +381,7 @@ key, which the server refuses as the wrong type of object, and the others
 Verify*) to be refused as not supported, which shows the message went
 through, checks that a `null` literal does not
 compile where a start and the request form share a name, and checks
-that the 29 starts and the refinements of
+that the starts and the refinements of
 [the Rust shortcuts](../rust/shortcuts.md#starting-calls) are
 here under their Rust names. `GuideTest` checks that this page lists each
 of them ([how the guide is checked](internals.md#how-the-documentation-is-checked)).

@@ -57,7 +57,7 @@ What is set on a borrowed client (`set_trace`, `set_request_hook`,
 
 `kmipkit::AsyncPool` is backed by the asynchronous Tokio runtime inside
 `kmipkit_c` and exposes every KMIP
-operation and all 24 fluent shortcuts returning `std::future<Response>`:
+operation and all the fluent shortcuts returning `std::future<Response>`:
 
 ```cpp
 using namespace kmipkit;

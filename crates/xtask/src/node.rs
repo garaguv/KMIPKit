@@ -1317,8 +1317,8 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
          * request and gives a promise of the response; in a batch each adds its request\n \
          * and gives the receipt its result is asked for with.\n */\n\
          export abstract class Operations<M extends 'client' | 'batch'> {{\n  \
-         /** What every method does with the request it builds. */\n  \
-         protected abstract perform<R extends Response>(\n    request: Request<R>,\n    \
+         /** What every method does with the request it builds, or with what builds it. */\n  \
+         protected abstract perform<R extends Response>(\n    request: Request<R> | (() => Request<R>),\n    \
          call: Call | null | undefined,\n  ): Answer<M, R>;\n{methods}}}\n"
     );
     out.truncate(out.trim_end().len() + 1);
@@ -1598,6 +1598,13 @@ fn shortcut_code(
          {take}  return new {v}Request({{\n{rest}{fills}  }});\n}}\n",
         before(&parameters)
     );
+    // The library may refuse to make the request: the call then rejects.
+    let made = |(_, fill): &(&str, &str)| fill.contains(".key(") || fill.contains(".pair(");
+    let made = if shortcut.fills.iter().any(made) {
+        "() => "
+    } else {
+        ""
+    };
     methods.push('\n');
     comment(
         methods,
@@ -1611,7 +1618,7 @@ fn shortcut_code(
         methods,
         "  {method}(\n    {}options?: {upper}Options & Sent<M>,\n  ): Answer<M, {v}Response> {{\n    \
          const [fields, call] = split(options);\n    \
-         return this.perform({method}Request({}fields), call);\n  }}",
+         return this.perform({made}{method}Request({}fields), call);\n  }}",
         before(&parameters),
         before(&arguments)
     );
@@ -1623,10 +1630,14 @@ fn shortcut_code(
 fn node_doc(line: &str) -> String {
     line.replace("`usage=(private, public)`", "`usage: [private, public]`")
         .replace("`name=(private, public)`", "`name: [private, public]`")
+        .replace("`active=True`", "`active: true`")
         .split('`')
         .enumerate()
         .map(|(index, part)| {
-            let as_it_is = part.starts_with('.') || part.contains("Tag.") || part.contains(": ");
+            let as_it_is = part.starts_with('.')
+                || part.contains("Tag.")
+                || part.contains("KeyPurpose.")
+                || part.contains(": ");
             if index % 2 == 0 || as_it_is {
                 part.to_string()
             } else {

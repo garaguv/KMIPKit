@@ -8,7 +8,7 @@ Every method is `client.Name(ctx, &kmipkit.NameRequest{...})` and returns
 `(*kmipkit.NameResponse, error)`: *Create* is `client.Create(ctx,
 &kmipkit.CreateRequest{...})`, which returns a `*kmipkit.CreateResponse`.
 `Client`, `Pool` and `AsyncPool` have every one of them, with the same
-signature ([how calls work](../go.md#how-calls-work)). The 24 requests
+signature ([how calls work](../go.md#how-calls-work)). The requests
 programs write most also have a
 [shortcut](shortcuts.md#every-starting-call), which the examples use.
 

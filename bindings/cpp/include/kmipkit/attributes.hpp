@@ -143,6 +143,10 @@ public:
     // --- Every attribute of KMIP by its name ---
 #include "kmipkit/generated/attributes.inc"
 
+    /// Adds an attribute of a new object. It has one *Cryptographic Usage Mask* and one *Activation
+    /// Date*: another takes the place of the one that is there. Everything else is as `add_item`.
+    Attributes& say(Item item);
+
 private:
     Attributes& put(Item item, bool raw);
 

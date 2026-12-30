@@ -114,6 +114,21 @@ fn add(attributes: *mut kmip_attributes, tag: u32, value: Value) -> bool {
     true
 }
 
+/// `add` for what an object has only one of: it takes the place of the one there
+/// is in the list.
+fn say(attributes: *mut kmip_attributes, tag: Tag, value: Value) -> bool {
+    // SAFETY: null, or a list the caller owns (kmipkit.h).
+    let list = unsafe { attributes.as_mut() };
+    let there = list.and_then(|list| list.items.iter_mut().find(|own| own.tag == tag));
+    match there {
+        Some(own) => {
+            own.value = value;
+            true
+        }
+        None => add(attributes, tag.value(), value),
+    }
+}
+
 /// Says that a list does not have `what`, and `why`: in the logs, and in the
 /// error of the call that uses the list. False, for the function to return.
 fn refuse(attributes: *mut kmip_attributes, what: impl Display, why: &str) -> bool {
@@ -202,17 +217,17 @@ pub unsafe extern "C" fn kmip_attributes_add_mask(
 /// be used for, the `KMIP_CRYPTOGRAPHIC_USAGE_MASK_*` it is given joined
 /// with `|` (`ENCRYPT` and `DECRYPT`, for example). Rust's `.usage(mask)`
 /// of a call (docs/shortcuts.md). False only if the list is null.
+///
+/// An object has only one: it takes the place of the one that is in the list
+/// already, as after `kmip_create_request_set_aes_key_for`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_attributes_add_usage(
     attributes: *mut kmip_attributes,
     bits: u32,
 ) -> bool {
     guard_value(false, || {
-        add(
-            attributes,
-            Tag::CryptographicUsageMask.value(),
-            Value::Integer(bits.cast_signed()),
-        )
+        let mask = Value::Integer(bits.cast_signed());
+        say(attributes, Tag::CryptographicUsageMask, mask)
     })
 }
 
@@ -224,15 +239,18 @@ pub unsafe extern "C" fn kmip_attributes_add_usage(
 /// The answer does not have the state. If a server does not take the date as one
 /// that has passed, the object is there and is *Pre-Active*: *Get Attributes*
 /// with `kmip_item_attribute_reference(KMIP_TAG_STATE)` says so, and
-/// `kmip_activate` activates it. False if `attributes` is null.
+/// `kmip_activate` activates it.
+/// A server may refuse the date instead, as PyKMIP 0.11.0 does (Invalid Field):
+/// nothing is made then, and the program asks again without it and sends an
+/// Activate. False if `attributes` is null.
+///
+/// It takes the place of the *Activation Date* that is in the list already.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_attributes_add_active(attributes: *mut kmip_attributes) -> bool {
     guard_value(false, || match Attribute::already_active() {
-        Attribute::ActivationDate(date) => add(
-            attributes,
-            Tag::ActivationDate.value(),
-            Value::DateTime(date),
-        ),
+        Attribute::ActivationDate(date) => {
+            say(attributes, Tag::ActivationDate, Value::DateTime(date))
+        }
         _ => false,
     })
 }

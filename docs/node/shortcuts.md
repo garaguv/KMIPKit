@@ -86,9 +86,9 @@ The other operations take only the object with their fields:
 |---|---|---|
 | `.name(text)` | `create*`, `register`, `locate`, `reKey`, `certify` | `name: 'backups'` |
 | `.name(private, public)` | `createKeyPair` | `name: ['signing', 'verifying']`; one name for both is a `TypeError`: in KMIP a name is of one object only |
-| `.usage(mask)` | `create*`, `register` | `usage: CryptographicUsageMask.ENCRYPT` |
+| `.usage(mask)` | `create*`, `register` | `usage: CryptographicUsageMask.ENCRYPT`. The keys made for one thing have theirs: another is given in `attributes`, and takes its place |
 | `.usage(private, public)` | `createKeyPair` | `usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY]` |
-| `.active()` | `create*`, `register` | `active: true`: an *Activation Date* that has passed: the object is *Active* at once |
+| `.active()` | *Create*, *Create Key Pair*, *Register* | `active: true`: an *Activation Date* that has passed: the object is *Active* at once |
 | `.attribute(attribute)` | the same as `.name` | `attributes`; `commonAttributes`, `privateKeyAttributes`, `publicKeyAttributes` for a pair |
 | `.vendor_attribute(name, value)` | the same | `attributes: new Attributes().addVendorAttribute(name, value)`: the name of a [vendor attribute](vendors.md#vendor-attributes-by-vendor-and-name) and its value |
 | `.attribute(tag)` | `getAttributes` | `attributeReferences: [Tag.STATE, Tag.NAME]` |

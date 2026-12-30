@@ -133,7 +133,10 @@ class Attributes(StandardAttributes):
 
         The answer does not have the state. If a server does not take the date
         as one that has passed, the object is there and is *Pre-Active*: its
-        attribute *State* says so, and `client.activate` activates it."""
+        attribute *State* says so, and `client.activate` activates it.
+        A server may refuse the date instead, as PyKMIP 0.11.0 does (Invalid
+        Field): nothing is made then, and the program asks again without it and
+        sends an Activate."""
         return self._add(Tag.ACTIVATION_DATE, lambda a: _lib().kmip_attributes_add_active(a))
 
     def add_long_integer(self, tag: int, value: int) -> Attributes:

@@ -245,7 +245,7 @@ public:
 
 #include "kmipkit/generated/async_pool_starts.inc"
 
-    // ---- 29 fluent async shortcuts ----
+    // ---- Fluent async shortcuts ----
 
     [[nodiscard]] CreateCall<std::future<CreateResponse>> create(spec::ObjectType object_type);
     [[nodiscard]] CreateCall<std::future<CreateResponse>> create_symmetric_key(
@@ -267,6 +267,8 @@ public:
         std::int32_t length, KeyPurpose purpose);
     /// A pair of an elliptic curve of 224 bits or more, with its length, to sign or to agree on a
     /// secret. Another purpose, or a curve whose name does not say its length, is refused.
+    /// KMIP 2.x has no pair by the name Curve25519 alone: it is one of ECDH and 256 bits, with
+    /// the curve.
     [[nodiscard]] CreateKeyPairCall<std::future<CreateKeyPairResponse>> create_ec_key_pair(
         spec::RecommendedCurve curve, KeyPurpose purpose);
     /// A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign;

@@ -754,6 +754,56 @@ test('common_keys_made_for_one_thing', async () => {
   }
 });
 
+test('common_usage_and_date_said_again', async () => {
+  const { client, sent } = await inMemory();
+  const mask = k.CryptographicUsageMask;
+  const date = (seconds: bigint) => Item.dateTime(Tag.ACTIVATION_DATE, seconds);
+  const said = new k.Attributes().addUsage(mask.ENCRYPT).addItem(date(1000n));
+  const signs = new k.Attributes().addUsage(mask.SIGN | mask.CERTIFICATE_SIGN);
+  const range = new k.Attributes().addItem(date(1000n)).addItem(date(2000n));
+  const { ENCRYPT, SIGN } = k.KeyPurpose;
+  await assert.rejects(client.createAesKeyFor(256, ENCRYPT, { active: true, attributes: said }));
+  await assert.rejects(client.createRsaKeyPair(3072, SIGN, { privateKeyAttributes: signs }));
+  await assert.rejects(client.locate({ attributes: range }));
+  const values = (at: number, list: number, tag: number) =>
+    sent[at]!.child(Tag.BATCH_ITEM)!
+      .child(Tag.REQUEST_PAYLOAD)!
+      .child(list)!
+      .children(tag)
+      .map((each) => Number(each.value));
+  assert.deepEqual(values(0, Tag.ATTRIBUTES, Tag.CRYPTOGRAPHIC_USAGE_MASK), [4]);
+  assert.deepEqual(values(0, Tag.ATTRIBUTES, Tag.ACTIVATION_DATE), [1000]);
+  assert.deepEqual(values(1, Tag.PRIVATE_KEY_ATTRIBUTES, Tag.CRYPTOGRAPHIC_USAGE_MASK), [4097]);
+  assert.deepEqual(values(1, Tag.PUBLIC_KEY_ATTRIBUTES, Tag.CRYPTOGRAPHIC_USAGE_MASK), [2]);
+  assert.deepEqual(values(2, Tag.ATTRIBUTES, Tag.ACTIVATION_DATE), [1000, 2000]);
+  await client.close();
+});
+
+// The name of no case, as it is of JavaScript: not from an asynchronous function, in which what is
+// thrown rejects too.
+test('a key that is refused rejects, and is not thrown', (): Promise<void> => {
+  const pooled = k.AsyncPool.over(
+    { exchange: async (request) => (await k.respond({}, request)).response },
+    Version.V2_1,
+  );
+  return Promise.all([inMemory(), pooled]).then(([{ client }, pool]) => {
+    const seen = [client, pool].flatMap((on) => [
+      on.createAesKeyFor(100, k.KeyPurpose.ENCRYPT).catch((error: unknown) => error),
+      on.createHmacKey(k.HashingAlgorithm.SHA_256, 8).catch((error: unknown) => error),
+      on.createRsaKeyPair(1024, k.KeyPurpose.SIGN).catch((error: unknown) => error),
+      on
+        .createEcKeyPair(k.RecommendedCurve.P_192, k.KeyPurpose.SIGN)
+        .catch((error: unknown) => error),
+      on.createKeyPairOf(k.CryptographicAlgorithm.RSA).catch((error: unknown) => error),
+    ]);
+    return Promise.all(seen).then((errors) => {
+      assert.equal(errors.length, 10);
+      for (const error of errors) assert.ok(error instanceof k.InvalidRequest, String(error));
+      return Promise.all([client.close(), pool.close()]).then(() => undefined);
+    });
+  });
+});
+
 // Functions of the program.
 
 test('common_hook_that_throws', async () => {

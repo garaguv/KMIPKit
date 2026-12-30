@@ -145,7 +145,7 @@ CallType make_async_call(AsyncPool& owner, Req req) {
 
 } // namespace
 
-// ---- Client 29 fluent shortcuts ----
+// ---- Client Fluent shortcuts ----
 
 CreateCall<CreateResponse> Client::create(spec::ObjectType object_type) {
     return make_sync_call<CreateCall<CreateResponse>>(*this, start_create(object_type));
@@ -488,7 +488,7 @@ MacVerifyCall<MACVerifyResponse> Client::mac_verify(
     return make_sync_call<MacVerifyCall<MACVerifyResponse>>(*this, std::move(req));
 }
 
-// ---- AsyncPool 29 fluent shortcuts ----
+// ---- AsyncPool Fluent shortcuts ----
 
 CreateCall<std::future<CreateResponse>> AsyncPool::create(spec::ObjectType object_type) {
     return make_async_call<CreateCall<std::future<CreateResponse>>>(

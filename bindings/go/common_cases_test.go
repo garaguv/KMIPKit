@@ -1002,6 +1002,36 @@ func TestCommonKeysMadeForOneThing(t *testing.T) {
 	}
 }
 
+func TestCommonUsageAndDateSaidAgain(t *testing.T) {
+	client, transport := commonInMemory(t)
+	ctx := context.Background()
+	date := func(seconds int64) kmipkit.AttributeOption {
+		return kmipkit.WithAttribute(kmipkit.DateTime(kmipkit.TagActivationDate, time.Unix(seconds, 0)))
+	}
+	// said is what a list of the message that left has of a tag.
+	said := func(list, tag kmipkit.Tag) string {
+		message := must(kmipkit.Decode(kmipkit.EncodingTTLV, transport.last))
+		found := message.Child(kmipkit.TagBatchItem).Child(kmipkit.TagRequestPayload).Child(list).Children(tag)
+		values := []string{}
+		for _, item := range found {
+			written := must(kmipkit.Encode(item, kmipkit.EncodingTTLV))
+			values = append(values, fmt.Sprintf("%x", written[8:]))
+		}
+		return strings.Join(values, " ")
+	}
+	const mask, activation = kmipkit.TagCryptographicUsageMask, kmipkit.TagActivationDate
+	client.CreateAESKeyFor(ctx, 256, kmipkit.KeyPurposeEncrypt, kmipkit.WithActive(),
+		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt), date(1000))
+	expect(t, said(kmipkit.TagAttributes, mask) == "0000000400000000", said(kmipkit.TagAttributes, mask))
+	expect(t, said(kmipkit.TagAttributes, activation) == "00000000000003e8", said(kmipkit.TagAttributes, activation))
+	client.CreateRSAKeyPair(ctx, 3072, kmipkit.KeyPurposeSign, kmipkit.WithKeyPairUsage(
+		kmipkit.CryptographicUsageMaskSign|kmipkit.CryptographicUsageMaskCertificateSign, kmipkit.CryptographicUsageMaskVerify))
+	expect(t, said(kmipkit.TagPrivateKeyAttributes, mask) == "0000100100000000", said(kmipkit.TagPrivateKeyAttributes, mask))
+	expect(t, said(kmipkit.TagPublicKeyAttributes, mask) == "0000000200000000", said(kmipkit.TagPublicKeyAttributes, mask))
+	client.Locate(ctx, kmipkit.NewLocateRequest(date(1000), date(2000)))
+	expect(t, said(kmipkit.TagAttributes, activation) == "00000000000003e8 00000000000007d0", said(kmipkit.TagAttributes, activation))
+}
+
 // Functions of the program.
 
 func TestCommonHookThatThrows(t *testing.T) {

@@ -3,9 +3,8 @@
 Part of the [C++ guide](../cpp.md). See also [the shortcuts, language by
 language](../shortcuts.md).
 
-The 22 operations used most often have fluent builder methods directly on
-`kmipkit::Client` and `kmipkit::AsyncPool`: 29 shortcuts, since *Create* has
-three. Each builder fills the underlying
+The operations used most often have fluent builder methods directly on
+`kmipkit::Client` and `kmipkit::AsyncPool`. Each builder fills the underlying
 request struct, lets you refine fields with chained methods, and sends the
 request with `.send()` (returning `Response` on `Client` or
 `std::future<Response>` on `AsyncPool`). Before sending, inspect or check any
@@ -33,7 +32,7 @@ gcm.random_iv = true; // the server makes the IV
 auto enc = client.encrypt(key, data).cryptographic_parameters(gcm).send();
 ```
 
-## The 29 shortcuts
+## The shortcuts
 
 | Shortcut | Operation | Example |
 |---|---|---|

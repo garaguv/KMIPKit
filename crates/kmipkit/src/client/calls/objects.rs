@@ -443,8 +443,31 @@ for_both_clients! {
     }
 }
 
-calls_with_attributes!(required:
-    CreateRequest, RegisterRequest, ImportRequest, LocateRequest, DeriveKeyRequest,
+/// Adds what a program says of a new object. An object has one *Cryptographic
+/// Usage Mask* and one *Activation Date*: the last one said takes the place of
+/// the one there is, as after `create_aes_key_for` or `active`.
+fn say(attributes: &mut Vec<Attribute>, attribute: Attribute) {
+    let only_one = matches!(
+        attribute,
+        Attribute::CryptographicUsageMask(_) | Attribute::ActivationDate(_)
+    );
+    let there = attributes
+        .iter_mut()
+        .find(|own| only_one && own.tag() == attribute.tag());
+    match there {
+        Some(own) => *own = attribute,
+        None => attributes.push(attribute),
+    }
+}
+
+/// Adds what an object that is looked for has: two dates are a range.
+fn look_for(attributes: &mut Vec<Attribute>, attribute: Attribute) {
+    attributes.push(attribute);
+}
+
+calls_with_attributes!(required look_for: LocateRequest);
+calls_with_attributes!(required say:
+    CreateRequest, RegisterRequest, ImportRequest, DeriveKeyRequest,
     CreateSplitKeyRequest, CreateUserRequest, CreateGroupRequest, CreateCredentialRequest
 );
 calls_with_attributes!(optional:
@@ -482,6 +505,9 @@ macro_rules! calls_that_can_activate {
                 /// the date as one that has passed, the object is there and is
                 /// *Pre-Active*: its attribute *State* says so, and
                 /// [`Client::activate`] activates it.
+                /// A server may refuse the date instead, as PyKMIP 0.11.0 does
+                /// (Invalid Field): nothing is made then, and the program asks
+                /// again without it and sends an Activate.
                 pub fn active(self) -> Self {
                     self.attribute(Attribute::already_active())
                 }
@@ -503,21 +529,21 @@ impl<C> Call<'_, CreateKeyPairRequest, C> {
     /// Adds an attribute for both keys.
     pub fn attribute(mut self, attribute: impl Into<Attribute>) -> Self {
         let attributes = &mut self.request.common_attributes;
-        attributes.get_or_insert_default().push(attribute.into());
+        say(attributes.get_or_insert_default(), attribute.into());
         self
     }
 
     /// Adds an attribute for the private key.
     pub fn private_key_attribute(mut self, attribute: impl Into<Attribute>) -> Self {
         let attributes = &mut self.request.private_key_attributes;
-        attributes.get_or_insert_default().push(attribute.into());
+        say(attributes.get_or_insert_default(), attribute.into());
         self
     }
 
     /// Adds an attribute for the public key.
     pub fn public_key_attribute(mut self, attribute: impl Into<Attribute>) -> Self {
         let attributes = &mut self.request.public_key_attributes;
-        attributes.get_or_insert_default().push(attribute.into());
+        say(attributes.get_or_insert_default(), attribute.into());
         self
     }
 

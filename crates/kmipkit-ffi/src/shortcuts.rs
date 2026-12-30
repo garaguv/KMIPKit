@@ -417,8 +417,9 @@ pub unsafe extern "C" fn kmip_create_key_pair_request_set_rsa(
 /// *Create Key Pair* of `curve` (`KMIP_RECOMMENDED_CURVE_P_256`...), with its
 /// length, to sign (`KMIP_KEY_PURPOSE_SIGN`) or to agree on a secret
 /// (`KMIP_KEY_PURPOSE_KEY_AGREEMENT`). A curve of less than 224 bits, or whose
-/// name does not say its length, is refused: for Curve25519 and Curve448, see
-/// `kmip_create_key_pair_request_set_algorithm_of`. The rest is as in
+/// name does not say its length, is refused: for Curve25519 and Curve448 in KMIP 3.0, see
+/// `kmip_create_key_pair_request_set_algorithm_of`; in 2.x a pair of *ECDH* of
+/// 256 bits with the curve is the way. The rest is as in
 /// `kmip_create_key_pair_request_set_rsa`.
 ///
 /// # Safety

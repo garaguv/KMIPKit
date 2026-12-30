@@ -4,7 +4,7 @@ C++20 client library for **KMIP 2.0, 2.1, and 3.0** over the KMIPKit C ABI (`kmi
 
 ## Features
 
-- **KMIP 2.0, 2.1 and 3.0**: all 66 KMIP operations (client-to-server and server-to-client), 24 fluent shortcuts, batching with typed receipts, a hook that checks every request before it leaves, TTLV / JSON / XML encodings over TLS and HTTPS.
+- **KMIP 2.0, 2.1 and 3.0**: all 66 KMIP operations (client-to-server and server-to-client), fluent shortcuts for those used most, batching with typed receipts, a hook that checks every request before it leaves, TTLV / JSON / XML encodings over TLS and HTTPS.
 - **A C++20 API**: RAII handles (`Client`, `Pool`, `AsyncPool`, `Listener`, `Batch`, `Secret`), typed exception hierarchy (`kmipkit::Error` and subclasses with `ErrorOrigin` and `UnreadAnswer`), `std::future<T>` + `std::stop_token` asynchronous pool, C++20 designated initializers, and public headers that never include the C header.
 - **Envelope encryption** (from 1.1.0 on): `kmipkit::Envelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again ([envelope encryption](../../docs/cpp/envelope.md)).
 - **From 1.3.0 on**: [the keys of a server moved to another](../../docs/cpp/transfer.md), [a key of the KMS taken to a cloud](../../docs/cpp/byok.md), [JSON Web Tokens signed in the KMS](../../docs/cpp/jwt.md), [a key of the KMS for a TLS library](../../docs/cpp/platform-keys.md) and [a row found by an encrypted value](../../docs/cpp/envelope.md#finding-a-row-by-its-value).

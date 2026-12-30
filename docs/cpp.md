@@ -239,7 +239,7 @@ answers.
 
 Every operation has a request struct (`CreateRequest`, `GetRequest`, ...) and a
 method on `Client` (`client.create(req)`, `client.get(req)`). The ones used
-most also have fluent shortcuts ending in `.send()`, 24 in all:
+most also have fluent shortcuts ending in `.send()`:
 
 ```cpp
 using namespace kmipkit;

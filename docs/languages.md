@@ -386,7 +386,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A request sent by the blocking pool itself: `pool_sends_by_itself`.
 - Each common request from the few values it needs: `shortcut_of_each_operation`.
 - *Cryptographic Parameters* ready to use: `parameters_ready_to_use`, `parameters_in_a_request`.
-- A key, or a pair, of one kind made in one call: `keys_made_for_one_thing`.
+- A key, or a pair, of one kind made in one call: `keys_made_for_one_thing`, `usage_and_date_said_again`.
 - Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_names_by_index`, `batch_that_is_empty`.
 - The payload of an answer of a batch that could not be read: `batch_answer_that_cannot_be_read`.
 - A receipt of another batch is refused: `batch_with_the_receipt_of_another`.

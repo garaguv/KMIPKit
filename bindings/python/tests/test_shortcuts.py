@@ -101,7 +101,7 @@ from .conftest import Servers
 ENCRYPT_DECRYPT = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
 
 # ---------------------------------------------------------------------------
-# The 29 starts, by their Rust name
+# The starts, by their Rust name
 # ---------------------------------------------------------------------------
 
 #: Each start of docs/rust/shortcuts.md marked "all": its Rust name, the Python
