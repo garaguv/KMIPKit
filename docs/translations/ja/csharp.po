@@ -42,10 +42,8 @@ msgid "Pure managed C#. A key store, or a provider that `SslStream` could use: t
 msgstr "純粋なマネージドの C# でも、キーストアでも、`SslStream` が使えるプロバイダーでもありません。操作はサーバーのものです。`System.Security.Cryptography` の 2 つのクラス [`KmipRsa` と `KmipECDsa`](1) は、KMS に留まる鍵を使います。プログラムの中で計算するのは、[エンベロープ暗号化とブラインドインデックス](2)、その 2 つのクラス、`KmipEd25519`、または [`JwsKey`](3) の公開鍵だけで済むもの、そして署名する長いメッセージのハッシュです。.NET にクラスがない Ed25519 の鍵は [`KmipEd25519`](4) です。KMIP サーバーでもありません。"
 
 #: docs/csharp.md
-#, fuzzy
-#| msgid "Version 1.6.1 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.6.1`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.1 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.6.1`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against five servers so far ([what was tested](4)). See [stability](5)."
-msgstr "バージョン 1.6.1（最初の安定版リリースは 1.0.0）: NuGet の `KmipKit` で、タグは `csharp-v1.6.1`、[変更履歴](1)があります。パッケージには、同じ ABI（`Abi.AbiVersion`、2）の `kmipkit_c` が必要で、別に `c-v1.6.1` としてリリースされます（[リリース](2)）。プログラムを壊すのは MAJOR バージョンだけですが、[MINOR がより厳しくなることはあります](3)。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
+msgstr "バージョン 1.6.1（最初の安定版リリースは 1.0.0）: NuGet の `KmipKit` で、タグは `csharp-v1.6.1`、[変更履歴](1)があります。パッケージには、同じ ABI（`Abi.AbiVersion`、2）の `kmipkit_c` が必要で、別に `c-v1.6.1` としてリリースされます（[リリース](2)）。プログラムを壊すのは MAJOR バージョンだけですが、[MINOR がより厳しくなることはあります](3)。これまでに 5 つのサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
 
 #: docs/csharp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."

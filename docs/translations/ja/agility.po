@@ -5622,18 +5622,16 @@ msgid "An elliptic curve pair is *unknown*, unless the algorithm says the curve 
 msgstr "楕円曲線の鍵ペアは、アルゴリズムが曲線を示すもの（Ed25519）を除き、*unknown* です。レシピでは曲線を指定できないためです。"
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "Of the servers verified, only Eviden KMS says what it is in a *Query*. Utimaco's ESKM and the PQCToday server do not, so what their *Query* does not settle is *unknown*."
 msgid "Of the servers verified, only Eviden KMS is recognised by its *Query*. Utimaco's ESKM and the PQCToday server do not say what they are, and keytend-kmip-server and PyKMIP do not say their version, so their profiles do not identify them. What the *Query* does not settle is *unknown*."
-msgstr "検証したサーバーのうち、*Query* で自身が何であるかを述べるのは Eviden KMS だけです。Utimaco の ESKM と PQCToday のサーバーは述べないので、その *Query* で決まらないものは *unknown* です。"
+msgstr "検証したサーバーのうち、*Query* で認識できるのは Eviden KMS だけです。Utimaco の ESKM と PQCToday のサーバーは自身が何であるかを述べず、keytend-kmip-server と PyKMIP はバージョンを述べないので、それらのプロファイルでは識別できません。*Query* で決まらないものは *unknown* です。"
 
 #: docs/agility.md
 msgid "A program that knows its server can say it, with a [profile](1) that it loads. The profile has the product as the page of the server names it, and the *Vendor Identification* that the server answers. For PyKMIP, from 1.6.1 on:"
-msgstr ""
+msgstr "自分のサーバーが何かを知っているプログラムは、[プロファイル](1)を読み込んで、それを示せます。プロファイルには、サーバーのページにあるとおりの製品の名前と、サーバーが返す *Vendor Identification* を書きます。PyKMIP では、1.6.1 以降、次のとおりです:"
 
 #: docs/agility.md
 msgid "The check then compares with what was measured. With keytend-kmip-server, the *Vendor Identification* is the name of the product, and the version `\"0.10.0\"`."
-msgstr ""
+msgstr "その後、検査は測定した結果と比較します。keytend-kmip-server では、*Vendor Identification* は製品の名前で、バージョンは `\"0.10.0\"` です。"
 
 #: docs/agility.md
 msgid "How, in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). A program that registers no KMS answers that it has none to check."

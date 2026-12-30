@@ -1162,10 +1162,8 @@ msgid "**Loading the same profile twice gives the first.** The file of a built-i
 msgstr "**同じプロファイルを 2 回読み込むと、最初のものが得られます。** 組み込みのプロファイルのファイルを読み込むと、組み込みのプロファイルが得られます。"
 
 #: docs/profiles.md
-#, fuzzy
-#| msgid "**One profile per product and version.** A profile of a product and version the library already has (built in or loaded) is refused, unless it says exactly the same: a loaded profile never replaces one. Another version of the same product is another profile, found by the same name."
 msgid "**One profile per product and version.** A profile of a product and version the library already has (built in or loaded) is refused, unless it says exactly the same: a loaded profile never replaces one. The exception, from 1.6.1 on, is a built-in profile that says nothing, as that of PyKMIP (no setting, no vendor and no way to identify the server): the one that the program loads wins, and it is what `find` gives. Another version of the same product is another profile, found by the same name."
-msgstr "**製品とバージョンごとに、プロファイルは 1 つです。** ライブラリに（組み込みでも読み込んだものでも）すでにある製品とバージョンのプロファイルは、まったく同じ内容でない限り拒否されます。読み込んだプロファイルが、既存のものを置き換えることは決してありません。同じ製品の別のバージョンは別のプロファイルで、同じ名前で見つかります。"
+msgstr "**製品とバージョンごとに、プロファイルは 1 つです。** ライブラリに（組み込みでも読み込んだものでも）すでにある製品とバージョンのプロファイルは、まったく同じ内容でない限り拒否されます。読み込んだプロファイルが、既存のものを置き換えることは決してありません。1.6.1 以降、例外は、PyKMIP のもののように、何も述べない組み込みのプロファイル（設定も、ベンダーも、サーバーを識別する方法もないもの）です。その場合は、プログラムが読み込んだものが優先され、`find` もそれを返します。同じ製品の別のバージョンは別のプロファイルで、同じ名前で見つかります。"
 
 #: docs/profiles.md
 msgid "**At most 256 profile files** are loaded in one program, since none is freed."
@@ -1237,7 +1235,7 @@ msgstr "マスク（§5.4.1.6.4、§5.5.1.6.4）"
 
 #: docs/profiles.md
 msgid "the names of the bits: `\"Encrypt\\|Decrypt\"`, in XML `\"Encrypt Decrypt\"`; a bit without a name in the version of the message in hexadecimal, and a mask with no other in JSON as a number"
-msgstr ""
+msgstr "ビットの名前: `\"Encrypt\\|Decrypt\"`、XML では `\"Encrypt Decrypt\"`。メッセージのバージョンで名前のないビットは 16 進数で、ほかのビットがないマスクは、JSON では数値で"
 
 #: docs/profiles.md
 msgid "`mask_names`: `MaskNames::Number` writes `12`"
@@ -1936,10 +1934,8 @@ msgid "the same, with `version` null"
 msgstr "同じもの。`version` は null"
 
 #: docs/profiles/format.md
-#, fuzzy
-#| msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. Loaded once, it also serves [crypto-agility](1), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) says more."
 msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one) or that one is built in and says nothing (no setting, no vendor, no `identifies`), and then the one loaded wins, from 1.6.1 on; a program loads at most 256 profile files. Loaded once, it also serves [crypto-agility](1), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) says more."
-msgstr "読み込んだプロファイルは、プログラムが動作している間、ライブラリのものです。`find` と検出は、組み込みのものと同じように扱います。同じプロファイルを 2 回読み込むと、最初のものが得られます。ライブラリにすでにある製品とバージョンのプロファイルは、まったく同じ内容でない限り拒否されます（組み込みのプロファイルのファイルを読み込むと、組み込みのものが得られます）。1 つのプログラムで読み込めるのは、最大 256 個のプロファイルのファイルです。1.6.0 以降は、1 回読み込めば、2 つのライブラリのどちらを先に使っても、[クリプトアジリティ](1)でも使えます（C では、`kmip_loaded_also(kmip_agility_loaded)` を 1 回呼び出した後）。詳しくは [docs/profiles.md](2) にあります。"
+msgstr "読み込んだプロファイルは、プログラムが動作している間、ライブラリのものです。`find` と検出は、組み込みのものと同じように扱います。同じプロファイルを 2 回読み込むと、最初のものが得られます。ライブラリにすでにある製品とバージョンのプロファイルは、まったく同じ内容でない限り拒否されます（組み込みのプロファイルのファイルを読み込むと、組み込みのものが得られます）。ただし、1.6.1 以降、すでにあるものが組み込みで、何も述べていなければ（設定も、ベンダーも、`identifies` もない）、読み込んだものが優先されます。1 つのプログラムで読み込めるのは、最大 256 個のプロファイルのファイルです。1.6.0 以降は、1 回読み込めば、2 つのライブラリのどちらを先に使っても、[クリプトアジリティ](1)でも使えます（C では、`kmip_loaded_also(kmip_agility_loaded)` を 1 回呼び出した後）。詳しくは [docs/profiles.md](2) にあります。"
 
 #: docs/probe.md
 msgid "The profile probe: `kmipkit-probe`"
@@ -2726,10 +2722,8 @@ msgid "[adding-a-server.md](1) has the whole way, with the server's preparation 
 msgstr "[adding-a-server.md](1) に、サーバーの準備と結果の読み方を含む、全体の手順があります。その後、誰もが測定せずに使えるように、[コントリビュートしてください](2)。"
 
 #: docs/probe.md
-#, fuzzy
-#| msgid "If the library already has a profile of that product and version, it does not load another that says something else. The report says where the two differ. To try yours all the same, give it another name with `--product`."
 msgid "If the library already has a profile of that product and version, it does not load another that says something else, unless the built-in one sets nothing: then yours wins (from 1.6.1 on). The report says where the two differ. To try yours all the same, give it another name with `--product`."
-msgstr "ライブラリにその製品とバージョンのプロファイルがすでにある場合、内容の異なるものは読み込みません。両者がどこで異なるかは、レポートが示します。それでも自分のものを試すには、`--product` で別の名前を付けてください。"
+msgstr "ライブラリにその製品とバージョンのプロファイルがすでにある場合、内容の異なるものは読み込みません。ただし、1.6.1 以降、組み込みのものが何も設定しなければ、自分のものが優先されます。両者がどこで異なるかは、レポートが示します。それでも自分のものを試すには、`--product` で別の名前を付けてください。"
 
 #: docs/probe.md
 msgid "Those of the connection have the names of `kmipkit-verify`, and there are some more. Each can be given in the environment too: `--tls-port` is `KMIPKIT_PROBE_TLS_PORT`. A flag wins. The variable of an option without a value is `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`, in any case; with anything else, or empty, the command says so and does nothing. So it does with a variable `KMIPKIT_PROBE_...` of no option, or that is not UTF-8, and with an option that is missing its value (a value that begins with `--` is given as `--product=--x`): what was lost could be `--read-only`. A program with more rights than who started it (setuid) reads none of the variables, from 1.6.0 on."
@@ -3596,18 +3590,16 @@ msgid "TTLV over TLS; TTLV, JSON and XML over HTTPS"
 msgstr "TLS での TTLV。HTTPS での TTLV、JSON、XML"
 
 #: docs/interop.md
-#, fuzzy
-#| msgid "5444 of 6812 checks of the suite `kmip` pass, all the standard way, with the same outcome over the four transports. The first server that speaks XML to the library. [Report and analysis](1)."
 msgid "5432 of 6812 checks of the suite `kmip` pass, all the standard way, with the same outcome over the four transports. The first server that speaks XML to the library. [Report and analysis](1)."
-msgstr "スイート `kmip` の 6812 の検査のうち 5444 に合格、すべて標準の方法で、4 つのトランスポートで結果は同じ。ライブラリと XML でやり取りした最初のサーバーです。[レポートと分析](1)。"
+msgstr "スイート `kmip` の 6812 の検査のうち 5432 に合格、すべて標準の方法で、4 つのトランスポートで結果は同じ。ライブラリと XML でやり取りした最初のサーバーです。[レポートと分析](1)。"
 
 #: docs/interop.md
 msgid "Eviden KMS 5.31.0, the suite `kmip` in the eight languages with a build of KMIPKit 1.6.1, and the other suites in Rust"
-msgstr ""
+msgstr "Eviden KMS 5.31.0、KMIPKit 1.6.1 のビルドを使用: スイート `kmip` を 8 つの言語で、ほかのスイートを Rust で"
 
 #: docs/interop.md
 msgid "2577 of 3336 checks of the suite `kmip` pass (1756 the standard way), with the same outcome in the eight. [What changed since 1.5.0](1)."
-msgstr ""
+msgstr "スイート `kmip` の 3336 の検査のうち 2577 に合格（標準の方法では 1756）、8 つの言語で同じ。[1.5.0 から変わったこと](1)。"
 
 #: docs/interop.md
 msgid "No other server has been tested."
@@ -5514,10 +5506,8 @@ msgid "**PyKMIP 0.11.0**, in KMIP 2.0, over TTLV: of 535 checks, 118 pass, all t
 msgstr "**PyKMIP 0.11.0**、KMIP 2.0、TTLV: 535 の検査のうち 118 が合格し、すべて標準の方法です（[分析](1)）。[起動の方法](2)。"
 
 #: verifications/README.md
-#, fuzzy
-#| msgid "**keytend-kmip-server 0.10.0-rc.1**, a server for tests, in KMIP 2.0, 2.1 and 3.0, over TTLV, JSON and XML: of 6812 checks, 5444 pass, all the standard way, on 2026-12-30 ([the analysis](1))."
 msgid "**keytend-kmip-server 0.10.0-rc.1**, a server for tests, in KMIP 2.0, 2.1 and 3.0, over TTLV, JSON and XML: of 6812 checks, 5432 pass, all the standard way, on 2026-12-30 ([the analysis](1))."
-msgstr "**keytend-kmip-server 0.10.0-rc.1**、テスト用のサーバー、KMIP 2.0、2.1、3.0、TTLV、JSON、XML: 6812 の検査のうち 5444 が合格し、すべて標準の方法です。2026-12-30 の結果です（[分析](1)）。"
+msgstr "**keytend-kmip-server 0.10.0-rc.1**、テスト用のサーバー、KMIP 2.0、2.1、3.0、TTLV、JSON、XML: 6812 の検査のうち 5432 が合格し、すべて標準の方法です。2026-12-30 の結果です（[分析](1)）。"
 
 #: verifications/README.md
 msgid "What another server shows to be an assumption about Eviden KMS in a check is a defect of the check ([decision 0016](1))."
@@ -5537,7 +5527,7 @@ msgstr "次に、このリポジトリから、`C` をその証明書のフォ�
 
 #: verifications/README.md
 msgid "The network has no way out, and this machine reaches the container by its address (on Linux). The store is in memory: it ends with the container."
-msgstr ""
+msgstr "このネットワークから外には出られず、このマシンからは、アドレスでコンテナーに到達します（Linux の場合）。ストアはメモリ上にあり、コンテナーとともに消えます。"
 
 #: verifications/README.md
 msgid "Moving keys from another server"
@@ -6804,10 +6794,8 @@ msgid "The server of [PyKMIP](1) (Apache-2.0), set up as the published report of
 msgstr "[PyKMIP](1)（Apache-2.0）のサーバーを、公開しているレポート（[`docs/interop/pykmip-0.11.0.md`](2)）を作ったときと同じように設定したものです。PyPI の PyKMIP 0.11.0 を、コンテナーで、ポート 5696、クライアント証明書を使う TLS 1.2 での TTLV で動かします。対応しているのは KMIP 1.0 から 1.4 と 2.0 です。KMIPKit が対応しているのは 2.0、2.1、3.0 なので、**試せるのは KMIP 2.0 だけです**。"
 
 #: verifications/pykmip/README.md
-#, fuzzy
-#| msgid "Builds the image, starts the server and waits until it is ready. Makes the certificates in `DIR` first if they are not there, with [`../cosmian/certs.sh`](1). `KMIPKIT_PYKMIP_PORT` is another port than 5696."
 msgid "Builds the image, starts the server and waits until it is ready. Makes the certificates in `DIR` first if they are not there, with [`../cosmian/certs.sh`](1). The container has the address 172.31.97.2, in a network with no way out, which only a Linux machine reaches."
-msgstr "イメージをビルドし、サーバーを起動し、準備ができるまで待ちます。`DIR` に証明書がなければ、先に [`../cosmian/certs.sh`](1) で作ります。`KMIPKIT_PYKMIP_PORT` は、5696 とは別のポートを指定します。"
+msgstr "イメージをビルドし、サーバーを起動し、準備ができるまで待ちます。`DIR` に証明書がなければ、先に [`../cosmian/certs.sh`](1) で作ります。コンテナーのアドレスは 172.31.97.2 で、外に出られないネットワークの中にあり、Linux のマシンからだけ到達できます。"
 
 #: verifications/pykmip/README.md
 msgid "Python 3.12 and PyKMIP 0.11.0, with a user that is not root."
@@ -6830,10 +6818,8 @@ msgid "`cargo xtask server-pages --report OUTPUT/rust/pykmip-0.11.0-results.md` 
 msgstr "`cargo xtask server-pages --report OUTPUT/rust/pykmip-0.11.0-results.md` は、Rust のレポートの表と検査を、[サーバーのページ](1)にコピーします。"
 
 #: verifications/pykmip/README.md
-#, fuzzy
-#| msgid "What the server stores and its log (`/data/server.log`, which says why a request was not read) are in the container, and go with it. The container has no way out to the network. Never run it with another server on the same port."
 msgid "What the server stores and its log (`/data/server.log`, which says why a request was not read) are in the container, and go with it. The container has no way out to the network: `start.sh` makes an internal one, and starts nothing in one of the same name that is not."
-msgstr "サーバーが保存するものと、そのログ（`/data/server.log`。リクエストを読み取れなかった理由を示します）はコンテナーの中にあり、コンテナーとともに消えます。コンテナーから外のネットワークには出られません。同じポートで、ほかのサーバーといっしょに実行することは決してしないでください。"
+msgstr "サーバーが保存するものと、そのログ（`/data/server.log`。リクエストを読み取れなかった理由を示します）はコンテナーの中にあり、コンテナーとともに消えます。コンテナーから外のネットワークには出られません。`start.sh` は内部ネットワークを作ります。同じ名前のネットワークがあっても、それが内部のものでなければ、そこでは何も起動しません。"
 
 #: verifications/post-quantum/README.md
 msgid "A key pair of ML-DSA-65 and one of ML-KEM-768"

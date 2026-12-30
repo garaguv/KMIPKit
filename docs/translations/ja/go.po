@@ -42,10 +42,8 @@ msgid "Pure Go: `CGO_ENABLED=0` does not build it ([cgo, what it costs](1)). A c
 msgstr "純粋な Go ではありません。`CGO_ENABLED=0` ではビルドできません（[cgo とその代償](1)）。暗号ライブラリでもなく、計算するのはサーバーです。例外は、プログラムの中で作る、[エンベロープ](2)がシールするデータと、[ブラインドインデックス](3)のフィンガープリントです。KMIP サーバーでもありません。"
 
 #: docs/go.md
-#, fuzzy
-#| msgid "Version 1.6.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against five servers so far ([what was tested](4)). See [stability](5)."
-msgstr "バージョン 1.6.1（`kmipkit.ModuleVersion`。最初の安定版は 1.0.0）: `go get` が取得するタグ `bindings/go/v1.6.1` です（[インストール](1)）。それぞれのリリースはタグ `bindings/go/vX.Y.Z` で、[変更履歴](2)があります。プログラムには、ビルドの対象の ABI の `kmipkit_c` が必要です（[リリース](3)）。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
+msgstr "バージョン 1.6.1（`kmipkit.ModuleVersion`。最初の安定版は 1.0.0）: `go get` が取得するタグ `bindings/go/v1.6.1` です（[インストール](1)）。それぞれのリリースはタグ `bindings/go/vX.Y.Z` で、[変更履歴](2)があります。プログラムには、ビルドの対象の ABI の `kmipkit_c` が必要です（[リリース](3)）。これまでに 5 つのサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
 
 #: docs/go.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Node.js](7)."
@@ -1212,10 +1210,8 @@ msgid "**A loaded profile belongs to the library** for as long as the program ru
 msgstr "**読み込んだプロファイルは**、プログラムが動作している限り **ライブラリのものになります**。`FindProfile`、`Profiles()`（組み込みのものの後）、`Options.Profile`、`DetectProfile`、ヒントは、組み込みのものと同じようにそれを知っていて、解放されることも変わることも決してありません。`BuiltIn()` は `false` です。読み込みは、どの goroutine からでも安全です。"
 
 #: docs/go/connecting.md
-#, fuzzy
-#| msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one."
 msgid "**Loading the same profile twice gives the first**, and the file of a built-in profile gives the built-in one. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one, but for a built-in one that sets nothing (from 1.6.1 on)."
-msgstr "**同じプロファイルを 2 回読み込むと、最初のものが返され**、組み込みのプロファイルのファイルでは、組み込みのものが返されます。ライブラリにすでにある製品とバージョンのプロファイルは、まったく同じ内容でない限り拒否されます。読み込んだプロファイルが、既存のものに代わることは決してありません。"
+msgstr "**同じプロファイルを 2 回読み込むと、最初のものが返され**、組み込みのプロファイルのファイルでは、組み込みのものが返されます。ライブラリにすでにある製品とバージョンのプロファイルは、まったく同じ内容でない限り拒否されます。読み込んだプロファイルが、既存のものに代わることは決してありません。ただし、1.6.1 以降、何も設定しない組み込みのものは例外です。"
 
 #: docs/go/connecting.md
 msgid "**The file is checked as strictly as a built-in one**: a file may come from anyone. It is refused with an error of kind `StatusInvalidArgument` if it is not in the format, if it sets what a profile never sets (TLS, credentials, the server's address, `IdentifierCheck`, `KeepUnreadAnswer`), or after the 256th file; the message says where (for a file, after its name):"

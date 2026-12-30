@@ -42,10 +42,8 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr "KMIP サーバーでも、プロキシでも、鍵のストアでも、暗号ライブラリでもありません。鍵を作り、使うのはサーバーです。プログラムの中で計算するもの（TLS、[エンベロープ暗号化](1)とそのブラインドインデックス、署名の検証）は OpenSSL のものです。C++ には、この上に作られた[バインディング](2)があります。C++ から C のヘッダーをインクルードすることもできます。"
 
 #: docs/c-abi.md
-#, fuzzy
-#| msgid "Version 1.6.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
 msgid "Version 1.6.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against five servers so far ([what was tested](4))."
-msgstr "バージョン 1.6.1（最初の安定版リリースは 1.0.0）、ABI は 2 で、1.5.0 より前は 1 です（`KMIP_ABI_VERSION`）。リリースには `c-vX.Y.Z` のタグが付き、GitHub に Linux、macOS、Windows 用のビルド済みライブラリがあります。システムのパッケージにも、C のパッケージマネージャーにもありません。それぞれのリリースには、[変更履歴](1)の節があります（[リリース](2)）。ABI の番号が変わるのは、古いヘッダーでビルドしたプログラムがライブラリを使えなくなる場合だけです（[安定性](3)）。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。"
+msgstr "バージョン 1.6.1（最初の安定版リリースは 1.0.0）、ABI は 2 で、1.5.0 より前は 1 です（`KMIP_ABI_VERSION`）。リリースには `c-vX.Y.Z` のタグが付き、GitHub に Linux、macOS、Windows 用のビルド済みライブラリがあります。システムのパッケージにも、C のパッケージマネージャーにもありません。それぞれのリリースには、[変更履歴](1)の節があります（[リリース](2)）。ABI の番号が変わるのは、古いヘッダーでビルドしたプログラムがライブラリを使えなくなる場合だけです（[安定性](3)）。これまでに 5 つのサーバーに対してテストしました（[テストしたもの](4)）。"
 
 #: docs/c-abi.md
 msgid "Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
