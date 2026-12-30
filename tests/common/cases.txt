@@ -377,6 +377,12 @@ do Loads, as the text of a profile, that of each line, which has a key twice.
 then It is refused, and the message is one line that has the key as the line writes it: what is in a file cannot pass for another line of the library.
 data 22785c6e795c655b33316d5c75323032387a223a20310a22785c6e795c655b33316d5c75323032387a223a20320a x\ny\u{1b}[31m\u{2028}z:
 
+case profile_without_settings
+row The profiles of the servers known, one from a file or a text
+server test
+do For `keytend-kmip-server` 0.10.0 and `PyKMIP` 0.11.0, finds the profile, and sends a Create with a mask and an enumeration, in JSON and in XML, to the server `echo`, over a connection with the profile and over one without.
+then The profile is built in and is that of the name of the product in lower case with `_`; it sets nothing, neither for the agreement on the version, and has no vendor and no identity of the server. The server got the same from both connections.
+
 case request_with_an_empty_identifier
 row An identifier that is an empty text is sent
 server none

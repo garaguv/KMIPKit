@@ -135,6 +135,9 @@ Semantic Versioning, by **compatibility**, not by importance:
 | MINOR | Something is added and nothing breaks, but for [one exception](#where-a-minor-may-be-stricter). | A new operation, a new setting, **the support of another KMIP version**, if no program has to change for it. |
 | PATCH | A fix. | A wrong field read; a crash. |
 
+1.6.1 is the exception to the last row: with its fixes it brings two profiles of servers that set nothing
+([profiles](profiles.md#profiles)). Nothing breaks, and an addition asks for a MINOR again after it.
+
 A new KMIP version that adds a field to a message reaches every package:
 the Rust crate, the C ABI and the bindings. In C and the bindings a program
 that does not use the field stays as it is, and that is a MINOR. In Rust, a

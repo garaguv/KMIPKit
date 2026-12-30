@@ -31,8 +31,8 @@ Every setting, with its default, is in
 [configuration.md](../configuration.md).
 
 When the server is a product the library has a profile for (today
-Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9), name it: the profile sets what
-that server needs beyond KMIP, each setting with its reason, and a server that follows KMIP
+Eviden KMS (formerly Cosmian KMS) 5.30.0, keytend-kmip-server 0.10.0, PyKMIP 0.11.0 and Utimaco ESKM 8.54.9), name it: the profile sets what that server needs
+beyond KMIP, each setting with its reason, and a server that follows KMIP
 needs none ([a server's profile](#a-servers-profile)).
 
 ```rust
@@ -312,6 +312,9 @@ knows. Every point where servers differ, its default and its setting:
 
 Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
 vendor names keep it.
+
+The profiles of keytend-kmip-server 0.10.0 and PyKMIP 0.11.0, from 1.6.1 on, set nothing: those servers were
+measured and need nothing beyond KMIP. A connection with one is the same as without it.
 
 Which profile a server needs, the library can ask it:
 `client.detect_profile()` sends *Query Server Information* and names the

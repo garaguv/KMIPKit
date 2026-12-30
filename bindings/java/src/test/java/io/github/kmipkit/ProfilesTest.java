@@ -313,6 +313,28 @@ class ProfilesTest {
     }
 
     @Test
+    void commonProfileWithoutSettings() {
+        for (String[] known : List.of(new String[] {"keytend-kmip-server", "0.10.0", "keytend_kmip_server"},
+                new String[] {"PyKMIP", "0.11.0", "pykmip"})) {
+            Profile profile = Profile.find(known[0], known[1]);
+            assertEquals(profile, Profile.find(known[2], known[1]));
+            assertEquals(known[2], profile.name());
+            assertTrue(profile.builtIn());
+            assertNull(profile.vendor());
+            assertNull(profile.identifies());
+            assertEquals(List.of(), profile.entries());
+            assertEquals(new Settings(), profile.settings());
+            assertNull(profile.negotiation());
+            for (Encoding encoding : List.of(Encoding.JSON, Encoding.XML)) {
+                try (Client with = Client.connect(TestServer.get().echoOptions(encoding).profile(profile));
+                     Client without = Client.connect(TestServer.get().echoOptions(encoding))) {
+                    assertEquals(sent(without, null), sent(with, null));
+                }
+            }
+        }
+    }
+
+    @Test
     void everyProfileWithWhatItSetsAndWhy() {
         List<Profile> all = Profile.all();
         assertFalse(all.isEmpty());

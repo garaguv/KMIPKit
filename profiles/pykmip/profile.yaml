@@ -1,0 +1,16 @@
+# The profile of PyKMIP: measured, and it needs nothing beyond KMIP, so it
+# sets nothing. The format is docs/profiles/format.md; `cargo xtask codegen`
+# builds it into the library as `kmipkit::profiles::pykmip`.
+#
+# Written by kmipkit-probe. The server speaks KMIP over TLS in TTLV, and of
+# the versions of the library only 2.0, so what a profile says of JSON and XML
+# was not measured. The answer to Query says the Vendor Identification "PyKMIP
+# 0.11.0 Software Server" and no Server Information, and a profile takes the
+# version only from there: there is no `identifies`, and the product was given
+# to the probe by hand.
+format: 1
+product: "PyKMIP"
+versions: ["0.11.0"]
+source: >-
+  kmipkit-probe 1.6.1, run 997e8ead of 2026-12-30: TTLV/TLS (KMIP 2.0); given by hand: the product (PyKMIP), its version (0.11.0), its vendor (OpenKMIP)
+settings: []

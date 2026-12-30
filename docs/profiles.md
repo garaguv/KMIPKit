@@ -178,7 +178,13 @@ The profiles built into the library:
 | Function | Product | Versions known | Vendor tables | What it sets, and the server measured |
 |---|---|---|---|---|
 | `profiles::cosmian_kms(version)` | Cosmian KMS | 5.30.0 | `vendors::cosmian` | [Eviden KMS](interop/cosmian-kms-5.31.0.md#its-profile); 5.31.0 needs the same |
+| `profiles::keytend_kmip_server(version)`, from 1.6.1 on | keytend-kmip-server | 0.10.0, measured in its release candidate 0.10.0-rc.1 | none | [Nothing](interop/keytend-kmip-server-0.10.0-rc.1.md#its-profile). In JSON and XML, a call that sends a *Rotate Name Type* or an *OTP Digest* says `EnumerationNames::Hexadecimal`: the server does not read those two by name |
+| `profiles::pykmip(version)`, from 1.6.1 on | PyKMIP | 0.11.0 | none | [Nothing](interop/pykmip-0.11.0.md#its-profile) |
 | `profiles::utimaco_eskm(version)` | Utimaco ESKM | 8.50.0, 8.54.9 | none | [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md#its-profile) |
+
+**A profile that sets nothing says that the server was measured and needs nothing beyond KMIP.** A connection
+with it writes and reads as one without a profile. It is for a program whose configuration names the server, and
+to know that it was measured: [the hints](diagnostics.md), which say what may help, do not name it.
 
 A server that is not in the table gets its profile from a file
 ([loading one](#loading-a-profile-at-run-time)), which
@@ -247,7 +253,11 @@ connection ever asks the server what it is by itself. What it gives
 | `nearest` | When there is none for that version: the profile of the nearest **older** version known; of two for that version, the first in the order of `profiles` (loaded before built in). Never one for this server: a newer server may have fixed what it works around, or broken something else. Only the program can decide to try it, as with `UnknownVersion`. |
 
 Texts are compared whole, without regard to ASCII case. A server whose
-answer no profile recognises gives what it said, and no product. A
+answer no profile recognises gives what it said, and no product. So it is
+with three of the products of [the table](#profiles), whose profiles have no
+`identifies`, since none says its version in *Server Version*: Utimaco ESKM,
+keytend-kmip-server (its *Vendor Identification* is `keytend-kmip-server`) and
+PyKMIP (`PyKMIP 0.11.0 Software Server`). The program names their profile. A
 refusal of *Query*, or an answer that cannot be read, is the error of
 that call. `profiles::identify(&answer)` does the same with an answer to
 *Query* the program already has: over the asynchronous client, a pool, or

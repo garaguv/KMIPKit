@@ -402,12 +402,67 @@ fn a_profile_knows_only_the_versions_it_was_prepared_for() {
         other => panic!("{other:?}"),
     }
     let names: Vec<_> = profiles::ALL.iter().map(|table| table.name).collect();
-    assert_eq!(names, ["cosmian_kms", "utimaco_eskm"]);
+    assert_eq!(
+        names,
+        [
+            "cosmian_kms",
+            "keytend_kmip_server",
+            "pykmip",
+            "utimaco_eskm"
+        ]
+    );
     // A product may have several versions measured.
     assert_eq!(
         profiles::utimaco_eskm("8.50.0").unwrap().entries().count(),
         profiles::utimaco_eskm("8.54.9").unwrap().entries().count()
     );
+}
+
+#[test]
+fn common_profile_without_settings() {
+    let certificates = Certificates::new();
+    let port = servers::serve_echo(&certificates);
+    for (product, version, profile) in [
+        (
+            "keytend-kmip-server",
+            "0.10.0",
+            profiles::keytend_kmip_server("0.10.0").unwrap(),
+        ),
+        ("PyKMIP", "0.11.0", profiles::pykmip("0.11.0").unwrap()),
+    ] {
+        assert_eq!(profiles::find(product, version).unwrap(), profile);
+        assert_eq!(profiles::find(profile.name(), version).unwrap(), profile);
+        assert_eq!(profile.name(), product.to_lowercase().replace('-', "_"));
+        assert!(profile.table().built_in && profile.table().identifies.is_none());
+        assert_eq!(profile.entries().count(), 0);
+        assert_eq!(profile.settings(), Settings::new());
+        assert_eq!((profile.negotiation(), profile.product()), (None, None));
+        for encoding in [Encoding::Json, Encoding::Xml] {
+            let plain = builder(&certificates, port, encoding);
+            let mut with = plain.clone().profile(profile).connect().unwrap();
+            let mut without = plain.connect().unwrap();
+            assert_eq!(with.settings(), without.settings());
+            assert_eq!(
+                create(&mut with, Settings::new()),
+                create(&mut without, Settings::new())
+            );
+        }
+    }
+}
+
+/// As the two servers answer *Query* (measured on 2026-12-30): neither says the
+/// version where a profile looks for it, and none is suggested.
+#[test]
+fn a_server_that_says_no_version_gets_no_profile() {
+    for vendor in ["keytend-kmip-server", "PyKMIP 0.11.0 Software Server"] {
+        let detected = profiles::identify(&QueryResponse {
+            vendor_identification: Some(vendor.into()),
+            ..QueryResponse::default()
+        });
+        assert_eq!((detected.product, detected.profile()), (None, None));
+        assert_eq!(detected.nearest, None);
+        assert!(detected.to_string().contains(vendor), "{detected}");
+    }
 }
 
 /// A client over TLS to a server that says it is `vendor`, named `name` at

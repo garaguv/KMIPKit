@@ -126,6 +126,52 @@ pub static COSMIAN_KMS: Table = Table {
     ],
 };
 
+/// keytend-kmip-server at `version` (`"0.10.0"`): how a connection talks to it.
+///
+/// Prepared for 0.10.0; any other version is [`Error::UnknownVersion`], and
+/// one not written `major.minor.patch` [`Error::InvalidVersion`].
+/// From `profiles/keytend-kmip-server/profile.yaml`; measured: kmipkit-probe 1.6.1, runs e8db8b3e, 5632b433 and 447b8853 of 2026-12-30, on the release candidate 0.10.0-rc.1: TTLV/TLS (KMIP 3.0, 2.1, 2.0), TTLV/HTTPS (KMIP 3.0, 2.1, 2.0), JSON/HTTPS (KMIP 3.0, 2.1, 2.0), XML/HTTPS (KMIP 3.0, 2.1, 2.0); given by hand: the product (keytend-kmip-server), its version (0.10.0), its vendor (keytend).
+///
+/// It sets nothing: measured, the server needs nothing beyond KMIP.
+pub fn keytend_kmip_server(version: &str) -> Result<Profile, Error> {
+    KEYTEND_KMIP_SERVER.at(version)
+}
+
+/// The table of [`keytend_kmip_server`].
+pub static KEYTEND_KMIP_SERVER: Table = Table {
+    product: "keytend-kmip-server",
+    name: "keytend_kmip_server",
+    vendor: None,
+    versions: &[ProductVersion::new(0, 10, 0)],
+    identifies: None,
+    source: "kmipkit-probe 1.6.1, runs e8db8b3e, 5632b433 and 447b8853 of 2026-12-30, on the release candidate 0.10.0-rc.1: TTLV/TLS (KMIP 3.0, 2.1, 2.0), TTLV/HTTPS (KMIP 3.0, 2.1, 2.0), JSON/HTTPS (KMIP 3.0, 2.1, 2.0), XML/HTTPS (KMIP 3.0, 2.1, 2.0); given by hand: the product (keytend-kmip-server), its version (0.10.0), its vendor (keytend)",
+    built_in: true,
+    entries: &[],
+};
+
+/// PyKMIP at `version` (`"0.11.0"`): how a connection talks to it.
+///
+/// Prepared for 0.11.0; any other version is [`Error::UnknownVersion`], and
+/// one not written `major.minor.patch` [`Error::InvalidVersion`].
+/// From `profiles/pykmip/profile.yaml`; measured: kmipkit-probe 1.6.1, run 997e8ead of 2026-12-30: TTLV/TLS (KMIP 2.0); given by hand: the product (PyKMIP), its version (0.11.0), its vendor (OpenKMIP).
+///
+/// It sets nothing: measured, the server needs nothing beyond KMIP.
+pub fn pykmip(version: &str) -> Result<Profile, Error> {
+    PYKMIP.at(version)
+}
+
+/// The table of [`pykmip`].
+pub static PYKMIP: Table = Table {
+    product: "PyKMIP",
+    name: "pykmip",
+    vendor: None,
+    versions: &[ProductVersion::new(0, 11, 0)],
+    identifies: None,
+    source: "kmipkit-probe 1.6.1, run 997e8ead of 2026-12-30: TTLV/TLS (KMIP 2.0); given by hand: the product (PyKMIP), its version (0.11.0), its vendor (OpenKMIP)",
+    built_in: true,
+    entries: &[],
+};
+
 /// Utimaco ESKM at `version` (`"8.50.0"`): how a connection talks to it.
 ///
 /// Prepared for 8.50.0, 8.54.9; any other version is [`Error::UnknownVersion`], and
@@ -163,7 +209,7 @@ pub static UTIMACO_ESKM: Table = Table {
 };
 
 /// Every profile this library was built with.
-pub static ALL: [&Table; 2] = [&COSMIAN_KMS, &UTIMACO_ESKM];
+pub static ALL: [&Table; 4] = [&COSMIAN_KMS, &KEYTEND_KMIP_SERVER, &PYKMIP, &UTIMACO_ESKM];
 
 /// The vendor tables a profile may name (`vendor:`), by the name of their directory in `vendors/`.
 #[allow(dead_code)]

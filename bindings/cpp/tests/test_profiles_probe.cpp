@@ -169,6 +169,37 @@ int main() {
             KMIP_CHECK_EQ(detected.server_version, std::string("5.30.0"));
             KMIP_CHECK(!detected.profiles.empty());
         }},
+        {"common_profile_without_settings", [&] {
+            struct Known { const char* product; const char* version; const char* name; };
+            for (const auto& [product, version, name] :
+                 {Known{"keytend-kmip-server", "0.10.0", "keytend_kmip_server"},
+                  Known{"PyKMIP", "0.11.0", "pykmip"}}) {
+                const auto profile = Profile::find(product, version);
+                KMIP_CHECK_EQ(Profile::find(name, version).product(), std::string(product));
+                KMIP_CHECK_EQ(profile.name(), std::string(name));
+                KMIP_CHECK(profile.built_in() && profile.vendor().empty());
+                KMIP_CHECK(!profile.identifies() && profile.entries().empty());
+                KMIP_CHECK(profile.settings() == Settings{} && !profile.negotiation());
+                for (const Encoding encoding : {Encoding::Json, Encoding::Xml}) {
+                    auto opts = server.tls_options(server.echo_port);
+                    opts.version = Version::V2_1;
+                    opts.encoding = encoding;
+                    const auto sent = [&] {
+                        try {
+                            (void)Client::connect(opts).create_aes_key(256)
+                                .usage(spec::CryptographicUsageMask::Encrypt).send();
+                        } catch (const ServerError& error) {
+                            return std::string(error.result_message());
+                        }
+                        throw AssertionFailed("not an echo");
+                    };
+                    const std::string plain = sent();
+                    KMIP_CHECK(plain.find("CryptographicUsageMask") != std::string::npos);
+                    opts.with_profile(profile);
+                    KMIP_CHECK_EQ(sent(), plain);
+                }
+            }
+        }},
         {"what_is_wrong_as_values", [&] {
             const auto values_of = [](const auto& call) {
                 try {

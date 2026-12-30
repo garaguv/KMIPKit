@@ -37,9 +37,21 @@ fn the_profiles_there_are_and_that_of_a_file() {
     assert_eq!(all.last(), Some(&mine));
     let text = lab.bare(&["profile", "list"], &[]).out;
     assert!(
-        text.contains("Cosmian KMS  5.30.0") && !text.contains("Example"),
+        text.contains("Cosmian KMS  5.30.0\n") && !text.contains("Example"),
         "{text}"
     );
+    // One that sets nothing says so.
+    for (product, version) in [("keytend-kmip-server", "0.10.0"), ("PyKMIP", "0.11.0")] {
+        let line = format!("{product}  {version}  (needs nothing beyond KMIP)\n");
+        assert!(text.contains(&line), "{text}");
+        let named = format!("{product} {version}");
+        let shown = lab.bare(&["profile", "show", &named], &[]).out;
+        assert!(
+            shown.starts_with(&format!("{named}\nmeasured: kmipkit-probe 1.6.1"))
+                && shown.ends_with("\nit needs nothing beyond KMIP\n"),
+            "{shown}"
+        );
+    }
 
     let show = |version: &str| {
         lab.bare(

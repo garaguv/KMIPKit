@@ -60,7 +60,10 @@ fn list(_: &Args, settings: &Settings) -> Result<Done, Failure> {
     let (mut all, mut text) = (Vec::new(), String::new());
     for table in profiles::tables() {
         let versions = versions(table);
-        let line = format!("{}  {}", table.product, versions.join(", "));
+        let mut line = format!("{}  {}", table.product, versions.join(", "));
+        if table.entries.is_empty() {
+            line.push_str("  (needs nothing beyond KMIP)");
+        }
         text.push_str(&(one_line(&line) + "\n"));
         all.push(json!({"product": table.product, "versions": versions,
             "vendor": table.vendor.map(|vendor| vendor.product),

@@ -157,7 +157,11 @@ impl Product {
                  its version by *Server Version*."
             );
         }
-        let _ = writeln!(out, "///\n/// What it sets:\n///");
+        out.push_str(if settings.is_empty() {
+            "///\n/// It sets nothing: measured, the server needs nothing beyond KMIP.\n"
+        } else {
+            "///\n/// What it sets:\n///\n"
+        });
         for row in settings {
             let versions = match row.until {
                 Some(until) => format!("{} to {}", version_text(row.since), version_text(until)),

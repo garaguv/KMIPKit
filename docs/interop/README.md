@@ -12,8 +12,8 @@ program needs to know before it uses that server.
 | [Eviden KMS 5.31.0](cosmian-kms-5.31.0.md) | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2583 of 3336 (1770 with the library as it is by default) | Built in: `profiles::cosmian_kms` |
 | [Utimaco ESKM 8.54.9](utimaco-eskm-8.54.9.md) | 2.0, 2.1, 3.0 | TTLV over TLS | 1252 of 1887, all with the library as it is by default | Built in: `profiles::utimaco_eskm` |
 | [PQCToday KMIP server 0.17.0](pqctoday-kmip-0.17.0.md) | 3.0 | TTLV over TLS 1.3, a connection for each request | 319 of 614, all with the library as it is by default | None needed |
-| [PyKMIP 0.11.0](pykmip-0.11.0.md) | 2.0 (it has 1.0 to 1.4 too, which KMIPKit has not) | TTLV over TLS 1.2 | 118 of 535, all with the library as it is by default | None needed |
-| [keytend-kmip-server 0.10.0-rc.1](keytend-kmip-server-0.10.0-rc.1.md), a server for tests | 2.0, 2.1, 3.0 | TTLV over TLS; TTLV, JSON and XML over HTTPS | 5444 of 6812, all with the library as it is by default | None needed |
+| [PyKMIP 0.11.0](pykmip-0.11.0.md) | 2.0 (it has 1.0 to 1.4 too, which KMIPKit has not) | TTLV over TLS 1.2 | 118 of 535, all with the library as it is by default | Built in, and sets nothing: `profiles::pykmip` |
+| [keytend-kmip-server 0.10.0-rc.1](keytend-kmip-server-0.10.0-rc.1.md), a server for tests | 2.0, 2.1, 3.0 | TTLV over TLS; TTLV, JSON and XML over HTTPS | 5444 of 6812, all with the library as it is by default | Built in, and sets nothing: `profiles::keytend_kmip_server` |
 
 These are technical results of one exact version of each server, on the date its page says. That a product is named here
 does not mean that its maker endorses or certifies KMIPKit, or is a partner of it. A maker that finds a result

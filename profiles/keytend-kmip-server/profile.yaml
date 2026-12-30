@@ -1,0 +1,24 @@
+# The profile of keytend-kmip-server: measured, and it needs nothing beyond
+# KMIP, so it sets nothing. The format is docs/profiles/format.md;
+# `cargo xtask codegen` builds it into the library as
+# `kmipkit::profiles::keytend_kmip_server`.
+#
+# Written by kmipkit-probe, in three runs of 2026-12-30, one with each of the
+# three forms of JSON and XML that the server can be told to write. The three
+# measured the same. What was measured is the release candidate 0.10.0-rc.1: a
+# profile takes versions as major.minor.patch, so here it is 0.10.0. The
+# answer to Query says the Vendor Identification "keytend-kmip-server", and
+# neither a Server Name nor a Server Version, which is where a profile takes
+# the version from: there is no `identifies`, and the product was given to the
+# probe by hand.
+#
+# The probe tries one enumeration by name, and not all. The verification of the
+# same day found two that the server reads only in hexadecimal in JSON and XML,
+# Rotate Name Type and OTP Digest: a call that sends one asks for that form
+# itself, and the rest of the connection needs no setting.
+format: 1
+product: "keytend-kmip-server"
+versions: ["0.10.0"]
+source: >-
+  kmipkit-probe 1.6.1, runs e8db8b3e, 5632b433 and 447b8853 of 2026-12-30, on the release candidate 0.10.0-rc.1: TTLV/TLS (KMIP 3.0, 2.1, 2.0), TTLV/HTTPS (KMIP 3.0, 2.1, 2.0), JSON/HTTPS (KMIP 3.0, 2.1, 2.0), XML/HTTPS (KMIP 3.0, 2.1, 2.0); given by hand: the product (keytend-kmip-server), its version (0.10.0), its vendor (keytend)
+settings: []

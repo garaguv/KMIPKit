@@ -206,8 +206,8 @@ export KMIP_PROFILE="Cosmian KMS 5.30.0"             # only if the server is Cos
 python quickstart.py
 ```
 
-A server that follows KMIP needs nothing more. One the library has a
-**profile** for (Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9) reads
+A server that follows KMIP needs nothing more. One whose **profile** sets
+something (Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9) reads
 only some of the forms KMIP allows, or writes some of its own: the
 program says which server it is (`Options(profile=Profile.find("Cosmian
 KMS", "5.30.0"))`, what `KMIP_PROFILE` sets above) and the library writes

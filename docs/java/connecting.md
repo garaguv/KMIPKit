@@ -329,6 +329,9 @@ names the versions it knows, for the program to choose one explicitly. For
 a program that reads the server from its configuration, it says so before
 anything connects.
 
+The profiles of keytend-kmip-server 0.10.0 and PyKMIP 0.11.0, from 1.6.1 on, set nothing: those servers were
+measured and need nothing beyond KMIP. A connection with one is the same as without it.
+
 A program that talks to several servers makes one client for each, each
 with its server's profile, and the same calls go to all of them: it never
 asks which server it is talking to. A setting of the options comes before

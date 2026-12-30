@@ -59,11 +59,15 @@ The same day, in Rust:
 
 ## Its profile
 
-None: the server needs no setting. [`kmipkit-probe`](../probe.md) 1.6.1 measured it (run `997e8ead`, 2026-12-30), and
+Built in from 1.6.1 on, `profiles::pykmip("0.11.0")` ([profiles](../profiles.md#profiles)), and it sets nothing: the
+server needs no setting. [`kmipkit-probe`](../probe.md) 1.6.1 measured it (run `997e8ead`, 2026-12-30), and
 its profile has no settings. The negotiation of the version works: asked for 3.0 and for 2.1, the server
 refuses, and it takes 2.0. The other settings are of JSON and XML, which the server does not offer. The product, its
 version and its vendor were given by hand: the server says only its *Vendor Identification*, "PyKMIP 0.11.0 Software
 Server". Of what departs from KMIP, the probe saw K17.
+
+[Detection](../profiles.md#detecting-the-profile-of-a-server) does not suggest it, since the server does not say its
+version in *Server Version*: the program names it.
 
 ## How it was run
 

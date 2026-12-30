@@ -322,6 +322,9 @@ throws `KmipLibraryException` with `ErrorKind.InvalidArgument`, whose message
 lists the known versions so the program can choose one explicitly before
 connecting.
 
+The profiles of keytend-kmip-server 0.10.0 and PyKMIP 0.11.0, from 1.6.1 on, set nothing: those servers were
+measured and need nothing beyond KMIP. A connection with one is the same as without it.
+
 A program talking to several servers creates one `Client` for each with its
 server's profile, and sends the same calls to all of them without branching on
 the server. Settings on `ClientOptions` override the profile, and a

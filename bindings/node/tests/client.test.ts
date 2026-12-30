@@ -282,6 +282,29 @@ test('every setting reaches the wire, of a call and of the connection', async ()
   await assert.rejects(standard.discoverVersions({ call: { maskName: 1 } } as never), /maskName/);
 });
 
+test('common_profile_without_settings', async () => {
+  for (const [product, version, name] of [
+    ['keytend-kmip-server', '0.10.0', 'keytend_kmip_server'],
+    ['PyKMIP', '0.11.0', 'pykmip'],
+  ] as const) {
+    const profile = Profile.find(product, version);
+    assert.equal(Profile.find(name, version).toString(), profile.toString());
+    assert.deepEqual([profile.name, profile.builtIn], [name, true]);
+    assert.deepEqual([profile.vendor, profile.identifies, profile.negotiation], [null, null, 0]);
+    assert.deepEqual(profile.entries(), []);
+    assert.deepEqual(profile.settings(), {});
+    for (const encoding of [Encoding.JSON, Encoding.XML]) {
+      const sent = async (more: Partial<k.Options>) =>
+        echoed(
+          closing(await Client.connect(echo({ encoding, ...more }))).createAesKey(256, {
+            attributes: new k.Attributes().addInteger(Tag.CRYPTOGRAPHIC_USAGE_MASK, USAGE),
+          }),
+        );
+      assert.equal(await sent({ profile }), await sent({}));
+    }
+  }
+});
+
 test('an answer about another object is refused, unless told', async () => {
   const other = closing(
     await Client.connect(server.options({ port: server.otherIdentifier, version: Version.V2_1 })),

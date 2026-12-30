@@ -330,6 +330,9 @@ without trying it. Which profiles exist, what each sets and why:
 [profiles.md](../profiles.md). `profile.entries()` gives the same in the
 program, with the reason of each setting.
 
+The profiles of keytend-kmip-server 0.10.0 and PyKMIP 0.11.0, from 1.6.1 on, set nothing: those servers were
+measured and need nothing beyond KMIP. A connection with one is the same as without it.
+
 ### Detecting a server's profile
 
 `client.detectProfile()` sends one *Query* and gives a `DetectedProfile`:

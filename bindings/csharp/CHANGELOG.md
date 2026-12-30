@@ -16,6 +16,12 @@ interface the binding was generated for (`Abi.AbiVersion`).
 
 ## [1.6.1] - 2026-12-30
 
+### Added
+
+- The [profiles](../../docs/profiles.md#profiles) of keytend-kmip-server 0.10.0 and PyKMIP 0.11.0, for `Profile.Find`.
+  They set nothing: those servers were measured and need nothing beyond KMIP, and a connection with one is the same as
+  without it.
+
 ### Fixed
 
 - A refusal that a server answers in a version of KMIP that this library does not speak (1.x) is an error of the

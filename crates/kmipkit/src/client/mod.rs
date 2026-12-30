@@ -938,10 +938,12 @@ fn profile_sentence() -> String {
 
 /// The profiles of the library, each at its latest version, as a hint
 /// names them: `profiles::cosmian_kms("5.30.0")` for one built in,
-/// `profiles::find("Example KMS", "1.2.0")` for one loaded.
+/// `profiles::find("Example KMS", "1.2.0")` for one loaded. One that changes
+/// nothing would help with nothing, and is left out.
 fn latest_profiles() -> String {
     let profiles: Vec<String> = crate::profiles::tables()
         .iter()
+        .filter(|table| !table.entries.is_empty() || table.vendor.is_some())
         .filter_map(|table| {
             let version = table.versions.iter().max()?;
             Some(if table.built_in {

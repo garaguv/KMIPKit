@@ -352,6 +352,9 @@ server the library knows needs is its **profile**: a product at a version,
 Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
 vendor names keep it.
 
+The profiles of keytend-kmip-server 0.10.0 and PyKMIP 0.11.0, from 1.6.1 on, set nothing: those servers were
+measured and need nothing beyond KMIP. A connection with one is the same as without it.
+
 A program that talks to several servers gives each client its own
 options, and the code that uses them is the same; it never asks which
 server it talks to:

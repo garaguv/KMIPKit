@@ -32,8 +32,8 @@ field, with its default, is in [settings](settings.md); when to change each
 is in [configuration.md](../configuration.md).
 
 When the server is a product the library has a profile for (today
-Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9), the same `Options` says
-so, and the library then does what that product needs where it departs from KMIP
+Eviden KMS (formerly Cosmian KMS) 5.30.0, keytend-kmip-server 0.10.0, PyKMIP 0.11.0, Utimaco ESKM 8.50.0 and 8.54.9), the same `Options` says so, and the library then does
+what that product needs where it departs from KMIP
 ([a server's profile](#a-servers-profile)):
 
 ```go
@@ -386,6 +386,9 @@ program can decide.
 ```text
 error: KMIPKit: the profile of Cosmian KMS was not prepared for 5.31.0; it knows 5.30.0. If Cosmian KMS 5.31.0 behaves as 5.30.0 did, ask for the profile of 5.30.0
 ```
+
+The profiles of keytend-kmip-server 0.10.0 and PyKMIP 0.11.0, from 1.6.1 on, set nothing: those servers were
+measured and need nothing beyond KMIP. A connection with one is the same as without it.
 
 What the options say comes before the profile, and what a call says comes
 before the options ([three levels](../profiles.md#three-levels)): a field

@@ -275,6 +275,31 @@ func TestAProfileKnowsOnlyTheVersionsItWasPreparedFor(t *testing.T) {
 		failure.Message)
 }
 
+func TestCommonProfileWithoutSettings(t *testing.T) {
+	s := needServer(t)
+	for _, known := range []kmipkit.Profile{
+		{Product: "keytend-kmip-server", Version: "0.10.0"},
+		{Product: "PyKMIP", Version: "0.11.0"},
+	} {
+		profile, err := kmipkit.FindProfile(known.Product, known.Version)
+		if err != nil {
+			t.Fatal(err)
+		}
+		name := strings.ReplaceAll(strings.ToLower(known.Product), "-", "_")
+		byName, err := kmipkit.FindProfile(name, known.Version)
+		expect(t, err == nil && *byName == *profile && profile.Name() == name, name)
+		expect(t, profile.BuiltIn() && profile.Vendor() == nil && profile.Identifies() == nil, name)
+		expect(t, len(profile.Entries()) == 0 && profile.Settings() == kmipkit.Settings{} && profile.Negotiation() == 0, name)
+		for _, encoding := range []kmipkit.Encoding{kmipkit.EncodingJSON, kmipkit.EncodingXML} {
+			without := sent(t, s.connect(t, echoOptions(s, encoding)), nil)
+			options := echoOptions(s, encoding)
+			options.Profile = profile
+			with := sent(t, s.connect(t, options), nil)
+			expect(t, with == without, with)
+		}
+	}
+}
+
 func TestHandMadeRequestsBatchesAndPreviewsTakeTheSettings(t *testing.T) {
 	s := needServer(t)
 	client := s.connect(t, echoOptions(s, kmipkit.EncodingJSON))

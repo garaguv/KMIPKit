@@ -17,7 +17,7 @@ What a program should know:
 - **It is the first server of somebody else that speaks XML to the library.** The outcome of every check is the same
   over TTLV on TLS and over TTLV, JSON and XML on HTTPS, in each version, and with the three forms in which the server
   can write its JSON and XML (`compatible`, `readable` and `hex`).
-- **It needs no profile.**
+- **Its profile sets nothing.**
 - **A wrapping key has to have its *Cryptographic Parameters***
   ([K14](#k14-a-wrapping-key-has-to-say-its-cryptographic-parameters)).
 - **In KMIP 3.0, *Deactivate* takes no reason**, so that retiring a key as KMIPKit does it fails
@@ -54,12 +54,16 @@ In Rust, over the four transports. What was not run is in no total.
 
 ## Its profile
 
-None: the server needs no setting. [`kmipkit-probe`](../probe.md) 1.6.1 measured it (run `e8db8b3e`, 2026-12-30) over the
+Built in from 1.6.1 on, `profiles::keytend_kmip_server("0.10.0")` ([profiles](../profiles.md#profiles)), and it sets
+nothing: the server needs no setting of the connection. [`kmipkit-probe`](../probe.md) 1.6.1 measured it (run `e8db8b3e`, 2026-12-30) over the
 four transports, in the three versions, and again with the other two forms of its JSON and XML, and its profile has no
 settings: the server reads the standard forms of names, enumerations, masks, numbers and dates. The probe tries an
 enumeration, not all of them, so it does not see [K21](#k21-two-enumerations-are-not-read-by-name-in-json-and-xml). The product, its version and its vendor were given by hand:
 the server says only its vendor identification, `keytend-kmip-server`, and the probe takes no version with a suffix
 (`--product-version 0.10.0`).
+
+[Detection](../profiles.md#detecting-the-profile-of-a-server) does not suggest it, since the server does not say its
+version: the program names it.
 
 ## How it was run
 
