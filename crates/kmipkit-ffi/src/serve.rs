@@ -152,7 +152,8 @@ pub struct kmip_handler {
     pub confirms: bool,
     /// A *Discover Versions*: the server asks which versions of KMIP the client
     /// speaks. As `on_query`; the response arrives with those of the library that
-    /// the server lists, or all if it lists none. From 1.7.0 on.
+    /// the server lists, or all if it lists none, and may have fewer, not others. From
+    /// 1.7.0 on.
     pub on_discover_versions: Option<
         unsafe extern "C" fn(
             *mut c_void,
@@ -162,9 +163,14 @@ pub struct kmip_handler {
             *mut kmip_refusal,
         ) -> u32,
     >,
-    /// A *Set Endpoint Role*: the server asks for another role on the connection.
-    /// As `on_query`; the response arrives with the role it asks for, and what it
-    /// has at the end is the role that the server has from then on. From 1.7.0 on.
+    /// A *Set Endpoint Role*: the server asks this program to take a role on the
+    /// connection. As `on_query`. The `endpoint_role` of the request and of the
+    /// response are of this end, not of the server: while it is
+    /// `KMIP_ENDPOINT_ROLE_SERVER`, the other end sends the requests; once it is
+    /// `KMIP_ENDPOINT_ROLE_CLIENT`, this one does. A server that is done asks for
+    /// `KMIP_ENDPOINT_ROLE_CLIENT`; the response arrives with it: return 0, and the next
+    /// request is yours to send (`KMIP_SERVE_END_ROLES_RESTORED`). Refuse, and the
+    /// next is still the server's. From 1.7.0 on.
     pub on_set_endpoint_role: Option<
         unsafe extern "C" fn(
             *mut c_void,
@@ -399,13 +405,24 @@ fn handler(handler: *const kmip_handler, version: Version) -> Result<Foreign, Fa
     }
     // SAFETY: a `kmip_handler` of the caller (kmipkit.h), which starts with
     // its size.
-    let handler = unsafe { memory::sized_known(handler) }?;
+    let handler = unsafe { memory::sized(handler) }?;
     Ok(Foreign { handler, version })
 }
 
 fn now() -> i64 {
     let elapsed = SystemTime::now().duration_since(UNIX_EPOCH);
     elapsed.map_or(0, |elapsed| elapsed.as_secs() as i64)
+}
+
+/// The bytes of the `kmip_handler` that this library knows: less than those of
+/// the header, and it does not know the last functions. For a program that may
+/// run with a library older than its header, before it sets `on_discover_versions`
+/// or `on_set_endpoint_role`: kmipkit_c 1.6.1 and before do not have this function,
+/// and leave those two without a word. From 1.7.0 on the library refuses a
+/// function that it does not know. From 1.7.0 on.
+#[unsafe(no_mangle)]
+pub extern "C" fn kmip_handler_size() -> usize {
+    size_of::<kmip_handler>()
 }
 
 /// The server closed the connection.

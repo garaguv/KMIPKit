@@ -1516,9 +1516,11 @@ mod objects {
             seed: None,
             key: None,
         };
-        let nothing = ManagedObject::PrivateKey(block(KeyFormatType::SeedPrivateKey, nothing));
-        let error = nothing.encode(Version::V3_0).unwrap_err().to_string();
-        assert!(error.contains("has its Seed, its Key or both"), "{error}");
+        for nothing in [nothing, KeyMaterial::Other(Vec::new())] {
+            let nothing = ManagedObject::PrivateKey(block(KeyFormatType::SeedPrivateKey, nothing));
+            let error = nothing.encode(Version::V3_0).unwrap_err().to_string();
+            assert!(error.contains("has its Seed, its Key or both"), "{error}");
+        }
     }
 
     #[test]
@@ -1605,8 +1607,9 @@ mod operations {
     /// "SHALL be present if the Put Function is Replace" (§6.2.3).
     #[test]
     fn a_put_that_replaces_says_what() {
+        use crate::protocol::Enumerated;
         use crate::protocol::operations::PutRequest;
-        use crate::spec::PutFunction;
+        use crate::spec::{Enumeration, PutFunction};
 
         let mut put = PutRequest {
             unique_identifier: "new".into(),
@@ -1617,7 +1620,10 @@ mod operations {
         };
         for version in Version::ALL {
             put.replaced_unique_identifier = None;
+            put.put_function = Enumerated::Unknown(PutFunction::Replace.value());
             let error = put.encode(version).unwrap_err();
+            put.put_function = PutFunction::Replace.into();
+            assert_eq!(put.encode(version), Err(error.clone()));
             let tag = Tag::ReplacedUniqueIdentifier;
             assert!(
                 matches!(error, Error::Missing { tag: missing, .. } if missing == tag),

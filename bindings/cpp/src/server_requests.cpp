@@ -170,6 +170,12 @@ kmip_handler make_c_handler(HandlerContext& ctx) {
     if (ctx.handler.on_put) c.on_put = &on_put_trampoline;
     if (ctx.handler.on_notify) c.on_notify = &on_notify_trampoline;
     if (ctx.handler.on_query) c.on_query = &on_query_trampoline;
+    if ((ctx.handler.on_discover_versions || ctx.handler.on_set_endpoint_role)
+        && kmip_handler_size() < sizeof(c)) {
+        throw InvalidArgumentError(
+            "this kmipkit_c does not know on_discover_versions nor on_set_endpoint_role: "
+            "it is older than this package");
+    }
     if (ctx.handler.on_discover_versions) {
         c.on_discover_versions = &on_discover_versions_trampoline;
     }

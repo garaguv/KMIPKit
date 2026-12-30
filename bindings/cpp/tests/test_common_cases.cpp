@@ -862,15 +862,21 @@ int main() {
         {"common_answers_of_a_handler", [] {
             for (const auto& row : rows("answers_of_a_handler")) {
                 const std::string& word = row.at(0);
-                const auto refuses = [&] {
-                    if (word == "refuses") {
+                int calls = 0;
+                // Refuses, or gives the answer an extension with a tag of KMIP.
+                const auto refuses = [&](ResponseInfo& info) {
+                    ++calls;
+                    if (word == "refuses" || (word == "once" && calls > 1)) {
                         throw Refusal(spec::ResultReason::PermissionDenied, "not now");
+                    }
+                    if (word == "kmip-tag") {
+                        info.extensions = {Item::text(Tag::ApplicationNamespace, "ns")};
                     }
                 };
                 Handler handler{};
-                handler.on_put = [](const PutRequest&) {};
+                handler.on_put = [&](const PutRequest&) { ++calls; };
                 handler.on_query = [&](const QueryRequest&, Version, QueryResponse& answer) {
-                    refuses();
+                    refuses(answer.info);
                     if (word == "other") {
                         answer.vendor_identification = "Example";
                     } else if (word == "namespaces") {
@@ -887,14 +893,19 @@ int main() {
                 };
                 handler.on_discover_versions =
                     [&](const DiscoverVersionsRequest&, Version, DiscoverVersionsResponse& answer) {
-                        refuses();
+                        refuses(answer.info);
                         if (word == "other") {
                             answer.protocol_versions = {answer.protocol_versions.at(1)};
+                        } else if (word == "stranger") {
+                            answer.protocol_versions = {Item::structure(
+                                Tag::ProtocolVersion,
+                                {Item::integer(Tag::ProtocolVersionMajor, 3),
+                                    Item::integer(Tag::ProtocolVersionMinor, 0)})};
                         }
                     };
                 handler.on_set_endpoint_role =
                     [&](const SetEndpointRoleRequest&, Version, SetEndpointRoleResponse& answer) {
-                        refuses();
+                        refuses(answer.info);
                         if (word == "other") {
                             answer.endpoint_role = spec::EndpointRole::Server;
                         } else if (word == "unknown") {
@@ -905,7 +916,11 @@ int main() {
                 options.time_stamp = std::chrono::system_clock::from_time_t(1'700'000'000);
                 const auto [response, role] = respond(handler, unhex_bytes(row.at(1)), options);
                 KMIP_CHECK(response == unhex_bytes(row.at(2)));
-                KMIP_CHECK_EQ(role == spec::EndpointRole::Client, row.at(3) == "client");
+                KMIP_CHECK(
+                    role
+                    == (row.at(3) == "client" ? spec::EndpointRole::Client
+                                              : spec::EndpointRole::Server));
+                KMIP_CHECK_EQ(std::to_string(calls), row.at(4));
             }
         }},
         {"common_respond_to_so_many_items", [] {

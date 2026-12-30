@@ -21,7 +21,7 @@ import {
   responseToC,
   valuesFromC,
 } from './convert.ts';
-import { attempt, attemptOff, ListenerClosed, StateError } from './errors.ts';
+import { attempt, attemptOff, InvalidArgument, ListenerClosed, StateError } from './errors.ts';
 import * as ffi from './ffi.ts';
 import type { Naming } from './item.ts';
 import { Item, namingToC, takeBuffer, takeText, withBuffer } from './item.ts';
@@ -86,7 +86,7 @@ export interface Handler {
     response: QueryResponse,
   ): QueryResponse | null | undefined | void | Promise<QueryResponse | null | undefined | void>;
   /** A *Discover Versions*: the server asks which versions of KMIP the client speaks. `response` has
-   * those of the library that the server lists, or all if it lists none; return another to change it.
+   * those of the library that the server lists, or all if it lists none; return another with fewer.
    * From 1.7.0 on. */
   onDiscoverVersions?(
     request: DiscoverVersionsRequest,
@@ -98,9 +98,11 @@ export interface Handler {
     | undefined
     | void
     | Promise<DiscoverVersionsResponse | null | undefined | void>;
-  /** A *Set Endpoint Role*: the server asks for another role on the connection. `response` has that
-   * role; return another to change it. The role it says is that of the server from then on.
-   * From 1.7.0 on. */
+  /** A *Set Endpoint Role*: the server asks this program to take a role on the connection. The
+   * `endpointRole` of the request and of the response are of this end, not of the server: the end that
+   * is `EndpointRole.CLIENT` sends the next request. A server that is done asks for `CLIENT`, and
+   * `response` has it: return nothing and the next request is yours (`ServeEnd.ROLES_RESTORED`); throw a
+   * `Refusal`, or answer `SERVER`, and it is still the server's. From 1.7.0 on. */
   onSetEndpointRole?(
     request: SetEndpointRoleRequest,
     version: Version,
@@ -154,20 +156,40 @@ export async function serveWith<T extends number>(
   if (typeof handler !== 'object' || handler === null) {
     throw new TypeError(`a handler is an object, not ${kindOf(handler)}`);
   }
-  const defined = {
-    on_put: handler.onPut && callable(handler.onPut, 'Handler.onPut'),
-    on_notify: handler.onNotify && callable(handler.onNotify, 'Handler.onNotify'),
-    on_query: handler.onQuery && callable(handler.onQuery, 'Handler.onQuery'),
-    on_discover_versions:
-      handler.onDiscoverVersions &&
-      callable(handler.onDiscoverVersions, 'Handler.onDiscoverVersions'),
-    on_set_endpoint_role:
-      handler.onSetEndpointRole && callable(handler.onSetEndpointRole, 'Handler.onSetEndpointRole'),
-    on_message: handler.onMessage && callable(handler.onMessage, 'Handler.onMessage'),
-    on_message_extensions:
-      handler.onMessageExtensions &&
-      callable(handler.onMessageExtensions, 'Handler.onMessageExtensions'),
+  // The functions it has now: one changed while it serves is not used.
+  const taken = <K extends keyof Handler>(name: K): Handler[K] => {
+    const function_ = handler[name];
+    if (!function_) return undefined;
+    callable(function_, `Handler.${name}`);
+    return function_.bind(handler) as Handler[K];
   };
+  const on: Handler = {
+    onPut: taken('onPut'),
+    onNotify: taken('onNotify'),
+    onQuery: taken('onQuery'),
+    onDiscoverVersions: taken('onDiscoverVersions'),
+    onSetEndpointRole: taken('onSetEndpointRole'),
+    onMessage: taken('onMessage'),
+    onMessageExtensions: taken('onMessageExtensions'),
+  };
+  const defined = {
+    on_put: on.onPut,
+    on_notify: on.onNotify,
+    on_query: on.onQuery,
+    on_discover_versions: on.onDiscoverVersions,
+    on_set_endpoint_role: on.onSetEndpointRole,
+    on_message: on.onMessage,
+    on_message_extensions: on.onMessageExtensions,
+  };
+  if (
+    (on.onDiscoverVersions || on.onSetEndpointRole) &&
+    lib().kmip_handler_size() < ffi.kmip_handler.size
+  ) {
+    const name = on.onDiscoverVersions ? 'onDiscoverVersions' : 'onSetEndpointRole';
+    throw new InvalidArgument(
+      `this kmipkit_c does not know ${name}: it is older than this package`,
+    );
+  }
   // The last answer to Query and what it points to: the library reads it after
   // the function returns. Kept until the next answer, or the end of serving.
   // Memory of the addon's: the library reads it on its thread, which may outlive this one.
@@ -241,11 +263,11 @@ export async function serveWith<T extends number>(
 
   const called = callbacks({
     'kmip_handler.on_put': (request: Pointer, refusal: Pointer | null) =>
-      answer(refusal, () => handler.onPut?.(requestFromC(PutRequest, request))),
+      answer(refusal, () => on.onPut?.(requestFromC(PutRequest, request))),
     'kmip_handler.on_notify': (request: Pointer, refusal: Pointer | null) =>
-      answer(refusal, () => handler.onNotify?.(requestFromC(NotifyRequest, request))),
+      answer(refusal, () => on.onNotify?.(requestFromC(NotifyRequest, request))),
     'kmip_handler.on_message': (version: number) => {
-      tell('Handler.onMessage', () => handler.onMessage?.(version));
+      tell('Handler.onMessage', () => on.onMessage?.(version));
     },
     'kmip_handler.on_message_extensions': (
       operation: number,
@@ -269,7 +291,7 @@ export async function serveWith<T extends number>(
         } finally {
           given.dispose();
         }
-        const said = await handler.onMessageExtensions?.(operation, asked, version);
+        const said = await on.onMessageExtensions?.(operation, asked, version);
         for (const each of said ?? []) {
           const answered = messageExtension.toItem(each);
           try {
@@ -284,21 +306,21 @@ export async function serveWith<T extends number>(
       QueryRequest,
       QueryResponse,
       'onQuery',
-      (request, version, response) => handler.onQuery?.(request, version, response),
+      (request, version, response) => on.onQuery?.(request, version, response),
     ),
     'kmip_handler.on_discover_versions': asked(
       ffi.kmip_discover_versions_response,
       DiscoverVersionsRequest,
       DiscoverVersionsResponse,
       'onDiscoverVersions',
-      (request, version, response) => handler.onDiscoverVersions?.(request, version, response),
+      (request, version, response) => on.onDiscoverVersions?.(request, version, response),
     ),
     'kmip_handler.on_set_endpoint_role': asked(
       ffi.kmip_set_endpoint_role_response,
       SetEndpointRoleRequest,
       SetEndpointRoleResponse,
       'onSetEndpointRole',
-      (request, version, response) => handler.onSetEndpointRole?.(request, version, response),
+      (request, version, response) => on.onSetEndpointRole?.(request, version, response),
     ),
   });
   try {

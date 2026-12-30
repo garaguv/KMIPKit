@@ -26,16 +26,18 @@ public sealed class Handler
 
     /// <summary>
     /// Callback invoked for a server-to-client Discover Versions request, which asks which versions of KMIP the client
-    /// speaks. The answer it is given has those of the library that the server lists, or all if it lists none. From
-    /// 1.7.0 on.
+    /// speaks. The answer it is given has those of the library that the server lists, or all if it lists none; it may
+    /// return one with fewer. From 1.7.0 on.
     /// </summary>
     public Func<DiscoverVersionsRequest, KmipVersion, DiscoverVersionsResponse, DiscoverVersionsResponse?>?
         DiscoverVersionsHandler { get; set; }
 
     /// <summary>
-    /// Callback invoked for a server-to-client Set Endpoint Role request, which asks for another role on the connection.
-    /// The answer it is given has that role, and the role of the one it returns is that of the server from then on. From
-    /// 1.7.0 on.
+    /// Callback invoked for a server-to-client Set Endpoint Role request, which asks this program to take a role on the
+    /// connection. The roles of the request and of the answer are of this end, not of the server: the end that is
+    /// <c>EndpointRole.Client</c> sends the next request. A server that is done asks for <c>Client</c>, and the answer
+    /// it is given has it: return it, and the next request is yours (<see cref="ServeEnd.RolesRestored"/>). Throw a
+    /// <see cref="KmipRefusal"/>, or answer <c>Server</c>, and it is still the server's. From 1.7.0 on.
     /// </summary>
     public Func<SetEndpointRoleRequest, KmipVersion, SetEndpointRoleResponse, SetEndpointRoleResponse?>?
         SetEndpointRoleHandler { get; set; }
@@ -107,10 +109,29 @@ public sealed class Handler
         });
     }
 
+    /// <summary>The bytes of a handler that the library knows; 0 if it is one that does not say it.</summary>
+    private static nuint HandlerSize()
+    {
+        try
+        {
+            return Native.kmip_handler_size();
+        }
+        catch (EntryPointNotFoundException)
+        {
+            return 0;
+        }
+    }
+
     internal unsafe T WithNative<T>(Func<MarshalArena, nint, T> action)
     {
         // The functions it has now: one changed while it serves is not used.
         var set = (Handler)MemberwiseClone();
+        if ((set.DiscoverVersionsHandler is not null || set.SetEndpointRoleHandler is not null)
+            && HandlerSize() < (nuint)sizeof(KmipHandler))
+        {
+            throw new InvalidOperationException(
+                "this kmipkit_c does not know OnDiscoverVersions nor OnSetEndpointRole: it is older than this package");
+        }
         using var state = new HandlerState(set);
         nint user = Upcalls.Register(state);
         try

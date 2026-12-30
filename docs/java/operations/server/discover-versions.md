@@ -73,6 +73,7 @@ functions for its requests; it is also the second argument of `onQuery`.
 ## What can go wrong
 
 - **No version in common**: the answer is an empty list, and the server has nothing to go on with.
+- **A handler that answers another version**, which the library does not speak or the server did not list: the server is told *General Failure*.
 
 ## Related
 

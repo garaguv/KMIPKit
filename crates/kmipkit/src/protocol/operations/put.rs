@@ -11,7 +11,7 @@ use crate::protocol::fields::{Reader, Result, Writer};
 use crate::protocol::layout::{Attributes, Enumerate, Field, Optional, Required, Typed};
 use crate::protocol::objects::ManagedObject;
 use crate::protocol::{Enumerated, Identifier};
-use crate::spec::{PutFunction, Tag};
+use crate::spec::{Enumeration, PutFunction, Tag};
 use crate::ttlv::Ttlv;
 
 /// The request payload of *Put*.
@@ -35,7 +35,9 @@ operation!(PutRequest, Put, PutResponse);
 /// Checks that a *Put* that replaces says what (§6.2.3 of KMIP 2.0, 2.1 and 3.0:
 /// *Replaced Unique Identifier* "SHALL be present if the Put Function is Replace").
 fn check_replaced(put: &PutRequest) -> Result<()> {
-    if put.put_function == PutFunction::Replace && put.replaced_unique_identifier.is_none() {
+    // By its number, which is what is sent, however the value was made.
+    let replaces = put.put_function.value() == PutFunction::Replace.value();
+    if replaces && put.replaced_unique_identifier.is_none() {
         return Err(crate::protocol::Error::Missing {
             parent: Tag::RequestPayload.into(),
             tag: Tag::ReplacedUniqueIdentifier,

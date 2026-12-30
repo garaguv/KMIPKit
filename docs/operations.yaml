@@ -820,13 +820,15 @@ Sent by the server:
       unless it wants to say fewer: from 1.7.0 on a handler can answer.
     wrong:
       - "**No version in common**: the answer is an empty list, and the server has nothing to go on with."
+      - "**A handler that answers another version**, which the library does not speak or the server did not list: the server is told *General Failure*."
     related: [query, put]
   set_endpoint_role:
     short: The server gives the client back its role.
     about: |
       On a connection where the roles were exchanged, the server ends its turn
       with this operation. The library answers it, stops serving and tells the
-      program, which can send requests again. From 1.7.0 on a handler can refuse.
+      program, which can send requests again. From 1.7.0 on a handler can refuse,
+      and then the library goes on serving.
     wrong:
       - "**The server closes the connection instead**: the program is told that too, and it is another ending. Connect again."
       - "**On a connection the server opened** there is no role to give back: the client only answers there."

@@ -1208,6 +1208,7 @@ struct-sized kmip_handler
     bool confirms
     uint32_t (*on_discover_versions)(void *, const kmip_discover_versions_request *, uint32_t, kmip_discover_versions_response *, kmip_refusal *)
     uint32_t (*on_set_endpoint_role)(void *, const kmip_set_endpoint_role_request *, uint32_t, kmip_set_endpoint_role_response *, kmip_refusal *)
+function kmip_handler_size() -> size_t
 struct-sized kmip_hash_request
     size_t size
     const kmip_item * cryptographic_parameters

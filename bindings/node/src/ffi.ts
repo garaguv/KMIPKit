@@ -3544,6 +3544,7 @@ export interface Functions {
   kmip_async_batch_send(poolPointer: Memory, batchPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_refusal_accept(refusal: Memory): undefined;
   kmip_refusal_set_message(refusal: Memory, message: Memory): undefined;
+  kmip_handler_size(): number;
   kmip_client_serve(client: Memory, handlerPointer: Memory, how: Memory, error: Memory): number;
   kmip_respond(handlerPointer: Memory, request: Memory, reply: Memory, role: Memory, error: Memory): number;
   kmip_respond_with(handlerPointer: Memory, request: Memory, timeStamp: Memory, maxMessageSize: number | bigint, maxDepth: number | bigint, reply: Memory, role: Memory, error: Memory): number;

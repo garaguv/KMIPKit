@@ -881,15 +881,18 @@ public sealed class CommonCasesTest
         foreach (string[] row in Rows("answers_of_a_handler"))
         {
             string word = row[0];
+            int calls = 0;
+            Item[] tagOfKmip = [Item.Text(Tag.ApplicationNamespace, "ns")];
             void Refuses()
             {
-                if (word == "refuses")
+                calls++;
+                if (word == "refuses" || (word == "once" && calls > 1))
                 {
                     throw new KmipRefusal(ResultReason.PermissionDenied, "not now");
                 }
             }
             var handler = new Handler()
-                .OnPut(_ => { })
+                .OnPut(_ => calls++)
                 .OnQuery((_, _, answer) =>
                 {
                     Refuses();
@@ -901,13 +904,25 @@ public sealed class CommonCasesTest
                         "masks" => answer.WithProtectionStorageMasks([1u]),
                         "credentials" => answer.WithCredentialInformation(
                             Item.Structure(Tag.CredentialInformation, Item.Enumeration(Tag.CredentialType, 1))),
+                        "kmip-tag" => new QueryResponse(
+                            null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                            extensions: tagOfKmip),
                         _ => null,
                     };
                 })
                 .OnDiscoverVersions((_, _, answer) =>
                 {
                     Refuses();
-                    return word == "other" ? answer.WithProtocolVersions([answer.ProtocolVersions![1]]) : answer;
+                    return word switch
+                    {
+                        "other" => answer.WithProtocolVersions([answer.ProtocolVersions![1]]),
+                        "stranger" => answer.WithProtocolVersions([Item.Structure(
+                            Tag.ProtocolVersion,
+                            Item.Integer(Tag.ProtocolVersionMajor, 3),
+                            Item.Integer(Tag.ProtocolVersionMinor, 0))]),
+                        "kmip-tag" => new DiscoverVersionsResponse(answer.ProtocolVersions, extensions: tagOfKmip),
+                        _ => answer,
+                    };
                 })
                 .OnSetEndpointRole((_, _, answer) =>
                 {
@@ -916,12 +931,14 @@ public sealed class CommonCasesTest
                     {
                         "other" => answer.WithEndpointRole(EndpointRole.Server),
                         "unknown" => answer.WithEndpointRole(0x80000001),
+                        "kmip-tag" => new SetEndpointRoleResponse(answer.EndpointRole, extensions: tagOfKmip),
                         _ => answer,
                     };
                 });
             Reply reply = Kmip.Respond(handler, Unhex(row[1]), DateTimeOffset.FromUnixTimeSeconds(1_700_000_000));
             Assert.Equal(Unhex(row[2]), reply.Bytes);
             Assert.Equal(row[3] == "client" ? EndpointRole.Client : EndpointRole.Server, reply.Role);
+            Assert.Equal(int.Parse(row[4], System.Globalization.CultureInfo.InvariantCulture), calls);
         }
     }
 

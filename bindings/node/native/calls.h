@@ -3027,6 +3027,10 @@ _Static_assert(offsetof(kmip_handler, on_message_extensions) == 48, "kmip_handle
 _Static_assert(offsetof(kmip_handler, confirms) == 56, "kmip_handler.confirms");
 _Static_assert(offsetof(kmip_handler, on_discover_versions) == 64, "kmip_handler.on_discover_versions");
 _Static_assert(offsetof(kmip_handler, on_set_endpoint_role) == 72, "kmip_handler.on_set_endpoint_role");
+static void call_kmip_handler_size(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((size_t (*)(void))f)();
+}
 static void call_kmip_client_serve(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, const kmip_handler *, uint32_t *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
@@ -4594,6 +4598,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_async_batch_send", call_kmip_async_batch_send, "ppppp", 'u'},
     {"kmip_refusal_accept", call_kmip_refusal_accept, "p", 'v'},
     {"kmip_refusal_set_message", call_kmip_refusal_set_message, "pp", 'v'},
+    {"kmip_handler_size", call_kmip_handler_size, "", 'z'},
     {"kmip_client_serve", call_kmip_client_serve, "pppp", 'u'},
     {"kmip_respond", call_kmip_respond, "psppp", 'u'},
     {"kmip_respond_with", call_kmip_respond_with, "pspzzppp", 'u'},

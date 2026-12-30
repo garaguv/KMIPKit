@@ -53,11 +53,15 @@ type Handler struct {
 	OnMessageExtensions func(operation Operation, extensions []*MessageExtension, version Version) ([]*MessageExtension, *Refusal)
 	// OnDiscoverVersions is asked which versions of KMIP the client speaks, as
 	// OnQuery: response arrives with those of the library that the server
-	// lists, or all if it lists none. From 1.7.0 on.
+	// lists, or all if it lists none, and may have fewer. From 1.7.0 on.
 	OnDiscoverVersions func(request *DiscoverVersionsRequest, version Version, response *DiscoverVersionsResponse) *Refusal
-	// OnSetEndpointRole is asked for another role on the connection, as OnQuery:
-	// response arrives with the role the server asks for, and the one it has
-	// at the end is that of the server from then on. From 1.7.0 on.
+	// OnSetEndpointRole is told that the server asks this program to take a
+	// role on the connection, as OnQuery. The EndpointRole of the request and
+	// of the response are of this end, not of the server: the end that is
+	// EndpointRoleClient sends the next request. A server that is done asks for
+	// EndpointRoleClient, and response has it: return nil and the next request
+	// is yours (ServeEndRolesRestored). Refuse, or answer EndpointRoleServer,
+	// and it is still the server's. From 1.7.0 on.
 	OnSetEndpointRole func(request *SetEndpointRoleRequest, version Version, response *SetEndpointRoleResponse) *Refusal
 }
 
@@ -136,6 +140,9 @@ func serving(h *Handler, f func(handler *C.kmip_handler) error) error {
 	// The functions it has now: one changed while it serves is for the next time.
 	set := *h
 	h = &set
+	if (h.OnDiscoverVersions != nil || h.OnSetEndpointRole != nil) && C.kmip_handler_size() < C.sizeof_kmip_handler {
+		return argumentError("this kmipkit_c does not know OnDiscoverVersions nor OnSetEndpointRole: it is older than this package")
+	}
 	state := &handlerState{handler: h}
 	handle := cgo.NewHandle(state)
 	defer handle.Delete()

@@ -5788,13 +5788,19 @@ typedef struct kmip_handler {
     /**
      * A *Discover Versions*: the server asks which versions of KMIP the client
      * speaks. As `on_query`; the response arrives with those of the library that
-     * the server lists, or all if it lists none. From 1.7.0 on.
+     * the server lists, or all if it lists none, and may have fewer, not others. From
+     * 1.7.0 on.
      */
     uint32_t (*on_discover_versions)(void *, const kmip_discover_versions_request *, uint32_t, kmip_discover_versions_response *, kmip_refusal *);
     /**
-     * A *Set Endpoint Role*: the server asks for another role on the connection.
-     * As `on_query`; the response arrives with the role it asks for, and what it
-     * has at the end is the role that the server has from then on. From 1.7.0 on.
+     * A *Set Endpoint Role*: the server asks this program to take a role on the
+     * connection. As `on_query`. The `endpoint_role` of the request and of the
+     * response are of this end, not of the server: while it is
+     * `KMIP_ENDPOINT_ROLE_SERVER`, the other end sends the requests; once it is
+     * `KMIP_ENDPOINT_ROLE_CLIENT`, this one does. A server that is done asks for
+     * `KMIP_ENDPOINT_ROLE_CLIENT`; the response arrives with it: return 0, and the next
+     * request is yours to send (`KMIP_SERVE_END_ROLES_RESTORED`). Refuse, and the
+     * next is still the server's. From 1.7.0 on.
      */
     uint32_t (*on_set_endpoint_role)(void *, const kmip_set_endpoint_role_request *, uint32_t, kmip_set_endpoint_role_response *, kmip_refusal *);
 } kmip_handler;
@@ -5806,6 +5812,16 @@ typedef struct kmip_handler {
 #else
 #define KMIP_HANDLER_INIT { .size = sizeof(kmip_handler) }
 #endif
+
+/**
+ * The bytes of the `kmip_handler` that this library knows: less than those of
+ * the header, and it does not know the last functions. For a program that may
+ * run with a library older than its header, before it sets `on_discover_versions`
+ * or `on_set_endpoint_role`: kmipkit_c 1.6.1 and before do not have this function,
+ * and leave those two without a word. From 1.7.0 on the library refuses a
+ * function that it does not know. From 1.7.0 on.
+ */
+size_t kmip_handler_size(void);
 
 /**
  * The server closed the connection.

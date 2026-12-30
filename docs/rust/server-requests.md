@@ -415,10 +415,24 @@ them in yours the server is told *General Failure*, from 1.7.0 on.
 ## Answering Discover Versions and Set Endpoint Role
 
 From 1.7.0 on, `Handler::on_discover_versions` answers *Discover Versions* and `Handler::on_set_endpoint_role`
-*Set Endpoint Role*, as `on_query` answers *Query*. The first starts from the versions of the
-library that the server lists, or all if it lists none. The second starts from the
-role the server asks for, and the role in the answer is that of the server from then
-on: refuse, to keep the roles as they are.
+*Set Endpoint Role*, as `on_query` answers *Query*.
+
+The first starts from the versions of the library that the server lists, or all if it
+lists none, and may leave some out; with another, the server is told *General Failure*.
+
+The second is asked to take a role, and the roles of the request and of the answer are
+**of this program**, not of the server. The end that is the client sends the next
+request. An example, while `serve` answers a server:
+
+1. The server has no more to send, and asks this program to be the client
+   (`EndpointRole::Client`).
+2. If the answer is `EndpointRole::Client`, as the library's is, this program is the client
+   again: `serve` ends with `End::RolesRestored`, and the next request is this program's
+   to send.
+3. If the function refuses, or answers `EndpointRole::Server`, this program goes on as the
+   server: `serve` does not end, and the next request is still the other end's.
+
+This handler says only the newest version, and does not take the role back:
 
 ```rust
 use kmipkit::Version;

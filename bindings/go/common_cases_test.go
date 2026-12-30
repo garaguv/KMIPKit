@@ -885,12 +885,20 @@ func TestCommonTransportThatThrows(t *testing.T) {
 func TestCommonAnswersOfAHandler(t *testing.T) {
 	for _, row := range commonRows(t, "answers_of_a_handler") {
 		word, name := row[0], "Example"
-		var refusal *kmipkit.Refusal
-		if word == "refuses" {
-			refusal = &kmipkit.Refusal{Reason: kmipkit.ResultReasonPermissionDenied, Message: "not now"}
+		calls := 0
+		// asked refuses, or gives the answer an extension with a tag of KMIP.
+		asked := func(info *kmipkit.ResponseInfo) *kmipkit.Refusal {
+			calls++
+			if word == "refuses" || word == "once" && calls > 1 {
+				return &kmipkit.Refusal{Reason: kmipkit.ResultReasonPermissionDenied, Message: "not now"}
+			}
+			if word == "kmip-tag" {
+				info.Extensions = []*kmipkit.Item{kmipkit.Text(kmipkit.TagApplicationNamespace, "ns")}
+			}
+			return nil
 		}
 		handler := &kmipkit.Handler{
-			OnPut: func(*kmipkit.PutRequest) *kmipkit.Refusal { return nil },
+			OnPut: func(*kmipkit.PutRequest) *kmipkit.Refusal { calls++; return nil },
 			OnQuery: func(_ *kmipkit.QueryRequest, _ kmipkit.Version, answer *kmipkit.QueryResponse) *kmipkit.Refusal {
 				switch word {
 				case "other":
@@ -905,13 +913,17 @@ func TestCommonAnswersOfAHandler(t *testing.T) {
 					answer.CredentialInformation = kmipkit.Structure(kmipkit.TagCredentialInformation,
 						kmipkit.Enumeration(kmipkit.TagCredentialType, uint32(1)))
 				}
-				return refusal
+				return asked(&answer.ResponseInfo)
 			},
 			OnDiscoverVersions: func(_ *kmipkit.DiscoverVersionsRequest, _ kmipkit.Version, answer *kmipkit.DiscoverVersionsResponse) *kmipkit.Refusal {
-				if word == "other" {
+				switch word {
+				case "other":
 					answer.ProtocolVersions = answer.ProtocolVersions[1:2]
+				case "stranger":
+					answer.ProtocolVersions = []*kmipkit.Item{kmipkit.Structure(kmipkit.TagProtocolVersion,
+						kmipkit.Integer(kmipkit.TagProtocolVersionMajor, 3), kmipkit.Integer(kmipkit.TagProtocolVersionMinor, 0))}
 				}
-				return refusal
+				return asked(&answer.ResponseInfo)
 			},
 			OnSetEndpointRole: func(_ *kmipkit.SetEndpointRoleRequest, _ kmipkit.Version, answer *kmipkit.SetEndpointRoleResponse) *kmipkit.Refusal {
 				switch word {
@@ -920,13 +932,15 @@ func TestCommonAnswersOfAHandler(t *testing.T) {
 				case "unknown":
 					answer.EndpointRole = 0x80000001
 				}
-				return refusal
+				return asked(&answer.ResponseInfo)
 			},
 		}
 		options := &kmipkit.RespondOptions{TimeStamp: time.Unix(1_700_000_000, 0)}
 		answer, role, err := kmipkit.RespondWith(handler, commonHex(row[1]), options)
 		expect(t, err == nil && bytes.Equal(answer, commonHex(row[2])), fmt.Sprintf("%s: %x", word, answer))
-		expect(t, (role == kmipkit.EndpointRoleClient) == (row[3] == "client"), word)
+		expected := map[string]kmipkit.EndpointRole{"client": kmipkit.EndpointRoleClient, "server": kmipkit.EndpointRoleServer}
+		expect(t, role == expected[row[3]], fmt.Sprint(word, role))
+		expect(t, fmt.Sprint(calls) == row[4], fmt.Sprint(word, calls))
 	}
 }
 

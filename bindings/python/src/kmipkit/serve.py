@@ -53,7 +53,7 @@ from ._core import Request, Response
 from ._life import Life, Uncopied, received, taken
 from ._values import limit, set_field
 from .constants import Encoding, EndpointRole, ResultReason, ServeEnd, Version
-from .errors import LIBRARY_PREFIX, ClosedError, ListenerClosed, check
+from .errors import LIBRARY_PREFIX, ClosedError, InvalidArgument, ListenerClosed, check
 from .item import Item, Naming, _new_buffer, _take_buffer, _take_string
 from .operations import (
     DiscoverVersionsRequest,
@@ -117,8 +117,8 @@ class Handler:
     ) -> DiscoverVersionsResponse | None:
         """A *Discover Versions*: the server asks which versions of KMIP the
         client speaks. `response` has those of the library that the server
-        lists, or all if it lists none; return another to change it, or None
-        to give it as it is. From 1.7.0 on."""
+        lists, or all if it lists none; return another with fewer, or None to
+        give it as it is. From 1.7.0 on."""
         raise NotImplementedError
 
     def on_set_endpoint_role(
@@ -127,10 +127,13 @@ class Handler:
         version: Version,
         response: SetEndpointRoleResponse,
     ) -> SetEndpointRoleResponse | None:
-        """A *Set Endpoint Role*: the server asks for another role on the
-        connection. `response` has that role; return another to change it,
-        or None to give it as it is. The role it says is that of the server
-        from then on. From 1.7.0 on."""
+        """A *Set Endpoint Role*: the server asks this program to take a role on
+        the connection. The `endpoint_role` of the request and of the response
+        are of this end, not of the server: the end that is
+        `EndpointRole.CLIENT` sends the next request. A server that is done
+        asks for `CLIENT`, and `response` has it: return None and the next
+        request is yours (`ServeEnd.ROLES_RESTORED`); raise `Refusal`, or
+        answer `SERVER`, and it is still the server's. From 1.7.0 on."""
         raise NotImplementedError
 
     def on_message(self, version: Version) -> None:
@@ -181,7 +184,8 @@ class _Functions:
     *Result Reason* to refuse, said also with a message."""
 
     def __init__(self, handler: Handler) -> None:
-        self.handler = handler
+        # The methods it has now: one changed while it serves is not used.
+        self.on: dict[str, Callable[..., Any]] = {}
         # The last answer to Query and what it points to (its items too):
         # the library reads it after the function returns. Kept until the
         # next answer, or the end of serving.
@@ -195,8 +199,18 @@ class _Functions:
             "on_message",
             "on_message_extensions",
         ):
-            if inspect.iscoroutinefunction(getattr(handler, name)):
+            self.on[name] = getattr(handler, name)
+            if inspect.iscoroutinefunction(self.on[name]):
                 raise TypeError(f"{name} of a Handler is a function, not a coroutine function")
+        new = [
+            name
+            for name in ("on_discover_versions", "on_set_endpoint_role")
+            if _defines(handler, name)
+        ]
+        if new and _lib().kmip_handler_size() < sizeof(_ffi.kmip_handler):
+            raise InvalidArgument(
+                f"this kmipkit_c does not know {new[0]}: it is older than this package"
+            )
         fields: dict[str, Any] = {name: kind for name, kind, *_ in _ffi.kmip_handler._fields_}
         self.c = _ffi.kmip_handler()
         self.c.size = sizeof(_ffi.kmip_handler)
@@ -256,16 +270,14 @@ class _Functions:
         del user
         return self._answer(
             refusal,
-            lambda: self.handler.on_put(_convert.payload_from_c(PutRequest, request.contents)),
+            lambda: self.on["on_put"](_convert.payload_from_c(PutRequest, request.contents)),
         )
 
     def _notify(self, user: int | None, request: Any, refusal: int | None) -> int:
         del user
         return self._answer(
             refusal,
-            lambda: self.handler.on_notify(
-                _convert.payload_from_c(NotifyRequest, request.contents)
-            ),
+            lambda: self.on["on_notify"](_convert.payload_from_c(NotifyRequest, request.contents)),
         )
 
     def _extensions(  # noqa: PLR0917 - what C calls it with
@@ -280,7 +292,7 @@ class _Functions:
         del user
 
         def read() -> object:
-            given = self.handler.on_message_extensions(
+            given = self.on["on_message_extensions"](
                 operation,
                 [
                     MessageExtension.from_item(each)
@@ -305,7 +317,7 @@ class _Functions:
         del user
         try:
             try:
-                self.handler.on_message(Version(version))
+                self.on["on_message"](Version(version))
             except BaseException as error:  # noqa: BLE001 - nothing may cross back into C
                 _log.error("on_message failed", exc_info=error)
         except BaseException:  # noqa: BLE001 - not even from logging
@@ -321,13 +333,13 @@ class _Functions:
         ) -> int:
             del user
 
-            def ask() -> None:
+            def ask() -> object:
                 given = _convert.payload_from_c(response_type, response.contents)
-                answer = getattr(self.handler, name)(
+                answer = self.on[name](
                     _convert.payload_from_c(request_type, request.contents), Version(version), given
                 )
-                if answer is None:
-                    return
+                if answer is None or inspect.isawaitable(answer):
+                    return answer
                 if not isinstance(answer, response_type):
                     raise TypeError(
                         f"{name} returns a {response_type.__name__}, not {type(answer).__name__}"
@@ -344,6 +356,7 @@ class _Functions:
                 # The previous answer has been read: this one takes its place.
                 self.answer.wipe()
                 self.answer = keep
+                return None
 
             return self._answer(refusal, ask)
 

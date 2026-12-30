@@ -923,12 +923,21 @@ impl KeyMaterial {
                 material.put(Tag::QString, bytes(q_string))?;
             }
             KeyMaterial::SeedPrivateKey { seed, key } => {
-                seed_or_key(seed.is_some() || key.is_some())?;
                 material.put_optional(Tag::Seed, optional_bytes(seed))?;
                 material.put_optional(Tag::Key, optional_bytes(key))?;
             }
         }
-        Ok(material.finish())
+        let material = material.finish();
+        // What is sent, whether by its fields or as `Other`.
+        if format.value() == KeyFormatType::SeedPrivateKey.value() {
+            let fields = fields::structure(&material)?;
+            seed_or_key(
+                fields
+                    .iter()
+                    .any(|i| i.tag == Tag::Seed || i.tag == Tag::Key),
+            )?;
+        }
+        Ok(material)
     }
 
     fn decode(item: &Ttlv, format: Enumerated<KeyFormatType>, version: Version) -> Result<Self> {

@@ -6,7 +6,8 @@ Part of the [Python guide](../../../python.md): [every operation](../../operatio
 
 On a connection where the roles were exchanged, the server ends its turn
 with this operation. The library answers it, stops serving and tells the
-program, which can send requests again. From 1.7.0 on a handler can refuse.
+program, which can send requests again. From 1.7.0 on a handler can refuse,
+and then the library goes on serving.
 
 | | |
 |---|---|

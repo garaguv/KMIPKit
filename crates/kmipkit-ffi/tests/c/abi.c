@@ -1702,6 +1702,24 @@ static void test_sizes_of_what_the_library_reads(void)
     CHECK(!removed);
     kmip_item_free(credential);
 
+    /* A longer one, of a newer header: what it sets there is refused, and not
+     * left without a word. Set to nothing, it is as if it were not there. */
+    CHECK(kmip_handler_size() == sizeof(kmip_handler));
+    struct {
+        kmip_handler known;
+        void (*newer)(void);
+    } longer = {.known = KMIP_HANDLER_INIT, .newer = NULL};
+    longer.known.size = sizeof longer;
+    const kmip_bytes nothing = {(const uint8_t *)"x", 1};
+    kmip_buffer answered = KMIP_BUFFER_INIT;
+    kmip_error *unknown = NULL;
+    CHECK(kmip_respond(&longer.known, nothing, &answered, NULL, &unknown) == KMIP_STATUS_OK);
+    kmip_buffer_free(&answered);
+    longer.newer = (void (*)(void))abort;
+    CHECK(kmip_respond(&longer.known, nothing, &answered, NULL, &unknown)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(strstr(kmip_error_message(unknown), "does not know") != NULL);
+    kmip_error_free(unknown);
     /* A shorter handler: `on_query` is past its size, so the library answers. */
     kmip_handler short_handler = handler;
     short_handler.size = offsetof(kmip_handler, on_query);

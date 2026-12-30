@@ -273,19 +273,29 @@ fn common_message_of_too_many_items() {
 }
 
 /// The handler of `answers_of_a_handler`: what it does is its word.
-struct Answers(&'static str);
+/// It counts how many times it is called.
+struct Answers(&'static str, usize);
 
 impl Answers {
-    fn refuses(&self) -> Result<(), Refusal> {
-        match self.0 {
-            "refuses" => Err(Refusal::new(ResultReason::PermissionDenied, "not now")),
-            _ => Ok(()),
+    /// The extensions of the answer, or that there is none.
+    fn asked(&mut self) -> Result<Vec<Ttlv>, Refusal> {
+        self.1 += 1;
+        match (self.0, self.1) {
+            ("refuses", _) | ("once", 2..) => {
+                Err(Refusal::new(ResultReason::PermissionDenied, "not now"))
+            }
+            ("kmip-tag", _) => Ok(vec![Ttlv::new(
+                Tag::ApplicationNamespace,
+                Value::from("ns"),
+            )]),
+            _ => Ok(Vec::new()),
         }
     }
 }
 
 impl Handler for Answers {
     fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+        self.1 += 1;
         Ok(())
     }
     fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
@@ -296,8 +306,9 @@ impl Handler for Answers {
         query: QueryRequest,
         version: Version,
     ) -> Result<QueryResponse, Refusal> {
-        self.refuses()?;
+        let extensions = self.asked()?;
         let mut answer = s2c::default_query(&query, version);
+        answer.extensions = extensions;
         match self.0 {
             "other" => answer.vendor_identification = Some("Example".into()),
             "namespaces" => answer.application_namespaces = vec!["ns".into()],
@@ -323,10 +334,13 @@ impl Handler for Answers {
         request: DiscoverVersionsRequest,
         _: Version,
     ) -> Result<DiscoverVersionsResponse, Refusal> {
-        self.refuses()?;
+        let extensions = self.asked()?;
         let mut answer = s2c::default_discover_versions(&request);
-        if self.0 == "other" {
-            answer.protocol_versions = vec![Version::V2_1.into()];
+        answer.extensions = extensions;
+        match self.0 {
+            "other" => answer.protocol_versions = vec![Version::V2_1.into()],
+            "stranger" => answer.protocol_versions = vec![Version::V3_0.into()],
+            _ => {}
         }
         Ok(answer)
     }
@@ -335,8 +349,9 @@ impl Handler for Answers {
         request: SetEndpointRoleRequest,
         _: Version,
     ) -> Result<SetEndpointRoleResponse, Refusal> {
-        self.refuses()?;
+        let extensions = self.asked()?;
         let mut answer = s2c::default_set_endpoint_role(&request);
+        answer.extensions = extensions;
         match self.0 {
             "other" => answer.endpoint_role = EndpointRole::Server.into(),
             "unknown" => answer.endpoint_role = Enumerated::Unknown(0x8000_0001),
@@ -349,14 +364,12 @@ impl Handler for Answers {
 #[test]
 fn common_answers_of_a_handler() {
     for row in rows("answers_of_a_handler") {
-        let reply = s2c::respond(&mut Answers(row[0]), &hex(row[1]), 1_700_000_000);
-        let role = format!("{:?}", reply.role).to_lowercase();
+        let mut handler = Answers(row[0], 0);
+        let reply = s2c::respond(&mut handler, &hex(row[1]), 1_700_000_000);
         let answer: String = reply.message.iter().map(|b| format!("{b:02x}")).collect();
-        assert_eq!(
-            (answer.as_str(), role.as_str()),
-            (row[2], row[3]),
-            "{row:?}"
-        );
+        let role = format!("{:?}", reply.role).to_lowercase();
+        let said = [answer, role, handler.1.to_string()];
+        assert_eq!(said, row[2..], "{row:?}");
     }
 }
 

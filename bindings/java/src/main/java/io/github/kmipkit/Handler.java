@@ -70,7 +70,7 @@ public final class Handler {
          * @param request the versions the server lists, if any
          * @param version the version of KMIP of the message
          * @param answer what the library would answer: its versions that the server lists, or all
-         * @return the answer: {@code answer}, or another
+         * @return the answer: {@code answer}, or another with fewer
          */
         DiscoverVersionsResponse discoverVersions(
             DiscoverVersionsRequest request, KmipVersion version, DiscoverVersionsResponse answer);
@@ -82,10 +82,16 @@ public final class Handler {
         /**
          * The answer to a Set Endpoint Role.
          *
-         * @param request the role the server asks for
+         * <p>The roles of the request and of the answer are of this end, not of the server: the end that
+         * is {@code EndpointRole.CLIENT} sends the next request. A server that is done asks for
+         * {@code CLIENT}. Answer it, as the library does, and the next request is yours
+         * ({@link ServeEnd#ROLES_RESTORED}); throw a {@link KmipRefusal}, or answer {@code SERVER}, and it
+         * is still the server's.
+         *
+         * @param request the role the server asks this program to take
          * @param version the version of KMIP of the message
-         * @param answer what the library would answer: the role it asks for
-         * @return the answer: {@code answer}, or another, whose role is that of the server from then on
+         * @param answer what the library would answer: that role
+         * @return the answer: {@code answer}, or another, whose role is that of this program from then on
          */
         SetEndpointRoleResponse setEndpointRole(
             SetEndpointRoleRequest request, KmipVersion version, SetEndpointRoleResponse answer);
@@ -165,8 +171,8 @@ public final class Handler {
     }
 
     /**
-     * What to answer to a <em>Set Endpoint Role</em>: the server asks for
-     * another role on the connection. From 1.7.0 on.
+     * What to answer to a <em>Set Endpoint Role</em>: the server asks
+     * this program to take a role on the connection. From 1.7.0 on.
      *
      * @param onSetEndpointRole the function
      * @return this handler
@@ -228,6 +234,20 @@ public final class Handler {
         T run(Marshal marshal, MemorySegment handler);
     }
 
+    /** Refuses a library older than this package, which would leave the last functions without a word. */
+    private static void knows(long size) {
+        long known;
+        try {
+            known = Native.kmip_handler_size();
+        } catch (UnsupportedOperationException absent) {
+            known = 0;
+        }
+        if (known < size) {
+            throw new IllegalStateException("this kmipkit_c does not know onDiscoverVersions nor onSetEndpointRole: "
+                + "it is older than this package");
+        }
+    }
+
     /**
      * Runs {@code use} with the {@code kmip_handler} of this handler, valid
      * until it returns.
@@ -238,6 +258,9 @@ public final class Handler {
             .onDiscoverVersions(onDiscoverVersions).onSetEndpointRole(onSetEndpointRole)
             .onMessage(onMessage)
             .onMessageExtensions(onMessageExtensions);
+        if (onDiscoverVersions != null || onSetEndpointRole != null) {
+            knows(Structs.KMIP_HANDLER.byteSize());
+        }
         Session session = new Session(set);
         MemorySegment user = Upcalls.register(session);
         try (Marshal marshal = new Marshal()) {
