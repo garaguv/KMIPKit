@@ -1091,7 +1091,7 @@ mod objects {
         KeyMaterial, KeyValue, KeyWrappingData, ManagedObject, OpaqueObject, OtpCredential,
         PasswordCredential, PgpKey, SecretData, SplitKey,
     };
-    use crate::protocol::{Error, Identifier};
+    use crate::protocol::{Enumerated, Error, Identifier};
     use crate::spec::{
         BlockCipherMode, CertificateType, CryptographicAlgorithm, EncodingOption, Enumeration,
         HashingAlgorithm, KeyFormatType, ObjectType, OtpAlgorithm, RecommendedCurve,
@@ -1516,10 +1516,29 @@ mod objects {
             seed: None,
             key: None,
         };
-        for nothing in [nothing, KeyMaterial::Other(Vec::new())] {
-            let nothing = ManagedObject::PrivateKey(block(KeyFormatType::SeedPrivateKey, nothing));
-            let error = nothing.encode(Version::V3_0).unwrap_err().to_string();
-            assert!(error.contains("has its Seed, its Key or both"), "{error}");
+        // However the format and the material are made: what counts is what is sent.
+        let number = Ttlv::new(Tag::Seed, Value::Integer(1));
+        let known = Enumerated::from(KeyFormatType::SeedPrivateKey);
+        for format in [known, Enumerated::Unknown(known.value())] {
+            for (material, why) in [
+                (nothing.clone(), "has its Seed, its Key or both"),
+                (
+                    KeyMaterial::Other(Vec::new()),
+                    "has its Seed, its Key or both",
+                ),
+                (KeyMaterial::Other(vec![number.clone()]), "Seed must be"),
+                (KeyMaterial::Bytes(vec![1].into()), "a structure"),
+            ] {
+                let mut wrong = KeyBlock::raw(vec![1], CryptographicAlgorithm::MlDsa65, 0);
+                wrong.key_format_type = format;
+                wrong.key_value = Some(KeyValue::Plain {
+                    key_material: material,
+                    attributes: Vec::new(),
+                });
+                let error = ManagedObject::PrivateKey(wrong).encode(Version::V3_0);
+                let error = error.unwrap_err().to_string();
+                assert!(error.contains(why), "{error}");
+            }
         }
     }
 

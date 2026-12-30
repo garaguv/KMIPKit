@@ -835,6 +835,10 @@ impl KeyMaterial {
     }
 
     fn encode(&self, format: Enumerated<KeyFormatType>, version: Version) -> Result<Ttlv> {
+        // By its number, which is what is sent, however the value was made.
+        let seed = KeyFormatType::SeedPrivateKey;
+        let is_seed = format.value() == seed.value();
+        let format = if is_seed { seed.into() } else { format };
         if let Some(own) = self.format()
             && format != own
         {
@@ -928,14 +932,10 @@ impl KeyMaterial {
             }
         }
         let material = material.finish();
-        // What is sent, whether by its fields or as `Other`.
-        if format.value() == KeyFormatType::SeedPrivateKey.value() {
-            let fields = fields::structure(&material)?;
-            seed_or_key(
-                fields
-                    .iter()
-                    .any(|i| i.tag == Tag::Seed || i.tag == Tag::Key),
-            )?;
+        if is_seed {
+            // What is sent is what can be read, whether it was given by its fields
+            // or as `Other`.
+            KeyMaterial::decode(&material, format, version)?;
         }
         Ok(material)
     }

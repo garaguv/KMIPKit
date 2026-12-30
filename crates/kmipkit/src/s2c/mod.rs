@@ -125,6 +125,10 @@ pub trait Handler {
     /// yours to send: [`serve`] returns [`End::RolesRestored`]. Refuse, or
     /// answer `Server`, and the next request is still the server's: [`serve`]
     /// goes on. A role that KMIP does not have is refused without asking.
+    ///
+    /// A refusal leaves the role as it was, and what counts is the role at the end
+    /// of the message: with two of these requests in one, `Client` answered to
+    /// the first and a refusal of the second leave this end as the client.
     fn on_set_endpoint_role(
         &mut self,
         request: SetEndpointRoleRequest,
@@ -530,12 +534,13 @@ fn answer(
                 )),
             })
             .map(|response| {
-                *role = response
-                    .endpoint_role
-                    .known()
-                    .ok_or_else(|| protocol::Error::Invalid {
-                        tag: Tag::EndpointRole.into(),
-                        reason: "the handler answered a role that KMIP does not have".into(),
+                // By its number, which is what is sent, however the value was made.
+                *role =
+                    EndpointRole::from_value(response.endpoint_role.value()).ok_or_else(|| {
+                        protocol::Error::Invalid {
+                            tag: Tag::EndpointRole.into(),
+                            reason: "the handler answered a role that KMIP does not have".into(),
+                        }
                     })?;
                 written(&response, &response.extensions, version)
             }),

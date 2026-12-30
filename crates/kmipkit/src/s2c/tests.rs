@@ -449,7 +449,9 @@ fn a_role_that_cannot_be_answered_is_not_given() {
             _: Version,
         ) -> Result<SetEndpointRoleResponse, Refusal> {
             let mut answer = default_set_endpoint_role(&request);
-            answer.extensions = vec![Ttlv::new(TagId::REFUSED, Value::Integer(1))];
+            // Of a vendor, with something inside that cannot be written.
+            let inside = vec![Ttlv::new(TagId::REFUSED, Value::Integer(1))];
+            answer.extensions = vec![Ttlv::structure(TagId::new(0x54_0001).unwrap(), inside)];
             Ok(answer)
         }
     }
@@ -462,6 +464,35 @@ fn a_role_that_cannot_be_answered_is_not_given() {
         Some(ResultReason::GeneralFailure.into())
     );
     assert_eq!(reply.role, EndpointRole::Server);
+}
+
+/// A role by its number is that role, as it is from C.
+#[test]
+fn a_role_is_the_one_of_its_number() {
+    struct ByNumber;
+    impl Handler for ByNumber {
+        fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_set_endpoint_role(
+            &mut self,
+            request: SetEndpointRoleRequest,
+            _: Version,
+        ) -> Result<SetEndpointRoleResponse, Refusal> {
+            let mut answer = default_set_endpoint_role(&request);
+            answer.endpoint_role = Enumerated::Unknown(EndpointRole::Client.value());
+            Ok(answer)
+        }
+    }
+    let request = SetEndpointRoleRequest {
+        endpoint_role: EndpointRole::Client.into(),
+    };
+    let (reply, item) = ask(&mut ByNumber, &request, Version::V2_1);
+    assert!(item.is_success(), "{item:?}");
+    assert_eq!(reply.role, EndpointRole::Client);
 }
 
 /// The limits of the connection hold for what arrives on it: a request the

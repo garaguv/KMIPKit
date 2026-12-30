@@ -1433,6 +1433,25 @@ def test_a_handler_changed_while_it_serves_goes_on_as_it_was() -> None:
         pytest.fail("no line refuses a role")
 
 
+def test_a_method_of_before_is_looked_up_for_each_request() -> None:
+    class Closing(kmipkit.Handler):
+        def on_message(self, version: Version) -> None:
+            del version
+
+            def refuses(request: PutRequest) -> None:
+                raise kmipkit.Refusal(ResultReason.PERMISSION_DENIED, "closed")
+
+            self.on_put = refuses  # type: ignore[method-assign]
+
+        def on_put(self, request: PutRequest) -> None:
+            del request
+
+    # A Put that the handler of the list takes.
+    lines = rows("answers_of_a_handler")
+    put = next(line for line in lines if "42005c05000000040000001c" in line[1] and line[4] == "1")
+    assert b"closed" in kmipkit.respond(Closing(), unhex(put[1]))[0]
+
+
 def test_a_library_that_does_not_know_a_function_is_said(monkeypatch: pytest.MonkeyPatch) -> None:
     class Versions(kmipkit.Handler):
         def on_discover_versions(

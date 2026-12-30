@@ -7,7 +7,8 @@ Part of the [Rust guide](../../../rust.md): [every operation](../../operations.m
 On a connection where the roles were exchanged, the server ends its turn
 with this operation. The library answers it, stops serving and tells the
 program, which can send requests again. From 1.7.0 on a handler can refuse,
-and then the library goes on serving.
+and then the role is the one it was: if this is the only request of the
+message, the library goes on serving.
 
 | | |
 |---|---|
@@ -22,8 +23,8 @@ and then the library goes on serving.
 
 `serve` returns when the server asks this program to be the client again and the answer
 is that it is, as the library's is. The same client then sends requests again, on the
-same connection. A handler that refuses, or answers `EndpointRole::Server`, goes on
-serving ([how](../../server-requests.md#answering-discover-versions-and-set-endpoint-role)).
+same connection. If it is the only request of the message, a handler that refuses, or
+answers `EndpointRole::Server`, goes on serving ([how](../../server-requests.md#answering-discover-versions-and-set-endpoint-role)).
 
 ```rust
 use kmipkit::s2c::End;

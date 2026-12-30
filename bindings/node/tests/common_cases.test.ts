@@ -1333,3 +1333,25 @@ test('a handler changed while it serves goes on as it was', async () => {
   assert.equal(response.toString('hex'), line[2]);
   assert.equal(role, k.EndpointRole.SERVER);
 });
+
+test('a function of before is looked up for each request, and may have no prototype', async () => {
+  const bare = <T extends object>(function_: T): T => Object.setPrototypeOf(function_, null) as T;
+  const handler: k.Handler = {
+    onMessage: () => {
+      handler.onPut = () => {
+        throw new k.Refusal(k.ResultReason.PERMISSION_DENIED, 'closed');
+      };
+    },
+    onPut: () => undefined,
+    onDiscoverVersions: bare(() => null),
+  };
+  const lines = rows('answers_of_a_handler');
+  // A Put that the handler of the list takes, and a Discover Versions.
+  const put = lines.find(
+    (line) => line[1]!.includes('42005c05000000040000001c') && line[4] === '1',
+  )!;
+  const { response } = await k.respond(handler, unhex(put[1]!));
+  assert.ok(response.includes('closed'));
+  const versions = lines.find(([word]) => word === 'same')!;
+  assert.ok((await k.respond(handler, unhex(versions[1]!))).response.length > 0);
+});

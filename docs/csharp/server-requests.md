@@ -461,6 +461,10 @@ request. An example, while `client.Serve` answers a server:
 3. If the function refuses, or answers `EndpointRole.Server`, this program goes on as the
    server: `client.Serve` does not end, and the next request is still the other end's.
 
+A refusal leaves the role as it was, and what counts is the role at the end of the
+message. If a server asks twice in one message, and this program takes the role of the
+client in the first and refuses the second, it is the client.
+
 This handler says only the newest version, and does not take the role back:
 
 ```csharp

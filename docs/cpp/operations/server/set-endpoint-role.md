@@ -7,7 +7,8 @@ Part of the [C++ guide](../../../cpp.md): [every operation](../../operations.md)
 On a connection where the roles were exchanged, the server ends its turn
 with this operation. The library answers it, stops serving and tells the
 program, which can send requests again. From 1.7.0 on a handler can refuse,
-and then the library goes on serving.
+and then the role is the one it was: if this is the only request of the
+message, the library goes on serving.
 
 | | |
 |---|---|
@@ -20,7 +21,7 @@ and then the library goes on serving.
 
 ## Basic example
 
-When the server asks this program to be the client again (*Set Endpoint Role* with `Client`) and the answer is that it is, as the library's is, `serve()` ends and returns `ServeEnd::RolesRestored`. A handler that refuses, or answers `Server`, goes on serving ([how](../../server-requests.md#answering-discover-versions-and-set-endpoint-role)):
+When the server asks this program to be the client again (*Set Endpoint Role* with `Client`) and the answer is that it is, as the library's is, `serve()` ends and returns `ServeEnd::RolesRestored`. If it is the only request of the message, a handler that refuses, or answers `Server`, goes on serving ([how](../../server-requests.md#answering-discover-versions-and-set-endpoint-role)):
 
 ```cpp
 kmipkit::Handler handler{};

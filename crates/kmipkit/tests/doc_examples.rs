@@ -7195,7 +7195,7 @@ mod docs_rust_server_requests_10 {
                 _: Version,
             ) -> Result<DiscoverVersionsResponse, Refusal> {
                 let mut answer = s2c::default_discover_versions(&request);
-                answer.protocol_versions.retain(|version| *version != Version::V2_0.into());
+                answer.protocol_versions.truncate(1);
                 Ok(answer)
             }
 

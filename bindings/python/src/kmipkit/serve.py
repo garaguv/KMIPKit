@@ -184,8 +184,12 @@ class _Functions:
     *Result Reason* to refuse, said also with a message."""
 
     def __init__(self, handler: Handler) -> None:
-        # The methods it has now: one changed while it serves is not used.
-        self.on: dict[str, Callable[..., Any]] = {}
+        self.handler = handler
+        # Of these two, the methods it has now: one changed while it serves is not used.
+        self.taken = {
+            name: getattr(handler, name)
+            for name in ("on_discover_versions", "on_set_endpoint_role")
+        }
         # The last answer to Query and what it points to (its items too):
         # the library reads it after the function returns. Kept until the
         # next answer, or the end of serving.
@@ -199,8 +203,7 @@ class _Functions:
             "on_message",
             "on_message_extensions",
         ):
-            self.on[name] = getattr(handler, name)
-            if inspect.iscoroutinefunction(self.on[name]):
+            if inspect.iscoroutinefunction(getattr(handler, name)):
                 raise TypeError(f"{name} of a Handler is a function, not a coroutine function")
         new = [
             name
@@ -270,14 +273,16 @@ class _Functions:
         del user
         return self._answer(
             refusal,
-            lambda: self.on["on_put"](_convert.payload_from_c(PutRequest, request.contents)),
+            lambda: self.handler.on_put(_convert.payload_from_c(PutRequest, request.contents)),
         )
 
     def _notify(self, user: int | None, request: Any, refusal: int | None) -> int:
         del user
         return self._answer(
             refusal,
-            lambda: self.on["on_notify"](_convert.payload_from_c(NotifyRequest, request.contents)),
+            lambda: self.handler.on_notify(
+                _convert.payload_from_c(NotifyRequest, request.contents)
+            ),
         )
 
     def _extensions(  # noqa: PLR0917 - what C calls it with
@@ -292,7 +297,7 @@ class _Functions:
         del user
 
         def read() -> object:
-            given = self.on["on_message_extensions"](
+            given = self.handler.on_message_extensions(
                 operation,
                 [
                     MessageExtension.from_item(each)
@@ -317,7 +322,7 @@ class _Functions:
         del user
         try:
             try:
-                self.on["on_message"](Version(version))
+                self.handler.on_message(Version(version))
             except BaseException as error:  # noqa: BLE001 - nothing may cross back into C
                 _log.error("on_message failed", exc_info=error)
         except BaseException:  # noqa: BLE001 - not even from logging
@@ -335,7 +340,8 @@ class _Functions:
 
             def ask() -> object:
                 given = _convert.payload_from_c(response_type, response.contents)
-                answer = self.on[name](
+                method = self.taken.get(name) or getattr(self.handler, name)
+                answer = method(
                     _convert.payload_from_c(request_type, request.contents), Version(version), given
                 )
                 if answer is None or inspect.isawaitable(answer):

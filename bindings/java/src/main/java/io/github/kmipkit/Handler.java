@@ -258,7 +258,7 @@ public final class Handler {
             .onDiscoverVersions(onDiscoverVersions).onSetEndpointRole(onSetEndpointRole)
             .onMessage(onMessage)
             .onMessageExtensions(onMessageExtensions);
-        if (onDiscoverVersions != null || onSetEndpointRole != null) {
+        if (set.onDiscoverVersions != null || set.onSetEndpointRole != null) {
             knows(Structs.KMIP_HANDLER.byteSize());
         }
         Session session = new Session(set);
