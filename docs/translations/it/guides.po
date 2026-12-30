@@ -4690,10 +4690,8 @@ msgid "The server is a product the library has a profile for."
 msgstr "Il server è un prodotto di cui la libreria ha un profilo."
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is a number, as any Integer."
 msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is by default a number, as any Integer."
-msgstr "In JSON e XML, se i valori di enumerazione si scrivono per nome (`\"SymmetricKey\"`) o in esadecimale (`\"0x00000002\"`). Entrambi sono di KMIP; entrambi si leggono sempre. Dalla 1.6.1, un valore che definisce solo una versione di KMIP successiva a quella del messaggio è sempre in esadecimale: in quella versione non ha un nome. Lo stesso vale per i bit di una maschera, salvo che in JSON una maschera senza nessun altro bit è un numero, come qualsiasi Integer."
+msgstr "In JSON e XML, se i valori di enumerazione si scrivono per nome (`\"SymmetricKey\"`) o in esadecimale (`\"0x00000002\"`). Entrambi sono di KMIP; entrambi si leggono sempre. Dalla 1.6.1, un valore che definisce solo una versione di KMIP successiva a quella del messaggio è sempre in esadecimale: in quella versione non ha un nome. Lo stesso vale per i bit di una maschera, salvo che in JSON una maschera senza nessun altro bit è di default un numero, come qualsiasi Integer."
 
 #: docs/configuration.md
 msgid "A server does not read every name."
