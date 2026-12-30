@@ -922,10 +922,8 @@ msgid "**Process-wide**: once loaded, a profile lives for the rest of the proces
 msgstr "**整个进程有效**：profile 加载之后，在进程的其余时间一直存在，任何线程的 `Profile.Find`、`Profile.All()`、`DetectProfile()` 和错误提示都能看到它。"
 
 #: docs/csharp/connecting.md
-#, fuzzy
-#| msgid "**No silent overwrites**: loading an identical profile returns the first one; conflicting definitions for an existing product and version are refused. At most 256 profile files can be loaded per process."
 msgid "**No silent overwrites**: loading an identical profile returns the first one; conflicting definitions for an existing product and version are refused, but for a built-in one that sets nothing (from 1.6.1 on). At most 256 profile files can be loaded per process."
-msgstr "**不会悄悄覆盖**：加载相同的 profile 会返回第一个；对已有产品和版本的相互冲突的定义会遭到拒绝。每个进程最多可以加载 256 个 profile 文件。"
+msgstr "**不会悄悄覆盖**：加载相同的 profile 会返回第一个；对已有产品和版本的相互冲突的定义会遭到拒绝，唯一的例外是不设置任何内容的内置 profile（自 1.6.1 起）。每个进程最多可以加载 256 个 profile 文件。"
 
 #: docs/csharp/connecting.md
 msgid "**Wire settings only**: a profile sets only the settings under [server compatibility](1) — never TLS, credentials, host, port, `IdentifierCheck` or `KeepUnreadAnswer`."
