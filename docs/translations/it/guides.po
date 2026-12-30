@@ -2282,10 +2282,8 @@ msgid "**OpenSSL built into the library.** The tests of the library and of the b
 msgstr "**OpenSSL compilato dentro la libreria.** I test della libreria e dei binding si collegano all'OpenSSL del sistema. Con la feature `vendored-openssl`, il modulo PKCS#11, il provider Terraform e l'immagine per Kubernetes si compilano e si provano con il server dei test (la tabella qui sopra). La libreria C e i pacchetti che la contengono si compilano così solo nel workflow di release, che non si connette a nessun server: controlla che il risultato si carichi ([release](1)). Si tratta di un piccolo programma C compilato con ogni archivio ed eseguito (su Windows, la DLL caricata e interrogata sulla sua ABI); della wheel per Linux x86-64 installata e importata; dei jar, dei pacchetti NuGet e dei pacchetti npm in un progetto vuoto, su Linux (x86-64 e arm64, anche con `KMIPKIT_OPENSSL=bundled`), macOS arm64 e Windows, con un programma che dice la versione di OpenSSL e legge una policy; e di `kmipkit-probe` e `kmipkit`, che fanno qualcosa che non richiede un server."
 
 #: docs/platforms.md
-#, fuzzy
-#| msgid "**Real KMIP servers, on each change.** The jobs run against the server of the tests. Of the [five servers tested](1), Eviden KMS (formerly Cosmian KMS) is tried every night, on Linux; the others, by hand."
 msgid "**Real KMIP servers, on each change.** The jobs run against the server of the tests. Of the [five servers tested](1), Eviden KMS (formerly Cosmian KMS), in the eight languages, and the PQCToday KMIP server, in Rust, are tried every night, on Linux; the others, by hand."
-msgstr "**Server KMIP reali, a ogni modifica.** I job si eseguono con il server dei test. Dei [cinque server testati](1), Eviden KMS (in precedenza Cosmian KMS) si prova ogni notte, su Linux; gli altri, a mano."
+msgstr "**Server KMIP reali, a ogni modifica.** I job si eseguono con il server dei test. Dei [cinque server testati](1), Eviden KMS (in precedenza Cosmian KMS), negli otto linguaggi, e il server KMIP di PQCToday, in Rust, si provano ogni notte, su Linux; gli altri, a mano."
 
 #: docs/platforms.md
 msgid "**The published packages themselves.** The tests run on the source of each commit. What a release publishes is tried only as the item above says, before it is published, and the crates and the jars that reach a registry are the files of the release ([releases](1), [governance](2))."
@@ -4692,10 +4690,8 @@ msgid "The server is a product the library has a profile for."
 msgstr "Il server è un prodotto di cui la libreria ha un profilo."
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask."
 msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is a number, as any Integer."
-msgstr "In JSON e XML, se i valori di enumerazione si scrivono per nome (`\"SymmetricKey\"`) o in esadecimale (`\"0x00000002\"`). Entrambi sono di KMIP; entrambi si leggono sempre. Dalla 1.6.1, un valore che definisce solo una versione di KMIP successiva a quella del messaggio è sempre in esadecimale: in quella versione non ha un nome. Lo stesso vale per i bit di una maschera."
+msgstr "In JSON e XML, se i valori di enumerazione si scrivono per nome (`\"SymmetricKey\"`) o in esadecimale (`\"0x00000002\"`). Entrambi sono di KMIP; entrambi si leggono sempre. Dalla 1.6.1, un valore che definisce solo una versione di KMIP successiva a quella del messaggio è sempre in esadecimale: in quella versione non ha un nome. Lo stesso vale per i bit di una maschera, salvo che in JSON una maschera senza nessun altro bit è un numero, come qualsiasi Integer."
 
 #: docs/configuration.md
 msgid "A server does not read every name."
@@ -6142,10 +6138,8 @@ msgid "A larger pool, a longer wait, or clients given back sooner."
 msgstr "Un pool più grande, un'attesa più lunga, o client restituiti prima."
 
 #: docs/diagnostics.md
-#, fuzzy
-#| msgid "The server is KMIP 1.x, or the client was limited to versions it lacks. From 1.6.1 on it is this error too when such a server refuses the question itself, with *Invalid Message* in its own version, which is then the one offered; before, it was `InvalidResponse`."
 msgid "The server is KMIP 1.x, or the client was limited to versions it lacks. From 1.6.1 on it is this error too when such a server refuses the question itself, with *Invalid Message* or *Unsupported Protocol Version* in its own version, which is then the one offered; before, it was `InvalidResponse`."
-msgstr "Il server è KMIP 1.x, oppure il client era limitato a versioni che il server non ha. Dalla 1.6.1 è questo errore anche quando un server simile rifiuta la domanda stessa, con *Invalid Message* nella propria versione, che è allora quella offerta; prima era `InvalidResponse`."
+msgstr "Il server è KMIP 1.x, oppure il client era limitato a versioni che il server non ha. Dalla 1.6.1 è questo errore anche quando un server simile rifiuta la domanda stessa, con *Invalid Message* o *Unsupported Protocol Version* nella propria versione, che è allora quella offerta; prima era `InvalidResponse`."
 
 #: docs/diagnostics.md
 msgid "The HTTPS request was not answered with a KMIP message: a status other than 200."
@@ -6732,10 +6726,8 @@ msgid "**ML-KEM does not say who sent it.** Anyone with the public key can encap
 msgstr "**ML-KEM non dice chi ha inviato.** Chiunque abbia la chiave pubblica può incapsulare. Se è importante, firma i byte, per esempio con ML-DSA."
 
 #: docs/post-quantum.md
-#, fuzzy
-#| msgid "The examples derive with HMAC (SHA-256), which the three servers of [the reports](1) take; HKDF, only Eviden KMS 5.30.0."
 msgid "The examples derive with HMAC (SHA-256), which the first three servers of [the reports](1) take; HKDF, only Eviden KMS 5.30.0."
-msgstr "Gli esempi derivano con HMAC (SHA-256), che accettano i tre server dei [rapporti](1); HKDF, solo Eviden KMS 5.30.0."
+msgstr "Gli esempi derivano con HMAC (SHA-256), che accettano i primi tre server dei [rapporti](1); HKDF, solo Eviden KMS 5.30.0."
 
 #: docs/post-quantum.md
 msgid "Running the example"
@@ -7078,10 +7070,8 @@ msgid "A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing
 msgstr "Un server KMIP 3.0 può indicare le sue chiavi con una *Reference*, e non accettare in cambio nient'altro: passa l'identificatore come l'ha dato il server, cosa che ogni linguaggio accetta dalla 1.5.0."
 
 #: docs/jwt.md
-#, fuzzy
-#| msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
 msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the first three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
-msgstr "**Il KMS riceve tutto il testo che si firma**, non il suo digest, e ne calcola l'hash. I *Digested Data* esistono in KMIP, ma dei tre server dei [rapporti](1) uno calcola di nuovo l'hash del digest (E5 di Utimaco ESKM) e nemmeno la firma di un altro (PQCToday) è quella del messaggio. Quindi il KMS vede i claim di ogni token."
+msgstr "**Il KMS riceve tutto il testo che si firma**, non il suo digest, e ne calcola l'hash. I *Digested Data* esistono in KMIP, ma dei primi tre server dei [rapporti](1) uno calcola di nuovo l'hash del digest (E5 di Utimaco ESKM) e nemmeno la firma di un altro (PQCToday) è quella del messaggio. Quindi il KMS vede i claim di ogni token."
 
 #: docs/jwt.md
 msgid "**ECDSA is given as JWS wants it**: R and S, each of the size of the curve. A server may answer in DER, with integers that are shorter or longer, or with R and S already: both are taken."
@@ -19180,10 +19170,8 @@ msgid "When connecting, the client asks the server which versions it speaks (*Di
 msgstr "Quando si connette, il client chiede al server quali versioni parla (*Discover Versions*) e prende la prima dell'elenco del server che parla anche il client. Il server le elenca nel suo ordine di preferenza: Eviden KMS (in precedenza Cosmian KMS) 5.30.0 e Utimaco ESKM 8.54.9 elencano prima la più recente, quindi con loro è la più recente che hanno entrambi."
 
 #: docs/versioning.md
-#, fuzzy
-#| msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered; or the one in which it refused the question with *Invalid Message*, if that is a version that this library does not speak). Another refusal is the server's (`Error::Server`): it does not know the client, for one."
 msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered; or the one in which it refused the question with *Invalid Message* or *Unsupported Protocol Version*, if that is a version that this library does not speak). Another refusal is the server's (`Error::Server`): it does not know the client, for one."
-msgstr "Se il server non ne ha nessuna, la connessione non riesce (`Error::NoCommonVersion`, con le versioni che ha offerto il server; o quella in cui ha rifiutato la domanda con *Invalid Message*, se è una versione che questa libreria non parla). Un altro rifiuto è del server (`Error::Server`): per esempio, non conosce il client."
+msgstr "Se il server non ne ha nessuna, la connessione non riesce (`Error::NoCommonVersion`, con le versioni che ha offerto il server; o quella in cui ha rifiutato la domanda con *Invalid Message* o *Unsupported Protocol Version*, se è una versione che questa libreria non parla). Un altro rifiuto è del server (`Error::Server`): per esempio, non conosce il client."
 
 #: docs/versioning.md
 msgid "When the connection is lost and opened again, it speaks the version agreed the first time, without asking again. The connections of a pool all speak the version the first one agreed."

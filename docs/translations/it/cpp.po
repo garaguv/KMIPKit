@@ -42,10 +42,8 @@ msgid "A cryptographic provider or HSM implementation: cryptographic operations 
 msgstr "Un provider crittografico o un'implementazione di un HSM: le operazioni crittografiche si eseguono nel server KMIP, tranne [la cifratura envelope e l'indice cieco](1) e il controllo di una firma, che si eseguono nel programma. Non è un server KMIP."
 
 #: docs/cpp.md
-#, fuzzy
-#| msgid "Version 1.6.1 (the first stable release was 1.0.0), tagged [`cpp-v1.6.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.1 (the first stable release was 1.0.0), tagged [`cpp-v1.6.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against five servers so far ([what was tested](4)). See [stability](5)."
-msgstr "Versione 1.6.1 (la prima release stabile è stata la 1.0.0), con il tag [`cpp-v1.6.1`](1). Pacchetto `kmipkit-cpp` (`find_package(kmipkit-cpp)` e `pkg-config`), con un [changelog](2). Solo una versione MAJOR rompe un programma, anche se [una MINOR può essere più rigorosa](3). Finora testato con tre server reali ([cosa si è testato](4)). Vedi [stabilità](5)."
+msgstr "Versione 1.6.1 (la prima release stabile è stata la 1.0.0), con il tag [`cpp-v1.6.1`](1). Pacchetto `kmipkit-cpp` (`find_package(kmipkit-cpp)` e `pkg-config`), con un [changelog](2). Solo una versione MAJOR rompe un programma, anche se [una MINOR può essere più rigorosa](3). Finora testato con cinque server ([cosa si è testato](4)). Vedi [stabilità](5)."
 
 #: docs/cpp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [Python](5), [Go](6), [Node.js](7)."
@@ -400,10 +398,8 @@ msgid "`windows-latest` (Windows x86-64, MSVC)"
 msgstr "`windows-latest` (Windows x86-64, MSVC)"
 
 #: docs/cpp/install.md
-#, fuzzy
-#| msgid "and builds the verification battery `verifications/cpp` on Linux. The battery runs against Eviden KMS (formerly Cosmian KMS) 5.30.0 every night, with those of the other languages ([interop](1))."
 msgid "and builds the verification battery `verifications/cpp` on Linux. The battery runs against Eviden KMS (formerly Cosmian KMS) 5.31.0 every night, with those of the other languages ([interop](1))."
-msgstr "e compila la batteria di verifica `verifications/cpp` su Linux. La batteria si esegue contro Eviden KMS (in precedenza Cosmian KMS) 5.30.0 ogni notte, con quelle degli altri linguaggi ([interoperabilità](1))."
+msgstr "e compila la batteria di verifica `verifications/cpp` su Linux. La batteria si esegue contro Eviden KMS (in precedenza Cosmian KMS) 5.31.0 ogni notte, con quelle degli altri linguaggi ([interoperabilità](1))."
 
 #: bindings/cpp/examples/README.md
 msgid "Examples in C++"

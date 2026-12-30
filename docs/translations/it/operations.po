@@ -1974,10 +1974,8 @@ msgid "**The attribute is not a number, an interval, a date or a Boolean**, or i
 msgstr "**L'attributo non è un numero, un intervallo, una data o un Boolean**, o è di sola lettura."
 
 #: docs/rust/operations/adjust-attribute.md
-#, fuzzy
-#| msgid "**None of the servers tested carried it out**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refused it."
 msgid "**None of the servers tested carried it out**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9, PQCToday KMIP 0.17.0 and keytend-kmip-server 0.10.0-rc.1 refused it, and PyKMIP 0.11.0 cannot read it."
-msgstr "**Nessuno dei server provati l'ha eseguita**: Eviden KMS (in precedenza Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 e PQCToday KMIP 0.17.0 l'hanno rifiutata."
+msgstr "**Nessuno dei server provati l'ha eseguita**: Eviden KMS (in precedenza Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9, PQCToday KMIP 0.17.0 e keytend-kmip-server 0.10.0-rc.1 l'hanno rifiutata, e PyKMIP 0.11.0 non la può leggere."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "[Set Attribute](1), [Modify Attribute](2), [Get Attributes](3)."
@@ -2692,10 +2690,8 @@ msgid "**It is too late**: KMIP has it refused when the current certificate was 
 msgstr "**È troppo tardi**: KMIP vuole che si rifiuti quando il certificato attuale è stato revocato o compromesso, e chiede lo stesso quando è scaduto."
 
 #: docs/rust/operations/re-provision.md
-#, fuzzy
-#| msgid "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 does; Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 refuse it."
 msgid "**Few servers have it**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse it. It was not tried against keytend-kmip-server nor PyKMIP."
-msgstr "**Non tutti i server ce l'hanno**: di quelli provati, PQCToday KMIP 0.17.0 sì; Eviden KMS (in precedenza Cosmian KMS) 5.30.0 e Utimaco ESKM 8.54.9 la rifiutano."
+msgstr "**Pochi server ce l'hanno**: Eviden KMS (in precedenza Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 e PQCToday KMIP 0.17.0 la rifiutano. Non si è provata con keytend-kmip-server né con PyKMIP."
 
 #: docs/rust/operations/re-provision.md
 msgid "[Certify](1), [Get](2)."
@@ -2990,10 +2986,8 @@ msgid "**The ticket is a credential**: send it by a safe way."
 msgstr "**Il ticket è una credenziale**: invialo per una via sicura."
 
 #: docs/rust/operations/delegated-login.md
-#, fuzzy
-#| msgid "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 does; Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 refuse it."
 msgid "**Not every server has it**: of the servers tested, keytend-kmip-server 0.10.0-rc.1, a server for tests, carries it out; Eviden KMS (formerly Cosmian KMS) 5.30.0, PQCToday KMIP 0.17.0 and PyKMIP 0.11.0 do not have it, and Utimaco ESKM 8.54.9 denied it."
-msgstr "**Non tutti i server ce l'hanno**: di quelli provati, PQCToday KMIP 0.17.0 sì; Eviden KMS (in precedenza Cosmian KMS) 5.30.0 e Utimaco ESKM 8.54.9 la rifiutano."
+msgstr "**Non tutti i server ce l'hanno**: di quelli provati, keytend-kmip-server 0.10.0-rc.1, un server per i test, la esegue; Eviden KMS (in precedenza Cosmian KMS) 5.30.0, PQCToday KMIP 0.17.0 e PyKMIP 0.11.0 non ce l'hanno, e Utimaco ESKM 8.54.9 l'ha negata."
 
 #: docs/rust/operations/delegated-login.md
 msgid "[Login](1), [Logout](2)."
@@ -3064,10 +3058,8 @@ msgid "**Nothing else can be sent meanwhile**: until the roles are exchanged bac
 msgstr "**Nel frattempo non si può inviare nient'altro**: finché i ruoli non si scambiano di nuovo, questa estremità risponde soltanto."
 
 #: docs/rust/operations/set-endpoint-role.md
-#, fuzzy
-#| msgid "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 does; Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 refuse it."
 msgid "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 and keytend-kmip-server 0.10.0-rc.1 do; Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 refuse it, and PyKMIP 0.11.0 cannot read it."
-msgstr "**Non tutti i server ce l'hanno**: di quelli provati, PQCToday KMIP 0.17.0 sì; Eviden KMS (in precedenza Cosmian KMS) 5.30.0 e Utimaco ESKM 8.54.9 la rifiutano."
+msgstr "**Non tutti i server ce l'hanno**: di quelli provati, PQCToday KMIP 0.17.0 e keytend-kmip-server 0.10.0-rc.1 sì; Eviden KMS (in precedenza Cosmian KMS) 5.30.0 e Utimaco ESKM 8.54.9 la rifiutano, e PyKMIP 0.11.0 non la può leggere."
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "[Put](1), [Notify](2), [Query](3)."
@@ -3242,10 +3234,8 @@ msgid "**The correlation value has to be sent back**: the one an answer brings g
 msgstr "**Il valore di correlazione si deve rimandare**: quello che porta una risposta va nella richiesta successiva."
 
 #: docs/rust/operations/pkcs11.md
-#, fuzzy
-#| msgid "**None of the servers tested carried it out**: Eviden KMS (formerly Cosmian KMS) 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 does not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP."
 msgid "**Not every server has it**: of the servers tested, keytend-kmip-server 0.10.0-rc.1, a server for tests, answers `C_Initialize`; Eviden KMS (formerly Cosmian KMS) 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 and PyKMIP 0.11.0 do not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP."
-msgstr "**Nessuno dei server provati l'ha eseguita**: Eviden KMS (in precedenza Cosmian KMS) 5.30.0 chiede un Crypto Officer che non era configurato, Utimaco ESKM 8.54.9 non ce l'ha, e ciò che risponde PQCToday KMIP 0.17.0 non è KMIP valido."
+msgstr "**Non tutti i server ce l'hanno**: di quelli provati, keytend-kmip-server 0.10.0-rc.1, un server per i test, risponde a `C_Initialize`; Eviden KMS (in precedenza Cosmian KMS) 5.30.0 chiede un Crypto Officer che non era configurato, Utimaco ESKM 8.54.9 e PyKMIP 0.11.0 non ce l'hanno, e ciò che risponde PQCToday KMIP 0.17.0 non è KMIP valido."
 
 #: docs/rust/operations/interop.md
 msgid "Interop (Rust)"
