@@ -14,7 +14,9 @@ import type { Pointer } from './native.ts';
 import { lib } from './native.ts';
 import type { CryptographicParametersFields } from './structures.ts';
 import * as types from './types.ts';
-import { bytes, flag, long, number } from './values.ts';
+import { bytes, fields, flag, long, number } from './values.ts';
+
+const SLH_DSA: ReadonlySet<string> = new Set(['shake', 'fast', 'preHash']);
 
 type Made = (keep: Keep, out: Pointer, error: Pointer) => number;
 
@@ -86,7 +88,8 @@ export function aesCbcPkcs5(randomIv: boolean): CryptographicParametersFields {
  * starts, or null if the IV says it: 1, with a counter of 32 bits, is RFC 3686. `randomIv` as
  * in `aesGcm`. CTR does not notice data that somebody changed, and a counter block used twice
  * with a key gives the data away. An `InvalidRequest` if the counter is not of 1 to 128 bits,
- * or cannot start there. */
+ * or cannot start there, or if the server is to make the IV and a counter of 128 bits that
+ * starts at a given value leaves it nothing to choose. */
 export function aesCtr(
   counterLength: number,
   initialCounterValue: number | null,
@@ -117,8 +120,10 @@ export function aesKeyWrap(withPadding: boolean): CryptographicParametersFields 
   );
 }
 
-/** ChaCha20-Poly1305 (RFC 8439) with a nonce of 96 bits and a tag of 16 bytes. `randomIv` as in
- * `aesGcm`. */
+/** ChaCha20-Poly1305 (RFC 8439) with a nonce of 96 bits and a tag of 16 bytes. `randomIv` asks
+ * the server to make the nonce: only of a server that never repeats one, since 96 bits at
+ * random are too few for many messages with a key. If that is not known, the program gives one
+ * of its own each time, a counter for example. */
 export function chacha20Poly1305(randomIv: boolean): CryptographicParametersFields {
   return made((_, out, error) =>
     lib().kmip_parameters_chacha20_poly1305(flag(randomIv, 'randomIv'), out, error),
@@ -127,7 +132,8 @@ export function chacha20Poly1305(randomIv: boolean): CryptographicParametersFiel
 
 /** RSA-OAEP with the hash `hashingAlgorithm`, and `maskHashingAlgorithm` in its mask (MGF1).
  * Both are said, since other programs do not agree on the second: KMIP takes SHA-1 if it is
- * left out. `pSource` is the label, empty in almost every program, and then left out. */
+ * left out. `pSource` is the label, empty in almost every program, and then left out. An
+ * `InvalidRequest` if a hash is not SHA-1 or one of SHA-2 and SHA-3. */
 export function rsaOaep(
   hashingAlgorithm: HashingAlgorithm,
   maskHashingAlgorithm: HashingAlgorithm,
@@ -146,7 +152,7 @@ export function rsaOaep(
 
 /** RSA-PSS with the hash `hashingAlgorithm`, the same in its mask (MGF1), and a salt of
  * `saltLength` bytes: the size of the hash (32 for SHA-256) is what most programs use. An
- * `InvalidRequest` if it is negative. */
+ * `InvalidRequest` if it is negative, or if the hash is not SHA-1 or one of SHA-2 and SHA-3. */
 export function rsaPss(
   hashingAlgorithm: HashingAlgorithm,
   saltLength: number,
@@ -175,7 +181,7 @@ export function rsaPkcs1V15(hashingAlgorithm: HashingAlgorithm): CryptographicPa
 }
 
 /** ECDSA with the hash `hashingAlgorithm`. An `InvalidRequest` if it is not SHA-224, SHA-256,
- * SHA-384 or SHA-512, the ones KMIP has a *Digital Signature Algorithm* for. */
+ * SHA-384 or SHA-512, the ones this takes. */
 export function ecdsa(hashingAlgorithm: HashingAlgorithm): CryptographicParametersFields {
   return made((_, out, error) =>
     lib().kmip_parameters_ecdsa(
@@ -295,12 +301,13 @@ export function slhDsaAlgorithm(
   category: number,
   options: { shake?: boolean; fast?: boolean; preHash?: boolean } = {},
 ): CryptographicAlgorithm {
+  const { shake, fast, preHash } = fields(options, SLH_DSA, 'options');
   return algorithmOf((_, out, error) =>
     lib().kmip_algorithm_slh_dsa(
       number(category, 'int32_t', 'category'),
-      flag(options.shake ?? false, 'shake'),
-      flag(options.fast ?? false, 'fast'),
-      flag(options.preHash ?? false, 'preHash'),
+      flag(shake ?? false, 'shake'),
+      flag(fast ?? false, 'fast'),
+      flag(preHash ?? false, 'preHash'),
       out,
       error,
     ),

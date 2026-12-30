@@ -837,6 +837,31 @@ class CommonCasesTest {
         fails(ErrorKind.INVALID_ARGUMENT, () -> Parameters.hmac(0));
     }
 
+    @Test
+    void commonParametersInARequest() {
+        for (String[] row : rows("parameters_in_a_request")) {
+            KmipVersion version = KmipVersion.valueOf("V" + row[0].replace('.', '_'));
+            try (InMemory on = new InMemory(version)) {
+                Client client = on.client;
+                byte[] data = {1};
+                // The first is the example of the class.
+                Executable send = row[1].equals("aes_gcm")
+                    ? () -> client.encrypt("key-1", data).parameters(Parameters.aesGcm(true).item()).send()
+                    : () -> client.sign("key-1", data).parameters(Parameters.mlDsa(CryptographicAlgorithm.ML_DSA_65,
+                        "payments".getBytes(StandardCharsets.UTF_8), false).item()).send();
+                KmipException failed = assertThrows(KmipException.class, send);
+                boolean refused = row[2].equals("refused");
+                assertEquals(refused, failed.kind() == ErrorKind.INVALID_REQUEST, failed.toString());
+                assertEquals(refused ? 0 : 1, on.sent.size(), String.join(" ", row));
+                for (Item message : on.sent) {
+                    Item payload = message.child(Tag.BATCH_ITEM).child(Tag.REQUEST_PAYLOAD);
+                    Item parameters = payload.child(Tag.CRYPTOGRAPHIC_PARAMETERS);
+                    assertEquals(row[2], HexFormat.of().formatHex(parameters.encode(Encoding.TTLV)));
+                }
+            }
+        }
+    }
+
     // Functions of the program.
 
     @Test

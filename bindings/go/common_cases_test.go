@@ -926,6 +926,29 @@ func TestCommonParametersReadyToUse(t *testing.T) {
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint(err))
 }
 
+func TestCommonParametersInARequest(t *testing.T) {
+	versions := map[string]kmipkit.Version{"2.0": kmipkit.Version20, "2.1": kmipkit.Version21, "3.0": kmipkit.Version30}
+	for _, row := range commonRows(t, "parameters_in_a_request") {
+		transport := &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
+		client := must(kmipkit.ClientOver(transport, versions[row[0]]))
+		key := kmipkit.TextID("key-1")
+		var err error
+		if row[1] == "aes_gcm" {
+			_, err = client.Encrypt(context.Background(), kmipkit.NewEncryptRequest(key, []byte("hello"),
+				kmipkit.WithParameters(kmipkit.AESGCMParameters(true).Item())))
+		} else {
+			mlDSA := must(kmipkit.MLDSAParameters(kmipkit.CryptographicAlgorithmMLDSA65, []byte("payments"), false))
+			_, err = client.Sign(context.Background(), kmipkit.NewSignRequest(key, []byte("hello"), kmipkit.WithParameters(mlDSA.Item())))
+		}
+		client.Close()
+		if row[2] == "refused" {
+			expect(t, errors.Is(err, kmipkit.StatusInvalidRequest) && transport.exchanges == 0, fmt.Sprint(row, ": ", err))
+			continue
+		}
+		expect(t, transport.exchanges == 1 && bytes.Contains(transport.last, commonHex(row[2])), fmt.Sprint(row, ": ", err))
+	}
+}
+
 // Functions of the program.
 
 func TestCommonHookThatThrows(t *testing.T) {

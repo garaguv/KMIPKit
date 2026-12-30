@@ -15,7 +15,7 @@
 /// They need no client and send nothing.
 ///
 /// ```cpp
-/// client.encrypt(id, data).parameters(kmipkit::parameters::aes_gcm(true)).send();
+/// client.encrypt(id, data).cryptographic_parameters(kmipkit::parameters::aes_gcm(true)).send();
 /// ```
 ///
 /// One that fails throws an error of `ErrorKind::InvalidRequest`.
@@ -45,7 +45,8 @@ namespace kmipkit::parameters {
 /// or nothing if the IV says it: 1, with a counter of 32 bits, is RFC 3686. `random_iv` as in
 /// `aes_gcm`. CTR does not notice data that somebody changed, and a counter block used twice with
 /// a key gives the data away. Fails if the counter is not of 1 to 128 bits, or cannot start
-/// there.
+/// there, or if the server is to make the IV and a counter of 128 bits that starts at a given
+/// value leaves it nothing to choose.
 [[nodiscard]] CryptographicParameters aes_ctr(
     std::int32_t counter_length,
     std::optional<std::int32_t> initial_counter_value,
@@ -56,13 +57,16 @@ namespace kmipkit::parameters {
 /// a key that wraps another.
 [[nodiscard]] CryptographicParameters aes_key_wrap(bool with_padding);
 
-/// ChaCha20-Poly1305 (RFC 8439) with a nonce of 96 bits and a tag of 16 bytes. `random_iv` as in
-/// `aes_gcm`.
+/// ChaCha20-Poly1305 (RFC 8439) with a nonce of 96 bits and a tag of 16 bytes. `random_iv` asks
+/// the server to make the nonce: only of a server that never repeats one, since 96 bits at random
+/// are too few for many messages with a key. If that is not known, the program gives one of its
+/// own each time, a counter for example.
 [[nodiscard]] CryptographicParameters chacha20_poly1305(bool random_iv);
 
 /// RSA-OAEP with the hash `hashing_algorithm`, and `mask_hashing_algorithm` in its mask (MGF1).
 /// Both are said, since other programs do not agree on the second: KMIP takes SHA-1 if it is left
-/// out. `p_source` is the label, empty in almost every program, and then left out.
+/// out. `p_source` is the label, empty in almost every program, and then left out. Fails if a
+/// hash is not SHA-1 or one of SHA-2 and SHA-3.
 [[nodiscard]] CryptographicParameters rsa_oaep(
     spec::HashingAlgorithm hashing_algorithm,
     spec::HashingAlgorithm mask_hashing_algorithm,
@@ -70,7 +74,7 @@ namespace kmipkit::parameters {
 
 /// RSA-PSS with the hash `hashing_algorithm`, the same in its mask (MGF1), and a salt of
 /// `salt_length` bytes: the size of the hash (32 for SHA-256) is what most programs use. Fails if
-/// it is negative.
+/// it is negative, or if the hash is not SHA-1 or one of SHA-2 and SHA-3.
 [[nodiscard]] CryptographicParameters rsa_pss(
     spec::HashingAlgorithm hashing_algorithm,
     std::int32_t salt_length);
@@ -80,7 +84,7 @@ namespace kmipkit::parameters {
 [[nodiscard]] CryptographicParameters rsa_pkcs1_v15(spec::HashingAlgorithm hashing_algorithm);
 
 /// ECDSA with the hash `hashing_algorithm`. Fails if it is not SHA-224, SHA-256, SHA-384 or
-/// SHA-512, the ones KMIP has a *Digital Signature Algorithm* for.
+/// SHA-512, the ones this takes.
 [[nodiscard]] CryptographicParameters ecdsa(spec::HashingAlgorithm hashing_algorithm);
 
 /// HMAC with the hash `hashing_algorithm`, for *MAC* and *MAC Verify*. Fails if it is not SHA-1

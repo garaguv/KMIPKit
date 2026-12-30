@@ -860,6 +860,34 @@ public sealed class CommonCasesTest
         Fails(ErrorKind.InvalidArgument, () => Parameters.Hmac(0));
     }
 
+    [Fact]
+    public void CommonParametersInARequest()
+    {
+        foreach (string[] row in Rows("parameters_in_a_request"))
+        {
+            var version = Enum.Parse<KmipVersion>("V" + row[0].Replace('.', '_'));
+            (Client client, List<Item> sent) = Connected(version: version);
+            using Client open = client;
+            byte[] data = [1];
+            byte[] context = System.Text.Encoding.UTF8.GetBytes("payments");
+            // The first is the example of the class.
+            Action send = row[1] == "aes_gcm"
+                ? () => client.Encrypt("key-1", data).WithParameters(Parameters.AesGcm(true)).Send()
+                : () => client.Sign("key-1", data)
+                    .WithParameters(Parameters.MlDsa(CryptographicAlgorithm.MlDsa65, context)).Send();
+            var failed = Assert.ThrowsAny<KmipException>(send);
+            bool refused = row[2] == "refused";
+            Assert.Equal(refused, failed.Kind == ErrorKind.InvalidRequest);
+            Assert.Equal(refused ? 0 : 1, sent.Count);
+            foreach (Item message in sent)
+            {
+                Item parameters = message.Child(Tag.BatchItem)!.Child(Tag.RequestPayload)!
+                    .Child(Tag.CryptographicParameters)!;
+                Assert.Equal(row[2], Convert.ToHexString(parameters.Encode(Encoding.Ttlv)).ToLowerInvariant());
+            }
+        }
+    }
+
     // Functions of the program.
 
     [Fact]

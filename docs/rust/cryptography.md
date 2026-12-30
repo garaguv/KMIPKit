@@ -116,7 +116,9 @@ let signed = client.sign(&private_key, b"pay 100 to Ana").parameters(pss).send()
 | `CryptographicAlgorithm::slh_dsa(category, shake, fast, pre_hash)` | The SLH-DSA of one: 1, 3 or 5 |
 
 - `random_iv` asks the server to make the IV, which the answer has: true to
-  encrypt, false to decrypt or if the program gives the IV.
+  encrypt, false to decrypt or if the program gives the IV. Of
+  ChaCha20-Poly1305, only ask it of a server that never repeats a nonce: 96
+  bits at random are too few for many messages with a key.
 - `iv_length` and `counter_length` are in bits; the tag, the salt and the data,
   in bytes, as KMIP counts them.
 - `initial_counter_value` is where the counter starts, or `None` if the IV says

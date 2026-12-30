@@ -849,6 +849,38 @@ int main() {
                 }
             }
         }},
+        {"common_parameters_in_a_request", [] {
+            const Bytes data{1};
+            const std::string payments = "payments";
+            const Bytes context(payments.begin(), payments.end());
+            for (const auto& row : rows("parameters_in_a_request")) {
+                const Version version = row[0] == "2.0" ? Version::V2_0
+                    : row[0] == "2.1" ? Version::V2_1 : Version::V3_0;
+                Connected on(answered, version);
+                std::optional<ErrorKind> failed;
+                try {
+                    if (row[1] == "aes_gcm") {
+                        // The example of the header.
+                        on.client.encrypt("key-1", data)
+                            .cryptographic_parameters(kmipkit::parameters::aes_gcm(true)).send();
+                    } else {
+                        on.client.sign("key-1", data)
+                            .cryptographic_parameters(kmipkit::parameters::ml_dsa(
+                                spec::CryptographicAlgorithm::MLDSA65, context)).send();
+                    }
+                } catch (const Error& error) {
+                    failed = error.kind();
+                }
+                const bool refused = row[2] == "refused";
+                KMIP_CHECK_EQ(failed == ErrorKind::InvalidRequest, refused);
+                KMIP_CHECK_EQ(on.sent->size(), refused ? 0u : 1u);
+                for (const Item& message : *on.sent) {
+                    const Item* payload = message.child(Tag::BatchItem)->child(Tag::RequestPayload);
+                    const Item* parameters = payload->child(Tag::CryptographicParameters);
+                    KMIP_CHECK_EQ(hex(parameters->encode(Encoding::Ttlv)), row[2]);
+                }
+            }
+        }},
         // Functions of the program.
         {"common_hook_that_throws", [] {
             Connected on;

@@ -211,9 +211,10 @@ impl SigningKey {
                 )));
             }
         }
+        let oaep = CryptographicParameters::rsa_oaep(hash, mask, []);
         let answer = client.send(&DecryptRequest {
             unique_identifier: Some(self.private_key.clone()),
-            cryptographic_parameters: Some(CryptographicParameters::rsa_oaep(hash, mask, [])),
+            cryptographic_parameters: Some(oaep.map_err(Error::InvalidRequest)?),
             data: Some(Data::from(ciphertext)),
             ..Default::default()
         })?;

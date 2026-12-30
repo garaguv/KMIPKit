@@ -31,6 +31,29 @@ fn no_preset(tag: Tag, what: &str, name: &str) -> Error {
     )
 }
 
+/// Refuses a hash that OAEP and PSS are not made with.
+fn of_rsa(hash: HashingAlgorithm) -> Result<(), Error> {
+    use HashingAlgorithm as H;
+    match hash {
+        H::Sha1
+        | H::Sha224
+        | H::Sha256
+        | H::Sha384
+        | H::Sha512
+        | H::Sha512_224
+        | H::Sha512_256
+        | H::Sha3_224
+        | H::Sha3_256
+        | H::Sha3_384
+        | H::Sha3_512 => Ok(()),
+        other => Err(no_preset(
+            Tag::HashingAlgorithm,
+            "OAEP and PSS",
+            other.name(),
+        )),
+    }
+}
+
 /// The parameters ready to use of the algorithms used most.
 impl CryptographicParameters {
     /// AES in a mode of operation.
@@ -141,7 +164,10 @@ impl CryptographicParameters {
     /// CTR does not notice data that somebody changed, and a counter block used
     /// twice with a key gives the data away.
     ///
-    /// Fails if the counter is not of 1 to 128 bits, or cannot start there.
+    /// Fails if the counter is not of 1 to 128 bits, or cannot start there; and
+    /// if the server is to make the IV and a counter of 128 bits that starts at
+    /// a given value leaves it nothing to choose, for every message would then
+    /// have the same one.
     pub fn aes_ctr(
         counter_length: i32,
         initial_counter_value: Option<i32>,
@@ -159,6 +185,12 @@ impl CryptographicParameters {
             return Err(invalid(
                 Tag::InitialCounterValue,
                 format!("a counter of {counter_length} bits cannot start at {value}"),
+            ));
+        }
+        if random_iv && counter_length == AES_BLOCK && initial_counter_value.is_some() {
+            return Err(invalid(
+                Tag::InitialCounterValue,
+                "a counter of 128 bits is the whole IV: if it starts at a given value, the server has none to make",
             ));
         }
         let mut parameters = Self::aes(BlockCipherMode::Ctr)
@@ -181,7 +213,10 @@ impl CryptographicParameters {
     }
 
     /// ChaCha20-Poly1305 (RFC 8439) with a nonce of 96 bits and a tag of 16
-    /// bytes. `random_iv` as in [`aes_gcm`](Self::aes_gcm).
+    /// bytes. `random_iv` asks the server to make the nonce: only of a server that
+    /// never repeats one, since 96 bits at random are too few for many messages
+    /// with a key (RFC 8439 2.6). If that is not known, the program gives one of
+    /// its own each time, a counter for example.
     pub fn chacha20_poly1305(random_iv: bool) -> CryptographicParameters {
         CryptographicParameters::new()
             .cryptographic_algorithm(CryptographicAlgorithm::ChaCha20Poly1305)
@@ -195,11 +230,15 @@ impl CryptographicParameters {
     /// in its mask (MGF1). Both are said, since other programs do not agree on
     /// the second: KMIP takes SHA-1 if it is left out. `p_source` is the label,
     /// empty in almost every program, and then left out.
+    ///
+    /// Fails if a hash is not SHA-1 or one of SHA-2 and SHA-3 (RFC 8017).
     pub fn rsa_oaep(
         hashing_algorithm: HashingAlgorithm,
         mask_hashing_algorithm: HashingAlgorithm,
         p_source: impl Into<Vec<u8>>,
-    ) -> CryptographicParameters {
+    ) -> Result<CryptographicParameters, Error> {
+        of_rsa(hashing_algorithm)?;
+        of_rsa(mask_hashing_algorithm)?;
         let label = p_source.into();
         let mut parameters = CryptographicParameters::new()
             .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
@@ -208,18 +247,20 @@ impl CryptographicParameters {
             .mask_generator(MaskGenerator::Mgf1)
             .mask_generator_hashing_algorithm(mask_hashing_algorithm);
         parameters.p_source = (!label.is_empty()).then_some(label);
-        parameters
+        Ok(parameters)
     }
 
     /// RSA-PSS with the hash `hashing_algorithm`, the same in its mask (MGF1),
     /// and a salt of `salt_length` bytes: the size of the hash (32 for SHA-256)
     /// is what most programs use.
     ///
-    /// Fails if `salt_length` is negative.
+    /// Fails if `salt_length` is negative, or if the hash is not SHA-1 or one of
+    /// SHA-2 and SHA-3 (RFC 8017).
     pub fn rsa_pss(
         hashing_algorithm: HashingAlgorithm,
         salt_length: i32,
     ) -> Result<CryptographicParameters, Error> {
+        of_rsa(hashing_algorithm)?;
         if salt_length < 0 {
             return Err(invalid(
                 Tag::SaltLength,
@@ -273,8 +314,8 @@ impl CryptographicParameters {
 
     /// ECDSA with the hash `hashing_algorithm`.
     ///
-    /// Fails if it is not SHA-224, SHA-256, SHA-384 or SHA-512, the ones KMIP
-    /// has a *Digital Signature Algorithm* for.
+    /// Fails if it is not SHA-224, SHA-256, SHA-384 or SHA-512, the ones
+    /// this takes.
     pub fn ecdsa(hashing_algorithm: HashingAlgorithm) -> Result<CryptographicParameters, Error> {
         use DigitalSignatureAlgorithm as D;
         let signature = match hashing_algorithm {

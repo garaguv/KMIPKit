@@ -136,7 +136,9 @@ func signPSS(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, data [
 | `SLHDSAAlgorithm(category, shake, fast, preHash)` | The SLH-DSA of one: 1, 3 or 5 |
 
 - `randomIV` asks the server to make the IV, which the answer has: true to
-  encrypt, false to decrypt or if the program gives the IV.
+  encrypt, false to decrypt or if the program gives the IV. Of
+  ChaCha20-Poly1305, only ask it of a server that never repeats a nonce: 96
+  bits at random are too few for many messages with a key.
 - `ivLength` and `counterLength` are in bits; the tag, the salt and the data,
   in bytes, as KMIP counts them.
 - `initialCounterValue` is where the counter starts, or nil if the IV says it;

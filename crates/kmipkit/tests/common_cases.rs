@@ -968,7 +968,7 @@ fn parameters_of(name: &str, args: &[&str]) -> Result<Vec<u8>, protocol::Error> 
         }
         "aes_key_wrap" => P::aes_key_wrap(yes(0)),
         "chacha20_poly1305" => P::chacha20_poly1305(yes(0)),
-        "rsa_oaep" => P::rsa_oaep(of(args[0]), of(args[1]), hex(args[2])),
+        "rsa_oaep" => P::rsa_oaep(of(args[0]), of(args[1]), hex(args[2]))?,
         "rsa_pss" => P::rsa_pss(of(args[0]), number(1))?,
         "rsa_pkcs1_v15" => P::rsa_pkcs1_v15(of(args[0]))?,
         "ecdsa" => P::ecdsa(of(args[0]))?,
@@ -1012,6 +1012,41 @@ fn common_parameters_ready_to_use() {
                 assert!(matches!(error, protocol::Error::Invalid { .. }), "{error}");
             }
         }
+    }
+}
+
+#[test]
+fn common_parameters_in_a_request() {
+    for row in rows("parameters_in_a_request") {
+        let version = [Version::V2_0, Version::V2_1, Version::V3_0]
+            .into_iter()
+            .find(|version| version.to_string() == row[0])
+            .unwrap();
+        let shared = Shared::new(&[version]);
+        let mut client = Client::over(shared.clone(), version);
+        let sent = if row[1] == "aes_gcm" {
+            let gcm = CryptographicParameters::aes_gcm(true);
+            let call = client.encrypt("key-1", b"hello".to_vec());
+            call.parameters(gcm).send().map(drop)
+        } else {
+            let of = CryptographicAlgorithm::MlDsa65;
+            let ml_dsa = CryptographicParameters::ml_dsa(of, *b"payments", false).unwrap();
+            let call = client.sign("key-1", b"hello".to_vec());
+            call.parameters(ml_dsa).send().map(drop)
+        };
+        let received = received(&shared);
+        if row[2] == "refused" {
+            assert!(matches!(sent, Err(Error::InvalidRequest(_))), "{sent:?}");
+            assert!(received.is_empty(), "{row:?}");
+            continue;
+        }
+        assert_eq!(received.len(), 1, "{row:?}: {sent:?}");
+        let message = ttlv::encode(&received[0].encode().unwrap()).unwrap();
+        let parameters = hex(row[2]);
+        assert!(
+            message.windows(parameters.len()).any(|at| at == parameters),
+            "{row:?}"
+        );
     }
 }
 

@@ -15,7 +15,7 @@ namespace KmipKit;
 /// nothing.
 /// </remarks>
 /// <example><code>
-/// client.Encrypt(id, data).WithCryptographicParameters(Parameters.AesGcm(true)).Send();
+/// client.Encrypt(id, data).WithParameters(Parameters.AesGcm(true)).Send();
 /// </code></example>
 public static class Parameters
 {
@@ -70,7 +70,9 @@ public static class Parameters
     /// last <paramref name="counterLength"/> bits are the counter. <paramref name="initialCounterValue"/> is where
     /// it starts, or null if the IV says it: 1, with a counter of 32 bits, is RFC 3686. <paramref name="randomIv"/>
     /// as in <see cref="AesGcm"/>. CTR does not notice data that somebody changed, and a counter block used twice
-    /// with a key gives the data away. Fails if the counter is not of 1 to 128 bits, or cannot start there.
+    /// with a key gives the data away. Fails if the counter is not of 1 to 128 bits, or cannot start there, or if
+    /// the server is to make the IV and a counter of 128 bits that starts at a given value leaves it nothing to
+    /// choose.
     /// </summary>
     /// <exception cref="KmipException">The algorithm does not take what it is given.</exception>
     public static CryptographicParameters AesCtr(int counterLength, int? initialCounterValue, bool randomIv) =>
@@ -85,8 +87,10 @@ public static class Parameters
         Of((arena, made, error) => Native.kmip_parameters_aes_key_wrap(withPadding, made, error));
 
     /// <summary>
-    /// ChaCha20-Poly1305 (RFC 8439) with a nonce of 96 bits and a tag of 16 bytes. <paramref name="randomIv"/> as
-    /// in <see cref="AesGcm"/>.
+    /// ChaCha20-Poly1305 (RFC 8439) with a nonce of 96 bits and a tag of 16 bytes. <paramref name="randomIv"/> asks
+    /// the server to make the nonce: only of a server that never repeats one, since 96 bits at random are too few
+    /// for many messages with a key. If that is not known, the program gives one of its own each time, a counter
+    /// for example.
     /// </summary>
     public static CryptographicParameters Chacha20Poly1305(bool randomIv) =>
         Of((arena, made, error) => Native.kmip_parameters_chacha20_poly1305(randomIv, made, error));
@@ -94,8 +98,8 @@ public static class Parameters
     /// <summary>
     /// RSA-OAEP with the hash <paramref name="hashingAlgorithm"/>, and <paramref name="maskHashingAlgorithm"/> in
     /// its mask (MGF1). Both are said, since other programs do not agree on the second: KMIP takes SHA-1 if it is
-    /// left out. <paramref name="pSource"/> is the label, empty in almost every program, and then left out. The
-    /// hash is a value of <see cref="HashingAlgorithm"/>.
+    /// left out. <paramref name="pSource"/> is the label, empty in almost every program, and then left out. Fails
+    /// if a hash is not SHA-1 or one of SHA-2 and SHA-3. The hash is a value of <see cref="HashingAlgorithm"/>.
     /// </summary>
     /// <exception cref="KmipException">The algorithm does not take what it is given.</exception>
     public static CryptographicParameters RsaOaep(uint hashingAlgorithm, uint maskHashingAlgorithm, byte[]? pSource = null) =>
@@ -104,7 +108,8 @@ public static class Parameters
     /// <summary>
     /// RSA-PSS with the hash <paramref name="hashingAlgorithm"/>, the same in its mask (MGF1), and a salt of
     /// <paramref name="saltLength"/> bytes: the size of the hash (32 for SHA-256) is what most programs use. Fails
-    /// if it is negative. The hash is a value of <see cref="HashingAlgorithm"/>.
+    /// if it is negative, or if the hash is not SHA-1 or one of SHA-2 and SHA-3. The hash is a value of <see
+    /// cref="HashingAlgorithm"/>.
     /// </summary>
     /// <exception cref="KmipException">The algorithm does not take what it is given.</exception>
     public static CryptographicParameters RsaPss(uint hashingAlgorithm, int saltLength) =>
@@ -121,8 +126,7 @@ public static class Parameters
 
     /// <summary>
     /// ECDSA with the hash <paramref name="hashingAlgorithm"/>. Fails if it is not SHA-224, SHA-256, SHA-384 or
-    /// SHA-512, the ones KMIP has a <em>Digital Signature Algorithm</em> for. The hash is a value of <see
-    /// cref="HashingAlgorithm"/>.
+    /// SHA-512, the ones this takes. The hash is a value of <see cref="HashingAlgorithm"/>.
     /// </summary>
     /// <exception cref="KmipException">The algorithm does not take what it is given.</exception>
     public static CryptographicParameters Ecdsa(uint hashingAlgorithm) =>

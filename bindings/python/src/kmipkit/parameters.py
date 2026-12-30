@@ -109,7 +109,9 @@ def aes_ctr(
     `initial_counter_value` is where it starts, or None if the IV says it: 1, with a
     counter of 32 bits, is RFC 3686. `random_iv` as in `aes_gcm`. CTR does not notice
     data that somebody changed, and a counter block used twice with a key gives the data
-    away. Fails if the counter is not of 1 to 128 bits, or cannot start there."""
+    away. Fails if the counter is not of 1 to 128 bits, or cannot start there, or if the
+    server is to make the IV and a counter of 128 bits that starts at a given value
+    leaves it nothing to choose."""
     start = None
     if initial_counter_value is not None:
         start = byref(c_int32(number(initial_counter_value, c_int32, "initial_counter_value")))
@@ -130,7 +132,9 @@ def aes_key_wrap(with_padding: bool) -> CryptographicParameters:
 
 def chacha20_poly1305(random_iv: bool) -> CryptographicParameters:
     """ChaCha20-Poly1305 (RFC 8439) with a nonce of 96 bits and a tag of 16 bytes.
-    `random_iv` as in `aes_gcm`."""
+    `random_iv` asks the server to make the nonce: only of a server that never repeats
+    one, since 96 bits at random are too few for many messages with a key. If that is
+    not known, the program gives one of its own each time, a counter for example."""
     return _made("kmip_parameters_chacha20_poly1305", flag(random_iv, "random_iv"))
 
 
@@ -140,7 +144,8 @@ def rsa_oaep(
     """RSA-OAEP with the hash `hashing_algorithm`, and `mask_hashing_algorithm` in its
     mask (MGF1). Both are said, since other programs do not agree on the second: KMIP
     takes SHA-1 if it is left out. `p_source` is the label, empty in almost every
-    program, and then left out."""
+    program, and then left out. Fails if a hash is not SHA-1 or one of SHA-2 and
+    SHA-3."""
     return _made(
         "kmip_parameters_rsa_oaep",
         number(hashing_algorithm, c_uint32, "hashing_algorithm"),
@@ -152,7 +157,8 @@ def rsa_oaep(
 def rsa_pss(hashing_algorithm: int, salt_length: int) -> CryptographicParameters:
     """RSA-PSS with the hash `hashing_algorithm`, the same in its mask (MGF1), and a
     salt of `salt_length` bytes: the size of the hash (32 for SHA-256) is what most
-    programs use. Fails if it is negative."""
+    programs use. Fails if it is negative, or if the hash is not SHA-1 or one of SHA-2
+    and SHA-3."""
     return _made(
         "kmip_parameters_rsa_pss",
         number(hashing_algorithm, c_uint32, "hashing_algorithm"),
@@ -171,7 +177,7 @@ def rsa_pkcs1_v15(hashing_algorithm: int) -> CryptographicParameters:
 
 def ecdsa(hashing_algorithm: int) -> CryptographicParameters:
     """ECDSA with the hash `hashing_algorithm`. Fails if it is not SHA-224, SHA-256,
-    SHA-384 or SHA-512, the ones KMIP has a *Digital Signature Algorithm* for."""
+    SHA-384 or SHA-512, the ones this takes."""
     return _made("kmip_parameters_ecdsa", number(hashing_algorithm, c_uint32, "hashing_algorithm"))
 
 

@@ -348,6 +348,7 @@ pub fn wrapping(client: &mut Client, args: &Args) -> Result<Option<KeyInformatio
             )));
         }
         CryptographicParameters::rsa_oaep(HashingAlgorithm::Sha256, HashingAlgorithm::Sha256, [])
+            .expect("SHA-256 is of OAEP")
     } else {
         // Said by name: what a server does if it is not told may be another.
         CryptographicParameters {

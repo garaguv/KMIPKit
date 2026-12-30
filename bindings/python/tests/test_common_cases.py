@@ -733,6 +733,28 @@ def test_common_parameters_ready_to_use() -> None:
         parameters.aes_gcm(1)  # type: ignore[arg-type]
 
 
+def test_common_parameters_in_a_request() -> None:
+    for version, name, expected in rows("parameters_in_a_request"):
+        client, sent = in_memory(Version[f"V{version.replace('.', '_')}"])
+        with client, pytest.raises(kmipkit.KmipError) as failed:
+            if name == "aes_gcm":
+                gcm = parameters.aes_gcm(random_iv=True)
+                client.encrypt("key-1", b"hello", cryptographic_parameters=gcm.to_item())
+            else:
+                ml_dsa = parameters.ml_dsa(CryptographicAlgorithm.ML_DSA_65, b"payments")
+                client.sign("key-1", b"hello", cryptographic_parameters=ml_dsa.to_item())
+        refused = expected == "refused"
+        assert isinstance(failed.value, kmipkit.InvalidRequest) == refused, failed.value
+        assert len(sent) == (0 if refused else 1), (version, name)
+        for message in sent:
+            item: Item | None = message
+            for tag in (Tag.BATCH_ITEM, Tag.REQUEST_PAYLOAD, Tag.CRYPTOGRAPHIC_PARAMETERS):
+                assert item is not None
+                item = item.child(tag)
+            assert item is not None
+            assert item.encode() == unhex(expected)
+
+
 # Functions of the program.
 
 

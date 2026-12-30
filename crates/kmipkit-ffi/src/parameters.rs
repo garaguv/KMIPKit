@@ -77,10 +77,12 @@ unsafe fn give_algorithm(
 /// which must never be the same twice with a key.
 ///
 /// This and the functions below, `kmip_parameters_*`, put a new item in
-/// `parameters`, which the caller frees with `kmip_item_free`: it goes in the
-/// `cryptographic_parameters` of a request or in a list of attributes
-/// (`kmip_attributes_add_item`), and `kmip_cryptographic_parameters_from_item`
-/// reads its fields. They need no client and send nothing.
+/// `parameters`, which is the caller's. A request only points to it
+/// (`cryptographic_parameters`), and it is freed with `kmip_item_free` after the
+/// request is sent. A list of attributes takes it (`kmip_attributes_add_item`),
+/// also when that fails, and it is then not freed.
+/// `kmip_cryptographic_parameters_from_item` reads its fields. They need no
+/// client and send nothing.
 ///
 /// ```c
 /// kmip_item *gcm = NULL;
@@ -166,7 +168,9 @@ pub unsafe extern "C" fn kmip_parameters_aes_cbc_pkcs5(
 /// counter. `initial_counter_value` is where it starts, or null if the IV says
 /// it: 1, with a counter of 32 bits, is RFC 3686. CTR does not notice data that
 /// somebody changed, and a counter block used twice with a key gives the data
-/// away. Fails if the counter is not of 1 to 128 bits, or cannot start there.
+/// away. Fails if the counter is not of 1 to 128 bits, or cannot start there; and
+/// if the server is to make the IV and a counter of 128 bits that starts at a
+/// given value leaves it nothing to choose.
 ///
 /// # Safety
 /// As `kmip_parameters_aes_gcm`; `initial_counter_value` is null or points to a
@@ -217,7 +221,10 @@ pub unsafe extern "C" fn kmip_parameters_aes_key_wrap(
 }
 
 /// The same of ChaCha20-Poly1305 (RFC 8439) with a nonce of 96 bits and a tag of
-/// 16 bytes.
+/// 16 bytes. `random_iv` asks the server to make the nonce: only of a server that
+/// never repeats one, since 96 bits at random are too few for many messages with
+/// a key (RFC 8439, section 2.6). If that is not known, the program gives one of
+/// its own each time, a counter for example.
 ///
 /// # Safety
 /// As `kmip_parameters_aes_gcm`.
@@ -241,7 +248,8 @@ pub unsafe extern "C" fn kmip_parameters_chacha20_poly1305(
 /// (`KMIP_HASHING_ALGORITHM_*`), and `mask_hashing_algorithm` in its mask
 /// (MGF1). Both are said, since other programs do not agree on the second: KMIP
 /// takes SHA-1 if it is left out. `p_source` is the label, empty in almost every
-/// program, and then left out.
+/// program, and then left out. Fails if a hash is not SHA-1 or one of SHA-2 and
+/// SHA-3.
 ///
 /// # Safety
 /// As `kmip_parameters_aes_gcm`; `p_source` are bytes of the caller.
@@ -259,7 +267,7 @@ pub unsafe extern "C" fn kmip_parameters_rsa_oaep(
                 known(hashing_algorithm, "hashing_algorithm")?,
                 known(mask_hashing_algorithm, "mask_hashing_algorithm")?,
                 bytes(&p_source, "p_source")?,
-            ))
+            )?)
         };
         // SAFETY: the caller's promise.
         unsafe { give(parameters, made) }
@@ -268,7 +276,8 @@ pub unsafe extern "C" fn kmip_parameters_rsa_oaep(
 
 /// The same of RSA-PSS with the hash `hashing_algorithm`, the same in its mask
 /// (MGF1), and a salt of `salt_length` bytes: the size of the hash (32 for
-/// SHA-256) is what most programs use. Fails if it is negative.
+/// SHA-256) is what most programs use. Fails if it is negative, or if the hash is
+/// not SHA-1 or one of SHA-2 and SHA-3.
 ///
 /// # Safety
 /// As `kmip_parameters_aes_gcm`.
@@ -312,8 +321,7 @@ pub unsafe extern "C" fn kmip_parameters_rsa_pkcs1_v15(
 }
 
 /// The same of ECDSA with the hash `hashing_algorithm`. Fails if it is not
-/// SHA-224, SHA-256, SHA-384 or SHA-512, the ones KMIP has a *Digital Signature
-/// Algorithm* for.
+/// SHA-224, SHA-256, SHA-384 or SHA-512, the ones this takes.
 ///
 /// # Safety
 /// As `kmip_parameters_aes_gcm`.

@@ -1488,6 +1488,57 @@ static void common_parameters_ready_to_use(void)
     kmip_item_free(made);
 }
 
+static void parameters_in_a_request(const row *row)
+{
+    const char *version = row->field[0], *expected = row->field[2];
+    struct in_memory on = {0};
+    open_in(&on, strcmp(version, "2.0") == 0   ? KMIP_VERSION_2_0
+                 : strcmp(version, "2.1") == 0 ? KMIP_VERSION_2_1
+                                               : KMIP_VERSION_3_0);
+    const kmip_data data = {.data = (const uint8_t *)"hello", .len = 5};
+    kmip_item *parameters = NULL;
+    kmip_error *failure = NULL;
+    kmip_status status;
+    if (strcmp(row->field[1], "aes_gcm") == 0) {
+        OK(kmip_parameters_aes_gcm(true, &parameters, &error));
+        kmip_encrypt_request request = KMIP_ENCRYPT_REQUEST_INIT;
+        kmip_encrypt_response response = KMIP_ENCRYPT_RESPONSE_INIT;
+        request.unique_identifier.text = "key-1";
+        request.data = data;
+        request.cryptographic_parameters = parameters;
+        status = kmip_encrypt(on.client, &request, &response, &failure);
+        kmip_response_free(&response);
+    } else {
+        const kmip_bytes context = {(const uint8_t *)"payments", 8};
+        OK(kmip_parameters_ml_dsa(KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_65, context, false,
+                                  &parameters, &error));
+        kmip_sign_request request = KMIP_SIGN_REQUEST_INIT;
+        kmip_sign_response response = KMIP_SIGN_RESPONSE_INIT;
+        request.unique_identifier.text = "key-1";
+        request.data = data;
+        request.cryptographic_parameters = parameters;
+        status = kmip_sign(on.client, &request, &response, &failure);
+        kmip_response_free(&response);
+    }
+    kmip_error_free(failure);
+    kmip_item_free(parameters);
+    if (strcmp(expected, "refused") == 0) {
+        CHECK(status == KMIP_STATUS_INVALID_REQUEST && on.sent == 0);
+    } else {
+        CHECK(status != KMIP_STATUS_INVALID_REQUEST && on.sent == 1);
+        const kmip_item *item = kmip_item_child(on.first, KMIP_TAG_BATCH_ITEM);
+        item = kmip_item_child(item, KMIP_TAG_REQUEST_PAYLOAD);
+        item = kmip_item_child(item, KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS);
+        CHECK(item != NULL && encodes(item, expected));
+    }
+    close_in_memory(&on);
+}
+
+static void common_parameters_in_a_request(void)
+{
+    rows("parameters_in_a_request", parameters_in_a_request);
+}
+
 /* Functions of the program. */
 
 static void gone(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
@@ -2653,6 +2704,7 @@ int main(void)
     common_item_read_within_limits();
     common_item_shown_to_a_person();
     common_parameters_ready_to_use();
+    common_parameters_in_a_request();
     common_message_of_too_many_items();
     common_respond_to_so_many_items();
     common_probe_with_a_connection_for_each_request();

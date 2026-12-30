@@ -668,6 +668,7 @@ test('common_parameters_ready_to_use', () => {
     }
   }
   assert.throws(() => k.parameters.hmac(0), k.InvalidArgument);
+  assert.throws(() => k.parameters.slhDsaAlgorithm(3, { pre_hash: true } as object), TypeError);
   // Only the fields that are said.
   assert.deepEqual(Object.keys(k.parameters.aesGcm(false)).sort(), [
     'blockCipherMode',
@@ -675,6 +676,36 @@ test('common_parameters_ready_to_use', () => {
     'ivLength',
     'tagLength',
   ]);
+});
+
+test('common_parameters_in_a_request', async () => {
+  const versions = { '2.0': Version.V2_0, '2.1': Version.V2_1, '3.0': Version.V3_0 };
+  for (const [version, name, expected] of rows('parameters_in_a_request')) {
+    const { client, sent } = await inMemory({ version: versions[version as '2.0'] });
+    const context = Buffer.from('payments');
+    const of = k.CryptographicAlgorithm.ML_DSA_65;
+    const parameters =
+      name === 'aes_gcm' ? k.parameters.aesGcm(true) : k.parameters.mlDsa(of, context);
+    const options = { cryptographicParameters: k.cryptographicParameters(parameters) };
+    const data = Buffer.from('hello');
+    const refused = expected === 'refused';
+    const failed = await (
+      name === 'aes_gcm'
+        ? client.encrypt('key-1', data, options)
+        : client.sign('key-1', data, options)
+    ).then(
+      () => null,
+      (error: unknown) => error,
+    );
+    assert.equal(failed instanceof k.InvalidRequest, refused, String(failed));
+    assert.equal(sent.length, refused ? 0 : 1);
+    for (const message of sent) {
+      const payload = message.child(Tag.BATCH_ITEM)!.child(Tag.REQUEST_PAYLOAD)!;
+      const item = payload.child(Tag.CRYPTOGRAPHIC_PARAMETERS)!;
+      assert.equal(item.encode().toString('hex'), expected);
+    }
+    await client.close();
+  }
 });
 
 // Functions of the program.

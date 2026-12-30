@@ -14,7 +14,7 @@ import java.lang.foreign.MemorySegment;
  * field can be changed after. They need no client and send nothing.
  *
  * <pre>{@code
- * client.encrypt(id, data).cryptographicParameters(Parameters.aesGcm(true)).send();
+ * client.encrypt(id, data).parameters(Parameters.aesGcm(true).item()).send();
  * }</pre>
  */
 public final class Parameters {
@@ -98,7 +98,8 @@ public final class Parameters {
      * it: 1, with a counter of 32 bits, is RFC 3686. {@code randomIv} as in {@link
      * #aesGcm}. CTR does not notice data that somebody changed, and a counter block
      * used twice with a key gives the data away. Fails if the counter is not of 1 to
-     * 128 bits, or cannot start there.
+     * 128 bits, or cannot start there, or if the server is to make the IV and a counter
+     * of 128 bits that starts at a given value leaves it nothing to choose.
      *
      * @param counterLength the bits of the counter
      * @param initialCounterValue where it starts, or {@code null}
@@ -127,7 +128,10 @@ public final class Parameters {
 
     /**
      * ChaCha20-Poly1305 (RFC 8439) with a nonce of 96 bits and a tag of 16 bytes.
-     * {@code randomIv} as in {@link #aesGcm}.
+     * {@code randomIv} asks the server to make the nonce: only of a server that never
+     * repeats one, since 96 bits at random are too few for many messages with a key. If
+     * that is not known, the program gives one of its own each time, a counter for
+     * example.
      *
      * @param randomIv whether the server makes the IV
      * @return the parameters
@@ -141,7 +145,8 @@ public final class Parameters {
      * RSA-OAEP with the hash {@code hashingAlgorithm}, and {@code maskHashingAlgorithm}
      * in its mask (MGF1). Both are said, since other programs do not agree on the
      * second: KMIP takes SHA-1 if it is left out. {@code pSource} is the label, empty
-     * in almost every program, and then left out.
+     * in almost every program, and then left out. Fails if a hash is not SHA-1 or one
+     * of SHA-2 and SHA-3.
      *
      * @param hashingAlgorithm a value of {@link io.github.kmipkit.spec.HashingAlgorithm}
      * @param maskHashingAlgorithm another, or the same
@@ -157,7 +162,8 @@ public final class Parameters {
     /**
      * RSA-PSS with the hash {@code hashingAlgorithm}, the same in its mask (MGF1), and
      * a salt of {@code saltLength} bytes: the size of the hash (32 for SHA-256) is what
-     * most programs use. Fails if it is negative.
+     * most programs use. Fails if it is negative, or if the hash is not SHA-1 or one of
+     * SHA-2 and SHA-3.
      *
      * @param hashingAlgorithm a value of {@link io.github.kmipkit.spec.HashingAlgorithm}
      * @param saltLength the bytes of the salt
@@ -185,8 +191,7 @@ public final class Parameters {
 
     /**
      * ECDSA with the hash {@code hashingAlgorithm}. Fails if it is not SHA-224,
-     * SHA-256, SHA-384 or SHA-512, the ones KMIP has a <em>Digital Signature
-     * Algorithm</em> for.
+     * SHA-256, SHA-384 or SHA-512, the ones this takes.
      *
      * @param hashingAlgorithm a value of {@link io.github.kmipkit.spec.HashingAlgorithm}
      * @return the parameters

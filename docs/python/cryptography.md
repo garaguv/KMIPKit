@@ -117,11 +117,13 @@ signed = client.sign(private_key, b"pay 100 to Ana", cryptographic_parameters=ps
 | `parameters.hash_ml_dsa(algorithm, context, deterministic)` | ML-DSA of the hash of the message. KMIP 3.0 |
 | `parameters.slh_dsa(algorithm, context, deterministic)` | SLH-DSA, of the message or of its hash. KMIP 3.0 |
 | `parameters.ml_kem_algorithm(category)` | The ML-KEM of a security category of NIST: 1, 3 or 5 |
-| `parameters.ml_dsa_algorithm(category, pre_hash)` | The ML-DSA of one: 2, 3 or 5 |
-| `parameters.slh_dsa_algorithm(category, shake, fast, pre_hash)` | The SLH-DSA of one: 1, 3 or 5 |
+| `parameters.ml_dsa_algorithm(category, pre_hash=False)` | The ML-DSA of one: 2, 3 or 5 |
+| `parameters.slh_dsa_algorithm(category, shake=False, fast=False, pre_hash=False)` | The SLH-DSA of one: 1, 3 or 5 |
 
 - `random_iv` asks the server to make the IV, which the answer has: true to
-  encrypt, false to decrypt or if the program gives the IV.
+  encrypt, false to decrypt or if the program gives the IV. Of
+  ChaCha20-Poly1305, only ask it of a server that never repeats a nonce: 96
+  bits at random are too few for many messages with a key.
 - `iv_length` and `counter_length` are in bits; the tag, the salt and the data,
   in bytes, as KMIP counts them.
 - `initial_counter_value` is where the counter starts, or `None` if the IV says

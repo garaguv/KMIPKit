@@ -94,7 +94,9 @@ const signed = await client.sign(privateKey, Buffer.from('pay 100 to Ana'), {
 | `parameters.slhDsaAlgorithm(category, { shake, fast, preHash })` | The SLH-DSA of one: 1, 3 or 5 |
 
 - `randomIv` asks the server to make the IV, which the answer has: true to
-  encrypt, false to decrypt or if the program gives the IV.
+  encrypt, false to decrypt or if the program gives the IV. Of
+  ChaCha20-Poly1305, only ask it of a server that never repeats a nonce: 96
+  bits at random are too few for many messages with a key.
 - `ivLength` and `counterLength` are in bits; the tag, the salt and the data,
   in bytes, as KMIP counts them.
 - `initialCounterValue` is where the counter starts, or `null` if the IV says

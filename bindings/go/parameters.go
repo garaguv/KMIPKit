@@ -84,7 +84,8 @@ func AESCBCPKCS5Parameters(randomIV bool) CryptographicParameters {
 // 3686. randomIV as in AESGCMParameters. CTR does not notice data that
 // somebody changed, and a counter block used twice with a key gives the
 // data away. Fails if the counter is not of 1 to 128 bits, or cannot start
-// there.
+// there, or if the server is to make the IV and a counter of 128 bits that
+// starts at a given value leaves it nothing to choose.
 func AESCTRParameters(counterLength int32, initialCounterValue *int32, randomIV bool) (CryptographicParameters, error) {
 	return madeParameters(func(a *arena, item **C.kmip_item, failure **C.kmip_error) C.kmip_status {
 		return C.kmip_parameters_aes_ctr(C.int32_t(counterLength), a.optionalInt32(initialCounterValue), C.bool(randomIV), item, failure)
@@ -102,8 +103,11 @@ func AESKeyWrapParameters(withPadding bool) CryptographicParameters {
 }
 
 // ChaCha20Poly1305Parameters are the parameters of ChaCha20-Poly1305 (RFC
-// 8439) with a nonce of 96 bits and a tag of 16 bytes. randomIV as in
-// AESGCMParameters.
+// 8439) with a nonce of 96 bits and a tag of 16 bytes. randomIV asks the
+// server to make the nonce: only of a server that never repeats one, since
+// 96 bits at random are too few for many messages with a key. If that is
+// not known, the program gives one of its own each time, a counter for
+// example.
 func ChaCha20Poly1305Parameters(randomIV bool) CryptographicParameters {
 	return alwaysMade(func(a *arena, item **C.kmip_item, failure **C.kmip_error) C.kmip_status {
 		return C.kmip_parameters_chacha20_poly1305(C.bool(randomIV), item, failure)
@@ -114,7 +118,8 @@ func ChaCha20Poly1305Parameters(randomIV bool) CryptographicParameters {
 // hashingAlgorithm, and maskHashingAlgorithm in its mask (MGF1). Both are
 // said, since other programs do not agree on the second: KMIP takes SHA-1
 // if it is left out. pSource is the label, empty in almost every program,
-// and then left out.
+// and then left out. Fails if a hash is not SHA-1 or one of SHA-2 and
+// SHA-3.
 func RSAOAEPParameters(hashingAlgorithm, maskHashingAlgorithm HashingAlgorithm, pSource []byte) (CryptographicParameters, error) {
 	return madeParameters(func(a *arena, item **C.kmip_item, failure **C.kmip_error) C.kmip_status {
 		return C.kmip_parameters_rsa_oaep(C.uint32_t(hashingAlgorithm), C.uint32_t(maskHashingAlgorithm), a.bytes(pSource), item, failure)
@@ -124,7 +129,8 @@ func RSAOAEPParameters(hashingAlgorithm, maskHashingAlgorithm HashingAlgorithm, 
 // RSAPSSParameters are the parameters of RSA-PSS with the hash
 // hashingAlgorithm, the same in its mask (MGF1), and a salt of saltLength
 // bytes: the size of the hash (32 for SHA-256) is what most programs use.
-// Fails if it is negative.
+// Fails if it is negative, or if the hash is not SHA-1 or one of SHA-2 and
+// SHA-3.
 func RSAPSSParameters(hashingAlgorithm HashingAlgorithm, saltLength int32) (CryptographicParameters, error) {
 	return madeParameters(func(a *arena, item **C.kmip_item, failure **C.kmip_error) C.kmip_status {
 		return C.kmip_parameters_rsa_pss(C.uint32_t(hashingAlgorithm), C.int32_t(saltLength), item, failure)
@@ -143,7 +149,7 @@ func RSAPKCS1v15Parameters(hashingAlgorithm HashingAlgorithm) (CryptographicPara
 
 // ECDSAParameters are the parameters of ECDSA with the hash
 // hashingAlgorithm. Fails if it is not SHA-224, SHA-256, SHA-384 or
-// SHA-512, the ones KMIP has a Digital Signature Algorithm for.
+// SHA-512, the ones this takes.
 func ECDSAParameters(hashingAlgorithm HashingAlgorithm) (CryptographicParameters, error) {
 	return madeParameters(func(a *arena, item **C.kmip_item, failure **C.kmip_error) C.kmip_status {
 		return C.kmip_parameters_ecdsa(C.uint32_t(hashingAlgorithm), item, failure)
