@@ -297,6 +297,14 @@ func TestCommonProfileWithoutSettings(t *testing.T) {
 			with := sent(t, s.connect(t, options), nil)
 			expect(t, with == without, with)
 		}
+		text := func(source string) string {
+			return fmt.Sprintf("format: 1\nproduct: %s\nversions: [%s]\nsource: %s\nsettings: []\n",
+				known.Product, known.Version, source)
+		}
+		expect(t, kmipkit.LoadProfileText(text("mine")) == nil, name)
+		loaded, err := kmipkit.FindProfile(known.Product, known.Version)
+		expect(t, err == nil && !loaded.BuiltIn(), name)
+		expect(t, errors.Is(kmipkit.LoadProfileText(text("another")), kmipkit.StatusInvalidArgument), name)
 	}
 }
 

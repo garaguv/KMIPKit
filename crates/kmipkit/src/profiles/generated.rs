@@ -208,8 +208,8 @@ pub static UTIMACO_ESKM: Table = Table {
     }],
 };
 
-/// Every profile this library was built with.
-pub static ALL: [&Table; 4] = [&COSMIAN_KMS, &KEYTEND_KMIP_SERVER, &PYKMIP, &UTIMACO_ESKM];
+/// Every profile this library was built with. A new one goes at the end.
+pub static ALL: [&Table; 4] = [&COSMIAN_KMS, &UTIMACO_ESKM, &KEYTEND_KMIP_SERVER, &PYKMIP];
 
 /// The vendor tables a profile may name (`vendor:`), by the name of their directory in `vendors/`.
 #[allow(dead_code)]

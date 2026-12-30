@@ -533,7 +533,8 @@ server's preparation and how to read what comes. Then [contribute it](../CONTRIB
 that everyone has it without measuring.
 
 If the library already has a profile of that product and version, it does
-not load another that says something else. The report says where the two
+not load another that says something else, unless the built-in one sets
+nothing: then yours wins (from 1.6.1 on). The report says where the two
 differ. To try yours all the same, give it another name with `--product`.
 
 ## Options

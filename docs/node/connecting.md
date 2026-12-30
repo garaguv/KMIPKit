@@ -391,7 +391,8 @@ await acme.close();
   `InvalidArgument` that names the file, the line, the column and the key.
 - **A loaded profile stays** for as long as the program runs, and never
   replaces one the library has: the same product and version is refused
-  unless it says exactly the same. At most 256 files are loaded.
+  unless it says exactly the same, or the one there is built in and sets
+  nothing (from 1.6.1 on). At most 256 files are loaded.
 - **It sets only [server compatibility](settings.md#server-compatibility)**:
   never TLS, credentials, the host or the port.
 - These functions read the file on the thread of JavaScript, like

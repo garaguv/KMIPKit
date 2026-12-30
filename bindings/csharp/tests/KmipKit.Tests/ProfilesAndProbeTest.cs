@@ -82,6 +82,11 @@ public sealed class ProfilesAndProbeTest
             Assert.Contains("CryptographicUsageMask", plain);
             Assert.Equal(plain, Sent(server.EchoOptions(encoding).WithProfile(profile)));
         }
+        string Text(string source) =>
+            $"format: 1\nproduct: {product}\nversions: [{version}]\nsource: {source}\nsettings: []\n";
+        Profile.LoadText(Text("mine"));
+        Assert.False(Profile.Find(product, version).BuiltIn);
+        Assert.ThrowsAny<KmipException>(() => Profile.LoadText(Text("another")));
     }
 
     [Fact]

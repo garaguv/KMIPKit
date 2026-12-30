@@ -536,7 +536,8 @@ class Profile:
         line, the column and the key, if it is not in the format, if it sets
         what a profile never sets (TLS, credentials, the server's address,
         `identifier_check`, `keep_unread_answer`), if it says something else
-        than a profile the library has for the same product and version, or
+        than a profile the library has for the same product and version (but
+        for a built-in one that sets nothing: the one loaded wins), or
         once the program has loaded 256. The same profile loaded again is
         the one loaded first; a loaded profile is never freed nor changed.
         Safe from any thread."""

@@ -32,7 +32,8 @@ interface the binding was generated for (`Abi.AbiVersion`).
   common, as [the page](../../docs/versioning.md#which-version-a-connection-speaks) says.
 - In JSON and XML, a message writes in hexadecimal a value of an enumeration, or a bit of a mask, that only a later
   version of KMIP defines: ML-KEM-512, of KMIP 3.0, is `0x00000039` in KMIP 2.1, where it has no name
-  ([the setting](../../docs/configuration.md#server-compatibility)). Its name is still read.
+  ([the setting](../../docs/configuration.md#server-compatibility)). Its name is still read. In JSON,
+  a mask that has only such bits is still a number.
 
 ## [1.6.0] - 2026-12-30
 

@@ -53,6 +53,25 @@ fn the_profiles_there_are_and_that_of_a_file() {
         );
     }
 
+    // The file of a server whose built-in profile sets nothing takes its place, and one
+    // that names a vendor needs the items of that vendor.
+    let taken = lab.path("taken.kmip-profile.yaml");
+    let text = "format: 1\nproduct: PyKMIP\nvendor: cosmian\nversions: [0.11.0]\nsource: mine\nsettings: []\n";
+    std::fs::write(&taken, text).unwrap();
+    let with = ["--profile-file", taken.as_str()];
+    let listed = lab
+        .bare(&[&["profile", "list"][..], &with].concat(), &[])
+        .out;
+    assert_eq!(listed.matches("PyKMIP").count(), 1, "{listed}");
+    assert!(listed.contains("PyKMIP  0.11.0\n"), "{listed}");
+    let shown = lab
+        .bare(
+            &[&["profile", "show", "PyKMIP 0.11.0"][..], &with].concat(),
+            &[],
+        )
+        .out;
+    assert_eq!(shown, "PyKMIP 0.11.0\nmeasured: mine\n");
+
     let show = |version: &str| {
         lab.bare(
             &[

@@ -198,6 +198,19 @@ int main() {
                     opts.with_profile(profile);
                     KMIP_CHECK_EQ(sent(), plain);
                 }
+                const auto text = [&](const std::string& source) {
+                    return "format: 1\nproduct: " + std::string(product) + "\nversions: [" + version +
+                           "]\nsource: " + source + "\nsettings: []\n";
+                };
+                Profile::load_text(text("mine"));
+                KMIP_CHECK(!Profile::find(product, version).built_in());
+                bool refused = false;
+                try {
+                    Profile::load_text(text("another"));
+                } catch (const InvalidArgumentError&) {
+                    refused = true;
+                }
+                KMIP_CHECK(refused);
             }
         }},
         {"what_is_wrong_as_values", [&] {

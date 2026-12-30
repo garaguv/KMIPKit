@@ -742,7 +742,8 @@ func toAcme() (*kmipkit.Client, error) {
 - **Loading the same profile twice gives the first**, and the file of a
   built-in profile gives the built-in one. A profile of a product and
   version the library already has is refused unless it says exactly the
-  same: a loaded profile never replaces one.
+  same: a loaded profile never replaces one, but for a built-in one that
+  sets nothing (from 1.6.1 on).
 - **The file is checked as strictly as a built-in one**: a file may come
   from anyone. It is refused with an error of kind `StatusInvalidArgument`
   if it is not in the format, if it sets what a profile never sets (TLS,

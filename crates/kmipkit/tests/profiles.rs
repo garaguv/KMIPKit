@@ -406,9 +406,9 @@ fn a_profile_knows_only_the_versions_it_was_prepared_for() {
         names,
         [
             "cosmian_kms",
+            "utimaco_eskm",
             "keytend_kmip_server",
-            "pykmip",
-            "utimaco_eskm"
+            "pykmip"
         ]
     );
     // A product may have several versions measured.
@@ -446,6 +446,20 @@ fn common_profile_without_settings() {
                 create(&mut with, Settings::new()),
                 create(&mut without, Settings::new())
             );
+        }
+        #[cfg(feature = "profile-files")]
+        {
+            let text = |source: &str| {
+                format!(
+                    "format: 1\nproduct: {product}\nversions: [{version}]\nsource: {source}\nsettings: []\n"
+                )
+            };
+            let loaded = profiles::load_str(&text("mine")).unwrap();
+            let found = profiles::find(product, version).unwrap();
+            assert!(!found.table().built_in && std::ptr::eq(found.table(), loaded));
+            assert!(profiles::load_str(&text("another")).is_err());
+            // What says the same as the built-in one is not what the program loaded.
+            assert!(profiles::load_str(&text(&format!("{:?}", profile.table().source))).is_err());
         }
     }
 }

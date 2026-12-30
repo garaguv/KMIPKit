@@ -614,7 +614,8 @@ def acme(options: Options) -> Client:
   thread.
 - **Loading the same profile twice gives the first**, an equal `Profile`.
   A profile of a product and version the library already has is refused
-  unless it says exactly the same: a loaded profile never replaces one.
+  unless it says exactly the same: a loaded profile never replaces one, but
+  for a built-in one that sets nothing (from 1.6.1 on).
   At most 256 profile files are loaded in one program.
 - **A profile sets only the settings of
   [server compatibility](settings.md#server-compatibility)**: never TLS,

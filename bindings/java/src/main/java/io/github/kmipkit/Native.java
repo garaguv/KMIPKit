@@ -2674,7 +2674,8 @@ final class Native {
      * ({@code KMIP_STATUS_INVALID_ARGUMENT}), if it is not in the format, if it sets
      * what a profile never sets (TLS, credentials, the server's address,
      * {@code identifier_check}, {@code keep_unread_answer}), if it says something else
-     * than a profile the library has for the same product and version, or if
+     * than a profile the library has for the same product and version (but for
+     * a built-in one that sets nothing: the one loaded wins), or if
      * the program has loaded as many as it may (256). A {@code version} the file
      * does not have fails with the same status, and leaves the profile loaded
      * at the versions it has; a {@code version} that is not UTF-8, or one with

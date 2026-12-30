@@ -189,7 +189,8 @@ A loaded profile belongs to the library for as long as the program runs:
 `find` and detection see it as they see the built-in ones. Loading the same
 profile twice gives the first; a profile of a product and version the
 library already has is refused unless it says exactly the same (the file of
-a built-in profile, loaded, gives the built-in one); a program loads at
+a built-in profile, loaded, gives the built-in one) or that one is built in and
+says nothing (no setting, no vendor, no `identifies`), and then the one loaded wins, from 1.6.1 on; a program loads at
 most 256 profile files.
 Loaded once, it also serves [crypto-agility](../agility.md), from 1.6.0 on, whichever of the two libraries is used first
 (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`).

@@ -312,7 +312,10 @@ the bindings always have it. Every language has the same functions
   built-in profile, loaded, gives the built-in profile.
 - **One profile per product and version.** A profile of a product and
   version the library already has (built in or loaded) is refused, unless
-  it says exactly the same: a loaded profile never replaces one. Another
+  it says exactly the same: a loaded profile never replaces one. The
+  exception, from 1.6.1 on, is a built-in profile that says nothing, as that
+  of PyKMIP (no setting, no vendor and no way to identify the server): the one
+  that the program loads wins, and it is what `find` gives. Another
   version of the same product is another profile, found by the same name.
 - **At most 256 profile files** are loaded in one program, since none is freed.
 - **A profile sets only the settings above**, never TLS, credentials, the
@@ -348,7 +351,7 @@ examples and test cases.
 |---|---|---|---|---|
 | Tags of KMIP (§5.4.1.3, §5.5.1.3) | by name: `"ActivationDate"` | `tag_names`: `TagNames::Hexadecimal` writes `"0x420001"`, in XML `<TTLV tag="0x420001" ...>` | yes | — |
 | Enumeration values (§5.4.1.6.7, §5.5.1.6.7) | by name: `"SymmetricKey"`; from 1.6.1 on, in hexadecimal one that only a later version than that of the message defines | `enumeration_names`: `EnumerationNames::Hexadecimal` writes `"0x00000002"` | yes | `Hexadecimal` |
-| Masks (§5.4.1.6.4, §5.5.1.6.4) | the names of the bits: `"Encrypt\|Decrypt"`, in XML `"Encrypt Decrypt"` | `mask_names`: `MaskNames::Number` writes `12` | yes | `Number` |
+| Masks (§5.4.1.6.4, §5.5.1.6.4) | the names of the bits: `"Encrypt\|Decrypt"`, in XML `"Encrypt Decrypt"`; a bit without a name in the version of the message in hexadecimal, and a mask with no other in JSON as a number | `mask_names`: `MaskNames::Number` writes `12` | yes | `Number` |
 | A vendor's items (§5.4.1.3, §5.5.1.3: no name of their own) | hexadecimal | `extension_names`: `ExtensionNames::ByName` writes the names of the declared products | yes | `ByName` |
 | JSON: Integer, Long Integer, Interval, Date-Time Extended, Boolean (§5.5.1.6) | JSON numbers and booleans: `10`, `true` | `json_numbers`: `JsonNumbers::Hexadecimal` writes `"0x0000000A"`, `"0x0000000000000001"` | yes | — |
 | JSON: Date-Time (§5.5.1.6.11) | ISO 8601 text in UTC | `json_date_times`: `JsonDateTimes::Hexadecimal` writes `"0x000000003A505520"` | yes | — |

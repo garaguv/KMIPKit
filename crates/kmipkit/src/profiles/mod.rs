@@ -560,7 +560,7 @@ pub fn tables() -> Vec<&'static Table> {
 /// call it (`"Cosmian KMS"`, in any case), or its [`Profile::name`]
 /// (`"cosmian_kms"`). For a program that reads which server it talks to
 /// from its configuration. It finds the profiles built into the library
-/// and those loaded ([`tables`]).
+/// and those loaded ([`tables`]), and first the loaded one.
 ///
 /// ```
 /// let profile = kmipkit::profiles::find("Cosmian KMS", "5.30.0")?;
@@ -570,10 +570,11 @@ pub fn tables() -> Vec<&'static Table> {
 /// ```
 pub fn find(product: &str, version: &str) -> Result<Profile, Error> {
     let wanted = product.trim().to_lowercase();
-    let candidates: Vec<&'static Table> = tables()
+    let mut candidates: Vec<&'static Table> = tables()
         .into_iter()
         .filter(|table| table.product.to_lowercase() == wanted || table.name == wanted)
         .collect();
+    candidates.sort_by_key(|table| table.built_in);
     let Some(first) = candidates.first() else {
         return Err(Error::UnknownProduct {
             product: product.to_string(),

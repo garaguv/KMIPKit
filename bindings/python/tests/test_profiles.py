@@ -288,6 +288,11 @@ def test_common_profile_without_settings(
             Client(echo_options(servers, encoding)) as plain,
         ):
             assert create(given) == create(plain)
+    text = f"format: 1\nproduct: {product}\nversions: [{version}]\nsource: mine\nsettings: []\n"
+    Profile.load_text(text)
+    assert not Profile.find(product, version).built_in
+    with pytest.raises(kmipkit.InvalidArgument):
+        Profile.load_text(text.replace("mine", "another"))
 
 
 def test_every_profile_is_listed_with_what_it_sets_and_why() -> None:

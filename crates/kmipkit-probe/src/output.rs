@@ -645,7 +645,9 @@ fn compare(md: &mut String, run: &Run<'_>) {
     };
     let product = run.options.product.as_deref();
     let name = product.or(run.identity.name()).unwrap_or_default();
-    let tables = profiles::tables();
+    let mut tables = profiles::tables();
+    // The loaded one first, as `profiles::find` gives it.
+    tables.sort_by_key(|table| table.built_in);
     let mut tables = tables
         .iter()
         .filter(|table| table.product.eq_ignore_ascii_case(name));
