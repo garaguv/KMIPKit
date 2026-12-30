@@ -123,8 +123,8 @@ pub(crate) struct Outgoing {
     pub(crate) repeatable: bool,
     /// When it was made, to say how long the answer took.
     pub(crate) started: Instant,
-    /// What it asks for, if it is one thing.
-    asked: Option<Enumerated<spec::Operation>>,
+    /// What it asks for, in order.
+    asked: Vec<Enumerated<spec::Operation>>,
 }
 
 impl Core {
@@ -542,10 +542,9 @@ impl Core {
             bytes,
             repeatable,
             started: Instant::now(),
-            asked: match message.batch_items.as_slice() {
-                [item] => Some(item.operation),
-                _ => None,
-            },
+            asked: (message.batch_items.iter())
+                .map(|item| item.operation)
+                .collect(),
         })
     }
 
@@ -554,7 +553,9 @@ impl Core {
     pub(crate) fn incoming(
         &self,
         received: Received,
-        &Outgoing { started, asked, .. }: &Outgoing,
+        &Outgoing {
+            started, ref asked, ..
+        }: &Outgoing,
         settings: &Settings,
     ) -> Result<(ResponseMessage, RawMessages), Error> {
         let (ids, _scope) = self.scope();
@@ -580,7 +581,7 @@ impl Core {
             };
             let version = ProtocolVersion { major, minor };
             another = Some(version);
-            ResponseMessage::refusal_in_another_version(&tree, version)
+            ResponseMessage::refusal_in_another_version(&tree, version, asked)
                 .ok_or(Error::InvalidResponse(error))
         })?;
         // "The receiver SHALL reject the entire message" (KMIP 2.1 §9.13).
@@ -605,12 +606,16 @@ impl Core {
         );
         if let (Some(version), Some(item)) = (another, response.batch_items.first()) {
             let encoding = self.encoding.unwrap_or(Encoding::Ttlv);
+            let only = match asked[..] {
+                [operation] => Some(operation),
+                _ => None,
+            };
             return Err(Error::Server {
                 status: item.result_status,
                 reason: item.result_reason,
                 message: item.result_message.clone(),
                 sent: Some(Box::new(Sent {
-                    operation: item.operation.or(asked),
+                    operation: item.operation.or(only),
                     answered_in: Some(version),
                     encoding_known: self.encoding.is_some(),
                     ..Sent::new(encoding, settings.or(self.settings), self.profile)
@@ -1032,21 +1037,20 @@ pub(crate) fn newest_first(allowed: &[Version]) -> impl Iterator<Item = Version>
         .filter(|version| allowed.contains(version))
 }
 
-/// The version of KMIP in which `error` refuses the version of a question. *Invalid
-/// Message* in a version this library does not speak is how a server of KMIP 1.x refuses
-/// the major version, and *Unsupported Protocol Version* is the reason KMIP has for it.
-/// Any other (who the client is) is the server's to say.
-fn refused_version(error: &Error) -> Option<ProtocolVersion> {
+/// Whether `error` refuses the version of a question: *Unsupported Protocol Version* is the
+/// reason KMIP has for it, and *Invalid Message* in a version this library does not speak
+/// is how a server of KMIP 1.x refuses the major version. Any other reason (who the client
+/// is) is the server's to say.
+fn refuses_the_version(error: &Error) -> bool {
+    matches!(error, Error::Server { reason: Some(reason), .. }
+        if *reason == spec::ResultReason::UnsupportedProtocolVersion
+            || (*reason == spec::ResultReason::InvalidMessage && answered_in(error).is_some()))
+}
+
+/// The version of KMIP of a refusal, if this library does not speak it.
+fn answered_in(error: &Error) -> Option<ProtocolVersion> {
     match error {
-        Error::Server {
-            reason: Some(reason),
-            sent: Some(sent),
-            ..
-        } if *reason == spec::ResultReason::InvalidMessage
-            || *reason == spec::ResultReason::UnsupportedProtocolVersion =>
-        {
-            sent.answered_in
-        }
+        Error::Server { sent, .. } => sent.as_ref()?.answered_in,
         _ => None,
     }
 }
@@ -1054,23 +1058,27 @@ fn refused_version(error: &Error) -> Option<ProtocolVersion> {
 /// The error of a negotiation in which no version was agreed, from what was answered to
 /// each question, in order: the last, unless it only refuses the version. Then it is what
 /// the server refused before for another reason, if it did, and that there is no version
-/// in common if it did not.
+/// in common if it did not and said a version of its own.
 pub(crate) fn none_agreed(mut refusals: Vec<Error>) -> Error {
     let Some(last) = refusals.pop() else {
         return Error::NoCommonVersion { server: Vec::new() };
     };
-    let Some(version) = refused_version(&last) else {
+    if !refuses_the_version(&last) {
+        return last;
+    }
+    let other =
+        |error: &Error| matches!(error, Error::Server { .. }) && !refuses_the_version(error);
+    if let Some(at) = refusals.iter().rposition(other) {
+        return refusals.swap_remove(at);
+    }
+    let said = answered_in(&last).or_else(|| refusals.iter().rev().find_map(answered_in));
+    let Some(version) = said else {
         return last;
     };
-    let other =
-        |error: &Error| matches!(error, Error::Server { .. }) && refused_version(error).is_none();
-    if let Some(told) = refusals.into_iter().rfind(other) {
-        return told;
-    }
     logging::log_line!(
         warn,
         logging::CLIENT,
-        "the server refused every KMIP version it was asked in, the last time in KMIP \
+        "the server refused every KMIP version it was asked in, and answered in KMIP \
          {version}: {last}"
     );
     Error::NoCommonVersion {

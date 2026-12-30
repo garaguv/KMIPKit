@@ -8,7 +8,7 @@ use fake::Shared;
 use kmipkit::protocol::attributes::{Attribute, Name};
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::{ResponseBatchItem, ResponseHeader, ResponseMessage};
-use kmipkit::protocol::operations::{CreateRequest, ProtocolVersion};
+use kmipkit::protocol::operations::{CreateRequest, DestroyRequest, ProtocolVersion};
 use kmipkit::protocol::{self, Identifier};
 use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, KeyFormatType, ObjectType, Operation,
@@ -96,7 +96,7 @@ fn negotiation_with_a_server_of_an_older_kmip() {
             other => panic!("{other:?}"),
         }
         let mut client = Client::over(Old(reason), Version::V2_1);
-        let refused = client.destroy("key").send().unwrap_err();
+        let refused = client.discover_versions().send().unwrap_err();
         let hint = refused.hint().expect("the version");
         assert!(hint.contains("that this library does not speak"), "{hint}");
     }
@@ -116,13 +116,26 @@ fn negotiation_with_a_server_of_an_older_kmip() {
 fn negotiation_tells_a_refusal_that_is_not_of_the_version() {
     let version = || in_1_4(&failure(Version::V2_0, ResultReason::InvalidMessage));
     let stranger = failure(Version::V2_1, ResultReason::AuthenticationNotSuccessful);
+    let unsupported = failure(Version::V2_1, ResultReason::UnsupportedProtocolVersion);
     let odd = failure(Version::V2_1, ResultReason::InvalidMessage);
     let done = ResponseBatchItem::success(Operation::DiscoverVersions, vec![]);
     let unreadable = in_1_4(&response(Version::V2_1, vec![done]));
     for (answers, kind) in [
         ([stranger.clone(), version(), version()], ErrorKind::Server),
-        ([version(), stranger, version()], ErrorKind::Server),
+        ([version(), stranger.clone(), version()], ErrorKind::Server),
         ([odd, unreadable.clone(), version()], ErrorKind::Server),
+        (
+            [stranger.clone(), version(), unsupported.clone()],
+            ErrorKind::Server,
+        ),
+        (
+            [unsupported.clone(), version(), version()],
+            ErrorKind::NoCommonVersion,
+        ),
+        (
+            [version(), version(), unsupported],
+            ErrorKind::NoCommonVersion,
+        ),
         (
             [unreadable, version(), version()],
             ErrorKind::NoCommonVersion,
@@ -130,6 +143,9 @@ fn negotiation_tells_a_refusal_that_is_not_of_the_version() {
     ] {
         let error = Client::negotiate(InTurn(answers.to_vec())).unwrap_err();
         assert_eq!(error.kind(), kind, "{error}");
+        if kind == ErrorKind::Server {
+            assert!(!error.to_string().contains("Unsupported"), "{error}");
+        }
         #[cfg(feature = "tokio")]
         {
             let runtime = tokio::runtime::Builder::new_current_thread()
@@ -228,10 +244,37 @@ fn an_answer_in_another_version_is_read_only_if_all_of_it_is_a_refusal() {
     };
     let answer = |items| in_1_4(&response(Version::V2_1, items));
     assert_eq!(send(answer(vec![refused(&[1])])), ErrorKind::Server);
+    // More answers than requests, and the answer to another request.
     assert_eq!(
         send(answer(vec![refused(&[1]), refused(&[2])])),
-        ErrorKind::Server
+        ErrorKind::InvalidResponse
     );
+    let mut other = refused(&[1]);
+    other.operation = Some(Operation::Get.into());
+    assert_eq!(
+        send(answer(vec![other.clone()])),
+        ErrorKind::InvalidResponse
+    );
+    // A batch: a refusal of each request, or one of the message.
+    let mut whole = refused(&[1]);
+    whole.operation = None;
+    for (items, kind) in [
+        (vec![refused(&[1]), refused(&[2])], ErrorKind::Server),
+        (vec![whole.clone()], ErrorKind::Server),
+        (vec![refused(&[1])], ErrorKind::InvalidResponse),
+        (vec![refused(&[1]), other], ErrorKind::InvalidResponse),
+    ] {
+        let mut client = Client::over(Canned(answer(items)), Version::V2_1);
+        let mut batch = client.batch();
+        for key in ["a", "b"] {
+            let request = DestroyRequest {
+                unique_identifier: Some(key.into()),
+            };
+            batch.add(&request).unwrap();
+        }
+        assert_eq!(batch.send().unwrap_err().kind(), kind);
+    }
+    assert_eq!(send(answer(vec![whole])), ErrorKind::Server);
     assert_eq!(
         send(answer(vec![refused(&[1]), done])),
         ErrorKind::InvalidResponse
