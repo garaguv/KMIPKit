@@ -133,7 +133,8 @@ export function chacha20Poly1305(randomIv: boolean): CryptographicParametersFiel
 /** RSA-OAEP with the hash `hashingAlgorithm`, and `maskHashingAlgorithm` in its mask (MGF1).
  * Both are said, since other programs do not agree on the second: KMIP takes SHA-1 if it is
  * left out. `pSource` is the label, empty in almost every program, and then left out. An
- * `InvalidRequest` if a hash is not SHA-1 or one of SHA-2 and SHA-3. */
+ * `InvalidRequest` if a hash is not SHA-1 or one of SHA-2 and SHA-3, and an `InvalidArgument` if
+ * it is not one of KMIP. */
 export function rsaOaep(
   hashingAlgorithm: HashingAlgorithm,
   maskHashingAlgorithm: HashingAlgorithm,
@@ -152,7 +153,8 @@ export function rsaOaep(
 
 /** RSA-PSS with the hash `hashingAlgorithm`, the same in its mask (MGF1), and a salt of
  * `saltLength` bytes: the size of the hash (32 for SHA-256) is what most programs use. An
- * `InvalidRequest` if it is negative, or if the hash is not SHA-1 or one of SHA-2 and SHA-3. */
+ * `InvalidRequest` if it is negative, or if the hash is not SHA-1 or one of SHA-2 and SHA-3, and
+ * an `InvalidArgument` if the hash is not one of KMIP. */
 export function rsaPss(
   hashingAlgorithm: HashingAlgorithm,
   saltLength: number,

@@ -32,7 +32,7 @@ fn no_preset(tag: Tag, what: &str, name: &str) -> Error {
 }
 
 /// Refuses a hash that OAEP and PSS are not made with.
-fn of_rsa(hash: HashingAlgorithm) -> Result<(), Error> {
+fn of_rsa(hash: HashingAlgorithm, field: Tag) -> Result<(), Error> {
     use HashingAlgorithm as H;
     match hash {
         H::Sha1
@@ -46,11 +46,7 @@ fn of_rsa(hash: HashingAlgorithm) -> Result<(), Error> {
         | H::Sha3_256
         | H::Sha3_384
         | H::Sha3_512 => Ok(()),
-        other => Err(no_preset(
-            Tag::HashingAlgorithm,
-            "OAEP and PSS",
-            other.name(),
-        )),
+        other => Err(no_preset(field, "OAEP and PSS", other.name())),
     }
 }
 
@@ -237,8 +233,8 @@ impl CryptographicParameters {
         mask_hashing_algorithm: HashingAlgorithm,
         p_source: impl Into<Vec<u8>>,
     ) -> Result<CryptographicParameters, Error> {
-        of_rsa(hashing_algorithm)?;
-        of_rsa(mask_hashing_algorithm)?;
+        of_rsa(hashing_algorithm, Tag::HashingAlgorithm)?;
+        of_rsa(mask_hashing_algorithm, Tag::MaskGeneratorHashingAlgorithm)?;
         let label = p_source.into();
         let mut parameters = CryptographicParameters::new()
             .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
@@ -260,7 +256,7 @@ impl CryptographicParameters {
         hashing_algorithm: HashingAlgorithm,
         salt_length: i32,
     ) -> Result<CryptographicParameters, Error> {
-        of_rsa(hashing_algorithm)?;
+        of_rsa(hashing_algorithm, Tag::HashingAlgorithm)?;
         if salt_length < 0 {
             return Err(invalid(
                 Tag::SaltLength,

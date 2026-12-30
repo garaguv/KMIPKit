@@ -869,7 +869,7 @@ public sealed class CommonCasesTest
             (Client client, List<Item> sent) = Connected(version: version);
             using Client open = client;
             byte[] data = [1];
-            byte[] context = System.Text.Encoding.UTF8.GetBytes("payments");
+            byte[]? context = row[1] == "ml_dsa" ? System.Text.Encoding.UTF8.GetBytes("payments") : null;
             // The first is the example of the class.
             Action send = row[1] == "aes_gcm"
                 ? () => client.Encrypt("key-1", data).WithParameters(Parameters.AesGcm(true)).Send()

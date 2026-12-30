@@ -1509,7 +1509,8 @@ static void parameters_in_a_request(const row *row)
         status = kmip_encrypt(on.client, &request, &response, &failure);
         kmip_response_free(&response);
     } else {
-        const kmip_bytes context = {(const uint8_t *)"payments", 8};
+        const size_t len = strcmp(row->field[1], "ml_dsa") == 0 ? 8 : 0;
+        const kmip_bytes context = {(const uint8_t *)"payments", len};
         OK(kmip_parameters_ml_dsa(KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_65, context, false,
                                   &parameters, &error));
         kmip_sign_request request = KMIP_SIGN_REQUEST_INIT;

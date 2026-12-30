@@ -851,11 +851,11 @@ int main() {
         }},
         {"common_parameters_in_a_request", [] {
             const Bytes data{1};
-            const std::string payments = "payments";
-            const Bytes context(payments.begin(), payments.end());
             for (const auto& row : rows("parameters_in_a_request")) {
                 const Version version = row[0] == "2.0" ? Version::V2_0
                     : row[0] == "2.1" ? Version::V2_1 : Version::V3_0;
+                const std::string payments = row[1] == "ml_dsa" ? "payments" : "";
+                const Bytes context(payments.begin(), payments.end());
                 Connected on(answered, version);
                 std::optional<ErrorKind> failed;
                 try {

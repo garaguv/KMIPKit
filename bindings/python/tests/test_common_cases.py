@@ -741,7 +741,8 @@ def test_common_parameters_in_a_request() -> None:
                 gcm = parameters.aes_gcm(random_iv=True)
                 client.encrypt("key-1", b"hello", cryptographic_parameters=gcm.to_item())
             else:
-                ml_dsa = parameters.ml_dsa(CryptographicAlgorithm.ML_DSA_65, b"payments")
+                context = b"payments" if name == "ml_dsa" else b""
+                ml_dsa = parameters.ml_dsa(CryptographicAlgorithm.ML_DSA_65, context)
                 client.sign("key-1", b"hello", cryptographic_parameters=ml_dsa.to_item())
         refused = expected == "refused"
         assert isinstance(failed.value, kmipkit.InvalidRequest) == refused, failed.value

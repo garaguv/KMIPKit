@@ -1013,6 +1013,18 @@ fn common_parameters_ready_to_use() {
             }
         }
     }
+    // The error names the field that is wrong.
+    let (good, bad) = (HashingAlgorithm::Sha256, HashingAlgorithm::Md4);
+    for (hash, mask, field) in [
+        (bad, good, Tag::HashingAlgorithm),
+        (good, bad, Tag::MaskGeneratorHashingAlgorithm),
+    ] {
+        let refused = CryptographicParameters::rsa_oaep(hash, mask, []);
+        assert!(
+            matches!(&refused, Err(protocol::Error::Invalid { tag, .. }) if *tag == field),
+            "{refused:?}"
+        );
+    }
 }
 
 #[test]
@@ -1030,7 +1042,8 @@ fn common_parameters_in_a_request() {
             call.parameters(gcm).send().map(drop)
         } else {
             let of = CryptographicAlgorithm::MlDsa65;
-            let ml_dsa = CryptographicParameters::ml_dsa(of, *b"payments", false).unwrap();
+            let context = if row[1] == "ml_dsa" { "payments" } else { "" };
+            let ml_dsa = CryptographicParameters::ml_dsa(of, context, false).unwrap();
             let call = client.sign("key-1", b"hello".to_vec());
             call.parameters(ml_dsa).send().map(drop)
         };

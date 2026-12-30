@@ -844,11 +844,12 @@ class CommonCasesTest {
             try (InMemory on = new InMemory(version)) {
                 Client client = on.client;
                 byte[] data = {1};
+                byte[] context = row[1].equals("ml_dsa") ? "payments".getBytes(StandardCharsets.UTF_8) : null;
                 // The first is the example of the class.
                 Executable send = row[1].equals("aes_gcm")
                     ? () -> client.encrypt("key-1", data).parameters(Parameters.aesGcm(true).item()).send()
                     : () -> client.sign("key-1", data).parameters(Parameters.mlDsa(CryptographicAlgorithm.ML_DSA_65,
-                        "payments".getBytes(StandardCharsets.UTF_8), false).item()).send();
+                        context, false).item()).send();
                 KmipException failed = assertThrows(KmipException.class, send);
                 boolean refused = row[2].equals("refused");
                 assertEquals(refused, failed.kind() == ErrorKind.INVALID_REQUEST, failed.toString());

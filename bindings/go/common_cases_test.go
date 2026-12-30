@@ -937,7 +937,11 @@ func TestCommonParametersInARequest(t *testing.T) {
 			_, err = client.Encrypt(context.Background(), kmipkit.NewEncryptRequest(key, []byte("hello"),
 				kmipkit.WithParameters(kmipkit.AESGCMParameters(true).Item())))
 		} else {
-			mlDSA := must(kmipkit.MLDSAParameters(kmipkit.CryptographicAlgorithmMLDSA65, []byte("payments"), false))
+			var said []byte
+			if row[1] == "ml_dsa" {
+				said = []byte("payments")
+			}
+			mlDSA := must(kmipkit.MLDSAParameters(kmipkit.CryptographicAlgorithmMLDSA65, said, false))
 			_, err = client.Sign(context.Background(), kmipkit.NewSignRequest(key, []byte("hello"), kmipkit.WithParameters(mlDSA.Item())))
 		}
 		client.Close()

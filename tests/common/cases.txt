@@ -630,7 +630,7 @@ data slh_dsa_algorithm 2 false false false refused
 case parameters_in_a_request
 row *Cryptographic Parameters* ready to use
 server none
-do With a client over a transport of the program, in the version of KMIP that each line says, sends an Encrypt with the parameters of AES-GCM whose IV the server makes (`aes_gcm`), or a Sign with those of ML-DSA-65 and the context `payments` (`ml_dsa`).
+do With a client over a transport of the program, in the version of KMIP that each line says, sends an Encrypt with the parameters of AES-GCM whose IV the server makes (`aes_gcm`), or a Sign with those of ML-DSA-65, with the context `payments` (`ml_dsa`) or without any (`ml_dsa_alone`).
 then The Cryptographic Parameters of the message that left are the bytes of the line; `refused` is an error of an invalid request, and nothing left.
 data 2.0 aes_gcm 42002b010000005042001105000000040000000900000000420028050000000400000003000000004200c5060000000800000000000000014200cd020000000400000060000000004200ce02000000040000001000000000
 data 2.0 ml_dsa refused
@@ -638,6 +638,9 @@ data 2.1 aes_gcm 42002b010000005042001105000000040000000900000000420028050000000
 data 2.1 ml_dsa refused
 data 3.0 aes_gcm 42002b010000005042001105000000040000000900000000420028050000000400000003000000004200c5060000000800000000000000014200cd020000000400000060000000004200ce02000000040000001000000000
 data 3.0 ml_dsa 42002b010000002042002805000000040000003d000000004201c508000000087061796d656e7473
+data 2.0 ml_dsa_alone refused
+data 2.1 ml_dsa_alone refused
+data 3.0 ml_dsa_alone 42002b010000001042002805000000040000003d00000000
 
 # Functions of the program.
 

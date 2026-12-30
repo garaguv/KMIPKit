@@ -682,7 +682,7 @@ test('common_parameters_in_a_request', async () => {
   const versions = { '2.0': Version.V2_0, '2.1': Version.V2_1, '3.0': Version.V3_0 };
   for (const [version, name, expected] of rows('parameters_in_a_request')) {
     const { client, sent } = await inMemory({ version: versions[version as '2.0'] });
-    const context = Buffer.from('payments');
+    const context = Buffer.from(name === 'ml_dsa' ? 'payments' : '');
     const of = k.CryptographicAlgorithm.ML_DSA_65;
     const parameters =
       name === 'aes_gcm' ? k.parameters.aesGcm(true) : k.parameters.mlDsa(of, context);
