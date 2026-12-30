@@ -29,12 +29,12 @@ A complete client library for **KMIP** (OASIS Key Management Interoperability Pr
 
 ## Quick Example (Rust)
 
-Connect with mutual TLS, create and activate an AES-256 key, and encrypt on the server without the key ever leaving the KMS:
+Connect with mutual TLS, create and activate a key-encryption key on the KMS, and seal/open application data locally using envelope encryption:
 
 ```rust
 use kmipkit::Client;
-use kmipkit::protocol::attributes::CryptographicParameters;
-use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
+use kmipkit::envelope::Envelope;
+use kmipkit::spec::CryptographicUsageMask;
 use kmipkit::transport::tls::TlsConfig;
 
 let tls = TlsConfig::new()
@@ -42,20 +42,18 @@ let tls = TlsConfig::new()
     .identity_files("client.pem", "client.key");
 let mut client = Client::builder("kms.example.com").tls(tls).connect()?;
 
-let key = client
+let kek = client
     .create_aes_key(256)
-    .name("payments")
     .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
     .send()?
     .unique_identifier;
-client.activate(&key).send()?;
+client.activate(&kek).send()?;
 
-let gcm = CryptographicParameters::new()
-    .block_cipher_mode(BlockCipherMode::Gcm)
-    .iv_length(96)
-    .tag_length(16)
-    .random_iv(true);
-let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).send()?;
+// The KMS only wraps the 32-byte data key; application payload stays local.
+let envelope = Envelope::new(&kek);
+let sealed = envelope.seal(&mut client, b"customer secret", b"orders.token")?;
+let opened = envelope.open(&mut client, &sealed, b"orders.token")?;
+assert_eq!(&*opened, b"customer secret");
 ```
 
 ### Try it locally without a KMS

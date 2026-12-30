@@ -96,21 +96,16 @@ let obj = results.get(&got)?.object;
 
 ## Errors
 
-Inspect `error.origin()`, `error.kind()`, and `error.hint()` rather than matching error message strings:
+Inspect `error.origin()`, `error.kind()`, `error.nothing_was_sent()`, and `error.hint()` rather than matching error message strings (see [Diagnostics & Troubleshooting](../concepts/diagnostics.md)):
 
 ```rust
-use kmipkit::{ErrorKind, Origin};
+use kmipkit::Origin;
 
-if let Err(error) = client.get(&id).send() {
-    eprintln!("error: {error}");
-    if let Some(hint) = error.hint() {
-        eprintln!("hint: {hint}");
-    }
-    if error.origin() == Origin::Server {
-        // KMS refused the request
-    } else if error.kind() == ErrorKind::Timeout && error.nothing_was_sent() {
-        // Safe to retry
-    }
+match client.activate(&key).send() {
+    Ok(_) => {}
+    Err(err) if err.nothing_was_sent() => { /* safe to retry */ }
+    Err(err) if err.origin() == Origin::Server => eprintln!("KMS refused: {err}"),
+    Err(err) => eprintln!("{err} (hint: {:?})", err.hint()),
 }
 ```
 

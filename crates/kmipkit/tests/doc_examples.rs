@@ -44,10 +44,9 @@ mod readme_1 {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         let data: Vec<u8> = todo!();
-        let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
         use kmipkit::Client;
-        use kmipkit::protocol::attributes::CryptographicParameters;
-        use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
+        use kmipkit::envelope::Envelope;
+        use kmipkit::spec::CryptographicUsageMask;
         use kmipkit::transport::tls::TlsConfig;
 
         let tls = TlsConfig::new()
@@ -55,20 +54,18 @@ mod readme_1 {
             .identity_files("client.pem", "client.key");
         let mut client = Client::builder("kms.example.com").tls(tls).connect()?;
 
-        let key = client
+        let kek = client
             .create_aes_key(256)
-            .name("payments")
             .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
             .send()?
             .unique_identifier;
-        client.activate(&key).send()?;
+        client.activate(&kek).send()?;
 
-        let gcm = CryptographicParameters::new()
-            .block_cipher_mode(BlockCipherMode::Gcm)
-            .iv_length(96)
-            .tag_length(16)
-            .random_iv(true);
-        let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).send()?;
+        // The KMS only wraps the 32-byte data key; application payload stays local.
+        let envelope = Envelope::new(&kek);
+        let sealed = envelope.seal(&mut client, b"customer secret", b"orders.token")?;
+        let opened = envelope.open(&mut client, &sealed, b"orders.token")?;
+        assert_eq!(&*opened, b"customer secret");
         Ok(())
     }
 }
@@ -530,20 +527,14 @@ mod docs_guide_rust_guide_6 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
-        let id: kmipkit::protocol::Identifier = todo!();
-        let error: kmipkit::Error = todo!();
-        use kmipkit::{ErrorKind, Origin};
+        let key: kmipkit::protocol::Identifier = todo!();
+        use kmipkit::Origin;
 
-        if let Err(error) = client.get(&id).send() {
-            eprintln!("error: {error}");
-            if let Some(hint) = error.hint() {
-                eprintln!("hint: {hint}");
-            }
-            if error.origin() == Origin::Server {
-                // KMS refused the request
-            } else if error.kind() == ErrorKind::Timeout && error.nothing_was_sent() {
-                // Safe to retry
-            }
+        match client.activate(&key).send() {
+            Ok(_) => {}
+            Err(err) if err.nothing_was_sent() => { /* safe to retry */ }
+            Err(err) if err.origin() == Origin::Server => eprintln!("KMS refused: {err}"),
+            Err(err) => eprintln!("{err} (hint: {:?})", err.hint()),
         }
         Ok(())
     }
@@ -558,33 +549,39 @@ mod docs_guide_rust_quickstart_1 {
         let tls: TlsConfig = todo!();
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
+        let data: Vec<u8> = todo!();
+        let iv: Vec<u8> = todo!();
+        let tag: Vec<u8> = todo!();
         let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
         use kmipkit::Client;
         use kmipkit::protocol::attributes::CryptographicParameters;
         use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
         use kmipkit::transport::tls::TlsConfig;
 
-        let tls = TlsConfig::new()
-            .ca_file("ca.pem")
-            .identity_files("client.pem", "client.key");
-        let mut client = Client::builder("kms.example.com").tls(tls).connect()?;
+        let mut client = Client::builder("kms.example.com")
+            .tls(TlsConfig::new().ca_file("ca.pem").identity_files("client.pem", "client.key"))
+            .connect()?;
 
-        let key = client
-            .create_aes_key(256)
-            .name("payments")
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
-            .send()?
-            .unique_identifier;
-
+        let usage = CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT;
+        let created = client.create_aes_key(256).name("payments").usage(usage).send()?;
         // Newly created KMIP keys start Pre-Active and must be activated before use.
-        client.activate(&key).send()?;
+        client.activate(&created.unique_identifier).send()?;
 
         let gcm = CryptographicParameters::new()
             .block_cipher_mode(BlockCipherMode::Gcm)
             .iv_length(96)
-            .tag_length(16)
-            .random_iv(true);
-        let encrypted = client.encrypt(&key, b"sensitive payload").parameters(gcm).send()?;
+            .tag_length(16);
+        let enc = client
+            .encrypt(&created.unique_identifier, b"sensitive payload")
+            .parameters(gcm.clone().random_iv(true))
+            .send()?;
+        let dec = client
+            .decrypt(&created.unique_identifier, enc.data.unwrap_or_default().to_vec())
+            .parameters(gcm)
+            .iv(enc.iv_counter_nonce.unwrap_or_default())
+            .tag(enc.authenticated_encryption_tag.unwrap_or_default())
+            .send()?;
+        assert_eq!(&dec.data.unwrap()[..], b"sensitive payload");
         Ok(())
     }
 }
@@ -616,20 +613,25 @@ mod docs_guide_security_fips_and_tls_1 {
         let tls: TlsConfig = todo!();
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
-        use kmipkit::Client;
         use kmipkit::transport::tls::{TlsConfig, TlsVersion};
+        use kmipkit::{Client, fips_state};
 
-        let tls = TlsConfig::new()
-            .ca_file("ca.pem")
-            .identity_files("client.pem", "client-key.pem")
-            .minimum_version(TlsVersion::Tls13)
-            .cipher_suites("TLS_AES_256_GCM_SHA384")
-            .groups("SecP384r1MLKEM1024")
-            .signature_algorithms("ecdsa_secp384r1_sha384")
-            .require_subject_alt_name();
+        assert!(fips_state().in_use, "OpenSSL FIPS provider is not active");
 
-        let client = Client::builder("kms.example.com").tls(tls).connect()?;
-        println!("{:?}", client.tls_details());
+        let client = Client::builder("kms.example.com")
+            .tls(
+                TlsConfig::new()
+                    .ca_file("ca.pem")
+                    .crl_file("ca.crl")
+                    .identity_files("client.pem", "client-key.pem")
+                    .minimum_version(TlsVersion::Tls13)
+                    .cipher_suites("TLS_AES_256_GCM_SHA384")
+                    .groups("SecP384r1MLKEM1024")
+                    .signature_algorithms("ecdsa_secp384r1_sha384")
+                    .require_subject_alt_name(),
+            )
+            .connect()?;
+        println!("Negotiated TLS: {:?}", client.tls_details());
         Ok(())
     }
 }

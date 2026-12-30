@@ -53,23 +53,28 @@ All recipes below require **TLS 1.3** (`minimum_version = TLS 1.3`). Post-quantu
 | **BSI TR-02102-2** (DE) | `TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256` | `SecP384r1MLKEM1024:secp384r1:secp521r1` | `ecdsa_secp384r1_sha384` |
 | **ANSSI** (FR) | `TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256` | `SecP384r1MLKEM1024:SecP256r1MLKEM768` | `ecdsa_secp384r1_sha384` |
 
-A single setting (`TLS_AES_256_GCM_SHA384` + `SecP384r1MLKEM1024` + `ecdsa_secp384r1_sha384`) satisfies all three European guidelines simultaneously:
+A single setting (`TLS_AES_256_GCM_SHA384` + `SecP384r1MLKEM1024` + `ecdsa_secp384r1_sha384`) satisfies all three European guidelines simultaneously, and can be verified alongside `kmipkit::fips_state()`:
 
 ```rust
-use kmipkit::Client;
 use kmipkit::transport::tls::{TlsConfig, TlsVersion};
+use kmipkit::{Client, fips_state};
 
-let tls = TlsConfig::new()
-    .ca_file("ca.pem")
-    .identity_files("client.pem", "client-key.pem")
-    .minimum_version(TlsVersion::Tls13)
-    .cipher_suites("TLS_AES_256_GCM_SHA384")
-    .groups("SecP384r1MLKEM1024")
-    .signature_algorithms("ecdsa_secp384r1_sha384")
-    .require_subject_alt_name();
+assert!(fips_state().in_use, "OpenSSL FIPS provider is not active");
 
-let client = Client::builder("kms.example.com").tls(tls).connect()?;
-println!("{:?}", client.tls_details());
+let client = Client::builder("kms.example.com")
+    .tls(
+        TlsConfig::new()
+            .ca_file("ca.pem")
+            .crl_file("ca.crl")
+            .identity_files("client.pem", "client-key.pem")
+            .minimum_version(TlsVersion::Tls13)
+            .cipher_suites("TLS_AES_256_GCM_SHA384")
+            .groups("SecP384r1MLKEM1024")
+            .signature_algorithms("ecdsa_secp384r1_sha384")
+            .require_subject_alt_name(),
+    )
+    .connect()?;
+println!("Negotiated TLS: {:?}", client.tls_details());
 ```
 
 ## Certificate revocation lists (CRL) & SAN checks

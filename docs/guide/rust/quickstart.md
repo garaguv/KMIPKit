@@ -16,7 +16,7 @@ To bundle OpenSSL statically instead of linking the system OpenSSL, add `openssl
 
 ## First request
 
-Connect with mutual TLS, create an AES-256 key on the KMS, activate it, and encrypt data without the key ever leaving the server:
+Connect with mutual TLS, create and activate an AES-256 key on the KMS, and run an encrypt/decrypt round-trip without the key ever leaving the server:
 
 ```rust
 use kmipkit::Client;
@@ -24,27 +24,30 @@ use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
 use kmipkit::transport::tls::TlsConfig;
 
-let tls = TlsConfig::new()
-    .ca_file("ca.pem")
-    .identity_files("client.pem", "client.key");
-let mut client = Client::builder("kms.example.com").tls(tls).connect()?;
+let mut client = Client::builder("kms.example.com")
+    .tls(TlsConfig::new().ca_file("ca.pem").identity_files("client.pem", "client.key"))
+    .connect()?;
 
-let key = client
-    .create_aes_key(256)
-    .name("payments")
-    .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
-    .send()?
-    .unique_identifier;
-
+let usage = CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT;
+let created = client.create_aes_key(256).name("payments").usage(usage).send()?;
 // Newly created KMIP keys start Pre-Active and must be activated before use.
-client.activate(&key).send()?;
+client.activate(&created.unique_identifier).send()?;
 
 let gcm = CryptographicParameters::new()
     .block_cipher_mode(BlockCipherMode::Gcm)
     .iv_length(96)
-    .tag_length(16)
-    .random_iv(true);
-let encrypted = client.encrypt(&key, b"sensitive payload").parameters(gcm).send()?;
+    .tag_length(16);
+let enc = client
+    .encrypt(&created.unique_identifier, b"sensitive payload")
+    .parameters(gcm.clone().random_iv(true))
+    .send()?;
+let dec = client
+    .decrypt(&created.unique_identifier, enc.data.unwrap_or_default().to_vec())
+    .parameters(gcm)
+    .iv(enc.iv_counter_nonce.unwrap_or_default())
+    .tag(enc.authenticated_encryption_tag.unwrap_or_default())
+    .send()?;
+assert_eq!(&dec.data.unwrap()[..], b"sensitive payload");
 ```
 
 ## Try it locally without a KMIP server

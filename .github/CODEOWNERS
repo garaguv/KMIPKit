@@ -65,8 +65,8 @@
 /deny.toml                          @garaguv
 /docs/release-signing-key.asc       @garaguv
 
-# The decision records and the policies.
-/docs/decisions/                    @garaguv
+# The documentation guides and policies.
+/docs/guide/                        @garaguv
 /SECURITY.md                        @garaguv
 /CODE_OF_CONDUCT.md                 @garaguv
 /CONTRIBUTING.md                    @garaguv
