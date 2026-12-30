@@ -74,10 +74,8 @@ msgid "**What it is.** A KMIP client for KMIP 2.0, 2.1 and 3.0: every operation,
 msgstr "**Was es ist.** Ein KMIP-Client für KMIP 2.0, 2.1 und 3.0: jede Operation, TTLV, JSON und XML, über TLS und HTTPS, aus Rust, C, Java, C#, C++, Python, Go und Node.js. Kein Server, kein KMIP 1.x, keine kryptografische Bibliothek ([Umfang](1))."
 
 #: docs/evaluating/README.md
-#, fuzzy
-#| msgid "**Maturity.** The 66 operations of KMIP 2.0, 2.1 and 3.0 are tested in the eight languages, with every field, against a server of the tests ([how](1)), and the 609 OASIS test cases are read and written in Rust. Real servers do not have them all, and were tried with fewer. Young in every other way. Version 1.6.0 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](2)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](3) ([stability](4))."
 msgid "**Maturity.** The 66 operations of KMIP 2.0, 2.1 and 3.0 are tested in the eight languages, with every field, against a server of the tests ([how](1)), and the 609 OASIS test cases are read and written in Rust. Real servers do not have them all, and were tried with fewer. Young in every other way. Version 1.6.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](2)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](3) ([stability](4))."
-msgstr "**Reife.** Die 66 Operationen von KMIP 2.0, 2.1 und 3.0 werden in den acht Sprachen, mit jedem Feld, gegen einen Server der Tests getestet ([wie](1)), und die 609 OASIS-Testfälle werden in Rust gelesen und geschrieben. Echte Server haben sie nicht alle und wurden mit weniger erprobt. Jung in jeder anderen Hinsicht. Version 1.6.0 (das erste stabile Release war 1.0.0); Historie seit 2026-12-07, drei echte Server getestet ([Interoperabilität](2)). Die Schnittstelle steht fest: Ab 1.0.0 macht nur ein MAJOR-Release ein Programm inkompatibel, auch wenn [eine MINOR strikter sein darf](3) ([Stabilität](4))."
+msgstr "**Reife.** Die 66 Operationen von KMIP 2.0, 2.1 und 3.0 werden in den acht Sprachen, mit jedem Feld, gegen einen Server der Tests getestet ([wie](1)), und die 609 OASIS-Testfälle werden in Rust gelesen und geschrieben. Echte Server haben sie nicht alle und wurden mit weniger erprobt. Jung in jeder anderen Hinsicht. Version 1.6.1 (das erste stabile Release war 1.0.0); Historie seit 2026-12-07, drei echte Server getestet ([Interoperabilität](2)). Die Schnittstelle steht fest: Ab 1.0.0 macht nur ein MAJOR-Release ein Programm inkompatibel, auch wenn [eine MINOR strikter sein darf](3) ([Stabilität](4))."
 
 #: docs/evaluating/README.md
 msgid "**Cost to learn.** One call shape for every operation, a guide per language that starts from a program that runs, a program per task ([adoption](1))."
@@ -196,10 +194,8 @@ msgid "**Support.** The issue tracker, best effort. No contract, no response tim
 msgstr "**Support.** Der Issue-Tracker, nach besten Kräften. Kein Vertrag, keine Reaktionszeiten ([Support](1))."
 
 #: docs/evaluating/README.md
-#, fuzzy
-#| msgid "**Releases.** Seventeen packages, and eight of crypto-agility, each with its own version, changelog and tag, built and published by CI. Eleven releases of five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.6.0, besides fixes; six of the profile probe, and two fixes; seven of C# and C++ and of the crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and six of the crypto-agility of Rust, C and Go, which has no 1.4.0; six of the command line, and five of the integrations with frameworks, besides fixes, from 1.1.0 on; four of the plugins of the editors, 1.1.0, 1.2.0, 1.5.0 and 1.6.0, and a fix; four, from 1.3.0 to 1.6.0, of Node.js and its crypto-agility and of the PKCS#11 module, and a fix; three, 1.3.0, 1.5.0 and 1.6.0, and two fixes, of the Terraform provider and the image for Kubernetes. 1.5.1 was a fix of all but the plugins of the editors, and the last, 1.6.0, is of every package ([releases](1))."
 msgid "**Releases.** Seventeen packages, and eight of crypto-agility, each with its own version, changelog and tag, built and published by CI. Eleven releases of five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.6.0, besides fixes; six of the profile probe, and two fixes; seven of C# and C++ and of the crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and six of the crypto-agility of Rust, C and Go, which has no 1.4.0; six of the command line, and five of the integrations with frameworks, besides fixes, from 1.1.0 on; four of the plugins of the editors, 1.1.0, 1.2.0, 1.5.0 and 1.6.0, and a fix; four, from 1.3.0 to 1.6.0, of Node.js and its crypto-agility and of the PKCS#11 module, and a fix; three, 1.3.0, 1.5.0 and 1.6.0, and two fixes, of the Terraform provider and the image for Kubernetes. 1.6.0 is of every package; 1.5.1 before it and the last, 1.6.1, are fixes of all but the plugins of the editors ([releases](1))."
-msgstr "**Releases.** Siebzehn Pakete und acht der Kryptoagilität, jedes mit eigener Version, eigenem Changelog und eigenem Tag, gebaut und veröffentlicht von der CI. Elf Releases von fünf davon (Rust, C, Java, Python und Go), von 0.1.0 bis 1.6.0, dazu Korrekturen; sechs der Profil-Sonde und zwei Korrekturen; sieben von C# und C++ und von der Kryptoagilität für Java, C#, C++ und Python, ab 1.0.0, und sechs der Kryptoagilität für Rust, C und Go, die kein 1.4.0 hat; sechs der Kommandozeile und fünf der Integrationen in Frameworks, dazu Korrekturen, ab 1.1.0; vier der Editor-Plugins, 1.1.0, 1.2.0, 1.5.0 und 1.6.0, und eine Korrektur; vier, von 1.3.0 bis 1.6.0, von Node.js und seiner Kryptoagilität und vom PKCS#11-Modul, und eine Korrektur; drei, 1.3.0, 1.5.0 und 1.6.0, und zwei Korrekturen, des Terraform-Providers und des Images für Kubernetes. 1.5.1 war eine Korrektur von allem außer den Editor-Plugins, und das letzte, 1.6.0, ist von jedem Paket ([Releases](1))."
+msgstr "**Releases.** Siebzehn Pakete und acht der Kryptoagilität, jedes mit eigener Version, eigenem Changelog und eigenem Tag, gebaut und veröffentlicht von der CI. Elf Releases von fünf davon (Rust, C, Java, Python und Go), von 0.1.0 bis 1.6.0, dazu Korrekturen; sechs der Profil-Sonde und zwei Korrekturen; sieben von C# und C++ und von der Kryptoagilität für Java, C#, C++ und Python, ab 1.0.0, und sechs der Kryptoagilität für Rust, C und Go, die kein 1.4.0 hat; sechs der Kommandozeile und fünf der Integrationen in Frameworks, dazu Korrekturen, ab 1.1.0; vier der Editor-Plugins, 1.1.0, 1.2.0, 1.5.0 und 1.6.0, und eine Korrektur; vier, von 1.3.0 bis 1.6.0, von Node.js und seiner Kryptoagilität und vom PKCS#11-Modul, und eine Korrektur; drei, 1.3.0, 1.5.0 und 1.6.0, und zwei Korrekturen, des Terraform-Providers und des Images für Kubernetes. 1.6.0 ist von jedem Paket; 1.5.1 davor und das letzte, 1.6.1, sind Korrekturen von allem außer den Editor-Plugins ([Releases](1))."
 
 #: docs/evaluating/README.md
 msgid "**Telemetry.** None. It connects only to the server it is given, and reads and writes only the files it is given ([privacy](1))."
@@ -226,10 +222,8 @@ msgid "A release, a tag"
 msgstr "Ein Release, ein Tag"
 
 #: docs/evaluating/README.md
-#, fuzzy
-#| msgid "1.6.0 of every package. Before it, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](1)"
 msgid "1.6.1, of all but the plugins of the editors. Before it, 1.6.0 of every package, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](1)"
-msgstr "1.6.0 von jedem Paket. Davor 1.5.1, von allem außer den Editor-Plugins, 1.5.0 von jedem Paket und 1.4.0, 1.3.0, 1.2.0 und 1.1.0 von den meisten; davor 1.0.0 von jedem der ersten fünfzehn und 0.1.0, 0.2.0, 0.3.0 und 0.4.0 von fünf (Rust, C, Java, Python und Go) und 0.1.0 und 0.2.0 der Profil-Sonde; C#, C++ und die Kryptoagilität beginnen bei 1.0.0; die Kommandozeile, die Integrationen in Frameworks und die Editor-Plugins bei 1.1.0; Node.js, der Terraform-Provider, das Image für Kubernetes und das PKCS#11-Modul bei 1.3.0. Eine kurze Historie: alles im Dezember 2026. [Governance](1)"
+msgstr "1.6.1, von allem außer den Editor-Plugins. Davor 1.6.0 von jedem Paket, 1.5.1, von allem außer den Editor-Plugins, 1.5.0 von jedem Paket und 1.4.0, 1.3.0, 1.2.0 und 1.1.0 von den meisten; davor 1.0.0 von jedem der ersten fünfzehn und 0.1.0, 0.2.0, 0.3.0 und 0.4.0 von fünf (Rust, C, Java, Python und Go) und 0.1.0 und 0.2.0 der Profil-Sonde; C#, C++ und die Kryptoagilität beginnen bei 1.0.0; die Kommandozeile, die Integrationen in Frameworks und die Editor-Plugins bei 1.1.0; Node.js, der Terraform-Provider, das Image für Kubernetes und das PKCS#11-Modul bei 1.3.0. Eine kurze Historie: alles im Dezember 2026. [Governance](1)"
 
 #: docs/evaluating/README.md
 msgid "Packages on crates.io, Maven Central, PyPI, NuGet, npm; a Go module tag"
@@ -324,10 +318,8 @@ msgid "More than two real servers tested"
 msgstr "Mehr als zwei echte Server getestet"
 
 #: docs/evaluating/README.md
-#, fuzzy
-#| msgid "Three: Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only. [Interop](1)"
 msgid "Five: Eviden KMS (formerly Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9, the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only, the server of PyKMIP 0.11.0, of KMIP 2.0, and keytend-kmip-server 0.10.0-rc.1, a server for tests. [Interop](1)"
-msgstr "Drei: Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 und der PQCToday-KMIP-Server 0.17.0, ein Laborserver nur für KMIP 3.0. [Interoperabilität](1)"
+msgstr "Fünf: Eviden KMS (ehemals Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9, der PQCToday-KMIP-Server 0.17.0, ein Laborserver nur für KMIP 3.0, der Server von PyKMIP 0.11.0, für KMIP 2.0, und keytend-kmip-server 0.10.0-rc.1, ein Server für Tests. [Interoperabilität](1)"
 
 #: docs/evaluating/README.md
 msgid "Tests against XML, or against KMIP 3.0 over JSON or HTTPS, on a real server"
@@ -335,17 +327,15 @@ msgstr "Tests mit XML oder mit KMIP 3.0 über JSON oder HTTPS gegen einen echten
 
 #: docs/evaluating/README.md
 msgid "On one, keytend-kmip-server 0.10.0-rc.1, which is a server for tests. The other servers tested offer no XML, and KMIP 3.0, where they have it, only in TTLV over TLS."
-msgstr ""
+msgstr "Auf einem, keytend-kmip-server 0.10.0-rc.1, einem Server für Tests. Die anderen getesteten Server bieten kein XML an, und KMIP 3.0, wo sie es haben, nur in TTLV über TLS."
 
 #: docs/evaluating/README.md
 msgid "Benchmarks"
 msgstr "Benchmarks"
 
 #: docs/evaluating/README.md
-#, fuzzy
-#| msgid "On two small machines of AWS (2 processors each): the library's own time, and the transports, profiles, batches, connections and concurrency against a server that answers at once and against Cosmian KMS 5.30.0. Not yet for C nor the Java, C#, C++, Python, Go and Node.js bindings, nor on machines big enough to find the library's own limit with many connections. [Performance](1)"
 msgid "On two small machines of AWS (2 processors each): the library's own time, and the transports, profiles, batches, connections and concurrency against a server that answers at once and against Eviden KMS 5.30.0. Not yet for C nor the Java, C#, C++, Python, Go and Node.js bindings, nor on machines big enough to find the library's own limit with many connections. [Performance](1)"
-msgstr "Auf zwei kleinen AWS-Maschinen (je 2 Prozessoren): die eigene Zeit der Bibliothek sowie Transporte, Profile, Batches, Verbindungen und Nebenläufigkeit gegen einen Server, der sofort antwortet, und gegen Cosmian KMS 5.30.0. Noch nicht für C und auch nicht für die Bindings für Java, C#, C++, Python, Go und Node.js, und nicht auf Maschinen, die groß genug sind, um die eigene Grenze der Bibliothek bei vielen Verbindungen zu finden. [Leistung](1)"
+msgstr "Auf zwei kleinen AWS-Maschinen (je 2 Prozessoren): die eigene Zeit der Bibliothek sowie Transporte, Profile, Batches, Verbindungen und Nebenläufigkeit gegen einen Server, der sofort antwortet, und gegen Eviden KMS 5.30.0. Noch nicht für C und auch nicht für die Bindings für Java, C#, C++, Python, Go und Node.js, und nicht auf Maschinen, die groß genug sind, um die eigene Grenze der Bibliothek bei vielen Verbindungen zu finden. [Leistung](1)"
 
 #: docs/evaluating/README.md
 msgid "A `NOTICE` file, copyright headers, a contributor licence agreement"
@@ -552,10 +542,8 @@ msgid "When not to use it"
 msgstr "Wann man es nicht verwendet"
 
 #: docs/evaluating/adoption.md
-#, fuzzy
-#| msgid "**You need something mature and supported today.** 1.0.0 was the first stable release, 1.6.0 is the latest. Its history is short, all of December 2026 (C# and C++ start at 1.0.0), and it has one maintainer ([governance](1), [releases](2)). If your policy needs a supplier, a contract or a stable branch, this is not it yet."
 msgid "**You need something mature and supported today.** 1.0.0 was the first stable release, 1.6.1 is the latest. Its history is short, all of December 2026 (C# and C++ start at 1.0.0), and it has one maintainer ([governance](1), [releases](2)). If your policy needs a supplier, a contract or a stable branch, this is not it yet."
-msgstr "**Sie brauchen heute etwas Ausgereiftes mit Support.** 1.0.0 war das erste stabile Release, 1.6.0 ist das neueste. Die Historie ist kurz, alles im Dezember 2026 (C# und C++ beginnen bei 1.0.0), und es gibt einen Maintainer ([Governance](1), [Releases](2)). Verlangen Ihre Vorgaben einen Lieferanten, einen Vertrag oder einen stabilen Branch, ist es das noch nicht."
+msgstr "**Sie brauchen heute etwas Ausgereiftes mit Support.** 1.0.0 war das erste stabile Release, 1.6.1 ist das neueste. Die Historie ist kurz, alles im Dezember 2026 (C# und C++ beginnen bei 1.0.0), und es gibt einen Maintainer ([Governance](1), [Releases](2)). Verlangen Ihre Vorgaben einen Lieferanten, einen Vertrag oder einen stabilen Branch, ist es das noch nicht."
 
 #: docs/evaluating/adoption.md
 msgid "**Your server speaks only KMIP 1.x.**"
@@ -990,10 +978,8 @@ msgid "The same documents. `spec/sources.csv` has the SHA-256 of each. The heade
 msgstr "Dieselben Dokumente. `spec/sources.csv` enthält den SHA-256 jedes einzelnen. Die Header von PKCS#11, einer von OASIS und einer gemeinfrei, stehen in [`spec/README.md`](1)."
 
 #: docs/evaluating/licensing.md
-#, fuzzy
-#| msgid "The names and numbers of what Cosmian KMS adds to KMIP, taken from its public repository; each row says where from."
 msgid "The names and numbers of what Eviden KMS (formerly Cosmian KMS) adds to KMIP, taken from its public repository; each row says where from."
-msgstr "Die Namen und Nummern dessen, was Cosmian KMS zu KMIP hinzufügt, aus seinem öffentlichen Repository; jede Zeile sagt, woher."
+msgstr "Die Namen und Nummern dessen, was Eviden KMS (ehemals Cosmian KMS) zu KMIP hinzufügt, aus seinem öffentlichen Repository; jede Zeile sagt, woher."
 
 #: docs/evaluating/licensing.md
 msgid "Cosmian's product; see [`vendors/README.md`](1) for the rule on what may be published there."
@@ -1128,10 +1114,8 @@ msgid "Is there a release?"
 msgstr "Gibt es ein Release?"
 
 #: docs/evaluating/governance.md
-#, fuzzy
-#| msgid "Yes, 1.6.0 of every package, each with its own version, changelog and tag, released by CI. Before it, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI, NuGet and npm, the Go modules by their tags, the image for Kubernetes on `ghcr.io`, the rest on their GitHub releases."
 msgid "Yes, 1.6.1, of all but the plugins of the editors, each package with its own version, changelog and tag, released by CI. Before it, 1.6.0 of every package, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI, NuGet and npm, the Go modules by their tags, the image for Kubernetes on `ghcr.io`, the rest on their GitHub releases."
-msgstr "Ja, 1.6.0 von jedem Paket, jedes mit eigener Version, eigenem Changelog und eigenem Tag, veröffentlicht von der CI. Davor 1.5.1, von allem außer den Editor-Plugins, 1.5.0 von jedem Paket und 1.4.0, 1.3.0, 1.2.0 und 1.1.0 von den meisten; davor 1.0.0 der ersten fünfzehn; davor vier von Rust, C, Java, Python und Go (0.1.0 bis 0.4.0) und zwei der Profil-Sonde (0.1.0 und 0.2.0); C#, C++ und die Kryptoagilität beginnen bei 1.0.0; die Kommandozeile, die Integrationen in Frameworks und die Editor-Plugins bei 1.1.0; Node.js, der Terraform-Provider, das Image für Kubernetes und das PKCS#11-Modul bei 1.3.0. Veröffentlicht werden sie auf crates.io, Maven Central, PyPI, NuGet und npm, die Go-Module über ihre Tags, das Image für Kubernetes auf `ghcr.io`, der Rest in ihren GitHub-Releases."
+msgstr "Ja, 1.6.1, von allem außer den Editor-Plugins, jedes Paket mit eigener Version, eigenem Changelog und eigenem Tag, veröffentlicht von der CI. Davor 1.6.0 von jedem Paket, 1.5.1, von allem außer den Editor-Plugins, 1.5.0 von jedem Paket und 1.4.0, 1.3.0, 1.2.0 und 1.1.0 von den meisten; davor 1.0.0 der ersten fünfzehn; davor vier von Rust, C, Java, Python und Go (0.1.0 bis 0.4.0) und zwei der Profil-Sonde (0.1.0 und 0.2.0); C#, C++ und die Kryptoagilität beginnen bei 1.0.0; die Kommandozeile, die Integrationen in Frameworks und die Editor-Plugins bei 1.1.0; Node.js, der Terraform-Provider, das Image für Kubernetes und das PKCS#11-Modul bei 1.3.0. Veröffentlicht werden sie auf crates.io, Maven Central, PyPI, NuGet und npm, die Go-Module über ihre Tags, das Image für Kubernetes auf `ghcr.io`, der Rest in ihren GitHub-Releases."
 
 #: docs/evaluating/governance.md
 msgid "What compatibility is promised?"
@@ -1274,10 +1258,8 @@ msgid "Tags and releases"
 msgstr "Tags und Releases"
 
 #: docs/evaluating/governance.md
-#, fuzzy
-#| msgid "1.6.0 of every package; before it, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; 1.0.0 of the first fifteen; 0.1.0 to 0.4.0 of Rust, C, Java, Python and Go, and 0.1.0 and 0.2.0 of the profile probe. Releases are built by the workflow [`release.yml`](1), from a commit whose checks all passed, on `main` or on a `release/` or `hotfix/` branch; the first release of each package was started by hand, the later ones start by themselves. The release tags are protected: never moved or deleted."
 msgid "1.6.1, of all but the plugins of the editors; before it, 1.6.0 of every package, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; 1.0.0 of the first fifteen; 0.1.0 to 0.4.0 of Rust, C, Java, Python and Go, and 0.1.0 and 0.2.0 of the profile probe. Releases are built by the workflow [`release.yml`](1), from a commit whose checks all passed, on `main` or on a `release/` or `hotfix/` branch; the first release of each package was started by hand, the later ones start by themselves. The release tags are protected: never moved or deleted."
-msgstr "1.6.0 von jedem Paket; davor 1.5.1, von allem außer den Editor-Plugins, 1.5.0 von jedem Paket und 1.4.0, 1.3.0, 1.2.0 und 1.1.0 von den meisten; 1.0.0 der ersten fünfzehn; 0.1.0 bis 0.4.0 von Rust, C, Java, Python und Go und 0.1.0 und 0.2.0 der Profil-Sonde. Releases baut der Workflow [`release.yml`](1), aus einem Commit, dessen Prüfungen alle bestanden sind, auf `main` oder auf einem `release/`- oder `hotfix/`-Branch; das erste Release jedes Pakets wurde von Hand gestartet, die späteren starten von selbst. Die Release-Tags sind geschützt: Sie werden nie verschoben oder gelöscht."
+msgstr "1.6.1, von allem außer den Editor-Plugins; davor 1.6.0 von jedem Paket, 1.5.1, von allem außer den Editor-Plugins, 1.5.0 von jedem Paket und 1.4.0, 1.3.0, 1.2.0 und 1.1.0 von den meisten; 1.0.0 der ersten fünfzehn; 0.1.0 bis 0.4.0 von Rust, C, Java, Python und Go und 0.1.0 und 0.2.0 der Profil-Sonde. Releases baut der Workflow [`release.yml`](1), aus einem Commit, dessen Prüfungen alle bestanden sind, auf `main` oder auf einem `release/`- oder `hotfix/`-Branch; das erste Release jedes Pakets wurde von Hand gestartet, die späteren starten von selbst. Die Release-Tags sind geschützt: Sie werden nie verschoben oder gelöscht."
 
 #: docs/evaluating/governance.md
 msgid "What a release has"
@@ -1424,10 +1406,8 @@ msgid "Which servers it is known to work with"
 msgstr "Mit welchen Servern es bekanntermaßen funktioniert"
 
 #: docs/evaluating/governance.md
-#, fuzzy
-#| msgid "Three: Cosmian KMS 5.31.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 and 3.0, TTLV) and the PQCToday KMIP server 0.17.0, a laboratory server (KMIP 3.0, TTLV), with every difference found written down ([interop](1)). Against any other server the library does what the standard says, and that server has not been tried. The program that did the verification is in the repository so that you can run it against yours before deciding: one command, a report ([`verifications/`](2))."
 msgid "Five: Eviden KMS (formerly Cosmian KMS) 5.31.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 and 3.0, TTLV), the PQCToday KMIP server 0.17.0, a laboratory server (KMIP 3.0, TTLV), the server of PyKMIP 0.11.0 (KMIP 2.0, TTLV) and keytend-kmip-server 0.10.0-rc.1, a server for tests (KMIP 2.0, 2.1 and 3.0, TTLV, JSON and XML), with every difference found written down ([interop](1)). Against any other server the library does what the standard says, and that server has not been tried. The program that did the verification is in the repository so that you can run it against yours before deciding: one command, a report ([`verifications/`](2))."
-msgstr "Drei: Cosmian KMS 5.31.0 (KMIP 2.0 und 2.1, TTLV und JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 und 3.0, TTLV) und der PQCToday-KMIP-Server 0.17.0, ein Laborserver (KMIP 3.0, TTLV), mit jedem gefundenen Unterschied aufgeschrieben ([Interoperabilität](1)). Gegenüber jedem anderen Server tut die Bibliothek, was der Standard sagt, und dieser Server wurde nicht ausprobiert. Das Programm, das die Verifikation ausgeführt hat, ist im Repository, damit Sie es vor der Entscheidung gegen Ihren laufen lassen können: ein Befehl, ein Bericht ([`verifications/`](2))."
+msgstr "Fünf: Eviden KMS (ehemals Cosmian KMS) 5.31.0 (KMIP 2.0 und 2.1, TTLV und JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 und 3.0, TTLV), der PQCToday-KMIP-Server 0.17.0, ein Laborserver (KMIP 3.0, TTLV), der Server von PyKMIP 0.11.0 (KMIP 2.0, TTLV) und keytend-kmip-server 0.10.0-rc.1, ein Server für Tests (KMIP 2.0, 2.1 und 3.0, TTLV, JSON und XML), mit jedem gefundenen Unterschied aufgeschrieben ([Interoperabilität](1)). Gegenüber jedem anderen Server tut die Bibliothek, was der Standard sagt, und dieser Server wurde nicht ausprobiert. Das Programm, das die Verifikation ausgeführt hat, ist im Repository, damit Sie es vor der Entscheidung gegen Ihren laufen lassen können: ein Befehl, ein Bericht ([`verifications/`](2))."
 
 #: docs/evaluating/governance.md
 msgid "Privacy and telemetry"
@@ -1470,10 +1450,8 @@ msgid "How fast KMIPKit is, and where the time of a call goes: in the library, i
 msgstr "Wie schnell KMIPKit ist und wohin die Zeit eines Aufrufs geht: in die Bibliothek, in TLS und das Netzwerk oder in den Server. Alles hier wurde mit `kmipkit-bench` (`crates/kmipkit-bench`) gemessen, das alle noch einmal ausführen können ([unten](1))."
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "**Measured on 2026-12-12 on two small machines of AWS** (us-east-1, one availability zone): the client a `c7i-flex.large` and the server a `m7i-flex.large`, 2 virtual processors each (Intel Xeon Platinum 8488C), Ubuntu 24.04, KMIPKit 0.3.0 built in release, Cosmian KMS 5.30.0. Two runs gave the same numbers within a few percent. With 2 processors on each side, the rows with many connections at once show the limit of the machines, not of the library; [run it](1) on bigger ones to see more."
 msgid "**Measured on 2026-12-12 on two small machines of AWS** (us-east-1, one availability zone): the client a `c7i-flex.large` and the server a `m7i-flex.large`, 2 virtual processors each (Intel Xeon Platinum 8488C), Ubuntu 24.04, KMIPKit 0.3.0 built in release, Eviden KMS (formerly Cosmian KMS) 5.30.0. Two runs gave the same numbers within a few percent. With 2 processors on each side, the rows with many connections at once show the limit of the machines, not of the library; [run it](1) on bigger ones to see more."
-msgstr "**Gemessen am 2026-12-12 auf zwei kleinen AWS-Maschinen** (us-east-1, eine Availability Zone): der Client eine `c7i-flex.large` und der Server eine `m7i-flex.large`, je 2 virtuelle Prozessoren (Intel Xeon Platinum 8488C), Ubuntu 24.04, KMIPKit 0.3.0 als Release gebaut, Cosmian KMS 5.30.0. Zwei Läufe ergaben bis auf wenige Prozent dieselben Zahlen. Mit 2 Prozessoren auf jeder Seite zeigen die Zeilen mit vielen gleichzeitigen Verbindungen die Grenze der Maschinen, nicht die der Bibliothek; [führen Sie es](1) auf größeren aus, um mehr zu sehen."
+msgstr "**Gemessen am 2026-12-12 auf zwei kleinen AWS-Maschinen** (us-east-1, eine Availability Zone): der Client eine `c7i-flex.large` und der Server eine `m7i-flex.large`, je 2 virtuelle Prozessoren (Intel Xeon Platinum 8488C), Ubuntu 24.04, KMIPKit 0.3.0 als Release gebaut, Eviden KMS (ehemals Cosmian KMS) 5.30.0. Zwei Läufe ergaben bis auf wenige Prozent dieselben Zahlen. Mit 2 Prozessoren auf jeder Seite zeigen die Zeilen mit vielen gleichzeitigen Verbindungen die Grenze der Maschinen, nicht die der Bibliothek; [führen Sie es](1) auf größeren aus, um mehr zu sehen."
 
 #: docs/performance.md
 msgid "Three ways of measuring"
@@ -1520,10 +1498,8 @@ msgid "**A real KMS**"
 msgstr "**Ein echtes KMS**"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0, in Docker on the other machine (SQLite)"
 msgid "Eviden KMS 5.30.0, in Docker on the other machine (SQLite)"
-msgstr "Cosmian KMS 5.30.0, in Docker auf der anderen Maschine (SQLite)"
+msgstr "Eviden KMS 5.30.0, in Docker auf der anderen Maschine (SQLite)"
 
 #: docs/performance.md
 msgid "What an application sees"
@@ -1550,10 +1526,8 @@ msgid "**3.3 µs**"
 msgstr "**3.3 µs**"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "*Get* from Cosmian KMS 5.30.0, one connection, one request after another"
 msgid "*Get* from Eviden KMS 5.30.0, one connection, one request after another"
-msgstr "*Get* von Cosmian KMS 5.30.0, eine Verbindung, eine Anfrage nach der anderen"
+msgstr "*Get* von Eviden KMS 5.30.0, eine Verbindung, eine Anfrage nach der anderen"
 
 #: docs/performance.md
 msgid "**3,300 per second**, p50 284 µs, p99 613 µs"
@@ -1592,10 +1566,8 @@ msgid "2.4 ms each, against 120 µs on an open one"
 msgstr "Je 2.4 ms, gegenüber 120 µs auf einer offenen"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "**The library is about 1% of a call to Cosmian KMS** (3.3 of 284 µs). The network and TLS take about 117 µs of it, and the server the rest."
 msgid "**The library is about 1% of a call to Eviden KMS** (3.3 of 284 µs). The network and TLS take about 117 µs of it, and the server the rest."
-msgstr "**Die Bibliothek macht etwa 1% eines Aufrufs an Cosmian KMS aus** (3.3 von 284 µs). Das Netzwerk und TLS brauchen davon etwa 117 µs und der Server den Rest."
+msgstr "**Die Bibliothek macht etwa 1% eines Aufrufs an Eviden KMS aus** (3.3 von 284 µs). Das Netzwerk und TLS brauchen davon etwa 117 µs und der Server den Rest."
 
 #: docs/performance.md
 msgid "Where the time goes"
@@ -1666,16 +1638,12 @@ msgid "Instant server, p50"
 msgstr "Sofortserver, p50"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0, p50"
 msgid "Eviden KMS 5.30.0, p50"
-msgstr "Cosmian KMS 5.30.0, p50"
+msgstr "Eviden KMS 5.30.0, p50"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0, per second"
 msgid "Eviden KMS 5.30.0, per second"
-msgstr "Cosmian KMS 5.30.0, pro Sekunde"
+msgstr "Eviden KMS 5.30.0, pro Sekunde"
 
 #: docs/performance.md
 msgid "120 µs"
@@ -1718,26 +1686,20 @@ msgid "148 µs"
 msgstr "148 µs"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "(Cosmian has no XML)"
 msgid "(Eviden KMS has no XML)"
-msgstr "(Cosmian hat kein XML)"
+msgstr "(Eviden KMS hat kein XML)"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "HTTPS adds its headers, about 25 µs over the network. On the client, JSON and XML cost about 20 µs more than TTLV for a *Get*: a text is longer and is parsed, and every name in it is looked up (the *Get* response is read in 12 µs from JSON, against 0.6 µs from TTLV). Against Cosmian KMS, JSON adds 70 µs, most of it the server's. Byte strings (keys, data) are written as hexadecimal: twice the size, and 64 KiB of data takes 0.1 to 0.3 ms to write, and as much to read."
 msgid "HTTPS adds its headers, about 25 µs over the network. On the client, JSON and XML cost about 20 µs more than TTLV for a *Get*: a text is longer and is parsed, and every name in it is looked up (the *Get* response is read in 12 µs from JSON, against 0.6 µs from TTLV). Against Eviden KMS, JSON adds 70 µs, most of it the server's. Byte strings (keys, data) are written as hexadecimal: twice the size, and 64 KiB of data takes 0.1 to 0.3 ms to write, and as much to read."
-msgstr "HTTPS fügt seine Header hinzu, etwa 25 µs über das Netzwerk. Auf dem Client kosten JSON und XML bei einem *Get* etwa 20 µs mehr als TTLV: Ein Text ist länger und wird geparst, und jeder Name darin wird nachgeschlagen (die *Get*-Antwort wird aus JSON in 12 µs gelesen, gegenüber 0.6 µs aus TTLV). Gegen Cosmian KMS kommen mit JSON 70 µs dazu, der größte Teil davon im Server. Bytefolgen (Schlüssel, Daten) werden hexadezimal geschrieben: doppelt so groß, und 64 KiB Daten brauchen 0.1 bis 0.3 ms zum Schreiben und ebenso viel zum Lesen."
+msgstr "HTTPS fügt seine Header hinzu, etwa 25 µs über das Netzwerk. Auf dem Client kosten JSON und XML bei einem *Get* etwa 20 µs mehr als TTLV: Ein Text ist länger und wird geparst, und jeder Name darin wird nachgeschlagen (die *Get*-Antwort wird aus JSON in 12 µs gelesen, gegenüber 0.6 µs aus TTLV). Gegen Eviden KMS kommen mit JSON 70 µs dazu, der größte Teil davon im Server. Bytefolgen (Schlüssel, Daten) werden hexadezimal geschrieben: doppelt so groß, und 64 KiB Daten brauchen 0.1 bis 0.3 ms zum Schreiben und ebenso viel zum Lesen."
 
 #: docs/performance.md
 msgid "**TTLV over TLS is the fastest. Use JSON or XML when the server needs them.**"
 msgstr "**TTLV über TLS ist am schnellsten. Verwenden Sie JSON oder XML, wenn der Server sie braucht.**"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "A [profile](1) costs nothing that can be told from the noise: with the profile of Cosmian KMS 5.30.0 a *Get* takes the same time against the instant server, over every transport, and against Cosmian KMS within 5%, either way."
 msgid "A [profile](1) costs nothing that can be told from the noise: with the profile of Eviden KMS 5.30.0 a *Get* takes the same time against the instant server, over every transport, and against Eviden KMS within 5%, either way."
-msgstr "Ein [Profil](1) kostet nichts, was sich vom Rauschen unterscheiden ließe: Mit dem Profil von Cosmian KMS 5.30.0 braucht ein *Get* gegen den Sofortserver dieselbe Zeit, über jeden Transport, und gegen Cosmian KMS weicht sie höchstens 5% ab, nach oben wie nach unten."
+msgstr "Ein [Profil](1) kostet nichts, was sich vom Rauschen unterscheiden ließe: Mit dem Profil von Eviden KMS 5.30.0 braucht ein *Get* gegen den Sofortserver dieselbe Zeit, über jeden Transport, und gegen Eviden KMS weicht sie höchstens 5% ab, nach oben wie nach unten."
 
 #: docs/performance.md
 msgid "*Get*, TTLV over TLS"
@@ -1812,10 +1774,8 @@ msgid "*Get* per second"
 msgstr "*Get* pro Sekunde"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0, time of the message"
 msgid "Eviden KMS 5.30.0, time of the message"
-msgstr "Cosmian KMS 5.30.0, Zeit der Nachricht"
+msgstr "Eviden KMS 5.30.0, Zeit der Nachricht"
 
 #: docs/performance.md
 msgid "1 per message"
@@ -1854,10 +1814,8 @@ msgid "8.49 ms"
 msgstr "8.49 ms"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "A batch pays the round trip once. **When an application has many requests ready at once, a batch is the cheapest way to send them**: Batches in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). How much it gains then depends on the server: Cosmian KMS takes about 85 µs for each *Get* of a batch, so beyond 10 its batches gain little."
 msgid "A batch pays the round trip once. **When an application has many requests ready at once, a batch is the cheapest way to send them**: Batches in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). How much it gains then depends on the server: Eviden KMS takes about 85 µs for each *Get* of a batch, so beyond 10 its batches gain little."
-msgstr "Ein Batch zahlt den Roundtrip einmal. **Hat eine Anwendung viele Anfragen zugleich bereit, ist ein Batch der billigste Weg, sie zu senden**: Batches in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) und [Node.js](8). Wie viel er bringt, hängt dann vom Server ab: Cosmian KMS braucht etwa 85 µs für jedes *Get* eines Batches, über 10 hinaus bringen seine Batches also wenig."
+msgstr "Ein Batch zahlt den Roundtrip einmal. **Hat eine Anwendung viele Anfragen zugleich bereit, ist ein Batch der billigste Weg, sie zu senden**: Batches in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) und [Node.js](8). Wie viel er bringt, hängt dann vom Server ab: Eviden KMS braucht etwa 85 µs für jedes *Get* eines Batches, über 10 hinaus bringen seine Batches also wenig."
 
 #: docs/performance.md
 msgid "Concurrency"
@@ -2000,10 +1958,8 @@ msgid "43.2 ms"
 msgstr "43.2 ms"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "Each worker has a connection of its own. Against the instant server, throughput grows with the connections until the client's 2 processors are busy, at about 90,000 per second. Cosmian KMS, on its 2 processors, gives about 6,600 per second from 4 connections on: past that, more connections only make each call wait longer. **The synchronous and the asynchronous pool do the same**, within a few percent."
 msgid "Each worker has a connection of its own. Against the instant server, throughput grows with the connections until the client's 2 processors are busy, at about 90,000 per second. Eviden KMS, on its 2 processors, gives about 6,600 per second from 4 connections on: past that, more connections only make each call wait longer. **The synchronous and the asynchronous pool do the same**, within a few percent."
-msgstr "Jeder Worker hat eine eigene Verbindung. Gegen den Sofortserver wächst der Durchsatz mit den Verbindungen, bis die 2 Prozessoren des Clients ausgelastet sind, bei etwa 90 000 pro Sekunde. Cosmian KMS schafft auf seinen 2 Prozessoren ab 4 Verbindungen etwa 6 600 pro Sekunde: Darüber lassen mehr Verbindungen nur jeden Aufruf länger warten. **Der synchrone und der asynchrone Pool leisten dasselbe**, bis auf wenige Prozent."
+msgstr "Jeder Worker hat eine eigene Verbindung. Gegen den Sofortserver wächst der Durchsatz mit den Verbindungen, bis die 2 Prozessoren des Clients ausgelastet sind, bei etwa 90 000 pro Sekunde. Eviden KMS schafft auf seinen 2 Prozessoren ab 4 Verbindungen etwa 6 600 pro Sekunde: Darüber lassen mehr Verbindungen nur jeden Aufruf länger warten. **Der synchrone und der asynchrone Pool leisten dasselbe**, bis auf wenige Prozent."
 
 #: docs/performance.md
 msgid "[Envelope encryption](1) of a value of 100 bytes, on one connection, with one call to the KMS for each value, and with the [data keys kept](2) (`reuse_data_key` of 1000 messages, `cache_data_keys`):"
@@ -2102,10 +2058,8 @@ msgid "the same against a KMS. `--help` lists the options: the window of each sc
 msgstr "dasselbe gegen ein KMS. `--help` listet die Optionen auf: das Messfenster jedes Szenarios, die Transporte, wie viele Verbindungen gleichzeitig, das Profil. `kmipkit-bench serve DIR` führt nur den Sofortserver aus, um einen Client auf einer anderen Maschine zu messen. Der Bericht ist Markdown, mit der Maschine, auf der er lief."
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "[`crates/kmipkit-bench/cloud/run.sh`](1) does all of it on two machines of a cloud, from yours: it builds there, starts Cosmian KMS and then the instant server on one, on the same ports (5696 and 9998, the only ones the client needs to reach), measures from the other, and brings the reports back."
 msgid "[`crates/kmipkit-bench/cloud/run.sh`](1) does all of it on two machines of a cloud, from yours: it builds there, starts Eviden KMS and then the instant server on one, on the same ports (5696 and 9998, the only ones the client needs to reach), measures from the other, and brings the reports back."
-msgstr "[`crates/kmipkit-bench/cloud/run.sh`](1) erledigt all das von Ihrer Maschine aus auf zwei Maschinen einer Cloud: Es baut dort, startet auf der einen Cosmian KMS und dann den Sofortserver, auf denselben Ports (5696 und 9998, den einzigen, die der Client erreichen muss), misst von der anderen und holt die Berichte zurück."
+msgstr "[`crates/kmipkit-bench/cloud/run.sh`](1) erledigt all das von Ihrer Maschine aus auf zwei Maschinen einer Cloud: Es baut dort, startet auf der einen Eviden KMS und dann den Sofortserver, auf denselben Ports (5696 und 9998, den einzigen, die der Client erreichen muss), misst von der anderen und holt die Berichte zurück."
 
 #: docs/performance.md
 msgid "The reports"
@@ -2136,10 +2090,8 @@ msgid "The instant server, over the network"
 msgstr "Der Sofortserver, über das Netzwerk"
 
 #: docs/performance.md
-#, fuzzy
-#| msgid "Cosmian KMS, over the network"
 msgid "Eviden KMS, over the network"
-msgstr "Cosmian KMS, über das Netzwerk"
+msgstr "Eviden KMS, über das Netzwerk"
 
 #: docs/performance.md
 msgid "Nothing: the library alone, on a laptop (WSL 2, 20 logical cores)"
@@ -5182,10 +5134,8 @@ msgid "What CI checks"
 msgstr "Was die CI prüft"
 
 #: docs/evaluating/security.md
-#, fuzzy
-#| msgid "Eighteen workflows in [`.github/workflows/`](1) check changes: thirteen of them any change (one, `docs.yml`, also publishes the website; another, `branches.yml`, looks only at the branches of a pull request), and five only a change of what they check. `interop.yml` verifies Cosmian KMS every night, never on a change, `release.yml` makes the releases, and `interop-published.yml` tries what each one published ([all of them](2)). \"Every change\" below is every pull request and every push to `main`, `release/*` and `hotfix/*`, but a pull request with the file of a vendor alone, which is data, has only `vendors.yml` and is not merged as it is ([vendors](3)). The ones that matter here:"
 msgid "Eighteen workflows in [`.github/workflows/`](1) check changes: thirteen of them any change (one, `docs.yml`, also publishes the website; another, `branches.yml`, looks only at the branches of a pull request), and five only a change of what they check. `interop.yml` verifies Eviden KMS (formerly Cosmian KMS) every night, never on a change, `release.yml` makes the releases, and `interop-published.yml` tries what each one published ([all of them](2)). \"Every change\" below is every pull request and every push to `main`, `release/*` and `hotfix/*`, but a pull request with the file of a vendor alone, which is data, has only `vendors.yml` and is not merged as it is ([vendors](3)). The ones that matter here:"
-msgstr "Achtzehn Workflows in [`.github/workflows/`](1) prüfen Änderungen: dreizehn davon jede Änderung (einer, `docs.yml`, veröffentlicht auch die Website; ein anderer, `branches.yml`, sieht sich nur die Branches eines Pull Requests an) und fünf nur eine Änderung dessen, was sie prüfen. `interop.yml` verifiziert jede Nacht Cosmian KMS, nie bei einer Änderung, `release.yml` macht die Releases, und `interop-published.yml` probiert aus, was jedes davon veröffentlicht hat ([alle](2)). „Jede Änderung“ unten ist jeder Pull Request und jeder Push auf `main`, `release/*` und `hotfix/*`; ein Pull Request nur mit der Datei eines Herstellers aber, die aus Daten besteht, hat nur `vendors.yml` und wird nicht so zusammengeführt, wie er ist ([Hersteller](3)). Die, auf die es hier ankommt:"
+msgstr "Achtzehn Workflows in [`.github/workflows/`](1) prüfen Änderungen: dreizehn davon jede Änderung (einer, `docs.yml`, veröffentlicht auch die Website; ein anderer, `branches.yml`, sieht sich nur die Branches eines Pull Requests an) und fünf nur eine Änderung dessen, was sie prüfen. `interop.yml` verifiziert jede Nacht Eviden KMS (ehemals Cosmian KMS), nie bei einer Änderung, `release.yml` macht die Releases, und `interop-published.yml` probiert aus, was jedes davon veröffentlicht hat ([alle](2)). „Jede Änderung“ unten ist jeder Pull Request und jeder Push auf `main`, `release/*` und `hotfix/*`; ein Pull Request nur mit der Datei eines Herstellers aber, die aus Daten besteht, hat nur `vendors.yml` und wird nicht so zusammengeführt, wie er ist ([Hersteller](3)). Die, auf die es hier ankommt:"
 
 #: docs/evaluating/security.md
 msgid "What it checks"
@@ -6164,16 +6114,12 @@ msgid "A release's files are checked as [releases.md](1) says. The other way to 
 msgstr "Die Dateien eines Releases werden so geprüft, wie [releases.md](1) es sagt. Der andere Weg, zu wissen, was Sie ausführen, ist, es aus dem Quelltext zu bauen, den Sie geprüft haben:"
 
 #: docs/evaluating/supply-chain.md
-#, fuzzy
-#| msgid "Record that commit (or check out the tag of a release, such as `c-v1.6.0`): it is the version you reviewed. Then, with the dependencies exactly as locked:"
 msgid "Record that commit (or check out the tag of a release, such as `c-v1.6.1`): it is the version you reviewed. Then, with the dependencies exactly as locked:"
-msgstr "Halten Sie diesen Commit fest (oder checken Sie das Tag eines Releases aus, etwa `c-v1.6.0`): Er ist die Version, die Sie geprüft haben. Dann, mit den Abhängigkeiten genau wie festgelegt:"
+msgstr "Halten Sie diesen Commit fest (oder checken Sie das Tag eines Releases aus, etwa `c-v1.6.1`): Er ist die Version, die Sie geprüft haben. Dann, mit den Abhängigkeiten genau wie festgelegt:"
 
 #: docs/evaluating/supply-chain.md
-#, fuzzy
-#| msgid "leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step: it depends on the crate (from crates.io, whose `.crate` file is the one of the release `v1.6.0`; or as a `git` dependency, the commit in its `Cargo.lock`; or on a clone by path), and cargo builds it with the program."
 msgid "leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step: it depends on the crate (from crates.io, whose `.crate` file is the one of the release `v1.6.1`; or as a `git` dependency, the commit in its `Cargo.lock`; or on a clone by path), and cargo builds it with the program."
-msgstr "hinterlässt `libkmipkit_c.so` (oder `.dylib` oder `kmipkit_c.dll`) und `libkmipkit_c.a` in `target/release/`. Ein Rust-Programm braucht keinen solchen Schritt: Es hängt vom Crate ab (von crates.io, dessen `.crate`-Datei die des Releases `v1.6.0` ist; oder als `git`-Abhängigkeit, mit dem Commit in seinem `Cargo.lock`; oder von einem Klon über den Pfad), und cargo baut es mit dem Programm."
+msgstr "hinterlässt `libkmipkit_c.so` (oder `.dylib` oder `kmipkit_c.dll`) und `libkmipkit_c.a` in `target/release/`. Ein Rust-Programm braucht keinen solchen Schritt: Es hängt vom Crate ab (von crates.io, dessen `.crate`-Datei die des Releases `v1.6.1` ist; oder als `git`-Abhängigkeit, mit dem Commit in seinem `Cargo.lock`; oder von einem Klon über den Pfad), und cargo baut es mit dem Programm."
 
 #: docs/evaluating/supply-chain.md
 msgid "What you can check on that tree:"
