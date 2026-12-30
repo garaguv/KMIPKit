@@ -4690,10 +4690,8 @@ msgid "The server is a product the library has a profile for."
 msgstr "Der Server ist ein Produkt, für das die Bibliothek ein Profil hat."
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is a number, as any Integer."
 msgid "In JSON and XML, whether enumeration values are written by name (`\"SymmetricKey\"`) or in hexadecimal (`\"0x00000002\"`). Both are KMIP's; both are always read. From 1.6.1 on, a value that only a later version of KMIP than that of the message defines is always in hexadecimal: it has no name in that version. The same holds for the bits of a mask, but that in JSON a mask with no other bit is by default a number, as any Integer."
-msgstr "In JSON und XML, ob Werte von Enumerationen mit Namen (`\"SymmetricKey\"`) oder hexadezimal (`\"0x00000002\"`) geschrieben werden. Beides ist KMIP; beides wird immer gelesen. Ab 1.6.1 steht ein Wert, den erst eine spätere KMIP-Version als die der Nachricht definiert, immer hexadezimal: In dieser Version hat er keinen Namen. Dasselbe gilt für die Bits einer Maske, nur dass in JSON eine Maske, die kein anderes Bit hat, eine Zahl ist, wie jeder Integer."
+msgstr "In JSON und XML, ob Werte von Enumerationen mit Namen (`\"SymmetricKey\"`) oder hexadezimal (`\"0x00000002\"`) geschrieben werden. Beides ist KMIP; beides wird immer gelesen. Ab 1.6.1 steht ein Wert, den erst eine spätere KMIP-Version als die der Nachricht definiert, immer hexadezimal: In dieser Version hat er keinen Namen. Dasselbe gilt für die Bits einer Maske, nur dass in JSON eine Maske, die kein anderes Bit hat, standardmäßig eine Zahl ist, wie jeder Integer."
 
 #: docs/configuration.md
 msgid "A server does not read every name."
