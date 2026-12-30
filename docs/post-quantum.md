@@ -61,10 +61,10 @@ and sends nothing. The error says why:
 
 - **No length.** `ML-DSA-65` and `ML-KEM-768` name a parameter set, which
   fixes the sizes. KMIP 3.0 asks for a *Cryptographic Length* only when the
-  algorithm has more than one. So the request is written with its fields,
-  and the shortcut that takes an algorithm and a length is not used. That is
-  the only difference from an RSA pair, and why the library has no function
-  of its own for these keys.
+  algorithm has more than one. `create_key_pair_of(algorithm)` makes the pair
+  from its algorithm alone, with the usage below, and with `.active()` ready to use
+  ([shortcuts](shortcuts.md#what-the-shortcuts-fill)). The examples write the
+  request with its fields.
 - **Usage.** ML-DSA: *Sign* on the private key, *Verify* on the public one.
   ML-KEM: KMIP has no usage for encapsulation; the examples give *Key
   Agreement* to both keys.

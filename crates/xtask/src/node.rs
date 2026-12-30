@@ -1164,23 +1164,56 @@ fn shortcut_expression(python: &str) -> Result<&'static str, String> {
         "_shortcuts.attributes(attributes, name=name)" => {
             "shortcuts.attributes(attributes, { name })"
         }
-        "_shortcuts.attributes(attributes, name=name, usage=usage)" => {
-            "shortcuts.attributes(attributes, { name, usage })"
+        "_shortcuts.attributes(attributes, name=name, usage=usage, active=active)" => {
+            "shortcuts.attributes(attributes, { name, usage, active })"
         }
-        "_shortcuts.attributes(attributes, algorithm=algorithm, length=length, name=name, usage=usage)" => {
-            "shortcuts.attributes(attributes, { algorithm, length, name, usage })"
+        "_shortcuts.attributes(attributes, algorithm=algorithm, length=length, name=name, usage=usage, active=active)" => {
+            "shortcuts.attributes(attributes, { algorithm, length, name, usage, active })"
         }
-        "_shortcuts.attributes(attributes, algorithm=CryptographicAlgorithm.AES, length=length, name=name, usage=usage)" => {
-            "shortcuts.attributes(attributes, {\n      algorithm: CryptographicAlgorithm.AES,\n      length,\n      name,\n      usage,\n    })"
+        "_shortcuts.attributes(attributes, algorithm=CryptographicAlgorithm.AES, length=length, name=name, usage=usage, active=active)" => {
+            "shortcuts.attributes(attributes, {\n      algorithm: CryptographicAlgorithm.AES,\n      length,\n      name,\n      usage,\n      active,\n    })"
         }
-        "_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length)" => {
-            "shortcuts.attributes(commonAttributes, { algorithm, length })"
+        "_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, active=active)" => {
+            "shortcuts.attributes(commonAttributes, { algorithm, length, active })"
         }
         "_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0))" => {
             "shortcuts.attributes(privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n      usage: shortcuts.usageOf(usage, 0),\n    })"
         }
         "_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1))" => {
             "shortcuts.attributes(publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n      usage: shortcuts.usageOf(usage, 1),\n    })"
+        }
+        "_shortcuts.key(\"aes_key_for\", (length, purpose), attributes, name=name, active=active)" => {
+            "shortcuts.key('aes_key_for', [length, purpose], attributes, { name, active })"
+        }
+        "_shortcuts.key(\"hmac_key\", (hashing_algorithm, length), attributes, name=name, active=active)" => {
+            "shortcuts.key('hmac_key', [hashingAlgorithm, length], attributes, { name, active })"
+        }
+        "_shortcuts.pair(\"rsa\", (length, purpose), 0, common_attributes, active=active)" => {
+            "shortcuts.pair('rsa', [length, purpose], 0, commonAttributes, { active })"
+        }
+        "_shortcuts.pair(\"rsa\", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0))" => {
+            "shortcuts.pair('rsa', [length, purpose], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n    })"
+        }
+        "_shortcuts.pair(\"rsa\", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1))" => {
+            "shortcuts.pair('rsa', [length, purpose], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n    })"
+        }
+        "_shortcuts.pair(\"ec\", (curve, purpose), 0, common_attributes, active=active)" => {
+            "shortcuts.pair('ec', [curve, purpose], 0, commonAttributes, { active })"
+        }
+        "_shortcuts.pair(\"ec\", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0))" => {
+            "shortcuts.pair('ec', [curve, purpose], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n    })"
+        }
+        "_shortcuts.pair(\"ec\", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1))" => {
+            "shortcuts.pair('ec', [curve, purpose], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n    })"
+        }
+        "_shortcuts.pair(\"algorithm_of\", (algorithm,), 0, common_attributes, active=active)" => {
+            "shortcuts.pair('algorithm_of', [algorithm], 0, commonAttributes, { active })"
+        }
+        "_shortcuts.pair(\"algorithm_of\", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0))" => {
+            "shortcuts.pair('algorithm_of', [algorithm], 1, privateKeyAttributes, {\n      name: shortcuts.nameOf(name, 0),\n    })"
+        }
+        "_shortcuts.pair(\"algorithm_of\", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1))" => {
+            "shortcuts.pair('algorithm_of', [algorithm], 2, publicKeyAttributes, {\n      name: shortcuts.nameOf(name, 1),\n    })"
         }
         "_shortcuts.object_type(object_type, object)" => "shortcuts.objectType(objectType, object)",
         "_shortcuts.references(attribute_references)" => {
@@ -1196,6 +1229,7 @@ fn shortcut_type(python: &str) -> Result<&'static str, String> {
         "str | None" => "string | null",
         "int | None" => "number | null",
         "int" => "number",
+        "bool" => "boolean",
         "tuple[int, int] | None" => "readonly [number, number] | null",
         "tuple[str, str] | None" => "readonly [string, string] | null",
         "Sequence[Item | int | tuple[str, str]] | None" => {

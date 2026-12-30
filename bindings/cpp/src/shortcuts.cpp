@@ -31,6 +31,80 @@ CreateKeyPairRequest start_create_key_pair(
     return req;
 }
 
+/// The lists of attributes that a function of C fills: one, or the three of a pair.
+template <std::size_t Count, typename Fill>
+std::array<Attributes, Count> filled(Fill fill) {
+    std::array<detail::Owned<kmip_attributes, kmip_attributes_free>, Count> lists;
+    for (auto& list : lists) {
+        list.reset(kmip_attributes_new());
+    }
+    kmip_error* error = nullptr;
+    detail::check(fill(lists, &error), &error);
+    std::array<Attributes, Count> made;
+    for (std::size_t i = 0; i < Count; ++i) {
+        made[i] = detail::get_attributes(lists[i].get());
+    }
+    return made;
+}
+
+template <typename Fill>
+CreateRequest start_key(Fill fill) {
+    CreateRequest req{};
+    req.object_type = spec::ObjectType::SymmetricKey;
+    req.attributes = std::move(filled<1>(fill)[0]);
+    return req;
+}
+
+template <typename Fill>
+CreateKeyPairRequest start_pair(Fill fill) {
+    auto made = filled<3>(fill);
+    CreateKeyPairRequest req{};
+    req.common_attributes = std::move(made[0]);
+    req.private_key_attributes = std::move(made[1]);
+    req.public_key_attributes = std::move(made[2]);
+    return req;
+}
+
+CreateRequest start_create_aes_key_for(
+    std::int32_t length, KeyPurpose purpose) {
+    return start_key([&](auto& lists, kmip_error** error) {
+        return kmip_create_request_set_aes_key_for(
+            nullptr, lists[0].get(), length, static_cast<std::uint32_t>(purpose), error);
+    });
+}
+
+CreateRequest start_create_hmac_key(
+    spec::HashingAlgorithm hashing_algorithm, std::int32_t length) {
+    return start_key([&](auto& lists, kmip_error** error) {
+        return kmip_create_request_set_hmac_key(
+            nullptr, lists[0].get(), spec::to_raw(hashing_algorithm), length, error);
+    });
+}
+
+CreateKeyPairRequest start_create_rsa_key_pair(
+    std::int32_t length, KeyPurpose purpose) {
+    return start_pair([&](auto& lists, kmip_error** error) {
+        return kmip_create_key_pair_request_set_rsa(
+            nullptr, lists[0].get(), lists[1].get(), lists[2].get(), length, static_cast<std::uint32_t>(purpose), error);
+    });
+}
+
+CreateKeyPairRequest start_create_ec_key_pair(
+    spec::RecommendedCurve curve, KeyPurpose purpose) {
+    return start_pair([&](auto& lists, kmip_error** error) {
+        return kmip_create_key_pair_request_set_ec(
+            nullptr, lists[0].get(), lists[1].get(), lists[2].get(), spec::to_raw(curve), static_cast<std::uint32_t>(purpose), error);
+    });
+}
+
+CreateKeyPairRequest start_create_key_pair_of(
+    spec::CryptographicAlgorithm algorithm) {
+    return start_pair([&](auto& lists, kmip_error** error) {
+        return kmip_create_key_pair_request_set_algorithm_of(
+            nullptr, lists[0].get(), lists[1].get(), lists[2].get(), spec::to_raw(algorithm), error);
+    });
+}
+
 RegisterRequest start_register(Item object) {
     RegisterRequest req{};
     req.object_type = detail::type_of(object);
@@ -71,7 +145,7 @@ CallType make_async_call(AsyncPool& owner, Req req) {
 
 } // namespace
 
-// ---- Client 24 fluent shortcuts ----
+// ---- Client 29 fluent shortcuts ----
 
 CreateCall<CreateResponse> Client::create(spec::ObjectType object_type) {
     return make_sync_call<CreateCall<CreateResponse>>(*this, start_create(object_type));
@@ -91,6 +165,31 @@ CreateKeyPairCall<CreateKeyPairResponse> Client::create_key_pair(
     spec::CryptographicAlgorithm algorithm, std::int32_t length_bits) {
     return make_sync_call<CreateKeyPairCall<CreateKeyPairResponse>>(
         *this, start_create_key_pair(algorithm, length_bits));
+}
+
+CreateCall<CreateResponse> Client::create_aes_key_for(
+    std::int32_t length, KeyPurpose purpose) {
+    return make_sync_call<CreateCall<CreateResponse>>(*this, start_create_aes_key_for(length, purpose));
+}
+
+CreateCall<CreateResponse> Client::create_hmac_key(
+    spec::HashingAlgorithm hashing_algorithm, std::int32_t length) {
+    return make_sync_call<CreateCall<CreateResponse>>(*this, start_create_hmac_key(hashing_algorithm, length));
+}
+
+CreateKeyPairCall<CreateKeyPairResponse> Client::create_rsa_key_pair(
+    std::int32_t length, KeyPurpose purpose) {
+    return make_sync_call<CreateKeyPairCall<CreateKeyPairResponse>>(*this, start_create_rsa_key_pair(length, purpose));
+}
+
+CreateKeyPairCall<CreateKeyPairResponse> Client::create_ec_key_pair(
+    spec::RecommendedCurve curve, KeyPurpose purpose) {
+    return make_sync_call<CreateKeyPairCall<CreateKeyPairResponse>>(*this, start_create_ec_key_pair(curve, purpose));
+}
+
+CreateKeyPairCall<CreateKeyPairResponse> Client::create_key_pair_of(
+    spec::CryptographicAlgorithm algorithm) {
+    return make_sync_call<CreateKeyPairCall<CreateKeyPairResponse>>(*this, start_create_key_pair_of(algorithm));
 }
 
 RegisterCall<RegisterResponse> Client::register_object(Item object) {
@@ -389,7 +488,7 @@ MacVerifyCall<MACVerifyResponse> Client::mac_verify(
     return make_sync_call<MacVerifyCall<MACVerifyResponse>>(*this, std::move(req));
 }
 
-// ---- AsyncPool 24 fluent shortcuts ----
+// ---- AsyncPool 29 fluent shortcuts ----
 
 CreateCall<std::future<CreateResponse>> AsyncPool::create(spec::ObjectType object_type) {
     return make_async_call<CreateCall<std::future<CreateResponse>>>(
@@ -410,6 +509,31 @@ CreateKeyPairCall<std::future<CreateKeyPairResponse>> AsyncPool::create_key_pair
     spec::CryptographicAlgorithm algorithm, std::int32_t length_bits) {
     return make_async_call<CreateKeyPairCall<std::future<CreateKeyPairResponse>>>(
         *this, start_create_key_pair(algorithm, length_bits));
+}
+
+CreateCall<std::future<CreateResponse>> AsyncPool::create_aes_key_for(
+    std::int32_t length, KeyPurpose purpose) {
+    return make_async_call<CreateCall<std::future<CreateResponse>>>(*this, start_create_aes_key_for(length, purpose));
+}
+
+CreateCall<std::future<CreateResponse>> AsyncPool::create_hmac_key(
+    spec::HashingAlgorithm hashing_algorithm, std::int32_t length) {
+    return make_async_call<CreateCall<std::future<CreateResponse>>>(*this, start_create_hmac_key(hashing_algorithm, length));
+}
+
+CreateKeyPairCall<std::future<CreateKeyPairResponse>> AsyncPool::create_rsa_key_pair(
+    std::int32_t length, KeyPurpose purpose) {
+    return make_async_call<CreateKeyPairCall<std::future<CreateKeyPairResponse>>>(*this, start_create_rsa_key_pair(length, purpose));
+}
+
+CreateKeyPairCall<std::future<CreateKeyPairResponse>> AsyncPool::create_ec_key_pair(
+    spec::RecommendedCurve curve, KeyPurpose purpose) {
+    return make_async_call<CreateKeyPairCall<std::future<CreateKeyPairResponse>>>(*this, start_create_ec_key_pair(curve, purpose));
+}
+
+CreateKeyPairCall<std::future<CreateKeyPairResponse>> AsyncPool::create_key_pair_of(
+    spec::CryptographicAlgorithm algorithm) {
+    return make_async_call<CreateKeyPairCall<std::future<CreateKeyPairResponse>>>(*this, start_create_key_pair_of(algorithm));
 }
 
 RegisterCall<std::future<RegisterResponse>> AsyncPool::register_object(Item object) {

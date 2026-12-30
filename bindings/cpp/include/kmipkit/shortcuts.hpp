@@ -288,6 +288,15 @@ public:
         this->request_.protection_storage_masks = std::move(masks);
         return *this;
     }
+
+    /// Makes the new object Active, ready to use, in this one request, without an Activate: its
+    /// Activation Date is one that has passed. The answer does not have the state. If a server
+    /// does not take the date as one that has passed, the object is there and is Pre-Active: its
+    /// attribute State says so, and an Activate activates it.
+    CreateCall& active() {
+        this->request_.attributes.active();
+        return *this;
+    }
 };
 
 /// Fluent call for *Create Key Pair*.
@@ -339,6 +348,15 @@ public:
         this->present(this->request_.public_key_attributes).add_item(std::move(item));
         return *this;
     }
+
+    /// Makes the new object Active, ready to use, in this one request, without an Activate: its
+    /// Activation Date is one that has passed. The answer does not have the state. If a server
+    /// does not take the date as one that has passed, the object is there and is Pre-Active: its
+    /// attribute State says so, and an Activate activates it. Of both keys.
+    CreateKeyPairCall& active() {
+        this->present(this->request_.common_attributes).active();
+        return *this;
+    }
 };
 
 /// Fluent call for *Register*.
@@ -376,6 +394,15 @@ public:
 
     RegisterCall& attributes(Attributes attrs) {
         this->request_.attributes.append(std::move(attrs));
+        return *this;
+    }
+
+    /// Makes the new object Active, ready to use, in this one request, without an Activate: its
+    /// Activation Date is one that has passed. The answer does not have the state. If a server
+    /// does not take the date as one that has passed, the object is there and is Pre-Active: its
+    /// attribute State says so, and an Activate activates it.
+    RegisterCall& active() {
+        this->request_.attributes.active();
         return *this;
     }
 };

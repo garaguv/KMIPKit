@@ -888,6 +888,51 @@ public sealed class CommonCasesTest
         }
     }
 
+    private static Response MakeTheKey(Client client, string kind, string[] args)
+    {
+        uint first = args[0] == "-" ? 0 : uint.Parse(args[0], CultureInfo.InvariantCulture);
+        uint second = args.Length == 2 ? uint.Parse(args[1], CultureInfo.InvariantCulture) : 0;
+        return kind switch
+        {
+            "aes_key_for" => client.CreateAesKeyFor((int)first, (KeyPurpose)second).WithActive().Send(),
+            "hmac_key" => client.CreateHmacKey(first, (int)second).WithActive().Send(),
+            "rsa" => client.CreateRsaKeyPair((int)first, (KeyPurpose)second).WithActive().Send(),
+            "ec" => client.CreateEcKeyPair(first, (KeyPurpose)second).WithActive().Send(),
+            "algorithm_of" => client.CreateKeyPairOf(first).WithActive().Send(),
+            _ => client.Register(Structures.SymmetricKey(Structures.KeyBlock(
+                KeyFormatType.Raw, new byte[16], CryptographicAlgorithm.Aes, 128))).WithActive().Send(),
+        };
+    }
+
+    /// <summary>The payload, with its Activation Date, which has to be of one hour ago, as 0.</summary>
+    private static string WithoutItsDate(byte[] payload)
+    {
+        string written = Convert.ToHexString(payload).ToLowerInvariant();
+        int at = written.IndexOf("4200010900000008", StringComparison.Ordinal) + 16;
+        long date = long.Parse(written.AsSpan(at, 16), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+        Assert.InRange(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - date, 3600, 3660);
+        return written[..at] + new string('0', 16) + written[(at + 16)..];
+    }
+
+    [Fact]
+    public void CommonKeysMadeForOneThing()
+    {
+        foreach (string[] row in Rows("keys_made_for_one_thing"))
+        {
+            (Client client, List<Item> sent) = Connected(version: Enum.Parse<KmipVersion>("V" + row[0].Replace('.', '_')));
+            using Client open = client;
+            var failed = Assert.ThrowsAny<KmipException>(() => { MakeTheKey(client, row[1], row[2..^1]); });
+            bool refused = row[^1] == "refused";
+            Assert.True(refused == (failed.Kind == ErrorKind.InvalidRequest), string.Join(' ', row) + failed);
+            Assert.Equal(refused ? 0 : 1, sent.Count);
+            foreach (Item message in sent)
+            {
+                Item payload = message.Child(Tag.BatchItem)!.Child(Tag.RequestPayload)!;
+                Assert.Equal(row[^1], WithoutItsDate(payload.Encode(Encoding.Ttlv)));
+            }
+        }
+    }
+
     // Functions of the program.
 
     [Fact]

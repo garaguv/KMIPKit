@@ -356,6 +356,10 @@ KMIP_KEY_FORMAT_TYPE_TRANSPARENT_RSA_PRIVATE_KEY	KeyFormatType.TransparentRsaPri
 KMIP_KEY_FORMAT_TYPE_TRANSPARENT_RSA_PUBLIC_KEY	KeyFormatType.TransparentRsaPublicKey
 KMIP_KEY_FORMAT_TYPE_TRANSPARENT_SYMMETRIC_KEY	KeyFormatType.TransparentSymmetricKey
 KMIP_KEY_FORMAT_TYPE_X_509	KeyFormatType.X509
+KMIP_KEY_PURPOSE_ENCRYPT	KeyPurpose.Encrypt
+KMIP_KEY_PURPOSE_KEY_AGREEMENT	KeyPurpose.KeyAgreement
+KMIP_KEY_PURPOSE_SIGN	KeyPurpose.Sign
+KMIP_KEY_PURPOSE_WRAP	KeyPurpose.Wrap
 KMIP_KEY_ROLE_TYPE_BDK	KeyRoleType.Bdk
 KMIP_KEY_ROLE_TYPE_CVK	KeyRoleType.Cvk
 KMIP_KEY_ROLE_TYPE_DEK	KeyRoleType.Dek
@@ -1794,6 +1798,7 @@ kmip_async_transport.close	IAsyncTransport.Dispose()
 kmip_async_validate	AsyncPool.ValidateAsync
 kmip_asynchronous_correlation_values	AsynchronousCorrelationValues
 kmip_asynchronous_request	AsynchronousRequest
+kmip_attributes_add_active	Attributes.AddActive()
 kmip_attributes_add_boolean	Attributes.AddBoolean()
 kmip_attributes_add_bytes	Attributes.AddBytes()
 kmip_attributes_add_date_time	Attributes.AddDateTime()

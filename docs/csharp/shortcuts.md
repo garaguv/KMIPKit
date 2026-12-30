@@ -2,7 +2,7 @@
 
 Part of the [C# guide](../csharp.md). The Rust client starts a request with a
 method taking what the operation always needs, and adds optional fields with
-chained methods. `Client` and `AsyncPool` expose the same 24 shortcuts in C#
+chained methods. `Client` and `AsyncPool` expose the same 29 shortcuts in C#
 PascalCase ([decision 0028](../decisions/0028-shortcuts-in-every-binding.md)):
 
 ```csharp
@@ -57,7 +57,7 @@ no shortcut covers ([below](#a-field-no-shortcut-covers)).
 
 ## Starting calls
 
-All 24 starts from [the Rust shortcuts](../rust/shortcuts.md#starting-calls),
+All 29 starts from [the Rust shortcuts](../rust/shortcuts.md#starting-calls),
 taking Rust's arguments in Rust's order. Passing `null` throws
 `ArgumentNullException` before anything is sent.
 
@@ -67,6 +67,11 @@ taking Rust's arguments in Rust's order. Passing `null` throws
 | `create_symmetric_key(algorithm, length)` | `client.CreateSymmetricKey(algorithm, length)` | `CreateCall<CreateResponse>` |
 | `create_aes_key(length)` | `client.CreateAesKey(length)` | `CreateCall<CreateResponse>` |
 | `create_key_pair(algorithm, length)` | `client.CreateKeyPair(algorithm, length)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
+| `create_aes_key_for(length, purpose)` | `client.CreateAesKeyFor(length, purpose)` | `CreateCall<CreateResponse>` |
+| `create_hmac_key(hashing_algorithm, length)` | `client.CreateHmacKey(hashingAlgorithm, length)` | `CreateCall<CreateResponse>` |
+| `create_rsa_key_pair(length, purpose)` | `client.CreateRsaKeyPair(length, purpose)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
+| `create_ec_key_pair(curve, purpose)` | `client.CreateEcKeyPair(curve, purpose)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
+| `create_key_pair_of(algorithm)` | `client.CreateKeyPairOf(algorithm)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
 | `register(object)` | `client.Register(managedObject)` (an `Item`, e.g. `Structures.SymmetricKey(...)`) | `RegisterCall<RegisterResponse>` |
 | `locate()` | `client.Locate()` | `LocateCall<LocateResponse>` |
 | `get(id)` | `client.Get(id)` (`string` or `Id`) | `GetCall<GetResponse>` |
@@ -176,6 +181,7 @@ The *Object Type* of `Import` is read from the object, that of `CreateSplitKey` 
 | `.usage(mask)` | `.WithUsage(mask)` | `CreateCall`, `RegisterCall` |
 | `.name(private, public)` | `.WithName(privateName, publicName)`: a name for each key, since in KMIP a name is of one object only | `CreateKeyPairCall` |
 | `.usage(private, public)` | `.WithUsage(privateMask, publicMask)` | `CreateKeyPairCall` |
+| `.active()` | `.WithActive()`: an *Activation Date* that has passed: the object is *Active* at once | `CreateCall`, `CreateKeyPairCall`, `RegisterCall` |
 | `.private_key_attribute(a)`, `.public_key_attribute(a)` | `.WithPrivateKeyAttribute(item)`, `.WithPublicKeyAttribute(item)` | `CreateKeyPairCall` |
 | `.maximum_items(n)`, `.offset_items(n)` | `.WithMaximumItems(n)`, `.WithOffsetItems(n)` | `LocateCall` |
 | `.key_format(format)` | `.WithKeyFormat(format)` | `GetCall` |
@@ -306,7 +312,7 @@ QueryResponse answer = client.Query(new QueryRequest()
 
 | Type | Role |
 |---|---|
-| `IShortcuts`, `IAsyncShortcuts` | Interfaces implemented by `Client` and `AsyncPool` declaring all 24 starts. |
+| `IShortcuts`, `IAsyncShortcuts` | Interfaces implemented by `Client` and `AsyncPool` declaring 24 of the starts. The five of the [keys made for one thing](keys.md#keys-made-for-one-thing) are extension methods (`KeyShortcuts`). |
 | `Shortcut<TRequest, TResult, TSelf>` | Common base: `Send`, `Request`, `With`, `WithCall`, `WithAsynchronous`, `WithExtensionField`, `Validate`, `Preview`. |
 | `AttributesCall<TRequest, TResult, TSelf>` | Adds `WithName` and `WithAttribute`. |
 | `CryptographicCall<TRequest, TResult, TSelf>` | Adds `WithParameters`, `FirstPart`, `NextPart`, `LastPart`. |

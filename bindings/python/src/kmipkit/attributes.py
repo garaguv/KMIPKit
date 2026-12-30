@@ -126,6 +126,16 @@ class Attributes(StandardAttributes):
             lambda attributes: _lib().kmip_attributes_add_usage(attributes, bits),
         )
 
+    def add_active(self) -> Attributes:
+        """Adds an *Activation Date* that has passed (one hour ago), which makes
+        the new object *Active*, ready to use, in the one request that makes it,
+        without an *Activate*. Of a pair, in the common attributes.
+
+        The answer does not have the state. If a server does not take the date
+        as one that has passed, the object is there and is *Pre-Active*: its
+        attribute *State* says so, and `client.activate` activates it."""
+        return self._add(Tag.ACTIVATION_DATE, lambda a: _lib().kmip_attributes_add_active(a))
+
     def add_long_integer(self, tag: int, value: int) -> Attributes:
         """An attribute whose value is a Long Integer."""
         value = number(value, c_int64, "a Long Integer")

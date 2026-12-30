@@ -22,6 +22,7 @@ import io.github.kmipkit.spec.KeyFormatType;
 import io.github.kmipkit.spec.KeyWrapType;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.PaddingMethod;
+import io.github.kmipkit.spec.RecommendedCurve;
 import io.github.kmipkit.spec.ResultReason;
 import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.SecretDataType;
@@ -78,7 +79,15 @@ class ShortcutsTest {
 
     // ---- The list of docs/rust/shortcuts.md
 
-    /** The 24 starts marked "all" in docs/rust/shortcuts.md: Rust's name, then Java's arguments. */
+    /** What the shortcuts of the keys of one kind take: they refuse what makes none. */
+    static final Map<String, Object[]> KINDS = Map.of(
+        "createAesKeyFor", new Object[] {256, KeyPurpose.WRAP},
+        "createHmacKey", new Object[] {HashingAlgorithm.SHA_256, 256},
+        "createRsaKeyPair", new Object[] {3072, KeyPurpose.SIGN},
+        "createEcKeyPair", new Object[] {RecommendedCurve.P_256, KeyPurpose.SIGN},
+        "createKeyPairOf", new Object[] {CryptographicAlgorithm.ED25519});
+
+    /** The 29 starts marked "all" in docs/rust/shortcuts.md: Rust's name, then Java's arguments. */
     private static final Map<String, List<Class<?>>> STARTS = new LinkedHashMap<>();
 
     static {
@@ -86,6 +95,11 @@ class ShortcutsTest {
         STARTS.put("create_symmetric_key", List.of(int.class, int.class));
         STARTS.put("create_aes_key", List.of(int.class));
         STARTS.put("create_key_pair", List.of(int.class, int.class));
+        STARTS.put("create_aes_key_for", List.of(int.class, KeyPurpose.class));
+        STARTS.put("create_hmac_key", List.of(int.class, int.class));
+        STARTS.put("create_rsa_key_pair", List.of(int.class, KeyPurpose.class));
+        STARTS.put("create_ec_key_pair", List.of(int.class, KeyPurpose.class));
+        STARTS.put("create_key_pair_of", List.of(int.class));
         STARTS.put("register", List.of(Item.class));
         STARTS.put("locate", List.of());
         STARTS.put("get", List.of(String.class));
@@ -171,7 +185,7 @@ class ShortcutsTest {
 
     @Test
     void everyStartOfTheListIsHereUnderItsRustName() throws Exception {
-        assertEquals(24, STARTS.size());
+        assertEquals(29, STARTS.size());
         for (Map.Entry<String, List<Class<?>>> start : STARTS.entrySet()) {
             String name = camel(start.getKey());
             Class<?>[] arguments = start.getValue().toArray(Class<?>[]::new);

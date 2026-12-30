@@ -1,7 +1,7 @@
 package kmipkit
 
 // The shortcuts of the Rust client (docs/shortcuts.md, decision 0028): a
-// constructor of the request for each of the 24 calls every binding has,
+// constructor of the request for each of the 29 calls every binding has,
 // refined with options, and two methods where the Rust name is free in Go.
 // A constructor builds the request the request form builds, field by
 // field, with the same defaults as Rust: what it returns is sent, batched,
@@ -21,16 +21,16 @@ import "context"
 
 // CreateOption refines the request of NewCreateRequest,
 // NewSymmetricKeyRequest, NewAESKeyRequest, CreateSymmetricKey and
-// CreateAESKey: WithName, WithAttribute, WithUsage.
+// CreateAESKey: WithName, WithAttribute, WithUsage, WithActive.
 type CreateOption interface{ applyCreate(*CreateRequest) }
 
 // CreateKeyPairOption refines the request of NewCreateKeyPairRequest:
 // WithAttribute (both keys), WithKeyPairName, WithKeyPairUsage,
-// WithPrivateKeyAttribute, WithPublicKeyAttribute.
+// WithPrivateKeyAttribute, WithPublicKeyAttribute, WithActive.
 type CreateKeyPairOption interface{ applyCreateKeyPair(*CreateKeyPairRequest) }
 
 // RegisterOption refines the request of NewRegisterRequest: WithName,
-// WithAttribute, WithUsage.
+// WithAttribute, WithUsage, WithActive.
 type RegisterOption interface{ applyRegister(*RegisterRequest) }
 
 // LocateOption refines the request of NewLocateRequest: WithName,

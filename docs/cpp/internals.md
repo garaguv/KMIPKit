@@ -28,7 +28,7 @@ bindings ([decision 0020](../decisions/0020-the-bindings.md)):
    `src/detail/{arena,convert,state}.hpp`): RAII handles, `Secret`, typed exceptions,
    `Item`, `Attributes`, `Structures`, `Client`, `Pool`, `AsyncPool`, `Batch`,
    `Listener`, `Probe`, the logs, `RequestHook`, `Envelope`, `BlindIndex`, `JwsKey`,
-   `KmipKey`, `Byok`, `Transfer`, and the 24 fluent shortcuts.
+   `KmipKey`, `Byok`, `Transfer`, and the 29 fluent shortcuts.
 
 `cargo xtask cpp --check` runs in CI to guarantee generated files never drift
 from `spec/` or `crates/kmipkit-ffi`.

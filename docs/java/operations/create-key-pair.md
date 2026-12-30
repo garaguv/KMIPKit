@@ -34,6 +34,10 @@ System.out.println("private key " + pair.privateKeyUniqueIdentifier().text());
 System.out.println("public key  " + pair.publicKeyUniqueIdentifier().text());
 ```
 
+`createEcKeyPair` and others like it say the usage by what the key is for, and
+`.active()` makes it *Active* in the same request: [keys made for one
+thing](../keys.md#keys-made-for-one-thing).
+
 ## Advanced example
 
 An elliptic curve pair, which makes shorter signatures than RSA. The curve

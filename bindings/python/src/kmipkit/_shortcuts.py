@@ -13,12 +13,15 @@ build the fields of their request; nothing here sends anything.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from ctypes import byref, c_int32, c_void_p
 from typing import Any
 
 from . import _library
 from ._core import Bytes, DataSource, Id
+from ._values import flag, number
 from .attributes import Attributes
 from .constants import Tag
+from .errors import check
 from .item import Item
 
 
@@ -33,14 +36,18 @@ def attributes(
     length: int | None = None,
     name: str | None = None,
     usage: int | None = None,
+    active: bool = False,
+    made: Attributes | None = None,
 ) -> Attributes | None:
-    """The attributes of a request: those the shortcut adds, first, then a
-    copy of `given`. `given` itself, unchanged, if the shortcut adds none."""
-    if algorithm is None and length is None and name is None and usage is None:
+    """The attributes of a request: those of `made`, if there is one, and those
+    the shortcut adds, first, then a copy of `given`. `given` itself, unchanged,
+    if the shortcut adds none."""
+    active = flag(active, "active")
+    if (algorithm, length, name, usage, made) == (None,) * 5 and not active:
         return given
     if given is not None and not isinstance(given, Attributes):
         raise TypeError(f"attributes are Attributes, not {type(given).__name__}")
-    made = Attributes()
+    made = Attributes() if made is None else made
     if algorithm is not None:
         made.add_enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, algorithm)
     if length is not None:
@@ -49,9 +56,56 @@ def attributes(
         made.add_name(name)
     if usage is not None:
         made.add_usage(usage)
+    if active:
+        made.add_active()
     if given is not None:
         made._add_copies(given)
     return made
+
+
+#: The function of the library that fills the attributes of each kind.
+_KINDS = {
+    "aes_key_for": "kmip_create_request_set_aes_key_for",
+    "hmac_key": "kmip_create_request_set_hmac_key",
+    "rsa": "kmip_create_key_pair_request_set_rsa",
+    "ec": "kmip_create_key_pair_request_set_ec",
+    "algorithm_of": "kmip_create_key_pair_request_set_algorithm_of",
+}
+
+
+def key(
+    kind: str, values: tuple[int, ...], given: Attributes | None, *, name: str | None, active: bool
+) -> Attributes | None:
+    """The attributes of a new key of a kind, which the library fills
+    (`_KINDS`), with the rest as `attributes` adds it."""
+    made, error = Attributes(), c_void_p()
+    call = getattr(_lib(), _KINDS[kind])
+    check(call(None, made._handle, *_numbers(values), byref(error)), error)
+    return attributes(given, name=name, active=active, made=made)
+
+
+def pair(
+    kind: str,
+    values: tuple[int, ...],
+    which: int,
+    given: Attributes | None,
+    *,
+    name: str | None = None,
+    active: bool = False,
+) -> Attributes | None:
+    """The same of a new pair of a kind:
+    one of its three lists, the common one (0), that of the private key (1) or
+    that of the public one (2)."""
+    lists, error = [Attributes() for _ in range(3)], c_void_p()
+    call = getattr(_lib(), _KINDS[kind])
+    handles = [each._handle for each in lists]
+    check(call(None, *handles, *_numbers(values), byref(error)), error)
+    return attributes(given, name=name, active=active, made=lists[which])
+
+
+def _numbers(values: tuple[int, ...]) -> list[int]:
+    # All fit in an int32_t: a length, or a value of an enumeration of KMIP.
+    return [number(value, c_int32, "a length or an enumeration") for value in values]
 
 
 def given(identifier: str | Id | None, instead: object = None) -> str | Id | None:

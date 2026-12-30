@@ -37,6 +37,26 @@ public sealed partial class Attributes : IEnumerable<Item>, IEquatable<Attribute
     public Attributes AddInteger(uint tag, int value) { _items.Add(Item.Integer(tag, value)); return this; }
     public Attributes AddMask(uint tag, uint bits) { _items.Add(Item.Mask(tag, bits)); return this; }
     public Attributes AddUsage(uint bits) => AddMask(Tag.CryptographicUsageMask, bits);
+    /// <summary>
+    /// Adds an Activation Date that has passed (one hour ago), which makes the new object Active, ready to use, in the
+    /// one request that makes it, without an Activate. Of a pair, in the common attributes. The answer does not have the
+    /// state: <see cref="CreateCall{TResult}.WithActive"/> says how to look.
+    /// </summary>
+    public Attributes AddActive()
+    {
+        nint list = Native.kmip_attributes_new();
+        try
+        {
+            Native.kmip_attributes_add_active(list);
+            _items.AddRange(FromNative(list)._items);
+            return this;
+        }
+        finally
+        {
+            Native.kmip_attributes_free(list);
+        }
+    }
+
     public Attributes AddLongInteger(uint tag, long value) { _items.Add(Item.LongInteger(tag, value)); return this; }
     public Attributes AddEnumeration(uint tag, uint value) { _items.Add(Item.Enumeration(tag, value)); return this; }
     public Attributes AddBoolean(uint tag, bool value) { _items.Add(Item.Bool(tag, value)); return this; }

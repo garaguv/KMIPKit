@@ -39,6 +39,10 @@ Console.WriteLine($"created {created.Text}");
 The key is *Pre-Active*: it cannot be used until the program
 [activates](activate.md) it.
 
+`CreateAesKeyFor` and others like it say the usage by what the key is for, and
+`.WithActive()` makes it *Active* in the same request: [keys made for one
+thing](../keys.md#keys-made-for-one-thing).
+
 ## Advanced example
 
 A key that can be used at once and that never leaves the server. Its

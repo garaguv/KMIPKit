@@ -19,6 +19,12 @@ Attributes& Attributes::usage(spec::CryptographicUsageMask mask) {
     return add_mask(Tag::CryptographicUsageMask, spec::to_raw(mask));
 }
 
+Attributes& Attributes::active() {
+    const detail::Owned<kmip_attributes, kmip_attributes_free> list(kmip_attributes_new());
+    kmip_attributes_add_active(list.get());
+    return append(detail::get_attributes(list.get()));
+}
+
 Attributes& Attributes::object_type(spec::ObjectType type) {
     return add_enumeration(Tag::ObjectType, spec::to_raw(type));
 }

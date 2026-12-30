@@ -219,6 +219,13 @@ pub(crate) const LIBRARY_ENUMS: &[(&str, &str, &str, &str)] = &[
         "Whether a request has a *Time Stamp* in its header (`HeaderFields`). From 1.4.0 on.",
     ),
     (
+        "KMIP_KEY_PURPOSE_",
+        "KeyPurpose",
+        "",
+        "What a new key is for, which decides its *Cryptographic Usage Mask*: what that\n    \
+         needs, and nothing else.",
+    ),
+    (
         "KMIP_CLOUD_",
         "Cloud",
         "",
@@ -349,6 +356,29 @@ const USAGE: Parameter = Parameter {
     default: "None",
 };
 
+/// `active=`: Rust's `.active()`.
+const ACTIVE: Parameter = Parameter {
+    name: "active",
+    annotation: "bool",
+    default: "False",
+};
+
+/// A parameter of a shortcut that comes first and is a number.
+const fn first(name: &'static str) -> Parameter {
+    Parameter {
+        name,
+        annotation: "int",
+        default: "",
+    }
+}
+
+/// `name=` of a pair: Rust's `.name(private, public)`.
+const NAMES: Parameter = Parameter {
+    name: "name",
+    annotation: "tuple[str, str] | None",
+    default: "None",
+};
+
 /// A shortcut of the Rust client as a method of the operations (decision
 /// 0028 of docs/decisions; the list is docs/rust/shortcuts.md): the method of an operation takes the
 /// arguments of Rust's call in its order, positional or keyword, and
@@ -422,14 +452,17 @@ const ID_DATA: &[&str] = &["unique_identifier", "data"];
 const ID_ATTRIBUTE: &[&str] = &["unique_identifier", "new_attribute"];
 const NAME_ONLY: &[(&str, &str)] =
     &[("attributes", "_shortcuts.attributes(attributes, name=name)")];
-const NAME_AND_USAGE: &[(&str, &str)] = &[(
+const ACTIVE_TOO: &[(&str, &str)] = &[(
     "attributes",
-    "_shortcuts.attributes(attributes, name=name, usage=usage)",
+    "_shortcuts.attributes(attributes, name=name, usage=usage, active=active)",
 )];
 const NAME_DOC: &[&str] = &["`name=` is Rust's `.name(text)`: a *Name*, before the `attributes`."];
-const NAME_AND_USAGE_DOC: &[&str] = &[
+
+const ACTIVE_TOO_DOC: &[&str] = &[
     "`name=` and `usage=` are Rust's `.name(text)` and `.usage(mask)`: a *Name*",
     "and a *Cryptographic Usage Mask*, in that order, before the `attributes`.",
+    "`active=True` is Rust's `.active()`: an *Activation Date* that has passed, which",
+    "makes the object *Active* without an *Activate*.",
 ];
 
 /// A shortcut that only takes the arguments of Rust's call positionally.
@@ -452,12 +485,12 @@ const fn plain(
     }
 }
 
-/// The 24 starts of docs/rust/shortcuts.md, marked "all".
+/// The 29 starts of docs/rust/shortcuts.md, marked "all".
 pub(crate) const SHORTCUTS: &[Shortcut] = &[
     Shortcut {
-        doc: NAME_AND_USAGE_DOC,
-        trailing: &[NAME, USAGE],
-        fills: NAME_AND_USAGE,
+        doc: ACTIVE_TOO_DOC,
+        trailing: &[NAME, USAGE, ACTIVE],
+        fills: ACTIVE_TOO,
         ..plain("create", "client.create(object_type)", &["object_type"])
     },
     Shortcut {
@@ -467,7 +500,7 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
             "Algorithm* `algorithm` and *Cryptographic Length* `length`, in bits.",
             "`name=` and `usage=` are Rust's `.name(text)` and `.usage(mask)`: a *Name*",
             "and a *Cryptographic Usage Mask*, in that order, after them and before",
-            "the `attributes`.",
+            "the `attributes`. `active=True` is Rust's `.active()`.",
         ],
         leading: &[
             Parameter {
@@ -481,12 +514,12 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
                 default: "",
             },
         ],
-        trailing: &[NAME, USAGE],
+        trailing: &[NAME, USAGE, ACTIVE],
         fills: &[
             ("object_type", "ObjectType.SYMMETRIC_KEY"),
             (
                 "attributes",
-                "_shortcuts.attributes(attributes, algorithm=algorithm, length=length, name=name, usage=usage)",
+                "_shortcuts.attributes(attributes, algorithm=algorithm, length=length, name=name, usage=usage, active=active)",
             ),
         ],
         hidden: &["object_type"],
@@ -500,19 +533,20 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
         method: "create_aes_key",
         doc: &[
             "`create_symmetric_key` with *AES*: `length` is 128, 192 or 256.",
-            "`name=` and `usage=` are Rust's `.name(text)` and `.usage(mask)`.",
+            "`name=`, `usage=` and `active=True` are Rust's `.name(text)`, `.usage(mask)`",
+            "and `.active()`.",
         ],
         leading: &[Parameter {
             name: "length",
             annotation: "int",
             default: "",
         }],
-        trailing: &[NAME, USAGE],
+        trailing: &[NAME, USAGE, ACTIVE],
         fills: &[
             ("object_type", "ObjectType.SYMMETRIC_KEY"),
             (
                 "attributes",
-                "_shortcuts.attributes(attributes, algorithm=CryptographicAlgorithm.AES, length=length, name=name, usage=usage)",
+                "_shortcuts.attributes(attributes, algorithm=CryptographicAlgorithm.AES, length=length, name=name, usage=usage, active=active)",
             ),
         ],
         hidden: &["object_type"],
@@ -524,7 +558,7 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
             "`name=(private, public)` and `usage=(private, public)` are Rust's",
             "`.name(private, public)` and `.usage(private, public)`: a *Name* and a",
             "*Cryptographic Usage Mask* first in the `private_key_attributes`, and",
-            "one of each in the `public_key_attributes`.",
+            "one of each in the `public_key_attributes`. `active=True` is Rust's `.active()`.",
         ],
         leading: &[
             Parameter {
@@ -539,21 +573,18 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
             },
         ],
         trailing: &[
-            Parameter {
-                name: "name",
-                annotation: "tuple[str, str] | None",
-                default: "None",
-            },
+            NAMES,
             Parameter {
                 name: "usage",
                 annotation: "tuple[int, int] | None",
                 default: "None",
             },
+            ACTIVE,
         ],
         fills: &[
             (
                 "common_attributes",
-                "_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length)",
+                "_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, active=active)",
             ),
             (
                 "private_key_attributes",
@@ -571,18 +602,153 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
         )
     },
     Shortcut {
+        method: "create_aes_key_for",
+        doc: &[
+            "An AES key of 128, 192 or 256 bits that can only do what `purpose` needs:",
+            "`KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another is an `InvalidRequest`.",
+            "`name=` and `active=True` are Rust's `.name(text)` and `.active()`.",
+        ],
+        leading: &[first("length"), first("purpose")],
+        trailing: &[NAME, ACTIVE],
+        fills: &[
+            ("object_type", "ObjectType.SYMMETRIC_KEY"),
+            (
+                "attributes",
+                "_shortcuts.key(\"aes_key_for\", (length, purpose), attributes, name=name, active=active)",
+            ),
+        ],
+        hidden: &["object_type"],
+        ..plain("create", "client.create_aes_key_for(length, purpose)", &[])
+    },
+    Shortcut {
+        method: "create_hmac_key",
+        doc: &[
+            "A key of `length` bits, 112 or more, to make and verify HMAC codes with a",
+            "`HashingAlgorithm`. Another length is an `InvalidRequest`.",
+            "`name=` and `active=True` are Rust's `.name(text)` and `.active()`.",
+        ],
+        leading: &[first("hashing_algorithm"), first("length")],
+        trailing: &[NAME, ACTIVE],
+        fills: &[
+            ("object_type", "ObjectType.SYMMETRIC_KEY"),
+            (
+                "attributes",
+                "_shortcuts.key(\"hmac_key\", (hashing_algorithm, length), attributes, name=name, active=active)",
+            ),
+        ],
+        hidden: &["object_type"],
+        ..plain(
+            "create",
+            "client.create_hmac_key(hashing_algorithm, length)",
+            &[],
+        )
+    },
+    Shortcut {
+        method: "create_rsa_key_pair",
+        doc: &[
+            "An RSA pair of 2048 bits or more, each of whose keys can only do its part of",
+            "`purpose`: `KeyPurpose.SIGN`, `KeyPurpose.ENCRYPT` or `KeyPurpose.WRAP`. Another",
+            "is an `InvalidRequest`.",
+            "`name=(private, public)` and `active=True` are Rust's `.name(private, public)`",
+            "and `.active()`.",
+        ],
+        leading: &[first("length"), first("purpose")],
+        trailing: &[NAMES, ACTIVE],
+        fills: &[
+            (
+                "common_attributes",
+                "_shortcuts.pair(\"rsa\", (length, purpose), 0, common_attributes, active=active)",
+            ),
+            (
+                "private_key_attributes",
+                "_shortcuts.pair(\"rsa\", (length, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0))",
+            ),
+            (
+                "public_key_attributes",
+                "_shortcuts.pair(\"rsa\", (length, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1))",
+            ),
+        ],
+        ..plain(
+            "create_key_pair",
+            "client.create_rsa_key_pair(length, purpose)",
+            &[],
+        )
+    },
+    Shortcut {
+        method: "create_ec_key_pair",
+        doc: &[
+            "A pair of a `RecommendedCurve` of 224 bits or more, with its length:",
+            "`KeyPurpose.SIGN` or `KeyPurpose.KEY_AGREEMENT`. A curve whose length its name",
+            "does not say is an `InvalidRequest`.",
+            "`name=(private, public)` and `active=True` are Rust's `.name(private, public)`",
+            "and `.active()`.",
+        ],
+        leading: &[first("curve"), first("purpose")],
+        trailing: &[NAMES, ACTIVE],
+        fills: &[
+            (
+                "common_attributes",
+                "_shortcuts.pair(\"ec\", (curve, purpose), 0, common_attributes, active=active)",
+            ),
+            (
+                "private_key_attributes",
+                "_shortcuts.pair(\"ec\", (curve, purpose), 1, private_key_attributes, name=_shortcuts.name_of(name, 0))",
+            ),
+            (
+                "public_key_attributes",
+                "_shortcuts.pair(\"ec\", (curve, purpose), 2, public_key_attributes, name=_shortcuts.name_of(name, 1))",
+            ),
+        ],
+        ..plain(
+            "create_key_pair",
+            "client.create_ec_key_pair(curve, purpose)",
+            &[],
+        )
+    },
+    Shortcut {
+        method: "create_key_pair_of",
+        doc: &[
+            "A pair of a `CryptographicAlgorithm` whose name says all: Ed25519, Ed448, X25519,",
+            "X448, ML-DSA, SLH-DSA, ML-KEM and its hybrids. Any other is an `InvalidRequest`.",
+            "`name=(private, public)` and `active=True` are Rust's `.name(private, public)`",
+            "and `.active()`.",
+        ],
+        leading: &[first("algorithm")],
+        trailing: &[NAMES, ACTIVE],
+        fills: &[
+            (
+                "common_attributes",
+                "_shortcuts.pair(\"algorithm_of\", (algorithm,), 0, common_attributes, active=active)",
+            ),
+            (
+                "private_key_attributes",
+                "_shortcuts.pair(\"algorithm_of\", (algorithm,), 1, private_key_attributes, name=_shortcuts.name_of(name, 0))",
+            ),
+            (
+                "public_key_attributes",
+                "_shortcuts.pair(\"algorithm_of\", (algorithm,), 2, public_key_attributes, name=_shortcuts.name_of(name, 1))",
+            ),
+        ],
+        ..plain(
+            "create_key_pair",
+            "client.create_key_pair_of(algorithm)",
+            &[],
+        )
+    },
+    Shortcut {
         doc: &[
             "Without `object_type`, the *Object Type* is that of `object` (a",
             "*Symmetric Key* is of type *Symmetric Key*). `name=` and `usage=` are",
             "Rust's `.name(text)` and `.usage(mask)`: a *Name* and a *Cryptographic",
-            "Usage Mask*, in that order, before the `attributes`.",
+            "Usage Mask*, in that order, before the `attributes`. `active=True` is Rust's",
+            "`.active()`.",
         ],
-        trailing: &[NAME, USAGE],
+        trailing: &[NAME, USAGE, ACTIVE],
         fills: &[
             ("object_type", "_shortcuts.object_type(object_type, object)"),
             (
                 "attributes",
-                "_shortcuts.attributes(attributes, name=name, usage=usage)",
+                "_shortcuts.attributes(attributes, name=name, usage=usage, active=active)",
             ),
         ],
         ..plain("register", "client.register(object)", &["object"])

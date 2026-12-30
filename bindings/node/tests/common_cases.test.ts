@@ -708,6 +708,52 @@ test('common_parameters_in_a_request', async () => {
   }
 });
 
+/** Asks for the key of a line of `keys_made_for_one_thing`, to be active. */
+async function makeTheKey(client: k.Client, kind: string, args: string[]): Promise<unknown> {
+  const [first, second] = [Number(args[0]), Number(args[1])];
+  const active = { active: true };
+  const block = {
+    keyFormatType: k.KeyFormatType.RAW,
+    keyMaterial: new Uint8Array(16),
+    cryptographicAlgorithm: k.CryptographicAlgorithm.AES,
+    cryptographicLength: 128,
+  };
+  const all: Record<string, () => Promise<unknown>> = {
+    aes_key_for: () => client.createAesKeyFor(first, second, active),
+    hmac_key: () => client.createHmacKey(first, second, active),
+    rsa: () => client.createRsaKeyPair(first, second, active),
+    ec: () => client.createEcKeyPair(first, second, active),
+    algorithm_of: () => client.createKeyPairOf(first, active),
+    register: () => client.register(k.symmetricKey(block), active),
+  };
+  return await all[kind]!();
+}
+
+test('common_keys_made_for_one_thing', async () => {
+  const versions = { '2.0': Version.V2_0, '2.1': Version.V2_1, '3.0': Version.V3_0 };
+  for (const row of rows('keys_made_for_one_thing')) {
+    const [line, expected] = [row.join(' '), row.at(-1)!];
+    const { client, sent } = await inMemory({ version: versions[row[0] as '2.0'] });
+    const failed = await makeTheKey(client, row[1]!, row.slice(2, -1)).then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const refused = expected === 'refused';
+    assert.equal(failed instanceof k.InvalidRequest, refused, `${line}: ${String(failed)}`);
+    assert.equal(sent.length, refused ? 0 : 1, line);
+    for (const message of sent) {
+      const payload = message.child(Tag.BATCH_ITEM)!.child(Tag.REQUEST_PAYLOAD)!;
+      const written = payload.encode().toString('hex');
+      // Its date, which has to be of one hour ago, is a 0 in the line.
+      const at = written.indexOf('4200010900000008') + 16;
+      const ago = Date.now() / 1000 - Number.parseInt(written.slice(at, at + 16), 16);
+      assert.ok(ago >= 3600 && ago < 3660, `${line}: ${ago} seconds ago`);
+      assert.equal(written.slice(0, at) + '0'.repeat(16) + written.slice(at + 16), expected, line);
+    }
+    await client.close();
+  }
+});
+
 // Functions of the program.
 
 test('common_hook_that_throws', async () => {

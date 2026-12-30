@@ -41,6 +41,10 @@ print("new key:", created.unique_identifier)
 Keep the identifier, or the name: *Locate* finds the key by it. For another
 algorithm there is `client.create_symmetric_key(algorithm, length)`.
 
+`create_aes_key_for` and others like it say the usage by what the key is for,
+and `active=True` makes it *Active* in the same request: [keys made for one
+thing](../keys.md#keys-made-for-one-thing).
+
 ## Advanced example
 
 A key that can be used at once and that never leaves the server. It is the

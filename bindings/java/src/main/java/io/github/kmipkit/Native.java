@@ -2475,6 +2475,28 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ATTRIBUTES_ADD_ACTIVE =
+        Library.function("kmip_attributes_add_active", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
+
+    /**
+     * Adds an <em>Activation Date</em> that has passed (one hour ago), which makes the new
+     * object <em>Active</em>, ready to use, in the one request that creates or registers
+     * it, without an <em>Activate</em> (KMIP 2.0, 2.1 and 3.0, the state model): Rust's
+     * {@code .active()}. Of a pair, in the common attributes.
+     *
+     * The answer does not have the state. If a server does not take the date as one
+     * that has passed, the object is there and is <em>Pre-Active</em>: <em>Get Attributes</em>
+     * with {@code kmip_item_attribute_reference(KMIP_TAG_STATE)} says so, and
+     * {@code kmip_activate} activates it. False if {@code attributes} is null.
+     */
+    static boolean kmip_attributes_add_active(MemorySegment attributes) {
+        try {
+            return (boolean) KMIP_ATTRIBUTES_ADD_ACTIVE.invokeExact(attributes);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ATTRIBUTES_ADD_LONG_INTEGER =
         Library.function("kmip_attributes_add_long_integer", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS, JAVA_INT, JAVA_LONG));
 
@@ -6026,6 +6048,118 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_CREATE_REQUEST_SET_AES_KEY_FOR =
+        Library.function("kmip_create_request_set_aes_key_for", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.create_aes_key_for(length, purpose)}: a
+     * <em>Create</em> of an AES key of 128, 192 or 256 bits whose <em>Cryptographic Usage</em>
+     * Mask* is the least that {@code purpose} needs, {@code KMIP_KEY_PURPOSE_ENCRYPT} or
+     * {@code KMIP_KEY_PURPOSE_WRAP}. The rest is as in
+     * {@code kmip_create_request_set_symmetric_key}, with that mask after the length.
+     *
+     * <pre>{@code
+     * kmip_attributes *attributes = kmip_attributes_new();
+     * kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
+     * kmip_create_request_set_aes_key_for(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT, &error);
+     * kmip_attributes_add_active(attributes);
+     * kmip_create(client, &create, &created, &error);
+     * kmip_attributes_free(attributes);
+     * }</pre>
+     *
+     * This and the four below take a null {@code request} too, and then fill only the
+     * lists. They fail with {@code KMIP_STATUS_INVALID_ARGUMENT} if a list is null, or an
+     * enumeration is not one of KMIP, and with {@code KMIP_STATUS_INVALID_REQUEST} if no
+     * such key is made: another purpose or length. Nothing is then written.
+     */
+    static int kmip_create_request_set_aes_key_for(MemorySegment request, MemorySegment attributes, int length, int purpose, MemorySegment error) {
+        try {
+            return (int) KMIP_CREATE_REQUEST_SET_AES_KEY_FOR.invokeExact(request, attributes, length, purpose, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CREATE_REQUEST_SET_HMAC_KEY =
+        Library.function("kmip_create_request_set_hmac_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.create_hmac_key(hashing_algorithm,}
+     * length){@code : a *Create* of a key of }length{@code  bits, 112 or more in whole bytes,}
+     * to make and verify HMAC codes with {@code hashing_algorithm}
+     * ({@code KMIP_HASHING_ALGORITHM_*}). The rest is as in
+     * {@code kmip_create_request_set_aes_key_for}.
+     */
+    static int kmip_create_request_set_hmac_key(MemorySegment request, MemorySegment attributes, int hashingAlgorithm, int length, MemorySegment error) {
+        try {
+            return (int) KMIP_CREATE_REQUEST_SET_HMAC_KEY.invokeExact(request, attributes, hashingAlgorithm, length, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CREATE_KEY_PAIR_REQUEST_SET_RSA =
+        Library.function("kmip_create_key_pair_request_set_rsa", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.create_rsa_key_pair(length, purpose)}: a
+     * <em>Create Key Pair</em> of RSA of {@code length} bits, from 2048 to 16384 in whole bytes,
+     * each of whose keys can only do its part of {@code purpose}:
+     * {@code KMIP_KEY_PURPOSE_SIGN}, {@code _ENCRYPT} or {@code _WRAP}. The three lists are of the
+     * program, which adds the rest to them and frees them after the request is
+     * sent; {@code request} then points to them. What it adds is first in each.
+     *
+     * {@code request} is null or comes from {@code KMIP_CREATE_KEY_PAIR_REQUEST_INIT}. It fails
+     * as {@code kmip_create_request_set_aes_key_for} does.
+     */
+    static int kmip_create_key_pair_request_set_rsa(MemorySegment request, MemorySegment commonAttributes, MemorySegment privateKeyAttributes, MemorySegment publicKeyAttributes, int length, int purpose, MemorySegment error) {
+        try {
+            return (int) KMIP_CREATE_KEY_PAIR_REQUEST_SET_RSA.invokeExact(request, commonAttributes, privateKeyAttributes, publicKeyAttributes, length, purpose, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CREATE_KEY_PAIR_REQUEST_SET_EC =
+        Library.function("kmip_create_key_pair_request_set_ec", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.create_ec_key_pair(curve, purpose)}: a
+     * <em>Create Key Pair</em> of {@code curve} ({@code KMIP_RECOMMENDED_CURVE_P_256}...), with its
+     * length, to sign ({@code KMIP_KEY_PURPOSE_SIGN}) or to agree on a secret
+     * ({@code KMIP_KEY_PURPOSE_KEY_AGREEMENT}). A curve of less than 224 bits, or whose
+     * name does not say its length, is refused: for Curve25519 and Curve448, see
+     * {@code kmip_create_key_pair_request_set_algorithm_of}. The rest is as in
+     * {@code kmip_create_key_pair_request_set_rsa}.
+     */
+    static int kmip_create_key_pair_request_set_ec(MemorySegment request, MemorySegment commonAttributes, MemorySegment privateKeyAttributes, MemorySegment publicKeyAttributes, int curve, int purpose, MemorySegment error) {
+        try {
+            return (int) KMIP_CREATE_KEY_PAIR_REQUEST_SET_EC.invokeExact(request, commonAttributes, privateKeyAttributes, publicKeyAttributes, curve, purpose, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CREATE_KEY_PAIR_REQUEST_SET_ALGORITHM_OF =
+        Library.function("kmip_create_key_pair_request_set_algorithm_of", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_INT, ADDRESS));
+
+    /**
+     * Fills {@code request} as Rust's {@code client.create_key_pair_of(algorithm)}: a <em>Create</em>
+     * Key Pair* of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and
+     * SLH-DSA, to sign; X25519 and X448, to agree on a secret; ML-KEM,
+     * X25519MLKEM768 and SECP256R1MLKEM768, to encapsulate one. KMIP has no usage
+     * for the last, whose keys have <em>Key Agreement</em>. The post-quantum ones go
+     * without a length, as KMIP 3.0 asks. Any other algorithm is refused. The rest
+     * is as in {@code kmip_create_key_pair_request_set_rsa}.
+     */
+    static int kmip_create_key_pair_request_set_algorithm_of(MemorySegment request, MemorySegment commonAttributes, MemorySegment privateKeyAttributes, MemorySegment publicKeyAttributes, int algorithm, MemorySegment error) {
+        try {
+            return (int) KMIP_CREATE_KEY_PAIR_REQUEST_SET_ALGORITHM_OF.invokeExact(request, commonAttributes, privateKeyAttributes, publicKeyAttributes, algorithm, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_REGISTER_REQUEST_SET_OBJECT =
         Library.function("kmip_register_request_set_object", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
@@ -8486,6 +8620,7 @@ final class Native {
         "kmip_attributes_add_integer",
         "kmip_attributes_add_mask",
         "kmip_attributes_add_usage",
+        "kmip_attributes_add_active",
         "kmip_attributes_add_long_integer",
         "kmip_attributes_add_enumeration",
         "kmip_attributes_add_boolean",
@@ -8675,6 +8810,11 @@ final class Native {
         "kmip_create_request_set_symmetric_key",
         "kmip_create_request_set_aes_key",
         "kmip_create_key_pair_request_set_algorithm",
+        "kmip_create_request_set_aes_key_for",
+        "kmip_create_request_set_hmac_key",
+        "kmip_create_key_pair_request_set_rsa",
+        "kmip_create_key_pair_request_set_ec",
+        "kmip_create_key_pair_request_set_algorithm_of",
         "kmip_register_request_set_object",
         "kmip_retire",
         "kmip_profile_detect",

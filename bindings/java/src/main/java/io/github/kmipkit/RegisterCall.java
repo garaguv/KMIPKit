@@ -38,4 +38,19 @@ public final class RegisterCall<T> extends NamedCall<RegisterRequest, T, Registe
         attributes().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, mask);
         return this;
     }
+
+    /**
+     * Makes the new object Active, ready to use, in this one request, without an
+     * Activate: its Activation Date is one that has passed. The answer does not
+     * have the state. If a server does not take the date as one that has passed,
+     * the object is there and is Pre-Active: its attribute State says so, and an
+     * Activate activates it.
+     * Rust: {@code .active()}.
+     *
+     * @return this shortcut
+     */
+    public RegisterCall<T> active() {
+        attributes().addActive();
+        return this;
+    }
 }

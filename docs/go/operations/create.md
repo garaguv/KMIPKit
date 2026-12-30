@@ -40,6 +40,10 @@ func createBackupKey(ctx context.Context, client *kmipkit.Client) (kmipkit.ID, e
 }
 ```
 
+`CreateAESKeyFor` and others like it say the usage by what the key is for, and
+`kmipkit.WithActive()` makes it *Active* in the same request: [keys made for
+one thing](../keys.md#keys-made-for-one-thing).
+
 ## Advanced example
 
 A key that can be used at once and that never leaves the server in the

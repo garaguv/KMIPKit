@@ -51,6 +51,10 @@ kmip_attributes_free(for_private);
 kmip_attributes_free(for_public);
 ```
 
+`kmip_create_key_pair_request_set_ec` and others like it say the usage by what
+the key is for, and `kmip_attributes_add_active` makes it *Active* in the same
+request: [keys made for one thing](../keys.md#keys-made-for-one-thing).
+
 ## Advanced example
 
 An elliptic curve pair on P-256, with a name for each key so that other

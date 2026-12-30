@@ -31,7 +31,7 @@ use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, SecretDat
 use kmipkit::protocol::operations::{
     AttributeReference, CreateRequest, CredentialInformation, DefaultsInformation,
     DerivationParameters, DestroyRequest, DestroyResponse, DiscoverVersionsRequest,
-    DiscoverVersionsResponse, EncryptRequest, EncryptResponse, GetRequest, GetResponse,
+    DiscoverVersionsResponse, EncryptRequest, EncryptResponse, GetRequest, GetResponse, KeyPurpose,
     NotifyRequest, Payload, PutRequest, QueryRequest, QueryResponse, RegisterRequest,
     SetEndpointRoleRequest, SetEndpointRoleResponse,
 };
@@ -1164,6 +1164,97 @@ fn common_parameters_in_a_request() {
             message.windows(parameters.len()).any(|at| at == parameters),
             "{row:?}"
         );
+    }
+}
+
+/// Asks for the key of a line of `keys_made_for_one_thing`, to be active.
+fn make_the_key(client: &mut Client, kind: &str, args: &[&str]) -> Result<(), Error> {
+    fn of<T: Enumeration>(text: &str) -> T {
+        T::from_value(text.parse().unwrap()).unwrap()
+    }
+    let length = |at: usize| args[at].parse::<i32>().unwrap();
+    let purpose = || match args[1] {
+        "1" => KeyPurpose::Encrypt,
+        "2" => KeyPurpose::Wrap,
+        "3" => KeyPurpose::Sign,
+        _ => KeyPurpose::KeyAgreement,
+    };
+    match kind {
+        "aes_key_for" => client
+            .create_aes_key_for(length(0), purpose())?
+            .active()
+            .send()
+            .map(drop),
+        "hmac_key" => client
+            .create_hmac_key(of(args[0]), length(1))?
+            .active()
+            .send()
+            .map(drop),
+        "rsa" => client
+            .create_rsa_key_pair(length(0), purpose())?
+            .active()
+            .send()
+            .map(drop),
+        "ec" => client
+            .create_ec_key_pair(of(args[0]), purpose())?
+            .active()
+            .send()
+            .map(drop),
+        "algorithm_of" => client
+            .create_key_pair_of(of(args[0]))?
+            .active()
+            .send()
+            .map(drop),
+        _ => {
+            let block = KeyBlock::raw(vec![0; 16], CryptographicAlgorithm::Aes, 128);
+            let key = ManagedObject::SymmetricKey(block);
+            client.register(key).active().send().map(drop)
+        }
+    }
+}
+
+/// `message` in hexadecimal, with its Activation Date, which has to be of one
+/// hour ago, as 0.
+fn without_its_date(message: &[u8]) -> String {
+    let mut message = message.to_vec();
+    let start = [0x42, 0, 1, 9, 0, 0, 0, 8];
+    let at = message.windows(8).position(|found| found == start).unwrap() + 8;
+    let date = i64::from_be_bytes(message[at..at + 8].try_into().unwrap());
+    let now = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .unwrap();
+    let ago = now.as_secs() as i64 - date;
+    assert!((3600..3660).contains(&ago), "{ago} seconds ago");
+    message[at..at + 8].fill(0);
+    message.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+#[test]
+fn common_keys_made_for_one_thing() {
+    for row in rows("keys_made_for_one_thing") {
+        let version = [Version::V2_0, Version::V2_1, Version::V3_0]
+            .into_iter()
+            .find(|version| version.to_string() == row[0])
+            .unwrap();
+        let shared = Shared::new(&[version]);
+        let mut client = Client::over(shared.clone(), version);
+        let sent = make_the_key(&mut client, row[1], &row[2..row.len() - 1]);
+        let received = received(&shared);
+        let expected = row[row.len() - 1];
+        if expected == "refused" {
+            assert!(
+                matches!(sent, Err(Error::InvalidRequest(_))),
+                "{row:?}: {sent:?}"
+            );
+            assert!(received.is_empty(), "{row:?}");
+        } else {
+            assert_eq!(received.len(), 1, "{row:?}: {sent:?}");
+            let message = received[0].encode().unwrap();
+            let item = message.child(Tag::BatchItem).unwrap();
+            let payload = item.child(Tag::RequestPayload).unwrap();
+            let written = ttlv::encode(payload).unwrap();
+            assert_eq!(without_its_date(&written), expected, "{row:?}");
+        }
     }
 }
 

@@ -100,6 +100,17 @@ export class Attributes extends StandardAttributes {
     return this.#added(tag, lib().kmip_attributes_add_usage(this.handle, given));
   }
 
+  /** Adds an *Activation Date* that has passed (one hour ago), which makes the new object *Active*,
+   * ready to use, in the one request that makes it, without an *Activate*. Of a pair, in the common
+   * attributes.
+   *
+   * The answer does not have the state. If a server does not take the date as one that has passed, the
+   * object is there and is *Pre-Active*: its attribute *State* says so, and `client.activate` activates
+   * it. */
+  addActive(): this {
+    return this.#added(Tag.ACTIVATION_DATE, lib().kmip_attributes_add_active(this.handle));
+  }
+
   /** An attribute whose value is a Long Integer. */
   addLongInteger(tag: number, value: number | bigint): this {
     const given = long(value, 'int64_t', 'a Long Integer');

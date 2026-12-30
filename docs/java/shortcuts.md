@@ -62,7 +62,7 @@ covers ([below](#a-field-no-shortcut-covers)).
 
 ## Starting calls
 
-The 24 of [the Rust shortcuts](../rust/shortcuts.md#starting-calls), the requests
+The 29 of [the Rust shortcuts](../rust/shortcuts.md#starting-calls), the requests
 programs write most. Each takes Rust's arguments in Rust's order; where
 Rust takes an identifier, Java takes a `String` or an `Id`. None takes
 `null`: it throws `NullPointerException` before anything is sent.
@@ -82,6 +82,11 @@ take it anyway. A variable that may be null has its type, and chooses:
 | `create_symmetric_key(algorithm, length)` | `client.createSymmetricKey(algorithm, length)` | `CreateCall<CreateResponse>` |
 | `create_aes_key(length)` | `client.createAesKey(length)` | `CreateCall<CreateResponse>` |
 | `create_key_pair(algorithm, length)` | `client.createKeyPair(algorithm, length)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
+| `create_aes_key_for(length, purpose)` | `client.createAesKeyFor(length, purpose)` | `CreateCall<CreateResponse>` |
+| `create_hmac_key(hashing_algorithm, length)` | `client.createHmacKey(hashingAlgorithm, length)` | `CreateCall<CreateResponse>` |
+| `create_rsa_key_pair(length, purpose)` | `client.createRsaKeyPair(length, purpose)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
+| `create_ec_key_pair(curve, purpose)` | `client.createEcKeyPair(curve, purpose)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
+| `create_key_pair_of(algorithm)` | `client.createKeyPairOf(algorithm)` | `CreateKeyPairCall<CreateKeyPairResponse>` |
 | `register(object)` | `client.register(object)`, the object an `Item` (`Structures.symmetricKey(...)`...) | `RegisterCall<RegisterResponse>` |
 | `locate()` | `client.locate()` | `LocateCall<LocateResponse>` |
 | `get(id)` | `client.get(id)` | `GetCall<GetResponse>` |
@@ -195,6 +200,7 @@ it, and nowhere else.
 | `.usage(mask)` | `.usage(mask)`: the *Cryptographic Usage Mask* | `CreateCall`, `RegisterCall` |
 | `.name(private, public)` | `.name(privateName, publicName)`: a name for each key, since in KMIP a name is of one object only | `CreateKeyPairCall` |
 | `.usage(private, public)` | `.usage(privateMask, publicMask)`: a mask for each key | `CreateKeyPairCall` |
+| `.active()` | `.active()`: an *Activation Date* that has passed: the object is *Active* at once | `CreateCall`, `CreateKeyPairCall`, `RegisterCall` |
 | `.private_key_attribute(a)`, `.public_key_attribute(a)` | `.privateKeyAttribute(item)`, `.publicKeyAttribute(item)` | `CreateKeyPairCall` |
 | `.maximum_items(n)`, `.offset_items(n)` | `.maximumItems(n)`, `.offsetItems(n)` | `LocateCall` |
 | `.key_format(format)` | `.keyFormat(format)`: *Key Format Type* | `GetCall` |
@@ -375,7 +381,7 @@ key, which the server refuses as the wrong type of object, and the others
 Verify*) to be refused as not supported, which shows the message went
 through, checks that a `null` literal does not
 compile where a start and the request form share a name, and checks
-that the 24 starts and the refinements of
+that the 29 starts and the refinements of
 [the Rust shortcuts](../rust/shortcuts.md#starting-calls) are
 here under their Rust names. `GuideTest` checks that this page lists each
 of them ([how the guide is checked](internals.md#how-the-documentation-is-checked)).

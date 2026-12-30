@@ -349,6 +349,17 @@ public sealed class CreateCall<TResult> : NamedCall<CreateRequest, TResult, Crea
         EnsureAttributes().AddUsage(mask);
         return this;
     }
+
+    /// <summary>
+    /// Makes the new object Active, ready to use, in this one request, without an Activate: its Activation Date is
+    /// one that has passed. The answer does not have the state. If a server does not take the date as one that has
+    /// passed, the object is there and is Pre-Active: its attribute State says so, and an Activate activates it.
+    /// </summary>
+    public CreateCall<TResult> WithActive()
+    {
+        EnsureAttributes().AddActive();
+        return this;
+    }
 }
 
 /// <summary>Shortcut for Create Key Pair.</summary>
@@ -393,6 +404,18 @@ public sealed class CreateKeyPairCall<TResult> : AttributesCall<CreateKeyPairReq
         PublicAttrs().AddMask(Tag.CryptographicUsageMask, publicMask);
         return this;
     }
+
+    /// <summary>
+    /// Makes the new object Active, ready to use, in this one request, without an Activate: its Activation Date is
+    /// one that has passed. The answer does not have the state. If a server does not take the date as one that has
+    /// passed, the object is there and is Pre-Active: its attribute State says so, and an Activate activates it. Of
+    /// both keys.
+    /// </summary>
+    public CreateKeyPairCall<TResult> WithActive()
+    {
+        EnsureAttributes().AddActive();
+        return this;
+    }
 }
 
 /// <summary>Shortcut for Register.</summary>
@@ -407,6 +430,17 @@ public sealed class RegisterCall<TResult> : NamedCall<RegisterRequest, TResult, 
     public RegisterCall<TResult> WithUsage(uint mask)
     {
         EnsureAttributes().AddUsage(mask);
+        return this;
+    }
+
+    /// <summary>
+    /// Makes the new object Active, ready to use, in this one request, without an Activate: its Activation Date is
+    /// one that has passed. The answer does not have the state. If a server does not take the date as one that has
+    /// passed, the object is there and is Pre-Active: its attribute State says so, and an Activate activates it.
+    /// </summary>
+    public RegisterCall<TResult> WithActive()
+    {
+        EnsureAttributes().AddActive();
         return this;
     }
 }

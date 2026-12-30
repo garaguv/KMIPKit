@@ -39,6 +39,10 @@ console.log('public key:', pair.publicKeyUniqueIdentifier);
 `usage` has two masks: the one of the private key, then the one of the
 public key.
 
+`createEcKeyPair` and others like it say the usage by what the key is for, and
+`active: true` makes it *Active* in the same request: [keys made for one
+thing](../keys.md#keys-made-for-one-thing).
+
 ## Advanced example
 
 A pair on the elliptic curve P-256, with a name for each key, so that

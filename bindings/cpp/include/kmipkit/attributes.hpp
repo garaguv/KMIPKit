@@ -60,6 +60,10 @@ public:
     Attributes& cryptographic_algorithm(spec::CryptographicAlgorithm algorithm);
     Attributes& cryptographic_length(std::int32_t bits);
     Attributes& usage(spec::CryptographicUsageMask mask);
+    /// An *Activation Date* that has passed (one hour ago), which makes the new object *Active*,
+    /// ready to use, in the one request that makes it, without an *Activate*. Of a pair, in the
+    /// common attributes. The answer does not have the state: `CreateCall::active` says how to look.
+    Attributes& active();
     Attributes& object_type(spec::ObjectType type);
     Attributes& name(std::string_view value,
                      spec::NameType type = spec::NameType::UninterpretedTextString);

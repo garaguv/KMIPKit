@@ -252,6 +252,73 @@ field by field above. *Re-key Key Pair*, *Derive Key*, *Create Split Key*
 and *Join Split Key* have the same shape
 ([the other operations](#the-other-operations-on-objects)).
 
+## Keys made for one thing
+
+One call makes a key, or a pair, of one kind, with the usage that its purpose
+needs and nothing else: a key that encrypts does not wrap, and the public key
+of a pair that signs only verifies. The purpose is `KMIP_KEY_PURPOSE_ENCRYPT`,
+`KMIP_KEY_PURPOSE_WRAP`, `KMIP_KEY_PURPOSE_SIGN` or
+`KMIP_KEY_PURPOSE_KEY_AGREEMENT`.
+
+```c
+kmip_attributes *attributes = kmip_attributes_new();
+kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
+kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
+if (kmip_create_request_set_aes_key_for(&create, attributes, 256, KMIP_KEY_PURPOSE_ENCRYPT,
+                                        &error) == KMIP_STATUS_OK) {
+    kmip_attributes_add_name(attributes, "payments", 0);
+    kmip_attributes_add_active(attributes);
+    kmip_create(client, &create, &created, &error);
+}
+kmip_response_free(&created);
+kmip_attributes_free(attributes);
+
+/* A pair has three lists: of both keys, of the private one and of the public one. */
+kmip_attributes *both = kmip_attributes_new();
+kmip_attributes *own = kmip_attributes_new();
+kmip_attributes *open = kmip_attributes_new();
+kmip_create_key_pair_request pair = KMIP_CREATE_KEY_PAIR_REQUEST_INIT;
+kmip_create_key_pair_response signer = KMIP_CREATE_KEY_PAIR_RESPONSE_INIT;
+if (kmip_create_key_pair_request_set_ec(&pair, both, own, open, KMIP_RECOMMENDED_CURVE_P_256,
+                                        KMIP_KEY_PURPOSE_SIGN, &error) == KMIP_STATUS_OK) {
+    kmip_attributes_add_active(both);
+    kmip_create_key_pair(client, &pair, &signer, &error);
+}
+kmip_response_free(&signer);
+kmip_attributes_free(both);
+kmip_attributes_free(own);
+kmip_attributes_free(open);
+```
+
+| | |
+|---|---|
+| `kmip_create_request_set_aes_key_for(...)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
+| `kmip_create_request_set_hmac_key(...)` | A key of 112 bits or more, to make and verify HMAC codes |
+| `kmip_create_key_pair_request_set_rsa(...)` | An RSA pair of 2048 bits or more, to sign, to encrypt or to wrap |
+| `kmip_create_key_pair_request_set_ec(...)` | A pair of a curve of 224 bits or more, with its length, to sign or to agree on a secret |
+| `kmip_create_key_pair_request_set_algorithm_of(...)` | A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one |
+
+What is not of the table is `KMIP_STATUS_INVALID_REQUEST`, and nothing is sent:
+an RSA pair of 1024 bits, an AES key to sign, a curve whose name does not say
+its length. `kmip_create_request_set_symmetric_key` and
+`kmip_create_key_pair_request_set_algorithm` make any other key, with the usage
+that the program says.
+
+`kmip_attributes_add_active` makes the new object *Active*, ready to use, in
+the same request, so that no program finds it half made; it is also of the
+other calls that create, and of *Register*. It is an *Activation Date* that has
+passed, one hour ago (KMIP 2.1 §4.57). **The answer does not have the state.**
+If a server does not take the date as one that has passed, because its clock is
+more than an hour behind for example, the object is there and is *Pre-Active*,
+and using it fails with *Wrong Key Lifecycle State*. `kmip_get_attributes` with
+`kmip_item_attribute_reference(KMIP_TAG_STATE)` says its state, and
+`kmip_activate` activates it.
+
+- **X25519, X448 and the curves for a secret** have *Key Agreement* and *Derive
+  Key*, the operation of KMIP that agrees on it.
+- **ML-KEM and its hybrids** have *Key Agreement* in both keys: KMIP has no
+  usage for encapsulating. They go without a length, as ML-DSA and SLH-DSA do.
+
 ## Attributes
 
 How a list of attributes is built and read is in

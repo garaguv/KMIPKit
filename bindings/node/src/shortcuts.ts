@@ -11,9 +11,12 @@ import { Attributes } from './attributes.ts';
 import { Tag } from './constants.ts';
 import { Item } from './item.ts';
 import type { VendorAttributeName } from './item.ts';
-import { kindOf, list } from './values.ts';
+import { attempt, withArena } from './errors.ts';
+import { lib } from './native.ts';
+import { flag, kindOf, list, number } from './values.ts';
 
-/** The attributes of a request: those the shortcut adds, first, then a copy of `given`. `given`
+/** The attributes of a request: those of `start`, if there are, and those the shortcut adds, first,
+ * then a copy of `given`. `given`
  * itself, unchanged, if the shortcut adds none. */
 export function attributes(
   given: Attributes | null | undefined,
@@ -22,20 +25,82 @@ export function attributes(
     length?: number | null | undefined;
     name?: string | null | undefined;
     usage?: number | null | undefined;
+    active?: boolean | null | undefined;
   },
+  start?: Attributes,
 ): Attributes | null | undefined {
   const { algorithm, length, name, usage } = add;
-  if (algorithm == null && length == null && name == null && usage == null) return given;
+  const active = flag(add.active ?? false, 'active');
+  const none = algorithm == null && length == null && name == null && usage == null && !active;
+  if (none && start === undefined) return given;
   if (given != null && !(given instanceof Attributes)) {
     throw new TypeError(`attributes are Attributes, not ${kindOf(given)}`);
   }
-  const made = new Attributes();
+  const made = start ?? new Attributes();
   if (algorithm != null) made.addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, algorithm);
   if (length != null) made.addInteger(Tag.CRYPTOGRAPHIC_LENGTH, length);
   if (name != null) made.addName(name);
   if (usage != null) made.addUsage(usage);
+  if (active) made.addActive();
   if (given != null) made.addCopies(given);
   return made;
+}
+
+type Rest = Parameters<typeof attributes>[1];
+
+/** The attributes of a new key of a kind, which the library fills, with the rest as `attributes`
+ * adds it. */
+export function key(
+  kind: 'aes_key_for' | 'hmac_key',
+  [first, second]: readonly [number, number],
+  given: Attributes | null | undefined,
+  rest: Rest,
+): Attributes | null | undefined {
+  const [made, one, two] = [new Attributes(), whole(first), whole(second)];
+  withArena((arena) => {
+    attempt(arena, (error) =>
+      kind === 'hmac_key'
+        ? lib().kmip_create_request_set_hmac_key(null, made.handle, one, two, error)
+        : lib().kmip_create_request_set_aes_key_for(null, made.handle, one, two, error),
+    );
+  });
+  return attributes(given, rest, made);
+}
+
+/** The same of a new pair of a kind: one of its three lists, the common one (0), that of the private
+ * key (1) or that of the public one (2). */
+export function pair(
+  kind: 'rsa' | 'ec' | 'algorithm_of',
+  [first, second]: readonly [number, number?],
+  which: 0 | 1 | 2,
+  given: Attributes | null | undefined,
+  rest: Rest,
+): Attributes | null | undefined {
+  const lists = [new Attributes(), new Attributes(), new Attributes()] as const;
+  const [common, own, open] = [lists[0].handle, lists[1].handle, lists[2].handle];
+  const [one, two] = [whole(first), whole(second ?? 0)];
+  withArena((arena) => {
+    attempt(arena, (error) =>
+      kind === 'rsa'
+        ? lib().kmip_create_key_pair_request_set_rsa(null, common, own, open, one, two, error)
+        : kind === 'ec'
+          ? lib().kmip_create_key_pair_request_set_ec(null, common, own, open, one, two, error)
+          : lib().kmip_create_key_pair_request_set_algorithm_of(
+              null,
+              common,
+              own,
+              open,
+              one,
+              error,
+            ),
+    );
+  });
+  return attributes(given, rest, lists[which]);
+}
+
+/** A length, or a value of an enumeration of KMIP: all fit in it. */
+function whole(value: number): number {
+  return number(value, 'int32_t', 'a length or an enumeration');
 }
 
 /** The identifier a shortcut was given. Without one a server takes the object an earlier request of the

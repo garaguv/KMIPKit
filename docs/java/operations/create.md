@@ -39,6 +39,10 @@ System.out.println("created " + created.text());
 The key is *Pre-Active*: it cannot be used until the program
 [activates](activate.md) it.
 
+`createAesKeyFor` and others like it say the usage by what the key is for, and
+`.active()` makes it *Active* in the same request: [keys made for one
+thing](../keys.md#keys-made-for-one-thing).
+
 ## Advanced example
 
 A key that can be used at once and that never leaves the server. Its

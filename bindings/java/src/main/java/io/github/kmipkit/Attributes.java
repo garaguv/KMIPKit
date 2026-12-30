@@ -101,6 +101,36 @@ public final class Attributes extends StandardAttributes implements Iterable<Ite
     }
 
     /**
+     * Adds an <em>Activation Date</em> that has passed (one hour ago), which makes
+     * the new object <em>Active</em>, ready to use, in the one request that makes
+     * it, without an <em>Activate</em>. Of a pair, in the common attributes. The
+     * answer does not have the state: {@link CreateCall#active()} says how to look.
+     *
+     * @return this list
+     */
+    public Attributes addActive() {
+        MemorySegment list = Native.kmip_attributes_new();
+        try {
+            Native.kmip_attributes_add_active(list);
+            for (Item item : copied(list)) {
+                addItem(item);
+            }
+            return this;
+        } finally {
+            Native.kmip_attributes_free(list);
+        }
+    }
+
+    /** What a list of the library has, as a list built here. */
+    static Attributes copied(MemorySegment list) {
+        Attributes made = new Attributes();
+        for (Item item : read(list)) {
+            made.addItem(item);
+        }
+        return made;
+    }
+
+    /**
      * Adds an attribute whose value is a Long Integer.
      *
      * @param tag the attribute

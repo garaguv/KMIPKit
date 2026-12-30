@@ -57,6 +57,11 @@ them.
 | `create_symmetric_key(algorithm, length)` | `createSymmetricKey(algorithm, length)` | *Create* of a *Symmetric Key* |
 | `create_aes_key(length)` | `createAesKey(length)` | the same, AES |
 | `create_key_pair(algorithm, length)` | `createKeyPair(algorithm, length)` | *Create Key Pair* |
+| `create_aes_key_for(length, purpose)` | `createAesKeyFor(length, purpose)` | *Create* |
+| `create_hmac_key(hashing_algorithm, length)` | `createHmacKey(hashingAlgorithm, length)` | *Create* |
+| `create_rsa_key_pair(length, purpose)` | `createRsaKeyPair(length, purpose)` | *Create Key Pair* |
+| `create_ec_key_pair(curve, purpose)` | `createEcKeyPair(curve, purpose)` | *Create Key Pair* |
+| `create_key_pair_of(algorithm)` | `createKeyPairOf(algorithm)` | *Create Key Pair* |
 | `register(object)` | `register(object)` | *Register*, the *Object Type* read from the object |
 | `locate()` | `locate()` | *Locate*. A `name` of `null` or `undefined` is none, and finds every object |
 | `get(id)`, `get_attributes(id)` | `get(key)`, `getAttributes(key)` | *Get*, *Get Attributes* |
@@ -83,6 +88,7 @@ The other operations take only the object with their fields:
 | `.name(private, public)` | `createKeyPair` | `name: ['signing', 'verifying']`; one name for both is a `TypeError`: in KMIP a name is of one object only |
 | `.usage(mask)` | `create*`, `register` | `usage: CryptographicUsageMask.ENCRYPT` |
 | `.usage(private, public)` | `createKeyPair` | `usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY]` |
+| `.active()` | `create*`, `register` | `active: true`: an *Activation Date* that has passed: the object is *Active* at once |
 | `.attribute(attribute)` | the same as `.name` | `attributes`; `commonAttributes`, `privateKeyAttributes`, `publicKeyAttributes` for a pair |
 | `.vendor_attribute(name, value)` | the same | `attributes: new Attributes().addVendorAttribute(name, value)`: the name of a [vendor attribute](vendors.md#vendor-attributes-by-vendor-and-name) and its value |
 | `.attribute(tag)` | `getAttributes` | `attributeReferences: [Tag.STATE, Tag.NAME]` |

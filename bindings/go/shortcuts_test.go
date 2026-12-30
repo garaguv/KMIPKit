@@ -516,6 +516,11 @@ var (
 		"create_symmetric_key": {"NewSymmetricKeyRequest", "operations.CreateSymmetricKey"},
 		"create_aes_key":       {"NewAESKeyRequest", "operations.CreateAESKey"},
 		"create_key_pair":      {"NewCreateKeyPairRequest"},
+		"create_aes_key_for":   {"NewAESKeyForRequest", "operations.CreateAESKeyFor"},
+		"create_hmac_key":      {"NewHMACKeyRequest", "operations.CreateHMACKey"},
+		"create_rsa_key_pair":  {"NewRSAKeyPairRequest", "operations.CreateRSAKeyPair"},
+		"create_ec_key_pair":   {"NewECKeyPairRequest", "operations.CreateECKeyPair"},
+		"create_key_pair_of":   {"NewKeyPairOfRequest", "operations.CreateKeyPairOf"},
 		"register":             {"NewRegisterRequest"},
 		"locate":               {"NewLocateRequest"},
 		"get":                  {"NewGetRequest"},
@@ -542,6 +547,7 @@ var (
 		"attribute":              "WithAttribute",
 		"usage":                  "WithUsage",
 		"usage(private, public)": "WithKeyPairUsage",
+		"active":                 "WithActive",
 		"private_key_attribute":  "WithPrivateKeyAttribute",
 		"public_key_attribute":   "WithPublicKeyAttribute",
 		"maximum_items":          "WithMaximumItems",
@@ -575,23 +581,25 @@ func TestShortcutsParity(t *testing.T) {
 	for _, m := range row.FindAllStringSubmatch(starts, -1) {
 		all = append(all, m[1])
 	}
-	if len(all) != 24 {
-		t.Fatalf("docs/rust/shortcuts.md marks %d starts \"all\", not 24: %v", len(all), all)
+	if len(all) != 29 {
+		t.Fatalf("docs/rust/shortcuts.md marks %d starts \"all\", not 29: %v", len(all), all)
 	}
 
-	// The doc comment of each name, read from shortcuts.go.
+	// The doc comment of each name, read from the two files that have them.
 	comments := map[string]string{}
-	parsed, err := parser.ParseFile(token.NewFileSet(), "shortcuts.go", nil, parser.ParseComments)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, declaration := range parsed.Decls {
-		if function, ok := declaration.(*ast.FuncDecl); ok && function.Doc != nil {
-			name := function.Name.Name
-			if function.Recv != nil {
-				name = "operations." + name
+	for _, file := range []string{"shortcuts.go", "keys.go"} {
+		parsed, err := parser.ParseFile(token.NewFileSet(), file, nil, parser.ParseComments)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, declaration := range parsed.Decls {
+			if function, ok := declaration.(*ast.FuncDecl); ok && function.Doc != nil {
+				name := function.Name.Name
+				if function.Recv != nil {
+					name = "operations." + name
+				}
+				comments[name] = function.Doc.Text()
 			}
-			comments[name] = function.Doc.Text()
 		}
 	}
 	page := readPage(t, "docs/go/shortcuts.md")
@@ -604,7 +612,7 @@ func TestShortcutsParity(t *testing.T) {
 		for _, goName := range goNames {
 			comment, ok := comments[goName]
 			if !ok {
-				t.Errorf("%s (Rust %s) is not in shortcuts.go", goName, rust)
+				t.Errorf("%s (Rust %s) is not in shortcuts.go nor in keys.go", goName, rust)
 				continue
 			}
 			if !strings.Contains(comment, "Rust: `client."+rust+"(") {

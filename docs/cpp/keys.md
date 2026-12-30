@@ -33,6 +33,55 @@ client.retire(
     Structures::revocation_reason(spec::RevocationReasonCode::CessationOfOperation));
 ```
 
+## Keys made for one thing
+
+One call makes a key, or a pair, of one kind, with the usage that its purpose
+needs and nothing else: a key that encrypts does not wrap, and the public key
+of a pair that signs only verifies. The purpose is `KeyPurpose::Encrypt`,
+`KeyPurpose::Wrap`, `KeyPurpose::Sign` or `KeyPurpose::KeyAgreement`.
+
+```cpp
+auto made = client.create_aes_key_for(256, kmipkit::KeyPurpose::Encrypt)
+    .name("payments")
+    .active()
+    .send();
+auto signer = client.create_ec_key_pair(kmipkit::spec::RecommendedCurve::P256, kmipkit::KeyPurpose::Sign)
+    .name("signer", "signer-public")
+    .active()
+    .send();
+// KMIP 3.0.
+auto of_tomorrow = client.create_key_pair_of(kmipkit::spec::CryptographicAlgorithm::MLDSA65).active().send();
+```
+
+| | |
+|---|---|
+| `create_aes_key_for(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
+| `create_hmac_key(hashing_algorithm, length)` | A key of 112 bits or more, to make and verify HMAC codes |
+| `create_rsa_key_pair(length, purpose)` | An RSA pair of 2048 bits or more, to sign, to encrypt or to wrap |
+| `create_ec_key_pair(curve, purpose)` | A pair of a curve of 224 bits or more, with its length, to sign or to agree on a secret |
+| `create_key_pair_of(algorithm)` | A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one |
+
+What is not of the table is an error of the kind `InvalidRequest`, and nothing
+is sent: an RSA pair of 1024 bits, an AES key to sign, a curve whose name does
+not say its length. `create_symmetric_key` and `create_key_pair` make any other
+key, with the usage that the program says.
+
+`.active()` makes the new object *Active*, ready to use, in the same request,
+so that no program finds it half made; it is also of the other calls that
+create, and of *Register*. It is an *Activation Date* that has passed, one hour
+ago (KMIP 2.1 §4.57). **The answer does not have the state.** If a server does
+not take the date as one that has passed, because its clock is more than an
+hour behind for example, the object is there and is *Pre-Active*, and using it
+fails with *Wrong Key Lifecycle State*.
+`client.get_attributes(id).attribute(Tag::State)` says its state, and
+`client.activate(id)` activates it. In the request form, `Attributes::active()`
+adds it.
+
+- **X25519, X448 and the curves for a secret** have *Key Agreement* and *Derive
+  Key*, the operation of KMIP that agrees on it.
+- **ML-KEM and its hybrids** have *Key Agreement* in both keys: KMIP has no
+  usage for encapsulating. They go without a length, as ML-DSA and SLH-DSA do.
+
 ## Attributes
 
 Read attributes with `get_attributes`, mutate them with `add_attribute`,

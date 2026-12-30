@@ -216,6 +216,27 @@ pub unsafe extern "C" fn kmip_attributes_add_usage(
     })
 }
 
+/// Adds an *Activation Date* that has passed (one hour ago), which makes the new
+/// object *Active*, ready to use, in the one request that creates or registers
+/// it, without an *Activate* (KMIP 2.0, 2.1 and 3.0, the state model): Rust's
+/// `.active()`. Of a pair, in the common attributes.
+///
+/// The answer does not have the state. If a server does not take the date as one
+/// that has passed, the object is there and is *Pre-Active*: *Get Attributes*
+/// with `kmip_item_attribute_reference(KMIP_TAG_STATE)` says so, and
+/// `kmip_activate` activates it. False if `attributes` is null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_attributes_add_active(attributes: *mut kmip_attributes) -> bool {
+    guard_value(false, || match Attribute::already_active() {
+        Attribute::ActivationDate(date) => add(
+            attributes,
+            Tag::ActivationDate.value(),
+            Value::DateTime(date),
+        ),
+        _ => false,
+    })
+}
+
 /// Adds an attribute whose value is a Long Integer.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_attributes_add_long_integer(

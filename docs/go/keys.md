@@ -124,6 +124,65 @@ Key Pair* rotates a pair, `kmipkit.NewReKeyKeyPairRequest(privateKey)`. A secret
 is a *Secret Data* object, and which algorithms and lengths a server makes
 is the server's to say (*Query*, or its documentation).
 
+## Keys made for one thing
+
+One call makes a key, or a pair, of one kind, with the usage that its purpose
+needs and nothing else: a key that encrypts does not wrap, and the public key
+of a pair that signs only verifies. The purpose is a
+`KeyPurpose`: `KeyPurposeEncrypt`, `KeyPurposeWrap`, `KeyPurposeSign` or
+`KeyPurposeKeyAgreement`.
+
+```go
+func makeKeys(ctx context.Context, client *kmipkit.Client) error {
+	_, err := client.CreateAESKeyFor(ctx, 256, kmipkit.KeyPurposeEncrypt,
+		kmipkit.WithName("payments"), kmipkit.WithActive())
+	if err != nil {
+		return err
+	}
+	_, err = client.CreateECKeyPair(ctx, kmipkit.RecommendedCurveP256, kmipkit.KeyPurposeSign,
+		kmipkit.WithKeyPairName("signer", "signer-public"), kmipkit.WithActive())
+	if err != nil {
+		return err
+	}
+	// KMIP 3.0.
+	_, err = client.CreateKeyPairOf(ctx, kmipkit.CryptographicAlgorithmMLDSA65, kmipkit.WithActive())
+	return err
+}
+```
+
+| | |
+|---|---|
+| `CreateAESKeyFor(length, purpose)` | An AES key of 128, 192 or 256 bits, to encrypt or to wrap |
+| `CreateHMACKey(hashingAlgorithm, length)` | A key of 112 bits or more, to make and verify HMAC codes |
+| `CreateRSAKeyPair(length, purpose)` | An RSA pair of 2048 bits or more, to sign, to encrypt or to wrap |
+| `CreateECKeyPair(curve, purpose)` | A pair of a curve of 224 bits or more, with its length, to sign or to agree on a secret |
+| `CreateKeyPairOf(algorithm)` | A pair of an algorithm whose name says all: Ed25519, Ed448, ML-DSA and SLH-DSA, to sign; X25519 and X448, to agree on a secret; ML-KEM and its hybrids, to encapsulate one |
+
+What is not of the table is an error that is `StatusInvalidRequest`, and
+nothing is sent: an RSA pair of 1024 bits, an AES key to sign, a curve whose
+name does not say its length. `NewSymmetricKeyRequest` and
+`NewCreateKeyPairRequest` make any other key, with the usage that the program
+says.
+
+Each has a function that gives its request, for a batch: `NewAESKeyForRequest`,
+`NewHMACKeyRequest`, `NewRSAKeyPairRequest`, `NewECKeyPairRequest`,
+`NewKeyPairOfRequest`.
+
+`kmipkit.WithActive()` makes the new object *Active*, ready to use, in the same
+request, so that no program finds it half made; it is also of the other calls
+that create, and of *Register*. It is an *Activation Date* that has passed, one
+hour ago (KMIP 2.1 §4.57). **The answer does not have the state.** If a server
+does not take the date as one that has passed, because its clock is more than
+an hour behind for example, the object is there and is *Pre-Active*, and using
+it fails with *Wrong Key Lifecycle State*. *Get Attributes* with
+`kmipkit.WithAttributeReference(kmipkit.TagState)` says its state, and
+*Activate* activates it. In the request form, `Attributes.AddActive` adds it.
+
+- **X25519, X448 and the curves for a secret** have *Key Agreement* and *Derive
+  Key*, the operation of KMIP that agrees on it.
+- **ML-KEM and its hybrids** have *Key Agreement* in both keys: KMIP has no
+  usage for encapsulating. They go without a length, as ML-DSA and SLH-DSA do.
+
 ## Attributes
 
 Every object has attributes: some the server sets (*State*, *Initial

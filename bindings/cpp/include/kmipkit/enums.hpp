@@ -170,6 +170,22 @@ enum class TimeStamp : std::uint32_t {
     At = 3u,
 };
 
+/// What a new key is for, which decides its Cryptographic Usage Mask: what that needs, and
+/// nothing else.
+enum class KeyPurpose : std::uint32_t {
+    /// To encrypt and decrypt data. Of a pair, the public key encrypts and the private one
+    /// decrypts.
+    Encrypt = 1u,
+    /// To wrap and unwrap other keys. Of a pair, the public key wraps and the private one
+    /// unwraps.
+    Wrap = 2u,
+    /// To sign, with the private key, and to verify, with the public one.
+    Sign = 3u,
+    /// To agree on a secret with the key of another: Key Agreement, and Derive Key, the operation
+    /// of KMIP that does it.
+    KeyAgreement = 4u,
+};
+
 /// The cloud a key is wrapped for (`Byok`). From 1.3.0 on.
 enum class Cloud : std::uint32_t {
     /// AWS KMS: the encrypted key material of `aws kms import-key-material`.

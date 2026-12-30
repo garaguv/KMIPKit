@@ -34,11 +34,17 @@ arguments do not say. They are the same in every language.
 | `create_symmetric_key(algorithm, length)` | *Create* | *Object Type* *Symmetric Key*; the attributes *Cryptographic Algorithm* and *Cryptographic Length*, first in the list |
 | `create_aes_key(length)` | *Create* | as `create_symmetric_key`, with the algorithm *AES* |
 | `create_key_pair(algorithm, length)` | *Create Key Pair* | *Cryptographic Algorithm* and *Cryptographic Length* in the *Common Attributes* (both keys) |
+| `create_aes_key_for(length, purpose)` | *Create* | as `create_aes_key`, and a *Cryptographic Usage Mask*: *Encrypt* and *Decrypt*, or *Wrap Key* and *Unwrap Key* |
+| `create_hmac_key(hashing_algorithm, length)` | *Create* | as `create_symmetric_key`, with the HMAC of that hash, and the usage *MAC Generate* and *MAC Verify* |
+| `create_rsa_key_pair(length, purpose)` | *Create Key Pair* | as `create_key_pair`, with *RSA*, and the usage of each key: *Sign* and *Verify*, *Decrypt* and *Encrypt*, or *Unwrap Key* and *Wrap Key* |
+| `create_ec_key_pair(curve, purpose)` | *Create Key Pair* | *Cryptographic Algorithm* (*EC* to sign, *ECDH* to agree on a secret), the *Cryptographic Length* in the name of the curve and *Cryptographic Domain Parameters* with it; the usage *Sign* and *Verify*, or in both keys *Key Agreement* and *Derive Key* |
+| `create_key_pair_of(algorithm)` | *Create Key Pair* | *Cryptographic Algorithm*; *Cryptographic Length* only for Ed25519 and X25519 (256) and Ed448 and X448 (448); the usage *Sign* and *Verify*, in both keys *Key Agreement* and *Derive Key* (X25519, X448), or in both *Key Agreement* (ML-KEM and its hybrids) |
 | `register(object)` | *Register* | *Object Type*, read from the object (a *Symmetric Key* object is of type *Symmetric Key*) |
 | `.name(text)` | the calls that take attributes | the attribute *Name*, of type *Uninterpreted Text String*. Not of a key pair, which is two objects: in KMIP a name is of one object only. A *Name* added to a list of attributes without its type (type 0 in C, Java, C#, Python, Go and Node.js; the argument left out in C++) is the same |
 | `.name(private, public)` | *Create Key Pair* | a *Name* in the *Private Key Attributes* and one in the *Public Key Attributes* |
 | `.usage(mask)` | *Create*, *Register* | the attribute *Cryptographic Usage Mask* |
 | `.usage(private, public)` | *Create Key Pair* | a *Cryptographic Usage Mask* in the *Private Key Attributes* and one in the *Public Key Attributes* |
+| `.active()` | *Create*, *Create Key Pair* (both keys), *Register* | an *Activation Date* of one hour ago, so that the object is *Active* as soon as it is made |
 | `.attribute(tag)` | *Get Attributes* | an *Attribute Reference* to the attribute of that tag; an *Attribute Reference* given instead of the tag is sent as it is ([a tag or an Attribute Reference](#a-tag-or-an-attribute-reference)) |
 | `delete_attribute(id, tag)` | *Delete Attribute* | the same, for the attribute to delete |
 | `.first_part()`, `.last_part()` | the cryptographic operations | *Init Indicator* true, *Final Indicator* true |
@@ -64,7 +70,7 @@ the rest there are parameters ready to use for each algorithm:
 ## Shortcuts in each language
 
 The Rust client has a call for each operation, and from 1.6.0 on so do Java, C#,
-C++ and Go. The 24 that programs write most have refinements of their own; the
+C++ and Go. The 29 that programs write most have refinements of their own; the
 others take what Rust's take, and any other field is set with `with` (in Go, in
 the request that the function gives). In Python and Node.js the method of each
 operation takes every field. C has functions for four requests, and the program

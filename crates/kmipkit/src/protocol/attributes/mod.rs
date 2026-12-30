@@ -458,6 +458,17 @@ attributes! {
 }
 
 impl Attribute {
+    /// An *Activation Date* that has passed, which makes the new object
+    /// *Active* as soon as it is there (KMIP 2.0, 2.1 and 3.0, the state model):
+    /// one hour ago, as in the test cases of OASIS, so that a server whose
+    /// clock is a little behind sees it in the past too.
+    pub fn already_active() -> Attribute {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |since| since.as_secs() as i64);
+        Attribute::ActivationDate(now - 60 * 60)
+    }
+
     /// Writes a structure with tag `tag` (usually *Attributes*) containing
     /// `attributes`, in order.
     pub fn encode_all(tag: Tag, attributes: &[Attribute], version: Version) -> Result<Ttlv> {

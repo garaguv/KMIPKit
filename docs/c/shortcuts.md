@@ -50,6 +50,11 @@ What the functions have in common:
 | `client.create_symmetric_key(algorithm, length)` | `kmip_create_request_set_symmetric_key(&request, attributes, algorithm, length, &error)` |
 | `client.create_aes_key(length)` | `kmip_create_request_set_aes_key(&request, attributes, length, &error)` |
 | `client.create_key_pair(algorithm, length)` | `kmip_create_key_pair_request_set_algorithm(&request, common_attributes, algorithm, length, &error)` |
+| `client.create_aes_key_for(length, purpose)` | `kmip_create_request_set_aes_key_for(&request, attributes, length, purpose, &error)` |
+| `client.create_hmac_key(hashing_algorithm, length)` | `kmip_create_request_set_hmac_key(&request, attributes, hashing_algorithm, length, &error)` |
+| `client.create_rsa_key_pair(length, purpose)` | `kmip_create_key_pair_request_set_rsa(&request, common, private, public, length, purpose, &error)` |
+| `client.create_ec_key_pair(curve, purpose)` | `kmip_create_key_pair_request_set_ec(&request, common, private, public, curve, purpose, &error)` |
+| `client.create_key_pair_of(algorithm)` | `kmip_create_key_pair_request_set_algorithm_of(&request, common, private, public, algorithm, &error)` |
 | `client.register(object)` | `kmip_register_request_set_object(&request, attributes, object, &error)`: the object type is the object's (`kmip_item_object_type`) |
 | `client.locate()` | a `kmip_locate_request` |
 | `client.get(id)` | `unique_identifier` of a `kmip_get_request` |
@@ -89,6 +94,7 @@ An identifier is `request.unique_identifier.text = id` (a `kmip_id`,
 | `.attribute(attribute)` | `kmip_attributes_add_item(attributes, item)`, or a `kmip_attributes_add_*` by tag |
 | `.vendor_attribute(name, value)` | `kmip_attributes_add_item` with a `kmip_item_vendor_attribute` ([vendor attributes](vendors.md)) |
 | `.usage(mask)` | `kmip_attributes_add_usage(attributes, mask)` |
+| `.active()` | `kmip_attributes_add_active(attributes)`: an *Activation Date* that has passed: the object is *Active* at once |
 | `.usage(private, public)` | `kmip_attributes_add_usage` on two more lists, `private_key_attributes` and `public_key_attributes` of the request |
 | `.private_key_attribute(a)`, `.public_key_attribute(a)` | `kmip_attributes_add_item` on those lists |
 | `.maximum_items(n)`, `.offset_items(n)` | `maximum_items`, `offset_items` (pointers to a number) of the *Locate* request |

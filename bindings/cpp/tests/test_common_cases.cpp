@@ -227,6 +227,41 @@ std::string ready_to_use(const Row& row) {
     throw std::runtime_error("not parameters of the list: " + name);
 }
 
+/// Asks for the key of a line of `keys_made_for_one_thing`, to be active.
+void make_the_key(Client& client, const Row& row) {
+    const std::string& kind = row[1];
+    const auto number = [&](std::size_t at) { return static_cast<std::int32_t>(std::stol(row[at])); };
+    const auto purpose = [&] { return static_cast<KeyPurpose>(std::stoul(row[3])); };
+    if (kind == "aes_key_for") {
+        (void)client.create_aes_key_for(number(2), purpose()).active().send();
+    } else if (kind == "hmac_key") {
+        const auto hash = static_cast<spec::HashingAlgorithm>(number(2));
+        (void)client.create_hmac_key(hash, number(3)).active().send();
+    } else if (kind == "rsa") {
+        (void)client.create_rsa_key_pair(number(2), purpose()).active().send();
+    } else if (kind == "ec") {
+        const auto curve = static_cast<spec::RecommendedCurve>(number(2));
+        (void)client.create_ec_key_pair(curve, purpose()).active().send();
+    } else if (kind == "algorithm_of") {
+        (void)client.create_key_pair_of(static_cast<spec::CryptographicAlgorithm>(number(2))).active().send();
+    } else {
+        const Bytes zeros(16);
+        (void)client.register_object(Structures::symmetric_key(Structures::key_block(
+            spec::KeyFormatType::Raw, zeros, spec::CryptographicAlgorithm::AES, 128))).active().send();
+    }
+}
+
+/// The payload, with its Activation Date, which has to be of one hour ago, as 0.
+std::string without_its_date(const Item& payload) {
+    std::string written = hex(payload.encode(Encoding::Ttlv));
+    const std::size_t at = written.find("4200010900000008") + 16;
+    const auto now = std::chrono::system_clock::now().time_since_epoch();
+    const std::int64_t ago = std::chrono::duration_cast<std::chrono::seconds>(now).count()
+        - std::stoll(written.substr(at, 16), nullptr, 16);
+    KMIP_CHECK(ago >= 3600 && ago < 3660);
+    return written.replace(at, 16, std::string(16, '0'));
+}
+
 ClientOptions nobody() {
     ClientOptions options{};
     options.host = "127.0.0.1";
@@ -878,6 +913,26 @@ int main() {
                     const Item* payload = message.child(Tag::BatchItem)->child(Tag::RequestPayload);
                     const Item* parameters = payload->child(Tag::CryptographicParameters);
                     KMIP_CHECK_EQ(hex(parameters->encode(Encoding::Ttlv)), row[2]);
+                }
+            }
+        }},
+        {"common_keys_made_for_one_thing", [] {
+            for (const auto& row : rows("keys_made_for_one_thing")) {
+                const Version version = row[0] == "2.0" ? Version::V2_0
+                    : row[0] == "2.1" ? Version::V2_1 : Version::V3_0;
+                Connected on(answered, version);
+                std::optional<ErrorKind> failed;
+                try {
+                    make_the_key(on.client, row);
+                } catch (const Error& error) {
+                    failed = error.kind();
+                }
+                const bool refused = row.back() == "refused";
+                KMIP_CHECK_EQ(failed == ErrorKind::InvalidRequest, refused);
+                KMIP_CHECK_EQ(on.sent->size(), refused ? 0u : 1u);
+                for (const Item& message : *on.sent) {
+                    const Item* payload = message.child(Tag::BatchItem)->child(Tag::RequestPayload);
+                    KMIP_CHECK_EQ(without_its_date(*payload), row.back());
                 }
             }
         }},

@@ -88,6 +88,21 @@ public final class CreateKeyPairCall<T> extends AttributesCall<CreateKeyPairRequ
         return this;
     }
 
+    /**
+     * Makes the new object Active, ready to use, in this one request, without an
+     * Activate: its Activation Date is one that has passed. The answer does not
+     * have the state. If a server does not take the date as one that has passed,
+     * the object is there and is Pre-Active: its attribute State says so, and an
+     * Activate activates it. Of both keys.
+     * Rust: {@code .active()}.
+     *
+     * @return this shortcut
+     */
+    public CreateKeyPairCall<T> active() {
+        attributes().addActive();
+        return this;
+    }
+
     private Attributes privateKey() {
         if (request().privateKeyAttributes() == null) {
             request().privateKeyAttributes(new Attributes());

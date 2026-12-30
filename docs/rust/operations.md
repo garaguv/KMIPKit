@@ -168,13 +168,21 @@ and `signature` are bytes, and `object` is a `ManagedObject`.
 
 ```rust
 use kmipkit::protocol::Identifier;
-use kmipkit::protocol::operations::DerivationParameters;
-use kmipkit::spec::{CredentialType, CryptographicAlgorithm, DerivationMethod, ObjectType, SplitKeyMethod};
+use kmipkit::protocol::operations::{DerivationParameters, KeyPurpose};
+use kmipkit::spec::{
+    CredentialType, CryptographicAlgorithm, DerivationMethod, HashingAlgorithm, ObjectType, RecommendedCurve,
+    SplitKeyMethod,
+};
 
 client.create(ObjectType::SymmetricKey);                          // Create
 client.create_symmetric_key(CryptographicAlgorithm::Aes, 256);    // Create, a symmetric key
 client.create_aes_key(256);                                       // Create, an AES key
 client.create_key_pair(CryptographicAlgorithm::Rsa, 2048);        // Create Key Pair
+client.create_aes_key_for(256, KeyPurpose::Encrypt)?;               // Create, with its usage
+client.create_hmac_key(HashingAlgorithm::Sha256, 256)?;             // Create, with its usage
+client.create_rsa_key_pair(3072, KeyPurpose::Sign)?;                // Create Key Pair, with its usage
+client.create_ec_key_pair(RecommendedCurve::P256, KeyPurpose::Sign)?; // Create Key Pair, with its usage
+client.create_key_pair_of(CryptographicAlgorithm::MlDsa65)?;        // Create Key Pair, with its usage
 client.register(object.clone());                                  // Register
 client.import(&id, object.clone());                               // Import
 client.get(&id);                                                  // Get
