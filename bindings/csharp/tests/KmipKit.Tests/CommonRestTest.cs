@@ -196,6 +196,21 @@ public sealed class CommonRestTest
         }
     }
 
+    [Fact]
+    public void CommonNamesOfAnotherVersion()
+    {
+        foreach (string[] row in Rows("names_of_another_version"))
+        {
+            Encoding encoding = row[0] == "xml" ? Encoding.Xml : Encoding.Json;
+            Item item = Item.Decode(Encoding.Ttlv, Unhex(row[1]));
+            byte[] written = item.Encode(encoding);
+            string text = System.Text.Encoding.UTF8.GetString(written);
+            Assert.True(Has(written, Unhex(row[2])), text);
+            Assert.False(Has(written, Unhex(row[3])), text);
+            Assert.Equal(item, Item.Decode(encoding, written));
+        }
+    }
+
     /// <summary>A transport that keeps what it is given.</summary>
     private sealed class InMemory : ITransport, IAsyncTransport
     {

@@ -35,7 +35,7 @@ whole. Of four it also shows what they print, and its tests run them and compare
 | [`config_secret.py`](config_secret.py) | A setting of the program that comes from the KMS: a password read by its name when the program starts, and no start without it ([the guide](../../../docs/python/keys.md#a-secret-for-the-programs-settings)). From 1.3.0 on. |
 | [`reencrypt.py`](reencrypt.py) | Change the key under encrypted data in one batch, without the plaintext reaching the program: an ephemeral *Decrypt* with the old key and an *Encrypt* of its output with the new one. |
 | [`listener.py`](listener.py) | Accept the connections a server opens and answer its *Put* and *Notify* with a `Handler`. Runs until stopped (Ctrl+C): five minutes with no server is a `TimeoutFailure`, and it accepts again; in a program where another thread calls `listener.close()`, `ListenerClosed` ends the loop. |
-| [`profiles.py`](profiles.py) | Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints. |
+| [`profiles.py`](profiles.py) | Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Eviden KMS 5.30.0, formerly Cosmian KMS); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints. |
 | [`probe.py`](probe.py) | Measure what a server needs beyond the standard from the program's own code ([the probe](../../../docs/python/probe.md)); Ctrl-C stops it and nothing is left on the server. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR`, `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION`, `KMIP_PROBE_PRODUCT_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables. |
 | [`diagnostics.py`](diagnostics.py) | Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_PYTHON` set for `kmipkit.enable_logging`). Written with the request form (`operations.CreateRequest`), the one example that is. |
 | [`request_hook.py`](request_hook.py) | A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.request_hook`, [the guide](../../../docs/python/request-hook.md)). |
@@ -65,7 +65,7 @@ its own and then for one installed on the system
 ([how the library is found](../../../docs/python/install.md#how-the-library-is-found)).
 With the package from PyPI instead (`pip install kmipkit`, a wheel with the
 library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the
-examples from the tag of that release (`python-v1.6.0`): those of this
+examples from the tag of that release (`python-v1.6.1`): those of this
 directory on `main` may use what is not released yet.
 
 The server is named with environment variables, the same ones as for the
@@ -79,7 +79,7 @@ Rust and C examples:
 | `KMIP_CERT`, `KMIP_KEY` | PEM files with the client certificate and its private key. | no client certificate |
 | `KMIP_TRACE` | Set to anything to print every message exchanged, without its secrets. | off |
 | `KMIP_CONNECTION` | `per-request`: a connection for each request, for a server that closes it after each answer; or `persistent`. | `persistent` |
-| `KMIP_PROFILE` | The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](../../../docs/python/connecting.md#a-server-that-is-not-strict-its-profile)): every example connects with it, and `certificate.py` then sends the subject in Cosmian's own structure. For `profiles.py`: the profile of the second server; the first has none. | none, standard KMIP (`profiles.py`: `Cosmian KMS 5.30.0`) |
+| `KMIP_PROFILE` | The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](../../../docs/python/connecting.md#a-server-that-is-not-strict-its-profile)): every example connects with it, and `certificate.py` then sends the subject in Eviden KMS's own structure. For `profiles.py`: the profile of the second server; the first has none. | none, standard KMIP (`profiles.py`: `Cosmian KMS 5.30.0`) |
 | `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` | For `profiles.py`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON). | `KMIP_PORT`, TLS |
 | `KMIP_PROFILE_FILE` | For `profiles.py`: a profile to load first, from its file ([loading a profile](../../../docs/python/connecting.md#loading-a-profile-from-a-file)), which `KMIP_PROFILE` can then name. | none |
 | `KMIP_LISTEN` | For `listener.py`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's certificate and key, and `KMIP_CA` the authority of the servers it accepts (all three required). | `127.0.0.1:5696` |
@@ -157,4 +157,4 @@ example.
 
 | Date | Server | Result |
 |---|---|---|
-| 2026-12-08 | Cosmian KMS 5.30.0, TTLV over TLS, KMIP 2.1 | All the examples there were then pass (those from 1.1.0 on came later, and `post_quantum.py` needs KMIP 3.0, which this server does not speak); `certificate.py` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE="Cosmian KMS 5.30.0"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`). |
+| 2026-12-08 | Eviden KMS 5.30.0, TTLV over TLS, KMIP 2.1 | All the examples there were then pass (those from 1.1.0 on came later, and `post_quantum.py` needs KMIP 3.0, which this server does not speak); `certificate.py` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE="Cosmian KMS 5.30.0"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`). |

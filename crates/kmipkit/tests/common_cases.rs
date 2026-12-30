@@ -39,8 +39,8 @@ use kmipkit::spec::{
     AdjustmentType, AlternativeNameType, AsynchronousIndicator, AttestationType,
     BatchErrorContinuationOption, CertificateType, CryptographicAlgorithm, CryptographicUsageMask,
     DerivationMethod, Enumeration, HashingAlgorithm, InteropFunction, LinkType, ObjectType,
-    Operation, QueryFunction, ResultStatus, RevocationReasonCode, SecretDataType, SplitKeyMethod,
-    Tag, value_from_name, value_in_version, value_name, value_wire_name, values_of,
+    Operation, QueryFunction, ResultReason, ResultStatus, RevocationReasonCode, SecretDataType,
+    SplitKeyMethod, Tag, value_from_name, value_in_version, value_name, value_wire_name, values_of,
 };
 use kmipkit::tape::{self, TapeFormat};
 use kmipkit::transport::tls::TlsDetails;
@@ -569,6 +569,38 @@ fn common_message_extensions() {
                 .windows(request.len())
                 .filter(|part| *part == request);
             assert_eq!(times.count(), 1);
+        }
+    }
+}
+
+#[test]
+fn common_refusal_in_another_version() {
+    for row in rows("refusal_in_another_version") {
+        let transport = Canned(hex(row[1]), Arc::default());
+        let mut client = Client::over(transport, Version::V2_1);
+        let alone = client.destroy("key").send().unwrap_err();
+        let mut batch = client.batch();
+        batch.add(&destroy("key")).unwrap();
+        for error in [alone, batch.send().unwrap_err()] {
+            if row[0] == "done" {
+                assert!(matches!(error, Error::InvalidResponse(_)), "{error:?}");
+                continue;
+            }
+            let said = error.to_string();
+            assert!(
+                said.contains("Destroy refused (Invalid Message) in KMIP 1.4"),
+                "{said}"
+            );
+            assert!(!error.nothing_was_sent());
+            assert!(error.hint().unwrap().contains("did not do what was asked"));
+            let Error::Server {
+                reason, message, ..
+            } = error
+            else {
+                panic!("{said}");
+            };
+            assert_eq!(reason.unwrap(), ResultReason::InvalidMessage);
+            assert_eq!(message.unwrap(), "it cannot be read");
         }
     }
 }
@@ -1462,6 +1494,69 @@ mod asynchronous {
             .unwrap_err();
         assert_eq!(error.kind(), ErrorKind::Timeout);
         assert!(started.elapsed() < Duration::from_secs(20));
+    }
+
+    /// Gives the same answer to every request.
+    #[derive(Clone)]
+    struct Always(Vec<u8>);
+
+    impl AsyncTransport for Always {
+        fn exchange_keeping_text<'a>(&'a mut self, _request: &'a [u8]) -> Exchange<'a> {
+            let ttlv = self.0.clone();
+            Box::pin(async move { Ok(transport::Received { ttlv, text: None }) })
+        }
+    }
+
+    /// `common_refusal_in_another_version`, with the asynchronous client and the pool, and
+    /// the agreement on the version, which each of the two clients does by itself.
+    #[tokio::test]
+    async fn a_refusal_in_another_version_through_the_asynchronous_client() {
+        for row in rows("refusal_in_another_version") {
+            let always = || Always(hex(row[1]));
+            let mut client = kmipkit::aio::Client::over(always(), Version::V2_1);
+            let pool = Pool::over(always(), Version::V2_1);
+            let mut errors = vec![
+                client.destroy("key").send().await.unwrap_err(),
+                client
+                    .send_raw(&destroy("key"), &CallOptions::new())
+                    .await
+                    .unwrap_err(),
+                pool.send(&destroy("key")).await.unwrap_err(),
+            ];
+            let mut batch = client.batch();
+            batch.add(&destroy("key")).unwrap();
+            errors.push(batch.send().await.unwrap_err());
+            for error in errors {
+                if row[0] == "done" {
+                    assert!(matches!(error, Error::InvalidResponse(_)), "{error:?}");
+                    continue;
+                }
+                let said = error.to_string();
+                assert!(
+                    said.contains("Destroy refused (Invalid Message) in KMIP 1.4"),
+                    "{said}"
+                );
+                let Error::Server {
+                    reason, message, ..
+                } = error
+                else {
+                    panic!("{said}");
+                };
+                assert_eq!(reason.unwrap(), ResultReason::InvalidMessage);
+                assert_eq!(message.unwrap(), "it cannot be read");
+            }
+            let agreed = [
+                kmipkit::aio::Client::negotiate(always()).await.map(drop),
+                Pool::negotiate(always()).await.map(drop),
+            ];
+            for error in agreed.map(Result::unwrap_err) {
+                let expected = match row[0] {
+                    "done" => ErrorKind::InvalidResponse,
+                    _ => ErrorKind::NoCommonVersion,
+                };
+                assert_eq!(error.kind(), expected, "{error}");
+            }
+        }
     }
 
     #[tokio::test]

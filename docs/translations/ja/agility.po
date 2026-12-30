@@ -230,8 +230,8 @@ msgid "From 1.1.0 on, `inventory.csv()` gives the inventory as CSV and `inventor
 msgstr "1.1.0 以降、`inventory.csv()` はインベントリを CSV として、`inventory.cbom()` は JSON の CycloneDX 1.6 CBOM として、どちらも `String` で返します（[形式](1)）。"
 
 #: docs/rust/agility.md
-msgid "What it prints against Cosmian KMS 5.30.0:"
-msgstr "Cosmian KMS 5.30.0 に対して表示されるもの:"
+msgid "What it prints against Eviden KMS (formerly Cosmian KMS) 5.30.0:"
+msgstr "Eviden KMS（旧 Cosmian KMS）5.30.0 に対して表示されるもの:"
 
 #: docs/rust/agility.md
 msgid "A task a request at a time"
@@ -406,6 +406,10 @@ msgid "With the feature `tokio`, each has its `_async`."
 msgstr "機能 `tokio` を使うと、それぞれに `_async` のものがあります。"
 
 #: docs/rust/agility.md
+msgid "What it prints against Eviden KMS 5.30.0:"
+msgstr "Eviden KMS 5.30.0 に対して表示されるもの:"
+
+#: docs/rust/agility.md
 msgid "With a pool, and with the asynchronous client"
 msgstr "プールを使う場合と、非同期クライアントを使う場合"
 
@@ -526,8 +530,8 @@ msgid "The policy is an *Opaque Object* on the server, here the KMS the keys are
 msgstr "ポリシーは、サーバー（ここでは、鍵を作る KMS）の *Opaque Object* です。プログラムは、ポリシーの管理者と同じように、それを登録し、置き換えます。サーバーでは名前が一意なので、古いオブジェクトを取り除いてから、同じ名前の新しいものを追加します。ストアは、プログラムが指示したときに更新します。オブジェクトを取り除く前に、その *Name* を読み取って確認するので、ほかの誰かのものを取り除くことはありません。"
 
 #: docs/rust/agility.md
-msgid "What it prints against Cosmian KMS 5.30.0 (the identifiers and the name change with each run):"
-msgstr "Cosmian KMS 5.30.0 に対して表示されるもの（識別子と名前は実行ごとに変わります）:"
+msgid "What it prints against Eviden KMS 5.30.0 (the identifiers and the name change with each run):"
+msgstr "Eviden KMS 5.30.0 に対して表示されるもの（識別子と名前は実行ごとに変わります）:"
 
 #: docs/rust/agility.md
 msgid "Signed policies"
@@ -762,8 +766,8 @@ msgid "The example checks its own KMS, and then has a central server ask:"
 msgstr "サンプルは、自身の KMS を検査し、次に中央サーバーに尋ねさせます。"
 
 #: docs/rust/agility.md
-msgid "What it prints against Cosmian KMS 5.31.0:"
-msgstr "Cosmian KMS 5.31.0 に対して表示されるもの:"
+msgid "What it prints against Eviden KMS 5.31.0:"
+msgstr "Eviden KMS 5.31.0 に対して表示されるもの:"
 
 #: docs/rust/agility.md
 msgid "`to_json()` of a `KmsReport`, of a `CheckAnswer`, of a `ClientReport`, of an `Inventory` and of a `CertificateInventory` is the document that [every language gives](1) (from 1.6.0 on)."
@@ -998,8 +1002,8 @@ msgid "[`policy_rotate.c`](1) does it all: it makes a key, encrypts, rotates it,
 msgstr "[`policy_rotate.c`](1) が、そのすべてを行います。鍵を作り、暗号化し、ローテーションし、古い鍵が暗号化したものを読み取り、インベントリを調べます。ローテーション:"
 
 #: docs/c/agility.md
-msgid "What it prints against Cosmian KMS 5.30.0, which deactivates the key it replaces (state 3):"
-msgstr "置き換える鍵を非アクティブ化する（状態 3）Cosmian KMS 5.30.0 に対して表示されるもの:"
+msgid "What it prints against Eviden KMS (formerly Cosmian KMS) 5.30.0, which deactivates the key it replaces (state 3):"
+msgstr "置き換える鍵を非アクティブ化する（状態 3）Eviden KMS（旧 Cosmian KMS）5.30.0 に対して表示されるもの:"
 
 #: docs/c/agility.md
 msgid "These functions, and those of the next section, use one client, and wait. Over an asynchronous pool, one call does each without waiting ([with an asynchronous pool](1))."
@@ -1178,8 +1182,8 @@ msgid "Two signatures, and whether both are good:"
 msgstr "2 つの署名と、両方が有効かどうか:"
 
 #: docs/c/agility.md
-msgid "What it prints against Cosmian KMS 5.30.0, which does not keep the plaintext between two requests of a message:"
-msgstr "1 つのメッセージの 2 つのリクエストの間で平文を保持しない、Cosmian KMS 5.30.0 に対して表示されるもの:"
+msgid "What it prints against Eviden KMS 5.30.0, which does not keep the plaintext between two requests of a message:"
+msgstr "1 つのメッセージの 2 つのリクエストの間で平文を保持しない、Eviden KMS 5.30.0 に対して表示されるもの:"
 
 #: docs/c/agility.md
 msgid "A stricter policy is first tried in Warn mode: every request still goes out, and what the policy would refuse is told to a listener. Then it is enforced (`kmip_agility_guard_set_mode`), and the same request is refused. A policy can also be replaced while the program runs (`kmip_agility_guard_set_policy`), as a store does at each new version ([`policy_rollout.c`](1)):"
@@ -1878,8 +1882,8 @@ msgid "The texts of the problems and of the inventory come from the server: esca
 msgstr "問題とインベントリのテキストはサーバーから来るものなので、サンプル（[`PolicyRotateExample.java`](1)）と同じように、端末に出力する前にエスケープしてください。"
 
 #: docs/java/agility.md
-msgid "What it prints against Cosmian KMS 5.30.0, which deactivates the key it replaces (the order of the last two lines is the server's):"
-msgstr "置き換える鍵を非アクティブ化する Cosmian KMS 5.30.0 に対して表示されるもの（最後の 2 行の順序はサーバーによります）:"
+msgid "What it prints against Eviden KMS (formerly Cosmian KMS) 5.30.0, which deactivates the key it replaces (the order of the last two lines is the server's):"
+msgstr "置き換える鍵を非アクティブ化する Eviden KMS（旧 Cosmian KMS）5.30.0 に対して表示されるもの（最後の 2 行の順序はサーバーによります）:"
 
 #: docs/java/agility.md
 msgid "These methods, like `createKey`, take a `Client`, and wait. A client lent by a `Pool` is one."
@@ -2450,8 +2454,8 @@ msgid "The texts of the problems and of the inventory come from the server: esca
 msgstr "問題とインベントリのテキストはサーバーから来るものなので、サンプル（[`PolicyRotateExample.cs`](1)）と同じように、端末に出力する前にエスケープしてください。"
 
 #: docs/csharp/agility.md
-msgid "What it prints against the repository's test server. Cosmian KMS 5.30.0 deactivates the key it replaces, so there the old one is *Deactivated*; the order of the last two lines is the server's:"
-msgstr "リポジトリのテストサーバーに対して表示されるもの。Cosmian KMS 5.30.0 は置き換える鍵を非アクティブ化するので、そこでは古い鍵は *Deactivated* です。最後の 2 行の順序はサーバーによります。"
+msgid "What it prints against the repository's test server. Eviden KMS (formerly Cosmian KMS) 5.30.0 deactivates the key it replaces, so there the old one is *Deactivated*; the order of the last two lines is the server's:"
+msgstr "リポジトリのテストサーバーに対して表示されるもの。Eviden KMS（旧 Cosmian KMS）5.30.0 は置き換える鍵を非アクティブ化するので、そこでは古い鍵は *Deactivated* です。最後の 2 行の順序はサーバーによります。"
 
 #: docs/csharp/agility.md
 msgid "These methods, like `CreateKey`, take a `Client`, and wait. A client lent by a `Pool` is one."
@@ -2550,8 +2554,8 @@ msgid "[`PolicyMigrateExample.cs`](1) does it all, in a policy that asks for 256
 msgstr "[`PolicyMigrateExample.cs`](1) が、128 ビットを求めていたところで 256 ビットを求めるポリシーを使い、そのすべてを行います。"
 
 #: docs/csharp/agility.md
-msgid "What it prints against a server that does not keep the plaintext between two requests of a message, as Cosmian KMS 5.30.0 (here, the repository's test server told to be one):"
-msgstr "Cosmian KMS 5.30.0 のように、1 つのメッセージの 2 つのリクエストの間で平文を保持しないサーバー（ここでは、そう動作するよう指示したリポジトリのテストサーバー）に対して表示されるもの:"
+msgid "What it prints against a server that does not keep the plaintext between two requests of a message, as Eviden KMS 5.30.0 (here, the repository's test server told to be one):"
+msgstr "Eviden KMS 5.30.0 のように、1 つのメッセージの 2 つのリクエストの間で平文を保持しないサーバー（ここでは、そう動作するよう指示したリポジトリのテストサーバー）に対して表示されるもの:"
 
 #: docs/csharp/agility.md
 msgid "A stricter policy is first tried in Warn mode: every request still goes out, and what the policy would refuse is told to a listener. Then it is enforced (`Mode`), and the same request is refused. A policy can also be replaced while the program runs (`SetPolicy`), as a store does at each new version ([`PolicyRolloutExample.cs`](1)):"
@@ -4778,6 +4782,10 @@ msgid "**Elsewhere, or off.** For a server that refuses the attribute, the mark 
 msgstr "**別の場所に、または無効に。** この属性を拒否するサーバーでは、マークを *Vendor Attribute*（`kmipkit`、`agility-policy`）に、または *Description*（リクエストにない場合だけ）に入れるか、どこにも入れないようにできます。そうしなければ、作成はサーバーのエラーで失敗します。マークなしで再試行することはありません。"
 
 #: docs/agility.md
+msgid "Eviden KMS (formerly Cosmian KMS) 5.30.0"
+msgstr "Eviden KMS（旧 Cosmian KMS）5.30.0"
+
+#: docs/agility.md
 msgid "Works: written by *Create*, *Create Key Pair* (on both keys) and *Register*, read back, found by *Locate*, and given by *Re-key* to the new key (2026-12-13). The [examples of every language](1) run against it every night ([`agility-examples.sh`](2)). But it refuses **two** instances in one request (`duplicate field`), which KMIP allows. The guard never sends two: a program that writes its own gets no mark (see above), and a policy cannot `fill` one."
 msgstr "機能します: *Create*、*Create Key Pair*（両方の鍵）、*Register* で書かれ、読み取れ、*Locate* で見つかり、*Re-key* で新しい鍵に与えられます（2026-12-13）。[すべての言語のサンプル](1)を、毎晩このサーバーに対して実行しています（[`agility-examples.sh`](2)）。ただし、KMIP が許している、1 つのリクエストでの **2 つ** のインスタンスを拒否します（`duplicate field`）。ガードが 2 つ送ることは決してありません。自身のものを書くプログラムはマークを得られず（上記を参照）、ポリシーで `fill` することもできません。"
 
@@ -4834,8 +4842,8 @@ msgid "The new key ends *Active*, so the next program that asks by name uses it.
 msgstr "新しい鍵は最後に *Active* になるので、次に名前で求めるプログラムはそれを使います。"
 
 #: docs/agility.md
-msgid "The old key is left as the server leaves it. The library destroys and revokes nothing. KMIP leaves it as it was; Cosmian KMS 5.30.0 deactivates it at once, and it still decrypts."
-msgstr "古い鍵は、サーバーが残す状態のままです。ライブラリは、何も破棄せず、何も失効させません。KMIP では、以前のままです。Cosmian KMS 5.30.0 はすぐに非アクティブ化しますが、復号はまだできます。"
+msgid "The old key is left as the server leaves it. The library destroys and revokes nothing. KMIP leaves it as it was; Eviden KMS 5.30.0 deactivates it at once, and it still decrypts."
+msgstr "古い鍵は、サーバーが残す状態のままです。ライブラリは、何も破棄せず、何も失効させません。KMIP では、以前のままです。Eviden KMS 5.30.0 はすぐに非アクティブ化しますが、復号はまだできます。"
 
 #: docs/agility.md
 msgid "The [mark](1) is written again on the new key, with the policies in force now."
@@ -4914,8 +4922,8 @@ msgid "Two cases stay open. If *Re-key* itself fails, and not because the server
 msgstr "決着しない場合が 2 つあります。*Re-key* 自体が失敗し、サーバーまたはリクエストフックによる拒否が理由でない場合、行われたかどうかは誰にも分かりません。接続が失われた、時間切れになった、レスポンスが保留中であると述べた、または読み取れない場合です。もう一度試す前に、名前で鍵を求め、識別子を比較してください。また、新しい鍵を *Pre-Active* のままにするサーバーで、*Re-key* と *Activate* の間にプログラムが止まると、その名前を持つ *Active* の鍵がなくなります。名前で求めたときのエラーに新しい鍵の識別子があるので、プログラムがアクティブ化します。*Offset* を待っている鍵も同じように見えるので、ライブラリがここで自分から行うことはありません。"
 
 #: docs/agility.md
-msgid "**An overlap.** With an *Offset*, in seconds, the new key becomes *Active* only when it passes. The name moves at once all the same, so until then no *Active* key has the name, and asking by name is an error: go on with the identifier of the old key. Cosmian KMS 5.30.0 deactivates the old key at once even so, which leaves **no key that encrypts** until the offset passes. Do not use an offset there. The answer says it as a problem."
-msgstr "**重なり。** 秒単位の *Offset* を指定すると、新しい鍵は、それが過ぎてから *Active* になります。それでも名前はすぐに移るので、それまでは、その名前を持つ *Active* の鍵がなく、名前で求めるとエラーになります。古い鍵の識別子を使い続けてください。Cosmian KMS 5.30.0 は、その場合でも古い鍵をすぐに非アクティブ化するので、オフセットの時間が過ぎるまで、**暗号化できる鍵がなくなります**。そこではオフセットを使わないでください。結果が、それを問題として示します。"
+msgid "**An overlap.** With an *Offset*, in seconds, the new key becomes *Active* only when it passes. The name moves at once all the same, so until then no *Active* key has the name, and asking by name is an error: go on with the identifier of the old key. Eviden KMS 5.30.0 deactivates the old key at once even so, which leaves **no key that encrypts** until the offset passes. Do not use an offset there. The answer says it as a problem."
+msgstr "**重なり。** 秒単位の *Offset* を指定すると、新しい鍵は、それが過ぎてから *Active* になります。それでも名前はすぐに移るので、それまでは、その名前を持つ *Active* の鍵がなく、名前で求めるとエラーになります。古い鍵の識別子を使い続けてください。Eviden KMS 5.30.0 は、その場合でも古い鍵をすぐに非アクティブ化するので、オフセットの時間が過ぎるまで、**暗号化できる鍵がなくなります**。そこではオフセットを使わないでください。結果が、それを問題として示します。"
 
 #: docs/agility.md
 msgid "**When it is due.** A recipe may say [`rotate_every`](1) (`90 days`), and the program asks to rotate the key if it is due. The age counts from the later of the key's *Initial Date* and *Activation Date*, which the server says, to the clock of the program's machine: a wrong clock rotates early or late. A recipe without `rotate_every` means never due. If the server does not say the dates, or one is more than five minutes in the future, that is an error and nothing is rotated."
@@ -4990,8 +4998,8 @@ msgid "A key that cannot be read is listed with its error, and the others go on;
 msgstr "読み取れない鍵は、エラーとともに一覧に載り、ほかの鍵は続きます。途中で接続が失われるか、クライアントが閉じられると、残りのそれぞれの鍵にそのエラーが付きます。サーバーが、あると述べた数より少ない鍵しか得られなかったか、同じページが繰り返された場合、インベントリは、完全ではないことを示します。2 つのページの間にほかの人が破棄した鍵が、別の鍵を隠すことがあります。鍵の数を示さないサーバーでは、それが分かりません。アーカイブされた鍵は載りません。大きなサーバーでは、鍵ごとに 1 つのリクエストが必要です。1 つの種類のオブジェクトが 1,048,576 個を超えるとエラーになります（1.3.0 以降。Rust、C、Go では 1.2.0 以降）。ページごとに別のものを返すサーバーでは、決して終わらないためです。識別子、または名前と一覧のほかの内容が 256 MiB を超えた場合もエラーです（1.6.0 以降）。証明書の一覧でも同じです。"
 
 #: docs/agility.md
-msgid "**An inventory, or the list of certificates, takes an hour at most** unless the program gives it another time limit (from 1.6.0 on). In an hour a server that answers in 10 ms gives 360,000 keys, and one far away that takes 50 ms, 72,000; a Cosmian KMS on the same machine gave some 300 each second, a million in an hour. The limit is looked at before each request, and the one under way has the time limits of the client. If the server has not ended its list by then, it is an error of the kind `InvalidResponse` that says so. If it has, the keys that were not read yet are listed with that error, as when the connection is lost, and they are not asked for: look at the `error` of each."
-msgstr "**インベントリ、または証明書の一覧にかける時間は、最長 1 時間です**。プログラムが別の制限時間を渡した場合は別です（1.6.0 以降）。1 時間で、10 ミリ秒で応答するサーバーは 360,000 個の鍵を、50 ミリ秒かかる遠くのサーバーは 72,000 個の鍵を返します。同じマシンの Cosmian KMS は毎秒約 300 個、1 時間で 100 万個を返しました。制限は各リクエストの前に確認し、処理中のものにはクライアントの制限時間が適用されます。その時点でサーバーが一覧を終えていなければ、そのことを示す `InvalidResponse` の種類のエラーになります。終えていれば、まだ読み取っていない鍵は、接続が失われたときと同じく、そのエラーとともに一覧に載り、尋ねられません。それぞれの `error` を確認してください。"
+msgid "**An inventory, or the list of certificates, takes an hour at most** unless the program gives it another time limit (from 1.6.0 on). In an hour a server that answers in 10 ms gives 360,000 keys, and one far away that takes 50 ms, 72,000; an Eviden KMS on the same machine gave some 300 each second, a million in an hour. The limit is looked at before each request, and the one under way has the time limits of the client. If the server has not ended its list by then, it is an error of the kind `InvalidResponse` that says so. If it has, the keys that were not read yet are listed with that error, as when the connection is lost, and they are not asked for: look at the `error` of each."
+msgstr "**インベントリ、または証明書の一覧にかける時間は、最長 1 時間です**。プログラムが別の制限時間を渡した場合は別です（1.6.0 以降）。1 時間で、10 ミリ秒で応答するサーバーは 360,000 個の鍵を、50 ミリ秒かかる遠くのサーバーは 72,000 個の鍵を返します。同じマシンの Eviden KMS は毎秒約 300 個、1 時間で 100 万個を返しました。制限は各リクエストの前に確認し、処理中のものにはクライアントの制限時間が適用されます。その時点でサーバーが一覧を終えていなければ、そのことを示す `InvalidResponse` の種類のエラーになります。終えていれば、まだ読み取っていない鍵は、接続が失われたときと同じく、そのエラーとともに一覧に載り、尋ねられません。それぞれの `error` を確認してください。"
 
 #: docs/agility.md
 msgid "From 1.2.0 on (1.1.0 of Rust, C and Go), an inventory can be written out in two formats, for a spreadsheet or for tools that read a bill of materials:"
@@ -5218,16 +5226,16 @@ msgid "The program gives what it keeps (the data, the identifier of its key, the
 msgstr "プログラムは、保存しているもの（データ、鍵の識別子、IV、タグ、追加認証データ、パラメーター）を渡し、使用中の鍵で暗号化した同じものを受け取ります。ライブラリは、データがどこにあるかを知りません。データを順に処理するのはプログラムで、どの鍵が古いかはインベントリが示します。"
 
 #: docs/agility.md
-msgid "**The plaintext stays in the server** by default: *Decrypt* and *Encrypt* go in one message, and the server gives only the second answer. A server may not do it: PQCToday KMIP 0.17.0 does not ([P32](1)), and Cosmian KMS 5.30.0 says it did and encrypts something else ([D27](2)). So each call first tries it with random data and reads that back. If it is not the same, the call fails with an error of its own kind, and the program's data was not sent. The message of the program's data has the random data once more, in case another server answers at the same address."
-msgstr "デフォルトでは、**平文はサーバーに留まります**: *Decrypt* と *Encrypt* を 1 つのメッセージで送り、サーバーは 2 つ目のレスポンスだけを返します。これを行わないサーバーもあります。PQCToday KMIP 0.17.0 は行わず（[P32](1)）、Cosmian KMS 5.30.0 は行ったと答えて別のものを暗号化します（[D27](2)）。そのため、それぞれの呼び出しは、まずランダムなデータで試し、それを読み取って確認します。同じでなければ、呼び出しは専用の種類のエラーで失敗し、プログラムのデータは送信されていません。同じアドレスで別のサーバーが応答する場合に備えて、プログラムのデータのメッセージにも、ランダムなデータをもう一度入れます。"
+msgid "**The plaintext stays in the server** by default: *Decrypt* and *Encrypt* go in one message, and the server gives only the second answer. A server may not do it: PQCToday KMIP 0.17.0 does not ([P32](1)), and Eviden KMS 5.30.0 says it did and encrypts something else ([D27](2)). So each call first tries it with random data and reads that back. If it is not the same, the call fails with an error of its own kind, and the program's data was not sent. The message of the program's data has the random data once more, in case another server answers at the same address."
+msgstr "デフォルトでは、**平文はサーバーに留まります**: *Decrypt* と *Encrypt* を 1 つのメッセージで送り、サーバーは 2 つ目のレスポンスだけを返します。これを行わないサーバーもあります。PQCToday KMIP 0.17.0 は行わず（[P32](1)）、Eviden KMS 5.30.0 は行ったと答えて別のものを暗号化します（[D27](2)）。そのため、それぞれの呼び出しは、まずランダムなデータで試し、それを読み取って確認します。同じでなければ、呼び出しは専用の種類のエラーで失敗し、プログラムのデータは送信されていません。同じアドレスで別のサーバーが応答する場合に備えて、プログラムのデータのメッセージにも、ランダムなデータをもう一度入れます。"
 
 #: docs/agility.md
 msgid "**Store the new data whole before you let go of the old**, and keep the old key while any data is under it. What was under a key that is destroyed never opens again."
 msgstr "**新しいデータの全体を保存してから、古いものを手放してください**。データが 1 つでも古い鍵の下にある間は、その鍵を保持してください。破棄された鍵の下にあったものは、二度と開けません。"
 
 #: docs/agility.md
-msgid "**Or it comes to the program, if the program allows it**: it is decrypted, encrypted again, decrypted once more and compared, and wiped. It is the only way with Cosmian KMS 5.30.0."
-msgstr "**または、プログラムが許可すれば、平文がプログラムに届きます**。復号し、もう一度暗号化し、もう一度復号して比較し、消去します。Cosmian KMS 5.30.0 では、これが唯一の方法です。"
+msgid "**Or it comes to the program, if the program allows it**: it is decrypted, encrypted again, decrypted once more and compared, and wiped. It is the only way with Eviden KMS 5.30.0."
+msgstr "**または、プログラムが許可すれば、平文がプログラムに届きます**。復号し、もう一度暗号化し、もう一度復号して比較し、消去します。Eviden KMS 5.30.0 では、これが唯一の方法です。"
 
 #: docs/agility.md
 msgid "What is given was opened by the server with the new key. If it could not be, the call fails, and the old data is as good as before."
@@ -5606,16 +5614,24 @@ msgid "The version verified may not be the server's. The report says both."
 msgstr "検証したバージョンが、サーバーのものとは異なることがあります。レポートは両方を示します。"
 
 #: docs/agility.md
-msgid "A *yes* may need the server's [profile](1): some keys were made only with it (🔧 in the tables of [its page](2)). On Cosmian KMS over JSON, a connection without the profile may be refused a key the check says *yes* to."
-msgstr "*yes* には、サーバーの[プロファイル](1)が必要なことがあります。一部の鍵は、それを使った場合だけ作られました（[ページ](2)の表の 🔧）。JSON での Cosmian KMS では、プロファイルのない接続で、検査が *yes* と示す鍵が拒否されることがあります。"
+msgid "A *yes* may need the server's [profile](1): some keys were made only with it (🔧 in the tables of [its page](2)). On Eviden KMS over JSON, a connection without the profile may be refused a key the check says *yes* to."
+msgstr "*yes* には、サーバーの[プロファイル](1)が必要なことがあります。一部の鍵は、それを使った場合だけ作られました（[ページ](2)の表の 🔧）。JSON での Eviden KMS では、プロファイルのない接続で、検査が *yes* と示す鍵が拒否されることがあります。"
 
 #: docs/agility.md
 msgid "An elliptic curve pair is *unknown*, unless the algorithm says the curve (Ed25519): a recipe cannot name a curve."
 msgstr "楕円曲線の鍵ペアは、アルゴリズムが曲線を示すもの（Ed25519）を除き、*unknown* です。レシピでは曲線を指定できないためです。"
 
 #: docs/agility.md
-msgid "Of the servers verified, only Cosmian KMS says what it is in a *Query*. Utimaco's ESKM and the PQCToday server do not, so what their *Query* does not settle is *unknown*."
-msgstr "検証したサーバーのうち、*Query* で自身が何であるかを述べるのは Cosmian KMS だけです。Utimaco の ESKM と PQCToday のサーバーは述べないので、その *Query* で決まらないものは *unknown* です。"
+msgid "Of the servers verified, only Eviden KMS is recognised by its *Query*. Utimaco's ESKM and the PQCToday server do not say what they are, and keytend-kmip-server and PyKMIP do not say their version, so their profiles do not identify them. What the *Query* does not settle is *unknown*."
+msgstr "検証したサーバーのうち、*Query* で認識できるのは Eviden KMS だけです。Utimaco の ESKM と PQCToday のサーバーは自身が何であるかを述べず、keytend-kmip-server と PyKMIP はバージョンを述べないので、それらのプロファイルでは識別できません。*Query* で決まらないものは *unknown* です。"
+
+#: docs/agility.md
+msgid "A program that knows its server is PyKMIP or keytend-kmip-server can say it, with a [profile](1) that it loads. For the versions of Utimaco's ESKM that have a built-in profile it cannot: that profile has a setting, and another is refused. The profile has the product as the page of the server names it, and the *Vendor Identification* that the server answers. For PyKMIP, from 1.6.1 on:"
+msgstr "自分のサーバーが PyKMIP または keytend-kmip-server であると知っているプログラムは、[プロファイル](1)を読み込んで、それを示せます。Utimaco の ESKM のうち、組み込みのプロファイルがあるバージョンでは、これはできません。そのプロファイルには設定があり、別のものは拒否されるためです。プロファイルには、サーバーのページにあるとおりの製品の名前と、サーバーが返す *Vendor Identification* を書きます。PyKMIP では、1.6.1 以降、次のとおりです:"
+
+#: docs/agility.md
+msgid "The check then compares with what was measured. With keytend-kmip-server, the *Vendor Identification* is the name of the product, and the version `\"0.10.0\"`."
+msgstr "その後、検査は測定した結果と比較します。keytend-kmip-server では、*Vendor Identification* は製品の名前で、バージョンは `\"0.10.0\"` です。"
 
 #: docs/agility.md
 msgid "How, in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). A program that registers no KMS answers that it has none to check."
@@ -5754,8 +5770,8 @@ msgid "The same examples in every language"
 msgstr "すべての言語の同じサンプル"
 
 #: docs/agility.md
-msgid "Each is a whole program. In the seven languages on the C library, the tests of the package run it against the repository's test server; the nightly run against Cosmian KMS runs them in the eight:"
-msgstr "それぞれが完全なプログラムです。C ライブラリを使う 7 つの言語では、パッケージのテストが、リポジトリのテストサーバーに対して実行します。Cosmian KMS に対する毎晩の実行では、8 つの言語で実行します。"
+msgid "Each is a whole program. In the seven languages on the C library, the tests of the package run it against the repository's test server; the nightly run against Eviden KMS runs them in the eight:"
+msgstr "それぞれが完全なプログラムです。C ライブラリを使う 7 つの言語では、パッケージのテストが、リポジトリのテストサーバーに対して実行します。Eviden KMS に対する毎晩の実行では、8 つの言語で実行します。"
 
 #: docs/agility.md
 msgid "A policy, a key by recipe, a refusal"
@@ -5958,8 +5974,8 @@ msgid "How old a key may be before [`rotate_if_due`](1) rotates it: a whole numb
 msgstr "[`rotate_if_due`](1) がローテーションするまでの、鍵の経過時間の上限: 1 以上の整数、空白 1 つ、`days` または `hours`（`day` と `hour` も可）: `90 days`、`12 hours`。最大 106,751 日（約 292 年）で、どの言語でも保持できる値です。なければ、鍵の時期は決して来ません。KMIP にローテーションの操作がない `Secret Data` には使えません。このキーを知らないバージョンのライブラリを使うプログラムは、ポリシー全体を拒否します。先にプログラムをアップグレードし、その後で公開してください。"
 
 #: docs/agility/policy-format.md
-msgid "`rotate_every` is for the program: it rotates nothing by itself, and is not sent to the server. To have the server rotate the key, if it does that, write its attributes in the recipe (`Rotate Automatic: true`, `Rotate Interval: 7776000`, of KMIP 2.1 and later), and not both: each would rotate the key in its own time. Cosmian KMS keeps those attributes and [does nothing with them by default](1)."
-msgstr "`rotate_every` はプログラムのためのものです。自分では何もローテーションせず、サーバーにも送信されません。サーバーにローテーションさせるには、サーバーが行うのであれば、その属性をレシピに書いてください（KMIP 2.1 以降の `Rotate Automatic: true`、`Rotate Interval: 7776000`）。両方は書かないでください。それぞれが独自の時期に鍵をローテーションしてしまいます。Cosmian KMS は、それらの属性を保持しますが、[デフォルトでは何もしません](1)。"
+msgid "`rotate_every` is for the program: it rotates nothing by itself, and is not sent to the server. To have the server rotate the key, if it does that, write its attributes in the recipe (`Rotate Automatic: true`, `Rotate Interval: 7776000`, of KMIP 2.1 and later), and not both: each would rotate the key in its own time. Eviden KMS (formerly Cosmian KMS) keeps those attributes and [does nothing with them by default](1)."
+msgstr "`rotate_every` はプログラムのためのものです。自分では何もローテーションせず、サーバーにも送信されません。サーバーにローテーションさせるには、サーバーが行うのであれば、その属性をレシピに書いてください（KMIP 2.1 以降の `Rotate Automatic: true`、`Rotate Interval: 7776000`）。両方は書かないでください。それぞれが独自の時期に鍵をローテーションしてしまいます。Eviden KMS（旧 Cosmian KMS）は、それらの属性を保持しますが、[デフォルトでは何もしません](1)。"
 
 #: docs/agility/policy-format.md
 msgid "Each attribute is written by its name, with its value:"

@@ -294,7 +294,17 @@ impl Failed {
             Error::Server {
                 reason: Some(reason),
                 ..
-            } if reason.known() == Some(ResultReason::ItemNotFound) => Failed::Gone(why),
+            } if matches!(
+                reason.known(),
+                Some(
+                    ResultReason::ItemNotFound
+                        | ResultReason::ObjectNotFound
+                        | ResultReason::ObjectDestroyed
+                )
+            ) =>
+            {
+                Failed::Gone(why)
+            }
             Error::Server { .. } | Error::Refused(_) => Failed::Answer(why),
             _ => Failed::Broken(why),
         }

@@ -46,6 +46,7 @@ use std::fmt;
 
 use super::credential::{Credential, Nonce};
 use super::fields::{self, Reader, Result, Writer};
+use super::operations::ProtocolVersion;
 use super::{Enumerated, Error};
 use crate::codec::Hidden;
 use crate::spec::{
@@ -295,6 +296,13 @@ pub fn request_version(request: &Ttlv) -> Option<Version> {
     message_version(request, Tag::RequestMessage, Tag::RequestHeader).ok()
 }
 
+/// The version the header of a message says, a request or a response. `None` for
+/// another item, or a version this library does not have.
+pub(crate) fn version_of(message: &Ttlv) -> Option<Version> {
+    request_version(message)
+        .or_else(|| message_version(message, Tag::ResponseMessage, Tag::ResponseHeader).ok())
+}
+
 impl RequestHeader {
     /// A header with only the protocol version.
     pub fn new(version: Version) -> RequestHeader {
@@ -531,6 +539,49 @@ impl ResponseMessage {
     /// Reads a *Response Message* structure.
     pub fn decode(item: &Ttlv) -> Result<ResponseMessage> {
         let version = message_version(item, Tag::ResponseMessage, Tag::ResponseHeader)?;
+        ResponseMessage::decode_in(item, version)
+    }
+
+    /// The answer in `version`, that of its header, which this library does not speak, of a server that refused all it was asked: a server that cannot read
+    /// a request, or not its version, may answer so. What says why is written the
+    /// same in every version. `None` if anything may have been done: a payload is never
+    /// read as if it were of another version, and one beside a refusal, or a value to
+    /// ask later with, contradicts it. `None` too if there is no such version of KMIP, and
+    /// if it does not answer what was `asked`: it is one refusal of the whole message,
+    /// which names no operation, or one of each request, in order.
+    pub(crate) fn refusal_in_another_version(
+        item: &Ttlv,
+        version: ProtocolVersion,
+        asked: &[Enumerated<Operation>],
+    ) -> Option<ResponseMessage> {
+        if version.major < 1 || version.minor < 0 {
+            return None;
+        }
+        // Up to 2.1 a header has a Batch Count.
+        let like = if version.major < 3 {
+            Version::V2_0
+        } else {
+            Version::V3_0
+        };
+        let message = ResponseMessage::decode_in(item, like).ok()?;
+        let refused = |item: &ResponseBatchItem| {
+            item.result_status == ResultStatus::OperationFailed
+                && item.payload.is_none()
+                && item.asynchronous_correlation_value.is_none()
+        };
+        let answers = match message.batch_items.as_slice() {
+            [item] if item.operation.is_none() => true,
+            items => {
+                let same = |(item, asked): (&ResponseBatchItem, &Enumerated<Operation>)| {
+                    item.operation.is_none_or(|operation| operation == *asked)
+                };
+                items.len() == asked.len() && items.iter().zip(asked).all(same)
+            }
+        };
+        (answers && message.batch_items.iter().all(refused)).then_some(message)
+    }
+
+    fn decode_in(item: &Ttlv, version: Version) -> Result<ResponseMessage> {
         let mut message = Reader::new(item, Tag::ResponseMessage, version)?;
         let (header, batch_count) =
             ResponseHeader::decode(message.required(Tag::ResponseHeader)?, version)?;

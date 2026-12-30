@@ -42,8 +42,8 @@ msgid "Pure managed C#. A key store, or a provider that `SslStream` could use: t
 msgstr "纯托管的 C# 实现；密钥库，或 `SslStream` 可以使用的 provider：各操作由服务器执行。`System.Security.Cryptography` 的两个类，即 [`KmipRsa` 和 `KmipECDsa`](1)，使用留在 KMS 中的密钥。在程序中计算的是[信封加密和盲索引](2)，这两个类、`KmipEd25519` 或 [`JwsKey`](3) 中只需要公钥的内容，以及要签名的长消息的哈希。.NET 没有相应类的 Ed25519 密钥是 [`KmipEd25519`](4)。KMIP 服务器。"
 
 #: docs/csharp.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.6.0`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "版本 1.6.0（第一个稳定发布版本为 1.0.0）：在 NuGet 上为 `KmipKit`，Git 标签为 `csharp-v1.6.0`，并有[变更日志](1)。该软件包需要相同 ABI（`Abi.AbiVersion`，2）的 `kmipkit_c`，后者单独以 `c-v1.6.0` 发布（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
+msgid "Version 1.6.1 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.6.1`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against five servers so far ([what was tested](4)). See [stability](5)."
+msgstr "版本 1.6.1（第一个稳定发布版本为 1.0.0）：在 NuGet 上为 `KmipKit`，Git 标签为 `csharp-v1.6.1`，并有[变更日志](1)。该软件包需要相同 ABI（`Abi.AbiVersion`，2）的 `kmipkit_c`，后者单独以 `c-v1.6.1` 发布（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对五台服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
 
 #: docs/csharp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
@@ -78,8 +78,8 @@ msgid "A whole program: connect, have the server make a key, read it back, destr
 msgstr "一个完整的程序：连接，让服务器创建一个密钥，读回它，销毁它。它就是 [`examples/Quickstart.cs`](1) 所做的事，在这里写成新项目的 `Program.cs`；该示例还从 `KMIP_PROFILE` 取得服务器的 profile。"
 
 #: docs/csharp.md
-msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Cosmian KMS 5.30.0, which writes some attributes and names its own way, pass it via `ClientOptions.WithProfile`:"
-msgstr "**并非在所有方面都遵循 KMIP 的服务器**需要其 profile：即库针对该产品和版本所具有的设置，这样程序本身仍符合标准。对于以自有方式书写某些属性和名称的 Cosmian KMS 5.30.0，请通过 `ClientOptions.WithProfile` 给出它："
+msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Eviden KMS (formerly Cosmian KMS) 5.30.0, which writes some attributes and names its own way, pass it via `ClientOptions.WithProfile`:"
+msgstr "**并非在所有方面都遵循 KMIP 的服务器**需要其 profile：即库针对该产品和版本所具有的设置，这样程序本身仍符合标准。对于以自有方式书写某些属性和名称的 Eviden KMS（原名 Cosmian KMS）5.30.0，请通过 `ClientOptions.WithProfile` 给出它："
 
 #: docs/csharp.md
 msgid "Without a profile, the client speaks standard KMIP. The products and versions the library has profiles for, and what each sets, are in [a server's profile](1). When a server refuses something a profile fixes, the error's hint names the profile. `client.DetectProfile()` asks a server which product it is and names its profile, only as a suggestion, and a profile the library does not have is loaded from its file ([detecting and loading](2))."
@@ -286,8 +286,8 @@ msgid "In a .NET project"
 msgstr "在 .NET 项目中"
 
 #: docs/csharp/install.md
-msgid "The NuGet package ID is **`KmipKit`**, published to NuGet by the release workflow with the release `csharp-vX.Y.Z` ([releases](1)). The latest is 1.6.0."
-msgstr "NuGet 软件包 ID 为 **`KmipKit`**，由发布工作流随发布版本 `csharp-vX.Y.Z` 发布到 NuGet（[发布版本](1)）。最新版本为 1.6.0。"
+msgid "The NuGet package ID is **`KmipKit`**, published to NuGet by the release workflow with the release `csharp-vX.Y.Z` ([releases](1)). The latest is 1.6.1."
+msgstr "NuGet 软件包 ID 为 **`KmipKit`**，由发布工作流随发布版本 `csharp-vX.Y.Z` 发布到 NuGet（[发布版本](1)）。最新版本为 1.6.1。"
 
 #: docs/csharp/install.md
 msgid "From 1.1.0 on the package's library goes to the build output by itself (`runtimes/<rid>/native/`, or next to the program for a build for one runtime identifier). With 1.0.0, or [a library of your own](1), the program is given `kmipkit_c` from a C release archive or a build."
@@ -302,8 +302,8 @@ msgid "[The release of KMIPKit](1) has the NuGet package and the native library,
 msgstr "[KMIPKit 的发布页](1)含有 NuGet 软件包和本机库，各有自己的版本（[发布版本包含什么](2)）；在 1.3.0 及之前，每个都有自己的发布页，即 `csharp-vX.Y.Z` 和 `c-vA.B.C`。请先对照校验和与证明检查所下载的内容（[检查下载内容](3)）。"
 
 #: docs/csharp/install.md
-msgid "**The native library.** From 1.1.0 on the package has it, and this is needed only for [a library of your own](1) (and for 1.0.0). It is the one in the same release, or a newer one of its ABI. For `KmipKit` 1.6.0 it is `c-v1.6.0`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or `windows-x86_64`:"
-msgstr "**本机库。** 自 1.1.0 起软件包中已有它，只有使用[你自己的库](1)（以及 1.0.0）时才需要这一步。应使用同一发布版本中的库，或具有其 ABI 的更新的库。对于 `KmipKit` 1.6.0 为 `c-v1.6.0`。请解压适用于 `linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64` 或 `windows-x86_64` 的 `kmipkit_c-A.B.C-<platform>.tar.gz`（在 Windows 上为 `.zip`）："
+msgid "**The native library.** From 1.1.0 on the package has it, and this is needed only for [a library of your own](1) (and for 1.0.0). It is the one in the same release, or a newer one of its ABI. For `KmipKit` 1.6.1 it is `c-v1.6.1`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or `windows-x86_64`:"
+msgstr "**本机库。** 自 1.1.0 起软件包中已有它，只有使用[你自己的库](1)（以及 1.0.0）时才需要这一步。应使用同一发布版本中的库，或具有其 ABI 的更新的库。对于 `KmipKit` 1.6.1 为 `c-v1.6.1`。请解压适用于 `linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64` 或 `windows-x86_64` 的 `kmipkit_c-A.B.C-<platform>.tar.gz`（在 Windows 上为 `.zip`）："
 
 #: docs/csharp/install.md
 msgid "The headers, the static library and `kmipkit.pc` of the archive are for C programs: C# needs none of them."
@@ -618,6 +618,10 @@ msgid "HTTPS port of the server, for `ProbeExample`"
 msgstr "服务器的 HTTPS 端口，用于 `ProbeExample`"
 
 #: bindings/csharp/examples/README.md
+msgid "`5696` (Eviden KMS, formerly Cosmian KMS: `9998`)"
+msgstr "`5696`（Eviden KMS（原名 Cosmian KMS）：`9998`）"
+
+#: bindings/csharp/examples/README.md
 msgid "Set to any non-empty value for `ProbeExample` to send only requests that change nothing"
 msgstr "设为任意非空值时，`ProbeExample` 只发送不更改任何内容的请求"
 
@@ -666,8 +670,8 @@ msgid "**The guide is [`docs/csharp.md`](1)**: what it needs, a first request in
 msgstr "**指南是 [`docs/csharp.md`](1)**：需要什么、五分钟内的第一个请求、每项任务一页、每个设置、每个异常、并发、故障排查。各示例（每项任务一个）在 [`examples`](2) 中。"
 
 #: bindings/csharp/README.md
-msgid "Add the NuGet package `KmipKit` (released as `csharp-vX.Y.Z`: [releases](1)). The latest is 1.6.0."
-msgstr "加入 NuGet 软件包 `KmipKit`（以 `csharp-vX.Y.Z` 发布：[发布版本](1)）。最新版本为 1.6.0。"
+msgid "Add the NuGet package `KmipKit` (released as `csharp-vX.Y.Z`: [releases](1)). The latest is 1.6.1."
+msgstr "加入 NuGet 软件包 `KmipKit`（以 `csharp-vX.Y.Z` 发布：[发布版本](1)）。最新版本为 1.6.1。"
 
 #: bindings/csharp/README.md
 msgid "From 1.1.0 on it carries the native library `kmipkit_c` for `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` and `win-x64`; on Linux it uses the system's OpenSSL 3 when there is one, its own otherwise. Up to 1.0.0 it had none: `kmipkit_c` came from the archive of a C release, or was built from source ([installing](1))."
@@ -818,8 +822,8 @@ msgid "`ClientOptions.CheckTls` reads the files and gives everything to OpenSSL,
 msgstr "`ClientOptions.CheckTls` 会像连接时那样读取文件并把一切交给 OpenSSL，但不保留任何内容。不发送任何内容，也不查询任何名称，因此程序可以在启动时说明其配置中哪里有误："
 
 #: docs/csharp/connecting.md
-msgid "The library sends any of the three encodings over either transport. Which combinations a server accepts depends on the server: Cosmian KMS 5.30.0, for example, accepts TTLV over both and JSON over HTTPS only ([interop.md](1)). An unsupported combination shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
-msgstr "库可以通过两种传输方式中的任何一种发送三种编码中的任何一种。服务器接受哪些组合取决于服务器：例如，Cosmian KMS 5.30.0 在两种方式上都接受 TTLV，只在 HTTPS 上接受 JSON（[interop.md](1)）。不支持的组合会表现为连接关闭、HTTP 状态或超时（[故障排查](2)）。"
+msgid "The library sends any of the three encodings over either transport. Which combinations a server accepts depends on the server: Eviden KMS 5.30.0, for example, accepts TTLV over both and JSON over HTTPS only ([interop.md](1)). An unsupported combination shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
+msgstr "库可以通过两种传输方式中的任何一种发送三种编码中的任何一种。服务器接受哪些组合取决于服务器：例如，Eviden KMS 5.30.0 在两种方式上都接受 TTLV，只在 HTTPS 上接受 JSON（[interop.md](1)）。不支持的组合会表现为连接关闭、HTTP 状态或超时（[故障排查](2)）。"
 
 #: docs/csharp/connecting.md
 msgid "The HTTPS requests are performed by the native library, not `HttpClient`."
@@ -918,8 +922,8 @@ msgid "**Process-wide**: once loaded, a profile lives for the rest of the proces
 msgstr "**整个进程有效**：profile 加载之后，在进程的其余时间一直存在，任何线程的 `Profile.Find`、`Profile.All()`、`DetectProfile()` 和错误提示都能看到它。"
 
 #: docs/csharp/connecting.md
-msgid "**No silent overwrites**: loading an identical profile returns the first one; conflicting definitions for an existing product and version are refused. At most 256 profile files can be loaded per process."
-msgstr "**不会悄悄覆盖**：加载相同的 profile 会返回第一个；对已有产品和版本的相互冲突的定义会遭到拒绝。每个进程最多可以加载 256 个 profile 文件。"
+msgid "**No silent overwrites**: loading an identical profile returns the first one; conflicting definitions for an existing product and version are refused, but for a built-in one that sets nothing (from 1.6.1 on). At most 256 profile files can be loaded per process."
+msgstr "**不会悄悄覆盖**：加载相同的 profile 会返回第一个；对已有产品和版本的相互冲突的定义会遭到拒绝，唯一的例外是不设置任何内容的内置 profile（自 1.6.1 起）。每个进程最多可以加载 256 个 profile 文件。"
 
 #: docs/csharp/connecting.md
 msgid "**Wire settings only**: a profile sets only the settings under [server compatibility](1) — never TLS, credentials, host, port, `IdentifierCheck` or `KeepUnreadAnswer`."
@@ -1366,8 +1370,8 @@ msgid "`item.ProtocolVersionValue()` reads a `ProtocolVersion(Major, Minor)` fro
 msgstr "`item.ProtocolVersionValue()` 从 *Discover Versions* 中读取 `ProtocolVersion(Major, Minor)`，它的 `ToItem()` 则创建一个"
 
 #: docs/csharp/requests.md
-msgid "Cosmian KMS *Certificate Attributes*"
-msgstr "Cosmian KMS 的 *Certificate Attributes*"
+msgid "Eviden KMS (formerly Cosmian KMS) *Certificate Attributes*"
+msgstr "Eviden KMS（原名 Cosmian KMS）的 *Certificate Attributes*"
 
 #: docs/csharp/requests.md
 msgid "`KmipKit.Vendors.Cosmian.CertificateAttributes` ([vendors](1))"
@@ -1718,16 +1722,16 @@ msgid "Program: [`KeyLifecycle.cs`](1)."
 msgstr "程序：[`KeyLifecycle.cs`](1)。"
 
 #: docs/csharp/keys.md
-msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(id, reason)` does the right thing in every state (below)."
-msgstr "密钥创建时为 *Pre-Active*（还没有人可以使用它），之后变为 *Active*，并在退役时吊销（*Deactivated* 或 *Compromised*）。KMIP 只在 *Pre-Active* 或 *Deactivated* 状态下销毁对象（KMIP 2.1 §6.1.15），*Compromised* 的对象会变为 *Destroyed Compromised*（状态模型，§4.57），因此要先使 Active 的密钥停止使用（*Revoke*，或在 KMIP 3.0 中为 *Deactivate*）：这适用于每台服务器。库不检查状态；由服务器检查。服务器可能不强制执行该规则；Cosmian KMS 5.30.0 会强制执行（它以 *Wrong Key Lifecycle State* 拒绝，见[验证](1)）。KMIP 没有规定 *Re-key* 会更改旧密钥的状态：有些服务器在 Re-key 之后使其成为 Deactivated（Cosmian KMS 5.30.0 就是如此），这时不必吊销就可以销毁它。Cosmian KMS 5.30.0 还会拒绝吊销仍为 Pre-Active 的密钥，除非原因是泄露。`client.Retire(id, reason)` 在每种状态下都会采取正确的做法（见下文）。"
+msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Eviden KMS (formerly Cosmian KMS) 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Eviden KMS 5.30.0 does), and it can then be destroyed without revoking it. Eviden KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(id, reason)` does the right thing in every state (below)."
+msgstr "密钥创建时为 *Pre-Active*（还没有人可以使用它），之后变为 *Active*，并在退役时吊销（*Deactivated* 或 *Compromised*）。KMIP 只在 *Pre-Active* 或 *Deactivated* 状态下销毁对象（KMIP 2.1 §6.1.15），*Compromised* 的对象会变为 *Destroyed Compromised*（状态模型，§4.57），因此要先使 Active 的密钥停止使用（*Revoke*，或在 KMIP 3.0 中为 *Deactivate*）：这适用于每台服务器。库不检查状态；由服务器检查。服务器可能不强制执行该规则；Eviden KMS（原名 Cosmian KMS）5.30.0 会强制执行（它以 *Wrong Key Lifecycle State* 拒绝，见[验证](1)）。KMIP 没有规定 *Re-key* 会更改旧密钥的状态：有些服务器在 Re-key 之后使其成为 Deactivated（Eviden KMS 5.30.0 就是如此），这时不必吊销就可以销毁它。Eviden KMS 5.30.0 还会拒绝吊销仍为 Pre-Active 的密钥，除非原因是泄露。`client.Retire(id, reason)` 在每种状态下都会采取正确的做法（见下文）。"
 
 #: docs/csharp/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.Deactivate(...)`), which 2.0 and 2.1 do not have. `client.Retire(...)` sends whichever is appropriate for the negotiated version."
 msgstr "**在 KMIP 3.0 中，*Revoke* 总会使对象变为 Compromised**，无论原因是什么（§6.1.51）。要停止使用没有泄露的密钥，有 *Deactivate*（`client.Deactivate(...)`），而 2.0 和 2.1 没有它。`client.Retire(...)` 会发送适合所协商版本的那一个。"
 
 #: docs/csharp/keys.md
-msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key (including the old key after a *Re-key*) with *Permission Denied*; `client.Export(...)` returns the key ([D17](1))."
-msgstr "Cosmian KMS 5.30.0 会以 *Permission Denied* 拒绝对 Deactivated 密钥（包括 *Re-key* 之后的旧密钥）的 *Get*；`client.Export(...)` 可以返回该密钥（[D17](1)）。"
+msgid "Eviden KMS 5.30.0 refuses a *Get* of a Deactivated key (including the old key after a *Re-key*) with *Permission Denied*; `client.Export(...)` returns the key ([D17](1))."
+msgstr "Eviden KMS 5.30.0 会以 *Permission Denied* 拒绝对 Deactivated 密钥（包括 *Re-key* 之后的旧密钥）的 *Get*；`client.Export(...)` 可以返回该密钥（[D17](1)）。"
 
 #: docs/csharp/keys.md
 msgid "**Revoking** with `RevocationReasonCode.KeyCompromise` (or `CaCompromise`) leaves the key *Compromised*; any other reason leaves it *Deactivated*, but in KMIP 3.0 *Compromised* too (above). `.WithCompromisedAt(seconds)` or `.WithCompromisedAt(DateTimeOffset)` records when."
@@ -1862,8 +1866,8 @@ msgid "The DER bytes can be loaded directly into `new X509Certificate2(der)` if 
 msgstr "如果需要，可以把这些 DER 字节直接加载到 `new X509Certificate2(der)` 中。"
 
 #: docs/csharp/keys.md
-msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed)."
-msgstr "请求没有指明 CA，这时由哪个 CA 签名，KMIP 交由服务器决定。Cosmian KMS 5.30.0 用同一密钥对的私钥签名（自签名）。"
+msgid "The request names no authority, and KMIP leaves to the server which one signs then. Eviden KMS 5.30.0 signs with the private key of the same pair (self-signed)."
+msgstr "请求没有指明 CA，这时由哪个 CA 签名，KMIP 交由服务器决定。Eviden KMS 5.30.0 用同一密钥对的私钥签名（自签名）。"
 
 #: docs/csharp/keys.md
 msgid "`client.ReCertify(...)` renews a certificate; `client.Validate(...)` asks the server to validate a certificate chain."
@@ -1874,8 +1878,8 @@ msgid "An existing certificate is stored with `client.Register(Structures.Certif
 msgstr "已有的证书用 `client.Register(Structures.Certificate(CertificateType.X509, der))` 存储。"
 
 #: docs/csharp/keys.md
-msgid "Servers vary in how they accept certificate subjects. Cosmian KMS 5.30.0 requires its own *Certificate Attributes* vendor structure, built with `Cosmian.CertificateAttributes` ([vendor extensions](1))."
-msgstr "各服务器接受证书主体的方式不同。Cosmian KMS 5.30.0 要求使用自有的 *Certificate Attributes* 厂商结构，由 `Cosmian.CertificateAttributes` 构造（[厂商扩展](1)）。"
+msgid "Servers vary in how they accept certificate subjects. Eviden KMS 5.30.0 requires its own *Certificate Attributes* vendor structure, built with `Cosmian.CertificateAttributes` ([vendor extensions](1))."
+msgstr "各服务器接受证书主体的方式不同。Eviden KMS 5.30.0 要求使用自有的 *Certificate Attributes* 厂商结构，由 `Cosmian.CertificateAttributes` 构造（[厂商扩展](1)）。"
 
 #: docs/csharp/cryptography.md
 msgid "Part of the [C# guide](1). The program sends data and gets the result back; the key never leaves the server. That is what a key management server is for: nothing running in the application process can leak the key, and the server enforces usage policy."
@@ -3366,8 +3370,8 @@ msgid "**Raw bytes.** `results.RawTtlv`, `results.RawJson`, `results.RawXml`, an
 msgstr "**原始字节。** 即使有条目失败，`results.RawTtlv`、`results.RawJson`、`results.RawXml` 和 `results.Raw(encoding)` 也会返回所传输消息的副本。"
 
 #: docs/csharp/batches.md
-msgid "**JSON and Cosmian KMS.** Cosmian KMS 5.30.0 requires hexadecimal enumerations for batch placeholders in JSON, which `Profile.Find(\"Cosmian KMS\", \"5.30.0\")` sets automatically."
-msgstr "**JSON 和 Cosmian KMS。** Cosmian KMS 5.30.0 要求 JSON 中的批处理占位符使用十六进制枚举，`Profile.Find(\"Cosmian KMS\", \"5.30.0\")` 会自动设置这一点。"
+msgid "**JSON and Eviden KMS.** Eviden KMS 5.30.0 requires hexadecimal enumerations for batch placeholders in JSON, which `Profile.Find(\"Cosmian KMS\", \"5.30.0\")` sets automatically."
+msgstr "**JSON 和 Eviden KMS。** Eviden KMS 5.30.0 要求 JSON 中的批处理占位符使用十六进制枚举，`Profile.Find(\"Cosmian KMS\", \"5.30.0\")` 会自动设置这一点。"
 
 #: docs/csharp/batches.md
 msgid "A batch created from an [`AsyncPool`](1) (`using var batch = pool.Batch();`) is sent with `await batch.SendAsync()` (calling `Send()` on an async pool's batch or `SendAsync()` on a `Client`'s batch throws `InvalidOperationException`)."
@@ -4622,12 +4626,12 @@ msgid "`Probe.Cleanup` can be retried safely and destroys only objects recorded 
 msgstr "`Probe.Cleanup` 可以安全地重试，并且只销毁由探测工具记录的对象。没有台账时，可以传入原来的 `.WithRun(runId)`，在支持按 *Name* 进行 *Locate* 的服务器上按名称前缀（`kmipkit-probe-`）查找。在不再留有任何内容之后（没有 `ProbeRemains.Left`），可以删除台账文件。"
 
 #: docs/csharp/vendors.md
-msgid "Part of the [C# guide](1). KMIP allows vendors to define custom tags and enumeration values. Programs using only standard KMIP need nothing on this page. [vendors.md](2) explains the cross-language rules and [what is included](3) (currently Cosmian KMS)."
-msgstr "[C# 指南](1)的一部分。KMIP 允许厂商定义自有的标签和枚举值。只使用标准 KMIP 的程序不需要本页的任何内容。[vendors.md](2) 说明适用于各语言的规则以及[包括什么](3)（目前为 Cosmian KMS）。"
+msgid "Part of the [C# guide](1). KMIP allows vendors to define custom tags and enumeration values. Programs using only standard KMIP need nothing on this page. [vendors.md](2) explains the cross-language rules and [what is included](3) (currently Eviden KMS, formerly Cosmian KMS)."
+msgstr "[C# 指南](1)的一部分。KMIP 允许厂商定义自有的标签和枚举值。只使用标准 KMIP 的程序不需要本页的任何内容。[vendors.md](2) 说明适用于各语言的规则以及[包括什么](3)（目前为 Eviden KMS（原名 Cosmian KMS））。"
 
 #: docs/csharp/vendors.md
-msgid "Cosmian KMS tags and enumeration values as `uint` constants, plus `Cosmian.Product` (`\"Cosmian KMS\"`). Generated from `vendors/`."
-msgstr "Cosmian KMS 的标签和枚举值，为 `uint` 常量，以及 `Cosmian.Product`（`\"Cosmian KMS\"`）。由 `vendors/` 生成。"
+msgid "Eviden KMS tags and enumeration values as `uint` constants, plus `Cosmian.Product` (`\"Cosmian KMS\"`). Generated from `vendors/`."
+msgstr "Eviden KMS 的标签和枚举值，为 `uint` 常量，以及 `Cosmian.Product`（`\"Cosmian KMS\"`）。由 `vendors/` 生成。"
 
 #: docs/csharp/vendors.md
 msgid "Declares that the server is this product (unversioned or at `major.minor.patch`)."
@@ -4638,8 +4642,8 @@ msgid "Registers the vendor product on a connection: a request that uses what th
 msgstr "在连接上登记厂商产品：如果请求使用了产品的该版本所没有的内容，则不发送就失败，并会读取产品在 JSON 和 XML 中的名称；只有使用 `ExtensionNames.ByName` 时才会书写这些名称（[见下文](1)）。"
 
 #: docs/csharp/vendors.md
-msgid "Typed builder for Cosmian KMS's *Certificate Attributes* structure ([below](1))."
-msgstr "Cosmian KMS 的 *Certificate Attributes* 结构的类型化 builder（[见下文](1)）。"
+msgid "Typed builder for Eviden KMS's *Certificate Attributes* structure ([below](1))."
+msgstr "Eviden KMS 的 *Certificate Attributes* 结构的类型化 builder（[见下文](1)）。"
 
 #: docs/csharp/vendors.md
 msgid "Adds a vendor attribute alongside standard attributes."
@@ -4678,8 +4682,8 @@ msgid "Inside the class of the product, `Tag` has its tags (`Cosmian.Tag.Certifi
 msgstr "在产品的类内部，`Tag` 含有它的标签（`Cosmian.Tag.CertificateAttributes`），与标准枚举同名的类含有它为该枚举增加的值（`Cosmian.CryptographicAlgorithm.Covercrypt`、`Cosmian.RecommendedCurve.CurveEd25519`）。[`Certificate.cs`](1) 展示了在 `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` 时发送厂商属性。"
 
 #: docs/csharp/vendors.md
-msgid "A request with a list of attributes takes one with `.WithVendorAttribute(name, value)`, and `Attributes` with `AddVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr "带有属性列表的请求用 `.WithVendorAttribute(name, value)` 接受它，`Attributes` 用 `AddVendorAttribute(name, value)`。Cosmian KMS 的名称是常量，每个都带有其厂商（[列表](1)）。有效期为一年的证书："
+msgid "A request with a list of attributes takes one with `.WithVendorAttribute(name, value)`, and `Attributes` with `AddVendorAttribute(name, value)`. The names of Eviden KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+msgstr "带有属性列表的请求用 `.WithVendorAttribute(name, value)` 接受它，`Attributes` 用 `AddVendorAttribute(name, value)`。Eviden KMS 的名称是常量，每个都带有其厂商（[列表](1)）。有效期为一年的证书："
 
 #: docs/csharp/vendors.md
 msgid "`Item` with the tag `Tag.AttributeValue`"
@@ -4690,8 +4694,8 @@ msgid "For a server that was given another vendor, write the pair: `(\"other\", 
 msgstr "对于指定了另一个厂商的服务器，请写出这一对：`(\"other\", Cosmian.Attribute.Tag.AttributeName)`。"
 
 #: docs/csharp/vendors.md
-msgid "Standard KMIP passes certificate subject and issuer fields as individual attributes (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Cosmian KMS 5.30.0 expects its own *Certificate Attributes* structure (`Cosmian.Tag.CertificateAttributes`, `0x540001`) containing all 24 subject and issuer fields ([interop.md](1)). `Cosmian.CertificateAttributes` provides get/set properties and `With...` methods for all 24 fields (`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`) and `.ToItem()`:"
-msgstr "标准的 KMIP 把证书主体和签发者的各字段作为单独的属性传递（`Tag.CertificateSubjectCn`、`Tag.CertificateSubjectO`……）。Cosmian KMS 5.30.0 则要求自有的 *Certificate Attributes* 结构（`Cosmian.Tag.CertificateAttributes`，`0x540001`），其中含有主体和签发者的全部 24 个字段（[interop.md](1)）。`Cosmian.CertificateAttributes` 为全部 24 个字段（`SubjectCn` 到 `SubjectDnQualifier`、`IssuerCn` 到 `IssuerDnQualifier`）提供可读写的属性和 `With...` 方法，以及 `.ToItem()`："
+msgid "Standard KMIP passes certificate subject and issuer fields as individual attributes (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Eviden KMS 5.30.0 expects its own *Certificate Attributes* structure (`Cosmian.Tag.CertificateAttributes`, `0x540001`) containing all 24 subject and issuer fields ([interop.md](1)). `Cosmian.CertificateAttributes` provides get/set properties and `With...` methods for all 24 fields (`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`) and `.ToItem()`:"
+msgstr "标准的 KMIP 把证书主体和签发者的各字段作为单独的属性传递（`Tag.CertificateSubjectCn`、`Tag.CertificateSubjectO`……）。Eviden KMS 5.30.0 则要求自有的 *Certificate Attributes* 结构（`Cosmian.Tag.CertificateAttributes`，`0x540001`），其中含有主体和签发者的全部 24 个字段（[interop.md](1)）。`Cosmian.CertificateAttributes` 为全部 24 个字段（`SubjectCn` 到 `SubjectDnQualifier`、`IssuerCn` 到 `IssuerDnQualifier`）提供可读写的属性和 `With...` 方法，以及 `.ToItem()`："
 
 #: docs/csharp/vendors.md
 msgid "Against a standard KMIP server, send standard `Tag.CertificateSubject*` attributes instead ([keys](1))."
@@ -5714,16 +5718,16 @@ msgid "Part of the [C# guide](1). What can be relied on today, what can change, 
 msgstr "[C# 指南](1)的一部分。目前可以依赖什么，什么可能会改变，以及 .NET 上的 `KmipKit` 如何发布。整个项目的发布政策见[发布版本](2)和[治理](3)。"
 
 #: docs/csharp/stability.md
-msgid "`1.6.0` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](1))."
-msgstr "`1.6.0`（第一个发布版本为 1.0.0），在 `bindings/csharp/src/KmipKit/KmipKit.csproj` 中，与 C 库的版本无关（[发布版本](1)）。"
+msgid "`1.6.1` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](1))."
+msgstr "`1.6.1`（第一个发布版本为 1.0.0），在 `bindings/csharp/src/KmipKit/KmipKit.csproj` 中，与 C 库的版本无关（[发布版本](1)）。"
 
 #: docs/csharp/stability.md
 msgid "Release line"
 msgstr "发布线"
 
 #: docs/csharp/stability.md
-msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.6.0`](1) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](2))."
-msgstr "Git 标签为 `csharp-vX.Y.Z`（最新的为 [`csharp-v1.6.0`](1)）。发布工作流构建 `KmipKit.X.Y.Z.nupkg`（`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`），将其附加到 GitHub 发布页，并发布到 NuGet（[发布版本](2)）。"
+msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.6.1`](1) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](2))."
+msgstr "Git 标签为 `csharp-vX.Y.Z`（最新的为 [`csharp-v1.6.1`](1)）。发布工作流构建 `KmipKit.X.Y.Z.nupkg`（`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`），将其附加到 GitHub 发布页，并发布到 NuGet（[发布版本](2)）。"
 
 #: docs/csharp/stability.md
 msgid "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog format, with unreleased work under *Unreleased* and in [`docs/changes`](2)."

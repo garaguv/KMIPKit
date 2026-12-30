@@ -95,7 +95,7 @@ fn value(tag: Option<TagId>, value: &Value, f: &mut fmt::Formatter<'_>) -> fmt::
     match value {
         Value::Structure(children) => f.debug_set().entries(children).finish(),
         Value::Integer(v) => {
-            match tag.and_then(|tag| mask_text(tag, *v, Syntax::Json, &Naming::default())) {
+            match tag.and_then(|tag| mask_text(tag, *v, Syntax::Json, &Naming::default(), None)) {
                 Some(bits) => write!(f, "Integer({bits})"),
                 None => write!(f, "Integer({v})"),
             }
@@ -106,7 +106,7 @@ fn value(tag: Option<TagId>, value: &Value, f: &mut fmt::Formatter<'_>) -> fmt::
             Some(tag) => write!(
                 f,
                 "Enumeration({})",
-                enumeration_text(tag, *v, &Naming::default())
+                enumeration_text(tag, *v, &Naming::default(), None)
             ),
             None => write!(f, "Enumeration(0x{v:08X})"),
         },

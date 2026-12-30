@@ -118,6 +118,7 @@ parola che qui manca la aggiunge nella stessa modifica.
 | finding (of a guard) | rilievo |
 | fingerprint (of a value) | impronta |
 | floor (a policy no other can lower) | policy minima |
+| formerly (the old name of a product) | in precedenza: «Eviden KMS (in precedenza Cosmian KMS)» la prima volta in una pagina, poi «Eviden KMS» |
 | free (memory) | liberare |
 | from source | dai sorgenti |
 | garbage collector | garbage collector |
@@ -203,6 +204,7 @@ parola che qui manca la aggiunge nella stessa modifica.
 | secret | segreto |
 | seed | seme |
 | serial (of a policy) | numero di serie |
+| server for tests (a product) | server per i test; *server di test* è `kmipkit-test-server` |
 | server profile | profilo del server; «il profilo di un server», «i profili dei server» |
 | shared secret | segreto condiviso |
 | shortcut | scorciatoia |

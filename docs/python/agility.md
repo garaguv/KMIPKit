@@ -275,7 +275,7 @@ cyclonedx_16 = '"specVersion": "1.6"' in inventory.cbom()
 print(f"the CBOM is CycloneDX 1.6: {cyclonedx_16}")
 ```
 
-What it prints against Cosmian KMS 5.30.0, which deactivates the key it
+What it prints against Eviden KMS (formerly Cosmian KMS) 5.30.0, which deactivates the key it
 replaces (the order of the last two lines is the server's):
 
 ```text
@@ -585,7 +585,7 @@ checks = guard.verify_dual(client, contract, altered, one_is_enough=True)
 print(f"if one is enough: {shown(checks)}")
 ```
 
-What it prints against Cosmian KMS 5.30.0, which does not keep the plaintext
+What it prints against Eviden KMS 5.30.0, which does not keep the plaintext
 between two requests of a message:
 
 ```text

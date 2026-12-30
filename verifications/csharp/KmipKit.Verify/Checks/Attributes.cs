@@ -205,14 +205,24 @@ public static class Attributes
     {
         KmipAttributes attributes = new KmipAttributes()
             .AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.Aes)
-            .AddInteger(Tag.CryptographicLength, 256)
-            .AddItem(attribute);
+            .AddInteger(Tag.CryptographicLength, 256);
+        CreateRequest request = new CreateRequest().WithObjectType(ObjectType.SymmetricKey).WithAttributes(attributes);
+        // The server sets the Protection Storage Mask (KMIP 2.1, 4.44): the
+        // client says in Protection Storage Masks which it takes, here each one
+        // of these.
+        if (attribute.Tag == Tag.ProtectionStorageMask)
+        {
+            request.WithProtectionStorageMasks([ProtectionStorageMask.Software, ProtectionStorageMask.Hardware]);
+        }
+        else
+        {
+            attributes.AddItem(attribute);
+        }
         if (attribute.Tag != Tag.CryptographicUsageMask)
         {
             attributes.AddMask(Tag.CryptographicUsageMask, Kit.CipherUsage);
         }
-        string id = Kit.TextOf(s.Go("Create",
-            new CreateRequest().WithObjectType(ObjectType.SymmetricKey).WithAttributes(attributes)).UniqueIdentifier)!;
+        string id = Kit.TextOf(s.Go("Create", request).UniqueIdentifier)!;
         s.Track(id);
         return id;
     }
@@ -320,8 +330,8 @@ public static class Attributes
             Item.Enumeration(Tag.ProtectionLevel, ProtectionLevel.High), Settable.Always),
         Fixed("Protection Period", "ProtectionPeriod(86400)",
             Item.Interval(Tag.ProtectionPeriod, 86_400), Settable.Always),
-        Fixed("Protection Storage Mask", "ProtectionStorageMask(ProtectionStorageMask(9))",
-            Item.Mask(Tag.ProtectionStorageMask, ProtectionStorageMask.Software | ProtectionStorageMask.OnSystem),
+        Fixed("Protection Storage Mask", "ProtectionStorageMask(ProtectionStorageMask(3))",
+            Item.Mask(Tag.ProtectionStorageMask, ProtectionStorageMask.Software | ProtectionStorageMask.Hardware),
             Settable.AtCreation),
         Fixed("Quantum Safe", "QuantumSafe(true)", Item.Bool(Tag.QuantumSafe, true), Settable.Always),
         Fixed("Rotate Automatic", "RotateAutomatic(true)", Item.Bool(Tag.RotateAutomatic, true),
@@ -347,6 +357,11 @@ public static class Attributes
         foreach (ClientAttribute attribute in ClientAttributes())
         {
             ClientAttribute a = attribute;
+            bool storage = a.Row == "Protection Storage Mask";
+            string given = storage ? "Protection Storage Masks: Software, Hardware" : $"the attribute {a.Printed}";
+            string then = storage
+                ? "Get Attributes (the attribute); Locate (the attribute); Locate (the other mask, which must not find it)"
+                : "Create another without it; Locate (the attribute)";
             // [attributes/set-with-create]
             // The server keeps the attribute that the Create gives, and Get Attributes gives it
             // back with the same value.
@@ -367,7 +382,7 @@ public static class Attributes
             //     </Attributes>
             //   </RequestPayload>
             s.Check(TableArea, a.Row, "set with Create and read back",
-                $"Create (AES-256, the attribute {a.Printed}); Get Attributes (the attribute)",
+                $"Create (AES-256, {given}); Get Attributes (the attribute)",
                 x =>
                 {
                     Item item = a.Build(x);
@@ -419,7 +434,7 @@ public static class Attributes
             }
             // [operations/locate/by-attribute]
             // Of two keys, Locate finds the one that has the attribute, and not the other.
-            // It makes 27 checks: by Activation Date | by Alternative Name | by Application
+            // It makes 28 checks: by Activation Date | by Alternative Name | by Application
             // Specific Information | by Comment | and more.
             // KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
             // It sends, in KMIP 2.1, for by Activation Date (in the others change ActivationDate,
@@ -431,15 +446,49 @@ public static class Attributes
             //       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
             //     </Attributes>
             //   </RequestPayload>
-            s.Check(Area.Operation, "Locate", "by " + a.Row,
-                $"Create (AES-256, the attribute {a.Printed}); Create another without it; Locate (the attribute)",
+            s.Check(Area.Operation, "Locate", // Another check looks for a key by its name alone.
+                "by " + a.Row + (a.Row == "Name" ? ", beside a key without it" : string.Empty),
+                $"Create (AES-256, {given}); {then}",
                 x => LocateBy(x, a));
+        }
+    }
+
+    /// <summary>
+    /// Every object has a Protection Storage Mask, so that there is none without
+    /// it: a key is found by the mask it has, and not by the other one.
+    /// </summary>
+    private static void LocateByStorage(Session s, Item attribute)
+    {
+        string id = CreateWith(s, attribute);
+        IReadOnlyList<Item> found = ReadAttribute(s, id, ReferenceTo(attribute));
+        Item its = Kit.ItemsGet(found, Tag.ProtectionStorageMask)
+            ?? throw Fail.Wrong("Get Attributes does not return the attribute");
+        Session.Ensure(Has(new[] { its }, attribute), () => $"it has {Kit.ItemLine(its)}");
+        int has = its.IntegerValue ?? 0;
+        int other = (attribute.IntegerValue ?? 0) & ~has;
+        if (other == 0)
+        {
+            // One that has both is not found by a third.
+            other = (int)ProtectionStorageMask.OnProcessor;
+        }
+        foreach ((int mask, bool finds) in new[] { (has, true), (other, false) })
+        {
+            LocateResponse located = s.Go("Locate", new LocateRequest().WithAttributes(
+                new KmipAttributes().AddMask(Tag.ProtectionStorageMask, (uint)mask)));
+            bool there = (located.UniqueIdentifiers ?? Array.Empty<Id>()).Any(each => each.Text == id);
+            Session.Ensure(there == finds, () => $"Locate by the Protection Storage Mask {mask} "
+                + $"{(finds ? "does not find" : "finds")} the key, which has {has}");
         }
     }
 
     private static void LocateBy(Session s, ClientAttribute wanted)
     {
         Item attribute = wanted.Build(s);
+        if (attribute.Tag == Tag.ProtectionStorageMask)
+        {
+            LocateByStorage(s, attribute);
+            return;
+        }
         string with;
         if (Ruled(s, wanted))
         {
@@ -681,7 +730,8 @@ public static class Attributes
         new ServerAttribute("Rotate Latest", Tag.RotateLatest, Fixture.ReplacementKey, IsTrue),
         new ServerAttribute("Sensitive", Tag.Sensitive, Fixture.NewKey, IsFalse),
         new ServerAttribute("State", Tag.State, Fixture.ActiveKey, a => IsEnumeration(a, State.Active)),
-        new ServerAttribute("State", Tag.State, Fixture.DestroyedKey, a => IsEnumeration(a, State.Destroyed)),
+        new ServerAttribute("State", Tag.State, Fixture.DestroyedKey,
+            a => IsEnumeration(a, State.Destroyed) || IsEnumeration(a, State.DestroyedCompromised)),
         new ServerAttribute("Unique Identifier", Tag.UniqueIdentifier, Fixture.NewKey, null),
         new ServerAttribute("X.509 Certificate Identifier", Tag.X509CertificateIdentifier, Fixture.Certificate, null),
         new ServerAttribute("X.509 Certificate Issuer", Tag.X509CertificateIssuer, Fixture.Certificate, null),
@@ -747,7 +797,10 @@ public static class Attributes
         }
         if (wanted.Expected is not null)
         {
-            Session.Ensure(wanted.Expected(attribute), () => $"the attribute is {Kit.ItemLine(attribute)}");
+            // In KMIP 3.0 Revoke leaves the object Compromised whatever the
+            // reason (6.1.51), and State only for a compromise (4.67).
+            bool compromised = wanted.Tag == Tag.State && IsEnumeration(attribute, State.DestroyedCompromised);
+            Session.Ensure(wanted.Expected(attribute) && (!compromised || s.Version == KmipVersion.V3_0), () => $"the attribute is {Kit.ItemLine(attribute)}");
         }
     }
 

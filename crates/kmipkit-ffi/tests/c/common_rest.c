@@ -343,6 +343,28 @@ static void common_naming_of_an_item(void)
     rows("naming_of_an_item", naming_line);
 }
 
+static void another_version_line(const row *row)
+{
+    static uint8_t bytes[FIELD], text[FIELD];
+    const uint32_t encoding = strcmp(row->field[0], "xml") == 0 ? KMIP_ENCODING_XML : KMIP_ENCODING_JSON;
+    kmip_item *item = NULL, *read = NULL;
+    OK(kmip_item_decode(KMIP_ENCODING_TTLV, bytes, unhex(row->field[1], bytes), &item, &error));
+    kmip_buffer written = KMIP_BUFFER_INIT;
+    OK(kmip_item_encode(item, encoding, &written, &error));
+    CHECK(has(&written, text, unhex(row->field[2], text)));
+    CHECK(!has(&written, text, unhex(row->field[3], text)));
+    OK(kmip_item_decode(encoding, written.data, written.len, &read, &error));
+    CHECK(kmip_item_equal(item, read));
+    kmip_buffer_free(&written);
+    kmip_item_free(read);
+    kmip_item_free(item);
+}
+
+static void common_names_of_another_version(void)
+{
+    rows("names_of_another_version", another_version_line);
+}
+
 /* The last message sent over a transport of the program that answers it. */
 static kmip_buffer last = KMIP_BUFFER_INIT;
 
@@ -751,6 +773,7 @@ int main(void)
 {
     common_settings_in_each_place();
     common_naming_of_an_item();
+    common_names_of_another_version();
     common_batch_that_may_be_answered_later();
     common_batch_that_names_by_index();
     common_retry_as_it_was_said();

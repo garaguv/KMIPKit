@@ -16,8 +16,8 @@ server in Python or Node.js has its key in the KMS with it, on Windows and macOS
 ## Install
 
 Take the file of your platform from the
-[release `v1.6.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0),
-`kmipkit-pkcs11-1.6.0-<platform>.tar.gz` (`.zip` on Windows):
+[release `v1.6.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.1),
+`kmipkit-pkcs11-1.6.1-<platform>.tar.gz` (`.zip` on Windows):
 
 | Platform | The module |
 |---|---|
@@ -79,7 +79,8 @@ Each server of the file is a token, whose label is its name. The one that
 and the others follow by name. If `default:` names none of them, the module does not
 start. Every setting of the command line works here ([the table](cli.md#the-connection), third column):
 `profile`, `transport`, `pkcs12` and the time limits too. The port is 5696 if
-it is not said, also over HTTPS, which Cosmian KMS has on 9998. Four more settings are only for the module:
+it is not said, also over HTTPS, which Eviden KMS (formerly Cosmian KMS) has on 9998. Four more
+settings are only for the module:
 
 | | Default | |
 |---|---|---|
@@ -161,7 +162,7 @@ Successful*, as KMIP says. One that answers something else gives another error, 
 the log says what it answered. A `password-file` without `username` is an error. The PIN is never the password of a device: that one is
 in `device-password-file`.
 
-> **The PIN protects only what the KMS checks.** Cosmian KMS 5.30.0 knows a client by
+> **The PIN protects only what the KMS checks.** Eviden KMS 5.30.0 knows a client by
 > its certificate and does not look at the password: there, any PIN opens the
 > token, an empty one too. Try a wrong one before you count on it.
 
@@ -203,7 +204,7 @@ The private key is called `web`, and the public key `web-public`: in KMIP a name
 object, and Utimaco ESKM 8.54.9 holds to it.
 
 Of an EC pair (`--algorithm EC`), 256, 384 and 521 bits are P-256, P-384 and P-521.
-With another tool, name the curve: of the length alone, Cosmian KMS 5.30.0 makes a key of
+With another tool, name the curve: of the length alone, Eviden KMS 5.30.0 makes a key of
 X25519, which the module does not show.
 
 A program that wants a certificate next to its key, as Java does, needs it in the KMS
@@ -636,14 +637,14 @@ and with that of OpenSSL 3.6.3, installed as usual and with `-pedantic`: its fun
 (`ssh-keygen -D`, the agent), the `KeyStore` of Java and `jarsigner` work in the three. So do its functions with
 OpenSSL 3.0.13, in Ubuntu 24.04.
 
-On 2026-12-23 it was tried against Cosmian KMS 5.30.0: every mechanism of signing and of AES,
+On 2026-12-23 it was tried against Eviden KMS 5.30.0: every mechanism of signing and of AES,
 with pairs made there and pairs registered with `register.rs`, and SSH and Java as this page says
 (`ssh-keygen -D`, the agent, the `KeyStore`, `jarsigner`). The same day, against Utimaco ESKM 8.54.9, over
 KMIP 2.1 and 3.0: what hashes the message (RSA PKCS#1 v1.5, ECDSA), AES, `ssh-keygen -D`, the
 `KeyStore` and `jarsigner` work; what is given a hash does not, the agent of SSH among them,
 nor PSS but with the longest salt.
 
-On 2026-12-24 the released file of 1.3.0 for `linux-x86_64` was tried against Cosmian KMS
+On 2026-12-24 the released file of 1.3.0 for `linux-x86_64` was tried against Eviden KMS
 5.30.0 with a token that asks for a PIN: `C_Login`, the agent of SSH and its signatures,
 `ssh-keygen -D`, `keytool -list` and AES-GCM from Java work with it. A wrong PIN could not be tried,
 since that server takes [any](#the-pin).
@@ -652,7 +653,7 @@ The same day and with the same file, `pkcs11-tool`, OpenSSL (`dgst`, `s_server`,
 certificate) and nginx were tried against both servers as this page says, with the packages of
 Debian 13 (OpenSC 0.26.1, OpenSSL 3.5, `pkcs11-provider` 1.0) and nginx 1.31.11, without a PIN:
 
-| | Cosmian KMS 5.30.0 | Utimaco ESKM 8.54.9 |
+| | Eviden KMS 5.30.0 | Utimaco ESKM 8.54.9 |
 |---|---|---|
 | `pkcs11-tool` | Works | Works but for PSS, which it asks for with the salt of the size of the hash |
 | `openssl dgst -sign`, `openssl req -x509` | Work, RSA and EC | Work, RSA and EC |
@@ -663,13 +664,13 @@ On ESKM the EC keys were registered, since it makes none. No PIN has been tried 
 has any server refused one.
 
 On 2026-12-24 too, TLS servers in Python 3.14, Node.js 26 and .NET 10, in Debian 13, were tried
-against Cosmian KMS 5.30.0 with an EC key and an RSA one, in TLS 1.2 and 1.3: all work, .NET with an
+against Eviden KMS 5.30.0 with an EC key and an RSA one, in TLS 1.2 and 1.3: all work, .NET with an
 EC key only from 1.4.0 on. They have not been tried against ESKM.
 
-On 2026-12-26 the module as a [provider of OpenSSL](#as-a-provider-of-openssl) was tried against Cosmian
-KMS 5.30.0, on Linux: Python 3.14 and Node.js 26 make handshakes of TLS 1.2 and 1.3 with an RSA key and
-with keys on P-256, P-384 and P-521. Python makes them from several threads at once and in a child of the
-process too. This has not been tried against ESKM either.
+On 2026-12-26 the module as a [provider of OpenSSL](#as-a-provider-of-openssl) was tried against
+Eviden KMS 5.30.0, on Linux: Python 3.14 and Node.js 26 make handshakes of TLS 1.2 and 1.3 with an
+RSA key and with keys on P-256, P-384 and P-521. Python makes them from several threads at once and
+in a child of the process too. This has not been tried against ESKM either.
 
 On 2026-12-27 the module with OpenSSL 4.0.4 inside, which is that of 1.5.1, was tried against the fake server on Linux
 x86-64: its functions and, as a provider, handshakes of TLS 1.2 and 1.3 in Python 3.14 and in OpenSSL 3.5.5, and in

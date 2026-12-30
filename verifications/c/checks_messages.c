@@ -106,8 +106,7 @@ static bool added(session *s, kmip_status status, kmip_error *error)
     return status == KMIP_STATUS_OK || fail_step(s, "Batch", status, error);
 }
 
-/* Adds Create of an AES key with a Name and, if `usage` is not 0, a
- * Cryptographic Usage Mask. */
+/* Adds Create of an AES key with a Name and a Cryptographic Usage Mask. */
 static bool add_create(session *s, kmip_batch *batch, int32_t bits, const char *name,
                        uint32_t usage, size_t *receipt)
 {
@@ -116,9 +115,7 @@ static bool add_create(session *s, kmip_batch *batch, int32_t bits, const char *
                                     KMIP_CRYPTOGRAPHIC_ALGORITHM_AES);
     kmip_attributes_add_integer(attributes, KMIP_TAG_CRYPTOGRAPHIC_LENGTH, bits);
     kmip_attributes_add_name(attributes, name, 0);
-    if (usage != 0) {
-        kmip_attributes_add_mask(attributes, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK, usage);
-    }
+    kmip_attributes_add_mask(attributes, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK, usage);
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
     request.object_type = KMIP_OBJECT_TYPE_SYMMETRIC_KEY;
     request.attributes = attributes;
@@ -205,13 +202,16 @@ static bool exists(session *s, const char *id)
     if (kit_attributes(s, id, NULL, 0, &found)) {
         return true;
     }
-    /* The library may not be able to read them: by hand, then. Neither
-     * failure is the check's. */
+    /* The library may not be able to read them: by hand, then. */
     forgive(s);
     if (kit_all_attributes(s, id, &found)) {
         return true;
     }
-    forgive(s);
+    /* Only a server that says that it does not have it tells that it does not:
+     * another failure says nothing of the object, and is that of the check. */
+    if (was_gone(s)) {
+        forgive(s);
+    }
     return false;
 }
 
@@ -289,11 +289,15 @@ static const char *response_as_json(session *s, const kmip_batch_results *result
     if (json.data != NULL && json.len > 0) {
         return keep_format(s, "%.*s", (int)json.len, (const char *)json.data);
     }
-    kmip_bytes ttlv = kmip_batch_results_raw(results, KMIP_ENCODING_TTLV);
+    uint32_t encoding = KMIP_ENCODING_XML;
+    kmip_bytes raw = kmip_batch_results_raw(results, encoding);
+    if (raw.data == NULL || raw.len == 0) {
+        encoding = KMIP_ENCODING_TTLV;
+        raw = kmip_batch_results_raw(results, encoding);
+    }
     kmip_item *message = NULL;
-    if (ttlv.data == NULL ||
-        kmip_item_decode(KMIP_ENCODING_TTLV, ttlv.data, ttlv.len, &message, NULL) !=
-            KMIP_STATUS_OK) {
+    if (raw.data == NULL ||
+        kmip_item_decode(encoding, raw.data, raw.len, &message, NULL) != KMIP_STATUS_OK) {
         return NULL;
     }
     keep_item(s, message);
@@ -391,9 +395,9 @@ static bool send_with_a_failure(session *s, uint32_t option, with_a_failure *out
         return false;
     }
     size_t first_receipt = 0, missing_receipt = 0, last_receipt = 0;
-    if (!add_create(s, batch, 256, first_name, 0, &first_receipt) ||
+    if (!add_create(s, batch, 256, first_name, CIPHER_USAGE, &first_receipt) ||
         !add_get(s, batch, id_of(NO_SUCH_OBJECT), &missing_receipt) ||
-        !add_create(s, batch, 256, second_name, 0, &last_receipt)) {
+        !add_create(s, batch, 256, second_name, CIPHER_USAGE, &last_receipt)) {
         return false;
     }
     kmip_batch_results *results = NULL;
@@ -441,9 +445,7 @@ static bool stop(session *s, const void *argument)
     if (!locate(s, wanted, NULL, NULL, &found)) {
         return false;
     }
-    for (size_t i = 0; i < found.unique_identifiers.count; i++) {
-        track(s, found.unique_identifiers.items[i].text);
-    }
+    track_named(s, &found, sent->last_name, NULL);
     if (!ensure(s, found.unique_identifiers.count == 0,
                 "the server performed the request after the one that failed")) {
         return false;
@@ -492,7 +494,7 @@ static bool undo(session *s, const void *argument)
         return false;
     }
     size_t created_receipt = 0, missing_receipt = 0;
-    if (!add_create(s, batch, 256, name, 0, &created_receipt) ||
+    if (!add_create(s, batch, 256, name, CIPHER_USAGE, &created_receipt) ||
         !add_get(s, batch, id_of(NO_SUCH_OBJECT), &missing_receipt)) {
         return false;
     }
@@ -727,6 +729,7 @@ static void batches(session *s)
      *             <NameValue type="TextString" value="$NAME_0"/>
      *             <NameType type="Enumeration" value="UninterpretedTextString"/>
      *           </Name>
+     *           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *         </Attributes>
      *       </RequestPayload>
      *     </BatchItem>
@@ -749,6 +752,7 @@ static void batches(session *s)
      *             <NameValue type="TextString" value="$NAME_1"/>
      *             <NameType type="Enumeration" value="UninterpretedTextString"/>
      *           </Name>
+     *           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *         </Attributes>
      *       </RequestPayload>
      *     </BatchItem>
@@ -786,6 +790,7 @@ static void batches(session *s)
      *             <NameValue type="TextString" value="$NAME_0"/>
      *             <NameType type="Enumeration" value="UninterpretedTextString"/>
      *           </Name>
+     *           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *         </Attributes>
      *       </RequestPayload>
      *     </BatchItem>
@@ -808,6 +813,7 @@ static void batches(session *s)
      *             <NameValue type="TextString" value="$NAME_1"/>
      *             <NameType type="Enumeration" value="UninterpretedTextString"/>
      *           </Name>
+     *           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *         </Attributes>
      *       </RequestPayload>
      *     </BatchItem>
@@ -843,6 +849,7 @@ static void batches(session *s)
      *             <NameValue type="TextString" value="$NAME_0"/>
      *             <NameType type="Enumeration" value="UninterpretedTextString"/>
      *           </Name>
+     *           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *         </Attributes>
      *       </RequestPayload>
      *     </BatchItem>
@@ -865,6 +872,7 @@ static void batches(session *s)
      *             <NameValue type="TextString" value="$NAME_1"/>
      *             <NameType type="Enumeration" value="UninterpretedTextString"/>
      *           </Name>
+     *           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *         </Attributes>
      *       </RequestPayload>
      *     </BatchItem>
@@ -900,6 +908,7 @@ static void batches(session *s)
      *             <NameValue type="TextString" value="$NAME_0"/>
      *             <NameType type="Enumeration" value="UninterpretedTextString"/>
      *           </Name>
+     *           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *         </Attributes>
      *       </RequestPayload>
      *     </BatchItem>

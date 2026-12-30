@@ -83,6 +83,15 @@ struct Product {
     file: File,
 }
 
+/// The products in the order of `profiles::ALL`: that in which they came, so that an index
+/// means the same in the next version.
+const ORDER: [&str; 4] = [
+    "cosmian_kms",
+    "utimaco_eskm",
+    "keytend_kmip_server",
+    "pykmip",
+];
+
 impl Product {
     fn load(root: &Path, directory: &str, vendors: &[&str]) -> Result<Product, String> {
         let at = format!("{PROFILES_DIR}/{directory}/{PROFILE_FILE}");
@@ -157,7 +166,13 @@ impl Product {
                  its version by *Server Version*."
             );
         }
-        let _ = writeln!(out, "///\n/// What it sets:\n///");
+        out.push_str(match (settings.is_empty(), vendor) {
+            (true, None) => {
+                "///\n/// It sets nothing: measured, the server needs nothing beyond KMIP.\n"
+            }
+            (true, Some(_)) => "///\n/// It sets nothing else.\n",
+            (false, _) => "///\n/// What it sets:\n///\n",
+        });
         for row in settings {
             let versions = match row.until {
                 Some(until) => format!("{} to {}", version_text(row.since), version_text(until)),
@@ -273,14 +288,23 @@ pub fn generate(root: &Path) -> Result<Vec<(String, String)>, String> {
     for product in &products {
         product.write(&mut out);
     }
+    let mut all: Vec<&str> = products
+        .iter()
+        .map(|product| product.name.as_str())
+        .collect();
+    if let Some(name) = all.iter().find(|name| !ORDER.contains(name)) {
+        return Err(format!(
+            "{name} is not in ORDER of crates/xtask/src/profiles.rs: add it at the end"
+        ));
+    }
+    all.sort_by_key(|name| ORDER.iter().position(|known| known == name));
     let _ = writeln!(
         out,
-        "/// Every profile this library was built with.\n\
+        "/// Every profile this library was built with. A new one goes at the end.\n\
          pub static ALL: [&Table; {}] = [{}];\n",
-        products.len(),
-        products
-            .iter()
-            .map(|product| format!("&{}", product.name.to_uppercase()))
+        all.len(),
+        all.iter()
+            .map(|name| format!("&{}", name.to_uppercase()))
             .collect::<Vec<_>>()
             .join(", ")
     );

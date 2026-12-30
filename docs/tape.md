@@ -94,8 +94,8 @@ the key, with a namespace of its own. KMIP lets a key have several, but not ever
 
 Keep the two attributes, and find a key by its *Application Specific Information*. The servers
 that the project has measured do both ([interop](interop.md)). These functions have been tried
-with the test server of the repository and, the example of Rust, with Cosmian KMS 5.31.0: it
-keeps the two attributes and finds the key by the second.
+with the test server of the repository and, the example of Rust, with Eviden KMS (formerly Cosmian
+KMS) 5.31.0: it keeps the two attributes and finds the key by the second.
 
 ## The profile
 

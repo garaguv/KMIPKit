@@ -53,6 +53,43 @@ public sealed class ProfilesAndProbeTest
         Assert.Equal(cosmian, newer.Nearest);
     }
 
+    [Theory]
+    [InlineData("keytend-kmip-server", "0.10.0", "keytend_kmip_server")]
+    [InlineData("PyKMIP", "0.11.0", "pykmip")]
+    public void CommonProfileWithoutSettings(string product, string version, string name)
+    {
+        var server = TestServer.Get();
+        var profile = Profile.Find(product, version);
+        Assert.Equal(profile, Profile.Find(name, version));
+        Assert.Equal(name, profile.Name);
+        Assert.True(profile.BuiltIn);
+        Assert.Null(profile.Vendor());
+        Assert.Null(profile.Identifies());
+        Assert.Empty(profile.Entries());
+        Assert.Equivalent(new Settings(), profile.Settings(), strict: true);
+        Assert.Null(profile.Negotiation());
+        foreach (var encoding in new[] { Encoding.Json, Encoding.Xml })
+        {
+            string Sent(ClientOptions options)
+            {
+                using var client = Client.Connect(options);
+                return Assert.Throws<KmipServerException>(() => client.Create(new CreateRequest()
+                    .WithObjectType(ObjectType.SymmetricKey)
+                    .WithAttributes(new Attributes().AddMask(Tag.CryptographicUsageMask,
+                        (uint)(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt))))).ResultMessage!;
+            }
+            string plain = Sent(server.EchoOptions(encoding));
+            Assert.Contains("CryptographicUsageMask", plain);
+            Assert.Equal(plain, Sent(server.EchoOptions(encoding).WithProfile(profile)));
+        }
+        string Text(string source) =>
+            $"format: 1\nproduct: {name}\nversions: [{version}]\nsource: {source}\nsettings: []\n";
+        Profile.LoadText(Text("mine"));
+        Assert.False(Profile.Find(product, version).BuiltIn);
+        Assert.Single(Profile.All(), one => one.Name == name && one.Version == version);
+        Assert.ThrowsAny<KmipException>(() => Profile.LoadText(Text("another")));
+    }
+
     [Fact]
     public void EchoServerReflectsWireSettings()
     {

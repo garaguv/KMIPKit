@@ -108,16 +108,14 @@ def refused(answer: Answer) -> bool:
 
 
 def add_create(batch: Batch, bits: int, name: str, usage: int) -> Receipt[CreateResponse]:
-    """Adds Create of an AES key with a Name and, if `usage` is not 0, a
-    Cryptographic Usage Mask."""
+    """Adds Create of an AES key with a Name and a Cryptographic Usage Mask."""
     attributes = (
         Attributes()
         .add_enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
         .add_integer(Tag.CRYPTOGRAPHIC_LENGTH, bits)
         .add_name(name, 0)
+        .add_mask(Tag.CRYPTOGRAPHIC_USAGE_MASK, usage)
     )
-    if usage != 0:
-        attributes.add_mask(Tag.CRYPTOGRAPHIC_USAGE_MASK, usage)
     return batch.add(CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=attributes))
 
 
@@ -137,15 +135,17 @@ def send_batch(s: Session, step: str, batch: Batch) -> BatchResults | None:
 
 
 def exists(s: Session, identifier: str) -> bool:
-    """Whether the object exists, by asking for its attributes."""
+    """Whether the object exists, by asking for its attributes. Only a server
+    that says that it does not have it tells that it does not: another failure
+    says nothing of the object, and is that of the check."""
     if kit.attributes(s, identifier) is not None:
         return True
-    # The library may not be able to read them: by hand, then. Neither
-    # failure is the check's.
+    # The library may not be able to read them: by hand, then.
     s.forgive()
     if kit.all_attributes(s, identifier) is not None:
         return True
-    s.forgive()
+    if kit.was_gone(s):
+        s.forgive()
     return False
 
 
@@ -193,10 +193,13 @@ def response_as_json(results: BatchResults) -> str | None:
     """The whole response message of a batch as JSON; None if it cannot be had."""
     if results.raw_json:
         return results.raw_json.decode("utf-8", "replace")
-    if results.raw_ttlv is None:
+    raw, encoding = (
+        (results.raw_xml, Encoding.XML) if results.raw_xml else (results.raw_ttlv, Encoding.TTLV)
+    )
+    if raw is None:
         return None
     try:
-        message = Item.decode(results.raw_ttlv, Encoding.TTLV)
+        message = Item.decode(raw, encoding)
         return message.encode(Encoding.JSON).decode("utf-8", "replace")
     except KmipError:
         return None
@@ -267,9 +270,9 @@ def send_with_a_failure(s: Session, option: int) -> WithAFailure | None:
     if client is None:
         return None
     batch = Batch(client, error_continuation=option)
-    first_receipt = add_create(batch, 256, first_name, 0)
+    first_receipt = add_create(batch, 256, first_name, kit.CIPHER_USAGE)
     missing_receipt = batch.add(GetRequest(unique_identifier=NO_SUCH_OBJECT))
-    last_receipt = add_create(batch, 256, second_name, 0)
+    last_receipt = add_create(batch, 256, second_name, kit.CIPHER_USAGE)
     results = send_batch(s, "Batch", batch)
     if results is None:
         return None
@@ -308,8 +311,7 @@ def stop(s: Session, argument: object) -> bool:
     found = s.go("Locate", LocateRequest(attributes=Attributes().add_name(sent.last_name, 0)))
     if found is None:
         return False
-    for identifier in found.unique_identifiers or ():
-        s.track(identifier)
+    kit.track_named(s, [str(one) for one in found.unique_identifiers or ()], sent.last_name)
     if not s.ensure(
         not found.unique_identifiers,
         "the server performed the request after the one that failed",
@@ -351,7 +353,7 @@ def undo(s: Session, argument: object) -> bool:
     if client is None:
         return False
     batch = Batch(client, error_continuation=BatchErrorContinuationOption.UNDO)
-    created_receipt = add_create(batch, 256, name, 0)
+    created_receipt = add_create(batch, 256, name, kit.CIPHER_USAGE)
     missing_receipt = batch.add(GetRequest(unique_identifier=NO_SUCH_OBJECT))
     results = send_batch(s, "Batch", batch)
     if results is None:
@@ -584,6 +586,7 @@ def batches(s: Session) -> None:
     #             <NameValue type="TextString" value="$NAME_0"/>
     #             <NameType type="Enumeration" value="UninterpretedTextString"/>
     #           </Name>
+    #           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #         </Attributes>
     #       </RequestPayload>
     #     </BatchItem>
@@ -606,6 +609,7 @@ def batches(s: Session) -> None:
     #             <NameValue type="TextString" value="$NAME_1"/>
     #             <NameType type="Enumeration" value="UninterpretedTextString"/>
     #           </Name>
+    #           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #         </Attributes>
     #       </RequestPayload>
     #     </BatchItem>
@@ -646,6 +650,7 @@ def batches(s: Session) -> None:
     #             <NameValue type="TextString" value="$NAME_0"/>
     #             <NameType type="Enumeration" value="UninterpretedTextString"/>
     #           </Name>
+    #           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #         </Attributes>
     #       </RequestPayload>
     #     </BatchItem>
@@ -668,6 +673,7 @@ def batches(s: Session) -> None:
     #             <NameValue type="TextString" value="$NAME_1"/>
     #             <NameType type="Enumeration" value="UninterpretedTextString"/>
     #           </Name>
+    #           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #         </Attributes>
     #       </RequestPayload>
     #     </BatchItem>
@@ -707,6 +713,7 @@ def batches(s: Session) -> None:
     #             <NameValue type="TextString" value="$NAME_0"/>
     #             <NameType type="Enumeration" value="UninterpretedTextString"/>
     #           </Name>
+    #           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #         </Attributes>
     #       </RequestPayload>
     #     </BatchItem>
@@ -729,6 +736,7 @@ def batches(s: Session) -> None:
     #             <NameValue type="TextString" value="$NAME_1"/>
     #             <NameType type="Enumeration" value="UninterpretedTextString"/>
     #           </Name>
+    #           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #         </Attributes>
     #       </RequestPayload>
     #     </BatchItem>
@@ -768,6 +776,7 @@ def batches(s: Session) -> None:
     #             <NameValue type="TextString" value="$NAME_0"/>
     #             <NameType type="Enumeration" value="UninterpretedTextString"/>
     #           </Name>
+    #           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #         </Attributes>
     #       </RequestPayload>
     #     </BatchItem>

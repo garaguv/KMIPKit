@@ -58,8 +58,8 @@ msgid "A KMIP server or proxy. A package for the browser. A cryptography library
 msgstr "KMIP 服务器或代理；用于浏览器的软件包；密码库：由服务器进行计算，但在程序中加密的[信封](1)除外。"
 
 #: docs/node.md
-msgid "Version 1.6.0 (the first release was 1.3.0): on npm as [`kmipkit`](1) ([install](2)), tagged `node-v1.6.0`, with a [changelog](3). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](4))."
-msgstr "版本 1.6.0（第一个发布版本为 1.3.0）：在 npm 上为 [`kmipkit`](1)（[安装](2)），Git 标签为 `node-v1.6.0`，并有[变更日志](3)。据我们所知，还没有人在生产环境中使用过它。其下的 Rust 库自 1.0.0 起是稳定的（[稳定性](4)）。"
+msgid "Version 1.6.1 (the first release was 1.3.0): on npm as [`kmipkit`](1) ([install](2)), tagged `node-v1.6.1`, with a [changelog](3). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](4))."
+msgstr "版本 1.6.1（第一个发布版本为 1.3.0）：在 npm 上为 [`kmipkit`](1)（[安装](2)），Git 标签为 `node-v1.6.1`，并有[变更日志](3)。据我们所知，还没有人在生产环境中使用过它。其下的 Rust 库自 1.0.0 起是稳定的（[稳定性](4)）。"
 
 #: docs/node.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7)."
@@ -386,8 +386,8 @@ msgid "**One package for every system.** It is about 35 MB to download and has t
 msgstr "**一个软件包适用于每种系统。** 下载大小约为 35 MB，含有五种平台的库，因此在一种系统上创建的锁文件、缓存或 `node_modules` 也可以用于另一种（[原因](1)）。用于单个平台的镜像可以删除 `node_modules/kmipkit/prebuilt/` 的其他文件夹。"
 
 #: docs/node/install.md
-msgid "**The file of a release** can be installed as well, without a connection to npm or to check where it was made: `npm install ./kmipkit-1.6.0.tgz`, downloaded from the GitHub release [`v1.6.0`](1) ([how to check it](2)). It is the same file. That of `kmipkit-agility` is there too."
-msgstr "**也可以安装发布版本的文件**，用于没有到 npm 的连接时，或检查它是在哪里创建的：`npm install ./kmipkit-1.6.0.tgz`，从 GitHub 发布页 [`v1.6.0`](1) 下载（[如何检查它](2)）。它是同一个文件。`kmipkit-agility` 的文件也在那里。"
+msgid "**The file of a release** can be installed as well, without a connection to npm or to check where it was made: `npm install ./kmipkit-1.6.1.tgz`, downloaded from the GitHub release [`v1.6.1`](1) ([how to check it](2)). It is the same file. That of `kmipkit-agility` is there too."
+msgstr "**也可以安装发布版本的文件**，用于没有到 npm 的连接时，或检查它是在哪里创建的：`npm install ./kmipkit-1.6.1.tgz`，从 GitHub 发布页 [`v1.6.1`](1) 下载（[如何检查它](2)）。它是同一个文件。`kmipkit-agility` 的文件也在那里。"
 
 #: docs/node/install.md
 msgid "ES modules and CommonJS"
@@ -594,8 +594,8 @@ msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `li
 msgstr "`KMIPKIT_LIBRARY` 指明库文件（在 Windows 上为 `kmipkit_c.dll`，在 macOS 上为 `libkmipkit_c.dylib`）；没有它时，软件包会查找自己的副本，然后询问系统的加载器（[如何找到库](1)）。如果改用来自 npm 的软件包（`npm install kmipkit`，内含库和 addon），则不需要 cargo、编译器和 `KMIPKIT_LIBRARY`，但请从该发布版本的 Git 标签取得示例：`main` 上该目录中的示例可能使用尚未发布的内容。Node.js 自 22.18 起不需要标志即可读取 TypeScript。"
 
 #: bindings/node/examples/README.md
-msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.ts` then sends the subject in Cosmian's own structure. For `profiles.ts`: the profile of the second server; the first has none."
-msgstr "服务器 profile 的产品和版本，对于该服务器为 `Cosmian KMS 5.30.0`（[profile](1)）：每个示例都使用它进行连接，这时 `certificate.ts` 会以 Cosmian 自有的结构发送主体。对于 `profiles.ts`：第二台服务器的 profile；第一台没有 profile。"
+msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.ts` then sends the subject in Eviden KMS's own structure. For `profiles.ts`: the profile of the second server; the first has none."
+msgstr "服务器 profile 的产品和版本，对于该服务器为 `Cosmian KMS 5.30.0`（[profile](1)）：每个示例都使用它进行连接，这时 `certificate.ts` 会以 Eviden KMS 自有的结构发送主体。对于 `profiles.ts`：第二台服务器的 profile；第一台没有 profile。"
 
 #: bindings/node/examples/README.md
 msgid "none, standard KMIP (`profiles.ts`: `Cosmian KMS 5.30.0`)"
@@ -862,8 +862,8 @@ msgid "`Encoding.JSON` or `Encoding.XML`"
 msgstr "`Encoding.JSON` 或 `Encoding.XML`"
 
 #: docs/node/connecting.md
-msgid "The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
-msgstr "没有指明端口时，与基于 TLS 时一样为 5696；Cosmian KMS 的 HTTPS 在 9998 上，如下所示："
+msgid "The port is 5696 if it is not said, as over TLS; Eviden KMS (formerly Cosmian KMS) has HTTPS on 9998, as here:"
+msgstr "没有指明端口时，与基于 TLS 时一样为 5696；Eviden KMS（原名 Cosmian KMS）的 HTTPS 在 9998 上，如下所示："
 
 #: docs/node/connecting.md
 msgid "TTLV is the encoding every KMIP server must have; the others are optional, and a server may take them only over HTTPS. TTLV sent to an HTTPS port, or the reverse, fails in ways that do not say so at once ([troubleshooting](1))."
@@ -946,8 +946,8 @@ msgid "**The file is checked strictly**: it may come from anyone. A refusal is a
 msgstr "**对文件进行严格检查**：它可能来自任何人。拒绝为 `InvalidArgument`，指明文件、行、列和键。"
 
 #: docs/node/connecting.md
-msgid "**A loaded profile stays** for as long as the program runs, and never replaces one the library has: the same product and version is refused unless it says exactly the same. At most 256 files are loaded."
-msgstr "**已加载的 profile 会保留**，在程序运行期间一直如此，并且绝不会替换库已有的 profile：同样的产品和版本会遭到拒绝，除非内容完全相同。最多加载 256 个文件。"
+msgid "**A loaded profile stays** for as long as the program runs, and never replaces one the library has: the same product and version is refused unless it says exactly the same, or the one there is built in and sets nothing (from 1.6.1 on). At most 256 files are loaded."
+msgstr "**已加载的 profile 会保留**，在程序运行期间一直如此，并且绝不会替换库已有的 profile：同样的产品和版本会遭到拒绝，除非内容完全相同，或已有的那个是内置的且不设置任何内容（自 1.6.1 起）。最多加载 256 个文件。"
 
 #: docs/node/connecting.md
 msgid "**It sets only [server compatibility](1)**: never TLS, credentials, the host or the port."
@@ -1742,8 +1742,8 @@ msgid "A *Create* whose answer was lost may have made the key, so it is never se
 msgstr "响应丢失的 *Create* 可能已经创建了密钥，因此绝不会自动再次发送它：在再次尝试之前，请查找它的名称（[什么会再次发送](1)）。"
 
 #: docs/node/keys.md
-msgid "Servers differ in the details. Cosmian KMS 5.30.0 refuses to revoke a Pre-Active key unless the reason is a compromise, leaves the old key of a *Re-key* Deactivated (KMIP leaves it in the state it had), and refuses a *Get* of a Deactivated key with *Permission Denied*: `client.export({ uniqueIdentifier: key })` gives it ([D17](1))."
-msgstr "各服务器在细节上存在差异。Cosmian KMS 5.30.0 拒绝吊销 Pre-Active 的密钥，除非原因是泄露；在 *Re-key* 之后使旧密钥处于 Deactivated 状态（KMIP 使其保持原来的状态）；并以 *Permission Denied* 拒绝对 Deactivated 密钥的 *Get*：`client.export({ uniqueIdentifier: key })` 会给出该密钥（[D17](1)）。"
+msgid "Servers differ in the details. Eviden KMS (formerly Cosmian KMS) 5.30.0 refuses to revoke a Pre-Active key unless the reason is a compromise, leaves the old key of a *Re-key* Deactivated (KMIP leaves it in the state it had), and refuses a *Get* of a Deactivated key with *Permission Denied*: `client.export({ uniqueIdentifier: key })` gives it ([D17](1))."
+msgstr "各服务器在细节上存在差异。Eviden KMS（原名 Cosmian KMS）5.30.0 拒绝吊销 Pre-Active 的密钥，除非原因是泄露；在 *Re-key* 之后使旧密钥处于 Deactivated 状态（KMIP 使其保持原来的状态）；并以 *Permission Denied* 拒绝对 Deactivated 密钥的 *Get*：`client.export({ uniqueIdentifier: key })` 会给出该密钥（[D17](1)）。"
 
 #: docs/node/keys.md
 msgid "A key pair is two objects, made by one *Create Key Pair*. `usage` is the mask of the private key, then that of the public key. An elliptic curve goes in the common attributes:"
@@ -1814,8 +1814,8 @@ msgid "The server issues a certificate for a public key with *Certify*:"
 msgstr "服务器用 *Certify* 为公钥签发证书："
 
 #: docs/node/keys.md
-msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why `certificate.ts` makes that key with *Certificate Sign*. A request made elsewhere is given as `certificateRequestType` and `certificateRequestValue`, without the public key. Servers differ in how they read the subject: Cosmian KMS 5.30.0 reads a structure of its own ([vendors](1))."
-msgstr "该请求没有指明 CA，KMIP 把由哪个 CA 签名交给服务器决定。Cosmian KMS 5.30.0 用同一密钥对的私钥签名（自签名），因此 `certificate.ts` 用 *Certificate Sign* 创建该密钥。在其他地方创建的请求以 `certificateRequestType` 和 `certificateRequestValue` 给出，不含公钥。各服务器读取主体的方式不同：Cosmian KMS 5.30.0 读取自有的结构（[厂商](1)）。"
+msgid "The request names no authority, and KMIP leaves to the server which one signs then. Eviden KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why `certificate.ts` makes that key with *Certificate Sign*. A request made elsewhere is given as `certificateRequestType` and `certificateRequestValue`, without the public key. Servers differ in how they read the subject: Eviden KMS 5.30.0 reads a structure of its own ([vendors](1))."
+msgstr "该请求没有指明 CA，KMIP 把由哪个 CA 签名交给服务器决定。Eviden KMS 5.30.0 用同一密钥对的私钥签名（自签名），因此 `certificate.ts` 用 *Certificate Sign* 创建该密钥。在其他地方创建的请求以 `certificateRequestType` 和 `certificateRequestValue` 给出，不含公钥。各服务器读取主体的方式不同：Eviden KMS 5.30.0 读取自有的结构（[厂商](1)）。"
 
 #: docs/node/cryptography.md
 msgid "Part of the [Node.js guide](1). The server encrypts, decrypts, signs, verifies, computes MACs and hashes and makes random bytes with keys that never leave it. Nothing is computed in the program: it sends the data and gets the result. To encrypt in the program, with a key that a key of the server protects, use the [envelope](2). The programs are [`encrypt.ts`](3) and [`sign.ts`](4)."
@@ -2238,8 +2238,8 @@ msgid "HTTPS sent to a port that expects TTLV:"
 msgstr "把 HTTPS 发送到需要 TTLV 的端口："
 
 #: docs/node/troubleshooting.md
-msgid "5696 is KMIP's port. A server may have HTTPS on another (Cosmian KMS 5.30.0 has it on 9998), with `https: true` and perhaps another `httpsPath`. A name that cannot be found reads `could not find the address of ...`: check the spelling, and the DNS."
-msgstr "5696 是 KMIP 的端口。服务器的 HTTPS 可能在另一个端口上（Cosmian KMS 5.30.0 在 9998 上），使用 `https: true`，可能还有另一个 `httpsPath`。找不到的名称显示为 `could not find the address of ...`：请检查拼写和 DNS。"
+msgid "5696 is KMIP's port. A server may have HTTPS on another (Eviden KMS 5.30.0, formerly Cosmian KMS, has it on 9998), with `https: true` and perhaps another `httpsPath`. A name that cannot be found reads `could not find the address of ...`: check the spelling, and the DNS."
+msgstr "5696 是 KMIP 的端口。服务器的 HTTPS 可能在另一个端口上（Eviden KMS（原名 Cosmian KMS）5.30.0 在 9998 上），使用 `https: true`，可能还有另一个 `httpsPath`。找不到的名称显示为 `could not find the address of ...`：请检查拼写和 DNS。"
 
 #: docs/node/troubleshooting.md
 msgid "A request that uses what the version of the connection does not have is refused before it is sent. *Deactivate* is KMIP 3.0's, and the test server speaks 2.1:"
@@ -2270,8 +2270,8 @@ msgid "A key that is not Active does not encrypt; an Active one is not destroyed
 msgstr "不为 Active 的密钥不能加密；为 Active 的密钥不能销毁。`client.retire` 会进行正确的处理（[密钥的生命周期](1)）。"
 
 #: docs/node/troubleshooting.md
-msgid "The user may not do that, or the server's policy denies it in that state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key ([keys](1))"
-msgstr "用户不能这样做，或服务器的策略在该状态下拒绝它：Cosmian KMS 5.30.0 拒绝对 Deactivated 密钥的 *Get*（[密钥](1)）"
+msgid "The user may not do that, or the server's policy denies it in that state: Eviden KMS 5.30.0 denies a *Get* of a Deactivated key ([keys](1))"
+msgstr "用户不能这样做，或服务器的策略在该状态下拒绝它：Eviden KMS 5.30.0 拒绝对 Deactivated 密钥的 *Get*（[密钥](1)）"
 
 #: docs/node/troubleshooting.md
 msgid "The server does not take something the request has. [A preview](1) shows what is sent."
@@ -2906,16 +2906,16 @@ msgid "The `n`th data of the batch, counting from 0; a negative number counts ba
 msgstr "批处理的第 `n` 个数据，从 0 开始计数；负数往回计数"
 
 #: docs/node/batches.md
-msgid "Not every server has these references: Cosmian KMS 5.30.0 takes the one to an earlier output for the data itself ([below](1)). The [battery](2) says what a server does with them."
-msgstr "并非每台服务器都有这些引用：Cosmian KMS 5.30.0 把对先前输出的引用当作数据自身（[见下文](1)）。[验证用例集](2)说明服务器如何处理它们。"
+msgid "Not every server has these references: Eviden KMS (formerly Cosmian KMS) 5.30.0 takes the one to an earlier output for the data itself ([below](1)). The [battery](2) says what a server does with them."
+msgstr "并非每台服务器都有这些引用：Eviden KMS（原名 Cosmian KMS）5.30.0 把对先前输出的引用当作数据自身（[见下文](1)）。[验证用例集](2)说明服务器如何处理它们。"
 
 #: docs/node/batches.md
 msgid "Each request answers with its output. `batch.ephemeral(receipt)` asks the server to keep the *Data* of that one, for a later request to name. So data moves to a new key without the plaintext ever reaching the program ([`reencrypt.ts`](1)):"
 msgstr "每个请求都以其输出响应。`batch.ephemeral(receipt)` 要求服务器保留该请求的 *Data*，由之后的请求指明它。这样，数据就可以改用新的密钥，而明文从不到达程序（[`reencrypt.ts`](1)）："
 
 #: docs/node/batches.md
-msgid "**Try it against each server with a test key first.** One that ignores *Ephemeral* returns the plaintext anyway, and one may encrypt something else, as Cosmian KMS 5.30.0 does ([D27](1))."
-msgstr "**请先用测试密钥针对每台服务器试用它。** 忽略 *Ephemeral* 的服务器仍会返回明文，也有服务器可能会加密其他内容，Cosmian KMS 5.30.0 就是如此（[D27](1)）。"
+msgid "**Try it against each server with a test key first.** One that ignores *Ephemeral* returns the plaintext anyway, and one may encrypt something else, as Eviden KMS 5.30.0 does ([D27](1))."
+msgstr "**请先用测试密钥针对每台服务器试用它。** 忽略 *Ephemeral* 的服务器仍会返回明文，也有服务器可能会加密其他内容，Eviden KMS 5.30.0 就是如此（[D27](1)）。"
 
 #: docs/node/batches.md
 msgid "A server performs the requests in the order they were added in. `BatchOptions.anyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on."
@@ -3570,8 +3570,8 @@ msgid "Part of the [Node.js guide](1). KMIP lets a product add tags of its own a
 msgstr "[Node.js 指南](1)的一部分。KMIP 允许产品增加自有的标签，并为各枚举增加值。两个产品可能为同一个编号赋予不同的含义，因此在程序说明属于谁之前，库不会对厂商的编号作任何假定。只使用 KMIP 所定义内容的程序不需要本页的任何内容。设计以及如何加入厂商的表：[vendors.md](2)。"
 
 #: docs/node/vendors.md
-msgid "The package has an object for each product that the library has the tables of: today one, `Cosmian`, for Cosmian KMS, read at version 5.30.0."
-msgstr "对于库具有其表的每个产品，软件包都有一个对象：目前有一个，即用于 Cosmian KMS 的 `Cosmian`，读取自 5.30.0 版本。"
+msgid "The package has an object for each product that the library has the tables of: today one, `Cosmian`, for Eviden KMS (formerly Cosmian KMS), read at version 5.30.0."
+msgstr "对于库具有其表的每个产品，软件包都有一个对象：目前有一个，即用于 Eviden KMS（原名 Cosmian KMS）的 `Cosmian`，读取自 5.30.0 版本。"
 
 #: docs/node/vendors.md
 msgid "Its name, `'Cosmian KMS'`"
@@ -3602,8 +3602,8 @@ msgid "What a response has with a vendor's tag is in `response.extensions`, or a
 msgstr "响应中带有厂商标签的内容位于 `response.extensions` 中，或在其各属性之中。"
 
 #: docs/node/vendors.md
-msgid "The pair is the type `VendorAttributeName`, and the value a `VendorAttributeValue`. A list of attributes takes one with `addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr "这一对的类型为 `VendorAttributeName`，值的类型为 `VendorAttributeValue`。属性列表用 `addVendorAttribute(name, value)` 接受它。Cosmian KMS 的名称是常量，每个都带有其厂商（[列表](1)）。有效期为一年的证书："
+msgid "The pair is the type `VendorAttributeName`, and the value a `VendorAttributeValue`. A list of attributes takes one with `addVendorAttribute(name, value)`. The names of Eviden KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+msgstr "这一对的类型为 `VendorAttributeName`，值的类型为 `VendorAttributeValue`。属性列表用 `addVendorAttribute(name, value)` 接受它。Eviden KMS 的名称是常量，每个都带有其厂商（[列表](1)）。有效期为一年的证书："
 
 #: docs/node/vendors.md
 msgid "Integer: a whole one of 32 bits"
@@ -3614,12 +3614,12 @@ msgid "For a server that was given another vendor, write the pair: `['other', Co
 msgstr "对于指定了另一个厂商的服务器，请写出这一对：`['other', Cosmian.Attribute.TAG[1]]`。"
 
 #: docs/node/vendors.md
-msgid "Cosmian KMS 5.30.0 refuses the attributes that KMIP has for the subject of *Certify* and reads a structure of its own, with 24 fields. `Cosmian.certificateAttributes` builds it from those the program gives (their type is `CertificateAttributesFields`, exported from 1.4.0 on):"
-msgstr "Cosmian KMS 5.30.0 拒绝 KMIP 为 *Certify* 的主体所规定的属性，并读取自有的结构，它有 24 个字段。`Cosmian.certificateAttributes` 根据程序所给的字段构造它（其类型为 `CertificateAttributesFields`，自 1.4.0 起导出）："
+msgid "Eviden KMS 5.30.0 refuses the attributes that KMIP has for the subject of *Certify* and reads a structure of its own, with 24 fields. `Cosmian.certificateAttributes` builds it from those the program gives (their type is `CertificateAttributesFields`, exported from 1.4.0 on):"
+msgstr "Eviden KMS 5.30.0 拒绝 KMIP 为 *Certify* 的主体所规定的属性，并读取自有的结构，它有 24 个字段。`Cosmian.certificateAttributes` 根据程序所给的字段构造它（其类型为 `CertificateAttributesFields`，自 1.4.0 起导出）："
 
 #: docs/node/vendors.md
-msgid "[`certificate.ts`](1) sends it when `KMIP_PROFILE` names Cosmian KMS. It is an adaptation to one server, recorded in [interop.md](2), and nothing sends it unless the program does."
-msgstr "当 `KMIP_PROFILE` 指明 Cosmian KMS 时，[`certificate.ts`](1) 会发送它。这是对一台服务器的适配，记录在 [interop.md](2) 中，除非程序发送它，否则没有任何内容会发送它。"
+msgid "[`certificate.ts`](1) sends it when `KMIP_PROFILE` names Eviden KMS. It is an adaptation to one server, recorded in [interop.md](2), and nothing sends it unless the program does."
+msgstr "当 `KMIP_PROFILE` 指明 Eviden KMS 时，[`certificate.ts`](1) 会发送它。这是对一台服务器的适配，记录在 [interop.md](2) 中，除非程序发送它，否则没有任何内容会发送它。"
 
 #: docs/node/vendors.md
 msgid "`vendors` in the options, or `client.addVendor(...)`, says which products the server is: a name, or `{ product, version }`. It never changes what a request means. It names the vendor's tags, and the values of its enumerations, in traces and previews (a text or a number under such a tag is [`(hidden)`](1) all the same), reads its names in JSON and XML, writes them with `extensionNames: ExtensionNames.BY_NAME`, and with a `version` refuses what that version does not have. A [profile](2) declares its product."
@@ -4546,8 +4546,8 @@ msgid "Compile. TypeScript finds what was renamed. What it cannot find is a chan
 msgstr "请进行编译。TypeScript 会发现重命名的内容。它无法发现的是行为的更改：这些就是应阅读的条目。"
 
 #: docs/node/stability.md
-msgid "Try the program against your server before trusting it. The library is tested against three real servers ([which](1))."
-msgstr "在信赖它之前，请针对你的服务器试用程序。库针对三台真实的服务器进行了测试（[有哪些](1)）。"
+msgid "Try the program against your server before trusting it. The library is tested against five servers ([which](1))."
+msgstr "在信赖它之前，请针对你的服务器试用程序。库针对五台服务器进行了测试（[有哪些](1)）。"
 
 #: docs/node/stability.md
 msgid "What does not work, and what to use then, is in [the guide](1)."

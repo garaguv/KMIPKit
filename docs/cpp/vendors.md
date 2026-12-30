@@ -22,10 +22,13 @@ const kmipkit::vendors::cosmian::CertificateAttributes subject{
 auto certified = client.certify(public_key).attribute(subject.to_item()).send();
 ```
 
-Cosmian KMS reads this structure among the attributes of *Certify*, and nowhere
-else. An item a vendor reads next to the fields of a request goes in
+Eviden KMS (formerly Cosmian KMS) reads this structure among the attributes of *Certify*, and
+nowhere else. An item a vendor reads next to the fields of a request goes in
 `CallOptions::extensions` ([requests](requests.md#more-than-the-fields-a-call)).
 In a batch, `batch.extensions(receipt, {item})` gives them to one request.
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
 
 Register a vendor extension table on an open connection with
 `client.add_vendor(Vendor::of("cosmian"))` (or on `ClientOptions::vendors`).
@@ -53,8 +56,8 @@ client.delete_attribute(key, tier).send();
 ```
 
 A request with a list of attributes takes one with
-`.vendor_attribute(name, value)`, and so does `Attributes`. The names of Cosmian KMS are constants, each with its vendor
-([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A
+`.vendor_attribute(name, value)`, and so does `Attributes`. The names of Eviden KMS are constants,
+each with its vendor ([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A
 certificate that is valid for a year:
 
 ```cpp

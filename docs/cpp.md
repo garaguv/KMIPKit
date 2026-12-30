@@ -42,7 +42,7 @@ kmipkit::EncryptResponse encrypt_with_new_key(
 | **Systems** | Linux and macOS (x86-64 and arm64) and Windows (x86-64). Tested on Linux, macOS and Windows in CI on every change ([where it is tested](cpp/install.md#where-it-is-tested)). |
 | **Brings in** | Only the C++20 standard library and `kmipkit_c`, which needs OpenSSL 3 where it runs unless it was built with it inside ([building](c/building.md#openssl-built-into-the-library)). |
 | **Is not** | A cryptographic provider or HSM implementation: cryptographic operations run on the KMIP server, except [envelope encryption and the blind index](cpp/envelope.md) and the check of a signature, which run in the program. Not a KMIP server. |
-| **State** | Version 1.6.0 (the first stable release was 1.0.0), tagged [`cpp-v1.6.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](../bindings/cpp/CHANGELOG.md). Only a MAJOR version breaks a program, though [a MINOR may be stricter](releases.md#where-a-minor-may-be-stricter). Tested against three real servers so far ([what was tested](interop.md)). See [stability](cpp/stability.md). |
+| **State** | Version 1.6.1 (the first stable release was 1.0.0), tagged [`cpp-v1.6.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](../bindings/cpp/CHANGELOG.md). Only a MAJOR version breaks a program, though [a MINOR may be stricter](releases.md#where-a-minor-may-be-stricter). Tested against five servers so far ([what was tested](interop.md)). See [stability](cpp/stability.md). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md),
@@ -57,9 +57,9 @@ and checks it against the release's checksums, when it is not installed.
 On Linux x86-64:
 
 ```bash
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.6.0/kmipkit-cpp-1.6.0.tar.gz
-tar -xzf kmipkit-cpp-1.6.0.tar.gz
-cmake -S kmipkit-cpp-1.6.0 -B build -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_CPP_FETCH_C=ON
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.6.1/kmipkit-cpp-1.6.1.tar.gz
+tar -xzf kmipkit-cpp-1.6.1.tar.gz
+cmake -S kmipkit-cpp-1.6.1 -B build -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_CPP_FETCH_C=ON
 cmake --build build --parallel 4
 cmake --install build --prefix "$HOME/.local"
 ```
@@ -74,7 +74,7 @@ Other platforms, and building from a clone, are in
 next to the binding, where the package looks for it:
 
 ```bash
-cp build/_kmipkit/kmipkit_c-1.6.0-linux-x86_64/lib/libkmipkit_c.so* "$HOME/.local/lib/"
+cp build/_kmipkit/kmipkit_c-1.6.1-linux-x86_64/lib/libkmipkit_c.so* "$HOME/.local/lib/"
 ```
 
 Then consume it in your own `CMakeLists.txt`, configured with

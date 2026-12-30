@@ -464,7 +464,7 @@ Byte by byte: [the format](envelope/format.md#suite-2). Why it is so:
 | What | Kind | Message |
 |---|---|---|
 | The data was changed, cut, reordered or extended; the context is another; the KMS key is another one the envelope accepts | `Integrity` | One text for all, which does not say which: "the sealed data does not open: it was changed, or the context or the key is not the one it was sealed with". |
-| The part of the header the KMS opens (the wrapped data key, its IV or tag) was changed | `Integrity`, or `Server` | `Integrity` with the same text when the KMS answers *Cryptographic Failure*, as Cosmian KMS does; a KMS that refuses with another reason gives its own, as for any call. |
+| The part of the header the KMS opens (the wrapped data key, its IV or tag) was changed | `Integrity`, or `Server` | `Integrity` with the same text when the KMS answers *Cryptographic Failure*, as Eviden KMS (formerly Cosmian KMS) does; a KMS that refuses with another reason gives its own, as for any call. |
 | It is not sealed data: another magic, an unknown version, suite, flag or wrapping method, a length out of bounds, a header cut short | `Integrity` | "this is not sealed data KMIPKit can open: ..." with what. |
 | A KMS key the envelope does not accept; a segment size out of bounds; a suite that is not known, to seal; a file or stream that cannot be read or written | `Configuration` | What, and which. |
 | The OpenSSL in use lacks what suite 2 needs | `Configuration` | "the OpenSSL in use cannot do the envelope's suite 2: ..." with its reason. |
@@ -500,12 +500,12 @@ suite](#the-two-suites) is the envelope's setting, and a policy neither sees it 
 The data key is wrapped by *Encrypt* with AES-GCM and additional data,
 and the IV chosen by the client, and with the *Tag Length* and the *IV
 Length* that KMIP 2.1 §4.16 has go with GCM. Utimaco ESKM 8.54.9 and PQCToday KMIP
-0.17.0 refuse additional data without an IV, and Cosmian KMS 5.30.0 takes
+0.17.0 refuse additional data without an IV, and Eviden KMS 5.30.0 takes
 either ([the interop reports](interop.md)). AES Key Wrap is not offered:
 no server measured needs it. Each language's example is the check to run
 against a server.
 
-Sealing, opening and the refusal of another context were tried on Cosmian KMS
+Sealing, opening and the refusal of another context were tried on Eviden KMS
 5.30.0 (KMIP 2.1), Utimaco ESKM 8.54.9 (2.1 and 3.0) and PQCToday KMIP 0.17.0
 (3.0). Rewrapping to another key, one envelope and many files,
 was tried on the three.

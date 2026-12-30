@@ -8,7 +8,7 @@ The same checks for every server, so that the documents can be compared.
 Use one before you depend on a server: to know which operations, object
 types, algorithms and attributes it really has, in which KMIP versions and
 encodings, and where it departs from the standard. A report looks like
-[the one of Cosmian KMS 5.31.0](../docs/interop/cosmian-kms-5.31.0.md).
+[the one of Eviden KMS (formerly Cosmian KMS) 5.31.0](../docs/interop/cosmian-kms-5.31.0.md).
 
 > [!WARNING]
 > Run it against a test server, never against the one with your keys. It creates,
@@ -61,7 +61,7 @@ functions of its own version of the library: one of another version may not buil
 ([decision 0083](../docs/decisions/0083-the-verification-with-the-published-packages.md)).
 
 ```bash
-V=1.6.0
+V=1.6.1
 curl -L https://github.com/garaguv/KMIPKit/archive/refs/tags/v$V.tar.gz | tar -xz
 cd KMIPKit-$V/verifications
 ```
@@ -352,7 +352,7 @@ hexadecimal, masks as numbers (`MaskNames::Number`; `MaskNames.NUMBER` in
 Java, Python and Node.js, `MaskNames.Number` in C#, `MaskNames::Number` in C++, `MaskNamesNumber` in Go, `KMIP_MASK_NAMES_NUMBER` in C),
 and unreadable attributes kept apart. By default the library writes masks
 by the names of their bits, as KMIP's test cases do; a server that reads
-only numbers, as Cosmian KMS 5.30.0 does in JSON, gets them from its
+only numbers, as Eviden KMS 5.30.0 does in JSON, gets them from its
 profile or, here, the flexible way. Against such a server every JSON check
 that sends a mask fails the standard way, by design.
 
@@ -375,7 +375,7 @@ could let somebody in.
 
 ## Every night
 
-The workflow `interop.yml` runs the eight programs against Cosmian KMS
+The workflow `interop.yml` runs the eight programs against Eviden KMS
 5.31.0 in a container ([`cosmian/`](cosmian/README.md)): they must say the
 same of every check, and the summary of the Rust report must be the one
 published in `docs/interop/`.
@@ -387,7 +387,7 @@ packages](#the-eight-with-the-published-packages), against the same server, when
 release ends, and by hand with a version:
 
 ```bash
-gh workflow run interop-published.yml -f version=1.6.0
+gh workflow run interop-published.yml -f version=1.6.1
 ```
 
 It waits up to two hours for the registries. One that is late is an error that names it.
@@ -626,16 +626,16 @@ a run against a server shows a check that one program lacks.
 
 ## Status
 
-Three servers have been verified
+Five servers have been verified
 ([the record](../docs/interop.md#servers-tested)). Every check had the
-same outcome in every program: the seven there were then, against the three, on 2026-12-22. The ten checks of 1.3.0 have been
-run since on Cosmian KMS and Utimaco ESKM, in Rust and Python (2026-12-23). The
-program of Node.js came after: it has met Cosmian KMS alone, [every night](#every-night),
-where the eight said the same on 2026-12-26.
+same outcome in every program: the seven there were then, against the first three, on 2026-12-22. The ten checks of 1.3.0 have been
+run since on Eviden KMS and Utimaco ESKM, in Rust and Python (2026-12-23). The
+program of Node.js came after: it has met Eviden KMS, [every night](#every-night),
+where the eight said the same on 2026-12-26, and the two last servers of this list, where they said the same on 2026-12-30.
 
-- **Cosmian KMS 5.31.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3336
-  checks of the suite `kmip`, 1770 pass the standard way and 813 more only the
-  flexible way, 425 are refused, 2 are library errors and 326 wrong results;
+- **Eviden KMS 5.31.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3336
+  checks of the suite `kmip`, 1756 pass the standard way and 821 more only the
+  flexible way, 437 are refused, 2 are library errors and 320 wrong results;
   another 402 are not in the version (most of them, of KMIP 3.0). Over JSON almost every check passes
   only the flexible way, because the server refuses masks by name.
 - **Utimaco ESKM 8.54.9**, in KMIP 2.0, 2.1 and 3.0, over TTLV: of 1887
@@ -646,9 +646,16 @@ where the eight said the same on 2026-12-26.
 - **PQCToday KMIP server 0.17.0**, in KMIP 3.0, over TTLV: of 614 checks,
   319 pass, all the standard way
   ([the analysis](../docs/interop/pqctoday-kmip-0.17.0.md#the-differences)).
+- **PyKMIP 0.11.0**, in KMIP 2.0, over TTLV: of 535 checks, 118 pass, all the
+  standard way
+  ([the analysis](../docs/interop/pykmip-0.11.0.md#the-differences)). [How to start
+  it](pykmip/README.md).
+- **keytend-kmip-server 0.10.0-rc.1**, a server for tests, in KMIP 2.0, 2.1 and 3.0, over TTLV, JSON and XML: of 6812
+  checks, 5432 pass, all the standard way, on 2026-12-30
+  ([the analysis](../docs/interop/keytend-kmip-server-0.10.0-rc.1.md#the-differences)).
 
-XML is accepted by the programs and has not met a server yet. What another
-server shows to be an assumption about Cosmian in a check is a defect of the
+What another
+server shows to be an assumption about Eviden KMS in a check is a defect of the
 check ([decision 0016](../docs/decisions/0016-verification-is-its-own-project.md)).
 
 On every change CI builds the programs and runs them against `kmipkit-test-server`, the server of
@@ -656,6 +663,37 @@ the tests ([testing.md](../docs/testing.md#continuous-integration)): the suites 
 KMIPKit does, where every check that runs has to pass (`check-suites.sh`), and what the program says
 of the settings of a server (`check-settings.sh`). That server refuses most of `kmip`, which runs
 against a real one [every night](#every-night).
+
+### keytend-kmip-server
+
+How to start the server of [its page](../docs/interop/keytend-kmip-server-0.10.0-rc.1.md) again, for a test: the image is in its
+[release](https://github.com/keytend/keytend-kmip-server/releases/tag/v0.10.0-rc.1), and its documentation says how to check the
+signatures and to load it. In an empty folder, with [`cosmian/certs.sh`](cosmian/certs.sh) for the certificates (`KMIPKIT` is this repository):
+
+```bash
+IMAGE=localhost/keytend-kmip-server:0.10.0-rc.1
+$KMIPKIT/verifications/cosmian/certs.sh certs
+FP=$(openssl x509 -in certs/client.crt -outform DER | sha256sum | cut -d' ' -f1)
+echo "{\"principals\":{\"$FP\":{\"name\":\"kmipkit\",\"operations\":[$(seq -s, 66)]}}}" > certs/policy.json
+docker run --rm --network none --user $(id -u):$(id -g) -v $PWD/certs:/c $IMAGE generate-master-key --output /c/master.key
+docker network create --internal --subnet 172.31.96.0/24 kmipkit-keytend
+docker run -d --name kmipkit-keytend --network kmipkit-keytend --ip 172.31.96.2 --user $(id -u):$(id -g) --cap-drop ALL --security-opt no-new-privileges \
+    --read-only --tmpfs /tmp:mode=1777 --tmpfs /data:mode=0700,uid=$(id -u),gid=$(id -g) --memory 1g \
+    -v $PWD/certs:/c:ro $IMAGE serve \
+    --cert /c/server.crt --key /c/server.key --ca /c/ca.crt --policy /c/policy.json --master-key /c/master.key \
+    --https-listen 0.0.0.0:5697 --experimental-v3 --triple-des enabled --ec-curves extended --interop-test-mode --validation-ca /c/ca.crt
+```
+
+Then, from this repository, with `C` that folder of certificates:
+
+```bash
+cargo xtask verify --host 172.31.96.2 --server-name localhost --https-port 5697 --ca $C/ca.crt --cert $C/client.crt --key $C/client.key \
+    --transports ttlv-tls,ttlv-https,json-https,xml-https --name keytend-kmip-server-0.10.0-rc.1
+docker rm -f kmipkit-keytend; docker network rm kmipkit-keytend
+```
+
+The network has no way out, and this machine reaches the container by its address (on Linux). The store is
+in memory: it ends with the container.
 
 ## Moving keys from another server
 

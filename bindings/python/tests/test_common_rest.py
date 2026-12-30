@@ -297,6 +297,16 @@ def test_common_naming_of_an_item() -> None:
         assert wanted not in item.encode(encoding), name
 
 
+def test_common_names_of_another_version() -> None:
+    for how, ttlv, has, has_not in rows("names_of_another_version"):
+        encoding = Encoding.XML if how == "xml" else Encoding.JSON
+        item = Item.decode(unhex(ttlv))
+        written = item.encode(encoding)
+        assert unhex(has) in written, written
+        assert unhex(has_not) not in written, written
+        assert Item.decode(written, encoding) == item
+
+
 def test_common_batch_that_may_be_answered_later() -> None:
     ((indicator,),) = rows("batch_that_may_be_answered_later")
     sent = []

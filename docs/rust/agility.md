@@ -466,7 +466,7 @@ From 1.1.0 on, `inventory.csv()` gives the inventory as CSV and
 cargo run -p kmipkit-agility --example policy_rotate
 ```
 
-What it prints against Cosmian KMS 5.30.0:
+What it prints against Eviden KMS (formerly Cosmian KMS) 5.30.0:
 
 ```text
 rotated because it was due: false
@@ -875,7 +875,7 @@ With the feature `tokio`, each has its `_async`.
 cargo run -p kmipkit-agility --example policy_migrate
 ```
 
-What it prints against Cosmian KMS 5.30.0:
+What it prints against Eviden KMS 5.30.0:
 
 ```text
 migrated: the new key is Active
@@ -1407,7 +1407,7 @@ that nothing of someone else's is removed:
 cargo run -p kmipkit-agility --example policy_from_kmip
 ```
 
-What it prints against Cosmian KMS 5.30.0 (the identifiers and the name
+What it prints against Eviden KMS 5.30.0 (the identifiers and the name
 change with each run):
 
 ```text
@@ -2261,7 +2261,7 @@ fn run(folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-What it prints against Cosmian KMS 5.31.0:
+What it prints against Eviden KMS 5.31.0:
 
 ```text
 next-dek: yes, verified on Cosmian KMS 5.31.0 over KMIP 2.1

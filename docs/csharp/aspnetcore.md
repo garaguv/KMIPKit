@@ -26,7 +26,7 @@ targets **.NET 8** (ASP.NET Core 8.0 and later).
 ## Install
 
 ```sh
-dotnet add package KmipKit.AspNetCore --version 1.6.0
+dotnet add package KmipKit.AspNetCore --version 1.6.1
 ```
 
 It brings `KmipKit`, which carries the C library ([install](install.md)).
@@ -83,7 +83,7 @@ The settings come from the environment too: `KmipKit__Host`.
 | Setting | Default | What it is |
 |---|---|---|
 | `KmipKit:Host` | none: required | The server. |
-| `KmipKit:Port` | 5696, also over HTTPS, which Cosmian KMS has on 9998 | Its port. |
+| `KmipKit:Port` | 5696, also over HTTPS, which Eviden KMS (formerly Cosmian KMS) has on 9998 | Its port. |
 | `KmipKit:Ca` | the system's | The CA certificates (PEM) the server is verified with. |
 | `KmipKit:Cert`, `KmipKit:Key` | none | The client certificate and its key (PEM), together. |
 | `KmipKit:KeyPassphrase` | none | The passphrase of the key, when it is encrypted. From 1.5.0 on. |

@@ -461,11 +461,21 @@ def key_bits(algorithm: int, length: int) -> int:
     return length * (7 if algorithm == CryptographicAlgorithm.TRIPLE_DES else 8)
 
 
-def register_symmetric(s: Session, algorithm: int, material: bytes, usage: int) -> str | None:
-    """Register and Activate: a symmetric key the check knows the bytes of."""
+def register_symmetric(
+    s: Session,
+    algorithm: int,
+    material: bytes,
+    usage: int,
+    parameters: CryptoParameters | None = None,
+) -> str | None:
+    """Register and Activate: a symmetric key the check knows the bytes of,
+    with `parameters` as its Cryptographic Parameters if they are given."""
     bits = key_bits(algorithm, len(material))
     key = symmetric_key(material, algorithm, bits)
-    identifier = register(s, key, key_attributes(algorithm, bits, usage))
+    attributes = key_attributes(algorithm, bits, usage)
+    if parameters is not None:
+        attributes.add_item(make_parameters(parameters))
+    identifier = register(s, key, attributes)
     if identifier is None or not activate(s, identifier):
         return None
     return identifier
@@ -582,6 +592,43 @@ def attribute(s: Session, identifier: str, tag: int) -> Item | Failed | None:
     if found is None:
         return FAILED
     return items_get(found, tag)
+
+
+def was_gone(s: Session) -> bool:
+    """Whether the attempt failed because the server says that it does not have
+    the object, and not that this client may not see it."""
+    return s.was_refused() and s.refusal_reason() in (
+        "Item Not Found",
+        "Object Not Found",
+        "Object Destroyed",
+    )
+
+
+def is_sealed(s: Session, iv: bytes, tag: bytes) -> bool:
+    """What AES-GCM gave is as it was asked for: a tag of 16 bytes, and an IV."""
+    return s.ensure(
+        len(tag) == 16, f"the tag has {len(tag)} bytes, and 16 were asked for"
+    ) and s.ensure(len(iv) > 0, "the IV/Counter/Nonce is empty")
+
+
+def track_named(s: Session, found: Sequence[str], name: str) -> list[str]:
+    """Tracks those of `found`, what Locate gives by a Name that only this check
+    uses, that have it, and gives them. A server may give others too, which are
+    not of the check: they are told, and never destroyed."""
+    own: list[str] = []
+    failure = s.set_aside()
+    for identifier in found:
+        names = attributes(s, identifier, [Tag.NAME]) or ()
+        s.forgive()
+        if any(name_text(its) == name for its in names):
+            s.track(identifier)
+            own.append(identifier)
+        else:
+            s.note(
+                f"Locate gives {identifier} too, which is not of this check: it is left as it was"
+            )
+    s.put_back(failure)
+    return own
 
 
 def state(s: Session, identifier: str) -> int | None:

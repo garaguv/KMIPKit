@@ -1,6 +1,6 @@
-# Cosmian KMS for the verification battery
+# Eviden KMS (formerly Cosmian KMS) for the verification battery
 
-Cosmian KMS 5.31.0 in a container, set up as the published report of it
+Eviden KMS 5.31.0 in a container, set up as the published report of it
 ([`docs/interop/cosmian-kms-5.31.0.md`](../../docs/interop/cosmian-kms-5.31.0.md#every-check))
 was made: KMIP in TTLV over TLS on port 5696, and in TTLV and JSON over
 HTTPS on port 9998, both with client certificates.

@@ -34,8 +34,9 @@ language. The inventory left certificates out, and nothing read a date.
    public key of the server, *Certify*; a PKCS#10 request, the one its key asks for.
    No *Query* first: the error of the server says it, and before it nothing has changed.
 6. **The new pair is made by the program.** *Re-key Key Pair* moves the names of the pair, and
-   Cosmian KMS 5.30.0 deactivates the old key at once, before there is a certificate of the
-   new one: a renewal that is refused then would leave the service without either.
+   Eviden KMS (formerly Cosmian KMS) 5.30.0 deactivates the old key at once, before there is a
+   certificate of the new one: a renewal that is refused then would leave the service without
+   either.
 7. **The new certificate is compared with the old one before it takes its place**: subject,
    alternative names, key, dates. An authority can issue something else, and it is seen
    here or by the clients of the service. If it differs, with *Certify* the names stay where

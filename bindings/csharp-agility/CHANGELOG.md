@@ -12,6 +12,28 @@ and a release gathers those files here, under its version and its date
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-30
+
+### Added
+
+- The check of a policy against a server ([what the server can do](../../docs/agility.md#can-the-kms-do-it)) knows
+  which keys the server of PyKMIP 0.11.0 and keytend-kmip-server 0.10.0-rc.1 make, as their
+  [pages](../../docs/interop/README.md) measure it. Those servers do not say their version, so the
+  program loads a [profile](../../docs/agility.md#can-the-kms-do-it) that says which one it is.
+
+### Changed
+
+- It brings the client of KMIPKit 1.6.1, which says why a server refused a request, and in which version, when it
+  answers in one that the library does not speak ([the kinds of error](../../docs/diagnostics.md#error-kinds)). It
+  also has the profiles of keytend-kmip-server 0.10.0 and PyKMIP 0.11.0 ([profiles](../../docs/profiles.md#profiles)).
+
+### Fixed
+
+- A store that follows a central server reads its list again when a policy is taken away while it reads it, also if
+  the server says it with *Object Not Found* or *Object Destroyed*, which KMIP has since 2.0, and not only
+  with *Item Not Found*.
+  Before, that reading failed, and the policies were unavailable until the next.
+
 ## [1.6.0] - 2026-12-30
 
 ### Added
@@ -461,7 +483,8 @@ package carries.
   `Policy.Check`, `Store.CheckWith` and `CentralServer.Check`.
 - Errors of its own, `AgilityException`, each with a status.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-agility-v1.6.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-agility-v1.6.1...HEAD
+[1.6.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.1
 [1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0

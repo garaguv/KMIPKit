@@ -276,7 +276,7 @@ module is loaded and may log in. From 1.5.0 on.
 
 A server may take messages as HTTPS requests, and in JSON or XML instead of
 TTLV. Each is one line, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS;
-Cosmian KMS has HTTPS on 9998, as here:
+Eviden KMS (formerly Cosmian KMS) has HTTPS on 9998, as here:
 
 ```java
 ClientOptions overHttps = new ClientOptions().host("kms.example.com")
@@ -286,7 +286,7 @@ ClientOptions overHttps = new ClientOptions().host("kms.example.com")
 ```
 
 The library sends any of the three encodings either way. Which combinations
-a server takes is the server's to say: Cosmian KMS 5.30.0, for one, takes
+a server takes is the server's to say: Eviden KMS 5.30.0, for one, takes
 TTLV over both and JSON over HTTPS only ([interop.md](../interop.md)). A
 combination the server does not offer shows as a closed connection, an HTTP
 status or a timeout
@@ -307,6 +307,9 @@ at one version needs, each with its reason
 ([profiles.md](../profiles.md#profiles)). It is chosen per connection, by
 the product and its version:
 
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
+
 ```java
 static Client cosmian() {
     ClientOptions options = new ClientOptions()
@@ -325,6 +328,9 @@ other throws `KmipException` of kind `INVALID_ARGUMENT`, whose message
 names the versions it knows, for the program to choose one explicitly. For
 a program that reads the server from its configuration, it says so before
 anything connects.
+
+The profiles of keytend-kmip-server 0.10.0 and PyKMIP 0.11.0, from 1.6.1 on, set nothing: those servers were
+measured and need nothing beyond KMIP. A connection with one is the same as without it.
 
 A program that talks to several servers makes one client for each, each
 with its server's profile, and the same calls go to all of them: it never
@@ -347,7 +353,7 @@ static void twoServers(ClientOptions cosmianOptions, ClientOptions otherOptions,
 
 A whole program that does this is
 [`examples/Profiles.java`](../../bindings/java/examples/Profiles.java): two
-servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0,
+servers, one as KMIP says and one with the profile of Eviden KMS 5.30.0,
 the same code for both, and one request with a setting of its own. The
 second server is named by `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` and
 `KMIP_PROFILE` ([the examples](../../bindings/java/examples/README.md#running-them)):
@@ -480,7 +486,7 @@ Cosmian KMS 5.30.0:
 ```
 
 That is what the test server says (`kmipkit-test-server`), which does not
-say which product it is. Cosmian KMS 5.30.0 says it, and the line is
+say which product it is. Eviden KMS 5.30.0 says it, and the line is
 `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0`
 ([detecting a server's profile](#detecting-a-servers-profile)).
 
@@ -607,7 +613,8 @@ static Client acme(ClientOptions options) {
   thread.
 - **Loading the same profile twice gives the first**, an equal `Profile`.
   A profile of a product and version the library already has is refused
-  unless it says exactly the same: a loaded profile never replaces one.
+  unless it says exactly the same: a loaded profile never replaces one, but
+  for a built-in one that sets nothing (from 1.6.1 on).
   At most 256 profile files are loaded in one program.
 - **A profile sets only the settings of
   [server compatibility](settings.md#server-compatibility)**: never TLS,

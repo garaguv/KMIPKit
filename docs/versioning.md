@@ -16,10 +16,13 @@ One connection speaks one version, from its first message to its last.
 1. When connecting, the client asks the server which versions it speaks
    (*Discover Versions*) and takes the first of the server's list that the
    client also speaks. The server lists them in its order of preference:
-   Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 list the newest first, so
+   Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 list the newest first, so
    with them that is the newest both have.
 2. If the server has none of them, connecting fails
-   (`Error::NoCommonVersion`, with the versions the server offered).
+   (`Error::NoCommonVersion`, with the versions the server offered; or the
+   one in which it refused the question with *Invalid Message* or *Unsupported Protocol Version*, if that is a
+   version that this library does not speak). Another refusal is the server's
+   (`Error::Server`): it does not know the client, for one.
 3. When the connection is lost and opened again, it speaks the version
    agreed the first time, without asking again. The connections of a pool
    all speak the version the first one agreed.

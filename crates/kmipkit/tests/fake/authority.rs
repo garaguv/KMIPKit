@@ -7,21 +7,22 @@
 
 use kmipkit::Version;
 use kmipkit::protocol::attributes::{Attribute, Name};
-use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject};
+use kmipkit::protocol::objects::{Certificate, KeyBlock, KeyMaterial, ManagedObject};
 use kmipkit::protocol::operations::{
     CertifyRequest, CertifyResponse, Payload, ReCertifyRequest, ReCertifyResponse,
 };
 use kmipkit::spec::{
     CertificateRequestType, CertificateType, CryptographicAlgorithm, KeyFormatType, LinkType,
-    ResultReason, State, Tag,
+    RecommendedCurve, ResultReason, State, Tag,
 };
 use kmipkit::ttlv::Ttlv;
 use openssl::asn1::Asn1Time;
-use openssl::bn::BigNum;
-use openssl::ec::{EcGroup, EcKey};
+use openssl::bn::{BigNum, BigNumContext};
+use openssl::ec::{EcGroup, EcKey, EcPoint};
 use openssl::hash::MessageDigest;
 use openssl::nid::Nid;
 use openssl::pkey::{PKey, PKeyRef, Private, Public};
+use openssl::rsa::Rsa;
 use openssl::x509::extension::SubjectAlternativeName;
 use openssl::x509::{X509, X509Name, X509NameRef, X509Req, X509ReqBuilder};
 
@@ -36,6 +37,36 @@ const AUTHORITY: &str = "authority";
 pub fn key() -> PKey<Private> {
     let group = EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).unwrap();
     PKey::from_ec_key(EcKey::generate(&group).unwrap()).unwrap()
+}
+
+/// The public key that was registered, in X.509 or as a structure.
+fn read(material: &KeyMaterial) -> Option<PKey<Public>> {
+    match material {
+        KeyMaterial::Bytes(der) => PKey::public_key_from_der(der).ok(),
+        KeyMaterial::TransparentEcPublicKey {
+            recommended_curve,
+            q_string,
+        } => {
+            let curve = EcGroup::from_curve_name(match recommended_curve.known()? {
+                RecommendedCurve::P256 => Nid::X9_62_PRIME256V1,
+                RecommendedCurve::P384 => Nid::SECP384R1,
+                RecommendedCurve::P521 => Nid::SECP521R1,
+                _ => return None,
+            });
+            let (curve, mut context) = (curve.ok()?, BigNumContext::new().ok()?);
+            let point = EcPoint::from_bytes(&curve, q_string, &mut context).ok()?;
+            PKey::from_ec_key(EcKey::from_public_key(&curve, &point).ok()?).ok()
+        }
+        KeyMaterial::TransparentRsaPublicKey {
+            modulus,
+            public_exponent,
+        } => {
+            let number = |bytes: &[u8]| BigNum::from_slice(bytes).ok();
+            let key = Rsa::from_public_components(number(modulus)?, number(public_exponent)?);
+            PKey::from_rsa(key.ok()?).ok()
+        }
+        _ => None,
+    }
 }
 
 fn public(key: &PKey<Private>) -> PKey<Public> {
@@ -236,8 +267,8 @@ impl FakeServer {
     /// The real key of the public key `id`: its own, or one made here where
     /// those of Create Key Pair are not of any algorithm.
     fn key_of(&mut self, id: &str) -> PKey<Public> {
-        let stored = self.objects.get(id).and_then(|its| its.object.key_bytes());
-        if let Some(own) = stored.and_then(|der| PKey::public_key_from_der(der).ok()) {
+        let block = self.objects.get(id).and_then(|its| its.object.key_block());
+        if let Some(own) = block.and_then(KeyBlock::key_material).and_then(read) {
             return own;
         }
         self.certified_keys

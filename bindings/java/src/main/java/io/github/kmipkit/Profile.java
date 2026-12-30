@@ -401,7 +401,8 @@ public final class Profile {
      * <p>The file is checked as strictly as a built-in profile: a file may
      * come from anyone. The same profile loaded again is the one loaded
      * first; a profile of a product and version the library already has is
-     * refused unless it says exactly the same. A loaded profile is never
+     * refused unless it says exactly the same, or that one is built in and
+     * sets nothing: then the one loaded wins. A loaded profile is never
      * freed nor changed, and at most 256 files are loaded in one program. A
      * version the file does not have fails, and leaves the profile loaded at
      * the versions it has.

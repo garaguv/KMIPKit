@@ -413,12 +413,11 @@ def finish(s: Session, name: str, correlation: bytes) -> int | None:
     if unfinished or found is None:
         # The key may be there, or be made later: it is reported as left
         # behind, by its name.
-        s.track_system(name)
+        s.leave(name)
     if found is None:
         return None
     identifiers = found.unique_identifiers or ()
-    for one in identifiers:
-        s.track(one)
+    own = kit.track_named(s, [str(one) for one in identifiers], name)
     if created is None or not s.ensure(
         len(identifiers) == 1,
         f"Poll ended, and Locate finds {len(identifiers)} keys with the Name",
@@ -429,6 +428,11 @@ def finish(s: Session, name: str, correlation: bytes) -> int | None:
         object_type == ObjectType.SYMMETRIC_KEY and identifier == identifiers[0],
         f"Poll answers with the {s.enum_name(Tag.OBJECT_TYPE, object_type)} {identifier}, and "
         f"the key created is {identifiers[0]}",
+    ):
+        return None
+    if not s.ensure(
+        identifier in own,
+        "Get Attributes does not give the key that Poll answers with the Name it was created with",
     ):
         return None
     return pending

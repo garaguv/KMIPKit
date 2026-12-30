@@ -270,6 +270,10 @@ Lo que hubo que corregir más veces al comparar con el inglés:
 | a request at a time (a task) | petición a petición |
 | to let in (a client, a certificate) | dejar entrar |
 | to end (an opening) | terminar |
+| formerly (the old name of a product) | antes: «Eviden KMS (antes Cosmian KMS)» |
+| a server for tests (keytend-kmip-server); the test server (of the repository) | un servidor para pruebas; el servidor de pruebas |
+| release candidate | versión candidata |
+| to set (a setting, a profile) | fijar: «un perfil que no fija nada» |
 
 Los del Reglamento (UE) 2024/2847, como los dice su texto oficial en español:
 

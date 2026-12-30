@@ -12,9 +12,9 @@ These pages describe the branch `main`, which can be ahead of the last
 release: the changelog of each package says, under *Unreleased*, what is not
 in a release yet, with [the files of `docs/changes`](releases.md#writing-down-a-change), which
 the website shows there too. For the pages of a release, open its tag on GitHub
-(`rust-v1.6.0`, `c-v1.6.0`, `java-v1.6.0`, `csharp-v1.6.0`, `cpp-v1.6.0`,
-`python-v1.6.0`, `bindings/go/v1.6.0`, `node-v1.6.0`, `probe-v1.6.0`, `cli-v1.6.0`; for crypto-agility,
-`rust-agility-v1.6.0` and so on; [all of them](releases.md#each-package-has-its-own-version)).
+(`rust-v1.6.1`, `c-v1.6.1`, `java-v1.6.1`, `csharp-v1.6.1`, `cpp-v1.6.1`,
+`python-v1.6.1`, `bindings/go/v1.6.1`, `node-v1.6.1`, `probe-v1.6.1`, `cli-v1.6.1`; for crypto-agility,
+`rust-agility-v1.6.1` and so on; [all of them](releases.md#each-package-has-its-own-version)).
 
 The website has the same order: **Introduction**, a guide for each language
 (with its own introduction, the **basic** tasks, a page for each
@@ -139,7 +139,7 @@ keeps it. The guides above say how to use them; these list everything.
 | [`verifications/`](../verifications/README.md) | The program that tries everything KMIP defines against a server and writes a report. One command. Other suites try what KMIPKit does with the server, and what a product adds to KMIP; which language has each. |
 | [vendor-cases.md](vendor-cases.md) | How to write a case of your own for a KMS, a file with requests and right answers, without code. |
 | [oasis-player.md](oasis-player.md) | The program that sends the test cases OASIS publishes to a server and says which it passes, and what an answer may differ in. |
-| [Tested KMS servers](interop/README.md) | A page for each server KMIPKit has been run against, [Cosmian KMS 5.31.0](interop/cosmian-kms-5.31.0.md), [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md) and [the PQCToday KMIP server 0.17.0](interop/pqctoday-kmip-0.17.0.md): what works with it, table by table, its profile, and the analysis of every difference. |
+| [Tested KMS servers](interop/README.md) | A page for each server KMIPKit has been run against, [Eviden KMS (formerly Cosmian KMS) 5.31.0](interop/cosmian-kms-5.31.0.md), [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md), [the PQCToday KMIP server 0.17.0](interop/pqctoday-kmip-0.17.0.md), [PyKMIP 0.11.0](interop/pykmip-0.11.0.md) and [keytend-kmip-server 0.10.0-rc.1](interop/keytend-kmip-server-0.10.0-rc.1.md): what works with it, table by table, its profile, and the analysis of every difference. |
 | [verification-table.md](verification-table.md) | Every check of the verification programs, in the eight languages: which have passed against a real server, which one and when. |
 | [interop.md](interop.md) | Quick tests of the library against a real server, and the record of each server tested. |
 

@@ -886,7 +886,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit"
-version = "1.6.0"
+version = "1.6.1"
 dependencies = [
  "foreign-types",
  "log",
@@ -901,7 +901,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit-kubernetes"
-version = "1.6.0"
+version = "1.6.1"
 dependencies = [
  "futures-util",
  "http",

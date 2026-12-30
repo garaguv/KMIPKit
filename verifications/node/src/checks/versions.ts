@@ -462,15 +462,13 @@ export async function finish(
   if (unfinished || found === null) {
     // The key may be there, or be made later: it is reported as left
     // behind, by its name.
-    s.trackSystem(name);
+    s.leave(name);
   }
   if (found === null) {
     return null;
   }
   const identifiers = found.uniqueIdentifiers || [];
-  for (const one of identifiers) {
-    s.track(one);
-  }
+  const own = await kit.trackNamed(s, identifiers.map(String), name);
   if (
     created === null ||
     !s.ensure(
@@ -486,6 +484,14 @@ export async function finish(
       objectType === ObjectType.SYMMETRIC_KEY && identifier === identifiers[0]!,
       `Poll answers with the ${s.enumName(Tag.OBJECT_TYPE, objectType)} ${identifier}, ` +
         `and the key created is ${String(identifiers[0])}`,
+    )
+  ) {
+    return null;
+  }
+  if (
+    !s.ensure(
+      own.includes(identifier),
+      'Get Attributes does not give the key that Poll answers with the Name it was created with',
     )
   ) {
     return null;

@@ -135,7 +135,8 @@ std::string register_symmetric(
     Session& s,
     CryptographicAlgorithm algorithm,
     std::span<const std::uint8_t> material,
-    CryptographicUsageMask usage);
+    CryptographicUsageMask usage,
+    const std::optional<CryptographicParameters>& parameters = {});
 
 /// The identifiers of a key pair.
 struct Pair {
@@ -166,6 +167,15 @@ std::vector<Item> attributes(Session& s, const std::string& id, const std::vecto
 Item attribute(Session& s, const std::string& id, Tag tag);
 /// Get Attributes: the State of an object.
 State state(Session& s, const std::string& id);
+/// Whether it failed because the server says that it does not have the object, and not that this
+/// client may not see it.
+[[nodiscard]] bool is_gone(const Fail& f);
+/// What AES-GCM gave is as it was asked for: a tag of 16 bytes, and an IV.
+void is_sealed(std::span<const std::uint8_t> iv, std::span<const std::uint8_t> tag);
+/// Tracks those of `found`, what Locate gives by a Name that only this check uses, that have it. A
+/// server may give others too, which are not of the check: they are told, and never destroyed.
+std::vector<Id> track_named(
+    Session& s, const std::vector<Id>& found, const std::string& name);
 /// Fails unless the object is in `expected` state.
 void expect_state(Session& s, const std::string& id, State expected);
 /// Revoke with this reason.

@@ -34,8 +34,8 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr "KMIP 서버나 프록시, 키 저장소, 암호 라이브러리: 키는 서버가 만들고 사용하며, 프로그램에서 계산하는 것(TLS, [봉투 암호화](1), 서명 확인)은 OpenSSL의 것입니다."
 
 #: docs/rust.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against three real servers so far ([what was tested](5)). See [stability](6)."
-msgstr "버전 1.6.0(첫 안정 릴리스는 1.0.0), [crates.io](1)에 있습니다. 릴리스에는 `rust-vX.Y.Z` 태그를 붙여 crates.io에 게시하며, 각각 [변경 이력](2)에 절이 있습니다([릴리스](3)). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](4). 지금까지 실제 서버 세 개에서 테스트했습니다([테스트한 내용](5)). [안정성](6)을 참고하세요."
+msgid "Version 1.6.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against five servers so far ([what was tested](5)). See [stability](6)."
+msgstr "버전 1.6.1(첫 안정 릴리스는 1.0.0), [crates.io](1)에 있습니다. 릴리스에는 `rust-vX.Y.Z` 태그를 붙여 crates.io에 게시하며, 각각 [변경 이력](2)에 절이 있습니다([릴리스](3)). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](4). 지금까지 서버 다섯 개에서 테스트했습니다([테스트한 내용](5)). [안정성](6)을 참고하세요."
 
 #: docs/rust.md
 msgid "Using it from C, Java, C#, C++, Python, Go or Node.js: [c-abi.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
@@ -46,8 +46,8 @@ msgid "The crate is on crates.io:"
 msgstr "크레이트는 crates.io에 있습니다:"
 
 #: docs/rust.md
-msgid "That writes `kmipkit = \"1.6.0\"` under `[dependencies]`, which takes any later 1.x as well. For the asynchronous client, `cargo add kmipkit --features tokio`. The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler; on Debian and Ubuntu:"
-msgstr "그러면 `[dependencies]` 아래에 `kmipkit = \"1.6.0\"`이 쓰이며, 이후의 모든 1.x도 받습니다. 비동기 클라이언트에는 `cargo add kmipkit --features tokio`를 쓰세요. 빌드에는 Rust 1.94 이상, 헤더가 있는 OpenSSL 3.0 이상, C 컴파일러가 필요합니다. Debian과 Ubuntu에서는 다음과 같습니다:"
+msgid "That writes `kmipkit = \"1.6.1\"` under `[dependencies]`, which takes any later 1.x as well. For the asynchronous client, `cargo add kmipkit --features tokio`. The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler; on Debian and Ubuntu:"
+msgstr "그러면 `[dependencies]` 아래에 `kmipkit = \"1.6.1\"`이 쓰이며, 이후의 모든 1.x도 받습니다. 비동기 클라이언트에는 `cargo add kmipkit --features tokio`를 쓰세요. 빌드에는 Rust 1.94 이상, 헤더가 있는 OpenSSL 3.0 이상, C 컴파일러가 필요합니다. Debian과 Ubuntu에서는 다음과 같습니다:"
 
 #: docs/rust.md
 msgid "[Installation](1) has the rest: what is not released yet from Git or a clone, the `.crate` file of a release, and what each system needs."
@@ -322,8 +322,8 @@ msgid "It writes the dependency into `Cargo.toml`:"
 msgstr "`Cargo.toml`에 의존성을 씁니다:"
 
 #: docs/rust/install.md
-msgid "`\"1.6.0\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, though [a MINOR may be stricter](1), and never a 2.0 ([stability](2)). The release workflow publishes each release there ([releases](3)), and docs.rs builds its reference: [docs.rs/kmipkit](4)."
-msgstr "`\"1.6.0\"`은 (`\"1\"`처럼) 이후의 모든 1.x를 받습니다. 1.x는 추가하고 고치지만 프로그램의 호환성을 깨지 않으며(단, [MINOR가 더 엄격해질 수는 있습니다](1)), 2.0은 절대 받지 않습니다([안정성](2)). 릴리스 워크플로가 릴리스마다 거기에 게시하고([릴리스](3)), docs.rs가 레퍼런스를 빌드합니다: [docs.rs/kmipkit](4)."
+msgid "`\"1.6.1\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, though [a MINOR may be stricter](1), and never a 2.0 ([stability](2)). The release workflow publishes each release there ([releases](3)), and docs.rs builds its reference: [docs.rs/kmipkit](4)."
+msgstr "`\"1.6.1\"`은 (`\"1\"`처럼) 이후의 모든 1.x를 받습니다. 1.x는 추가하고 고치지만 프로그램의 호환성을 깨지 않으며(단, [MINOR가 더 엄격해질 수는 있습니다](1)), 2.0은 절대 받지 않습니다([안정성](2)). 릴리스 워크플로가 릴리스마다 거기에 게시하고([릴리스](3)), docs.rs가 레퍼런스를 빌드합니다: [docs.rs/kmipkit](4)."
 
 #: docs/rust/install.md
 msgid "From Git"
@@ -334,8 +334,8 @@ msgid "For a change on `main` that is not released yet, cargo takes the crate fr
 msgstr "`main`에 있고 아직 릴리스되지 않은 변경이라면 cargo가 GitHub의 저장소에서 크레이트를 가져옵니다:"
 
 #: docs/rust/install.md
-msgid "Cargo finds the crate `kmipkit` inside the repository by its name, fetches the default branch, and records the commit in `Cargo.lock`. Add `rev = \"<commit>\"` to name the commit yourself, or `branch = \"main\"` to say which branch. Each form works from an empty project: with cargo 1.100.1, no `rev`, `rev`, `branch` and `features = [\"tokio\"]`; with cargo 1.94.1, the oldest the crate supports, no `rev`; and `cargo fetch` with `net.git-fetch-with-cli = true`, which uses the system's `git` ([what was tried](1)). `tag = \"rust-v1.6.0\"` names a release the same way."
-msgstr "cargo는 저장소 안에서 이름으로 크레이트 `kmipkit`을 찾고, 기본 브랜치를 가져오고, 커밋을 `Cargo.lock`에 기록합니다. 커밋을 직접 지정하려면 `rev = \"<commit>\"`을, 어느 브랜치인지 말하려면 `branch = \"main\"`을 추가하세요. 형식마다 빈 프로젝트에서 동작합니다: cargo 1.100.1로 `rev` 없음, `rev`, `branch`, `features = [\"tokio\"]`. 크레이트가 지원하는 가장 오래된 cargo 1.94.1로 `rev` 없음. 그리고 시스템의 `git`을 사용하는 `net.git-fetch-with-cli = true`로 `cargo fetch`([시험한 것](1)). `tag = \"rust-v1.6.0\"`은 같은 방법으로 릴리스를 지정합니다."
+msgid "Cargo finds the crate `kmipkit` inside the repository by its name, fetches the default branch, and records the commit in `Cargo.lock`. Add `rev = \"<commit>\"` to name the commit yourself, or `branch = \"main\"` to say which branch. Each form works from an empty project: with cargo 1.100.1, no `rev`, `rev`, `branch` and `features = [\"tokio\"]`; with cargo 1.94.1, the oldest the crate supports, no `rev`; and `cargo fetch` with `net.git-fetch-with-cli = true`, which uses the system's `git` ([what was tried](1)). `tag = \"rust-v1.6.1\"` names a release the same way."
+msgstr "cargo는 저장소 안에서 이름으로 크레이트 `kmipkit`을 찾고, 기본 브랜치를 가져오고, 커밋을 `Cargo.lock`에 기록합니다. 커밋을 직접 지정하려면 `rev = \"<commit>\"`을, 어느 브랜치인지 말하려면 `branch = \"main\"`을 추가하세요. 형식마다 빈 프로젝트에서 동작합니다: cargo 1.100.1로 `rev` 없음, `rev`, `branch`, `features = [\"tokio\"]`. 크레이트가 지원하는 가장 오래된 cargo 1.94.1로 `rev` 없음. 그리고 시스템의 `git`을 사용하는 `net.git-fetch-with-cli = true`로 `cargo fetch`([시험한 것](1)). `tag = \"rust-v1.6.1\"`은 같은 방법으로 릴리스를 지정합니다."
 
 #: docs/rust/install.md
 msgid "Clone the repository next to your project and depend on the clone by path, which is what to do to work on the crate itself:"
@@ -346,8 +346,8 @@ msgid "[The GitHub release](1) has `kmipkit-X.Y.Z.crate` among its files ([relea
 msgstr "[GitHub 릴리스](1)의 파일 중에 `kmipkit-X.Y.Z.crate`가 있으며([릴리스](2)), crates.io가 그 버전에 제공하는 파일입니다. `cargo add kmipkit`이 일반적인 방법이며 같은 파일을 가져옵니다. crates.io가 없는 경우(접근할 수 없는 컴퓨터), `.crate`는 크레이트 소스의 gzip으로 압축한 tar입니다. 프로젝트 안에 풀고 경로로 의존하세요."
 
 #: docs/rust/install.md
-msgid "Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first ([checking a download](1)). cargo takes no `.crate` from a URL or a file directly. The crate's own dependencies still come from crates.io, or from a mirror or a `cargo vendor` directory configured in `.cargo/config.toml` (`[source]`); a project that already depends on `kmipkit` from crates.io or git can point it at the unpacked copy with `[patch.crates-io]` or `[patch.\"<git url>\"]` instead of changing the dependency. A new project builds against the unpacked `kmipkit-1.6.0.crate` of `cargo package` with `cargo build --offline` and the dependencies in cargo's cache ([what was tried](2))."
-msgstr "먼저 체크섬인 `SHA256SUMS-rust-X.Y.Z`로 파일을 확인하세요([다운로드 확인하기](1)). cargo는 URL이나 파일에서 직접 `.crate`를 받지 않습니다. 크레이트 자체의 의존성은 여전히 crates.io에서, 또는 `.cargo/config.toml`에 구성한(`[source]`) 미러나 `cargo vendor` 디렉터리에서 옵니다. 이미 crates.io나 git에서 `kmipkit`에 의존하는 프로젝트는 의존성을 바꾸는 대신 `[patch.crates-io]`나 `[patch.\"<git url>\"]`로 풀어 놓은 사본을 가리킬 수 있습니다. 새 프로젝트는 `cargo package`의 `kmipkit-1.6.0.crate`를 푼 것을 상대로, 의존성이 cargo의 캐시에 있을 때 `cargo build --offline`으로 빌드됩니다([시험한 것](2))."
+msgid "Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first ([checking a download](1)). cargo takes no `.crate` from a URL or a file directly. The crate's own dependencies still come from crates.io, or from a mirror or a `cargo vendor` directory configured in `.cargo/config.toml` (`[source]`); a project that already depends on `kmipkit` from crates.io or git can point it at the unpacked copy with `[patch.crates-io]` or `[patch.\"<git url>\"]` instead of changing the dependency. A new project builds against the unpacked `kmipkit-1.6.1.crate` of `cargo package` with `cargo build --offline` and the dependencies in cargo's cache ([what was tried](2))."
+msgstr "먼저 체크섬인 `SHA256SUMS-rust-X.Y.Z`로 파일을 확인하세요([다운로드 확인하기](1)). cargo는 URL이나 파일에서 직접 `.crate`를 받지 않습니다. 크레이트 자체의 의존성은 여전히 crates.io에서, 또는 `.cargo/config.toml`에 구성한(`[source]`) 미러나 `cargo vendor` 디렉터리에서 옵니다. 이미 crates.io나 git에서 `kmipkit`에 의존하는 프로젝트는 의존성을 바꾸는 대신 `[patch.crates-io]`나 `[patch.\"<git url>\"]`로 풀어 놓은 사본을 가리킬 수 있습니다. 새 프로젝트는 `cargo package`의 `kmipkit-1.6.1.crate`를 푼 것을 상대로, 의존성이 cargo의 캐시에 있을 때 `cargo build --offline`으로 빌드됩니다([시험한 것](2))."
 
 #: docs/rust/install.md
 msgid "The `tokio` feature"
@@ -446,8 +446,8 @@ msgid "The server is named with environment variables. `connect.rs` and `quickst
 msgstr "서버는 환경 변수로 지정합니다. `connect.rs`와 `quickstart.rs`는 자체 클라이언트를 만듭니다. 둘 다 `KMIP_TRACE`와 `KMIP_CONNECTION`을 읽지 않으며, `connect.rs`는 `KMIP_PROFILE`도 읽지 않습니다."
 
 #: crates/kmipkit/examples/README.md
-msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.rs` then sends the subject in Cosmian's own structure. For `profiles.rs`: the profile of the second server; the first has none."
-msgstr "서버 프로필의 제품과 버전. 그 서버이면 `Cosmian KMS 5.30.0`([프로필](1)): 모든 예제가 이것으로 연결하며, `certificate.rs`는 주체를 Cosmian 자체의 구조체로 보냅니다. `profiles.rs`에서는 두 번째 서버의 프로필이며, 첫 번째 서버에는 없습니다."
+msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.rs` then sends the subject in Eviden KMS's own structure. For `profiles.rs`: the profile of the second server; the first has none."
+msgstr "서버 프로필의 제품과 버전. 그 서버이면 `Cosmian KMS 5.30.0`([프로필](1)): 모든 예제가 이것으로 연결하며, `certificate.rs`는 주체를 Eviden KMS 자체의 구조체로 보냅니다. `profiles.rs`에서는 두 번째 서버의 프로필이며, 첫 번째 서버에는 없습니다."
 
 #: crates/kmipkit/examples/README.md
 msgid "none, standard KMIP (`profiles.rs`: `Cosmian KMS 5.30.0`)"
@@ -538,8 +538,8 @@ msgid "The test server of this repository, its TLS port and its HTTPS port (JSON
 msgstr "이 저장소의 테스트 서버, 그 TLS 포트와, 두 번째 서버로 쓰는 HTTPS 포트(JSON)"
 
 #: crates/kmipkit/examples/README.md
-msgid "`profiles` passes. Written after the run against Cosmian KMS: not run against a real server yet."
-msgstr "`profiles`가 통과합니다. Cosmian KMS에서 실행한 뒤에 작성했으며 아직 실제 서버에서 실행하지 않았습니다."
+msgid "`profiles` passes. Written after the run against Eviden KMS: not run against a real server yet."
+msgstr "`profiles`가 통과합니다. Eviden KMS에서 실행한 뒤에 작성했으며 아직 실제 서버에서 실행하지 않았습니다."
 
 #: crates/kmipkit/examples/README.md
 msgid "The library's own client, sending *Put* and *Notify*"
@@ -574,8 +574,8 @@ msgid "Every operation is a call of that shape: a method of `Client` starts it, 
 msgstr "모든 작업은 이런 형태의 호출입니다. `Client`의 메서드가 시작하고, 다른 메서드들이 세부 지정하고, `send()`가 주고받으며, 응답은 명세가 그 작업에 정한 필드가 있는 타입입니다."
 
 #: crates/kmipkit/README.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](1)). Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](2)); what each changes is in the [changelog](3). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
-msgstr "버전 1.6.0(첫 안정 릴리스는 1.0.0). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, MINOR가 더 엄격해질 수는 있습니다([안정성](1)). 릴리스에는 `rust-vX.Y.Z` 태그를 붙이고 CI가 빌드해 crates.io에 게시합니다([릴리스](2)). 각각 바뀐 것은 [변경 이력](3)에 있습니다. OASIS가 게시하는 테스트 케이스와, 실제 서버 세 개인 Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, PQCToday KMIP 서버 0.17.0에서 테스트합니다. 관리자는 한 명입니다."
+msgid "Version 1.6.1 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](1)). Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](2)); what each changes is in the [changelog](3). It is tested against the test cases OASIS publishes and against five servers, Eviden KMS (formerly Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9, the PQCToday KMIP server 0.17.0, PyKMIP 0.11.0 and keytend-kmip-server 0.10.0-rc.1. It has one maintainer."
+msgstr "버전 1.6.1(첫 안정 릴리스는 1.0.0). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, MINOR가 더 엄격해질 수는 있습니다([안정성](1)). 릴리스에는 `rust-vX.Y.Z` 태그를 붙이고 CI가 빌드해 crates.io에 게시합니다([릴리스](2)). 각각 바뀐 것은 [변경 이력](3)에 있습니다. OASIS가 게시하는 테스트 케이스와, 서버 다섯 개인 Eviden KMS(구 Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9, PQCToday KMIP 서버 0.17.0, PyKMIP 0.11.0, keytend-kmip-server 0.10.0-rc.1에서 테스트합니다. 관리자는 한 명입니다."
 
 #: crates/kmipkit/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). Not 1.x. The client speaks the first version of the server's list, its order of preference, that it also has."
@@ -642,8 +642,8 @@ msgid "Usage"
 msgstr "사용법"
 
 #: crates/kmipkit/README.md
-msgid "That is `kmipkit = \"1.6.0\"` under `[dependencies]`. What is on `main` and not released yet can be taken from Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, or from a clone by path ([installation](1))."
-msgstr "`[dependencies]` 아래의 `kmipkit = \"1.6.0\"`입니다. `main`에 있고 아직 릴리스되지 않은 것은 Git에서 `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`로, 또는 경로로 지정한 복제본에서 가져올 수 있습니다([설치](1))."
+msgid "That is `kmipkit = \"1.6.1\"` under `[dependencies]`. What is on `main` and not released yet can be taken from Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, or from a clone by path ([installation](1))."
+msgstr "`[dependencies]` 아래의 `kmipkit = \"1.6.1\"`입니다. `main`에 있고 아직 릴리스되지 않은 것은 Git에서 `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`로, 또는 경로로 지정한 복제본에서 가져올 수 있습니다([설치](1))."
 
 #: crates/kmipkit/README.md
 msgid "1.94 or later."
@@ -746,8 +746,8 @@ msgid "That is TTLV over TLS on port 5696, which every KMIP server offers. The r
 msgstr "모든 KMIP 서버가 제공하는, 포트 5696에서 TLS를 통한 TTLV입니다. 이 페이지의 나머지는 서버가 다른 것을 원할 때 추가할 것입니다. 모든 설정과 그 기본값은 [configuration.md](1)에 있습니다."
 
 #: docs/rust/connecting.md
-msgid "When the server is a product the library has a profile for (today Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9), name it: the profile sets what that server needs beyond KMIP, each setting with its reason, and a server that follows KMIP needs none ([a server's profile](1))."
-msgstr "서버가 라이브러리에 프로필이 있는 제품이면(현재 Cosmian KMS 5.30.0과 Utimaco ESKM 8.54.9) 이를 지정하세요. 프로필은 KMIP 외에 그 서버에 필요한 것을 설정마다 이유와 함께 설정하며, KMIP를 따르는 서버에는 필요 없습니다([서버의 프로필](1))."
+msgid "When the server is a product the library has a profile for (today Eviden KMS (formerly Cosmian KMS) 5.30.0, keytend-kmip-server 0.10.0, PyKMIP 0.11.0 and Utimaco ESKM 8.54.9), name it: the profile sets what that server needs beyond KMIP, each setting with its reason, and a server that follows KMIP needs none ([a server's profile](1))."
+msgstr "서버가 라이브러리에 프로필이 있는 제품이면(현재 Eviden KMS(구 Cosmian KMS) 5.30.0, keytend-kmip-server 0.10.0, PyKMIP 0.11.0과 Utimaco ESKM 8.54.9) 이를 지정하세요. 프로필은 KMIP 외에 그 서버에 필요한 것을 설정마다 이유와 함께 설정하며, KMIP를 따르는 서버에는 필요 없습니다([서버의 프로필](1))."
 
 #: docs/rust/connecting.md
 msgid "Nothing: `TlsConfig::new()` trusts the authorities OpenSSL finds on the system."
@@ -806,8 +806,8 @@ msgid "`TlsConfig::check` reads the files and gives everything to OpenSSL, as co
 msgstr "`TlsConfig::check`는 연결할 때처럼 파일을 읽고 모두 OpenSSL에 넘기며 아무것도 보관하지 않습니다. 아무것도 보내지 않고 이름도 조회하지 않으므로, 프로그램은 시작할 때 구성에서 잘못된 것을 알릴 수 있습니다:"
 
 #: docs/rust/connecting.md
-msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line on the builder, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
-msgstr "서버는 메시지를 HTTPS 요청으로, TTLV 대신 JSON이나 XML로 받을 수 있습니다. 각각 빌더에서 한 줄이며 프로그램의 다른 것은 바뀌지 않습니다. 지정하지 않으면 포트는 TLS와 마찬가지로 5696입니다. Cosmian KMS의 HTTPS는 여기처럼 9998에 있습니다:"
+msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line on the builder, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Eviden KMS has HTTPS on 9998, as here:"
+msgstr "서버는 메시지를 HTTPS 요청으로, TTLV 대신 JSON이나 XML로 받을 수 있습니다. 각각 빌더에서 한 줄이며 프로그램의 다른 것은 바뀌지 않습니다. 지정하지 않으면 포트는 TLS와 마찬가지로 5696입니다. Eviden KMS의 HTTPS는 여기처럼 9998에 있습니다:"
 
 #: docs/rust/connecting.md
 msgid "A server that reads JSON or XML but not every form KMIP allows is talked to with its profile, or with the setting it needs:"
@@ -822,8 +822,8 @@ msgid "Which profile a server needs, the library can ask it: `client.detect_prof
 msgstr "서버에 어떤 프로필이 필요한지는 라이브러리가 서버에 물을 수 있습니다. `client.detect_profile()`은 *Query Server Information*을 보내고, 서버가 자신이라고 하는 제품과 버전을 위한 프로필을 알려 줍니다(`profiles::identify`는 프로그램에 이미 있는 *Query* 응답으로 같은 일을 함). 스스로 적용하는 것은 없습니다([감지하기](1)). 라이브러리에 프로필이 없는 서버는 `profile-files` feature로 실행 중에 불러오는 YAML 파일에서 프로필을 얻습니다: `Profile::from_file(path, version)`, 또는 `profiles::load_file(path)` 다음에 `profiles::find`([불러오기](2), [형식](3))."
 
 #: docs/rust/connecting.md
-msgid "A program that talks to several servers makes one client for each, each with its server's profile, and the same calls go to all of them: it never asks which server it is talking to. `profiles.rs` does it with two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, and one request with a setting of its own. Against the test server of the repository, its HTTPS port as the second server (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`), it prints what the same program prints in every language ([C](1)):"
-msgstr "여러 서버와 통신하는 프로그램은 서버마다 그 프로필이 있는 클라이언트를 하나씩 만들고, 모두에 같은 호출을 보냅니다. 어떤 서버와 통신하는지 묻는 일은 절대 없습니다. `profiles.rs`는 KMIP가 정한 대로인 서버와 Cosmian KMS 5.30.0의 프로필이 있는 서버, 이렇게 두 개와 자체 설정이 있는 요청 하나로 이를 보여 줍니다. 저장소의 테스트 서버를 상대로, 그 HTTPS 포트를 두 번째 서버로 쓰면(`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`) 같은 프로그램이 모든 언어에서 출력하는 것을 출력합니다([C](1)):"
+msgid "A program that talks to several servers makes one client for each, each with its server's profile, and the same calls go to all of them: it never asks which server it is talking to. `profiles.rs` does it with two servers, one as KMIP says and one with the profile of Eviden KMS 5.30.0, and one request with a setting of its own. Against the test server of the repository, its HTTPS port as the second server (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`), it prints what the same program prints in every language ([C](1)):"
+msgstr "여러 서버와 통신하는 프로그램은 서버마다 그 프로필이 있는 클라이언트를 하나씩 만들고, 모두에 같은 호출을 보냅니다. 어떤 서버와 통신하는지 묻는 일은 절대 없습니다. `profiles.rs`는 KMIP가 정한 대로인 서버와 Eviden KMS 5.30.0의 프로필이 있는 서버, 이렇게 두 개와 자체 설정이 있는 요청 하나로 이를 보여 줍니다. 저장소의 테스트 서버를 상대로, 그 HTTPS 포트를 두 번째 서버로 쓰면(`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`) 같은 프로그램이 모든 언어에서 출력하는 것을 출력합니다([C](1)):"
 
 #: docs/rust/connecting.md
 msgid "`profiles::ALL` lists the profiles built into the library, and `profiles::tables()` those loaded from files too; `Profile::entries` says what each sets, with the note that says why. `Client::set_settings` changes the settings of a client already connected, for the calls that start after it; on a client of a pool, until it goes back to the pool, whose own settings are those of its builder ([profiles.md](1))."
@@ -1286,8 +1286,8 @@ msgid "Program: [`key_lifecycle.rs`](1)."
 msgstr "프로그램: [`key_lifecycle.rs`](1)."
 
 #: docs/rust/keys.md
-msgid "An object on a KMIP server has a *state*, and KMIP has the server enforce the order: a key is created Pre-Active, must be activated before it is used, and must be taken out of use before it is destroyed. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first: *Revoke*, or *Deactivate* in KMIP 3.0. The library does not check the state; the server does, and a server may not enforce the rule. Cosmian KMS 5.30.0:"
-msgstr "KMIP 서버의 객체에는 *상태*가 있으며, KMIP는 서버가 순서를 강제하게 합니다. 키는 Pre-Active로 만들어지고, 사용하기 전에 활성화해야 하며, 파기하기 전에 사용을 끝내야 합니다. KMIP는 Pre-Active나 Deactivated 상태의 객체만 파기하고(KMIP 2.1 §6.1.15), Compromised인 것은 Destroyed Compromised가 됩니다(상태 모델, §4.57). 따라서 Active인 키는 먼저 사용을 끝냅니다: *Revoke*, 또는 KMIP 3.0에서는 *Deactivate*. 라이브러리는 상태를 확인하지 않습니다. 서버가 확인하며, 이 규칙을 강제하지 않는 서버도 있을 수 있습니다. Cosmian KMS 5.30.0의 경우:"
+msgid "An object on a KMIP server has a *state*, and KMIP has the server enforce the order: a key is created Pre-Active, must be activated before it is used, and must be taken out of use before it is destroyed. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first: *Revoke*, or *Deactivate* in KMIP 3.0. The library does not check the state; the server does, and a server may not enforce the rule. Eviden KMS (formerly Cosmian KMS) 5.30.0:"
+msgstr "KMIP 서버의 객체에는 *상태*가 있으며, KMIP는 서버가 순서를 강제하게 합니다. 키는 Pre-Active로 만들어지고, 사용하기 전에 활성화해야 하며, 파기하기 전에 사용을 끝내야 합니다. KMIP는 Pre-Active나 Deactivated 상태의 객체만 파기하고(KMIP 2.1 §6.1.15), Compromised인 것은 Destroyed Compromised가 됩니다(상태 모델, §4.57). 따라서 Active인 키는 먼저 사용을 끝냅니다: *Revoke*, 또는 KMIP 3.0에서는 *Deactivate*. 라이브러리는 상태를 확인하지 않습니다. 서버가 확인하며, 이 규칙을 강제하지 않는 서버도 있을 수 있습니다. Eviden KMS(구 Cosmian KMS) 5.30.0의 경우:"
 
 #: docs/rust/keys.md
 msgid "`client.retire(&key, reason)` does the right thing in every state (below)."
@@ -1298,8 +1298,8 @@ msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever t
 msgstr "**KMIP 3.0에서 *Revoke*는 객체를 항상 Compromised로 만듭니다.** 사유와는 상관없습니다(§6.1.51). 침해되지 않은 키의 사용을 끝내려면 *Deactivate*(`client.deactivate(id)`)를 사용합니다. 2.0과 2.1에는 이 작업이 없습니다. `client.retire(id, reason)`는 연결의 버전에 맞는 작업을 보냅니다."
 
 #: docs/rust/keys.md
-msgid "Cosmian KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(&key)` gives the key ([D17](1))."
-msgstr "Cosmian KMS 5.30.0은 Deactivated인 키의 *Get*도 거부하므로, Re-key할 때마다 이전 키의 것도 거부합니다: *Permission Denied*, `DENIED`. 클라이언트의 신원이 아니라 서버의 정책 때문이며, 오류의 힌트가 둘 다 말합니다. `client.export(&key)`로 키를 얻습니다([D17](1))."
+msgid "Eviden KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(&key)` gives the key ([D17](1))."
+msgstr "Eviden KMS 5.30.0은 Deactivated인 키의 *Get*도 거부하므로, Re-key할 때마다 이전 키의 것도 거부합니다: *Permission Denied*, `DENIED`. 클라이언트의 신원이 아니라 서버의 정책 때문이며, 오류의 힌트가 둘 다 말합니다. `client.export(&key)`로 키를 얻습니다([D17](1))."
 
 #: docs/rust/keys.md
 msgid "stateDiagram-v2\n    direction LR\n    [*] --> PreActive: create, register\n    PreActive --> Active: activate\n    PreActive --> Destroyed: destroy\n    Active --> Deactivated: revoke\n    Active --> Compromised: revoke (compromise)\n    Deactivated --> Destroyed: destroy\n    Deactivated --> Compromised: revoke (compromise)\n    Compromised --> DestroyedCompromised: destroy\n"
@@ -1426,8 +1426,8 @@ msgid "A certificate you already have is stored with `register`, as `ManagedObje
 msgstr "이미 있는 인증서는 `register`로, `ManagedObject::Certificate`로 저장합니다."
 
 #: docs/rust/keys.md
-msgid "How a server reads the subject varies. Cosmian KMS 5.30.0 reads it only from a structure of its own; the program shows that form too (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), and [vendors](1) explains it."
-msgstr "서버가 주체를 읽는 방법은 다양합니다. Cosmian KMS 5.30.0은 자체 구조체에서만 읽습니다. 프로그램은 그 형식도 보여 주며(`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), 설명은 [벤더](1)에 있습니다."
+msgid "How a server reads the subject varies. Eviden KMS 5.30.0 reads it only from a structure of its own; the program shows that form too (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), and [vendors](1) explains it."
+msgstr "서버가 주체를 읽는 방법은 다양합니다. Eviden KMS 5.30.0은 자체 구조체에서만 읽습니다. 프로그램은 그 형식도 보여 주며(`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), 설명은 [벤더](1)에 있습니다."
 
 #: docs/rust/cryptography.md
 msgid "Part of the [Rust guide](1). The program sends data and gets the result back; the key never leaves the server. That is what a key management server is for: nothing that runs the program can leak the key, and the server decides who may use it."
@@ -1738,8 +1738,8 @@ msgid "A hint of a refusal fits the connection it came on: the error carries how
 msgstr "거부의 힌트는 거부가 온 연결에 맞습니다. 오류에는 요청이 어떻게 쓰였는지가 있습니다(`sent`). 서버가 값을 읽을 수 없었으면, 힌트는 요청이 그렇게 쓰인 JSON이나 XML 연결에서만 JSON과 XML의 설정을 말하고(`.mask_names(MaskNames::Number)`, `.enumeration_names(EnumerationNames::Hexadecimal)`), 서버의 프로필은 프로필이 없는 연결에서만 말합니다. TTLV에서는 서버가 모르는 열거형의 값(*Unknown Enumeration*)은 말 그대로이므로, 힌트는 지정한 값을 확인하라고 합니다. 서버가 KMIP가 정의하지 않는 것을 보내면(`UnreadableAttributes`, `InvalidResponse`, 읽을 수 없는 JSON이나 XML 응답), 힌트는 이를 넘어 읽게 하는 설정과 프로필을 말합니다. 프로필은 알려진 서버에 필요한 모든 것을 설정합니다([프로필](1))."
 
 #: docs/rust/errors.md
-msgid "Some refusals have a hint of their own, whatever the encoding: *Wrong Key Lifecycle State* says what each state allows and names `client.revoke()` and `client.retire()`; *Permission Denied* names both causes, the client's identity and the object's state (Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, and gives it with `client.export()`); Cosmian KMS's refusal of a *Certify* subject names `cosmian::CertificateAttributes`, and the profile if the connection has none ([troubleshooting](1)). A mask refused by name is recognised whether it has one bit (`Encrypt`) or several (`Encrypt|Decrypt`)."
-msgstr "일부 거부에는 인코딩과 관계없이 자체 힌트가 있습니다. *Wrong Key Lifecycle State*는 상태마다 허용하는 것을 말하고 `client.revoke()`와 `client.retire()`를 알려 줍니다. *Permission Denied*는 두 원인, 즉 클라이언트의 신원과 객체의 상태를 모두 말합니다(Cosmian KMS 5.30.0은 Deactivated인 키의 *Get*을 거부하고 `client.export()`로 줍니다). Cosmian KMS가 *Certify*의 주체를 거부하면 `cosmian::CertificateAttributes`를, 연결에 프로필이 없으면 프로필도 알려 줍니다([문제 해결](1)). 이름 때문에 거부된 마스크는 비트가 하나이든(`Encrypt`) 여러 개이든(`Encrypt|Decrypt`) 알아봅니다."
+msgid "Some refusals have a hint of their own, whatever the encoding: *Wrong Key Lifecycle State* says what each state allows and names `client.revoke()` and `client.retire()`; *Permission Denied* names both causes, the client's identity and the object's state (Eviden KMS 5.30.0, formerly Cosmian KMS, denies a *Get* of a Deactivated key, and gives it with `client.export()`); Eviden KMS's refusal of a *Certify* subject names `cosmian::CertificateAttributes`, and the profile if the connection has none ([troubleshooting](1)). A mask refused by name is recognised whether it has one bit (`Encrypt`) or several (`Encrypt|Decrypt`)."
+msgstr "일부 거부에는 인코딩과 관계없이 자체 힌트가 있습니다. *Wrong Key Lifecycle State*는 상태마다 허용하는 것을 말하고 `client.revoke()`와 `client.retire()`를 알려 줍니다. *Permission Denied*는 두 원인, 즉 클라이언트의 신원과 객체의 상태를 모두 말합니다(Eviden KMS(구 Cosmian KMS) 5.30.0은 Deactivated인 키의 *Get*을 거부하고 `client.export()`로 줍니다). Eviden KMS가 *Certify*의 주체를 거부하면 `cosmian::CertificateAttributes`를, 연결에 프로필이 없으면 프로필도 알려 줍니다([문제 해결](1)). 이름 때문에 거부된 마스크는 비트가 하나이든(`Encrypt`) 여러 개이든(`Encrypt|Decrypt`) 알아봅니다."
 
 #: docs/rust/errors.md
 msgid "A request refused as malformed (*Invalid Message*, *Invalid Field*, or no reason) on a connection in JSON or XML without a profile, when nothing more precise is known, has a hint that says servers differ in the forms they read and to ask the server which profile it needs: `client.detect_profile()`, which names the product and its profile ([profiles](1)). Every hint that names the profiles says the same, and names the profiles loaded at run time with those built in (`profiles::find(\"Acme KMS\", \"2.4.1\")` for a loaded one)."
@@ -1950,12 +1950,12 @@ msgid "No server has every operation. [Ask it](1) what it has."
 msgstr "모든 작업이 있는 서버는 없습니다. 무엇이 있는지 [서버에 물으세요](1)."
 
 #: docs/rust/troubleshooting.md
-msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
-msgstr "사용자가 그 객체에 그 일을 할 수 없거나(인증서나 자격 증명), 객체가 다른 사용자의 것입니다. 또는 서버의 정책이 객체의 상태 때문에 거부합니다. Cosmian KMS 5.30.0은 *Re-key*할 때마다 남는 Deactivated인 키의 *Get*을 거부하고, `client.export(id)`로 줍니다([D17](1)). 힌트는 두 원인을 모두 말합니다. 상태에 대해 서버가 이 두 사유 중 어느 것을 주는지는 다를 수 있습니다."
+msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Eviden KMS (formerly Cosmian KMS) 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
+msgstr "사용자가 그 객체에 그 일을 할 수 없거나(인증서나 자격 증명), 객체가 다른 사용자의 것입니다. 또는 서버의 정책이 객체의 상태 때문에 거부합니다. Eviden KMS(구 Cosmian KMS) 5.30.0은 *Re-key*할 때마다 남는 Deactivated인 키의 *Get*을 거부하고, `client.export(id)`로 줍니다([D17](1)). 힌트는 두 원인을 모두 말합니다. 상태에 대해 서버가 이 두 사유 중 어느 것을 주는지는 다를 수 있습니다."
 
 #: docs/rust/troubleshooting.md
-msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `vendors::cosmian::CertificateAttributes`, given as an attribute (`.attribute(subject)`) ([vendors](1)). The hint says so, and names the profile if the connection has none."
-msgstr "Cosmian KMS 5.30.0은 *Certify*의 주체를, 속성으로 주는(`.attribute(subject)`) 자체 구조체 `vendors::cosmian::CertificateAttributes`에서만 읽습니다([벤더](1)). 힌트가 그렇게 말하며, 연결에 프로필이 없으면 프로필도 알려 줍니다."
+msgid "Eviden KMS 5.30.0 reads the subject of *Certify* only from its own structure, `vendors::cosmian::CertificateAttributes`, given as an attribute (`.attribute(subject)`) ([vendors](1)). The hint says so, and names the profile if the connection has none."
+msgstr "Eviden KMS 5.30.0은 *Certify*의 주체를, 속성으로 주는(`.attribute(subject)`) 자체 구조체 `vendors::cosmian::CertificateAttributes`에서만 읽습니다([벤더](1)). 힌트가 그렇게 말하며, 연결에 프로필이 없으면 프로필도 알려 줍니다."
 
 #: docs/rust/troubleshooting.md
 msgid "How to read the reason in code is in [errors](1)."
@@ -2298,8 +2298,8 @@ msgid "**Settings of the message.** A batch takes the settings of a call (`clien
 msgstr "**메시지의 설정.** 배치는 호출의 설정을 받으며(`client.batch().mask_names(MaskNames::Number)`), 연결과 그 프로필의 것보다 우선합니다. 배치에 넣은 호출의 설정은 옮겨지지 않습니다([profiles.md](1))."
 
 #: docs/rust/batches.md
-msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([interop.md](1)). In TTLV it does."
-msgstr "**JSON과 한 서버.** Cosmian KMS 5.30.0은 클라이언트가 열거형을 16진수로 쓰지 않으면 JSON에서 자리 표시자를 읽지 않으며, 그 프로필이 16진수로 쓰게 합니다([interop.md](1)). TTLV에서는 읽습니다."
+msgid "**JSON and one server.** Eviden KMS (formerly Cosmian KMS) 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([interop.md](1)). In TTLV it does."
+msgstr "**JSON과 한 서버.** Eviden KMS(구 Cosmian KMS) 5.30.0은 클라이언트가 열거형을 16진수로 쓰지 않으면 JSON에서 자리 표시자를 읽지 않으며, 그 프로필이 16진수로 쓰게 합니다([interop.md](1)). TTLV에서는 읽습니다."
 
 #: docs/rust/batches.md
 msgid "Program: [`reencrypt.rs`](1)."
@@ -2978,8 +2978,8 @@ msgid "What the crate has"
 msgstr "크레이트에 있는 것"
 
 #: docs/rust/vendors.md
-msgid "`kmipkit::vendors` has a module per product the library has the tables of, generated from them: today one, `vendors::cosmian`, for Cosmian KMS ([what is included](1)). Each module has the product's tables as data (`VENDOR`), the product at a version (`version(major, minor, patch)`), its tags (`Tag`), one enum per enumeration it extends, and the trait `Extensions` that reads its items from a response ([the generated module](2))."
-msgstr "`kmipkit::vendors`에는 라이브러리에 표가 있는 제품마다, 표에서 생성한 모듈이 있습니다. 현재는 Cosmian KMS를 위한 `vendors::cosmian` 하나입니다([포함된 것](1)). 모듈마다 데이터로 된 제품의 표(`VENDOR`), 한 버전의 제품(`version(major, minor, patch)`), 태그(`Tag`), 확장하는 열거형마다의 열거형, 그리고 응답에서 항목을 읽는 트레이트 `Extensions`가 있습니다([생성된 모듈](2))."
+msgid "`kmipkit::vendors` has a module per product the library has the tables of, generated from them: today one, `vendors::cosmian`, for Eviden KMS (formerly Cosmian KMS) ([what is included](1)). Each module has the product's tables as data (`VENDOR`), the product at a version (`version(major, minor, patch)`), its tags (`Tag`), one enum per enumeration it extends, and the trait `Extensions` that reads its items from a response ([the generated module](2))."
+msgstr "`kmipkit::vendors`에는 라이브러리에 표가 있는 제품마다, 표에서 생성한 모듈이 있습니다. 현재는 Eviden KMS(구 Cosmian KMS)를 위한 `vendors::cosmian` 하나입니다([포함된 것](1)). 모듈마다 데이터로 된 제품의 표(`VENDOR`), 한 버전의 제품(`version(major, minor, patch)`), 태그(`Tag`), 확장하는 열거형마다의 열거형, 그리고 응답에서 항목을 읽는 트레이트 `Extensions`가 있습니다([생성된 모듈](2))."
 
 #: docs/rust/vendors.md
 msgid "A vendor's enumeration value converts into the `Enumerated<..>` of the standard enumeration, so it is accepted wherever that one is (as a number, for the enumerations KMIP defines no values for, like *Opaque Data Type*)."
@@ -3002,8 +3002,8 @@ msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Id
 msgstr "*Vendor Attribute*에는 자체 태그가 없습니다. *Vendor Identification*과 *Attribute Name*으로 지정하며, 둘 다 정확히 비교합니다([vendors.md](1)). 이름을 받는 곳이면 어디서든 이 쌍이 이름입니다:"
 
 #: docs/rust/vendors.md
-msgid "`VendorAttribute::find` gives the *Attribute Value* of the first attribute with this name that has one, or `None` if none has. A request with a list of attributes takes one with `.vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr "`VendorAttribute::find`는 이 이름의 속성 중 *Attribute Value*가 있는 첫 번째 것의 값을 주며, 하나도 없으면 `None`입니다. 속성 목록이 있는 요청은 `.vendor_attribute(name, value)`로 하나를 받습니다. Cosmian KMS의 이름은 각각 벤더가 있는 상수입니다([목록](1)). 1년 동안 유효한 인증서:"
+msgid "`VendorAttribute::find` gives the *Attribute Value* of the first attribute with this name that has one, or `None` if none has. A request with a list of attributes takes one with `.vendor_attribute(name, value)`. The names of Eviden KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+msgstr "`VendorAttribute::find`는 이 이름의 속성 중 *Attribute Value*가 있는 첫 번째 것의 값을 주며, 하나도 없으면 `None`입니다. 속성 목록이 있는 요청은 `.vendor_attribute(name, value)`로 하나를 받습니다. Eviden KMS의 이름은 각각 벤더가 있는 상수입니다([목록](1)). 1년 동안 유효한 인증서:"
 
 #: docs/rust/vendors.md
 msgid "The value is a `ttlv::Value`, which these convert into:"
@@ -3014,8 +3014,8 @@ msgid "A constant is of an enum, `cosmian::Attribute`: `name()` is the *Attribut
 msgstr "상수는 열거형 `cosmian::Attribute`의 것입니다. `name()`은 *Attribute Name*이고, `cosmian::Attribute::VENDOR_IDENTIFICATION`은 벤더입니다. 다른 벤더를 지정한 서버에는 쌍을 쓰세요: `(\"other\", cosmian::Attribute::Tag.name())`."
 
 #: docs/rust/vendors.md
-msgid "A vendor's structure that programs need often has a type of its own, written by hand next to the generated module (`crates/kmipkit/src/vendors/structures/`) and reached through it. Cosmian KMS has one: `cosmian::CertificateAttributes`, the subject and issuer of *Certify*, with the 24 fields of KMIP 2.1 §4.6 by name. The server refuses the structure unless every field is in it, the empty ones too; `to_ttlv()` writes them all ([interop.md](1))."
-msgstr "프로그램에 자주 필요한 벤더의 구조체에는, 생성된 모듈 옆에 직접 작성하고(`crates/kmipkit/src/vendors/structures/`) 그 모듈을 통해 접근하는 자체 타입이 있습니다. Cosmian KMS에는 하나가 있습니다: *Certify*의 주체와 발급자인 `cosmian::CertificateAttributes`이며, KMIP 2.1 §4.6의 필드 24개가 이름으로 있습니다. 서버는 빈 것까지 모든 필드가 들어 있지 않으면 구조체를 거부합니다. `to_ttlv()`는 모두 씁니다([interop.md](1))."
+msgid "A vendor's structure that programs need often has a type of its own, written by hand next to the generated module (`crates/kmipkit/src/vendors/structures/`) and reached through it. Eviden KMS has one: `cosmian::CertificateAttributes`, the subject and issuer of *Certify*, with the 24 fields of KMIP 2.1 §4.6 by name. The server refuses the structure unless every field is in it, the empty ones too; `to_ttlv()` writes them all ([interop.md](1))."
+msgstr "프로그램에 자주 필요한 벤더의 구조체에는, 생성된 모듈 옆에 직접 작성하고(`crates/kmipkit/src/vendors/structures/`) 그 모듈을 통해 접근하는 자체 타입이 있습니다. Eviden KMS에는 하나가 있습니다: *Certify*의 주체와 발급자인 `cosmian::CertificateAttributes`이며, KMIP 2.1 §4.6의 필드 24개가 이름으로 있습니다. 서버는 빈 것까지 모든 필드가 들어 있지 않으면 구조체를 거부합니다. `to_ttlv()`는 모두 씁니다([interop.md](1))."
 
 #: docs/rust/vendors.md
 msgid "Every response has an `extensions` field: the fields of its payload whose tag is in the extension range, as they arrived ([vendors.md](1)). An attribute the library has no variant for is `Attribute::Other`. A vendor's trait reads them:"
@@ -3782,12 +3782,12 @@ msgid "Part of the [Rust guide](1). What can be relied on today, what can change
 msgstr "[Rust 가이드](1)의 일부입니다. 지금 의지할 수 있는 것, 바뀔 수 있는 것, 이에 대처하는 방법을 설명합니다. 모든 언어에 적용되는 프로젝트의 릴리스, 버전, 약속은 [릴리스](2)와 [거버넌스](3)에 있습니다. 이 페이지는 Rust 프로그램에 어떤 의미인지입니다."
 
 #: docs/rust/stability.md
-msgid "`1.6.0` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](1))."
-msgstr "`crates/kmipkit/Cargo.toml`의 `1.6.0`. 크레이트 자체의 것이며, C 라이브러리와 바인딩에는 각자의 버전이 있습니다([릴리스](1))."
+msgid "`1.6.1` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](1))."
+msgstr "`crates/kmipkit/Cargo.toml`의 `1.6.1`. 크레이트 자체의 것이며, C 라이브러리와 바인딩에는 각자의 버전이 있습니다([릴리스](1))."
 
 #: docs/rust/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](1) ([releases](2)), from where docs.rs builds its documentation ([docs.rs/kmipkit](3))."
-msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0. 릴리스 워크플로가 각각 `rust-vX.Y.Z` 태그를 붙여 `.crate` 파일과 SBOM과 함께 빌드하고, 크레이트를 [crates.io](1)에 게시합니다([릴리스](2)). docs.rs는 거기에서 문서를 빌드합니다([docs.rs/kmipkit](3))."
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](1) ([releases](2)), from where docs.rs builds its documentation ([docs.rs/kmipkit](3))."
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0, 1.6.1. 릴리스 워크플로가 각각 `rust-vX.Y.Z` 태그를 붙여 `.crate` 파일과 SBOM과 함께 빌드하고, 크레이트를 [crates.io](1)에 게시합니다([릴리스](2)). docs.rs는 거기에서 문서를 빌드합니다([docs.rs/kmipkit](3))."
 
 #: docs/rust/stability.md
 msgid "[`crates/kmipkit/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](2)."

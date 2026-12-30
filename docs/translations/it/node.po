@@ -58,8 +58,8 @@ msgid "A KMIP server or proxy. A package for the browser. A cryptography library
 msgstr "Un server o un proxy KMIP. Un pacchetto per il browser. Una libreria di crittografia: chi calcola è il server, tranne per l'[envelope](1), che cifra nel programma."
 
 #: docs/node.md
-msgid "Version 1.6.0 (the first release was 1.3.0): on npm as [`kmipkit`](1) ([install](2)), tagged `node-v1.6.0`, with a [changelog](3). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](4))."
-msgstr "Versione 1.6.0 (la prima release è stata la 1.3.0): su npm come [`kmipkit`](1) ([installazione](2)), con il tag `node-v1.6.0`, con un [changelog](3). Che noi sappiamo, non l'ha usata in produzione nessuno. La libreria Rust che c'è sotto è stabile dalla 1.0.0 ([stabilità](4))."
+msgid "Version 1.6.1 (the first release was 1.3.0): on npm as [`kmipkit`](1) ([install](2)), tagged `node-v1.6.1`, with a [changelog](3). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](4))."
+msgstr "Versione 1.6.1 (la prima release è stata la 1.3.0): su npm come [`kmipkit`](1) ([installazione](2)), con il tag `node-v1.6.1`, con un [changelog](3). Che noi sappiamo, non l'ha usata in produzione nessuno. La libreria Rust che c'è sotto è stabile dalla 1.0.0 ([stabilità](4))."
 
 #: docs/node.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7)."
@@ -386,8 +386,8 @@ msgid "**One package for every system.** It is about 35 MB to download and has t
 msgstr "**Un solo pacchetto per ogni sistema.** Sono circa 35 MB da scaricare e ha le librerie delle cinque piattaforme, quindi un file di lock, una cache o un `node_modules` creato su un sistema serve su un altro ([perché](1)). Un'immagine per una sola piattaforma può eliminare le altre cartelle di `node_modules/kmipkit/prebuilt/`."
 
 #: docs/node/install.md
-msgid "**The file of a release** can be installed as well, without a connection to npm or to check where it was made: `npm install ./kmipkit-1.6.0.tgz`, downloaded from the GitHub release [`v1.6.0`](1) ([how to check it](2)). It is the same file. That of `kmipkit-agility` is there too."
-msgstr "Si può installare anche **il file di una release**, senza una connessione a npm o per controllare dove si è creato: `npm install ./kmipkit-1.6.0.tgz`, scaricato dalla release di GitHub [`v1.6.0`](1) ([come controllarlo](2)). È lo stesso file. Lì c'è anche quello di `kmipkit-agility`."
+msgid "**The file of a release** can be installed as well, without a connection to npm or to check where it was made: `npm install ./kmipkit-1.6.1.tgz`, downloaded from the GitHub release [`v1.6.1`](1) ([how to check it](2)). It is the same file. That of `kmipkit-agility` is there too."
+msgstr "Si può installare anche **il file di una release**, senza una connessione a npm o per controllare dove si è creato: `npm install ./kmipkit-1.6.1.tgz`, scaricato dalla release di GitHub [`v1.6.1`](1) ([come controllarlo](2)). È lo stesso file. Lì c'è anche quello di `kmipkit-agility`."
 
 #: docs/node/install.md
 msgid "ES modules and CommonJS"
@@ -594,8 +594,8 @@ msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `li
 msgstr "`KMIPKIT_LIBRARY` indica il file della libreria (`kmipkit_c.dll` su Windows, `libkmipkit_c.dylib` su macOS); senza, il pacchetto cerca una propria copia e poi chiede al loader del sistema ([come si trova la libreria](1)). Con il pacchetto di npm invece (`npm install kmipkit`, con la libreria e l'addon dentro), non servono né cargo, né un compilatore, né `KMIPKIT_LIBRARY`, ma prendi gli esempi dal tag di quella release: quelli di questa directory su `main` possono usare ciò che non è ancora pubblicato. Node.js legge TypeScript senza un flag dalla 22.18."
 
 #: bindings/node/examples/README.md
-msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.ts` then sends the subject in Cosmian's own structure. For `profiles.ts`: the profile of the second server; the first has none."
-msgstr "Il prodotto e la versione del profilo del server, `Cosmian KMS 5.30.0` per quel server ([profili](1)): ogni esempio si connette con esso, e `certificate.ts` invia allora il soggetto nella struttura propria di Cosmian. Per `profiles.ts`: il profilo del secondo server; il primo non ne ha nessuno."
+msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.ts` then sends the subject in Eviden KMS's own structure. For `profiles.ts`: the profile of the second server; the first has none."
+msgstr "Il prodotto e la versione del profilo del server, `Cosmian KMS 5.30.0` per quel server ([profili](1)): ogni esempio si connette con esso, e `certificate.ts` invia allora il soggetto nella struttura propria di Eviden KMS. Per `profiles.ts`: il profilo del secondo server; il primo non ne ha nessuno."
 
 #: bindings/node/examples/README.md
 msgid "none, standard KMIP (`profiles.ts`: `Cosmian KMS 5.30.0`)"
@@ -862,8 +862,8 @@ msgid "`Encoding.JSON` or `Encoding.XML`"
 msgstr "`Encoding.JSON` o `Encoding.XML`"
 
 #: docs/node/connecting.md
-msgid "The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
-msgstr "La porta è la 5696 se non la si indica, come su TLS; Cosmian KMS ha HTTPS sulla 9998, come qui:"
+msgid "The port is 5696 if it is not said, as over TLS; Eviden KMS (formerly Cosmian KMS) has HTTPS on 9998, as here:"
+msgstr "La porta è la 5696 se non la si indica, come su TLS; Eviden KMS (in precedenza Cosmian KMS) ha HTTPS sulla 9998, come qui:"
 
 #: docs/node/connecting.md
 msgid "TTLV is the encoding every KMIP server must have; the others are optional, and a server may take them only over HTTPS. TTLV sent to an HTTPS port, or the reverse, fails in ways that do not say so at once ([troubleshooting](1))."
@@ -946,8 +946,8 @@ msgid "**The file is checked strictly**: it may come from anyone. A refusal is a
 msgstr "**Il file si controlla con rigore**: può venire da chiunque. Un rifiuto è un `InvalidArgument` che indica il file, la riga, la colonna e la chiave."
 
 #: docs/node/connecting.md
-msgid "**A loaded profile stays** for as long as the program runs, and never replaces one the library has: the same product and version is refused unless it says exactly the same. At most 256 files are loaded."
-msgstr "**Un profilo caricato resta** finché il programma è in esecuzione, e non ne sostituisce mai uno che la libreria ha: lo stesso prodotto e versione si rifiuta a meno che non dica esattamente lo stesso. Si caricano al massimo 256 file."
+msgid "**A loaded profile stays** for as long as the program runs, and never replaces one the library has: the same product and version is refused unless it says exactly the same, or the one there is built in and sets nothing (from 1.6.1 on). At most 256 files are loaded."
+msgstr "**Un profilo caricato resta** finché il programma è in esecuzione, e non ne sostituisce mai uno che la libreria ha: lo stesso prodotto e versione si rifiuta tranne se dice esattamente lo stesso, o se quello che c'è è integrato e non imposta nulla (dalla 1.6.1). Si caricano al massimo 256 file."
 
 #: docs/node/connecting.md
 msgid "**It sets only [server compatibility](1)**: never TLS, credentials, the host or the port."
@@ -1742,8 +1742,8 @@ msgid "A *Create* whose answer was lost may have made the key, so it is never se
 msgstr "Un *Create* la cui risposta si è persa può aver creato la chiave, quindi non si invia mai di nuovo da sé: cercane il nome prima di riprovare ([cosa si invia di nuovo](1))."
 
 #: docs/node/keys.md
-msgid "Servers differ in the details. Cosmian KMS 5.30.0 refuses to revoke a Pre-Active key unless the reason is a compromise, leaves the old key of a *Re-key* Deactivated (KMIP leaves it in the state it had), and refuses a *Get* of a Deactivated key with *Permission Denied*: `client.export({ uniqueIdentifier: key })` gives it ([D17](1))."
-msgstr "I server sono diversi nei dettagli. Cosmian KMS 5.30.0 rifiuta di revocare una chiave Pre-Active a meno che il motivo non sia una compromissione, lascia Deactivated la vecchia chiave di un *Re-key* (KMIP la lascia nello stato che aveva), e rifiuta un *Get* di una chiave Deactivated con *Permission Denied*: la dà `client.export({ uniqueIdentifier: key })` ([D17](1))."
+msgid "Servers differ in the details. Eviden KMS (formerly Cosmian KMS) 5.30.0 refuses to revoke a Pre-Active key unless the reason is a compromise, leaves the old key of a *Re-key* Deactivated (KMIP leaves it in the state it had), and refuses a *Get* of a Deactivated key with *Permission Denied*: `client.export({ uniqueIdentifier: key })` gives it ([D17](1))."
+msgstr "I server sono diversi nei dettagli. Eviden KMS (in precedenza Cosmian KMS) 5.30.0 rifiuta di revocare una chiave Pre-Active a meno che il motivo non sia una compromissione, lascia Deactivated la vecchia chiave di un *Re-key* (KMIP la lascia nello stato che aveva), e rifiuta un *Get* di una chiave Deactivated con *Permission Denied*: la dà `client.export({ uniqueIdentifier: key })` ([D17](1))."
 
 #: docs/node/keys.md
 msgid "A key pair is two objects, made by one *Create Key Pair*. `usage` is the mask of the private key, then that of the public key. An elliptic curve goes in the common attributes:"
@@ -1814,8 +1814,8 @@ msgid "The server issues a certificate for a public key with *Certify*:"
 msgstr "Il server emette un certificato per una chiave pubblica con *Certify*:"
 
 #: docs/node/keys.md
-msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why `certificate.ts` makes that key with *Certificate Sign*. A request made elsewhere is given as `certificateRequestType` and `certificateRequestValue`, without the public key. Servers differ in how they read the subject: Cosmian KMS 5.30.0 reads a structure of its own ([vendors](1))."
-msgstr "La richiesta non indica nessuna autorità, e KMIP lascia al server decidere quale firma in quel caso. Cosmian KMS 5.30.0 firma con la chiave privata della stessa coppia (autofirmato), ed è per questo che `certificate.ts` crea quella chiave con *Certificate Sign*. Una richiesta creata altrove si dà come `certificateRequestType` e `certificateRequestValue`, senza la chiave pubblica. I server sono diversi in come leggono il soggetto: Cosmian KMS 5.30.0 legge una struttura propria ([produttori](1))."
+msgid "The request names no authority, and KMIP leaves to the server which one signs then. Eviden KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why `certificate.ts` makes that key with *Certificate Sign*. A request made elsewhere is given as `certificateRequestType` and `certificateRequestValue`, without the public key. Servers differ in how they read the subject: Eviden KMS 5.30.0 reads a structure of its own ([vendors](1))."
+msgstr "La richiesta non indica nessuna autorità, e KMIP lascia al server decidere quale firma in quel caso. Eviden KMS 5.30.0 firma con la chiave privata della stessa coppia (autofirmato), ed è per questo che `certificate.ts` crea quella chiave con *Certificate Sign*. Una richiesta creata altrove si dà come `certificateRequestType` e `certificateRequestValue`, senza la chiave pubblica. I server sono diversi in come leggono il soggetto: Eviden KMS 5.30.0 legge una struttura propria ([produttori](1))."
 
 #: docs/node/cryptography.md
 msgid "Part of the [Node.js guide](1). The server encrypts, decrypts, signs, verifies, computes MACs and hashes and makes random bytes with keys that never leave it. Nothing is computed in the program: it sends the data and gets the result. To encrypt in the program, with a key that a key of the server protects, use the [envelope](2). The programs are [`encrypt.ts`](3) and [`sign.ts`](4)."
@@ -2238,8 +2238,8 @@ msgid "HTTPS sent to a port that expects TTLV:"
 msgstr "HTTPS inviato a una porta che si aspetta TTLV:"
 
 #: docs/node/troubleshooting.md
-msgid "5696 is KMIP's port. A server may have HTTPS on another (Cosmian KMS 5.30.0 has it on 9998), with `https: true` and perhaps another `httpsPath`. A name that cannot be found reads `could not find the address of ...`: check the spelling, and the DNS."
-msgstr "5696 è la porta di KMIP. Un server può avere HTTPS su un'altra (Cosmian KMS 5.30.0 lo ha sulla 9998), con `https: true` e forse un altro `httpsPath`. Un nome che non si può trovare dice `could not find the address of ...`: controlla come è scritto, e il DNS."
+msgid "5696 is KMIP's port. A server may have HTTPS on another (Eviden KMS 5.30.0, formerly Cosmian KMS, has it on 9998), with `https: true` and perhaps another `httpsPath`. A name that cannot be found reads `could not find the address of ...`: check the spelling, and the DNS."
+msgstr "5696 è la porta di KMIP. Un server può avere HTTPS su un'altra (Eviden KMS 5.30.0, in precedenza Cosmian KMS, lo ha sulla 9998), con `https: true` e forse un altro `httpsPath`. Un nome che non si può trovare dice `could not find the address of ...`: controlla come è scritto, e il DNS."
 
 #: docs/node/troubleshooting.md
 msgid "A request that uses what the version of the connection does not have is refused before it is sent. *Deactivate* is KMIP 3.0's, and the test server speaks 2.1:"
@@ -2270,8 +2270,8 @@ msgid "A key that is not Active does not encrypt; an Active one is not destroyed
 msgstr "Una chiave che non è Active non cifra; una Active non si distrugge. `client.retire` fa la cosa giusta ([la vita di una chiave](1))."
 
 #: docs/node/troubleshooting.md
-msgid "The user may not do that, or the server's policy denies it in that state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key ([keys](1))"
-msgstr "L'utente non può farlo, o la policy del server lo nega in quello stato: Cosmian KMS 5.30.0 nega un *Get* di una chiave Deactivated ([chiavi](1))"
+msgid "The user may not do that, or the server's policy denies it in that state: Eviden KMS 5.30.0 denies a *Get* of a Deactivated key ([keys](1))"
+msgstr "L'utente non può farlo, o la policy del server lo nega in quello stato: Eviden KMS 5.30.0 nega un *Get* di una chiave Deactivated ([chiavi](1))"
 
 #: docs/node/troubleshooting.md
 msgid "The server does not take something the request has. [A preview](1) shows what is sent."
@@ -2906,16 +2906,16 @@ msgid "The `n`th data of the batch, counting from 0; a negative number counts ba
 msgstr "Il dato numero `n` del batch, contando da 0; un numero negativo conta all'indietro"
 
 #: docs/node/batches.md
-msgid "Not every server has these references: Cosmian KMS 5.30.0 takes the one to an earlier output for the data itself ([below](1)). The [battery](2) says what a server does with them."
-msgstr "Non ogni server ha questi riferimenti: Cosmian KMS 5.30.0 prende quello a un output precedente per i dati stessi ([qui sotto](1)). La [batteria](2) dice cosa ne fa un server."
+msgid "Not every server has these references: Eviden KMS (formerly Cosmian KMS) 5.30.0 takes the one to an earlier output for the data itself ([below](1)). The [battery](2) says what a server does with them."
+msgstr "Non ogni server ha questi riferimenti: Eviden KMS (in precedenza Cosmian KMS) 5.30.0 prende quello a un output precedente per i dati stessi ([qui sotto](1)). La [batteria](2) dice cosa ne fa un server."
 
 #: docs/node/batches.md
 msgid "Each request answers with its output. `batch.ephemeral(receipt)` asks the server to keep the *Data* of that one, for a later request to name. So data moves to a new key without the plaintext ever reaching the program ([`reencrypt.ts`](1)):"
 msgstr "Ogni richiesta risponde con il suo output. `batch.ephemeral(receipt)` chiede al server di tenere i *Data* di quella, perché li indichi una richiesta successiva. Così i dati passano a una nuova chiave senza che il testo in chiaro arrivi mai al programma ([`reencrypt.ts`](1)):"
 
 #: docs/node/batches.md
-msgid "**Try it against each server with a test key first.** One that ignores *Ephemeral* returns the plaintext anyway, and one may encrypt something else, as Cosmian KMS 5.30.0 does ([D27](1))."
-msgstr "**Provalo prima contro ogni server con una chiave di test.** Uno che ignora *Ephemeral* restituisce comunque il testo in chiaro, e uno può cifrare qualcos'altro, come fa Cosmian KMS 5.30.0 ([D27](1))."
+msgid "**Try it against each server with a test key first.** One that ignores *Ephemeral* returns the plaintext anyway, and one may encrypt something else, as Eviden KMS 5.30.0 does ([D27](1))."
+msgstr "**Provalo prima contro ogni server con una chiave di test.** Uno che ignora *Ephemeral* restituisce comunque il testo in chiaro, e uno può cifrare qualcos'altro, come fa Eviden KMS 5.30.0 ([D27](1))."
 
 #: docs/node/batches.md
 msgid "A server performs the requests in the order they were added in. `BatchOptions.anyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on."
@@ -3570,8 +3570,8 @@ msgid "Part of the [Node.js guide](1). KMIP lets a product add tags of its own a
 msgstr "Parte della [guida di Node.js](1). KMIP permette a un prodotto di aggiungere tag propri e valori alle enumerazioni. Due prodotti possono dare a uno stesso numero significati diversi, quindi la libreria non dà nessun significato al numero di un produttore finché il programma non dice di chi è. Un programma che usa solo ciò che definisce KMIP non ha bisogno di nulla di questa pagina. Il progetto, e come si aggiungono le tabelle di un produttore: [vendors.md](2)."
 
 #: docs/node/vendors.md
-msgid "The package has an object for each product that the library has the tables of: today one, `Cosmian`, for Cosmian KMS, read at version 5.30.0."
-msgstr "Il pacchetto ha un oggetto per ogni prodotto di cui la libreria ha le tabelle: oggi uno, `Cosmian`, per Cosmian KMS, letto alla versione 5.30.0."
+msgid "The package has an object for each product that the library has the tables of: today one, `Cosmian`, for Eviden KMS (formerly Cosmian KMS), read at version 5.30.0."
+msgstr "Il pacchetto ha un oggetto per ogni prodotto di cui la libreria ha le tabelle: oggi uno, `Cosmian`, per Eviden KMS (in precedenza Cosmian KMS), letto alla versione 5.30.0."
 
 #: docs/node/vendors.md
 msgid "Its name, `'Cosmian KMS'`"
@@ -3602,8 +3602,8 @@ msgid "What a response has with a vendor's tag is in `response.extensions`, or a
 msgstr "Ciò che una risposta ha con il tag di un produttore è in `response.extensions`, o tra i suoi attributi."
 
 #: docs/node/vendors.md
-msgid "The pair is the type `VendorAttributeName`, and the value a `VendorAttributeValue`. A list of attributes takes one with `addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr "La coppia è il tipo `VendorAttributeName`, e il valore un `VendorAttributeValue`. Un elenco di attributi ne prende uno con `addVendorAttribute(name, value)`. I nomi di Cosmian KMS sono costanti, ognuna con il suo produttore ([l'elenco](1)). Un certificato valido per un anno:"
+msgid "The pair is the type `VendorAttributeName`, and the value a `VendorAttributeValue`. A list of attributes takes one with `addVendorAttribute(name, value)`. The names of Eviden KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+msgstr "La coppia è il tipo `VendorAttributeName`, e il valore un `VendorAttributeValue`. Un elenco di attributi ne prende uno con `addVendorAttribute(name, value)`. I nomi di Eviden KMS sono costanti, ognuna con il suo produttore ([l'elenco](1)). Un certificato valido per un anno:"
 
 #: docs/node/vendors.md
 msgid "Integer: a whole one of 32 bits"
@@ -3614,12 +3614,12 @@ msgid "For a server that was given another vendor, write the pair: `['other', Co
 msgstr "Per un server a cui si è dato un altro produttore, scrivi la coppia: `['other', Cosmian.Attribute.TAG[1]]`."
 
 #: docs/node/vendors.md
-msgid "Cosmian KMS 5.30.0 refuses the attributes that KMIP has for the subject of *Certify* and reads a structure of its own, with 24 fields. `Cosmian.certificateAttributes` builds it from those the program gives (their type is `CertificateAttributesFields`, exported from 1.4.0 on):"
-msgstr "Cosmian KMS 5.30.0 rifiuta gli attributi che ha KMIP per il soggetto di *Certify* e legge una struttura propria, con 24 campi. `Cosmian.certificateAttributes` la costruisce da quelli che dà il programma (il loro tipo è `CertificateAttributesFields`, esportato dalla 1.4.0):"
+msgid "Eviden KMS 5.30.0 refuses the attributes that KMIP has for the subject of *Certify* and reads a structure of its own, with 24 fields. `Cosmian.certificateAttributes` builds it from those the program gives (their type is `CertificateAttributesFields`, exported from 1.4.0 on):"
+msgstr "Eviden KMS 5.30.0 rifiuta gli attributi che ha KMIP per il soggetto di *Certify* e legge una struttura propria, con 24 campi. `Cosmian.certificateAttributes` la costruisce da quelli che dà il programma (il loro tipo è `CertificateAttributesFields`, esportato dalla 1.4.0):"
 
 #: docs/node/vendors.md
-msgid "[`certificate.ts`](1) sends it when `KMIP_PROFILE` names Cosmian KMS. It is an adaptation to one server, recorded in [interop.md](2), and nothing sends it unless the program does."
-msgstr "[`certificate.ts`](1) la invia quando `KMIP_PROFILE` indica Cosmian KMS. È un adattamento a un solo server, annotato in [interop.md](2), e nulla la invia a meno che non lo faccia il programma."
+msgid "[`certificate.ts`](1) sends it when `KMIP_PROFILE` names Eviden KMS. It is an adaptation to one server, recorded in [interop.md](2), and nothing sends it unless the program does."
+msgstr "[`certificate.ts`](1) la invia quando `KMIP_PROFILE` indica Eviden KMS. È un adattamento a un solo server, annotato in [interop.md](2), e nulla la invia a meno che non lo faccia il programma."
 
 #: docs/node/vendors.md
 msgid "`vendors` in the options, or `client.addVendor(...)`, says which products the server is: a name, or `{ product, version }`. It never changes what a request means. It names the vendor's tags, and the values of its enumerations, in traces and previews (a text or a number under such a tag is [`(hidden)`](1) all the same), reads its names in JSON and XML, writes them with `extensionNames: ExtensionNames.BY_NAME`, and with a `version` refuses what that version does not have. A [profile](2) declares its product."
@@ -4546,8 +4546,8 @@ msgid "Compile. TypeScript finds what was renamed. What it cannot find is a chan
 msgstr "Compila. TypeScript trova ciò che è stato rinominato. Ciò che non può trovare è un cambio di comportamento: quelle sono le voci da leggere."
 
 #: docs/node/stability.md
-msgid "Try the program against your server before trusting it. The library is tested against three real servers ([which](1))."
-msgstr "Prova il programma contro il tuo server prima di fidartene. La libreria si testa contro tre server reali ([quali](1))."
+msgid "Try the program against your server before trusting it. The library is tested against five servers ([which](1))."
+msgstr "Prova il programma contro il tuo server prima di fidartene. La libreria si testa contro cinque server ([quali](1))."
 
 #: docs/node/stability.md
 msgid "What does not work, and what to use then, is in [the guide](1)."

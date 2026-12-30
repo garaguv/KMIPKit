@@ -10,7 +10,7 @@ A program that keeps the identifier of a key cannot have it changed without
 being changed itself. KMIP gives what is needed: a *Name* is unique in a
 server, and *Re-key* moves it to the new key. What we measured:
 
-- On Cosmian KMS 5.30.0, *Re-key* moves the *Name* and the old key still
+- On Eviden KMS (formerly Cosmian KMS) 5.30.0, *Re-key* moves the *Name* and the old key still
   decrypts, but is deactivated at once. A new *Cryptographic Length* is
   refused. *Rotate Automatic* does nothing by default, and *Rotate Name* with
   *Rotate Latest* cannot be used.

@@ -265,6 +265,14 @@ public final class Session {
         }
     }
 
+    /**
+     * Says that the server may have something, by a name: nothing is done to
+     * it, since what has that name was not seen.
+     */
+    public void leave(String name) {
+        leftBehind.add(name);
+    }
+
     /** Adds a fact to the record of the running check. */
     public void note(String note) {
         notes.add(note);
@@ -332,7 +340,7 @@ public final class Session {
                 // Destroyed already, with its key pair or by the check, or
                 // refused and still there. Some servers still answer for
                 // the record of what they destroyed.
-                if (e.resultReason() != ResultReason.ITEM_NOT_FOUND && exists(client, id)) {
+                if (!isNotThere(e) && exists(client, id)) {
                     left.add(id);
                 }
             }
@@ -362,9 +370,17 @@ public final class Session {
         }
     }
 
+    /** Whether a server says with this error that it does not have the object. */
+    private static boolean isNotThere(KmipException error) {
+        int reason = error.kind() == ErrorKind.SERVER ? error.resultReason() : 0;
+        return reason == ResultReason.ITEM_NOT_FOUND || reason == ResultReason.OBJECT_NOT_FOUND
+            || reason == ResultReason.OBJECT_DESTROYED;
+    }
+
     /**
      * Whether the server still has an object it did not destroy: it answers for
-     * it with a State other than the destroyed ones.
+     * it with a State other than the destroyed ones, or does not say that it has
+     * it no more.
      */
     private static boolean exists(Client client, String id) {
         try {
@@ -374,7 +390,7 @@ public final class Session {
             Integer value = state != null ? state.enumerationValue() : null;
             return value == null || value != State.DESTROYED && value != State.DESTROYED_COMPROMISED;
         } catch (KmipException e) {
-            return false;
+            return !isNotThere(e);
         }
     }
 

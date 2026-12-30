@@ -45,8 +45,8 @@ with them.
 ## What a package does not bring
 
 With 1.3.0 every program installed, was built and ran from outside the repository, in Linux x86-64
-(2026-12-27, against Cosmian KMS 5.31.0: the same 462 of 633 checks of KMIP 2.1 in the eight). Two
-languages need more than their package manager, by design:
+(2026-12-27, against Eviden KMS 5.31.0, formerly Cosmian KMS: the same 462 of 633 checks of
+KMIP 2.1 in the eight). Two languages need more than their package manager, by design:
 
 | Language | What is missing in the package | Who brings it |
 |---|---|---|

@@ -42,8 +42,8 @@ msgid "Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations 
 msgstr "순수한 Java, `KeyStore`, 모든 `Cipher`의 프로바이더가 아닙니다. 작업은 서버의 것입니다. JCA의 유일한 프로바이더인 [`KmipProvider`](1)는 KMS에 머무는 키로 서명하고, OAEP를 쓰는 RSA를 복호화합니다. 프로그램에서 계산하는 것은 [봉투 암호화와 블라인드 인덱스](2), 그리고 서명할 긴 메시지의 해시입니다. KMIP 서버도 아닙니다."
 
 #: docs/java.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.0`, tagged `java-v1.6.0`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "버전 1.6.0(첫 안정 릴리스는 1.0.0): Maven Central에 `io.github.kmipkit:kmipkit:1.6.0`로 있고, 태그는 `java-v1.6.0`이며, [변경 이력](1)이 있습니다. jar에는 별도로 `c-v1.6.0`로 릴리스한, 같은 ABI의 `kmipkit_c`가 필요합니다([릴리스](2)). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3). 지금까지 실제 서버 세 개에서 테스트했습니다([테스트한 내용](4)). [안정성](5)을 참고하세요."
+msgid "Version 1.6.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.1`, tagged `java-v1.6.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against five servers so far ([what was tested](4)). See [stability](5)."
+msgstr "버전 1.6.1(첫 안정 릴리스는 1.0.0): Maven Central에 `io.github.kmipkit:kmipkit:1.6.1`로 있고, 태그는 `java-v1.6.1`이며, [변경 이력](1)이 있습니다. jar에는 별도로 `c-v1.6.1`로 릴리스한, 같은 ABI의 `kmipkit_c`가 필요합니다([릴리스](2)). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3). 지금까지 서버 다섯 개에서 테스트했습니다([테스트한 내용](4)). [안정성](5)을 참고하세요."
 
 #: docs/java.md
 msgid "Using it from another language: [Rust](1), [C](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
@@ -54,8 +54,8 @@ msgid "The jar from Maven Central, which from 1.1.0 on carries the native librar
 msgstr "Maven Central의 jar. 1.1.0부터 Linux(x86-64, arm64), macOS(arm64, x86-64), Windows(x86-64)용 네이티브 라이브러리가 들어 있습니다. Maven:"
 
 #: docs/java.md
-msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
-msgstr "Gradle: `repositories { mavenCentral() }`와 함께 `implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`([둘 다, JVM 플래그와 함께](1))."
+msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.6.1\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
+msgstr "Gradle: `repositories { mavenCentral() }`와 함께 `implementation(\"io.github.kmipkit:kmipkit:1.6.1\")`([둘 다, JVM 플래그와 함께](1))."
 
 #: docs/java.md
 msgid "The JVM is allowed native access, and nothing else is needed:"
@@ -82,8 +82,8 @@ msgid "`java` compiles the source file in memory and runs it. `-cp` is the jar, 
 msgstr "`java`는 메모리에서 소스 파일을 컴파일해 실행합니다. `-cp`는 jar, `-Dkmipkit.library.path`는 네이티브 라이브러리이고, `--enable-native-access`는 jar가 이를 호출할 수 있게 합니다. 식별자는 서버가 정한 것이며, `fake-1`은 테스트 서버가 응답하는 것입니다."
 
 #: docs/java.md
-msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Cosmian KMS 5.30.0, which writes some attributes and names its own way, the quickstart takes it from the environment:"
-msgstr "**KMIP를 모두 따르지는 않는 서버에는** 그 프로필이 필요합니다. 프로그램 자체는 표준으로 남도록, 라이브러리가 그 제품과 버전에 대해 가지고 있는 설정입니다. 일부 속성과 이름을 자체 방식으로 쓰는 Cosmian KMS 5.30.0에 대해, 빠른 시작은 환경 변수에서 이를 가져옵니다:"
+msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Eviden KMS (formerly Cosmian KMS) 5.30.0, which writes some attributes and names its own way, the quickstart takes it from the environment:"
+msgstr "**KMIP를 모두 따르지는 않는 서버에는** 그 프로필이 필요합니다. 프로그램 자체는 표준으로 남도록, 라이브러리가 그 제품과 버전에 대해 가지고 있는 설정입니다. 일부 속성과 이름을 자체 방식으로 쓰는 Eviden KMS(구 Cosmian KMS) 5.30.0에 대해, 빠른 시작은 환경 변수에서 이를 가져옵니다:"
 
 #: docs/java.md
 msgid "In a program of your own it is one line, `options.profile(Profile.find(\"Cosmian KMS\", \"5.30.0\"))`; without it the client speaks standard KMIP. The products and versions the library has profiles for, and what each sets, are in [a server's profile](1). When a server refuses something a profile fixes, the error's hint names the profile. `client.detectProfile()` asks a server which product it is and names its profile, only as a suggestion, and a profile the library does not have is loaded from its file ([detecting and loading](2))."
@@ -218,8 +218,8 @@ msgid "The Javadoc, below"
 msgstr "아래의 Javadoc"
 
 #: docs/java.md
-msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.6.0-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.6.0`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
-msgstr "Javadoc은 검색할 레퍼런스입니다. 모든 작업은 `Client`의 메서드이고(인터페이스 `Operations`), 모든 단축 호출도 그렇습니다(인터페이스 `Shortcuts`와 그것이 반환하는 클래스). 모든 요청과 응답은 `io.github.kmipkit`의 클래스이며, 명세의 모든 태그, 열거형, 마스크는 `io.github.kmipkit.spec`의 상수입니다. jar와 함께 Maven Central에(그리고 GitHub 릴리스 `java-v1.6.0`에) `kmipkit-1.6.0-javadoc.jar`로 게시되며, IDE가 소스 jar처럼 스스로 연결합니다. 프로젝트가 호스팅하는 Javadoc 웹 사이트는 없습니다. 브라우저에서 읽으려면 복제본에서 빌드하고 `bindings/java/target/reports/apidocs/index.html`을 여세요:"
+msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.6.1-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.6.1`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
+msgstr "Javadoc은 검색할 레퍼런스입니다. 모든 작업은 `Client`의 메서드이고(인터페이스 `Operations`), 모든 단축 호출도 그렇습니다(인터페이스 `Shortcuts`와 그것이 반환하는 클래스). 모든 요청과 응답은 `io.github.kmipkit`의 클래스이며, 명세의 모든 태그, 열거형, 마스크는 `io.github.kmipkit.spec`의 상수입니다. jar와 함께 Maven Central에(그리고 GitHub 릴리스 `java-v1.6.1`에) `kmipkit-1.6.1-javadoc.jar`로 게시되며, IDE가 소스 jar처럼 스스로 연결합니다. 프로젝트가 호스팅하는 Javadoc 웹 사이트는 없습니다. 브라우저에서 읽으려면 복제본에서 빌드하고 `bindings/java/target/reports/apidocs/index.html`을 여세요:"
 
 #: docs/java.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`encrypt`, `decrypt`, `newKey`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as `byte[]`. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
@@ -238,8 +238,8 @@ msgid "`Kmip.libraryVersion()` and `Kmip.openSslVersion()` say which library and
 msgstr "프로그램이 사용하는 라이브러리와 OpenSSL은 `Kmip.libraryVersion()`과 `Kmip.openSslVersion()`이 말합니다. jar 안에 있는 것과, 대신 자체 라이브러리를 사용하는 방법은 [아래](1)에 있습니다."
 
 #: docs/java/install.md
-msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.6.0, the latest C library 1.6.0, of ABI 2."
-msgstr "바인딩은 두 부분입니다: Java 클래스(의존성은 `java.base` 모듈뿐. [`Telemetry`](1)에만 하나 필요하며 프로그램이 추가함)와, C ABI 뒤에 있는 Rust로 된 라이브러리 자체(Linux에서 `libkmipkit_c.so`, macOS에서 `libkmipkit_c.dylib`, Windows에서 `kmipkit_c.dll`)이며, 시스템과 프로세서마다 빌드가 하나씩 있습니다. jar에는 생성에 쓴 바이너리 인터페이스(ABI, `Kmip.abiVersion()`. [라이브러리와 jar](2))의 라이브러리가 필요합니다. 1.0.0까지 jar에는 라이브러리가 없었습니다. C 릴리스의 아카이브나 빌드에서 얻고 JVM에 위치를 지정했습니다([자체 라이브러리](3)). jar의 태그는 `java-vX.Y.Z`, C 라이브러리의 태그는 `c-vX.Y.Z`이며 각각 자체 버전이 있습니다. 최신 jar는 1.6.0, 최신 C 라이브러리는 ABI 2인 1.6.0입니다."
+msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.6.1, the latest C library 1.6.1, of ABI 2."
+msgstr "바인딩은 두 부분입니다: Java 클래스(의존성은 `java.base` 모듈뿐. [`Telemetry`](1)에만 하나 필요하며 프로그램이 추가함)와, C ABI 뒤에 있는 Rust로 된 라이브러리 자체(Linux에서 `libkmipkit_c.so`, macOS에서 `libkmipkit_c.dylib`, Windows에서 `kmipkit_c.dll`)이며, 시스템과 프로세서마다 빌드가 하나씩 있습니다. jar에는 생성에 쓴 바이너리 인터페이스(ABI, `Kmip.abiVersion()`. [라이브러리와 jar](2))의 라이브러리가 필요합니다. 1.0.0까지 jar에는 라이브러리가 없었습니다. C 릴리스의 아카이브나 빌드에서 얻고 JVM에 위치를 지정했습니다([자체 라이브러리](3)). jar의 태그는 `java-vX.Y.Z`, C 라이브러리의 태그는 `c-vX.Y.Z`이며 각각 자체 버전이 있습니다. 최신 jar는 1.6.1, 최신 C 라이브러리는 ABI 2인 1.6.1입니다."
 
 #: docs/java/install.md
 msgid "A Java runtime"
@@ -342,8 +342,8 @@ msgid "`--release` is the build to deploy: about a tenth of the size of the debu
 msgstr "`--release`가 배포할 빌드입니다. `cargo build -p kmipkit-ffi`가 `target/debug/`에 두는, Linux에서 100 MB가 넘는 디버그 빌드의 10분의 1 정도 크기입니다. 둘의 동작은 같습니다."
 
 #: docs/java/install.md
-msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`):"
-msgstr "`mvn install`은 클래스를 컴파일하고, `bindings/java/target/`에 jar 세 개를 만들고, 로컬 Maven 저장소(`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`)에 복사합니다:"
+msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.1/`):"
+msgstr "`mvn install`은 클래스를 컴파일하고, `bindings/java/target/`에 jar 세 개를 만들고, 로컬 Maven 저장소(`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.1/`)에 복사합니다:"
 
 #: docs/java/install.md
 msgid "Its sources, for the IDE."
@@ -434,8 +434,8 @@ msgid "`argLine`, `jvmArgs`: [above](1)."
 msgstr "`argLine`, `jvmArgs`: [위](1)."
 
 #: docs/java/install.md
-msgid "The manifest of `kmipkit-1.6.0.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
-msgstr "`kmipkit-1.6.0.jar`의 매니페스트에도 `Enable-Native-Access: ALL-UNNAMED`가 있지만, Java는 `java -jar`에 준 jar에서만 그 속성을 읽습니다. jar의 명령([프로브](1))에는 도움이 되고, 클래스 경로에 있는 라이브러리로서는 아무것도 바꾸지 않습니다."
+msgid "The manifest of `kmipkit-1.6.1.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
+msgstr "`kmipkit-1.6.1.jar`의 매니페스트에도 `Enable-Native-Access: ALL-UNNAMED`가 있지만, Java는 `java -jar`에 준 jar에서만 그 속성을 읽습니다. jar의 명령([프로브](1))에는 도움이 되고, 클래스 경로에 있는 라이브러리로서는 아무것도 바꾸지 않습니다."
 
 #: docs/java/install.md
 msgid "The library is loaded the first time a class of the binding needs it, once per JVM. It is looked for in this order:"
@@ -534,8 +534,8 @@ msgid "The jar is generated for one binary interface of the C library, its ABI (
 msgstr "jar는 C 라이브러리의 한 바이너리 인터페이스, 즉 ABI(`Abi.ABI_VERSION`, 현재 `2`)를 위해 생성됩니다. 라이브러리를 로드할 때 jar는 그 ABI를 묻고(`kmip_abi_version()`), 시스템 속성 `kmipkit.library.checkAbi`가 `false`가 아니면 다른 ABI의 것을 거부합니다([문제 해결](1)). 참고용으로 `Kmip.abiVersion()`은 로드한 라이브러리의 ABI를, `Kmip.libraryVersion()`은 그 버전을, `Kmip.libraryPath()`(1.3.0부터)는 그 파일을 줍니다([진단](2))."
 
 #: docs/java/install.md
-msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.6.0` and the library of `c-v1.6.0` are such a pair, and so are a jar and a library built from the same commit."
-msgstr "jar와 라이브러리는 ABI가 같고, 라이브러리가 jar의 생성에 쓴 릴리스이거나 더 새로운 것이면 함께 동작합니다([릴리스](1)). `java-v1.6.0`의 jar와 `c-v1.6.0`의 라이브러리가 그런 쌍이며, 같은 커밋에서 빌드한 jar와 라이브러리도 그렇습니다."
+msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.6.1` and the library of `c-v1.6.1` are such a pair, and so are a jar and a library built from the same commit."
+msgstr "jar와 라이브러리는 ABI가 같고, 라이브러리가 jar의 생성에 쓴 릴리스이거나 더 새로운 것이면 함께 동작합니다([릴리스](1)). `java-v1.6.1`의 jar와 `c-v1.6.1`의 라이브러리가 그런 쌍이며, 같은 커밋에서 빌드한 jar와 라이브러리도 그렇습니다."
 
 #: docs/java/install.md
 msgid "The module path"
@@ -610,8 +610,8 @@ msgid "The asynchronous pool: requests in flight as `CompletableFuture`s, withou
 msgstr "비동기 풀: 요청마다 스레드가 기다리지 않는, `CompletableFuture`로 된 처리 중인 요청."
 
 #: bindings/java/examples/README.md
-msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is, and which profile there is for it."
-msgstr "필요한 것이 서로 다른 두 서버를 같은 코드로: 하나는 KMIP가 정한 대로, 하나는 그 서버 프로필(Cosmian KMS 5.30.0)로. 자체 설정이 있는 요청 하나. 서버마다 어떤 제품이고 어떤 프로필이 있는지 묻습니다."
+msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Eviden KMS 5.30.0, formerly Cosmian KMS); one request with a setting of its own. Each server is asked which product it is, and which profile there is for it."
+msgstr "필요한 것이 서로 다른 두 서버를 같은 코드로: 하나는 KMIP가 정한 대로, 하나는 그 서버 프로필(Eviden KMS(구 Cosmian KMS) 5.30.0)로. 자체 설정이 있는 요청 하나. 서버마다 어떤 제품이고 어떤 프로필이 있는지 묻습니다."
 
 #: bindings/java/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_JAVA` set for `Kmip.enableLogging`). Written in the request form."
@@ -658,8 +658,8 @@ msgid "`-Dkmipkit.library.path` names the library file (`libkmipkit_c.dylib` on 
 msgstr "`-Dkmipkit.library.path`는 라이브러리 파일을 지정합니다(macOS에서는 `libkmipkit_c.dylib`, Windows에서는 `kmipkit_c.dll`). 환경 변수 `KMIPKIT_LIBRARY`도 같은 일을 하며, 둘 다 없으면 바인딩이, 릴리스된 jar이면 jar에 든 것을, 아니면 시스템에 설치된 것을 사용합니다([네이티브 라이브러리 찾기](1)). `--enable-native-access`는 바인딩이 경고 없이 라이브러리를 호출할 수 있게 합니다([네이티브 접근](2))."
 
 #: bindings/java/examples/README.md
-msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `Certificate.java` then sends the subject in Cosmian's own structure. For `Profiles.java`: the profile of the second server; the first has none."
-msgstr "서버 프로필의 제품과 버전. 그 서버이면 `Cosmian KMS 5.30.0`([프로필](1)): 모든 예제가 이것으로 연결하며, `Certificate.java`는 주체를 Cosmian 자체의 구조체로 보냅니다. `Profiles.java`에서는 두 번째 서버의 프로필이며, 첫 번째 서버에는 없습니다."
+msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `Certificate.java` then sends the subject in Eviden KMS's own structure. For `Profiles.java`: the profile of the second server; the first has none."
+msgstr "서버 프로필의 제품과 버전. 그 서버이면 `Cosmian KMS 5.30.0`([프로필](1)): 모든 예제가 이것으로 연결하며, `Certificate.java`는 주체를 Eviden KMS 자체의 구조체로 보냅니다. `Profiles.java`에서는 두 번째 서버의 프로필이며, 첫 번째 서버에는 없습니다."
 
 #: bindings/java/examples/README.md
 msgid "none, standard KMIP (`Profiles.java`: `Cosmian KMS 5.30.0`)"
@@ -742,12 +742,12 @@ msgid "The tests of the binding (`ExamplesTest`) compile every example with ever
 msgstr "바인딩의 테스트(`ExamplesTest`)는 모든 경고를 오류로 하여 모든 예제를 컴파일하고, 위의 표에 각각이 있는지 확인하고, `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`, `Profiles`(같은 서버의 HTTPS 포트를 두 번째 서버로), `ListenerExample`, `JwtExample`, `TlsKeyExample`, `PostQuantumExample`(OpenSSL에 ML-DSA가 있으면)을 각각 자체 JVM에서 테스트 서버를 상대로 실행해, 출력하는 것을 가이드의 내용과 비교합니다. `EnvelopeExample`, `ByokExample`, `TapeExample`, `TransferExample`, `ProbeExample`, `ConfigSecret`도 실행하고 각각 말해야 하는 것을 찾습니다. 나머지에는 실제 서버가 필요합니다. 아래의 표는 실제 서버에서 마지막으로 실행한 때입니다."
 
 #: bindings/java/examples/README.md
-msgid "Why `Certificate.java` needs `KMIP_PROFILE` on Cosmian KMS"
-msgstr "Cosmian KMS에서 `Certificate.java`에 `KMIP_PROFILE`이 필요한 이유"
+msgid "Why `Certificate.java` needs `KMIP_PROFILE` on Eviden KMS"
+msgstr "Eviden KMS에서 `Certificate.java`에 `KMIP_PROFILE`이 필요한 이유"
 
 #: bindings/java/examples/README.md
-msgid "Without a vendor the example sends the standard request: Certify with the subject in the Certificate Subject attribute of KMIP. Cosmian KMS 5.30.0 ignores that attribute and reads the subject only from a structure of its own (`CertificateAttributes`, tag 0x540001), so it refuses the request. Run on 2026-12-08 without a vendor, it answered:"
-msgstr "벤더가 없으면 예제는 표준 요청을 보냅니다: 주체가 KMIP의 Certificate Subject 속성에 있는 Certify. Cosmian KMS 5.30.0은 그 속성을 무시하고 자체 구조체(`CertificateAttributes`, 태그 0x540001)에서만 주체를 읽으므로 요청을 거부합니다. 2026-12-08에 벤더 없이 실행했을 때의 응답:"
+msgid "Without a vendor the example sends the standard request: Certify with the subject in the Certificate Subject attribute of KMIP. Eviden KMS 5.30.0 ignores that attribute and reads the subject only from a structure of its own (`CertificateAttributes`, tag 0x540001), so it refuses the request. Run on 2026-12-08 without a vendor, it answered:"
+msgstr "벤더가 없으면 예제는 표준 요청을 보냅니다: 주체가 KMIP의 Certificate Subject 속성에 있는 Certify. Eviden KMS 5.30.0은 그 속성을 무시하고 자체 구조체(`CertificateAttributes`, 태그 0x540001)에서만 주체를 읽으므로 요청을 거부합니다. 2026-12-08에 벤더 없이 실행했을 때의 응답:"
 
 #: bindings/java/examples/README.md
 msgid "With `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` the example sends that structure instead, which `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` builds with every field ([vendors](1)). A server that follows the standard needs no profile. The error's hint says the same, and names the profile when the connection has none. The fake server of the tests (`crates/kmipkit-test-server`) cannot stand in: it does not carry out Create Key Pair or Certify ([what it does](2))."
@@ -762,12 +762,12 @@ msgid "`Quickstart` and `BatchExample` pass, on every run of the tests. They wer
 msgstr "테스트를 실행할 때마다 `Quickstart`와 `BatchExample`이 통과합니다. 위의 실행 뒤에 작성했으며 실제 서버에서는 실행하지 않았습니다."
 
 #: bindings/java/examples/README.md
-msgid "The test server of this repository: TTLV over TLS, and JSON over HTTPS with the profile of Cosmian KMS 5.30.0"
-msgstr "이 저장소의 테스트 서버: TLS를 통한 TTLV와, Cosmian KMS 5.30.0의 프로필을 쓰는 HTTPS를 통한 JSON"
+msgid "The test server of this repository: TTLV over TLS, and JSON over HTTPS with the profile of Eviden KMS 5.30.0"
+msgstr "이 저장소의 테스트 서버: TLS를 통한 TTLV와, Eviden KMS 5.30.0의 프로필을 쓰는 HTTPS를 통한 JSON"
 
 #: bindings/java/examples/README.md
-msgid "`Profiles` passes, on every run of the tests. It has not been run against a real Cosmian KMS."
-msgstr "테스트를 실행할 때마다 `Profiles`가 통과합니다. 실제 Cosmian KMS에서는 실행하지 않았습니다."
+msgid "`Profiles` passes, on every run of the tests. It has not been run against a real Eviden KMS."
+msgstr "테스트를 실행할 때마다 `Profiles`가 통과합니다. 실제 Eviden KMS에서는 실행하지 않았습니다."
 
 #: bindings/java/examples/README.md
 msgid "The binding's own client, sending *Put* and *Notify*"
@@ -790,8 +790,8 @@ msgid "**The guide is [`docs/java.md`](1)**: what it needs, a first request in f
 msgstr "**가이드는 [`docs/java.md`](1)입니다**: 필요한 것, 5분 만에 하는 첫 요청, 작업마다의 페이지, 모든 설정, 모든 예외, 스레드, 문제 해결. 작업마다 프로그램이 하나씩 있는 예제는 [`examples`](2)에 있습니다."
 
 #: bindings/java/README.md
-msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.6.0` (released as `java-v1.6.0`: [releases](1)):"
-msgstr "jar는 Maven Central에 `io.github.kmipkit:kmipkit:1.6.0`로 있습니다(`java-v1.6.0`로 릴리스함: [릴리스](1)):"
+msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.6.1` (released as `java-v1.6.1`: [releases](1)):"
+msgstr "jar는 Maven Central에 `io.github.kmipkit:kmipkit:1.6.1`로 있습니다(`java-v1.6.1`로 릴리스함: [릴리스](1)):"
 
 #: bindings/java/README.md
 msgid "From 1.1.0 on it carries the native library for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); on Linux it uses the system's OpenSSL 3 when there is one, its own otherwise. Up to 1.0.0 the library came from the archive of a C release, or was built from source ([installing](1))."
@@ -842,8 +842,8 @@ msgid "One program per task."
 msgstr "작업마다 프로그램 하나."
 
 #: bindings/java/README.md
-msgid "Licence: Apache-2.0. Version 1.6.0 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
-msgstr "라이선스: Apache-2.0. 버전 1.6.0(첫 안정 릴리스는 1.0.0)([안정성](1), [변경 이력](2)). jar에는 생성에 쓴 ABI(`Abi.ABI_VERSION`, 2)의 네이티브 라이브러리가 필요하며, 로드할 때 다른 ABI의 것을 거부합니다."
+msgid "Licence: Apache-2.0. Version 1.6.1 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
+msgstr "라이선스: Apache-2.0. 버전 1.6.1(첫 안정 릴리스는 1.0.0)([안정성](1), [변경 이력](2)). jar에는 생성에 쓴 ABI(`Abi.ABI_VERSION`, 2)의 네이티브 라이브러리가 필요하며, 로드할 때 다른 ABI의 것을 거부합니다."
 
 #: docs/java/connecting.md
 msgid "Part of the [Java guide](1). The program to start from is [`Connect.java`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
@@ -946,8 +946,8 @@ msgid "A program that talks to several servers makes one client for each, each w
 msgstr "여러 서버와 통신하는 프로그램은 서버마다 그 프로필이 있는 클라이언트를 하나씩 만들고, 모두에 같은 호출을 보냅니다. 어떤 서버와 통신하는지 묻는 일은 절대 없습니다. 옵션의 설정이 프로필보다 우선하고, [`Call`](1)이나 [배치](2)의 설정이 옵션보다 우선합니다:"
 
 #: docs/java/connecting.md
-msgid "A whole program that does this is [`examples/Profiles.java`](1): two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, the same code for both, and one request with a setting of its own. The second server is named by `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` and `KMIP_PROFILE` ([the examples](2)):"
-msgstr "이를 하는 완전한 프로그램은 [`examples/Profiles.java`](1)입니다. KMIP가 정한 대로인 서버와 Cosmian KMS 5.30.0의 프로필이 있는 서버 두 개, 둘에 같은 코드, 자체 설정이 있는 요청 하나로 되어 있습니다. 두 번째 서버는 `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS`, `KMIP_PROFILE`로 지정합니다([예제](2)):"
+msgid "A whole program that does this is [`examples/Profiles.java`](1): two servers, one as KMIP says and one with the profile of Eviden KMS 5.30.0, the same code for both, and one request with a setting of its own. The second server is named by `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` and `KMIP_PROFILE` ([the examples](2)):"
+msgstr "이를 하는 완전한 프로그램은 [`examples/Profiles.java`](1)입니다. KMIP가 정한 대로인 서버와 Eviden KMS 5.30.0의 프로필이 있는 서버 두 개, 둘에 같은 코드, 자체 설정이 있는 요청 하나로 되어 있습니다. 두 번째 서버는 `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS`, `KMIP_PROFILE`로 지정합니다([예제](2)):"
 
 #: docs/java/connecting.md
 msgid "Against the test server of the repository, its HTTPS port as the second server:"
@@ -1442,8 +1442,8 @@ msgid "`ProtocolVersion.all(response.protocolVersions())` reads those of *Discov
 msgstr "`ProtocolVersion.all(response.protocolVersions())`는 *Discover Versions*의 버전들을 읽음. `toString()`은 `\"2.1\"`. `new ProtocolVersion(2, 1).item()`은 하나를 씀"
 
 #: docs/java/requests.md
-msgid "Cosmian KMS's *Certificate Attributes*"
-msgstr "Cosmian KMS의 *Certificate Attributes*"
+msgid "*Certificate Attributes* of Eviden KMS (formerly Cosmian KMS)"
+msgstr "Eviden KMS(구 Cosmian KMS)의 *Certificate Attributes*"
 
 #: docs/java/requests.md
 msgid "`io.github.kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](1))"
@@ -1846,12 +1846,12 @@ msgid "Program: [`KeyLifecycle.java`](1)."
 msgstr "프로그램: [`KeyLifecycle.java`](1)."
 
 #: docs/java/keys.md
-msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(id, reason)` does the right thing in every state (below)."
-msgstr "키는 *Pre-Active*로 만들어지고(아직 아무도 사용할 수 없음), *Active*가 되며, 사용을 끝낼 때 폐기합니다(*Deactivated*나 *Compromised*). KMIP는 *Pre-Active*나 *Deactivated* 상태의 객체만 파기하고(KMIP 2.1 §6.1.15), *Compromised*인 것은 *Destroyed Compromised*가 됩니다(상태 모델, §4.57). 따라서 Active인 키는 먼저 사용을 끝냅니다(*Revoke*, 또는 KMIP 3.0에서는 *Deactivate*). 이렇게 하면 모든 서버에서 동작합니다. 라이브러리는 상태를 확인하지 않으며 서버가 확인합니다. 이 규칙을 강제하지 않는 서버도 있을 수 있습니다. Cosmian KMS 5.30.0은 강제합니다([검증](1)에서 *Wrong Key Lifecycle State*로 거부함). KMIP는 *Re-key*가 이전 키의 상태를 바꾼다고 정하지 않습니다. 어떤 서버는 Re-key 뒤에 이전 키를 Deactivated로 두며(Cosmian KMS 5.30.0이 그렇습니다), 그러면 폐기하지 않고 파기할 수 있습니다. Cosmian KMS 5.30.0은 사유가 침해가 아니면 아직 Pre-Active인 키의 폐기도 거부합니다. `client.retire(id, reason)`은 모든 상태에서 올바른 일을 합니다(아래 참고)."
+msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Eviden KMS (formerly Cosmian KMS) 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Eviden KMS 5.30.0 does), and it can then be destroyed without revoking it. Eviden KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(id, reason)` does the right thing in every state (below)."
+msgstr "키는 *Pre-Active*로 만들어지고(아직 아무도 사용할 수 없음), *Active*가 되며, 사용을 끝낼 때 폐기합니다(*Deactivated*나 *Compromised*). KMIP는 *Pre-Active*나 *Deactivated* 상태의 객체만 파기하고(KMIP 2.1 §6.1.15), *Compromised*인 것은 *Destroyed Compromised*가 됩니다(상태 모델, §4.57). 따라서 Active인 키는 먼저 사용을 끝냅니다(*Revoke*, 또는 KMIP 3.0에서는 *Deactivate*). 이렇게 하면 모든 서버에서 동작합니다. 라이브러리는 상태를 확인하지 않으며 서버가 확인합니다. 이 규칙을 강제하지 않는 서버도 있을 수 있습니다. Eviden KMS(구 Cosmian KMS) 5.30.0은 강제합니다([검증](1)에서 *Wrong Key Lifecycle State*로 거부함). KMIP는 *Re-key*가 이전 키의 상태를 바꾼다고 정하지 않습니다. 어떤 서버는 Re-key 뒤에 이전 키를 Deactivated로 두며(Eviden KMS 5.30.0이 그렇습니다), 그러면 폐기하지 않고 파기할 수 있습니다. Eviden KMS 5.30.0은 사유가 침해가 아니면 아직 Pre-Active인 키의 폐기도 거부합니다. `client.retire(id, reason)`은 모든 상태에서 올바른 일을 합니다(아래 참고)."
 
 #: docs/java/keys.md
-msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(new ExportRequest().uniqueIdentifier(id))` gives the key ([D17](1))."
-msgstr "Cosmian KMS 5.30.0은 Deactivated인 키의 *Get*을 거부하므로, Re-key할 때마다 이전 키의 것도 거부합니다: *Permission Denied*, `DENIED`. 클라이언트의 신원이 아니라 서버의 정책 때문이며, 오류의 힌트가 둘 다 말합니다. `client.export(new ExportRequest().uniqueIdentifier(id))`로 키를 얻습니다([D17](1))."
+msgid "Eviden KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(new ExportRequest().uniqueIdentifier(id))` gives the key ([D17](1))."
+msgstr "Eviden KMS 5.30.0은 Deactivated인 키의 *Get*을 거부하므로, Re-key할 때마다 이전 키의 것도 거부합니다: *Permission Denied*, `DENIED`. 클라이언트의 신원이 아니라 서버의 정책 때문이며, 오류의 힌트가 둘 다 말합니다. `client.export(new ExportRequest().uniqueIdentifier(id))`로 키를 얻습니다([D17](1))."
 
 #: docs/java/keys.md
 msgid "**Revoking** with the reason `KEY_COMPROMISE` (or `CA_COMPROMISE`) leaves the key *Compromised*; any other reason leaves it *Deactivated*, but in KMIP 3.0 *Compromised* too (above). `.compromisedAt(seconds)` (or an `Instant`) says when."
@@ -1974,8 +1974,8 @@ msgid "The DER bytes are what `java.security.cert.CertificateFactory` reads, for
 msgstr "`X509Certificate`가 필요한 프로그램에서는 `java.security.cert.CertificateFactory`가 DER 바이트를 읽습니다."
 
 #: docs/java/keys.md
-msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why the program makes that key with *Certificate Sign*."
-msgstr "요청은 인증 기관을 지정하지 않으며, 그때 어느 것이 서명하는지는 KMIP가 서버에 맡깁니다. Cosmian KMS 5.30.0은 같은 쌍의 개인 키로 서명합니다(자체 서명). 그래서 프로그램은 그 키를 *Certificate Sign*으로 만듭니다."
+msgid "The request names no authority, and KMIP leaves to the server which one signs then. Eviden KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why the program makes that key with *Certificate Sign*."
+msgstr "요청은 인증 기관을 지정하지 않으며, 그때 어느 것이 서명하는지는 KMIP가 서버에 맡깁니다. Eviden KMS 5.30.0은 같은 쌍의 개인 키로 서명합니다(자체 서명). 그래서 프로그램은 그 키를 *Certificate Sign*으로 만듭니다."
 
 #: docs/java/keys.md
 msgid "`client.reCertify(...)` renews one. `client.validate(...)` asks the server to validate a chain, given as certificates or as identifiers."
@@ -1986,8 +1986,8 @@ msgid "A certificate you already have is stored with `client.register(Structures
 msgstr "이미 있는 인증서는 `client.register(Structures.certificate(CertificateType.X_509, der))`로 저장합니다."
 
 #: docs/java/keys.md
-msgid "How a server reads the subject varies. Cosmian KMS 5.30.0 refuses the standard attributes above and reads the subject only from a structure of its own, which `Cosmian.CertificateAttributes` builds; the program shows that form too (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), and [vendor extensions](1) explains it."
-msgstr "서버가 주체를 읽는 방법은 다양합니다. Cosmian KMS 5.30.0은 위의 표준 속성을 거부하고, `Cosmian.CertificateAttributes`가 만드는 자체 구조체에서만 주체를 읽습니다. 프로그램은 그 형식도 보여 주며(`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), 설명은 [벤더 확장](1)에 있습니다."
+msgid "How a server reads the subject varies. Eviden KMS 5.30.0 refuses the standard attributes above and reads the subject only from a structure of its own, which `Cosmian.CertificateAttributes` builds; the program shows that form too (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), and [vendor extensions](1) explains it."
+msgstr "서버가 주체를 읽는 방법은 다양합니다. Eviden KMS 5.30.0은 위의 표준 속성을 거부하고, `Cosmian.CertificateAttributes`가 만드는 자체 구조체에서만 주체를 읽습니다. 프로그램은 그 형식도 보여 주며(`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), 설명은 [벤더 확장](1)에 있습니다."
 
 #: docs/java/cryptography.md
 msgid "Part of the [Java guide](1). The program sends data and gets the result back; the key never leaves the server. That is what a key management server is for: nothing that runs the program can leak the key, and the server decides who may use it."
@@ -3534,8 +3534,8 @@ msgid "**The raw message.** `results.rawTtlv()` (or `rawJson()`, `rawXml()`) is 
 msgstr "**원시 메시지.** `results.rawTtlv()`(또는 `rawJson()`, `rawXml()`)는 도착한 그대로의 응답 메시지이며, 성공한 요청이 없어도 읽을 수 있습니다."
 
 #: docs/java/batches.md
-msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal ([interop.md](1)), which its profile does (`Profile.find(\"Cosmian KMS\", \"5.30.0\")`). In TTLV it does."
-msgstr "**JSON과 한 서버.** Cosmian KMS 5.30.0은 클라이언트가 열거형을 16진수로 쓰지 않으면 JSON에서 자리 표시자를 읽지 않으며([interop.md](1)), 그 프로필(`Profile.find(\"Cosmian KMS\", \"5.30.0\")`)이 16진수로 쓰게 합니다. TTLV에서는 읽습니다."
+msgid "**JSON and one server.** Eviden KMS (formerly Cosmian KMS) 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal ([interop.md](1)), which its profile does (`Profile.find(\"Cosmian KMS\", \"5.30.0\")`). In TTLV it does."
+msgstr "**JSON과 한 서버.** Eviden KMS(구 Cosmian KMS) 5.30.0은 클라이언트가 열거형을 16진수로 쓰지 않으면 JSON에서 자리 표시자를 읽지 않으며([interop.md](1)), 그 프로필(`Profile.find(\"Cosmian KMS\", \"5.30.0\")`)이 16진수로 쓰게 합니다. TTLV에서는 읽습니다."
 
 #: docs/java/batches.md
 msgid "A batch of an [`AsyncPool`](1) is the same, sent with `batch.sendAsync()`, which returns a `CompletableFuture<BatchResults>`. If the pool is closed, that future fails at once with an `IllegalStateException` and the batch keeps its requests."
@@ -4298,8 +4298,8 @@ msgid "The ledger is the only file `Probe.run` and `Probe.cleanup` write. The ru
 msgstr "생성 기록은 `Probe.run`과 `Probe.cleanup`이 쓰는 유일한 파일입니다. 실행에는 아직 파일이 없는 경로가 필요합니다. 파일을 만들 수 없으면 아무것도 측정하지 않고 `ProbeExit.FAILED`로 끝납니다. 남은 것이 없으면 파일을 삭제해도 됩니다. 라이브러리는 삭제하지 않습니다."
 
 #: docs/java/vendors.md
-msgid "Part of the [Java guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Java spells it."
-msgstr "[Java 가이드](1)의 일부입니다. KMIP에서는 벤더가 자체 태그와 열거형 값을 추가할 수 있습니다. KMIP가 정의하는 것만 사용하는 프로그램에는 이 페이지의 어떤 것도 필요 없습니다. 모든 언어에서 같은 규칙은 [vendors.md](2)에, 포함된 것은 [여기](3)에 있으며, 현재는 Cosmian KMS 한 제품의 표입니다. 이 페이지는 Java에서 쓰는 방법입니다."
+msgid "Part of the [Java guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Eviden KMS (formerly Cosmian KMS). This page is how Java spells it."
+msgstr "[Java 가이드](1)의 일부입니다. KMIP에서는 벤더가 자체 태그와 열거형 값을 추가할 수 있습니다. KMIP가 정의하는 것만 사용하는 프로그램에는 이 페이지의 어떤 것도 필요 없습니다. 모든 언어에서 같은 규칙은 [vendors.md](2)에, 포함된 것은 [여기](3)에 있으며, 현재는 Eviden KMS(구 Cosmian KMS) 한 제품의 표입니다. 이 페이지는 Java에서 쓰는 방법입니다."
 
 #: docs/java/vendors.md
 msgid "The product's tags and values, as `int` constants, and its name (`Cosmian.PRODUCT`). Generated from the same tables as the library's."
@@ -4310,8 +4310,8 @@ msgid "Tells a client: from the start, or from now on. Either way a request that
 msgstr "클라이언트에 알려 줍니다: 처음부터, 또는 지금부터. 어느 쪽이든 제품의 버전에 없는 것을 사용하는 요청은 보내지 않고 실패하며, JSON과 XML에서 제품의 이름(태그, 열거형...)을 읽습니다. 쓰는 것은 `ExtensionNames.BY_NAME`일 때만입니다([아래](1))."
 
 #: docs/java/vendors.md
-msgid "Cosmian KMS's *Certificate Attributes*, the subject of *Certify* as that server reads it ([below](1))."
-msgstr "Cosmian KMS의 *Certificate Attributes*. 그 서버가 읽는 대로의 *Certify*의 주체입니다([아래](1))."
+msgid "Eviden KMS's *Certificate Attributes*, the subject of *Certify* as that server reads it ([below](1))."
+msgstr "Eviden KMS의 *Certificate Attributes*. 그 서버가 읽는 대로의 *Certify*의 주체입니다([아래](1))."
 
 #: docs/java/vendors.md
 msgid "A vendor's field of a request, sent after the request's own."
@@ -4334,16 +4334,16 @@ msgid "The constants are inside the class of the product by their kind: a tag is
 msgstr "상수는 제품의 클래스 안에 종류별로 있습니다. 태그는 `Cosmian.Tag`에, 값은 확장하는 표준 열거형의 클래스에 있습니다(`Cosmian.CryptographicAlgorithm`, `Cosmian.KeyFormatType`). [`Certificate.java`](1)는 벤더의 속성을 보내는 완전한 프로그램입니다(`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`)."
 
 #: docs/java/vendors.md
-msgid "A request with a list of attributes takes one with `.vendorAttribute(name, value)`, and `Attributes` with `addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr "속성 목록이 있는 요청은 `.vendorAttribute(name, value)`로, `Attributes`는 `addVendorAttribute(name, value)`로 하나를 받습니다. Cosmian KMS의 이름은 각각 벤더가 있는 상수입니다([목록](1)). 1년 동안 유효한 인증서:"
+msgid "A request with a list of attributes takes one with `.vendorAttribute(name, value)`, and `Attributes` with `addVendorAttribute(name, value)`. The names of Eviden KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+msgstr "속성 목록이 있는 요청은 `.vendorAttribute(name, value)`로, `Attributes`는 `addVendorAttribute(name, value)`로 하나를 받습니다. Eviden KMS의 이름은 각각 벤더가 있는 상수입니다([목록](1)). 1년 동안 유효한 인증서:"
 
 #: docs/java/vendors.md
 msgid "For a server that was given another vendor, write the pair: `VendorAttributeName.of(\"other\", Cosmian.Attribute.TAG.attributeName())`."
 msgstr "다른 벤더를 지정한 서버에는 쌍을 쓰세요: `VendorAttributeName.of(\"other\", Cosmian.Attribute.TAG.attributeName())`."
 
 #: docs/java/vendors.md
-msgid "KMIP gives the subject and the issuer of the certificate *Certify* makes as one attribute per field: *Certificate Subject CN*, *Certificate Subject O*... (`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [keys](1)). Cosmian KMS 5.30.0 refuses them (\"Certify from Subject: the subject name is not found in the attributes\") and reads the subject only from a structure of its own, *Certificate Attributes* (`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), with all of its 24 fields, the empty ones too ([interop.md](2)). `Cosmian.CertificateAttributes` builds it: one setter per field, named as the KMIP attribute (`subjectCn` is *Certificate Subject CN*, `issuerDnQualifier` is *Certificate Issuer DN Qualifier*), every field empty until set, and `item()` for the request:"
-msgstr "KMIP는 *Certify*가 만드는 인증서의 주체와 발급자를 필드마다 속성 하나로 줍니다: *Certificate Subject CN*, *Certificate Subject O*...(`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [키](1)). Cosmian KMS 5.30.0은 이를 거부하고(\"Certify from Subject: the subject name is not found in the attributes\"), 빈 것까지 필드 24개가 모두 있는 자체 구조체 *Certificate Attributes*(`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`)에서만 주체를 읽습니다([interop.md](2)). `Cosmian.CertificateAttributes`가 이를 만듭니다. KMIP 속성의 이름을 딴, 필드마다 하나인 setter(`subjectCn`은 *Certificate Subject CN*, `issuerDnQualifier`는 *Certificate Issuer DN Qualifier*)가 있고, 모든 필드는 설정할 때까지 비어 있으며, `item()`이 요청에 넣을 것을 줍니다:"
+msgid "KMIP gives the subject and the issuer of the certificate *Certify* makes as one attribute per field: *Certificate Subject CN*, *Certificate Subject O*... (`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [keys](1)). Eviden KMS 5.30.0 refuses them (\"Certify from Subject: the subject name is not found in the attributes\") and reads the subject only from a structure of its own, *Certificate Attributes* (`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), with all of its 24 fields, the empty ones too ([interop.md](2)). `Cosmian.CertificateAttributes` builds it: one setter per field, named as the KMIP attribute (`subjectCn` is *Certificate Subject CN*, `issuerDnQualifier` is *Certificate Issuer DN Qualifier*), every field empty until set, and `item()` for the request:"
+msgstr "KMIP는 *Certify*가 만드는 인증서의 주체와 발급자를 필드마다 속성 하나로 줍니다: *Certificate Subject CN*, *Certificate Subject O*...(`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [키](1)). Eviden KMS 5.30.0은 이를 거부하고(\"Certify from Subject: the subject name is not found in the attributes\"), 빈 것까지 필드 24개가 모두 있는 자체 구조체 *Certificate Attributes*(`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`)에서만 주체를 읽습니다([interop.md](2)). `Cosmian.CertificateAttributes`가 이를 만듭니다. KMIP 속성의 이름을 딴, 필드마다 하나인 setter(`subjectCn`은 *Certificate Subject CN*, `issuerDnQualifier`는 *Certificate Issuer DN Qualifier*)가 있고, 모든 필드는 설정할 때까지 비어 있으며, `item()`이 요청에 넣을 것을 줍니다:"
 
 #: docs/java/vendors.md
 msgid "`Cosmian.CertificateAttributes.subject(commonName)` is the common name alone. It is the structure of the Rust `vendors::cosmian::CertificateAttributes` and of C's `kmip_item_cosmian_certificate_attributes`, item for item. Nothing sends it unless the program does: to a server that follows KMIP, send the standard attributes. [`Certificate.java`](1) sends one or the other (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`)."
@@ -5862,12 +5862,12 @@ msgid "Part of the [Java guide](1). What can be relied on today, what can change
 msgstr "[Java 가이드](1)의 일부입니다. 지금 의지할 수 있는 것, 바뀔 수 있는 것, 이에 대처하는 방법을 설명합니다. 모든 언어에 적용되는 프로젝트의 릴리스, 버전, 약속은 [릴리스](2)와 [거버넌스](3)에 있습니다. 이 페이지는 Java 프로그램에 어떤 의미인지입니다."
 
 #: docs/java/stability.md
-msgid "`1.6.0` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
-msgstr "`bindings/java/pom.xml`의 `1.6.0`. jar 자체의 것이며, C 라이브러리에는 자체 버전이 있습니다([릴리스](1))."
+msgid "`1.6.1` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
+msgstr "`bindings/java/pom.xml`의 `1.6.1`. jar 자체의 것이며, C 라이브러리에는 자체 버전이 있습니다([릴리스](1))."
 
 #: docs/java/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `java-v1.6.0`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
-msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0. 태그는 `java-v1.6.0`. 릴리스 워크플로가 각각 jar, 그 소스, 그 Javadoc, pom과 함께 빌드하고, 그 파일들에 서명해 Maven Central에 `io.github.kmipkit:kmipkit:X.Y.Z`로 게시합니다([릴리스](1)). Javadoc은 함께 게시되는 `-javadoc.jar`입니다. 프로젝트가 호스팅하는 Javadoc 웹 사이트는 없습니다."
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1, tagged `java-v1.6.1`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0, 1.6.1. 태그는 `java-v1.6.1`. 릴리스 워크플로가 각각 jar, 그 소스, 그 Javadoc, pom과 함께 빌드하고, 그 파일들에 서명해 Maven Central에 `io.github.kmipkit:kmipkit:X.Y.Z`로 게시합니다([릴리스](1)). Javadoc은 함께 게시되는 `-javadoc.jar`입니다. 프로젝트가 호스팅하는 Javadoc 웹 사이트는 없습니다."
 
 #: docs/java/stability.md
 msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
@@ -5886,8 +5886,8 @@ msgid "Two files, released apart. The jar is generated for one ABI of the C libr
 msgstr "따로 릴리스하는 두 파일입니다. jar는 C 라이브러리의 한 ABI(`Abi.ABI_VERSION`, `2`)를 위해 생성되며, 로드할 때 다른 ABI의 라이브러리를 거부합니다(`-Dkmipkit.library.checkAbi=false`로 끔). ABI가 같고 라이브러리가 jar의 생성에 쓴 릴리스이거나 더 새로운 것이면 함께 동작합니다([라이브러리와 jar](1))."
 
 #: docs/java/stability.md
-msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.6.0 also says `1.6.0`. For such a build, the commit it was built from is what tells it apart from the release:"
-msgstr "복제본에서 빌드한 jar는 `pom.xml`의 버전을 말하며, 이는 다음 릴리스를 준비할 때까지 마지막 릴리스의 것입니다. 1.6.0 뒤의 `main`을 빌드한 것도 `1.6.0`이라고 합니다. 이런 빌드를 릴리스와 구별하는 것은 빌드한 커밋입니다:"
+msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.6.1 also says `1.6.1`. For such a build, the commit it was built from is what tells it apart from the release:"
+msgstr "복제본에서 빌드한 jar는 `pom.xml`의 버전을 말하며, 이는 다음 릴리스를 준비할 때까지 마지막 릴리스의 것입니다. 1.6.1 뒤의 `main`을 빌드한 것도 `1.6.1`이라고 합니다. 이런 빌드를 릴리스와 구별하는 것은 빌드한 커밋입니다:"
 
 #: docs/java/stability.md
 msgid "Write it down where a reviewer reads it (the project's README, the image's labels), since the jar in the local Maven repository does not carry it."

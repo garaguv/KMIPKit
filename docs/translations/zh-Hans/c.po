@@ -42,16 +42,16 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr "KMIP 服务器或代理、密钥存储，或密码库：由服务器创建和使用其密钥，而在程序中计算的内容（TLS、[信封加密](1)及其盲索引、检查签名）由 OpenSSL 完成。对于 C++，有一个基于它的[绑定](2)；C++ 也可以包含 C 头文件。"
 
 #: docs/c-abi.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
-msgstr "版本 1.6.0（第一个稳定发布版本为 1.0.0），ABI 为 2，在 1.5.0 之前为 1（`KMIP_ABI_VERSION`）。发布版本的 Git 标签为 `c-vX.Y.Z`，在 GitHub 上带有用于 Linux、macOS 和 Windows 的预构建库；没有任何系统软件包或 C 包管理器提供它。每个发布版本在[变更日志](1)中都有相应的部分（[发布版本](2)）；只有当针对旧头文件构建的程序不再能使用该库时，ABI 编号才会改变（[稳定性](3)）。目前针对三台真实的服务器测试过（[测试了什么](4)）。"
+msgid "Version 1.6.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against five servers so far ([what was tested](4))."
+msgstr "版本 1.6.1（第一个稳定发布版本为 1.0.0），ABI 为 2，在 1.5.0 之前为 1（`KMIP_ABI_VERSION`）。发布版本的 Git 标签为 `c-vX.Y.Z`，在 GitHub 上带有用于 Linux、macOS 和 Windows 的预构建库；没有任何系统软件包或 C 包管理器提供它。每个发布版本在[变更日志](1)中都有相应的部分（[发布版本](2)）；只有当针对旧头文件构建的程序不再能使用该库时，ABI 编号才会改变（[稳定性](3)）。目前针对五台服务器测试过（[测试了什么](4)）。"
 
 #: docs/c-abi.md
 msgid "Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
 msgstr "从 Rust、Java、C#、C++、Python、Go 或 Node.js 使用它：[rust.md](1)、[java.md](2)、[csharp.md](3)、[cpp.md](4)、[python.md](5)、[go.md](6)、[node.md](7)。"
 
 #: docs/c-abi.md
-msgid "The GitHub release [`v1.6.0`](1) has a prebuilt archive per platform: `kmipkit_c-1.6.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.6.0-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
-msgstr "GitHub 发布页 [`v1.6.0`](1) 为每个平台提供一个预构建的归档：`linux-x86_64`、`linux-aarch64`、`macos-arm64` 和 `macos-x86_64` 的 `kmipkit_c-1.6.0-<platform>.tar.gz`，以及 `kmipkit_c-1.6.0-windows-x86_64.zip`。每个都含有三个头文件、共享库和静态库，除 Windows 外还有 `lib/pkgconfig/kmipkit.pc`（[它含有什么，以及在哪些系统上运行](2)）。不需要 Rust。在 Linux x86-64 上："
+msgid "The GitHub release [`v1.6.1`](1) has a prebuilt archive per platform: `kmipkit_c-1.6.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.6.1-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
+msgstr "GitHub 发布页 [`v1.6.1`](1) 为每个平台提供一个预构建的归档：`linux-x86_64`、`linux-aarch64`、`macos-arm64` 和 `macos-x86_64` 的 `kmipkit_c-1.6.1-<platform>.tar.gz`，以及 `kmipkit_c-1.6.1-windows-x86_64.zip`。每个都含有三个头文件、共享库和静态库，除 Windows 外还有 `lib/pkgconfig/kmipkit.pc`（[它含有什么，以及在哪些系统上运行](2)）。不需要 Rust。在 Linux x86-64 上："
 
 #: docs/c-abi.md
 msgid "A program is then built with what pkg-config says. The archive's `kmipkit.pc` finds the rest from where it is unpacked and adds no rpath, so the command names the directory the program finds the library in when it runs ([from a release archive](1)):"
@@ -494,8 +494,8 @@ msgid "Building, installing and linking"
 msgstr "构建、安装和链接"
 
 #: docs/c/building.md
-msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.6.0`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
-msgstr "[C 指南](1)的一部分。C 库的每个发布版本（`c-vX.Y.Z`，最新的为 `c-v1.6.0`）为每个平台带有一个预构建的归档，内容就是 `make dist` 所生成的：解压后不需要构建（[来自发布归档](2)）。本页还说明如何用 cargo 从克隆的仓库构建库，以及 C 程序如何链接到两者之一。没有任何系统软件包（deb、rpm、Homebrew）或 C 包管理器提供它（[发布版本](3)）。"
+msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.6.1`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
+msgstr "[C 指南](1)的一部分。C 库的每个发布版本（`c-vX.Y.Z`，最新的为 `c-v1.6.1`）为每个平台带有一个预构建的归档，内容就是 `make dist` 所生成的：解压后不需要构建（[来自发布归档](2)）。本页还说明如何用 cargo 从克隆的仓库构建库，以及 C 程序如何链接到两者之一。没有任何系统软件包（deb、rpm、Homebrew）或 C 包管理器提供它（[发布版本](3)）。"
 
 #: docs/c/building.md
 msgid "1.94 or later, with cargo"
@@ -710,8 +710,8 @@ msgid "The systems each runs on are in [releases](1); why the OpenSSL differs, i
 msgstr "每个归档可以在哪些系统上运行，见[发布版本](1)；为什么使用的 OpenSSL 不同，见[预构建库中的 OpenSSL](2)。请将其解压到任何位置，并使 pkg-config 指向它："
 
 #: docs/c/building.md
-msgid "`gh release download v1.6.0 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.6.0-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.0` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
-msgstr "`gh release download v1.6.0 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.6.0-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.0` 会获取同样的两个文件；`gh attestation verify` 说明由哪个工作流运行构建了该归档（[检查下载内容](1)）。"
+msgid "`gh release download v1.6.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.6.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.1` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
+msgstr "`gh release download v1.6.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.6.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.6.1` 会获取同样的两个文件；`gh attestation verify` 说明由哪个工作流运行构建了该归档（[检查下载内容](1)）。"
 
 #: docs/c/building.md
 msgid "Its `kmipkit.pc` gives where the headers and the library are, not where the program finds the library when it runs: pkg-config files do not carry an rpath, so `--libs` adds none. Without `-Wl,-rpath,<archive>/lib` the program links and then stops when it starts, as below; any fix of the next section works, with `<archive>/lib` as the directory. A program that is shipped carries the library with it (next to it, with `-Wl,-rpath,'$ORIGIN'` on Linux or `@executable_path` on macOS) or installs it where the system's loader looks."
@@ -890,8 +890,8 @@ msgid "Checking what you built"
 msgstr "检查所构建的内容"
 
 #: docs/c/building.md
-msgid "prints `KMIPKit 1.6.0`. The version is the C library's own (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`); `kmip_abi_version()` gives the number of its binary interface, `2`, which a program can compare with `KMIP_ABI_VERSION` of the header it was compiled with. A build from a clone of what is not released is identified by the commit of the clone ([stability](1), [releases](2))."
-msgstr "输出 `KMIPKit 1.6.0`。该版本是 C 库自己的版本（`crates/kmipkit-ffi/Cargo.toml`，以 `c-vX.Y.Z` 发布）；`kmip_abi_version()` 给出其二进制接口的编号 `2`，程序可以把它与编译时所用头文件的 `KMIP_ABI_VERSION` 比较。从克隆的仓库构建的尚未发布的内容，由克隆仓库的提交标识（[稳定性](1)、[发布版本](2)）。"
+msgid "prints `KMIPKit 1.6.1`. The version is the C library's own (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`); `kmip_abi_version()` gives the number of its binary interface, `2`, which a program can compare with `KMIP_ABI_VERSION` of the header it was compiled with. A build from a clone of what is not released is identified by the commit of the clone ([stability](1), [releases](2))."
+msgstr "输出 `KMIPKit 1.6.1`。该版本是 C 库自己的版本（`crates/kmipkit-ffi/Cargo.toml`，以 `c-vX.Y.Z` 发布）；`kmip_abi_version()` 给出其二进制接口的编号 `2`，程序可以把它与编译时所用头文件的 `KMIP_ABI_VERSION` 比较。从克隆的仓库构建的尚未发布的内容，由克隆仓库的提交标识（[稳定性](1)、[发布版本](2)）。"
 
 #: docs/c/building.md
 msgid "If something on this page does not work, see [troubleshooting](1)."
@@ -1022,8 +1022,8 @@ msgid "The server is named with environment variables, the same ones as for the 
 msgstr "用环境变量指明服务器，与 Rust 示例的变量相同："
 
 #: crates/kmipkit-ffi/examples/README.md
-msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.c` then sends the subject in Cosmian's own structure. For `profiles.c`: the profile of the second server; the first has none."
-msgstr "服务器 profile 的产品和版本，对于该服务器为 `Cosmian KMS 5.30.0`（[profile](1)）：每个示例都使用它进行连接，这时 `certificate.c` 会以 Cosmian 自有的结构发送主体。对于 `profiles.c`：第二台服务器的 profile；第一台没有 profile。"
+msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.c` then sends the subject in Eviden KMS's own structure. For `profiles.c`: the profile of the second server; the first has none."
+msgstr "服务器 profile 的产品和版本，对于该服务器为 `Cosmian KMS 5.30.0`（[profile](1)）：每个示例都使用它进行连接，这时 `certificate.c` 会以 Eviden KMS 自有的结构发送主体。对于 `profiles.c`：第二台服务器的 profile；第一台没有 profile。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "none, standard KMIP (`profiles.c`: `Cosmian KMS 5.30.0`)"
@@ -1090,20 +1090,20 @@ msgid "The test server of the repository (`kmipkit-test-server`)"
 msgstr "仓库的测试服务器（`kmipkit-test-server`）"
 
 #: crates/kmipkit-ffi/examples/README.md
-msgid "`quickstart` and `batch` pass, also under `-fsanitize=address,undefined` with leak detection. `quickstart`, `batch` and `listener` were written after the run against Cosmian KMS and have not been run against a real server."
-msgstr "`quickstart` 和 `batch` 通过，在使用 `-fsanitize=address,undefined` 并检测内存泄漏时也通过。`quickstart`、`batch` 和 `listener` 是在针对 Cosmian KMS 的运行之后编写的，没有针对真实的服务器运行过。"
+msgid "`quickstart` and `batch` pass, also under `-fsanitize=address,undefined` with leak detection. `quickstart`, `batch` and `listener` were written after the run against Eviden KMS and have not been run against a real server."
+msgstr "`quickstart` 和 `batch` 通过，在使用 `-fsanitize=address,undefined` 并检测内存泄漏时也通过。`quickstart`、`batch` 和 `listener` 是在针对 Eviden KMS 的运行之后编写的，没有针对真实的服务器运行过。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The test server of the repository, its TLS port and its HTTPS port (JSON) as the second server"
 msgstr "仓库的测试服务器，它的 TLS 端口，以及作为第二台服务器的 HTTPS 端口（JSON）"
 
 #: crates/kmipkit-ffi/examples/README.md
-msgid "`profiles` passes, also under the sanitizers. Written after the run against Cosmian KMS: not run against a real server yet."
-msgstr "`profiles` 通过，在 sanitizer 下也通过。它是在针对 Cosmian KMS 的运行之后编写的：还没有针对真实的服务器运行过。"
+msgid "`profiles` passes, also under the sanitizers. Written after the run against Eviden KMS: not run against a real server yet."
+msgstr "`profiles` 通过，在 sanitizer 下也通过。它是在针对 Eviden KMS 的运行之后编写的：还没有针对真实的服务器运行过。"
 
 #: crates/kmipkit-ffi/examples/README.md
-msgid "The nine examples of the first row have changed since that run, on 2026-12-09: they build *Cryptographic Parameters*, the *Revocation Reason* and the objects of *Register* with the functions of [structures from named fields](1), fill *Create* and *Create Key Pair* with the [shortcuts](2), and `certificate` sends Cosmian KMS's structure with `kmip_item_cosmian_certificate_attributes`. The helpers are tested by `cargo test -p kmipkit-ffi` (each structure against what the Rust type reads, each shortcut against the request written field by field: `test_structures_from_named_fields` and `test_shortcuts` of `tests/c/abi.c`), and CI builds the examples. On 2026-12-10 `key_lifecycle` changed again: it retires both keys with `kmip_retire` instead of revoking and destroying them. The changed files have not been run against a real server again."
-msgstr "第一行的九个示例在该次运行之后，于 2026-12-09 有更改：它们用[由具名字段构造的结构](1)的函数构造 *Cryptographic Parameters*、*Revocation Reason* 和 *Register* 的对象，用[快捷方法](2)填写 *Create* 和 *Create Key Pair*，`certificate` 用 `kmip_item_cosmian_certificate_attributes` 发送 Cosmian KMS 的结构。这些辅助函数由 `cargo test -p kmipkit-ffi` 测试（每个结构对照 Rust 类型所读取的内容，每个快捷方法对照逐字段编写的请求：`tests/c/abi.c` 的 `test_structures_from_named_fields` 和 `test_shortcuts`），并由 CI 构建各示例。`key_lifecycle` 于 2026-12-10 再次更改：它用 `kmip_retire` 使两个密钥退役，而不是先吊销再销毁它们。更改后的文件没有再次针对真实的服务器运行过。"
+msgid "The nine examples of the first row have changed since that run, on 2026-12-09: they build *Cryptographic Parameters*, the *Revocation Reason* and the objects of *Register* with the functions of [structures from named fields](1), fill *Create* and *Create Key Pair* with the [shortcuts](2), and `certificate` sends Eviden KMS's structure with `kmip_item_cosmian_certificate_attributes`. The helpers are tested by `cargo test -p kmipkit-ffi` (each structure against what the Rust type reads, each shortcut against the request written field by field: `test_structures_from_named_fields` and `test_shortcuts` of `tests/c/abi.c`), and CI builds the examples. On 2026-12-10 `key_lifecycle` changed again: it retires both keys with `kmip_retire` instead of revoking and destroying them. The changed files have not been run against a real server again."
+msgstr "第一行的九个示例在该次运行之后，于 2026-12-09 有更改：它们用[由具名字段构造的结构](1)的函数构造 *Cryptographic Parameters*、*Revocation Reason* 和 *Register* 的对象，用[快捷方法](2)填写 *Create* 和 *Create Key Pair*，`certificate` 用 `kmip_item_cosmian_certificate_attributes` 发送 Eviden KMS 的结构。这些辅助函数由 `cargo test -p kmipkit-ffi` 测试（每个结构对照 Rust 类型所读取的内容，每个快捷方法对照逐字段编写的请求：`tests/c/abi.c` 的 `test_structures_from_named_fields` 和 `test_shortcuts`），并由 CI 构建各示例。`key_lifecycle` 于 2026-12-10 再次更改：它用 `kmip_retire` 使两个密钥退役，而不是先吊销再销毁它们。更改后的文件没有再次针对真实的服务器运行过。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "kmipkit-ffi: KMIPKit for C"
@@ -1118,8 +1118,8 @@ msgid "Every operation of KMIP 2.0, 2.1 and 3.0 is a function of that shape: a r
 msgstr "KMIP 2.0、2.1 和 3.0 的每个操作都是这种形式的函数：输入请求结构，输出响应结构，并返回 `kmip_status`。"
 
 #: crates/kmipkit-ffi/README.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
-msgstr "版本 1.6.0（第一个稳定发布版本为 1.0.0），ABI 为 2，在 1.5.0 之前为 1（`KMIP_ABI_VERSION`、`kmip_abi_version()`）。发布版本的 Git 标签为 `c-vX.Y.Z`，在 GitHub 上为每个平台带有一个由 CI 构建的归档（[发布版本](1)）；没有任何系统软件包提供它。每个版本更改了什么，见[变更日志](2)。只有当针对旧头文件构建的程序不再能使用该库时，ABI 编号才会改变（[稳定性](3)）。目前针对三台真实的服务器测试过：Cosmian KMS 5.31.0、Utimaco ESKM 8.54.9 和 PQCToday KMIP 服务器 0.17.0（[互操作](4)）。它有一名维护者。"
+msgid "Version 1.6.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against five servers so far, Eviden KMS (formerly Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9, the PQCToday KMIP server 0.17.0, PyKMIP 0.11.0 and keytend-kmip-server 0.10.0-rc.1 ([interop](4)). It has one maintainer."
+msgstr "版本 1.6.1（第一个稳定发布版本为 1.0.0），ABI 为 2，在 1.5.0 之前为 1（`KMIP_ABI_VERSION`、`kmip_abi_version()`）。发布版本的 Git 标签为 `c-vX.Y.Z`，在 GitHub 上为每个平台带有一个由 CI 构建的归档（[发布版本](1)）；没有任何系统软件包提供它。每个版本更改了什么，见[变更日志](2)。只有当针对旧头文件构建的程序不再能使用该库时，ABI 编号才会改变（[稳定性](3)）。目前针对五台服务器测试过：Eviden KMS（原名 Cosmian KMS）5.31.0、Utimaco ESKM 8.54.9、PQCToday KMIP 服务器 0.17.0、PyKMIP 0.11.0 和 keytend-kmip-server 0.10.0-rc.1（[互操作](4)）。它有一名维护者。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). The client speaks the first version of the server's list, its order of preference, that it also has."
@@ -1138,8 +1138,8 @@ msgid "A client per connection; a pool for threads; an asynchronous pool whose a
 msgstr "每个连接一个客户端；一个用于线程的连接池；一个异步连接池，其响应交给程序的一个函数。"
 
 #: crates/kmipkit-ffi/README.md
-msgid "Pure KMIP by default; a server profile per connection (those of Cosmian KMS and Utimaco ESKM built in, or one loaded from a file), the server asked which one it needs (`kmip_profile_detect`), and settings of a connection and of a single request ([profiles](1), [in C](2))."
-msgstr "默认为纯粹的 KMIP；每个连接可以使用一个服务器 profile（内置有 Cosmian KMS 和 Utimaco ESKM 的 profile，也可以从文件加载），可以询问服务器需要哪一个（`kmip_profile_detect`），并有针对连接和单个请求的设置（[profile](1)、[在 C 中](2)）。"
+msgid "Pure KMIP by default; a server profile per connection (those of Eviden KMS, keytend-kmip-server, PyKMIP and Utimaco ESKM built in, or one loaded from a file), the server asked which one it needs (`kmip_profile_detect`), and settings of a connection and of a single request ([profiles](1), [in C](2))."
+msgstr "默认为纯粹的 KMIP；每个连接可以使用一个服务器 profile（内置有 Eviden KMS、keytend-kmip-server、PyKMIP 和 Utimaco ESKM 的 profile，也可以从文件加载），可以询问服务器需要哪一个（`kmip_profile_detect`），并有针对连接和单个请求的设置（[profile](1)、[在 C 中](2)）。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "A server with no profile"
@@ -1170,8 +1170,8 @@ msgid "`include/kmipkit.h`, which includes `kmipkit_operations.h` and `kmipkit_c
 msgstr "`include/kmipkit.h`，它包含 `kmipkit_operations.h` 和 `kmipkit_constants.h`。适用于 C99 和 C++11。由 `cargo xtask ffi` 根据 Rust 源代码生成：绝不手工编辑。"
 
 #: crates/kmipkit-ffi/README.md
-msgid "The GitHub release [`v1.6.0`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.6.0-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.6.0-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
-msgstr "GitHub 发布页 [`v1.6.0`](1) 有用于 `linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64`（`kmipkit_c-1.6.0-<platform>.tar.gz`）和 `windows-x86_64`（`kmipkit_c-1.6.0-windows-x86_64.zip`）的预构建归档：各头文件、共享库和静态库，除 Windows 外还有无论归档解压到哪里都可用的 `kmipkit.pc`。Linux 的归档使用系统的 OpenSSL 3；其他的内置 OpenSSL。不需要 Rust（[来自发布归档](2)）："
+msgid "The GitHub release [`v1.6.1`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.6.1-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.6.1-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
+msgstr "GitHub 发布页 [`v1.6.1`](1) 有用于 `linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64`（`kmipkit_c-1.6.1-<platform>.tar.gz`）和 `windows-x86_64`（`kmipkit_c-1.6.1-windows-x86_64.zip`）的预构建归档：各头文件、共享库和静态库，除 Windows 外还有无论归档解压到哪里都可用的 `kmipkit.pc`。Linux 的归档使用系统的 OpenSSL 3；其他的内置 OpenSSL。不需要 Rust（[来自发布归档](2)）："
 
 #: crates/kmipkit-ffi/README.md
 msgid "From source, it needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler. On Linux and macOS:"
@@ -1338,8 +1338,8 @@ msgid "`kmip_options_check_tls` reads the files and gives everything to OpenSSL,
 msgstr "`kmip_options_check_tls` 会像连接时那样读取文件并把一切交给 OpenSSL，但不保留任何内容。不发送任何内容，也不查询任何名称，因此程序可以在启动时说明其配置中哪里有误："
 
 #: docs/c/connecting.md
-msgid "KMIP travels in two ways, each usually on its own port of the server: straight over TLS (the default) or as HTTPS `POST` requests. The port is 5696 if it is not said, for both; Cosmian KMS has HTTPS on 9998. And in three encodings: TTLV (the default, which every KMIP server has), JSON or XML."
-msgstr "KMIP 以两种方式传输，通常在服务器上各有自己的端口：直接基于 TLS（默认），或作为 HTTPS `POST` 请求。没有指明端口时，两者都为 5696；Cosmian KMS 的 HTTPS 在 9998。它有三种编码：TTLV（默认，每台 KMIP 服务器都有）、JSON 或 XML。"
+msgid "KMIP travels in two ways, each usually on its own port of the server: straight over TLS (the default) or as HTTPS `POST` requests. The port is 5696 if it is not said, for both; Eviden KMS (formerly Cosmian KMS) has HTTPS on 9998. And in three encodings: TTLV (the default, which every KMIP server has), JSON or XML."
+msgstr "KMIP 以两种方式传输，通常在服务器上各有自己的端口：直接基于 TLS（默认），或作为 HTTPS `POST` 请求。没有指明端口时，两者都为 5696；Eviden KMS（原名 Cosmian KMS）的 HTTPS 在 9998。它有三种编码：TTLV（默认，每台 KMIP 服务器都有）、JSON 或 XML。"
 
 #: docs/c/connecting.md
 msgid "Nothing else in the program changes: the operations and their structures are the same whatever carries them."
@@ -1350,8 +1350,8 @@ msgid "The library writes what KMIP says unless told otherwise. What a known ser
 msgstr "除非另行指定，库按 KMIP 的规定书写。某台已知服务器在此之外的需要就是它的 **profile**：某个产品的某个版本所需的各项设置，每项都附有理由（[profiles.md](1)）。它针对连接选择，按产品及其版本指明（`kmip_options` 的 `profile_product` 和 `profile_version`）；选项的字段优先于它，`kmip_call` 的字段优先于两者（[每个设置](2)）。"
 
 #: docs/c/connecting.md
-msgid "A program that talks to several servers makes one client for each, each with its server's profile, and the same calls go to all of them: it never asks which server it is talking to. `profiles.c` does it with two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, and one request with a setting of its own:"
-msgstr "与多台服务器通信的程序为每台创建一个客户端，各使用其服务器的 profile，同样的调用可以发给所有服务器：它从不询问自己在与哪台服务器通信。`profiles.c` 使用两台服务器来演示，一台按 KMIP 的规定，一台使用 Cosmian KMS 5.30.0 的 profile，以及一个带有自己设置的请求："
+msgid "A program that talks to several servers makes one client for each, each with its server's profile, and the same calls go to all of them: it never asks which server it is talking to. `profiles.c` does it with two servers, one as KMIP says and one with the profile of Eviden KMS 5.30.0, and one request with a setting of its own:"
+msgstr "与多台服务器通信的程序为每台创建一个客户端，各使用其服务器的 profile，同样的调用可以发给所有服务器：它从不询问自己在与哪台服务器通信。`profiles.c` 使用两台服务器来演示，一台按 KMIP 的规定，一台使用 Eviden KMS 5.30.0 的 profile，以及一个带有自己设置的请求："
 
 #: docs/c/connecting.md
 msgid "Against the test server of the repository, its HTTPS port as the second server (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`), it prints:"
@@ -2130,8 +2130,8 @@ msgid "*Certificate* (DER for `KMIP_CERTIFICATE_TYPE_X_509`)"
 msgstr "*Certificate*（对于 `KMIP_CERTIFICATE_TYPE_X_509` 为 DER）"
 
 #: docs/c/messages.md
-msgid "Cosmian KMS's *Certificate Attributes* from a `kmip_cosmian_certificate_attributes` (`KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT`), every field written, a null one empty"
-msgstr "由 `kmip_cosmian_certificate_attributes`（`KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT`）创建 Cosmian KMS 的 *Certificate Attributes*，写出每个字段，为空指针的写为空内容"
+msgid "*Certificate Attributes* of Eviden KMS (formerly Cosmian KMS), from a `kmip_cosmian_certificate_attributes` (`KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT`), every field written, a null one empty"
+msgstr "由 `kmip_cosmian_certificate_attributes`（`KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT`）创建 Eviden KMS（原名 Cosmian KMS）的 *Certificate Attributes*，写出每个字段，为空指针的写为空内容"
 
 #: docs/c/messages.md
 msgid "*Certify* on that server ([vendors](1))"
@@ -3374,12 +3374,12 @@ msgid "**Rotate.** *Re-key* makes a new key with the same attributes that replac
 msgstr "**轮换。** *Re-key* 创建一个具有相同属性、用来替换它的新密钥。服务器会链接两者，因此旧密钥仍可以解密旧数据。"
 
 #: docs/c/keys.md
-msgid "Cosmian KMS 5.30.0 then refuses a *Get* of the old key, Deactivated by the Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity; *Export* (`kmip_export`) gives the key ([D17](1))."
-msgstr "此后，Cosmian KMS 5.30.0 会拒绝对旧密钥的 *Get*，因为 Re-key 已使其成为 Deactivated：*Permission Denied*，`DENIED`。这是服务器的策略，而不是客户端的身份问题；*Export*（`kmip_export`）可以给出该密钥（[D17](1)）。"
+msgid "Eviden KMS (formerly Cosmian KMS) 5.30.0 then refuses a *Get* of the old key, Deactivated by the Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity; *Export* (`kmip_export`) gives the key ([D17](1))."
+msgstr "此后，Eviden KMS（原名 Cosmian KMS）5.30.0 会拒绝对旧密钥的 *Get*，因为 Re-key 已使其成为 Deactivated：*Permission Denied*，`DENIED`。这是服务器的策略，而不是客户端的身份问题；*Export*（`kmip_export`）可以给出该密钥（[D17](1)）。"
 
 #: docs/c/keys.md
-msgid "**Retire.** KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57). So an Active key is revoked first, and revoking says why. The library does not check the state; the server does, and a server may not enforce the rule. Cosmian KMS 5.30.0:"
-msgstr "**退役。** KMIP 只在 Pre-Active 或 Deactivated 状态下销毁对象（KMIP 2.1 §6.1.15），Compromised 的对象会变为 Destroyed Compromised（状态模型，§4.57）。因此要先吊销 Active 的密钥，吊销时要说明原因。库不检查状态；由服务器检查，而服务器可能不强制执行该规则。Cosmian KMS 5.30.0："
+msgid "**Retire.** KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57). So an Active key is revoked first, and revoking says why. The library does not check the state; the server does, and a server may not enforce the rule. Eviden KMS 5.30.0:"
+msgstr "**退役。** KMIP 只在 Pre-Active 或 Deactivated 状态下销毁对象（KMIP 2.1 §6.1.15），Compromised 的对象会变为 Destroyed Compromised（状态模型，§4.57）。因此要先吊销 Active 的密钥，吊销时要说明原因。库不检查状态；由服务器检查，而服务器可能不强制执行该规则。Eviden KMS 5.30.0："
 
 #: docs/c/keys.md
 msgid "The *Revocation Reason* is an [item](1) that `kmip_item_revocation_reason` makes from its code and message ([structures from named fields](2))."
@@ -3518,12 +3518,12 @@ msgid "If the secret cannot be read the function gives null, and the program sho
 msgstr "如果无法读取该机密，函数给出空指针，程序应该在此结束：不要使用空密码继续运行。`config_secret_free` 在释放文本之前将其清除：请在程序使用完该机密后立即调用它。要使用新的值，请重新启动程序。[`config_secret.c`](1) 使用了它。"
 
 #: docs/c/keys.md
-msgid "The whole program is [`certificate.c`](1). *Certify* has the server issue an X.509 certificate for a public key it holds. The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why that key was made with *Certificate Sign*."
-msgstr "完整的程序为 [`certificate.c`](1)。*Certify* 让服务器为它所持有的公钥签发 X.509 证书。请求没有指明 CA，这时由哪个 CA 签名，KMIP 交由服务器决定。Cosmian KMS 5.30.0 用同一密钥对的私钥签名（自签名），因此创建该密钥时使用了 *Certificate Sign*。"
+msgid "The whole program is [`certificate.c`](1). *Certify* has the server issue an X.509 certificate for a public key it holds. The request names no authority, and KMIP leaves to the server which one signs then. Eviden KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why that key was made with *Certificate Sign*."
+msgstr "完整的程序为 [`certificate.c`](1)。*Certify* 让服务器为它所持有的公钥签发 X.509 证书。请求没有指明 CA，这时由哪个 CA 签名，KMIP 交由服务器决定。Eviden KMS 5.30.0 用同一密钥对的私钥签名（自签名），因此创建该密钥时使用了 *Certificate Sign*。"
 
 #: docs/c/keys.md
-msgid "How the subject is said changed between KMIP versions, and servers differ: Cosmian KMS 5.30.0 reads it only from a structure of its own, which the example sends when told the server is that product ([vendors](1))."
-msgstr "说明主体的方式在各 KMIP 版本之间有所改变，各服务器也不同：Cosmian KMS 5.30.0 只从自有的结构中读取它，当告知示例服务器是该产品时，示例会发送该结构（[厂商](1)）。"
+msgid "How the subject is said changed between KMIP versions, and servers differ: Eviden KMS 5.30.0 reads it only from a structure of its own, which the example sends when told the server is that product ([vendors](1))."
+msgstr "说明主体的方式在各 KMIP 版本之间有所改变，各服务器也不同：Eviden KMS 5.30.0 只从自有的结构中读取它，当告知示例服务器是该产品时，示例会发送该结构（[厂商](1)）。"
 
 #: docs/c/keys.md
 msgid "A certificate the program already has is stored with *Register*: the object is `kmip_item_certificate(KMIP_CERTIFICATE_TYPE_X_509, der, len)`, and `kmip_register_request_set_object` sets `object_type` to `KMIP_OBJECT_TYPE_CERTIFICATE` from it."
@@ -4394,8 +4394,8 @@ msgid "`KMIP_STATUS_CONNECTION`: `could not connect to <host>:<port> (connection
 msgstr "`KMIP_STATUS_CONNECTION`：`could not connect to <host>:<port> (connection refused)`，或对于无法解析的主机名为 `could not find the address of <host>`（其提示会说明要检查名称和 DNS）。两种情况都没有任何内容离开程序：`kmip_error_nothing_was_sent` 为 true。连接到没有程序监听的端口时："
 
 #: docs/c/troubleshooting.md
-msgid "Check `host` and `port`. 5696 is KMIP over TLS; a server that also takes HTTPS has another port for it (Cosmian KMS: 9998). Between the program and the server there may be a firewall: `openssl s_client -connect host:port` from the same machine tells whether TLS gets through at all."
-msgstr "请检查 `host` 和 `port`。5696 是基于 TLS 的 KMIP；如果服务器也接受 HTTPS，则使用另一个端口（Cosmian KMS：9998）。程序与服务器之间可能有防火墙：在同一台机器上运行 `openssl s_client -connect host:port`，可以知道 TLS 究竟能否通过。"
+msgid "Check `host` and `port`. 5696 is KMIP over TLS; a server that also takes HTTPS has another port for it (Eviden KMS, formerly Cosmian KMS: 9998). Between the program and the server there may be a firewall: `openssl s_client -connect host:port` from the same machine tells whether TLS gets through at all."
+msgstr "请检查 `host` 和 `port`。5696 是基于 TLS 的 KMIP；如果服务器也接受 HTTPS，则使用另一个端口（Eviden KMS（原名 Cosmian KMS）：9998）。程序与服务器之间可能有防火墙：在同一台机器上运行 `openssl s_client -connect host:port`，可以知道 TLS 究竟能否通过。"
 
 #: docs/c/troubleshooting.md
 msgid "The connection opens and then the first exchange, which is the *Discover Versions* of `kmip_connect`, waits until `timeout_ms`, or is cut. The usual cause is that the server does not speak, on that port, what the client sends. TTLV straight over TLS to the port where the server takes HTTPS (with `timeout_ms` at one second):"
@@ -4498,8 +4498,8 @@ msgid "No object with that identifier, or one the client may not see."
 msgstr "没有具有该标识符的对象，或客户端不能看到该对象。"
 
 #: docs/c/troubleshooting.md
-msgid "The client's identity (its certificate, its credential) may not do that to that object, or it belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with *Export* ([D17](1)). The hint names both causes."
-msgstr "该客户端身份（其证书、凭据）不能对该对象执行此操作，或该对象属于另一个用户；或服务器的策略在对象的这种状态下拒绝它：Cosmian KMS 5.30.0 拒绝对 Deactivated 密钥的 *Get*，每次 *Re-key* 都会留下这样的密钥，而用 *Export* 可以给出它（[D17](1)）。提示会指明两种原因。"
+msgid "The client's identity (its certificate, its credential) may not do that to that object, or it belongs to another user; or the server's policy denies it in the object's state: Eviden KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with *Export* ([D17](1)). The hint names both causes."
+msgstr "该客户端身份（其证书、凭据）不能对该对象执行此操作，或该对象属于另一个用户；或服务器的策略在对象的这种状态下拒绝它：Eviden KMS 5.30.0 拒绝对 Deactivated 密钥的 *Get*，每次 *Re-key* 都会留下这样的密钥，而用 *Export* 可以给出它（[D17](1)）。提示会指明两种原因。"
 
 #: docs/c/troubleshooting.md
 msgid "*Invalid Field*, *Invalid Message*"
@@ -4514,8 +4514,8 @@ msgid "The key is not *Active* (use) or is *Active* (destroy): revoke it first, 
 msgstr "密钥不是 *Active*（使用时），或为 *Active*（销毁时）：请先吊销它，或使用 `kmip_retire`，它只在密钥为 Active 时吊销，然后销毁它（[密钥的生命周期](1)）。提示会说明每种状态允许什么。"
 
 #: docs/c/troubleshooting.md
-msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure: `kmip_item_cosmian_certificate_attributes` ([vendors](1)). The hint says so, and names the profile if the connection has none."
-msgstr "Cosmian KMS 5.30.0 只从自有的结构中读取 *Certify* 的主体：`kmip_item_cosmian_certificate_attributes`（[厂商](1)）。提示会说明这一点，如果连接没有 profile，还会指明 profile。"
+msgid "Eviden KMS 5.30.0 reads the subject of *Certify* only from its own structure: `kmip_item_cosmian_certificate_attributes` ([vendors](1)). The hint says so, and names the profile if the connection has none."
+msgstr "Eviden KMS 5.30.0 只从自有的结构中读取 *Certify* 的主体：`kmip_item_cosmian_certificate_attributes`（[厂商](1)）。提示会说明这一点，如果连接没有 profile，还会指明 profile。"
 
 #: docs/c/troubleshooting.md
 msgid "When the server refuses a mask (of one bit or more) or an enumeration written by name in JSON or XML, the error's hint says so and names the setting (`mask_names = KMIP_MASK_NAMES_NUMBER`, `enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`) and the profiles (`profile_product` and `profile_version`): a server that reads only some of the forms KMIP allows ([options](1))."
@@ -5134,8 +5134,8 @@ msgid "`kmip_profile_detect` through an asynchronous pool, without waiting: the 
 msgstr "通过异步连接池不等待地执行 `kmip_profile_detect`：完成函数的 `response` 是 `const kmip_detected *`，在该次调用期间借出（[连接池](1)）。"
 
 #: docs/c/options.md
-msgid "A file is refused with `KMIP_STATUS_INVALID_ARGUMENT`, and a message that names the file and, for what is wrong in its text, the line, the column and the key: if it cannot be read, if it is not in the format, if it sets what a profile never sets (TLS, credentials, the server's address, `identifier_check`, `keep_unread_answer`), if it says something else than a profile the library has of the same product and version, or after the 256th file. With a `version` the file does not have, the call fails with the same status, and the profile stays loaded at the versions it has. Loading is safe from any thread."
-msgstr "在以下情况下，文件以 `KMIP_STATUS_INVALID_ARGUMENT` 遭到拒绝，消息指明文件，对于文本中的错误还指明行、列和键：文件无法读取；不符合格式；设置了 profile 绝不设置的内容（TLS、凭据、服务器的地址、`identifier_check`、`keep_unread_answer`）；与库所具有的同一产品和版本的 profile 内容不同；或在第 256 个文件之后。如果给出文件中没有的 `version`，调用以同样的状态失败，而 profile 仍以它所具有的版本保持加载。从任何线程加载都是安全的。"
+msgid "A file is refused with `KMIP_STATUS_INVALID_ARGUMENT`, and a message that names the file and, for what is wrong in its text, the line, the column and the key: if it cannot be read, if it is not in the format, if it sets what a profile never sets (TLS, credentials, the server's address, `identifier_check`, `keep_unread_answer`), if it says something else than a profile the library has of the same product and version (but for a built-in one that sets nothing, from 1.6.1 on), or after the 256th file. With a `version` the file does not have, the call fails with the same status, and the profile stays loaded at the versions it has. Loading is safe from any thread."
+msgstr "在以下情况下，文件以 `KMIP_STATUS_INVALID_ARGUMENT` 遭到拒绝，消息指明文件，对于文本中的错误还指明行、列和键：文件无法读取；不符合格式；设置了 profile 绝不设置的内容（TLS、凭据、服务器的地址、`identifier_check`、`keep_unread_answer`）；与库所具有的同一产品和版本的 profile 内容不同（不设置任何内容的内置 profile 除外，自 1.6.1 起）；或在第 256 个文件之后。如果给出文件中没有的 `version`，调用以同样的状态失败，而 profile 仍以它所具有的版本保持加载。从任何线程加载都是安全的。"
 
 #: docs/c/options.md
 msgid "Function of `kmip_detected`"
@@ -6622,8 +6622,8 @@ msgid "A value a product adds to an enumeration of KMIP: `KMIP_COSMIAN_BLOCK_CIP
 msgstr "某个产品为 KMIP 的枚举增加的值：`KMIP_COSMIAN_BLOCK_CIPHER_MODE_GCM_SIV`。"
 
 #: docs/c/vendors.md
-msgid "The constants are generated from the same tables as the Rust ones (`vendors/` in the repository). One product is included, Cosmian KMS ([what is included](1))."
-msgstr "这些常量与 Rust 的常量由相同的表生成（仓库中的 `vendors/`）。包括一个产品，即 Cosmian KMS（[包括什么](1)）。"
+msgid "The constants are generated from the same tables as the Rust ones (`vendors/` in the repository). One product is included, Eviden KMS (formerly Cosmian KMS) ([what is included](1))."
+msgstr "这些常量与 Rust 的常量由相同的表生成（仓库中的 `vendors/`）。包括一个产品，即 Eviden KMS（原名 Cosmian KMS）（[包括什么](1)）。"
 
 #: docs/c/vendors.md
 msgid "The same numbers can be looked up by name when the program runs, for a product chosen then:"
@@ -6702,16 +6702,16 @@ msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Id
 msgstr "*Vendor Attribute* 没有自己的标签：它由其 *Vendor Identification* 和 *Attribute Name* 指明，两者都精确比较（[vendors.md](1)）。头文件有四个函数接受这两个文本："
 
 #: docs/c/vendors.md
-msgid "The value is an item of any type whose tag is `KMIP_TAG_ATTRIBUTE_VALUE`; the attribute becomes its owner. The value that is read belongs to the list, and is null if the attribute is not there. A list of attributes takes one with `kmip_attributes_add_vendor_attribute`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr "值是标签为 `KMIP_TAG_ATTRIBUTE_VALUE` 的任意类型的条目；该属性会成为它的所有者。所读取的值归列表所有，如果没有该属性则为空指针。属性列表用 `kmip_attributes_add_vendor_attribute` 接受它。Cosmian KMS 的名称是常量，每个都带有其厂商（[列表](1)）。有效期为一年的证书："
+msgid "The value is an item of any type whose tag is `KMIP_TAG_ATTRIBUTE_VALUE`; the attribute becomes its owner. The value that is read belongs to the list, and is null if the attribute is not there. A list of attributes takes one with `kmip_attributes_add_vendor_attribute`. The names of Eviden KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+msgstr "值是标签为 `KMIP_TAG_ATTRIBUTE_VALUE` 的任意类型的条目；该属性会成为它的所有者。所读取的值归列表所有，如果没有该属性则为空指针。属性列表用 `kmip_attributes_add_vendor_attribute` 接受它。Eviden KMS 的名称是常量，每个都带有其厂商（[列表](1)）。有效期为一年的证书："
 
 #: docs/c/vendors.md
 msgid "A server that was given another vendor takes that text instead of `KMIP_COSMIAN_VENDOR_IDENTIFICATION`."
 msgstr "如果为服务器指定了另一个厂商，则使用该文本代替 `KMIP_COSMIAN_VENDOR_IDENTIFICATION`。"
 
 #: docs/c/vendors.md
-msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own *Certificate Attributes* structure (`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`), and refuses it unless it has all 24 fields (*Certificate Subject CN* to *Certificate Issuer DN Qualifier*, the attributes of KMIP 2.1 §4.6), the empty ones too ([the server's discrepancies](1)). `kmip_item_cosmian_certificate_attributes` makes it from named fields: a field left null is written empty. It goes into the list of attributes with `kmip_attributes_add_item`, as any attribute (Rust's `.attribute(subject)`); `kmip_attributes_add_raw` would also send it, unchecked, and is not needed. When the server refuses the standard subject attributes (\"Certify from Subject: the subject name is not found in the attributes\"), the error's hint names this function. [`certificate.c`](2) sends this structure when `KMIP_PROFILE` names Cosmian KMS, and the standard attributes otherwise."
-msgstr "Cosmian KMS 5.30.0 只从自有的 *Certificate Attributes* 结构（`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`）中读取 *Certify* 的主体，除非它具有全部 24 个字段（*Certificate Subject CN* 到 *Certificate Issuer DN Qualifier*，即 KMIP 2.1 §4.6 的属性），包括空的字段，否则会拒绝它（[该服务器的差异](1)）。`kmip_item_cosmian_certificate_attributes` 根据具名字段创建它：为空指针的字段写为空内容。与任何属性一样，它用 `kmip_attributes_add_item` 放入属性列表（即 Rust 的 `.attribute(subject)`）；`kmip_attributes_add_raw` 也会发送它，但不作检查，而且没有必要。当服务器拒绝标准的主体属性时（“Certify from Subject: the subject name is not found in the attributes”），错误的提示会指明该函数。当 `KMIP_PROFILE` 指明 Cosmian KMS 时，[`certificate.c`](2) 发送该结构，否则发送标准属性。"
+msgid "Eviden KMS 5.30.0 reads the subject of *Certify* only from its own *Certificate Attributes* structure (`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`), and refuses it unless it has all 24 fields (*Certificate Subject CN* to *Certificate Issuer DN Qualifier*, the attributes of KMIP 2.1 §4.6), the empty ones too ([the server's discrepancies](1)). `kmip_item_cosmian_certificate_attributes` makes it from named fields: a field left null is written empty. It goes into the list of attributes with `kmip_attributes_add_item`, as any attribute (Rust's `.attribute(subject)`); `kmip_attributes_add_raw` would also send it, unchecked, and is not needed. When the server refuses the standard subject attributes (\"Certify from Subject: the subject name is not found in the attributes\"), the error's hint names this function. [`certificate.c`](2) sends this structure when `KMIP_PROFILE` names Eviden KMS, and the standard attributes otherwise."
+msgstr "Eviden KMS 5.30.0 只从自有的 *Certificate Attributes* 结构（`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`）中读取 *Certify* 的主体，除非它具有全部 24 个字段（*Certificate Subject CN* 到 *Certificate Issuer DN Qualifier*，即 KMIP 2.1 §4.6 的属性），包括空的字段，否则会拒绝它（[该服务器的差异](1)）。`kmip_item_cosmian_certificate_attributes` 根据具名字段创建它：为空指针的字段写为空内容。与任何属性一样，它用 `kmip_attributes_add_item` 放入属性列表（即 Rust 的 `.attribute(subject)`）；`kmip_attributes_add_raw` 也会发送它，但不作检查，而且没有必要。当服务器拒绝标准的主体属性时（“Certify from Subject: the subject name is not found in the attributes”），错误的提示会指明该函数。当 `KMIP_PROFILE` 指明 Eviden KMS 时，[`certificate.c`](2) 发送该结构，否则发送标准属性。"
 
 #: docs/c/vendors.md
 msgid "The fields are those of the Rust type [`kmipkit::vendors::cosmian::CertificateAttributes`](1), by the same names: `subject_cn`, `subject_o`, `subject_ou`, `subject_email`, `subject_c`, `subject_st`, `subject_l`, `subject_uid`, `subject_serial_number`, `subject_title`, `subject_dc`, `subject_dn_qualifier`, and the same twelve for the issuer: `issuer_cn`, `issuer_o`, `issuer_ou`, `issuer_email`, `issuer_c`, `issuer_st`, `issuer_l`, `issuer_uid`, `issuer_serial_number`, `issuer_title`, `issuer_dc`, `issuer_dn_qualifier`."
@@ -6778,8 +6778,8 @@ msgid "The first line has the vendor's name; the second, from `kmip_item_encode`
 msgstr "第一行使用厂商的名称；第二行来自 `kmip_item_encode`，或来自保持为 `false` 的 `vendor_names`，使用十六进制的标签。`hexadecimal_enumerations` 是第三个字段：把 KMIP 自身枚举的值写成数字（`\"value\":\"0x00000002\"` 而不是 `\"value\":\"Active\"`）。其他字段选择 Profiles 对 KMIP 自身条目所允许的其他形式（`mask_numbers`、`hexadecimal_tags`……：[选项](1)）。TTLV 没有名称，因此这些都不适用于它。"
 
 #: docs/c/vendors.md
-msgid "A server profile (`profile_product` and `profile_version` of `kmip_options`) may declare its product, as `vendors` would: the profile of Cosmian KMS 5.30.0 does, and writes its items by name ([profiles.md](1))."
-msgstr "服务器 profile（`kmip_options` 的 `profile_product` 和 `profile_version`）可以声明其产品，与 `vendors` 的作用相同：Cosmian KMS 5.30.0 的 profile 就是如此，并以名称书写其条目（[profiles.md](1)）。"
+msgid "A server profile (`profile_product` and `profile_version` of `kmip_options`) may declare its product, as `vendors` would: the profile of Eviden KMS 5.30.0 does, and writes its items by name ([profiles.md](1))."
+msgstr "服务器 profile（`kmip_options` 的 `profile_product` 和 `profile_version`）可以声明其产品，与 `vendors` 的作用相同：Eviden KMS 5.30.0 的 profile 就是如此，并以名称书写其条目（[profiles.md](1)）。"
 
 #: docs/c/vendors.md
 msgid "What a server accepts and KMIP does not say"
@@ -7210,8 +7210,8 @@ msgid "Which library is loaded"
 msgstr "加载的是哪个库"
 
 #: docs/c/diagnostics.md
-msgid "`kmip_library_version()` is the version of the library the program runs with (`\"1.6.0\"`), and `kmip_abi_version()` the number of its binary interface (`2`). The header has no version of its own; it has the ABI it describes, `KMIP_ABI_VERSION`. A program that compares the two at start finds a library it cannot use before its first call ([the ABI](1), [stability](2)). `kmip_openssl_version()` (from 1.1.0 on) is the OpenSSL it runs with, as OpenSSL names itself (`\"OpenSSL 3.5.5 27 Jan 2026\"`): the system's or the one built in, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](3))."
-msgstr "`kmip_library_version()` 是程序运行时所用的库的版本（`\"1.6.0\"`），`kmip_abi_version()` 是其二进制接口的编号（`2`）。头文件没有自己的版本；它具有自己所描述的 ABI，即 `KMIP_ABI_VERSION`。在启动时比较两者的程序，可以在第一次调用之前发现无法使用的库（[ABI](1)、[稳定性](2)）。`kmip_openssl_version()`（自 1.1.0 起）是它运行时所用的 OpenSSL，使用 OpenSSL 自己的名称（`\"OpenSSL 3.5.5 27 Jan 2026\"`）：系统的或内置的，用于得知 OpenSSL 的某个安全公告是否涉及该程序（[OpenSSL](3)）。"
+msgid "`kmip_library_version()` is the version of the library the program runs with (`\"1.6.1\"`), and `kmip_abi_version()` the number of its binary interface (`2`). The header has no version of its own; it has the ABI it describes, `KMIP_ABI_VERSION`. A program that compares the two at start finds a library it cannot use before its first call ([the ABI](1), [stability](2)). `kmip_openssl_version()` (from 1.1.0 on) is the OpenSSL it runs with, as OpenSSL names itself (`\"OpenSSL 3.5.5 27 Jan 2026\"`): the system's or the one built in, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](3))."
+msgstr "`kmip_library_version()` 是程序运行时所用的库的版本（`\"1.6.1\"`），`kmip_abi_version()` 是其二进制接口的编号（`2`）。头文件没有自己的版本；它具有自己所描述的 ABI，即 `KMIP_ABI_VERSION`。在启动时比较两者的程序，可以在第一次调用之前发现无法使用的库（[ABI](1)、[稳定性](2)）。`kmip_openssl_version()`（自 1.1.0 起）是它运行时所用的 OpenSSL，使用 OpenSSL 自己的名称（`\"OpenSSL 3.5.5 27 Jan 2026\"`）：系统的或内置的，用于得知 OpenSSL 的某个安全公告是否涉及该程序（[OpenSSL](3)）。"
 
 #: docs/c/diagnostics.md
 msgid "From 1.5.0 on, `kmip_copy_fips_state()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module. Each place may be null; the two texts are freed with `kmip_string_free`."
@@ -8222,8 +8222,8 @@ msgid "Part of the [C guide](1). What can be relied on today, what can change, a
 msgstr "[C 指南](1)的一部分。目前可以依赖什么，什么可能会改变，以及头文件如何为日后的扩充而编写。项目的发布版本以及适用于每种语言的承诺见[治理](2)。"
 
 #: docs/c/stability.md
-msgid "`1.6.0`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](1))."
-msgstr "`1.6.0`：`kmip_library_version()`，以及 `kmipkit.pc` 中的 `Version`。它有自己的版本线，以 `c-vX.Y.Z` 发布（[发布版本](1)）。"
+msgid "`1.6.1`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](1))."
+msgstr "`1.6.1`：`kmip_library_version()`，以及 `kmipkit.pc` 中的 `Version`。它有自己的版本线，以 `c-vX.Y.Z` 发布（[发布版本](1)）。"
 
 #: docs/c/stability.md
 msgid "ABI"
@@ -8234,8 +8234,8 @@ msgid "`2` from 1.5.0 on, `1` before: `KMIP_ABI_VERSION` in `kmipkit.h`, `kmip_a
 msgstr "自 1.5.0 起为 `2`，之前为 `1`：头文件 `kmipkit.h` 中的 `KMIP_ABI_VERSION`，库中的 `kmip_abi_version()`。"
 
 #: docs/c/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, [`v1.6.0`](1). 1.5.0, 1.5.1 and 1.6.0 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
-msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1 和 1.6.0，[`v1.6.0`](1)。1.5.0、1.5.1 和 1.6.0 属于 ABI 2，之前的属于 ABI 1。由 CI 构建：每个平台一个归档，含有各头文件、共享库和静态库以及 `kmipkit.pc`，并带有校验和、SBOM 和来源证明（[发布版本包含什么](2)）。也可以从克隆的仓库构建库（[构建](3)）。没有系统软件包。"
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1, [`v1.6.1`](1). 1.5.0, 1.5.1, 1.6.0 and 1.6.1 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1、1.6.0 和 1.6.1，[`v1.6.1`](1)。1.5.0、1.5.1、1.6.0 和 1.6.1 属于 ABI 2，之前的属于 ABI 1。由 CI 构建：每个平台一个归档，含有各头文件、共享库和静态库以及 `kmipkit.pc`，并带有校验和、SBOM 和来源证明（[发布版本包含什么](2)）。也可以从克隆的仓库构建库（[构建](3)）。没有系统软件包。"
 
 #: docs/c/stability.md
 msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](2)."

@@ -954,12 +954,16 @@ msgid "[Cases of your own, without code](1)"
 msgstr "[不写代码，添加自己的用例](1)"
 
 #: docs/website/SUMMARY.md
-msgid "[Cosmian KMS in a container](1)"
-msgstr "[在容器中运行 Cosmian KMS](1)"
+msgid "[Eviden KMS in a container](1)"
+msgstr "[在容器中运行 Eviden KMS](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The PQCToday KMIP server](1)"
 msgstr "[PQCToday KMIP 服务器](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[The server of PyKMIP](1)"
+msgstr "[PyKMIP 的服务器](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[A key pair of ML-DSA-65 and one of ML-KEM-768](1)"
@@ -978,8 +982,8 @@ msgid "[What has passed against a real server](1)"
 msgstr "[对真实服务器通过了什么（英文）](1)"
 
 #: docs/website/SUMMARY.md
-msgid "[Cosmian KMS 5.31.0](1)"
-msgstr "[Cosmian KMS 5.31.0（英文）](1)"
+msgid "[Eviden KMS 5.31.0](1)"
+msgstr "[Eviden KMS 5.31.0（英文）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Utimaco ESKM 8.54.9](1)"
@@ -988,6 +992,14 @@ msgstr "[Utimaco ESKM 8.54.9（英文）](1)"
 #: docs/website/SUMMARY.md
 msgid "[PQCToday KMIP server 0.17.0](1)"
 msgstr "[PQCToday KMIP 服务器 0.17.0（英文）](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[PyKMIP 0.11.0](1)"
+msgstr "[PyKMIP 0.11.0（英文）](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[keytend-kmip-server 0.10.0-rc.1](1)"
+msgstr "[keytend-kmip-server 0.10.0-rc.1（英文）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "Others"
@@ -1026,8 +1038,8 @@ msgid "[AWS: the instant server, over the network](1)"
 msgstr "[AWS：即时应答服务器，经过网络](1)"
 
 #: docs/website/SUMMARY.md
-msgid "[AWS: Cosmian KMS 5.30.0](1)"
-msgstr "[AWS：Cosmian KMS 5.30.0](1)"
+msgid "[AWS: Eviden KMS 5.30.0](1)"
+msgstr "[AWS：Eviden KMS 5.30.0](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Laptop: without a network](1)"
@@ -2442,8 +2454,8 @@ msgid "Change the key under encrypted data in one batch, without the plaintext r
 msgstr "在一个批处理中更换已加密数据所用的密钥，而明文不经过程序：先用旧密钥执行临时的 *Decrypt*，再用新密钥对其输出执行 *Encrypt*。"
 
 #: crates/kmipkit/examples/README.md
-msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own."
-msgstr "两台要求不同的服务器，使用同样的代码：一台按 KMIP 标准，另一台使用其服务器 profile（Cosmian KMS 5.30.0）；还有一个带有自己设置的请求。"
+msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Eviden KMS 5.30.0, formerly Cosmian KMS); one request with a setting of its own."
+msgstr "两台要求不同的服务器，使用同样的代码：一台按 KMIP 标准，另一台使用其服务器 profile（Eviden KMS（原名 Cosmian KMS）5.30.0）；还有一个带有自己设置的请求。"
 
 #: crates/kmipkit/examples/README.md
 msgid "Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](1)). It needs a KMIP 3.0 server; from 1.2.0 on"
@@ -2570,8 +2582,8 @@ msgid "Result"
 msgstr "结果"
 
 #: crates/kmipkit/examples/README.md
-msgid "Cosmian KMS 5.30.0, TTLV over TLS, KMIP 2.1"
-msgstr "Cosmian KMS 5.30.0，基于 TLS 的 TTLV，KMIP 2.1"
+msgid "Eviden KMS 5.30.0, TTLV over TLS, KMIP 2.1"
+msgstr "Eviden KMS 5.30.0，基于 TLS 的 TTLV，KMIP 2.1"
 
 #: crates/kmipkit/examples/README.md
 msgid "The test server of this repository (`kmipkit-test-server`), TTLV over TLS, KMIP 2.1"
@@ -2742,16 +2754,24 @@ msgid "HTTPS, JSON and XML"
 msgstr "HTTPS、JSON 和 XML"
 
 #: docs/rust/connecting.md
-msgid "The library sends any of the three encodings either way. Which combinations a server takes is the server's to say: Cosmian KMS 5.30.0, for one, takes TTLV over both and JSON over HTTPS only ([interop.md](1)). A combination the server does not offer shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
-msgstr "本库可以通过任一传输方式发送三种编码中的任何一种。接受哪些组合由服务器决定：例如，Cosmian KMS 5.30.0 在两种传输方式上都接受 TTLV，但只在 HTTPS 上接受 JSON（[interop.md](1)）。使用服务器不提供的组合时，表现为连接关闭、某个 HTTP 状态码或超时（[故障排查](2)）。"
+msgid "The library sends any of the three encodings either way. Which combinations a server takes is the server's to say: Eviden KMS 5.30.0, for one, takes TTLV over both and JSON over HTTPS only ([interop.md](1)). A combination the server does not offer shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
+msgstr "本库可以通过任一传输方式发送三种编码中的任何一种。接受哪些组合由服务器决定：例如，Eviden KMS 5.30.0 在两种传输方式上都接受 TTLV，但只在 HTTPS 上接受 JSON（[interop.md](1)）。使用服务器不提供的组合时，表现为连接关闭、某个 HTTP 状态码或超时（[故障排查](2)）。"
 
 #: docs/rust/connecting.md
 msgid "A server's profile"
 msgstr "服务器的 profile"
 
 #: docs/rust/connecting.md
-msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Cosmian KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([detecting the profile of a server](1))."
-msgstr "这是测试服务器（`kmipkit-test-server`）给出的结果，它不说明自己是什么产品。Cosmian KMS 5.30.0 会说明，此时输出的是 `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0`（[检测服务器的 profile](1)）。"
+msgid "Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its vendor names keep it."
+msgstr "Eviden KMS 仍以旧名称 `Cosmian KMS` 标识自己，它的 profile 和厂商名称也保留该名称。"
+
+#: docs/rust/connecting.md
+msgid "The profiles of keytend-kmip-server 0.10.0 and PyKMIP 0.11.0, from 1.6.1 on, set nothing: those servers were measured and need nothing beyond KMIP. A connection with one is the same as without it."
+msgstr "keytend-kmip-server 0.10.0 和 PyKMIP 0.11.0 的 profile（自 1.6.1 起）不设置任何内容：这些服务器经过实测，在 KMIP 之外不需要任何内容。使用其中一个 profile 的连接与不使用时相同。"
+
+#: docs/rust/connecting.md
+msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Eviden KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([detecting the profile of a server](1))."
+msgstr "这是测试服务器（`kmipkit-test-server`）给出的结果，它不说明自己是什么产品。Eviden KMS 5.30.0 会说明，此时输出的是 `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0`（[检测服务器的 profile](1)）。"
 
 #: docs/rust/connecting.md
 msgid "User names, passwords and other credentials"
@@ -3398,8 +3418,8 @@ msgid "Keeping an output on the server (Ephemeral)"
 msgstr "把输出留在服务器上（Ephemeral）"
 
 #: docs/rust/batches.md
-msgid "**Whether a server does it** is its own matter: one that ignores *Ephemeral* returns the plaintext anyway, one that does not keep outputs may refuse the *Encrypt*, and one may encrypt something else, as Cosmian KMS 5.30.0 does ([D27](1)). Try it once against each server with a test key before relying on it. The [verification of a server](2) measures all three, in its table *Crypto-agility*."
-msgstr "**服务器是否这样做**，由它自己决定：忽略 *Ephemeral* 的服务器仍会返回明文；不保留输出的服务器可能拒绝 *Encrypt*；还有的服务器可能加密了别的内容，Cosmian KMS 5.30.0 就是如此（[D27](1)）。在依赖这一功能之前，请先用测试密钥对每台服务器试一次。[对服务器的验证](2)会测量这三点，结果在其表格 *Crypto-agility* 中。"
+msgid "**Whether a server does it** is its own matter: one that ignores *Ephemeral* returns the plaintext anyway, one that does not keep outputs may refuse the *Encrypt*, and one may encrypt something else, as Eviden KMS 5.30.0 does ([D27](1)). Try it once against each server with a test key before relying on it. The [verification of a server](2) measures all three, in its table *Crypto-agility*."
+msgstr "**服务器是否这样做**，由它自己决定：忽略 *Ephemeral* 的服务器仍会返回明文；不保留输出的服务器可能拒绝 *Encrypt*；还有的服务器可能加密了别的内容，Eviden KMS 5.30.0 就是如此（[D27](1)）。在依赖这一功能之前，请先用测试密钥对每台服务器试一次。[对服务器的验证](2)会测量这三点，结果在其表格 *Crypto-agility* 中。"
 
 #: docs/rust/batches.md
 msgid "Requests that do not depend on one another"
@@ -4210,8 +4230,8 @@ msgid "Upgrading from one version to another"
 msgstr "从一个版本升级到另一个版本"
 
 #: docs/rust/stability.md
-msgid "Run the program against your server before trusting it. The library is tested against three real servers ([what was tested](1)); yours may be another."
-msgstr "在信赖它之前，先让程序对你的服务器运行一次。本库在三台真实服务器上测试过（[测试过的内容](1)）；你的服务器可能是另外一种。"
+msgid "Run the program against your server before trusting it. The library is tested against five servers ([what was tested](1)); yours may be another."
+msgstr "在信赖它之前，先让程序对你的服务器运行一次。本库在五台服务器上测试过（[测试过的内容](1)）；你的服务器可能是另外一种。"
 
 #: docs/rust/stability.md
 msgid "Known gaps"
@@ -4828,6 +4848,10 @@ msgstr "哪些不是设置"
 #: docs/c/batches.md
 msgid "The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned (AES-GCM has both), and the new ciphertext is kept with its own: without them neither opens. `gcm` is the *Cryptographic Parameters* of the three: the mode, its *IV Length* and *Tag Length*, which GCM needs, and *Random IV*, for the server to make the IV."
 msgstr "*Decrypt* 使用第一个 *Encrypt* 返回的 IV 和认证标签（AES-GCM 两者都有），新的密文要与它自己的 IV 和认证标签一起保存：缺少它们，两份密文都无法解密。`gcm` 是三个操作共用的 *Cryptographic Parameters*：模式、GCM 必需的 *IV Length* 和 *Tag Length*，以及让服务器生成 IV 的 *Random IV*。"
+
+#: docs/c/batches.md
+msgid "**Whether a server does it** is its own matter: one that ignores *Ephemeral* returns the plaintext anyway, one that does not keep outputs may refuse the *Encrypt*, and one may encrypt something else, as Eviden KMS (formerly Cosmian KMS) 5.30.0 does ([D27](1)). Try it once against each server with a test key before relying on it. The [verification of a server](2) measures all three, in its table *Crypto-agility*."
+msgstr "**服务器是否这样做**，由它自己决定：忽略 *Ephemeral* 的服务器仍会返回明文；不保留输出的服务器可能拒绝 *Encrypt*；还有的服务器可能加密了别的内容，Eviden KMS（原名 Cosmian KMS）5.30.0 就是如此（[D27](1)）。在依赖这一功能之前，请先用测试密钥对每台服务器试一次。[对服务器的验证](2)会测量这三点，结果在其表格 *Crypto-agility* 中。"
 
 #: docs/c/pools.md
 msgid "A request"
@@ -5510,12 +5534,12 @@ msgid "The server's certificate is not checked again in the shorter one, so a se
 msgstr "在较短的握手中不会再次检查服务器的证书，因此一个会话最多提供五分钟，只用于完全相同的这些选项，并且使用 `crlFile` 时绝不提供：[保留什么，以及保留多久](1)。`disableTlsSessionReuse` 让每个连接都进行完整的握手："
 
 #: docs/java/connecting.md
-msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
-msgstr "服务器可能以 HTTPS 请求的形式接收消息，并使用 JSON 或 XML 代替 TTLV。每一种都只需一行，程序的其他部分无需改动。未指定端口时为 5696，与通过 TLS 时相同；Cosmian KMS 的 HTTPS 使用 9998，如下所示："
+msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Eviden KMS (formerly Cosmian KMS) has HTTPS on 9998, as here:"
+msgstr "服务器可以把消息作为 HTTPS 请求接受，并使用 JSON 或 XML 代替 TTLV。每一项都只是 一行，程序的其余部分不变。没有指明端口时为 5696，与基于 TLS 时相同；Eviden KMS（原名 Cosmian KMS）的 HTTPS 在 9998 端口，如下所示："
 
 #: docs/java/connecting.md
-msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Cosmian KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([detecting a server's profile](1))."
-msgstr "这是测试服务器（`kmipkit-test-server`）给出的结果，它不说明自己是什么产品。Cosmian KMS 5.30.0 会说明，此时输出的是 `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0`（[检测服务器的 profile](1)）。"
+msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Eviden KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([detecting a server's profile](1))."
+msgstr "这是测试服务器（`kmipkit-test-server`）给出的结果，它不说明自己是什么产品。Eviden KMS 5.30.0 会说明，此时输出的是 `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0`（[检测服务器的 profile](1)）。"
 
 #: docs/java/connecting.md
 msgid "Detecting a server's profile"
@@ -5534,8 +5558,8 @@ msgid "Load it, every version, without giving one: `Profile.find` names it after
 msgstr "加载它的全部版本，但不返回其中任何一个：之后用 `Profile.find` 按名称取得。"
 
 #: docs/java/connecting.md
-msgid "**Loading the same profile twice gives the first**, an equal `Profile`. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one. At most 256 profile files are loaded in one program."
-msgstr "**同一个 profile 加载两次，得到的仍是第一次的那个**，即相等的 `Profile`。如果库已经有该产品和版本的 profile，加载会遭到拒绝，除非两者内容完全相同：加载的 profile 绝不会取代已有的 profile。一个程序最多可加载 256 个 profile 文件。"
+msgid "**Loading the same profile twice gives the first**, an equal `Profile`. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one, but for a built-in one that sets nothing (from 1.6.1 on). At most 256 profile files are loaded in one program."
+msgstr "**同一个 profile 加载两次，得到的仍是第一次的那个**，即相等的 `Profile`。如果库已经有该产品和版本的 profile，加载会遭到拒绝，除非两者内容完全相同：加载的 profile 绝不会取代已有的 profile，唯一的例外是不设置任何内容的内置 profile（自 1.6.1 起）。一个程序最多可加载 256 个 profile 文件。"
 
 #: docs/java/connecting.md
 msgid "Besides the certificate, a server may ask for a credential in every request. Given to the options, it is sent with each one:"
@@ -6646,8 +6670,8 @@ msgid "The smallest application"
 msgstr "最小的应用程序"
 
 #: docs/java/spring-boot.md
-msgid "5696, also over HTTPS, which Cosmian KMS has on 9998"
-msgstr "5696，通过 HTTPS 时也是如此，而 Cosmian KMS 的 HTTPS 在 9998"
+msgid "5696, also over HTTPS, which Eviden KMS (formerly Cosmian KMS) has on 9998"
+msgstr "5696，通过 HTTPS 时也是如此，而 Eviden KMS（原名 Cosmian KMS）的 HTTPS 在 9998"
 
 #: docs/java/spring-boot.md
 msgid "Its port."
@@ -6948,10 +6972,6 @@ msgstr "标识符由服务器决定；`fake-1` 是测试服务器返回的值。
 #: docs/csharp/install.md
 msgid "The native library"
 msgstr "原生库"
-
-#: bindings/csharp/examples/README.md
-msgid "`5696` (Cosmian KMS: `9998`)"
-msgstr "`5696`（Cosmian KMS：`9998`）"
 
 #: bindings/csharp/examples/README.md
 msgid "what the server says"
@@ -7306,8 +7326,8 @@ msgid "A setting of the program that comes from the KMS: a password read by its 
 msgstr "来自 KMS 的程序配置：程序启动时按名称读取密码，没有它就不启动（[指南](1)）。自 1.3.0 起。"
 
 #: bindings/python/examples/README.md
-msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints."
-msgstr "两台要求不同的服务器，使用同样的代码：一台按 KMIP 标准，另一台使用其服务器 profile（Cosmian KMS 5.30.0）；还有一个带有自己设置的请求。会询问每台服务器是什么产品、有哪个 profile 适用，程序只把结果输出。"
+msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Eviden KMS 5.30.0, formerly Cosmian KMS); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints."
+msgstr "两台要求不同的服务器，使用同样的代码：一台按 KMIP 标准，另一台使用其服务器 profile（Eviden KMS（原名 Cosmian KMS）5.30.0）；还有一个带有自己设置的请求。会询问每台服务器是什么产品、有哪个 profile 适用，程序只把结果输出。"
 
 #: bindings/python/README.md
 msgid "[The examples](1): one complete program per task."
@@ -8222,8 +8242,8 @@ msgid "What the program does"
 msgstr "程序做什么"
 
 #: docs/byok.md
-msgid "Cosmian KMS 5.30.0"
-msgstr "Cosmian KMS 5.30.0"
+msgid "Eviden KMS 5.30.0"
+msgstr "Eviden KMS 5.30.0"
 
 #: docs/byok.md
 msgid "Utimaco ESKM 8.54.9"

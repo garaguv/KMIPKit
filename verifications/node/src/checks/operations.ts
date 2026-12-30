@@ -662,8 +662,8 @@ async function destroyPreActive(s: Session): Promise<boolean> {
       `the State after Destroy is ${s.enumName(Tag.STATE, state)}`,
     );
   }
-  // A server may forget a destroyed object altogether.
-  if (!s.wasRefused()) {
+  // A server may forget a destroyed object altogether, and says so.
+  if (!kit.wasGone(s)) {
     return false;
   }
   s.note(`Get Attributes after Destroy: ${s.refusalReason()}`);
@@ -2373,6 +2373,9 @@ async function encryptGcm(s: Session): Promise<boolean> {
   }
   if (encrypted.authenticatedEncryptionTag === null) {
     return s.failWrong('no Authenticated Encryption Tag in the response');
+  }
+  if (!kit.isSealed(s, encrypted.ivCounterNonce, encrypted.authenticatedEncryptionTag)) {
+    return false;
   }
   const opened = local.openAead(
     local.aesGcm(material),

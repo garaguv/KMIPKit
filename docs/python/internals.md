@@ -35,7 +35,7 @@ driven by the kind of each field the generated modules declare:
 | `_core.py` | `Request`, `Response`, `Id`, `DataSource`, `Call`, `Settings`, `Receipt`. |
 | `client.py`, `aio.py`, `batch.py`, `serve.py` | `Client` and `Pool`; `AsyncPool`; `Batch`; `Handler`, `Listener`, `respond`. |
 | `item.py`, `attributes.py` | `Item` and the name functions; `Attributes`. |
-| `_vendor_cosmian.py` | Cosmian KMS's `CertificateAttributes`: it fills its C structure and calls the C function that builds the item. |
+| `_vendor_cosmian.py` | `CertificateAttributes`, of Eviden KMS (formerly Cosmian KMS): it fills its C structure and calls the C function that builds the item. |
 | `errors.py` | `KmipError`, its two sorts (`KmipServerError`, `KmipLibraryError`) and a subclass per kind, from the library's error; the C names in messages replaced with Python's. |
 | `probe.py` | The profile probe: `run`, `cleanup` and the command `kmipkit-probe` ([the probe](probe.md)). |
 | `_logs.py` | The library's logs, through one function of C's to the loggers under `kmipkit`; off before the interpreter ends. |

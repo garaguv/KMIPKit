@@ -331,7 +331,8 @@ names the file and, for what is wrong in its text, the line, the column
 and the key: if it cannot be read, if it is not in the format, if it
 sets what a profile never sets (TLS, credentials, the server's address,
 `identifier_check`, `keep_unread_answer`), if it says something else than
-a profile the library has of the same product and version, or after the
+a profile the library has of the same product and version (but for a
+built-in one that sets nothing, from 1.6.1 on), or after the
 256th file. With a `version` the file does not have, the call fails with
 the same status, and the profile stays loaded at the versions it has.
 Loading is safe from any thread.

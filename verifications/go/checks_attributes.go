@@ -128,8 +128,16 @@ func (s *session) expectAttribute(id string, expected *kmipkit.Item) bool {
 func (s *session) createWith(attribute *kmipkit.Item) (string, bool) {
 	attributes := kmipkit.NewAttributes().
 		Add(kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, kmipkit.CryptographicAlgorithmAES)).
-		AddInteger(kmipkit.TagCryptographicLength, 256).
-		Add(attribute.Clone())
+		AddInteger(kmipkit.TagCryptographicLength, 256)
+	// The server sets the Protection Storage Mask (KMIP 2.1, 4.44): the client
+	// says in Protection Storage Masks which it takes, here each one of these.
+	var masks []kmipkit.ProtectionStorageMask
+	if attribute.Tag == kmipkit.TagProtectionStorageMask {
+		masks = []kmipkit.ProtectionStorageMask{
+			kmipkit.ProtectionStorageMaskSoftware, kmipkit.ProtectionStorageMaskHardware}
+	} else {
+		attributes.Add(attribute.Clone())
+	}
 	// A key has one Cryptographic Usage Mask: the one being tried, if that
 	// is the attribute.
 	if attribute.Tag != kmipkit.TagCryptographicUsageMask {
@@ -137,8 +145,9 @@ func (s *session) createWith(attribute *kmipkit.Item) (string, bool) {
 	}
 	created := &kmipkit.CreateResponse{}
 	if !s.send("Create", &kmipkit.CreateRequest{
-		ObjectType: kmipkit.ObjectTypeSymmetricKey,
-		Attributes: attributes,
+		ObjectType:             kmipkit.ObjectTypeSymmetricKey,
+		Attributes:             attributes,
+		ProtectionStorageMasks: masks,
 	}, created) {
 		return "", false
 	}
@@ -416,10 +425,10 @@ var clientAttributes = []clientAttribute{
 		number:   86400,
 		settable: settableAlways},
 	{row: "Protection Storage Mask",
-		printed:  "ProtectionStorageMask(ProtectionStorageMask(9))",
+		printed:  "ProtectionStorageMask(ProtectionStorageMask(3))",
 		tag:      kmipkit.TagProtectionStorageMask,
 		kind:     valueMask,
-		number:   int64(kmipkit.ProtectionStorageMaskSoftware | kmipkit.ProtectionStorageMaskOnSystem),
+		number:   int64(kmipkit.ProtectionStorageMaskSoftware | kmipkit.ProtectionStorageMaskHardware),
 		settable: settableAtCreation},
 	{row: "Quantum Safe",
 		printed:  "QuantumSafe(true)",
@@ -533,9 +542,57 @@ func setOnAnExistingObject(a *clientAttribute) checkBody {
 	}
 }
 
+// locateByStorage: every object has a Protection Storage Mask, so that there is
+// none without it: a key is found by the mask it has, and not by the other one.
+func locateByStorage(s *session, attribute *kmipkit.Item) bool {
+	id, ok := s.createWith(attribute)
+	if !ok {
+		return false
+	}
+	found, ok := s.readAttribute(id, referenceTo(attribute))
+	if !ok {
+		return false
+	}
+	its := itemsGet(found, kmipkit.TagProtectionStorageMask)
+	if !s.ensure(its != nil, "Get Attributes does not return the attribute") ||
+		!s.ensure(hasAttribute([]*kmipkit.Item{its}, attribute), "it has %s", itemLine(its)) {
+		return false
+	}
+	has, _ := its.AsInteger()
+	asked, _ := attribute.AsInteger()
+	other := asked &^ has
+	if other == 0 {
+		// One that has both is not found by a third.
+		other = int32(kmipkit.ProtectionStorageMaskOnProcessor)
+	}
+	for _, wanted := range []struct {
+		mask  int32
+		finds bool
+		how   string
+	}{{has, true, "does not find"}, {other, false, "finds"}} {
+		located := &kmipkit.LocateResponse{}
+		mask := kmipkit.Mask(kmipkit.TagProtectionStorageMask, kmipkit.ProtectionStorageMask(wanted.mask))
+		if !s.send("Locate", &kmipkit.LocateRequest{Attributes: kmipkit.NewAttributes().Add(mask)}, located) {
+			return false
+		}
+		there := false
+		for _, each := range located.UniqueIdentifiers {
+			there = there || each.Text == id
+		}
+		if !s.ensure(there == wanted.finds, "Locate by the Protection Storage Mask %d %s the key, which has %d",
+			wanted.mask, wanted.how, has) {
+			return false
+		}
+	}
+	return true
+}
+
 func locateBy(a *clientAttribute) checkBody {
 	return func(s *session) bool {
 		attribute := a.item(s)
+		if a.tag == kmipkit.TagProtectionStorageMask {
+			return locateByStorage(s, attribute)
+		}
 		var with string
 		var ok bool
 		if a.tag == kmipkit.TagRotateName && s.way == wayFlexible {
@@ -585,8 +642,14 @@ func locateBy(a *clientAttribute) checkBody {
 func setByTheClient(s *session) {
 	for i := range clientAttributes {
 		attribute := &clientAttributes[i]
-		sent := fmt.Sprintf("Create (AES-256, the attribute %s); Get Attributes (the attribute)",
-			attribute.printed)
+		given := "the attribute " + attribute.printed
+		then := "Create another without it; Locate (the attribute)"
+		if attribute.tag == kmipkit.TagProtectionStorageMask {
+			given = "Protection Storage Masks: Software, Hardware"
+			then = "Get Attributes (the attribute); Locate (the attribute); " +
+				"Locate (the other mask, which must not find it)"
+		}
+		sent := fmt.Sprintf("Create (AES-256, %s); Get Attributes (the attribute)", given)
 		// [attributes/set-with-create]
 		// The server keeps the attribute that the Create gives, and Get Attributes gives it back
 		// with the same value.
@@ -633,11 +696,14 @@ func setByTheClient(s *session) {
 		}
 
 		variant := fmt.Sprintf("by %s", attribute.row)
-		sent = fmt.Sprintf("Create (AES-256, the attribute %s); Create another without it; "+
-			"Locate (the attribute)", attribute.printed)
+		if attribute.row == "Name" {
+			// Another check looks for a key by its name alone.
+			variant += ", beside a key without it"
+		}
+		sent = fmt.Sprintf("Create (AES-256, %s); %s", given, then)
 		// [operations/locate/by-attribute]
 		// Of two keys, Locate finds the one that has the attribute, and not the other.
-		// It makes 27 checks: by Activation Date | by Alternative Name | by Application Specific
+		// It makes 28 checks: by Activation Date | by Alternative Name | by Application Specific
 		// Information | by Comment | and more.
 		// KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
 		// It sends, in KMIP 2.1, for by Activation Date (in the others change ActivationDate,
@@ -878,7 +944,8 @@ func isActive(attribute *kmipkit.Item) bool {
 }
 
 func isDestroyed(attribute *kmipkit.Item) bool {
-	return isEnumeration(attribute, uint32(kmipkit.StateDestroyed))
+	return isEnumeration(attribute, uint32(kmipkit.StateDestroyed)) ||
+		isEnumeration(attribute, uint32(kmipkit.StateDestroyedCompromised))
 }
 
 type serverAttribute struct {
@@ -983,7 +1050,12 @@ func setByTheServerBody(wanted *serverAttribute) checkBody {
 		if wanted.expected == nil {
 			return true
 		}
-		return s.ensure(wanted.expected(attribute), "the attribute is %s", itemLine(attribute))
+		// In KMIP 3.0 Revoke leaves the object Compromised whatever the
+		// reason (6.1.51), and State only for a compromise (4.67).
+		compromised := wanted.tag == kmipkit.TagState &&
+			isEnumeration(attribute, uint32(kmipkit.StateDestroyedCompromised))
+		return s.ensure(wanted.expected(attribute) && (!compromised || s.version() >= kmipkit.Version30),
+			"the attribute is %s", itemLine(attribute))
 	}
 }
 

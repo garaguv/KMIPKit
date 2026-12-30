@@ -147,6 +147,17 @@ test('common_naming_of_an_item', () => {
   }
 });
 
+test('common_names_of_another_version', () => {
+  for (const [how, ttlv, has, hasNot] of rows('names_of_another_version')) {
+    const encoding = how === 'xml' ? k.Encoding.XML : k.Encoding.JSON;
+    const item = Item.decode(unhex(ttlv!));
+    const written = Buffer.from(item.encode(encoding));
+    assert.ok(written.includes(unhex(has!)), written.toString());
+    assert.ok(!written.includes(unhex(hasNot!)), written.toString());
+    assert.ok(Item.decode(written, encoding).equals(item));
+  }
+});
+
 /** A client in memory, and the messages it sends. */
 async function inMemory(): Promise<{ client: k.Client; sent: Buffer[] }> {
   const sent: Buffer[] = [];

@@ -758,8 +758,9 @@ public final class Algorithms {
         }
         // What a server does then says something of it, and is no failure.
         // [encryption/aes-gcm]
-        // Without the Tag Length, which KMIP says has to be given with GCM, the server refuses, or
-        // gives the tag that OpenSSL computes, whole or its start.
+        // With the Tag Length, the server gives the ciphertext and the tag that OpenSSL computes.
+        // Without it, which KMIP says has to be given with GCM, it refuses, or gives the same
+        // ciphertext and that tag, whole or its start.
         // KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Cryptographic Parameters (4.16 in
         // 2.0 and 2.1, 4.18 in 3.0).
         // It sends, in KMIP 2.1:
@@ -769,13 +770,15 @@ public final class Algorithms {
         //     <CryptographicParameters>
         //       <BlockCipherMode type="Enumeration" value="GCM"/>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <TagLength type="Integer" value="16"/>
         //     </CryptographicParameters>
         //     <Data type="ByteString" value="(45 bytes)"/>
         //     <IVCounterNonce type="ByteString" value="34537291B0CFEE0D2C4B6A89"/>
         //   </RequestPayload>
         s.check(Area.ENCRYPTION, "AES-GCM", "AES-256, without Tag Length",
-            "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag Length): it is "
-                + "refused, or the tag is the one OpenSSL computes",
+            "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length 16), which "
+                + "must work; Encrypt (another IV/Counter/Nonce, no Tag Length): it is refused, or the ciphertext and the tag are "
+                + "those OpenSSL computes",
             Algorithms::gcmWithoutTagLength);
     }
 
@@ -784,10 +787,21 @@ public final class Algorithms {
         String id = Kit.registerSymmetric(s, AES, material, Kit.CIPHER_USAGE);
         byte[] plaintext = Kit.bytes(51, 45);
         byte[] iv = Kit.bytes(52, 12);
+        Local.Sealed sealed = Local.seal(Local.Ciphers.AES_256_GCM, material, iv, NO_BYTES, plaintext);
+        EncryptRequest request = new EncryptRequest().uniqueIdentifier(id).data(plaintext).ivCounterNonce(iv);
+        // Without this, a server that has no AES-GCM would pass.
+        EncryptResponse whole = s.go("Encrypt",
+            request.cryptographicParameters(Kit.mode(AES, BlockCipherMode.GCM, 0)));
+        Session.ensure(java.util.Arrays.equals(whole.data(), sealed.ciphertext())
+            && java.util.Arrays.equals(whole.authenticatedEncryptionTag(), sealed.tag()),
+            "with a Tag Length, it is not what OpenSSL computes");
+        // A key takes an IV only once (NIST SP 800-38D, 8), so this has another.
+        iv = Kit.bytes(53, 12);
+        sealed = Local.seal(Local.Ciphers.AES_256_GCM, material, iv, NO_BYTES, plaintext);
         EncryptResponse encrypted;
         try {
-            encrypted = s.go("Encrypt", new EncryptRequest().uniqueIdentifier(id).data(plaintext).ivCounterNonce(iv)
-                .cryptographicParameters(new Kit.Parameters().mode(BlockCipherMode.GCM).algorithm(AES).item()));
+            encrypted = s.go("Encrypt", request.ivCounterNonce(iv).cryptographicParameters(
+                new Kit.Parameters().mode(BlockCipherMode.GCM).algorithm(AES).item()));
         } catch (Fail f) {
             if (!f.wasRefused()) {
                 throw f;
@@ -795,9 +809,11 @@ public final class Algorithms {
             s.note("refused with " + f.refusalReason() + ": KMIP 2.1 (4.16) says that it SHALL be provided");
             return;
         }
-        byte[] expected = Local.seal(Local.Ciphers.AES_256_GCM, material, iv, NO_BYTES, plaintext).tag();
+        byte[] expected = sealed.tag();
         byte[] tag = encrypted.authenticatedEncryptionTag() == null ? NO_BYTES : encrypted.authenticatedEncryptionTag();
         s.note("the server takes it, with a tag of " + tag.length + " bytes");
+        Session.ensure(java.util.Arrays.equals(encrypted.data(), sealed.ciphertext()),
+            "the ciphertext is not the one OpenSSL computes");
         Session.ensure(tag.length >= 4 && tag.length <= expected.length && same(slice(expected, 0, tag.length), tag),
             "the tag is not the one OpenSSL computes");
     }
@@ -1958,6 +1974,18 @@ public final class Algorithms {
     /** A row of the table for a derivation method this suite only asks for. */
     private record OtherDerivation(String row, int method) {}
 
+    /**
+     * The Derivation Data of AWS Signature Version 4 are three, in order: the
+     * Date, the Region and the Service (KMIP 2.1, 7.12). It is HMAC with SHA-256.
+     */
+    private static Item awsParameters(String region) {
+        List<Item> fields = new ArrayList<>(List.of(hashing(HashingAlgorithm.SHA_256)));
+        for (String part : List.of("20150830", region, "iam")) {
+            fields.add(Item.bytes(Tag.DERIVATION_DATA, part.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        }
+        return Item.structure(Tag.DERIVATION_PARAMETERS, fields);
+    }
+
     private static void deriveOther(Session s, OtherDerivation wanted) throws Fail {
         byte[] material = Kit.bytes(75, 32);
         String base = derivationBase(s, material);
@@ -1965,15 +1993,21 @@ public final class Algorithms {
         byte[] data = Kit.bytes(77, 16);
         Item cryptographic = new Kit.Parameters().mode(BlockCipherMode.CBC).hash(HashingAlgorithm.SHA_256)
             .algorithm(CryptographicAlgorithm.AES).item();
-        byte[] key = derive(s, base, wanted.method(), derivationParameters(cryptographic, iv, data, null, null), 128);
+        boolean aws = wanted.method() == DerivationMethod.AWS_SIGNATURE_VERSION_4;
+        Item parameters = aws ? awsParameters("us-east-1")
+            : derivationParameters(cryptographic, iv, data, null, null);
+        byte[] key = derive(s, base, wanted.method(), parameters, 128);
         Session.ensure(key.length == 16, () -> "the derived key has " + key.length + " bytes");
         if (wanted.method() == DerivationMethod.ENCRYPT) {
             Session.ensure(same(key, Local.crypt(Local.Ciphers.AES_256_CBC, Local.Mode.ENCRYPT, material, iv, data,
                 false)), "the derived key is not the Derivation Data encrypted with the base key");
             return;
         }
-        byte[] other = derive(s, base, wanted.method(),
-            derivationParameters(cryptographic, iv, Kit.bytes(79, 16), null, null), 128);
+        Session.ensure(same(key, derive(s, base, wanted.method(), parameters, 128)),
+            "the same request gives another key");
+        byte[] other = derive(s, base, wanted.method(), aws ? awsParameters("eu-west-1")
+            : derivationParameters(cryptographic, iv, Kit.bytes(79, 16), null, null), 128);
+        Session.ensure(other.length == 16, () -> "the derived key has " + other.length + " bytes");
         Session.ensure(!same(key, other), "other Derivation Data gives the same key");
     }
 
@@ -2149,9 +2183,13 @@ public final class Algorithms {
         };
         for (OtherDerivation wanted : others) {
             // The standard leaves open what the others give (the counter, the
-            // label, how the date, region and service are told apart).
+            // label).
             String proof = wanted.method() == DerivationMethod.ENCRYPT ? "Get; compare with OpenSSL"
-                : "Get; the same with other Derivation Data, which must give another key";
+                : "Get; the same request again, which must give the same key; the same with other Derivation Data, "
+                    + "which must give another key";
+            String sent = wanted.method() == DerivationMethod.AWS_SIGNATURE_VERSION_4
+                ? "the method, SHA-256, Derivation Data: a date, a region and a service"
+                : "the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data";
             // [derivations/from-a-key]
             // The key is the one that is computed here in the same way if KMIP says enough to do
             // it; if not, the same request gives the same key, and other data another one.
@@ -2159,7 +2197,8 @@ public final class Algorithms {
             // more.
             // KMIP: Derive Key (6.1.14 in 2.0 and 2.1, 6.1.19 in 3.0); Derivation Parameters (7.8
             // in 2.0, 7.12 in 2.1, 7.13 in 3.0).
-            // It sends, in KMIP 2.1, for ENCRYPT (in the others change DerivationMethod):
+            // It sends, in KMIP 2.1, for ENCRYPT (in the others change BlockCipherMode,
+            // DerivationData, DerivationMethod, InitializationVector):
             //   <Operation type="Enumeration" value="DeriveKey"/>
             //   <RequestPayload>
             //     <ObjectType type="Enumeration" value="SymmetricKey"/>
@@ -2182,8 +2221,7 @@ public final class Algorithms {
             //     </Attributes>
             //   </RequestPayload>
             s.check(Area.DERIVATION, wanted.row(), "from an AES-256 key",
-                "Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, "
-                    + "Initialization Vector, Derivation Data; AES-128); " + proof,
+                "Register (AES-256, Derive Key); Activate; Derive Key (" + sent + "; AES-128); " + proof,
                 x -> deriveOther(x, wanted));
         }
     }
@@ -2287,6 +2325,7 @@ public final class Algorithms {
                 byte[] iv = Kit.childBytes(data, Tag.IV_COUNTER_NONCE);
                 Session.ensure(iv != null, "no IV/Counter/Nonce in Key Wrapping Data: nobody can unwrap it");
                 int body = wrapped.length > 16 ? wrapped.length - 16 : 0;
+                Kit.isSealed(iv, slice(wrapped, body, wrapped.length - body));
                 try {
                     return Local.open(Local.Ciphers.AES_256_GCM, kek, iv, NO_BYTES, slice(wrapped, 0, body),
                         slice(wrapped, body, wrapped.length - body));
@@ -2323,10 +2362,13 @@ public final class Algorithms {
     private record WrappingPair(String kek, byte[] kekMaterial, String key, byte[] keyMaterial) {}
 
     /** Registers the key encryption key and the key to wrap. */
-    private static WrappingPair wrappingPair(Session s) throws Fail {
+    private static WrappingPair wrappingPair(Session s, WrapScheme scheme) throws Fail {
+        // A server wraps only with Cryptographic Parameters that the wrapping
+        // key has as an attribute (KMIP 2.1, 7.18): those of the scheme.
         byte[] kekMaterial = Kit.bytes(81, 32);
         byte[] keyMaterial = Kit.bytes(82, 32);
-        String kek = Kit.registerSymmetric(s, CryptographicAlgorithm.AES, kekMaterial, Kit.WRAP_USAGE);
+        String kek = Kit.registerSymmetric(s, CryptographicAlgorithm.AES, kekMaterial, Kit.WRAP_USAGE,
+            scheme.parameters());
         String key = Kit.registerSymmetric(s, CryptographicAlgorithm.AES, keyMaterial, Kit.CIPHER_USAGE);
         return new WrappingPair(kek, kekMaterial, key, keyMaterial);
     }
@@ -2369,7 +2411,7 @@ public final class Algorithms {
     }
 
     private static void getWrappedAndUnwrap(Session s, WrapScheme scheme) throws Fail {
-        WrappingPair pair = wrappingPair(s);
+        WrappingPair pair = wrappingPair(s, scheme);
         Item spec = specification(s, pair.kek(), scheme.parameters(), EncodingOption.NO_ENCODING);
         Wrapped wrapped = getWrapped(s, pair.key(), spec);
         int method = Kit.childEnumeration(wrapped.data(), Tag.WRAPPING_METHOD);
@@ -2382,7 +2424,7 @@ public final class Algorithms {
     }
 
     private static void exportWrappedAndUnwrap(Session s, WrapScheme scheme) throws Fail {
-        WrappingPair pair = wrappingPair(s);
+        WrappingPair pair = wrappingPair(s, scheme);
         ExportRequest request = new ExportRequest().uniqueIdentifier(pair.key())
             .keyWrappingSpecification(specification(s, pair.kek(), scheme.parameters(), EncodingOption.NO_ENCODING));
         Kit.Exported out = Kit.export(s, request);
@@ -2456,7 +2498,7 @@ public final class Algorithms {
 
     /** Get wrapped with AES Key Wrap with Padding and this Encoding Option (0: none), unwrapped locally. */
     private static Encoded getEncoded(Session s, int encoding, boolean noteEncoding) throws Fail {
-        WrappingPair pair = wrappingPair(s);
+        WrappingPair pair = wrappingPair(s, WrapScheme.KEY_WRAP_PADDED);
         Wrapped wrapped = getWrapped(s, pair.key(),
             specification(s, pair.kek(), WrapScheme.KEY_WRAP_PADDED.parameters(), encoding));
         if (noteEncoding) {
@@ -2500,10 +2542,10 @@ public final class Algorithms {
     };
 
     private static void rsaGetWrapped(Session s, RsaWrapping wanted) throws Fail {
-        Kit.Pair pair = Objects.registerRsa(s);
+        String publicId = Objects.registerRsaPublic(s, wanted.parameters());
         byte[] keyMaterial = Kit.bytes(87, 32);
         String key = Kit.registerSymmetric(s, CryptographicAlgorithm.AES, keyMaterial, Kit.CIPHER_USAGE);
-        Item spec = specification(s, pair.publicId(), wanted.parameters(), EncodingOption.NO_ENCODING);
+        Item spec = specification(s, publicId, wanted.parameters(), EncodingOption.NO_ENCODING);
         Wrapped answer = getWrapped(s, key, spec);
         expectEncoding(answer.data(), EncodingOption.NO_ENCODING);
         byte[] wrapped = answer.bytes();
@@ -2555,8 +2597,10 @@ public final class Algorithms {
         } catch (Fail f) {
             throw Fail.wrong("OpenSSL cannot unwrap the rest with RFC 5649");
         }
-        Session.ensure(same(unwrapped, Local.privateKeyToPkcs8(Local.rsa().getPrivate())),
-            "what OpenSSL unwraps is not the key");
+        // Its bytes may be others: PKCS#8 has more than one way to write a key.
+        java.security.PrivateKey key = Objects.privateOf(s,
+            Kit.makeKeyBlock(KeyFormatType.PKCS_8, unwrapped, CryptographicAlgorithm.RSA, 2048));
+        Session.ensure(Local.publicEquals(key, Local.rsa().getPrivate()), "what OpenSSL unwraps is not the key");
     }
 
     private static void rsaRegisterWrapped(Session s) throws Fail {
@@ -2617,9 +2661,10 @@ public final class Algorithms {
     private static void getWithMac(Session s) throws Fail {
         byte[] macMaterial = Kit.bytes(90, 32);
         byte[] keyMaterial = Kit.bytes(91, 32);
-        String macKey = Kit.registerSymmetric(s, CryptographicAlgorithm.HMAC_SHA256, macMaterial, Kit.MAC_USAGE);
-        String key = Kit.registerSymmetric(s, CryptographicAlgorithm.AES, keyMaterial, Kit.CIPHER_USAGE);
         Item parameters = new Kit.Parameters().algorithm(CryptographicAlgorithm.HMAC_SHA256).item();
+        String macKey = Kit.registerSymmetric(s, CryptographicAlgorithm.HMAC_SHA256, macMaterial, Kit.MAC_USAGE,
+            parameters);
+        String key = Kit.registerSymmetric(s, CryptographicAlgorithm.AES, keyMaterial, Kit.CIPHER_USAGE);
         Item spec = Item.structure(Tag.KEY_WRAPPING_SPECIFICATION,
             Item.enumeration(Tag.WRAPPING_METHOD, WrappingMethod.MAC_SIGN),
             keyInformation(s, Tag.MAC_SIGNATURE_KEY_INFORMATION, macKey, parameters),
@@ -2685,7 +2730,8 @@ public final class Algorithms {
             //     </KeyWrappingSpecification>
             //   </RequestPayload>
             s.check(area, wanted.row(), "Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
-                "Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the "
+                "Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key "
+                    + "(AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the "
                     + "wrapping key, the mode, No Encoding); unwrap with OpenSSL",
                 x -> getWrappedAndUnwrap(x, scheme));
             if (scheme == WrapScheme.KEY_WRAP) {
@@ -2717,7 +2763,8 @@ public final class Algorithms {
             //     </KeyWrappingSpecification>
             //   </RequestPayload>
             s.check(area, wanted.row(), "Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
-                "Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping Specification: Encrypt, "
+                "Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key "
+                    + "(AES-256); Activate; Export (Key Wrapping Specification: Encrypt, "
                     + "the wrapping key, the mode, No Encoding); unwrap with OpenSSL",
                 x -> exportWrappedAndUnwrap(x, scheme));
             // [wrapping/aes-register]
@@ -2835,7 +2882,8 @@ public final class Algorithms {
         //     </KeyWrappingSpecification>
         //   </RequestPayload>
         s.check(Area.WRAPPING, "Encoding Option: TTLV Encoding", "Get wrapped, Encoding Option TTLV Encoding",
-            "Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: Encrypt, AES Key Wrap with "
+            "Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key; "
+                + "Activate; Get (Key Wrapping Specification: Encrypt, AES Key Wrap with "
                 + "Padding, TTLV Encoding); unwrap with OpenSSL; decode the TTLV",
             Algorithms::ttlvEncodingAsked);
         // [wrapping/encoding-option-ttlv-encoding/get-wrapped-with-no-encoding-option]
@@ -2861,7 +2909,8 @@ public final class Algorithms {
         //   </RequestPayload>
         s.check(Area.WRAPPING, "Encoding Option: TTLV Encoding",
             "Get wrapped with no Encoding Option (the standard's default is TTLV Encoding)",
-            "Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: Encrypt, AES Key Wrap with "
+            "Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key; "
+                + "Activate; Get (Key Wrapping Specification: Encrypt, AES Key Wrap with "
                 + "Padding, no Encoding Option); unwrap with OpenSSL; decode the TTLV",
             Algorithms::ttlvEncodingByDefault);
 
@@ -2899,7 +2948,8 @@ public final class Algorithms {
             //   </RequestPayload>
             s.check(Catalogue.areaOf(wanted.row(), Area.WRAPPING), wanted.row(),
                 "Get wrapped (" + wanted.variant() + "); unwrap with OpenSSL",
-                "Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key Wrapping "
+                "Register an RSA-2048 public key made here (with the parameters as its Cryptographic Parameters) "
+                    + "and an AES-256 key; Activate; Get (Key Wrapping "
                     + "Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL",
                 x -> rsaGetWrapped(x, wanted));
         }
@@ -3031,7 +3081,8 @@ public final class Algorithms {
         //     </KeyWrappingSpecification>
         //   </RequestPayload>
         s.check(Area.WRAPPING, "Wrapping Method: MAC/sign", "Get with a MAC over the key",
-            "Register an HMAC-SHA256 key and an AES-256 key; Activate; Get (Key Wrapping Specification: MAC/sign, "
+            "Register an HMAC-SHA256 key (with the parameters as its Cryptographic Parameters) and an "
+                + "AES-256 key; Activate; Get (Key Wrapping Specification: MAC/sign, "
                 + "MAC/Signature Key Information, No Encoding); compare the key and the MAC with OpenSSL",
             Algorithms::getWithMac);
     }

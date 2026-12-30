@@ -32,7 +32,7 @@ supported: its health classes are elsewhere.
 <dependency>
   <groupId>io.github.kmipkit</groupId>
   <artifactId>kmipkit-spring-boot-starter</artifactId>
-  <version>1.6.0</version>
+  <version>1.6.1</version>
 </dependency>
 ```
 
@@ -105,7 +105,7 @@ Spring reads each setting from the environment too: `KMIPKIT_HOST`,
 | Setting | Default | What it is |
 |---|---|---|
 | `kmipkit.host` | none: required | The server. |
-| `kmipkit.port` | 5696, also over HTTPS, which Cosmian KMS has on 9998 | Its port. |
+| `kmipkit.port` | 5696, also over HTTPS, which Eviden KMS (formerly Cosmian KMS) has on 9998 | Its port. |
 | `kmipkit.ca` | the system's | The CA certificates (PEM) the server is verified with. |
 | `kmipkit.cert`, `kmipkit.key` | none | The client certificate and its key (PEM), together. |
 | `kmipkit.key-passphrase` | none | The passphrase of the key, when it is encrypted. From 1.5.0 on. |

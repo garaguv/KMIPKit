@@ -174,8 +174,16 @@ async function expectAttribute(s: Session, identifier: string, expected: Item): 
 async function createWith(s: Session, attribute: Item): Promise<string | null> {
   const attributes = new Attributes()
     .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
-    .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 256)
-    .addItem(attribute.clone());
+    .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 256);
+  // The server sets the Protection Storage Mask (KMIP 2.1, 4.44): the client
+  // says in Protection Storage Masks which it takes, here each one of these.
+  const storage = attribute.tag === Tag.PROTECTION_STORAGE_MASK;
+  if (!storage) {
+    attributes.addItem(attribute.clone());
+  }
+  const protectionStorageMasks = storage
+    ? [ProtectionStorageMask.SOFTWARE, ProtectionStorageMask.HARDWARE]
+    : null;
   // A key has one Cryptographic Usage Mask: the one being tried, if that is
   // the attribute.
   if (attribute.tag !== Tag.CRYPTOGRAPHIC_USAGE_MASK) {
@@ -183,7 +191,7 @@ async function createWith(s: Session, attribute: Item): Promise<string | null> {
   }
   const created = await s.go(
     'Create',
-    new CreateRequest({ objectType: ObjectType.SYMMETRIC_KEY, attributes }),
+    new CreateRequest({ objectType: ObjectType.SYMMETRIC_KEY, attributes, protectionStorageMasks }),
   );
   if (created === null) {
     return null;
@@ -517,10 +525,10 @@ const CLIENT_ATTRIBUTES = [
   },
   {
     row: 'Protection Storage Mask',
-    printed: 'ProtectionStorageMask(ProtectionStorageMask(9))',
+    printed: 'ProtectionStorageMask(ProtectionStorageMask(3))',
     tag: Tag.PROTECTION_STORAGE_MASK,
     kind: ValueKind.MASK,
-    number: ProtectionStorageMask.SOFTWARE | ProtectionStorageMask.ON_SYSTEM,
+    number: ProtectionStorageMask.SOFTWARE | ProtectionStorageMask.HARDWARE,
     settable: Settable.AT_CREATION,
   },
   {
@@ -653,8 +661,58 @@ async function setOnAnExistingObject(s: Session, argument: ClientAttribute): Pro
   return await expectAttribute(s, identifier, attribute);
 }
 
+/**
+ * Every object has a Protection Storage Mask, so that there is none without
+ * it: a key is found by the mask it has, and not by the other one.
+ */
+async function locateByStorage(s: Session, attribute: Item): Promise<boolean> {
+  const identifier = await createWith(s, attribute);
+  if (identifier === null) {
+    return false;
+  }
+  const found = await readAttribute(s, identifier, referenceTo(attribute));
+  if (found === null) {
+    return false;
+  }
+  const its = kit.itemsGet(found, Tag.PROTECTION_STORAGE_MASK);
+  if (its === null) {
+    return s.failWrong('Get Attributes does not return the attribute');
+  }
+  if (!s.ensure(has([its], attribute), `it has ${kit.itemLine(its)}`)) {
+    return false;
+  }
+  const mine = its.getInteger() ?? 0;
+  // One that has both is not found by a third.
+  const other = (attribute.getInteger() ?? 0) & ~mine || ProtectionStorageMask.ON_PROCESSOR;
+  for (const [mask, finds] of [[mine, true] as const, [other, false] as const]) {
+    const located = await s.go(
+      'Locate',
+      new LocateRequest({
+        attributes: new Attributes().addMask(Tag.PROTECTION_STORAGE_MASK, mask),
+      }),
+    );
+    if (located === null) {
+      return false;
+    }
+    const there = (located.uniqueIdentifiers || []).some((each) => each === identifier);
+    const how = finds ? 'does not find' : 'finds';
+    if (
+      !s.ensure(
+        there === finds,
+        `Locate by the Protection Storage Mask ${mask} ${how} the key, which has ${mine}`,
+      )
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
 async function locateBy(s: Session, argument: ClientAttribute): Promise<boolean> {
   let attribute = attributeOf(s, argument);
+  if (argument.tag === Tag.PROTECTION_STORAGE_MASK) {
+    return locateByStorage(s, attribute);
+  }
   let withIt: string | null;
   if (argument.tag === Tag.ROTATE_NAME && s.way === Way.FLEXIBLE) {
     withIt = await kit.createAes(s, 256, CIPHER_USAGE);
@@ -699,8 +757,11 @@ async function locateBy(s: Session, argument: ClientAttribute): Promise<boolean>
 
 async function setByTheClient(s: Session): Promise<void> {
   for (const attribute of CLIENT_ATTRIBUTES) {
-    let sent =
-      `Create (AES-256, the attribute ${attribute.printed}); Get Attributes (the ` + 'attribute)';
+    const storage = attribute.tag === Tag.PROTECTION_STORAGE_MASK;
+    const given = storage
+      ? 'Protection Storage Masks: Software, Hardware'
+      : `the attribute ${attribute.printed}`;
+    let sent = `Create (AES-256, ${given}); Get Attributes (the attribute)`;
     // [attributes/set-with-create]
     // The server keeps the attribute that the Create gives, and Get Attributes gives it back with
     // the same value.
@@ -758,12 +819,14 @@ async function setByTheClient(s: Session): Promise<void> {
       );
     }
 
-    sent =
-      `Create (AES-256, the attribute ${attribute.printed}); Create another without ` +
-      'it; Locate (the attribute)';
+    const then = storage
+      ? 'Get Attributes (the attribute); Locate (the attribute); ' +
+        'Locate (the other mask, which must not find it)'
+      : 'Create another without it; Locate (the attribute)';
+    sent = `Create (AES-256, ${given}); ${then}`;
     // [operations/locate/by-attribute]
     // Of two keys, Locate finds the one that has the attribute, and not the other.
-    // It makes 27 checks: by Activation Date | by Alternative Name | by Application Specific
+    // It makes 28 checks: by Activation Date | by Alternative Name | by Application Specific
     // Information | by Comment | and more.
     // KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
     // It sends, in KMIP 2.1, for by Activation Date (in the others change ActivationDate,
@@ -774,7 +837,15 @@ async function setByTheClient(s: Session): Promise<void> {
     //       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
     //     </Attributes>
     //   </RequestPayload>
-    await s.check(Area.OPERATION, 'Locate', `by ${attribute.row}`, sent, locateBy, attribute);
+    const beside = attribute.row === 'Name' ? ', beside a key without it' : '';
+    await s.check(
+      Area.OPERATION,
+      'Locate',
+      `by ${attribute.row}${beside}`,
+      sent,
+      locateBy,
+      attribute,
+    );
   }
 }
 
@@ -1039,7 +1110,10 @@ function isActive(attribute: Item | null): boolean {
 }
 
 function isDestroyed(attribute: Item | null): boolean {
-  return isEnumeration(attribute, State.DESTROYED);
+  return (
+    isEnumeration(attribute, State.DESTROYED) ||
+    isEnumeration(attribute, State.DESTROYED_COMPROMISED)
+  );
 }
 
 interface ServerAttribute {
@@ -1319,7 +1393,14 @@ async function setByTheServerBody(s: Session, wanted: ServerAttribute): Promise<
   if (wanted.expected === null) {
     return true;
   }
-  return s.ensure(wanted.expected(attribute), `the attribute is ${kit.itemLine(attribute)}`);
+  // In KMIP 3.0 Revoke leaves the object Compromised whatever the reason
+  // (6.1.51), and State only for a compromise (4.67).
+  const compromised =
+    wanted.tag === Tag.STATE && isEnumeration(attribute, State.DESTROYED_COMPROMISED);
+  return s.ensure(
+    wanted.expected(attribute) && (!compromised || s.version >= Version.V3_0),
+    `the attribute is ${kit.itemLine(attribute)}`,
+  );
 }
 
 async function setByTheServer(s: Session): Promise<void> {

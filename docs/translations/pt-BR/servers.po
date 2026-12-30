@@ -166,8 +166,8 @@ msgid "The code is in the page of each language ([Rust](1), [C](2), [Java](3), [
 msgstr "O código está na página de cada linguagem ([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)). Os nomes de um produto são constantes, cada uma com seu fabricante (`cosmian::Attribute::RequestedValidityDays`). Nenhum é jamais enviado a menos que o programa o dê."
 
 #: docs/vendors.md
-msgid "Those of each product are in [What is included](1). The ones of Cosmian KMS have the *Vendor Identification* `cosmian`, the server's default. A server started with another (`KMS_VENDOR_IDENTIFICATION`) takes that one instead, and the program then writes the pair itself."
-msgstr "Os de cada produto estão em [O que está incluído](1). Os do Cosmian KMS têm a *Vendor Identification* `cosmian`, a padrão do servidor. Um servidor iniciado com outra (`KMS_VENDOR_IDENTIFICATION`) usa essa em vez dela, e o programa então escreve ele mesmo o par."
+msgid "Those of each product are in [What is included](1). The ones of Eviden KMS (formerly Cosmian KMS) have the *Vendor Identification* `cosmian`, the server's default. A server started with another (`KMS_VENDOR_IDENTIFICATION`) takes that one instead, and the program then writes the pair itself."
+msgstr "Os de cada produto estão em [O que está incluído](1). Os do Eviden KMS (antigo Cosmian KMS) têm a *Vendor Identification* `cosmian`, a padrão do servidor. Um servidor iniciado com outra (`KMS_VENDOR_IDENTIFICATION`) usa essa em vez dela, e o programa então escreve ele mesmo o par."
 
 #: docs/vendors.md
 msgid "Vendor structures by name"
@@ -178,8 +178,8 @@ msgid "**What a structure of a vendor has today** is its tag, as a constant of e
 msgstr "**O que uma estrutura de um fabricante tem hoje** é sua tag, como uma constante de todas as linguagens, e na documentação dessa constante os nomes de seus campos (`fields` do arquivo). Um programa põe os campos e os lê por suas tags: `acme::Tag::RackLocation.structure(fields)` em Rust, `Item.structure(tag, ...)` nas outras."
 
 #: docs/vendors.md
-msgid "A type with the fields by name is not made from the file: it is code, written by hand in the library, for a structure that many programs need. Cosmian KMS has one (`crates/kmipkit/src/vendors/structures/`): *Certificate Attributes*, the subject and issuer of *Certify*, with the 24 fields of KMIP 2.1 §4.6 by name. The server refuses the structure unless every field is in it, the empty ones too, and the type writes them all ([interop.md](1))."
-msgstr "Um tipo com os campos por nome não é feito a partir do arquivo: é código, escrito à mão na biblioteca, para uma estrutura de que muitos programas precisam. O Cosmian KMS tem um (`crates/kmipkit/src/vendors/structures/`): *Certificate Attributes*, o sujeito e o emissor de *Certify*, com os 24 campos do KMIP 2.1 §4.6 por nome. O servidor recusa a estrutura a menos que todos os campos estejam nela, também os vazios, e o tipo escreve todos ([interop.md](1))."
+msgid "A type with the fields by name is not made from the file: it is code, written by hand in the library, for a structure that many programs need. Eviden KMS has one (`crates/kmipkit/src/vendors/structures/`): *Certificate Attributes*, the subject and issuer of *Certify*, with the 24 fields of KMIP 2.1 §4.6 by name. The server refuses the structure unless every field is in it, the empty ones too, and the type writes them all ([interop.md](1))."
+msgstr "Um tipo com os campos por nome não é feito a partir do arquivo: é código, escrito à mão na biblioteca, para uma estrutura de que muitos programas precisam. O Eviden KMS tem um (`crates/kmipkit/src/vendors/structures/`): *Certificate Attributes*, o sujeito e o emissor de *Certify*, com os 24 campos do KMIP 2.1 §4.6 por nome. O servidor recusa a estrutura a menos que todos os campos estejam nela, também os vazios, e o tipo escreve todos ([interop.md](1))."
 
 #: docs/vendors.md
 msgid "Every language has it: Rust `kmipkit::vendors::cosmian::CertificateAttributes` ([vendors](1)), C `kmip_item_cosmian_certificate_attributes` ([vendors](2)), Java `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](3)), C# `KmipKit.Vendors.Cosmian.CertificateAttributes` ([vendors](4)), C++ `kmipkit::vendors::cosmian::CertificateAttributes` ([vendors](5)), Python `kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](6)), Go `cosmian.CertificateAttributes` ([vendors](7)) and Node.js `Cosmian.certificateAttributes` ([vendors](8))."
@@ -210,8 +210,8 @@ msgid "With a version, a request that uses something of that vendor which the ve
 msgstr "Com uma versão, uma requisição que usa algo desse fabricante que a versão não tem falha com `Error::NotInProduct` (tipo `InvalidRequest`), antes de enviar qualquer coisa. “Não tem” significa: anterior a uma linha marcada `introduced`, ou posterior a seu `until`. Uma linha marcada `verified` não diz nada das versões mais antigas, portanto nunca falha para elas, e o mesmo com uma que não diz nenhuma versão. Os itens de outros fabricantes, e os números que nenhuma tabela tem, não são julgados."
 
 #: docs/vendors.md
-msgid "The Profiles give no name to a vendor's item: it is written in hexadecimal (`{\"tag\":\"0x540001\", ...}`, `\"value\":\"0x80000001\"`), which is what this library writes by default. A product may write, and only read, its own names: Cosmian KMS 5.30.0 reads its *Certificate Attributes* only by name ([interop.md](1))."
-msgstr "Os Profiles não dão nome ao item de um fabricante: é escrito em hexadecimal (`{\"tag\":\"0x540001\", ...}`, `\"value\":\"0x80000001\"`), que é o que esta biblioteca escreve por padrão. Um produto pode escrever, e só ler, seus próprios nomes: o Cosmian KMS 5.30.0 só lê seus *Certificate Attributes* pelo nome ([interop.md](1))."
+msgid "The Profiles give no name to a vendor's item: it is written in hexadecimal (`{\"tag\":\"0x540001\", ...}`, `\"value\":\"0x80000001\"`), which is what this library writes by default. A product may write, and only read, its own names: Eviden KMS 5.30.0 reads its *Certificate Attributes* only by name ([interop.md](1))."
+msgstr "Os Profiles não dão nome ao item de um fabricante: é escrito em hexadecimal (`{\"tag\":\"0x540001\", ...}`, `\"value\":\"0x80000001\"`), que é o que esta biblioteca escreve por padrão. Um produto pode escrever, e só ler, seus próprios nomes: o Eviden KMS 5.30.0 só lê seus *Certificate Attributes* pelo nome ([interop.md](1))."
 
 #: docs/vendors.md
 msgid "**Reading.** The text is converted before anyone can say whose a name is, so this is the one thing a connection must know: with `.vendor(..)`, the names of that vendor are read, after those of KMIP. Hexadecimal is always read."
@@ -222,8 +222,8 @@ msgid "**Writing.** `.extension_names(ExtensionNames::ByName)` writes the items 
 msgstr "**Escrever.** `.extension_names(ExtensionNames::ByName)` escreve pelo nome os itens dos fabricantes declarados; o valor padrão, `Hexadecimal`, é a forma do padrão KMIP. Uma chamada ou um lote pode dizê-lo para sua própria mensagem (`client.certify(..).extension_names(ExtensionNames::ByName)`), e o perfil do servidor pode dizê-lo para a conexão."
 
 #: docs/vendors.md
-msgid "A vendor's name that KMIP also uses stays with KMIP (the table leaves its `wire_name` empty, and generation fails otherwise): Cosmian KMS calls its `88800006` *X25519MLKEM768*, the name KMIP 3.0 gives to `0000005C`."
-msgstr "Um nome de um fabricante que o KMIP também usa fica com o KMIP (a tabela deixa vazio seu `wire_name`, e a geração falha se não é assim): o Cosmian KMS chama seu `88800006` de *X25519MLKEM768*, o nome que o KMIP 3.0 dá a `0000005C`."
+msgid "A vendor's name that KMIP also uses stays with KMIP (the table leaves its `wire_name` empty, and generation fails otherwise): Eviden KMS calls its `88800006` *X25519MLKEM768*, the name KMIP 3.0 gives to `0000005C`."
+msgstr "Um nome de um fabricante que o KMIP também usa fica com o KMIP (a tabela deixa vazio seu `wire_name`, e a geração falha se não é assim): o Eviden KMS chama seu `88800006` de *X25519MLKEM768*, o nome que o KMIP 3.0 dá a `0000005C`."
 
 #: docs/vendors.md
 msgid "A transport built by hand, and an item encoded on its own, take the same choices as a *naming* (which also says which of the forms the Profiles allow KMIP's own items are written in: [profiles.md](1)); each language's vendors page says how."
@@ -518,8 +518,8 @@ msgid "[Rust](1) (feature `profile-files`)"
 msgstr "[Rust](1) (feature `profile-files`)"
 
 #: docs/vendors.md
-msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded ([the versions of the format](1)). Loaded once, it also serves [crypto-agility](2), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`)."
-msgstr "Dá o nome do produto, e a partir de então a biblioteca conhece o produto por esse nome como conhece o Cosmian KMS: seus nomes em JSON e XML, o texto de uma mensagem para uma pessoa, a verificação da versão. O que o programa não recebe são constantes: pede um número por seu nome (`vendor_tag`, `vendor_value`), ou escreve as suas. Um programa Rust também pode descrever o produto com os tipos da biblioteca, em seu próprio código. Um arquivo escrito para o KMIPKit 1.5.0 continua sendo carregado ([as versões do formato](1)). Carregado uma vez, serve também à [agilidade criptográfica](2), a partir da 1.6.0, seja qual for das duas bibliotecas a que se usa primeiro (em C, depois de uma chamada de `kmip_loaded_also(kmip_agility_loaded)`)."
+msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Eviden KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded ([the versions of the format](1)). Loaded once, it also serves [crypto-agility](2), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`)."
+msgstr "Dá o nome do produto, e a partir de então a biblioteca conhece o produto por esse nome como conhece o Eviden KMS: seus nomes em JSON e XML, o texto de uma mensagem para uma pessoa, a verificação da versão. O que o programa não recebe são constantes: pede um número por seu nome (`vendor_tag`, `vendor_value`), ou escreve as suas. Um programa Rust também pode descrever o produto com os tipos da biblioteca, em seu próprio código. Um arquivo escrito para o KMIPKit 1.5.0 continua sendo carregado ([as versões do formato](1)). Carregado uma vez, serve também à [agilidade criptográfica](2), a partir da 1.6.0, seja qual for das duas bibliotecas a que se usa primeiro (em C, depois de uma chamada de `kmip_loaded_also(kmip_agility_loaded)`)."
 
 #: docs/vendors.md
 msgid "What is included"
@@ -678,8 +678,8 @@ msgid "On a key of an HSM"
 msgstr "Em uma chave de um HSM"
 
 #: docs/vendors.md
-msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked ([interop.md](1)). One vendor attribute, `hsm-label`, was `introduced` in 5.31.0. The product documents its vendor attributes in [a page of its own](2), which is of its version in development: it also has some that 5.31.0 does not have, or that no request of a client uses, and those are not here."
-msgstr "As linhas da Cosmian são `verified` na 5.30.0: foram lidas de seu código-fonte nessa tag e nenhuma versão mais antiga foi verificada ([interop.md](1)). Um atributo de fabricante, `hsm-label`, foi `introduced` na 5.31.0. O produto documenta seus atributos de fabricante em [uma página própria](2), que é de sua versão em desenvolvimento: ela também tem alguns que a 5.31.0 não tem, ou que nenhuma requisição de um cliente usa, e esses não estão aqui."
+msgid "Eviden KMS's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked ([interop.md](1)). One vendor attribute, `hsm-label`, was `introduced` in 5.31.0. The product documents its vendor attributes in [a page of its own](2), which is of its version in development: it also has some that 5.31.0 does not have, or that no request of a client uses, and those are not here."
+msgstr "As linhas do Eviden KMS são `verified` na 5.30.0: foram lidas de seu código-fonte nessa tag e nenhuma versão mais antiga foi verificada ([interop.md](1)). Um atributo de fabricante, `hsm-label`, foi `introduced` na 5.31.0. O produto documenta seus atributos de fabricante em [uma página própria](2), que é de sua versão em desenvolvimento: ela também tem alguns que a 5.31.0 não tem, ou que nenhuma requisição de um cliente usa, e esses não estão aqui."
 
 #: docs/vendors.md
 msgid "Vendor items are kept at two places: the fields of a response payload and the attributes. A vendor field inside another structure of KMIP (a *Key Block*, for example) is still an unexpected field."
@@ -714,8 +714,8 @@ msgid "KMIP servers differ: in the forms they read where KMIP allows two, and in
 msgstr "Os servidores KMIP diferem: nas formas que leem onde o KMIP permite duas, e no que fazem onde não seguem o KMIP. Esta biblioteca faz o que diz o KMIP a menos que se diga outra coisa, e guarda o que cada servidor conhecido precisa em um **perfil**: as configurações que fazem o cliente funcionar com um produto em uma versão, cada uma com o motivo."
 
 #: docs/profiles.md
-msgid "The examples of this page use the profile of Cosmian KMS 5.30.0 because it was the first one written. Nothing here is particular to it: any profile, built in or loaded from a file, is used the same way."
-msgstr "Os exemplos desta página usam o perfil do Cosmian KMS 5.30.0 porque foi o primeiro que se escreveu. Nada aqui é particular dele: qualquer perfil, incorporado ou carregado de um arquivo, é usado do mesmo modo."
+msgid "The examples of this page use the profile of Eviden KMS (formerly Cosmian KMS) 5.30.0 because it was the first one written. Nothing here is particular to it: any profile, built in or loaded from a file, is used the same way."
+msgstr "Os exemplos desta página usam o perfil do Eviden KMS (antigo Cosmian KMS) 5.30.0 porque foi o primeiro que se escreveu. Nada aqui é particular dele: qualquer perfil, incorporado ou carregado de um arquivo, é usado do mesmo modo."
 
 #: docs/profiles.md
 msgid "[Three levels](1): the call, the connection, the profile, the standard."
@@ -1042,12 +1042,44 @@ msgid "Cosmian KMS"
 msgstr "Cosmian KMS"
 
 #: docs/profiles.md
-msgid "[Cosmian KMS](1); 5.31.0 needs the same"
-msgstr "[Cosmian KMS](1); a 5.31.0 precisa do mesmo"
+msgid "[Eviden KMS](1); 5.31.0 needs the same"
+msgstr "[Eviden KMS](1); a 5.31.0 precisa do mesmo"
+
+#: docs/profiles.md
+msgid "`profiles::keytend_kmip_server(version)`, from 1.6.1 on"
+msgstr "`profiles::keytend_kmip_server(version)`, a partir da 1.6.1"
+
+#: docs/profiles.md
+msgid "keytend-kmip-server"
+msgstr "keytend-kmip-server"
+
+#: docs/profiles.md
+msgid "0.10.0, measured in its release candidate 0.10.0-rc.1"
+msgstr "0.10.0, medida em sua versão candidata 0.10.0-rc.1"
+
+#: docs/profiles.md
+msgid "[Nothing](1). In JSON and XML, a call that sends a *Rotate Name Type* or an *OTP Digest* says `EnumerationNames::Hexadecimal`: the server does not read those two by name"
+msgstr "[Nada](1). Em JSON e XML, uma chamada que envia um *Rotate Name Type* ou um *OTP Digest* diz `EnumerationNames::Hexadecimal`: o servidor não lê esses dois pelo nome"
+
+#: docs/profiles.md
+msgid "`profiles::pykmip(version)`, from 1.6.1 on"
+msgstr "`profiles::pykmip(version)`, a partir da 1.6.1"
+
+#: docs/profiles.md
+msgid "PyKMIP"
+msgstr "PyKMIP"
+
+#: docs/profiles.md
+msgid "[Nothing](1)"
+msgstr "[Nada](1)"
 
 #: docs/profiles.md
 msgid "Utimaco ESKM"
 msgstr "Utimaco ESKM"
+
+#: docs/profiles.md
+msgid "**A profile that sets nothing says that the server was measured and needs nothing beyond KMIP.** A connection with it writes and reads as one without a profile. It is for a program whose configuration names the server, and to know that it was measured: [the hints](1), which say what may help, do not name it."
+msgstr "**Um perfil que não define nada diz que o servidor foi medido e não precisa de nada além do KMIP.** Uma conexão com ele escreve e lê como uma sem perfil. É para um programa cuja configuração nomeia o servidor, e para saber que ele foi medido: [as dicas](1), que dizem o que pode ajudar, não o nomeiam."
 
 #: docs/profiles.md
 msgid "A server that is not in the table gets its profile from a file ([loading one](1)), which [the probe](2) writes."
@@ -1102,8 +1134,8 @@ msgid "When there is none for that version: the profile of the nearest **older**
 msgstr "Quando não há nenhum para essa versão: o perfil da versão conhecida **anterior** mais próxima; de dois para essa versão, o primeiro na ordem de `profiles` (os carregados antes dos incorporados). Nunca um para este servidor: um servidor mais novo pode ter corrigido aquilo que ele contorna, ou quebrado outra coisa. Só o programa pode decidir experimentá-lo, como com `UnknownVersion`."
 
 #: docs/profiles.md
-msgid "Texts are compared whole, without regard to ASCII case. A server whose answer no profile recognises gives what it said, and no product. A refusal of *Query*, or an answer that cannot be read, is the error of that call. `profiles::identify(&answer)` does the same with an answer to *Query* the program already has: over the asynchronous client, a pool, or a *Query* of its own. The asynchronous client also has `detect_profile().await`, and so has the asynchronous pool of each language: `kmip_async_detect_profile` in C (its completion receives the `kmip_detected`), `pool.detectProfile()` in Java (a future), `await pool.DetectProfileAsync()` in C#, `pool.detect_profile()` in C++ (a future), `await pool.detect_profile()` in Python, `pool.DetectProfile(ctx)` in Go, `await pool.detectProfile()` in Node.js."
-msgstr "Os textos são comparados inteiros, sem distinguir maiúsculas e minúsculas ASCII. Um servidor cuja resposta nenhum perfil reconhece dá o que disse, e nenhum produto. Uma recusa de *Query*, ou uma resposta que não pode ser lida, é o erro dessa chamada. `profiles::identify(&answer)` faz o mesmo com uma resposta a *Query* que o programa já tem: pelo cliente assíncrono, um pool, ou um *Query* próprio. O cliente assíncrono também tem `detect_profile().await`, e também o pool assíncrono de cada linguagem: `kmip_async_detect_profile` em C (sua função de conclusão recebe o `kmip_detected`), `pool.detectProfile()` em Java (um future), `await pool.DetectProfileAsync()` em C#, `pool.detect_profile()` em C++ (um future), `await pool.detect_profile()` em Python, `pool.DetectProfile(ctx)` em Go, `await pool.detectProfile()` em Node.js."
+msgid "Texts are compared whole, without regard to ASCII case. A server whose answer no profile recognises gives what it said, and no product. So it is with three of the products of [the table](1), whose profiles have no `identifies`, since none says its version in *Server Version*: Utimaco ESKM, keytend-kmip-server (its *Vendor Identification* is `keytend-kmip-server`) and PyKMIP (`PyKMIP 0.11.0 Software Server`). The program names their profile. A refusal of *Query*, or an answer that cannot be read, is the error of that call. `profiles::identify(&answer)` does the same with an answer to *Query* the program already has: over the asynchronous client, a pool, or a *Query* of its own. The asynchronous client also has `detect_profile().await`, and so has the asynchronous pool of each language: `kmip_async_detect_profile` in C (its completion receives the `kmip_detected`), `pool.detectProfile()` in Java (a future), `await pool.DetectProfileAsync()` in C#, `pool.detect_profile()` in C++ (a future), `await pool.detect_profile()` in Python, `pool.DetectProfile(ctx)` in Go, `await pool.detectProfile()` in Node.js."
+msgstr "Os textos são comparados inteiros, sem distinguir maiúsculas e minúsculas ASCII. Um servidor cuja resposta nenhum perfil reconhece dá o que disse, e nenhum produto. É o que acontece com três dos produtos [da tabela](1), cujos perfis não têm `identifies`, já que nenhum diz sua versão em *Server Version*: Utimaco ESKM, keytend-kmip-server (sua *Vendor Identification* é `keytend-kmip-server`) e PyKMIP (`PyKMIP 0.11.0 Software Server`). O programa nomeia o perfil deles. Uma recusa de *Query*, ou uma resposta que não pode ser lida, é o erro dessa chamada. `profiles::identify(&answer)` faz o mesmo com uma resposta a *Query* que o programa já tem: pelo cliente assíncrono, um pool, ou um *Query* próprio. O cliente assíncrono também tem `detect_profile().await`, e também o pool assíncrono de cada linguagem: `kmip_async_detect_profile` em C (sua função de conclusão recebe o `kmip_detected`), `pool.detectProfile()` em Java (um future), `await pool.DetectProfileAsync()` em C#, `pool.detect_profile()` em C++ (um future), `await pool.detect_profile()` em Python, `pool.DetectProfile(ctx)` em Go, `await pool.detectProfile()` em Node.js."
 
 #: docs/profiles.md
 msgid "The [hints](1) say to detect: a request refused as malformed (*Invalid Message*, *Invalid Field* or no reason) in JSON or XML, on a connection without a profile, and every hint that names the profiles, point to `client.detect_profile()`."
@@ -1130,8 +1162,8 @@ msgid "**Loading the same profile twice gives the first.** The file of a built-i
 msgstr "**Carregar o mesmo perfil duas vezes dá o primeiro.** O arquivo de um perfil incorporado, carregado, dá o perfil incorporado."
 
 #: docs/profiles.md
-msgid "**One profile per product and version.** A profile of a product and version the library already has (built in or loaded) is refused, unless it says exactly the same: a loaded profile never replaces one. Another version of the same product is another profile, found by the same name."
-msgstr "**Um perfil por produto e versão.** Um perfil de um produto e de uma versão que a biblioteca já tem (incorporado ou carregado) é recusado, a menos que diga exatamente o mesmo: um perfil carregado nunca substitui um. Outra versão do mesmo produto é outro perfil, que se encontra pelo mesmo nome."
+msgid "**One profile per product and version.** A profile of a product and version the library already has (built in or loaded) is refused, unless it says exactly the same: a loaded profile never replaces one. The exception, from 1.6.1 on, is a built-in profile that says nothing, as that of PyKMIP (no setting, no vendor and no way to identify the server): the one that the program loads wins, and it is what `find` gives. Another version of the same product is another profile, found by the same name."
+msgstr "**Um perfil por produto e versão.** Um perfil de um produto e de uma versão que a biblioteca já tem (incorporado ou carregado) é recusado, a menos que diga exatamente o mesmo: um perfil carregado nunca substitui um. A exceção, a partir da 1.6.1, é um perfil incorporado que não diz nada, como o do PyKMIP (nenhuma configuração, nenhum fabricante e nenhuma maneira de identificar o servidor): prevalece o que o programa carrega, e é ele que `find` dá. Outra versão do mesmo produto é outro perfil, que se encontra pelo mesmo nome."
 
 #: docs/profiles.md
 msgid "**At most 256 profile files** are loaded in one program, since none is freed."
@@ -1170,8 +1202,8 @@ msgid "Standard default"
 msgstr "Valor padrão, do padrão KMIP"
 
 #: docs/profiles.md
-msgid "Example: the profile of Cosmian KMS 5.30.0"
-msgstr "Exemplo: o perfil do Cosmian KMS 5.30.0"
+msgid "Example: the profile of Eviden KMS 5.30.0"
+msgstr "Exemplo: o perfil do Eviden KMS 5.30.0"
 
 #: docs/profiles.md
 msgid "Tags of KMIP (§5.4.1.3, §5.5.1.3)"
@@ -1190,8 +1222,8 @@ msgid "Enumeration values (§5.4.1.6.7, §5.5.1.6.7)"
 msgstr "Valores de enumerações (§5.4.1.6.7, §5.5.1.6.7)"
 
 #: docs/profiles.md
-msgid "by name: `\"SymmetricKey\"`"
-msgstr "pelo nome: `\"SymmetricKey\"`"
+msgid "by name: `\"SymmetricKey\"`; from 1.6.1 on, in hexadecimal one that only a later version than that of the message defines"
+msgstr "pelo nome: `\"SymmetricKey\"`; a partir da 1.6.1, em hexadecimal um que só uma versão posterior à da mensagem define"
 
 #: docs/profiles.md
 msgid "`enumeration_names`: `EnumerationNames::Hexadecimal` writes `\"0x00000002\"`"
@@ -1202,8 +1234,8 @@ msgid "Masks (§5.4.1.6.4, §5.5.1.6.4)"
 msgstr "Máscaras (§5.4.1.6.4, §5.5.1.6.4)"
 
 #: docs/profiles.md
-msgid "the names of the bits: `\"Encrypt\\|Decrypt\"`, in XML `\"Encrypt Decrypt\"`"
-msgstr "os nomes dos bits: `\"Encrypt\\|Decrypt\"`, em XML `\"Encrypt Decrypt\"`"
+msgid "the names of the bits: `\"Encrypt\\|Decrypt\"`, in XML `\"Encrypt Decrypt\"`; a bit without a name in the version of the message in hexadecimal, and a mask with no other in JSON as a number"
+msgstr "os nomes dos bits: `\"Encrypt\\|Decrypt\"`, em XML `\"Encrypt Decrypt\"`; um bit sem nome na versão da mensagem, em hexadecimal, e uma máscara sem nenhum outro, em JSON, como um número"
 
 #: docs/profiles.md
 msgid "`mask_names`: `MaskNames::Number` writes `12`"
@@ -1698,8 +1730,8 @@ msgid "[Loading a file](1)"
 msgstr "[Carregar um arquivo](1)"
 
 #: docs/profiles/format.md
-msgid "The profile of Cosmian KMS, [`profiles/cosmian-kms/profile.yaml`](1), is a complete one."
-msgstr "O perfil do Cosmian KMS, [`profiles/cosmian-kms/profile.yaml`](1), é um completo."
+msgid "The profile of Eviden KMS (formerly Cosmian KMS), [`profiles/cosmian-kms/profile.yaml`](1), is a complete one."
+msgstr "O perfil do Eviden KMS (antigo Cosmian KMS), [`profiles/cosmian-kms/profile.yaml`](1), é um completo."
 
 #: docs/profiles/format.md
 msgid "One YAML document: a mapping with these keys and no others. **Every value is text**: `1.2.0`, `1` and `true` are the texts they spell, so a version needs no quotes (quotes are allowed). An empty value is no value. A text may span lines with a block scalar (`>-` folds the lines into one, `|` keeps them); a value marked \"one line\" may not."
@@ -1722,16 +1754,16 @@ msgid "How the answer to *Query* names the product, for [detection](1). A mappin
 msgstr "Como a resposta a *Query* nomeia o produto, para a [detecção](1). Um mapeamento, abaixo."
 
 #: docs/profiles/format.md
-msgid "The versions of the product the profile was prepared for: a list of at least one `major.minor.patch`, each once. Any other version is refused by the library, never guessed."
-msgstr "As versões do produto para as quais o perfil foi preparado: uma lista de pelo menos uma `major.minor.patch`, cada uma uma vez. Qualquer outra versão é recusada pela biblioteca, nunca adivinhada."
+msgid "The versions of the product the profile was prepared for: a list of at least one `major.minor.patch`, each once. Any other version is refused by the library, never guessed. One with a suffix (`0.10.0-rc.1`) is written without it (`0.10.0`), and `source` says which was measured."
+msgstr "As versões do produto para as quais o perfil foi preparado: uma lista de pelo menos uma `major.minor.patch`, cada uma uma vez. Qualquer outra versão é recusada pela biblioteca, nunca adivinhada. Uma com um sufixo (`0.10.0-rc.1`) se escreve sem ele (`0.10.0`), e `source` diz qual foi medida."
 
 #: docs/profiles/format.md
 msgid "Where what the profile says was measured."
 msgstr "Onde se mediu o que o perfil diz."
 
 #: docs/profiles/format.md
-msgid "A list of rows, below; it may be empty (`[]`)."
-msgstr "Uma lista de linhas, abaixo; pode estar vazia (`[]`)."
+msgid "A list of rows, below; it may be empty (`[]`): the product was measured and needs nothing beyond KMIP."
+msgstr "Uma lista de linhas, abaixo; pode estar vazia (`[]`): o produto foi medido e não precisa de nada além do KMIP."
 
 #: docs/profiles/format.md
 msgid "*Vendor Identification* of the answer to *Query*, compared whole, without regard to ASCII case. One line."
@@ -1902,8 +1934,8 @@ msgid "the same, with `version` null"
 msgstr "o mesmo, com `version` null"
 
 #: docs/profiles/format.md
-msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. Loaded once, it also serves [crypto-agility](1), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) says more."
-msgstr "Um perfil carregado pertence à biblioteca enquanto o programa está em execução: `find` e a detecção o veem como veem os incorporados. Carregar o mesmo perfil duas vezes dá o primeiro; um perfil de um produto e de uma versão que a biblioteca já tem é recusado a menos que diga exatamente o mesmo (o arquivo de um perfil incorporado, carregado, dá o incorporado); um programa carrega no máximo 256 arquivos de perfis. Carregado uma vez, serve também à [agilidade criptográfica](1), a partir da 1.6.0, seja qual for das duas bibliotecas a que se usa primeiro (em C, depois de uma chamada de `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) diz mais."
+msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one) or that one is built in and says nothing (no setting, no vendor, no `identifies`), and then the one loaded wins, from 1.6.1 on; a program loads at most 256 profile files. Loaded once, it also serves [crypto-agility](1), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) says more."
+msgstr "Um perfil carregado pertence à biblioteca enquanto o programa está em execução: `find` e a detecção o veem como veem os incorporados. Carregar o mesmo perfil duas vezes dá o primeiro; um perfil de um produto e de uma versão que a biblioteca já tem é recusado a menos que diga exatamente o mesmo (o arquivo de um perfil incorporado, carregado, dá o incorporado) ou que o que ela já tem seja incorporado e não diga nada (nenhuma configuração, nenhum fabricante, nenhum `identifies`), e então prevalece o carregado, a partir da 1.6.1; um programa carrega no máximo 256 arquivos de perfis. Carregado uma vez, serve também à [agilidade criptográfica](1), a partir da 1.6.0, seja qual for das duas bibliotecas a que se usa primeiro (em C, depois de uma chamada de `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) diz mais."
 
 #: docs/probe.md
 msgid "The profile probe: `kmipkit-probe`"
@@ -2070,8 +2102,8 @@ msgid "`kmipkit-probe` is also a [package of its own](1), from 0.1.0 on. Its [re
 msgstr "`kmipkit-probe` é também um [pacote próprio](1), a partir da 0.1.0. Suas [releases](2) têm o programa pronto para executar para Linux (x86-64 e arm64, com o OpenSSL 3 do sistema), macOS e Windows (o OpenSSL dentro), para quem não tem nenhuma dessas linguagens."
 
 #: docs/probe.md
-msgid "It tries KMIP over TLS (port 5696) and over HTTPS (port 5696 too, path `/kmip`) in TTLV, JSON and XML, in KMIP 3.0, 2.1 and 2.0, and leaves out what the server does not answer. Against Cosmian KMS 5.30.0, whose HTTPS is at another port (`--https-port 9998`), it takes some 20 seconds and 250 requests:"
-msgstr "Experimenta KMIP sobre TLS (porta 5696) e sobre HTTPS (também a porta 5696, caminho `/kmip`) em TTLV, JSON e XML, no KMIP 3.0, 2.1 e 2.0, e deixa de fora o que o servidor não responde. Contra o Cosmian KMS 5.30.0, cujo HTTPS está em outra porta (`--https-port 9998`), leva uns 20 segundos e 250 requisições:"
+msgid "It tries KMIP over TLS (port 5696) and over HTTPS (port 5696 too, path `/kmip`) in TTLV, JSON and XML, in KMIP 3.0, 2.1 and 2.0, and leaves out what the server does not answer. Against Eviden KMS (formerly Cosmian KMS) 5.30.0, whose HTTPS is at another port (`--https-port 9998`), it takes some 20 seconds and 250 requests:"
+msgstr "Experimenta KMIP sobre TLS (porta 5696) e sobre HTTPS (também a porta 5696, caminho `/kmip`) em TTLV, JSON e XML, no KMIP 3.0, 2.1 e 2.0, e deixa de fora o que o servidor não responde. Contra o Eviden KMS (antigo Cosmian KMS) 5.30.0, cujo HTTPS está em outra porta (`--https-port 9998`), leva uns 20 segundos e 250 requisições:"
 
 #: docs/probe.md
 msgid "On Windows, a server of the same machine that listens only in IPv4 is measured much faster as `--host 127.0.0.1` (with `--server-name localhost` if that is the name in its certificate): `localhost` is tried in IPv6 first, and Windows takes some two seconds to say that nobody listens there, each time the probe connects."
@@ -2206,8 +2238,8 @@ msgid "**It always cleans up, and then checks.** When the measure ends, fails, p
 msgstr "**Sempre limpa, e depois verifica.** Quando a medição termina, falha, entra em panic, ou é interrompida com Ctrl-C ou SIGTERM, ela destrói cada objeto que criou, o mais novo primeiro (com *Revoke* antes, onde o servidor não destrói um objeto ativo). Se *Destroy* falha por qualquer outra coisa, ou não é respondido, o servidor tem que dizer de novo que o objeto é da sonda antes que outra requisição o mude. Um objeto cujo *Create* não foi respondido, ou foi respondido sem sucesso nem falha, é procurado por seu nome, e destruído se fica provado que é da sonda. Depois pergunta ao servidor: *Get* de cada identificador não deve dar nada, e *Locate* por cada nome, nenhum outro objeto da sonda. Só conta uma resposta do servidor: se não se pôde pedir *Get*, o objeto é informado como um que ainda pode ser utilizável, se *Locate* não foi respondido, seu nome é informado como um que pode ter ficado, e o código de saída é 1. (A um servidor que não tem *Locate*, ou que não olha o *Name*, não se pode perguntar o segundo; o relatório o diz, e isso sozinho não é uma falha.)"
 
 #: docs/probe.md
-msgid "**It says what it cannot know.** If the answer to a *Create* was lost and the object could not be found, or what was found could not be proved to be the probe's, the report has its name under *Objects that may be left*, with the reason, and the exit code is 1. That does not mean it is there: a server may not have made it, or may not keep the name of every object (Cosmian KMS 5.30.0 keeps none of a certificate). Look for it with the server's own tools."
-msgstr "**Diz o que não pode saber.** Se a resposta a um *Create* se perdeu e o objeto não pôde ser encontrado, ou não se pôde provar que o encontrado é da sonda, o relatório tem seu nome em *Objects that may be left*, com o motivo, e o código de saída é 1. Isso não significa que ele esteja ali: um servidor pode não tê-lo criado, ou pode não guardar o nome de todos os objetos (o Cosmian KMS 5.30.0 não guarda nenhum de um certificado). Procure-o com as ferramentas do próprio servidor."
+msgid "**It says what it cannot know.** If the answer to a *Create* was lost and the object could not be found, or what was found could not be proved to be the probe's, the report has its name under *Objects that may be left*, with the reason, and the exit code is 1. That does not mean it is there: a server may not have made it, or may not keep the name of every object (Eviden KMS 5.30.0 keeps none of a certificate). Look for it with the server's own tools."
+msgstr "**Diz o que não pode saber.** Se a resposta a um *Create* se perdeu e o objeto não pôde ser encontrado, ou não se pôde provar que o encontrado é da sonda, o relatório tem seu nome em *Objects that may be left*, com o motivo, e o código de saída é 1. Isso não significa que ele esteja ali: um servidor pode não tê-lo criado, ou pode não guardar o nome de todos os objetos (o Eviden KMS 5.30.0 não guarda nenhum de um certificado). Procure-o com as ferramentas do próprio servidor."
 
 #: docs/probe.md
 msgid "**Its ledger and its transcript are their owner's alone** (on Unix, mode `0600`), and neither has a password or a key."
@@ -2234,8 +2266,8 @@ msgid "With `--read-only` there is no object, and so no record: only the logs."
 msgstr "Com `--read-only` não há objeto, e portanto nenhum registro: só os logs."
 
 #: docs/probe.md
-msgid "Measured on Cosmian KMS 5.30.0 (2026-12-10), comparing its database before and after:"
-msgstr "Medido no Cosmian KMS 5.30.0 (2026-12-10), comparando seu banco de dados antes e depois:"
+msgid "Measured on Eviden KMS 5.30.0 (2026-12-10), comparing its database before and after:"
+msgstr "Medido no Eviden KMS 5.30.0 (2026-12-10), comparando seu banco de dados antes e depois:"
 
 #: docs/probe.md
 msgid "After `--read-only`"
@@ -2270,8 +2302,8 @@ msgid "One record for each object the probe made (one, or six with `--vendor cos
 msgstr "Um registro para cada objeto que a sonda criou (um, ou seis com `--vendor cosmian`), no estado *Destroyed*"
 
 #: docs/probe.md
-msgid "In that server, the record of a destroyed **key** keeps its attributes (name, algorithm, length, usage mask, dates, links, the reason of the revocation, and the SHA-256 digest of the destroyed material) and not the key material, which is empty. The record of a destroyed **certificate** keeps the certificate itself, which is public, with the name the probe gave it as its subject. *Get* of any of them is refused (*Object Destroyed*), *Locate* does not find them, and *Get Attributes* still answers. Cosmian KMS has a way of its own to remove a record, outside KMIP; the probe does not use it, as it uses nothing that is not KMIP."
-msgstr "Nesse servidor, o registro de uma **chave** destruída mantém seus atributos (nome, algoritmo, comprimento, máscara de uso, datas, links, o motivo da revogação, e o hash SHA-256 do material destruído) e não o material de chave, que está vazio. O registro de um **certificado** destruído mantém o próprio certificado, que é público, com o nome que a sonda lhe deu como sujeito. *Get* de qualquer um deles é recusado (*Object Destroyed*), *Locate* não os encontra, e *Get Attributes* ainda responde. O Cosmian KMS tem uma maneira própria de remover um registro, fora do KMIP; a sonda não a usa, já que não usa nada que não seja KMIP."
+msgid "In that server, the record of a destroyed **key** keeps its attributes (name, algorithm, length, usage mask, dates, links, the reason of the revocation, and the SHA-256 digest of the destroyed material) and not the key material, which is empty. The record of a destroyed **certificate** keeps the certificate itself, which is public, with the name the probe gave it as its subject. *Get* of any of them is refused (*Object Destroyed*), *Locate* does not find them, and *Get Attributes* still answers. Eviden KMS has a way of its own to remove a record, outside KMIP; the probe does not use it, as it uses nothing that is not KMIP."
+msgstr "Nesse servidor, o registro de uma **chave** destruída mantém seus atributos (nome, algoritmo, comprimento, máscara de uso, datas, links, o motivo da revogação, e o hash SHA-256 do material destruído) e não o material de chave, que está vazio. O registro de um **certificado** destruído mantém o próprio certificado, que é público, com o nome que a sonda lhe deu como sujeito. *Get* de qualquer um deles é recusado (*Object Destroyed*), *Locate* não os encontra, e *Get Attributes* ainda responde. O Eviden KMS tem uma maneira própria de remover um registro, fora do KMIP; a sonda não a usa, já que não usa nada que não seja KMIP."
 
 #: docs/probe.md
 msgid "If not even a record may stay, use `--read-only`, or run the probe against a test installation of the same version: what a product needs does not depend on what it stores."
@@ -2362,8 +2394,8 @@ msgid "An identifier that the server gave as a *Reference* of KMIP 3.0 is in the
 msgstr "Um identificador que o servidor deu como uma *Reference* do KMIP 3.0 está assim no registro do que foi criado, e um `kmipkit-probe` anterior à 1.6.0 não lê esse registro."
 
 #: docs/probe.md
-msgid "**A ledger is not believed.** Time has passed and the file may have changed, so each object must be proved to be the probe's: the server must say that it has exactly the name in the ledger and no other, and the type. If it says another, none, one that cannot be read, or does not answer, the object is not touched, and the report has it under *Objects that may be left*. There is one exception: a certificate without a name, if the ledger says it is one, the server says so too, and its subject is the one the probe gives (`O=KMIPKit probe`, and the name as `CN`). Cosmian KMS 5.30.0 keeps no name of a certificate, so this is how those of a run are proved there; one made while that server did not read the subject cannot be, and has to be destroyed by hand."
-msgstr "**Não se acredita em um registro.** Passou tempo e o arquivo pode ter mudado, portanto é preciso provar que cada objeto é da sonda: o servidor tem que dizer que ele tem exatamente o nome do registro e nenhum outro, e o tipo. Se diz outro, nenhum, um que não pode ser lido, ou não responde, não se toca no objeto, e o relatório o tem em *Objects that may be left*. Há uma exceção: um certificado sem nome, se o registro diz que é um, o servidor também o diz, e seu sujeito é o que a sonda dá (`O=KMIPKit probe`, e o nome como `CN`). O Cosmian KMS 5.30.0 não guarda nenhum nome de um certificado, portanto é assim que se provam ali os de uma execução; um criado enquanto esse servidor não lia o sujeito não pode ser provado, e tem que ser destruído à mão."
+msgid "**A ledger is not believed.** Time has passed and the file may have changed, so each object must be proved to be the probe's: the server must say that it has exactly the name in the ledger and no other, and the type. If it says another, none, one that cannot be read, or does not answer, the object is not touched, and the report has it under *Objects that may be left*. There is one exception: a certificate without a name, if the ledger says it is one, the server says so too, and its subject is the one the probe gives (`O=KMIPKit probe`, and the name as `CN`). Eviden KMS 5.30.0 keeps no name of a certificate, so this is how those of a run are proved there; one made while that server did not read the subject cannot be, and has to be destroyed by hand."
+msgstr "**Não se acredita em um registro.** Passou tempo e o arquivo pode ter mudado, portanto é preciso provar que cada objeto é da sonda: o servidor tem que dizer que ele tem exatamente o nome do registro e nenhum outro, e o tipo. Se diz outro, nenhum, um que não pode ser lido, ou não responde, não se toca no objeto, e o relatório o tem em *Objects that may be left*. Há uma exceção: um certificado sem nome, se o registro diz que é um, o servidor também o diz, e seu sujeito é o que a sonda dá (`O=KMIPKit probe`, e o nome como `CN`). O Eviden KMS 5.30.0 não guarda nenhum nome de um certificado, portanto é assim que se provam ali os de uma execução; um criado enquanto esse servidor não lia o sujeito não pode ser provado, e tem que ser destruído à mão."
 
 #: docs/probe.md
 msgid "The ledger has the server of its run (the host, the two ports, the HTTPS path and the name its certificate is checked against), and `--cleanup` does nothing with the ledger of another: give them as they were then. It also has the transport, the version and the settings the run had found to work, which are tried first, so a server that does not read the standard forms is cleaned up too. If the port an object was made at does not answer, the other is asked, and there only an object proved to be the probe's counts: that it has none does not say that it is gone. A server that opens connections and answers nothing is asked at most 13 times, each waited for as [above](1). Of a query in the HTTPS path, which may be a credential, the ledger has only a digest, which no message nor report has. On Unix, a ledger that is a symbolic link, that another user owns, or that others can write is refused."
@@ -2690,8 +2722,8 @@ msgid "[adding-a-server.md](1) has the whole way, with the server's preparation 
 msgstr "[adding-a-server.md](1) tem o caminho completo, com a preparação do servidor e como ler o que sai. Depois [contribua com ele](2), para que todos o tenham sem medir."
 
 #: docs/probe.md
-msgid "If the library already has a profile of that product and version, it does not load another that says something else. The report says where the two differ. To try yours all the same, give it another name with `--product`."
-msgstr "Se a biblioteca já tem um perfil desse produto e dessa versão, não carrega outro que diga outra coisa. O relatório diz em que os dois diferem. Para experimentar o seu mesmo assim, dê-lhe outro nome com `--product`."
+msgid "If the library already has a profile of that product and version, it does not load another that says something else, unless the built-in one sets nothing: then yours wins (from 1.6.1 on). The report says where the two differ. To try yours all the same, give it another name with `--product`."
+msgstr "Se a biblioteca já tem um perfil desse produto e dessa versão, não carrega outro que diga outra coisa, a menos que o incorporado não defina nada: então prevalece o seu (a partir da 1.6.1). O relatório diz em que os dois diferem. Para experimentar o seu mesmo assim, dê-lhe outro nome com `--product`."
 
 #: docs/probe.md
 msgid "Those of the connection have the names of `kmipkit-verify`, and there are some more. Each can be given in the environment too: `--tls-port` is `KMIPKIT_PROBE_TLS_PORT`. A flag wins. The variable of an option without a value is `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`, in any case; with anything else, or empty, the command says so and does nothing. So it does with a variable `KMIPKIT_PROBE_...` of no option, or that is not UTF-8, and with an option that is missing its value (a value that begins with `--` is given as `--product=--x`): what was lost could be `--read-only`. A program with more rights than who started it (setuid) reads none of the variables, from 1.6.0 on."
@@ -2710,8 +2742,8 @@ msgid "`2.0`, `2.1`, `3.0`. Default: all."
 msgstr "`2.0`, `2.1`, `3.0`. Por padrão: todas."
 
 #: docs/probe.md
-msgid "Default: 5696 both, and `/kmip`. Cosmian KMS has HTTPS on 9998: `--https-port 9998`."
-msgstr "Por padrão: 5696 as duas, e `/kmip`. O Cosmian KMS tem o HTTPS na 9998: `--https-port 9998`."
+msgid "Default: 5696 both, and `/kmip`. Eviden KMS has HTTPS on 9998: `--https-port 9998`."
+msgstr "Por padrão: 5696 as duas, e `/kmip`. O Eviden KMS tem o HTTPS na 9998: `--https-port 9998`."
 
 #: docs/probe.md
 msgid "TLS: how the server is verified and who the client is."
@@ -2938,8 +2970,8 @@ msgid "[Verifying a server completely](1): some 620 checks and a report."
 msgstr "[Verificar um servidor por completo](1): umas 620 verificações e um relatório."
 
 #: docs/interop.md
-msgid "[Servers tested](1): the record. Three so far: Cosmian KMS 5.31.0 (first as 5.30.0), Utimaco ESKM 8.54.9 (first as 8.50.0) and the PQCToday KMIP server 0.17.0."
-msgstr "[Servidores testados](1): o registro. Três até agora: Cosmian KMS 5.31.0 (primeiro como 5.30.0), Utimaco ESKM 8.54.9 (primeiro como 8.50.0) e o servidor KMIP do PQCToday 0.17.0."
+msgid "[Servers tested](1): the record. Five so far: Eviden KMS (formerly Cosmian KMS) 5.31.0 (first as 5.30.0), Utimaco ESKM 8.54.9 (first as 8.50.0), the PQCToday KMIP server 0.17.0, the server of PyKMIP 0.11.0 and keytend-kmip-server 0.10.0-rc.1."
+msgstr "[Servidores testados](1): o registro. Cinco até agora: Eviden KMS (antigo Cosmian KMS) 5.31.0 (primeiro como 5.30.0), Utimaco ESKM 8.54.9 (primeiro como 8.50.0), o servidor KMIP do PQCToday 0.17.0, o servidor do PyKMIP 0.11.0 e keytend-kmip-server 0.10.0-rc.1."
 
 #: docs/interop.md
 msgid "[Marking code written for a server](1): the `INTEROP` note."
@@ -2978,8 +3010,8 @@ msgid "The alternative"
 msgstr "A alternativa"
 
 #: docs/interop.md
-msgid "`ByName`: `\"SHA_256\"`, the form of KMIP's examples and test cases."
-msgstr "`ByName`: `\"SHA_256\"`, a forma dos exemplos e casos de teste do KMIP."
+msgid "`ByName`: `\"SHA_256\"`, the form of KMIP's examples and test cases; a value that only a later version than that of the message defines, in hexadecimal."
+msgstr "`ByName`: `\"SHA_256\"`, a forma dos exemplos e casos de teste do KMIP; um valor que só uma versão posterior à da mensagem define, em hexadecimal."
 
 #: docs/interop.md
 msgid "`Hexadecimal`: `\"0x00000006\"`, the other form the Profiles define (2.1 §5.4.1.6.7, §5.5.1.6.7)."
@@ -3118,8 +3150,8 @@ msgid "negotiated with *Discover Versions*"
 msgstr "negociada com *Discover Versions*"
 
 #: docs/interop.md
-msgid "`cosmian`: tells the client the server is Cosmian KMS 5.30.0 ([vendors.md](1)) and runs the test of its extensions."
-msgstr "`cosmian`: diz ao cliente que o servidor é o Cosmian KMS 5.30.0 ([vendors.md](1)) e executa o teste de suas extensões."
+msgid "`cosmian`: tells the client the server is Eviden KMS 5.30.0 ([vendors.md](1)) and runs the test of its extensions."
+msgstr "`cosmian`: diz ao cliente que o servidor é o Eviden KMS 5.30.0 ([vendors.md](1)) e executa o teste de suas extensões."
 
 #: docs/interop.md
 msgid "no vendor"
@@ -3174,8 +3206,8 @@ msgid "Create, Activate, Encrypt, Decrypt (AES-GCM), Revoke, Destroy."
 msgstr "Create, Activate, Encrypt, Decrypt (AES-GCM), Revoke, Destroy."
 
 #: docs/interop.md
-msgid "Only with `VENDOR=cosmian`: Create Key Pair, Activate, Certify with the subject in Cosmian's own structure, Get; Create Key Pair (Ed25519), Get Attributes, whose curve is a value of Cosmian's. In JSON it needs `EXTENSION_NAMES=names` (see below)."
-msgstr "Só com `VENDOR=cosmian`: Create Key Pair, Activate, Certify com o sujeito na estrutura própria da Cosmian, Get; Create Key Pair (Ed25519), Get Attributes, cuja curva é um valor da Cosmian. Em JSON precisa de `EXTENSION_NAMES=names` (veja abaixo)."
+msgid "Only with `VENDOR=cosmian`: Create Key Pair, Activate, Certify with the subject in Eviden KMS's own structure, Get; Create Key Pair (Ed25519), Get Attributes, whose curve is a value of Eviden KMS's. In JSON it needs `EXTENSION_NAMES=names` (see below)."
+msgstr "Só com `VENDOR=cosmian`: Create Key Pair, Activate, Certify com o sujeito na estrutura própria do Eviden KMS, Get; Create Key Pair (Ed25519), Get Attributes, cuja curva é um valor do Eviden KMS. Em JSON precisa de `EXTENSION_NAMES=names` (veja abaixo)."
 
 #: docs/interop.md
 msgid "Only with `--features tokio`: the asynchronous client and its pool. Create, Get, Locate, Activate; Get Attributes and Get Attribute List in one message; Encrypt and Decrypt (AES-GCM) from six tasks over three connections; Revoke, Destroy."
@@ -3238,8 +3270,8 @@ msgid "When a server is tested, a row is added here with the date, the server an
 msgstr "Quando um servidor é testado, acrescenta-se aqui uma linha com a data, o servidor e sua versão, a versão do KMIP negociada, os transportes e codificações testados, e o que falhou. Uma diferença entre um servidor e a especificação é registrada primeiro como uma linha; se e onde o código se adapta a ela é decidido depois."
 
 #: docs/interop.md
-msgid "Cosmian KMS 5.30.0 (Docker, non-FIPS, mutual TLS)"
-msgstr "Cosmian KMS 5.30.0 (Docker, não FIPS, TLS mútuo)"
+msgid "Eviden KMS 5.30.0 (Docker, non-FIPS, mutual TLS)"
+msgstr "Eviden KMS 5.30.0 (Docker, não FIPS, TLS mútuo)"
 
 #: docs/interop.md
 msgid "2.1 (negotiated), 2.0"
@@ -3270,8 +3302,8 @@ msgid "Not offered by the server (HTTP 422; connection closed)."
 msgstr "O servidor não os oferece (HTTP 422; conexão fechada)."
 
 #: docs/interop.md
-msgid "Cosmian KMS 5.30.0, its extensions (`VENDOR=cosmian`)"
-msgstr "Cosmian KMS 5.30.0, suas extensões (`VENDOR=cosmian`)"
+msgid "Eviden KMS 5.30.0, its extensions (`VENDOR=cosmian`)"
+msgstr "Eviden KMS 5.30.0, suas extensões (`VENDOR=cosmian`)"
 
 #: docs/interop.md
 msgid "TTLV over TLS and over HTTPS"
@@ -3282,8 +3314,8 @@ msgid "`cosmian_takes_and_gives_its_own_items` passes."
 msgstr "`cosmian_takes_and_gives_its_own_items` passa."
 
 #: docs/interop.md
-msgid "Cosmian KMS 5.30.0, its extensions"
-msgstr "Cosmian KMS 5.30.0, suas extensões"
+msgid "Eviden KMS 5.30.0, its extensions"
+msgstr "Eviden KMS 5.30.0, suas extensões"
 
 #: docs/interop.md
 msgid "JSON over HTTPS, `EXTENSION_NAMES=names`"
@@ -3310,8 +3342,8 @@ msgid "All six tests pass, the batch with the ID Placeholder included."
 msgstr "Os seis testes passam, incluído o lote com o ID Placeholder."
 
 #: docs/interop.md
-msgid "Cosmian KMS 5.30.0, `CONNECTION=per-request`"
-msgstr "Cosmian KMS 5.30.0, `CONNECTION=per-request`"
+msgid "Eviden KMS 5.30.0, `CONNECTION=per-request`"
+msgstr "Eviden KMS 5.30.0, `CONNECTION=per-request`"
 
 #: docs/interop.md
 msgid "TTLV over TLS; TTLV and JSON over HTTPS (JSON with `ENUMERATION_NAMES=hexadecimal`, `EXTENSION_NAMES=names`)"
@@ -3322,8 +3354,8 @@ msgid "All six tests pass."
 msgstr "Os seis testes passam."
 
 #: docs/interop.md
-msgid "Cosmian KMS 5.30.0, the asynchronous client (`--features tokio`)"
-msgstr "Cosmian KMS 5.30.0, o cliente assíncrono (`--features tokio`)"
+msgid "Eviden KMS 5.30.0, the asynchronous client (`--features tokio`)"
+msgstr "Eviden KMS 5.30.0, o cliente assíncrono (`--features tokio`)"
 
 #: docs/interop.md
 msgid "TTLV over TLS (also with `CONNECTION=per-request`); TTLV and JSON over HTTPS (JSON with the flexible options)"
@@ -3334,8 +3366,8 @@ msgid "`the_asynchronous_client_does_the_same` passes: the life of a key, a batc
 msgstr "`the_asynchronous_client_does_the_same` passa: a vida de uma chave, um lote, e seis tarefas que criptografam por um pool de três conexões."
 
 #: docs/interop.md
-msgid "Cosmian KMS 5.30.0, measured by `kmipkit-probe` 0.1.0 (`--vendor cosmian`)"
-msgstr "Cosmian KMS 5.30.0, medido por `kmipkit-probe` 0.1.0 (`--vendor cosmian`)"
+msgid "Eviden KMS 5.30.0, measured by `kmipkit-probe` 0.1.0 (`--vendor cosmian`)"
+msgstr "Eviden KMS 5.30.0, medido por `kmipkit-probe` 0.1.0 (`--vendor cosmian`)"
 
 #: docs/interop.md
 msgid "TTLV over TLS; TTLV and JSON over HTTPS"
@@ -3346,48 +3378,48 @@ msgid "The same six settings as `profiles/cosmian-kms/profile.yaml`. Its five ot
 msgstr "As mesmas seis configurações que `profiles/cosmian-kms/profile.yaml`. Suas outras cinco: quatro funcionam como diz o padrão KMIP, e `xml_namespace` não pode ser medida sem XML. [O que ficou no servidor](1): os registros dos seis objetos, *Destroyed*."
 
 #: docs/interop.md
-msgid "Cosmian KMS 5.30.0, the complete verification in Rust, C, Java, Python and Go, with the table *Crypto-agility* and TLS 1.3 with `X25519MLKEM768`"
-msgstr "Cosmian KMS 5.30.0, a verificação completa em Rust, C, Java, Python e Go, com a tabela *Crypto-agility* e TLS 1.3 com `X25519MLKEM768`"
+msgid "Eviden KMS 5.30.0, the complete verification in Rust, C, Java, Python and Go, with the table *Crypto-agility* and TLS 1.3 with `X25519MLKEM768`"
+msgstr "Eviden KMS 5.30.0, a verificação completa em Rust, C, Java, Python e Go, com a tabela *Crypto-agility* e TLS 1.3 com `X25519MLKEM768`"
 
 #: docs/interop.md
 msgid "2521 of 3588 checks pass (1756 the standard way), the same in the five languages. TLS 1.3 with `X25519MLKEM768` alone works; re-encrypting in one batch with *Ephemeral* does not (D27), nor *Rotate Automatic* as shipped (D28), and *Register* leaves no *Last Change Date* (D29)."
 msgstr "Passam 2521 de 3588 verificações (1756 da maneira do padrão KMIP), as mesmas nas cinco linguagens. TLS 1.3 só com `X25519MLKEM768` funciona; criptografar de novo em um só lote com *Ephemeral* não (D27), nem *Rotate Automatic* como vem de fábrica (D28), e *Register* não deixa *Last Change Date* (D29)."
 
 #: docs/interop.md
-msgid "Cosmian KMS 5.30.0, the complete verification in the five languages, with the checks of the mark of `kmipkit-agility`"
-msgstr "Cosmian KMS 5.30.0, a verificação completa nas cinco linguagens, com as verificações da marca de `kmipkit-agility`"
+msgid "Eviden KMS 5.30.0, the complete verification in the five languages, with the checks of the mark of `kmipkit-agility`"
+msgstr "Eviden KMS 5.30.0, a verificação completa nas cinco linguagens, com as verificações da marca de `kmipkit-agility`"
 
 #: docs/interop.md
 msgid "2545 of 3618 checks pass (1772 the standard way), the same in the five languages. One *Application Specific Information* is kept by *Create*, *Create Key Pair* (both keys), *Register* and *Re-key*, with 1024 characters of data; two in one request are refused (D30). [What it means for the mark](1)."
 msgstr "Passam 2545 de 3618 verificações (1772 da maneira do padrão KMIP), as mesmas nas cinco linguagens. *Create*, *Create Key Pair* (as duas chaves), *Register* e *Re-key* guardam uma *Application Specific Information*, com 1024 caracteres de dados; duas em uma requisição são recusadas (D30). [O que isso significa para a marca](1)."
 
 #: docs/interop.md
-msgid "Cosmian KMS 5.30.0, the rotation and the inventory of `kmipkit-agility` (example `policy_rotate`)"
-msgstr "Cosmian KMS 5.30.0, a rotação e o inventário de `kmipkit-agility` (exemplo `policy_rotate`)"
+msgid "Eviden KMS 5.30.0, the rotation and the inventory of `kmipkit-agility` (example `policy_rotate`)"
+msgstr "Eviden KMS 5.30.0, a rotação e o inventário de `kmipkit-agility` (exemplo `policy_rotate`)"
 
 #: docs/interop.md
 msgid "Works for a symmetric key and an RSA pair. The old key is deactivated at once, also with an *Offset*, which leaves no *Active* key until it passes. After a *Re-key* the *Rotate Interval* comes as a Long Integer (D7): the rotation and the inventory read the rest with `UnreadableAttributes::Keep` on their own calls, and take that attribute for unknown."
 msgstr "Funciona para uma chave simétrica e um par RSA. A chave antiga é desativada na hora, também com um *Offset*, o que não deixa nenhuma chave *Active* até que ele passe. Depois de um *Re-key* o *Rotate Interval* vem como um Long Integer (D7): a rotação e o inventário leem o resto com `UnreadableAttributes::Keep` em suas próprias chamadas, e tomam esse atributo como desconhecido."
 
 #: docs/interop.md
-msgid "Cosmian KMS 5.30.0, the migration, the re-encryption and the two signatures of `kmipkit-agility` (example `policy_migrate`)"
-msgstr "Cosmian KMS 5.30.0, a migração, a nova criptografia e as duas assinaturas de `kmipkit-agility` (exemplo `policy_migrate`)"
+msgid "Eviden KMS 5.30.0, the migration, the re-encryption and the two signatures of `kmipkit-agility` (example `policy_migrate`)"
+msgstr "Eviden KMS 5.30.0, a migração, a nova criptografia e as duas assinaturas de `kmipkit-agility` (exemplo `policy_migrate`)"
 
 #: docs/interop.md
 msgid "Works: AES-128 to AES-256, the links written by the client, the name moved with *Delete Attribute* and *Modify Attribute*, and signatures of RSA and Ed25519. The data is re-encrypted only through the client (D27). An object whose only name was deleted says a *Name* with nothing in it, which is taken for none; two keys may have the same name."
 msgstr "Funciona: de AES-128 para AES-256, os links escritos pelo cliente, o nome movido com *Delete Attribute* e *Modify Attribute*, e assinaturas RSA e Ed25519. Os dados só são criptografados de novo passando pelo cliente (D27). Um objeto cujo único nome foi apagado diz um *Name* sem nada nele, que é tomado como nenhum; duas chaves podem ter o mesmo nome."
 
 #: docs/interop.md
-msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with the checks of policies (*Policy: ...*), done with the crypto-agility package of each"
-msgstr "Cosmian KMS 5.30.0, a verificação completa nas sete linguagens, com as verificações de políticas (*Policy: ...*), feitas com o pacote de agilidade criptográfica de cada uma"
+msgid "Eviden KMS 5.30.0, the complete verification in the seven languages, with the checks of policies (*Policy: ...*), done with the crypto-agility package of each"
+msgstr "Eviden KMS 5.30.0, a verificação completa nas sete linguagens, com as verificações de políticas (*Policy: ...*), feitas com o pacote de agilidade criptográfica de cada uma"
 
 #: docs/interop.md
 msgid "2635 of 3714 checks pass (1834 the standard way), the same in the seven languages. Keys by recipe, rules, the mark, the inventory, rotation, migration and two signatures work; re-encrypting inside the server does not (D27), and through the program it does."
 msgstr "Passam 2635 de 3714 verificações (1834 da maneira do padrão KMIP), as mesmas nas sete linguagens. Funcionam as chaves por receita, as regras, a marca, o inventário, a rotação, a migração e duas assinaturas; criptografar de novo dentro do servidor não (D27), e passando pelo programa sim."
 
 #: docs/interop.md
-msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with stricter checks"
-msgstr "Cosmian KMS 5.30.0, a verificação completa nas sete linguagens, com verificações mais estritas"
+msgid "Eviden KMS 5.30.0, the complete verification in the seven languages, with stricter checks"
+msgstr "Eviden KMS 5.30.0, a verificação completa nas sete linguagens, com verificações mais estritas"
 
 #: docs/interop.md
 msgid "2635 of 3714 checks pass (1828 the standard way), the same in the seven languages. The six that changed pass over JSON only the flexible way: the checks of the *Login* ticket now create a key with it. Over HTTPS the server closes the connection after a *Validate* that answers Invalid ([D31](1))."
@@ -3450,8 +3482,8 @@ msgid "296 of 615 checks pass, the same in the seven languages. [Report and anal
 msgstr "Passam 296 de 615 verificações, as mesmas nas sete linguagens. [Relatório e análise](1)."
 
 #: docs/interop.md
-msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with the checks of envelope encryption (*Envelope: ...*), and what is new in 1.2.0"
-msgstr "Cosmian KMS 5.30.0, a verificação completa nas sete linguagens, com as verificações da criptografia de envelope (*Envelope: ...*), e o que é novo na 1.2.0"
+msgid "Eviden KMS 5.30.0, the complete verification in the seven languages, with the checks of envelope encryption (*Envelope: ...*), and what is new in 1.2.0"
+msgstr "Eviden KMS 5.30.0, a verificação completa nas sete linguagens, com as verificações da criptografia de envelope (*Envelope: ...*), e o que é novo na 1.2.0"
 
 #: docs/interop.md
 msgid "2659 of 3738 checks pass (1844 the standard way), the same in the seven languages; only the four new rows changed. `kmipkit rewrap-all`, the inventory in its four formats, metrics and traces, the encrypted columns and the 98 runs of examples of crypto-agility and envelopes work."
@@ -3474,8 +3506,8 @@ msgid "400, 422 and 415 of 619 checks pass, the same in the seven languages; onl
 msgstr "Passam 400, 422 e 415 de 619 verificações, as mesmas nas sete linguagens; só mudaram as quatro linhas novas. Funcionam `kmipkit rewrap-all`, o inventário em seus quatro formatos, o envelope, as métricas e os traces, as colunas criptografadas, e 84 das 91 execuções de exemplos de agilidade criptográfica; o servidor não tem nem os algoritmos pós-quânticos ([E11](1)) nem o Ed25519 de que a segunda assinatura das outras sete precisa."
 
 #: docs/interop.md
-msgid "Cosmian KMS 5.30.0, the complete verification in Rust and Python, with the ten checks of 1.3.0 (JWS, keys for a cloud, certificates, moving keys), and what is new in 1.3.0"
-msgstr "Cosmian KMS 5.30.0, a verificação completa em Rust e Python, com as dez verificações da 1.3.0 (JWS, chaves para uma nuvem, certificados, mover chaves), e o que é novo na 1.3.0"
+msgid "Eviden KMS 5.30.0, the complete verification in Rust and Python, with the ten checks of 1.3.0 (JWS, keys for a cloud, certificates, moving keys), and what is new in 1.3.0"
+msgstr "Eviden KMS 5.30.0, a verificação completa em Rust e Python, com as dez verificações da 1.3.0 (JWS, chaves para uma nuvem, certificados, mover chaves), e o que é novo na 1.3.0"
 
 #: docs/interop.md
 msgid "2713 of 3798 checks pass (1880 the standard way), the same in both; nothing that was there before changed. Of the new ones only *Certificates: one issued again* does not pass ([D32](1)). [Moving keys](2), [keys for a cloud](3), [JWT](4), [platform keys](5), secrets as settings, the envelope, the blind index and the [PKCS#11 module](6) work; Ed448 keys do not leave the server."
@@ -3490,8 +3522,8 @@ msgid "405, 427 and 420 of 629 checks pass, the same in both; nothing that was t
 msgstr "Passam 405, 427 e 420 de 629 verificações, as mesmas nas duas; não mudou nada do que havia antes. Das novas passam cinco e cinco não: uma assinatura com RSASSA-PSS ([E29](1)), uma de um hash com PKCS#1 v1.5 ([E5](2)), um par EC criado ali (E6), Ed25519, e uma chave empacotada para uma nuvem (E4). Funcionam [mover chaves](3), [JWT](4) e as [chaves de plataforma](5) com RSA PKCS#1 v1.5 e chaves EC registradas, os [certificados](6) e sua renovação, os segredos como configurações, o envelope, o índice cego e o [módulo PKCS#11](7)."
 
 #: docs/interop.md
-msgid "Cosmian KMS 5.30.0, the released files of 1.3.0 for Terraform (OpenTofu 1.13.13), Kubernetes (1.37.0) and PKCS#11 (a token with a PIN; `pkcs11-tool`, OpenSSL and nginx)"
-msgstr "Cosmian KMS 5.30.0, os arquivos publicados da 1.3.0 para Terraform (OpenTofu 1.13.13), Kubernetes (1.37.0) e PKCS#11 (um token com um PIN; `pkcs11-tool`, OpenSSL e nginx)"
+msgid "Eviden KMS 5.30.0, the released files of 1.3.0 for Terraform (OpenTofu 1.13.13), Kubernetes (1.37.0) and PKCS#11 (a token with a PIN; `pkcs11-tool`, OpenSSL and nginx)"
+msgstr "Eviden KMS 5.30.0, os arquivos publicados da 1.3.0 para Terraform (OpenTofu 1.13.13), Kubernetes (1.37.0) e PKCS#11 (um token com um PIN; `pkcs11-tool`, OpenSSL e nginx)"
 
 #: docs/interop.md
 msgid "TTLV over TLS; the first two also JSON over HTTPS, with the profile"
@@ -3514,16 +3546,16 @@ msgid "[Terraform](1) and [Kubernetes](2) work, but destroying needs KMIP 2.1 ([
 msgstr "Funcionam [Terraform](1) e [Kubernetes](2), mas destruir precisa do KMIP 2.1 ([E10](3)) e não há pares EC (E6). Uma segunda mudança de um nome deixa o antigo ([E30](4)). O [TLS](5) funciona com uma chave EC, não com RSA (E29)."
 
 #: docs/interop.md
-msgid "Cosmian KMS 5.30.0, the complete verification in the eight languages, with the check of the longest response a client takes (*Maximum Response Size*)"
-msgstr "Cosmian KMS 5.30.0, a verificação completa nas oito linguagens, com a verificação da resposta mais longa que um cliente aceita (*Maximum Response Size*)"
+msgid "Eviden KMS 5.30.0, the complete verification in the eight languages, with the check of the longest response a client takes (*Maximum Response Size*)"
+msgstr "Eviden KMS 5.30.0, a verificação completa nas oito linguagens, com a verificação da resposta mais longa que um cliente aceita (*Maximum Response Size*)"
 
 #: docs/interop.md
 msgid "2719 of 3804 checks pass (1886 the standard way), the same in the eight languages; nothing that was there before changed."
 msgstr "Passam 2719 de 3804 verificações (1886 da maneira do padrão KMIP), as mesmas nas oito linguagens; não mudou nada do que havia antes."
 
 #: docs/interop.md
-msgid "Cosmian KMS 5.31.0, the complete verification in the eight languages, with the suites of KMIPKit 1.5.0"
-msgstr "Cosmian KMS 5.31.0, a verificação completa nas oito linguagens, com as suítes do KMIPKit 1.5.0"
+msgid "Eviden KMS 5.31.0, the complete verification in the eight languages, with the suites of KMIPKit 1.5.0"
+msgstr "Eviden KMS 5.31.0, a verificação completa nas oito linguagens, com as suítes do KMIPKit 1.5.0"
 
 #: docs/interop.md
 msgid "2583 of 3336 checks of the suite `kmip` pass (1770 the standard way), and 135 of 141 of what it adds to KMIP. Rust did it all, and the eight said the same of KMIP 2.1 over TTLV on TLS. [What changed from 5.30.0, and the other suites](1)."
@@ -3534,16 +3566,60 @@ msgid "319 of 614 checks of the suite `kmip` pass, the same in the eight languag
 msgstr "Passam 319 de 614 verificações da suíte `kmip`, as mesmas nas oito linguagens. [O que mudou, e as outras suítes](1)."
 
 #: docs/interop.md
+msgid "PyKMIP 0.11.0 (its server, on Python 3.12), with a build of KMIPKit 1.6.1: the suite `kmip` in the eight languages, `data`, `client`, `agility`, `signing`, `transfer` and `oasis` in Rust, and `kmipkit-probe`"
+msgstr "PyKMIP 0.11.0 (seu servidor, em Python 3.12), com uma compilação do KMIPKit 1.6.1: a suíte `kmip` nas oito linguagens, `data`, `client`, `agility`, `signing`, `transfer` e `oasis` em Rust, e `kmipkit-probe`"
+
+#: docs/interop.md
+msgid "2.0, the only version that both have"
+msgstr "2.0, a única versão que os dois têm"
+
+#: docs/interop.md
+msgid "TTLV over TLS 1.2"
+msgstr "TTLV sobre TLS 1.2"
+
+#: docs/interop.md
+msgid "118 of 535 checks of the suite `kmip` pass. A request that the server cannot read is answered in KMIP 1.0 ([K1](1)). [Report and analysis](2)."
+msgstr "Passam 118 de 535 verificações da suíte `kmip`. A uma requisição que o servidor não consegue ler, ele responde em KMIP 1.0 ([K1](1)). [Relatório e análise](2)."
+
+#: docs/interop.md
+msgid "keytend-kmip-server 0.10.0-rc.1, a server for tests, the suite `kmip` in the eight languages with a build of KMIPKit 1.6.1, the other suites in Rust, and `kmipkit-probe`"
+msgstr "keytend-kmip-server 0.10.0-rc.1, um servidor de testes, a suíte `kmip` nas oito linguagens com uma compilação do KMIPKit 1.6.1, as outras suítes em Rust, e `kmipkit-probe`"
+
+#: docs/interop.md
+msgid "TTLV over TLS; TTLV, JSON and XML over HTTPS"
+msgstr "TTLV sobre TLS; TTLV, JSON e XML sobre HTTPS"
+
+#: docs/interop.md
+msgid "5432 of 6812 checks of the suite `kmip` pass, all the standard way, with the same outcome over the four transports. The first server that speaks XML to the library. [Report and analysis](1)."
+msgstr "Passam 5432 de 6812 verificações da suíte `kmip`, todas da maneira do padrão KMIP, com o mesmo resultado nos quatro transportes. O primeiro servidor que fala XML com a biblioteca. [Relatório e análise](1)."
+
+#: docs/interop.md
+msgid "Eviden KMS 5.31.0, the suite `kmip` in the eight languages with a build of KMIPKit 1.6.1, and the other suites in Rust"
+msgstr "Eviden KMS 5.31.0, a suíte `kmip` nas oito linguagens com uma compilação do KMIPKit 1.6.1, e as outras suítes em Rust"
+
+#: docs/interop.md
+msgid "2577 of 3336 checks of the suite `kmip` pass (1756 the standard way), with the same outcome in the eight. [What changed since 1.5.0](1)."
+msgstr "Passam 2577 de 3336 verificações da suíte `kmip` (1756 da maneira do padrão KMIP), com o mesmo resultado nas oito. [O que mudou desde a 1.5.0](1)."
+
+#: docs/interop.md
 msgid "No other server has been tested."
 msgstr "Nenhum outro servidor foi testado."
+
+#: docs/interop.md
+msgid "Cosmian KMS 5.30.0"
+msgstr "Cosmian KMS 5.30.0"
+
+#: docs/interop.md
+msgid "It is Eviden KMS now. The server still identifies itself by its old name, `Cosmian KMS`."
+msgstr "Agora é o Eviden KMS. O servidor ainda se identifica por seu nome antigo, `Cosmian KMS`."
 
 #: docs/interop.md
 msgid "The server supports KMIP 1.0 to 2.1, not 3.0. What it does differently from the specification, and what the library does about it is in the table below."
 msgstr "O servidor oferece KMIP de 1.0 a 2.1, não 3.0. O que ele faz de maneira diferente da especificação, e o que a biblioteca faz a respeito, está na tabela abaixo."
 
 #: docs/interop.md
-msgid "The differences were reported to Cosmian (<https://github.com/Cosmian/kms/issues/1674>), which accepted most of them as defects of the server and asked nothing of the client: [what Cosmian answered](1) has the issue that tracks each. 5.31.0, run on 2026-12-27, has the first fixes: an *Asynchronous Indicator* Mandatory is refused, *Rotate Name* is read as KMIP 2.1 writes it, and a public key is given in X.509. None is of this table: every row is as it was, and 5.31.0 needs the same settings, those of the profile of 5.30.0. When a release no longer needs a setting, its row in `profiles/cosmian-kms/profile.yaml` gets an `until`. Two differences of this table are not in that report: masks as numbers in JSON, and the answer to KMIP 3.0."
-msgstr "As diferenças foram comunicadas à Cosmian (<https://github.com/Cosmian/kms/issues/1674>), que aceitou a maioria como defeitos do servidor e não pediu nada ao cliente: [o que a Cosmian respondeu](1) tem a issue que acompanha cada uma. A 5.31.0, executada em 2026-12-27, tem as primeiras correções: um *Asynchronous Indicator* Mandatory é recusado, *Rotate Name* é lido como o KMIP 2.1 o escreve, e uma chave pública é dada em X.509. Nenhuma é desta tabela: todas as linhas continuam como estavam, e a 5.31.0 precisa das mesmas configurações, as do perfil da 5.30.0. Quando uma release não precisa mais de uma configuração, sua linha em `profiles/cosmian-kms/profile.yaml` recebe um `until`. Duas diferenças desta tabela não estão nesse relatório: as máscaras como números em JSON, e a resposta ao KMIP 3.0."
+msgid "The differences were reported to Cosmian (<https://github.com/Cosmian/kms/issues/1674>), which accepted most of them as defects of the server and asked nothing of the client: [what Cosmian answered](1) has the issue that tracks each. 5.31.0, run on 2026-12-27, has the first fixes: an *Asynchronous Indicator* Mandatory is refused, *Rotate Name* is read as KMIP 2.1 writes it, a public key is given in X.509, and an answer in KMIP 2.0 no longer has attributes of 2.1 (D9). Only the last one is in this table, in a row with two others that are as they were. So 5.31.0 needs the same settings, those of the profile of 5.30.0. When a release no longer needs a setting, its row in `profiles/cosmian-kms/profile.yaml` gets an `until`. Two differences of this table are not in that report: masks as numbers in JSON, and the answer to KMIP 3.0."
+msgstr "As diferenças foram comunicadas à Cosmian (<https://github.com/Cosmian/kms/issues/1674>), que aceitou a maioria como defeitos do servidor e não pediu nada ao cliente: [o que a Cosmian respondeu](1) tem a issue que acompanha cada uma. A 5.31.0, executada em 2026-12-27, tem as primeiras correções: um *Asynchronous Indicator* Mandatory é recusado, *Rotate Name* é lido como o KMIP 2.1 o escreve, uma chave pública é dada em X.509, e uma resposta em KMIP 2.0 já não tem atributos da 2.1 (D9). Só a última está nesta tabela, em uma linha com outras duas que continuam como estavam. Portanto a 5.31.0 precisa das mesmas configurações, as do perfil da 5.30.0. Quando uma release não precisa mais de uma configuração, sua linha em `profiles/cosmian-kms/profile.yaml` recebe um `until`. Duas diferenças desta tabela não estão nesse relatório: as máscaras como números em JSON, e a resposta ao KMIP 3.0."
 
 #: docs/interop.md
 msgid "Every setting below is in the profile `profiles::cosmian_kms(\"5.30.0\")` (`profiles/cosmian-kms/profile.yaml`, the row of the setting's name), with its date, change, reason, standard and test: a connection with the profile needs nothing else to be read. **It does not mend what the server does wrong and answers with *Success***: the first three rows."
@@ -3662,8 +3738,8 @@ msgid "The same setting: with `EnumerationNames::Hexadecimal` the placeholder tr
 msgstr "A mesma configuração: com `EnumerationNames::Hexadecimal` o placeholder viaja como `\"0x00000001\"` e o servidor o aceita. Por padrão `a_batch_creates_activates_and_reads_a_key` falha sobre JSON por este motivo (discrepância D2)."
 
 #: docs/interop.md
-msgid "Attributes that are not as KMIP defines them in the answer to an ordinary *Get Attributes* or *Export*: *Short Unique Identifier* as a Text String, *Rotate Interval* and others as a Long Integer, KMIP 2.1 attributes in a 2.0 response (D6, D7, D9)."
-msgstr "Atributos que não são como o KMIP os define na resposta a um *Get Attributes* ou *Export* comum: *Short Unique Identifier* como um Text String, *Rotate Interval* e outros como um Long Integer, atributos do KMIP 2.1 em uma resposta de 2.0 (D6, D7, D9)."
+msgid "Attributes that are not as KMIP defines them in the answer to an ordinary *Get Attributes* or *Export*: *Short Unique Identifier* as a Text String, *Rotate Interval* and others as a Long Integer, KMIP 2.1 attributes in a 2.0 response (D6, D7, D9; the last one is fixed in 5.31.0)."
+msgstr "Atributos que não são como o KMIP os define na resposta a um *Get Attributes* ou *Export* comum: *Short Unique Identifier* como um Text String, *Rotate Interval* e outros como um Long Integer, atributos do KMIP 2.1 em uma resposta de 2.0 (D6, D7, D9; a última está corrigida na 5.31.0)."
 
 #: docs/interop.md
 msgid "**Setting:** `UnreadableAttributes::Keep` reads the response without them and keeps them in `unread_attributes`. By default the response fails."
@@ -3722,12 +3798,12 @@ msgid "The complete verification"
 msgstr "A verificação completa"
 
 #: docs/interop.md
-msgid "Each verified server has one page in `docs/interop/`, for Cosmian KMS [`cosmian-kms-5.31.0.md`](1):"
-msgstr "Cada servidor verificado tem uma página em `docs/interop/`, para o Cosmian KMS [`cosmian-kms-5.31.0.md`](1):"
+msgid "Each verified server has one page in `docs/interop/`, for Eviden KMS [`cosmian-kms-5.31.0.md`](1):"
+msgstr "Cada servidor verificado tem uma página em `docs/interop/`, para o Eviden KMS [`cosmian-kms-5.31.0.md`](1):"
 
 #: docs/interop.md
-msgid "the tables of what was measured, next to what Cosmian's documentation claims (`verifications/claims/cosmian-kms-5.30.0.claims`), with a comment on each row that does not pass: whose it is, and the difference that explains it. Generated, but for the analysis."
-msgstr "as tabelas do que foi medido, ao lado do que a documentação da Cosmian declara (`verifications/claims/cosmian-kms-5.30.0.claims`), com um comentário em cada linha que não passa: de quem ela é, e a diferença que a explica. Gerado, salvo a análise."
+msgid "the tables of what was measured, next to what Eviden KMS's documentation claims (`verifications/claims/cosmian-kms-5.30.0.claims`), with a comment on each row that does not pass: whose it is, and the difference that explains it. Generated, but for the analysis."
+msgstr "as tabelas do que foi medido, ao lado do que a documentação do Eviden KMS declara (`verifications/claims/cosmian-kms-5.30.0.claims`), com um comentário em cada linha que não passa: de quem ela é, e a diferença que a explica. Gerado, salvo a análise."
 
 #: docs/interop.md
 msgid "[the differences](1): each one, the evidence, what the standard says and whose it is."
@@ -3750,12 +3826,12 @@ msgid "The second command copies the tables and the checks into the page, and th
 msgstr "O segundo comando copia as tabelas e as verificações para a página, e o terceiro tira dela o que o servidor pode criar."
 
 #: docs/interop.md
-msgid "The same verification in C, [`verifications/c`](1), is how the C ABI is checked against a real server: `kmipkit-verify-c` (built with `cargo build -p kmipkit-ffi -p kmipkit-agility-ffi && make -C verifications/c`) takes the same options and writes the same report. Against Cosmian KMS 5.30.0 both gave the same numbers in each of the six configurations (of 3714 checks, 1834 passed the standard way and 801 more only the flexible way; with the stricter checks of 2026-12-16, 1828 and 807; with those of envelope encryption, 1844 and 815 of 3738; with those of 1.3.0, run in Rust and Python, 1880 and 833 of 3798; with that of the longest response, in the eight languages, 1886 and 833 of 3804: over JSON the library writes masks by name by default, which this server refuses, and its profile writes numbers); the reports are the same line for line, but for how some notes print a value."
-msgstr "A mesma verificação em C, [`verifications/c`](1), é como se verifica a ABI de C contra um servidor real: `kmipkit-verify-c` (compilado com `cargo build -p kmipkit-ffi -p kmipkit-agility-ffi && make -C verifications/c`) aceita as mesmas opções e escreve o mesmo relatório. Contra o Cosmian KMS 5.30.0 as duas deram os mesmos números em cada uma das seis configurações (de 3714 verificações, 1834 passaram da maneira do padrão KMIP e mais 801 só da maneira flexível; com as verificações mais estritas de 2026-12-16, 1828 e 807; com as da criptografia de envelope, 1844 e 815 de 3738; com as da 1.3.0, executadas em Rust e Python, 1880 e 833 de 3798; com a da resposta mais longa, nas oito linguagens, 1886 e 833 de 3804: sobre JSON a biblioteca escreve por padrão as máscaras pelo nome, o que este servidor recusa, e seu perfil escreve números); os relatórios são iguais linha a linha, salvo por como algumas notas imprimem um valor."
+msgid "The same verification in C, [`verifications/c`](1), is how the C ABI is checked against a real server: `kmipkit-verify-c` (built with `cargo build -p kmipkit-ffi -p kmipkit-agility-ffi && make -C verifications/c`) takes the same options and writes the same report. Against Eviden KMS 5.30.0 both gave the same numbers in each of the six configurations (of 3714 checks, 1834 passed the standard way and 801 more only the flexible way; with the stricter checks of 2026-12-16, 1828 and 807; with those of envelope encryption, 1844 and 815 of 3738; with those of 1.3.0, run in Rust and Python, 1880 and 833 of 3798; with that of the longest response, in the eight languages, 1886 and 833 of 3804: over JSON the library writes masks by name by default, which this server refuses, and its profile writes numbers); the reports are the same line for line, but for how some notes print a value."
+msgstr "A mesma verificação em C, [`verifications/c`](1), é como se verifica a ABI de C contra um servidor real: `kmipkit-verify-c` (compilado com `cargo build -p kmipkit-ffi -p kmipkit-agility-ffi && make -C verifications/c`) aceita as mesmas opções e escreve o mesmo relatório. Contra o Eviden KMS 5.30.0 as duas deram os mesmos números em cada uma das seis configurações (de 3714 verificações, 1834 passaram da maneira do padrão KMIP e mais 801 só da maneira flexível; com as verificações mais estritas de 2026-12-16, 1828 e 807; com as da criptografia de envelope, 1844 e 815 de 3738; com as da 1.3.0, executadas em Rust e Python, 1880 e 833 de 3798; com a da resposta mais longa, nas oito linguagens, 1886 e 833 de 3804: sobre JSON a biblioteca escreve por padrão as máscaras pelo nome, o que este servidor recusa, e seu perfil escreve números); os relatórios são iguais linha a linha, salvo por como algumas notas imprimem um valor."
 
 #: docs/interop.md
-msgid "The bindings are checked the same way: [`verifications/java`](1), [`verifications/csharp`](2), [`verifications/cpp`](3), [`verifications/python`](4), [`verifications/go`](5) and [`verifications/node`](6) are the same battery written with each binding, with the same options and report. The first reports of the table above were made before C# and C++ had theirs, and none has that of Node.js, which `interop.yml` compares with the rest every night. Against Cosmian KMS 5.30.0, those of Java, Python and Go give the report of Rust and C in the six configurations, and the text of the C report, notes included, but for the values the server makes anew in each run (dates, random bytes)."
-msgstr "Os bindings são verificados do mesmo modo: [`verifications/java`](1), [`verifications/csharp`](2), [`verifications/cpp`](3), [`verifications/python`](4), [`verifications/go`](5) e [`verifications/node`](6) são a mesma bateria escrita com cada binding, com as mesmas opções e o mesmo relatório. Os primeiros relatórios da tabela acima foram feitos antes de C# e C++ terem o seu, e nenhum tem o de Node.js, que `interop.yml` compara com os demais toda noite. Contra o Cosmian KMS 5.30.0, os de Java, Python e Go dão o relatório de Rust e C nas seis configurações, e o texto do relatório de C, incluídas as notas, salvo pelos valores que o servidor cria de novo em cada execução (datas, bytes aleatórios)."
+msgid "The bindings are checked the same way: [`verifications/java`](1), [`verifications/csharp`](2), [`verifications/cpp`](3), [`verifications/python`](4), [`verifications/go`](5) and [`verifications/node`](6) are the same battery written with each binding, with the same options and report. The first reports of the table above were made before C# and C++ had theirs, and none has that of Node.js, which `interop.yml` compares with the rest every night. Against Eviden KMS 5.30.0, those of Java, Python and Go give the report of Rust and C in the six configurations, and the text of the C report, notes included, but for the values the server makes anew in each run (dates, random bytes)."
+msgstr "Os bindings são verificados do mesmo modo: [`verifications/java`](1), [`verifications/csharp`](2), [`verifications/cpp`](3), [`verifications/python`](4), [`verifications/go`](5) e [`verifications/node`](6) são a mesma bateria escrita com cada binding, com as mesmas opções e o mesmo relatório. Os primeiros relatórios da tabela acima foram feitos antes de C# e C++ terem o seu, e nenhum tem o de Node.js, que `interop.yml` compara com os demais toda noite. Contra o Eviden KMS 5.30.0, os de Java, Python e Go dão o relatório de Rust e C nas seis configurações, e o texto do relatório de C, incluídas as notas, salvo pelos valores que o servidor cria de novo em cada execução (datas, bytes aleatórios)."
 
 #: docs/interop.md
 msgid "What it does differently is in [its page](1), and what the library does about it is one setting, in [its profile](2), and this:"
@@ -4602,8 +4678,8 @@ msgid "Programs that verify what a KMIP server does: they try everything KMIP de
 msgstr "Programas que verificam o que um servidor KMIP faz: testam contra ele tudo o que o KMIP define, verificação a verificação, e escrevem o que encontraram como um documento. Com [`--suite`](1), também o que o KMIPKit faz com ele. As mesmas verificações para todos os servidores, para que os documentos possam ser comparados."
 
 #: verifications/README.md
-msgid "Use one before you depend on a server: to know which operations, object types, algorithms and attributes it really has, in which KMIP versions and encodings, and where it departs from the standard. A report looks like [the one of Cosmian KMS 5.31.0](1)."
-msgstr "Use um antes de depender de um servidor: para saber quais operações, tipos de objeto, algoritmos e atributos ele realmente tem, em quais versões e codificações do KMIP, e onde se afasta do padrão KMIP. Um relatório se parece com [o do Cosmian KMS 5.31.0](1)."
+msgid "Use one before you depend on a server: to know which operations, object types, algorithms and attributes it really has, in which KMIP versions and encodings, and where it departs from the standard. A report looks like [the one of Eviden KMS (formerly Cosmian KMS) 5.31.0](1)."
+msgstr "Use um antes de depender de um servidor: para saber quais operações, tipos de objeto, algoritmos e atributos ele realmente tem, em quais versões e codificações do KMIP, e onde se afasta do padrão KMIP. Um relatório se parece com [o do Eviden KMS (antigo Cosmian KMS) 5.31.0](1)."
 
 #: verifications/README.md
 msgid "`kmipkit-verify`, built on the Rust library ([`rust/README.md`](1))."
@@ -5090,8 +5166,8 @@ msgid "Every check is one thing tried in one configuration (a KMIP version over 
 msgstr "Cada verificação é uma coisa testada em uma configuração (uma versão do KMIP sobre um transporte): uma operação, um tipo de objeto, um formato de chave, um algoritmo, um atributo. É tentada primeiro **da maneira do padrão KMIP**, com a biblioteca como é por padrão, que é estritamente o que diz o KMIP. Só se isso não passa, é tentada de novo **da maneira flexível**, com as opções que a biblioteca tem para se adaptar a um servidor: as outras formas que os KMIP Profiles permitem para enumerações e máscaras em JSON e XML, e os atributos que não podem ser lidos postos à parte (as configurações dos perfis de servidor, [`docs/profiles.md`](1)). Passar de qualquer uma das duas conta como compatível, e o relatório diz de qual. Quando as duas falham, o relatório mostra o resultado da maneira flexível, o mais longe a que a verificação chegou (o que o servidor faz uma vez que consegue ler a requisição), com a falha da maneira do padrão KMIP como uma nota (“the standard way: ...”) quando foi outra."
 
 #: verifications/README.md
-msgid "The programs do the same the flexible way: enumeration values in hexadecimal, masks as numbers (`MaskNames::Number`; `MaskNames.NUMBER` in Java, Python and Node.js, `MaskNames.Number` in C#, `MaskNames::Number` in C++, `MaskNamesNumber` in Go, `KMIP_MASK_NAMES_NUMBER` in C), and unreadable attributes kept apart. By default the library writes masks by the names of their bits, as KMIP's test cases do; a server that reads only numbers, as Cosmian KMS 5.30.0 does in JSON, gets them from its profile or, here, the flexible way. Against such a server every JSON check that sends a mask fails the standard way, by design."
-msgstr "Os programas fazem o mesmo da maneira flexível: valores de enumerações em hexadecimal, máscaras como números (`MaskNames::Number`; `MaskNames.NUMBER` em Java, Python e Node.js, `MaskNames.Number` em C#, `MaskNames::Number` em C++, `MaskNamesNumber` em Go, `KMIP_MASK_NAMES_NUMBER` em C), e os atributos ilegíveis postos à parte. Por padrão a biblioteca escreve as máscaras pelos nomes de seus bits, como fazem os casos de teste do KMIP; um servidor que só lê números, como faz o Cosmian KMS 5.30.0 em JSON, os recebe por seu perfil ou, aqui, pela maneira flexível. Contra um servidor assim toda verificação em JSON que envia uma máscara falha da maneira do padrão KMIP, de propósito."
+msgid "The programs do the same the flexible way: enumeration values in hexadecimal, masks as numbers (`MaskNames::Number`; `MaskNames.NUMBER` in Java, Python and Node.js, `MaskNames.Number` in C#, `MaskNames::Number` in C++, `MaskNamesNumber` in Go, `KMIP_MASK_NAMES_NUMBER` in C), and unreadable attributes kept apart. By default the library writes masks by the names of their bits, as KMIP's test cases do; a server that reads only numbers, as Eviden KMS 5.30.0 does in JSON, gets them from its profile or, here, the flexible way. Against such a server every JSON check that sends a mask fails the standard way, by design."
+msgstr "Os programas fazem o mesmo da maneira flexível: valores de enumerações em hexadecimal, máscaras como números (`MaskNames::Number`; `MaskNames.NUMBER` em Java, Python e Node.js, `MaskNames.Number` em C#, `MaskNames::Number` em C++, `MaskNamesNumber` em Go, `KMIP_MASK_NAMES_NUMBER` em C), e os atributos ilegíveis postos à parte. Por padrão a biblioteca escreve as máscaras pelos nomes de seus bits, como fazem os casos de teste do KMIP; um servidor que só lê números, como faz o Eviden KMS 5.30.0 em JSON, os recebe por seu perfil ou, aqui, pela maneira flexível. Contra um servidor assim toda verificação em JSON que envia uma máscara falha da maneira do padrão KMIP, de propósito."
 
 #: verifications/README.md
 msgid "All of them can take the flexible way from a server profile instead (`--profile FILE`, as [`kmipkit-probe`](1) writes it): [how](2)."
@@ -5114,8 +5190,8 @@ msgid "Every night"
 msgstr "Toda noite"
 
 #: verifications/README.md
-msgid "The workflow `interop.yml` runs the eight programs against Cosmian KMS 5.31.0 in a container ([`cosmian/`](1)): they must say the same of every check, and the summary of the Rust report must be the one published in `docs/interop/`."
-msgstr "O workflow `interop.yml` executa os oito programas contra o Cosmian KMS 5.31.0 em um contêiner ([`cosmian/`](1)): têm que dizer o mesmo de cada verificação, e o resumo do relatório de Rust tem que ser o publicado em `docs/interop/`."
+msgid "The workflow `interop.yml` runs the eight programs against Eviden KMS 5.31.0 in a container ([`cosmian/`](1)): they must say the same of every check, and the summary of the Rust report must be the one published in `docs/interop/`."
+msgstr "O workflow `interop.yml` executa os oito programas contra o Eviden KMS 5.31.0 em um contêiner ([`cosmian/`](1)): têm que dizer o mesmo de cada verificação, e o resumo do relatório de Rust tem que ser o publicado em `docs/interop/`."
 
 #: verifications/README.md
 msgid "After each release"
@@ -5410,12 +5486,12 @@ msgid "A new row goes in the catalogue of every language: `cargo xtask check` fa
 msgstr "Uma linha nova vai no catálogo de todas as linguagens: `cargo xtask check` falha, nomeando cada linha que difere, a menos que os sete catálogos (`catalogue.rs`, `catalogue.c`, `catalogue.go`, `Catalogue.java`, `Catalogue.cs`, `catalogue.py`, `catalogue.ts`) contenham as mesmas tabelas e as mesmas linhas na mesma ordem. Compara as linhas, não as verificações de cada linha: essas são código, e só uma execução contra um servidor mostra uma verificação que falta a um programa."
 
 #: verifications/README.md
-msgid "Three servers have been verified ([the record](1)). Every check had the same outcome in every program: the seven there were then, against the three, on 2026-12-22. The ten checks of 1.3.0 have been run since on Cosmian KMS and Utimaco ESKM, in Rust and Python (2026-12-23). The program of Node.js came after: it has met Cosmian KMS alone, [every night](2), where the eight said the same on 2026-12-26."
-msgstr "Três servidores foram verificados ([o registro](1)). Toda verificação teve o mesmo resultado em todos os programas: os sete que havia então, contra os três, em 2026-12-22. As dez verificações da 1.3.0 foram executadas desde então no Cosmian KMS e no Utimaco ESKM, em Rust e Python (2026-12-23). O programa de Node.js veio depois: só encontrou o Cosmian KMS, [toda noite](2), onde os oito disseram o mesmo em 2026-12-26."
+msgid "Five servers have been verified ([the record](1)). Every check had the same outcome in every program: the seven there were then, against the first three, on 2026-12-22. The ten checks of 1.3.0 have been run since on Eviden KMS and Utimaco ESKM, in Rust and Python (2026-12-23). The program of Node.js came after: it has met Eviden KMS, [every night](2), where the eight said the same on 2026-12-26, and the two last servers of this list, where they said the same on 2026-12-30."
+msgstr "Cinco servidores foram verificados ([o registro](1)). Toda verificação teve o mesmo resultado em todos os programas: os sete que havia então, contra os três primeiros, em 2026-12-22. As dez verificações da 1.3.0 foram executadas desde então no Eviden KMS e no Utimaco ESKM, em Rust e Python (2026-12-23). O programa de Node.js veio depois: encontrou o Eviden KMS, [toda noite](2), onde os oito disseram o mesmo em 2026-12-26, e os dois últimos servidores desta lista, onde disseram o mesmo em 2026-12-30."
 
 #: verifications/README.md
-msgid "**Cosmian KMS 5.31.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3336 checks of the suite `kmip`, 1770 pass the standard way and 813 more only the flexible way, 425 are refused, 2 are library errors and 326 wrong results; another 402 are not in the version (most of them, of KMIP 3.0). Over JSON almost every check passes only the flexible way, because the server refuses masks by name."
-msgstr "**Cosmian KMS 5.31.0**, no KMIP 2.0 e 2.1, sobre TTLV e JSON: de 3336 verificações da suíte `kmip`, 1770 passam da maneira do padrão KMIP e mais 813 só da maneira flexível, 425 são recusadas, 2 são erros da biblioteca e 326 resultados errados; outras 402 não estão na versão (a maioria, do KMIP 3.0). Sobre JSON quase todas as verificações só passam da maneira flexível, porque o servidor recusa as máscaras pelo nome."
+msgid "**Eviden KMS 5.31.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3336 checks of the suite `kmip`, 1756 pass the standard way and 821 more only the flexible way, 437 are refused, 2 are library errors and 320 wrong results; another 402 are not in the version (most of them, of KMIP 3.0). Over JSON almost every check passes only the flexible way, because the server refuses masks by name."
+msgstr "**Eviden KMS 5.31.0**, no KMIP 2.0 e 2.1, sobre TTLV e JSON: de 3336 verificações da suíte `kmip`, 1756 passam da maneira do padrão KMIP e mais 821 só da maneira flexível, 437 são recusadas, 2 são erros da biblioteca e 320 resultados errados; outras 402 não estão na versão (a maioria, do KMIP 3.0). Sobre JSON quase todas as verificações só passam da maneira flexível, porque o servidor recusa as máscaras pelo nome."
 
 #: verifications/README.md
 msgid "**Utimaco ESKM 8.54.9**, in KMIP 2.0, 2.1 and 3.0, over TTLV: of 1887 checks, 1252 pass, all the standard way; 445 are refused, 9 are library errors, 64 wrong results, 111 not in the version and 6 transport errors (TLS 1.3, which the server refuses) ([the analysis](1))."
@@ -5426,12 +5502,32 @@ msgid "**PQCToday KMIP server 0.17.0**, in KMIP 3.0, over TTLV: of 614 checks, 3
 msgstr "**Servidor KMIP do PQCToday 0.17.0**, no KMIP 3.0, sobre TTLV: de 614 verificações, 319 passam, todas da maneira do padrão KMIP ([a análise](1))."
 
 #: verifications/README.md
-msgid "XML is accepted by the programs and has not met a server yet. What another server shows to be an assumption about Cosmian in a check is a defect of the check ([decision 0016](1))."
-msgstr "Os programas aceitam XML, que ainda não encontrou um servidor. O que outro servidor mostre que é uma suposição sobre o da Cosmian em uma verificação é um defeito da verificação ([decisão 0016](1))."
+msgid "**PyKMIP 0.11.0**, in KMIP 2.0, over TTLV: of 535 checks, 118 pass, all the standard way ([the analysis](1)). [How to start it](2)."
+msgstr "**PyKMIP 0.11.0**, em KMIP 2.0, sobre TTLV: de 535 verificações passam 118, todas da maneira do padrão KMIP ([a análise](1)). [Como iniciá-lo](2)."
+
+#: verifications/README.md
+msgid "**keytend-kmip-server 0.10.0-rc.1**, a server for tests, in KMIP 2.0, 2.1 and 3.0, over TTLV, JSON and XML: of 6812 checks, 5432 pass, all the standard way, on 2026-12-30 ([the analysis](1))."
+msgstr "**keytend-kmip-server 0.10.0-rc.1**, um servidor de testes, em KMIP 2.0, 2.1 e 3.0, sobre TTLV, JSON e XML: de 6812 verificações passam 5432, todas da maneira do padrão KMIP, em 2026-12-30 ([a análise](1))."
+
+#: verifications/README.md
+msgid "What another server shows to be an assumption about Eviden KMS in a check is a defect of the check ([decision 0016](1))."
+msgstr "O que outro servidor mostre que é uma suposição sobre o Eviden KMS em uma verificação é um defeito da verificação ([decisão 0016](1))."
 
 #: verifications/README.md
 msgid "On every change CI builds the programs and runs them against `kmipkit-test-server`, the server of the tests ([testing.md](1)): the suites that try what KMIPKit does, where every check that runs has to pass (`check-suites.sh`), and what the program says of the settings of a server (`check-settings.sh`). That server refuses most of `kmip`, which runs against a real one [every night](2)."
 msgstr "A cada mudança a CI compila os programas e os executa contra `kmipkit-test-server`, o servidor dos testes ([testing.md](1)): as suítes que testam o que o KMIPKit faz, em que toda verificação que é executada tem que passar (`check-suites.sh`), e o que o programa diz das configurações de um servidor (`check-settings.sh`). Esse servidor recusa a maior parte de `kmip`, que é executada contra um real [toda noite](2)."
+
+#: verifications/README.md
+msgid "How to start the server of [its page](1) again, for a test: the image is in its [release](2), and its documentation says how to check the signatures and to load it. In an empty folder, with [`cosmian/certs.sh`](3) for the certificates (`KMIPKIT` is this repository):"
+msgstr "Como iniciar de novo o servidor de [sua página](1), para um teste: a imagem está em sua [release](2), e sua documentação diz como verificar as assinaturas e carregá-la. Em uma pasta vazia, com [`cosmian/certs.sh`](3) para os certificados (`KMIPKIT` é este repositório):"
+
+#: verifications/README.md
+msgid "Then, from this repository, with `C` that folder of certificates:"
+msgstr "Depois, a partir deste repositório, com `C` como essa pasta de certificados:"
+
+#: verifications/README.md
+msgid "The network has no way out, and this machine reaches the container by its address (on Linux). The store is in memory: it ends with the container."
+msgstr "A rede não tem saída, e esta máquina chega ao contêiner por seu endereço (em Linux). O armazenamento está em memória: termina com o contêiner."
 
 #: verifications/README.md
 msgid "Moving keys from another server"
@@ -6026,8 +6122,8 @@ msgid "What the library does between the program and the server: pools, cancelli
 msgstr "O que a biblioteca faz entre o programa e o servidor: pools, cancelar, lotes, o que é enviado de novo depois de uma conexão perdida, hooks, telemetria, o log, erros, chamadas que o programa escreve, o listener e o perfil do servidor"
 
 #: verifications/c/README.md
-msgid "The suite `vendor`: what Cosmian KMS adds that no other check is near to. The rest of its rows are beside those of KMIP. The cases in files are only in Rust"
-msgstr "A suíte `vendor`: o que o Cosmian KMS acrescenta e de que nenhuma outra verificação está perto. O resto de suas linhas está ao lado das do KMIP. Os casos em arquivos só estão em Rust"
+msgid "The suite `vendor`: what Eviden KMS (formerly Cosmian KMS) adds that no other check is near to. The rest of its rows are beside those of KMIP. The cases in files are only in Rust"
+msgstr "A suíte `vendor`: o que o Eviden KMS (antigo Cosmian KMS) acrescenta e de que nenhuma outra verificação está perto. O resto de suas linhas está ao lado das do KMIP. Os casos em arquivos só estão em Rust"
 
 #: verifications/c/README.md
 msgid "Text, lists, and what the files share"
@@ -6046,8 +6142,8 @@ msgid "Where it differs from the Rust battery"
 msgstr "Em que difere da bateria de Rust"
 
 #: verifications/c/README.md
-msgid "The catalogue is the same, check for check, and so are the outcomes: against Cosmian KMS 5.30.0 the two reports have the same numbers in every configuration, and the same lines but for the notes ([`docs/interop.md`](1)). What differs is how a note prints a value, because the C ABI gives it differently:"
-msgstr "O catálogo é o mesmo, verificação a verificação, e também os resultados: contra o Cosmian KMS 5.30.0 os dois relatórios têm os mesmos números em cada configuração, e as mesmas linhas salvo pelas notas ([`docs/interop.md`](1)). O que difere é como uma nota imprime um valor, porque a ABI de C o dá de outra maneira:"
+msgid "The catalogue is the same, check for check, and so are the outcomes: against Eviden KMS 5.30.0 the two reports have the same numbers in every configuration, and the same lines but for the notes ([`docs/interop.md`](1)). What differs is how a note prints a value, because the C ABI gives it differently:"
+msgstr "O catálogo é o mesmo, verificação a verificação, e também os resultados: contra o Eviden KMS 5.30.0 os dois relatórios têm os mesmos números em cada configuração, e as mesmas linhas salvo pelas notas ([`docs/interop.md`](1)). O que difere é como uma nota imprime um valor, porque a ABI de C o dá de outra maneira:"
 
 #: verifications/c/README.md
 msgid "**Notes that print a value** show it as the ABI describes it (`State: Active`), not as Rust's `Debug` does (`State(Known(Active))`)."
@@ -6154,8 +6250,8 @@ msgid "DER, X.509 certificates and PKCS #10 requests (`Der.java`): the JDK reads
 msgstr "DER, os certificados X.509 e as requisições PKCS #10 (`Der.java`): o JDK lê certificados mas não consegue montá-los."
 
 #: verifications/java/README.md
-msgid "The catalogue is the same, check for check, and so are the outcomes: against Cosmian KMS 5.30.0 the three reports have the same numbers in every configuration. Like the C battery, it says one thing differently from the Rust one, because the C ABI under the binding gives it differently:"
-msgstr "O catálogo é o mesmo, verificação a verificação, e também os resultados: contra o Cosmian KMS 5.30.0 os três relatórios têm os mesmos números em cada configuração. Como a bateria de C, diz uma coisa de maneira diferente da de Rust, porque a ABI de C que está por baixo do binding a dá de outra maneira:"
+msgid "The catalogue is the same, check for check, and so are the outcomes: against Eviden KMS (formerly Cosmian KMS) 5.30.0 the three reports have the same numbers in every configuration. Like the C battery, it says one thing differently from the Rust one, because the C ABI under the binding gives it differently:"
+msgstr "O catálogo é o mesmo, verificação a verificação, e também os resultados: contra o Eviden KMS (antigo Cosmian KMS) 5.30.0 os três relatórios têm os mesmos números em cada configuração. Como a bateria de C, diz uma coisa de maneira diferente da de Rust, porque a ABI de C que está por baixo do binding a dá de outra maneira:"
 
 #: verifications/java/README.md
 msgid "Against the C battery's report, the Java one differs only in the values the server makes anew each run (dates, random bytes) and the line that names the program."
@@ -6226,8 +6322,8 @@ msgid "What the library does between the program and the server: pools, cancelli
 msgstr "O que a biblioteca faz entre o programa e o servidor: pools, cancelar, lotes, o que é enviado de novo, hooks, o log, erros, o listener e o perfil"
 
 #: verifications/csharp/README.md
-msgid "What Cosmian KMS adds to KMIP that no other check is near to. The cases in files (`--vendor-cases`) are only in the program of Rust"
-msgstr "O que o Cosmian KMS acrescenta ao KMIP e de que nenhuma outra verificação está perto. Os casos em arquivos (`--vendor-cases`) só estão no programa de Rust"
+msgid "What Eviden KMS (formerly Cosmian KMS) adds to KMIP that no other check is near to. The cases in files (`--vendor-cases`) are only in the program of Rust"
+msgstr "O que o Eviden KMS (antigo Cosmian KMS) acrescenta ao KMIP e de que nenhuma outra verificação está perto. Os casos em arquivos (`--vendor-cases`) só estão no programa de Rust"
 
 #: verifications/csharp/README.md
 msgid "The relay of this program that loses connections for `Checks/ClientChecks.cs`"
@@ -6426,36 +6522,36 @@ msgid "CI (the `checks` and `verifier` jobs of [`python.yml`](1)) runs these, in
 msgstr "A CI (os jobs `checks` e `verifier` de [`python.yml`](1)) executa estes, instala a bateria, lê seu `--help` e verifica que ela falha como deveria sem um servidor. Contra um servidor é executada [toda noite](2)."
 
 #: verifications/python/README.md
-msgid "The last runs, against the three servers, are in [the status of the battery](1). The first ones of this program:"
-msgstr "As últimas execuções, contra os três servidores, estão no [estado da bateria](1). As primeiras deste programa:"
+msgid "The last runs, against each server, are in [the status of the battery](1). The first ones of this program:"
+msgstr "As últimas execuções, contra cada servidor, estão no [estado da bateria](1). As primeiras deste programa:"
 
 #: verifications/python/README.md
-msgid "Cosmian KMS 5.30.0; KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS"
-msgstr "Cosmian KMS 5.30.0; KMIP 2.0 e 2.1 sobre TTLV/TLS, TTLV/HTTPS e JSON/HTTPS"
+msgid "Eviden KMS (formerly Cosmian KMS) 5.30.0; KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS"
+msgstr "Eviden KMS (antigo Cosmian KMS) 5.30.0; KMIP 2.0 e 2.1 sobre TTLV/TLS, TTLV/HTTPS e JSON/HTTPS"
 
 #: verifications/python/README.md
 msgid "The counts of every configuration are those of the Rust and C batteries (3216 checks: 2038 pass, 360 pass only the flexible way, 458 refused, 30 library errors, 243 wrong results, 87 not in the version, 0 transport errors). The report differs from the C one only in the lines naming the program, the dates and random values the server returned, and one note: `cryptography` cannot read an SLH-DSA public key, which OpenSSL 3.5 can."
 msgstr "As contagens de cada configuração são as das baterias de Rust e C (3216 verificações: 2038 passam, 360 passam só da maneira flexível, 458 recusadas, 30 erros da biblioteca, 243 resultados errados, 87 não estão na versão, 0 erros de transporte). O relatório só difere do de C nas linhas que nomeiam o programa, nas datas e nos valores aleatórios que o servidor devolveu, e em uma nota: `cryptography` não consegue ler uma chave pública SLH-DSA, que o OpenSSL 3.5 consegue."
 
 #: verifications/python/README.md
-msgid "Cosmian KMS 5.30.0, the same configurations; masks written by name by default, and when both ways fail the flexible way's outcome recorded"
-msgstr "Cosmian KMS 5.30.0, as mesmas configurações; as máscaras escritas pelo nome por padrão, e quando as duas maneiras falham registra-se o resultado da flexível"
+msgid "Eviden KMS 5.30.0, the same configurations; masks written by name by default, and when both ways fail the flexible way's outcome recorded"
+msgstr "Eviden KMS 5.30.0, as mesmas configurações; as máscaras escritas pelo nome por padrão, e quando as duas maneiras falham registra-se o resultado da flexível"
 
 #: verifications/python/README.md
 msgid "The report is the Rust one, line for line but for the notes (3216 checks: 1662 pass, 736 pass only the flexible way, 416 refused, 4 library errors, 311 wrong results, 87 not in the version, 0 transport errors), and the C one but for the values the server makes anew in each run."
 msgstr "O relatório é o de Rust, linha a linha salvo pelas notas (3216 verificações: 1662 passam, 736 passam só da maneira flexível, 416 recusadas, 4 erros da biblioteca, 311 resultados errados, 87 não estão na versão, 0 erros de transporte), e o de C salvo pelos valores que o servidor cria de novo em cada execução."
 
 #: verifications/python/README.md
-msgid "Cosmian KMS 5.30.0, the same configurations, with the table *Crypto-agility* and TLS 1.3 with `X25519MLKEM768`"
-msgstr "Cosmian KMS 5.30.0, as mesmas configurações, com a tabela *Crypto-agility* e TLS 1.3 com `X25519MLKEM768`"
+msgid "Eviden KMS 5.30.0, the same configurations, with the table *Crypto-agility* and TLS 1.3 with `X25519MLKEM768`"
+msgstr "Eviden KMS 5.30.0, as mesmas configurações, com a tabela *Crypto-agility* e TLS 1.3 com `X25519MLKEM768`"
 
 #: verifications/python/README.md
 msgid "`cargo xtask verify`: every check has the same outcome as in the other four languages (3588 checks: 1756 pass, 765 pass only the flexible way, 437 refused, 4 library errors, 320 wrong results, 306 not in the version, 0 transport errors)."
 msgstr "`cargo xtask verify`: toda verificação tem o mesmo resultado que nas outras quatro linguagens (3588 verificações: 1756 passam, 765 passam só da maneira flexível, 437 recusadas, 4 erros da biblioteca, 320 resultados errados, 306 não estão na versão, 0 erros de transporte)."
 
 #: verifications/python/README.md
-msgid "Cosmian KMS 5.30.0, the same configurations, with the checks of *Application Specific Information* (the mark of `kmipkit-agility`)"
-msgstr "Cosmian KMS 5.30.0, as mesmas configurações, com as verificações de *Application Specific Information* (a marca de `kmipkit-agility`)"
+msgid "Eviden KMS 5.30.0, the same configurations, with the checks of *Application Specific Information* (the mark of `kmipkit-agility`)"
+msgstr "Eviden KMS 5.30.0, as mesmas configurações, com as verificações de *Application Specific Information* (a marca de `kmipkit-agility`)"
 
 #: verifications/python/README.md
 msgid "`cargo xtask verify`: every check has the same outcome as in the other four languages (3618 checks: 1772 pass, 773 pass only the flexible way, 443 refused, 4 library errors, 320 wrong results, 306 not in the version, 0 transport errors)."
@@ -6526,8 +6622,8 @@ msgid "A check is a function `func(s *session) bool` given to `s.check`. A step 
 msgstr "Uma verificação é uma função `func(s *session) bool` dada a `s.check`. Um passo que falha registra por quê e retorna false, e a verificação retorna false por sua vez. `s.send(step, request, response)` envia com a maneira da tentativa (do padrão KMIP ou flexível) e registra uma recusa; a sessão acompanha os objetos que a verificação cria, e os destrói quando a tentativa termina. O programa é executado em uma só thread do sistema (`runtime.LockOSThread`), porque o OpenSSL guarda seus erros por thread."
 
 #: verifications/go/README.md
-msgid "The catalogue is the same, check for check, and so are the outcomes: against Cosmian KMS 5.30.0, in KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS, the report has the numbers of the Rust and C reports in every configuration. Its text is that of the C battery's report, line for line, but for the dates and random bytes the server returns; with the Rust one it differs where the C battery's does, because both are on the C ABI:"
-msgstr "O catálogo é o mesmo, verificação a verificação, e também os resultados: contra o Cosmian KMS 5.30.0, no KMIP 2.0 e 2.1 sobre TTLV/TLS, TTLV/HTTPS e JSON/HTTPS, o relatório tem os números dos de Rust e C em cada configuração. Seu texto é o do relatório da bateria de C, linha a linha, salvo pelas datas e os bytes aleatórios que o servidor devolve; do de Rust difere no mesmo que o da bateria de C, porque os dois estão sobre a ABI de C:"
+msgid "The catalogue is the same, check for check, and so are the outcomes: against Eviden KMS (formerly Cosmian KMS) 5.30.0, in KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS, the report has the numbers of the Rust and C reports in every configuration. Its text is that of the C battery's report, line for line, but for the dates and random bytes the server returns; with the Rust one it differs where the C battery's does, because both are on the C ABI:"
+msgstr "O catálogo é o mesmo, verificação a verificação, e também os resultados: contra o Eviden KMS (antigo Cosmian KMS) 5.30.0, no KMIP 2.0 e 2.1 sobre TTLV/TLS, TTLV/HTTPS e JSON/HTTPS, o relatório tem os números dos de Rust e C em cada configuração. Seu texto é o do relatório da bateria de C, linha a linha, salvo pelas datas e os bytes aleatórios que o servidor devolve; do de Rust difere no mesmo que o da bateria de C, porque os dois estão sobre a ABI de C:"
 
 #: verifications/go/README.md
 msgid "**Notes that print a value** show it as the library describes it (`State: Active`), not as Rust's `Debug` does (`State(Known(Active))`)."
@@ -6538,8 +6634,8 @@ msgid "**A batch.** Adding a request to a batch cannot fail in Go (a batch is Go
 msgstr "**Um lote.** Acrescentar uma requisição a um lote não pode falhar em Go (um lote são valores de Go até ser enviado), portanto uma requisição que a biblioteca não consegue escrever é recusada quando o lote é enviado; o passo e o resultado são os mesmos."
 
 #: verifications/go/README.md
-msgid "Cosmian KMS 5.30.0; KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS; masks written by name by default, and when both ways fail the flexible way's outcome recorded"
-msgstr "Cosmian KMS 5.30.0; KMIP 2.0 e 2.1 sobre TTLV/TLS, TTLV/HTTPS e JSON/HTTPS; as máscaras escritas pelo nome por padrão, e quando as duas maneiras falham registra-se o resultado da flexível"
+msgid "Eviden KMS 5.30.0; KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS; masks written by name by default, and when both ways fail the flexible way's outcome recorded"
+msgstr "Eviden KMS 5.30.0; KMIP 2.0 e 2.1 sobre TTLV/TLS, TTLV/HTTPS e JSON/HTTPS; as máscaras escritas pelo nome por padrão, e quando as duas maneiras falham registra-se o resultado da flexível"
 
 #: verifications/go/README.md
 msgid "The counts of every configuration are those of the Rust and C batteries (3216 checks: 1662 pass, 736 pass only the flexible way, 416 refused, 4 library errors, 311 wrong results, 87 not in the version, 0 transport errors). The report differs from the C one only in the lines naming the program and the values the server makes anew in each run (dates, random bytes). [The report published now](1) is of a later run, with more checks."
@@ -6610,20 +6706,20 @@ msgid "Every check has the same outcome, with the same text (but for the words o
 msgstr "Toda verificação tem o mesmo resultado, com o mesmo texto (salvo pelas palavras da biblioteca de criptografia), que na bateria de Python."
 
 #: verifications/node/README.md
-msgid "Cosmian KMS 5.30.0 in a container, in the run of every night: KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS"
-msgstr "Cosmian KMS 5.30.0 em um contêiner, na execução de toda noite: KMIP 2.0 e 2.1 sobre TTLV/TLS, TTLV/HTTPS e JSON/HTTPS"
+msgid "Eviden KMS (formerly Cosmian KMS) 5.30.0 in a container, in the run of every night: KMIP 2.0 and 2.1 over TTLV/TLS, TTLV/HTTPS and JSON/HTTPS"
+msgstr "Eviden KMS (antigo Cosmian KMS) 5.30.0 em um contêiner, na execução de toda noite: KMIP 2.0 e 2.1 sobre TTLV/TLS, TTLV/HTTPS e JSON/HTTPS"
 
 #: verifications/node/README.md
 msgid "`cargo xtask verify`: every check has the same outcome as in the other seven languages."
 msgstr "`cargo xtask verify`: toda verificação tem o mesmo resultado que nas outras sete linguagens."
 
 #: verifications/cosmian/README.md
-msgid "Cosmian KMS for the verification battery"
-msgstr "O Cosmian KMS para a bateria de verificação"
+msgid "Eviden KMS (formerly Cosmian KMS) for the verification battery"
+msgstr "O Eviden KMS (antigo Cosmian KMS) para a bateria de verificação"
 
 #: verifications/cosmian/README.md
-msgid "Cosmian KMS 5.31.0 in a container, set up as the published report of it ([`docs/interop/cosmian-kms-5.31.0.md`](1)) was made: KMIP in TTLV over TLS on port 5696, and in TTLV and JSON over HTTPS on port 9998, both with client certificates."
-msgstr "O Cosmian KMS 5.31.0 em um contêiner, preparado como quando se fez seu relatório publicado ([`docs/interop/cosmian-kms-5.31.0.md`](1)): KMIP em TTLV sobre TLS na porta 5696, e em TTLV e JSON sobre HTTPS na porta 9998, ambos com certificados de cliente."
+msgid "Eviden KMS 5.31.0 in a container, set up as the published report of it ([`docs/interop/cosmian-kms-5.31.0.md`](1)) was made: KMIP in TTLV over TLS on port 5696, and in TTLV and JSON over HTTPS on port 9998, both with client certificates."
+msgstr "O Eviden KMS 5.31.0 em um contêiner, preparado como quando se fez seu relatório publicado ([`docs/interop/cosmian-kms-5.31.0.md`](1)): KMIP em TTLV sobre TLS na porta 5696, e em TTLV e JSON sobre HTTPS na porta 9998, ambos com certificados de cliente."
 
 #: verifications/cosmian/README.md
 msgid "Starts the container `cosmian-kms` (the image pinned by its digest) and waits until both ports answer. Makes the certificates in `DIR` first if they are not there. With `KMIPKIT_START_UNLESS=HOST:PORT`, it does not start if something answers there: another server under test that must not run at the same time. Its ports are published on 127.0.0.1, or on the address of `KMIPKIT_COSMIAN_BIND` (`0.0.0.0` for a client on another machine, as the benchmark in the cloud has)."
@@ -6686,8 +6782,44 @@ msgid "`cargo xtask verify` leaves the report of each language in its `--output`
 msgstr "`cargo xtask verify` deixa o relatório de cada linguagem em seu `--output`; `cargo xtask server-pages --report OUTPUT/rust/pqctoday-kmip-0.17.0-results.md` copia as tabelas e as verificações do de Rust para [a página do servidor](1)."
 
 #: verifications/pqctoday/README.md
-msgid "Each start begins with nothing stored; stopping the server throws it away. Never run it with Cosmian KMS or another server on the same port."
-msgstr "Cada início começa sem nada guardado; parar o servidor o descarta. Nunca o execute com o Cosmian KMS ou outro servidor na mesma porta."
+msgid "Each start begins with nothing stored; stopping the server throws it away. Never run it with Eviden KMS (formerly Cosmian KMS) or another server on the same port."
+msgstr "Cada início começa sem nada guardado; parar o servidor o descarta. Nunca o execute com o Eviden KMS (antigo Cosmian KMS) ou outro servidor na mesma porta."
+
+#: verifications/pykmip/README.md
+msgid "The server of PyKMIP for the verification battery"
+msgstr "O servidor do PyKMIP para a bateria de verificação"
+
+#: verifications/pykmip/README.md
+msgid "The server of [PyKMIP](1) (Apache-2.0), set up as the published report of it ([`docs/interop/pykmip-0.11.0.md`](2)) was made: PyKMIP 0.11.0 from PyPI, in a container, on port 5696, TTLV over TLS 1.2 with client certificates. It speaks KMIP 1.0 to 1.4 and 2.0. KMIPKit speaks 2.0, 2.1 and 3.0, so **only KMIP 2.0 can be tried**."
+msgstr "O servidor do [PyKMIP](1) (Apache-2.0), preparado como quando se fez seu relatório publicado ([`docs/interop/pykmip-0.11.0.md`](2)): PyKMIP 0.11.0 do PyPI, em um contêiner, na porta 5696, TTLV sobre TLS 1.2 com certificados de cliente. Fala KMIP 1.0 a 1.4 e 2.0. O KMIPKit fala 2.0, 2.1 e 3.0, portanto **só se pode testar o KMIP 2.0**."
+
+#: verifications/pykmip/README.md
+msgid "Builds the image, starts the server and waits until it is ready. Makes the certificates in `DIR` first if they are not there, with [`../cosmian/certs.sh`](1). The container has the address 172.31.97.2, in a network with no way out, which only a Linux machine reaches."
+msgstr "Compila a imagem, inicia o servidor e espera até que esteja pronto. Antes cria os certificados em `DIR` se não estão ali, com [`../cosmian/certs.sh`](1). O contêiner tem o endereço 172.31.97.2, em uma rede sem saída, à qual só uma máquina Linux chega."
+
+#: verifications/pykmip/README.md
+msgid "Python 3.12 and PyKMIP 0.11.0, with a user that is not root."
+msgstr "Python 3.12 e PyKMIP 0.11.0, com um usuário que não é root."
+
+#: verifications/pykmip/README.md
+msgid "The settings of the server: `auth_suite=TLS1.2`, without which it speaks TLS 1.0 only, and `enable_tls_client_auth=True`, which asks for *clientAuth* in the *Extended Key Usage* of the client certificate."
+msgstr "As configurações do servidor: `auth_suite=TLS1.2`, sem a qual ele só fala TLS 1.0, e `enable_tls_client_auth=True`, que pede *clientAuth* no *Extended Key Usage* do certificado de cliente."
+
+#: verifications/pykmip/README.md
+msgid "From this repository:"
+msgstr "A partir deste repositório:"
+
+#: verifications/pykmip/README.md
+msgid "`--timeout 2` because the server leaves some requests without an answer ([K13](1)), and each is waited for twice: with the 30 seconds of the default, the battery takes more than half an hour in each language, and with 2 about five minutes."
+msgstr "`--timeout 2` porque o servidor deixa algumas requisições sem resposta ([K13](1)), e cada uma se espera duas vezes: com os 30 segundos do valor padrão, a bateria leva mais de meia hora em cada linguagem, e com 2 uns cinco minutos."
+
+#: verifications/pykmip/README.md
+msgid "`cargo xtask server-pages --report OUTPUT/rust/pykmip-0.11.0-results.md` copies the tables and the checks of the report of Rust into [the page of the server](1)."
+msgstr "`cargo xtask server-pages --report OUTPUT/rust/pykmip-0.11.0-results.md` copia as tabelas e as verificações do relatório de Rust para [a página do servidor](1)."
+
+#: verifications/pykmip/README.md
+msgid "What the server stores and its log (`/data/server.log`, which says why a request was not read) are in the container, and go with it. The container has no way out to the network: `start.sh` makes an internal one, and starts nothing in one of the same name that is not."
+msgstr "O que o servidor guarda e seu log (`/data/server.log`, que diz por que uma requisição não foi lida) estão no contêiner, e desaparecem com ele. O contêiner não tem saída para a rede: `start.sh` cria uma interna, e não inicia nada em uma de mesmo nome que não o seja."
 
 #: verifications/post-quantum/README.md
 msgid "A key pair of ML-DSA-65 and one of ML-KEM-768"

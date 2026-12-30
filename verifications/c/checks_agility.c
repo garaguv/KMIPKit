@@ -593,12 +593,13 @@ static bool replacement_links(session *s, const void *argument)
            expect_link(s, new_id, KMIP_LINK_TYPE_REPLACED_OBJECT_LINK, old);
 }
 
-/* The objects `id` links to as its replacement, kept by the session. */
-static bool replacements_of(session *s, const char *id, names *out)
+/* The objects `id` links to as its replacement, or as the one it replaced, kept
+ * by the session. */
+static bool links_of(session *s, const char *id, uint32_t kind, names *out)
 {
+    const uint32_t tag = link_tag(s, kind);
     item_array found;
-    if (!kit_attributes(s, id, &(uint32_t){link_tag(s, KMIP_LINK_TYPE_REPLACEMENT_OBJECT_LINK)},
-                        1, &found)) {
+    if (!kit_attributes(s, id, &tag, 1, &found)) {
         return false;
     }
     out->items = keep_new(s, (found.count + 1) * sizeof *out->items);
@@ -607,10 +608,9 @@ static bool replacements_of(session *s, const char *id, names *out)
         const kmip_item *link = found.items[i];
         const char *linked = NULL;
         if (kmip_item_tag(link) == KMIP_TAG_LINK &&
-            child_enumeration(link, KMIP_TAG_LINK_TYPE) ==
-                KMIP_LINK_TYPE_REPLACEMENT_OBJECT_LINK) {
+            child_enumeration(link, KMIP_TAG_LINK_TYPE) == kind) {
             linked = child_text(s, link, KMIP_TAG_LINKED_OBJECT_IDENTIFIER);
-        } else if (kmip_item_tag(link) == KMIP_TAG_REPLACEMENT_OBJECT_LINK) {
+        } else if (tag != KMIP_TAG_LINK && kmip_item_tag(link) == tag) {
             linked = item_text(s, link);
         }
         if (linked != NULL) {
@@ -621,30 +621,47 @@ static bool replacements_of(session *s, const char *id, names *out)
 }
 
 /* Tracks every generation after `id`, whose replacements are `first`: each
- * replacement and, in turn, what replaced it. The list of those seen keeps a
- * loop of links from going on forever. */
-static bool track_generations(session *s, const char *id, const names *first)
+ * replacement and, in turn, what replaced it. A server that has rotated a key
+ * links both ways, and only then is it of this check. The list of those seen
+ * keeps a loop of links from going on forever. `replaced` says if there is any. */
+static bool track_generations(session *s, const char *id, const names *first, bool *replaced)
 {
-    strings pending = {0}, seen = {0};
+    /* Each of `pending` with the one that names it, at the same place in `of`. */
+    strings pending = {0}, of = {0}, seen = {0};
     strings_add(&seen, id);
     for (size_t i = 0; i < first->count; i++) {
         strings_add(&pending, first->items[i]);
+        strings_add(&of, id);
     }
     bool followed = true;
     while (followed && pending.count > 0) {
-        char *next = pending.items[--pending.count];
+        char *next = pending.items[--pending.count], *before = of.items[--of.count];
+        names linked;
         if (!strings_contain(&seen, next)) {
-            track(s, next);
-            names more;
-            followed = replacements_of(s, next, &more);
-            for (size_t i = 0; followed && i < more.count; i++) {
-                strings_add(&pending, more.items[i]);
+            followed = links_of(s, next, KMIP_LINK_TYPE_REPLACED_OBJECT_LINK, &linked);
+            bool back = false;
+            for (size_t i = 0; followed && i < linked.count; i++) {
+                back = back || strcmp(linked.items[i], before) == 0;
             }
-            strings_add(&seen, next);
+            if (back) {
+                track(s, next);
+                followed = links_of(s, next, KMIP_LINK_TYPE_REPLACEMENT_OBJECT_LINK, &linked);
+                for (size_t i = 0; followed && i < linked.count; i++) {
+                    strings_add(&pending, linked.items[i]);
+                    strings_add(&of, next);
+                }
+                strings_add(&seen, next);
+            } else if (followed) {
+                note(s, "%s has no Link to %s, which it would replace: it is left as it was", next,
+                     before);
+            }
         }
         free(next);
+        free(before);
     }
+    *replaced = seen.count > 1;
     strings_free(&pending);
+    strings_free(&of);
     strings_free(&seen);
     return followed;
 }
@@ -678,7 +695,9 @@ static bool rotate_automatic(session *s, const void *argument)
      * destroyed with the rest; with an interval of 3 seconds the next is not
      * due before the cleanup. */
     names replacements;
-    if (!replacements_of(s, id, &replacements) || !track_generations(s, id, &replacements)) {
+    bool replaced = false;
+    if (!links_of(s, id, KMIP_LINK_TYPE_REPLACEMENT_OBJECT_LINK, &replacements) ||
+        !track_generations(s, id, &replacements, &replaced)) {
         return false;
     }
     const kmip_item *generation = NULL;
@@ -689,10 +708,6 @@ static bool rotate_automatic(session *s, const void *argument)
          generation == NULL ? "None" : keep_format(s, "Some(%s)", item_line(s, generation)),
          ids_line(s, replacements.items, replacements.count));
     /* Another than the key itself, which it may link to. */
-    bool replaced = false;
-    for (size_t i = 0; i < replacements.count; i++) {
-        replaced = replaced || strcmp(replacements.items[i], id) != 0;
-    }
     return ensure(s, replaced, "the key has no replacement 4 seconds later");
 }
 

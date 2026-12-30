@@ -328,11 +328,9 @@ int finish(Session& s, const Pending& create) {
     if (unfinished) {
         // The key may be there, or be made later: it is reported as left
         // behind, by its name.
-        s.track_system(create.name);
+        s.left_behind(create.name);
     }
-    for (const Id& id : found) {
-        s.track(id);
-    }
+    const std::vector<Id> own = kit::track_named(s, found, create.name);
     if (failure) {
         throw Fail(*failure);
     }
@@ -344,6 +342,9 @@ int finish(Session& s, const Pending& create) {
             "Poll answers with the {} {}, and the key created is {}", to_string(*created_type),
             *created_id, found[0].text);
     });
+    ensure(
+        std::ranges::any_of(own, [&](const Id& id) { return id.text == *created_id; }),
+        "Get Attributes does not give the key that Poll answers with the Name it was created with");
     return pending;
 }
 

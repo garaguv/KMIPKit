@@ -42,7 +42,7 @@ auto rotated = client.re_key(req);
 ```
 
 Some servers leave the old key Deactivated after the Re-key, also with an
-*Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the
+*Offset* (Eviden KMS 5.30.0, formerly Cosmian KMS, does): with them no key is Active until the
 *Offset* passes.
 
 <!-- generated: reference -->

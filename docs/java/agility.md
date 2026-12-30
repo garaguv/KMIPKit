@@ -30,7 +30,7 @@ The package is on Maven Central from 1.0.0 on, and brings the core's jar:
 <dependency>
   <groupId>io.github.kmipkit</groupId>
   <artifactId>kmipkit-agility</artifactId>
-  <version>1.6.0</version>
+  <version>1.6.1</version>
 </dependency>
 ```
 
@@ -60,7 +60,7 @@ A program names both libraries (a released jar has its own):
 java --enable-native-access=ALL-UNNAMED \
      -Dkmipkit.library.path=target/debug/libkmipkit_c.so \
      -Dkmipkit.agility.library.path=target/debug/libkmipkit_agility_c.so \
-     -cp bindings/java/target/kmipkit-1.6.0.jar:bindings/java-agility/target/kmipkit-agility-1.6.0.jar:. \
+     -cp bindings/java/target/kmipkit-1.6.1.jar:bindings/java-agility/target/kmipkit-agility-1.6.1.jar:. \
      Program
 ```
 
@@ -278,7 +278,7 @@ String cbom = inventory.cbom();
 System.out.println("the CBOM is CycloneDX 1.6: " + cbom.contains("\"specVersion\": \"1.6\""));
 ```
 
-What it prints against Cosmian KMS 5.30.0, which deactivates the key it
+What it prints against Eviden KMS (formerly Cosmian KMS) 5.30.0, which deactivates the key it
 replaces (the order of the last two lines is the server's):
 
 ```text
@@ -601,7 +601,7 @@ checks = guard.verifyDual(client, contract, altered, new VerifyOptions().oneIsEn
 System.out.println("if one is enough: " + shown(checks));
 ```
 
-What it prints against Cosmian KMS 5.30.0, which does not keep the plaintext
+What it prints against Eviden KMS 5.30.0, which does not keep the plaintext
 between two requests of a message:
 
 ```text
@@ -1450,7 +1450,7 @@ cd bindings/java-agility
 java --enable-native-access=ALL-UNNAMED \
      -Dkmipkit.library.path=../../target/debug/libkmipkit_c.so \
      -Dkmipkit.agility.library.path=../../target/debug/libkmipkit_agility_c.so \
-     -cp ../java/target/kmipkit-1.6.0.jar:target/kmipkit-agility-1.6.0.jar \
+     -cp ../java/target/kmipkit-1.6.1.jar:target/kmipkit-agility-1.6.1.jar \
      examples/PolicyExample.java ../../docs/agility/samples/payments.yaml
 ```
 

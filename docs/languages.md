@@ -416,7 +416,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - The same: *Attribute Reference*: `attribute_reference_of_a_tag`.
 - A user name goes before: `credentials_in_their_order`.
 - Any, added to an open client or asynchronous pool, and taken away: `client_changed_while_open`.
-- TTLV, JSON and XML: `naming_of_an_item`.
+- TTLV, JSON and XML: `naming_of_an_item`, `names_of_another_version`.
 - Lowest and highest version of TLS, ciphers, groups: `tls_suite_that_openssl_does_not_have`.
 - Signature algorithms of TLS; the lists of revoked certificates: `revocation_lists_from_text`.
 - Reusing the TLS session of an earlier connection, or not: `tls_session_reused`.
@@ -440,7 +440,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - The time of an exchange of an asynchronous transport of the program: `async_transport_with_a_time_of_its_own`.
 - The settings of [server compatibility](configuration.md#server-compatibility): `settings_in_each_place`.
 - How a client writes and reads JSON and XML, for an item or a listener: `settings_as_a_naming`.
-- The profiles of the servers known, one from a file or a text: `profile_that_is_refused`.
+- The profiles of the servers known, one from a file or a text: `profile_that_is_refused`, `profile_without_settings`.
 - A vendor the library does not know, from its file: `vendor_of_the_program`.
 - All that is wrong in the file of a vendor, in one error: `vendor_of_the_program`.
 - All that is wrong in the file of a vendor, one by one: `vendor_file_that_is_checked`.
@@ -459,7 +459,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - An error of what the server gave: `key_error_after_the_server_was_asked`, `transfer_that_cannot_begin`.
 - Every detail as a field: `error_of_the_server`.
 - Whether a field of a structure is missing or not expected: `structure_missing_or_unexpected`.
-- The operation, the encoding, the settings and the profile of a request that the server refused: `refusal_says_how_it_was_sent`.
+- The operation, the encoding, the settings and the profile of a request that the server refused: `refusal_in_another_version`, `refusal_says_how_it_was_sent`.
 - A cancelled call told from one that ran out of time: `async_pool_after_a_cancel`.
 - A hook that sees, fills or refuses each request: `hook_refuses`, `later_request_refused`, `hook_that_throws`, `agility_later_request_refused`.
 - A log, and an event for each call and each wait: `trace_that_throws`.

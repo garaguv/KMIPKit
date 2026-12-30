@@ -22,11 +22,11 @@ becomes Destroyed Compromised (the state model, §4.57), so an Active key is
 taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works
 with every server. The library
 does not check the state; the server does. A server may not enforce the
-rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the
-[verification](../interop/README.md)). KMIP leaves a key that has been
-re-keyed in the state it had. Some servers leave it Deactivated (Cosmian
-KMS 5.30.0 does), and then it can be destroyed without revoking it. Cosmian
-KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless
+rule; Eviden KMS (formerly Cosmian KMS) 5.30.0 does (it refuses with *Wrong Key Lifecycle State*,
+in the [verification](../interop/README.md)). KMIP leaves a key that has been
+re-keyed in the state it had. Some servers leave it Deactivated (Eviden KMS
+5.30.0 does), and then it can be destroyed without revoking it. Eviden KMS
+5.30.0 also refuses to revoke a key that is still Pre-Active, unless
 the reason is a compromise. `client.Retire(ctx, id, reason)` does the right
 thing in every state (below).
 
@@ -35,7 +35,7 @@ reason (§6.1.51). To end the use of a key that is not compromised there is
 *Deactivate* (`client.Deactivate`), which 2.0 and 2.1 do not have. `client.Retire`
 sends the one that is due in the version of the connection.
 
-Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key
+Eviden KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key
 after every Re-key: *Permission Denied*, `DENIED`. It is the server's
 policy, not the client's identity, and the error's hint says both;
 `client.Export` gives the key
@@ -236,7 +236,7 @@ func activeAESKeys(ctx context.Context, client *kmipkit.Client) ([]kmipkit.ID, e
 `LocatedItems`, when the server says it, is how many there are in all. An
 empty result is not an error. How a server matches (a name exactly, a date
 as a range) is the specification's, and servers differ in what they search
-by: Cosmian KMS 5.30.0 ignores an attribute it does not index, so a
+by: Eviden KMS 5.30.0 ignores an attribute it does not index, so a
 *Locate* by it also finds objects that do not have it
 ([D12](../interop/cosmian-kms-5.31.0.md#d12-locate-ignores-attributes-it-does-not-index)).
 Check what is found before destroying it.
@@ -522,11 +522,11 @@ func selfSigned(ctx context.Context, client *kmipkit.Client, publicKey kmipkit.I
 ```
 
 The request names no authority, and KMIP leaves to the server which one
-signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
+signs then. Eviden KMS 5.30.0 signs with the private key of the same pair
 (self-signed), which is why `examples/certificate` makes that key with
 *Certificate Sign*. The DER is what `crypto/x509` reads and
 `pem.Encode` writes as PEM, as the example does. *Re-certify* renews one.
 How the subject is given differs between servers: KMIP 2.x has an attribute
-per field, as above; Cosmian KMS 5.30.0 reads it from a structure of its
+per field, as above; Eviden KMS 5.30.0 reads it from a structure of its
 own ([discrepancy D13](../interop/cosmian-kms-5.31.0.md#the-differences),
 [vendor extensions](vendors.md)); `examples/certificate` does either.

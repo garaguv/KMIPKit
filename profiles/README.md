@@ -16,6 +16,8 @@ for why.
 | Directory | Product | Versions |
 |---|---|---|
 | [`cosmian-kms/`](cosmian-kms/profile.yaml) | Cosmian KMS | 5.30.0 |
+| [`keytend-kmip-server/`](keytend-kmip-server/profile.yaml) | keytend-kmip-server | 0.10.0 (measured in 0.10.0-rc.1): needs nothing beyond KMIP |
+| [`pykmip/`](pykmip/profile.yaml) | PyKMIP | 0.11.0: needs nothing beyond KMIP |
 | [`utimaco-eskm/`](utimaco-eskm/profile.yaml) | Utimaco ESKM | 8.50.0, 8.54.9 |
 
 The same file can be loaded by a program at run time, without building the
@@ -50,8 +52,11 @@ contributed
   report of the probe). The server is the profile's product, at the row's
   versions.
 - A row may say what the default already does (`text_reading` is `lenient`
-  for Cosmian KMS): the profile then keeps working if the default changes,
+  for Eviden KMS, formerly Cosmian KMS): the profile then keeps working if the default changes,
   and says why the server needs it.
+
+A profile without rows (`settings: []`) says that the server was measured and
+needs nothing beyond KMIP: it changes nothing in the client.
 
 A version not in `versions` is an error of the function, never a guess:
 adding one is measuring it (with [`kmipkit-probe`](../docs/probe.md), and

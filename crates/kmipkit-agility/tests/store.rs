@@ -15,10 +15,12 @@ use std::time::Duration;
 use certificates::Certificates;
 use common::{folder, write};
 use kmipkit::client::Verdict;
-use kmipkit::protocol::message::{RequestBatchItem, RequestMessage};
+use kmipkit::protocol::message::{RequestBatchItem, RequestMessage, ResponseMessage};
 use kmipkit::protocol::objects::{ManagedObject, OpaqueObject};
 use kmipkit::protocol::operations::{DestroyRequest, Payload};
-use kmipkit::spec::{CryptographicAlgorithm, Enumeration, ObjectType, Operation, Tag};
+use kmipkit::spec::{
+    CryptographicAlgorithm, Enumeration, ObjectType, Operation, ResultReason, Tag,
+};
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Version};
 use kmipkit_agility::{
@@ -766,6 +768,53 @@ fn a_policy_taken_away_while_the_list_is_read_is_not_an_error() {
     let store = Store::builder(source).build();
     let guard = store.guard(Mode::Enforce).unwrap();
     assert_eq!(guard.policies().len(), 1);
+}
+
+/// KMIP has three reasons for an object that is not there: a policy that goes between its
+/// search and its *Get* is read again with any of them.
+#[test]
+fn a_policy_that_goes_while_it_is_read_is_not_an_error_with_any_reason() {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    /// Answers the first *Get* with this reason.
+    #[derive(Clone)]
+    struct Gone(fake::Shared, ResultReason, Arc<AtomicBool>);
+    impl kmipkit::transport::Transport for Gone {
+        fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, kmipkit::transport::Error> {
+            let answer = self.0.exchange(request)?;
+            let asked = RequestMessage::decode(&kmipkit::ttlv::decode(request).unwrap()).unwrap();
+            let asked = &asked.batch_items[0];
+            if asked.operation != Operation::Get || self.2.swap(true, Ordering::SeqCst) {
+                return Ok(answer);
+            }
+            let mut answer =
+                ResponseMessage::decode(&kmipkit::ttlv::decode(&answer).unwrap()).unwrap();
+            let gone = fake::failure(Some(Operation::Get), (self.1, "no such object".into()));
+            answer.batch_items = vec![gone];
+            Ok(kmipkit::ttlv::encode(&answer.encode().unwrap()).unwrap())
+        }
+    }
+    for reason in [
+        ResultReason::ItemNotFound,
+        ResultReason::ObjectNotFound,
+        ResultReason::ObjectDestroyed,
+    ] {
+        let shared = fake::Shared::new(&[Version::V2_1]);
+        shared.0.lock().unwrap().sends_unreadable_attribute = false;
+        let mut admin = Client::over(shared.clone(), Version::V2_1);
+        let policy = opaque(&policy("DES"));
+        admin.register(policy).name("payments").send().unwrap();
+        let transport = Gone(shared, reason, Arc::default());
+        let said = Arc::clone(&transport.2);
+        let source = Source::central(move || {
+            not_on_the_stores_thread();
+            Ok(Client::over(transport.clone(), Version::V2_1))
+        });
+        let store = Store::builder(source).build();
+        let guard = store.guard(Mode::Enforce);
+        assert!(said.load(Ordering::SeqCst));
+        assert_eq!(guard.expect("read again").policies().len(), 1, "{reason:?}");
+    }
 }
 
 #[test]

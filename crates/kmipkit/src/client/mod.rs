@@ -417,6 +417,9 @@ impl fmt::Display for Message<'_> {
                 if let Some(reason) = reason {
                     write!(f, " ({reason})")?;
                 }
+                if let Some(version) = sent.as_ref().and_then(|sent| sent.answered_in) {
+                    write!(f, " in KMIP {version}")?;
+                }
                 match message {
                     Some(message) => {
                         write!(f, ": \"{}\"", codec::on_one_line(message))
@@ -821,7 +824,9 @@ impl Error {
 #[derive(Debug, Clone, Copy)]
 #[non_exhaustive]
 pub struct Sent {
-    /// The encoding of the connection.
+    /// The encoding of the connection. If the server refused in a version of KMIP that
+    /// this library does not speak, over a transport of the program that does not say
+    /// its encoding, it is not known, and this is TTLV.
     pub encoding: Encoding,
     /// The settings that wrote the request: the call's, then the
     /// connection's, then its profile's. What none of them says is the
@@ -832,6 +837,11 @@ pub struct Sent {
     /// The operation of the refused request, when the client knows it:
     /// what the message of the error names (`KMIP server: Get refused`).
     pub operation: Option<Enumerated<spec::Operation>>,
+    /// The version of KMIP of the refusal, if it is not one this library speaks:
+    /// the message of the error and [`Error::hint`] say it.
+    pub(crate) answered_in: Option<ProtocolVersion>,
+    /// Whether `encoding` is that of the connection.
+    pub(crate) encoding_known: bool,
 }
 
 impl Sent {
@@ -843,6 +853,8 @@ impl Sent {
             settings,
             profile,
             operation: None,
+            answered_in: None,
+            encoding_known: true,
         }
     }
 
@@ -931,10 +943,12 @@ fn profile_sentence() -> String {
 
 /// The profiles of the library, each at its latest version, as a hint
 /// names them: `profiles::cosmian_kms("5.30.0")` for one built in,
-/// `profiles::find("Example KMS", "1.2.0")` for one loaded.
+/// `profiles::find("Example KMS", "1.2.0")` for one loaded. One that changes
+/// nothing would help with nothing, and is left out.
 fn latest_profiles() -> String {
     let profiles: Vec<String> = crate::profiles::tables()
         .iter()
+        .filter(|table| !table.entries.is_empty() || table.vendor.is_some())
         .filter_map(|table| {
             let version = table.versions.iter().max()?;
             Some(if table.built_in {
@@ -1098,7 +1112,8 @@ fn server_hint(
 ) -> Option<String> {
     // A server that cannot read a form of JSON or XML says so in words of
     // its own: those of the servers this library has a profile for.
-    if let Some(hint) = message.and_then(|message| form_hint(message, sent)) {
+    let written = sent.filter(|sent| sent.encoding_known);
+    if let Some(hint) = message.and_then(|message| form_hint(message, written)) {
         return Some(hint);
     }
     if let Some(hint) = message.and_then(|message| certify_hint(message, sent)) {
@@ -1115,6 +1130,11 @@ fn server_hint(
         ),
         Some(_) => false,
     };
+    let of_the_version = malformed
+        || reason.is_some_and(|reason| *reason == ResultReason::UnsupportedProtocolVersion);
+    if of_the_version && sent.is_some_and(|sent| sent.answered_in.is_some()) {
+        return Some(ANSWERED_IN_ANOTHER_VERSION.into());
+    }
     if malformed
         && let Some(sent) = sent
         && sent.encoding != Encoding::Ttlv
@@ -1172,6 +1192,14 @@ fn server_hint(
     };
     Some(hint.to_string())
 }
+
+/// The hint for a refusal in a version this library does not speak, of a request the
+/// server says it could not read.
+const ANSWERED_IN_ANOTHER_VERSION: &str = "the server says that it did not do what was asked, \
+     in a version of KMIP that this library does not speak. It may not have the version of the \
+     request (`Client::version`): this library speaks KMIP 2.0, 2.1 and 3.0, and \
+     `ClientBuilder::versions` says which of them the client may use. Or it could not read the \
+     request, and says so in its oldest version.";
 
 /// The hint for a value of an enumeration the server does not know, when
 /// the way it was written cannot be the reason.
@@ -1739,7 +1767,7 @@ impl Client {
         client.core.settings = settings;
         client.core.profile = profile;
         let options = CallOptions::new();
-        let mut refusal = None;
+        let mut refusals = Vec::new();
         for version in core::newest_first(allowed) {
             client.core.version = version;
             // Discover Versions needs no authentication, so no credentials.
@@ -1755,10 +1783,10 @@ impl Client {
                     client.core.version = shared;
                     return Ok(client);
                 }
-                Err(error) => refusal = Some(error),
+                Err(error) => refusals.push(error),
             }
         }
-        Err(refusal.unwrap_or(Error::NoCommonVersion { server: Vec::new() }))
+        Err(core::none_agreed(refusals))
     }
 
     /// Sends `credential` with every request from now on. May be called
@@ -2307,7 +2335,7 @@ impl Client {
             self.carry(&outgoing.bytes, outgoing.repeatable, naming.as_ref(), limit)
         }
         .map_err(|error| self.core.lifted(error, settings))?;
-        self.core.incoming(received, outgoing.started, settings)
+        self.core.incoming(received, &outgoing, settings)
     }
 
     /// Takes an encoded request to the server and brings the response,

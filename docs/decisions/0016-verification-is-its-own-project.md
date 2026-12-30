@@ -5,9 +5,9 @@
 ## Context
 
 The complete suite (some 540 checks per configuration, and a report) was
-written against Cosmian KMS 5.30.0 and lived among the library's tests, as
+written against Eviden KMS (formerly Cosmian KMS) 5.30.0 and lived among the library's tests, as
 `crates/kmipkit/tests/cosmian.rs`. Its checks are about KMIP, not about
-Cosmian, but the server was fixed in the code: its two versions, its three
+Eviden KMS, but the server was fixed in the code: its two versions, its three
 transports, its vendor tables, its documentation's claims as a Rust module,
 its name in the report. Verifying another server meant copying it.
 
@@ -42,9 +42,9 @@ verified the same way.
   as every other's, so servers can be compared.
 - The reports of verified servers stay in `docs/interop/`; the analysis of
   each (discrepancies, what to change) is still written by hand.
-- Only Cosmian KMS has been verified. The checks have run in KMIP 2.0 and
+- Only Eviden KMS has been verified. The checks have run in KMIP 2.0 and
   2.1 over TTLV and JSON; KMIP 3.0 and XML are accepted and have not met a
-  server yet. What another server shows to be an assumption about Cosmian in
+  server yet. What another server shows to be an assumption about Eviden KMS in
   a check is a bug of the check.
 - A verification in another language repeats the checks in that language and
   reuses the claims files and the format of the report.

@@ -92,7 +92,7 @@ void pool_shared(Session& s) {
     const auto work = [&] {
         for (int i = 0; i < 3; i++) {
             Client client = pool.get();
-            const std::string id = client.create_aes_key(256).send().unique_identifier.text;
+            const std::string id = client.create_aes_key(256).usage(kit::cipher_usage).send().unique_identifier.text;
             {
                 const std::lock_guard<std::mutex> held(lock);
                 made.push_back(id);
@@ -180,7 +180,7 @@ void async_many_at_once(Session& s) {
     std::vector<std::string> made;
     std::vector<std::future<CreateResponse>> creates;
     for (std::size_t i = 0; i < concurrency(); i++) {
-        creates.push_back(pool.create_aes_key(256).send());
+        creates.push_back(pool.create_aes_key(256).usage(kit::cipher_usage).send());
     }
     // Every one that was made, before the first failure ends it.
     all<CreateResponse>("Create", std::move(creates), [&](const CreateResponse& created) {
@@ -209,7 +209,7 @@ void async_one_client(Session& s) {
     const AsyncPool pool = AsyncPool::open(s.options(), 2);
     AsyncClient client = step("connect", [&] { return pool.get().get(); });
     const std::string id = step("Create", [&] {
-        return client.create_aes_key(256).send().get().unique_identifier.text;
+        return client.create_aes_key(256).usage(kit::cipher_usage).send().get().unique_identifier.text;
     });
     s.track(id);
     step("Get", [&] { (void)client.get(id).send().get(); });
@@ -258,9 +258,9 @@ void batch_answers(Session& s) {
     const auto add = [&](const auto& request) {
         return step("write the batch", [&] { return batch.add(request); });
     };
-    const auto first = add(client.create_aes_key(256).into_request());
+    const auto first = add(client.create_aes_key(256).usage(kit::cipher_usage).into_request());
     const auto none = add(GetRequest{.unique_identifier = Id::of(NO_SUCH)});
-    const auto last = add(client.create_aes_key(128).into_request());
+    const auto last = add(client.create_aes_key(128).usage(kit::cipher_usage).into_request());
     const BatchResults results = s.settle("send the batch", [&] { return batch.send(); });
     std::vector<std::string> made;
     std::exception_ptr failed;
@@ -341,7 +341,7 @@ void not_sent_again(Session& s) {
     relay_tell(on.between.get(), RELAY_CUT_REQUEST);
     // Not through the session, which would open another connection.
     const Error error = error_of("the Create was sent again", [&] {
-        const CreateResponse made = client.create_aes_key(256).send();
+        const CreateResponse made = client.create_aes_key(256).usage(kit::cipher_usage).send();
         s.track(made.unique_identifier);
     });
     ensure(error.is_connection_failure(), [&] {
@@ -458,7 +458,7 @@ void an_event_for_each_call(Session& s) {
     // Those of the connection itself are not of the program.
     (void)seen->take();
     const std::string id = step(
-        "Create", [&] { return client.create_aes_key(256).send().unique_identifier.text; });
+        "Create", [&] { return client.create_aes_key(256).usage(kit::cipher_usage).send().unique_identifier.text; });
     s.track(id);
     step("Get", [&] { (void)client.get(id).send(); });
     step("Destroy", [&] { (void)client.destroy(id).send(); });
@@ -602,9 +602,12 @@ void already_encoded(Session& s) {
 void as_the_server_wrote_it(Session& s) {
     const std::string id = kit::create_aes(s, 256, kit::cipher_usage);
     const Item payload =
-        s.go_raw("Get Attributes", s.client().get_attributes(id).into_request());
+        s.go_raw("Get Attributes", s.client().get_attributes(id).attribute(Tag::State).into_request());
     ensure(payload.child(Tag::UniqueIdentifier) != nullptr,
            "the payload has no Unique Identifier");
+    const auto attributes = payload.child(Tag::Attributes);
+    ensure(attributes != nullptr && attributes->child(Tag::State) != nullptr,
+           "the payload has no State");
 }
 
 void retired(Session& s) {
@@ -619,7 +622,7 @@ void retired(Session& s) {
         state = kit::state(s, id);
     } catch (const Fail& fail) {
         // Gone, or known only as destroyed.
-        if (fail.was_refused()) {
+        if (kit::is_gone(fail)) {
             return;
         }
         throw;
@@ -724,7 +727,7 @@ void key_with_the_profile(Session& s) {
     options.with_profile(profile_of(s));
     Client client = step("connect with the profile", [&] { return Client::connect(options); });
     const std::string id = step(
-        "Create", [&] { return client.create_aes_key(256).send().unique_identifier.text; });
+        "Create", [&] { return client.create_aes_key(256).usage(kit::cipher_usage).send().unique_identifier.text; });
     s.track(id);
     step("Get", [&] { (void)client.get(id).send(); });
     step("Destroy", [&] { (void)client.destroy(id).send(); });
@@ -748,6 +751,7 @@ void checks_client(session* raw) {
     //     <Attributes>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //     </Attributes>
     //   </RequestPayload>
     s.check_if(AREA_POOL, "Pool: shared by threads",
@@ -771,6 +775,7 @@ void checks_client(session* raw) {
     //     <Attributes>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //     </Attributes>
     //   </RequestPayload>
     s.check_if(AREA_ASYNC, "Asynchronous pool: many calls at once",
@@ -786,6 +791,7 @@ void checks_client(session* raw) {
     //     <Attributes>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //     </Attributes>
     //   </RequestPayload>
     s.check_if(AREA_ASYNC, "Asynchronous pool: one client kept for several calls",
@@ -825,6 +831,7 @@ void checks_client(session* raw) {
     //         <Attributes>
     //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //           <CryptographicLength type="Integer" value="256"/>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //         </Attributes>
     //       </RequestPayload>
     //     </BatchItem>
@@ -843,6 +850,7 @@ void checks_client(session* raw) {
     //         <Attributes>
     //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //           <CryptographicLength type="Integer" value="128"/>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //         </Attributes>
     //       </RequestPayload>
     //     </BatchItem>
@@ -1048,9 +1056,10 @@ void checks_client(session* raw) {
     //   <Operation type="Enumeration" value="GetAttributes"/>
     //   <RequestPayload>
     //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <AttributeReference type="Enumeration" value="State"/>
     //   </RequestPayload>
     s.check_if(AREA_CALLS, "Call: the answer as the server wrote it",
-               "the payload of a Get Attributes", "Create; Get Attributes (State)", attributes,
+               "the payload of a Get Attributes", "Create; Get Attributes (State), which the answer has to have", attributes,
                as_the_server_wrote_it);
     static constexpr const char* life[] = {"Create", "Activate", "Get Attributes", "Destroy",
                                            nullptr};

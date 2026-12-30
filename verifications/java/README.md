@@ -169,7 +169,7 @@ vectors of its standard, rather than adding a dependency:
 ## Where it differs from the Rust battery
 
 The catalogue is the same, check for check, and so are the outcomes: against
-Cosmian KMS 5.30.0 the three reports have the same numbers in every
+Eviden KMS (formerly Cosmian KMS) 5.30.0 the three reports have the same numbers in every
 configuration. Like the C battery, it says one thing differently from the
 Rust one, because the C ABI under the binding gives it differently:
 

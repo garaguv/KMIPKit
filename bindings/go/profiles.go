@@ -80,7 +80,8 @@ func Profiles() []*Profile {
 // file, the line, the column and the key, if it is not in the format, if
 // it sets what a profile never sets (TLS, credentials, the server's
 // address, IdentifierCheck, KeepUnreadAnswer), if it says something else
-// than a profile the library has for the same product and version, or if
+// than a profile the library has for the same product and version (but for
+// a built-in one that sets nothing: the one loaded wins), or if
 // the program has loaded as many as it may (256 files). A version the file
 // was not prepared for is an error too, and leaves the profile loaded at
 // the versions it has. Safe from any goroutine.

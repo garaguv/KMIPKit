@@ -6,9 +6,12 @@ says unless it is told otherwise, and keeps what each known server needs in
 a **profile**: the settings that make the client work with one product at
 one version, each with the reason.
 
-The examples of this page use the profile of Cosmian KMS 5.30.0 because it
+The examples of this page use the profile of Eviden KMS (formerly Cosmian KMS) 5.30.0 because it
 was the first one written. Nothing here is particular to it: any profile,
 built in or loaded from a file, is used the same way.
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
 
 - [Three levels](#three-levels): the call, the connection, the profile, the
   standard.
@@ -174,8 +177,14 @@ The profiles built into the library:
 
 | Function | Product | Versions known | Vendor tables | What it sets, and the server measured |
 |---|---|---|---|---|
-| `profiles::cosmian_kms(version)` | Cosmian KMS | 5.30.0 | `vendors::cosmian` | [Cosmian KMS](interop/cosmian-kms-5.31.0.md#its-profile); 5.31.0 needs the same |
+| `profiles::cosmian_kms(version)` | Cosmian KMS | 5.30.0 | `vendors::cosmian` | [Eviden KMS](interop/cosmian-kms-5.31.0.md#its-profile); 5.31.0 needs the same |
+| `profiles::keytend_kmip_server(version)`, from 1.6.1 on | keytend-kmip-server | 0.10.0, measured in its release candidate 0.10.0-rc.1 | none | [Nothing](interop/keytend-kmip-server-0.10.0-rc.1.md#its-profile). In JSON and XML, a call that sends a *Rotate Name Type* or an *OTP Digest* says `EnumerationNames::Hexadecimal`: the server does not read those two by name |
+| `profiles::pykmip(version)`, from 1.6.1 on | PyKMIP | 0.11.0 | none | [Nothing](interop/pykmip-0.11.0.md#its-profile) |
 | `profiles::utimaco_eskm(version)` | Utimaco ESKM | 8.50.0, 8.54.9 | none | [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md#its-profile) |
+
+**A profile that sets nothing says that the server was measured and needs nothing beyond KMIP.** A connection
+with it writes and reads as one without a profile. It is for a program whose configuration names the server, and
+to know that it was measured: [the hints](diagnostics.md), which say what may help, do not name it.
 
 A server that is not in the table gets its profile from a file
 ([loading one](#loading-a-profile-at-run-time)), which
@@ -244,7 +253,11 @@ connection ever asks the server what it is by itself. What it gives
 | `nearest` | When there is none for that version: the profile of the nearest **older** version known; of two for that version, the first in the order of `profiles` (loaded before built in). Never one for this server: a newer server may have fixed what it works around, or broken something else. Only the program can decide to try it, as with `UnknownVersion`. |
 
 Texts are compared whole, without regard to ASCII case. A server whose
-answer no profile recognises gives what it said, and no product. A
+answer no profile recognises gives what it said, and no product. So it is
+with three of the products of [the table](#profiles), whose profiles have no
+`identifies`, since none says its version in *Server Version*: Utimaco ESKM,
+keytend-kmip-server (its *Vendor Identification* is `keytend-kmip-server`) and
+PyKMIP (`PyKMIP 0.11.0 Software Server`). The program names their profile. A
 refusal of *Query*, or an answer that cannot be read, is the error of
 that call. `profiles::identify(&answer)` does the same with an answer to
 *Query* the program already has: over the asynchronous client, a pool, or
@@ -299,7 +312,10 @@ the bindings always have it. Every language has the same functions
   built-in profile, loaded, gives the built-in profile.
 - **One profile per product and version.** A profile of a product and
   version the library already has (built in or loaded) is refused, unless
-  it says exactly the same: a loaded profile never replaces one. Another
+  it says exactly the same: a loaded profile never replaces one. The
+  exception, from 1.6.1 on, is a built-in profile that says nothing, as that
+  of PyKMIP (no setting, no vendor and no way to identify the server): the one
+  that the program loads wins, and it is what `find` gives. Another
   version of the same product is another profile, found by the same name.
 - **At most 256 profile files** are loaded in one program, since none is freed.
 - **A profile sets only the settings above**, never TLS, credentials, the
@@ -331,11 +347,11 @@ The KMIP Profiles (2.1 §5.4 for XML, §5.5 for JSON) allow two forms of
 these; a server must read both. The default is the form of KMIP's own
 examples and test cases.
 
-| Point | Standard default | Setting | Per call | Example: the profile of Cosmian KMS 5.30.0 |
+| Point | Standard default | Setting | Per call | Example: the profile of Eviden KMS 5.30.0 |
 |---|---|---|---|---|
 | Tags of KMIP (§5.4.1.3, §5.5.1.3) | by name: `"ActivationDate"` | `tag_names`: `TagNames::Hexadecimal` writes `"0x420001"`, in XML `<TTLV tag="0x420001" ...>` | yes | — |
-| Enumeration values (§5.4.1.6.7, §5.5.1.6.7) | by name: `"SymmetricKey"` | `enumeration_names`: `EnumerationNames::Hexadecimal` writes `"0x00000002"` | yes | `Hexadecimal` |
-| Masks (§5.4.1.6.4, §5.5.1.6.4) | the names of the bits: `"Encrypt\|Decrypt"`, in XML `"Encrypt Decrypt"` | `mask_names`: `MaskNames::Number` writes `12` | yes | `Number` |
+| Enumeration values (§5.4.1.6.7, §5.5.1.6.7) | by name: `"SymmetricKey"`; from 1.6.1 on, in hexadecimal one that only a later version than that of the message defines | `enumeration_names`: `EnumerationNames::Hexadecimal` writes `"0x00000002"` | yes | `Hexadecimal` |
+| Masks (§5.4.1.6.4, §5.5.1.6.4) | the names of the bits: `"Encrypt\|Decrypt"`, in XML `"Encrypt Decrypt"`; a bit without a name in the version of the message in hexadecimal, and a mask with no other in JSON as a number | `mask_names`: `MaskNames::Number` writes `12` | yes | `Number` |
 | A vendor's items (§5.4.1.3, §5.5.1.3: no name of their own) | hexadecimal | `extension_names`: `ExtensionNames::ByName` writes the names of the declared products | yes | `ByName` |
 | JSON: Integer, Long Integer, Interval, Date-Time Extended, Boolean (§5.5.1.6) | JSON numbers and booleans: `10`, `true` | `json_numbers`: `JsonNumbers::Hexadecimal` writes `"0x0000000A"`, `"0x0000000000000001"` | yes | — |
 | JSON: Date-Time (§5.5.1.6.11) | ISO 8601 text in UTC | `json_date_times`: `JsonDateTimes::Hexadecimal` writes `"0x000000003A505520"` | yes | — |
@@ -358,7 +374,7 @@ What allows two forms and is not a setting, and why:
 
 Whatever the settings say, every form the Profiles define is read.
 
-| Point | Standard default | Setting | Per call | Example: the profile of Cosmian KMS 5.30.0 |
+| Point | Standard default | Setting | Per call | Example: the profile of Eviden KMS 5.30.0 |
 |---|---|---|---|---|
 | A name of a tag or of a value that differs from KMIP's only in underscores or in upper and lower case (`SHA256` for `SHA_256`, `CertificateSubjectCn` for `CertificateSubjectCN`), and a hexadecimal number with fewer digits than its width (`0x0000008`, as in the Profiles' own example of a mask) | read: neither can mean something else | `text_reading`: `TextReading::Strict` reads only the forms the Profiles define | yes | `Lenient` |
 | An attribute not as KMIP defines it (a Text String where KMIP says Byte String, an attribute of another version) | the response fails: it is not KMIP | `unreadable_attributes`: `UnreadableAttributes::Keep` reads the rest and keeps those as they arrived, in `unread_attributes`; a raw send is never changed ([below](#what-a-raw-send-gives)) | yes | `Keep` |
@@ -373,7 +389,7 @@ Not a point where servers differ either: KMIP says it, and a server that
 follows KMIP never trips it. It is carried by the same levels so that a
 server known to differ can be told apart:
 
-| Point | Standard default | Setting | Per call | Example: the profile of Cosmian KMS 5.30.0 |
+| Point | Standard default | Setting | Per call | Example: the profile of Eviden KMS 5.30.0 |
 |---|---|---|---|---|
 | The response to an operation on one object (Get, Activate, Destroy, Encrypt...) names another object than its request did | the call fails with `Error::IdentifierMismatch` (kind `InvalidResponse`); in a batch, that request's result | `identifier_check`: `IdentifierCheck::Off` does not compare | yes, and per batch | — |
 
@@ -384,7 +400,7 @@ No profile sets it ([decision 0029](decisions/0029-a-response-names-the-object-o
 Not a point where servers differ, but carried by the same levels, so that
 a call can ask for it alone:
 
-| Point | Standard default | Setting | Per call | Example: the profile of Cosmian KMS 5.30.0 |
+| Point | Standard default | Setting | Per call | Example: the profile of Eviden KMS 5.30.0 |
 |---|---|---|---|---|
 | An answer that arrived whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP) | nothing of it is kept: the error says what is wrong and where | `keep_unread_answer(bytes)`: keeps its start, up to 1 MiB, for `Error::unread_answer` ([diagnostics](diagnostics.md#an-answer-that-cannot-be-read)) | yes, and per batch | — |
 
@@ -429,7 +445,7 @@ the same request shows what the server answered.
 
 ### How the version is agreed
 
-| Point | Standard default | Setting | Per call | Example: the profile of Cosmian KMS 5.30.0 |
+| Point | Standard default | Setting | Per call | Example: the profile of Eviden KMS 5.30.0 |
 |---|---|---|---|---|
 | The versions the client may agree on | 2.0, 2.1 and 3.0: the first of the server's list that is one of them | `versions([..])`, or `version(v)` without asking | no: the version is agreed once, for the connection | — |
 | An answer to *Discover Versions* that cannot be read | a refusal of the version it was asked in: the next is tried | `negotiation`: `Negotiation::OnlyRefusals` ends the agreement with that error | no, as above | `UnreadableIsRefusal` |

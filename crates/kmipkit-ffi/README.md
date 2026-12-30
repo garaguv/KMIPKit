@@ -23,15 +23,15 @@ request structure in, a response structure out, a `kmip_status` back.
 
 ## Status
 
-Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`,
+Version 1.6.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`,
 `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive
 per platform, built by CI, on GitHub
 ([releases](../../docs/releases.md)); no system package has it. What each
 changes is in the [changelog](CHANGELOG.md). The ABI number changes only when a program built
 against an older header could no longer use the library
-([stability](../../docs/c/stability.md)). Tested against three real servers so
-far, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](../../docs/interop.md)). It has one
-maintainer.
+([stability](../../docs/c/stability.md)). Tested against five servers so
+far, Eviden KMS (formerly Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9, the PQCToday KMIP
+server 0.17.0, PyKMIP 0.11.0 and keytend-kmip-server 0.10.0-rc.1 ([interop](../../docs/interop.md)). It has one maintainer.
 
 ## Features
 
@@ -41,7 +41,7 @@ maintainer.
 | Operations | A function for every operation a client sends; a listener and a handler for the five a server sends. |
 | On the wire | TTLV, JSON or XML, straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3 by OpenSSL. |
 | Connections | A client per connection; a pool for threads; an asynchronous pool whose answers come to a function of the program. |
-| Servers that differ | Pure KMIP by default; a server profile per connection (those of Cosmian KMS and Utimaco ESKM built in, or one loaded from a file), the server asked which one it needs (`kmip_profile_detect`), and settings of a connection and of a single request ([profiles](../../docs/profiles.md), [in C](../../docs/c/connecting.md#a-servers-profile)). |
+| Servers that differ | Pure KMIP by default; a server profile per connection (those of Eviden KMS, keytend-kmip-server, PyKMIP and Utimaco ESKM built in, or one loaded from a file), the server asked which one it needs (`kmip_profile_detect`), and settings of a connection and of a single request ([profiles](../../docs/profiles.md), [in C](../../docs/c/connecting.md#a-servers-profile)). |
 | A server with no profile | The probe (`kmip_probe_run`, or the whole command `kmip_probe_command`) measures what it needs and writes its profile ([the probe](../../docs/c/probe.md)). In every release from 0.3.0 on. |
 | When it fails | Whether the server refused or the library had no answer to act on (`kmip_error_origin`), a status, a message, a hint, and a technical detail apart; the library's logs, to a function of the program (`kmip_log_set`) or without changing it (`KMIPKIT_LOG=debug`) ([diagnostics](../../docs/c/diagnostics.md)). |
 | Envelope encryption | `kmip_envelope_*`: data sealed in the program with a key of its own that a KMS key protects; bytes, streams by callbacks and files by path; rewrap for another KMS key ([in C](../../docs/c/envelope.md)). From 1.1.0 on. |
@@ -51,19 +51,19 @@ maintainer.
 ## Installing
 
 The GitHub release
-[`v1.6.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0)
+[`v1.6.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.1)
 has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`,
-`macos-x86_64` (`kmipkit_c-1.6.0-<platform>.tar.gz`) and `windows-x86_64`
-(`kmipkit_c-1.6.0-windows-x86_64.zip`): the headers, the shared and the
+`macos-x86_64` (`kmipkit_c-1.6.1-<platform>.tar.gz`) and `windows-x86_64`
+(`kmipkit_c-1.6.1-windows-x86_64.zip`): the headers, the shared and the
 static library and, but on Windows, a `kmipkit.pc` that works wherever the
 archive is unpacked. The Linux ones use the system's OpenSSL 3; the
 others have it built in. No Rust is needed
 ([from a release archive](../../docs/c/building.md#from-a-release-archive)):
 
 ```bash
-tar -xzf kmipkit_c-1.6.0-linux-x86_64.tar.gz
-export PKG_CONFIG_PATH=$PWD/kmipkit_c-1.6.0-linux-x86_64/lib/pkgconfig
-cc -std=c11 program.c $(pkg-config --cflags --libs kmipkit) -Wl,-rpath,$PWD/kmipkit_c-1.6.0-linux-x86_64/lib
+tar -xzf kmipkit_c-1.6.1-linux-x86_64.tar.gz
+export PKG_CONFIG_PATH=$PWD/kmipkit_c-1.6.1-linux-x86_64/lib/pkgconfig
+cc -std=c11 program.c $(pkg-config --cflags --libs kmipkit) -Wl,-rpath,$PWD/kmipkit_c-1.6.1-linux-x86_64/lib
 ```
 
 ## Building

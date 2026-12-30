@@ -462,9 +462,10 @@ func replacementLinksByTheClient(s *session) bool {
 		s.expectLink(replacement, kmipkit.LinkTypeReplacedObjectLink, old)
 }
 
-// agilityReplacements are the objects id links to as its replacement.
-func (s *session) agilityReplacements(id string) ([]string, bool) {
-	found, ok := s.attributes(id, s.linkTag(kmipkit.LinkTypeReplacementObjectLink))
+// agilityLinks are the objects id links to as its replacement, or as the one it
+// replaced.
+func (s *session) agilityLinks(id string, kind kmipkit.LinkType) ([]string, bool) {
+	found, ok := s.attributes(id, s.linkTag(kind))
 	if !ok {
 		return nil, false
 	}
@@ -472,12 +473,12 @@ func (s *session) agilityReplacements(id string) ([]string, bool) {
 	for _, each := range found {
 		switch each.Tag {
 		case kmipkit.TagLink:
-			if childEnumeration(each, kmipkit.TagLinkType) == uint32(kmipkit.LinkTypeReplacementObjectLink) {
+			if childEnumeration(each, kmipkit.TagLinkType) == uint32(kind) {
 				if linked, ok := childText(each, kmipkit.TagLinkedObjectIdentifier); ok {
 					replacements = append(replacements, linked)
 				}
 			}
-		case kmipkit.TagReplacementObjectLink:
+		case kmipkit.TagReplacementObjectLink, kmipkit.TagReplacedObjectLink:
 			if linked, ok := itemText(each); ok {
 				replacements = append(replacements, linked)
 			}
@@ -499,24 +500,40 @@ func rotateAutomaticShortInterval(s *session) bool {
 	// Automatic and Rotate Interval), so every generation is followed and
 	// destroyed with the rest; with an interval of 3 seconds the next is not
 	// due before the cleanup.
-	replacements, ok := s.agilityReplacements(id)
+	// A server that has rotated a key links both ways, and only then is it of this check.
+	replacements, ok := s.agilityLinks(id, kmipkit.LinkTypeReplacementObjectLink)
 	if !ok {
 		return false
 	}
-	pending := slices.Clone(replacements)
+	type link struct{ before, next string }
+	var pending []link
+	follow := func(before string, all []string) {
+		for _, next := range all {
+			pending = append(pending, link{before, next})
+		}
+	}
+	follow(id, replacements)
 	seen := []string{id}
 	for len(pending) > 0 {
-		next := pending[len(pending)-1]
+		before, next := pending[len(pending)-1].before, pending[len(pending)-1].next
 		pending = pending[:len(pending)-1]
 		if slices.Contains(seen, next) {
 			continue
 		}
-		s.track(next)
-		more, ok := s.agilityReplacements(next)
+		replaced, ok := s.agilityLinks(next, kmipkit.LinkTypeReplacedObjectLink)
 		if !ok {
 			return false
 		}
-		pending = append(pending, more...)
+		if !slices.Contains(replaced, before) {
+			s.note("%s has no Link to %s, which it would replace: it is left as it was", next, before)
+			continue
+		}
+		s.track(next)
+		more, ok := s.agilityLinks(next, kmipkit.LinkTypeReplacementObjectLink)
+		if !ok {
+			return false
+		}
+		follow(next, more)
 		seen = append(seen, next)
 	}
 	generation, ok := s.attribute(id, kmipkit.TagRotateGeneration)

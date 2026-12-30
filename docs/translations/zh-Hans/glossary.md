@@ -137,6 +137,7 @@
 | fingerprint (of a value) | 指纹 |
 | from 1.5.0 on | 自 1.5.0 起 |
 | flag | 标志 |
+| formerly (the old name of a product) | 原名，写在括号里：Eviden KMS（原名 Cosmian KMS）5.30.0。一页中第一次出现时照英文写，之后只写 Eviden KMS |
 | free (memory) | 释放 |
 | guard (of crypto-agility) | 守卫 |
 | guide | 指南 |
@@ -209,6 +210,7 @@
 | refuse | 拒绝 |
 | rehearsal, dry run | 演练 |
 | release | 发布版本；动词是“发布” |
+| release candidate | 候选版本 |
 | release page (of GitHub) | （GitHub 的）发布页 |
 | renew, renewal (of a certificate) | 续期 |
 | report | 报告 |
@@ -229,6 +231,7 @@
 | secret (any sensitive value; a password kept in the KMS) | 机密信息；机密 |
 | segment (of sealed data) | 分段 |
 | serial (of a policy) | 序号 |
+| server for tests | 用于测试的服务器 |
 | server profile | 服务器 profile |
 | session (of TLS) | 会话 |
 | shared secret (of a KEM) | 共享秘密 |

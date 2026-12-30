@@ -457,10 +457,20 @@ int32_t kit_key_bits(uint32_t algorithm, size_t bytes)
 bool kit_register_symmetric(session *s, uint32_t algorithm, kmip_bytes material, uint32_t usage,
                             const char **id)
 {
+    return kit_register_symmetric_with(s, algorithm, material, usage, NULL, id);
+}
+
+bool kit_register_symmetric_with(session *s, uint32_t algorithm, kmip_bytes material,
+                                 uint32_t usage, const crypto_parameters *parameters,
+                                 const char **id)
+{
     int32_t bits = kit_key_bits(algorithm, material.len);
     const kmip_item *key = kit_symmetric_key(s, material, algorithm, bits);
-    return kit_register(s, key, kit_key_attributes(s, algorithm, bits, usage), id) &&
-           kit_activate(s, *id);
+    kmip_attributes *attributes = kit_key_attributes(s, algorithm, bits, usage);
+    if (parameters != NULL) {
+        kmip_attributes_add_item(attributes, make_parameters(parameters));
+    }
+    return kit_register(s, key, attributes, id) && kit_activate(s, *id);
 }
 
 /* `by_value`: the algorithm goes as its number, unchecked, which is how an
@@ -572,6 +582,50 @@ bool kit_attribute(session *s, const char *id, uint32_t tag, const kmip_item **f
     }
     *found = items_get(all, tag);
     return true;
+}
+
+bool was_gone(session *s)
+{
+    const char *reason = refusal_reason(s);
+    return was_refused(s) && (strcmp(reason, "Item Not Found") == 0 ||
+                              strcmp(reason, "Object Not Found") == 0 ||
+                              strcmp(reason, "Object Destroyed") == 0);
+}
+
+bool is_sealed(session *s, kmip_bytes iv, kmip_bytes tag)
+{
+    return ensure(s, tag.len == 16, "the tag has %zu bytes, and 16 were asked for", tag.len) &&
+           ensure(s, iv.len > 0, "the IV/Counter/Nonce is empty");
+}
+
+bool track_named(session *s, const kmip_locate_response *found, const char *name,
+                 const char *wanted)
+{
+    bool own = false;
+    static const uint32_t tag[] = {KMIP_TAG_NAME};
+    outcome failure = set_aside(s);
+    for (size_t i = 0; i < found->unique_identifiers.count; i++) {
+        const char *id = found->unique_identifiers.items[i].text;
+        item_array names = {0};
+        bool its = false;
+        if (id != NULL && kit_attributes(s, id, tag, 1, &names)) {
+            for (size_t each = 0; each < names.count; each++) {
+                kmip_bytes text = name_text(names.items[each]);
+                its = its || (text.data != NULL && text.len == strlen(name) &&
+                              memcmp(text.data, name, text.len) == 0);
+            }
+        }
+        forgive(s);
+        if (its) {
+            track(s, id);
+            own = own || (wanted != NULL && strcmp(id, wanted) == 0);
+        } else {
+            note(s, "Locate gives %s too, which is not of this check: it is left as it was",
+                 id != NULL ? id : "an object");
+        }
+    }
+    fail_again(s, failure);
+    return own;
 }
 
 bool kit_state(session *s, const char *id, uint32_t *state)

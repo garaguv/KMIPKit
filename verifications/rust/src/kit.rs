@@ -104,6 +104,23 @@ pub fn register_symmetric(
     Ok(id)
 }
 
+/// The same, with *Cryptographic Parameters* as an attribute of the key.
+pub fn register_symmetric_with(
+    s: &mut Session,
+    algorithm: CryptographicAlgorithm,
+    material: &[u8],
+    usage: CryptographicUsageMask,
+    parameters: CryptographicParameters,
+) -> Checked<Identifier> {
+    let bits = key_bits(algorithm, material.len());
+    let mut attributes = key_attributes(algorithm, bits, usage);
+    attributes.push(Attribute::CryptographicParameters(parameters));
+    let key = ManagedObject::SymmetricKey(KeyBlock::raw(material, algorithm, bits));
+    let id = register(s, key, attributes)?;
+    activate(s, &id)?;
+    Ok(id)
+}
+
 /// *Register*: stores `object` with `attributes` and a name.
 pub fn register(
     s: &mut Session,
@@ -249,6 +266,39 @@ pub fn attributes(s: &mut Session, id: &Identifier, tags: &[Tag]) -> Checked<Vec
 pub fn attribute(s: &mut Session, id: &Identifier, tag: Tag) -> Checked<Option<Attribute>> {
     let found = attributes(s, id, &[tag])?;
     Ok(found.into_iter().find(|attribute| attribute.tag() == tag))
+}
+
+/// Whether the server says that it does not have the object, and not that this
+/// client may not see it.
+pub fn is_gone(reason: &str) -> bool {
+    ["Item Not Found", "Object Not Found", "Object Destroyed"].contains(&reason)
+}
+
+/// What AES-GCM gave is as it was asked for: a tag of 16 bytes, and an IV.
+pub fn is_sealed(iv: &[u8], tag: &[u8]) -> Checked {
+    ensure(tag.len() == 16, || {
+        format!("the tag has {} bytes, and 16 were asked for", tag.len())
+    })?;
+    ensure(!iv.is_empty(), || "the IV/Counter/Nonce is empty".into())
+}
+
+/// Tracks those of `found`, what *Locate* gives by a *Name* that only this
+/// check uses, that have it, and gives them. A server may give others too,
+/// which are not of the check: they are told, and never destroyed.
+pub fn track_named(s: &mut Session, found: &[Identifier], name: &str) -> Vec<Identifier> {
+    let mut own = Vec::new();
+    for id in found {
+        let has = |its: &Attribute| matches!(its, Attribute::Name(its) if its.value == name);
+        if attributes(s, id, &[Tag::Name]).is_ok_and(|names| names.iter().any(has)) {
+            s.track(id);
+            own.push(id.clone());
+        } else {
+            s.note(format!(
+                "Locate gives {id} too, which is not of this check: it is left as it was"
+            ));
+        }
+    }
+    own
 }
 
 /// *Get Attributes*: the *State* of an object.

@@ -799,6 +799,12 @@ impl Session {
         self.system.push(id.clone());
     }
 
+    /// Says that the server may have something, by a name: nothing is done to
+    /// it, since what has that name was not seen.
+    pub fn leave(&mut self, name: &str) {
+        self.left_behind.push(name.into());
+    }
+
     /// Adds a fact to the record of the running check.
     pub fn note(&mut self, note: impl Into<String>) {
         self.notes.push(note.into());
@@ -1097,7 +1103,13 @@ fn exists(client: &mut Client, id: &Identifier) -> bool {
 /// Whether a server says with this error that it does not have the object.
 fn is_not_there(error: &Error) -> bool {
     matches!(error, Error::Server { reason: Some(reason), .. }
-        if *reason == ResultReason::ItemNotFound || *reason == ResultReason::ObjectDestroyed)
+        if [
+            ResultReason::ItemNotFound,
+            ResultReason::ObjectNotFound,
+            ResultReason::ObjectDestroyed,
+        ]
+        .iter()
+        .any(|gone| *reason == *gone))
 }
 
 #[cfg(test)]

@@ -304,6 +304,30 @@ fn common_naming_of_an_item() {
     }
 }
 
+#[test]
+fn common_names_of_another_version() {
+    for line in rows("names_of_another_version") {
+        let [how, item, has, has_not] = line[..].try_into().unwrap();
+        let item = ttlv::decode(&hex(item)).unwrap();
+        let [has, has_not] = [has, has_not].map(|text| String::from_utf8(hex(text)).unwrap());
+        let (written, read) = match how {
+            "json" => {
+                let text = json::encode(&item).unwrap();
+                let read = json::decode(&text).unwrap();
+                (text, read)
+            }
+            _ => {
+                let text = xml::encode(&item).unwrap();
+                let read = xml::decode(&text).unwrap();
+                (text, read)
+            }
+        };
+        assert!(written.contains(&has), "{has}: {written}");
+        assert!(!written.contains(&has_not), "{has_not}: {written}");
+        assert_eq!(read, item);
+    }
+}
+
 /// A client in memory, and the messages it sends.
 fn in_memory() -> (Client, impl Fn() -> Vec<Vec<u8>>) {
     struct Sent(Arc<Mutex<Vec<Vec<u8>>>>, Shared);

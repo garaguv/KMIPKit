@@ -45,7 +45,7 @@ In a batch, *Check* protects the requests after it: the key is read only if it
 has at least 1000 units of its *Usage Limits* left and may encrypt. The
 requests after *Locate* use the key it found, so one message does all the work.
 The batch stops at the first failure, so a key that may not be used is not
-returned: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0
+returned: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0
 refuse a *Check* of a use the key does not have. KMIP has another answer for
 a use that is denied, a success with the values denied and no identifier,
 after which the *Get* has no object to read (KMIP 2.1 §6.1.7): look at the
@@ -108,7 +108,7 @@ match results.get(&checked) {
 ## What can go wrong
 
 - **A denial may come without an error**: look at the fields of the answer. One that repeats a value of the request is saying no to it.
-- **A refusal instead**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the operation (*Incompatible Cryptographic Usage Mask*) instead of answering with the values.
+- **A refusal instead**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the operation (*Incompatible Cryptographic Usage Mask*) instead of answering with the values.
 - **It reserves nothing**: what was allowed may not be a moment later. *Get Usage Allocation* reserves.
 
 ## Related

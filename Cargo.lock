@@ -379,7 +379,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit"
-version = "1.6.0"
+version = "1.6.1"
 dependencies = [
  "foreign-types",
  "josekit",
@@ -401,7 +401,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit-agility"
-version = "1.6.0"
+version = "1.6.1"
 dependencies = [
  "kmipkit",
  "libc",
@@ -414,7 +414,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit-agility-ffi"
-version = "1.6.0"
+version = "1.6.1"
 dependencies = [
  "kmipkit",
  "kmipkit-agility",
@@ -435,7 +435,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit-cli"
-version = "1.6.0"
+version = "1.6.1"
 dependencies = [
  "kmipkit",
  "kmipkit-agility",
@@ -449,7 +449,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit-ffi"
-version = "1.6.0"
+version = "1.6.1"
 dependencies = [
  "josekit",
  "kmipkit",
@@ -474,7 +474,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit-pkcs11"
-version = "1.6.0"
+version = "1.6.1"
 dependencies = [
  "cryptoki",
  "cryptoki-sys",
@@ -488,7 +488,7 @@ dependencies = [
 
 [[package]]
 name = "kmipkit-probe"
-version = "1.6.0"
+version = "1.6.1"
 dependencies = [
  "kmipkit",
  "log",

@@ -152,19 +152,29 @@ def _expect_attribute(s: Session, identifier: str, expected: Item) -> bool:
 
 
 def _create_with(s: Session, attribute: Item) -> str | None:
-    """Create: an AES-256 key with this attribute."""
+    """Create: an AES-256 key with this attribute. The server sets the
+    Protection Storage Mask (KMIP 2.1, 4.44): the client says in Protection
+    Storage Masks which it takes, here each one of these."""
+    storage = attribute.tag == Tag.PROTECTION_STORAGE_MASK
     attributes = (
         Attributes()
         .add_enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
         .add_integer(Tag.CRYPTOGRAPHIC_LENGTH, 256)
-        .add_item(attribute.clone())
     )
+    if not storage:
+        attributes.add_item(attribute.clone())
     # A key has one Cryptographic Usage Mask: the one being tried, if that is
     # the attribute.
     if attribute.tag != Tag.CRYPTOGRAPHIC_USAGE_MASK:
         attributes.add_mask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CIPHER_USAGE)
+    masks = (ProtectionStorageMask.SOFTWARE, ProtectionStorageMask.HARDWARE) if storage else None
     created = s.go(
-        "Create", CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=attributes)
+        "Create",
+        CreateRequest(
+            object_type=ObjectType.SYMMETRIC_KEY,
+            attributes=attributes,
+            protection_storage_masks=masks,
+        ),
     )
     if created is None:
         return None
@@ -477,10 +487,10 @@ CLIENT_ATTRIBUTES = (
     ),
     ClientAttribute(
         row="Protection Storage Mask",
-        printed="ProtectionStorageMask(ProtectionStorageMask(9))",
+        printed="ProtectionStorageMask(ProtectionStorageMask(3))",
         tag=Tag.PROTECTION_STORAGE_MASK,
         kind=ValueKind.MASK,
-        number=ProtectionStorageMask.SOFTWARE | ProtectionStorageMask.ON_SYSTEM,
+        number=ProtectionStorageMask.SOFTWARE | ProtectionStorageMask.HARDWARE,
         settable=Settable.AT_CREATION,
     ),
     ClientAttribute(
@@ -603,8 +613,42 @@ def _set_on_an_existing_object(s: Session, argument: Any) -> bool:
     return _expect_attribute(s, identifier, attribute)
 
 
+def _locate_by_storage(s: Session, attribute: Item) -> bool:
+    """Every object has a Protection Storage Mask, so that there is none without
+    it: a key is found by the mask it has, and not by the other one."""
+    identifier = _create_with(s, attribute)
+    if identifier is None:
+        return False
+    found = _read_attribute(s, identifier, _reference_to(attribute))
+    if found is None:
+        return False
+    its = kit.items_get(found, Tag.PROTECTION_STORAGE_MASK)
+    if its is None:
+        return s.fail_wrong("Get Attributes does not return the attribute")
+    if not s.ensure(_has([its], attribute), f"it has {kit.item_line(its)}"):
+        return False
+    has, asked = its.get_integer() or 0, attribute.get_integer() or 0
+    # One that has both is not found by a third.
+    other = asked & ~has or int(ProtectionStorageMask.ON_PROCESSOR)
+    for mask, finds in ((has, True), (other, False)):
+        wanted = Attributes().add_mask(Tag.PROTECTION_STORAGE_MASK, mask)
+        located = s.go("Locate", LocateRequest(attributes=wanted))
+        if located is None:
+            return False
+        there = any(each == identifier for each in located.unique_identifiers or ())
+        how = "does not find" if finds else "finds"
+        if not s.ensure(
+            there == finds,
+            f"Locate by the Protection Storage Mask {mask} {how} the key, which has {has}",
+        ):
+            return False
+    return True
+
+
 def _locate_by(s: Session, argument: Any) -> bool:
     attribute = _attribute_of(s, argument)
+    if argument.tag == Tag.PROTECTION_STORAGE_MASK:
+        return _locate_by_storage(s, attribute)
     if argument.tag == Tag.ROTATE_NAME and s.way is Way.FLEXIBLE:
         with_it = kit.create_aes(s, 256, CIPHER_USAGE)
         if with_it is None:
@@ -640,9 +684,13 @@ def _locate_by(s: Session, argument: Any) -> bool:
 
 def _set_by_the_client(s: Session) -> None:
     for attribute in CLIENT_ATTRIBUTES:
-        sent = (
-            f"Create (AES-256, the attribute {attribute.printed}); Get Attributes (the attribute)"
+        storage = attribute.tag == Tag.PROTECTION_STORAGE_MASK
+        given = (
+            "Protection Storage Masks: Software, Hardware"
+            if storage
+            else f"the attribute {attribute.printed}"
         )
+        sent = f"Create (AES-256, {given}); Get Attributes (the attribute)"
         # [attributes/set-with-create]
         # The server keeps the attribute that the Create gives, and Get Attributes gives it back
         # with the same value.
@@ -695,13 +743,16 @@ def _set_by_the_client(s: Session) -> None:
                 attribute,
             )
 
-        sent = (
-            f"Create (AES-256, the attribute {attribute.printed}); Create another without it; "
-            "Locate (the attribute)"
+        then = (
+            "Get Attributes (the attribute); Locate (the attribute); "
+            "Locate (the other mask, which must not find it)"
+            if storage
+            else "Create another without it; Locate (the attribute)"
         )
+        sent = f"Create (AES-256, {given}); {then}"
         # [operations/locate/by-attribute]
         # Of two keys, Locate finds the one that has the attribute, and not the other.
-        # It makes 27 checks: by Activation Date | by Alternative Name | by Application Specific
+        # It makes 28 checks: by Activation Date | by Alternative Name | by Application Specific
         # Information | by Comment | and more.
         # KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
         # It sends, in KMIP 2.1, for by Activation Date (in the others change ActivationDate,
@@ -712,7 +763,10 @@ def _set_by_the_client(s: Session) -> None:
         #       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
         #     </Attributes>
         #   </RequestPayload>
-        s.check(Area.OPERATION, "Locate", f"by {attribute.row}", sent, _locate_by, attribute)
+        beside = ", beside a key without it" if attribute.row == "Name" else ""
+        s.check(
+            Area.OPERATION, "Locate", f"by {attribute.row}{beside}", sent, _locate_by, attribute
+        )
 
 
 # ---- Attributes the server sets -------------------------------------------------
@@ -960,7 +1014,9 @@ def _is_active(attribute: Item | None) -> bool:
 
 
 def _is_destroyed(attribute: Item | None) -> bool:
-    return _is_enumeration(attribute, State.DESTROYED)
+    return _is_enumeration(attribute, State.DESTROYED) or _is_enumeration(
+        attribute, State.DESTROYED_COMPROMISED
+    )
 
 
 @dataclass(frozen=True)
@@ -1135,7 +1191,15 @@ def _set_by_the_server_body(s: Session, argument: Any) -> bool:
             return False
     if wanted.expected is None:
         return True
-    return s.ensure(wanted.expected(attribute), f"the attribute is {kit.item_line(attribute)}")
+    # In KMIP 3.0 Revoke leaves the object Compromised whatever the reason
+    # (6.1.51), and State only for a compromise (4.67).
+    compromised = wanted.tag == Tag.STATE and _is_enumeration(
+        attribute, State.DESTROYED_COMPROMISED
+    )
+    return s.ensure(
+        wanted.expected(attribute) and (not compromised or s.version >= Version.V3_0),
+        f"the attribute is {kit.item_line(attribute)}",
+    )
 
 
 def _set_by_the_server(s: Session) -> None:

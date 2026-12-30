@@ -14,11 +14,16 @@ use fake::moving::Moves;
 use fake::{FakeServer, Settings};
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::message::{RequestBatchItem, RequestMessage, ResponseMessage};
+use kmipkit::protocol::objects::{KeyBlock, KeyMaterial, KeyValue, ManagedObject};
 use kmipkit::spec::{
     BlockCipherMode, CryptographicAlgorithm, Enumeration, HashingAlgorithm, Operation,
-    PaddingMethod, ResultReason, ValidityIndicator,
+    PaddingMethod, RecommendedCurve, ResultReason, ValidityIndicator,
 };
 use kmipkit::{Client, Error, Version, ttlv};
+use openssl::bn::BigNumContext;
+use openssl::ec::{EcGroup, EcKey, PointConversionForm};
+use openssl::nid::Nid;
+use openssl::rsa::Rsa;
 use openssl::ssl::{SslConnector, SslMethod, SslVerifyMode};
 
 /// Whether it has an answer of its own for `operation`, right or wrong.
@@ -59,6 +64,47 @@ fn query_lists_what_it_does() {
                 }
             }
         }
+    }
+}
+
+/// A public key registered as a structure is given back in X.509, and is the same key.
+#[test]
+fn an_authority_gives_back_the_key_it_was_given() {
+    let mut server = FakeServer::new(&[Version::V2_1]);
+    server.issues = true;
+    let mut client = Client::over(server, Version::V2_1);
+    let mut structures = Vec::new();
+    for (nid, curve) in [
+        (Nid::X9_62_PRIME256V1, RecommendedCurve::P256),
+        (Nid::SECP384R1, RecommendedCurve::P384),
+        (Nid::SECP521R1, RecommendedCurve::P521),
+    ] {
+        let group = EcGroup::from_curve_name(nid).unwrap();
+        let key = EcKey::generate(&group).unwrap();
+        let mut context = BigNumContext::new().unwrap();
+        let form = PointConversionForm::UNCOMPRESSED;
+        let point = key.public_key().to_bytes(&group, form, &mut context);
+        let material = KeyMaterial::TransparentEcPublicKey {
+            recommended_curve: curve.into(),
+            q_string: point.unwrap(),
+        };
+        structures.push((material, key.public_key_to_der().unwrap()));
+    }
+    let key = Rsa::generate(2048).unwrap();
+    let material = KeyMaterial::TransparentRsaPublicKey {
+        modulus: key.n().to_vec(),
+        public_exponent: key.e().to_vec(),
+    };
+    structures.push((material, key.public_key_to_der().unwrap()));
+    for (material, der) in structures {
+        let mut block = KeyBlock::new(material.format().unwrap(), Vec::new());
+        block.key_value = Some(KeyValue::Plain {
+            key_material: material,
+            attributes: Vec::new(),
+        });
+        let made = client.register(ManagedObject::PublicKey(block)).send();
+        let got = client.get(&made.unwrap().unique_identifier).send().unwrap();
+        assert_eq!(got.object.key_bytes(), Some(&der[..]));
     }
 }
 

@@ -86,15 +86,25 @@ static kmip_client *connect_with(session *s, const char *name, const connecting 
     return client;
 }
 
-/* ---- Requests of a client that is not the session's: with no usage, as
- * ---- create_aes_key(bits) of the other languages sends them. */
+/* ---- Requests of a client that is not the session's */
+
+/* Create of an AES key to encrypt with. */
+static kmip_status aes_key(kmip_create_request *request, kmip_attributes *attributes,
+                           int32_t bits, kmip_error **error)
+{
+    kmip_status status = kmip_create_request_set_aes_key(request, attributes, bits, error);
+    if (status == KMIP_STATUS_OK) {
+        kmip_attributes_add_mask(attributes, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK, CIPHER_USAGE);
+    }
+    return status;
+}
 
 static kmip_status create_with(kmip_client *client, int32_t bits, char **id, kmip_error **error)
 {
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
     kmip_create_response made = KMIP_CREATE_RESPONSE_INIT;
-    kmip_status status = kmip_create_request_set_aes_key(&request, attributes, bits, error);
+    kmip_status status = aes_key(&request, attributes, bits, error);
     if (status == KMIP_STATUS_OK) {
         status = kmip_create(client, &request, &made, error);
     }
@@ -391,7 +401,7 @@ static void give_create(session *s, const kmip_async_pool *pool, answer *to)
 {
     kmip_attributes *attributes = keep_attributes(s);
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
-    kmip_status status = kmip_create_request_set_aes_key(&request, attributes, 256, &s->error);
+    kmip_status status = aes_key(&request, attributes, 256, &s->error);
     if (status == KMIP_STATUS_OK) {
         status = kmip_async_create(pool, &request, on_create, to, &s->error);
     }
@@ -580,7 +590,7 @@ static bool add_create(session *s, kmip_batch *batch, int32_t bits, size_t *rece
 {
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
     kmip_status status =
-        kmip_create_request_set_aes_key(&request, keep_attributes(s), bits, &s->error);
+        aes_key(&request, keep_attributes(s), bits, &s->error);
     if (status == KMIP_STATUS_OK) {
         status = kmip_batch_add_create(batch, &request, receipt, &s->error);
     }
@@ -1117,6 +1127,9 @@ static bool as_the_server_wrote_it(session *s, const void *argument)
     }
     kmip_get_attributes_request request = KMIP_GET_ATTRIBUTES_REQUEST_INIT;
     request.unique_identifier.text = id;
+    const kmip_item *state = keep_item(s, make_reference(KMIP_TAG_STATE));
+    request.attribute_references.items = &state;
+    request.attribute_references.count = 1;
     kmip_item *payload = NULL;
     if (!session_settle(s, "Get Attributes",
                         kmip_send_raw(s->client, KMIP_OPERATION_GET_ATTRIBUTES, &request, NULL,
@@ -1126,7 +1139,11 @@ static bool as_the_server_wrote_it(session *s, const void *argument)
     }
     keep_item(s, payload);
     return ensure(s, kmip_item_child(payload, KMIP_TAG_UNIQUE_IDENTIFIER) != NULL,
-                  "the payload has no Unique Identifier");
+                  "the payload has no Unique Identifier") &&
+           ensure(s,
+                  kmip_item_child(kmip_item_child(payload, KMIP_TAG_ATTRIBUTES), KMIP_TAG_STATE) !=
+                      NULL,
+                  "the payload has no State");
 }
 
 static bool retired(session *s, const void *argument)
@@ -1145,7 +1162,7 @@ static bool retired(session *s, const void *argument)
     }
     uint32_t state = 0;
     if (!kit_state(s, id, &state)) {
-        if (!was_refused(s)) {
+        if (!was_gone(s)) {
             return false;
         }
         forgive(s); /* gone, or known only as destroyed */
@@ -1330,6 +1347,7 @@ void checks_client(session *s)
      *     <Attributes>
      *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
      *       <CryptographicLength type="Integer" value="256"/>
+     *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *     </Attributes>
      *   </RequestPayload> */
     check_if(s, AREA_POOL, "Pool: shared by threads",
@@ -1353,6 +1371,7 @@ void checks_client(session *s)
      *     <Attributes>
      *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
      *       <CryptographicLength type="Integer" value="256"/>
+     *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *     </Attributes>
      *   </RequestPayload> */
     check_if(s, AREA_ASYNC, "Asynchronous pool: many calls at once",
@@ -1368,6 +1387,7 @@ void checks_client(session *s)
      *     <Attributes>
      *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
      *       <CryptographicLength type="Integer" value="256"/>
+     *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *     </Attributes>
      *   </RequestPayload> */
     check_if(s, AREA_ASYNC, "Asynchronous pool: one client kept for several calls",
@@ -1408,6 +1428,7 @@ void checks_client(session *s)
      *         <Attributes>
      *           <CryptographicAlgorithm type="Enumeration" value="AES"/>
      *           <CryptographicLength type="Integer" value="256"/>
+     *           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *         </Attributes>
      *       </RequestPayload>
      *     </BatchItem>
@@ -1426,6 +1447,7 @@ void checks_client(session *s)
      *         <Attributes>
      *           <CryptographicAlgorithm type="Enumeration" value="AES"/>
      *           <CryptographicLength type="Integer" value="128"/>
+     *           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
      *         </Attributes>
      *       </RequestPayload>
      *     </BatchItem>
@@ -1632,9 +1654,10 @@ void checks_client(session *s)
      *   <Operation type="Enumeration" value="GetAttributes"/>
      *   <RequestPayload>
      *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <AttributeReference type="Enumeration" value="State"/>
      *   </RequestPayload> */
     check_if(s, AREA_CALLS, "Call: the answer as the server wrote it",
-             "the payload of a Get Attributes", "Create; Get Attributes (State)", attributes,
+             "the payload of a Get Attributes", "Create; Get Attributes (State), which the answer has to have", attributes,
              as_the_server_wrote_it, NULL);
     static const char *const life[] = {"Create", "Activate", "Get Attributes", "Destroy", NULL};
     /* [client-calls/an-object-retired]

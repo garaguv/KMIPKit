@@ -273,7 +273,7 @@ module is loaded and may log in. From 1.5.0 on.
 
 A server may take messages as HTTPS requests, and in JSON or XML instead of
 TTLV. Each is one line, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS;
-Cosmian KMS has HTTPS on 9998, as here:
+Eviden KMS (formerly Cosmian KMS) has HTTPS on 9998, as here:
 
 ```csharp
 var overHttps = new ClientOptions("kms.example.com")
@@ -283,7 +283,7 @@ var overHttps = new ClientOptions("kms.example.com")
 ```
 
 The library sends any of the three encodings over either transport. Which
-combinations a server accepts depends on the server: Cosmian KMS 5.30.0, for
+combinations a server accepts depends on the server: Eviden KMS 5.30.0, for
 example, accepts TTLV over both and JSON over HTTPS only
 ([interop.md](../interop.md)). An unsupported combination shows as a closed
 connection, an HTTP status or a timeout
@@ -298,6 +298,9 @@ server needs beyond that is its **profile**: the settings that one product at
 one version needs, each with its rationale
 ([profiles.md](../profiles.md#profiles)). Choose it per connection by product
 and version:
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
 
 ```csharp
 static Client Cosmian()
@@ -318,6 +321,9 @@ static Client Cosmian()
 throws `KmipLibraryException` with `ErrorKind.InvalidArgument`, whose message
 lists the known versions so the program can choose one explicitly before
 connecting.
+
+The profiles of keytend-kmip-server 0.10.0 and PyKMIP 0.11.0, from 1.6.1 on, set nothing: those servers were
+measured and need nothing beyond KMIP. A connection with one is the same as without it.
 
 A program talking to several servers creates one `Client` for each with its
 server's profile, and sends the same calls to all of them without branching on
@@ -445,7 +451,8 @@ static Client Acme(ClientOptions options)
   is visible to `Profile.Find`, `Profile.All()`, `DetectProfile()`, and error
   hints from any thread.
 - **No silent overwrites**: loading an identical profile returns the first one;
-  conflicting definitions for an existing product and version are refused. At
+  conflicting definitions for an existing product and version are refused,
+  but for a built-in one that sets nothing (from 1.6.1 on). At
   most 256 profile files can be loaded per process.
 - **Wire settings only**: a profile sets only the settings under
   [server compatibility](settings.md#server-compatibility) — never TLS,

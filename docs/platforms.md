@@ -106,9 +106,9 @@ on) that carry it, for Linux x86-64 and arm64 (glibc 2.34 or newer, OpenSSL 3: R
 9, Debian 12, Ubuntu 22.04 and newer), macOS arm64 and x86-64 (11 or
 newer) and Windows x86-64. [releases.md](releases.md#what-a-release-contains)
 has the table and which OpenSSL each uses. Every release publishes them
-(the latest, 1.6.0): the archives `kmipkit_c-1.6.0-<platform>.tar.gz`
+(the latest, 1.6.1): the archives `kmipkit_c-1.6.1-<platform>.tar.gz`
 (`.zip` on Windows) on the GitHub release
-[`v1.6.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0),
+[`v1.6.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.1),
 and the packages on their registries
 ([which](releases.md#registries)). The programs
 [`kmipkit-probe`](probe.md) and [`kmipkit`](cli.md) and the
@@ -197,8 +197,9 @@ Listed here so that nobody has to find out the hard way:
   program that says the version of OpenSSL and reads a policy; and
   `kmipkit-probe` and `kmipkit`, which do something that needs no server.
 - **Real KMIP servers, on each change.** The jobs run against the server of
-  the tests. Of the [three real servers tested](interop/README.md), Cosmian KMS
-  is tried every night, on Linux; the others, by hand.
+  the tests. Of the [five servers tested](interop/README.md), Eviden KMS (formerly Cosmian
+  KMS), in the eight languages, and the PQCToday KMIP server, in Rust, are tried every night, on
+  Linux; the others, by hand.
 - **The published packages themselves.** The tests run on the source of
   each commit. What a release publishes is tried only as the item above says,
   before it is published, and the crates and the jars that reach a registry are

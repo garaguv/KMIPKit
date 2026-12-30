@@ -20,8 +20,8 @@ use kmipkit::protocol::attributes::RevocationReason;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
 use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, RevocationReasonCode};
-use kmipkit::transport::tls::TlsTransport;
-use kmipkit::{Client, Origin};
+use kmipkit::transport::{self, Transport, tls::TlsTransport};
+use kmipkit::{Client, Origin, Version};
 use log::{Level, Log, Metadata, Record};
 
 /// Every line logged, and how many times the logger was asked anything.
@@ -174,6 +174,19 @@ fn base64(bytes: &[u8]) -> String {
     out
 }
 
+/// Answers as the first line of the common case `refusal_in_another_version`.
+struct InAnotherVersion;
+
+impl Transport for InAnotherVersion {
+    fn exchange(&mut self, _: &[u8]) -> Result<Vec<u8>, transport::Error> {
+        let cases = include_str!("../../../tests/common/cases.txt");
+        let (_, rest) = cases.split_once("data refused 42007b").unwrap();
+        let digits = format!("42007b{}", rest.lines().next().unwrap());
+        let byte = |at| u8::from_str_radix(&digits[at..at + 2], 16).unwrap();
+        Ok((0..digits.len()).step_by(2).map(byte).collect())
+    }
+}
+
 #[test]
 fn logs_are_off_until_turned_on_and_never_carry_a_secret() {
     let certificates = Certificates::new();
@@ -249,6 +262,16 @@ fn logs_are_off_until_turned_on_and_never_carry_a_secret() {
         CAPTURE.lines.lock().unwrap().clear();
         the_asynchronous_client_logs_the_same(server.port, &certificates);
     }
+
+    // The answer of a refusal in a version the library does not speak, KMIP 1.4.
+    CAPTURE.lines.lock().unwrap().clear();
+    let mut client = Client::over(InAnotherVersion, Version::V2_1);
+    assert!(client.destroy("key").send().is_err());
+    let lines = CAPTURE.lines.lock().unwrap().clone();
+    let responses = lines
+        .iter()
+        .filter(|line| line.2.contains("response after"));
+    assert_eq!(responses.count(), 1, "{lines:#?}");
 
     // A transport used on its own says why it was not opened.
     CAPTURE.lines.lock().unwrap().clear();

@@ -84,7 +84,7 @@ say it.
 ## What can go wrong
 
 - **No authority is configured** in the server, or this client may not use it.
-- **The subject is missing**: without a certificate request, it goes in the attributes. Cosmian KMS 5.30.0 reads it only from a structure of its own.
+- **The subject is missing**: without a certificate request, it goes in the attributes. Eviden KMS (formerly Cosmian KMS) 5.30.0 reads it only from a structure of its own.
 - **The request and the attributes disagree**: the certificate request wins.
 
 ## Related

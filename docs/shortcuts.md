@@ -90,7 +90,7 @@ Taking an object out of use takes one or two operations, depending on its
 state: KMIP destroys an object only in the Pre-Active or Deactivated state
 (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised
 (the state model, §4.57), so an Active object is revoked first; and a server
-may refuse to revoke an object that is not Active (Cosmian KMS 5.30.0
+may refuse to revoke an object that is not Active (Eviden KMS 5.30.0, formerly Cosmian KMS,
 refuses it for a Pre-Active one, unless the reason is a compromise). So
 every language has *retire*, a
 convenience of this library over standard operations, not an operation of

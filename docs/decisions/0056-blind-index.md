@@ -50,7 +50,7 @@ use it for this, with which key, bound to what.
 
 | | A call per value | Works with | The key | An intruder in the program |
 |---|---|---|---|---|
-| **The KMS's *MAC*** | One per write **and per search** | A KMS with *MAC*: the three measured have it, under settings of their own (Cosmian KMS over JSON needs its profile) | Never leaves the KMS | Asks the KMS for each guess, and is seen in its log |
+| **The KMS's *MAC*** | One per write **and per search** | A KMS with *MAC*: the three measured have it, under settings of their own (Eviden KMS, formerly Cosmian KMS, over JSON needs its profile) | Never leaves the KMS | Asks the KMS for each guess, and is seen in its log |
 | **A key registered in the KMS and read with *Get*** | None | Any KMS with *Get* for that client | In the memory of the program; whoever may *Get* it has it | Tries guesses at the speed of the machine |
 | **A key sealed by the envelope** (chosen) | None | Any KMS that already works with the envelope | In the memory of the program; whoever may *Decrypt* with the KMS key has it | The same, but may open the column too, which is worse |
 

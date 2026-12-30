@@ -788,7 +788,7 @@ func takeBuffer(buffer *C.kmip_buffer) []byte {
 	return goBytes(unsafe.Pointer(buffer.data), buffer.len)
 }
 
-// LibraryVersion is the version of the C library ("1.6.0"), for
+// LibraryVersion is the version of the C library ("1.6.1"), for
 // information: which release of kmipkit_c the program runs with. Whether this
 // package can use it is [ABIVersion].
 func LibraryVersion() string { return goText(C.kmip_library_version()) }

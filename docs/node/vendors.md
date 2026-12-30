@@ -8,7 +8,10 @@ needs nothing of this page. The design, and how a vendor's tables are added:
 [vendors.md](../vendors.md).
 
 The package has an object for each product that the library has the tables
-of: today one, `Cosmian`, for Cosmian KMS, read at version 5.30.0.
+of: today one, `Cosmian`, for Eviden KMS (formerly Cosmian KMS), read at version 5.30.0.
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
 
 | | |
 |---|---|
@@ -75,7 +78,7 @@ await client.deleteAttribute(key, tier);
 The pair is the type `VendorAttributeName`, and the value a
 `VendorAttributeValue`. A list of attributes takes one with
 `addVendorAttribute(name, value)`.
-The names of Cosmian KMS are constants, each with its vendor
+The names of Eviden KMS are constants, each with its vendor
 ([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is valid for a year:
 
 ```ts
@@ -102,7 +105,7 @@ For a server that was given another vendor, write the pair:
 
 ## Cosmian KMS: the subject of a certificate
 
-Cosmian KMS 5.30.0 refuses the attributes that KMIP has for the subject of
+Eviden KMS 5.30.0 refuses the attributes that KMIP has for the subject of
 *Certify* and reads a structure of its own, with 24 fields.
 `Cosmian.certificateAttributes` builds it from those the program gives (their
 type is `CertificateAttributesFields`, exported from 1.4.0 on):
@@ -121,7 +124,7 @@ const certified = await client.certify(publicKey, {
 ```
 
 [`certificate.ts`](../../bindings/node/examples/certificate.ts) sends it when
-`KMIP_PROFILE` names Cosmian KMS. It is an adaptation to one server, recorded
+`KMIP_PROFILE` names Eviden KMS. It is an adaptation to one server, recorded
 in [interop.md](../interop.md), and nothing sends it unless the program does.
 
 ## Declaring the server's product

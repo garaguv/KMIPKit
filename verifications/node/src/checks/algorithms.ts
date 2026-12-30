@@ -1338,30 +1338,59 @@ async function gcmWithoutTagLength(s: Session): Promise<boolean> {
   const identifier = await kit.registerSymmetric(s, AES, material, CIPHER_USAGE);
   if (identifier === null) return false;
   const plaintext = kit.kitBytes(51, 45);
-  const iv = kit.kitBytes(52, 12);
-  const { tagLength: _, ...parameters } = aesMode(M.GCM);
-  const encrypted = await s.go(
-    'Encrypt',
-    new EncryptRequest({
-      uniqueIdentifier: identifier,
-      cryptographicParameters: cryptographicParameters(parameters),
-      data: plaintext,
-      ivCounterNonce: iv,
-    }),
-  );
+  const none = Buffer.alloc(0);
+  const seal = (iv: Buffer) =>
+    local.ok(s, local.seal('aes-256-gcm', material, iv, none, plaintext));
+  let iv = kit.kitBytes(52, 12);
+  let sealed = seal(iv);
+  if (sealed === null) return false;
+  let [ciphertext, expected] = sealed;
+  const { tagLength, ...without } = aesMode(M.GCM);
+  const encrypt = (parameters: ReturnType<typeof aesMode>) =>
+    s.go(
+      'Encrypt',
+      new EncryptRequest({
+        uniqueIdentifier: identifier,
+        cryptographicParameters: cryptographicParameters(parameters),
+        data: plaintext,
+        ivCounterNonce: iv,
+      }),
+    );
+  // Without this, a server that has no AES-GCM would pass.
+  const whole = await encrypt({ ...without, tagLength });
+  if (
+    whole === null ||
+    !s.ensure(
+      local.same(whole.data ?? none, ciphertext) &&
+        local.same(whole.authenticatedEncryptionTag ?? none, expected),
+      'with a Tag Length, it is not what OpenSSL computes',
+    )
+  ) {
+    return false;
+  }
+  // A key takes an IV only once (NIST SP 800-38D, 8), so this has another.
+  iv = kit.kitBytes(53, 12);
+  sealed = seal(iv);
+  if (sealed === null) return false;
+  [ciphertext, expected] = sealed;
+  const encrypted = await encrypt(without);
   if (encrypted === null) {
     if (!s.wasRefused()) return false;
     s.note(`refused with ${s.refusalReason()}: KMIP 2.1 (4.16) says that it SHALL be provided`);
     s.forgive();
     return true;
   }
-  const sealed = local.ok(s, local.seal('aes-256-gcm', material, iv, Buffer.alloc(0), plaintext));
-  if (sealed === null) return false;
-  const tag = encrypted.authenticatedEncryptionTag ?? Buffer.alloc(0);
+  const tag = encrypted.authenticatedEncryptionTag ?? none;
   s.note(`the server takes it, with a tag of ${tag.length} bytes`);
-  return s.ensure(
-    tag.length >= 4 && local.same(sealed[1].subarray(0, tag.length), tag),
-    'the tag is not the one OpenSSL computes',
+  return (
+    s.ensure(
+      local.same(encrypted.data ?? none, ciphertext),
+      'the ciphertext is not the one OpenSSL computes',
+    ) &&
+    s.ensure(
+      tag.length >= 4 && local.same(expected.subarray(0, tag.length), tag),
+      'the tag is not the one OpenSSL computes',
+    )
   );
 }
 
@@ -1408,8 +1437,9 @@ async function symmetricEncryption(s: Session): Promise<void> {
   }
   // What a server does then says something of it, and is no failure.
   // [encryption/aes-gcm]
-  // Without the Tag Length, which KMIP says has to be given with GCM, the server refuses, or gives
-  // the tag that OpenSSL computes, whole or its start.
+  // With the Tag Length, the server gives the ciphertext and the tag that OpenSSL computes. Without
+  // it, which KMIP says has to be given with GCM, it refuses, or gives the same ciphertext and that
+  // tag, whole or its start.
   // KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Cryptographic Parameters (4.16 in 2.0 and
   // 2.1, 4.18 in 3.0).
   // It sends, in KMIP 2.1:
@@ -1419,6 +1449,7 @@ async function symmetricEncryption(s: Session): Promise<void> {
   //     <CryptographicParameters>
   //       <BlockCipherMode type="Enumeration" value="GCM"/>
   //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <TagLength type="Integer" value="16"/>
   //     </CryptographicParameters>
   //     <Data type="ByteString" value="(45 bytes)"/>
   //     <IVCounterNonce type="ByteString" value="34537291B0CFEE0D2C4B6A89"/>
@@ -1427,8 +1458,9 @@ async function symmetricEncryption(s: Session): Promise<void> {
     Area.ENCRYPTION,
     'AES-GCM',
     'AES-256, without Tag Length',
-    'Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag ' +
-      'Length): it is refused, or the tag is the one OpenSSL computes',
+    'Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length ' +
+      '16), which must work; Encrypt (another IV/Counter/Nonce, no Tag Length): it is refused, or the ciphertext ' +
+      'and the tag are those OpenSSL computes',
     gcmWithoutTagLength,
   );
 }
@@ -3352,6 +3384,18 @@ async function deriveByAgreement(s: Session): Promise<boolean> {
   );
 }
 
+/**
+ * The Derivation Data of AWS Signature Version 4 are three, in order: the
+ * Date, the Region and the Service (KMIP 2.1, 7.12). It is HMAC with SHA-256.
+ */
+function awsParameters(region: string): Item {
+  const parameters = derivationParameters({ hashingAlgorithm: H.SHA_256 }, null, null, null, null);
+  for (const part of ['20150830', region, 'iam']) {
+    parameters.add(Item.bytes(Tag.DERIVATION_DATA, Buffer.from(part)));
+  }
+  return parameters;
+}
+
 async function deriveOther(s: Session, method: number): Promise<boolean> {
   const material = kit.kitBytes(75, 32);
   const base = await derivationBase(s, material);
@@ -3364,7 +3408,10 @@ async function deriveOther(s: Session, method: number): Promise<boolean> {
     hashingAlgorithm: H.SHA_256,
     cryptographicAlgorithm: CryptographicAlgorithm.AES,
   };
-  let parameters = derivationParameters(cryptographic, iv, data, null, null);
+  const aws = method === DerivationMethod.AWS_SIGNATURE_VERSION_4;
+  let parameters = aws
+    ? awsParameters('us-east-1')
+    : derivationParameters(cryptographic, iv, data, null, null);
   const key = await derive(s, base, method, parameters, 128);
   if (key === null || !s.ensure(key.length === 16, `the derived key has ${key.length} bytes`)) {
     return false;
@@ -3379,10 +3426,18 @@ async function deriveOther(s: Session, method: number): Promise<boolean> {
       )
     );
   }
-  parameters = derivationParameters(cryptographic, iv, kit.kitBytes(79, 16), null, null);
+  const again = await derive(s, base, method, parameters, 128);
+  if (again === null || !s.ensure(local.same(key, again), 'the same request gives another key')) {
+    return false;
+  }
+  parameters = aws
+    ? awsParameters('eu-west-1')
+    : derivationParameters(cryptographic, iv, kit.kitBytes(79, 16), null, null);
   const other = await derive(s, base, method, parameters, 128);
   return (
-    other !== null && s.ensure(!local.same(key, other), 'other Derivation Data gives the same key')
+    other !== null &&
+    s.ensure(other.length === 16, `the derived key has ${other.length} bytes`) &&
+    s.ensure(!local.same(key, other), 'other Derivation Data gives the same key')
   );
 }
 
@@ -3578,18 +3633,23 @@ async function derivations(s: Session): Promise<void> {
     ['AWS Signature Version 4', DerivationMethod.AWS_SIGNATURE_VERSION_4],
   ] as const) {
     // The standard leaves open what the others give (the counter, the
-    // label, how the date, region and service are told apart).
+    // label).
     const proof =
       method === DerivationMethod.ENCRYPT
         ? 'Get; compare with OpenSSL'
-        : 'Get; the same with other Derivation Data, which must give another key';
+        : 'Get; the same request again, which must give the same key; the same with other Derivation Data, which must give another key';
+    const sent =
+      method === DerivationMethod.AWS_SIGNATURE_VERSION_4
+        ? 'the method, SHA-256, Derivation Data: a date, a region and a service'
+        : 'the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data';
     // [derivations/from-a-key]
     // The key is the one that is computed here in the same way if KMIP says enough to do it; if
     // not, the same request gives the same key, and other data another one.
     // It makes 5 checks: ENCRYPT | NIST 800-108-C | NIST 800-108-F | NIST 800-108-DPI | and more.
     // KMIP: Derive Key (6.1.14 in 2.0 and 2.1, 6.1.19 in 3.0); Derivation Parameters (7.8 in 2.0,
     // 7.12 in 2.1, 7.13 in 3.0).
-    // It sends, in KMIP 2.1, for ENCRYPT (in the others change DerivationMethod):
+    // It sends, in KMIP 2.1, for ENCRYPT (in the others change BlockCipherMode, DerivationData,
+    // DerivationMethod, InitializationVector):
     //   <Operation type="Enumeration" value="DeriveKey"/>
     //   <RequestPayload>
     //     <ObjectType type="Enumeration" value="SymmetricKey"/>
@@ -3614,8 +3674,7 @@ async function derivations(s: Session): Promise<void> {
       Area.DERIVATION,
       row,
       'from an AES-256 key',
-      'Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / ' +
-        `SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); ${proof}`,
+      `Register (AES-256, Derive Key); Activate; Derive Key (${sent}; AES-128); ${proof}`,
       deriveOther,
       method,
     );
@@ -3784,6 +3843,9 @@ function schemeUnwrap(
       return null;
     }
     const body = wrapped.length > 16 ? wrapped.length - 16 : 0;
+    if (!kit.isSealed(s, iv, wrapped.subarray(body))) {
+      return null;
+    }
     out = local.openAead(
       'aes-256-gcm',
       kek,
@@ -3842,10 +3904,21 @@ function schemeWrap(
  * Registers the key encryption key and the key to wrap, both known here:
  * (kek, its bytes, key, its bytes).
  */
-async function wrappingPair(s: Session): Promise<[string, Buffer, string, Buffer] | null> {
+async function wrappingPair(
+  s: Session,
+  scheme: WrapScheme,
+): Promise<[string, Buffer, string, Buffer] | null> {
+  // A server wraps only with Cryptographic Parameters that the wrapping key
+  // has as an attribute (KMIP 2.1, 7.18): those of the scheme.
   const kekMaterial = kit.kitBytes(81, 32);
   const keyMaterial = kit.kitBytes(82, 32);
-  const kek = await kit.registerSymmetric(s, CryptographicAlgorithm.AES, kekMaterial, WRAP_USAGE);
+  const kek = await kit.registerSymmetric(
+    s,
+    CryptographicAlgorithm.AES,
+    kekMaterial,
+    WRAP_USAGE,
+    cryptographicParameters(schemeParameters(scheme)),
+  );
   if (kek === null) {
     return null;
   }
@@ -3931,7 +4004,7 @@ async function getAs(
 }
 
 async function getWrappedAndUnwrap(s: Session, scheme: WrapScheme): Promise<boolean> {
-  const pair = await wrappingPair(s);
+  const pair = await wrappingPair(s, scheme);
   if (pair === null) {
     return false;
   }
@@ -3963,7 +4036,7 @@ async function getWrappedAndUnwrap(s: Session, scheme: WrapScheme): Promise<bool
 }
 
 async function exportWrappedAndUnwrap(s: Session, scheme: WrapScheme): Promise<boolean> {
-  const pair = await wrappingPair(s);
+  const pair = await wrappingPair(s, scheme);
   if (pair === null) {
     return false;
   }
@@ -4125,7 +4198,7 @@ async function getEncoded(
   encoding: number,
   noteEncoding: boolean,
 ): Promise<[Buffer, Item, Buffer] | null> {
-  const pair = await wrappingPair(s);
+  const pair = await wrappingPair(s, WrapScheme.KEY_WRAP_PADDED);
   if (pair === null) {
     return null;
   }
@@ -4203,11 +4276,10 @@ const RSA_WRAPPING: readonly RsaWrapping[] = [
 ];
 
 async function rsaGetWrapped(s: Session, wanted: RsaWrapping): Promise<boolean> {
-  const pair = await objects.registerRsa(s);
-  if (pair === null) {
+  const public_ = await objects.registerRsaPublic(s, cryptographicParameters(wanted.parameters));
+  if (public_ === null) {
     return false;
   }
-  const [, public_] = pair;
   const keyMaterial = kit.kitBytes(87, 32);
   const key = await kit.registerSymmetric(s, CryptographicAlgorithm.AES, keyMaterial, CIPHER_USAGE);
   if (key === null) {
@@ -4271,9 +4343,17 @@ async function wrappedForACloud(s: Session): Promise<boolean> {
   if (unwrapped === null) {
     return s.failWrong('OpenSSL cannot unwrap the rest with RFC 5649');
   }
-  return s.ensure(
-    local.same(unwrapped, local.privateKeyToPkcs8(local.rsaKey())),
-    'what OpenSSL unwraps is not the key',
+  // Its bytes may be others: PKCS#8 has more than one way to write a key.
+  const rsa = CryptographicAlgorithm.RSA;
+  const key = objects.privateOf(s, kit.makeKeyBlock(KeyFormatType.PKCS_8, unwrapped, rsa, 2048));
+  const own = local.publicKeyToDer(local.rsaKey());
+  return (
+    key !== null &&
+    own !== null &&
+    s.ensure(
+      local.same(local.publicKeyToDer(key) ?? Buffer.alloc(0), own),
+      'what OpenSSL unwraps is not the key',
+    )
   );
 }
 
@@ -4377,11 +4457,13 @@ async function wrapWithPair(s: Session, wanted: WrappingPairRow): Promise<boolea
 
 async function getWithMac(s: Session): Promise<boolean> {
   const [macMaterial, keyMaterial] = [kit.kitBytes(90, 32), kit.kitBytes(91, 32)];
+  const parameters = plain(CryptographicAlgorithm.HMAC_SHA256);
   const macKey = await kit.registerSymmetric(
     s,
     CryptographicAlgorithm.HMAC_SHA256,
     macMaterial,
     MAC_USAGE,
+    cryptographicParameters(parameters),
   );
   if (macKey === null) {
     return false;
@@ -4390,7 +4472,6 @@ async function getWithMac(s: Session): Promise<boolean> {
   if (key === null) {
     return false;
   }
-  const parameters = plain(CryptographicAlgorithm.HMAC_SHA256);
   const spec = Item.structure(
     Tag.KEY_WRAPPING_SPECIFICATION,
     Item.enumeration(Tag.WRAPPING_METHOD, WrappingMethod.MAC_SIGN),
@@ -4485,7 +4566,8 @@ async function wrapping(s: Session): Promise<void> {
       area,
       row,
       'Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL',
-      'Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping ' +
+      'Register a wrapping key (with the parameters as its Cryptographic Parameters) ' +
+        'and a key (AES-256); Activate; Get (Key Wrapping ' +
         'Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with ' +
         'OpenSSL',
       getWrappedAndUnwrap,
@@ -4522,7 +4604,8 @@ async function wrapping(s: Session): Promise<void> {
       area,
       row,
       'Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL',
-      'Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping ' +
+      'Register a wrapping key (with the parameters as its Cryptographic Parameters) ' +
+        'and a key (AES-256); Activate; Export (Key Wrapping ' +
         'Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with ' +
         'OpenSSL',
       exportWrappedAndUnwrap,
@@ -4652,7 +4735,8 @@ async function wrapping(s: Session): Promise<void> {
     Area.WRAPPING,
     'Encoding Option: TTLV Encoding',
     'Get wrapped, Encoding Option TTLV Encoding',
-    'Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: ' +
+    'Register a wrapping key (with the parameters as its Cryptographic Parameters) ' +
+      'and a key; Activate; Get (Key Wrapping Specification: ' +
       'Encrypt, AES Key Wrap with Padding, TTLV Encoding); unwrap with OpenSSL; ' +
       'decode the TTLV',
     ttlvEncodingAsked,
@@ -4681,7 +4765,8 @@ async function wrapping(s: Session): Promise<void> {
     Area.WRAPPING,
     'Encoding Option: TTLV Encoding',
     "Get wrapped with no Encoding Option (the standard's default is TTLV Encoding)",
-    'Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: ' +
+    'Register a wrapping key (with the parameters as its Cryptographic Parameters) ' +
+      'and a key; Activate; Get (Key Wrapping Specification: ' +
       'Encrypt, AES Key Wrap with Padding, no Encoding Option); unwrap with OpenSSL; ' +
       'decode the TTLV',
     ttlvEncodingByDefault,
@@ -4721,7 +4806,8 @@ async function wrapping(s: Session): Promise<void> {
       rsaWrapping.area ?? Area.WRAPPING,
       rsaWrapping.row,
       `Get wrapped (${rsaWrapping.variant}); unwrap with OpenSSL`,
-      'Register an RSA-2048 public key made here and an AES-256 key; Activate; Get ' +
+      'Register an RSA-2048 public key made here (with the parameters as its Cryptographic Parameters) ' +
+        'and an AES-256 key; Activate; Get ' +
         '(Key Wrapping Specification: Encrypt, the RSA key, the parameters, No ' +
         'Encoding); unwrap with OpenSSL',
       rsaGetWrapped,
@@ -4869,7 +4955,8 @@ async function wrapping(s: Session): Promise<void> {
     Area.WRAPPING,
     'Wrapping Method: MAC/sign',
     'Get with a MAC over the key',
-    'Register an HMAC-SHA256 key and an AES-256 key; Activate; Get (Key Wrapping ' +
+    'Register an HMAC-SHA256 key (with the parameters as its Cryptographic Parameters) ' +
+      'and an AES-256 key; Activate; Get (Key Wrapping ' +
       'Specification: MAC/sign, MAC/Signature Key Information, No Encoding); compare ' +
       'the key and the MAC with OpenSSL',
     getWithMac,

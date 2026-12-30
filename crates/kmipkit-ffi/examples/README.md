@@ -23,7 +23,7 @@ they print.
 | [`batch.c`](batch.c) | Several requests in one message: create a key and read it back in one round trip; each request has its own outcome. |
 | [`envelope.c`](envelope.c) | Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](../../../docs/c/envelope.md)). |
 | [`reencrypt.c`](reencrypt.c) | Change the key under encrypted data in one batch, without the plaintext reaching the program: an ephemeral *Decrypt* with the old key and an *Encrypt* of its output with the new one (`kmip_batch_set_ephemeral`, [the guide](../../../docs/c/batches.md#keeping-an-output-on-the-server-ephemeral)). |
-| [`profiles.c`](profiles.c) | Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. |
+| [`profiles.c`](profiles.c) | Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Eviden KMS 5.30.0, formerly Cosmian KMS); one request with a setting of its own. |
 | [`diagnostics.c`](diagnostics.c) | Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `kmip_log_set` with `KMIP_LOG_TO_FUNCTION` set). |
 | [`request_hook.c`](request_hook.c) | A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* of keys that are not AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`kmip_options.request_hook`, [the guide](../../../docs/c/request-hook.md)). |
 | [`telemetry.c`](telemetry.c) | Metrics of every call from the events of the trace: the operation, how long it took, why it failed (`KMIP_EVENT_CALL`), waits for a pool (`KMIP_EVENT_POOL_WAITED`), and the connections a pool has lent (`kmip_pool_in_use`) ([the guide](../../../docs/c/telemetry.md)). From 1.2.0 on. |
@@ -104,7 +104,7 @@ Rust examples:
 | `KMIP_CERT`, `KMIP_KEY` | PEM files with the client certificate and its private key. | no client certificate |
 | `KMIP_TRACE` | Set to anything to print every message exchanged, without its secrets. | off |
 | `KMIP_CONNECTION` | `per-request`: a connection for each request, for a server that closes it after each answer; or `persistent`. | `persistent` |
-| `KMIP_PROFILE` | The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](../../../docs/c/connecting.md#a-servers-profile)): every example connects with it, and `certificate.c` then sends the subject in Cosmian's own structure. For `profiles.c`: the profile of the second server; the first has none. | none, standard KMIP (`profiles.c`: `Cosmian KMS 5.30.0`) |
+| `KMIP_PROFILE` | The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](../../../docs/c/connecting.md#a-servers-profile)): every example connects with it, and `certificate.c` then sends the subject in Eviden KMS's own structure. For `profiles.c`: the profile of the second server; the first has none. | none, standard KMIP (`profiles.c`: `Cosmian KMS 5.30.0`) |
 | `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` | For `profiles.c`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON). | `KMIP_PORT`, TLS |
 | `KMIP_PROFILE_FILE` | For `profiles.c`: a profile to load first, from a file in [the format of a profile](../../../docs/profiles/format.md) (`kmip_profile_load_file`), which `KMIP_PROFILE` can then name. | none |
 
@@ -181,17 +181,17 @@ macOS ([`test_tls_key.cpp`](../../../bindings/cpp/tests/test_tls_key.cpp)). The 
 
 | Date | Server | Result |
 |---|---|---|
-| 2026-12-08 | Cosmian KMS 5.30.0, TTLV over TLS, KMIP 2.1 | The nine examples then written (all but `quickstart`, `batch`, `profiles` and `listener`) pass, also under `-fsanitize=address,undefined` with leak detection; `certificate` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE="Cosmian KMS 5.30.0"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`). |
-| 2026-12-09 | The test server of the repository (`kmipkit-test-server`) | `quickstart` and `batch` pass, also under `-fsanitize=address,undefined` with leak detection. `quickstart`, `batch` and `listener` were written after the run against Cosmian KMS and have not been run against a real server. |
-| 2026-12-09 | The test server of the repository, its TLS port and its HTTPS port (JSON) as the second server | `profiles` passes, also under the sanitizers. Written after the run against Cosmian KMS: not run against a real server yet. |
+| 2026-12-08 | Eviden KMS 5.30.0, TTLV over TLS, KMIP 2.1 | The nine examples then written (all but `quickstart`, `batch`, `profiles` and `listener`) pass, also under `-fsanitize=address,undefined` with leak detection; `certificate` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE="Cosmian KMS 5.30.0"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`). |
+| 2026-12-09 | The test server of the repository (`kmipkit-test-server`) | `quickstart` and `batch` pass, also under `-fsanitize=address,undefined` with leak detection. `quickstart`, `batch` and `listener` were written after the run against Eviden KMS and have not been run against a real server. |
+| 2026-12-09 | The test server of the repository, its TLS port and its HTTPS port (JSON) as the second server | `profiles` passes, also under the sanitizers. Written after the run against Eviden KMS: not run against a real server yet. |
 
 The nine examples of the first row have changed since that run, on
 2026-12-09: they build *Cryptographic Parameters*, the *Revocation
 Reason* and the objects of *Register* with the functions of
 [structures from named fields](../../../docs/c/messages.md#structures-from-named-fields),
 fill *Create* and *Create Key Pair* with the
-[shortcuts](../../../docs/c/shortcuts.md), and `certificate` sends Cosmian
-KMS's structure with `kmip_item_cosmian_certificate_attributes`. The
+[shortcuts](../../../docs/c/shortcuts.md), and `certificate` sends Eviden KMS's
+structure with `kmip_item_cosmian_certificate_attributes`. The
 helpers are tested by `cargo test -p kmipkit-ffi` (each structure against
 what the Rust type reads, each shortcut against the request written field
 by field: `test_structures_from_named_fields` and `test_shortcuts` of

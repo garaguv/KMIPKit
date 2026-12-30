@@ -411,8 +411,9 @@ public static class Operations
         {
             state = Kit.GetState(s, id);
         }
-        catch (Fail f)
+        catch (Fail f) when (Kit.IsGone(f))
         {
+            // A server may forget a destroyed object altogether, and says so.
             s.Note("Get Attributes after Destroy: " + Refusal(f));
             return;
         }
@@ -1580,6 +1581,7 @@ public static class Operations
         {
             throw Fail.Wrong("no Authenticated Encryption Tag in the response");
         }
+        Kit.IsSealed(encrypted.IvCounterNonce, encrypted.AuthenticatedEncryptionTag);
         bool same;
         try
         {

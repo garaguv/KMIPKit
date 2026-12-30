@@ -421,7 +421,7 @@ value that is 0).
 | `kmip_item_symmetric_key(block)`, `kmip_item_private_key(block)`, `kmip_item_public_key(block)` | The object around a key block, which they take ([memory](memory.md#the-functions-that-take-what-they-are-given)) | `object` of *Register* |
 | `kmip_item_secret_data(type, block)` | *Secret Data* around a key block they take (`KMIP_KEY_FORMAT_TYPE_OPAQUE` usually) | `object` of *Register* |
 | `kmip_item_certificate(type, value, len)` | *Certificate* (DER for `KMIP_CERTIFICATE_TYPE_X_509`) | `object` of *Register* |
-| `kmip_item_cosmian_certificate_attributes(&fields)` | Cosmian KMS's *Certificate Attributes* from a `kmip_cosmian_certificate_attributes` (`KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT`), every field written, a null one empty | *Certify* on that server ([vendors](vendors.md)) |
+| `kmip_item_cosmian_certificate_attributes(&fields)` | *Certificate Attributes* of Eviden KMS (formerly Cosmian KMS), from a `kmip_cosmian_certificate_attributes` (`KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT`), every field written, a null one empty | *Certify* on that server ([vendors](vendors.md)) |
 
 ```c
 /* AES-GCM with a tag of 16 bytes, by name. */

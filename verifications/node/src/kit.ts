@@ -443,10 +443,14 @@ export async function registerSymmetric(
   algorithm: number,
   material: Buffer,
   usage: number,
+  parameters: Item | null = null,
 ): Promise<string | null> {
   const bits = keyBits(algorithm, material.length);
   const key = symmetricKey(material, algorithm, bits);
-  const identifier = await register(s, key, keyAttributes(algorithm, bits, usage));
+  const attributes = keyAttributes(algorithm, bits, usage);
+  // Cryptographic Parameters, as an attribute of the key.
+  if (parameters !== null) attributes.addItem(parameters);
+  const identifier = await register(s, key, attributes);
   if (identifier === null || !(await activate(s, identifier))) {
     return null;
   }
@@ -610,6 +614,45 @@ export async function attribute(
     return FAILED;
   }
   return itemsGet(found, tag);
+}
+
+/** Whether the attempt failed because the server says that it does not have the object, and not that
+ * this client may not see it. */
+export function wasGone(s: Session): boolean {
+  const gone = ['Item Not Found', 'Object Not Found', 'Object Destroyed'];
+  return s.wasRefused() && gone.includes(s.refusalReason());
+}
+
+/** What AES-GCM gave is as it was asked for: a tag of 16 bytes, and an IV. */
+export function isSealed(s: Session, iv: Uint8Array, tag: Uint8Array): boolean {
+  return (
+    s.ensure(tag.length === 16, `the tag has ${tag.length} bytes, and 16 were asked for`) &&
+    s.ensure(iv.length > 0, 'the IV/Counter/Nonce is empty')
+  );
+}
+
+/** Tracks those of `found`, what Locate gives by a Name that only this check uses, that have it,
+ * and gives them. A server may give others too, which are not of the check: they are told, and never
+ * destroyed. */
+export async function trackNamed(
+  s: Session,
+  found: readonly string[],
+  name: string,
+): Promise<string[]> {
+  const own: string[] = [];
+  const failure = s.setAside();
+  for (const identifier of found) {
+    const names = (await attributes(s, identifier, [Tag.NAME])) ?? [];
+    s.forgive();
+    if (names.some((its) => nameText(its) === name)) {
+      s.track(identifier);
+      own.push(identifier);
+    } else {
+      s.note(`Locate gives ${identifier} too, which is not of this check: it is left as it was`);
+    }
+  }
+  s.putBack(failure);
+  return own;
 }
 
 /** Get Attributes: the State of an object. */

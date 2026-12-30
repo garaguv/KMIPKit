@@ -74,6 +74,7 @@ fn pools(s: &mut Session) {
     //     <Attributes>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //     </Attributes>
     //   </RequestPayload>
     s.check_if(
@@ -90,7 +91,11 @@ fn pools(s: &mut Session) {
             let work = || -> Result<(), Error> {
                 for _ in 0..3 {
                     let mut client = pool.get()?;
-                    let id = client.create_aes_key(256).send()?.unique_identifier;
+                    let id = client
+                        .create_aes_key(256)
+                        .usage(cipher_usage())
+                        .send()?
+                        .unique_identifier;
                     made.lock().expect("no thread panics").push(id.clone());
                     // The client compares: an answer of another thread is an
                     // error.
@@ -209,6 +214,7 @@ fn asynchronous(s: &mut Session) {
     //     <Attributes>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //     </Attributes>
     //   </RequestPayload>
     s.check_if(
@@ -224,7 +230,14 @@ fn asynchronous(s: &mut Session) {
                 let pool = builder.pool_async(2).await.map_err(failed("connect"))?;
                 let creates = (0..concurrency()).map(|_| {
                     let pool = pool.clone();
-                    async move { pool.get().await?.create_aes_key(256).send().await }
+                    async move {
+                        pool.get()
+                            .await?
+                            .create_aes_key(256)
+                            .usage(cipher_usage())
+                            .send()
+                            .await
+                    }
                 });
                 let answers = all("Create", creates).await;
                 // Every one that was made, before the first failure ends it.
@@ -265,6 +278,7 @@ fn asynchronous(s: &mut Session) {
     //     <Attributes>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //     </Attributes>
     //   </RequestPayload>
     s.check_if(
@@ -279,7 +293,11 @@ fn asynchronous(s: &mut Session) {
             let done = wait_for(async {
                 let pool = builder.pool_async(2).await.map_err(failed("connect"))?;
                 let mut client = pool.get().await.map_err(failed("connect"))?;
-                let created = client.create_aes_key(256).send().await;
+                let created = client
+                    .create_aes_key(256)
+                    .usage(cipher_usage())
+                    .send()
+                    .await;
                 let id = created.map_err(failed("Create"))?.unique_identifier;
                 made = Some(id.clone());
                 client.get(&id).send().await.map_err(failed("Get"))?;
@@ -371,6 +389,7 @@ fn batches(s: &mut Session) {
     //         <Attributes>
     //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //           <CryptographicLength type="Integer" value="256"/>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //         </Attributes>
     //       </RequestPayload>
     //     </BatchItem>
@@ -389,6 +408,7 @@ fn batches(s: &mut Session) {
     //         <Attributes>
     //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //           <CryptographicLength type="Integer" value="128"/>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //         </Attributes>
     //       </RequestPayload>
     //     </BatchItem>
@@ -401,8 +421,8 @@ fn batches(s: &mut Session) {
         KEYS,
         |s| {
             let client = s.client()?;
-            let long: CreateRequest = client.create_aes_key(256).into_request();
-            let short: CreateRequest = client.create_aes_key(128).into_request();
+            let long: CreateRequest = client.create_aes_key(256).usage(cipher_usage()).into_request();
+            let short: CreateRequest = client.create_aes_key(128).usage(cipher_usage()).into_request();
             let missing = GetRequest {
                 unique_identifier: Some(NO_SUCH.into()),
                 ..GetRequest::default()
@@ -630,7 +650,7 @@ fn lost_connections(s: &mut Session) {
             let (relay, id) = through(s)?;
             relay.next.store(CUT_REQUEST, Ordering::SeqCst);
             // Not through the session, which would open another connection.
-            let sent = s.client()?.create_aes_key(256).send();
+            let sent = s.client()?.create_aes_key(256).usage(cipher_usage()).send();
             match sent {
                 Ok(made) => {
                     s.track(&made.unique_identifier);
@@ -803,6 +823,7 @@ fn hooks(s: &mut Session) {
             events.lock().expect("no thread panics").clear();
             let created = client
                 .create_aes_key(256)
+                .usage(cipher_usage())
                 .send()
                 .map_err(failed("Create"))?;
             let id = created.unique_identifier;
@@ -1090,20 +1111,25 @@ fn calls(s: &mut Session) {
     //   <Operation type="Enumeration" value="GetAttributes"/>
     //   <RequestPayload>
     //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <AttributeReference type="Enumeration" value="State"/>
     //   </RequestPayload>
     s.check_if(
         Area::Calls,
         "Call: the answer as the server wrote it",
         "the payload of a Get Attributes",
-        "Create; Get Attributes (State)",
+        "Create; Get Attributes (State), which the answer has to have",
         &["Create", "Get Attributes", "Destroy"],
         |s| {
             let id = kit::create_aes(s, 256, cipher_usage())?;
-            let request = s.client()?.get_attributes(&id).into_request();
+            let request = s.client()?.get_attributes(&id).attribute(Tag::State);
+            let request = request.into_request();
             let payload = s.send_raw("Get Attributes", &request)?;
             ensure(payload.child(Tag::UniqueIdentifier).is_some(), || {
                 "the payload has no Unique Identifier".into()
-            })
+            })?;
+            let attributes = payload.child(Tag::Attributes);
+            let state = attributes.and_then(|its| its.child(Tag::State));
+            ensure(state.is_some(), || "the payload has no State".into())
         },
     );
     // [client-calls/an-object-retired]
@@ -1129,7 +1155,7 @@ fn calls(s: &mut Session) {
             s.keep(retired).map_err(failed("retire the key"))?;
             // Gone, or known only as destroyed.
             match kit::state(s, &id) {
-                Err(Fail(Outcome::Refused { .. })) => Ok(()),
+                Err(Fail(Outcome::Refused { reason, .. })) if kit::is_gone(&reason) => Ok(()),
                 Err(failed) => Err(failed),
                 Ok(state) => ensure(
                     state == State::Destroyed || state == State::DestroyedCompromised,
@@ -1261,6 +1287,7 @@ fn profile(s: &mut Session) {
             let mut client = connected.map_err(failed("connect with the profile"))?;
             let created = client
                 .create_aes_key(256)
+                .usage(cipher_usage())
                 .send()
                 .map_err(failed("Create"))?;
             let id = created.unique_identifier;

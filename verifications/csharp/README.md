@@ -126,7 +126,7 @@ In `KmipKit.Verify/`:
 | `Checks/Signing.cs` | A key of the KMS as the `RSA` and the `ECDsa` of .NET, and the keys of tokens. The row of the TLS server is not run: `SslStream` takes no such key in .NET 8, and the TLS of Bouncy Castle is a package that this program does not have | `checks/signing.rs` |
 | `Checks/Transfers.cs` | A key wrapped for a cloud, and keys moved to a second server | `checks/transfer.rs` |
 | `Checks/ClientChecks.cs` | What the library does between the program and the server: pools, cancelling, batches, what is sent again, hooks, the log, errors, the listener and the profile | `checks/client.rs` |
-| `Checks/VendorChecks.cs` | What Cosmian KMS adds to KMIP that no other check is near to. The cases in files (`--vendor-cases`) are only in the program of Rust | `checks/vendor.rs` |
+| `Checks/VendorChecks.cs` | What Eviden KMS (formerly Cosmian KMS) adds to KMIP that no other check is near to. The cases in files (`--vendor-cases`) are only in the program of Rust | `checks/vendor.rs` |
 | `Relay.cs` | The relay of this program that loses connections for `Checks/ClientChecks.cs` | `checks/client.rs` |
 
 A check is a `Session.Body` given to `session.Check(area, row, variant, sent,

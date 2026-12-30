@@ -6024,6 +6024,65 @@ static void test_profiles_and_settings(void)
     kmip_client_free(standard);
 }
 
+static void common_profile_without_settings(void)
+{
+    static const char *const known[][3] = {
+        {"keytend-kmip-server", "0.10.0", "keytend_kmip_server"},
+        {"PyKMIP", "0.11.0", "pykmip"},
+    };
+    kmip_error *error = NULL;
+    for (size_t i = 0; i < 2; i++) {
+        const kmip_profile *profile = NULL, *by_name = NULL;
+        OK(kmip_profile_find(known[i][0], known[i][1], &profile, &error));
+        OK(kmip_profile_find(known[i][2], known[i][1], &by_name, &error));
+        CHECK(profile != NULL && profile == by_name);
+        CHECK(strcmp(kmip_profile_name(profile), known[i][2]) == 0);
+        CHECK(kmip_profile_built_in(profile) && kmip_profile_vendor(profile) == NULL);
+        kmip_profile_identity identity = KMIP_PROFILE_IDENTITY_INIT;
+        CHECK(!kmip_profile_identifies(profile, &identity));
+        CHECK(kmip_profile_entry_count(profile) == 0 && kmip_profile_entry_at(profile, 0) == NULL);
+        kmip_settings settings = KMIP_SETTINGS_INIT;
+        OK(kmip_profile_settings(profile, &settings, &error));
+        CHECK((settings.tag_names | settings.enumeration_names | settings.mask_names |
+               settings.extension_names | settings.json_numbers | settings.json_date_times |
+               settings.structure_types | settings.xml_namespace | settings.text_reading |
+               settings.unreadable_attributes | settings.identifier_check) == 0);
+        CHECK(settings.keep_unread_answer == 0);
+        CHECK(kmip_profile_negotiation(profile) == 0);
+        for (uint32_t encoding = KMIP_ENCODING_JSON; encoding <= KMIP_ENCODING_XML; encoding++) {
+            kmip_options opts = options();
+            kmip_client *without = echo_client(opts, encoding);
+            opts.profile_product = known[i][0];
+            opts.profile_version = known[i][1];
+            kmip_client *with = echo_client(opts, encoding);
+            char *plain = echoed_create(without, NULL), *sent = echoed_create(with, NULL);
+            CHECK(strstr(plain, "CryptographicUsageMask") != NULL && strcmp(sent, plain) == 0);
+            free(plain);
+            free(sent);
+            kmip_client_free(with);
+            kmip_client_free(without);
+        }
+        char text[2][200];
+        for (size_t n = 0; n < 2; n++) {
+            snprintf(text[n], sizeof text[n],
+                     "format: 1\nproduct: %s\nversions: [%s]\nsource: mine %zu\nsettings: []\n",
+                     known[i][2], known[i][1], n);
+        }
+        OK(kmip_profile_load_text(text[0], NULL, NULL, &error));
+        OK(kmip_profile_find(known[i][0], known[i][1], &profile, &error));
+        CHECK(profile != by_name && !kmip_profile_built_in(profile));
+        size_t listed = 0;
+        for (size_t n = 0; n < kmip_profile_count(); n++) {
+            CHECK(kmip_profile_at(n) != by_name);
+            listed += kmip_profile_at(n) == profile;
+        }
+        CHECK(listed == 1);
+        CHECK(kmip_profile_load_text(text[1], NULL, NULL, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+        kmip_error_free(error);
+        error = NULL;
+    }
+}
+
 static void test_profile_list_and_live_settings(void)
 {
     const char *numbers = "\"CryptographicUsageMask\",\"type\":\"Integer\",\"value\":12}";
@@ -7734,6 +7793,7 @@ int main(void)
     test_nothing_sent_without_a_place_for_the_answer();
     test_what_was_refused_is_not_sent();
     test_profiles_and_settings();
+    common_profile_without_settings();
     test_profile_list_and_live_settings();
     test_unread_answer();
     test_identifier_check();

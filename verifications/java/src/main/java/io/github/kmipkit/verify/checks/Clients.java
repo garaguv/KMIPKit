@@ -106,6 +106,7 @@ public final class Clients {
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //     </Attributes>
         //   </RequestPayload>
         s.checkIf(Area.POOL, "Pool: shared by threads", "--concurrency threads over 2 connections, 3 keys each",
@@ -128,6 +129,7 @@ public final class Clients {
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //     </Attributes>
         //   </RequestPayload>
         s.checkIf(Area.ASYNC, "Asynchronous pool: many calls at once", "--concurrency calls over 2 connections",
@@ -142,6 +144,7 @@ public final class Clients {
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //     </Attributes>
         //   </RequestPayload>
         s.checkIf(Area.ASYNC, "Asynchronous pool: one client kept for several calls",
@@ -181,6 +184,7 @@ public final class Clients {
         //         <Attributes>
         //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //           <CryptographicLength type="Integer" value="256"/>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>
@@ -199,6 +203,7 @@ public final class Clients {
         //         <Attributes>
         //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //           <CryptographicLength type="Integer" value="128"/>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>
@@ -410,13 +415,17 @@ public final class Clients {
         //   <Operation type="Enumeration" value="GetAttributes"/>
         //   <RequestPayload>
         //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <AttributeReference type="Enumeration" value="State"/>
         //   </RequestPayload>
         s.checkIf(Area.CALLS, "Call: the answer as the server wrote it", "the payload of a Get Attributes",
-            "Create; Get Attributes (State)", List.of("Create", "Get Attributes", "Destroy"), s1 -> {
+            "Create; Get Attributes (State), which the answer has to have", List.of("Create", "Get Attributes", "Destroy"), s1 -> {
                 String id = Kit.createAes(s1, 256, Kit.CIPHER_USAGE);
                 Item payload = s1.goRaw("Get Attributes", new GetAttributesRequest().uniqueIdentifier(id)
                     .attributeReferences(List.of(Kit.makeReference(Tag.STATE))), null);
                 Session.ensure(payload.child(Tag.UNIQUE_IDENTIFIER) != null, "the payload has no Unique Identifier");
+                Item attributes = payload.child(Tag.ATTRIBUTES);
+                Session.ensure(attributes != null && attributes.child(Tag.STATE) != null,
+                    "the payload has no State");
             });
         // [client-calls/an-object-retired]
         // One call takes an Active key out of use and destroys it, with the operations that the
@@ -532,17 +541,10 @@ public final class Clients {
         Session.ensure(other == expected, () -> other + " other keys, not " + expected);
     }
 
-    /** An AES key with neither name nor usage, for the clients that are not the one of the session. */
+    /** An AES key to encrypt with, without a name, for the clients that are not the one of the session. */
     private static CreateRequest aes(int bits) {
-        return new CreateRequest().objectType(ObjectType.SYMMETRIC_KEY).attributes(new Attributes()
-            .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
-            .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, bits));
-    }
-
-    /** The same of 256 bits, with what it is for. */
-    private static CreateRequest aesToEncrypt() {
         return new CreateRequest().objectType(ObjectType.SYMMETRIC_KEY)
-            .attributes(Kit.keyAttributes(CryptographicAlgorithm.AES, 256, Kit.CIPHER_USAGE));
+            .attributes(Kit.keyAttributes(CryptographicAlgorithm.AES, bits, Kit.CIPHER_USAGE));
     }
 
     // ---- The asynchronous pool
@@ -846,7 +848,7 @@ public final class Clients {
         try {
             withHook(s, message -> Verdict.fill(Item.structure(message.tag(), message.children().stream()
                 .map(item -> Kit.childEnumeration(item, Tag.OPERATION) == Operation.CREATE ? withName(item, given) : item)
-                .toList())), client -> made.add(Kit.text(client.create(aesToEncrypt()).uniqueIdentifier())));
+                .toList())), client -> made.add(Kit.text(client.create(aes(256)).uniqueIdentifier())));
         } catch (KmipException e) {
             throw Session.fail("Create", s.keep(e));
         }
@@ -987,7 +989,7 @@ public final class Clients {
                     sent.add(event.message());
                 }
             });
-            CreateRequest request = aesToEncrypt();
+            CreateRequest request = aes(256);
             s.run("validate the request", () -> client.validateRequest(request));
             String shown = s.step("show the request", () -> client.previewRequest(request));
             Session.ensure(sent.isEmpty(), "showing it sent it");
@@ -1026,7 +1028,7 @@ public final class Clients {
             state = Kit.state(s, id);
         } catch (Fail e) {
             // Gone, or known only as destroyed.
-            if (e.outcome().kind() == Outcome.Kind.REFUSED) {
+            if (Kit.isGone(e)) {
                 return;
             }
             throw e;

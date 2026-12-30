@@ -723,6 +723,10 @@ func (s *session) trackSystem(id string) {
 	}
 }
 
+// leave says that the server may have something, by a name: nothing is done to
+// it, since what has that name was not seen.
+func (s *session) leave(name string) { s.leftBehind = append(s.leftBehind, name) }
+
 // note adds a fact to the record of the running check.
 func (s *session) note(format string, values ...any) {
 	s.notes = append(s.notes, fmt.Sprintf(format, values...))
@@ -749,7 +753,7 @@ func destroyAll(client *kmipkit.Client, created []string) (left []string, lost b
 			// Destroyed already, with its key pair or by the check, or
 			// refused and still there. Some servers still answer for the
 			// record of what they destroyed.
-			if failure(err).ResultReason != kmipkit.ResultReasonItemNotFound && exists(client, created[i]) {
+			if !isNotThere(err) && exists(client, created[i]) {
 				left = append(left, created[i])
 			}
 		} else if err != nil {
@@ -795,15 +799,29 @@ func (s *session) cleanUp() {
 	}
 }
 
+// isNotThere reports whether a server says with this error that it does not
+// have the object.
+func isNotThere(err error) bool {
+	if failure(err).Kind != kmipkit.StatusServer {
+		return false
+	}
+	switch failure(err).ResultReason {
+	case kmipkit.ResultReasonItemNotFound, kmipkit.ResultReasonObjectNotFound, kmipkit.ResultReasonObjectDestroyed:
+		return true
+	}
+	return false
+}
+
 // exists reports whether the server still has an object it did not destroy:
-// it answers for it with a State other than the destroyed ones.
+// it answers for it with a State other than the destroyed ones, or does not
+// say that it has it no more.
 func exists(client *kmipkit.Client, id string) bool {
 	answer, err := client.GetAttributes(ctx, &kmipkit.GetAttributesRequest{
 		UniqueIdentifier:    kmipkit.TextID(id),
 		AttributeReferences: []*kmipkit.Item{makeReference(kmipkit.TagState)},
 	})
 	if err != nil {
-		return false
+		return !isNotThere(err)
 	}
 	value, _ := itemsGet(attributeArray(answer.Attributes), kmipkit.TagState).AsEnumeration()
 	state := kmipkit.State(value)

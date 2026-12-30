@@ -61,7 +61,7 @@ await client.retire(String(made), reason);
   again by itself: look for its name before trying again
   ([what is sent again](../connections.md#what-is-sent-again-and-what-is-not)).
 
-Servers differ in the details. Cosmian KMS 5.30.0 refuses to revoke a
+Servers differ in the details. Eviden KMS (formerly Cosmian KMS) 5.30.0 refuses to revoke a
 Pre-Active key unless the reason is a compromise, leaves the old key of a
 *Re-key* Deactivated (KMIP leaves it in the state it had), and refuses a
 *Get* of a Deactivated key with *Permission Denied*: `client.export({
@@ -351,9 +351,9 @@ const der = object?.child(Tag.CERTIFICATE_VALUE)?.getBytes(); // the certificate
 ```
 
 The request names no authority, and KMIP leaves to the server which one
-signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
+signs then. Eviden KMS 5.30.0 signs with the private key of the same pair
 (self-signed), which is why `certificate.ts` makes that key with
 *Certificate Sign*. A request made elsewhere is given as `certificateRequestType` and
 `certificateRequestValue`, without the public key. Servers differ in how they
-read the subject: Cosmian KMS 5.30.0 reads a structure of its own
+read the subject: Eviden KMS 5.30.0 reads a structure of its own
 ([vendors](vendors.md#cosmian-kms-the-subject-of-a-certificate)).

@@ -11,7 +11,7 @@ one version, generated into the library from two CSV tables per product.
 Two things were left open:
 
 - **Finding out that a profile is needed.** An independent programmer
-  tried the library against Cosmian KMS in every language and failed in
+  tried the library against Eviden KMS (formerly Cosmian KMS) in every language and failed in
   the same places in all of them, without learning that a profile existed
   for that server. The hints of the errors named the settings and the
   profiles, but only for the four symptoms that had been seen, and nothing
@@ -49,7 +49,7 @@ with it.
   its asynchronous pool.
 - **A profile says how the server names itself.** `identifies:` holds the
   *Vendor Identification* (compared whole, without regard to ASCII case;
-  Cosmian KMS 5.30.0 answers `cosmian`, measured on 2026-12-10), and
+  Eviden KMS 5.30.0 answers `cosmian`, measured on 2026-12-10), and
   optionally a *Server Name* and a *Product Name*, and where the version is
   (`version_from: server_version`). When two profiles recognise one
   server at one version, both are listed, those loaded first.

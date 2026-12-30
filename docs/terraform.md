@@ -48,13 +48,13 @@ terraform {
 ### Without the registry
 
 Until it is there, or on a machine with no Internet, put the zip of your
-platform, from the [GitHub release `v1.6.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0),
+platform, from the [GitHub release `v1.6.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.1),
 in one of the directories Terraform looks in, with this path and without
 unpacking it:
 
 ```sh
 mkdir -p ~/.terraform.d/plugins/registry.terraform.io/kmipkit/kmip
-cp terraform-provider-kmip_1.6.0_linux_amd64.zip ~/.terraform.d/plugins/registry.terraform.io/kmipkit/kmip/
+cp terraform-provider-kmip_1.6.1_linux_amd64.zip ~/.terraform.d/plugins/registry.terraform.io/kmipkit/kmip/
 ```
 
 (On Windows, `%APPDATA%\terraform.d\plugins`; for OpenTofu,
@@ -248,7 +248,7 @@ and is skipped if neither is in `PATH`; the workflow
 the newest of both, and with the program of each platform as it is released.
 
 On 2026-12-24 the released file of 1.3.0 for `linux_amd64` was tried with OpenTofu
-1.13.13 against Cosmian KMS 5.30.0, over KMIP 2.1, installed from the zip as
+1.13.13 against Eviden KMS (formerly Cosmian KMS) 5.30.0, over KMIP 2.1, installed from the zip as
 [above](#without-the-registry). What this page says of its use works there, without a profile:
 the examples, with other names; a second plan with nothing to do; the
 changes in place and the replacements; the imports; what was revoked, destroyed or

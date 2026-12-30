@@ -546,7 +546,10 @@ public final class Operations {
         try {
             state = Kit.state(s, id);
         } catch (Fail f) {
-            // A server may forget a destroyed object altogether.
+            // A server may forget a destroyed object altogether, and says so.
+            if (!Kit.isGone(f)) {
+                throw f;
+            }
             s.note("Get Attributes after Destroy: " + refusal(f));
             return;
         }
@@ -1680,6 +1683,7 @@ public final class Operations {
         if (encrypted.authenticatedEncryptionTag() == null) {
             throw Fail.wrong("no Authenticated Encryption Tag in the response");
         }
+        Kit.isSealed(encrypted.ivCounterNonce(), encrypted.authenticatedEncryptionTag());
         boolean same;
         try {
             byte[] opened = Local.open(Local.aesGcm(material), material, encrypted.ivCounterNonce(), new byte[0],

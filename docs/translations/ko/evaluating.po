@@ -74,8 +74,8 @@ msgid "**What it is.** A KMIP client for KMIP 2.0, 2.1 and 3.0: every operation,
 msgstr "**무엇인지.** KMIP 2.0, 2.1, 3.0용 KMIP 클라이언트입니다. 모든 작업을, TTLV, JSON, XML로, TLS와 HTTPS를 통해, Rust, C, Java, C#, C++, Python, Go, Node.js에서 사용합니다. 서버도 아니고, KMIP 1.x도 아니고, 암호 라이브러리도 아닙니다([범위](1))."
 
 #: docs/evaluating/README.md
-msgid "**Maturity.** The 66 operations of KMIP 2.0, 2.1 and 3.0 are tested in the eight languages, with every field, against a server of the tests ([how](1)), and the 609 OASIS test cases are read and written in Rust. Real servers do not have them all, and were tried with fewer. Young in every other way. Version 1.6.0 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](2)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](3) ([stability](4))."
-msgstr "**성숙도.** KMIP 2.0, 2.1, 3.0의 작업 66개를 여덟 언어에서 모든 필드와 함께 테스트 서버를 상대로 테스트하고([방법](1)), OASIS 테스트 케이스 609개를 Rust에서 읽고 씁니다. 실제 서버에 이 작업이 모두 있지는 않으며, 실제 서버로는 더 적은 작업을 시험했습니다. 다른 모든 면에서는 초기 단계입니다. 버전은 1.6.0이고(첫 안정 릴리스는 1.0.0), 이력은 2026-12-07부터이며, 실제 서버 세 개로 테스트했습니다([상호 운용](2)). 인터페이스는 안정되었습니다. 1.0.0부터는 MAJOR 릴리스만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3)([안정성](4))."
+msgid "**Maturity.** The 66 operations of KMIP 2.0, 2.1 and 3.0 are tested in the eight languages, with every field, against a server of the tests ([how](1)), and the 609 OASIS test cases are read and written in Rust. Real servers do not have them all, and were tried with fewer. Young in every other way. Version 1.6.1 (the first stable release was 1.0.0); history since 2026-12-07, five servers tested ([interop](2)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](3) ([stability](4))."
+msgstr "**성숙도.** KMIP 2.0, 2.1, 3.0의 작업 66개를 여덟 언어에서 모든 필드와 함께 테스트 서버를 상대로 테스트하고([방법](1)), OASIS 테스트 케이스 609개를 Rust에서 읽고 씁니다. 실제 서버에 이 작업이 모두 있지는 않으며, 실제 서버로는 더 적은 작업을 시험했습니다. 다른 모든 면에서는 초기 단계입니다. 버전은 1.6.1이고(첫 안정 릴리스는 1.0.0), 이력은 2026-12-07부터이며, 서버 다섯 개로 테스트했습니다([상호 운용](2)). 인터페이스는 안정되었습니다. 1.0.0부터는 MAJOR 릴리스만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3)([안정성](4))."
 
 #: docs/evaluating/README.md
 msgid "**Cost to learn.** One call shape for every operation, a guide per language that starts from a program that runs, a program per task ([adoption](1))."
@@ -194,16 +194,16 @@ msgid "**Support.** The issue tracker, best effort. No contract, no response tim
 msgstr "**지원.** 이슈 트래커에서 가능한 만큼 합니다. 계약도 정해진 응답 시간도 없습니다([지원](1))."
 
 #: docs/evaluating/README.md
-msgid "**Releases.** Seventeen packages, and eight of crypto-agility, each with its own version, changelog and tag, built and published by CI. Eleven releases of five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.6.0, besides fixes; six of the profile probe, and two fixes; seven of C# and C++ and of the crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and six of the crypto-agility of Rust, C and Go, which has no 1.4.0; six of the command line, and five of the integrations with frameworks, besides fixes, from 1.1.0 on; four of the plugins of the editors, 1.1.0, 1.2.0, 1.5.0 and 1.6.0, and a fix; four, from 1.3.0 to 1.6.0, of Node.js and its crypto-agility and of the PKCS#11 module, and a fix; three, 1.3.0, 1.5.0 and 1.6.0, and two fixes, of the Terraform provider and the image for Kubernetes. 1.5.1 was a fix of all but the plugins of the editors, and the last, 1.6.0, is of every package ([releases](1))."
-msgstr "**릴리스.** 패키지 열일곱 개와 암호 민첩성 패키지 여덟 개가 있으며, 각각 자체 버전, 변경 이력, 태그가 있고 CI가 빌드해서 게시합니다. 그중 다섯 개(Rust, C, Java, Python, Go)는 수정 릴리스를 빼고 0.1.0부터 1.6.0까지 릴리스가 열한 개입니다. 프로필 프로브는 여섯 개와 수정 두 개입니다. C#과 C++, 그리고 Java, C#, C++, Python의 암호 민첩성은 1.0.0부터 일곱 개이고, 1.4.0이 없는 Rust, C, Go의 암호 민첩성은 여섯 개입니다. 명령줄은 1.1.0부터 여섯 개, 프레임워크 통합은 다섯 개이며 수정은 뺀 숫자입니다. 편집기 플러그인은 1.1.0, 1.2.0, 1.5.0, 1.6.0의 네 개와 수정 하나입니다. Node.js와 그 암호 민첩성, PKCS#11 모듈은 1.3.0부터 1.6.0까지 네 개와 수정 하나입니다. Terraform 프로바이더와 Kubernetes용 이미지는 1.3.0, 1.5.0, 1.6.0의 세 개와 수정 두 개입니다. 1.5.1은 편집기 플러그인을 제외한 모두의 수정 릴리스였고, 마지막인 1.6.0은 모든 패키지의 것입니다([릴리스](1))."
+msgid "**Releases.** Seventeen packages, and eight of crypto-agility, each with its own version, changelog and tag, built and published by CI. Eleven releases of five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.6.0, besides fixes; six of the profile probe, and two fixes; seven of C# and C++ and of the crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and six of the crypto-agility of Rust, C and Go, which has no 1.4.0; six of the command line, and five of the integrations with frameworks, besides fixes, from 1.1.0 on; four of the plugins of the editors, 1.1.0, 1.2.0, 1.5.0 and 1.6.0, and a fix; four, from 1.3.0 to 1.6.0, of Node.js and its crypto-agility and of the PKCS#11 module, and a fix; three, 1.3.0, 1.5.0 and 1.6.0, and two fixes, of the Terraform provider and the image for Kubernetes. 1.6.0 is of every package; 1.5.1 before it and the last, 1.6.1, are fixes of all but the plugins of the editors ([releases](1))."
+msgstr "**릴리스.** 패키지 열일곱 개와 암호 민첩성 패키지 여덟 개가 있으며, 각각 자체 버전, 변경 이력, 태그가 있고 CI가 빌드해서 게시합니다. 그중 다섯 개(Rust, C, Java, Python, Go)는 수정 릴리스를 빼고 0.1.0부터 1.6.0까지 릴리스가 열한 개입니다. 프로필 프로브는 여섯 개와 수정 두 개입니다. C#과 C++, 그리고 Java, C#, C++, Python의 암호 민첩성은 1.0.0부터 일곱 개이고, 1.4.0이 없는 Rust, C, Go의 암호 민첩성은 여섯 개입니다. 명령줄은 1.1.0부터 여섯 개, 프레임워크 통합은 다섯 개이며 수정은 뺀 숫자입니다. 편집기 플러그인은 1.1.0, 1.2.0, 1.5.0, 1.6.0의 네 개와 수정 하나입니다. Node.js와 그 암호 민첩성, PKCS#11 모듈은 1.3.0부터 1.6.0까지 네 개와 수정 하나입니다. Terraform 프로바이더와 Kubernetes용 이미지는 1.3.0, 1.5.0, 1.6.0의 세 개와 수정 두 개입니다. 1.6.0은 모든 패키지의 것입니다. 그 전의 1.5.1과 마지막인 1.6.1은 편집기 플러그인을 제외한 모두의 수정 릴리스입니다([릴리스](1))."
 
 #: docs/evaluating/README.md
 msgid "**Telemetry.** None. It connects only to the server it is given, and reads and writes only the files it is given ([privacy](1))."
 msgstr "**원격 측정.** 없습니다. 지정한 서버에만 연결하고, 지정한 파일만 읽고 씁니다([개인 정보 보호](1))."
 
 #: docs/evaluating/README.md
-msgid "**Known to work with.** Three server products, with a report of each in this repository and every difference found; a program to produce the same report for yours ([interop](1))."
-msgstr "**동작이 확인된 서버.** 서버 제품 세 개이며, 각각의 보고서와 발견한 모든 차이가 이 저장소에 있습니다. 사용 중인 서버에 대해 같은 보고서를 만드는 프로그램도 있습니다([상호 운용](1))."
+msgid "**Known to work with.** Five servers, with a report of each in this repository and every difference found; a program to produce the same report for yours ([interop](1))."
+msgstr "**동작이 확인된 서버.** 서버 다섯 개이며, 각각의 보고서와 발견한 모든 차이가 이 저장소에 있습니다. 사용 중인 서버에 대해 같은 보고서를 만드는 프로그램도 있습니다([상호 운용](1))."
 
 #: docs/evaluating/README.md
 msgid "In one place, so that nobody has to discover it. Each line links to where the current state is described."
@@ -222,8 +222,8 @@ msgid "A release, a tag"
 msgstr "릴리스, 태그"
 
 #: docs/evaluating/README.md
-msgid "1.6.0 of every package. Before it, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](1)"
-msgstr "모든 패키지의 1.6.0. 그 전에는 편집기 플러그인을 제외한 모두의 1.5.1, 모든 패키지의 1.5.0과, 대부분의 1.4.0, 1.3.0, 1.2.0, 1.1.0. 그 전에는 처음 열다섯 개 각각의 1.0.0과, 다섯 개(Rust, C, Java, Python, Go)의 0.1.0, 0.2.0, 0.3.0, 0.4.0, 프로필 프로브의 0.1.0과 0.2.0. C#, C++, 암호 민첩성은 1.0.0에서, 명령줄, 프레임워크 통합, 편집기 플러그인은 1.1.0에서, Node.js, Terraform 프로바이더, Kubernetes용 이미지, PKCS#11 모듈은 1.3.0에서 시작합니다. 모두 2026년 12월인 짧은 이력입니다. [거버넌스](1)"
+msgid "1.6.1, of all but the plugins of the editors. Before it, 1.6.0 of every package, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](1)"
+msgstr "편집기 플러그인을 제외한 모두의 1.6.1. 그 전에는 모든 패키지의 1.6.0, 편집기 플러그인을 제외한 모두의 1.5.1, 모든 패키지의 1.5.0과, 대부분의 1.4.0, 1.3.0, 1.2.0, 1.1.0. 그 전에는 처음 열다섯 개 각각의 1.0.0과, 다섯 개(Rust, C, Java, Python, Go)의 0.1.0, 0.2.0, 0.3.0, 0.4.0, 프로필 프로브의 0.1.0과 0.2.0. C#, C++, 암호 민첩성은 1.0.0에서, 명령줄, 프레임워크 통합, 편집기 플러그인은 1.1.0에서, Node.js, Terraform 프로바이더, Kubernetes용 이미지, PKCS#11 모듈은 1.3.0에서 시작합니다. 모두 2026년 12월인 짧은 이력입니다. [거버넌스](1)"
 
 #: docs/evaluating/README.md
 msgid "Packages on crates.io, Maven Central, PyPI, NuGet, npm; a Go module tag"
@@ -318,24 +318,24 @@ msgid "More than two real servers tested"
 msgstr "둘보다 많은 실제 서버에서 한 테스트"
 
 #: docs/evaluating/README.md
-msgid "Three: Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only. [Interop](1)"
-msgstr "세 개: Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, 그리고 KMIP 3.0만 지원하는 실험용 서버인 PQCToday KMIP 서버 0.17.0. [상호 운용](1)"
+msgid "Five: Eviden KMS (formerly Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9, the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only, the server of PyKMIP 0.11.0, of KMIP 2.0, and keytend-kmip-server 0.10.0-rc.1, a server for tests. [Interop](1)"
+msgstr "다섯 개: Eviden KMS(구 Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9, KMIP 3.0만 지원하는 실험용 서버인 PQCToday KMIP 서버 0.17.0, KMIP 2.0용인 PyKMIP 0.11.0의 서버, 그리고 테스트용 서버인 keytend-kmip-server 0.10.0-rc.1. [상호 운용](1)"
 
 #: docs/evaluating/README.md
 msgid "Tests against XML, or against KMIP 3.0 over JSON or HTTPS, on a real server"
 msgstr "실제 서버에서 XML로, 또는 JSON이나 HTTPS로 KMIP 3.0을 쓴 테스트"
 
 #: docs/evaluating/README.md
-msgid "None: KMIP 3.0 met two servers (Utimaco ESKM and PQCToday), over TTLV; no server tested offers XML."
-msgstr "없습니다. KMIP 3.0은 TTLV로 두 서버(Utimaco ESKM과 PQCToday)에서 시험했으며, 테스트한 서버 중 XML을 제공하는 것은 없습니다."
+msgid "On one, keytend-kmip-server 0.10.0-rc.1, which is a server for tests. The other servers tested offer no XML, and KMIP 3.0, where they have it, only in TTLV over TLS."
+msgstr "서버 하나, 즉 테스트용 서버인 keytend-kmip-server 0.10.0-rc.1에서 했습니다. 테스트한 다른 서버는 XML을 제공하지 않으며, KMIP 3.0이 있는 경우에도 TLS를 통한 TTLV로만 제공합니다."
 
 #: docs/evaluating/README.md
 msgid "Benchmarks"
 msgstr "벤치마크"
 
 #: docs/evaluating/README.md
-msgid "On two small machines of AWS (2 processors each): the library's own time, and the transports, profiles, batches, connections and concurrency against a server that answers at once and against Cosmian KMS 5.30.0. Not yet for C nor the Java, C#, C++, Python, Go and Node.js bindings, nor on machines big enough to find the library's own limit with many connections. [Performance](1)"
-msgstr "AWS의 작은 컴퓨터 두 대(각각 프로세서 2개)에서 측정했습니다. 라이브러리 자체의 시간, 그리고 바로 응답하는 서버와 Cosmian KMS 5.30.0에 대한 전송 방식, 프로필, 배치, 연결, 동시성입니다. C와 Java, C#, C++, Python, Go, Node.js 바인딩에 대해서는 아직 없으며, 연결이 많을 때 라이브러리 자체의 한계를 찾을 만큼 큰 컴퓨터에서도 하지 않았습니다. [성능](1)"
+msgid "On two small machines of AWS (2 processors each): the library's own time, and the transports, profiles, batches, connections and concurrency against a server that answers at once and against Eviden KMS 5.30.0. Not yet for C nor the Java, C#, C++, Python, Go and Node.js bindings, nor on machines big enough to find the library's own limit with many connections. [Performance](1)"
+msgstr "AWS의 작은 컴퓨터 두 대(각각 프로세서 2개)에서 측정했습니다. 라이브러리 자체의 시간, 그리고 바로 응답하는 서버와 Eviden KMS 5.30.0에 대한 전송 방식, 프로필, 배치, 연결, 동시성입니다. C와 Java, C#, C++, Python, Go, Node.js 바인딩에 대해서는 아직 없으며, 연결이 많을 때 라이브러리 자체의 한계를 찾을 만큼 큰 컴퓨터에서도 하지 않았습니다. [성능](1)"
 
 #: docs/evaluating/README.md
 msgid "A `NOTICE` file, copyright headers, a contributor licence agreement"
@@ -542,8 +542,8 @@ msgid "When not to use it"
 msgstr "사용하지 않아야 할 때"
 
 #: docs/evaluating/adoption.md
-msgid "**You need something mature and supported today.** 1.0.0 was the first stable release, 1.6.0 is the latest. Its history is short, all of December 2026 (C# and C++ start at 1.0.0), and it has one maintainer ([governance](1), [releases](2)). If your policy needs a supplier, a contract or a stable branch, this is not it yet."
-msgstr "**지금 성숙하고 지원되는 것이 필요할 때.** 1.0.0이 첫 안정 릴리스였고 1.6.0이 최신입니다. 이력은 짧고 모두 2026년 12월이며(C#과 C++는 1.0.0에서 시작), 관리자는 한 명입니다([거버넌스](1), [릴리스](2)). 정책에 공급업체, 계약, 안정 브랜치가 필요하다면 아직은 맞지 않습니다."
+msgid "**You need something mature and supported today.** 1.0.0 was the first stable release, 1.6.1 is the latest. Its history is short, all of December 2026 (C# and C++ start at 1.0.0), and it has one maintainer ([governance](1), [releases](2)). If your policy needs a supplier, a contract or a stable branch, this is not it yet."
+msgstr "**지금 성숙하고 지원되는 것이 필요할 때.** 1.0.0이 첫 안정 릴리스였고 1.6.1이 최신입니다. 이력은 짧고 모두 2026년 12월이며(C#과 C++는 1.0.0에서 시작), 관리자는 한 명입니다([거버넌스](1), [릴리스](2)). 정책에 공급업체, 계약, 안정 브랜치가 필요하다면 아직은 맞지 않습니다."
 
 #: docs/evaluating/adoption.md
 msgid "**Your server speaks only KMIP 1.x.**"
@@ -978,8 +978,8 @@ msgid "The same documents. `spec/sources.csv` has the SHA-256 of each. The heade
 msgstr "같은 문서입니다. 각각의 SHA-256은 `spec/sources.csv`에 있습니다. PKCS#11의 헤더는 하나는 OASIS의 것이고 하나는 퍼블릭 도메인이며, [`spec/README.md`](1)에 설명되어 있습니다."
 
 #: docs/evaluating/licensing.md
-msgid "The names and numbers of what Cosmian KMS adds to KMIP, taken from its public repository; each row says where from."
-msgstr "Cosmian KMS가 KMIP에 추가하는 것의 이름과 번호이며, 공개 저장소에서 가져왔습니다. 행마다 출처가 적혀 있습니다."
+msgid "The names and numbers of what Eviden KMS (formerly Cosmian KMS) adds to KMIP, taken from its public repository; each row says where from."
+msgstr "Eviden KMS(구 Cosmian KMS)가 KMIP에 추가하는 것의 이름과 번호이며, 공개 저장소에서 가져왔습니다. 행마다 출처가 적혀 있습니다."
 
 #: docs/evaluating/licensing.md
 msgid "Cosmian's product; see [`vendors/README.md`](1) for the rule on what may be published there."
@@ -1114,8 +1114,8 @@ msgid "Is there a release?"
 msgstr "릴리스가 있는가?"
 
 #: docs/evaluating/governance.md
-msgid "Yes, 1.6.0 of every package, each with its own version, changelog and tag, released by CI. Before it, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI, NuGet and npm, the Go modules by their tags, the image for Kubernetes on `ghcr.io`, the rest on their GitHub releases."
-msgstr "예. 모든 패키지의 1.6.0이 있으며, 패키지마다 자체 버전, 변경 이력, 태그가 있고 CI가 릴리스합니다. 그 전에는 편집기 플러그인을 제외한 모두의 1.5.1, 모든 패키지의 1.5.0과, 대부분의 1.4.0, 1.3.0, 1.2.0, 1.1.0이 있습니다. 그 전에는 처음 열다섯 개의 1.0.0이, 그보다 전에는 Rust, C, Java, Python, Go의 릴리스 네 개(0.1.0부터 0.4.0까지)와 프로필 프로브의 두 개(0.1.0과 0.2.0)가 있습니다. C#, C++, 암호 민첩성은 1.0.0에서, 명령줄, 프레임워크 통합, 편집기 플러그인은 1.1.0에서, Node.js, Terraform 프로바이더, Kubernetes용 이미지, PKCS#11 모듈은 1.3.0에서 시작합니다. crates.io, Maven Central, PyPI, NuGet, npm에 게시하고, Go 모듈은 태그로, Kubernetes용 이미지는 `ghcr.io`에, 나머지는 GitHub 릴리스에 게시합니다."
+msgid "Yes, 1.6.1, of all but the plugins of the editors, each package with its own version, changelog and tag, released by CI. Before it, 1.6.0 of every package, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI, NuGet and npm, the Go modules by their tags, the image for Kubernetes on `ghcr.io`, the rest on their GitHub releases."
+msgstr "예. 편집기 플러그인을 제외한 모든 패키지의 1.6.1이 있으며, 패키지마다 자체 버전, 변경 이력, 태그가 있고 CI가 릴리스합니다. 그 전에는 모든 패키지의 1.6.0, 편집기 플러그인을 제외한 모두의 1.5.1, 모든 패키지의 1.5.0과, 대부분의 1.4.0, 1.3.0, 1.2.0, 1.1.0이 있습니다. 그 전에는 처음 열다섯 개의 1.0.0이, 그보다 전에는 Rust, C, Java, Python, Go의 릴리스 네 개(0.1.0부터 0.4.0까지)와 프로필 프로브의 두 개(0.1.0과 0.2.0)가 있습니다. C#, C++, 암호 민첩성은 1.0.0에서, 명령줄, 프레임워크 통합, 편집기 플러그인은 1.1.0에서, Node.js, Terraform 프로바이더, Kubernetes용 이미지, PKCS#11 모듈은 1.3.0에서 시작합니다. crates.io, Maven Central, PyPI, NuGet, npm에 게시하고, Go 모듈은 태그로, Kubernetes용 이미지는 `ghcr.io`에, 나머지는 GitHub 릴리스에 게시합니다."
 
 #: docs/evaluating/governance.md
 msgid "What compatibility is promised?"
@@ -1258,8 +1258,8 @@ msgid "Tags and releases"
 msgstr "태그와 릴리스"
 
 #: docs/evaluating/governance.md
-msgid "1.6.0 of every package; before it, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; 1.0.0 of the first fifteen; 0.1.0 to 0.4.0 of Rust, C, Java, Python and Go, and 0.1.0 and 0.2.0 of the profile probe. Releases are built by the workflow [`release.yml`](1), from a commit whose checks all passed, on `main` or on a `release/` or `hotfix/` branch; the first release of each package was started by hand, the later ones start by themselves. The release tags are protected: never moved or deleted."
-msgstr "모든 패키지의 1.6.0. 그 전에는 편집기 플러그인을 제외한 모두의 1.5.1, 모든 패키지의 1.5.0과, 대부분의 1.4.0, 1.3.0, 1.2.0, 1.1.0. 처음 열다섯 개의 1.0.0. Rust, C, Java, Python, Go의 0.1.0부터 0.4.0까지와 프로필 프로브의 0.1.0과 0.2.0. 릴리스는 `main`이나 `release/` 또는 `hotfix/` 브랜치에 있는, 모든 검사를 통과한 커밋에서 [`release.yml`](1) 워크플로가 빌드합니다. 패키지마다 첫 릴리스는 수동으로 시작했고 그 뒤의 것은 스스로 시작합니다. 릴리스 태그는 보호되며, 절대 옮기거나 삭제하지 않습니다."
+msgid "1.6.1, of all but the plugins of the editors; before it, 1.6.0 of every package, 1.5.1, of all but the plugins of the editors, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; 1.0.0 of the first fifteen; 0.1.0 to 0.4.0 of Rust, C, Java, Python and Go, and 0.1.0 and 0.2.0 of the profile probe. Releases are built by the workflow [`release.yml`](1), from a commit whose checks all passed, on `main` or on a `release/` or `hotfix/` branch; the first release of each package was started by hand, the later ones start by themselves. The release tags are protected: never moved or deleted."
+msgstr "편집기 플러그인을 제외한 모두의 1.6.1. 그 전에는 모든 패키지의 1.6.0, 편집기 플러그인을 제외한 모두의 1.5.1, 모든 패키지의 1.5.0과, 대부분의 1.4.0, 1.3.0, 1.2.0, 1.1.0. 처음 열다섯 개의 1.0.0. Rust, C, Java, Python, Go의 0.1.0부터 0.4.0까지와 프로필 프로브의 0.1.0과 0.2.0. 릴리스는 `main`이나 `release/` 또는 `hotfix/` 브랜치에 있는, 모든 검사를 통과한 커밋에서 [`release.yml`](1) 워크플로가 빌드합니다. 패키지마다 첫 릴리스는 수동으로 시작했고 그 뒤의 것은 스스로 시작합니다. 릴리스 태그는 보호되며, 절대 옮기거나 삭제하지 않습니다."
 
 #: docs/evaluating/governance.md
 msgid "What a release has"
@@ -1406,8 +1406,8 @@ msgid "Which servers it is known to work with"
 msgstr "동작이 확인된 서버"
 
 #: docs/evaluating/governance.md
-msgid "Three: Cosmian KMS 5.31.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 and 3.0, TTLV) and the PQCToday KMIP server 0.17.0, a laboratory server (KMIP 3.0, TTLV), with every difference found written down ([interop](1)). Against any other server the library does what the standard says, and that server has not been tried. The program that did the verification is in the repository so that you can run it against yours before deciding: one command, a report ([`verifications/`](2))."
-msgstr "세 개입니다: Cosmian KMS 5.31.0(KMIP 2.0과 2.1, TTLV와 JSON), Utimaco ESKM 8.54.9(KMIP 2.0, 2.1, 3.0, TTLV), 그리고 실험용 서버인 PQCToday KMIP 서버 0.17.0(KMIP 3.0, TTLV). 발견한 모든 차이가 적혀 있습니다([상호 운용](1)). 다른 서버에 대해서는 라이브러리가 표준에 있는 대로 하며, 그 서버로 시험한 적은 없습니다. 검증을 한 프로그램이 저장소에 있으므로, 결정하기 전에 사용 중인 서버를 상대로 실행할 수 있습니다. 명령 하나로 보고서가 나옵니다([`verifications/`](2))."
+msgid "Five: Eviden KMS (formerly Cosmian KMS) 5.31.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 and 3.0, TTLV), the PQCToday KMIP server 0.17.0, a laboratory server (KMIP 3.0, TTLV), the server of PyKMIP 0.11.0 (KMIP 2.0, TTLV) and keytend-kmip-server 0.10.0-rc.1, a server for tests (KMIP 2.0, 2.1 and 3.0, TTLV, JSON and XML), with every difference found written down ([interop](1)). Against any other server the library does what the standard says, and that server has not been tried. The program that did the verification is in the repository so that you can run it against yours before deciding: one command, a report ([`verifications/`](2))."
+msgstr "다섯 개입니다: Eviden KMS(구 Cosmian KMS) 5.31.0(KMIP 2.0과 2.1, TTLV와 JSON), Utimaco ESKM 8.54.9(KMIP 2.0, 2.1, 3.0, TTLV), 실험용 서버인 PQCToday KMIP 서버 0.17.0(KMIP 3.0, TTLV), PyKMIP 0.11.0의 서버(KMIP 2.0, TTLV), 그리고 테스트용 서버인 keytend-kmip-server 0.10.0-rc.1(KMIP 2.0, 2.1, 3.0, TTLV, JSON, XML). 발견한 모든 차이가 적혀 있습니다([상호 운용](1)). 다른 서버에 대해서는 라이브러리가 표준에 있는 대로 하며, 그 서버로 시험한 적은 없습니다. 검증을 한 프로그램이 저장소에 있으므로, 결정하기 전에 사용 중인 서버를 상대로 실행할 수 있습니다. 명령 하나로 보고서가 나옵니다([`verifications/`](2))."
 
 #: docs/evaluating/governance.md
 msgid "Privacy and telemetry"
@@ -1450,8 +1450,8 @@ msgid "How fast KMIPKit is, and where the time of a call goes: in the library, i
 msgstr "KMIPKit이 얼마나 빠른지, 호출의 시간이 어디에 쓰이는지 설명합니다: 라이브러리, TLS와 네트워크, 또는 서버. 여기의 모든 것은 `kmipkit-bench`(`crates/kmipkit-bench`)로 측정했으며, 누구나 다시 실행할 수 있습니다([아래](1))."
 
 #: docs/performance.md
-msgid "**Measured on 2026-12-12 on two small machines of AWS** (us-east-1, one availability zone): the client a `c7i-flex.large` and the server a `m7i-flex.large`, 2 virtual processors each (Intel Xeon Platinum 8488C), Ubuntu 24.04, KMIPKit 0.3.0 built in release, Cosmian KMS 5.30.0. Two runs gave the same numbers within a few percent. With 2 processors on each side, the rows with many connections at once show the limit of the machines, not of the library; [run it](1) on bigger ones to see more."
-msgstr "**2026-12-12에 AWS의 작은 컴퓨터 두 대에서 측정했습니다**(us-east-1, 가용 영역 하나). 클라이언트는 `c7i-flex.large`, 서버는 `m7i-flex.large`이며, 각각 가상 프로세서 2개(Intel Xeon Platinum 8488C), Ubuntu 24.04, release로 빌드한 KMIPKit 0.3.0, Cosmian KMS 5.30.0입니다. 두 번 실행한 숫자가 몇 퍼센트 안에서 같았습니다. 양쪽 모두 프로세서가 2개이므로, 동시 연결이 많은 행은 라이브러리가 아니라 컴퓨터의 한계를 보여 줍니다. 더 알아보려면 더 큰 컴퓨터에서 [실행하세요](1)."
+msgid "**Measured on 2026-12-12 on two small machines of AWS** (us-east-1, one availability zone): the client a `c7i-flex.large` and the server a `m7i-flex.large`, 2 virtual processors each (Intel Xeon Platinum 8488C), Ubuntu 24.04, KMIPKit 0.3.0 built in release, Eviden KMS (formerly Cosmian KMS) 5.30.0. Two runs gave the same numbers within a few percent. With 2 processors on each side, the rows with many connections at once show the limit of the machines, not of the library; [run it](1) on bigger ones to see more."
+msgstr "**2026-12-12에 AWS의 작은 컴퓨터 두 대에서 측정했습니다**(us-east-1, 가용 영역 하나). 클라이언트는 `c7i-flex.large`, 서버는 `m7i-flex.large`이며, 각각 가상 프로세서 2개(Intel Xeon Platinum 8488C), Ubuntu 24.04, release로 빌드한 KMIPKit 0.3.0, Eviden KMS(구 Cosmian KMS) 5.30.0입니다. 두 번 실행한 숫자가 몇 퍼센트 안에서 같았습니다. 양쪽 모두 프로세서가 2개이므로, 동시 연결이 많은 행은 라이브러리가 아니라 컴퓨터의 한계를 보여 줍니다. 더 알아보려면 더 큰 컴퓨터에서 [실행하세요](1)."
 
 #: docs/performance.md
 msgid "Three ways of measuring"
@@ -1498,8 +1498,8 @@ msgid "**A real KMS**"
 msgstr "**실제 KMS**"
 
 #: docs/performance.md
-msgid "Cosmian KMS 5.30.0, in Docker on the other machine (SQLite)"
-msgstr "다른 컴퓨터의 Docker에 있는 Cosmian KMS 5.30.0(SQLite)"
+msgid "Eviden KMS 5.30.0, in Docker on the other machine (SQLite)"
+msgstr "다른 컴퓨터의 Docker에 있는 Eviden KMS 5.30.0(SQLite)"
 
 #: docs/performance.md
 msgid "What an application sees"
@@ -1526,8 +1526,8 @@ msgid "**3.3 µs**"
 msgstr "**3.3 µs**"
 
 #: docs/performance.md
-msgid "*Get* from Cosmian KMS 5.30.0, one connection, one request after another"
-msgstr "Cosmian KMS 5.30.0에서 *Get*, 연결 하나, 요청을 차례로"
+msgid "*Get* from Eviden KMS 5.30.0, one connection, one request after another"
+msgstr "Eviden KMS 5.30.0에서 *Get*, 연결 하나, 요청을 차례로"
 
 #: docs/performance.md
 msgid "**3,300 per second**, p50 284 µs, p99 613 µs"
@@ -1566,8 +1566,8 @@ msgid "2.4 ms each, against 120 µs on an open one"
 msgstr "각각 2.4 ms. 열려 있는 연결에서는 120 µs"
 
 #: docs/performance.md
-msgid "**The library is about 1% of a call to Cosmian KMS** (3.3 of 284 µs). The network and TLS take about 117 µs of it, and the server the rest."
-msgstr "**라이브러리는 Cosmian KMS 호출의 약 1%입니다**(284 µs 중 3.3). 네트워크와 TLS가 약 117 µs, 나머지는 서버가 차지합니다."
+msgid "**The library is about 1% of a call to Eviden KMS** (3.3 of 284 µs). The network and TLS take about 117 µs of it, and the server the rest."
+msgstr "**라이브러리는 Eviden KMS 호출의 약 1%입니다**(284 µs 중 3.3). 네트워크와 TLS가 약 117 µs, 나머지는 서버가 차지합니다."
 
 #: docs/performance.md
 msgid "Where the time goes"
@@ -1638,12 +1638,12 @@ msgid "Instant server, p50"
 msgstr "즉시 응답하는 서버, p50"
 
 #: docs/performance.md
-msgid "Cosmian KMS 5.30.0, p50"
-msgstr "Cosmian KMS 5.30.0, p50"
+msgid "Eviden KMS 5.30.0, p50"
+msgstr "Eviden KMS 5.30.0, p50"
 
 #: docs/performance.md
-msgid "Cosmian KMS 5.30.0, per second"
-msgstr "Cosmian KMS 5.30.0, 초당"
+msgid "Eviden KMS 5.30.0, per second"
+msgstr "Eviden KMS 5.30.0, 초당"
 
 #: docs/performance.md
 msgid "120 µs"
@@ -1686,20 +1686,20 @@ msgid "148 µs"
 msgstr "148 µs"
 
 #: docs/performance.md
-msgid "(Cosmian has no XML)"
-msgstr "(Cosmian에 XML 없음)"
+msgid "(Eviden KMS has no XML)"
+msgstr "(Eviden KMS에 XML 없음)"
 
 #: docs/performance.md
-msgid "HTTPS adds its headers, about 25 µs over the network. On the client, JSON and XML cost about 20 µs more than TTLV for a *Get*: a text is longer and is parsed, and every name in it is looked up (the *Get* response is read in 12 µs from JSON, against 0.6 µs from TTLV). Against Cosmian KMS, JSON adds 70 µs, most of it the server's. Byte strings (keys, data) are written as hexadecimal: twice the size, and 64 KiB of data takes 0.1 to 0.3 ms to write, and as much to read."
-msgstr "HTTPS는 헤더를 더하며, 네트워크에서 약 25 µs입니다. 클라이언트에서 JSON과 XML은 *Get* 하나에 TTLV보다 약 20 µs 더 듭니다. 텍스트는 더 길고 해석해야 하며, 그 안의 모든 이름을 찾아야 합니다(*Get* 응답을 읽는 데 JSON은 12 µs, TTLV는 0.6 µs). Cosmian KMS를 상대로는 JSON이 70 µs를 더하며, 대부분은 서버의 것입니다. 바이트열(키, 데이터)은 16진수로 씁니다. 크기가 두 배이며, 64 KiB의 데이터를 쓰는 데 0.1에서 0.3 ms가 들고 읽는 데도 그만큼 듭니다."
+msgid "HTTPS adds its headers, about 25 µs over the network. On the client, JSON and XML cost about 20 µs more than TTLV for a *Get*: a text is longer and is parsed, and every name in it is looked up (the *Get* response is read in 12 µs from JSON, against 0.6 µs from TTLV). Against Eviden KMS, JSON adds 70 µs, most of it the server's. Byte strings (keys, data) are written as hexadecimal: twice the size, and 64 KiB of data takes 0.1 to 0.3 ms to write, and as much to read."
+msgstr "HTTPS는 헤더를 더하며, 네트워크에서 약 25 µs입니다. 클라이언트에서 JSON과 XML은 *Get* 하나에 TTLV보다 약 20 µs 더 듭니다. 텍스트는 더 길고 해석해야 하며, 그 안의 모든 이름을 찾아야 합니다(*Get* 응답을 읽는 데 JSON은 12 µs, TTLV는 0.6 µs). Eviden KMS를 상대로는 JSON이 70 µs를 더하며, 대부분은 서버의 것입니다. 바이트열(키, 데이터)은 16진수로 씁니다. 크기가 두 배이며, 64 KiB의 데이터를 쓰는 데 0.1에서 0.3 ms가 들고 읽는 데도 그만큼 듭니다."
 
 #: docs/performance.md
 msgid "**TTLV over TLS is the fastest. Use JSON or XML when the server needs them.**"
 msgstr "**TLS를 통한 TTLV가 가장 빠릅니다. JSON이나 XML은 서버에 필요할 때 사용하세요.**"
 
 #: docs/performance.md
-msgid "A [profile](1) costs nothing that can be told from the noise: with the profile of Cosmian KMS 5.30.0 a *Get* takes the same time against the instant server, over every transport, and against Cosmian KMS within 5%, either way."
-msgstr "[프로필](1)에는 잡음과 구별할 수 있는 비용이 없습니다. Cosmian KMS 5.30.0의 프로필을 쓴 *Get*은 즉시 응답하는 서버를 상대로 모든 전송 방식에서 같은 시간이 들고, Cosmian KMS를 상대로는 어느 쪽으로든 5% 안에 있습니다."
+msgid "A [profile](1) costs nothing that can be told from the noise: with the profile of Eviden KMS 5.30.0 a *Get* takes the same time against the instant server, over every transport, and against Eviden KMS within 5%, either way."
+msgstr "[프로필](1)에는 잡음과 구별할 수 있는 비용이 없습니다. Eviden KMS 5.30.0의 프로필을 쓴 *Get*은 즉시 응답하는 서버를 상대로 모든 전송 방식에서 같은 시간이 들고, Eviden KMS를 상대로는 어느 쪽으로든 5% 안에 있습니다."
 
 #: docs/performance.md
 msgid "*Get*, TTLV over TLS"
@@ -1774,8 +1774,8 @@ msgid "*Get* per second"
 msgstr "초당 *Get*"
 
 #: docs/performance.md
-msgid "Cosmian KMS 5.30.0, time of the message"
-msgstr "Cosmian KMS 5.30.0, 메시지의 시간"
+msgid "Eviden KMS 5.30.0, time of the message"
+msgstr "Eviden KMS 5.30.0, 메시지의 시간"
 
 #: docs/performance.md
 msgid "1 per message"
@@ -1814,8 +1814,8 @@ msgid "8.49 ms"
 msgstr "8.49 ms"
 
 #: docs/performance.md
-msgid "A batch pays the round trip once. **When an application has many requests ready at once, a batch is the cheapest way to send them**: Batches in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). How much it gains then depends on the server: Cosmian KMS takes about 85 µs for each *Get* of a batch, so beyond 10 its batches gain little."
-msgstr "배치에서는 왕복이 한 번만 듭니다. **애플리케이션에 한꺼번에 준비된 요청이 많으면 배치가 이를 보내는 가장 저렴한 방법입니다**: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)의 배치. 얼마나 이득인지는 서버에 달려 있습니다. Cosmian KMS는 배치의 *Get*마다 약 85 µs가 걸리므로, 10개를 넘으면 배치의 이득이 거의 없습니다."
+msgid "A batch pays the round trip once. **When an application has many requests ready at once, a batch is the cheapest way to send them**: Batches in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). How much it gains then depends on the server: Eviden KMS takes about 85 µs for each *Get* of a batch, so beyond 10 its batches gain little."
+msgstr "배치에서는 왕복이 한 번만 듭니다. **애플리케이션에 한꺼번에 준비된 요청이 많으면 배치가 이를 보내는 가장 저렴한 방법입니다**: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)의 배치. 얼마나 이득인지는 서버에 달려 있습니다. Eviden KMS는 배치의 *Get*마다 약 85 µs가 걸리므로, 10개를 넘으면 배치의 이득이 거의 없습니다."
 
 #: docs/performance.md
 msgid "Concurrency"
@@ -1958,8 +1958,8 @@ msgid "43.2 ms"
 msgstr "43.2 ms"
 
 #: docs/performance.md
-msgid "Each worker has a connection of its own. Against the instant server, throughput grows with the connections until the client's 2 processors are busy, at about 90,000 per second. Cosmian KMS, on its 2 processors, gives about 6,600 per second from 4 connections on: past that, more connections only make each call wait longer. **The synchronous and the asynchronous pool do the same**, within a few percent."
-msgstr "작업자마다 자체 연결이 있습니다. 즉시 응답하는 서버를 상대로는 클라이언트의 프로세서 2개가 모두 바빠질 때까지, 초당 약 90,000개까지 연결과 함께 처리량이 늘어납니다. 프로세서가 2개인 Cosmian KMS는 연결 4개부터 초당 약 6,600개를 냅니다. 그 이상의 연결은 호출마다 더 오래 기다리게 할 뿐입니다. **동기 풀과 비동기 풀의 성능은** 몇 퍼센트 안에서 **같습니다**."
+msgid "Each worker has a connection of its own. Against the instant server, throughput grows with the connections until the client's 2 processors are busy, at about 90,000 per second. Eviden KMS, on its 2 processors, gives about 6,600 per second from 4 connections on: past that, more connections only make each call wait longer. **The synchronous and the asynchronous pool do the same**, within a few percent."
+msgstr "작업자마다 자체 연결이 있습니다. 즉시 응답하는 서버를 상대로는 클라이언트의 프로세서 2개가 모두 바빠질 때까지, 초당 약 90,000개까지 연결과 함께 처리량이 늘어납니다. 프로세서가 2개인 Eviden KMS는 연결 4개부터 초당 약 6,600개를 냅니다. 그 이상의 연결은 호출마다 더 오래 기다리게 할 뿐입니다. **동기 풀과 비동기 풀의 성능은** 몇 퍼센트 안에서 **같습니다**."
 
 #: docs/performance.md
 msgid "[Envelope encryption](1) of a value of 100 bytes, on one connection, with one call to the KMS for each value, and with the [data keys kept](2) (`reuse_data_key` of 1000 messages, `cache_data_keys`):"
@@ -2058,8 +2058,8 @@ msgid "the same against a KMS. `--help` lists the options: the window of each sc
 msgstr "KMS를 상대로 같은 것을 측정합니다. `--help`는 옵션을 나열합니다: 시나리오마다의 측정 시간, 전송 방식, 동시 연결 수, 프로필. `kmipkit-bench serve DIR`은 다른 컴퓨터의 클라이언트를 측정할 수 있도록 즉시 응답하는 서버만 실행합니다. 보고서는 Markdown이며 실행한 컴퓨터가 적혀 있습니다."
 
 #: docs/performance.md
-msgid "[`crates/kmipkit-bench/cloud/run.sh`](1) does all of it on two machines of a cloud, from yours: it builds there, starts Cosmian KMS and then the instant server on one, on the same ports (5696 and 9998, the only ones the client needs to reach), measures from the other, and brings the reports back."
-msgstr "[`crates/kmipkit-bench/cloud/run.sh`](1)는 사용자의 컴퓨터에서 클라우드의 컴퓨터 두 대로 이 모두를 합니다. 거기서 빌드하고, 한 대에서 Cosmian KMS를, 그다음 즉시 응답하는 서버를 같은 포트(클라이언트가 접근해야 하는 유일한 포트인 5696과 9998)로 시작하고, 다른 한 대에서 측정하고, 보고서를 가져옵니다."
+msgid "[`crates/kmipkit-bench/cloud/run.sh`](1) does all of it on two machines of a cloud, from yours: it builds there, starts Eviden KMS and then the instant server on one, on the same ports (5696 and 9998, the only ones the client needs to reach), measures from the other, and brings the reports back."
+msgstr "[`crates/kmipkit-bench/cloud/run.sh`](1)는 사용자의 컴퓨터에서 클라우드의 컴퓨터 두 대로 이 모두를 합니다. 거기서 빌드하고, 한 대에서 Eviden KMS를, 그다음 즉시 응답하는 서버를 같은 포트(클라이언트가 접근해야 하는 유일한 포트인 5696과 9998)로 시작하고, 다른 한 대에서 측정하고, 보고서를 가져옵니다."
 
 #: docs/performance.md
 msgid "The reports"
@@ -2090,8 +2090,8 @@ msgid "The instant server, over the network"
 msgstr "네트워크를 통한, 즉시 응답하는 서버"
 
 #: docs/performance.md
-msgid "Cosmian KMS, over the network"
-msgstr "네트워크를 통한 Cosmian KMS"
+msgid "Eviden KMS, over the network"
+msgstr "네트워크를 통한 Eviden KMS"
 
 #: docs/performance.md
 msgid "Nothing: the library alone, on a laptop (WSL 2, 20 logical cores)"
@@ -5134,8 +5134,8 @@ msgid "What CI checks"
 msgstr "CI가 확인하는 것"
 
 #: docs/evaluating/security.md
-msgid "Eighteen workflows in [`.github/workflows/`](1) check changes: thirteen of them any change (one, `docs.yml`, also publishes the website; another, `branches.yml`, looks only at the branches of a pull request), and five only a change of what they check. `interop.yml` verifies Cosmian KMS every night, never on a change, `release.yml` makes the releases, and `interop-published.yml` tries what each one published ([all of them](2)). \"Every change\" below is every pull request and every push to `main`, `release/*` and `hotfix/*`, but a pull request with the file of a vendor alone, which is data, has only `vendors.yml` and is not merged as it is ([vendors](3)). The ones that matter here:"
-msgstr "[`.github/workflows/`](1)의 워크플로 열여덟 개가 변경을 검사합니다. 그중 열세 개는 모든 변경을 검사하고(하나인 `docs.yml`은 웹사이트도 게시하고, 다른 하나인 `branches.yml`은 pull request의 브랜치만 봅니다), 다섯 개는 자신이 검사하는 것의 변경만 검사합니다. `interop.yml`은 변경 때는 절대 실행하지 않고 매일 밤 Cosmian KMS를 검증하며, `release.yml`은 릴리스를 만들고, `interop-published.yml`은 릴리스마다 게시한 것을 시험합니다([전부](2)). 아래의 \"모든 변경\"은 모든 pull request와 `main`, `release/*`, `hotfix/*`로의 모든 푸시입니다. 다만 데이터일 뿐인 벤더의 파일만 있는 pull request에서는 `vendors.yml`만 실행하며, 그대로 병합하지 않습니다([벤더](3)). 여기서 중요한 것은 다음과 같습니다:"
+msgid "Eighteen workflows in [`.github/workflows/`](1) check changes: thirteen of them any change (one, `docs.yml`, also publishes the website; another, `branches.yml`, looks only at the branches of a pull request), and five only a change of what they check. `interop.yml` verifies Eviden KMS (formerly Cosmian KMS) every night, never on a change, `release.yml` makes the releases, and `interop-published.yml` tries what each one published ([all of them](2)). \"Every change\" below is every pull request and every push to `main`, `release/*` and `hotfix/*`, but a pull request with the file of a vendor alone, which is data, has only `vendors.yml` and is not merged as it is ([vendors](3)). The ones that matter here:"
+msgstr "[`.github/workflows/`](1)의 워크플로 열여덟 개가 변경을 검사합니다. 그중 열세 개는 모든 변경을 검사하고(하나인 `docs.yml`은 웹사이트도 게시하고, 다른 하나인 `branches.yml`은 pull request의 브랜치만 봅니다), 다섯 개는 자신이 검사하는 것의 변경만 검사합니다. `interop.yml`은 변경 때는 절대 실행하지 않고 매일 밤 Eviden KMS(구 Cosmian KMS)를 검증하며, `release.yml`은 릴리스를 만들고, `interop-published.yml`은 릴리스마다 게시한 것을 시험합니다([전부](2)). 아래의 \"모든 변경\"은 모든 pull request와 `main`, `release/*`, `hotfix/*`로의 모든 푸시입니다. 다만 데이터일 뿐인 벤더의 파일만 있는 pull request에서는 `vendors.yml`만 실행하며, 그대로 병합하지 않습니다([벤더](3)). 여기서 중요한 것은 다음과 같습니다:"
 
 #: docs/evaluating/security.md
 msgid "What it checks"
@@ -6114,12 +6114,12 @@ msgid "A release's files are checked as [releases.md](1) says. The other way to 
 msgstr "릴리스의 파일은 [releases.md](1)에 있는 대로 확인합니다. 무엇을 실행하는지 아는 다른 방법은 검토한 소스에서 빌드하는 것입니다:"
 
 #: docs/evaluating/supply-chain.md
-msgid "Record that commit (or check out the tag of a release, such as `c-v1.6.0`): it is the version you reviewed. Then, with the dependencies exactly as locked:"
-msgstr "그 커밋을 기록하거나, `c-v1.6.0` 같은 릴리스의 태그를 체크아웃하세요. 이것이 검토한 버전입니다. 그다음 의존성을 정확히 잠긴 그대로 사용해 빌드합니다:"
+msgid "Record that commit (or check out the tag of a release, such as `c-v1.6.1`): it is the version you reviewed. Then, with the dependencies exactly as locked:"
+msgstr "그 커밋을 기록하거나, `c-v1.6.1` 같은 릴리스의 태그를 체크아웃하세요. 이것이 검토한 버전입니다. 그다음 의존성을 정확히 잠긴 그대로 사용해 빌드합니다:"
 
 #: docs/evaluating/supply-chain.md
-msgid "leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step: it depends on the crate (from crates.io, whose `.crate` file is the one of the release `v1.6.0`; or as a `git` dependency, the commit in its `Cargo.lock`; or on a clone by path), and cargo builds it with the program."
-msgstr "`target/release/`에 `libkmipkit_c.so`(또는 `.dylib`, `kmipkit_c.dll`)와 `libkmipkit_c.a`가 만들어집니다. Rust 프로그램에는 이런 단계가 필요 없습니다. 크레이트에 의존하면(`.crate` 파일이 `v1.6.0` 릴리스의 것과 같은 crates.io에서, 또는 `Cargo.lock`에 커밋이 있는 `git` 의존성으로, 또는 경로로 지정한 복제본으로) cargo가 프로그램과 함께 빌드합니다."
+msgid "leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step: it depends on the crate (from crates.io, whose `.crate` file is the one of the release `v1.6.1`; or as a `git` dependency, the commit in its `Cargo.lock`; or on a clone by path), and cargo builds it with the program."
+msgstr "`target/release/`에 `libkmipkit_c.so`(또는 `.dylib`, `kmipkit_c.dll`)와 `libkmipkit_c.a`가 만들어집니다. Rust 프로그램에는 이런 단계가 필요 없습니다. 크레이트에 의존하면(`.crate` 파일이 `v1.6.1` 릴리스의 것과 같은 crates.io에서, 또는 `Cargo.lock`에 커밋이 있는 `git` 의존성으로, 또는 경로로 지정한 복제본으로) cargo가 프로그램과 함께 빌드합니다."
 
 #: docs/evaluating/supply-chain.md
 msgid "What you can check on that tree:"

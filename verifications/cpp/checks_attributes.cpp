@@ -118,17 +118,23 @@ void expect_attribute(Session& s, const std::string& id, const Item& expected) {
 std::string create_with(Session& s, const Item& attribute) {
     auto attributes = Attributes{}
                           .cryptographic_algorithm(CryptographicAlgorithm::AES)
-                          .cryptographic_length(256)
-                          .add_item(attribute);
+                          .cryptographic_length(256);
+    // The server sets the Protection Storage Mask (KMIP 2.1, 4.44): the client
+    // says in Protection Storage Masks which it takes, here each one of these.
+    CreateRequest request{.object_type = ObjectType::SymmetricKey};
+    if (attribute.tag() == Tag::ProtectionStorageMask) {
+        request.protection_storage_masks = {
+            ProtectionStorageMask::Software, ProtectionStorageMask::Hardware};
+    } else {
+        attributes.add_item(attribute);
+    }
     // A key has one Cryptographic Usage Mask: the one being tried, if that
     // is the attribute.
     if (attribute.tag() != Tag::CryptographicUsageMask) {
         attributes.usage(kit::cipher_usage);
     }
-    const std::string id =
-        s.go("Create",
-             CreateRequest{.object_type = ObjectType::SymmetricKey, .attributes = attributes})
-            .unique_identifier.text;
+    request.attributes = attributes;
+    const std::string id = s.go("Create", request).unique_identifier.text;
     s.track(id);
     return id;
 }
@@ -311,10 +317,10 @@ std::vector<ClientAttribute> client_attributes() {
         "Protection Period", "ProtectionPeriod(86400)",
         Item::interval(Tag::ProtectionPeriod, 86'400), always));
     all.push_back(fixed(
-        "Protection Storage Mask", "ProtectionStorageMask(ProtectionStorageMask(9))",
+        "Protection Storage Mask", "ProtectionStorageMask(ProtectionStorageMask(3))",
         Item::mask(
             Tag::ProtectionStorageMask,
-            ProtectionStorageMask::Software | ProtectionStorageMask::OnSystem),
+            ProtectionStorageMask::Software | ProtectionStorageMask::Hardware),
         at_creation));
     all.push_back(
         fixed("Quantum Safe", "QuantumSafe(true)", Item::boolean(Tag::QuantumSafe, true), always));
@@ -351,8 +357,44 @@ std::vector<ClientAttribute> client_attributes() {
     return all;
 }
 
+/// Every object has a Protection Storage Mask, so that there is none without it: a key is found by
+/// the mask it has, and not by the other one.
+void locate_by_storage(Session& s, const Item& attribute) {
+    const std::string id = create_with(s, attribute);
+    const std::vector<Item> found = read_attribute(s, id, reference_to(attribute));
+    const Item& its = kit::items_get(found, Tag::ProtectionStorageMask);
+    ensure(!its.empty(), "Get Attributes does not return the attribute");
+    ensure(has({its}, attribute), [&] { return "it has " + kit::item_line(its); });
+    const std::int32_t mine = its.as_integer().value_or(0);
+    std::int32_t other = attribute.as_integer().value_or(0) & ~mine;
+    if (other == 0) {
+        // One that has both is not found by a third.
+        other = static_cast<std::int32_t>(ProtectionStorageMask::OnProcessor);
+    }
+    for (const auto& [mask, finds] : {std::pair(mine, true), std::pair(other, false)}) {
+        const LocateResponse located =
+            s.go("Locate",
+                 LocateRequest{
+                     .attributes = Attributes{}.add_item(Item::mask(
+                         Tag::ProtectionStorageMask, static_cast<ProtectionStorageMask>(mask)))});
+        bool there = false;
+        for (const Id& each : located.unique_identifiers) {
+            there = there || each.text == id;
+        }
+        ensure(there == finds, [&, mask = mask, finds = finds] {
+            return std::format(
+                "Locate by the Protection Storage Mask {} {} the key, which has {}", mask,
+                finds ? "does not find" : "finds", mine);
+        });
+    }
+}
+
 void locate_by(Session& s, const ClientAttribute& wanted) {
     Item attribute = wanted.build(s);
+    if (attribute.tag() == Tag::ProtectionStorageMask) {
+        locate_by_storage(s, attribute);
+        return;
+    }
     std::string with;
     if (ruled(s, wanted)) {
         with = kit::create_aes(s, 256, kit::cipher_usage);
@@ -385,6 +427,12 @@ void locate_by(Session& s, const ClientAttribute& wanted) {
 
 void set_by_the_client(Session& s) {
     for (const ClientAttribute& attribute : client_attributes()) {
+        const bool storage = attribute.row == "Protection Storage Mask";
+        const std::string given = storage ? "Protection Storage Masks: Software, Hardware"
+                                          : "the attribute " + attribute.printed;
+        const std::string then = storage ? "Get Attributes (the attribute); Locate (the attribute); "
+                                           "Locate (the other mask, which must not find it)"
+                                         : "Create another without it; Locate (the attribute)";
         // [attributes/set-with-create]
         // The server keeps the attribute that the Create gives, and Get Attributes gives it back
         // with the same value.
@@ -405,9 +453,7 @@ void set_by_the_client(Session& s) {
         //   </RequestPayload>
         s.check(
             AREA, attribute.row, "set with Create and read back",
-            std::format(
-                "Create (AES-256, the attribute {}); Get Attributes (the attribute)",
-                attribute.printed),
+            std::format("Create (AES-256, {}); Get Attributes (the attribute)", given),
             [&](Session& x) {
                 const Item item = attribute.build(x);
                 const std::string id = create_with(x, item);
@@ -464,7 +510,7 @@ void set_by_the_client(Session& s) {
         }
         // [operations/locate/by-attribute]
         // Of two keys, Locate finds the one that has the attribute, and not the other.
-        // It makes 27 checks: by Activation Date | by Alternative Name | by Application Specific
+        // It makes 28 checks: by Activation Date | by Alternative Name | by Application Specific
         // Information | by Comment | and more.
         // KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
         // It sends, in KMIP 2.1, for by Activation Date (in the others change ActivationDate,
@@ -476,11 +522,12 @@ void set_by_the_client(Session& s) {
         //     </Attributes>
         //   </RequestPayload>
         s.check(
-            AREA_OPERATION, "Locate", std::format("by {}", attribute.row),
+            AREA_OPERATION, "Locate",
+            // Another check looks for a key by its name alone.
             std::format(
-                "Create (AES-256, the attribute {}); Create another without it; Locate (the "
-                "attribute)",
-                attribute.printed),
+                "by {}{}", attribute.row,
+                attribute.row == "Name" ? ", beside a key without it" : ""),
+            std::format("Create (AES-256, {}); {}", given, then),
             [&](Session& x) { locate_by(x, attribute); });
     }
 }
@@ -761,7 +808,10 @@ const std::vector<ServerAttribute> SERVER_ATTRIBUTES = {
     {"State", Tag::State, Fixture::ActiveKey,
      [](const Item& a) { return is_enumeration(a, State::Active); }},
     {"State", Tag::State, Fixture::DestroyedKey,
-     [](const Item& a) { return is_enumeration(a, State::Destroyed); }},
+     [](const Item& a) { 
+         return is_enumeration(a, State::Destroyed) ||
+             is_enumeration(a, State::DestroyedCompromised);
+     }},
     {"Unique Identifier", Tag::UniqueIdentifier, Fixture::NewKey, nullptr},
     {"X.509 Certificate Identifier", Tag::X509CertificateIdentifier, Fixture::Certificate, nullptr},
     {"X.509 Certificate Issuer", Tag::X509CertificateIssuer, Fixture::Certificate, nullptr},
@@ -800,7 +850,13 @@ void read_from_the_server(Session& s, const ServerAttribute& wanted) {
         });
     }
     if (wanted.expected != nullptr) {
-        ensure(wanted.expected(attribute), [&] {
+        // In KMIP 3.0 Revoke leaves the object Compromised whatever the reason (6.1.51), and State
+        // only for a compromise (4.67).
+        const bool compromised =
+            wanted.tag == Tag::State && is_enumeration(attribute, State::DestroyedCompromised);
+        const bool right =
+            wanted.expected(attribute) && (!compromised || s.version() >= Version::V3_0);
+        ensure(right, [&] {
             return "the attribute is " + kit::item_line(attribute);
         });
     }

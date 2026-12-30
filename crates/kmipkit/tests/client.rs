@@ -8,13 +8,13 @@ use fake::Shared;
 use kmipkit::protocol::attributes::{Attribute, Name};
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::{ResponseBatchItem, ResponseHeader, ResponseMessage};
-use kmipkit::protocol::operations::{CreateRequest, ProtocolVersion};
+use kmipkit::protocol::operations::{CreateRequest, DestroyRequest, ProtocolVersion};
 use kmipkit::protocol::{self, Identifier};
 use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, KeyFormatType, ObjectType, Operation,
     ResultReason, ResultStatus, Tag,
 };
-use kmipkit::transport::{self, Transport};
+use kmipkit::transport::{self, Encoding, Transport};
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, ErrorKind, Version, ttlv};
 
@@ -58,6 +58,241 @@ fn negotiation_fails_without_a_common_version() {
         Client::negotiate(Refuses),
         Err(Error::Server { .. })
     ));
+}
+
+/// The bytes of `answer` with the version of its header changed to KMIP 1.4.
+fn in_1_4(answer: &[u8]) -> Vec<u8> {
+    fn claim(item: &mut Ttlv) {
+        match (item.tag.known(), &mut item.value) {
+            (Some(Tag::ProtocolVersionMajor), value) => *value = Value::Integer(1),
+            (Some(Tag::ProtocolVersionMinor), value) => *value = Value::Integer(4),
+            (_, Value::Structure(children)) => children.iter_mut().for_each(claim),
+            _ => {}
+        }
+    }
+    let mut answer = ttlv::decode(answer).unwrap();
+    claim(&mut answer);
+    ttlv::encode(&answer).unwrap()
+}
+
+/// A server of KMIP 1.x refuses the version of each question, in its own. What it says
+/// of anything else is not that there is no version in common.
+#[test]
+fn negotiation_with_a_server_of_an_older_kmip() {
+    struct Old(ResultReason);
+    impl Transport for Old {
+        fn exchange(&mut self, _request: &[u8]) -> Result<Vec<u8>, transport::Error> {
+            Ok(in_1_4(&failure(Version::V2_0, self.0)))
+        }
+    }
+    for reason in [
+        ResultReason::InvalidMessage,
+        ResultReason::UnsupportedProtocolVersion,
+    ] {
+        match Client::negotiate(Old(reason)) {
+            Err(Error::NoCommonVersion { server }) => {
+                assert_eq!(server, [ProtocolVersion { major: 1, minor: 4 }]);
+            }
+            other => panic!("{other:?}"),
+        }
+        let mut client = Client::over(Old(reason), Version::V2_1);
+        let refused = client.discover_versions().send().unwrap_err();
+        let hint = refused.hint().expect("the version");
+        assert!(hint.contains("that this library does not speak"), "{hint}");
+    }
+    let stranger = Client::negotiate(Old(ResultReason::AuthenticationNotSuccessful)).unwrap_err();
+    assert_eq!(stranger.kind(), ErrorKind::Server);
+    let said = stranger.to_string();
+    assert!(
+        said.contains("(Authentication Not Successful) in KMIP 1.4"),
+        "{said}"
+    );
+    assert!(stranger.hint().unwrap().contains("certificate"));
+}
+
+/// A server that refuses who the client is in KMIP 2.1, answers what cannot be read, and
+/// then refuses the version in 1.4: what it refused first is what is told.
+#[test]
+fn negotiation_tells_a_refusal_that_is_not_of_the_version() {
+    let version = || in_1_4(&failure(Version::V2_0, ResultReason::InvalidMessage));
+    let stranger = failure(Version::V2_1, ResultReason::AuthenticationNotSuccessful);
+    let unsupported = failure(Version::V2_1, ResultReason::UnsupportedProtocolVersion);
+    let odd = failure(Version::V2_1, ResultReason::InvalidMessage);
+    let done = ResponseBatchItem::success(Operation::DiscoverVersions, vec![]);
+    let unreadable = in_1_4(&response(Version::V2_1, vec![done]));
+    for (answers, kind) in [
+        ([stranger.clone(), version(), version()], ErrorKind::Server),
+        ([version(), stranger.clone(), version()], ErrorKind::Server),
+        ([odd, unreadable.clone(), version()], ErrorKind::Server),
+        (
+            [stranger.clone(), version(), unsupported.clone()],
+            ErrorKind::Server,
+        ),
+        (
+            [unsupported.clone(), version(), version()],
+            ErrorKind::NoCommonVersion,
+        ),
+        (
+            [version(), version(), unsupported],
+            ErrorKind::NoCommonVersion,
+        ),
+        (
+            [unreadable, version(), version()],
+            ErrorKind::NoCommonVersion,
+        ),
+    ] {
+        let error = Client::negotiate(InTurn(answers.to_vec())).unwrap_err();
+        assert_eq!(error.kind(), kind, "{error}");
+        if kind == ErrorKind::Server {
+            assert!(!error.to_string().contains("Unsupported"), "{error}");
+        }
+        #[cfg(feature = "tokio")]
+        {
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .enable_time()
+                .build()
+                .unwrap();
+            let client = kmipkit::aio::Client::negotiate(InTurn(answers.to_vec()));
+            assert_eq!(runtime.block_on(client).unwrap_err().kind(), kind);
+        }
+    }
+}
+
+/// The refusal says the version in every encoding: what is wrong is not a form of JSON
+/// or XML.
+#[test]
+fn a_refusal_in_another_version_has_the_same_hint_in_every_encoding() {
+    struct Speaks(Encoding);
+    impl Transport for Speaks {
+        fn exchange(&mut self, _request: &[u8]) -> Result<Vec<u8>, transport::Error> {
+            let mut item = ResponseBatchItem::success(Operation::Destroy, vec![]);
+            item.result_status = ResultStatus::OperationFailed.into();
+            item.result_reason = Some(ResultReason::InvalidMessage.into());
+            (item.payload, item.result_message) = (None, Some("it cannot be read".into()));
+            Ok(in_1_4(&response(Version::V2_1, vec![item])))
+        }
+        fn encoding(&self) -> Option<Encoding> {
+            Some(self.0)
+        }
+    }
+    let [ttlv, json, xml] = [Encoding::Ttlv, Encoding::Json, Encoding::Xml].map(|encoding| {
+        let mut client = Client::over(Speaks(encoding), Version::V2_1);
+        client.destroy("key").send().unwrap_err().hint().unwrap()
+    });
+    assert!(ttlv.contains("a version of KMIP that this library does not speak"));
+    assert_eq!((&json, &xml), (&ttlv, &ttlv));
+}
+
+/// A transport of the program that does not say its encoding: the hint of the forms of
+/// JSON and XML is that of a refusal in a version that the library speaks.
+#[test]
+fn a_refusal_in_another_version_over_an_encoding_nobody_said() {
+    let mut item = ResponseBatchItem::success(Operation::Destroy, vec![]);
+    item.result_status = ResultStatus::OperationFailed.into();
+    item.result_reason = Some(ResultReason::InvalidField.into());
+    item.payload = None;
+    item.result_message = Some("unknown enumeration value: \"SHA_256\"".into());
+    let answer = response(Version::V2_1, vec![item]);
+    let [hint, other] = [answer.clone(), in_1_4(&answer)].map(|answer| {
+        let mut client = Client::over(Canned(answer), Version::V2_1);
+        client.destroy("key").send().unwrap_err().hint().unwrap()
+    });
+    assert!(hint.contains("JSON"), "{hint}");
+    assert_eq!(other, hint);
+}
+
+/// Gives each answer once, in order.
+struct InTurn(Vec<Vec<u8>>);
+
+impl Transport for InTurn {
+    fn exchange(&mut self, _request: &[u8]) -> Result<Vec<u8>, transport::Error> {
+        Ok(self.0.remove(0))
+    }
+}
+
+#[cfg(feature = "tokio")]
+impl kmipkit::aio::AsyncTransport for InTurn {
+    fn exchange_keeping_text<'a>(&'a mut self, request: &'a [u8]) -> kmipkit::aio::Exchange<'a> {
+        let ttlv = Transport::exchange(self, request);
+        Box::pin(async move {
+            Ok(transport::Received {
+                ttlv: ttlv?,
+                text: None,
+            })
+        })
+    }
+}
+
+/// Nothing of an answer in another version is read but a refusal, and one that is not
+/// as KMIP writes it is none.
+#[test]
+fn an_answer_in_another_version_is_read_only_if_all_of_it_is_a_refusal() {
+    let refused = |id: &[u8]| {
+        let mut item = ResponseBatchItem::success(Operation::Destroy, vec![]);
+        item.result_status = ResultStatus::OperationFailed.into();
+        item.result_reason = Some(ResultReason::PermissionDenied.into());
+        (item.payload, item.unique_batch_item_id) = (None, Some(id.to_vec()));
+        item
+    };
+    let mut done = ResponseBatchItem::success(Operation::Destroy, vec![]);
+    done.unique_batch_item_id = Some(vec![2]);
+    let mut pending = refused(&[1]);
+    pending.result_status = ResultStatus::OperationPending.into();
+    let send = |answer: Vec<u8>| {
+        let mut client = Client::over(Canned(answer), Version::V2_1);
+        client.destroy("key").send().unwrap_err().kind()
+    };
+    let answer = |items| in_1_4(&response(Version::V2_1, items));
+    assert_eq!(send(answer(vec![refused(&[1])])), ErrorKind::Server);
+    // More answers than requests, and the answer to another request.
+    assert_eq!(
+        send(answer(vec![refused(&[1]), refused(&[2])])),
+        ErrorKind::InvalidResponse
+    );
+    let mut other = refused(&[1]);
+    other.operation = Some(Operation::Get.into());
+    assert_eq!(
+        send(answer(vec![other.clone()])),
+        ErrorKind::InvalidResponse
+    );
+    // A batch: a refusal of each request, or one of the message.
+    let mut whole = refused(&[1]);
+    whole.operation = None;
+    for (items, kind) in [
+        (vec![refused(&[1]), refused(&[2])], ErrorKind::Server),
+        (vec![whole.clone()], ErrorKind::Server),
+        (vec![refused(&[1])], ErrorKind::InvalidResponse),
+        (vec![refused(&[1]), other], ErrorKind::InvalidResponse),
+    ] {
+        let mut client = Client::over(Canned(answer(items)), Version::V2_1);
+        let mut batch = client.batch();
+        for key in ["a", "b"] {
+            let request = DestroyRequest {
+                unique_identifier: Some(key.into()),
+            };
+            batch.add(&request).unwrap();
+        }
+        assert_eq!(batch.send().unwrap_err().kind(), kind);
+    }
+    assert_eq!(send(answer(vec![whole])), ErrorKind::Server);
+    assert_eq!(
+        send(answer(vec![refused(&[1]), done])),
+        ErrorKind::InvalidResponse
+    );
+    assert_eq!(send(answer(vec![pending])), ErrorKind::InvalidResponse);
+    // Without its Time Stamp.
+    let mut odd = ttlv::decode(&answer(vec![refused(&[1])])).unwrap();
+    let Value::Structure(parts) = &mut odd.value else {
+        unreachable!()
+    };
+    let Value::Structure(header) = &mut parts[0].value else {
+        unreachable!()
+    };
+    header.retain(|field| field.tag != Tag::TimeStamp);
+    assert_eq!(
+        send(ttlv::encode(&odd).unwrap()),
+        ErrorKind::InvalidResponse
+    );
 }
 
 /// The first question was sent, whatever happens to the second.

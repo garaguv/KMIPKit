@@ -58,7 +58,8 @@ What the providers ask for was read in their own pages on 2026-12-22:
 - **Wrapping in the program**, for a KMS that does not wrap with RSA (Utimaco ESKM is one): the KMS would give
   the key wrapped with an AES key the program knows, or that AES key encrypted with *Encrypt*. In both cases
   the program can open the key, which is what this is for avoiding.
-- **The one-step method that Cosmian KMS adds** for RSA AES key wrap. The two *Get* are standard, and it does them.
+- **The one-step method that Eviden KMS (formerly Cosmian KMS) adds** for RSA AES key wrap. The
+  two *Get* are standard, and it does them.
 - **Calling the clouds.** Three SDK, their credentials and their versions, to save two commands.
 - **A list of providers to extend.** Three `match` do.
 - **Post-quantum keys for Google**, which are imported with HPKE: KMIP has no wrapping for it.

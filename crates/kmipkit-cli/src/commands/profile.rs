@@ -59,8 +59,19 @@ fn list(_: &Args, settings: &Settings) -> Result<Done, Failure> {
     settings.names()?;
     let (mut all, mut text) = (Vec::new(), String::new());
     for table in profiles::tables() {
+        // Not one that the file of --profile-file takes the place of.
+        let given = |version: &String| {
+            profiles::find(table.product, version)
+                .is_ok_and(|profile| std::ptr::eq(profile.table(), table))
+        };
+        if !versions(table).iter().any(given) {
+            continue;
+        }
         let versions = versions(table);
-        let line = format!("{}  {}", table.product, versions.join(", "));
+        let mut line = format!("{}  {}", table.product, versions.join(", "));
+        if table.entries.is_empty() && table.vendor.is_none() {
+            line.push_str("  (needs nothing beyond KMIP)");
+        }
         text.push_str(&(one_line(&line) + "\n"));
         all.push(json!({"product": table.product, "versions": versions,
             "vendor": table.vendor.map(|vendor| vendor.product),
@@ -105,7 +116,7 @@ fn show(args: &Args, settings: &Settings) -> Result<Done, Failure> {
                 "standard": note.standard, "evidence": note.tested}}),
         );
     }
-    if all.is_empty() {
+    if all.is_empty() && table.vendor.is_none() {
         text.push_str("it needs nothing beyond KMIP\n");
     }
     Ok(Done::ok(

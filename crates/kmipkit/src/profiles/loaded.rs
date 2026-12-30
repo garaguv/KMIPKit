@@ -118,8 +118,10 @@ pub fn validate(text: &str) -> Result<(), Error> {
 /// twice gives the table of the first load, and a file that says exactly
 /// what a built-in profile says gives the built-in table. A profile of a
 /// product and version the library already has, which says something
-/// else, is refused ([`Error::Load`]): the library never holds two
-/// profiles for one server, and never replaces one. So is a file that is
+/// else, is refused ([`Error::Load`]): a loaded profile never replaces
+/// another, nor a built-in one, unless the built-in one says nothing (no
+/// setting, no vendor and no way to identify the server). [`find`](super::find)
+/// then gives the loaded one. So is refused a file that is
 /// not in the format (what is wrong, the line and the key), and one more
 /// once [`MAX_LOADED`] are loaded.
 ///
@@ -216,9 +218,15 @@ fn load(text: &str, path: Option<&Path>) -> Result<&'static Table, Error> {
         .copied()
         .chain(registry.tables.iter().copied())
         .collect();
-    for table in existing.iter().filter(|table| table.name == name) {
+    // The loaded ones first: they win over a built-in one that says nothing.
+    for table in existing.iter().rev().filter(|table| table.name == name) {
         if same(&file, table) {
             return Ok(table);
+        }
+        let says_nothing =
+            table.entries.is_empty() && table.vendor.is_none() && table.identifies.is_none();
+        if table.built_in && says_nothing {
+            continue;
         }
         if let Some(both) = versions.iter().find(|v| table.versions.contains(v)) {
             let origin = if table.built_in { "built in" } else { "loaded" };

@@ -170,6 +170,11 @@ int32_t kit_key_bits(uint32_t algorithm, size_t bytes);
 /* Register and Activate: a symmetric key the check knows the bytes of. */
 bool kit_register_symmetric(session *s, uint32_t algorithm, kmip_bytes material, uint32_t usage,
                             const char **id);
+/* The same, with these Cryptographic Parameters as an attribute of the key;
+ * NULL for none. */
+bool kit_register_symmetric_with(session *s, uint32_t algorithm, kmip_bytes material,
+                                 uint32_t usage, const crypto_parameters *parameters,
+                                 const char **id);
 /* Create Key Pair, leaving both keys Pre-Active. `bits` 0 and `curve` 0
  * leave Cryptographic Length and Cryptographic Domain Parameters out. */
 bool kit_create_key_pair(session *s, uint32_t algorithm, int32_t bits, uint32_t curve,
@@ -193,6 +198,16 @@ bool kit_attributes(session *s, const char *id, const uint32_t *tags, size_t cou
 /* Get Attributes: the one attribute with this tag; NULL if the object does
  * not have it. */
 bool kit_attribute(session *s, const char *id, uint32_t tag, const kmip_item **found);
+/* Whether the attempt failed because the server says that it does not have the
+ * object, and not that this client may not see it. */
+bool was_gone(session *s);
+/* What AES-GCM gave is as it was asked for: a tag of 16 bytes, and an IV. */
+bool is_sealed(session *s, kmip_bytes iv, kmip_bytes tag);
+/* Tracks those of `found`, what Locate gives by a Name that only this check
+ * uses, that have it. A server may give others too, which are not of the
+ * check: they are told, and never destroyed. */
+bool track_named(session *s, const kmip_locate_response *found, const char *name,
+                 const char *wanted);
 /* Get Attributes: the State of an object. */
 bool kit_state(session *s, const char *id, uint32_t *state);
 /* Fails unless the object is in `expected` state. */

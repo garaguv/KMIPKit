@@ -146,13 +146,22 @@ static bool create_with(session *s, const kmip_item *attribute, const char **id)
     kmip_attributes_add_enumeration(attributes, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
                                     KMIP_CRYPTOGRAPHIC_ALGORITHM_AES);
     kmip_attributes_add_integer(attributes, KMIP_TAG_CRYPTOGRAPHIC_LENGTH, 256);
-    kmip_attributes_add_item(attributes, kmip_item_clone(attribute));
+    /* The server sets the Protection Storage Mask (KMIP 2.1, 4.44): the client
+     * says in Protection Storage Masks which it takes, here each one of these. */
+    static const uint32_t MASKS[] = {KMIP_PROTECTION_STORAGE_MASK_SOFTWARE,
+                                     KMIP_PROTECTION_STORAGE_MASK_HARDWARE};
+    kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
+    if (kmip_item_tag(attribute) == KMIP_TAG_PROTECTION_STORAGE_MASK) {
+        request.protection_storage_masks.items = MASKS;
+        request.protection_storage_masks.count = sizeof MASKS / sizeof MASKS[0];
+    } else {
+        kmip_attributes_add_item(attributes, kmip_item_clone(attribute));
+    }
     /* A key has one Cryptographic Usage Mask: the one being tried, if that
      * is the attribute. */
     if (kmip_item_tag(attribute) != KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK) {
         kmip_attributes_add_mask(attributes, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK, CIPHER_USAGE);
     }
-    kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
     request.object_type = KMIP_OBJECT_TYPE_SYMMETRIC_KEY;
     request.attributes = attributes;
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
@@ -423,10 +432,10 @@ static const client_attribute CLIENT_ATTRIBUTES[] = {
      .number = 86400,
      .settable = ALWAYS},
     {.row = "Protection Storage Mask",
-     .printed = "ProtectionStorageMask(ProtectionStorageMask(9))",
+     .printed = "ProtectionStorageMask(ProtectionStorageMask(3))",
      .tag = KMIP_TAG_PROTECTION_STORAGE_MASK,
      .kind = VALUE_MASK,
-     .number = KMIP_PROTECTION_STORAGE_MASK_SOFTWARE | KMIP_PROTECTION_STORAGE_MASK_ON_SYSTEM,
+     .number = KMIP_PROTECTION_STORAGE_MASK_SOFTWARE | KMIP_PROTECTION_STORAGE_MASK_HARDWARE,
      .settable = AT_CREATION},
     {.row = "Quantum Safe",
      .printed = "QuantumSafe(true)",
@@ -587,11 +596,61 @@ static bool set_on_an_existing_object(session *s, const void *argument)
     return expect_attribute(s, id, attribute);
 }
 
+/* Every object has a Protection Storage Mask, so that there is none without it:
+ * a key is found by the mask it has, and not by the other one. */
+static bool locate_by_storage(session *s, const kmip_item *attribute)
+{
+    const char *id = NULL;
+    item_array found;
+    if (!create_with(s, attribute, &id) ||
+        !read_attribute(s, id, reference_to(s, attribute), &found)) {
+        return false;
+    }
+    const kmip_item *its = items_get(found, KMIP_TAG_PROTECTION_STORAGE_MASK);
+    if (!ensure(s, its != NULL, "Get Attributes does not return the attribute") ||
+        !ensure(s, has((item_array){&its, 1}, attribute), "it has %s", item_line(s, its))) {
+        return false;
+    }
+    int32_t mine = 0, asked = 0;
+    kmip_item_get_integer(its, &mine);
+    kmip_item_get_integer(attribute, &asked);
+    /* One that has both is not found by a third. */
+    int32_t other = asked & ~mine;
+    if (other == 0) {
+        other = (int32_t)KMIP_PROTECTION_STORAGE_MASK_ON_PROCESSOR;
+    }
+    const int32_t masks[] = {mine, other};
+    for (size_t i = 0; i < 2; i++) {
+        kmip_attributes *wanted = keep_attributes(s);
+        kmip_attributes_add_mask(wanted, KMIP_TAG_PROTECTION_STORAGE_MASK, (uint32_t)masks[i]);
+        kmip_locate_request request = KMIP_LOCATE_REQUEST_INIT;
+        request.attributes = wanted;
+        kmip_locate_response located = KMIP_LOCATE_RESPONSE_INIT;
+        if (!GO(s, "Locate", kmip_locate, &request, &located)) {
+            return false;
+        }
+        bool there = false;
+        for (size_t each = 0; each < located.unique_identifiers.count; each++) {
+            const char *text = located.unique_identifiers.items[each].text;
+            there = there || (text != NULL && strcmp(text, id) == 0);
+        }
+        if (!ensure(s, there == (i == 0),
+                    "Locate by the Protection Storage Mask %d %s the key, which has %d",
+                    (int)masks[i], i == 0 ? "does not find" : "finds", (int)mine)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 static bool locate_by(session *s, const void *argument)
 {
     const kmip_item *attribute = attribute_of(s, argument);
     const client_attribute *wanted_attribute = argument;
     const char *with = NULL, *without = NULL;
+    if (wanted_attribute->tag == KMIP_TAG_PROTECTION_STORAGE_MASK) {
+        return locate_by_storage(s, attribute);
+    }
     if (wanted_attribute->tag == KMIP_TAG_ROTATE_NAME && session_flexible(s)) {
         if (!kit_create_aes(s, 256, CIPHER_USAGE, &with)) {
             return false;
@@ -640,9 +699,11 @@ static void set_by_the_client(session *s)
     size_t count = sizeof CLIENT_ATTRIBUTES / sizeof CLIENT_ATTRIBUTES[0];
     for (size_t i = 0; i < count; i++) {
         const client_attribute *attribute = &CLIENT_ATTRIBUTES[i];
-        char *sent = format_text(
-            "Create (AES-256, the attribute %s); Get Attributes (the attribute)",
-            attribute->printed);
+        bool storage = attribute->tag == KMIP_TAG_PROTECTION_STORAGE_MASK;
+        char *given = storage ? format_text("Protection Storage Masks: Software, Hardware")
+                              : format_text("the attribute %s", attribute->printed);
+        char *sent =
+            format_text("Create (AES-256, %s); Get Attributes (the attribute)", given);
         /* [attributes/set-with-create]
          * The server keeps the attribute that the Create gives, and Get Attributes gives it back
          * with the same value.
@@ -692,13 +753,19 @@ static void set_by_the_client(session *s)
             free(sent);
         }
 
-        char *variant = format_text("by %s", attribute->row);
-        sent = format_text("Create (AES-256, the attribute %s); Create another without it; "
-                           "Locate (the attribute)",
-                           attribute->printed);
+        /* Another check looks for a key by its name alone. */
+        char *variant = format_text("by %s%s", attribute->row,
+                                    strcmp(attribute->row, "Name") == 0
+                                        ? ", beside a key without it"
+                                        : "");
+        sent = format_text("Create (AES-256, %s); %s", given,
+                           storage ? "Get Attributes (the attribute); Locate (the attribute); "
+                                     "Locate (the other mask, which must not find it)"
+                                   : "Create another without it; Locate (the attribute)");
+        free(given);
         /* [operations/locate/by-attribute]
          * Of two keys, Locate finds the one that has the attribute, and not the other.
-         * It makes 27 checks: by Activation Date | by Alternative Name | by Application Specific
+         * It makes 28 checks: by Activation Date | by Alternative Name | by Application Specific
          * Information | by Comment | and more.
          * KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
          * It sends, in KMIP 2.1, for by Activation Date (in the others change ActivationDate,
@@ -989,7 +1056,8 @@ static bool is_active(const kmip_item *attribute)
 
 static bool is_destroyed(const kmip_item *attribute)
 {
-    return is_enumeration(attribute, KMIP_STATE_DESTROYED);
+    return is_enumeration(attribute, KMIP_STATE_DESTROYED) ||
+           is_enumeration(attribute, KMIP_STATE_DESTROYED_COMPROMISED);
 }
 
 typedef struct server_attribute {
@@ -1109,7 +1177,14 @@ static bool set_by_the_server_body(session *s, const void *argument)
     if (wanted->expected == NULL) {
         return true;
     }
-    return ensure(s, wanted->expected(attribute), "the attribute is %s", item_line(s, attribute));
+    /* In KMIP 3.0 Revoke leaves the object Compromised whatever the reason
+     * (6.1.51), and State only for a compromise (4.67). */
+    bool compromised = wanted->tag == KMIP_TAG_STATE &&
+                       is_enumeration(attribute, KMIP_STATE_DESTROYED_COMPROMISED);
+    return ensure(s,
+                  wanted->expected(attribute) &&
+                      (!compromised || session_version(s) >= KMIP_VERSION_3_0),
+                  "the attribute is %s", item_line(s, attribute));
 }
 
 static void set_by_the_server(session *s)

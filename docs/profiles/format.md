@@ -49,7 +49,7 @@ settings:
       evidence: masks_are_written_by_name_unless_told (codec/tests.rs)
 ```
 
-The profile of Cosmian KMS,
+The profile of Eviden KMS (formerly Cosmian KMS),
 [`profiles/cosmian-kms/profile.yaml`](../../profiles/cosmian-kms/profile.yaml),
 is a complete one.
 
@@ -67,9 +67,9 @@ keeps them); a value marked "one line" may not.
 | `product` | yes | The product, as people call it (`Cosmian KMS`); one line, with at least one ASCII letter or digit. Its **name** is the same in lower case with `_` for every run of characters that are not ASCII letters or digits (`cosmian_kms`); a built-in profile's directory is the name with `-` (`cosmian-kms/`), and its Rust function the name. |
 | `vendor` | no | The vendor tables of the product's own items, by the name of their directory in [`vendors/`](../../vendors/README.md) (`cosmian`): one the library has. A connection with the profile is then told the product, so that its items are read by name in JSON and XML ([vendors](../vendors.md)). |
 | `identifies` | no | How the answer to *Query* names the product, for [detection](../profiles.md#detecting-the-profile-of-a-server). A mapping, below. |
-| `versions` | yes | The versions of the product the profile was prepared for: a list of at least one `major.minor.patch`, each once. Any other version is refused by the library, never guessed. |
+| `versions` | yes | The versions of the product the profile was prepared for: a list of at least one `major.minor.patch`, each once. Any other version is refused by the library, never guessed. One with a suffix (`0.10.0-rc.1`) is written without it (`0.10.0`), and `source` says which was measured. |
 | `source` | yes | Where what the profile says was measured. |
-| `settings` | yes | A list of rows, below; it may be empty (`[]`). |
+| `settings` | yes | A list of rows, below; it may be empty (`[]`): the product was measured and needs nothing beyond KMIP. |
 
 `identifies`:
 
@@ -189,7 +189,8 @@ A loaded profile belongs to the library for as long as the program runs:
 `find` and detection see it as they see the built-in ones. Loading the same
 profile twice gives the first; a profile of a product and version the
 library already has is refused unless it says exactly the same (the file of
-a built-in profile, loaded, gives the built-in one); a program loads at
+a built-in profile, loaded, gives the built-in one) or that one is built in and
+says nothing (no setting, no vendor, no `identifies`), and then the one loaded wins, from 1.6.1 on; a program loads at
 most 256 profile files.
 Loaded once, it also serves [crypto-agility](../agility.md), from 1.6.0 on, whichever of the two libraries is used first
 (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`).

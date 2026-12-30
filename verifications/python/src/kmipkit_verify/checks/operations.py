@@ -600,8 +600,8 @@ def destroy_pre_active(s: Session, argument: Any) -> bool:
             state == State.DESTROYED,
             f"the State after Destroy is {s.enum_name(Tag.STATE, state)}",
         )
-    # A server may forget a destroyed object altogether.
-    if not s.was_refused():
+    # A server may forget a destroyed object altogether, and says so.
+    if not kit.was_gone(s):
         return False
     s.note(f"Get Attributes after Destroy: {s.refusal_reason()}")
     s.forgive()
@@ -2116,6 +2116,8 @@ def encrypt_gcm(s: Session, argument: Any) -> bool:
         return s.fail_wrong("no IV/Counter/Nonce in the response")
     if encrypted.authenticated_encryption_tag is None:
         return s.fail_wrong("no Authenticated Encryption Tag in the response")
+    if not kit.is_sealed(s, encrypted.iv_counter_nonce, encrypted.authenticated_encryption_tag):
+        return False
     opened = local.open_aead(
         local.aes_gcm(material),
         material,

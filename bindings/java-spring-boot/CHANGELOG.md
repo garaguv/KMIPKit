@@ -13,6 +13,19 @@ and a release gathers those files here, under its version and its date
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-30
+
+### Added
+
+- The setting `kmipkit.profile` takes `keytend-kmip-server 0.10.0` and `PyKMIP 0.11.0`
+  ([profiles](../../docs/profiles.md#profiles)). They set nothing: those servers were measured and need nothing beyond
+  KMIP, and a connection with one is the same as without it.
+
+### Changed
+
+- It brings the client of KMIPKit 1.6.1, which says why a server refused a request, and in which version, when it
+  answers in one that the library does not speak ([the kinds of error](../../docs/diagnostics.md#error-kinds)).
+
 ## [1.6.0] - 2026-12-30
 
 ### Added
@@ -165,7 +178,8 @@ and a release gathers those files here, under its version and its date
   code; the health indicator `kmipkit` with Actuator. A wrong setting stops
   the start with its name.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-spring-boot-v1.6.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/java-spring-boot-v1.6.1...HEAD
+[1.6.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.1
 [1.6.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0
 [1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0

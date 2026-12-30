@@ -33,7 +33,7 @@ What KMIP and the servers give was measured first. KMIP 2.1 and 3.0 have
 and *Set Constraints*, which the specification applies only to "operations
 that create Managed Objects" (KMIP 3.0 §7.6, *Constraint*). There is no rule
 by algorithm on *Encrypt* or *Sign*. Utimaco ESKM accepts both operations;
-Cosmian KMS has neither. *Quantum Safe* exists, but no server we test
+Eviden KMS (formerly Cosmian KMS) has neither. *Quantum Safe* exists, but no server we test
 evaluates it. *Re-key* and *Re-key Key Pair* work on both servers and carry
 the *Name* to the new key, with links both ways. So the standard covers
 part of what is wanted, servers cover less, and a layer in the client is
@@ -121,7 +121,7 @@ policy store, shared by the clients and pools given it, reads from:
 - a folder;
 - a KMIP server, where each policy is an *Opaque Object* found by name:
   the central server of point 5, or the KMS itself if the program wants it
-  and the server keeps such objects (Cosmian KMS and Utimaco ESKM do).
+  and the server keeps such objects (Eviden KMS and Utimaco ESKM do).
 
 Given an interval, the store starts one thread of its own and, at each
 interval, compares each policy's fingerprint with the one it holds (SHA-256
@@ -248,7 +248,7 @@ first.
 - The test server must grow: *Re-key*, the *Rotate* attributes, *Ephemeral*
   in a batch, *Opaque Object*, and sending *Put* and *Notify*.
 - Some behaviour depends on the server and is measured before it is relied
-  on: what *Re-key* does to the old key (Cosmian deactivates it at once,
+  on: what *Re-key* does to the old key (Eviden KMS deactivates it at once,
   so there is no overlap), which rotation attributes a server returns, and
   whether it enforces constraints and dates at all. Where servers differ,
   the choice is a setting, with an entry in each server's profile.

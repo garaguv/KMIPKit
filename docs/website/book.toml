@@ -58,3 +58,9 @@ enable = false
 
 [output.html.search.chapter."docs/interop/pqctoday-kmip-0.17.0.md"]
 enable = false
+
+[output.html.search.chapter."docs/interop/pykmip-0.11.0.md"]
+enable = false
+
+[output.html.search.chapter."docs/interop/keytend-kmip-server-0.10.0-rc.1.md"]
+enable = false

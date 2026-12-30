@@ -672,7 +672,8 @@ kmip_status connection_destroy(void *client, const char *id);
  * those that were not tried are there too. */
 bool connection_destroy_all(void *client, const strings *ids, strings *left);
 /* Whether the server still has an object it did not destroy: it answers for
- * it with a State other than the destroyed ones. */
+ * it with a State other than the destroyed ones, or does not say that it has
+ * it no more. */
 bool connection_exists(void *client, const char *id);
 /* Destroys an object or, if that fails, obliterates it. Returns whether
  * either did it. */

@@ -58,16 +58,14 @@ func answerRefused(answer error) bool {
 
 // ---- Building and sending a batch ----------------------------------------------
 
-// batchCreate is Create of an AES key with a Name and, if usage is not 0,
-// a Cryptographic Usage Mask.
+// batchCreate is Create of an AES key with a Name and a Cryptographic Usage
+// Mask.
 func batchCreate(bits int32, name string, usage kmipkit.CryptographicUsageMask) *kmipkit.CreateRequest {
 	attributes := kmipkit.NewAttributes().
 		Add(kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, kmipkit.CryptographicAlgorithmAES)).
 		AddInteger(kmipkit.TagCryptographicLength, bits).
-		AddName(name, 0)
-	if usage != 0 {
-		attributes.Add(kmipkit.Mask(kmipkit.TagCryptographicUsageMask, usage))
-	}
+		AddName(name, 0).
+		Add(kmipkit.Mask(kmipkit.TagCryptographicUsageMask, usage))
 	return &kmipkit.CreateRequest{ObjectType: kmipkit.ObjectTypeSymmetricKey, Attributes: attributes}
 }
 
@@ -110,13 +108,16 @@ func (s *session) objectExists(id string) bool {
 	if _, ok := s.attributes(id); ok {
 		return true
 	}
-	// The library may not be able to read them: by hand, then. Neither
-	// failure is the check's.
+	// The library may not be able to read them: by hand, then.
 	s.forgive()
 	if _, ok := s.allAttributes(id); ok {
 		return true
 	}
-	s.forgive()
+	// Only a server that says that it does not have it tells that it does not:
+	// another failure says nothing of the object, and is that of the check.
+	if s.wasGone() {
+		s.forgive()
+	}
 	return false
 }
 
@@ -173,11 +174,16 @@ func batchResponseAsJSON(results *kmipkit.BatchResults) (string, bool) {
 	if json := results.Raw(kmipkit.EncodingJSON); len(json) > 0 {
 		return string(json), true
 	}
-	ttlv := results.Raw(kmipkit.EncodingTTLV)
-	if ttlv == nil {
+	encoding := kmipkit.EncodingXML
+	raw := results.Raw(encoding)
+	if len(raw) == 0 {
+		encoding = kmipkit.EncodingTTLV
+		raw = results.Raw(encoding)
+	}
+	if len(raw) == 0 {
 		return "", false
 	}
-	message, err := kmipkit.Decode(kmipkit.EncodingTTLV, ttlv)
+	message, err := kmipkit.Decode(encoding, raw)
 	if err != nil {
 		return "", false
 	}
@@ -263,10 +269,10 @@ func (s *session) sendBatchWithAFailure(option kmipkit.BatchErrorContinuationOpt
 	}
 	batch.ErrorContinuation = option
 	out := batchWithAFailure{lastName: secondName, firstCreated: &kmipkit.CreateResponse{}, lastCreated: &kmipkit.CreateResponse{}}
-	firstReceipt := s.addTo(batch, batchCreate(256, firstName, 0), out.firstCreated)
+	firstReceipt := s.addTo(batch, batchCreate(256, firstName, cipherUsage), out.firstCreated)
 	missingReceipt := s.addTo(batch, &kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(noSuchObject)},
 		&kmipkit.GetResponse{})
-	lastReceipt := s.addTo(batch, batchCreate(256, secondName, 0), out.lastCreated)
+	lastReceipt := s.addTo(batch, batchCreate(256, secondName, cipherUsage), out.lastCreated)
 	results, ok := s.sendBatch("Batch", batch)
 	if !ok {
 		return out, false
@@ -306,9 +312,7 @@ func batchStop(option kmipkit.BatchErrorContinuationOption) checkBody {
 		if !ok {
 			return false
 		}
-		for _, id := range found.UniqueIdentifiers {
-			s.track(id.Text)
-		}
+		s.trackNamed(found.UniqueIdentifiers, sent.lastName)
 		if !s.ensure(len(found.UniqueIdentifiers) == 0,
 			"the server performed the request after the one that failed") {
 			return false
@@ -359,7 +363,7 @@ func batchUndo(s *session) bool {
 	}
 	batch.ErrorContinuation = kmipkit.BatchErrorContinuationOptionUndo
 	created := &kmipkit.CreateResponse{}
-	createdReceipt := s.addTo(batch, batchCreate(256, name, 0), created)
+	createdReceipt := s.addTo(batch, batchCreate(256, name, cipherUsage), created)
 	missingReceipt := s.addTo(batch, &kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(noSuchObject)},
 		&kmipkit.GetResponse{})
 	results, ok := s.sendBatch("Batch", batch)
@@ -580,6 +584,7 @@ func messageBatches(s *session) {
 	//             <NameValue type="TextString" value="$NAME_0"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -602,6 +607,7 @@ func messageBatches(s *session) {
 	//             <NameValue type="TextString" value="$NAME_1"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -638,6 +644,7 @@ func messageBatches(s *session) {
 	//             <NameValue type="TextString" value="$NAME_0"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -660,6 +667,7 @@ func messageBatches(s *session) {
 	//             <NameValue type="TextString" value="$NAME_1"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -694,6 +702,7 @@ func messageBatches(s *session) {
 	//             <NameValue type="TextString" value="$NAME_0"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -716,6 +725,7 @@ func messageBatches(s *session) {
 	//             <NameValue type="TextString" value="$NAME_1"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -751,6 +761,7 @@ func messageBatches(s *session) {
 	//             <NameValue type="TextString" value="$NAME_0"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>

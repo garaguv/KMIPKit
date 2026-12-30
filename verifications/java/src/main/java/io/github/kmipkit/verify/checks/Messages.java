@@ -282,13 +282,11 @@ public final class Messages {
         }
     }
 
-    /** Create of an AES key with a Name and, if {@code usage} is not 0, a Cryptographic Usage Mask. */
+    /** Create of an AES key with a Name and a Cryptographic Usage Mask. */
     private static CreateRequest create(int bits, String name, int usage) {
         Attributes attributes = new Attributes().addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
-            .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, bits).addName(name);
-        if (usage != 0) {
-            attributes.addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, usage);
-        }
+            .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, bits).addName(name)
+            .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, usage);
         return new CreateRequest().objectType(ObjectType.SYMMETRIC_KEY).attributes(attributes);
     }
 
@@ -313,19 +311,25 @@ public final class Messages {
         }
     }
 
-    /** Whether the object exists, by asking for its attributes. */
-    private static boolean exists(Session s, String id) {
+    /**
+     * Whether the object exists, by asking for its attributes. Only a server
+     * that says that it does not have it tells that it does not: another failure
+     * says nothing of the object, and is that of the check.
+     */
+    private static boolean exists(Session s, String id) throws Fail {
         try {
             Kit.attributes(s, id);
             return true;
         } catch (Fail standard) {
             // The library may not be able to read them: by hand, then.
-            // Neither failure is the check's.
         }
         try {
             Kit.allAttributes(s, id);
             return true;
         } catch (Fail tolerant) {
+            if (!Kit.isGone(tolerant)) {
+                throw tolerant;
+            }
             return false;
         }
     }
@@ -377,12 +381,13 @@ public final class Messages {
         if (json != null && json.length > 0) {
             return new String(json, StandardCharsets.UTF_8);
         }
-        byte[] ttlv = results.rawTtlv();
-        if (ttlv == null) {
+        boolean xml = results.rawXml() != null && results.rawXml().length > 0;
+        byte[] raw = xml ? results.rawXml() : results.rawTtlv();
+        if (raw == null || raw.length == 0) {
             return null;
         }
         try {
-            return new String(Item.decode(Encoding.TTLV, ttlv).encode(Encoding.JSON), StandardCharsets.UTF_8);
+            return new String(Item.decode(xml ? Encoding.XML : Encoding.TTLV, raw).encode(Encoding.JSON), StandardCharsets.UTF_8);
         } catch (KmipException e) {
             return null;
         }
@@ -459,9 +464,9 @@ public final class Messages {
             if (option != 0) {
                 onError(batch, option);
             }
-            Receipt<CreateResponse> firstReceipt = add(batch, create(256, firstName, 0));
+            Receipt<CreateResponse> firstReceipt = add(batch, create(256, firstName, Kit.CIPHER_USAGE));
             Receipt<GetResponse> missingReceipt = add(batch, new GetRequest().uniqueIdentifier(NO_SUCH_OBJECT));
-            Receipt<CreateResponse> lastReceipt = add(batch, create(256, secondName, 0));
+            Receipt<CreateResponse> lastReceipt = add(batch, create(256, secondName, Kit.CIPHER_USAGE));
             BatchResults results = send(s, "Batch", batch);
             return new WithAFailure(answerOf(results, firstReceipt), answerOf(results, missingReceipt),
                 answerOf(results, lastReceipt), secondName);
@@ -485,9 +490,7 @@ public final class Messages {
                 || sent.last().error() != null && sent.last().error().kind() == ErrorKind.NOT_PERFORMED,
             "the server did not stop at the request that failed");
         List<Id> found = Operations.locate(s, new Attributes().addName(sent.lastName()));
-        for (Id id : found) {
-            s.track(id);
-        }
+        Kit.trackNamed(s, found, sent.lastName());
         Session.ensure(found.isEmpty(), "the server performed the request after the one that failed");
         Session.ensure(exists(s, sent.firstId()), "the object created before the failure does not exist");
     }
@@ -520,7 +523,7 @@ public final class Messages {
         Answer failed;
         try (Batch batch = s.client().batch()) {
             onError(batch, BatchErrorContinuationOption.UNDO);
-            Receipt<CreateResponse> createdReceipt = add(batch, create(256, name, 0));
+            Receipt<CreateResponse> createdReceipt = add(batch, create(256, name, Kit.CIPHER_USAGE));
             Receipt<GetResponse> missingReceipt = add(batch, new GetRequest().uniqueIdentifier(NO_SUCH_OBJECT));
             BatchResults results = send(s, "Batch", batch);
             created = answerOf(results, createdReceipt);
@@ -732,6 +735,7 @@ public final class Messages {
         //             <NameValue type="TextString" value="$NAME_0"/>
         //             <NameType type="Enumeration" value="UninterpretedTextString"/>
         //           </Name>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>
@@ -754,6 +758,7 @@ public final class Messages {
         //             <NameValue type="TextString" value="$NAME_1"/>
         //             <NameType type="Enumeration" value="UninterpretedTextString"/>
         //           </Name>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>
@@ -787,6 +792,7 @@ public final class Messages {
         //             <NameValue type="TextString" value="$NAME_0"/>
         //             <NameType type="Enumeration" value="UninterpretedTextString"/>
         //           </Name>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>
@@ -809,6 +815,7 @@ public final class Messages {
         //             <NameValue type="TextString" value="$NAME_1"/>
         //             <NameType type="Enumeration" value="UninterpretedTextString"/>
         //           </Name>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>
@@ -841,6 +848,7 @@ public final class Messages {
         //             <NameValue type="TextString" value="$NAME_0"/>
         //             <NameType type="Enumeration" value="UninterpretedTextString"/>
         //           </Name>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>
@@ -863,6 +871,7 @@ public final class Messages {
         //             <NameValue type="TextString" value="$NAME_1"/>
         //             <NameType type="Enumeration" value="UninterpretedTextString"/>
         //           </Name>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>
@@ -898,6 +907,7 @@ public final class Messages {
         //             <NameValue type="TextString" value="$NAME_0"/>
         //             <NameType type="Enumeration" value="UninterpretedTextString"/>
         //           </Name>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>

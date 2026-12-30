@@ -269,6 +269,33 @@ def test_a_profile_knows_only_the_versions_it_was_prepared_for() -> None:
         Profile.find("Cosmian KMS", 5)  # type: ignore[arg-type]
 
 
+@pytest.mark.parametrize(
+    ("product", "version", "name"),
+    [("keytend-kmip-server", "0.10.0", "keytend_kmip_server"), ("PyKMIP", "0.11.0", "pykmip")],
+)
+def test_common_profile_without_settings(
+    servers: Servers, product: str, version: str, name: str
+) -> None:
+    profile = Profile.find(product, version)
+    assert profile == Profile.find(name, version) and profile in Profile.all()
+    assert profile.name() == name and profile.built_in
+    assert profile.vendor() is None and profile.identifies is None
+    assert not profile.entries()
+    assert profile.settings() == Settings() and profile.negotiation() == 0
+    for encoding in (Encoding.JSON, Encoding.XML):
+        with (
+            Client(echo_options(servers, encoding, profile=profile)) as given,
+            Client(echo_options(servers, encoding)) as plain,
+        ):
+            assert create(given) == create(plain)
+    text = f"format: 1\nproduct: {name}\nversions: [{version}]\nsource: mine\nsettings: []\n"
+    Profile.load_text(text)
+    assert not Profile.find(product, version).built_in
+    assert [one.name() for one in Profile.all()].count(name) == 1
+    with pytest.raises(kmipkit.InvalidArgument):
+        Profile.load_text(text.replace("mine", "another"))
+
+
 def test_every_profile_is_listed_with_what_it_sets_and_why() -> None:
     profiles = Profile.all()
     cosmian = Profile.find("cosmian_kms", "5.30.0")

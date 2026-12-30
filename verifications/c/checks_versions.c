@@ -513,14 +513,12 @@ bool finish(session *s, const char *name, kmip_bytes correlation, unsigned *pend
     if (unfinished || !located) {
         /* The key may be there, or be made later: it is reported as left
          * behind, by its name. */
-        track_system(s, name);
+        strings_add(&s->left_behind, name);
     }
     if (!located) {
         return false;
     }
-    for (size_t i = 0; i < found.unique_identifiers.count; i++) {
-        track(s, found.unique_identifiers.items[i].text);
-    }
+    const bool own = track_named(s, &found, name, created_id);
     return ended &&
            ensure(s, found.unique_identifiers.count == 1,
                   "Poll ended, and Locate finds %zu keys with the Name",
@@ -530,7 +528,10 @@ bool finish(session *s, const char *name, kmip_bytes correlation, unsigned *pend
                       same_text(created_id, found.unique_identifiers.items[0].text),
                   "Poll answers with the %s %s, and the key created is %s",
                   enum_name(s, KMIP_TAG_OBJECT_TYPE, created_type), created_id,
-                  found.unique_identifiers.items[0].text);
+                  found.unique_identifiers.items[0].text) &&
+           ensure(s, own,
+                  "Get Attributes does not give the key that Poll answers with the Name it was "
+                  "created with");
 }
 
 static bool query_pending(session *s, const void *argument)

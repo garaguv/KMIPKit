@@ -66,8 +66,8 @@ kmipkit-probe --host kms.example.com \
 
 It tries KMIP over TLS (port 5696) and over HTTPS (port 5696 too,
 path `/kmip`) in TTLV, JSON and XML, in KMIP 3.0, 2.1 and 2.0, and leaves out
-what the server does not answer. Against Cosmian KMS 5.30.0, whose HTTPS is at another
-port (`--https-port 9998`), it takes some 20 seconds and 250 requests:
+what the server does not answer. Against Eviden KMS (formerly Cosmian KMS) 5.30.0, whose HTTPS is
+at another port (`--https-port 9998`), it takes some 20 seconds and 250 requests:
 
 ```text
 kmipkit-probe: run 3f09c2b7 against kms.example.com
@@ -231,7 +231,7 @@ the object could not be found, or what was found could not be proved to be
 the probe's, the report has its name under *Objects that may be left*, with
 the reason, and the exit code is 1. That does not mean it is there: a
 server may not have made it, or may not keep the name of every object
-(Cosmian KMS 5.30.0 keeps none of a certificate). Look for it with the
+(Eviden KMS 5.30.0 keeps none of a certificate). Look for it with the
 server's own tools.
 
 **Its ledger and its transcript are their owner's alone** (on Unix, mode
@@ -253,7 +253,7 @@ or not, and the probe does not use it. So two things may stay:
 
 With `--read-only` there is no object, and so no record: only the logs.
 
-Measured on Cosmian KMS 5.30.0 (2026-12-10), comparing its database before
+Measured on Eviden KMS 5.30.0 (2026-12-10), comparing its database before
 and after:
 
 | | After `--read-only` | After a complete run |
@@ -268,8 +268,8 @@ revocation, and the SHA-256 digest of the destroyed material) and not the
 key material, which is empty. The record of a destroyed **certificate**
 keeps the certificate itself, which is public, with the name the probe gave
 it as its subject. *Get* of any of them is refused (*Object Destroyed*),
-*Locate* does not find them, and *Get Attributes* still answers. Cosmian
-KMS has a way of its own to remove a record, outside KMIP; the probe does
+*Locate* does not find them, and *Get Attributes* still answers. Eviden KMS
+has a way of its own to remove a record, outside KMIP; the probe does
 not use it, as it uses nothing that is not KMIP.
 
 If not even a record may stay, use `--read-only`, or run the probe against
@@ -334,7 +334,7 @@ another, none, one that cannot be read, or does not answer, the object is not to
 under *Objects that may be left*. There is one exception: a certificate
 without a name, if the ledger says it is one, the server says so too, and
 its subject is the one the probe gives (`O=KMIPKit probe`, and the name as
-`CN`). Cosmian KMS 5.30.0 keeps no name of a certificate, so this is how
+`CN`). Eviden KMS 5.30.0 keeps no name of a certificate, so this is how
 those of a run are proved there; one made while that server did not read the
 subject cannot be, and has to be destroyed by hand.
 
@@ -533,7 +533,8 @@ server's preparation and how to read what comes. Then [contribute it](../CONTRIB
 that everyone has it without measuring.
 
 If the library already has a profile of that product and version, it does
-not load another that says something else. The report says where the two
+not load another that says something else, unless the built-in one sets
+nothing: then yours wins (from 1.6.1 on). The report says where the two
 differ. To try yours all the same, give it another name with `--product`.
 
 ## Options
@@ -553,7 +554,7 @@ started it (setuid) reads none of the variables, from 1.6.0 on.
 | `--host HOST` | The server. The only one required. |
 | `--transports LIST` | `ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separated by commas. Default: all. One in TTLV says more: JSON and XML are compared with it ([without it](#without-ttlv)). |
 | `--versions LIST` | `2.0`, `2.1`, `3.0`. Default: all. |
-| `--tls-port`, `--https-port`, `--https-path` | Default: 5696 both, and `/kmip`. Cosmian KMS has HTTPS on 9998: `--https-port 9998`. |
+| `--tls-port`, `--https-port`, `--https-path` | Default: 5696 both, and `/kmip`. Eviden KMS has HTTPS on 9998: `--https-port 9998`. |
 | `--ca`, `--cert`, `--key`, `--pkcs12`, `--pkcs12-password`, `--server-name`, `--cipher-list`, `--insecure` | TLS: how the server is verified and who the client is. |
 | `--cipher-suites`, `--groups`, `--signature-algorithms`, `--minimum-tls-version`, `--maximum-tls-version` | TLS too: what is offered, for a server or a policy with [a list](tls-recipes.md). From 1.5.0 on. |
 | `--crl-file FILE` | The [revocation lists](tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in, read for each connection. From 1.5.0 on. |

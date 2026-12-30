@@ -40,7 +40,7 @@ pkgconfig:
 	    '' \
 	    'Name: KMIPKit' \
 	    'Description: KMIPKit, built in the repository' \
-	    'Version: 1.6.0' \
+	    'Version: 1.6.1' \
 	    'Libs: -L$${libdir} -lkmipkit_c -Wl,-rpath,$${libdir}' \
 	    'Cflags: -I$${includedir}' > $(PCDIR)/kmipkit.pc
 

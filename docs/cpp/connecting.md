@@ -145,8 +145,8 @@ module is loaded and may log in. From 1.5.0 on.
 
 The default is TTLV over TLS (`https = false`, `encoding = Encoding::Ttlv`,
 port 5696). Enable HTTPS and select JSON, XML, or TTLV encoding on
-`ClientOptions`. The port stays 5696 if it is not said; Cosmian KMS has HTTPS on
-9998, as here:
+`ClientOptions`. The port stays 5696 if it is not said; Eviden KMS (formerly Cosmian KMS) has HTTPS
+on 9998, as here:
 
 ```cpp
 kmipkit::ClientOptions opts{};
@@ -261,15 +261,21 @@ opts.version = kmipkit::Version::V2_1;
 
 ## A server's profile
 
-A profile says in what a server differs from the standard. Those of Cosmian
-KMS and Utimaco ESKM are built in ([profiles](../profiles.md)). Apply one by
-product name and version before connecting:
+A profile says in what a server differs from the standard. Those of Eviden KMS, keytend-kmip-server, PyKMIP and Utimaco ESKM are built in
+([profiles](../profiles.md)). Apply one by product name and version before
+connecting:
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
 
 ```cpp
 opts.with_profile(kmipkit::Profile::find("Cosmian KMS", "5.30.0"));
 ```
 
 List every available profile with `kmipkit::Profile::all()`.
+
+The profiles of keytend-kmip-server 0.10.0 and PyKMIP 0.11.0, from 1.6.1 on, set nothing: those servers were
+measured and need nothing beyond KMIP. A connection with one is the same as without it.
 
 ### Detecting a server's profile
 

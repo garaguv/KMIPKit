@@ -368,6 +368,28 @@ test('common_message_extensions', async () => {
   }
 });
 
+test('common_refusal_in_another_version', async () => {
+  for (const [kind, data] of rows('refusal_in_another_version')) {
+    const exchange = () => Promise.resolve(unhex(data!));
+    const client = await Client.over({ exchange }, Version.V2_1);
+    const destroy = () => new k.DestroyRequest({ uniqueIdentifier: 'key' });
+    const batch = client.batch();
+    batch.add(destroy());
+    for (const ask of [() => client.send(destroy()), () => client.sendBatch(batch)]) {
+      await assert.rejects(ask, (error: unknown) => {
+        if (kind === 'done') return error instanceof k.InvalidResponse;
+        assert.ok(error instanceof k.ServerError);
+        assert.equal(error.resultReason, k.ResultReason.INVALID_MESSAGE);
+        assert.equal(error.resultMessage, 'it cannot be read');
+        assert.ok(error.message.includes('it cannot be read'), error.message);
+        assert.ok(error.message.includes('KMIP 1.4'), error.message);
+        return true;
+      });
+    }
+    await client.close();
+  }
+});
+
 test('common_vendor_of_the_program', () => {
   const path = resolve(import.meta.dirname, '../../../vendors/example.yaml');
   const acme = k.loadVendor(path);
@@ -1000,6 +1022,32 @@ test('common_async_transport_with_a_time_of_its_own', async () => {
   assert.ok(Date.now() - started < 20_000);
   answers.resolve();
   await pool.close();
+});
+
+// The same as common_refusal_in_another_version, with the pool and a client taken from it.
+test('a refusal in another version, through the asynchronous pool', async () => {
+  const destroy = () => new k.DestroyRequest({ uniqueIdentifier: 'key' });
+  for (const [kind, data] of rows('refusal_in_another_version')) {
+    const exchange = () => Promise.resolve(unhex(data!));
+    const pool = await k.AsyncPool.over({ exchange }, Version.V2_1);
+    for (const taken of [false, true]) {
+      // The one connection of the pool: nothing else is asked of the pool while it is out.
+      const one = taken ? await pool.acquire() : pool;
+      const batch = one.batch();
+      batch.add(destroy());
+      for (const ask of [() => one.send(destroy()), () => one.sendBatch(batch)]) {
+        await assert.rejects(ask, (error: unknown) => {
+          if (kind === 'done') return error instanceof k.InvalidResponse;
+          assert.ok(error instanceof k.ServerError);
+          assert.equal(error.resultReason, k.ResultReason.INVALID_MESSAGE);
+          assert.equal(error.resultMessage, 'it cannot be read');
+          assert.ok(error.message.includes('KMIP 1.4'), error.message);
+          return true;
+        });
+      }
+    }
+    await pool.close();
+  }
 });
 
 test('common_trace_of_a_cancelled_call', async () => {

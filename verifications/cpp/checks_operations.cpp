@@ -421,7 +421,10 @@ void destroy_pre_active(Session& s) {
     try {
         state = kit::state(s, id);
     } catch (const Fail& f) {
-        // A server may forget a destroyed object altogether.
+        // A server may forget a destroyed object altogether, and says so.
+        if (!kit::is_gone(f)) {
+            throw;
+        }
         s.note(std::format("Get Attributes after Destroy: {}", f.refusal()));
         return;
     }
@@ -1715,6 +1718,7 @@ void encrypt_gcm(Session& s) {
     if (!encrypted.authenticated_encryption_tag) {
         throw Fail::wrong("no Authenticated Encryption Tag in the response");
     }
+    kit::is_sealed(*encrypted.iv_counter_nonce, *encrypted.authenticated_encryption_tag);
     const auto plain = attempt(
         s, local_open, EVP_aes_256_gcm(), material, *encrypted.iv_counter_nonce, Bytes{},
         encrypted.data->span(), *encrypted.authenticated_encryption_tag);

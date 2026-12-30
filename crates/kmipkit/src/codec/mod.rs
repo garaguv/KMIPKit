@@ -14,7 +14,8 @@
 //! Profiles allow, so every tree can be converted and nothing is lost. That
 //! includes the items of vendors, unless [`Naming`] says that a product
 //! names its own; and [`Naming`] can ask for the hexadecimal form of KMIP's
-//! enumeration values too. A function and a return code of PKCS#11, which KMIP
+//! enumeration values too. So is, in a message, a value that only a later version of KMIP
+//! defines: it has no name there. A function and a return code of PKCS#11, which KMIP
 //! does not list, are written in hexadecimal and read by their names too
 //! (`C_Initialize`, `OK`), as the *PKCS#11 Profiles* of KMIP write them.
 //!
@@ -47,8 +48,9 @@ pub use describe::{describe, describe_naming};
 use std::fmt;
 
 use crate::spec::{Enumeration, ItemType, Tag, TagValues, ValueNames, pkcs11_names, tag_values};
-use crate::ttlv::{EncodeError, TagId, Ttlv, Value};
+use crate::ttlv::{EncodeError, Limits, TagId, Ttlv, Value};
 use crate::vendors::Vendor;
+use crate::{Version, VersionSet, protocol::message::version_of};
 
 /// How a message is written in XML and JSON, and how strictly it is read:
 /// the names of KMIP's tags, enumeration values and mask bits, those vendors
@@ -61,7 +63,10 @@ use crate::vendors::Vendor;
 /// - tags, enumeration values and mask bits are written by name. The
 ///   Profiles allow their numbers in hexadecimal too, which every server must
 ///   read: `hexadecimal_tags`, `hexadecimal_enumerations` and `mask_numbers`
-///   write those instead, for a server that does not read every name;
+///   write those instead, for a server that does not read every name. In a
+///   message, a value or a bit that only a later version than that of its header
+///   defines is written in hexadecimal, since it has no name there; a mask with
+///   no other bit is a number in JSON, as any Integer;
 /// - the Profiles give no name to a vendor's items: they are written in
 ///   hexadecimal. A product may still write its own by name; to talk to it,
 ///   the names of every vendor in `vendors` are understood when reading
@@ -624,14 +629,39 @@ fn value_from_text(
     })
 }
 
+/// What writes an item in an encoding: where, the item, its depth and the most there may
+/// be, the path of what holds it, and the names and the version of the message.
+type WriteItem =
+    fn(&mut String, &Ttlv, usize, usize, &str, (&Naming, Option<Version>)) -> Result<(), Error>;
+
+/// The text of `item` as `write` writes it.
+fn encoded(item: &Ttlv, names: &Naming, write: WriteItem) -> Result<String, Error> {
+    tags_of_kmip(item)?;
+    let mut out = String::new();
+    let max_depth = Limits::default().max_depth;
+    write(&mut out, item, 1, max_depth, "", (names, version_of(item)))?;
+    Ok(out)
+}
+
 /// The text form of a value that is not a structure.
 ///
 /// JSON writes some types as JSON numbers or booleans instead; it uses this
 /// function for the rest.
-fn value_text(tag: TagId, value: &Value, syntax: Syntax, vendors: &Naming) -> String {
+///
+/// `version` is that of the message, if it is known: a value that only a later one defines
+/// has no name in it.
+fn value_text(
+    tag: TagId,
+    value: &Value,
+    syntax: Syntax,
+    vendors: &Naming,
+    version: Option<Version>,
+) -> String {
     match value {
         Value::Structure(_) => unreachable!("structures have no text value"),
-        Value::Integer(v) => mask_text(tag, *v, syntax, vendors).unwrap_or_else(|| v.to_string()),
+        Value::Integer(v) => {
+            mask_text(tag, *v, syntax, vendors, version).unwrap_or_else(|| v.to_string())
+        }
         Value::LongInteger(v) => v.to_string(),
         Value::BigInteger(bytes) => {
             let digits = hex_bytes(&sign_extended(bytes));
@@ -640,7 +670,7 @@ fn value_text(tag: TagId, value: &Value, syntax: Syntax, vendors: &Naming) -> St
                 Syntax::Json => format!("0x{digits}"),
             }
         }
-        Value::Enumeration(v) => enumeration_text(tag, *v, vendors),
+        Value::Enumeration(v) => enumeration_text(tag, *v, vendors, version),
         Value::Boolean(v) => v.to_string(),
         Value::ByteString(bytes) => hex_bytes(bytes),
         Value::DateTime(seconds) => datetime::format(*seconds),
@@ -653,9 +683,30 @@ fn value_text(tag: TagId, value: &Value, syntax: Syntax, vendors: &Naming) -> St
     }
 }
 
+/// The name of a value in a message of `version`, or in any if it is not known: none if
+/// only a later version defines it.
+///
+/// The Profiles have two forms for a value (*Enumeration*, *Special case for Masks*): its
+/// text as the KMIP Specification defines it, or hexadecimal. The Specification of a
+/// version has no text for what a later one adds, so there it is hexadecimal. What a later
+/// version took out keeps its name, as in the test cases of OASIS (*Unknown Object Group*,
+/// of 2.1, in TC-MD-6-30). Of a tag the Profiles allow the name of a later version (*Tags*).
+fn name_in(names: &ValueNames, value: u32, version: Option<Version>) -> Option<&'static str> {
+    let known = |version| {
+        let since = |all: VersionSet| {
+            Version::ALL
+                .iter()
+                .any(|v| *v <= version && all.contains(*v))
+        };
+        (names.versions_of)(value).is_some_and(since)
+    };
+    let named = version.is_none_or(known);
+    named.then(|| (names.name_of)(value)).flatten()
+}
+
 /// The name of an enumeration value (a vendor's, if `naming` says to write
 /// those), or `0x` and eight hexadecimal digits.
-fn enumeration_text(tag: TagId, value: u32, naming: &Naming) -> String {
+fn enumeration_text(tag: TagId, value: u32, naming: &Naming, version: Option<Version>) -> String {
     let hexadecimal = || format!("0x{value:08X}");
     // INTEROP
     // Setting:  `EnumerationNames::Hexadecimal` (`hexadecimal_enumerations`).
@@ -665,7 +716,7 @@ fn enumeration_text(tag: TagId, value: u32, naming: &Naming) -> String {
         return hexadecimal();
     }
     match tag.known().and_then(tag_values) {
-        Some(TagValues::Enumeration(e)) => (e.name_of)(value),
+        Some(TagValues::Enumeration(e)) => name_in(&e, value, version),
         _ => None,
     }
     .or_else(|| naming.value_name(tag, value))
@@ -675,7 +726,13 @@ fn enumeration_text(tag: TagId, value: u32, naming: &Naming) -> String {
 /// A mask value as the names of its bits, then any bits without a name in
 /// hexadecimal. `None` if the tag is not a mask, the value is zero, or
 /// `naming` says to write masks as numbers.
-fn mask_text(tag: TagId, value: i32, syntax: Syntax, naming: &Naming) -> Option<String> {
+fn mask_text(
+    tag: TagId,
+    value: i32,
+    syntax: Syntax,
+    naming: &Naming,
+    version: Option<Version>,
+) -> Option<String> {
     let Some(TagValues::Mask(mask)) = tag.known().and_then(tag_values) else {
         return None;
     };
@@ -693,7 +750,7 @@ fn mask_text(tag: TagId, value: i32, syntax: Syntax, naming: &Naming) -> Option<
     let mut parts = Vec::new();
     let mut unnamed = 0;
     for bit in (0..32).map(|i| 1u32 << i).filter(|b| bits & b != 0) {
-        match (mask.name_of)(bit).or_else(|| naming.value_name(tag, bit)) {
+        match name_in(&mask, bit, version).or_else(|| naming.value_name(tag, bit)) {
             Some(name) => parts.push(name.to_string()),
             None => unnamed |= bit,
         }

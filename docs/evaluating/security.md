@@ -244,7 +244,7 @@ Eighteen workflows in [`.github/workflows/`](../../.github/workflows) check
 changes: thirteen of them any change (one, `docs.yml`, also publishes the
 website; another, `branches.yml`, looks only at the branches of a pull
 request), and five only a change of what they check. `interop.yml`
-verifies Cosmian KMS every night, never on a change, `release.yml` makes
+verifies Eviden KMS (formerly Cosmian KMS) every night, never on a change, `release.yml` makes
 the releases, and `interop-published.yml` tries what each one published ([all of them](../testing.md#continuous-integration)). "Every
 change" below is every pull request and every push to `main`, `release/*` and
 `hotfix/*`, but a pull request with the file of a vendor alone, which is data, has only

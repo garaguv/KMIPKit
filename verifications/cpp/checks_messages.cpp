@@ -87,17 +87,14 @@ auto add(Session& s, Batch& batch, const Request& request) {
     return s.settle("Batch", [&] { return batch.add(request); });
 }
 
-/// The request to Create an AES key with a Name and, if it is not zero, a Cryptographic Usage
-/// Mask.
+/// The request to Create an AES key with a Name and a Cryptographic Usage Mask.
 CreateRequest create_request(
-    std::int32_t bits, const std::string& name, CryptographicUsageMask usage = {}) {
-    auto attributes = Attributes{}
-                          .cryptographic_algorithm(CryptographicAlgorithm::AES)
-                          .cryptographic_length(bits)
-                          .name(name);
-    if (usage != CryptographicUsageMask{}) {
-        attributes.usage(usage);
-    }
+    std::int32_t bits, const std::string& name, CryptographicUsageMask usage) {
+    const auto attributes = Attributes{}
+                                .cryptographic_algorithm(CryptographicAlgorithm::AES)
+                                .cryptographic_length(bits)
+                                .name(name)
+                                .usage(usage);
     return {.object_type = ObjectType::SymmetricKey, .attributes = attributes};
 }
 
@@ -105,7 +102,9 @@ BatchResults send(Session& s, Batch& batch) {
     return s.settle("Batch", [&] { return batch.send(); });
 }
 
-/// Whether the object exists, by asking for its attributes.
+/// Whether the object exists, by asking for its attributes. Only a server that says that it does
+/// not have it tells that it does not: another failure says nothing of the object, and is that of
+/// the check.
 bool exists(Session& s, const std::string& id) {
     try {
         kit::attributes(s, id);
@@ -116,7 +115,10 @@ bool exists(Session& s, const std::string& id) {
     try {
         kit::all_attributes(s, id);
         return true;
-    } catch (const Fail&) {
+    } catch (const Fail& f) {
+        if (!kit::is_gone(f)) {
+            throw;
+        }
         return false;
     }
 }
@@ -159,9 +161,10 @@ void several_operations(Session& s) {
 /// The whole response message of a batch as JSON.
 std::string response_as_json(const BatchResults& results) {
     const Secret json = results.raw(Encoding::Json);
+    const Encoding other = results.raw(Encoding::Xml).size() > 0 ? Encoding::Xml : Encoding::Ttlv;
     const Bytes bytes = json.size() > 0
         ? Bytes(json.span().begin(), json.span().end())
-        : Item::decode(Encoding::Ttlv, results.raw(Encoding::Ttlv).span()).encode(Encoding::Json);
+        : Item::decode(other, results.raw(other).span()).encode(Encoding::Json);
     return std::string(bytes.begin(), bytes.end());
 }
 
@@ -218,9 +221,9 @@ WithAFailure send_with_a_failure(Session& s, std::optional<BatchErrorContinuatio
     if (option) {
         batch.error_continuation(*option);
     }
-    const auto first = add(s, batch, create_request(256, first_name));
+    const auto first = add(s, batch, create_request(256, first_name, kit::cipher_usage));
     const auto missing = add(s, batch, GetRequest{.unique_identifier = Id::of(NO_SUCH_OBJECT)});
-    const auto last = add(s, batch, create_request(256, second_name));
+    const auto last = add(s, batch, create_request(256, second_name, kit::cipher_usage));
     const BatchResults results = send(s, batch);
     WithAFailure sent{
         answer_of([&] { return results.get(first); }),
@@ -252,9 +255,7 @@ void stop(Session& s, std::optional<BatchErrorContinuationOption> option) {
         "the server did not stop at the request that failed");
     const std::vector<Id> found =
         locate(s, Attributes{}.name(sent.last_name)).unique_identifiers;
-    for (const Id& id : found) {
-        s.track(id);
-    }
+    kit::track_named(s, found, sent.last_name);
     ensure(found.empty(), "the server performed the request after the one that failed");
     ensure(
         exists(s, first.unique_identifier.text),
@@ -278,7 +279,7 @@ void undo(Session& s) {
     const std::string name = s.name();
     Batch batch = s.client().batch();
     batch.error_continuation(BatchErrorContinuationOption::Undo);
-    const auto created_receipt = add(s, batch, create_request(256, name));
+    const auto created_receipt = add(s, batch, create_request(256, name, kit::cipher_usage));
     const auto missing_receipt =
         add(s, batch, GetRequest{.unique_identifier = Id::of(NO_SUCH_OBJECT)});
     const BatchResults results = send(s, batch);
@@ -494,6 +495,7 @@ void batches(Session& s) {
     //             <NameValue type="TextString" value="$NAME_0"/>
     //             <NameType type="Enumeration" value="UninterpretedTextString"/>
     //           </Name>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //         </Attributes>
     //       </RequestPayload>
     //     </BatchItem>
@@ -516,6 +518,7 @@ void batches(Session& s) {
     //             <NameValue type="TextString" value="$NAME_1"/>
     //             <NameType type="Enumeration" value="UninterpretedTextString"/>
     //           </Name>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //         </Attributes>
     //       </RequestPayload>
     //     </BatchItem>
@@ -550,6 +553,7 @@ void batches(Session& s) {
     //             <NameValue type="TextString" value="$NAME_0"/>
     //             <NameType type="Enumeration" value="UninterpretedTextString"/>
     //           </Name>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //         </Attributes>
     //       </RequestPayload>
     //     </BatchItem>
@@ -572,6 +576,7 @@ void batches(Session& s) {
     //             <NameValue type="TextString" value="$NAME_1"/>
     //             <NameType type="Enumeration" value="UninterpretedTextString"/>
     //           </Name>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //         </Attributes>
     //       </RequestPayload>
     //     </BatchItem>
@@ -605,6 +610,7 @@ void batches(Session& s) {
     //             <NameValue type="TextString" value="$NAME_0"/>
     //             <NameType type="Enumeration" value="UninterpretedTextString"/>
     //           </Name>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //         </Attributes>
     //       </RequestPayload>
     //     </BatchItem>
@@ -627,6 +633,7 @@ void batches(Session& s) {
     //             <NameValue type="TextString" value="$NAME_1"/>
     //             <NameType type="Enumeration" value="UninterpretedTextString"/>
     //           </Name>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //         </Attributes>
     //       </RequestPayload>
     //     </BatchItem>
@@ -663,6 +670,7 @@ void batches(Session& s) {
     //             <NameValue type="TextString" value="$NAME_0"/>
     //             <NameType type="Enumeration" value="UninterpretedTextString"/>
     //           </Name>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //         </Attributes>
     //       </RequestPayload>
     //     </BatchItem>

@@ -13,9 +13,9 @@ library handles the versions *of KMIP* is another page:
 
 | | Today |
 |---|---|
-| Versions | Each published package has its own. Today every one is `1.6.0`. The first stable version was `1.0.0`. |
-| Releases | Built by CI ([`release.yml`](../.github/workflows/release.yml)). Rust, C, Java, Python and Go have 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, Rust 1.0.1, Java and Go 1.1.1; the [profile probe](probe.md) has 0.1.0, 0.2.0, 1.0.0, 1.1.0, 1.1.1, 1.5.0, 1.5.1 and 1.6.0; C#, C++ and [crypto-agility](agility.md) in each language start at 1.0.0 (its crate has 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0, 1.5.0, 1.5.1 and 1.6.0, its C library and Go module 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.5.0, 1.5.1 and 1.6.0, the others 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0); the [command line](cli.md), the [Spring Boot starter](java/spring-boot.md), [`KmipKit.AspNetCore`](csharp/aspnetcore.md) and the plugins of the [editors](editors.md) start at 1.1.0 (the starter and `KmipKit.AspNetCore` have 1.1.1, 1.2.0, 1.3.0, 1.3.1, 1.5.0, 1.5.1 and 1.6.0, the command line 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, the plugins 1.2.0, 1.2.1, 1.5.0 and 1.6.0); [Node.js](node.md), its crypto-agility, the [Terraform provider](terraform.md), the [image for Kubernetes](kubernetes.md) and the [PKCS#11 module](pkcs11.md) start at 1.3.0 (the provider and the image have 1.3.1, 1.5.0, 1.5.1 and 1.6.0, the others 1.4.0, 1.5.0, 1.5.1 and 1.6.0). The first release of a package is started by hand; the later ones start by themselves from their release commit. |
-| Registries | Published with each release: the crates [`kmipkit`](https://crates.io/crates/kmipkit), [`kmipkit-probe`](https://crates.io/crates/kmipkit-probe), `kmipkit-agility` and `kmipkit-cli` on crates.io; `io.github.kmipkit:kmipkit`, `kmipkit-agility` and `kmipkit-spring-boot-starter` on Maven Central; `KmipKit`, `KmipKit.Agility` and `KmipKit.AspNetCore` on NuGet; [`kmipkit`](https://pypi.org/project/kmipkit/) and `kmipkit-agility` on PyPI. npm has `kmipkit` and `kmipkit-agility` since 1.3.0, their first version, published [by hand](#the-first-release-of-the-nodejs-packages) on 2026-12-24. The image for Kubernetes goes to `ghcr.io`. The Terraform provider is [not in its registries yet](#the-first-release-of-the-terraform-provider): it is, as the PKCS#11 module, the files of its GitHub release. The Go modules are fetched by their tags; the C libraries and the C++ sources are the archives of their GitHub releases (of the C library, [`v1.6.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0)); the plugins of the editors are the files of their GitHub releases, and the job `marketplaces` publishes them where it is set up. |
+| Versions | Each published package has its own. Today every one is `1.6.1`, but for the plugins of the editors, which are `1.6.0`: nothing of them changed. The first stable version was `1.0.0`. |
+| Releases | Built by CI ([`release.yml`](../.github/workflows/release.yml)). Rust, C, Java, Python and Go have 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1, Rust 1.0.1, Java and Go 1.1.1; the [profile probe](probe.md) has 0.1.0, 0.2.0, 1.0.0, 1.1.0, 1.1.1, 1.5.0, 1.5.1, 1.6.0 and 1.6.1; C#, C++ and [crypto-agility](agility.md) in each language start at 1.0.0 (its crate has 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1, its C library and Go module 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1, the others 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1); the [command line](cli.md), the [Spring Boot starter](java/spring-boot.md), [`KmipKit.AspNetCore`](csharp/aspnetcore.md) and the plugins of the [editors](editors.md) start at 1.1.0 (the starter and `KmipKit.AspNetCore` have 1.1.1, 1.2.0, 1.3.0, 1.3.1, 1.5.0, 1.5.1, 1.6.0 and 1.6.1, the command line 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1, the plugins 1.2.0, 1.2.1, 1.5.0 and 1.6.0); [Node.js](node.md), its crypto-agility, the [Terraform provider](terraform.md), the [image for Kubernetes](kubernetes.md) and the [PKCS#11 module](pkcs11.md) start at 1.3.0 (the provider and the image have 1.3.1, 1.5.0, 1.5.1, 1.6.0 and 1.6.1, the others 1.4.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1). The first release of a package is started by hand; the later ones start by themselves from their release commit. |
+| Registries | Published with each release: the crates [`kmipkit`](https://crates.io/crates/kmipkit), [`kmipkit-probe`](https://crates.io/crates/kmipkit-probe), `kmipkit-agility` and `kmipkit-cli` on crates.io; `io.github.kmipkit:kmipkit`, `kmipkit-agility` and `kmipkit-spring-boot-starter` on Maven Central; `KmipKit`, `KmipKit.Agility` and `KmipKit.AspNetCore` on NuGet; [`kmipkit`](https://pypi.org/project/kmipkit/) and `kmipkit-agility` on PyPI. npm has `kmipkit` and `kmipkit-agility` since 1.3.0, their first version, published [by hand](#the-first-release-of-the-nodejs-packages) on 2026-12-24. The image for Kubernetes goes to `ghcr.io`. The Terraform provider is [not in its registries yet](#the-first-release-of-the-terraform-provider): it is, as the PKCS#11 module, the files of its GitHub release. The Go modules are fetched by their tags; the C libraries and the C++ sources are the archives of their GitHub releases (of the C library, [`v1.6.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.1)); the plugins of the editors are the files of their GitHub releases, and the job `marketplaces` publishes them where it is set up. |
 | Changelogs | One per package: a section per release, and what is not released yet under *Unreleased* and in [the files of `docs/changes`](#writing-down-a-change). |
 | ABI of the C libraries | `2` from 1.5.0 on, and `1` before (`KMIP_ABI_VERSION`); the same of crypto-agility (`KMIP_AGILITY_ABI_VERSION`). |
 | On GitHub | Up to 1.3.0, a release for each version of each package (`java-v1.3.0`). From KMIPKit 1.4.0 on, [one for all of them](#one-release-for-every-package) (`v1.4.0`). |
@@ -52,8 +52,8 @@ library handles the versions *of KMIP* is another page:
 
 The Go tag has the module's directory in front because Go requires it of a
 module that is not at the root of its repository:
-`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0` looks
-for the tag `bindings/go/v1.6.0`. The other crates of the workspace
+`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.1` looks
+for the tag `bindings/go/v1.6.1`. The other crates of the workspace
 (xtask, the test server, the verification) are not published, keep the
 workspace's version and are never tagged.
 
@@ -135,6 +135,9 @@ Semantic Versioning, by **compatibility**, not by importance:
 | MINOR | Something is added and nothing breaks, but for [one exception](#where-a-minor-may-be-stricter). | A new operation, a new setting, **the support of another KMIP version**, if no program has to change for it. |
 | PATCH | A fix. | A wrong field read; a crash. |
 
+1.6.1 is the exception to the last row: with its fixes it brings two profiles of servers that set nothing
+([profiles](profiles.md#profiles)). Nothing breaks, and an addition asks for a MINOR again after it.
+
 A new KMIP version that adds a field to a message reaches every package:
 the Rust crate, the C ABI and the bindings. In C and the bindings a program
 that does not use the field stays as it is, and that is a MINOR. In Rust, a
@@ -196,7 +199,7 @@ Which KMIP versions a release speaks is not in its number. It is here:
 
 | Release | KMIP |
 |---|---|
-| Every package, every release up to 1.6.0 | 2.0, 2.1, 3.0 (as in the OASIS draft) |
+| Every package, every release up to 1.6.1 | 2.0, 2.1, 3.0 (as in the OASIS draft) |
 
 ## The ABI of the C library
 
@@ -638,7 +641,7 @@ GitHub releases (whose files have GitHub's attestations), not commits.
 ```sh
 gpg --import docs/release-signing-key.asc           # from a clone, or the file's raw URL
 gpg --fingerprint 29C3530694DB050589F354BCB1B080DFFD2C1A70
-gpg --verify kmipkit-1.6.0.jar.asc kmipkit-1.6.0.jar
+gpg --verify kmipkit-1.6.1.jar.asc kmipkit-1.6.1.jar
 ```
 
 `gpg --verify` says `Good signature from "KMIPKit releases"`, with the
@@ -1128,9 +1131,10 @@ Central and NuGet, also for `java-spring-boot` and `csharp-aspnetcore`.)
 When a run of the release workflow that published something ends,
 [`interop-published.yml`](../.github/workflows/interop-published.yml) takes the eight
 [verification programs](../verifications/README.md#the-eight-with-the-published-packages) of the
-tags, installs the packages from their registries, and runs them against Cosmian KMS. It waits up to
-two hours for a registry that does not show the version yet. The crates are published by the second
-run ([crates.io](#cratesio)), and the end of that one starts it again. For an older line, by hand:
+tags, installs the packages from their registries, and runs them against Eviden KMS (formerly
+Cosmian KMS). It waits up to two hours for a registry that does not show the version yet. The
+crates are published by the second run ([crates.io](#cratesio)), and the end of that one starts it
+again. For an older line, by hand:
 
 ```sh
 gh workflow run interop-published.yml -f version=1.4.3

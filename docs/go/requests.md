@@ -323,7 +323,7 @@ ones used most there is a shorter way, an `Item` that gives no error (it is
 (Add and Modify Attribute), `RevocationReason`, `CryptographicParameters`,
 `CryptographicDomainParameters`, `KeyBlock` with `SymmetricKey`,
 `PrivateKey`, `PublicKey`, `SecretData` and `Certificate` (Register), and
-Cosmian KMS's `cosmian.CertificateAttributes`
+`cosmian.CertificateAttributes`, of Eviden KMS (formerly Cosmian KMS)
 ([vendors](vendors.md#sending)). `Item.AsProtocolVersion` reads a *Protocol
 Version*:
 
@@ -754,5 +754,5 @@ every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the
 (`C_Initialize`, `OK`), which a message has as their number. `ValueName`, `DescribeMask` and `tag.InVersion` were there before; the rest is from 1.6.0 on.
 
 `LibraryVersion()` is the version of the native library
-(`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary
+(`1.6.1`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary
 interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module.

@@ -82,7 +82,7 @@ func decryptRecord(
 ```
 
 KMIP does not say which *Result Reason* this gets, of those it gives
-*Decrypt* (*Cryptographic Failure* is one, and the one Cosmian KMS 5.30.0
+*Decrypt* (*Cryptographic Failure* is one, and the one Eviden KMS 5.30.0, formerly Cosmian KMS,
 gives for other additional data). See which one your server gives before
 relying on it: with another, `decryptRecord` returns the server's error as
 it is. Whatever the *Result Reason* is, there is no data to use.

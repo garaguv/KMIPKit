@@ -40,7 +40,7 @@ Making and storing objects:
       wins over what is common.
     wrong:
       - "**A mask that asks too much**: a private key that signs and a public key that verifies each have their own *Cryptographic Usage Mask*: one mask for both asks each key for what the other does."
-      - "**An elliptic curve is missing**: with EC keys, give the *Recommended Curve* in the *Cryptographic Domain Parameters*. Cosmian KMS 5.30.0 gives an X25519 key for EC with the length 256 and no curve."
+      - "**An elliptic curve is missing**: with EC keys, give the *Recommended Curve* in the *Cryptographic Domain Parameters*. Eviden KMS (formerly Cosmian KMS) 5.30.0 gives an X25519 key for EC with the length 256 and no curve."
       - "**Neither key can be used yet**: both are made Pre-Active, and each is activated on its own."
     related: [activate, sign, signature_verify, certify, re_key_key_pair]
   register:
@@ -56,7 +56,7 @@ Making and storing objects:
     wrong:
       - "**The object and its attributes disagree**: the algorithm and the length are in the object and in the attributes, and they have to be the same."
       - "**The key crosses the network**, protected by TLS alone. To protect it further, register it wrapped by a key both ends have."
-      - "**The type is refused**: not every server stores every object type, or every *Key Format Type* (Cosmian KMS 5.30.0 stores no *Certificate Request*). *Query* says which types it has."
+      - "**The type is refused**: not every server stores every object type, or every *Key Format Type* (Eviden KMS 5.30.0, formerly Cosmian KMS, stores no *Certificate Request*). *Query* says which types it has."
     related: [import, get, create, activate]
   import:
     short: Stores an object with its identifier and all its attributes, as they were in another server.
@@ -87,7 +87,7 @@ Making and storing objects:
     wrong:
       - "**The base object is refused**: its *Cryptographic Usage Mask* does not have *Derive Key*."
       - "**The length is missing**: the attributes of the new object have to give its *Cryptographic Length*, and its algorithm if it is a symmetric key."
-      - "**The method is not supported**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 all have PBKDF2, HASH and HMAC; of the three, only Cosmian has HKDF."
+      - "**The method is not supported**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 all have PBKDF2, HASH and HMAC; of the three, only Eviden KMS has HKDF."
     related: [create, encrypt, hash, mac]
   create_split_key:
     short: Makes a key in parts, or splits one the server has.
@@ -100,7 +100,7 @@ Making and storing objects:
       a different person or server.
     wrong:
       - "**The threshold and the method do not agree**: with XOR every part is needed, so the threshold is the number of parts."
-      - "**The method is not supported**: Cosmian KMS 5.30.0 has XOR alone."
+      - "**The method is not supported**: Eviden KMS (formerly Cosmian KMS) 5.30.0 has XOR alone."
       - "**The original key is still there**: splitting a key does not destroy it."
     related: [join_split_key, create, get]
   join_split_key:
@@ -169,7 +169,7 @@ Reading and finding objects:
       fails, the rest has no object to work on.
     wrong:
       - "**A denial may come without an error**: look at the fields of the answer. One that repeats a value of the request is saying no to it."
-      - "**A refusal instead**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the operation (*Incompatible Cryptographic Usage Mask*) instead of answering with the values."
+      - "**A refusal instead**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the operation (*Incompatible Cryptographic Usage Mask*) instead of answering with the values."
       - "**It reserves nothing**: what was allowed may not be a moment later. *Get Usage Allocation* reserves."
     related: [get_usage_allocation, obtain_lease, locate, get]
 
@@ -249,7 +249,7 @@ Life of an object:
     wrong:
       - "**Nothing seems to change**: the server may archive it later, or never."
       - "**Later operations fail**: an archived object is not found by *Locate*, unless asked for, nor returned by *Get*."
-      - "**Not every server has it**: Cosmian KMS 5.30.0 does not. *Query* lists the operations of a server."
+      - "**Not every server has it**: Eviden KMS (formerly Cosmian KMS) 5.30.0 does not. *Query* lists the operations of a server."
     related: [recover, locate, destroy]
   recover:
     short: Brings an archived object back.
@@ -319,7 +319,7 @@ Attributes:
       answer, and that is not an error.
     wrong:
       - "**An attribute is missing**: the object does not have it, or the server does not support it. The answer is the same."
-      - "**The server sends one that cannot be read**: Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 write some attributes otherwise than KMIP defines them. The library can keep them apart instead of failing (the setting *unreadable attributes*)."
+      - "**The server sends one that cannot be read**: Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 write some attributes otherwise than KMIP defines them. The library can keep them apart instead of failing (the setting *unreadable attributes*)."
     related: [get_attribute_list, locate, set_attribute, get]
   get_attribute_list:
     short: Returns which attributes an object has, without their values.
@@ -378,7 +378,7 @@ Attributes:
     wrong:
       - "**The attribute has several values**: the server refuses."
       - "**The attribute is not a number, an interval, a date or a Boolean**, or is read-only."
-      - "**None of the servers tested carried it out**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refused it."
+      - "**None of the servers tested carried it out**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9, PQCToday KMIP 0.17.0 and keytend-kmip-server 0.10.0-rc.1 refused it, and PyKMIP 0.11.0 cannot read it."
     related: [set_attribute, modify_attribute, get_attributes]
 
 Cryptography on the server:
@@ -514,7 +514,7 @@ Certificates:
       read with *Get*.
     wrong:
       - "**No authority is configured** in the server, or this client may not use it."
-      - "**The subject is missing**: without a certificate request, it goes in the attributes. Cosmian KMS 5.30.0 reads it only from a structure of its own."
+      - "**The subject is missing**: without a certificate request, it goes in the attributes. Eviden KMS (formerly Cosmian KMS) 5.30.0 reads it only from a structure of its own."
       - "**The request and the attributes disagree**: the certificate request wins."
     related: [re_certify, get, validate, create_key_pair]
   re_certify:
@@ -550,7 +550,7 @@ Certificates:
       one, with its key, has to be stored before closing the connection.
     wrong:
       - "**It is too late**: KMIP has it refused when the current certificate was revoked or compromised, and asks for the same when it has expired."
-      - "**None of the servers tested has it**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse it."
+      - "**Few servers have it**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse it. It was not tried against keytend-kmip-server nor PyKMIP."
     related: [certify, get]
 
 The server and the session:
@@ -601,7 +601,7 @@ The server and the session:
     wrong:
       - "**The ticket is a credential**: who has it is the client. Keep it as a password, and end it with *Logout*."
       - "**The ticket is not sent by itself**: it goes as a credential in the requests that follow."
-      - "**The ticket may not be what authenticates**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 give a ticket, and also do the request without any credential."
+      - "**The ticket may not be what authenticates**: Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 give a ticket, and also do the request without any credential."
     related: [logout, delegated_login]
   delegated_login:
     short: Gets a ticket for somebody else, for only some operations.
@@ -612,7 +612,7 @@ The server and the session:
     wrong:
       - "**A right that says too much**: one without objects is a right over every object."
       - "**The ticket is a credential**: send it by a safe way."
-      - "**None of the servers tested carried it out**: Cosmian KMS 5.30.0 and PQCToday KMIP 0.17.0 do not have it, and Utimaco ESKM 8.54.9 denied it."
+      - "**Not every server has it**: of the servers tested, keytend-kmip-server 0.10.0-rc.1, a server for tests, carries it out; Eviden KMS (formerly Cosmian KMS) 5.30.0, PQCToday KMIP 0.17.0 and PyKMIP 0.11.0 do not have it, and Utimaco ESKM 8.54.9 denied it."
     related: [login, logout]
   logout:
     short: Ends a ticket.
@@ -631,7 +631,7 @@ The server and the session:
     wrong:
       - "**The connection has to stay open**: with one connection for each request there is nobody to ask."
       - "**Nothing else can be sent meanwhile**: until the roles are exchanged back, this end only answers."
-      - "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 does; Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 refuse it."
+      - "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 and keytend-kmip-server 0.10.0-rc.1 do; Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco ESKM 8.54.9 refuse it, and PyKMIP 0.11.0 cannot read it."
     related: [put, notify, query]
   get_constraints:
     short: Asks what limits the server puts on the attributes of new objects.
@@ -688,7 +688,7 @@ The server and the session:
     wrong:
       - "**The return code is not an error of KMIP**: a function that fails is a successful answer with another code than `CKR_OK`."
       - "**The correlation value has to be sent back**: the one an answer brings goes in the next request."
-      - "**None of the servers tested carried it out**: Cosmian KMS 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 does not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP."
+      - "**Not every server has it**: of the servers tested, keytend-kmip-server 0.10.0-rc.1, a server for tests, answers `C_Initialize`; Eviden KMS (formerly Cosmian KMS) 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 and PyKMIP 0.11.0 do not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP."
     related: [query]
   interop:
     short: Tells a server under test where a test case begins and ends.

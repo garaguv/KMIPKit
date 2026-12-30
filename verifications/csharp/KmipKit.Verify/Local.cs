@@ -1070,6 +1070,71 @@ public static class Local
     /// <summary>What <see cref="Seal"/> gives: the ciphertext and a 16-byte tag.</summary>
     public sealed record Sealed(byte[] Ciphertext, byte[] Tag);
 
+    /// <summary>GCM with an IV of any length (NIST SP 800-38D, 7.2).</summary>
+    private static byte[] GcmOpen(byte[] key, byte[] iv, byte[] aad, byte[] ciphertext, byte[] tag)
+    {
+        if (iv.Length == 0)
+        {
+            throw Failed("GCM needs an IV");
+        }
+        using var aes = new AesBlock(key, true);
+        UInt128 h = BinaryPrimitives.ReadUInt128BigEndian(aes.Process(new byte[16]));
+        UInt128 counter = Ghash(h, [], iv);
+        UInt128 Stream()
+        {
+            byte[] block = new byte[16];
+            BinaryPrimitives.WriteUInt128BigEndian(block, counter);
+            return BinaryPrimitives.ReadUInt128BigEndian(aes.Process(block));
+        }
+        byte[] expected = new byte[16];
+        BinaryPrimitives.WriteUInt128BigEndian(expected, Ghash(h, aad, ciphertext) ^ Stream());
+        if (tag.Length != 16 || !CryptographicOperations.FixedTimeEquals(expected.AsSpan(0, tag.Length), tag))
+        {
+            throw Failed("GCM tag mismatch");
+        }
+        byte[] plaintext = new byte[ciphertext.Length];
+        byte[] stream = new byte[16];
+        for (int i = 0; i < ciphertext.Length; i++)
+        {
+            if (i % 16 == 0)
+            {
+                // Only the last 32 bits count.
+                counter = (counter & ~(UInt128)uint.MaxValue) | unchecked((uint)counter + 1);
+                BinaryPrimitives.WriteUInt128BigEndian(stream, Stream());
+            }
+            plaintext[i] = (byte)(ciphertext[i] ^ stream[i % 16]);
+        }
+        return plaintext;
+    }
+
+    private static UInt128 Ghash(UInt128 h, byte[] aad, byte[] data)
+    {
+        var reduction = new UInt128(0xE100_0000_0000_0000, 0);
+        UInt128 y = 0;
+        void Add(UInt128 block)
+        {
+            UInt128 x = y ^ block;
+            UInt128 v = h;
+            y = 0;
+            for (int bit = 127; bit >= 0; bit--)
+            {
+                y ^= ((x >> bit) & 1) == 1 ? v : 0;
+                v = (v & 1) == 1 ? (v >> 1) ^ reduction : v >> 1;
+            }
+        }
+        foreach (byte[] part in new[] { aad, data })
+        {
+            for (int off = 0; off < part.Length; off += 16)
+            {
+                byte[] block = new byte[16];
+                part.AsSpan(off, Math.Min(16, part.Length - off)).CopyTo(block);
+                Add(BinaryPrimitives.ReadUInt128BigEndian(block));
+            }
+        }
+        Add(new UInt128((ulong)aad.Length * 8, (ulong)data.Length * 8));
+        return y;
+    }
+
     /// <summary>Decrypts with an AEAD cipher; fails if the tag does not match.</summary>
     public static byte[] Open(Ciphers cipher, byte[] key, byte[] iv, byte[] aad, byte[] ciphertext, byte[] tag)
     {
@@ -1097,6 +1162,11 @@ public static class Local
             }
             if (cipher is Ciphers.Aes128Gcm or Ciphers.Aes192Gcm or Ciphers.Aes256Gcm)
             {
+                // AesGcm of .NET takes an IV of 12 bytes only; KMIP and GCM, of any length.
+                if (iv.Length != 12)
+                {
+                    return GcmOpen(key, iv, aad, ciphertext, tag);
+                }
                 using var gcm = new AesGcm(key, tag.Length);
                 byte[] plaintext = new byte[ciphertext.Length];
                 gcm.Decrypt(iv, ciphertext, tag, plaintext, aad);

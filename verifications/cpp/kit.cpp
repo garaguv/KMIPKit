@@ -259,10 +259,15 @@ std::string register_symmetric(
     Session& s,
     CryptographicAlgorithm algorithm,
     std::span<const std::uint8_t> material,
-    CryptographicUsageMask usage) {
+    CryptographicUsageMask usage,
+    const std::optional<CryptographicParameters>& parameters) {
     const std::int32_t bits = key_bits(algorithm, material.size());
-    const std::string id = register_object(
-        s, symmetric_key(material, algorithm, bits), key_attributes(algorithm, bits, usage));
+    auto attributes = key_attributes(algorithm, bits, usage);
+    if (parameters) {
+        attributes.add_item(parameters->to_item());
+    }
+    const std::string id =
+        register_object(s, symmetric_key(material, algorithm, bits), std::move(attributes));
     activate(s, id);
     return id;
 }
@@ -310,6 +315,42 @@ std::vector<Item> attributes(Session& s, const std::string& id, const std::vecto
 
 Item attribute(Session& s, const std::string& id, Tag tag) {
     return items_get(attributes(s, id, {tag}), tag);
+}
+
+bool is_gone(const Fail& f) {
+    return f.was_refused() &&
+        (f.refusal() == "Item Not Found" || f.refusal() == "Object Not Found" ||
+         f.refusal() == "Object Destroyed");
+}
+
+void is_sealed(std::span<const std::uint8_t> iv, std::span<const std::uint8_t> tag) {
+    ensure(tag.size() == 16, [&] {
+        return std::format("the tag has {} bytes, and 16 were asked for", tag.size());
+    });
+    ensure(!iv.empty(), "the IV/Counter/Nonce is empty");
+}
+
+std::vector<Id> track_named(
+    Session& s, const std::vector<Id>& found, const std::string& name) {
+    std::vector<Id> own;
+    for (const Id& id : found) {
+        bool its = false;
+        try {
+            for (const Item& each : attributes(s, id.text, {Tag::Name})) {
+                its = its || item_equal(each, Item::text(Tag::Name, name));
+            }
+        } catch (const Fail&) {
+            its = false;
+        }
+        if (its) {
+            s.track(id);
+            own.push_back(id);
+        } else {
+            s.note(std::format(
+                "Locate gives {} too, which is not of this check: it is left as it was", id.text));
+        }
+    }
+    return own;
 }
 
 State state(Session& s, const std::string& id) {

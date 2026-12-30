@@ -544,8 +544,8 @@ fn life_cycle(s: &mut Session) {
                 Ok(state) => ensure(state == State::Destroyed, || {
                     format!("the State after Destroy is {state}")
                 }),
-                // A server may forget a destroyed object altogether.
-                Err(Fail(Outcome::Refused { reason, .. })) => {
+                // A server may forget a destroyed object altogether, and says so.
+                Err(Fail(Outcome::Refused { reason, .. })) if kit::is_gone(&reason) => {
                     s.note(format!("Get Attributes after Destroy: {reason}"));
                     Ok(())
                 }
@@ -1752,6 +1752,7 @@ fn cryptography(s: &mut Session) {
             let tag = encrypted
                 .authenticated_encryption_tag
                 .ok_or_else(|| Fail::wrong("no Authenticated Encryption Tag in the response"))?;
+            kit::is_sealed(&iv, &tag)?;
             let opened = local::open(
                 local::aes_gcm(&material),
                 &material,

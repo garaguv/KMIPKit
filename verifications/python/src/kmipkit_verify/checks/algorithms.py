@@ -911,33 +911,46 @@ def symmetric_cipher(s: Session, cipher: Symmetric) -> bool:
 def gcm_without_tag_length(s: Session, argument: None) -> bool:
     material = kit.kit_bytes(50, 32)
     identifier = kit.register_symmetric(s, AES, material, CIPHER_USAGE)
-    if identifier is None:
-        return False
     plaintext, iv = kit.kit_bytes(51, 45), kit.kit_bytes(52, 12)
-    encrypted = s.go(
-        "Encrypt",
-        EncryptRequest(
-            unique_identifier=identifier,
-            cryptographic_parameters=kit.make_parameters(
-                replace(aes_mode(_M.GCM), tag_length=None)
-            ),
-            data=plaintext,
-            iv_counter_nonce=iv,
-        ),
+    sealed = local.ok(s, local.seal("aes-256-gcm", material, iv, b"", plaintext))
+    if identifier is None or sealed is None:
+        return False
+    ciphertext, expected = sealed
+    request = EncryptRequest(
+        unique_identifier=identifier,
+        cryptographic_parameters=kit.make_parameters(aes_mode(_M.GCM)),
+        data=plaintext,
+        iv_counter_nonce=iv,
     )
+    # Without this, a server that has no AES-GCM would pass.
+    whole = s.go("Encrypt", request)
+    if whole is None or not s.ensure(
+        whole.data == ciphertext and whole.authenticated_encryption_tag == expected,
+        "with a Tag Length, it is not what OpenSSL computes",
+    ):
+        return False
+    request.cryptographic_parameters = kit.make_parameters(
+        replace(aes_mode(_M.GCM), tag_length=None)
+    )
+    # A key takes an IV only once (NIST SP 800-38D, 8), so this has another.
+    request.iv_counter_nonce = iv = kit.kit_bytes(53, 12)
+    sealed = local.ok(s, local.seal("aes-256-gcm", material, iv, b"", plaintext))
+    if sealed is None:
+        return False
+    ciphertext, expected = sealed
+    encrypted = s.go("Encrypt", request)
     if encrypted is None:
         if not s.was_refused():
             return False
         s.note(f"refused with {s.refusal_reason()}: KMIP 2.1 (4.16) says that it SHALL be provided")
         s.forgive()
         return True
-    sealed = local.ok(s, local.seal("aes-256-gcm", material, iv, b"", plaintext))
-    if sealed is None:
-        return False
     tag = encrypted.authenticated_encryption_tag or b""
     s.note(f"the server takes it, with a tag of {len(tag)} bytes")
     return s.ensure(
-        len(tag) >= 4 and sealed[1].startswith(tag), "the tag is not the one OpenSSL computes"
+        encrypted.data == ciphertext, "the ciphertext is not the one OpenSSL computes"
+    ) and s.ensure(
+        len(tag) >= 4 and expected.startswith(tag), "the tag is not the one OpenSSL computes"
     )
 
 
@@ -985,8 +998,9 @@ def symmetric_encryption(s: Session) -> None:
         s.check(area, cipher.row, cipher.variant, sent, symmetric_cipher, cipher)
     # What a server does then says something of it, and is no failure.
     # [encryption/aes-gcm]
-    # Without the Tag Length, which KMIP says has to be given with GCM, the server refuses, or gives
-    # the tag that OpenSSL computes, whole or its start.
+    # With the Tag Length, the server gives the ciphertext and the tag that OpenSSL computes.
+    # Without it, which KMIP says has to be given with GCM, it refuses, or gives the same ciphertext
+    # and that tag, whole or its start.
     # KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Cryptographic Parameters (4.16 in 2.0
     # and 2.1, 4.18 in 3.0).
     # It sends, in KMIP 2.1:
@@ -996,6 +1010,7 @@ def symmetric_encryption(s: Session) -> None:
     #     <CryptographicParameters>
     #       <BlockCipherMode type="Enumeration" value="GCM"/>
     #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    #       <TagLength type="Integer" value="16"/>
     #     </CryptographicParameters>
     #     <Data type="ByteString" value="(45 bytes)"/>
     #     <IVCounterNonce type="ByteString" value="34537291B0CFEE0D2C4B6A89"/>
@@ -1004,8 +1019,9 @@ def symmetric_encryption(s: Session) -> None:
         Area.ENCRYPTION,
         "AES-GCM",
         "AES-256, without Tag Length",
-        "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag "
-        "Length): it is refused, or the tag is the one OpenSSL computes",
+        "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length "
+        "16), which must work; Encrypt (another IV/Counter/Nonce, no Tag Length): it is refused, or the ciphertext "
+        "and the tag are those OpenSSL computes",
         gcm_without_tag_length,
     )
 
@@ -2672,18 +2688,34 @@ def derive_by_agreement(s: Session, argument: None) -> bool:
     )
 
 
+def aws_parameters(region: bytes) -> Item:
+    """The Derivation Data of AWS Signature Version 4 are three, in order: the
+    Date, the Region and the Service (KMIP 2.1, 7.12). It is HMAC with SHA-256."""
+    parameters = derivation_parameters(
+        CryptoParameters(hashing_algorithm=_H.SHA_256), None, None, None, None
+    )
+    for part in (b"20150830", region, b"iam"):
+        parameters.add(Item.bytes(Tag.DERIVATION_DATA, part))
+    return parameters
+
+
 def derive_other(s: Session, method: int) -> bool:
     material = kit.kit_bytes(75, 32)
     base = derivation_base(s, material)
     if base is None:
         return False
+    aws = method == DerivationMethod.AWS_SIGNATURE_VERSION_4
     iv, data = kit.kit_bytes(76, 16), kit.kit_bytes(77, 16)
     cryptographic = CryptoParameters(
         block_cipher_mode=_M.CBC,
         hashing_algorithm=_H.SHA_256,
         cryptographic_algorithm=CryptographicAlgorithm.AES,
     )
-    parameters = derivation_parameters(cryptographic, iv, data, None, None)
+    parameters = (
+        aws_parameters(b"us-east-1")
+        if aws
+        else derivation_parameters(cryptographic, iv, data, None, None)
+    )
     key = derive(s, base, method, parameters, 128)
     if key is None or not s.ensure(len(key) == 16, f"the derived key has {len(key)} bytes"):
         return False
@@ -2693,9 +2725,20 @@ def derive_other(s: Session, method: int) -> bool:
             key == expected,
             "the derived key is not the Derivation Data encrypted with the base key",
         )
-    parameters = derivation_parameters(cryptographic, iv, kit.kit_bytes(79, 16), None, None)
+    again = derive(s, base, method, parameters, 128)
+    if again is None or not s.ensure(key == again, "the same request gives another key"):
+        return False
+    parameters = (
+        aws_parameters(b"eu-west-1")
+        if aws
+        else derivation_parameters(cryptographic, iv, kit.kit_bytes(79, 16), None, None)
+    )
     other = derive(s, base, method, parameters, 128)
-    return other is not None and s.ensure(key != other, "other Derivation Data gives the same key")
+    return (
+        other is not None
+        and s.ensure(len(other) == 16, f"the derived key has {len(other)} bytes")
+        and s.ensure(key != other, "other Derivation Data gives the same key")
+    )
 
 
 def derivations(s: Session) -> None:
@@ -2885,11 +2928,17 @@ def derivations(s: Session) -> None:
         ("AWS Signature Version 4", DerivationMethod.AWS_SIGNATURE_VERSION_4),
     ):
         # The standard leaves open what the others give (the counter, the
-        # label, how the date, region and service are told apart).
+        # label).
         proof = (
             "Get; compare with OpenSSL"
             if method == DerivationMethod.ENCRYPT
-            else "Get; the same with other Derivation Data, which must give another key"
+            else "Get; the same request again, which must give the same key; the same with other "
+            "Derivation Data, which must give another key"
+        )
+        sent = (
+            "the method, SHA-256, Derivation Data: a date, a region and a service"
+            if method == DerivationMethod.AWS_SIGNATURE_VERSION_4
+            else "the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data"
         )
         # [derivations/from-a-key]
         # The key is the one that is computed here in the same way if KMIP says enough to do it; if
@@ -2898,7 +2947,8 @@ def derivations(s: Session) -> None:
         # more.
         # KMIP: Derive Key (6.1.14 in 2.0 and 2.1, 6.1.19 in 3.0); Derivation Parameters (7.8 in
         # 2.0, 7.12 in 2.1, 7.13 in 3.0).
-        # It sends, in KMIP 2.1, for ENCRYPT (in the others change DerivationMethod):
+        # It sends, in KMIP 2.1, for ENCRYPT (in the others change BlockCipherMode, DerivationData,
+        # DerivationMethod, InitializationVector):
         #   <Operation type="Enumeration" value="DeriveKey"/>
         #   <RequestPayload>
         #     <ObjectType type="Enumeration" value="SymmetricKey"/>
@@ -2923,8 +2973,7 @@ def derivations(s: Session) -> None:
             Area.DERIVATION,
             row,
             "from an AES-256 key",
-            "Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / "
-            f"SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); {proof}",
+            f"Register (AES-256, Derive Key); Activate; Derive Key ({sent}; AES-128); {proof}",
             derive_other,
             method,
         )
@@ -3047,6 +3096,8 @@ def scheme_unwrap(
             s.fail_wrong("no IV/Counter/Nonce in Key Wrapping Data: nobody can unwrap it")
             return None
         body = len(wrapped) - 16 if len(wrapped) > 16 else 0
+        if not kit.is_sealed(s, iv, wrapped[body:]):
+            return None
         out = local.open_aead("aes-256-gcm", kek, iv, b"", wrapped[:body], wrapped[body:])
         if out is None:
             s.fail_wrong("OpenSSL cannot open the wrapped key with the IV of Key Wrapping Data")
@@ -3077,12 +3128,16 @@ def scheme_wrap(
     return (body, iv) if scheme is WrapScheme.GCM else (iv + body, None)
 
 
-def wrapping_pair(s: Session) -> tuple[str, bytes, str, bytes] | None:
+def wrapping_pair(s: Session, scheme: WrapScheme) -> tuple[str, bytes, str, bytes] | None:
     """Registers the key encryption key and the key to wrap, both known here:
-    (kek, its bytes, key, its bytes)."""
+    (kek, its bytes, key, its bytes). A server wraps only with Cryptographic
+    Parameters that the wrapping key has as an attribute (KMIP 2.1, 7.18), so
+    it is given those of `scheme`."""
     kek_material = kit.kit_bytes(81, 32)
     key_material = kit.kit_bytes(82, 32)
-    kek = kit.register_symmetric(s, CryptographicAlgorithm.AES, kek_material, WRAP_USAGE)
+    kek = kit.register_symmetric(
+        s, CryptographicAlgorithm.AES, kek_material, WRAP_USAGE, scheme_parameters(scheme)
+    )
     if kek is None:
         return None
     key = kit.register_symmetric(s, CryptographicAlgorithm.AES, key_material, CIPHER_USAGE)
@@ -3149,7 +3204,7 @@ def get_as(s: Session, step: str, identifier: str, key_wrap_type: int) -> Item |
 
 
 def get_wrapped_and_unwrap(s: Session, scheme: WrapScheme) -> bool:
-    pair = wrapping_pair(s)
+    pair = wrapping_pair(s, scheme)
     if pair is None:
         return False
     kek, kek_material, key, key_material = pair
@@ -3174,7 +3229,7 @@ def get_wrapped_and_unwrap(s: Session, scheme: WrapScheme) -> bool:
 
 
 def export_wrapped_and_unwrap(s: Session, scheme: WrapScheme) -> bool:
-    pair = wrapping_pair(s)
+    pair = wrapping_pair(s, scheme)
     if pair is None:
         return False
     kek, kek_material, key, key_material = pair
@@ -3292,7 +3347,7 @@ def get_encoded(s: Session, encoding: int, note_encoding: bool) -> tuple[bytes, 
     """Get wrapped with AES Key Wrap with Padding and this Encoding Option (0:
     none), unwrapped with OpenSSL: (the key's bytes, Key Wrapping Data, the
     unwrapped bytes)."""
-    pair = wrapping_pair(s)
+    pair = wrapping_pair(s, WrapScheme.KEY_WRAP_PADDED)
     if pair is None:
         return None
     kek, kek_material, key, key_material = pair
@@ -3358,10 +3413,9 @@ RSA_WRAPPING = (
 
 
 def rsa_get_wrapped(s: Session, wanted: RsaWrapping) -> bool:
-    pair = objects.register_rsa(s)
-    if pair is None:
+    public = objects.register_rsa_public(s, wanted.parameters)
+    if public is None:
         return False
-    _, public = pair
     key_material = kit.kit_bytes(87, 32)
     key = kit.register_symmetric(s, CryptographicAlgorithm.AES, key_material, CIPHER_USAGE)
     if key is None:
@@ -3414,8 +3468,11 @@ def wrapped_for_a_cloud(s: Session, argument: None) -> bool:
     unwrapped = local.aes_unwrap(aes, wrapped[256:], True)
     if unwrapped is None:
         return s.fail_wrong("OpenSSL cannot unwrap the rest with RFC 5649")
-    return s.ensure(
-        unwrapped == local.private_key_to_pkcs8(local.rsa_key()),
+    # Its bytes may be others: PKCS#8 has more than one way to write a key.
+    rsa = CryptographicAlgorithm.RSA
+    key = objects.private_of(s, kit.make_key_block(KeyFormatType.PKCS_8, unwrapped, rsa, 2048))
+    return key is not None and s.ensure(
+        local.public_key_to_der(key) == local.public_key_to_der(local.rsa_key()),
         "what OpenSSL unwraps is not the key",
     )
 
@@ -3510,13 +3567,15 @@ def wrap_with_pair(s: Session, wanted: WrappingPairRow) -> bool:
 
 def get_with_mac(s: Session, argument: None) -> bool:
     mac_material, key_material = kit.kit_bytes(90, 32), kit.kit_bytes(91, 32)
-    mac_key = kit.register_symmetric(s, CryptographicAlgorithm.HMAC_SHA256, mac_material, MAC_USAGE)
+    parameters = plain(CryptographicAlgorithm.HMAC_SHA256)
+    mac_key = kit.register_symmetric(
+        s, CryptographicAlgorithm.HMAC_SHA256, mac_material, MAC_USAGE, parameters
+    )
     if mac_key is None:
         return False
     key = kit.register_symmetric(s, CryptographicAlgorithm.AES, key_material, CIPHER_USAGE)
     if key is None:
         return False
-    parameters = plain(CryptographicAlgorithm.HMAC_SHA256)
     spec = Item.structure(
         Tag.KEY_WRAPPING_SPECIFICATION,
         Item.enumeration(Tag.WRAPPING_METHOD, WrappingMethod.MAC_SIGN),
@@ -3595,7 +3654,8 @@ def wrapping(s: Session) -> None:
             area,
             row,
             "Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
-            "Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping "
+            "Register a wrapping key (with the parameters as its Cryptographic Parameters) "
+            "and a key (AES-256); Activate; Get (Key Wrapping "
             "Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with "
             "OpenSSL",
             get_wrapped_and_unwrap,
@@ -3631,7 +3691,8 @@ def wrapping(s: Session) -> None:
             area,
             row,
             "Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
-            "Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping "
+            "Register a wrapping key (with the parameters as its Cryptographic Parameters) "
+            "and a key (AES-256); Activate; Export (Key Wrapping "
             "Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with "
             "OpenSSL",
             export_wrapped_and_unwrap,
@@ -3760,7 +3821,8 @@ def wrapping(s: Session) -> None:
         Area.WRAPPING,
         "Encoding Option: TTLV Encoding",
         "Get wrapped, Encoding Option TTLV Encoding",
-        "Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: "
+        "Register a wrapping key (with the parameters as its Cryptographic Parameters) "
+        "and a key; Activate; Get (Key Wrapping Specification: "
         "Encrypt, AES Key Wrap with Padding, TTLV Encoding); unwrap with OpenSSL; decode the "
         "TTLV",
         ttlv_encoding_asked,
@@ -3789,7 +3851,8 @@ def wrapping(s: Session) -> None:
         Area.WRAPPING,
         "Encoding Option: TTLV Encoding",
         "Get wrapped with no Encoding Option (the standard's default is TTLV Encoding)",
-        "Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: "
+        "Register a wrapping key (with the parameters as its Cryptographic Parameters) "
+        "and a key; Activate; Get (Key Wrapping Specification: "
         "Encrypt, AES Key Wrap with Padding, no Encoding Option); unwrap with OpenSSL; decode "
         "the TTLV",
         ttlv_encoding_by_default,
@@ -3830,7 +3893,8 @@ def wrapping(s: Session) -> None:
             rsa_wrapping.area,
             rsa_wrapping.row,
             f"Get wrapped ({rsa_wrapping.variant}); unwrap with OpenSSL",
-            "Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key "
+            "Register an RSA-2048 public key made here (with the parameters as its "
+            "Cryptographic Parameters) and an AES-256 key; Activate; Get (Key "
             "Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); "
             "unwrap with OpenSSL",
             rsa_get_wrapped,
@@ -3976,7 +4040,8 @@ def wrapping(s: Session) -> None:
         Area.WRAPPING,
         "Wrapping Method: MAC/sign",
         "Get with a MAC over the key",
-        "Register an HMAC-SHA256 key and an AES-256 key; Activate; Get (Key Wrapping "
+        "Register an HMAC-SHA256 key (with the parameters as its Cryptographic Parameters) "
+        "and an AES-256 key; Activate; Get (Key Wrapping "
         "Specification: MAC/sign, MAC/Signature Key Information, No Encoding); compare the key "
         "and the MAC with OpenSSL",
         get_with_mac,

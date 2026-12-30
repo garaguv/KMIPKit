@@ -264,6 +264,18 @@ void naming_of_an_item() {
     }
 }
 
+void names_of_another_version() {
+    for (const auto& row : rows("names_of_another_version")) {
+        const Encoding encoding = row.at(0) == "xml" ? Encoding::Xml : Encoding::Json;
+        const Item item = Item::decode(Encoding::Ttlv, unhex_bytes(row.at(1)));
+        const Bytes written = item.encode(encoding);
+        if (!contains(written, unhex_bytes(row.at(2))) || contains(written, unhex_bytes(row.at(3)))) {
+            throw AssertionFailed(text_of(written));
+        }
+        KMIP_CHECK(Item::decode(encoding, written) == item);
+    }
+}
+
 using Sent = std::shared_ptr<std::vector<Bytes>>;
 
 /// A transport of the program that keeps what it is given, and that of an asynchronous pool.
@@ -872,6 +884,7 @@ int main() {
     return run_suite("common_rest", {
         {"common_settings_in_each_place", settings_in_each_place},
         {"common_naming_of_an_item", naming_of_an_item},
+        {"common_names_of_another_version", names_of_another_version},
         {"common_batch_that_may_be_answered_later", batch_that_may_be_answered_later},
         {"common_batch_that_names_by_index", batch_that_names_by_index},
         {"common_retry_as_it_was_said", retry_as_it_was_said},

@@ -251,7 +251,8 @@ in HTTPS requests too, perhaps on another port, and in JSON or XML:
 | `httpsPath` | `/kmip` | The path of those requests. It turns `https` on by itself |
 | `encoding` | `Encoding.TTLV` | `Encoding.JSON` or `Encoding.XML` |
 
-The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:
+The port is 5696 if it is not said, as over TLS; Eviden KMS (formerly Cosmian KMS) has HTTPS on
+9998, as here:
 
 ```ts
 import { Client, Encoding } from 'kmipkit';
@@ -277,6 +278,9 @@ forms, or a server does not follow it, a setting chooses
 ([settings](settings.md#server-compatibility)). What a server the library
 knows needs is its **profile**: a product at a version, given as
 `options.profile`.
+
+Eviden KMS still identifies itself by its old name, `Cosmian KMS`, and its profile and its
+vendor names keep it.
 
 A program that talks to several servers gives each client its own options,
 and the code that uses them is the same:
@@ -325,6 +329,9 @@ is not there may need nothing, or something else: do not take the nearest
 without trying it. Which profiles exist, what each sets and why:
 [profiles.md](../profiles.md). `profile.entries()` gives the same in the
 program, with the reason of each setting.
+
+The profiles of keytend-kmip-server 0.10.0 and PyKMIP 0.11.0, from 1.6.1 on, set nothing: those servers were
+measured and need nothing beyond KMIP. A connection with one is the same as without it.
 
 ### Detecting a server's profile
 
@@ -384,7 +391,8 @@ await acme.close();
   `InvalidArgument` that names the file, the line, the column and the key.
 - **A loaded profile stays** for as long as the program runs, and never
   replaces one the library has: the same product and version is refused
-  unless it says exactly the same. At most 256 files are loaded.
+  unless it says exactly the same, or the one there is built in and sets
+  nothing (from 1.6.1 on). At most 256 files are loaded.
 - **It sets only [server compatibility](settings.md#server-compatibility)**:
   never TLS, credentials, the host or the port.
 - These functions read the file on the thread of JavaScript, like

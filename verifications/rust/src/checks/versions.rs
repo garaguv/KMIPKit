@@ -384,11 +384,12 @@ pub(super) fn finish(s: &mut Session, name: &str, correlation: &[u8]) -> Checked
     if unfinished || found.is_err() {
         // The key may be there, or be made later: it is reported as left
         // behind, by its name.
-        s.track_system(&name.into());
+        s.leave(name);
     }
-    for id in found.iter().flat_map(|found| &found.unique_identifiers) {
-        s.track(id);
-    }
+    let own = match &found {
+        Ok(found) => kit::track_named(s, &found.unique_identifiers, name),
+        Err(_) => Vec::new(),
+    };
     let created = polled?;
     let found = found?;
     ensure(found.unique_identifiers.len() == 1, || {
@@ -407,6 +408,10 @@ pub(super) fn finish(s: &mut Session, name: &str, correlation: &[u8]) -> Checked
             )
         },
     )?;
+    ensure(own.contains(&created.unique_identifier), || {
+        "Get Attributes does not give the key that Poll answers with the Name it was created with"
+            .into()
+    })?;
     Ok(pending)
 }
 

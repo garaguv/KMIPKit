@@ -29,7 +29,7 @@ same. The full guide is [`docs/cpp.md`](../../../docs/cpp.md).
 | `tape.cpp` | The key of a tape, as the *Tape Library Client* profile asks: made with the barcode and the KAD of the tape, and found by the KAD ([the guide](../../../docs/cpp/tape.md)). From 1.6.0 on |
 | `config_secret.cpp` | A setting of a program that comes from the KMS, read once when it starts: [`config_secret.hpp`](config_secret.hpp) has the function to copy ([the guide](../../../docs/cpp/keys.md#a-secret-for-the-programs-settings)). From 1.5.0 on |
 | `transfer.cpp` | A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](../../../docs/cpp/transfer.md)). It needs a second server, `KMIP_TARGET_HOST`, and the wrapping key of both. From 1.3.0 on |
-| `profiles.cpp` | Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints |
+| `profiles.cpp` | Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Eviden KMS 5.30.0, formerly Cosmian KMS); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints |
 | `diagnostics.cpp` | Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, take the library's logs (`ScopedLogger`) |
 | `probe.cpp` | Measure what a server needs beyond the standard from the program's own code ([the guide](../../../docs/cpp/probe.md)); Ctrl-C stops it and nothing is left on the server |
 | `listener.cpp` | Accept the connections a server opens and answer its *Put* and *Notify*. Runs until stopped (Ctrl-C) |
@@ -68,7 +68,7 @@ answers the calls that the library makes to OpenSSL.
 | `KMIP_PROFILE` | The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server: every example connects with it. For `profiles.cpp`, the profile of the second server | none (`profiles.cpp`: `Cosmian KMS 5.30.0`) |
 | `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` | For `profiles.cpp`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON) | `KMIP_PORT`, TLS |
 | `KMIP_PROFILE_FILE` | For `profiles.cpp`: a profile to load first, from its file | none |
-| `KMIP_HTTPS_PORT` | For `probe.cpp`: the HTTPS port of the server | `5696` (Cosmian KMS: `9998`) |
+| `KMIP_HTTPS_PORT` | For `probe.cpp`: the HTTPS port of the server | `5696` (Eviden KMS: `9998`) |
 | `KMIP_PROBE_VENDOR` | For `probe.cpp`: the table of vendor extensions to try (`cosmian`) | none |
 | `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION`, `KMIP_PROBE_PRODUCT_VENDOR` | For `probe.cpp`: what the server is, for the profile it writes | what the server says |
 | `KMIP_PROBE_READ_ONLY` | For `probe.cpp`: set to anything to send only requests that change nothing | off |

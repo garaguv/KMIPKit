@@ -19,9 +19,9 @@ The same in a program: [Rust](rust/transfer.md), [C](c/transfer.md), [Java](java
 [C#](csharp/transfer.md), [C++](cpp/transfer.md), [Python](python/transfer.md),
 [Go](go/transfer.md), [Node.js](node/transfer.md).
 
-> **Of the real servers, it has been run on Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 only, and never from
-> one to the other**: between two connections to each, and between each and the test server of the project
-> ([what each server does](#what-each-server-does)). Begin
+> **Of the real servers, it has been run on Eviden KMS (formerly Cosmian KMS) 5.30.0 and Utimaco
+> ESKM 8.54.9 only, and never from one to the other**: between two connections to each, and between
+> each and the test server of the project ([what each server does](#what-each-server-does)). Begin
 > with a rehearsal, then move two or three keys that protect nothing (`--only`), and look at them in the
 > target.
 
@@ -183,9 +183,10 @@ that sign (RSA, P-256, P-384, P-521, Ed25519) whose usage allows it, with PSS an
 them; of the others it says why not. It counts as a use of the key in both servers. If the target refuses, the
 object `differs` and the reason says so: that is not proof of another key.
 
-A server may give a *Digest* that is not of the key, as Cosmian KMS 5.30.0 does ([below](#what-each-server-does)). `Digest: it is not
-the same key` may be only that: run it again with `--check-use`. If the use is right, the *Digest* is told under
-`not_compared` and the object no longer `differs`.
+A server may give a *Digest* that is not of the key, as Eviden KMS 5.30.0 does
+([below](#what-each-server-does)). `Digest: it is not the same key` may be only that: run it again
+with `--check-use`. If the use is right, the *Digest* is told under `not_compared` and the object
+no longer `differs`.
 
 ## Afterwards
 
@@ -203,21 +204,21 @@ sealed before: open those data with the source and seal them with the target (`k
 
 ## What each server does
 
-Transfers were run on Cosmian KMS and on Utimaco ESKM on 2026-12-23. PQCToday is read from what it
+Transfers were run on Eviden KMS and on Utimaco ESKM on 2026-12-23. PQCToday is read from what it
 answered in [its report](interop/README.md).
 
 | Server | As the source | As the target |
 |---|---|---|
-| Cosmian KMS 5.30.0 (KMIP 2.x) | Works, wrapped and in clear, for symmetric keys, RSA, EC and Ed25519 pairs, secrets and certificates, in every state. **Use `--check-use`**: the *Digest* of the AES and RSA keys it made is not of the key ([D33](interop/cosmian-kms-5.31.0.md#d33-the-digest-of-some-keys-is-not-of-their-key-material)), so without it such a key ends as `differs`; and so does one that is not Active, which cannot be used | Works, with the new state, names and links. It keeps the *Alternative Name* and does not search by it: it gives other objects, so all of them are read once. An EC pair (the public key only, with `--register-only`) becomes one of ECDH there ([D34](interop/cosmian-kms-5.31.0.md#d34-an-ec-key-that-is-registered-is-said-to-be-of-ecdh)), and is told as `differs`; Ed25519 does not change. With `--register-only` a wrapped key stays wrapped, and it uses it so |
+| Eviden KMS 5.30.0 (KMIP 2.x) | Works, wrapped and in clear, for symmetric keys, RSA, EC and Ed25519 pairs, secrets and certificates, in every state. **Use `--check-use`**: the *Digest* of the AES and RSA keys it made is not of the key ([D33](interop/cosmian-kms-5.31.0.md#d33-the-digest-of-some-keys-is-not-of-their-key-material)), so without it such a key ends as `differs`; and so does one that is not Active, which cannot be used | Works, with the new state, names and links. It keeps the *Alternative Name* and does not search by it: it gives other objects, so all of them are read once. An EC pair (the public key only, with `--register-only`) becomes one of ECDH there ([D34](interop/cosmian-kms-5.31.0.md#d34-an-ec-key-that-is-registered-is-said-to-be-of-ecdh)), and is told as `differs`; Ed25519 does not change. With `--register-only` a wrapped key stays wrapped, and it uses it so |
 | Utimaco ESKM 8.54.9 | Works, wrapped, for symmetric keys, RSA and EC pairs, secrets and certificates, in every state. It does not wrap with RSA-OAEP: the wrapping key has to be put there in another way. A key that is not *Extractable* does not leave | **Use `--register-only`**: its *Import* gives another identifier, and what it makes of an *Active* key can never be revoked nor destroyed. Works, with the new state, names and links, and it finds an object by its *Alternative Name*. It unwraps a key that is registered wrapped, and `--check-use` says that it is the same. What it does not keep: the *Initial Date*, the *Compromise Date*, the *Revocation Reason* of a *Deactivated* key and what was left of *Usage Limits*. It refuses the *Name* of another of its objects, as KMIP says, and *Object Group*. A *Deactivated* key arrives as *Deactivated* over KMIP 2.1 and 3.0, though in 3.0 it refuses the operation *Deactivate* |
 | PQCToday KMIP 0.17.0 (KMIP 3.0) | *Export* works. What it wraps with AES is always in TTLV, and not the *No Encoding* that a transfer asks for: only in clear. Its own private keys do not leave it | *Import* forgets the state, which is then rebuilt, and stores a wrapped key as if its bytes were the key: only in clear. It refuses to search by *Alternative Name* |
 
 For another server, or another version, run [the verifications](../verifications/README.md#moving-keys-from-another-server)
 against a test one: they say what it does of what a transfer needs.
 
-A transfer of four objects to Cosmian KMS was cut at each of its 48 requests, and one to Utimaco ESKM at each
-of its 32, before and after the server had it: the next run, with the journal or without it, always ended with
-each object once.
+A transfer of four objects to Eviden KMS was cut at each of its 48 requests, and one to Utimaco
+ESKM at each of its 32, before and after the server had it: the next run, with the journal or
+without it, always ended with each object once.
 
 Only your pair of servers can tell which attributes the target refuses, whether the *Digest* of both are of the same
 format, whether a wrapped private key of one opens in the other, whether old dates are taken, and how long

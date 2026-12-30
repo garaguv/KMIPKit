@@ -151,6 +151,7 @@ Leicht zu verwechseln:
 | file | Datei |
 | fingerprint | Fingerabdruck |
 | flag | Flag |
+| formerly (the old name of a product) | ehemals: „Eviden KMS (ehemals Cosmian KMS)“ bei der ersten Nennung einer Seite, danach „Eviden KMS“; in Code bleibt `Cosmian KMS` |
 | free (memory) | freigeben |
 | guard (of crypto-agility) | Guard |
 | guide | Anleitung |
@@ -224,6 +225,7 @@ Leicht zu verwechseln:
 | refuse, refusal | ablehnen, Ablehnung |
 | rehearsal, to rehearse | Probelauf, proben |
 | release | Release, veröffentlichen |
+| release candidate | Release Candidate |
 | renew, renewal | erneuern, Erneuerung |
 | report | Bericht |
 | request form (as opposed to a shortcut) | Form mit Anfrage |
@@ -246,6 +248,7 @@ Leicht zu verwechseln:
 | secret | Geheimnis |
 | segment | Segment |
 | serial (of a policy) | Seriennummer |
+| server for tests (keytend-kmip-server) | Server für Tests; nie „Testserver“, das ist `kmipkit-test-server` |
 | server profile, profile | Serverprofil, Profil |
 | shared secret | gemeinsames Geheimnis |
 | shortcut | Kurzform |

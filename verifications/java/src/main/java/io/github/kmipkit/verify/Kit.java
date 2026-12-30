@@ -10,6 +10,7 @@ import io.github.kmipkit.GetAttributesRequest;
 import io.github.kmipkit.GetAttributesResponse;
 import io.github.kmipkit.GetRequest;
 import io.github.kmipkit.GetResponse;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.Kmip;
 import io.github.kmipkit.KmipException;
@@ -579,8 +580,18 @@ public final class Kit {
 
     /** Register and Activate: a symmetric key the check knows the bytes of. */
     public static String registerSymmetric(Session s, int algorithm, byte[] material, int usage) throws Fail {
+        return registerSymmetric(s, algorithm, material, usage, null);
+    }
+
+    /** The same, with these Cryptographic Parameters as an attribute of the key; null for none. */
+    public static String registerSymmetric(Session s, int algorithm, byte[] material, int usage, Item parameters)
+            throws Fail {
         int bits = keyBits(algorithm, material.length);
-        String id = register(s, symmetricKey(material, algorithm, bits), keyAttributes(algorithm, bits, usage));
+        Attributes attributes = keyAttributes(algorithm, bits, usage);
+        if (parameters != null) {
+            attributes.addItem(parameters);
+        }
+        String id = register(s, symmetricKey(material, algorithm, bits), attributes);
         activate(s, id);
         return id;
     }
@@ -671,6 +682,44 @@ public final class Kit {
     /** Get Attributes: the one attribute with this tag; null if the object does not have it. */
     public static Item attribute(Session s, String id, int tag) throws Fail {
         return itemsGet(attributes(s, id, tag), tag);
+    }
+
+    /**
+     * Whether it failed because the server says that it does not have the
+     * object, and not that this client may not see it.
+     */
+    public static boolean isGone(Fail f) {
+        return List.of("Item Not Found", "Object Not Found", "Object Destroyed").contains(f.refusalReason());
+    }
+
+    /** What AES-GCM gave is as it was asked for: a tag of 16 bytes, and an IV. */
+    public static void isSealed(byte[] iv, byte[] tag) throws Fail {
+        Session.ensure(tag.length == 16, () -> "the tag has " + tag.length + " bytes, and 16 were asked for");
+        Session.ensure(iv.length > 0, "the IV/Counter/Nonce is empty");
+    }
+
+    /**
+     * Tracks those of {@code found}, what Locate gives by a Name that only this
+     * check uses, that have it, and gives them. A server may give others too,
+     * which are not of the check: they are told, and never destroyed.
+     */
+    public static List<String> trackNamed(Session s, List<Id> found, String name) {
+        List<String> own = new ArrayList<>();
+        for (Id id : found) {
+            boolean its;
+            try {
+                its = attributes(s, id.text(), Tag.NAME).stream().anyMatch(each -> name.equals(nameText(each)));
+            } catch (Fail f) {
+                its = false;
+            }
+            if (its) {
+                s.track(id);
+                own.add(id.text());
+            } else {
+                s.note("Locate gives " + id.text() + " too, which is not of this check: it is left as it was");
+            }
+        }
+        return own;
     }
 
     /** Get Attributes: the State of an object. */

@@ -36,8 +36,8 @@ npm install kmipkit-agility     # only for crypto-agility; it needs kmipkit and 
   ([why](../decisions/0063-the-node-binding.md)). An image for one platform
   may delete the other folders of `node_modules/kmipkit/prebuilt/`.
 - **The file of a release** can be installed as well, without a connection to
-  npm or to check where it was made: `npm install ./kmipkit-1.6.0.tgz`,
-  downloaded from the GitHub release [`v1.6.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.0)
+  npm or to check where it was made: `npm install ./kmipkit-1.6.1.tgz`,
+  downloaded from the GitHub release [`v1.6.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.6.1)
   ([how to check it](../releases.md#checking-a-download)). It is the same file.
   That of `kmipkit-agility` is there too.
 
@@ -106,7 +106,7 @@ console.log('the library', libraryVersion());
 
 <!-- node-output: guide#library-version -->
 ```text
-the library 1.6.0
+the library 1.6.1
 ```
 
 `libraryPath()` is the file it was loaded from, and `opensslVersion()` the

@@ -712,17 +712,37 @@ static bool gcm_without_tag_length(session *s, const void *argument)
 {
     (void)argument;
     kmip_bytes material = kit_bytes(s, 50, 32);
+    kmip_bytes plaintext = kit_bytes(s, 51, 45), iv = kit_bytes(s, 52, 12);
+    kmip_bytes ciphertext, expected;
     const char *id = NULL;
-    if (!kit_register_symmetric(s, AES, material, CIPHER_USAGE, &id)) {
+    if (!kit_register_symmetric(s, AES, material, CIPHER_USAGE, &id) ||
+        !local_ok(s, local_seal(s, EVP_aes_256_gcm(), material, iv, NO_BYTES, plaintext,
+                                &ciphertext, &expected))) {
         return false;
     }
-    kmip_bytes plaintext = kit_bytes(s, 51, 45), iv = kit_bytes(s, 52, 12);
-    static const crypto_parameters without = AES_MODE(GCM);
     kmip_encrypt_request request = KMIP_ENCRYPT_REQUEST_INIT;
     request.unique_identifier.text = id;
-    request.cryptographic_parameters = kit_parameters(s, &without);
+    request.cryptographic_parameters = kit_mode(s, AES, KMIP_BLOCK_CIPHER_MODE_GCM, 0);
     request.data = data_of(plaintext);
     request.iv_counter_nonce = iv;
+    /* Without this, a server that has no AES-GCM would pass. */
+    kmip_encrypt_response whole = KMIP_ENCRYPT_RESPONSE_INIT;
+    if (!GO(s, "Encrypt", kmip_encrypt, &request, &whole) ||
+        !ensure(s,
+                same_bytes(whole.data, ciphertext) &&
+                    same_bytes(whole.authenticated_encryption_tag, expected),
+                "with a Tag Length, it is not what OpenSSL computes")) {
+        return false;
+    }
+    static const crypto_parameters without = AES_MODE(GCM);
+    request.cryptographic_parameters = kit_parameters(s, &without);
+    /* A key takes an IV only once (NIST SP 800-38D, 8), so this has another. */
+    iv = kit_bytes(s, 53, 12);
+    request.iv_counter_nonce = iv;
+    if (!local_ok(s, local_seal(s, EVP_aes_256_gcm(), material, iv, NO_BYTES, plaintext,
+                                &ciphertext, &expected))) {
+        return false;
+    }
     kmip_encrypt_response encrypted = KMIP_ENCRYPT_RESPONSE_INIT;
     if (!GO(s, "Encrypt", kmip_encrypt, &request, &encrypted)) {
         if (!was_refused(s)) {
@@ -733,14 +753,11 @@ static bool gcm_without_tag_length(session *s, const void *argument)
         forgive(s);
         return true;
     }
-    kmip_bytes ciphertext, expected;
-    if (!local_ok(s, local_seal(s, EVP_aes_256_gcm(), material, iv, NO_BYTES, plaintext,
-                                &ciphertext, &expected))) {
-        return false;
-    }
     kmip_bytes tag = encrypted.authenticated_encryption_tag;
     note(s, "the server takes it, with a tag of %zu bytes", tag.len);
-    return ensure(s,
+    return ensure(s, same_bytes(encrypted.data, ciphertext),
+                  "the ciphertext is not the one OpenSSL computes") &&
+           ensure(s,
                   tag.len >= 4 && tag.len <= expected.len &&
                       memcmp(tag.data, expected.data, tag.len) == 0,
                   "the tag is not the one OpenSSL computes");
@@ -800,8 +817,9 @@ static void symmetric_encryption(session *s)
     }
     /* What a server does then says something of it, and is no failure. */
     /* [encryption/aes-gcm]
-     * Without the Tag Length, which KMIP says has to be given with GCM, the server refuses, or
-     * gives the tag that OpenSSL computes, whole or its start.
+     * With the Tag Length, the server gives the ciphertext and the tag that OpenSSL computes.
+     * Without it, which KMIP says has to be given with GCM, it refuses, or gives the same
+     * ciphertext and that tag, whole or its start.
      * KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Cryptographic Parameters (4.16 in 2.0
      * and 2.1, 4.18 in 3.0).
      * It sends, in KMIP 2.1:
@@ -811,13 +829,15 @@ static void symmetric_encryption(session *s)
      *     <CryptographicParameters>
      *       <BlockCipherMode type="Enumeration" value="GCM"/>
      *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+     *       <TagLength type="Integer" value="16"/>
      *     </CryptographicParameters>
      *     <Data type="ByteString" value="(45 bytes)"/>
      *     <IVCounterNonce type="ByteString" value="34537291B0CFEE0D2C4B6A89"/>
      *   </RequestPayload> */
     check(s, AREA_ENCRYPTION, "AES-GCM", "AES-256, without Tag Length",
-          "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag "
-          "Length): it is refused, or the tag is the one OpenSSL computes",
+          "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, "
+          "Tag Length 16), which must work; Encrypt (another IV/Counter/Nonce, no Tag Length): it is refused, or "
+          "the ciphertext and the tag are those OpenSSL computes",
           gcm_without_tag_length, NULL);
 }
 
@@ -2335,12 +2355,25 @@ static bool derive_by_agreement(session *s, const void *argument)
 }
 
 /* A row of the table for one of the other derivation methods. The standard
- * leaves open what they give (the counter, the label, how the date, region
- * and service are told apart), but for ENCRYPT. */
+ * leaves open what they give (the counter, the label), but for ENCRYPT. */
 typedef struct other_derivation {
     const char *row;
     uint32_t method;
 } other_derivation;
+
+/* The Derivation Data of AWS Signature Version 4 are three, in order: the Date,
+ * the Region and the Service (KMIP 2.1, 7.12). It is HMAC with SHA-256. */
+static kmip_item *aws_parameters(session *s, const char *region)
+{
+    crypto_parameters hash = {.hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256};
+    kmip_item *item = derivation_parameters(s, &hash, NO_BYTES, NO_BYTES, NO_BYTES, NULL);
+    const char *parts[] = {"20150830", region, "iam"};
+    for (size_t i = 0; i < COUNT(parts); i++) {
+        kmip_item_add(item, kmip_item_bytes(KMIP_TAG_DERIVATION_DATA, (const uint8_t *)parts[i],
+                                            strlen(parts[i])));
+    }
+    return item;
+}
 
 static bool derive_other(session *s, const void *argument)
 {
@@ -2355,9 +2388,12 @@ static bool derive_other(session *s, const void *argument)
                                        .cryptographic_algorithm =
                                            KMIP_CRYPTOGRAPHIC_ALGORITHM_AES};
     kmip_bytes iv = kit_bytes(s, 76, 16), data = kit_bytes(s, 77, 16);
-    kmip_bytes key, expected, other;
+    kmip_bytes key, expected, again, other;
+    bool aws = wanted->method == KMIP_DERIVATION_METHOD_AWS_SIGNATURE_VERSION_4;
     if (!derive(s, base, wanted->method,
-                derivation_parameters(s, &cryptographic, iv, data, NO_BYTES, NULL), 128, &key) ||
+                aws ? aws_parameters(s, "us-east-1")
+                    : derivation_parameters(s, &cryptographic, iv, data, NO_BYTES, NULL),
+                128, &key) ||
         !ensure(s, key.len == 16, "the derived key has %zu bytes", key.len)) {
         return false;
     }
@@ -2367,10 +2403,19 @@ static bool derive_other(session *s, const void *argument)
                ensure(s, same_bytes(key, expected),
                       "the derived key is not the Derivation Data encrypted with the base key");
     }
+    if (!derive(s, base, wanted->method,
+                aws ? aws_parameters(s, "us-east-1")
+                    : derivation_parameters(s, &cryptographic, iv, data, NO_BYTES, NULL),
+                128, &again) ||
+        !ensure(s, same_bytes(key, again), "the same request gives another key")) {
+        return false;
+    }
     data = kit_bytes(s, 79, 16);
     return derive(s, base, wanted->method,
-                  derivation_parameters(s, &cryptographic, iv, data, NO_BYTES, NULL), 128,
-                  &other) &&
+                  aws ? aws_parameters(s, "eu-west-1")
+                      : derivation_parameters(s, &cryptographic, iv, data, NO_BYTES, NULL),
+                  128, &other) &&
+           ensure(s, other.len == 16, "the derived key has %zu bytes", other.len) &&
            ensure(s, !same_bytes(key, other), "other Derivation Data gives the same key");
 }
 
@@ -2549,11 +2594,15 @@ static void derivations(session *s)
     };
     for (size_t i = 0; i < COUNT(OTHERS); i++) {
         char *sent = format_text(
-            "Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 "
-            "parameters, Initialization Vector, Derivation Data; AES-128); %s",
+            "Register (AES-256, Derive Key); Activate; Derive Key (%s; AES-128); %s",
+            OTHERS[i].method == KMIP_DERIVATION_METHOD_AWS_SIGNATURE_VERSION_4
+                ? "the method, SHA-256, Derivation Data: a date, a region and a service"
+                : "the method, AES CBC / SHA-256 parameters, Initialization Vector, "
+                  "Derivation Data",
             OTHERS[i].method == KMIP_DERIVATION_METHOD_ENCRYPT
                 ? "Get; compare with OpenSSL"
-                : "Get; the same with other Derivation Data, which must give another key");
+                : "Get; the same request again, which must give the same key; the same with "
+                  "other Derivation Data, which must give another key");
         /* [derivations/from-a-key]
          * The key is the one that is computed here in the same way if KMIP says enough to do it; if
          * not, the same request gives the same key, and other data another one.
@@ -2561,7 +2610,8 @@ static void derivations(session *s)
          * more.
          * KMIP: Derive Key (6.1.14 in 2.0 and 2.1, 6.1.19 in 3.0); Derivation Parameters (7.8 in
          * 2.0, 7.12 in 2.1, 7.13 in 3.0).
-         * It sends, in KMIP 2.1, for ENCRYPT (in the others change DerivationMethod):
+         * It sends, in KMIP 2.1, for ENCRYPT (in the others change BlockCipherMode, DerivationData,
+         * DerivationMethod, InitializationVector):
          *   <Operation type="Enumeration" value="DeriveKey"/>
          *   <RequestPayload>
          *     <ObjectType type="Enumeration" value="SymmetricKey"/>
@@ -2724,6 +2774,9 @@ static bool scheme_unwrap(session *s, wrap_scheme scheme, kmip_bytes kek, kmip_b
             return false;
         }
         size_t body = wrapped.len > 16 ? wrapped.len - 16 : 0;
+        if (!is_sealed(s, iv, slice(wrapped, body, wrapped.len - body))) {
+            return false;
+        }
         could = local_open(s, EVP_aes_256_gcm(), kek, iv, NO_BYTES, slice(wrapped, 0, body),
                            slice(wrapped, body, wrapped.len - body), out);
         ERR_clear_error();
@@ -2770,13 +2823,16 @@ static bool scheme_wrap(session *s, wrap_scheme scheme, kmip_bytes kek, kmip_byt
 }
 
 /* Registers the key encryption key and the key to wrap, both known here. */
-static bool wrapping_pair(session *s, const char **kek, kmip_bytes *kek_material,
-                          const char **key, kmip_bytes *key_material)
+static bool wrapping_pair(session *s, wrap_scheme scheme, const char **kek,
+                          kmip_bytes *kek_material, const char **key, kmip_bytes *key_material)
 {
+    /* A server wraps only with Cryptographic Parameters that the wrapping key
+     * has as an attribute (KMIP 2.1, 7.18): those of the scheme. */
+    crypto_parameters parameters = scheme_parameters(scheme);
     *kek_material = kit_bytes(s, 81, 32);
     *key_material = kit_bytes(s, 82, 32);
-    return kit_register_symmetric(s, KMIP_CRYPTOGRAPHIC_ALGORITHM_AES, *kek_material, WRAP_USAGE,
-                                  kek) &&
+    return kit_register_symmetric_with(s, KMIP_CRYPTOGRAPHIC_ALGORITHM_AES, *kek_material,
+                                       WRAP_USAGE, &parameters, kek) &&
            kit_register_symmetric(s, KMIP_CRYPTOGRAPHIC_ALGORITHM_AES, *key_material,
                                   CIPHER_USAGE, key);
 }
@@ -2861,7 +2917,7 @@ static bool get_wrapped_and_unwrap(session *s, const void *argument)
     const symmetric_wrapping *wanted = argument;
     const char *kek = NULL, *key = NULL;
     kmip_bytes kek_material, key_material;
-    if (!wrapping_pair(s, &kek, &kek_material, &key, &key_material)) {
+    if (!wrapping_pair(s, wanted->scheme, &kek, &kek_material, &key, &key_material)) {
         return false;
     }
     crypto_parameters parameters = scheme_parameters(wanted->scheme);
@@ -2888,7 +2944,7 @@ static bool export_wrapped_and_unwrap(session *s, const void *argument)
     const symmetric_wrapping *wanted = argument;
     const char *kek = NULL, *key = NULL;
     kmip_bytes kek_material, key_material;
-    if (!wrapping_pair(s, &kek, &kek_material, &key, &key_material)) {
+    if (!wrapping_pair(s, wanted->scheme, &kek, &kek_material, &key, &key_material)) {
         return false;
     }
     crypto_parameters parameters = scheme_parameters(wanted->scheme);
@@ -3019,7 +3075,7 @@ static bool get_encoded(session *s, uint32_t encoding, kmip_bytes *key_material,
 {
     const char *kek = NULL, *key = NULL;
     kmip_bytes kek_material;
-    if (!wrapping_pair(s, &kek, &kek_material, &key, key_material)) {
+    if (!wrapping_pair(s, SCHEME_KEY_WRAP_PADDED, &kek, &kek_material, &key, key_material)) {
         return false;
     }
     crypto_parameters parameters = scheme_parameters(SCHEME_KEY_WRAP_PADDED);
@@ -3088,8 +3144,8 @@ static const rsa_wrapping RSA_WRAPPING[] = {
 static bool rsa_get_wrapped(session *s, const void *argument)
 {
     const rsa_wrapping *wanted = argument;
-    const char *private = NULL, *public = NULL, *key = NULL;
-    if (!register_rsa(s, &private, &public)) {
+    const char *public = NULL, *key = NULL;
+    if (!register_rsa_public(s, &wanted->parameters, &public)) {
         return false;
     }
     kmip_bytes key_material = kit_bytes(s, 87, 32);
@@ -3141,10 +3197,9 @@ static bool wrapped_for_a_cloud(session *s, const void *argument)
 {
     (void)argument;
     const char *private = NULL, *public = NULL;
-    kmip_bytes cloud, key, aes, unwrapped;
+    kmip_bytes cloud, aes, unwrapped;
     if (!register_rsa(s, &private, &public) ||
         !local_ok(s, local_public_key_to_der(s, local_rsa(), &cloud)) ||
-        !local_ok(s, local_private_key_to_pkcs8(s, local_rsa(), &key)) ||
         session_client(s) == NULL) {
         return false;
     }
@@ -3170,7 +3225,12 @@ static bool wrapped_for_a_cloud(session *s, const void *argument)
     if (!could) {
         return fail_wrong(s, "OpenSSL cannot unwrap the rest with RFC 5649");
     }
-    return ensure(s, same_bytes(unwrapped, key), "what OpenSSL unwraps is not the key");
+    /* Its bytes may be others: PKCS#8 has more than one way to write a key. */
+    EVP_PKEY *key = private_of(s, keep_item(s, make_key_block(KMIP_KEY_FORMAT_TYPE_PKCS_8, unwrapped,
+                                                              KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA,
+                                                              2048)));
+    return key != NULL && ensure(s, EVP_PKEY_eq(key, local_rsa()) == 1,
+                                 "what OpenSSL unwraps is not the key");
 }
 
 static bool rsa_register_wrapped(session *s, const void *argument)
@@ -3271,13 +3331,13 @@ static bool get_with_mac(session *s, const void *argument)
     (void)argument;
     kmip_bytes mac_material = kit_bytes(s, 90, 32), key_material = kit_bytes(s, 91, 32);
     const char *mac_key = NULL, *key = NULL;
-    if (!kit_register_symmetric(s, KMIP_CRYPTOGRAPHIC_ALGORITHM_HMAC_SHA256, mac_material,
-                                MAC_USAGE, &mac_key) ||
+    crypto_parameters parameters = PLAIN(KMIP_CRYPTOGRAPHIC_ALGORITHM_HMAC_SHA256);
+    if (!kit_register_symmetric_with(s, KMIP_CRYPTOGRAPHIC_ALGORITHM_HMAC_SHA256, mac_material,
+                                     MAC_USAGE, &parameters, &mac_key) ||
         !kit_register_symmetric(s, KMIP_CRYPTOGRAPHIC_ALGORITHM_AES, key_material, CIPHER_USAGE,
                                 &key)) {
         return false;
     }
-    crypto_parameters parameters = PLAIN(KMIP_CRYPTOGRAPHIC_ALGORITHM_HMAC_SHA256);
     kmip_item *spec = keep_item(s, kmip_item_structure(KMIP_TAG_KEY_WRAPPING_SPECIFICATION));
     kmip_item_add(spec,
                   kmip_item_enumeration(KMIP_TAG_WRAPPING_METHOD, KMIP_WRAPPING_METHOD_MAC_SIGN));
@@ -3361,7 +3421,8 @@ static void wrapping(session *s)
          *   </RequestPayload> */
         check(s, wanted->area, wanted->row,
               "Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
-              "Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping "
+              "Register a wrapping key (with the parameters as its Cryptographic Parameters) "
+              "and a key (AES-256); Activate; Get (Key Wrapping "
               "Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with "
               "OpenSSL",
               get_wrapped_and_unwrap, wanted);
@@ -3394,7 +3455,8 @@ static void wrapping(session *s)
          *   </RequestPayload> */
         check(s, wanted->area, wanted->row,
               "Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
-              "Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping "
+              "Register a wrapping key (with the parameters as its Cryptographic Parameters) "
+              "and a key (AES-256); Activate; Export (Key Wrapping "
               "Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with "
               "OpenSSL",
               export_wrapped_and_unwrap, wanted);
@@ -3512,7 +3574,8 @@ static void wrapping(session *s)
      *   </RequestPayload> */
     check(s, AREA_WRAPPING, "Encoding Option: TTLV Encoding",
           "Get wrapped, Encoding Option TTLV Encoding",
-          "Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: "
+          "Register a wrapping key (with the parameters as its Cryptographic Parameters) "
+          "and a key; Activate; Get (Key Wrapping Specification: "
           "Encrypt, AES Key Wrap with Padding, TTLV Encoding); unwrap with OpenSSL; decode the "
           "TTLV",
           ttlv_encoding_asked, NULL);
@@ -3538,7 +3601,8 @@ static void wrapping(session *s)
      *   </RequestPayload> */
     check(s, AREA_WRAPPING, "Encoding Option: TTLV Encoding",
           "Get wrapped with no Encoding Option (the standard's default is TTLV Encoding)",
-          "Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: "
+          "Register a wrapping key (with the parameters as its Cryptographic Parameters) "
+          "and a key; Activate; Get (Key Wrapping Specification: "
           "Encrypt, AES Key Wrap with Padding, no Encoding Option); unwrap with OpenSSL; decode "
           "the TTLV",
           ttlv_encoding_by_default, NULL);
@@ -3577,7 +3641,8 @@ static void wrapping(session *s)
          *     </KeyWrappingSpecification>
          *   </RequestPayload> */
         check(s, RSA_WRAPPING[i].area, RSA_WRAPPING[i].row, variant,
-              "Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key "
+              "Register an RSA-2048 public key made here (with the parameters as its Cryptographic Parameters) "
+              "and an AES-256 key; Activate; Get (Key "
               "Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); "
               "unwrap with OpenSSL",
               rsa_get_wrapped, &RSA_WRAPPING[i]);
@@ -3717,7 +3782,8 @@ static void wrapping(session *s)
      *     </KeyWrappingSpecification>
      *   </RequestPayload> */
     check(s, AREA_WRAPPING, "Wrapping Method: MAC/sign", "Get with a MAC over the key",
-          "Register an HMAC-SHA256 key and an AES-256 key; Activate; Get (Key Wrapping "
+          "Register an HMAC-SHA256 key (with the parameters as its Cryptographic Parameters) "
+          "and an AES-256 key; Activate; Get (Key Wrapping "
           "Specification: MAC/sign, MAC/Signature Key Information, No Encoding); compare the key "
           "and the MAC with OpenSSL",
           get_with_mac, NULL);

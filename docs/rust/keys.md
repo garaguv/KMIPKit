@@ -27,7 +27,7 @@ only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a
 Compromised one becomes Destroyed Compromised (the state model, §4.57), so
 an Active key is taken out of use first: *Revoke*, or *Deactivate* in KMIP
 3.0. The library does not check the state; the server does, and a server
-may not enforce the rule. Cosmian KMS 5.30.0:
+may not enforce the rule. Eviden KMS (formerly Cosmian KMS) 5.30.0:
 
 - enforces it: it refuses with *Wrong Key Lifecycle State*
   ([verification](../interop/README.md));
@@ -45,7 +45,7 @@ reason (§6.1.51). To end the use of a key that is not compromised there is
 *Deactivate* (`client.deactivate(id)`), which 2.0 and 2.1 do not have. `client.retire(id, reason)`
 sends the one that is due in the version of the connection.
 
-Cosmian KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the
+Eviden KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the
 old key after every Re-key: *Permission Denied*, `DENIED`. It is the
 server's policy, not the client's identity, and the error's hint says
 both; `client.export(&key)` gives the key
@@ -547,6 +547,6 @@ if let ManagedObject::Certificate(object) = got.object {
   identifiers.
 - A certificate you already have is stored with `register`, as
   `ManagedObject::Certificate`.
-- How a server reads the subject varies. Cosmian KMS 5.30.0 reads it only
+- How a server reads the subject varies. Eviden KMS 5.30.0 reads it only
   from a structure of its own; the program shows that form too
   (`KMIP_PROFILE="Cosmian KMS 5.30.0"`), and [vendors](vendors.md#cosmian-kms-the-subject-of-a-certificate) explains it.

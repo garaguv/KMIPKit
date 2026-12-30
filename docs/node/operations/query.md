@@ -97,7 +97,7 @@ const lacks = await missing({
 if (lacks.length > 0) throw new Error(`the server does not have: ${lacks.join(', ')}`);
 ```
 
-Some servers do not say their profiles (Cosmian KMS 5.30.0 gives none), and
+Some servers do not say their profiles (Eviden KMS 5.30.0, formerly Cosmian KMS, gives none), and
 a server may list an operation and refuse it to this client (Utimaco ESKM
 8.54.9 does with *Obliterate*, in KMIP 3.0). Treat the answer as a help, and
 the error of the operation as what counts.

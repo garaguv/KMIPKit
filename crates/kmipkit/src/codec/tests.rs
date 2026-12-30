@@ -45,8 +45,11 @@ mod values {
         for syntax in [Syntax::Json, Syntax::Xml] {
             // By name unless asked: the default is the form of KMIP's own
             // examples.
-            assert_eq!(value_text(algorithm, &sha256, syntax, &NONE), "SHA_256");
-            let text = value_text(algorithm, &sha256, syntax, &hexadecimal);
+            assert_eq!(
+                value_text(algorithm, &sha256, syntax, &NONE, None),
+                "SHA_256"
+            );
+            let text = value_text(algorithm, &sha256, syntax, &hexadecimal, None);
             assert_eq!(text, "0x00000006");
             // Both forms read the same, with or without the option.
             for naming in [&NONE, &hexadecimal] {
@@ -58,19 +61,19 @@ mod values {
             // The enumeration a Unique Identifier can be, too.
             let first = Value::Enumeration(1);
             assert_eq!(
-                value_text(placeholder, &first, syntax, &NONE),
+                value_text(placeholder, &first, syntax, &NONE, None),
                 "IDPlaceholder"
             );
             assert_eq!(
-                value_text(placeholder, &first, syntax, &hexadecimal),
+                value_text(placeholder, &first, syntax, &hexadecimal, None),
                 "0x00000001"
             );
         }
         // Nothing else changes: a mask is not an enumeration.
         let mask = TagId::from(Tag::CryptographicUsageMask);
         assert_eq!(
-            value_text(mask, &Value::Integer(0x0C), Syntax::Xml, &hexadecimal),
-            value_text(mask, &Value::Integer(0x0C), Syntax::Xml, &NONE)
+            value_text(mask, &Value::Integer(0x0C), Syntax::Xml, &hexadecimal, None),
+            value_text(mask, &Value::Integer(0x0C), Syntax::Xml, &NONE, None)
         );
     }
 
@@ -79,7 +82,10 @@ mod values {
         let tag = TagId::from(Tag::HashingAlgorithm);
         let read = |text| value_from_text(tag, ItemType::Enumeration, text, Syntax::Json, &NONE);
         let sha256 = read("SHA_256").unwrap();
-        assert_eq!(value_text(tag, &sha256, Syntax::Json, &NONE), "SHA_256");
+        assert_eq!(
+            value_text(tag, &sha256, Syntax::Json, &NONE, None),
+            "SHA_256"
+        );
         // As Cosmian KMS writes it.
         assert_eq!(read("SHA256"), Ok(sha256.clone()));
         assert_eq!(read("S_H_A256"), Ok(sha256.clone()));
@@ -163,23 +169,26 @@ mod values {
         .unwrap();
         assert_eq!(value, Value::Integer(0x0C));
         assert_eq!(
-            value_text(tag, &value, Syntax::Xml, &NONE),
+            value_text(tag, &value, Syntax::Xml, &NONE, None),
             "Encrypt Decrypt"
         );
         assert_eq!(
-            value_text(tag, &value, Syntax::Json, &NONE),
+            value_text(tag, &value, Syntax::Json, &NONE, None),
             "Encrypt|Decrypt"
         );
 
         let odd = Value::Integer(0x8000_0004u32 as i32);
-        let text = value_text(tag, &odd, Syntax::Json, &NONE);
+        let text = value_text(tag, &odd, Syntax::Json, &NONE, None);
         assert_eq!(text, "Encrypt|0x80000000");
         assert_eq!(
             value_from_text(tag, ItemType::Integer, &text, Syntax::Json, &NONE),
             Ok(odd)
         );
 
-        assert_eq!(value_text(tag, &Value::Integer(0), Syntax::Xml, &NONE), "0");
+        assert_eq!(
+            value_text(tag, &Value::Integer(0), Syntax::Xml, &NONE, None),
+            "0"
+        );
         // No name at all is not a mask without bits.
         for empty in ["", "  ", "||"] {
             let read = value_from_text(tag, ItemType::Integer, empty, Syntax::Json, &NONE);
@@ -200,8 +209,8 @@ mod values {
             (Syntax::Json, "Encrypt|Decrypt"),
             (Syntax::Xml, "Encrypt Decrypt"),
         ] {
-            assert_eq!(value_text(tag, &value, syntax, &none), names);
-            assert_eq!(value_text(tag, &value, syntax, &numbers), "12");
+            assert_eq!(value_text(tag, &value, syntax, &none, None), names);
+            assert_eq!(value_text(tag, &value, syntax, &numbers, None), "12");
             // Reading accepts both forms, whatever the naming says.
             for naming in [&none, &numbers] {
                 for text in [names, "12", "0x0000000C"] {
@@ -216,7 +225,7 @@ mod values {
         // An Integer that is not a mask is a number either way.
         let length = TagId::from(Tag::CryptographicLength);
         let plain = Value::Integer(256);
-        assert_eq!(value_text(length, &plain, Syntax::Json, &none), "256");
+        assert_eq!(value_text(length, &plain, Syntax::Json, &none, None), "256");
     }
 
     #[test]
@@ -289,7 +298,7 @@ mod values {
                     assert_eq!(read(&number), Ok(Value::Enumeration(value)));
                     assert!(read("CKR_OK").is_err());
                 }
-                let written = value_text(tag, &Value::Enumeration(value), syntax, &NONE);
+                let written = value_text(tag, &Value::Enumeration(value), syntax, &NONE, None);
                 assert_eq!(written, number);
             }
         }
@@ -311,7 +320,7 @@ mod values {
             ..Naming::default()
         };
         let value = Value::Enumeration(0x8000_0001);
-        let written = value_text(return_code, &value, Syntax::Xml, &own);
+        let written = value_text(return_code, &value, Syntax::Xml, &own, None);
         assert_eq!(written, "OK");
         let of_vendor = Syntax::Xml;
         let read = value_from_text(return_code, ItemType::Enumeration, "OK", of_vendor, &own);
@@ -324,10 +333,13 @@ mod values {
     #[test]
     fn enumerations_fall_back_to_hex() {
         let tag = TagId::from(Tag::ObjectType);
-        assert_eq!(enumeration_text(tag, 2, &NONE), "SymmetricKey");
-        assert_eq!(enumeration_text(tag, 0x8000_0001, &NONE), "0x80000001");
+        assert_eq!(enumeration_text(tag, 2, &NONE, None), "SymmetricKey");
+        assert_eq!(
+            enumeration_text(tag, 0x8000_0001, &NONE, None),
+            "0x80000001"
+        );
         let vendor = TagId::new(0x54_0001).unwrap();
-        assert_eq!(enumeration_text(vendor, 2, &NONE), "0x00000002");
+        assert_eq!(enumeration_text(vendor, 2, &NONE, None), "0x00000002");
         assert!(
             value_from_text(
                 vendor,
