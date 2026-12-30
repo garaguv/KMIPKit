@@ -74,10 +74,8 @@ msgid "**What it is.** A KMIP client for KMIP 2.0, 2.1 and 3.0: every operation,
 msgstr "**Was es ist.** Ein KMIP-Client für KMIP 2.0, 2.1 und 3.0: jede Operation, TTLV, JSON und XML, über TLS und HTTPS, aus Rust, C, Java, C#, C++, Python, Go und Node.js. Kein Server, kein KMIP 1.x, keine kryptografische Bibliothek ([Umfang](1))."
 
 #: docs/evaluating/README.md
-#, fuzzy
-#| msgid "**Maturity.** The 66 operations of KMIP 2.0, 2.1 and 3.0 are tested in the eight languages, with every field, against a server of the tests ([how](1)), and the 609 OASIS test cases are read and written in Rust. Real servers do not have them all, and were tried with fewer. Young in every other way. Version 1.6.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](2)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](3) ([stability](4))."
 msgid "**Maturity.** The 66 operations of KMIP 2.0, 2.1 and 3.0 are tested in the eight languages, with every field, against a server of the tests ([how](1)), and the 609 OASIS test cases are read and written in Rust. Real servers do not have them all, and were tried with fewer. Young in every other way. Version 1.6.1 (the first stable release was 1.0.0); history since 2026-12-07, five servers tested ([interop](2)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](3) ([stability](4))."
-msgstr "**Reife.** Die 66 Operationen von KMIP 2.0, 2.1 und 3.0 werden in den acht Sprachen, mit jedem Feld, gegen einen Server der Tests getestet ([wie](1)), und die 609 OASIS-Testfälle werden in Rust gelesen und geschrieben. Echte Server haben sie nicht alle und wurden mit weniger erprobt. Jung in jeder anderen Hinsicht. Version 1.6.1 (das erste stabile Release war 1.0.0); Historie seit 2026-12-07, drei echte Server getestet ([Interoperabilität](2)). Die Schnittstelle steht fest: Ab 1.0.0 macht nur ein MAJOR-Release ein Programm inkompatibel, auch wenn [eine MINOR strikter sein darf](3) ([Stabilität](4))."
+msgstr "**Reife.** Die 66 Operationen von KMIP 2.0, 2.1 und 3.0 werden in den acht Sprachen, mit jedem Feld, gegen einen Server der Tests getestet ([wie](1)), und die 609 OASIS-Testfälle werden in Rust gelesen und geschrieben. Echte Server haben sie nicht alle und wurden mit weniger erprobt. Jung in jeder anderen Hinsicht. Version 1.6.1 (das erste stabile Release war 1.0.0); Historie seit 2026-12-07, fünf Server getestet ([Interoperabilität](2)). Die Schnittstelle steht fest: Ab 1.0.0 macht nur ein MAJOR-Release ein Programm inkompatibel, auch wenn [eine MINOR strikter sein darf](3) ([Stabilität](4))."
 
 #: docs/evaluating/README.md
 msgid "**Cost to learn.** One call shape for every operation, a guide per language that starts from a program that runs, a program per task ([adoption](1))."
@@ -204,10 +202,8 @@ msgid "**Telemetry.** None. It connects only to the server it is given, and read
 msgstr "**Telemetrie.** Keine. Es verbindet sich nur mit dem Server, der ihm angegeben wird, und liest und schreibt nur die Dateien, die ihm angegeben werden ([Datenschutz](1))."
 
 #: docs/evaluating/README.md
-#, fuzzy
-#| msgid "**Known to work with.** Three server products, with a report of each in this repository and every difference found; a program to produce the same report for yours ([interop](1))."
 msgid "**Known to work with.** Five servers, with a report of each in this repository and every difference found; a program to produce the same report for yours ([interop](1))."
-msgstr "**Funktioniert bekanntermaßen mit.** Drei Serverprodukten, mit einem Bericht zu jedem in diesem Repository und jedem gefundenen Unterschied; dazu ein Programm, das denselben Bericht für Ihren erstellt ([Interoperabilität](1))."
+msgstr "**Funktioniert bekanntermaßen mit.** Fünf Servern, mit einem Bericht zu jedem in diesem Repository und jedem gefundenen Unterschied; dazu ein Programm, das denselben Bericht für Ihren erstellt ([Interoperabilität](1))."
 
 #: docs/evaluating/README.md
 msgid "In one place, so that nobody has to discover it. Each line links to where the current state is described."

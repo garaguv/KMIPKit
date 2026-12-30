@@ -1162,10 +1162,8 @@ msgid "**Loading the same profile twice gives the first.** The file of a built-i
 msgstr "**Dasselbe Profil zweimal zu laden liefert das erste.** Die Datei eines eingebauten Profils, geladen, liefert das eingebaute Profil."
 
 #: docs/profiles.md
-#, fuzzy
-#| msgid "**One profile per product and version.** A profile of a product and version the library already has (built in or loaded) is refused, unless it says exactly the same: a loaded profile never replaces one. Another version of the same product is another profile, found by the same name."
 msgid "**One profile per product and version.** A profile of a product and version the library already has (built in or loaded) is refused, unless it says exactly the same: a loaded profile never replaces one. The exception, from 1.6.1 on, is a built-in profile that says nothing, as that of PyKMIP (no setting, no vendor and no way to identify the server): the one that the program loads wins, and it is what `find` gives. Another version of the same product is another profile, found by the same name."
-msgstr "**Ein Profil je Produkt und Version.** Ein Profil für ein Produkt und eine Version, die die Bibliothek schon hat (eingebaut oder geladen), wird abgelehnt, es sei denn, es sagt genau dasselbe: Ein geladenes Profil ersetzt nie eines. Eine andere Version desselben Produkts ist ein anderes Profil, das unter demselben Namen gefunden wird."
+msgstr "**Ein Profil je Produkt und Version.** Ein Profil für ein Produkt und eine Version, die die Bibliothek schon hat (eingebaut oder geladen), wird abgelehnt, es sei denn, es sagt genau dasselbe: Ein geladenes Profil ersetzt nie eines. Die Ausnahme, ab 1.6.1, ist ein eingebautes Profil, das nichts sagt, wie das von PyKMIP (keine Einstellung, kein Hersteller und nichts, woran der Server zu erkennen wäre): Das vom Programm geladene hat Vorrang, und `find` liefert es. Eine andere Version desselben Produkts ist ein anderes Profil, das unter demselben Namen gefunden wird."
 
 #: docs/profiles.md
 msgid "**At most 256 profile files** are loaded in one program, since none is freed."
@@ -1237,7 +1235,7 @@ msgstr "Masken (§5.4.1.6.4, §5.5.1.6.4)"
 
 #: docs/profiles.md
 msgid "the names of the bits: `\"Encrypt\\|Decrypt\"`, in XML `\"Encrypt Decrypt\"`; a bit without a name in the version of the message in hexadecimal, and a mask with no other in JSON as a number"
-msgstr ""
+msgstr "die Namen der Bits: `\"Encrypt\\|Decrypt\"`, in XML `\"Encrypt Decrypt\"`; ein Bit ohne Namen in der Version der Nachricht hexadezimal, und eine Maske, die kein anderes hat, in JSON als Zahl"
 
 #: docs/profiles.md
 msgid "`mask_names`: `MaskNames::Number` writes `12`"
@@ -1936,10 +1934,8 @@ msgid "the same, with `version` null"
 msgstr "dasselbe, mit `version` null"
 
 #: docs/profiles/format.md
-#, fuzzy
-#| msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. Loaded once, it also serves [crypto-agility](1), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) says more."
 msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one) or that one is built in and says nothing (no setting, no vendor, no `identifies`), and then the one loaded wins, from 1.6.1 on; a program loads at most 256 profile files. Loaded once, it also serves [crypto-agility](1), from 1.6.0 on, whichever of the two libraries is used first (in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) says more."
-msgstr "Ein geladenes Profil gehört der Bibliothek, solange das Programm läuft: `find` und das Erkennen sehen es wie die eingebauten. Dasselbe Profil zweimal zu laden liefert das erste; ein Profil für ein Produkt und eine Version, die es in der Bibliothek schon gibt, wird abgelehnt, es sei denn, es sagt genau dasselbe (die Datei eines eingebauten Profils, geladen, liefert das eingebaute); ein Programm lädt höchstens 256 Profildateien. Einmal geladen, dient ein Profil ab 1.6.0 auch der [Kryptoagilität](1), gleich welche der beiden Bibliotheken zuerst verwendet wird (in C nach einem Aufruf von `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) sagt mehr."
+msgstr "Ein geladenes Profil gehört der Bibliothek, solange das Programm läuft: `find` und das Erkennen sehen es wie die eingebauten. Dasselbe Profil zweimal zu laden liefert das erste; ein Profil für ein Produkt und eine Version, die es in der Bibliothek schon gibt, wird abgelehnt, es sei denn, es sagt genau dasselbe (die Datei eines eingebauten Profils, geladen, liefert das eingebaute), oder das vorhandene ist eingebaut und sagt nichts (keine Einstellung, kein Hersteller, kein `identifies`), und dann hat ab 1.6.1 das geladene Vorrang; ein Programm lädt höchstens 256 Profildateien. Einmal geladen, dient ein Profil ab 1.6.0 auch der [Kryptoagilität](1), gleich welche der beiden Bibliotheken zuerst verwendet wird (in C nach einem Aufruf von `kmip_loaded_also(kmip_agility_loaded)`). [docs/profiles.md](2) sagt mehr."
 
 #: docs/probe.md
 msgid "The profile probe: `kmipkit-probe`"
@@ -2726,10 +2722,8 @@ msgid "[adding-a-server.md](1) has the whole way, with the server's preparation 
 msgstr "[adding-a-server.md](1) enthält den ganzen Weg, mit der Vorbereitung des Servers und wie man liest, was herauskommt. [Tragen Sie es](2) dann bei, damit alle es haben, ohne zu messen."
 
 #: docs/probe.md
-#, fuzzy
-#| msgid "If the library already has a profile of that product and version, it does not load another that says something else. The report says where the two differ. To try yours all the same, give it another name with `--product`."
 msgid "If the library already has a profile of that product and version, it does not load another that says something else, unless the built-in one sets nothing: then yours wins (from 1.6.1 on). The report says where the two differ. To try yours all the same, give it another name with `--product`."
-msgstr "Hat die Bibliothek schon ein Profil für dieses Produkt und diese Version, lädt sie kein anderes, das etwas anderes sagt. Der Bericht sagt, wo sich die beiden unterscheiden. Um Ihres trotzdem auszuprobieren, geben Sie ihm mit `--product` einen anderen Namen."
+msgstr "Hat die Bibliothek schon ein Profil für dieses Produkt und diese Version, lädt sie kein anderes, das etwas anderes sagt, es sei denn, das eingebaute setzt nichts: Dann hat Ihres Vorrang (ab 1.6.1). Der Bericht sagt, wo sich die beiden unterscheiden. Um Ihres trotzdem auszuprobieren, geben Sie ihm mit `--product` einen anderen Namen."
 
 #: docs/probe.md
 msgid "Those of the connection have the names of `kmipkit-verify`, and there are some more. Each can be given in the environment too: `--tls-port` is `KMIPKIT_PROBE_TLS_PORT`. A flag wins. The variable of an option without a value is `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`, in any case; with anything else, or empty, the command says so and does nothing. So it does with a variable `KMIPKIT_PROBE_...` of no option, or that is not UTF-8, and with an option that is missing its value (a value that begins with `--` is given as `--product=--x`): what was lost could be `--read-only`. A program with more rights than who started it (setuid) reads none of the variables, from 1.6.0 on."
@@ -3596,18 +3590,16 @@ msgid "TTLV over TLS; TTLV, JSON and XML over HTTPS"
 msgstr "TTLV über TLS; TTLV, JSON und XML über HTTPS"
 
 #: docs/interop.md
-#, fuzzy
-#| msgid "5444 of 6812 checks of the suite `kmip` pass, all the standard way, with the same outcome over the four transports. The first server that speaks XML to the library. [Report and analysis](1)."
 msgid "5432 of 6812 checks of the suite `kmip` pass, all the standard way, with the same outcome over the four transports. The first server that speaks XML to the library. [Report and analysis](1)."
-msgstr "5444 von 6812 Prüfungen der Suite `kmip` bestehen, alle auf dem Standardweg, mit demselben Ergebnis über die vier Transporte. Der erste Server, der mit der Bibliothek XML spricht. [Bericht und Analyse](1)."
+msgstr "5432 von 6812 Prüfungen der Suite `kmip` bestehen, alle auf dem Standardweg, mit demselben Ergebnis über die vier Transporte. Der erste Server, der mit der Bibliothek XML spricht. [Bericht und Analyse](1)."
 
 #: docs/interop.md
 msgid "Eviden KMS 5.31.0, the suite `kmip` in the eight languages with a build of KMIPKit 1.6.1, and the other suites in Rust"
-msgstr ""
+msgstr "Eviden KMS 5.31.0, die Suite `kmip` in den acht Sprachen mit einem Build von KMIPKit 1.6.1, und die anderen Suiten in Rust"
 
 #: docs/interop.md
 msgid "2577 of 3336 checks of the suite `kmip` pass (1756 the standard way), with the same outcome in the eight. [What changed since 1.5.0](1)."
-msgstr ""
+msgstr "2577 von 3336 Prüfungen der Suite `kmip` bestehen (1756 auf dem Standardweg), mit demselben Ergebnis in den acht. [Was sich seit 1.5.0 geändert hat](1)."
 
 #: docs/interop.md
 msgid "No other server has been tested."
@@ -5514,10 +5506,8 @@ msgid "**PyKMIP 0.11.0**, in KMIP 2.0, over TTLV: of 535 checks, 118 pass, all t
 msgstr "**PyKMIP 0.11.0**, in KMIP 2.0, über TTLV: Von 535 Prüfungen bestehen 118, alle auf dem Standardweg ([die Analyse](1)). [Wie er gestartet wird](2)."
 
 #: verifications/README.md
-#, fuzzy
-#| msgid "**keytend-kmip-server 0.10.0-rc.1**, a server for tests, in KMIP 2.0, 2.1 and 3.0, over TTLV, JSON and XML: of 6812 checks, 5444 pass, all the standard way, on 2026-12-30 ([the analysis](1))."
 msgid "**keytend-kmip-server 0.10.0-rc.1**, a server for tests, in KMIP 2.0, 2.1 and 3.0, over TTLV, JSON and XML: of 6812 checks, 5432 pass, all the standard way, on 2026-12-30 ([the analysis](1))."
-msgstr "**keytend-kmip-server 0.10.0-rc.1**, ein Server für Tests, in KMIP 2.0, 2.1 und 3.0, über TTLV, JSON und XML: Von 6812 Prüfungen bestehen 5444, alle auf dem Standardweg, am 2026-12-30 ([die Analyse](1))."
+msgstr "**keytend-kmip-server 0.10.0-rc.1**, ein Server für Tests, in KMIP 2.0, 2.1 und 3.0, über TTLV, JSON und XML: Von 6812 Prüfungen bestehen 5432, alle auf dem Standardweg, am 2026-12-30 ([die Analyse](1))."
 
 #: verifications/README.md
 msgid "What another server shows to be an assumption about Eviden KMS in a check is a defect of the check ([decision 0016](1))."
@@ -5537,7 +5527,7 @@ msgstr "Dann, aus diesem Repository, mit `C` als diesem Ordner der Zertifikate:"
 
 #: verifications/README.md
 msgid "The network has no way out, and this machine reaches the container by its address (on Linux). The store is in memory: it ends with the container."
-msgstr ""
+msgstr "Das Netzwerk hat keinen Weg hinaus, und diese Maschine erreicht den Container über seine Adresse (unter Linux). Der Speicher liegt im Arbeitsspeicher: Er endet mit dem Container."
 
 #: verifications/README.md
 msgid "Moving keys from another server"
@@ -6804,10 +6794,8 @@ msgid "The server of [PyKMIP](1) (Apache-2.0), set up as the published report of
 msgstr "Der Server von [PyKMIP](1) (Apache-2.0), eingerichtet wie für den veröffentlichten Bericht darüber ([`docs/interop/pykmip-0.11.0.md`](2)): PyKMIP 0.11.0 von PyPI, in einem Container, auf Port 5696, TTLV über TLS 1.2 mit Client-Zertifikaten. Er spricht KMIP 1.0 bis 1.4 und 2.0. KMIPKit spricht 2.0, 2.1 und 3.0, **ausprobieren lässt sich also nur KMIP 2.0**."
 
 #: verifications/pykmip/README.md
-#, fuzzy
-#| msgid "Builds the image, starts the server and waits until it is ready. Makes the certificates in `DIR` first if they are not there, with [`../cosmian/certs.sh`](1). `KMIPKIT_PYKMIP_PORT` is another port than 5696."
 msgid "Builds the image, starts the server and waits until it is ready. Makes the certificates in `DIR` first if they are not there, with [`../cosmian/certs.sh`](1). The container has the address 172.31.97.2, in a network with no way out, which only a Linux machine reaches."
-msgstr "Baut das Image, startet den Server und wartet, bis er bereit ist. Erzeugt vorher die Zertifikate in `DIR`, wenn sie nicht da sind, mit [`../cosmian/certs.sh`](1). `KMIPKIT_PYKMIP_PORT` ist ein anderer Port als 5696."
+msgstr "Baut das Image, startet den Server und wartet, bis er bereit ist. Erzeugt vorher die Zertifikate in `DIR`, wenn sie nicht da sind, mit [`../cosmian/certs.sh`](1). Der Container hat die Adresse 172.31.97.2, in einem Netzwerk ohne Weg hinaus, das nur eine Linux-Maschine erreicht."
 
 #: verifications/pykmip/README.md
 msgid "Python 3.12 and PyKMIP 0.11.0, with a user that is not root."
@@ -6830,10 +6818,8 @@ msgid "`cargo xtask server-pages --report OUTPUT/rust/pykmip-0.11.0-results.md` 
 msgstr "`cargo xtask server-pages --report OUTPUT/rust/pykmip-0.11.0-results.md` kopiert die Tabellen und die Prüfungen des Berichts von Rust auf [die Seite des Servers](1)."
 
 #: verifications/pykmip/README.md
-#, fuzzy
-#| msgid "What the server stores and its log (`/data/server.log`, which says why a request was not read) are in the container, and go with it. The container has no way out to the network. Never run it with another server on the same port."
 msgid "What the server stores and its log (`/data/server.log`, which says why a request was not read) are in the container, and go with it. The container has no way out to the network: `start.sh` makes an internal one, and starts nothing in one of the same name that is not."
-msgstr "Was der Server speichert und sein Log (`/data/server.log`, das sagt, warum eine Anfrage nicht gelesen wurde) liegen im Container und verschwinden mit ihm. Der Container hat keinen Weg hinaus ins Netzwerk. Führen Sie ihn nie zusammen mit einem anderen Server auf demselben Port aus."
+msgstr "Was der Server speichert und sein Log (`/data/server.log`, das sagt, warum eine Anfrage nicht gelesen wurde) liegen im Container und verschwinden mit ihm. Der Container hat keinen Weg hinaus ins Netzwerk: `start.sh` legt ein internes an und startet nichts in einem gleichnamigen, das nicht intern ist."
 
 #: verifications/post-quantum/README.md
 msgid "A key pair of ML-DSA-65 and one of ML-KEM-768"
