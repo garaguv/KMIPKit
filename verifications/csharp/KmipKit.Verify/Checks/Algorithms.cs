@@ -1941,6 +1941,20 @@ public static class Algorithms
 
     private sealed record OtherDerivation(string Row, uint Method);
 
+    /// <summary>
+    /// The Derivation Data of AWS Signature Version 4 are three, in order: the
+    /// Date, the Region and the Service (KMIP 2.1, 7.12). It is HMAC with SHA-256.
+    /// </summary>
+    private static Item AwsParameters(string region)
+    {
+        var fields = new List<Item> { new Kit.Parameters().Hash(HashingAlgorithm.Sha256).ToItem() };
+        foreach (string part in new[] { "20150830", region, "iam" })
+        {
+            fields.Add(Item.Bytes(Tag.DerivationData, System.Text.Encoding.UTF8.GetBytes(part)));
+        }
+        return Item.Structure(Tag.DerivationParameters, fields.ToArray());
+    }
+
     private static void DeriveOther(Session s, OtherDerivation wanted)
     {
         byte[] material = Kit.Bytes(75, 32);
@@ -1949,7 +1963,9 @@ public static class Algorithms
         byte[] data = Kit.Bytes(77, 16);
         Item cryptographic = new Kit.Parameters().Mode(BlockCipherMode.Cbc).Hash(HashingAlgorithm.Sha256)
             .Algorithm(CryptographicAlgorithm.Aes).ToItem();
-        byte[] key = Derive(s, baseId, wanted.Method, DerivationParameters(cryptographic, iv, data, null, null), 128);
+        bool aws = wanted.Method == DerivationMethod.AwsSignatureVersion4;
+        byte[] key = Derive(s, baseId, wanted.Method, aws ? AwsParameters("us-east-1")
+            : DerivationParameters(cryptographic, iv, data, null, null), 128);
         Session.Ensure(key.Length == 16, () => $"the derived key has {key.Length} bytes");
         if (wanted.Method == DerivationMethod.Encrypt)
         {
@@ -1957,8 +1973,8 @@ public static class Algorithms
                 "the derived key is not the Derivation Data encrypted with the base key");
             return;
         }
-        byte[] other = Derive(s, baseId, wanted.Method,
-            DerivationParameters(cryptographic, iv, Kit.Bytes(79, 16), null, null), 128);
+        byte[] other = Derive(s, baseId, wanted.Method, aws ? AwsParameters("eu-west-1")
+            : DerivationParameters(cryptographic, iv, Kit.Bytes(79, 16), null, null), 128);
         Session.Ensure(!Same(key, other), "other Derivation Data gives the same key");
     }
 
@@ -2141,9 +2157,12 @@ public static class Algorithms
         {
             OtherDerivation w = wanted;
             // The standard leaves open what the others give (the counter, the
-            // label, how the date, region and service are told apart).
+            // label).
             string proof = w.Method == DerivationMethod.Encrypt ? "Get; compare with OpenSSL"
                 : "Get; the same with other Derivation Data, which must give another key";
+            string sent = w.Method == DerivationMethod.AwsSignatureVersion4
+                ? "the method, SHA-256, Derivation Data: a date, a region and a service"
+                : "the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data";
             // [derivations/from-a-key]
             // The key is the one that is computed here in the same way if KMIP says enough to do
             // it; if not, the same request gives the same key, and other data another one.
@@ -2151,7 +2170,8 @@ public static class Algorithms
             // more.
             // KMIP: Derive Key (6.1.14 in 2.0 and 2.1, 6.1.19 in 3.0); Derivation Parameters (7.8
             // in 2.0, 7.12 in 2.1, 7.13 in 3.0).
-            // It sends, in KMIP 2.1, for ENCRYPT (in the others change DerivationMethod):
+            // It sends, in KMIP 2.1, for ENCRYPT (in the others change BlockCipherMode,
+            // DerivationData, DerivationMethod, InitializationVector):
             //   <Operation type="Enumeration" value="DeriveKey"/>
             //   <RequestPayload>
             //     <ObjectType type="Enumeration" value="SymmetricKey"/>
@@ -2174,8 +2194,7 @@ public static class Algorithms
             //     </Attributes>
             //   </RequestPayload>
             s.Check(Area.Derivation, w.Row, "from an AES-256 key",
-                "Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, "
-                    + "Initialization Vector, Derivation Data; AES-128); " + proof,
+                $"Register (AES-256, Derive Key); Activate; Derive Key ({sent}; AES-128); {proof}",
                 x => DeriveOther(x, w));
         }
     }
@@ -2324,11 +2343,14 @@ public static class Algorithms
 
     private sealed record WrappingPair(string Kek, byte[] KekMaterial, string Key, byte[] KeyMaterial);
 
-    private static WrappingPair MakeWrappingPair(Session s)
+    private static WrappingPair MakeWrappingPair(Session s, WrapScheme scheme)
     {
+        // A server wraps only with Cryptographic Parameters that the wrapping
+        // key has as an attribute (KMIP 2.1, 7.18): those of the scheme.
         byte[] kekMaterial = Kit.Bytes(81, 32);
         byte[] keyMaterial = Kit.Bytes(82, 32);
-        string kek = Kit.RegisterSymmetric(s, CryptographicAlgorithm.Aes, kekMaterial, Kit.WrapUsage);
+        string kek = Kit.RegisterSymmetric(s, CryptographicAlgorithm.Aes, kekMaterial, Kit.WrapUsage,
+            SchemeParameters(scheme));
         string key = Kit.RegisterSymmetric(s, CryptographicAlgorithm.Aes, keyMaterial, Kit.CipherUsage);
         return new WrappingPair(kek, kekMaterial, key, keyMaterial);
     }
@@ -2367,7 +2389,7 @@ public static class Algorithms
 
     private static void GetWrappedAndUnwrap(Session s, WrapScheme scheme)
     {
-        WrappingPair pair = MakeWrappingPair(s);
+        WrappingPair pair = MakeWrappingPair(s, scheme);
         Item spec = Specification(s, pair.Kek, SchemeParameters(scheme), EncodingOption.NoEncoding);
         Wrapped wrapped = GetWrapped(s, pair.Key, spec);
         uint method = Kit.ChildEnumeration(wrapped.Data, Tag.WrappingMethod);
@@ -2381,7 +2403,7 @@ public static class Algorithms
 
     private static void ExportWrappedAndUnwrap(Session s, WrapScheme scheme)
     {
-        WrappingPair pair = MakeWrappingPair(s);
+        WrappingPair pair = MakeWrappingPair(s, scheme);
         ExportRequest request = new ExportRequest().WithUniqueIdentifier(pair.Key)
             .WithKeyWrappingSpecification(Specification(s, pair.Kek, SchemeParameters(scheme), EncodingOption.NoEncoding));
         Kit.Exported exported = Kit.Export(s, request);
@@ -2462,7 +2484,7 @@ public static class Algorithms
 
     private static Encoded GetEncoded(Session s, uint encoding, bool noteEncoding)
     {
-        WrappingPair pair = MakeWrappingPair(s);
+        WrappingPair pair = MakeWrappingPair(s, WrapScheme.KeyWrapPadded);
         Wrapped wrapped = GetWrapped(s, pair.Key,
             Specification(s, pair.Kek, SchemeParameters(WrapScheme.KeyWrapPadded), encoding));
         if (noteEncoding)
@@ -2509,10 +2531,10 @@ public static class Algorithms
 
     private static void RsaGetWrapped(Session s, RsaWrapping wanted)
     {
-        Kit.Pair pair = Objects.RegisterRsa(s);
+        string publicId = Objects.RegisterRsaPublic(s, wanted.Parameters);
         byte[] keyMaterial = Kit.Bytes(87, 32);
         string key = Kit.RegisterSymmetric(s, CryptographicAlgorithm.Aes, keyMaterial, Kit.CipherUsage);
-        Item spec = Specification(s, pair.PublicId, wanted.Parameters, EncodingOption.NoEncoding);
+        Item spec = Specification(s, publicId, wanted.Parameters, EncodingOption.NoEncoding);
         Wrapped answer = GetWrapped(s, key, spec);
         ExpectEncoding(answer.Data, EncodingOption.NoEncoding);
         byte[] wrapped = answer.Bytes;
@@ -2642,9 +2664,10 @@ public static class Algorithms
     {
         byte[] macMaterial = Kit.Bytes(90, 32);
         byte[] keyMaterial = Kit.Bytes(91, 32);
-        string macKey = Kit.RegisterSymmetric(s, CryptographicAlgorithm.HmacSha256, macMaterial, Kit.MacUsage);
-        string key = Kit.RegisterSymmetric(s, CryptographicAlgorithm.Aes, keyMaterial, Kit.CipherUsage);
         Item parameters = new Kit.Parameters().Algorithm(CryptographicAlgorithm.HmacSha256).ToItem();
+        string macKey = Kit.RegisterSymmetric(s, CryptographicAlgorithm.HmacSha256, macMaterial, Kit.MacUsage,
+            parameters);
+        string key = Kit.RegisterSymmetric(s, CryptographicAlgorithm.Aes, keyMaterial, Kit.CipherUsage);
         Item spec = Item.Structure(Tag.KeyWrappingSpecification,
             Item.Enumeration(Tag.WrappingMethod, WrappingMethod.MacSign),
             KeyInformation(s, Tag.MacSignatureKeyInformation, macKey, parameters),
@@ -2712,7 +2735,8 @@ public static class Algorithms
             //     </KeyWrappingSpecification>
             //   </RequestPayload>
             s.Check(area, row, "Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
-                "Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the "
+                "Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key "
+                    + "(AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the "
                     + "wrapping key, the mode, No Encoding); unwrap with OpenSSL",
                 x => GetWrappedAndUnwrap(x, sc));
             if (sc == WrapScheme.KeyWrap)
@@ -2745,7 +2769,8 @@ public static class Algorithms
             //     </KeyWrappingSpecification>
             //   </RequestPayload>
             s.Check(area, row, "Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
-                "Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping Specification: Encrypt, "
+                "Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key "
+                    + "(AES-256); Activate; Export (Key Wrapping Specification: Encrypt, "
                     + "the wrapping key, the mode, No Encoding); unwrap with OpenSSL",
                 x => ExportWrappedAndUnwrap(x, sc));
             // [wrapping/aes-register]
@@ -2863,7 +2888,8 @@ public static class Algorithms
         //     </KeyWrappingSpecification>
         //   </RequestPayload>
         s.Check(Area.Wrapping, "Encoding Option: TTLV Encoding", "Get wrapped, Encoding Option TTLV Encoding",
-            "Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: Encrypt, AES Key Wrap with "
+            "Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key; "
+                + "Activate; Get (Key Wrapping Specification: Encrypt, AES Key Wrap with "
                 + "Padding, TTLV Encoding); unwrap with OpenSSL; decode the TTLV",
             TtlvEncodingAsked);
         // [wrapping/encoding-option-ttlv-encoding/get-wrapped-with-no-encoding-option]
@@ -2889,7 +2915,8 @@ public static class Algorithms
         //   </RequestPayload>
         s.Check(Area.Wrapping, "Encoding Option: TTLV Encoding",
             "Get wrapped with no Encoding Option (the standard's default is TTLV Encoding)",
-            "Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: Encrypt, AES Key Wrap with "
+            "Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key; "
+                + "Activate; Get (Key Wrapping Specification: Encrypt, AES Key Wrap with "
                 + "Padding, no Encoding Option); unwrap with OpenSSL; decode the TTLV",
             TtlvEncodingByDefault);
 
@@ -2928,7 +2955,8 @@ public static class Algorithms
             //     </KeyWrappingSpecification>
             //   </RequestPayload>
             s.Check(w.Area, w.Row, $"Get wrapped ({w.Variant}); unwrap with OpenSSL",
-                "Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key Wrapping "
+                "Register an RSA-2048 public key made here (with the parameters as its Cryptographic Parameters) "
+                    + "and an AES-256 key; Activate; Get (Key Wrapping "
                     + "Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL",
                 x => RsaGetWrapped(x, w));
         }
@@ -3062,7 +3090,8 @@ public static class Algorithms
         //     </KeyWrappingSpecification>
         //   </RequestPayload>
         s.Check(Area.Wrapping, "Wrapping Method: MAC/sign", "Get with a MAC over the key",
-            "Register an HMAC-SHA256 key and an AES-256 key; Activate; Get (Key Wrapping Specification: MAC/sign, "
+            "Register an HMAC-SHA256 key (with the parameters as its Cryptographic Parameters) and an "
+                + "AES-256 key; Activate; Get (Key Wrapping Specification: MAC/sign, "
                 + "MAC/Signature Key Information, No Encoding); compare the key and the MAC with OpenSSL",
             GetWithMac);
     }

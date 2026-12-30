@@ -421,6 +421,22 @@ def register_rsa(s: Session) -> tuple[str, str] | None:
     return _register_pair(s, local.rsa_key(), CryptographicAlgorithm.RSA, 2048)
 
 
+def register_rsa_public(s: Session, parameters: kit.CryptoParameters) -> str | None:
+    """Registers and activates the RSA public key of the run as a wrapping key,
+    with these Cryptographic Parameters as an attribute."""
+    der = local.ok(s, local.public_key_to_der(local.rsa_key()))
+    if der is None:
+        return None
+    algorithm = CryptographicAlgorithm.RSA
+    block = kit.make_key_block(KeyFormatType.X_509, der, algorithm, 2048)
+    attributes = kit.key_attributes(algorithm, 2048, PUBLIC_USAGE)
+    attributes.add_item(kit.make_parameters(parameters))
+    public_id = kit.register(s, kit.make_key(Tag.PUBLIC_KEY, block), attributes)
+    if public_id is None or not kit.activate(s, public_id):
+        return None
+    return public_id
+
+
 def _ec_bits(curve: local.Curve) -> int:
     """The KMIP length of a local EC key on `curve`."""
     return {local.Curve.P384: 384, local.Curve.P521: 521}.get(curve, 256)

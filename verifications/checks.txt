@@ -1097,9 +1097,9 @@ row derivations | ENCRYPT | from an AES-256 key | Register (AES-256, Derive Key)
 row derivations | NIST 800-108-C | from an AES-256 key | Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); Get; the same with other Derivation Data, which must give another key
 row derivations | NIST 800-108-F | from an AES-256 key | Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); Get; the same with other Derivation Data, which must give another key
 row derivations | NIST 800-108-DPI | from an AES-256 key | Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); Get; the same with other Derivation Data, which must give another key
-row derivations | AWS Signature Version 4 | from an AES-256 key | Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); Get; the same with other Derivation Data, which must give another key
+row derivations | AWS Signature Version 4 | from an AES-256 key | Register (AES-256, Derive Key); Activate; Derive Key (the method, SHA-256, Derivation Data: a date, a region and a service; AES-128); Get; the same with other Derivation Data, which must give another key
 request 2.1 ENCRYPT
-changes DerivationMethod
+changes BlockCipherMode, DerivationData, DerivationMethod, InitializationVector
   <Operation type="Enumeration" value="DeriveKey"/>
   <RequestPayload>
     <ObjectType type="Enumeration" value="SymmetricKey"/>
@@ -1125,12 +1125,12 @@ check wrapping/aes-get
 tests OpenSSL unwraps with the wrapping key what Get gives, and has the bytes of the key.
 standard Get; Key Wrapping Specification; Key Wrapping Data
 shows Get
-row wrapping | AES Key Wrap (RFC 3394) | Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
-row base-objects | Key Wrapping Data | Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
-row base-objects | Key Wrapping Specification | Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
-row wrapping | AES Key Wrap with Padding (RFC 5649) | Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
-row wrapping | AES-GCM | Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
-row vendor-cosmian | Key wrapping: AES-GCM, the IV inside the wrapped key | Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
+row wrapping | AES Key Wrap (RFC 3394) | Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
+row base-objects | Key Wrapping Data | Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
+row base-objects | Key Wrapping Specification | Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
+row wrapping | AES Key Wrap with Padding (RFC 5649) | Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
+row wrapping | AES-GCM | Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
+row vendor-cosmian | Key wrapping: AES-GCM, the IV inside the wrapped key | Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
 request 2.1 AES Key Wrap (RFC 3394)
 changes BlockCipherMode, TagLength
   <Operation type="Enumeration" value="Get"/>
@@ -1153,10 +1153,10 @@ check wrapping/aes-export
 tests OpenSSL unwraps with the wrapping key what Export gives, and has the bytes of the key.
 standard Export; Key Wrapping Specification; Key Wrapping Data
 shows Export
-row wrapping | AES Key Wrap (RFC 3394) | Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
-row wrapping | AES Key Wrap with Padding (RFC 5649) | Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
-row wrapping | AES-GCM | Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
-row vendor-cosmian | Key wrapping: AES-GCM, the IV inside the wrapped key | Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
+row wrapping | AES Key Wrap (RFC 3394) | Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key (AES-256); Activate; Export (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
+row wrapping | AES Key Wrap with Padding (RFC 5649) | Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key (AES-256); Activate; Export (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
+row wrapping | AES-GCM | Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key (AES-256); Activate; Export (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
+row vendor-cosmian | Key wrapping: AES-GCM, the IV inside the wrapped key | Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL | Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key (AES-256); Activate; Export (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL
 request 2.1 AES Key Wrap (RFC 3394)
 changes BlockCipherMode, TagLength
   <Operation type="Enumeration" value="Export"/>
@@ -1263,7 +1263,7 @@ check wrapping/encoding-option-ttlv-encoding/get-wrapped-encoding-option-ttlv
 tests What is wrapped is the whole Key Value, in TTLV: OpenSSL unwraps it, and it can be read and has the bytes of the key.
 standard Get; Key Wrapping Specification; Encoding Option Enumeration
 shows Get
-row wrapping | Encoding Option: TTLV Encoding | Get wrapped, Encoding Option TTLV Encoding | Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: Encrypt, AES Key Wrap with Padding, TTLV Encoding); unwrap with OpenSSL; decode the TTLV
+row wrapping | Encoding Option: TTLV Encoding | Get wrapped, Encoding Option TTLV Encoding | Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key; Activate; Get (Key Wrapping Specification: Encrypt, AES Key Wrap with Padding, TTLV Encoding); unwrap with OpenSSL; decode the TTLV
 request 2.1
   <Operation type="Enumeration" value="Get"/>
   <RequestPayload>
@@ -1285,7 +1285,7 @@ check wrapping/encoding-option-ttlv-encoding/get-wrapped-with-no-encoding-option
 tests With no Encoding Option it is TTLV Encoding, as KMIP says: what is wrapped is the whole Key Value.
 standard Get; Key Wrapping Specification; Encoding Option Enumeration
 shows Get
-row wrapping | Encoding Option: TTLV Encoding | Get wrapped with no Encoding Option (the standard's default is TTLV Encoding) | Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: Encrypt, AES Key Wrap with Padding, no Encoding Option); unwrap with OpenSSL; decode the TTLV
+row wrapping | Encoding Option: TTLV Encoding | Get wrapped with no Encoding Option (the standard's default is TTLV Encoding) | Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key; Activate; Get (Key Wrapping Specification: Encrypt, AES Key Wrap with Padding, no Encoding Option); unwrap with OpenSSL; decode the TTLV
 request 2.1
   <Operation type="Enumeration" value="Get"/>
   <RequestPayload>
@@ -1306,10 +1306,10 @@ check wrapping/rsa-get
 tests OpenSSL decrypts with the private key what Get gives wrapped with the public one, and has the bytes of the key.
 standard Get; Key Wrapping Specification; Key Wrapping Data
 shows Get
-row wrapping | RSA-OAEP | Get wrapped (SHA-256); unwrap with OpenSSL | Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL
-row wrapping | RSA-OAEP | Get wrapped (SHA-1); unwrap with OpenSSL | Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL
-row wrapping | RSA PKCS#1 v1.5 | Get wrapped (Padding Method PKCS1 v1.5); unwrap with OpenSSL | Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL
-row vendor-cosmian | Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP) | Get wrapped (Padding Method None, SHA-256); unwrap with OpenSSL | Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL
+row wrapping | RSA-OAEP | Get wrapped (SHA-256); unwrap with OpenSSL | Register an RSA-2048 public key made here (with the parameters as its Cryptographic Parameters) and an AES-256 key; Activate; Get (Key Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL
+row wrapping | RSA-OAEP | Get wrapped (SHA-1); unwrap with OpenSSL | Register an RSA-2048 public key made here (with the parameters as its Cryptographic Parameters) and an AES-256 key; Activate; Get (Key Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL
+row wrapping | RSA PKCS#1 v1.5 | Get wrapped (Padding Method PKCS1 v1.5); unwrap with OpenSSL | Register an RSA-2048 public key made here (with the parameters as its Cryptographic Parameters) and an AES-256 key; Activate; Get (Key Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL
+row vendor-cosmian | Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP) | Get wrapped (Padding Method None, SHA-256); unwrap with OpenSSL | Register an RSA-2048 public key made here (with the parameters as its Cryptographic Parameters) and an AES-256 key; Activate; Get (Key Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL
 request 2.1 RSA-OAEP: Get wrapped (SHA-256); unwrap with OpenSSL
 changes HashingAlgorithm, MaskGenerator, MaskGeneratorHashingAlgorithm, PaddingMethod
   <Operation type="Enumeration" value="Get"/>
@@ -1419,7 +1419,7 @@ check wrapping/wrapping-method-mac-sign
 tests Get gives the key with a MAC over it, which is the one that OpenSSL computes.
 standard Get; Key Wrapping Specification; Key Wrapping Data
 shows Get
-row wrapping | Wrapping Method: MAC/sign | Get with a MAC over the key | Register an HMAC-SHA256 key and an AES-256 key; Activate; Get (Key Wrapping Specification: MAC/sign, MAC/Signature Key Information, No Encoding); compare the key and the MAC with OpenSSL
+row wrapping | Wrapping Method: MAC/sign | Get with a MAC over the key | Register an HMAC-SHA256 key (with the parameters as its Cryptographic Parameters) and an AES-256 key; Activate; Get (Key Wrapping Specification: MAC/sign, MAC/Signature Key Information, No Encoding); compare the key and the MAC with OpenSSL
 request 2.1
   <Operation type="Enumeration" value="Get"/>
   <RequestPayload>
@@ -1475,7 +1475,7 @@ row attributes | Process Start Date | set with Create and read back | Create (AE
 row attributes | Protect Stop Date | set with Create and read back | Create (AES-256, the attribute ProtectStopDate(4102452000)); Get Attributes (the attribute)
 row attributes | Protection Level | set with Create and read back | Create (AES-256, the attribute ProtectionLevel(High)); Get Attributes (the attribute)
 row attributes | Protection Period | set with Create and read back | Create (AES-256, the attribute ProtectionPeriod(86400)); Get Attributes (the attribute)
-row attributes | Protection Storage Mask | set with Create and read back | Create (AES-256, the attribute ProtectionStorageMask(ProtectionStorageMask(9))); Get Attributes (the attribute)
+row attributes | Protection Storage Mask | set with Create and read back | Create (AES-256, Protection Storage Masks: Software, Hardware); Get Attributes (the attribute)
 row attributes | Quantum Safe | set with Create and read back | Create (AES-256, the attribute QuantumSafe(true)); Get Attributes (the attribute)
 row attributes | Rotate Automatic | set with Create and read back | Create (AES-256, the attribute RotateAutomatic(true)); Get Attributes (the attribute)
 row attributes | Rotate Interval | set with Create and read back | Create (AES-256, the attribute RotateInterval(86400)); Get Attributes (the attribute)
@@ -1485,7 +1485,7 @@ row attributes | Sensitive | set with Create and read back | Create (AES-256, th
 row attributes | Usage Limits | set with Create and read back | Create (AES-256, the attribute UsageLimits(UsageLimits { total: 1000, count: None, unit: Object })); Get Attributes (the attribute)
 row attributes | Vendor Attribute | set with Create and read back | Create (AES-256, the attribute Vendor(VendorAttribute { vendor_identification: "kmipkit", attribute_name: "interop", attribute_value: [AttributeValue: (hidden)] })); Get Attributes (the attribute)
 request 2.1 Activation Date
-changes ActivationDate, AlternativeName, AlternativeNameType, AlternativeNameValue, ApplicationData, ApplicationNamespace, ApplicationSpecificInformation, Attribute, AttributeName, AttributeValue, BlockCipherMode, Comment, ContactInformation, CryptographicParameters, CryptographicUsageMask, DeactivationDate, Description, Extractable, Link, LinkType, LinkedObjectIdentifier, NISTKeyType, Name, NameType, NameValue, ObjectGroup, PKCS_12FriendlyName, PaddingMethod, ProcessStartDate, ProtectStopDate, ProtectionLevel, ProtectionPeriod, ProtectionStorageMask, QuantumSafe, RotateAutomatic, RotateInterval, RotateName, RotateNameType, RotateNameValue, RotateOffset, Sensitive, UsageLimits, UsageLimitsTotal, UsageLimitsUnit, VendorIdentification
+changes ActivationDate, AlternativeName, AlternativeNameType, AlternativeNameValue, ApplicationData, ApplicationNamespace, ApplicationSpecificInformation, Attribute, AttributeName, AttributeValue, BlockCipherMode, Comment, ContactInformation, CryptographicParameters, CryptographicUsageMask, DeactivationDate, Description, Extractable, Link, LinkType, LinkedObjectIdentifier, NISTKeyType, Name, NameType, NameValue, ObjectGroup, PKCS_12FriendlyName, PaddingMethod, ProcessStartDate, ProtectStopDate, ProtectionLevel, ProtectionPeriod, ProtectionStorageMask, ProtectionStorageMasks, QuantumSafe, RotateAutomatic, RotateInterval, RotateName, RotateNameType, RotateNameValue, RotateOffset, Sensitive, UsageLimits, UsageLimitsTotal, UsageLimitsUnit, VendorIdentification
   <Operation type="Enumeration" value="Create"/>
   <RequestPayload>
     <ObjectType type="Enumeration" value="SymmetricKey"/>
@@ -1555,7 +1555,7 @@ row operations | Locate | by Process Start Date | Create (AES-256, the attribute
 row operations | Locate | by Protect Stop Date | Create (AES-256, the attribute ProtectStopDate(4102452000)); Create another without it; Locate (the attribute)
 row operations | Locate | by Protection Level | Create (AES-256, the attribute ProtectionLevel(High)); Create another without it; Locate (the attribute)
 row operations | Locate | by Protection Period | Create (AES-256, the attribute ProtectionPeriod(86400)); Create another without it; Locate (the attribute)
-row operations | Locate | by Protection Storage Mask | Create (AES-256, the attribute ProtectionStorageMask(ProtectionStorageMask(9))); Create another without it; Locate (the attribute)
+row operations | Locate | by Protection Storage Mask | Create (AES-256, Protection Storage Masks: Software, Hardware); Get Attributes (the attribute); Locate (the attribute); Locate (the other mask, which must not find it)
 row operations | Locate | by Quantum Safe | Create (AES-256, the attribute QuantumSafe(true)); Create another without it; Locate (the attribute)
 row operations | Locate | by Rotate Automatic | Create (AES-256, the attribute RotateAutomatic(true)); Create another without it; Locate (the attribute)
 row operations | Locate | by Rotate Interval | Create (AES-256, the attribute RotateInterval(86400)); Create another without it; Locate (the attribute)
@@ -1565,7 +1565,7 @@ row operations | Locate | by Sensitive | Create (AES-256, the attribute Sensitiv
 row operations | Locate | by Usage Limits | Create (AES-256, the attribute UsageLimits(UsageLimits { total: 1000, count: None, unit: Object })); Create another without it; Locate (the attribute)
 row operations | Locate | by Vendor Attribute | Create (AES-256, the attribute Vendor(VendorAttribute { vendor_identification: "kmipkit", attribute_name: "interop", attribute_value: [AttributeValue: (hidden)] })); Create another without it; Locate (the attribute)
 request 2.1 by Activation Date
-changes ActivationDate, AlternativeName, AlternativeNameType, AlternativeNameValue, ApplicationData, ApplicationNamespace, ApplicationSpecificInformation, Attribute, AttributeName, AttributeValue, BlockCipherMode, Comment, ContactInformation, CryptographicParameters, CryptographicUsageMask, DeactivationDate, Description, Extractable, Link, LinkType, LinkedObjectIdentifier, NISTKeyType, ObjectGroup, PKCS_12FriendlyName, PaddingMethod, ProcessStartDate, ProtectStopDate, ProtectionLevel, ProtectionPeriod, ProtectionStorageMask, QuantumSafe, RotateAutomatic, RotateInterval, RotateName, RotateNameType, RotateNameValue, RotateOffset, Sensitive, UsageLimits, UsageLimitsTotal, UsageLimitsUnit, VendorIdentification
+changes ActivationDate, AlternativeName, AlternativeNameType, AlternativeNameValue, ApplicationData, ApplicationNamespace, ApplicationSpecificInformation, Attribute, AttributeName, AttributeValue, BlockCipherMode, Comment, ContactInformation, CryptographicParameters, CryptographicUsageMask, DeactivationDate, Description, Extractable, Link, LinkType, LinkedObjectIdentifier, NISTKeyType, ObjectGroup, PKCS_12FriendlyName, PaddingMethod, ProcessStartDate, ProtectStopDate, ProtectionLevel, ProtectionPeriod, QuantumSafe, RotateAutomatic, RotateInterval, RotateName, RotateNameType, RotateNameValue, RotateOffset, Sensitive, UsageLimits, UsageLimitsTotal, UsageLimitsUnit, VendorIdentification
   <Operation type="Enumeration" value="Locate"/>
   <RequestPayload>
     <Attributes>
@@ -1803,6 +1803,7 @@ request 2.1
     <Attributes>
       <CryptographicAlgorithm type="Enumeration" value="AES"/>
       <CryptographicLength type="Integer" value="256"/>
+      <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     </Attributes>
   </RequestPayload>
 
@@ -1822,6 +1823,7 @@ request 2.1
     <Attributes>
       <CryptographicAlgorithm type="Enumeration" value="AES"/>
       <CryptographicLength type="Integer" value="256"/>
+      <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     </Attributes>
   </RequestPayload>
 
@@ -1836,6 +1838,7 @@ request 2.1
     <Attributes>
       <CryptographicAlgorithm type="Enumeration" value="AES"/>
       <CryptographicLength type="Integer" value="256"/>
+      <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     </Attributes>
   </RequestPayload>
 
@@ -1870,6 +1873,7 @@ request 2.1
         <Attributes>
           <CryptographicAlgorithm type="Enumeration" value="AES"/>
           <CryptographicLength type="Integer" value="256"/>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         </Attributes>
       </RequestPayload>
     </BatchItem>
@@ -1888,6 +1892,7 @@ request 2.1
         <Attributes>
           <CryptographicAlgorithm type="Enumeration" value="AES"/>
           <CryptographicLength type="Integer" value="128"/>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         </Attributes>
       </RequestPayload>
     </BatchItem>
@@ -2635,6 +2640,7 @@ changes BatchErrorContinuationOption
             <NameValue type="TextString" value="$NAME_0"/>
             <NameType type="Enumeration" value="UninterpretedTextString"/>
           </Name>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         </Attributes>
       </RequestPayload>
     </BatchItem>
@@ -2657,6 +2663,7 @@ changes BatchErrorContinuationOption
             <NameValue type="TextString" value="$NAME_1"/>
             <NameType type="Enumeration" value="UninterpretedTextString"/>
           </Name>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         </Attributes>
       </RequestPayload>
     </BatchItem>
@@ -2689,6 +2696,7 @@ request 2.1
             <NameValue type="TextString" value="$NAME_0"/>
             <NameType type="Enumeration" value="UninterpretedTextString"/>
           </Name>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         </Attributes>
       </RequestPayload>
     </BatchItem>
@@ -2711,6 +2719,7 @@ request 2.1
             <NameValue type="TextString" value="$NAME_1"/>
             <NameType type="Enumeration" value="UninterpretedTextString"/>
           </Name>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         </Attributes>
       </RequestPayload>
     </BatchItem>
@@ -2743,6 +2752,7 @@ request 2.1
             <NameValue type="TextString" value="$NAME_0"/>
             <NameType type="Enumeration" value="UninterpretedTextString"/>
           </Name>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         </Attributes>
       </RequestPayload>
     </BatchItem>

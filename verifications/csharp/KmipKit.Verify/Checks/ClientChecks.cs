@@ -51,6 +51,7 @@ public static class ClientChecks
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //     </Attributes>
         //   </RequestPayload>
         s.CheckIf(Area.Pool, "Pool: shared by threads", "--concurrency threads over 2 connections, 3 keys each",
@@ -70,6 +71,7 @@ public static class ClientChecks
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //     </Attributes>
         //   </RequestPayload>
         s.CheckIf(Area.Async, "Asynchronous pool: many calls at once", "--concurrency calls over 2 connections",
@@ -84,6 +86,7 @@ public static class ClientChecks
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //     </Attributes>
         //   </RequestPayload>
         s.CheckIf(Area.Async, "Asynchronous pool: one client kept for several calls",
@@ -119,6 +122,7 @@ public static class ClientChecks
         //         <Attributes>
         //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //           <CryptographicLength type="Integer" value="256"/>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>
@@ -137,6 +141,7 @@ public static class ClientChecks
         //         <Attributes>
         //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //           <CryptographicLength type="Integer" value="128"/>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>
@@ -401,7 +406,7 @@ public static class ClientChecks
                 for (int index = 0; index < 3; index++)
                 {
                     using Client client = pool.Get();
-                    Id id = client.CreateAesKey(256).Send().UniqueIdentifier!;
+                    Id id = client.CreateAesKey(256).WithUsage(Kit.CipherUsage).Send().UniqueIdentifier!;
                     made.Enqueue(id);
                     // The client compares: an answer of another thread is an error.
                     client.Get(id).Send();
@@ -509,7 +514,7 @@ public static class ClientChecks
         var made = new ConcurrentQueue<Id>();
         async Task<Id> Create()
         {
-            Id id = (await pool.CreateAesKey(256).Send()).UniqueIdentifier!;
+            Id id = (await pool.CreateAesKey(256).WithUsage(Kit.CipherUsage).Send()).UniqueIdentifier!;
             made.Enqueue(id);
             return id;
         }
@@ -540,7 +545,7 @@ public static class ClientChecks
         await using AsyncPool pool = await OpenAsync(s, 2);
         await using (AsyncClient client = await Settled("connect", pool.GetAsync()))
         {
-            Id id = (await Settled("Create", client.CreateAesKey(256).Send())).UniqueIdentifier!;
+            Id id = (await Settled("Create", client.CreateAesKey(256).WithUsage(Kit.CipherUsage).Send())).UniqueIdentifier!;
             s.Track(id);
             await Settled("Get", client.Get(id).Send());
             Session.Ensure((pool.InUse, pool.Idle) == (1, 0),
@@ -581,9 +586,9 @@ public static class ClientChecks
     {
         Client client = s.Client();
         using Batch batch = client.Batch().WithOnError(BatchErrorContinuationOption.Continue);
-        Receipt<CreateResponse> first = batch.Add(client.CreateAesKey(256).Request);
+        Receipt<CreateResponse> first = batch.Add(client.CreateAesKey(256).WithUsage(Kit.CipherUsage).Request);
         Receipt<GetResponse> none = batch.Add(new GetRequest().WithUniqueIdentifier(NoSuch));
-        Receipt<CreateResponse> last = batch.Add(client.CreateAesKey(128).Request);
+        Receipt<CreateResponse> last = batch.Add(client.CreateAesKey(128).WithUsage(Kit.CipherUsage).Request);
         BatchResults results = Envelopes.Step(s, "send the batch", _ => batch.Send());
         // Every one that was made, before the first failure ends it.
         var made = new[] { first, last }.Select(receipt =>
@@ -681,7 +686,7 @@ public static class ClientChecks
         // Not through the session, which would open another connection.
         try
         {
-            s.Track(s.Client().CreateAesKey(256).Send().UniqueIdentifier);
+            s.Track(s.Client().CreateAesKey(256).WithUsage(Kit.CipherUsage).Send().UniqueIdentifier);
             throw Fail.Wrong("the Create was sent again");
         }
         catch (KmipException e)
@@ -778,7 +783,7 @@ public static class ClientChecks
 
     private static void AnEventForEachCall(Session s) => Traced(s, EventKind.Call, (client, events) =>
     {
-        Id id = Named("Create", () => client.CreateAesKey(256).Send()).UniqueIdentifier!;
+        Id id = Named("Create", () => client.CreateAesKey(256).WithUsage(Kit.CipherUsage).Send()).UniqueIdentifier!;
         s.Track(id);
         Named("Get", () => client.Get(id).Send());
         Named("Destroy", () => client.Destroy(id).Send());
@@ -1027,7 +1032,7 @@ public static class ClientChecks
         Profile profile = ProfileOf(s);
         using Client client = Named("connect with the profile",
             () => Client.Connect(s.ConnectOptions().WithProfile(profile)));
-        Id id = Named("Create", () => client.CreateAesKey(256).Send()).UniqueIdentifier!;
+        Id id = Named("Create", () => client.CreateAesKey(256).WithUsage(Kit.CipherUsage).Send()).UniqueIdentifier!;
         s.Track(id);
         Named("Get", () => client.Get(id).Send());
         Named("Destroy", () => client.Destroy(id).Send());

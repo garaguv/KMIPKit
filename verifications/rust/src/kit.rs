@@ -104,6 +104,23 @@ pub fn register_symmetric(
     Ok(id)
 }
 
+/// The same, with *Cryptographic Parameters* as an attribute of the key.
+pub fn register_symmetric_with(
+    s: &mut Session,
+    algorithm: CryptographicAlgorithm,
+    material: &[u8],
+    usage: CryptographicUsageMask,
+    parameters: CryptographicParameters,
+) -> Checked<Identifier> {
+    let bits = key_bits(algorithm, material.len());
+    let mut attributes = key_attributes(algorithm, bits, usage);
+    attributes.push(Attribute::CryptographicParameters(parameters));
+    let key = ManagedObject::SymmetricKey(KeyBlock::raw(material, algorithm, bits));
+    let id = register(s, key, attributes)?;
+    activate(s, &id)?;
+    Ok(id)
+}
+
 /// *Register*: stores `object` with `attributes` and a name.
 pub fn register(
     s: &mut Session,

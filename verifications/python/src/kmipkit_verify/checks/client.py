@@ -115,7 +115,7 @@ def _shared_by_threads(s: Session) -> None:
     def work() -> None:
         for _ in range(3):
             with pool.get() as client:
-                identifier = client.create_aes_key(256).unique_identifier
+                identifier = client.create_aes_key(256, usage=CIPHER_USAGE).unique_identifier
                 # Destroyed by its thread, and by the check if that failed.
                 s.track(identifier)
                 made.append(identifier)
@@ -200,7 +200,7 @@ async def _many_at_once(s: Session, pool: AsyncPool) -> None:
     made: list[str | Id] = []
 
     async def create() -> None:
-        created = await pool.create_aes_key(256)
+        created = await pool.create_aes_key(256, usage=CIPHER_USAGE)
         # Before the failure of another ends the check.
         s.track(created.unique_identifier)
         made.append(created.unique_identifier)
@@ -224,7 +224,7 @@ async def _one_client_kept(s: Session, pool: AsyncPool) -> None:
         client = await pool.acquire()
     async with client:
         with _named(s, "Create"):
-            identifier = (await client.create_aes_key(256)).unique_identifier
+            identifier = (await client.create_aes_key(256, usage=CIPHER_USAGE)).unique_identifier
         s.track(identifier)
         with _named(s, "Get"):
             await client.get(identifier)
@@ -266,9 +266,9 @@ def _each_its_answer(s: Session) -> None:
     if client is None:
         return
     batch = Batch(client, error_continuation=BatchErrorContinuationOption.CONTINUE)
-    first = batch.add(create_aes_key_request(256))
+    first = batch.add(create_aes_key_request(256, usage=CIPHER_USAGE))
     none = batch.add(GetRequest(unique_identifier=NO_SUCH))
-    last = batch.add(create_aes_key_request(128))
+    last = batch.add(create_aes_key_request(128, usage=CIPHER_USAGE))
     results = step(s, "send the batch", lambda c: c.send_batch(batch))
     made: list[str | KmipError] = []
     for receipt in (first, last):
@@ -409,7 +409,7 @@ def _create_once(s: Session) -> None:
         # Not through the session, which would open another connection.
         client = need(s.client())
         try:
-            made = client.create_aes_key(256)
+            made = client.create_aes_key(256, usage=CIPHER_USAGE)
         except KmipError as error:
             ensure(
                 s,
@@ -520,7 +520,7 @@ def _traced(s: Session, kind: EventKind) -> Iterator[tuple[Client, list[Event]]]
 def _an_event_each(s: Session) -> None:
     with _traced(s, EventKind.CALL) as (client, seen):
         with _named(s, "Create"):
-            identifier = client.create_aes_key(256).unique_identifier
+            identifier = client.create_aes_key(256, usage=CIPHER_USAGE).unique_identifier
         s.track(identifier)
         with _named(s, "Get"):
             client.get(identifier)
@@ -808,7 +808,7 @@ def _key_with_the_profile(s: Session) -> None:
         client = Client(settings)
     with client:
         with _named(s, "Create"):
-            identifier = client.create_aes_key(256).unique_identifier
+            identifier = client.create_aes_key(256, usage=CIPHER_USAGE).unique_identifier
         s.track(identifier)
         with _named(s, "Get"):
             client.get(identifier)
@@ -837,6 +837,7 @@ def run(s: Session) -> None:
     #     <Attributes>
     #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     #       <CryptographicLength type="Integer" value="256"/>
+    #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #     </Attributes>
     #   </RequestPayload>
     check(
@@ -867,6 +868,7 @@ def run(s: Session) -> None:
     #     <Attributes>
     #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     #       <CryptographicLength type="Integer" value="256"/>
+    #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #     </Attributes>
     #   </RequestPayload>
     check(
@@ -885,6 +887,7 @@ def run(s: Session) -> None:
     #     <Attributes>
     #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     #       <CryptographicLength type="Integer" value="256"/>
+    #       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #     </Attributes>
     #   </RequestPayload>
     check(
@@ -931,6 +934,7 @@ def run(s: Session) -> None:
     #         <Attributes>
     #           <CryptographicAlgorithm type="Enumeration" value="AES"/>
     #           <CryptographicLength type="Integer" value="256"/>
+    #           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #         </Attributes>
     #       </RequestPayload>
     #     </BatchItem>
@@ -949,6 +953,7 @@ def run(s: Session) -> None:
     #         <Attributes>
     #           <CryptographicAlgorithm type="Enumeration" value="AES"/>
     #           <CryptographicLength type="Integer" value="128"/>
+    #           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #         </Attributes>
     #       </RequestPayload>
     #     </BatchItem>

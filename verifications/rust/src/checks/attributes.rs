@@ -13,7 +13,7 @@ use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, OpaqueObj
 use kmipkit::protocol::operations::{AttributeReference, GetAttributesRequest, GetRequest};
 use kmipkit::spec::{
     AlternativeNameType, BlockCipherMode, CertificateType, CryptographicAlgorithm,
-    CryptographicUsageMask, Enumeration, KeyFormatType, KeyValueLocationType, LinkType,
+    CryptographicUsageMask, Enumeration, KeyFormatType, KeyValueLocationType, LinkType, Mask,
     NistKeyType, ObjectType, PaddingMethod, ProtectionLevel, ProtectionStorageMask,
     RecommendedCurve, RevocationReasonCode, State, Tag, UsageLimitsUnit,
 };
@@ -167,6 +167,10 @@ fn read(
     .attributes)
 }
 
+fn is_of_the_masks(found: ProtectionStorageMask, asked: ProtectionStorageMask) -> bool {
+    found != ProtectionStorageMask::default() && (found & asked) == found
+}
+
 /// Whether the object has the attribute with the value the client gave it.
 /// The server may add what it computes (the count of Usage Limits).
 fn has(found: &[Attribute], expected: &Attribute) -> bool {
@@ -177,7 +181,7 @@ fn has(found: &[Attribute], expected: &Attribute) -> bool {
         // KMIP 3.0, 4.50: the attribute records which of the requested
         // values were used, so any of them, and only them.
         (Attribute::ProtectionStorageMask(found), Attribute::ProtectionStorageMask(asked)) => {
-            *found != ProtectionStorageMask::default() && (*found & *asked) == *found
+            is_of_the_masks(*found, *asked)
         }
         _ => attribute == expected,
     })
@@ -366,7 +370,7 @@ fn set_by_the_client(s: &mut Session) {
         (
             "Protection Storage Mask",
             Attribute::ProtectionStorageMask(
-                ProtectionStorageMask::SOFTWARE | ProtectionStorageMask::ON_SYSTEM,
+                ProtectionStorageMask::SOFTWARE | ProtectionStorageMask::HARDWARE,
             ),
             AtCreation,
         ),
@@ -405,6 +409,12 @@ fn set_by_the_client(s: &mut Session) {
     ];
 
     for (row, attribute, settable) in attributes {
+        let storage = matches!(attribute, Attribute::ProtectionStorageMask(_));
+        let given = if storage {
+            "Protection Storage Masks: Software, Hardware".to_owned()
+        } else {
+            format!("the attribute {attribute:?}")
+        };
         // [attributes/set-with-create]
         // The server keeps the attribute that the Create gives, and Get Attributes gives it back
         // with the same value.
@@ -427,9 +437,7 @@ fn set_by_the_client(s: &mut Session) {
             AREA,
             row,
             "set with Create and read back",
-            &format!(
-                "Create (AES-256, the attribute {attribute:?}); Get Attributes (the attribute)"
-            ),
+            &format!("Create (AES-256, {given}); Get Attributes (the attribute)"),
             |s| {
                 let id = create_with(s, &attribute)?;
                 expect_attribute(s, &id, &attribute)
@@ -495,19 +503,29 @@ fn set_by_the_client(s: &mut Session) {
         //       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
         //     </Attributes>
         //   </RequestPayload>
+        let then = if storage {
+            "Get Attributes (the attribute); Locate (the attribute); Locate (the other mask, which must not find it)"
+        } else {
+            "Create another without it; Locate (the attribute)"
+        };
         s.check(
             Area::Operation,
             "Locate",
             &format!("by {row}"),
-            &format!("Create (AES-256, the attribute {attribute:?}); Create another without it; Locate (the attribute)"),
+            &format!("Create (AES-256, {given}); {then}"),
             |s| {
+                if let Attribute::ProtectionStorageMask(asked) = attribute {
+                    return locate_by_storage(s, asked);
+                }
                 let mut attribute = attribute.clone();
                 let with = if matches!(attribute, Attribute::RotateName(_)) && s.flexible() {
                     let with = kit::create_aes(s, 256, cipher_usage())?;
                     if let Some(ruled) = by_the_rule_of_the_server(s, &attribute, &with) {
                         attribute = ruled;
                     }
-                    s.go("Add Attribute", |c| c.add_attribute(&with, attribute.clone()))?;
+                    s.go("Add Attribute", |c| {
+                        c.add_attribute(&with, attribute.clone())
+                    })?;
                     with
                 } else {
                     create_with(s, &attribute)?
@@ -517,7 +535,10 @@ fn set_by_the_client(s: &mut Session) {
                     .go("Locate", |c| c.locate().attribute(attribute.clone()))?
                     .unique_identifiers;
                 ensure(found.contains(&with), || {
-                    format!("Locate does not find the object ({} others found)", found.len())
+                    format!(
+                        "Locate does not find the object ({} others found)",
+                        found.len()
+                    )
                 })?;
                 ensure(!found.contains(&without), || {
                     "Locate also finds the object that does not have the attribute".into()
@@ -527,8 +548,50 @@ fn set_by_the_client(s: &mut Session) {
     }
 }
 
-/// *Create*: an AES-256 key with this attribute.
+/// Every object has a *Protection Storage Mask*, so that there is none without
+/// it: a key is found by the mask it has, and not by the other one.
+fn locate_by_storage(s: &mut Session, asked: ProtectionStorageMask) -> Checked {
+    let id = create_with(s, &Attribute::ProtectionStorageMask(asked))?;
+    let found = read(s, &id, Tag::ProtectionStorageMask.into())?;
+    let Some(Attribute::ProtectionStorageMask(has)) = found.first() else {
+        return Err(Fail::wrong("Get Attributes does not return the attribute"));
+    };
+    let has = *has;
+    ensure(is_of_the_masks(has, asked), || format!("it has {has:?}"))?;
+    let other = ProtectionStorageMask::from_bits(asked.bits() & !has.bits());
+    for (mask, finds) in [(has, true), (other, false)] {
+        if mask == ProtectionStorageMask::default() {
+            continue;
+        }
+        let mask = Attribute::ProtectionStorageMask(mask);
+        let located = s.go("Locate", |c| c.locate().attribute(mask.clone()))?;
+        ensure(located.unique_identifiers.contains(&id) == finds, || {
+            let how = if finds { "does not find" } else { "finds" };
+            format!("Locate by {mask:?} {how} the key, which has {has:?}")
+        })?;
+    }
+    Ok(())
+}
+
+/// *Create*: an AES-256 key with this attribute. The server sets the
+/// *Protection Storage Mask* (KMIP 2.1, 4.44): the client says in *Protection
+/// Storage Masks* which it takes, here each one of these.
 fn create_with(s: &mut Session, attribute: &Attribute) -> Checked<Identifier> {
+    if let Attribute::ProtectionStorageMask(asked) = attribute {
+        let each = [
+            ProtectionStorageMask::SOFTWARE,
+            ProtectionStorageMask::HARDWARE,
+        ];
+        let masks = each.into_iter().filter(|mask| *asked & *mask == *mask);
+        let masks = Some(masks.collect());
+        let created = s.go("Create", |c| {
+            c.create_aes_key(256)
+                .usage(cipher_usage())
+                .with(|request| request.protection_storage_masks = masks)
+        })?;
+        s.track(&created.unique_identifier);
+        return Ok(created.unique_identifier);
+    }
     let usage = match attribute {
         Attribute::CryptographicUsageMask(_) => None,
         _ => Some(cipher_usage()),
@@ -932,7 +995,10 @@ fn set_by_the_server(s: &mut Session) {
             "State",
             Tag::State,
             F::DestroyedKey,
-            Some(|a| *a == Attribute::State(State::Destroyed.into())),
+            Some(|a| {
+                matches!(a, Attribute::State(state)
+                    if *state == State::Destroyed || *state == State::DestroyedCompromised)
+            }),
         ),
         ("Unique Identifier", Tag::UniqueIdentifier, F::NewKey, None),
         (
@@ -1011,6 +1077,13 @@ fn set_by_the_server(s: &mut Session) {
                         *attribute == Attribute::UniqueIdentifier(id.clone()),
                         || format!("the attribute is {attribute:?}"),
                     )?;
+                }
+                // In KMIP 3.0 Revoke leaves the object Compromised whatever the
+                // reason (6.1.51), and State only for a compromise (4.67).
+                if *attribute == Attribute::State(State::DestroyedCompromised.into()) {
+                    ensure(s.version() >= Version::V3_0, || {
+                        format!("the attribute is {attribute:?}")
+                    })?;
                 }
                 match expected {
                     Some(expected) => ensure(expected(attribute), || {

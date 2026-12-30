@@ -122,7 +122,7 @@ const sharedByThreads = checked(async (s) => {
     const work = async (): Promise<void> => {
       for (let i = 0; i < 3; i += 1) {
         await pool.use(async (client) => {
-          const { uniqueIdentifier } = await client.createAesKey(256);
+          const { uniqueIdentifier } = await client.createAesKey(256, { usage: kit.CIPHER_USAGE });
           // Destroyed by its task, and by the check if that failed.
           s.track(uniqueIdentifier);
           made.push(uniqueIdentifier);
@@ -201,7 +201,7 @@ function withAPool(size: number, work: (s: Session, pool: AsyncPool) => Promise<
 
 async function manyAtOnce(s: Session, pool: AsyncPool): Promise<void> {
   const create = async (): Promise<Identifier> => {
-    const { uniqueIdentifier } = await pool.createAesKey(256);
+    const { uniqueIdentifier } = await pool.createAesKey(256, { usage: kit.CIPHER_USAGE });
     // Before the failure of another ends the check.
     s.track(uniqueIdentifier);
     return uniqueIdentifier;
@@ -229,7 +229,11 @@ async function manyAtOnce(s: Session, pool: AsyncPool): Promise<void> {
 
 async function oneClientKept(s: Session, pool: AsyncPool): Promise<void> {
   await using_(await named(s, 'connect', pool.acquire()), async (client) => {
-    const { uniqueIdentifier } = await named(s, 'Create', client.createAesKey(256));
+    const { uniqueIdentifier } = await named(
+      s,
+      'Create',
+      client.createAesKey(256, { usage: kit.CIPHER_USAGE }),
+    );
     s.track(uniqueIdentifier);
     await named(s, 'Get', client.get(uniqueIdentifier));
     ensure(
@@ -271,9 +275,9 @@ const eachItsAnswer = checked(async (s) => {
   const client = await s.client();
   if (client === null) return;
   const batch = client.batch({ errorContinuation: BatchErrorContinuationOption.CONTINUE });
-  const first = batch.add(createAesKeyRequest(256));
+  const first = batch.add(createAesKeyRequest(256, { usage: kit.CIPHER_USAGE }));
   const none = batch.add(new GetRequest({ uniqueIdentifier: NO_SUCH }));
-  const last = batch.add(createAesKeyRequest(128));
+  const last = batch.add(createAesKeyRequest(128, { usage: kit.CIPHER_USAGE }));
   const results = await step(s, 'send the batch', (c) => c.sendBatch(batch));
   for (const receipt of [first, last]) {
     if (results.error(receipt) === null) s.track(results.get(receipt).uniqueIdentifier);
@@ -415,9 +419,11 @@ const createOnce = through(async (s, relay, identifier) => {
   relay.cutRequest = true;
   // Not through the session, which would open another connection.
   const client = need(await s.client());
-  const create = client.createAesKey(256).then(({ uniqueIdentifier }) => {
-    s.track(uniqueIdentifier);
-  });
+  const create = client
+    .createAesKey(256, { usage: kit.CIPHER_USAGE })
+    .then(({ uniqueIdentifier }) => {
+      s.track(uniqueIdentifier);
+    });
   const error = await errorOf(s, create, 'the Create was sent again');
   ensure(
     s,
@@ -516,7 +522,11 @@ async function traced(
 
 const anEventEach = checked(async (s) => {
   await traced(s, EventKind.CALL, async (client, seen) => {
-    const { uniqueIdentifier } = await named(s, 'Create', client.createAesKey(256));
+    const { uniqueIdentifier } = await named(
+      s,
+      'Create',
+      client.createAesKey(256, { usage: kit.CIPHER_USAGE }),
+    );
     s.track(uniqueIdentifier);
     await named(s, 'Get', client.get(uniqueIdentifier));
     await named(s, 'Destroy', client.destroy(uniqueIdentifier));
@@ -780,7 +790,11 @@ const keyWithTheProfile = checked(async (s) => {
   const options: Options = { ...s.options(), profile: await profileOf(s) };
   const connected = await named(s, 'connect with the profile', Client.connect(options));
   await using_(connected, async (client) => {
-    const { uniqueIdentifier } = await named(s, 'Create', client.createAesKey(256));
+    const { uniqueIdentifier } = await named(
+      s,
+      'Create',
+      client.createAesKey(256, { usage: kit.CIPHER_USAGE }),
+    );
     s.track(uniqueIdentifier);
     await named(s, 'Get', client.get(uniqueIdentifier));
     await named(s, 'Destroy', client.destroy(uniqueIdentifier));
@@ -798,6 +812,7 @@ export async function run(s: Session): Promise<void> {
   //     <Attributes>
   //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //       <CryptographicLength type="Integer" value="256"/>
+  //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //     </Attributes>
   //   </RequestPayload>
   await s.check(
@@ -831,6 +846,7 @@ export async function run(s: Session): Promise<void> {
   //     <Attributes>
   //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //       <CryptographicLength type="Integer" value="256"/>
+  //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //     </Attributes>
   //   </RequestPayload>
   await s.check(
@@ -851,6 +867,7 @@ export async function run(s: Session): Promise<void> {
   //     <Attributes>
   //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //       <CryptographicLength type="Integer" value="256"/>
+  //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //     </Attributes>
   //   </RequestPayload>
   await s.check(
@@ -900,6 +917,7 @@ export async function run(s: Session): Promise<void> {
   //         <Attributes>
   //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //           <CryptographicLength type="Integer" value="256"/>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>
@@ -918,6 +936,7 @@ export async function run(s: Session): Promise<void> {
   //         <Attributes>
   //           <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //           <CryptographicLength type="Integer" value="128"/>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>

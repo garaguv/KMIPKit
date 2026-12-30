@@ -170,6 +170,11 @@ int32_t kit_key_bits(uint32_t algorithm, size_t bytes);
 /* Register and Activate: a symmetric key the check knows the bytes of. */
 bool kit_register_symmetric(session *s, uint32_t algorithm, kmip_bytes material, uint32_t usage,
                             const char **id);
+/* The same, with these Cryptographic Parameters as an attribute of the key;
+ * NULL for none. */
+bool kit_register_symmetric_with(session *s, uint32_t algorithm, kmip_bytes material,
+                                 uint32_t usage, const crypto_parameters *parameters,
+                                 const char **id);
 /* Create Key Pair, leaving both keys Pre-Active. `bits` 0 and `curve` 0
  * leave Cryptographic Length and Cryptographic Domain Parameters out. */
 bool kit_create_key_pair(session *s, uint32_t algorithm, int32_t bits, uint32_t curve,

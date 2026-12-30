@@ -579,8 +579,18 @@ public final class Kit {
 
     /** Register and Activate: a symmetric key the check knows the bytes of. */
     public static String registerSymmetric(Session s, int algorithm, byte[] material, int usage) throws Fail {
+        return registerSymmetric(s, algorithm, material, usage, null);
+    }
+
+    /** The same, with these Cryptographic Parameters as an attribute of the key; null for none. */
+    public static String registerSymmetric(Session s, int algorithm, byte[] material, int usage, Item parameters)
+            throws Fail {
         int bits = keyBits(algorithm, material.length);
-        String id = register(s, symmetricKey(material, algorithm, bits), keyAttributes(algorithm, bits, usage));
+        Attributes attributes = keyAttributes(algorithm, bits, usage);
+        if (parameters != null) {
+            attributes.addItem(parameters);
+        }
+        String id = register(s, symmetricKey(material, algorithm, bits), attributes);
         activate(s, id);
         return id;
     }

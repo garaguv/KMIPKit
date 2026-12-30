@@ -19,6 +19,7 @@ import {
   CreateRequest,
   CreateResponse,
   CryptographicAlgorithm,
+  Encoding,
   GetRequest,
   GetResponse,
   Id,
@@ -111,10 +112,8 @@ function addCreate(
   const attributes = new Attributes()
     .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
     .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, bits)
-    .addName(name, 0);
-  if (usage !== 0) {
-    attributes.addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, usage);
-  }
+    .addName(name, 0)
+    .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, usage);
   return batch.add(new CreateRequest({ objectType: ObjectType.SYMMETRIC_KEY, attributes }));
 }
 
@@ -209,12 +208,13 @@ function responseAsJson(results: BatchResults): string | null {
   if (results.rawJson !== null) {
     return results.rawJson.toString();
   }
-  if (results.rawTtlv === null) {
+  const raw = results.rawXml ?? results.rawTtlv;
+  if (raw === null) {
     return null;
   }
+  const encoding = results.rawXml === null ? Encoding.TTLV : Encoding.XML;
   try {
-    const message = Item.toString();
-    return Buffer.from(message).toString();
+    return Item.decode(raw, encoding).encode(Encoding.JSON).toString();
   } catch (error) {
     if (!(error instanceof KmipError)) throw error;
     return null;
@@ -300,9 +300,9 @@ async function sendWithAFailure(s: Session, option: number): Promise<WithAFailur
     return null;
   }
   const batch = client.batch({ errorContinuation: option });
-  const firstReceipt = addCreate(batch, 256, firstName, 0);
+  const firstReceipt = addCreate(batch, 256, firstName, kit.CIPHER_USAGE);
   const missingReceipt = batch.add(new GetRequest({ uniqueIdentifier: NO_SUCH_OBJECT }));
-  const lastReceipt = addCreate(batch, 256, secondName, 0);
+  const lastReceipt = addCreate(batch, 256, secondName, kit.CIPHER_USAGE);
   const results = await sendBatch(s, 'Batch', batch);
   if (results === null) {
     return null;
@@ -413,7 +413,7 @@ async function undo(s: Session): Promise<boolean> {
     return false;
   }
   const batch = client.batch({ errorContinuation: BatchErrorContinuationOption.UNDO });
-  const createdReceipt = addCreate(batch, 256, name, 0);
+  const createdReceipt = addCreate(batch, 256, name, kit.CIPHER_USAGE);
   const missingReceipt = batch.add(new GetRequest({ uniqueIdentifier: NO_SUCH_OBJECT }));
   const results = await sendBatch(s, 'Batch', batch);
   if (results === null) {
@@ -654,6 +654,7 @@ async function batches(s: Session): Promise<void> {
   //             <NameValue type="TextString" value="$NAME_0"/>
   //             <NameType type="Enumeration" value="UninterpretedTextString"/>
   //           </Name>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>
@@ -676,6 +677,7 @@ async function batches(s: Session): Promise<void> {
   //             <NameValue type="TextString" value="$NAME_1"/>
   //             <NameType type="Enumeration" value="UninterpretedTextString"/>
   //           </Name>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>
@@ -717,6 +719,7 @@ async function batches(s: Session): Promise<void> {
   //             <NameValue type="TextString" value="$NAME_0"/>
   //             <NameType type="Enumeration" value="UninterpretedTextString"/>
   //           </Name>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>
@@ -739,6 +742,7 @@ async function batches(s: Session): Promise<void> {
   //             <NameValue type="TextString" value="$NAME_1"/>
   //             <NameType type="Enumeration" value="UninterpretedTextString"/>
   //           </Name>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>
@@ -779,6 +783,7 @@ async function batches(s: Session): Promise<void> {
   //             <NameValue type="TextString" value="$NAME_0"/>
   //             <NameType type="Enumeration" value="UninterpretedTextString"/>
   //           </Name>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>
@@ -801,6 +806,7 @@ async function batches(s: Session): Promise<void> {
   //             <NameValue type="TextString" value="$NAME_1"/>
   //             <NameType type="Enumeration" value="UninterpretedTextString"/>
   //           </Name>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>
@@ -840,6 +846,7 @@ async function batches(s: Session): Promise<void> {
   //             <NameValue type="TextString" value="$NAME_0"/>
   //             <NameType type="Enumeration" value="UninterpretedTextString"/>
   //           </Name>
+  //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //         </Attributes>
   //       </RequestPayload>
   //     </BatchItem>

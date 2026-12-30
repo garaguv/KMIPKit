@@ -2,7 +2,7 @@
 //! Placeholder, what to do when a request of a batch fails, the
 //! Asynchronous Indicator, and the most bytes of the answer.
 
-use kmipkit::client::HeaderFields;
+use kmipkit::client::{BatchResults, HeaderFields};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::message::MessageExtension;
 use kmipkit::spec::{
@@ -29,6 +29,18 @@ pub fn run(s: &mut Session) {
 /// Whether the object exists, by asking for its attributes.
 fn exists(s: &mut Session, id: &Identifier) -> bool {
     s.go("Get Attributes", |c| c.get_attributes(id)).is_ok() || kit::all_attributes(s, id).is_ok()
+}
+
+/// The whole response message of a batch as JSON, from the encoding it came in.
+fn response_as_json(results: &BatchResults) -> Option<String> {
+    if let Some(text) = results.raw_json().text() {
+        return Some(text.to_string());
+    }
+    let message = match results.raw_xml().text() {
+        Some(text) => codec::xml::decode(text).ok()?,
+        None => kmipkit::ttlv::decode(results.raw_ttlv().bytes()).ok()?,
+    };
+    codec::json::encode(&message).ok()
 }
 
 fn batches(s: &mut Session) {
@@ -223,13 +235,7 @@ fn batches(s: &mut Session) {
                     .unique_identifier;
                 s.track(&id);
                 if let Err(error) = results.get(&activated) {
-                    let message = match results.raw_json().text() {
-                        Some(text) if !results.raw_json().is_empty() => Some(text.to_string()),
-                        _ => kmipkit::ttlv::decode(results.raw_ttlv().bytes())
-                            .ok()
-                            .and_then(|tree| codec::json::encode(&tree).ok()),
-                    };
-                    if let Some(message) = message {
+                    if let Some(message) = response_as_json(&results) {
                         s.note(format!("the response message: `{message}`"));
                     }
                     return Err(s_fail("Activate", error));
@@ -277,6 +283,7 @@ fn batches(s: &mut Session) {
         //             <NameValue type="TextString" value="$NAME_0"/>
         //             <NameType type="Enumeration" value="UninterpretedTextString"/>
         //           </Name>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>
@@ -299,6 +306,7 @@ fn batches(s: &mut Session) {
         //             <NameValue type="TextString" value="$NAME_1"/>
         //             <NameType type="Enumeration" value="UninterpretedTextString"/>
         //           </Name>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>
@@ -311,9 +319,9 @@ fn batches(s: &mut Session) {
             |s| {
                 let (first_name, second_name) = (s.name(), s.name());
                 let client = s.client()?;
-                let first = client.create_aes_key(256).name(first_name).into_request();
+                let first = client.create_aes_key(256).name(first_name).usage(cipher_usage()).into_request();
                 let missing = client.get("kmipkit-interop-no-such-object").into_request();
-                let last = client.create_aes_key(256).name(&second_name).into_request();
+                let last = client.create_aes_key(256).name(&second_name).usage(cipher_usage()).into_request();
                 let mut batch = client.batch();
                 if let Some(option) = option {
                     batch = batch.on_error(option);
@@ -379,6 +387,7 @@ fn batches(s: &mut Session) {
     //             <NameValue type="TextString" value="$NAME_0"/>
     //             <NameType type="Enumeration" value="UninterpretedTextString"/>
     //           </Name>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //         </Attributes>
     //       </RequestPayload>
     //     </BatchItem>
@@ -401,6 +410,7 @@ fn batches(s: &mut Session) {
     //             <NameValue type="TextString" value="$NAME_1"/>
     //             <NameType type="Enumeration" value="UninterpretedTextString"/>
     //           </Name>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //         </Attributes>
     //       </RequestPayload>
     //     </BatchItem>
@@ -413,9 +423,9 @@ fn batches(s: &mut Session) {
         |s| {
             let (first_name, second_name) = (s.name(), s.name());
             let client = s.client()?;
-            let first = client.create_aes_key(256).name(first_name).into_request();
+            let first = client.create_aes_key(256).name(first_name).usage(cipher_usage()).into_request();
             let missing = client.get("kmipkit-interop-no-such-object").into_request();
-            let last = client.create_aes_key(256).name(second_name).into_request();
+            let last = client.create_aes_key(256).name(second_name).usage(cipher_usage()).into_request();
             let mut batch = client
                 .batch()
                 .on_error(BatchErrorContinuationOption::Continue);
@@ -472,6 +482,7 @@ fn batches(s: &mut Session) {
     //             <NameValue type="TextString" value="$NAME_0"/>
     //             <NameType type="Enumeration" value="UninterpretedTextString"/>
     //           </Name>
+    //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //         </Attributes>
     //       </RequestPayload>
     //     </BatchItem>
@@ -491,7 +502,7 @@ fn batches(s: &mut Session) {
         |s| {
             let name = s.name();
             let client = s.client()?;
-            let create = client.create_aes_key(256).name(&name).into_request();
+            let create = client.create_aes_key(256).name(&name).usage(cipher_usage()).into_request();
             let missing = client.get("kmipkit-interop-no-such-object").into_request();
             let mut batch = client.batch().on_error(BatchErrorContinuationOption::Undo);
             let created = batch.add(&create).map_err(|e| s_fail("Batch", e))?;

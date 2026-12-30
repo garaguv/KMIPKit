@@ -112,6 +112,9 @@ EVP_PKEY *public_of(session *s, const kmip_item *block);
 const kmip_item *certificate_object(session *s, kmip_bytes der);
 /* Registers and activates the RSA key pair of the run (local_rsa). */
 bool register_rsa(session *s, const char **private_id, const char **public_id);
+/* Registers and activates the RSA public key of the run as a wrapping key, with
+ * these Cryptographic Parameters as an attribute. */
+bool register_rsa_public(session *s, const crypto_parameters *parameters, const char **id);
 /* Registers and activates the EC key pair of the run on `curve` (an
  * OpenSSL NID, as local_ec takes). */
 bool register_ec(session *s, int curve, const char **private_id, const char **public_id);

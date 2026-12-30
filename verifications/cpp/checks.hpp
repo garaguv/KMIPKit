@@ -177,6 +177,10 @@ EVP_PKEY* public_of(Session& s, const Item& block);
 [[nodiscard]] Item certificate_object(const Bytes& der);
 /// Registers and activates the RSA key pair of the run (local_rsa).
 kit::Pair register_rsa(Session& s);
+/// Registers and activates the RSA public key of the run as a wrapping key, with these
+/// Cryptographic Parameters as an attribute.
+std::string register_rsa_public(
+    Session& s, const kmipkit::CryptographicParameters& parameters);
 /// Registers and activates the EC key pair of the run on `curve` (an OpenSSL NID, as local_ec
 /// takes).
 kit::Pair register_ec(Session& s, int curve);

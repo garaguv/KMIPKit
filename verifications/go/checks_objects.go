@@ -475,6 +475,21 @@ func (s *session) registerRSA() (privateID, publicID string, ok bool) {
 	return s.objRegisterPair(localRSA(), kmipkit.CryptographicAlgorithmRSA, 2048)
 }
 
+// registerRSAPublic registers and activates the RSA public key of the run as a
+// wrapping key, with these Cryptographic Parameters as an attribute.
+func (s *session) registerRSAPublic(parameters *cryptoParameters) (string, bool) {
+	der, ok := localPublicKeyToDER(localRSA())
+	if !s.localOK(ok) {
+		return "", false
+	}
+	algorithm := kmipkit.CryptographicAlgorithmRSA
+	object := makeKey(kmipkit.TagPublicKey, makeKeyBlock(kmipkit.KeyFormatTypeX509, der, algorithm, 2048))
+	attributes := kitKeyAttributes(algorithm, 2048, objPublicUsage)
+	attributes.Add(makeParameters(parameters))
+	publicID, ok := s.register(object, attributes)
+	return publicID, ok && s.activate(publicID)
+}
+
 // objECBits is the KMIP length of a local EC key on curve.
 func objECBits(curve string) int32 {
 	switch curve {

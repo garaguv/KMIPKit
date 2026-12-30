@@ -519,9 +519,13 @@ func keyBits(algorithm kmipkit.CryptographicAlgorithm, length int) int32 {
 // registerSymmetric is Register and Activate: a symmetric key the check
 // knows the bytes of.
 func (s *session) registerSymmetric(algorithm kmipkit.CryptographicAlgorithm, material []byte,
-	usage kmipkit.CryptographicUsageMask) (string, bool) {
+	usage kmipkit.CryptographicUsageMask, parameters ...*cryptoParameters) (string, bool) {
 	bits := keyBits(algorithm, len(material))
-	id, ok := s.register(kitSymmetricKey(material, algorithm, bits), kitKeyAttributes(algorithm, bits, usage))
+	attributes := kitKeyAttributes(algorithm, bits, usage)
+	for _, each := range parameters {
+		attributes.Add(makeParameters(each))
+	}
+	id, ok := s.register(kitSymmetricKey(material, algorithm, bits), attributes)
 	return id, ok && s.activate(id)
 }
 

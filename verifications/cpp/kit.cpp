@@ -259,10 +259,15 @@ std::string register_symmetric(
     Session& s,
     CryptographicAlgorithm algorithm,
     std::span<const std::uint8_t> material,
-    CryptographicUsageMask usage) {
+    CryptographicUsageMask usage,
+    const std::optional<CryptographicParameters>& parameters) {
     const std::int32_t bits = key_bits(algorithm, material.size());
-    const std::string id = register_object(
-        s, symmetric_key(material, algorithm, bits), key_attributes(algorithm, bits, usage));
+    auto attributes = key_attributes(algorithm, bits, usage);
+    if (parameters) {
+        attributes.add_item(parameters->to_item());
+    }
+    const std::string id =
+        register_object(s, symmetric_key(material, algorithm, bits), std::move(attributes));
     activate(s, id);
     return id;
 }

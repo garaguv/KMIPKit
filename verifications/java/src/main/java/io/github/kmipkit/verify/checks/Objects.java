@@ -283,6 +283,19 @@ public final class Objects {
         return registerPair(s, Local.rsa(), CryptographicAlgorithm.RSA, 2048);
     }
 
+    /**
+     * Registers and activates the RSA public key of the run as a wrapping key,
+     * with these Cryptographic Parameters as an attribute.
+     */
+    public static String registerRsaPublic(Session s, Item parameters) throws Fail {
+        Item block = Kit.makeKeyBlock(KeyFormatType.X_509, Local.publicKeyToDer(Local.rsa().getPublic()),
+            CryptographicAlgorithm.RSA, 2048);
+        String id = Kit.register(s, Kit.makeKey(Tag.PUBLIC_KEY, block),
+            Kit.keyAttributes(CryptographicAlgorithm.RSA, 2048, PUBLIC_USAGE).addItem(parameters));
+        Kit.activate(s, id);
+        return id;
+    }
+
     /** Registers and activates the EC key pair of the run on {@code curve} (Local.ec(curve)). */
     public static Kit.Pair registerEc(Session s, Ec.Curve curve) throws Fail {
         int bits = switch (curve) {

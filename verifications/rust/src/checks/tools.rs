@@ -210,7 +210,8 @@ fn is_gone(s: &mut Session, id: &Identifier) -> Checked {
             || format!("the key was destroyed, and the server says that it is {state}"),
         ),
         Err(Fail(Outcome::Refused { reason, .. }))
-            if ["Item Not Found", "Object Destroyed"].contains(&reason.as_str()) =>
+            if ["Item Not Found", "Object Not Found", "Object Destroyed"]
+                .contains(&reason.as_str()) =>
         {
             Ok(())
         }
@@ -777,7 +778,11 @@ fn probe(s: &mut Session) {
                     .profile(profile)
                     .connect()
                     .map_err(|error| Session::fail("connect with the profile", error))?;
-                let made = client.create_aes_key(256).name(&name).send();
+                let made = client
+                    .create_aes_key(256)
+                    .name(&name)
+                    .usage(kit::cipher_usage())
+                    .send();
                 let id = made
                     .map_err(|error| Session::fail("Create, with the profile", error))?
                     .unique_identifier;

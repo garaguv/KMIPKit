@@ -245,19 +245,27 @@ public final class Attributes {
         Session.ensure(has(found, expected), () -> "Get Attributes returns " + Kit.itemsLine(found));
     }
 
-    /** Create: an AES-256 key with this attribute. */
+    /**
+     * Create: an AES-256 key with this attribute. The server sets the Protection
+     * Storage Mask (KMIP 2.1, 4.44): the client says in Protection Storage Masks
+     * which it takes, here each one of these.
+     */
     private static String createWith(Session s, Item attribute) throws Fail {
         io.github.kmipkit.Attributes attributes = new io.github.kmipkit.Attributes()
             .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
-            .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 256)
-            .addItem(attribute);
+            .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 256);
+        CreateRequest request = new CreateRequest().objectType(ObjectType.SYMMETRIC_KEY).attributes(attributes);
+        if (attribute.tag() == Tag.PROTECTION_STORAGE_MASK) {
+            request.protectionStorageMasks(List.of(ProtectionStorageMask.SOFTWARE, ProtectionStorageMask.HARDWARE));
+        } else {
+            attributes.addItem(attribute);
+        }
         // A key has one Cryptographic Usage Mask: the one being tried, if that
         // is the attribute.
         if (attribute.tag() != Tag.CRYPTOGRAPHIC_USAGE_MASK) {
             attributes.addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, Kit.CIPHER_USAGE);
         }
-        String id = Kit.text(s.go("Create",
-            new CreateRequest().objectType(ObjectType.SYMMETRIC_KEY).attributes(attributes)).uniqueIdentifier());
+        String id = Kit.text(s.go("Create", request).uniqueIdentifier());
         s.track(id);
         return id;
     }
@@ -404,8 +412,8 @@ public final class Attributes {
             Item.enumeration(Tag.PROTECTION_LEVEL, ProtectionLevel.HIGH), always));
         all.add(fixed("Protection Period", "ProtectionPeriod(86400)",
             Item.interval(Tag.PROTECTION_PERIOD, 86_400), always));
-        all.add(fixed("Protection Storage Mask", "ProtectionStorageMask(ProtectionStorageMask(9))",
-            Item.mask(Tag.PROTECTION_STORAGE_MASK, ProtectionStorageMask.SOFTWARE | ProtectionStorageMask.ON_SYSTEM),
+        all.add(fixed("Protection Storage Mask", "ProtectionStorageMask(ProtectionStorageMask(3))",
+            Item.mask(Tag.PROTECTION_STORAGE_MASK, ProtectionStorageMask.SOFTWARE | ProtectionStorageMask.HARDWARE),
             atCreation));
         all.add(fixed("Quantum Safe", "QuantumSafe(true)", Item.bool(Tag.QUANTUM_SAFE, true), always));
         all.add(fixed("Rotate Automatic", "RotateAutomatic(true)", Item.bool(Tag.ROTATE_AUTOMATIC, true),
@@ -429,6 +437,12 @@ public final class Attributes {
 
     private static void setByTheClient(Session s) {
         for (ClientAttribute attribute : clientAttributes()) {
+            boolean storage = attribute.row().equals("Protection Storage Mask");
+            String given = storage ? "Protection Storage Masks: Software, Hardware"
+                : "the attribute " + attribute.printed();
+            String then = storage ? "Get Attributes (the attribute); Locate (the attribute); "
+                + "Locate (the other mask, which must not find it)"
+                : "Create another without it; Locate (the attribute)";
             // [attributes/set-with-create]
             // The server keeps the attribute that the Create gives, and Get Attributes gives it
             // back with the same value.
@@ -449,7 +463,7 @@ public final class Attributes {
             //     </Attributes>
             //   </RequestPayload>
             s.check(AREA, attribute.row(), "set with Create and read back",
-                "Create (AES-256, the attribute " + attribute.printed() + "); Get Attributes (the attribute)",
+                "Create (AES-256, " + given + "); Get Attributes (the attribute)",
                 x -> {
                     Item item = attribute.build().apply(x);
                     String id = createWith(x, item);
@@ -510,14 +524,43 @@ public final class Attributes {
             //     </Attributes>
             //   </RequestPayload>
             s.check(Area.OPERATION, "Locate", "by " + attribute.row(),
-                "Create (AES-256, the attribute " + attribute.printed()
-                    + "); Create another without it; Locate (the attribute)",
+                "Create (AES-256, " + given + "); " + then,
                 x -> locateBy(x, attribute));
+        }
+    }
+
+    /**
+     * Every object has a Protection Storage Mask, so that there is none without
+     * it: a key is found by the mask it has, and not by the other one.
+     */
+    private static void locateByStorage(Session s, Item attribute) throws Fail {
+        String id = createWith(s, attribute);
+        List<Item> found = readAttribute(s, id, referenceTo(attribute));
+        if (found.isEmpty()) {
+            throw Fail.wrong("Get Attributes does not return the attribute");
+        }
+        Session.ensure(has(found, attribute), () -> "it has " + Kit.itemsLine(found));
+        int has = found.get(0).integerValue();
+        for (boolean finds : new boolean[] {true, false}) {
+            int mask = finds ? has : attribute.integerValue() & ~has;
+            if (mask == 0) {
+                continue;
+            }
+            LocateResponse located = s.go("Locate", new LocateRequest().attributes(
+                new io.github.kmipkit.Attributes().addMask(Tag.PROTECTION_STORAGE_MASK, mask)));
+            List<Id> ids = located.uniqueIdentifiers() != null ? located.uniqueIdentifiers() : List.of();
+            Session.ensure(ids.stream().anyMatch(each -> id.equals(each.text())) == finds,
+                () -> "Locate by the Protection Storage Mask " + mask + (finds ? " does not find" : " finds")
+                    + " the key, which has " + has);
         }
     }
 
     private static void locateBy(Session s, ClientAttribute wanted) throws Fail {
         Item attribute = wanted.build().apply(s);
+        if (attribute.tag() == Tag.PROTECTION_STORAGE_MASK) {
+            locateByStorage(s, attribute);
+            return;
+        }
         String with;
         if (ruled(s, wanted)) {
             with = Kit.createAes(s, 256, Kit.CIPHER_USAGE);
@@ -796,7 +839,8 @@ public final class Attributes {
         all.add(new ServerAttribute("Rotate Latest", Tag.ROTATE_LATEST, Fixture.REPLACEMENT_KEY, Attributes::isTrue));
         all.add(new ServerAttribute("Sensitive", Tag.SENSITIVE, Fixture.NEW_KEY, Attributes::isFalse));
         all.add(new ServerAttribute("State", Tag.STATE, Fixture.ACTIVE_KEY, a -> isEnumeration(a, State.ACTIVE)));
-        all.add(new ServerAttribute("State", Tag.STATE, Fixture.DESTROYED_KEY, a -> isEnumeration(a, State.DESTROYED)));
+        all.add(new ServerAttribute("State", Tag.STATE, Fixture.DESTROYED_KEY,
+            a -> isEnumeration(a, State.DESTROYED) || isEnumeration(a, State.DESTROYED_COMPROMISED)));
         all.add(new ServerAttribute("Unique Identifier", Tag.UNIQUE_IDENTIFIER, Fixture.NEW_KEY, null));
         all.add(new ServerAttribute("X.509 Certificate Identifier", Tag.X_509_CERTIFICATE_IDENTIFIER,
             Fixture.CERTIFICATE, null));
@@ -862,7 +906,11 @@ public final class Attributes {
             Session.ensure(id.equals(attribute.textValue()), () -> "the attribute is " + Kit.itemLine(attribute));
         }
         if (wanted.expected() != null) {
-            Session.ensure(wanted.expected().test(attribute), () -> "the attribute is " + Kit.itemLine(attribute));
+            // In KMIP 3.0 Revoke leaves the object Compromised whatever the
+            // reason (6.1.51), and State only for a compromise (4.67).
+            boolean compromised = wanted.tag() == Tag.STATE && isEnumeration(attribute, State.DESTROYED_COMPROMISED);
+            Session.ensure(wanted.expected().test(attribute)
+                && (!compromised || s.version() == KmipVersion.V3_0), () -> "the attribute is " + Kit.itemLine(attribute));
         }
     }
 

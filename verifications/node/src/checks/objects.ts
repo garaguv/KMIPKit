@@ -326,9 +326,11 @@ function sameKey(s: Session, found: KeyObject | null, expected: KeyObject | null
   if (found === null || expected === null) {
     return false;
   }
-  const same = local.publicKeyToDer(found);
+  // Not their DER: that of an EC key read from a compressed point has the
+  // point compressed, and it is the same key.
+  const publicPart = (key: KeyObject) => (key.type === 'private' ? createPublicKey(key) : key);
   return s.ensure(
-    same !== null && local.same(same, local.publicKeyToDer(expected)),
+    publicPart(found).equals(publicPart(expected)),
     'the key returned is not the key that was stored',
   );
 }
@@ -437,6 +439,22 @@ async function registerPair(
  */
 export async function registerRsa(s: Session): Promise<[string, string] | null> {
   return await registerPair(s, local.rsaKey(), CryptographicAlgorithm.RSA, 2048);
+}
+
+/**
+ * Registers and activates the RSA public key of the run as a wrapping key,
+ * with these Cryptographic Parameters as an attribute.
+ */
+export async function registerRsaPublic(s: Session, parameters: Item): Promise<string | null> {
+  const der = local.ok(s, local.publicKeyToDer(local.rsaKey()));
+  if (der === null) {
+    return null;
+  }
+  const algorithm = CryptographicAlgorithm.RSA;
+  const block = kit.makeKeyBlock(KeyFormatType.X_509, der, algorithm, 2048);
+  const attributes = kit.keyAttributes(algorithm, 2048, PUBLIC_USAGE).addItem(parameters);
+  const publicId = await kit.register(s, kit.makeKey(Tag.PUBLIC_KEY, block), attributes);
+  return publicId !== null && (await kit.activate(s, publicId)) ? publicId : null;
 }
 
 /** The KMIP length of a local EC key on `curve`. */

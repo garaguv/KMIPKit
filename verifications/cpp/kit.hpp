@@ -135,7 +135,8 @@ std::string register_symmetric(
     Session& s,
     CryptographicAlgorithm algorithm,
     std::span<const std::uint8_t> material,
-    CryptographicUsageMask usage);
+    CryptographicUsageMask usage,
+    const std::optional<CryptographicParameters>& parameters = {});
 
 /// The identifiers of a key pair.
 struct Pair {

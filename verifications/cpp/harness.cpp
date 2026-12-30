@@ -373,14 +373,22 @@ void connection_operations(void* client, strings* listed) {
     }
 }
 
+/// Whether a server says with this error that it does not have the object.
+static bool is_not_there(const Error& error) {
+    const auto reason = error.result_reason();
+    return error.kind() == ErrorKind::Server &&
+        (reason == spec::ResultReason::ItemNotFound ||
+         reason == spec::ResultReason::ObjectNotFound ||
+         reason == spec::ResultReason::ObjectDestroyed);
+}
+
 /// Destroy. The record of what is destroyed already, which some servers still answer for, counts as
 /// destroyed.
 static kmip_status destroy_once(Client& c, const char* id) {
     try {
         (void)c.destroy(id).send();
     } catch (const Error& error) {
-        if (error.kind() != ErrorKind::Server ||
-            error.result_reason() != spec::ResultReason::ItemNotFound) {
+        if (!is_not_there(error)) {
             return static_cast<kmip_status>(error.kind());
         }
     }
@@ -422,8 +430,8 @@ bool connection_exists(void* client, const char* id) {
             }
         }
         return true;
-    } catch (const Error&) {
-        return false;
+    } catch (const Error& error) {
+        return !is_not_there(error);
     }
 }
 

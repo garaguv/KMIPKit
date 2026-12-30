@@ -443,10 +443,14 @@ export async function registerSymmetric(
   algorithm: number,
   material: Buffer,
   usage: number,
+  parameters: Item | null = null,
 ): Promise<string | null> {
   const bits = keyBits(algorithm, material.length);
   const key = symmetricKey(material, algorithm, bits);
-  const identifier = await register(s, key, keyAttributes(algorithm, bits, usage));
+  const attributes = keyAttributes(algorithm, bits, usage);
+  // Cryptographic Parameters, as an attribute of the key.
+  if (parameters !== null) attributes.addItem(parameters);
+  const identifier = await register(s, key, attributes);
   if (identifier === null || !(await activate(s, identifier))) {
     return null;
   }

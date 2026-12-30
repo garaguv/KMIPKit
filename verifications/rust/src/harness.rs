@@ -1097,7 +1097,13 @@ fn exists(client: &mut Client, id: &Identifier) -> bool {
 /// Whether a server says with this error that it does not have the object.
 fn is_not_there(error: &Error) -> bool {
     matches!(error, Error::Server { reason: Some(reason), .. }
-        if *reason == ResultReason::ItemNotFound || *reason == ResultReason::ObjectDestroyed)
+        if [
+            ResultReason::ItemNotFound,
+            ResultReason::ObjectNotFound,
+            ResultReason::ObjectDestroyed,
+        ]
+        .iter()
+        .any(|gone| *reason == *gone))
 }
 
 #[cfg(test)]

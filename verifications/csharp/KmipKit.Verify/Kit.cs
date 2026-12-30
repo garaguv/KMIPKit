@@ -479,10 +479,17 @@ public static class Kit
         bytes * (algorithm == CryptographicAlgorithm.TripleDes ? 7 : 8);
 
     /// <summary>Register and Activate: a symmetric key the check knows the bytes of.</summary>
-    public static string RegisterSymmetric(Session s, uint algorithm, byte[] material, uint usage)
+    public static string RegisterSymmetric(Session s, uint algorithm, byte[] material, uint usage,
+        Item? parameters = null)
     {
         int bits = KeyBits(algorithm, material.Length);
-        string id = Register(s, SymmetricKey(material, algorithm, bits), KeyAttributes(algorithm, bits, usage));
+        Attributes attributes = KeyAttributes(algorithm, bits, usage);
+        if (parameters is not null)
+        {
+            // Cryptographic Parameters, as an attribute of the key.
+            attributes.AddItem(parameters);
+        }
+        string id = Register(s, SymmetricKey(material, algorithm, bits), attributes);
         Activate(s, id);
         return id;
     }

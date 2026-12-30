@@ -2261,12 +2261,21 @@ void derive_by_agreement(Session& s) {
 }
 
 /// A row of the table for one of the other derivation methods. The standard leaves open what
-/// they give (the counter, the label, how the date, region and service are told apart), but for
-/// ENCRYPT.
+/// they give (the counter, the label), but for ENCRYPT.
 struct OtherDerivation {
     std::string row;
     DerivationMethod method;
 };
+
+/// The Derivation Data of AWS Signature Version 4 are three, in order: the Date, the Region and the
+/// Service (KMIP 2.1, 7.12). It is HMAC with SHA-256.
+Item aws_parameters(const std::string& region) {
+    Item item = derivation_parameters(hashing(HashingAlgorithm::SHA256), {}, {});
+    for (const std::string& part : {std::string("20150830"), region, std::string("iam")}) {
+        item.add(Item::bytes(Tag::DerivationData, Bytes(part.begin(), part.end())));
+    }
+    return item;
+}
 
 void derive_other(Session& s, const OtherDerivation& wanted) {
     const Bytes material = kit::bytes(75, 32);
@@ -2276,12 +2285,14 @@ void derive_other(Session& s, const OtherDerivation& wanted) {
         .hashing_algorithm = HashingAlgorithm::SHA256,
         .cryptographic_algorithm = CryptographicAlgorithm::AES};
     const Bytes iv = kit::bytes(76, 16);
-    const auto derive_from = [&](const Bytes& data) {
-        return derive(
-            s, base, wanted.method, derivation_parameters(cryptographic, iv, data), 128);
+    const bool aws = wanted.method == DerivationMethod::AWSSignatureVersion4;
+    const auto derive_from = [&](const Bytes& data, const std::string& region) {
+        const Item parameters =
+            aws ? aws_parameters(region) : derivation_parameters(cryptographic, iv, data);
+        return derive(s, base, wanted.method, parameters, 128);
     };
     const Bytes data = kit::bytes(77, 16);
-    const Bytes key = derive_from(data);
+    const Bytes key = derive_from(data, "us-east-1");
     ensure(
         key.size() == 16, [&] { return std::format("the derived key has {} bytes", key.size()); });
     if (wanted.method == DerivationMethod::ENCRYPT) {
@@ -2291,7 +2302,8 @@ void derive_other(Session& s, const OtherDerivation& wanted) {
         return;
     }
     ensure(
-        !same(key, derive_from(kit::bytes(79, 16))), "other Derivation Data gives the same key");
+        !same(key, derive_from(kit::bytes(79, 16), "eu-west-1")),
+        "other Derivation Data gives the same key");
 }
 
 void derivations(Session& s) {
@@ -2475,7 +2487,8 @@ void derivations(Session& s) {
         // more.
         // KMIP: Derive Key (6.1.14 in 2.0 and 2.1, 6.1.19 in 3.0); Derivation Parameters (7.8 in
         // 2.0, 7.12 in 2.1, 7.13 in 3.0).
-        // It sends, in KMIP 2.1, for ENCRYPT (in the others change DerivationMethod):
+        // It sends, in KMIP 2.1, for ENCRYPT (in the others change BlockCipherMode, DerivationData,
+        // DerivationMethod, InitializationVector):
         //   <Operation type="Enumeration" value="DeriveKey"/>
         //   <RequestPayload>
         //     <ObjectType type="Enumeration" value="SymmetricKey"/>
@@ -2499,8 +2512,11 @@ void derivations(Session& s) {
         s.check(
             AREA_DERIVATION, wanted.row, "from an AES-256 key",
             std::format(
-                "Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / "
-                "SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); {}",
+                "Register (AES-256, Derive Key); Activate; Derive Key ({}; AES-128); {}",
+                wanted.method == DerivationMethod::AWSSignatureVersion4
+                    ? "the method, SHA-256, Derivation Data: a date, a region and a service"
+                    : "the method, AES CBC / SHA-256 parameters, Initialization Vector, "
+                      "Derivation Data",
                 wanted.method == DerivationMethod::ENCRYPT
                     ? "Get; compare with OpenSSL"
                     : "Get; the same with other Derivation Data, which must give another key"),
@@ -2673,11 +2689,13 @@ struct WrappingPair {
 };
 
 /// Registers the key encryption key and the key to wrap.
-WrappingPair wrapping_pair(Session& s) {
+/// A server wraps only with Cryptographic Parameters that the wrapping key has as an attribute (KMIP
+/// 2.1, 7.18), so it is given those of `scheme`.
+WrappingPair wrapping_pair(Session& s, WrapScheme scheme) {
     const auto kek_material = kit::bytes(81, 32);
     const auto key_material = kit::bytes(82, 32);
-    const std::string kek =
-        kit::register_symmetric(s, CryptographicAlgorithm::AES, kek_material, kit::wrap_usage);
+    const std::string kek = kit::register_symmetric(
+        s, CryptographicAlgorithm::AES, kek_material, kit::wrap_usage, scheme_parameters(scheme));
     const std::string key =
         kit::register_symmetric(s, CryptographicAlgorithm::AES, key_material, kit::cipher_usage);
     return WrappingPair{kek, kek_material, key, key_material};
@@ -2727,7 +2745,7 @@ Item get_as(Session& s, const std::string& step, const std::string& id, KeyWrapT
 }
 
 void get_wrapped_and_unwrap(Session& s, WrapScheme scheme) {
-    const WrappingPair pair = wrapping_pair(s);
+    const WrappingPair pair = wrapping_pair(s, scheme);
     const Item spec = specification(s, pair.kek, scheme_parameters(scheme));
     const Wrapped wrapped = get_wrapped(s, pair.key, spec);
     const auto method = kit::child_enumeration<WrappingMethod>(wrapped.data, Tag::WrappingMethod);
@@ -2742,7 +2760,7 @@ void get_wrapped_and_unwrap(Session& s, WrapScheme scheme) {
 }
 
 void export_wrapped_and_unwrap(Session& s, WrapScheme scheme) {
-    const WrappingPair pair = wrapping_pair(s);
+    const WrappingPair pair = wrapping_pair(s, scheme);
     const auto request = ExportRequest{
         .unique_identifier = Id::of(pair.key),
         .key_wrapping_specification = specification(s, pair.kek, scheme_parameters(scheme))};
@@ -2839,7 +2857,7 @@ struct Encoded {
 /// Get wrapped with AES Key Wrap with Padding and this Encoding Option (nothing: none), unwrapped
 /// locally.
 Encoded get_encoded(Session& s, std::optional<EncodingOption> encoding) {
-    const WrappingPair pair = wrapping_pair(s);
+    const WrappingPair pair = wrapping_pair(s, WrapScheme::KeyWrapPadded);
     const Wrapped wrapped = get_wrapped(
         s, pair.key,
         specification(s, pair.kek, scheme_parameters(WrapScheme::KeyWrapPadded), encoding));
@@ -2888,11 +2906,11 @@ const std::vector<RsaWrapping> RSA_WRAPPING = {
      HashingAlgorithm::SHA256, rsa_padded(PaddingMethod::None, HashingAlgorithm::SHA256)}};
 
 void rsa_get_wrapped(Session& s, const RsaWrapping& wanted) {
-    const kit::Pair pair = register_rsa(s);
+    const std::string public_id = register_rsa_public(s, wanted.parameters);
     const Bytes key_material = kit::bytes(87, 32);
     const std::string key =
         kit::register_symmetric(s, CryptographicAlgorithm::AES, key_material, kit::cipher_usage);
-    const Wrapped got = get_wrapped(s, key, specification(s, pair.public_id, wanted.parameters));
+    const Wrapped got = get_wrapped(s, key, specification(s, public_id, wanted.parameters));
     expect_encoding(got.data, EncodingOption::NoEncoding);
     const Bytes& wrapped = got.bytes;
     Bytes unwrapped;
@@ -3008,12 +3026,12 @@ void wrap_with_pair(Session& s, const WrappingPairRow& wanted) {
 void get_with_mac(Session& s) {
     const Bytes mac_material = kit::bytes(90, 32);
     const Bytes key_material = kit::bytes(91, 32);
-    const std::string mac_key = kit::register_symmetric(
-        s, CryptographicAlgorithm::HMACSHA256, mac_material, kit::mac_usage);
-    const std::string key =
-        kit::register_symmetric(s, CryptographicAlgorithm::AES, key_material, kit::cipher_usage);
     const CryptographicParameters parameters{
         .cryptographic_algorithm = CryptographicAlgorithm::HMACSHA256};
+    const std::string mac_key = kit::register_symmetric(
+        s, CryptographicAlgorithm::HMACSHA256, mac_material, kit::mac_usage, parameters);
+    const std::string key =
+        kit::register_symmetric(s, CryptographicAlgorithm::AES, key_material, kit::cipher_usage);
     const Item spec = Item::structure(
         Tag::KeyWrappingSpecification,
         {Item::enumeration(Tag::WrappingMethod, WrappingMethod::MACSign),
@@ -3090,7 +3108,8 @@ void wrapping(Session& s) {
         s.check(
             wanted.area, wanted.row,
             "Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
-            "Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping "
+            "Register a wrapping key (with the parameters as its Cryptographic Parameters) "
+            "and a key (AES-256); Activate; Get (Key Wrapping "
             "Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL",
             [&](Session& x) { get_wrapped_and_unwrap(x, scheme); });
         if (scheme == WrapScheme::KeyWrap) {
@@ -3123,7 +3142,8 @@ void wrapping(Session& s) {
         s.check(
             wanted.area, wanted.row,
             "Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
-            "Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping "
+            "Register a wrapping key (with the parameters as its Cryptographic Parameters) "
+            "and a key (AES-256); Activate; Export (Key Wrapping "
             "Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL",
             [&](Session& x) { export_wrapped_and_unwrap(x, scheme); });
         // [wrapping/aes-register]
@@ -3243,7 +3263,8 @@ void wrapping(Session& s) {
     s.check(
         AREA_WRAPPING, "Encoding Option: TTLV Encoding",
         "Get wrapped, Encoding Option TTLV Encoding",
-        "Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: Encrypt, "
+        "Register a wrapping key (with the parameters as its Cryptographic Parameters) "
+        "and a key; Activate; Get (Key Wrapping Specification: Encrypt, "
         "AES Key Wrap with Padding, TTLV Encoding); unwrap with OpenSSL; decode the TTLV",
         ttlv_encoding_asked);
     // [wrapping/encoding-option-ttlv-encoding/get-wrapped-with-no-encoding-option]
@@ -3269,7 +3290,8 @@ void wrapping(Session& s) {
     s.check(
         AREA_WRAPPING, "Encoding Option: TTLV Encoding",
         "Get wrapped with no Encoding Option (the standard's default is TTLV Encoding)",
-        "Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: Encrypt, "
+        "Register a wrapping key (with the parameters as its Cryptographic Parameters) "
+        "and a key; Activate; Get (Key Wrapping Specification: Encrypt, "
         "AES Key Wrap with Padding, no Encoding Option); unwrap with OpenSSL; decode the TTLV",
         ttlv_encoding_by_default);
 
@@ -3307,7 +3329,8 @@ void wrapping(Session& s) {
         s.check(
             wanted.area, wanted.row,
             std::format("Get wrapped ({}); unwrap with OpenSSL", wanted.variant),
-            "Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key "
+            "Register an RSA-2048 public key made here (with the parameters as its Cryptographic Parameters) "
+            "and an AES-256 key; Activate; Get (Key "
             "Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap "
             "with OpenSSL",
             [&](Session& x) { rsa_get_wrapped(x, wanted); });
@@ -3447,7 +3470,8 @@ void wrapping(Session& s) {
     //   </RequestPayload>
     s.check(
         AREA_WRAPPING, "Wrapping Method: MAC/sign", "Get with a MAC over the key",
-        "Register an HMAC-SHA256 key and an AES-256 key; Activate; Get (Key Wrapping "
+        "Register an HMAC-SHA256 key (with the parameters as its Cryptographic Parameters) "
+        "and an AES-256 key; Activate; Get (Key Wrapping "
         "Specification: MAC/sign, MAC/Signature Key Information, No Encoding); compare the key and "
         "the MAC with OpenSSL",
         get_with_mac);

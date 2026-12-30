@@ -46,6 +46,7 @@ func checksClient(s *session) {
 	//     <Attributes>
 	//       <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//       <CryptographicLength type="Integer" value="256"/>
+	//       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//     </Attributes>
 	//   </RequestPayload>
 	s.checkIf(areaPool, "Pool: shared by threads", "--concurrency threads over 2 connections, 3 keys each",
@@ -68,6 +69,7 @@ func checksClient(s *session) {
 	//     <Attributes>
 	//       <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//       <CryptographicLength type="Integer" value="256"/>
+	//       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//     </Attributes>
 	//   </RequestPayload>
 	s.checkIf(areaAsync, "Asynchronous pool: many calls at once", "--concurrency calls over 2 connections",
@@ -81,6 +83,7 @@ func checksClient(s *session) {
 	//     <Attributes>
 	//       <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//       <CryptographicLength type="Integer" value="256"/>
+	//       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//     </Attributes>
 	//   </RequestPayload>
 	s.checkIf(areaAsync, "Asynchronous pool: one client kept for several calls", "a key made, read and destroyed",
@@ -120,6 +123,7 @@ func checksClient(s *session) {
 	//         <Attributes>
 	//           <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//           <CryptographicLength type="Integer" value="256"/>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -138,6 +142,7 @@ func checksClient(s *session) {
 	//         <Attributes>
 	//           <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//           <CryptographicLength type="Integer" value="128"/>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -398,7 +403,7 @@ func poolShared(s *session) bool {
 			}
 			err = func() error {
 				defer client.Close()
-				created, err := client.CreateAESKey(ctx, 256)
+				created, err := client.CreateAESKey(ctx, 256, kmipkit.WithUsage(cipherUsage))
 				if err != nil {
 					return err
 				}
@@ -529,7 +534,7 @@ func asyncManyAtOnce(s *session) bool {
 	}
 	created := make([]kmipkit.CreateResponse, many)
 	err := all(func(index int) (kmipkit.Request, kmipkit.Response) {
-		return kmipkit.NewAESKeyRequest(256), &created[index]
+		return kmipkit.NewAESKeyRequest(256, kmipkit.WithUsage(cipherUsage)), &created[index]
 	})
 	// Every one that was made, before the first failure ends it.
 	made := make([]string, many)
@@ -568,7 +573,7 @@ func asyncOneClient(s *session) bool {
 		return false
 	}
 	defer client.Close()
-	created, err := client.Create(ctx, kmipkit.NewAESKeyRequest(256))
+	created, err := client.Create(ctx, kmipkit.NewAESKeyRequest(256, kmipkit.WithUsage(cipherUsage)))
 	if !s.settle("Create", err) {
 		return false
 	}
@@ -621,9 +626,9 @@ func batchEachItsAnswer(s *session) bool {
 	}
 	batch.ErrorContinuation = kmipkit.BatchErrorContinuationOptionContinue
 	var made [2]kmipkit.CreateResponse
-	first := s.addTo(batch, kmipkit.NewAESKeyRequest(256), &made[0])
+	first := s.addTo(batch, kmipkit.NewAESKeyRequest(256, kmipkit.WithUsage(cipherUsage)), &made[0])
 	none := s.addTo(batch, kmipkit.NewGetRequest(noSuch), &kmipkit.GetResponse{})
-	last := s.addTo(batch, kmipkit.NewAESKeyRequest(128), &made[1])
+	last := s.addTo(batch, kmipkit.NewAESKeyRequest(128, kmipkit.WithUsage(cipherUsage)), &made[1])
 	results, ok := s.sendBatch("send the batch", batch)
 	if !ok {
 		return false
@@ -797,7 +802,7 @@ func retryNotACreate(s *session) bool {
 	}
 	r.next.Store(relayCutRequest)
 	// Not through the session, which would open another connection.
-	made, err := s.client.CreateAESKey(ctx, 256)
+	made, err := s.client.CreateAESKey(ctx, 256, kmipkit.WithUsage(cipherUsage))
 	if err == nil {
 		s.track(made.UniqueIdentifier.Text)
 		return s.failWrong("the Create was sent again")
@@ -932,7 +937,7 @@ func telemetryOfEachCall(s *session) bool {
 // keyWith makes a key with a client that is not the one of the session, reads
 // it and destroys it.
 func (s *session) keyWith(client *kmipkit.Client) bool {
-	created, err := client.CreateAESKey(ctx, 256)
+	created, err := client.CreateAESKey(ctx, 256, kmipkit.WithUsage(cipherUsage))
 	if !s.settle("Create", err) {
 		return false
 	}

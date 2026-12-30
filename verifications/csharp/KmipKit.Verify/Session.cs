@@ -326,7 +326,7 @@ public sealed class Session : IDisposable
                 // Destroyed already, with its key pair or by the check, or
                 // refused and still there. Some servers still answer for
                 // the record of what they destroyed.
-                if (e.ResultReason != ResultReason.ItemNotFound && Exists(client, id))
+                if (!IsNotThere(e) && Exists(client, id))
                 {
                     left.Add(id);
                 }
@@ -362,9 +362,14 @@ public sealed class Session : IDisposable
         }
     }
 
+    /// <summary>Whether a server says with this error that it does not have the object.</summary>
+    private static bool IsNotThere(KmipException error) => error.Kind == ErrorKind.Server
+        && error.ResultReason is ResultReason.ItemNotFound or ResultReason.ObjectNotFound or ResultReason.ObjectDestroyed;
+
     /// <summary>
     /// Whether the server still has an object it did not destroy: it answers for
-    /// it with a State other than the destroyed ones.
+    /// it with a State other than the destroyed ones, or does not say that it has
+    /// it no more.
     /// </summary>
     private static bool Exists(Client client, string id)
     {
@@ -375,9 +380,9 @@ public sealed class Session : IDisposable
             uint? state = answer.Attributes?.Items.FirstOrDefault(item => item.Tag == Tag.State)?.EnumerationValue;
             return state is not (State.Destroyed or State.DestroyedCompromised);
         }
-        catch (KmipException)
+        catch (KmipException e)
         {
-            return false;
+            return !IsNotThere(e);
         }
     }
 

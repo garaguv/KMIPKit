@@ -226,6 +226,29 @@ fn same_key<T: HasPublic, U: HasPublic>(found: &PKey<T>, expected: &PKey<U>) -> 
     })
 }
 
+/// Registers the local RSA public key as a wrapping key, with these
+/// *Cryptographic Parameters* as an attribute.
+pub fn register_rsa_public(
+    s: &mut Session,
+    parameters: CryptographicParameters,
+) -> Checked<Identifier> {
+    let mut attributes = kit::key_attributes(
+        CryptographicAlgorithm::Rsa,
+        2048,
+        VERIFY | CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::WRAP_KEY,
+    );
+    attributes.push(Attribute::CryptographicParameters(parameters));
+    let block = kit::key_block(
+        KeyFormatType::X509,
+        &local::ok(local::rsa().public_key_to_der())?,
+        CryptographicAlgorithm::Rsa,
+        2048,
+    );
+    let public = kit::register(s, ManagedObject::PublicKey(block), attributes)?;
+    kit::activate(s, &public)?;
+    Ok(public)
+}
+
 /// Registers the local RSA key pair (PKCS#8 and SubjectPublicKeyInfo).
 pub fn register_rsa(s: &mut Session) -> Checked<(Identifier, Identifier)> {
     let key = local::rsa();

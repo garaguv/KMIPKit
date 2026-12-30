@@ -2203,6 +2203,18 @@ type otherDerivation struct {
 	method kmipkit.DerivationMethod
 }
 
+// awsParameters: the Derivation Data of AWS Signature Version 4 are three, in
+// order: the Date, the Region and the Service (KMIP 2.1, 7.12). It is HMAC with
+// SHA-256.
+func awsParameters(region string) *kmipkit.Item {
+	parameters := derivationParameters(&cryptoParameters{HashingAlgorithm: kmipkit.HashingAlgorithmSHA256},
+		nil, nil, nil, nil)
+	for _, part := range []string{"20150830", region, "iam"} {
+		parameters.Add(kmipkit.Bytes(kmipkit.TagDerivationData, []byte(part)))
+	}
+	return parameters
+}
+
 func deriveOther(wanted otherDerivation) checkBody {
 	return func(s *session) bool {
 		material := kitBytes(75, 32)
@@ -2213,7 +2225,11 @@ func deriveOther(wanted otherDerivation) checkBody {
 		iv, data := kitBytes(76, 16), kitBytes(77, 16)
 		cryptographic := cryptoParameters{BlockCipherMode: kmipkit.BlockCipherModeCBC,
 			HashingAlgorithm: kmipkit.HashingAlgorithmSHA256, CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES}
+		aws := wanted.method == kmipkit.DerivationMethodAWSSignatureVersion4
 		parameters := derivationParameters(&cryptographic, iv, data, nil, nil)
+		if aws {
+			parameters = awsParameters("us-east-1")
+		}
 		key, ok := derive(s, base, wanted.method, parameters, 128)
 		if !ok || !s.ensure(len(key) == 16, "the derived key has %d bytes", len(key)) {
 			return false
@@ -2224,6 +2240,9 @@ func deriveOther(wanted otherDerivation) checkBody {
 				"the derived key is not the Derivation Data encrypted with the base key")
 		}
 		parameters = derivationParameters(&cryptographic, iv, kitBytes(79, 16), nil, nil)
+		if aws {
+			parameters = awsParameters("eu-west-1")
+		}
 		other, ok := derive(s, base, wanted.method, parameters, 128)
 		return ok && s.ensure(!sameBytes(key, other), "other Derivation Data gives the same key")
 	}
@@ -2403,10 +2422,14 @@ func derivations(s *session) {
 	}
 	for _, wanted := range others {
 		// The standard leaves open what the others give (the counter, the
-		// label, how the date, region and service are told apart).
+		// label).
 		proof := "Get; the same with other Derivation Data, which must give another key"
 		if wanted.method == kmipkit.DerivationMethodENCRYPT {
 			proof = "Get; compare with OpenSSL"
+		}
+		sent := "the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data"
+		if wanted.method == kmipkit.DerivationMethodAWSSignatureVersion4 {
+			sent = "the method, SHA-256, Derivation Data: a date, a region and a service"
 		}
 		// [derivations/from-a-key]
 		// The key is the one that is computed here in the same way if KMIP says enough to do it; if
@@ -2415,7 +2438,8 @@ func derivations(s *session) {
 		// more.
 		// KMIP: Derive Key (6.1.14 in 2.0 and 2.1, 6.1.19 in 3.0); Derivation Parameters (7.8 in
 		// 2.0, 7.12 in 2.1, 7.13 in 3.0).
-		// It sends, in KMIP 2.1, for ENCRYPT (in the others change DerivationMethod):
+		// It sends, in KMIP 2.1, for ENCRYPT (in the others change BlockCipherMode, DerivationData,
+		// DerivationMethod, InitializationVector):
 		//   <Operation type="Enumeration" value="DeriveKey"/>
 		//   <RequestPayload>
 		//     <ObjectType type="Enumeration" value="SymmetricKey"/>
@@ -2437,8 +2461,7 @@ func derivations(s *session) {
 		//     </Attributes>
 		//   </RequestPayload>
 		s.check(areaDerivation, wanted.row, "from an AES-256 key",
-			"Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / "+
-				"SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); "+proof,
+			"Register (AES-256, Derive Key); Activate; Derive Key ("+sent+"; AES-128); "+proof,
 			deriveOther(wanted))
 	}
 }
@@ -2594,10 +2617,13 @@ func schemeWrap(s *session, scheme wrapScheme, kek, key []byte) (wrapped, ofData
 
 // wrappingPair registers the key encryption key and the key to wrap, both
 // known here.
-func wrappingPair(s *session) (kek string, kekMaterial []byte, key string, keyMaterial []byte, ok bool) {
+func wrappingPair(s *session, scheme wrapScheme) (kek string, kekMaterial []byte, key string, keyMaterial []byte, ok bool) {
 	kekMaterial = kitBytes(81, 32)
 	keyMaterial = kitBytes(82, 32)
-	if kek, ok = s.registerSymmetric(kmipkit.CryptographicAlgorithmAES, kekMaterial, wrapUsage); !ok {
+	// A server wraps only with Cryptographic Parameters that the wrapping
+	// key has as an attribute (KMIP 2.1, 7.18): those of the scheme.
+	parameters := schemeParameters(scheme)
+	if kek, ok = s.registerSymmetric(kmipkit.CryptographicAlgorithmAES, kekMaterial, wrapUsage, &parameters); !ok {
 		return
 	}
 	key, ok = s.registerSymmetric(kmipkit.CryptographicAlgorithmAES, keyMaterial, cipherUsage)
@@ -2663,7 +2689,7 @@ type symmetricWrapping struct {
 
 func getWrappedAndUnwrap(wanted symmetricWrapping) checkBody {
 	return func(s *session) bool {
-		kek, kekMaterial, key, keyMaterial, ok := wrappingPair(s)
+		kek, kekMaterial, key, keyMaterial, ok := wrappingPair(s, wanted.scheme)
 		if !ok {
 			return false
 		}
@@ -2690,7 +2716,7 @@ func getWrappedAndUnwrap(wanted symmetricWrapping) checkBody {
 
 func exportWrappedAndUnwrap(wanted symmetricWrapping) checkBody {
 	return func(s *session) bool {
-		kek, kekMaterial, key, keyMaterial, ok := wrappingPair(s)
+		kek, kekMaterial, key, keyMaterial, ok := wrappingPair(s, wanted.scheme)
 		if !ok {
 			return false
 		}
@@ -2814,7 +2840,7 @@ func expectTTLVKeyValue(s *session, unwrapped, keyMaterial []byte) bool {
 // Encoding Option (0: none), unwrapped with OpenSSL: the key, the Key
 // Wrapping Data and what OpenSSL unwraps.
 func getEncoded(s *session, encoding kmipkit.EncodingOption, noteEncoding bool) ([]byte, *kmipkit.Item, []byte, bool) {
-	kek, kekMaterial, key, keyMaterial, ok := wrappingPair(s)
+	kek, kekMaterial, key, keyMaterial, ok := wrappingPair(s, schemeKeyWrapPadded)
 	if !ok {
 		return nil, nil, nil, false
 	}
@@ -2870,7 +2896,7 @@ var rsaWrappings = []rsaWrapping{
 
 func rsaGetWrapped(wanted rsaWrapping) checkBody {
 	return func(s *session) bool {
-		_, public, ok := s.registerRSA()
+		public, ok := s.registerRSAPublic(&wanted.parameters)
 		if !ok {
 			return false
 		}
@@ -3027,7 +3053,8 @@ func wrapWithPair(wanted wrappingPairRow) checkBody {
 
 func getWithMAC(s *session) bool {
 	macMaterial, keyMaterial := kitBytes(90, 32), kitBytes(91, 32)
-	macKey, ok := s.registerSymmetric(kmipkit.CryptographicAlgorithmHMACSHA256, macMaterial, macUsage)
+	parameters := plain(kmipkit.CryptographicAlgorithmHMACSHA256)
+	macKey, ok := s.registerSymmetric(kmipkit.CryptographicAlgorithmHMACSHA256, macMaterial, macUsage, &parameters)
 	if !ok {
 		return false
 	}
@@ -3035,7 +3062,6 @@ func getWithMAC(s *session) bool {
 	if !ok {
 		return false
 	}
-	parameters := plain(kmipkit.CryptographicAlgorithmHMACSHA256)
 	spec := kmipkit.Structure(kmipkit.TagKeyWrappingSpecification,
 		kmipkit.Enumeration(kmipkit.TagWrappingMethod, kmipkit.WrappingMethodMACSign),
 		keyInformation(s, kmipkit.TagMACSignatureKeyInformation, macKey, &parameters),
@@ -3106,7 +3132,8 @@ func wrapping(s *session) {
 		//   </RequestPayload>
 		s.check(areaOf(wanted.row, areaWrapping), wanted.row,
 			"Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
-			"Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping "+
+			"Register a wrapping key (with the parameters as its Cryptographic Parameters) "+
+				"and a key (AES-256); Activate; Get (Key Wrapping "+
 				"Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with "+
 				"OpenSSL",
 			getWrappedAndUnwrap(wanted))
@@ -3139,7 +3166,8 @@ func wrapping(s *session) {
 		//   </RequestPayload>
 		s.check(areaOf(wanted.row, areaWrapping), wanted.row,
 			"Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
-			"Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping "+
+			"Register a wrapping key (with the parameters as its Cryptographic Parameters) "+
+				"and a key (AES-256); Activate; Export (Key Wrapping "+
 				"Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with "+
 				"OpenSSL",
 			exportWrappedAndUnwrap(wanted))
@@ -3257,7 +3285,8 @@ func wrapping(s *session) {
 	//   </RequestPayload>
 	s.check(areaWrapping, "Encoding Option: TTLV Encoding",
 		"Get wrapped, Encoding Option TTLV Encoding",
-		"Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: "+
+		"Register a wrapping key (with the parameters as its Cryptographic Parameters) "+
+			"and a key; Activate; Get (Key Wrapping Specification: "+
 			"Encrypt, AES Key Wrap with Padding, TTLV Encoding); unwrap with OpenSSL; decode the "+
 			"TTLV",
 		ttlvEncodingAsked)
@@ -3283,7 +3312,8 @@ func wrapping(s *session) {
 	//   </RequestPayload>
 	s.check(areaWrapping, "Encoding Option: TTLV Encoding",
 		"Get wrapped with no Encoding Option (the standard's default is TTLV Encoding)",
-		"Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: "+
+		"Register a wrapping key (with the parameters as its Cryptographic Parameters) "+
+			"and a key; Activate; Get (Key Wrapping Specification: "+
 			"Encrypt, AES Key Wrap with Padding, no Encoding Option); unwrap with OpenSSL; decode "+
 			"the TTLV",
 		ttlvEncodingByDefault)
@@ -3320,7 +3350,8 @@ func wrapping(s *session) {
 		//     </KeyWrappingSpecification>
 		//   </RequestPayload>
 		s.check(areaOf(wanted.row, areaWrapping), wanted.row, fmt.Sprintf("Get wrapped (%s); unwrap with OpenSSL", wanted.variant),
-			"Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key "+
+			"Register an RSA-2048 public key made here (with the parameters as its Cryptographic Parameters) "+
+				"and an AES-256 key; Activate; Get (Key "+
 				"Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); "+
 				"unwrap with OpenSSL",
 			rsaGetWrapped(wanted))
@@ -3455,7 +3486,8 @@ func wrapping(s *session) {
 	//     </KeyWrappingSpecification>
 	//   </RequestPayload>
 	s.check(areaWrapping, "Wrapping Method: MAC/sign", "Get with a MAC over the key",
-		"Register an HMAC-SHA256 key and an AES-256 key; Activate; Get (Key Wrapping "+
+		"Register an HMAC-SHA256 key (with the parameters as its Cryptographic Parameters) "+
+			"and an AES-256 key; Activate; Get (Key Wrapping "+
 			"Specification: MAC/sign, MAC/Signature Key Information, No Encoding); compare the key "+
 			"and the MAC with OpenSSL",
 		getWithMAC)

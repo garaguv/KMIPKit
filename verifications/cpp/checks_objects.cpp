@@ -277,6 +277,19 @@ kit::Pair register_rsa(Session& s) {
     return register_pair(s, local_rsa(), CryptographicAlgorithm::RSA, 2048);
 }
 
+std::string register_rsa_public(Session& s, const CryptographicParameters& parameters) {
+    const Item object = Item::structure(
+        Tag::PublicKey, {kit::key_block(
+                            KeyFormatType::X509, local(s, local_public_key_to_der, local_rsa()),
+                            CryptographicAlgorithm::RSA, 2048)});
+    const std::string id = kit::register_object(
+        s, object,
+        kit::key_attributes(CryptographicAlgorithm::RSA, 2048, PUBLIC_USAGE)
+            .add_item(parameters.to_item()));
+    kit::activate(s, id);
+    return id;
+}
+
 kit::Pair register_ec(Session& s, int curve) {
     const auto bits = [&] {
         switch (curve) {

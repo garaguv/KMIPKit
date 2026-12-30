@@ -304,6 +304,21 @@ bool register_rsa(session *s, const char **private_id, const char **public_id)
                          public_id);
 }
 
+bool register_rsa_public(session *s, const crypto_parameters *parameters, const char **id)
+{
+    kmip_bytes der;
+    if (!local_ok(s, local_public_key_to_der(s, local_rsa(), &der))) {
+        return false;
+    }
+    const uint32_t algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA;
+    const kmip_item *object =
+        keep_item(s, make_key(KMIP_TAG_PUBLIC_KEY, make_key_block(KMIP_KEY_FORMAT_TYPE_X_509, der,
+                                                                  algorithm, 2048)));
+    kmip_attributes *attributes = kit_key_attributes(s, algorithm, 2048, PUBLIC_USAGE);
+    kmip_attributes_add_item(attributes, make_parameters(parameters));
+    return kit_register(s, object, attributes, id) && kit_activate(s, *id);
+}
+
 /* The KMIP length of a local EC key on `curve`. */
 static int32_t ec_bits(int curve)
 {

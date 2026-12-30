@@ -255,11 +255,8 @@ public static class Messages
         KmipAttributes attributes = new KmipAttributes()
             .AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.Aes)
             .AddInteger(Tag.CryptographicLength, bits)
-            .AddName(name);
-        if (usage != 0)
-        {
-            attributes.AddMask(Tag.CryptographicUsageMask, usage);
-        }
+            .AddName(name)
+            .AddMask(Tag.CryptographicUsageMask, usage);
         return new CreateRequest().WithObjectType(ObjectType.SymmetricKey).WithAttributes(attributes);
     }
 
@@ -366,14 +363,15 @@ public static class Messages
         {
             return System.Text.Encoding.UTF8.GetString(json);
         }
-        byte[]? ttlv = results.RawTtlv;
-        if (ttlv is null)
+        bool xml = results.RawXml is { Length: > 0 };
+        byte[]? raw = xml ? results.RawXml : results.RawTtlv;
+        if (raw is null || raw.Length == 0)
         {
             return null;
         }
         try
         {
-            return System.Text.Encoding.UTF8.GetString(Item.Decode(Encoding.Ttlv, ttlv).Encode(Encoding.Json));
+            return System.Text.Encoding.UTF8.GetString(Item.Decode(xml ? Encoding.Xml : Encoding.Ttlv, raw).Encode(Encoding.Json));
         }
         catch (KmipException)
         {
@@ -446,9 +444,9 @@ public static class Messages
         {
             OnError(batch, option);
         }
-        Receipt<CreateResponse> firstReceipt = Add(batch, Create(256, firstName, 0));
+        Receipt<CreateResponse> firstReceipt = Add(batch, Create(256, firstName, Kit.CipherUsage));
         Receipt<GetResponse> missingReceipt = Add(batch, new GetRequest().WithUniqueIdentifier(NoSuchObject));
-        Receipt<CreateResponse> lastReceipt = Add(batch, Create(256, secondName, 0));
+        Receipt<CreateResponse> lastReceipt = Add(batch, Create(256, secondName, Kit.CipherUsage));
         BatchResults results = Send(s, "Batch", batch);
         return new WithAFailure(AnswerOf(results, firstReceipt), AnswerOf(results, missingReceipt),
             AnswerOf(results, lastReceipt), secondName);
@@ -516,7 +514,7 @@ public static class Messages
         using (Batch batch = s.Client().Batch())
         {
             OnError(batch, BatchErrorContinuationOption.Undo);
-            Receipt<CreateResponse> createdReceipt = Add(batch, Create(256, name, 0));
+            Receipt<CreateResponse> createdReceipt = Add(batch, Create(256, name, Kit.CipherUsage));
             Receipt<GetResponse> missingReceipt = Add(batch, new GetRequest().WithUniqueIdentifier(NoSuchObject));
             BatchResults results = Send(s, "Batch", batch);
             created = AnswerOf(results, createdReceipt);
@@ -730,6 +728,7 @@ public static class Messages
         //             <NameValue type="TextString" value="$NAME_0"/>
         //             <NameType type="Enumeration" value="UninterpretedTextString"/>
         //           </Name>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>
@@ -752,6 +751,7 @@ public static class Messages
         //             <NameValue type="TextString" value="$NAME_1"/>
         //             <NameType type="Enumeration" value="UninterpretedTextString"/>
         //           </Name>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>
@@ -785,6 +785,7 @@ public static class Messages
         //             <NameValue type="TextString" value="$NAME_0"/>
         //             <NameType type="Enumeration" value="UninterpretedTextString"/>
         //           </Name>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>
@@ -807,6 +808,7 @@ public static class Messages
         //             <NameValue type="TextString" value="$NAME_1"/>
         //             <NameType type="Enumeration" value="UninterpretedTextString"/>
         //           </Name>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>
@@ -839,6 +841,7 @@ public static class Messages
         //             <NameValue type="TextString" value="$NAME_0"/>
         //             <NameType type="Enumeration" value="UninterpretedTextString"/>
         //           </Name>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>
@@ -861,6 +864,7 @@ public static class Messages
         //             <NameValue type="TextString" value="$NAME_1"/>
         //             <NameType type="Enumeration" value="UninterpretedTextString"/>
         //           </Name>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>
@@ -896,6 +900,7 @@ public static class Messages
         //             <NameValue type="TextString" value="$NAME_0"/>
         //             <NameType type="Enumeration" value="UninterpretedTextString"/>
         //           </Name>
+        //           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //         </Attributes>
         //       </RequestPayload>
         //     </BatchItem>

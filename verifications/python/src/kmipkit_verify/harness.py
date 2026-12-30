@@ -405,16 +405,26 @@ def _destroy(client: Client, identifier: str) -> None:
         client.destroy(unique_identifier=identifier)
 
 
+def _is_not_there(error: KmipError) -> bool:
+    """Whether a server says with this error that it does not have the object."""
+    return error.kind == Status.SERVER and error.result_reason in (
+        ResultReason.ITEM_NOT_FOUND,
+        ResultReason.OBJECT_NOT_FOUND,
+        ResultReason.OBJECT_DESTROYED,
+    )
+
+
 def _exists(client: Client, identifier: str) -> bool:
     """Whether the server still has an object it did not destroy: it answers
-    for it with a State other than the destroyed ones."""
+    for it with a State other than the destroyed ones, or does not say that it
+    has it no more."""
     try:
         answer = client.get_attributes(
             unique_identifier=identifier,
             attribute_references=[Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Tag.STATE)],
         )
-    except KmipError:
-        return False
+    except KmipError as error:
+        return not _is_not_there(error)
     return not any(
         item.tag == Tag.STATE
         and item.get_enumeration() in (State.DESTROYED, State.DESTROYED_COMPROMISED)
@@ -446,7 +456,7 @@ def destroy_all(client: Client, made: Sequence[str]) -> tuple[list[str], bool]:
             # Destroyed already, with its key pair or by the check, or refused
             # and still there. Some servers still answer for the record of what
             # they destroyed.
-            if error.result_reason != ResultReason.ITEM_NOT_FOUND and _exists(client, identifier):
+            if not _is_not_there(error) and _exists(client, identifier):
                 left.append(identifier)
     return left, False
 

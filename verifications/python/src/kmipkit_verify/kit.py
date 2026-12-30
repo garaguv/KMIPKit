@@ -461,11 +461,21 @@ def key_bits(algorithm: int, length: int) -> int:
     return length * (7 if algorithm == CryptographicAlgorithm.TRIPLE_DES else 8)
 
 
-def register_symmetric(s: Session, algorithm: int, material: bytes, usage: int) -> str | None:
-    """Register and Activate: a symmetric key the check knows the bytes of."""
+def register_symmetric(
+    s: Session,
+    algorithm: int,
+    material: bytes,
+    usage: int,
+    parameters: CryptoParameters | None = None,
+) -> str | None:
+    """Register and Activate: a symmetric key the check knows the bytes of,
+    with `parameters` as its Cryptographic Parameters if they are given."""
     bits = key_bits(algorithm, len(material))
     key = symmetric_key(material, algorithm, bits)
-    identifier = register(s, key, key_attributes(algorithm, bits, usage))
+    attributes = key_attributes(algorithm, bits, usage)
+    if parameters is not None:
+        attributes.add_item(make_parameters(parameters))
+    identifier = register(s, key, attributes)
     if identifier is None or not activate(s, identifier):
         return None
     return identifier

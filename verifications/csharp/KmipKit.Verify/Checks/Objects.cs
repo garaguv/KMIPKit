@@ -236,6 +236,20 @@ public static class Objects
     public static Kit.Pair RegisterRsa(Session s) =>
         RegisterPair(s, Local.Rsa(), CryptographicAlgorithm.Rsa, 2048);
 
+    /// <summary>
+    /// Registers and activates the RSA public key of the run as a wrapping key,
+    /// with these Cryptographic Parameters as an attribute.
+    /// </summary>
+    public static string RegisterRsaPublic(Session s, Item parameters)
+    {
+        Item block = Kit.MakeKeyBlock(KeyFormatType.X509, Local.PublicKeyToDer(Local.Rsa().Public),
+            CryptographicAlgorithm.Rsa, 2048);
+        string id = Kit.Register(s, Kit.MakeKey(Tag.PublicKey, block),
+            Kit.KeyAttributes(CryptographicAlgorithm.Rsa, 2048, PublicUsage).AddItem(parameters));
+        Kit.Activate(s, id);
+        return id;
+    }
+
     public static Kit.Pair RegisterEc(Session s, Ec.Curve curve)
     {
         int bits = ReferenceEquals(curve, Ec.Curve.P384) ? 384

@@ -22,7 +22,7 @@ use openssl::nid::Nid;
 use openssl::pkey::{Id, PKey, Private};
 use openssl::symm::{Cipher, Mode};
 
-use super::objects::{register_ec, register_rsa};
+use super::objects::{register_ec, register_rsa, register_rsa_public};
 use super::operations::{expect_link, register_password};
 use super::versions::kem_usage;
 use crate::harness::{Area, Checked, Fail, Outcome, Session, ensure};
@@ -2851,11 +2851,19 @@ fn derivations(s: &mut Session) {
     ];
     for (row, method) in others {
         // The standard leaves open what the others give (the counter, the
-        // label, how the date, region and service are told apart).
+        // label).
         let proof = if method == DerivationMethod::Encrypt {
             "Get; compare with OpenSSL"
         } else {
             "Get; the same with other Derivation Data, which must give another key"
+        };
+        // This one has its three Derivation Data, in order: the Date, the
+        // Region and the Service (KMIP 2.1, 7.12). It is HMAC with SHA-256.
+        let aws = method == DerivationMethod::AwsSignatureVersion4;
+        let sent = if aws {
+            "the method, SHA-256, Derivation Data: a date, a region and a service"
+        } else {
+            "the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data"
         };
         // [derivations/from-a-key]
         // The key is the one that is computed here in the same way if KMIP says enough to do it; if
@@ -2864,7 +2872,8 @@ fn derivations(s: &mut Session) {
         // more.
         // KMIP: Derive Key (6.1.14 in 2.0 and 2.1, 6.1.19 in 3.0); Derivation Parameters (7.8 in
         // 2.0, 7.12 in 2.1, 7.13 in 3.0).
-        // It sends, in KMIP 2.1, for ENCRYPT (in the others change DerivationMethod):
+        // It sends, in KMIP 2.1, for ENCRYPT (in the others change BlockCipherMode, DerivationData,
+        // DerivationMethod, InitializationVector):
         //   <Operation type="Enumeration" value="DeriveKey"/>
         //   <RequestPayload>
         //     <ObjectType type="Enumeration" value="SymmetricKey"/>
@@ -2889,11 +2898,32 @@ fn derivations(s: &mut Session) {
             AREA,
             row,
             "from an AES-256 key",
-            &format!("Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); {proof}"),
+            &format!(
+                "Register (AES-256, Derive Key); Activate; Derive Key ({sent}; AES-128); {proof}"
+            ),
             |s| {
                 let material = kit::bytes(75, 32);
                 let base = derivation_base(s, &material)?;
                 let (iv, data) = (kit::bytes(76, 16), kit::bytes(77, 16));
+                if aws {
+                    let parameters = |region: &str| DerivationParameters {
+                        cryptographic_parameters: hashing(H::Sha256),
+                        initialization_vector: None,
+                        derivation_data: ["20150830", region, "iam"]
+                            .map(|part| part.as_bytes().to_vec().into())
+                            .into(),
+                        salt: None,
+                        iteration_count: None,
+                    };
+                    let key = derive(s, &base, method, parameters("us-east-1"), 128)?;
+                    ensure(key.len() == 16, || {
+                        format!("the derived key has {} bytes", key.len())
+                    })?;
+                    let other = derive(s, &base, method, parameters("eu-west-1"), 128)?;
+                    return ensure(key != other, || {
+                        "other Derivation Data gives the same key".into()
+                    });
+                }
                 let parameters = |data: Vec<u8>| DerivationParameters {
                     cryptographic_parameters: Some(CryptographicParameters {
                         block_cipher_mode: Some(BlockCipherMode::Cbc.into()),
@@ -2907,7 +2937,9 @@ fn derivations(s: &mut Session) {
                     iteration_count: None,
                 };
                 let key = derive(s, &base, method, parameters(data.clone()), 128)?;
-                ensure(key.len() == 16, || format!("the derived key has {} bytes", key.len()))?;
+                ensure(key.len() == 16, || {
+                    format!("the derived key has {} bytes", key.len())
+                })?;
                 if method == DerivationMethod::Encrypt {
                     let expected = local::ok(local::crypt(
                         Cipher::aes_256_cbc(),
@@ -2918,7 +2950,8 @@ fn derivations(s: &mut Session) {
                         false,
                     ))?;
                     return ensure(key == expected, || {
-                        "the derived key is not the Derivation Data encrypted with the base key".into()
+                        "the derived key is not the Derivation Data encrypted with the base key"
+                            .into()
                     });
                 }
                 let other = derive(s, &base, method, parameters(kit::bytes(79, 16)), 128)?;
@@ -3056,10 +3089,21 @@ impl Scheme {
     }
 }
 
-/// Registers the key encryption key and the key to wrap, both known here.
-fn wrapping_pair(s: &mut Session) -> Checked<(Identifier, Vec<u8>, Identifier, Vec<u8>)> {
+/// Registers the key encryption key and the key to wrap, both known here. A
+/// server wraps only with *Cryptographic Parameters* that the wrapping key has
+/// as an attribute (KMIP 2.1, 7.18), so it is given those of `scheme`.
+fn wrapping_pair(
+    s: &mut Session,
+    scheme: Scheme,
+) -> Checked<(Identifier, Vec<u8>, Identifier, Vec<u8>)> {
     let kek_material = kit::bytes(81, 32);
-    let kek = kit::register_symmetric(s, CryptographicAlgorithm::Aes, &kek_material, wrap_usage())?;
+    let kek = kit::register_symmetric_with(
+        s,
+        CryptographicAlgorithm::Aes,
+        &kek_material,
+        wrap_usage(),
+        scheme.parameters(),
+    )?;
     let key_material = kit::bytes(82, 32);
     let key = kit::register_symmetric(
         s,
@@ -3114,9 +3158,9 @@ fn wrapping(s: &mut Session) {
             area,
             row,
             "Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
-            "Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL",
+            "Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL",
             |s| {
-                let (kek, kek_material, key, key_material) = wrapping_pair(s)?;
+                let (kek, kek_material, key, key_material) = wrapping_pair(s, scheme)?;
                 let spec = specification(&kek, Some(scheme.parameters()), Some(EncodingOption::NoEncoding));
                 let got = s.go("Get", |c| c.get(&key).wrapped_with(spec))?;
                 let (wrapped, data) = wrapped_bytes(&got.object)?;
@@ -3164,9 +3208,9 @@ fn wrapping(s: &mut Session) {
             area,
             row,
             "Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
-            "Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL",
+            "Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key (AES-256); Activate; Export (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL",
             |s| {
-                let (kek, kek_material, key, key_material) = wrapping_pair(s)?;
+                let (kek, kek_material, key, key_material) = wrapping_pair(s, scheme)?;
                 let spec = specification(&kek, Some(scheme.parameters()), Some(EncodingOption::NoEncoding));
                 let exported = kit::export(s, &key, |r| r.key_wrapping_specification = Some(spec))?;
                 let (wrapped, data) = wrapped_bytes(&exported.object)?;
@@ -3336,9 +3380,9 @@ fn wrapping(s: &mut Session) {
         AREA,
         "Encoding Option: TTLV Encoding",
         "Get wrapped, Encoding Option TTLV Encoding",
-        "Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: Encrypt, AES Key Wrap with Padding, TTLV Encoding); unwrap with OpenSSL; decode the TTLV",
+        "Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key; Activate; Get (Key Wrapping Specification: Encrypt, AES Key Wrap with Padding, TTLV Encoding); unwrap with OpenSSL; decode the TTLV",
         |s| {
-            let (kek, kek_material, key, key_material) = wrapping_pair(s)?;
+            let (kek, kek_material, key, key_material) = wrapping_pair(s, Scheme::KeyWrapPadded)?;
             let spec = specification(
                 &kek,
                 Some(Scheme::KeyWrapPadded.parameters()),
@@ -3375,9 +3419,9 @@ fn wrapping(s: &mut Session) {
         AREA,
         "Encoding Option: TTLV Encoding",
         "Get wrapped with no Encoding Option (the standard's default is TTLV Encoding)",
-        "Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: Encrypt, AES Key Wrap with Padding, no Encoding Option); unwrap with OpenSSL; decode the TTLV",
+        "Register a wrapping key (with the parameters as its Cryptographic Parameters) and a key; Activate; Get (Key Wrapping Specification: Encrypt, AES Key Wrap with Padding, no Encoding Option); unwrap with OpenSSL; decode the TTLV",
         |s| {
-            let (kek, kek_material, key, key_material) = wrapping_pair(s)?;
+            let (kek, kek_material, key, key_material) = wrapping_pair(s, Scheme::KeyWrapPadded)?;
             let spec = specification(&kek, Some(Scheme::KeyWrapPadded.parameters()), None);
             let got = s.go("Get", |c| c.get(&key).wrapped_with(spec))?;
             let (wrapped, data) = wrapped_bytes(&got.object)?;
@@ -3452,9 +3496,9 @@ fn wrapping(s: &mut Session) {
             area,
             row,
             &format!("Get wrapped ({variant}); unwrap with OpenSSL"),
-            "Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL",
+            "Register an RSA-2048 public key made here (with the parameters as its Cryptographic Parameters) and an AES-256 key; Activate; Get (Key Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL",
             |s| {
-                let (_private, public) = register_rsa(s)?;
+                let public = register_rsa_public(s, parameters.clone())?;
                 let key_material = kit::bytes(87, 32);
                 let key = kit::register_symmetric(s, CryptographicAlgorithm::Aes, &key_material, cipher_usage())?;
                 let spec = specification(&public, Some(parameters.clone()), Some(EncodingOption::NoEncoding));
@@ -3695,17 +3739,18 @@ fn wrapping(s: &mut Session) {
         AREA,
         "Wrapping Method: MAC/sign",
         "Get with a MAC over the key",
-        "Register an HMAC-SHA256 key and an AES-256 key; Activate; Get (Key Wrapping Specification: MAC/sign, MAC/Signature Key Information, No Encoding); compare the key and the MAC with OpenSSL",
+        "Register an HMAC-SHA256 key (with the parameters as its Cryptographic Parameters) and an AES-256 key; Activate; Get (Key Wrapping Specification: MAC/sign, MAC/Signature Key Information, No Encoding); compare the key and the MAC with OpenSSL",
         |s| {
             let (mac_material, key_material) = (kit::bytes(90, 32), kit::bytes(91, 32));
-            let mac_key = kit::register_symmetric(s, CryptographicAlgorithm::HmacSha256, &mac_material, mac_usage())?;
+            let parameters = kit::padded(CryptographicAlgorithm::HmacSha256, None, None);
+            let mac_key = kit::register_symmetric_with(s, CryptographicAlgorithm::HmacSha256, &mac_material, mac_usage(), parameters.clone())?;
             let key = kit::register_symmetric(s, CryptographicAlgorithm::Aes, &key_material, cipher_usage())?;
             let spec = KeyWrappingSpecification {
                 wrapping_method: WrappingMethod::MacSign.into(),
                 encryption_key_information: None,
                 mac_signature_key_information: Some(KeyInformation {
                     unique_identifier: mac_key.clone(),
-                    cryptographic_parameters: Some(kit::padded(CryptographicAlgorithm::HmacSha256, None, None)),
+                    cryptographic_parameters: Some(parameters),
                 }),
                 attribute_names: Vec::new(),
                 encoding_option: Some(EncodingOption::NoEncoding.into()),

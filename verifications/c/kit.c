@@ -457,10 +457,20 @@ int32_t kit_key_bits(uint32_t algorithm, size_t bytes)
 bool kit_register_symmetric(session *s, uint32_t algorithm, kmip_bytes material, uint32_t usage,
                             const char **id)
 {
+    return kit_register_symmetric_with(s, algorithm, material, usage, NULL, id);
+}
+
+bool kit_register_symmetric_with(session *s, uint32_t algorithm, kmip_bytes material,
+                                 uint32_t usage, const crypto_parameters *parameters,
+                                 const char **id)
+{
     int32_t bits = kit_key_bits(algorithm, material.len);
     const kmip_item *key = kit_symmetric_key(s, material, algorithm, bits);
-    return kit_register(s, key, kit_key_attributes(s, algorithm, bits, usage), id) &&
-           kit_activate(s, *id);
+    kmip_attributes *attributes = kit_key_attributes(s, algorithm, bits, usage);
+    if (parameters != NULL) {
+        kmip_attributes_add_item(attributes, make_parameters(parameters));
+    }
+    return kit_register(s, key, attributes, id) && kit_activate(s, *id);
 }
 
 /* `by_value`: the algorithm goes as its number, unchecked, which is how an

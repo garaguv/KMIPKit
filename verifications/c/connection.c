@@ -376,6 +376,15 @@ found connection_look(void *client, setting what)
     return seen;
 }
 
+/* Whether a server says with this error that it does not have the object. */
+static bool is_not_there(kmip_status status, const kmip_error *error)
+{
+    uint32_t reason = kmip_error_result_reason(error);
+    return status == KMIP_STATUS_SERVER && (reason == KMIP_RESULT_REASON_ITEM_NOT_FOUND ||
+                                            reason == KMIP_RESULT_REASON_OBJECT_NOT_FOUND ||
+                                            reason == KMIP_RESULT_REASON_OBJECT_DESTROYED);
+}
+
 /* Destroy. The record of what is destroyed already, which some servers still
  * answer for, counts as destroyed. */
 static kmip_status destroy_once(void *client, const char *id)
@@ -387,8 +396,7 @@ static kmip_status destroy_once(void *client, const char *id)
     kmip_status status = kmip_destroy(client, &destroy, &destroyed, &error);
     if (status == KMIP_STATUS_OK) {
         kmip_response_free(&destroyed);
-    } else if (status == KMIP_STATUS_SERVER &&
-               kmip_error_result_reason(error) == KMIP_RESULT_REASON_ITEM_NOT_FOUND) {
+    } else if (is_not_there(status, error)) {
         status = KMIP_STATUS_OK;
     }
     kmip_error_free(error);
@@ -433,10 +441,13 @@ bool connection_exists(void *client, const char *id)
     request.attribute_references.items = references;
     request.attribute_references.count = 1;
     kmip_get_attributes_response answer = KMIP_GET_ATTRIBUTES_RESPONSE_INIT;
-    kmip_status status = kmip_get_attributes(client, &request, &answer, NULL);
+    kmip_error *error = NULL;
+    kmip_status status = kmip_get_attributes(client, &request, &answer, &error);
     kmip_item_free(wanted);
     if (status != KMIP_STATUS_OK) {
-        return false;
+        bool there = !is_not_there(status, error);
+        kmip_error_free(error);
+        return there;
     }
     bool destroyed = false;
     for (size_t i = 0; i < kmip_attributes_count(answer.attributes); i++) {

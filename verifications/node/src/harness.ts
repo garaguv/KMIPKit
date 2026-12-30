@@ -376,15 +376,25 @@ async function destroy(client: Client, identifier: string): Promise<KmipError | 
   return failure(client.destroy(identifier));
 }
 
+/** Whether a server says with this error that it does not have the object. */
+function isNotThere(error: KmipError): boolean {
+  const gone: readonly (number | null)[] = [
+    ResultReason.ITEM_NOT_FOUND,
+    ResultReason.OBJECT_NOT_FOUND,
+    ResultReason.OBJECT_DESTROYED,
+  ];
+  return error.kind === Status.SERVER && gone.includes(error.resultReason);
+}
+
 /** Whether the server still has an object it did not destroy: it answers for it with a State other than
- * the destroyed ones. */
+ * the destroyed ones, or does not say that it has it no more. */
 async function exists(client: Client, identifier: string): Promise<boolean> {
   try {
     const answer = await client.getAttributes(identifier, { attributeReferences: [Tag.STATE] });
     const state = answer.attributes.get(Tag.STATE)?.getEnumeration();
     return state !== State.DESTROYED && state !== State.DESTROYED_COMPROMISED;
   } catch (error) {
-    if (error instanceof KmipError) return false;
+    if (error instanceof KmipError) return !isNotThere(error);
     throw error;
   }
 }
@@ -409,7 +419,7 @@ export async function destroyAll(
     // Destroyed already, with its key pair or by the check, or refused and
     // still there. Some servers still answer for the record of what they
     // destroyed.
-    if (error.resultReason === ResultReason.ITEM_NOT_FOUND) continue;
+    if (isNotThere(error)) continue;
     if (await exists(client, identifier)) left.push(identifier);
   }
   return { left, lost: false };
