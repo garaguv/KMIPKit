@@ -1031,33 +1031,44 @@ pub(crate) fn newest_first(allowed: &[Version]) -> impl Iterator<Item = Version>
         .filter(|version| allowed.contains(version))
 }
 
-/// The error of a negotiation in which the server refused every version, the last
-/// time with `refusal`. *Invalid Message* in a version this library does not speak
-/// is how a server of KMIP 1.x refuses the major version of the question; any other
-/// reason (who the client is) is the server's to say.
-pub(crate) fn none_agreed(refusal: Option<Error>) -> Error {
-    match refusal {
-        Some(Error::Server {
+/// The version of KMIP in which `error` refuses the version of a question. *Invalid
+/// Message* in a version this library does not speak is how a server of KMIP 1.x refuses
+/// the major version; any other reason (who the client is) is the server's to say.
+fn refused_version(error: &Error) -> Option<ProtocolVersion> {
+    match error {
+        Error::Server {
             reason: Some(reason),
-            message,
             sent: Some(sent),
             ..
-        }) if reason == spec::ResultReason::InvalidMessage
-            && let Some(version) = sent.answered_in =>
-        {
-            logging::log_line!(
-                warn,
-                logging::CLIENT,
-                "the server refused every KMIP version it was asked in, and answered in KMIP \
-                 {version}: {:?}",
-                message.unwrap_or_default()
-            );
-            Error::NoCommonVersion {
-                server: vec![version],
-            }
-        }
-        Some(refusal) => refusal,
-        None => Error::NoCommonVersion { server: Vec::new() },
+        } if *reason == spec::ResultReason::InvalidMessage => sent.answered_in,
+        _ => None,
+    }
+}
+
+/// The error of a negotiation in which no version was agreed, from what was answered to
+/// each question, in order: the last, unless it only refuses the version. Then it is what
+/// the server refused before for another reason, if it did, and that there is no version
+/// in common if it did not.
+pub(crate) fn none_agreed(mut refusals: Vec<Error>) -> Error {
+    let Some(last) = refusals.pop() else {
+        return Error::NoCommonVersion { server: Vec::new() };
+    };
+    let Some(version) = refused_version(&last) else {
+        return last;
+    };
+    let other =
+        |error: &Error| matches!(error, Error::Server { .. }) && refused_version(error).is_none();
+    if let Some(told) = refusals.into_iter().rfind(other) {
+        return told;
+    }
+    logging::log_line!(
+        warn,
+        logging::CLIENT,
+        "the server refused every KMIP version it was asked in, the last time in KMIP \
+         {version}: {last}"
+    );
+    Error::NoCommonVersion {
+        server: vec![version],
     }
 }
 

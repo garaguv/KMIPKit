@@ -167,7 +167,7 @@ impl Client {
         client.core.settings = settings;
         client.core.profile = profile;
         let options = CallOptions::new();
-        let mut refusal = None;
+        let mut refusals = Vec::new();
         for version in core::newest_first(allowed) {
             client.core.version = version;
             // Discover Versions needs no authentication, so no credentials.
@@ -183,10 +183,10 @@ impl Client {
                     client.core.version = shared;
                     return Ok(client);
                 }
-                Err(error) => refusal = Some(error),
+                Err(error) => refusals.push(error),
             }
         }
-        Err(core::none_agreed(refusal))
+        Err(core::none_agreed(refusals))
     }
 
     /// Sends `credential` with every request from now on. May be called

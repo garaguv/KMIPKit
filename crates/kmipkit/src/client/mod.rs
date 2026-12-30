@@ -1124,15 +1124,15 @@ fn server_hint(
         ),
         Some(_) => false,
     };
+    if malformed && sent.is_some_and(|sent| sent.answered_in.is_some()) {
+        return Some(ANSWERED_IN_ANOTHER_VERSION.into());
+    }
     if malformed
         && let Some(sent) = sent
         && sent.encoding != Encoding::Ttlv
         && sent.profile.is_none()
     {
         return Some(generic_form_hint(sent));
-    }
-    if malformed && sent.is_some_and(|sent| sent.answered_in.is_some()) {
-        return Some(ANSWERED_IN_ANOTHER_VERSION.into());
     }
     let Some(Enumerated::Known(reason)) = reason else {
         return None;
@@ -1759,7 +1759,7 @@ impl Client {
         client.core.settings = settings;
         client.core.profile = profile;
         let options = CallOptions::new();
-        let mut refusal = None;
+        let mut refusals = Vec::new();
         for version in core::newest_first(allowed) {
             client.core.version = version;
             // Discover Versions needs no authentication, so no credentials.
@@ -1775,10 +1775,10 @@ impl Client {
                     client.core.version = shared;
                     return Ok(client);
                 }
-                Err(error) => refusal = Some(error),
+                Err(error) => refusals.push(error),
             }
         }
-        Err(core::none_agreed(refusal))
+        Err(core::none_agreed(refusals))
     }
 
     /// Sends `credential` with every request from now on. May be called

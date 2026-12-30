@@ -14,7 +14,7 @@ use kmipkit::spec::{
     CryptographicAlgorithm, CryptographicUsageMask, KeyFormatType, ObjectType, Operation,
     ResultReason, ResultStatus, Tag,
 };
-use kmipkit::transport::{self, Transport};
+use kmipkit::transport::{self, Encoding, Transport};
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, ErrorKind, Version, ttlv};
 
@@ -99,6 +99,85 @@ fn negotiation_with_a_server_of_an_older_kmip() {
         "{said}"
     );
     assert!(stranger.hint().unwrap().contains("certificate"));
+}
+
+/// A server that refuses who the client is in KMIP 2.1, answers what cannot be read, and
+/// then refuses the version in 1.4: what it refused first is what is told.
+#[test]
+fn negotiation_tells_a_refusal_that_is_not_of_the_version() {
+    let version = || in_1_4(&failure(Version::V2_0, ResultReason::InvalidMessage));
+    let stranger = failure(Version::V2_1, ResultReason::AuthenticationNotSuccessful);
+    let odd = failure(Version::V2_1, ResultReason::InvalidMessage);
+    let done = ResponseBatchItem::success(Operation::DiscoverVersions, vec![]);
+    let unreadable = in_1_4(&response(Version::V2_1, vec![done]));
+    for (answers, kind) in [
+        ([stranger.clone(), version(), version()], ErrorKind::Server),
+        ([version(), stranger, version()], ErrorKind::Server),
+        ([odd, unreadable.clone(), version()], ErrorKind::Server),
+        (
+            [unreadable, version(), version()],
+            ErrorKind::NoCommonVersion,
+        ),
+    ] {
+        let error = Client::negotiate(InTurn(answers.to_vec())).unwrap_err();
+        assert_eq!(error.kind(), kind, "{error}");
+        #[cfg(feature = "tokio")]
+        {
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .enable_time()
+                .build()
+                .unwrap();
+            let client = kmipkit::aio::Client::negotiate(InTurn(answers.to_vec()));
+            assert_eq!(runtime.block_on(client).unwrap_err().kind(), kind);
+        }
+    }
+}
+
+/// The refusal says the version in every encoding: what is wrong is not a form of JSON
+/// or XML.
+#[test]
+fn a_refusal_in_another_version_has_the_same_hint_in_every_encoding() {
+    struct Speaks(Encoding);
+    impl Transport for Speaks {
+        fn exchange(&mut self, _request: &[u8]) -> Result<Vec<u8>, transport::Error> {
+            let mut item = ResponseBatchItem::success(Operation::Destroy, vec![]);
+            item.result_status = ResultStatus::OperationFailed.into();
+            item.result_reason = Some(ResultReason::InvalidMessage.into());
+            (item.payload, item.result_message) = (None, Some("it cannot be read".into()));
+            Ok(in_1_4(&response(Version::V2_1, vec![item])))
+        }
+        fn encoding(&self) -> Option<Encoding> {
+            Some(self.0)
+        }
+    }
+    let [ttlv, json, xml] = [Encoding::Ttlv, Encoding::Json, Encoding::Xml].map(|encoding| {
+        let mut client = Client::over(Speaks(encoding), Version::V2_1);
+        client.destroy("key").send().unwrap_err().hint().unwrap()
+    });
+    assert!(ttlv.contains("a version of KMIP that this library does not speak"));
+    assert_eq!((&json, &xml), (&ttlv, &ttlv));
+}
+
+/// Gives each answer once, in order.
+struct InTurn(Vec<Vec<u8>>);
+
+impl Transport for InTurn {
+    fn exchange(&mut self, _request: &[u8]) -> Result<Vec<u8>, transport::Error> {
+        Ok(self.0.remove(0))
+    }
+}
+
+#[cfg(feature = "tokio")]
+impl kmipkit::aio::AsyncTransport for InTurn {
+    fn exchange_keeping_text<'a>(&'a mut self, request: &'a [u8]) -> kmipkit::aio::Exchange<'a> {
+        let ttlv = Transport::exchange(self, request);
+        Box::pin(async move {
+            Ok(transport::Received {
+                ttlv: ttlv?,
+                text: None,
+            })
+        })
+    }
 }
 
 /// Nothing of an answer in another version is read but a refusal, and one that is not
