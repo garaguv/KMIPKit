@@ -62,6 +62,7 @@
 | KMS, HSM, TTLV, TLS, mTLS, PKCS#11, JWT, JWK Set, KEM, MAC, IV, PEM, CRL, CBOM, KAD | 한국어 문서에서도 이렇게 씁니다. |
 | README, pull request, CI, feature(Cargo의 것), Task(C#의 것), future(C++의 것), Promise | 개발자가 영어로 쓰고 영어로 검색합니다. |
 | Rust, Java, Spring Boot, Terraform 등 언어와 제품의 이름 | 고유 이름입니다. |
+| Eviden KMS, *formerly Cosmian KMS* | 페이지에서 처음 나올 때 "Eviden KMS(구 Cosmian KMS)", 그다음부터 "Eviden KMS"로 씁니다. 버전은 괄호 뒤에 둡니다: "Eviden KMS(구 Cosmian KMS) 5.31.0은". 코드 안의 `Cosmian KMS`는 그대로 둡니다. |
 
 영어로만 있는 페이지로 가는 사이드바의 링크에는 끝에 "(영어)"를 붙입니다.
 변경 이력과 결정 기록은 수가 많아서 붙이지 않습니다. 결정 기록의 제목은 영어로
@@ -253,6 +254,7 @@
 | secret | 시크릿 |
 | serial (of a policy) | 일련번호 |
 | server | 서버 |
+| a server for tests; a laboratory server | 테스트용 서버; 실험용 서버 |
 | server profile | 서버 프로필 |
 | session (of TLS); to offer, to reuse a session | 세션; 제시하다, 재사용하다 |
 | shared secret | 공유 비밀 |

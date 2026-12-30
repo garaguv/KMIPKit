@@ -54,10 +54,8 @@ msgid "A KMIP server or proxy. A cryptography library: the server computes. What
 msgstr "KMIP 서버나 프록시. 암호 라이브러리: 계산은 서버가 합니다. 프로그램에서 계산하는 것은 [봉투 암호화와 블라인드 인덱스](1), [토큰](2)을 위해 또는 [KMS의 개인 키](3)로 만든 서명마다의 확인, 그리고 서명할 긴 메시지의 해시입니다. 끝까지 순수한 Python: 프로토콜은 네이티브 코드에서 실행됩니다."
 
 #: docs/python.md
-#, fuzzy
-#| msgid "Version 1.6.0 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.6.0`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.6.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "버전 1.6.0(첫 안정 릴리스는 1.0.0): PyPI에 `kmipkit`으로 있으며(`pip install kmipkit`), 태그는 `python-v1.6.0`이고 [변경 이력](1)이 있습니다([릴리스](2)). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3). 지금까지 실제 서버 세 개를 상대로 테스트했습니다([테스트한 것](4)). [안정성](5)을 참고하세요."
+msgstr "버전 1.6.1(첫 안정 릴리스는 1.0.0): PyPI에 `kmipkit`으로 있으며(`pip install kmipkit`), 태그는 `python-v1.6.1`이고 [변경 이력](1)이 있습니다([릴리스](2)). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3). 지금까지 실제 서버 세 개를 상대로 테스트했습니다([테스트한 것](4)). [안정성](5)을 참고하세요."
 
 #: docs/python.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Go](6), [Node.js](7)."
@@ -92,10 +90,8 @@ msgid "A whole program: connect, have the server make a key, read it back, destr
 msgstr "완전한 프로그램: 연결하고, 서버가 키를 만들게 하고, 다시 읽고, 파기합니다. [`examples/quickstart.py`](1)이며, 다른 예제의 것을 아무것도 사용하지 않으므로 새 프로젝트의 첫 파일로 복사할 수 있습니다."
 
 #: docs/python.md
-#, fuzzy
-#| msgid "A server that follows KMIP needs nothing more. One the library has a **profile** for (Cosmian KMS 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9) reads only some of the forms KMIP allows, or writes some of its own: the program says which server it is (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`, what `KMIP_PROFILE` sets above) and the library writes what that server reads ([connecting](1))."
 msgid "A server that follows KMIP needs nothing more. One whose **profile** sets something (Eviden KMS (formerly Cosmian KMS) 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9) reads only some of the forms KMIP allows, or writes some of its own: the program says which server it is (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`, what `KMIP_PROFILE` sets above) and the library writes what that server reads ([connecting](1))."
-msgstr "KMIP를 따르는 서버에는 더 필요한 것이 없습니다. 라이브러리에 **프로필**이 있는 서버(Cosmian KMS 5.30.0, Utimaco ESKM 8.50.0과 8.54.9)는 KMIP가 허용하는 형식 중 일부만 읽거나 일부를 자체 방식으로 씁니다. 프로그램이 어떤 서버인지 말하면(`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`, 위에서 `KMIP_PROFILE`이 설정하는 것) 라이브러리가 그 서버가 읽는 대로 씁니다([연결](1))."
+msgstr "KMIP를 따르는 서버에는 더 필요한 것이 없습니다. **프로필**이 무언가를 설정하는 서버(Eviden KMS(구 Cosmian KMS) 5.30.0, Utimaco ESKM 8.50.0과 8.54.9)는 KMIP가 허용하는 형식 중 일부만 읽거나 일부를 자체 방식으로 씁니다. 프로그램이 어떤 서버인지 말하면(`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`, 위에서 `KMIP_PROFILE`이 설정하는 것) 라이브러리가 그 서버가 읽는 대로 씁니다([연결](1))."
 
 #: docs/python.md
 msgid "The repository has the one its tests use. It answers *Create*, *Get*, *Destroy* and *Discover Versions*, which is what this program needs, and *Register*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, the four that change attributes, *Re-key*, *Re-key Key Pair*, *Query*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), keeping its objects in memory ([which](1)). In the clone:"
@@ -394,10 +390,8 @@ msgid "Into the virtual environment of a project:"
 msgstr "프로젝트의 가상 환경에:"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.6.0 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
 msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.6.1 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
-msgstr "릴리스 워크플로는 릴리스 `python-vX.Y.Z`마다 패키지를 PyPI에 게시하며, 처음은 0.1.0이고 최신은 1.6.0입니다([릴리스](1)): sdist와 휠 다섯 개. 컴퓨터에 맞는 휠이 있으면 pip이 이를 사용합니다:"
+msgstr "릴리스 워크플로는 릴리스 `python-vX.Y.Z`마다 패키지를 PyPI에 게시하며, 처음은 0.1.0이고 최신은 1.6.1입니다([릴리스](1)): sdist와 휠 다섯 개. 컴퓨터에 맞는 휠이 있으면 pip이 이를 사용합니다:"
 
 #: docs/python/install.md
 msgid "Wheel tag"
@@ -432,10 +426,8 @@ msgid "The wheel's OpenSSL is the one built into its library, fixed only by a ne
 msgstr "휠의 OpenSSL은 그 라이브러리에 내장된 것이며 패키지의 새 릴리스로만 수정됩니다. 어느 것인지는 `kmipkit.openssl_version()`(1.1.0부터)이 말합니다. jar와 NuGet 패키지가 Linux에서 하는 것과 달리, 휠에는 시스템의 OpenSSL에 링크한 라이브러리를 넣을 수 없습니다. `manylinux` 규칙이 `libssl`에 링크하는 것을 허용하지 않기 때문입니다. 시스템의 OpenSSL(그 업데이트, 구성, [FIPS 프로바이더](1))을 사용하려면, C 릴리스의 Linux 아카이브의 것이나 소스에서 빌드한 것처럼 그것에 링크하는 라이브러리를 `KMIPKIT_LIBRARY`가 가리키게 하세요. 휠의 것보다 우선합니다([라이브러리를 찾는 방법](2))."
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.6.0` for the package 1.6.0), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
 msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.6.1` for the package 1.6.1), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
-msgstr "다른 곳(musl의 Linux, 2.34보다 오래된 glibc, 다른 프로세서)에서 pip은 sdist인 `kmipkit-X.Y.Z.tar.gz`를 사용합니다. 패키지만 설치하고 라이브러리는 설치하지 않습니다. `import kmipkit`은 동작하지만, 첫 `Client`나 `load_library()`는 패키지의 ABI인 `kmipkit_c`를 [찾을](1) 때까지 `OSError`를 일으킵니다. C 릴리스의 아카이브는 휠과 같은 시스템용으로 빌드하므로, 거기서는 릴리스의 태그(패키지 1.6.0에는 `c-v1.6.0`)에서 라이브러리를 소스로 빌드하고([아래](2)) `KMIPKIT_LIBRARY`로 파일을 지정합니다([패키지와 라이브러리](3))."
+msgstr "다른 곳(musl의 Linux, 2.34보다 오래된 glibc, 다른 프로세서)에서 pip은 sdist인 `kmipkit-X.Y.Z.tar.gz`를 사용합니다. 패키지만 설치하고 라이브러리는 설치하지 않습니다. `import kmipkit`은 동작하지만, 첫 `Client`나 `load_library()`는 패키지의 ABI인 `kmipkit_c`를 [찾을](1) 때까지 `OSError`를 일으킵니다. C 릴리스의 아카이브는 휠과 같은 시스템용으로 빌드하므로, 거기서는 릴리스의 태그(패키지 1.6.1에는 `c-v1.6.1`)에서 라이브러리를 소스로 빌드하고([아래](2)) `KMIPKIT_LIBRARY`로 파일을 지정합니다([패키지와 라이브러리](3))."
 
 #: docs/python/install.md
 msgid "Building the library"
@@ -502,10 +494,8 @@ msgid "Installs that commit. Tried with uv 0.13.13."
 msgstr "그 커밋을 설치합니다. uv 0.13.13으로 시도했습니다."
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "The same address with a release's tag, `...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
 msgid "The same address with a release's tag, `...KMIPKit@python-v1.6.1#subdirectory=bindings/python`"
-msgstr "릴리스의 태그가 있는 같은 주소, `...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
+msgstr "릴리스의 태그가 있는 같은 주소, `...KMIPKit@python-v1.6.1#subdirectory=bindings/python`"
 
 #: docs/python/install.md
 msgid "expected"
@@ -532,10 +522,8 @@ msgid "that every function the package needs is there, and refuses a library tha
 msgstr "패키지에 필요한 모든 함수가 있는지 확인하고, 하나라도 없는 라이브러리를 거부합니다: `... has no function kmip_...: it is not the KMIPKit library this package was generated for`."
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.6.0 (the C release `c-v1.6.0`, ABI 2) fits the package 1.6.0. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.6.0 (the C release `c-v1.6.1`, ABI 2) fits the package 1.6.1. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
-msgstr "패키지와 라이브러리는 ABI가 같고 라이브러리가 패키지의 생성에 쓴 릴리스이거나 더 새로운 것이면 함께 동작합니다([릴리스](1)). 둘의 버전은 각자의 것이며 같을 필요가 없습니다. 릴리스의 휠에는 그런 라이브러리가 들어 있습니다. sdist에서는 `kmipkit_c` 1.6.0(C 릴리스 `c-v1.6.0`, ABI 2)이 패키지 1.6.0과 맞습니다. 복제본에서는 둘 다 같은 체크아웃에서 빌드하는 것이 간단한 방법입니다. 패키지의 ABI라고 하면서 구조체의 레이아웃이 다른 라이브러리(고친 소스에서 따로 빌드한 것)는 이 확인으로 알 수 없습니다. 둘 다 한 복제본에서 빌드하세요."
+msgstr "패키지와 라이브러리는 ABI가 같고 라이브러리가 패키지의 생성에 쓴 릴리스이거나 더 새로운 것이면 함께 동작합니다([릴리스](1)). 둘의 버전은 각자의 것이며 같을 필요가 없습니다. 릴리스의 휠에는 그런 라이브러리가 들어 있습니다. sdist에서는 `kmipkit_c` 1.6.0(C 릴리스 `c-v1.6.1`, ABI 2)이 패키지 1.6.1과 맞습니다. 복제본에서는 둘 다 같은 체크아웃에서 빌드하는 것이 간단한 방법입니다. 패키지의 ABI라고 하면서 구조체의 레이아웃이 다른 라이브러리(고친 소스에서 따로 빌드한 것)는 이 확인으로 알 수 없습니다. 둘 다 한 복제본에서 빌드하세요."
 
 #: docs/python/install.md
 msgid "The library is loaded the first time something needs it (the first `Client`, `Item`, `Attributes`...), once per process. It is looked for in this order. A path that was given (1 or 2) is the only one tried; without one, the first of 3 and 4 that loads is used:"
@@ -566,10 +554,8 @@ msgid "`load_library()` with no argument loads it now from where it is looked fo
 msgstr "인수 없는 `load_library()`는 찾는 곳에서 지금 로드하므로, 프로그램이 첫 요청이 아니라 시작할 때 알게 됩니다. 경로가 있으면 그 파일만 사용합니다. 로드한 라이브러리는 프로세스가 끝날 때까지 남습니다. `load_library(path)`를 다시 호출하면 `RuntimeError`(`the KMIPKit library is already loaded`)를 일으키고, `load_library()`를 다시 호출하면 아무 일도 하지 않습니다."
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.6.0`; they are released apart and need not be."
 msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.6.1`; they are released apart and need not be."
-msgstr "`kmipkit.__version__`은 패키지의 버전(`pyproject.toml`에 있는 것), `library_version()`은 라이브러리의 버전, `abi_version()`은 라이브러리의 ABI입니다. 여기서 두 버전이 같은 것은 둘 다 `1.6.0`이기 때문입니다. 따로 릴리스하므로 같을 필요가 없습니다."
+msgstr "`kmipkit.__version__`은 패키지의 버전(`pyproject.toml`에 있는 것), `library_version()`은 라이브러리의 버전, `abi_version()`은 라이브러리의 ABI입니다. 여기서 두 버전이 같은 것은 둘 다 `1.6.1`이기 때문입니다. 따로 릴리스하므로 같을 필요가 없습니다."
 
 #: docs/python/install.md
 msgid "On Windows, the directory of the library is added to the DLL search path (`os.add_dll_directory`) before it is loaded, so that DLLs next to it (OpenSSL's) are found. On Linux and macOS the library finds OpenSSL as any program does."
@@ -596,10 +582,8 @@ msgid "Installing a wheel file you have"
 msgstr "가지고 있는 휠 파일 설치하기"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "A wheel is one file (`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
 msgid "A wheel is one file (`kmipkit-1.6.1-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
-msgstr "휠은 파일 하나입니다(`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`). 릴리스나 워크플로의 아티팩트에서 가져왔거나 위처럼 빌드한 것입니다. 경로로 프로젝트의 가상 환경에 설치하세요:"
+msgstr "휠은 파일 하나입니다(`kmipkit-1.6.1-py3-none-manylinux_2_34_x86_64.whl`). 릴리스나 워크플로의 아티팩트에서 가져왔거나 위처럼 빌드한 것입니다. 경로로 프로젝트의 가상 환경에 설치하세요:"
 
 #: docs/python/install.md
 msgid "(`uv pip install <file>.whl` and `uv add <file>.whl` do the same.) pip refuses a wheel whose platform tag is not the machine's (\"is not a supported wheel on this platform\"): take the one of your system."
@@ -706,16 +690,12 @@ msgid "The package and the C library it calls, from the root of the repository:"
 msgstr "저장소의 루트에서, 패키지와 그것이 호출하는 C 라이브러리:"
 
 #: bindings/python/examples/README.md
-#, fuzzy
-#| msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.6.0`): those of this directory on `main` may use what is not released yet."
 msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.6.1`): those of this directory on `main` may use what is not released yet."
-msgstr "`KMIPKIT_LIBRARY`는 라이브러리 파일을 지정합니다(Windows에서는 `kmipkit_c.dll`, macOS에서는 `libkmipkit_c.dylib`). 없으면 패키지는 자신의 사본을 찾은 다음 시스템에 설치된 것을 찾습니다([라이브러리를 찾는 방법](1)). 대신 PyPI의 패키지(`pip install kmipkit`, 안에 라이브러리가 있는 휠)를 쓰면 cargo도 `KMIPKIT_LIBRARY`도 필요 없지만, 예제는 그 릴리스의 태그(`python-v1.6.0`)에서 가져오세요. `main`에 있는 이 디렉터리의 예제는 아직 릴리스되지 않은 것을 사용할 수 있습니다."
+msgstr "`KMIPKIT_LIBRARY`는 라이브러리 파일을 지정합니다(Windows에서는 `kmipkit_c.dll`, macOS에서는 `libkmipkit_c.dylib`). 없으면 패키지는 자신의 사본을 찾은 다음 시스템에 설치된 것을 찾습니다([라이브러리를 찾는 방법](1)). 대신 PyPI의 패키지(`pip install kmipkit`, 안에 라이브러리가 있는 휠)를 쓰면 cargo도 `KMIPKIT_LIBRARY`도 필요 없지만, 예제는 그 릴리스의 태그(`python-v1.6.1`)에서 가져오세요. `main`에 있는 이 디렉터리의 예제는 아직 릴리스되지 않은 것을 사용할 수 있습니다."
 
 #: bindings/python/examples/README.md
-#, fuzzy
-#| msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.rs` then sends the subject in Cosmian's own structure. For `profiles.rs`: the profile of the second server; the first has none."
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Eviden KMS's own structure. For `profiles.py`: the profile of the second server; the first has none."
-msgstr "서버 프로필의 제품과 버전. 그 서버이면 `Cosmian KMS 5.30.0`([프로필](1)): 모든 예제가 이것으로 연결하며, `certificate.rs`는 주체를 Cosmian 자체의 구조체로 보냅니다. `profiles.rs`에서는 두 번째 서버의 프로필이며, 첫 번째 서버에는 없습니다."
+msgstr "서버 프로필의 제품과 버전. 그 서버이면 `Cosmian KMS 5.30.0`([프로필](1)): 모든 예제가 이것으로 연결하며, `certificate.py`는 주체를 Eviden KMS 자체의 구조체로 보냅니다. `profiles.py`에서는 두 번째 서버의 프로필이며, 첫 번째 서버에는 없습니다."
 
 #: bindings/python/examples/README.md
 msgid "none, standard KMIP (`profiles.py`: `Cosmian KMS 5.30.0`)"
@@ -774,10 +754,8 @@ msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 a
 msgstr "Python 3.10 이상을 위한 Key Management Interoperability Protocol(KMIP 2.0, 2.1, 3.0) 클라이언트: TLS나 HTTPS로, TTLV, JSON, XML로 하는 명세의 모든 작업, 배치, 스레드를 위한 연결 풀, `asyncio`를 위한 비동기 풀, 서버가 클라이언트에 보내는 것에 대한 응답. 기본적으로 KMIP가 정한 대로 씁니다. KMIP가 허용하는 형식 중 일부만 읽는 서버에는 그 **프로필**(`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`)이나 연결, 호출 하나, 배치의 설정으로 맞추므로, 한 프로그램이 같은 코드로 여러 서버와 통신합니다. `client.detect_profile()`은 서버에 어떤 프로필이 필요한지 묻고, 라이브러리에 없는 프로필은 실행 중에 파일에서 불러옵니다. KMIPKit의 네이티브 라이브러리(C 인터페이스가 있는 Rust)를 `ctypes`로 호출하며, 패키지에 다른 의존성은 없습니다."
 
 #: bindings/python/README.md
-#, fuzzy
-#| msgid "Version 1.6.0 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.6.0` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
 msgid "Version 1.6.1 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.6.1` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
-msgstr "버전 1.6.0(첫 안정 릴리스는 1.0.0), 유지 관리자 한 명. GitHub에 `python-v1.6.0`로 릴리스되며, 거기서 릴리스 워크플로가 sdist와 휠을 여기에 게시합니다([릴리스](1)). 바뀌는 것은 [변경 이력](2)에 있습니다. MAJOR 버전만 프로그램의 호환성을 깹니다. 단, MINOR가 더 엄격해질 수는 있습니다([안정성](3))."
+msgstr "버전 1.6.1(첫 안정 릴리스는 1.0.0), 유지 관리자 한 명. GitHub에 `python-v1.6.1`로 릴리스되며, 거기서 릴리스 워크플로가 sdist와 휠을 여기에 게시합니다([릴리스](1)). 바뀌는 것은 [변경 이력](2)에 있습니다. MAJOR 버전만 프로그램의 호환성을 깹니다. 단, MINOR가 더 엄격해질 수는 있습니다([안정성](3))."
 
 #: bindings/python/README.md
 msgid "A wheel carries the native library, with OpenSSL built in, for:"
@@ -932,10 +910,8 @@ msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as c
 msgstr "`Options.check_tls`는 연결할 때처럼 파일을 읽고 모두 OpenSSL에 넘기며 아무것도 보관하지 않습니다. 아무것도 보내지 않고 이름도 조회하지 않으므로, 프로그램은 시작할 때 구성에서 잘못된 것을 알릴 수 있습니다. 1.6.0부터는 호스트를 생략할 수 있습니다:"
 
 #: docs/python/connecting.md
-#, fuzzy
-#| msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"
 msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Eviden KMS, formerly Cosmian KMS: 9998):"
-msgstr "기본적으로 메시지는 바로 TLS로 하는 TTLV입니다. 서버는 KMIP를 HTTPS 요청으로도, JSON이나 XML로도 제공할 수 있습니다. 지정하지 않으면 포트는 TLS에서처럼 5696입니다. 서버의 HTTPS 포트는 다를 수 있습니다(Cosmian KMS: 9998):"
+msgstr "기본적으로 메시지는 바로 TLS로 하는 TTLV입니다. 서버는 KMIP를 HTTPS 요청으로도, JSON이나 XML로도 제공할 수 있습니다. 지정하지 않으면 포트는 TLS에서처럼 5696입니다. 서버의 HTTPS 포트는 다를 수 있습니다(Eviden KMS(구 Cosmian KMS): 9998):"
 
 #: docs/python/connecting.md
 msgid "Send each message in an HTTPS POST request."
@@ -966,10 +942,8 @@ msgid "Four levels decide what a message uses, the most specific first: a [`Call
 msgstr "메시지가 무엇을 사용할지는 네 단계가 정하며, 가장 구체적인 것이 먼저입니다: [`Call`](1)(또는 [`Batch`](2)), 그다음 `Options`, 프로필, 표준. 프로필과 함께 설정한 `Options`의 필드는 프로필이 그에 대해 말하는 것보다 우선합니다. `call=Call(mask_names=MaskNames.BY_NAME)`은 요청 하나만 바꿉니다."
 
 #: docs/python/connecting.md
-#, fuzzy
-#| msgid "The whole program, `examples/profiles.py`: two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, the same code for both, and one request with a setting of its own. It is the same program in every language ([profiles.md](1)), and runs against the test server of the repository, its HTTPS port as the second server ([the examples](2)):"
 msgid "The whole program, `examples/profiles.py`: two servers, one as KMIP says and one with the profile of Eviden KMS 5.30.0, the same code for both, and one request with a setting of its own. It is the same program in every language ([profiles.md](1)), and runs against the test server of the repository, its HTTPS port as the second server ([the examples](2)):"
-msgstr "전체 프로그램 `examples/profiles.py`: 서버 두 개, 하나는 KMIP가 정한 대로, 하나는 Cosmian KMS 5.30.0의 프로필로, 둘에 같은 코드, 그리고 자체 설정이 있는 요청 하나. 모든 언어에서 같은 프로그램이며([profiles.md](1)), 저장소의 테스트 서버를 상대로 그 HTTPS 포트를 두 번째 서버로 삼아 실행합니다([예제](2)):"
+msgstr "전체 프로그램 `examples/profiles.py`: 서버 두 개, 하나는 KMIP가 정한 대로, 하나는 Eviden KMS 5.30.0의 프로필로, 둘에 같은 코드, 그리고 자체 설정이 있는 요청 하나. 모든 언어에서 같은 프로그램이며([profiles.md](1)), 저장소의 테스트 서버를 상대로 그 HTTPS 포트를 두 번째 서버로 삼아 실행합니다([예제](2)):"
 
 #: docs/python/connecting.md
 msgid "`Profile.find` knows only the versions a profile was prepared for: another is `InvalidArgument`, whose message names the ones it knows ([troubleshooting](1)). Which profiles exist, what each sets and why, and the same names in the other languages: [profiles.md](2)."
@@ -2068,16 +2042,12 @@ msgid "Make a key pair (RSA, elliptic curve) or derive a key"
 msgstr "키 쌍(RSA, 타원 곡선) 만들기, 또는 키 파생하기"
 
 #: docs/python/keys.md
-#, fuzzy
-#| msgid "A key on a KMIP server has a *state*. It is created Pre-Active (nobody can use it yet), becomes Active, and is revoked (Deactivated or Compromised) when it is retired. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(key_id, reason.to_item())` does the right thing in every state (below)."
 msgid "A key on a KMIP server has a *state*. It is created Pre-Active (nobody can use it yet), becomes Active, and is revoked (Deactivated or Compromised) when it is retired. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Eviden KMS (formerly Cosmian KMS) 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Eviden KMS 5.30.0 does), and it can then be destroyed without revoking it. Eviden KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(key_id, reason.to_item())` does the right thing in every state (below)."
-msgstr "KMIP 서버의 키에는 *상태*가 있습니다. Pre-Active로 만들어지고(아직 아무도 사용할 수 없음), Active가 되며, 사용을 끝낼 때 폐기합니다(Deactivated나 Compromised). KMIP는 Pre-Active나 Deactivated 상태의 객체만 파기하고(KMIP 2.1 §6.1.15), Compromised인 것은 Destroyed Compromised가 됩니다(상태 모델, §4.57). 따라서 Active인 키는 먼저 사용을 끝냅니다(*Revoke*, 또는 KMIP 3.0에서는 *Deactivate*). 이렇게 하면 모든 서버에서 동작합니다. 라이브러리는 상태를 확인하지 않으며 서버가 확인합니다. 이 규칙을 강제하지 않는 서버도 있을 수 있습니다. Cosmian KMS 5.30.0은 강제합니다([검증](1)에서 *Wrong Key Lifecycle State*로 거부함). KMIP는 *Re-key*가 이전 키의 상태를 바꾼다고 정하지 않습니다. 어떤 서버는 Re-key 뒤에 이전 키를 Deactivated로 두며(Cosmian KMS 5.30.0이 그렇습니다), 그러면 폐기하지 않고 파기할 수 있습니다. Cosmian KMS 5.30.0은 사유가 침해가 아니면 아직 Pre-Active인 키의 폐기도 거부합니다. `client.retire(key_id, reason.to_item())`은 모든 상태에서 올바른 일을 합니다(아래 참고)."
+msgstr "KMIP 서버의 키에는 *상태*가 있습니다. Pre-Active로 만들어지고(아직 아무도 사용할 수 없음), Active가 되며, 사용을 끝낼 때 폐기합니다(Deactivated나 Compromised). KMIP는 Pre-Active나 Deactivated 상태의 객체만 파기하고(KMIP 2.1 §6.1.15), Compromised인 것은 Destroyed Compromised가 됩니다(상태 모델, §4.57). 따라서 Active인 키는 먼저 사용을 끝냅니다(*Revoke*, 또는 KMIP 3.0에서는 *Deactivate*). 이렇게 하면 모든 서버에서 동작합니다. 라이브러리는 상태를 확인하지 않으며 서버가 확인합니다. 이 규칙을 강제하지 않는 서버도 있을 수 있습니다. Eviden KMS(구 Cosmian KMS) 5.30.0은 강제합니다([검증](1)에서 *Wrong Key Lifecycle State*로 거부함). KMIP는 *Re-key*가 이전 키의 상태를 바꾼다고 정하지 않습니다. 어떤 서버는 Re-key 뒤에 이전 키를 Deactivated로 두며(Eviden KMS 5.30.0이 그렇습니다), 그러면 폐기하지 않고 파기할 수 있습니다. Eviden KMS 5.30.0은 사유가 침해가 아니면 아직 Pre-Active인 키의 폐기도 거부합니다. `client.retire(key_id, reason.to_item())`은 모든 상태에서 올바른 일을 합니다(아래 참고)."
 
 #: docs/python/keys.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(&key)` gives the key ([D17](1))."
 msgid "Eviden KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(unique_identifier=key_id)` gives the key ([D17](1))."
-msgstr "Cosmian KMS 5.30.0은 Deactivated인 키의 *Get*도 거부하므로, Re-key할 때마다 이전 키의 것도 거부합니다: *Permission Denied*, `DENIED`. 클라이언트의 신원이 아니라 서버의 정책 때문이며, 오류의 힌트가 둘 다 말합니다. `client.export(&key)`로 키를 얻습니다([D17](1))."
+msgstr "Eviden KMS 5.30.0은 Deactivated인 키의 *Get*을 거부하므로, Re-key할 때마다 이전 키의 것도 거부합니다: *Permission Denied*, `DENIED`. 클라이언트의 신원이 아니라 서버의 정책 때문이며, 오류의 힌트가 둘 다 말합니다. `client.export(unique_identifier=key_id)`로 키를 얻습니다([D17](1))."
 
 #: docs/python/keys.md
 msgid "Each call is a shortcut of the Rust client, with its name and its arguments ([shortcuts](1)): `create_aes_key` is a *Create* of a *Symmetric Key* whose attributes are *Cryptographic Algorithm* AES, *Cryptographic Length*, then the *Name* and the *Cryptographic Usage Mask*. `create_symmetric_key(algorithm, length)` is the same for any algorithm, and `create(object_type, attributes=...)` takes the attributes as a list ([how lists are built](2))."
@@ -2196,10 +2166,8 @@ msgid "A certificate is a managed object like a key. The server issues one for a
 msgstr "인증서는 키처럼 관리 객체입니다. 서버는 *Certify*로 공개 키의 인증서를 발급합니다:"
 
 #: docs/python/keys.md
-#, fuzzy
-#| msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why that key was made with *Certificate Sign*. A certificate request made elsewhere is given as `certificate_request_type` and `certificate_request_value` instead of the public key. Servers differ in how they read the subject: Cosmian KMS 5.30.0 refuses the attributes of KMIP for it and reads a structure of its own, `Cosmian.CertificateAttributes` of `kmipkit.vendors` ([vendors](1)), which [`certificate.py`](2) sends when `KMIP_PROFILE` names Cosmian KMS (`\"Cosmian KMS 5.30.0\"`)."
 msgid "The request names no authority, and KMIP leaves to the server which one signs then. Eviden KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why that key was made with *Certificate Sign*. A certificate request made elsewhere is given as `certificate_request_type` and `certificate_request_value` instead of the public key. Servers differ in how they read the subject: Eviden KMS 5.30.0 refuses the attributes of KMIP for it and reads a structure of its own, `Cosmian.CertificateAttributes` of `kmipkit.vendors` ([vendors](1)), which [`certificate.py`](2) sends when `KMIP_PROFILE` names Eviden KMS (`\"Cosmian KMS 5.30.0\"`)."
-msgstr "요청은 인증 기관을 지정하지 않으며, 그때 어느 것이 서명할지는 KMIP가 서버에 맡깁니다. Cosmian KMS 5.30.0은 같은 쌍의 개인 키로 서명하므로(자체 서명) 그 키를 *Certificate Sign*으로 만들었습니다. 다른 곳에서 만든 인증서 요청은 공개 키 대신 `certificate_request_type`과 `certificate_request_value`로 줍니다. 주체를 읽는 방식은 서버마다 다릅니다. Cosmian KMS 5.30.0은 이를 위한 KMIP의 속성을 거부하고 자체 구조체인 `kmipkit.vendors`의 `Cosmian.CertificateAttributes`를 읽으며([벤더](1)), `KMIP_PROFILE`이 Cosmian KMS(`\"Cosmian KMS 5.30.0\"`)를 지정하면 [`certificate.py`](2)가 이를 보냅니다."
+msgstr "요청은 인증 기관을 지정하지 않으며, 그때 어느 것이 서명할지는 KMIP가 서버에 맡깁니다. Eviden KMS 5.30.0은 같은 쌍의 개인 키로 서명하므로(자체 서명) 그 키를 *Certificate Sign*으로 만들었습니다. 다른 곳에서 만든 인증서 요청은 공개 키 대신 `certificate_request_type`과 `certificate_request_value`로 줍니다. 주체를 읽는 방식은 서버마다 다릅니다. Eviden KMS 5.30.0은 이를 위한 KMIP의 속성을 거부하고 자체 구조체인 `kmipkit.vendors`의 `Cosmian.CertificateAttributes`를 읽으며([벤더](1)), `KMIP_PROFILE`이 Eviden KMS(`\"Cosmian KMS 5.30.0\"`)를 지정하면 [`certificate.py`](2)가 이를 보냅니다."
 
 #: docs/python/cryptography.md
 msgid "The server encrypts, decrypts, signs, verifies, computes MACs and hashes and makes random bytes with keys that never leave it. On this page nothing is computed in Python or in the library: they send the data and return what the server answered. To encrypt in the program, with a key that a key of the server protects, use the [envelope](1). The programs are [`encrypt.py`](2) and [`sign.py`](3)."
@@ -2846,16 +2814,12 @@ msgid "No server has every operation. `client.query(query_functions=[QueryFuncti
 msgstr "모든 작업이 있는 서버는 없습니다. `client.query(query_functions=[QueryFunction.QUERY_OPERATIONS])`는 서버가 한다고 말하는 것을 나열하고([연결](1)), [검증 모음](2)이 이를 시험합니다."
 
 #: docs/python/troubleshooting.md
-#, fuzzy
-#| msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
 msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Eviden KMS (formerly Cosmian KMS) 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(unique_identifier=key_id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
-msgstr "사용자가 그 객체에 그 일을 할 수 없거나(인증서나 자격 증명), 객체가 다른 사용자의 것입니다. 또는 서버의 정책이 객체의 상태 때문에 거부합니다. Cosmian KMS 5.30.0은 *Re-key*할 때마다 남는 Deactivated인 키의 *Get*을 거부하고, `client.export(id)`로 줍니다([D17](1)). 힌트는 두 원인을 모두 말합니다. 상태에 대해 서버가 이 두 사유 중 어느 것을 주는지는 다를 수 있습니다."
+msgstr "사용자가 그 객체에 그 일을 할 수 없거나(인증서나 자격 증명), 객체가 다른 사용자의 것입니다. 또는 서버의 정책이 객체의 상태 때문에 거부합니다. Eviden KMS(구 Cosmian KMS) 5.30.0은 *Re-key*할 때마다 남는 Deactivated인 키의 *Get*을 거부하고, `client.export(unique_identifier=key_id)`로 줍니다([D17](1)). 힌트는 두 원인을 모두 말합니다. 상태에 대해 서버가 이 두 사유 중 어느 것을 주는지는 다를 수 있습니다."
 
 #: docs/python/troubleshooting.md
-#, fuzzy
-#| msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `vendors::cosmian::CertificateAttributes`, given as an attribute (`.attribute(subject)`) ([vendors](1)). The hint says so, and names the profile if the connection has none."
 msgid "Eviden KMS 5.30.0 reads the subject of *Certify* only from its own structure, `kmipkit.vendors.Cosmian.CertificateAttributes(...).to_item()`, given as an attribute ([vendors](1)). The hint says so, and names the profile if the connection has none."
-msgstr "Cosmian KMS 5.30.0은 *Certify*의 주체를, 속성으로 주는(`.attribute(subject)`) 자체 구조체 `vendors::cosmian::CertificateAttributes`에서만 읽습니다([벤더](1)). 힌트가 그렇게 말하며, 연결에 프로필이 없으면 프로필도 알려 줍니다."
+msgstr "Eviden KMS 5.30.0은 *Certify*의 주체를, 속성으로 주는 자체 구조체 `kmipkit.vendors.Cosmian.CertificateAttributes(...).to_item()`에서만 읽습니다([벤더](1)). 힌트가 그렇게 말하며, 연결에 프로필이 없으면 프로필도 알려 줍니다."
 
 #: docs/python/troubleshooting.md
 msgid "How to read the reason in code: [exceptions](1)."
@@ -4730,10 +4694,8 @@ msgid "What the package has"
 msgstr "패키지에 있는 것"
 
 #: docs/python/vendors.md
-#, fuzzy
-#| msgid "`kmipkit.vendors` has a class per product the library has the tables of, generated from them (`vendors/` in the repository): today one, `Cosmian`, for Cosmian KMS (1 tag and 26 values in 7 enumerations, read from its sources at version 5.30.0)."
 msgid "`kmipkit.vendors` has a class per product the library has the tables of, generated from them (`vendors/` in the repository): today one, `Cosmian`, for Eviden KMS (formerly Cosmian KMS) (1 tag and 26 values in 7 enumerations, read from its sources at version 5.30.0)."
-msgstr "`kmipkit.vendors`에는 라이브러리에 표가 있는 제품마다, 그 표(저장소의 `vendors/`)에서 생성한 클래스가 있습니다. 현재는 Cosmian KMS의 `Cosmian` 하나입니다(태그 1개와 열거형 7개의 값 26개. 버전 5.30.0의 소스에서 읽음)."
+msgstr "`kmipkit.vendors`에는 라이브러리에 표가 있는 제품마다, 그 표(저장소의 `vendors/`)에서 생성한 클래스가 있습니다. 현재는 Eviden KMS(구 Cosmian KMS)의 `Cosmian` 하나입니다(태그 1개와 열거형 7개의 값 26개. 버전 5.30.0의 소스에서 읽음)."
 
 #: docs/python/vendors.md
 msgid "Its name, `\"Cosmian KMS\"`, as `Options.vendors` takes it."
@@ -4772,10 +4734,8 @@ msgid "`tag_name` and `value_name` name what the specification defines, so they 
 msgstr "`tag_name`과 `value_name`은 명세가 정의하는 것의 이름을 주므로, 벤더의 숫자이면 `None`을 줍니다."
 
 #: docs/python/vendors.md
-#, fuzzy
-#| msgid "A list of attributes takes one with `add_vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each a `VendorAttributeName`, a pair with its vendor ([the list](1)). A certificate that is valid for a year:"
 msgid "A list of attributes takes one with `add_vendor_attribute(name, value)`. The names of Eviden KMS are constants, each a `VendorAttributeName`, a pair with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr "속성 목록은 `add_vendor_attribute(name, value)`로 하나를 받습니다. Cosmian KMS의 이름은 상수이며, 각각 벤더와의 쌍인 `VendorAttributeName`입니다([목록](1)). 1년 동안 유효한 인증서:"
+msgstr "속성 목록은 `add_vendor_attribute(name, value)`로 하나를 받습니다. Eviden KMS의 이름은 상수이며, 각각 벤더와의 쌍인 `VendorAttributeName`입니다([목록](1)). 1년 동안 유효한 인증서:"
 
 #: docs/python/vendors.md
 msgid "Integer: 32 bits"
@@ -4790,16 +4750,12 @@ msgid "For a server that was given another vendor, write the pair: `(\"other\", 
 msgstr "다른 벤더를 지정한 서버에는 쌍을 쓰세요: `(\"other\", Cosmian.Attribute.TAG.attribute_name)`."
 
 #: docs/python/vendors.md
-#, fuzzy
-#| msgid "*Certify* takes the subject and issuer of the certificate as attributes of KMIP, one per field (*Certificate Subject CN* and the others, KMIP 2.1 §4.6): what other servers read, and what `Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)` sends. Cosmian KMS 5.30.0 refuses them (\"the subject name is not found in the attributes\") and reads a structure of its own instead, its *Certificate Attributes* (tag `0x540001`) with all 24 fields. `Cosmian.CertificateAttributes` builds it: a field is a keyword argument named as the attribute of KMIP (`subject_cn`, `subject_o`, ..., `issuer_dn_qualifier`), each empty unless given, and `to_item()` gives the structure for `add_item`."
 msgid "*Certify* takes the subject and issuer of the certificate as attributes of KMIP, one per field (*Certificate Subject CN* and the others, KMIP 2.1 §4.6): what other servers read, and what `Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)` sends. Eviden KMS 5.30.0 refuses them (\"the subject name is not found in the attributes\") and reads a structure of its own instead, its *Certificate Attributes* (tag `0x540001`) with all 24 fields. `Cosmian.CertificateAttributes` builds it: a field is a keyword argument named as the attribute of KMIP (`subject_cn`, `subject_o`, ..., `issuer_dn_qualifier`), each empty unless given, and `to_item()` gives the structure for `add_item`."
-msgstr "*Certify*는 인증서의 주체와 발급자를 필드마다 하나씩인 KMIP의 속성(*Certificate Subject CN* 등, KMIP 2.1 §4.6)으로 받습니다. 다른 서버가 읽는 것이고, `Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)`가 보내는 것입니다. Cosmian KMS 5.30.0은 이를 거부하고(\"the subject name is not found in the attributes\") 대신 필드 24개가 모두 있는 자체 구조체 *Certificate Attributes*(태그 `0x540001`)를 읽습니다. `Cosmian.CertificateAttributes`가 이를 만듭니다. 필드는 KMIP 속성의 이름을 딴 키워드 인수이고(`subject_cn`, `subject_o`, ..., `issuer_dn_qualifier`), 주지 않으면 각각 비어 있으며, `to_item()`이 `add_item`에 넣을 구조체를 줍니다."
+msgstr "*Certify*는 인증서의 주체와 발급자를 필드마다 하나씩인 KMIP의 속성(*Certificate Subject CN* 등, KMIP 2.1 §4.6)으로 받습니다. 다른 서버가 읽는 것이고, `Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)`가 보내는 것입니다. Eviden KMS 5.30.0은 이를 거부하고(\"the subject name is not found in the attributes\") 대신 필드 24개가 모두 있는 자체 구조체 *Certificate Attributes*(태그 `0x540001`)를 읽습니다. `Cosmian.CertificateAttributes`가 이를 만듭니다. 필드는 KMIP 속성의 이름을 딴 키워드 인수이고(`subject_cn`, `subject_o`, ..., `issuer_dn_qualifier`), 주지 않으면 각각 비어 있으며, `to_item()`이 `add_item`에 넣을 구조체를 줍니다."
 
 #: docs/python/vendors.md
-#, fuzzy
-#| msgid "[`certificate.py`](1) sends it when `KMIP_PROFILE` names Cosmian KMS (`\"Cosmian KMS 5.30.0\"`). It is the library's adaptation to one server, recorded with the others in [interop.md](2); nothing sends it unless the program does."
 msgid "[`certificate.py`](1) sends it when `KMIP_PROFILE` names Eviden KMS (`\"Cosmian KMS 5.30.0\"`). It is the library's adaptation to one server, recorded with the others in [interop.md](2); nothing sends it unless the program does."
-msgstr "`KMIP_PROFILE`이 Cosmian KMS(`\"Cosmian KMS 5.30.0\"`)를 지정하면 [`certificate.py`](1)가 이를 보냅니다. 한 서버에 맞춘 라이브러리의 적응이며, 다른 것들과 함께 [interop.md](2)에 기록되어 있습니다. 프로그램이 보내지 않으면 아무것도 이를 보내지 않습니다."
+msgstr "`KMIP_PROFILE`이 Eviden KMS(`\"Cosmian KMS 5.30.0\"`)를 지정하면 [`certificate.py`](1)가 이를 보냅니다. 한 서버에 맞춘 라이브러리의 적응이며, 다른 것들과 함께 [interop.md](2)에 기록되어 있습니다. 프로그램이 보내지 않으면 아무것도 이를 보내지 않습니다."
 
 #: docs/python/vendors.md
 msgid "`Options(vendors=[...])`, or `client.add_vendor(...)` on a client already made, says which products the server is: a name (`\"Cosmian KMS\"`, or `\"cosmian\"`, its first word) or a `Vendor(product, version)`. It never changes what a request means. It is what:"
@@ -4818,10 +4774,8 @@ msgid "with `extension_names=ExtensionNames.BY_NAME`, writes its items by name i
 msgstr "`extension_names=ExtensionNames.BY_NAME`이면 JSON과 XML에서 그 항목을 이름으로 씁니다(기본값 `ExtensionNames.HEXADECIMAL`이 표준의 형식임)."
 
 #: docs/python/vendors.md
-#, fuzzy
-#| msgid "with a `version`, refuses before sending what that version of the product does not have (`InvalidRequest`). Cosmian's rows are all marked verified at 5.30.0, which says nothing of older versions, so none is refused for being older."
 msgid "with a `version`, refuses before sending what that version of the product does not have (`InvalidRequest`). Eviden KMS's rows are all marked verified at 5.30.0, which says nothing of older versions, so none is refused for being older."
-msgstr "`version`이 있으면 제품의 그 버전에 없는 것을 보내기 전에 거부합니다(`InvalidRequest`). Cosmian의 행은 모두 5.30.0에서 확인했다고 표시되어 있으며 더 오래된 버전에 대해서는 아무것도 말하지 않으므로, 더 오래되었다는 이유로 거부하는 것은 없습니다."
+msgstr "`version`이 있으면 제품의 그 버전에 없는 것을 보내기 전에 거부합니다(`InvalidRequest`). Eviden KMS의 행은 모두 5.30.0에서 확인했다고 표시되어 있으며 더 오래된 버전에 대해서는 아무것도 말하지 않으므로, 더 오래되었다는 이유로 거부하는 것은 없습니다."
 
 #: docs/python/vendors.md
 msgid "`client.add_vendor(...)` does all of this from the call on, for every exchange: the product's names in JSON and XML are read, and written with `ExtensionNames.BY_NAME`, as with a vendor of `Options(vendors=[...])` from the start."
@@ -5708,16 +5662,12 @@ msgid "What can be relied on today, and what can change. The project's releases 
 msgstr "지금 의지할 수 있는 것과 바뀔 수 있는 것을 설명합니다. 프로젝트의 릴리스와 모든 언어에 적용되는 약속은 [릴리스](1)와 [거버넌스](2)에 있습니다. 패키지의 바탕인 C 인터페이스에는 자체 페이지인 [C의 안정성](3)이 있으며, 거기서 말하는 모든 것이 여기에도 적용됩니다."
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "`1.6.0`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.6.0` today) and its ABI (`kmipkit.abi_version()`, `2`)."
 msgid "`1.6.1`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.6.1` today) and its ABI (`kmipkit.abi_version()`, `2`)."
-msgstr "`1.6.0`: `kmipkit.__version__`과 `pyproject.toml`의 `version`(다르면 `cargo xtask check`가 실패함). 패키지 자체의 것입니다. 네이티브 라이브러리에는 자체 버전(`kmipkit.library_version()`, 현재 `1.6.0`)과 ABI(`kmipkit.abi_version()`, `2`)가 있습니다."
+msgstr "`1.6.1`: `kmipkit.__version__`과 `pyproject.toml`의 `version`(다르면 `cargo xtask check`가 실패함). 패키지 자체의 것입니다. 네이티브 라이브러리에는 자체 버전(`kmipkit.library_version()`, 현재 `1.6.1`)과 ABI(`kmipkit.abi_version()`, `2`)가 있습니다."
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `python-v1.6.0`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0 and 1.6.1, tagged `python-v1.6.1`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
-msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0. 태그는 `python-v1.6.0`. 릴리스 워크플로가 각각 sdist와, 안에 라이브러리가 있는 플랫폼마다의 휠을 빌드하고([릴리스](1)) PyPI에 게시하며, `pip install kmipkit`이 거기서 가져옵니다([설치](2))."
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0, 1.6.1. 태그는 `python-v1.6.1`. 릴리스 워크플로가 각각 sdist와, 안에 라이브러리가 있는 플랫폼마다의 휠을 빌드하고([릴리스](1)) PyPI에 게시하며, `pip install kmipkit`이 거기서 가져옵니다([설치](2))."
 
 #: docs/python/stability.md
 msgid "Classifier"
@@ -5744,10 +5694,8 @@ msgid "The package describes every function and structure of the native library 
 msgstr "패키지는 라이브러리의 한 바이너리 인터페이스, 즉 ABI(`kmipkit._ffi.KMIP_ABI_VERSION`, `2`)를 위해, C 헤더에서 생성한 표로 네이티브 라이브러리의 모든 함수와 구조체를 `ctypes`에 기술합니다([내부 구조](1)). 라이브러리를 로드할 때 그 ABI(`kmip_abi_version()`)가 패키지의 것인지와 필요한 모든 함수가 있는지 확인하고, ABI가 다르거나 함수가 없는 라이브러리를 거부합니다(`load_library(check_abi=False)`는 다른 ABI의 라이브러리도 받아들임)([문제 해결](2))."
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.6.0, the tag `c-v1.6.0`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.6.1, the tag `c-v1.6.1`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
-msgstr "패키지와 라이브러리는 ABI가 같고 라이브러리가 패키지의 생성에 쓴 릴리스이거나 더 새로운 것이면 함께 동작합니다([릴리스](1)). 릴리스의 휠 안에는 그런 라이브러리가 들어 있습니다. sdist나 복제본을 쓰면 **패키지의 설치와 라이브러리의 빌드를 같은 체크아웃에서 하고**(sdist 1.6.0에는 태그 `c-v1.6.0`), 둘 다 함께 다시 빌드하세요. 패키지의 ABI라고 하면서 구조체의 레이아웃이 다른 라이브러리(고친 소스에서 따로 빌드했거나 확인을 끄고 로드한 것)는 로드된 다음 메모리를 잘못 읽거나 씁니다. 이를 확인할 수 있는 것은 없습니다."
+msgstr "패키지와 라이브러리는 ABI가 같고 라이브러리가 패키지의 생성에 쓴 릴리스이거나 더 새로운 것이면 함께 동작합니다([릴리스](1)). 릴리스의 휠 안에는 그런 라이브러리가 들어 있습니다. sdist나 복제본을 쓰면 **패키지의 설치와 라이브러리의 빌드를 같은 체크아웃에서 하고**(sdist 1.6.1에는 태그 `c-v1.6.1`), 둘 다 함께 다시 빌드하세요. 패키지의 ABI라고 하면서 구조체의 레이아웃이 다른 라이브러리(고친 소스에서 따로 빌드했거나 확인을 끄고 로드한 것)는 로드된 다음 메모리를 잘못 읽거나 씁니다. 이를 확인할 수 있는 것은 없습니다."
 
 #: docs/python/stability.md
 msgid "The numbers of `Status` and the exception class of each"
