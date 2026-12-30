@@ -1339,29 +1339,51 @@ async function gcmWithoutTagLength(s: Session): Promise<boolean> {
   if (identifier === null) return false;
   const plaintext = kit.kitBytes(51, 45);
   const iv = kit.kitBytes(52, 12);
-  const { tagLength: _, ...parameters } = aesMode(M.GCM);
-  const encrypted = await s.go(
-    'Encrypt',
-    new EncryptRequest({
-      uniqueIdentifier: identifier,
-      cryptographicParameters: cryptographicParameters(parameters),
-      data: plaintext,
-      ivCounterNonce: iv,
-    }),
-  );
+  const sealed = local.ok(s, local.seal('aes-256-gcm', material, iv, Buffer.alloc(0), plaintext));
+  if (sealed === null) return false;
+  const [ciphertext, expected] = sealed;
+  const none = Buffer.alloc(0);
+  const { tagLength, ...without } = aesMode(M.GCM);
+  const encrypt = (parameters: ReturnType<typeof aesMode>) =>
+    s.go(
+      'Encrypt',
+      new EncryptRequest({
+        uniqueIdentifier: identifier,
+        cryptographicParameters: cryptographicParameters(parameters),
+        data: plaintext,
+        ivCounterNonce: iv,
+      }),
+    );
+  // Without this, a server that has no AES-GCM would pass.
+  const whole = await encrypt({ ...without, tagLength });
+  if (
+    whole === null ||
+    !s.ensure(
+      local.same(whole.data ?? none, ciphertext) &&
+        local.same(whole.authenticatedEncryptionTag ?? none, expected),
+      'with a Tag Length, it is not what OpenSSL computes',
+    )
+  ) {
+    return false;
+  }
+  const encrypted = await encrypt(without);
   if (encrypted === null) {
     if (!s.wasRefused()) return false;
     s.note(`refused with ${s.refusalReason()}: KMIP 2.1 (4.16) says that it SHALL be provided`);
     s.forgive();
     return true;
   }
-  const sealed = local.ok(s, local.seal('aes-256-gcm', material, iv, Buffer.alloc(0), plaintext));
-  if (sealed === null) return false;
-  const tag = encrypted.authenticatedEncryptionTag ?? Buffer.alloc(0);
+  const tag = encrypted.authenticatedEncryptionTag ?? none;
   s.note(`the server takes it, with a tag of ${tag.length} bytes`);
-  return s.ensure(
-    tag.length >= 4 && local.same(sealed[1].subarray(0, tag.length), tag),
-    'the tag is not the one OpenSSL computes',
+  return (
+    s.ensure(
+      local.same(encrypted.data ?? none, ciphertext),
+      'the ciphertext is not the one OpenSSL computes',
+    ) &&
+    s.ensure(
+      tag.length >= 4 && local.same(expected.subarray(0, tag.length), tag),
+      'the tag is not the one OpenSSL computes',
+    )
   );
 }
 
@@ -1408,8 +1430,9 @@ async function symmetricEncryption(s: Session): Promise<void> {
   }
   // What a server does then says something of it, and is no failure.
   // [encryption/aes-gcm]
-  // Without the Tag Length, which KMIP says has to be given with GCM, the server refuses, or gives
-  // the tag that OpenSSL computes, whole or its start.
+  // With the Tag Length, the server gives the ciphertext and the tag that OpenSSL computes. Without
+  // it, which KMIP says has to be given with GCM, it refuses, or gives the same ciphertext and that
+  // tag, whole or its start.
   // KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Cryptographic Parameters (4.16 in 2.0 and
   // 2.1, 4.18 in 3.0).
   // It sends, in KMIP 2.1:
@@ -1419,6 +1442,7 @@ async function symmetricEncryption(s: Session): Promise<void> {
   //     <CryptographicParameters>
   //       <BlockCipherMode type="Enumeration" value="GCM"/>
   //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+  //       <TagLength type="Integer" value="16"/>
   //     </CryptographicParameters>
   //     <Data type="ByteString" value="(45 bytes)"/>
   //     <IVCounterNonce type="ByteString" value="34537291B0CFEE0D2C4B6A89"/>
@@ -1427,8 +1451,9 @@ async function symmetricEncryption(s: Session): Promise<void> {
     Area.ENCRYPTION,
     'AES-GCM',
     'AES-256, without Tag Length',
-    'Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag ' +
-      'Length): it is refused, or the tag is the one OpenSSL computes',
+    'Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length ' +
+      '16), which must work; Encrypt (the same, no Tag Length): it is refused, or the ciphertext ' +
+      'and the tag are those OpenSSL computes',
     gcmWithoutTagLength,
   );
 }
@@ -3394,12 +3419,18 @@ async function deriveOther(s: Session, method: number): Promise<boolean> {
       )
     );
   }
+  const again = await derive(s, base, method, parameters, 128);
+  if (again === null || !s.ensure(local.same(key, again), 'the same request gives another key')) {
+    return false;
+  }
   parameters = aws
     ? awsParameters('eu-west-1')
     : derivationParameters(cryptographic, iv, kit.kitBytes(79, 16), null, null);
   const other = await derive(s, base, method, parameters, 128);
   return (
-    other !== null && s.ensure(!local.same(key, other), 'other Derivation Data gives the same key')
+    other !== null &&
+    s.ensure(other.length === 16, `the derived key has ${other.length} bytes`) &&
+    s.ensure(!local.same(key, other), 'other Derivation Data gives the same key')
   );
 }
 
@@ -3599,7 +3630,7 @@ async function derivations(s: Session): Promise<void> {
     const proof =
       method === DerivationMethod.ENCRYPT
         ? 'Get; compare with OpenSSL'
-        : 'Get; the same with other Derivation Data, which must give another key';
+        : 'Get; the same request again, which must give the same key; the same with other Derivation Data, which must give another key';
     const sent =
       method === DerivationMethod.AWS_SIGNATURE_VERSION_4
         ? 'the method, SHA-256, Derivation Data: a date, a region and a service'
@@ -3805,6 +3836,9 @@ function schemeUnwrap(
       return null;
     }
     const body = wrapped.length > 16 ? wrapped.length - 16 : 0;
+    if (!kit.isSealed(s, iv, wrapped.subarray(body))) {
+      return null;
+    }
     out = local.openAead(
       'aes-256-gcm',
       kek,
@@ -4302,9 +4336,17 @@ async function wrappedForACloud(s: Session): Promise<boolean> {
   if (unwrapped === null) {
     return s.failWrong('OpenSSL cannot unwrap the rest with RFC 5649');
   }
-  return s.ensure(
-    local.same(unwrapped, local.privateKeyToPkcs8(local.rsaKey())),
-    'what OpenSSL unwraps is not the key',
+  // Its bytes may be others: PKCS#8 has more than one way to write a key.
+  const rsa = CryptographicAlgorithm.RSA;
+  const key = objects.privateOf(s, kit.makeKeyBlock(KeyFormatType.PKCS_8, unwrapped, rsa, 2048));
+  const own = local.publicKeyToDer(local.rsaKey());
+  return (
+    key !== null &&
+    own !== null &&
+    s.ensure(
+      local.same(local.publicKeyToDer(key) ?? Buffer.alloc(0), own),
+      'what OpenSSL unwraps is not the key',
+    )
   );
 }
 

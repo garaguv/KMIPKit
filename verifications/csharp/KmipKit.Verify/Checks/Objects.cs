@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Numerics;
 using System.Security.Cryptography;
 using KmipKit;
@@ -424,24 +425,39 @@ public static class Objects
             "the registered copy has other key material");
     }
 
+    /// <summary>A public key of RFC 4880, with the name <c>kmipkit-interop</c>: a new one, of nobody.</summary>
+    private static readonly byte[] OpenPgp = System.Text.Encoding.ASCII.GetBytes(string.Join('\n',
+        "-----BEGIN PGP PUBLIC KEY BLOCK-----",
+        "",
+        "mQENBGs08xkBCAC5XWQtrUWdhRbApIeX+gzKvIuT+95qc7iJ+I2D/vEvbLRwAhTx",
+        "91y3/4dBs/6m8Na0doB8/MuUOkwK2IpqjcXZF+nYahly7iFCH4dWxe09hKEokgj5",
+        "pBhcPEi6OLJjmP74A54uzIq8+EwYPoRyVVn+po70d1nzfpMYrweVmbf2zQGZiwRZ",
+        "rdevS0eAvhWvbYrC+8YkprsR+53BR1quuf0ZYOdTIYoRTn2yWyKHmf92Z2Zo13Ys",
+        "R1dDDGIhNgNdzVTz0W3xx7JNAexss2cNhOVwFqQKMpxKxoS9wkicJcanHucsblS/",
+        "vnITE39SwcXW9ksn9ZrovErmrYK/XeQXer8bABEBAAG0D2ttaXBraXQtaW50ZXJv",
+        "cIkBTgQTAQoAOBYhBK/zfNXaXgikxy6BI6V7fzY34IxYBQJrNPMZAhsDBQsJCAcC",
+        "BhUKCQgLAgQWAgMBAh4BAheAAAoJEKV7fzY34IxY7j4IAI3QZ5HxgL8Vf4xKR5kQ",
+        "T1fk5+hXSnYOfZwGki3IkoaWS8skQIeko2B9HA2INBq7lIOlkijG2NPrY4Lm4y4V",
+        "QjX8YPpKMXXVoYssZqi8u52758xnkizG3cd2RSNy1BXUCXl8BIUc8nxgWciHgkve",
+        "qm4jafeZqHHkZ95oen61gYxfhHpCEhDT+h9h87jFTBcCNIq8eFXU33INfa0WAgIu",
+        "pmSws92NvWtrQyTbyFg/qaJQVbFBzN9xOla/v/ZT28BlacFbC/CGUgNxK08iAQzp",
+        "bhvrrAN3nhWtA15Fms+72Kq4CW9T3Jg0jrLAGYWURSLirvL9Xnt1kwhP007pHWsh",
+        "8qQ=",
+        "=1heq",
+        "-----END PGP PUBLIC KEY BLOCK-----"));
+
     private static void PgpRegisterMadeHere(Session s)
     {
+        uint rsa = CryptographicAlgorithm.Rsa;
         Item obj = Item.Structure(Tag.PgpKey, Item.Integer(Tag.PgpKeyVersion, 4),
-            Kit.MakeKeyBlock(KeyFormatType.Raw, Kit.Bytes(23, 64), CryptographicAlgorithm.Rsa, 2048));
-        try
-        {
-            Kit.Register(s, obj, null);
-        }
-        catch (Fail f)
-        {
-            string reason = f.RefusalReason;
-            if (f.WasRefused && reason != "Operation Not Supported" && reason != "Invalid Message")
-            {
-                s.Note($"refused as not an OpenPGP key: {reason}: {f.RefusalMessage}");
-                return;
-            }
-            throw;
-        }
+            Kit.MakeKeyBlock(KeyFormatType.Raw, OpenPgp, rsa, 2048));
+        string id = Kit.Register(s, obj, Kit.KeyAttributes(rsa, 2048, CryptographicUsageMask.Verify));
+        // A server may write the armor again, with other lines (KMIP 2.1, 2.4).
+        string[] lines = System.Text.Encoding.ASCII.GetString(OpenPgp).Split('\n');
+        string own = string.Concat(lines[1..^1]);
+        string got = System.Text.Encoding.ASCII.GetString(Kit.KeyBytes(s, Kit.Get(s, id)) ?? []);
+        Session.Ensure(string.Concat(got.Where(c => !char.IsWhiteSpace(c))).Contains(own, StringComparison.Ordinal),
+            "the key returned is not the key that was stored");
     }
 
     private static void ObjectTypes(Session s)
@@ -598,7 +614,7 @@ public static class Objects
         //       <KeyBlock>
         //         <KeyFormatType type="Enumeration" value="PKCS_8"/>
         //         <KeyValue>
-        //           <KeyMaterial type="ByteString" value="(1218 bytes)"/>
+        //           <KeyMaterial type="ByteString" value="(1216 bytes)"/>
         //         </KeyValue>
         //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
         //         <CryptographicLength type="Integer" value="2048"/>
@@ -772,6 +788,9 @@ public static class Objects
         //   <RequestPayload>
         //     <ObjectType type="Enumeration" value="PGPKey"/>
         //     <Attributes>
+        //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+        //       <CryptographicLength type="Integer" value="2048"/>
+        //       <CryptographicUsageMask type="Integer" value="Verify"/>
         //       <Name>
         //         <NameValue type="TextString" value="$NAME_0"/>
         //         <NameType type="Enumeration" value="UninterpretedTextString"/>
@@ -782,7 +801,7 @@ public static class Objects
         //       <KeyBlock>
         //         <KeyFormatType type="Enumeration" value="Raw"/>
         //         <KeyValue>
-        //           <KeyMaterial type="ByteString" value="(64 bytes)"/>
+        //           <KeyMaterial type="ByteString" value="(928 bytes)"/>
         //         </KeyValue>
         //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
         //         <CryptographicLength type="Integer" value="2048"/>
@@ -790,7 +809,8 @@ public static class Objects
         //     </PGPKey>
         //   </RequestPayload>
         s.Check(area, "PGP Key", "Register a key block made here",
-            "Register (PGP Key, version 4, Raw key block with arbitrary bytes)", PgpRegisterMadeHere);
+            "Register (PGP Key, version 4, an ASCII-armored public key of RFC 4880); Get, which gives the same "
+                + "key", PgpRegisterMadeHere);
     }
 
     // ---- Base objects
@@ -896,6 +916,7 @@ public static class Objects
         Session.Ensure(ciphertext is not null, "no Data");
         Session.Ensure(iv is not null, "no IV/Counter/Nonce");
         Session.Ensure(tag is not null, "no Authenticated Encryption Tag");
+        Kit.IsSealed(iv!, tag!);
         byte[]? opened;
         try
         {
@@ -2077,7 +2098,7 @@ public static class Objects
         //       <KeyBlock>
         //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
         //         <KeyValue>
-        //           <KeyMaterial type="ByteString" value="(1192 bytes)"/>
+        //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
         //         </KeyValue>
         //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
         //         <CryptographicLength type="Integer" value="2048"/>
@@ -2316,7 +2337,7 @@ public static class Objects
             {
                 continue;
             }
-            s.Track(link.LinkedObject);
+            TrackLinked(s, link.LinkedObject, archive);
             if (link.LinkType is LinkType.Pkcs12CertificateLink or LinkType.CertificateLink)
             {
                 certificate = link.LinkedObject;
@@ -2327,6 +2348,42 @@ public static class Objects
         Session.Ensure(Operations.GetCertificate(s, certificate!).Der.AsSpan()
             .SequenceEqual(Local.Pkcs12Certificate(archive, Pkcs12Password)),
             "the certificate it links to is not the one of the archive");
+    }
+
+    /// <summary>
+    /// Tracks an object that a Link of the imported key names if it is of the
+    /// archive, its certificate or its public key: the server made it. Another is
+    /// told, and never destroyed.
+    /// </summary>
+    private static void TrackLinked(Session s, string id, byte[] archive)
+    {
+        bool its = false;
+        try
+        {
+            Item? found = Kit.Get(s, id);
+            if (found?.Tag == Tag.Certificate)
+            {
+                its = Kit.ChildBytes(found, Tag.CertificateValue).AsSpan()
+                    .SequenceEqual(Local.Pkcs12Certificate(archive, Pkcs12Password));
+            }
+            else if (found?.Tag == Tag.PublicKey)
+            {
+                SameKey(PublicOf(s, Kit.KeyBlock(found)!), Local.EcPair(Curve).Public);
+                its = true;
+            }
+        }
+        catch (Fail)
+        {
+            // It cannot be known, so it is not of the archive.
+        }
+        if (its)
+        {
+            s.Track(id);
+        }
+        else
+        {
+            s.Note($"a Link names {id}, which is not of the archive: it is left as it was");
+        }
     }
 
     private static void Pkcs12ImportCosmian(Session s)
@@ -2340,7 +2397,7 @@ public static class Objects
             string? linked = LinkedObject(link);
             if (linked is not null)
             {
-                s.Track(linked);
+                TrackLinked(s, linked, archive);
             }
         }
         GetIsKey(s, ids.ImportedId, KeyFormatType.Pkcs8, 0, true, Local.EcPair(Curve).Private);

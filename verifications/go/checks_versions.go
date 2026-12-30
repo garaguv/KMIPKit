@@ -330,9 +330,7 @@ func (s *session) finish(name string, correlation []byte) (pending int, ok bool)
 		// behind, by its name.
 		s.trackSystem(name)
 	}
-	for _, each := range found.UniqueIdentifiers {
-		s.track(each.Text)
-	}
+	s.trackNamed(found.UniqueIdentifiers, name)
 	if !ended || !located || !s.ensure(len(found.UniqueIdentifiers) == 1,
 		"Poll ended, and Locate finds %d keys with the Name", len(found.UniqueIdentifiers)) {
 		return 0, false

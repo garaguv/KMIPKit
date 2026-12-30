@@ -226,6 +226,57 @@ fn same_key<T: HasPublic, U: HasPublic>(found: &PKey<T>, expected: &PKey<U>) -> 
     })
 }
 
+/// A public key of RFC 4880, with the name `kmipkit-interop`: a new one, of
+/// nobody.
+const OPENPGP: &str = "\
+-----BEGIN PGP PUBLIC KEY BLOCK-----\n\
+\n\
+mQENBGs08xkBCAC5XWQtrUWdhRbApIeX+gzKvIuT+95qc7iJ+I2D/vEvbLRwAhTx\n\
+91y3/4dBs/6m8Na0doB8/MuUOkwK2IpqjcXZF+nYahly7iFCH4dWxe09hKEokgj5\n\
+pBhcPEi6OLJjmP74A54uzIq8+EwYPoRyVVn+po70d1nzfpMYrweVmbf2zQGZiwRZ\n\
+rdevS0eAvhWvbYrC+8YkprsR+53BR1quuf0ZYOdTIYoRTn2yWyKHmf92Z2Zo13Ys\n\
+R1dDDGIhNgNdzVTz0W3xx7JNAexss2cNhOVwFqQKMpxKxoS9wkicJcanHucsblS/\n\
+vnITE39SwcXW9ksn9ZrovErmrYK/XeQXer8bABEBAAG0D2ttaXBraXQtaW50ZXJv\n\
+cIkBTgQTAQoAOBYhBK/zfNXaXgikxy6BI6V7fzY34IxYBQJrNPMZAhsDBQsJCAcC\n\
+BhUKCQgLAgQWAgMBAh4BAheAAAoJEKV7fzY34IxY7j4IAI3QZ5HxgL8Vf4xKR5kQ\n\
+T1fk5+hXSnYOfZwGki3IkoaWS8skQIeko2B9HA2INBq7lIOlkijG2NPrY4Lm4y4V\n\
+QjX8YPpKMXXVoYssZqi8u52758xnkizG3cd2RSNy1BXUCXl8BIUc8nxgWciHgkve\n\
+qm4jafeZqHHkZ95oen61gYxfhHpCEhDT+h9h87jFTBcCNIq8eFXU33INfa0WAgIu\n\
+pmSws92NvWtrQyTbyFg/qaJQVbFBzN9xOla/v/ZT28BlacFbC/CGUgNxK08iAQzp\n\
+bhvrrAN3nhWtA15Fms+72Kq4CW9T3Jg0jrLAGYWURSLirvL9Xnt1kwhP007pHWsh\n\
+8qQ=\n\
+=1heq\n\
+-----END PGP PUBLIC KEY BLOCK-----";
+
+/// The password of the archives of the checks.
+const PASSWORD: &str = "kmipkit-interop-password";
+
+/// Tracks an object that a *Link* of the imported key names if it is of the
+/// archive, its certificate or its public key: the server made it. Another is
+/// told, and never destroyed.
+fn track_linked(s: &mut Session, id: &Identifier, archive: &[u8]) -> Checked {
+    let archive = local::ok(Pkcs12::from_der(archive).and_then(|it| it.parse2(PASSWORD)))?;
+    let certificate = archive.cert.expect("the archive has a certificate");
+    let key = archive.pkey.expect("the archive has a key");
+    let its = match s.go("Get", |c| c.get(id)).map(|got| got.object) {
+        Ok(ManagedObject::Certificate(its)) => {
+            its.certificate_value == local::ok(certificate.to_der())?
+        }
+        Ok(ManagedObject::PublicKey(block)) => {
+            public_of(&block).is_ok_and(|its| its.public_eq(&key))
+        }
+        _ => false,
+    };
+    if its {
+        s.track(id);
+    } else {
+        s.note(format!(
+            "a Link names {id}, which is not of the archive: it is left as it was"
+        ));
+    }
+    Ok(())
+}
+
 /// Registers the local RSA public key as a wrapping key, with these
 /// *Cryptographic Parameters* as an attribute.
 pub fn register_rsa_public(
@@ -588,7 +639,7 @@ fn object_types(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_8"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1218 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1216 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -971,6 +1022,9 @@ fn object_types(s: &mut Session) {
     //   <RequestPayload>
     //     <ObjectType type="Enumeration" value="PGPKey"/>
     //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //       <CryptographicLength type="Integer" value="2048"/>
+    //       <CryptographicUsageMask type="Integer" value="Verify"/>
     //       <Name>
     //         <NameValue type="TextString" value="$NAME_0"/>
     //         <NameType type="Enumeration" value="UninterpretedTextString"/>
@@ -981,7 +1035,7 @@ fn object_types(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="Raw"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(64 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(928 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -992,29 +1046,27 @@ fn object_types(s: &mut Session) {
         AREA,
         "PGP Key",
         "Register a key block made here",
-        "Register (PGP Key, version 4, Raw key block with arbitrary bytes)",
+        "Register (PGP Key, version 4, an ASCII-armored public key of RFC 4880); Get, which gives the same key",
         |s| {
             let key = PgpKey {
                 pgp_key_version: 4,
-                key_block: KeyBlock {
-                    cryptographic_algorithm: Some(CryptographicAlgorithm::Rsa.into()),
-                    cryptographic_length: Some(2048),
-                    ..KeyBlock::raw(kit::bytes(23, 64), CryptographicAlgorithm::Rsa, 2048)
-                },
+                key_block: KeyBlock::raw(OPENPGP.as_bytes(), CryptographicAlgorithm::Rsa, 2048),
             };
-            match kit::register(s, ManagedObject::PgpKey(key), Vec::new()) {
-                // The server parses the key and these bytes are not one;
-                // what matters is that the request was understood.
-                Err(Fail(Outcome::Refused {
-                    reason, message, ..
-                })) if reason != "Operation Not Supported" && reason != "Invalid Message" => {
-                    s.note(format!(
-                        "refused as not an OpenPGP key: {reason}: {message}"
-                    ));
-                    Ok(())
-                }
-                other => other.map(|_| ()),
-            }
+            let attributes = kit::key_attributes(
+                CryptographicAlgorithm::Rsa,
+                2048,
+                CryptographicUsageMask::VERIFY,
+            );
+            let id = kit::register(s, ManagedObject::PgpKey(key), attributes)?;
+            let got = kit::get(s, &id)?;
+            let got = String::from_utf8_lossy(got.key_bytes().unwrap_or_default()).into_owned();
+            // A server may write the armor again, with other lines (KMIP 2.1, 2.4).
+            let whole = |text: &str| -> String { text.split_whitespace().collect() };
+            let own = whole(OPENPGP).replace("-----BEGINPGPPUBLICKEYBLOCK-----", "");
+            let own = own.replace("-----ENDPGPPUBLICKEYBLOCK-----", "");
+            ensure(whole(&got).contains(&own), || {
+                "the key returned is not the key that was stored".into()
+            })
         },
     );
 }
@@ -1305,6 +1357,7 @@ fn base_objects(s: &mut Session) {
             let tag = encrypted
                 .authenticated_encryption_tag
                 .ok_or_else(|| Fail::wrong("no Authenticated Encryption Tag"))?;
+            kit::is_sealed(&iv, &tag)?;
             let opened = local::open(local::aes_gcm(&material), &material, &iv, &aad, &ciphertext, &tag);
             ensure(opened.as_deref().ok() == Some(&plaintext[..]), || {
                 "OpenSSL cannot open the ciphertext with the same additional data".into()
@@ -2602,7 +2655,7 @@ fn rsa_formats(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1192 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -2653,7 +2706,7 @@ fn rsa_formats(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1192 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -2704,7 +2757,7 @@ fn rsa_formats(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1192 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -2755,7 +2808,7 @@ fn rsa_formats(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1192 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -2807,7 +2860,7 @@ fn rsa_formats(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1192 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -2985,7 +3038,7 @@ fn ec_formats(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1192 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -3036,7 +3089,7 @@ fn ec_formats(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1192 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -3087,7 +3140,7 @@ fn ec_formats(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1192 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -3139,7 +3192,7 @@ fn ec_formats(s: &mut Session) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1192 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -3266,9 +3319,8 @@ fn other_formats(s: &mut Session) {
         "Register (Secret Data: the password); Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link to the secret); Get; Get Attributes (Link); Get of the certificate it links to, which must be the one of the archive",
         |s| {
             let key = local::ec(Nid::X9_62_PRIME256V1);
-            let password = "kmipkit-interop-password";
-            let archive = local::ok(local::pkcs12(key, password))?;
-            let secret = super::operations::register_password(s, password.as_bytes())?;
+            let archive = local::ok(local::pkcs12(key, PASSWORD))?;
+            let secret = super::operations::register_password(s, PASSWORD.as_bytes())?;
             let object = ManagedObject::PrivateKey(kit::key_block(
                 KeyFormatType::Pkcs12,
                 &archive,
@@ -3301,7 +3353,7 @@ fn other_formats(s: &mut Session) {
                 if linked == secret {
                     continue;
                 }
-                s.track(&linked);
+                track_linked(s, &linked, &archive)?;
                 if kinds.iter().any(|kind| link.link_type == *kind) {
                     certificate = Some(linked);
                 }
@@ -3310,7 +3362,7 @@ fn other_formats(s: &mut Session) {
                 Fail::wrong(format!("the private key has no link to its certificate: {links:?}"))
             })?;
             let expected = local::ok(
-                Pkcs12::from_der(&archive).and_then(|archive| archive.parse2(password)),
+                Pkcs12::from_der(&archive).and_then(|archive| archive.parse2(PASSWORD)),
             )?
             .cert
             .expect("the archive has a certificate");
@@ -3353,8 +3405,7 @@ fn other_formats(s: &mut Session) {
         "Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose Linked Object Identifier is the password itself); Get",
         |s| {
             let key = local::ec(Nid::X9_62_PRIME256V1);
-            let password = "kmipkit-interop-password";
-            let archive = local::ok(local::pkcs12(key, password))?;
+            let archive = local::ok(local::pkcs12(key, PASSWORD))?;
             let object = ManagedObject::PrivateKey(kit::key_block(
                 KeyFormatType::Pkcs12,
                 &archive,
@@ -3365,7 +3416,7 @@ fn other_formats(s: &mut Session) {
             let imported = s.go("Import", |c| {
                 c.import(new_id.as_str(), object).attribute(Attribute::Link(Link {
                     link_type: LinkType::Pkcs12PasswordLink.into(),
-                    linked_object: password.into(),
+                    linked_object: PASSWORD.into(),
                 }))
             })?;
             s.track(&imported.unique_identifier);
@@ -3373,7 +3424,7 @@ fn other_formats(s: &mut Session) {
             let links = kit::attributes(s, &imported.unique_identifier, &[Tag::Link])?;
             for link in &links {
                 if let Attribute::Link(link) = link {
-                    s.track(&link.linked_object);
+                    track_linked(s, &link.linked_object, &archive)?;
                 }
             }
             let block = kit::get_block(s, &imported.unique_identifier, Some(KeyFormatType::Pkcs8))?;

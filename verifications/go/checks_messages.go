@@ -108,13 +108,16 @@ func (s *session) objectExists(id string) bool {
 	if _, ok := s.attributes(id); ok {
 		return true
 	}
-	// The library may not be able to read them: by hand, then. Neither
-	// failure is the check's.
+	// The library may not be able to read them: by hand, then.
 	s.forgive()
 	if _, ok := s.allAttributes(id); ok {
 		return true
 	}
-	s.forgive()
+	// Only a server that says that it does not have it tells that it does not:
+	// another failure says nothing of the object, and is that of the check.
+	if s.wasGone() {
+		s.forgive()
+	}
 	return false
 }
 
@@ -309,9 +312,7 @@ func batchStop(option kmipkit.BatchErrorContinuationOption) checkBody {
 		if !ok {
 			return false
 		}
-		for _, id := range found.UniqueIdentifiers {
-			s.track(id.Text)
-		}
+		s.trackNamed(found.UniqueIdentifiers, sent.lastName)
 		if !s.ensure(len(found.UniqueIdentifiers) == 0,
 			"the server performed the request after the one that failed") {
 			return false

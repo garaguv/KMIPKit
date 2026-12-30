@@ -135,15 +135,17 @@ def send_batch(s: Session, step: str, batch: Batch) -> BatchResults | None:
 
 
 def exists(s: Session, identifier: str) -> bool:
-    """Whether the object exists, by asking for its attributes."""
+    """Whether the object exists, by asking for its attributes. Only a server
+    that says that it does not have it tells that it does not: another failure
+    says nothing of the object, and is that of the check."""
     if kit.attributes(s, identifier) is not None:
         return True
-    # The library may not be able to read them: by hand, then. Neither
-    # failure is the check's.
+    # The library may not be able to read them: by hand, then.
     s.forgive()
     if kit.all_attributes(s, identifier) is not None:
         return True
-    s.forgive()
+    if kit.was_gone(s):
+        s.forgive()
     return False
 
 
@@ -309,8 +311,7 @@ def stop(s: Session, argument: object) -> bool:
     found = s.go("Locate", LocateRequest(attributes=Attributes().add_name(sent.last_name, 0)))
     if found is None:
         return False
-    for identifier in found.unique_identifiers or ():
-        s.track(identifier)
+    kit.track_named(s, [str(one) for one in found.unique_identifiers or ()], sent.last_name)
     if not s.ensure(
         not found.unique_identifiers,
         "the server performed the request after the one that failed",

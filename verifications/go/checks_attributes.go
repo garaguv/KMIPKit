@@ -550,20 +550,26 @@ func locateByStorage(s *session, attribute *kmipkit.Item) bool {
 		return false
 	}
 	found, ok := s.readAttribute(id, referenceTo(attribute))
-	if !ok || !s.ensure(len(found) > 0, "Get Attributes does not return the attribute") ||
-		!s.ensure(hasAttribute(found, attribute), "it has %s", itemsLine(found)) {
+	if !ok {
 		return false
 	}
-	has, _ := found[0].AsInteger()
+	its := itemsGet(found, kmipkit.TagProtectionStorageMask)
+	if !s.ensure(its != nil, "Get Attributes does not return the attribute") ||
+		!s.ensure(hasAttribute([]*kmipkit.Item{its}, attribute), "it has %s", itemLine(its)) {
+		return false
+	}
+	has, _ := its.AsInteger()
 	asked, _ := attribute.AsInteger()
+	other := asked &^ has
+	if other == 0 {
+		// One that has both is not found by a third.
+		other = int32(kmipkit.ProtectionStorageMaskOnProcessor)
+	}
 	for _, wanted := range []struct {
 		mask  int32
 		finds bool
 		how   string
-	}{{has, true, "does not find"}, {asked &^ has, false, "finds"}} {
-		if wanted.mask == 0 {
-			continue
-		}
+	}{{has, true, "does not find"}, {other, false, "finds"}} {
 		located := &kmipkit.LocateResponse{}
 		mask := kmipkit.Mask(kmipkit.TagProtectionStorageMask, kmipkit.ProtectionStorageMask(wanted.mask))
 		if !s.send("Locate", &kmipkit.LocateRequest{Attributes: kmipkit.NewAttributes().Add(mask)}, located) {
@@ -690,10 +696,14 @@ func setByTheClient(s *session) {
 		}
 
 		variant := fmt.Sprintf("by %s", attribute.row)
+		if attribute.row == "Name" {
+			// Another check looks for a key by its name alone.
+			variant += ", beside a key without it"
+		}
 		sent = fmt.Sprintf("Create (AES-256, %s); %s", given, then)
 		// [operations/locate/by-attribute]
 		// Of two keys, Locate finds the one that has the attribute, and not the other.
-		// It makes 27 checks: by Activation Date | by Alternative Name | by Application Specific
+		// It makes 28 checks: by Activation Date | by Alternative Name | by Application Specific
 		// Information | by Comment | and more.
 		// KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
 		// It sends, in KMIP 2.1, for by Activation Date (in the others change ActivationDate,

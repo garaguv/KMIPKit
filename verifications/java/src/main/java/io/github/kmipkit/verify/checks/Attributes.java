@@ -511,7 +511,7 @@ public final class Attributes {
             }
             // [operations/locate/by-attribute]
             // Of two keys, Locate finds the one that has the attribute, and not the other.
-            // It makes 27 checks: by Activation Date | by Alternative Name | by Application
+            // It makes 28 checks: by Activation Date | by Alternative Name | by Application
             // Specific Information | by Comment | and more.
             // KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
             // It sends, in KMIP 2.1, for by Activation Date (in the others change ActivationDate,
@@ -523,7 +523,8 @@ public final class Attributes {
             //       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
             //     </Attributes>
             //   </RequestPayload>
-            s.check(Area.OPERATION, "Locate", "by " + attribute.row(),
+            s.check(Area.OPERATION, "Locate", // Another check looks for a key by its name alone.
+                "by " + attribute.row() + (attribute.row().equals("Name") ? ", beside a key without it" : ""),
                 "Create (AES-256, " + given + "); " + then,
                 x -> locateBy(x, attribute));
         }
@@ -536,16 +537,17 @@ public final class Attributes {
     private static void locateByStorage(Session s, Item attribute) throws Fail {
         String id = createWith(s, attribute);
         List<Item> found = readAttribute(s, id, referenceTo(attribute));
-        if (found.isEmpty()) {
+        Item its = Kit.itemsGet(found, Tag.PROTECTION_STORAGE_MASK);
+        if (its == null) {
             throw Fail.wrong("Get Attributes does not return the attribute");
         }
-        Session.ensure(has(found, attribute), () -> "it has " + Kit.itemsLine(found));
-        int has = found.get(0).integerValue();
+        Session.ensure(has(List.of(its), attribute), () -> "it has " + Kit.itemLine(its));
+        int has = its.integerValue();
+        int missing = attribute.integerValue() & ~has;
+        // One that has both is not found by a third.
+        int other = missing != 0 ? missing : ProtectionStorageMask.ON_PROCESSOR;
         for (boolean finds : new boolean[] {true, false}) {
-            int mask = finds ? has : attribute.integerValue() & ~has;
-            if (mask == 0) {
-                continue;
-            }
+            int mask = finds ? has : other;
             LocateResponse located = s.go("Locate", new LocateRequest().attributes(
                 new io.github.kmipkit.Attributes().addMask(Tag.PROTECTION_STORAGE_MASK, mask)));
             List<Id> ids = located.uniqueIdentifiers() != null ? located.uniqueIdentifiers() : List.of();

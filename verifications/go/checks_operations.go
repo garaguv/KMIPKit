@@ -501,8 +501,8 @@ func destroyPreActive(s *session) bool {
 		return s.ensure(state == kmipkit.StateDestroyed, "the State after Destroy is %s",
 			enumName(kmipkit.TagState, uint32(state)))
 	}
-	// A server may forget a destroyed object altogether.
-	if !s.wasRefused() {
+	// A server may forget a destroyed object altogether, and says so.
+	if !s.wasGone() {
 		return false
 	}
 	s.note("Get Attributes after Destroy: %s", s.refusalReason())
@@ -1930,6 +1930,9 @@ func encryptGCM(s *session) bool {
 	}
 	if encrypted.AuthenticatedEncryptionTag == nil {
 		return s.failWrong("no Authenticated Encryption Tag in the response")
+	}
+	if !s.isSealed(encrypted.IVCounterNonce, encrypted.AuthenticatedEncryptionTag) {
+		return false
 	}
 	opened, ok := localOpen(localAESGCM(material), material, encrypted.IVCounterNonce, []byte{},
 		encrypted.Data, encrypted.AuthenticatedEncryptionTag)

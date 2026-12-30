@@ -518,9 +518,7 @@ bool finish(session *s, const char *name, kmip_bytes correlation, unsigned *pend
     if (!located) {
         return false;
     }
-    for (size_t i = 0; i < found.unique_identifiers.count; i++) {
-        track(s, found.unique_identifiers.items[i].text);
-    }
+    track_named(s, &found, name);
     return ended &&
            ensure(s, found.unique_identifiers.count == 1,
                   "Poll ended, and Locate finds %zu keys with the Name",

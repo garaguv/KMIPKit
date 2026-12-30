@@ -343,6 +343,7 @@ func checksClient(s *session) {
 	//   <Operation type="Enumeration" value="GetAttributes"/>
 	//   <RequestPayload>
 	//     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+	//     <AttributeReference type="Enumeration" value="State"/>
 	//   </RequestPayload>
 	s.checkIf(areaCalls, "Call: the answer as the server wrote it", "the payload of a Get Attributes",
 		"Create; Get Attributes (State)", []string{"Create", "Get Attributes", "Destroy"}, callRawAnswer)
@@ -1134,7 +1135,10 @@ func callRawAnswer(s *session) bool {
 	if client == nil {
 		return false
 	}
-	payload, err := client.SendRaw(ctx, kmipkit.NewGetAttributesRequest(kmipkit.TextID(id)), nil)
+	payload, err := client.SendRaw(ctx, &kmipkit.GetAttributesRequest{
+		UniqueIdentifier:    kmipkit.TextID(id),
+		AttributeReferences: []*kmipkit.Item{makeReference(kmipkit.TagState)},
+	}, nil)
 	return s.settle("Get Attributes", err) &&
 		s.ensure(payload.Child(kmipkit.TagUniqueIdentifier) != nil, "the payload has no Unique Identifier")
 }
@@ -1159,7 +1163,7 @@ func callRetire(s *session) bool {
 	// Gone, or known only as destroyed.
 	state, ok := s.state(id)
 	if !ok {
-		if s.failure.kind != outcomeRefused {
+		if !s.wasGone() {
 			return false
 		}
 		s.forgive()

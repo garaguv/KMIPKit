@@ -375,9 +375,7 @@ public final class Versions {
             s.trackSystem(create.name());
         }
         List<Id> found = located;
-        for (Id id : found) {
-            s.track(id);
-        }
+        Kit.trackNamed(s, found, create.name());
         if (failure != null) {
             throw failure;
         }

@@ -22,7 +22,7 @@ use openssl::nid::Nid;
 use openssl::pkey::{Id, PKey, Private};
 use openssl::symm::{Cipher, Mode};
 
-use super::objects::{register_ec, register_rsa, register_rsa_public};
+use super::objects::{private_of, register_ec, register_rsa, register_rsa_public};
 use super::operations::{expect_link, register_password};
 use super::versions::kem_usage;
 use crate::harness::{Area, Checked, Fail, Outcome, Session, ensure};
@@ -935,8 +935,9 @@ fn symmetric_encryption(s: &mut Session) {
     }
     // What a server does then says something of it, and is no failure.
     // [encryption/aes-gcm]
-    // Without the Tag Length, which KMIP says has to be given with GCM, the server refuses, or
-    // gives the tag that OpenSSL computes, whole or its start.
+    // With the Tag Length, the server gives the ciphertext and the tag that OpenSSL computes.
+    // Without it, which KMIP says has to be given with GCM, it refuses, or gives the same
+    // ciphertext and that tag, whole or its start.
     // KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Cryptographic Parameters (4.16 in 2.0
     // and 2.1, 4.18 in 3.0).
     // It sends, in KMIP 2.1:
@@ -946,6 +947,7 @@ fn symmetric_encryption(s: &mut Session) {
     //     <CryptographicParameters>
     //       <BlockCipherMode type="Enumeration" value="GCM"/>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <TagLength type="Integer" value="16"/>
     //     </CryptographicParameters>
     //     <Data type="ByteString" value="(45 bytes)"/>
     //     <IVCounterNonce type="ByteString" value="34537291B0CFEE0D2C4B6A89"/>
@@ -954,21 +956,37 @@ fn symmetric_encryption(s: &mut Session) {
         Area::Encryption,
         "AES-GCM",
         "AES-256, without Tag Length",
-        "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag Length): it is refused, or the tag is the one OpenSSL computes",
+        "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length 16), which must work; Encrypt (the same, no Tag Length): it is refused, or the ciphertext and the tag are those OpenSSL computes",
         |s| {
             let material = kit::bytes(50, 32);
             let id = kit::register_symmetric(s, A::Aes, &material, cipher_usage())?;
             let (plaintext, iv) = (kit::bytes(51, 45), kit::bytes(52, 12));
-            let parameters = CryptographicParameters {
-                tag_length: None,
-                ..kit::mode(A::Aes, M::Gcm, None)
+            let (ciphertext, expected) = local::ok(local::seal(
+                Cipher::aes_256_gcm(),
+                &material,
+                &iv,
+                &[],
+                &plaintext,
+            ))?;
+            let encrypt = |s: &mut Session, tag_length| {
+                let parameters = CryptographicParameters {
+                    tag_length,
+                    ..kit::mode(A::Aes, M::Gcm, None)
+                };
+                s.go("Encrypt", |c| {
+                    c.encrypt(&id, plaintext.clone())
+                        .parameters(parameters)
+                        .iv(iv.clone())
+                })
             };
-            let encrypted = s.go("Encrypt", |c| {
-                c.encrypt(&id, plaintext.clone())
-                    .parameters(parameters)
-                    .iv(iv.clone())
-            });
-            let encrypted = match encrypted {
+            // Without this, a server that has no AES-GCM would pass.
+            let whole = encrypt(s, Some(16))?;
+            ensure(
+                whole.data.as_ref().is_some_and(|data| **data == ciphertext)
+                    && whole.authenticated_encryption_tag.as_deref() == Some(&expected[..]),
+                || "with a Tag Length, it is not what OpenSSL computes".into(),
+            )?;
+            let encrypted = match encrypt(s, None) {
                 Err(Fail(Outcome::Refused { reason, .. })) => {
                     s.note(format!(
                         "refused with {reason}: KMIP 2.1 (4.16) says that it SHALL be provided"
@@ -977,13 +995,9 @@ fn symmetric_encryption(s: &mut Session) {
                 }
                 encrypted => encrypted?,
             };
-            let (_, expected) = local::ok(local::seal(
-                Cipher::aes_256_gcm(),
-                &material,
-                &iv,
-                &[],
-                &plaintext,
-            ))?;
+            ensure(encrypted.data.as_ref().is_some_and(|data| **data == ciphertext), || {
+                "the ciphertext is not the one OpenSSL computes".into()
+            })?;
             let tag = encrypted.authenticated_encryption_tag.unwrap_or_default();
             s.note(format!("the server takes it, with a tag of {} bytes", tag.len()));
             ensure(tag.len() >= 4 && expected.starts_with(&tag), || {
@@ -2855,7 +2869,7 @@ fn derivations(s: &mut Session) {
         let proof = if method == DerivationMethod::Encrypt {
             "Get; compare with OpenSSL"
         } else {
-            "Get; the same with other Derivation Data, which must give another key"
+            "Get; the same request again, which must give the same key; the same with other Derivation Data, which must give another key"
         };
         // This one has its three Derivation Data, in order: the Date, the
         // Region and the Service (KMIP 2.1, 7.12). It is HMAC with SHA-256.
@@ -2915,14 +2929,8 @@ fn derivations(s: &mut Session) {
                         salt: None,
                         iteration_count: None,
                     };
-                    let key = derive(s, &base, method, parameters("us-east-1"), 128)?;
-                    ensure(key.len() == 16, || {
-                        format!("the derived key has {} bytes", key.len())
-                    })?;
-                    let other = derive(s, &base, method, parameters("eu-west-1"), 128)?;
-                    return ensure(key != other, || {
-                        "other Derivation Data gives the same key".into()
-                    });
+                    let region = [parameters("us-east-1"), parameters("eu-west-1")];
+                    return repeatable(s, &base, method, region);
                 }
                 let parameters = |data: Vec<u8>| DerivationParameters {
                     cryptographic_parameters: Some(CryptographicParameters {
@@ -2936,11 +2944,8 @@ fn derivations(s: &mut Session) {
                     salt: None,
                     iteration_count: None,
                 };
-                let key = derive(s, &base, method, parameters(data.clone()), 128)?;
-                ensure(key.len() == 16, || {
-                    format!("the derived key has {} bytes", key.len())
-                })?;
                 if method == DerivationMethod::Encrypt {
+                    let key = derive(s, &base, method, parameters(data.clone()), 128)?;
                     let expected = local::ok(local::crypt(
                         Cipher::aes_256_cbc(),
                         Mode::Encrypt,
@@ -2954,13 +2959,35 @@ fn derivations(s: &mut Session) {
                             .into()
                     });
                 }
-                let other = derive(s, &base, method, parameters(kit::bytes(79, 16)), 128)?;
-                ensure(key != other, || {
-                    "other Derivation Data gives the same key".into()
-                })
+                let data = [parameters(data), parameters(kit::bytes(79, 16))];
+                repeatable(s, &base, method, data)
             },
         );
     }
+}
+
+/// Derives an AES-128 key with the first parameters, twice, and with the other
+/// ones: the first two are the same key, and the third is another.
+fn repeatable(
+    s: &mut Session,
+    base: &Identifier,
+    method: DerivationMethod,
+    [parameters, others]: [DerivationParameters; 2],
+) -> Checked {
+    let mut keys = Vec::new();
+    for parameters in [&parameters, &parameters, &others] {
+        let key = derive(s, base, method, parameters.clone(), 128)?;
+        ensure(key.len() == 16, || {
+            format!("the derived key has {} bytes", key.len())
+        })?;
+        keys.push(key);
+    }
+    ensure(keys[0] == keys[1], || {
+        "the same request gives another key".into()
+    })?;
+    ensure(keys[0] != keys[2], || {
+        "other Derivation Data gives the same key".into()
+    })
 }
 
 // --- Key wrapping ------------------------------------------------------------------------
@@ -3055,6 +3082,7 @@ impl Scheme {
                     Fail::wrong("no IV/Counter/Nonce in Key Wrapping Data: nobody can unwrap it")
                 })?;
                 let (ciphertext, tag) = wrapped.split_at(wrapped.len().saturating_sub(16));
+                kit::is_sealed(iv, tag)?;
                 local::open(Cipher::aes_256_gcm(), kek, iv, &[], ciphertext, tag).map_err(|_| {
                     Fail::wrong(
                         "OpenSSL cannot open the wrapped key with the IV of Key Wrapping Data",
@@ -3566,8 +3594,9 @@ fn wrapping(s: &mut Session) {
                 .map_err(|_| Fail::wrong("OpenSSL cannot decrypt the first 256 bytes with RSA-OAEP"))?;
             let unwrapped = local::aes_unwrap(&aes, rest, true)
                 .map_err(|_| Fail::wrong("OpenSSL cannot unwrap the rest with RFC 5649"))?;
-            let key = PKey::private_key_from_pkcs8(&unwrapped)
-                .map_err(|_| Fail::wrong("what OpenSSL unwraps is not a PKCS#8 key"))?;
+            // Its bytes may be others: PKCS#8 has more than one way to write a key.
+            let rsa = CryptographicAlgorithm::Rsa;
+            let key = private_of(&kit::key_block(KeyFormatType::Pkcs8, &unwrapped, rsa, 2048))?;
             ensure(key.public_eq(local::rsa()), || "what OpenSSL unwraps is not the key".into())
         },
     );

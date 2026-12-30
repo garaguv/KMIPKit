@@ -490,9 +490,19 @@ fn set_by_the_client(s: &mut Session) {
                 },
             );
         }
+        let then = if storage {
+            "Get Attributes (the attribute); Locate (the attribute); Locate (the other mask, which must not find it)"
+        } else {
+            "Create another without it; Locate (the attribute)"
+        };
+        // Another check looks for a key by its name alone.
+        let by = match row {
+            "Name" => "by Name, beside a key without it".to_owned(),
+            _ => format!("by {row}"),
+        };
         // [operations/locate/by-attribute]
         // Of two keys, Locate finds the one that has the attribute, and not the other.
-        // It makes 27 checks: by Activation Date | by Alternative Name | by Application Specific
+        // It makes 28 checks: by Activation Date | by Alternative Name | by Application Specific
         // Information | by Comment | and more.
         // KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
         // It sends, in KMIP 2.1, for by Activation Date (in the others change ActivationDate,
@@ -503,15 +513,10 @@ fn set_by_the_client(s: &mut Session) {
         //       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
         //     </Attributes>
         //   </RequestPayload>
-        let then = if storage {
-            "Get Attributes (the attribute); Locate (the attribute); Locate (the other mask, which must not find it)"
-        } else {
-            "Create another without it; Locate (the attribute)"
-        };
         s.check(
             Area::Operation,
             "Locate",
-            &format!("by {row}"),
+            &by,
             &format!("Create (AES-256, {given}); {then}"),
             |s| {
                 if let Attribute::ProtectionStorageMask(asked) = attribute {
@@ -553,16 +558,18 @@ fn set_by_the_client(s: &mut Session) {
 fn locate_by_storage(s: &mut Session, asked: ProtectionStorageMask) -> Checked {
     let id = create_with(s, &Attribute::ProtectionStorageMask(asked))?;
     let found = read(s, &id, Tag::ProtectionStorageMask.into())?;
-    let Some(Attribute::ProtectionStorageMask(has)) = found.first() else {
-        return Err(Fail::wrong("Get Attributes does not return the attribute"));
-    };
-    let has = *has;
+    let has = found.iter().find_map(|attribute| match attribute {
+        Attribute::ProtectionStorageMask(has) => Some(*has),
+        _ => None,
+    });
+    let has = has.ok_or_else(|| Fail::wrong("Get Attributes does not return the attribute"))?;
     ensure(is_of_the_masks(has, asked), || format!("it has {has:?}"))?;
-    let other = ProtectionStorageMask::from_bits(asked.bits() & !has.bits());
+    // One that has both is not found by a third.
+    let other = match asked.bits() & !has.bits() {
+        0 => ProtectionStorageMask::ON_PROCESSOR,
+        other => ProtectionStorageMask::from_bits(other),
+    };
     for (mask, finds) in [(has, true), (other, false)] {
-        if mask == ProtectionStorageMask::default() {
-            continue;
-        }
         let mask = Attribute::ProtectionStorageMask(mask);
         let located = s.go("Locate", |c| c.locate().attribute(mask.clone()))?;
         ensure(located.unique_identifiers.contains(&id) == finds, || {

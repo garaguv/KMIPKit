@@ -202,13 +202,16 @@ static bool exists(session *s, const char *id)
     if (kit_attributes(s, id, NULL, 0, &found)) {
         return true;
     }
-    /* The library may not be able to read them: by hand, then. Neither
-     * failure is the check's. */
+    /* The library may not be able to read them: by hand, then. */
     forgive(s);
     if (kit_all_attributes(s, id, &found)) {
         return true;
     }
-    forgive(s);
+    /* Only a server that says that it does not have it tells that it does not:
+     * another failure says nothing of the object, and is that of the check. */
+    if (was_gone(s)) {
+        forgive(s);
+    }
     return false;
 }
 
@@ -442,9 +445,7 @@ static bool stop(session *s, const void *argument)
     if (!locate(s, wanted, NULL, NULL, &found)) {
         return false;
     }
-    for (size_t i = 0; i < found.unique_identifiers.count; i++) {
-        track(s, found.unique_identifiers.items[i].text);
-    }
+    track_named(s, &found, sent->last_name);
     if (!ensure(s, found.unique_identifiers.count == 0,
                 "the server performed the request after the one that failed")) {
         return false;

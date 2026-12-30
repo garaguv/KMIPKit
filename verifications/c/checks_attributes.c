@@ -603,19 +603,24 @@ static bool locate_by_storage(session *s, const kmip_item *attribute)
     const char *id = NULL;
     item_array found;
     if (!create_with(s, attribute, &id) ||
-        !read_attribute(s, id, reference_to(s, attribute), &found) ||
-        !ensure(s, found.count > 0, "Get Attributes does not return the attribute") ||
-        !ensure(s, has(found, attribute), "it has %s", items_line(s, found))) {
+        !read_attribute(s, id, reference_to(s, attribute), &found)) {
+        return false;
+    }
+    const kmip_item *its = items_get(found, KMIP_TAG_PROTECTION_STORAGE_MASK);
+    if (!ensure(s, its != NULL, "Get Attributes does not return the attribute") ||
+        !ensure(s, has((item_array){&its, 1}, attribute), "it has %s", item_line(s, its))) {
         return false;
     }
     int32_t mine = 0, asked = 0;
-    kmip_item_get_integer(found.items[0], &mine);
+    kmip_item_get_integer(its, &mine);
     kmip_item_get_integer(attribute, &asked);
-    const int32_t masks[] = {mine, asked & ~mine};
+    /* One that has both is not found by a third. */
+    int32_t other = asked & ~mine;
+    if (other == 0) {
+        other = (int32_t)KMIP_PROTECTION_STORAGE_MASK_ON_PROCESSOR;
+    }
+    const int32_t masks[] = {mine, other};
     for (size_t i = 0; i < 2; i++) {
-        if (masks[i] == 0) {
-            continue;
-        }
         kmip_attributes *wanted = keep_attributes(s);
         kmip_attributes_add_mask(wanted, KMIP_TAG_PROTECTION_STORAGE_MASK, (uint32_t)masks[i]);
         kmip_locate_request request = KMIP_LOCATE_REQUEST_INIT;
@@ -748,7 +753,11 @@ static void set_by_the_client(session *s)
             free(sent);
         }
 
-        char *variant = format_text("by %s", attribute->row);
+        /* Another check looks for a key by its name alone. */
+        char *variant = format_text("by %s%s", attribute->row,
+                                    strcmp(attribute->row, "Name") == 0
+                                        ? ", beside a key without it"
+                                        : "");
         sent = format_text("Create (AES-256, %s); %s", given,
                            storage ? "Get Attributes (the attribute); Locate (the attribute); "
                                      "Locate (the other mask, which must not find it)"
@@ -756,7 +765,7 @@ static void set_by_the_client(session *s)
         free(given);
         /* [operations/locate/by-attribute]
          * Of two keys, Locate finds the one that has the attribute, and not the other.
-         * It makes 27 checks: by Activation Date | by Alternative Name | by Application Specific
+         * It makes 28 checks: by Activation Date | by Alternative Name | by Application Specific
          * Information | by Comment | and more.
          * KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
          * It sends, in KMIP 2.1, for by Activation Date (in the others change ActivationDate,

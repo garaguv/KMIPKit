@@ -415,6 +415,7 @@ public final class Clients {
         //   <Operation type="Enumeration" value="GetAttributes"/>
         //   <RequestPayload>
         //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <AttributeReference type="Enumeration" value="State"/>
         //   </RequestPayload>
         s.checkIf(Area.CALLS, "Call: the answer as the server wrote it", "the payload of a Get Attributes",
             "Create; Get Attributes (State)", List.of("Create", "Get Attributes", "Destroy"), s1 -> {
@@ -1024,7 +1025,7 @@ public final class Clients {
             state = Kit.state(s, id);
         } catch (Fail e) {
             // Gone, or known only as destroyed.
-            if (e.outcome().kind() == Outcome.Kind.REFUSED) {
+            if (Kit.isGone(e)) {
                 return;
             }
             throw e;

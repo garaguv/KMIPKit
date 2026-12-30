@@ -362,14 +362,16 @@ std::vector<ClientAttribute> client_attributes() {
 void locate_by_storage(Session& s, const Item& attribute) {
     const std::string id = create_with(s, attribute);
     const std::vector<Item> found = read_attribute(s, id, reference_to(attribute));
-    ensure(!found.empty(), "Get Attributes does not return the attribute");
-    ensure(has(found, attribute), [&] { return "it has " + kit::items_line(found); });
-    const std::int32_t mine = found.front().as_integer().value_or(0);
-    const std::int32_t other = attribute.as_integer().value_or(0) & ~mine;
+    const Item& its = kit::items_get(found, Tag::ProtectionStorageMask);
+    ensure(!its.empty(), "Get Attributes does not return the attribute");
+    ensure(has({its}, attribute), [&] { return "it has " + kit::item_line(its); });
+    const std::int32_t mine = its.as_integer().value_or(0);
+    std::int32_t other = attribute.as_integer().value_or(0) & ~mine;
+    if (other == 0) {
+        // One that has both is not found by a third.
+        other = static_cast<std::int32_t>(ProtectionStorageMask::OnProcessor);
+    }
     for (const auto& [mask, finds] : {std::pair(mine, true), std::pair(other, false)}) {
-        if (mask == 0) {
-            continue;
-        }
         const LocateResponse located =
             s.go("Locate",
                  LocateRequest{
@@ -508,7 +510,7 @@ void set_by_the_client(Session& s) {
         }
         // [operations/locate/by-attribute]
         // Of two keys, Locate finds the one that has the attribute, and not the other.
-        // It makes 27 checks: by Activation Date | by Alternative Name | by Application Specific
+        // It makes 28 checks: by Activation Date | by Alternative Name | by Application Specific
         // Information | by Comment | and more.
         // KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
         // It sends, in KMIP 2.1, for by Activation Date (in the others change ActivationDate,
@@ -520,7 +522,11 @@ void set_by_the_client(Session& s) {
         //     </Attributes>
         //   </RequestPayload>
         s.check(
-            AREA_OPERATION, "Locate", std::format("by {}", attribute.row),
+            AREA_OPERATION, "Locate",
+            // Another check looks for a key by its name alone.
+            std::format(
+                "by {}{}", attribute.row,
+                attribute.row == "Name" ? ", beside a key without it" : ""),
             std::format("Create (AES-256, {}); {}", given, then),
             [&](Session& x) { locate_by(x, attribute); });
     }

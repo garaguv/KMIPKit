@@ -1127,6 +1127,9 @@ static bool as_the_server_wrote_it(session *s, const void *argument)
     }
     kmip_get_attributes_request request = KMIP_GET_ATTRIBUTES_REQUEST_INIT;
     request.unique_identifier.text = id;
+    const kmip_item *state = keep_item(s, make_reference(KMIP_TAG_STATE));
+    request.attribute_references.items = &state;
+    request.attribute_references.count = 1;
     kmip_item *payload = NULL;
     if (!session_settle(s, "Get Attributes",
                         kmip_send_raw(s->client, KMIP_OPERATION_GET_ATTRIBUTES, &request, NULL,
@@ -1155,7 +1158,7 @@ static bool retired(session *s, const void *argument)
     }
     uint32_t state = 0;
     if (!kit_state(s, id, &state)) {
-        if (!was_refused(s)) {
+        if (!was_gone(s)) {
             return false;
         }
         forgive(s); /* gone, or known only as destroyed */
@@ -1647,6 +1650,7 @@ void checks_client(session *s)
      *   <Operation type="Enumeration" value="GetAttributes"/>
      *   <RequestPayload>
      *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <AttributeReference type="Enumeration" value="State"/>
      *   </RequestPayload> */
     check_if(s, AREA_CALLS, "Call: the answer as the server wrote it",
              "the payload of a Get Attributes", "Create; Get Attributes (State)", attributes,

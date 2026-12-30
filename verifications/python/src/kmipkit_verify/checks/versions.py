@@ -417,8 +417,7 @@ def finish(s: Session, name: str, correlation: bytes) -> int | None:
     if found is None:
         return None
     identifiers = found.unique_identifiers or ()
-    for one in identifiers:
-        s.track(one)
+    kit.track_named(s, [str(one) for one in identifiers], name)
     if created is None or not s.ensure(
         len(identifiers) == 1,
         f"Poll ended, and Locate finds {len(identifiers)} keys with the Name",

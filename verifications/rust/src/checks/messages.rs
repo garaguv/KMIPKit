@@ -13,7 +13,7 @@ use kmipkit::ttlv::{TagId, Ttlv, Value};
 use kmipkit::{Error, Version, codec};
 
 use super::versions::finish;
-use crate::harness::{Area, Fail, Outcome, Session, ensure};
+use crate::harness::{Area, Checked, Fail, Outcome, Session, ensure};
 use crate::kit::{self, cipher_usage};
 
 const AREA: Area = Area::Message;
@@ -26,9 +26,19 @@ pub fn run(s: &mut Session) {
     message_extension(s);
 }
 
-/// Whether the object exists, by asking for its attributes.
-fn exists(s: &mut Session, id: &Identifier) -> bool {
-    s.go("Get Attributes", |c| c.get_attributes(id)).is_ok() || kit::all_attributes(s, id).is_ok()
+/// Whether the object exists, by asking for its attributes. Only a server that
+/// says that it does not have it tells that it does not: another failure says
+/// nothing of the object, and is that of the check.
+fn exists(s: &mut Session, id: &Identifier) -> Checked<bool> {
+    if s.go("Get Attributes", |c| c.get_attributes(id)).is_ok() {
+        return Ok(true);
+    }
+    // The library may not be able to read them: by hand, then.
+    match kit::all_attributes(s, id) {
+        Ok(_) => Ok(true),
+        Err(Fail(Outcome::Refused { reason, .. })) if kit::is_gone(&reason) => Ok(false),
+        Err(other) => Err(other),
+    }
 }
 
 /// The whole response message of a batch as JSON, from the encoding it came in.
@@ -349,13 +359,11 @@ fn batches(s: &mut Session) {
                     || "the server did not stop at the request that failed".into(),
                 )?;
                 let found = s.go("Locate", |c| c.locate().name(&second_name))?;
-                for id in &found.unique_identifiers {
-                    s.track(id);
-                }
+                kit::track_named(s, &found.unique_identifiers, &second_name);
                 ensure(found.unique_identifiers.is_empty(), || {
                     "the server performed the request after the one that failed".into()
                 })?;
-                ensure(exists(s, &first.unique_identifier), || {
+                ensure(exists(s, &first.unique_identifier)?, || {
                     "the object created before the failure does not exist".into()
                 })
             },
@@ -448,7 +456,7 @@ fn batches(s: &mut Session) {
                 "both Create answer with the same Unique Identifier".into()
             })?;
             for created in [&first, &last] {
-                ensure(exists(s, &created.unique_identifier), || {
+                ensure(exists(s, &created.unique_identifier)?, || {
                     format!("{} was created and does not exist", created.unique_identifier)
                 })?;
             }

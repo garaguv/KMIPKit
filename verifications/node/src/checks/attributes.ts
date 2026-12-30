@@ -671,17 +671,20 @@ async function locateByStorage(s: Session, attribute: Item): Promise<boolean> {
     return false;
   }
   const found = await readAttribute(s, identifier, referenceTo(attribute));
-  if (
-    found === null ||
-    !s.ensure(found.length > 0, 'Get Attributes does not return the attribute') ||
-    !s.ensure(has(found, attribute), `it has ${kit.itemsLine(found)}`)
-  ) {
+  if (found === null) {
     return false;
   }
-  const mine = found[0]?.getInteger() ?? 0;
-  const other = (attribute.getInteger() ?? 0) & ~mine;
+  const its = kit.itemsGet(found, Tag.PROTECTION_STORAGE_MASK);
+  if (its === null) {
+    return s.failWrong('Get Attributes does not return the attribute');
+  }
+  if (!s.ensure(has([its], attribute), `it has ${kit.itemLine(its)}`)) {
+    return false;
+  }
+  const mine = its.getInteger() ?? 0;
+  // One that has both is not found by a third.
+  const other = (attribute.getInteger() ?? 0) & ~mine || ProtectionStorageMask.ON_PROCESSOR;
   for (const [mask, finds] of [[mine, true] as const, [other, false] as const]) {
-    if (mask === 0) continue;
     const located = await s.go(
       'Locate',
       new LocateRequest({
@@ -823,7 +826,7 @@ async function setByTheClient(s: Session): Promise<void> {
     sent = `Create (AES-256, ${given}); ${then}`;
     // [operations/locate/by-attribute]
     // Of two keys, Locate finds the one that has the attribute, and not the other.
-    // It makes 27 checks: by Activation Date | by Alternative Name | by Application Specific
+    // It makes 28 checks: by Activation Date | by Alternative Name | by Application Specific
     // Information | by Comment | and more.
     // KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
     // It sends, in KMIP 2.1, for by Activation Date (in the others change ActivationDate,
@@ -834,7 +837,15 @@ async function setByTheClient(s: Session): Promise<void> {
     //       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
     //     </Attributes>
     //   </RequestPayload>
-    await s.check(Area.OPERATION, 'Locate', `by ${attribute.row}`, sent, locateBy, attribute);
+    const beside = attribute.row === 'Name' ? ', beside a key without it' : '';
+    await s.check(
+      Area.OPERATION,
+      'Locate',
+      `by ${attribute.row}${beside}`,
+      sent,
+      locateBy,
+      attribute,
+    );
   }
 }
 

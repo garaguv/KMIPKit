@@ -383,8 +383,8 @@ func createKeyPairCheck(pair keyPairCase) checkBody {
 			return s.failWrong("OpenSSL cannot read the public key: %s", C.GoString(&reason[0]))
 		}
 		keyType := baseID(key)
-		sized := func(expected int) bool {
-			return s.ensure(keyType == expected && localKeyBits(key) == pair.expected,
+		sized := func(expected ...int) bool {
+			return s.ensure(slices.Contains(expected, keyType) && localKeyBits(key) == pair.expected,
 				"the public key is %s of %d bits", keyTypeText(keyType), localKeyBits(key))
 		}
 		switch pair.kind {
@@ -393,7 +393,8 @@ func createKeyPairCheck(pair keyPairCase) checkBody {
 		case pairDSA:
 			return sized(C.EVP_PKEY_DSA)
 		case pairDH:
-			return sized(C.EVP_PKEY_DH)
+			// OpenSSL has another name for one with the q of X9.42.
+			return sized(C.EVP_PKEY_DH, C.EVP_PKEY_DHX)
 		case pairEC:
 			curve, nid := curveText(key)
 			return s.ensure(nid == pair.expected, "the public key is %s on %s",
@@ -705,8 +706,9 @@ func symmetricEncryption(s *session) {
 	}
 	// What a server does then says something of it, and is no failure.
 	// [encryption/aes-gcm]
-	// Without the Tag Length, which KMIP says has to be given with GCM, the server refuses, or
-	// gives the tag that OpenSSL computes, whole or its start.
+	// With the Tag Length, the server gives the ciphertext and the tag that OpenSSL computes.
+	// Without it, which KMIP says has to be given with GCM, it refuses, or gives the same
+	// ciphertext and that tag, whole or its start.
 	// KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Cryptographic Parameters (4.16 in 2.0
 	// and 2.1, 4.18 in 3.0).
 	// It sends, in KMIP 2.1:
@@ -716,13 +718,15 @@ func symmetricEncryption(s *session) {
 	//     <CryptographicParameters>
 	//       <BlockCipherMode type="Enumeration" value="GCM"/>
 	//       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+	//       <TagLength type="Integer" value="16"/>
 	//     </CryptographicParameters>
 	//     <Data type="ByteString" value="(45 bytes)"/>
 	//     <IVCounterNonce type="ByteString" value="34537291B0CFEE0D2C4B6A89"/>
 	//   </RequestPayload>
 	s.check(areaEncryption, "AES-GCM", "AES-256, without Tag Length",
-		"Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag Length): it is "+
-			"refused, or the tag is the one OpenSSL computes", gcmWithoutTagLength)
+		"Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length 16), which "+
+			"must work; Encrypt (the same, no Tag Length): it is refused, or the ciphertext and the tag are "+
+			"those OpenSSL computes", gcmWithoutTagLength)
 }
 
 func gcmWithoutTagLength(s *session) bool {
@@ -732,15 +736,29 @@ func gcmWithoutTagLength(s *session) bool {
 		return false
 	}
 	plaintext, iv := kitBytes(51, 45), kitBytes(52, 12)
+	ciphertext, expected, sealed := localSeal(localCipher("AES-256-GCM"), material, iv, []byte{}, plaintext)
+	if !s.localOK(sealed) {
+		return false
+	}
 	parameters := aesMode(kmipkit.BlockCipherModeGCM)
+	encrypt := func() (*kmipkit.EncryptResponse, bool) {
+		encrypted := &kmipkit.EncryptResponse{}
+		return encrypted, s.send("Encrypt", &kmipkit.EncryptRequest{
+			UniqueIdentifier:        kmipkit.TextID(id),
+			CryptographicParameters: makeParameters(&parameters),
+			Data:                    kmipkit.DataBytes(plaintext),
+			IVCounterNonce:          iv,
+		}, encrypted)
+	}
+	// Without this, a server that has no AES-GCM would pass.
+	whole, ok := encrypt()
+	if !ok || !s.ensure(sameBytes(whole.Data, ciphertext) && sameBytes(whole.AuthenticatedEncryptionTag, expected),
+		"with a Tag Length, it is not what OpenSSL computes") {
+		return false
+	}
 	parameters.TagLength = nil
-	encrypted := &kmipkit.EncryptResponse{}
-	if !s.send("Encrypt", &kmipkit.EncryptRequest{
-		UniqueIdentifier:        kmipkit.TextID(id),
-		CryptographicParameters: makeParameters(&parameters),
-		Data:                    kmipkit.DataBytes(plaintext),
-		IVCounterNonce:          iv,
-	}, encrypted) {
+	encrypted, ok := encrypt()
+	if !ok {
 		if !s.wasRefused() {
 			return false
 		}
@@ -748,13 +766,10 @@ func gcmWithoutTagLength(s *session) bool {
 		s.forgive()
 		return true
 	}
-	_, expected, sealed := localSeal(localCipher("AES-256-GCM"), material, iv, []byte{}, plaintext)
-	if !s.localOK(sealed) {
-		return false
-	}
 	tag := encrypted.AuthenticatedEncryptionTag
 	s.note("the server takes it, with a tag of %d bytes", len(tag))
-	return s.ensure(len(tag) >= 4 && bytes.HasPrefix(expected, tag), "the tag is not the one OpenSSL computes")
+	return s.ensure(sameBytes(encrypted.Data, ciphertext), "the ciphertext is not the one OpenSSL computes") &&
+		s.ensure(len(tag) >= 4 && bytes.HasPrefix(expected, tag), "the tag is not the one OpenSSL computes")
 }
 
 // roundTrip encrypts with one key and decrypts with the other, on the
@@ -2239,12 +2254,17 @@ func deriveOther(wanted otherDerivation) checkBody {
 			return s.localOK(done) && s.ensure(sameBytes(key, expected),
 				"the derived key is not the Derivation Data encrypted with the base key")
 		}
+		again, ok := derive(s, base, wanted.method, parameters, 128)
+		if !ok || !s.ensure(sameBytes(key, again), "the same request gives another key") {
+			return false
+		}
 		parameters = derivationParameters(&cryptographic, iv, kitBytes(79, 16), nil, nil)
 		if aws {
 			parameters = awsParameters("eu-west-1")
 		}
 		other, ok := derive(s, base, wanted.method, parameters, 128)
-		return ok && s.ensure(!sameBytes(key, other), "other Derivation Data gives the same key")
+		return ok && s.ensure(len(other) == 16, "the derived key has %d bytes", len(other)) &&
+			s.ensure(!sameBytes(key, other), "other Derivation Data gives the same key")
 	}
 }
 
@@ -2423,7 +2443,8 @@ func derivations(s *session) {
 	for _, wanted := range others {
 		// The standard leaves open what the others give (the counter, the
 		// label).
-		proof := "Get; the same with other Derivation Data, which must give another key"
+		proof := "Get; the same request again, which must give the same key; the same with other " +
+			"Derivation Data, which must give another key"
 		if wanted.method == kmipkit.DerivationMethodENCRYPT {
 			proof = "Get; compare with OpenSSL"
 		}
@@ -2582,6 +2603,9 @@ func schemeUnwrap(s *session, scheme wrapScheme, kek, wrapped []byte, data *kmip
 		body := 0
 		if len(wrapped) > 16 {
 			body = len(wrapped) - 16
+		}
+		if !s.isSealed(iv, wrapped[body:]) {
+			return nil, false
 		}
 		out, could := localOpen(localCipher("AES-256-GCM"), kek, iv, nil, wrapped[:body], wrapped[body:])
 		clearOpenSSLErrors()
@@ -2950,8 +2974,7 @@ func wrappedForACloud(s *session) bool {
 	if !s.localOK(could) {
 		return false
 	}
-	key, could := localPrivateKeyToPKCS8(localRSA())
-	if !s.localOK(could) || s.connection() == nil {
+	if s.connection() == nil {
 		return false
 	}
 	wrapped, err := kmipkit.BYOKWrap(s.client, kmipkit.TextID(private), kmipkit.CloudAWS, cloud, "")
@@ -2969,7 +2992,9 @@ func wrappedForACloud(s *session) bool {
 	if !could {
 		return s.failWrong("OpenSSL cannot unwrap the rest with RFC 5649")
 	}
-	return s.ensure(sameBytes(unwrapped, key), "what OpenSSL unwraps is not the key")
+	// Its bytes may be others: PKCS#8 has more than one way to write a key.
+	key := s.privateOf(makeKeyBlock(kmipkit.KeyFormatTypePKCS8, unwrapped, kmipkit.CryptographicAlgorithmRSA, 2048))
+	return key != nil && s.ensure(localKeysEqual(key, localRSA()), "what OpenSSL unwraps is not the key")
 }
 
 func rsaRegisterWrapped(s *session) bool {

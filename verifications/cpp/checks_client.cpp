@@ -602,7 +602,7 @@ void already_encoded(Session& s) {
 void as_the_server_wrote_it(Session& s) {
     const std::string id = kit::create_aes(s, 256, kit::cipher_usage);
     const Item payload =
-        s.go_raw("Get Attributes", s.client().get_attributes(id).into_request());
+        s.go_raw("Get Attributes", s.client().get_attributes(id).attribute(Tag::State).into_request());
     ensure(payload.child(Tag::UniqueIdentifier) != nullptr,
            "the payload has no Unique Identifier");
 }
@@ -619,7 +619,7 @@ void retired(Session& s) {
         state = kit::state(s, id);
     } catch (const Fail& fail) {
         // Gone, or known only as destroyed.
-        if (fail.was_refused()) {
+        if (kit::is_gone(fail)) {
             return;
         }
         throw;
@@ -1053,6 +1053,7 @@ void checks_client(session* raw) {
     //   <Operation type="Enumeration" value="GetAttributes"/>
     //   <RequestPayload>
     //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <AttributeReference type="Enumeration" value="State"/>
     //   </RequestPayload>
     s.check_if(AREA_CALLS, "Call: the answer as the server wrote it",
                "the payload of a Get Attributes", "Create; Get Attributes (State)", attributes,

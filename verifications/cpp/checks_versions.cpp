@@ -330,9 +330,7 @@ int finish(Session& s, const Pending& create) {
         // behind, by its name.
         s.track_system(create.name);
     }
-    for (const Id& id : found) {
-        s.track(id);
-    }
+    kit::track_named(s, found, create.name);
     if (failure) {
         throw Fail(*failure);
     }

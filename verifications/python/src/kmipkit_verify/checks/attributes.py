@@ -622,14 +622,15 @@ def _locate_by_storage(s: Session, attribute: Item) -> bool:
     found = _read_attribute(s, identifier, _reference_to(attribute))
     if found is None:
         return False
-    if not s.ensure(len(found) > 0, "Get Attributes does not return the attribute"):
+    its = kit.items_get(found, Tag.PROTECTION_STORAGE_MASK)
+    if its is None:
+        return s.fail_wrong("Get Attributes does not return the attribute")
+    if not s.ensure(_has([its], attribute), f"it has {kit.item_line(its)}"):
         return False
-    if not s.ensure(_has(found, attribute), f"it has {kit.item_line(found[0])}"):
-        return False
-    has, asked = found[0].get_integer() or 0, attribute.get_integer() or 0
-    for mask, finds in ((has, True), (asked & ~has, False)):
-        if mask == 0:
-            continue
+    has, asked = its.get_integer() or 0, attribute.get_integer() or 0
+    # One that has both is not found by a third.
+    other = asked & ~has or int(ProtectionStorageMask.ON_PROCESSOR)
+    for mask, finds in ((has, True), (other, False)):
         wanted = Attributes().add_mask(Tag.PROTECTION_STORAGE_MASK, mask)
         located = s.go("Locate", LocateRequest(attributes=wanted))
         if located is None:
@@ -751,7 +752,7 @@ def _set_by_the_client(s: Session) -> None:
         sent = f"Create (AES-256, {given}); {then}"
         # [operations/locate/by-attribute]
         # Of two keys, Locate finds the one that has the attribute, and not the other.
-        # It makes 27 checks: by Activation Date | by Alternative Name | by Application Specific
+        # It makes 28 checks: by Activation Date | by Alternative Name | by Application Specific
         # Information | by Comment | and more.
         # KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
         # It sends, in KMIP 2.1, for by Activation Date (in the others change ActivationDate,
@@ -762,7 +763,10 @@ def _set_by_the_client(s: Session) -> None:
         #       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
         #     </Attributes>
         #   </RequestPayload>
-        s.check(Area.OPERATION, "Locate", f"by {attribute.row}", sent, _locate_by, attribute)
+        beside = ", beside a key without it" if attribute.row == "Name" else ""
+        s.check(
+            Area.OPERATION, "Locate", f"by {attribute.row}{beside}", sent, _locate_by, attribute
+        )
 
 
 # ---- Attributes the server sets -------------------------------------------------

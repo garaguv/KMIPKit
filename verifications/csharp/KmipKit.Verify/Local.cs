@@ -1073,6 +1073,10 @@ public static class Local
     /// <summary>GCM with an IV of any length (NIST SP 800-38D, 7.2).</summary>
     private static byte[] GcmOpen(byte[] key, byte[] iv, byte[] aad, byte[] ciphertext, byte[] tag)
     {
+        if (iv.Length == 0)
+        {
+            throw Failed("GCM needs an IV");
+        }
         using var aes = new AesBlock(key, true);
         UInt128 h = BinaryPrimitives.ReadUInt128BigEndian(aes.Process(new byte[16]));
         UInt128 counter = Ghash(h, [], iv);
@@ -1084,7 +1088,7 @@ public static class Local
         }
         byte[] expected = new byte[16];
         BinaryPrimitives.WriteUInt128BigEndian(expected, Ghash(h, aad, ciphertext) ^ Stream());
-        if (tag.Length is < 4 or > 16 || !CryptographicOperations.FixedTimeEquals(expected.AsSpan(0, tag.Length), tag))
+        if (tag.Length != 16 || !CryptographicOperations.FixedTimeEquals(expected.AsSpan(0, tag.Length), tag))
         {
             throw Failed("GCM tag mismatch");
         }

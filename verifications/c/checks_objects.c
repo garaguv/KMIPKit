@@ -4,6 +4,7 @@
  * same checks, in the same order.
  */
 
+#include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -646,29 +647,70 @@ static bool pgp_create_get_register(session *s, const void *argument)
                   "the registered copy has other key material");
 }
 
-static bool pgp_register_made_here(session *s, const void *argument)
+/* A public key of RFC 4880, with the name `kmipkit-interop`: a new one, of
+ * nobody. */
+static const char OPENPGP[] =
+    "-----BEGIN PGP PUBLIC KEY BLOCK-----\n"
+    "\n"
+    "mQENBGs08xkBCAC5XWQtrUWdhRbApIeX+gzKvIuT+95qc7iJ+I2D/vEvbLRwAhTx\n"
+    "91y3/4dBs/6m8Na0doB8/MuUOkwK2IpqjcXZF+nYahly7iFCH4dWxe09hKEokgj5\n"
+    "pBhcPEi6OLJjmP74A54uzIq8+EwYPoRyVVn+po70d1nzfpMYrweVmbf2zQGZiwRZ\n"
+    "rdevS0eAvhWvbYrC+8YkprsR+53BR1quuf0ZYOdTIYoRTn2yWyKHmf92Z2Zo13Ys\n"
+    "R1dDDGIhNgNdzVTz0W3xx7JNAexss2cNhOVwFqQKMpxKxoS9wkicJcanHucsblS/\n"
+    "vnITE39SwcXW9ksn9ZrovErmrYK/XeQXer8bABEBAAG0D2ttaXBraXQtaW50ZXJv\n"
+    "cIkBTgQTAQoAOBYhBK/zfNXaXgikxy6BI6V7fzY34IxYBQJrNPMZAhsDBQsJCAcC\n"
+    "BhUKCQgLAgQWAgMBAh4BAheAAAoJEKV7fzY34IxY7j4IAI3QZ5HxgL8Vf4xKR5kQ\n"
+    "T1fk5+hXSnYOfZwGki3IkoaWS8skQIeko2B9HA2INBq7lIOlkijG2NPrY4Lm4y4V\n"
+    "QjX8YPpKMXXVoYssZqi8u52758xnkizG3cd2RSNy1BXUCXl8BIUc8nxgWciHgkve\n"
+    "qm4jafeZqHHkZ95oen61gYxfhHpCEhDT+h9h87jFTBcCNIq8eFXU33INfa0WAgIu\n"
+    "pmSws92NvWtrQyTbyFg/qaJQVbFBzN9xOla/v/ZT28BlacFbC/CGUgNxK08iAQzp\n"
+    "bhvrrAN3nhWtA15Fms+72Kq4CW9T3Jg0jrLAGYWURSLirvL9Xnt1kwhP007pHWsh\n"
+    "8qQ=\n"
+    "=1heq\n"
+    "-----END PGP PUBLIC KEY BLOCK-----";
+
+/* Whether these bytes have the key of OPENPGP. A server may write the armor again,
+ * with other lines (KMIP 2.1, 2.4): the lines between the first and the last are
+ * looked for, without white space. */
+static bool is_same_armor(kmip_bytes got)
 {
-    (void)argument;
-    kmip_item *object = keep_item(s, kmip_item_structure(KMIP_TAG_PGP_KEY));
-    kmip_item_add(object, kmip_item_integer(KMIP_TAG_PGP_KEY_VERSION, 4));
-    kmip_item_add(object, make_key_block(KMIP_KEY_FORMAT_TYPE_RAW, kit_bytes(s, 23, 64),
-                                         KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA, 2048));
-    const char *id = NULL;
-    if (kit_register(s, object, NULL, &id)) {
-        return true;
-    }
-    /* The server parses the key and these bytes are not one; what matters
-     * is that the request was understood. */
-    if (was_refused(s)) {
-        const char *reason = refusal_reason(s);
-        if (strcmp(reason, "Operation Not Supported") != 0 &&
-            strcmp(reason, "Invalid Message") != 0) {
-            note(s, "refused as not an OpenPGP key: %s: %s", reason, refusal_message(s));
-            forgive(s);
+    const char *own = strchr(OPENPGP, '\n'), *end = strrchr(OPENPGP, '\n');
+    for (size_t from = 0; from < got.len; from++) {
+        const char *at = own;
+        size_t i = from;
+        while (at < end && i < got.len) {
+            if (isspace((unsigned char)*at)) {
+                at++;
+            } else if (isspace(got.data[i])) {
+                i++;
+            } else if (*at == (char)got.data[i]) {
+                at++;
+                i++;
+            } else {
+                break;
+            }
+        }
+        if (at == end) {
             return true;
         }
     }
     return false;
+}
+
+static bool pgp_register_made_here(session *s, const void *argument)
+{
+    (void)argument;
+    const uint32_t rsa = KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA;
+    const kmip_bytes made = {(const uint8_t *)OPENPGP, sizeof OPENPGP - 1};
+    kmip_item *object = keep_item(s, kmip_item_structure(KMIP_TAG_PGP_KEY));
+    kmip_item_add(object, kmip_item_integer(KMIP_TAG_PGP_KEY_VERSION, 4));
+    kmip_item_add(object, make_key_block(KMIP_KEY_FORMAT_TYPE_RAW, made, rsa, 2048));
+    const char *id = NULL;
+    const kmip_item *got = NULL;
+    kmip_bytes key;
+    return kit_register(s, object, kit_key_attributes(s, rsa, 2048, VERIFY), &id) &&
+           kit_get(s, id, &got) && kit_key_bytes(s, got, &key) &&
+           ensure(s, is_same_armor(key), "the key returned is not the key that was stored");
 }
 
 static void object_types(session *s)
@@ -824,7 +866,7 @@ static void object_types(session *s)
      *       <KeyBlock>
      *         <KeyFormatType type="Enumeration" value="PKCS_8"/>
      *         <KeyValue>
-     *           <KeyMaterial type="ByteString" value="(1218 bytes)"/>
+     *           <KeyMaterial type="ByteString" value="(1216 bytes)"/>
      *         </KeyValue>
      *         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
      *         <CryptographicLength type="Integer" value="2048"/>
@@ -1001,6 +1043,9 @@ static void object_types(session *s)
      *   <RequestPayload>
      *     <ObjectType type="Enumeration" value="PGPKey"/>
      *     <Attributes>
+     *       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+     *       <CryptographicLength type="Integer" value="2048"/>
+     *       <CryptographicUsageMask type="Integer" value="Verify"/>
      *       <Name>
      *         <NameValue type="TextString" value="$NAME_0"/>
      *         <NameType type="Enumeration" value="UninterpretedTextString"/>
@@ -1011,7 +1056,7 @@ static void object_types(session *s)
      *       <KeyBlock>
      *         <KeyFormatType type="Enumeration" value="Raw"/>
      *         <KeyValue>
-     *           <KeyMaterial type="ByteString" value="(64 bytes)"/>
+     *           <KeyMaterial type="ByteString" value="(928 bytes)"/>
      *         </KeyValue>
      *         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
      *         <CryptographicLength type="Integer" value="2048"/>
@@ -1019,7 +1064,8 @@ static void object_types(session *s)
      *     </PGPKey>
      *   </RequestPayload> */
     check(s, AREA, "PGP Key", "Register a key block made here",
-          "Register (PGP Key, version 4, Raw key block with arbitrary bytes)",
+          "Register (PGP Key, version 4, an ASCII-armored public key of RFC 4880); Get, which "
+          "gives the same key",
           pgp_register_made_here, NULL);
 }
 
@@ -1199,7 +1245,8 @@ static bool additional_data(session *s, const void *argument)
     kmip_bytes tag = encrypted.authenticated_encryption_tag;
     if (!ensure(s, ciphertext.data != NULL, "no Data") ||
         !ensure(s, iv.data != NULL, "no IV/Counter/Nonce") ||
-        !ensure(s, tag.data != NULL, "no Authenticated Encryption Tag")) {
+        !ensure(s, tag.data != NULL, "no Authenticated Encryption Tag") ||
+        !is_sealed(s, iv, tag)) {
         return false;
     }
     kmip_bytes opened = {NULL, 0};
@@ -2766,7 +2813,7 @@ static void register_checks(session *s, const register_case *cases, size_t count
          *       <KeyBlock>
          *         <KeyFormatType type="Enumeration" value="PKCS_1"/>
          *         <KeyValue>
-         *           <KeyMaterial type="ByteString" value="(1192 bytes)"/>
+         *           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
          *         </KeyValue>
          *         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
          *         <CryptographicLength type="Integer" value="2048"/>
@@ -3052,6 +3099,30 @@ static const char *linked_object(session *s, const kmip_item *link)
     return linked != NULL ? keep_string(s, linked) : NULL;
 }
 
+/* Tracks an object that a Link of the imported key names if it is of the
+ * archive, its certificate or its public key: the server made it. Another is
+ * told, and never destroyed. */
+static void track_linked(session *s, const char *id, kmip_bytes archive)
+{
+    bool its = false;
+    const kmip_item *found = NULL;
+    kmip_bytes certificate;
+    if (kit_get(s, id, &found)) {
+        if (kmip_item_tag(found) == KMIP_TAG_CERTIFICATE) {
+            its = local_pkcs12_certificate(s, archive, PKCS12_PASSWORD, &certificate) &&
+                  bytes_equal(child_bytes(found, KMIP_TAG_CERTIFICATE_VALUE), certificate);
+        } else if (kmip_item_tag(found) == KMIP_TAG_PUBLIC_KEY) {
+            its = same_key(s, public_of(s, kit_key_block(found)), local_ec(CURVE));
+        }
+    }
+    forgive(s);
+    if (its) {
+        track(s, id);
+    } else {
+        note(s, "a Link names %s, which is not of the archive: it is left as it was", id);
+    }
+}
+
 static bool pkcs12_import(session *s, const void *argument)
 {
     (void)argument;
@@ -3089,7 +3160,7 @@ static bool pkcs12_import(session *s, const void *argument)
         if (linked == NULL || strcmp(linked, secret) == 0) {
             continue;
         }
-        track(s, linked);
+        track_linked(s, linked, archive);
         uint32_t type = kmip_item_link_type(links.items[i]);
         if (type == KMIP_LINK_TYPE_PKCS_12_CERTIFICATE_LINK ||
             type == KMIP_LINK_TYPE_CERTIFICATE_LINK) {
@@ -3128,7 +3199,7 @@ static bool pkcs12_import_cosmian(session *s, const void *argument)
     for (size_t i = 0; i < links.count; i++) {
         const char *linked = linked_object(s, links.items[i]);
         if (linked != NULL) {
-            track(s, linked);
+            track_linked(s, linked, archive);
         }
     }
     return get_is_key(s, imported, KMIP_KEY_FORMAT_TYPE_PKCS_8, 0, true, local_ec(CURVE));

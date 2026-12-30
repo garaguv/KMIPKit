@@ -706,8 +706,9 @@ public static class Algorithms
         }
         // What a server does then says something of it, and is no failure.
         // [encryption/aes-gcm]
-        // Without the Tag Length, which KMIP says has to be given with GCM, the server refuses, or
-        // gives the tag that OpenSSL computes, whole or its start.
+        // With the Tag Length, the server gives the ciphertext and the tag that OpenSSL computes.
+        // Without it, which KMIP says has to be given with GCM, it refuses, or gives the same
+        // ciphertext and that tag, whole or its start.
         // KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Cryptographic Parameters (4.16 in
         // 2.0 and 2.1, 4.18 in 3.0).
         // It sends, in KMIP 2.1:
@@ -717,13 +718,15 @@ public static class Algorithms
         //     <CryptographicParameters>
         //       <BlockCipherMode type="Enumeration" value="GCM"/>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <TagLength type="Integer" value="16"/>
         //     </CryptographicParameters>
         //     <Data type="ByteString" value="(45 bytes)"/>
         //     <IVCounterNonce type="ByteString" value="34537291B0CFEE0D2C4B6A89"/>
         //   </RequestPayload>
         s.Check(Area.Encryption, "AES-GCM", "AES-256, without Tag Length",
-            "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag Length): it is "
-                + "refused, or the tag is the one OpenSSL computes",
+            "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length 16), which "
+                + "must work; Encrypt (the same, no Tag Length): it is refused, or the ciphertext and the tag are "
+                + "those OpenSSL computes",
             WithoutTagLength);
     }
 
@@ -733,22 +736,29 @@ public static class Algorithms
         string id = Kit.RegisterSymmetric(s, CryptographicAlgorithm.Aes, material, Kit.CipherUsage);
         byte[] plaintext = Kit.Bytes(51, 45);
         byte[] iv = Kit.Bytes(52, 12);
+        (byte[] ciphertext, byte[] expected) = Local.Seal(Local.Ciphers.Aes256Gcm, material, iv, NoBytes, plaintext);
+        EncryptResponse Encrypt(Item parameters) => s.Go("Encrypt", new EncryptRequest().WithUniqueIdentifier(id)
+            .WithData(plaintext).WithCryptographicParameters(parameters).WithIvCounterNonce(iv));
+        // Without this, a server that has no AES-GCM would pass.
+        EncryptResponse whole = Encrypt(Kit.Mode(CryptographicAlgorithm.Aes, BlockCipherMode.Gcm, 0));
+        Session.Ensure(whole.Data.AsSpan().SequenceEqual(ciphertext)
+            && whole.AuthenticatedEncryptionTag.AsSpan().SequenceEqual(expected),
+            "with a Tag Length, it is not what OpenSSL computes");
         EncryptResponse encrypted;
         try
         {
-            encrypted = s.Go("Encrypt", new EncryptRequest().WithUniqueIdentifier(id).WithData(plaintext)
-                .WithCryptographicParameters(new Kit.Parameters().Mode(BlockCipherMode.Gcm)
-                    .Algorithm(CryptographicAlgorithm.Aes).ToItem())
-                .WithIvCounterNonce(iv));
+            encrypted = Encrypt(new Kit.Parameters().Mode(BlockCipherMode.Gcm)
+                .Algorithm(CryptographicAlgorithm.Aes).ToItem());
         }
         catch (Fail f) when (f.WasRefused)
         {
             s.Note($"refused with {f.RefusalReason}: KMIP 2.1 (4.16) says that it SHALL be provided");
             return;
         }
-        byte[] expected = Local.Seal(Local.Ciphers.Aes256Gcm, material, iv, NoBytes, plaintext).Tag;
         byte[] tag = encrypted.AuthenticatedEncryptionTag ?? NoBytes;
         s.Note($"the server takes it, with a tag of {tag.Length} bytes");
+        Session.Ensure(encrypted.Data.AsSpan().SequenceEqual(ciphertext),
+            "the ciphertext is not the one OpenSSL computes");
         Session.Ensure(tag.Length >= 4 && expected.AsSpan().StartsWith(tag), "the tag is not the one OpenSSL computes");
     }
 
@@ -1964,8 +1974,9 @@ public static class Algorithms
         Item cryptographic = new Kit.Parameters().Mode(BlockCipherMode.Cbc).Hash(HashingAlgorithm.Sha256)
             .Algorithm(CryptographicAlgorithm.Aes).ToItem();
         bool aws = wanted.Method == DerivationMethod.AwsSignatureVersion4;
-        byte[] key = Derive(s, baseId, wanted.Method, aws ? AwsParameters("us-east-1")
-            : DerivationParameters(cryptographic, iv, data, null, null), 128);
+        Item parameters = aws ? AwsParameters("us-east-1")
+            : DerivationParameters(cryptographic, iv, data, null, null);
+        byte[] key = Derive(s, baseId, wanted.Method, parameters, 128);
         Session.Ensure(key.Length == 16, () => $"the derived key has {key.Length} bytes");
         if (wanted.Method == DerivationMethod.Encrypt)
         {
@@ -1973,8 +1984,11 @@ public static class Algorithms
                 "the derived key is not the Derivation Data encrypted with the base key");
             return;
         }
+        Session.Ensure(Same(key, Derive(s, baseId, wanted.Method, parameters, 128)),
+            "the same request gives another key");
         byte[] other = Derive(s, baseId, wanted.Method, aws ? AwsParameters("eu-west-1")
             : DerivationParameters(cryptographic, iv, Kit.Bytes(79, 16), null, null), 128);
+        Session.Ensure(other.Length == 16, () => $"the derived key has {other.Length} bytes");
         Session.Ensure(!Same(key, other), "other Derivation Data gives the same key");
     }
 
@@ -2159,7 +2173,8 @@ public static class Algorithms
             // The standard leaves open what the others give (the counter, the
             // label).
             string proof = w.Method == DerivationMethod.Encrypt ? "Get; compare with OpenSSL"
-                : "Get; the same with other Derivation Data, which must give another key";
+                : "Get; the same request again, which must give the same key; the same with other Derivation Data, "
+                    + "which must give another key";
             string sent = w.Method == DerivationMethod.AwsSignatureVersion4
                 ? "the method, SHA-256, Derivation Data: a date, a region and a service"
                 : "the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data";
@@ -2306,6 +2321,7 @@ public static class Algorithms
             byte[] iv = Kit.ChildBytes(data, Tag.IvCounterNonce)
                 ?? throw Fail.Wrong("no IV/Counter/Nonce in Key Wrapping Data: nobody can unwrap it");
             int body = wrapped.Length > 16 ? wrapped.Length - 16 : 0;
+            Kit.IsSealed(iv, Slice(wrapped, body, wrapped.Length - body));
             try
             {
                 return Local.Open(Local.Ciphers.Aes256Gcm, kek, iv, NoBytes, Slice(wrapped, 0, body),
@@ -2601,8 +2617,10 @@ public static class Algorithms
         {
             throw Fail.Wrong("OpenSSL cannot unwrap the rest with RFC 5649");
         }
-        Session.Ensure(Same(unwrapped, Local.PrivateKeyToPkcs8(Local.Rsa().Private)),
-            "what OpenSSL unwraps is not the key");
+        // Its bytes may be others: PKCS#8 has more than one way to write a key.
+        Local.LocalPrivateKey key = Objects.PrivateOf(s,
+            Kit.MakeKeyBlock(KeyFormatType.Pkcs8, unwrapped, CryptographicAlgorithm.Rsa, 2048));
+        Session.Ensure(Local.PublicEquals(key, Local.Rsa().Private), "what OpenSSL unwraps is not the key");
     }
 
     private static void RsaRegisterWrapped(Session s)

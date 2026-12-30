@@ -138,18 +138,21 @@ async function sendBatch(s: Session, step: string, batch: Batch): Promise<BatchR
   }
 }
 
-/** Whether the object exists, by asking for its attributes. */
+/** Whether the object exists, by asking for its attributes. Only a server that says that it does not
+ * have it tells that it does not: another failure says nothing of the object, and is that of the
+ * check. */
 async function exists(s: Session, identifier: string): Promise<boolean> {
   if ((await kit.attributes(s, identifier)) !== null) {
     return true;
   }
-  // The library may not be able to read them: by hand, then. Neither
-  // failure is the check's.
+  // The library may not be able to read them: by hand, then.
   s.forgive();
   if ((await kit.allAttributes(s, identifier)) !== null) {
     return true;
   }
-  s.forgive();
+  if (kit.wasGone(s)) {
+    s.forgive();
+  }
   return false;
 }
 
@@ -356,9 +359,7 @@ async function stop(s: Session, option: number): Promise<boolean> {
   if (found === null) {
     return false;
   }
-  for (const identifier of found.uniqueIdentifiers || []) {
-    s.track(identifier);
-  }
+  await kit.trackNamed(s, (found.uniqueIdentifiers ?? []).map(String), sent.lastName);
   if (
     !s.ensure(
       (found.uniqueIdentifiers ?? []).length === 0,

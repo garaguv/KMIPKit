@@ -332,12 +332,14 @@ public static class ClientChecks
         //   <Operation type="Enumeration" value="GetAttributes"/>
         //   <RequestPayload>
         //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <AttributeReference type="Enumeration" value="State"/>
         //   </RequestPayload>
         s.CheckIf(Area.Calls, "Call: the answer as the server wrote it", "the payload of a Get Attributes",
             "Create; Get Attributes (State)", ["Create", "Get Attributes", "Destroy"], s1 =>
             {
                 string id = Kit.CreateAes(s1, 256, Kit.CipherUsage);
-                Item payload = s1.GoRaw("Get Attributes", new GetAttributesRequest().WithUniqueIdentifier(id));
+                Item payload = s1.GoRaw("Get Attributes", new GetAttributesRequest().WithUniqueIdentifier(id)
+                    .WithAttributeReferences([Kit.MakeReference(Tag.State)]));
                 Session.Ensure(payload.Child(Tag.UniqueIdentifier) is not null,
                     "the payload has no Unique Identifier");
             });
@@ -935,7 +937,7 @@ public static class ClientChecks
         {
             state = Kit.GetState(s, id);
         }
-        catch (Fail failed) when (failed.WasRefused)
+        catch (Fail failed) when (Kit.IsGone(failed))
         {
             // Gone; others know it only as destroyed.
             return;

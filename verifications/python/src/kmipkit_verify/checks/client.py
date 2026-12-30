@@ -688,7 +688,9 @@ def _already_encoded(s: Session) -> None:
 
 def _as_the_server_wrote_it(s: Session) -> None:
     identifier = need(kit.create_aes(s, 256, CIPHER_USAGE))
-    request = GetAttributesRequest(unique_identifier=identifier)
+    request = GetAttributesRequest(
+        unique_identifier=identifier, attribute_references=[kit.make_reference(Tag.STATE)]
+    )
     payload = step(s, "Get Attributes", lambda c: c.send_raw(request))
     ensure(
         s,
@@ -704,7 +706,7 @@ def _retired(s: Session) -> None:
     # Gone, or known only as destroyed.
     state = kit.state(s, identifier)
     if state is None:
-        if not s.was_refused():
+        if not kit.was_gone(s):
             raise Stop
         s.forgive()
         return
@@ -1207,6 +1209,7 @@ def run(s: Session) -> None:
     #   <Operation type="Enumeration" value="GetAttributes"/>
     #   <RequestPayload>
     #     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    #     <AttributeReference type="Enumeration" value="State"/>
     #   </RequestPayload>
     check(
         Area.CALLS,

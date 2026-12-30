@@ -386,8 +386,8 @@ pub(super) fn finish(s: &mut Session, name: &str, correlation: &[u8]) -> Checked
         // behind, by its name.
         s.track_system(&name.into());
     }
-    for id in found.iter().flat_map(|found| &found.unique_identifiers) {
-        s.track(id);
+    if let Ok(found) = &found {
+        kit::track_named(s, &found.unique_identifiers, name);
     }
     let created = polled?;
     let found = found?;

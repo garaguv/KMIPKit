@@ -498,10 +498,10 @@ changes CryptographicAlgorithm, CryptographicDomainParameters, CryptographicLeng
   </RequestPayload>
 
 check encryption/aes-gcm
-tests Without the Tag Length, which KMIP says has to be given with GCM, the server refuses, or gives the tag that OpenSSL computes, whole or its start.
+tests With the Tag Length, the server gives the ciphertext and the tag that OpenSSL computes. Without it, which KMIP says has to be given with GCM, it refuses, or gives the same ciphertext and that tag, whole or its start.
 standard Encrypt; Cryptographic Parameters
 shows Encrypt
-row encryption | AES-GCM | AES-256, without Tag Length | Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag Length): it is refused, or the tag is the one OpenSSL computes
+row encryption | AES-GCM | AES-256, without Tag Length | Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length 16), which must work; Encrypt (the same, no Tag Length): it is refused, or the ciphertext and the tag are those OpenSSL computes
 request 2.1
   <Operation type="Enumeration" value="Encrypt"/>
   <RequestPayload>
@@ -509,6 +509,7 @@ request 2.1
     <CryptographicParameters>
       <BlockCipherMode type="Enumeration" value="GCM"/>
       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+      <TagLength type="Integer" value="16"/>
     </CryptographicParameters>
     <Data type="ByteString" value="(45 bytes)"/>
     <IVCounterNonce type="ByteString" value="34537291B0CFEE0D2C4B6A89"/>
@@ -1094,10 +1095,10 @@ tests The key is the one that is computed here in the same way if KMIP says enou
 standard Derive Key; Derivation Parameters
 shows Derive Key
 row derivations | ENCRYPT | from an AES-256 key | Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); Get; compare with OpenSSL
-row derivations | NIST 800-108-C | from an AES-256 key | Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); Get; the same with other Derivation Data, which must give another key
-row derivations | NIST 800-108-F | from an AES-256 key | Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); Get; the same with other Derivation Data, which must give another key
-row derivations | NIST 800-108-DPI | from an AES-256 key | Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); Get; the same with other Derivation Data, which must give another key
-row derivations | AWS Signature Version 4 | from an AES-256 key | Register (AES-256, Derive Key); Activate; Derive Key (the method, SHA-256, Derivation Data: a date, a region and a service; AES-128); Get; the same with other Derivation Data, which must give another key
+row derivations | NIST 800-108-C | from an AES-256 key | Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); Get; the same request again, which must give the same key; the same with other Derivation Data, which must give another key
+row derivations | NIST 800-108-F | from an AES-256 key | Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); Get; the same request again, which must give the same key; the same with other Derivation Data, which must give another key
+row derivations | NIST 800-108-DPI | from an AES-256 key | Register (AES-256, Derive Key); Activate; Derive Key (the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data; AES-128); Get; the same request again, which must give the same key; the same with other Derivation Data, which must give another key
+row derivations | AWS Signature Version 4 | from an AES-256 key | Register (AES-256, Derive Key); Activate; Derive Key (the method, SHA-256, Derivation Data: a date, a region and a service; AES-128); Get; the same request again, which must give the same key; the same with other Derivation Data, which must give another key
 request 2.1 ENCRYPT
 changes BlockCipherMode, DerivationData, DerivationMethod, InitializationVector
   <Operation type="Enumeration" value="DeriveKey"/>
@@ -1548,6 +1549,7 @@ row operations | Locate | by Deactivation Date | Create (AES-256, the attribute 
 row operations | Locate | by Description | Create (AES-256, the attribute Description("a description by kmipkit-interop")); Create another without it; Locate (the attribute)
 row operations | Locate | by Extractable | Create (AES-256, the attribute Extractable(false)); Create another without it; Locate (the attribute)
 row operations | Locate | by Link | Create (AES-256, the attribute Link(Link { link_type: ParentLink, linked_object: Id("kmipkit-interop-parent") })); Create another without it; Locate (the attribute)
+row operations | Locate | by Name, beside a key without it | Create (AES-256, the attribute Name(Name { value: "kmipkit-interop-named", name_type: UninterpretedTextString })); Create another without it; Locate (the attribute)
 row operations | Locate | by NIST Key Type | Create (AES-256, the attribute NistKeyType(SymmetricDataEncryptionKey)); Create another without it; Locate (the attribute)
 row operations | Locate | by Object Group | Create (AES-256, the attribute ObjectGroup("kmipkit-interop-group")); Create another without it; Locate (the attribute)
 row operations | Locate | by PKCS#12 Friendly Name | Create (AES-256, the attribute Pkcs12FriendlyName("kmipkit-interop-friendly")); Create another without it; Locate (the attribute)
@@ -1565,7 +1567,7 @@ row operations | Locate | by Sensitive | Create (AES-256, the attribute Sensitiv
 row operations | Locate | by Usage Limits | Create (AES-256, the attribute UsageLimits(UsageLimits { total: 1000, count: None, unit: Object })); Create another without it; Locate (the attribute)
 row operations | Locate | by Vendor Attribute | Create (AES-256, the attribute Vendor(VendorAttribute { vendor_identification: "kmipkit", attribute_name: "interop", attribute_value: [AttributeValue: (hidden)] })); Create another without it; Locate (the attribute)
 request 2.1 by Activation Date
-changes ActivationDate, AlternativeName, AlternativeNameType, AlternativeNameValue, ApplicationData, ApplicationNamespace, ApplicationSpecificInformation, Attribute, AttributeName, AttributeValue, BlockCipherMode, Comment, ContactInformation, CryptographicParameters, CryptographicUsageMask, DeactivationDate, Description, Extractable, Link, LinkType, LinkedObjectIdentifier, NISTKeyType, ObjectGroup, PKCS_12FriendlyName, PaddingMethod, ProcessStartDate, ProtectStopDate, ProtectionLevel, ProtectionPeriod, QuantumSafe, RotateAutomatic, RotateInterval, RotateName, RotateNameType, RotateNameValue, RotateOffset, Sensitive, UsageLimits, UsageLimitsTotal, UsageLimitsUnit, VendorIdentification
+changes ActivationDate, AlternativeName, AlternativeNameType, AlternativeNameValue, ApplicationData, ApplicationNamespace, ApplicationSpecificInformation, Attribute, AttributeName, AttributeValue, BlockCipherMode, Comment, ContactInformation, CryptographicParameters, CryptographicUsageMask, DeactivationDate, Description, Extractable, Link, LinkType, LinkedObjectIdentifier, NISTKeyType, Name, NameType, NameValue, ObjectGroup, PKCS_12FriendlyName, PaddingMethod, ProcessStartDate, ProtectStopDate, ProtectionLevel, ProtectionPeriod, QuantumSafe, RotateAutomatic, RotateInterval, RotateName, RotateNameType, RotateNameValue, RotateOffset, Sensitive, UsageLimits, UsageLimitsTotal, UsageLimitsUnit, VendorIdentification
   <Operation type="Enumeration" value="Locate"/>
   <RequestPayload>
     <Attributes>
@@ -2081,6 +2083,7 @@ request 2.1
   <Operation type="Enumeration" value="GetAttributes"/>
   <RequestPayload>
     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    <AttributeReference type="Enumeration" value="State"/>
   </RequestPayload>
 
 check client-calls/an-object-retired
@@ -3284,7 +3287,7 @@ request 2.1
       <KeyBlock>
         <KeyFormatType type="Enumeration" value="PKCS_8"/>
         <KeyValue>
-          <KeyMaterial type="ByteString" value="(1218 bytes)"/>
+          <KeyMaterial type="ByteString" value="(1216 bytes)"/>
         </KeyValue>
         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
         <CryptographicLength type="Integer" value="2048"/>
@@ -3444,12 +3447,15 @@ check managed-objects/pgp-key/register-a-key-block-made-here
 tests The server takes a PGP key whose bytes it is not asked to understand.
 standard PGP Key; Register
 shows Register
-row managed-objects | PGP Key | Register a key block made here | Register (PGP Key, version 4, Raw key block with arbitrary bytes)
+row managed-objects | PGP Key | Register a key block made here | Register (PGP Key, version 4, an ASCII-armored public key of RFC 4880); Get, which gives the same key
 request 2.1
   <Operation type="Enumeration" value="Register"/>
   <RequestPayload>
     <ObjectType type="Enumeration" value="PGPKey"/>
     <Attributes>
+      <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+      <CryptographicLength type="Integer" value="2048"/>
+      <CryptographicUsageMask type="Integer" value="Verify"/>
       <Name>
         <NameValue type="TextString" value="$NAME_0"/>
         <NameType type="Enumeration" value="UninterpretedTextString"/>
@@ -3460,7 +3466,7 @@ request 2.1
       <KeyBlock>
         <KeyFormatType type="Enumeration" value="Raw"/>
         <KeyValue>
-          <KeyMaterial type="ByteString" value="(64 bytes)"/>
+          <KeyMaterial type="ByteString" value="(928 bytes)"/>
         </KeyValue>
         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
         <CryptographicLength type="Integer" value="2048"/>
@@ -4169,7 +4175,7 @@ changes CryptographicAlgorithm, CryptographicLength, CryptographicUsageMask, Key
       <KeyBlock>
         <KeyFormatType type="Enumeration" value="PKCS_1"/>
         <KeyValue>
-          <KeyMaterial type="ByteString" value="(1192 bytes)"/>
+          <KeyMaterial type="ByteString" value="(1190 bytes)"/>
         </KeyValue>
         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
         <CryptographicLength type="Integer" value="2048"/>

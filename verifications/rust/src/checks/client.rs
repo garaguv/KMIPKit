@@ -1111,6 +1111,7 @@ fn calls(s: &mut Session) {
     //   <Operation type="Enumeration" value="GetAttributes"/>
     //   <RequestPayload>
     //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <AttributeReference type="Enumeration" value="State"/>
     //   </RequestPayload>
     s.check_if(
         Area::Calls,
@@ -1120,7 +1121,8 @@ fn calls(s: &mut Session) {
         &["Create", "Get Attributes", "Destroy"],
         |s| {
             let id = kit::create_aes(s, 256, cipher_usage())?;
-            let request = s.client()?.get_attributes(&id).into_request();
+            let request = s.client()?.get_attributes(&id).attribute(Tag::State);
+            let request = request.into_request();
             let payload = s.send_raw("Get Attributes", &request)?;
             ensure(payload.child(Tag::UniqueIdentifier).is_some(), || {
                 "the payload has no Unique Identifier".into()
@@ -1150,7 +1152,7 @@ fn calls(s: &mut Session) {
             s.keep(retired).map_err(failed("retire the key"))?;
             // Gone, or known only as destroyed.
             match kit::state(s, &id) {
-                Err(Fail(Outcome::Refused { .. })) => Ok(()),
+                Err(Fail(Outcome::Refused { reason, .. })) if kit::is_gone(&reason) => Ok(()),
                 Err(failed) => Err(failed),
                 Ok(state) => ensure(
                     state == State::Destroyed || state == State::DestroyedCompromised,

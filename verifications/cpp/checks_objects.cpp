@@ -7,6 +7,7 @@
 #include "checks.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <array>
 
 #include <openssl/core_names.h>
@@ -501,25 +502,48 @@ void pgp_create_get_register(Session& s) {
         "the registered copy has other key material");
 }
 
+/// A public key of RFC 4880, with the name `kmipkit-interop`: a new one, of nobody.
+constexpr std::string_view OPENPGP = R"(-----BEGIN PGP PUBLIC KEY BLOCK-----
+
+mQENBGs08xkBCAC5XWQtrUWdhRbApIeX+gzKvIuT+95qc7iJ+I2D/vEvbLRwAhTx
+91y3/4dBs/6m8Na0doB8/MuUOkwK2IpqjcXZF+nYahly7iFCH4dWxe09hKEokgj5
+pBhcPEi6OLJjmP74A54uzIq8+EwYPoRyVVn+po70d1nzfpMYrweVmbf2zQGZiwRZ
+rdevS0eAvhWvbYrC+8YkprsR+53BR1quuf0ZYOdTIYoRTn2yWyKHmf92Z2Zo13Ys
+R1dDDGIhNgNdzVTz0W3xx7JNAexss2cNhOVwFqQKMpxKxoS9wkicJcanHucsblS/
+vnITE39SwcXW9ksn9ZrovErmrYK/XeQXer8bABEBAAG0D2ttaXBraXQtaW50ZXJv
+cIkBTgQTAQoAOBYhBK/zfNXaXgikxy6BI6V7fzY34IxYBQJrNPMZAhsDBQsJCAcC
+BhUKCQgLAgQWAgMBAh4BAheAAAoJEKV7fzY34IxY7j4IAI3QZ5HxgL8Vf4xKR5kQ
+T1fk5+hXSnYOfZwGki3IkoaWS8skQIeko2B9HA2INBq7lIOlkijG2NPrY4Lm4y4V
+QjX8YPpKMXXVoYssZqi8u52758xnkizG3cd2RSNy1BXUCXl8BIUc8nxgWciHgkve
+qm4jafeZqHHkZ95oen61gYxfhHpCEhDT+h9h87jFTBcCNIq8eFXU33INfa0WAgIu
+pmSws92NvWtrQyTbyFg/qaJQVbFBzN9xOla/v/ZT28BlacFbC/CGUgNxK08iAQzp
+bhvrrAN3nhWtA15Fms+72Kq4CW9T3Jg0jrLAGYWURSLirvL9Xnt1kwhP007pHWsh
+8qQ=
+=1heq
+-----END PGP PUBLIC KEY BLOCK-----)";
+
 void pgp_register_made_here(Session& s) {
+    constexpr auto rsa = CryptographicAlgorithm::RSA;
+    const Bytes made(OPENPGP.begin(), OPENPGP.end());
     const Item object = Item::structure(
-        Tag::PGPKey,
-        {Item::integer(Tag::PGPKeyVersion, 4),
-         kit::key_block(
-             KeyFormatType::Raw, kit::bytes(23, 64), CryptographicAlgorithm::RSA, 2048)});
-    try {
-        kit::register_object(s, object, {});
-    } catch (const Fail& f) {
-        // The server parses the key and these bytes are not one; what
-        // matters is that the request was understood.
-        const std::string reason = f.refusal();
-        if (f.was_refused() && reason != "Operation Not Supported" && reason != "Invalid Message") {
-            s.note(
-                std::format("refused as not an OpenPGP key: {}: {}", reason, f.refusal_message()));
-            return;
-        }
-        throw;
-    }
+        Tag::PGPKey, {Item::integer(Tag::PGPKeyVersion, 4),
+                      kit::key_block(KeyFormatType::Raw, made, rsa, 2048)});
+    const std::string id = kit::register_object(
+        s, object, kit::key_attributes(rsa, 2048, CryptographicUsageMask::Verify));
+    // A server may write the armor again, with other lines (KMIP 2.1, 2.4).
+    const auto whole = [](const auto& text) {
+        std::string out;
+        std::copy_if(text.begin(), text.end(), std::back_inserter(out), [](auto c) {
+            return c != ' ' && c != '\n' && c != '\r' && c != '\t';
+        });
+        return out;
+    };
+    const std::string_view lines = OPENPGP.substr(OPENPGP.find('\n'));
+    const std::string own = whole(lines.substr(0, lines.rfind('\n')));
+    const Bytes got = kit::key_bytes(s, kit::get(s, id)).value_or(Bytes{});
+    ensure(
+        whole(got).find(own) != std::string::npos,
+        "the key returned is not the key that was stored");
 }
 
 void object_types(Session& s) {
@@ -679,7 +703,7 @@ void object_types(Session& s) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_8"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1218 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1216 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -862,6 +886,9 @@ void object_types(Session& s) {
     //   <RequestPayload>
     //     <ObjectType type="Enumeration" value="PGPKey"/>
     //     <Attributes>
+    //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    //       <CryptographicLength type="Integer" value="2048"/>
+    //       <CryptographicUsageMask type="Integer" value="Verify"/>
     //       <Name>
     //         <NameValue type="TextString" value="$NAME_0"/>
     //         <NameType type="Enumeration" value="UninterpretedTextString"/>
@@ -872,7 +899,7 @@ void object_types(Session& s) {
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="Raw"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(64 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(928 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -881,7 +908,8 @@ void object_types(Session& s) {
     //   </RequestPayload>
     s.check(
         AREA, "PGP Key", "Register a key block made here",
-        "Register (PGP Key, version 4, Raw key block with arbitrary bytes)",
+        "Register (PGP Key, version 4, an ASCII-armored public key of RFC 4880); Get, which gives "
+        "the same key",
         pgp_register_made_here);
 }
 
@@ -994,6 +1022,7 @@ void additional_data(Session& s) {
     ensure(encrypted.data.has_value(), "no Data");
     ensure(encrypted.iv_counter_nonce.has_value(), "no IV/Counter/Nonce");
     ensure(encrypted.authenticated_encryption_tag.has_value(), "no Authenticated Encryption Tag");
+    kit::is_sealed(*encrypted.iv_counter_nonce, *encrypted.authenticated_encryption_tag);
     const auto plain = attempt(
         s, local_open, EVP_aes_256_gcm(), material, *encrypted.iv_counter_nonce, aad,
         encrypted.data->span(), *encrypted.authenticated_encryption_tag);
@@ -2291,7 +2320,7 @@ void register_check(Session& s, const FormatCase& c, const std::string& sent, En
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1192 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -2554,6 +2583,29 @@ Imported import_pkcs12(Session& s, const Bytes& archive, const Item& link) {
     return Imported{asked, imported};
 }
 
+/// Tracks an object that a Link of the imported key names if it is of the archive, its certificate
+/// or its public key: the server made it. Another is told, and never destroyed.
+void track_linked(Session& s, const std::string& id, const Bytes& archive) {
+    bool its = false;
+    try {
+        const Item found = kit::get(s, id);
+        if (found.tag() == Tag::Certificate) {
+            its = kit::child_bytes(found, Tag::CertificateValue) ==
+                local(s, local_pkcs12_certificate, archive, PKCS12_PASSWORD);
+        } else if (found.tag() == Tag::PublicKey) {
+            same_key(public_of(s, kit::key_block_of(found)), local_ec(CURVE));
+            its = true;
+        }
+    } catch (const Fail&) {
+        // It cannot be known, so it is not of the archive.
+    }
+    if (its) {
+        s.track(id);
+    } else {
+        s.note(std::format("a Link names {}, which is not of the archive: it is left as it was", id));
+    }
+}
+
 void pkcs12_import(Session& s) {
     const auto archive = local(s, local_pkcs12, local_ec(CURVE), PKCS12_PASSWORD);
     const std::string secret = register_password(s, kit::text_bytes(PKCS12_PASSWORD));
@@ -2578,7 +2630,7 @@ void pkcs12_import(Session& s) {
         if (!linked || linked == secret) {
             continue;
         }
-        s.track(*linked);
+        track_linked(s, *linked, archive);
         const auto type = Structures::link_type_of(link);
         if (type == LinkType::PKCS12CertificateLink || type == LinkType::CertificateLink) {
             certificate = linked;
@@ -2601,7 +2653,7 @@ void pkcs12_import_cosmian(Session& s) {
     for (const Item& link : kit::attributes(s, ids.imported, {Tag::Link})) {
         const auto linked = Structures::linked_object_of(link);
         if (linked) {
-            s.track(*linked);
+            track_linked(s, *linked, archive);
         }
     }
     get_is_key(s, ids.imported, KeyFormatType::PKCS8, {}, true, local_ec(CURVE));

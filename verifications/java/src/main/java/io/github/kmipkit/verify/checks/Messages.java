@@ -311,19 +311,25 @@ public final class Messages {
         }
     }
 
-    /** Whether the object exists, by asking for its attributes. */
-    private static boolean exists(Session s, String id) {
+    /**
+     * Whether the object exists, by asking for its attributes. Only a server
+     * that says that it does not have it tells that it does not: another failure
+     * says nothing of the object, and is that of the check.
+     */
+    private static boolean exists(Session s, String id) throws Fail {
         try {
             Kit.attributes(s, id);
             return true;
         } catch (Fail standard) {
             // The library may not be able to read them: by hand, then.
-            // Neither failure is the check's.
         }
         try {
             Kit.allAttributes(s, id);
             return true;
         } catch (Fail tolerant) {
+            if (!Kit.isGone(tolerant)) {
+                throw tolerant;
+            }
             return false;
         }
     }
@@ -484,9 +490,7 @@ public final class Messages {
                 || sent.last().error() != null && sent.last().error().kind() == ErrorKind.NOT_PERFORMED,
             "the server did not stop at the request that failed");
         List<Id> found = Operations.locate(s, new Attributes().addName(sent.lastName()));
-        for (Id id : found) {
-            s.track(id);
-        }
+        Kit.trackNamed(s, found, sent.lastName());
         Session.ensure(found.isEmpty(), "the server performed the request after the one that failed");
         Session.ensure(exists(s, sent.firstId()), "the object created before the failure does not exist");
     }

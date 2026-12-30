@@ -322,10 +322,7 @@ public static class Versions
             // behind, by its name.
             s.TrackSystem(create.Name);
         }
-        foreach (Id id in found)
-        {
-            s.Track(id);
-        }
+        Kit.TrackNamed(s, found, create.Name);
         if (failure is not null)
         {
             throw failure;

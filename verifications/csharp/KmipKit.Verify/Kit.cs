@@ -582,6 +582,49 @@ public static class Kit
     public static Item? GetAttribute(Session s, string id, uint tag) =>
         ItemsGet(GetAttributes(s, id, tag), tag);
 
+    /// <summary>
+    /// Whether it failed because the server says that it does not have the object,
+    /// and not that this client may not see it.
+    /// </summary>
+    public static bool IsGone(Fail f) =>
+        f.RefusalReason is "Item Not Found" or "Object Not Found" or "Object Destroyed";
+
+    /// <summary>What AES-GCM gave is as it was asked for: a tag of 16 bytes, and an IV.</summary>
+    public static void IsSealed(byte[] iv, byte[] tag)
+    {
+        Session.Ensure(tag.Length == 16, () => $"the tag has {tag.Length} bytes, and 16 were asked for");
+        Session.Ensure(iv.Length > 0, "the IV/Counter/Nonce is empty");
+    }
+
+    /// <summary>
+    /// Tracks those of <paramref name="found"/>, what Locate gives by a Name that
+    /// only this check uses, that have it. A server may give others too, which are
+    /// not of the check: they are told, and never destroyed.
+    /// </summary>
+    public static void TrackNamed(Session s, IReadOnlyList<Id> found, string name)
+    {
+        foreach (Id id in found)
+        {
+            bool its;
+            try
+            {
+                its = id.Text is { } text && GetAttributes(s, text, Tag.Name).Any(each => NameText(each) == name);
+            }
+            catch (Fail)
+            {
+                its = false;
+            }
+            if (its)
+            {
+                s.Track(id);
+            }
+            else
+            {
+                s.Note($"Locate gives {id.Text} too, which is not of this check: it is left as it was");
+            }
+        }
+    }
+
     /// <summary>Get Attributes: the State of an object.</summary>
     public static uint GetState(Session s, string id)
     {

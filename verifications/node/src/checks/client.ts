@@ -675,7 +675,10 @@ const alreadyEncoded = checked(async (s) => {
 
 const asTheServerWroteIt = checked(async (s) => {
   const identifier = need(await kit.createAes(s, 256, kit.CIPHER_USAGE));
-  const request = new GetAttributesRequest({ uniqueIdentifier: identifier });
+  const request = new GetAttributesRequest({
+    uniqueIdentifier: identifier,
+    attributeReferences: [kit.makeReference(Tag.STATE)],
+  });
   const payload = await step(s, 'Get Attributes', (c) => c.sendRaw(request));
   ensure(s, payload.child(Tag.UNIQUE_IDENTIFIER) !== null, 'the payload has no Unique Identifier');
 });
@@ -687,7 +690,7 @@ const retired = checked(async (s) => {
   // Gone, or known only as destroyed.
   const state = await kit.state(s, identifier);
   if (state === null) {
-    if (!s.wasRefused()) throw new Stop();
+    if (!kit.wasGone(s)) throw new Stop();
     s.forgive();
     return;
   }
@@ -1208,6 +1211,7 @@ export async function run(s: Session): Promise<void> {
   //   <Operation type="Enumeration" value="GetAttributes"/>
   //   <RequestPayload>
   //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+  //     <AttributeReference type="Enumeration" value="State"/>
   //   </RequestPayload>
   await s.check(
     Area.CALLS,

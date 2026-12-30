@@ -758,8 +758,9 @@ public final class Algorithms {
         }
         // What a server does then says something of it, and is no failure.
         // [encryption/aes-gcm]
-        // Without the Tag Length, which KMIP says has to be given with GCM, the server refuses, or
-        // gives the tag that OpenSSL computes, whole or its start.
+        // With the Tag Length, the server gives the ciphertext and the tag that OpenSSL computes.
+        // Without it, which KMIP says has to be given with GCM, it refuses, or gives the same
+        // ciphertext and that tag, whole or its start.
         // KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Cryptographic Parameters (4.16 in
         // 2.0 and 2.1, 4.18 in 3.0).
         // It sends, in KMIP 2.1:
@@ -769,13 +770,15 @@ public final class Algorithms {
         //     <CryptographicParameters>
         //       <BlockCipherMode type="Enumeration" value="GCM"/>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <TagLength type="Integer" value="16"/>
         //     </CryptographicParameters>
         //     <Data type="ByteString" value="(45 bytes)"/>
         //     <IVCounterNonce type="ByteString" value="34537291B0CFEE0D2C4B6A89"/>
         //   </RequestPayload>
         s.check(Area.ENCRYPTION, "AES-GCM", "AES-256, without Tag Length",
-            "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag Length): it is "
-                + "refused, or the tag is the one OpenSSL computes",
+            "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length 16), which "
+                + "must work; Encrypt (the same, no Tag Length): it is refused, or the ciphertext and the tag are "
+                + "those OpenSSL computes",
             Algorithms::gcmWithoutTagLength);
     }
 
@@ -784,10 +787,18 @@ public final class Algorithms {
         String id = Kit.registerSymmetric(s, AES, material, Kit.CIPHER_USAGE);
         byte[] plaintext = Kit.bytes(51, 45);
         byte[] iv = Kit.bytes(52, 12);
+        Local.Sealed sealed = Local.seal(Local.Ciphers.AES_256_GCM, material, iv, NO_BYTES, plaintext);
+        EncryptRequest request = new EncryptRequest().uniqueIdentifier(id).data(plaintext).ivCounterNonce(iv);
+        // Without this, a server that has no AES-GCM would pass.
+        EncryptResponse whole = s.go("Encrypt",
+            request.cryptographicParameters(Kit.mode(AES, BlockCipherMode.GCM, 0)));
+        Session.ensure(java.util.Arrays.equals(whole.data(), sealed.ciphertext())
+            && java.util.Arrays.equals(whole.authenticatedEncryptionTag(), sealed.tag()),
+            "with a Tag Length, it is not what OpenSSL computes");
         EncryptResponse encrypted;
         try {
-            encrypted = s.go("Encrypt", new EncryptRequest().uniqueIdentifier(id).data(plaintext).ivCounterNonce(iv)
-                .cryptographicParameters(new Kit.Parameters().mode(BlockCipherMode.GCM).algorithm(AES).item()));
+            encrypted = s.go("Encrypt", request.cryptographicParameters(
+                new Kit.Parameters().mode(BlockCipherMode.GCM).algorithm(AES).item()));
         } catch (Fail f) {
             if (!f.wasRefused()) {
                 throw f;
@@ -795,9 +806,11 @@ public final class Algorithms {
             s.note("refused with " + f.refusalReason() + ": KMIP 2.1 (4.16) says that it SHALL be provided");
             return;
         }
-        byte[] expected = Local.seal(Local.Ciphers.AES_256_GCM, material, iv, NO_BYTES, plaintext).tag();
+        byte[] expected = sealed.tag();
         byte[] tag = encrypted.authenticatedEncryptionTag() == null ? NO_BYTES : encrypted.authenticatedEncryptionTag();
         s.note("the server takes it, with a tag of " + tag.length + " bytes");
+        Session.ensure(java.util.Arrays.equals(encrypted.data(), sealed.ciphertext()),
+            "the ciphertext is not the one OpenSSL computes");
         Session.ensure(tag.length >= 4 && tag.length <= expected.length && same(slice(expected, 0, tag.length), tag),
             "the tag is not the one OpenSSL computes");
     }
@@ -1978,16 +1991,20 @@ public final class Algorithms {
         Item cryptographic = new Kit.Parameters().mode(BlockCipherMode.CBC).hash(HashingAlgorithm.SHA_256)
             .algorithm(CryptographicAlgorithm.AES).item();
         boolean aws = wanted.method() == DerivationMethod.AWS_SIGNATURE_VERSION_4;
-        byte[] key = derive(s, base, wanted.method(), aws ? awsParameters("us-east-1")
-            : derivationParameters(cryptographic, iv, data, null, null), 128);
+        Item parameters = aws ? awsParameters("us-east-1")
+            : derivationParameters(cryptographic, iv, data, null, null);
+        byte[] key = derive(s, base, wanted.method(), parameters, 128);
         Session.ensure(key.length == 16, () -> "the derived key has " + key.length + " bytes");
         if (wanted.method() == DerivationMethod.ENCRYPT) {
             Session.ensure(same(key, Local.crypt(Local.Ciphers.AES_256_CBC, Local.Mode.ENCRYPT, material, iv, data,
                 false)), "the derived key is not the Derivation Data encrypted with the base key");
             return;
         }
+        Session.ensure(same(key, derive(s, base, wanted.method(), parameters, 128)),
+            "the same request gives another key");
         byte[] other = derive(s, base, wanted.method(), aws ? awsParameters("eu-west-1")
             : derivationParameters(cryptographic, iv, Kit.bytes(79, 16), null, null), 128);
+        Session.ensure(other.length == 16, () -> "the derived key has " + other.length + " bytes");
         Session.ensure(!same(key, other), "other Derivation Data gives the same key");
     }
 
@@ -2165,7 +2182,8 @@ public final class Algorithms {
             // The standard leaves open what the others give (the counter, the
             // label).
             String proof = wanted.method() == DerivationMethod.ENCRYPT ? "Get; compare with OpenSSL"
-                : "Get; the same with other Derivation Data, which must give another key";
+                : "Get; the same request again, which must give the same key; the same with other Derivation Data, "
+                    + "which must give another key";
             String sent = wanted.method() == DerivationMethod.AWS_SIGNATURE_VERSION_4
                 ? "the method, SHA-256, Derivation Data: a date, a region and a service"
                 : "the method, AES CBC / SHA-256 parameters, Initialization Vector, Derivation Data";
@@ -2304,6 +2322,7 @@ public final class Algorithms {
                 byte[] iv = Kit.childBytes(data, Tag.IV_COUNTER_NONCE);
                 Session.ensure(iv != null, "no IV/Counter/Nonce in Key Wrapping Data: nobody can unwrap it");
                 int body = wrapped.length > 16 ? wrapped.length - 16 : 0;
+                Kit.isSealed(iv, slice(wrapped, body, wrapped.length - body));
                 try {
                     return Local.open(Local.Ciphers.AES_256_GCM, kek, iv, NO_BYTES, slice(wrapped, 0, body),
                         slice(wrapped, body, wrapped.length - body));
@@ -2575,8 +2594,10 @@ public final class Algorithms {
         } catch (Fail f) {
             throw Fail.wrong("OpenSSL cannot unwrap the rest with RFC 5649");
         }
-        Session.ensure(same(unwrapped, Local.privateKeyToPkcs8(Local.rsa().getPrivate())),
-            "what OpenSSL unwraps is not the key");
+        // Its bytes may be others: PKCS#8 has more than one way to write a key.
+        java.security.PrivateKey key = Objects.privateOf(s,
+            Kit.makeKeyBlock(KeyFormatType.PKCS_8, unwrapped, CryptographicAlgorithm.RSA, 2048));
+        Session.ensure(Local.publicEquals(key, Local.rsa().getPrivate()), "what OpenSSL unwraps is not the key");
     }
 
     private static void rsaRegisterWrapped(Session s) throws Fail {

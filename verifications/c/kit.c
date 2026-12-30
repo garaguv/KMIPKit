@@ -584,6 +584,46 @@ bool kit_attribute(session *s, const char *id, uint32_t tag, const kmip_item **f
     return true;
 }
 
+bool was_gone(session *s)
+{
+    const char *reason = refusal_reason(s);
+    return was_refused(s) && (strcmp(reason, "Item Not Found") == 0 ||
+                              strcmp(reason, "Object Not Found") == 0 ||
+                              strcmp(reason, "Object Destroyed") == 0);
+}
+
+bool is_sealed(session *s, kmip_bytes iv, kmip_bytes tag)
+{
+    return ensure(s, tag.len == 16, "the tag has %zu bytes, and 16 were asked for", tag.len) &&
+           ensure(s, iv.len > 0, "the IV/Counter/Nonce is empty");
+}
+
+void track_named(session *s, const kmip_locate_response *found, const char *name)
+{
+    static const uint32_t tag[] = {KMIP_TAG_NAME};
+    outcome failure = set_aside(s);
+    for (size_t i = 0; i < found->unique_identifiers.count; i++) {
+        const char *id = found->unique_identifiers.items[i].text;
+        item_array names = {0};
+        bool its = false;
+        if (id != NULL && kit_attributes(s, id, tag, 1, &names)) {
+            for (size_t each = 0; each < names.count; each++) {
+                kmip_bytes text = name_text(names.items[each]);
+                its = its || (text.data != NULL && text.len == strlen(name) &&
+                              memcmp(text.data, name, text.len) == 0);
+            }
+        }
+        forgive(s);
+        if (its) {
+            track(s, id);
+        } else {
+            note(s, "Locate gives %s too, which is not of this check: it is left as it was",
+                 id != NULL ? id : "an object");
+        }
+    }
+    fail_again(s, failure);
+}
+
 bool kit_state(session *s, const char *id, uint32_t *state)
 {
     const kmip_item *found = NULL;

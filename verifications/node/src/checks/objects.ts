@@ -38,7 +38,7 @@ import {
   ValidityIndicator,
   valueName,
 } from 'kmipkit';
-import type { KeyObject } from 'node:crypto';
+import type { KeyObject, X509Certificate } from 'node:crypto';
 import { createDiffieHellman, createPrivateKey, createPublicKey, randomBytes } from 'node:crypto';
 import * as kit from '../kit.ts';
 import * as local from '../local.ts';
@@ -812,26 +812,46 @@ async function pgpCreateGetRegister(s: Session): Promise<boolean> {
   );
 }
 
+/** A public key of RFC 4880, with the name `kmipkit-interop`: a new one, of nobody. */
+const OPENPGP = Buffer.from(`-----BEGIN PGP PUBLIC KEY BLOCK-----
+
+mQENBGs08xkBCAC5XWQtrUWdhRbApIeX+gzKvIuT+95qc7iJ+I2D/vEvbLRwAhTx
+91y3/4dBs/6m8Na0doB8/MuUOkwK2IpqjcXZF+nYahly7iFCH4dWxe09hKEokgj5
+pBhcPEi6OLJjmP74A54uzIq8+EwYPoRyVVn+po70d1nzfpMYrweVmbf2zQGZiwRZ
+rdevS0eAvhWvbYrC+8YkprsR+53BR1quuf0ZYOdTIYoRTn2yWyKHmf92Z2Zo13Ys
+R1dDDGIhNgNdzVTz0W3xx7JNAexss2cNhOVwFqQKMpxKxoS9wkicJcanHucsblS/
+vnITE39SwcXW9ksn9ZrovErmrYK/XeQXer8bABEBAAG0D2ttaXBraXQtaW50ZXJv
+cIkBTgQTAQoAOBYhBK/zfNXaXgikxy6BI6V7fzY34IxYBQJrNPMZAhsDBQsJCAcC
+BhUKCQgLAgQWAgMBAh4BAheAAAoJEKV7fzY34IxY7j4IAI3QZ5HxgL8Vf4xKR5kQ
+T1fk5+hXSnYOfZwGki3IkoaWS8skQIeko2B9HA2INBq7lIOlkijG2NPrY4Lm4y4V
+QjX8YPpKMXXVoYssZqi8u52758xnkizG3cd2RSNy1BXUCXl8BIUc8nxgWciHgkve
+qm4jafeZqHHkZ95oen61gYxfhHpCEhDT+h9h87jFTBcCNIq8eFXU33INfa0WAgIu
+pmSws92NvWtrQyTbyFg/qaJQVbFBzN9xOla/v/ZT28BlacFbC/CGUgNxK08iAQzp
+bhvrrAN3nhWtA15Fms+72Kq4CW9T3Jg0jrLAGYWURSLirvL9Xnt1kwhP007pHWsh
+8qQ=
+=1heq
+-----END PGP PUBLIC KEY BLOCK-----`);
+
 async function pgpRegisterMadeHere(s: Session): Promise<boolean> {
+  const rsa = CryptographicAlgorithm.RSA;
   const item = Item.structure(
     Tag.PGP_KEY,
     Item.integer(Tag.PGP_KEY_VERSION, 4),
-    kit.makeKeyBlock(KeyFormatType.RAW, kit.kitBytes(23, 64), CryptographicAlgorithm.RSA, 2048),
+    kit.makeKeyBlock(KeyFormatType.RAW, OPENPGP, rsa, 2048),
   );
-  if ((await kit.register(s, item)) !== null) {
-    return true;
+  const attributes = kit.keyAttributes(rsa, 2048, CryptographicUsageMask.VERIFY);
+  const identifier = await kit.register(s, item, attributes);
+  if (identifier === null) {
+    return false;
   }
-  // The server parses the key and these bytes are not one; what matters is
-  // that the request was understood.
-  if (s.wasRefused()) {
-    const reason = s.refusalReason();
-    if (reason !== 'Operation Not Supported' && reason !== 'Invalid Message') {
-      s.note(`refused as not an OpenPGP key: ${reason}: ${s.refusalMessage()}`);
-      s.forgive();
-      return true;
-    }
+  const got = await kit.get(s, identifier);
+  if (got === null) {
+    return false;
   }
-  return false;
+  // A server may write the armor again, with other lines (KMIP 2.1, 2.4).
+  const own = OPENPGP.toString().split('\n').slice(1, -1).join('');
+  const found = (kit.keyBytes(s, got) ?? Buffer.alloc(0)).toString().replace(/\s/g, '');
+  return s.ensure(found.includes(own), 'the key returned is not the key that was stored');
 }
 
 async function objectTypes(s: Session): Promise<void> {
@@ -1011,7 +1031,7 @@ async function objectTypes(s: Session): Promise<void> {
   //       <KeyBlock>
   //         <KeyFormatType type="Enumeration" value="PKCS_8"/>
   //         <KeyValue>
-  //           <KeyMaterial type="ByteString" value="(1218 bytes)"/>
+  //           <KeyMaterial type="ByteString" value="(1216 bytes)"/>
   //         </KeyValue>
   //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
   //         <CryptographicLength type="Integer" value="2048"/>
@@ -1219,6 +1239,9 @@ async function objectTypes(s: Session): Promise<void> {
   //   <RequestPayload>
   //     <ObjectType type="Enumeration" value="PGPKey"/>
   //     <Attributes>
+  //       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+  //       <CryptographicLength type="Integer" value="2048"/>
+  //       <CryptographicUsageMask type="Integer" value="Verify"/>
   //       <Name>
   //         <NameValue type="TextString" value="$NAME_0"/>
   //         <NameType type="Enumeration" value="UninterpretedTextString"/>
@@ -1229,7 +1252,7 @@ async function objectTypes(s: Session): Promise<void> {
   //       <KeyBlock>
   //         <KeyFormatType type="Enumeration" value="Raw"/>
   //         <KeyValue>
-  //           <KeyMaterial type="ByteString" value="(64 bytes)"/>
+  //           <KeyMaterial type="ByteString" value="(928 bytes)"/>
   //         </KeyValue>
   //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
   //         <CryptographicLength type="Integer" value="2048"/>
@@ -1240,7 +1263,8 @@ async function objectTypes(s: Session): Promise<void> {
     area,
     'PGP Key',
     'Register a key block made here',
-    'Register (PGP Key, version 4, Raw key block with arbitrary bytes)',
+    'Register (PGP Key, version 4, an ASCII-armored public key of RFC 4880); Get, which gives ' +
+      'the same key',
     pgpRegisterMadeHere,
   );
 }
@@ -1429,6 +1453,7 @@ async function additionalData(s: Session): Promise<boolean> {
   if (ciphertext === null) return s.failWrong('no Data');
   if (iv === null) return s.failWrong('no IV/Counter/Nonce');
   if (tag === null) return s.failWrong('no Authenticated Encryption Tag');
+  if (!kit.isSealed(s, iv, tag)) return false;
   const opened = local.openAead(local.aesGcm(material), material, iv, aad, ciphertext, tag);
   if (
     !s.ensure(
@@ -3259,7 +3284,7 @@ async function registerChecks(s: Session, cases: readonly RegisterCase[]): Promi
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1192 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>
@@ -3759,7 +3784,7 @@ async function pkcs12Import(s: Session): Promise<boolean> {
     if (link === null || link.linkedObject === secret) {
       continue;
     }
-    s.track(link.linkedObject);
+    await trackLinked(s, link.linkedObject, made.certificate);
     if (kinds.includes(link.linkType)) {
       certificate = link.linkedObject;
     }
@@ -3775,6 +3800,29 @@ async function pkcs12Import(s: Session): Promise<boolean> {
       'the certificate it links to is not the one of the archive',
     )
   );
+}
+
+/** Tracks an object that a Link of the imported key names if it is of the archive, its certificate or
+ * its public key: the server made it. Another is told, and never destroyed. */
+async function trackLinked(
+  s: Session,
+  identifier: string,
+  certificate: X509Certificate,
+): Promise<void> {
+  let its = false;
+  const found = await kit.get(s, identifier);
+  if (found?.tag === Tag.CERTIFICATE) {
+    const value = kit.childBytes(found, Tag.CERTIFICATE_VALUE);
+    its = value !== null && certificateDer(certificate).equals(value);
+  } else if (found?.tag === Tag.PUBLIC_KEY) {
+    its = sameKey(s, publicOf(s, kit.keyBlock(found)), local.ecKey(CURVE));
+  }
+  s.forgive();
+  if (its) {
+    s.track(identifier);
+  } else {
+    s.note(`a Link names ${identifier}, which is not of the archive: it is left as it was`);
+  }
 }
 
 async function pkcs12ImportCosmian(s: Session): Promise<boolean> {
@@ -3795,7 +3843,7 @@ async function pkcs12ImportCosmian(s: Session): Promise<boolean> {
   for (const link of links) {
     const linked = linkedObject(link);
     if (linked !== null) {
-      s.track(linked);
+      await trackLinked(s, linked, made.certificate);
     }
   }
   return await getIsKey(s, imported, KeyFormatType.PKCS_8, 0, true, local.ecKey(CURVE));

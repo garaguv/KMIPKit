@@ -728,25 +728,47 @@ def _pgp_create_get_register(s: Session, argument: Any) -> bool:
     )
 
 
+# A public key of RFC 4880, with the name `kmipkit-interop`: a new one, of nobody.
+_OPENPGP = (
+    b"-----BEGIN PGP PUBLIC KEY BLOCK-----\n"
+    b"\n"
+    b"mQENBGs08xkBCAC5XWQtrUWdhRbApIeX+gzKvIuT+95qc7iJ+I2D/vEvbLRwAhTx\n"
+    b"91y3/4dBs/6m8Na0doB8/MuUOkwK2IpqjcXZF+nYahly7iFCH4dWxe09hKEokgj5\n"
+    b"pBhcPEi6OLJjmP74A54uzIq8+EwYPoRyVVn+po70d1nzfpMYrweVmbf2zQGZiwRZ\n"
+    b"rdevS0eAvhWvbYrC+8YkprsR+53BR1quuf0ZYOdTIYoRTn2yWyKHmf92Z2Zo13Ys\n"
+    b"R1dDDGIhNgNdzVTz0W3xx7JNAexss2cNhOVwFqQKMpxKxoS9wkicJcanHucsblS/\n"
+    b"vnITE39SwcXW9ksn9ZrovErmrYK/XeQXer8bABEBAAG0D2ttaXBraXQtaW50ZXJv\n"
+    b"cIkBTgQTAQoAOBYhBK/zfNXaXgikxy6BI6V7fzY34IxYBQJrNPMZAhsDBQsJCAcC\n"
+    b"BhUKCQgLAgQWAgMBAh4BAheAAAoJEKV7fzY34IxY7j4IAI3QZ5HxgL8Vf4xKR5kQ\n"
+    b"T1fk5+hXSnYOfZwGki3IkoaWS8skQIeko2B9HA2INBq7lIOlkijG2NPrY4Lm4y4V\n"
+    b"QjX8YPpKMXXVoYssZqi8u52758xnkizG3cd2RSNy1BXUCXl8BIUc8nxgWciHgkve\n"
+    b"qm4jafeZqHHkZ95oen61gYxfhHpCEhDT+h9h87jFTBcCNIq8eFXU33INfa0WAgIu\n"
+    b"pmSws92NvWtrQyTbyFg/qaJQVbFBzN9xOla/v/ZT28BlacFbC/CGUgNxK08iAQzp\n"
+    b"bhvrrAN3nhWtA15Fms+72Kq4CW9T3Jg0jrLAGYWURSLirvL9Xnt1kwhP007pHWsh\n"
+    b"8qQ=\n"
+    b"=1heq\n"
+    b"-----END PGP PUBLIC KEY BLOCK-----"
+)
+
+
 def _pgp_register_made_here(s: Session, argument: Any) -> bool:
+    rsa = CryptographicAlgorithm.RSA
     item = Item.structure(
         Tag.PGP_KEY,
         Item.integer(Tag.PGP_KEY_VERSION, 4),
-        kit.make_key_block(
-            KeyFormatType.RAW, kit.kit_bytes(23, 64), CryptographicAlgorithm.RSA, 2048
-        ),
+        kit.make_key_block(KeyFormatType.RAW, _OPENPGP, rsa, 2048),
     )
-    if kit.register(s, item) is not None:
-        return True
-    # The server parses the key and these bytes are not one; what matters is
-    # that the request was understood.
-    if s.was_refused():
-        reason = s.refusal_reason()
-        if reason not in ("Operation Not Supported", "Invalid Message"):
-            s.note(f"refused as not an OpenPGP key: {reason}: {s.refusal_message()}")
-            s.forgive()
-            return True
-    return False
+    attributes = kit.key_attributes(rsa, 2048, CryptographicUsageMask.VERIFY)
+    identifier = kit.register(s, item, attributes)
+    if identifier is None:
+        return False
+    got = kit.get(s, identifier)
+    if got is None:
+        return False
+    # A server may write the armor again, with other lines (KMIP 2.1, 2.4).
+    own = b"".join(b"".join(_OPENPGP.splitlines()[1:-1]).split())
+    found = b"".join((kit.key_bytes(s, got) or b"").split())
+    return s.ensure(own in found, "the key returned is not the key that was stored")
 
 
 def _object_types(s: Session) -> None:
@@ -926,7 +948,7 @@ def _object_types(s: Session) -> None:
     #       <KeyBlock>
     #         <KeyFormatType type="Enumeration" value="PKCS_8"/>
     #         <KeyValue>
-    #           <KeyMaterial type="ByteString" value="(1218 bytes)"/>
+    #           <KeyMaterial type="ByteString" value="(1216 bytes)"/>
     #         </KeyValue>
     #         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     #         <CryptographicLength type="Integer" value="2048"/>
@@ -1134,6 +1156,9 @@ def _object_types(s: Session) -> None:
     #   <RequestPayload>
     #     <ObjectType type="Enumeration" value="PGPKey"/>
     #     <Attributes>
+    #       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+    #       <CryptographicLength type="Integer" value="2048"/>
+    #       <CryptographicUsageMask type="Integer" value="Verify"/>
     #       <Name>
     #         <NameValue type="TextString" value="$NAME_0"/>
     #         <NameType type="Enumeration" value="UninterpretedTextString"/>
@@ -1144,7 +1169,7 @@ def _object_types(s: Session) -> None:
     #       <KeyBlock>
     #         <KeyFormatType type="Enumeration" value="Raw"/>
     #         <KeyValue>
-    #           <KeyMaterial type="ByteString" value="(64 bytes)"/>
+    #           <KeyMaterial type="ByteString" value="(928 bytes)"/>
     #         </KeyValue>
     #         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     #         <CryptographicLength type="Integer" value="2048"/>
@@ -1155,7 +1180,8 @@ def _object_types(s: Session) -> None:
         area,
         "PGP Key",
         "Register a key block made here",
-        "Register (PGP Key, version 4, Raw key block with arbitrary bytes)",
+        "Register (PGP Key, version 4, an ASCII-armored public key of RFC 4880); Get, which gives "
+        "the same key",
         _pgp_register_made_here,
     )
 
@@ -1327,6 +1353,8 @@ def _additional_data(s: Session, argument: Any) -> bool:
     ):
         return False
     assert ciphertext is not None and iv is not None and tag is not None
+    if not kit.is_sealed(s, iv, tag):
+        return False
     opened = local.open_aead(local.aes_gcm(material), material, iv, aad, ciphertext, tag)
     if not s.ensure(
         opened is not None and opened == plaintext,
@@ -3032,7 +3060,7 @@ def _register_checks(s: Session, cases: tuple[_RegisterCase, ...]) -> None:
         #       <KeyBlock>
         #         <KeyFormatType type="Enumeration" value="PKCS_1"/>
         #         <KeyValue>
-        #           <KeyMaterial type="ByteString" value="(1192 bytes)"/>
+        #           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
         #         </KeyValue>
         #         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
         #         <CryptographicLength type="Integer" value="2048"/>
@@ -3453,6 +3481,29 @@ def _linked_object(link: Item) -> str | None:
     return kit.child_text(link, Tag.LINKED_OBJECT_IDENTIFIER)
 
 
+def _track_linked(s: Session, identifier: str, archive: bytes) -> None:
+    """Tracks an object that a Link of the imported key names if it is of the
+    archive, its certificate or its public key: the server made it. Another is
+    told, and never destroyed."""
+    its = False
+    found = kit.get(s, identifier)
+    if found is not None and found.tag == Tag.CERTIFICATE:
+        certificate = local.pkcs12_certificate(archive, PKCS12_PASSWORD)
+        value = found.child(Tag.CERTIFICATE_VALUE)
+        its = (
+            certificate is not None
+            and value is not None
+            and value.get_bytes() == certificate_der(certificate)
+        )
+    elif found is not None and found.tag == Tag.PUBLIC_KEY:
+        its = _same_key(s, public_of(s, kit.key_block(found)), local.ec_key(CURVE))
+    s.forgive()
+    if its:
+        s.track(identifier)
+    else:
+        s.note(f"a Link names {identifier}, which is not of the archive: it is left as it was")
+
+
 def _pkcs12_import(s: Session, argument: Any) -> bool:
     archive = local.ok(s, local.pkcs12_archive(local.ec_key(CURVE), PKCS12_PASSWORD))
     if archive is None:
@@ -3481,7 +3532,7 @@ def _pkcs12_import(s: Session, argument: Any) -> bool:
         link = item.as_link()
         if link is None or link[1] == secret:
             continue
-        s.track(link[1])
+        _track_linked(s, link[1], archive)
         if link[0] in kinds:
             certificate = link[1]
     if certificate is None:
@@ -3513,7 +3564,7 @@ def _pkcs12_import_cosmian(s: Session, argument: Any) -> bool:
     for link in links:
         linked = _linked_object(link)
         if linked is not None:
-            s.track(linked)
+            _track_linked(s, linked, archive)
     return _get_is_key(s, imported, KeyFormatType.PKCS_8, 0, True, local.ec_key(CURVE))
 
 

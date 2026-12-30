@@ -268,6 +268,36 @@ pub fn attribute(s: &mut Session, id: &Identifier, tag: Tag) -> Checked<Option<A
     Ok(found.into_iter().find(|attribute| attribute.tag() == tag))
 }
 
+/// Whether the server says that it does not have the object, and not that this
+/// client may not see it.
+pub fn is_gone(reason: &str) -> bool {
+    ["Item Not Found", "Object Not Found", "Object Destroyed"].contains(&reason)
+}
+
+/// What AES-GCM gave is as it was asked for: a tag of 16 bytes, and an IV.
+pub fn is_sealed(iv: &[u8], tag: &[u8]) -> Checked {
+    ensure(tag.len() == 16, || {
+        format!("the tag has {} bytes, and 16 were asked for", tag.len())
+    })?;
+    ensure(!iv.is_empty(), || "the IV/Counter/Nonce is empty".into())
+}
+
+/// Tracks those of `found`, what *Locate* gives by a *Name* that only this
+/// check uses, that have it. A server may give others too, which are not of the
+/// check: they are told, and never destroyed.
+pub fn track_named(s: &mut Session, found: &[Identifier], name: &str) {
+    for id in found {
+        let has = |its: &Attribute| matches!(its, Attribute::Name(its) if its.value == name);
+        if attributes(s, id, &[Tag::Name]).is_ok_and(|names| names.iter().any(has)) {
+            s.track(id);
+        } else {
+            s.note(format!(
+                "Locate gives {id} too, which is not of this check: it is left as it was"
+            ));
+        }
+    }
+}
+
 /// *Get Attributes*: the *State* of an object.
 pub fn state(s: &mut Session, id: &Identifier) -> Checked<Enumerated<State>> {
     match attribute(s, id, Tag::State)? {

@@ -712,17 +712,30 @@ static bool gcm_without_tag_length(session *s, const void *argument)
 {
     (void)argument;
     kmip_bytes material = kit_bytes(s, 50, 32);
+    kmip_bytes plaintext = kit_bytes(s, 51, 45), iv = kit_bytes(s, 52, 12);
+    kmip_bytes ciphertext, expected;
     const char *id = NULL;
-    if (!kit_register_symmetric(s, AES, material, CIPHER_USAGE, &id)) {
+    if (!kit_register_symmetric(s, AES, material, CIPHER_USAGE, &id) ||
+        !local_ok(s, local_seal(s, EVP_aes_256_gcm(), material, iv, NO_BYTES, plaintext,
+                                &ciphertext, &expected))) {
         return false;
     }
-    kmip_bytes plaintext = kit_bytes(s, 51, 45), iv = kit_bytes(s, 52, 12);
-    static const crypto_parameters without = AES_MODE(GCM);
     kmip_encrypt_request request = KMIP_ENCRYPT_REQUEST_INIT;
     request.unique_identifier.text = id;
-    request.cryptographic_parameters = kit_parameters(s, &without);
+    request.cryptographic_parameters = kit_mode(s, AES, KMIP_BLOCK_CIPHER_MODE_GCM, 0);
     request.data = data_of(plaintext);
     request.iv_counter_nonce = iv;
+    /* Without this, a server that has no AES-GCM would pass. */
+    kmip_encrypt_response whole = KMIP_ENCRYPT_RESPONSE_INIT;
+    if (!GO(s, "Encrypt", kmip_encrypt, &request, &whole) ||
+        !ensure(s,
+                same_bytes(whole.data, ciphertext) &&
+                    same_bytes(whole.authenticated_encryption_tag, expected),
+                "with a Tag Length, it is not what OpenSSL computes")) {
+        return false;
+    }
+    static const crypto_parameters without = AES_MODE(GCM);
+    request.cryptographic_parameters = kit_parameters(s, &without);
     kmip_encrypt_response encrypted = KMIP_ENCRYPT_RESPONSE_INIT;
     if (!GO(s, "Encrypt", kmip_encrypt, &request, &encrypted)) {
         if (!was_refused(s)) {
@@ -733,14 +746,11 @@ static bool gcm_without_tag_length(session *s, const void *argument)
         forgive(s);
         return true;
     }
-    kmip_bytes ciphertext, expected;
-    if (!local_ok(s, local_seal(s, EVP_aes_256_gcm(), material, iv, NO_BYTES, plaintext,
-                                &ciphertext, &expected))) {
-        return false;
-    }
     kmip_bytes tag = encrypted.authenticated_encryption_tag;
     note(s, "the server takes it, with a tag of %zu bytes", tag.len);
-    return ensure(s,
+    return ensure(s, same_bytes(encrypted.data, ciphertext),
+                  "the ciphertext is not the one OpenSSL computes") &&
+           ensure(s,
                   tag.len >= 4 && tag.len <= expected.len &&
                       memcmp(tag.data, expected.data, tag.len) == 0,
                   "the tag is not the one OpenSSL computes");
@@ -800,8 +810,9 @@ static void symmetric_encryption(session *s)
     }
     /* What a server does then says something of it, and is no failure. */
     /* [encryption/aes-gcm]
-     * Without the Tag Length, which KMIP says has to be given with GCM, the server refuses, or
-     * gives the tag that OpenSSL computes, whole or its start.
+     * With the Tag Length, the server gives the ciphertext and the tag that OpenSSL computes.
+     * Without it, which KMIP says has to be given with GCM, it refuses, or gives the same
+     * ciphertext and that tag, whole or its start.
      * KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Cryptographic Parameters (4.16 in 2.0
      * and 2.1, 4.18 in 3.0).
      * It sends, in KMIP 2.1:
@@ -811,13 +822,15 @@ static void symmetric_encryption(session *s)
      *     <CryptographicParameters>
      *       <BlockCipherMode type="Enumeration" value="GCM"/>
      *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+     *       <TagLength type="Integer" value="16"/>
      *     </CryptographicParameters>
      *     <Data type="ByteString" value="(45 bytes)"/>
      *     <IVCounterNonce type="ByteString" value="34537291B0CFEE0D2C4B6A89"/>
      *   </RequestPayload> */
     check(s, AREA_ENCRYPTION, "AES-GCM", "AES-256, without Tag Length",
-          "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag "
-          "Length): it is refused, or the tag is the one OpenSSL computes",
+          "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, "
+          "Tag Length 16), which must work; Encrypt (the same, no Tag Length): it is refused, or "
+          "the ciphertext and the tag are those OpenSSL computes",
           gcm_without_tag_length, NULL);
 }
 
@@ -2368,7 +2381,7 @@ static bool derive_other(session *s, const void *argument)
                                        .cryptographic_algorithm =
                                            KMIP_CRYPTOGRAPHIC_ALGORITHM_AES};
     kmip_bytes iv = kit_bytes(s, 76, 16), data = kit_bytes(s, 77, 16);
-    kmip_bytes key, expected, other;
+    kmip_bytes key, expected, again, other;
     bool aws = wanted->method == KMIP_DERIVATION_METHOD_AWS_SIGNATURE_VERSION_4;
     if (!derive(s, base, wanted->method,
                 aws ? aws_parameters(s, "us-east-1")
@@ -2383,11 +2396,19 @@ static bool derive_other(session *s, const void *argument)
                ensure(s, same_bytes(key, expected),
                       "the derived key is not the Derivation Data encrypted with the base key");
     }
+    if (!derive(s, base, wanted->method,
+                aws ? aws_parameters(s, "us-east-1")
+                    : derivation_parameters(s, &cryptographic, iv, data, NO_BYTES, NULL),
+                128, &again) ||
+        !ensure(s, same_bytes(key, again), "the same request gives another key")) {
+        return false;
+    }
     data = kit_bytes(s, 79, 16);
     return derive(s, base, wanted->method,
                   aws ? aws_parameters(s, "eu-west-1")
                       : derivation_parameters(s, &cryptographic, iv, data, NO_BYTES, NULL),
                   128, &other) &&
+           ensure(s, other.len == 16, "the derived key has %zu bytes", other.len) &&
            ensure(s, !same_bytes(key, other), "other Derivation Data gives the same key");
 }
 
@@ -2573,7 +2594,8 @@ static void derivations(session *s)
                   "Derivation Data",
             OTHERS[i].method == KMIP_DERIVATION_METHOD_ENCRYPT
                 ? "Get; compare with OpenSSL"
-                : "Get; the same with other Derivation Data, which must give another key");
+                : "Get; the same request again, which must give the same key; the same with "
+                  "other Derivation Data, which must give another key");
         /* [derivations/from-a-key]
          * The key is the one that is computed here in the same way if KMIP says enough to do it; if
          * not, the same request gives the same key, and other data another one.
@@ -2745,6 +2767,9 @@ static bool scheme_unwrap(session *s, wrap_scheme scheme, kmip_bytes kek, kmip_b
             return false;
         }
         size_t body = wrapped.len > 16 ? wrapped.len - 16 : 0;
+        if (!is_sealed(s, iv, slice(wrapped, body, wrapped.len - body))) {
+            return false;
+        }
         could = local_open(s, EVP_aes_256_gcm(), kek, iv, NO_BYTES, slice(wrapped, 0, body),
                            slice(wrapped, body, wrapped.len - body), out);
         ERR_clear_error();
@@ -3165,10 +3190,9 @@ static bool wrapped_for_a_cloud(session *s, const void *argument)
 {
     (void)argument;
     const char *private = NULL, *public = NULL;
-    kmip_bytes cloud, key, aes, unwrapped;
+    kmip_bytes cloud, aes, unwrapped;
     if (!register_rsa(s, &private, &public) ||
         !local_ok(s, local_public_key_to_der(s, local_rsa(), &cloud)) ||
-        !local_ok(s, local_private_key_to_pkcs8(s, local_rsa(), &key)) ||
         session_client(s) == NULL) {
         return false;
     }
@@ -3194,7 +3218,12 @@ static bool wrapped_for_a_cloud(session *s, const void *argument)
     if (!could) {
         return fail_wrong(s, "OpenSSL cannot unwrap the rest with RFC 5649");
     }
-    return ensure(s, same_bytes(unwrapped, key), "what OpenSSL unwraps is not the key");
+    /* Its bytes may be others: PKCS#8 has more than one way to write a key. */
+    EVP_PKEY *key = private_of(s, keep_item(s, make_key_block(KMIP_KEY_FORMAT_TYPE_PKCS_8, unwrapped,
+                                                              KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA,
+                                                              2048)));
+    return key != NULL && ensure(s, EVP_PKEY_eq(key, local_rsa()) == 1,
+                                 "what OpenSSL unwraps is not the key");
 }
 
 static bool rsa_register_wrapped(session *s, const void *argument)

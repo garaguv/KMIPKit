@@ -434,7 +434,7 @@ public static class Attributes
             }
             // [operations/locate/by-attribute]
             // Of two keys, Locate finds the one that has the attribute, and not the other.
-            // It makes 27 checks: by Activation Date | by Alternative Name | by Application
+            // It makes 28 checks: by Activation Date | by Alternative Name | by Application
             // Specific Information | by Comment | and more.
             // KMIP: Locate (6.1.27 in 2.0, 6.1.28 in 2.1, 6.1.34 in 3.0).
             // It sends, in KMIP 2.1, for by Activation Date (in the others change ActivationDate,
@@ -446,7 +446,8 @@ public static class Attributes
             //       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
             //     </Attributes>
             //   </RequestPayload>
-            s.Check(Area.Operation, "Locate", "by " + a.Row,
+            s.Check(Area.Operation, "Locate", // Another check looks for a key by its name alone.
+                "by " + a.Row + (a.Row == "Name" ? ", beside a key without it" : string.Empty),
                 $"Create (AES-256, {given}); {then}",
                 x => LocateBy(x, a));
         }
@@ -460,15 +461,18 @@ public static class Attributes
     {
         string id = CreateWith(s, attribute);
         IReadOnlyList<Item> found = ReadAttribute(s, id, ReferenceTo(attribute));
-        Session.Ensure(found.Count > 0, "Get Attributes does not return the attribute");
-        Session.Ensure(Has(found, attribute), () => $"it has {Kit.ItemsLine(found)}");
-        int has = found[0].IntegerValue ?? 0;
-        foreach ((int mask, bool finds) in new[] { (has, true), ((attribute.IntegerValue ?? 0) & ~has, false) })
+        Item its = Kit.ItemsGet(found, Tag.ProtectionStorageMask)
+            ?? throw Fail.Wrong("Get Attributes does not return the attribute");
+        Session.Ensure(Has(new[] { its }, attribute), () => $"it has {Kit.ItemLine(its)}");
+        int has = its.IntegerValue ?? 0;
+        int other = (attribute.IntegerValue ?? 0) & ~has;
+        if (other == 0)
         {
-            if (mask == 0)
-            {
-                continue;
-            }
+            // One that has both is not found by a third.
+            other = (int)ProtectionStorageMask.OnProcessor;
+        }
+        foreach ((int mask, bool finds) in new[] { (has, true), (other, false) })
+        {
             LocateResponse located = s.Go("Locate", new LocateRequest().WithAttributes(
                 new KmipAttributes().AddMask(Tag.ProtectionStorageMask, (uint)mask)));
             bool there = (located.UniqueIdentifiers ?? Array.Empty<Id>()).Any(each => each.Text == id);

@@ -288,6 +288,11 @@ public static class Messages
         }
     }
 
+    /// <summary>
+    /// Whether the object exists, by asking for its attributes. Only a server that
+    /// says that it does not have it tells that it does not: another failure says
+    /// nothing of the object, and is that of the check.
+    /// </summary>
     private static bool Exists(Session s, string id)
     {
         try
@@ -304,7 +309,7 @@ public static class Messages
             Kit.AllAttributes(s, id);
             return true;
         }
-        catch (Fail)
+        catch (Fail f) when (Kit.IsGone(f))
         {
             return false;
         }
@@ -470,10 +475,7 @@ public static class Messages
         Session.Ensure(sent.Last.Refused || sent.Last.Error?.Kind == ErrorKind.NotPerformed,
             "the server did not stop at the request that failed");
         IReadOnlyList<Id> found = Operations.Locate(s, new KmipAttributes().AddName(sent.LastName));
-        foreach (Id id in found)
-        {
-            s.Track(id);
-        }
+        Kit.TrackNamed(s, found, sent.LastName);
         Session.Ensure(found.Count == 0, "the server performed the request after the one that failed");
         Session.Ensure(Exists(s, sent.FirstId), "the object created before the failure does not exist");
     }

@@ -102,7 +102,9 @@ BatchResults send(Session& s, Batch& batch) {
     return s.settle("Batch", [&] { return batch.send(); });
 }
 
-/// Whether the object exists, by asking for its attributes.
+/// Whether the object exists, by asking for its attributes. Only a server that says that it does
+/// not have it tells that it does not: another failure says nothing of the object, and is that of
+/// the check.
 bool exists(Session& s, const std::string& id) {
     try {
         kit::attributes(s, id);
@@ -113,7 +115,10 @@ bool exists(Session& s, const std::string& id) {
     try {
         kit::all_attributes(s, id);
         return true;
-    } catch (const Fail&) {
+    } catch (const Fail& f) {
+        if (!kit::is_gone(f)) {
+            throw;
+        }
         return false;
     }
 }
@@ -250,9 +255,7 @@ void stop(Session& s, std::optional<BatchErrorContinuationOption> option) {
         "the server did not stop at the request that failed");
     const std::vector<Id> found =
         locate(s, Attributes{}.name(sent.last_name)).unique_identifiers;
-    for (const Id& id : found) {
-        s.track(id);
-    }
+    kit::track_named(s, found, sent.last_name);
     ensure(found.empty(), "the server performed the request after the one that failed");
     ensure(
         exists(s, first.unique_identifier.text),

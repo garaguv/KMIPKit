@@ -594,6 +594,40 @@ def attribute(s: Session, identifier: str, tag: int) -> Item | Failed | None:
     return items_get(found, tag)
 
 
+def was_gone(s: Session) -> bool:
+    """Whether the attempt failed because the server says that it does not have
+    the object, and not that this client may not see it."""
+    return s.was_refused() and s.refusal_reason() in (
+        "Item Not Found",
+        "Object Not Found",
+        "Object Destroyed",
+    )
+
+
+def is_sealed(s: Session, iv: bytes, tag: bytes) -> bool:
+    """What AES-GCM gave is as it was asked for: a tag of 16 bytes, and an IV."""
+    return s.ensure(
+        len(tag) == 16, f"the tag has {len(tag)} bytes, and 16 were asked for"
+    ) and s.ensure(len(iv) > 0, "the IV/Counter/Nonce is empty")
+
+
+def track_named(s: Session, found: Sequence[str], name: str) -> None:
+    """Tracks those of `found`, what Locate gives by a Name that only this check
+    uses, that have it. A server may give others too, which are not of the
+    check: they are told, and never destroyed."""
+    failure = s.set_aside()
+    for identifier in found:
+        names = attributes(s, identifier, [Tag.NAME]) or ()
+        s.forgive()
+        if any(name_text(its) == name for its in names):
+            s.track(identifier)
+        else:
+            s.note(
+                f"Locate gives {identifier} too, which is not of this check: it is left as it was"
+            )
+    s.put_back(failure)
+
+
 def state(s: Session, identifier: str) -> int | None:
     """Get Attributes: the State of an object."""
     found = attribute(s, identifier, Tag.STATE)

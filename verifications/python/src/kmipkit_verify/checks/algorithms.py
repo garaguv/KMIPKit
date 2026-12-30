@@ -911,33 +911,40 @@ def symmetric_cipher(s: Session, cipher: Symmetric) -> bool:
 def gcm_without_tag_length(s: Session, argument: None) -> bool:
     material = kit.kit_bytes(50, 32)
     identifier = kit.register_symmetric(s, AES, material, CIPHER_USAGE)
-    if identifier is None:
-        return False
     plaintext, iv = kit.kit_bytes(51, 45), kit.kit_bytes(52, 12)
-    encrypted = s.go(
-        "Encrypt",
-        EncryptRequest(
-            unique_identifier=identifier,
-            cryptographic_parameters=kit.make_parameters(
-                replace(aes_mode(_M.GCM), tag_length=None)
-            ),
-            data=plaintext,
-            iv_counter_nonce=iv,
-        ),
+    sealed = local.ok(s, local.seal("aes-256-gcm", material, iv, b"", plaintext))
+    if identifier is None or sealed is None:
+        return False
+    ciphertext, expected = sealed
+    request = EncryptRequest(
+        unique_identifier=identifier,
+        cryptographic_parameters=kit.make_parameters(aes_mode(_M.GCM)),
+        data=plaintext,
+        iv_counter_nonce=iv,
     )
+    # Without this, a server that has no AES-GCM would pass.
+    whole = s.go("Encrypt", request)
+    if whole is None or not s.ensure(
+        whole.data == ciphertext and whole.authenticated_encryption_tag == expected,
+        "with a Tag Length, it is not what OpenSSL computes",
+    ):
+        return False
+    request.cryptographic_parameters = kit.make_parameters(
+        replace(aes_mode(_M.GCM), tag_length=None)
+    )
+    encrypted = s.go("Encrypt", request)
     if encrypted is None:
         if not s.was_refused():
             return False
         s.note(f"refused with {s.refusal_reason()}: KMIP 2.1 (4.16) says that it SHALL be provided")
         s.forgive()
         return True
-    sealed = local.ok(s, local.seal("aes-256-gcm", material, iv, b"", plaintext))
-    if sealed is None:
-        return False
     tag = encrypted.authenticated_encryption_tag or b""
     s.note(f"the server takes it, with a tag of {len(tag)} bytes")
     return s.ensure(
-        len(tag) >= 4 and sealed[1].startswith(tag), "the tag is not the one OpenSSL computes"
+        encrypted.data == ciphertext, "the ciphertext is not the one OpenSSL computes"
+    ) and s.ensure(
+        len(tag) >= 4 and expected.startswith(tag), "the tag is not the one OpenSSL computes"
     )
 
 
@@ -985,8 +992,9 @@ def symmetric_encryption(s: Session) -> None:
         s.check(area, cipher.row, cipher.variant, sent, symmetric_cipher, cipher)
     # What a server does then says something of it, and is no failure.
     # [encryption/aes-gcm]
-    # Without the Tag Length, which KMIP says has to be given with GCM, the server refuses, or gives
-    # the tag that OpenSSL computes, whole or its start.
+    # With the Tag Length, the server gives the ciphertext and the tag that OpenSSL computes.
+    # Without it, which KMIP says has to be given with GCM, it refuses, or gives the same ciphertext
+    # and that tag, whole or its start.
     # KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Cryptographic Parameters (4.16 in 2.0
     # and 2.1, 4.18 in 3.0).
     # It sends, in KMIP 2.1:
@@ -996,6 +1004,7 @@ def symmetric_encryption(s: Session) -> None:
     #     <CryptographicParameters>
     #       <BlockCipherMode type="Enumeration" value="GCM"/>
     #       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    #       <TagLength type="Integer" value="16"/>
     #     </CryptographicParameters>
     #     <Data type="ByteString" value="(45 bytes)"/>
     #     <IVCounterNonce type="ByteString" value="34537291B0CFEE0D2C4B6A89"/>
@@ -1004,8 +1013,9 @@ def symmetric_encryption(s: Session) -> None:
         Area.ENCRYPTION,
         "AES-GCM",
         "AES-256, without Tag Length",
-        "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag "
-        "Length): it is refused, or the tag is the one OpenSSL computes",
+        "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag Length "
+        "16), which must work; Encrypt (the same, no Tag Length): it is refused, or the ciphertext "
+        "and the tag are those OpenSSL computes",
         gcm_without_tag_length,
     )
 
@@ -2709,13 +2719,20 @@ def derive_other(s: Session, method: int) -> bool:
             key == expected,
             "the derived key is not the Derivation Data encrypted with the base key",
         )
+    again = derive(s, base, method, parameters, 128)
+    if again is None or not s.ensure(key == again, "the same request gives another key"):
+        return False
     parameters = (
         aws_parameters(b"eu-west-1")
         if aws
         else derivation_parameters(cryptographic, iv, kit.kit_bytes(79, 16), None, None)
     )
     other = derive(s, base, method, parameters, 128)
-    return other is not None and s.ensure(key != other, "other Derivation Data gives the same key")
+    return (
+        other is not None
+        and s.ensure(len(other) == 16, f"the derived key has {len(other)} bytes")
+        and s.ensure(key != other, "other Derivation Data gives the same key")
+    )
 
 
 def derivations(s: Session) -> None:
@@ -2909,7 +2926,8 @@ def derivations(s: Session) -> None:
         proof = (
             "Get; compare with OpenSSL"
             if method == DerivationMethod.ENCRYPT
-            else "Get; the same with other Derivation Data, which must give another key"
+            else "Get; the same request again, which must give the same key; the same with other "
+            "Derivation Data, which must give another key"
         )
         sent = (
             "the method, SHA-256, Derivation Data: a date, a region and a service"
@@ -3072,6 +3090,8 @@ def scheme_unwrap(
             s.fail_wrong("no IV/Counter/Nonce in Key Wrapping Data: nobody can unwrap it")
             return None
         body = len(wrapped) - 16 if len(wrapped) > 16 else 0
+        if not kit.is_sealed(s, iv, wrapped[body:]):
+            return None
         out = local.open_aead("aes-256-gcm", kek, iv, b"", wrapped[:body], wrapped[body:])
         if out is None:
             s.fail_wrong("OpenSSL cannot open the wrapped key with the IV of Key Wrapping Data")
@@ -3442,8 +3462,11 @@ def wrapped_for_a_cloud(s: Session, argument: None) -> bool:
     unwrapped = local.aes_unwrap(aes, wrapped[256:], True)
     if unwrapped is None:
         return s.fail_wrong("OpenSSL cannot unwrap the rest with RFC 5649")
-    return s.ensure(
-        unwrapped == local.private_key_to_pkcs8(local.rsa_key()),
+    # Its bytes may be others: PKCS#8 has more than one way to write a key.
+    rsa = CryptographicAlgorithm.RSA
+    key = objects.private_of(s, kit.make_key_block(KeyFormatType.PKCS_8, unwrapped, rsa, 2048))
+    return key is not None and s.ensure(
+        local.public_key_to_der(key) == local.public_key_to_der(local.rsa_key()),
         "what OpenSSL unwraps is not the key",
     )
 

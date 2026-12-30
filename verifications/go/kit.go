@@ -632,6 +632,43 @@ func (s *session) attribute(id string, tag kmipkit.Tag) (*kmipkit.Item, bool) {
 	return itemsGet(all, tag), true
 }
 
+// wasGone reports whether the attempt failed because the server says that it
+// does not have the object, and not that this client may not see it.
+func (s *session) wasGone() bool {
+	switch s.refusalReason() {
+	case "Item Not Found", "Object Not Found", "Object Destroyed":
+		return true
+	}
+	return false
+}
+
+// isSealed: what AES-GCM gave is as it was asked for, a tag of 16 bytes and an IV.
+func (s *session) isSealed(iv, tag []byte) bool {
+	return s.ensure(len(tag) == 16, "the tag has %d bytes, and 16 were asked for", len(tag)) &&
+		s.ensure(len(iv) > 0, "the IV/Counter/Nonce is empty")
+}
+
+// trackNamed tracks those of found, what Locate gives by a Name that only this
+// check uses, that have it. A server may give others too, which are not of the
+// check: they are told, and never destroyed.
+func (s *session) trackNamed(found []kmipkit.ID, name string) {
+	failed, before := s.failed, s.failure
+	for _, id := range found {
+		names, _ := s.attributes(id.Text, kmipkit.TagName)
+		its := false
+		for _, each := range names {
+			text, ok := nameText(each)
+			its = its || ok && text == name
+		}
+		if its {
+			s.track(id.Text)
+		} else {
+			s.note("Locate gives %s too, which is not of this check: it is left as it was", id.Text)
+		}
+	}
+	s.failed, s.failure = failed, before
+}
+
 // state is Get Attributes: the State of an object.
 func (s *session) state(id string) (kmipkit.State, bool) {
 	found, ok := s.attribute(id, kmipkit.TagState)

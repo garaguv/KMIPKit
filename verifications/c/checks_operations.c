@@ -594,8 +594,8 @@ static bool destroy_pre_active(session *s, const void *argument)
         return ensure(s, state == KMIP_STATE_DESTROYED, "the State after Destroy is %s",
                       enum_name(s, KMIP_TAG_STATE, state));
     }
-    /* A server may forget a destroyed object altogether. */
-    if (!was_refused(s)) {
+    /* A server may forget a destroyed object altogether, and says so. */
+    if (!was_gone(s)) {
         return false;
     }
     note(s, "Get Attributes after Destroy: %s", refusal_reason(s));
@@ -2161,6 +2161,9 @@ static bool encrypt_gcm(session *s, const void *argument)
     }
     if (encrypted.authenticated_encryption_tag.data == NULL) {
         return fail_wrong(s, "no Authenticated Encryption Tag in the response");
+    }
+    if (!is_sealed(s, encrypted.iv_counter_nonce, encrypted.authenticated_encryption_tag)) {
+        return false;
     }
     kmip_bytes opened = {NULL, 0};
     bool same = local_open(s, local_aes_gcm(material), material, encrypted.iv_counter_nonce,

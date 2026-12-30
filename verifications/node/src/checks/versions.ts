@@ -468,9 +468,7 @@ export async function finish(
     return null;
   }
   const identifiers = found.uniqueIdentifiers || [];
-  for (const one of identifiers) {
-    s.track(one);
-  }
+  await kit.trackNamed(s, identifiers.map(String), name);
   if (
     created === null ||
     !s.ensure(

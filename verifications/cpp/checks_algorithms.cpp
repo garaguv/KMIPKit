@@ -857,26 +857,39 @@ void gcm_without_tag_length(Session& s) {
     const std::string id = kit::register_symmetric(s, AES, material, kit::cipher_usage);
     const Bytes plaintext = kit::bytes(51, 45);
     const Bytes iv = kit::bytes(52, 12);
-    EncryptResponse encrypted;
-    try {
-        encrypted = s.go(
+    const Sealed expected = seal(s, EVP_aes_256_gcm(), material, iv, {}, plaintext);
+    const auto encrypt = [&](const std::optional<std::int32_t>& tag_length) {
+        const CryptographicParameters parameters{
+            .block_cipher_mode = BlockCipherMode::GCM,
+            .cryptographic_algorithm = AES,
+            .tag_length = tag_length};
+        return s.go(
             "Encrypt",
             EncryptRequest{
                 .unique_identifier = Id::of(id),
-                .cryptographic_parameters =
-                    CryptographicParameters{
-                        .block_cipher_mode = BlockCipherMode::GCM, .cryptographic_algorithm = AES}
-                        .to_item(),
+                .cryptographic_parameters = parameters.to_item(),
                 .data = OperationData::of(plaintext),
                 .iv_counter_nonce = iv});
+    };
+    // Without this, a server that has no AES-GCM would pass.
+    const EncryptResponse whole = encrypt(16);
+    ensure(
+        same(whole.data, expected.ciphertext) &&
+            whole.authenticated_encryption_tag == expected.tag,
+        "with a Tag Length, it is not what OpenSSL computes");
+    EncryptResponse encrypted;
+    try {
+        encrypted = encrypt({});
     } catch (const Fail& fail) {
         s.note(std::format(
             "refused with {}: KMIP 2.1 (4.16) says that it SHALL be provided", fail.refusal()));
         return;
     }
-    const Sealed expected = seal(s, EVP_aes_256_gcm(), material, iv, {}, plaintext);
     const Bytes tag = encrypted.authenticated_encryption_tag.value_or(Bytes{});
     s.note(std::format("the server takes it, with a tag of {} bytes", tag.size()));
+    ensure(
+        same(encrypted.data, expected.ciphertext),
+        "the ciphertext is not the one OpenSSL computes");
     ensure(tag.size() >= 4 && tag.size() <= expected.tag.size() &&
                std::equal(tag.begin(), tag.end(), expected.tag.begin()),
            "the tag is not the one OpenSSL computes");
@@ -933,8 +946,9 @@ void symmetric_encryption(Session& s) {
     }
     // What a server does then says something of it, and is no failure.
     // [encryption/aes-gcm]
-    // Without the Tag Length, which KMIP says has to be given with GCM, the server refuses, or
-    // gives the tag that OpenSSL computes, whole or its start.
+    // With the Tag Length, the server gives the ciphertext and the tag that OpenSSL computes.
+    // Without it, which KMIP says has to be given with GCM, it refuses, or gives the same
+    // ciphertext and that tag, whole or its start.
     // KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Cryptographic Parameters (4.16 in 2.0
     // and 2.1, 4.18 in 3.0).
     // It sends, in KMIP 2.1:
@@ -944,14 +958,16 @@ void symmetric_encryption(Session& s) {
     //     <CryptographicParameters>
     //       <BlockCipherMode type="Enumeration" value="GCM"/>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <TagLength type="Integer" value="16"/>
     //     </CryptographicParameters>
     //     <Data type="ByteString" value="(45 bytes)"/>
     //     <IVCounterNonce type="ByteString" value="34537291B0CFEE0D2C4B6A89"/>
     //   </RequestPayload>
     s.check(
         AREA_ENCRYPTION, "AES-GCM", "AES-256, without Tag Length",
-        "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag "
-        "Length): it is refused, or the tag is the one OpenSSL computes",
+        "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, Tag "
+        "Length 16), which must work; Encrypt (the same, no Tag Length): it is refused, or the "
+        "ciphertext and the tag are those OpenSSL computes",
         gcm_without_tag_length);
 }
 
@@ -2301,8 +2317,13 @@ void derive_other(Session& s, const OtherDerivation& wanted) {
             "the derived key is not the Derivation Data encrypted with the base key");
         return;
     }
+    ensure(same(key, derive_from(data, "us-east-1")), "the same request gives another key");
+    const Bytes other = derive_from(kit::bytes(79, 16), "eu-west-1");
+    ensure(other.size() == 16, [&] {
+        return std::format("the derived key has {} bytes", other.size());
+    });
     ensure(
-        !same(key, derive_from(kit::bytes(79, 16), "eu-west-1")),
+        !same(key, other),
         "other Derivation Data gives the same key");
 }
 
@@ -2519,7 +2540,8 @@ void derivations(Session& s) {
                       "Derivation Data",
                 wanted.method == DerivationMethod::ENCRYPT
                     ? "Get; compare with OpenSSL"
-                    : "Get; the same with other Derivation Data, which must give another key"),
+                    : "Get; the same request again, which must give the same key; the same with "
+                      "other Derivation Data, which must give another key"),
             [&](Session& x) { derive_other(x, wanted); });
     }
 }
@@ -2646,6 +2668,7 @@ Bytes scheme_unwrap(
         const auto iv = kit::child_bytes(data, Tag::IVCounterNonce);
         ensure(iv.has_value(), "no IV/Counter/Nonce in Key Wrapping Data: nobody can unwrap it");
         const std::size_t body = wrapped.size() > 16 ? wrapped.size() - 16 : 0;
+        kit::is_sealed(*iv, slice(wrapped, body, wrapped.size() - body));
         return unwrapped_or(
             attempt(
                 s, local_open, EVP_aes_256_gcm(), kek, *iv, Bytes{}, slice(wrapped, 0, body),
@@ -2938,7 +2961,6 @@ void rsa_get_wrapped(Session& s, const RsaWrapping& wanted) {
 void wrapped_for_a_cloud(Session& s) {
     const kit::Pair pair = register_rsa(s);
     const auto cloud = local(s, local_public_key_to_der, local_rsa());
-    const auto key = local(s, local_private_key_to_pkcs8, local_rsa());
     Client& client = s.client();
     const Bytes wrapped = s.settle("Wrap for a cloud", [&] {
         return Byok::wrap(client, pair.private_id, Cloud::Aws, cloud);
@@ -2952,7 +2974,10 @@ void wrapped_for_a_cloud(Session& s) {
     const Bytes unwrapped = unwrapped_or(
         attempt(s, local_aes_unwrap, aes, slice(wrapped, 256, wrapped.size() - 256), true),
         "OpenSSL cannot unwrap the rest with RFC 5649");
-    ensure(same(unwrapped, key), "what OpenSSL unwraps is not the key");
+    // Its bytes may be others: PKCS#8 has more than one way to write a key.
+    EVP_PKEY* key = private_of(
+        s, kit::key_block(KeyFormatType::PKCS8, unwrapped, CryptographicAlgorithm::RSA, 2048));
+    ensure(EVP_PKEY_eq(key, local_rsa()) == 1, "what OpenSSL unwraps is not the key");
 }
 
 void rsa_register_wrapped(Session& s) {
