@@ -10,9 +10,9 @@ as the standard says. This page is about meeting real ones:
   minute.
 - [Verifying a server completely](#verifying-a-server-completely): some
   620 checks and a report.
-- [Servers tested](#servers-tested): the record. Three so far: Eviden KMS (formerly Cosmian KMS)
-  5.31.0 (first as 5.30.0), Utimaco ESKM 8.54.9 (first as 8.50.0) and the PQCToday KMIP
-  server 0.17.0.
+- [Servers tested](#servers-tested): the record. Five so far: Eviden KMS (formerly Cosmian KMS)
+  5.31.0 (first as 5.30.0), Utimaco ESKM 8.54.9 (first as 8.50.0), the PQCToday KMIP
+  server 0.17.0, the server of PyKMIP 0.11.0 and keytend-kmip-server 0.10.0-rc.1.
 - [Marking code written for a server](#marking-code-written-for-a-server):
   the `INTEROP` note.
 
@@ -213,6 +213,8 @@ accommodates it is decided afterwards.
 | 2026-12-26 | Eviden KMS 5.30.0, the complete verification in the eight languages, with the check of the longest response a client takes (*Maximum Response Size*) | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2719 of 3804 checks pass (1886 the standard way), the same in the eight languages; nothing that was there before changed. |
 | 2026-12-27 | Eviden KMS 5.31.0, the complete verification in the eight languages, with the suites of KMIPKit 1.5.0 | 2.0, 2.1 | TTLV over TLS; TTLV and JSON over HTTPS | 2583 of 3336 checks of the suite `kmip` pass (1770 the standard way), and 135 of 141 of what it adds to KMIP. Rust did it all, and the eight said the same of KMIP 2.1 over TTLV on TLS. [What changed from 5.30.0, and the other suites](interop/cosmian-kms-5.31.0.md). |
 | 2026-12-27 | PQCToday KMIP server 0.17.0, the same | 3.0 | TTLV over TLS 1.3, port 5696, a connection for each request | 319 of 614 checks of the suite `kmip` pass, the same in the eight languages. [What changed, and the other suites](interop/pqctoday-kmip-0.17.0.md). |
+| 2026-12-30 | PyKMIP 0.11.0 (its server, on Python 3.12), with a build of KMIPKit 1.6.1: the suite `kmip` in the eight languages, `data`, `client`, `agility`, `signing`, `transfer` and `oasis` in Rust, and `kmipkit-probe` | 2.0, the only version that both have | TTLV over TLS 1.2 | 118 of 535 checks of the suite `kmip` pass. A request that the server cannot read is answered in KMIP 1.0 ([K1](interop/pykmip-0.11.0.md#k1-a-request-it-cannot-read-is-answered-in-kmip-10)). [Report and analysis](interop/pykmip-0.11.0.md). |
+| 2026-12-30 | keytend-kmip-server 0.10.0-rc.1, a server for tests, the suite `kmip` in the eight languages with a build of KMIPKit 1.6.1, the other suites in Rust, and `kmipkit-probe` | 2.0, 2.1, 3.0 | TTLV over TLS; TTLV, JSON and XML over HTTPS | 5444 of 6812 checks of the suite `kmip` pass, all the standard way, with the same outcome over the four transports. The first server that speaks XML to the library. [Report and analysis](interop/keytend-kmip-server-0.10.0-rc.1.md). |
 
 No other server has been tested.
 

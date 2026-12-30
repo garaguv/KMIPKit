@@ -135,7 +135,7 @@ The changelog says what each release changed or removed, and how to move.
    sdist, the library is built again from the `kmipkit_c` of the same GitHub
    release, or a newer one of the same ABI.
 4. Run the program against your server before trusting it. The library is
-   tested against three real servers
+   tested against five servers
    ([what was tested](../interop.md#servers-tested)); yours may be another.
 
 **A program that installs commits of `main`** stays at one commit and

@@ -1045,6 +1045,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [Node.js](../../verifications/node/README.md)
   - [Eviden KMS in a container](../../verifications/cosmian/README.md)
   - [The PQCToday KMIP server](../../verifications/pqctoday/README.md)
+  - [The server of PyKMIP](../../verifications/pykmip/README.md)
   - [A key pair of ML-DSA-65 and one of ML-KEM-768](../../verifications/post-quantum/README.md)
 
 # Tested KMS servers
@@ -1054,6 +1055,8 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
 - [Eviden KMS 5.31.0](../interop/cosmian-kms-5.31.0.md)
 - [Utimaco ESKM 8.54.9](../interop/utimaco-eskm-8.54.9.md)
 - [PQCToday KMIP server 0.17.0](../interop/pqctoday-kmip-0.17.0.md)
+- [PyKMIP 0.11.0](../interop/pykmip-0.11.0.md)
+- [keytend-kmip-server 0.10.0-rc.1](../interop/keytend-kmip-server-0.10.0-rc.1.md)
 
 # Others
 

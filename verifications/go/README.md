@@ -171,7 +171,7 @@ differs where the C battery's does, because both are on the C ABI:
 
 ## Tested against
 
-The last runs, against the three servers, are in
+The last runs, against each server, are in
 [the status of the battery](../README.md#status). The first ones of this program:
 
 | Date | Server | Result |

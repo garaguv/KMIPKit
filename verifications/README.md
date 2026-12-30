@@ -61,7 +61,7 @@ functions of its own version of the library: one of another version may not buil
 ([decision 0083](../docs/decisions/0083-the-verification-with-the-published-packages.md)).
 
 ```bash
-V=1.6.0
+V=1.6.1
 curl -L https://github.com/garaguv/KMIPKit/archive/refs/tags/v$V.tar.gz | tar -xz
 cd KMIPKit-$V/verifications
 ```
@@ -387,7 +387,7 @@ packages](#the-eight-with-the-published-packages), against the same server, when
 release ends, and by hand with a version:
 
 ```bash
-gh workflow run interop-published.yml -f version=1.6.0
+gh workflow run interop-published.yml -f version=1.6.1
 ```
 
 It waits up to two hours for the registries. One that is late is an error that names it.
@@ -626,12 +626,12 @@ a run against a server shows a check that one program lacks.
 
 ## Status
 
-Three servers have been verified
+Five servers have been verified
 ([the record](../docs/interop.md#servers-tested)). Every check had the
-same outcome in every program: the seven there were then, against the three, on 2026-12-22. The ten checks of 1.3.0 have been
+same outcome in every program: the seven there were then, against the first three, on 2026-12-22. The ten checks of 1.3.0 have been
 run since on Eviden KMS and Utimaco ESKM, in Rust and Python (2026-12-23). The
-program of Node.js came after: it has met Eviden KMS alone, [every night](#every-night),
-where the eight said the same on 2026-12-26.
+program of Node.js came after: it has met Eviden KMS, [every night](#every-night),
+where the eight said the same on 2026-12-26, and the two last servers of this list, where they said the same on 2026-12-30.
 
 - **Eviden KMS 5.31.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3336
   checks of the suite `kmip`, 1770 pass the standard way and 813 more only the
@@ -646,8 +646,15 @@ where the eight said the same on 2026-12-26.
 - **PQCToday KMIP server 0.17.0**, in KMIP 3.0, over TTLV: of 614 checks,
   319 pass, all the standard way
   ([the analysis](../docs/interop/pqctoday-kmip-0.17.0.md#the-differences)).
+- **PyKMIP 0.11.0**, in KMIP 2.0, over TTLV: of 535 checks, 118 pass, all the
+  standard way
+  ([the analysis](../docs/interop/pykmip-0.11.0.md#the-differences)). [How to start
+  it](pykmip/README.md).
+- **keytend-kmip-server 0.10.0-rc.1**, a server for tests, in KMIP 2.0, 2.1 and 3.0, over TTLV, JSON and XML: of 6812
+  checks, 5444 pass, all the standard way, on 2026-12-30
+  ([the analysis](../docs/interop/keytend-kmip-server-0.10.0-rc.1.md#the-differences)).
 
-XML is accepted by the programs and has not met a server yet. What another
+What another
 server shows to be an assumption about Eviden KMS in a check is a defect of the
 check ([decision 0016](../docs/decisions/0016-verification-is-its-own-project.md)).
 
@@ -656,6 +663,35 @@ the tests ([testing.md](../docs/testing.md#continuous-integration)): the suites 
 KMIPKit does, where every check that runs has to pass (`check-suites.sh`), and what the program says
 of the settings of a server (`check-settings.sh`). That server refuses most of `kmip`, which runs
 against a real one [every night](#every-night).
+
+### keytend-kmip-server
+
+How to start the server of [its page](../docs/interop/keytend-kmip-server-0.10.0-rc.1.md) again, for a test: the image is in its
+[release](https://github.com/keytend/keytend-kmip-server/releases/tag/v0.10.0-rc.1), and its documentation says how to check the
+signatures and to load it. In an empty folder, with [`cosmian/certs.sh`](cosmian/certs.sh) for the certificates (`KMIPKIT` is this repository):
+
+```bash
+IMAGE=localhost/keytend-kmip-server:0.10.0-rc.1
+$KMIPKIT/verifications/cosmian/certs.sh certs
+FP=$(openssl x509 -in certs/client.crt -outform DER | sha256sum | cut -d' ' -f1)
+echo "{\"principals\":{\"$FP\":{\"name\":\"kmipkit\",\"operations\":[$(seq -s, 66)]}}}" > certs/policy.json
+docker run --rm --network none --user $(id -u):$(id -g) -v $PWD/certs:/c $IMAGE generate-master-key --output /c/master.key
+docker run -d --name kmipkit-keytend --user $(id -u):$(id -g) --cap-drop ALL --security-opt no-new-privileges \
+    --read-only --tmpfs /tmp:mode=1777 --tmpfs /data:mode=0700,uid=$(id -u),gid=$(id -g) --memory 1g \
+    -p 127.0.0.1:15696:5696 -p 127.0.0.1:15697:5697 -v $PWD/certs:/c:ro $IMAGE serve \
+    --cert /c/server.crt --key /c/server.key --ca /c/ca.crt --policy /c/policy.json --master-key /c/master.key \
+    --https-listen 0.0.0.0:5697 --experimental-v3 --triple-des enabled --ec-curves extended --interop-test-mode --validation-ca /c/ca.crt
+```
+
+Then, from this repository, with `C` that folder of certificates:
+
+```bash
+cargo xtask verify --host localhost --tls-port 15696 --https-port 15697 --ca $C/ca.crt --cert $C/client.crt --key $C/client.key \
+    --transports ttlv-tls,ttlv-https,json-https,xml-https --name keytend-kmip-server-0.10.0-rc.1
+docker rm -f kmipkit-keytend
+```
+
+The store is in memory: it ends with the container.
 
 ## Moving keys from another server
 

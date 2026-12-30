@@ -30,7 +30,7 @@ What this says about the library, and what it does not:
   and `MaskNames::Number`, forms the KMIP Profiles also define, the results
   come close to those of TTLV. The
   server's [profile](#its-profile) sets that and the rest it needs.
-- XML has not met a real server. KMIP 3.0 has:
+- XML is not in this server. It has met another, [keytend-kmip-server](keytend-kmip-server-0.10.0-rc.1.md). KMIP 3.0 has met:
   [Utimaco ESKM](utimaco-eskm-8.54.9.md).
 - The names of its vendor attributes, read in its sources, are in
   [vendors.md](../vendors.md#the-vendor-attributes-of-cosmian-kms). Three were

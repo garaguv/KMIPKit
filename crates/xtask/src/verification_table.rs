@@ -38,7 +38,13 @@ const ENDING: &str = "-results.md";
 /// The servers whose results may be here, whatever their version: every check of
 /// them is published in their pages. The servers of this repository are not of
 /// them: they say nothing of a KMS.
-const PUBLISHED: [&str; 3] = ["cosmian-kms-", "pqctoday-kmip-", "utimaco-eskm-"];
+const PUBLISHED: [&str; 5] = [
+    "cosmian-kms-",
+    "keytend-kmip-server-",
+    "pqctoday-kmip-",
+    "pykmip-",
+    "utimaco-eskm-",
+];
 
 /// The suites whose results are not kept: what `security` finds is for the maker
 /// of the server, and the pages have only how many cases of `oasis` pass.
@@ -437,9 +443,12 @@ fn write_page(root: &Path, check: bool) -> Result<(), String> {
     Ok(())
 }
 
-/// The letters of a server: `C5.31` for `cosmian-kms-5.31.0`.
+/// The letters of a server: `C5.31` for `cosmian-kms-5.31.0`. The version may have a `-` of its own,
+/// as `0.10.0-rc.1`.
 fn letters(server: &str) -> String {
-    let version = server.rsplit('-').next().unwrap_or_default();
+    let version = server
+        .split_once(|c: char| c.is_ascii_digit())
+        .map_or("", |(name, _)| &server[name.len()..]);
     let version: Vec<&str> = version.split('.').take(2).collect();
     let first = server
         .chars()
@@ -616,6 +625,12 @@ mod tests {
             check: "a key".into(),
             sent: sent.into(),
         }
+    }
+
+    #[test]
+    fn the_letters_of_a_release_candidate_are_of_its_version() {
+        assert_eq!(letters("cosmian-kms-5.31.0"), "C5.31");
+        assert_eq!(letters("keytend-kmip-server-0.10.0-rc.1"), "K0.10");
     }
 
     #[test]

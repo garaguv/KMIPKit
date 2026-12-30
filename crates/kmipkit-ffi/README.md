@@ -29,9 +29,9 @@ per platform, built by CI, on GitHub
 ([releases](../../docs/releases.md)); no system package has it. What each
 changes is in the [changelog](CHANGELOG.md). The ABI number changes only when a program built
 against an older header could no longer use the library
-([stability](../../docs/c/stability.md)). Tested against three real servers so
-far, Eviden KMS (formerly Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP
-server 0.17.0 ([interop](../../docs/interop.md)). It has one maintainer.
+([stability](../../docs/c/stability.md)). Tested against five servers so
+far, Eviden KMS (formerly Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9, the PQCToday KMIP
+server 0.17.0, PyKMIP 0.11.0 and keytend-kmip-server 0.10.0-rc.1 ([interop](../../docs/interop.md)). It has one maintainer.
 
 ## Features
 

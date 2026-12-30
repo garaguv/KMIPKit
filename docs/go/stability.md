@@ -121,7 +121,7 @@ The changelog of each release says what it changed or removed, under
    through pkg-config ([why](install.md#the-build-cache-and-kmipkitpc)),
    and deploy it with the new native library, never one of them alone.
 4. Run the program against your server before trusting it. The library is
-   tested against three real servers
+   tested against five servers
    ([what was tested](../interop.md#servers-tested)); yours may be another.
 
 A program that keeps the binding behind an interface of its own has one

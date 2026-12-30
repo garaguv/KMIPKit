@@ -148,7 +148,7 @@ server. Against a server it runs [every night](../README.md#every-night).
 
 ## Tested against
 
-The last runs, against the three servers, are in
+The last runs, against each server, are in
 [the status of the battery](../README.md#status). The first ones of this program:
 
 | Date | Server | Result |

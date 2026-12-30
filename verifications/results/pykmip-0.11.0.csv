@@ -1,0 +1,163 @@
+table,row,check,rust,c,java,csharp,cpp,python,go,node
+operations,Activate,a Pre-Active key,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Create,AES-256 symmetric key,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Decrypt,"AES-256-GCM, encrypted here",2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Derive Key,PBKDF2 with HMAC-SHA256,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Destroy,a Pre-Active key,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Destroy,an Active key is refused,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Discover Versions,without a list,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Discover Versions,with the client's list,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Encrypt,"AES-256-GCM, IV from the server",2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Get,a Deactivated key,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Get,a Compromised key,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Get,AES-256 symmetric key,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Get Attribute List,a symmetric key,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Get Attributes,named attributes,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Get Attributes,"all attributes, as the library reads them",2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Get Attributes,"all attributes, accepting a Text String as Short Unique Identifier",2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Locate,by Application Specific Information,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Locate,by Cryptographic Usage Mask,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Locate,by Object Group,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Locate,by Name,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Locate,by several attributes,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Locate,Maximum Items and Offset Items,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Locate,"without Maximum Items: the server's own limit, and Offset Items past it",2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Locate,by State,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,MAC,HMAC-SHA256,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Query,Query Application Namespaces,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Query,Query Extension List,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Query,Query Extension Map,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Query,Query Attestation Types,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Query,Query RNGs,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Query,Query Validations,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Query,Query Profiles,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Query,Query Capabilities,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Query,Query Client Registration Methods,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Query,Query Defaults Information,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Query,Query Storage Protection Masks,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Register,AES-256 symmetric key,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Revoke,Cessation of Operation,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+operations,Revoke,Key Compromise with a Compromise Occurrence Date,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+messages,Batch: several operations in one message,"Create, Create and Query",2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+messages,Batch Error Continuation Option: Stop (and the default),no Batch Error Continuation Option,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+messages,Batch Error Continuation Option: Stop (and the default),Stop,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+messages,Batch Error Continuation Option: Continue,a failure in the middle,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+messages,Maximum Response Size,on a Query,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+messages,Message Extension,not critical,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+messages,Message Extension,critical,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+connection,TLS 1.2,nothing newer offered,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+managed-objects,Certificate,Register and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+managed-objects,Symmetric Key,Create and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+managed-objects,Symmetric Key,Register and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+managed-objects,Public Key,Create Key Pair and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+managed-objects,Public Key,Register and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+managed-objects,Private Key,Create Key Pair and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+managed-objects,Private Key,Register and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+managed-objects,Split Key,Register and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+managed-objects,Secret Data,Register and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+base-objects,Credential,Username and Password in the request header,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+base-objects,Credential,Device in the request header,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+base-objects,Credential,none in the request header,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+base-objects,Key Block,AES-256 symmetric key,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+base-objects,Key Value,AES-256 symmetric key,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+base-objects,Data,"AES-256-GCM, IV from the server",2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+base-objects,MAC Data,HMAC-SHA256,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+base-objects,Nonce,IV/Counter/Nonce given by the client,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+base-objects,Authenticated Encryption Additional Data,AES-GCM with additional data,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+base-objects,Authenticated Encryption Tag,"AES-256-GCM, IV from the server",2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+key-formats,Symmetric Key: Raw,the default format of Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+key-formats,Secret Data: Opaque,Register in the format and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+key-formats,RSA Private Key: PKCS#8,Register in the format and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+key-formats,RSA Public Key: PKCS#1,Register in the format and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+key-formats,RSA Public Key: X.509,Register in the format and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+key-formats,EC Private Key: PKCS#8,Register in the format and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+key-formats,EC Public Key: X.509,Register in the format and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+key-formats,Certificate: X.509,Register and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+key-generation,AES-128,Create and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+key-generation,AES-192,Create and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+key-generation,AES-256,Create and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+key-generation,AES-512 (for XTS),Create and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+key-generation,Camellia-256,Create and Get,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+encryption,AES-GCM,"AES-256, without Tag Length",2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+encryption,AES-GCM,AES-128,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+encryption,AES-GCM,AES-192,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+encryption,AES-GCM,AES-256,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+encryption,AES-CBC (PKCS#5 padding),AES-256,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+encryption,AES-CBC (PKCS#5 padding),AES-128,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+encryption,AES-ECB,"AES-256, PKCS5",2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+encryption,AES-CTR,AES-256,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+encryption,AES-CFB,AES-256,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+encryption,AES-OFB,AES-256,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+signatures,"RSA PKCS#1 v1.5, SHA-1",Padding Method PKCS1 v1.5 and Hashing Algorithm,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+signatures,"RSA PKCS#1 v1.5, SHA-256",Padding Method PKCS1 v1.5 and Hashing Algorithm,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+signatures,"RSA PKCS#1 v1.5, SHA-384",Padding Method PKCS1 v1.5 and Hashing Algorithm,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+signatures,"RSA PKCS#1 v1.5, SHA-512",Padding Method PKCS1 v1.5 and Hashing Algorithm,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+derivations,"PBKDF2, SHA-1","from Secret Data, 1000 iterations",2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+derivations,"PBKDF2, SHA-256","from Secret Data, 1000 iterations",2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+derivations,"PBKDF2, SHA-512","from Secret Data, 1000 iterations",2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+derivations,"HASH, SHA-256",the hash of the base key,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+derivations,NIST 800-108-C,from an AES-256 key,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+attributes,Application Specific Information,set with Create and read back,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+attributes,Certificate Type,"set by the server: Certificate Type after Register (Certificate, X.509, self-signed here)",2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+attributes,Cryptographic Algorithm,set by the server: Cryptographic Algorithm after Create (AES-256),2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+attributes,Cryptographic Length,set by the server: Cryptographic Length after Create (AES-256),2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+attributes,Cryptographic Usage Mask,set with Create and read back,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+attributes,Initial Date,set by the server: Initial Date after Create (AES-256),2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+attributes,Name,set with Create and read back,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+attributes,Object Group,set with Create and read back,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+attributes,Object Type,set by the server: Object Type after Create (AES-256),2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+attributes,Sensitive,set with Create and read back,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+attributes,Sensitive,set by the server: Sensitive after Create (AES-256),2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+attributes,State,set by the server: State after Create (AES-256); Activate,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+attributes,Unique Identifier,set by the server: Unique Identifier after Create (AES-256),2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+versions,Query Operations: only operations of the version,the answer in this version,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+versions,Get Attributes: every attribute as the version defines it,all those of a symmetric key,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+versions,"Groups: Object Group (2.0, 2.1), Group Link (3.0)",Locate finds the objects of a group,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+rotation,Application Specific Information: 1024 characters of Application Data,a JSON text of 1024 characters,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+rotation,Application Specific Information: in the common attributes of Create Key Pair,RSA-2048,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+rotation,Application Specific Information: kept by Register,an AES-256 key,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30,2026-12-30
+agility-policies,Policy: a key pair by recipe,"RSA-2048, each key with its Name",2026-12-30,,,,,,,
+agility-policies,Policy: whether the server can make its keys,"what the check says, and what the server does",2026-12-30,,,,,,,
+agility-policies,Policy: what a rule refuses is not sent,"an AES-128 key, where the policy asks for 256 bits",2026-12-30,,,,,,,
+agility-inventory,"Inventory: without policies, with the certificates","a key and a certificate, in one CBOM",2026-12-30,,,,,,,
+agility-certificates,Certificates: the one that ends soon,"of 30 days, asked for those that end within 60",2026-12-30,,,,,,,
+agility-central,Central: what the KMS of a program can make,asked by a central server on this machine,2026-12-30,,,,,,,
+data-envelope,Envelope: seal and open,an Active AES-256 key,2026-12-30,,,,,,,
+data-envelope,Envelope: a changed byte or another context is refused,an Active AES-256 key,2026-12-30,,,,,,,
+data-envelope,Envelope: rewrap to another key,two Active AES-256 keys,2026-12-30,,,,,,,
+data-envelope,"Envelope: rewrap of files, resumable","three files sealed with one Active AES-256 key, moved to another",2026-12-30,,,,,,,
+data-envelope,Envelope: the two suites,an Active AES-256 key,2026-12-30,,,,,,,
+data-envelope,Envelope: a data key used again,5 messages with one data key,2026-12-30,,,,,,,
+data-envelope,Envelope: streams read in pieces,the 11 sizes of the common test,2026-12-30,,,,,,,
+data-envelope,Envelope: a writer that takes a part each time,"100000 bytes, 1000 at most each time",2026-12-30,,,,,,,
+data-envelope,Envelope: a writer that fails,after 1000 bytes of 100000,2026-12-30,,,,,,,
+data-envelope,Envelope: a reader that fails,after 1000 bytes,2026-12-30,,,,,,,
+data-envelope,Envelope: a large file,of --file-size bytes,2026-12-30,,,,,,,
+data-envelope,Envelope: the same file twice in a rewrap,"with a file that is no sealed data, twice",2026-12-30,,,,,,,
+data-envelope,Envelope: data keys forgotten in the middle of a stream,a writer that forgets them each time,2026-12-30,,,,,,,
+data-field-encryption,Columns: a value opens in its column and in no other,a text in users.iban,2026-12-30,,,,,,,
+data-field-encryption,Columns: values moved to another KMS key,"a value of the old key, and one of the new",2026-12-30,,,,,,,
+data-blind-index,"Blind index: a new key, opened twice","the bytes 61 00 ff, and 61",2026-12-30,,,,,,,
+data-blind-index,Blind index: its key moved to another KMS key,the fingerprints do not change,2026-12-30,,,,,,,
+data-secrets,Secrets: one by its Name,a password,2026-12-30,,,,,,,
+data-secrets,Secrets: one by its identifier,a password,2026-12-30,,,,,,,
+data-secrets,Secrets: a revoked one is refused,a password,2026-12-30,,,,,,,
+signing-tokens,JWS: RS256,a pair the server generates,2026-12-30,,,,,,,
+client-pool,Pool: shared by threads,"--concurrency threads over 2 connections, 3 keys each",2026-12-30,,,,,,,
+client-pool,Pool: closed with a client lent,a pool of 2 connections,2026-12-30,,,,,,,
+client-async,Asynchronous pool: many calls at once,--concurrency calls over 2 connections,2026-12-30,,,,,,,
+client-async,Asynchronous pool: one client kept for several calls,"a key made, read and destroyed",2026-12-30,,,,,,,
+client-cancel,Cancel: the pool goes on after it,3 of 6 requests over 1 connection,2026-12-30,,,,,,,
+client-batches,Batch: each request has its answer,"two keys of other lengths and, between them, an object that is not there",2026-12-30,,,,,,,
+client-retry,Retry: a connection that was closed is opened again,closed by the other end between two requests,2026-12-30,,,,,,,
+client-retry,Retry: a Get whose answer was lost is sent again,closed once the server has answered,2026-12-30,,,,,,,
+client-retry,Retry: a Create that may have arrived is not sent again,"closed when it is sent, before the server has it",2026-12-30,,,,,,,
+client-hooks,Hook: refuses a request,every Destroy,2026-12-30,,,,,,,
+client-hooks,Hook: fills a field,a Name in every Create,2026-12-30,,,,,,,
+client-hooks,Telemetry: an event for each call,"4 calls, one of them refused",2026-12-30,,,,,,,
+client-hooks,Log: no secret in it,"a password registered and read, with everything logged",2026-12-30,,,,,,,
+client-errors,Error: what the server refuses,an object that is not there,2026-12-30,,,,,,,
+client-calls,Call: what is shown is what is sent,a Create,2026-12-30,,,,,,,
+client-calls,Call: a message already encoded,written by the program in TTLV,2026-12-30,,,,,,,
+client-calls,Call: the answer as the server wrote it,the payload of a Get Attributes,2026-12-30,,,,,,,
+client-calls,Call: an object retired,an Active key,2026-12-30,,,,,,,

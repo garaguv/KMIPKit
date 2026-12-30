@@ -197,7 +197,7 @@ Listed here so that nobody has to find out the hard way:
   program that says the version of OpenSSL and reads a policy; and
   `kmipkit-probe` and `kmipkit`, which do something that needs no server.
 - **Real KMIP servers, on each change.** The jobs run against the server of
-  the tests. Of the [three real servers tested](interop/README.md), Eviden KMS (formerly Cosmian
+  the tests. Of the [five servers tested](interop/README.md), Eviden KMS (formerly Cosmian
   KMS) is tried every night, on Linux; the others, by hand.
 - **The published packages themselves.** The tests run on the source of
   each commit. What a release publishes is tried only as the item above says,

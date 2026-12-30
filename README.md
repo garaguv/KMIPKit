@@ -13,9 +13,10 @@ One library written in Rust, and the same library from **C**, **Java**, **C#**,
 > publishes its releases ([versions and releases](docs/releases.md)); 1.3.0 is the first of Node.js. Every
 > operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS
 > test cases are read and written: they cover 56 of the 64 a client sends
-> ([testing](docs/testing.md)); three real servers have been tested so far (Eviden KMS (formerly
-> Cosmian KMS) 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The
-> interface is settled: only a MAJOR version breaks a program, though
+> ([testing](docs/testing.md)); five servers have been tested so far (Eviden KMS (formerly Cosmian KMS)
+> 5.31.0, Utimaco ESKM 8.54.9, the PQCToday KMIP server 0.17.0, of KMIP 3.0, that of PyKMIP 0.11.0, of KMIP 2.0, and
+> keytend-kmip-server 0.10.0-rc.1, a server for tests, also in XML). The interface
+> is settled: only a MAJOR version breaks a program, though
 > [a MINOR may be stricter](docs/releases.md#where-a-minor-may-be-stricter); 1.5.0 is the one that went further
 > ([why](docs/decisions/0084-one-way-in-the-eight-languages.md), [what to change](docs/upgrading-to-1.5.0.md)).
 > [What exists and what does not](docs/evaluating/README.md) is written

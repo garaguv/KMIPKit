@@ -45,8 +45,9 @@ version breaks a program, though a MINOR may be stricter
 ([stability](https://github.com/garaguv/KMIPKit/blob/rust-v1.6.1/docs/rust/stability.md)). Releases are tagged `rust-vX.Y.Z`, built
 by CI and published to crates.io ([releases](https://github.com/garaguv/KMIPKit/blob/rust-v1.6.1/docs/releases.md)); what
 each changes is in the [changelog](https://github.com/garaguv/KMIPKit/blob/rust-v1.6.1/crates/kmipkit/CHANGELOG.md). It is tested against the test cases OASIS
-publishes and against three real servers, Eviden KMS (formerly Cosmian KMS) 5.31.0, Utimaco
-ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer.
+publishes and against five servers, Eviden KMS (formerly Cosmian KMS) 5.31.0, Utimaco
+ESKM 8.54.9, the PQCToday KMIP server 0.17.0, PyKMIP 0.11.0 and
+keytend-kmip-server 0.10.0-rc.1. It has one maintainer.
 
 ## Features
 

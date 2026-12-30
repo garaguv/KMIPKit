@@ -61,7 +61,7 @@ long-term support ends: 22 ends on 2027-04-30. The changelog says it.
 3. Compile. TypeScript finds what was renamed. What it cannot find is a
    change of behaviour: those are the entries to read.
 4. Try the program against your server before trusting it. The library is
-   tested against three real servers ([which](../interop.md#servers-tested)).
+   tested against five servers ([which](../interop.md#servers-tested)).
 
 ## Known gaps
 
