@@ -6726,7 +6726,9 @@ msgid "**ML-KEM does not say who sent it.** Anyone with the public key can encap
 msgstr "**ML-KEM は、誰が送ったかを示しません。** 公開鍵を持つ人なら、誰でもカプセル化できます。それが問題になる場合は、たとえば ML-DSA で、バイト列に署名してください。"
 
 #: docs/post-quantum.md
-msgid "The examples derive with HMAC (SHA-256), which the three servers of [the reports](1) take; HKDF, only Eviden KMS 5.30.0."
+#, fuzzy
+#| msgid "The examples derive with HMAC (SHA-256), which the three servers of [the reports](1) take; HKDF, only Eviden KMS 5.30.0."
+msgid "The examples derive with HMAC (SHA-256), which the first three servers of [the reports](1) take; HKDF, only Eviden KMS 5.30.0."
 msgstr "サンプルでは、[レポート](1)の 3 つのサーバーが受け付ける HMAC（SHA-256）で導出しています。HKDF を受け付けるのは、Eviden KMS 5.30.0 だけです。"
 
 #: docs/post-quantum.md
@@ -7070,7 +7072,9 @@ msgid "A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing
 msgstr "KMIP 3.0 のサーバーは、鍵を *Reference* で名付け、それ以外を受け付けないことがあります。識別子は、サーバーが返したとおりに指定してください。1.5.0 以降、どの言語でも受け付けます。"
 
 #: docs/jwt.md
-msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
+#, fuzzy
+#| msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
+msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the first three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
 msgstr "**KMS は、署名するテキストのダイジェストではなく、テキスト全体を受け取り**、ハッシュを計算します。KMIP には *Digested Data* がありますが、[レポート](1)の 3 つのサーバーのうち、1 つはダイジェストをもう一度ハッシュし（Utimaco ESKM の E5）、もう 1 つ（PQCToday）の署名も、メッセージの署名になりません。そのため、KMS は各トークンのクレームを見ることになります。"
 
 #: docs/jwt.md

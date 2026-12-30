@@ -6726,7 +6726,9 @@ msgid "**ML-KEM does not say who sent it.** Anyone with the public key can encap
 msgstr "**ML-KEM은 누가 보냈는지 알려 주지 않습니다.** 공개 키가 있으면 누구나 캡슐화할 수 있습니다. 이것이 중요하다면 바이트에 서명하세요. 예를 들어 ML-DSA를 쓸 수 있습니다."
 
 #: docs/post-quantum.md
-msgid "The examples derive with HMAC (SHA-256), which the three servers of [the reports](1) take; HKDF, only Eviden KMS 5.30.0."
+#, fuzzy
+#| msgid "The examples derive with HMAC (SHA-256), which the three servers of [the reports](1) take; HKDF, only Eviden KMS 5.30.0."
+msgid "The examples derive with HMAC (SHA-256), which the first three servers of [the reports](1) take; HKDF, only Eviden KMS 5.30.0."
 msgstr "예제는 [보고서](1)의 서버 세 개가 모두 받아들이는 HMAC(SHA-256)으로 파생합니다. HKDF는 Eviden KMS 5.30.0만 받아들입니다."
 
 #: docs/post-quantum.md
@@ -7070,7 +7072,9 @@ msgid "A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing
 msgstr "KMIP 3.0 서버는 키의 이름을 *Reference*로 붙이고, 다른 형식으로는 받지 않을 수 있습니다. 식별자를 서버가 준 그대로 넘기세요. 1.5.0부터 모든 언어가 이를 받습니다."
 
 #: docs/jwt.md
-msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
+#, fuzzy
+#| msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
+msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the first three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
 msgstr "**KMS는** 다이제스트가 아니라 **서명할 텍스트 전체를 받아** 해시합니다. KMIP에 *Digested Data*가 있지만, [보고서](1)의 서버 세 개 중 하나는 다이제스트를 다시 해시하고(Utimaco ESKM의 E5), 다른 하나(PQCToday)의 서명도 메시지의 서명이 아닙니다. 그래서 KMS는 토큰마다의 클레임을 보게 됩니다."
 
 #: docs/jwt.md

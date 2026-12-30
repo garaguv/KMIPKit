@@ -34,7 +34,9 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr "Un server KMIP o un proxy, un archivio di chiavi, o una libreria di crittografia: il server crea e usa le sue chiavi, e ciò che si calcola nel programma (TLS, [cifratura envelope](1), il controllo di una firma) è di OpenSSL."
 
 #: docs/rust.md
-msgid "Version 1.6.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against three real servers so far ([what was tested](5)). See [stability](6)."
+#, fuzzy
+#| msgid "Version 1.6.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against three real servers so far ([what was tested](5)). See [stability](6)."
+msgid "Version 1.6.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against five servers so far ([what was tested](5)). See [stability](6)."
 msgstr "Versione 1.6.1 (la prima release stabile è stata la 1.0.0), su [crates.io](1). Le release hanno il tag `rust-vX.Y.Z` e si pubblicano su crates.io, ognuna con la sua sezione del [changelog](2) ([release](3)). Solo una versione MAJOR rompe un programma, anche se [una MINOR può essere più rigorosa](4). Testata finora contro tre server reali ([cosa si è testato](5)). Vedi [stabilità](6)."
 
 #: docs/rust.md

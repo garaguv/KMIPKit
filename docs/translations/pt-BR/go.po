@@ -42,7 +42,9 @@ msgid "Pure Go: `CGO_ENABLED=0` does not build it ([cgo, what it costs](1)). A c
 msgstr "Go puro: `CGO_ENABLED=0` não o compila ([cgo, o que custa](1)). Uma biblioteca de criptografia: quem calcula é o servidor, menos os dados que um [envelope](2) sela e as impressões digitais de um [índice cego](3), que são feitos no programa. Um servidor KMIP."
 
 #: docs/go.md
-msgid "Version 1.6.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+#, fuzzy
+#| msgid "Version 1.6.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgid "Version 1.6.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against five servers so far ([what was tested](4)). See [stability](5)."
 msgstr "Versão 1.6.1 (`kmipkit.ModuleVersion`; a primeira release estável foi a 1.0.0): a tag `bindings/go/v1.6.1`, que `go get` baixa ([instalar](1)). Cada release é uma tag `bindings/go/vX.Y.Z`, com um [registro de mudanças](2); um programa precisa de uma `kmipkit_c` da ABI para a qual foi compilado ([releases](3)). Testado até agora contra três servidores reais ([o que foi testado](4)). Veja [estabilidade](5)."
 
 #: docs/go.md

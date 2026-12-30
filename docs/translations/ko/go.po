@@ -42,7 +42,9 @@ msgid "Pure Go: `CGO_ENABLED=0` does not build it ([cgo, what it costs](1)). A c
 msgstr "순수한 Go: `CGO_ENABLED=0`으로는 빌드되지 않습니다([cgo와 그 대가](1)). 암호 라이브러리: 계산은 서버가 하며, 프로그램에서 만드는 [봉투](2)가 봉인하는 데이터와 [블라인드 인덱스](3)의 지문은 예외입니다. KMIP 서버."
 
 #: docs/go.md
-msgid "Version 1.6.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+#, fuzzy
+#| msgid "Version 1.6.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgid "Version 1.6.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against five servers so far ([what was tested](4)). See [stability](5)."
 msgstr "버전 1.6.1(`kmipkit.ModuleVersion`. 첫 안정 릴리스는 1.0.0): `go get`이 가져오는 태그 `bindings/go/v1.6.1`([설치](1)). 릴리스마다 태그 `bindings/go/vX.Y.Z`이며 [변경 이력](2)이 있습니다. 프로그램에는 빌드한 대상 ABI의 `kmipkit_c`가 필요합니다([릴리스](3)). 지금까지 실제 서버 세 개를 상대로 테스트했습니다([테스트한 것](4)). [안정성](5)을 참고하세요."
 
 #: docs/go.md

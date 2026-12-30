@@ -42,7 +42,9 @@ msgid "Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations 
 msgstr "Java puro. Um `KeyStore`, ou um provider de cada `Cipher`: as operações são do servidor. O único provider da JCA, [`KmipProvider`](1), assina, e descriptografa RSA com OAEP, com chaves que ficam no KMS. O que se calcula no programa é a [criptografia de envelope e o índice cego](2), e o hash de uma mensagem longa a assinar. Um servidor KMIP."
 
 #: docs/java.md
-msgid "Version 1.6.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.1`, tagged `java-v1.6.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+#, fuzzy
+#| msgid "Version 1.6.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.1`, tagged `java-v1.6.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgid "Version 1.6.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.1`, tagged `java-v1.6.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against five servers so far ([what was tested](4)). See [stability](5)."
 msgstr "Versão 1.6.1 (a primeira release estável foi a 1.0.0): no Maven Central como `io.github.kmipkit:kmipkit:1.6.1`, com a tag `java-v1.6.1`, com um [registro de mudanças](1). O jar precisa de uma `kmipkit_c` da mesma ABI, publicada à parte como `c-v1.6.1` ([releases](2)). Só uma versão MAJOR quebra um programa, embora [uma MINOR possa ser mais estrita](3). Testado até agora contra três servidores reais ([o que foi testado](4)). Veja [estabilidade](5)."
 
 #: docs/java.md

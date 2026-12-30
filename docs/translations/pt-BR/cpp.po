@@ -42,7 +42,9 @@ msgid "A cryptographic provider or HSM implementation: cryptographic operations 
 msgstr "Um provider criptográfico ou uma implementação de HSM: as operações criptográficas são executadas no servidor KMIP, menos a [criptografia de envelope e o índice cego](1) e a verificação de uma assinatura, que são executadas no programa. Não é um servidor KMIP."
 
 #: docs/cpp.md
-msgid "Version 1.6.1 (the first stable release was 1.0.0), tagged [`cpp-v1.6.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+#, fuzzy
+#| msgid "Version 1.6.1 (the first stable release was 1.0.0), tagged [`cpp-v1.6.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgid "Version 1.6.1 (the first stable release was 1.0.0), tagged [`cpp-v1.6.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against five servers so far ([what was tested](4)). See [stability](5)."
 msgstr "Versão 1.6.1 (a primeira release estável foi a 1.0.0), com a tag [`cpp-v1.6.1`](1). Empacotada como `kmipkit-cpp` (`find_package(kmipkit-cpp)` e `pkg-config`), com um [registro de mudanças](2). Só uma versão MAJOR quebra um programa, embora [uma MINOR possa ser mais estrita](3). Testada até agora contra três servidores reais ([o que foi testado](4)). Veja [estabilidade](5)."
 
 #: docs/cpp.md

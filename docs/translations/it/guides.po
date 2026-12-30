@@ -6726,7 +6726,9 @@ msgid "**ML-KEM does not say who sent it.** Anyone with the public key can encap
 msgstr "**ML-KEM non dice chi ha inviato.** Chiunque abbia la chiave pubblica può incapsulare. Se è importante, firma i byte, per esempio con ML-DSA."
 
 #: docs/post-quantum.md
-msgid "The examples derive with HMAC (SHA-256), which the three servers of [the reports](1) take; HKDF, only Eviden KMS 5.30.0."
+#, fuzzy
+#| msgid "The examples derive with HMAC (SHA-256), which the three servers of [the reports](1) take; HKDF, only Eviden KMS 5.30.0."
+msgid "The examples derive with HMAC (SHA-256), which the first three servers of [the reports](1) take; HKDF, only Eviden KMS 5.30.0."
 msgstr "Gli esempi derivano con HMAC (SHA-256), che accettano i tre server dei [rapporti](1); HKDF, solo Eviden KMS 5.30.0."
 
 #: docs/post-quantum.md
@@ -7070,7 +7072,9 @@ msgid "A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing
 msgstr "Un server KMIP 3.0 può indicare le sue chiavi con una *Reference*, e non accettare in cambio nient'altro: passa l'identificatore come l'ha dato il server, cosa che ogni linguaggio accetta dalla 1.5.0."
 
 #: docs/jwt.md
-msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
+#, fuzzy
+#| msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
+msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the first three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
 msgstr "**Il KMS riceve tutto il testo che si firma**, non il suo digest, e ne calcola l'hash. I *Digested Data* esistono in KMIP, ma dei tre server dei [rapporti](1) uno calcola di nuovo l'hash del digest (E5 di Utimaco ESKM) e nemmeno la firma di un altro (PQCToday) è quella del messaggio. Quindi il KMS vede i claim di ogni token."
 
 #: docs/jwt.md

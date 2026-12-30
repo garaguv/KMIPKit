@@ -42,7 +42,9 @@ msgid "Pure managed C#. A key store, or a provider that `SslStream` could use: t
 msgstr "纯托管的 C# 实现；密钥库，或 `SslStream` 可以使用的 provider：各操作由服务器执行。`System.Security.Cryptography` 的两个类，即 [`KmipRsa` 和 `KmipECDsa`](1)，使用留在 KMS 中的密钥。在程序中计算的是[信封加密和盲索引](2)，这两个类、`KmipEd25519` 或 [`JwsKey`](3) 中只需要公钥的内容，以及要签名的长消息的哈希。.NET 没有相应类的 Ed25519 密钥是 [`KmipEd25519`](4)。KMIP 服务器。"
 
 #: docs/csharp.md
-msgid "Version 1.6.1 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.6.1`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+#, fuzzy
+#| msgid "Version 1.6.1 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.6.1`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgid "Version 1.6.1 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.6.1`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against five servers so far ([what was tested](4)). See [stability](5)."
 msgstr "版本 1.6.1（第一个稳定发布版本为 1.0.0）：在 NuGet 上为 `KmipKit`，Git 标签为 `csharp-v1.6.1`，并有[变更日志](1)。该软件包需要相同 ABI（`Abi.AbiVersion`，2）的 `kmipkit_c`，后者单独以 `c-v1.6.1` 发布（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
 
 #: docs/csharp.md

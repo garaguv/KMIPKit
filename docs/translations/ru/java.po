@@ -42,7 +42,9 @@ msgid "Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations 
 msgstr "Чистая Java. `KeyStore` или провайдер всех `Cipher`: операции выполняет сервер. Единственный провайдер JCA, [`KmipProvider`](1), подписывает и расшифровывает RSA с OAEP ключами, которые остаются в KMS. В программе вычисляются [конвертное шифрование и слепой индекс](2) и хеш длинного подписываемого сообщения. Сервер KMIP."
 
 #: docs/java.md
-msgid "Version 1.6.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.1`, tagged `java-v1.6.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+#, fuzzy
+#| msgid "Version 1.6.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.1`, tagged `java-v1.6.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgid "Version 1.6.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.1`, tagged `java-v1.6.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against five servers so far ([what was tested](4)). See [stability](5)."
 msgstr "Версия 1.6.1 (первый стабильный релиз — 1.0.0): в Maven Central как `io.github.kmipkit:kmipkit:1.6.1`, с тегом `java-v1.6.1` и [журналом изменений](1). Для jar нужна `kmipkit_c` с тем же ABI, которая выпускается отдельно как `c-v1.6.1` ([релизы](2)). Совместимость программы нарушает только версия MAJOR, хотя [версия MINOR может быть строже](3). Пока проверено на трёх реальных серверах ([что проверено](4)). См. [стабильность](5)."
 
 #: docs/java.md

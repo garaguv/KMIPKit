@@ -54,7 +54,9 @@ msgid "A KMIP server or proxy. A cryptography library: the server computes. What
 msgstr "KMIP サーバーやプロキシではありません。暗号ライブラリでもなく、計算するのはサーバーです。プログラムの中で計算するのは、[エンベロープ暗号化とブラインドインデックス](1)、[トークン](2)または [KMS の秘密鍵](3)で行う署名それぞれの検証、署名する長いメッセージのハッシュです。すべてが純粋な Python でもありません。プロトコルはネイティブコードで動作します。"
 
 #: docs/python.md
-msgid "Version 1.6.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.6.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+#, fuzzy
+#| msgid "Version 1.6.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.6.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgid "Version 1.6.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.6.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against five servers so far ([what was tested](4)). See [stability](5)."
 msgstr "バージョン 1.6.1（最初の安定版は 1.0.0）。PyPI の `kmipkit`（`pip install kmipkit`）で、タグは `python-v1.6.1` です。[変更履歴](1)があります（[リリース](2)）。プログラムを壊すのは MAJOR バージョンだけですが、[MINOR がより厳しくなることはあります](3)。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
 
 #: docs/python.md
@@ -522,7 +524,9 @@ msgid "that every function the package needs is there, and refuses a library tha
 msgstr "パッケージに必要なすべての関数があること。1 つでもなければ拒否します: `... has no function kmip_...: it is not the KMIPKit library this package was generated for`。"
 
 #: docs/python/install.md
-msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.6.0 (the C release `c-v1.6.1`, ABI 2) fits the package 1.6.1. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
+#, fuzzy
+#| msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.6.0 (the C release `c-v1.6.1`, ABI 2) fits the package 1.6.1. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
+msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.6.1 (the C release `c-v1.6.1`, ABI 2) fits the package 1.6.1. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
 msgstr "ABI が同じで、ライブラリが、パッケージを生成したときのリリースか、より新しいものであれば、パッケージとライブラリは一緒に動作します（[リリース](1)）。2 つのバージョンはそれぞれ独自のもので、等しい必要はありません。リリースの wheel には、そのようなライブラリが入っています。sdist では、パッケージ 1.6.1 に `kmipkit_c` 1.6.0（C のリリース `c-v1.6.1`、ABI 2）が合います。クローンからは、同じチェックアウトから両方をビルドするのが簡単です。パッケージの ABI だと示しながら構造体の配置が異なるライブラリ（変更したソースから別にビルドしたもの）は、この検査では分かりません。両方を 1 つのクローンからビルドしてください。"
 
 #: docs/python/install.md
