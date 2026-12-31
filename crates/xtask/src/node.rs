@@ -761,6 +761,7 @@ fn node_name(c: &str, python: &str) -> String {
         "kmip_incoming_socket" => return "Incoming.socket".into(),
         "kmip_pool_new" => return "Pool.connect".into(),
         "kmip_async_pool_new" => return "AsyncPool.connect".into(),
+        "kmip_async_batch_send" => return "Batch.send".into(),
         "kmip_blind_index_open" => return "BlindIndex.open".into(),
         "kmip_jws_key_read" => return "JwsKey.read".into(),
         // `fileno` is of the files of Python.
@@ -768,10 +769,15 @@ fn node_name(c: &str, python: &str) -> String {
         _ if c.starts_with("KMIP_") => return python.into(),
         _ => {}
     }
-    let python = python
+    // A time is of milliseconds here, and of seconds there.
+    let milliseconds = match c.ends_with("_ms") && !python.ends_with("_ms") {
+        true => format!("{python}_ms"),
+        false => python.to_string(),
+    };
+    let python = milliseconds
         .strip_prefix("kmipkit.vendors.")
-        .or_else(|| python.strip_prefix("kmipkit."))
-        .unwrap_or(python);
+        .or_else(|| milliseconds.strip_prefix("kmipkit."))
+        .unwrap_or(&milliseconds);
     // A structure of KMIP: the pair of functions, or a field of its interface.
     if let Some(structure) = python.strip_prefix("structures.") {
         return match structure.split_once('.') {

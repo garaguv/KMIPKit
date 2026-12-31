@@ -114,7 +114,7 @@ def _options(servers: Servers, version: Version, encoding: Encoding = Encoding.T
         key_file=servers.key,
         version=version,
         encoding=encoding,
-        timeout_ms=30_000,
+        timeout=30,
     )
 
 

@@ -88,7 +88,7 @@ def options(servers: Servers, **changes: object) -> Options:
         ca_file=servers.ca,
         certificate_file=servers.certificate,
         key_file=servers.key,
-        timeout_ms=10_000,
+        timeout=10,
     )
     return dataclasses.replace(base, **changes)  # type: ignore[arg-type]
 
@@ -284,16 +284,16 @@ def test_an_ephemeral_request_keeps_its_data_on_the_server(
 
 
 def test_pool_timeout_hint_names_the_option(servers: Servers) -> None:
-    with Pool(options(servers, pool_wait_ms=1), 1) as pool, pool.acquire():
+    with Pool(options(servers, pool_wait=0.001), 1) as pool, pool.acquire():
         with pytest.raises(kmipkit.PoolTimeout) as waited:
             pool.acquire()
         assert waited.value.hint is not None
-        assert "`Options.pool_wait_ms`" in waited.value.hint
+        assert "`Options.pool_wait`" in waited.value.hint
         assert "kmip_" not in waited.value.hint
 
 
 def test_pool(servers: Servers) -> None:
-    with Pool(options(servers, pool_wait_ms=10_000), 2) as pool:
+    with Pool(options(servers, pool_wait=10), 2) as pool:
         assert pool.size == 2
 
         def work(name: str) -> None:
@@ -531,7 +531,7 @@ def test_a_listener_can_give_up_waiting(servers: Servers) -> None:
         Listener(listen)
     assert "ListenerOptions.key_passphrase" in (missing.value.hint or "")
     listen = dataclasses.replace(
-        listen, key_passphrase=ENCRYPTED_KEY_PASSPHRASE, accept_timeout_ms=50
+        listen, key_passphrase=ENCRYPTED_KEY_PASSPHRASE, accept_timeout=0.05
     )
     assert ENCRYPTED_KEY_PASSPHRASE not in repr(listen)
     with Listener(listen) as listener:
@@ -539,7 +539,7 @@ def test_a_listener_can_give_up_waiting(servers: Servers) -> None:
             with pytest.raises(kmipkit.TimeoutFailure) as waited:
                 listener.accept()
             assert "accept again" in (waited.value.hint or "")
-            assert "ListenerOptions.accept_timeout_ms" in (waited.value.hint or "")
+            assert "ListenerOptions.accept_timeout" in (waited.value.hint or "")
 
 
 def test_a_forgotten_client_is_closed(servers: Servers) -> None:
@@ -654,11 +654,11 @@ class Whole(Written):
         super().__init__(encoding)
         self.to_come = to_come
         self.broken = broken
-        self.limits: list[int] = []
+        self.limits: list[float] = []
         self.replies: list[bytes] = []
 
-    def limit_next_exchange(self, timeout_ms: int) -> bool:
-        self.limits.append(timeout_ms)
+    def limit_exchange(self, seconds: float) -> bool:
+        self.limits.append(seconds)
         return True
 
     def receive(self) -> bytes | None:
@@ -687,7 +687,7 @@ class Tunnel(LoopBack):
 class AsyncTunnel:
     def __init__(self) -> None:
         self.tunnel = Tunnel(Handler())
-        self.limits: list[int] = []
+        self.limits: list[float] = []
 
     @property
     def tls_details(self) -> kmipkit.TlsDetails | None:
@@ -696,8 +696,8 @@ class AsyncTunnel:
     async def exchange(self, request: bytes) -> bytes:
         return self.tunnel.exchange(request)
 
-    def limit_next_exchange(self, timeout_ms: int) -> None:
-        self.limits.append(timeout_ms)
+    def limit_exchange(self, seconds: float) -> None:
+        self.limits.append(seconds)
 
     def close(self) -> None:
         self.tunnel.close()
@@ -729,8 +729,8 @@ def test_a_transport_that_sent_nothing_is_kept() -> None:
             carried.tunnel.tls_details = Written.tls_details
             assert pool.tls_details == Written.tls_details
             assert not carried.limits
-            await pool.send(query, Call(exchange_timeout_ms=1500))
-            assert carried.limits == [1500]
+            await pool.send(query, Call(exchange_timeout=1.5))
+            assert carried.limits == [1.5]
 
     asyncio.run(ask())
 
@@ -758,14 +758,14 @@ def test_a_transport_in_each_encoding(encoding: Encoding, first: bytes) -> None:
         assert client.tls_details == Written.tls_details
         # One that says no more can do neither.
         with pytest.raises(kmipkit.ConfigurationError):
-            client.send(query, Call(exchange_timeout_ms=1000))
+            client.send(query, Call(exchange_timeout=1))
         with pytest.raises(kmipkit.ConfigurationError):
             client.serve(Handler())
     whole = Whole(encoding, 2)
     with Client.over(whole, Version.V2_1) as client:
-        client.send(query, Call(exchange_timeout_ms=1500))
-        client.send(query, Call(exchange_timeout_ms=-1))
-        assert whole.limits == [1500, -1]
+        client.send(query, Call(exchange_timeout=1.5))
+        client.send(query, Call(exchange_timeout=-1))
+        assert whole.limits == [1.5, -1]
         assert client.serve(Handler()) == ServeEnd.CLOSED
         assert len(whole.replies) == 2
     broken = Whole(encoding, 1, "the tunnel is down")
@@ -809,7 +809,7 @@ def test_transport_and_handler() -> None:
         # a call that asks for it fails before anything is sent.
         before = len(received.messages)
         with pytest.raises(kmipkit.KmipError, match="cannot limit"):
-            server.query(call=kmipkit.Call(exchange_timeout_ms=1000))
+            server.query(call=kmipkit.Call(exchange_timeout=1))
         assert len(received.messages) == before
         # A credential is removed once; a second time there is none.
         credential = Item.structure(
@@ -837,7 +837,7 @@ def test_listener(servers: Servers) -> None:
         certificate_file=servers.server_certificate,
         key_file=servers.server_key,
         ca_files=(servers.ca,),
-        timeout_ms=10_000,
+        timeout=10,
     )
     ended: list[ServeEnd] = []
     with Listener(listen) as listener:
@@ -864,7 +864,7 @@ def listening(servers: Servers, **changes: object) -> ListenerOptions:
         certificate_file=servers.server_certificate,
         key_file=servers.server_key,
         ca_file=servers.ca,
-        timeout_ms=10_000,
+        timeout=10,
     )
     return dataclasses.replace(base, **changes)  # type: ignore[arg-type]
 
@@ -873,8 +873,8 @@ def test_a_closed_listener_says_where_it_was(servers: Servers) -> None:
     with Listener(listening(servers)) as listener:
         port, address = listener.port, listener.address
     assert port != 0 and (listener.port, listener.address) == (port, address)
-    with pytest.raises(ValueError, match=r"ListenerOptions\.timeout_ms"):
-        Listener(dataclasses.replace(listening(servers), timeout_ms=0))
+    with pytest.raises(ValueError, match=r"ListenerOptions\.timeout"):
+        Listener(dataclasses.replace(listening(servers), timeout=0))
 
 
 def test_a_silent_server_holds_no_other(servers: Servers) -> None:
@@ -1048,7 +1048,7 @@ def test_common_listener_that_nobody_holds(servers: Servers) -> None:
     """A connection that says nothing, and one that posts beside it."""
     with Listener(listening(servers, https=True)) as listener:
         assert posted(servers, listener, "silent") == (GOOD, None)
-    one = listening(servers, https=True, max_handshakes_per_address=1, accept_timeout_ms=300)
+    one = listening(servers, https=True, max_handshakes_per_address=1, accept_timeout=0.3)
     with Listener(one) as listener:
         said: list[str] = []
         port = listener.port
@@ -1145,12 +1145,12 @@ def test_a_listener_chooses_its_minimum_tls_version_and_its_ciphers(servers: Ser
         Listener(listening(servers, cipher_list="NO-SUCH-CIPHER"))
 
 
-@pytest.mark.parametrize("accept_timeout_ms", [None, -1])
+@pytest.mark.parametrize("accept_timeout", [None, -1])
 def test_closing_interrupts_an_accept_that_waits(
-    servers: Servers, accept_timeout_ms: int | None
+    servers: Servers, accept_timeout: int | None
 ) -> None:
     """With the default accept timeout (5 minutes) and with none."""
-    listener = Listener(listening(servers, accept_timeout_ms=accept_timeout_ms))
+    listener = Listener(listening(servers, accept_timeout=accept_timeout))
     raised: list[BaseException] = []
     returned: list[float] = []
 
@@ -1209,7 +1209,7 @@ def test_a_message_has_a_deadline_however_its_bytes_are_spread(
     changed = Attributes()
     changed.add_enumeration(Tag.STATE, State.ACTIVE)
     notify = NotifyRequest(unique_identifier="changed-key", attributes=changed)
-    listen = listening(servers, timeout_ms=60_000, message_timeout_ms=60_000 if honest else 1_000)
+    listen = listening(servers, timeout=60, message_timeout=60 if honest else 1)
     with Listener(listen) as listener:
         relay = Relay(listener.port, 0.001 if honest else 0.1, of_client=True)
         try:
@@ -1237,7 +1237,7 @@ def test_a_message_has_a_deadline_however_its_bytes_are_spread(
                     thread.join(30)
                     assert time.monotonic() - started < 15
                     assert len(ended) == 1 and isinstance(ended[0], kmipkit.TimeoutFailure)
-                    assert "ListenerOptions.message_timeout_ms" in (ended[0].hint or "")
+                    assert "ListenerOptions.message_timeout" in (ended[0].hint or "")
                     assert not received.notifications
         finally:
             relay.close()
@@ -1247,7 +1247,7 @@ def test_closing_a_connection_ends_a_serve_that_waits(servers: Servers) -> None:
     raised: list[BaseException] = []
     inside: list[tuple[str | None, bytes | None]] = []
     with (
-        Listener(listening(servers, timeout_ms=-1, message_timeout_ms=-1)) as listener,
+        Listener(listening(servers, timeout=-1, message_timeout=-1)) as listener,
         connected(servers, listener, listener.port) as (client, connection),
     ):
 
@@ -1283,7 +1283,7 @@ def test_closing_a_connection_ends_a_serve_that_waits(servers: Servers) -> None:
 
 
 def test_an_accept_that_does_not_wait(servers: Servers) -> None:
-    with Listener(listening(servers, accept_timeout_ms=0)) as listener:
+    with Listener(listening(servers, accept_timeout=0)) as listener:
         started = time.monotonic()
         with pytest.raises(kmipkit.TimeoutFailure):
             listener.accept()
@@ -1384,7 +1384,7 @@ def test_common_listener_behind_a_balancer(
     servers: Servers, what: str, answers: str, failure: type[Exception] | None
 ) -> None:
     """The header of a balancer, before the TLS handshake."""
-    options = listening(servers, https=True, handshake_timeout_ms=300 if what == "slow" else None)
+    options = listening(servers, https=True, handshake_timeout=0.3 if what == "slow" else None)
     said: list[str] = []
     with Listener(options) as listener:
         port = listener.port
@@ -1781,7 +1781,7 @@ def test_a_serving_loop_survives_timeouts_and_ends_when_closed(servers: Servers)
     timeouts: list[int] = []
     served: list[ServeEnd] = []
     ended: list[BaseException] = []
-    with Listener(listening(servers, accept_timeout_ms=50)) as listener:
+    with Listener(listening(servers, accept_timeout=0.05)) as listener:
 
         def serve() -> None:
             while True:
@@ -1980,13 +1980,11 @@ def test_https_path_alone_turns_https_on(servers: Servers) -> None:
 
 def test_connecting_is_tried_again_only_when_told(servers: Servers) -> None:
     events: list[kmipkit.Event] = []
-    nowhere = options(
-        servers, host="127.0.0.1", port=1, connect_timeout_ms=2_000, trace=events.append
-    )
+    nowhere = options(servers, host="127.0.0.1", port=1, connect_timeout=2, trace=events.append)
     with pytest.raises(kmipkit.KmipError):
         Client(nowhere)
     assert not [event for event in events if event.kind == EventKind.RETRYING]
-    retried = dataclasses.replace(nowhere, connect_retry=kmipkit.Retry(attempts=2, delay_ms=1))
+    retried = dataclasses.replace(nowhere, connect_retry=kmipkit.Retry(attempts=2, delay=0.001))
     with pytest.raises(kmipkit.KmipError):
         Client(retried)
     assert len([event for event in events if event.kind == EventKind.RETRYING]) == 2
@@ -2002,7 +2000,7 @@ def test_trace_events_name_what_python_has(servers: Servers) -> None:
         port=servers.https_port,
         version=Version.V2_1,
         trace=events.append,
-        timeout_ms=500,
+        timeout=0.5,
         retry=kmipkit.Retry(),
     )
     with pytest.raises(kmipkit.KmipError) as failed:

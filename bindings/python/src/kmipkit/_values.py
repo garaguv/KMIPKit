@@ -9,6 +9,7 @@ and a mistake is a `TypeError` or `ValueError` that names the field.
 from __future__ import annotations
 
 import contextlib
+import math
 from ctypes import (
     Array,
     addressof,
@@ -23,7 +24,8 @@ from ctypes import (
     memset,
     sizeof,
 )
-from typing import Any
+from datetime import timedelta
+from typing import Any, TypeAlias
 
 _RANGES: dict[Any, tuple[int, int]] = {
     c_int32: (-(2**31), 2**31 - 1),
@@ -36,6 +38,9 @@ _RANGES: dict[Any, tuple[int, int]] = {
 
 BYTES = (bytes, bytearray, memoryview)
 
+#: A time that a program gives: a number is of seconds.
+Time: TypeAlias = "float | timedelta"
+
 
 def number(value: object, ctype: Any, what: str) -> int:
     """`value` as the C integer type `ctype`, or an error if it is not one."""
@@ -47,12 +52,34 @@ def number(value: object, ctype: Any, what: str) -> int:
     return int(value)
 
 
+def milliseconds(value: object, what: str) -> int:
+    """A time of the program, a number of seconds or a `timedelta`, in
+    milliseconds for C. One that is not zero is never zero there, and one longer
+    than any, as an infinite one, is the longest."""
+    if isinstance(value, timedelta):
+        value = value.total_seconds()
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(
+            f"{what} is a number of seconds, or a timedelta, not {type(value).__name__}"
+        )
+    if math.isnan(value):
+        raise ValueError(f"{what} is not a number")
+    longest = 2**62
+    given = round(max(-longest, min(value * 1000, longest)))
+    return given or (value > 0) - (value < 0)
+
+
+def seconds(limit_ms: int) -> float:
+    """A limit of C as a transport of the program is told it: -1 is none."""
+    return -1 if limit_ms < 0 else limit_ms / 1000
+
+
 def limit(value: object, what: str) -> int:
     """A time for C, where 0 is one not given: None here. A 0 here would fail
     at once."""
     if value is None:
         return 0
-    given = number(value, c_int64, what)
+    given = milliseconds(value, what)
     if given == 0:
         raise ValueError(
             f"{what} cannot be 0: it would fail at once. None is the default, and a "

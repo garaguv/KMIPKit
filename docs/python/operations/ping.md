@@ -39,7 +39,7 @@ from kmipkit import Call, Client, KmipError, ServerError
 
 def health(connection: Client) -> str:
     try:
-        connection.ping(call=Call(exchange_timeout_ms=2_000))  # this call only
+        connection.ping(call=Call(exchange_timeout=2))  # this call only
     except ServerError as refused:
         # It is alive: it read the request and said no.
         return f"answers, with an error: {refused.message}"
@@ -52,9 +52,9 @@ print(health(client))
 ```
 
 The limit covers sending the request and reading the answer. Opening a lost
-connection again has the limits of the connection (`connect_timeout_ms`). A
+connection again has the limits of the connection (`connect_timeout`). A
 client over a transport of the program's own (`Client.over`) limits one
-exchange only if it has `limit_next_exchange`: without it the call fails before
+exchange only if it has `limit_exchange`: without it the call fails before
 anything is sent.
 
 <!-- generated: reference -->

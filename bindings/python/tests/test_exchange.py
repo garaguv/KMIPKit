@@ -1,4 +1,4 @@
-"""One exchange: how long it may take (`exchange_timeout_ms`), what an
+"""One exchange: how long it may take (`exchange_timeout`), what an
 asynchronous pool checks while its connections are busy, and a transport of
 the caller's that fails. Against the TLS server of the test program, behind
 a relay that can hold its answers back or let them through a byte at a
@@ -127,7 +127,7 @@ def through(servers: Servers, relay: Relay, **changes: object) -> Options:
         ca_file=servers.ca,
         certificate_file=servers.certificate,
         key_file=servers.key,
-        timeout_ms=10_000,
+        timeout=10,
         version=Version.V2_1,
         # Nothing is sent twice: one exchange, one failure.
         retry=Retry(),
@@ -136,14 +136,14 @@ def through(servers: Servers, relay: Relay, **changes: object) -> Options:
 
 
 # ---------------------------------------------------------------------------
-# exchange_timeout_ms
+# exchange_timeout
 # ---------------------------------------------------------------------------
 
 
 def test_an_exchange_that_takes_too_long_times_out(servers: Servers, relay: Relay) -> None:
-    # Each read gets a byte in time (`timeout_ms` is 2 s); the whole answer
+    # Each read gets a byte in time (`timeout` is 2 s); the whole answer
     # does not arrive in 0.3 s.
-    with Client(through(servers, relay, timeout_ms=2_000, exchange_timeout_ms=300)) as client:
+    with Client(through(servers, relay, timeout=2, exchange_timeout=0.3)) as client:
         client.discover_versions()  # in time while nothing is slowed down
         relay.mode = TRICKLE
         start = time.monotonic()
@@ -152,13 +152,13 @@ def test_an_exchange_that_takes_too_long_times_out(servers: Servers, relay: Rela
         assert time.monotonic() - start < 1.5
 
 
-@pytest.mark.parametrize("bound", [None, -1, 60_000])
+@pytest.mark.parametrize("bound", [None, -1, 60])
 def test_an_exchange_within_its_bound_or_without_one(
     servers: Servers, relay: Relay, bound: int | None
 ) -> None:
     # The same slow answer, which takes longer than the 0.3 s above: a
     # negative number bounds nothing, and the default and a generous bound are not reached.
-    with Client(through(servers, relay, timeout_ms=2_000, exchange_timeout_ms=bound)) as client:
+    with Client(through(servers, relay, timeout=2, exchange_timeout=bound)) as client:
         client.discover_versions()
         relay.mode = TRICKLE
         start = time.monotonic()
@@ -168,10 +168,10 @@ def test_an_exchange_within_its_bound_or_without_one(
 
 def test_an_exchange_timeout_that_is_not_a_number_is_refused(servers: Servers) -> None:
     options = Options(host="localhost", port=servers.tls_port)
-    with pytest.raises(TypeError, match=r"Options\.exchange_timeout_ms"):
-        Client(dataclasses.replace(options, exchange_timeout_ms=1.5))  # type: ignore[arg-type]
-    with pytest.raises(ValueError, match=r"Options\.exchange_timeout_ms"):
-        Client(dataclasses.replace(options, exchange_timeout_ms=2**63))
+    with pytest.raises(TypeError, match=r"Options\.exchange_timeout"):
+        Client(dataclasses.replace(options, exchange_timeout="1"))  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match=r"Options\.exchange_timeout"):
+        Client(dataclasses.replace(options, exchange_timeout=float("nan")))
 
 
 # ---------------------------------------------------------------------------
@@ -183,7 +183,7 @@ def test_validate_and_preview_while_every_connection_is_busy(
     servers: Servers, relay: Relay
 ) -> None:
     async def run() -> None:
-        options = through(servers, relay, pool_wait_ms=100)
+        options = through(servers, relay, pool_wait=0.1)
         async with await AsyncPool.connect(options, 1) as pool:
             relay.mode = HOLD
             busy = asyncio.ensure_future(pool.discover_versions())
@@ -243,12 +243,12 @@ def test_a_transport_is_closed_after_a_failed_exchange() -> None:
     ("changes", "said"),
     [
         ({"port": 0}, r"Options\.port"),
-        ({"timeout_ms": 0}, r"Options\.timeout_ms"),
-        ({"connect_timeout_ms": 0}, r"Options\.connect_timeout_ms"),
-        ({"exchange_timeout_ms": 0}, r"Options\.exchange_timeout_ms"),
+        ({"timeout": 0}, r"Options\.timeout"),
+        ({"connect_timeout": 0}, r"Options\.connect_timeout"),
+        ({"exchange_timeout": 0}, r"Options\.exchange_timeout"),
         ({"version": 0}, r"Options\.version"),
         ({"retry": Retry(attempts=1, backoff=0)}, "backoff"),
-        ({"retry": Retry(delay_ms=100)}, "without attempts"),
+        ({"retry": Retry(delay=0.1)}, "without attempts"),
     ],
 )
 def test_a_zero_that_means_nothing_is_refused(
@@ -270,7 +270,7 @@ def test_one_version_in_the_list_is_asked_for(servers: Servers) -> None:
 
 
 def test_a_pool_that_does_not_wait(servers: Servers) -> None:
-    with Pool(dataclasses.replace(options(servers), pool_wait_ms=0), 1) as pool, pool.acquire():
+    with Pool(dataclasses.replace(options(servers), pool_wait=0), 1) as pool, pool.acquire():
         before = time.monotonic()
         with pytest.raises(PoolTimeout, match="after 0"):
             pool.acquire()

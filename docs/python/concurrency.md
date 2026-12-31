@@ -61,13 +61,13 @@ A call blocks its thread until the server answers, the connection fails, or
 a timeout runs out. Nothing in Python can stop it before that: not
 `KeyboardInterrupt` (Ctrl+C), which Python raises in the main thread only
 after the call returns (and which then replaces the call's own outcome),
-and not another thread. Measured on Linux: with `timeout_ms=3000` and a
+and not another thread. Measured on Linux: with `timeout=3` and a
 server that never answers, Ctrl+C sent half a second into the call raised
 `KeyboardInterrupt` 3.6 seconds after the call started.
 
-So the timeouts are what bound a call: `timeout_ms` for each read and
-write, `exchange_timeout_ms` for a request and its whole answer,
-`connect_timeout_ms` for connecting, `pool_wait_ms` for waiting for a
+So the timeouts are what bound a call: `timeout` for each read and
+write, `exchange_timeout` for a request and its whole answer,
+`connect_timeout` for connecting, `pool_wait` for waiting for a
 connection of a pool ([settings](settings.md#timeouts)). The defaults are
 30 seconds, 120 seconds for a whole exchange and, for the pool, until 30
 seconds pass without a connection coming back.
@@ -79,7 +79,7 @@ as they are needed, and lends them to whichever thread asks:
 
 <!-- python-example: bindings/python/tests/guide.py#pool -->
 ```python
-with Pool(dataclasses.replace(options, pool_wait_ms=5_000), 2) as pool:
+with Pool(dataclasses.replace(options, pool_wait=5), 2) as pool:
 
     def work() -> None:
         with pool.acquire() as client:  # waits for a free connection
@@ -103,7 +103,7 @@ with Pool(dataclasses.replace(options, pool_wait_ms=5_000), 2) as pool:
 
 | | |
 |---|---|
-| `pool.acquire()` | A client of the pool, waiting for one if all are in use, for as long as `Options.pool_wait_ms` says (by default 30 seconds without any coming back); past it, `PoolTimeout`. |
+| `pool.acquire()` | A client of the pool, waiting for one if all are in use, for as long as `Options.pool_wait` says (by default 30 seconds without any coming back); past it, `PoolTimeout`. |
 | `pool.try_acquire()` | The same without waiting: `None` if every connection is in use. |
 | `pool.send(request, call=None)` | Sends one request without taking a client, and gives its response: the pool takes a client for it and has it back at the end. For several requests one after another, or for the methods of each operation (`client.encrypt(...)`), take a client. From 1.5.0 on. |
 | `pool.validate_request(request)`, `pool.preview_request(request)` | Check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of `Options.versions`. From 1.4.0 on. |
@@ -234,7 +234,7 @@ async def over_one_connection(pool: AsyncPool, key: str) -> None:
 - **It is an `AsyncPool` of one connection**, with every method of a pool. Its
   requests go one after the other, however many you send at once.
 - **It is one connection less for the others** until it is closed. If all are in
-  use, `acquire` waits for one, as long as `Options.pool_wait_ms` says.
+  use, `acquire` waits for one, as long as `Options.pool_wait` says.
 - **A wait that is cancelled** (`task.cancel()`, `asyncio.wait_for`) loses no
   connection: a client that was already on its way goes back by itself.
 - **What you change on it is its own** (a credential, the settings, the trace,
@@ -318,10 +318,10 @@ async def through(host: str, port: int) -> AsyncPool:
 - A `ConfigurationError` that `exchange` raises says that nothing was sent: the
   request raises one too, its `nothing_was_sent` is true, and the transport
   stays for the next one.
-- An exchange that is not answered in the time that `exchange_timeout_ms` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit)
-  says, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the
+- An exchange that is not answered in the time that `exchange_timeout` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit)
+  says, or in the `exchange_timeout` of its `Call`, raises `TimeoutFailure`, and the
   coroutine is cancelled. A transport that passes the limit of a call on
-  defines `limit_next_exchange(timeout_ms)`, which is called before `exchange`
+  defines `limit_exchange(seconds)`, which is called before `exchange`
   on a thread of the pool.
 - `close()` is called once: when an exchange fails or runs out of time,
   before its request is answered on that loop, or when the pool is closed

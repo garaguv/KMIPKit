@@ -60,8 +60,8 @@ print(client.get(key).unique_identifier, "is available")
 ```
 
 If the server has no asynchronous operations, give this call a longer limit
-of its own: `Call(exchange_timeout_ms=...)` ([call](../settings.md#call)).
-Each read still waits `timeout_ms` of `Options` at most
+of its own: `Call(exchange_timeout=...)` ([call](../settings.md#call)).
+Each read still waits `timeout` of `Options` at most
 ([timeouts](../settings.md#timeouts)).
 
 <!-- generated: reference -->

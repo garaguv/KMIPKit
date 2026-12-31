@@ -2913,10 +2913,15 @@ pub(crate) fn names_module(
                 };
                 names.insert(structure.name.clone(), class.to_string());
                 for field in &structure.fields {
-                    if package.has_attribute(class, &field.name) {
+                    // A time in milliseconds is one in seconds here.
+                    let its = field.name.strip_suffix("_ms").unwrap_or(&field.name);
+                    if let Some(name) = [field.name.as_str(), its]
+                        .into_iter()
+                        .find(|name| package.has_attribute(class, name))
+                    {
                         names.insert(
                             format!("{}.{}", structure.name, field.name),
-                            format!("{class}.{}", field.name),
+                            format!("{class}.{name}"),
                         );
                     }
                 }

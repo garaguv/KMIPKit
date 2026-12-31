@@ -5,11 +5,11 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from ctypes import addressof, byref, c_char_p, c_void_p, cast, sizeof, string_at
 from dataclasses import dataclass
-from datetime import timedelta
 from enum import IntEnum
 from typing import Any
 
 from kmipkit import Client, Fill, Id, Item, Refuse, Send, Verdict
+from kmipkit._values import Time
 from kmipkit.aio import AsyncPool
 from kmipkit.constants import Version
 from kmipkit.operations import CreateKeyPairRequest, CreateRequest
@@ -835,7 +835,7 @@ class Guard(Owned):
             wipe(held)
 
     def inventory(
-        self, client: Client, page_size: int = 500, *, time_limit: timedelta | None = None
+        self, client: Client, page_size: int = 500, *, time_limit: Time | None = None
     ) -> Inventory:
         """The keys `client` sees, and of each, which policies it was made
         under, whether the rules would allow it today and whether it is due
@@ -849,13 +849,13 @@ class Guard(Owned):
         return now(read_inventory(Now(client), page_size, time_limit, self))
 
     async def inventory_async(
-        self, pool: AsyncPool, page_size: int = 500, *, time_limit: timedelta | None = None
+        self, pool: AsyncPool, page_size: int = 500, *, time_limit: Time | None = None
     ) -> Inventory:
         """`inventory` over the connections of `pool`, without blocking the event loop."""
         return await read_inventory(pool, page_size, time_limit, self)
 
     def inventory_steps(
-        self, version: Version, page_size: int = 500, *, time_limit: timedelta | None = None
+        self, version: Version, page_size: int = 500, *, time_limit: Time | None = None
     ) -> Steps[Inventory]:
         """`inventory` a request at a time, which the program sends with a client of
         KMIP `version`. From 1.6.0 on."""

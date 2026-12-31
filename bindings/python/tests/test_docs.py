@@ -463,7 +463,7 @@ def run_listener(certificates: Path) -> str:
             certificate_file=certificates / "client.pem",
             key_file=certificates / "client.key",
             version=Version.V2_1,
-            timeout_ms=10_000,
+            timeout=10,
         )
         with Client(server) as client:
             client.put(unique_identifier="key-1", put_function=PutFunction.NEW, object=key)

@@ -5,5 +5,5 @@ Changed: rust, c, java, csharp, cpp, python, go, node, java-spring-boot, csharp-
   The calls of a long queue that moves do not fail. A program whose calls may each hold a connection for longer
   says a longer `pool_wait`, which is the whole wait, or none (`None` in Rust, a negative time in the other
   languages). An asynchronous pool over a transport of the program waits so too, and
-  the transport says another wait: `pool_wait` (`poolWait`, `PoolWait`, `pool_wait_ms`, `poolWaitMs`), and in Rust
+  the transport says another wait: `pool_wait` (`poolWait`, `PoolWait`, `pool_wait_ms` in C, `poolWaitMs`), and in Rust
   `aio::Pool::set_pool_wait`.

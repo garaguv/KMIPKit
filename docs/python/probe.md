@@ -80,7 +80,7 @@ that was stopped are results: `result.exit` says how it ended and
 
 | Field | What it is | Default |
 |---|---|---|
-| `connection` | `Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, `connection` (`Connection.PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name. | Required. |
+| `connection` | `Options` with `host`, the fields of TLS, the waiting (`timeout`, `connect_timeout`, `exchange_timeout`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, `connection` (`Connection.PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name. | Required. |
 | `tls_port`, `https_port` | The ports of KMIP over TLS and over HTTPS. | 5696 both |
 | `transports` | Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](../probe.md#without-ttlv)). | The four. |
 | `vendor` | The [vendor tables](../vendors.md) of the product, `"cosmian"`. | None, and `extension_names` is not measured. |
@@ -163,7 +163,7 @@ raises. It can be asked at any moment and as many times as wanted:
 
 **Ctrl-C.** The measuring is done by a thread of its own, so the one that
 called `run` can be interrupted as anywhere in Python. What is under way is
-waited for (at most `exchange_timeout_ms`), the cleanup runs, and then `run` raises
+waited for (at most `exchange_timeout`), the cleanup runs, and then `run` raises
 `ProbeInterrupted`, a `KeyboardInterrupt` whose `result` says what was found
 and what remains:
 

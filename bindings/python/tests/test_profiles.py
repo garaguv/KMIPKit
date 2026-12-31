@@ -81,7 +81,7 @@ def echo_options(servers: Servers, encoding: int = Encoding.JSON, **changes: Any
         encoding=encoding,
         # The echo server answers Discover Versions with a failure too.
         version=Version.V2_1,
-        timeout_ms=10_000,
+        timeout=10,
     )
     return dataclasses.replace(base, **changes)
 
@@ -537,7 +537,7 @@ def test_a_listener_writes_its_answers_as_its_naming_says(servers: Servers) -> N
         key_file=servers.server_key,
         ca_file=servers.ca,
         encoding=Encoding.JSON,
-        timeout_ms=10_000,
+        timeout=10,
         naming=Naming(hexadecimal_numbers=True, hexadecimal_tags=True),
     )
     with Listener(listen) as listener:

@@ -46,7 +46,7 @@ def unreadable(servers: Servers, **changes: object) -> Options:
         ca_file=servers.ca,
         certificate_file=servers.certificate,
         key_file=servers.key,
-        timeout_ms=10_000,
+        timeout=10,
         encoding=Encoding.JSON,
         version=Version.V2_1,
     )

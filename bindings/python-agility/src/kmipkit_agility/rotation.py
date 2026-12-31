@@ -12,7 +12,6 @@ from collections.abc import Callable, Coroutine, Iterator
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from ctypes import byref, c_uint32, c_void_p, pointer, sizeof, string_at
 from dataclasses import dataclass, field
-from datetime import timedelta
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Protocol, TypeVar
 
@@ -28,6 +27,7 @@ from kmipkit import (
     Request,
     Response,
 )
+from kmipkit._values import Time
 from kmipkit.aio import AsyncPool
 from kmipkit.batch import AsyncBatch
 from kmipkit.constants import (
@@ -405,9 +405,7 @@ class Inventory:
         )
 
 
-def inventory(
-    client: Client, page_size: int = 500, *, time_limit: timedelta | None = None
-) -> Inventory:
+def inventory(client: Client, page_size: int = 500, *, time_limit: Time | None = None) -> Inventory:
     """The keys `client` sees, compared with nothing: for a program without
     policies that wants to know what is in the server. No `Guard` is needed.
 
@@ -423,21 +421,21 @@ def inventory(
 
 
 async def inventory_async(
-    pool: AsyncPool, page_size: int = 500, *, time_limit: timedelta | None = None
+    pool: AsyncPool, page_size: int = 500, *, time_limit: Time | None = None
 ) -> Inventory:
     """`inventory` over the connections of `pool`, without blocking the event loop."""
     return await read_inventory(pool, page_size, time_limit)
 
 
 def inventory_steps(
-    version: Version, page_size: int = 500, *, time_limit: timedelta | None = None
+    version: Version, page_size: int = 500, *, time_limit: Time | None = None
 ) -> Steps[Inventory]:
     """`inventory` a request at a time, which the program sends with a client of
     KMIP `version`. From 1.6.0 on."""
     return Steps(version, lambda by: read_inventory(by, page_size, time_limit))
 
 
-def inventory_options(page_size: int, time_limit: timedelta | None) -> _ffi.InventoryOptions:
+def inventory_options(page_size: int, time_limit: Time | None) -> _ffi.InventoryOptions:
     """How an inventory, or the certificates, are read, for the library."""
     return _ffi.InventoryOptions(
         size=sizeof(_ffi.InventoryOptions),
@@ -447,7 +445,7 @@ def inventory_options(page_size: int, time_limit: timedelta | None) -> _ffi.Inve
 
 
 async def read_inventory(
-    client: Sender, page_size: int, time_limit: timedelta | None, guard: Owned | None = None
+    client: Sender, page_size: int, time_limit: Time | None, guard: Owned | None = None
 ) -> Inventory:
     """The inventory of `guard`, or one without policies."""
     options = inventory_options(page_size, time_limit)

@@ -186,7 +186,7 @@ def options(servers: Servers, **changes: object) -> Options:
         ca_file=servers.ca,
         certificate_file=servers.certificate,
         key_file=servers.key,
-        timeout_ms=10_000,
+        timeout=10,
     )
     return dataclasses.replace(base, **changes)  # type: ignore[arg-type]
 

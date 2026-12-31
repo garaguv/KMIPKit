@@ -59,8 +59,8 @@ def retry(value: str) -> Retry:
     attempts, delay, backoff, most = map(int, value.split(":"))
     more: dict[str, Any] = {"backoff": backoff} if backoff else {}
     if most:
-        more["max_delay_ms"] = most
-    return Retry(attempts=attempts, delay_ms=delay, **more)
+        more["max_delay"] = most / 1000
+    return Retry(attempts=attempts, delay=delay / 1000, **more)
 
 
 def device(serial: str) -> Item:
@@ -123,6 +123,8 @@ def setting(server: Server, name: str, value: str) -> tuple[str, Any]:
         return name, None if value == "-" else server.file(value)
     if name.endswith("_pem") or name == "pkcs12":
         return name, server.file(value).read_bytes()
+    if name.endswith("_ms"):
+        return name.removesuffix("_ms"), int(value) / 1000
     if value.isdecimal():
         return name, int(value)
     return name, True if value == "yes" else value

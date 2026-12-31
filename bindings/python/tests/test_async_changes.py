@@ -562,7 +562,7 @@ def test_an_exchange_that_never_answers_runs_out_of_time() -> None:
         transport = Held()
         async with await AsyncPool.over(transport, Version.V2_1) as pool:
             with pytest.raises(kmipkit.TimeoutFailure):
-                await pool.discover_versions(call=Call(exchange_timeout_ms=50))
+                await pool.discover_versions(call=Call(exchange_timeout=0.05))
             assert transport.closed == 1
             await asyncio.sleep(0)
             assert transport.cancelled
@@ -617,7 +617,7 @@ def test_an_answer_after_the_pool_is_closed_is_dropped() -> None:
         transport = Stubborn()
         pool = await AsyncPool.over(transport, Version.V2_1)
         with pytest.raises(kmipkit.TimeoutFailure):
-            await pool.discover_versions(call=Call(exchange_timeout_ms=50))
+            await pool.discover_versions(call=Call(exchange_timeout=0.05))
         await pool.aclose()
         transport.answer()
         while not transport.late:

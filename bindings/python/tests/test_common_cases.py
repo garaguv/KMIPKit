@@ -662,7 +662,7 @@ def test_common_request_with_limits_of_zero() -> None:
     client, sent = in_memory()
     size = HeaderFields(maximum_response_size=0)
     with client:
-        for call in (Call(header_fields=size), Call(exchange_timeout_ms=0)):
+        for call in (Call(header_fields=size), Call(exchange_timeout=0)):
             with pytest.raises(ValueError):
                 client.destroy("a-key", call=call)
     assert not sent
@@ -1038,7 +1038,7 @@ def test_common_transport_that_says_its_error(kind: str, error: Exception) -> No
 
 def test_common_retry_without_a_wait() -> None:
     kinds: list[int] = []
-    retry = Retry(attempts=3, delay_ms=60_000, max_delay_ms=0)
+    retry = Retry(attempts=3, delay=60, max_delay=0)
     started = time.monotonic()
     with pytest.raises(ConnectionFailure):
         Client(
@@ -1051,7 +1051,7 @@ def test_common_retry_without_a_wait() -> None:
         )
     assert kinds.count(EventKind.RETRYING) == 3
     assert time.monotonic() - started < 30
-    never = Retry(attempts=0, delay_ms=0, backoff=2, max_delay_ms=30_000)
+    never = Retry(attempts=0, delay=0, backoff=2, max_delay=30)
     with pytest.raises(ConnectionFailure):
         Client(
             Options(
@@ -1313,8 +1313,8 @@ def test_common_async_pool_says_its_version() -> None:
 class Told:
     """A transport of the program that answers when it is told to."""
 
-    exchange_timeout_ms = 0
-    pool_wait_ms: int | None = None
+    exchange_timeout: float = 0
+    pool_wait: float | None = None
 
     def __init__(self) -> None:
         self.asked = asyncio.Semaphore(0)
@@ -1368,8 +1368,7 @@ def test_common_async_pool_closed_at_once(waits: bool) -> None:
 
 def test_common_async_pool_opening_that_is_ended() -> None:
     async def main(port: int) -> None:
-        minute = 60_000
-        silent = Options(host="127.0.0.1", port=port, timeout_ms=minute, connect_timeout_ms=minute)
+        silent = Options(host="127.0.0.1", port=port, timeout=60, connect_timeout=60)
         opening = asyncio.create_task(AsyncPool.connect(silent, 1))
         await asyncio.sleep(0.2)
         opening.cancel()
@@ -1391,7 +1390,7 @@ def test_an_encoding_that_is_not_known() -> None:
 def test_common_async_transport_with_a_time_of_its_own() -> None:
     async def main() -> None:
         told = Told()
-        told.exchange_timeout_ms = 50
+        told.exchange_timeout = 0.05
         async with await AsyncPool.over(told, Version.V2_1) as pool:
             await pool.discover_versions()
 
@@ -1404,7 +1403,7 @@ def test_common_async_transport_with_a_time_of_its_own() -> None:
 def test_common_async_transport_with_a_wait_of_its_own() -> None:
     async def main() -> None:
         told = Told()
-        told.pool_wait_ms = 50
+        told.pool_wait = 0.05
         async with await AsyncPool.over(told, Version.V2_1) as pool:
             first = asyncio.ensure_future(pool.discover_versions())
             await told.asked.acquire()

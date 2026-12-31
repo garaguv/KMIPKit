@@ -334,8 +334,8 @@ def test_common_retry_as_it_was_said(servers: Servers) -> None:
         attempts, delay, backoff, most = map(int, numbers.split(":"))
         more: dict[str, Any] = {"backoff": backoff} if backoff else {}
         if most:
-            more["max_delay_ms"] = most
-        retry = Retry(attempts=attempts, delay_ms=delay, **more)
+            more["max_delay"] = most / 1000
+        retry = Retry(attempts=attempts, delay=delay / 1000, **more)
 
         least_wait = int(least) / 1000
         with Client(to(servers, watch(servers, "loses-2"), retry=retry)) as client:

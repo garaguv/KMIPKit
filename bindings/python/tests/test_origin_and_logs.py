@@ -46,7 +46,7 @@ def options(servers: Servers, **changes: object) -> Options:
         "ca_file": str(servers.ca),
         "certificate_file": str(servers.certificate),
         "key_file": str(servers.key),
-        "timeout_ms": 10_000,
+        "timeout": 10,
     }
     return Options(**{**given, **changes})  # type: ignore[arg-type]
 

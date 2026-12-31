@@ -245,7 +245,7 @@ def test_a_time_under_a_millisecond_is_not_zero(servers: Servers) -> None:
         patch.setattr(kmipkit._library, "lib", Library)
         for seconds in (0, 0.0005, 1.5, float("inf")):
             envelope.reuse_data_key(1, seconds).cache_data_keys(1, seconds)
-        assert calls == [0, 0, 1, 1, 1500, 1500, 2**64 - 1, 2**64 - 1]
+        assert calls == [0, 0, 1, 1, 1500, 1500, 2**62, 2**62]
         with pytest.raises(ValueError, match="negative"):
             envelope.reuse_data_key(1, -0.0001)
 

@@ -189,7 +189,7 @@ bindings they are one setting each: C `timeout_ms`, `connect_timeout_ms`
 and `exchange_timeout_ms` of `kmip_options`, Java `ClientOptions.timeout`,
 `connectTimeout` and `exchangeTimeout`, C# `ClientOptions.Timeout`,
 `ConnectTimeout` and `ExchangeTimeout`, C++ `ClientOptions::timeout`,
-`connect_timeout` and `exchange_timeout`, Python `Options.timeout_ms`,
+`connect_timeout` and `exchange_timeout`, Python `Options.timeout`,
 `connect_timeout_ms` and `exchange_timeout_ms`, Go `Options.Timeout`,
 `ConnectTimeout` and `ExchangeTimeout`, Node.js `timeoutMs`, `connectTimeoutMs`
 and `exchangeTimeoutMs`. In C and Go, 0 is the

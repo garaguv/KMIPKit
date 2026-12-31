@@ -31,7 +31,7 @@ import logging
 import threading
 import weakref
 from collections.abc import Sequence
-from ctypes import byref, c_int64, c_size_t, c_uint32, c_void_p, sizeof, string_at
+from ctypes import byref, c_size_t, c_uint32, c_void_p, sizeof, string_at
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, TypeVar
 
 from . import _convert, _ffi, _library, daily
@@ -40,7 +40,7 @@ from ._core import Bytes, Call, Id, Request, Response
 from ._life import Life, closed_meanwhile, received, taken
 from ._logs import in_a_line
 from ._removed import Removed
-from ._values import buffer, number, spoken, wipe
+from ._values import Time, buffer, milliseconds, number, seconds, spoken, wipe
 from .client import (
     Refuse,
     TlsDetails,
@@ -50,6 +50,7 @@ from .client import (
     _that_answers,
     _trace_function,
     fail_reply,
+    in_time,
     options_to_c,
     pool_wait,
     say_carried,
@@ -456,16 +457,16 @@ class AsyncTransport(Protocol):
       it returns is read as it: the library translates. - `tls_details`, a
       `TlsDetails`: what TLS agreed on for the connection the messages travel
       on, for `AsyncPool.tls_details`: read each time that is, on its thread.
-      None: not TLS, or not said. - `limit_next_exchange(timeout_ms)`, not a
+      None: not TLS, or not said. - `limit_exchange(seconds: float)`, not a
       coroutine, from 1.5.0 on: called before `exchange` for a call with an
-      `exchange_timeout_ms` of its own, with what that exchange may take
+      `exchange_timeout` of its own, with what that exchange may take
       (negative: no limit). For a transport that passes it on: the pool ends the
       exchange by itself. It runs on a thread of the pool and must not block. -
-      `exchange_timeout_ms`, from 1.6.0 on: how long an exchange may take if its
-      call does not say, in milliseconds; 0, or without it, 120 seconds; negative,
-      no limit. Read once, by `AsyncPool.over`. - `pool_wait_ms`, from 2.0.0 on: how
+      `exchange_timeout`, from 1.6.0 on: how long an exchange may take if its
+      call does not say, in seconds or a `timedelta`; 0, or without it, 120 seconds; negative,
+      no limit. Read once, by `AsyncPool.over`. - `pool_wait`, from 2.0.0 on: how
       long a request waits for the transport while another has it, as
-      `Options.pool_wait_ms`. Read once too.
+      `Options.pool_wait`. Read once too.
 
     `exchange` and `close` run on the event loop `AsyncPool.over` was awaited on. If that loop
     is closed, every exchange fails, and `close` runs on the thread that
@@ -475,7 +476,7 @@ class AsyncTransport(Protocol):
         """Sends one request message (TTLV, or `encoding`) and returns the
         response message, in the same. An exception says there is none; its
         text is the reason. One runs at a time. One that runs out of time (120
-        seconds, or the `exchange_timeout_ms` of the transport or of its `Call`)
+        seconds, or the `exchange_timeout` of the transport or of its `Call`)
         is cancelled.
 
         The library sees the size of the response when it is whole. A transport
@@ -597,15 +598,12 @@ def _carrier_functions(carrier: _Carrier) -> Any:
     of its requests, holds the carrier."""
     reference = weakref.ref(carrier)
     say_carried(c := _ffi.kmip_async_transport(), carrier.transport)
-    limited = callable(getattr(carrier.transport, "limit_next_exchange", None))
-    timeout_ms = number(
-        getattr(carrier.transport, "exchange_timeout_ms", 0),
-        c_int64,
-        "AsyncTransport.exchange_timeout_ms",
+    in_time(carrier.transport)
+    limited = callable(getattr(carrier.transport, "limit_exchange", None))
+    timeout_ms = milliseconds(
+        getattr(carrier.transport, "exchange_timeout", 0), "AsyncTransport.exchange_timeout"
     )
-    wait_ms = pool_wait(
-        getattr(carrier.transport, "pool_wait_ms", None), "AsyncTransport.pool_wait_ms"
-    )
+    wait_ms = pool_wait(getattr(carrier.transport, "pool_wait", None), "AsyncTransport.pool_wait")
     del carrier
     fields: dict[str, Any] = {name: kind for name, kind, *_ in _ffi.kmip_async_transport._fields_}
 
@@ -643,9 +641,9 @@ def _carrier_functions(carrier: _Carrier) -> Any:
         _on_pool_thread.active = True
         try:
             transport: Any = carrier.transport
-            transport.limit_next_exchange(timeout_ms)
+            transport.limit_exchange(seconds(timeout_ms))
         except BaseException as error:  # noqa: BLE001 - it is only told
-            _log.error("limit_next_exchange of a transport failed", exc_info=error)
+            _log.error("limit_exchange of a transport failed", exc_info=error)
         finally:
             _on_pool_thread.active = previous
 
@@ -706,7 +704,7 @@ class AsyncPool(_Changeable, AsyncOperations):
     that go over the same one (`AsyncClient`).
     """
 
-    send_batch = Removed("batch.send()")
+    send_batch = Removed("write batch.send()")
 
     _CHANGES: ClassVar[dict[str, str]] = {
         "add_credential": "kmip_async_pool_add_credential",
@@ -1167,7 +1165,7 @@ class AsyncPool(_Changeable, AsyncOperations):
             async with await pool.acquire() as client:
                 await client.query(...)
 
-        If all are in use it waits for one, as long as `Options.pool_wait_ms`
+        If all are in use it waits for one, as long as `Options.pool_wait`
         says. A wait that is cancelled loses no connection: a client that was
         on its way goes back. `get` is the operation *Get* of KMIP. From an
         `AsyncClient` itself it is an `InvalidArgument`. From 1.5.0 on."""
@@ -1404,9 +1402,9 @@ class AsyncPool(_Changeable, AsyncOperations):
         self,
         value: bytes,
         *,
-        seconds: float | None,
-        every: float | None = None,
-        silence: float | None = 60,
+        seconds: Time | None,
+        every: Time | None = None,
+        silence: Time | None = 60,
         call: Call | None = None,
     ) -> PollResponse:
         """`Client.wait_for` without blocking: each *Poll* takes a connection of

@@ -76,27 +76,27 @@ How to use them: [connecting](connecting.md).
 
 | Field | Default | Meaning |
 |---|---|---|
-| `timeout_ms` | `None`: 30 seconds | How long to wait for each read and each write (sending a request, each read of its answer), and for the whole TLS handshake. Also for the connection to open, unless `connect_timeout_ms` says otherwise. Negative: forever. 0 is refused, as in the two below. |
-| `connect_timeout_ms` | `None`: `timeout_ms` | How long to wait for the connection to open (TCP), for each address the host has. Negative: for as long as the system waits. |
-| `exchange_timeout_ms` | `None`: 120 seconds | The longest a whole exchange may take: writing a request and reading its whole answer. When it passes, the call raises `TimeoutFailure`, and is sent again only as `retry` says. Negative: no bound beyond `timeout_ms`. |
-| `pool_wait_ms` | `None`: 30 seconds without any coming back | How long `Pool.get`, or a request of an `AsyncPool`, waits for a free connection before `PoolTimeout`; then the request has the waits above. Negative: forever. 0: it does not wait. |
+| `timeout` | `None`: 30 seconds | How long to wait for each read and each write (sending a request, each read of its answer), and for the whole TLS handshake. Also for the connection to open, unless `connect_timeout` says otherwise. Negative: forever. 0 is refused, as in the two below. |
+| `connect_timeout` | `None`: `timeout` | How long to wait for the connection to open (TCP), for each address the host has. Negative: for as long as the system waits. |
+| `exchange_timeout` | `None`: 120 seconds | The longest a whole exchange may take: writing a request and reading its whole answer. When it passes, the call raises `TimeoutFailure`, and is sent again only as `retry` says. Negative: no bound beyond `timeout`. |
+| `pool_wait` | `None`: 30 seconds without any coming back | How long `Pool.get`, or a request of an `AsyncPool`, waits for a free connection before `PoolTimeout`; then the request has the waits above. Negative: forever. 0: it does not wait. |
 | `retry` | `None`: once more, at once, the operations that only read | When to send again after the connection failed ([`Retry`](#retry)). |
 | `connect_retry` | `None`: one attempt | How many more times connecting is tried when the first connection cannot be opened, and the waits ([`Retry`](#retry); `also` means nothing here). For a server that is starting or restarting ([connecting to a server that is not ready](../connections.md#connecting-to-a-server-that-is-not-ready)). |
 | `header_fields` | `None`: none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
 
-Which wins: opening the connection waits `connect_timeout_ms` if it is set
-and `timeout_ms` if not; everything after it (the handshake, and every
-request and answer) waits `timeout_ms`, whatever `connect_timeout_ms` says.
+Which wins: opening the connection waits `connect_timeout` if it is set
+and `timeout` if not; everything after it (the handshake, and every
+request and answer) waits `timeout`, whatever `connect_timeout` says.
 Each is a bound on one wait, not on the whole call: a call that opens the
 connection, sends and reads its answer in several reads, or is tried again
 (`retry`), can take longer than either, and a server that answers a few
 bytes at a time could stretch an exchange for as long as it liked.
-`exchange_timeout_ms` (120 seconds by default) bounds each exchange as a whole (a request and its
-whole answer), on top of `timeout_ms` for each read and write; opening the
+`exchange_timeout` (120 seconds by default) bounds each exchange as a whole (a request and its
+whole answer), on top of `timeout` for each read and write; opening the
 connection is not part of it. When one runs out the call raises
 `TimeoutFailure`, and the connection is closed (the next request opens
 another). One request can have a limit of its own:
-`Call(exchange_timeout_ms=...)` ([below](#call)). Nothing else bounds a call: a call cannot be interrupted
+`Call(exchange_timeout=...)` ([below](#call)). Nothing else bounds a call: a call cannot be interrupted
 from Python ([concurrency](concurrency.md#a-call-cannot-be-interrupted)).
 
 ### Server compatibility
@@ -251,7 +251,7 @@ print(settings)
 
 <!-- python-output: guide#repr -->
 ```text
-Options(host='kms.example.com', port=None, ca_file=None, ca_files=(), ca_pem=None, certificate_file=None, key_file=None, certificate_pem=None, server_name=None, insecure_skip_verification=False, cipher_list=None, cipher_suites=None, groups=None, minimum_tls_version=0, maximum_tls_version=0, https=False, https_path=None, encoding=0, versions=(), timeout_ms=None, connect_timeout_ms=None, exchange_timeout_ms=None, max_message_size=0, max_depth=0, pool_wait_ms=None, username='backup-job', vendors=(), extension_names=0, enumeration_names=0, unreadable_attributes=0, tag_names=0, mask_names=0, json_numbers=0, json_date_times=0, structure_types=0, xml_namespace=0, text_reading=0, keep_unread_answer=None, identifier_check=0, negotiation=0, profile=None, retry=None, connect_retry=None, connection=0, trace=None, request_hook=None, header_fields=None, signature_algorithms=None, crl_file=None, crl_files=(), crl_pem=None, version=None, max_message_items=0, disable_tls_session_reuse=False, allow_common_name=False)
+Options(host='kms.example.com', port=None, ca_file=None, ca_files=(), ca_pem=None, certificate_file=None, key_file=None, certificate_pem=None, server_name=None, insecure_skip_verification=False, cipher_list=None, cipher_suites=None, groups=None, minimum_tls_version=0, maximum_tls_version=0, https=False, https_path=None, encoding=0, versions=(), timeout=None, connect_timeout=None, exchange_timeout=None, max_message_size=0, max_depth=0, pool_wait=None, username='backup-job', vendors=(), extension_names=0, enumeration_names=0, unreadable_attributes=0, tag_names=0, mask_names=0, json_numbers=0, json_date_times=0, structure_types=0, xml_namespace=0, text_reading=0, keep_unread_answer=None, identifier_check=0, negotiation=0, profile=None, retry=None, connect_retry=None, connection=0, trace=None, request_hook=None, header_fields=None, signature_algorithms=None, crl_file=None, crl_files=(), crl_pem=None, version=None, max_message_items=0, disable_tls_session_reuse=False, allow_common_name=False)
 ```
 
 ## Retry
@@ -259,9 +259,9 @@ Options(host='kms.example.com', port=None, ca_file=None, ca_files=(), ca_pem=Non
 | Field | Default | Meaning |
 |---|---|---|
 | `attempts` | `0`: never | How many times more, at most. At 0 the other fields mean nothing: one that is given is refused (`ValueError`). |
-| `delay_ms` | `0`: at once | How long to wait before the first, in milliseconds. |
+| `delay` | `0`: at once | How long to wait before the first, in seconds. |
 | `backoff` | `2` | By how much the wait is multiplied each time; 1 waits the same every time. 0 is refused. |
-| `max_delay_ms` | `30_000`: 30 seconds | The longest wait. 0: no wait. |
+| `max_delay` | `30` | The longest wait. 0: no wait. |
 | `also` | empty | Operations (`Operation`) sent again besides those that only read. |
 
 `Options(retry=None)`, the default, is one more attempt at once; a `Retry`
@@ -339,7 +339,7 @@ profile sets `keep_unread_answer` or `identifier_check`, so
 | `extensions` | empty | Items with a vendor's tag, sent after the request's fields. |
 | `values_as_given` | `False` | Send enumeration values as given, without checking that the version has them. |
 | `tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | `0`, or `None` for `keep_unread_answer`: what the connection says | This request's own settings, before those of `Options` and its profile: the [fields of `Options`](#server-compatibility) of the same names, with the same values. `negotiation` is not among them: the version is agreed once, for the connection. |
-| `exchange_timeout_ms` | `None`: what the connection says | The longest the exchange of this request may take, in milliseconds, instead of `Options.exchange_timeout_ms`; negative: no limit. When it passes the call raises `TimeoutFailure` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent, unless the transport has `limit_next_exchange`. An `AsyncPool` over one (`AsyncPool.over`) does limit it. |
+| `exchange_timeout` | `None`: what the connection says | The longest the exchange of this request may take, in seconds, instead of `Options.exchange_timeout`; negative: no limit. When it passes the call raises `TimeoutFailure` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent, unless the transport has `limit_exchange`. An `AsyncPool` over one (`AsyncPool.over`) does limit it. |
 | `client_correlation_value` | `None`: none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on. |
 | `header_fields` | `None`: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
 | `message_extensions` | none | What a vendor lets a client say of a request beside its payload ([vendors.md](vendors.md#message-extensions)). A batch refuses them: `Batch.message_extensions` gives them to one request. From 1.5.0 on. |
@@ -367,7 +367,7 @@ to one request.
 | `error_continuation` | `0`: not said (KMIP: stop) | `BatchErrorContinuationOption`: `STOP`, `CONTINUE` or `UNDO` after a request fails. |
 | `asynchronous` | `0`: not said | `AsynchronousIndicator`, for the whole batch. |
 | `tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | `0`, or `None` for `keep_unread_answer`: what the connection says | The settings of the message of the batch, as those of a [`Call`](#call); keyword arguments of `Batch(...)`, and attributes. |
-| `exchange_timeout_ms` | `None`: what the connection says | The longest the exchange of the batch may take, as that of a [`Call`](#call). |
+| `exchange_timeout` | `None`: what the connection says | The longest the exchange of the batch may take, as that of a [`Call`](#call). |
 | `client_correlation_value` | `None`: none is sent | The *Client Correlation Value* of the header of the batch, as that of a [`Call`](#call). |
 | `header_fields` | `None`: the connection's | The same, for the header of the batch. From 1.4.0 on. |
 | `any_order` | `False` | Lets the server perform the requests in any order ([batches](batches.md)). From 1.4.0 on. |

@@ -10,6 +10,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from kmipkit import Client, Id, Item
+from kmipkit._values import Time, milliseconds
 from kmipkit.aio import AsyncPool
 from kmipkit.constants import State, Tag, Version
 
@@ -103,10 +104,10 @@ class Renewed:
 
 def certificates(
     client: Client,
-    within: timedelta,
+    within: Time,
     page_size: int = 500,
     *,
-    time_limit: timedelta | None = None,
+    time_limit: Time | None = None,
 ) -> CertificateInventory:
     """The certificates `client` sees, and which end `within` that time or
     have ended (`InventoryCertificate.expiring`).
@@ -126,10 +127,10 @@ def certificates(
 
 async def certificates_async(
     pool: AsyncPool,
-    within: timedelta,
+    within: Time,
     page_size: int = 500,
     *,
-    time_limit: timedelta | None = None,
+    time_limit: Time | None = None,
 ) -> CertificateInventory:
     """`certificates` over the connections of `pool`, without blocking the event loop."""
     return await _certificates(pool, within, page_size, time_limit)
@@ -137,10 +138,10 @@ async def certificates_async(
 
 def certificates_steps(
     version: Version,
-    within: timedelta,
+    within: Time,
     page_size: int = 500,
     *,
-    time_limit: timedelta | None = None,
+    time_limit: Time | None = None,
 ) -> Steps[CertificateInventory]:
     """`certificates` a request at a time, which the program sends with a client of
     KMIP `version`. From 1.6.0 on."""
@@ -148,9 +149,9 @@ def certificates_steps(
 
 
 async def _certificates(
-    client: Sender, within: timedelta, page_size: int, time_limit: timedelta | None
+    client: Sender, within: Time, page_size: int, time_limit: Time | None
 ) -> CertificateInventory:
-    seconds = whole(within // timedelta(seconds=1), "within", 64)
+    seconds = whole(milliseconds(within, "within") // 1000, "within", 64)
     options = inventory_options(page_size, time_limit)
     start = lib().kmip_agility_certificates_start
     done = await run_steps(

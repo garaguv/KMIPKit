@@ -56,7 +56,7 @@ from kmipkit.constants import ServeEnd
 
 def serve_always(options: Options, handler: Handler, stop: threading.Event) -> None:
     # Wait for as long as the server has nothing to send.
-    patient = dataclasses.replace(options, timeout_ms=-1, connect_timeout_ms=10_000)
+    patient = dataclasses.replace(options, timeout=-1, connect_timeout=10)
     pause = 1.0
     while not stop.is_set():
         try:

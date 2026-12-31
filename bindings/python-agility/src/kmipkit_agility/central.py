@@ -13,6 +13,8 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
+from kmipkit._values import Time
+
 from . import _ffi
 from ._ffi import lib
 from ._owned import Owned, c_bytes, expect, made, owned_text, strings, whole, wipe
@@ -253,26 +255,26 @@ class CentralServer(Owned):
         ca_file: str | os.PathLike[str] | None = None,
         *,
         address: str | None = None,
-        every: timedelta | None = None,
-        ping_every: timedelta | None = None,
+        every: Time | None = None,
+        ping_every: Time | None = None,
         signed_by: Sequence[TrustedKey] | None = None,
         clients: str | os.PathLike[str] | None = None,
         state: str | os.PathLike[str] | None = None,
         handshakes: tuple[int, int] | None = None,
-        handshake_timeout: timedelta | None = None,
+        handshake_timeout: Time | None = None,
         max_connections: int = 0,
         minimum_tls_version: int = 0,
         cipher_list: str | None = None,
         cipher_suites: str | None = None,
-        message_timeout: timedelta | None = None,
+        message_timeout: Time | None = None,
         certificate_pem: bytes | bytearray | memoryview | None = None,
         key_pem: bytes | bytearray | memoryview | None = None,
         pkcs12: bytes | bytearray | memoryview | None = None,
         pkcs12_password: str | None = None,
         key_passphrase: str | None = None,
         ca_pem: bytes | bytearray | memoryview | None = None,
-        timeout: timedelta | None = None,
-        accept_timeout: timedelta | None = None,
+        timeout: Time | None = None,
+        accept_timeout: Time | None = None,
         max_message_size: int = 0,
         max_depth: int = 0,
         max_connections_per_client: int = 0,
@@ -481,7 +483,7 @@ class CentralServer(Owned):
             for client in clients
         ]
 
-    def check(self, policy: str, cn: str, wait: timedelta) -> list[CheckAnswer]:
+    def check(self, policy: str, cn: str, wait: Time) -> list[CheckAnswer]:
         """Asks the programs that listen, and whose Common Name matches `cn`
         (where `*` stands for any text), whether the KMSs they registered
         with `Store.check_with` can make the keys of `policy`: the text of a
@@ -544,7 +546,7 @@ def restore(folder: str | os.PathLike[str], name: str, signing: SigningKey | Non
 
 
 def check_with_server(
-    state: str | os.PathLike[str], policy: str, cn: str, wait: timedelta
+    state: str | os.PathLike[str], policy: str, cn: str, wait: Time
 ) -> list[CheckAnswer]:
     """Has the central server that runs with the state folder `state`, in
     this process or another, do what `CentralServer.check` does, as the

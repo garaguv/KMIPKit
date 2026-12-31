@@ -28,7 +28,6 @@ from ctypes import (
     byref,
     c_bool,
     c_char_p,
-    c_int64,
     c_size_t,
     c_uint32,
     c_void_p,
@@ -56,8 +55,19 @@ from ._core import (
 )
 from ._core import _given as _given_settings
 from ._life import Life, Uncopied, closed_meanwhile, received, taken
-from ._removed import Removed, without
-from ._values import buffer, kept, limit, number, set_field, spoken, wipe
+from ._removed import Removed, in_seconds, without
+from ._values import (
+    Time,
+    buffer,
+    kept,
+    limit,
+    milliseconds,
+    number,
+    seconds,
+    set_field,
+    spoken,
+    wipe,
+)
 from ._values import text as c_text
 from .constants import (
     Encoding,
@@ -103,6 +113,7 @@ def _lib() -> Any:
 # ---------------------------------------------------------------------------
 
 
+@without(**in_seconds("delay", "max_delay"))
 @dataclass(kw_only=True)
 class Retry:
     """When to send a request again after the connection failed.
@@ -110,17 +121,18 @@ class Retry:
     Attributes:
         attempts: How many times more, at most. 0: never; with another field
             given, connecting refuses it.
-        delay_ms: How long to wait before the first, in milliseconds.
+        delay: How long to wait before the first, in seconds or a `timedelta`, as
+            every time of the package.
         backoff: By how much the wait is multiplied each time; 1 waits the same
             every time. 0 is refused.
-        max_delay_ms: The longest wait, in milliseconds. 0: no wait.
+        max_delay: The longest wait. 0: no wait.
         also: Operations (`Operation`) to repeat besides the ones that only read.
     """
 
     attempts: int = 0
-    delay_ms: int = 0
+    delay: Time = 0
     backoff: int = 2
-    max_delay_ms: int = 30_000
+    max_delay: Time = 30
     also: Sequence[int] = field(default_factory=tuple)
 
 
@@ -701,7 +713,8 @@ if TYPE_CHECKING:
 
 @without(
     require_subject_alt_name="it is what is always done, so take it out; for a certificate with "
-    "only a Common Name, write allow_common_name=True"
+    "only a Common Name, write allow_common_name=True",
+    **in_seconds("timeout", "connect_timeout", "exchange_timeout", "pool_wait"),
 )
 @dataclass(kw_only=True)
 class Options:
@@ -791,16 +804,15 @@ class Options:
             server whether it has it: one that does not refuses the first
             request. `versions` does nothing then. None: one is agreed on.
             From 1.5.0 on.
-        timeout_ms: How long to wait for an answer, in milliseconds. None: the
-            default (30 s); negative: for ever. 0 is refused, as in the two
-            below.
-        connect_timeout_ms: How long to wait for the connection. None: the
+        timeout: How long to wait for an answer, in seconds or a
+            `timedelta`, as every time of the package. None: the default
+            (30 s); negative: for ever. 0 is refused, as in the two below.
+        connect_timeout: How long to wait for the connection. None: the
             default; negative: for ever.
-        exchange_timeout_ms: The longest a whole exchange may take, in
-            milliseconds: writing a request and reading its whole
-            response. None: the default, 120 s, so that a server that answers
-            a few bytes at a time, each within `timeout_ms`, cannot hold a
-            call for ever. Negative: no bound beyond `timeout_ms` for each
+        exchange_timeout: The longest a whole exchange may take: writing a
+            request and reading its whole response. None: the default, 120 s,
+            so that a server that answers a few bytes at a time, each within
+            `timeout`, cannot hold a call for ever. Negative: no bound beyond `timeout` for each
             read and write. When it passes, the call raises
             `TimeoutFailure`, and is sent again as `retry` says.
         max_message_size: The largest message accepted, in bytes. 0: the default.
@@ -811,9 +823,9 @@ class Options:
             structure and each field. 0: the default, 262,144, or one for
             each 64 bytes of `max_message_size` if that is more. From 1.6.0
             on.
-        pool_wait_ms: How long a pool makes a caller wait for a connection,
-            in milliseconds. None: until 30 seconds pass without any coming
-            back; negative: for ever. 0: it does not wait.
+        pool_wait: How long a pool makes a caller wait for a connection.
+            None: until 30 seconds pass without any coming back; negative: for
+            ever. 0: it does not wait.
         username: *Username* of a credential sent with every request.
         password: Its *Password*.
         credentials: More credentials sent with every request, of any type
@@ -903,12 +915,12 @@ class Options:
     https_path: str | None = None
     encoding: int = 0
     versions: Sequence[int] = field(default_factory=tuple)
-    timeout_ms: int | None = None
-    connect_timeout_ms: int | None = None
-    exchange_timeout_ms: int | None = None
+    timeout: Time | None = None
+    connect_timeout: Time | None = None
+    exchange_timeout: Time | None = None
     max_message_size: int = 0
     max_depth: int = 0
-    pool_wait_ms: int | None = None
+    pool_wait: Time | None = None
     username: str | None = None
     password: str | None = field(default=None, repr=False)
     if TYPE_CHECKING:
@@ -1027,8 +1039,11 @@ def _retry(given: Retry, name: str, keep: _convert.Keep) -> Any:
         raise TypeError(f"Options.{name} is a Retry, not {type(given).__name__}")
     retry = _ffi.kmip_retry()
     retry.size = sizeof(_ffi.kmip_retry)
-    for field_name in ("attempts", "delay_ms", "backoff", "max_delay_ms"):
+    for field_name in ("attempts", "backoff"):
         set_field(retry, field_name, getattr(given, field_name), f"Retry.{field_name}")
+    for field_name in ("delay", "max_delay"):
+        wait = milliseconds(getattr(given, field_name), f"Retry.{field_name}")
+        set_field(retry, f"{field_name}_ms", wait, f"Retry.{field_name}")
     if retry.backoff == 0:
         raise ValueError("Retry.backoff cannot be 0: 1 waits the same every time")
     if retry.attempts == 0:
@@ -1182,12 +1197,12 @@ def _settings_to_c(settings: Settings) -> Any:
     return c
 
 
-def pool_wait(given: int | None, what: str) -> int:
+def pool_wait(given: Time | None, what: str) -> int:
     """How long a call waits for a connection, for C: 0 is not given there, not to
     wait is KMIP_NO_WAIT, and any other negative is no limit."""
     if given is None:
         return 0
-    return max(number(given, c_int64, what), -1) or -(2**63)
+    return max(milliseconds(given, what), -1) or -(2**63)
 
 
 def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
@@ -1232,9 +1247,9 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
         if options.port == 0:
             raise ValueError("Options.port cannot be 0: None is 5696")
         set_field(c, "port", options.port, "Options.port")
-    for name in ("timeout_ms", "connect_timeout_ms", "exchange_timeout_ms"):
-        setattr(c, name, limit(getattr(options, name), f"Options.{name}"))
-    c.pool_wait_ms = pool_wait(options.pool_wait_ms, "Options.pool_wait_ms")
+    for name in ("timeout", "connect_timeout", "exchange_timeout"):
+        setattr(c, f"{name}_ms", limit(getattr(options, name), f"Options.{name}"))
+    c.pool_wait_ms = pool_wait(options.pool_wait, "Options.pool_wait")
     c.keep_unread_answer = kept(options.keep_unread_answer, "Options.keep_unread_answer")
     for name in (
         "insecure_skip_verification",
@@ -1337,8 +1352,8 @@ class Transport(Protocol):
       it returns is read as it: the library translates. - `tls_details`, a
       `TlsDetails`: what TLS agreed on for the connection the messages travel
       on, for `Client.tls_details`: read each time that is. None: not TLS, or
-      not said. - `limit_next_exchange(timeout_ms) -> bool`: called before
-      `exchange` for a call with an `exchange_timeout_ms` of its own, with what
+      not said. - `limit_exchange(seconds: float) -> bool`: called before
+      `exchange` for a call with an `exchange_timeout` of its own, with what
       the next exchange, and only that one, may take (negative: no limit). The
       transport keeps it: the library cannot interrupt `exchange`. False, or no
       such method: the call raises `ConfigurationError` and nothing is sent. -
@@ -1424,6 +1439,17 @@ def say_tls(transport: object, out: int) -> None:
         _log.error("tls_details of a transport failed", exc_info=error)
 
 
+def in_time(transport: object) -> None:
+    """Refuses a transport whose times are those of before 2.0.0: it would take
+    seconds for milliseconds."""
+    for old, now in (
+        ("limit_next_exchange", "limit_exchange(seconds)"),
+        ("exchange_timeout_ms", "exchange_timeout, in seconds"),
+    ):
+        if hasattr(transport, old):
+            raise TypeError(f"{old} of a transport is gone from 2.0.0 on: write {now}")
+
+
 def _transport_functions(transport: Transport) -> Any:
     fields: dict[str, Any] = {name: kind for name, kind, *_ in _ffi.kmip_transport._fields_}
 
@@ -1452,7 +1478,7 @@ def _transport_functions(transport: Transport) -> Any:
     def limit(user: int | None, timeout_ms: int) -> bool:
         del user
         try:
-            return bool(limiter(timeout_ms))
+            return bool(limiter(seconds(timeout_ms)))
         except BaseException:  # noqa: BLE001
             return False
 
@@ -1479,7 +1505,8 @@ def _transport_functions(transport: Transport) -> Any:
     c.close = fields["close"](close)
     say_carried(c, transport)
     c.tls_details = fields["tls_details"](lambda _user, out: say_tls(transport, out))
-    limiter: Any = getattr(transport, "limit_next_exchange", None)
+    in_time(transport)
+    limiter: Any = getattr(transport, "limit_exchange", None)
     if callable(limiter):
         c.limit_next_exchange = fields["limit_next_exchange"](limit)
     receiver: Any = getattr(transport, "receive", None)
@@ -1552,7 +1579,7 @@ class _Changeable(Uncopied):
         keep = _convert.Keep()
         self._change("add_vendor", byref(_vendor(vendor, keep)))
 
-    set_unreadable_attributes = Removed("set_settings(Settings(unreadable_attributes=...))")
+    set_unreadable_attributes = Removed("write set_settings(Settings(unreadable_attributes=...))")
 
     def set_settings(self, settings: Settings) -> None:
         """Changes the settings from now on: what `settings` says over what
@@ -1664,7 +1691,7 @@ class Client(_Changeable, Operations, InParts):
     cannot use it or close it: that raises `RuntimeError`.
     """
 
-    send_batch = Removed("batch.send()")
+    send_batch = Removed("write batch.send()")
 
     _CHANGES: ClassVar[dict[str, str]] = {
         "add_credential": "kmip_client_add_credential",
@@ -2348,9 +2375,9 @@ class Client(_Changeable, Operations, InParts):
         self,
         value: bytes,
         *,
-        seconds: float | None,
-        every: float | None = None,
-        silence: float | None = 60,
+        seconds: Time | None,
+        every: Time | None = None,
+        silence: Time | None = 60,
         call: Call | None = None,
     ) -> PollResponse:
         """Waits for the answer of a request that the server performs
@@ -2529,12 +2556,12 @@ class Pool(Uncopied):
             raise ClosedError("the pool was closed")
         return client
 
-    get = Removed("acquire()")
-    try_get = Removed("try_acquire()")
+    get = Removed("write acquire()")
+    try_get = Removed("write try_acquire()")
 
     def acquire(self) -> Client:
         """A connection of the pool, waiting for one if all are in use (as
-        long as `Options.pool_wait_ms` says). Closing it gives it back. Not
+        long as `Options.pool_wait` says). Closing it gives it back. Not
         from a function that one of its clients calls: `RuntimeError`, since it
         could wait for the connection of that call."""
         self._not_in_a_call("take another connection of the pool and wait for it")
@@ -2548,9 +2575,9 @@ class Pool(Uncopied):
         self,
         value: bytes,
         *,
-        seconds: float | None,
-        every: float | None = None,
-        silence: float | None = 60,
+        seconds: Time | None,
+        every: Time | None = None,
+        silence: Time | None = 60,
         call: Call | None = None,
     ) -> PollResponse:
         """`Client.wait_for` with the connections of the pool: each *Poll*

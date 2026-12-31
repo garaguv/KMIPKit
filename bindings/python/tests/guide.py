@@ -822,7 +822,7 @@ def _not_in_version() -> None:
 @part
 def _pool() -> None:
     # [pool]
-    with Pool(dataclasses.replace(options, pool_wait_ms=5_000), 2) as pool:
+    with Pool(dataclasses.replace(options, pool_wait=5), 2) as pool:
 
         def work() -> None:
             with pool.acquire() as client:  # waits for a free connection
@@ -987,7 +987,7 @@ def _refused() -> None:
 @part
 def _tls_to_https() -> None:
     try:
-        Client(dataclasses.replace(options, port=https_port, timeout_ms=500))
+        Client(dataclasses.replace(options, port=https_port, timeout=0.5))
     except KmipError as error:
         failed(error)
 
@@ -995,7 +995,7 @@ def _tls_to_https() -> None:
 @part
 def _https_to_tls() -> None:
     try:
-        Client(dataclasses.replace(options, https=True, timeout_ms=2_000))
+        Client(dataclasses.replace(options, https=True, timeout=2))
     except KmipError as error:
         failed(error)
 
@@ -1071,7 +1071,7 @@ def _unknown_profile() -> None:
 
 @part
 def _pool_timeout() -> None:
-    with Pool(dataclasses.replace(options, pool_wait_ms=1), 1) as pool, pool.acquire():
+    with Pool(dataclasses.replace(options, pool_wait=0.001), 1) as pool, pool.acquire():
         try:
             pool.acquire()
         except KmipError as error:
@@ -1113,7 +1113,7 @@ def main() -> None:
         ca_file=directory / "ca.pem",
         certificate_file=directory / "client.pem",
         key_file=directory / "client.key",
-        timeout_ms=10_000,
+        timeout=10,
     )
     only = set(sys.argv[4:])
     for name, run in PARTS:

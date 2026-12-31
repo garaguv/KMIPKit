@@ -38,7 +38,7 @@ async def example() -> None:
     # same. The first connection is opened now, to agree with the server on
     # the version of KMIP; `connect` does it without blocking the loop.
     settings = options()
-    settings.retry = Retry(attempts=3, delay_ms=100)
+    settings.retry = Retry(attempts=3, delay=0.1)
     async with await AsyncPool.connect(settings, CONNECTIONS) as pool:
         parameters = CryptographicParameters(
             block_cipher_mode=BlockCipherMode.GCM,

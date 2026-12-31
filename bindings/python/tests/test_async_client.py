@@ -90,7 +90,7 @@ def test_one_connection_for_several_requests(servers: Servers) -> None:
     traced: list[Event] = []
 
     async def main() -> None:
-        async with await AsyncPool.connect(options(servers, pool_wait_ms=50), 1) as pool:
+        async with await AsyncPool.connect(options(servers, pool_wait=0.05), 1) as pool:
             async with await pool.acquire() as client:
                 assert (pool.in_use, client.size, client.version) == (1, 1, pool.version)
                 client.set_trace(traced.append)
@@ -222,7 +222,7 @@ def encoded() -> bytes:
 def test_a_message_already_encoded(servers: Servers) -> None:
     message = encoded()
     with Client(options(servers)) as client:
-        for call in (None, Call(exchange_timeout_ms=30_000)):
+        for call in (None, Call(exchange_timeout=30)):
             assert Item.decode(client.exchange(message, call)).tag == Tag.RESPONSE_MESSAGE
         with pytest.raises(kmipkit.InvalidRequest):
             client.exchange(message, Call(client_correlation_value="order-1"))

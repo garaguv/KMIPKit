@@ -132,7 +132,7 @@ def test_common_parts_of_nothing(servers: Servers) -> None:
 def test_common_parts_closed_by_an_error(servers: Servers) -> None:
     for script, sent in rows("parts_closed_by_an_error"):
         given = to(servers, script)
-        given.retry = Retry(attempts=2, delay_ms=0, also=[Operation.HASH])
+        given.retry = Retry(attempts=2, delay=0, also=[Operation.HASH])
         with Client(given) as client, client.hash_parts(SHA256) as parts:
             parts.add(b"one")
             with pytest.raises(KmipError) as failed:
@@ -348,7 +348,7 @@ def test_parts_and_client_both_left_to_the_collector(servers: Servers) -> None:
 
     with Pool(given, 1) as pool:
         for turn in range(10):
-            client = pool.get()
+            client = pool.acquire()
             parts = client.hash_parts(SHA256)
             parts.add(b"one")
             parts.add(b"two")

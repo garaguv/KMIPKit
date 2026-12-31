@@ -750,9 +750,9 @@ def _notified(s: Session) -> None:
         certificate_file=option("cert"),
         key_file=option("key"),
         ca_file=option("ca"),
-        accept_timeout_ms=1000,
+        accept_timeout=1,
         # A server may keep its connection open after what it said.
-        timeout_ms=5000,
+        timeout=5,
     )
     try:
         listener = Listener(options)

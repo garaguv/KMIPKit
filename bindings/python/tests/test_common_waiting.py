@@ -54,7 +54,7 @@ def waited(
     ends = []
     for way in range(3):
         given = to(servers, script)
-        given.retry = Retry(attempts=2, delay_ms=0, also=[Operation.POLL])
+        given.retry = Retry(attempts=2, delay=0, also=[Operation.POLL])
         optional = Call(asynchronous=AsynchronousIndicator.OPTIONAL)
         with Client(given) as client, Pool(given, 1) as pool:
             with pytest.raises(Pending) as asked:
@@ -190,7 +190,7 @@ def test_common_interrupted_says_what_is_left(servers: Servers) -> None:
 
 def test_what_is_marked_as_once_is_not_sent_again(servers: Servers) -> None:
     given = to(servers, "Locate:LostAfter,Locate:LostAfter,Locate:LostAfter")
-    given.retry = Retry(attempts=2, delay_ms=0)
+    given.retry = Retry(attempts=2, delay=0)
     port = given.port
     assert port is not None
 

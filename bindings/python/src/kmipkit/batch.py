@@ -40,7 +40,8 @@ from ._core import (
     _given,
 )
 from ._life import Life, Uncopied, received, taken
-from ._values import flag, kept, limit, number, set_field, text
+from ._removed import in_seconds, without
+from ._values import Time, flag, kept, limit, number, set_field, text
 from .constants import Encoding, Operation
 from .errors import InvalidRequest, KmipError, check, error_from
 from .item import Item
@@ -69,6 +70,7 @@ def _free(handle: int) -> None:
     _lib().kmip_batch_free(handle)
 
 
+@without(**in_seconds("exchange_timeout"))
 class _Batch(BatchOperations, Uncopied, Generic[_C]):
     """Requests to send in one message, with `send`, by the client or the pool
     it is made for, whose `batch()` is one without options.
@@ -90,8 +92,8 @@ class _Batch(BatchOperations, Uncopied, Generic[_C]):
             server's default.
         asynchronous: Whether the server may answer later
             (`AsynchronousIndicator`); 0: nothing is said.
-        exchange_timeout_ms: The longest the exchange of the batch may
-            take, in milliseconds: that of `Call`.
+        exchange_timeout: The longest the exchange of the batch may take:
+            that of `Call`.
         client_correlation_value: The *Client Correlation Value* of the
             header of the batch: that of `Call`.
         header_fields: Other fields of the header of the batch: those of
@@ -151,7 +153,7 @@ class _Batch(BatchOperations, Uncopied, Generic[_C]):
         unreadable_attributes: int = 0,
         keep_unread_answer: int | None = None,
         identifier_check: int = 0,
-        exchange_timeout_ms: int | None = None,
+        exchange_timeout: Time | None = None,
         client_correlation_value: str | None = None,
         header_fields: HeaderFields | None = None,
         any_order: bool = False,
@@ -187,7 +189,7 @@ class _Batch(BatchOperations, Uncopied, Generic[_C]):
         self.unreadable_attributes = unreadable_attributes
         self.keep_unread_answer = keep_unread_answer
         self.identifier_check = identifier_check
-        self.exchange_timeout_ms = exchange_timeout_ms
+        self.exchange_timeout = exchange_timeout
         self.client_correlation_value = client_correlation_value
         self.header_fields = header_fields
         self.any_order = any_order
@@ -478,7 +480,7 @@ def _write_options(batch: _Batch[Any], handle: int) -> None:
         check(c.kmip_batch_set_any_order(handle, True, byref(error)), error)
     settings = {name: getattr(batch, name) for name in CALL_SETTINGS}
     settings["keep_unread_answer"] = kept(batch.keep_unread_answer, "Batch.keep_unread_answer")
-    settings["exchange_timeout_ms"] = limit(batch.exchange_timeout_ms, "Batch.exchange_timeout_ms")
+    settings["exchange_timeout_ms"] = limit(batch.exchange_timeout, "Batch.exchange_timeout")
     call = _ffi.kmip_call()
     call.size = sizeof(_ffi.kmip_call)
     for name, value in settings.items():

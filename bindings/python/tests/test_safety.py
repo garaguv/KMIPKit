@@ -106,7 +106,7 @@ def message(operation, *payload):
 def options(**changes):
     port, ca, certificate, key = sys.argv[1:5]
     return Options(host="localhost", port=int(port), ca_file=ca,
-                   certificate_file=certificate, key_file=key, timeout_ms=10_000, **changes)
+                   certificate_file=certificate, key_file=key, timeout=10, **changes)
 """
 
 
@@ -146,7 +146,7 @@ def options(servers: Servers, **changes: Any) -> Options:
         ca_file=servers.ca,
         certificate_file=servers.certificate,
         key_file=servers.key,
-        timeout_ms=10_000,
+        timeout=10,
         **changes,
     )
 
@@ -323,7 +323,7 @@ def test_closing_a_pool_waits_for_a_get_in_progress() -> None:
         ).start()
         pool = Pool(
             Options(host="127.0.0.1", port=server.getsockname()[1],
-                    insecure_skip_verification=True, timeout_ms=1500, connect_timeout_ms=1500),
+                    insecure_skip_verification=True, timeout=1.5, connect_timeout=1.5),
             2,
         )
         out = []
@@ -363,7 +363,7 @@ def test_closing_a_listener_interrupts_and_waits_for_an_accept_in_progress(
             _, ca, certificate, key = sys.argv[1:5]
             listener = Listener(ListenerOptions(
                 address="127.0.0.1:0", certificate_file=certificate, key_file=key, ca_file=ca,
-                timeout_ms=2000))
+                timeout=2))
             out = []
             def accept():
                 try:
@@ -552,7 +552,7 @@ def test_a_trace_cannot_wait_for_a_connection_of_its_pool(servers: Servers) -> N
         except (RuntimeError, kmipkit.KmipError) as error:
             refused.append(type(error))
 
-    with Pool(options(servers, trace=trace, pool_wait_ms=100), 1) as pool, pool.acquire() as client:
+    with Pool(options(servers, trace=trace, pool_wait=0.1), 1) as pool, pool.acquire() as client:
         refused.clear()  # the trace of connecting, while `get` is in the pool
         client.discover_versions()
     assert refused
@@ -669,9 +669,7 @@ def test_numbers_out_of_range_are_refused() -> None:
         )
     for name, value in (
         ("port", 70000),
-        ("timeout_ms", 2**63 + 5),
         ("max_message_size", -1),
-        ("pool_wait_ms", -(2**63) - 1),
     ):
         changes: dict[str, Any] = {name: value}
         with pytest.raises(ValueError, match=rf"Options\.{name}"):
@@ -1657,7 +1655,7 @@ def test_a_receipt_is_of_its_batch(servers: Servers) -> None:
             with pytest.raises(TypeError, match="expected a Receipt, not Batch"):
                 wrong(one)  # type: ignore[arg-type]
         # A setting that is not one is refused also when it is empty.
-        other.exchange_timeout_ms = ""  # type: ignore[assignment]
+        other.exchange_timeout = ""  # type: ignore[assignment]
         with pytest.raises((TypeError, ValueError)):
             other.send()
 

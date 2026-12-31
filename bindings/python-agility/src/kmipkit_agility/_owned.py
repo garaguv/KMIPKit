@@ -9,13 +9,12 @@ import weakref
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, contextmanager
 from ctypes import Array, addressof, c_uint8, c_void_p, memmove, memset, sizeof, string_at
-from datetime import timedelta
 from enum import IntEnum
 from itertools import count
 from typing import Any, NoReturn
 
 from kmipkit import Id, Item
-from kmipkit._values import utf8
+from kmipkit._values import Time, milliseconds, utf8
 from kmipkit.constants import IdKind
 
 from ._ffi import Identifier, lib
@@ -266,17 +265,17 @@ def whole(value: object, what: str, bits: int = 32) -> int:
     return int(value)
 
 
-def ms(duration: timedelta | None, *, for_ever: bool = False) -> int:
+def ms(duration: Time | None, *, for_ever: bool = False) -> int:
     """Milliseconds for the library; None and zero are 0, its default. A
     negative duration is a `ValueError` or, if it says `for_ever`, -1."""
-    if not duration:
+    if duration is None:
         return 0
-    if duration < timedelta(0):
+    given = milliseconds(duration, "a duration")
+    if given < 0:
         if for_ever:
             return -1
         raise ValueError(f"a duration is negative: {duration}")
-    # In whole numbers: seconds as a float are one less now and then.
-    return max(1, duration // timedelta(milliseconds=1))
+    return given
 
 
 def flag(value: object, what: str) -> bool:

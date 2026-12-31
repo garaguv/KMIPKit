@@ -127,7 +127,7 @@ def options(server: Server, **changes: object) -> Options:
         ca_file=server.file("ca.pem"),
         certificate_file=server.file("client.pem"),
         key_file=server.file("client.key"),
-        timeout_ms=10_000,
+        timeout=10,
     )
     return dataclasses.replace(base, **changes)  # type: ignore[arg-type]
 

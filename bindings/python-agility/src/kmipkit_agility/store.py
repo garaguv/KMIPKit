@@ -15,6 +15,7 @@ from typing import Any
 
 from kmipkit import Client, Item, Options
 from kmipkit._convert import Keep
+from kmipkit._values import Time
 from kmipkit.client import options_to_c, reason_of
 from kmipkit.constants import Tag, Version
 
@@ -57,7 +58,7 @@ class Connection:
     ca_file: str | os.PathLike[str] | None = None
     version: Version | None = None
     profile: tuple[str, str | None] | None = None
-    timeout: timedelta | None = None
+    timeout: Time | None = None
 
     def __post_init__(self) -> None:
         if self.certificate_file is None or self.key_file is None:
@@ -329,10 +330,10 @@ class Store(Owned):
         self,
         source: Source,
         *,
-        every: timedelta | None = None,
+        every: Time | None = None,
         floor: Policy | None = None,
         signed_by: Sequence[TrustedKey] | None = None,
-        reconnect: tuple[timedelta, timedelta] | None = None,
+        reconnect: tuple[Time, Time] | None = None,
         remember_serials: str | os.PathLike[str] | None = None,
         when_unavailable: Unavailable = Unavailable.KEEP_LAST,
     ) -> None:
