@@ -910,7 +910,10 @@ fn constants(
             let Declaration::Number { name, value, docs } = declaration else {
                 continue;
             };
-            if name.starts_with(prefix) && longest(name) == Some(prefix.len()) {
+            if name.starts_with(prefix)
+                && longest(name) == Some(prefix.len())
+                && name != python::NOT_AN_ENCODING
+            {
                 let rest = &name[prefix.len()..];
                 let digit = if rest.starts_with(|c: char| c.is_ascii_digit()) {
                     digit

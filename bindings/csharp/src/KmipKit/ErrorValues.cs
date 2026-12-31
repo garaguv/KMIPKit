@@ -235,14 +235,18 @@ public sealed record LoadProblem(int Line, int Column, string? Key, string Messa
 /// <param name="Operation">
 /// The operation refused (<see cref="Spec.Operation"/>, or the number of a vendor's); 0 if it is not known.
 /// </param>
-/// <param name="Encoding">The encoding of the connection.</param>
+/// <param name="Encoding">The encoding of the connection, or null if it is not known.</param>
 /// <param name="Settings">
 /// The settings that wrote the request: the call's, then the connection's, then its profile's. What none says is the
 /// standard's.
 /// </param>
 /// <param name="Profile">The profile of the connection, or null if it has none.</param>
-public sealed record Sent(uint Operation, Encoding Encoding, Settings Settings, Profile? Profile)
+public sealed record Sent(uint Operation, Encoding? Encoding, Settings Settings, Profile? Profile)
 {
+    // Null for KMIP_ENCODING_UNKNOWN.
+    internal static Encoding? Known(uint encoding) =>
+        encoding == uint.MaxValue ? null : (Encoding)encoding;
+
     /// <summary>A copy of what the error says, or null.</summary>
     internal static unsafe Sent? Of(nint error)
     {
@@ -254,7 +258,7 @@ public sealed record Sent(uint Operation, Encoding Encoding, Settings Settings, 
         var sent = *(KmipSent*)pointer;
         return new Sent(
             sent.Operation,
-            (Encoding)sent.Encoding,
+            Known(sent.Encoding),
             Settings.FromNative(*(KmipSettings*)sent.Settings),
             sent.Profile == 0 ? null : new Profile(sent.Profile));
     }

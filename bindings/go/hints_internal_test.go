@@ -114,3 +114,12 @@ func TestArgumentInGo(t *testing.T) {
 		}
 	}
 }
+
+func TestAnEncodingThatIsNotKnown(t *testing.T) {
+	if known := knownEncoding(0xFFFFFFFF); known != nil {
+		t.Error(*known)
+	}
+	if known := knownEncoding(0); known == nil || *known != EncodingTTLV {
+		t.Error(known)
+	}
+}

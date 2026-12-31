@@ -193,12 +193,19 @@ fn a_refusal_in_another_version_over_an_encoding_nobody_said() {
     item.payload = None;
     item.result_message = Some("unknown enumeration value: \"SHA_256\"".into());
     let answer = response(Version::V2_1, vec![item]);
-    let [hint, other] = [answer.clone(), in_1_4(&answer)].map(|answer| {
+    let [(hint, _), (other, sent)] = [answer.clone(), in_1_4(&answer)].map(|answer| {
         let mut client = Client::over(Canned(answer), Version::V2_1);
-        client.destroy("key").send().unwrap_err().hint().unwrap()
+        let error = client.destroy("key").send().unwrap_err();
+        let Error::Server { sent, .. } = &error else {
+            panic!("not refused by the server: {error:?}")
+        };
+        let sent = sent.as_ref().map(|sent| sent.encoding);
+        (error.hint().unwrap(), sent)
     });
     assert!(hint.contains("JSON"), "{hint}");
     assert_eq!(other, hint);
+    // How it was sent is there, and its encoding is not said to be TTLV.
+    assert_eq!(sent, Some(None));
 }
 
 /// Gives each answer once, in order.

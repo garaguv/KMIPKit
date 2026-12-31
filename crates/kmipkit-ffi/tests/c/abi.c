@@ -6522,7 +6522,7 @@ static void test_unread_answer(void)
     kmip_bytes kept = kmip_error_unread_answer(got);
     CHECK(kept.len == 12 && memcmp(kept.data, json, 12) == 0);
     CHECK(kmip_error_unread_answer_length(got) == strlen(json));
-    CHECK(kmip_error_unread_answer_encoding(got) == KMIP_ENCODING_JSON);
+    CHECK(kmip_error_unread_encoding(got) == KMIP_ENCODING_JSON);
     CHECK(strstr(kmip_error_unread_answer_text(got), "[truncated: 12 of") != NULL);
     /* A copy keeps it too. */
     kmip_error *copy = kmip_error_clone(got);
@@ -6544,7 +6544,7 @@ static void test_unread_answer(void)
     got = unread(KMIP_ENCODING_TTLV, 64, 0);
     kept = kmip_error_unread_answer(got);
     CHECK(kept.len == 16 && kept.data[0] == 0x42 && kept.data[11] == 0xFF);
-    CHECK(kmip_error_unread_answer_encoding(got) == KMIP_ENCODING_TTLV);
+    CHECK(kmip_error_unread_encoding(got) == KMIP_ENCODING_TTLV);
     CHECK(strncmp(kmip_error_unread_answer_text(got), "42007B01", 8) == 0);
     kmip_error_free(got);
 

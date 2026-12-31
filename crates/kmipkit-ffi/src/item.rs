@@ -721,6 +721,9 @@ pub const KMIP_ENCODING_TTLV: u32 = 0;
 pub const KMIP_ENCODING_JSON: u32 = 1;
 /// XML, as the KMIP profiles define it.
 pub const KMIP_ENCODING_XML: u32 = 2;
+/// The encoding is not known, or there was no message: only read, never given
+/// to a function. From 2.0.0 on.
+pub const KMIP_ENCODING_UNKNOWN: u32 = 0xFFFFFFFF;
 
 /// The encoding a number of the header (`KMIP_ENCODING_*`) names.
 pub(crate) fn encoding(number: u32) -> Result<Encoding, Failure> {

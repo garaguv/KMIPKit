@@ -325,29 +325,13 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_ERROR_UNREAD_ANSWER_ENCODING =
-        Library.function("kmip_error_unread_answer_encoding", FunctionDescriptor.of(JAVA_INT, ADDRESS));
-
-    /**
-     * The encoding the answer that could not be read arrived in
-     * ({@code KMIP_ENCODING_*}); 0, {@code KMIP_ENCODING_TTLV}, also if nothing was kept:
-     * {@code kmip_error_unread_encoding} says it then too.
-     */
-    static int kmip_error_unread_answer_encoding(MemorySegment error) {
-        try {
-            return (int) KMIP_ERROR_UNREAD_ANSWER_ENCODING.invokeExact(error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
     private static final MethodHandle KMIP_ERROR_UNREAD_ENCODING =
         Library.function("kmip_error_unread_encoding", FunctionDescriptor.of(JAVA_INT, ADDRESS));
 
     /**
      * The encoding the answer that could not be read arrived in
-     * ({@code KMIP_ENCODING_*}), kept or not. 0, {@code KMIP_ENCODING_TTLV}, also for an error
-     * of anything else: {@code kmip_error_has_unread_answer} tells it. From 1.6.0 on.
+     * ({@code KMIP_ENCODING_*}), kept or not. {@code KMIP_ENCODING_UNKNOWN} for an error of
+     * anything else. From 1.6.0 on.
      */
     static int kmip_error_unread_encoding(MemorySegment error) {
         try {
@@ -9224,7 +9208,6 @@ final class Native {
         "kmip_error_is_not_in_version",
         "kmip_error_unread_answer",
         "kmip_error_unread_answer_length",
-        "kmip_error_unread_answer_encoding",
         "kmip_error_unread_encoding",
         "kmip_error_has_unread_answer",
         "kmip_error_unread_answer_text",

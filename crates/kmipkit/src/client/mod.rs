@@ -890,10 +890,10 @@ impl Error {
 #[derive(Debug, Clone, Copy)]
 #[non_exhaustive]
 pub struct Sent {
-    /// The encoding of the connection. If the server refused in a version of KMIP that
-    /// this library does not speak, over a transport of the program that does not say
-    /// its encoding, it is not known, and this is TTLV.
-    pub encoding: Encoding,
+    /// The encoding of the connection. `None` if it is not known: a transport of
+    /// the program that does not say it
+    /// ([`Transport::encoding`]).
+    pub encoding: Option<Encoding>,
     /// The settings that wrote the request: the call's, then the
     /// connection's, then its profile's. What none of them says is the
     /// standard's ([`Settings`]).
@@ -906,23 +906,24 @@ pub struct Sent {
     /// The version of KMIP of the refusal, if it is not one this library speaks:
     /// the message of the error and [`Error::hint`] say it.
     pub(crate) answered_in: Option<ProtocolVersion>,
-    /// Whether `encoding` is that of the connection.
-    pub(crate) encoding_known: bool,
     /// Whether it was the first of the requests of data in parts.
     pub(crate) first_of_several: bool,
 }
 
 impl Sent {
-    /// A request written in `encoding` with `settings`, to a server with
-    /// `profile`, if there is one.
-    pub fn new(encoding: Encoding, settings: Settings, profile: Option<Profile>) -> Sent {
+    /// A request written in `encoding`, or `None` if it is not known, with
+    /// `settings`, to a server with `profile`, if there is one.
+    pub fn new(
+        encoding: impl Into<Option<Encoding>>,
+        settings: Settings,
+        profile: Option<Profile>,
+    ) -> Sent {
         Sent {
-            encoding,
+            encoding: encoding.into(),
             settings,
             profile,
             operation: None,
             answered_in: None,
-            encoding_known: true,
             first_of_several: false,
         }
     }
@@ -1043,7 +1044,7 @@ const DETECT_SENTENCE: &str = "`client.detect_profile()` asks the server which p
 /// known: servers differ in the forms they read where KMIP allows two.
 fn generic_form_hint(sent: &Sent) -> String {
     let encoding = match sent.encoding {
-        Encoding::Xml => "XML",
+        Some(Encoding::Xml) => "XML",
         _ => "JSON",
     };
     format!(
@@ -1181,7 +1182,7 @@ fn server_hint(
 ) -> Option<String> {
     // A server that cannot read a form of JSON or XML says so in words of
     // its own: those of the servers this library has a profile for.
-    let written = sent.filter(|sent| sent.encoding_known);
+    let written = sent.filter(|sent| sent.encoding.is_some());
     if let Some(hint) = message.and_then(|message| form_hint(message, written)) {
         return Some(hint);
     }
@@ -1206,7 +1207,9 @@ fn server_hint(
     }
     if malformed
         && let Some(sent) = sent
-        && sent.encoding != Encoding::Ttlv
+        && sent
+            .encoding
+            .is_some_and(|encoding| encoding != Encoding::Ttlv)
         && sent.profile.is_none()
     {
         return Some(generic_form_hint(sent));
@@ -1307,7 +1310,7 @@ fn form_hint(message: &str, sent: Option<&Sent>) -> Option<String> {
     // What the request was written as rules some out: TTLV has no names,
     // and a setting already chose numbers.
     if let Some(sent) = sent {
-        let text = sent.encoding != Encoding::Ttlv;
+        let text = sent.encoding != Some(Encoding::Ttlv);
         about_masks &= text && sent.settings.mask_names != Some(MaskNames::Number);
         about_names &=
             text && sent.settings.enumeration_names != Some(EnumerationNames::Hexadecimal);

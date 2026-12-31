@@ -1628,7 +1628,8 @@ impl Sent {
             c: kmip_sent {
                 size: size_of::<kmip_sent>(),
                 operation: sent.operation.map_or(0, |operation| operation.value()),
-                encoding: item::encoding_number(sent.encoding),
+                encoding: (sent.encoding)
+                    .map_or(item::KMIP_ENCODING_UNKNOWN, item::encoding_number),
                 settings: settings.as_ptr(),
                 profile: profile.map_or(ptr::null(), ptr::from_ref),
             },

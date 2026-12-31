@@ -8,6 +8,8 @@
 
 import { addAbortListener } from 'node:events';
 
+import type { Encoding } from './constants.ts';
+
 const RANGES = {
   int32_t: [-(2n ** 31n), 2n ** 31n - 1n],
   int64_t: [-(2n ** 63n), 2n ** 63n - 1n],
@@ -158,6 +160,10 @@ export function callable<T>(value: T, what: string): T {
 }
 
 /** `value` as an object of options that has only fields of `known`: a name
+/** The encoding with this number of C; null for `KMIP_ENCODING_UNKNOWN`. */
+export const knownEncoding = (number: number): Encoding | null =>
+  number === 0xffffffff ? null : number;
+
  * that is not one of them is a mistake that would be passed over. */
 export function fields<T extends object>(
   value: T | null | undefined,

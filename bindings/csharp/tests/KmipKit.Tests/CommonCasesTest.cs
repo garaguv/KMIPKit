@@ -1670,6 +1670,13 @@ public sealed class CommonCasesTest
 
     [Fact]
     public async Task CommonAsyncTransportWithATimeOfItsOwn()
+    [Fact]
+    public void AnEncodingThatIsNotKnown()
+    {
+        Assert.Null(Sent.Known(uint.MaxValue));
+        Assert.Equal(Encoding.Ttlv, Sent.Known(0));
+    }
+
     {
         var told = new Told(TimeSpan.FromMilliseconds(50));
         await using AsyncPool pool = AsyncPool.Over(told, KmipVersion.V2_1);

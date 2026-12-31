@@ -1,5 +1,8 @@
 package io.github.kmipkit;
 
+import java.util.Arrays;
+import java.util.Optional;
+
 /** How KMIP messages are written: the three encodings of the specification and its profiles. */
 public enum Encoding {
     /** TTLV, the binary encoding of the specification. */
@@ -40,5 +43,10 @@ public enum Encoding {
             }
         }
         throw new IllegalArgumentException("no Encoding is " + number);
+    }
+
+    /** The one with that number; empty for {@code KMIP_ENCODING_UNKNOWN}. */
+    static Optional<Encoding> known(int number) {
+        return Arrays.stream(values()).filter(value -> value.number == number).findFirst();
     }
 }

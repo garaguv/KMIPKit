@@ -2110,6 +2110,7 @@ static void common_unread_answer_says_its_encoding(void)
     kmip_error *error = NULL;
     CHECK(kmip_connect(&options, &client, &error) == KMIP_STATUS_CONNECTION);
     CHECK(!kmip_error_has_unread_answer(error));
+    CHECK(kmip_error_unread_encoding(error) == KMIP_ENCODING_UNKNOWN);
     kmip_error_free(error);
 }
 

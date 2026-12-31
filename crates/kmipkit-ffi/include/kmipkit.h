@@ -1134,15 +1134,8 @@ size_t kmip_error_unread_answer_length(const kmip_error *error);
 
 /**
  * The encoding the answer that could not be read arrived in
- * (`KMIP_ENCODING_*`); 0, `KMIP_ENCODING_TTLV`, also if nothing was kept:
- * `kmip_error_unread_encoding` says it then too.
- */
-uint32_t kmip_error_unread_answer_encoding(const kmip_error *error);
-
-/**
- * The encoding the answer that could not be read arrived in
- * (`KMIP_ENCODING_*`), kept or not. 0, `KMIP_ENCODING_TTLV`, also for an error
- * of anything else: `kmip_error_has_unread_answer` tells it. From 1.6.0 on.
+ * (`KMIP_ENCODING_*`), kept or not. `KMIP_ENCODING_UNKNOWN` for an error of
+ * anything else. From 1.6.0 on.
  */
 uint32_t kmip_error_unread_encoding(const kmip_error *error);
 
@@ -1559,6 +1552,12 @@ char *kmip_item_describe(const kmip_item *item);
  * XML, as the KMIP profiles define it.
  */
 #define KMIP_ENCODING_XML 2u
+
+/**
+ * The encoding is not known, or there was no message: only read, never given
+ * to a function. From 2.0.0 on.
+ */
+#define KMIP_ENCODING_UNKNOWN 0xFFFFFFFFu
 
 /**
  * Writes an item in one of the three encodings: the bytes of TTLV, or the

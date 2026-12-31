@@ -179,6 +179,12 @@ public final class Abi {
     public static final int ENCODING_XML = 2;
 
     /**
+     * The encoding is not known, or there was no message: only read, never given
+     * to a function. From 2.0.0 on.
+     */
+    public static final int ENCODING_UNKNOWN = 0xFFFFFFFF;
+
+    /**
      * The version of the binary interface this header describes. It changes
      * only when a program compiled against an older header could misbehave
      * with this library: a function removed or with another signature, a

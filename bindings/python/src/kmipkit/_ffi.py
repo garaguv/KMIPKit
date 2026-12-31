@@ -3252,7 +3252,6 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_error_is_not_in_version": (c_bool, (c_void_p,)),
     "kmip_error_unread_answer": (kmip_bytes, (c_void_p,)),
     "kmip_error_unread_answer_length": (c_size_t, (c_void_p,)),
-    "kmip_error_unread_answer_encoding": (c_uint32, (c_void_p,)),
     "kmip_error_unread_encoding": (c_uint32, (c_void_p,)),
     "kmip_error_has_unread_answer": (c_bool, (c_void_p,)),
     "kmip_error_unread_answer_text": (c_char_p, (c_void_p,)),
@@ -3855,6 +3854,7 @@ KMIP_LOG_TRACE = 0x5
 KMIP_ENCODING_TTLV = 0x0
 KMIP_ENCODING_JSON = 0x1
 KMIP_ENCODING_XML = 0x2
+KMIP_ENCODING_UNKNOWN = 0xffffffff
 KMIP_ABI_VERSION = 0x3
 KMIP_TIME_STAMP_OMITTED = 0x1
 KMIP_TIME_STAMP_NOW = 0x2
