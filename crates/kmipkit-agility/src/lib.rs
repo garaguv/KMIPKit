@@ -142,7 +142,7 @@ pub use rotation::{KeyError, RotateOptions, Rotated, RotationProblem, RotationPr
 pub use signature::{SIGNATURE_PREFIX, SignatureError, SigningKey, TrustedKey};
 #[doc(hidden)]
 pub use steps::identifier_kind;
-pub use steps::{Asked, Done, Next, SendAnswer, Step, Steps, StepsError};
+pub use steps::{Asked, Done, Next, SendAnswer, SendFailure, Step, Steps, StepsError};
 pub use store::{
     Change, ChangeKind, RECONNECT_BETWEEN, SHORTEST_INTERVAL, Source, Store, StoreBuilder,
     StoreError, StoredPolicy, WhenUnavailable,

@@ -26,9 +26,11 @@ use std::process::Command;
 use std::sync::OnceLock;
 
 use certificates::Certificates;
-use kmipkit::spec::{Operation, State};
+use kmipkit::spec::{Enumeration, Operation, State};
 use openssl::pkey::PKey;
 use openssl::rsa::Rsa;
+
+const COMMON_CASES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/common/cases.txt");
 
 /// Builds both libraries as a C program links them, and says where they are.
 /// Once for all the tests: another build puts the files in place again, and a
@@ -140,6 +142,19 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         fs::write(&path, contents).unwrap();
         path
     };
+    let once: Vec<_> = fs::read_to_string(COMMON_CASES)
+        .unwrap()
+        .lines()
+        .skip_while(|line| *line != "case agility_new_key_is_asked_for_once")
+        .take_while(|line| !line.is_empty())
+        .filter_map(|line| line.strip_prefix("data ")?.split_once(' '))
+        .map(|(script, operation)| {
+            let line = fake::line::Line::script(script);
+            let port = servers::serve_line(&certificates, &line);
+            (Operation::from_wire_name(operation).unwrap(), line, port)
+        })
+        .collect();
+    let once_ports: Vec<String> = once.iter().map(|(.., port)| port.to_string()).collect();
     let (signing, trusted) = policy_keys();
     let (other_signing, other_trusted) = policy_keys();
     let policies = directory.join("policies");
@@ -177,10 +192,8 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         .env("KMIP_TEST_REFERENCES_PORT", references.port.to_string())
         .env("KMIP_TEST_ENDLESS_PORT", endless.port.to_string())
         .env("KMIP_TEST_LINKS_PORT", links.port.to_string())
-        .env(
-            "KMIP_TEST_CASES",
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/common/cases.txt"),
-        )
+        .env("KMIP_TEST_ONCE_PORTS", once_ports.join(" "))
+        .env("KMIP_TEST_CASES", COMMON_CASES)
         .env(
             "ASAN_OPTIONS",
             if cfg!(target_os = "linux") {
@@ -198,6 +211,11 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
+    if name == "common" {
+        for (operation, line, _) in once {
+            assert_eq!(line.sent(operation), 1, "{operation:?}");
+        }
+    }
     let printed = String::from_utf8_lossy(&output.stdout).into_owned();
     (printed, server)
 }

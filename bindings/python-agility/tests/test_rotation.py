@@ -15,7 +15,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from kmipkit import Batch, BatchResults, Client, Id, Item, KmipError, Refuse, Request, Verdict
+from kmipkit import Batch, BatchResults, Call, Client, Id, Item, KmipError, Refuse, Request, Verdict
 from kmipkit.constants import CryptographicAlgorithm, ObjectType, Operation, State, Tag
 
 import kmipkit_agility as agility
@@ -70,10 +70,10 @@ class Between:
         self.version = client.version
         self.sent: list[int] = []
 
-    def send_raw(self, request: Request[Any]) -> Item:
+    def send_raw(self, request: Request[Any], call: Call | None = None) -> Item:
         self._before(request)
         self.sent.append(request.OPERATION)
-        return self._after(self._client.send_raw(request))
+        return self._after(self._client.send_raw(request, call))
 
     def batch(self) -> Batch:
         return self._client.batch()

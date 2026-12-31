@@ -314,6 +314,7 @@ language have a type as objects.
 | Refusing or reporting what the policy does not allow; tagging what is made [(14)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Encrypting again only what the program, or the links of the server, say: the old keys, and the parameters of their data | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A new key is asked for once, whatever is said of what is sent again: the mark of a request, and of a batch | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The inventory of keys, with policies or without; CSV and CBOM, with the certificates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The CSV and the CBOM of an inventory that the program filtered or changed [(20)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The certificates that end soon, and renewing them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -494,6 +495,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Refusing or reporting what the policy does not allow: `agility_listener_that_throws`.
 - Keys by recipe and by name: `agility_two_policies_do_not_sign_together`.
 - Encrypting again only what the program, or the links of the server, say: `agility_old_keys_of_a_reencryption`.
+- A new key is asked for once, whatever is said of what is sent again: `agility_new_key_is_asked_for_once`, `agility_step_that_is_sent_once`.
 - The CSV and the CBOM of an inventory that the program filtered: `agility_inventory_as_it_is_now`.
 - The same tasks a request at a time: `agility_task_a_request_at_a_time`.
 - A task that is cancelled once the server made the key: `agility_cancelled_rotation_keeps_the_new_key`.

@@ -31,7 +31,7 @@ public sealed class LayoutTest
         Assert.Equal(8, IntPtr.Size);
         var types = typeof(Guard).Assembly.GetTypes().Where(type => type.Name.StartsWith("KmipAgility", StringComparison.Ordinal))
             .ToDictionary(type => type.Name);
-        Assert.Equal(15, types.Count);
+        Assert.Equal(16, types.Count);
         foreach (Type type in types.Values)
         {
             Match found = Assert.Single(
@@ -47,7 +47,7 @@ public sealed class LayoutTest
                 {
                     "kmip_bytes" or "kmip_id" => (16, 8),
                     "size_t" or "uint64_t" or "int64_t" or "kmip_agility_connect_function" => (8, 8),
-                    "uint32_t" or "int32_t" => (4, 4),
+                    "uint32_t" or "int32_t" or "kmip_status" => (4, 4),
                     "uint16_t" => (2, 2),
                     "bool" => (1, 1),
                     _ => throw new InvalidOperationException(declaration),
@@ -71,7 +71,7 @@ public sealed class LayoutTest
         Assert.Contains($"#define KMIP_AGILITY_ABI_VERSION {AgilityNative.Abi}u", Header, StringComparison.Ordinal);
         Assert.Equal(AgilityNative.Abi, AgilityNative.kmip_agility_abi_version());
         Assert.Null(AgilityNative.AbiProblem(AgilityNative.Abi));
-        Assert.StartsWith("has ABI 99 of the kmipkit-agility library, and this package needs ABI 2:", AgilityNative.AbiProblem(99), StringComparison.Ordinal);
+        Assert.StartsWith("has ABI 99 of the kmipkit-agility library, and this package needs ABI 3:", AgilityNative.AbiProblem(99), StringComparison.Ordinal);
     }
 
     /// <summary>

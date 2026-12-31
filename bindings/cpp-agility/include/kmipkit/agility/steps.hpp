@@ -32,6 +32,9 @@ struct Step {
     /// Whether its batch item says *Ephemeral* (`Batch::ephemeral`), so that the server does not
     /// return the data.
     bool ephemeral{false};
+    /// Whether not to send it again if its answer is lost: every one that is not a read. From
+    /// 2.0.0 on.
+    bool send_once{false};
 };
 
 /// What a `Steps` does whatever its task gives.

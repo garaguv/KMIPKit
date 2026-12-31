@@ -4,8 +4,12 @@
  * (docs/testing.md#the-common-tests). tests/c.rs says the environment:
  * KMIP_TEST_CASES is the list, KMIP_TEST_PORT a server,
  * KMIP_TEST_REFERENCES_PORT one of KMIP 3.0 that names by reference, and
- * KMIP_TEST_ENDLESS_PORT one whose Locate has always another page.
+ * KMIP_TEST_ONCE_PORTS those of the servers of the lines of
+ * agility_new_key_is_asked_for_once, and KMIP_TEST_ENDLESS_PORT one whose Locate has always another page.
  */
+
+/* setenv */
+#define _POSIX_C_SOURCE 200809L
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -691,6 +695,35 @@ static void common_agility_cancelled_rotation_keeps_the_new_key(struct connected
     kmip_agility_created_free(&old);
 }
 
+static void common_agility_step_that_is_sent_once(struct connected on)
+{
+    kmip_agility_created old = make(on, "dek", "c-common-sent-once");
+    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+    task.kind = KMIP_AGILITY_TASK_ROTATE;
+    task.recipe = "dek";
+    task.name = "c-common-sent-once";
+    kmip_agility_steps *steps = NULL;
+    kmip_agility_step step = KMIP_AGILITY_STEP_INIT;
+    int rekeys = 0;
+    CHECK(kmip_agility_guard_start(on.guard, &task, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
+    kmip_status status = kmip_agility_steps_next(steps, &step, NULL);
+    while (status == KMIP_STATUS_OK && step.operation != 0) {
+        const bool reads = step.operation == KMIP_OPERATION_LOCATE ||
+                           step.operation == KMIP_OPERATION_GET_ATTRIBUTES;
+        CHECK(step.send_once == !reads);
+        rekeys += step.operation == KMIP_OPERATION_RE_KEY;
+        kmip_error *error = NULL;
+        CHECK(kmip_agility_exchange_(on.client, steps, &step, &error) == KMIP_STATUS_OK);
+        kmip_error_free(error);
+        kmip_agility_step_free(&step);
+        status = kmip_agility_steps_next(steps, &step, NULL);
+    }
+    CHECK(status == KMIP_STATUS_OK && rekeys == 1);
+    kmip_agility_step_free(&step);
+    kmip_agility_steps_free(steps);
+    kmip_agility_created_free(&old);
+}
+
 static void common_agility_cancelled_check_ends_its_request(void)
 {
     kmip_async_reply *_Atomic kept = NULL;
@@ -911,6 +944,77 @@ static void encrypted_again(const row *row)
     kmip_buffer_free(&stream);
 }
 
+/* The next of the ports of KMIP_TEST_ONCE_PORTS, one for each line. */
+static const char *once_ports;
+
+static void asked_for_once(const row *row)
+{
+    char *rest = NULL;
+    CHECK(setenv("KMIP_TEST_ONCE_PORT", once_ports, 1) == 0);
+    const uint16_t port = (uint16_t)strtoul(once_ports, &rest, 10);
+    once_ports = rest;
+    struct connected on = connected("KMIP_TEST_ONCE_PORT", KMIP_VERSION_2_1, DEK, kmip_agility_hook);
+    kmip_agility_created old = make(on, "dek", "c-common-once");
+    kmip_options options = KMIP_OPTIONS_INIT;
+    options.host = "localhost";
+    options.port = port;
+    options.version = KMIP_VERSION_2_1;
+    options.ca_file = getenv("KMIP_TEST_CA");
+    options.certificate_file = getenv("KMIP_TEST_CERT");
+    options.key_file = getenv("KMIP_TEST_KEY");
+    const uint32_t also[] = {KMIP_OPERATION_RE_KEY, KMIP_OPERATION_DECRYPT, KMIP_OPERATION_ENCRYPT};
+    kmip_retry retry = KMIP_RETRY_INIT;
+    retry.attempts = 2;
+    retry.delay_ms = 1;
+    retry.also = (kmip_u32_list){also, 3};
+    options.retry = &retry;
+    kmip_async_pool *pool = NULL;
+    CHECK(kmip_async_pool_new(&options, 1, &pool, NULL) == KMIP_STATUS_OK);
+
+    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+    task.kind = KMIP_AGILITY_TASK_ROTATE;
+    task.recipe = "dek";
+    task.name = "c-common-once";
+    struct ended to = {0};
+    kmip_agility_async async = {.completion = on_end, .user = &to};
+    wait_for(kmip_agility_run_async(pool, on.guard, &task, &async, NULL), &to);
+    kmip_agility_step_free(&to.done);
+    if (strcmp(row->field[1], "Decrypt") == 0) {
+        CHECK(to.status == KMIP_STATUS_OK);
+        const uint8_t iv[16] = {0};
+        kmip_buffer ctr = parameters_of(KMIP_BLOCK_CIPHER_MODE_CTR);
+        kmip_agility_encrypted kept = KMIP_AGILITY_ENCRYPTED_INIT;
+        kept.unique_identifier = old.unique_identifier;
+        kept.data = (kmip_bytes){(const uint8_t *)"a text", 6};
+        kept.iv_counter_nonce = (kmip_bytes){iv, sizeof iv};
+        kept.cryptographic_parameters = (kmip_bytes){ctr.data, ctr.len};
+        kmip_agility_old_key key = KMIP_AGILITY_OLD_KEY_INIT;
+        key.unique_identifier = old.unique_identifier;
+        key.cryptographic_parameters = kept.cryptographic_parameters;
+        const kmip_agility_old_key *const keys[] = {&key};
+        task.kind = KMIP_AGILITY_TASK_REENCRYPT;
+        task.encrypted = &kept;
+        task.cryptographic_parameters = kept.cryptographic_parameters;
+        task.old_keys = keys;
+        task.old_keys_count = 1;
+        to.over = false;
+        wait_for(kmip_agility_run_async(pool, on.guard, &task, &async, NULL), &to);
+        kmip_agility_step_free(&to.done);
+        kmip_buffer_free(&ctr);
+    }
+    /* How many it was sent: tests/c.rs counts them. */
+    CHECK(to.status == KMIP_STATUS_CONNECTION && to.sending == KMIP_STATUS_CONNECTION);
+    kmip_async_pool_free(pool);
+    kmip_agility_created_free(&old);
+    disconnect(on);
+}
+
+static void common_agility_new_key_is_asked_for_once(void)
+{
+    once_ports = getenv("KMIP_TEST_ONCE_PORTS");
+    rows("agility_new_key_is_asked_for_once", asked_for_once);
+}
+
 static void common_agility_old_keys_of_a_reencryption(struct connected on)
 {
     kmip_agility_created old = make(on, "dek", "c-common-old-keys");
@@ -1086,6 +1190,8 @@ static void common_agility_task_a_request_at_a_time(struct connected on)
           strcmp(step.encrypted->unique_identifier.text, newer.unique_identifier.text) == 0);
     kmip_agility_step_free(&step);
 
+    kmip_agility_failure not_today = KMIP_AGILITY_FAILURE_INIT;
+    not_today.message = "not today";
     CHECK(kmip_agility_inventory_start(0, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
     CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_OK);
     while (step.operation != 0 && step.operation != KMIP_OPERATION_GET_ATTRIBUTES) {
@@ -1096,7 +1202,7 @@ static void common_agility_task_a_request_at_a_time(struct connected on)
         CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_OK);
     }
     kmip_agility_step_free(&step);
-    kmip_agility_steps_answer(steps, NULL, 0, "not today", false);
+    kmip_agility_steps_answer(steps, NULL, 0, &not_today);
     CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_OK);
     CHECK(by_hand(on.client, steps, &step) == KMIP_STATUS_OK);
     const char *said = step.json == NULL ? NULL : strstr(step.json, "\"error\":\"not today\"");
@@ -1108,7 +1214,7 @@ static void common_agility_task_a_request_at_a_time(struct connected on)
     CHECK(kmip_agility_guard_start(on.guard, &task, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
     CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_OK);
     kmip_agility_step_free(&step);
-    kmip_agility_steps_answer(steps, NULL, 0, "not today", false);
+    kmip_agility_steps_answer(steps, NULL, 0, &not_today);
     CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_AGILITY_STATUS_SENDING);
     kmip_agility_steps_free(steps);
     kmip_agility_step same = KMIP_AGILITY_STEP_INIT;
@@ -1142,11 +1248,13 @@ int main(void)
     common_agility_page_of_size_zero(on);
     common_agility_later_request_refused(on);
     common_agility_cancelled_rotation_keeps_the_new_key(on);
+    common_agility_step_that_is_sent_once(on);
     common_agility_old_keys_of_a_reencryption(on);
     common_agility_task_a_request_at_a_time(on);
     tasks_over_the_asynchronous_pool(on);
     disconnect(on);
     common_agility_cancelled_check_ends_its_request();
+    common_agility_new_key_is_asked_for_once();
     common_agility_inventory_ends_in_time();
     common_agility_status_that_needs_a_person();
     common_agility_reports_as_json();

@@ -49,6 +49,7 @@ import {
   readSized,
   readText,
   reasonOf,
+  sendOnce,
   withArena,
   withArenaOff,
 } from 'kmipkit/internal';
@@ -67,6 +68,7 @@ import {
   encryptedFromC,
   identifierFromC,
   identifierIn,
+  lendBytes,
   namedFromC,
   signatureFromC,
 } from './migration.ts';
@@ -387,6 +389,8 @@ export async function exchange(
   signal?: AbortSignal | null,
 ): Promise<unknown> {
   const during = client instanceof AsyncPool ? { signal } : {};
+  const once = <T extends object>(options: T, part: Step): T =>
+    part.get('send_once') ? sendOnce(options) : options;
   const secrets: Secret[] = [];
   let answers: Answer[];
   const byHand: unknown = client;
@@ -397,17 +401,18 @@ export async function exchange(
         asked.push({
           request: requestOf(part, secrets),
           ephemeral: part.get('ephemeral'),
+          sendOnce: part.get('send_once'),
         });
         const next: Pointer | null = part.get('next');
         part = next === null ? null : readSized(ffi.kmip_agility_step, next);
       }
       answers = await byHand.ask(asked);
     } else if (step.get('next') === null && !step.get('ephemeral')) {
-      const answer = await client.sendRaw(requestOf(step, secrets), during);
+      const answer = await client.sendRaw(requestOf(step, secrets), once(during, step));
       secrets.push(answer);
       answers = [{ payload: answer.encode(), failure: undefined }];
     } else {
-      const batch = client.batch();
+      const batch = client.batch(once({}, step));
       const receipts = [];
       for (let part: Step | null = step; part !== null;) {
         const operation = part.get('operation');
@@ -446,7 +451,7 @@ export async function exchange(
 }
 
 /** Gives the library an answer, which is erased, or why there is none: after the failure of a
- * connection, or if it was `stopped`, it asks for nothing more than it has to. */
+ * connection, or if it was `stopped` before it was sent, it asks for nothing more than it has to. */
 function tellSteps(
   steps: Pointer,
   payload: Buffer | null,
@@ -458,11 +463,29 @@ function tellSteps(
       steps,
       payload === null ? null : arena.bytes(payload),
       payload?.length ?? 0,
-      payload === null ? arena.text(reasonOf(failure)) : null,
-      stopped || (failure instanceof KmipError && failure.isConnectionFailure),
+      payload === null ? failureOf(arena, failure, stopped) : null,
     );
   });
   payload?.fill(0);
+}
+
+function failureOf(arena: Arena, failure: unknown, stopped: boolean): Pointer {
+  const told = arena.struct(ffi.kmip_agility_failure).set('message', arena.text(reasonOf(failure)));
+  if (failure instanceof KmipError && !stopped) {
+    told
+      .set('status', failure.kind)
+      .set('result_status', failure.resultStatus)
+      .set('result_reason', failure.resultReason)
+      .set('connection_lost', failure.isConnectionFailure)
+      .set('nothing_was_sent', failure.nothingWasSent);
+    const value = failure.correlationValue;
+    if (value.length > 0) {
+      lendBytes(value, told.get('correlation_value'), arena, 'correlationValue');
+    }
+  } else {
+    told.set('connection_lost', stopped).set('nothing_was_sent', stopped);
+  }
+  return told.address;
 }
 
 function notKnown(operation: number): AgilityError {

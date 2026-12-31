@@ -43,7 +43,7 @@ extern "C" {
  * kmip_agility_abi_version() before anything else; the bindings refuse a
  * library of another one.
  */
-#define KMIP_AGILITY_ABI_VERSION 2u
+#define KMIP_AGILITY_ABI_VERSION 3u
 
 /**
  * The version of the binary interface of the library that is running: what
@@ -1293,6 +1293,13 @@ typedef struct kmip_agility_step {
     const char *check_whys[2];
     /** The library's: what the five before it point to. */
     void *owner;
+    /**
+     * The request is not to be sent again once it may have reached the server,
+     * whatever the client says of its operation (`send_once` of kmip_call):
+     * every one that is not a read. The answer of the first could name an object
+     * that nobody else knows. From 2.0.0 on.
+     */
+    bool send_once;
 } kmip_agility_step;
 
 /** A kmip_agility_step ready to be filled. */
@@ -1380,10 +1387,65 @@ kmip_status kmip_agility_renewal_start(
     kmip_agility_error **error);
 
 /**
+ * Why a request of a step has no answer: what the error of the client that
+ * sent it says (kmip_agility_failure_of). From 2.0.0 on.
+ */
+typedef struct kmip_agility_failure {
+    /** sizeof(kmip_agility_failure): set by its _INIT macro. */
+    size_t size;
+    /** Why, in words (kmip_error_message). */
+    const char *message;
+    /**
+     * The Asynchronous Correlation Value of a request the server has not
+     * answered yet (kmip_error_correlation_value); null: none.
+     */
+    kmip_bytes correlation_value;
+    /** Its status (kmip_error_status); 0: not known. */
+    kmip_status status;
+    /** The Result Status of a refusal of the server; 0: none. */
+    uint32_t result_status;
+    /** Its Result Reason; 0: none. */
+    uint32_t result_reason;
+    /** Whether the connection failed: an inventory then asks no more. */
+    bool connection_lost;
+    /**
+     * Whether it is certain that the server received nothing. False: it may
+     * have done the request, unless it refused it.
+     */
+    bool nothing_was_sent;
+} kmip_agility_failure;
+
+/** A kmip_agility_failure ready to be filled. */
+#ifdef __cplusplus
+#define KMIP_AGILITY_FAILURE_INIT \
+    ([] { kmip_agility_failure value = kmip_agility_failure(); value.size = sizeof(kmip_agility_failure); return value; }())
+#else
+#define KMIP_AGILITY_FAILURE_INIT { .size = sizeof(kmip_agility_failure) }
+#endif
+
+/**
+ * What `error`, of a client of kmipkit.h, says to a task. What it points to
+ * is the error's. Null: nothing is known but that it failed. From 2.0.0 on.
+ */
+static inline kmip_agility_failure kmip_agility_failure_of(const kmip_error *error)
+{
+    kmip_agility_failure failure = KMIP_AGILITY_FAILURE_INIT;
+    if (error != NULL) {
+        failure.message = kmip_error_message(error);
+        failure.correlation_value = kmip_error_correlation_value(error);
+        failure.status = kmip_error_status(error);
+        failure.result_status = kmip_error_result_status(error);
+        failure.result_reason = kmip_error_result_reason(error);
+        failure.connection_lost = kmip_error_is_connection_failure(error);
+        failure.nothing_was_sent = kmip_error_nothing_was_sent(error);
+    }
+    return failure;
+}
+
+/**
  * Gives the answer of a request of the last step: its Response Payload as
  * the server sent it, in TTLV (kmip_send_raw), or else `failure`, why there
- * is none, and whether the connection failed
- * (kmip_error_is_connection_failure). Of a step with `next`, the answer of
+ * is none; null: there is one. Of a step with `next`, the answer of
  * each request in order, or one failure for all. Both are copied, and the
  * copy of the payload wiped.
  *
@@ -1394,8 +1456,7 @@ void kmip_agility_steps_answer(
     kmip_agility_steps *steps,
     const uint8_t *payload,
     size_t payload_len,
-    const char *failure,
-    bool connection_lost);
+    const kmip_agility_failure *failure);
 
 /**
  * The next request in `out`, or what the task gave: the first time without
@@ -1434,13 +1495,18 @@ static inline kmip_status kmip_agility_go_(
     const void *request,
     kmip_error **error)
 {
+    kmip_call call = KMIP_CALL_INIT;
+    call.send_once = step->send_once;
     if (way->batch == NULL) {
-        return kmip_send_raw(way->client, step->operation, request, NULL, &way->payload, error);
+        return kmip_send_raw(way->client, step->operation, request, &call, &way->payload, error);
     }
     kmip_status status =
         kmip_batch_add(way->batch, step->operation, request, &way->receipt, error);
     if (status == KMIP_STATUS_OK && step->ephemeral) {
         status = kmip_batch_set_ephemeral(way->batch, way->receipt, error);
+    }
+    if (status == KMIP_STATUS_OK && step->send_once) {
+        status = kmip_batch_set_call(way->batch, &call, error);
     }
     return status;
 }
@@ -1737,15 +1803,21 @@ static inline kmip_status kmip_agility_answer_(
     kmip_error **why)
 {
     kmip_buffer answer = KMIP_BUFFER_INIT;
-    if (status == KMIP_STATUS_OK) {
+    const bool answered = status == KMIP_STATUS_OK;
+    if (answered) {
         status = kmip_item_encode(payload, KMIP_ENCODING_TTLV, &answer, why);
     }
-    const char *failure = NULL;
-    if (status != KMIP_STATUS_OK) {
-        failure = *why != NULL ? kmip_error_message(*why) : "the request could not be made";
+    kmip_agility_failure failure = kmip_agility_failure_of(*why);
+    if (*why == NULL) {
+        /* It was not even made. */
+        failure.message = "the request could not be made";
+        failure.status = status;
+        failure.nothing_was_sent = true;
     }
-    kmip_agility_steps_answer(steps, answer.data, answer.len, failure,
-                              kmip_error_is_connection_failure(*why));
+    /* What failed then is to write it. */
+    failure.nothing_was_sent = failure.nothing_was_sent && !answered;
+    kmip_agility_steps_answer(steps, answer.data, answer.len,
+                              status == KMIP_STATUS_OK ? NULL : &failure);
     kmip_buffer_free(&answer);
     kmip_item_free(payload);
     return status;
@@ -2307,9 +2379,13 @@ static inline void kmip_agility_refused_(
     } else if (task->sent) {
         kmip_error_set_later_request(why);
     }
-    kmip_agility_steps_answer(
-        task->steps, NULL, 0, why != NULL ? kmip_error_message(why) : "the task was cancelled",
-        lost || kmip_error_is_connection_failure(why));
+    kmip_agility_failure failure = kmip_agility_failure_of(why);
+    if (why == NULL) {
+        failure.message = "the task was cancelled";
+        failure.status = status;
+    }
+    failure.connection_lost = failure.connection_lost || lost;
+    kmip_agility_steps_answer(task->steps, NULL, 0, &failure);
 }
 
 static inline void kmip_agility_go_on_(kmip_agility_async *task);
@@ -2388,7 +2464,12 @@ static inline void kmip_agility_go_on_(kmip_agility_async *task)
         }
         if (task->cancelled) {
             /* What ended the last request stays: it is the error of the task. */
-            kmip_agility_steps_answer(task->steps, NULL, 0, "the task was cancelled", true);
+            kmip_agility_failure failure = KMIP_AGILITY_FAILURE_INIT;
+            failure.message = "the task was cancelled";
+            failure.status = KMIP_STATUS_CANCELLED;
+            failure.connection_lost = true;
+            failure.nothing_was_sent = true;
+            kmip_agility_steps_answer(task->steps, NULL, 0, &failure);
             continue;
         }
         kmip_error_free(task->why);

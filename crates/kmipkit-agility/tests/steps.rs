@@ -14,8 +14,8 @@ use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Client, Error, Secret, Version};
 use kmipkit_agility::{
     Asked, Done, Encrypted, Guard, Inventory, InventoryOptions, KeyError, KeySignature, Mode, Next,
-    OldKey, Policy, ReencryptOptions, RenewOptions, RotateOptions, SendAnswer, SignWith,
-    SignatureCheck, Step, Steps, StepsError, VerifyOptions, certificates, inventory,
+    OldKey, Policy, ReencryptOptions, RenewOptions, RotateOptions, SendAnswer, SendFailure,
+    SignWith, SignatureCheck, Step, Steps, StepsError, VerifyOptions, certificates, inventory,
 };
 
 const POLICY: &str = "format: 1
@@ -204,6 +204,13 @@ fn run_steps(
     go_on(steps, next, client, fails)
 }
 
+/// The answer was lost on its way.
+fn dropped() -> SendFailure {
+    let mut why = SendFailure::new("the connection dropped");
+    why.connection_lost = true;
+    why
+}
+
 fn go_on(
     mut steps: Steps,
     mut next: Result<Next, StepsError>,
@@ -216,9 +223,9 @@ fn go_on(
             Ok(Next::Send(step)) => step,
             Ok(Next::SendTogether(both)) => {
                 let answers = if sent.len() < fails {
-                    send_both(client, &both).map_err(|error| error.to_string())
+                    send_both(client, &both).map_err(|error| SendFailure::from(&error))
                 } else {
-                    Err("the connection dropped".to_string())
+                    Err(dropped())
                 };
                 sent.extend(both.iter().map(|step| step.operation));
                 next = match &answers {
@@ -226,10 +233,7 @@ fn go_on(
                         let all = answers.iter().map(|answer| SendAnswer::Payload(answer));
                         steps.next(Some(SendAnswer::Together(&all.collect::<Vec<_>>())))
                     }
-                    Err(message) => steps.next(Some(SendAnswer::Failed {
-                        message,
-                        connection_lost: true,
-                    })),
+                    Err(why) => steps.next(Some(SendAnswer::Failed(why))),
                 };
                 continue;
             }
@@ -238,21 +242,32 @@ fn go_on(
             Err(error) => return (Err(error), sent),
         };
         // What the server refuses is an answer: the connection is still there.
-        let dropped = sent.len() >= fails;
-        let answer = if dropped {
-            Err("the connection dropped".to_string())
+        let answer = if sent.len() >= fails {
+            Err(dropped())
         } else {
-            send(client, &step).map_err(|error| error.to_string())
+            send(client, &step).map_err(|error| SendFailure::from(&error))
         };
         sent.push(step.operation);
         next = steps.next(Some(match &answer {
             Ok(payload) => SendAnswer::Payload(payload),
-            Err(message) => SendAnswer::Failed {
-                message,
-                connection_lost: dropped,
-            },
+            Err(why) => SendAnswer::Failed(why),
         }));
     }
+}
+
+#[test]
+fn common_agility_step_that_is_sent_once() {
+    let (mut client, _, guard) = with_key("dek", Version::V2_1);
+    let mut steps = guard.steps(rotation("dek", false), Version::V2_1);
+    let (mut next, mut rekeys) = (steps.next(None).unwrap(), 0);
+    while let Next::Send(step) = next {
+        let reads = [Operation::Locate, Operation::GetAttributes].contains(&step.operation);
+        assert_eq!(step.send_once, !reads, "{:?}", step.operation);
+        rekeys += usize::from(step.operation == Operation::ReKey);
+        let answer = send(&mut client, &step).unwrap();
+        next = steps.next(Some(SendAnswer::Payload(&answer))).unwrap();
+    }
+    assert_eq!(rekeys, 1);
 }
 
 #[test]
@@ -303,6 +318,7 @@ fn common_agility_task_a_request_at_a_time() {
 
     let mut steps = Steps::inventory(InventoryOptions::default(), version);
     let mut next = steps.next(None);
+    let not_today = SendFailure::new("not today");
     loop {
         let Ok(Next::Send(step)) = &next else {
             panic!("{next:?}");
@@ -314,10 +330,7 @@ fn common_agility_task_a_request_at_a_time() {
             send(&mut client, step).unwrap()
         };
         next = steps.next(Some(if found {
-            SendAnswer::Failed {
-                message: "not today",
-                connection_lost: false,
-            }
+            SendAnswer::Failed(&not_today)
         } else {
             SendAnswer::Payload(&answer)
         }));
@@ -708,10 +721,8 @@ fn a_wrong_number_of_answers_is_a_misuse() {
     };
     let mut steps = guard.steps(asked, Version::V2_1);
     let mut next = steps.next(None).unwrap();
-    let failed = SendAnswer::Failed {
-        message: "x",
-        connection_lost: true,
-    };
+    let why = dropped();
+    let failed = SendAnswer::Failed(&why);
     let mut batches = 0;
     loop {
         next = match &next {

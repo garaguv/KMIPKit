@@ -3,7 +3,7 @@
 # headers expects of the library. docs/decisions/0021-versions-and-releases.md
 # says which changes need another KMIP_AGILITY_ABI_VERSION.
 
-abi 2
+abi 3
 number KMIP_AGILITY_CHANGE_APPLIED 1
 number KMIP_AGILITY_CHANGE_AVAILABLE 4
 number KMIP_AGILITY_CHANGE_DEPRECATED 5
@@ -200,6 +200,15 @@ function kmip_agility_error_named(const kmip_agility_error *) -> const kmip_id *
 function kmip_agility_error_replaced(const kmip_agility_error *, size_t) -> const kmip_id *
 function kmip_agility_error_status(const kmip_agility_error *) -> kmip_status
 function kmip_agility_error_waiting(const kmip_agility_error *, size_t) -> const kmip_id *
+struct-sized kmip_agility_failure
+    size_t size
+    const char * message
+    kmip_bytes correlation_value
+    kmip_status status
+    uint32_t result_status
+    uint32_t result_reason
+    bool connection_lost
+    bool nothing_was_sent
 struct-sized kmip_agility_finding
     size_t size
     const char * policy
@@ -319,9 +328,10 @@ struct-sized kmip_agility_step
     uint32_t checks[2]
     const char * check_whys[2]
     void * owner
+    bool send_once
 function kmip_agility_step_free(kmip_agility_step *) -> void
 opaque kmip_agility_steps
-function kmip_agility_steps_answer(kmip_agility_steps *, const uint8_t *, size_t, const char *, bool) -> void
+function kmip_agility_steps_answer(kmip_agility_steps *, const uint8_t *, size_t, const kmip_agility_failure *) -> void
 function kmip_agility_steps_free(kmip_agility_steps *) -> void
 function kmip_agility_steps_next(kmip_agility_steps *, kmip_agility_step *, kmip_agility_error **) -> kmip_status
 opaque kmip_agility_store

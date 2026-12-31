@@ -20,10 +20,13 @@ _T = TypeVar("_T")
 class Step:
     """A `request` to send, which may have a plaintext: do not log it.
     `ephemeral`: whether its batch item says *Ephemeral*
-    (`kmipkit.Batch.ephemeral`), so that the server does not return the data."""
+    (`kmipkit.Batch.ephemeral`), so that the server does not return the data.
+    `send_once`: whether not to send it again if its answer is lost: every one that
+    is not a read (from 2.0.0 on)."""
 
     request: Request[Any]
     ephemeral: bool = False
+    send_once: bool = False
 
 
 class Asked:

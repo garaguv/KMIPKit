@@ -35,7 +35,7 @@ namespace kmipkit::agility::detail {
 /// How the requests are sent: those of a client of KMIP `version`.
 struct Sender {
     Version version{};
-    std::function<Item(const AnyRequest&)> send;
+    std::function<Item(const AnyRequest&, const CallOptions&)> send;
     std::function<Batch()> batch;
 };
 
@@ -46,7 +46,7 @@ using OnError = std::function<void(std::exception_ptr)>;
 /// The same for an asynchronous pool, whose answers come to a function: maybe before it returns.
 struct AsyncSender {
     Version version{};
-    std::function<void(const AnyRequest&, std::function<void(Item)>, OnError)> send;
+    std::function<void(const AnyRequest&, const CallOptions&, std::function<void(Item)>, OnError)> send;
     std::function<Batch()> batch;
     std::function<void(Batch&, std::function<void(BatchResults)>, OnError)> send_batch;
     std::stop_token stop;

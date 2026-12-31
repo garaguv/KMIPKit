@@ -9,6 +9,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using System.Threading;
+using System.Threading.Tasks;
 using KmipKit.Spec;
 using Xunit;
 
@@ -345,6 +346,56 @@ public class CommonCasesTest
         using Steps<Id> begun = closing.KeySteps(version, Name);
         closing.Dispose();
         Assert.Equal(newer, ByHand(begun, on.Client));
+    }
+
+    [Fact]
+    public async Task CommonAgilityNewKeyIsAskedForOnce()
+    {
+        const string Name = "csharp-common-once";
+        Item ctr = new CryptographicParameters { BlockCipherMode = Spec.BlockCipherMode.Ctr, RandomIv = true }.ToItem();
+        Retry retry = Retry.Times(2).WithAlso(Operation.ReKey, Operation.Decrypt, Operation.Encrypt);
+        foreach (string[] row in Rows("agility_new_key_is_asked_for_once"))
+        {
+            int port = int.Parse(TestServer.Get().Say("script " + row[0], "script"), CultureInfo.InvariantCulture);
+            using Connected on = MigrationTest.On(port);
+            Id old = on.Make("dek", Name);
+            await using AsyncPool pool = await AsyncPool.OpenAsync(TestServer.Get().Options(port).WithRetry(retry), 1);
+            Task<Rotated> rotated = on.Guard.RotateAsync(pool, "dek", Name);
+            if (row[1] == "ReKey")
+            {
+                await Assert.ThrowsAnyAsync<KmipException>(() => rotated);
+            }
+            else
+            {
+                await rotated;
+                await Assert.ThrowsAnyAsync<KmipException>(() => on.Guard.ReencryptAsync(
+                    pool,
+                    "dek",
+                    Name,
+                    new Encrypted(old, new byte[6], new byte[16], cryptographicParameters: ctr),
+                    new ReencryptOptions { CryptographicParameters = ctr, OldKeys = [new OldKey(old, ctr)] }));
+            }
+
+            Assert.Equal("1", TestServer.Get().Say($"sent {port} {row[1]}", "sent"));
+        }
+    }
+
+    [Fact]
+    public void CommonAgilityStepThatIsSentOnce()
+    {
+        const string Name = "csharp-common-sent-once";
+        using Connected on = MigrationTest.On(TestServer.Get().Port);
+        on.Make("dek", Name);
+        using Steps<Rotated> steps = on.Guard.RotateSteps(on.Client.Version, "dek", Name);
+        int rekeys = 0;
+        for (IReadOnlyList<Step> asked = steps.Next(); asked.Count > 0; asked = steps.Next())
+        {
+            Request request = asked[0].Request;
+            Assert.Equal(request is not (LocateRequest or GetAttributesRequest), asked[0].SendOnce);
+            rekeys += request is ReKeyRequest ? 1 : 0;
+            steps.Answer(on.Client.SendRaw(request));
+        }
+        Assert.Equal(1, rekeys);
     }
 
     [Fact]

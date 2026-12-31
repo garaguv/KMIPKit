@@ -271,13 +271,13 @@ void a_serious_failure_is_not_taken_for_another() {
         // The second request of an operation finds no memory.
         int asked = 0;
         detail::Sender second = through;
-        second.send = [&](const AnyRequest& request) {
+        second.send = [&](const AnyRequest& request, const CallOptions& call) {
             const bool counts = inventory ? std::holds_alternative<GetAttributesRequest>(request)
                                           : std::holds_alternative<LocateRequest>(request);
             if (counts && ++asked == 2) {
                 throw std::bad_alloc();
             }
-            return through.send(request);
+            return through.send(request, call);
         };
         on.make("dek", "cpp-serious-" + std::to_string(kind));
         bool thrown = false;
@@ -292,12 +292,12 @@ void a_serious_failure_is_not_taken_for_another() {
     // After the Re-key, the new key is told.
     detail::Sender after = through;
     bool made = false;
-    after.send = [&](const AnyRequest& request) {
+    after.send = [&](const AnyRequest& request, const CallOptions& call) {
         if (made) {
             throw 1;
         }
         made = std::holds_alternative<ReKeyRequest>(request);
-        return through.send(request);
+        return through.send(request, call);
     };
     const Rotated rotated = detail::rotated_of(
         Json::read(run(KMIP_AGILITY_TASK_ROTATE, "cpp-serious-one", after).json));

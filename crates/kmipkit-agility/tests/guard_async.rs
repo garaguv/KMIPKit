@@ -15,11 +15,13 @@ use std::time::Duration;
 
 use certificates::Certificates;
 use kmipkit::aio::{self, AsyncTransport, Exchange};
-use kmipkit::spec::{CryptographicAlgorithm, Operation};
+use kmipkit::client::Retry;
+use kmipkit::protocol::attributes::CryptographicParameters;
+use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, Enumeration, Operation};
 use kmipkit::{Client, ErrorKind, Version};
 use kmipkit_agility::{
-    Encrypted, Guard, InventoryOptions, KeySignature, Mode, OldKey, Policy, ReencryptOptions,
-    RotateOptions, SignWith, SignatureCheck, VerifyOptions,
+    Encrypted, Guard, InventoryOptions, KeyError, KeySignature, Mode, OldKey, Policy,
+    ReencryptOptions, RotateOptions, SignWith, SignatureCheck, VerifyOptions,
 };
 use servers::serve;
 
@@ -344,4 +346,71 @@ async fn the_asynchronous_client_renews_a_certificate_the_same() {
     })
     .await
     .unwrap();
+}
+
+/// The fields of each `data` line of the case `name`.
+fn rows(name: &str) -> Vec<Vec<&'static str>> {
+    let list = include_str!("../../../tests/common/cases.txt");
+    // By lines: the file has other ends of line on Windows.
+    let rows: Vec<Vec<&str>> = list
+        .lines()
+        .skip_while(|line| *line != format!("case {name}"))
+        .take_while(|line| !line.is_empty())
+        .filter_map(|line| line.strip_prefix("data "))
+        .map(|row| row.split(' ').collect())
+        .collect();
+    assert!(!rows.is_empty());
+    rows
+}
+
+/// The new key of a lost Re-key is known to nobody: whatever the program says of
+/// its operations, a request that is not a read goes once.
+#[tokio::test(flavor = "multi_thread")]
+async fn common_agility_new_key_is_asked_for_once() {
+    let certificates = Certificates::new();
+    let guard = Guard::new(Policy::from_yaml(POLICY).unwrap(), Mode::Enforce);
+    for row in rows("agility_new_key_is_asked_for_once") {
+        let (script, operation) = (row[0], row[1]);
+        let operation = Operation::from_wire_name(operation).unwrap();
+        let line = fake::line::Line::script(script);
+        let also = [Operation::ReKey, Operation::Decrypt, Operation::Encrypt];
+        let mut client = Client::builder("localhost")
+            .port(servers::serve_line(&certificates, &line))
+            .tls(certificates.config())
+            .version(Version::V2_1)
+            .retry(Retry::times(2).also(also))
+            .connect_async()
+            .await
+            .unwrap();
+        let made = guard
+            .create_key_async(&mut client, "payments-dek", "k")
+            .await;
+        let old = made.unwrap().unique_identifier;
+        client.activate(&old).send().await.unwrap();
+        let options = RotateOptions::default();
+        let rotated = guard
+            .rotate_async(&mut client, "payments-dek", "k", options)
+            .await;
+        assert_eq!(
+            rotated.is_err(),
+            operation == Operation::ReKey,
+            "{rotated:?}"
+        );
+        if rotated.is_ok() {
+            let ctr = CryptographicParameters {
+                block_cipher_mode: Some(BlockCipherMode::Ctr.into()),
+                random_iv: Some(true),
+                ..Default::default()
+            };
+            let its = OldKey::new(old.clone()).parameters(ctr.clone());
+            let kept = Encrypted::new(old, "a text").iv([7; 16]);
+            let kept = kept.parameters(ctr.clone());
+            let options = ReencryptOptions::default().parameters(ctr).old_key(its);
+            let again = guard.reencrypt_async(&mut client, "payments-dek", "k", &kept, &options);
+            let why = again.await.unwrap_err();
+            let lost = matches!(&why, KeyError::Client(why) if !why.nothing_was_sent());
+            assert!(lost, "{why}");
+        }
+        assert_eq!(line.sent(operation), 1, "{row:?}");
+    }
 }

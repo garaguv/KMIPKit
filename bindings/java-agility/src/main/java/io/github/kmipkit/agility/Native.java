@@ -56,7 +56,7 @@ final class Native {
     static final String NAME = "kmipkit_agility_c";
 
     /** The binary interface this jar is written for: {@code KMIP_AGILITY_ABI_VERSION}. */
-    static final int ABI = 2;
+    static final int ABI = 3;
 
     private static final Linker LINKER = Linker.nativeLinker();
 
@@ -277,7 +277,14 @@ final class Native {
         JAVA_BOOLEAN.withName("ephemeral"), MemoryLayout.paddingLayout(7), ADDRESS.withName("next"),
         ADDRESS.withName("encrypted"), MemoryLayout.sequenceLayout(2, ADDRESS).withName("signatures"),
         MemoryLayout.sequenceLayout(2, JAVA_INT).withName("checks"),
-        MemoryLayout.sequenceLayout(2, ADDRESS).withName("check_whys"), ADDRESS.withName("owner"));
+        MemoryLayout.sequenceLayout(2, ADDRESS).withName("check_whys"), ADDRESS.withName("owner"),
+        JAVA_BOOLEAN.withName("send_once"), MemoryLayout.paddingLayout(7));
+
+    static final StructLayout WHY = MemoryLayout.structLayout(
+        JAVA_LONG.withName("size"), ADDRESS.withName("message"), BYTES.withName("correlation_value"),
+        JAVA_INT.withName("status"), JAVA_INT.withName("result_status"), JAVA_INT.withName("result_reason"),
+        JAVA_BOOLEAN.withName("connection_lost"), JAVA_BOOLEAN.withName("nothing_was_sent"),
+        MemoryLayout.paddingLayout(2));
 
     static final StructLayout CONNECTION = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), ADDRESS.withName("host"), JAVA_SHORT.withName("port"),
@@ -636,7 +643,7 @@ final class Native {
     static final MethodHandle STEPS_NEXT = function("kmip_agility_steps_next",
         of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle STEPS_ANSWER = function("kmip_agility_steps_answer",
-        ofVoid(ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, JAVA_BOOLEAN));
+        ofVoid(ADDRESS, ADDRESS, JAVA_LONG, ADDRESS));
     static final MethodHandle STEP_FREE = function("kmip_agility_step_free", ofVoid(ADDRESS));
     static final MethodHandle STEPS_FREE = function("kmip_agility_steps_free", ofVoid(ADDRESS));
 

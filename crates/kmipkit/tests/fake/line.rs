@@ -91,6 +91,7 @@ impl Line {
     pub fn script(script: &str) -> Line {
         let mut server = FakeServer::new(&[Version::V2_1]);
         server.wraps = Wraps::Well;
+        server.authenticates = true;
         let line = Line::new(server);
         for step in script.split(',') {
             let mut words = step.split(':');

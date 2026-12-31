@@ -193,7 +193,7 @@ def test_the_library_a_wheel_carries_is_found(
     # One of another ABI is refused, with its file and both numbers.
     monkeypatch.setattr(_ffi, "_library", None)
     monkeypatch.setattr(_ffi, "ABI", 99)
-    with pytest.raises(OSError, match=r"_agility_c\S* has ABI 2 .* needs ABI 99"):
+    with pytest.raises(OSError, match=r"_agility_c\S* has ABI 3 .* needs ABI 99"):
         _ffi.load_library(bundled)
 
 

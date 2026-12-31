@@ -140,7 +140,7 @@ export const kmip_agility_renewal = {
 } as const;
 
 export const kmip_agility_step = {
-  size: 176,
+  size: 184,
   fields: {
     size: [0, 'z'],
     operation: [8, 'u'],
@@ -166,6 +166,21 @@ export const kmip_agility_step = {
     check_whys_0: [152, 'p'],
     check_whys_1: [160, 'p'],
     owner: [168, 'p'],
+    send_once: [176, 'b'],
+  },
+} as const;
+
+export const kmip_agility_failure = {
+  size: 48,
+  fields: {
+    size: [0, 'z'],
+    message: [8, 'p'],
+    correlation_value: [16, ffi.kmip_bytes],
+    status: [32, 'u'],
+    result_status: [36, 'u'],
+    result_reason: [40, 'u'],
+    connection_lost: [44, 'b'],
+    nothing_was_sent: [45, 'b'],
   },
 } as const;
 
@@ -328,7 +343,7 @@ export interface Functions {
   kmip_agility_inventory_start_with(guard: Memory, options: Memory, version: number, out: Memory, error: Memory): number;
   kmip_agility_certificates_start_with(withinSeconds: bigint, options: Memory, version: number, out: Memory, error: Memory): number;
   kmip_agility_renewal_start(renewal: Memory, version: number, out: Memory, error: Memory): number;
-  kmip_agility_steps_answer(steps: Memory, payload: Memory, payloadLen: number | bigint, failure: Memory, connectionLost: boolean): undefined;
+  kmip_agility_steps_answer(steps: Memory, payload: Memory, payloadLen: number | bigint, failure: Memory): undefined;
   kmip_agility_steps_next(steps: Memory, out: Memory, error: Memory): number;
   kmip_agility_steps_free(steps: Memory): undefined;
   kmip_agility_inventory_export(inventory: Memory, format: number, out: Memory, error: Memory): number;
@@ -379,7 +394,7 @@ export interface Functions {
   kmip_agility_central_free(central: Memory): undefined;
 }
 
-export const KMIP_AGILITY_ABI_VERSION = 2;
+export const KMIP_AGILITY_ABI_VERSION = 3;
 export const KMIP_AGILITY_STATUS_INVALID_POLICY = 120;
 export const KMIP_AGILITY_STATUS_IO = 121;
 export const KMIP_AGILITY_STATUS_SIGNATURE = 122;

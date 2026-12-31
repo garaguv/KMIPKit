@@ -302,6 +302,14 @@ impl<'c, C> Batch<'c, C> {
         self
     }
 
+    /// Sends the message once, as [`CallOptions::once`](super::CallOptions::once)
+    /// does with a request. For the crates of this library.
+    #[doc(hidden)]
+    pub fn once(mut self) -> Self {
+        self.requests.once = true;
+        self
+    }
+
     /// Lets the server perform the requests in any order, and not in the
     /// one they were added in (the *Batch Order Option*, false): for
     /// requests that do not depend on one another. None of them may name
