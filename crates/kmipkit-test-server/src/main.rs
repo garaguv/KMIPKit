@@ -91,6 +91,12 @@
 //! those operations (*Permission Denied*), if any, and is answered with `asks <port>`:
 //! what the tests of the health checks ask.
 //!
+//! The line `script <steps>` starts, each time, a server that fails as the steps say
+//! (`fake::line::Line::script`): `Create:Defers:2,Poll:LostAfter` answers a Create
+//! later, after two Polls that say that it is not done, the first of them lost. It is
+//! answered with `script <port>`, and `sent <port> <operation>` with `sent <n>`, how
+//! many requests of that operation it was sent: what the tests of waiting ask.
+//!
 //! The line `first-alone` starts, each time, a server like the first whose *Locate*
 //! gives one object at most and says how many there are, and which takes a *Name* that
 //! another object has, and is answered with `first-alone <port>`: what the tests of the
@@ -263,12 +269,14 @@ mod servers;
 #[path = "../../kmipkit/tests/watching/mod.rs"]
 mod watching;
 
+use std::collections::HashMap;
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::{env, fs, io};
 
+use fake::line::Line;
 use fake::moving::Moves;
 use fake::wrapping::{CLOUD_KEY, Wraps};
 use kmipkit::Version;
@@ -384,6 +392,7 @@ fn main() {
     let mut authorities: Vec<servers::Server> = Vec::new();
     let mut scenarios: Vec<deviant::Scenario> = Vec::new();
     out.flush().unwrap();
+    let mut scripts = HashMap::new();
     for line in io::stdin().lock().lines() {
         let Ok(line) = line else {
             break;
@@ -590,6 +599,18 @@ fn main() {
                 let settings = state.settings.as_ref().expect("a server of `settings`");
                 let now = if settings.kept() { "kept" } else { "changed" };
                 format!("settings-of {} {now}", settings.changes)
+            }
+            Some(("script", steps)) => {
+                let line = Line::script(steps);
+                let port = servers::serve_line(&certificates, &line);
+                write("wrapping-key.pem", CLOUD_KEY.public_key_to_pem().unwrap());
+                scripts.insert(port.to_string(), line);
+                format!("script {port}")
+            }
+            Some(("sent", words)) => {
+                let (port, operation) = words.split_once(' ').expect("a port and an operation");
+                let operation = Operation::from_wire_name(operation).expect("an operation");
+                format!("sent {}", scripts[port].sent(operation))
             }
             Some(("wraps", how)) => {
                 let server = servers::serve(&certificates, 0);

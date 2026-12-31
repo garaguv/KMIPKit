@@ -190,6 +190,9 @@ pub struct TlsConfig {
     /// unless told otherwise); `None` sets no bound beyond `timeout` for
     /// each step.
     exchange_timeout: Option<Duration>,
+    /// When opening the connection has to end, whatever the others say. It is of
+    /// one opening: no connection keeps it.
+    until: Option<Instant>,
     minimum_version: TlsVersion,
     maximum_version: Option<TlsVersion>,
     reuse_sessions: bool,
@@ -239,6 +242,7 @@ impl TlsConfig {
             timeout: Some(DEFAULT_TIMEOUT),
             connect_timeout: None,
             exchange_timeout: Some(DEFAULT_EXCHANGE_TIMEOUT),
+            until: None,
             minimum_version: TlsVersion::Tls12,
             maximum_version: None,
             reuse_sessions: true,
@@ -534,8 +538,14 @@ impl TlsConfig {
     }
 
     /// How long a whole exchange may take.
-    pub(super) fn time_for_exchange(&self) -> Option<Duration> {
+    pub(crate) fn time_for_exchange(&self) -> Option<Duration> {
         self.exchange_timeout
+    }
+
+    /// The same, to open a connection before `until`.
+    pub(crate) fn opened_by(mut self, until: Option<Instant>) -> TlsConfig {
+        self.until = until;
+        self
     }
 
     /// How long opening the connection may take.
@@ -625,7 +635,7 @@ impl TlsConfig {
         check_address(host, port)?;
         self.check_timeouts()?;
         let mut session = self.session(host)?;
-        let tcp = connect_tcp(host, port, self.time_to_connect())?;
+        let tcp = connect_tcp(host, port, self.time_to_connect(), self.until)?;
         tcp.set_read_timeout(self.timeout)?;
         tcp.set_write_timeout(self.timeout)?;
         tcp.set_nodelay(true)?;
@@ -633,7 +643,8 @@ impl TlsConfig {
         // As a whole, not for each read: a server that sends a byte now and
         // then does not hold the connection open.
         let mut socket = Socket::new(tcp);
-        socket.set_deadline(deadline(self.timeout))?;
+        let ends = deadline(self.timeout);
+        socket.set_deadline(ends.into_iter().chain(self.until).min())?;
         *offer = sessions::begin(&mut session, self.server(host, port), may_offer);
         let mut stream = session
             .connect(socket)
@@ -2050,16 +2061,32 @@ pub(super) fn unresolved(host: &str, error: io::Error) -> io::Error {
 
 /// Connects to the first address of `host` that accepts. A failure names
 /// where it was connecting to ([`super::Opening`]).
-fn connect_tcp(host: &str, port: u16, timeout: Option<Duration>) -> Result<TcpStream, Error> {
-    connect_tcp_once(host, port, timeout).map_err(|error| super::opening(host, port, error))
+/// `timeout` is for each address of the host, and `until` for them all.
+fn connect_tcp(
+    host: &str,
+    port: u16,
+    timeout: Option<Duration>,
+    until: Option<Instant>,
+) -> Result<TcpStream, Error> {
+    connect_tcp_once(host, port, timeout, until).map_err(|error| super::opening(host, port, error))
 }
 
-fn connect_tcp_once(host: &str, port: u16, timeout: Option<Duration>) -> Result<TcpStream, Error> {
+fn connect_tcp_once(
+    host: &str,
+    port: u16,
+    timeout: Option<Duration>,
+    until: Option<Instant>,
+) -> Result<TcpStream, Error> {
     let mut last_error = None;
     let addresses = (host, port)
         .to_socket_addrs()
         .map_err(|error| unresolved(host, error))?;
     for address in addresses {
+        let left = until.map(|until| until.saturating_duration_since(Instant::now()));
+        if left.is_some_and(|left| left.is_zero()) {
+            return Err(Error::Io(std::io::ErrorKind::TimedOut.into()));
+        }
+        let timeout = timeout.into_iter().chain(left).min();
         let attempt = match timeout {
             Some(timeout) => TcpStream::connect_timeout(&address, timeout),
             None => TcpStream::connect(address),

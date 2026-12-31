@@ -102,7 +102,8 @@ written by hand anywhere in the binding.
 `go-agility`, whose store makes a connection of its own; a program has no use
 for it. From 1.4.0 on. So are, from 1.6.0 on, `Client.WithRelay`, which gives it a client for that
 store (`kmip_client_relay`); `LogsToo`, which has its logs go where `EnableLogging` says; and
-`LoadedToo`, which gives it the vendors and the profiles that the program loads (`kmip_loaded_also`).
+`LoadedToo`, which gives it the vendors and the profiles that the program loads (`kmip_loaded_also`). From 2.0.0 on,
+`CallOnce` and `BatchOnce` too, for a request that is one of several and is never to be sent twice.
 
 ## How it is tested
 

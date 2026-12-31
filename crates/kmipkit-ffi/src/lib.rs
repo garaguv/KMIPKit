@@ -64,3 +64,4 @@ pub mod structures;
 pub mod tape;
 pub mod transfer;
 pub mod types;
+pub mod wait;

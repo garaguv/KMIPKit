@@ -63,6 +63,7 @@ if TYPE_CHECKING:
     from ._convert import Structure
     from .batch import Batch, BatchResults
     from .client import DetectedProfile, Event, Options, RequestHook, Trace, Verdict
+    from .operations import PollResponse
 
 _R = TypeVar("_R", bound=Response)
 
@@ -1196,6 +1197,33 @@ class AsyncPool(_Changeable, AsyncOperations):
         finally:
             keep.wipe()
         response: DestroyResponse = await _waited(future)
+        return response
+
+    async def wait_for(
+        self,
+        value: bytes,
+        *,
+        seconds: float | None,
+        every: float | None = None,
+        silence: float | None = 60,
+        call: Call | None = None,
+    ) -> PollResponse:
+        """`Client.wait_for` without blocking: each *Poll* takes a connection of
+        the pool, and gives it back before the pause. To cancel the task stops
+        the wait. From 2.0.0 on."""
+        from .operations import PollResponse
+
+        data, wait, sent, keep = _convert.wait_to_c(value, seconds, every, silence, call)
+        try:
+            future = self._submit(
+                PollResponse,
+                lambda pool, ticket, error: _lib().kmip_async_wait_for(
+                    pool, data.data, data.len, byref(wait), sent, _COMPLETION, ticket, error
+                ),
+            )
+        finally:
+            keep.wipe()
+        response: PollResponse = await _waited(future)
         return response
 
     def batch(self) -> Batch:

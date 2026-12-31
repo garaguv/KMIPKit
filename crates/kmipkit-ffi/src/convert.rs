@@ -39,6 +39,15 @@ pub struct kmip_id {
     pub number: i32,
 }
 
+impl kmip_id {
+    /// No identifier.
+    pub(crate) const NONE: kmip_id = kmip_id {
+        text: std::ptr::null(),
+        kind: KMIP_ID_TEXT,
+        number: 0,
+    };
+}
+
 /// The identifier is `text`: what a server returned.
 pub const KMIP_ID_TEXT: u32 = 0;
 /// A *Reference* (KMIP 3.0).
@@ -471,11 +480,7 @@ pub(crate) mod put {
     type Put<T> = Result<T, Failure>;
     type Owner<'a> = &'a mut kmip_owner;
 
-    const NO_ID: kmip_id = kmip_id {
-        text: ptr::null(),
-        kind: KMIP_ID_TEXT,
-        number: 0,
-    };
+    const NO_ID: kmip_id = kmip_id::NONE;
 
     pub(crate) fn value<T: Copy>(rust: &T, _: Owner<'_>, _: Context) -> Put<T> {
         Ok(*rust)

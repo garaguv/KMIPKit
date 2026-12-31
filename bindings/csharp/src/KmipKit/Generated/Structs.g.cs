@@ -50,6 +50,30 @@ internal unsafe struct KmipBuffer
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipId
+{
+    public nint Text;
+    public uint Kind;
+    public int Number;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipIdList
+{
+    public nint Items;
+    public nuint Count;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipData
+{
+    public nint Data;
+    public nuint Len;
+    public uint Kind;
+    public int Number;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal unsafe struct KmipLoadProblem
 {
     public nuint Size;
@@ -57,6 +81,42 @@ internal unsafe struct KmipLoadProblem
     public nuint Column;
     public nint Key;
     public nint Message;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipDone
+{
+    public nuint Size;
+    public uint Operation;
+    public byte HasObject;
+    public KmipId Object;
+    public byte Sure;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipDoneList
+{
+    public nint Items;
+    public nuint Count;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipLeft
+{
+    public nuint Size;
+    public byte HasObject;
+    public KmipId Object;
+    public nint Name;
+    public uint ObjectType;
+    public byte Sure;
+    public nint Why;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipLeftList
+{
+    public nint Items;
+    public nuint Count;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -91,30 +151,11 @@ internal unsafe struct KmipErrorValues
     public byte Missing;
     public byte Unexpected;
     public nint Setting;
-}
-
-[StructLayout(LayoutKind.Sequential)]
-internal unsafe struct KmipId
-{
-    public nint Text;
-    public uint Kind;
-    public int Number;
-}
-
-[StructLayout(LayoutKind.Sequential)]
-internal unsafe struct KmipIdList
-{
-    public nint Items;
-    public nuint Count;
-}
-
-[StructLayout(LayoutKind.Sequential)]
-internal unsafe struct KmipData
-{
-    public nint Data;
-    public nuint Len;
-    public uint Kind;
-    public int Number;
+    public byte Interrupted;
+    public uint During;
+    public byte MayRepeat;
+    public KmipDoneList Done;
+    public KmipLeftList Left;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -440,6 +481,18 @@ internal unsafe struct KmipCall
     public nint ClientCorrelationValue;
     public nint HeaderFields;
     public KmipItemList MessageExtensions;
+    public byte SendOnce;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipWait
+{
+    public nuint Size;
+    public long UpToMs;
+    public long EveryMs;
+    public long SilenceMs;
+    public nint Stop;
+    public nint StopUser;
 }
 
 [StructLayout(LayoutKind.Sequential)]

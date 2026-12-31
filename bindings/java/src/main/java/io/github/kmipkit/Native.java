@@ -4315,7 +4315,7 @@ final class Native {
      * Takes back what was said of how the batch is sent, as if nothing had been:
      * {@code kmip_batch_set_error_continuation}, {@code kmip_batch_set_asynchronous},
      * {@code kmip_batch_set_any_order} and {@code kmip_batch_set_call}, but for its
-     * {@code values_as_given}, which is of the requests. Its requests stay as they are.
+     * {@code values_as_given} and {@code send_once}, which are of the requests. Its requests stay as they are.
      * For a batch that is sent again after an attempt that sent nothing, and in
      * another way. From 1.6.0 on.
      */
@@ -5378,6 +5378,30 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ASYNC_WAIT_FOR =
+        Library.function("kmip_async_wait_for", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_wait_for} without waiting: {@code value}, {@code wait} and {@code call} are its own, and
+     * are read before this returns. Each <em>Poll</em> takes a connection of the pool, and
+     * gives it back before the pause. {@code completion} is called with {@code user} on the thread
+     * of the pool when the answer comes, or the wait ends: if it went well, its
+     * {@code response} is a {@code const kmip_poll_response *}.
+     *
+     * {@code kmip_async_pool_cancel} stops the wait, and closes the connection of a <em>Poll</em>
+     * under way: it ends with {@code KMIP_STATUS_CANCELLED} and the value. The {@code stop} of
+     * {@code wait} is not asked. From 2.0.0 on.
+     *
+     * Only in a library built with its feature {@code async} (the default).
+     */
+    static int kmip_async_wait_for(MemorySegment poolPointer, MemorySegment value, long valueLen, MemorySegment wait, MemorySegment call, MemorySegment completion, MemorySegment user, MemorySegment error) {
+        try {
+            return (int) KMIP_ASYNC_WAIT_FOR.invokeExact(poolPointer, value, valueLen, wait, call, completion, user, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ASYNC_DETECT_PROFILE =
         Library.function("kmip_async_detect_profile", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
@@ -6371,6 +6395,63 @@ final class Native {
     static int kmip_item_to_pem(MemorySegment object, MemorySegment out, MemorySegment error) {
         try {
             return (int) KMIP_ITEM_TO_PEM.invokeExact(object, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_WAIT_FOR =
+        Library.function("kmip_wait_for", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Waits for the answer of a request that the server performs asynchronously:
+     * {@code value} is the one of {@code kmip_error_correlation_value} of a
+     * {@code KMIP_STATUS_PENDING}, and {@code wait} says how long, from {@code KMIP_WAIT_INIT}. A
+     * convenience of this library over <em>Poll</em>, not an operation of KMIP.
+     *
+     * It sends <em>Poll</em> until the server has the answer, which fills {@code polled}, from
+     * {@code KMIP_POLL_RESPONSE_INIT} and freed with {@code kmip_response_free}. {@code call} says what
+     * each <em>Poll</em> is sent with, or null; an asynchronous indicator, extensions and
+     * {@code values_as_given} are of one request, and are refused.
+     *
+     * <strong>Every error has the value</strong> ({@code kmip_error_correlation_value}), to wait again
+     * with. {@code KMIP_STATUS_PENDING}: the time ended and the server had not done it.
+     * {@code KMIP_STATUS_CANCELLED}: {@code stop} said true. Any other has {@code interrupted} in
+     * {@code kmip_error_get_values}: if {@code done} has a <em>Poll</em>, the answer may have been lost
+     * with it. A <em>Poll</em> is never sent again by {@code retry_also}.
+     *
+     * <pre>{@code
+     * kmip_wait wait = KMIP_WAIT_INIT;
+     * wait.up_to_ms = 60000;
+     * kmip_poll_response polled = KMIP_POLL_RESPONSE_INIT;
+     * if (kmip_error_status(error) == KMIP_STATUS_PENDING) {
+     *     kmip_bytes value = kmip_error_correlation_value(error);
+     *     kmip_wait_for(client, value.data, value.len, &wait, NULL, &polled, &failure);
+     * }
+     * }</pre>
+     *
+     * Fails with {@code KMIP_STATUS_INVALID_ARGUMENT}, and sends nothing, if {@code client} or
+     * {@code wait} is null, {@code up_to_ms} is 0, or {@code polled} does not come from its {@code _INIT}
+     * macro. From 2.0.0 on.
+     */
+    static int kmip_wait_for(MemorySegment client, MemorySegment value, long valueLen, MemorySegment wait, MemorySegment call, MemorySegment polled, MemorySegment error) {
+        try {
+            return (int) KMIP_WAIT_FOR.invokeExact(client, value, valueLen, wait, call, polled, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_POOL_WAIT_FOR =
+        Library.function("kmip_pool_wait_for", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_wait_for} with the clients of a pool: each <em>Poll</em> takes one, and gives it
+     * back before the pause. From 2.0.0 on.
+     */
+    static int kmip_pool_wait_for(MemorySegment poolPointer, MemorySegment value, long valueLen, MemorySegment wait, MemorySegment call, MemorySegment polled, MemorySegment error) {
+        try {
+            return (int) KMIP_POOL_WAIT_FOR.invokeExact(poolPointer, value, valueLen, wait, call, polled, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -8452,6 +8533,16 @@ final class Native {
         FunctionDescriptor.ofVoid(ADDRESS, ADDRESS);
 
     /**
+     * Stops the wait when it answers true: it is asked with {@code stop_user} before
+     * each <em>Poll</em> and at least every 100 ms of a pause, on the thread of the call,
+     * and may not use the client. A <em>Poll</em> under way ends by its own limit. Null:
+     * nothing stops it. {@code kmip_async_wait_for} does not ask it: there it is
+     * {@code kmip_async_pool_cancel}.
+     */
+    static final FunctionDescriptor KMIP_WAIT_STOP =
+        FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS);
+
+    /**
      * Starts sending one request message (in TTLV, or in {@code encoding}) and
      * returns without waiting for the answer: it is called on the thread of the pool, where every
      * request of the pool advances. The answer is given with
@@ -8910,6 +9001,7 @@ final class Native {
         "kmip_async_request_validate",
         "kmip_async_request_preview",
         "kmip_async_retire",
+        "kmip_async_wait_for",
         "kmip_async_detect_profile",
         "kmip_async_batch_new",
         "kmip_async_batch_send",
@@ -8958,6 +9050,8 @@ final class Native {
         "kmip_register_request_set_certificate",
         "kmip_item_to_der",
         "kmip_item_to_pem",
+        "kmip_wait_for",
+        "kmip_pool_wait_for",
         "kmip_profile_detect",
         "kmip_profile_identify",
         "kmip_detected_vendor_identification",

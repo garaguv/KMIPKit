@@ -9,6 +9,7 @@
 export { Client } from './client.ts';
 export { relay } from './client.ts';
 export * from './convert.ts';
+export { sendOnce } from './core.ts';
 export {
   attempt,
   attemptOff,

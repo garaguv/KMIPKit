@@ -439,8 +439,8 @@ type ErrorValues struct {
 	// Problem is what is wrong, alone: with a value of an item, a JSON or
 	// XML document or a profile.
 	Problem string
-	// Step is what the wrapping of a key for a cloud was doing when it
-	// failed. The other values are those of that failure.
+	// Step is what a call of several requests was doing when it stopped, and
+	// how to go on (Interrupted). The other values are those of that failure.
 	Step string
 	// ProfileFile: a profile was refused, and this is its file, if it was
 	// read from one.
@@ -460,6 +460,46 @@ type ErrorValues struct {
 	// field in C ("key_passphrase"), the same word in every language. From
 	// 1.5.0 on.
 	Setting string
+	// Interrupted is whether a call of several requests stopped after one of
+	// them did something, or may have: the next four say what. From 2.0.0 on.
+	Interrupted bool
+	// During is the request that did not go well; 0 for any other failure.
+	// From 2.0.0 on.
+	During Operation
+	// MayRepeat is whether making the same call again can do nothing twice.
+	// From 2.0.0 on.
+	MayRepeat bool
+	// Done is what was done to objects of the program, in order. From 2.0.0 on.
+	Done []Done
+	// Left is what the call made and is in the server, or may be. From 2.0.0
+	// on.
+	Left []Left
+}
+
+// Done is something a call of several requests did to an object of the program
+// (ErrorValues.Done). From 2.0.0 on.
+type Done struct {
+	// Operation is what was asked for.
+	Operation Operation
+	// Object is the object; nil if it is of none.
+	Object *ID
+	// Sure is false if its answer did not come.
+	Sure bool
+}
+
+// Left is something a call of several requests made and could not take away
+// (ErrorValues.Left). From 2.0.0 on.
+type Left struct {
+	// Object is its identifier; nil if it is not known: look for its name.
+	Object *ID
+	// Name is its Name, if the call gave it one.
+	Name string
+	// ObjectType is what it is.
+	ObjectType ObjectType
+	// Sure is false if it may exist, now or in a while.
+	Sure bool
+	// Why is why it was not taken away.
+	Why string
 }
 
 // TTLVProblem is what is wrong with the TTLV of a message
@@ -527,6 +567,9 @@ func getErrorValues(failure *C.kmip_error) *ErrorValues {
 		Missing:             bool(v.missing),
 		Unexpected:          bool(v.unexpected),
 		Setting:             goText(v.setting),
+		Interrupted:         bool(v.interrupted),
+		During:              Operation(v.during),
+		MayRepeat:           bool(v.may_repeat),
 		Waited:              -1,
 	}
 	if v.waited_ms >= 0 {
@@ -534,6 +577,23 @@ func getErrorValues(failure *C.kmip_error) *ErrorValues {
 	}
 	for _, tag := range unsafe.Slice(v.unreadable_attributes.items, int(v.unreadable_attributes.count)) {
 		values.UnreadableAttributes = append(values.UnreadableAttributes, Tag(tag))
+	}
+	object := func(has C.bool, id C.kmip_id) *ID {
+		if !has {
+			return nil
+		}
+		return ptrTo(getID(id))
+	}
+	for _, d := range unsafe.Slice(v.done.items, int(v.done.count)) {
+		values.Done = append(values.Done, Done{
+			Operation: Operation(d.operation), Object: object(d.has_object, d.object), Sure: bool(d.sure),
+		})
+	}
+	for _, l := range unsafe.Slice(v.left.items, int(v.left.count)) {
+		values.Left = append(values.Left, Left{
+			Object: object(l.has_object, l.object), Name: goText(l.name),
+			ObjectType: ObjectType(l.object_type), Sure: bool(l.sure), Why: goText(l.why),
+		})
 	}
 	return values
 }

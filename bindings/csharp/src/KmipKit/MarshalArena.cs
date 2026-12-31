@@ -436,6 +436,7 @@ internal sealed unsafe class MarshalArena : IDisposable
         ptr->Asynchronous = call.Asynchronous ?? 0;
         ptr->Extensions = WriteItems(call.Extensions);
         ptr->ValuesAsGiven = call.ValuesAsGiven ? (byte)1 : (byte)0;
+        ptr->SendOnce = call.SendOnce ? (byte)1 : (byte)0;
         ptr->TagNames = (uint)(call.TagNames ?? 0);
         ptr->EnumerationNames = (uint)(call.EnumerationNames ?? 0);
         ptr->MaskNames = (uint)(call.MaskNames ?? 0);

@@ -9,7 +9,7 @@ use std::io;
 use std::mem::take;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::time::Duration;
+use std::time::Instant;
 
 use zeroize::Zeroizing;
 
@@ -354,9 +354,7 @@ impl Client {
         mut message: RequestMessage,
         options: &CallOptions,
     ) -> Result<Ttlv, Error> {
-        let (response, _raw) = self
-            .round_trip(&mut message, &options.settings, options.timeout)
-            .await?;
+        let (response, _raw) = self.round_trip(&mut message, options).await?;
         self.core.payload(&message, &response, &options.settings)
     }
 
@@ -417,7 +415,7 @@ impl Client {
         let sent = asked?;
         let naming = self.core.naming_for(&options.settings);
         let ids = self.core.scope().0;
-        let carrying = self.carry(message, false, naming.as_ref(), options.timeout);
+        let carrying = self.carry(message, false, naming.as_ref(), options);
         let received = logging::scoped(ids, carrying)
             .await
             .map_err(|error| self.core.lifted(error, &options.settings))?;
@@ -471,9 +469,7 @@ impl Client {
         options: &CallOptions,
     ) -> Result<O::Response, Error> {
         let mut message = self.core.message(request, authenticated, options)?;
-        let (response, raw) = self
-            .round_trip(&mut message, &options.settings, options.timeout)
-            .await?;
+        let (response, raw) = self.round_trip(&mut message, options).await?;
         self.core
             .answer::<O>(&message, &response, &raw, &options.settings)
     }
@@ -484,13 +480,13 @@ impl Client {
     async fn round_trip(
         &mut self,
         message: &mut RequestMessage,
-        settings: &Settings,
-        limit: Option<Option<Duration>>,
+        options: &CallOptions,
     ) -> Result<(ResponseMessage, RawMessages), Error> {
+        let settings = &options.settings;
         // A call whose future was dropped did not end its number.
         self.core.calls.forget();
         let _running = Running::of(self.lent.as_ref(), self.taken)?;
-        core::check_limit(limit)?;
+        core::check_limit(options.timeout)?;
         let asked = self.core.ask_hook(message);
         // A hook may cancel its request, which then has not left, whatever
         // the hook said of it.
@@ -498,11 +494,16 @@ impl Client {
             tokio::task::yield_now().await;
         }
         asked?;
-        let outgoing = self.core.outgoing(message)?;
+        let outgoing = self.core.outgoing(message, options.once)?;
         let naming = self.core.naming_for(settings);
         // What the transport logs is about this call.
         let ids = self.core.scope().0;
-        let carrying = self.carry(&outgoing.bytes, outgoing.repeatable, naming.as_ref(), limit);
+        let carrying = self.carry(
+            &outgoing.bytes,
+            outgoing.repeatable,
+            naming.as_ref(),
+            options,
+        );
         let received = logging::scoped(ids, carrying)
             .await
             .map_err(|error| self.core.lifted(error, settings))?;
@@ -518,11 +519,11 @@ impl Client {
         request: &[u8],
         repeatable: bool,
         naming: Option<&Naming>,
-        limit: Option<Option<Duration>>,
+        options: &CallOptions,
     ) -> Result<Received, transport::Error> {
         let (mut failures, mut reached) = (0, None);
         loop {
-            let exchanged = self.carry_once(request, naming, limit).await;
+            let exchanged = self.carry_once(request, naming, options).await;
             self.core.sent += u64::from(!matches!(&exchanged, Err((_, false))));
             // After a failure that leaves it usable too.
             let closes = self.core.connection == Connection::PerRequest
@@ -552,7 +553,8 @@ impl Client {
                 }
             };
             let may_repeat = self.connector.is_some() && (repeatable || !sent);
-            match self.core.repeat_after(&error, may_repeat, &mut failures) {
+            let again = (self.core).repeat_after(&error, may_repeat, &mut failures, options.until);
+            match again {
                 Some(pause) => {
                     if sent {
                         reached = Some(error);
@@ -564,14 +566,22 @@ impl Client {
         }
     }
 
+    /// An error of a request that did not leave, if it is late.
+    fn in_time(&self, until: Option<Instant>) -> Result<(), (transport::Error, bool)> {
+        let left = core::in_time(until, self.connector.as_deref());
+        left.map(drop).map_err(|error| (error, false))
+    }
+
     /// One exchange. With the error, whether the request may have reached
     /// the server.
     async fn carry_once(
         &mut self,
         request: &[u8],
         naming: Option<&Naming>,
-        limit: Option<Option<Duration>>,
+        options: &CallOptions,
     ) -> Result<Received, (transport::Error, bool)> {
+        let limit = options.timeout;
+        self.in_time(options.until)?;
         // The connection is out of the client while the exchange is under
         // way, and goes back only once the exchange ends in a known state.
         // If the future is dropped half way (a timeout, `select!`), the
@@ -597,12 +607,15 @@ impl Client {
                     .as_ref()
                     .ok_or((core::connection_lost(), false))?;
                 connector.reopening(&self.core);
-                connector
-                    .open_async()
-                    .await
-                    .map_err(|error| (error, false))?
+                let opened = connector.open_async_by(options.until);
+                opened.await.map_err(|error| (error, false))?
             }
         };
+        // It may have taken all the time to open it.
+        if let Err(late) = self.in_time(options.until) {
+            self.transport = Some(transport);
+            return Err(late);
+        }
         if let Some(limit) = limit {
             transport.limit_next_exchange(limit);
         }
@@ -617,8 +630,10 @@ impl Client {
             Some(naming) => transport.exchange_naming(request, naming),
             None => transport.exchange_keeping_text(request),
         };
-        let exchanged = match limit {
-            Some(limit) => tokio::time::timeout(limit, exchange)
+        let ends = limit.and_then(|limit| Instant::now().checked_add(limit));
+        let ends = ends.into_iter().chain(options.until).min();
+        let exchanged = match ends {
+            Some(ends) => tokio::time::timeout_at(ends.into(), exchange)
                 .await
                 .unwrap_or_else(|_| Err(transport::Error::Io(io::ErrorKind::TimedOut.into()))),
             None => exchange.await,
@@ -757,9 +772,13 @@ impl Client {
         // Looked at if this future is dropped too.
         let mut sending = Sending(sealed, Arc::clone(&self.sent));
         let sealed = &mut sending.0;
-        let answer = self
-            .round_trip(&mut sealed.message, settings, sealed.timeout)
-            .await;
+        let options = CallOptions {
+            settings: *settings,
+            timeout: sealed.timeout,
+            once: sealed.once,
+            ..CallOptions::new()
+        };
+        let answer = self.round_trip(&mut sealed.message, &options).await;
         if matches!(&answer, Err(error) if error.nothing_was_sent()) {
             self.sent.store(false, Ordering::Relaxed);
         }
@@ -780,6 +799,21 @@ impl Drop for Sending<'_> {
 }
 
 impl ClientBuilder {
+    /// [`open_async`](ClientBuilder::open_async), before `until` if it is said.
+    async fn open_async_by(
+        &self,
+        until: Option<Instant>,
+    ) -> Result<Box<dyn AsyncTransport>, transport::Error> {
+        let Some(until) = until else {
+            return self.open_async().await;
+        };
+        let opened = tokio::time::timeout_at(until.into(), self.open_async()).await;
+        opened.unwrap_or_else(|_| {
+            let late = transport::Error::Io(io::ErrorKind::TimedOut.into());
+            Err(transport::opening(&self.host, self.port, late))
+        })
+    }
+
     /// Opens the connection for an asynchronous client, without sending
     /// anything.
     async fn open_async(&self) -> Result<Box<dyn AsyncTransport>, transport::Error> {
@@ -800,6 +834,19 @@ impl ClientBuilder {
                     .with_encoding(self.encoding)
                     .with_naming(names),
             ),
+        })
+    }
+
+    /// [`connect_async`](ClientBuilder::connect_async), before `until` if it is said.
+    async fn connect_async_by(self, until: Option<Instant>) -> Result<Client, Error> {
+        let Some(until) = until else {
+            return self.connect_async().await;
+        };
+        let (host, port) = (self.host.clone(), self.port);
+        let connected = tokio::time::timeout_at(until.into(), self.connect_async()).await;
+        connected.unwrap_or_else(|_| {
+            let late = transport::Error::Io(io::ErrorKind::TimedOut.into());
+            Err(transport::opening(&host, port, late).into())
         })
     }
 

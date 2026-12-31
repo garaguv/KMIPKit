@@ -85,8 +85,7 @@ try {
   without a name is one of a newer kmipkit_c), `ttlv_offset` and `ttlv_value`
   (what is wrong with the TTLV, at which byte, and the number it is about),
   `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong
-  with a value, a document or a profile, without where), `step` (what the
-  wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`,
+  with a value, a document or a profile, without where), `step` (what a call of several requests was doing when it stopped; `interrupted`, `during`, `may_repeat`, `done` and `left` say what it had done and what it left in the server, from 2.0.0 on), and `profile_file`, `profile_line`,
   `profile_column` and `profile_key` (where a profile is wrong). `setting` is
   the setting of TLS that cannot be used, by [a word that is the same in every
   language](../tls-recipes.md#which-setting-is-wrong) (from 1.5.0 on). What is

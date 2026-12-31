@@ -101,7 +101,9 @@ type Batch struct {
 	// with it, it is so for the rest of the batch. From 1.5.0 on.
 	ValuesAsGiven bool
 
-	held *batchHeld
+	// sendOnce is BatchOnce.
+	sendOnce bool
+	held     *batchHeld
 }
 
 // batchHeld is what the copies of a Batch share.
@@ -419,7 +421,7 @@ func (b *Batch) toSend(a *arena, batch *C.kmip_batch) error {
 	settings := callSettings{b.TagNames, b.EnumerationNames, b.MaskNames, b.ExtensionNames,
 		b.JSONNumbers, b.JSONDateTimes, b.StructureTypes, b.XMLNamespace, b.TextReading,
 		b.UnreadableAttributes, b.KeepUnreadAnswer, b.IdentifierCheck, b.ExchangeTimeout,
-		b.ClientCorrelationValue, b.HeaderFields}
+		b.ClientCorrelationValue, b.HeaderFields, b.sendOnce}
 	if settings != (callSettings{}) {
 		call := (*C.kmip_call)(a.alloc(C.sizeof_kmip_call))
 		call.size = C.sizeof_kmip_call

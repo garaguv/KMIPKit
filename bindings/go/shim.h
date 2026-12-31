@@ -55,6 +55,14 @@ typedef struct kmipkit_go_carried {
     int64_t exchange_timeout_ms;
 } kmipkit_go_carried;
 
+/* wait->stop and wait->stop_user: the function of handle, asked whether to stop. */
+void kmipkit_go_wait_stop(kmip_wait *wait, uintptr_t handle);
+
+/* kmip_async_wait_for, answered to handle. */
+kmip_status kmipkit_go_async_wait_for(const kmip_async_pool *pool, const uint8_t *value, size_t len,
+                                      const kmip_wait *wait, const kmip_call *call, uintptr_t handle,
+                                      kmip_error **error);
+
 /* kmip_client_over with the transport of handle. */
 kmip_status kmipkit_go_client_over(uintptr_t handle, const kmipkit_go_carried *carried,
                                    uint32_t version, kmip_client **client, kmip_error **error);

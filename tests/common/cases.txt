@@ -1668,3 +1668,52 @@ row The key to verify, decrypt or renew with
 server test
 do On a server of KMIP 3.0 that names by reference what it finds (`links-by-name`), looks for the certificate named `web`, and makes a key pair, whose identifiers are references; then renews the certificate for the active public key of the pair, first with its identifier as a text, and then as it came.
 then The first is an error that says `reference`. The second gives a new certificate of that public key, without a problem.
+
+# A call of several requests that stops half way. The server of each line is of its
+# own, `script` (docs/testing.md): what it says happens to the next request of each
+# operation, and nothing else goes wrong.
+
+case wait_gives_the_answer
+row Waiting for the answer of a request that the server performs asynchronously
+server test
+do On a server of the line for each, asks for an AES key with the asynchronous indicator *Optional*, which ends in a *Pending*, and waits for its value with a client, with a pool and with an asynchronous pool, up to five seconds, every five milliseconds.
+then Each gives the answer, which is read as the response of *Create* and has an identifier. The server was sent as many *Poll*s as the line says.
+data Create:Defers:2 3
+
+case wait_ends_with_the_value
+row Waiting for the answer of a request that the server performs asynchronously
+server test
+do The same, up to half a second, which is enough to open a connection.
+then Each is a *Pending*, with the value of the line.
+data Create:Defers:100000 6465666572726564
+
+case wait_says_a_lost_answer
+row Waiting for the answer of a request that the server performs asynchronously
+server test
+do The same, up to five seconds, with a retry of two attempts that is also for *Poll*. The answer goes with the first *Poll*, and is lost.
+then Each says that it was interrupted, with the value; that *Poll* failed; that one *Poll* was done, of no object and not sure; that nothing is left; and that it may not be made again, since the server does not know the value any more. Two *Poll*s were sent.
+data Create:Defers:0,Poll:LostAfter 6465666572726564 2
+
+case wait_of_zero
+row Waiting for the answer of a request that the server performs asynchronously
+server test
+do The same, up to zero, which in C and Go is said with the constant for no wait.
+then It is one *Poll*: the answer if the server has it, and if not a *Pending*, as the line says. Without a time, or with a negative one where null is no limit, it is refused and nothing is sent.
+data Create:Defers:0 answer
+data Create:Defers:100000 pending
+
+case wait_stopped_keeps_the_value
+row Waiting for the answer of a request that the server performs asynchronously
+server test
+do The same with no limit, and stops each while it waits, as each language does: a function, a token, a context, a signal, an interruption. That of the asynchronous pool, as its other requests.
+then Each ends within five seconds, as what was stopped does in the language. With the client and the pool the error has the value, and it is waited for again. In Rust the asynchronous ones are dropped.
+data Create:Defers:100000 6465666572726564
+
+case interrupted_says_what_is_left
+row What a call of several requests that stopped had done, and what it left
+row Wrapping a key for AWS, Azure or Google (BYOK)
+server test
+do Makes a key, and wraps it for AWS with `wrapping-key.pem`, on the server of the line.
+then The error says that it was interrupted, the operation that failed (its number) and that it may be made again; that nothing was done to objects of the program; and that one object is left, of type *Public Key*, whose name starts with `kmipkit-byok-`: sure and with its identifier if the line says yes, not sure and without one if it says no.
+data Destroy:Refuses:PermissionDenied 20 yes
+data Register:LostAfter 3 no

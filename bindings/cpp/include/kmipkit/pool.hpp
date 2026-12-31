@@ -1,10 +1,13 @@
 #pragma once
 
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <stop_token>
 #include <string>
+#include <vector>
 
 #include "kmipkit/client.hpp"
 #include "kmipkit/options.hpp"
@@ -46,6 +49,14 @@ public:
         const Request& request, const CallOptions& call = {}) const {
         return get().send(request, call);
     }
+
+    /// `Client::wait_for` with the clients of the pool: each *Poll* takes one, and gives it back
+    /// before the pause. From 2.0.0 on.
+    [[nodiscard]] PollResponse wait_for(
+        const std::vector<std::uint8_t>& value,
+        std::optional<std::chrono::milliseconds> up_to,
+        const WaitOptions& how = {},
+        std::stop_token stop = {}) const;
 
     /// Whether it is open: not closed, being closed, nor moved from. From 1.3.0 on.
     [[nodiscard]] bool is_open() const noexcept;

@@ -246,3 +246,7 @@ With the correlation value: `client.poll(value)` asks for the result,
 
 `error.kind()` of a pending request is `ErrorKind::Pending`. It is not a
 failure: the answer comes later.
+
+`client.wait_for(value, up_to)` is that loop in one call: it asks until the server has the answer or the time ends, with pauses
+that grow. Every error has the value to wait again with, and a *Poll* whose answer was lost is told as such, and never as
+pending ([Error::Interrupted](errors.md)). A pool, and the asynchronous client and pool, have it too. From 2.0.0 on.

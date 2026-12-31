@@ -121,6 +121,10 @@ public:
     }
 
     /// The identifier of a function that is not a request.
+    /// `kmip_wait`, without its `stop`. A zero is what C takes as not given: `up_to` has
+    /// `KMIP_NO_WAIT`, and the others have to be above it.
+    kmip_wait* wait(std::optional<std::chrono::milliseconds> up_to, const WaitOptions& how);
+
     const kmip_id* id_pointer(const Id& value) {
         kmip_id* out = alloc_array<kmip_id>(1);
         *out = id(value);

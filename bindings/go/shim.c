@@ -363,6 +363,25 @@ kmip_status kmipkit_go_async_send(const kmip_async_pool *pool, uint32_t operatio
                                 (void *)handle, error);
 }
 
+kmip_status kmipkit_go_async_wait_for(const kmip_async_pool *pool, const uint8_t *value, size_t len,
+                                      const kmip_wait *wait, const kmip_call *call, uintptr_t handle,
+                                      kmip_error **error)
+{
+    return kmip_async_wait_for(pool, value, len, wait, call, kmipkit_go_completion, (void *)handle,
+                               error);
+}
+
+static bool wait_stop(void *user)
+{
+    return goWaitStop((uintptr_t)user) != 0;
+}
+
+void kmipkit_go_wait_stop(kmip_wait *wait, uintptr_t handle)
+{
+    wait->stop = wait_stop;
+    wait->stop_user = (void *)handle;
+}
+
 kmip_status kmipkit_go_async_send_raw(const kmip_async_pool *pool, uint32_t operation,
                                       const void *request, const kmip_call *call,
                                       uintptr_t handle, kmip_error **error)

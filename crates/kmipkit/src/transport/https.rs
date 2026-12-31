@@ -22,7 +22,7 @@
 
 use std::fmt;
 use std::io::{BufRead, BufReader, Read, Write};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use openssl::ssl::SslStream;
 
@@ -60,6 +60,8 @@ pub struct HttpsTransport {
     details: TlsDetails,
     /// [`Transport::limit_next_exchange`].
     next_limit: Option<Option<Duration>>,
+    /// [`Transport::open_until`].
+    open_until: Option<Instant>,
 }
 
 impl HttpsTransport {
@@ -71,9 +73,10 @@ impl HttpsTransport {
             details: TlsDetails::of(stream.ssl()),
             stream: Some(stream),
             next_limit: None,
+            open_until: None,
             host: host.to_string(),
             port,
-            config: config.clone(),
+            config: config.clone().opened_by(None),
             path: DEFAULT_PATH.to_string(),
             encoding: Encoding::Ttlv,
             names: Naming::default(),
@@ -180,6 +183,10 @@ impl Transport for HttpsTransport {
         true
     }
 
+    fn open_until(&mut self, until: Instant) {
+        self.open_until = Some(until);
+    }
+
     fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, Error> {
         let received = self.exchange_keeping_text(request)?;
         drop(received.text.map(|(_, text)| Zeroizing::new(text)));
@@ -204,6 +211,7 @@ impl HttpsTransport {
             .next_limit
             .take()
             .unwrap_or(self.config.time_for_exchange());
+        let until = self.open_until.take();
         let names = naming.unwrap_or(&self.names);
         let limits = self.config.response_limits();
         let body = self.encoding.write(request, names)?;
@@ -216,7 +224,11 @@ impl HttpsTransport {
         let mut stream = match kept {
             Some(stream) => stream,
             None => {
-                let stream = self.config.open(&self.host, self.port)?;
+                let config = match until {
+                    Some(_) => &self.config.clone().opened_by(until),
+                    None => &self.config,
+                };
+                let stream = config.open(&self.host, self.port)?;
                 self.details = TlsDetails::of(stream.ssl());
                 stream
             }

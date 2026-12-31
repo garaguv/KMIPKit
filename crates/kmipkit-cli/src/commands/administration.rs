@@ -27,7 +27,7 @@ use super::{
 };
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag, many};
 use crate::connection::Settings;
-use crate::server::credentials_in;
+use crate::server::{credentials_in, seconds};
 use crate::{Done, FINDINGS, Failure, OK, items, one_line};
 
 const NONE: Flag = flag(
@@ -39,6 +39,11 @@ const LEASE: Flag = flag(
     "lease",
     "SECONDS",
     "How long the ticket is good for. Default: what the server says.",
+);
+const WAIT: Flag = flag(
+    "wait",
+    "SECONDS",
+    "How long to wait for the result, asking again. Default: it asks once.",
 );
 const REQUESTS: Flag = flag(
     "requests",
@@ -187,9 +192,9 @@ pub const COMMANDS: &[Command] = &[
     command(
         "async poll",
         "VALUE",
-        &[OUT, SHOW],
+        &[WAIT, OUT, SHOW],
         "Asks for the result of a request that is answered later (Poll), by its correlation value. Exit status 3 while there is none.",
-        "kmipkit async poll 0a1b2c --out answer.json",
+        "kmipkit async poll 0a1b2c --wait 60 --out answer.json",
         Run::Client(poll),
     ),
     command(
@@ -712,9 +717,11 @@ fn poll(args: &Args, client: &mut Client, _: Option<&Guard>) -> Answer {
     let (id, value) = correlation(args)?;
     let (out, show) = (args.value("out"), args.on("show"));
     let names = Settings::read(args)?.names()?;
+    // Zero is one Poll.
+    let up_to = seconds("--", WAIT.name, |name| args.value(name).map(str::to_string))?;
     let mut payload = None;
     let json = kept_if(args, || {
-        let polled = match client.poll(value).send() {
+        let polled = match client.wait_for(value, up_to.unwrap_or_default()).send() {
             Err(Error::Pending(_)) => return Ok(None),
             polled => polled?,
         };

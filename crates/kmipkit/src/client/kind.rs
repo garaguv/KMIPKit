@@ -313,7 +313,8 @@ impl Error {
             Error::PoolClosed | Error::Envelope(_) | Error::Key(_) | Error::Transfer(_) => {
                 ErrorKind::Configuration
             }
-            Error::Byok { error, .. } | Error::LaterRequest(error) => error.kind(),
+            Error::Interrupted(of) => of.error.kind(),
+            Error::LaterRequest(error) => error.kind(),
         }
     }
 

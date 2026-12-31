@@ -130,6 +130,30 @@ class kmip_buffer(Structure):
         ("len", c_size_t),
     ]
 
+
+class kmip_id(Structure):
+    _fields_ = [
+        ("text", c_char_p),
+        ("kind", c_uint32),
+        ("number", c_int32),
+    ]
+
+
+class kmip_id_list(Structure):
+    _fields_ = [
+        ("items", POINTER(kmip_id)),
+        ("count", c_size_t),
+    ]
+
+
+class kmip_data(Structure):
+    _fields_ = [
+        ("data", POINTER(c_uint8)),
+        ("len", c_size_t),
+        ("kind", c_uint32),
+        ("number", c_int32),
+    ]
+
 kmip_status = c_uint32
 
 
@@ -140,6 +164,42 @@ class kmip_load_problem(Structure):
         ("column", c_size_t),
         ("key", c_char_p),
         ("message", c_char_p),
+    ]
+
+
+class kmip_done(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("operation", c_uint32),
+        ("has_object", c_bool),
+        ("object", kmip_id),
+        ("sure", c_bool),
+    ]
+
+
+class kmip_done_list(Structure):
+    _fields_ = [
+        ("items", POINTER(kmip_done)),
+        ("count", c_size_t),
+    ]
+
+
+class kmip_left(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("has_object", c_bool),
+        ("object", kmip_id),
+        ("name", c_char_p),
+        ("object_type", c_uint32),
+        ("sure", c_bool),
+        ("why", c_char_p),
+    ]
+
+
+class kmip_left_list(Structure):
+    _fields_ = [
+        ("items", POINTER(kmip_left)),
+        ("count", c_size_t),
     ]
 
 
@@ -174,33 +234,14 @@ class kmip_error_values(Structure):
         ("missing", c_bool),
         ("unexpected", c_bool),
         ("setting", c_char_p),
+        ("interrupted", c_bool),
+        ("during", c_uint32),
+        ("may_repeat", c_bool),
+        ("done", kmip_done_list),
+        ("left", kmip_left_list),
     ]
 
 kmip_log_function = CFUNCTYPE(None, c_void_p, c_uint32, c_char_p, c_char_p)
-
-
-class kmip_id(Structure):
-    _fields_ = [
-        ("text", c_char_p),
-        ("kind", c_uint32),
-        ("number", c_int32),
-    ]
-
-
-class kmip_id_list(Structure):
-    _fields_ = [
-        ("items", POINTER(kmip_id)),
-        ("count", c_size_t),
-    ]
-
-
-class kmip_data(Structure):
-    _fields_ = [
-        ("data", POINTER(c_uint8)),
-        ("len", c_size_t),
-        ("kind", c_uint32),
-        ("number", c_int32),
-    ]
 
 
 class kmip_naming(Structure):
@@ -529,6 +570,18 @@ class kmip_call(Structure):
         ("client_correlation_value", c_char_p),
         ("header_fields", POINTER(kmip_header_fields)),
         ("message_extensions", kmip_item_list),
+        ("send_once", c_bool),
+    ]
+
+
+class kmip_wait(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("up_to_ms", c_int64),
+        ("every_ms", c_int64),
+        ("silence_ms", c_int64),
+        ("stop", CFUNCTYPE(c_bool, c_void_p)),
+        ("stop_user", c_void_p),
     ]
 
 kmip_completion = CFUNCTYPE(None, c_void_p, c_uint32, c_void_p, c_void_p)
@@ -3415,6 +3468,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_async_request_validate": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p))),
     "kmip_async_request_preview": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_async_retire": (c_uint32, (c_void_p, POINTER(kmip_id), c_void_p, c_uint32, kmip_completion, c_void_p, POINTER(c_void_p))),
+    "kmip_async_wait_for": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(kmip_wait), POINTER(kmip_call), kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_detect_profile": (c_uint32, (c_void_p, kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_batch_new": (c_void_p, (c_void_p,)),
     "kmip_async_batch_send": (c_uint32, (c_void_p, c_void_p, kmip_batch_completion, c_void_p, POINTER(c_void_p))),
@@ -3463,6 +3517,8 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_register_request_set_certificate": (c_uint32, (POINTER(kmip_register_request), c_void_p, POINTER(c_void_p), c_void_p, c_size_t, c_uint32, POINTER(c_void_p))),
     "kmip_item_to_der": (c_uint32, (c_void_p, POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_item_to_pem": (c_uint32, (c_void_p, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_wait_for": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(kmip_wait), POINTER(kmip_call), POINTER(kmip_poll_response), POINTER(c_void_p))),
+    "kmip_pool_wait_for": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(kmip_wait), POINTER(kmip_call), POINTER(kmip_poll_response), POINTER(c_void_p))),
     "kmip_profile_detect": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_profile_identify": (c_uint32, (POINTER(kmip_query_response), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_detected_vendor_identification": (c_char_p, (c_void_p,)),
@@ -3616,6 +3672,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_async_request_validate": "async",
     "kmip_async_request_preview": "async",
     "kmip_async_retire": "async",
+    "kmip_async_wait_for": "async",
     "kmip_async_detect_profile": "async",
     "kmip_async_batch_new": "async",
     "kmip_async_batch_send": "async",
@@ -3665,6 +3722,14 @@ KMIP_STATUS_HTTP = 0xc
 KMIP_STATUS_LISTENER_CLOSED = 0xd
 KMIP_STATUS_REFUSED = 0xe
 KMIP_STATUS_INTEGRITY = 0xf
+KMIP_ID_TEXT = 0x0
+KMIP_ID_REFERENCE = 0x1
+KMIP_ID_NAME = 0x2
+KMIP_ID_PLACEHOLDER = 0x3
+KMIP_ID_INDEX = 0x4
+KMIP_DATA_BYTES = 0x0
+KMIP_DATA_OUTPUT_OF = 0x1
+KMIP_DATA_INDEX = 0x2
 KMIP_STATUS_OK = 0x0
 KMIP_STATUS_INVALID_ARGUMENT = 0x64
 KMIP_STATUS_INTERNAL = 0x65
@@ -3689,14 +3754,6 @@ KMIP_LOG_WARN = 0x2
 KMIP_LOG_INFO = 0x3
 KMIP_LOG_DEBUG = 0x4
 KMIP_LOG_TRACE = 0x5
-KMIP_ID_TEXT = 0x0
-KMIP_ID_REFERENCE = 0x1
-KMIP_ID_NAME = 0x2
-KMIP_ID_PLACEHOLDER = 0x3
-KMIP_ID_INDEX = 0x4
-KMIP_DATA_BYTES = 0x0
-KMIP_DATA_OUTPUT_OF = 0x1
-KMIP_DATA_INDEX = 0x2
 KMIP_ENCODING_TTLV = 0x0
 KMIP_ENCODING_JSON = 0x1
 KMIP_ENCODING_XML = 0x2

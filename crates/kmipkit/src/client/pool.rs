@@ -159,6 +159,12 @@ impl Pool {
     /// ([`ClientBuilder::pool_wait`]); then, after that long, it fails with
     /// [`Error::PoolTimeout`].
     pub fn get(&self) -> Result<PooledClient, Error> {
+        self.get_by(None)
+    }
+
+    /// [`get`](Pool::get) before `until`, if it is said: waiting for a connection
+    /// and opening one.
+    pub(crate) fn get_by(&self, until: Option<Instant>) -> Result<PooledClient, Error> {
         let started = Instant::now();
         let mut waited = false;
         let mut state = self.lock();
@@ -171,12 +177,14 @@ impl Pool {
                     self.waited(waited);
                     return Ok(lent);
                 }
-                Next::Open(builder) => break *builder,
+                Next::Open(builder) => break builder.connecting_by(until),
                 Next::Closed => return Err(Error::PoolClosed),
                 Next::Full => {
                     waited = true;
                     let returned = &self.shared.returned;
-                    state = match self.shared.builder.pool_wait {
+                    let left = until.map(|until| until.saturating_duration_since(started));
+                    let wait = self.shared.builder.pool_wait;
+                    state = match wait.into_iter().chain(left).min() {
                         None => returned.wait(state),
                         Some(wait) => {
                             let Some(left) = wait.checked_sub(started.elapsed()) else {

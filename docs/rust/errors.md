@@ -96,7 +96,7 @@ has no address, or connecting or the TLS handshake took too long. Those are of
 the kind `Connection` or `Timeout`, like a connection lost half way, which may
 have carried the request. It is true too of every call of a client made with
 `Client::over` after an earlier failure closed its connection. It is never true
-of `Error::Byok`, whatever its kind: the requests before the one that failed
+of `Error::Interrupted`, whatever its kind: the requests before the one that failed
 may have been sent. Nor of an error of input and output of a transport of the program: its
 `io::ErrorKind` does not say when it came (from 1.6.0 on; before, it was true of a
 connection refused and of what is not found).
@@ -171,7 +171,7 @@ can be added without breaking programs.
 | `Integrity(String)` | `Integrity` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is another, or it is not sealed data. From 1.1.0 on. |
 | `Envelope(String)` | `Configuration` | An envelope cannot do what was asked: a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. From 1.1.0 on. |
 | `Key(String)` | `Configuration` | The key read to [sign tokens](jwt.md) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](platform-keys.md), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](byok.md) does not import. `nothing_was_sent()` is false of it, whether the KMS was asked or not (from 1.6.0 on). From 1.3.0 on. |
-| `Byok { step, hint, error }` | That of `error` | Wrapping a key [for a cloud](byok.md) stopped at one of its requests. `step` says which, and what is left in the KMS, if anything; `error` is what failed, and `cause()` gives it. From 1.3.0 on. |
+| `Interrupted(of)` | That of `of.error` | A call of several requests stopped after one of them did something, or may have: wrapping a key [for a cloud](byok.md), or [waiting](operations/poll.md) for a deferred answer. `of.during` is the request that failed, `of.done` what was done to your objects and `of.left` what the call made and is in the server, each with whether it is sure; `of.may_repeat`, whether to make the call again does nothing twice; `of.correlation_value`, what to wait for again. `cause()` gives `of.error`. From 2.0.0 on; before, `Byok`. |
 | `Transfer(String)` | `Configuration` | [Moving the objects of a server to another](transfer.md) cannot begin: the name of the source, the journal or the wrapping key cannot be used, or the target makes no objects. From 1.3.0 on. |
 | `LaterRequest(error)` | That of `error` | A request that was refused before it was sent, of a call that had sent others: `retire`, `rewrap`, `transfer`, and those of [crypto-agility](agility.md) on keys and certificates. `error` is what an only request would give, and `cause()` gives it. From 1.6.0 on. |
 | `InvalidRequest(protocol::Error)` | `InvalidRequest` | The request cannot be written in the connection's KMIP version. `protocol::Error::NotInVersion` says what the version lacks. |

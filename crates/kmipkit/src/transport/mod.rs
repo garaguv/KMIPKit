@@ -36,7 +36,7 @@ pub use unread::UnreadAnswer;
 
 use std::fmt;
 use std::io;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use crate::codec::{self, Naming};
 use crate::ttlv;
@@ -101,6 +101,13 @@ pub trait Transport: Send {
     fn limit_next_exchange(&mut self, limit: Option<Duration>) -> bool {
         let _ = limit;
         false
+    }
+
+    /// The next exchange opens no connection after `until`: for a transport
+    /// that opens another inside an exchange.
+    #[doc(hidden)]
+    fn open_until(&mut self, until: Instant) {
+        let _ = until;
     }
 
     /// The encoding the messages travel in on the connection, if the
@@ -207,6 +214,10 @@ impl<T: Transport + ?Sized> Transport for Box<T> {
 
     fn limit_next_exchange(&mut self, limit: Option<Duration>) -> bool {
         (**self).limit_next_exchange(limit)
+    }
+
+    fn open_until(&mut self, until: Instant) {
+        (**self).open_until(until);
     }
 
     fn encoding(&self) -> Option<Encoding> {
@@ -498,7 +509,10 @@ pub(crate) struct Opening {
 
 impl Opening {
     fn address(&self) -> String {
-        if tls::is_ipv6(&self.host) {
+        if self.port == 0 {
+            // A connection of the program, which has no address here.
+            self.host.clone()
+        } else if tls::is_ipv6(&self.host) {
             format!("[{}]:{}", self.host, self.port)
         } else {
             format!("{}:{}", self.host, self.port)

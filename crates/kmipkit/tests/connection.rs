@@ -105,6 +105,41 @@ fn a_request_sent_once_and_not_again_says_that_it_was_sent() {
     assert!(refused.nothing_was_sent(), "{refused:?}");
 }
 
+/// Whatever `Retry` says of its operation, a call marked so is not sent again once
+/// it may have reached the server.
+#[test]
+fn a_request_marked_once_is_sent_once() {
+    use fake::line::{How, Line};
+    use kmipkit::client::Requests;
+    use kmipkit::spec::Operation::Create;
+    let certificates = Certificates::new();
+    let line = Line::new(fake::FakeServer::new(&[Version::V2_1]));
+    let mut client = Client::builder("localhost")
+        .port(servers::serve_line(&certificates, &line))
+        .tls(certificates.config())
+        .version(Version::V2_1)
+        .retry(Retry::times(2).delay(Duration::ZERO).also([Create]))
+        .connect()
+        .unwrap();
+    let request = client.create_aes_key(256).into_request();
+    let mut options = CallOptions::new();
+    for (once, sent) in [(false, 2), (true, 1)] {
+        options.once = once;
+        let before = line.sent(Create);
+        line.cut(Create, 0, How::LostAfter);
+        assert_eq!(client.send_with(&request, &options).is_ok(), !once);
+        assert_eq!(line.sent(Create) - before, sent);
+        // And with the others of its batch.
+        let mut requests = Requests::new(Version::V2_1);
+        requests.once = once;
+        requests.add(&request).unwrap();
+        let before = line.sent(Create);
+        line.cut(Create, 0, How::LostAfter);
+        assert_eq!(client.send_requests(&mut requests).is_ok(), !once);
+        assert_eq!(line.sent(Create) - before, sent);
+    }
+}
+
 /// Nor of the question for the version, which was sent.
 #[test]
 fn a_question_for_the_version_that_was_sent_is_not_forgotten() {

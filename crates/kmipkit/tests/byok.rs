@@ -6,15 +6,17 @@ mod certificates;
 mod fake;
 mod servers;
 
+use fake::line::{How, Line};
 use fake::wrapping::{CLOUD_KEY, Wraps, ciphertext, unwrap_as_cloud};
-use fake::{KeepsKeys, Shared};
+use fake::{FakeServer, KeepsKeys, Shared};
 use kmipkit::byok::{self, Cloud};
+use kmipkit::client::Retry;
 use kmipkit::protocol::Identifier;
-use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters};
+use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters, Name};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
 use kmipkit::spec::{
     CryptographicAlgorithm as Algorithm, CryptographicUsageMask, KeyFormatType, Operation,
-    RecommendedCurve, ResultReason, Tag,
+    RecommendedCurve, ResultReason, State, Tag,
 };
 use kmipkit::{Client, Error, ErrorKind, Version};
 use openssl::ec::{EcGroup, EcKey};
@@ -231,7 +233,7 @@ fn what_the_kms_does_not_wrap_is_never_given() {
             let (id, bytes) = aes(&mut client);
             shared.0.lock().unwrap().wraps = wraps;
             let error = byok::wrap(&mut client, &id, cloud, &wrapping_key()).unwrap_err();
-            assert!(matches!(error, Error::Byok { .. }), "{error:?}");
+            assert!(matches!(error, Error::Interrupted(_)), "{error:?}");
             let text = format!("{error} {} {error:?}", error.hint().unwrap());
             assert!(text.contains(says), "{text}");
             assert!(
@@ -368,6 +370,102 @@ fn both_failures_are_said() {
     let text = error.to_string();
     assert!(text.contains("Get is not for you"), "{text}");
     assert!(text.contains("`fake-2` could not be destroyed"), "{text}");
+}
+
+/// Each request of a run that goes well, lost, refused or unreadable, one at a
+/// time, those of the destruction too: what the error says that is left is what
+/// the server has, and nothing that makes something is sent twice.
+#[test]
+fn what_is_left_is_what_the_server_has() {
+    use Operation::{Activate, Create, Destroy, Get, GetAttributes, Register, Revoke};
+    let certificates = certificates::Certificates::new();
+    let twice = Retry::times(2)
+        .delay(std::time::Duration::ZERO)
+        .also([Register, Create, Activate]);
+    let run = |cut: Option<(Operation, usize, How)>| {
+        let line = Line::new(FakeServer::new(&[Version::V2_1]));
+        let port = servers::serve_line(&certificates, &line);
+        let mut client = Client::builder("localhost")
+            .port(port)
+            .tls(certificates.config())
+            .version(Version::V2_1)
+            .retry(twice.clone())
+            .connect()
+            .unwrap();
+        let (id, _) = aes(&mut client);
+        line.sent.lock().unwrap().clear();
+        if let Some((at, spare, how)) = cut {
+            line.cut(at, spare, how);
+        }
+        let ended = byok::wrap(&mut client, &id, AZURE, &wrapping_key());
+        (line, id, ended)
+    };
+    let (line, _, good) = run(None);
+    good.unwrap();
+    let sent = |line: &Line| -> Vec<Operation> {
+        let sent = line.sent.lock().unwrap();
+        (sent
+            .iter()
+            .map(|message| message.batch_items[0].operation.known().unwrap()))
+        .collect()
+    };
+    let each = sent(&line);
+    let mut hows = vec![How::LostAfter, How::LostBefore, How::Garbled, How::Empty];
+    hows.push(How::Refuses(ResultReason::PermissionDenied, None));
+    for (at, operation) in each.iter().enumerate() {
+        let spare = each[..at]
+            .iter()
+            .filter(|other| *other == operation)
+            .count();
+        for how in &hows {
+            let said = format!("{operation:?} {spare} {how:?}");
+            let (line, id, ended) = run(Some((*operation, spare, *how)));
+            let after = sent(&line);
+            for once in [Register, Create] {
+                assert!(
+                    after.iter().filter(|other| **other == once).count() <= 1,
+                    "{said}"
+                );
+            }
+            let server = line.server.0.lock().unwrap();
+            let mut there = server.identifiers();
+            let gone = [State::Destroyed, State::DestroyedCompromised];
+            there.retain(|other| *other != id && !gone.contains(&server.look(other).unwrap().1));
+            assert!(server.identifiers().contains(&id), "{said}");
+            let of = match ended {
+                // Read again, or an answer that says little and is enough.
+                Ok(_) => {
+                    assert!(there.is_empty(), "{said}: {there:?}");
+                    continue;
+                }
+                Err(Error::Interrupted(of)) => of,
+                Err(error) => {
+                    assert_eq!((at, *operation), (0, GetAttributes), "{said}: {error}");
+                    assert!(there.is_empty(), "{said}");
+                    continue;
+                }
+            };
+            assert!(of.done.is_empty() && of.may_repeat, "{said}");
+            for left in &of.left {
+                let name = left.name.as_deref().unwrap();
+                assert!(name.starts_with("kmipkit-byok-"), "{said}: {name}");
+                assert_eq!(left.sure, left.object.is_some(), "{said}");
+                let known = left.object.as_ref().map(ToString::to_string).or_else(|| {
+                    let wanted = Attribute::Name(Name::new(name));
+                    let has = |other: &&String| server.look(other).unwrap().0.contains(&wanted);
+                    there.iter().find(has).cloned()
+                });
+                match known {
+                    Some(known) => there.retain(|other| *other != known),
+                    None => assert!(!left.sure, "{said}"),
+                }
+            }
+            assert!(there.is_empty(), "{said}: not told {there:?}, {of:?}");
+            if matches!(operation, Revoke | Destroy | Get) {
+                assert_ne!(of.during, Register, "{said}");
+            }
+        }
+    }
 }
 
 /// A server that makes its keys Active refuses to activate them, and one that

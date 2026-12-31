@@ -48,7 +48,7 @@ What the providers ask for was read in their own pages on 2026-12-22:
 8. **What was made is always destroyed**, and what could not be is named in the error. When the key
    was wrapped and only the cleaning failed, it is still an error: a public
    key with *Wrap Key* left in a KMS is something somebody has to know.
-9. **`Error::Byok` has the step and the hint, and inside it the error as it was**: the same kind, the same
+9. **`Error::Byok`** (from 2.0.0 on `Error::Interrupted`, [0092](0092-calls-of-several-requests.md)) **has the step and the hint, and inside it the error as it was**: the same kind, the same
    *Result Reason*. It is a new variant because which of six requests failed is what
    the reader needs, and the hint for a refused *Get* is not that of any *Get*.
 10. **Synchronous only**, as the other functions that are run once by an operator.

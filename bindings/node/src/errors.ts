@@ -19,11 +19,20 @@ import { inspect } from 'node:util';
 
 import * as constants from './constants.ts';
 import { Encoding, Origin, Status } from './constants.ts';
-import type { Settings } from './core.ts';
+import type { Id, Settings } from './core.ts';
 import * as ffi from './ffi.ts';
 import { CONSTANT_PREFIXES, NAMES } from './names.ts';
-import type { Pointer } from './native.ts';
-import { Arena, lib, readNumbers, readSized, readText, readTexts, readValue } from './native.ts';
+import type { Pointer, Struct } from './native.ts';
+import {
+  Arena,
+  lib,
+  readList,
+  readNumbers,
+  readSized,
+  readText,
+  readTexts,
+  readValue,
+} from './native.ts';
 import type { Profile } from './profiles.ts';
 import { camel } from './values.ts';
 
@@ -155,8 +164,8 @@ export interface ErrorValues {
   itemPath: string | null;
   /** What is wrong, alone: with a value of an item, a JSON or XML document or a profile. */
   problem: string | null;
-  /** What the wrapping of a key for a cloud was doing when it failed. The other values are those of
-   * that failure. */
+  /** What a call of several requests was doing when it stopped, and how to go on (`interrupted`).
+   * The other values are those of that failure. */
   step: string | null;
   /** A profile was refused: its file, if it was read from one. */
   profileFile: string | null;
@@ -174,6 +183,43 @@ export interface ErrorValues {
   /** A setting of TLS cannot be used: which, by the name of its field in C (`'key_passphrase'`), the
    * same word in every language. From 1.5.0 on. */
   setting: string | null;
+  /** A call of several requests stopped after one of them did something, or may have: the next four
+   * say what. From 2.0.0 on. */
+  interrupted: boolean;
+  /** The request that did not go well (`Operation`); null for any other failure. From 2.0.0 on. */
+  during: number | null;
+  /** Whether making the same call again can do nothing twice. From 2.0.0 on. */
+  mayRepeat: boolean;
+  /** What was done to objects of the program, in order. From 2.0.0 on. */
+  done: Done[];
+  /** What the call made and is in the server, or may be. From 2.0.0 on. */
+  left: Left[];
+}
+
+/** Something a call of several requests did to an object of the program (`ErrorValues.done`). From
+ * 2.0.0 on. */
+export interface Done {
+  /** What was asked for (`Operation`). */
+  readonly operation: number;
+  /** The object; null if it is of none. */
+  readonly object: string | Id | null;
+  /** False if its answer did not come. */
+  readonly sure: boolean;
+}
+
+/** Something a call of several requests made and could not take away (`ErrorValues.left`). From 2.0.0
+ * on. */
+export interface Left {
+  /** Its identifier; null if it is not known: look for its name. */
+  readonly object: string | Id | null;
+  /** Its *Name*, or null if the call gave it none. */
+  readonly name: string | null;
+  /** What it is (`ObjectType`). */
+  readonly objectType: number;
+  /** False if it may exist, now or in a while. */
+  readonly sure: boolean;
+  /** Why it was not taken away. */
+  readonly why: string;
 }
 
 /** One thing that is wrong in the file of a vendor or of a profile (`KmipError.problems`). From 1.6.0
@@ -632,6 +678,11 @@ export function waitedValues(waitedMs: number): ErrorValues {
     missing: false,
     unexpected: false,
     setting: null,
+    interrupted: false,
+    during: null,
+    mayRepeat: false,
+    done: [],
+    left: [],
   });
 }
 
@@ -675,6 +726,21 @@ function readValues(handle: Pointer): ErrorValues | null {
     missing: c.get('missing'),
     unexpected: c.get('unexpected'),
     setting: readText(c.get('setting')),
+    interrupted: c.get('interrupted'),
+    during: c.get('during') || null,
+    mayRepeat: c.get('may_repeat'),
+    done: readList(ffi.kmip_done, c.get('done')).map((each) => ({
+      operation: each.get('operation'),
+      object: each.get('has_object') ? readId(each.get('object')) : null,
+      sure: each.get('sure'),
+    })),
+    left: readList(ffi.kmip_left, c.get('left')).map((each) => ({
+      object: each.get('has_object') ? readId(each.get('object')) : null,
+      name: readText(each.get('name')),
+      objectType: each.get('object_type'),
+      sure: each.get('sure'),
+      why: readText(each.get('why')) ?? '',
+    })),
   });
 }
 
@@ -689,6 +755,14 @@ function readProblems(handle: Pointer): LoadProblem[] {
       message: readText(c.get('message')) ?? '',
     };
   });
+}
+
+let readId: (id: Struct<typeof ffi.kmip_id>) => string | Id | null = () => null;
+
+/** Says how an identifier is read: `convert.ts`, which cannot be imported here because it needs this
+ * module. @internal */
+export function setReadId(read: typeof readId): void {
+  readId = read;
 }
 
 let readSent: (handle: Pointer) => SentRequest | null = () => null;

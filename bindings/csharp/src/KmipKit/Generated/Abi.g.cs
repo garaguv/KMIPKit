@@ -11,6 +11,48 @@ namespace KmipKit;
 public static class Abi
 {
     /// <summary>
+    /// The identifier is <c>text</c>: what a server returned.
+    /// </summary>
+    public const uint IdText = 0u;
+
+    /// <summary>
+    /// A *Reference* (KMIP 3.0).
+    /// </summary>
+    public const uint IdReference = 1u;
+
+    /// <summary>
+    /// A *Name Reference* (KMIP 3.0): the *Name* of the object.
+    /// </summary>
+    public const uint IdName = 2u;
+
+    /// <summary>
+    /// A value of the *Unique Identifier* enumeration: <c>number</c> (ID
+    /// Placeholder...).
+    /// </summary>
+    public const uint IdPlaceholder = 3u;
+
+    /// <summary>
+    /// The nth identifier of the batch: <c>number</c>.
+    /// </summary>
+    public const uint IdIndex = 4u;
+
+    /// <summary>
+    /// The data is the bytes.
+    /// </summary>
+    public const uint DataBytes = 0u;
+
+    /// <summary>
+    /// The output of an earlier operation of the batch: <c>number</c> is a value of
+    /// the *Data* enumeration.
+    /// </summary>
+    public const uint DataOutputOf = 1u;
+
+    /// <summary>
+    /// The nth data of the batch: <c>number</c>.
+    /// </summary>
+    public const uint DataIndex = 2u;
+
+    /// <summary>
     /// Where an error comes from (<c>kmip_error_origin</c>): the library, with no
     /// KMIP answer to act on. Its own refusal, its settings, the network, TLS,
     /// a timeout, an answer that is not valid KMIP, and the mistakes of the
@@ -119,48 +161,6 @@ public static class Abi
     /// transport.
     /// </summary>
     public const uint LogTrace = 5u;
-
-    /// <summary>
-    /// The identifier is <c>text</c>: what a server returned.
-    /// </summary>
-    public const uint IdText = 0u;
-
-    /// <summary>
-    /// A *Reference* (KMIP 3.0).
-    /// </summary>
-    public const uint IdReference = 1u;
-
-    /// <summary>
-    /// A *Name Reference* (KMIP 3.0): the *Name* of the object.
-    /// </summary>
-    public const uint IdName = 2u;
-
-    /// <summary>
-    /// A value of the *Unique Identifier* enumeration: <c>number</c> (ID
-    /// Placeholder...).
-    /// </summary>
-    public const uint IdPlaceholder = 3u;
-
-    /// <summary>
-    /// The nth identifier of the batch: <c>number</c>.
-    /// </summary>
-    public const uint IdIndex = 4u;
-
-    /// <summary>
-    /// The data is the bytes.
-    /// </summary>
-    public const uint DataBytes = 0u;
-
-    /// <summary>
-    /// The output of an earlier operation of the batch: <c>number</c> is a value of
-    /// the *Data* enumeration.
-    /// </summary>
-    public const uint DataOutputOf = 1u;
-
-    /// <summary>
-    /// The nth data of the batch: <c>number</c>.
-    /// </summary>
-    public const uint DataIndex = 2u;
 
     /// <summary>
     /// TTLV, the binary encoding of the specification.

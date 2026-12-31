@@ -200,6 +200,18 @@ std::optional<ErrorValues> error_values(const kmip_error* err) {
     values.missing = v->missing;
     values.unexpected = v->unexpected;
     values.setting = get_text(v->setting);
+    values.interrupted = v->interrupted;
+    values.during = known<spec::Operation>(v->during);
+    values.may_repeat = v->may_repeat;
+    for (const kmip_done& done : std::span(v->done.items, v->done.count)) {
+        values.done.push_back({static_cast<spec::Operation>(done.operation),
+            done.has_object ? std::optional(get_id(done.object)) : std::nullopt, done.sure});
+    }
+    for (const kmip_left& left : std::span(v->left.items, v->left.count)) {
+        values.left.push_back({left.has_object ? std::optional(get_id(left.object)) : std::nullopt,
+            get_optional_text(left.name), static_cast<spec::ObjectType>(left.object_type), left.sure,
+            get_text(left.why)});
+    }
     return values;
 }
 

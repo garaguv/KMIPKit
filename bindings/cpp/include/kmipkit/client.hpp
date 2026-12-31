@@ -4,6 +4,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <stop_token>
 #include <span>
 #include <string>
 #include <string_view>
@@ -136,6 +137,22 @@ public:
         std::optional<spec::State> known_state = std::nullopt) {
         return retire(Id::of(std::string(unique_identifier)), revocation_reason, known_state);
     }
+
+    /// Waits for the answer of a request that the server performs asynchronously: `value` is the
+    /// `Error::correlation_value` of a `PendingError`. It sends *Poll* until the server has the
+    /// answer: a convenience of this library, not an operation of KMIP. `up_to` is how long all of it
+    /// may take (opening a connection, each *Poll* and the pauses): zero is one *Poll*,
+    /// `std::nullopt` no limit.
+    ///
+    /// Every error has the value, to wait again with. `ErrorKind::Pending`: the time ended, and the
+    /// server had not done it. `ErrorKind::Cancelled`: `stop` said so; a *Poll* under way ends by its
+    /// own limit. Any other has `ErrorValues::interrupted`: if `done` has a *Poll*, the answer may
+    /// have been lost with it. A *Poll* is never sent again by `RetryPolicy`. From 2.0.0 on.
+    [[nodiscard]] PollResponse wait_for(
+        const std::vector<std::uint8_t>& value,
+        std::optional<std::chrono::milliseconds> up_to,
+        const WaitOptions& how = {},
+        std::stop_token stop = {});
 
     // ---- Generic operation entry points ----
 

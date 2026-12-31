@@ -6,21 +6,18 @@ mod certificates;
 mod fake;
 mod servers;
 
-use std::io::ErrorKind;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
 
+use fake::FakeServer;
+use fake::line::{How, Line};
 use fake::moving::{AES, KEK, MADE, Moves, PASSWORD, marked, source, with_wrapping_key};
 use fake::wrapping::{CLOUD_KEY, Wraps};
-use fake::{FakeServer, Shared};
 use kmipkit::client::Verdict;
 use kmipkit::protocol::attributes::{
     AlternativeName, Attribute, CryptographicParameters, DeactivationReason, Digest, Link, Name,
     RevocationReason,
 };
-use kmipkit::protocol::message::{
-    RequestMessage, ResponseBatchItem, ResponseHeader, ResponseMessage,
-};
+use kmipkit::protocol::message::RequestMessage;
 use kmipkit::protocol::objects::{
     KeyBlock, KeyInformation, KeyMaterial, KeyValue, KeyWrappingData, ManagedObject, OpaqueObject,
 };
@@ -28,101 +25,14 @@ use kmipkit::protocol::operations::{Payload, SignRequest};
 use kmipkit::spec::{
     AlternativeNameType, BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask,
     DeactivationReasonCode, EncodingOption, HashingAlgorithm, KeyFormatType, LinkType, ObjectType,
-    Operation, PaddingMethod, RecommendedCurve, ResultReason, ResultStatus, RevocationReasonCode,
-    State, Tag, WrappingMethod,
+    Operation, PaddingMethod, RecommendedCurve, RevocationReasonCode, State, Tag, WrappingMethod,
 };
 use kmipkit::transfer::{
     TransferMaterial, TransferOptions, TransferOutcome, TransferReport, TransferWay,
     TransferredObject, transfer,
 };
-use kmipkit::transport::{self, Transport};
 use kmipkit::{Client, Error, Version, ttlv};
 use openssl::pkey::PKey;
-
-/// A server, all that travels to and from it, and where it is cut.
-#[derive(Clone)]
-struct Line {
-    server: Shared,
-    travelled: Arc<Mutex<Vec<u8>>>,
-    cut: Arc<Mutex<Option<Cut>>>,
-}
-
-/// What happens to one request of an operation, once `spare` of them went well.
-#[derive(Clone, Copy)]
-struct Cut {
-    at: Operation,
-    spare: usize,
-    how: How,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum How {
-    /// The connection is lost, and the server does it.
-    LostAfter,
-    /// The connection is lost before the server has it.
-    LostBefore,
-    /// A gateway answers that the server is not available.
-    Unavailable,
-    /// The server does it, and says that it is not done yet.
-    Pending,
-    /// The same, without the value to ask for it with.
-    PendingUnnamed,
-    /// The server refuses it for now: *Server Limit Exceeded*.
-    Limited,
-}
-
-impl Transport for Line {
-    fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, transport::Error> {
-        let message = RequestMessage::decode(&ttlv::decode(request).unwrap()).unwrap();
-        let operation = message.batch_items[0].operation.known().unwrap();
-        let mut cut = self.cut.lock().unwrap();
-        let how = match &mut *cut {
-            Some(cut) if cut.at == operation && cut.spare > 0 => {
-                cut.spare -= 1;
-                None
-            }
-            Some(at) if at.at == operation => cut.take().map(|cut| cut.how),
-            _ => None,
-        };
-        let answered = |item| {
-            let header = ResponseHeader::new(message.header.version, fake::NOW);
-            let batch_items = vec![item];
-            let answer = ResponseMessage {
-                header,
-                batch_items,
-            };
-            Ok(ttlv::encode(&answer.encode().unwrap()).unwrap())
-        };
-        let reason = ResultReason::ServerLimitExceeded;
-        let refusal = fake::failure(Some(operation), (reason, "later".into()));
-        match how {
-            Some(How::LostBefore) => {
-                return Err(transport::Error::Io(ErrorKind::ConnectionReset.into()));
-            }
-            Some(How::Unavailable) => return Err(transport::Error::Http("status 503".into())),
-            Some(How::Limited) => return answered(refusal),
-            _ => {}
-        }
-        let answer = self.server.exchange(request)?;
-        match how {
-            Some(How::Pending | How::PendingUnnamed) => {
-                return answered(ResponseBatchItem {
-                    result_status: ResultStatus::OperationPending.into(),
-                    result_reason: None,
-                    result_message: None,
-                    asynchronous_correlation_value: (how == Some(How::Pending)).then(|| vec![1]),
-                    ..refusal
-                });
-            }
-            Some(_) => return Err(transport::Error::Io(ErrorKind::ConnectionReset.into())),
-            None => {}
-        }
-        let mut travelled = self.travelled.lock().unwrap();
-        travelled.extend_from_slice(request);
-        travelled.extend_from_slice(&answer);
-        Ok(answer)
-    }
-}
 
 /// Two servers and a journal.
 struct Pair {
@@ -130,14 +40,6 @@ struct Pair {
     to: Line,
     versions: (Version, Version),
     journal: PathBuf,
-}
-
-fn line(server: FakeServer) -> Line {
-    Line {
-        server: Shared(Arc::new(Mutex::new(server))),
-        travelled: Arc::default(),
-        cut: Arc::default(),
-    }
 }
 
 impl Pair {
@@ -148,8 +50,8 @@ impl Pair {
         let mut target = with_wrapping_key(&[versions.1], to, "kek-target");
         target.authenticates = true;
         Pair {
-            from: line(source(&[versions.0], from)),
-            to: line(target),
+            from: Line::new(source(&[versions.0], from)),
+            to: Line::new(target),
             versions,
             journal: std::env::temp_dir().join(name),
         }
@@ -175,7 +77,7 @@ impl Pair {
 
     /// Cuts the target at the next request of `at`, after `spare` of them.
     fn cut(&self, at: Operation, spare: usize, how: How) {
-        *self.to.cut.lock().unwrap() = Some(Cut { at, spare, how });
+        self.to.cut(at, spare, how);
     }
 
     fn journal(&self) -> String {

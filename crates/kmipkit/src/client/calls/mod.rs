@@ -39,15 +39,18 @@
 //! - `cryptography`: using keys on the server;
 //! - `server`: what the server supports, sessions and asynchronous requests;
 //! - `retire`: [`Client::retire`], a convenience over *Get Attributes*,
-//!   *Revoke* and *Destroy* rather than one operation.
+//!   *Revoke* and *Destroy* rather than one operation;
+//! - `wait`: [`Client::wait_for`], another over *Poll*.
 
 mod attributes;
 mod cryptography;
 mod objects;
 mod retire;
 mod server;
+mod wait;
 
 pub use retire::Retire;
+pub use wait::{PoolWaitFor, WaitFor};
 
 use std::time::Duration;
 
@@ -90,6 +93,15 @@ pub struct Call<'c, O: Operation, C = Client> {
     pub(crate) request: O,
     /// What the call sends besides the request, and its settings.
     pub(crate) options: CallOptions,
+}
+
+impl<O: Operation, C> Call<'_, O, C> {
+    /// It is never sent again once it may have reached the server
+    /// ([`CallOptions::once`]).
+    pub(crate) fn once(mut self) -> Self {
+        self.options.once = true;
+        self
+    }
 }
 
 impl<O: Operation> Call<'_, O> {

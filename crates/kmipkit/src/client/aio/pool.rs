@@ -4,6 +4,7 @@ use std::fmt;
 use std::ops::{Deref, DerefMut};
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::Instant;
 
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 
@@ -256,17 +257,18 @@ impl Pool {
     /// [`Error::PoolTimeout`].
     pub async fn get(&self) -> Result<PooledClient, Error> {
         let _running = Running::of(Some(&self.shared.lender), false)?;
-        self.take().await
+        self.take(None).await
     }
 
-    /// [`get`](Pool::get), for a request already counted.
-    async fn take(&self) -> Result<PooledClient, Error> {
+    /// [`get`](Pool::get), for a request already counted, and before `until` if it
+    /// is said: waiting for a connection and opening one.
+    async fn take(&self, until: Option<Instant>) -> Result<PooledClient, Error> {
         // A permit free now is taken without waiting, and without telling
         // the trace.
         if let Ok(permit) = Arc::clone(&self.shared.permits).try_acquire_owned() {
-            return self.lend_with(permit).await;
+            return self.lend_with(permit, until).await;
         }
-        let started = std::time::Instant::now();
+        let started = Instant::now();
         let free = Arc::clone(&self.shared.permits).acquire_owned();
         let (wait, tracer) = {
             let state = self.shared.state();
@@ -279,7 +281,8 @@ impl Pool {
                 });
             }
         };
-        let permit = match wait {
+        let left = until.map(|until| until.saturating_duration_since(started));
+        let permit = match wait.into_iter().chain(left).min() {
             None => free.await,
             Some(wait) => match tokio::time::timeout(wait, free).await {
                 Ok(permit) => permit,
@@ -299,12 +302,17 @@ impl Pool {
         };
         waited();
         // Closing the pool closes its semaphore.
-        self.lend_with(permit.map_err(|_| Error::PoolClosed)?).await
+        let permit = permit.map_err(|_| Error::PoolClosed)?;
+        self.lend_with(permit, until).await
     }
 
     /// A client of the pool for the one who holds `permit`: an idle
     /// connection, or a new one.
-    async fn lend_with(&self, permit: OwnedSemaphorePermit) -> Result<PooledClient, Error> {
+    async fn lend_with(
+        &self,
+        permit: OwnedSemaphorePermit,
+        until: Option<Instant>,
+    ) -> Result<PooledClient, Error> {
         let idle = {
             let mut state = self.shared.state();
             // Closed since it was given the permit: it opens no connection.
@@ -327,7 +335,7 @@ impl Pool {
                 };
                 // If this fails the permit is dropped, and whoever waits
                 // may open the connection this one could not.
-                let mut client = builder.connect_async().await?;
+                let mut client = builder.connect_async_by(until).await?;
                 // The first of several opened at once decides for them all.
                 let first = client.version();
                 let version = *self.shared.state().version.get_or_insert(first);
@@ -388,7 +396,7 @@ impl Pool {
     ) -> Result<O::Response, Error> {
         // One request, also while it waits: `close_and_wait` lets it end.
         let _running = Running::of(Some(&self.shared.lender), false)?;
-        let mut client = self.take().await?;
+        let mut client = self.take(options.until).await?;
         client.taken = true;
         client.send_with(request, options).await
     }

@@ -382,3 +382,10 @@ C](../../verifications/c/README.md) asks for it. The tests of the Rust library
 play such a server for the Rust client, and those of the C ABI check the pending
 status and `kmip_<operation>_from_poll`, each on its own. The loop with *Poll*
 is compiled and not run.
+
+`kmip_wait_for` is that loop in one call: it asks until the server has the answer or the time of its `kmip_wait` (from
+`KMIP_WAIT_INIT`) ends: `up_to_ms`, which has to be said (`KMIP_NO_WAIT` is one *Poll*, any other negative no limit). The
+pauses grow, unless `every_ms` says one; `silence_ms` is how long without any answer before it gives up; and `stop`, which is
+given `stop_user`, ends it when it says true. Every error has the value to wait again with, and a *Poll* whose answer was lost
+is told as such, and never as `KMIP_STATUS_PENDING`: `interrupted` in its values. `kmip_pool_wait_for` does it with the
+clients of a pool, and `kmip_async_wait_for` without waiting. From 2.0.0 on.

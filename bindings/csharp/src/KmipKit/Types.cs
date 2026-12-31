@@ -599,6 +599,12 @@ public sealed class Call
 
     internal long ExchangeTimeoutMs => _exchangeTimeoutMs;
 
+    /// <summary>
+    /// Whether the request is not sent again once it may have reached the server, whatever <see cref="Retry"/> says of
+    /// its operation. For KmipKit.Agility.
+    /// </summary>
+    internal bool SendOnce { get; set; }
+
     public Call WithAsynchronous(uint indicator) { Asynchronous = indicator; return this; }
     public Call WithExtension(Item item) { ArgumentNullException.ThrowIfNull(item); _extensions.Add(item); return this; }
 

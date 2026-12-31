@@ -20,9 +20,9 @@ const SOURCE: &str = "crates/kmipkit-ffi/src";
 /// that declares them is included before the first of them.
 const MODULES: [&str; 13] = [
     "memory",
+    "convert",
     "status",
     "logs",
-    "convert",
     "item",
     "structures",
     "types",
@@ -33,10 +33,11 @@ const MODULES: [&str; 13] = [
     "batch",
     "aio",
 ];
-const AFTER_OPERATIONS: [&str; 13] = [
+const AFTER_OPERATIONS: [&str; 14] = [
     "serve",
     "shortcuts",
     "encoded",
+    "wait",
     "detect",
     "envelope",
     "blind_index",
@@ -58,13 +59,15 @@ pub const OPTIONAL: [(&str, &str, &str); 2] = [
 
 /// The lists the structures use: the element in Rust, the name in C and the
 /// element in C.
-const LISTS: [(&str, &str, &str); 7] = [
+const LISTS: [(&str, &str, &str); 9] = [
     ("u32", "kmip_u32_list", "uint32_t"),
     ("*const c_char", "kmip_text_list", "const char *"),
     ("kmip_bytes", "kmip_bytes_list", "kmip_bytes"),
     ("kmip_id", "kmip_id_list", "kmip_id"),
     ("*const kmip_item", "kmip_item_list", "const kmip_item *"),
     ("kmip_vendor", "kmip_vendor_list", "kmip_vendor"),
+    ("kmip_done", "kmip_done_list", "kmip_done"),
+    ("kmip_left", "kmip_left_list", "kmip_left"),
     ("*const Ttlv", "kmip_item_list", "const kmip_item *"),
 ];
 
@@ -592,7 +595,9 @@ fn list(out: &mut String, element: &str) {
 
 /// The structures that start with their size and that only the library
 /// makes: no `_INIT` macro for them.
-const LENT: [&str; 9] = [
+const LENT: [&str; 11] = [
+    "kmip_done",
+    "kmip_left",
     "kmip_error_values",
     "kmip_vendor_entry",
     "kmip_event",

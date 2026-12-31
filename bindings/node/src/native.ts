@@ -662,6 +662,24 @@ export function readSized<L extends Layout>(layout: L, at: Pointer): Struct<L> {
   return new Struct(layout, memory, 0, at);
 }
 
+/** Copies of the structures of a list of C, each of which starts where the one before ends. */
+export function readList<L extends Layout>(
+  layout: L,
+  of: Struct<{
+    readonly size: number;
+    readonly fields: {
+      readonly items: readonly [number, 'p'];
+      readonly count: readonly [number, 'z'];
+    };
+  }>,
+): Struct<L>[] {
+  const at = of.get('items');
+  if (at === null) return [];
+  return Array.from({ length: of.get('count') }, (_, index) =>
+    readStruct(layout, at + BigInt(index * layout.size)),
+  );
+}
+
 /** The numbers of a list of C. */
 export function readNumbers(of: Struct<typeof ffi.kmip_u32_list>): number[] {
   const count = of.get('count');

@@ -8,10 +8,12 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
 import io.github.kmipkit.types.MessageExtension;
 import java.lang.foreign.MemorySegment;
+import java.lang.foreign.StructLayout;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * Reads what the library wrote into a C structure as Java values: copies, so
@@ -102,6 +104,12 @@ final class Read {
             return null;
         }
         return new Id(text, kind, structure.get(JAVA_INT, offset + ID_NUMBER));
+    }
+
+    /** The structures of a list, each read by {@code read}; empty if it has none. */
+    static <T> List<T> list(MemorySegment structure, long offset, StructLayout layout, Function<MemorySegment, T> read) {
+        MemorySegment array = array(structure, offset, layout.byteSize());
+        return array == null ? List.of() : array.elements(layout).map(read).toList();
     }
 
     /** The array and the count of a list; null if it has no array. */

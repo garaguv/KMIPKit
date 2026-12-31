@@ -53,8 +53,8 @@ import java.util.Objects;
  *     "ResponseMessage/BatchItem/Operation"}
  * @param problem what is wrong, alone: with a value of an item, a JSON or
  *     XML document or a profile
- * @param step what the wrapping of a key for a cloud was doing when it
- *     failed. The other values are those of that failure
+ * @param step what a call of several requests was doing when it stopped, and
+ *     how to go on ({@code interrupted}). The other values are those of that failure
  * @param profileFile a profile was refused: its file, if it was read from one
  * @param profileLine the line, from 1; 0 when it is about the whole profile
  * @param profileColumn the column, from 1; 0 with no line
@@ -65,6 +65,13 @@ import java.util.Objects;
  *     structure {@code parentTag}, or is in it more times than KMIP allows
  * @param setting a setting of TLS cannot be used: which, by the name of its
  *     field in C ({@code "key_passphrase"}), the same word in every language. From 1.5.0 on
+ * @param interrupted a call of several requests stopped after one of them did
+ *     something, or may have: the next four say what. From 2.0.0 on
+ * @param during the request that did not go well
+ *     ({@link io.github.kmipkit.spec.Operation}); null for any other failure. From 2.0.0 on
+ * @param mayRepeat whether making the same call again can do nothing twice. From 2.0.0 on
+ * @param done what was done to objects of the program, in order. From 2.0.0 on
+ * @param left what the call made and is in the server, or may be. From 2.0.0 on
  */
 public record ErrorValues(
         String requestedIdentifier,
@@ -94,7 +101,12 @@ public record ErrorValues(
         String profileKey,
         boolean missing,
         boolean unexpected,
-        String setting) implements Serializable {
+        String setting,
+        boolean interrupted,
+        Integer during,
+        boolean mayRepeat,
+        List<Done> done,
+        List<Left> left) implements Serializable {
     private static final long REQUESTED_IDENTIFIER = Layouts.offset(Structs.KMIP_ERROR_VALUES, "requested_identifier");
     private static final long ANSWERED_IDENTIFIER = Layouts.offset(Structs.KMIP_ERROR_VALUES, "answered_identifier");
     private static final long UNREADABLE_ATTRIBUTES = Layouts.offset(Structs.KMIP_ERROR_VALUES, "unreadable_attributes");
@@ -123,6 +135,11 @@ public record ErrorValues(
     private static final long MISSING = Layouts.offset(Structs.KMIP_ERROR_VALUES, "missing");
     private static final long UNEXPECTED = Layouts.offset(Structs.KMIP_ERROR_VALUES, "unexpected");
     private static final long SETTING = Layouts.offset(Structs.KMIP_ERROR_VALUES, "setting");
+    private static final long INTERRUPTED = Layouts.offset(Structs.KMIP_ERROR_VALUES, "interrupted");
+    private static final long DURING = Layouts.offset(Structs.KMIP_ERROR_VALUES, "during");
+    private static final long MAY_REPEAT = Layouts.offset(Structs.KMIP_ERROR_VALUES, "may_repeat");
+    private static final long DONE = Layouts.offset(Structs.KMIP_ERROR_VALUES, "done");
+    private static final long LEFT = Layouts.offset(Structs.KMIP_ERROR_VALUES, "left");
 
     /** A copy of the values the error has, or null if it has none. */
     @SuppressWarnings("restricted") // a structure of the error, read while it is there
@@ -158,7 +175,12 @@ public record ErrorValues(
             (int) values.get(JAVA_LONG, PROFILE_LINE), (int) values.get(JAVA_LONG, PROFILE_COLUMN),
             Read.text(values, PROFILE_KEY),
             values.get(JAVA_BOOLEAN, MISSING), values.get(JAVA_BOOLEAN, UNEXPECTED),
-            Read.text(values, SETTING));
+            Read.text(values, SETTING),
+            values.get(JAVA_BOOLEAN, INTERRUPTED),
+            said(values.get(JAVA_INT, DURING), false),
+            values.get(JAVA_BOOLEAN, MAY_REPEAT),
+            Read.list(values, DONE, Structs.KMIP_DONE, Done::read),
+            Read.list(values, LEFT, Structs.KMIP_LEFT, Left::read));
     }
 
     /** A zero is a value when it is what is wrong, and no value otherwise. */

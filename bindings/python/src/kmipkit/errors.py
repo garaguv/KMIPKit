@@ -40,7 +40,7 @@ from ._names import CONSTANT_PREFIXES, NAMES
 from .constants import Encoding, Origin, Status, TtlvProblem
 
 if TYPE_CHECKING:
-    from ._core import Settings
+    from ._core import Id, Settings
     from .client import Profile
 
 
@@ -95,8 +95,9 @@ class ErrorValues:
             `"ResponseMessage/BatchItem/Operation"`.
         problem: What is wrong, alone: with a value of an item, a JSON or XML
             document or a profile.
-        step: What the wrapping of a key for a cloud was doing when it failed.
-            The other values are those of that failure.
+        step: What a call of several requests was doing when it stopped, and
+            how to go on (`interrupted`). The other values are those of that
+            failure.
         profile_file: A profile was refused: its file, if it was read from
             one.
         profile_line: The line, from 1; 0 when it is about the whole profile.
@@ -109,6 +110,14 @@ class ErrorValues:
         setting: A setting of TLS cannot be used: which, by the name of its
             field in C (`"key_passphrase"`), the same word in every language.
             From 1.5.0 on.
+        interrupted: A call of several requests stopped after one of them did
+            something, or may have: the next four say what. From 2.0.0 on.
+        during: The request that did not go well (`Operation`); None for any
+            other failure. From 2.0.0 on.
+        may_repeat: Whether making the same call again can do nothing twice.
+            From 2.0.0 on.
+        done: What was done to objects of the program, in order. From 2.0.0 on.
+        left: What the call made and is in the server, or may be. From 2.0.0 on.
     """
 
     requested_identifier: str | None = None
@@ -139,6 +148,47 @@ class ErrorValues:
     missing: bool = False
     unexpected: bool = False
     setting: str | None = None
+    interrupted: bool = False
+    during: int | None = None
+    may_repeat: bool = False
+    done: tuple[Done, ...] = ()
+    left: tuple[Left, ...] = ()
+
+
+@dataclass(frozen=True, kw_only=True)
+class Done:
+    """Something a call of several requests did to an object of the program
+    (`ErrorValues.done`). From 2.0.0 on.
+
+    Attributes:
+        operation: What was asked for (`Operation`).
+        object: The object; None if it is of none.
+        sure: False if its answer did not come.
+    """
+
+    operation: int
+    object: str | Id | None
+    sure: bool
+
+
+@dataclass(frozen=True, kw_only=True)
+class Left:
+    """Something a call of several requests made and could not take away
+    (`ErrorValues.left`). From 2.0.0 on.
+
+    Attributes:
+        object: Its identifier; None if it is not known: look for its name.
+        name: Its *Name*, if the call gave it one.
+        object_type: What it is (`ObjectType`).
+        sure: False if it may exist, now or in a while.
+        why: Why it was not taken away.
+    """
+
+    object: str | Id | None
+    name: str | None
+    object_type: int
+    sure: bool
+    why: str
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -621,7 +671,11 @@ def _values(c: Any, handle: int) -> ErrorValues | None:
     pointer = c.kmip_error_get_values(handle)
     if not pointer:
         return None
+    from ._convert import _read_id
+
     v = pointer.contents
+    done = [v.done.items[n] for n in range(v.done.count)]
+    left = [v.left.items[n] for n in range(v.left.count)]
     return ErrorValues(
         requested_identifier=_text(v.requested_identifier),
         answered_identifier=_text(v.answered_identifier),
@@ -656,6 +710,27 @@ def _values(c: Any, handle: int) -> ErrorValues | None:
         missing=v.missing,
         unexpected=v.unexpected,
         setting=_text(v.setting),
+        interrupted=v.interrupted,
+        during=v.during or None,
+        may_repeat=v.may_repeat,
+        done=tuple(
+            Done(
+                operation=each.operation,
+                object=_read_id(each.object) if each.has_object else None,
+                sure=each.sure,
+            )
+            for each in done
+        ),
+        left=tuple(
+            Left(
+                object=_read_id(each.object) if each.has_object else None,
+                name=_text(each.name),
+                object_type=each.object_type,
+                sure=each.sure,
+                why=_text(each.why) or "",
+            )
+            for each in left
+        ),
     )
 
 

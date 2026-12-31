@@ -169,13 +169,10 @@ $ kmipkit async list
 Asks for the result of one, by its correlation value (*Poll*). While there is none the exit status is 3; when there is, it is
 told without its secrets, and `--out FILE` writes it whole to a new file that only you can read, or `--show` prints it: the
 *Response Payload* of the operation that was asked for, in the JSON of KMIP. A server may give a result only once: ask for it with
-`--out` if you need what is secret in it.
+`--out` if you need what is secret in it. With `--wait SECONDS` it asks again until there is one, or that time ends.
 
 ```bash
-until kmipkit async poll 01ff --out answer.json; do
-    [ $? -eq 3 ] || break    # 3: not finished yet
-    sleep 5
-done
+kmipkit async poll 01ff --wait 60 --out answer.json
 ```
 
 If the operation failed, it is the error of `async poll`.

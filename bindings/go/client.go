@@ -118,6 +118,9 @@ type CallOptions struct {
 	// Options.HeaderFields, field by field. Nil: those of the connection.
 	// From 1.4.0 on.
 	HeaderFields *HeaderFields
+
+	// sendOnce is CallOnce.
+	sendOnce bool
 }
 
 // callSettings are the settings a call and a batch share, as the fields of
@@ -138,14 +141,31 @@ type callSettings struct {
 	exchangeTimeout      time.Duration
 	clientCorrelation    string
 	headerFields         *HeaderFields
+	sendOnce             bool
 }
 
 func (o *CallOptions) settings() callSettings {
 	return callSettings{o.TagNames, o.EnumerationNames, o.MaskNames, o.ExtensionNames,
 		o.JSONNumbers, o.JSONDateTimes, o.StructureTypes, o.XMLNamespace, o.TextReading,
 		o.UnreadableAttributes, o.KeepUnreadAnswer, o.IdentifierCheck, o.ExchangeTimeout,
-		o.ClientCorrelationValue, o.HeaderFields}
+		o.ClientCorrelationValue, o.HeaderFields, o.sendOnce}
 }
+
+// CallOnce returns options (none if nil) for a request that is not sent again
+// once it may have reached the server, whatever [Retry] says of its operation. It is
+// for the module of crypto-agility: not an API for programs, and it may change in any
+// release.
+func CallOnce(options *CallOptions) *CallOptions {
+	var once CallOptions
+	if options != nil {
+		once = *options
+	}
+	once.sendOnce = true
+	return &once
+}
+
+// BatchOnce does the same with a whole batch, as [CallOnce] with a request.
+func BatchOnce(batch *Batch) { batch.sendOnce = true }
 
 // write puts the settings in c.
 func (s callSettings) write(a *arena, c *C.kmip_call) {
@@ -164,6 +184,7 @@ func (s callSettings) write(a *arena, c *C.kmip_call) {
 	c.exchange_timeout_ms = milliseconds(s.exchangeTimeout)
 	c.client_correlation_value = a.cTextOrNil(s.clientCorrelation)
 	c.header_fields = a.headerFields(s.headerFields)
+	c.send_once = C.bool(s.sendOnce)
 }
 
 func (a *arena) call(options *CallOptions) *C.kmip_call {

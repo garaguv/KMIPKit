@@ -1,0 +1,848 @@
+//! Waiting for the answer of a request the server performs asynchronously: a
+//! convenience of this library over *Poll*, not an operation of its own.
+
+use std::time::{Duration, Instant};
+
+use crate::client::interrupted::{Done, Interrupted};
+use crate::client::{CallOptions, Client, Error, HeaderFields, Pool, Settings, core};
+use crate::protocol;
+use crate::protocol::operations::{PollRequest, PollResponse};
+use crate::spec::{Operation, ResultReason, Tag};
+use crate::transport;
+
+/// The first pause between two *Poll*s, and the longest, unless
+/// [`WaitFor::every`] says one.
+const FIRST_PAUSE: Duration = Duration::from_millis(200);
+const LONGEST_PAUSE: Duration = Duration::from_secs(5);
+/// How long without any answer before a wait gives up ([`WaitFor::silence`]).
+const SILENCE: Duration = Duration::from_secs(60);
+/// With less than this left no *Poll* begins: it would end for lack of time, and say
+/// of a server that answers that its answer was lost, or that there is no connection.
+const LEAST: Duration = Duration::from_millis(10);
+/// How often a pause asks whether to stop ([`WaitFor::stop`]).
+const STEP: Duration = Duration::from_millis(100);
+
+/// What the documentation of the four says.
+macro_rules! wait_for {
+    ($(#[$more:meta])* [$($borrowed:tt)+] $client:ty, $waiting:ident) => {
+        impl $client {
+            /// Waits for the answer of a request the server performs
+            /// asynchronously: `value` is what [`Error::Pending`] gave, and `up_to`
+            /// how long all of it may take, `None` for no limit.
+            ///
+            /// It sends *Poll* until the server has the answer, with a pause of 200 ms
+            /// that doubles up to 5 s ([`every`](WaitFor::every)), and gives what
+            /// *Poll* gives: `response::<CreateResponse>(version)` reads it. A
+            /// `Duration::ZERO` is one *Poll*, with the limits of the connection.
+            /// A convenience of this library over standard operations.
+            ///
+            /// **Every error has the value**, to wait again with. If the time ends
+            /// and the server still said that it is not done, it is
+            /// [`Error::Pending`]: nothing is lost. If a *Poll* may have reached the
+            /// server and its answer did not come, it is [`Error::Interrupted`]: the
+            /// answer may have been lost with it, and it is never told as pending. No
+            /// *Poll* is sent again by [`Retry`](crate::client::Retry).
+            ///
+            /// `up_to` covers opening a connection, each *Poll* and the pauses.
+            /// Only finding the addresses of the host may pass it in the
+            /// synchronous client: the system gives no way to limit it.
+            ///
+            $(#[$more])*
+            ///
+            /// From 2.0.0 on.
+            pub fn wait_for(
+                $($borrowed)+ self,
+                value: impl Into<Vec<u8>>,
+                up_to: impl Into<Option<Duration>>,
+            ) -> $waiting<'_, Self> {
+                $waiting {
+                    of: self,
+                    wait: Wait::new(value.into(), up_to.into()),
+                    stop: None,
+                }
+            }
+        }
+    };
+}
+
+wait_for!(
+    /// ```no_run
+    /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {
+    /// use std::time::Duration;
+    /// use kmipkit::protocol::operations::CreateResponse;
+    /// use kmipkit::spec::AsynchronousIndicator;
+    /// use kmipkit::Error;
+    ///
+    /// let asked = client
+    ///     .create_aes_key(256)
+    ///     .name("backups")
+    ///     .asynchronous(AsynchronousIndicator::Optional)
+    ///     .send();
+    /// let created = match asked {
+    ///     Err(Error::Pending(value)) => client
+    ///         .wait_for(value, Duration::from_secs(60))
+    ///         .send()?
+    ///         .response::<CreateResponse>(client.version())
+    ///         .map_err(Error::InvalidResponse)?,
+    ///     answered => answered?,
+    /// };
+    /// # let _ = created;
+    /// # Ok(())
+    /// # }
+    /// ```
+    [&mut] Client, WaitFor
+);
+wait_for!(
+    /// The pool lends a client for each *Poll*, and has it back in the pauses.
+    [&] Pool, PoolWaitFor
+);
+#[cfg(feature = "tokio")]
+wait_for!(
+    /// To stop waiting, drop the future: nothing is sent, and the program has the
+    /// value.
+    [&mut] crate::aio::Client, WaitFor
+);
+#[cfg(feature = "tokio")]
+wait_for!(
+    /// The pool lends a client for each *Poll*, and has it back in the pauses. To
+    /// stop waiting, drop the future: nothing is sent, and the program has the value.
+    [&] crate::aio::Pool, PoolWaitFor
+);
+
+/// Waiting for a deferred answer with one client ([`Client::wait_for`]). Nothing
+/// is sent until [`send`](WaitFor::send). From 2.0.0 on.
+#[must_use = "it does not wait until it is sent"]
+pub struct WaitFor<'c, C = Client, S = fn() -> bool> {
+    of: &'c mut C,
+    wait: Wait,
+    stop: Option<S>,
+}
+
+/// Waiting for a deferred answer with the clients of a pool ([`Pool::wait_for`]).
+/// Nothing is sent until [`send`](PoolWaitFor::send). From 2.0.0 on.
+#[must_use = "it does not wait until it is sent"]
+pub struct PoolWaitFor<'p, P = Pool, S = fn() -> bool> {
+    of: &'p P,
+    wait: Wait,
+    stop: Option<S>,
+}
+
+/// What both can be told.
+macro_rules! told {
+    ($waiting:ident) => {
+        impl<C, S> $waiting<'_, C, S> {
+            /// How long the pause between two *Poll*s is, always the same. By
+            /// default 200 ms, doubling up to 5 s.
+            pub fn every(mut self, pause: Duration) -> Self {
+                self.wait.every = Some(pause);
+                self
+            }
+
+            /// How long without any answer of the server before it gives up,
+            /// counted from the last one: 60 seconds by default, `None` for ever.
+            pub fn silence(mut self, silence: impl Into<Option<Duration>>) -> Self {
+                self.wait.silence = silence.into();
+                self
+            }
+
+            /// How long each *Poll* may take, instead of the limit of the
+            /// connection ([`Call::timeout`](crate::client::Call::timeout)).
+            pub fn timeout(mut self, timeout: Option<Duration>) -> Self {
+                self.wait.options.timeout = Some(timeout);
+                self
+            }
+
+            /// The settings of each *Poll*, before those of the connection.
+            pub fn settings(mut self, settings: Settings) -> Self {
+                self.wait.options.settings = settings;
+                self
+            }
+
+            /// The *Client Correlation Value* of each *Poll*.
+            pub fn client_correlation_value(mut self, value: impl Into<String>) -> Self {
+                self.wait.options.client_correlation_value = Some(value.into());
+                self
+            }
+
+            /// Fields of the header of each *Poll*, before those of the
+            /// connection.
+            pub fn header_fields(mut self, fields: HeaderFields) -> Self {
+                self.wait.options.header_fields = fields;
+                self
+            }
+
+            /// What each *Poll* is sent with: for the C library. What is of one
+            /// request alone is refused.
+            #[doc(hidden)]
+            pub fn options(mut self, options: CallOptions) -> Self {
+                self.wait.options = options;
+                self
+            }
+        }
+    };
+}
+
+told!(WaitFor);
+told!(PoolWaitFor);
+
+/// What may stop a synchronous wait from outside.
+macro_rules! stopped_by {
+    ($waiting:ident<$lifetime:lifetime, $of:ty>) => {
+        impl<$lifetime, S> $waiting<$lifetime, $of, S> {
+            /// Stops waiting when `stop` says true: it is asked before each *Poll*
+            /// and at least every 100 ms of a pause, on this thread. A *Poll* under
+            /// way ends by its own limit. The error is
+            /// [`Error::Interrupted`], with the value.
+            pub fn stop<F: FnMut() -> bool>(self, stop: F) -> $waiting<$lifetime, $of, F> {
+                $waiting {
+                    of: self.of,
+                    wait: self.wait,
+                    stop: Some(stop),
+                }
+            }
+        }
+    };
+}
+
+stopped_by!(WaitFor<'c, Client>);
+stopped_by!(PoolWaitFor<'p, Pool>);
+
+impl<S: FnMut() -> bool> WaitFor<'_, Client, S> {
+    /// Waits, and returns the answer.
+    pub fn send(self) -> Result<PollResponse, Error> {
+        let (client, stop) = (self.of, self.stop);
+        self.wait
+            .blocking(stop, |request, options| client.send_with(request, options))
+    }
+}
+
+impl<S: FnMut() -> bool> PoolWaitFor<'_, Pool, S> {
+    /// Waits, and returns the answer.
+    pub fn send(self) -> Result<PollResponse, Error> {
+        let (pool, stop) = (self.of, self.stop);
+        self.wait.blocking(stop, |request, options| {
+            pool.get_by(options.until)?.send_with(request, options)
+        })
+    }
+}
+
+/// The same for the two that wait without blocking.
+#[cfg(feature = "tokio")]
+macro_rules! awaited {
+    ($waiting:ident<$of:ty>) => {
+        impl $waiting<'_, $of> {
+            /// Waits, and returns the answer.
+            pub async fn send(self) -> Result<PollResponse, Error> {
+                let (of, mut state) = (self.of, self.wait.begun()?);
+                loop {
+                    let answer = of.send_with(&state.request, &state.options).await;
+                    match state.after(answer, Instant::now()) {
+                        Next::Ends(result) => return *result,
+                        Next::Pauses(pause) => tokio::time::sleep(pause).await,
+                    }
+                    if state.overslept(Instant::now()) {
+                        return Err(state.over());
+                    }
+                }
+            }
+        }
+    };
+}
+#[cfg(feature = "tokio")]
+awaited!(WaitFor<crate::aio::Client>);
+#[cfg(feature = "tokio")]
+awaited!(PoolWaitFor<crate::aio::Pool>);
+
+/// What to wait for, and how.
+struct Wait {
+    value: Vec<u8>,
+    up_to: Option<Duration>,
+    every: Option<Duration>,
+    silence: Option<Duration>,
+    options: CallOptions,
+}
+
+impl Wait {
+    fn new(value: Vec<u8>, up_to: Option<Duration>) -> Wait {
+        Wait {
+            value,
+            up_to,
+            every: None,
+            silence: Some(SILENCE),
+            options: CallOptions::new(),
+        }
+    }
+
+    /// Refuses what cannot be waited for, and begins to count.
+    fn begun(self) -> Result<Waiting, Error> {
+        let refused = |tag: Tag, reason: &str| {
+            Err(Error::InvalidRequest(protocol::Error::Invalid {
+                tag: tag.into(),
+                reason: reason.into(),
+            }))
+        };
+        if self.value.is_empty() {
+            return refused(Tag::AsynchronousCorrelationValue, "it is empty");
+        }
+        if self.every == Some(Duration::ZERO) {
+            let why = "the pause between two Polls is zero";
+            return Err(transport::Error::Configuration(why.into()).into());
+        }
+        if self.silence == Some(Duration::ZERO) {
+            let why = "the time without an answer is zero: None is no limit";
+            return Err(transport::Error::Configuration(why.into()).into());
+        }
+        let own = &self.options;
+        if own.asynchronous.is_some()
+            || !own.extensions.is_empty()
+            || !own.message_extensions.is_empty()
+            || own.values_as_given
+        {
+            let why = "a call of several requests takes settings, a time limit and fields of the \
+                       header: an asynchronous indicator, extensions and values as given are of \
+                       one request";
+            return refused(Tag::RequestMessage, why);
+        }
+        core::check_limit(own.timeout)?;
+        let begins = Instant::now();
+        let single = self.up_to == Some(Duration::ZERO);
+        let until = self.up_to.filter(|_| !single);
+        Ok(Waiting {
+            request: PollRequest {
+                asynchronous_correlation_value: self.value,
+            },
+            options: CallOptions {
+                once: true,
+                until: until.and_then(|up_to| begins.checked_add(up_to)),
+                ..self.options
+            },
+            single,
+            pause: self.every.unwrap_or(FIRST_PAUSE),
+            fixed: self.every.is_some(),
+            silence: self.silence,
+            answered: begins,
+            lost: None,
+            failed: None,
+        })
+    }
+
+    /// Waits on this thread, each *Poll* sent by `send`, until `stop` says so.
+    fn blocking(
+        self,
+        mut stop: Option<impl FnMut() -> bool>,
+        mut send: impl FnMut(&PollRequest, &CallOptions) -> Result<PollResponse, Error>,
+    ) -> Result<PollResponse, Error> {
+        let mut state = self.begun()?;
+        let mut stops = || stop.as_mut().is_some_and(|stop| stop());
+        loop {
+            if stops() {
+                return Err(state.stopped());
+            }
+            let answer = send(&state.request, &state.options);
+            let mut left = match state.after(answer, Instant::now()) {
+                Next::Ends(result) => return *result,
+                Next::Pauses(pause) => pause,
+            };
+            while !left.is_zero() {
+                let step = left.min(STEP);
+                std::thread::sleep(step);
+                left -= step;
+                if stops() {
+                    return Err(state.stopped());
+                }
+            }
+            if state.overslept(Instant::now()) {
+                return Err(state.over());
+            }
+        }
+    }
+}
+
+/// What the answer to a *Poll* leads to.
+enum Next {
+    Ends(Box<Result<PollResponse, Error>>),
+    Pauses(Duration),
+}
+
+/// A wait that began: what each answer means, with no clock and no network, the
+/// same for the clients and the pools.
+struct Waiting {
+    request: PollRequest,
+    options: CallOptions,
+    /// One *Poll*.
+    single: bool,
+    pause: Duration,
+    /// Whether the pause does not grow.
+    fixed: bool,
+    silence: Option<Duration>,
+    /// The last answer that came, or the beginning.
+    answered: Instant,
+    /// A *Poll* that may have reached the server since then, and had no answer.
+    lost: Option<Error>,
+    /// The last that did not leave.
+    failed: Option<Error>,
+}
+
+/// What an answer that is not a response is.
+enum Told {
+    /// The server has not done it yet.
+    NotDone,
+    /// It may have reached the server, and there is no answer.
+    Lost,
+    /// It did not leave, and the next may.
+    Failed,
+    /// It did not leave, and nor would the next.
+    Never,
+    /// It came, and cannot be read.
+    Unreadable,
+    /// The server does not know the value.
+    Unknown,
+    /// The operation waited for failed.
+    OfTheRequest,
+    /// The server refused, and it may be the *Poll* that it refuses.
+    Refused,
+}
+
+impl Told {
+    fn of(error: &Error) -> Told {
+        use transport::Error as T;
+        match error {
+            Error::Pending(_) => Told::NotDone,
+            // *Pending* without its value: KMIP requires it (3.0, Table 509), and
+            // the one there is goes on.
+            Error::InvalidResponse(protocol::Error::Missing { parent, tag })
+                if *parent == Tag::BatchItem && *tag == Tag::AsynchronousCorrelationValue =>
+            {
+                Told::NotDone
+            }
+            Error::Transport(T::Io(io)) if core::is_connection_lost(io) => Told::Never,
+            Error::Transport(T::Io(io)) if transport::is_opening(io) => Told::Failed,
+            // A gateway answers what is not of the server, after the Poll passed or not.
+            Error::Transport(T::Io(_) | T::Http(_)) => Told::Lost,
+            Error::Transport(T::Handshake(_)) | Error::PoolTimeout { .. } => Told::Failed,
+            Error::Transport(T::Framing(_) | T::DecodeText { .. })
+            | Error::Decode { .. }
+            | Error::DecodeText { .. }
+            | Error::InvalidResponse(_)
+            | Error::UnexpectedResponse(_)
+            | Error::IdentifierMismatch { .. }
+            | Error::UnreadableAttributes { .. } => Told::Unreadable,
+            Error::Server { reason, sent, .. } => {
+                let named = sent.as_ref().and_then(|sent| sent.operation);
+                match reason {
+                    Some(reason)
+                        if *reason == ResultReason::InvalidAsynchronousCorrelationValue =>
+                    {
+                        Told::Unknown
+                    }
+                    _ if named.is_some_and(|named| named != Operation::Poll) => Told::OfTheRequest,
+                    _ => Told::Refused,
+                }
+            }
+            _ => Told::Never,
+        }
+    }
+}
+
+impl Waiting {
+    /// What to do at `now`, after this answer.
+    fn after(&mut self, answer: Result<PollResponse, Error>, now: Instant) -> Next {
+        let ends = |error: Interrupted| Next::Ends(Box::new(Err(error.into())));
+        let error = match answer {
+            Ok(response) => return Next::Ends(Box::new(Ok(response))),
+            Err(error) => error,
+        };
+        match Told::of(&error) {
+            Told::NotDone => {
+                self.answered = now;
+                (self.lost, self.failed) = (None, None);
+            }
+            Told::Lost => self.lost = Some(error),
+            Told::Failed => self.failed = Some(error),
+            Told::Never => {
+                let lost = self.lost.is_some();
+                return ends(self.interrupted(not_sent(lost), error, lost.then_some(false), true));
+            }
+            Told::Unreadable => {
+                return ends(self.interrupted(
+                    "the answer came and cannot be read: the server does not give it again. Look \
+                     for what was asked for by its name",
+                    error,
+                    Some(true),
+                    false,
+                ));
+            }
+            Told::Unknown => {
+                let lost = self.lost.is_some();
+                let message = if lost {
+                    "the server does not know the value any more: the answer was perhaps in the \
+                     Poll before, which was lost. Whether what was asked for went well is not \
+                     known: look for it by its name"
+                } else {
+                    "the server does not know the value: it is of another server or client, its \
+                     answer was given already, or it was forgotten. Whether what was asked for \
+                     went well is not known"
+                };
+                return ends(self.interrupted(message, error, lost.then_some(false), false));
+            }
+            Told::OfTheRequest => {
+                return ends(self.interrupted(
+                    "what was waited for ended, and this is its answer",
+                    error,
+                    Some(true),
+                    false,
+                ));
+            }
+            Told::Refused => {
+                let lost = self.lost.is_some();
+                return ends(self.interrupted(
+                    "the refusal may be of the Poll itself, and what was asked for may go on: \
+                     wait again once the cause is gone",
+                    error,
+                    lost.then_some(false),
+                    true,
+                ));
+            }
+        }
+        let silent = (self.silence)
+            .is_some_and(|silence| now.saturating_duration_since(self.answered) >= silence);
+        let late = (self.options.until).is_some_and(|until| {
+            let after = now.checked_add(self.pause.saturating_add(LEAST));
+            after.is_none_or(|after| after > until)
+        });
+        if !(self.single || silent || late) {
+            let pause = self.pause;
+            if !self.fixed {
+                self.pause = pause.saturating_mul(2).min(LONGEST_PAUSE);
+            }
+            return Next::Pauses(pause);
+        }
+        Next::Ends(Box::new(Err(self.over())))
+    }
+
+    /// Whether the time passed in a pause that was to end before.
+    fn overslept(&self, now: Instant) -> bool {
+        (self.options.until).is_some_and(|until| until.saturating_duration_since(now) < LEAST)
+    }
+
+    /// The end of a wait whose time, or the silence, is over.
+    fn over(&mut self) -> Error {
+        match (self.lost.take(), self.failed.take()) {
+            (Some(lost), _) => self
+                .interrupted(
+                    "the wait ended with a Poll whose answer did not come: the answer may have \
+                     been lost with it. Wait again; if the server no longer knows the value, look \
+                     for what was asked for by its name",
+                    lost,
+                    Some(false),
+                    true,
+                )
+                .into(),
+            (None, Some(failed)) => self
+                .interrupted(
+                    "the wait ended without a connection to the server: nothing is lost. Wait \
+                     again",
+                    failed,
+                    None,
+                    true,
+                )
+                .into(),
+            (None, None) => Error::Pending(self.request.asynchronous_correlation_value.clone()),
+        }
+    }
+
+    /// The end of a wait that the program stopped.
+    fn stopped(&self) -> Error {
+        let lost = self.lost.is_some();
+        let error = Error::Refused("the program stopped the wait".into());
+        self.interrupted(not_sent(lost), error, lost.then_some(false), true)
+            .into()
+    }
+
+    /// `polled`: whether a *Poll* was done, and if it is sure.
+    fn interrupted(
+        &self,
+        message: &str,
+        error: Error,
+        polled: Option<bool>,
+        may_repeat: bool,
+    ) -> Interrupted {
+        Interrupted {
+            done: (polled.into_iter())
+                .map(|sure| Done {
+                    operation: Operation::Poll,
+                    object: None,
+                    sure,
+                })
+                .collect(),
+            correlation_value: Some(self.request.asynchronous_correlation_value.clone()),
+            may_repeat,
+            ..Interrupted::new(Operation::Poll, message, error)
+        }
+    }
+}
+
+/// What to do when no more *Poll*s leave.
+fn not_sent(lost: bool) -> &'static str {
+    if lost {
+        "a Poll before had no answer: the answer may have been lost with it. Wait again; if the \
+         server no longer knows the value, look for what was asked for by its name"
+    } else {
+        "nothing is lost: wait again"
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::client::Sent;
+    use crate::spec::ResultStatus;
+    use crate::transport::Encoding;
+    use std::io::ErrorKind;
+
+    const SECOND: Duration = Duration::from_secs(1);
+
+    fn wait(up_to: Option<Duration>) -> Wait {
+        Wait::new(b"value".to_vec(), up_to)
+    }
+
+    fn io(kind: ErrorKind) -> Error {
+        Error::Transport(transport::Error::Io(kind.into()))
+    }
+
+    fn opening() -> Error {
+        let error = transport::Error::Io(ErrorKind::ConnectionRefused.into());
+        transport::opening("kms", 5696, error).into()
+    }
+
+    fn refused(reason: ResultReason, named: Option<Operation>) -> Error {
+        let sent = Sent::new(Encoding::Ttlv, Settings::new(), None);
+        Error::Server {
+            status: ResultStatus::OperationFailed.into(),
+            reason: Some(reason.into()),
+            message: None,
+            sent: named.map(|named| Box::new(sent.with_operation(named))),
+        }
+    }
+
+    fn unnamed() -> Error {
+        Error::InvalidResponse(protocol::Error::Missing {
+            parent: Tag::BatchItem.into(),
+            tag: Tag::AsynchronousCorrelationValue,
+        })
+    }
+
+    /// The end of a wait, as the rows of the table: whether the *Poll* is told, and
+    /// sure, and whether to wait again.
+    fn end(next: Next) -> (Option<bool>, bool) {
+        match next {
+            Next::Ends(result) => match *result {
+                Err(Error::Interrupted(of)) => {
+                    assert_eq!(of.correlation_value.as_deref(), Some(&b"value"[..]));
+                    (of.done.first().map(|done| done.sure), of.may_repeat)
+                }
+                other => panic!("{other:?}"),
+            },
+            Next::Pauses(pause) => panic!("it goes on after {pause:?}"),
+        }
+    }
+
+    fn goes_on(next: Next) -> Duration {
+        match next {
+            Next::Pauses(pause) => pause,
+            Next::Ends(result) => panic!("{result:?}"),
+        }
+    }
+
+    fn pending(next: Next) -> bool {
+        matches!(next, Next::Ends(result) if matches!(
+            &*result, Err(Error::Pending(value)) if value == b"value"
+        ))
+    }
+
+    /// Each answer, alone and after a *Poll* that was lost.
+    #[test]
+    fn what_each_answer_ends_in() {
+        use transport::Error as T;
+        let text = |error| Error::Transport(error);
+        let ends: Vec<(Error, Option<bool>, bool)> = vec![
+            // It cannot be read: it was delivered.
+            (Error::UnexpectedResponse("two".into()), Some(true), false),
+            (
+                text(T::Framing(crate::ttlv::DecodeError {
+                    offset: 0,
+                    kind: crate::ttlv::DecodeErrorKind::Truncated,
+                })),
+                Some(true),
+                false,
+            ),
+            (
+                Error::InvalidResponse(protocol::Error::Missing {
+                    parent: Tag::BatchItem.into(),
+                    tag: Tag::ResultStatus,
+                }),
+                Some(true),
+                false,
+            ),
+            // The request ended, and badly.
+            (
+                refused(ResultReason::PermissionDenied, Some(Operation::Create)),
+                Some(true),
+                false,
+            ),
+            // Of the Poll, or not known of which.
+            (
+                refused(ResultReason::PermissionDenied, Some(Operation::Poll)),
+                None,
+                true,
+            ),
+            (refused(ResultReason::PermissionDenied, None), None, true),
+            (
+                refused(
+                    ResultReason::InvalidAsynchronousCorrelationValue,
+                    Some(Operation::Poll),
+                ),
+                None,
+                false,
+            ),
+            // It did not leave, nor would the next.
+            (text(T::Configuration("no".into())), None, true),
+            (text(core::connection_lost()), None, true),
+            (Error::Refused("the hook".into()), None, true),
+            (Error::PoolClosed, None, true),
+        ];
+        for (error, polled, again) in ends {
+            let (now, said) = (Instant::now(), format!("{error:?}"));
+            let mut state = wait(None).begun().unwrap();
+            assert_eq!(end(state.after(Err(error), now)), (polled, again), "{said}");
+        }
+        // The same after a lost one: what was not told of a Poll is, not sure.
+        for (error, again) in [
+            (
+                refused(ResultReason::InvalidAsynchronousCorrelationValue, None),
+                false,
+            ),
+            (refused(ResultReason::PermissionDenied, None), true),
+            (Error::PoolClosed, true),
+        ] {
+            let mut state = wait(None).begun().unwrap();
+            goes_on(state.after(Err(io(ErrorKind::ConnectionReset)), Instant::now()));
+            let ended = end(state.after(Err(error), Instant::now()));
+            assert_eq!(ended, (Some(false), again));
+        }
+    }
+
+    /// A pause that ends after the time does, for the thread woke late, is the end of
+    /// the time: no *Poll* leaves, to fail as if there were no connection.
+    #[test]
+    fn a_pause_that_ends_late_is_the_end_of_the_time() {
+        let mut waits = wait(Some(Duration::from_millis(40)));
+        waits.every = Some(Duration::from_millis(10));
+        let (mut polls, mut asked) = (0, 0);
+        let ended = waits.blocking(
+            Some(|| {
+                asked += 1;
+                if asked == 2 {
+                    std::thread::sleep(Duration::from_millis(60));
+                }
+                false
+            }),
+            |_, _| {
+                polls += 1;
+                Err(Error::Pending(b"value".to_vec()))
+            },
+        );
+        assert!(matches!(ended, Err(Error::Pending(value)) if value == b"value"));
+        assert_eq!((polls, asked), (1, 2));
+    }
+
+    /// What does not end it, and what it says when the time ends just then.
+    #[test]
+    fn what_the_time_ends_in() {
+        let http = || Error::Transport(transport::Error::Http("503".into()));
+        let handshake = || Error::Transport(transport::Error::Handshake("no".into()));
+        let waited = || Error::PoolTimeout { waited: SECOND };
+        type Made = Box<dyn Fn() -> Error>;
+        let answers: [(Made, Option<bool>); 6] = [
+            (Box::new(|| io(ErrorKind::TimedOut)), Some(false)),
+            (Box::new(|| io(ErrorKind::ConnectionReset)), Some(false)),
+            (Box::new(http), Some(false)),
+            (Box::new(opening), None),
+            (Box::new(handshake), None),
+            (Box::new(waited), None),
+        ];
+        for (error, polled) in &answers {
+            let mut state = wait(Some(SECOND)).begun().unwrap();
+            let begins = state.answered;
+            assert_eq!(goes_on(state.after(Err(error()), begins)), FIRST_PAUSE);
+            let late = begins + SECOND;
+            assert_eq!(end(state.after(Err(error()), late)), (*polled, true));
+            // One Poll ends at once.
+            let mut state = wait(Some(Duration::ZERO)).begun().unwrap();
+            assert_eq!(end(state.after(Err(error()), begins)), (*polled, true));
+        }
+        // A lost one is told, even if the last did not leave; a Pending clears both.
+        let mut state = wait(Some(SECOND)).begun().unwrap();
+        let begins = state.answered;
+        goes_on(state.after(Err(io(ErrorKind::TimedOut)), begins));
+        assert_eq!(
+            end(state.after(Err(opening()), begins + SECOND)),
+            (Some(false), true)
+        );
+        for not_done in [Error::Pending(b"another".to_vec()), unnamed()] {
+            let mut state = wait(Some(SECOND)).begun().unwrap();
+            goes_on(state.after(Err(io(ErrorKind::TimedOut)), begins));
+            goes_on(state.after(Err(opening()), begins));
+            assert!(pending(state.after(Err(not_done), begins + SECOND)));
+        }
+    }
+
+    #[test]
+    fn the_pauses_grow_and_none_passes_the_end() {
+        let not_done = || Err(Error::Pending(b"value".to_vec()));
+        let mut state = wait(None).begun().unwrap();
+        let pauses = [(); 7].map(|()| goes_on(state.after(not_done(), Instant::now())));
+        assert_eq!(
+            pauses.map(|pause| pause.as_millis()),
+            [200, 400, 800, 1600, 3200, 5000, 5000]
+        );
+        let mut fixed = wait(None);
+        fixed.every = Some(SECOND);
+        let mut state = fixed.begun().unwrap();
+        assert_eq!(
+            [(); 3].map(|()| goes_on(state.after(not_done(), Instant::now()))),
+            [SECOND; 3]
+        );
+        // One that would pass the end is not made.
+        let mut state = wait(Some(SECOND)).begun().unwrap();
+        let until = state.options.until.unwrap();
+        goes_on(state.after(not_done(), until - Duration::from_millis(210)));
+        assert!(pending(
+            state.after(not_done(), until - Duration::from_millis(399))
+        ));
+        // So long that it has no end.
+        let state = wait(Some(Duration::MAX)).begun().unwrap();
+        assert_eq!(
+            (state.options.until, state.single, state.options.once),
+            (None, false, true)
+        );
+    }
+
+    #[test]
+    fn the_silence_is_counted_from_the_last_answer() {
+        let mut state = wait(None).begun().unwrap();
+        let begins = state.answered;
+        let lost = || Err(io(ErrorKind::ConnectionReset));
+        goes_on(state.after(lost(), begins + 59 * SECOND));
+        goes_on(state.after(Err(unnamed()), begins + 59 * SECOND));
+        goes_on(state.after(lost(), begins + 118 * SECOND));
+        assert_eq!(
+            end(state.after(lost(), begins + 119 * SECOND)),
+            (Some(false), true)
+        );
+        let mut never = wait(None);
+        never.silence = None;
+        let mut state = never.begun().unwrap();
+        goes_on(state.after(lost(), begins + 100_000 * SECOND));
+    }
+}

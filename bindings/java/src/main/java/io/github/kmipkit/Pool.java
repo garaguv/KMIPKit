@@ -4,6 +4,7 @@ import static java.lang.foreign.ValueLayout.ADDRESS;
 
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Reference;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -162,6 +163,34 @@ public final class Pool implements AutoCloseable {
         try (Client client = get()) {
             return client.send(request, call);
         }
+    }
+
+    /**
+     * Waits for the answer of a request that the server performs asynchronously:
+     * {@code value} is {@link KmipException#correlationValue()} of an error of the
+     * kind {@link ErrorKind#PENDING}. {@link WaitCall} says how it waits and what
+     * its errors are. Each
+     * <em>Poll</em> takes a client of the pool, and gives it back before the pause.
+     * Rust: {@code pool.wait_for(value, up_to)}.
+     *
+     * <pre>{@code
+     * PollResponse polled = pool.waitFor(pending.correlationValue(), Duration.ofMinutes(1)).send();
+     * }</pre>
+     *
+     * @param value the <em>Asynchronous Correlation Value</em>
+     * @param upTo how long all of it may take: opening a connection, each
+     *     <em>Poll</em> and the pauses; zero is one <em>Poll</em>, null no limit
+     * @return the call, sent by {@link WaitCall#send()}
+     * @throws IllegalArgumentException if {@code upTo} is negative
+     */
+    public WaitCall<PollResponse> waitFor(byte[] value, Duration upTo) {
+        return new WaitCall<>(wait -> {
+            refuseReentry("wait for an answer");
+            return shared(pool -> wait.blocking(
+                (bytes, length, how, call, polled, error) ->
+                    Native.kmip_pool_wait_for(pool, bytes, length, how, call, polled, error),
+                () -> closing));
+        }, value, upTo);
     }
 
     /** Refuses {@code what} in a function the library calls while this thread has a connection of the pool. */

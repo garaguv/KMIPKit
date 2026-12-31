@@ -45,7 +45,8 @@ namespace KmipKit;
 /// <param name="ItemPath">Where the JSON or XML is wrong: <c>"ResponseMessage/BatchItem/Operation"</c>.</param>
 /// <param name="Problem">What is wrong, alone: with a value of an item, a JSON or XML document or a profile.</param>
 /// <param name="Step">
-/// What the wrapping of a key for a cloud was doing when it failed. The other values are those of that failure.
+/// What a call of several requests was doing when it stopped, and how to go on (<paramref name="Interrupted"/>). The
+/// other values are those of that failure.
 /// </param>
 /// <param name="ProfileFile">A profile was refused: its file, if it was read from one.</param>
 /// <param name="ProfileLine">The line, from 1; 0 when it is about the whole profile.</param>
@@ -62,6 +63,16 @@ namespace KmipKit;
 /// A setting of TLS cannot be used: which, by the name of its field in C (<c>"key_passphrase"</c>), the same word in
 /// every language. From 1.5.0 on.
 /// </param>
+/// <param name="Interrupted">
+/// A call of several requests stopped after one of them did something, or may have: the next four say what. From 2.0.0
+/// on.
+/// </param>
+/// <param name="During">
+/// The request that did not go well (<see cref="Spec.Operation"/>). Null for any other failure. From 2.0.0 on.
+/// </param>
+/// <param name="MayRepeat">Whether making the same call again can do nothing twice. From 2.0.0 on.</param>
+/// <param name="Done">What was done to objects of the program, in order. From 2.0.0 on.</param>
+/// <param name="Left">What the call made and is in the server, or may be. From 2.0.0 on.</param>
 public sealed record ErrorValues(
     string? RequestedIdentifier,
     string? AnsweredIdentifier,
@@ -90,7 +101,12 @@ public sealed record ErrorValues(
     string? ProfileKey,
     bool Missing,
     bool Unexpected,
-    string? Setting)
+    string? Setting,
+    bool Interrupted,
+    uint? During,
+    bool MayRepeat,
+    IReadOnlyList<Done> Done,
+    IReadOnlyList<Left> Left)
 {
     /// <summary>A copy of the values the error has, or null.</summary>
     internal static unsafe ErrorValues? Of(nint error)
@@ -130,11 +146,63 @@ public sealed record ErrorValues(
             NativeRead.Text(v.ProfileKey),
             v.Missing != 0,
             v.Unexpected != 0,
-            NativeRead.Text(v.Setting));
+            NativeRead.Text(v.Setting),
+            v.Interrupted != 0,
+            Said(v.During, false),
+            v.MayRepeat != 0,
+            KmipKit.Done.List(v.Done),
+            KmipKit.Left.List(v.Left));
     }
 
     /// <summary>A zero is a value when it is what is wrong, and no value otherwise.</summary>
     private static uint? Said(uint value, bool wrong) => value != 0 || wrong ? value : null;
+}
+
+/// <summary>
+/// Something a call of several requests did to an object of the program (<see cref="ErrorValues.Done"/>). From 2.0.0 on.
+/// </summary>
+/// <param name="Operation">What was asked for (<see cref="Spec.Operation"/>).</param>
+/// <param name="Object">The object; null if it is of none.</param>
+/// <param name="Sure">False if its answer did not come.</param>
+public sealed record Done(uint Operation, Id? Object, bool Sure)
+{
+    internal static unsafe IReadOnlyList<Done> List(KmipDoneList list)
+    {
+        var all = new Done[checked((int)list.Count)];
+        for (int i = 0; i < all.Length; i++)
+        {
+            var d = ((KmipDone*)list.Items)[i];
+            all[i] = new Done(d.Operation, d.HasObject != 0 ? NativeRead.Id(d.Object) : null, d.Sure != 0);
+        }
+        return Array.AsReadOnly(all);
+    }
+}
+
+/// <summary>
+/// Something a call of several requests made and could not take away (<see cref="ErrorValues.Left"/>). From 2.0.0 on.
+/// </summary>
+/// <param name="Object">Its identifier; null if it is not known: look for its name.</param>
+/// <param name="Name">Its Name, or null if the call gave it none.</param>
+/// <param name="ObjectType">What it is (<see cref="Spec.ObjectType"/>).</param>
+/// <param name="Sure">False if it may exist, now or in a while.</param>
+/// <param name="Why">Why it was not taken away.</param>
+public sealed record Left(Id? Object, string? Name, uint ObjectType, bool Sure, string Why)
+{
+    internal static unsafe IReadOnlyList<Left> List(KmipLeftList list)
+    {
+        var all = new Left[checked((int)list.Count)];
+        for (int i = 0; i < all.Length; i++)
+        {
+            var l = ((KmipLeft*)list.Items)[i];
+            all[i] = new Left(
+                l.HasObject != 0 ? NativeRead.Id(l.Object) : null,
+                NativeRead.Text(l.Name),
+                l.ObjectType,
+                l.Sure != 0,
+                NativeRead.Text(l.Why) ?? string.Empty);
+        }
+        return Array.AsReadOnly(all);
+    }
 }
 
 /// <summary>

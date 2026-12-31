@@ -341,6 +341,37 @@ def header_fields_to_c(fields: HeaderFields, keep: Keep, what: str) -> Any:
     return pointer(c)
 
 
+def wait_to_c(
+    value: bytes,
+    seconds: float | None,
+    every: float | None,
+    silence: float | None,
+    call: Call | None,
+) -> tuple[Any, Any, Any, Keep]:
+    """The value, a `kmip_wait` and a `kmip_call` or None, and what keeps them:
+    for the caller to wipe."""
+
+    def milliseconds(given: float | None, what: str, none: int, zero: int | None = None) -> int:
+        if given is None:
+            return none
+        if isinstance(given, bool) or not isinstance(given, (int, float)):
+            raise TypeError(f"{what} is a number of seconds, not {type(given).__name__}")
+        if given == 0 and zero is not None:
+            return zero
+        if not given > 0:
+            raise ValueError(f"{what} is above 0")
+        # At least one: 0 is one not given. An infinite one is the longest.
+        return max(1, int(min(given * 1000, float(1 << 62))))
+
+    wait = _ffi.kmip_wait()
+    wait.size = sizeof(_ffi.kmip_wait)
+    wait.up_to_ms = milliseconds(seconds, "seconds", -1, -(2**63))  # KMIP_NO_WAIT
+    wait.every_ms = milliseconds(every, "every", 0)
+    wait.silence_ms = milliseconds(silence, "silence", -1)
+    keep = Keep()
+    return keep.data(value, False, "value"), wait, call_to_c(call, keep), keep
+
+
 def call_to_c(call: Call | None, keep: Keep) -> Any:
     """A `kmip_call`, or None."""
     if call is None:
@@ -351,6 +382,7 @@ def call_to_c(call: Call | None, keep: Keep) -> Any:
     c.size = sizeof(_ffi.kmip_call)
     set_field(c, "asynchronous", call.asynchronous, "Call.asynchronous")
     set_field(c, "values_as_given", call.values_as_given, "Call.values_as_given")
+    c.send_once = call._send_once
     for name in CALL_SETTINGS:
         if name != "keep_unread_answer":
             set_field(c, name, getattr(call, name), f"Call.{name}")

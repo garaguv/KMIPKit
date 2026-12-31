@@ -18,8 +18,9 @@ import {
   tlsDetailsOf,
   tlsOf,
   transportOf,
+  waitOff,
 } from './client.ts';
-import type { Call, Id, Request, Response, Settings } from './core.ts';
+import type { Call, Id, Request, Response, Settings, WaitOptions } from './core.ts';
 import type { Keep } from './convert.ts';
 import {
   callToC,
@@ -31,6 +32,7 @@ import {
   specificationOf,
   vendorPayload,
   vendorPayloadToC,
+  waitToC,
 } from './convert.ts';
 import {
   attempt,
@@ -57,7 +59,7 @@ import {
   readBytes,
   readStruct,
 } from './native.ts';
-import { DestroyResponse, Operations } from './operations.ts';
+import { DestroyResponse, Operations, PollResponse } from './operations.ts';
 import type { Event, Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import { DetectedProfile, settingsFromC } from './profiles.ts';
@@ -236,6 +238,23 @@ export class Pool {
       await this.#turn();
       return (await this.#take((out, error) => off().kmip_pool_get(pool, out, error)))!;
     });
+  }
+
+  /** `Client.waitFor` with the connections of the pool: each *Poll* takes one, and gives it back
+   * before the pause. To close the pool stops it. From 2.0.0 on. */
+  async waitFor(value: Uint8Array, options: WaitOptions): Promise<PollResponse> {
+    this.#outside();
+    return await this.#life.use((pool) =>
+      keeping((keep) =>
+        waitOff(
+          value,
+          options,
+          keep,
+          () => this.#life.closed,
+          (...given) => off().kmip_pool_wait_for(pool, ...given),
+        ),
+      ),
+    );
   }
 
   /** The same without waiting for one: null if every connection is in use. */
@@ -1014,6 +1033,30 @@ export class AsyncPool extends Operations<'client'> {
       },
       (answer) => responseFromC(DestroyResponse, readStruct(ffi.kmip_destroy_response, answer)),
       signal,
+    );
+  }
+
+  /** `Client.waitFor` through the pool: each *Poll* takes a connection, and gives it back before the
+   * pause. `signal` cancels a *Poll* under way too. From 2.0.0 on. */
+  async waitFor(value: Uint8Array, options: WaitOptions): Promise<PollResponse> {
+    return await this.#submit(
+      'kmip_completion',
+      (keep) => {
+        const { data, length, wait, call } = waitToC(value, options, keep);
+        return (pool, completion, user, error) =>
+          lib().kmip_async_wait_for(
+            pool,
+            data,
+            length,
+            wait.address,
+            call,
+            completion,
+            user,
+            error,
+          );
+      },
+      (answer) => responseFromC(PollResponse, readStruct(ffi.kmip_poll_response, answer)),
+      options?.signal,
     );
   }
 
