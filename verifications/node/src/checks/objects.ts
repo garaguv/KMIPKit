@@ -883,11 +883,11 @@ async function objectTypes(s: Session): Promise<void> {
   //     <Attributes>
   //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
   //       <CryptographicLength type="Integer" value="256"/>
+  //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //       <Name>
   //         <NameValue type="TextString" value="$NAME_0"/>
   //         <NameType type="Enumeration" value="UninterpretedTextString"/>
   //       </Name>
-  //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
   //     </Attributes>
   //   </RequestPayload>
   await s.check(
@@ -1047,7 +1047,7 @@ async function objectTypes(s: Session): Promise<void> {
   //       <KeyBlock>
   //         <KeyFormatType type="Enumeration" value="PKCS_8"/>
   //         <KeyValue>
-  //           <KeyMaterial type="ByteString" value="(1216 bytes)"/>
+  //           <KeyMaterial type="ByteString" value="(1217 bytes)"/>
   //         </KeyValue>
   //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
   //         <CryptographicLength type="Integer" value="2048"/>
@@ -2449,7 +2449,7 @@ async function transparentKeys(s: Session): Promise<void> {
   //             <P type="BigInteger" value="(136 bytes)"/>
   //             <Q type="BigInteger" value="(136 bytes)"/>
   //             <PrimeExponentP type="BigInteger" value="(128 bytes)"/>
-  //             <PrimeExponentQ type="BigInteger" value="(136 bytes)"/>
+  //             <PrimeExponentQ type="BigInteger" value="(128 bytes)"/>
   //             <CRTCoefficient type="BigInteger" value="(136 bytes)"/>
   //           </KeyMaterial>
   //         </KeyValue>
@@ -2685,7 +2685,7 @@ async function transparentKeys(s: Session): Promise<void> {
   //           <KeyMaterial>
   //             <P type="BigInteger" value="(264 bytes)"/>
   //             <Q type="BigInteger" value="(40 bytes)"/>
-  //             <G type="BigInteger" value="(264 bytes)"/>
+  //             <G type="BigInteger" value="(256 bytes)"/>
   //             <X type="BigInteger" value="(32 bytes)"/>
   //           </KeyMaterial>
   //         </KeyValue>
@@ -2741,8 +2741,8 @@ async function transparentKeys(s: Session): Promise<void> {
   //           <KeyMaterial>
   //             <P type="BigInteger" value="(264 bytes)"/>
   //             <Q type="BigInteger" value="(40 bytes)"/>
-  //             <G type="BigInteger" value="(264 bytes)"/>
-  //             <Y type="BigInteger" value="(264 bytes)"/>
+  //             <G type="BigInteger" value="(256 bytes)"/>
+  //             <Y type="BigInteger" value="(256 bytes)"/>
   //           </KeyMaterial>
   //         </KeyValue>
   //         <CryptographicAlgorithm type="Enumeration" value="DSA"/>
@@ -3300,7 +3300,7 @@ async function registerChecks(s: Session, cases: readonly RegisterCase[]): Promi
     //       <KeyBlock>
     //         <KeyFormatType type="Enumeration" value="PKCS_1"/>
     //         <KeyValue>
-    //           <KeyMaterial type="ByteString" value="(1190 bytes)"/>
+    //           <KeyMaterial type="ByteString" value="(1191 bytes)"/>
     //         </KeyValue>
     //         <CryptographicAlgorithm type="Enumeration" value="RSA"/>
     //         <CryptographicLength type="Integer" value="2048"/>

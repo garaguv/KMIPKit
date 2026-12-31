@@ -893,11 +893,11 @@ void checks_client(session* raw) {
     //     <Attributes>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //       <Name>
     //         <NameValue type="TextString" value="$NAME_0"/>
     //         <NameType type="Enumeration" value="UninterpretedTextString"/>
     //       </Name>
-    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //     </Attributes>
     //   </RequestPayload>
     s.check_if(AREA_RETRY, "Retry: a Create that may have arrived is not sent again",
@@ -915,11 +915,11 @@ void checks_client(session* raw) {
     //     <Attributes>
     //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
     //       <CryptographicLength type="Integer" value="256"/>
+    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //       <Name>
     //         <NameValue type="TextString" value="$NAME_0"/>
     //         <NameType type="Enumeration" value="UninterpretedTextString"/>
     //       </Name>
-    //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     //     </Attributes>
     //   </RequestPayload>
     s.check_if(AREA_HOOKS, "Hook: refuses a request", "every Destroy",

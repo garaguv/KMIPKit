@@ -580,11 +580,11 @@ def since_2_1(s: Session) -> None:
     #         <Attributes>
     #           <CryptographicAlgorithm type="Enumeration" value="AES"/>
     #           <CryptographicLength type="Integer" value="256"/>
+    #           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #           <Name>
     #             <NameValue type="TextString" value="$NAME_0"/>
     #             <NameType type="Enumeration" value="UninterpretedTextString"/>
     #           </Name>
-    #           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #         </Attributes>
     #       </RequestPayload>
     #     </BatchItem>
@@ -619,11 +619,11 @@ def since_2_1(s: Session) -> None:
     #         <Attributes>
     #           <CryptographicAlgorithm type="Enumeration" value="AES"/>
     #           <CryptographicLength type="Integer" value="256"/>
+    #           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #           <Name>
     #             <NameValue type="TextString" value="$NAME_0"/>
     #             <NameType type="Enumeration" value="UninterpretedTextString"/>
     #           </Name>
-    #           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
     #         </Attributes>
     #       </RequestPayload>
     #     </BatchItem>

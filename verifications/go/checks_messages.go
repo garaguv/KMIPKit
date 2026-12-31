@@ -413,11 +413,11 @@ func messageBatches(s *session) {
 	//         <Attributes>
 	//           <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//           <CryptographicLength type="Integer" value="256"/>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//           <Name>
 	//             <NameValue type="TextString" value="$NAME_0"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
-	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -429,11 +429,11 @@ func messageBatches(s *session) {
 	//         <Attributes>
 	//           <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//           <CryptographicLength type="Integer" value="128"/>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//           <Name>
 	//             <NameValue type="TextString" value="$NAME_1"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
-	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -475,11 +475,11 @@ func messageBatches(s *session) {
 	//         <Attributes>
 	//           <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//           <CryptographicLength type="Integer" value="256"/>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//           <Name>
 	//             <NameValue type="TextString" value="$NAME_0"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
-	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -528,11 +528,11 @@ func messageBatches(s *session) {
 	//         <Attributes>
 	//           <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//           <CryptographicLength type="Integer" value="256"/>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//           <Name>
 	//             <NameValue type="TextString" value="$NAME_0"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
-	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -579,11 +579,11 @@ func messageBatches(s *session) {
 	//         <Attributes>
 	//           <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//           <CryptographicLength type="Integer" value="256"/>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//           <Name>
 	//             <NameValue type="TextString" value="$NAME_0"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
-	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -602,11 +602,11 @@ func messageBatches(s *session) {
 	//         <Attributes>
 	//           <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//           <CryptographicLength type="Integer" value="256"/>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//           <Name>
 	//             <NameValue type="TextString" value="$NAME_1"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
-	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -639,11 +639,11 @@ func messageBatches(s *session) {
 	//         <Attributes>
 	//           <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//           <CryptographicLength type="Integer" value="256"/>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//           <Name>
 	//             <NameValue type="TextString" value="$NAME_0"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
-	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -662,11 +662,11 @@ func messageBatches(s *session) {
 	//         <Attributes>
 	//           <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//           <CryptographicLength type="Integer" value="256"/>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//           <Name>
 	//             <NameValue type="TextString" value="$NAME_1"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
-	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -697,11 +697,11 @@ func messageBatches(s *session) {
 	//         <Attributes>
 	//           <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//           <CryptographicLength type="Integer" value="256"/>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//           <Name>
 	//             <NameValue type="TextString" value="$NAME_0"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
-	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -720,11 +720,11 @@ func messageBatches(s *session) {
 	//         <Attributes>
 	//           <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//           <CryptographicLength type="Integer" value="256"/>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//           <Name>
 	//             <NameValue type="TextString" value="$NAME_1"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
-	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -756,11 +756,11 @@ func messageBatches(s *session) {
 	//         <Attributes>
 	//           <CryptographicAlgorithm type="Enumeration" value="AES"/>
 	//           <CryptographicLength type="Integer" value="256"/>
+	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//           <Name>
 	//             <NameValue type="TextString" value="$NAME_0"/>
 	//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 	//           </Name>
-	//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 	//         </Attributes>
 	//       </RequestPayload>
 	//     </BatchItem>
@@ -930,11 +930,11 @@ func messageAsynchronous(s *session) {
 		//         <Attributes>
 		//           <CryptographicAlgorithm type="Enumeration" value="AES"/>
 		//           <CryptographicLength type="Integer" value="256"/>
+		//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 		//           <Name>
 		//             <NameValue type="TextString" value="$NAME_0"/>
 		//             <NameType type="Enumeration" value="UninterpretedTextString"/>
 		//           </Name>
-		//           <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
 		//         </Attributes>
 		//       </RequestPayload>
 		//     </BatchItem>

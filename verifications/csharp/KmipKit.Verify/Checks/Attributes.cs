@@ -377,8 +377,8 @@ public static class Attributes
             //     <Attributes>
             //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
             //       <CryptographicLength type="Integer" value="256"/>
-            //       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
             //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+            //       <ActivationDate type="DateTime" value="2100-01-01T00:00:00+00:00"/>
             //     </Attributes>
             //   </RequestPayload>
             s.Check(TableArea, a.Row, "set with Create and read back",
@@ -981,8 +981,8 @@ public static class Attributes
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
-        //       <RotateName type="TextString" value="kmipkit-interop-rotated"/>
         //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+        //       <RotateName type="TextString" value="kmipkit-interop-rotated"/>
         //     </Attributes>
         //   </RequestPayload>
         s.Check(TableArea, "Rotate Name", "written as a Text String, as KMIP 3.0 writes it",
@@ -1038,8 +1038,8 @@ public static class Attributes
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
-        //       <Sensitive type="Boolean" value="true"/>
         //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+        //       <Sensitive type="Boolean" value="true"/>
         //     </Attributes>
         //   </RequestPayload>
         s.Check(TableArea, "Sensitive", "a sensitive key is not returned in the clear",
@@ -1069,8 +1069,8 @@ public static class Attributes
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
-        //       <Extractable type="Boolean" value="false"/>
         //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+        //       <Extractable type="Boolean" value="false"/>
         //     </Attributes>
         //   </RequestPayload>
         s.Check(TableArea, "Extractable", "a key that is not extractable is not returned",
@@ -1112,11 +1112,11 @@ public static class Attributes
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
+        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //       <UsageLimits>
         //         <UsageLimitsTotal type="LongInteger" value="2"/>
         //         <UsageLimitsUnit type="Enumeration" value="Object"/>
         //       </UsageLimits>
-        //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
         //     </Attributes>
         //   </RequestPayload>
         s.Check(TableArea, "Usage Limits", "the count goes down with use",
@@ -1133,8 +1133,8 @@ public static class Attributes
         //     <Attributes>
         //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
         //       <CryptographicLength type="Integer" value="256"/>
-        //       <ActivationDate type="DateTime" value="2023-11-14T22:13:20+00:00"/>
         //       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+        //       <ActivationDate type="DateTime" value="2023-11-14T22:13:20+00:00"/>
         //     </Attributes>
         //   </RequestPayload>
         s.Check(TableArea, "Activation Date", "a date in the past at Create makes the key Active",

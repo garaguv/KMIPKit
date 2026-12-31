@@ -34,7 +34,7 @@ run() {
 
 echo "pre-push: the repository rules and the generated files"
 run cargo xtask check
-for generator in generate doc-examples operation-pages server-pages measured; do
+for generator in generate doc-examples operation-pages server-pages measured check-comments; do
     run cargo xtask "$generator" --check
 done
 if [ -n "$since" ]; then
