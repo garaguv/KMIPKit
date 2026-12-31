@@ -61,7 +61,7 @@ public sealed class LoadingTest
             folder.At("libkmipkit_agility_c.so"), Environment.GetEnvironmentVariable(Library.EnvironmentVariable)!);
         string said = NotFound(folder.Path);
         int own = said.IndexOf("libkmipkit_agility_c-bundled.so: not in the program's directory", StringComparison.Ordinal);
-        int installed = said.IndexOf("kmipkit_agility_c is not a kmipkit-agility library", StringComparison.Ordinal);
+        int installed = said.IndexOf("libkmipkit_agility_c.so is not a kmipkit-agility library", StringComparison.Ordinal);
         Assert.True(own >= 0 && installed > own, said);
     }
 }

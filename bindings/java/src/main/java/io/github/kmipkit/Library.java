@@ -160,7 +160,7 @@ final class Library {
         } catch (UnsatisfiedLinkError inside) {
             boolean checking = Boolean.parseBoolean(System.getProperty(CHECK_ABI, "true"));
             List<String> problems = new ArrayList<>();
-            SymbolLookup installed = NativeLibraries.installed(NAME, file,
+            SymbolLookup installed = NativeLibraries.installed(NAME, Abi.ABI_VERSION, file,
                 found -> checking ? abiProblem(found, file[0]) : null, problems);
             if (installed != null) {
                 return installed;

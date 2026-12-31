@@ -11,10 +11,8 @@ Where it is looked for, in this order:
    does (`LD_LIBRARY_PATH`, the system's directories); on Windows next to
    `python.exe` and in `System32`; on macOS in `/usr/local/lib`.
 
-`ctypes.util.find_library` is not used: it runs `gcc`, `ld` or `objdump`
-from `PATH` on Linux, reads `DYLD_*` and `HOME` on macOS, and searches
-`PATH` on Windows, none of which a program with more rights than who started
-it can trust, nor the loader of Windows searches.
+`ctypes.util.find_library` is not used: where it looks depends on the
+environment and on other programs, and the places above do not.
 
 The working directory and `PATH` are never searched, and a program with more
 rights than who started it (setuid, setgid, capabilities) does not read 2,
@@ -110,9 +108,6 @@ def installed(name: str, files: list[str]) -> list[str]:
     """Where the library `name`, of one of these `files`, may be installed on
     the system: what to give `open_library`, in order.
 
-    Not `ctypes.util.find_library`, which on Linux runs a compiler, `ld` or
-    `objdump` found in `PATH` (with the rights of the program), on macOS
-    reads `DYLD_LIBRARY_PATH` and `~/lib`, and on Windows searches `PATH`.
     The names alone go to the system's loader, which on Linux ignores
     `LD_LIBRARY_PATH` in a program with more rights than who started it,
     and on Windows looks next to `python.exe` and in `System32` only."""

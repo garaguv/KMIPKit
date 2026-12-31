@@ -52,7 +52,7 @@ test('an error of the tool says its message and hint', () => {
   assert.strictEqual(lib.errorMessage('plain\n'), 'plain');
 });
 
-test('a workspace cannot choose the tool or its configuration file', () => {
+test('the tool and its configuration file are settings of the user', () => {
   const manifest = require('../package.json');
   const properties = manifest.contributes.configuration.properties;
   assert.strictEqual(properties['kmipkit.path'].scope, 'machine');

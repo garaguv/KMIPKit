@@ -195,15 +195,16 @@ one, the first of 3 and 4 that loads is used:
 
 The system is only looked at if no copy of 3 loads. Without a path, one of
 another ABI is passed over for the next, and the error, if none loads, says
-each. `ctypes.util.find_library` is not used: it runs a compiler from `PATH`
-on Linux, and reads `PATH` on Windows and `DYLD_LIBRARY_PATH` on macOS.
+each. From 2.0.0 on nowhere else is searched: to use a library of another
+place (a directory of `PATH` on Windows, `~/lib` or `/opt/homebrew/lib` on
+macOS), name it (1 or 2).
 
 The working directory is not searched, on any system. A program with more
 rights than who started it (setuid, setgid, or a Python with capabilities)
 does not read `KMIPKIT_LIBRARY`, nor `KMIPKIT_AGILITY_LIBRARY`: who started it
-wrote its environment. It gives the path to `load_library`. On macOS, it
-does not load one of `/usr/local/lib` either if that directory is not root's,
-or others than root may write in it (where Homebrew is installed there).
+wrote its environment. It gives the path to `load_library`. On macOS, from 2.0.0 on, it
+uses `/usr/local/lib` only if that directory is root's and nobody else may
+write in it, which is not so where Homebrew is installed there.
 
 When none loads, the error says what was tried and why each failed
 ([what that looks like](troubleshooting.md#the-library-is-not-found)).
@@ -234,8 +235,9 @@ package 1.6.1 library 1.6.1
 both are at `1.6.1`; they are released apart and need not be.
 
 On Windows, the directory of the library is in the DLL search path
-(`os.add_dll_directory`) while it is loaded, so that DLLs next to it
-(OpenSSL's) are found; it is taken out after. On Linux and macOS the library
+(`os.add_dll_directory`) while it is loaded, and from 2.0.0 on only then: the
+DLLs next to it (OpenSSL's) are found. A `kmipkit_agility_c.dll` that is there
+too is named with `KMIPKIT_AGILITY_LIBRARY`. On Linux and macOS the library
 finds OpenSSL as any program does.
 
 A bare name given in 1 or 2 (`kmipkit_c.dll`) is looked for where the last of 4

@@ -1,6 +1,5 @@
-Security: vscode
+Changed: vscode
 
-- `kmipkit.path` and `kmipkit.config` are taken from the settings of the user
-  only, also in a trusted workspace: the `.vscode/settings.json` of a
-  repository can no longer choose the program run when a policy is saved, nor
-  the server the connection goes to ([editors](../../docs/editors.md#vs-code)).
+- Breaking: `kmipkit.path` and `kmipkit.config` are settings of the user, or of the remote machine in a
+  remote window, and those of a workspace are ignored. If yours are in `.vscode/settings.json` or in a
+  `.code-workspace` file, move them to the settings of the user ([editors](../../docs/editors.md#vs-code)).

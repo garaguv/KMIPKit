@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.AclEntry;
@@ -20,6 +21,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 /** Which library the jar's own is, and where it is copied: without a jar that has them. */
@@ -39,13 +42,40 @@ class NativeLibrariesTest {
     void onWindowsTheDirectoriesOfPathAreNotSearched() {
         // What the JVM puts in java.library.path when it is not given: its
         // own, System32, those of PATH and ".".
-        List<String> property = List.of("C:\\jdk\\bin", "C:\\Windows\\Sun\\Java\\bin",
-            "C:\\Users\\Shared\\Tools\\", "c:/apps/bin", "D:\\app\\lib", ".");
-        String path = "C:\\WINDOWS\\system32;\"c:\\users\\shared\\tools\";C:\\Apps\\Bin\\;;.";
-        assertEquals(List.of("C:\\Users\\Shared\\Tools\\", "c:/apps/bin", "."),
-            NativeLibraries.searchPath(path, property));
-        assertEquals(List.of(), NativeLibraries.searchPath(null, property));
-        assertEquals(List.of(), NativeLibraries.searchPath(" ", property));
+        List<String> before = List.of("C:\\jdk\\bin", "C:\\Windows\\Sun\\Java\\bin", "C:\\Windows\\system32",
+            "C:\\Windows");
+        List<String> property = new ArrayList<>(before);
+        property.addAll(List.of("C:\\WINDOWS\\system32", "C:\\Tools\\", "c:/apps/bin", "C:\\jdk\\bin", "."));
+        String path = "C:\\WINDOWS\\system32;\"c:\\tools\";C:\\Apps\\Bin\\;C:\\jdk\\bin;.";
+        assertEquals(before, NativeLibraries.withoutPath(path, property));
+        assertEquals(property, NativeLibraries.withoutPath(null, property));
+        // One that the program gives is searched, also if PATH has it.
+        assertEquals(List.of("C:\\tools"), NativeLibraries.withoutPath(path, List.of("C:\\tools")));
+    }
+
+    @Test
+    void theFileOfTheAbiIsLookedForFirst() {
+        assertEquals(List.of("libkmipkit_c.so.7", "libkmipkit_c.so"), NativeLibraries.fileNames("libkmipkit_c.so", 7));
+        assertEquals(List.of("libkmipkit_c.7.dylib", "libkmipkit_c.dylib"),
+            NativeLibraries.fileNames("libkmipkit_c.dylib", 7));
+        assertEquals(List.of("kmipkit_c.dll"), NativeLibraries.fileNames("kmipkit_c.dll", 7));
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void onMacosAProgramWithMoreRightsLoadsOnlyFromADirectoryOfRoot(@TempDir Path directory) throws IOException {
+        Files.setPosixFilePermissions(directory, PosixFilePermissions.fromString("rwxrwxrwx"));
+        assertFalse(NativeLibraries.trusted(directory));
+        assertFalse(NativeLibraries.trusted(directory.resolve("nothing")));
+        assertTrue(NativeLibraries.trusted(Path.of("/usr")));
+        List<String> given = List.of("/usr", directory.toString());
+        assertEquals(List.of("/usr", directory.toString(), "/usr/local/lib"),
+            NativeLibraries.directories("mac os x", given, null, false));
+        List<String> privileged = new ArrayList<>(List.of("/usr"));
+        if (NativeLibraries.trusted(Path.of("/usr/local/lib"))) {
+            privileged.add("/usr/local/lib");
+        }
+        assertEquals(privileged, NativeLibraries.directories("mac os x", given, null, true));
     }
 
     @Test

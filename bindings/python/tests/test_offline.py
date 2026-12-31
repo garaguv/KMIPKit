@@ -232,8 +232,7 @@ def test_a_library_in_the_working_directory_is_not_loaded() -> None:
 def test_find_library_is_never_called(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, platform: str
 ) -> None:
-    """It runs a compiler, `ld` or `objdump` from `PATH` on Linux, reads
-    `DYLD_LIBRARY_PATH` and `~/lib` on macOS and searches `PATH` on Windows."""
+    """The names go to the system's loader as they are, and on macOS with their directory."""
 
     def forbidden(name: str) -> str | None:
         raise AssertionError(f"ctypes.util.find_library({name!r}) was called")
@@ -293,7 +292,8 @@ def test_on_macos_a_program_with_more_rights_loads_only_from_a_directory_of_root
         assert path == "/usr/local/lib"
         return os.stat_result((mode, 0, 0, 0, owner, 0, 0, 0, 0, 0))
 
-    monkeypatch.setattr(os, "stat", status)
+    # In that module only: pytest needs the true one to say what fails.
+    monkeypatch.setattr(_library, "os", SimpleNamespace(stat=status))
     files = ["libkmipkit_c.2.dylib"]
     expected = ["/usr/local/lib/libkmipkit_c.2.dylib"] if trusted else []
     assert _library.installed("kmipkit_c", files) == expected

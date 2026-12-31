@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 import { ROOT, without } from './server.ts';
 import * as kmipkit from '../src/index.ts';
-import { abiProblem, addon, lib, library, openLibrary } from '../src/native.ts';
+import { abiProblem, addon, installed, lib, library, openLibrary, trusted } from '../src/native.ts';
 import * as ffi from '../src/ffi.ts';
 
 /** Runs `code`, a module, in a process of its own, where no library is loaded. */
@@ -144,6 +144,32 @@ test('the environment does not choose the library of a program with more rights'
   // One inside the package, if it was put there, is another matter.
   if (!none!.includes('prebuilt')) assert.equal(none, 'ERR_KMIP_LIBRARY');
 });
+
+test('the file of the ABI is looked for first', () => {
+  assert.deepEqual(installed('kmipkit_c', 7, 'linux'), ['libkmipkit_c.so.7', 'libkmipkit_c.so']);
+  assert.deepEqual(installed('kmipkit_c', 7, 'win32'), ['kmipkit_c.dll']);
+  assert.deepEqual(installed('kmipkit_c', 7, 'darwin'), [
+    '/usr/local/lib/libkmipkit_c.7.dylib',
+    '/usr/local/lib/libkmipkit_c.dylib',
+  ]);
+});
+
+test(
+  'on macOS a program with more rights loads only from a folder of root',
+  { skip: process.platform === 'win32' },
+  (t) => {
+    const folder = mkdtempSync(join(tmpdir(), 'kmipkit-trusted-'));
+    t.after(() => rmSync(folder, { recursive: true }));
+    chmodSync(folder, 0o777);
+    assert.equal(trusted(folder), false);
+    assert.equal(trusted(join(folder, 'nothing')), false);
+    assert.equal(trusted('/usr'), true);
+    assert.equal(installed('kmipkit_c', 7, 'darwin', folder).length, 2);
+    t.mock.method(addon(), 'privileged', () => true);
+    assert.deepEqual(installed('kmipkit_c', 7, 'darwin', folder), []);
+    assert.equal(installed('kmipkit_c', 7, 'darwin', '/usr').length, 2);
+  },
+);
 
 test('loadLibrary takes a path, once', () => {
   const said = alone(

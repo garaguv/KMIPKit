@@ -97,10 +97,12 @@ internal static unsafe partial class AgilityNative
             {
                 return inside;
             }
-            if (Library.TryOpen(Library.NativeFileName(LibraryName), out nint installed)
-                && Accepted(installed, LibraryName, strict: false, tried))
+            foreach (string file in Library.Installed(LibraryName, Abi))
             {
-                return installed;
+                if (Library.TryOpen(file, out nint installed) && Accepted(installed, file, strict: false, tried))
+                {
+                    return installed;
+                }
             }
         }
         throw new DllNotFoundException(

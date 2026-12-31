@@ -102,9 +102,9 @@ configuration file, its variables (`KMIP_HOST`...), a password from
 | `kmipkit.config` | empty | The full path of the configuration file (`--config`). Empty: the tool's own. |
 | `kmipkit.validateOnSave` | `true` | Validate a policy when it is saved. |
 
-`kmipkit.path` and `kmipkit.config` are taken from the settings of the user only, never from those of a
-workspace, also a trusted one: the `.vscode/settings.json` of a repository cannot choose the program that runs
-when a policy is saved, nor the server the connection goes to.
+From 2.0.0 on, `kmipkit.path` and `kmipkit.config` are taken from the settings of the user (in a remote window, those of the
+remote machine), and not from those of a workspace. `kmipkit.server` may be of a workspace: it names one
+of the servers of that configuration file.
 
 ## JetBrains IDEs
 

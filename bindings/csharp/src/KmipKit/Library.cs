@@ -214,10 +214,13 @@ internal static class Library
             {
                 return inside;
             }
-            if (TryOpen(NativeFileName(), out var installed)
-                && Accept(installed, Native.LibraryName, Native.LibraryName, strict: false, problems))
+            foreach (string file in Installed(Native.LibraryName, Abi.AbiVersion))
             {
-                return installed;
+                if (TryOpen(file, out nint installed)
+                    && Accept(installed, Native.LibraryName, file, strict: false, problems))
+                {
+                    return installed;
+                }
             }
         }
         throw new DllNotFoundException(
@@ -245,6 +248,52 @@ internal static class Library
                 typeof(Library).Assembly,
                 DllImportSearchPath.AssemblyDirectory | DllImportSearchPath.SafeDirectories,
                 out loaded);
+    }
+
+    /// <summary>
+    /// The files that a library installed on the system may be, as <see cref="TryOpen"/> takes them: the one named for
+    /// its binary interface first, as the link of development may be of another.
+    /// </summary>
+    internal static IReadOnlyList<string> Installed(string name, uint abi, bool? privileged = null)
+    {
+        string plain = NativeFileName(name);
+        if (OperatingSystem.IsWindows())
+        {
+            return new[] { plain };
+        }
+        if (!OperatingSystem.IsMacOS())
+        {
+            return new[] { $"{plain}.{abi}", plain };
+        }
+        const string Folder = "/usr/local/lib";
+        return (privileged ?? Privileged()) && !Trusted(Folder)
+            ? Array.Empty<string>()
+            : new[] { $"{Folder}/lib{name}.{abi}.dylib", $"{Folder}/{plain}" };
+    }
+
+    /// <summary>Whether <paramref name="folder"/>, of macOS, is root's, and nobody else may write in it.</summary>
+    internal static unsafe bool Trusted(string folder)
+    {
+        // .NET does not say who owns a file. On x64, "stat" alone is that of an older structure.
+        nint program = NativeLibrary.GetMainProgramHandle();
+        if (!NativeLibrary.TryGetExport(program, "stat$INODE64", out nint function)
+            && !NativeLibrary.TryGetExport(program, "stat", out function))
+        {
+            return false;
+        }
+        byte[] its = new byte[256]; // More than the 144 of its struct stat: the mode is at 4, and the owner at 16.
+        fixed (byte* path = System.Text.Encoding.UTF8.GetBytes(folder + "\0"), into = its)
+        {
+            return ((delegate* unmanaged[Cdecl]<byte*, byte*, int>)function)(path, into) == 0
+                && OfRootAlone(BitConverter.ToUInt16(its, 4), BitConverter.ToUInt32(its, 16));
+        }
+    }
+
+    /// <summary>Whether <paramref name="mode"/> is of a folder that only its owner, root, may write in.</summary>
+    internal static bool OfRootAlone(uint mode, uint owner)
+    {
+        const uint Kind = 0xF000, Folder = 0x4000, GroupOrOthersWrite = 0x12;
+        return owner == 0 && (mode & (Kind | GroupOrOthersWrite)) == Folder;
     }
 
     /// <summary>

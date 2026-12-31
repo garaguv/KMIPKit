@@ -260,7 +260,7 @@ public class KmipKitAutoConfiguration {
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "org.springframework.boot.actuate.endpoint.SanitizingFunction")
     static class SecretsSanitizingConfiguration {
-        /** The settings kmipkit.* (and KMIP_*) that are secrets, without case, {@code -}, {@code _} and dots. */
+        /** The settings kmipkit.* (and KMIP_*) that are secrets, with their letters and digits only, in lower case. */
         private static final List<String> CONNECTION_SECRETS = List.of(
             "kmipkitpassword", "kmipkitkeypassphrase", "kmipkitpkcs12password", "kmipkitdevicepassword",
             "kmippassword", "kmipkeypassphrase", "kmippkcs12password", "kmipdevicepassword");
@@ -286,7 +286,7 @@ public class KmipKitAutoConfiguration {
                 return false;
             }
             String key = data.getKey();
-            if (key != null && CONNECTION_SECRETS.contains(key.replaceAll("[-_.]", "").toLowerCase(Locale.ROOT))) {
+            if (key != null && CONNECTION_SECRETS.contains(key.replaceAll("[^A-Za-z0-9]", "").toLowerCase(Locale.ROOT))) {
                 return true;
             }
             String raw = rawText(data.getPropertySource(), key, environment);
@@ -373,7 +373,7 @@ public class KmipKitAutoConfiguration {
                 if (referenced != null && usesKmipPlaceholder(referenced, environment, depth - 1)) {
                     return true;
                 }
-                at = end + 1;
+                at += 2; // Not after its end: its default may have another in it.
             }
             return false;
         }

@@ -73,6 +73,7 @@ class KmipSecretsTest {
         private String optional;
         private String embedded;
         private String indirect;
+        private String indirectDefault;
         private String optionalZero;
         private String unrelatedZero;
 
@@ -102,6 +103,10 @@ class KmipSecretsTest {
         public String getIndirect() { return indirect; }
 
         public void setIndirect(String indirect) { this.indirect = indirect; }
+
+        public String getIndirectDefault() { return indirectDefault; }
+
+        public void setIndirectDefault(String indirectDefault) { this.indirectDefault = indirectDefault; }
 
         public String getOptionalZero() { return optionalZero; }
 
@@ -713,6 +718,7 @@ class KmipSecretsTest {
               optional: "${kmip-optional@name=%s:fallback-secret-one}"
               embedded: "https://user:${kmip-optional@name=%s:fallback-secret-two}@host"
               indirect: "${mail.raw-ref}"
+              indirect-default: "${not.set:${mail.raw-ref}}"
               raw-ref: "${kmip-optional@name=%s:fallback-secret-three}"
               optional-zero: "${kmip-optional@name=%s:0}"
               unrelated-zero: "0"
@@ -747,7 +753,7 @@ class KmipSecretsTest {
                 .doesNotContain("fallback-secret-two")
                 .doesNotContain("fallback-secret-three");
             for (String key : List.of("kmipkit.password", "kmipkit.key-passphrase",
-                    "kmipkit.device-password", "mail.optional", "mail.embedded", "mail.indirect", "mail.optional-zero")) {
+                    "kmipkit.device-password", "mail.optional", "mail.embedded", "mail.indirect", "mail.indirect-default", "mail.optional-zero")) {
                 assertThat(env.environmentEntry(key).getProperty().getValue()).as(key).isEqualTo("******");
             }
             // An unrelated setting with the same short value as an optional default is not touched.
@@ -774,6 +780,7 @@ class KmipSecretsTest {
                 .containsEntry("optional", "******")
                 .containsEntry("embedded", "******")
                 .containsEntry("indirect", "******")
+                .containsEntry("indirectDefault", "******")
                 .containsEntry("optionalZero", "******")
                 .containsEntry("unrelatedZero", "0");
             assertThat(mailBean.getInputs().toString())

@@ -204,8 +204,21 @@ def test_the_library_a_wheel_carries_is_found(
         _ffi.load_library(bundled)
     # Not named, it is passed over for the next place, and the error says it.
     monkeypatch.setattr(_ffi, "_file_names", lambda: [bundled.name])
-    with pytest.raises(OSError, match=r"^cannot load .*_agility_c\S* has ABI 2 .* needs ABI 99"):
+    with pytest.raises(OSError, match=r"^cannot load .*_agility_c\S* has ABI 3 .* needs ABI 99"):
         _ffi.load_library()
+
+
+def test_the_name_of_the_abi_is_tried_first() -> None:
+    """As in the core: the development link may be that of another ABI."""
+    names = {
+        "linux": [f"libkmipkit_agility_c.so.{_ffi.ABI}", "libkmipkit_agility_c.so"],
+        "darwin": [f"libkmipkit_agility_c.{_ffi.ABI}.dylib", "libkmipkit_agility_c.dylib"],
+        "win32": ["kmipkit_agility_c.dll"],
+    }
+    for platform, expected in names.items():
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr("sys.platform", platform)
+            assert _ffi._file_names() == expected
 
 
 def test_what_is_inside_a_recipe() -> None:

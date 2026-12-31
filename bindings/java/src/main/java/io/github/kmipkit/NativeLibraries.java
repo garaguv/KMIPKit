@@ -29,10 +29,12 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.ObjIntConsumer;
+import java.util.stream.Stream;
 
 /**
  * The C libraries the jars carry, from 1.1.0 on: the one that suits this
@@ -346,89 +348,128 @@ public final class NativeLibraries {
 
     /**
      * The library {@code name} installed on the system: where the loader of
-     * Linux looks, and in the directories of {@code java.library.path}. Each
-     * file there is opened by its whole path, and a directory that is not
-     * absolute is left out: the loaders of Windows and macOS look for a name
-     * alone in the working directory too, and Java in the {@code .} that both
-     * have in that property. On Windows, a directory of {@code PATH} is left
-     * out too: the JVM copies {@code PATH} into that property when it is not
-     * given, and a user may write in some of its directories, which the loader
-     * of Windows does not search either.
+     * Linux looks, and in the {@link #directories}. Each file there is opened by
+     * its whole path, and a directory that is not absolute is left out: the
+     * loaders of Windows and macOS look for a name alone in the working
+     * directory too, and Java in the {@code .} that both have in that property.
      *
      * @param name the library's name, without what each system adds to it
+     * @param abi its binary interface: the file named for it is looked for first
      * @param file where to say which file was loaded, as {@link #load} does
      * @param problem says why a library cannot be used, or null
      * @param problems where to say why each one found was not used
      * @return its functions, or null if there is none
      */
-    public static SymbolLookup installed(String name, String[] file, Function<SymbolLookup, String> problem,
+    public static SymbolLookup installed(String name, int abi, String[] file, Function<SymbolLookup, String> problem,
             List<String> problems) {
-        String fileName = System.mapLibraryName(name);
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        List<String> directories = new ArrayList<>(
-            List.of(System.getProperty("java.library.path", "").split(File.pathSeparator)));
-        if (os.startsWith("mac")) {
-            directories.add("/usr/local/lib");
-        } else if (os.startsWith("linux")) {
-            directories.add(0, null); // its loader's
-        } else if (os.startsWith("windows")) {
-            directories.removeAll(searchPath(System.getenv("PATH"), directories));
-        }
+        List<String> directories = directories(System.getProperty("os.name", "").toLowerCase(Locale.ROOT),
+            List.of(System.getProperty("java.library.path", "").split(File.pathSeparator)),
+            System.getenv("PATH"), privileged());
         for (String directory : directories) {
-            try {
-                SymbolLookup found;
-                if (directory == null) {
-                    file[0] = fileName + " (found by the system's loader)";
-                    found = SymbolLookup.libraryLookup(fileName, Arena.global());
-                } else {
-                    Path path = Path.of(directory, fileName);
-                    if (!path.isAbsolute() || !Files.isRegularFile(path)) {
-                        continue;
+            for (String fileName : fileNames(System.mapLibraryName(name), abi)) {
+                try {
+                    SymbolLookup found;
+                    if (directory == null) {
+                        file[0] = fileName + " (found by the system's loader)";
+                        found = SymbolLookup.libraryLookup(fileName, Arena.global());
+                    } else {
+                        Path path = Path.of(directory, fileName);
+                        if (!path.isAbsolute() || !Files.isRegularFile(path)) {
+                            continue;
+                        }
+                        file[0] = path + " (found in java.library.path)";
+                        found = Library.open(path, "java.library.path");
                     }
-                    file[0] = path + " (found in java.library.path)";
-                    found = Library.open(path, "java.library.path");
-                }
-                String why = problem.apply(found);
-                if (why == null) {
-                    if (file.length > 1) {
-                        file[1] = directory == null ? fileName : Path.of(directory, fileName).toString();
+                    String why = problem.apply(found);
+                    if (why == null) {
+                        if (file.length > 1) {
+                            file[1] = directory == null ? fileName : Path.of(directory, fileName).toString();
+                        }
+                        return found;
                     }
-                    return found;
+                    problems.add(why);
+                } catch (IllegalArgumentException notThere) {
+                    // The loader's has none, or a directory is not a path.
+                } catch (UnsatisfiedLinkError refused) {
+                    problems.add(refused.getMessage());
                 }
-                problems.add(why);
-            } catch (IllegalArgumentException notThere) {
-                // The loader's has none, or a directory is not a path.
-            } catch (UnsatisfiedLinkError refused) {
-                problems.add(refused.getMessage());
             }
         }
         return null;
     }
 
     /**
-     * The entries of {@code directories} that are directories of {@code path}
-     * (the variable {@code PATH} of Windows), compared as Windows does: without
-     * case and without a separator at the end.
+     * The names that the file of an installed library may have: the one for its
+     * binary interface first, as the link of development may be of another.
+     *
+     * @param plain its name on this system, as {@link System#mapLibraryName} gives it
+     */
+    static List<String> fileNames(String plain, int abi) {
+        if (plain.endsWith(".dll")) {
+            return List.of(plain);
+        }
+        return List.of(plain.endsWith(".dylib") ? plain.replaceFirst("dylib$", abi + ".dylib") : plain + "." + abi, plain);
+    }
+
+    /**
+     * Where an installed library is looked for; a null is where the loader looks.
+     * On Windows, {@code PATH} is not searched: when {@code java.library.path} is
+     * not given, the JVM puts in it the directories of the program and of the
+     * system, and then those of {@code PATH}, which are left out. On macOS, a
+     * program with more rights than who started it takes only those that are
+     * {@link #trusted}.
+     *
+     * @param os the system, in lower case
+     * @param given the directories of {@code java.library.path}
+     * @param path the variable {@code PATH}, or null
+     * @param privileged whether the program has more rights than who started it
+     */
+    static List<String> directories(String os, List<String> given, String path, boolean privileged) {
+        if (os.startsWith("windows")) {
+            return withoutPath(path, given);
+        }
+        List<String> directories = new ArrayList<>(given);
+        if (os.startsWith("mac")) {
+            directories.add("/usr/local/lib");
+            if (privileged) {
+                directories.removeIf(each -> !trusted(Path.of(each)));
+            }
+        } else if (os.startsWith("linux")) {
+            directories.add(0, null); // its loader's
+        }
+        return directories;
+    }
+
+    /** Whether {@code directory} is root's, and nobody else may write in it. */
+    static boolean trusted(Path directory) {
+        try {
+            Map<String, Object> its = Files.readAttributes(directory, "unix:isDirectory,uid,mode");
+            return (boolean) its.get("isDirectory") && (int) its.get("uid") == 0 && ((int) its.get("mode") & 0022) == 0;
+        } catch (IOException notThere) {
+            return false;
+        }
+    }
+
+    /** What the JVM of Windows puts before {@code PATH}: java.exe's, Sun\\Java\\bin, System32 and Windows. */
+    private static final int BEFORE_PATH = 4;
+
+    /**
+     * {@code directories} without those of {@code path} (the variable
+     * {@code PATH} of Windows), compared without case and without a separator at
+     * the end. The first four stay, also if {@code PATH} has them: they are
+     * those of the program and of the system, or the program gave the property.
      *
      * @param path the variable {@code PATH}, or null
      * @param directories the directories of {@code java.library.path}
-     * @return those that are in {@code PATH}
+     * @return those to search
      */
-    static List<String> searchPath(String path, List<String> directories) {
-        List<String> inPath = new ArrayList<>();
-        if (path == null || path.isBlank()) {
-            return inPath;
-        }
-        List<String> searched = new ArrayList<>();
-        for (String each : path.split(";")) {
-            searched.add(windowsDirectory(each));
-        }
-        for (String directory : directories) {
-            if (directory != null && searched.contains(windowsDirectory(directory))) {
-                inPath.add(directory);
-            }
-        }
-        return inPath;
+    static List<String> withoutPath(String path, List<String> directories) {
+        List<String> searched = Stream.of((path == null ? "" : path).split(";"))
+            .map(NativeLibraries::windowsDirectory).toList();
+        List<String> kept = new ArrayList<>(directories);
+        kept.subList(Math.min(BEFORE_PATH, kept.size()), kept.size())
+            .removeIf(each -> searched.contains(windowsDirectory(each)));
+        return kept;
     }
 
     private static String windowsDirectory(String directory) {
