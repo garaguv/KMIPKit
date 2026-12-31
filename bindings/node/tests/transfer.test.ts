@@ -43,6 +43,7 @@ for (const [how, way] of [
     const journal = join(folder, `${how}.journal`);
     const rehearsal = await transfer.run(source, target, 'old', journal, {
       wrappingKey,
+      everything: true,
       dryRun: true,
     });
     assert.ok(rehearsal.dryRun);
@@ -51,7 +52,10 @@ for (const [how, way] of [
     assert.equal(await server.holds(to), 1);
     assert.ok(!existsSync(journal));
 
-    const report = await transfer.run(source, target, 'old', journal, { wrappingKey });
+    const report = await transfer.run(source, target, 'old', journal, {
+      wrappingKey,
+      everything: true,
+    });
     assert.deepEqual([report.source, report.stopped, report.complete], ['old', null, false]);
     const object = (id: string) => report.objects.find(({ sourceId }) => sourceId === id)!;
     const aes = object('aes');
@@ -87,11 +91,12 @@ test('what no object can go without is an error', async () => {
   const [from, to] = await server.transfer('import');
   const [source, target] = [await connected(from), await connected(to)];
   const journal = join(folder, 'errors.journal');
-  await assert.rejects(transfer.run(source, target, 'a b', journal), ConfigurationError);
-  await assert.rejects(transfer.run(source, source, 'old', journal), InvalidArgument);
+  const all = { everything: true };
+  await assert.rejects(transfer.run(source, target, 'a b', journal, all), ConfigurationError);
+  await assert.rejects(transfer.run(source, source, 'old', journal, all), InvalidArgument);
   const wrong = { source: 'aes', target: 'kek-target' };
   await assert.rejects(
-    transfer.run(source, target, 'old', journal, { wrappingKey: wrong }),
+    transfer.run(source, target, 'old', journal, { ...all, wrappingKey: wrong }),
     ConfigurationError,
   );
   const only = 'aes' as never;
@@ -101,11 +106,14 @@ test('what no object can go without is an error', async () => {
     TypeError,
   );
   const wrappingKey = '' as never;
-  await assert.rejects(transfer.run(source, target, 'old', journal, { wrappingKey }), TypeError);
+  await assert.rejects(
+    transfer.run(source, target, 'old', journal, { ...all, wrappingKey }),
+    TypeError,
+  );
   const closed = await connected(to);
   await closed.close();
-  await assert.rejects(transfer.run(source, closed, 'old', journal), StateError);
-  await assert.rejects(transfer.run(closed, target, 'old', journal), StateError);
+  await assert.rejects(transfer.run(source, closed, 'old', journal, all), StateError);
+  await assert.rejects(transfer.run(closed, target, 'old', journal, all), StateError);
   // Neither client is left taken.
   await source.query();
   await target.query();
@@ -151,7 +159,9 @@ test('a transfer in a function a call waits for does not wait for the other clie
       [one, other],
       [other, one],
     ] as const) {
-      const run = transfer.run(source, target, 'old', join(folder, 'inside.journal'));
+      const run = transfer.run(source, target, 'old', join(folder, 'inside.journal'), {
+        everything: true,
+      });
       refused.push(await run.catch((error: unknown) => (error as StateError).code));
     }
     done.resolve();

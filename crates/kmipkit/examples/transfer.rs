@@ -61,11 +61,9 @@ fn example(
     in_source: &str,
     in_target: &str,
 ) -> Result<(), Error> {
-    // Without `only`, every object the client can see. The example leaves the
-    // others alone.
-    let options = TransferOptions::new()
-        .wrapping_key(in_source, in_target)
-        .only([key]);
+    // `TransferOptions::everything()`, every object the client can see. The example
+    // leaves the others alone.
+    let options = TransferOptions::only([key]).wrapping_key(in_source, in_target);
     // In a new folder: the temporary one is shared, and a file of that name
     // could be there already.
     let folder = std::env::temp_dir().join(common::unique_name("transfer"));

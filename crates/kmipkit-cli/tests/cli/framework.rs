@@ -333,6 +333,7 @@ fn what_is_refused_is_refused_in_every_command_and_in_a_dry_run() {
     let moved = [
         "transfer",
         "old",
+        "--everything",
         "--config",
         &config,
         "--server",

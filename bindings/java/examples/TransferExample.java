@@ -46,7 +46,7 @@ public final class TransferExample {
 
     private static void example(Client source, Client target, Id key) {
         Path journal = Path.of(Common.uniqueName("journal"));
-        // Without only(), every object the client can see.
+        // everything(true) in place of only(...) moves every object the client can see.
         TransferOptions options = new TransferOptions()
             .wrappingKey(Common.variable("KMIP_WRAPPING_KEY"), Common.variable("KMIP_TARGET_WRAPPING_KEY"))
             .only(List.of(key.text()));

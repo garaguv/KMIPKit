@@ -1382,6 +1382,12 @@ server test
 do Transfers the objects of one server to another (`transfer import`), with a wrapping key of the source that does not exist.
 then It is an error of the kind Configuration, that names the key, and does not say that nothing was sent: both servers were asked. The target has one object, as before.
 
+case transfer_that_says_nothing
+row Moving keys from a server to another
+server test
+do Transfers the objects of one server to another (`transfer import`) without saying which; then saying both everything and a list of them; then with a list of none. In Rust the first two do not compile, and only the last is done.
+then The first two are errors of the kind InvalidArgument that say that nothing was sent. The last is complete and moves none. The target has one object, as before.
+
 case probe_scenarios
 row Measuring what a server needs
 server test

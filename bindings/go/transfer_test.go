@@ -107,15 +107,12 @@ func TestTheObjectsAreMoved(t *testing.T) {
 		if got := s.ask(t, "holds "+to); got != held {
 			t.Errorf("%s: again: %s, not %s", how, got, held)
 		}
-		var found []string // Nothing was appended.
-		for _, list := range [][]string{{}, found} {
-			none := run(kmipkit.TransferOptions{Only: list})
-			if len(none.Objects) != 0 {
-				t.Errorf("%s: a list of none moved %d", how, len(none.Objects))
-			}
-			if !slices.Contains(none.Notes, "no object was chosen, so nothing is moved") {
-				t.Errorf("%s: a list of none does not say so: %q", how, none.Notes)
-			}
+		none := run(kmipkit.TransferOptions{Only: []string{}})
+		if len(none.Objects) != 0 {
+			t.Errorf("%s: a list of none moved %d", how, len(none.Objects))
+		}
+		if !slices.Contains(none.Notes, "no object was chosen, so nothing is moved") {
+			t.Errorf("%s: a list of none does not say so: %q", how, none.Notes)
 		}
 	}
 }
@@ -124,22 +121,23 @@ func TestWhatNoObjectCanGoWithoutIsAnError(t *testing.T) {
 	s, from, to := transferServers(t, "import")
 	source, target := connectTo(t, s, from), connectTo(t, s, to)
 	journal := filepath.Join(t.TempDir(), "old.journal")
+	all := &kmipkit.TransferOptions{Everything: true}
 	for _, wrong := range []struct {
 		name    string
 		target  *kmipkit.Client
 		options *kmipkit.TransferOptions
 		kind    kmipkit.Status
 	}{
-		{"a b", target, nil, kmipkit.StatusConfiguration},
-		{"old", source, nil, kmipkit.StatusInvalidArgument},
-		{"old", nil, nil, kmipkit.StatusInvalidArgument},
-		{"old", target, &kmipkit.TransferOptions{WrappingKeyInSource: kmipkit.TextID("aes")}, kmipkit.StatusInvalidArgument},
-		{"old", target, &kmipkit.TransferOptions{WrappingKeyInSource: kmipkit.ReferenceID("aes"), WrappingKeyInTarget: kmipkit.TextID("kek-target")},
+		{"a b", target, all, kmipkit.StatusConfiguration},
+		{"old", source, all, kmipkit.StatusInvalidArgument},
+		{"old", nil, all, kmipkit.StatusInvalidArgument},
+		{"old", target, &kmipkit.TransferOptions{Everything: true, WrappingKeyInSource: kmipkit.TextID("aes")}, kmipkit.StatusInvalidArgument},
+		{"old", target, &kmipkit.TransferOptions{Everything: true, WrappingKeyInSource: kmipkit.ReferenceID("aes"), WrappingKeyInTarget: kmipkit.TextID("kek-target")},
 			kmipkit.StatusInvalidArgument},
 		// Two texts that are empty are not no key.
-		{"old", target, &kmipkit.TransferOptions{WrappingKeyInSource: kmipkit.TextID(""), WrappingKeyInTarget: kmipkit.TextID(""), AllowClearMaterial: true},
+		{"old", target, &kmipkit.TransferOptions{Everything: true, WrappingKeyInSource: kmipkit.TextID(""), WrappingKeyInTarget: kmipkit.TextID(""), AllowClearMaterial: true},
 			kmipkit.StatusConfiguration},
-		{"old", target, &kmipkit.TransferOptions{WrappingKeyInSource: kmipkit.TextID("aes"), WrappingKeyInTarget: kmipkit.TextID("kek-target")},
+		{"old", target, &kmipkit.TransferOptions{Everything: true, WrappingKeyInSource: kmipkit.TextID("aes"), WrappingKeyInTarget: kmipkit.TextID("kek-target")},
 			kmipkit.StatusConfiguration},
 	} {
 		report, err := kmipkit.Transfer(source, wrong.target, wrong.name, journal, wrong.options)
@@ -158,7 +156,7 @@ func TestTransfersInOppositeDirections(t *testing.T) {
 		go func() {
 			for range 5000 {
 				// A name that is refused, before anything is asked.
-				if _, err := kmipkit.Transfer(clients[0], clients[1], "a b", "old.journal", nil); kindOf(err) != kmipkit.StatusConfiguration {
+				if _, err := kmipkit.Transfer(clients[0], clients[1], "a b", "old.journal", &kmipkit.TransferOptions{Everything: true}); kindOf(err) != kmipkit.StatusConfiguration {
 					done <- err
 					return
 				}

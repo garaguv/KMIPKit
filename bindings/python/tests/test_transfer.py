@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import threading
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -38,7 +39,8 @@ def test_the_objects_are_moved(
     from_port, to_port = servers.transfer(how)
     journal = tmp_path / "old.journal"
     with connected(servers, from_port) as source, connected(servers, to_port) as target:
-        rehearsal = transfer.run(source, target, "old", journal, wrapping_key=KEK, dry_run=True)
+        everything = partial(transfer.run, everything=True, wrapping_key=KEK)
+        rehearsal = everything(source, target, "old", journal, dry_run=True)
         assert rehearsal.dry_run
         assert {o.source_id: o.outcome for o in rehearsal.objects}["aes"] == (
             TransferOutcome.WOULD_MOVE
@@ -46,7 +48,7 @@ def test_the_objects_are_moved(
         assert servers.holds(to_port) == 1
         assert not journal.exists()
 
-        report = transfer.run(source, target, "old", journal, wrapping_key=KEK)
+        report = everything(source, target, "old", journal)
         assert (report.source, report.stopped, report.complete) == ("old", None, False)
         objects = {o.source_id: o for o in report.objects}
         aes = objects["aes"]
@@ -75,11 +77,12 @@ def test_what_no_object_can_go_without_is_an_error(servers: Servers, tmp_path: P
     journal = tmp_path / "old.journal"
     with connected(servers, from_port) as source, connected(servers, to_port) as target:
         with pytest.raises(ConfigurationError):
-            transfer.run(source, target, "a b", journal)
+            transfer.run(source, target, "a b", journal, everything=True)
         with pytest.raises(InvalidArgument):
-            transfer.run(source, source, "old", journal)
+            transfer.run(source, source, "old", journal, everything=True)
         with pytest.raises(ConfigurationError):
-            transfer.run(source, target, "old", journal, wrapping_key=("aes", "kek-target"))
+            wrong = ("aes", "kek-target")
+            transfer.run(source, target, "old", journal, everything=True, wrapping_key=wrong)
         with pytest.raises(TypeError, match="only"):
             transfer.run(source, target, "old", journal, only="aes")
 
@@ -100,7 +103,7 @@ def test_both_directions_take_the_clients_in_the_same_order(
         monkeypatch.setattr(Life, "call", noted)
         for source, target in ((a, b), (b, a)):
             with pytest.raises(ConfigurationError):
-                transfer.run(source, target, "a b", tmp_path / "old.journal")
+                transfer.run(source, target, "a b", tmp_path / "old.journal", everything=True)
         monkeypatch.undo()
     assert len(set(taken)) == 2
     assert taken[:2] == taken[2:]
@@ -140,7 +143,9 @@ def test_a_transfer_in_a_callback_does_not_wait_for_the_other_client(tmp_path: P
             def move(done: threading.Event = done, refused: list[str] = refused) -> None:
                 for source, target in ((a, b), (b, a)):
                     with pytest.raises(RuntimeError) as error:
-                        transfer.run(source, target, "old", tmp_path / "old.journal")
+                        transfer.run(
+                            source, target, "old", tmp_path / "old.journal", everything=True
+                        )
                     refused.append(str(error.value))
                 done.set()
 

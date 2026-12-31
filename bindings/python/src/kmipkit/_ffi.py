@@ -3122,6 +3122,7 @@ class kmip_transfer_options(Structure):
         ("wrapping_key_in_source", c_char_p),
         ("wrapping_key_in_target", c_char_p),
         ("only", kmip_text_list),
+        ("everything", c_bool),
     ]
 
 

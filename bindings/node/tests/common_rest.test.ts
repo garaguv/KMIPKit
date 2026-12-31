@@ -236,12 +236,31 @@ test('common_transfer_that_cannot_begin', async () => {
   const old = closing(await Client.connect(to(from)));
   const fresh = closing(await Client.connect(to(target)));
   const wrappingKey = { source: 'nothing', target: 'kek-target' };
-  const run = k.transfer.run(old, fresh, 'old', join(folder, 'old.journal'), { wrappingKey });
+  const run = k.transfer.run(old, fresh, 'old', join(folder, 'old.journal'), {
+    everything: true,
+    wrappingKey,
+  });
   await assert.rejects(run, (error) => {
     assert.ok(error instanceof k.ConfigurationError);
     assert.match(error.message, /`nothing`/);
     return !error.nothingWasSent;
   });
+  assert.equal(await server.holds(target), 1);
+});
+
+test('common_transfer_that_says_nothing', async () => {
+  const [from, target] = await server.transfer('import');
+  const old = closing(await Client.connect(to(from)));
+  const fresh = closing(await Client.connect(to(target)));
+  const journal = join(folder, 'nothing.journal');
+  for (const options of [{}, { everything: true, only: ['aes'] }])
+    await assert.rejects(
+      k.transfer.run(old, fresh, 'old', journal, options),
+      (error) => error instanceof k.InvalidArgument && error.nothingWasSent,
+    );
+  const none = await k.transfer.run(old, fresh, 'old', journal, { only: [] });
+  assert.ok(none.complete);
+  assert.deepEqual(none.objects, []);
   assert.equal(await server.holds(target), 1);
 });
 

@@ -20,6 +20,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** The objects of a server moved to another (docs/transfer.md), between two of the test server. */
 class TransferTest {
+    private static final TransferOptions ALL = new TransferOptions().everything(true);
+
     /** The ports of a source and a target that have {@code how} (docs/testing.md). */
     static String[] servers(String how) {
         String[] words = TestServer.get().ask("transfer " + how).split(" ");
@@ -45,7 +47,7 @@ class TransferTest {
             String[] ports = servers(how);
             Path journal = folder.resolve(how);
             try (Client source = connect(ports[0]); Client target = connect(ports[1])) {
-                TransferOptions options = new TransferOptions().wrappingKey("kek-source", "kek-target");
+                TransferOptions options = new TransferOptions().everything(true).wrappingKey("kek-source", "kek-target");
                 TransferReport rehearsal = Transfer.run(source, target, "old", journal, options.dryRun(true));
                 assertTrue(rehearsal.dryRun());
                 assertEquals(TransferOutcome.WOULD_MOVE, of(rehearsal, "aes").outcome());
@@ -71,6 +73,7 @@ class TransferTest {
                 assertTrue(report.json().contains("\"outcome\": \"moved\""));
 
                 int held = holds(ports[1]);
+                options.everything(false);
                 TransferReport again = Transfer.run(source, target, "old", journal, options.only(List.of("aes")));
                 assertTrue(again.complete());
                 assertEquals(TransferOutcome.ALREADY_THERE, of(again, "aes").outcome());
@@ -91,7 +94,7 @@ class TransferTest {
             for (int time = 0; time < 5000; time++) {
                 // A name that is refused, before anything is asked.
                 assertThrows(KmipException.class,
-                    () -> Transfer.run(clients.get(0), clients.get(1), "a b", folder.resolve("journal"), null));
+                    () -> Transfer.run(clients.get(0), clients.get(1), "a b", folder.resolve("journal"), ALL));
             }
         })).toList();
         for (Thread thread : threads) {
@@ -135,7 +138,7 @@ class TransferTest {
             calls[in] = () -> {
                 for (int from : new int[] {0, 1}) {
                     refused.add(assertThrows(RuntimeException.class,
-                        () -> Transfer.run(clients[from], clients[1 - from], "old", journal, null)));
+                        () -> Transfer.run(clients[from], clients[1 - from], "old", journal, ALL)));
                 }
                 done.countDown();
             };
@@ -158,13 +161,13 @@ class TransferTest {
         Path journal = folder.resolve("journal");
         try (Client source = connect(ports[0]); Client target = connect(ports[1])) {
             KmipException name = assertThrows(KmipException.class,
-                () -> Transfer.run(source, target, "a b", journal, null));
+                () -> Transfer.run(source, target, "a b", journal, ALL));
             assertEquals(ErrorKind.CONFIGURATION, name.kind());
             KmipException same = assertThrows(KmipException.class,
-                () -> Transfer.run(source, source, "old", journal, null));
+                () -> Transfer.run(source, source, "old", journal, ALL));
             assertEquals(ErrorKind.INVALID_ARGUMENT, same.kind());
             KmipException key = assertThrows(KmipException.class, () -> Transfer.run(source, target, "old", journal,
-                new TransferOptions().wrappingKey("aes", "kek-target")));
+                new TransferOptions().everything(true).wrappingKey("aes", "kek-target")));
             assertEquals(ErrorKind.CONFIGURATION, key.kind());
         }
     }

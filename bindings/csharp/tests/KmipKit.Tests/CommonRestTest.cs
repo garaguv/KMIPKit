@@ -320,12 +320,37 @@ public sealed class CommonRestTest
         using (Client from = Client.Connect(To(int.Parse(ports[1], Plain))))
         using (Client target = Client.Connect(To(int.Parse(ports[2], Plain))))
         {
-            TransferOptions options = new TransferOptions().WithWrappingKey("nothing", "kek-target");
+            TransferOptions options = new TransferOptions().WithEverything().WithWrappingKey("nothing", "kek-target");
             KmipException error = Assert.ThrowsAny<KmipException>(
                 () => Transfer.Run(from, target, "old", Path.Combine(folder, "old.journal"), options));
             Assert.Equal(ErrorKind.Configuration, error.Kind);
             Assert.Contains("`nothing`", error.Message);
             Assert.False(error.NothingWasSent);
+        }
+        Assert.Equal("holds 1", TestServer.Get().Ask("holds " + ports[2]));
+        Directory.Delete(folder, recursive: true);
+    }
+
+    [Fact]
+    public void CommonTransferThatSaysNothing()
+    {
+        string folder = Directory.CreateTempSubdirectory("kmipkit-csharp-rest").FullName;
+        string journal = Path.Combine(folder, "old.journal");
+        string[] ports = TestServer.Get().Ask("transfer import").Split(' ');
+        using (Client from = Client.Connect(To(int.Parse(ports[1], Plain))))
+        using (Client target = Client.Connect(To(int.Parse(ports[2], Plain))))
+        {
+            TransferOptions[] wrong = [new(), new() { Everything = true, Only = ["aes"] }];
+            foreach (TransferOptions options in wrong)
+            {
+                KmipException error = Assert.ThrowsAny<KmipException>(
+                    () => Transfer.Run(from, target, "old", journal, options));
+                Assert.Equal(ErrorKind.InvalidArgument, error.Kind);
+                Assert.True(error.NothingWasSent);
+            }
+            TransferReport none = Transfer.Run(from, target, "old", journal, new TransferOptions { Only = [] });
+            Assert.True(none.Complete);
+            Assert.Empty(none.Objects);
         }
         Assert.Equal("holds 1", TestServer.Get().Ask("holds " + ports[2]));
         Directory.Delete(folder, recursive: true);

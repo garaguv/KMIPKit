@@ -7541,7 +7541,7 @@ mod docs_rust_transfer_1 {
 
         let mut old = Client::builder("old-kms.example.com").connect()?;
         let mut new = Client::builder("new-kms.example.com").connect()?;
-        let options = TransferOptions::new().wrapping_key("kek-in-old", "kek-in-new");
+        let options = TransferOptions::everything().wrapping_key("kek-in-old", "kek-in-new");
         let journal = Path::new("old-kms.journal");
 
         // Changes nothing.

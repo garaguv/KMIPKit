@@ -21,6 +21,7 @@ TransferReport Transfer::run(Client& source, Client& target, std::string_view so
     detail::Arena arena;
     kmip_transfer_options given = KMIP_TRANSFER_OPTIONS_INIT;
     given.dry_run = options.dry_run;
+    given.everything = options.everything;
     given.allow_clear_material = options.allow_clear_material;
     given.register_only = options.register_only;
     given.check_use = options.check_use;

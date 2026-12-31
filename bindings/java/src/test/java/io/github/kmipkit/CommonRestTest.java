@@ -319,7 +319,7 @@ class CommonRestTest {
     void commonTransferThatCannotBegin(@TempDir Path folder) {
         TestServer server = TestServer.get();
         String[] ports = server.ask("transfer import").split(" ");
-        TransferOptions options = new TransferOptions().wrappingKey("nothing", "kek-target");
+        TransferOptions options = new TransferOptions().everything(true).wrappingKey("nothing", "kek-target");
         try (Client from = Client.connect(to(Integer.parseInt(ports[1])));
              Client target = Client.connect(to(Integer.parseInt(ports[2])))) {
             KmipException error = assertThrows(KmipException.class,
@@ -327,6 +327,26 @@ class CommonRestTest {
             assertEquals(ErrorKind.CONFIGURATION, error.kind());
             assertTrue(error.getMessage().contains("`nothing`"), error.getMessage());
             assertFalse(error.nothingWasSent());
+        }
+        assertEquals("holds 1", server.ask("holds " + ports[2]));
+    }
+
+    @Test
+    void commonTransferThatSaysNothing(@TempDir Path folder) {
+        TestServer server = TestServer.get();
+        String[] ports = server.ask("transfer import").split(" ");
+        Path journal = folder.resolve("old.journal");
+        try (Client from = Client.connect(to(Integer.parseInt(ports[1])));
+             Client target = Client.connect(to(Integer.parseInt(ports[2])))) {
+            for (TransferOptions wrong : List.of(new TransferOptions(),
+                new TransferOptions().everything(true).only(List.of("aes")))) {
+                KmipException error = assertThrows(KmipException.class,
+                    () -> Transfer.run(from, target, "old", journal, wrong));
+                assertEquals(ErrorKind.INVALID_ARGUMENT, error.kind());
+                assertTrue(error.nothingWasSent());
+            }
+            TransferReport none = Transfer.run(from, target, "old", journal, new TransferOptions().only(List.of()));
+            assertTrue(none.complete() && none.objects().isEmpty());
         }
         assertEquals("holds 1", server.ask("holds " + ports[2]));
     }

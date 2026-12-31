@@ -604,7 +604,7 @@ fn a_target_that_can_make_no_object_is_refused() {
                 fields.retain(|field| field.tag != Tag::Operation || field.value != register);
             }
         },
-        TransferOptions::new(),
+        TransferOptions::everything(),
     )
     .unwrap_err();
     assert!(matches!(error, Error::Transfer(_)), "{error:?}");
@@ -625,7 +625,7 @@ fn what_an_object_is_decides_whether_it_moves() {
                 fields.retain(|field| field.tag != Tag::ObjectType || field.value != secret);
             }
         },
-        TransferOptions::new().only(["password", "aes"]),
+        TransferOptions::only(["password", "aes"]),
     )
     .unwrap();
     let password = the_object(&report, "password");
@@ -648,7 +648,7 @@ fn what_an_object_is_decides_whether_it_moves() {
             }
         },
         AS_IT_IS,
-        TransferOptions::new().only(["aes"]),
+        TransferOptions::only(["aes"]),
     )
     .unwrap();
     let aes = the_object(&report, "aes");
@@ -683,7 +683,7 @@ fn what_is_lost_on_the_way_is_said() {
                 );
             }
         },
-        TransferOptions::new().only(["aes-old", "aes"]),
+        TransferOptions::only(["aes-old", "aes"]),
     )
     .unwrap();
     let aes = the_object(&report, "aes");
@@ -709,7 +709,7 @@ fn a_key_that_decrypts_something_else_is_not_the_same() {
             }
         },
         AS_IT_IS,
-        TransferOptions::new().only(["aes"]).check_use(true),
+        TransferOptions::only(["aes"]).check_use(true),
     )
     .unwrap();
     let aes = the_object(&report, "aes");
@@ -738,7 +738,7 @@ fn an_object_of_the_target_that_is_not_there_any_more_is_no_mark() {
                 }
             }
         },
-        TransferOptions::new().only(["aes"]),
+        TransferOptions::only(["aes"]),
     )
     .unwrap();
     assert_eq!(the_object(&report, "aes").outcome, TransferOutcome::Moved);

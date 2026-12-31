@@ -3821,6 +3821,7 @@ var goNamesTable = [...][2]string{
 	{"kmip_transfer_options.allow_clear_material", "TransferOptions.AllowClearMaterial"},
 	{"kmip_transfer_options.check_use", "TransferOptions.CheckUse"},
 	{"kmip_transfer_options.dry_run", "TransferOptions.DryRun"},
+	{"kmip_transfer_options.everything", "TransferOptions.Everything"},
 	{"kmip_transfer_options.only", "TransferOptions.Only"},
 	{"kmip_transfer_options.register_only", "TransferOptions.RegisterOnly"},
 	{"kmip_transfer_options.wrapping_key_in_source", "TransferOptions.WrappingKeyInSource"},

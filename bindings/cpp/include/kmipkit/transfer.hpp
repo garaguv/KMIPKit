@@ -10,14 +10,16 @@
 
 namespace kmipkit {
 
-/// How a `Transfer` is done. By default it moves all that the client of the source can see, and no
-/// secret material: say how it may travel with the wrapping key or `allow_clear_material`.
+/// How a `Transfer` is done. It has to say what is moved, `everything` or `only`; and secret material
+/// is not, by default: say how it may travel with the wrapping key or `allow_clear_material`.
 struct TransferOptions {
     /// A rehearsal: asks both servers and says what would happen to each object. Nothing is written in
     /// either, nor is the journal written.
     bool dry_run{false};
+    /// All that the client of the source can see. Either this or `only` has to be given, and not both.
+    /// From 2.0.0 on.
+    bool everything{false};
     /// Only these objects, by their *Unique Identifier* in the source; an empty list moves none.
-    /// Without it, all that the client of the source can see.
     std::optional<std::vector<std::string>> only{};
     /// The key that wraps the others on the way: an AES key Active in both servers, by its *Unique
     /// Identifier* in the source. With `wrapping_key_in_target`.
@@ -110,9 +112,10 @@ public:
     /// connection that is lost once it has begun (`TransferReport::stopped`). It throws if none can be
     /// moved: an error of `ErrorKind::Configuration` for a name, a journal or a wrapping key that
     /// cannot be used, and for a target that makes no objects; of `ErrorKind::InvalidArgument` if both
-    /// clients are the same one; or the error of listing the source.
+    /// clients are the same one, or if the options say neither `everything` nor `only`, or both; or the
+    /// error of listing the source.
     [[nodiscard]] static TransferReport run(Client& source, Client& target,
-        std::string_view source_name, std::string_view journal, const TransferOptions& options = {});
+        std::string_view source_name, std::string_view journal, const TransferOptions& options);
 };
 
 } // namespace kmipkit

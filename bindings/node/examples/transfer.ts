@@ -51,7 +51,7 @@ await run(async (source) => {
     const target = await Client.connect(newServer());
     try {
       const journal = join(folder, 'old-kms.journal'); // Yours: a place that stays.
-      // Without `only`, every object the client can see.
+      // `everything: true` in place of `only` moves all the client can see.
       const what = { wrappingKey, only: [String(key)] };
       const rehearsal = await transfer.run(source, target, 'old-kms', journal, {
         ...what,

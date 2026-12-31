@@ -7,11 +7,11 @@ table of old and new identifiers that your applications need.
 
 ```sh
 # Writes nothing in either server: says what would happen to each object, and what would be lost.
-kmipkit transfer old-hsm --server old --to-server new --journal old-hsm.journal \
+kmipkit transfer old-hsm --everything --server old --to-server new --journal old-hsm.journal \
     --wrapping-key-from KEK-IN-OLD --wrapping-key-to KEK-IN-NEW --dry-run
 
 # Does it. Run it again after a stop: it goes on where it was.
-kmipkit transfer old-hsm --server old --to-server new --journal old-hsm.journal \
+kmipkit transfer old-hsm --everything --server old --to-server new --journal old-hsm.journal \
     --wrapping-key-from KEK-IN-OLD --wrapping-key-to KEK-IN-NEW --table identifiers.csv
 ```
 

@@ -6,7 +6,7 @@ The file of the journal has to be of the user of the program alone, and no link
 ([why](../transfer.md#stopping-and-going-on); from 1.6.0 on).
 
 `Transfer.run` takes a client of each server, a name for the source that you choose and keep (1 to 64 letters,
-digits, `-`, `_` or `.`), the file of the journal and the options (null for the defaults), and gives a report:
+digits, `-`, `_` or `.`), the file of the journal and the options and gives a report:
 
 ```java
 import io.github.kmipkit.Client;
@@ -20,7 +20,7 @@ import java.nio.file.Path;
 class ToNewKms {
     static void move(Client oldKms, Client newKms) throws java.io.IOException {
         Path journal = Path.of("old-kms.journal");
-        TransferOptions options = new TransferOptions().wrappingKey("kek-in-old", "kek-in-new");
+        TransferOptions options = new TransferOptions().everything(true).wrappingKey("kek-in-old", "kek-in-new");
 
         // Changes nothing.
         System.out.println(Transfer.run(oldKms, newKms, "old-kms", journal, options.dryRun(true)).text());
@@ -42,7 +42,8 @@ class ToNewKms {
 | `TransferOptions` | Default | |
 |---|---|---|
 | `dryRun(boolean)` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
-| `only(List<String>)` | All the client can see | Only these objects, by their identifier in the source. An empty list moves none, and a note of the report says so |
+| `everything(boolean)` | `false` | Every object the client can see. This or `only` has to be given, and not both. From 2.0.0 on: before, it was what was moved if nothing said what |
+| `only(List<String>)` | `null`: none said | Only these objects, by their identifier in the source. An empty list moves none, and a note of the report says so |
 | `wrappingKey(inSource, inTarget)` | None | The AES key, in both servers, that wraps the others on the way |
 | `allowClearMaterial(boolean)` | `false` | Secret material may pass through the memory of this process in clear |
 | `registerOnly(boolean)` | `false` | *Register* also where the target has *Import* |

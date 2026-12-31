@@ -564,6 +564,7 @@ static void common_transfer_that_cannot_begin(void)
     snprintf(journal, sizeof journal, "%s/rest.journal", env("KMIP_TEST_FOLDER"));
     remove(journal);
     kmip_transfer_options options = KMIP_TRANSFER_OPTIONS_INIT;
+    options.everything = true;
     options.wrapping_key_in_source = "nothing";
     options.wrapping_key_in_target = "kek-target";
     kmip_transfer_report *report = NULL;
@@ -577,6 +578,52 @@ static void common_transfer_that_cannot_begin(void)
     kmip_locate_response found = KMIP_LOCATE_RESPONSE_INIT;
     OK(kmip_locate(target, &all, &found, &error));
     CHECK(found.unique_identifiers.count == 1);
+    kmip_response_free(&found);
+    kmip_client_free(source);
+    kmip_client_free(target);
+}
+
+static void count_sent(void *user, const kmip_event *event)
+{
+    if (event->kind == KMIP_EVENT_REQUEST) {
+        ++*(int *)user;
+    }
+}
+
+static void common_transfer_that_says_nothing(void)
+{
+    static int sent;
+    char *ports = (char *)env("KMIP_TEST_TRANSFER_PORTS");
+    kmip_options of_source = to((uint16_t)strtoul(ports, &ports, 10));
+    kmip_options of_target = to((uint16_t)strtoul(ports, &ports, 10));
+    of_source.trace = of_target.trace = count_sent;
+    of_source.trace_user = of_target.trace_user = &sent;
+    kmip_client *source = connected(&of_source), *target = connected(&of_target);
+    const int before = sent;
+    char journal[FIELD];
+    snprintf(journal, sizeof journal, "%s/nothing.journal", env("KMIP_TEST_FOLDER"));
+    remove(journal);
+    static const char *const none[] = {NULL};
+    kmip_transfer_options options = KMIP_TRANSFER_OPTIONS_INIT;
+    kmip_transfer_report *report = NULL;
+    for (int both = 0; both < 2; both++) {
+        options.everything = both == 1;
+        options.only.items = both == 1 ? none : NULL;
+        kmip_error *error = NULL;
+        CHECK(kmip_transfer(source, target, "old", journal, &options, &report, &error)
+              == KMIP_STATUS_INVALID_ARGUMENT);
+        CHECK(report == NULL && kmip_error_nothing_was_sent(error));
+        kmip_error_free(error);
+    }
+    CHECK(sent == before);
+    options.everything = false;
+    OK(kmip_transfer(source, target, "old", journal, &options, &report, &error));
+    CHECK(kmip_transfer_report_complete(report) && kmip_transfer_report_object_count(report) == 0);
+    kmip_transfer_report_free(report);
+    kmip_locate_request all = KMIP_LOCATE_REQUEST_INIT;
+    kmip_locate_response found = KMIP_LOCATE_RESPONSE_INIT;
+    OK(kmip_locate(target, &all, &found, &error));
+    CHECK(found.unique_identifiers.count == 1 && sent > before);
     kmip_response_free(&found);
     kmip_client_free(source);
     kmip_client_free(target);
@@ -801,6 +848,7 @@ int main(void)
     common_batch_that_names_by_index();
     common_retry_as_it_was_said();
     common_transfer_that_cannot_begin();
+    common_transfer_that_says_nothing();
     common_envelope_rewrapped_alone();
     common_client_changed_while_open();
     items();

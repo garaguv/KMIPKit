@@ -93,20 +93,19 @@ func named[T ~uint32](value T, names map[T]string) string {
 	return fmt.Sprintf("%T(%d)", value, uint32(value))
 }
 
-// TransferOptions is how a [Transfer] is done (kmip_transfer_options in C). The
-// zero value moves nothing, and the Notes of the report say so (from 1.6.0 on): say
-// what with Everything or Only, and how secret material may travel with the
-// wrapping key or AllowClearMaterial. In the other languages all is moved if
-// nothing says what.
+// TransferOptions is how a [Transfer] is done (kmip_transfer_options in C). It
+// has to say what is moved, Everything or Only: the zero value is an error of
+// kind StatusInvalidArgument. Say how secret material may travel with the
+// wrapping key or AllowClearMaterial.
 type TransferOptions struct {
 	// DryRun is a rehearsal: it asks both servers and says what would happen to
 	// each object. Nothing is written in either, nor is the journal written.
 	DryRun bool
-	// Everything moves all that the client of the source can see. Not
-	// together with Only.
+	// Everything moves all that the client of the source can see. Either this
+	// or Only has to be given, and not both.
 	Everything bool
-	// Only these objects, by their Unique Identifier in the source: none, if
-	// it is nil or empty.
+	// Only these objects, by their Unique Identifier in the source. An empty
+	// list moves none; nil is no list, and Everything is needed.
 	Only []string
 	// WrappingKeyInSource is the key that wraps the others on the way: an AES
 	// key Active in both servers, by its Unique Identifier in the source. With
@@ -198,15 +197,15 @@ type TransferReport struct {
 // digits, "-", "_" or ".". Every object that is made has it in an Alternative
 // Name, by which a later run knows it. journal is a file with what was done, by
 // identifiers and with no key: the same one to run it again after a stop. It is
-// made if it does not exist. options may be nil.
+// made if it does not exist. options says what is moved, and how.
 //
 // An object that cannot be moved is in the report with its reason, and the others
 // go on; so is a connection that is lost once it has begun
 // ([TransferReport.Stopped]). It fails if none can be moved: with
 // StatusConfiguration for a name, a journal or a wrapping key that cannot be
 // used, and for a target that makes no objects; with StatusInvalidArgument if both
-// clients are the same one; or with the error of listing the source. From 1.3.0
-// on.
+// clients are the same one, or if options says neither Everything nor Only, or
+// both; or with the error of listing the source. From 1.3.0 on.
 func Transfer(source, target *Client, sourceName, journal string, options *TransferOptions) (*TransferReport, error) {
 	if source == nil || target == nil {
 		return nil, argumentError("no client")
@@ -216,13 +215,6 @@ func Transfer(source, target *Client, sourceName, journal string, options *Trans
 	}
 	if options == nil {
 		options = &TransferOptions{}
-	}
-	only := options.Only
-	switch {
-	case options.Everything && only != nil:
-		return nil, argumentError("Everything and Only do not go together")
-	case !options.Everything && only == nil:
-		only = []string{}
 	}
 	a := newArena()
 	defer a.free()
@@ -235,7 +227,8 @@ func Transfer(source, target *Client, sourceName, journal string, options *Trans
 		check_use:              C.bool(options.CheckUse),
 		wrapping_key_in_source: a.wrappingKey(options.WrappingKeyInSource),
 		wrapping_key_in_target: a.wrappingKey(options.WrappingKeyInTarget),
-		only:                   a.texts(only),
+		only:                   a.texts(options.Only),
+		everything:             C.bool(options.Everything),
 	}
 	if a.err != nil {
 		return nil, a.err

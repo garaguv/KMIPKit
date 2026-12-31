@@ -3749,7 +3749,7 @@ static void call_kmip_tape_attributes_to_locate(void *f, const value *a, value *
     (void)a, (void)r;
     r->u = ((kmip_status (*)(uint32_t, const uint8_t *, size_t, const uint8_t *, size_t, kmip_attributes *, kmip_error **))f)((uint32_t)a[0].u, a[1].p, (size_t)a[2].u, a[3].p, (size_t)a[4].u, a[5].p, a[6].p);
 }
-_Static_assert(sizeof(kmip_transfer_options) == 48, "kmip_transfer_options");
+_Static_assert(sizeof(kmip_transfer_options) == 56, "kmip_transfer_options");
 _Static_assert(offsetof(kmip_transfer_options, size) == 0, "kmip_transfer_options.size");
 _Static_assert(offsetof(kmip_transfer_options, dry_run) == 8, "kmip_transfer_options.dry_run");
 _Static_assert(offsetof(kmip_transfer_options, allow_clear_material) == 9, "kmip_transfer_options.allow_clear_material");
@@ -3758,6 +3758,7 @@ _Static_assert(offsetof(kmip_transfer_options, check_use) == 11, "kmip_transfer_
 _Static_assert(offsetof(kmip_transfer_options, wrapping_key_in_source) == 16, "kmip_transfer_options.wrapping_key_in_source");
 _Static_assert(offsetof(kmip_transfer_options, wrapping_key_in_target) == 24, "kmip_transfer_options.wrapping_key_in_target");
 _Static_assert(offsetof(kmip_transfer_options, only) == 32, "kmip_transfer_options.only");
+_Static_assert(offsetof(kmip_transfer_options, everything) == 48, "kmip_transfer_options.everything");
 _Static_assert(sizeof(kmip_transferred_object) == 112, "kmip_transferred_object");
 _Static_assert(offsetof(kmip_transferred_object, size) == 0, "kmip_transferred_object.size");
 _Static_assert(offsetof(kmip_transferred_object, source_id) == 8, "kmip_transferred_object.source_id");

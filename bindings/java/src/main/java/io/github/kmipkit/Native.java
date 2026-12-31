@@ -8095,7 +8095,7 @@ final class Native {
     /**
      * Moves the objects of the server of {@code source} to that of {@code target}, which are
      * two clients, each with its own version of KMIP and profile. The source is
-     * only read. {@code options} may be null: the defaults.
+     * only read. {@code options} says what to move, and how.
      *
      * {@code source_name} is a name for the source, that you choose and keep: 1 to 64
      * letters, digits, {@code -}, {@code _} or {@code .}. Every object that is made has it, in an
