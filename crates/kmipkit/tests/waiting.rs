@@ -285,13 +285,19 @@ fn a_refusal_says_of_what_it_is() {
         let refusal = How::Refuses(denied, named);
         each(9, &[refusal], up_to(5_000), |who, _, ended| {
             let of = interrupted(who, ended);
+            assert_eq!((polled(&of.done), of.may_repeat), (Some(false), false));
+        });
+        // Of a server that did not read the Poll: the value is as good as before.
+        let refusal = How::Refuses(ResultReason::CodecError, named);
+        each(9, &[refusal], up_to(5_000), |who, _, ended| {
+            let of = interrupted(who, ended);
             assert_eq!((polled(&of.done), of.may_repeat), (None, true));
         });
     }
     let cuts = [How::LostAfter, How::Refuses(denied, None)];
     each(9, &cuts, up_to(5_000), |who, _, ended| {
         let of = interrupted(who, ended);
-        assert_eq!((polled(&of.done), of.may_repeat), (Some(false), true));
+        assert_eq!((polled(&of.done), of.may_repeat), (Some(false), false));
     });
 }
 
@@ -574,6 +580,16 @@ fn a_wait_cancelled_with_a_poll_under_way_says_that_it_may_be_lost() {
     }
 }
 
+/// A first *Poll* that took long does not take the time of the others.
+#[test]
+fn a_slow_poll_does_not_end_the_wait() {
+    // It takes half a second of one and a half; the answer is in the second.
+    each(1, &[How::Holds], up_to(1_500), |who, line, ended| {
+        assert!(ended.is_ok(), "{who:?}: {ended:?}");
+        assert_eq!(line.sent(Operation::Poll), 2, "{who:?}");
+    });
+}
+
 /// A pool has its connection back in the pauses.
 #[test]
 fn a_pool_lends_its_connection_between_two_polls() {
@@ -710,8 +726,10 @@ fn the_futures_can_be_sent() {
 /// The fields of each `data` line of the case `name` (`tests/common/cases.txt`).
 fn rows(name: &str) -> Vec<Vec<&'static str>> {
     let list = include_str!("../../../tests/common/cases.txt");
-    let after = list.split(&format!("case {name}\n")).nth(1).unwrap();
-    let of = after.lines().take_while(|line| !line.starts_with("case "));
+    // By lines: on Windows they may end in another way.
+    let mut lines = list.lines();
+    assert!(lines.any(|line| line.strip_prefix("case ") == Some(name)));
+    let of = lines.take_while(|line| !line.starts_with("case "));
     of.filter_map(|line| line.strip_prefix("data "))
         .map(|line| line.split(' ').collect())
         .collect()

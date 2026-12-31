@@ -58,11 +58,6 @@ typedef struct kmipkit_go_carried {
 /* wait->stop and wait->stop_user: the function of handle, asked whether to stop. */
 void kmipkit_go_wait_stop(kmip_wait *wait, uintptr_t handle);
 
-/* kmip_async_wait_for, answered to handle. */
-kmip_status kmipkit_go_async_wait_for(const kmip_async_pool *pool, const uint8_t *value, size_t len,
-                                      const kmip_wait *wait, const kmip_call *call, uintptr_t handle,
-                                      kmip_error **error);
-
 /* kmip_client_over with the transport of handle. */
 kmip_status kmipkit_go_client_over(uintptr_t handle, const kmipkit_go_carried *carried,
                                    uint32_t version, kmip_client **client, kmip_error **error);
@@ -120,6 +115,11 @@ uint32_t kmipkit_go_on_message_extensions(void *user, uint32_t operation,
                                           kmip_item *answers, kmip_refusal *refusal);
 
 #ifndef KMIP_NO_ASYNC
+/* kmip_async_wait_for, answered to handle. */
+kmip_status kmipkit_go_async_wait_for(const kmip_async_pool *pool, const uint8_t *value, size_t len,
+                                      const kmip_wait *wait, const kmip_call *call, uintptr_t handle,
+                                      kmip_error **error);
+
 /* The same as the functions without async_, for an asynchronous pool: while
  * the library calls the trace, the hook or the close,
  * kmipkit_go_on_a_pool_thread is not 0 on that thread. The first changes the

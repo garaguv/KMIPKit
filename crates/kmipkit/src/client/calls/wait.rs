@@ -473,8 +473,10 @@ enum Told {
     Unknown,
     /// The operation waited for failed.
     OfTheRequest,
-    /// The server refused, and it may be the *Poll* that it refuses.
-    Refused,
+    /// The *Poll* was refused, and what was waited for goes on.
+    OfThePoll,
+    /// One of the two, and nothing says which.
+    OfEither,
 }
 
 impl Told {
@@ -521,8 +523,9 @@ impl Told {
                     Some(Some(ResultReason::InvalidAsynchronousCorrelationValue)) => Told::Unknown,
                     _ if named.is_some_and(|named| named != Operation::Poll) => Told::OfTheRequest,
                     // It names the Poll, and it may still be of what was asked for.
-                    Some(reason) if !reason.is_some_and(may_be_of_poll) => Told::OfTheRequest,
-                    _ => Told::Refused,
+                    Some(Some(reason)) => of_what(reason),
+                    // A reason that this library does not know, or none.
+                    _ => Told::OfEither,
                 }
             }
             _ => Told::Never,
@@ -530,26 +533,100 @@ impl Told {
     }
 }
 
-/// Whether a *Poll* may be refused for this: KMIP has the list of its errors (Table
-/// 277 in 2.1, Table 386 in 3.0). The three last are not in it, and are of a server that
-/// attends nobody now. Any other is of the operation that was waited for.
-fn may_be_of_poll(reason: ResultReason) -> bool {
+/// Of what a refusal with this reason is, if the server names the *Poll* or nothing: some
+/// name it although it is the request that failed. Without a wildcard, so that a reason
+/// of a new version has to be put on a side.
+fn of_what(reason: ResultReason) -> Told {
     use ResultReason as Reason;
-    matches!(
-        reason,
-        Reason::InvalidAsynchronousCorrelationValue
-            | Reason::AttestationFailed
-            | Reason::AttestationRequired
-            | Reason::FeatureNotSupported
-            | Reason::InvalidField
-            | Reason::InvalidMessage
-            | Reason::OperationNotSupported
-            | Reason::PermissionDenied
-            | Reason::ResponseTooLarge
-            | Reason::ServerLimitExceeded
-            | Reason::GeneralFailure
-            | Reason::AuthenticationNotSuccessful
-    )
+    match reason {
+        // Of the message, or of who sends it. The server read as much of the first
+        // message when it took the request: this is of the one that has the Poll.
+        Reason::AuthenticationNotSuccessful
+        | Reason::CodecError
+        | Reason::InvalidTicket
+        | Reason::UnknownMessageExtension
+        | Reason::UnsupportedProtocolVersion => Told::OfThePoll,
+
+        // KMIP has them for a Poll (Table 257 in 2.0, 277 in 2.1, 386 in 3.0), and for
+        // most of what may be waited for.
+        Reason::AttestationFailed
+        | Reason::AttestationRequired
+        | Reason::FeatureNotSupported
+        | Reason::InvalidField
+        | Reason::InvalidMessage
+        | Reason::OperationNotSupported
+        | Reason::PermissionDenied
+        | Reason::ResponseTooLarge
+        // Of a server that cannot now, whatever it was doing.
+        | Reason::GeneralFailure
+        | Reason::InternalServerError
+        | Reason::ServerLimitExceeded
+        | Reason::UsageLimitExceeded
+        // Of who may do what, which a Poll is asked too.
+        | Reason::NotAuthorised
+        // Of how a payload is written: that of the Poll, or that of the request, which a
+        // server may read only when it performs it.
+        | Reason::InvalidDataType
+        | Reason::MissingData
+        | Reason::UnknownEnumeration
+        | Reason::UnknownTag
+        // Of a value or a request that is not known or was done: a server may say it of
+        // the value of the Poll.
+        | Reason::DuplicateProcessRequest
+        | Reason::InvalidCorrelationValue => Told::OfEither,
+
+        Reason::InvalidAsynchronousCorrelationValue => Told::Unknown,
+
+        // Of an object, an attribute, a key or a cipher, which a Poll does not have; or of
+        // the Cancel of what was waited for.
+        Reason::ApplicationNamespaceNotSupported
+        | Reason::AttributeInstanceNotFound
+        | Reason::AttributeNotFound
+        | Reason::AttributeReadOnly
+        | Reason::AttributeSingleValued
+        | Reason::BadCryptographicParameters
+        | Reason::BadPassword
+        | Reason::CircularLinkError
+        | Reason::ConstraintViolation
+        | Reason::CryptographicFailure
+        | Reason::EncodingOptionError
+        | Reason::IllegalObjectType
+        | Reason::IncompatibleCryptographicUsageMask
+        | Reason::InvalidAttribute
+        | Reason::InvalidAttributeValue
+        | Reason::InvalidCsr
+        | Reason::InvalidObjectType
+        | Reason::ItemNotFound
+        | Reason::KeyCompressionTypeNotSupported
+        | Reason::KeyFormatTypeNotSupported
+        | Reason::KeyValueNotPresent
+        | Reason::KeyWrapTypeNotSupported
+        | Reason::MissingInitializationVector
+        | Reason::MultiValuedAttribute
+        | Reason::NonUniqueNameAttribute
+        | Reason::NotExtractable
+        | Reason::NumericRange
+        | Reason::ObjectAlreadyExists
+        | Reason::ObjectArchived
+        | Reason::ObjectDestroyed
+        | Reason::ObjectNotFound
+        | Reason::OperationCanceledByRequester
+        | Reason::Pkcs11CodecError
+        | Reason::Pkcs11InvalidFunction
+        | Reason::Pkcs11InvalidInterface
+        | Reason::PrivateProtectionStorageUnavailable
+        | Reason::ProtectionStorageUnavailable
+        | Reason::PublicProtectionStorageUnavailable
+        | Reason::ReadOnlyAttribute
+        | Reason::Sensitive
+        | Reason::UnknownObjectGroup
+        | Reason::UnsupportedAttribute
+        | Reason::UnsupportedCryptographicParameters
+        | Reason::WrappingObjectArchived
+        | Reason::WrappingObjectDestroyed
+        | Reason::WrappingObjectNotFound
+        | Reason::WrongKeyLifecycleState => Told::OfTheRequest,
+    }
 }
 
 impl Waiting {
@@ -629,15 +706,24 @@ impl Waiting {
                     false,
                 ));
             }
-            Told::Refused => {
+            Told::OfThePoll => {
                 let lost = self.lost.is_some();
                 return ends(self.interrupted(
-                    "the refusal may be of the Poll, and then what was asked for goes on: wait again \
-                     once the cause is gone. It may also be how what was asked for ended: if it comes \
-                     again, look for it by its name",
+                    "the server refused the Poll, and what was asked for goes on: wait again once the \
+                     cause is gone",
                     error,
                     lost.then_some(false),
                     true,
+                ));
+            }
+            Told::OfEither => {
+                return ends(self.interrupted(
+                    "the server refused, and whether it is the Poll or what was asked for is not \
+                     known. The value may still be good: wait again a few times, not without end, \
+                     and if the same comes, look for what was asked for by its name",
+                    error,
+                    Some(false),
+                    false,
                 ));
             }
         }
@@ -648,11 +734,13 @@ impl Waiting {
         let mut pause = self.pause;
         if let Some(until) = self.options.until {
             let left = until.saturating_duration_since(now);
-            // Room for the last Poll, if it takes twice as long as this one.
-            let room = self.took.saturating_mul(2).saturating_add(self.spare);
-            if left <= room {
+            if left <= self.spare {
                 return Next::Ends(Box::new(Err(self.over())));
             }
+            // Room for the last Poll, if it takes twice as long as this one; but one that
+            // was slow does not take the time of the rest.
+            let room = self.took.saturating_mul(2).saturating_add(self.spare);
+            let room = room.min((left / 4).max(self.spare));
             pause = pause.min(left - room);
         }
         if !self.fixed {
@@ -663,8 +751,7 @@ impl Waiting {
 
     /// Whether the time passed in a pause that was to end before.
     fn overslept(&self, now: Instant) -> bool {
-        let least = self.took.saturating_add(LEAST);
-        (self.options.until).is_some_and(|until| until.saturating_duration_since(now) < least)
+        (self.options.until).is_some_and(|until| until.saturating_duration_since(now) < LEAST)
     }
 
     /// The end of a wait whose time, or the silence, is over.
@@ -753,7 +840,7 @@ fn not_sent(lost: bool) -> &'static str {
 mod tests {
     use super::*;
     use crate::client::Sent;
-    use crate::spec::ResultStatus;
+    use crate::spec::{Enumeration as _, ResultStatus};
     use crate::transport::Encoding;
     use std::io::ErrorKind;
 
@@ -857,10 +944,15 @@ mod tests {
             // Of the Poll, or not known of which.
             (
                 refused(ResultReason::PermissionDenied, Some(Operation::Poll)),
-                None,
-                true,
+                Some(false),
+                false,
             ),
-            (refused(ResultReason::PermissionDenied, None), None, true),
+            (
+                refused(ResultReason::PermissionDenied, None),
+                Some(false),
+                false,
+            ),
+            (refused(ResultReason::CodecError, None), None, true),
             (
                 refused(
                     ResultReason::InvalidAsynchronousCorrelationValue,
@@ -886,7 +978,8 @@ mod tests {
                 refused(ResultReason::InvalidAsynchronousCorrelationValue, None),
                 false,
             ),
-            (refused(ResultReason::PermissionDenied, None), true),
+            (refused(ResultReason::PermissionDenied, None), false),
+            (refused(ResultReason::InvalidTicket, None), true),
             (Error::PoolClosed, true),
         ] {
             let mut state = wait(None).begun().unwrap();
@@ -896,38 +989,72 @@ mod tests {
         }
     }
 
-    /// The reasons that KMIP has for a *Poll* are not known of which they are, and any
-    /// other is of what was waited for, whoever the server names.
+    /// Each reason of KMIP that names the *Poll*, one by one: all those that are not here
+    /// are of what was waited for. One that is new is in none, and fails.
     #[test]
-    fn a_reason_that_a_poll_cannot_have_is_of_the_request() {
+    fn every_reason_is_on_a_side() {
         use ResultReason as Reason;
-        let of = |reason| {
+        let of = |error| {
             let mut state = wait(None).begun().unwrap();
-            end(state.told(Err(refused(reason, Some(Operation::Poll))), Instant::now()))
+            end(state.told(Err(error), Instant::now()))
         };
-        for reason in [
-            Reason::ObjectNotFound,
-            Reason::ItemNotFound,
-            Reason::NonUniqueNameAttribute,
-            Reason::OperationCanceledByRequester,
-            Reason::CryptographicFailure,
-        ] {
-            assert_eq!(of(reason), (Some(true), false), "{reason:?}");
-        }
-        for reason in [
+        let of_the_poll = [
+            Reason::AuthenticationNotSuccessful,
+            Reason::CodecError,
+            Reason::InvalidTicket,
+            Reason::UnknownMessageExtension,
+            Reason::UnsupportedProtocolVersion,
+        ];
+        let of_either = [
             Reason::AttestationFailed,
             Reason::AttestationRequired,
+            Reason::DuplicateProcessRequest,
             Reason::FeatureNotSupported,
+            Reason::GeneralFailure,
+            Reason::InternalServerError,
+            Reason::InvalidCorrelationValue,
+            Reason::InvalidDataType,
             Reason::InvalidField,
             Reason::InvalidMessage,
+            Reason::MissingData,
+            Reason::NotAuthorised,
             Reason::OperationNotSupported,
             Reason::PermissionDenied,
             Reason::ResponseTooLarge,
             Reason::ServerLimitExceeded,
-            Reason::GeneralFailure,
-            Reason::AuthenticationNotSuccessful,
-        ] {
-            assert_eq!(of(reason), (None, true), "{reason:?}");
+            Reason::UnknownEnumeration,
+            Reason::UnknownTag,
+            Reason::UsageLimitExceeded,
+        ];
+        let mut of_the_request = 0;
+        for reason in Reason::ENTRIES.iter().map(|entry| entry.item) {
+            let expected = if of_the_poll.contains(&reason) {
+                (None, true)
+            } else if of_either.contains(&reason) {
+                (Some(false), false)
+            } else if reason == Reason::InvalidAsynchronousCorrelationValue {
+                (None, false)
+            } else {
+                of_the_request += 1;
+                (Some(true), false)
+            };
+            for named in [Some(Operation::Poll), None] {
+                assert_eq!(of(refused(reason, named)), expected, "{reason:?}");
+            }
+            // Whatever it is, if the server names the request.
+            if reason != Reason::InvalidAsynchronousCorrelationValue {
+                let named = refused(reason, Some(Operation::Create));
+                assert_eq!(of(named), (Some(true), false), "{reason:?}");
+            }
+        }
+        assert_eq!(of_the_request, 47);
+        // One of a vendor, and none.
+        for given in [Some(protocol::Enumerated::from_value(0x8000_0001)), None] {
+            let mut error = refused(Reason::GeneralFailure, Some(Operation::Poll));
+            if let Error::Server { reason, .. } = &mut error {
+                *reason = given;
+            }
+            assert_eq!(of(error), (Some(false), false));
         }
     }
 
@@ -1061,19 +1188,39 @@ mod tests {
         assert_eq!(goes_on(state.told(not_done(), until - ms(210))), ms(110));
         assert_eq!(goes_on(state.told(not_done(), until - ms(399))), ms(299));
         assert!(pending(state.told(not_done(), until - SPARE)));
-        // More room, if they take long; and none, if there is no more.
-        for (left, room) in [(380, true), (300, false)] {
-            let mut state = wait(Some(SECOND)).begun().unwrap();
+        // More room if they take long, but at most a quarter of what is left: a slow one
+        // does not end the wait. (What is asked for, how long it took, what is left.)
+        for (up_to, took, left, pauses) in [
+            (4000, 300, 2000, Some(200)),
+            (4000, 300, 700, Some(200)),
+            (4000, 50, 390, Some(200)),
+            (4000, 50, 290, Some(190)),
+            (3000, 1000, 2000, Some(200)),
+            (3000, 1000, 260, Some(160)),
+            (3000, 1000, 101, Some(1)),
+            (3000, 1000, 100, None),
+        ] {
+            let mut state = wait(Some(ms(up_to))).begun().unwrap();
             let until = state.options.until.unwrap();
             let now = until - ms(left);
-            let next = state.after(Ok((now - ms(100), not_done())), now);
-            if !room {
-                assert!(pending(next));
-                continue;
+            let next = state.after(Ok((now - ms(took), not_done())), now);
+            match pauses {
+                Some(pause) => assert_eq!(goes_on(next), ms(pause), "{took} {left}"),
+                None => assert!(pending(next)),
             }
-            assert_eq!(goes_on(next), ms(80));
-            assert!(!state.overslept(until - ms(110)) && state.overslept(until - ms(109)));
+            assert!(!state.overslept(until - LEAST) && state.overslept(until - ms(9)));
         }
+        // The first pause that is cut leaves the room, and not more.
+        let mut fixed = wait(Some(ms(4000)));
+        fixed.every = Some(9 * SECOND);
+        let mut state = fixed.begun().unwrap();
+        let until = state.options.until.unwrap();
+        let mut left_after = |took, left| {
+            let now = until - ms(left);
+            ms(left) - goes_on(state.after(Ok((now - ms(took), not_done())), now))
+        };
+        assert_eq!(left_after(100, 2000), ms(300));
+        assert_eq!(left_after(1000, 2000), ms(500));
         // So long that it has no end.
         let state = wait(Some(Duration::MAX)).begun().unwrap();
         assert_eq!(

@@ -135,11 +135,11 @@ int main() {
             auto client = Client::connect(options);
             const std::vector<std::uint8_t> value{1};
             using std::chrono::milliseconds;
-            for (const auto& [up_to, how] : {std::pair{milliseconds(1), WaitOptions{.every = milliseconds(0)}},
-                     {milliseconds(1), WaitOptions{.silence = milliseconds(0)}}}) {
-                (void)error_of<InvalidArgumentError>([&, up_to = up_to, how = how] {
-                    (void)client.wait_for(value, up_to, how);
-                });
+            const std::vector<WaitOptions> refused{
+                WaitOptions{.every = milliseconds(0)}, WaitOptions{.silence = milliseconds(0)}};
+            for (const WaitOptions& how : refused) {
+                (void)error_of<InvalidArgumentError>(
+                    [&] { (void)client.wait_for(value, milliseconds(1), how); });
             }
             const auto ended = error_of<Error>(
                 [&] { (void)client.wait_for(value, milliseconds(-5)); }, ErrorKind::Pending);

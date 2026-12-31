@@ -1,3 +1,5 @@
+//go:build !kmipkit_no_async
+
 package kmipkit_test
 
 import (
