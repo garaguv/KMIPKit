@@ -134,6 +134,8 @@ A key derived from another, here with PBKDF2 from a secret the server holds
 (*Derive Key* has no shortcut: its fields by name):
 
 ```python
+import os
+
 from kmipkit import Attributes, CryptographicParameters, Item
 from kmipkit.constants import (
     CryptographicAlgorithm,
@@ -143,10 +145,11 @@ from kmipkit.constants import (
     Tag,
 )
 
+salt = os.urandom(16)  # keep it: the same key needs the same salt
 derivation = Item.structure(
     Tag.DERIVATION_PARAMETERS,
     CryptographicParameters(hashing_algorithm=HashingAlgorithm.SHA_256).to_item(),
-    Item.bytes(Tag.SALT, bytes(16)),
+    Item.bytes(Tag.SALT, salt),
     Item.integer(Tag.ITERATION_COUNT, 100_000),
 )
 derived = client.derive_key(

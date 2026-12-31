@@ -133,8 +133,6 @@ the same request. This stores a password and derives a key from it; a key to der
 
 ```c
 static const uint8_t password[] = "correct horse battery";
-/* At random, and kept to derive the same key again. */
-uint8_t salt[16] = {0};
 
 kmip_item *secret = kmip_item_secret_data(
     KMIP_SECRET_DATA_TYPE_PASSWORD,
@@ -145,6 +143,10 @@ kmip_register_request store = KMIP_REGISTER_REQUEST_INIT;
 kmip_register_response stored = KMIP_REGISTER_RESPONSE_INIT;
 kmip_derive_key_request derive = KMIP_DERIVE_KEY_REQUEST_INIT;
 kmip_derive_key_response derived = KMIP_DERIVE_KEY_RESPONSE_INIT;
+/* At random, and kept to derive the same key again: salt.data. */
+kmip_rng_retrieve_request random = KMIP_RNG_RETRIEVE_REQUEST_INIT;
+kmip_rng_retrieve_response salt = KMIP_RNG_RETRIEVE_RESPONSE_INIT;
+random.data_length = 16;
 kmip_status status = kmip_register_request_set_object(&store, its, secret, &error);
 kmip_attributes_add_usage(its, KMIP_CRYPTOGRAPHIC_USAGE_MASK_DERIVE_KEY);
 kmip_attributes_add_active(its);
@@ -152,16 +154,20 @@ if (status == KMIP_STATUS_OK) {
     status = kmip_register(client, &store, &stored, &error);
 }
 if (status == KMIP_STATUS_OK) {
+    status = kmip_rng_retrieve(client, &random, &salt, &error);
+}
+if (status == KMIP_STATUS_OK) {
     status = kmip_derive_key_request_set_aes_pbkdf2(&derive, attributes, &parameters,
                                                     &stored.unique_identifier, 256,
-                                                    KMIP_KEY_PURPOSE_ENCRYPT, salt, sizeof salt, 0,
-                                                    0, &error);
+                                                    KMIP_KEY_PURPOSE_ENCRYPT, salt.data.data,
+                                                    salt.data.len, 0, 0, &error);
 }
 kmip_attributes_add_active(attributes);
 if (status == KMIP_STATUS_OK && kmip_derive_key(client, &derive, &derived, &error) == KMIP_STATUS_OK) {
     printf("%s\n", derived.unique_identifier.text);
 }
 kmip_response_free(&derived);
+kmip_response_free(&salt);
 kmip_response_free(&stored);
 kmip_item_free(parameters);
 kmip_item_free(secret);

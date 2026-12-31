@@ -131,9 +131,12 @@ A key derived from another, here with PBKDF2 from a secret the server
 holds (*Derive Key*, in the request form):
 
 ```java
+// Keep it: the same key needs the same salt.
+byte[] salt = new byte[16];
+new java.security.SecureRandom().nextBytes(salt);
 Item derivation = Item.structure(Tag.DERIVATION_PARAMETERS,
     new CryptographicParameters().hashingAlgorithm(HashingAlgorithm.SHA_256).item(),
-    Item.bytes(Tag.SALT, new byte[16]),
+    Item.bytes(Tag.SALT, salt),
     Item.integer(Tag.ITERATION_COUNT, 100_000));
 Id derived = client.deriveKey(new DeriveKeyRequest()
     .objectType(ObjectType.SYMMETRIC_KEY)

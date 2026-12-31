@@ -275,7 +275,8 @@ let encrypted = client.encrypt_chacha20_poly1305(&key, b"text").send()?; // Encr
 client.decrypt_chacha20_poly1305(&encrypted)?;                           // Decrypt
 client.find_by_name("cards");                                            // Locate
 client.derive_aes_key_hkdf(&key, 256, KeyPurpose::Encrypt, b"", b"what for", None)?;    // Derive Key
-client.derive_aes_key_pbkdf2(&key, 256, KeyPurpose::Encrypt, [7; 16], None, None)?;     // Derive Key
+let salt = client.rng_retrieve(16).send()?.data.to_vec();                // RNG Retrieve: keep it
+client.derive_aes_key_pbkdf2(&key, 256, KeyPurpose::Encrypt, salt, None, None)?;        // Derive Key
 let wrapped = client.get_wrapped_key(&key, &id, None).send()?;           // Get
 client.register_wrapped_key(aes, 256, wrapped.clone(), &id, mask, None)?; // Register
 client.import_wrapped_key("new", aes, 256, wrapped, &id, mask, None)?;   // Import
@@ -291,8 +292,9 @@ Guide: [Shortcuts](../shortcuts.md#what-programs-use-most).
 use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask};
 
 let (algorithm, mask) = (CryptographicAlgorithm::MlDsa65, CryptographicUsageMask::SIGN);
-client.register_private_key_seed(algorithm, [7; 32], mask)?;         // Register (3.0)
-client.import_private_key_seed("new", algorithm, [7; 32], mask)?;    // Import (3.0)
+let seed = std::fs::read("seed.bin")?; // it is the private key
+client.register_private_key_seed(algorithm, seed.clone(), mask)?;    // Register (3.0)
+client.import_private_key_seed("new", algorithm, seed, mask)?;       // Import (3.0)
 client.get_private_key_seed(&private_key);                           // Get (3.0)
 client.get_protection(&key);                                         // Get Attributes
 ```

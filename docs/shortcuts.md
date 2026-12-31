@@ -133,9 +133,9 @@ let password = client
     .active()
     .send()?
     .unique_identifier;
-let salt = [7; 16];
+let salt = client.rng_retrieve(16).send()?.data.to_vec();
 let of_password = client
-    .derive_aes_key_pbkdf2(password, 256, KeyPurpose::Encrypt, salt, None, None)?
+    .derive_aes_key_pbkdf2(password, 256, KeyPurpose::Encrypt, salt.clone(), None, None)?
     .active()
     .send()?
     .unique_identifier;

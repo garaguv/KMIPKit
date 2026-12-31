@@ -124,9 +124,11 @@ Deriving a key with PBKDF2 from a secret on the server (*Derive Key* has no
 shortcut, so use the request form):
 
 ```csharp
+// Keep it: the same key needs the same salt.
+byte[] salt = System.Security.Cryptography.RandomNumberGenerator.GetBytes(16);
 Item derivation = Item.Structure(Tag.DerivationParameters,
     new CryptographicParameters().WithHashingAlgorithm(HashingAlgorithm.Sha256).ToItem(),
-    Item.Bytes(Tag.Salt, new byte[16]),
+    Item.Bytes(Tag.Salt, salt),
     Item.Integer(Tag.IterationCount, 100_000));
 
 Id derived = client.DeriveKey(new DeriveKeyRequest()

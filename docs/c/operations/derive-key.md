@@ -29,13 +29,17 @@ server as a *Secret Data* that is Active and has the usage *Derive Key*;
 `id` is its identifier.
 
 ```c
-static const uint8_t salt[16] = {0}; /* 16 random bytes, made once and kept */
+/* 16 random bytes, made once and kept: salt.data. */
+kmip_rng_retrieve_request random = KMIP_RNG_RETRIEVE_REQUEST_INIT;
+kmip_rng_retrieve_response salt = KMIP_RNG_RETRIEVE_RESPONSE_INIT;
+random.data_length = 16;
+bool built = kmip_rng_retrieve(client, &random, &salt, &error) == KMIP_STATUS_OK;
 
 kmip_cryptographic_parameters hmac = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
 hmac.hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256;
 kmip_item *parameters = kmip_item_structure(KMIP_TAG_DERIVATION_PARAMETERS);
-bool built = kmip_item_add(parameters, kmip_item_cryptographic_parameters(&hmac));
-built &= kmip_item_add(parameters, kmip_item_bytes(KMIP_TAG_SALT, salt, sizeof salt));
+built &= kmip_item_add(parameters, kmip_item_cryptographic_parameters(&hmac));
+built &= kmip_item_add(parameters, kmip_item_bytes(KMIP_TAG_SALT, salt.data.data, salt.data.len));
 built &= kmip_item_add(parameters, kmip_item_integer(KMIP_TAG_ITERATION_COUNT, 600000));
 
 kmip_attributes *attributes = kmip_attributes_new();
@@ -58,6 +62,7 @@ if (built && kmip_derive_key(client, &request, &derived, &error) == KMIP_STATUS_
     printf("derived %s\n", derived.unique_identifier.text);
 }
 kmip_response_free(&derived);
+kmip_response_free(&salt);
 kmip_attributes_free(attributes);
 kmip_item_free(parameters);
 ```
